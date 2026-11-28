@@ -13,6 +13,8 @@ local TL = dofile("src_new/tests/trigger_lib.lua")
 local LEV = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
 local QUAKE_FILE, FORT_FILE = LEV .. "magi_offense_tracking/021_Quake_Cast.lua", LEV .. "general/012_Fortify.lua"
 local QUAKE_LINE = "Calling upon Garash, you summon a quake to sunder the ground beneath your feet."
+local PROC_FILE = LEV .. "magi_offense_tracking/027_Evocation_Earth_Proc.lua"
+local PROC_LINE = "Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you."
 local SIM_LINE = "You forge a channel through to the elemental skein of the universe."
 
 local clock = 1000000
@@ -71,13 +73,42 @@ describe("Evocation of Earth: quake", function()
     expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
     expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
   end)
-  it("cast 10 s ago -> none; 31 s ago -> quake", function()
+  it("proc 10 s ago -> none; 31 s ago -> quake (clock is the PROC line, trigger 027)", function()
     world(2)
-    expect(deliver(QUAKE_FILE, QUAKE_LINE)).toBe(true)
+    expect(deliver(PROC_FILE, PROC_LINE)).toBe(true)
+    expect(ataxiaTemp.evocationEarthAt).toBe(clock)
     clock = clock + 10
     expect(ataxiaBasher_magiQuake(";")).toBe("")
     clock = clock + 21
     expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
+  end)
+  it("the cast line alone does not start the 30 s clock; the proc does", function()
+    world(2)
+    expect(deliver(QUAKE_FILE, QUAKE_LINE)).toBe(true)
+    expect(ataxiaTemp.quakeCastAt).toBe(clock)
+    expect(ataxiaTemp.evocationEarthAt).toBe(nil)
+    clock = clock + 11   -- past the no-proc hold, no proc ever seen
+    expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
+  end)
+  it("NO-PROC HOLD: a cast after the last proc, no proc -> none for 10 s, then recast", function()
+    world(2)
+    deliver(PROC_FILE, PROC_LINE)
+    clock = clock + 31
+    expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
+    deliver(QUAKE_FILE, QUAKE_LINE)   -- cast, and no proc line follows
+    clock = clock + 5
+    expect(ataxiaBasher_magiQuake(";")).toBe("")
+    clock = clock + 6
+    expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
+    -- a proc after the cast ends the hold and restarts 30 s
+    deliver(PROC_FILE, PROC_LINE)
+    clock = clock + 29
+    expect(ataxiaBasher_magiQuake(";")).toBe("")
+  end)
+  it("the proc line fires only the 027 pattern", function()
+    expect(TL.anyMatches(TL.patterns(PROC_FILE), PROC_LINE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(PROC_FILE), QUAKE_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(QUAKE_FILE), PROC_LINE)).toBe(false)
   end)
   it("the real line fires only the quake pattern", function()
     expect(TL.anyMatches(TL.patterns(QUAKE_FILE), SIM_LINE)).toBe(false)

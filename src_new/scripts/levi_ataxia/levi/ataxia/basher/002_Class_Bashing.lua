@@ -2527,9 +2527,11 @@ end
 
 -- Evocation of Earth (Mnemosyne boon): "Your elementalism quake ability now deals blunt damage to
 -- all denizens in your location and stuns them for 3 seconds when cast. This can only occur once
--- every 30 seconds." CAST QUAKE: channel earth, Room, BASE 3.20 s eq, 250 mana. No proc line is
--- captured: the cast line "Calling upon Garash, you summon a quake to sunder the ground beneath
--- your feet." is the clock (trigger magi_offense_tracking/021 -> ataxiaTemp.quakeCastAt).
+-- every 30 seconds." CAST QUAKE: channel earth, Room, BASE 3.20 s eq, 250 mana. The proc line
+-- "Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you." (kb/raw/
+-- live/evocation_earth_proc_2026-11-28.txt) is the 30 s clock (trigger magi_offense_tracking/027 ->
+-- ataxiaTemp.evocationEarthAt); the cast line (021 -> quakeCastAt) feeds the no-proc hold, like
+-- hellfumes.
 function ataxiaBasher_magiQuake(sp)
   if not mnemEvocationEarth then return "" end
   if ataxiaBasher.shielded then return "" end
@@ -2537,7 +2539,11 @@ function ataxiaBasher_magiQuake(sp)
   local n = (M and M._denizenCount and M._denizenCount()) or 0
   if n < (tonumber(ataxiaBasher.quakeAt) or 2) then return "" end
   local nowT = (getEpoch and getEpoch()) or os.time()
-  if nowT - (tonumber((ataxiaTemp or {}).quakeCastAt) or 0) < 30 then return "" end
+  local t = ataxiaTemp or {}
+  local procAt, castAt = tonumber(t.evocationEarthAt) or 0, tonumber(t.quakeCastAt) or 0
+  if nowT - procAt < 30 then return "" end
+  -- NO-PROC HOLD (as hellfumes): a cast after the last proc that gave no proc -> no recast for 10 s.
+  if castAt > procAt and nowT - castAt < 10 then return "" end
   return "cast quake"..sp
 end
 

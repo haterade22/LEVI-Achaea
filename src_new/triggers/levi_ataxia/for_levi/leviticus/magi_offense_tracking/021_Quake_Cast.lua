@@ -36,7 +36,8 @@ patterns:
   type: 1
 ]]--
 
--- Evocation of Earth clock: stamped on the game's cast line (user log 2026-11-27); no proc line is
--- captured. Read by basher/002 ataxiaBasher_magiQuake.
+-- Evocation of Earth CAST clock, stamped on the game's cast line (user log 2026-11-27). The 30 s proc
+-- clock is trigger 027 (evocationEarthAt). Read by the no-proc hold in basher/002 ataxiaBasher_magiQuake
+-- and by the lapse check in mnemosyne/018_Magi_Kite.lua.
 ataxiaTemp = ataxiaTemp or {}
 ataxiaTemp.quakeCastAt = getEpoch()

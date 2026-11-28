@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-11-28 - v4.7.533: Quake waits for the Evocation of Earth proc
+
+**What.** The Magi's `cast quake` (Evocation of Earth boon) now runs its 30 s clock from the boon's own proc line, "Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you.", exactly as Hellfumes does with the Evocation of Fire line. A cast after the last proc that gave no proc holds the next cast for 10 s (the no-proc hold).
+
+**Why.** The line was captured on our own client (`kb/raw/live/evocation_earth_proc_2026-11-28.txt`). Until now the 30 s ran from the cast line, so a cast that gave no proc looked like a proc and the next 30 s were lost.
+
+**How.** New trigger `magi_offense_tracking/027_Evocation_Earth_Proc.lua` stamps `ataxiaTemp.evocationEarthAt`; `ataxiaBasher_magiQuake` (`basher/002`) reads it. `quakeCastAt` (trigger 021) is still stamped: the no-proc hold and the Magi kite's lapse check read it. Master of Four still has no captured proc line. Test: `src_new/tests/test_magi_evocations.lua`.
+
 ## 2026-11-28 - v4.7.532: Magi reflection stand; stormhammer and staffcast highlights
 
 **Reflection stand (Magi, bashing).** User, 2026-11-28: "when taking too much damage from a denizen we can cast reflection at me and heal up", and "reflection up, got to pause attacking until they attack you". With one denizen in the room and health at or below `magiReflectAt` (50%), or the damage-rate alarm firing below the heal line, the round is `cast reflection at me` alone. While a reflection stands, no round goes out and server-side curing heals. When the reflection is gone (the wink-out line or gmcp), one normal round goes out, then the stand casts again. Normal bashing returns at `magiReflectHeal` (80%). The stand gives the room back to the flee, ladder or kite at `magiReflectFloor` (15%), on a lethal hit with no reflection up, after 8 s with no reflection rising, below 50 mana, or with more denizens than `magiReflectMax` (1). A denizen that never attacks holds the stand for at most 8 s. Why no battlerage in the cast round: our own Stormbolt winked our reflection out (`kb/raw/live/reflection_attack_2026-11-28.txt`), so any attack of ours ends it. Code: `basher/017_Magi_Reflection.lua`, hooks in `basher/001` (danger level, assemble attack), `mnemosyne/009` (onVitals, onTick), `deffing/001` (gotDef/lostDef). Triggers `magi_offense_tracking/025` (cast line) and `026` (wink-out line). Command: `bash reflect [on|off|at <pct>|heal <pct>|floor <pct>|max <n>]`. Test: `src_new/tests/test_magi_reflection.lua`.
