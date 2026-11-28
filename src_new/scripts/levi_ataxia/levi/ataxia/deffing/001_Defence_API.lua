@@ -149,6 +149,8 @@ function gotDef()
 		cecho("\n<green>+ ( def <NavajoWhite>"..def:lower().."<green> ) +")
 	end
 	ataxia.defences[def:lower()] = true
+	-- The Magi reflection stand (basher/017) believes a reflection stands on this, never on its cast.
+	if def:lower() == "reflections" and ataxiaBasher_magiReflectionUp then pcall(ataxiaBasher_magiReflectionUp) end
 	if gmcp.Char.Defences.Add.desc then
 		ataxia.defenceDescs = ataxia.defenceDescs or {}
 		ataxia.defenceDescs[gmcp.Char.Defences.Add.name:lower()] = gmcp.Char.Defences.Add.desc
@@ -188,6 +190,7 @@ function lostDef()
 		end
 	end
 	ataxia.defences[def[1]:lower()] = nil
+	if def[1]:lower() == "reflections" and ataxiaBasher_magiReflectionDown then pcall(ataxiaBasher_magiReflectionDown) end
 	ataxiaTemp.lokiCheck = true
 	-- Revealed: Darkwalker's concealment stamp no longer stands (basher/002, v4.7.408).
 	if def[1]:lower() == "hiding" then ataxiaTemp.serpentConcealAt = nil end

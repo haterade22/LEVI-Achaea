@@ -46,6 +46,31 @@ The Mnemosyne boon Healing Metabolism ("health elixirs 50% more effective while 
 satiation defence") is what makes it worth casting; `ataxia_satiationTick`
 (`misc_scripts/022_Horn_Of_Plenty.lua`) casts it below an HP threshold (v4.7.454).
 
+## Reflections (Magi CAST REFLECTION)
+
+`reflections` (in the list above) is the defence of CAST REFLECTION AT ME (Elementalism, ABADMIN 703,
+[../raw/abadmin/elementalism_reflection_703.txt](../raw/abadmin/elementalism_reflection_703.txt):
+air and fire, BASE 3.00 s of equilibrium, 50 mana, "absorb one attack before being destroyed. You may
+only have one reflection at a time", not usable paralysed or entangled). The wand of reflection and
+some boons (Icosse's Favour: 8 at the start of each ripple) give the same defence.
+
+- **Cast line, OURS** (CONFIRMED, the user's client 2026-11-28,
+  [../raw/live/reflection_attack_2026-11-28.txt](../raw/live/reflection_attack_2026-11-28.txt)):
+  `You cast a spell of reflection over yourself.` then `Equilibrium used: 2.34s.` (OURS; see
+  [../mechanics/balance-and-queueing.md](../mechanics/balance-and-queueing.md), "Our speed factors").
+- **OUR OWN ATTACK ENDS IT** (CONFIRMED, same capture): `All your reflections wink out of existence!`
+  comes just before our own Stormbolt (a battlerage) lands. So a reflection protects only while we do
+  not attack, battlerage included. The same line ends all of them on a dispel (other players' logs).
+- **A blow it absorbed**: another player's client shows `One of your reflections has been destroyed!
+  You have 0 left.` against an adventurer's attack
+  (`kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt`:714). The line for a
+  DENIZEN's blow on our reflection is NOT captured.
+- **gmcp**: another player's system prints `Defense gained: reflections` / `Defense lost: reflections`
+  (same log, :693 and :713, the loss ahead of the text line), which reads as Char.Defences.Add/Remove
+  with the name `reflections`. PLAUSIBLE: our own gmcp for it is not captured.
+
+How the basher uses it: the Magi reflection stand, `.claude/classes/magi.md` ("The reflection stand").
+
 ## Our names that are not in this list
 
 `ataxiaTables.defences` (inline in `_groups.yaml`) maps a client-side name to the SERVER-SIDE name

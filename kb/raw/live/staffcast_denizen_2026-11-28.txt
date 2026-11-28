@@ -1,0 +1,3 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-28. A staffcast at a denizen in the Mnemosyne tower (the kite sends `staff cast horripilation at <t>`; the user did not name the spell). Verbatim.
+
+You point a primordial staff at a horkval guard and he screams in pain as his skin begins to freeze and crack.

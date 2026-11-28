@@ -1,0 +1,12 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-28. Reflection cast, then an attack spell, against Hildabroom, the Wicked Witch. Verbatim.
+
+(((((((((((((((((((( EQUILIBRIUM:1.542 ))))))))))))))))))))
+You cast a spell of reflection over yourself.
+Equilibrium used: 2.34s.
+17:06:30:778 [10184] [98] |(670952|75%)|[] Target: Burns 0 
+All your reflections wink out of existence!
+A bolt of lightning roars out from your hands as you cast a powerful spell at Hildabroom, the Wicked Witch, inciting sensitive nerves across her skin.
+17:06:30:908 [10184] [98] |(670952|75%)|[] Target: Burns 0 
+Hildabroom, the Wicked Witch utters a few arcane words and the tip of her broom erupts in flame.
+Hildabroom, the Wicked Witch stabs you with the flaming bristles, and you go up in flames.
+Health lost: 799 (fire).

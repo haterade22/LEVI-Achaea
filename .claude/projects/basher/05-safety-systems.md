@@ -16,6 +16,11 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      retreat, or any stand in a shield-safe room → ataxiaBasher_lastStand
      ("shield"/"wait"); no stand, hpp ≤ fleePct or damage spike, and every
      denizen shield-safe → shield sent, "wait" (no disengage, no flee)
+3c. MAGI REFLECTION STAND (basher/017, any area): a Magi, 1 denizen (max
+     setting), health <= 50% or the rate alarm -> "attack"; the round is
+     the reflection, or nothing while one stands, or one attack after a
+     blow took it. Yields (floor 15%, lethal hit, no reflection rising)
+     to the steps below. See ../../classes/magi.md, "The reflection stand"
 4. No-flee area (World Tree/Mnemosyne)?
      ├─ MAGI KITE (v4.7.530): a Magi in the tower below escapeAt
      │    → "attack" (the round is the kite's hit; its steps, and outdoors
@@ -545,6 +550,9 @@ paralysis, aeon, peace, transfixation, webbed, impaled, constricted, deepsleep, 
 - Recovery: `ataxia.wandReflectionRecovery` (default 70% HP)
 - Command: `point [wandId] at me`
 - Cooldown: 1 hour
+
+- Separate from the Magi spell CAST REFLECTION: the Magi reflection stand (basher/017) is in step 3c
+  of the decision tree and in `.claude/classes/magi.md`, "The reflection stand"
 
 ### Maran Barrier (Legend Deck)
 - Threshold: `ataxia.maranThreshold` (default 25% HP)

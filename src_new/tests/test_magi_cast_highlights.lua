@@ -1,0 +1,168 @@
+-- test_magi_cast_highlights.lua -- the Magi's stormhammer and staffcast lines are highlighted and
+-- echoed (v4.7.532, user 2026-11-28: "highlight and echo stormhammer so it is noticeable. Same with
+-- all staffcast lines").
+--
+-- Lines: our own client, kb/raw/live/stormhammer_denizens_2026-11-28.txt and
+-- kb/raw/live/staffcast_denizen_2026-11-28.txt. A stormhammer line is ~196 characters, so the server
+-- wraps it (119 columns here) and the target names fall on later rows: the lines go through the REAL
+-- patterns (022, 023, 024, 013) row by row, and the line triggers they ask for are fed the next rows.
+-- One shared Lua state: every global is restored at the end.
+
+require("mock_mudlet")
+
+local before = {}
+for k, v in pairs(_G) do before[k] = v end
+
+local TL = dofile("src_new/tests/trigger_lib.lua")
+local DIR = "src_new/triggers/levi_ataxia/for_levi/leviticus/magi_offense_tracking/"
+local F022, F023, F024, F013 = DIR .. "022_Stormhammer_Cast.lua", DIR .. "023_Staffcast_Horripilation_Cast.lua",
+  DIR .. "024_Staffcast_Highlight.lua", DIR .. "013_Staffcast_Freeze.lua"
+
+local CAST = "The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the hammer of the storm, to shoot from your hands and slam into a horkval drone."
+local RIC = "The bolts ricochet off and slam into a horkval guard."
+local STAFF = "You point a primordial staff at a horkval guard and he screams in pain as his skin begins to freeze and crack."
+local STAFF_LONG = "You point an exquisite Mhaldorian staff of sterling silver at a carnivorous lycopod, and he screams in pain as his skin begins to freeze and crack."
+local STAFF_PVP = "You point an exquisite Mhaldorian staff of sterling silver at Kalys, and cause a bolt of lightning to cascade out and roar screaming into him."
+
+local function body(file)
+  local fh = assert(io.open(file, "r"))
+  local src = fh:read("*a"); fh:close()
+  return assert((loadstring or load)(assert(src:match("%]%]%-%-\r?\n(.*)$"), "no header: " .. file), file))
+end
+
+-- Recorders for everything the triggers touch.
+local kite, echoes, paints, tails = {}, {}, {}, {}
+local fmt = {}
+ataxia = { mnemosyne = { magiKite = { onCast = function(k) kite[#kite + 1] = k end } } }
+ataxiaEcho = function(m) echoes[#echoes + 1] = tostring(m) end
+selectString = function(s) paints[#paints + 1] = s; return 0 end
+fg = function(c) fmt.fg = c end
+bg = function(c) fmt.bg = c end
+setBold = function() end
+deselect = function() end
+resetFormat = function() end
+tempLineTrigger = function(from, n, fn) tails[#tails + 1] = { n = n, fn = fn }; return #tails end
+
+local files = { F022, F023, F024 }
+local function reset()
+  kite, echoes, paints, tails, fmt = {}, {}, {}, {}, {}
+  require("mock_mudlet").active_timers = {}
+end
+
+-- Deliver one game line wrapped at 119: a row that matches a trigger runs it; any other row goes to the
+-- line triggers that are still waiting (as Mudlet does).
+local function deliver(text)
+  for _, row in ipairs(TL.wrap(text, 119)) do
+    line = row
+    local fired = false
+    for _, f in ipairs(files) do
+      if TL.anyMatches(TL.patterns(f), row) then body(f)(); fired = true end
+    end
+    if not fired then
+      for _, t in ipairs(tails) do
+        if t.n > 0 then t.n = t.n - 1; t.fn() end
+      end
+    end
+  end
+end
+local function settle() require("mock_mudlet").fire_timers() end
+local function count(t, v) local n = 0 for _, x in ipairs(t) do if x == v then n = n + 1 end end return n end
+
+local ok, err = pcall(function()
+
+describe("stormhammer, three denizens", function()
+  it("the cast line, with the first ricochet on its row and one on its own line, lists all three", function()
+    reset()
+    deliver(CAST .. " " .. RIC)
+    deliver(RIC)
+    settle()
+    expect(#echoes).toBe(1)
+    expect(echoes[1]).toBe("<< STORMHAMMER: horkval drone, horkval guard, horkval guard >>")
+  end)
+  it("paints the cast row and the rows that carry the targets, blue background", function()
+    reset()
+    deliver(CAST .. " " .. RIC)
+    deliver(RIC)
+    expect(#paints >= 3).toBe(true)
+    expect(fmt.bg).toBe("blue")
+    expect(fmt.fg).toBe("white")
+  end)
+  it("one target: a single name", function()
+    reset()
+    deliver(CAST)
+    settle()
+    expect(echoes[1]).toBe("<< STORMHAMMER: horkval drone >>")
+  end)
+  it("still calls the Magi kite exactly once per cast", function()
+    reset()
+    deliver(CAST .. " " .. RIC)
+    deliver(RIC)
+    expect(#kite).toBe(1)
+    expect(kite[1]).toBe("stormhammer")
+  end)
+  it("the ricochet line alone starts nothing", function()
+    reset()
+    line = RIC
+    expect(TL.anyMatches(TL.patterns(F022), RIC)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(F024), RIC)).toBe(false)
+  end)
+  it("a text outside a cast is not collected: the next game line stays unpainted", function()
+    reset()
+    deliver(CAST)
+    local n = #paints
+    deliver("You have recovered equilibrium.")
+    expect(#paints).toBe(n)
+  end)
+end)
+
+describe("staffcast", function()
+  it("the denizen line is echoed with the target and the spell, and painted", function()
+    reset()
+    deliver(STAFF)
+    settle()
+    expect(echoes[1]).toBe("<< STAFFCAST: horkval guard (horripilation) >>")
+    expect(#echoes).toBe(1)
+    expect(fmt.bg).toBe("cyan")
+  end)
+  it("023 (the kite) and 024 both match it, and only 024 echoes", function()
+    reset()
+    deliver(STAFF)
+    settle()
+    expect(#kite).toBe(1)
+    expect(kite[1]).toBe("staffcast")
+    expect(#echoes).toBe(1)
+  end)
+  it("a long staff and denizen name wraps before the result words: the next row is read", function()
+    reset()
+    deliver(STAFF_LONG)
+    settle()
+    expect(echoes[1]).toBe("<< STAFFCAST: carnivorous lycopod (horripilation) >>")
+  end)
+  it("the PvP lightning line (012's) is shown too, and does not start the kite", function()
+    reset()
+    deliver(STAFF_PVP)
+    settle()
+    expect(echoes[1]).toBe("<< STAFFCAST: Kalys (lightning) >>")
+    expect(#kite).toBe(0)
+  end)
+  it("a staff line of an unknown spell is echoed as not named, not invented", function()
+    reset()
+    deliver("You point a primordial staff at a horkval guard and a strange thing happens.")
+    settle()
+    expect(echoes[1]).toBe("<< STAFFCAST: horkval guard (spell not named) >>")
+  end)
+  it("other 'You point' lines are not staffcasts", function()
+    expect(TL.anyMatches(TL.patterns(F024), "You point an imperious finger at an avid junior detective and blood begins to flow from his pores.")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(F024), "You point at Kalys and your daegger flies towards him.")).toBe(false)
+  end)
+  it("013 (PvP, one-word target) does not match the denizen line, so it cannot double-act", function()
+    expect(TL.anyMatches(TL.patterns(F013), STAFF)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(F013), "You point an exquisite Mhaldorian staff of sterling silver at Kalys and he screams in pain as his skin begins to freeze and crack.")).toBe(true)
+  end)
+end)
+
+end)
+
+for k in pairs(_G) do if before[k] == nil then _G[k] = nil end end
+for k, v in pairs(before) do _G[k] = v end
+if not ok then error(err, 0) end

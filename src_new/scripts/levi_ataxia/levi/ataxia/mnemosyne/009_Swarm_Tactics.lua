@@ -2668,6 +2668,12 @@ function S.onTick()
     return true
   end
 
+  -- A Magi reflection stand holds the room (basher/017): no pull, no ladder, no kite while it does.
+  if ataxiaBasher_magiReflectHolds and hpp() <= (tonumber(S._cfg().escapeAt) or 35) then
+    local okR, holds = pcall(ataxiaBasher_magiReflectHolds, hpp())
+    if okR and holds then return true end
+  end
+
   -- A Magi below the escape line kites instead of the ladder (v4.7.530, mnemosyne/018).
   do
     local K = M.magiKite
@@ -3126,6 +3132,16 @@ function S.onVitals()
       (byRate and "DYING FAST" or "LOW HP") .. " at " .. hp .. "%")
     if okCall and ok then
       S._sayOnce("shieldsafe", head .. " -- NOT leaving: " .. tostring(okWhy) .. ".")
+      return
+    end
+  end
+  -- THE MAGI REFLECTION STAND (basher/017, user 2026-11-28): one denizen, reflection at me and heal
+  -- here -- ahead of the kite and the ladder. It ends itself at its floor, on a lethal hit, or when no
+  -- reflection rises, and then the kite and the ladder below decide on the same prompt.
+  if ataxiaBasher_magiReflectHolds then
+    local okR, holds, rwhy = pcall(ataxiaBasher_magiReflectHolds, hp)
+    if okR and holds then
+      S._sayOnce("reflect", head .. " -- NOT leaving: " .. tostring(rwhy) .. ".")
       return
     end
   end

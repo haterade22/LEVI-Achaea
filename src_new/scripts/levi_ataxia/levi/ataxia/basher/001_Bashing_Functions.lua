@@ -643,6 +643,14 @@ function ataxiaBasher_dangerLevel()
   local safeStand = ataxiaBasher_safeStand(hpp)
   if safeStand then return safeStand end
 
+  -- THE MAGI REFLECTION STAND (basher/017, user 2026-11-28): one denizen hitting too hard -> cast
+  -- reflection at me and heal, ahead of the flee, the swarm's disengage and the kite. It yields on
+  -- its own (floor, lethal hit, no reflection rising) and then this function runs on as before.
+  if ataxiaBasher_magiReflectHolds then
+    local okR, holds = pcall(ataxiaBasher_magiReflectHolds, hpp)
+    if okR and holds then return "attack" end
+  end
+
   if ataxiaBasher_isNoFleeArea(gmcp.Room.Info.area) then
     -- No-flee area (World Tree, Mnemosyne): never run from the AREA -- but leaving the ROOM is
     -- both possible and the whole point of the swarm ladder.
@@ -1935,6 +1943,19 @@ function ataxiaBasher_assembleAttack()
     send("cq all;ldeck draw maran")
     ataxiaTemp.maranAt = (getEpoch and getEpoch()) or 0 -- 65s cooldown (barrier lasts 60s)
     return  -- Skip normal attack this cycle
+  end
+
+  -- THE MAGI REFLECTION STAND (basher/017): while none stands the round is the reflection ALONE, and
+  -- while one stands nothing goes out. Any attack of ours ends our reflection, battlerage included
+  -- (our Stormbolt winked it out, kb/raw/live/reflection_attack_2026-11-28.txt), so no battlerage rides.
+  -- "attack" (a blow took it) falls through to the class's normal round: one attack, then cast again.
+  if ataxiaBasher_magiReflectRound then
+    local okR, act, what = pcall(ataxiaBasher_magiReflectRound)
+    if okR and act == "hold" then return end
+    if okR and act == "cast" then
+      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. what)
+      return
+    end
   end
 
 	get_Battlerage()
