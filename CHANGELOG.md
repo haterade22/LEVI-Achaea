@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-11-28 - v4.7.536: Elemental surge stops when no ashbeast is summoned
+
+**What.** A new trigger (`magi_offense_tracking/028`, exact line `I'm sorry, I don't know what "elemental" does.`) stamps `ataxiaTemp.elementalSurgeRefusedAt` and echoes once. While it is stamped, the Magi round skips the Aspect of Kkractle rung (decision log: "the game refused ELEMENTAL: no ashbeast summoned") and falls through to tower stormhammer, stormhammer or horripilation. The stamp ends at a run start/end (`M.clearBoonFlags`), a reload (session state), or when an ashbeast is in `ataxia.denizensHere`. There is no manual command.
+
+**Why.** User, 2026-11-28: with the boon but no ashbeast the game refuses `elemental surge` ("This means that we cannot summon the ashbeast so disable elemental surge and proceed"); the round sent it forever and nothing else attacked. Raw: `kb/raw/live/elemental_surge_refused_2026-11-28.txt`.
+
+**How.** `basher/002` `magiSurgeRefused()` and the `magiKkractle and not surgeRefused` gate; tests in `test_magi_surge_refused.lua` and `test_mnemosyne.lua`. Also recorded: Cleave analysis and two eq readings (`kb/mechanics/balance-and-queueing.md`, `.claude/classes/magi.md`).
+
 ## 2026-11-28 - v4.7.535: Decision log, stage 1
 
 **What.** The package says what it chose and why. New `ataxiaWhy` core (`misc_scripts/034_Decision_Log.lua`): a frame per round of one system collects the picks, the skips (a choice looked at and not taken, with its reason) and the holds; the send wrapper (`031_Traits.lua`) adds what was really sent or dropped. A new record writes one line to the new "Why" chat tab (never copied to "All"), one row to `<profile>/decisions/<date>_<time>_<Class>.log`, and sits in a ring of 200 for the `why` command (`why`, `why <n>`, `why <system>`, `why on|off`, `why main on|off`, `why file on|off`, `why status`). `tools/decision_import.py` files those logs under `kb/raw/logs/decisions/`, summarises them per system, and with `--fight <fight log>` merges them with a fight in time order (CI: `decision-import-test`).

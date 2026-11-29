@@ -102,7 +102,7 @@ boons offer: "...flickers of power that may aide you..."   [trig 004]
                                     mnemBloodscent / mnemKaiUnleashed /
                                     mnemSenselessFlurry / psionPanoply, the affix
                                     flag mnemHaemophiliac, the ataxiaTemp stamps
-                                    (kaiUnleashedAt, kaiChokePendingAt),
+                                    (kaiUnleashedAt, kaiChokePendingAt, elementalSurgeRefusedAt),
                                     releases any boss tree-reserve
                                     (releaseTreeReserve), + run.paused (all
                                     UNconditionally); then if _inRun(): endRun() →
@@ -132,3 +132,8 @@ The message *"You whisper to the Mnemosyne and beseech that it grow still for a 
 ## Resume-on-load
 
 `002_Reporter_API.lua` registers a `sysLoadEvent` handler that waits 6s (mirroring `ataxia.updater`) then, if `_auto()`, calls `runExists()` → `POST /run_exists`. If the server says a run is live, it restores `run.active` and syncs `run.ripple`. This is why run state need not be persisted to disk.
+
+### Boon notes (game text)
+
+- **Cleave** (rare, BOONS list, `kb/raw/live/boon_cleave_2026-11-28.txt`): "Your attacks deal a small amount of splash damage to another random denizen in the location." Cast line: "Your vicious attack cleaves to a nearby enemy." Analysis: `.claude/classes/magi.md`, item 2d.
+- **Aspect of Kkractle**: "Commanding a summoned ashbeast to surge now deals fire damage to all denizens in your location." It needs a summoned ashbeast: without one `elemental surge` is answered `I'm sorry, I don't know what "elemental" does.` (`kb/raw/live/elemental_surge_refused_2026-11-28.txt`). Trigger `magi_offense_tracking/028` stamps `ataxiaTemp.elementalSurgeRefusedAt`; the Magi round skips the rung until an ashbeast is in the room or the run flags are cleared (v4.7.536).

@@ -2654,9 +2654,22 @@ local function magiCount()
   return (M and M._denizenCount and M._denizenCount()) or 0
 end
 
+-- Elemental surge needs a summoned ashbeast: without one the game says `I'm sorry, I don't know what
+-- "elemental" does.` (trigger magi_offense_tracking/028). That line stamps ataxiaTemp.elementalSurgeRefusedAt;
+-- seeing an ashbeast in the room (ataxia.denizensHere, filled from GMCP items) ends the belief.
+local function magiSurgeRefused()
+  local T = ataxiaTemp
+  if not (T and T.elementalSurgeRefusedAt) then return false end
+  for _, name in pairs(ataxia.denizensHere or {}) do
+    if tostring(name):lower():find("ashbeast", 1, true) then T.elementalSurgeRefusedAt = nil; return false end
+  end
+  return true
+end
+
 function ataxiaBasher_magiBashing()
    local command, sp = "", ataxia.settings.separator
    local brage = ataxiaBasher_assembleBattlerage()
+   local surgeRefused = magiKkractle and magiSurgeRefused()
    ataxiaBasher_magiStormPrep()
    -- The decision log: W is set only while a frame records (one read when the log is off). The
    -- inline rungs (no helper of their own) record their reason here; the log drops the ones below
@@ -2665,7 +2678,8 @@ function ataxiaBasher_magiBashing()
    if W then
       W.useLadder("basher.Magi", MAGI_LADDER)
       if not ataxiaBasher.shielded then W.skip("erode", "no denizen shield up") end
-      if not magiKkractle then W.skip("elemental surge", "no Aspect of Kkractle boon") end
+      if not magiKkractle then W.skip("elemental surge", "no Aspect of Kkractle boon")
+      elseif surgeRefused then W.skip("elemental surge", "the game refused ELEMENTAL: no ashbeast summoned") end
       if not ataxiaBasher.stormhammer then W.skip("stormhammer", "abshuse is off")
       elseif #(stormhammerTargets or {}) < 3 then W.skip("stormhammer", "fewer than 3 targets listed for this area")
       else W.skip("stormhammer", "fewer than 3 valid targets here") end
@@ -2719,7 +2733,7 @@ function ataxiaBasher_magiBashing()
       -- other's flag. Crowd-gated inside the helper.
       if W then W.pick("deepfreeze", "Winter's Heart: %s denizens here", magiCount()) end
       command = brage..sp.."cast deepfreeze"
-   elseif magiKkractle then
+   elseif magiKkractle and not surgeRefused then
       -- Aspect of Kkractle boon (Mnemosyne): ELEMENTAL SURGE deals fire to ALL denizens in the
       -- room (AoE, no target), out-clearing single-target horripilation and stormhammer's 3-cap.
       -- Set by the BOONS-list trigger / boon-claim alias, reset each run (mirrors bmShatteredStar).

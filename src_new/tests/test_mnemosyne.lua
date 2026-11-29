@@ -1922,6 +1922,14 @@ describe("run-end confirmation", function()
     expect(bmShatteredStar).toBeFalse()
   end)
 
+  it("clears the elemental surge refusal on the confirmed onRunEnd", function()
+    reset(true)
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.elementalSurgeRefusedAt = 123
+    M.onRunEnd()
+    expect(ataxiaTemp.elementalSurgeRefusedAt).toBe(nil)
+  end)
+
   it("clears magiKkractle (elemental-surge boon) on the confirmed onRunEnd", function()
     reset(true)
     magiKkractle = true
