@@ -218,15 +218,38 @@ describe("decision log: frames and records", function()
     expect(w.records).toBe(4)
   end)
 
-  it("the skip list keeps at most 16; sent keeps at most MAX_SENT characters", function()
+  it("the skip list keeps MAX_SKIPS and says how many more it did not keep; sent keeps MAX_SENT", function()
     fresh()
     W.open("basher")
-    for i = 1, 30 do W.skip("rung" .. i, "no") end
+    for i = 1, W.MAX_SKIPS + 5 do W.skip("rung" .. i, "no") end
     for _ = 1, 30 do W.onSent(string.rep("x", 50)) end
     W.close()
     local r = W._records(nil, 1)[1]
-    expect(#r.sn).toBe(16)
+    expect(#r.sn).toBe(W.MAX_SKIPS + 1)
+    expect(r.sn[#r.sn]).toBe("(more)")
+    expect(r.sw[#r.sw]).toBe("5 further skipped option(s) were not kept")
     expect(#r.sent).toBe(W.MAX_SENT + 3)
+  end)
+
+  it("a skip list under the bound has no (more) entry", function()
+    fresh()
+    W.open("basher")
+    for i = 1, 3 do W.skip("rung" .. i, "no") end
+    W.pick("x", "y")
+    W.close()
+    local r = W._records(nil, 1)[1]
+    expect(#r.sn).toBe(3)
+  end)
+
+  it("a boolean or nil argument still gives the sentence, not the pattern (Lua 5.1 format)", function()
+    fresh()
+    W.open("basher")
+    W.skip("vivisect", "needs conflagrated (%s) and arms %s", false, nil)
+    W.pick("x", "prone is %s, %d denizens", true, 2)
+    W.close()
+    local r = W._records(nil, 1)[1]
+    expect(r.sw[1]).toBe("needs conflagrated (false) and arms nil")
+    expect(r.pickWhy).toBe("prone is true, 2 denizens")
   end)
 
   it("ataxia_decision records one line, with opts.skip and opts.facts", function()

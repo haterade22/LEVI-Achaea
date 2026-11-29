@@ -88,7 +88,7 @@ the danger check), and a `W.skip` there would land in the basher's record.
 - **De-duplication.** The same key as the system's last record is a repeat (`n + 1`, nothing written or printed). The key
   is the system, the pick or hold with its digits masked, the skip names, the sent text and the dropped filter (skip
   reasons stay out). A new key writes the old run as an R row and the new record as a D row.
-- **Bounds.** 4 frames open, 16 skips per frame, a ring of 200, 2000 rows waiting for a write (flush every 2 s), 5 MB per
+- **Bounds.** 4 frames open, 32 skips per frame (more are counted and shown as one `(more)` entry; 16 until v4.7.538), a ring of 200, 2000 rows waiting for a write (flush every 2 s), 5 MB per
   file part, 20 MB per day (then the file stops; the tab keeps running), 400 characters of `sent`, 50 main-window lines
   per pass.
 
@@ -138,7 +138,7 @@ its time span, merged in time order (`[fight]` and `[why]` prefixes), and copies
    `W.live()` is false.
 5. Add an equivalence test (same round, log on and off, same sent text) and break the wiring back.
 
-## PvP (`pvp` records, Stage 4a, built; not released)
+## PvP (`pvp` records, Stage 4a, v4.7.537)
 
 Every PvP key press and every `combatQueue()` round is one `pvp` record. No class file is touched.
 
@@ -154,6 +154,21 @@ Every PvP key press and every `combatQueue()` round is one `pvp` record. No clas
 - The lock-breakers (`can(x)/003`: `ataxia_lockBreak`, `ataxia_breakLock`) make one-line `lockbreak` records: the break (pick `break`), or a hold with
   its blocker, the cooldown or the equilibrium wait. No lock needed, or the 1.5 s throttle, records nothing.
 - Tests: `src_new/tests/test_decision_log_stage4a.lua` (real alias bodies, real `combatQueue`, real wrapper; log on, off and not loaded send the same lines).
+
+## PvP, Stage 4b: the class dispatchers (v4.7.538)
+
+A class dispatcher's own pick replaces the alias's pick (`ataxia_pvpEnd` then leaves it alone), so its reason starts with the dispatcher and the key. A dispatcher opens a `pvp` frame itself when none is open, so the rebound-hold replay and prompt or timer rounds get a record. Every guard return that sends nothing is a hold with its reason. Each class keeps its helpers local to its file; nothing is formatted while the log is off. A record call never changes a send, a return value or a state: each test file runs the round with the log on, off and not loaded and compares the sends (and the state, V3 included, where the class has one).
+
+| Class | Files | Records | Test |
+|---|---|---|---|
+| Serpent | `serpent/002_Serpent_Offense.lua` | ladder `pvp.Serpent` (flay, execute, rebound pre-empt, the impulses, bite, gecko strip, dstab); mode, strategy, lock stage, each venom with its affliction and probability; riders as `+` skips | `test_decision_log_stage4b_serpent_shikudo.lua` (46) |
+| Shikudo | `shikudo/006`, `007`, `011`, `013` (`shikudo.why*` helpers in 006) | kill, shatter, MIND, choke or combo with form, kata, kick limb and reason, transition and reason; what Dispatch waits for. Not recorded: why each staff strike was chosen | same file |
+| Apostate | `apostate/015_CC_Apostate.lua` | deadeyes curses with the curse route and lock stage, or the finisher; refused finishers, curses and riders | `test_decision_log_stage4b_apo_sham_dw.lua` (22) |
+| Shaman | `shaman/028_Shaman_Offense.lua` | the delivery (doll, breach, relapse, jinx, swiftcurse, curse + invoke) with strategy; refused deliveries, invokes and curses | same file |
+| Depthswalker | `depthswalker/015_CC_Depthswalker.lua` | the finisher or the reap with the Instill's phase and ladder stage, venom and chrono choice | same file |
+| Magi, Tekura, Blademaster, Psion, Infernal DWC, dwbRunie, rw2h, Bard, Pariah | `mage/004`, `tekura/001`, `002`, `blademaster/005`, `psion/001`, `dwc/001`, `002` (both), `dwb_runie/001`, `rw_2h/001`, `bard/001`, `pariah/001` | the pick by phase or priority with the limbs and afflictions read, refused higher rungs, guard holds. Magi records only through `pickSpell(true)` (from `selectSpell`, never from the prompt's `stageWord`) | `test_decision_log_stage4b_rest.lua` (40) |
+
+Not wired, because nothing in `src_new` calls them: `dwb/001` (`idwb_*`), `dwc_runie` (`dwcprioslimb`), the Dragon group function (`038`). `blademaster.retryTick`'s pre-checks are not recorded (a poll; its real round goes through `blademaster.run`, which opens a frame). Lesson: in Lua 5.1 `string.format("%s", true)` raises; the core's `fmt` now converts such arguments (v4.7.538), and class helpers also `tostring` theirs.
 
 ## Open
 

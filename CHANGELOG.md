@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-11-28 - v4.7.538: Decision log, stage 4b: each PvP class explains its choice
+
+**What.** Inside the `pvp` record of a key press, each class dispatcher now says which attack it chose and why, and which options it refused. Serpent: the rung of its attack ladder (flay, execute, rebound pre-empt, the impulses, bite, gecko strip, dstab) with the mode, the strategy, the lock stage, and each venom with its affliction and probability. Shikudo (`zz`, `vv`, `sr`, `srd`): the kill, shatter, MIND, choke or combo with the form, kata, kick limb and reason, transition and reason, and what Dispatch still waits for. Apostate: the deadeyes curses with the curse route and lock stage, or the finisher. Shaman: the delivery (doll, breach, relapse, jinx, swiftcurse, curse + invoke) with its strategy. Depthswalker: the finisher or the reap with the Instill's phase and ladder stage, the venom and the chrono choice. Magi, Tekura (6-limb and 5-phase), Blademaster, Psion, Infernal DWC (vivisect, 2L, group lock), Runewarden dwbRunie and 2H, Bard and Pariah: the pick by phase or priority with the limbs and afflictions read. Every guard return that sent nothing (balance down, aeon, paralysed, a round in flight, the rebound hold, no target, target gone, no mana or kai) is now a hold with its reason. A round no key started (the rebound-hold replay, a prompt or timer round) opens its own frame.
+
+**Core.** Two faults found by this stage are fixed in `misc_scripts/034`: a reason with a boolean or nil argument showed the raw pattern (Lua 5.1 `string.format("%s", true)` raises), and skips past the bound were dropped in silence. The bound is now 32 and a record says how many more were not kept (`(more)`).
+
+**Why.** User, 2026-11-28: "I want to understand what the system is thinking while it queues and sends stuff", for bashing, the tower and PvP. Stage 4a showed which dispatcher a key chose; this stage shows the reasoning inside it.
+
+**How.** Local helpers per class file, nil-safe, with nothing formatted while the log is off. A record call never changes a send, a return value or a state: `test_decision_log_stage4b_serpent_shikudo.lua` (46), `test_decision_log_stage4b_apo_sham_dw.lua` (22) and `test_decision_log_stage4b_rest.lua` (40) run each round with the log on, off and not loaded and compare the sends (and the state, V3 included, for Serpent and Shikudo). Not wired, because nothing in `src_new` calls them: `dwb/001`, `dwc_runie`, the Dragon group function. Not recorded: why each Shikudo staff strike was chosen. System doc: `.claude/projects/decision-log/README.md`.
+
+**Bugs seen and not changed** (the stage only records): Depthswalker Mutilate can never fire, because Dictate is tested first at mana 40% and Mutilate needs 30% (`depthswalker/015`, confirmed by a test world). Shaman's group step 4 (curse + invoke) is unreachable, because the swiftcurse or the recharge step always returns first (`shaman/028`, confirmed by reading). `reboundHold.fire` replays a held dispatcher with no argument, so a held Serpent `sr` press probably replays as a solo press. `reboundHold.config.enabled` is set false at every load. An Apostate round arms the disfigure flags and sends the Baalzadeen summon before its paralysis guard returns (plausible).
+
+---
+
 ## 2026-11-28 - v4.7.537: Decision log, stages 2, 3 and 4a: the basher, the swarm ladder, every class round, the PvP keys
 
 **What.** The decision log now covers PvP. Every press of zz, xx, cc, vv, sr and srr gives one record, "pressed zz, class Magi, mode salve -> sent ..." or "-> nothing was sent and no reason was given" (which finds a dispatcher that returns in silence). An alias that refuses (sr on a Monk with no form, a class with no route) records its reason. `combatQueue` records Deliverance, the cheese shield, parry and the chase step with their reasons, and opens its own `pvp` frame for prompt and timer rounds. The lock-breakers record the break, or the blocker, cooldown or equilibrium wait. A send-wrapper drop in a PvP round is now recorded (Stage 1 deviation 10 is closed for PvP).

@@ -70,7 +70,7 @@ local W = ataxiaWhy
 
 W.RING = 200            -- records kept for `why`
 W.MAX_FRAMES = 4        -- frames open at once
-W.MAX_SKIPS = 16        -- skips per frame
+W.MAX_SKIPS = 32        -- skips per frame (16 until v4.7.538: a Serpent or Apostate PvP round passed it)
 W.FLUSH = 2             -- seconds between file writes
 W.MAX_BUF = 2000        -- rows waiting for a write; more are dropped with a note
 W.FILE_CAP = 5 * 1024 * 1024   -- bytes per file, then a new part
@@ -191,6 +191,17 @@ end
 local function fmt(why, ...)
   if select("#", ...) > 0 then
     local ok, s = pcall(string.format, tostring(why), ...)
+    if ok then return s end
+    -- Lua 5.1: string.format("%s", true) and ("%s", nil) raise. Try again with every argument that
+    -- is not a number or a string turned into text, so the reader gets the sentence and not the
+    -- pattern (v4.7.538; found in Stage 4b).
+    local n = select("#", ...)
+    local a = { ... }
+    for i = 1, n do
+      local ty = type(a[i])
+      if ty ~= "number" and ty ~= "string" then a[i] = tostring(a[i]) end
+    end
+    ok, s = pcall(string.format, tostring(why), unpack(a, 1, n))
     return ok and s or tostring(why)
   end
   if why == nil then return nil end
@@ -447,6 +458,11 @@ end
 local function finish(w, f)
   local t = now()
   if not (f.pick or f.hold or f.sent or f.dropped) then f.hold = HOLD_SILENT end
+  if f.over then
+    f.nSkip = f.nSkip + 1
+    f.sn[f.nSkip], f.sw[f.nSkip] = "(more)", f.over .. " further skipped option(s) were not kept"
+    f.over = nil
+  end
   local gaps
   if f.ladder and f.pick then
     local rank = {}
@@ -592,7 +608,9 @@ local function skipF(w, name, why, ...)
   for i = 1, f.nSkip do
     if f.sn[i] == name then f.sw[i] = why; return end
   end
-  if f.nSkip >= W.MAX_SKIPS then return end
+  -- Over the bound: count it. finish() says how many were not kept; a silent drop would read as
+  -- "this option was never looked at".
+  if f.nSkip >= W.MAX_SKIPS then f.over = (f.over or 0) + 1; return end
   f.nSkip = f.nSkip + 1
   f.sn[f.nSkip], f.sw[f.nSkip] = name, why
 end
