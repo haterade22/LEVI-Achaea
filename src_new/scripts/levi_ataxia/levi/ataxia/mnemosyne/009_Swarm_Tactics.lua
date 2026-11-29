@@ -2067,6 +2067,40 @@ function S.onTumbleDone()
   end
 end
 
+-- THE HOT SPRINGS HEAL WHILE WE WAIT (2026-11-29; user: "we should be using this in all situations
+-- that we can"). A recovery (hover or ground) and the funnel's empty wait hold the attack, so our
+-- equilibrium idles: bloodboil takes it when ataxiaBasher_magiHotSpringsHeal (basher/001) says the heal
+-- is worth a cast. ataxiaBasher_magiHotSpringsCast sends one `eq` queue entry only with balance and
+-- equilibrium up (it runs at once; the recovery hold keeps every `queue addclearfull` round away
+-- anyway), and never the `free` queue, so a queued `lvmove` fly or tumble is not deleted. Not while
+-- anything moves us (a tumble landing, a retreat still queued, lava), and not while a hover's fly has
+-- no airborne evidence: the fly waits for balance and equilibrium, and the cast would keep us on the
+-- ground 3.4 s longer. Returns true when it cast. A refusal is recorded once per kind (digits masked).
+function S._hotSpringsWait(site)
+  if not (magiHotSprings and ataxiaBasher_magiHotSpringsCast) then return false end
+  local hold
+  if S.moveLocked() then hold = "a tumble is landing"
+  elseif M.roomLava and M.roomLava() then hold = "standing in lava: the lava escape owns the queue"
+  elseif S._retreatInFlight() then hold = "our retreat is still queued"
+  elseif S.flying and not (S.flightConfirmed or S._gmcpFlying()) then hold = "the fly is not up yet" end
+  local cast, why = false, hold
+  if not hold then
+    local okB, c, w = pcall(ataxiaBasher_magiHotSpringsCast, site)
+    if okB then cast, why = c, w else why = "error: " .. tostring(c) end
+  end
+  if cast then
+    S._hsSaid = nil
+    S._echo("<cyan>bloodboil<reset> -- the Hot Springs heal " .. tostring(site) .. " (" .. tostring(why) .. ").")
+    return true
+  end
+  local key = tostring(site) .. tostring(why):gsub("%d", "")
+  if S._hsSaid ~= key then
+    S._hsSaid = key
+    S._why("hold", "no bloodboil " .. tostring(site) .. ": " .. tostring(why), "bloodboil")
+  end
+  return false
+end
+
 -- Keep the attack-dispatch hold alive while we hover to recover -- refreshed every
 -- recovery tick so the HOLD_TIMEOUT self-clear can't expose us mid-hover.
 function S._armRecoverHold()
@@ -2652,6 +2686,8 @@ function S.onTick()
     end
     -- NEVER SILENT, NEVER STUCK (v4.7.389): status line, quicklook cadence, and the stall release.
     if S._recoverWatch(s) then return true end
+    -- The Hot Springs heal while we heal anyway (S._hotSpringsWait): the attack is held here.
+    S._hotSpringsWait(S.recoverGround and "in the ground recovery" or "in the recovery hover")
     -- CONFIRM WITH DIAGNOSE (v4.7.233, user: "when tumbling we should ensure we heal to full
     -- and nothing on diagnose"). `S._afflicted()` reads our CLIENT-SIDE tracking, which is
     -- exactly the thing that is unreliable after a chaotic fight -- the death log has
@@ -2821,6 +2857,8 @@ function S.onTick()
     local window = (S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW
     local remain = (S.funnelAt or 0) + window - now()
     if remain > 0 then
+      -- Nobody has followed yet: the Hot Springs heal while we wait (S._hotSpringsWait).
+      S._hotSpringsWait("in the funnel room's wait")
       -- The DEDICATED timer, not M._scheduleTick: the shared one is last-call-wins, so an
       -- unrelated caller re-arming it at 1.5s or 3s silently pushed this deadline out.
       S._armFunnelTimer(remain)

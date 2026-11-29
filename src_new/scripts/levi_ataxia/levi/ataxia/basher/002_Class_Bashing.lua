@@ -2767,7 +2767,7 @@ end
 -- Master of Four (Mnemosyne boon): "Casting simultaneity deals four elemental bursts of damage to
 -- all denizens in your location as fire, cold, electric, and blunt damage. There is a 30 seconds
 -- cooldown before this effect can occur again." SIMULTANEITY: Self, BASE 4.00 s eq (ours 3.27 s),
--- 1000 mana (kb/raw/live/evocation_earth_master_of_four_2026-11-27.txt). No proc line is captured:
+-- 1000 mana (kb/raw/live/evocation_earth_master_of_four_2026-11-27.txt). The proc line was captured 2026-11-29 (trigger 032 paints it), but
 -- the CAST line is the clock, stamped by triggers general/012_Fortify (ataxiaTemp.simultaneityCastAt).
 -- Mana: never spend past the `manause` floor (the pattern of ataxiaBasher_monkMindCrush).
 function ataxiaBasher_magiMasterOfFour(sp)
@@ -2971,16 +2971,19 @@ function ataxiaBasher_magiBashing()
       else W.skip("stormhammer", "fewer than 3 valid targets here") end
    end
 
-   -- Active self-cure (Bloodboil) takes the equilibrium slot when afflictions have piled up (3+)
-   -- and the Tree of Life tattoo -- the passive cure -- is on balance. It is a main skill, not a
-   -- battlerage, so it replaces the eq staff-bash for this cycle; battlerage (rage) still fires
-   -- alongside. addclearfull-queued, so it self-dedups and just waits for eq. See
-   -- ataxiaBasher_magiShouldBloodboil (basher/001).
-   if ataxiaBasher_magiShouldBloodboil() then
-      if W then W.pick("bloodboil", "a heal (Hot Springs, health under 60%) or the class cure is due") end
+   -- Bloodboil takes the equilibrium slot for the Hot Springs heal (ataxiaBasher_magiHotSpringsHeal:
+   -- health, the heal's 30 s clock from the run line) or the class cure (3+ afflictions a random cure
+   -- can take). It is a main skill, not a battlerage, so it replaces the eq staff-bash for this cycle;
+   -- battlerage (rage) still fires alongside. addclearfull-queued, so it self-dedups and just waits
+   -- for eq. See ataxiaBasher_magiShouldBloodboil (basher/001).
+   local boil, boilKind, boilWhy = ataxiaBasher_magiShouldBloodboil()
+   if boil then
+      if W then
+         W.pick("bloodboil", "%s: %s", boilKind == "heal" and "the Hot Springs heal" or "the class cure", tostring(boilWhy))
+      end
       return brage..sp.."cast bloodboil"
    end
-   if W then W.skip("bloodboil", "no heal or class cure due") end
+   if W then W.skip("bloodboil", "%s", tostring(boilWhy or "no heal or class cure due")) end
 
    if ataxiaBasher.shielded then
       -- erode is Magi's free shield strip (why Disintegrate is never fired -- see magiBattlerage).

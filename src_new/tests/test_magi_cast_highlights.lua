@@ -154,6 +154,16 @@ describe("staffcast", function()
     expect(#echoes).toBe(0)
     expect(fmt.bg).toBe("cyan")
   end)
+  it("the scintilla line opens with 'As you point' and is painted (user line 2026-11-29)", function()
+    expect(TL.anyMatches(TL.patterns(F024), "As you point a primordial staff at an Arcadian archer, a scintilla of bright, burning light shoots out, striking him with focused elemental power.")).toBe(true)
+  end)
+
+  it("the Master of Four proc line matches its trigger (032, user line 2026-11-29)", function()
+    local F032 = DIR .. "032_Master_Of_Four_Proc.lua"
+    expect(TL.anyMatches(TL.patterns(F032), "The elements converge around you in a flawless display of arcane supremacy, annihilating all that stand near")).toBe(true)
+    expect(TL.anyMatches(TL.patterns(F032), "The strength of earth is at your command.")).toBe(false)
+  end)
+
   it("other 'You point' lines are not staffcasts", function()
     expect(TL.anyMatches(TL.patterns(F024), "You point an imperious finger at an avid junior detective and blood begins to flow from his pores.")).toBe(false)
     expect(TL.anyMatches(TL.patterns(F024), "You point at Kalys and your daegger flies towards him.")).toBe(false)

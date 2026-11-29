@@ -1,0 +1,20 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-29. The Hot Springs boon text and the AB entry for Bloodboil. Verbatim. NO first-person bloodboil cast line and NO Hot Springs heal line is captured.
+
+Hot Springs:                  Casting bloodboil heals you for 25% of your maximum health and restore 5% of your willpower. This effect has a 30 seconds cooldown before it can trigger again.
+
+Bloodboil (Elementalism)  ABADMIN ID: 717     Known: Yes
+-------------------------------------------------------------------------------
+Syntax:            CAST BLOODBOIL
+Required Channels: fire and water
+
+Works on/against:  Self
+Cooldown:          4.00 seconds of equilibrium
+Resource:          75 mana
+Details:
+Through the purifying powers of fire, and the recuperative powers of
+water, you may cure yourself of an affliction with this spell. If you
+suffer under the haemophilia affliction your blood will be too thin for
+this spell to take effect, and if you have both major resonance with the
+Elemental Planes of Fire and Water this ability will have a chance to
+cure a second affliction.
+-------------------------------------------------------------------------------

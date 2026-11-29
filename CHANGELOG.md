@@ -2,6 +2,21 @@
 
 ---
 
+## 2026-11-29 - v4.7.540: Magi Hot Springs heal in every state that can take it; two cast highlights
+
+**What.**
+- **Hot Springs** (Mnemosyne boon: "Casting bloodboil heals you for 25% of your maximum health and restore 5% of your willpower. This effect has a 30 seconds cooldown before it can trigger again."). One rule, `ataxiaBasher_magiHotSpringsHeal` (`basher/001`), says when `cast bloodboil` is worth its equilibrium for the heal: the boon, a Magi, no haemophilia, 75 mana; not within 30 s of the last bloodboil seen on the game's queue run line; health under 60% (`ataxiaBasher.magiHotSpringsFloor`, the old rule, kept as the floor); or health at 75% or less (`ataxiaBasher.magiHotSpringsAt`: the heal is 25%, so none is lost) once the clock is proven this session. Seven sites cast on it: the class ladder; the reflection stand's hold; the kite in the air and in the other room (the land and the step back wait for the equilibrium); the swarm's recovery (hover and ground); the funnel room's empty wait; a cleared room before the sweep moves on (one cast per clear, a wait of at most 6 s). Outside the ladder the cast goes through `ataxiaBasher_magiHotSpringsCast` (`queue addclear eq cast bloodboil`, only with balance and equilibrium up). The clock is trigger `magi_offense_tracking/031` on `[System]: Running queued ... CAST BLOODBOIL`: no first-person bloodboil line and no heal line is captured. The kite's lapse check no longer counts a bloodboil as a missed kite cast.
+- **Staffcast highlight.** The scintilla line opens with "As you point a primordial staff at ..." and was not painted: trigger 024 took only "You point". It takes both now.
+- **Master of Four proc line**, captured for the first time ("The elements converge around you in a flawless display of arcane supremacy, ..."): new trigger `magi_offense_tracking/032` paints it. The boon's 30 s clock stays on the cast line.
+
+**Why.** Maintainer, 2026-11-29: "When having this boon we should be using this in all situations that we can because of how powerful that is"; "Highlight isnt highlighting for this"; "Also highlight this". Until now the heal fired only in the class ladder, under 60% health, with no clock.
+
+**How.** `test_magi_hot_springs.lua` (32: the rule's table, the real trigger pattern, each site with and without the boon, the decision log on and off), `test_magi_cast_highlights.lua` (15). Each part was broken back. Not wired, on purpose: the last stand and the shield-safe stand (not captured whether a self cast drops our shield), any move in flight, the danger level's wait, a cast for willpower alone (5% is not worth about 3.4 s in a fight). Docs: `.claude/classes/magi.md` ("The Hot Springs heal"), `.claude/projects/basher/05-safety-systems.md`, `battlerage-pve.md`, `.claude/projects/mnemosyne/07-explorer.md`, `08-magi-kite.md`; raw evidence `kb/raw/live/hot_springs_boon_2026-11-29.txt`, `staffcast_scintilla_2026-11-29.txt`, `master_of_four_proc_2026-11-29.txt`.
+
+**Not verified.** The live game. Whether the basher's chain shows on the run line (if not, the clock is never proven and the 60% floor is the only heal line). Whether a self cast ends our reflection or works while flying.
+
+---
+
 ## 2026-11-29 - v4.7.539: Magi Evocation of Water (flood); Depthswalker Mutilate and Shaman group invoke reachable
 
 **What.**

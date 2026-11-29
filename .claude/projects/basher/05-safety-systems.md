@@ -19,7 +19,9 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
 3c. MAGI REFLECTION STAND (basher/017, any area): a Magi, 1 denizen (max
      setting), health <= 50% or the rate alarm -> "attack"; the round is
      the reflection, or nothing while one stands, or one attack after a
-     blow took it. Yields (floor 15%, lethal hit, no reflection rising)
+     blow took it (with the Hot Springs boon the hold casts bloodboil:
+     ../../classes/magi.md, "The Hot Springs heal"). Yields (floor 15%,
+     lethal hit, no reflection rising)
      to the steps below. See ../../classes/magi.md, "The reflection stand"
 4. No-flee area (World Tree/Mnemosyne)?
      ├─ MAGI KITE (v4.7.530): a Magi in the tower below escapeAt

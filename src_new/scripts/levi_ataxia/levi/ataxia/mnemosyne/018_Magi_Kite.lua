@@ -485,6 +485,32 @@ local function landNow(k, why)
   return true
 end
 
+-- THE HOT SPRINGS HEAL (2026-11-29; user: "we should be using this in all situations that we can").
+-- In the air, and in the next room before the step back, our equilibrium idles; bloodboil takes it
+-- once per phase when ataxiaBasher_magiHotSpringsHeal (basher/001) says the heal is worth a cast
+-- (the boon, a Magi, health, and the heal's 30 s clock from the game's run line). The land (K.landReady)
+-- and the step back wait for its equilibrium. Not before a fly or a step: those wait for the cast's
+-- equilibrium, and a bloodboil there would hold us in the fight room 3.4 s longer. Whether a cast works
+-- while flying is NOT captured (UNVERIFIED: the AB names no such condition). A refusal is retried on
+-- the next look; a refusal reason is recorded once per kind (digits masked), and only with the boon.
+local function boilOnce(k, site)
+  if k.boilFor == k.phaseAt then return false end
+  if not ataxiaBasher_magiHotSpringsCast then return false end
+  local okB, cast, why = pcall(ataxiaBasher_magiHotSpringsCast, site)
+  if not okB then return false end
+  if cast then
+    k.boilFor = k.phaseAt
+    echo("<cyan>bloodboil<reset> -- the Hot Springs heal (" .. tostring(why) .. ").")
+    return true
+  end
+  local key = tostring(why):gsub("%d", "")
+  if magiHotSprings and k.boilSaid ~= key then
+    k.boilSaid = key
+    decide("hold", "no bloodboil " .. site .. ": " .. tostring(why))
+  end
+  return false
+end
+
 -- Ready to come down? Balance and equilibrium back and nothing binds us (S._moveAble), at least one
 -- eat clock up, and a health sip seen since takeoff or one sip clock up. "Fly, sip health, eat cure,
 -- land" (user): one sip and one eat per cycle, not a hover to full health. SSC does the sipping and
@@ -496,6 +522,11 @@ function K.landReady(k, t)
   if sw._moveAble then
     local ok, why = sw._moveAble()
     if not ok then return false, why end
+  end
+  -- A bloodboil sent up here (boilOnce, the Hot Springs heal) takes the equilibrium: until gmcp shows
+  -- it spent, the S._moveAble test above still reads the old "1". After that S._moveAble waits for it.
+  if ataxiaBasher_magiBloodboilPending and ataxiaBasher_magiBloodboilPending(k.upAt) then
+    return false, "a bloodboil was just sent: waiting for it to take the equilibrium"
   end
   local upFor = t - (tonumber(k.upAt) or t)
   if upFor < K.EAT_WINDOW then return false, "one eat clock not yet up" end
@@ -557,7 +588,8 @@ local function watchLapse(k)
   local spent = k.eqSpentAt
   k.eqSpentAt = nil
   local function since(key) local a = tonumber(ataxiaTemp[key]) return a and a >= spent - 0.5 end
-  if since("magiKiteCastAt") or since("simultaneityCastAt") or since("hellfumesCastAt") or since("quakeCastAt") or since("floodCastAt") then
+  if since("magiKiteCastAt") or since("simultaneityCastAt") or since("hellfumesCastAt") or since("quakeCastAt") or since("floodCastAt")
+     or since("bloodboilCastAt") then
     return false
   end
   k.misses = k.misses + 1
@@ -678,6 +710,10 @@ function K.step(hp)
       end
       return true
     end
+    -- The Hot Springs heal here, once this visit (boilOnce), and the step back waits for its
+    -- equilibrium: until gmcp shows it spent, then S._moveAble above.
+    if boilOnce(k, "in the next room") then return true end
+    if ataxiaBasher_magiBloodboilPending and ataxiaBasher_magiBloodboilPending(k.arrivedAt) then return true end
     local MAP = M.map
     local long = MAP.normDir and MAP.normDir(k.dir)
     local backLong = long and MAP.OPPOSITE and MAP.OPPOSITE[long]
@@ -762,6 +798,8 @@ function K.step(hp)
         return landNow(k, "<indian_red>company in the air<reset> -- no flying this ripple")
       end
     end
+    -- The Hot Springs heal up here, once this phase (boilOnce); K.landReady then waits for it.
+    if boilOnce(k, "in the air") then return true end
     local ready, rwhy = K.landReady(k, t)
     if not ready then
       if upFor > K.AIR_MAX then

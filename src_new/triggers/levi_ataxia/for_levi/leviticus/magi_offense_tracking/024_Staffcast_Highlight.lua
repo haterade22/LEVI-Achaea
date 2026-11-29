@@ -32,7 +32,7 @@ mSoundFile: ''
 colorTriggerFgColor: ''
 colorTriggerBgColor: ''
 patterns:
-- pattern: ^You point .+ staff.* at
+- pattern: ^(?:As you|You) point .+ staff.* at
   type: 1
 ]]--
 
@@ -44,7 +44,10 @@ patterns:
 --
 -- CAPTURED, OURS (kb/raw/live/staffcast_denizen_2026-11-28.txt): horripilation
 --   You point a primordial staff at a horkval guard and he screams in pain as his skin begins to freeze and crack.
--- NOT CAPTURED in the first person: scintilla, immolation and every other crystal spell. The staff is
+-- CAPTURED, OURS (kb/raw/live/staffcast_scintilla_2026-11-29.txt): scintilla opens with "As you point"
+--   As you point a primordial staff at an Arcadian archer, a scintilla of bright, burning light shoots out, ...
+-- (v4.7.540: the pattern took only "You point", so this line was not painted.)
+-- NOT CAPTURED in the first person: immolation and every other crystal spell. The staff is
 -- named in every staffcast line we have seen ("an exquisite Mhaldorian staff of sterling silver", "a
 -- primordial staff"), so the opening "You point ... staff ... at " is the pattern, whatever the spell.
 --

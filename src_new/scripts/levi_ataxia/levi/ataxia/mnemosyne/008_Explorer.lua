@@ -1804,6 +1804,54 @@ function M._haemoHold()
   return bleed >= HAEMO_MOVE_BLEED or hp < HAEMO_MOVE_HP
 end
 
+-- THE HOT SPRINGS HEAL BEFORE THE SWEEP WALKS ON (2026-11-29; user: "we should be using this in all
+-- situations that we can"). The room is clear and the basher idle, so our equilibrium is free: a Magi
+-- with the boon casts bloodboil here when ataxiaBasher_magiHotSpringsHeal (basher/001) says the heal is
+-- worth a cast, and the sweep waits for that cast's equilibrium before it steps (a step waits for
+-- equilibrium anyway; waiting here keeps MOVE_TIMEOUT from timing a step that sits behind the cast).
+-- AT MOST ONE CAST PER CLEAR OF A ROOM (M.explore._boil; a fight here resets it), so a heal that never
+-- lifts health (no boon effect, a pattern that never matches) cannot hold the sweep. Off balance or
+-- equilibrium with the heal due, it waits for them up to BOIL_WAIT from its first look here. TRUE while
+-- it holds the tick. No boon, another class, or the heal not due: false at once, and nothing changes.
+local BOIL_WAIT = 6 -- seconds: our bloodboil is about 3.4 s of equilibrium, with room for lag
+function M._hotSpringsBeforeStep()
+  if not (magiHotSprings and ataxiaBasher_magiHotSpringsCast and ataxiaBasher_magiHotSpringsHeal) then return false end
+  local room = MAP and MAP.current
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  local w = M.explore._boil
+  if not w or w.room ~= room then
+    w = { room = room, first = nowT }
+    M.explore._boil = w
+  end
+  if w.at then
+    -- Cast here: wait until gmcp shows the cast's equilibrium spent and back, at most BOIL_WAIT.
+    local gv = gmcp and gmcp.Char and gmcp.Char.Vitals
+    local busy = (ataxiaBasher_magiBloodboilPending and ataxiaBasher_magiBloodboilPending(w.at))
+      or (type(gv) == "table" and tostring(gv.eq) ~= "1")
+    if busy and (nowT - w.at) < BOIL_WAIT then
+      M._scheduleTick(0.5)
+      return true
+    end
+    return false
+  end
+  local okB, cast, why = pcall(ataxiaBasher_magiHotSpringsCast, "in a cleared room before the sweep walks on")
+  if okB and cast then
+    w.at = nowT
+    M._exploreEcho("<cyan>bloodboil<reset> -- the Hot Springs heal before moving on (" .. tostring(why) .. ").")
+    M._scheduleTick(0.5)
+    return true
+  end
+  local due = ataxiaBasher_magiHotSpringsHeal()
+  if okB and due and (why == "off equilibrium" or why == "off balance") and (nowT - w.first) < BOIL_WAIT then
+    M._scheduleTick(0.5)
+    return true
+  end
+  if ataxia_decision and due then
+    ataxia_decision("explore", "hold", "no bloodboil before the step: " .. tostring(okB and why or cast))
+  end
+  return false
+end
+
 function M._exploreTick()
   if not M.explore.on then return end
   if not inMnem() then return M._exploreStop("left Mnemosyne") end
@@ -1842,6 +1890,7 @@ function M._exploreTick()
     -- boss-hunt counter. Announce once per room, not every tick.
     M.explore.patrolLoops = 0
     M.explore._fracWait = nil -- a fight restarts the fracture wait (and its stall clock)
+    M.explore._boil = nil -- and the Hot Springs cast of this room (one per clear)
     if M.explore.fightingRoom ~= MAP.current then
       M.explore.fightingRoom = MAP.current
       M._exploreEcho("clearing this room (" .. denizenCount() .. " denizen(s)) -- basher on it.")
@@ -1850,6 +1899,10 @@ function M._exploreTick()
     return
   end
   M.explore.fightingRoom = nil
+
+  -- The Hot Springs heal before anything else in a cleared room (M._hotSpringsBeforeStep): the holds
+  -- below wait for health too, and the step needs the equilibrium the cast takes.
+  if M._hotSpringsBeforeStep() then return end
 
   -- Haemophiliac affix pacing (user-directed: "wade significantly slower"): the room
   -- is clear but the kill's bleed is still draining -- thousands of HP per kill.

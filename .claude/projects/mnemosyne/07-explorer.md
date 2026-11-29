@@ -1525,6 +1525,10 @@ SSC clots down (`curing clotat 30`), so standing still is doing work. A Last Wor
 would just idle the sweep. At 95% HP with 900 bleed the haemophiliac hold holds and the Last
 Word hold does not.
 
+### The Hot Springs cast before the step (2026-11-29)
+
+Before the holds above, a Magi with the Hot Springs boon casts bloodboil in a cleared room when `ataxiaBasher_magiHotSpringsHeal` (`basher/001`) says the heal is worth a cast (`M._hotSpringsBeforeStep`, `008`): at most one cast per clear of a room (`M.explore._boil`; a fight there resets it), and the sweep waits for the cast's equilibrium, at most 6 s (`BOIL_WAIT`), so `MOVE_TIMEOUT` never times a step that sits behind the cast. The swarm's recovery (hover and ground) and the funnel's empty wait cast it too (`S._hotSpringsWait`, `009`). The rule and every site: `.claude/classes/magi.md`, "The Hot Springs heal".
+
 ### The Death's Demise fracture hold (v4.7.449)
 
 A third post-clear hold, after the two affix holds, keyed on a BOON (`mnemDeathsDemise`, latched

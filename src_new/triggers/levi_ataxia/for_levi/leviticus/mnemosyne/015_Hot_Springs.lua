@@ -34,8 +34,9 @@ patterns:
 
 -- A row in the BOONS list confirms Hot Springs is active: it makes casting BLOODBOIL also heal
 -- 25% of max health + restore 5% willpower on a 30s cooldown (on top of its normal affliction
--- cure). While magiHotSprings is set the Magi basher will fire `cast bloodboil` as a bashing heal
--- when HP is low (like the Shaman's invoke-regeneration) -- see ataxiaBasher_magiShouldBloodboil
--- (basher/001). Cleared on Mnemosyne run start/end (mirrors magiKkractle / bmShatteredStar).
+-- cure). While magiHotSprings is set the Magi casts bloodboil as a heal wherever its equilibrium
+-- allows (the ladder, the reflection stand's hold, the kite, the swarm's waits, a cleared room) when
+-- ataxiaBasher_magiHotSpringsHeal (basher/001) says the heal is worth a cast; .claude/classes/magi.md,
+-- "The Hot Springs heal". Cleared on Mnemosyne run start/end (mirrors magiKkractle / bmShatteredStar).
 -- Type BOONS to re-sync if needed.
 magiHotSprings = true

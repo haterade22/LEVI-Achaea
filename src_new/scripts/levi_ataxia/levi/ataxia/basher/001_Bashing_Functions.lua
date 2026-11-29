@@ -2075,6 +2075,19 @@ function ataxiaBasher_assembleAttack()
   -- "attack" (a blow took it) falls through to the class's normal round: one attack, then cast again.
   if ataxiaBasher_magiReflectRound then
     local okR, act, what = pcall(ataxiaBasher_magiReflectRound)
+    -- THE HOT SPRINGS HEAL IN THE HOLD (2026-11-29). While a reflection stands no attack goes out and
+    -- our equilibrium idles, so bloodboil (a self spell, ataxiaBasher_magiHotSpringsCast) takes it
+    -- when the heal is worth a cast. UNCONFIRMED: whether our own self cast ends our reflection. The
+    -- captured loss came from our ATTACK (kb/raw/live/reflection_attack_2026-11-28.txt). If it does,
+    -- the wink-out line (trigger 026) or gmcp's Remove moves the stand to "hit" as for a blow: one
+    -- attack, then a new reflection; the stand goes on, at the cost of one reflection.
+    if okR and act == "hold" and ataxiaBasher_magiReflectPhase and ataxiaBasher_magiReflectPhase() == "up" then
+      local okB, cast, boilWhy = pcall(ataxiaBasher_magiHotSpringsCast, "the reflection stand's hold")
+      if okB and cast then
+        return whyPick("bloodboil", "the reflection stand holds the attacks; the Hot Springs heal: %s", tostring(boilWhy))
+      end
+      if okB and whyLive() then whySkip("bloodboil", "%s", tostring(boilWhy)) end
+    end
     if okR and act == "hold" then return whyHold("the reflection stand: %s", tostring(what)) end
     if okR and act == "cast" then
       whyPick("reflection", "the reflection stand: no reflection stands, cast one")
@@ -3039,37 +3052,142 @@ function ataxiaBasher_magiBattlerage(sp)
   return cmd
 end
 
--- Bloodboil is Magi's ACTIVE self-cure (Elementalism main skill: 75 mana, 4s equilibrium; clears one
--- affliction, two with major Fire+Water resonance). It is NOT a battlerage -- it takes the
--- equilibrium slot in magiBashing, same as the staff bash (see 002_Class_Bashing). Two independent
--- reasons to fire; everything read here is nil-guarded so the predicate is reload-safe:
---   HEAL -- with the Hot Springs boon (Mnemosyne) bloodboil ALSO heals 25% max health + 5% willpower
---           on a 30s cooldown, making it a bashing heal like the Shaman's invoke-regeneration
---           (shamanBashing healhealth < 60). Fire when HP is low and that 30s heal is off cooldown.
+-- Bloodboil is Magi's ACTIVE self-cure (Elementalism main skill: 75 mana, BASE 4.00 s equilibrium, ours
+-- about 3.4 s; clears one affliction, two with major Fire+Water resonance). It is NOT a battlerage -- it
+-- takes the equilibrium slot in magiBashing, same as the staff bash (see 002_Class_Bashing). Two
+-- independent reasons to fire; everything read here is nil-guarded so the predicate is reload-safe:
+--   HEAL -- the Hot Springs boon (ataxiaBasher_magiHotSpringsHeal, below).
 --   CURE -- the class-cure rule (v4.7.484, can(x)/003): 3 afflictions that a random cure can take.
 --           Until v4.7.484 it also waited for our tree tattoo to be down.
 -- Skipped under haemophilia (the cast just fails) and when mana can't cover the 75.
+-- The second value names the branch that fired ("heal" or "cure") and the third its reason, for the
+-- ladder's decision log (basher/002); a caller that reads only the first value is unchanged.
 function ataxiaBasher_magiShouldBloodboil()
-  if gmcp.Char.Status.class ~= "Magi" then return false end
+  if gmcp.Char.Status.class ~= "Magi" then return false, nil, "not a Magi" end
   local affs = ataxia.afflictions or {}
-  if affs.haemophilia then return false end
-  if (tonumber(ataxia.vitals and ataxia.vitals.mp) or 0) < 75 then return false end
+  if affs.haemophilia then return false, nil, "haemophilia: the cast fails" end
+  local mp = tonumber(ataxia.vitals and ataxia.vitals.mp) or 0
+  if mp < 75 then return false, nil, "mana " .. mp .. " is below the 75 a bloodboil costs" end
 
-  -- HEAL: with the Hot Springs boon bloodboil heals 25% max HP + 5% willpower. Fire at low HP, like
-  -- the Shaman's invoke-regeneration. NO client-side cooldown on purpose: the returned command must
-  -- stay STABLE across the 0.3s `queue addclearfull` re-queue loop. A self-managed cd would flip this
-  -- branch off after one decision while HP is still < 60, so the next cycle's normal attack would
-  -- addclearfull-clobber the still-pending (not-yet-on-eq) `cast bloodboil` -- consuming the cd
-  -- without ever healing. Gating purely on HP self-regulates (a landed heal lifts HP out of range),
-  -- and any cast that lands while the boon's own 30s internal cd is up still CURES an affliction.
-  if magiHotSprings and (tonumber(ataxia.vitals and ataxia.vitals.hpp) or 100) < 60 then
-    return true
-  end
+  -- HEAL. The predicate's clock is the game's run line (trigger magi_offense_tracking/031), which comes
+  -- when the queued cast RAN. So it cannot turn this branch off while the cast still waits in the
+  -- queue: the round is rebuilt and re-queued with `queue addclearfull` on every prompt, and it keeps
+  -- sending the same command until the cast runs. (A clock stamped when the round is BUILT would let
+  -- the next round's addclearfull replace the waiting cast; that is why this branch had no clock.)
+  local heal, healWhy = ataxiaBasher_magiHotSpringsHeal()
+  if heal then return true, "heal", healWhy end
 
   -- CURE: the shared rule. It reads activeCureUsed, so a cure on cooldown no longer costs the round.
-  if ataxia.afflictions and ataxia_loadCureReady and ataxia_loadCureReady() then return true end
+  if ataxia.afflictions and ataxia_loadCureReady and ataxia_loadCureReady() then
+    return true, "cure", "the class cure: 3 or more afflictions a random cure can take"
+  end
 
-  return false
+  return false, nil, "no heal (" .. tostring(healWhy) .. ") and no class cure due"
+end
+
+-- ============================================================================
+-- THE HOT SPRINGS HEAL (Mnemosyne boon, 2026-11-29)
+-- ============================================================================
+-- Boon: "Casting bloodboil heals you for 25% of your maximum health and restore 5% of your willpower.
+-- This effect has a 30 seconds cooldown before it can trigger again." (kb/raw/live/
+-- hot_springs_boon_2026-11-29.txt). User: "When having this boon we should be using this in all
+-- situations that we can because of how powerful that is".
+--
+-- ONE predicate, read by every site that casts it: the ladder (basher/002, through
+-- magiShouldBloodboil), the reflection stand's hold (ataxiaBasher_assembleAttack), the kite in the air
+-- and in the next room (mnemosyne/018), the swarm's recovery and funnel wait (009), and the cleared
+-- room before the sweep walks on (008). The rule:
+--   * the boon (magiHotSprings), a Magi, no haemophilia, 75 mana;
+--   * a cast seen on the run line (ataxiaTemp.bloodboilCastAt, trigger magi_offense_tracking/031)
+--     under 30 s ago -> no: the heal cannot trigger, so 3.4 s of equilibrium buys only a cure;
+--   * health under `magiHotSpringsFloor` (60) -> yes: the old rule, kept as the floor, so the heal
+--     still works if the run line never matches;
+--   * health at or under `magiHotSpringsAt` (75; the heal is 25%, so none of it is wasted) -> yes ONLY
+--     when the clock is proven this session (a bloodboilCastAt stamp exists): without that, a pattern
+--     that never matches would cast every round between 60 and 75.
+-- Willpower alone never casts it: 5% willpower is not worth 3.4 s of equilibrium in a fight.
+-- Settings on the saved ataxiaBasher with `or` defaults (new keys, so no migration).
+-- Returns true/false and the reason. Side-effect free.
+function ataxiaBasher_magiHotSpringsCfg()
+  local b = ataxiaBasher or {}
+  return { at = tonumber(b.magiHotSpringsAt) or 75, floor = tonumber(b.magiHotSpringsFloor) or 60 }
+end
+
+function ataxiaBasher_magiHotSpringsHeal()
+  if not magiHotSprings then return false, "no Hot Springs boon" end
+  local cls = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class
+  if cls ~= "Magi" then return false, "not a Magi" end
+  local affs = (ataxia and ataxia.afflictions) or {}
+  if affs.haemophilia then return false, "haemophilia: the cast fails" end
+  local v = (ataxia and ataxia.vitals) or {}
+  local mp = tonumber(v.mp) or 0
+  if mp < 75 then return false, "mana " .. mp .. " is below the 75 a bloodboil costs" end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  local castAt = tonumber(ataxiaTemp and ataxiaTemp.bloodboilCastAt)
+  if castAt and nowT - castAt >= 0 and nowT - castAt < 30 then
+    return false, string.format("the heal's 30 s clock: %.0f s left", 30 - (nowT - castAt))
+  end
+  local c = ataxiaBasher_magiHotSpringsCfg()
+  local hp = tonumber(v.hpp) or 100
+  if hp < c.floor then return true, "health " .. hp .. "% is under " .. c.floor .. "%: the Hot Springs heal" end
+  if hp <= c.at then
+    if castAt then
+      return true, "health " .. hp .. "% is at or under " .. c.at .. "% (no heal wasted), the heal's clock is up"
+    end
+    return false, "health " .. hp .. "% is at or under " .. c.at .. "%, but the heal's clock is not proven yet"
+      .. " (no bloodboil run line seen this session): only under " .. c.floor .. "%"
+  end
+  return false, "health " .. hp .. "% is above " .. c.at .. "%"
+end
+
+-- BLOODBOIL OUTSIDE THE ROUND: a site where our equilibrium would otherwise idle (the reflection
+-- stand's hold, the kite in the air or in the next room, the swarm's recovery and funnel wait, a
+-- cleared room before the sweep walks on). Sent only when balance and equilibrium are both up and
+-- nothing the spell refuses binds us, so the entry runs at once ("Added ...", then "Running queued eq
+-- command: CAST BLOODBOIL": the shape of the captured TOUCH SHIELD probe, kb/raw/live/
+-- shield-touch-prone_2026-11-24.txt rows 22-23), and no later `queue addclearfull` round can delete
+-- it. ONE queue entry in the `eq` queue: never a `;` chain (Mudlet splits it), and not `free`, whose
+-- `addclear` would delete a queued `lvmove` step or fly. A send-side stamp (`bloodboilSentAt`,
+-- BOIL_RESEND) stops a second send before gmcp shows the equilibrium spent: this is a direct send once
+-- per look, not a re-queued round (.claude/AGENTS.md, "decides between a HOLD and a REPLAY"). `site`
+-- names the caller for the decision log. Returns true and the reason, or false and why not. With no
+-- boon, or the predicate false, nothing is sent and the caller goes on unchanged.
+local BOIL_RESEND = 2 -- seconds: longer than a gmcp round trip, shorter than our 3.4 s equilibrium
+local BOIL_BLOCKS = { "paralysis", "entangled", "webbed", "transfixation", "impaled", "bound", "stun",
+  "aeon", "unconsciousness", "asleep", "sleeping" }
+function ataxiaBasher_magiHotSpringsCast(site)
+  local ok, why = ataxiaBasher_magiHotSpringsHeal()
+  if not ok then return false, why end
+  local gv = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if type(gv) ~= "table" or tostring(gv.eq) ~= "1" then return false, "off equilibrium" end
+  if tostring(gv.bal) ~= "1" then return false, "off balance" end
+  local affs = (ataxia and ataxia.afflictions) or {}
+  for _, a in ipairs(BOIL_BLOCKS) do
+    if affs[a] then return false, a .. ": no cast" end
+  end
+  ataxiaTemp = ataxiaTemp or {}
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  local sentAt = tonumber(ataxiaTemp.bloodboilSentAt)
+  if sentAt and nowT - sentAt >= 0 and nowT - sentAt < BOIL_RESEND then
+    return false, string.format("a bloodboil was sent %.1f s ago", nowT - sentAt)
+  end
+  send("queue addclear eq cast bloodboil")
+  ataxiaTemp.bloodboilSentAt = nowT
+  whyDecide("bloodboil", "cast", "%s: %s", tostring(site or "?"), tostring(why))
+  return true, why
+end
+
+-- Was a bloodboil sent at or after `since`, and has gmcp not yet shown its equilibrium spent? For a
+-- site that must wait for the cast before it moves: true while the send is under BOIL_RESEND old and
+-- gmcp still shows the equilibrium up. After that the caller's own equilibrium test (S._moveAble)
+-- waits for the equilibrium to come back.
+function ataxiaBasher_magiBloodboilPending(since)
+  local sentAt = tonumber(ataxiaTemp and ataxiaTemp.bloodboilSentAt)
+  if not sentAt or sentAt < (tonumber(since) or 0) then return false end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  if nowT - sentAt < 0 or nowT - sentAt >= BOIL_RESEND then return false end
+  local gv = gmcp and gmcp.Char and gmcp.Char.Vitals
+  return type(gv) == "table" and tostring(gv.eq) == "1"
 end
 
 function ataxiaBasher_assembleBattlerage()
