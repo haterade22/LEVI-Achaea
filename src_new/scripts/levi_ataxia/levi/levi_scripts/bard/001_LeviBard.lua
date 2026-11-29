@@ -258,6 +258,91 @@ function bard.combatEcho()
     .. tempoStr .. cStr .. flagStr)
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
+-- The inputs of the attack chain, as one line (read only while recording). The chain's own condition is
+-- quoted beside it: ph/pt/pla/pra/pll/prl = the head, torso, left arm, right arm, left leg, right leg is
+-- prepped (one more rapier hit breaks it).
+local function bdFacts(refrain)
+  return string.format("prepped head %s torso %s left arm %s right arm %s left leg %s right leg %s | shield %s rebounding %s | finale %s sunset %s sunrise %s crescendo %s | tempo %s %s %s | refrain %s",
+    tostring(bard._preppedHead), tostring(bard._preppedTorso), tostring(bard._preppedLeftArm), tostring(bard._preppedRightArm),
+    tostring(bard._preppedLeftLeg), tostring(bard._preppedRightLeg), tostring(bard.hasShield()), tostring(bard.hasRebounding()),
+    tostring(bladefinale), tostring(bardsunset), tostring(bardsunrise), tostring(tAffs and tAffs.crescendo),
+    tostring(bardtempo), tostring(bardtempostance), tostring(bardtemposequence), tostring(refrain))
+end
+
 -- =============================================================================
 -- SECTION 9: DISPATCH ONE — Replaces levibardone
 -- =============================================================================
@@ -270,9 +355,14 @@ end
 ]]--
 function bard.dispatchOne()
   -- Rebound hold gate
-  if reboundHold and reboundHold.gate(bard.dispatchOne) then return end
+  wOpen("bard.dispatchOne")
+  if reboundHold and reboundHold.gate(bard.dispatchOne) then
+    wHold("bard.dispatchOne: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
 
   local atk = combatQueue()
+  local prefix = atk
 
   bard.preDispatch()
   local refrain = bard.selectRefrain()
@@ -292,68 +382,100 @@ function bard.dispatchOne()
   -- -------------------------------------------------------------------------
 
   if bard.hasShield() or bard.hasRebounding() then
+    if wTop() then wPick("blade punctuate", "%s | %s", "bard.hasShield() or bard.hasRebounding()", bdFacts(refrain)) end
     atk = atk .. "blade punctuate " .. target .. " " .. refrain
 
   elseif bladefinale == true then
+    if wTop() then wPick("blade flick", "%s | %s", "bladefinale == true", bdFacts(refrain)) end
     atk = atk .. "blade flick " .. target .. ";finale " .. target
 
   elseif bardsunset == true then
+    if wTop() then wPick("fang jab", "%s | %s", "bardsunset == true", bdFacts(refrain)) end
     atk = atk .. "wield right fang;wipe rapier;envenom fang with slike;jab " .. target
 
   -- NOTE: `or bardsunrise == true` at end — Lua precedence makes bardsunrise alone
   -- able to trigger these branches. Preserved from original (intentional behavior).
   elseif ph and pla and (tAffs.mildtramua and tAffs.damagedleftleg) or bardsunrise == true then
+    if wTop() then wPick("blade sunset", "%s | %s", "ph and pla and (tAffs.mildtramua and tAffs.damagedleftleg) or bardsunrise == true", bdFacts(refrain)) end
     atk = atk .. "blade sunset " .. target .. " left paean"
   elseif ph and pra and (tAffs.mildtramua and tAffs.damagedrightleg) or bardsunrise == true then
+    if wTop() then wPick("blade sunset", "%s | %s", "ph and pra and (tAffs.mildtramua and tAffs.damagedrightleg) or bardsunrise == true", bdFacts(refrain)) end
     atk = atk .. "blade sunset " .. target .. " right paean"
 
   elseif ph and pra and pt and pll then
+    if wTop() then wPick("blade sunrise", "%s | %s", "ph and pra and pt and pll", bdFacts(refrain)) end
     atk = atk .. "blade sunrise " .. target .. " left " .. refrain
   elseif ph and pla and pt and pll then
+    if wTop() then wPick("blade sunrise", "%s | %s", "ph and pla and pt and pll", bdFacts(refrain)) end
     atk = atk .. "blade sunrise " .. target .. " left " .. refrain
   elseif ph and pra and pt and prl then
+    if wTop() then wPick("blade sunrise", "%s | %s", "ph and pra and pt and prl", bdFacts(refrain)) end
     atk = atk .. "blade sunrise " .. target .. " right " .. refrain
   elseif ph and pla and pt and prl then
+    if wTop() then wPick("blade sunrise", "%s | %s", "ph and pla and pt and prl", bdFacts(refrain)) end
     atk = atk .. "blade sunrise " .. target .. " right " .. refrain
 
   elseif tAffs.crescendo == 0 or tAffs.crescendo == false then
+    if wTop() then wPick("blade flick", "%s | %s", "tAffs.crescendo == 0 or tAffs.crescendo == false", bdFacts(refrain)) end
     atk = atk .. "blade flick " .. target .. " " .. refrain
 
   elseif ph and pra and pt and not pll then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "ph and pra and pt and not pll", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " left " .. refrain
   elseif ph and pla and pt and not pll then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "ph and pla and pt and not pll", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " left " .. refrain
   elseif ph and pra and pt and not prl then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "ph and pra and pt and not prl", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " right " .. refrain
   elseif ph and pla and pt and not prl then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "ph and pla and pt and not prl", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " right " .. refrain
 
   elseif ph and pla and not pt then
+    if wTop() then wPick("blade jab", "%s | %s", "ph and pla and not pt", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
   elseif ph and pra and not pt then
+    if wTop() then wPick("blade jab", "%s | %s", "ph and pra and not pt", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
 
   elseif ph and not pla then
+    if wTop() then wPick("blade highsun", "%s | %s", "ph and not pla", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " left arm " .. refrain
   elseif ph and not pra then
+    if wTop() then wPick("blade highsun", "%s | %s", "ph and not pra", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " right arm " .. refrain
 
   -- Second crescendo check — fallback before damaged-limb chain (preserved from original)
   elseif tAffs.crescendo == 0 or tAffs.crescendo == false then
+    if wTop() then wPick("blade flick", "%s | %s", "tAffs.crescendo == 0 or tAffs.crescendo == false", bdFacts(refrain)) end
     atk = atk .. "blade flick " .. target .. " " .. refrain
 
   elseif not ph and not tAffs.damagedhead then
+    if wTop() then wPick("blade highsun", "%s | %s", "not ph and not tAffs.damagedhead", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " head " .. refrain
   elseif not pla and not tAffs.damagedleftarm then
+    if wTop() then wPick("blade highsun", "%s | %s", "not pla and not tAffs.damagedleftarm", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " left arm " .. refrain
   elseif not pra and not tAffs.damagedrightarm then
+    if wTop() then wPick("blade highsun", "%s | %s", "not pra and not tAffs.damagedrightarm", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " right arm " .. refrain
   elseif not pt and not tAffs.mildtraumna then
+    if wTop() then wPick("blade jab", "%s | %s", "not pt and not tAffs.mildtraumna", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
   elseif not pll and not tAffs.damagedleftleg then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "not pll and not tAffs.damagedleftleg", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " left " .. refrain
   elseif not prl and not tAffs.damagedrightleg then
+    if wTop() then wPick("blade heelsnap", "%s | %s", "not prl and not tAffs.damagedrightleg", bdFacts(refrain)) end
     atk = atk .. "blade heelsnap " .. target .. " left " .. refrain
+  end
+
+  if wTop() then
+    if not (bard.hasShield() or bard.hasRebounding()) then
+      wSkip("blade punctuate", "needs the target shield or rebounding up (shield %s, rebounding %s)", tostring(bard.hasShield()), tostring(bard.hasRebounding()))
+    end
+    if atk == prefix then wHold("bard.dispatchOne: no branch of the attack chain fits, only the prefix goes | %s", bdFacts(refrain)) end
   end
 
   bard.state.lastAttack = atk
@@ -381,9 +503,14 @@ end
 ]]--
 function bard.dispatchTwo()
   -- Rebound hold gate (was missing from original — now added)
-  if reboundHold and reboundHold.gate(bard.dispatchTwo) then return end
+  wOpen("bard.dispatchTwo")
+  if reboundHold and reboundHold.gate(bard.dispatchTwo) then
+    wHold("bard.dispatchTwo: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
 
   local atk = combatQueue()
+  local prefix = atk
 
   bard.preDispatch()
   local refrain = bard.selectRefrain()
@@ -399,53 +526,78 @@ function bard.dispatchTwo()
   -- -------------------------------------------------------------------------
 
   if bard.hasShield() or bard.hasRebounding() then
+    if wTop() then wPick("blade punctuate", "%s | %s", "bard.hasShield() or bard.hasRebounding()", bdFacts(refrain)) end
     atk = atk .. "blade punctuate " .. target .. " " .. refrain
 
   elseif pt == true and bardsunset == true and bardtempo == "back" then
+    if wTop() then wPick("blade jab", "%s | %s", "pt == true and bardsunset == true and bardtempo == \"back\"", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
 
   elseif ph and pra and pt then
     if bardtempo == "back" and ((bardtempostance == "Adagio" and bardtemposequence <= 1) or (bardtempostance == "Moderato" and bardtemposequence == 0)) then
+      if wTop() then wPick("blade sunset", "%s | %s", "ph and pra and pt then bardtempo == \"back\" and ((bardtempostance == \"Adagio\" and bardtemposequence <= 1) or (bardtempostance == \"Moderato\" and bardtemposequence == 0))", bdFacts(refrain)) end
       atk = atk .. "blade sunset " .. target .. " right bhajan"
     elseif bardtempo == "side" and ((bardtempostance == "Adagio" and bardtemposequence == 3) or (bardtempostance == "Moderato" and bardtemposequence == 1) or (bardtempostance == "Allegro" and bardtemposequence == 0)) then
+      if wTop() then wPick("blade sunset", "%s | %s", "ph and pra and pt then bardtempo == \"side\" and ((bardtempostance == \"Adagio\" and bardtemposequence == 3) or (bardtempostance == \"Moderato\" and bardtemposequence == 1) or (bardtempostance == \"Allegro\" and bardtemposequence == 0))", bdFacts(refrain)) end
       atk = atk .. "blade sunset " .. target .. " right bhajan"
     else
+      if wTop() then wPick("blade flick", "%s | %s", "ph and pra and pt then else", bdFacts(refrain)) end
       atk = atk .. "blade flick " .. target .. " " .. refrain
     end
 
   elseif ph and pla and pt then
     if bardtempo == "back" and ((bardtempostance == "Adagio" and bardtemposequence <= 1) or (bardtempostance == "Moderato" and bardtemposequence == 0)) then
+      if wTop() then wPick("blade sunset", "%s | %s", "ph and pla and pt then bardtempo == \"back\" and ((bardtempostance == \"Adagio\" and bardtemposequence <= 1) or (bardtempostance == \"Moderato\" and bardtemposequence == 0))", bdFacts(refrain)) end
       atk = atk .. "blade sunset " .. target .. " left bhajan"
     elseif bardtempo == "side" and ((bardtempostance == "Adagio" and bardtemposequence == 3) or (bardtempostance == "Moderato" and bardtemposequence == 1) or (bardtempostance == "Allegro" and bardtemposequence == 0)) then
+      if wTop() then wPick("blade sunset", "%s | %s", "ph and pla and pt then bardtempo == \"side\" and ((bardtempostance == \"Adagio\" and bardtemposequence == 3) or (bardtempostance == \"Moderato\" and bardtemposequence == 1) or (bardtempostance == \"Allegro\" and bardtemposequence == 0))", bdFacts(refrain)) end
       atk = atk .. "blade sunset " .. target .. " left bhajan"
     else
+      if wTop() then wPick("blade flick", "%s | %s", "ph and pla and pt then else", bdFacts(refrain)) end
       atk = atk .. "blade flick " .. target .. " " .. refrain
     end
 
   elseif bladefinale == true then
+    if wTop() then wPick("finale", "%s | %s", "bladefinale == true", bdFacts(refrain)) end
     atk = atk .. ";finale " .. target
 
   elseif ph and pla and not pt then
+    if wTop() then wPick("blade jab", "%s | %s", "ph and pla and not pt", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
   elseif ph and pra and not pt then
+    if wTop() then wPick("blade jab", "%s | %s", "ph and pra and not pt", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
 
   elseif ph and not pla then
+    if wTop() then wPick("blade highsun", "%s | %s", "ph and not pla", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " left arm " .. refrain
   elseif ph and not pra then
+    if wTop() then wPick("blade highsun", "%s | %s", "ph and not pra", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " right arm " .. refrain
 
   elseif tAffs.crescendo == 0 or tAffs.crescendo == false then
+    if wTop() then wPick("blade flick", "%s | %s", "tAffs.crescendo == 0 or tAffs.crescendo == false", bdFacts(refrain)) end
     atk = atk .. "blade flick " .. target .. " " .. refrain
 
   elseif not ph and not tAffs.damagedhead then
+    if wTop() then wPick("blade highsun", "%s | %s", "not ph and not tAffs.damagedhead", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " head " .. refrain
   elseif not pla and not tAffs.damagedleftarm then
+    if wTop() then wPick("blade highsun", "%s | %s", "not pla and not tAffs.damagedleftarm", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " left arm " .. refrain
   elseif not pra and not tAffs.damagedrightarm then
+    if wTop() then wPick("blade highsun", "%s | %s", "not pra and not tAffs.damagedrightarm", bdFacts(refrain)) end
     atk = atk .. "blade highsun " .. target .. " right arm " .. refrain
   elseif not pt and not tAffs.mildtraumna then
+    if wTop() then wPick("blade jab", "%s | %s", "not pt and not tAffs.mildtraumna", bdFacts(refrain)) end
     atk = atk .. "blade jab " .. target .. " torso " .. refrain
+  end
+
+  if wTop() then
+    if not (bard.hasShield() or bard.hasRebounding()) then
+      wSkip("blade punctuate", "needs the target shield or rebounding up (shield %s, rebounding %s)", tostring(bard.hasShield()), tostring(bard.hasRebounding()))
+    end
+    if atk == prefix then wHold("bard.dispatchTwo: no branch of the attack chain fits, only the prefix goes | %s", bdFacts(refrain)) end
   end
 
   bard.state.lastAttack = atk

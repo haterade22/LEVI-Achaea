@@ -223,6 +223,80 @@ TRIGGER SETUP (External):
 
 infernalDWC2L = infernalDWC2L or {}
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
 -- State tracking
 infernalDWC2L.state = {
     phase = "NAUSEA_SETUP",     -- Legacy field (getPhase() is dynamic now)
@@ -923,7 +997,9 @@ function infernalDWC2LVivisect()
 
     -- Guard: prevent re-dispatch while off balance (avoids envenomList desync)
     -- When off balance, the previous attack's envenomList must stay intact for hit triggers
+    wOpen("infernalDWC2LVivisect")
     if infernalDWC2L.state.attackInFlight then
+        wHold("infernalDWC2LVivisect: the last attack has not resolved yet (attackInFlight), nothing sent")
         return
     end
 
@@ -931,17 +1007,22 @@ function infernalDWC2LVivisect()
     -- FLEE GATE: Both arms broken - stop attacking, SLC handles fleeing/parry
     --------------------------------------------------------------------------
     if ataxia_selfLimbBroken and ataxia_selfLimbBroken("left arm") and ataxia_selfLimbBroken("right arm") then
+        wHold("infernalDWC2LVivisect: both our arms are broken, nothing sent (the self limb counter handles fleeing and parry)")
         return
     end
 
     -- Use global 'target' variable (set by "t <name>" command)
     if not target or target == "" then
+        wHold("infernalDWC2LVivisect: no target set")
         cecho("\n<red>[INF DWC 2L]<reset> No target set! Use: t <name>")
         return
     end
 
     -- Rebound hold gate
-    if reboundHold and reboundHold.gate(infernalDWC2LVivisect) then return end
+    if reboundHold and reboundHold.gate(infernalDWC2LVivisect) then
+        wHold("infernalDWC2LVivisect: rebound hold (waiting for our rebounding to drop)")
+        return
+    end
 
     -- Get current phase (for display and venom/limb selection)
     local phase = infernalDWC2L.getPhase()
@@ -956,6 +1037,7 @@ function infernalDWC2LVivisect()
     -- PRIORITY 1: VIVISECT - All 4 limbs broken at level 1+
     --------------------------------------------------------------------------
     if infernalDWC2L.areBothArmsBroken() and infernalDWC2L.areBothLegsBroken() then
+        wPick("vivisect", "priority 1: all four limbs are broken | phase %s", phase)
         infernalDWC2L.state.attackInFlight = true
         knightSendAttack("dismount;vivisect " .. target)
         cecho("\n<green>[INF DWC 2L]<reset> VIVISECT! All 4 limbs broken!")
@@ -965,8 +1047,10 @@ function infernalDWC2LVivisect()
     --------------------------------------------------------------------------
     -- PRIORITY 2: DAMAGE KILL - Health <=40%
     --------------------------------------------------------------------------
+    if wTop() then wSkip("vivisect", "priority 1 needs all four limbs broken (arms %s, legs %s)", tostring(infernalDWC2L.areBothArmsBroken()), tostring(infernalDWC2L.areBothLegsBroken())) end
     if infernalDWC2L.shouldDamageKill() then
         local healthPct = infernalDWC2L.getTargetHealth()
+        wPick("quash + arc", "priority 2, the damage kill: last assess %s%% is at or under %s%% | phase %s", healthPct, infernalDWC2L.config.damageKillThreshold, phase)
         infernalDWC2L.state.attackInFlight = true
         knightSendAttack("quash " .. target .. ";arc " .. target)
         cecho("\n<red>[INF DWC 2L]<reset> DAMAGE KILL! Target at " .. healthPct .. "% - QUASH + ARC!")
@@ -976,6 +1060,7 @@ function infernalDWC2LVivisect()
     --------------------------------------------------------------------------
     -- PRIORITY 3: RIFTLOCK - Target used RESTORE during EXECUTE
     --------------------------------------------------------------------------
+    wSkip("quash + arc", "priority 2 needs the last assess at %s%% or under (it is %s)", infernalDWC2L.config.damageKillThreshold, tostring(ataxiaTemp and ataxiaTemp.lastAssess))
     if infernalDWC2L.state.riftlockMode then
         -- RIFTLOCK: Focus on anorexia/slickness to lock them down
         -- Then break left arm for salve pressure
@@ -994,10 +1079,12 @@ function infernalDWC2LVivisect()
         local hasShield = infernalDWC2L.hasAff("shield") or (tAffs and tAffs.shield)
 
         if hasRebounding or hasShield then
+            wPick("riftlock raze", "priority 3, riftlock (the target used RESTORE): %s is up, rsl razes it | venoms %s/%s", hasRebounding and "rebounding" or "shield", tostring(v1), tostring(v2))
             local rslVenom = v2 or v1 or "curare"
             atk = atk .. ";rsl " .. target .. " " .. rslVenom
             cecho("\n<yellow>[INF DWC 2L]<reset> RIFTLOCK | Razing " .. (hasRebounding and "REBOUNDING" or "SHIELD"))
         else
+            wPick("riftlock dsl", "priority 3, riftlock (the target used RESTORE): anorexia and slickness first, then the arms | limb %s, venoms %s/%s", tostring(limb), tostring(v1 or "slike"), tostring(v2 or "curare"))
             atk = atk .. ";dsl " .. target .. " " .. limb .. " " .. (v1 or "slike") .. " " .. (v2 or "curare")
             cecho("\n<magenta>[INF DWC 2L]<reset> RIFTLOCK | " .. limb .. " | " .. (v1 or "slike") .. "/" .. (v2 or "curare"))
         end
@@ -1013,10 +1100,13 @@ function infernalDWC2LVivisect()
     -- Advance EXECUTE step if previous attack broke a limb
     infernalDWC2L.advanceExecuteStep()
 
+    wSkip("riftlock", "priority 3 needs the target to have used RESTORE (riftlockMode is false)")
+
     -- EXECUTE STEP 0: Undercut with battleaxe
     if phase == "EXECUTE" and infernalDWC2L.state.executeStep == 0 then
         local leg = infernalDWC2L.state.focusLeg
         local battleaxe = infernalDWC2L.config.battleaxe
+        wPick("undercut", "priority 4, EXECUTE step 0: all limbs are prepped, undercut the %s leg with the battleaxe (prone and break) | phase %s", tostring(leg), phase)
 
         -- Wield battleaxe, invest exploit, undercut
         local atk = "wield " .. battleaxe .. " left"
@@ -1032,6 +1122,7 @@ function infernalDWC2LVivisect()
     --------------------------------------------------------------------------
     -- PRIORITY 5: PREP / EXECUTE continuation (DSL attacks)
     --------------------------------------------------------------------------
+    wSkip("undercut", "priority 4 needs the EXECUTE phase at step 0 (phase %s, step %s)", phase, tostring(infernalDWC2L.state.executeStep))
     -- Get venoms and limb target
     local v1, v2 = infernalDWC2L.selectVenoms()
     local limb = infernalDWC2L.selectLimbTarget()
@@ -1089,6 +1180,7 @@ function infernalDWC2LVivisect()
             atk = atk .. ";raze " .. target
         end
         -- Execute raze and return - don't continue with normal attack
+        wPick("raze rebounding", "the target has rebounding: rsl/raze first, or the swing bounces back | venom %s | phase %s", tostring(rslVenom), phase)
         infernalDWC2L.state.attackInFlight = true
         knightSendAttack(atk .. ";assess " .. target)
         cecho("\n<yellow>[INF DWC 2L]<reset> Razing REBOUNDING!")
@@ -1098,6 +1190,7 @@ function infernalDWC2LVivisect()
     -- SHIELD CHECK - must clear shield before attacks land
     -- Same logic as rebounding - RSL can't use hellforge investments
     -- V1 fallback for timing safety: GMCP can fire before text triggers in same chunk
+    wSkip("raze rebounding", "the target has no rebounding up")
     local hasShield = infernalDWC2L.hasAff("shield") or (tAffs and tAffs.shield)
     if hasShield then
         local rslVenom = nil
@@ -1119,12 +1212,14 @@ function infernalDWC2LVivisect()
         else
             atk = atk .. ";raze " .. target
         end
+        wPick("raze shield", "the target has a shield: rsl/raze first | venom %s | phase %s", tostring(rslVenom), phase)
         infernalDWC2L.state.attackInFlight = true
         knightSendAttack(atk .. ";assess " .. target)
         cecho("\n<yellow>[INF DWC 2L]<reset> Razing SHIELD!")
         return
     end
 
+    wSkip("raze shield", "the target has no shield up")
     -- No rebounding or shield - proceed with normal attack
     if false then
         -- This block intentionally empty - placeholder for the elseif chain below
@@ -1189,6 +1284,8 @@ function infernalDWC2LVivisect()
     local limbTarget = limb or "body"
 
     cecho("\n<cyan>[INF DWC 2L]<reset> <yellow>" .. phase .. "<reset> | " .. limbTarget .. " | " .. venomStr .. " | [" .. affStr .. "] | " .. limbStr)
+
+    wPick("dsl " .. limbTarget, "priority 5, phase %s: dual slash on the %s with venoms %s | target has [%s] | limbs %s", phase, limbTarget, venomStr, affStr, limbStr)
 
     -- Execute with assess
     infernalDWC2L.state.attackInFlight = true

@@ -247,6 +247,80 @@ function dwbRunie.hasAff(aff)
   return false
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
 -------------------------------------------------------------------------------
 -- HELPERS: COMMAND BUILDING
 -------------------------------------------------------------------------------
@@ -282,6 +356,9 @@ end
 
 function dwbRunie.sendAttack(atk)
   if not atk or atk == "" then return end
+  if not table.contains(ataxia.playersHere, target) then
+    wHold("dwbRunie.sendAttack: %s is not in ataxia.playersHere, nothing sent", target)
+  end
   if table.contains(ataxia.playersHere, target) then
     if not engaged then
       send("queue addclearfull free " .. atk .. ";engage " .. target)
@@ -658,11 +735,18 @@ end
 -------------------------------------------------------------------------------
 
 function dwbRunie.dispatch()
+  wOpen("dwbRunie.dispatch")
   -- Balance gate: don't compute/send when off balance
-  if gmcp.Char.Vitals.bal ~= "1" then return end
+  if gmcp.Char.Vitals.bal ~= "1" then
+    wHold("dwbRunie.dispatch: balance is %s, not 1", gmcp.Char.Vitals.bal)
+    return
+  end
 
   -- Anti-spam: 0.3s cooldown prevents duplicate sends during network round-trip
-  if dwbRunie.state.atkCooldown then return end
+  if dwbRunie.state.atkCooldown then
+    wHold("dwbRunie.dispatch: the 0.3 s anti-spam cooldown after the last send is running")
+    return
+  end
 
   -- Target change detection
   if dwbRunie.state.lastTarget ~= target then
@@ -671,14 +755,21 @@ function dwbRunie.dispatch()
 
   -- Safety checks
   if not target or target == "" then
+    wHold("dwbRunie.dispatch: no target set")
     ataxiaEcho("No target set!")
     return
   end
 
-  if not table.contains(ataxia.playersHere, target) then return end
+  if not table.contains(ataxia.playersHere, target) then
+    wHold("dwbRunie.dispatch: %s is not in ataxia.playersHere", target)
+    return
+  end
 
   -- Rebound hold gate
-  if reboundHold and reboundHold.gate(dwbRunie.dispatch) then return end
+  if reboundHold and reboundHold.gate(dwbRunie.dispatch) then
+    wHold("dwbRunie.dispatch: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
 
   -- Initialize limb counter if needed
   if not lb[target] then lb[target] = { hits = {} } end
@@ -701,9 +792,11 @@ function dwbRunie.dispatch()
   -- Emergency: instant shield
   if myinstantcath == true then
     atk = combatQueue() .. "touch shield"
+    wPick("touch shield", "emergency: myinstantcath is set, the instant shield goes instead of an attack")
     dwbRunie.sendAttack(atk)
     return
   end
+  wSkip("touch shield", "emergency needs myinstantcath (it is not set)")
 
   -- Anti-serpent: hold behind the shield on impatience until cured. An attack drops our own
   -- shield ("Your action causes the nearly invisible magical shield around you to fade away.",
@@ -713,33 +806,47 @@ function dwbRunie.dispatch()
   -- Attacking through impatience instead is an open strategy question for the user.
   if ataxia.afflictions.impatience and ataxia_facingClass() == "Serpent" then
     send("curing prioaff impatience", false)
-    if ataxia.defences and ataxia.defences.shield then return end
-    if ataxia_shieldWaitsForLockBreak() then return end
+    if ataxia.defences and ataxia.defences.shield then
+      wHold("dwbRunie.dispatch: anti-serpent, impatience is on and our shield is already up: only the prioaff impatience went, no attack")
+      return
+    end
+    if ataxia_shieldWaitsForLockBreak() then
+      wHold("dwbRunie.dispatch: anti-serpent, impatience is on, the shield waits for the lock-break")
+      return
+    end
     atk = combatQueue() .. "touch shield"
+    wPick("touch shield", "anti-serpent: impatience is on and the target is a Serpent, an attack would drop our shield, so the shield goes up and no attack")
     dwbRunie.sendAttack(atk)
     return
   end
+  wSkip("anti-serpent hold", "needs impatience on us and a Serpent target")
 
   -- Bisect: low health finish
   if not dwbRunie.hasAff("shield") and dwbRunie.useBisect() then
     atk = combatQueue() .. "sizeup " .. target .. ";wield bastard;bisect " .. target .. ";assess " .. target
+    wPick("bisect", "low health finish: the target has no shield and the last assess is %s%% (30 or under)", tostring(ataxiaTemp.lastAssess))
     dwbRunie.sendAttack(atk)
     return
   end
+  wSkip("bisect", "needs no shield (%s) and the last assess at 30%% or under (it is %s)", tostring(dwbRunie.hasAff("shield")), tostring(ataxiaTemp.lastAssess))
 
   -- Pulp: shared across all modes (mangled head or 5+ skull fractures + prone)
   if not dwbRunie.hasAff("shield") and dwbRunie.canPulp() then
     atk = combatQueue() .. dwbRunie.wieldAndEmpower("morningstar") .. ";dismount;pulp " .. target .. ";sizeup " .. target .. ";assess " .. target
+    wPick("pulp", "the head is mangled or the skull has 5 or more fractures, the target is prone and has no shield")
     dwbRunie.sendAttack(atk)
     return
   end
+  wSkip("pulp", "needs canPulp (mangled head or 5+ skull fractures, and prone) with no shield")
 
   -- Raze: strip rebounding/shield (V1 fallback: GMCP balance fires before text triggers)
   if dwbRunie.hasAff("rebounding") or (tAffs and tAffs.rebounding) or dwbRunie.hasAff("shield") or (tAffs and tAffs.shield) then
     atk = combatQueue() .. dwbRunie.wieldAndEmpower("morningstar") .. ";falcon track " .. target .. ";falcon slay " .. target .. ";fracture " .. target .. ";sizeup " .. target .. ";assess " .. target
+    wPick("raze (falcon slay + fracture)", "the target has rebounding or a shield up (shield %s, rebounding %s)", tostring(dwbRunie.hasAff("shield")), tostring(dwbRunie.hasAff("rebounding")))
     dwbRunie.sendAttack(atk)
     return
   end
+  wSkip("raze", "no rebounding or shield up")
 
   -- Diagnostic echo: show phase, momentum, limb percentages
   local mode = dwbRunie.state.mode or "torso"
@@ -771,6 +878,13 @@ function dwbRunie.dispatch()
     atk = dwbRunie.buildTorsoAttack()
   end
 
+  if wTop() then
+    local D = dwbRunie
+    wPick(mode .. " " .. phase, "mode %s, phase %s (PREP until the limbs are prepped, BREAK, then EXECUTE once the %s is broken) | momentum %s | head %.0f%% torso %.0f%% left leg %.0f%% right leg %.0f%% | prone %s, parried %s | attack %s",
+      mode, phase, mode == "pulp" and "head" or "torso", D.getMomentum(), D.getLimbDamage("head"), D.getLimbDamage("torso"),
+      D.getLimbDamage("left leg"), D.getLimbDamage("right leg"), tostring(D.isProne()), tostring(D.getParriedLimb()), tostring(atk))
+    if not atk then wHold("dwbRunie.dispatch: the %s builder built no attack, everything is broken", mode) end
+  end
   if atk then
     dwbRunie.sendAttack(atk)
   end

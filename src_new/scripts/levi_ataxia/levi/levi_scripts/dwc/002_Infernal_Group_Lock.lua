@@ -275,13 +275,98 @@ function infernalGroupLock.selectVenoms()
     return v1, v2, useHellforge
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
+-- The state the group lock chose its venom from, as one line (read only while recording).
+local function glFacts(lockLevel)
+    local has = infernalGroupLock.hasAff
+    local lockAff, delivery = infernalGroupLock.getClassLockAff()
+    return string.format("lock %s (%s/6) | asthma %s, slickness %s, anorexia %s, paralysis %s, impatience %s, class lock %s (%s) %s",
+        lockLevel, infernalGroupLock.countLockAffs(), tostring(has("asthma")), tostring(has("slickness")), tostring(has("anorexia")),
+        tostring(has("paralysis")), tostring(has("impatience")), tostring(lockAff), tostring(delivery or "no delivery"), tostring(has(lockAff)))
+end
+
 -------------------------------------------------------------------------------
 -- MAIN ATTACK FUNCTION
 -------------------------------------------------------------------------------
 
 function infernalGroupLockAttack()
+    wOpen("infernalGroupLockAttack")
     -- Validate target
     if not target or target == "" then
+        wHold("infernalGroupLockAttack: no target set")
         cecho("\n<red>[GROUP LOCK]<reset> No target set! Use: t <name>")
         return
     end
@@ -325,6 +410,8 @@ function infernalGroupLockAttack()
     local hasShield = infernalGroupLock.hasAff("shield") or (tAffs and tAffs.shield)
 
     if hasRebounding or hasShield then
+        if wTop() then wPick("rsl " .. tostring(v2), "the target has %s up: razeslash with curare first (hellforge cannot ride an rsl), the venom %s waits | %s",
+            hasRebounding and "rebounding" or "a shield", tostring(v1), glFacts(lockLevel)) end
         -- RSL: raze with paralysis (can't use hellforge with RSL)
         atk = atk .. ";rsl " .. target .. " " .. v2
         -- Update envenomLists for RSL (only v2 applies)
@@ -334,13 +421,16 @@ function infernalGroupLockAttack()
     else
         -- Hellforge invest if needed (exploit = weariness + paranoia, torture = haemophilia).
         -- The investment is also named as the first "venom" of the DSL.
+        if wTop() then wSkip("rsl", "no rebounding or shield up") end
         if useHellforge then
+            if wTop() then wPick("hellforge " .. tostring(v1) .. "/" .. tostring(v2), "the class lock affliction is delivered by hellforge %s, v2 is always curare (paralysis survives a clumsiness miss) | %s", tostring(v1), glFacts(lockLevel)) end
             atk = atk .. ";hellforge invest " .. v1
             atk = atk .. ";dsl " .. target .. " " .. v1 .. " " .. v2
             envenomList = {v1}
             cecho("\n<magenta>[GROUP LOCK]<reset> HELLFORGE " .. v1 .. "/" .. v2 .. " | Lock: " .. lockLevel .. " (" .. infernalGroupLock.countLockAffs() .. "/6)")
         else
             -- Standard non-limb DSL
+            if wTop() then wPick("dsl " .. tostring(v1) .. "/" .. tostring(v2), "priority chain: asthma, slickness, anorexia, the class lock affliction, then reinforce asthma; v2 is always curare (paralysis survives a clumsiness miss) | %s", glFacts(lockLevel)) end
             atk = atk .. ";dsl " .. target .. " " .. v1 .. " " .. v2
             cecho("\n<cyan>[GROUP LOCK]<reset> " .. v1 .. "/" .. v2 .. " | Lock: " .. lockLevel .. " (" .. infernalGroupLock.countLockAffs() .. "/6)")
         end

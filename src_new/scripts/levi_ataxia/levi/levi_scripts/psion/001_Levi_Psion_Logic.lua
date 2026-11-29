@@ -279,6 +279,80 @@ end
 -- SECTION 7: ATTACK BUILDER
 -- =============================================================================
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
 --- Build the complete attack string (without prefix/suffix)
 --- @return string The attack command chain
 function psion.buildAttack()
@@ -295,43 +369,62 @@ function psion.buildAttack()
   psion.state.lastWeave = weave
   psion.state.lastTranscend = transcend
 
+  local rec = wTop() ~= nil
+  local mana = pm or 100
+  local ctx = rec and string.format("target mana %s%%, mode %s, shield %s, transcend %s, prepare %s, weave %s", tostring(mana),
+    tostring(psion.state.mode), tostring(hasShield), tostring(transcend), tostring(prepare), tostring(weave)) or ""
+
   -- Priority 0: both our arms out. CLEAVE and the other Weaving attacks need an arm, and so does LIGHTBIND;
   -- the transcend does not (WEAVE PREPARE does not either, but it only readies the next weave). Its BLAST, MUDDLE and SHATTER records say they bypass a shield (kb/classes/shield.md;
   -- no log yet), so the round is the same with a shield up.
   if psion.armsOut() then
     psion.state.lastPrepare, psion.state.lastWeave = nil, nil
     if (pm or 100) <= 30 then
+      if rec then wPick("transcend + excise", "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is 30 or under so excise | %s", mana, ctx) end
       return atk .. "psi transcend " .. transcend .. " " .. target .. sp .. "psi excise " .. target
     end
+    if rec then wPick("transcend", "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is over 30 | %s", mana, ctx) end
     return atk .. "psi transcend " .. transcend .. " " .. target
   end
+  if rec then wSkip("psionics only", "priority 0 needs both arms out (psion.armsOut is false)") end
 
   -- Priority 1: Shield strip (cleave)
   if hasShield then
+    if rec then wPick("weave cleave", "priority 1, the target has a shield: cleave strips it | %s", ctx) end
     return atk .. "psi transcend " .. transcend .. " " .. target
       .. sp .. "weave prepare " .. prepare
       .. sp .. "weave cleave " .. target
   end
+  if rec then wSkip("weave cleave", "priority 1 needs a shield up (psion.hasShield is false)") end
 
   -- Priority 2: Mana kill execute (≤30%)
   if (pm or 100) <= 30 then
+    if rec then wPick("psi excise", "priority 2, the mana kill: target mana %s%% is 30 or under | %s", mana, ctx) end
     return atk .. "psi transcend " .. transcend .. " " .. target
       .. sp .. "psi excise " .. target
   end
+  if rec then wSkip("psi excise", "priority 2 needs target mana 30%% or under (it is %s%%)", mana) end
 
   -- Priority 3: [Flurry mode] Invert conditions
   if psion.state.mode == "flurry" then
     local isInverted = inverted or false
     if isInverted and (psion.hasAff("unweavingspirit") or psion.hasAff("criticalspirit")) then
+      if rec then wPick("shatter + flurry", "priority 3, flurry mode: inverted and the target has unweaving or critical spirit | %s", ctx) end
       return atk .. "psi transcend shatter " .. target
         .. sp .. "weave prepare " .. prepare
         .. sp .. "weave flurry " .. target
     elseif psion.hasAff("criticalmind") and not psion.hasAff("criticalspirit") and not isInverted then
+      if rec then wPick("weave invert mind spirit", "priority 3, flurry mode: critical mind, no critical spirit, not inverted | %s", ctx) end
       return atk .. "weave prepare " .. prepare
         .. sp .. "weave invert " .. target .. " mind spirit"
     elseif psion.hasAff("criticalbody") and not psion.hasAff("criticalspirit") and not isInverted then
+      if rec then wPick("weave invert body spirit", "priority 3, flurry mode: critical body, no critical spirit, not inverted | %s", ctx) end
       return atk .. "weave prepare " .. prepare
         .. sp .. "weave invert " .. target .. " body spirit"
+    end
+    if rec then
+      wSkip("flurry / invert", "priority 3: inverted %s, unweaving or critical spirit %s, critical mind %s, critical body %s (needs inverted with spirit, or not inverted with critical mind or body and no critical spirit)",
+        tostring(isInverted), tostring(psion.hasAff("unweavingspirit") or psion.hasAff("criticalspirit")), tostring(psion.hasAff("criticalmind")), tostring(psion.hasAff("criticalbody")))
     end
   end
 
@@ -349,6 +442,7 @@ function psion.buildAttack()
     weaveCmd = "weave " .. weave .. " " .. target
   end
 
+  if rec then wPick("weave " .. tostring(weave), "priority 4, the normal round: transcend, prepare and the weave selectWeave chose | %s", ctx) end
   return atk .. "psi transcend " .. transcend .. " " .. target
     .. sp .. "weave prepare " .. prepare
     .. sp .. weaveCmd
@@ -365,6 +459,7 @@ function psion.sendAttack(atk)
 
   -- Target presence check
   if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+    wHold("psion.sendAttack: %s is not in ataxia.playersHere, nothing sent", target)
     psion.decho("Target not in room")
     return
   end
@@ -392,20 +487,31 @@ end
 
 --- Main dispatch function — called by zz alias or directly
 function psion.dispatch()
+  wOpen("psion.dispatch")
   -- Target validation
   if not target or type(target) ~= "string" or target == "" then
+    wHold("psion.dispatch: no target set")
     psion.echo("No target set")
     return
   end
 
   -- Aeon check
-  if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then return end
+  if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then
+    wHold("psion.dispatch: in aeon")
+    return
+  end
 
   -- Balance gate (prevent stale-state dispatch)
-  if gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.bal ~= "1" then return end
+  if gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.bal ~= "1" then
+    wHold("psion.dispatch: balance is %s, not 1", gmcp.Char.Vitals.bal)
+    return
+  end
 
   -- Rebound hold gate (OUR defensive rebounding timing)
-  if reboundHold and reboundHold.gate(psion.dispatch) then return end
+  if reboundHold and reboundHold.gate(psion.dispatch) then
+    wHold("psion.dispatch: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
 
   -- Safe defaults for globals
   pm = pm or 100

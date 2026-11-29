@@ -123,6 +123,141 @@ blademaster.config = {
   retryWindow = 12,           -- seconds after the last manual press that retryTick keeps swinging
 }
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
+-- Per mode: the phases from the highest priority down, with the condition each one needs (the text of
+-- getPhase*), and why the chosen one was chosen. Read only while recording (bmWhy runs under wTop()).
+local BM_ORDER = {
+  double = { { "mangle", "the target prone" }, { "leg_break", "both legs prepped or the next hit double-breaking them" } },
+  quad = { { "mangle", "the target prone" }, { "leg_break", "both arms broken and the legs prepped" },
+    { "arm_break", "arms and legs prepped, the arms not broken, flamefist done" },
+    { "flamefist", "arms and legs prepped, flamefist not done" }, { "leg_prep", "the arms prepped and the legs not" } },
+  brokenstar = { { "brokenstar", "bleeding ready and the blade withdrawn or the target not impaled" },
+    { "withdraw", "bleeding ready and the target impaled" }, { "bladetwist", "impaleslash done and the target impaled" },
+    { "impaleslash", "the target impaled and impaleslash not done" },
+    { "impale", "both legs broken or the target prone, and the target not impaled" },
+    { "leg_break", "the upper body broken and the legs prepped or about to double-break" },
+    { "upper_break", "the legs prepped and the upper body prepped or about to break" },
+    { "leg_prep", "the upper body prepped and the legs not" } },
+}
+local BM_WHY = {
+  double = {
+    leg_prep = "both legs are not prepped (90%) and the next hit does not double-break them",
+    leg_break = "the legs are prepped or the next hit double-breaks them: ice infuse and knees to prone",
+    mangle = "the target is prone: stay in mangle, legslash the legs and sternum while they are down",
+  },
+  quad = {
+    arm_prep = "the arms are not both prepped",
+    leg_prep = "the arms are prepped and the legs are not",
+    flamefist = "all four limbs are prepped and flamefist is not done: it negates rebounding before the breaks",
+    arm_break = "all four are prepped and flamefist is done: ice infuse, break both arms",
+    leg_break = "both arms are broken and the legs prepped: ice infuse and knees, always right",
+    mangle = "the target is prone: legslash right and sternum",
+  },
+  brokenstar = {
+    upper_prep = "the upper body (torso, head) is not prepped yet",
+    leg_prep = "the upper body is prepped and the legs are not",
+    upper_break = "the legs are prepped: break the torso and head",
+    leg_break = "the upper body is broken: double-break the legs and knees to prone",
+    impale = "both legs are broken or the target is prone, and the target is not impaled",
+    impaleslash = "the target is impaled, the arteries are not slashed",
+    bladetwist = "impaleslash is done: twist until the bleeding is high enough",
+    withdraw = "the bleeding is ready and the blade is still in",
+    brokenstar = "the bleeding is ready and the blade is out: the instant kill",
+  },
+}
+local function bmWhy(mode, phase, cmd)
+  local B = blademaster
+  for _, row in ipairs(BM_ORDER[mode] or {}) do
+    if row[1] == phase then break end
+    wSkip(row[1], "needs %s", row[2])
+  end
+  local limbs
+  if mode == "double" then
+    limbs = string.format("legs LL %.1f%% RL %.1f%%", B.getLL(), B.getRL())
+  elseif mode == "quad" then
+    limbs = string.format("arms LA %.1f%% RA %.1f%%, legs LL %.1f%% RL %.1f%%", B.getLA(), B.getRA(), B.getLL(), B.getRL())
+  else
+    limbs = string.format("torso %.1f%% head %.1f%%, legs LL %.1f%% RL %.1f%%, impaled %s, bleeding %s", B.getTorso(), B.getHead(),
+      B.getLL(), B.getRL(), tostring(B.state.isImpaled), tostring(B.state.targetBleeding))
+  end
+  wPick(phase, "%s mode: %s | %s | prone %s, parried %s, shield %s, rebounding %s | combo %s", mode,
+    (BM_WHY[mode] or {})[phase] or "no reason known", limbs, tostring(B.hasAff("prone")), tostring(B.getParried()),
+    tostring(B.hasAff("shield")), tostring(B.hasAff("rebounding")), cmd)
+end
+
 --------------------------------------------------------------------------------
 -- AFFLICTION TRACKING HELPERS (V3 compatible)
 --------------------------------------------------------------------------------
@@ -160,6 +295,7 @@ end
 -- of reason still prints immediately, which is the transition worth seeing.
 --------------------------------------------------------------------------------
 function blademaster.suppressed(reason)
+  wHold("blademaster: attack suppressed: %s", reason)
   local now = (getEpoch and getEpoch()) or os.time()
   local st = blademaster.state
   if st.lastSuppressReason == reason and st.lastSuppressAt
@@ -774,8 +910,12 @@ function blademaster.retryTick()
 end
 
 function blademaster.run()
+  wOpen({ "bmd", "bmdq", "bmbs", "blademaster.run" })
   -- Anti-desync: block re-dispatch while previous attack hasn't resolved (DWC pattern)
-  if blademaster.state.attackInFlight then return end
+  if blademaster.state.attackInFlight then
+    wHold("blademaster.run: the last attack has not resolved yet (attackInFlight), nothing sent")
+    return
+  end
 
   -- Safe defaults (prevent nil errors on first load)
   ataxia = ataxia or {}
@@ -787,6 +927,7 @@ function blademaster.run()
 
   -- Target validation
   if not target or target == "" then
+    wHold("blademaster.run: no target set")
     cecho("\n<red>[BM] No target set! Use: tar <name>")
     return
   end
@@ -813,6 +954,9 @@ function blademaster.run()
 
   -- Mode routing
   local mode = blademaster.state.mode
+  if mode ~= "double" and mode ~= "quad" and mode ~= "brokenstar" and mode ~= "group" then
+    wHold("blademaster.run: the mode is %s, which no strategy runs", tostring(mode))
+  end
   if mode == "double" then
     blademaster.dispatch.runDoublePrep()
   elseif mode == "quad" then
@@ -1019,6 +1163,7 @@ function blademaster.dispatch.runDoublePrep()
   local cmd = combatQueue and combatQueue() or ""
   cmd = cmd .. blademaster.buildComboDoublePrep()
   cmd = cmd .. ";assess " .. target
+  if wTop() then bmWhy("double", phase, cmd) end
   blademaster.sendAttack(cmd)
 end
 
@@ -1301,6 +1446,7 @@ function blademaster.dispatch.runQuadPrep()
   local cmd = combatQueue and combatQueue() or ""
   cmd = cmd .. blademaster.buildComboQuadPrep()
   cmd = cmd .. ";assess " .. target
+  if wTop() then bmWhy("quad", phase, cmd) end
   blademaster.sendAttack(cmd)
 end
 
@@ -1641,6 +1787,7 @@ function blademaster.dispatch.runBrokenstar()
   -- Build and send via centralized wrapper
   local cmd = combatQueue and combatQueue() or ""
   cmd = cmd .. blademaster.buildComboBrokenstar()
+  if wTop() then bmWhy("brokenstar", phase, cmd) end
   blademaster.sendAttack(cmd)
 end
 
@@ -1791,6 +1938,12 @@ function blademaster.dispatch.runGroup()
   -- Build and send
   local cmd = combatQueue and combatQueue() or ""
   cmd = cmd .. blademaster.buildComboGroup()
+  if wTop() then
+    local has = blademaster.hasAff
+    wPick("pommelstrike " .. tostring(strike), "group mode: the lock strike in order hamstring, paralysis, asthma, slickness, anorexia, the class lock affliction, hypochondria, then sternum | target has hamstring %s, paralysis %s, asthma %s, slickness %s, anorexia %s, impatience %s, hypochondria %s | shield %s, rebounding %s | combo %s",
+      tostring(has("hamstring")), tostring(has("paralysis")), tostring(has("asthma")), tostring(has("slickness")), tostring(has("anorexia")),
+      tostring(has("impatience")), tostring(has("hypochondria")), tostring(has("shield")), tostring(has("rebounding")), cmd)
+  end
   blademaster.sendAttack(cmd)
 end
 

@@ -85,6 +85,82 @@ magi.offense.config = {
   compactEcho = true,
 }
 
+
+----------------------------------------------------------------
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the alias
+-- opened (or one dispatch opens for a round no key started) gets the spell this round chose and each
+-- rung it refused. pickSpell(rec) records only when selectSpell asks (rec): stageWord and the prompt
+-- call pickSpell too, and must write nothing. A record call never changes a return or a send.
+----------------------------------------------------------------
+local wHead = nil
+
+-- True while the frame on top is the pvp frame (a basher frame open under it must not get our records).
+local function wLive()
+  local W = ataxiaWhy
+  if not (W ~= nil and W.live ~= nil and W.live() == true) then return false end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  return (ok and top == "pvp") and true or false
+end
+
+local function wSk(rec, name, why, ...)
+  if rec and ataxiaWhy then
+    local n = select("#", ...)
+    local args = { ... }
+    for i = 1, n do args[i] = tostring(args[i]) end
+    ataxiaWhy.skip(name, why, unpack(args, 1, n))
+  end
+end
+
+local function spellName(sp)
+  sp = tostring(sp):gsub("^staffcast ", ""):gsub("^cast ", "")
+  local n, rest = sp:match("^(%a+) at %S+%s*(.*)$")
+  if n then return rest ~= "" and (n .. " " .. rest) or n end
+  return sp:match("^(%a+)") or sp
+end
+
+-- Record the pick, return the spell unchanged.
+local function wGo(rec, spell, why, ...)
+  if rec and ataxiaWhy then
+    local n = select("#", ...)
+    local args = { ... }
+    for i = 1, n do args[i] = tostring(args[i]) end
+    pcall(function()
+      local r, st = magi.resonance or {}, magi.offense.state
+      ataxiaWhy.pick(spellName(spell), "%s | %s | mode %s, resonance air %s fire %s water %s earth %s, burns %s, target health %s%%",
+        tostring(wHead), string.format(why, unpack(args, 1, n)), tostring(st.mode), tostring(r.air),
+        tostring(r.fire), tostring(r.water), tostring(r.earth), tostring(st.burns), tostring(magi.offense.getTargetHP()))
+    end)
+  end
+  return spell
+end
+
+-- A guard return that sends nothing: say why.
+local function wHold(why, ...)
+  if ataxiaWhy and wLive() then
+    local n = select("#", ...)
+    local args = { ... }
+    for i = 1, n do args[i] = tostring(args[i]) end
+    ataxiaWhy.hold(why, unpack(args, 1, n))
+  end
+end
+
+-- The alias's own pick text ("pressed zz, class Magi, mode salve") heads ours; a round no key started
+-- opens its own pvp frame (as combatQueue does).
+local function wOpen()
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  wHead = "magi.offense.dispatch"
+  if W.live() then
+    pcall(function()
+      local f = W.state().frames.pvp
+      if f and f.pick == "magi.offense.dispatch" and f.pickWhy then wHead = "magi.offense.dispatch: " .. f.pickWhy end
+    end)
+  end
+end
+
 ----------------------------------------------------------------
 -- Helpers
 ----------------------------------------------------------------
@@ -299,19 +375,19 @@ end
 -- Meteorite Shield Breaking (4 variants from xMagi reference)
 ----------------------------------------------------------------
 
-function magi.offense.selectMeteorite()
+function magi.offense.selectMeteorite(rec)
   local r = magi.resonance
   local st = magi.offense.state
   local fireWillBurn = (r.fire > 0) and (r.fire < 3)
 
   if fireWillBurn then
-    return "cast meteorite at " .. target .. " flaming 4"
+    return wGo(rec, "cast meteorite at " .. target .. " flaming 4", "P2 shield strip: fire resonance %s is above 0 and under 3", r.fire)
   elseif r.earth < 3 or st.calcifiedTorso then
-    return "cast meteorite at " .. target .. " pure 4"
+    return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip: earth resonance %s is under 3 or the torso is calcified (%s)", r.earth, st.calcifiedTorso)
   elseif r.water < 3 then
-    return "cast meteorite at " .. target .. " frozen 4"
+    return wGo(rec, "cast meteorite at " .. target .. " frozen 4", "P2 shield strip: water resonance %s is under 3", r.water)
   else
-    return "cast erode at " .. target .. " maintain"
+    return wGo(rec, "cast erode at " .. target .. " maintain", "P2 shield strip: every resonance is at its cap for a meteorite")
   end
 end
 
@@ -329,7 +405,8 @@ magi.offense.WATERROUTE = "<waterroute>"
 -- names it. v4.7.429's stage word copied the tests instead and drifted from them (in group mode it
 -- said "storm" over a P7 hypothermia or a P8 mudslide). The stale-burn reset is READ here and
 -- WRITTEN by selectSpell, so asking costs nothing.
-function magi.offense.pickSpell()
+function magi.offense.pickSpell(rec)
+  rec = rec and wLive() or false
   local r = magi.resonance
   local st = magi.offense.state
   local mode = st.mode
@@ -361,13 +438,15 @@ function magi.offense.pickSpell()
 
   --=== PRIORITY 1: DESTROY (conflagrated + low HP) ===--
   if conflagrated and hp < magi.offense.config.destroyThreshold then
-    return "cast destroy at " .. target
+    return wGo(rec, "cast destroy at " .. target, "P1 destroy: conflagrated and health %s%% is under %s%%", hp, magi.offense.config.destroyThreshold)
   end
+  wSk(rec, "destroy", "P1: needs conflagrated (%s) and health %s%% under %s%%", conflagrated, hp, magi.offense.config.destroyThreshold)
 
   --=== PRIORITY 2: SHIELD STRIP (meteorite variants) ===--
   if magi.offense.targetShielded() then
-    return magi.offense.selectMeteorite()
+    return magi.offense.selectMeteorite(rec)
   end
+  wSk(rec, "meteorite", "P2: the target has no shield up")
 
   --=== WATER ROUTE (ww, v4.7.421) ===--
   -- Tabethys's rotation has its own selector, and it branches here because P3-P8 below would
@@ -393,13 +472,15 @@ function magi.offense.pickSpell()
   local frozen = magi.offense.getAffProb("frozen") >= 0.5
   local hypothermia = magi.offense.getAffProb("hypothermia") >= 0.5
   if frozen and hypothermia and freso then
-    return "cast glaciate at " .. target
+    return wGo(rec, "cast glaciate at " .. target, "P3 glaciate: frozen, hypothermic and water %s / air %s are both 2 or more", r.water, r.air)
   end
+  wSk(rec, "glaciate", "P3: needs frozen (%s), hypothermia (%s) and water/air 2+ (%s/%s)", frozen, hypothermia, r.water, r.air)
 
   --=== PRIORITY 4: STORMHAMMER (low HP kill) ===--
   if hp <= magi.offense.config.stormhammerThreshold then
-    return magi.offense.STORM
+    return wGo(rec, magi.offense.STORM, "P4 stormhammer kill: health %s%% is at or under %s%%", hp, magi.offense.config.stormhammerThreshold)
   end
+  wSk(rec, "stormhammer", "P4: health %s%% is over %s%%", hp, magi.offense.config.stormhammerThreshold)
 
   --=== PRIORITY 5: SHALESTORM+SCINTILLA (free calcify when shalestorm active) ===--
   -- Gates: skip when burns maxed (5), skip when conflagrate ready (burns>=2 + fire>=2)
@@ -408,66 +489,76 @@ function magi.offense.pickSpell()
      and r.earth >= 2
      and burning < 5
      and not (burning >= 2 and r.fire >= 2) then
-    return "staffcast scintilla at " .. target
+    return wGo(rec, "staffcast scintilla at " .. target, "P5 scintilla: shalestorm is up, the torso is not calcified, earth %s, burns %s", r.earth, burning)
   end
+  wSk(rec, "scintilla", "P5: needs shalestorm (%s), no calcified torso (%s), no spark (%s), earth 2+ (%s), burns under 5 (%s)",
+    st.shalestorm, st.calcifiedTorso, st.scintillaSpark, r.earth, burning)
 
   --=== PRIORITY 6: EMANATION EARTH (earth capped + conditions met) ===--
   if emearth then
-    return "cast emanation at " .. target .. " earth"
+    return wGo(rec, "cast emanation at " .. target .. " earth", "P6 emanation earth: earth is 3 and frostbite %s, burns %s, shivering %s, caloric %s", frostbite, burning, shivering, caloric)
   end
+  wSk(rec, "emanation earth", "P6: needs earth 3 (%s) with no calcified torso (%s) and frostbite, burns over 1, shivering or no caloric", r.earth, st.calcifiedTorso)
 
   --=== PRIORITY 7: HYPOTHERMIA (frozen + dual resonance) ===--
   if frozen and not hypothermia and freso then
-    return "cast hypothermia at " .. target
+    return wGo(rec, "cast hypothermia at " .. target, "P7 hypothermia: frozen, not hypothermic, water %s / air %s", r.water, r.air)
   end
+  wSk(rec, "hypothermia", "P7: needs frozen (%s), not hypothermic (%s) and water/air 2+", frozen, hypothermia)
 
   --=== PRIORITY 8: MUDSLIDE (asthma + water==2) ===--
   if asthma >= 0.5 and r.water == 2 then
-    return "cast mudslide at " .. target
+    return wGo(rec, "cast mudslide at " .. target, "P8 mudslide: asthma %s and water is 2", asthma)
   end
+  wSk(rec, "mudslide", "P8: needs asthma 0.5 or more (%s) and water 2 (%s)", asthma, r.water)
 
   --=== MODE-SPECIFIC BRANCHES ===--
   if mode == "lock" then
-    return magi.offense.selectLockSpell()
+    return magi.offense.selectLockSpell(rec)
   end
   if mode == "salve" then
-    return magi.offense.selectSalveSpell()
+    return magi.offense.selectSalveSpell(rec)
   end
   if mode == "group" then
-    return magi.offense.selectGroupSpell()
+    return magi.offense.selectGroupSpell(rec)
   end
 
   --=== PRIORITY 9: MAGMA (not scalded) ===--
   if not scalded then
-    return "cast magma at " .. target
+    return wGo(rec, "cast magma at " .. target, "P9 magma: the target is not scalded")
   end
+  wSk(rec, "magma", "P9: the target is scalded")
 
   --=== PRIORITY 10: FREEZE (shivering + broken limb) ===--
   if shivering >= 0.5 and magi.offense.countMendingAffs() >= 1 then
-    return "cast freeze at " .. target
+    return wGo(rec, "cast freeze at " .. target, "P10 freeze: shivering %s and mending is occupied", shivering)
   end
+  wSk(rec, "freeze", "P10: needs shivering (%s) and a mending aff", shivering)
 
   --=== PRIORITY 11: CALCIFIED PATH ===--
   if st.calcifiedTorso and (frostbite >= 0.5 or not caloric) then
     if dehydrateWillFreeze and fireWillBurn then
-      return "cast dehydrate at " .. target
+      return wGo(rec, "cast dehydrate at " .. target, "P11 calcified torso with frostbite or no caloric, nausea without weariness, fire %s", r.fire)
     else
-      return "cast freeze at " .. target
+      return wGo(rec, "cast freeze at " .. target, "P11 calcified torso with frostbite %s or no caloric (%s)", frostbite, caloric)
     end
   end
+  wSk(rec, "calcified path", "P11: needs a calcified torso (%s) and frostbite or no caloric", st.calcifiedTorso)
 
   --=== PRIORITY 12: BURNING PATH (burns management) ===--
   if burning > 0 then
-    return magi.offense.selectBurningSpell()
+    return magi.offense.selectBurningSpell(rec)
   end
+  wSk(rec, "burning path", "P12: no burns (%s)", burning)
 
   --=== PRIORITY 13: SHALESTORM (earth >= 2, not active) ===--
   if not st.shalestorm and r.earth >= 2 then
-    return "cast shalestorm at " .. target
+    return wGo(rec, "cast shalestorm at " .. target, "P13 shalestorm: not up and earth %s", r.earth)
   end
+  wSk(rec, "shalestorm", "P13: needs it down (%s) and earth 2+ (%s)", st.shalestorm, r.earth)
 
   --=== FALLBACK ===--
-  return magi.offense.selectFallback()
+  return magi.offense.selectFallback(rec)
 end
 
 -- The round's spell. Writes the stale-burn reset pickSpell only reads, then sends the two
@@ -479,7 +570,7 @@ function magi.offense.selectSpell()
     st.conflagrated = false
     tburns = 0
   end
-  local spell = magi.offense.pickSpell()
+  local spell = magi.offense.pickSpell(true)
   if spell == magi.offense.WATERROUTE then
     return magi.offense.selectWaterRouteSpell()
   end
@@ -498,7 +589,7 @@ end
 -- Burning sub-tree (from xMagi reference)
 ----------------------------------------------------------------
 
-function magi.offense.selectBurningSpell()
+function magi.offense.selectBurningSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
   local burning = st.burns
@@ -511,52 +602,53 @@ function magi.offense.selectBurningSpell()
 
   -- Conflagrate when ready (requires burns >= 2, fire >= 2)
   if burning >= 2 and r.fire >= 2 and not st.conflagrated then
-    return "cast conflagrate at " .. target
+    return wGo(rec, "cast conflagrate at " .. target, "burning path: burns %s and fire %s are both 2 or more, not conflagrated", burning, r.fire)
   end
+  wSk(rec, "conflagrate", "burning path: needs burns 2+ (%s), fire 2+ (%s) and not conflagrated (%s)", burning, r.fire, st.conflagrated)
 
   -- Dehydrate for freeze + burn combo
   if (not caloric or frostbite >= 0.5) and dehydrateWillFreeze and fireWillBurn then
-    return "cast dehydrate at " .. target
+    return wGo(rec, "cast dehydrate at " .. target, "burning path: no caloric or frostbite, nausea without weariness, fire %s will burn", r.fire)
   end
 
   -- Fulminate to build air+fire
   if r.air == 0 and r.water == 2 and fireWillBurn then
-    return "cast fulminate at " .. target
+    return wGo(rec, "cast fulminate at " .. target, "burning path: air 0, water 2, fire %s will burn", r.fire)
   end
 
   -- Dehydrate if weariness is present (stacks burns)
   if fireWillBurn and weariness >= 0.5 then
-    return "cast dehydrate at " .. target
+    return wGo(rec, "cast dehydrate at " .. target, "burning path: weariness %s and fire %s will burn", weariness, r.fire)
   end
 
   -- Emanation fire at cap
   if r.fire == 3 then
-    return "cast emanation at " .. target .. " fire"
+    return wGo(rec, "cast emanation at " .. target .. " fire", "burning path: fire is at its cap, 3")
   end
 
   -- Earth building
   if r.earth == 1 then
     if fireWillBurn then
-      return "cast magma at " .. target
+      return wGo(rec, "cast magma at " .. target, "burning path: earth 1 and fire %s will burn", r.fire)
     else
-      return "cast bombard at " .. target
+      return wGo(rec, "cast bombard at " .. target, "burning path: earth 1 and fire %s will not burn", r.fire)
     end
   end
 
   -- Emanation water at cap
   if r.water == 3 then
-    return "cast emanation at " .. target .. " water"
+    return wGo(rec, "cast emanation at " .. target .. " water", "burning path: water is at its cap, 3")
   end
 
   -- Default: dehydrate (builds burns + water)
-  return "cast dehydrate at " .. target
+  return wGo(rec, "cast dehydrate at " .. target, "burning path default: builds burns and water")
 end
 
 ----------------------------------------------------------------
 -- Lock sub-tree
 ----------------------------------------------------------------
 
-function magi.offense.selectLockSpell()
+function magi.offense.selectLockSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
 
@@ -565,122 +657,125 @@ function magi.offense.selectLockSpell()
      and not st.calcifiedTorso and not magi.offense.hasAff("paralysis")
      and not magi.offense.hasAff("anorexia") then
     if r.fire == 2 then
-      return "cast fulminate at " .. target
+      return wGo(rec, "cast fulminate at " .. target, "lock mode: no waterbond, blistered, paralysis or anorexia yet, fire is 2")
     else
-      return "staffcast horripilation " .. target
+      return wGo(rec, "staffcast horripilation " .. target, "lock mode: no waterbond, blistered, paralysis or anorexia yet, fire %s", r.fire)
     end
   end
+  wSk(rec, "horripilation", "lock mode: the target already has waterbond, blistered, paralysis or anorexia, or a calcified torso (%s)", st.calcifiedTorso)
 
   -- Scalded path for calcify
   if not st.scalded then
-    return "cast magma at " .. target
+    return wGo(rec, "cast magma at " .. target, "lock mode: not scalded, magma first for the calcify")
   end
 
   -- Scintilla for calcify at earth major
   if r.earth == 3 and not st.calcifiedTorso then
-    return "staffcast scintilla at " .. target
+    return wGo(rec, "staffcast scintilla at " .. target, "lock mode: earth is 3 and the torso is not calcified")
   end
 
   -- Emanation earth at cap (if calcified)
   if r.earth == 3 and st.calcifiedTorso then
-    return "cast emanation at " .. target .. " earth"
+    return wGo(rec, "cast emanation at " .. target .. " earth", "lock mode: earth is 3 and the torso is calcified")
   end
 
   -- Build earth
   if r.earth < 2 then
     if not magi.offense.hasAff("clumsiness") then
-      return "cast bombard at " .. target
+      return wGo(rec, "cast bombard at " .. target, "lock mode: earth %s is under 2, no clumsiness yet", r.earth)
     else
-      return "cast mudslide at " .. target
+      return wGo(rec, "cast mudslide at " .. target, "lock mode: earth %s is under 2, clumsiness is on", r.earth)
     end
   end
 
   -- Build air
   if r.air < 3 then
-    return "cast fulminate at " .. target
+    return wGo(rec, "cast fulminate at " .. target, "lock mode: air %s is under 3", r.air)
   end
 
   -- Emanation air at cap
   if r.air == 3 then
-    return "cast emanation at " .. target .. " air"
+    return wGo(rec, "cast emanation at " .. target .. " air", "lock mode: air is at its cap, 3")
   end
 
-  return "cast dehydrate at " .. target
+  return wGo(rec, "cast dehydrate at " .. target, "lock mode default")
 end
 
 ----------------------------------------------------------------
 -- Salve mode sub-tree (earth/fire resonance for salve-curable affs)
 ----------------------------------------------------------------
 
-function magi.offense.selectSalveSpell()
+function magi.offense.selectSalveSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
 
   -- Emanation earth at cap (salve-curable affs: broken limbs, cracked ribs)
   if r.earth == 3 then
-    return "cast emanation at " .. target .. " earth"
+    return wGo(rec, "cast emanation at " .. target .. " earth", "salve mode: earth is at its cap, 3")
   end
+  wSk(rec, "emanation earth", "salve mode: earth is %s, not 3", r.earth)
 
   -- Scalded for salve pressure (salve balance lock)
   if not st.scalded then
-    return "cast magma at " .. target
+    return wGo(rec, "cast magma at " .. target, "salve mode: not scalded, salve pressure")
   end
 
   -- Scintilla for calcified torso (blocks restoration salve)
   if r.earth >= 2 and not st.calcifiedTorso then
-    return "staffcast scintilla at " .. target
+    return wGo(rec, "staffcast scintilla at " .. target, "salve mode: earth %s is 2 or more and the torso is not calcified", r.earth)
   end
 
   -- Build earth resonance (earth affs are salve-cured: limb breaks, paralysis, cracked ribs)
   if r.earth < 3 then
-    return "cast bombard at " .. target
+    return wGo(rec, "cast bombard at " .. target, "salve mode: earth %s is under 3", r.earth)
   end
 
   -- Emanation fire at cap (scalded/ablaze are salve-pressure)
   if r.fire == 3 then
-    return "cast emanation at " .. target .. " fire"
+    return wGo(rec, "cast emanation at " .. target .. " fire", "salve mode: fire is at its cap, 3")
   end
 
   -- Build fire for scalded pressure
-  return "cast dehydrate at " .. target
+  return wGo(rec, "cast dehydrate at " .. target, "salve mode default: builds fire")
 end
 
 ----------------------------------------------------------------
 -- Group mode sub-tree (damage + stormhammer multi-target)
 ----------------------------------------------------------------
 
-function magi.offense.selectGroupSpell()
+function magi.offense.selectGroupSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
   local hp = magi.offense.getTargetHP()
 
   -- Stormhammer at higher threshold for group (50% instead of 25%)
   if hp <= 50 then
-    return magi.offense.STORM   -- selectSpell sends it (v4.7.430: this sent it itself)
+    return wGo(rec, magi.offense.STORM, "group mode stormhammer: health %s%% is at or under 50%%", hp)   -- selectSpell sends it (v4.7.430: this sent it itself)
   end
+  wSk(rec, "stormhammer", "group mode: health %s%% is over 50%%", hp)
 
   -- Emanation fire at cap (damage)
   if r.fire == 3 then
-    return "cast emanation at " .. target .. " fire"
+    return wGo(rec, "cast emanation at " .. target .. " fire", "group mode: fire is at its cap, 3")
   end
 
   -- Emanation earth at cap (limb breaks for group pressure)
   if r.earth == 3 then
-    return "cast emanation at " .. target .. " earth"
+    return wGo(rec, "cast emanation at " .. target .. " earth", "group mode: earth is at its cap, 3")
   end
 
   -- Shalestorm for AoE earth damage
   if not st.shalestorm and r.earth >= 2 then
-    return "cast shalestorm at " .. target
+    return wGo(rec, "cast shalestorm at " .. target, "group mode: shalestorm is down and earth %s", r.earth)
   end
 
   -- Magma for damage + scalded
   if not st.scalded then
-    return "cast magma at " .. target
+    return wGo(rec, "cast magma at " .. target, "group mode: not scalded")
   end
 
   -- Dehydrate for burn stacking + damage
-  return "cast dehydrate at " .. target
+  return wGo(rec, "cast dehydrate at " .. target, "group mode default: burn stacking")
 end
 
 ----------------------------------------------------------------
@@ -840,6 +935,7 @@ function magi.offense.selectWaterRouteSpell()
   local st = magi.offense.state
   local spell, step, why = magi.offense.waterRoutePick()
   local lock = magi.offense.focusLockProb()
+  wGo(wLive(), spell, "water route %s: %s", step, why)
   magi.offense.echo("<gold>Route " .. step .. ": <white>" .. routeSpellName(spell) .. " <dim_grey>(" .. why .. ")"
     .. (lock >= 0.5 and " <green>LOCKED" or " <dim_grey>lock " .. routePct(lock)))
   -- At earth 1 the bonk's earth 1 -> 2 brings the paralysis that blocks the tree (moderate earth,
@@ -869,30 +965,30 @@ end
 -- Fallback sub-tree
 ----------------------------------------------------------------
 
-function magi.offense.selectFallback()
+function magi.offense.selectFallback(rec)
   local r = magi.resonance
   local st = magi.offense.state
 
   -- Shalestorm if earth allows
   if not st.shalestorm then
     if r.earth >= 2 then
-      return "cast shalestorm at " .. target
+      return wGo(rec, "cast shalestorm at " .. target, "fallback: shalestorm is down and earth %s", r.earth)
     else
-      return "cast bombard at " .. target
+      return wGo(rec, "cast bombard at " .. target, "fallback: shalestorm is down and earth %s is under 2", r.earth)
     end
   end
 
   -- Emanation fire at cap
   if r.fire == 3 then
-    return "cast emanation at " .. target .. " fire"
+    return wGo(rec, "cast emanation at " .. target .. " fire", "fallback: fire is at its cap, 3")
   end
 
   -- Build resonance
   if r.earth < 3 and r.fire < 3 then
-    return "cast magma at " .. target
+    return wGo(rec, "cast magma at " .. target, "fallback: earth %s and fire %s are both under 3", r.earth, r.fire)
   end
 
-  return "cast dehydrate at " .. target
+  return wGo(rec, "cast dehydrate at " .. target, "fallback default")
 end
 
 ----------------------------------------------------------------
@@ -932,26 +1028,31 @@ end
 ----------------------------------------------------------------
 
 function magi.offense.dispatch()
+  wOpen()
   -- Guard: class check
   if gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class ~= "Magi" then
+    wHold("magi.offense.dispatch: the class is %s, not Magi", gmcp.Char.Status.class)
     return
   end
 
   -- Guard: balance + equilibrium
   if gmcp and gmcp.Char and gmcp.Char.Vitals then
     if gmcp.Char.Vitals.bal ~= "1" or gmcp.Char.Vitals.eq ~= "1" then
+      wHold("magi.offense.dispatch: balance %s, equilibrium %s (both must be 1)", gmcp.Char.Vitals.bal, gmcp.Char.Vitals.eq)
       return
     end
   end
 
   -- Guard: aeon
   if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then
+    wHold("magi.offense.dispatch: in aeon")
     magi.offense.echo("<red>In aeon - cannot attack")
     return
   end
 
   -- Guard: no target
   if not target or target == "" then
+    wHold("magi.offense.dispatch: no target set")
     magi.offense.echo("<red>No target set")
     return
   end

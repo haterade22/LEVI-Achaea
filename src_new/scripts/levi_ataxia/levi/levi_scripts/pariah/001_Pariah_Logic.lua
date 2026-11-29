@@ -182,13 +182,99 @@ function pariah.armsOutEcho()
   pariah.echo("Both arms out: no attack sent (" .. why .. ").")
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
+-- What the ladder looked at, as one line (read only while recording).
+local function pFacts(e)
+  return string.format("epitaph %s, expose %s, blade prepared %s, accelerates %s, bleed %s, latency timer %s, voyria %s",
+    tostring(e), tostring(pariah.state.expose), tostring(pariah.state.bladePrepared), tostring(taccelerates), tostring(tAffs and tAffs.bleed),
+    tostring(pariah.state.latencyTimer ~= nil), tostring(haveAff("voyria")))
+end
+
 --------------------------------------------------------------------------------
 -- Main dispatch (adaptive — no mode argument)
 --------------------------------------------------------------------------------
 
 function pariah.dispatch()
-  if reboundHold and reboundHold.gate(pariah.dispatch) then return end
+  wOpen("pariah.dispatch")
+  if reboundHold and reboundHold.gate(pariah.dispatch) then
+    wHold("pariah.dispatch: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
   local atk = combatQueue()
+  local prefix = atk
   local e   = ataxia.vitals.epitaph
   taccelerates = taccelerates or 0  -- system-global, managed by 013_Accelerate.lua
 
@@ -199,8 +285,11 @@ function pariah.dispatch()
   -- because every other command of the round would be refused.
   if ataxia_selfArmsOut and ataxia_selfArmsOut() then
     if pariah.canVirulence() and not pariah.state.virulenceTimer then
+      wPick("virulence", "both our arms are out: every other command needs an arm, virulence needs none and plague count allows it")
       send("queue addclearfull freestand " .. atk .. "virulence " .. target)
     else
+      wHold("pariah.dispatch: both our arms are out and virulence is not ready (%s)",
+        pariah.state.virulenceTimer and "its 10 s delay is running" or "it needs 3 of rebbies, sandfever, flushings, pyramides")
       pariah.armsOutEcho()
     end
     return
@@ -223,62 +312,82 @@ function pariah.dispatch()
   -- Attack dispatch (priority order)
   if haveAff("shield") then
     if haveAff("voyria") and taccelerates < 2 then
+      if wTop() then wPick("trace fissure + blood accelerate", "%s | %s", "the target has a shield, voyria is on and accelerates are under 2", pFacts(e)) end
       atk = atk .. ";trace fissure " .. target .. ";blood accelerate " .. target
     elseif e >= 2 and pariah.state.expose then
+      if wTop() then wPick("swarm sting + trace fissure", "%s | %s", "the target has a shield, epitaph is 2 or more and exposed: sting " .. tostring(myswarmsting[1]), pFacts(e)) end
       atk = atk .. "swarm sting " .. myswarmsting[1] .. " " .. target .. ";trace fissure " .. target
     elseif e <= 1 then
+      if wTop() then wPick("trace fissure", "%s | %s", "the target has a shield, epitaph is 1 or under", pFacts(e)) end
       atk = atk .. ";trace fissure " .. target
     end
 
   elseif not pariah.state.bladePrepared then
+      if wTop() then wPick("crux ensorcell", "%s | %s", "the blade is not prepared", pFacts(e)) end
     atk = atk .. "crux ensorcell " .. target
 
   elseif taccelerates >= 2 then
+      if wTop() then wPick("trace " .. tostring(logographtrace[1]), "%s | %s", "accelerates are 2 or more: trace " .. tostring(logographtrace[1]), pFacts(e)) end
     atk = atk .. ";trace " .. logographtrace[1] .. " " .. target
 
   elseif haveAff("voyria") then
+      if wTop() then wPick("trace + blood accelerate", "%s | %s", "voyria is on: trace " .. tostring(logographtrace[1]) .. " and accelerate it", pFacts(e)) end
     atk = atk .. ";trace " .. logographtrace[1] .. " " .. target .. ";blood accelerate " .. target
 
   elseif pariah.state.latencyTimer and not haveAff("voyria") and pariah.state.lastLogograph == "scorpion" then
+      if wTop() then wPick("trace serpent + transpose voyria", "%s | %s", "the latency timer runs, no voyria, the last logograph was scorpion", pFacts(e)) end
     atk = atk .. "trace serpent " .. target .. ";crux transpose voyria;blood accelerate " .. target
 
   -- Scourge kill: all conditions met
   elseif tAffs.bleed >= 200
       and haveAff("scytherus") and haveAff("haemophilia")
       and haveAff("pyramides") and haveAff("burrow") then
+      if wTop() then wPick("scourge kill", "%s | %s", "bleed 200 or more with scytherus, haemophilia, pyramides and burrow all on", pFacts(e)) end
     atk = atk .. "swarm scourge pyramides " .. target .. ";trace " .. logographtrace[1] .. " " .. target
 
   elseif e >= 3 and pariah.state.expose then
+    if wTop() then wSkip("scourge kill", "needs bleed 200 or more (%s) with scytherus, haemophilia, pyramides and burrow", tostring(tAffs.bleed)) end
     -- Latency kill: 3+ plagues, burrowed, epitaph deep enough
     if haveAff("burrow") and tlatency and e >= 4 then
+      if wTop() then wPick("latency kill", "epitaph %s is 4 or more, burrowed, 3 or more plagues: swarm latency | %s", tostring(e), pFacts(e)) end
       atk = atk .. "swarm latency pyramides;trace scorpion " .. target
 
     -- Virulence: 3+ plagues + asthma stuck + exposed → sting + virulence (free) + trace
     elseif pariah.canVirulence() and haveAff("asthma") then
+      if wTop() then wPick("sting + virulence", "%s | %s", "epitaph 3 or more and exposed, 3 or more plagues, asthma stuck: sting " .. tostring(myswarmsting[1]) .. " and virulence", pFacts(e)) end
       atk = atk .. "swarm sting " .. myswarmsting[1] .. " " .. target .. ";virulence " .. target .. ";trace " .. logographtrace[1] .. " " .. target
 
     -- Scourge prep: haemophilia + burrow + high bleed → get scytherus via scorpion
     elseif haveAff("haemophilia") and haveAff("burrow") and tAffs.bleed >= 200 then
+      if wTop() then wPick("sting + trace scorpion", "%s | %s", "scourge prep: haemophilia, burrow and bleed 200 or more, get scytherus through scorpion", pFacts(e)) end
       atk = atk .. "swarm sting " .. myswarmsting[1] .. " " .. target .. ";trace scorpion " .. target
 
     elseif not haveAff("burrow") then
+      if wTop() then wPick("swarm burrow", "%s | %s", "epitaph 3 or more and exposed, the target is not burrowed", pFacts(e)) end
       atk = atk .. "swarm burrow pyramides " .. target .. ";trace " .. logographtrace[1] .. " " .. target
 
     elseif haveAff("burrow") and not pariah.state.infestTimer then
+      if wTop() then wPick("swarm infest", "%s | %s", "epitaph 3 or more and exposed, burrowed, no infest timer", pFacts(e)) end
       atk = atk .. "swarm infest pyramides " .. target .. ";trace " .. logographtrace[1] .. " " .. target
 
     else
+      if wTop() then wPick("swarm sting", "%s | %s", "epitaph 3 or more and exposed, nothing better: sting " .. tostring(myswarmsting[1]), pFacts(e)) end
       atk = atk .. "swarm sting " .. myswarmsting[1] .. " " .. target .. ";trace " .. logographtrace[1] .. " " .. target
     end
 
   elseif e <= 2 then
     if myheartbeats[1] ~= "0" then
+      if wTop() then wPick("trace heartbeats", "%s | %s", "epitaph is 2 or under: " .. tostring(myheartbeats[1]) .. " heartbeats", pFacts(e)) end
       atk = atk .. ";trace " .. logographtrace[1] .. " " .. target .. " " .. myheartbeats[1] .. " heartbeats"
     else
+      if wTop() then wPick("swarm sting", "%s | %s", "epitaph is 2 or under and no heartbeats to spend: sting " .. tostring(myswarmsting[1]), pFacts(e)) end
       atk = atk .. "swarm sting " .. myswarmsting[1] .. " " .. target .. ";trace " .. logographtrace[1] .. " " .. target
     end
   end
 
+  if atk == prefix then
+    wHold("pariah.dispatch: no branch of the ladder fits, only the prefix goes | %s", pFacts(e))
+  end
   send("queue addclearfull freestand wield left knife;unwield right;" .. atk)
 end
 

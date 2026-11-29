@@ -104,6 +104,80 @@ function tekura.getTrackingSystem()
   return "V1"
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
 --------------------------------------------------------------------------------
 -- SEND ATTACK (centralized: engage + freestand + attackInFlight)
 --------------------------------------------------------------------------------
@@ -113,12 +187,14 @@ function tekura.sendAttack(cmd)
 
   -- Lock break check (shared system)
   if ataxia_needLockBreak and ataxia_needLockBreak() then
+    wHold("tekura.sendAttack: a lock must be broken first, ataxia_lockBreak ran instead of the attack")
     if ataxia_lockBreak then ataxia_lockBreak() end
     return
   end
 
   -- Target presence check
   if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+    wHold("tekura.sendAttack: %s is not in ataxia.playersHere, nothing sent", target)
     return
   end
 
@@ -526,6 +602,7 @@ end
 --------------------------------------------------------------------------------
 
 function tekura.dispatch.run()
+  wOpen("tekura.dispatch.run")
   -- Initialize global tables if missing
   ataxia = ataxia or {}
   ataxia.vitals = ataxia.vitals or {}
@@ -534,12 +611,14 @@ function tekura.dispatch.run()
 
   -- Safety check for target
   if not target or target == "" then
+    wHold("tekura.dispatch.run: no target set")
     cecho("\n<red>[TKD] No target set! Use: tar <name>")
     return
   end
 
   -- Aeon check: don't dispatch under aeon (DWB pattern)
   if ataxia.afflictions and ataxia.afflictions.aeon then
+    wHold("tekura.dispatch.run: in aeon")
     cecho("\n<yellow>[TKD] <red>AEON - skipping dispatch")
     return
   end
@@ -582,6 +661,7 @@ function tekura.dispatch.run()
 
   -- Handle shield (raze with RHK - roundhouse kick; monk bypasses rebounding)
   if tekura.dispatch.checkShield() then
+    wPick("raze shield", "the target has a shield or rebounding up (checkShield): rhk hkp hkp razes it, phase %s is on hold", phaseName)
     cmd = cmd .. "unwield all;dismount;combo " .. target .. " rhk hkp hkp"
     tekura.sendAttack(cmd)
     if tekura.shouldEcho() then
@@ -590,8 +670,29 @@ function tekura.dispatch.run()
     return
   end
 
+  if wTop() then wSkip("raze shield", "no shield or rebounding up (checkShield is false)") end
+
   -- Build attack based on phase
   local attack = tekura.dispatch.selectAttack()
+
+  if wTop() then
+    local P = tekura.PHASES
+    local why = {
+      [P.TORSO_PREP] = "the torso is not prepped yet: prep it first",
+      [P.LEG_PREP] = "the torso is prepped and the legs are not both prepped",
+      [P.TORSO_BREAK] = "the torso and both legs are prepped: break the torso, then the horse stance",
+      [P.DOUBLE_BREAK] = "the torso is broken and both legs are prepped: wrench the arm and break both legs, then the bear stance",
+      [P.KILL] = "in the bear stance with the target prone: backbreaker until dead",
+      [P.SCYTHE] = "preferScythe is on and the scythe is ready",
+    }
+    if phase ~= P.SCYTHE then wSkip("SCYTHE", "needs preferScythe (%s) and the scythe ready", tostring(tekura.state.preferScythe)) end
+    if phase ~= P.SCYTHE and phase ~= P.KILL then
+      wSkip("KILL", "needs Bear stance (%s) and the target prone (%s)", tostring(tekura.isInBearStance()), tostring(tekura.hasAff("prone")))
+    end
+    wPick(phaseName, "%s | torso %.0f%%, left leg %.0f%%, right leg %.0f%% | parried %s, prone %s | attack %s", why[phase] or "unknown phase",
+      tekura.dispatch.getLimbDamage("torso"), tekura.dispatch.getLimbDamage("left leg"), tekura.dispatch.getLimbDamage("right leg"),
+      parried, tekura.hasAff("prone"), attack)
+  end
 
   -- Parse combo to track attack queue for parry detection
   tekura.parry.parseCombo(attack)

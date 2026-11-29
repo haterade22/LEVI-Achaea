@@ -117,6 +117,81 @@ function tekura6.getTrackingSystem()
   return "V1"
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+local wNote = nil   -- why buildPrepAttack built what it built (a constant, set at each return)
+
 --------------------------------------------------------------------------------
 -- SEND ATTACK (centralized: freestand + attackInFlight)
 --------------------------------------------------------------------------------
@@ -125,11 +200,13 @@ function tekura6.sendAttack(cmd)
   if not cmd or cmd == "" then return end
 
   if ataxia_needLockBreak and ataxia_needLockBreak() then
+    wHold("tekura6.sendAttack: a lock must be broken first, ataxia_lockBreak ran instead of the attack")
     if ataxia_lockBreak then ataxia_lockBreak() end
     return
   end
 
   if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+    wHold("tekura6.sendAttack: %s is not in ataxia.playersHere, nothing sent", target)
     return
   end
 
@@ -426,7 +503,7 @@ function tekura6.dispatch.buildPrepAttack()
   ataxiaTemp = ataxiaTemp or {}
   if ataxiaTemp.kaiSurgeWindow and parried ~= "none" then
     local bypass = tekura6.dispatch.buildParryBypassAttack(parried)
-    if bypass then return bypass end
+    if bypass then wNote = "kai surge window is open and a limb is parried: sweep and double-punch it"; return bypass end
   end
 
   -- EDGE CASE: Only 1 unprepped limb and it's parried
@@ -434,11 +511,12 @@ function tekura6.dispatch.buildPrepAttack()
   -- combo, on the parried limb itself when no other limb is safe to hit.
   if #unprepped == 1 and unprepped[1] == parried then
     local bypass = tekura6.dispatch.buildParryBypassAttack(unprepped[1])
-    if bypass then return bypass end
+    if bypass then wNote = "one unprepped limb is left and it is the parried one: sweep and punch it"; return bypass end
   end
 
   -- EDGE CASE: No unprepped limbs (shouldn't reach here, phase would be BREAK)
   if #unprepped == 0 then
+    wNote = "no unprepped limb left: filler combo"
     return "combo " .. target .. " sdk hkp hkp"
   end
 
@@ -567,6 +645,7 @@ function tekura6.dispatch.buildPrepAttack()
     punch1Str, punch2Str = "jbp", "jbp"
   end
 
+  wNote = "prep: the lowest-damage limbs that stay under the break threshold, kick and punches spread, the parried limb last"
   return "combo " .. target .. " " .. kickStr .. " " .. punch1Str .. " " .. punch2Str
 end
 
@@ -680,6 +759,8 @@ end
 --------------------------------------------------------------------------------
 
 function tekura6.dispatch.run()
+  wOpen("tekura6.dispatch.run")
+  wNote = nil
   -- Initialize globals
   ataxia = ataxia or {}
   ataxia.vitals = ataxia.vitals or {}
@@ -689,12 +770,14 @@ function tekura6.dispatch.run()
   -- Safety check (the placeholder is in capitals: cecho reads any <word> as a colour tag, and a
   -- name missing from our palette, misc_scripts/007, makes the echo throw)
   if not target or target == "" then
+    wHold("tekura6.dispatch.run: no target set")
     cecho("\n<red>[TK6] No target set! Use: tar NAME")
     return
   end
 
   -- Aeon check: don't dispatch under aeon (DWB pattern)
   if ataxia.afflictions and ataxia.afflictions.aeon then
+    wHold("tekura6.dispatch.run: in aeon")
     cecho("\n<yellow>[TK6] <red>AEON - skipping dispatch")
     return
   end
@@ -752,6 +835,9 @@ function tekura6.dispatch.run()
   -- SHIELD CHECK: raze with RHK (break-guarded punches during PREP; monk bypasses rebounding)
   if tekura6.checkShield() then
     local p1, p2 = tekura6.dispatch.safeRazePunches()
+    if wTop() then
+      wPick("raze shield", "the target has a shield or rebounding up (checkShield): rhk %s %s razes it, phase %s is on hold", p1, p2, phaseName)
+    end
     cmd = cmd .. "unwield all;dismount;combo " .. target .. " rhk " .. p1 .. " " .. p2
     tekura6.state.lastKickLimb = nil  -- RHK raze, no limb target
     tekura6.sendAttack(cmd)
@@ -759,6 +845,10 @@ function tekura6.dispatch.run()
       cecho("\n<yellow>[TK6] RAZING SHIELD")
     end
     return
+  end
+
+  if wTop() then
+    wSkip("raze shield", "no shield or rebounding up (checkShield is false)")
   end
 
   -- Build attack based on phase
@@ -773,6 +863,29 @@ function tekura6.dispatch.run()
     attack = tekura6.dispatch.buildKillAttack()
   else
     attack = tekura6.dispatch.buildPrepAttack()
+  end
+
+  if wTop() then
+    local P = tekura6.PHASES
+    local limbs = {}
+    for _, l in ipairs(tekura6.ALL_LIMBS) do limbs[#limbs + 1] = l .. " " .. string.format("%.0f", tekura6.getLimbDamage(l)) .. "%" end
+    if phase ~= P.KILL then
+      wSkip("KILL", "needs Bear stance (%s) and the target prone (%s)", tostring(tekura6.isInBearStance()), tostring(tekura6.hasAff("prone")))
+    end
+    if phase ~= P.KILL and phase ~= P.BREAK_LOWER then
+      wSkip("BREAK_LOWER", "needs both arms and the torso broken and not both legs broken")
+    end
+    if phase == P.PREP then
+      wSkip("BREAK_UPPER", "needs all six limbs prepped, %d are not (prep threshold %s%%)", #tekura6.getUnpreppedLimbs(), tekura6.getPrepThreshold())
+    end
+    local why = {
+      [P.PREP] = "all six limbs must be prepped before any break",
+      [P.BREAK_UPPER] = "all six are prepped: break both arms and the torso, then the horse stance",
+      [P.BREAK_LOWER] = "arms and torso are broken and the legs are not: wrench the torso, break both legs, then the bear stance",
+      [P.KILL] = "in the bear stance with the target prone: backbreaker until dead",
+    }
+    wPick(phaseName, "%s | limbs %s | parried %s, prone %s%s | attack %s", why[phase] or "unknown phase", table.concat(limbs, ", "),
+      parried, tekura6.hasAff("prone"), wNote and (" | " .. wNote) or "", attack)
   end
 
   -- Parse combo for parry detection (reuse existing tekura.parry system)

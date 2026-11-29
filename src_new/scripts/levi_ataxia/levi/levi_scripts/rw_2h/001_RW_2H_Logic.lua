@@ -398,6 +398,80 @@ function rw2h.perceive()
   send("battlefury perceive " .. target, false)
 end
 
+-- THE DECISION LOG (misc_scripts/034; docs/plans/decision-log.md, Stage 4b). The pvp frame the key alias
+-- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
+-- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
+-- top. THE INVARIANT: a record call never changes a return value, a send or a state.
+local wHead, wMine, wRoute = nil, nil, nil
+
+local function wTop()
+  local W = ataxiaWhy
+  if not (W and W.live and W.live()) then return nil end
+  local ok, top = pcall(function() local w = W.state(); return w.stack[#w.stack] end)
+  if ok and top == "pvp" then return W end
+  return nil
+end
+
+local function wOpen(route)
+  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  local W = ataxiaWhy
+  if not (W and W.on and W.live and W.open) then return end
+  pcall(function()
+    if W.on() and not W.live() then W.open("pvp", { press = "other" }) end
+  end)
+  if wTop() then
+    pcall(function()
+      local f = ataxiaWhy.state().frames.pvp
+      local names = type(route) == "table" and route or { route }
+      for _, nm in ipairs(names) do
+        if f and f.pick == nm then
+          wRoute = nm
+          if f.pickWhy then wHead = nm .. ": " .. f.pickWhy end
+          break
+        end
+      end
+    end)
+  end
+end
+
+local function wSkip(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.skip(name, why, unpack(args, 1, n))
+end
+
+local function wHold(why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  W.hold(why, unpack(args, 1, n))
+end
+
+-- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
+-- TAKEN skip, as combatQueue does it.
+local function wPick(name, why, ...)
+  local W = wTop()
+  if not W then return end
+  local n = select("#", ...)
+  local args = { ... }
+  for i = 1, n do args[i] = tostring(args[i]) end
+  pcall(function()
+    local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
+    local f = W.state().frames.pvp
+    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+      W.skip(name, "TAKEN: %s", text)
+    else
+      wMine = name
+      W.pick(name, "%s", text)
+    end
+  end)
+end
+
 --------------------------------------------------------------------------------
 -- Dispatch
 --------------------------------------------------------------------------------
@@ -425,11 +499,18 @@ end
 
 function rw2h.dispatch()
   local s = rw2h.state
-  if not target or target == "" then return ataxiaEcho("No target set!") end
-  if gmcp.Char.Vitals.bal ~= "1" then return end
-  if not (ataxia.playersHere and table.contains(ataxia.playersHere, target)) then return end
-  if s.awaiting then return end
-  if reboundHold and reboundHold.gate(rw2h.dispatch) then return end
+  wOpen("rw2h.dispatch")
+  if not target or target == "" then wHold("rw2h.dispatch: no target set") return ataxiaEcho("No target set!") end
+  if gmcp.Char.Vitals.bal ~= "1" then wHold("rw2h.dispatch: balance is %s, not 1", gmcp.Char.Vitals.bal) return end
+  if not (ataxia.playersHere and table.contains(ataxia.playersHere, target)) then
+    wHold("rw2h.dispatch: %s is not in ataxia.playersHere", target)
+    return
+  end
+  if s.awaiting then wHold("rw2h.dispatch: the perceive answer is still awaited, no decision yet") return end
+  if reboundHold and reboundHold.gate(rw2h.dispatch) then
+    wHold("rw2h.dispatch: rebound hold (waiting for our rebounding to drop)")
+    return
+  end
 
   if s.lastTarget ~= target then
     s.lastTarget, s.overwhelmPrimed, s.perceivedFor, s.stackFocus = target, false, nil, nil
@@ -441,7 +522,11 @@ function rw2h.dispatch()
     or { skullfractures = 0, wristfractures = 0, torntendons = 0, crackedribs = 0 }
 
   -- Perceive first; the answer calls dispatch again.
-  if s.perceivedFor ~= target then return rw2h.perceive() end
+  if s.perceivedFor ~= target then
+    wPick("perceive", "no perceive answer for %s yet (perceived for %s): battlefury perceive goes first and the answer calls dispatch again, mode %s",
+      target, tostring(s.perceivedFor), tostring(s.mode))
+    return rw2h.perceive()
+  end
   s.perceivedFor = nil
 
   if getLockingAffliction then getLockingAffliction() end
@@ -449,6 +534,18 @@ function rw2h.dispatch()
 
   local r = rw2h.decide()
   local sp = ataxia.settings.separator or ";"
+  if wTop() then
+    local reason = tostring(r.reason)
+    if not reason:find("^DISEMBOWEL") then wSkip("disembowel", "needs the target impaled (impaled is %s)", tostring(rw2h.hasAff("impaled"))) end
+    if not reason:find("^BISECT") then
+      wSkip("bisect", "needs no shield (%s) and the last assess at %s%% or under (it is %s)", tostring(rw2h.hasAff("shield") or (tAffs and tAffs.shield)),
+        tostring(rw2h.config.bisectAt), tostring(ataxiaTemp.lastAssess))
+    end
+    if not reason:find("^raze") then wSkip("raze", "needs a shield or rebounding up (shield %s, rebounding %s)", tostring(rw2h.hasAff("shield")), tostring(rw2h.hasAff("rebounding"))) end
+    wPick(reason, "mode %s | skull fractures %s, cracked ribs %s, wrist fractures %s, torn tendons %s | parried %s, prone %s, leg broken %s%s",
+      tostring(s.mode), rw2h.frac("skullfractures"), rw2h.frac("crackedribs"), rw2h.frac("wristfractures"), rw2h.frac("torntendons"),
+      tostring(ataxiaTemp.parriedLimb or "none"), tostring(rw2h.hasAff("prone")), tostring(rw2h.legBroken()), r.focus and (" | focus " .. tostring(r.focus)) or "")
+  end
   rw2h.sendAttack(combatQueue() .. table.concat(r.parts, sp))
   s.lastWeapon = r.weapon
   if r.empoweredFor then s.empoweredFor = r.empoweredFor end
