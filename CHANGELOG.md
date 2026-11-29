@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-11-28 - v4.7.534: Staffcast echo removed
+
+**What.** The line `(LEVI): << STAFFCAST: cunning black wolf (horripilation) >>` is gone. Every staffcast line of ours is still painted black on cyan (and the wrapped rows after it); the stormhammer echo from v4.7.532 is unchanged.
+
+**Why.** The user, 2026-11-28, after seeing the echo in the game: "You can remove this echo."
+
+**How.** `magi_offense_tracking/024_Staffcast_Highlight.lua` keeps only the paint; the echo timer, the spell table and the target parsing are deleted. `tests/test_magi_cast_highlights.lua`: the staffcast tests now assert the paint and no echo (put the echo back and five of them fail). Docs: `.claude/classes/magi.md`, `.claude/projects/mnemosyne/08-magi-kite.md`.
+
+---
+
 ## 2026-11-28 - v4.7.533: Quake waits for the Evocation of Earth proc
 
 **What.** The Magi's `cast quake` (Evocation of Earth boon) now runs its 30 s clock from the boon's own proc line, "Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you.", exactly as Hellfumes does with the Evocation of Fire line. A cast after the last proc that gave no proc holds the next cast for 10 s (the no-proc hold).
