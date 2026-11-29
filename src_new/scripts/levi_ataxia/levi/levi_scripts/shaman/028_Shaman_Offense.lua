@@ -179,6 +179,222 @@ local FOCUS_CURABLE = {
 }
 
 -- =============================================================================
+-- THE DECISION LOG (misc_scripts/034_Decision_Log.lua; docs/plans/decision-log.md, Stage 4b)
+-- Each round says, in the `pvp` frame the attack key opened (or one dispatch opens when none is
+-- open: a rebound-hold replay, a sh* alias), what it chose and why: the strategy and the lock
+-- stage, the delivery (swiftcurse, jinx, curse + invoke, relapse) with the curse(s), each
+-- delivery and invoke it looked at and refused, the curses the target already has, and every
+-- guard return as a hold.
+-- THE INVARIANT: nothing here changes a return value, a send or a state (V3 included): it only
+-- reads. Nothing is formatted while the log is off or no frame is open (whyLive), and each
+-- record body runs in pcall. Curse refusals are buffered and written after the delivery skips,
+-- so the 16-skip cap of a frame drops curse detail first, and a curse that was chosen (jinx's
+-- second slot) is not shown as refused.
+-- =============================================================================
+local why = { act = nil, actWhy = nil, pass = nil, buf = {}, n = 0 }
+
+local function whyLive()
+    local W = ataxiaWhy
+    return W ~= nil and W.live ~= nil and W.live() == true
+end
+
+local function whyOpenBody()
+    local W = ataxiaWhy
+    if not W.on() then return end
+    local w = W.state()
+    if w and w.frames and w.frames.pvp ~= nil then return end
+    W.open("pvp", { press = "other", via = "shamanOffense.dispatch" })
+end
+-- A round not started by a key: open a `pvp` frame when the log is on and none is open.
+local function whyOpen()
+    local W = ataxiaWhy
+    if W and W.on and W.state and W.open then pcall(whyOpenBody) end
+end
+
+-- "shamanOffense.dispatch (zz, mode lock)": the key comes from the frame the alias opened.
+local function whyHead()
+    local W = ataxiaWhy
+    local w = W.state and W.state()
+    local f = w and w.frames and w.frames.pvp
+    local key = (f and f.facts and f.facts.press) or "other"
+    return string.format("shamanOffense.dispatch (%s, mode %s)", tostring(key), tostring(shamanOffense.state.mode))
+end
+
+local function whyPct(aff)
+    local p = getAffProbabilityV3 and getAffProbabilityV3(aff)
+    if p == nil then p = shamanOffense.hasAff(aff) and 1 or 0 end
+    return math.floor(p * 100 + 0.5)
+end
+
+local function holdBody(fmt, ...)
+    ataxiaWhy.hold("%s: " .. fmt, whyHead(), ...)
+end
+-- A guard return that sends nothing.
+local function sHold(fmt, ...)
+    if not whyLive() then return end
+    pcall(holdBody, fmt, ...)
+end
+
+-- A delivery or invoke looked at and refused (written at once, before the curse refusals).
+local function dSkip(name, fmt, ...)
+    if not whyLive() then return end
+    ataxiaWhy.skip(name, fmt, ...)
+end
+-- The same, with the reason from a function (called only while recording).
+local function dSkipFn(name, fn, ...)
+    if not whyLive() then return end
+    local ok, s = pcall(fn, ...)
+    ataxiaWhy.skip(name, "%s", ok and s or "?")
+end
+
+-- A curse looked at and refused, buffered until the pick.
+local function cSkipBody(name, fmt, ...)
+    local n = why.n + 1
+    why.n = n
+    why.buf[2 * n - 1] = name
+    why.buf[2 * n] = string.format(fmt, ...)
+end
+local function cSkip(name, fmt, ...)
+    if not whyLive() then return end
+    pcall(cSkipBody, name, fmt, ...)
+end
+-- A priority entry the scan passed: the target has it, or relapse is bringing it back.
+local function cPassed(entry, skipAff)
+    if not whyLive() then return end
+    if skipAff and entry.aff == skipAff then
+        cSkip(entry.curse, "relapse brings %s back", entry.aff)
+    else
+        cSkip(entry.curse, "the target has %s (%d%%)", entry.aff, whyPct(entry.aff))
+    end
+end
+-- The two gates of the priority lists.
+local function cAnorexiaGate()
+    if not whyLive() then return end
+    cSkip("anorexia", "gated: wants asthma, slickness and impatience up (%d%%, %d%%, %d%%)",
+        whyPct("asthma"), whyPct("slickness"), whyPct("impatience"))
+end
+local function cManaleechGate()
+    if not whyLive() then return end
+    cSkip("manaleech", "no asthma (%d%%): manaleech is smoked off", whyPct("asthma"))
+end
+
+-- The round's delivery: its pick name ("curse asthma +bloodlet") and reason, kept until the
+-- send (sendAttack). An invoke string becomes "+<invoke>" (its target is left out of the name).
+local function setActBody(verb, c1, c2, fmt, ...)
+    local name = verb
+    if c1 then name = name .. " " .. tostring(c1) end
+    if c2 then
+        local inv = tostring(c2):match("^invoke (%a+)")
+        name = name .. " " .. (inv and ("+" .. inv) or tostring(c2))
+    end
+    why.act = name
+    why.actWhy = string.format(fmt, ...)
+end
+local function setAct(verb, c1, c2, fmt, ...)
+    if not whyLive() then return end
+    pcall(setActBody, verb, c1, c2, fmt, ...)
+end
+-- Why this curse: the affliction it gives is missing, or every listed one is up.
+local function curseWhy(curse, aff)
+    if aff then return string.format("%s: %s is missing (%d%%)", tostring(curse), tostring(aff), whyPct(aff)) end
+    return string.format("%s: every listed affliction is up", tostring(curse))
+end
+
+-- Why the strategy is what it is (computeStrategy reads the same flags).
+local function strategyWhy()
+    local soft, hard, truelock = shamanOffense.checkLock()
+    local st = shamanOffense.state
+    local s = string.format("strategy %s (lock: %s)", tostring(st.strategy),
+        truelock and "truelock" or hard and "hardlock" or soft and "softlock" or "none")
+    if st.strategy == "classlock" or st.strategy == "finish" then
+        local classAff = getLockingAffliction and getLockingAffliction() or nil
+        s = s .. string.format(", class affliction %s %s", tostring(classAff),
+            st.strategy == "finish" and "up (or none)" or "missing")
+    elseif st.strategy == "tzantza_build" or st.strategy == "tzantza_execute" then
+        s = s .. string.format(", %s tzantza afflictions (executes at 6)", tostring(getTzantzaAffs and getTzantzaAffs() or 0))
+    end
+    return s
+end
+
+-- Why the breach + soulrend burst was refused (canBreachRend's own order).
+local function breachRendWhy()
+    if not (shaman and shaman.spiritisbound and shaman.spiritisbound("maligus")) then return "maligus is not bound" end
+    if shamanOffense.state.mode == "group" then return "group mode (no doll)" end
+    if shamanOffense.state.dollTarget ~= target then return "no doll on this target" end
+    return string.format("wants manaleech and asthma up (%d%%, %d%%)", whyPct("manaleech"), whyPct("asthma"))
+end
+
+-- The invokes above the one selectInvoke / selectBleedInvoke chose, refused with their reasons.
+local function spirit(name) return shaman and shaman.spiritisbound and shaman.spiritisbound(name) end
+local function invokeSkipsBody(invoke)
+    local W = ataxiaWhy
+    local rank = not invoke and 4 or invoke:find("soulrend", 1, true) and 1
+        or invoke:find("coagulation", 1, true) and 2 or 3
+    if rank > 1 then
+        W.skip("soulrend", "%s", not spirit("maligus") and "maligus is not bound"
+            or "no manaleech/confusion/shyness/paranoia/dementia on the target")
+    end
+    if rank > 2 then
+        local why2
+        if not shamanOffense.hasAff("haemophilia") then why2 = "no haemophilia on the target"
+        elseif ataxiaTemp and ataxiaTemp.coagulate then why2 = "on cooldown"
+        elseif not spirit("aspar") then why2 = "aspar is not bound"
+        else why2 = string.format("bleeding %s (wants 200)", tostring(tAffs and tAffs.bleed or 0)) end
+        W.skip("coagulation", "%s", why2)
+    end
+    if rank > 3 then
+        W.skip("bloodlet", "%s", (ataxiaTemp and ataxiaTemp.bloodlet) and "on cooldown" or "teraile is not bound")
+    end
+end
+local function invokeSkips(invoke)
+    if not whyLive() then return end
+    pcall(invokeSkipsBody, invoke)
+end
+
+-- Why relapse (PRIORITY 1 of lock and bleed) was refused.
+local function relapseWhy()
+    if tBals and tBals.tree then return "the target's tree is up: they would tree it off" end
+    if ataxiaTemp and ataxiaTemp.relapse then return "on cooldown" end
+    return "syvis is not bound"
+end
+-- Why swiftcurse was refused (curseCharge, and the lock cycle's own rules).
+local function swiftWhy(cycle)
+    local c = curseCharge or 0
+    if cycle and not shamanOffense.state.jinxUsedThisCycle then return "no jinx yet this cycle (no swiftcurse as opener)" end
+    if cycle and shamanOffense.state.swiftFired then return "one swiftcurse per cycle: already fired" end
+    return string.format("%s curse charge(s): swiftcurse wants 2", tostring(c))
+end
+local function jinxWhy(primary, secondary)
+    if not (ataxiaTemp and ataxiaTemp.canJinx) then return "not charged (a regular curse charges it)" end
+    if not primary then return "no curse to send" end
+    return string.format("no second curse on %s's cure channel", tostring(primary))
+end
+
+-- The pick, after the send: the delivery skips are already in the frame, then the buffered
+-- curse refusals (minus the curses this round sends).
+local function pickBody()
+    local W = ataxiaWhy
+    local act = why.act or "?"
+    for i = 1, why.n do
+        local name = why.buf[2 * i - 1]
+        if not (" " .. act .. " "):find(" " .. name .. " ", 1, true) then W.skip(name, "%s", why.buf[2 * i]) end
+    end
+    W.pick(act, "%s: %s; %s", whyHead(), strategyWhy(), tostring(why.actWhy))
+end
+
+local function reboundWhy()
+    local rh = reboundHold
+    local lost = rh and rh.state and rh.state.reboundLostAt
+    local rec = rh and rh.config and rh.config.REBOUND_RECOVERY
+    if lost and rec and getEpoch then
+        return string.format("rebound hold: our rebounding returns in about %.1f s, the round replays then",
+            rec - (getEpoch() - lost))
+    end
+    return "rebound hold: the round waits for our rebounding and replays then"
+end
+local function reboundBody() holdBody("%s", reboundWhy()) end
+
+-- =============================================================================
 -- SECTION 3: V3-AWARE HELPERS
 -- =============================================================================
 
@@ -314,8 +530,10 @@ function shamanOffense.selectGroupCurses()
 
         -- Skip anorexia (handled conditionally above) and manaleech without asthma
         if entry.aff == "anorexia" then
+            if whyLive() and not (hasAsthma and shamanOffense.hasAff("slickness") and shamanOffense.hasAff("impatience")) then cAnorexiaGate() end
             -- already handled above
         elseif entry.aff == "manaleech" and not hasAsthma then
+            cManaleechGate()
             -- skip manaleech unless asthma present (smoke-cured, smoked off without asthma)
         else
             table.insert(effectivePriority, entry)
@@ -331,6 +549,7 @@ function shamanOffense.selectGroupCurses()
             primaryAff = entry.aff
             break
         end
+        cPassed(entry)
     end
 
     -- For jinx secondary: prefer SAME cure path + same cure channel
@@ -342,6 +561,7 @@ function shamanOffense.selectGroupCurses()
                 local entryIsFocus = FOCUS_CURABLE[entry.aff]
                 if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                     secondary = entry.curse
+                    why.pass = "same cure, same channel"
                     break
                 end
             end
@@ -353,6 +573,7 @@ function shamanOffense.selectGroupCurses()
                     local entryIsFocus = FOCUS_CURABLE[entry.aff]
                     if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                         secondary = entry.curse
+                        why.pass = "any cure, same channel"
                         break
                     end
                 end
@@ -433,13 +654,17 @@ function shamanOffense.selectBleedCurses()
     for _, entry in ipairs(BLEED_PRIORITY) do
         if entry.aff == "anorexia" and not anoGate then
             -- skip anorexia unless gate met
+            cAnorexiaGate()
         elseif entry.aff == "manaleech" and not hasAsthma then
             -- skip manaleech unless asthma present (smoke-cured, smoked off without asthma)
+            cManaleechGate()
         elseif not shamanOffense.hasAff(entry.aff) and entry.aff ~= skipAff then
             primary = entry.curse
             primaryCure = entry.cure
             primaryAff = entry.aff
             break
+        else
+            cPassed(entry, skipAff)
         end
     end
 
@@ -457,6 +682,7 @@ function shamanOffense.selectBleedCurses()
                 local entryIsFocus = FOCUS_CURABLE[entry.aff]
                 if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                     secondary = entry.curse
+                    why.pass = "same cure, same channel"
                     break
                 end
             end
@@ -472,6 +698,7 @@ function shamanOffense.selectBleedCurses()
                     local entryIsFocus = FOCUS_CURABLE[entry.aff]
                     if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                         secondary = entry.curse
+                        why.pass = "any cure, same channel"
                         break
                     end
                 end
@@ -501,13 +728,17 @@ function shamanOffense.selectLockCurses()
     for _, entry in ipairs(LOCK_PRIORITY) do
         if entry.aff == "anorexia" and not anoGate then
             -- skip anorexia unless gate met
+            cAnorexiaGate()
         elseif entry.aff == "manaleech" and not hasAsthma then
             -- skip manaleech unless asthma present (smoke-cured, smoked off without asthma)
+            cManaleechGate()
         elseif not shamanOffense.hasAff(entry.aff) and entry.aff ~= skipAff then
             primary = entry.curse
             primaryCure = entry.cure
             primaryAff = entry.aff
             break
+        else
+            cPassed(entry, skipAff)
         end
     end
 
@@ -525,6 +756,7 @@ function shamanOffense.selectLockCurses()
                 local entryIsFocus = FOCUS_CURABLE[entry.aff]
                 if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                     secondary = entry.curse
+                    why.pass = "same cure, same channel"
                     break
                 end
             end
@@ -540,6 +772,7 @@ function shamanOffense.selectLockCurses()
                     local entryIsFocus = FOCUS_CURABLE[entry.aff]
                     if (primaryIsFocus and entryIsFocus) or (not primaryIsFocus and not entryIsFocus) then
                         secondary = entry.curse
+                        why.pass = "any cure, same channel"
                         break
                     end
                 end
@@ -679,6 +912,7 @@ function shamanOffense.buildAttack()
     if shamanOffense.state.mode ~= "group" and shamanOffense.state.dollTarget ~= target then
         shamanOffense.state.dollTarget = target
         atk = atk .. "fashion doll of " .. target
+        if whyLive() then setAct("fashion doll", nil, nil, "first attack on %s: the doll is fashioned, the offence starts next press", tostring(target)) end
         return atk  -- Fashion takes eq; offense starts next press
     end
 
@@ -686,6 +920,7 @@ function shamanOffense.buildAttack()
     -- CURSEWARD CHECK (always top priority)
     -- ==========================================
     if shamanOffense.hasAff("curseward") or (tAffs and tAffs.curseward) then
+        setAct("curse breach", nil, nil, "the target has curseward: breach it first")
         atk = atk .. prefix .. "curse " .. target .. " breach"
         return atk
     end
@@ -700,10 +935,16 @@ function shamanOffense.buildAttack()
         end
         -- Jinx sleep for prone, or plague + mana damage
         if ataxiaTemp and ataxiaTemp.canJinx then
+            setAct("jinx sleep sleep", nil, nil, "truelocked, the class affliction up: jinx sleep (prone)")
             atk = atk .. "stand;" .. prefix .. "jinx sleep sleep " .. target
         elseif shaman and shaman.spiritisbound and shaman.spiritisbound("marak") then
+            dSkip("jinx sleep", "not charged (a regular curse charges it)")
+            setAct("curse plague", "+soulscourge", nil, "truelocked, no jinx: plague (voyria) with mana damage")
             atk = atk .. prefix .. "curse " .. target .. " plague invoke soulscourge"
         else
+            dSkip("jinx sleep", "not charged (a regular curse charges it)")
+            dSkip("soulscourge", "marak is not bound")
+            setAct("curse plague", nil, nil, "truelocked, no jinx: plague (voyria)")
             atk = atk .. prefix .. "curse " .. target .. " plague"
         end
         return atk
@@ -717,14 +958,24 @@ function shamanOffense.buildAttack()
 
         -- Swiftcurse is fastest, use it if available
         if curseCharge and curseCharge > 1 then
+            if whyLive() then setAct("swiftcurse", classAff, nil, "truelocked: the class affliction %s, swiftcurse is fastest (%s charges)", tostring(classAff), tostring(curseCharge)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " " .. classAff
         elseif ataxiaTemp and ataxiaTemp.canJinx then
             -- Jinx class aff + pressure aff (plague for voyria)
+            dSkipFn("swiftcurse", swiftWhy)
+            setAct("jinx", classAff, "plague", "truelocked: the class affliction %s and plague on one jinx", tostring(classAff))
             atk = atk .. "stand;" .. prefix .. "jinx " .. classAff .. " plague " .. target
         else
             if shaman and shaman.spiritisbound and shaman.spiritisbound("marak") then
+                dSkipFn("swiftcurse", swiftWhy)
+                dSkipFn("jinx", jinxWhy, classAff, "plague")
+                setAct("curse", classAff, "+soulscourge", "truelocked: the class affliction %s, with mana damage", tostring(classAff))
                 atk = atk .. prefix .. "curse " .. target .. " " .. classAff .. " invoke soulscourge"
             else
+                dSkipFn("swiftcurse", swiftWhy)
+                dSkipFn("jinx", jinxWhy, classAff, "plague")
+                dSkip("soulscourge", "marak is not bound")
+                setAct("curse", classAff, nil, "truelocked: the class affliction %s", tostring(classAff))
                 atk = atk .. prefix .. "curse " .. target .. " " .. classAff
             end
         end
@@ -754,30 +1005,43 @@ function shamanOffense.buildAttack()
 
         -- ===== PRIORITY 1: SWIFTCURSE (0.8s, speed is king in group) =====
         if curseCharge and curseCharge > 1 then
+            if whyLive() then setAct("swiftcurse", primary, nil, "swiftcurse first in group (%s charges); %s", tostring(curseCharge), curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
             return atk
         end
 
         -- ===== PRIORITY 2: JINX if available (only charged by regular curse, not swiftcurse) =====
         if ataxiaTemp and ataxiaTemp.canJinx and primary and secondary then
+            dSkipFn("swiftcurse", swiftWhy)
+            if whyLive() then setAct("jinx", primary, secondary, "charged; %s; partner %s (%s)", curseWhy(primary, primaryAff), tostring(secondary), tostring(why.pass)) end
             atk = atk .. "stand;" .. prefix .. "jinx " .. primary .. " " .. secondary .. " " .. target
             return atk
         end
 
         -- ===== PRIORITY 3: SWIFTCURSE RECHARGE =====
         if curseCharge and curseCharge <= 1 then
+            dSkipFn("swiftcurse", swiftWhy)
+            dSkipFn("jinx", jinxWhy, primary, secondary)
+            if whyLive() then setAct("swiftcurse (recharge)", nil, nil, "%s curse charge(s): a bare swiftcurse recharges", tostring(curseCharge)) end
             atk = atk .. prefix .. "swiftcurse"
             return atk
         end
 
         -- ===== PRIORITY 4: REGULAR CURSE + INVOKE (also charges jinx for next balance) =====
+        dSkipFn("swiftcurse", swiftWhy)
+        dSkipFn("jinx", jinxWhy, primary, secondary)
         if shamanOffense.canBreachRend() then
+            setAct("curse breach", "+soulrend", nil, "maligus bound, a doll on this target, manaleech and asthma up: the breach + soulrend burst")
             return atk .. prefix .. "curse " .. target .. " breach invoke soulrend"
         end
         local invoke = shamanOffense.selectInvoke(primaryAff)
+        dSkipFn("breach rend", breachRendWhy)
+        invokeSkips(invoke)
         if invoke then
+            if whyLive() then setAct("curse", primary, invoke, "%s; %s", curseWhy(primary, primaryAff), tostring(invoke)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary .. " " .. invoke
         else
+            if whyLive() then setAct("curse", primary, nil, "%s; no invoke ready", curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary
         end
         return atk
@@ -815,10 +1079,12 @@ function shamanOffense.buildAttack()
             shamanOffense.state.relapseTarget = relapseAff  -- AFF name ("paralysis") for skip matching
             shamanOffense.state.swiftFired = false  -- New curse cycle
             shamanOffense.state.jinxUsedThisCycle = false  -- New cycle starts
+            if whyLive() then setAct("curse", curseName, "+relapse", "tree down, relapse ready, syvis bound: relapse %s (they cure it twice); %s", tostring(relapseAff), curseName == "paralyse" and "paralysis is missing" or "paralysis is up, the next missing piece") end
             atk = atk .. prefix .. "curse " .. target .. " " .. curseName .. " invoke relapse " .. relapseAff
             return atk
         end
 
+        dSkipFn("relapse", relapseWhy)
         -- Clear relapse target once relapse has fired (on CD = it already reapplied the aff)
         if ataxiaTemp and ataxiaTemp.relapse then
             shamanOffense.state.relapseTarget = nil
@@ -827,10 +1093,12 @@ function shamanOffense.buildAttack()
         -- ===== PRIORITY 2: JINX (consume charge from curse, 2 affs) =====
         if ataxiaTemp and ataxiaTemp.canJinx and primary and secondary then
             shamanOffense.state.jinxUsedThisCycle = true  -- Jinx consumed, swiftcurse now eligible
+            if whyLive() then setAct("jinx", primary, secondary, "charged; %s; partner %s (%s)", curseWhy(primary, primaryAff), tostring(secondary), tostring(why.pass)) end
             atk = atk .. "stand;" .. prefix .. "jinx " .. primary .. " " .. secondary .. " " .. target
             return atk
         end
 
+        dSkipFn("jinx", jinxWhy, primary, secondary)
         -- ===== PRIORITY 3: SWIFTCURSE (0.8s filler between jinx and regular curse) =====
         -- Only fires AFTER jinx consumed this cycle (prevents wasting 0.8s as opener)
         -- One swiftcurse per cycle: fires after jinx, before next regular curse
@@ -838,21 +1106,28 @@ function shamanOffense.buildAttack()
            and curseCharge and curseCharge > 1
            and not shamanOffense.state.swiftFired then
             shamanOffense.state.swiftFired = true
+            if whyLive() then setAct("swiftcurse", primary, nil, "the filler after this cycle's jinx (%s charges); %s", tostring(curseCharge), curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
             return atk
         end
 
+        dSkipFn("swiftcurse", swiftWhy, true)
         -- ===== PRIORITY 4: CURSE + OTHER INVOKE (charges jinx for next balance) =====
         -- Keeps the curse → jinx cycle going while relapse is on CD
         shamanOffense.state.swiftFired = false  -- New curse cycle
         shamanOffense.state.jinxUsedThisCycle = false  -- New cycle starts
         if shamanOffense.canBreachRend() then
+            setAct("curse breach", "+soulrend", nil, "maligus bound, a doll on this target, manaleech and asthma up: the breach + soulrend burst")
             return atk .. prefix .. "curse " .. target .. " breach invoke soulrend"
         end
         local invoke = shamanOffense.selectInvoke(primaryAff)
+        dSkipFn("breach rend", breachRendWhy)
+        invokeSkips(invoke)
         if invoke then
+            if whyLive() then setAct("curse", primary, invoke, "%s; %s", curseWhy(primary, primaryAff), tostring(invoke)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary .. " " .. invoke
         else
+            if whyLive() then setAct("curse", primary, nil, "%s; no invoke ready", curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary
         end
         return atk
@@ -885,10 +1160,12 @@ function shamanOffense.buildAttack()
             shamanOffense.state.relapseTarget = relapseAff  -- AFF name ("paralysis") for skip matching
             shamanOffense.state.swiftFired = false  -- New curse cycle
             shamanOffense.state.jinxUsedThisCycle = false  -- New cycle starts
+            if whyLive() then setAct("curse", curseName, "+relapse", "tree down, relapse ready, syvis bound: relapse %s (they cure it twice); %s", tostring(relapseAff), curseName == "paralyse" and "paralysis is missing" or "paralysis is up, the next missing piece") end
             atk = atk .. prefix .. "curse " .. target .. " " .. curseName .. " invoke relapse " .. relapseAff
             return atk
         end
 
+        dSkipFn("relapse", relapseWhy)
         -- Clear relapse target once relapse has fired (on CD = it already reapplied the aff)
         if ataxiaTemp and ataxiaTemp.relapse then
             shamanOffense.state.relapseTarget = nil
@@ -897,32 +1174,41 @@ function shamanOffense.buildAttack()
         -- PRIORITY 2: JINX (consume charge from curse, 2 affs)
         if ataxiaTemp and ataxiaTemp.canJinx and primary and secondary then
             shamanOffense.state.jinxUsedThisCycle = true  -- Jinx consumed, swiftcurse now eligible
+            if whyLive() then setAct("jinx", primary, secondary, "charged; %s; partner %s (%s)", curseWhy(primary, primaryAff), tostring(secondary), tostring(why.pass)) end
             atk = atk .. "stand;" .. prefix .. "jinx " .. primary .. " " .. secondary .. " " .. target
             return atk
         end
 
+        dSkipFn("jinx", jinxWhy, primary, secondary)
         -- PRIORITY 3: SWIFTCURSE (0.8s filler between jinx and regular curse)
         -- Only fires AFTER jinx consumed this cycle (prevents wasting 0.8s as opener)
         if shamanOffense.state.jinxUsedThisCycle
            and curseCharge and curseCharge > 1
            and not shamanOffense.state.swiftFired then
             shamanOffense.state.swiftFired = true
+            if whyLive() then setAct("swiftcurse", primary, nil, "the filler after this cycle's jinx (%s charges); %s", tostring(curseCharge), curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
             return atk
         end
 
+        dSkipFn("swiftcurse", swiftWhy, true)
         -- ===== PRIORITY 4: CURSE + BLEED INVOKE (charges jinx for next balance) =====
         -- Keeps the curse → jinx cycle going while relapse is on CD
         -- Bloodlet fires aggressively here (haemo + bleed pressure)
         shamanOffense.state.swiftFired = false  -- New curse cycle
         shamanOffense.state.jinxUsedThisCycle = false  -- New cycle starts
         if shamanOffense.canBreachRend() then
+            setAct("curse breach", "+soulrend", nil, "maligus bound, a doll on this target, manaleech and asthma up: the breach + soulrend burst")
             return atk .. prefix .. "curse " .. target .. " breach invoke soulrend"
         end
         local invoke = shamanOffense.selectBleedInvoke(primaryAff)
+        dSkipFn("breach rend", breachRendWhy)
+        invokeSkips(invoke)
         if invoke then
+            if whyLive() then setAct("curse", primary, invoke, "%s; %s", curseWhy(primary, primaryAff), tostring(invoke)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary .. " " .. invoke
         else
+            if whyLive() then setAct("curse", primary, nil, "%s; no invoke ready", curseWhy(primary, primaryAff)) end
             atk = atk .. prefix .. "curse " .. target .. " " .. primary
         end
         return atk
@@ -935,26 +1221,43 @@ function shamanOffense.buildAttack()
         -- Focus: haemophilia → bloodlet → bleed → coagulate → slickness
         if not shamanOffense.hasAff("haemophilia") then
             if curseCharge and curseCharge > 1 then
+                if whyLive() then setAct("swiftcurse", "haemophilia", nil, "damage: haemophilia is missing (%d%%), %s charges", whyPct("haemophilia"), tostring(curseCharge)) end
                 atk = atk .. prefix .. "swiftcurse " .. target .. " haemophilia"
             else
+                dSkipFn("swiftcurse", swiftWhy)
+                if whyLive() then setAct("curse", "haemophilia", nil, "damage: haemophilia is missing (%d%%)", whyPct("haemophilia")) end
                 atk = atk .. prefix .. "curse " .. target .. " haemophilia"
             end
         elseif ataxiaTemp and not ataxiaTemp.bloodlet
                and shaman and shaman.spiritisbound and shaman.spiritisbound("teraile") then
+            if whyLive() then dSkip("haemophilia", "the target has it (%d%%)", whyPct("haemophilia")) end
+            setAct("curse asthma", "+bloodlet", nil, "damage: haemophilia up, bloodlet ready (teraile bound)")
             atk = atk .. prefix .. "curse " .. target .. " asthma invoke bloodlet " .. target
         elseif ataxiaTemp and not ataxiaTemp.coagulate
                and shaman and shaman.spiritisbound and shaman.spiritisbound("aspar")
                and (tAffs.bleed or 0) >= 200 then
+            if whyLive() then dSkip("haemophilia", "the target has it (%d%%)", whyPct("haemophilia")) end
+            dSkip("bloodlet", "on cooldown or teraile not bound")
+            if whyLive() then setAct("curse anorexia", "+coagulation", nil, "damage: bleeding %s (200 or more), aspar bound: coagulation gives slickness", tostring(tAffs.bleed)) end
             atk = atk .. prefix .. "curse " .. target .. " anorexia invoke coagulation slickness"
         else
             -- Pressure curse with mana damage
+            if whyLive() then dSkip("haemophilia", "the target has it (%d%%)", whyPct("haemophilia")) end
+            dSkip("bloodlet", "on cooldown or teraile not bound")
+            if whyLive() then dSkip("coagulation", "on cooldown, aspar not bound, or bleeding %s under 200", tostring(tAffs.bleed)) end
             local primary = shamanOffense.selectGroupCurses()
             primary = primary or "asthma"
             if curseCharge and curseCharge > 1 then
+                if whyLive() then setAct("swiftcurse", primary, nil, "damage pressure (%s charges)", tostring(curseCharge)) end
                 atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
             elseif shaman and shaman.spiritisbound and shaman.spiritisbound("marak") then
+                dSkipFn("swiftcurse", swiftWhy)
+                setAct("curse", primary, "+soulscourge", "damage pressure with mana damage (marak bound)")
                 atk = atk .. prefix .. "curse " .. target .. " " .. primary .. " invoke soulscourge"
             else
+                dSkipFn("swiftcurse", swiftWhy)
+                dSkip("soulscourge", "marak is not bound")
+                setAct("curse", primary, nil, "damage pressure")
                 atk = atk .. prefix .. "curse " .. target .. " " .. primary
             end
         end
@@ -966,13 +1269,23 @@ function shamanOffense.buildAttack()
     -- ==========================================
     if strategy == "tzantza_execute" then
         if ataxiaTemp and ataxiaTemp.canJinx then
+            setAct("jinx amnesia tzantza", nil, nil, "6 or more tzantza afflictions and jinx charged: execute")
             atk = atk .. "stand;" .. prefix .. "jinx amnesia tzantza " .. target
         elseif curseCharge and curseCharge > 1 then
+            dSkip("jinx", "not charged (a regular curse charges it)")
+            if whyLive() then setAct("swiftcurse tzantza", nil, nil, "execute, no jinx (%s charges)", tostring(curseCharge)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " tzantza"
         else
             if shaman and shaman.spiritisbound and shaman.spiritisbound("marak") then
+                dSkip("jinx", "not charged (a regular curse charges it)")
+                dSkipFn("swiftcurse", swiftWhy)
+                setAct("curse tzantza", "+soulscourge", nil, "execute, no jinx or swiftcurse: tzantza with soulscourge and vodun bind")
                 atk = atk .. prefix .. "curse " .. target .. " tzantza invoke soulscourge vodun bind"
             else
+                dSkip("jinx", "not charged (a regular curse charges it)")
+                dSkipFn("swiftcurse", swiftWhy)
+                dSkip("soulscourge", "marak is not bound")
+                setAct("curse tzantza", nil, nil, "execute, no jinx or swiftcurse")
                 atk = atk .. prefix .. "curse " .. target .. " tzantza"
             end
         end
@@ -984,16 +1297,23 @@ function shamanOffense.buildAttack()
         primary = primary or "stupid"
 
         if curseCharge and curseCharge > 1 then
+            if whyLive() then setAct("swiftcurse", primary, nil, "tzantza build (%s charges): the first missing curse", tostring(curseCharge)) end
             atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
         elseif ataxiaTemp and ataxiaTemp.canJinx and secondary then
+            dSkipFn("swiftcurse", swiftWhy)
+            if whyLive() then setAct("jinx", primary, secondary, "tzantza build: partner %s (%s)", tostring(secondary), tostring(why.pass)) end
             atk = atk .. "stand;" .. prefix .. "jinx " .. primary .. " " .. secondary .. " " .. target
         else
+            dSkipFn("swiftcurse", swiftWhy)
+            dSkipFn("jinx", jinxWhy, primary, secondary)
+            setAct("curse", primary, nil, "tzantza build: the first missing curse")
             atk = atk .. prefix .. "curse " .. target .. " " .. primary
         end
         return atk
     end
 
     -- Fallback
+    if whyLive() then setAct("curse asthma", nil, nil, "strategy %s has no branch: the fallback", tostring(strategy)) end
     atk = atk .. prefix .. "curse " .. target .. " asthma"
     return atk
 end
@@ -1003,21 +1323,25 @@ end
 -- =============================================================================
 
 function shamanOffense.sendAttack(atk)
-    if not atk or atk == "" then return end
+    if not atk or atk == "" then sHold("the attack is empty: nothing to send") return end
 
     -- Lock break check
     if ataxia_needLockBreak and ataxia_needLockBreak() then
+        sHold("we are locked: the lock-breaker runs instead (its own lockbreak record); %s is not sent", tostring(why.act))
         if ataxia_lockBreak then ataxia_lockBreak() end
         return
     end
 
     -- Target presence check
     if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+        sHold("the target %s is not in the room", tostring(target))
         shamanOffense.decho("Target " .. target .. " not in room")
         return
     end
 
     send("queue addclear free " .. atk)
+    -- The decision log: the pick, with the deliveries and curses it looked at.
+    if whyLive() then pcall(pickBody) end
 
     -- Combat echo: mode/strategy | delivery | target affs | lock status | cooldowns
     local soft, hard, truelock = shamanOffense.checkLock()
@@ -1081,22 +1405,31 @@ end
 -- =============================================================================
 
 function shamanOffense.dispatch()
+    -- The decision log: a `pvp` frame for a round no key opened; this round's notes start empty.
+    whyOpen()
+    if whyLive() then why.n, why.act, why.actWhy, why.pass = 0, nil, nil, nil end
+
     -- Target validation
     if not target or type(target) ~= "string" or target == "" then
+        sHold("no target set")
         shamanOffense.echo("No target set")
         return
     end
 
     -- Aeon check
-    if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then return end
+    if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then sHold("we have aeon: no attack") return end
 
     -- Balance gate (prevent stale-state dispatch)
     if gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.bal ~= "1" then
+        sHold("no balance (gmcp bal %s): the round waits", tostring(gmcp.Char.Vitals.bal))
         return
     end
 
     -- Rebound hold gate
-    if reboundHold and reboundHold.gate(shamanOffense.dispatch) then return end
+    if reboundHold and reboundHold.gate(shamanOffense.dispatch) then
+        if whyLive() then pcall(reboundBody) end
+        return
+    end
 
     -- One-time spirit binding warning
     if not shamanOffense.state.spiritWarningShown then

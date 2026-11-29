@@ -144,6 +144,170 @@ depthswalker.FOUNDATION_AFFS = { "clumsiness", "justice", "retribution", "timelo
 depthswalker.FOUNDATION_MIN = 2
 
 --------------------------------------------------------------------------------
+-- THE DECISION LOG (misc_scripts/034_Decision_Log.lua; docs/plans/decision-log.md, Stage 4b).
+-- Each round says, in the `pvp` frame the attack key opened (or one dispatch opens when none is
+-- open: a rebound-hold replay, the DW alias), what it chose and why: the finisher (shield strip,
+-- Dictate, Mutilate, Cull) or the reap, with the Instill and its phase (kelp, shadow, bellwort,
+-- the mode's finisher) and ladder stage, the venom and the affliction it gives, the chrono choice
+-- (loop or assert) and its reason, each finisher, phase, Instill and venom it looked at and
+-- refused, and every guard return as a hold.
+-- THE INVARIANT: nothing here changes a return value, a send or a state (V3 included): it only
+-- reads. Nothing is formatted while the log is off or no frame is open (whyLive), and each record
+-- body runs in pcall. Instill and venom refusals are buffered and written after the finisher
+-- skips (the 16-skip cap drops them first; an Instill refused once and chosen later is left out).
+--------------------------------------------------------------------------------
+local why = { inst = nil, loop = nil, act = nil, buf = {}, n = 0 }
+
+local function whyLive()
+    local W = ataxiaWhy
+    return W ~= nil and W.live ~= nil and W.live() == true
+end
+
+local function whyOpenBody()
+    local W = ataxiaWhy
+    if not W.on() then return end
+    local w = W.state()
+    if w and w.frames and w.frames.pvp ~= nil then return end
+    W.open("pvp", { press = "other", via = "depthswalker.dispatch" })
+end
+-- A round not started by a key: open a `pvp` frame when the log is on and none is open.
+local function whyOpen()
+    local W = ataxiaWhy
+    if W and W.on and W.state and W.open then pcall(whyOpenBody) end
+end
+
+-- "depthswalker.dispatch (zz, mode lock)": the key comes from the frame the alias opened.
+local function whyHead()
+    local W = ataxiaWhy
+    local w = W.state and W.state()
+    local f = w and w.frames and w.frames.pvp
+    local key = (f and f.facts and f.facts.press) or "other"
+    return string.format("depthswalker.dispatch (%s, mode %s)", tostring(key), tostring(depthswalker.state.mode))
+end
+
+local function whyPct(aff)
+    local p = getAffProbabilityV3 and getAffProbabilityV3(aff)
+    if p == nil then p = depthswalker.hasAff(aff) and 1 or 0 end
+    return math.floor(p * 100 + 0.5)
+end
+
+local function holdBody(fmt, ...)
+    ataxiaWhy.hold("%s: " .. fmt, whyHead(), ...)
+end
+-- A guard return that sends nothing.
+local function dHold(fmt, ...)
+    if not whyLive() then return end
+    pcall(holdBody, fmt, ...)
+end
+
+-- A phase, Instill or venom looked at and refused, buffered until the pick.
+local function cSkipBody(name, fmt, ...)
+    local n = why.n + 1
+    why.n = n
+    why.buf[2 * n - 1] = name
+    why.buf[2 * n] = string.format(fmt, ...)
+end
+local function cSkip(name, fmt, ...)
+    if not whyLive() then return end
+    pcall(cSkipBody, name, fmt, ...)
+end
+-- A venom refused because the target has its affliction.
+local function vHas(venom, aff)
+    if not whyLive() then return end
+    cSkip(venom, "the target has %s (%d%%)", aff, whyPct(aff))
+end
+-- "leach 2/3" or "leach 3/3, capstone next".
+local function stageText(instill)
+    local stack = depthswalker.INSTILL_STACKS[instill]
+    if not stack then return tostring(instill) end
+    local st = depthswalker.instillStage(instill)
+    return string.format("%s %d/%d%s", instill, st, #stack, st == #stack and ", capstone next" or "")
+end
+-- Why this Instill (the phase and its reason), noted at the selector's return.
+local function iWhyBody(fmt, ...) why.inst = string.format(fmt, ...) end
+local function iWhy(fmt, ...)
+    if not whyLive() then return end
+    pcall(iWhyBody, fmt, ...)
+end
+-- Why chrono loop or chrono assert (shouldTimeloop's own return).
+local function tWhy(text) if whyLive() then why.loop = text end end
+
+-- The venoms: what each one gives (the reason is read from that affliction).
+local VENOM_AFF = { curare = "paralysis", kalmia = "asthma", gecko = "slickness", slike = "anorexia",
+    euphorbia = "nausea", aconite = "stupidity", eurypteria = "recklessness", voyria = "voyria",
+    prefarar = "sensitivity", xentio = "clumsiness" }
+local function venomWhy(v)
+    local aff = VENOM_AFF[v]
+    if not aff then return tostring(v) end
+    if v == "xentio" and depthswalker.hasAff("clumsiness") then aff = "weariness" end
+    if depthswalker.hasAff(aff) then
+        return string.format("%s: the fallback (%s %d%%)", v, aff, whyPct(aff))
+    end
+    return string.format("%s: %s is missing (%d%%)", v, aff, whyPct(aff))
+end
+
+-- The finishers, in the order dispatch and buildAttack test them, each read from its condition.
+local FINISHERS = { "shadow strike", "dictate", "mutilate", "cull" }
+local function finisherWhy(f)
+    if f == "shadow strike" then
+        return string.format("shield %s", depthswalker.hasAff("shield") and "up: strip it first" or "down")
+    elseif f == "dictate" then
+        local n = 0
+        for _, aff in ipairs(depthswalker.DICTATE_AFFS) do
+            if depthswalker.hasAffConfident(aff) then n = n + 1 end
+        end
+        return string.format("target mana %s%%, threshold %d%% (40 + 5 x %d amplifiers at 70%%)", tostring(pm),
+            depthswalker.getDictateThreshold(), n)
+    elseif f == "mutilate" then
+        if not depthswalker.state.haveShadow then return "no shadow claimed" end
+        return string.format("health %s%% (wants %d), mana %s%% (wants %d)", tostring(php),
+            depthswalker.config.mutilateHealthThreshold, tostring(pm), depthswalker.config.mutilateManaThreshold)
+    elseif f == "cull" then
+        return string.format("health %s%% (wants %d or less)", tostring(php), depthswalker.config.cullHealthThreshold)
+    end
+    return ""
+end
+
+-- The pick, after the send: the finishers above it, then the buffered refusals (minus the
+-- Instill and venom this round sends).
+local function pickBody(act)
+    local W = ataxiaWhy
+    local sel = depthswalker.selections
+    for _, f in ipairs(FINISHERS) do
+        if f == act then break end
+        W.skip(f, "%s", finisherWhy(f))
+    end
+    if act ~= "reap" then
+        W.pick(act, "%s: %s", whyHead(), finisherWhy(act))
+        return
+    end
+    local venom = (not sel.useTimeloop) and sel.venom or nil
+    for i = 1, why.n do
+        local name = why.buf[2 * i - 1]
+        if name ~= sel.instill and name ~= venom then W.skip(name, "%s", why.buf[2 * i]) end
+    end
+    local st = depthswalker.state
+    local attune = st.attunePending and ("attune " .. tostring(sel.attune))
+        or ("no attune: attuned to " .. tostring(st.attunedTo) .. " within " .. tostring(depthswalker.config.attuneRefresh) .. " s")
+    W.pick("reap " .. tostring(sel.instill) .. " " .. (venom or "(timeloop)"),
+        "%s: phase %s; %s (%s); %s; %s: %s; %s", whyHead(), tostring(sel.phase), tostring(why.inst),
+        stageText(sel.instill), venom and venomWhy(venom) or "no venom: the loop doubles the Instill",
+        depthswalker.getChronoCommand(), tostring(why.loop), attune)
+end
+
+local function reboundWhy()
+    local rh = reboundHold
+    local lost = rh and rh.state and rh.state.reboundLostAt
+    local rec = rh and rh.config and rh.config.REBOUND_RECOVERY
+    if lost and rec and getEpoch then
+        return string.format("rebound hold: our rebounding returns in about %.1f s, the round replays then",
+            rec - (getEpoch() - lost))
+    end
+    return "rebound hold: the round waits for our rebounding and replays then"
+end
+local function reboundBody() holdBody("%s", reboundWhy()) end
+
+--------------------------------------------------------------------------------
 -- V3 ROUTING HELPERS
 --------------------------------------------------------------------------------
 
@@ -318,10 +482,10 @@ end
 -- Timeloop decision: trade venom for double instill?
 -- Key timing: when healthleech stuck, use chrono loop boost to get manaleech in same hit
 function depthswalker.shouldTimeloop()
-    if not depthswalker.canTimeloop() then return false end
+    if not depthswalker.canTimeloop() then tWhy("cannot loop: past age 250 and no boost") return false end
 
     -- Don't timeloop if target already has the timeloop aff
-    if depthswalker.hasAff("timeloop") then return false end
+    if depthswalker.hasAff("timeloop") then tWhy("the target has timeloop") return false end
 
     local mode = depthswalker.state.mode
     local phase = depthswalker.selections.phase
@@ -329,7 +493,7 @@ function depthswalker.shouldTimeloop()
 
     -- Never loop a capstone hit: the loop trades the venom for a second rung,
     -- and a capstone application has no rung left to double.
-    if depthswalker.capstoneReady(instill) then return false end
+    if depthswalker.capstoneReady(instill) then tWhy("a capstone hit: no rung to double") return false end
 
     -- CRITICAL: When healthleech stuck but not manaleech, use chrono loop boost
     -- ONLY during shadow phase - double-apply leach to get manaleech before they cure healthleech
@@ -338,6 +502,7 @@ function depthswalker.shouldTimeloop()
     -- confidence that healthleech is really up (v4.7.371): a 30% V3 branch is
     -- too speculative to commit the conversion on.
     if phase == "shadow" and depthswalker.hasAffConfident("healthleech") and not depthswalker.hasAff("manaleech") then
+        tWhy("shadow: healthleech up (70%+), manaleech missing: loop the leach for manaleech")
         return true
     end
 
@@ -348,12 +513,14 @@ function depthswalker.shouldTimeloop()
     -- and LOCK/DICTATE/MADPRESSION skipped the shadow and bellwort phases.
     -- It also spent the one loop the leach conversion above exists for.
     if phase == "kelp" or phase == "shadow" then
+        tWhy("kelp or shadow phase: no loop (it would fake the opening latch)")
         return false
     end
 
     -- DAMAGE/GROUP MODE: only use timeloop for the healthleech->manaleech transition (above)
     -- All other damage situations: chrono assert (keep venom pressure)
     if mode == "damage" or mode == "group" then
+        tWhy("damage/group: only the leach conversion loops")
         return false
     end
 
@@ -368,8 +535,10 @@ function depthswalker.shouldTimeloop()
                                   or retribProb >= depthswalker.config.highConfidence
 
         if hasBellwortConfirmed and not depthswalker.hasAff("timeloop") then
+            tWhy("bellwort: justice or retribution is confirmed (70%+): loop for timeloop")
             return true
         end
+        tWhy("bellwort: no bellwort affliction confirmed yet (70%)")
         return false  -- Don't use chrono loop until first bellwort aff is CONFIRMED stuck
     end
 
@@ -378,6 +547,10 @@ function depthswalker.shouldTimeloop()
     -- instead of one. (Replaces the old "3-4 of 5 DW affs" rule, which counted
     -- unrelated afflictions toward a capstone that does not exist.)
     local toCap = depthswalker.hitsToCapstone(instill)
+    if whyLive() then
+        tWhy((toCap ~= nil and toCap >= 3) and "two or more rungs before the capstone: the loop lands two"
+            or "one rung before the capstone: keep the venom")
+    end
     return toCap ~= nil and toCap >= 3
 end
 
@@ -457,7 +630,12 @@ function depthswalker.selectInstillOpening()
     if depthswalker.state.bellwortComplete then
         if depthswalker.state.haveShadow
             and depthswalker.foundationCount() >= depthswalker.FOUNDATION_MIN then
+            if whyLive() then cSkip("opening", "done (latched): shadow claimed, %d of 4 foundation afflictions up", depthswalker.foundationCount()) end
             return nil
+        end
+        if whyLive() then
+            cSkip("finisher", "the opening latch dropped: shadow %s, %d of 4 foundation afflictions (wants 2)",
+                tostring(depthswalker.state.haveShadow), depthswalker.foundationCount())
         end
         depthswalker.state.bellwortComplete = false
     end
@@ -469,6 +647,7 @@ function depthswalker.selectInstillOpening()
         and depthswalker.hasAffConfident("timeloop")
         and depthswalker.foundationCount() >= depthswalker.FOUNDATION_MIN then
         depthswalker.state.bellwortComplete = true
+        if whyLive() then cSkip("opening", "done: timeloop up (70%%+), shadow claimed, %d of 4 foundation afflictions up", depthswalker.foundationCount()) end
         return nil
     end
 
@@ -476,8 +655,10 @@ function depthswalker.selectInstillOpening()
     -- Without kelp pressure, healthleech/manaleech get cured instantly
     if not depthswalker.hasAff("clumsiness") then
         depthswalker.selections.phase = "kelp"
+        if whyLive() then iWhy("kelp: clumsiness is missing (%d%%), degeneration until it sticks", whyPct("clumsiness")) end
         return "degeneration"
     end
+    if whyLive() then cSkip("kelp phase", "clumsiness is up (%d%%)", whyPct("clumsiness")) end
 
     -- Phase 2: SHADOW - climb the leach ladder and fire its capstone; the
     -- capstone strike IS the claim (there is no SHADOW CLAIM command), and
@@ -488,18 +669,27 @@ function depthswalker.selectInstillOpening()
     if not depthswalker.state.haveShadow then
         depthswalker.selections.phase = "shadow"
         -- Rungs 1-3 and then the capstone are all the same instill.
+        iWhy("shadow: not claimed, climb leach (its capstone strike claims it)")
         return "leach"
     end
+    cSkip("shadow phase", "the shadow is claimed")
 
     -- Phase 3: BELLWORT STACK - bury target with bellwort affs
     -- justice and retribution both come from instill retribution (justice first, retribution second)
     -- timeloop comes from chrono loop (handled by shouldTimeloop())
     depthswalker.selections.phase = "bellwort"
-    if not depthswalker.hasAff("justice") then return "retribution" end
-    if not depthswalker.hasAff("retribution") then return "retribution" end
+    if not depthswalker.hasAff("justice") then
+        if whyLive() then iWhy("bellwort: justice is missing (%d%%)", whyPct("justice")) end
+        return "retribution"
+    end
+    if not depthswalker.hasAff("retribution") then
+        if whyLive() then iWhy("bellwort: retribution is missing (%d%%)", whyPct("retribution")) end
+        return "retribution"
+    end
     -- timeloop is applied via chrono loop when shouldTimeloop() returns true
 
     -- Opening complete: all bellwort affs stuck
+    cSkip("bellwort phase", "justice and retribution are up (timeloop comes from the loop)")
     return nil
 end
 
@@ -518,14 +708,20 @@ end
 -- it (v4.7.371). While hypochondria IS up, the wait is spent on paralysis.
 function depthswalker.selectInstillLock()
     if not depthswalker.hasAff("anorexia") then
+        if whyLive() then iWhy("lock: anorexia is missing (%d%%), the depression capstone gives it", whyPct("anorexia")) end
         return "depression"   -- a rung, or the capstone when capstoneReady
     end
     if not depthswalker.hasAff("impatience") and not depthswalker.hasAff("hypochondria") then
+        if whyLive() then iWhy("lock: no impatience and no hypochondria (its source, %d%%): rebuild depression", whyPct("hypochondria")) end
         return "depression"   -- rebuild the impatience source
     end
     if not depthswalker.hasAff("paralysis") then
+        cSkip("depression", "anorexia is up and so is an impatience source")
+        if whyLive() then iWhy("lock: paralysis is missing (%d%%): degeneration", whyPct("paralysis")) end
         return "degeneration"
     end
+    if whyLive() then cSkip("degeneration", "paralysis is up (%d%%)", whyPct("paralysis")) end
+    iWhy("lock: anorexia and paralysis up: keep the depression ladder armed")
     -- Anorexia and paralysis both stuck: keep the depression ladder cycling so
     -- its capstone is re-armed for the moment they cure anorexia. (Until the
     -- v4.7.372 deep review this branch was unreachable: a full degeneration
@@ -549,8 +745,10 @@ function depthswalker.selectInstillDamage()
     -- We don't wait for weariness because that comes automatically from continued degeneration
     if not depthswalker.hasAff("clumsiness") then
         depthswalker.selections.phase = "kelp"
+        if whyLive() then iWhy("kelp: clumsiness is missing (%d%%), degeneration until it sticks", whyPct("clumsiness")) end
         return "degeneration"
     end
+    if whyLive() then cSkip("kelp phase", "clumsiness is up (%d%%)", whyPct("clumsiness")) end
 
     -- Priority 2: Clumsiness stuck, now climb the leach ladder toward shadow.
     -- With all three rungs up (capstoneReady("leach")) the next leach IS the
@@ -558,11 +756,14 @@ function depthswalker.selectInstillDamage()
     -- Continue degeneration pressure (weariness/paralysis) via the venom slot
     if not depthswalker.state.haveShadow then
         depthswalker.selections.phase = "shadow"
+        iWhy("shadow: clumsiness is up, the shadow is not claimed: climb leach")
         return "leach"
     end
+    cSkip("shadow phase", "the shadow is claimed")
 
     -- Priority 3: Shadow claimed = spam degeneration for capstone damage
     depthswalker.selections.phase = "damage"
+    iWhy("damage: the shadow is claimed, the degeneration capstone hits at full damage")
     return "degeneration"
 end
 
@@ -586,8 +787,13 @@ depthswalker.DICTATE_MAINTAIN = {
 }
 function depthswalker.selectInstillDictate()
     for _, m in ipairs(depthswalker.DICTATE_MAINTAIN) do
-        if not depthswalker.hasAff(m.aff) then return m.instill end
+        if not depthswalker.hasAff(m.aff) then
+            if whyLive() then iWhy("dictate: the amplifier %s is missing (%d%%)", m.aff, whyPct(m.aff)) end
+            return m.instill
+        end
+        if whyLive() then cSkip(m.instill, "the amplifier %s is up (%d%%)", m.aff, whyPct(m.aff)) end
     end
+    iWhy("dictate: depression, shadowmadness and parasite are up: retribution, then its mana-burn capstone")
     return "retribution"   -- climbs justice/retribution, then the capstone
 end
 
@@ -613,19 +819,23 @@ function depthswalker.selectInstillMadpression()
 
     -- Stunned by our madness capstone: cash in depression while it lasts.
     if depthswalker.madnessStunned() then
+        if whyLive() then iWhy("madpression: the target is in our madness stun (%.1f s since the capstone): cash depression", getEpoch() - depthswalker.state.madCapAt) end
         return "depression"
     end
     -- Both armed: open with the madness stun.
     if madReady and depReady then
+        iWhy("madpression: both capstones armed: open with the madness stun")
         return "madness"
     end
     -- Arm whichever ladder is not yet complete (the one further behind first;
     -- depression on a tie).
-    if depReady then return "madness" end
-    if madReady then return "depression" end
+    if depReady then iWhy("madpression: depression is armed, arm madness") return "madness" end
+    if madReady then iWhy("madpression: madness is armed, arm depression") return "depression" end
     if depthswalker.instillStage("madness") < depthswalker.instillStage("depression") then
+        iWhy("madpression: the madness ladder is behind")
         return "madness"
     end
+    iWhy("madpression: the depression ladder is behind (or tied)")
     return "depression"
 end
 
@@ -679,6 +889,7 @@ function depthswalker.selectVenomSpecial()
     -- Depression stack: depression → nausea → hypochondria → capstone
     if instill == "depression" then
         if not depthswalker.hasAff("nausea") then return "euphorbia" end
+        vHas("euphorbia", "nausea")
         -- Nausea present: fall through to mode-specific logic
     end
 
@@ -689,6 +900,7 @@ function depthswalker.selectVenomSpecial()
     -- are goldenseal" rationale was wrong (v4.7.371).
     if instill == "madness" then
         if not depthswalker.hasAff("stupidity") then return "aconite" end
+        vHas("aconite", "stupidity")
         -- Stupidity present: fall through to mode-specific logic
     end
 
@@ -709,23 +921,30 @@ function depthswalker.selectVenomSpecial()
                 end
             end
             if not depthswalker.hasAff("recklessness") then return "eurypteria" end
+            vHas("eurypteria", "recklessness")
         end
         -- Lock progression
         if not depthswalker.hasAff("asthma") then return "kalmia" end
+        vHas("kalmia", "asthma")
         if not depthswalker.hasAff("slickness") then return "gecko" end
+        vHas("gecko", "slickness")
         if not depthswalker.hasAff("anorexia") then return "slike" end
+        vHas("slike", "anorexia")
         return "curare"
     end
 
     -- Madpression: sensitivity for masochism damage boost
     if mode == "madpression" then
         if not depthswalker.hasAff("sensitivity") then return "prefarar" end
+        vHas("prefarar", "sensitivity")
         if not depthswalker.hasAff("asthma") then return "kalmia" end
+        vHas("kalmia", "asthma")
         return "curare"
     end
 
     -- Dictate/Damage: asthma to block curing
     if not depthswalker.hasAff("asthma") then return "kalmia" end
+    vHas("kalmia", "asthma")
     return "curare"
 end
 
@@ -745,16 +964,23 @@ function depthswalker.selectVenomSecondary()
         local locks = depthswalker.getLocks()
         if locks.truelock >= depthswalker.config.highConfidence then
             if not depthswalker.hasAff("recklessness") then return "eurypteria" end
+            vHas("eurypteria", "recklessness")
         end
         if not depthswalker.hasAff("asthma") then return "kalmia" end
+        vHas("kalmia", "asthma")
         if not depthswalker.hasAff("slickness") then return "gecko" end
+        vHas("gecko", "slickness")
         if not depthswalker.hasAff("anorexia") then return "slike" end
+        vHas("slike", "anorexia")
     end
 
     -- Default secondary: asthma if missing, else kelp stacking
     if not depthswalker.hasAff("asthma") then return "kalmia" end
+    vHas("kalmia", "asthma")
     if not depthswalker.hasAff("clumsiness") then return "xentio" end
+    vHas("xentio", "clumsiness")
     if not depthswalker.hasAff("weariness") then return "xentio" end
+    vHas("xentio", "weariness")
 
     return "curare"
 end
@@ -773,6 +999,7 @@ function depthswalker.selectVenom()
     if not depthswalker.hasAff("paralysis") then
         return "curare"
     end
+    vHas("curare", "paralysis")
 
     -- Paralysis present: use secondary choice based on mode/situation
     return depthswalker.selectVenomSecondary()
@@ -866,6 +1093,7 @@ function depthswalker.buildAttack()
 
     -- 1. Dictate (mana kill) - highest priority
     if depthswalker.needDictate() then
+        why.act = "dictate"
         atk = atk .. "shadow dictate " .. target
         return atk
     end
@@ -874,6 +1102,7 @@ function depthswalker.buildAttack()
     -- Mutilate and cull carry CURARE, not the selected venom: record what is
     -- actually sent, since the cull/reap triggers tarAffed envenomList[1].
     if depthswalker.needMutilate() then
+        why.act = "mutilate"
         envenomList = { "curare" }
         atk = atk .. "wield right dagger" .. sp
             .. "shadow mutilate " .. target .. " curare" .. sp
@@ -883,6 +1112,7 @@ function depthswalker.buildAttack()
 
     -- 3. Cull (low HP finisher)
     if depthswalker.needCull() then
+        why.act = "cull"
         envenomList = { "curare" }
         atk = atk .. depthswalker.attuneCmd(sp)
             .. "intone tooros" .. sp
@@ -899,8 +1129,10 @@ function depthswalker.buildAttack()
         if ataxiaEcho then
             ataxiaEcho("[DW] Refusing invalid instill '" .. tostring(sel.instill) .. "' -- using degeneration")
         end
+        cSkip(tostring(sel.instill), "not a Shadowmancy Instill (the game refuses it): degeneration instead")
         sel.instill = "degeneration"
     end
+    why.act = "reap"
     local chrono = depthswalker.getChronoCommand()
 
     atk = atk .. depthswalker.attuneCmd(sp)
@@ -936,23 +1168,31 @@ end
 --------------------------------------------------------------------------------
 
 function depthswalker.dispatch()
+    -- The decision log: a `pvp` frame for a round no key opened; this round's notes start empty.
+    whyOpen()
+    if whyLive() then why.n, why.inst, why.loop, why.act = 0, nil, nil, nil end
+
     -- Validate target exists
-    if not target then return end
+    if not target then dHold("no target set") return end
 
     -- Check target is in room
     if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+        dHold("the target %s is not in the room: NT (the next target)", tostring(target))
         expandAlias("nt")
         return
     end
 
     -- Don't act under aeon
-    if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then return end
+    if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then dHold("we have aeon: no attack") return end
 
     -- Don't act if paralysed
-    if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then return end
+    if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then dHold("we are paralysed: no attack") return end
 
     -- Rebound hold gate
-    if reboundHold and reboundHold.gate(depthswalker.dispatch) then return end
+    if reboundHold and reboundHold.gate(depthswalker.dispatch) then
+        if whyLive() then pcall(reboundBody) end
+        return
+    end
 
     -- RESET STATE: Clear bellwortComplete when target changes or new fight detected
     if depthswalker.state.lastTarget ~= target then
@@ -1015,12 +1255,15 @@ function depthswalker.dispatch()
     if depthswalker.needShieldStrip() then
         local cmd = depthswalker.handleShield()
         send("wield left " .. depthswalker.config.scytheId .. ";wield right dagger;wipe " .. depthswalker.config.scytheId .. ";queue addclear free " .. cmd)
+        if whyLive() then pcall(pickBody, "shadow strike") end
         return
     end
 
     -- Build and send attack
     local atk = depthswalker.buildAttack()
     send("wield left " .. depthswalker.config.scytheId .. ";wield right shield;wipe " .. depthswalker.config.scytheId .. ";queue addclear free " .. atk)
+    -- The decision log: the pick, with the finishers, phases, Instills and venoms it looked at.
+    if whyLive() then pcall(pickBody, why.act or "reap") end
 end
 
 --------------------------------------------------------------------------------

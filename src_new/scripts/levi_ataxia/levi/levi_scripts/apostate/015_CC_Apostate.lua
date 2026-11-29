@@ -117,6 +117,128 @@ apostate.config = {
 apostate.curses = {}
 
 --------------------------------------------------------------------------------
+-- THE DECISION LOG (misc_scripts/034_Decision_Log.lua; docs/plans/decision-log.md, Stage 4b).
+-- Each round says, in the `pvp` frame the attack key opened (or one dispatch opens when none is
+-- open: a rebound-hold replay, a corrupt/catharsis trigger), what it chose and why: the kill
+-- stage, the two DEADEYES curses with the afflictions read, each finisher and curse it looked at
+-- and refused, and every guard return as a hold.
+-- THE INVARIANT: nothing here changes a return value, a send or a state (V3 included): it only
+-- reads (hasAff, getAffProb, getLocks are pure reads of the V3 cache). Nothing is formatted
+-- while the log is off or no frame is open (whyLive), and each record body runs in pcall.
+-- The curse refusals are buffered and written at the pick, after the finisher skips, so that a
+-- curse refused by one slot and chosen by the other is not shown as refused, and the 16-skip
+-- cap of a frame drops curse detail before it drops a finisher's reason.
+--------------------------------------------------------------------------------
+local why = { route = nil, act = nil, buf = {}, n = 0 }
+
+local function whyLive()
+  local W = ataxiaWhy
+  return W ~= nil and W.live ~= nil and W.live() == true
+end
+
+-- A round not started by a key: open a `pvp` frame when the log is on and none is open.
+local function whyOpenBody()
+  local W = ataxiaWhy
+  if not W.on() then return end
+  local w = W.state()
+  if w and w.frames and w.frames.pvp ~= nil then return end
+  W.open("pvp", { press = "other", via = "apostate.dispatch" })
+end
+local function whyOpen()
+  local W = ataxiaWhy
+  if W and W.on and W.state and W.open then pcall(whyOpenBody) end
+end
+
+-- "apostate.dispatch (zz, mode lock)": the key comes from the frame the alias opened.
+local function whyHead()
+  local W = ataxiaWhy
+  local w = W.state and W.state()
+  local f = w and w.frames and w.frames.pvp
+  local key = (f and f.facts and f.facts.press) or "other"
+  return string.format("apostate.dispatch (%s, mode %s)", tostring(key), tostring(apostate.state.mode))
+end
+
+local function whyPct(aff)
+  return math.floor((apostate.getAffProb(aff) or 0) * 100 + 0.5)
+end
+
+local function holdBody(fmt, ...)
+  ataxiaWhy.hold("%s: " .. fmt, whyHead(), ...)
+end
+-- A guard return that sends nothing.
+local function aHold(fmt, ...)
+  if not whyLive() then return end
+  pcall(holdBody, fmt, ...)
+end
+
+-- A curse looked at and refused, buffered until the pick (slot "1" or "2").
+local function cSkipBody(slot, name, fmt, ...)
+  local n = why.n + 1
+  why.n = n
+  why.buf[2 * n - 1] = name
+  why.buf[2 * n] = slot .. ": " .. string.format(fmt, ...)
+end
+local function cSkip(slot, name, fmt, ...)
+  if not whyLive() then return end
+  pcall(cSkipBody, slot, name, fmt, ...)
+end
+-- Refused: the target has the affliction (haveAff's 30%), or (slot 2) it is curse 1.
+local function cHas(slot, curse, aff, c1)
+  if not whyLive() then return end
+  if slot == "2" and c1 == curse then
+    cSkip(slot, curse, "it is curse 1")
+  else
+    cSkip(slot, curse, "the target has %s (%d%%)", aff, whyPct(aff))
+  end
+end
+-- The class lock affliction was refused: none for this class, or the target has it.
+local function cLock(slot, affName, curse, c1)
+  if not whyLive() then return end
+  if not affName then
+    cSkip(slot, "class lock", "no class lock affliction for this target")
+  elseif slot == "2" and c1 == curse then
+    cSkip(slot, tostring(curse), "the class lock affliction is curse 1")
+  else
+    cSkip(slot, tostring(curse), "the class lock affliction %s is up (%d%%)", affName, whyPct(affName))
+  end
+end
+-- Refused with one affliction's probability in the reason (read only while recording).
+local function cAt(slot, name, fmt, aff)
+  if not whyLive() then return end
+  cSkip(slot, name, fmt, whyPct(aff))
+end
+-- The curse route of this round (selectCurses), with the lock stage read from V3.
+local function routeBody(kind, locks, lockAff)
+  local stage = string.format("soft %d%% hard %d%% true %d%%", math.floor((locks.softlock or 0) * 100 + 0.5),
+    math.floor((locks.hardlock or 0) * 100 + 0.5), math.floor((locks.truelock or 0) * 100 + 0.5))
+  local r
+  if kind == "curseward" then
+    r = "curseward is up: breach it first"
+  elseif kind == "classlock" then
+    r = string.format("truelock: the class lock affliction %s is missing", tostring(lockAff))
+  elseif kind == "group" then
+    r = "group: lock pieces only, no hinder"
+  elseif kind == "mental" then
+    local certain = isAffCertainV3 and isAffCertainV3("impatience") and "certain" or "not certain"
+    r = string.format("mental: impatience %s, %d of stupidity/dizziness/vertigo%s", certain,
+      apostate.mentalStackCount(), apostate.mentalReady() and ": flood done, lock curses" or ": flooding")
+  else
+    local a = whyPct("asthma")
+    r = string.format("%s: asthma %d%% (%s)", apostate.state.mode == "lock" and "lock" or
+      ("mode " .. tostring(apostate.state.mode) .. " uses the lock curses"), a,
+      apostate.getAffProb("asthma") >= 0.33 and "the lock pieces" or "below 33: the kelp stack first")
+  end
+  if kind ~= "classlock" and (locks.truelock or 0) >= 0.7 then
+    r = r .. ", truelock but no class lock affliction is missing"
+  end
+  why.route = r .. "; " .. stage
+end
+local function noteRoute(kind, locks, lockAff)
+  if not whyLive() then return end
+  pcall(routeBody, kind, locks, lockAff)
+end
+
+--------------------------------------------------------------------------------
 -- V3 ROUTING HELPERS (Blademaster pattern)
 --------------------------------------------------------------------------------
 
@@ -243,26 +365,37 @@ function apostate.selectPrimaryCurse()
     -- Asthma likely → push manaleech + disfigure (probes asthma: smoke = no asthma, no smoke = confirmed)
     -- Skip clumsiness: lock speed > hinder pressure
     if not apostate.hasAff("manaleech") then return "manaleech" end
+    cHas("1", "manaleech", "manaleech")
     if not apostate.hasAff("impatience") then return "impatience" end
+    cHas("1", "impatience", "impatience")
 
     -- Slickness via sicken (delivers slickness when manaleech present)
     if apostate.hasAff("impatience") and not apostate.hasAff("slickness") then
       return "sicken"
     end
+    cHas("1", "sicken", "slickness")
 
     -- Anorexia only after slickness (no point blocking eating if they can still apply)
     if apostate.hasAff("slickness") and not apostate.hasAff("anorexia") then
       return "anorexia"
     end
+    if whyLive() and not apostate.hasAff("slickness") then
+      cAt("1", "anorexia", "slickness is not up (%d%%): no anorexia before it", "slickness")
+    else
+      cHas("1", "anorexia", "anorexia")
+    end
 
     -- Weariness (truelock piece)
     if not apostate.hasAff("weariness") then return "weariness" end
+    cHas("1", "weariness", "weariness")
   else
     -- No asthma: build kelp stack (clumsy+weariness) then push asthma
     -- Both are kelp-cured — delivering both forces target to eat kelp twice before asthma.
     -- Only advance to asthma once BOTH are at 33%+.
     if apostate.getAffProb("clumsiness") < 0.33 then return "clumsy" end
+    cAt("1", "clumsy", "clumsiness is at %d%% (the kelp stack wants 33)", "clumsiness")
     if apostate.getAffProb("weariness") < 0.33 then return "weariness" end
+    cAt("1", "weariness", "weariness is at %d%% (the kelp stack wants 33)", "weariness")
     return "asthma"
   end
 
@@ -273,6 +406,7 @@ function apostate.selectPrimaryCurse()
     if lockAffName and not apostate.hasAff(lockAffName) then
       return lockAffCurse
     end
+    cLock("1", lockAffName, lockAffCurse)
   end
 
   -- Voyria fallback (syphon cures it every 10s, always useful pressure)
@@ -290,28 +424,44 @@ function apostate.selectSecondaryCurse(c1)
     if apostate.getAffProb("slickness") < 1.0 or apostate.getAffProb("paralysis") < 1.0 then
       return "sicken"
     end
+    cSkip("2", "sicken", "no pairing with anorexia: slickness and paralysis are both certain")
   end
 
   -- 1. Paralysis: always first
   if not apostate.hasAff("paralysis") and c1 ~= "paralysis" then
     return "paralysis"
   end
+  cHas("2", "paralysis", "paralysis", c1)
 
   -- 2. Fill missing lock pieces (skipping c1)
   -- Asthma first (blocks smoking, protects manaleech)
   if not apostate.hasAff("asthma") and c1 ~= "asthma" then return "asthma" end
+  cHas("2", "asthma", "asthma", c1)
 
   -- Manaleech at 50%+ asthma (smoke-cured without it; also probes asthma certainty)
   if apostate.getAffProb("asthma") >= 0.33 and not apostate.hasAff("manaleech") and c1 ~= "manaleech" then
     return "manaleech"
   end
+  if whyLive() and c1 ~= "manaleech" and apostate.getAffProb("asthma") < 0.33 then
+    cAt("2", "manaleech", "asthma is at %d%%: manaleech is smoked off below 33", "asthma")
+  else
+    cHas("2", "manaleech", "manaleech", c1)
+  end
 
   if not apostate.hasAff("impatience") and c1 ~= "impatience" then return "impatience" end
+  cHas("2", "impatience", "impatience", c1)
 
   -- Slickness via sicken (gated by impatience + asthma 50%+)
   if apostate.hasAff("impatience") and apostate.getAffProb("asthma") >= 0.33
      and not apostate.hasAff("slickness") and c1 ~= "sicken" then
     return "sicken"
+  end
+  if whyLive() and c1 ~= "sicken" and not apostate.hasAff("impatience") then
+    cAt("2", "sicken", "impatience is not up (%d%%)", "impatience")
+  elseif whyLive() and c1 ~= "sicken" and apostate.getAffProb("asthma") < 0.33 then
+    cAt("2", "sicken", "asthma is at %d%% (wants 33)", "asthma")
+  else
+    cHas("2", "sicken", "slickness", c1)
   end
 
   -- Anorexia only after slickness (no point blocking eating if they can still apply)
@@ -319,9 +469,15 @@ function apostate.selectSecondaryCurse(c1)
   if (apostate.hasAff("slickness") or c1 == "sicken") and not apostate.hasAff("anorexia") and c1 ~= "anorexia" then
     return "anorexia"
   end
+  if whyLive() and c1 ~= "anorexia" and not apostate.hasAff("anorexia") then
+    cAt("2", "anorexia", "slickness is not up (%d%%) and curse 1 is not sicken", "slickness")
+  else
+    cHas("2", "anorexia", "anorexia", c1)
+  end
 
   -- Weariness (truelock piece)
   if not apostate.hasAff("weariness") and c1 ~= "weariness" then return "weariness" end
+  cHas("2", "weariness", "weariness", c1)
 
   -- 3. Class lock affliction
   if getLockingAffliction then
@@ -330,10 +486,12 @@ function apostate.selectSecondaryCurse(c1)
     if lockAffName and not apostate.hasAff(lockAffName) and c1 ~= lockAffCurse then
       return lockAffCurse
     end
+    cLock("2", lockAffName, lockAffCurse, c1)
   end
 
   -- 4. Voyria fallback
   if c1 ~= "plague" then return "plague" end
+  cSkip("2", "plague", "it is curse 1")
   return "paralysis"
 end
 
@@ -346,10 +504,15 @@ end
 
 function apostate.selectPrimaryCurseGroup()
   if not apostate.hasAff("impatience") then return "impatience" end
+  cHas("1", "impatience", "impatience")
   if not apostate.hasAff("asthma") then return "asthma" end
+  cHas("1", "asthma", "asthma")
   if not apostate.hasAff("manaleech") then return "manaleech" end
+  cHas("1", "manaleech", "manaleech")
   if not apostate.hasAff("slickness") then return "sicken" end
+  cHas("1", "sicken", "slickness")
   if not apostate.hasAff("anorexia") then return "anorexia" end
+  cHas("1", "anorexia", "anorexia")
 
   -- Class lock affliction
   if getLockingAffliction then
@@ -358,6 +521,7 @@ function apostate.selectPrimaryCurseGroup()
     if lockAffName and not apostate.hasAff(lockAffName) then
       return lockAffCurse
     end
+    cLock("1", lockAffName, lockAffCurse)
   end
 
   return "plague"
@@ -369,19 +533,26 @@ function apostate.selectSecondaryCurseGroup(c1)
     if apostate.getAffProb("slickness") < 1.0 or apostate.getAffProb("paralysis") < 1.0 then
       return "sicken"
     end
+    cSkip("2", "sicken", "no pairing with anorexia: slickness and paralysis are both certain")
   end
 
   -- 1. Paralysis: always first
   if not apostate.hasAff("paralysis") and c1 ~= "paralysis" then
     return "paralysis"
   end
+  cHas("2", "paralysis", "paralysis", c1)
 
   -- 2. Fill missing lock pieces (skipping c1)
   if not apostate.hasAff("impatience") and c1 ~= "impatience" then return "impatience" end
+  cHas("2", "impatience", "impatience", c1)
   if not apostate.hasAff("asthma") and c1 ~= "asthma" then return "asthma" end
+  cHas("2", "asthma", "asthma", c1)
   if not apostate.hasAff("manaleech") and c1 ~= "manaleech" then return "manaleech" end
+  cHas("2", "manaleech", "manaleech", c1)
   if not apostate.hasAff("slickness") and c1 ~= "sicken" then return "sicken" end
+  cHas("2", "sicken", "slickness", c1)
   if not apostate.hasAff("anorexia") and c1 ~= "anorexia" then return "anorexia" end
+  cHas("2", "anorexia", "anorexia", c1)
 
   -- Class lock affliction
   if getLockingAffliction then
@@ -390,9 +561,11 @@ function apostate.selectSecondaryCurseGroup(c1)
     if lockAffName and not apostate.hasAff(lockAffName) and c1 ~= lockAffCurse then
       return lockAffCurse
     end
+    cLock("2", lockAffName, lockAffCurse, c1)
   end
 
   if c1 ~= "plague" then return "plague" end
+  cSkip("2", "plague", "it is curse 1")
   return "paralysis"
 end
 
@@ -437,9 +610,13 @@ function apostate.selectPrimaryCurseMental()
   -- All at 25% delivery threshold — deliver each once then move on.
   -- The 100% impatience gate is in mentalReady() (transition to lock), not here.
   if apostate.getAffProb("impatience") < 0.25 then return "impatience" end
+  cAt("1", "impatience", "delivered: impatience at %d%% (the flood sends each mental once, at 25)", "impatience")
   if apostate.getAffProb("stupidity") < 0.25 then return "stupid" end
+  cAt("1", "stupid", "delivered: stupidity at %d%%", "stupidity")
   if apostate.getAffProb("dizziness") < 0.25 then return "dizzy" end
+  cAt("1", "dizzy", "delivered: dizziness at %d%%", "dizziness")
   if apostate.getAffProb("vertigo") < 0.25 then return "vertigo" end
+  cAt("1", "vertigo", "delivered: vertigo at %d%%", "vertigo")
 
   -- All mentals stuck but transition not met — fill with lock
   return apostate.selectPrimaryCurse()
@@ -455,13 +632,22 @@ function apostate.selectSecondaryCurseMental(c1)
   if not apostate.hasAff("paralysis") and c1 ~= "paralysis" then
     return "paralysis"
   end
+  cHas("2", "paralysis", "paralysis", c1)
 
   -- Paralysis stuck — fill missing mental pieces (skipping c1)
   -- All at 25% delivery threshold (same as primary -- flood cures, don't loop)
   if apostate.getAffProb("impatience") < 0.25 and c1 ~= "impatience" then return "impatience" end
+  if c1 == "impatience" then cSkip("2", "impatience", "it is curse 1") else
+    cAt("2", "impatience", "delivered: impatience at %d%%", "impatience") end
   if apostate.getAffProb("stupidity") < 0.25 and c1 ~= "stupid" then return "stupid" end
+  if c1 == "stupid" then cSkip("2", "stupid", "it is curse 1") else
+    cAt("2", "stupid", "delivered: stupidity at %d%%", "stupidity") end
   if apostate.getAffProb("dizziness") < 0.25 and c1 ~= "dizzy" then return "dizzy" end
+  if c1 == "dizzy" then cSkip("2", "dizzy", "it is curse 1") else
+    cAt("2", "dizzy", "delivered: dizziness at %d%%", "dizziness") end
   if apostate.getAffProb("vertigo") < 0.25 and c1 ~= "vertigo" then return "vertigo" end
+  if c1 == "vertigo" then cSkip("2", "vertigo", "it is curse 1") else
+    cAt("2", "vertigo", "delivered: vertigo at %d%%", "vertigo") end
 
   -- All mentals stuck — fill with lock secondary
   return apostate.selectSecondaryCurse(c1)
@@ -480,6 +666,7 @@ function apostate.selectCurses()
 
   -- Curseward: must breach first (all modes)
   if apostate.hasAff("curseward") then
+    noteRoute("curseward", locks)
     return {"breach", secondaryFn("breach")}
   end
 
@@ -489,6 +676,7 @@ function apostate.selectCurses()
       local lockAffName = getLockingAffliction("name")
       local lockAffCurse = toEvileyeCurse(getLockingAffliction())
       if lockAffName and not apostate.hasAff(lockAffName) then
+        noteRoute("classlock", locks, lockAffName)
         return {lockAffCurse, secondaryFn(lockAffCurse)}
       end
     end
@@ -496,6 +684,7 @@ function apostate.selectCurses()
 
   -- Group mode: pure lock pieces, no hinder
   if mode == "group" then
+    noteRoute("group", locks)
     local c1 = apostate.selectPrimaryCurseGroup()
     local c2 = apostate.selectSecondaryCurseGroup(c1)
     return {c1, c2}
@@ -503,12 +692,14 @@ function apostate.selectCurses()
 
   -- Mental mode: stack goldenseal/lobelia affs then transition to lock
   if mode == "mental" then
+    noteRoute("mental", locks)
     local c1 = apostate.selectPrimaryCurseMental()
     local c2 = apostate.selectSecondaryCurseMental(c1)
     return {c1, c2}
   end
 
   -- Lock mode (default): truelock chain with hinder setup
+  noteRoute("lock", locks)
   local c1 = apostate.selectPrimaryCurse()
   local c2 = apostate.selectSecondaryCurse(c1)
   return {c1, c2}
@@ -638,30 +829,38 @@ function apostate.buildAttack()
 
   -- Kill condition checks (priority order)
   if apostate.needVivisect() then
+    why.act = "vivisect"
     atk = atk .. "wield shield;dismount;vivisect " .. target .. ";assess " .. target
 
   elseif apostate.needShieldStrip() then
+    why.act = "demon strip"
     atk = atk .. "wield shield;demon strip " .. target .. ";assess " .. target
 
   elseif apostate.needTrample() then
+    why.act = "trample"
     atk = atk .. "wield shield;trample;assess " .. target
 
   elseif apostate.needCatharsis() and not apostate.needShieldStrip() then
+    why.act = "catharsis"
     atk = atk .. "wield shield;demon catharsis " .. target .. ";assess " .. target
 
   elseif apostate.needCorrupt() then
+    why.act = "corrupt"
     atk = atk .. "wield shield;demon corrupt " .. target .. " paralysis;assess " .. target
 
   elseif apostate.state.corrupted and not apostate.hasAff("shield") then
     -- Corrupt already fired, follow up with catharsis
+    why.act = "catharsis after corrupt"
     atk = atk .. "wield shield;demon catharsis " .. target .. ";assess " .. target
 
   elseif apostate.needShrivel() then
     local limb = apostate.nextShrivelLimb()
+    why.act = "shrivel"
     atk = atk .. "wield shield;dismount;shrivel " .. limb .. " " .. target .. ";assess " .. target
 
   else
     -- Default: DEADEYES curse delivery
+    why.act = "deadeyes"
     atk = atk .. "wield shield;deadeyes " .. target .. " " .. c1 .. " " .. c2
 
     -- Disfigure on EQ when cursing asthma (lock mode only, once per asthma round)
@@ -693,18 +892,142 @@ end
 -- Validates target, selects curses, builds attack, ensures baalzadeen, sends.
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+-- THE DECISION LOG: the round's record (see the block after `apostate.curses`).
+-- The finishers in buildAttack's order; `killWhy` reads each one's condition the way its
+-- need* check does, so the same text is a skip (not due) or the pick's reason (due).
+--------------------------------------------------------------------------------
+local KILL_LADDER = { "vivisect", "demon strip", "trample", "catharsis", "corrupt",
+  "catharsis after corrupt", "shrivel", "deadeyes" }
+local LIMBS = { "brokenrightarm", "brokenleftarm", "brokenrightleg", "brokenleftleg" }
+local CURSE_AFF = { clumsy = "clumsiness", plague = "voyria", stupid = "stupidity", dizzy = "dizziness",
+  vomiting = "nausea", reckless = "recklessness", breach = "curseward" }
+
+local function brokenLimbs()
+  local n = 0
+  for _, l in ipairs(LIMBS) do if apostate.hasAff(l) then n = n + 1 end end
+  return n
+end
+
+local function killWhy(stage)
+  local st, cfg = apostate.state, apostate.config
+  local tl = math.floor((apostate.getLocks().truelock or 0) * 100 + 0.5)
+  local prone = apostate.hasAff("prone") and "prone" or "not prone"
+  if stage == "vivisect" then
+    return string.format("%d of 4 limbs broken", brokenLimbs())
+  elseif stage == "demon strip" then
+    return string.format("shield %s, mana %s%% (catharsis below %d), corrupt fired: %s",
+      apostate.hasAff("shield") and "up" or "down", tostring(pm), cfg.catharsisThreshold, tostring(st.corrupted))
+  elseif stage == "trample" then
+    return string.format("truelock %d%% (wants 70), %s", tl, prone)
+  elseif stage == "catharsis" then
+    return string.format("target mana %s%% (catharsis below %d)", tostring(pm), cfg.catharsisThreshold)
+  elseif stage == "corrupt" then
+    local dmg = apostate.corruptDmg()
+    return string.format("corrupt damage %.0f vs assessed health %s; mana after it %.0f%% (wants 15 or less, with no anorexia or slickness)",
+      dmg, tostring(ataxiaTemp and ataxiaTemp.lastAssess or "none"), (tonumber(pm) or 0) - dmg)
+  elseif stage == "catharsis after corrupt" then
+    return string.format("corrupt fired: %s, shield %s", tostring(st.corrupted),
+      apostate.hasAff("shield") and "up" or "down")
+  elseif stage == "shrivel" then
+    if st.mode ~= "vivisect" then return "mode " .. tostring(st.mode) .. ", not vivisect" end
+    return string.format("truelock %d%% (wants 70), %s, %d of 4 limbs broken", tl, prone, brokenLimbs())
+  end
+  return ""
+end
+
+local function curseWhy(c)
+  if c == "sicken" then
+    return string.format("sicken (manaleech %d%%, slickness %d%%)", whyPct("manaleech"), whyPct("slickness"))
+  end
+  local aff = CURSE_AFF[c] or c
+  return string.format("%s (%s %d%%)", tostring(c), tostring(aff), whyPct(aff))
+end
+
+-- The finishers above the pick, the riders (`+name`: they ride), then the buffered curse
+-- refusals (a curse that one slot chose is left out).
+local function writeSkips(act, preCmd, postCmd, summoned, armed)
+  local W = ataxiaWhy
+  for _, stage in ipairs(KILL_LADDER) do
+    if stage == act then break end
+    W.skip(stage, "%s", killWhy(stage))
+  end
+  if preCmd then
+    if preCmd:find("bloodpact", 1, true) then
+      W.skip("+bloodpact", "fresh blood and no pentagram: pact for %s", tostring(apostate.state.fiendthing))
+    else
+      W.skip("+daegger", "catharsis due or the target prone, and no daegger here")
+    end
+  end
+  if postCmd then
+    if postCmd:find("bloodworms", 1, true) then W.skip("+bloodworms", "fresh blood")
+    elseif postCmd:find("dispel pentagram", 1, true) then
+      W.skip("+resummon", "the pentagram holds another daemon: %s wanted", tostring(apostate.state.fiendthing))
+    elseif postCmd:find("disfigure", 1, true) then W.skip("+disfigure", "disloyalty wanted and asthma up") end
+  end
+  if summoned then W.skip("+baalzadeen", "no Baalzadeen: summon sent (once, until GMCP shows it)") end
+  if armed then W.skip("+disfigure probe", "asthma round: DISFIGURE fires on the curse of asthma line") end
+  if act ~= "deadeyes" then return end
+  -- A curse both slots refused is one skip: "1: ..., 2: ..." (the frame keeps one reason per name).
+  local c1, c2 = apostate.curses[1], apostate.curses[2]
+  local order, text = {}, {}
+  for i = 1, why.n do
+    local name = why.buf[2 * i - 1]
+    if name ~= c1 and name ~= c2 then
+      if text[name] then text[name] = text[name] .. ", " .. why.buf[2 * i]
+      else order[#order + 1] = name; text[name] = why.buf[2 * i] end
+    end
+  end
+  for _, name in ipairs(order) do W.skip(name, "%s", text[name]) end
+end
+
+local function pickBody(preCmd, postCmd, summoned, armed)
+  local W = ataxiaWhy
+  local act = why.act or "?"
+  writeSkips(act, preCmd, postCmd, summoned, armed)
+  if act == "deadeyes" then
+    local c1, c2 = apostate.curses[1], apostate.curses[2]
+    W.pick("deadeyes " .. tostring(c1) .. " " .. tostring(c2), "%s: %s; curse 1 %s, curse 2 %s", whyHead(),
+      tostring(why.route), curseWhy(c1), curseWhy(c2))
+  else
+    W.pick(act, "%s: %s", whyHead(), killWhy(act))
+  end
+end
+
+-- The rebound hold: our rebounding is down and returns soon; against a physical class the
+-- round waits for it (reboundHold.fire replays this dispatcher, which opens its own frame).
+local function reboundWhy()
+  local rh = reboundHold
+  local lost = rh and rh.state and rh.state.reboundLostAt
+  local rec = rh and rh.config and rh.config.REBOUND_RECOVERY
+  if lost and rec and getEpoch then
+    return string.format("rebound hold: our rebounding returns in about %.1f s, the round replays then",
+      rec - (getEpoch() - lost))
+  end
+  return "rebound hold: the round waits for our rebounding and replays then"
+end
+local function reboundBody() holdBody("%s", reboundWhy()) end
+
 function apostate.dispatch()
+  -- The decision log: a `pvp` frame for a round no key opened; this round's notes start empty.
+  whyOpen()
+  if whyLive() then why.n, why.route, why.act = 0, nil, nil end
+
   -- Ensure target exists and is in room
-  if not target then return end
+  if not target then aHold("no target set") return end
   if ataxia and ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+    aHold("the target %s is not in the room", tostring(target))
     return
   end
 
   -- Don't act under aeon
-  if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then return end
+  if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then aHold("we have aeon: no attack") return end
 
   -- Rebound hold gate
-  if reboundHold and reboundHold.gate(apostate.dispatch) then return end
+  if reboundHold and reboundHold.gate(apostate.dispatch) then
+    if whyLive() then pcall(reboundBody) end
+    return
+  end
 
   -- Initialize pm if not set
   if not pm then pm = 100 end
@@ -729,13 +1052,18 @@ function apostate.dispatch()
   local preCmd, atkCmd, postCmd = apostate.buildAttack()
 
   -- Ensure Baalzadeen is present (only summon once, wait for confirmation)
+  local whySummoned = false
   if baalzadeen and not baalzadeen() and not apostate.state.baalzadeenSummoned then
     send("queue prepend free summon baalzadeen")
     apostate.state.baalzadeenSummoned = true
+    whySummoned = true
   end
 
   -- Don't send if paralysed
-  if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then return end
+  if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then
+    aHold("we are paralysed: %s is built and not sent", tostring(why.act))
+    return
+  end
 
   -- Assemble and send
   local fullCmd = ""
@@ -750,6 +1078,7 @@ function apostate.dispatch()
   end
 
   send("queue addclearfull freestand " .. fullCmd)
+  local whyArmed = apostate.state.pendingDisfigure
 
   -- Disfigure via one-shot trigger: fires when deadeyes curse text appears
   -- Can't use queue (auto-queue fires deadeyes first, consuming balance)
@@ -786,6 +1115,9 @@ function apostate.dispatch()
       end)
     end
   end
+
+  -- The decision log: the pick, with the finishers, riders and curses it looked at.
+  if whyLive() then pcall(pickBody, preCmd, postCmd, whySummoned, whyArmed) end
 end
 
 --------------------------------------------------------------------------------
