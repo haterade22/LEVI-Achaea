@@ -349,6 +349,116 @@ describe("nobody else", function()
   end)
 end)
 
+-- The decision log (misc_scripts/034, plan docs/plans/decision-log.md Stage 1). The REAL basher
+-- round (ataxiaBasher_attack -> assembleAttack -> the Magi ladder) through the REAL send wrapper
+-- (misc_scripts/031): the `basher` record names the pick, the rungs passed over with their reasons,
+-- and what the wrapper let out; the stand's start, hold and end are recorded; and every send is the
+-- same with the log on and off. Last in the file: it replaces `send` with the wrapper.
+describe("the decision log: the Magi round and the stand", function()
+  local rawSend = send
+  ataxia_sendWrapped, ataxia_rawSend = nil, nil
+  send = function(c) sent[#sent + 1] = tostring(c) end
+  load(SCR .. "misc_scripts/031_Traits.lua")
+  load(SCR .. "misc_scripts/034_Decision_Log.lua")
+  local function logWorld(n, hp, on)
+    world(n, hp)
+    ataxiaTemp.traitGateSaid = true
+    ataxia.settings.why = { on = on ~= false, file = false }
+  end
+  local function attack()
+    sent = {}
+    ataxiaBasher_attack()
+    return table.concat(sent, "\n")
+  end
+  local function last(sys) return ataxiaWhy._records(function(r) return r.sys == sys end, 1)[1] end
+
+  it("hellfumes at 70%: the same round with the log on and off; the record says why", function()
+    logWorld(2, 70, false)
+    mnemEvocationFire = true
+    local off = attack()
+    expect(ataxiaWhy._records()[1]).toBeNil()
+    logWorld(2, 70, true)
+    mnemEvocationFire = true
+    local on = attack()
+    expect(on).toBe(off)
+    -- (In the full suite an earlier file's state can add a `consider`; the round's line is the last.)
+    expect(sent[#sent]).toBe("queue addclearfull freestand stand;BRAGE;cast hellfumes")
+    local r = last("basher")
+    expect(r.pick).toBe("hellfumes")
+    expect(r.pickWhy).toBe("the Evocation of Fire proc is ready, 2 denizens here")
+    local skips = {}
+    for i, name in ipairs(r.sn) do skips[name] = r.sw[i] end
+    expect(skips.bloodboil).toBe("no heal or class cure due")
+    expect(skips.erode).toBe("no denizen shield up")
+    expect(skips.masteroffour).toBe("no Master of Four boon")
+    expect(skips.quake).toBeNil() -- below the pick: never reached
+    expect(skips.stormhammer).toBeNil()
+    expect(has(r.sent, "queue addclearfull freestand stand;BRAGE;cast hellfumes")).toBe(true)
+    expect(has(r.facts, "hp=70")).toBe(true)
+  end)
+
+  it("the proc on its clock: hellfumes is a skip with the seconds left, the staffcast the pick", function()
+    logWorld(2, 70)
+    mnemEvocationFire = true
+    ataxiaTemp.evocationFireAt = clock - 18
+    local on = attack()
+    expect(has(on, "staff cast horripilation at 101")).toBe(true)
+    local r = last("basher")
+    expect(r.pick).toBe("horripilation")
+    local skips = {}
+    for i, name in ipairs(r.sn) do skips[name] = r.sw[i] end
+    expect(skips.hellfumes).toBe("the proc's 30 s clock: 12 s left")
+    expect(skips.kite).toBe("no kite")
+    expect(skips.deepfreeze).toBe("no Winter's Heart boon")
+    expect(skips["tower stormhammer"]).toBe("2 denizen(s) here, the line is 3")
+    expect(skips.stormhammer).toBe("abshuse is off")
+  end)
+
+  it("the stand: its start, its cast as the basher's pick, the hold while one stands, its end", function()
+    logWorld(1, 40)
+    attack()
+    local first = sent[#sent]
+    expect(first).toBe("queue addclearfull freestand stand;cast reflection at me")
+    expect(last("reflect").pick).toBe("stand")
+    local b = last("basher")
+    expect(b.pick).toBe("reflection")
+    expect(has(b.sent, first)).toBe(true)
+    deliver(CAST_FILE, CAST_LINE)
+    expect(has(attack(), "addclearfull")).toBe(false)
+    b = last("basher")
+    expect(b.hold).toBe("the reflection stand: a reflection stands: no attack until a blow takes it")
+    setHp(85)
+    attack()
+    local r = last("reflect")
+    expect(r.pick).toBe("stop")
+    expect(has(r.pickWhy, "health back to 85%")).toBe(true)
+  end)
+
+  it("a refusal at low health is a reflect hold; above the line nothing is recorded", function()
+    logWorld(2, 70)
+    ataxiaBasher_magiReflectHolds()
+    expect(last("reflect")).toBeNil()
+    logWorld(2, 40)
+    ataxiaBasher_magiReflectHolds()
+    expect(has(last("reflect").hold, "no stand: 2 denizens here")).toBe(true)
+  end)
+
+  it("the stand with the log on and off: the same sends", function()
+    local function run(on)
+      logWorld(1, 40, on)
+      local out = { attack() }
+      deliver(CAST_FILE, CAST_LINE)
+      out[#out + 1] = attack()
+      deliver(WINK_FILE, WINK_LINE)
+      out[#out + 1] = attack()
+      return table.concat(out, "\n--\n")
+    end
+    expect(run(true)).toBe(run(false))
+  end)
+
+  send = rawSend
+end)
+
 end)
 
 if K and K.active and K.active() then pcall(K.stop, "test end") end

@@ -257,6 +257,44 @@ describe("v4.7.524 -- standing, nothing is held", function()
   end)
 end)
 
+-- The decision log (misc_scripts/034): the basher's held round is a `basher` hold with its reason,
+-- the swung round's record carries what the wrapper let out, and the sends are the same log on or off.
+describe("the decision log: the basher's prone hold", function()
+  dofile(LEVI .. "misc_scripts/034_Decision_Log.lua")
+  local function last() return ataxiaWhy._records(nil, 1)[1] end
+  local function run(on)
+    fresh()
+    ataxia.settings.why = { on = on, file = false }
+    ataxiaBasher_attack()
+    local free = table.concat(raw, "\n")
+    proneShield()
+    ataxiaBasher_attack()
+    return free .. "\n--\n" .. table.concat(raw, "\n")
+  end
+  it("the same sends with the log on and off", function()
+    expect(run(true)).toBe(run(false))
+  end)
+  it("swung: sent is the wrapper's line; held: the hold names the prone shield", function()
+    fresh()
+    ataxia.settings.why = { file = false }
+    ataxiaBasher_attack()
+    expect(last().sent).toBe("queue addclearfull freestand stand;bite 101")
+    proneShield()
+    ataxiaBasher_attack()
+    expect(last().hold).toBe("prone-shield hold: a stand and a shield wait in the queue")
+    expect(last().sent).toBeNil()
+  end)
+  it("a round dropped by the wrapper's filter is `dropped`, with the filter's reason", function()
+    fresh()
+    ataxia.settings.why = { file = false }
+    proneShield()
+    ataxiaWhy.open("pvp")
+    send("queue addclearfull freestand garrote Sadey")
+    ataxiaWhy.close()
+    expect(tostring(last().dropped):find("prone-shield hold: a stand and a shield wait in the queue", 1, true) ~= nil).toBe(true)
+  end)
+end)
+
 -- Put back everything these loads and stubs changed.
 for k in pairs(ataxiaTemp) do ataxiaTemp[k] = nil end
 for k, v in pairs(beforeTemp) do ataxiaTemp[k] = v end

@@ -1,0 +1,4 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-28. A row of the Mnemosyne BOONS list. Verbatim.
+
+Cleave                         1          rare
+     | Your attacks deal a small amount of splash damage to another random denizen in the location.

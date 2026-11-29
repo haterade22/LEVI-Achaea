@@ -630,6 +630,58 @@ describe("the fly out touches nobody else", function()
   end)
 end)
 
+-- The decision log (misc_scripts/034, plan docs/plans/decision-log.md Stage 1): the kite's start,
+-- the way out and its refusals are `kite` records, and a record changes no send.
+describe("the decision log: the kite's decisions", function()
+  load(SCR .. "misc_scripts/034_Decision_Log.lua")
+  local function cycle(on)
+    world(3, 30)
+    ataxia.settings.why = { on = on, file = false }
+    S.onVitals()
+    deliver(STORM_FILE, STORM_LINE)
+    return table.concat(sent, "\n")
+  end
+  it("the same cycle sends the same with the log on and off", function()
+    local off = cycle(false)
+    expect(ataxiaWhy._records()[1]).toBeNil()
+    local on = cycle(true)
+    expect(on).toBe(off)
+    expect(has(on, "setalias lvmove stand/leap s")).toBe(true)
+  end)
+  it("the start, then the step out with the fly passed over (indoors)", function()
+    cycle(true)
+    local list = ataxiaWhy._records(function(r) return r.sys == "kite" end)
+    expect(list[1].pick).toBe("step s")
+    expect(list[1].sn[1]).toBe("fly")
+    expect(list[1].sw[1]).toBe("indoors")
+    expect(has(list[1].pickWhy, "stormhammer is out (cycle 1)")).toBe(true)
+    expect(list[2].pick).toBe("start")
+    expect(has(list[2].pickWhy, "health 30% is at or under the escape line 35%")).toBe(true)
+  end)
+  it("outdoors the way out is the fly", function()
+    world(3, 30)
+    ataxia.settings.why = { file = false }
+    outdoors()
+    S.onVitals()
+    deliver(STORM_FILE, STORM_LINE)
+    expect(ataxiaWhy._records(nil, 1)[1].pick).toBe("fly")
+  end)
+  it("a refusal worth saying is a hold; a stop names its reason", function()
+    world(3, 30); prey = true
+    ataxia.settings.why = { file = false }
+    expect(K.tryStart(30)).toBe(false)
+    local r = ataxiaWhy._records(nil, 1)[1]
+    expect(r.sys).toBe("kite")
+    expect(has(r.hold, "not kiting: Prey")).toBe(true)
+    prey = false
+    S.onVitals()
+    K.stop("test stop")
+    r = ataxiaWhy._records(nil, 1)[1]
+    expect(r.pick).toBe("stop")
+    expect(has(r.pickWhy, "test stop (0 cycle(s))")).toBe(true)
+  end)
+end)
+
 end)
 
 if K and K.active and K.active() then pcall(K.stop, "test end") end

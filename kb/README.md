@@ -153,3 +153,5 @@ stops after a kill, a death, an arena verdict or 60 s with nothing naming the op
 which round order it holds (`026_Fight_Log.lua`:272-284). `python tools/fightlog_import.py` copies the logs
 into `kb/raw/logs/ours/` and summarises them; it reads the Mudlet profiles on this machine, so run it before
 analysing one of the user's fights. Row format: `kb/raw/logs/README.md`.
+
+**`why`** (the decision log, v4.7.535, `misc_scripts/034_Decision_Log.lua`) records what our systems chose and why, one row per new decision, to `<profile>/decisions/<date>_<time>_<Class>.log` (never into a fight log). `python tools/decision_import.py` copies those files unedited into `kb/raw/logs/decisions/` and prints, per system, the records, picks, holds, skips by reason, the holds that say "nothing was sent and no reason was given" and the repeat runs; `--fight <fight log>` prints the decision rows and the fight rows of that fight in time order. Row format and API: `.claude/projects/decision-log/README.md`.

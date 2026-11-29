@@ -1,0 +1,11 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-28. A staffcast (horripilation) with the Cleave boon, Mnemosyne tower. Verbatim, as pasted (the paste starts at the cleave line; the echo row is our own system's).
+
+Your vicious attack cleaves to a nearby enemy.
+Your mind is bolstered as your enemies break.
+Your deadly prowess nourishes your body.
+Damage dealt: 132 (poison).
+Equilibrium used: 1.56s.
+
+(LEVI): << STAFFCAST: large phocine flyer (horripilation) >>
+Health lost: 12 (raw).
+[[ BLEED 12 ]]

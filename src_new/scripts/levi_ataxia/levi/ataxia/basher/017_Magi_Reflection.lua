@@ -80,6 +80,14 @@ local function sayOnce(key, msg)
   say(msg)
 end
 
+-- The decision log (misc_scripts/034): a start, an end and a refusal while health is under the line
+-- are decisions of the stand, recorded as `reflect`. The other refusals (not a Magi, no denizen,
+-- health above the line) are asked on every prompt by three callers and are not decisions: they are
+-- not recorded. A record changes no return and no state.
+local function decide(action, why)
+  if ataxia_decision then ataxia_decision("reflect", action, why) end
+end
+
 function ataxiaBasher_magiReflectCfg()
   local b = ataxiaBasher or {}
   return {
@@ -184,8 +192,10 @@ function ataxiaBasher_magiReflectStop(why, opts)
     ataxiaTemp.magiReflectCoolUntil = now() + REFLECT_COOL
     ataxiaTemp.magiReflectCoolWhy = why
     say("STAND ENDED: " .. tostring(why) .. ". The flee, the ladder or the kite decides now.")
+    decide("yield", tostring(why) .. "; the flee, the ladder or the kite decides for " .. REFLECT_COOL .. "s")
   else
     say("stand over: " .. tostring(why) .. ".")
+    decide("stop", tostring(why))
   end
   return true
 end
@@ -221,7 +231,7 @@ function ataxiaBasher_magiReflectHolds(hpp)
   if n > c.max then
     local why = n .. " denizens here: one reflection per cast cannot outpace " .. n .. " attackers (bash reflect max " .. c.max .. ")"
     if st then ataxiaBasher_magiReflectStop(why, { cool = true })
-    elseif low then sayOnce("max", "no stand: " .. why .. ".") end
+    elseif low then sayOnce("max", "no stand: " .. why .. "."); decide("hold", "no stand: " .. why) end
     return false, why
   end
   if kiteActive() then
@@ -270,22 +280,27 @@ function ataxiaBasher_magiReflectHolds(hpp)
   if not low then return false, "health " .. hp .. "% is above the reflection line " .. c.at .. "%" end
   local cool = tonumber(ataxiaTemp.magiReflectCoolUntil)
   if cool and now() < cool then
-    return false, "the last stand ended (" .. tostring(ataxiaTemp.magiReflectCoolWhy) .. "); "
+    local why = "the last stand ended (" .. tostring(ataxiaTemp.magiReflectCoolWhy) .. "); "
       .. string.format("%.0f", cool - now()) .. "s left"
+    decide("hold", "no stand: " .. why)
+    return false, why
   end
   if hp <= c.floor then
     local why = "health " .. hp .. "% is at or below the floor " .. c.floor .. "%: too late to stand"
     sayOnce("floor", "no stand: " .. why .. ".")
+    decide("hold", "no stand: " .. why)
     return false, why
   end
   local isLethal, lwhy = lethal(nil)
   if isLethal then
     sayOnce("lethal", "no stand: LETHAL: " .. lwhy .. ".")
+    decide("hold", "no stand: LETHAL: " .. lwhy)
     return false, "LETHAL: " .. lwhy
   end
   if not gmcpUp() and mana() < REFLECT_MANA then
     local why = "mana " .. mana() .. " is below the " .. REFLECT_MANA .. " a reflection costs"
     sayOnce("mana", "no stand: " .. why .. ".")
+    decide("hold", "no stand: " .. why)
     return false, why
   end
   local st2 = { since = now(), startHp = hp }
@@ -294,6 +309,8 @@ function ataxiaBasher_magiReflectHolds(hpp)
   say("STAND: health " .. hp .. "% with " .. n .. " denizen" .. (n == 1 and "" or "s")
     .. " here -- reflection at me, hold until it takes a blow, one attack, again; to " .. c.heal
     .. "% (floor " .. c.floor .. "%).")
+  decide("stand", "health " .. hp .. "% is at or under the line " .. c.at .. "% (or dropping fast) with " .. n
+    .. " denizen(s) here: reflection, hold, one attack, again, to " .. c.heal .. "%")
   return true, "stand started"
 end
 

@@ -790,6 +790,8 @@ Priority order (first match wins; all except Bloodboil append the battlerage pre
 `ataxiaBasher_magiStormPrep()` (stormhammer targeting + GUI) is split out and pre-called once by the autobash loop (`genrunning/004`); `magiBashing` is invoked twice per cycle (that pre-call + the real send), so the prep must NOT run the battlerage — see the double-call note in AGENTS.md.
 
 ### The reflection stand — `basher/017_Magi_Reflection.lua` (user rule 2026-11-28)
+
+Why it chose a spell, held or stood (v4.7.535): the Magi round, the reflection stand and the kite record their picks, skips and holds in the decision log (`why`, the "Why" tab); `.claude/projects/decision-log/README.md`.
 User: "when taking too much damage from a denizen we can cast reflection at me and heal up", and "reflection up, got to pause attacking until they attack you". Our own attack ends our reflection (a Stormbolt winked it out, `kb/defences/README.md`, "Reflections"), so it protects only while we hold. The cycle, ahead of everything in the priority list above:
 
 - **Start** (`ataxiaBasher_magiReflectHolds`): a Magi, bashing, 1 to `magiReflectMax` (1) non-own denizens here, and health (minus the numbness debt) at or below `magiReflectAt` (50%), or the damage-rate alarm below `magiReflectHeal`. Against several attackers one reflection per cast cannot keep up.

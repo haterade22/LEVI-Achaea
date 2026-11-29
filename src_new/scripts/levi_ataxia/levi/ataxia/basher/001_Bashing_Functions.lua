@@ -129,29 +129,41 @@ ataxiaBasher_bashingFuncs = {
   Unnamable = "ataxiaBasher_knightBashing",
 }
 
-function ataxiaBasher_attack()
+-- The decision log (misc_scripts/034): a hold or a pick with its reason, for the `basher` frame that
+-- ataxiaBasher_attack opens. A no-op when the log is off; it returns nothing, so `return why(...)`
+-- returns what a bare `return` did.
+local function whyHold(reason, ...)
+  local W = ataxiaWhy
+  if W then W.hold(reason, ...) end
+end
+local function whyPick(name, reason, ...)
+  local W = ataxiaWhy
+  if W then W.pick(name, reason, ...) end
+end
+
+local function attackRound()
   -- Swarm-tactics hold (mnemosyne/009): a pull chain ("<attack>;<backdir>") is queued
   -- server-side and ANY attack's `queue addclearfull` would wipe it before balance. The
   -- gate lives HERE (not only in tryAttack) because several triggers call this function
   -- directly -- stun-gone (723), the blackout balance branches (006/007), the manual bash
   -- key, the shikudo-error retry -- and every caller must respect the hold.
-  if ataxiaTemp.swarmHold then return end
+  if ataxiaTemp.swarmHold then return whyHold("swarm hold: a pull chain is queued") end
 
   -- Bard compose in flight (v4.7.232): an attack here re-wields the SHIELD and pulls the lyre
   -- out from under the compose, which then fails with "How are you going to perform a song
   -- without your instrument wielded?". Gated in the same place as swarmHold because several
   -- triggers call this function directly. Self-clearing (timer + the performance-duration
   -- line), so it can only ever cost a few seconds of swinging.
-  if ataxiaTemp.bardComposeHold then return end
+  if ataxiaTemp.bardComposeHold then return whyHold("bard compose hold: a compose is in flight") end
 
   -- Full phial lock (v4.7.235): tree and shield are queued and every attack sends
   -- `queue addclearfull`, which would clear them exactly as it cleared the escape in the
   -- Seasone death log. Bounded by a timer, so at worst it costs a few seconds of swinging --
   -- and swinging is not what was going to save us at IMP SLI AST ANO.
-  if ataxiaTemp.phialHold then return end
+  if ataxiaTemp.phialHold then return whyHold("phial hold: the tree and the shield are queued") end
 
   -- Extispicy dissect queued (class_things/005): an attack's addclearfull would wipe it.
-  if ataxiaTemp.dissectHold then return end
+  if ataxiaTemp.dissectHold then return whyHold("dissect hold: an extispicy dissect is queued") end
 
   -- ESCAPE MODE (v4.7.243). User: "We should've stopped attacking here and put a priority on
   -- leaving the room." In the death log we swung at 1024 HP of an ~18,700 pool while the escape
@@ -159,7 +171,7 @@ function ataxiaBasher_attack()
   -- which clears the FULL queue and can throw the escape away with it. While we are leaving,
   -- the round is worth more spent leaving. Cleared when the room actually changes, on reset, or
   -- at S.ESCAPE_MODE_MAX, so it cannot mute the basher indefinitely.
-  if ataxiaTemp.escapeMode then return end
+  if ataxiaTemp.escapeMode then return whyHold("escape mode: leaving the room outranks the attack") end
 
   -- THE MAGI KITE'S STEP (v4.7.530, mnemosyne/018). While the kite's step out of the fight room, or
   -- back into it, waits in the free queue for equilibrium, an attack's `queue addclearfull` would
@@ -167,7 +179,7 @@ function ataxiaBasher_attack()
   -- the age test is the backstop, so a lost kite cannot mute the basher for longer than that.
   if ataxiaTemp.magiKiteHold then
     local age = ((getEpoch and getEpoch()) or 0) - (tonumber(ataxiaTemp.magiKiteHold) or 0)
-    if age >= 0 and age < 15 then return end
+    if age >= 0 and age < 15 then return whyHold("the Magi kite's step waits in the queue") end
     ataxiaTemp.magiKiteHold = nil
   end
 
@@ -175,17 +187,19 @@ function ataxiaBasher_attack()
   local danger = ataxiaBasher_dangerLevel()
 
   if danger == "flee" then
+    whyPick("flee", "the danger level says flee")
     ataxiaBasher_executeFlee()
     return
   end
 
-  if danger == "wait" then return end
+  if danger == "wait" then return whyHold("the danger level says wait") end
 
   -- Player flee check (per-area configurable)
-  if ataxiaBasher_checkPlayerFlee() then return end
+  if ataxiaBasher_checkPlayerFlee() then return whyPick("player flee", "a listed player is here (bash player flee)") end
 
   -- Diagnose if too many unknown afflictions
   if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
+    whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)
     send("queue addclear freestand diagnose", false)
     sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
     return
@@ -201,7 +215,8 @@ function ataxiaBasher_attack()
     local flush = ataxiaTemp.lastStandFlush
     ataxiaTemp.lastStandFlush = nil
     local okShield, whyShield = ataxiaBasher_queueShield(flush)
-    if okShield then return end
+    if okShield then return whyPick("shield", "the danger level says shield") end
+    if ataxiaWhy then ataxiaWhy.skip("shield", "refused: %s", tostring(whyShield)) end
     -- Prone on a bad leg: no shield can rise (the stand is refused). Say so and fall through to the
     -- attack, as under Bravado. A last stand never gets here in that state (ataxiaBasher_lastStand
     -- ends or refuses it first); this is the spike guard's one-cycle shield.
@@ -214,7 +229,7 @@ function ataxiaBasher_attack()
   -- neither is held.
   if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
     if ataxia_proneShieldHeldSay then ataxia_proneShieldHeldSay("the basher's attack round") end
-    return
+    return whyHold("prone-shield hold: a stand and a shield wait in the queue")
   end
 
   -- danger == "attack"
@@ -230,12 +245,25 @@ function ataxiaBasher_attack()
       or (ataxiaBasher_isNoFleeArea() and not ataxiaBasher_lastStandHolding())
     if canAttackShielded and ataxiaBasher_bashingFuncs[class] then
       ataxiaBasher_assembleAttack()
+    elseif not canAttackShielded and ataxiaWhy and ataxiaWhy.live() then
+      whyHold("our shield is up: no attack until health is 70%% (now %s%%)", tostring(ataxiaBasher_safeHpp()))
     end
   elseif ataxiaBasher_bashingFuncs[class] then
     ataxiaBasher_assembleAttack()
   elseif not ataxiaBasher_bashingFuncs[class] then
+    whyHold("no bashing round for the class %s", class)
     ataxiaEcho(class.." isn't supported yet, sorry!")
   end
+end
+
+-- The basher's round. A `basher` frame of the decision log (misc_scripts/034) is open while it runs:
+-- the holds and picks above, the class round's ladder (basher/002), and what the send wrapper let out
+-- (misc_scripts/031). Closed here, so a send of a later handler in the same pass is not counted.
+function ataxiaBasher_attack()
+  local W = ataxiaWhy
+  if W then W.open("basher") end
+  attackRound()
+  if W then W.close("basher") end
 end
 
 -- BRAVADO affix (Mnemosyne, v4.7.206): "You are perpetually reckless and unable to benefit
@@ -1951,8 +1979,9 @@ function ataxiaBasher_assembleAttack()
   -- "attack" (a blow took it) falls through to the class's normal round: one attack, then cast again.
   if ataxiaBasher_magiReflectRound then
     local okR, act, what = pcall(ataxiaBasher_magiReflectRound)
-    if okR and act == "hold" then return end
+    if okR and act == "hold" then return whyHold("the reflection stand: %s", tostring(what)) end
     if okR and act == "cast" then
+      whyPick("reflection", "the reflection stand: no reflection stands, cast one")
       send("queue addclearfull freestand stand" .. ataxia.settings.separator .. what)
       return
     end

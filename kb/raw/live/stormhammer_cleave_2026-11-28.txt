@@ -1,0 +1,21 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-28. Stormhammer at two denizens with the Cleave boon, Mnemosyne tower. Verbatim.
+
+(((((((((((((((((((( EQUILIBRIUM:1.368 ))))))))))))))))))))
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the hammer of the storm, to shoot from your hands and slam into a large phocine flyer. The bolts ricochet off and slam into a large phocine flyer.
+
+Damage dealt: 3065 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+A large phocine flyer's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 1274 (unblockable).
+Damage dealt: 768 (poison).
+Damage dealt: 75 (poison).
+Damage dealt: 2338 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 3185 (unblockable).
+Damage dealt: 480 (poison).
+Your mind is bolstered as your enemies break.
+Your deadly prowess nourishes your body.
+Damage dealt: 1856 (poison).
+Equilibrium used: 4.69s.
+Gliding in a swift spiral, a large phocine flyer slams into you, knocking you painfully to the ground.
+Health lost: 1121 (physical blunt).

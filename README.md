@@ -93,6 +93,18 @@ Full tooling for **the Mnemosyne**, Achaea's endless tower-climb PvE challenge �
 | **Boss Tactics** | Per-boss counters — Seasone's phial truelock is met with a tree tattoo held in reserve for exactly that moment |
 | **Dementia Mapper** | Standalone `dmap` package — the map + explorer with no LEVI dependency |
 
+### Decision log (`why`)
+
+The package records what it chose and why (the Magi bashing round, the reflection stand and the Magi kite so far) in the "Why" chat tab, `why` and a file under `<profile>/decisions/`. Documentation: `.claude/projects/decision-log/README.md`.
+
+| Command | Action |
+|---------|--------|
+| `why` | The newest record of each system that decided in the last 60 s, with its skips |
+| `why <n>` / `why <system>` | The last n records / the last records of one system |
+| `why on` / `why off` | Switch the log (saved) |
+| `why main on|off` / `why file on|off` | Also print to the main window / write the file |
+| `why status` | Counters, the file, the last fault |
+
 ### Gear & Equipment
 
 #### Gear Audit & BiS Analysis (`gearaudit`)

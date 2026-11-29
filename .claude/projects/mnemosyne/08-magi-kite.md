@@ -1,5 +1,7 @@
 # The Magi kite: cast, get out, come back (v4.7.530; the fly out v4.7.531)
 
+> Decision log (v4.7.535): the kite records its start, stop, holds and the step-or-fly choice through `ataxia_decision("kite", ...)` (`018_Magi_Kite.lua:132`); read them with `why kite` or the "Why" tab: `.claude/projects/decision-log/README.md`.
+
 Code: `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/018_Magi_Kite.lua` (`ataxia.mnemosyne.magiKite`, `K` below).
 Test: `src_new/tests/test_magi_tower_kite.lua`. The class page: `.claude/classes/magi.md`, PvE item 2e.
 

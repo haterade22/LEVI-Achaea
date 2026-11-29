@@ -1,0 +1,126 @@
+# The decision log (`ataxiaWhy`, the `why` command, the "Why" tab)
+
+User, 2026-11-28: "Its all about understanding its decision making. So that we can improve it." The system says what it
+chose and why, in one place, so a log or a live fight answers "why did it do that?" without reading code.
+Plan, with the stages and the build's deviations: `docs/plans/decision-log.md`. Stage 1 is built (v4.7.535); Stage 2+
+wires the rest of the basher, the swarm ladder and the PvP classes.
+
+## Architecture
+
+| Piece | Where |
+|---|---|
+| The core: frames, de-dup, ring, file, fault rule, `why` command body | `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/034_Decision_Log.lua` (its header comment holds the rules and the file format) |
+| The send wrapper hook: `whyHook` fills `sent` and `dropped` | `misc_scripts/031_Traits.lua:239` (`onSent` `:269`; `onDropped` at the trait filter `:253`, the prone-shield hold `:260`, round delivery `:266`) |
+| The command | `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/038_Why.lua` -> `ataxiaWhy.command` (`034:793`) |
+| The "Why" tab | `gui_stuff/002_Map_and_Chat.lua:139` and `gui_stuff/005_Small_Map___Small_Chat.lua:117` (the tab list); the loop builds the console `ataxiagui.Chat.Whycenter` |
+| The importer | `tools/decision_import.py`, test `tools/test_decision_import.py` (CI step `decision-import-test`) |
+| Tests | `src_new/tests/test_decision_log.lua` (34), and decision-log cases in `test_magi_reflection.lua`, `test_magi_tower_kite.lua`, `test_prone_shield_hold.lua` |
+
+A **frame** is one round of one system. It is opened, filled with `skip` / `pick` / `hold`, and closed. The wrapper
+adds what was really sent or dropped. At close the frame becomes a **record** (a ring of 200 for `why`, a row in the
+file, a line in the tab). The record never says "sent" because a caller said so: only the wrapper fills `sent`.
+
+The tab lines go to the "Why" tab ONLY. `gui_stuff/003_Chat_Capture_Things.lua` feeds the "All" tab for a named game
+channel (`:74`, `:85`) and no code loops over the tab list, so nothing mirrors Why into All (pinned in
+`test_decision_log.lua`, "both GUI builders list the Why tab ...").
+
+**The tab list is not persisted.** `ataxiagui.Chat` (tabs, widths, consoles) is built from code on each load
+(`ataxiagui_createChat`, `ataxiagui_createSmallChat`) and is an unsaved GUI table (`docs/adrs/001`), so the new tab
+reaches existing saves with no migration. The settings that ARE saved are `ataxia.settings.why` (`on`, `main`, `file`,
+read through `cfg()` with `or` defaults: on, off, on). Session state is `ataxiaTemp.why`, built with its full shape at
+load (`034`, `SHAPE`).
+
+## The API (all no-ops when off, all in `pcall`)
+
+```lua
+local W = ataxiaWhy
+W.open("basher")                          -- a frame for this system (one per system, at most 4 open)
+W.skip("erode", "no denizen shield up")   -- a choice that was looked at and not taken
+W.skip("quake", "on its 30 s cooldown: %d s left", 12)   -- a pattern with arguments: formatted only while recording
+W.pick("hellfumes", "the proc is ready, %d denizens here", n)
+W.hold("the danger level says flee")      -- the round chose to send nothing
+W.useLadder("basher.Magi", LADDER)        -- optional: the rungs in priority order; a rung above the pick with no skip shows as "not taken"
+W.close()                                 -- or leave it: one tempTimer(0) closes every frame at the end of the Mudlet pass
+```
+
+One line, for a decision that is not a ladder (`034:718`): `ataxia_decision("kite", "hold", "not kiting: Prey")`;
+`ataxia_decision("reflect", "start", "health 30%", { skip = { {"stop", "..."} }, facts = { k = v } })`. Callers test
+`ataxiaWhy.live()` (`034:626`: a frame is open) before they build a costly reason.
+
+**Call-site example** (`mnemosyne/018_Magi_Kite.lua:132`):
+`local function decide(action, why, opts) if ataxia_decision then ataxia_decision("kite", action, why, opts) end end`.
+Guard the global: the file may load later than the caller, or be switched off.
+
+**First users (Stage 1):** `basher/001_Bashing_Functions.lua` (`ataxiaBasher_attack` `:262`, `attackRound` `:144`, the
+reflection stand in `assembleAttack`), `basher/002_Class_Bashing.lua` (the Magi ladder `:2666`, the `refuse(...)` skips
+of its helpers), `basher/017_Magi_Reflection.lua:87`, `mnemosyne/018_Magi_Kite.lua:132` (start, tryStart, stop, onCast,
+the step instead of the fly).
+
+## The rules (each pinned by a test)
+
+- **The invariant: a record call never changes a return value, a send or a state.** The equivalence tests run the same
+  round with the log on and off and compare the sent text (`test_decision_log.lua`, `test_magi_reflection.lua`).
+- **The fault rule.** Every entry runs its body in `pcall`. A fault turns the log off for the session (not the saved
+  setting) with ONE echo ("decision log fault: ..."), and never reaches the round. `why on` or a reload turns it on again.
+  The wrapper hook is in `pcall` too: a fault there would stop every send.
+- **Silence is an answer.** A frame with no pick, no hold, nothing sent and nothing dropped is recorded as
+  "hold: nothing was sent and no reason was given". A frame still open when its system opens again is closed as "the
+  round stopped before it finished (an error?)". The importer counts both: they are the code paths that still decide
+  without saying why.
+- **De-duplication.** The same key as the system's last record is a repeat (`n + 1`, nothing written or printed). The key
+  is the system, the pick or hold with its digits masked, the skip names, the sent text and the dropped filter (skip
+  reasons stay out). A new key writes the old run as an R row and the new record as a D row.
+- **Bounds.** 4 frames open, 16 skips per frame, a ring of 200, 2000 rows waiting for a write (flush every 2 s), 5 MB per
+  file part, 20 MB per day (then the file stops; the tab keeps running), 400 characters of `sent`, 50 main-window lines
+  per pass.
+
+## The file
+
+`<profile>/decisions/<YYYY-MM-DD>_<HHMMSS>_<Class>.log`, then `_part2.log`, `_part3.log` past 5 MB. Rows are
+`<HH:MM:SS.mmm> <kind> <text>`, the fight log's shape, pure ASCII:
+
+```
+# LEVI decision log | version 4.7.535 | started 2026-11-28 14:02:00 | class Magi [| part 2]
+14:02:11.204 D 412 basher | pick hellfumes: <why> | skip erode: <why>; quake: <why> | sent <text> | facts hp=62 mp=80 ...
+14:02:20.410 R 412 x14 9.2s
+14:03:00.000 # reloaded, version 4.7.535
+```
+
+`D <id> <sys>`, then labelled fields split on " | ": `pick <name>: <why>` or `hold <why>`, `skip <name>: <why>; ...`,
+`sent`, `dropped <filter>: <why> (<line>)`, `facts` (hp, mp, eq, bal, den, tgt, room, shield, prone, class, plus the
+caller's). An empty field is left out. In a reason `|` becomes `/`, `;` becomes `,` (skip field) and a non-ASCII byte
+`?`. `R <id> x<n> <seconds>`: that record was repeated, n rounds in all, first to last. Decision rows are NEVER put in a
+fight log (`fightlog`, `026_Fight_Log.lua`, records the game; this records our choices). The reader is
+`tools/decision_import.py` (`parse_d`, `parse`).
+
+## The `why` command
+
+`why` (the newest record of each system active in the last 60 s, with its skips), `why <n>`, `why <system>`,
+`why on|off` (saved), `why main on|off` (also print to the main window, one `tempTimer(0)` per pass: an echo inside a
+trigger pass that also sends printed as one row since Mudlet 5.1.0), `why file on|off`, `why status`. The main window
+prints a coloured head through `cecho` and the body through `echo`: `ataxiaEcho` reads `<...>` as colour tags and ate
+the `<-` of a line. Whether the game has its own `WHY` command is UNVERIFIED (`HELP WHY` in game; no hit in `kb/`).
+
+## The importer
+
+`python tools/decision_import.py` copies `<profile>/decisions/*.log` unedited into `kb/raw/logs/decisions/` (a file
+already filed with the same content is skipped; `--dry-run` copies nothing) and prints, per session and system: records
+and repeated rounds, picks by name, holds, skips by reason (digits masked), "nothing was sent and no reason was given"
+counts, rounds stopped early, drops and sends. `--fight <fight log>` prints that fight's rows and the decision rows of
+its time span, merged in time order (`[fight]` and `[why]` prefixes), and copies nothing. Part files are one session.
+
+## How to wire a new system
+
+1. Pick the system's name (`"basher"`, `"kite"`, `"swarm"` ...; a colour in `W.COLOURS`, `034:84`, or white).
+2. At the top of the decision code: `W.open(sys)` (a ladder: `useLadder`); at every refusal a `skip(name, reason)`; at the
+   choice a `pick`; at a guard return that sends nothing a `hold(reason)`. The reason says WHY (the number, the state),
+   not the name again.
+3. Record a reason at the return that makes it, not later: a later reader should not have to re-derive it.
+4. Guard every call (`if ataxiaWhy then ... end`), pass numbers as `string.format` arguments and build no string when
+   `W.live()` is false.
+5. Add an equivalence test (same round, log on and off, same sent text) and break the wiring back.
+
+## Open
+
+Live checks still to do: the tab's width and colours, `HELP WHY`. Stage 2+ (the danger reason, `assembleAttack`, the
+swarm ladder, the PvP classes, aliases): the plan.

@@ -136,7 +136,7 @@ function ataxiagui_createChat()
 	ataxiagui.chatBG:setStyleSheet([[border-image: url("]]..ataxiagui_dir..[[ataxiaBorder.png")]])
 
 	ataxiagui.Chat = {
-		tabs = {"All", "City", "Clans" ,"Misc", "Order", "Party", "Tells"},
+		tabs = {"All", "City", "Clans" ,"Misc", "Order", "Party", "Tells", "Why"}, -- "Why": the decision log (misc_scripts/034); 003 never copies it to All,
 		colour1 = "DarkGreen",
 		colour2 = "black",
 		current = "",

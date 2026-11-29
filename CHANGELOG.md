@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-11-28 - v4.7.535: Decision log, stage 1
+
+**What.** The package says what it chose and why. New `ataxiaWhy` core (`misc_scripts/034_Decision_Log.lua`): a frame per round of one system collects the picks, the skips (a choice looked at and not taken, with its reason) and the holds; the send wrapper (`031_Traits.lua`) adds what was really sent or dropped. A new record writes one line to the new "Why" chat tab (never copied to "All"), one row to `<profile>/decisions/<date>_<time>_<Class>.log`, and sits in a ring of 200 for the `why` command (`why`, `why <n>`, `why <system>`, `why on|off`, `why main on|off`, `why file on|off`, `why status`). `tools/decision_import.py` files those logs under `kb/raw/logs/decisions/`, summarises them per system, and with `--fight <fight log>` merges them with a fight in time order (CI: `decision-import-test`).
+
+**Why.** User, 2026-11-28: "Its all about understanding its decision making. So that we can improve it." A log of a fight showed what we sent; nothing showed why the other choices lost, and a guard that returned silently left no trace. A round that sends nothing and gives no reason is now recorded as "nothing was sent and no reason was given", which lists the places still to wire.
+
+**How.** Every entry is a no-op when off and runs in `pcall`; a fault turns the log off for the session with one echo and never reaches the round. A repeat of the last record is counted, not written. Bounded: 4 frames, 16 skips, 200 records, 2000 buffered rows, 5 MB per file part, 20 MB per day. The tab is built by the existing chat-tab loop (`gui_stuff/002`, `005`); the tab list is built from code on each load, so existing saves get it with no migration. Documentation: `.claude/projects/decision-log/README.md`; plan `docs/plans/decision-log.md`.
+
+**First users.** The Magi bashing round (`basher/001` `ataxiaBasher_attack`, `basher/002` the Magi ladder and its helpers' refusals), the reflection stand (`basher/017`) and the Magi kite (`mnemosyne/018`). Tests: `test_decision_log.lua` and decision-log cases in `test_magi_reflection.lua`, `test_magi_tower_kite.lua`, `test_prone_shield_hold.lua`.
+
+**Remaining.** Stage 2: the danger reason (`ataxiaBasher_dangerLevel`), `assembleAttack`, the swarm ladder, the "not kiting" echo into the tab; Stage 3: `basher/002` for the other classes; Stage 4: aliases and the PvP classes. Live checks: the tab's width and colours; `HELP WHY` in game.
+
+---
+
 ## 2026-11-28 - v4.7.534: Staffcast echo removed
 
 **What.** The line `(LEVI): << STAFFCAST: cunning black wolf (horripilation) >>` is gone. Every staffcast line of ours is still painted black on cyan (and the wrapped rows after it); the stormhammer echo from v4.7.532 is unchanged.

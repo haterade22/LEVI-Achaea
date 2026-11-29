@@ -2471,12 +2471,24 @@ function ataxiaBasher_bmThunderstormConfirm()
 	ataxiaTemp.bmShinStormAt = (getEpoch and getEpoch()) or os.time()
 end
 
+-- THE DECISION LOG (misc_scripts/034). A helper that refuses records why, as a skip of the open
+-- frame (the basher's, opened by ataxiaBasher_attack), and returns "" exactly as before. The reason
+-- is a string.format pattern formatted only while the log records, so the off path builds no string.
+-- No frame open (a test, another caller): nothing is recorded.
+local function refuse(name, why, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, why, ...) end
+  return ""
+end
+
 function ataxiaBasher_winterDeepfreeze(sp)
-  if not mnemWintersHeart then return "" end
-  if ataxiaBasher.shielded then return "" end -- break the shield first
+  if not mnemWintersHeart then return refuse("deepfreeze", "no Winter's Heart boon") end
+  if ataxiaBasher.shielded then return refuse("deepfreeze", "a denizen shield is up: erode first") end -- break the shield first
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < (tonumber(ataxiaBasher.deepfreezeAt) or 2) then return "" end
+  if n < (tonumber(ataxiaBasher.deepfreezeAt) or 2) then
+    return refuse("deepfreeze", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.deepfreezeAt) or 2)
+  end
   return "cast deepfreeze"..sp
 end
 
@@ -2489,19 +2501,23 @@ end
 -- every prompt and queued with addclearfull, so a stamp made at build time would make the next
 -- rebuild replace the queued cast.
 function ataxiaBasher_magiHellfumes(sp)
-  if not mnemEvocationFire then return "" end
-  if ataxiaBasher.shielded then return "" end -- break the shield first
+  if not mnemEvocationFire then return refuse("hellfumes", "no Evocation of Fire boon") end
+  if ataxiaBasher.shielded then return refuse("hellfumes", "a denizen shield is up: erode first") end -- break the shield first
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < (tonumber(ataxiaBasher.hellfumesAt) or 2) then return "" end
+  if n < (tonumber(ataxiaBasher.hellfumesAt) or 2) then
+    return refuse("hellfumes", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.hellfumesAt) or 2)
+  end
   local nowT = (getEpoch and getEpoch()) or os.time()
   local t = ataxiaTemp or {}
   local procAt, castAt = tonumber(t.evocationFireAt) or 0, tonumber(t.hellfumesCastAt) or 0
-  if nowT - procAt < 30 then return "" end
+  if nowT - procAt < 30 then return refuse("hellfumes", "the proc's 30 s clock: %.0f s left", 30 - (nowT - procAt)) end
   -- NO-PROC HOLD: a cast landed after the last proc and gave no proc, so our 30 s clock was wrong
   -- (the boon's own clock is still running). Do not cast again until 10 s after that cast, or
   -- every round would spend 4 s of equilibrium on a cast that does nothing extra.
-  if castAt > procAt and nowT - castAt < 10 then return "" end
+  if castAt > procAt and nowT - castAt < 10 then
+    return refuse("hellfumes", "no-proc hold: the last cast gave no proc, %.0f s left", 10 - (nowT - castAt))
+  end
   return "cast hellfumes"..sp
 end
 
@@ -2512,16 +2528,19 @@ end
 -- the CAST line is the clock, stamped by triggers general/012_Fortify (ataxiaTemp.simultaneityCastAt).
 -- Mana: never spend past the `manause` floor (the pattern of ataxiaBasher_monkMindCrush).
 function ataxiaBasher_magiMasterOfFour(sp)
-  if not mnemMasterOfFour then return "" end
-  if ataxiaBasher.shielded then return "" end
+  if not mnemMasterOfFour then return refuse("masteroffour", "no Master of Four boon") end
+  if ataxiaBasher.shielded then return refuse("masteroffour", "a denizen shield is up: erode first") end
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < (tonumber(ataxiaBasher.masterOfFourAt) or 2) then return "" end
+  if n < (tonumber(ataxiaBasher.masterOfFourAt) or 2) then
+    return refuse("masteroffour", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.masterOfFourAt) or 2)
+  end
   local nowT = (getEpoch and getEpoch()) or os.time()
-  if nowT - (tonumber((ataxiaTemp or {}).simultaneityCastAt) or 0) < 30 then return "" end
+  local castAt = tonumber((ataxiaTemp or {}).simultaneityCastAt) or 0
+  if nowT - castAt < 30 then return refuse("masteroffour", "on its 30 s cooldown: %.0f s left", 30 - (nowT - castAt)) end
   local mp, maxmp = tonumber(ataxia.vitals.mp) or 0, tonumber(ataxia.vitals.maxmp) or 0
   local floor = maxmp * (((ataxia.settings.sipping or {}).manause or 30) / 100)
-  if mp - 1000 < floor then return "" end
+  if mp - 1000 < floor then return refuse("masteroffour", "mana %s - 1000 would cross the manause floor %.0f", mp, floor) end
   return "simultaneity"..sp
 end
 
@@ -2533,17 +2552,21 @@ end
 -- ataxiaTemp.evocationEarthAt); the cast line (021 -> quakeCastAt) feeds the no-proc hold, like
 -- hellfumes.
 function ataxiaBasher_magiQuake(sp)
-  if not mnemEvocationEarth then return "" end
-  if ataxiaBasher.shielded then return "" end
+  if not mnemEvocationEarth then return refuse("quake", "no Evocation of Earth boon") end
+  if ataxiaBasher.shielded then return refuse("quake", "a denizen shield is up: erode first") end
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < (tonumber(ataxiaBasher.quakeAt) or 2) then return "" end
+  if n < (tonumber(ataxiaBasher.quakeAt) or 2) then
+    return refuse("quake", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.quakeAt) or 2)
+  end
   local nowT = (getEpoch and getEpoch()) or os.time()
   local t = ataxiaTemp or {}
   local procAt, castAt = tonumber(t.evocationEarthAt) or 0, tonumber(t.quakeCastAt) or 0
-  if nowT - procAt < 30 then return "" end
+  if nowT - procAt < 30 then return refuse("quake", "the proc's 30 s clock: %.0f s left", 30 - (nowT - procAt)) end
   -- NO-PROC HOLD (as hellfumes): a cast after the last proc that gave no proc -> no recast for 10 s.
-  if castAt > procAt and nowT - castAt < 10 then return "" end
+  if castAt > procAt and nowT - castAt < 10 then
+    return refuse("quake", "no-proc hold: the last cast gave no proc, %.0f s left", 10 - (nowT - castAt))
+  end
   return "cast quake"..sp
 end
 
@@ -2588,11 +2611,13 @@ local function stormAt(ids)
 end
 
 function ataxiaBasher_magiTowerStormhammer(sp)
-  if not (ataxiaBasher.inMnemosyne) then return "" end
-  if ataxiaBasher.shielded then return "" end
+  if not (ataxiaBasher.inMnemosyne) then return refuse("tower stormhammer", "not in the tower") end
+  if ataxiaBasher.shielded then return refuse("tower stormhammer", "a denizen shield is up: erode first") end
   local ids = ataxiaBasher_magiRoomIds()
-  if #ids < (tonumber(ataxiaBasher.towerStormAt) or 3) then return "" end
-  if not ataxiaBasher_magiStormMana() then return "" end
+  if #ids < (tonumber(ataxiaBasher.towerStormAt) or 3) then
+    return refuse("tower stormhammer", "%s denizen(s) here, the line is %s", #ids, tonumber(ataxiaBasher.towerStormAt) or 3)
+  end
+  if not ataxiaBasher_magiStormMana() then return refuse("tower stormhammer", "mana: 1200 would cross the manause floor") end
   return stormAt(ids)..sp
 end
 
@@ -2606,11 +2631,11 @@ end
 function ataxiaBasher_magiKiteHit(sp)
   sp = sp or ""
   local K = ataxia.mnemosyne and ataxia.mnemosyne.magiKite
-  if not (K and K.castReady) then return "", "no kite loaded" end
+  if not (K and K.castReady) then return refuse("kite", "no kite loaded"), "no kite loaded" end
   local ready, why = K.castReady()
-  if not ready then return "", why end
+  if not ready then return refuse("kite", why), why end
   local ids = ataxiaBasher_magiRoomIds()
-  if #ids == 0 then return "", "no denizen here" end
+  if #ids == 0 then return refuse("kite", "no denizen here"), "no denizen here" end
   if #ids >= 3 and ataxiaBasher_magiStormMana() then return stormAt(ids)..sp, "stormhammer" end
   -- The staffcast hits our target if it is in this room, else the first denizen here: after a step
   -- the basher's `target` can still name a denizen of the room we left.
@@ -2619,10 +2644,32 @@ function ataxiaBasher_magiKiteHit(sp)
   return "staff cast horripilation at "..tostring(here and tid or ids[1])..sp, "staffcast"
 end
 
+-- The Magi round's rungs in the order of the if/elseif ladder below (the decision log's
+-- ataxiaWhy.useLadder): a rung above the pick with no skip recorded shows as "not taken".
+local MAGI_LADDER = { "bloodboil", "erode", "masteroffour", "hellfumes", "quake", "kite", "deepfreeze",
+  "elemental surge", "tower stormhammer", "stormhammer", "horripilation" }
+
+local function magiCount()
+  local M = ataxia.mnemosyne
+  return (M and M._denizenCount and M._denizenCount()) or 0
+end
+
 function ataxiaBasher_magiBashing()
    local command, sp = "", ataxia.settings.separator
    local brage = ataxiaBasher_assembleBattlerage()
    ataxiaBasher_magiStormPrep()
+   -- The decision log: W is set only while a frame records (one read when the log is off). The
+   -- inline rungs (no helper of their own) record their reason here; the log drops the ones below
+   -- the pick. Each record is a statement beside the ladder: no condition or return changes.
+   local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+   if W then
+      W.useLadder("basher.Magi", MAGI_LADDER)
+      if not ataxiaBasher.shielded then W.skip("erode", "no denizen shield up") end
+      if not magiKkractle then W.skip("elemental surge", "no Aspect of Kkractle boon") end
+      if not ataxiaBasher.stormhammer then W.skip("stormhammer", "abshuse is off")
+      elseif #(stormhammerTargets or {}) < 3 then W.skip("stormhammer", "fewer than 3 targets listed for this area")
+      else W.skip("stormhammer", "fewer than 3 valid targets here") end
+   end
 
    -- Active self-cure (Bloodboil) takes the equilibrium slot when afflictions have piled up (3+)
    -- and the Tree of Life tattoo -- the passive cure -- is on balance. It is a main skill, not a
@@ -2630,26 +2677,32 @@ function ataxiaBasher_magiBashing()
    -- alongside. addclearfull-queued, so it self-dedups and just waits for eq. See
    -- ataxiaBasher_magiShouldBloodboil (basher/001).
    if ataxiaBasher_magiShouldBloodboil() then
+      if W then W.pick("bloodboil", "a heal (Hot Springs, health under 60%) or the class cure is due") end
       return brage..sp.."cast bloodboil"
    end
+   if W then W.skip("bloodboil", "no heal or class cure due") end
 
    if ataxiaBasher.shielded then
       -- erode is Magi's free shield strip (why Disintegrate is never fired -- see magiBattlerage).
       -- Strip FIRST, then battlerage -- a still-up denizen shield absorbs the BR otherwise
       -- (matches blademasterBashing's raze..sp..brage order).
+      if W then W.pick("erode", "a denizen shield is up: erode strips it") end
       command = "cast erode at "..target..sp..brage
    elseif ataxiaBasher_magiMasterOfFour(sp) ~= "" then
       -- The three boon procs below are all once per 30 s and outrank the every-round fillers.
       -- Master of Four is four bursts of damage (fire, cold, electric, blunt), Hellfumes is fire
       -- plus inhibit, Quake is blunt plus stun: the order matters only when two are ready at once.
+      if W then W.pick("masteroffour", "the 30 s cooldown is up, %s denizens here, mana allows", magiCount()) end
       command = brage..sp.."simultaneity"
    elseif ataxiaBasher_magiHellfumes(sp) ~= "" then
       -- Evocation of Fire boon: HELLFUMES deals fire (6612 in the capture) to every denizen in the
       -- room plus inhibit, but only once per 30 s, so it outranks deepfreeze and elemental surge,
       -- which are every-round fillers: cast it the moment the proc is ready, fall back to them
       -- while it is not (the helper returns "" then). Crowd-gated inside the helper.
+      if W then W.pick("hellfumes", "the Evocation of Fire proc is ready, %s denizens here", magiCount()) end
       command = brage..sp.."cast hellfumes"
    elseif ataxiaBasher_magiQuake(sp) ~= "" then
+      if W then W.pick("quake", "the Evocation of Earth proc is ready, %s denizens here", magiCount()) end
       command = brage..sp.."cast quake"
    elseif ataxiaBasher_magiKiteHit("") ~= "" then
       -- THE MAGI KITE (v4.7.530, mnemosyne/018): in danger in the tower the hit is stormhammer at
@@ -2657,12 +2710,14 @@ function ataxiaBasher_magiBashing()
       -- 30 s procs (the user's order: "Cooldown Abilities via Boons > Stormhammer if not in danger
       -- > Run if in danger > hit and run with stormhammer"); above the every-round fillers, which
       -- would otherwise take every equilibrium and the kite would never step out.
+      if W then W.pick("kite", "the kite's cast phase in the fight room: hit, then out") end
       command = brage..sp..ataxiaBasher_magiKiteHit("")
    elseif ataxiaBasher_winterDeepfreeze(sp) ~= "" then
       -- Winter's Heart boon: DEEPFREEZE hits every denizen in the room for cold. Same eq
       -- slot as horripilation/elemental surge, and it outranks Kkractle only in that it is
       -- checked first -- if you hold both, keep whichever you prefer by disabling the
       -- other's flag. Crowd-gated inside the helper.
+      if W then W.pick("deepfreeze", "Winter's Heart: %s denizens here", magiCount()) end
       command = brage..sp.."cast deepfreeze"
    elseif magiKkractle then
       -- Aspect of Kkractle boon (Mnemosyne): ELEMENTAL SURGE deals fire to ALL denizens in the
@@ -2670,16 +2725,20 @@ function ataxiaBasher_magiBashing()
       -- Set by the BOONS-list trigger / boon-claim alias, reset each run (mirrors bmShatteredStar).
       -- Same eq-cast slot horripilation used, so no extra spam vs the old unconditional attack.
       -- Needs a summoned ashbeast up (kept off the target list via ownDenizens = ...ashbeast).
+      if W then W.pick("elemental surge", "Aspect of Kkractle: fire on every denizen here") end
       command = brage..sp.."elemental surge"
    elseif ataxiaBasher_magiTowerStormhammer(sp) ~= "" then
       -- In the tower the user wants stormhammer at 3+ denizens, AFTER the boon abilities (user,
       -- 2026-11-27: "elemental surge or any ability on cooldown should be used first and then
       -- stormhammer"). So with Aspect of Kkractle held, elemental surge (no cooldown, 3.60 s eq)
       -- takes every round and this branch is reached only without that boon.
+      if W then W.pick("tower stormhammer", "in the tower with %s denizens here, mana allows", magiCount()) end
       command = brage..sp..ataxiaBasher_magiTowerStormhammer("")
    elseif ataxiaBasher.stormhammer and ataxiaBasher_validTargets() > 2 and #stormhammerTargets >= 3 then
+      if W then W.pick("stormhammer", "abshuse is on and 3 listed targets are here") end
       command = brage..sp.."cast stormhammer at "..stormhammerTargets[1].. " and " ..stormhammerTargets[2].. " and " ..stormhammerTargets[3]
    else
+      if W then W.pick("horripilation", "the default hit: no rung above it was ready") end
       command = brage..sp.."staff cast horripilation at "..target
    end
    return command

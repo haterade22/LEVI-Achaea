@@ -127,6 +127,12 @@ local function echo(msg)
   elseif ataxiaEcho then ataxiaEcho("[kite] " .. tostring(msg)) end
 end
 
+-- The decision log (misc_scripts/034): the kite's starts, stops, refusals worth saying, and the
+-- choice of the way out (fly or step) are `kite` records. A record changes no return and no state.
+local function decide(action, why, opts)
+  if ataxia_decision then ataxia_decision("kite", action, why, opts) end
+end
+
 -- One line per reason, at most every 5 s: these run on every prompt.
 local function sayOnce(key, msg)
   local t = now()
@@ -338,7 +344,10 @@ function K.start(hp)
   ataxiaTemp.magiKite = { phase = "cast", fight = cur(), at = t, phaseAt = t, arrivedAt = t - K.SETTLE,
                           follows = 0, cycles = 0, misses = 0 }
   armTick()
-  local how = K.flyWhyNot() and "cast, step out, come back" or "cast, fly, heal, land"
+  local nofly = K.flyWhyNot()
+  local how = nofly and "cast, step out, come back" or "cast, fly, heal, land"
+  decide("start", "health " .. hpNow(hp) .. "% is at or under the escape line " .. (tonumber(s.escapeAt) or 35)
+    .. "%: " .. how, nofly and { skip = { { "fly", nofly } } } or nil)
   echo("<indian_red>MAGI KITE<reset> -- " .. hpNow(hp) .. "% (line " .. (tonumber(s.escapeAt) or 35)
     .. "%): " .. how .. ". Stormhammer at 3+ denizens, the staffcast at 1-2. Ends at "
     .. (tonumber(s.returnAt) or 85) .. "% and cured.")
@@ -351,7 +360,10 @@ function K.tryStart(hp)
   local ok, why, say = K.wanted(hp)
   ataxiaTemp.magiKiteWhyNot = (not ok) and why or nil
   if not ok then
-    if say then sayOnce("no:" .. tostring(why), "<grey>not kiting<reset>: " .. tostring(why) .. ".") end
+    if say then
+      sayOnce("no:" .. tostring(why), "<grey>not kiting<reset>: " .. tostring(why) .. ".")
+      decide("hold", "not kiting: " .. tostring(why))
+    end
     return false
   end
   return K.start(hp)
@@ -403,6 +415,9 @@ function K.stop(why, opts)
     ataxiaTemp.magiKiteCoolWhy = why
   end
   ataxiaTemp.magiKiteLastStop = why
+  decide("stop", tostring(why) .. " (" .. k.cycles .. " cycle(s)"
+    .. (opts.cool and "; the ladder has the room" or "") .. (opts.recover and "; heal here" or "")
+    .. (handed and "; the hover holds the air" or "") .. ")")
   echo("<grey>MAGI KITE ends<reset> -- " .. tostring(why) .. " (" .. k.cycles .. " cycle(s))"
     .. (handed and "; the hover holds the air" or "") .. ".")
   if opts.recover and not handed and sw and sw._recoverHere then sw._recoverHere("kite: " .. tostring(why)) end
@@ -497,6 +512,7 @@ function K.onCast(kind)
   local label = tostring(kind or "cast") .. " is out (cycle " .. k.cycles .. ")"
   local nofly = K.flyWhyNot(k)
   if not nofly then
+    decide("fly", label .. ": outdoors, flight is possible")
     flyUp(label .. " -- flying up")
     return true
   end
@@ -505,6 +521,7 @@ function K.onCast(kind)
     K.stop((why or "no exit") .. noFlyNote(nofly), { cool = true })
     return false
   end
+  decide("step " .. tostring(dir), label .. ": a cleared room next door", { skip = { { "fly", nofly } } })
   go(dir, "out", label .. " -- stepping out" .. noFlyNote(nofly))
   return true
 end
@@ -695,6 +712,7 @@ function K.step(hp)
       k.noFly = true
       local dir = K.outDir()
       if dir then
+        decide("step " .. tostring(dir), "the fly never took: stepping out instead", { skip = { { "fly", why } } })
         go(dir, "out", "the fly never took (" .. why .. ") -- stepping out instead")
         return true
       end

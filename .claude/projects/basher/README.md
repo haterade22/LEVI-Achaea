@@ -27,6 +27,8 @@ Automated PvE hunting system for Achaea. Handles target selection, auto-learning
 
 All paths relative to `src_new/scripts/levi_ataxia/levi/ataxia/`.
 
+**Decision log (v4.7.535).** `ataxiaBasher_attack` (`001:262`) opens a `basher` frame and records its holds; the Magi ladder (`002:2666`) and the reflection stand (`017:87`) record picks and skips. `why` / the "Why" tab: `.claude/projects/decision-log/README.md`.
+
 ## Documentation
 
 | Doc | Contents |

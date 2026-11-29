@@ -232,18 +232,41 @@ end
 -- this file and the original must never be lost. A reload installs a new wrapper around that
 -- original, not around the old wrapper. Before, the guard kept the old wrapper, so a change to this
 -- function reached the game only after a restart.
+-- The decision log's hook (misc_scripts/034): what went out, or which filter dropped it, for the
+-- frame that is open. Every command passes here, so it is one read while no frame is open (the log
+-- is off, or no system is deciding), never changes `out`, and runs in pcall: a fault in the log
+-- can never stop a send.
+local function whyHook(fn, a, b, c)
+  local t = ataxiaTemp
+  local w = t and t.why
+  if not (w and w.nOpen and w.nOpen > 0) then return end
+  local W = ataxiaWhy
+  local f = W and W[fn]
+  if type(f) == "function" then pcall(f, a, b, c) end
+end
+
 if type(send) == "function" then
   if not ataxia_sendWrapped then ataxia_rawSend = send end
   send = function(cmd, ...)
     local out = ataxia_traitFilter(cmd)
-    if out == "" then return true end
+    if out == "" then
+      whyHook("onDropped", "trait filter", "only ASSESS / CONTEMPLATE, and no trait for them", cmd)
+      return true
+    end
     -- The prone shield hold (ataxia/003, v4.7.524): while a stand and a shield wait in the queue, a
     -- round that would clear them is dropped here, the one place every offence's line passes.
     if ataxia_proneShieldFilter then out = ataxia_proneShieldFilter(out) end
-    if out == "" then return true end
+    if out == "" then
+      whyHook("onDropped", "prone-shield hold", "a stand and a shield wait in the queue", cmd)
+      return true
+    end
     -- Round delivery (ataxia/003). With the flag off, this returns `out` unchanged.
     if ataxia_roundDeliver then out = ataxia_roundDeliver(out) end
-    if out == "" then return true end
+    if out == "" then
+      whyHook("onDropped", "round delivery", "a slowed round went out inside its gap", cmd)
+      return true
+    end
+    whyHook("onSent", out)
     return ataxia_rawSend(out, ...)
   end
   ataxia_sendWrapped = true
