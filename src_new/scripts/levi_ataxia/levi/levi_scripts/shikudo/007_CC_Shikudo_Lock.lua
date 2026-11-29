@@ -602,6 +602,10 @@ function shikudoLock.dispatch()
   ataxia.settings.separator = ataxia.settings.separator or ";"
   ataxiaTemp = ataxiaTemp or {}
   tAffs = tAffs or {}
+  -- The decision log (006, shikudo.why*): every helper is guarded, so a missing 006 costs nothing.
+  local SK = shikudo or {}
+  if SK.whyOpen then SK.whyOpen() end
+  local live = SK.whyLive and SK.whyLive()
 
   -- Update current phase. A lock that broke takes its prelude and its chokes with it.
   shikudoLock.updatePhase()
@@ -639,10 +643,14 @@ function shikudoLock.dispatch()
   -- (misc_scripts/007) has no "name".
   if not target or target == "" then
     cecho("\n<red>[LOCK] No target set! Use: tar NAME")
+    if live then SK.whyHold("shikudoLock.dispatch", "no target set") end
     return
   end
   -- Dead or not in the room: nothing is sent (shikudo.guardTarget, 006; v4.7.456).
-  if shikudo.guardTarget and not shikudo.guardTarget(target) then return end
+  if shikudo.guardTarget and not shikudo.guardTarget(target) then
+    if live then SK.whyHold("shikudoLock.dispatch", "%s is %s: nothing is sent", tostring(target), SK.whyRefused(target)) end
+    return
+  end
 
   -- Handle combatQueue (it ends with the separator, as every part below does)
   local sep = ataxia.settings.separator
@@ -656,25 +664,42 @@ function shikudoLock.dispatch()
   if has("shield") or tAffs.shield then
     local kick = shikudoLock.selectKick(form)
     if kick == "crescent" then kick = "risingkick torso" end
+    if live then
+      SK.whyPick("shikudoLock.dispatch", "shatter", "%s: her shield is up, shatter it first (a round into it rebounds); kick %s",
+        ("phase " .. tostring(st.phase)), tostring(kick))
+    end
     sendRound("shatter", cmd .. "wield " .. shikudo.staffRef() .. sep .. "combo " .. target .. " shatter " .. kick)
     return
   end
 
   -- KILL: the prelude, then KAI CHOKE every round. The prelude count and the choke latch move when
   -- the round runs (commitRound), so pressing again while one waits sends the same round.
+  if live then SK.whySkip("shatter", "no shield on her") end
   if st.phase == "KILL" and shikudoLock.canKaiChoke() then
     local prelude = cfg.chokePrelude and not st.choking and st.prelude < cfg.maxPrelude
       and shikudoLock.selectPrelude()
     if prelude then
+      if live then
+        SK.whyPick("shikudoLock.dispatch", "prelude", "truelock, KAI CHOKE affordable: the kill prelude %s (%d of %d) before the first choke",
+          prelude, st.prelude + 1, cfg.maxPrelude)
+      end
       lockSay("\n<magenta>[LOCK] Kill prelude: " .. prelude)
       sendRound("mind", cmd .. prelude, true)
       return
+    end
+    if live then
+      SK.whyPick("shikudoLock.dispatch", "choke", "truelock, KAI CHOKE affordable%s: choke every round until the lock breaks",
+        st.choking and ", choking" or ", the prelude done")
     end
     lockSay("\n<green>[LOCK] KAI CHOKE")
     sendRound("choke", cmd .. "kai choke " .. target)
     return
   end
 
+  if live then
+    SK.whySkip("kill", st.phase ~= "KILL" and ("phase " .. tostring(st.phase) .. ": no truelock yet")
+      or "truelock, but KAI CHOKE is not affordable (kai)")
+  end
   -- The transition goes first, so the round is built for the form it leads into
   local nextForm = shikudoLock.shouldTransition()
   local trans = ""
@@ -688,9 +713,24 @@ function shikudoLock.dispatch()
   local mind, critical = shikudoLock.selectTelepathy(roundForm)
   if mind and not cfg.chainTelepathy and (critical or COMBO_ROUNDS[st.lastRound])
     and st.mindRun < cfg.maxMindRounds and (nextForm or not ataxia_kataAtRisk(cfg.lapseGuard)) then
+    if live then
+      SK.whyPick("shikudoLock.dispatch", "mind", "%s: %s%s; %s", mind,
+        critical and "critical (a lock piece: impatience before hiraku, or paralyse on the softlock)"
+          or "the last round was a combo", nextForm and (", with the transition to " .. nextForm) or "",
+        ("phase " .. tostring(st.phase)))
+    end
     lockSay("\n<magenta>[LOCK] Telepathy: " .. mind)
     sendRound("mind", cmd .. trans .. mind)
     return
+  end
+  if live then
+    local why
+    if not mind then why = "no MIND command fits (selectTelepathy)"
+    elseif cfg.chainTelepathy then why = "chainTelepathy: it rides after the combo"
+    elseif not (critical or COMBO_ROUNDS[st.lastRound]) then why = "not critical and the last round was not a combo"
+    elseif st.mindRun >= cfg.maxMindRounds then why = "MIND rounds in a row at the cap (" .. tostring(cfg.maxMindRounds) .. ")"
+    else why = "the kata chain is near its lapse: a combo keeps it" end
+    SK.whySkip("mind", "%s%s", mind and (mind .. ": ") or "", why)
   end
 
   -- The combo. A MIND command rides after it only with config.chainTelepathy.
@@ -700,6 +740,12 @@ function shikudoLock.dispatch()
   if mind and cfg.chainTelepathy then
     line = line .. sep .. mind
     lockSay("\n<magenta>[LOCK] Telepathy (chained): " .. mind)
+  end
+  if live then
+    SK.whyPick("shikudoLock.dispatch", "combo", "%s: %s%s%s", ("phase " .. tostring(st.phase)),
+      tostring(line:match("combo %S+ ([^;]+)") or "?"),
+      nextForm and (", after the transition to " .. nextForm) or "",
+      (mind and cfg.chainTelepathy) and (", then " .. mind) or "")
   end
   sendRound("combo", line)
 end

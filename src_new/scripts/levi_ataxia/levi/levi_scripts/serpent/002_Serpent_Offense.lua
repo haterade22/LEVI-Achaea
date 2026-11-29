@@ -270,6 +270,144 @@ local function venomAllowed(venom)
 end
 
 -- =============================================================================
+-- THE DECISION LOG (docs/plans/decision-log.md, Stage 4b; .claude/projects/decision-log/README.md)
+-- Each round says, inside the `pvp` frame that the key (ataxia_pvpPress) or combatQueue opened,
+-- what it chose and why: the attack (a rung of SERP_LADDER) with its venoms, the mode, the
+-- strategy and the lock stage it read, and each rung above the pick that it refused, with the
+-- condition that refused it. A guard return that sends nothing is a hold with its reason. A round
+-- no key started (reboundHold.fire, a prompt, a timer) opens its own frame (wOpen).
+-- THE INVARIANT: none of this changes a return value, a send or a state. Every call is nil-safe
+-- and in pcall, and a reason is built only while a frame is open (wLive). The reasons read the
+-- tracker and the flags; they never call a helper that writes (checkImpulseEligible resets the
+-- gecko flags and sets impulseReady, so barrierWhy reads its three inputs itself).
+-- =============================================================================
+local SERP_DISPATCH = "serp_ekanelia_offense"
+local SERP_LADDER = { "flay", "execute", "rebound pre-empt", "kalmia impulse", "impatience impulse",
+    "focus push", "bite", "impulse", "gecko strip", "dstab" }
+-- The reasons the strategy and venom choices leave for the pick: constant strings, assigned in
+-- each branch (no cost, no state of the round).
+local whyStrat, whyVenoms = "?", "?"
+
+local function wLive()
+    local W = ataxiaWhy
+    return W ~= nil and W.live ~= nil and W.live() == true
+end
+
+-- The open `pvp` frame, or nil. Only while wLive().
+local function wFrame()
+    local w = ataxiaWhy.state and ataxiaWhy.state()
+    local f = w and w.frames and w.frames.pvp
+    return f or nil
+end
+
+-- The key that started this round (zz, sr ...), or "no key" (a prompt, a timer, the rebound replay).
+local function wKey()
+    local f = wFrame()
+    local k = f and f.facts and f.facts.press
+    return (k and k ~= "other") and tostring(k) or "no key"
+end
+
+-- A round with no `pvp` frame open (the rebound hold's replay, a prompt, a timer) opens one, as
+-- combatQueue does. A frame refused for the frame cap (false) is not opened again.
+local function wOpen()
+    local W = ataxiaWhy
+    if not (W and W.on and W.open and W.state) then return end
+    pcall(function()
+        if not W.on() then return end
+        local w = W.state()
+        if w and w.frames and w.frames.pvp == nil then W.open("pvp", { press = "other" }) end
+    end)
+end
+
+local function wSkip(name, why, ...)
+    if wLive() then ataxiaWhy.skip(name, why, ...) end
+end
+
+-- A refusal whose reason a function builds (called only while a frame is open).
+local function wRefuse(name, reasonFn, ...)
+    if not wLive() then return end
+    local n, args = select("#", ...), { ... }
+    pcall(function()
+        local why = reasonFn(unpack(args, 1, n))
+        if why then ataxiaWhy.skip(name, "%s", why) end
+    end)
+end
+
+local function wHold(why, ...)
+    if not wLive() then return end
+    local n, args = select("#", ...), { ... }
+    pcall(function()
+        ataxiaWhy.hold("%s [%s]: " .. why, SERP_DISPATCH, wKey(), unpack(args, 1, n))
+    end)
+end
+
+-- The tracker's probability of a target affliction (1/0 without V3).
+local function pAff(aff)
+    if getAffProbabilityV3 then return tonumber(getAffProbabilityV3(aff)) or 0 end
+    return haveAff(aff) and 1 or 0
+end
+
+local function lockStage()
+    if truelock then return "truelock" end
+    if hardlock then return "hardlock" end
+    if softlock then return "softlock" end
+    return "no lock"
+end
+
+local WHY_PIECES = { { "paralysis", "par" }, { "asthma", "ast" }, { "anorexia", "ano" }, { "slickness", "sli" },
+    { "impatience", "imp" }, { "weariness", "wea" }, { "clumsiness", "clu" } }
+local function piecesText()
+    local t = {}
+    for i, pc in ipairs(WHY_PIECES) do t[i] = string.format("%s %.2f", pc[2], pAff(pc[1])) end
+    return table.concat(t, " ")
+end
+
+-- The pick: the rung, the dispatcher and key, the mode, strategy and lock stage, then the reason.
+-- A round serp_sendAttack will refuse (the target is not in the room) is a skip, and the hold
+-- comes from serp_sendAttack.
+local function wPick(name, why, ...)
+    if not wLive() then return end
+    local n, args = select("#", ...), { ... }
+    pcall(function()
+        local here = ataxia and ataxia.playersHere
+        if type(here) ~= "table" or not table.contains(here, target) then
+            ataxiaWhy.skip(name, "chosen, not sent: " .. why, unpack(args, 1, n))
+            return
+        end
+        ataxiaWhy.pick(name, "%s [%s] mode %s, %s (%s), %s [%s]: " .. why, SERP_DISPATCH, wKey(),
+            tostring(serpOffenseMode), tostring(serpStrategy), whyStrat, lockStage(), piecesText(),
+            unpack(args, 1, n))
+        local f = wFrame()
+        if f then
+            f.facts = f.facts or {}
+            f.facts.mode, f.facts.strategy, f.facts.lock = serpOffenseMode, serpStrategy, lockStage()
+        end
+    end)
+end
+
+-- Why a bite (and so an impulse) would not land: sileris, fangbarrier, or a group target's coating
+-- not known yet. nil when none (checkImpulseEligible's answer, read without its writes).
+local function barrierWhy()
+    if haveAff("sileris") or (tAffs and tAffs.sileris) then
+        return "sileris is up: a bite does not land (slickness strips it)"
+    end
+    if haveAff("fangbarrier") or (tAffs and tAffs.fangbarrier) then
+        return "fangbarrier is up: a bite does not land (slickness strips it)"
+    end
+    if serpent.state.coatingUnknown then
+        return "a new group target's coating is not known: it is stripped before the first bite"
+    end
+    return nil
+end
+
+-- Why the equilibrium slot is taken: a hypnosis step, or a snap getPostAction keeps it for.
+local function slotWhy(eqAction, canUse)
+    if eqAction then return string.format("the equilibrium goes to the hypnosis step '%s'", eqAction) end
+    if not canUse then return "a snap is due (seal 2 up, not snapped): the equilibrium is kept for it" end
+    return nil
+end
+
+-- =============================================================================
 -- HYPNOSIS STATE MACHINE
 -- =============================================================================
 
@@ -1409,6 +1547,7 @@ function determineStrategy()
     -- ===== FINISHING MOVES =====
     if truelock then
         serpStrategy = "finish"
+        whyStrat = "auto: truelock"
         return
     end
 
@@ -1416,6 +1555,7 @@ function determineStrategy()
     -- Non-darkshade modes: darkshade auto-inserted as second venom when lightwall detected
     if serpOffenseMode == "darkshade" and not haveAff("darkshade") then
         serpStrategy = "apply_darkshade"
+        whyStrat = "auto, darkshade mode: no darkshade on the target"
         return
     end
 
@@ -1425,6 +1565,7 @@ function determineStrategy()
         -- Hardlock means: asthma + anorexia + slickness + impatience (missing paralysis)
         if not haveAff("paralysis") then
             serpStrategy = "complete_truelock"
+            whyStrat = "auto: hardlock without paralysis"
             return
         end
     end
@@ -1439,6 +1580,7 @@ function determineStrategy()
 
     if lockPieces >= 4 then
         serpStrategy = "complete_truelock"
+        whyStrat = "auto: 4 or 5 of the five truelock pieces"
         return
     end
 
@@ -1446,6 +1588,7 @@ function determineStrategy()
     -- Need: asthma + anorexia + slickness + (paralysis or impatience)
     if softlock then
         serpStrategy = "complete_hardlock"
+        whyStrat = "auto: softlock, impatience or paralysis to add"
         return
     end
 
@@ -1458,6 +1601,7 @@ function determineStrategy()
 
       if softPieces >= 2 then
           serpStrategy = "complete_softlock"
+          whyStrat = "auto: asthma and one of anorexia, slickness"
           return
       end
     end
@@ -1465,17 +1609,20 @@ function determineStrategy()
     -- ===== HYPNOSIS IN PROGRESS =====
     if serpent.hypnosis.phase == "ready_snap" then
         serpStrategy = "hypnosis"
+        whyStrat = "auto: the hypnosis snap is ready"
         return
     end
 
     if serpent.hypnosis.isActive() then
         serpStrategy = "hypnosis"
+        whyStrat = "auto: a hypnosis chain is running"
         return
     end
 
     -- ===== POST-SNAP: Skip hindering, go straight for lock pieces =====
     if tAffs.snapped or (serpent.hypnosis.snapTimerFired and serpent.hypnosis.phase == "cooldown") then
         serpStrategy = "post_snap"
+        whyStrat = "auto: after the snap, lock pieces"
         return
     end
 
@@ -1489,11 +1636,13 @@ function determineStrategy()
             Algedonic.Echo("<cyan>ADAPTIVE: <white>Target eating ginseng -- stacking (" .. countGinsengStack() .. "/3)")
         end
         serpStrategy = "ginseng_pressure"
+        whyStrat = "auto: she eats ginseng, the ginseng stack is under 3"
         return
     end
 
     -- Default: push lock (darkshade is on, lock them)
     serpStrategy = "setup_lock"
+    whyStrat = "auto: build the lock"
 end
 
 function serpent.assessCombatState()
@@ -1539,6 +1688,7 @@ function selectVenoms()
     envenomList = {}
     envenomListTwo = {}
     attackMode = "dstab"
+    whyVenoms = "?"
 
     -- ===== POST-GECKO LOCKDOWN: Close the lock after gecko strip =====
     -- After gecko+curare dstab + impulse monkshood, if impatience landed,
@@ -1549,12 +1699,14 @@ function selectVenoms()
         if haveAff("impatience") and not haveAff("anorexia") then
             table.insert(envenomList, "curare")
             table.insert(envenomListTwo, "slike")
+            whyVenoms = "post-gecko lockdown: impatience landed, curare + slike seal the lock"
             return
         end
     end
 
     -- ===== FINISH: Truelock achieved =====
     if serpStrategy == "finish" then
+        whyVenoms = "finish: the class lock affliction, else voyria"
         local lockAff = getLockingAffliction(target)
         if lockAff == "weariness" and not haveAff("weariness") then
             table.insert(envenomList, "vernalius")
@@ -1570,6 +1722,7 @@ function selectVenoms()
 
     -- ===== COMPLETE TRUELOCK: Missing 1-2 pieces =====
     if serpStrategy == "complete_truelock" then
+        whyVenoms = "complete truelock: paralysis, then impatience's conditions, slickness, anorexia"
         local v1
         if not haveAff("paralysis") then
             v1 = "curare"
@@ -1591,6 +1744,7 @@ function selectVenoms()
 
     -- ===== COMPLETE HARDLOCK: Softlock + need paralysis/impatience =====
     if serpStrategy == "complete_hardlock" then
+        whyVenoms = "complete hardlock: paralysis, then impatience's conditions"
         local v1
         if not haveAff("paralysis") then
             v1 = "curare"
@@ -1608,6 +1762,7 @@ function selectVenoms()
 
     -- ===== COMPLETE SOFTLOCK: asthma present, need slickness+anorexia =====
     if serpStrategy == "complete_softlock" then
+        whyVenoms = "complete softlock: slickness, then anorexia (slike gate), paralysis, weariness"
         local v1
         if not haveAff("slickness") then
             if haveAff("clumsiness") and haveAff("weariness") then
@@ -1633,6 +1788,7 @@ function selectVenoms()
 
     -- ===== HYPNOSIS: Maintain pressure while hypnosis completes =====
     if serpStrategy == "hypnosis" then
+        whyVenoms = "hypnosis runs: the standard venom order keeps pressure"
         local v1 = pickVenom(nil)
         table.insert(envenomList, v1)
         table.insert(envenomListTwo, pickVenom(v1))
@@ -1641,6 +1797,7 @@ function selectVenoms()
 
     -- ===== HYPNO LOCK: Lock venoms while hypnosis handles EQ =====
     if serpStrategy == "hypnolock" then
+        whyVenoms = "hypnolock: the standard order, past what the suggestions will give"
         local suggesting = {}
         for _, s in ipairs(serpent.hypnosis.targetSuggestions or {}) do
             suggesting[s] = true
@@ -1660,8 +1817,10 @@ function selectVenoms()
         if readyForPreload and not haveAff("slickness") and not haveAff("anorexia") then
             table.insert(envenomList, "gecko")
             table.insert(envenomListTwo, "slike")
+            whyVenoms = "relapse lock: asthma + weariness stacked, pre-load slickness + anorexia"
             return
         end
+        whyVenoms = "relapse lock: the relapse venom order"
         local v1 = pickVenomRelapse(nil)
         table.insert(envenomList, v1)
         table.insert(envenomListTwo, pickVenomRelapse(v1))
@@ -1676,6 +1835,7 @@ function selectVenoms()
     --   4. Scytherus delivery: impulse fires via attack execution
     --   5. Maintain pressure with curare+recklessness
     if serpStrategy == "lock_reinforce" then
+        whyVenoms = "lock reinforce: paralysis under 0.90, curare + the class venom or voyria"
         -- Priority 1: paralysis always. At truelock's 0.90 (haveAff_locked), not haveAff's 0.30:
         -- a paralysis a tree may have taken (0.875) is delivered again, or truelock is never
         -- reached (2026-11-08 review, F8).
@@ -1700,6 +1860,7 @@ function selectVenoms()
             return
         end
         -- Priority 2: voyria reinforcement
+        whyVenoms = "lock reinforce: paralysis held, voyria deepens the lock"
         if not haveAff("voyria") then
             table.insert(envenomList, "voyria")
             if not haveAff("recklessness") and recklessnessAllowed() then
@@ -1709,6 +1870,7 @@ function selectVenoms()
             end
             return
         end
+        whyVenoms = "lock reinforce: voyria up, addiction + nausea for the scytherus burst"
         -- Priority 3: scytherus burst setup — addiction+nausea -> camus damage
         if not haveAff("addiction") then
             table.insert(envenomList, "vardrax")
@@ -1720,6 +1882,7 @@ function selectVenoms()
             table.insert(envenomListTwo, "curare")
             return
         end
+        whyVenoms = "lock reinforce: everything up, keep paralysis"
         -- Priority 4: addiction+nausea present — scytherus impulse fires via attack execution
         table.insert(envenomList, "curare")
         table.insert(envenomListTwo,
@@ -1729,6 +1892,7 @@ function selectVenoms()
 
     -- ===== APPLY DARKSHADE =====
     if serpStrategy == "apply_darkshade" then
+        whyVenoms = "apply darkshade"
         table.insert(envenomList, "darkshade")
         local v2 = (serpOffenseMode == "darkshade" and not haveAff("paralysis"))
             and "curare"
@@ -1739,6 +1903,7 @@ function selectVenoms()
 
     -- ===== GINSENG PRESSURE =====
     if serpStrategy == "ginseng_pressure" then
+        whyVenoms = "ginseng pressure: the first missing ginseng affliction"
         local ginsengOrder = {"vardrax", "euphorbia", "notechis", "scytherus", "darkshade"}
         local v1 = "curare"
         for _, v in ipairs(ginsengOrder) do
@@ -1766,6 +1931,7 @@ function selectVenoms()
 
     -- ===== BUILD SCYTHERUS =====
     if serpStrategy == "build_scytherus" then
+        whyVenoms = "build scytherus: addiction, then nausea"
         local v1 = not haveAff("addiction") and "vardrax"
                or  not haveAff("nausea")    and "euphorbia"
                or  "curare"
@@ -1784,6 +1950,7 @@ function selectVenoms()
 
     -- ===== SCYTHERUS ATTACK =====
     if serpStrategy == "scytherus_attack" then
+        whyVenoms = "scytherus attack: slickness to strip the coating, else the standard order"
         local v1
         -- `srd` on a target whose coating is not known: this strategy bites or impulses every
         -- round it can, and a bite needs the coating gone, so the dstab strips it with slickness.
@@ -1801,6 +1968,7 @@ function selectVenoms()
 
     -- ===== GROUP =====
     if serpStrategy == "group" then
+        whyVenoms = "group: paralysis, asthma, slickness, weariness"
         local v1 = pickVenomGroup(nil)
         table.insert(envenomList, v1)
         table.insert(envenomListTwo, pickVenomGroup(v1))
@@ -1809,6 +1977,7 @@ function selectVenoms()
 
     -- ===== POST-SNAP =====
     if serpStrategy == "post_snap" then
+        whyVenoms = "post snap: the standard venom order"
         local v1 = pickVenom(nil)
         table.insert(envenomList, v1)
         table.insert(envenomListTwo, pickVenom(v1))
@@ -1816,6 +1985,7 @@ function selectVenoms()
     end
 
     -- ===== DEFAULT: setup_lock =====
+    whyVenoms = "setup lock: the standard venom order (paralysis, class venom, asthma, weariness ...)"
     local v1 = pickVenom(nil)
     table.insert(envenomList, v1)
     local v2 = pickVenom(v1)
@@ -1861,6 +2031,150 @@ local function kalmiaFlayVenom()
     return "vernalius"
 end
 
+-- THE DECISION LOG: why each rung of serp_ekanelia_attack was not taken. Each reads the same
+-- conditions as the rung, in the rung's order, and returns the first that fails as a sentence.
+-- Called only while a frame is open (wRefuse); none calls a helper that writes.
+local function whyNotExecute()
+    if not truelock then return "not truelocked (" .. lockStage() .. ")" end
+    if not haveAff_locked("prone") then
+        return string.format("the target is standing (prone %.2f < 0.90): the adder's trip makes them prone", pAff("prone"))
+    end
+    local j = getStateProbabilityV3
+        and getStateProbabilityV3({"anorexia", "asthma", "slickness", "impatience", "paralysis", "prone"}) or 1
+    return string.format("the lock and prone are together in only %.2f of the tracker (< 0.90)", j)
+end
+
+local function whyNotPreempt(eqAction)
+    if lastReboundingFlay <= 0 then return "no rebounding drop armed (a raise or strip line arms it)" end
+    local ago = now() - lastReboundingFlay
+    if ago < 8.15 then
+        return string.format("rebounding dropped %.1f s ago; the pre-empt waits for 8.15 s", ago)
+    end
+    if eqAction then return slotWhy(eqAction, true) end
+    return barrierWhy() or "not met"
+end
+
+local function whyNotKalmia(eqAction, canUse)
+    if not haveAff("clumsiness") then
+        return string.format("no clumsiness (%.2f): the kalmia reaction needs clumsiness + weariness", pAff("clumsiness"))
+    end
+    if not haveAff("weariness") then
+        return string.format("no weariness (%.2f): the kalmia reaction needs clumsiness + weariness", pAff("weariness"))
+    end
+    if haveAff("asthma") then
+        return string.format("asthma is already up (%.2f): the reaction's asthma would be wasted", pAff("asthma"))
+    end
+    return barrierWhy() or slotWhy(eqAction, canUse) or "not met"
+end
+
+local function whyNotImpatience(eqAction, canUse, relapse)
+    if haveAff("impatience") then return string.format("impatience is already up (%.2f)", pAff("impatience")) end
+    if not haveAff("asthma") then
+        return string.format("no asthma (%.2f): the monkshood reaction needs asthma + weariness", pAff("asthma"))
+    end
+    if not haveAff("weariness") then
+        return string.format("no weariness (%.2f): the monkshood reaction needs asthma + weariness", pAff("weariness"))
+    end
+    if not relapse and not impatienceConditionsMet() then
+        return "no third condition: fratricide, hypochondria, scytherus, slickness, or anorexia with her focus down"
+    end
+    if not canAttemptImpatience() then
+        return string.format("the 2.5 s impatience cooldown: %.1f s left", 2.5 - (now() - lastImpatienceAttempt))
+    end
+    return slotWhy(eqAction, canUse) or barrierWhy() or "not met"
+end
+
+local function whyNotFocus(eqAction, canUse)
+    if not (haveAff("fratricide") or (serpent.hypnosis and serpent.hypnosis.fratricideActive)) then
+        return "no fratricide on the target"
+    end
+    local m = mentalCount()
+    if m < 4 then return string.format("%d mental afflictions, the focus lock wants 4", m) end
+    if tBals.focus ~= false then return "her focus balance is up" end
+    for _, a in ipairs({ "impatience", "asthma", "weariness" }) do
+        if not haveAff(a) then return string.format("no %s (%.2f)", a, pAff(a)) end
+    end
+    return slotWhy(eqAction, canUse) or barrierWhy() or "not met"
+end
+
+local function whyNotBite(eqAction)
+    if serpOffenseMode == "scytherus" then
+        if serpStrategy ~= "scytherus_attack" then return "strategy " .. tostring(serpStrategy) .. ": no scytherus to bite for yet" end
+        local b = barrierWhy()
+        if b then return b end
+        return "scytherus is not on the target: the impulse delivers it first"
+    elseif serpOffenseMode == "bitepayload" then
+        if eqAction then return slotWhy(eqAction, true) end
+        return "no payload venom fits (selectBiteVenom)"
+    end
+    return "mode " .. tostring(serpOffenseMode) .. " does not bite (scytherus and bitepayload do)"
+end
+
+-- impBranch: the impulse case the round entered and found nothing in (nil: none entered).
+local function whyNotImpulse(eqAction, impBranch, useBite)
+    if useBite then return "the bite goes instead" end
+    if eqAction then return slotWhy(eqAction, true) end
+    local b = barrierWhy()
+    if b then return b end
+    if impBranch == "lock_reinforce" then
+        return "lock reinforce: no addiction + nausea for the scytherus pair, and the voyria impulse needs truelock, anorexia + impatience, once"
+            .. (serpent.state.voyriaSent and " (sent)" or "")
+    elseif impBranch == "relapse" then
+        return "relapse lock: no relapse impulse fits (selectRelapseImpulse)"
+    elseif impBranch == "group" then
+        return "group: no impulse pair fits (selectImpulsePair)"
+    elseif impBranch == "normal" then
+        return "no monkshood impatience pair and no opportunistic ekanelia (loki, aconite, curare) fits"
+    end
+    if haveAff_tactical("impatience") then
+        return string.format("impatience reads %.2f, at the lock's 0.70 bar: no impulse for it", pAff("impatience"))
+    end
+    if haveAff("impatience") then
+        return string.format("impatience reads %.2f and the monkshood reaction cannot fire (asthma + weariness under 0.70)",
+            pAff("impatience"))
+    end
+    return "no impulse case applies to strategy " .. tostring(serpStrategy)
+end
+
+local function whyNotGecko(eqAction)
+    if eqAction then return slotWhy(eqAction, true) end
+    if haveAff_tactical("impatience") then return "impatience is already up at the lock's bar" end
+    if serpent.state.geckoStripAttempted then return "the strip was tried once this rotation" end
+    if serpOffenseMode == "scytherus" then return "scytherus mode strips with its own dstab" end
+    if serpStrategy == "relapse_lock" then return "the relapse lock does not strip" end
+    if not barrierWhy() then return "no sileris or fangbarrier to strip" end
+    return "the impulse a strip would open is not the monkshood impatience pair"
+end
+
+-- "curare gives paralysis (0.12)" for the dstab's reason.
+local function venomText(v)
+    local aff = VENOM_TO_AFF[v]
+    if not aff or aff == "random" then return tostring(v) end
+    return string.format("%s gives %s (%.2f)", v, aff, pAff(aff))
+end
+
+-- The venoms the target's class wants that the dstab did not carry (the class venom, xentio).
+local function venomSkips(v1, v2)
+    local cv = getClassLockAff()
+    if cv and cv ~= v1 and cv ~= v2 then
+        local aff = VENOM_TO_AFF[cv]
+        local why
+        if not venomAllowed(cv) then
+            why = "recklessness waits for a locked target (anorexia + asthma + slickness at 0.70)"
+        elseif aff and haveAff(aff) then
+            why = string.format("%s is already up (%.2f)", aff, pAff(aff))
+        elseif not haveAff("paralysis") then
+            why = "paralysis is missing: curare comes first"
+        else
+            why = "the strategy's order put other venoms first"
+        end
+        ataxiaWhy.skip("venom " .. cv, "class venom for a %s: %s", targetClass(), why)
+    end
+    if v1 ~= "xentio" and v2 ~= "xentio" and not wantClumsiness() then
+        ataxiaWhy.skip("venom xentio", "a %s is immune to clumsiness (ataxia_wantClumsiness)", targetClass())
+    end
+end
+
 --[[
     Execute the attack based on current strategy and venom selection.
 
@@ -1878,10 +2192,22 @@ end
 function serp_ekanelia_attack()
     if not target or target == "" then
         Algedonic.Echo("<red>No target set!<white>")
+        wHold("no target set")
         return
     end
 
     local sp = ataxia.settings.separator
+    -- The decision log: the rungs below, and the dispatcher's name as the pick until the round's
+    -- own pick replaces it, so combatQueue's choices are recorded as TAKEN skips (as under a key).
+    if wLive() then
+        pcall(function()
+            ataxiaWhy.useLadder("pvp.Serpent", SERP_LADDER)
+            local f = wFrame()
+            if f and not f.pick then
+                ataxiaWhy.pick(SERP_DISPATCH, "%s: a round no key started (a prompt, a timer, the rebound replay)", SERP_DISPATCH)
+            end
+        end)
+    end
     local preAtk = combatQueue()
 
     -- Shield/rebounding detection: haveAff, tAffs, AND Ataxia globals (most reliable)
@@ -1924,11 +2250,14 @@ function serp_ekanelia_attack()
         -- Kalmia ekanelia window (clumsy+weariness → asthma+slickness) takes priority
         -- over raw paralysis if bite is available, since we get two affs from one impulse.
         local flayVenom = envenomList[1] or "curare"
+        local fvWhy = "the dstab's first venom"
         -- gecko (slickness) is wasted without asthma — target smokes valerian instantly
         if flayVenom == "gecko" and not haveAff("asthma") then
             flayVenom = "curare"
+            fvWhy = "gecko without asthma is smoked off at once"
         end
         if kalmiaEkaneliaMet() then
+            fvWhy = "the kalmia reaction waits for the next round; this venom leaves it alone"
             -- The kalmia reaction waits for the next round (the impulse spends balance too, so
             -- it cannot ride with the flay). The flay does not give asthma, so the reaction
             -- stays possible. With paralysis up the venom is one that adds an affliction
@@ -1936,15 +2265,20 @@ function serp_ekanelia_attack()
             flayVenom = not haveAff("paralysis") and "curare" or kalmiaFlayVenom()
         elseif not haveAff("paralysis") then
             flayVenom = "curare"
+            fvWhy = "paralysis is missing"
         elseif not haveAff("weariness") then
             flayVenom = "vernalius"
+            fvWhy = "weariness is missing"
         elseif wantClumsiness() and not haveAff("clumsiness") then
             flayVenom = "xentio"
+            fvWhy = "clumsiness is missing"
         elseif not haveAff("asthma") then
             -- Only direct-dstab kalmia when ekanelia conditionals aren't both present
             flayVenom = "kalmia"
+            fvWhy = "asthma is missing"
         elseif not haveAff("slickness") and haveAff("asthma") then
             flayVenom = "gecko"
+            fvWhy = "slickness is missing, asthma is up"
         end
         envenomList = {flayVenom}
         envenomListTwo = {}
@@ -1970,9 +2304,17 @@ function serp_ekanelia_attack()
             cmd = wieldWhip .. "flay " .. target .. " " .. defense .. " " .. flayVenom
         end
 
+        if wLive() then
+            local src = (haveAff(defense) and "the tracker") or (tAffs and tAffs[defense] and "tAffs")
+                or "the Ataxia flag"
+            wPick("flay", "strip the %s first (%s says it is up): an attack into it is wasted; venom %s, %s%s",
+                defense, src, venomText(flayVenom), fvWhy,
+                (eqAction and canUseSecondary) and (", with " .. eqAction) or "")
+        end
         serp_sendAttack(cmd, preAtk)
         return
     end
+    wSkip("flay", "no shield or rebounding read on %s", tostring(target))
 
     -- NOTE: Sileris/fangbarrier does NOT need flaying — dstab works through it.
     -- Only impulse/bite is blocked. checkImpulseEligible() handles this.
@@ -1995,9 +2337,15 @@ function serp_ekanelia_attack()
     if truelock and haveAff_locked("prone")
         and (not getStateProbabilityV3
             or getStateProbabilityV3({"anorexia", "asthma", "slickness", "impatience", "paralysis", "prone"}) >= 0.90) then
+        if wLive() then
+            wPick("execute", "the kill: truelock and prone together at %.2f (>= 0.90), with the whip",
+                getStateProbabilityV3 and getStateProbabilityV3({"anorexia", "asthma", "slickness", "impatience",
+                    "paralysis", "prone"}) or 1)
+        end
         serp_sendAttack(wieldWhip .. "execute " .. target, preAtk)
         return
     end
+    wRefuse("execute", whyNotExecute)
 
     -- --------------------------------------------------------
     -- PRIORITY 1.5: Rebounding-reapply pre-empt. Rebounding returns ~8.5s after it
@@ -2020,11 +2368,16 @@ function serp_ekanelia_attack()
         -- Chosen after the bite: a monkshood bite is the impatience reaction (MONKSHOOD_SUGGESTION).
         local impAff = (biteVenom == "monkshood") and MONKSHOOD_SUGGESTION
             or selectImpulse(nil) or "masochism"
+        if wLive() then
+            wPick("rebound pre-empt", "impulse %s + %s: her rebounding dropped %.1f s ago and returns about 8.5 s after; strike through the gap",
+                impAff, venomText(biteVenom), now() - lastReboundingFlay)
+        end
         recordImpulse(impAff)
         lastReboundingFlay = 0  -- fire once per reapply cycle
         serp_sendAttack(wieldDirk .. "impulse " .. target .. " " .. impAff .. " " .. biteVenom, preAtk)
         return
     end
+    wRefuse("rebound pre-empt", whyNotPreempt, eqAction)
 
     -- --------------------------------------------------------
     -- PRIORITY 3: Kalmia ekanelia — override canUseSecondary, guarded
@@ -2033,11 +2386,14 @@ function serp_ekanelia_attack()
     -- --------------------------------------------------------
     if kalmiaEkaneliaMet() and canUseSecondary and not eqAction then
         local impulseAff = selectImpulse(nil)
+        wPick("kalmia impulse", "impulse %s + kalmia: clumsiness + weariness up, asthma missing; the reaction gives asthma + slickness",
+            tostring(impulseAff))
         recordImpulse(impulseAff)
         serp_sendAttack(wieldDirk ..
             "impulse " .. target .. " " .. impulseAff .. " kalmia", preAtk)
         return
     end
+    wRefuse("kalmia impulse", whyNotKalmia, eqAction, canUseSecondary)
 
     -- --------------------------------------------------------
     -- PRIORITY 4: Impatience delivery — canAttemptImpatience() gates send.
@@ -2058,11 +2414,14 @@ function serp_ekanelia_attack()
         -- Masochism even when it is believed up (MONKSHOOD_SUGGESTION): this swapped it for
         -- selectImpulse("masochism"), and the reaction then hung on a masochism she could focus away.
         local impulseAff = MONKSHOOD_SUGGESTION
+        wPick("impatience impulse", "impulse %s + monkshood: asthma + weariness up%s, impatience missing; the reaction gives impatience",
+            tostring(impulseAff), (serpStrategy == "relapse_lock") and " (the relapse lock's relaxed gate)" or " with a third condition")
         recordImpulse(impulseAff)
         serp_sendAttack(wieldDirk ..
             "impulse " .. target .. " " .. impulseAff .. " monkshood", preAtk)
         return
     end
+    wRefuse("impatience impulse", whyNotImpatience, eqAction, canUseSecondary, serpStrategy == "relapse_lock")
 
     -- --------------------------------------------------------
     -- PRIORITY 5: Focus lock push (fratricide + 4 mentals + focus bal down)
@@ -2070,11 +2429,16 @@ function serp_ekanelia_attack()
     -- --------------------------------------------------------
     if focusLockReady() and canUseSecondary and not eqAction and checkImpulseEligible() then
         local impulseAff = selectImpulse(nil)
+        if wLive() then
+            wPick("focus push", "impulse %s + monkshood: fratricide, %d mental afflictions, her focus down: push the focus lock",
+                tostring(impulseAff), mentalCount())
+        end
         recordImpulse(impulseAff)
         serp_sendAttack(wieldDirk ..
             "impulse " .. target .. " " .. impulseAff .. " monkshood", preAtk)
         return
     end
+    wRefuse("focus push", whyNotFocus, eqAction, canUseSecondary)
 
     -- --------------------------------------------------------
     -- PRIORITY 6: Bite
@@ -2103,6 +2467,7 @@ function serp_ekanelia_attack()
     -- --------------------------------------------------------
     local useImpulse = false
     local impulsePair = nil
+    local impBranch, impWhy = nil, nil   -- the decision log: the case entered, and why it chose
 
     -- lock_reinforce burst finish: impulse priority order
     --   1. Scytherus ekanelia (addiction+nausea present) — camus damage burst
@@ -2114,10 +2479,12 @@ function serp_ekanelia_attack()
     --      that DSTAB: curare plus the class venom or voyria (selectVenoms, lock_reinforce).
     --   3. Normal impatience if somehow not yet landed
     if serpStrategy == "lock_reinforce" and not eqAction and checkImpulseEligible() then
+        impBranch = "lock_reinforce"
         if haveAff("addiction") and haveAff("nausea") and not haveAff("scytherus") then
             -- Scytherus ekanelia: camus damage spike
             impulsePair = {suggestion = selectImpulse(nil), venom = "scytherus", label = "camus"}
             useImpulse = true
+            impWhy = "lock reinforce: addiction + nausea up, the scytherus reaction for camus damage"
         elseif truelock and not serpent.state.voyriaSent
            and haveAff("anorexia") and haveAff("impatience") then
             -- Voyria ekanelia: confusion+disrupted deepens lock
@@ -2127,6 +2494,7 @@ function serp_ekanelia_attack()
                 impulsePair = {suggestion = selectImpulse(nil), venom = "voyria", label = "confusion + disrupted"}
             end
             useImpulse = true
+            impWhy = "lock reinforce at truelock: anorexia + impatience up, the voyria reaction once"
             serpent.state.voyriaSent = true
         end
 
@@ -2134,9 +2502,11 @@ function serp_ekanelia_attack()
     elseif serpStrategy == "relapse_lock"
        and (serpOffenseMode == "lock" or serpOffenseMode == "darkshade")
        and not eqAction and checkImpulseEligible() then
+        impBranch = "relapse"
         impulsePair = selectRelapseImpulse()
         if impulsePair then
             useImpulse = true
+            impWhy = "relapse lock: the relapse impulse (stupidity first, then the monkshood re-lock)"
             if impulsePair.suggestion == "stupidity" then
                 serpent.state.stupidityImpulseSent = true
             end
@@ -2148,6 +2518,7 @@ function serp_ekanelia_attack()
        and haveAff("addiction") and haveAff("nausea") then
         impulsePair = {suggestion = selectImpulse(nil), venom = "scytherus", label = "camus"}
         useImpulse = true
+        impWhy = "ginseng pressure: addiction + nausea up, the scytherus reaction delivers camus"
 
     -- Scytherus mode impulse — deliver scytherus when aff not on target
     -- checkImpulseEligible() like every other impulse: the scytherus rides a bite, and by our rule
@@ -2158,13 +2529,16 @@ function serp_ekanelia_attack()
        and checkImpulseEligible() then
         impulsePair = {suggestion = selectImpulse(nil), venom = "scytherus", label = "camus"}
         useImpulse = true
+        impWhy = "scytherus mode: scytherus is not on the target, impulse it"
 
     -- Group mode: impulse impatience when weariness + asthma stuck, impatience missing
     elseif serpOffenseMode == "group" and not eqAction and checkImpulseEligible()
        and not haveAff("impatience") then
+        impBranch = "group"
         impulsePair = selectImpulsePair()
         if impulsePair then
             useImpulse = true
+            impWhy = "group: impatience is missing, the best impulse pair"
         end
 
     -- Normal impulse for impatience (gated by shouldDeliverImpatience). At the lock's bar: this is
@@ -2172,9 +2546,11 @@ function serp_ekanelia_attack()
     -- monkshood pair (or an opportunistic reaction) goes, not the group branch's any pair.
     elseif not eqAction and not haveAff_tactical("impatience") and checkImpulseEligible()
        and (not haveAff("impatience") or monkshoodCanReact()) then
+        impBranch = "normal"
         impulsePair = selectImpulsePair()
         if impulsePair and impulsePair.label == "impatience" then
             useImpulse = true
+            impWhy = "impatience is under the lock's bar and the monkshood pair is ready"
         else
             -- Track 5: opportunistic high-value ekanelias (loki/aconite/curare)
             -- when monkshood isn't available this round.
@@ -2182,6 +2558,7 @@ function serp_ekanelia_attack()
             if opp then
                 impulsePair = opp
                 useImpulse = true
+                impWhy = "no monkshood pair this round: an opportunistic ekanelia whose conditions are up"
             end
         end
     end
@@ -2189,6 +2566,7 @@ function serp_ekanelia_attack()
     -- Gecko override: strip sileris to enable impulse next round.
     -- Only fires once per rotation. Don't fire if monkshood conditionals
     -- aren't actually ready yet -- no point stripping sileris prematurely.
+    local geckoTaken = false
     if not useImpulse and not eqAction and not haveAff_tactical("impatience")
        and not serpent.state.geckoStripAttempted
        and serpOffenseMode ~= "scytherus"
@@ -2199,6 +2577,7 @@ function serp_ekanelia_attack()
             envenomList = {"gecko"}
             envenomListTwo = {}
             table.insert(envenomListTwo, pickVenom("gecko"))
+            geckoTaken = true
             serpent.state.geckoStripAttempted = true
             serpent.state.postGeckoLockdown = true
             Algedonic.Echo("<yellow>GECKO STRIP<white> -> enabling impulse (" .. potentialImpulse.label .. ")")
@@ -2266,8 +2645,41 @@ function serp_ekanelia_attack()
        and not reactionNeeds(impulsePair.venom, impulsePair.suggestion) then
         recordImpulse(hSuggActive)
         cmd = wieldDirk .. "impulse " .. target .. " " .. hSuggActive .. " " .. impulsePair.venom
+        if wLive() then impWhy = tostring(impWhy) .. "; the suggestion is the keybind's " .. tostring(hSuggActive) end
     end
 
+    if wLive() then
+        pcall(function()
+            wRefuse("bite", whyNotBite, eqAction)
+            if not useBite then wRefuse("impulse", whyNotImpulse, eqAction, impBranch, useBite) end
+            if not useBite and not (useImpulse and impulsePair) and not geckoTaken then
+                wRefuse("gecko strip", whyNotGecko, eqAction)
+            end
+            local ride = ""
+            if eqAction and canUseSecondary then
+                ride = ", with " .. eqAction
+            elseif canUseSecondary and postAction ~= "" and not useBite and not (useImpulse and impulsePair) then
+                ride = ", then snap"
+            end
+            if useBite then
+                wPick("bite", "bite %s -> %s: %s%s", venomText(biteVenom), tostring(biteLabel or "camus"),
+                    serpOffenseMode == "scytherus" and "scytherus is stuck, the camus loop" or "the bite payload",
+                    ride)
+            elseif useImpulse and impulsePair then
+                wPick("impulse", "impulse %s + %s -> %s: %s", tostring(impulsePair.suggestion),
+                    venomText(impulsePair.venom), tostring(impulsePair.label), tostring(impWhy))
+            else
+                local v1, v2 = envenomList[1], envenomListTwo[1]
+                if geckoTaken then
+                    wPick("gecko strip", "dstab %s + %s: %s; slickness strips it so the monkshood impulse lands next round, once per rotation%s",
+                        venomText(v1), venomText(v2), tostring(barrierWhy()), ride)
+                else
+                    wPick("dstab", "dstab %s + %s: %s%s", venomText(v1), venomText(v2), whyVenoms, ride)
+                end
+                venomSkips(v1, v2)
+            end
+        end)
+    end
     serp_sendAttack(cmd, preAtk)
 end
 
@@ -2672,7 +3084,10 @@ local function buildRound(cmd, pre, block)
     if not serpent.state.dispelSent then
         add("dispel " .. target)
         serpent.state.dispelSent = true
+        wSkip("+dispel", "the first round on this target: a reflection would take the attack")
     end
+    if #bow > 0 then wSkip("+pinshot", "the opener: pinshot %s in the foot", tostring(target)) end
+    if order then wSkip("+adder", "our death adder is here: order adder kill") end
 
     if #bow > 0 then
         -- The opening round, in both orders. Purge needs no balance: in the spar it ran just after
@@ -2742,6 +3157,7 @@ end
 function serp_sendAttack(cmd, pre)
     if not table.contains(ataxia.playersHere, target) then
         Algedonic.Echo("<red>Target not in room!<white>")
+        wHold("%s is not in the room (ataxia.playersHere): the round was built and not sent", tostring(target))
         return
     end
 
@@ -2760,6 +3176,7 @@ function serp_sendAttack(cmd, pre)
             local dir = nextExitToBlock()
             if dir then
                 block = "block " .. dir
+                wSkip("+block", "the exit block rides last (useExitBlock): %s", dir)
                 serpent.state.blockedExits[dir] = epoch
                 serpent.state.lastBlockSentAt = epoch
             end
@@ -2807,6 +3224,7 @@ end
 -- target gone picks a new one first (serpent.groupRetarget); that needs no balance, so it comes
 -- before the balance guard, and the press after it attacks.
 function serp_ekanelia_offense(groupPress)
+    wOpen()
     serpent.state.groupPress = (groupPress == true)
     if serpent.state.groupPress then
         completeTargetName()
@@ -2819,6 +3237,7 @@ function serp_ekanelia_offense(groupPress)
     -- attack with current state then queuing it for later execution
     -- (by which time game state has changed)
     if gmcp.Char.Vitals.bal ~= "1" then
+        wHold("balance is down (GMCP bal %s): no round until it is back", tostring(gmcp.Char.Vitals.bal))
         return
     end
 
@@ -2840,6 +3259,16 @@ function serp_ekanelia_offense(groupPress)
         if serpent.state.balSpentSinceSend
            or (ataxia.afflictions and ataxia.afflictions.aeon)
            or (getEpoch() - (serpent.state.attackSentAt or 0)) < ATTACK_NO_SPEND then
+            if wLive() then
+                if serpent.state.balSpentSinceSend then
+                    wHold("the last round is in flight: it spent balance and balance is not back")
+                elseif ataxia.afflictions and ataxia.afflictions.aeon then
+                    wHold("the last round is in flight and we are slowed (aeon): a new send would restart its delay")
+                else
+                    wHold("the last round went %.2f s ago with no balance drop yet; it counts as refused after %.1f s",
+                        getEpoch() - (serpent.state.attackSentAt or 0), ATTACK_NO_SPEND)
+                end
+            end
             return
         end
         serpent.state.attackInFlight = false
@@ -2849,7 +3278,15 @@ function serp_ekanelia_offense(groupPress)
     completeTargetName()
 
     -- Rebound hold gate
-    if reboundHold and reboundHold.gate(serp_ekanelia_offense) then return end
+    if reboundHold and reboundHold.gate(serp_ekanelia_offense) then
+        if wLive() then
+            local rs, rc = reboundHold.state or {}, reboundHold.config or {}
+            local left = rs.reboundLostAt and ((rc.REBOUND_RECOVERY or 8.5) - (getEpoch() - rs.reboundLostAt))
+            wHold("the rebound hold: our rebounding returns in about %s s against a physical class; the round is held and replayed then",
+                left and string.format("%.1f", left) or "?")
+        end
+        return
+    end
 
     -- Sync suggestion queueing
     if hSuggRequest ~= "" and hSuggRequest ~= hSuggActive then
@@ -2896,22 +3333,28 @@ function serp_ekanelia_offense(groupPress)
     local darkshadeTime = checkDarkshadeTimer()
 
     -- Determine strategy (lock-first)
+    whyStrat = "?"
     if serpOffenseMode == "auto" then
         determineStrategy()
     elseif serpOffenseMode == "lock" then
         if truelock then
             if not serpent.state.voyriaSent then
                 serpStrategy = "lock_reinforce"
+                whyStrat = "truelock, the voyria impulse not sent yet"
             else
                 serpStrategy = "finish"
+                whyStrat = "truelock and voyria sent: the finish"
             end
         elseif hardlock and serpent.state.relapsePhase then
             -- Second monkshood landed (hardlock), need curare + class aff to complete truelock
             serpStrategy = "lock_reinforce"
+            whyStrat = "hardlock in the relapse phase: curare and the class venom close the truelock"
         elseif serpent.state.relapsePhase then
             serpStrategy = "relapse_lock"
+            whyStrat = "impatience was delivered: the relapse phase"
         else
             serpStrategy = "lock"
+            whyStrat = "building the lock"
         end
     elseif serpOffenseMode == "group" then
         if truelock then
@@ -2921,11 +3364,14 @@ function serp_ekanelia_offense(groupPress)
                 -- (77bc6c96, 2026-03) nothing in group mode set voyriaSent: the finish could not
                 -- be reached and every round was curare + kalmia onto a full lock.
                 serpStrategy = "lock_reinforce"
+                whyStrat = "truelock, the voyria impulse not sent yet"
             else
                 serpStrategy = "finish"
+                whyStrat = "truelock and voyria sent: the finish"
             end
         else
             serpStrategy = "group"
+            whyStrat = "group pressure (no truelock)"
         end
     elseif serpOffenseMode == "darkshade" then
         -- Darkshade-first, then full lock cycle
@@ -2935,31 +3381,41 @@ function serp_ekanelia_offense(groupPress)
             -- Target eating ginseng: stack addiction/nausea to hide darkshade
             -- Once camus delivered via scytherus, transition to lock cycle
             serpStrategy = "ginseng_pressure"
+            whyStrat = "she eats ginseng: ginseng afflictions over the darkshade until camus lands"
         elseif not haveAff("darkshade") and not serpent.state.camusDelivered then
             serpStrategy = "apply_darkshade"
+            whyStrat = "no darkshade on the target yet"
         elseif truelock then
             if not serpent.state.voyriaSent then
                 serpStrategy = "lock_reinforce"
+                whyStrat = "truelock, the voyria impulse not sent yet"
             else
                 serpStrategy = "finish"
+                whyStrat = "truelock and voyria sent: the finish"
             end
         elseif hardlock and serpent.state.relapsePhase then
             serpStrategy = "lock_reinforce"
+            whyStrat = "hardlock in the relapse phase: curare and the class venom close the truelock"
         elseif serpent.state.relapsePhase then
             serpStrategy = "relapse_lock"
+            whyStrat = "impatience was delivered: the relapse phase"
         else
             serpStrategy = "lock"
+            whyStrat = "darkshade is up: building the lock"
         end
     elseif serpOffenseMode == "scytherus" then
         -- Scytherus camus damage: scytherus stuck = ALWAYS bite, else build or impulse
         if haveAff("scytherus") then
             -- Scytherus stuck: bite for camus no matter what
             serpStrategy = "scytherus_attack"
+            whyStrat = "scytherus is stuck: bite for camus"
         elseif haveAff("addiction") and haveAff("nausea") then
             -- Conditionals met: impulse to deliver scytherus
             serpStrategy = "scytherus_attack"
+            whyStrat = "addiction + nausea up: impulse the scytherus"
         else
             serpStrategy = "build_scytherus"
+            whyStrat = "build addiction + nausea for scytherus"
         end
     elseif serpOffenseMode == "bitepayload" then
         -- Bite-centric sustained-pressure mode (Track 2).
@@ -2970,21 +3426,27 @@ function serp_ekanelia_offense(groupPress)
         if truelock then
             if not serpent.state.voyriaSent then
                 serpStrategy = "lock_reinforce"
+                whyStrat = "truelock, the voyria impulse not sent yet"
             else
                 serpStrategy = "finish"
+                whyStrat = "truelock and voyria sent: the finish"
             end
         else
             serpStrategy = "setup_lock"
+            whyStrat = "setup lock (the bite payload rides PRIORITY 6)"
         end
     elseif serpOffenseMode == "hypnosis" then
         serpStrategy = "hypnosis"
+        whyStrat = "hypnosis mode"
     elseif serpOffenseMode == "hypnolock" then
         -- Use lock venoms while hypnosis handles EQ
         if serpent.hypnosis.isActive() or serpent.hypnosis.phase == "idle" then
             serpStrategy = "hypnolock"
+            whyStrat = "hypnosis holds the equilibrium, lock venoms on balance"
         else
             -- After snap cooldown, mode already switched to "lock"
             serpStrategy = "lock"
+            whyStrat = "hypnosis is past its snap: lock"
         end
     end
 

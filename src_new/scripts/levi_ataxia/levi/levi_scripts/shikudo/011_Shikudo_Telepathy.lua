@@ -341,22 +341,37 @@ function shikudo.dispatchMind()
   ataxia.settings = ataxia.settings or {}
   ataxia.settings.separator = ataxia.settings.separator or ";"
   tAffs = tAffs or {}
+  -- The decision log (006, shikudo.why*): every helper is guarded, so a missing 006 costs nothing.
+  local SK = shikudo
+  if SK.whyOpen then SK.whyOpen() end
+  local live = SK.whyLive and SK.whyLive()
   if not target or target == "" then
     cecho("\n<red>[Shikudo vv] No target set! Use: tar NAME")
+    if live then SK.whyHold("shikudo.dispatchMind", "no target set") end
     return
   end
-  if reboundHold and reboundHold.gate(shikudo.dispatchMind) then return end
+  if reboundHold and reboundHold.gate(shikudo.dispatchMind) then
+    if live then
+      SK.whyHold("shikudo.dispatchMind", "the rebound hold: our rebounding is about to return; the round is held and replayed then")
+    end
+    return
+  end
   -- A dead target gets nothing; a MIND round reaches out of the room, so only the death is checked
   -- here, and 006's dispatch checks the room for a combo (v4.7.456).
-  if not shikudo.guardTarget(target, true) then return end
+  if not shikudo.guardTarget(target, true) then
+    if live then SK.whyHold("shikudo.dispatchMind", "%s is %s: nothing is sent", tostring(target), SK.whyRefused(target, true)) end
+    return
+  end
   local st = teleRun()
 
   if shikudo.checkDispatchReady() then
     comboQueued(st)
+    if live then SK.whySkip("mind", "the kill is ready: shikudo.dispatch sends DISPATCH") end
     return shikudo.dispatch()
   end
   if tAffs.shield then
     comboQueued(st)
+    if live then SK.whySkip("mind", "her shield goes first: shikudo.dispatch shatters it") end
     cecho("\n<dim_grey>[Shikudo vv] combo: her shield goes first")
     return shikudo.dispatch()
   end
@@ -365,6 +380,7 @@ function shikudo.dispatchMind()
   local cmd, why = shikudo.telepathyPick(s)
   if not cmd then
     comboQueued(st)
+    if live then SK.whySkip("mind", "%s; the combo instead", tostring(why)) end
     cecho("\n<dim_grey>[Shikudo vv] combo: " .. why)
     return shikudo.dispatch()
   end
@@ -375,6 +391,10 @@ function shikudo.dispatchMind()
   local prefix = combatQueue and combatQueue() or ""
   if target ~= s.target then
     comboQueued(st)
+    if live then
+      SK.whySkip("mind", "combatQueue changed the target (%s -> %s): the new target gets the combo",
+        tostring(s.target), tostring(target))
+    end
     return shikudo.dispatch()
   end
 
@@ -386,6 +406,11 @@ function shikudo.dispatchMind()
   local p = { key = runKey(body), blackout = cmd == "mind blackout" }
   st.at, st.cmd, st.form, st.pending = getEpoch(), cmd, s.form, p
   if not st.runLine then commit(st, p) end
+  if live and SK.whyPick then
+    SK.whyPick("shikudo.dispatchMind", "mind", "%s: %s%s%s; %s", cmd, tostring(why),
+      s.eq and "" or " (waits for equilibrium)", p.blackout and "; the combo it hides goes behind it" or "",
+      tostring(SK.whyKillWaits and SK.whyKillWaits() or ""))
+  end
   send("queue addclear free " .. body)
   -- MIND BLACKOUT hides the combo that follows it, so that combo is queued now, behind it: `queue
   -- add free` appends, and the combo runs the moment our equilibrium is back. 006 builds it and

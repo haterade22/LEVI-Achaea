@@ -92,6 +92,113 @@ shikudo.config = shikudo.config or {}
 -- old; 698 then prints an HP bar each round. Never on the kill round.
 if shikudo.config.assessEachRound == nil then shikudo.config.assessEachRound = true end
 
+--------------------------------------------------------------------------------
+-- THE DECISION LOG (docs/plans/decision-log.md, Stage 4b; .claude/projects/decision-log/README.md)
+-- Each Shikudo round says, inside the `pvp` frame that the key (ataxia_pvpPress) or combatQueue
+-- opened, what it chose and why: the kill (DISPATCH), the shield first (SHATTER), a MIND command
+-- (vv: 011; sr: 007), a group round (srd: 013) or the combo, with its form, kata, kick limb,
+-- transition and the limb state; each option above the pick that it refused, with its condition;
+-- and a hold with its reason at each guard return that sends nothing. A round no key started
+-- (reboundHold.fire, a prompt, a timer) opens its own frame (shikudo.whyOpen).
+-- THE INVARIANT: none of this changes a return value, a send or a state. Every call is nil-safe and
+-- in pcall, and a reason is built only while a frame is open. 007, 011 and 013 call these through
+-- `shikudo.why*`, guarded, so a missing 006 costs nothing.
+--------------------------------------------------------------------------------
+-- The reasons the kick and the transition leave for the pick: constant strings, set in each branch.
+local whyKick, whyTrans = nil, nil
+
+function shikudo.whyLive()
+  local W = ataxiaWhy
+  return W ~= nil and W.live ~= nil and W.live() == true
+end
+
+local function whyFrame()
+  local w = ataxiaWhy.state and ataxiaWhy.state()
+  local f = w and w.frames and w.frames.pvp
+  return f or nil
+end
+
+-- The key that started the round (zz, vv, sr ...), or "no key".
+function shikudo.whyKey()
+  local f = whyFrame()
+  local k = f and f.facts and f.facts.press
+  return (k and k ~= "other") and tostring(k) or "no key"
+end
+
+-- A round with no `pvp` frame open opens one, as combatQueue does (a frame refused for the cap,
+-- false, is not opened again).
+function shikudo.whyOpen()
+  local W = ataxiaWhy
+  if not (W and W.on and W.open and W.state) then return end
+  pcall(function()
+    if not W.on() then return end
+    local w = W.state()
+    if w and w.frames and w.frames.pvp == nil then W.open("pvp", { press = "other" }) end
+  end)
+end
+
+function shikudo.whySkip(name, why, ...)
+  if not shikudo.whyLive() then return end
+  local n, args = select("#", ...), { ... }
+  pcall(function() ataxiaWhy.skip(name, why, unpack(args, 1, n)) end)
+end
+
+-- A hold: "<dispatcher> [<key>]: <why>".
+function shikudo.whyHold(disp, why, ...)
+  if not shikudo.whyLive() then return end
+  local n, args = select("#", ...), { ... }
+  pcall(function()
+    ataxiaWhy.hold("%s [%s]: " .. why, disp, shikudo.whyKey(), unpack(args, 1, n))
+  end)
+end
+
+-- The limbs, as the round reads them: "head 45 LL 80 RL 62".
+function shikudo.whyLimbs()
+  return string.format("head %d LL %d RL %d", shikudo.getLimbDamage("head"),
+    shikudo.getLimbDamage("left leg"), shikudo.getLimbDamage("right leg"))
+end
+
+-- What DISPATCH still waits for (checkDispatchReady's three conditions), or nil when it is ready.
+function shikudo.whyKillWaits()
+  local miss = {}
+  if not shikudo.has("prone") then miss[#miss + 1] = "prone" end
+  if not shikudo.headDamaged() then
+    miss[#miss + 1] = string.format("a damaged head (head %d)", shikudo.getLimbDamage("head"))
+  end
+  if not (shikudo.has("crushedthroat") or shikudo.has("damagedwindpipe")) then
+    miss[#miss + 1] = "a crushed windpipe (needle)"
+  end
+  if #miss == 0 then return nil end
+  return "Dispatch waits for " .. table.concat(miss, ", ")
+end
+
+-- A pick: "<dispatcher> [<key>] form <f> kata <k>: <why>", and the form, kata and limbs as facts.
+function shikudo.whyPick(disp, name, why, ...)
+  if not shikudo.whyLive() then return end
+  local n, args = select("#", ...), { ... }
+  pcall(function()
+    local v = ataxia and ataxia.vitals or {}
+    ataxiaWhy.pick(name, "%s [%s] form %s kata %s: " .. why, disp, shikudo.whyKey(),
+      tostring(v.form or "?"), tostring(v.kata or 0), unpack(args, 1, n))
+    local f = whyFrame()
+    if f then
+      f.facts = f.facts or {}
+      f.facts.form, f.facts.kata, f.facts.limbs = v.form, v.kata, shikudo.whyLimbs()
+    end
+  end)
+end
+
+-- Why a guard refused the target ("dead", "not here"), read again from targetUsable (no writes).
+function shikudo.whyRefused(t, anywhere)
+  local _, why = shikudo.targetUsable(t, anywhere)
+  return tostring(why or "refused")
+end
+
+-- The kick's and the transition's reasons from the last buildRound (006 only sets them).
+function shikudo.whyStrikes()
+  return whyKick, whyTrans
+end
+
 -- Available attacks per form
 shikudo.formAttacks = {
   Tykonos = {
@@ -690,11 +797,13 @@ function shikudo.shouldTransition(strikes)
   local kata = ataxia.vitals.kata or 0
   local form = ataxia.vitals.form
   strikes = strikes or STRIKES
+  whyTrans = nil
 
   -- v4.7.420: an inline `combo ... transition <form>` is judged on the chain AFTER the combo's
   -- strikes (the chain line, then the refusal: attacker log :960-961), so it is legal once
   -- kata + strikes reaches 5. It was judged on the chain before the combo, a combo late.
   if kata + strikes < ataxia_KATA.min then
+    whyTrans = "the chain after this combo is under the transition minimum"
     return nil  -- Need a chain of 5 after this combo to transition
   end
 
@@ -714,12 +823,17 @@ function shikudo.shouldTransition(strikes)
     -- here, so Gaital stays, past the cap if it must (v4.7.420: this returned Maelstrom at kata 9
     -- mid-kill once her legs stopped reading prepped; the review found the sweep round itself
     -- leaving at a chain of 9 or more, the round that puts her down).
-    if shikudo.has("prone") or shikudo.gaitalSweeps() then return nil end
+    if shikudo.has("prone") or shikudo.gaitalSweeps() then
+      whyTrans = "Gaital stays: she is down, or this round sweeps her down"
+      return nil
+    end
     -- Standing, the prep not there for a sweep, and at the cap: cycle out (Maelstrom -> Oak ->
     -- back to Gaital).
     if atCap then
+      whyTrans = "Gaital at its kata cap and she is standing: cycle out"
       return "Maelstrom"
     end
+    whyTrans = "Gaital: under its kata cap"
     return nil
   end
 
@@ -728,6 +842,7 @@ function shikudo.shouldTransition(strikes)
   -- Only go to Gaital when BOTH legs AND head are prepped
   -- ═══════════════════════════════════════════════════════════════════════════
   if legsPrepped and headPrepped then
+    whyTrans = "both legs and the head are prepped: toward Gaital for the kill"
     if form == "Oak" then return "Gaital" end
     if form == "Rain" then return "Oak" end
     if form == "Willow" then return "Rain" end
@@ -741,8 +856,10 @@ function shikudo.shouldTransition(strikes)
   -- ═══════════════════════════════════════════════════════════════════════════
   if form == "Willow" then
     if atCap then
+      whyTrans = "Willow at its kata cap"
       return "Rain"
     end
+    whyTrans = "Willow preps the head: under its kata cap"
     return nil
   end
 
@@ -753,12 +870,15 @@ function shikudo.shouldTransition(strikes)
   -- ═══════════════════════════════════════════════════════════════════════════
   if form == "Rain" then
     if atCap then
+      whyTrans = "Rain at its kata cap"
       return "Oak"  -- Safety transition before stumble
     end
     -- If legs are prepped, can go to Oak for head prep
     if legsPrepped and kata >= 9 then
+      whyTrans = "Rain: both legs prepped, Oak preps the head"
       return "Oak"  -- Legs done, Oak has nervestrike for head
     end
+    whyTrans = "Rain preps the legs: under its kata cap"
     return nil  -- Stay and continue prepping
   end
 
@@ -779,12 +899,14 @@ function shikudo.shouldTransition(strikes)
 
       -- PRIORITY 1: All limbs prepped → Gaital for kill
       if legsPrepped and headPrepped then
+        whyTrans = "Oak at its cap, all limbs prepped: Gaital"
         return "Gaital"
       end
 
       -- PRIORITY 2: Both legs PREPPED → Gaital (can finish head with needle)
       -- Don't waste time cycling to Willow when legs are already done!
       if legsPrepped then
+        whyTrans = "Oak at its cap, both legs prepped: Gaital finishes the head with the needle"
         return "Gaital"  -- Gaital has needle to prep head
       end
 
@@ -796,12 +918,15 @@ function shikudo.shouldTransition(strikes)
       local headClose = h >= 85
 
       if bothLegsClose and headClose then
+        whyTrans = "Oak at its cap, legs and head at 85 or more: Gaital"
         return "Gaital"  -- Both legs and head close enough
       end
 
       -- FALLBACK: Not ready - cycle to Willow to continue prep
+      whyTrans = "Oak at its cap, the legs not prepped: Willow"
       return "Willow"
     end
+    whyTrans = "Oak preps the head: under its kata cap"
     return nil  -- Stay and continue head prep
   end
 
@@ -809,11 +934,13 @@ function shikudo.shouldTransition(strikes)
   -- OTHER FORMS: Route toward the main flow
   -- ═══════════════════════════════════════════════════════════════════════════
   if form == "Tykonos" then
+    whyTrans = atCap and "Tykonos: a transition is legal, toward Willow" or "Tykonos: under its cap"
     if atCap then return "Willow" end
     return nil
   end
 
   if form == "Maelstrom" then
+    whyTrans = atCap and "Maelstrom at its kata cap" or "Maelstrom: under its kata cap"
     if atCap then return "Oak" end
     return nil
   end
@@ -883,6 +1010,8 @@ function shikudo.flashheelKick(pushToDamaged)
   end
   ataxiaTemp.kickTarget = best .. " leg"
   ataxiaTemp.lastFlashheelLeg = best
+  whyKick = pushToDamaged and "flashheel: push a leg to 100% (she is down, or this round sweeps)"
+    or "flashheel: the unparried leg with more damage, kept short of 100% (a break before the kill is mended)"
   return "flashheel " .. best
 end
 
@@ -892,6 +1021,7 @@ function shikudo.selectKick()
 
   -- Initialize kickTarget for staff coordination
   ataxiaTemp.kickTarget = nil
+  whyKick = nil
 
   if form == "Rain" then
     -- FRONTKICK targets ARMS (different from legs/head). Keep the last arm across presses and
@@ -901,6 +1031,7 @@ function shikudo.selectKick()
     if parried == arm .. " arm" then arm = (arm == "left") and "right" or "left" end
     ataxiaTemp.lastFrontkickArm = arm
     ataxiaTemp.kickTarget = arm .. " arm"
+    whyKick = "Rain frontkick: the same arm until she parries it"
     return "frontkick " .. arm
 
   elseif form == "Oak" then
@@ -915,11 +1046,13 @@ function shikudo.selectKick()
 
     if tAffs.prone then
       ataxiaTemp.kickTarget = "head"
+      whyKick = "she is prone: risingkick to the head stuns"
       return "risingkick head"  -- Stuns if prone
     end
 
     -- If head is already prepped, kick torso to avoid breaking it
     if headPrepped then
+      whyKick = "the head is prepped: kick the torso, not break it"
       ataxiaTemp.kickTarget = "torso"
       return "risingkick torso"
     end
@@ -927,17 +1060,20 @@ function shikudo.selectKick()
     -- If 1-2 nervestrikes will prep head (staff will do this combo), kick torso
     -- This prevents: nervestrike→prep, then risingkick→break
     if headHitsNerve <= 2 then
+      whyKick = "the nervestrikes will prep the head this combo: kick the torso"
       ataxiaTemp.kickTarget = "torso"
       return "risingkick torso"
     end
 
     -- Head needs 3+ nervestrikes - safe to kick head (won't over-prep)
     if headHits >= 1 and parried ~= "head" then
+      whyKick = "the head needs 3+ nervestrikes: safe to kick it"
       ataxiaTemp.kickTarget = "head"
       return "risingkick head"
     end
 
     -- Default to torso
+    whyKick = "the head is parried or done: the torso"
     ataxiaTemp.kickTarget = "torso"
     return "risingkick torso"
 
@@ -950,6 +1086,7 @@ function shikudo.selectKick()
         and shikudo.getLimbDamage("head") + shikudo.getAttackDamage("needle", "head") < 100
         and shikudo.staysDown() then
       ataxiaTemp.kickTarget = "head"
+      whyKick = "she stays down and one needle will not finish the head: spinkick"
       return "spinkick"
     end
     -- FLASHHEEL, pushed to 100% while she is down or this round sweeps (selectGaitalStaff's
@@ -971,14 +1108,17 @@ function shikudo.selectKick()
     -- 3540/7000 (50.6%) through, and Crescent kills only at half health or less (Shikudo.wiki:358).
     if shikudo.has("prone") and ataxia_assessAtMostHalf(5) then
       ataxiaTemp.kickTarget = "torso"
+      whyKick = "she is prone at half health or less: crescent kills"
       return "crescent"  -- Finishing move
     end
+    whyKick = "Maelstrom: risingkick to the head (crescent needs her prone at half health)"
     ataxiaTemp.kickTarget = "head"
     return "risingkick head"
 
   else -- Tykonos
     -- RISINGKICK to the head of a prone foe stuns them (Shikudo.wiki:138), as Oak already does.
     if shikudo.has("prone") and parried ~= "head" then
+      whyKick = "she is prone: risingkick to the head stuns"
       ataxiaTemp.kickTarget = "head"
       return "risingkick head"
     end
@@ -986,6 +1126,7 @@ function shikudo.selectKick()
     -- RISINGKICK targets head or torso
     local headHits = shikudo.hitsToPrep("head", "risingkick")
 
+    whyKick = (parried ~= "head" and headHits >= 1) and "the head still needs hits" or "the head is parried or prepped: the torso"
     if headHits >= 2 and parried ~= "head" then
       ataxiaTemp.kickTarget = "head"
       return "risingkick head"
@@ -1613,9 +1754,41 @@ end
 -- MAIN DISPATCH FUNCTION
 --------------------------------------------------------------------------------
 
+-- The decision log: the round buildRound chose, with the options above it it refused.
+--   kill (dispatch / incapacitate) > shatter (her shield) > combo
+function shikudo.whyRound(disp, round, kind, transition)
+  if not shikudo.whyLive() then return end
+  pcall(function()
+    local waits = shikudo.whyKillWaits()
+    if kind == "dispatch" or kind == "incapacitate" then
+      shikudo.whyPick(disp, kind, "the kill: prone, a damaged head and a crushed windpipe (%s)%s",
+        shikudo.whyLimbs(), kind == "incapacitate" and "; a Mhaldorian (NDB): INCAPACITATE, not DISPATCH" or "")
+      return
+    end
+    shikudo.whySkip("dispatch", "%s", tostring(waits))
+    local kickTo = ataxiaTemp and ataxiaTemp.kickTarget
+    if kind == "shatter" then
+      shikudo.whyPick(disp, "shatter", "her shield is up (tAffs.shield): shatter it first, a combo into it rebounds; kick %s",
+        tostring(round:match("shatter ([^;]+)")))
+      return
+    end
+    shikudo.whySkip("shatter", "no shield on her")
+    local strikes = round:match("combo %S+ ([^;]+)") or "?"
+    local parried, hyper = shikudo.parriedLimb(), shikudo.hyperLimb()
+    shikudo.whyPick(disp, "combo", "%s; kick -> %s (%s); staff 1 -> %s; %s%s; legs prepped %s, head prepped %s; parried %s, hyperfocus %s",
+      strikes, tostring(kickTo or "?"), tostring(whyKick or "the form's kick"),
+      tostring(ataxiaTemp and ataxiaTemp.slot1Target or "?"),
+      transition and ("transition " .. transition .. " (" .. tostring(whyTrans) .. ")") or ("no transition (" .. tostring(whyTrans or "-") .. ")"),
+      "; " .. shikudo.whyLimbs(),
+      shikudo.areBothLegsPrepped() and "yes" or "no", shikudo.isDynamicHeadPrepped() and "yes" or "no",
+      tostring(parried or "none"), tostring(hyper or "none"))
+  end)
+end
+
 function shikudo.dispatch()
   -- Initialize if missing
   ensureState()
+  shikudo.whyOpen()
 
   -- Debug: Show what we have
   cecho("\n<cyan>[Shikudo] Target: " .. tostring(target))
@@ -1628,14 +1801,23 @@ function shikudo.dispatch()
   -- Safety check - skip if no target
   if not target or target == "" then
     cecho("\n<red>[Shikudo] No target set! Use: tar <name>")
+    shikudo.whyHold("shikudo.dispatch", "no target set")
     return
   end
 
   -- Rebound hold gate
-  if reboundHold and reboundHold.gate(shikudo.dispatch) then return end
+  if reboundHold and reboundHold.gate(shikudo.dispatch) then
+    shikudo.whyHold("shikudo.dispatch", "the rebound hold: our rebounding is about to return; the round is held and replayed then")
+    return
+  end
 
   -- Dead or not in the room: nothing is sent (v4.7.456).
-  if not shikudo.guardTarget(target) then return end
+  if not shikudo.guardTarget(target) then
+    if shikudo.whyLive() then
+      shikudo.whyHold("shikudo.dispatch", "%s is %s: nothing is sent", tostring(target), shikudo.whyRefused(target))
+    end
+    return
+  end
 
   local form = ataxia.vitals.form or "Rain"  -- Default to Rain if not set
   local kata = ataxia.vitals.kata or 0
@@ -1651,7 +1833,11 @@ function shikudo.dispatch()
   -- (Removed automatic hyperfocus - user will do this manually)
 
   local round, kind, transition = shikudo.buildRound()
-  if not round then return end
+  if not round then
+    shikudo.whyHold("shikudo.dispatch", "no round was built (no target)")
+    return
+  end
+  if shikudo.whyLive() then shikudo.whyRound("shikudo.dispatch", round, kind, transition) end
   send("queue addclear free " .. cmd .. round)
 
   if kind == "incapacitate" then

@@ -170,6 +170,48 @@ function shikudoDmg.buildRound()
   return nil, "none"
 end
 
+-- The decision log: the srd round's choice and the options above it it refused, read from the
+-- same tests buildRound makes (all reads; KAI CHOKE's chokeCast is not called here).
+--   kill > crescent (Maelstrom) > adopt Rain > mind crush > kai choke
+function shikudoDmg.whyRound(kind)
+  local SK = shikudo
+  if not (SK.whyLive and SK.whyLive()) then return end
+  local D = "shikudoDmg.dispatch"
+  local form = formNow()
+  if kind == "dispatch" or kind == "incapacitate" then
+    SK.whyPick(D, kind, "the kill: prone, a damaged head and a crushed windpipe (%s)%s", SK.whyLimbs(),
+      kind == "incapacitate" and "; a Mhaldorian (NDB): INCAPACITATE" or "")
+    return
+  end
+  SK.whySkip("dispatch", "%s", tostring(SK.whyKillWaits()))
+  if kind == "crescent" then
+    SK.whyPick(D, "crescent", "Maelstrom, she is prone at half health or less: crescent kills")
+    return
+  end
+  if form ~= "Maelstrom" then
+    SK.whySkip("crescent", "form %s, not Maelstrom", tostring(form))
+  elseif not has("prone") then
+    SK.whySkip("crescent", "she is standing")
+  else
+    SK.whySkip("crescent", "her health is not known to be half or less (assess)")
+  end
+  if kind == "adopt" then
+    SK.whyPick(D, "adopt", "form %s: the group damage round is in Rain", tostring(form))
+    return
+  end
+  if kind == "crush" then
+    SK.whyPick(D, "crush", "Rain: MIND CRUSH, mana above its floor")
+    return
+  end
+  SK.whySkip("crush", "a MIND CRUSH would take mana under its floor")
+  if kind == "choke" then
+    SK.whyPick(D, "choke", "no mana for MIND CRUSH: KAI CHOKE")
+    return
+  end
+  SK.whySkip("choke", shikudoDmg.breathHeld(target) and "she holds her breath (the last choke did not land)"
+    or "the kai is not there for KAI CHOKE")
+end
+
 -- One echo per changed round, so a held key does not flood the screen.
 local function say(s)
   if s ~= shikudoDmg.state.lastSay then
@@ -183,16 +225,34 @@ function shikudoDmg.dispatch()
   ataxia.vitals = ataxia.vitals or {}
   ataxia.settings = ataxia.settings or {}
   tAffs = tAffs or {}
+  -- The decision log (006, shikudo.why*): every helper is guarded, so a missing 006 costs nothing.
+  local SK = shikudo
+  if SK.whyOpen then SK.whyOpen() end
+  local live = SK.whyLive and SK.whyLive()
   if type(target) ~= "string" or target == "" then
     cecho("\n<red>[SKD] No target set! Use: tar NAME")
+    if live then SK.whyHold("shikudoDmg.dispatch", "no target set") end
     return
   end
-  if reboundHold and reboundHold.gate(shikudoDmg.dispatch) then return end
-  if not shikudo.guardTarget(target) then return end
+  if reboundHold and reboundHold.gate(shikudoDmg.dispatch) then
+    if live then
+      SK.whyHold("shikudoDmg.dispatch", "the rebound hold: our rebounding is about to return; the round is held and replayed then")
+    end
+    return
+  end
+  if not shikudo.guardTarget(target) then
+    if live then SK.whyHold("shikudoDmg.dispatch", "%s is %s: nothing is sent", tostring(target), SK.whyRefused(target)) end
+    return
+  end
   local cmd = combatQueue and combatQueue() or ""
   local line, kind = shikudoDmg.buildRound()
+  if live then pcall(shikudoDmg.whyRound, kind) end
   if not line then
     if kind == "none" then say("\n<yellow>[SKD] No attack: mana at its floor, and no kai choke") end
+    if live then
+      SK.whyHold("shikudoDmg.dispatch", kind == "none" and "no attack: a MIND CRUSH would take mana under its floor, and no KAI CHOKE (kai or a held breath)"
+        or "no round was built")
+    end
     return
   end
   send("queue addclear free " .. cmd .. line)
