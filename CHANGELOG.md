@@ -2,13 +2,17 @@
 
 ---
 
-## 2026-11-28 - v4.7.537: Decision log, stage 4a: PvP attack keys
+## 2026-11-28 - v4.7.537: Decision log, stages 2, 3 and 4a: the basher, the swarm ladder, every class round, the PvP keys
 
 **What.** The decision log now covers PvP. Every press of zz, xx, cc, vv, sr and srr gives one record, "pressed zz, class Magi, mode salve -> sent ..." or "-> nothing was sent and no reason was given" (which finds a dispatcher that returns in silence). An alias that refuses (sr on a Monk with no form, a class with no route) records its reason. `combatQueue` records Deliverance, the cheese shield, parry and the chase step with their reasons, and opens its own `pvp` frame for prompt and timer rounds. The lock-breakers record the break, or the blocker, cooldown or equilibrium wait. A send-wrapper drop in a PvP round is now recorded (Stage 1 deviation 10 is closed for PvP).
 
 **Why.** User, 2026-11-28: the log must cover bashing, the tower and PvP, "so that we can improve it". PvP has no shared send point, so the six attack aliases and `combatQueue` are the places every class passes.
 
 **How.** New `ataxia_pvpPress`, `ataxia_pvpRoute`, `ataxia_pvpRefuse` and `ataxia_pvpEnd` in `ataxia/003_Queueing_Related.lua`; one press line, one route line per dispatcher call and one end line in aliases 152-157; `lockWhy` in `can(x)/003_Lock_breakers.lua`. No class file changed. Recording never changes a send or a return value: `src_new/tests/test_decision_log_stage4a.lua` sends the same lines with the log on, off and not loaded. Not covered: a dispatcher that sends from a timer after the alias returned (its send is unframed). Stage 4b (the reasons inside each class) remains; its entry points are listed in `docs/plans/decision-log.md`.
+
+**Stage 2: the basher's shared decisions and the swarm ladder.** The danger level now returns its reason, and the round records it with the flee, the wait and the shield. The silent affliction gate says which affliction closed it ("gated: webbed"). The Wand of Reflection, Maran, the class cure and each rider are recorded. Each `tryAttack` gate is a hold with its reason; the hidden `[DBG]` echoes and `ataxiaBasher_debug` are gone. The target choice, the flee's route, the last stand and the class cure's offers get their own records (`target`, `danger`, `cure`). Every choice and refusal of the swarm ladder is a `swarm` record with the reason its echo already gives. "not kiting" goes to the Why tab while the log is on. How: one added statement per site; the `dangerLevel` and class-cure queries return a second value and record nothing themselves. Files: `basher/001`, `genrunning/002`, `genrunning/004`, `can(x)/003`, `mnemosyne/009`, `mnemosyne/018`. Test: `test_decision_log_stage2.lua`, each wiring broken back, each round run with the log on and off.
+
+**Stage 3: every other class's bashing round.** Monk (Tekura, Shikudo), Serpent, Blademaster, Psion, Dragon (and the Golden Dragon battlerage), the four elementals, Alchemist, Apostate, Bard, Depthswalker, Infernal, Jester, Occultist, Pariah, Paladin, Priest, Knight, Runewarden, Sentinel, Shaman and Sylvan. Each round names its pick with the reason, and every helper that refuses (a boon missing, a cooldown with the seconds left, a mana or shin floor, a crowd line) records a skip. The riders are named in the pick. A record call never changes a return value: `test_decision_log_stage3.lua` (34 tests) compares each class's command with the log on and off. File: `basher/002`. Not recorded on purpose: `ataxiaBasher_dragonScorch` (a reactive direct send), the confirm and state functions, `bmInfuse` (no refusal path).
 
 ---
 
