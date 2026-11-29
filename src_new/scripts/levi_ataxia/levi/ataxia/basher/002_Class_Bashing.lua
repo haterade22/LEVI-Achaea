@@ -28,6 +28,37 @@ attributes:
 packageName: ''
 ]]--
 
+-- THE DECISION LOG for the class rounds below (misc_scripts/034, docs/plans/decision-log.md Stage 3).
+-- `wSkip` records a choice that was looked at and not taken; `wNil` does that and returns nil, for a
+-- helper whose refusal is `return nil`. Both are a no-op with no frame open or the log off, and the
+-- reason is a string.format pattern formatted only while recording. They never change a return.
+local function wSkip(name, why, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, why, ...) end
+end
+local function wNil(name, why, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, why, ...) end
+  return nil
+end
+local function wStr(name, why, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, why, ...) end
+  return ""
+end
+local function riderList(r)
+  return r and (#r > 0 and table.concat(r, ", ") or "none") or ""
+end
+local function wFalse(name, why, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, why, ...) end
+  return false
+end
+
+-- The dragon round's rungs in order: the shielded ones first, then the unshielded chain.
+local DRAGON_LADDER = { "raze (rage)", "shield blast", "replay", "breathstorm", "incantation (spark)",
+  "tailsweep", "trample", "blast", "attack" }
+
 function ataxiaBasher_dragonBashing()
   local command, sp = "", ataxia.settings.separator
   -- Golden Dragon owns its battlerage (aeon/amnesia control rotation below); the other
@@ -47,6 +78,8 @@ function ataxiaBasher_dragonBashing()
   -- Breath element is derived from the dragon's colour (Blue = ice, Silver = lightning,
   -- Red = dragonfire, Green = venom, Black = acid, Golden = psi). No hardcoded default.
   local ele = getDragonBreath()
+  local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+  if W then W.useLadder("basher.Dragon", DRAGON_LADDER) end
 
   -- ONE ATTACK PER ROUND (user, v4.7.438): "It should be Blast or Incantation or Jab or Rend
   -- or Gut." A round used to send `blast;gut` (blast on equilibrium beside a balance swing);
@@ -100,16 +133,25 @@ function ataxiaBasher_dragonBashing()
     local weave = ataxiaBasher.dragonBlast or dragonMightSycaerunax
     local weaveable = dragonMightSycaerunax
       or (not ataxiaBasher.jabBash and not ataxiaBasher.wotBash)
-    if not (weave and weaveable and ele) then return nil end
+    if not (weave and weaveable and ele) then
+      return wNil("blast", "%s", not weave and "bash blast is off and no Might of Sycaerunax"
+        or not weaveable and "a jab or whip setup is on"
+        or "no breath element for this colour")
+    end
     return blastCmd()
   end
 
   if ataxiaBasher.shielded then
     if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+      if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
       command = command..raze..sp..(blastRound() or balAttack())
     else
       -- Shield MUST be broken: blast unconditionally (re-summon the breath unless Might of
       -- Sycaerunax keeps it). Shield rounds skip tailsweep/trample -- the Kai Choke rule.
+      if W then
+        W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+        W.pick("shield blast", "a denizen shield is up: blast breaks it (shield rounds skip tailsweep and trample)")
+      end
       command = command..sp..blastCmd()..sp..brage()
     end
   else
@@ -122,11 +164,30 @@ function ataxiaBasher_dragonBashing()
     -- KRENINDALAN STORM (Mnemosyne boon, user v4.7.442: "We should do this in every room"):
     -- BREATHSTORM first in each new room, so its unblockable room ticks run the longest.
     local round = ataxiaBasher_dragonAoeHeld()
+    local early = round and "replay" or nil
     if not round and ataxiaBasher_dragonStormPick() then
       round = ataxia.defences.dragonbreath and "breathstorm" or ("summon " ..ele.. sp .. "breathstorm")
+      early = "breathstorm"
     end
-    if not round and ataxiaBasher_dragonSparkPick() then round = "incantation " ..target end
+    if not round and ataxiaBasher_dragonSparkPick() then round = "incantation " ..target; early = "incantation (spark)" end
     round = round or ataxiaBasher_dragonAoePick() or blastRound() or balAttack()
+    if W then
+      local rung = early or ((round == "tailsweep" or round == "trample") and round)
+        or (round:find("blast", 1, true) and "blast") or "attack"
+      local why = {
+        replay = "a tailsweep or trample is in its 3 s in-flight hold: it replays",
+        breathstorm = "Krenindalan Storm: this room has had no storm, mana allows",
+        ["incantation (spark)"] = "Spark Extant: the incantation hits every denizen here",
+        tailsweep = "the Draconic Sweep proc is ready with 2 or more denizens here",
+        trample = "the Draconic Rampage proc is ready with 2 or more denizens here",
+        blast = dragonMightSycaerunax and "Might of Sycaerunax: blast as much as possible" or "bash blast is on and the breath weave is up",
+        attack = "no room nuke or blast applies: " .. tostring(round),
+      }
+      W.skip("raze (rage)", "no denizen shield up")
+      W.skip("shield blast", "no denizen shield up")
+      W.skip("replay", "no tailsweep or trample is in its in-flight hold")
+      W.pick(rung, "%s", why[rung])
+    end
     command = command..sp..brage()..sp..round
   end
   return command
@@ -151,7 +212,7 @@ function ataxiaBasher_dragonRampageProc()
 end
 
 function ataxiaBasher_dragonRampagePick()
-  if not dragonRampage then return nil end
+  if not dragonRampage then return wNil("trample", "no Draconic Rampage boon") end
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
   local pend = ataxiaTemp.dragonRampagePendingAt
@@ -159,8 +220,10 @@ function ataxiaBasher_dragonRampagePick()
   ataxiaTemp.dragonRampagePendingAt = nil
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < 2 then return nil end
-  if (nowT - (tonumber(ataxiaTemp.dragonRampageAt) or 0)) < 40 then return nil end
+  if n < 2 then return wNil("trample", "%s denizen(s) here, the line is 2", n) end
+  if (nowT - (tonumber(ataxiaTemp.dragonRampageAt) or 0)) < 40 then
+    return wNil("trample", "the proc's 40 s clock: %.0f s left", 40 - (nowT - (tonumber(ataxiaTemp.dragonRampageAt) or 0)))
+  end
   ataxiaTemp.dragonRampageAt = nowT
   ataxiaTemp.dragonRampagePendingAt = nowT
   return "trample"
@@ -181,7 +244,7 @@ function ataxiaBasher_dragonSweepProc()
 end
 
 function ataxiaBasher_dragonSweepPick()
-  if not dragonSweep then return nil end
+  if not dragonSweep then return wNil("tailsweep", "no Draconic Sweep boon") end
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
   local pend = ataxiaTemp.dragonSweepPendingAt
@@ -189,8 +252,10 @@ function ataxiaBasher_dragonSweepPick()
   ataxiaTemp.dragonSweepPendingAt = nil
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < 2 then return nil end
-  if (nowT - (tonumber(ataxiaTemp.dragonSweepAt) or 0)) < 30 then return nil end
+  if n < 2 then return wNil("tailsweep", "%s denizen(s) here, the line is 2", n) end
+  if (nowT - (tonumber(ataxiaTemp.dragonSweepAt) or 0)) < 30 then
+    return wNil("tailsweep", "the proc's 30 s clock: %.0f s left", 30 - (nowT - (tonumber(ataxiaTemp.dragonSweepAt) or 0)))
+  end
   ataxiaTemp.dragonSweepAt = nowT
   ataxiaTemp.dragonSweepPendingAt = nowT
   return "tailsweep"
@@ -221,17 +286,19 @@ function ataxiaBasher_dragonStormMark(refused)
 end
 
 function ataxiaBasher_dragonStormPick()
-  if not dragonKrenindalan then return false end
-  if not getDragonBreath() then return false end
+  if not dragonKrenindalan then return wFalse("breathstorm", "no Krenindalan Storm boon") end
+  if not getDragonBreath() then return wFalse("breathstorm", "no breath element for this colour") end
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
   local pend = tonumber(ataxiaTemp.dragonStormPendingAt)
   if pend and (nowT - pend) < STORM_HOLD then return true end -- replay the queued cast
   ataxiaTemp.dragonStormPendingAt = nil
-  if (tonumber(ataxia.vitals and ataxia.vitals.mp) or 0) < STORM_MANA then return false end
+  if (tonumber(ataxia.vitals and ataxia.vitals.mp) or 0) < STORM_MANA then return wFalse("breathstorm", "mana %s is under %s", ataxia.vitals and ataxia.vitals.mp, STORM_MANA) end
   local room = (gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num) or "unknown"
-  if ataxiaTemp.dragonStormRoom == room then return false end
-  if (nowT - (tonumber(ataxiaTemp.dragonStormAt) or 0)) < STORM_FLOOR then return false end
+  if ataxiaTemp.dragonStormRoom == room then return wFalse("breathstorm", "this room has had its storm") end
+  if (nowT - (tonumber(ataxiaTemp.dragonStormAt) or 0)) < STORM_FLOOR then
+    return wFalse("breathstorm", "the %s s floor between storms: %.0f s left", STORM_FLOOR, STORM_FLOOR - (nowT - (tonumber(ataxiaTemp.dragonStormAt) or 0)))
+  end
   ataxiaTemp.dragonStormRoom, ataxiaTemp.dragonStormAt = room, nowT
   ataxiaTemp.dragonStormPendingAt = nowT
   return true
@@ -239,12 +306,13 @@ end
 
 -- Spark Extant: incantation is a room nuke at 2+ denizens, while willpower is above 5%.
 function ataxiaBasher_dragonSparkPick()
-  if not dragonSparkExtant then return false end
+  if not dragonSparkExtant then return wFalse("incantation (spark)", "no Spark Extant boon") end
   local wpp = ataxia.vitals and ataxia.vitals.wpp
-  if wpp and wpp <= 5 then return false end
+  if wpp and wpp <= 5 then return wFalse("incantation (spark)", "willpower %s%% is 5%% or less", wpp) end
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  return n >= 2
+  if n < 2 then return wFalse("incantation (spark)", "%s denizen(s) here, the line is 2", n) end
+  return true
 end
 
 -- The tailsweep/trample round still in its in-flight hold, or nil.
@@ -361,7 +429,7 @@ function ataxiaBasher_goldenDragonBattlerage(sp)
     local mobhp = tonumber(((gmcp.IRE.Target.Info.hpperc or "100"):gsub("%%", ""))) or 100
     if mobhp > 0 and mobhp <= ataxiaBasher.rageConserveThreshold then
       ataxiaTemp.gdragonBrPending = nil
-      return ""
+      return wStr("battlerage", "the target is at %s%%, under the rage-conserve line %s%%", mobhp, ataxiaBasher.rageConserveThreshold)
     end
   end
   local nowT = (getEpoch and getEpoch()) or os.time()
@@ -393,25 +461,36 @@ function ataxiaBasher_goldenDragonBattlerage(sp)
         ataxiaTemp.gdragonBrPending = { verb = ab.cmd, at = nowT }
         return ab.cmd.." "..target..sp
       elseif ab.control then
-        return "" -- bank rage for the pending aeon/amnesia cast
+        return wStr("battlerage", "banking rage (%s) for the %s cast", rage, ab.cmd) -- bank rage for the pending aeon/amnesia cast
       end
     end
   end
-  return ""
+  return wStr("battlerage", "every ability is on its cooldown")
 end
 
 function ataxiaBasher_fEleBashing()
 	local command, sp = "", ataxia.settings.separator
 	local brage = ataxiaBasher_assembleBattlerage()
 	local raze = ataxiaBasher.battlerage["Fire Elemental"].raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.FireElemental", { "raze (rage)", "superheat", "flamewhip" }) end
 	
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = command..raze..sp.."ignite flamewhip "..target
 		else
+			if W then
+				W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+				W.pick("superheat", "a denizen shield is up: superheat breaks it")
+			end
 			command = command..sp.."manifest superheat "..target..sp..brage
 		end
 	else
+		if W then
+			W.skip("raze (rage)", "no denizen shield up"); W.skip("superheat", "no denizen shield up")
+			W.pick("flamewhip", "the default hit: no denizen shield up")
+		end
 		command = command..brage..sp.."ignite flamewhip "..target	
 	end
 	return command  
@@ -422,14 +501,25 @@ function ataxiaBasher_eEleBashing()
 	local command, sp = "", ataxia.settings.separator
 	local brage = ataxiaBasher_assembleBattlerage()
 	local raze = ataxiaBasher.battlerage["Earth Elemental"].raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.EarthElemental", { "raze (rage)", "crunch", "pulverise" }) end
 	
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = command..raze..sp.."terran pulverise "..target
 		else
+			if W then
+				W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+				W.pick("crunch", "a denizen shield is up: crunch breaks it")
+			end
 			command = command..sp.."terran crunch "..target..sp..brage
 		end
 	else
+		if W then
+			W.skip("raze (rage)", "no denizen shield up"); W.skip("crunch", "no denizen shield up")
+			W.pick("pulverise", "the default hit: no denizen shield up")
+		end
 		command = command..brage..sp.."terran pulverise "..target	
 	end
 	return command  
@@ -439,8 +529,14 @@ end
 
 function ataxiaBasher_aEleBashing()
    local command = ""   
+   local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+   if W then W.useLadder("basher.AirElemental", { "gale", "buffet" }) end
    if ataxiaBasher.shielded then
+      if W then W.pick("gale", "a denizen shield is up: gale breaks it, the battlerage follows") end
       command = command.."manifest gale "..target..ataxia.settings.separator
+   elseif W then
+      W.skip("gale", "no denizen shield up")
+      W.pick("buffet", "the default hit: no denizen shield up")
    end
    
    command = command..ataxiaBasher_assembleBattlerage()
@@ -466,12 +562,15 @@ end
 --   RUST: "Educe Iron now deals fire damage and afflicts your foe with sensitivity." Iron stays the
 --     attack, so the rotation does not change; the flag only shows the boon is known.
 function ataxiaBasher_alchemistSaltCrowd()
-	if not mnemPurifyingSalt then return false end
-	if ataxia.afflictions and ataxia.afflictions.stupidity then return false end
+	if not mnemPurifyingSalt then return wFalse("educe salt", "no Purifying Salt boon") end
+	if ataxia.afflictions and ataxia.afflictions.stupidity then return wFalse("educe salt", "stupidity stops the salt") end
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount())
 		or (ataxia.denizensHere and #ataxia.denizensHere) or 0
-	return n >= (tonumber(ataxiaBasher.alchemistSaltAt) or 2)
+	if n < (tonumber(ataxiaBasher.alchemistSaltAt) or 2) then
+		return wFalse("educe salt", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.alchemistSaltAt) or 2)
+	end
+	return true
 end
 
 function ataxiaBasher_alchemistBashing()
@@ -482,11 +581,18 @@ function ataxiaBasher_alchemistBashing()
 	-- bashing"). Educe needs no weapon, so the shield costs nothing; the same lead-in as the
 	-- Shaman and Pariah rotations.
 	local wield = "wield shield"..sp
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Alchemist", { "raze (rage)", "educe copper", "educe salt", "educe iron" }) end
 
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = wield..raze..sp.."educe iron "..target
 		else
+			if W then
+				W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+				W.pick("educe copper", "a denizen shield is up: copper breaks it")
+			end
 			command = wield.."educe copper "..target..sp..brage
 		end
 	else
@@ -494,6 +600,13 @@ function ataxiaBasher_alchemistBashing()
 		local wrack = ""
 		if mnemPavonian then
 			wrack = sp.."wrack "..target.." "..(ataxiaBasher.alchemistWrackAff or "paralysis")
+		elseif W then
+			W.skip("wrack", "no Pavonian boon")
+		end
+		if W then
+			W.skip("raze (rage)", "no denizen shield up"); W.skip("educe copper", "no denizen shield up")
+			if educe == "educe salt" then W.pick("educe salt", "Purifying Salt: the salt hits the whole room%s", wrack ~= "" and ", wrack rides" or "")
+			else W.pick("educe iron", "the default educe: no shield, no salt crowd%s", wrack ~= "" and ", wrack rides" or "") end
 		end
 		command = wield..brage..sp..educe..wrack
 	end
@@ -528,11 +641,18 @@ function ataxiaBasher_apostateBashing()
 	-- It rides BOTH branches, shielded or not: raising a defence is not an attack, and a shield
 	-- on the denizen has nothing to do with whether our own aura is up.
 	local aura = ataxiaBasher_infDeathaura(sp)
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Apostate", { "raze (rage)", "deadeyes (shield)", "gravehands", "deadeyes" }) end
 	
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more%s", ataxia.vitals.rage, aura ~= "" and "; the aura rides" or "") end
 			command = aura..raze..sp.."deadeyes "..target.." bleed bleed; "
 		else
+			if W then
+				W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+				W.pick("deadeyes (shield)", "a denizen shield is up: deadeyes breaks it%s", aura ~= "" and "; the aura rides" or "")
+			end
 			command = aura.."deadeyes "..target.." bleed bleed; "
 		end
 	else
@@ -545,8 +665,16 @@ function ataxiaBasher_apostateBashing()
 			-- it carries no trailing separator -- the same shape as the Infernal's Tyranny round.
 			local summon = graveHands
 			if summon:sub(-#sp) == sp then summon = summon:sub(1, -#sp - 1) end
+			if W then
+				W.skip("raze (rage)", "no denizen shield up"); W.skip("deadeyes (shield)", "no denizen shield up")
+				W.pick("gravehands", "Army of the Dead: the summon is this round's balance action%s", aura ~= "" and "; the aura rides" or "")
+			end
 			command = lead..summon
 		else
+			if W then
+				W.skip("raze (rage)", "no denizen shield up"); W.skip("deadeyes (shield)", "no denizen shield up")
+				W.pick("deadeyes", "the default swing: no shield and no gravehands summon%s", aura ~= "" and "; the aura rides" or "")
+			end
 			command = lead.."deadeyes "..target.." bleed bleed; "
 		end
 	end
@@ -680,16 +808,16 @@ end
 
 -- The command to switch dance this round, or "" to just keep swinging.
 function ataxiaBasher_bardDance(sp)
-  if not mnemSongstep then return "" end
-  if ataxiaBasher.shielded then return "" end -- break the shield first
-  if type(target) ~= "number" then return "" end
+  if not mnemSongstep then return wStr("dance", "no Songstep boon") end
+  if ataxiaBasher.shielded then return wStr("dance", "a denizen shield is up: break it first") end -- break the shield first
+  if type(target) ~= "number" then return wStr("dance", "the target is not a denizen") end
   local want = ataxiaBasher_bardWantDance()
-  if not want then return "" end
+  if not want then return wStr("dance", "no dance is wanted") end
   local d = BARD_DANCES[want]
-  if not d then return "" end
+  if not d then return wStr("dance", "no dance table entry for %s", want) end
 
   -- Already dancing it? Then there is nothing to buy and the swing stays ours.
-  if ataxia.defences and ataxia.defences[d.def] then return "" end
+  if ataxia.defences and ataxia.defences[d.def] then return wStr("dance", "already dancing %s", want) end
 
   -- Attempt-hold: one try per window. Without it an unconfirmed dance (wrong defence name,
   -- eaten command, a refusal we have not captured) would cost EVERY balance from here on.
@@ -697,7 +825,7 @@ function ataxiaBasher_bardDance(sp)
   local nowT = (getEpoch and getEpoch()) or os.time()
   local hold = tonumber(ataxiaBasher.bardDanceHold) or 8
   if ataxiaTemp.bardDanceWant == want and (nowT - (tonumber(ataxiaTemp.bardDanceAt) or 0)) < hold then
-    return ""
+    return wStr("dance", "%s was tried %.0f s ago, the hold is %s s", want, nowT - (tonumber(ataxiaTemp.bardDanceAt) or 0), hold)
   end
   ataxiaTemp.bardDanceWant = want
   ataxiaTemp.bardDanceAt = nowT
@@ -799,9 +927,9 @@ function ataxiaBasher_bardFlourish()
     local n = (M and M._denizenCount and M._denizenCount()) or 0
     boon = n >= 2
   end
-  if not (boon or footwork) then return nil end
-  if ataxiaBasher.shielded then return nil end    -- break the shield first (the dance's rule)
-  if type(target) ~= "number" then return nil end -- PvE only: the basher's targets are denizens
+  if not (boon or footwork) then return wNil("flourish", "neither the boon with 2 or more denizens nor the footwork policy applies") end
+  if ataxiaBasher.shielded then return wNil("flourish", "a denizen shield is up: break it first") end    -- break the shield first (the dance's rule)
+  if type(target) ~= "number" then return wNil("flourish", "the target is not a denizen") end -- PvE only: the basher's targets are denizens
   local nowT = (getEpoch and getEpoch()) or os.time()
   local cmd = "blade flourish "..target
 
@@ -813,13 +941,15 @@ function ataxiaBasher_bardFlourish()
 
   -- The 15s clock is the BOON's (its AoE proc cooldown); the footwork policy has no clock but the
   -- dance itself -- it fires once per return to front, however often that comes.
-  if not footwork and (nowT - (tonumber(ataxiaTemp.bardFlourishAt) or 0)) < FLOURISH_CD then return nil end
+  if not footwork and (nowT - (tonumber(ataxiaTemp.bardFlourishAt) or 0)) < FLOURISH_CD then
+    return wNil("flourish", "the boon's %d s clock: %.0f s left", FLOURISH_CD, FLOURISH_CD - (nowT - (tonumber(ataxiaTemp.bardFlourishAt) or 0)))
+  end
 
   -- Footwork: never from side while readable, bounded (see above).
   if bardtempo == "side" then
     local since = tonumber(ataxiaTemp.bardFlourishSideSince) or nowT
     ataxiaTemp.bardFlourishSideSince = since
-    if (nowT - since) < FLOURISH_SIDE_HOLD_MAX then return nil end
+    if (nowT - since) < FLOURISH_SIDE_HOLD_MAX then return wNil("flourish", "at the side position: waiting for the dance to move us on (%.0f of %s s)", nowT - since, FLOURISH_SIDE_HOLD_MAX) end
   end
   ataxiaTemp.bardFlourishSideSince = nil
 
@@ -839,8 +969,13 @@ function ataxiaBasher_bardFlourishConfirm()
   ataxiaTemp.bardFlourishPendingAt = nil
 end
 
+-- The Bard round's rungs in order (a shielded round adds a punctuate before the swing).
+local BARD_LADDER = { "dance", "flourish", "punctuate", "flick" }
+
 function ataxiaBasher_bardBashing()
    local command = ""
+   local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+   if W then W.useLadder("basher.Bard", BARD_LADDER) end
    if bardNeedRapierWield then
       bardNeedRapierWield = false
       command = command.."wield right rapier;wield left shield"..ataxia.settings.separator
@@ -884,6 +1019,7 @@ function ataxiaBasher_bardBashing()
     -- other round, which is almost all of them: the dance is a state we hold, not a rider.
     local dance = ataxiaBasher_bardDance(ataxia.settings.separator)
     if dance ~= "" then
+       if W then W.pick("dance", "Songstep: the dance switch (%s) replaces the swing", dance) end
        return command..dance:gsub(ataxia.settings.separator.."$", "")
     end
 
@@ -892,18 +1028,38 @@ function ataxiaBasher_bardBashing()
     -- dance is a state we then hold for a whole fight and its window is the rarer one.
     local flourish = ataxiaBasher_bardFlourish()
     if flourish then
+       if W then W.pick("flourish", "the flourish replaces the swing (the boon's crowd proc or the footwork policy)") end
        return command.."wield right rapier;wield left shield;"..flourish
     end
 
+    if W then
+       if atk:find("punctuate", 1, true) then
+          W.pick("punctuate", "%s%s", (ataxia.bardStuff and ataxia.bardStuff.bashPunctuate) and "the bashPunctuate toggle is on"
+             or psychicNulled and "a ripple suppresses psychic damage" or "the denizen resists psychic",
+             ataxiaBasher.shielded and "; a shield punctuate rides first" or "")
+       else
+          W.skip("punctuate", "no toggle, no psychic suppression, no psychic resistance")
+          W.pick("flick", "%s%s", bardWarmarch and "the Warmarch boon: flick on the paean refrain" or "the default swing: flick on nomos",
+             ataxiaBasher.shielded and "; a shield punctuate rides first" or "")
+       end
+    end
     command = command.."wield right rapier;wield left shield;"..atk
 
    return command
 end
 
+-- The Blademaster round's rungs: the main attack, in the order of the if chain at the end. The shin
+-- spenders (phoenix, augment, storm, infuse) ride beside it; each is a skip when refused and is named
+-- in the pick's reason when taken.
+local BM_LADDER = { "raze (rage)", "raze", "slash" }
+
 function ataxiaBasher_blademasterBashing()
 	local command, sp = "", ataxia.settings.separator
 	local brage = ataxiaBasher_assembleBattlerage()
 	local raze = ataxiaBasher.battlerage.Blademaster.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	local riders = W and {} or nil
+	if W then W.useLadder("basher.Blademaster", BM_LADDER) end
 	-- Has something in this round already claimed the shin/equilibrium slot? See the
 	-- Divine Thunder block below for why one round may only ever hold one of them.
 	local shinSpent = false
@@ -943,10 +1099,15 @@ function ataxiaBasher_blademasterBashing()
 			 and ataxiaBasher_shinNow() >= 80 then
 			command = command.."shin phoenix"..sp
 			shinSpent = true
+			if riders then riders[#riders + 1] = "shin phoenix" end
 			if ataxiaBasher_dsAlert then
 				ataxiaBasher_dsAlert("<indian_red>" .. hpp .. "% HP<reset> -- <cyan>SHIN PHOENIX<reset>"
 					.. " (full heal + cleanse, spends all shin).")
 			end
+		elseif W then
+			W.skip("shin phoenix", "%s", hpp == 0 and "health reads 0 (blackout), not nearly dead"
+				or hpp > (tonumber(ataxiaBasher.phoenixAt) or 10) and ("health " .. hpp .. "% is above the " .. (tonumber(ataxiaBasher.phoenixAt) or 10) .. "% line")
+				or ("shin " .. ataxiaBasher_shinNow() .. " is under 80"))
 		end
 	end
 
@@ -1002,6 +1163,14 @@ function ataxiaBasher_blademasterBashing()
 	-- the probe, so every cycle we live through becomes a data point.
 	local augCdUntil = ataxiaBasher_bmAugmentWatch and ataxiaBasher_bmAugmentWatch() or 0
 	local nowAug = (getEpoch and getEpoch()) or os.time()
+	if W then
+		if shinSpent then W.skip("shin augment", "phoenix took the shin")
+		elseif not bmBladedReflexes then W.skip("shin augment", "no Bladed Reflexes boon")
+		elseif ataxia.defences and ataxia.defences.bodyaugment then W.skip("shin augment", "the reflex augment is already up")
+		elseif nowAug < augCdUntil then W.skip("shin augment", "the post-drop cooldown: %.0f s left", augCdUntil - nowAug)
+		elseif ataxiaTemp.bmAugmentAttempted then W.skip("shin augment", "an augment was tried less than 7 s ago")
+		end
+	end
 
 	if not shinSpent and bmBladedReflexes
 		 and not (ataxia.defences and ataxia.defences.bodyaugment)
@@ -1018,6 +1187,9 @@ function ataxiaBasher_blademasterBashing()
 			ataxiaTemp.bmAugmentSpent = amt -- what this cycle cost, for the probe
 			command = command.."shin augment "..amt..sp
 			shinSpent = true
+			if riders then riders[#riders + 1] = "shin augment" end
+		elseif W then
+			W.skip("shin augment", "shin %s is under the %s the augment spends", shin, amt)
 		end
 	end
 
@@ -1042,6 +1214,10 @@ function ataxiaBasher_blademasterBashing()
 	-- is a CHOICE of damage type -- thunderstorm (electric) or blizzard (cold), identical in
 	-- cost, so the picker takes whichever the ripple is not suppressing.
 	local storm = (not shinSpent) and ataxiaBasher_bmShinStorm(sp) or ""
+	if W then
+		if storm ~= "" then riders[#riders + 1] = "shin storm"
+		elseif shinSpent then W.skip("shin storm", "one shin spender per round: phoenix or the augment took it") end
+	end
 
 	-- THE SHIN BUDGET (v4.7.269, user rule: "only infuse if above 90 shin").
 	--
@@ -1066,8 +1242,12 @@ function ataxiaBasher_blademasterBashing()
 	-- pure element-chooser with its own suite, and giving it a shin/area dependency would force
 	-- every one of those tests to mock both.
 	local infuse, infuseEl = "", nil
+	if W and ataxiaBasher.inMnemosyne and ataxiaBasher_shinNow() <= (tonumber(ataxiaBasher.bmInfuseAt) or 90) then
+		W.skip("infuse", "shin %s is not above the %s line: held for phoenix", ataxiaBasher_shinNow(), tonumber(ataxiaBasher.bmInfuseAt) or 90)
+	end
 	if not ataxiaBasher.inMnemosyne or ataxiaBasher_shinNow() > (tonumber(ataxiaBasher.bmInfuseAt) or 90) then
 		infuseEl = ataxiaBasher_bmInfuse()
+		if riders then riders[#riders + 1] = "infuse " .. tostring(infuseEl) end
 	elseif ataxia.mnemosyne and ataxia.mnemosyne.damageNulled
 		 and ataxia.mnemosyne.damageNulled("cutting") and not ataxiaTemp.bmCuttingWarned then
 		-- SAY IT OUT LOUD, once per ripple. Our base bashing damage IS physical cutting, so under a
@@ -1114,13 +1294,24 @@ function ataxiaBasher_blademasterBashing()
 		if infuseEl then infuse = "infuse "..infuseEl.." "..sp.." " end
 	end
 
+	local riderText = riders and (#riders > 0 and table.concat(riders, ", ") or "none") or ""
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more; riders: %s", ataxia.vitals.rage, riderText) end
 			command = command..raze..sp..infuse..slash
 		else
+			if W then
+				W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+				W.pick("raze", "a denizen shield is up: the free raze strips it; riders: %s", riderText)
+			end
 			command = command.."raze "..target..sp..brage
 		end
 	else
+		if W then
+			W.skip("raze (rage)", "no denizen shield up")
+			W.skip("raze", "no denizen shield up")
+			W.pick("slash", "%s: the default swing; riders: %s", slashVerb, riderText)
+		end
 		command = command..storm..brage..sp..infuse..slash
 	end
 
@@ -1283,7 +1474,7 @@ function ataxiaBasher_dwBattlerage(sp, wordUsed)
     local mobhp = tonumber(((gmcp.IRE.Target.Info.hpperc or "100"):gsub("%%", ""))) or 100
     if mobhp > 0 and mobhp <= ataxiaBasher.rageConserveThreshold then
       ataxiaTemp.dwBrPending = nil
-      return ""
+      return wStr("battlerage", "the target is at %s%%, under the rage-conserve line %s%%", mobhp, ataxiaBasher.rageConserveThreshold)
     end
   end
   local nowT = (getEpoch and getEpoch()) or os.time()
@@ -1298,7 +1489,7 @@ function ataxiaBasher_dwBattlerage(sp, wordUsed)
   -- Shared ~1s global battlerage cooldown (as Blademaster/Magi): queueing another BR
   -- while it is up gets it rejected and the rage goes unspent. AFTER the replay so a
   -- held command stays byte-stable.
-  if getEpoch and getEpoch() < (ataxiaTemp.brGlobalReadyAt or 0) then return "" end
+  if getEpoch and getEpoch() < (ataxiaTemp.brGlobalReadyAt or 0) then return wStr("battlerage", "the shared 1 s battlerage cooldown: %.1f s left", (ataxiaTemp.brGlobalReadyAt or 0) - getEpoch()) end
 
   -- Culling reap, owned here (never floored -- an execute beats a per-swing multiplier).
   if ataxiaBasher.cullingBlade and not ataxiaTemp.bladeCooldown and ataxiaBasher_cullAfford(rage, 36)
@@ -1338,11 +1529,11 @@ function ataxiaBasher_dwBattlerage(sp, wordUsed)
         if ab.key == "boinad" then ataxiaTemp.brCharmTgt = tgt end
         return cmd
       elseif ab.control then
-        return "" -- bank rage for the pending aeon cast instead of trickling it away
+        return wStr("battlerage", "banking rage (%s) for the %s cast", rage, ab.cmd) -- bank rage for the pending aeon cast instead of trickling it away
       end
     end
   end
-  return ""
+  return wStr("battlerage", "no ability is ready, ungated and affordable at %s rage", rage)
 end
 
 -- Terminus PvE buffs (user's live AB TERMINUS, 2026-07-29). Terminus words are almost
@@ -1365,8 +1556,8 @@ local DW_KEEPERS = {
 }
 
 function ataxiaBasher_dwKeeper(sp)
-  if ataxiaBasher.dwKeepers == false then return "" end
-  if ataxiaBasher.shielded then return "" end -- the word balance belongs to nakail
+  if ataxiaBasher.dwKeepers == false then return wStr("terminus keeper", "the dwKeepers setting is off") end
+  if ataxiaBasher.shielded then return wStr("terminus keeper", "a denizen shield is up: the word balance belongs to nakail") end -- the word balance belongs to nakail
   -- Not while we're in trouble (v4.7.145, live log): the keeper intoned MAINAAS at 12%
   -- HP, prone, with two mobs on us. A standing buff is worth having BEFORE a fight, not
   -- during the part where we are losing one -- and in a no-flee area every action spent
@@ -1374,10 +1565,10 @@ function ataxiaBasher_dwKeeper(sp)
   -- the shield/flee thresholds.
   if ataxiaBasher_dangerLevel then
     local ok, lvl = pcall(ataxiaBasher_dangerLevel)
-    if ok and lvl and lvl ~= "attack" then return "" end
+    if ok and lvl and lvl ~= "attack" then return wStr("terminus keeper", "the danger level is %s, not attack", lvl) end
   end
   local dw = ataxiaTables and ataxiaTables.depthswalker
-  if not dw or dw.wordBal == false then return "" end
+  if not dw or dw.wordBal == false then return wStr("terminus keeper", "the word balance is not up") end
   -- Fail CLOSED on an unknown word list is wrong (ataxia_depthswalkerReset wipes it and
   -- only the `Ab terminus` scrape refills it), but a word we KNOW we lack is skipped.
   local known = dw.abilities
@@ -1392,7 +1583,7 @@ function ataxiaBasher_dwKeeper(sp)
       return k.cmd..sp
     end
   end
-  return ""
+  return wStr("terminus keeper", "every word is up, unknown or in its hold")
 end
 
 -- Flashforward (Mnemosyne boon): "You deal 20% bonus damage while you possess the chrono
@@ -1406,14 +1597,14 @@ end
 -- default 400 = the yellow/orange boundary in getAgeColour) -- bashing must not price out
 -- the chrono kit. The 8s attempt-hold covers the lag before the defence line lands.
 function ataxiaBasher_dwFlashforward(sp)
-  if not dwFlashforward then return "" end
-  if ataxia.defences and ataxia.defences.blur then return "" end
+  if not dwFlashforward then return wStr("chrono blur", "no Flashforward boon") end
+  if ataxia.defences and ataxia.defences.blur then return wStr("chrono blur", "the blur defence is up") end
   local dw = ataxiaTables and ataxiaTables.depthswalker
   local age = tonumber(dw and dw.age) or 0
-  if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return "" end
+  if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return wStr("chrono blur", "age %s is over the cap %s", age, tonumber(ataxiaBasher.dwAgeCap) or 400) end
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
-  if (nowT - (tonumber(ataxiaTemp.dwBlurAt) or 0)) < 8 then return "" end
+  if (nowT - (tonumber(ataxiaTemp.dwBlurAt) or 0)) < 8 then return wStr("chrono blur", "tried %.0f s ago, the hold is 8 s", nowT - (tonumber(ataxiaTemp.dwBlurAt) or 0)) end
   ataxiaTemp.dwBlurAt = nowT
   return "chrono blur"..sp
 end
@@ -1441,14 +1632,14 @@ end
 -- strand the escape ladder -- and it should incidentally hold a fleeing boss (Lyaeus) in the room.
 -- Neither is asserted anywhere, because neither has been observed.
 function ataxiaBasher_dwTimequake(sp)
-	if not dwTimequake then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first; the nuke keeps
+	if not dwTimequake then return wStr("chrono distortion", "no Timequake boon") end
+	if ataxiaBasher.shielded then return wStr("chrono distortion", "a denizen shield is up: break it first") end -- break the shield first; the nuke keeps
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.distortionAt) or 2) then return "" end
+	if n < (tonumber(ataxiaBasher.distortionAt) or 2) then return wStr("chrono distortion", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.distortionAt) or 2) end
 	local dw = ataxiaTables and ataxiaTables.depthswalker
 	local age = tonumber(dw and dw.age) or 0
-	if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return "" end
+	if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return wStr("chrono distortion", "age %s is over the cap %s", age, tonumber(ataxiaBasher.dwAgeCap) or 400) end
 	ataxiaTemp = ataxiaTemp or {}
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	-- THE GAME'S REFUSAL IS THE GROUND TRUTH, NOT OUR ROOM KEY (captured live 2026-08-12).
@@ -1457,9 +1648,9 @@ function ataxiaBasher_dwTimequake(sp)
 	-- because dementia mints a new room id on every look. Same lesson as the legend deck, where
 	-- the game's "lacks the power to invoke" rejection outranks ldm's own charge count. A global
 	-- hold after a refusal covers the case the per-room guard cannot see.
-	if (nowT - (tonumber(ataxiaTemp.dwDistortRefusedAt) or 0)) < 20 then return "" end
+	if (nowT - (tonumber(ataxiaTemp.dwDistortRefusedAt) or 0)) < 20 then return wStr("chrono distortion", "the game refused %.0f s ago: a 20 s hold", nowT - (tonumber(ataxiaTemp.dwDistortRefusedAt) or 0)) end
 	local room = (gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num) or "unknown"
-	if ataxiaTemp.dwDistortRoom == room then return "" end
+	if ataxiaTemp.dwDistortRoom == room then return wStr("chrono distortion", "this room is already distorted") end
 	-- Stamped OPTIMISTICALLY at send: an unconfirmed cast must not re-fire every prompt at 300
 	-- age a go. The confirmation line re-stamps it and the refusal line hard-stops it, so both
 	-- outcomes converge on "do not cast here again".
@@ -1595,13 +1786,13 @@ function ataxiaBasher_dwAeonicPick()
 end
 
 function ataxiaBasher_dwAeonicCashIn()
-  if ataxiaBasher.dwAeonic == false then return "" end
-  if ataxiaBasher.shielded then return "" end -- break the shield first; the affliction keeps
+  if ataxiaBasher.dwAeonic == false then return wStr("aeonic cash-in", "the dwAeonic setting is off") end
+  if ataxiaBasher.shielded then return wStr("aeonic cash-in", "a denizen shield is up: break it first") end -- break the shield first; the affliction keeps
   local dw = ataxiaTables and ataxiaTables.depthswalker
   local age = tonumber(dw and dw.age) or 0
-  if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return "" end
+  if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return wStr("aeonic cash-in", "age %s is over the cap %s", age, tonumber(ataxiaBasher.dwAgeCap) or 400) end
   local cmd, aff = ataxiaBasher_dwAeonicPick()
-  if not cmd then return "" end
+  if not cmd then return wStr("aeonic cash-in", "no cash-in affliction on a denizen target") end
   -- IN-FLIGHT REPLAY, NOT A HOLD (corrected v4.7.267 from a live log).
   --
   -- v4.7.265 shipped a 4s hold here, reasoning that re-sending every 0.3s would waste the
@@ -1667,6 +1858,13 @@ function ataxiaBasher_depthswalkerBashing()
 	-- wiki gives numbers for neither, so reap stays the default until measured
 	-- (`bash dwcull on` flips it -- see the A/B note in the class doc).
 	local primary = (ataxiaBasher.dwCull and "shadow cull " or "shadow reap ")..target
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	local riders = W and {} or nil
+	local swing = ataxiaBasher.dwCull and "shadow cull" or "shadow reap"
+	if W then
+		W.useLadder("basher.Depthswalker", { "nakail (rage)", "aeonic cash-in", swing })
+		if ff ~= "" then riders[#riders + 1] = (tq ~= "") and "chrono distortion" or "chrono blur" end
+	end
 
 	if ataxiaBasher.shielded then
 		-- RAGE IS NEVER SPENT ON SHIELDS (user doctrine, v4.7.143; the same reason Magi
@@ -1680,8 +1878,13 @@ function ataxiaBasher_depthswalkerBashing()
 			local rage = tonumber(ataxia.vitals.rage) or 0
 			local dw = ataxiaTables and ataxiaTables.depthswalker
 			if rage >= 17 and not (dw and dw.wordBal == false) then
+				if W then W.pick("nakail (rage)", "a denizen shield is up, rageraze is on, rage %s is 17 or more and the word balance is up; riders: %s", rage, riderList(riders)) end
 				return ff.."intone nakail "..target..sp..primary
 			end
+		end
+		if W then
+		  W.skip("nakail (rage)", "%s", not ataxiaBasher.rageraze and "the rageraze setting is off: rage is never spent on shields by default" or "rage is under 17 or the word balance is down")
+		  W.pick(swing, "a denizen shield is up: keep swinging and let it lapse; riders: %s", riderList(riders))
 		end
 		return ff..primary
 	end
@@ -1695,6 +1898,10 @@ function ataxiaBasher_depthswalkerBashing()
 	-- dropped, and it holds 20s between attempts -- boinad gets every other round.
 	local keeper = ataxiaBasher_dwKeeper(sp)
 	local br = ataxiaBasher_dwBattlerage(sp, keeper ~= "")
+	if riders then
+	  if keeper ~= "" then riders[#riders + 1] = "terminus keeper" end
+	  if br ~= "" then riders[#riders + 1] = "battlerage" end
+	end
 	-- THE CASH-IN REPLACES THE SWING (see the block above for why that direction). The battlerage
 	-- still rides -- it is paid in rage, not balance -- and it is what plants the affliction in
 	-- the first place, so cutting it here would starve the very loop this feeds.
@@ -1703,7 +1910,12 @@ function ataxiaBasher_depthswalkerBashing()
 	-- separator is ";", so the round went out with a trailing empty command.
 	local aeonic = ataxiaBasher_dwAeonicCashIn()
 	if aeonic ~= "" then
+		if W then W.pick("aeonic cash-in", "an affliction on the denizen can be cashed in: it replaces the swing; riders: %s", riderList(riders)) end
 		return ff..keeper..br..aeonic
+	end
+	if W then
+	  W.skip("nakail (rage)", "no denizen shield up")
+	  W.pick(swing, "the default swing: no cash-in this round; riders: %s", riderList(riders))
 	end
 	command = ff..keeper..br..primary
 	return command
@@ -1751,7 +1963,7 @@ end
 -- The 1.5% life essence is covered by the essence floor already below (the Infernal's 3%
 -- is the more expensive of the two, so a floor sized for that is safe for this).
 function ataxiaBasher_infGravehands(sp)
-	if not infArmyOfDead then return "" end
+	if not infArmyOfDead then return wStr("gravehands", "no Army of the Dead boon") end
 	-- SHIELDED SELF-GUARD (v4.7.193, Codex). This is not a nicety, it is what keeps the
 	-- once-per-room latch honest. `ataxiaBasher_infernalBashing` calls this eagerly and
 	-- then DISCARDS the result on its shielded branch -- but the stamp below had already
@@ -1763,7 +1975,7 @@ function ataxiaBasher_infGravehands(sp)
 	-- bmThunderstorm, winterDeepfreeze); this one was the exception. The rule: a helper
 	-- that STAMPS must refuse on exactly the conditions its caller refuses on, because
 	-- the caller's branch is far away from the stamp.
-	if ataxiaBasher.shielded then return "" end
+	if ataxiaBasher.shielded then return wStr("gravehands", "a denizen shield is up: break it first") end
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
 	-- RESOURCEFUL boon (user, v4.7.162): "defeating a denizen restores 10% of your class
@@ -1785,7 +1997,7 @@ function ataxiaBasher_infGravehands(sp)
 	-- is enough, which is what "every room" means here.
 	local need = tonumber(ataxiaBasher.infTyrannyAt)
 		or ((infArmyOfDead and (mnemResourceful or mnemGraveborn)) and 1 or 2)
-	if n < need then return "" end
+	if n < need then return wStr("gravehands", "%s denizen(s) here, the line is %s", n, need) end
 	-- 3% life essence a cast: never dip below the floor for a bashing nicety. Resourceful
 	-- pays that back on every kill, so the floor drops with it -- and so does GRAVEBORN, for
 	-- a reason built into the combo itself: it is UNLOCKED BY Maliceborn ("Slaying a denizen
@@ -1794,7 +2006,7 @@ function ataxiaBasher_infGravehands(sp)
 	local essence = tonumber(ataxia.vitals and ataxia.vitals.essence)
 	local floor = tonumber(ataxiaBasher.infEssenceFloor)
 		or ((mnemResourceful or mnemGraveborn) and 10 or 20)
-	if essence and essence < floor then return "" end
+	if essence and essence < floor then return wStr("gravehands", "essence %s is under the floor %s", essence, floor) end
 	ataxiaTemp = ataxiaTemp or {}
 	-- ONCE PER ROOM (user, v4.7.161): the gravehands belong to the room they were summoned
 	-- in, so every new room can have its own. Not once per session (the v4.7.149 cut used a
@@ -1817,7 +2029,7 @@ function ataxiaBasher_infGravehands(sp)
 		local mp = tonumber(ataxia.vitals and ataxia.vitals.mp)
 		local maxmp = tonumber(gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.maxmp)
 		if mp then
-			if mp < 350 then return "" end
+			if mp < 350 then return wStr("gravehands", "mana %s is under 350", mp) end
 			-- The floor drops with GRAVEBORN (v4.7.348). Skipping a room used to cost one
 			-- AoE hit; with the engine up it costs every proc that room would have fired,
 			-- which is the whole point of the boon. Still a floor, not a waiver -- mana is
@@ -1825,7 +2037,7 @@ function ataxiaBasher_infGravehands(sp)
 			local mfloor = tonumber(ataxiaBasher.gravehandsManaFloor)
 				or (mnemGraveborn and 25 or 40)
 			if mfloor > 0 and maxmp and maxmp > 0 and ((mp - 350) / maxmp) * 100 < mfloor then
-				return ""
+				return wStr("gravehands", "mana %s - 350 would leave under %s%% of the maximum", mp, mfloor)
 			end
 		end
 	end
@@ -1841,9 +2053,9 @@ function ataxiaBasher_infGravehands(sp)
 		-- confirmation line has never been captured, so "unconfirmed" would be its
 		-- permanent state and this would re-cast every few seconds -- the v4.7.148 bug
 		-- that burned 3% essence a go.
-		if not isApostate then return "" end
-		if ataxiaTemp.gravehandsSeen or ataxiaTemp.gravehandsRetried then return "" end
-		if (nowT - (tonumber(ataxiaTemp.gravehandsAt) or 0)) < GRAVEHANDS_CONFIRM then return "" end
+		if not isApostate then return wStr("gravehands", "tyranny is one-time and was already cast in this room") end
+		if ataxiaTemp.gravehandsSeen or ataxiaTemp.gravehandsRetried then return wStr("gravehands", "the hands are up or were already retried in this room") end
+		if (nowT - (tonumber(ataxiaTemp.gravehandsAt) or 0)) < GRAVEHANDS_CONFIRM then return wStr("gravehands", "waiting %.0f s more for the hands line", GRAVEHANDS_CONFIRM - (nowT - (tonumber(ataxiaTemp.gravehandsAt) or 0))) end
 		ataxiaTemp.gravehandsRetried = true
 	else
 		ataxiaTemp.gravehandsRetried = false
@@ -1910,14 +2122,14 @@ end
 -- is not a failure, it is the game telling us the state we wanted is the state we have. Only
 -- the ON edge is confirmed -- no fury-OFF line has been seen, so `fury off` stays optimistic.
 function ataxiaBasher_infFury(sp)
-	if not infFuryOfAges then return "" end
+	if not infFuryOfAges then return wStr("fury", "no Fury of Ages boon") end
 	local gv = (gmcp.Char and gmcp.Char.Vitals) or {}
 	local ep, maxep = tonumber(gv.ep), tonumber(gv.maxep)
-	if not ep or not maxep or maxep <= 0 then return "" end
+	if not ep or not maxep or maxep <= 0 then return wStr("fury", "the essence points cannot be read") end
 	local pct = (ep / maxep) * 100
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if (nowT - (tonumber(ataxiaTemp.infFuryAt) or 0)) < 30 then return "" end
+	if (nowT - (tonumber(ataxiaTemp.infFuryAt) or 0)) < 30 then return wStr("fury", "changed %.0f s ago, the hold is 30 s", nowT - (tonumber(ataxiaTemp.infFuryAt) or 0)) end
 	local onAt = tonumber(ataxiaBasher.infFuryOnAt) or 60
 	local offAt = tonumber(ataxiaBasher.infFuryOffAt) or 25
 	if not ataxiaTemp.infFuryOn and pct >= onAt then
@@ -1927,7 +2139,7 @@ function ataxiaBasher_infFury(sp)
 		ataxiaTemp.infFuryOn, ataxiaTemp.infFuryAt = nil, nowT
 		return "fury off"..sp
 	end
-	return ""
+	return wStr("fury", "essence %.0f%% is between the off line %s and the on line %s", pct, offAt, onAt)
 end
 
 -- FURY IS UP, from the game rather than from our own send (v4.7.285, triggers
@@ -1957,11 +2169,11 @@ end
 -- balance buff this is the thing making our attacks land harder, and it costs nothing
 -- per swing once standing.
 function ataxiaBasher_infDeathaura(sp)
-	if not infNecroticAura then return "" end
-	if ataxia.defences and ataxia.defences.deathaura then return "" end
+	if not infNecroticAura then return wStr("deathaura", "no Necrotic Aura boon") end
+	if ataxia.defences and ataxia.defences.deathaura then return wStr("deathaura", "the deathaura defence is up") end
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if (nowT - (tonumber(ataxiaTemp.infDeathauraAt) or 0)) < 10 then return "" end
+	if (nowT - (tonumber(ataxiaTemp.infDeathauraAt) or 0)) < 10 then return wStr("deathaura", "tried %.0f s ago, the hold is 10 s", nowT - (tonumber(ataxiaTemp.infDeathauraAt) or 0)) end
 	ataxiaTemp.infDeathauraAt = nowT
 	return "deathaura"..sp
 end
@@ -1994,11 +2206,11 @@ end
 -- existing hand-tuned value is not silently discarded. Neither is ever WRITTEN, so this is
 -- a pure read-time default change with no migration to get wrong.
 function ataxiaBasher_knightArc()
-	if not infIndiscriminate then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first
+	if not infIndiscriminate then return wStr("arc", "no Indiscriminate boon") end
+	if ataxiaBasher.shielded then return wStr("arc", "a denizen shield is up: break it first") end -- break the shield first
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.arcAt or ataxiaBasher.infArcAt) or 3) then return "" end
+	if n < (tonumber(ataxiaBasher.arcAt or ataxiaBasher.infArcAt) or 3) then return wStr("arc", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.arcAt or ataxiaBasher.infArcAt) or 3) end
 	-- PROOF OF LIFE (v4.7.245). Arc has no cooldown and no in-flight replay, so nothing here
 	-- ever knew whether it actually fired -- and v4.7.244 handed it to three knights that have
 	-- never run it. A silent refusal (wrong spec, nothing wielded, some prerequisite we do not
@@ -2040,11 +2252,11 @@ end
 -- doctrine) and without costing us the swing. Shielded rounds only; short attempt-hold
 -- because the eq cost means one per round at most.
 function ataxiaBasher_infQuash(sp)
-	if not ataxiaBasher.shielded then return "" end
-	if ataxiaBasher.infQuash == false then return "" end
+	if not ataxiaBasher.shielded then return wStr("quash", "no denizen shield up") end
+	if ataxiaBasher.infQuash == false then return wStr("quash", "the infQuash setting is off") end
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if (nowT - (tonumber(ataxiaTemp.infQuashAt) or 0)) < 4 then return "" end
+	if (nowT - (tonumber(ataxiaTemp.infQuashAt) or 0)) < 4 then return wStr("quash", "tried %.0f s ago, the hold is 4 s", nowT - (tonumber(ataxiaTemp.infQuashAt) or 0)) end
 	ataxiaTemp.infQuashAt = nowT
 	return "quash "..target..sp
 end
@@ -2054,6 +2266,9 @@ function ataxiaBasher_infernalBashing()
 	local raze, bash, spec = "", "", ataxia.vitals.knight
 	local brage = ataxiaBasher_assembleBattlerage()
 	local braze = ataxiaBasher.battlerage.Infernal.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Infernal", { "raze (rage)", "raze", "gravehands", "arc", "bash" }) end
+	if W and not ataxiaBasher.shielded then W.skip("raze (rage)", "no denizen shield up"); W.skip("raze", "no denizen shield up") end
 	-- Boon-gated room nuke; rides ahead of the swing (see above).
 	local graveHands = ataxiaBasher_infGravehands(sp)
 	-- Necrotic Aura keeper: re-raises the deathaura defence when it drops, so every
@@ -2105,8 +2320,13 @@ function ataxiaBasher_infernalBashing()
 		-- denizens) while the balance razer does its own job -- see ataxiaBasher_infQuash.
 		local quash = ataxiaBasher_infQuash(sp)
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = aura..quash..braze..sp..bash
 		else
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("raze", "a denizen shield is up: the spec's raze strips it")
+			end
 			command = aura..quash..raze..sp..brage
 		end
 	elseif graveHands ~= "" then
@@ -2114,6 +2334,7 @@ function ataxiaBasher_infernalBashing()
 		-- the swing the way an eq ability would. The battlerage still goes with it (rage
 		-- is its own resource). One-time, so it only pre-empts the swing once. The maul
 		-- still rides: it is a pet order, not one of OUR balances.
+		if W then W.pick("gravehands", "Army of the Dead: the summon is this round's balance action and replaces the swing") end
 		command = aura..maul..brage..graveHands:gsub(sp.."$", "")
 	else
 		-- ARC (Indiscriminate boon) likewise spends balance and so replaces the swing --
@@ -2127,6 +2348,10 @@ function ataxiaBasher_infernalBashing()
 		if arc == "" and spec == "Two Handed" then ataxiaTemp.twoHandRound = "single" end
 		if spec == "Two Handed" and ataxiaBasher_twoHandSay then
 			ataxiaBasher_twoHandSay((arc ~= "") and "arc" or "normal")
+		end
+		if W then
+		  if arc ~= "" then W.pick("arc", "Indiscriminate: the arc hits every denizen here")
+		  else W.pick("bash", "the %s swing: no shield and no arc", tostring(spec)) end
 		end
 		command = aura..maul..brage..sp..((arc ~= "") and arc or bash)
 	end
@@ -2150,11 +2375,11 @@ end
 -- nothing to decide about it. Shrugging off entanglements is worth having in the tower on its
 -- own -- webs and ropes are exactly what strands an escape.
 function ataxiaBasher_jesterSlippery(sp)
-	if not mnemElusiveFoolery then return "" end
-	if ataxia.defences and ataxia.defences.slippery then return "" end
+	if not mnemElusiveFoolery then return wStr("slippery", "no Elusive Foolery boon") end
+	if ataxia.defences and ataxia.defences.slippery then return wStr("slippery", "the slippery defence is up") end
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if (nowT - (tonumber(ataxiaTemp.jesterSlipperyAt) or 0)) < 10 then return "" end
+	if (nowT - (tonumber(ataxiaTemp.jesterSlipperyAt) or 0)) < 10 then return wStr("slippery", "tried %.0f s ago, the hold is 10 s", nowT - (tonumber(ataxiaTemp.jesterSlipperyAt) or 0)) end
 	ataxiaTemp.jesterSlipperyAt = nowT
 	return "slippery"..sp
 end
@@ -2204,20 +2429,20 @@ end
 -- crowd gate (it is AoE), a mana floor (100 a throw, and mana is one-way under Corrupted
 -- Breath), and jesterJokeSafe above.
 function ataxiaBasher_jesterBadjoke(sp, shielded)
-	if not ataxiaBasher_jesterJokeSafe() then return "" end
+	if not ataxiaBasher_jesterJokeSafe() then return wStr("badjoke", "not safe: escape mode, lava, a recovering swarm, already stunned or paralysed, or health at or under the escape line") end
 	-- 100 mana a throw. Keep headroom rather than bottoming out the pool: running out of mana
 	-- is a kill condition, and with a manaleech boon it does not come back.
 	local mp = tonumber(ataxia.vitals and ataxia.vitals.mp) or 0
-	if mp < (tonumber(ataxiaBasher.jesterJokeMana) or 300) then return "" end
+	if mp < (tonumber(ataxiaBasher.jesterJokeMana) or 300) then return wStr("badjoke", "mana %s is under %s", mp, tonumber(ataxiaBasher.jesterJokeMana) or 300) end
 	if shielded then return "badjoke"..sp end -- the shield strip: no boon or crowd needed
-	if not mnemToughCrowd then return "" end
+	if not mnemToughCrowd then return wStr("badjoke", "no Tough Crowd boon") end
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.jesterJokeAt) or 2) then return "" end
+	if n < (tonumber(ataxiaBasher.jesterJokeAt) or 2) then return wStr("badjoke", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.jesterJokeAt) or 2) end
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
 	if (nowT - (tonumber(ataxiaTemp.jesterJokeAt) or 0)) < (tonumber(ataxiaBasher.jesterJokeCd) or 12) then
-		return ""
+		return wStr("badjoke", "tried %.0f s ago, the cooldown is %s s", nowT - (tonumber(ataxiaTemp.jesterJokeAt) or 0), tonumber(ataxiaBasher.jesterJokeCd) or 12)
 	end
 	ataxiaTemp.jesterJokeAt = nowT
 	return "badjoke"..sp
@@ -2238,14 +2463,14 @@ end
 --
 -- Returns the full replacement command (no trailing separator) or "".
 function ataxiaBasher_jesterPriestess()
-	if not mnemApostatic then return "" end
-	if not ataxiaBasher.jesterPriestess then return "" end
-	if type(target) ~= "number" then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first
+	if not mnemApostatic then return wStr("priestess", "no Apostatic boon") end
+	if not ataxiaBasher.jesterPriestess then return wStr("priestess", "the jesterPriestess setting is off") end
+	if type(target) ~= "number" then return wStr("priestess", "the target is not a denizen") end
+	if ataxiaBasher.shielded then return wStr("priestess", "a denizen shield is up: break it first") end -- break the shield first
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
 	if (nowT - (tonumber(ataxiaTemp.jesterPriestessAt) or 0)) < (tonumber(ataxiaBasher.jesterPriestessCd) or 20) then
-		return ""
+		return wStr("priestess", "tried %.0f s ago, the cooldown is %s s", nowT - (tonumber(ataxiaTemp.jesterPriestessAt) or 0), tonumber(ataxiaBasher.jesterPriestessCd) or 20)
 	end
 	ataxiaTemp.jesterPriestessAt = nowT
 	return "fling priestess at "..target
@@ -2282,19 +2507,31 @@ function ataxiaBasher_jesterBashing()
 	local rawhp = (gmcp.IRE.Target.Info.hpperc or "100"):gsub("%%", "")
 	local mobhp = tonumber(rawhp) or 100
 	local attack = ataxiaBasher_jesterAttack(mobhp)
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Jester", { "raze (rage)", "badjoke", "raze", "priestess", "swing" }) end
+	if W and not ataxiaBasher.shielded then W.skip("raze (rage)", "no denizen shield up"); W.skip("raze", "no denizen shield up") end
 	-- Keep SLIPPERY up (Elusive Foolery) ahead of everything: it is a defence, not a swing.
 	local slip = ataxiaBasher_jesterSlippery(sp)
 
 	if ataxiaBasher.shielded then
 		local joke = ataxiaBasher_jesterBadjoke(sp, true)
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = slip..wield..raze..sp..attack..target
 		elseif joke ~= "" then
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("badjoke", "a denizen shield is up and the joke is safe: badjoke strips it")
+			end
 			command = slip..wield..joke..brage
 		else
 			-- Tough Crowd made the joke unsafe (or mana is short): fall back to the rage raze
 			-- rather than standing there shielded. Better a spent battlerage than a stun at
 			-- crash HP or a round that does nothing.
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("raze", "a denizen shield is up and the joke is not available: the free raze strips it")
+			end
 			command = slip..wield..raze..sp..brage
 		end
 	else
@@ -2303,6 +2540,10 @@ function ataxiaBasher_jesterBashing()
 		local joke = ataxiaBasher_jesterBadjoke(sp, false)
 		local card = ataxiaBasher_jesterPriestess()
 		local swing = (card ~= "") and card or (attack..target)
+		if W then
+		  if card ~= "" then W.pick("priestess", "Apostatic: the priestess card replaces the swing")
+		  else W.pick("swing", "%s%s", attack .. target, joke ~= "" and "; badjoke rides" or "") end
+		end
 		command = slip..wield..joke..brage..sp..swing
 	end
 
@@ -2363,20 +2604,20 @@ end
 -- denizens, but ataxiaBasher_BR_AFFS carries no epilepsy entry and the apply line is
 -- uncaptured, so nothing reads it yet.
 function ataxiaBasher_bmThunderstorm(sp)
-	if not mnemDivineThunder then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first
+	if not mnemDivineThunder then return wStr("thunderstorm", "no Divine Thunder boon") end
+	if ataxiaBasher.shielded then return wStr("thunderstorm", "a denizen shield is up: break it first") end -- break the shield first
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.thunderstormAt) or 3) then return "" end
+	if n < (tonumber(ataxiaBasher.thunderstormAt) or 3) then return wStr("thunderstorm", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.thunderstormAt) or 3) end
 
 	-- 30 Shin, and the pool is contested (infuse, SHIN AUGMENT). `thunderstormReserve`
 	-- keeps a configurable buffer back for them; 0 by default, i.e. spend down to empty.
 	local shin = ataxiaBasher_shinNow()
-	if shin < (30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) then return "" end
+	if shin < (30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) then return wStr("thunderstorm", "shin %s is under %s", shin, 30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) end
 
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0) < 4 then return "" end
+	if nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0) < 4 then return wStr("thunderstorm", "the shared 4 s storm clock: %.0f s left", 4 - (nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0))) end
 	ataxiaTemp.bmShinStormAt = nowT
 	return "shin thunderstorm"..sp
 end
@@ -2398,18 +2639,20 @@ end
 -- but it is the first thing to check if the basher starts losing track of mobs in rooms it
 -- has just blizzarded. (Heat-vibration destruction is a Magi crystalism concern, not ours.)
 function ataxiaBasher_bmBlizzard(sp)
-	if not mnemIcyHeart then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first
+	if not mnemIcyHeart then return wStr("blizzard", "no Midnight Snow's Icy Heart boon") end
+	if ataxiaBasher.shielded then return wStr("blizzard", "a denizen shield is up: break it first") end -- break the shield first
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.blizzardAt) or tonumber(ataxiaBasher.thunderstormAt) or 3) then return "" end
+	if n < (tonumber(ataxiaBasher.blizzardAt) or tonumber(ataxiaBasher.thunderstormAt) or 3) then
+		return wStr("blizzard", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.blizzardAt) or tonumber(ataxiaBasher.thunderstormAt) or 3)
+	end
 
 	local shin = ataxiaBasher_shinNow()
-	if shin < (30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) then return "" end
+	if shin < (30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) then return wStr("blizzard", "shin %s is under %s", shin, 30 + (tonumber(ataxiaBasher.thunderstormReserve) or 0)) end
 
 	local nowT = (getEpoch and getEpoch()) or os.time()
 	ataxiaTemp = ataxiaTemp or {}
-	if nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0) < 4 then return "" end
+	if nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0) < 4 then return wStr("blizzard", "the shared 4 s storm clock: %.0f s left", 4 - (nowT - (tonumber(ataxiaTemp.bmShinStormAt) or 0))) end
 	ataxiaTemp.bmShinStormAt = nowT
 	return "shin blizzard"..sp
 end
@@ -2887,15 +3130,19 @@ local function ataxiaBasher_monkKaidoReady()
 end
 
 function ataxiaBasher_spiritRend(useShieldbreak)
-  if not mnemSpiritRend then return nil end
-  if useShieldbreak then return nil end -- shielded round: break it first, as the choke does
-  if not ataxiaBasher_monkKaidoReady() then return nil end
-  if type(target) ~= "number" then return nil end     -- PvE only; the boon is the denizen permit
+  if not mnemSpiritRend then return wNil("spirit rend", "no Spirit Rend boon") end
+  if useShieldbreak then return wNil("spirit rend", "a shielded round: the shield breaks first") end -- shielded round: break it first, as the choke does
+  if not ataxiaBasher_monkKaidoReady() then return wNil("spirit rend", "not Tekura and not Shikudo Rain form") end
+  if type(target) ~= "number" then return wNil("spirit rend", "the target is not a denizen (the boon permits denizens only)") end     -- PvE only; the boon is the denizen permit
 
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
-  if (nowT - (tonumber(ataxiaTemp.spiritRendAt) or 0)) < SPIRIT_REND_CD then return nil end
-  if (nowT - (tonumber(ataxiaTemp.spiritRendPendingAt) or 0)) < SPIRIT_REND_RETRY then return nil end
+  if (nowT - (tonumber(ataxiaTemp.spiritRendAt) or 0)) < SPIRIT_REND_CD then
+    return wNil("spirit rend", "on its %d s cooldown: %.0f s left", SPIRIT_REND_CD, SPIRIT_REND_CD - (nowT - (tonumber(ataxiaTemp.spiritRendAt) or 0)))
+  end
+  if (nowT - (tonumber(ataxiaTemp.spiritRendPendingAt) or 0)) < SPIRIT_REND_RETRY then
+    return wNil("spirit rend", "a send is pending, no retry for %.0f s", SPIRIT_REND_RETRY - (nowT - (tonumber(ataxiaTemp.spiritRendPendingAt) or 0)))
+  end
 
   -- AN UNREADABLE TARGET DOES NOT FIRE, and says so once per run. The rule matches
   -- `ataxiaBasher_rwBisect`'s: a threshold we cannot evaluate is not a threshold we may assume.
@@ -2910,9 +3157,11 @@ function ataxiaBasher_spiritRend(useShieldbreak)
       ataxiaEcho("<gold>SPIRIT REND<reset> held, but the target's health cannot be read -- "
         .. "holding off. Check the server target (IRE.Target) if this persists.")
     end
-    return nil
+    return wNil("spirit rend", "the target's health cannot be read")
   end
-  if hp <= (tonumber(ataxiaBasher.spiritRendAt) or 50) then return nil end
+  if hp <= (tonumber(ataxiaBasher.spiritRendAt) or 50) then
+    return wNil("spirit rend", "the target is at %s%%, not above the %s%% line", hp, tonumber(ataxiaBasher.spiritRendAt) or 50)
+  end
 
   ataxiaTemp.spiritRendPendingAt = nowT
   return "kai enfeeble "..target.."; "
@@ -2946,17 +3195,21 @@ end
 local KAI_UNLEASHED_CD = 30 -- the boon burst's cooldown, from the CONFIRMED burst line
 local KAI_CHOKE_RETRY = 6   -- unconfirmed choke (eaten/wiped/no proc): retry this often
 function ataxiaBasher_kaiUnleashedChoke(useShieldbreak)
-  if not mnemKaiUnleashed then return nil end
-  if useShieldbreak then return nil end -- shielded target: let shatter land first
-  if not ataxiaBasher_monkKaidoReady() then return nil end
-  if (tonumber(ataxia.vitals.mp) or 9999) < 250 then return nil end -- 50-mana cost; never scrape a dry pool
+  if not mnemKaiUnleashed then return wNil("kai choke", "no Kai Unleashed boon") end
+  if useShieldbreak then return wNil("kai choke", "a shielded round: shatter lands first") end -- shielded target: let shatter land first
+  if not ataxiaBasher_monkKaidoReady() then return wNil("kai choke", "not Tekura and not Shikudo Rain form") end
+  if (tonumber(ataxia.vitals.mp) or 9999) < 250 then return wNil("kai choke", "mana %s is under 250 (the choke costs 50)", ataxia.vitals.mp) end -- 50-mana cost; never scrape a dry pool
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < 2 then return nil end
+  if n < 2 then return wNil("kai choke", "%s denizen(s) here, the line is 2", n) end
   local nowT = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp = ataxiaTemp or {}
-  if (nowT - (tonumber(ataxiaTemp.kaiUnleashedAt) or 0)) < KAI_UNLEASHED_CD then return nil end
-  if (nowT - (tonumber(ataxiaTemp.kaiChokePendingAt) or 0)) < KAI_CHOKE_RETRY then return nil end
+  if (nowT - (tonumber(ataxiaTemp.kaiUnleashedAt) or 0)) < KAI_UNLEASHED_CD then
+    return wNil("kai choke", "the burst's %d s cooldown: %.0f s left", KAI_UNLEASHED_CD, KAI_UNLEASHED_CD - (nowT - (tonumber(ataxiaTemp.kaiUnleashedAt) or 0)))
+  end
+  if (nowT - (tonumber(ataxiaTemp.kaiChokePendingAt) or 0)) < KAI_CHOKE_RETRY then
+    return wNil("kai choke", "a choke is unconfirmed, no retry for %.0f s", KAI_CHOKE_RETRY - (nowT - (tonumber(ataxiaTemp.kaiChokePendingAt) or 0)))
+  end
   ataxiaTemp.kaiChokePendingAt = nowT
   return "kai choke "..target.."; "
 end
@@ -2986,13 +3239,13 @@ end
 -- Kai Choke OUTRANKS it for a round's eq (see the call site): the 30s AoE burst
 -- is worth more than a numb refresh. Self-targeted, so shielded rounds still numb.
 function ataxiaBasher_senselessFlurryNumb()
-  if not mnemSenselessFlurry then return nil end
-  if not ataxiaBasher_monkKaidoReady() then return nil end
-  if ataxia.defences and ataxia.defences.numbness then return nil end
+  if not mnemSenselessFlurry then return wNil("numb", "no Senseless Flurry boon") end
+  if not ataxiaBasher_monkKaidoReady() then return wNil("numb", "not Tekura and not Shikudo Rain form") end
+  if ataxia.defences and ataxia.defences.numbness then return wNil("numb", "numbness is already up") end
   -- THE RECOVERY (v4.7.512): for 2-3 s after numbness fades the game refuses NUMB ("You may not
   -- numb again so soon."). A send then wastes the round's rider and arms the 5 s hold below, so
   -- the next numb came 5 s after the fade, not 2-3 (basher/016, ataxia_numbCooling).
-  if ataxia_numbCooling and ataxia_numbCooling() then return nil end
+  if ataxia_numbCooling and ataxia_numbCooling() then return wNil("numb", "numbness has just faded: the game refuses NUMB for 2-3 s") end
   -- CROWD GATE (review HIGH): while numb is up HP does not move, so EVERY HP-based
   -- safety goes blind -- the damage-rate watchdog records nothing, danger levels
   -- never trip, and the swarm escape ladder (HP-gated) stays silent -- then the
@@ -3007,10 +3260,10 @@ function ataxiaBasher_senselessFlurryNumb()
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
   local thr = (M and M.swarm and M.swarm.threshold and M.swarm.threshold()) or 3
-  if n >= thr then return nil end
-  if M and M.swarm and M.swarm.state and M.swarm.state ~= "idle" then return nil end
+  if n >= thr then return wNil("numb", "%s denizens here, the swarm line is %s: live health is worth more", n, thr) end
+  if M and M.swarm and M.swarm.state and M.swarm.state ~= "idle" then return wNil("numb", "the swarm state is %s", M.swarm.state) end
   ataxiaTemp = ataxiaTemp or {}
-  if ataxiaTemp.numbAttempted then return nil end
+  if ataxiaTemp.numbAttempted then return wNil("numb", "a numb was tried less than 5 s ago") end
   ataxiaTemp.numbAttempted = true
   tempTimer(5, [[ataxiaTemp.numbAttempted = nil]])
   return "numb; "
@@ -3050,11 +3303,11 @@ function ataxiaBasher_monkIntSpec()
 end
 
 function ataxiaBasher_monkMindCrush(useShieldbreak)
-  if useShieldbreak then return nil end
-  if not ataxiaBasher_monkIntSpec() then return nil end
+  if useShieldbreak then return wNil("mind crush", "a shielded round: shatter or rhk break the shield first") end
+  if not ataxiaBasher_monkIntSpec() then return wNil("mind crush", "not an int monk") end
   local mp, maxmp = tonumber(ataxia.vitals.mp) or 0, tonumber(ataxia.vitals.maxmp) or 0
   local floor = maxmp * (((ataxia.settings.sipping or {}).manause or 30) / 100)
-  if mp - MIND_CRUSH_MANA < floor then return nil end
+  if mp - MIND_CRUSH_MANA < floor then return wNil("mind crush", "mana %s - %s would cross the manause floor %.0f", mp, MIND_CRUSH_MANA, floor) end
   return "mind crush "..target.."; "
 end
 
@@ -3073,6 +3326,7 @@ local function shikudoBashCombo(tar, useShieldbreak)
       shikudoWarnedForm = form
       ataxiaEcho("Shikudo: don't know how to bash in '"..tostring(form).."' form.")
     end
+    wSkip("shikudo combo", "no combo or rotation for the form '%s'", tostring(form))
     return ""
   end
   shikudoWarnedForm = nil
@@ -3108,7 +3362,7 @@ end
 -- caller then swings the normal balance combo -- on a SHIELDED round (shatter / rhk break it) and
 -- when no equilibrium attack is affordable (MIND CRUSH under the mana floor), so bashing goes on.
 function ataxiaBasher_monkIntRound(tekura, useShieldbreak)
-  if useShieldbreak then return nil end
+  if useShieldbreak then return wNil("int round", "a shielded round: the normal combo breaks the shield") end
   local sp = ataxia.settings.separator
   local fix = ""
   if tekura and ataxia.vitals.stance ~= "Dragon" then fix = "drs"..sp end
@@ -3117,10 +3371,13 @@ function ataxiaBasher_monkIntRound(tekura, useShieldbreak)
   local eq = ataxiaBasher_spiritRend(false)
   eq = eq or ataxiaBasher_kaiUnleashedChoke(false)
   eq = eq or ataxiaBasher_monkMindCrush(false)
-  if not eq then return nil end
+  if not eq then return wNil("int round", "no equilibrium attack was affordable (rend, choke and mind crush all refused)") end
   if not tekura and ataxia.vitals.form ~= "Rain" then return "adopt rain form"..sp end
   return fix..eq
 end
+
+-- The Monk round's rungs in the order of the if/elseif chain in ataxiaBasher_monkBashing2.
+local MONK_LADDER = { "crushbash", "int round", "tekura combo", "shikudo combo" }
 
 function ataxiaBasher_monkBashing2()
 	local command, sp = "", ataxia.settings.separator
@@ -3130,6 +3387,13 @@ function ataxiaBasher_monkBashing2()
   -- ataxia.vitals.stance is reset to false every vitals tick, so it is a safe discriminator.
   local tekura = ataxia.vitals.stance and true or false
   local shikudo = not tekura and ataxia.vitals.form ~= nil
+  local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+  if W then
+    W.useLadder("basher.Monk", MONK_LADDER)
+    if not ataxia.settings.crushbash then W.skip("crushbash", "the crushbash setting is off") end
+    if not tekura then W.skip("tekura combo", "no Stance in charstats: not Tekura") end
+    if not shikudo then W.skip("shikudo combo", tekura and "a Tekura stance is set" or "no Form in charstats") end
+  end
 
   -- Transmute is a GAP-FILLER, not a top-up. Health sipping is server-side (CURING SIPHEALTH,
   -- default 80), so while sip balance is UP the server is already healing us -- transmuting back
@@ -3172,8 +3436,11 @@ function ataxiaBasher_monkBashing2()
       local tomute = math.floor(hpl < mpl and hpl or mpl)
       if tomute > 100 then
         command = command.."transmute "..tomute..ataxia.settings.separator
-      end
-    end
+      elseif W then W.skip("transmute", "only %s mana can be spent above the manause floor, 100 or less", tomute) end
+    elseif W then W.skip("transmute", "health is within 1 of the transmuteto line") end
+  elseif W then
+    W.skip("transmute", "%s",
+      (sharpMind or ataxia.vitals.sipbal == false) and "health is above the transmute line" or "sip balance is not down")
   end
 
   -- Monk NEVER spends rage to break a denizen shield: both specs carry a free shield breaker
@@ -3192,10 +3459,16 @@ function ataxiaBasher_monkBashing2()
 
   local intRound = (not ataxia.settings.crushbash) and (tekura or shikudo)
     and ataxiaBasher_monkIntSpec() and ataxiaBasher_monkIntRound(tekura, useShieldbreak) or nil
+  if W and not intRound and not ataxia.settings.crushbash then
+    if not (tekura or shikudo) then W.skip("int round", "no Stance or Form in charstats")
+    elseif not ataxiaBasher_monkIntSpec() then W.skip("int round", "not an int monk") end
+  end
 
   if ataxia.settings.crushbash then
+    if W then W.pick("crushbash", "the crushbash setting is on: mind crush every round") end
     command = command.."mind crush "..target.."; "
   elseif intRound then
+    if W then W.pick("int round", "an int monk: one equilibrium attack (%s), no balance combo", intRound) end
     monkWarnedNoSpec = false
     command = command..intRound
   elseif tekura then
@@ -3206,7 +3479,13 @@ function ataxiaBasher_monkBashing2()
     -- it, so the riders prepend exactly as they do for Shikudo.
     local tRend = ataxiaBasher_spiritRend(useShieldbreak)
     local tChoke = (not tRend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
-    command = command..(tRend or tChoke or ataxiaBasher_senselessFlurryNumb() or "")
+    local tRider = tRend or tChoke or ataxiaBasher_senselessFlurryNumb()
+    command = command..(tRider or "")
+    if W then
+      W.pick("tekura combo", "Tekura stance %s, %s, rider: %s", tostring(ataxia.vitals.stance),
+        useShieldbreak and "rhk breaks the shield" or "sdk ucp ucp",
+        tRend and "spirit rend" or tChoke and "kai choke" or tRider and "numb" or "none")
+    end
     command = command.."unwield all"..sp.."combo "..target..(useShieldbreak and " rhk ucp ucp; " or " sdk ucp ucp; ")
   elseif shikudo then
     monkWarnedNoSpec = false
@@ -3225,11 +3504,22 @@ function ataxiaBasher_monkBashing2()
     -- Thunderclap crowd gate in `ataxiaBasher_rwBisect`.
     local rend = ataxiaBasher_spiritRend(useShieldbreak)
     local choke = (not rend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
-    command = command..(rend or choke or ataxiaBasher_senselessFlurryNumb() or "")
-    command = command..shikudoBashCombo(target, useShieldbreak)
+    local rider = rend or choke or ataxiaBasher_senselessFlurryNumb()
+    command = command..(rider or "")
+    local kata0 = ataxia.vitals.kata
+    local combo = shikudoBashCombo(target, useShieldbreak)
+    command = command..combo
+    if W and combo ~= "" then
+      W.pick("shikudo combo", "Shikudo %s form, kata %s, %s, rider: %s", tostring(ataxia.vitals.form),
+        tostring(kata0), useShieldbreak and "shatter breaks the shield" or "the form's combo",
+        rend and "spirit rend" or choke and "kai choke" or rider and "numb" or "none")
+    end
   elseif not monkWarnedNoSpec then
     monkWarnedNoSpec = true
     ataxiaEcho("Monk: no Stance or Form in charstats -- can't tell Tekura from Shikudo, not bashing.")
+  end
+  if W and not (ataxia.settings.crushbash or intRound or tekura or shikudo) then
+    W.hold("no Stance or Form in charstats: Tekura cannot be told from Shikudo")
   end
 
 	return command   
@@ -3247,6 +3537,7 @@ function ataxiaBasher_occultistBashing()
    local command = ""   
    
    command = command..ataxiaBasher_assembleBattlerage()
+   if ataxiaWhy then ataxiaWhy.pick("warp", "the only attack of this round") end
    command = command.."warp "..target
 
    return command   
@@ -3256,15 +3547,20 @@ function ataxiaBasher_pariahBashing()
 	local command, sp = "", ataxia.settings.separator
 	local brage = ataxiaBasher_assembleBattlerage()
 	local raze = ataxiaBasher.battlerage.Pariah.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Pariah", { "trace fissure", "swarm devour", "epitaph advance" }) end
 
 	if ataxiaBasher.shielded then
 		-- Target is shielded, use raze to break it
+		if W then W.pick("trace fissure", "a denizen shield is up: fissure strips it") end
 		command = "trace fissure "..target
 	elseif ataxiaBasher.swarmDevourReady then
 		-- Swarm devour ready - unwield shield, devour, then epitaph advance
+		if W then W.skip("trace fissure", "no denizen shield up"); W.pick("swarm devour", "the swarm devour is ready (swarmDevourReady)") end
 		command = "unwield shield"..sp.."swarm devour flushings "..target..sp..brage.."epitaph advance "..target
 	else
 		-- Swarm devour on cooldown - wield shield and epitaph advance
+		if W then W.skip("trace fissure", "no denizen shield up"); W.skip("swarm devour", "the swarm devour is not ready (swarmDevourReady is false)"); W.pick("epitaph advance", "the default hit: no shield, no devour ready") end
 		command = "wield shield"..sp..brage.."epitaph advance "..target
 	end
 
@@ -3276,6 +3572,9 @@ function ataxiaBasher_paladinBashing()
 	local raze, bash, spec = "", "", ataxia.vitals.knight
 	local brage = ataxiaBasher_assembleBattlerage()
 	local braze = ataxiaBasher.battlerage.Paladin.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Paladin", { "raze (rage)", "raze", "arc", "bash" }) end
+	if W and not ataxiaBasher.shielded then W.skip("raze (rage)", "no denizen shield up"); W.skip("raze", "no denizen shield up") end
 
 	if spec == "Dual Cutting" then
 		raze = "razeslash "..target
@@ -3293,8 +3592,13 @@ function ataxiaBasher_paladinBashing()
 
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = braze..sp..bash
 		else
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("raze", "a denizen shield is up: the spec's raze strips it")
+			end
 			command = raze..sp..brage
 		end
 	else
@@ -3302,6 +3606,10 @@ function ataxiaBasher_paladinBashing()
 		-- therefore REPLACES the swing rather than riding it. The battlerage still goes --
 		-- rage is its own resource.
 		local arc = ataxiaBasher_knightArc()
+		if W then
+		  if arc ~= "" then W.pick("arc", "Indiscriminate: the arc hits every denizen here")
+		  else W.pick("bash", "the %s swing: no shield and no arc", tostring(spec)) end
+		end
 		command = brage..sp..((arc ~= "") and arc or bash)
 	end
 
@@ -3331,7 +3639,7 @@ function ataxiaBasher_psionBattlerage(sp)
     local mobhp = tonumber(((gmcp.IRE.Target.Info.hpperc or "100"):gsub("%%", ""))) or 100
     if mobhp > 0 and mobhp <= ataxiaBasher.rageConserveThreshold then
       ataxiaTemp.psionBrPending = nil
-      return ""
+      return wStr("battlerage", "the target is at %s%%, under the rage-conserve line %s%%", mobhp, ataxiaBasher.rageConserveThreshold)
     end
   end
   local nowT = (getEpoch and getEpoch()) or os.time()
@@ -3368,7 +3676,7 @@ function ataxiaBasher_psionBattlerage(sp)
       return ab.cmd.." "..target..sp
     end
   end
-  return ""
+  return wStr("battlerage", "no ability is affordable, off cooldown and opted in at %s rage", rage)
 end
 
 -- ---------------------------------------------------------------------------
@@ -3415,12 +3723,14 @@ local PSION_KEEP_HOLD = { clarity = 12, rupturesight = 4 }
 -- keeper silently OFF for the rest of the session, while a boon worth 50% sat unused. A stamp
 -- expires on its own; nothing has to remember to clear it.
 local function psionKeep(def, cmd, sp)
-  if ataxia.defences and ataxia.defences[def] then return "" end
+  if ataxia.defences and ataxia.defences[def] then return wStr(cmd, "the %s defence is up", def) end
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.psionKeepAt = ataxiaTemp.psionKeepAt or {}
   local hold = tonumber(ataxiaBasher.psionKeepHold) or PSION_KEEP_HOLD[def] or 10
   local nowT = (getEpoch and getEpoch()) or os.time()
-  if (nowT - (tonumber(ataxiaTemp.psionKeepAt[def]) or 0)) < hold then return "" end
+  if (nowT - (tonumber(ataxiaTemp.psionKeepAt[def]) or 0)) < hold then
+    return wStr(cmd, "tried %.0f s ago, the hold is %s s", nowT - (tonumber(ataxiaTemp.psionKeepAt[def]) or 0), hold)
+  end
   ataxiaTemp.psionKeepAt[def] = nowT
   return cmd .. sp
 end
@@ -3477,14 +3787,18 @@ end
 -- four-blow charge that needs re-upping more often -- so on a round where both are down it
 -- goes first, and clarity follows on the next idle equilibrium.
 function ataxiaBasher_psionEmulationKeepers(sp, eqSpent)
-  if eqSpent then return "" end
+  if eqSpent then return wStr("emulation keepers", "the round's equilibrium is already spent") end
   sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
   if psionBloodletter and not ataxiaBasher_psionRuptureUp() then
     local c = psionKeep("rupturesight", "enact rupture", sp)
     if c ~= "" then return c end
+  elseif not psionBloodletter then
+    wSkip("enact rupture", "no Bloodletter's Fury boon")
+  else
+    wSkip("enact rupture", "rupture is believed up (the game's line, %s s belief)", RUPTURE_BELIEF)
   end
   if psionRazorClarity then return psionKeep("clarity", "enact clarity", sp) end
-  return ""
+  return wStr("enact clarity", "no Razor Clarity boon")
 end
 
 -- EARTHQUAKE (v4.7.357, Mnemosyne rare boon, `psionEarthquake`):
@@ -3518,11 +3832,14 @@ end
 local UPHEAVAL_MIN_HP = 50
 
 function ataxiaBasher_psionUpheaval(sp, eqSpent)
-  if not psionEarthquake or eqSpent then return "" end
-  if (tonumber(ataxia.vitals and ataxia.vitals.hpp) or 100) < UPHEAVAL_MIN_HP then return "" end
+  if not psionEarthquake then return wStr("upheaval", "no Earthquake boon") end
+  if eqSpent then return wStr("upheaval", "the round's equilibrium is already spent") end
+  if (tonumber(ataxia.vitals and ataxia.vitals.hpp) or 100) < UPHEAVAL_MIN_HP then
+    return wStr("upheaval", "health %s%% is under %s%%: rubble on our own exits", ataxia.vitals and ataxia.vitals.hpp, UPHEAVAL_MIN_HP)
+  end
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
-  if n < (tonumber(ataxiaBasher.upheavalAt) or 2) then return "" end
+  if n < (tonumber(ataxiaBasher.upheavalAt) or 2) then return wStr("upheaval", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.upheavalAt) or 2) end
   return "enact upheaval" .. (sp or ";")
 end
 
@@ -3554,13 +3871,17 @@ end
 local FORESIGHT_CD, FORESIGHT_RETRY, FORESIGHT_INFLIGHT, FORESIGHT_MIN_HP = 30, 5, 2, 50
 
 function ataxiaBasher_psionForesight(sp)
-  if not psionProphet then return "" end
+  if not psionProphet then return wStr("foresight", "no Prophet of Creation boon") end
   ataxiaTemp = ataxiaTemp or {}
   local nowT = (getEpoch and getEpoch()) or os.time()
-  if (nowT - (tonumber(ataxiaTemp.psionForesightAt) or 0)) < FORESIGHT_CD then return "" end
-  if (nowT - (tonumber(ataxiaTemp.psionForesightTry) or 0)) < FORESIGHT_INFLIGHT then return "" end
+  if (nowT - (tonumber(ataxiaTemp.psionForesightAt) or 0)) < FORESIGHT_CD then
+    return wStr("foresight", "on its %d s cooldown: %.0f s left", FORESIGHT_CD, FORESIGHT_CD - (nowT - (tonumber(ataxiaTemp.psionForesightAt) or 0)))
+  end
+  if (nowT - (tonumber(ataxiaTemp.psionForesightTry) or 0)) < FORESIGHT_INFLIGHT then return wStr("foresight", "a cast is in flight (%d s hold)", FORESIGHT_INFLIGHT) end
   local hp = ataxiaBasher_targetHpPct and ataxiaBasher_targetHpPct()
-  if not hp or hp < FORESIGHT_MIN_HP then return "" end
+  if not hp or hp < FORESIGHT_MIN_HP then
+    return wStr("foresight", "%s", hp and ("the target is at " .. hp .. "%, under " .. FORESIGHT_MIN_HP .. "%: it could die before it swings") or "the target's health cannot be read")
+  end
   ataxiaTemp.psionForesightTry = nowT
   return "psi foresight " .. target .. (sp or ";")
 end
@@ -3598,8 +3919,20 @@ local function psionTranscendSpend(sp)
   return "psi shatter " .. target .. sp
 end
 
+-- The Psion round's rungs in order of the main attack; the riders (foresight, the free shatter, wrath,
+-- the transcend keeper, the emulation keepers, upheaval, battlerage) ride beside it and are named in the
+-- pick's reason when taken.
+local PSION_LADDER = { "pulverise", "cleave", "secondskin", "weave" }
+
+local function riderList(r)
+  return r and (#r > 0 and table.concat(r, ", ") or "none") or ""
+end
+
 function ataxiaBasher_psionBashing()
   local command, sp = "", ataxia.settings.separator
+  local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+  local riders = W and {} or nil
+  if W then W.useLadder("basher.Psion", PSION_LADDER) end
   -- NOTE: the battlerage is computed LAZILY below, after the shielded early-return
   -- (v4.7.129 review): psionBattlerage stamps cooldowns when it picks, and the
   -- shielded branch emits no battlerage -- an eager call there burned the pick's
@@ -3615,7 +3948,9 @@ function ataxiaBasher_psionBashing()
 
   -- PROPHET OF CREATION (v4.7.359): the free foresight dodge goes at the very front -- see
   -- ataxiaBasher_psionForesight.
-  command = command..ataxiaBasher_psionForesight(sp)
+  local fore = ataxiaBasher_psionForesight(sp)
+  if riders and fore ~= "" then riders[#riders + 1] = "foresight" end
+  command = command..fore
 
   -- THE FREE SHATTER GOES FIRST (v4.7.353). User: "it does need EQ and Balance to execute but
   -- costs no EQ. Just requires it." A queued chain runs back to back, so anything ahead of it that
@@ -3629,6 +3964,10 @@ function ataxiaBasher_psionBashing()
   -- can use it.
   if (tonumber(ataxiaTemp.transcendence) or 0) >= 100 and not ataxiaBasher.shielded then
     command = command..psionTranscendSpend(sp)
+    if riders then riders[#riders + 1] = psionPsiwave and "psi radiate" or "free psi shatter" end
+  elseif W then
+    W.skip("free shatter", "%s", ataxiaBasher.shielded and "a denizen shield is up: the shield comes first"
+      or ("transcendence " .. tostring(tonumber(ataxiaTemp.transcendence) or 0) .. " is under 100"))
   end
 
   -- EQ riders (equilibrium is idle while weaves spend balance -- the Kai Choke lesson):
@@ -3663,6 +4002,11 @@ function ataxiaBasher_psionBashing()
     ataxiaTemp.psionRothAt = nowT
     rothFired = true
     command = command.."enact wrath"..sp
+    if riders then riders[#riders + 1] = "enact wrath" end
+  elseif W then
+    W.skip("enact wrath", "%s", (tonumber(ataxia.vitals.hpp) or 100) >= wrathBelow
+      and ("health " .. tostring(tonumber(ataxia.vitals.hpp) or 100) .. "% is not under " .. wrathBelow .. "%")
+      or ("the " .. wrathLockout .. " s lockout: " .. string.format("%.0f", wrathLockout - (nowT - (tonumber(ataxiaTemp.psionRothAt) or 0))) .. " s left"))
   end
   -- ONE EQUILIBRIUM ACTION PER ROUND (v4.7.351, deep review). Roth, psi transcend and the two
   -- emulation keepers all spend EQUILIBRIUM, and a queued chain runs back to back -- so a second
@@ -3678,6 +4022,11 @@ function ataxiaBasher_psionBashing()
     ataxiaTemp.psionTranscendAt = nowT
     eqSpent = true
     command = command.."psi transcend"..sp
+    if riders then riders[#riders + 1] = "psi transcend" end
+  elseif W then
+    W.skip("psi transcend", "%s", eqSpent and "wrath took the round's equilibrium"
+      or (ataxia.defences and ataxia.defences.psitranscend) and "the psitranscend defence is up"
+      or "an attempt was made less than 10 s ago")
   end
   -- Boon-gated emulation keepers (v4.7.349). With the other equilibrium riders and BEFORE the
   -- shielded branch on purpose: raising a defence is not an attack, and a shield on the denizen
@@ -3688,6 +4037,7 @@ function ataxiaBasher_psionBashing()
   -- spends equilibrium must, or it collides with the keeper the way v4.7.351 fixed.
   local keep = ataxiaBasher_psionEmulationKeepers(sp, eqSpent)
   if keep ~= "" then eqSpent = true end
+  if riders and keep ~= "" then riders[#riders + 1] = "emulation keeper" end
   command = command..keep
 
   if ataxiaBasher.shielded then
@@ -3696,8 +4046,13 @@ function ataxiaBasher_psionBashing()
     -- Pulverise breaks on RAGE -- no balance -- so pair it with the damage weave in
     -- the same round; otherwise cleave (balance) is the always-available breaker.
     if ataxiaBasher.rageraze and (tonumber(ataxia.vitals.rage) or 0) >= 17 then
+      if W then W.pick("pulverise", "a denizen shield is up, rageraze is on and rage %s is 17 or more: pulverise breaks it, the weave follows; riders: %s", ataxia.vitals.rage, riderList(riders)) end
       command = command.."weave pulverise "..target..sp..weave
     else
+      if W then
+        W.skip("pulverise", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+        W.pick("cleave", "a denizen shield is up: cleave is the always-available breaker; riders: %s", riderList(riders))
+      end
       command = command.."weave cleave "..target
     end
     return command
@@ -3706,6 +4061,11 @@ function ataxiaBasher_psionBashing()
   -- Battlerage only from here down -- every remaining branch sends it, so the pick's
   -- cooldown stamp can no longer burn unsent.
   local brage = ataxiaBasher_brCommit(ataxiaBasher_psionBattlerage(sp))
+  if W then
+    W.skip("pulverise", "no denizen shield up")
+    W.skip("cleave", "no denizen shield up")
+    if brage ~= "" then riders[#riders + 1] = "battlerage" end
+  end
 
   -- NO PAID SHATTER (v4.7.356, user: "you keep using Psi shatter when we should be using
   -- weavings. Therefore, we should only use PSI Shatter when at 100 transcendence!"). The free one
@@ -3716,6 +4076,7 @@ function ataxiaBasher_psionBashing()
   -- secondskin round too (secondskin spends balance).
   local quake = ataxiaBasher_psionUpheaval(sp, eqSpent)
   if quake ~= "" then eqSpent = true end
+  if riders and quake ~= "" then riders[#riders + 1] = "upheaval" end
   command = command..quake
 
   -- Secondskin keeper: resistance to ALL damage types; it drops rarely, so spending
@@ -3726,9 +4087,15 @@ function ataxiaBasher_psionBashing()
      and not ataxiaTemp.psionSecondskinAttempted then
     ataxiaTemp.psionSecondskinAttempted = true
     tempTimer(10, [[ataxiaTemp.psionSecondskinAttempted = nil]])
+    if W then W.pick("secondskin", "the secondskin defence is down and no attempt in the last 10 s: it replaces the swing; riders: %s", riderList(riders)) end
     return command..brage.."weave secondskin"
   end
 
+  if W then
+    W.skip("secondskin", "%s", (ataxia.defences and ataxia.defences.secondskin) and "the secondskin defence is up"
+      or "an attempt was made less than 10 s ago")
+    W.pick("weave", "%s: the default swing; riders: %s", psionPanoply and "weave flurry (Panoply)" or "weave deathblow", riderList(riders))
+  end
   command = command..brage..weave
   return command
 end
@@ -3737,14 +4104,22 @@ function ataxiaBasher_priestBashing()
 	local command, sp = "", ataxia.settings.separator
 	local brage = ataxiaBasher_assembleBattlerage()
 	local raze = ataxiaBasher.battlerage.Priest.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Priest", { "raze (rage)", "smite (shield)", "smite" }) end
 	
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = raze..sp.."smite "..target
 		else
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("smite (shield)", "a denizen shield is up: smite strips it")
+			end
 			command = "smite "..target
 		end
 	else
+		if W then W.skip("raze (rage)", "no denizen shield up"); W.skip("smite (shield)", "no denizen shield up"); W.pick("smite", "the default hit: no denizen shield up") end
 		command = brage..sp.."smite "..target
 	end
 	if empathyTick and empathyTick >= 2 then
@@ -3758,6 +4133,9 @@ function ataxiaBasher_knightBashing()
 	local raze, bash, spec = "", "", ataxia.vitals.knight
 	local brage = ataxiaBasher_assembleBattlerage()
 	local braze = ataxiaBasher.battlerage[ataxiaTemp.class].raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Knight", { "raze (rage)", "raze", "arc", "bash" }) end
+	if W and not ataxiaBasher.shielded then W.skip("raze (rage)", "no denizen shield up"); W.skip("raze", "no denizen shield up") end
 
 	if spec == "Dual Cutting" then
 		raze = "razeslash "..target
@@ -3775,14 +4153,23 @@ function ataxiaBasher_knightBashing()
 
 	if ataxiaBasher.shielded then
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = braze..sp..bash
 		else
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("raze", "a denizen shield is up: the spec's raze strips it")
+			end
 			command = raze..sp..brage
 		end
 	else
 		-- ARC (Indiscriminate boon): this is the generic knight path -- Unnamable today, and
 		-- whatever else routes here later. Weaponmastery is shared, so the boon is too.
 		local arc = ataxiaBasher_knightArc()
+		if W then
+		  if arc ~= "" then W.pick("arc", "Indiscriminate: the arc hits every denizen here")
+		  else W.pick("bash", "the %s swing: no shield and no arc", tostring(spec)) end
+		end
 		command = brage..sp..((arc ~= "") and arc or bash)
 	end
 
@@ -3833,23 +4220,23 @@ end
 function ataxiaBasher_rwUruz(sp)
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.uruzAt) or 3) then return "" end
+	if n < (tonumber(ataxiaBasher.uruzAt) or 3) then return wStr("uruz", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.uruzAt) or 3) end
 	ataxiaTemp = ataxiaTemp or {}
 	local room = (gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num) or "unknown"
-	if ataxiaTemp.rwUruzRoom == room then return "" end
+	if ataxiaTemp.rwUruzRoom == room then return wStr("uruz", "already sketched in this room") end
 	ataxiaTemp.rwUruzRoom = room
 	return "sketch uruz on ground"..sp
 end
 
 function ataxiaBasher_rwSowulu(sp)
-	if not mnemHammerAndNail then return "" end
-	if ataxiaBasher.shielded then return "" end -- break the shield first
+	if not mnemHammerAndNail then return wStr("sowulu", "no Hammer and Nail boon") end
+	if ataxiaBasher.shielded then return wStr("sowulu", "a denizen shield is up: break it first") end -- break the shield first
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
-	if n < (tonumber(ataxiaBasher.sowuluAt) or 2) then return "" end
+	if n < (tonumber(ataxiaBasher.sowuluAt) or 2) then return wStr("sowulu", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.sowuluAt) or 2) end
 	ataxiaTemp = ataxiaTemp or {}
 	local room = (gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num) or "unknown"
-	if ataxiaTemp.rwSowuluRoom == room then return "" end
+	if ataxiaTemp.rwSowuluRoom == room then return wStr("sowulu", "already sketched in this room") end
 	ataxiaTemp.rwSowuluRoom = room
 	return "sketch sowulu on ground"..sp
 end
@@ -3916,7 +4303,7 @@ function ataxiaBasher_rwBattlerage(sp)
     local mobhp = tonumber(((gmcp.IRE.Target.Info.hpperc or "100"):gsub("%%", ""))) or 100
     if mobhp > 0 and mobhp <= ataxiaBasher.rageConserveThreshold then
       ataxiaTemp.rwBrPending = nil
-      return ""
+      return wStr("battlerage", "the target is at %s%%, under the rage-conserve line %s%%", mobhp, ataxiaBasher.rageConserveThreshold)
     end
   end
   local nowT = (getEpoch and getEpoch()) or os.time()
@@ -3926,7 +4313,7 @@ function ataxiaBasher_rwBattlerage(sp)
   local pend = ataxiaTemp.rwBrPending
   if pend and pend.cmd and (nowT - (tonumber(pend.at) or 0)) < 3 then return pend.cmd end
   ataxiaTemp.rwBrPending = nil
-  if getEpoch and getEpoch() < (ataxiaTemp.brGlobalReadyAt or 0) then return "" end
+  if getEpoch and getEpoch() < (ataxiaTemp.brGlobalReadyAt or 0) then return wStr("battlerage", "the shared 1 s battlerage cooldown: %.1f s left", (ataxiaTemp.brGlobalReadyAt or 0) - getEpoch()) end
 
   if ataxiaBasher.cullingBlade and not ataxiaTemp.bladeCooldown and ataxiaBasher_cullAfford(rage, 36)
      and gmcp.Room.Info.area ~= "the Fathomless Expanse of the World Tree" then
@@ -3957,7 +4344,7 @@ function ataxiaBasher_rwBattlerage(sp)
   -- without it when nothing else did. It spends only the rage above the dearest other
   -- ability's cost, so a held onslaught can still pay when it comes back. A Rage-Fuelled
   -- charge is kept for an ability that is worth more.
-  if ataxiaBasher_brFree and ataxiaBasher_brFree() then return "" end
+  if ataxiaBasher_brFree and ataxiaBasher_brFree() then return wStr("battlerage", "a rage-fuelled charge is banked: no last-resort ability") end
   for _, ab in ipairs(RW_BR) do
     if ab.lastResort and (nowT - (tonumber(ataxiaTemp.rwBrAt[ab.key]) or 0)) >= ab.cd then
       local reserve = 0
@@ -3973,7 +4360,7 @@ function ataxiaBasher_rwBattlerage(sp)
       end
     end
   end
-  return ""
+  return wStr("battlerage", "no ability is ready, ungated and affordable at %s rage", rage)
 end
 
 -- THUNDERCLAP (Mnemosyne boon, v4.7.181): "Your bisect ability now strikes a third time,
@@ -4045,8 +4432,8 @@ local function bisectTargetHp()
 end
 
 function ataxiaBasher_rwBisect()
-	if ataxiaBasher.shielded then return nil end -- break the shield first
-	if type(target) ~= "number" then return nil end
+	if ataxiaBasher.shielded then return wNil("bisect", "a denizen shield is up: break it first") end -- break the shield first
+	if type(target) ~= "number" then return wNil("bisect", "the target is not a denizen") end
 
 	-- EXECUTE FIRST (Stormcleaver). A kill outranks any amount of spread damage, so this is
 	-- checked before the crowd gate and is deliberately NOT crowd-gated itself: one denizen
@@ -4065,7 +4452,7 @@ function ataxiaBasher_rwBisect()
 		end
 	end
 
-	if not mnemThunderclap then return nil end
+	if not mnemThunderclap then return wNil("bisect", "no Thunderclap boon, and the Stormcleaver execute line is not met") end
 	local M = ataxia.mnemosyne
 	local n = (M and M._denizenCount and M._denizenCount()) or 0
 	-- FLOOR OF 2 IS A RULE, NOT A DEFAULT (user, 2026-07-31: "bisect should only be used if
@@ -4075,7 +4462,7 @@ function ataxiaBasher_rwBisect()
 	-- Same shape as `mnem swarm assess <n>`, which validates n >= 2 for the same reason.
 	-- The execute above is exempt: it is a KILL, not splash damage, so the floor's reasoning
 	-- ("nothing to splash to") simply does not apply to it.
-	if n < math.max(2, tonumber(ataxiaBasher.bisectAt) or 2) then return nil end
+	if n < math.max(2, tonumber(ataxiaBasher.bisectAt) or 2) then return wNil("bisect", "%s denizen(s) here, the line is %s", n, math.max(2, tonumber(ataxiaBasher.bisectAt) or 2)) end
 	return "bisect "..target
 end
 
@@ -4084,6 +4471,9 @@ function ataxiaBasher_runewardenBashing()
 	local raze, bash, spec = "", "", ataxia.vitals.knight
 	local brage = ataxiaBasher_rwBattlerage(sp)
 	local braze = ataxiaBasher.battlerage.Runewarden.raze
+	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+	if W then W.useLadder("basher.Runewarden", { "raze (rage)", "raze", "bisect", "arc", "bash" }) end
+	if W and not ataxiaBasher.shielded then W.skip("raze (rage)", "no denizen shield up"); W.skip("raze", "no denizen shield up") end
 	-- URUZ FIRST (user: "the first thing we should do"). Health regeneration for a crowded
 	-- room, laid ahead of everything else including the shield-break -- see rwUruz for why it
 	-- does not share sowulu's shielded skip.
@@ -4127,8 +4517,13 @@ function ataxiaBasher_runewardenBashing()
 		-- uruz rides the shielded round too: it heals US, so the target's shield is irrelevant
 		-- to it, and a crowded room whose opener is a raze is exactly when we want it down.
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
+			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = fury..uruz..braze..sp..bash
 		else
+			if W then
+			  W.skip("raze (rage)", "%s", ataxiaBasher.rageraze and ("rage " .. tostring(ataxia.vitals.rage) .. " is under 17") or "the rageraze setting is off")
+			  W.pick("raze", "a denizen shield is up: the spec's raze strips it")
+			end
 			command = fury..uruz..raze..sp..brage
 		end
 	else
@@ -4164,6 +4559,11 @@ function ataxiaBasher_runewardenBashing()
 		if spec == "Two Handed" and ataxiaBasher_twoHandSay then
 			ataxiaBasher_twoHandSay((bisect and "bisect") or ((arc ~= "") and "arc") or "normal")
 		end
+		if W then
+		  if bisect then W.pick("bisect", "%s", bisect)
+		  elseif arc ~= "" then W.pick("arc", "Indiscriminate: the arc hits every denizen here")
+		  else W.pick("bash", "the %s swing: no shield, no bisect, no arc", tostring(spec)) end
+		end
 		command = fury..uruz..sowulu..brage..sp..swing
 	end
 
@@ -4173,12 +4573,14 @@ end
 function ataxiaBasher_sentinelBashing()
    local command = ""
    if ataxiaBasher.shielded then
+      if ataxiaWhy then ataxiaWhy.pick("rivestrike", "a denizen shield is up: rivestrike strips it, the battlerage follows") end
       command = command.."rivestrike "..target..ataxia.settings.separator
    end
    
    command = command..ataxiaBasher_assembleBattlerage()
       
    if not ataxiaBasher.shielded then 
+      if ataxiaWhy then ataxiaWhy.skip("rivestrike", "no denizen shield up"); ataxiaWhy.pick("thrust", "the default hit: no denizen shield up") end
       command = command.."thrust "..target
    end
  
@@ -4235,10 +4637,12 @@ local function lightwallRippleKey()
 end
 
 function ataxiaBasher_searingLightwall(sp)
-  if not mnemSearingLight then return "" end
-  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return "" end
-  if type(target) ~= "number" then return "" end
-  if (tonumber(ataxia.vitals and ataxia.vitals.mp) or 9999) < LIGHTWALL_MANA then return "" end
+  if not mnemSearingLight then return wStr("lightwall", "no Searing Light boon") end
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return wStr("lightwall", "not in the tower") end
+  if type(target) ~= "number" then return wStr("lightwall", "the target is not a denizen") end
+  if (tonumber(ataxia.vitals and ataxia.vitals.mp) or 9999) < LIGHTWALL_MANA then
+    return wStr("lightwall", "mana %s is under %s", ataxia.vitals and ataxia.vitals.mp, LIGHTWALL_MANA)
+  end
   local M = ataxia.mnemosyne
   local MAP = M and M.map
   ataxiaTemp = ataxiaTemp or {}
@@ -4262,7 +4666,7 @@ function ataxiaBasher_searingLightwall(sp)
   if pend and (nowT - pend) < LIGHTWALL_HOLD and ataxiaTemp.lightwallDir then
     return "conjure lightwall "..ataxiaTemp.lightwallDir..sp
   end
-  if ataxiaTemp.lightwallRooms[room] then return "" end -- one per room, this ripple; never a second
+  if ataxiaTemp.lightwallRooms[room] then return wStr("lightwall", "one per room per ripple: this room is done") end -- one per room, this ripple; never a second
 
   local r = MAP and MAP.rooms and MAP.rooms[room]
   local dirs = {}
@@ -4274,7 +4678,7 @@ function ataxiaBasher_searingLightwall(sp)
   end
   table.sort(dirs)
   local dir = dirs[1]
-  if not dir then return "" end
+  if not dir then return wStr("lightwall", "no planar exit of this room is free of a refusal") end
   local short = (MAP.shortDir and MAP.shortDir(dir)) or dir
 
   ataxiaTemp.lightwallRooms[room] = true
@@ -4369,9 +4773,22 @@ function ataxiaBasher_serpentBackstabRefused()
    if ataxiaBasher_requeueNow then ataxiaBasher_requeueNow("backstab refused") end
 end
 
+-- The Serpent round's rungs in order (the lightwall and battlerage ride beside whichever is picked).
+local SERPENT_LADDER = { "backstab", "flay", "bite", "garrote" }
+
 function ataxiaBasher_serpentBashing()
    local command = ""
 	 local brage = ataxiaBasher_assembleBattlerage()
+
+   local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+   if W then
+      W.useLadder("basher.Serpent", SERPENT_LADDER)
+      if ataxiaBasher.shielded then W.skip("backstab", "a denizen shield is up: flay it first")
+      elseif not mnemAssassinsBlade then W.skip("backstab", "no Assassin's Blade boon")
+      elseif not ataxiaBasher_serpentHidden() then W.skip("backstab", "not hidden: no hiding defence and no concealment in the last %d s", SERPENT_CONCEAL_WINDOW) end
+      if not ataxiaBasher.shielded then W.skip("flay", "no denizen shield up") end
+      if not (mnemSerpentsMaw or mnemToxicologist) then W.skip("bite", "no Serpent's Maw or Toxicologist boon") end
+   end
 
    -- ASSASSIN'S BLADE (Mnemosyne boon, v4.7.393): "When hidden from sight, your backstab will
    -- resolve instantly without a need to channel." BACKSTAB (AB 1250): `BACKSTAB <target> [<venom>]`,
@@ -4388,6 +4805,7 @@ function ataxiaBasher_serpentBashing()
       local sp = ataxia.settings.separator
       local rest = ataxiaBasher_searingLightwall(sp)..brage
       if rest:sub(-#sp) == sp then rest = rest:sub(1, -#sp - 1) end -- no bare trailing separator
+      if W then W.pick("backstab", "hidden with Assassin's Blade: the backstab resolves instantly, lightwall and battlerage follow it") end
       -- THE DIRK (v4.7.394, user: "backstab needs a dirk in our hand"). `wield shield dirk` is the
       -- same command the Serpent PvP offense uses before its dirk attacks (serpent/002). (v4.7.408
       -- briefly sent `wield dirk`; user, v4.7.409: "wield shield dirk is fine".)
@@ -4405,6 +4823,7 @@ function ataxiaBasher_serpentBashing()
    if ataxiaBasher.shielded then
       local sp = ataxia.settings.separator
       command = command.."wield shield whip"..sp.."flay "..target.." shield"..sp
+      if W then W.pick("flay", "a denizen shield is up: wield the whip and flay it") end
    end
 
    command = command..brage
@@ -4429,7 +4848,9 @@ function ataxiaBasher_serpentBashing()
       if mnemSerpentsMaw or mnemToxicologist then
          local sp = ataxia.settings.separator
          command = command.."purge"..sp.."secrete camus"..sp.."bite "..target
+         if W then W.pick("bite", "a venom boon makes the venom the damage: purge, secrete camus, bite") end
       else
+         if W then W.pick("garrote", "the default swing: no shield, no hiding backstab, no venom boon") end
          command = command.."garrote "..target
       end
    end
@@ -4455,17 +4876,17 @@ end
 -- Returns the jinx command, or nil when there is no charge to spend.
 THRICE_JINX_STALE = 6
 function ataxiaBasher_shamanThriceJinx()
-  if not mnemThriceCursed then return nil end
+  if not mnemThriceCursed then return wNil("thrice jinx", "no Thrice Cursed boon") end
   ataxiaTemp = ataxiaTemp or {}
   if not ataxiaTemp.canJinx then
     ataxiaTemp.thriceJinxAt = nil
-    return nil
+    return wNil("thrice jinx", "no jinx charge to spend")
   end
   local nowT = getEpoch()
   local sent = ataxiaTemp.thriceJinxAt
   if sent and nowT - sent >= THRICE_JINX_STALE then
     ataxiaTemp.canJinx, ataxiaTemp.jinxCharge, ataxiaTemp.thriceJinxAt = false, 0, nil
-    return nil
+    return wNil("thrice jinx", "the charge was unspent %s s after the jinx was sent: back to swiftcurse", THRICE_JINX_STALE)
   end
   ataxiaTemp.thriceJinxAt = sent or nowT
   return "stand;wield shield;jinx bleed bleed "..target
@@ -4488,13 +4909,25 @@ local healhealth = tonumber(math.floor((ataxia.vitals.hp/ataxia.vitals.maxhp)*10
   -- Thrice Cursed: a swiftcurse banked a jinx charge -- spend it, then swiftcurse again. Asked only
   -- on a round that would otherwise swiftcurse, so a regeneration round does not start its clock.
   local thrice = (healhealth >= 60 and bash_type == "swiftcurse") and ataxiaBasher_shamanThriceJinx() or nil
+  local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
+  if W then
+    W.useLadder("basher.Shaman", { "regeneration", "roar", "thrice jinx", "swiftcurse", "jinx", "curse" })
+    if healhealth >= 60 then W.skip("regeneration", "health %s%% is not under 60%%", healhealth) end
+  if bash_type ~= "arius" then W.skip("roar", "the bash type is %s, not arius", tostring(bash_type)) end
+  if not thrice and (healhealth < 60 or bash_type ~= "swiftcurse") then
+      W.skip("thrice jinx", "%s", healhealth < 60 and ("health " .. healhealth .. "% is under 60%") or ("the bash type is " .. tostring(bash_type)))
+    end
+  end
 
   local atk
   if healhealth < 60 then
+    if W then W.pick("regeneration", "health %s%% is under 60%%: heal first", healhealth) end
     atk = "stand;wield shield;invoke regeneration"
   elseif bash_type == "arius" and shaman.spiritisbound("arius") then
+    if W then W.pick("roar", "the bash type is arius and arius is bound") end
     atk = "invoke roar "..target
   elseif thrice then
+    if W then W.pick("thrice jinx", "Thrice Cursed: a jinx charge is ready, spend it") end
     atk = thrice
   elseif bash_type == "swiftcurse" then
     -- No spirit-binding check: swiftcurse is used regardless of whether aelkesh is bound.
@@ -4515,19 +4948,24 @@ local healhealth = tonumber(math.floor((ataxia.vitals.hp/ataxia.vitals.maxhp)*10
       -- Paired with a TIMESTAMP so a swallowed/gagged confirm-line cannot strand the shaman
       -- unable to ever recharge again: after 3s we assume the weave was lost and retry.
       if swiftcursing and getEpoch() < (ataxiaTemp.swiftcurseSentAt or 0) + 3 then
+        if W then W.pick("swiftcurse", "a swiftcurse weave is already in flight: no second one is bought") end
         atk = "" -- weave already in flight; don't buy a second one
       else
         swiftcursing = true
         ataxiaTemp.swiftcurseSentAt = getEpoch()
+        if W then W.pick("swiftcurse", "the curse charge is %s, 1 or less: weave a new charge", tostring(curseCharge or 0)) end
         atk = "stand;wield shield;swiftcurse"
       end
     else
+      if W then W.pick("swiftcurse", "the curse charge is %s: spend it on the target", tostring(curseCharge)) end
       atk = "stand;wield shield;swiftcurse "..target.." bleed"
     end
   else
     if ataxiaTemp.canJinx then
+      if W then W.pick("jinx", "the bash type is jinx and a jinx charge is ready (canJinx)") end
       atk = "jinx bleed bleed "..target
     else
+      if W then W.pick("curse", "the bash type is curse and no jinx charge is ready") end
       atk = "curse "..target.." bleed"
     end
   end
@@ -4550,6 +4988,7 @@ function ataxiaBasher_sylvanBashing()
    local command = ""
          
    command = command..ataxiaBasher_assembleBattlerage()
+   if ataxiaWhy then ataxiaWhy.pick("synchronise shear windwhip", "the only attack of this round") end
    command = command.."synchronise shear windwhip "..target
 
    return command 
@@ -4558,12 +4997,14 @@ end
 function ataxiaBasher_wEleBashing()
    local command = ""   
    if ataxiaBasher.shielded then
+      if ataxiaWhy then ataxiaWhy.pick("manifest blade (shield)", "a denizen shield is up: blade strips it, the battlerage follows") end
       command = command.."manifest blade "..target..ataxia.settings.separator
    end
    
    command = command..ataxiaBasher_assembleBattlerage()
    
    if not ataxiaBasher.shielded then   
+      if ataxiaWhy then ataxiaWhy.skip("manifest blade (shield)", "no denizen shield up"); ataxiaWhy.pick("manifest blade", "the default hit: no denizen shield up") end
       command = command.."manifest blade "..target
    end
    
