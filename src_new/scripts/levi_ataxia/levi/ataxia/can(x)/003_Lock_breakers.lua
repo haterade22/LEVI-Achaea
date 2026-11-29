@@ -155,12 +155,30 @@ function ataxia_tryActiveCure()
 	ataxia_breakLock()
 end
 
+-- The decision log (docs/plans/decision-log.md, Stage 4a): one `lockbreak` record per choice. Called
+-- only where a lock-break was NEEDED, and never changes what the function returns or sends. Nil-safe
+-- and in pcall; builds its string only while the log records (every prompt runs this under a lock).
+local function lockWhy(action, why)
+	if not (ataxia_decision and ataxiaWhy and ataxiaWhy.on and ataxiaWhy.on()) then return end
+	pcall(function()
+		local text = type(why) == "function" and why() or why
+		ataxia_decision("lockbreak", action, text)
+	end)
+end
+
 function ataxia_lockBreak()
 	if not (ataxia_needLockBreak() or ataxia_needPreLockCure()) then return end
+	-- The 1.5 s throttle answers every prompt after a break: the break itself was recorded.
 	if attemptedLockBreak then return end
-	if ataxiaTemp.activeCureUsed then return end
+	if ataxiaTemp.activeCureUsed then
+		lockWhy("hold", "a lock needs breaking but the class active cure is on its cooldown")
+		return
+	end
 
 	if not ataxia_canActive() then
+		lockWhy("hold", function()
+			return "a lock needs breaking but the cure is blocked by " .. tostring(ataxia_activeCureBlocker() or "the class rules")
+		end)
 		-- This branch was SILENT before v4.7.275, and the whole 2026-08-19 loss turns on it:
 		-- Blademaster's blocker is WEARINESS, the Sentinel held it up for the last 19 seconds,
 		-- so the lock-break never even attempted -- while blademaster.sendAttack was
@@ -171,6 +189,9 @@ function ataxia_lockBreak()
 	end
 
 	if ataxia_activeCureHeldForEq() then
+		lockWhy("hold", function()
+			return "a lock needs breaking but " .. tostring(LOCK_BREAKERS[ataxiaTemp.class]) .. " waits for equilibrium"
+		end)
 		ataxia_lockBreakBlockedEcho()
 		return
 	end
@@ -381,6 +402,10 @@ function ataxia_breakLock()
 	end
 
 	local cmd = ataxia_activeCureCommand(class)
+	lockWhy(cmd and "break" or "hold", function()
+		if not cmd then return "no lock-breaker is defined for class " .. class end
+		return "breaking the lock with " .. cmd .. (affed("prone") and not affed("paralysis") and " (stood up first)" or "")
+	end)
 
 	-- v4.7.275: was `send(lockBreaker[ataxiaTemp.class], false)` unguarded -- an unmapped class
 	-- (or a reworded charstat) reached send(nil), which errors and takes the whole prompt handler

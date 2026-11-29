@@ -529,3 +529,7 @@ Proof before each push: `/c/Python314/python -B tools/ci_local.py` with `Ready t
 - `.claude/AGENTS.md`, "Battlerage double-call", says the autobash loop calls a class's bashing function twice per
   cycle; a grep of `bashingFuncs` in `src_new/scripts` and `src_new/triggers` finds one call site
   (`basher/001:2079`), so that entry may be stale.
+
+## Status log (newest last)
+
+- 2026-11-28, v4.7.537: Stage 4a DONE and released: the six attack aliases, `combatQueue`, `ataxia_lockBreak` and `ataxia_breakLock`. For Stage 4b, rounds not started by a key: `blademaster.retryTick` (`ataxia/010_Prompt_Running.lua:74-76`), `reboundHold.fire` (`ataxia/deffing/006_Rebound_Hold.lua:141-147`, replays the held dispatcher of every rebound-gated class); Bard (`bard/001_LeviBard.lua:271`, `:382`) and Pariah (`pariah/001_Pariah_Logic.lua:189`) dispatchers have no caller in `src_new` (UNVERIFIED: probably a key outside the repo); Alchemist, Occultist, Sylvan and Jester have no PvP offence file under `levi_scripts`. A Stage 4b dispatcher that makes its own pick replaces the alias's pick: keep the dispatcher name in its reason text.

@@ -120,6 +120,23 @@ its time span, merged in time order (`[fight]` and `[why]` prefixes), and copies
    `W.live()` is false.
 5. Add an equivalence test (same round, log on and off, same sent text) and break the wiring back.
 
+## PvP (`pvp` records, Stage 4a, built; not released)
+
+Every PvP key press and every `combatQueue()` round is one `pvp` record. No class file is touched.
+
+- The six aliases (`zz xx cc vv sr srr`, `aliases/.../15[2-7]_*`) call `ataxia_pvpPress(key)` at the top, `ataxia_pvpRoute(dispatcher, mode)`
+  before each dispatcher call and `ataxia_pvpEnd(key)` at the bottom (all three in `ataxia/003_Queueing_Related.lua`, nil-safe, in `pcall`).
+  The pick is the dispatcher; `ataxia_pvpEnd` restates it with what the send wrapper filled in: `pressed zz, class Magi, mode salve -> sent <round>`,
+  `-> dropped by <filter>`, or `-> nothing was sent and no reason was given` (plus the silent hold the importer counts). A press no branch routed
+  is a hold `zz has no route for class X (knight Y)`; an alias refusal (`sr` on a Monk with no form, `xx` on a Serpent) is a hold with its reason.
+  A pick or hold a dispatcher made itself (Stage 4b) is left alone by `ataxia_pvpEnd`.
+- `combatQueue()` opens a `pvp` frame (`press=other`: a prompt, a timer, a rend key) only when NO frame is open. Its four choices (Deliverance, the
+  cheese shield, parry, the chase step; also the Jester bomb and the Psion tree) are the pick when the frame has none, else a `TAKEN:` skip; a
+  refusal (throttle with the seconds, lock-breaker first, parry already right, no `dir_left`) is a skip with its reason.
+- The lock-breakers (`can(x)/003`: `ataxia_lockBreak`, `ataxia_breakLock`) make one-line `lockbreak` records: the break (pick `break`), or a hold with
+  its blocker, the cooldown or the equilibrium wait. No lock needed, or the 1.5 s throttle, records nothing.
+- Tests: `src_new/tests/test_decision_log_stage4a.lua` (real alias bodies, real `combatQueue`, real wrapper; log on, off and not loaded send the same lines).
+
 ## Open
 
 Live checks still to do: the tab's width and colours, `HELP WHY`. Stage 2+ (the danger reason, `assembleAttack`, the

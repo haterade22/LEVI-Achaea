@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-11-28 - v4.7.537: Decision log, stage 4a: PvP attack keys
+
+**What.** The decision log now covers PvP. Every press of zz, xx, cc, vv, sr and srr gives one record, "pressed zz, class Magi, mode salve -> sent ..." or "-> nothing was sent and no reason was given" (which finds a dispatcher that returns in silence). An alias that refuses (sr on a Monk with no form, a class with no route) records its reason. `combatQueue` records Deliverance, the cheese shield, parry and the chase step with their reasons, and opens its own `pvp` frame for prompt and timer rounds. The lock-breakers record the break, or the blocker, cooldown or equilibrium wait. A send-wrapper drop in a PvP round is now recorded (Stage 1 deviation 10 is closed for PvP).
+
+**Why.** User, 2026-11-28: the log must cover bashing, the tower and PvP, "so that we can improve it". PvP has no shared send point, so the six attack aliases and `combatQueue` are the places every class passes.
+
+**How.** New `ataxia_pvpPress`, `ataxia_pvpRoute`, `ataxia_pvpRefuse` and `ataxia_pvpEnd` in `ataxia/003_Queueing_Related.lua`; one press line, one route line per dispatcher call and one end line in aliases 152-157; `lockWhy` in `can(x)/003_Lock_breakers.lua`. No class file changed. Recording never changes a send or a return value: `src_new/tests/test_decision_log_stage4a.lua` sends the same lines with the log on, off and not loaded. Not covered: a dispatcher that sends from a timer after the alias returned (its send is unframed). Stage 4b (the reasons inside each class) remains; its entry points are listed in `docs/plans/decision-log.md`.
+
+---
+
 ## 2026-11-28 - v4.7.536: Elemental surge stops when no ashbeast is summoned
 
 **What.** A new trigger (`magi_offense_tracking/028`, exact line `I'm sorry, I don't know what "elemental" does.`) stamps `ataxiaTemp.elementalSurgeRefusedAt` and echoes once. While it is stamped, the Magi round skips the Aspect of Kkractle rung (decision log: "the game refused ELEMENTAL: no ashbeast summoned") and falls through to tower stormhammer, stormhammer or horripilation. The stamp ends at a run start/end (`M.clearBoonFlags`), a reload (session state), or when an ashbeast is in `ataxia.denizensHere`. There is no manual command.

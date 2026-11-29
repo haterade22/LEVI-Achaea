@@ -14,8 +14,118 @@ attributes:
 packageName: ''
 ]]--
 
+-- ---------------------------------------------------------------------------
+-- THE DECISION LOG, PvP (docs/plans/decision-log.md, Stage 4a). Every PvP key press and every
+-- combatQueue() round is one `pvp` record: "pressed zz (class Magi, dispatcher
+-- magi.offense.dispatch) -> sent <round>", or "nothing was sent and no reason was given" (the
+-- send wrapper, misc_scripts/031, fills sent / dropped). The six attack aliases call these
+-- three; combatQueue calls the local helpers below.
+-- THE INVARIANT: none of this changes a return value, a send or a state of the round. Each
+-- entry is nil-safe (the log may not be loaded or may be off) and runs in pcall.
+-- ---------------------------------------------------------------------------
+local pvpState = { key = nil, routed = false, route = nil, routeWhy = nil }
+
+local function pvpClass()
+	return (gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class) or "?"
+end
+
+local function pvpLive()
+	return ataxiaWhy ~= nil and ataxiaWhy.live ~= nil and ataxiaWhy.live() == true
+end
+
+-- A key press: open the frame. `key` is the alias (zz, xx, cc, vv, sr, srr).
+function ataxia_pvpPress(key)
+	pvpState.key, pvpState.routed, pvpState.route = key, false, nil
+	if not (ataxiaWhy and ataxiaWhy.open) then return end
+	pcall(ataxiaWhy.open, "pvp", { press = key })
+end
+
+-- The alias chose a dispatcher for this class (`detail`: the mode it set, if any). The pick names the
+-- dispatcher; ataxia_pvpEnd restates it with the outcome once the dispatcher has returned.
+function ataxia_pvpRoute(dispatcher, detail)
+	pvpState.routed = true
+	if not pvpLive() then return end
+	pcall(function()
+		pvpState.route = dispatcher
+		pvpState.routeWhy = string.format("pressed %s, class %s%s", tostring(pvpState.key or "?"), pvpClass(),
+			detail and (", " .. detail) or "")
+		ataxiaWhy.pick(dispatcher, "%s", pvpState.routeWhy)
+	end)
+end
+
+-- The alias refused with a reason of its own (no route for this form, ...).
+function ataxia_pvpRefuse(why)
+	pvpState.routed = true
+	pvpState.route = nil
+	if not pvpLive() then return end
+	pcall(function() ataxiaWhy.hold("%s", why) end)
+end
+
+-- The end of an alias, after the dispatcher returned. If no branch routed the press, say why nothing
+-- will happen. If one did, the pick says what the send wrapper filled in: "-> sent <round>" or
+-- "-> nothing was sent and no reason was given" (a dispatcher that returned in silence). A dispatcher
+-- that has already chosen its own pick or hold (Stage 4b) is left alone.
+function ataxia_pvpEnd(key)
+	if pvpState.key ~= key or not pvpLive() then return end
+	pcall(function()
+		local w = ataxiaWhy.state and ataxiaWhy.state()
+		local f = w and w.frames and w.frames.pvp
+		if not f then return end
+		if not pvpState.routed then
+			local knight = ataxia and ataxia.vitals and ataxia.vitals.knight
+			ataxiaWhy.hold("%s has no route for class %s%s", key, pvpClass(),
+				knight and (" (knight " .. tostring(knight) .. ")") or "")
+			return
+		end
+		local route = pvpState.route
+		if not route or f.pick ~= route then return end
+		local out
+		if f.sent then
+			out = "sent " .. string.sub(tostring(f.sent), 1, 160)
+		elseif f.dropped then
+			out = "dropped by " .. tostring(f.droppedBy)
+		elseif f.hold then
+			out = "held: " .. tostring(f.hold)
+		else
+			out = "nothing was sent and no reason was given"
+			ataxiaWhy.hold("%s: the dispatcher %s returned and %s", key, route, out)
+		end
+		ataxiaWhy.pick(route, "%s -> %s", tostring(pvpState.routeWhy), out)
+	end)
+end
+
+-- combatQueue(): a round with no frame open (a prompt, a timer, a rend key) opens its own `pvp` frame.
+local function queueFrame()
+	if not (ataxiaWhy and ataxiaWhy.live and ataxiaWhy.open and ataxiaWhy.on) then return end
+	pcall(function()
+		if ataxiaWhy.on() and not ataxiaWhy.live() then
+			pvpState.key, pvpState.routed, pvpState.route = nil, false, nil
+			ataxiaWhy.open("pvp", { press = "other" })
+		end
+	end)
+end
+
+-- One of combatQueue's own choices. A choice taken becomes the frame's pick when it has none, and
+-- a `TAKEN:` skip when the alias already named the dispatcher (a frame has ONE pick).
+local function queueWhy(name, taken, why, ...)
+	if not pvpLive() then return end
+	local args = { ... }
+	local n = select("#", ...)
+	pcall(function()
+		if taken then
+			local w = ataxiaWhy.state and ataxiaWhy.state()
+			local f = w and w.frames and w.frames.pvp
+			if f and not f.pick then ataxiaWhy.pick(name, why, unpack(args, 1, n)) return end
+			ataxiaWhy.skip(name, "TAKEN: " .. why, unpack(args, 1, n))
+		else
+			ataxiaWhy.skip(name, why, unpack(args, 1, n))
+		end
+	end)
+end
+
 function combatQueue()
 	local sp = ataxia.settings.separator
+	queueFrame()
 
   local t = "g body"..sp.."g gold"..sp.."stand"..sp
   
@@ -25,12 +135,14 @@ function combatQueue()
       if ataxia_partyCallAllowed(target) then send("pt "..target.. ": Has Deliverance - DO NOT HIT - Need NEW Target") end
       if ataxia_partyCallAllowed(target) then send("pt "..target.. ": Has Deliverance - DO NOT HIT - Need NEW Target") end
     end
+  queueWhy("deliverance", true, "the target has Deliverance: cq all, a new target is picked")
   send("cq all")
   ataxiaEcho("TARGET HAS DELIVERANCE - PICKING NEW TARGET")
   expandAlias("nt")
   end
   --Jester Bomb
   if havebomb == true then
+    queueWhy("bomb", true, "a Jester bomb is held: cq all, put the bombs in the pack")
     send("cq all;put bomb in pack;put bomb in pack;put bomb in pack;put bomb in pack")
   end
   
@@ -51,6 +163,8 @@ function combatQueue()
     -- The throttle is tested first and is not stamped, so the shield goes on a later dispatch.
     if (not ataxiaTemp.cheeseAt or (now - ataxiaTemp.cheeseAt) >= 4) and not ataxia_shieldWaitsForLockBreak() then
       ataxiaTemp.cheeseAt = now
+      queueWhy("cheese", true, "a cheese flag is up (jester %s, aeon %s, riftlock %s, latency %s): cq all, then the shield",
+        tostring(jestercheese == true), tostring(myaeon == true), tostring(preventriftlock == true), tostring(stoplatency == true))
       ataxiaEcho("CLASS CHEESE INCOMMING")
       if gmcp.Char.Status.class == "Magi" then
         send("cq all;cast reflection at me")
@@ -59,10 +173,17 @@ function combatQueue()
       else
         send("cq all;touch shield")
       end
+    elseif pvpLive() then
+      if ataxiaTemp.cheeseAt and (now - ataxiaTemp.cheeseAt) < 4 then
+        queueWhy("cheese", false, "a cheese flag is up but the shield went %d s ago (one per 4 s)", now - ataxiaTemp.cheeseAt)
+      else
+        queueWhy("cheese", false, "a cheese flag is up but a due lock-breaker goes first")
+      end
     end
   end
  if gmcp.Char.Status.class == "Psion" then 
  if affed("asthma") and (affed("slickness") or affed("bloodfire")) and affed("anorexia") and affed("paralysis") and affed("impatience") or affed("sandfever") then
+  queueWhy("psiTree", true, "the Psion lock shows: cq all, then touch tree")
   send(mnemRimewrought and "cq all" or "cq all;psi manipulate touch tree") -- tattoo inert: v4.7.333
  end
  end
@@ -71,13 +192,22 @@ function combatQueue()
    
 	if ataxia.settings and ataxia.settings.use and ataxia.settings.use.parry and ataxia.parry ~= "manual" then
 		if ataxia.parrying.shouldparry ~= ataxia.parrying.limb then
+			queueWhy("parry", true, "parry %s (the parried limb is %s)", tostring(ataxia.parrying.shouldparry), tostring(ataxia.parrying.limb))
 			t = t.." " ..sp.." parry " ..ataxia.parrying.shouldparry..sp
+		else
+			queueWhy("parry", false, "already parrying %s", tostring(ataxia.parrying.limb))
 		end
+	elseif pvpLive() and ataxia.settings and ataxia.settings.use and ataxia.settings.use.parry then
+		queueWhy("parry", false, "parry is on manual")
 	end
 
 	-- A nil dir_left passes every test below and throws at the concatenation, and the round is lost.
 	-- With no direction there is no chase piece: the round goes out without one.
+	if tChaseTimer and not targetIshere and not dir_left then
+		queueWhy("chase", false, "the target left but dir_left is unknown: no chase step")
+	end
 	if tChaseTimer and not targetIshere and dir_left then
+		queueWhy("chase", true, "the target left (%s): the round carries the chase step", tostring(dir_left))
       if dir_left ~= "fly" and dir_left ~= "ether" and dir_left ~= "forcefly" then
 			t = t..dir_left..sp
 		elseif dir_left == "forcefly" and not affed("tension") then
