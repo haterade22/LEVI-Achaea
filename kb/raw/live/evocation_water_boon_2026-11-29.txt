@@ -1,0 +1,14 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-29. The Evocation of Water boon text and the AB entry for Flood. Verbatim. NO flood cast line and NO Water proc line is captured.
+
+Evocation of Water:           Your elementalism flood ability now deals cold damage to all denizens in your location and afflicts them with clumsiness for 5 seconds. This can only occur once every 30 seconds.
+
+Flood (Elementalism)  ABADMIN ID: 726         Known: Yes
+------------------------------------------------------------
+Syntax:            CAST FLOOD
+Required Channels: water
+
+Works on/against:  Room
+Cooldown:          4.00 seconds of equilibrium
+Resource:          250 mana
+Details:
+Channel the power of elemental water to flood the room you stand in.

@@ -15,6 +15,10 @@ local QUAKE_FILE, FORT_FILE = LEV .. "magi_offense_tracking/021_Quake_Cast.lua",
 local QUAKE_LINE = "Calling upon Garash, you summon a quake to sunder the ground beneath your feet."
 local PROC_FILE = LEV .. "magi_offense_tracking/027_Evocation_Earth_Proc.lua"
 local PROC_LINE = "Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you."
+local WPROC_FILE = LEV .. "magi_offense_tracking/029_Evocation_Water_Proc.lua"
+local FCAST_FILE = LEV .. "magi_offense_tracking/030_Flood_Cast.lua"
+local WPROC_LINE = "Elemental Water manifests in a rushing flood of Lisaera's wrath, chilling all around you."
+local FCAST_LINE = "[System]: Running queued eqbal command: FREESTAND STAND;;CAST FLOOD"
 local SIM_LINE = "You forge a channel through to the elemental skein of the universe."
 
 local clock = 1000000
@@ -49,7 +53,7 @@ end
 local function has(s, part) return s:find(part, 1, true) ~= nil end
 local function world(n)
   clock = 1000000
-  mnemEvocationEarth, mnemMasterOfFour, mnemEvocationFire = true, true, false
+  mnemEvocationEarth, mnemMasterOfFour, mnemEvocationFire, mnemEvocationWater = true, true, false, false
   mnemWintersHeart, magiKkractle = false, false
   denizens = n
   ataxiaBasher = { shielded = false }
@@ -113,6 +117,100 @@ describe("Evocation of Earth: quake", function()
   it("the real line fires only the quake pattern", function()
     expect(TL.anyMatches(TL.patterns(QUAKE_FILE), SIM_LINE)).toBe(false)
     expect(TL.anyMatches(TL.patterns(QUAKE_FILE), "The water flooding the location rapidly drains away into the cracks in the ground.")).toBe(false)
+  end)
+end)
+
+describe("Evocation of Water: flood (cast and proc lines INFERRED)", function()
+  local function flood() return ataxiaBasher_magiFlood(";") end
+  it("no boon, one denizen, shield -> none; two -> cast flood", function()
+    world(2)
+    expect(flood()).toBe("")
+    world(1); mnemEvocationWater = true
+    expect(flood()).toBe("")
+    world(3); mnemEvocationWater = true; ataxiaBasher.shielded = true
+    expect(flood()).toBe("")
+    world(2); mnemEvocationWater = true; mnemEvocationEarth, mnemMasterOfFour = false, false
+    expect(flood()).toBe("cast flood;")
+    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast flood")
+  end)
+  it("the crowd line is ataxiaBasher.floodAt", function()
+    world(2); mnemEvocationWater = true; ataxiaBasher.floodAt = 3
+    expect(flood()).toBe("")
+    denizens = 3
+    expect(flood()).toBe("cast flood;")
+  end)
+  it("proc clock: 10 s ago -> none, 31 s ago -> flood (real trigger 029)", function()
+    world(2); mnemEvocationWater = true
+    expect(deliver(WPROC_FILE, WPROC_LINE)).toBe(true)
+    expect(ataxiaTemp.evocationWaterAt).toBe(clock)
+    clock = clock + 10
+    expect(flood()).toBe("")
+    clock = clock + 21
+    expect(flood()).toBe("cast flood;")
+  end)
+  it("no-proc hold: cast after the last proc, no proc -> none for 10 s", function()
+    world(2); mnemEvocationWater = true
+    deliver(WPROC_FILE, WPROC_LINE)
+    clock = clock + 31
+    expect(flood()).toBe("cast flood;")
+    deliver(FCAST_FILE, FCAST_LINE)
+    expect(ataxiaTemp.floodCastAt).toBe(clock)
+    clock = clock + 5
+    expect(flood()).toBe("")
+  end)
+  it("no proc after a seen cast: hold to 30 s after the first pick, then a new attempt", function()
+    world(2); mnemEvocationWater = true
+    expect(flood()).toBe("cast flood;")      -- first pick at t=0
+    clock = clock + 1
+    deliver(FCAST_FILE, FCAST_LINE)          -- cast line at t=1, no proc follows
+    clock = clock + 10                       -- t=11: past the 10 s hold
+    expect(flood()).toBe("")
+    clock = clock + 18                       -- t=29
+    expect(flood()).toBe("")
+    clock = clock + 2                        -- t=31
+    expect(flood()).toBe("cast flood;")
+  end)
+  it("BACKSTOP: no line at all -> casts within 8 s, refuses after, new attempt after 30 s", function()
+    world(2); mnemEvocationWater = true
+    expect(flood()).toBe("cast flood;")
+    expect(ataxiaTemp.floodFirstPickAt).toBe(clock)
+    clock = clock + 8
+    expect(flood()).toBe("cast flood;")      -- the rebuilt round still carries the cast
+    clock = clock + 1
+    expect(flood()).toBe("")
+    expect(ataxiaTemp.floodFirstPickAt).toBe(clock - 9)
+    clock = clock + 20                       -- t=29
+    expect(flood()).toBe("")
+    clock = clock + 1                        -- t=30
+    expect(flood()).toBe("cast flood;")
+    expect(ataxiaTemp.floodFirstPickAt).toBe(clock)
+  end)
+  it("BACKSTOP stays out of the way when the proc line arrives", function()
+    world(2); mnemEvocationWater = true
+    flood()
+    clock = clock + 2
+    deliver(WPROC_FILE, WPROC_LINE)
+    clock = clock + 30                       -- t=32: 30 s after the proc
+    expect(flood()).toBe("cast flood;")
+    clock = clock + 9
+    expect(flood()).toBe("")                 -- the new attempt has no line yet after 8 s
+  end)
+  it("ladder: flood after quake is refused, before the kite and deepfreeze", function()
+    world(3); mnemEvocationWater = true; mnemWintersHeart = true; mnemMasterOfFour = false
+    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
+    ataxiaTemp.evocationEarthAt = clock
+    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast flood")
+    ataxiaTemp.evocationWaterAt = clock
+    expect(has(ataxiaBasher_magiBashing(), "flood")).toBe(false)
+    expect(has(ataxiaBasher_magiBashing(), "deepfreeze")).toBe(true)
+  end)
+  it("the real trigger patterns match their lines and nothing else", function()
+    expect(TL.anyMatches(TL.patterns(WPROC_FILE), WPROC_LINE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(WPROC_FILE), PROC_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(PROC_FILE), WPROC_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(FCAST_FILE), FCAST_LINE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(FCAST_FILE), "[System]: Running queued eqbal command: CAST QUAKE")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(FCAST_FILE), "[System]: Running queued eqbal command: LVMOVE N")).toBe(false)
   end)
 end)
 

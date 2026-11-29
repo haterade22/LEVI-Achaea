@@ -54,9 +54,9 @@ describe("Shaman breach + soulrend burst", function()
     expect(shamanOffense.buildAttack()).toBe(BURST)
   end)
 
-  it("fires at the pressure (group strategy) slot when the mode is not group", function()
+  it("fires at the group strategy's step 1 when the mode is not group (a doll-held soulrend beats swiftcurse)", function()
     reset({ strategy = "group", mode = "lock" })
-    curseCharge = nil -- the group slot is reached only when neither swiftcurse branch took the round
+    curseCharge = 5 -- a priority invoke (soulrend with a doll) goes before swiftcurse (2026-11-29)
     expect(shamanOffense.buildAttack()).toBe(BURST)
   end)
 

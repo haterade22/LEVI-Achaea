@@ -79,7 +79,7 @@ curse:
   balance: eq (~2.2s)
   effect: "Apply one curse + optional invoke bonus action; charges jinx for next balance"
   syntax: "curse <target> <curse> [invoke <ability>]"
-  notes: "PRIMARY delivery. Only a regular curse charges jinx (swiftcurse does not). (028:760)"
+  notes: "PRIMARY delivery. Only a regular curse charges jinx (swiftcurse does not). In group mode it goes first only with a priority invoke (see Group strategy order)"
 
 swiftcurse:
   skill: Curses
@@ -93,7 +93,7 @@ jinx:
   balance: "BALANCE, 2.30s (wiki: '2.30 seconds of balance'; the Aldar Diadem does not change it)"
   effect: "Deliver TWO curses in one balance (on different cure paths)"
   syntax: "jinx <curse1> <curse2> <target>"
-  notes: "Gated by ataxiaTemp.canJinx, charged only by a prior regular curse (028:747, 811)"
+  notes: "Gated by ataxiaTemp.canJinx (set by trigger jinx/001_Can_Jinx, cleared on the cast line by jinx/002_Can't_Jinx), charged only by a prior regular curse"
 
 # Curseward counter
 breach:
@@ -110,7 +110,7 @@ BASE 1.00 s (kb/classes/shaman.md); ours is BASE x ataxia_eqFactor (about 0.85 s
 - **Window:** target has manaleech + asthma (asthma stops smoking, so manaleech stays). Paralysis is a bonus (blocks tree), not required: it was not up at any of Zax's five rends. The tip says two rends fit between their eats, about 10 fashions each (the maintainer: manaleech gives 10, two between eats = 20).
 - **Fashions per rend** in the log: 13 at target mana 60-61% and 59%, 10 at 73-75%. Lower target mana gives more.
 - **Manual tactic (not coded):** watch their mana near 86% (about 1% above their mana-sip threshold) and slam breach soulrends. The target's mana comes only from VODUN STATUS.
-- **Code:** `shamanOffense.canBreachRend()` (028:599) gates it: maligus bound, not group mode, doll on this target, manaleech + asthma. Called before the normal curse + invoke at the group-strategy slot (028:774), the lock slot (028:849) and the bleed slot (028:919). Curseward (plain `curse <t> breach`) and a charged jinx still come first. Test: `src_new/tests/test_shaman_breach_rend.lua`.
+- **Code:** `shamanOffense.canBreachRend()` (028:857) gates it: maligus bound, a doll on this target (`holdsDollOfTarget`, 028:853: never in group mode), manaleech + asthma. Called at the group strategy's step 1 when the priority invoke is soulrend (028:1068; reached only when the mode is not group), and before the normal curse + invoke at the lock slot (028:1185) and the bleed slot (028:1266). Curseward (plain `curse <t> breach`) and a charged jinx still come first. Test: `src_new/tests/test_shaman_breach_rend.lua`.
 - **Not confirmed live:** the server accepting it for us, our balance, our fashion counts. Record them from the 007_Soulrend echo.
 
 ## Modes
@@ -118,7 +118,7 @@ Offense is mode-driven; `setMode` selects, `computeStrategy` derives the strateg
 
 | Mode | Alias | Purpose |
 |------|-------|---------|
-| group | `shgroup` | Reactive gap-filling for group truelock (swiftcurse-first, speed) |
+| group | `shgroup` | Reactive gap-filling for group truelock (swiftcurse-first, except a ready priority invoke: see Group strategy order) |
 | lock | `shlock` | Solo lock progression with invoke support (curse→jinx→swift cycle) |
 | bleed | `shbleed` | Haemophilia-first lock, teraile passive bleed + aggressive bloodlet |
 | damage | `shdmg` | Pure haemophilia/bleed damage pressure |
@@ -126,14 +126,24 @@ Offense is mode-driven; `setMode` selects, `computeStrategy` derives the strateg
 
 Utility aliases: `shstatus` (status), `shreset` (reset to group), `shspirits` (spirit-binding guide) (028:1211-1268).
 
+### Group strategy order (the maintainer's rule, 2026-11-29)
+`buildAttack`, `strategy == "group"` (028:1048). Before this, swiftcurse (charge > 1) and the bare recharge (charge <= 1) took every round with a numeric `curseCharge`, so group mode sent no invoke and never charged jinx.
+1. **Regular curse + priority invoke** (028:1063) when `selectPriorityInvoke` (028:942) returns one: soulrend only with a doll of this target (`holdsDollOfTarget`; never in group mode, which fashions no doll), else coagulation when `coagulationReady` (028:870). Bloodlet never counts. A ready coagulation is not hidden by a doll-less soulrend (`selectInvoke` still puts soulrend first for the other strategies). The curse charges jinx.
+2. **Jinx** when charged and a partner curse exists (028:1078). Above swiftcurse, so the charge step 1 built is spent at once; a charge left over from lock mode is also spent first now (before, swiftcurse went first).
+3. **Swiftcurse** while `curseCharge > 1` (028:1086).
+4. **Bare swiftcurse** recharge at `curseCharge <= 1` (028:1094).
+5. **Regular curse + `selectInvoke`** only when `curseCharge` is nil (028:1101), as before.
+
+No repeat: the jinx's cast line clears its charge, and step 1 returns only when coagulation's cooldown flag (`ataxiaTemp.coagulate`, triggers shaman/006 and 007) clears. Tests: `src_new/tests/test_shaman_group_invoke.lua`; records in `src_new/tests/test_decision_log_stage4b_apo_sham_dw.lua`. Not seen live.
+
 ## Invoke Abilities (bonus action on a curse)
-Selected by `selectInvoke` priority; each requires a bound combat spirit (028:599-650).
+Selected by `selectInvoke` priority (028:883); the group strategy uses `selectPriorityInvoke` (028:942) instead (see Group strategy order). Each requires a bound combat spirit.
 ```yaml
 bloodlet:    { spirit: teraile, effect: "haemophilia + start bleeding",  syntax: "invoke bloodlet <target>" }
 coagulation: { spirit: aspar,   effect: "convert bleed into an affliction (the game accepted it at bleed 120, Mystor's log 2026-10-11; our offense gates on 200)", syntax: "invoke coagulation <aff>" }
 relapse:     { spirit: syvis,   effect: "force aff to relapse after cure (paralysis is #1 target; skipped vs tree)", syntax: "invoke relapse <aff>" }
 soulscourge: { spirit: marak,   effect: "mana damage", syntax: "invoke soulscourge" }
-soulrend:    { spirit: maligus, effect: "adds doll FASHIONS (not mana damage; ABADMIN #1932, kb/raw/abadmin/spiritlore_maligus_1932.txt; our trigger 007_Soulrend counts them). Modifiers manaleech > confusion > shyness > paranoia > dementia; a masked modifier is 33% weaker except manaleech; the rend happens before the curse aff lands. Gated here on manaleech/confusion/shyness/paranoia/dementia", syntax: "invoke soulrend" }
+soulrend:    { spirit: maligus, effect: "adds doll FASHIONS (not mana damage; ABADMIN #1932, kb/raw/abadmin/spiritlore_maligus_1932.txt; our trigger 007_Soulrend counts them). Modifiers manaleech > confusion > shyness > paranoia > dementia; a masked modifier is 33% weaker except manaleech; the rend happens before the curse aff lands. Gated here on manaleech/confusion/shyness/paranoia/dementia. NO cooldown flag: the ABADMIN 'Cooldown: 2.00 seconds of balance' is its balance cost, so canSoulrend is true every round its gate is met. Works through the doll link (our 007_Soulrend line: 'Focusing upon the link between your doll and ...'). UNCONFIRMED: whether the game accepts a curse + soulrend when we hold no doll of the target (group mode fashions none)", syntax: "invoke soulrend" }
 ```
 
 ## Spiritlore — Required Combat Spirit Profile

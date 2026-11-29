@@ -22,9 +22,10 @@ packageName: ''
 --   0.02 s              "Drawing a shadow from a bone phylactery, Akri raises ... and plunges the blade ...":
 --                       2,845 raw, all we had left, about 33% of the 8,741 that last read Full.
 -- The same strike killed Antoninus (row 6790), failed on him just after his starburst (row 6814), and killed
--- Tabethys on 2026-10-27. .claude/classes/depthswalker.md calls it MUTILATE, a kill below 40% health. The wiki
--- says only "significant" damage, so the 40% is an INFERENCE. The wiki also says the victim must be in their
--- location, so leaving the room is a possible exit. No log shows that exit tried.
+-- Tabethys on 2026-10-27. It is MUTILATE: AB MUTILATE (kb/raw/abadmin/shadowmancy_mutilate_2400.txt) says
+-- "significant health and mana damage", no kill threshold; it kills when its damage is enough, and its size is
+-- not measured. The record also says the victim must be in the room, so leaving the room is a possible exit.
+-- No log shows that exit tried.
 --
 -- Trigger determine_class/031 feeds this. ataxia_promptLocks (can(x)/003) shows the label.
 

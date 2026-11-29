@@ -148,7 +148,7 @@ how_to_apply:
 
 ### Shadow Resource
 ```yaml
-description: "Critical resource for executes and damage"
+description: "Critical resource for Mutilate and for the full degeneration capstone"
 
 how_to_claim:
   - "Stack leach afflictions: parasite → healthleech → manaleech"
@@ -160,7 +160,7 @@ trigger_pattern: "^You claim the shadow of (\\w+), storing it within your phylac
 trigger_message: "You claim the shadow of <target>, storing it within your phylactery."
 
 usage:
-  - "Required for Mutilate execute"
+  - "Required for Mutilate (a health and mana damage attack that consumes the shadow, AB MUTILATE)"
   - "Enhances damage (degeneration capstone HALVED without shadow)"
 
 global_variable: "haveshadow -- set by trigger 478 (isTargeted-gated since v4.7.372), cleared by mutilate (488), login, target death (401) and any target change in dispatch (v4.7.372; it used to survive a kill or switch, so the next target skipped its shadow phase and could be mutilated with no shadow)"
@@ -240,7 +240,7 @@ phases:
     instill: degeneration
     venom: curare
     chrono: assert
-    notes: "Full capstone damage with shadow"
+    notes: "Full capstone damage with shadow. At health 40% or less, Mutilate (consumes the shadow), unless Dictate is possible (Kill Routes priority: Dictate > Mutilate > Cull)"
 
 venom_strategy: |
   - Default: curare for paralysis pressure
@@ -305,8 +305,7 @@ depthswalker.config = {
     highConfidence = 0.7,            -- for truelock detection
     scytheId = "scythe20431",        -- weapon ID
     cullHealthThreshold = 35,        -- HP% for cull
-    mutilateHealthThreshold = 40,    -- HP% for mutilate
-    mutilateManaThreshold = 30,      -- MP% for mutilate
+    mutilateHealthThreshold = 40,    -- HP% for mutilate (with a shadow; no mana condition since 2026-11-29)
     debugEcho = false,               -- show debug info
 }
 
@@ -316,7 +315,7 @@ depthswalker.DW_AFFS = {
 }
 ```
 
-**Artefacts and the kill numbers (2026-11-13).** MUTILATE (40% health and 30% mana) is a game execute, so no artefact moves it. CULL (35%) is a damage attack ("deals high damage but is somewhat slow", WIKI); its 35 came with the first script (c0568335, 2026-02-02) with no log, so it counts no artefact. Our Stygian pendant can move it, and the Logosian Gauntlets (+3 STR) can if scythe damage scales with strength (not confirmed). `docs/my-artefacts.md`, "The damage-kill thresholds".
+**Artefacts and the kill numbers (2026-11-13; Mutilate corrected 2026-11-29).** MUTILATE is not an execute: AB MUTILATE (`kb/raw/abadmin/shadowmancy_mutilate_2400.txt`, ABADMIN) says it shreds a held shadow "causing significant health and mana damage", consumes the shadow, and needs the target in the room. It kills only when that damage is enough (its death line "...the mutilated shadow of <name> dissipates as its owner is ripped from life.": Akri's in `kb/raw/logs/ours/2026-10-27_112717_Tabethys.log:7284`, Silver Sentry Vrox's in `2026-11-03_102828_Harkon.log:1333`); the size of the damage is not measured. Our offense (`depthswalker/015`, `needMutilate`) fires it with a shadow held at health 40% or less, any mana, after Dictate and before Cull: the 40 is OUR choice (the maintainer, 2026-11-29, "Health burst"), not a game number. Until then it also wanted mana 30% or less, inside Dictate's 40%, so it never fired. Which artefacts move its damage is not known. CULL (35%) is a damage attack ("deals high damage but is somewhat slow", WIKI); its 35 came with the first script (c0568335, 2026-02-02) with no log, so it counts no artefact. Our Stygian pendant can move it, and the Logosian Gauntlets (+3 STR) can if scythe damage scales with strength (not confirmed). `docs/my-artefacts.md`, "The damage-kill thresholds".
 
 ### V3 Integration
 ```lua
@@ -482,7 +481,7 @@ priority_cures:
   - masochism: "Prevents self-damage when curing"
 
 dangerous_abilities:
-  - mutilate: "Instant kill at 40% HP / 30% MP with shadow. NOTE (our offense): buildAttack checks Dictate (<=40% mana, more with amplifiers) first, so our own mutilate branch is unreachable -- every mana state that arms it already chose Dictate. Reported in v4.7.372, not changed."
+  - mutilate: "A burst of health AND mana damage with a held shadow (AB MUTILATE: 'significant health and mana damage', consumes the shadow, the target must be in the room). Not a kill at a threshold: it kills when its damage is enough, and the size is not measured. Leaving the room is a possible exit (no log shows it tried). Our own offense fires it at 40% health or less with a shadow, after Dictate and before Cull (our choice, 2026-11-29; until then a 30% mana condition inside Dictate's 40% kept it from ever firing)."
   - dictate: "Mana kill at 40% + 5% each for depression/madness/retribution/parasite (max 60%)"
   - aeon: "Slows ALL actions significantly"
   - chrono_loop_boost: "Doubles affliction application"

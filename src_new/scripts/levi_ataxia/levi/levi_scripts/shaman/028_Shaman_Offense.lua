@@ -25,11 +25,13 @@ packageName: ''
     - CURSE+INVOKE (2.2s): Standard curse + bonus action. PRIMARY when relapse off CD.
     - JINX (2.3s): 2 curses per balance. Gated by ataxiaTemp.canJinx. Charged by curse.
 
-    GROUP MODE: Swiftcurse-first (speed is king in group fights)
-    1. SWIFTCURSE (0.8s) — fastest aff delivery
-    2. JINX (if charged from a prior curse — swiftcurse does NOT charge jinx)
-    3. SWIFTCURSE RECHARGE (bare swiftcurse when charges depleted)
-    4. CURSE+INVOKE — fallback (charges jinx for next balance, relapse available)
+    GROUP MODE: Swiftcurse-first, except a ready priority invoke (the maintainer, 2026-11-29)
+    1. CURSE + PRIORITY INVOKE (2.2s) — coagulation ready, or soulrend with a doll of this target
+       (bloodlet never counts); a regular curse charges jinx
+    2. JINX (if charged — swiftcurse does NOT charge jinx)
+    3. SWIFTCURSE (0.8s) — fastest aff delivery, while curseCharge > 1
+    4. SWIFTCURSE RECHARGE (bare swiftcurse when charges <= 1)
+    5. CURSE+INVOKE — only when curseCharge is unknown (nil)
 
     LOCK/BLEED/OTHER MODES: Cooldown-driven curse → jinx cycling
     1. CURSE + INVOKE RELAPSE (relapse off CD) → paralysis relapsed + charges jinx
@@ -42,7 +44,8 @@ packageName: ''
     - coagulation: Convert bleed into slickness. Requires aspar spirit + bleed >= 200.
     - relapse: Force affliction to relapse after cure. Requires syvis spirit.
     - soulscourge: Mana damage.
-    - soulrend: adds doll fashions (manaleech strongest); requires doll fashions > 0 (ABADMIN #1932).
+    - soulrend: adds doll fashions (manaleech strongest; ABADMIN #1932). Works through the doll link
+      (trigger ataxia/007_Soulrend); no cooldown flag (its 2.00 s is balance).
 
     MODES:
     - group: Reactive gap-filling for group true lock (PRIMARY)
@@ -326,6 +329,13 @@ end
 
 -- The invokes above the one selectInvoke / selectBleedInvoke chose, refused with their reasons.
 local function spirit(name) return shaman and shaman.spiritisbound and shaman.spiritisbound(name) end
+-- Why coagulation was refused (coagulationReady's own order).
+local function coagWhy()
+    if not shamanOffense.hasAff("haemophilia") then return "no haemophilia on the target" end
+    if ataxiaTemp and ataxiaTemp.coagulate then return "on cooldown" end
+    if not spirit("aspar") then return "aspar is not bound" end
+    return string.format("bleeding %s (wants 200)", tostring(tAffs and tAffs.bleed or 0))
+end
 local function invokeSkipsBody(invoke)
     local W = ataxiaWhy
     local rank = not invoke and 4 or invoke:find("soulrend", 1, true) and 1
@@ -335,12 +345,7 @@ local function invokeSkipsBody(invoke)
             or "no manaleech/confusion/shyness/paranoia/dementia on the target")
     end
     if rank > 2 then
-        local why2
-        if not shamanOffense.hasAff("haemophilia") then why2 = "no haemophilia on the target"
-        elseif ataxiaTemp and ataxiaTemp.coagulate then why2 = "on cooldown"
-        elseif not spirit("aspar") then why2 = "aspar is not bound"
-        else why2 = string.format("bleeding %s (wants 200)", tostring(tAffs and tAffs.bleed or 0)) end
-        W.skip("coagulation", "%s", why2)
+        W.skip("coagulation", "%s", coagWhy())
     end
     if rank > 3 then
         W.skip("bloodlet", "%s", (ataxiaTemp and ataxiaTemp.bloodlet) and "on cooldown" or "teraile is not bound")
@@ -349,6 +354,19 @@ end
 local function invokeSkips(invoke)
     if not whyLive() then return end
     pcall(invokeSkipsBody, invoke)
+end
+-- Why soulrend is not a group priority invoke (selectPriorityInvoke's own order).
+local function soulrendPriorityWhy()
+    if not spirit("maligus") then return "maligus is not bound" end
+    if not shamanOffense.holdsDollOfTarget() then
+        return "no doll on this target (soulrend works through the doll and has no cooldown to wait for)"
+    end
+    return "no manaleech/confusion/shyness/paranoia/dementia on the target"
+end
+-- Why the group's regular curse + priority invoke was refused.
+local function priorityInvokeWhy()
+    return string.format("no priority invoke ready (soulrend: %s; coagulation: %s; bloodlet never counts)",
+        soulrendPriorityWhy(), coagWhy())
 end
 
 -- Why relapse (PRIORITY 1 of lock and bleed) was refused.
@@ -829,14 +847,31 @@ end
 -- Gate: maligus bound, a doll on this target (not group mode), manaleech AND asthma up (asthma keeps
 -- them from smoking manaleech off). Paralysis is a bonus (blocks tree), not required.
 -- A plain false is a choice: the normal curse + invoke rotation runs instead.
+-- Do we hold a doll of the current target? Group mode never fashions one (buildAttack), so there it is
+-- always false even when dollTarget is left over from a lock fight. canBreachRend and
+-- selectPriorityInvoke share this test.
+function shamanOffense.holdsDollOfTarget()
+    return shamanOffense.state.mode ~= "group" and shamanOffense.state.dollTarget == target
+end
+
 function shamanOffense.canBreachRend()
     if not (shaman and shaman.spiritisbound and shaman.spiritisbound("maligus")) then
         return false
     end
-    if shamanOffense.state.mode == "group" or shamanOffense.state.dollTarget ~= target then
+    if not shamanOffense.holdsDollOfTarget() then
         return false
     end
     return shamanOffense.hasAff("manaleech") and shamanOffense.hasAff("asthma") and true or false
+end
+
+-- Coagulation ready: haemophilia up (without it bleed is not building and the BL figure may be stale),
+-- off cooldown (ataxiaTemp.coagulate: set by trigger shaman/006_Coagulate, cleared by 007_Can_coagulate),
+-- aspar bound, bleeding 200 or more.
+local function coagulationReady()
+    return shamanOffense.hasAff("haemophilia")
+       and ataxiaTemp and not ataxiaTemp.coagulate
+       and shaman and shaman.spiritisbound and shaman.spiritisbound("aspar")
+       and (tAffs.bleed or 0) >= 200
 end
 
 --[[
@@ -851,13 +886,9 @@ function shamanOffense.selectInvoke(primaryAff)
         return "invoke soulrend"
     end
 
-    -- Coagulation: convert bleed → useful affliction
-    -- Gate behind haemophilia: without it, bleed isn't accumulating and BL data may be stale
+    -- Coagulation: convert bleed → useful affliction (gate: coagulationReady)
     -- Skip the aff being cursed this round (avoid wasting coagulation on a duplicate)
-    if shamanOffense.hasAff("haemophilia")
-       and ataxiaTemp and not ataxiaTemp.coagulate
-       and shaman and shaman.spiritisbound and shaman.spiritisbound("aspar")
-       and (tAffs.bleed or 0) >= 200 then
+    if coagulationReady() then
         local coagAff = shamanOffense.selectCoagulationAff(primaryAff)
         return "invoke coagulation " .. coagAff
     end
@@ -878,13 +909,9 @@ function shamanOffense.selectBleedInvoke(primaryAff)
         return "invoke soulrend"
     end
 
-    -- Coagulation: convert bleed → useful affliction
-    -- Gate behind haemophilia: without it, bleed isn't accumulating and BL data may be stale
+    -- Coagulation: convert bleed → useful affliction (gate: coagulationReady)
     -- Skip the aff being cursed this round (avoid wasting coagulation on a duplicate)
-    if shamanOffense.hasAff("haemophilia")
-       and ataxiaTemp and not ataxiaTemp.coagulate
-       and shaman and shaman.spiritisbound and shaman.spiritisbound("aspar")
-       and (tAffs.bleed or 0) >= 200 then
+    if coagulationReady() then
         local coagAff = shamanOffense.selectCoagulationAff(primaryAff)
         return "invoke coagulation " .. coagAff
     end
@@ -895,6 +922,30 @@ function shamanOffense.selectBleedInvoke(primaryAff)
         return "invoke bloodlet " .. target
     end
 
+    return nil
+end
+
+--[[
+    Group strategy: the invoke worth a regular curse (about 2.2 s) over a swiftcurse (about 0.8 s).
+    The maintainer's rule (2026-11-29): when soulrend or coagulation is ready, the regular curse + that
+    invoke goes first; it also charges jinx, and the jinx then fires. Bloodlet never counts.
+    - Soulrend counts ONLY when we hold a doll of this target (holdsDollOfTarget; never in group mode
+      today). It has no cooldown flag (ABADMIN #1932: "Cooldown: 2.00 seconds of balance" is its balance
+      cost), so without that test it would be "ready" every round a mental affliction is up and swiftcurse
+      would never run; and it works through the doll link (trigger ataxia/007_Soulrend: "the link between
+      your doll and ..."), so with no doll it adds nothing.
+    - Coagulation counts when coagulationReady(); its own cooldown flag (ataxiaTemp.coagulate) stops a
+      repeat until the game says it is ready again.
+    Unlike selectInvoke, a soulrend with no doll never hides a ready coagulation.
+    Returns the invoke string, or nil.
+]]--
+function shamanOffense.selectPriorityInvoke(primaryAff)
+    if shamanOffense.canSoulrend() and shamanOffense.holdsDollOfTarget() then
+        return "invoke soulrend"
+    end
+    if coagulationReady() then
+        return "invoke coagulation " .. shamanOffense.selectCoagulationAff(primaryAff)
+    end
     return nil
 end
 
@@ -983,10 +1034,16 @@ function shamanOffense.buildAttack()
     end
 
     -- ==========================================
-    -- GROUP STRATEGY (swiftcurse-first for speed in group fights)
-    -- NOTE: Jinx can only charge from regular curse, NOT swiftcurse.
-    -- In group mode we primarily use swiftcurse, so jinx rarely fires.
-    -- Jinx checks kept for edge cases (e.g. mode switch from lock).
+    -- GROUP STRATEGY (swiftcurse-first, except a ready priority invoke and the jinx it charges)
+    -- The maintainer's rule (2026-11-29): when soulrend (only with a doll of this target) or coagulation
+    -- is ready, the regular curse + that invoke goes first; it charges jinx (swiftcurse does NOT), and
+    -- the jinx then fires. Every other round is swiftcurse-first.
+    -- Order: 1 curse + priority invoke, 2 jinx, 3 swiftcurse (charge > 1), 4 bare swiftcurse recharge
+    -- (charge <= 1), 5 regular curse + any invoke (only when curseCharge is nil, as before).
+    -- Jinx sits above swiftcurse, or the charge step 1 built would wait while charges remain. That also
+    -- spends a charge left over from lock mode at once (before 2026-11-29 swiftcurse went first then);
+    -- the same rule. No repeat: the jinx's cast line clears its charge (trigger jinx/002_Can't_Jinx), and
+    -- step 1 returns only when coagulation's cooldown flag clears (shaman/007_Can_coagulate).
     -- ==========================================
     if strategy == "group" then
         local primary, secondary, primaryAff = shamanOffense.selectGroupCurses()
@@ -1003,37 +1060,46 @@ function shamanOffense.buildAttack()
             end
         end
 
-        -- ===== PRIORITY 1: SWIFTCURSE (0.8s, speed is king in group) =====
-        if curseCharge and curseCharge > 1 then
-            if whyLive() then setAct("swiftcurse", primary, nil, "swiftcurse first in group (%s charges); %s", tostring(curseCharge), curseWhy(primary, primaryAff)) end
-            atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
-            return atk
+        -- ===== PRIORITY 1: REGULAR CURSE + PRIORITY INVOKE (soulrend with a doll, or coagulation) =====
+        -- Charges jinx, so PRIORITY 2 fires next. Bloodlet never takes this slot.
+        local pinv = shamanOffense.selectPriorityInvoke(primaryAff)
+        if pinv then
+            local rend = pinv:find("soulrend", 1, true) ~= nil
+            if rend and shamanOffense.canBreachRend() then
+                setAct("curse breach", "+soulrend", nil, "maligus bound, a doll on this target, manaleech and asthma up: the breach + soulrend burst")
+                return atk .. prefix .. "curse " .. target .. " breach invoke soulrend"
+            end
+            if not rend then dSkipFn("soulrend", soulrendPriorityWhy) end
+            if whyLive() then setAct("curse", primary, pinv, "%s ready: a regular curse carries it and charges jinx; %s", rend and "soulrend" or "coagulation", curseWhy(primary, primaryAff)) end
+            return atk .. prefix .. "curse " .. target .. " " .. primary .. " " .. pinv
         end
+        dSkipFn("priority invoke", priorityInvokeWhy)
 
-        -- ===== PRIORITY 2: JINX if available (only charged by regular curse, not swiftcurse) =====
+        -- ===== PRIORITY 2: JINX (charged by a regular curse, not swiftcurse) =====
         if ataxiaTemp and ataxiaTemp.canJinx and primary and secondary then
-            dSkipFn("swiftcurse", swiftWhy)
             if whyLive() then setAct("jinx", primary, secondary, "charged; %s; partner %s (%s)", curseWhy(primary, primaryAff), tostring(secondary), tostring(why.pass)) end
             atk = atk .. "stand;" .. prefix .. "jinx " .. primary .. " " .. secondary .. " " .. target
             return atk
         end
+        dSkipFn("jinx", jinxWhy, primary, secondary)
 
-        -- ===== PRIORITY 3: SWIFTCURSE RECHARGE =====
+        -- ===== PRIORITY 3: SWIFTCURSE (0.8s, speed is king in group) =====
+        if curseCharge and curseCharge > 1 then
+            if whyLive() then setAct("swiftcurse", primary, nil, "swiftcurse in group (%s charges); %s", tostring(curseCharge), curseWhy(primary, primaryAff)) end
+            atk = atk .. prefix .. "swiftcurse " .. target .. " " .. primary
+            return atk
+        end
+        dSkipFn("swiftcurse", swiftWhy)
+
+        -- ===== PRIORITY 4: SWIFTCURSE RECHARGE =====
         if curseCharge and curseCharge <= 1 then
-            dSkipFn("swiftcurse", swiftWhy)
-            dSkipFn("jinx", jinxWhy, primary, secondary)
             if whyLive() then setAct("swiftcurse (recharge)", nil, nil, "%s curse charge(s): a bare swiftcurse recharges", tostring(curseCharge)) end
             atk = atk .. prefix .. "swiftcurse"
             return atk
         end
 
-        -- ===== PRIORITY 4: REGULAR CURSE + INVOKE (also charges jinx for next balance) =====
-        dSkipFn("swiftcurse", swiftWhy)
-        dSkipFn("jinx", jinxWhy, primary, secondary)
-        if shamanOffense.canBreachRend() then
-            setAct("curse breach", "+soulrend", nil, "maligus bound, a doll on this target, manaleech and asthma up: the breach + soulrend burst")
-            return atk .. prefix .. "curse " .. target .. " breach invoke soulrend"
-        end
+        -- ===== PRIORITY 5: REGULAR CURSE + INVOKE (curseCharge unknown; also charges jinx) =====
+        -- No breach + soulrend here: canBreachRend implies a doll-held soulrend, which PRIORITY 1 took.
         local invoke = shamanOffense.selectInvoke(primaryAff)
         dSkipFn("breach rend", breachRendWhy)
         invokeSkips(invoke)

@@ -539,20 +539,58 @@ describe("CC_Depthswalker -- deep review fixes (v4.7.372)", function()
     php, pm = 30, 100
     expect(dw.buildAttack()).toContain("shadow cull Victim curare")
     expect(envenomList[1]).toBe("curare")
-    -- Mutilate needs pm <= 30, but Dictate (checked first) fires at <= 40, so
-    -- in play mutilate is unreachable (pre-existing ordering, reported); stub
-    -- Dictate off to exercise the mutilate packet itself.
+    -- Mutilate with a shadow held, health 35, mana 90 (Dictate not possible).
     dw.state.haveShadow = true
     envenomList = { "kalmia" }
-    php, pm = 35, 25
-    local oldD = dw.needDictate
-    dw.needDictate = function() return false end
+    php, pm = 35, 90
     local okT, errT = pcall(function()
       expect(dw.buildAttack()).toContain("shadow mutilate Victim curare")
       expect(envenomList[1]).toBe("curare")
     end)
-    dw.needDictate = oldD
     php, pm = 100, 100
+    dw.state.haveShadow = false
+    if not okT then error(errT) end
+  end)
+
+  -- The maintainer's rule (2026-11-29, "Health burst"): Dictate stays first; with a shadow
+  -- held and Dictate not possible, Mutilate fires at health <= 40 with NO mana condition,
+  -- before Cull. AB MUTILATE (kb/raw/abadmin/shadowmancy_mutilate_2400.txt) is damage, not
+  -- a kill at a threshold; the old "and mana <= 30" sat inside Dictate's 40% and never fired.
+  it("Dictate > Mutilate > Cull: Mutilate is reachable at health 40 with any mana", function()
+    local function lacks(str, sub) return string.find(str, sub, 1, true) == nil end
+    local function build(shadow, h, m)
+      fresh("lock")
+      affs({})
+      dw.selections.instill = "degeneration"
+      dw.selections.venom = "kalmia"
+      dw.state.haveShadow = shadow
+      php, pm = h, m
+      return dw.buildAttack()
+    end
+    local okT, errT = pcall(function()
+      -- Mutilate at health 40 with mana 90 and a shadow.
+      expect(build(true, 40, 90)).toContain("shadow mutilate Victim curare")
+      expect(dw.needMutilate()).toBeTrue()
+      -- An unread mana (nil pm) does not block it.
+      expect(build(true, 40, nil)).toContain("shadow mutilate Victim curare")
+      -- Not at health 41, and not without the shadow.
+      expect(lacks(build(true, 41, 90), "shadow mutilate")).toBeTrue()
+      expect(lacks(build(false, 40, 90), "shadow mutilate")).toBeTrue()
+      -- An unread health blocks it.
+      expect(lacks(build(true, nil, 90), "shadow mutilate")).toBeTrue()
+      -- Dictate still wins when both are possible (mana 40, health 30, a shadow).
+      local a = build(true, 30, 40)
+      expect(a).toContain("shadow dictate Victim")
+      expect(lacks(a, "shadow mutilate")).toBeTrue()
+      -- With a shadow at health 30, Mutilate wins over Cull.
+      a = build(true, 30, 90)
+      expect(a).toContain("shadow mutilate Victim curare")
+      expect(lacks(a, "shadow cull")).toBeTrue()
+      -- Without a shadow, Cull still fires at its threshold.
+      expect(build(false, 35, 90)).toContain("shadow cull Victim curare")
+    end)
+    php, pm = 100, 100
+    dw.state.haveShadow = false
     if not okT then error(errT) end
   end)
 

@@ -43,7 +43,13 @@ packageName: ''
 --
 -- Dictate threshold (AB DICTATE): 40% mana + 5% for EACH of depression,
 --   madness, retribution and parasite -- those four only (v4.7.366).
--- Mutilate threshold: 40% HP + 30% mana + shadow claimed
+-- Mutilate: a shadow held and target health <= config.mutilateHealthThreshold
+--   (40), no mana condition; tested after Dictate and before Cull. AB MUTILATE
+--   (kb/raw/abadmin/shadowmancy_mutilate_2400.txt) is a damage attack, not a
+--   kill at a threshold: "significant health and mana damage", it consumes the
+--   shadow, the target must be in the room. The 40 is OUR choice (the
+--   maintainer, 2026-11-29: "Health burst"), not a game number; the size of the
+--   damage is not measured.
 -- The shadow is claimed by the leach CAPSTONE strike itself: there is no
 --   SHADOW CLAIM command (live-tested by the auditor, v4.7.366).
 --------------------------------------------------------------------------------
@@ -70,8 +76,7 @@ depthswalker.config = {
     highConfidence = 0.7,           -- V3 threshold for high-confidence decisions
     scytheId = "scythe20431",       -- configurable weapon ID
     cullHealthThreshold = 35,       -- hp% below which to cull
-    mutilateHealthThreshold = 40,   -- hp% for mutilate execute
-    mutilateManaThreshold = 30,     -- mana% for mutilate execute
+    mutilateHealthThreshold = 40,   -- hp% at or below which a held shadow is mutilated (our choice, not a game number)
     debugEcho = false,              -- echo debug info per attack
     -- Seconds after the madness capstone line (trigger 483) during which
     -- MADPRESSION treats the target as stunned. UNCONFIRMED: the stun's
@@ -260,8 +265,8 @@ local function finisherWhy(f)
             depthswalker.getDictateThreshold(), n)
     elseif f == "mutilate" then
         if not depthswalker.state.haveShadow then return "no shadow claimed" end
-        return string.format("health %s%% (wants %d), mana %s%% (wants %d)", tostring(php),
-            depthswalker.config.mutilateHealthThreshold, tostring(pm), depthswalker.config.mutilateManaThreshold)
+        return string.format("shadow held, health %s%% (wants %d or less)", tostring(php),
+            depthswalker.config.mutilateHealthThreshold)
     elseif f == "cull" then
         return string.format("health %s%% (wants %d or less)", tostring(php), depthswalker.config.cullHealthThreshold)
     end
@@ -1013,11 +1018,12 @@ function depthswalker.needDictate()
     return depthswalker.canDictate()
 end
 
+-- A health burst, not an execute: no mana condition, so it is reachable when
+-- Dictate is not (the old "and mana <= 30" sat inside Dictate's 40% and never fired).
 function depthswalker.needMutilate()
     if not depthswalker.state.haveShadow then return false end
-    if not php or not pm then return false end
+    if not php then return false end
     return php <= depthswalker.config.mutilateHealthThreshold
-       and pm <= depthswalker.config.mutilateManaThreshold
 end
 
 function depthswalker.needCull()
@@ -1034,6 +1040,10 @@ end
 -- ATTACK BUILDER
 --
 -- Priority: Dictate > Mutilate > Cull > Shield Strip > Normal
+-- Dictate is the kill at 40% mana (AB DICTATE, shadowmancy_dictate_2402.txt).
+-- Mutilate (AB MUTILATE, shadowmancy_mutilate_2400.txt) is damage: with a
+-- shadow held and Dictate not possible it fires at health <= 40 (our choice),
+-- with no mana condition, before Cull.
 -- (No claim step: the leach capstone strike claims the shadow. v4.7.365 wired
 -- a synthetic `shadow claim <target>`, which is not a command.)
 --
@@ -1048,7 +1058,7 @@ end
 
 -- The info tail every packet ends with. ASSESS only when configured (it is
 -- balanceless only with the Health Inspector trait); CONTEMPLATE always, since
--- Dictate and Mutilate read the target's mana (pm) from it.
+-- Dictate reads the target's mana (pm) from it.
 function depthswalker.infoTail(sp)
     local tail = ""
     if depthswalker.config.assess then
@@ -1098,7 +1108,7 @@ function depthswalker.buildAttack()
         return atk
     end
 
-    -- 2. Mutilate (shadow execute)
+    -- 2. Mutilate (shadow health burst: shadow held, health <= 40, no mana condition)
     -- Mutilate and cull carry CURARE, not the selected venom: record what is
     -- actually sent, since the cull/reap triggers tarAffed envenomList[1].
     if depthswalker.needMutilate() then

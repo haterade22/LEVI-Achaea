@@ -2813,6 +2813,49 @@ function ataxiaBasher_magiQuake(sp)
   return "cast quake"..sp
 end
 
+-- Evocation of Water (Mnemosyne boon, v4.7.539): "Your elementalism flood ability now deals cold
+-- damage to all denizens in your location and afflicts them with clumsiness for 5 seconds. This can
+-- only occur once every 30 seconds." CAST FLOOD (ABADMIN 726: channel water, Room, BASE 4.00 s eq,
+-- 250 mana; kb/raw/live/evocation_water_boon_2026-11-29.txt). NO flood cast line and NO proc line is
+-- captured. Two lines are therefore INFERRED: the proc "Elemental Water manifests in ..." (trigger
+-- magi_offense_tracking/029 -> evocationWaterAt) and the game's queue run line (030 -> floodCastAt).
+-- Gates as quake. BACKSTOP for the case that neither line matches (flood every round, ~3.4 s of eq
+-- each): floodFirstPickAt is the first pick of an attempt. The round is rebuilt every prompt and
+-- queued with addclearfull, so the cast must keep being returned for 8 s (a stamp that suppressed it
+-- at build time would replace the queued cast before it fires). After 8 s with no cast or proc line
+-- newer than the first pick, refuse until 30 s after it. A cast line seen but no proc after it: a
+-- recast inside the boon's own 30 s gives no proc, so hold until 30 s after the first pick too.
+function ataxiaBasher_magiFlood(sp)
+  if not mnemEvocationWater then return refuse("flood", "no Evocation of Water boon") end
+  if ataxiaBasher.shielded then return refuse("flood", "a denizen shield is up: erode first") end
+  local M = ataxia.mnemosyne
+  local n = (M and M._denizenCount and M._denizenCount()) or 0
+  if n < (tonumber(ataxiaBasher.floodAt) or 2) then
+    return refuse("flood", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.floodAt) or 2)
+  end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  ataxiaTemp = ataxiaTemp or {}
+  local t = ataxiaTemp
+  local procAt, castAt = tonumber(t.evocationWaterAt) or 0, tonumber(t.floodCastAt) or 0
+  if nowT - procAt < 30 then return refuse("flood", "the proc's 30 s clock: %.0f s left", 30 - (nowT - procAt)) end
+  if castAt > procAt and nowT - castAt < 10 then
+    return refuse("flood", "no-proc hold: the last cast gave no proc, %.0f s left", 10 - (nowT - castAt))
+  end
+  local firstAt = tonumber(t.floodFirstPickAt)
+  if not firstAt or nowT - firstAt >= 30 then
+    firstAt = nowT
+    t.floodFirstPickAt = nowT -- a new attempt
+  end
+  local age = nowT - firstAt
+  if castAt > firstAt and procAt < firstAt and age < 30 then
+    return refuse("flood", "the cast after the first pick gave no proc: hold to 30 s, %.0f s left", 30 - age)
+  end
+  if age > 8 and castAt <= firstAt and procAt <= firstAt then
+    return refuse("flood", "no cast or proc line seen %.0f s after the first pick: lines not recognised, hold to 30 s", age)
+  end
+  return "cast flood"..sp
+end
+
 -- STORMHAMMER AT 3+ DENIZENS IN THE TOWER (user, 2026-11-27: "use stormhammer if 3 or more denizens
 -- are in the room in wading"; and "stormhammer only for denizens 3 plus, not 1 or 2. Staffcast is
 -- better usage there"). CAST STORMHAMMER AT <t> [AND <t> [AND <t>]] (ABADMIN 741: adventurers and
@@ -2889,7 +2932,7 @@ end
 
 -- The Magi round's rungs in the order of the if/elseif ladder below (the decision log's
 -- ataxiaWhy.useLadder): a rung above the pick with no skip recorded shows as "not taken".
-local MAGI_LADDER = { "bloodboil", "erode", "masteroffour", "hellfumes", "quake", "kite", "deepfreeze",
+local MAGI_LADDER = { "bloodboil", "erode", "masteroffour", "hellfumes", "quake", "flood", "kite", "deepfreeze",
   "elemental surge", "tower stormhammer", "stormhammer", "horripilation" }
 
 local function magiCount()
@@ -2946,9 +2989,9 @@ function ataxiaBasher_magiBashing()
       if W then W.pick("erode", "a denizen shield is up: erode strips it") end
       command = "cast erode at "..target..sp..brage
    elseif ataxiaBasher_magiMasterOfFour(sp) ~= "" then
-      -- The three boon procs below are all once per 30 s and outrank the every-round fillers.
+      -- The four boon procs below are all once per 30 s and outrank the every-round fillers.
       -- Master of Four is four bursts of damage (fire, cold, electric, blunt), Hellfumes is fire
-      -- plus inhibit, Quake is blunt plus stun: the order matters only when two are ready at once.
+      -- plus inhibit, Quake is blunt plus stun, Flood is cold plus clumsiness: the order matters only when two are ready at once.
       if W then W.pick("masteroffour", "the 30 s cooldown is up, %s denizens here, mana allows", magiCount()) end
       command = brage..sp.."simultaneity"
    elseif ataxiaBasher_magiHellfumes(sp) ~= "" then
@@ -2961,6 +3004,9 @@ function ataxiaBasher_magiBashing()
    elseif ataxiaBasher_magiQuake(sp) ~= "" then
       if W then W.pick("quake", "the Evocation of Earth proc is ready, %s denizens here", magiCount()) end
       command = brage..sp.."cast quake"
+   elseif ataxiaBasher_magiFlood(sp) ~= "" then
+      if W then W.pick("flood", "the Evocation of Water proc is ready, %s denizens here", magiCount()) end
+      command = brage..sp.."cast flood"
    elseif ataxiaBasher_magiKiteHit("") ~= "" then
       -- THE MAGI KITE (v4.7.530, mnemosyne/018): in danger in the tower the hit is stormhammer at
       -- 3+ denizens or the staffcast at 1-2, and the kite steps out on its cast line. Below the

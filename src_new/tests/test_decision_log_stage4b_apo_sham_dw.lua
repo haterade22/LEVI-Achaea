@@ -346,6 +346,7 @@ local function shamFresh(probs, mode, opts)
   st.spiritWarningShown = true
   spirits = opts.spirits or { teraile = true }
   curseCharge = opts.charge or 0
+  if opts.bleed then tAffs.bleed = opts.bleed end
   ataxiaTemp.canJinx = opts.jinx or false
   ataxiaTemp.relapse = opts.relapse ~= false
   ataxiaTemp.bloodlet = false
@@ -387,11 +388,33 @@ describe("stage 4b Shaman: the dispatcher's own pick and its refusals", function
     local r = rec()
     expect(r.pick).toBe("swiftcurse asthma")
     expect(has(r.pickWhy, "shamanOffense.dispatch (sr, mode group): strategy group")).toBeTrue()
-    expect(has(r.pickWhy, "swiftcurse first in group (2 charges)")).toBeTrue()
+    expect(has(r.pickWhy, "swiftcurse in group (2 charges)")).toBeTrue()
+    expect(has(skipOf(r, "priority invoke"), "soulrend: maligus is not bound; coagulation: no haemophilia")).toBeTrue()
+    expect(has(skipOf(r, "priority invoke"), "bloodlet never counts")).toBeTrue()
+    expect(has(skipOf(r, "jinx"), "not charged")).toBeTrue()
     expect(has(skipOf(r, "impatience"), "the target has impatience (100%)")).toBeTrue()
     expect(has(skipOf(r, "anorexia"), "gated: wants asthma, slickness and impatience up")).toBeTrue()
     expect(has(skipOf(r, "manaleech"), "no asthma (0%)")).toBeTrue()
     print("SHAM TAB 2: " .. W._liveBody(r))
+  end)
+
+  it("group mode (sr), coagulation ready with five charges: curse + coagulation first, soulrend refused for no doll; then the jinx", function()
+    shamFresh({ haemophilia = 1, confusion = 1 }, "group", { charge = 5, bleed = 250, spirits = { aspar = true, maligus = true } })
+    press("sr")
+    local r = rec()
+    expect(r.pick).toBe("curse impatience +coagulation")
+    expect(has(r.pickWhy, "coagulation ready: a regular curse carries it and charges jinx")).toBeTrue()
+    expect(has(skipOf(r, "soulrend"), "no doll on this target")).toBeTrue()
+    expect(skipOf(r, "swiftcurse")).toBeNil()
+    expect(has(r.sent, "curse Bob impatience invoke coagulation paralysis")).toBeTrue()
+    shamFresh({ haemophilia = 1, confusion = 1 }, "group",
+      { charge = 5, bleed = 250, jinx = true, spirits = { aspar = true, maligus = true } })
+    ataxiaTemp.coagulate = true
+    press("sr")
+    r = rec()
+    expect(r.pick:find("^jinx impatience ") ~= nil).toBeTrue()
+    expect(has(skipOf(r, "priority invoke"), "coagulation: on cooldown")).toBeTrue()
+    expect(skipOf(r, "swiftcurse")).toBeNil()
   end)
 
   it("a charged jinx pairs paralyse with the next herb curse on the same channel and says which pass found it", function()
@@ -467,6 +490,10 @@ local SHAM_WORLDS = {
   { { asthma = 1, manaleech = 1 }, "lock", "zz", { spirits = { maligus = true } } },
   { {}, "lock", "zz", { jinxUsed = true, charge = 2 } },
   { {}, "tzantza", "zz", { jinx = true } },
+  -- group order (2026-11-29): curse + coagulation, jinx before swiftcurse, the bare recharge
+  { { haemophilia = 1, confusion = 1 }, "group", "sr", { charge = 5, bleed = 250, spirits = { aspar = true, maligus = true } } },
+  { {}, "group", "sr", { charge = 5, jinx = true } },
+  { {}, "group", "sr", { charge = 1 } },
 }
 local function shamRun(extra)
   local out = {}
@@ -497,6 +524,7 @@ describe("stage 4b Shaman: the invariant", function()
     expect(off).toBe(on)
     expect(none).toBe(on)
     expect(has(on, "curse Bob asthma invoke bloodlet Bob")).toBeTrue()
+    expect(has(on, "curse Bob impatience invoke coagulation paralysis")).toBeTrue()
   end)
 end)
 
@@ -588,6 +616,26 @@ describe("stage 4b Depthswalker: the dispatcher's own pick and its refusals", fu
     expect(has(r.sent, "shadow strike Bob")).toBeTrue()
   end)
 
+  -- The maintainer's rule (2026-11-29): with a shadow held and Dictate not possible, Mutilate
+  -- fires at health 40 or less, any mana, before Cull. The record refuses Dictate with its reason.
+  it("Mutilate with a shadow at health 40 and mana 90: Dictate refused for its mana, Cull not looked at", function()
+    dwFresh({}, "lock", { shadow = true, php = 40, pm = 90 })
+    press("zz")
+    local r = rec()
+    expect(r.pick).toBe("mutilate")
+    expect(has(r.pickWhy, "shadow held, health 40% (wants 40 or less)")).toBeTrue()
+    expect(has(skipOf(r, "shadow strike"), "shield down")).toBeTrue()
+    expect(has(skipOf(r, "dictate"), "target mana 90%, threshold 40%")).toBeTrue()
+    expect(skipOf(r, "cull")).toBeNil()
+    expect(has(r.sent, "shadow mutilate Bob curare")).toBeTrue()
+    -- Health 41: no Mutilate; Mutilate is refused with the health it wants.
+    dwFresh({}, "lock", { shadow = true, php = 41, pm = 90 })
+    press("zz")
+    r = rec()
+    expect(r.pick == "mutilate").toBeFalse()
+    expect(has(skipOf(r, "mutilate"), "shadow held, health 41% (wants 40 or less)")).toBeTrue()
+  end)
+
   it("silent guards speak: paralysed, aeon, the target gone (and NT)", function()
     dwFresh({}, "lock")
     ataxia.afflictions.paralysis = true
@@ -634,6 +682,7 @@ local DW_WORLDS = {
   { { clumsiness = 1, timeloop = 1, justice = 1 }, "dictate", "zz", { shadow = true, latched = true } },
   { {}, "lock", "zz", { shadow = true, php = 30, pm = 20 } },
   { {}, "lock", "zz", { php = 30 } },
+  { {}, "lock", "zz", { shadow = true, php = 40, pm = 90 } },
 }
 local function dwRun(extra)
   local out = {}
@@ -658,8 +707,10 @@ describe("stage 4b Depthswalker: the invariant", function()
     expect(off).toBe(on)
     expect(none).toBe(on)
     expect(has(on, "shadow reap Bob curare")).toBeTrue()
-    -- Mutilate (mana 30 or less) is always pre-empted by Dictate (40 or more): world 10 dictates.
+    -- World 10 (a shadow, health 30, mana 20): Dictate is possible, so it wins over Mutilate.
     expect(has(on, "shadow dictate Bob")).toBeTrue()
+    -- World 12 (a shadow, health 40, mana 90): Dictate is not possible, so Mutilate fires.
+    expect(has(on, "shadow mutilate Bob curare")).toBeTrue()
     expect(has(on, "shadow cull Bob")).toBeTrue()
   end)
 end)
