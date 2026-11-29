@@ -174,6 +174,48 @@ describe("staffcast", function()
   end)
 end)
 
+-- 2026-11-29 (user): the reflection cast, the Hot Springs heal and the Miracle cure lines are
+-- painted. Lines CAPTURED (kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt,
+-- reflection_greater_elemental_2026-11-29.txt); the heal line is INFERRED to be the heal.
+describe("reflection, Hot Springs heal and Miracle lines", function()
+  local F025, F033, F034 = DIR .. "025_Reflection_Cast.lua", DIR .. "033_Hot_Springs_Heal.lua", DIR .. "034_Miracle_Cure.lua"
+  local REFL = "You cast a spell of reflection over yourself."
+  local HEAL = "Warmth floods your veins, lifting the pain that plagues you in body and mind."
+  local MIRACLE = "As if by miracle, you lift another affliction from yourself."
+  local function paintOf(file, text)
+    reset()
+    ataxiaTemp = ataxiaTemp or {}
+    expect(TL.anyMatches(TL.patterns(file), text)).toBe(true)
+    line = text
+    body(file)()
+    return fmt.bg, #paints
+  end
+  it("the patterns match the captured lines and nothing near them", function()
+    expect(TL.anyMatches(TL.patterns(F025), REFL)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(F025), "You cast a spell of reflection over yourself, again.")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(F033), HEAL)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(F033), "Warmth floods your veins.")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(F034), MIRACLE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(F034), "As if by chance, you lift another affliction from yourself.")).toBe(false)
+  end)
+  it("each is painted, in its own colour", function()
+    local b1, n1 = paintOf(F025, REFL)
+    expect(b1).toBe("gold"); expect(n1).toBe(1)
+    local b2, n2 = paintOf(F033, HEAL)
+    expect(b2).toBe("spring_green"); expect(n2).toBe(1)
+    local b3, n3 = paintOf(F034, MIRACLE)
+    expect(b3).toBe("hot_pink"); expect(n3).toBe(1)
+  end)
+  it("the heal line stamps the clock; the others stamp nothing", function()
+    ataxiaTemp = {}
+    paintOf(F033, HEAL)
+    expect(type(ataxiaTemp.hotSpringsHealAt)).toBe("number")
+    ataxiaTemp = {}
+    paintOf(F034, MIRACLE); paintOf(F025, REFL)
+    expect(ataxiaTemp.hotSpringsHealAt).toBeNil()
+  end)
+end)
+
 end)
 
 for k in pairs(_G) do if before[k] == nil then _G[k] = nil end end

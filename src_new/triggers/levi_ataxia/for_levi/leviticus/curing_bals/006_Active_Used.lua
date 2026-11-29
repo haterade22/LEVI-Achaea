@@ -54,5 +54,13 @@ patterns:
 
 ataxiaTemp.activeCureUsed = true
 
+-- The Magi's own bloodboil (the first-person cast line, CAPTURED: kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt)
+-- is also the clock of the Hot Springs heal (ataxiaBasher_magiHotSpringsHeal, basher/001): stamped HERE, on the
+-- line the game prints when the spell RAN. (The queue run line, trigger 031 of v4.7.540, was deleted: a queued
+-- cast that the game refuses still prints it.) No second trigger: 006 owns this pattern.
+if line == "You summon spirits of fire to burn off that which afflicts you." then
+  ataxiaTemp.bloodboilCastAt = getEpoch()
+end
+
 selectCurrentLine() fg("goldenrod")
 

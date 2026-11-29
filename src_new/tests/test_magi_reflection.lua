@@ -349,6 +349,44 @@ describe("nobody else", function()
   end)
 end)
 
+-- A greater elemental's attack passes a reflection (kb/raw/live/reflection_greater_elemental_2026-11-29.txt:
+-- 3226 poison with ours up; user: "Also doesnt work against greater elementals"; WHY UNCONFIRMED).
+describe("a greater elemental: the stand does not start and does not hold", function()
+  local WHY = "a greater elemental is here: its attacks pass a reflection"
+  local function greater(name) ataxia.denizensHere = { ["101"] = name or "a greater earth elemental" } end
+  it("40% with one: no stand, the reason is the elemental's, and the round is the normal attack", function()
+    world(1, 40)
+    greater()
+    local holds, why = ataxiaBasher_magiReflectHolds()
+    expect(holds).toBe(false); expect(why).toBe(WHY)
+    expect(ataxiaBasher_magiReflectActive()).toBe(false)
+    expect(has(round(), "cast reflection at me")).toBe(false)
+    expect(echoed("no stand: " .. WHY)).toBe(true)
+  end)
+  it("any element, any case; a lesser elemental or a plain denizen is unchanged", function()
+    for _, nm in ipairs({ "a greater fire elemental", "A Greater Water Elemental" }) do
+      world(1, 40); greater(nm)
+      expect(select(2, ataxiaBasher_magiReflectHolds())).toBe(WHY)
+    end
+    for _, nm in ipairs({ "an earth elemental", "a greater witch", "an elemental of the greater deep" }) do
+      world(1, 40); greater(nm)
+      expect((ataxiaBasher_magiReflectHolds())).toBe(true)
+    end
+  end)
+  it("a stand that is running ends by its normal path when one appears (no yield cool-down)", function()
+    world(1, 40)
+    expect((ataxiaBasher_magiReflectHolds())).toBe(true)
+    deliver(CAST_FILE, CAST_LINE)
+    expect(ataxiaBasher_magiReflectPhase()).toBe("up")
+    greater()
+    local holds, why = ataxiaBasher_magiReflectHolds()
+    expect(holds).toBe(false); expect(why).toBe(WHY)
+    expect(ataxiaBasher_magiReflectActive()).toBe(false)
+    expect(ataxiaTemp.magiReflectCoolUntil).toBeNil()
+    expect(echoed("stand over: " .. WHY)).toBe(true)
+  end)
+end)
+
 -- The decision log (misc_scripts/034, plan docs/plans/decision-log.md Stage 1). The REAL basher
 -- round (ataxiaBasher_attack -> assembleAttack -> the Magi ladder) through the REAL send wrapper
 -- (misc_scripts/031): the `basher` record names the pick, the rungs passed over with their reasons,
@@ -441,6 +479,13 @@ describe("the decision log: the Magi round and the stand", function()
     logWorld(2, 40)
     ataxiaBasher_magiReflectHolds()
     expect(has(last("reflect").hold, "no stand: 2 denizens here")).toBe(true)
+  end)
+
+  it("a greater elemental is a reflect hold with its reason", function()
+    logWorld(1, 40)
+    ataxia.denizensHere = { ["101"] = "a greater earth elemental" }
+    ataxiaBasher_magiReflectHolds()
+    expect(has(last("reflect").hold, "no stand: a greater elemental is here: its attacks pass a reflection")).toBe(true)
   end)
 
   it("the stand with the log on and off: the same sends", function()

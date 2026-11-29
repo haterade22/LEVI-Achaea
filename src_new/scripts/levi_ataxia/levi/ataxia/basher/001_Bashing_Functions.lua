@@ -3098,13 +3098,21 @@ end
 -- and in the next room (mnemosyne/018), the swarm's recovery and funnel wait (009), and the cleared
 -- room before the sweep walks on (008). The rule:
 --   * the boon (magiHotSprings), a Magi, no haemophilia, 75 mana;
---   * a cast seen on the run line (ataxiaTemp.bloodboilCastAt, trigger magi_offense_tracking/031)
---     under 30 s ago -> no: the heal cannot trigger, so 3.4 s of equilibrium buys only a cure;
+--   * bloodboil has its OWN cooldown: while ataxiaTemp.activeCureUsed is set (trigger curing_bals/006 on
+--     the cast line, cleared by 007 "You may boil your blood once again."; 008 sets it on the refusal
+--     "You have not recovered enough to boil your blood again as of yet.", CAPTURED
+--     kb/raw/live/reflection_greater_elemental_2026-11-29.txt) the game would refuse it -> no;
+--   * the heal's 30 s clock: from ataxiaTemp.hotSpringsHealAt when the heal line has been seen this
+--     session (trigger magi_offense_tracking/033, "Warmth floods your veins, lifting the pain that plagues
+--     you in body and mind.": INFERRED to be the heal line, by its position and wording, not confirmed);
+--     otherwise from ataxiaTemp.bloodboilCastAt (trigger 006, the first-person cast line "You summon
+--     spirits of fire to burn off that which afflicts you.", CAPTURED). Under 30 s -> no: the heal
+--     cannot trigger, so 3.4 s of equilibrium buys only a cure;
 --   * health under `magiHotSpringsFloor` (60) -> yes: the old rule, kept as the floor, so the heal
---     still works if the run line never matches;
+--     still works if neither line ever matches;
 --   * health at or under `magiHotSpringsAt` (75; the heal is 25%, so none of it is wasted) -> yes ONLY
---     when the clock is proven this session (a bloodboilCastAt stamp exists): without that, a pattern
---     that never matches would cast every round between 60 and 75.
+--     when the clock is proven this session (either stamp exists): without that, a pattern that never
+--     matches would cast every round between 60 and 75.
 -- Willpower alone never casts it: 5% willpower is not worth 3.4 s of equilibrium in a fight.
 -- Settings on the saved ataxiaBasher with `or` defaults (new keys, so no migration).
 -- Returns true/false and the reason. Side-effect free.
@@ -3122,10 +3130,15 @@ function ataxiaBasher_magiHotSpringsHeal()
   local v = (ataxia and ataxia.vitals) or {}
   local mp = tonumber(v.mp) or 0
   if mp < 75 then return false, "mana " .. mp .. " is below the 75 a bloodboil costs" end
+  if ataxiaTemp and ataxiaTemp.activeCureUsed then
+    return false, "bloodboil is on its own cooldown: the game would refuse it"
+  end
   local nowT = (getEpoch and getEpoch()) or os.time()
-  local castAt = tonumber(ataxiaTemp and ataxiaTemp.bloodboilCastAt)
+  local healAt = tonumber(ataxiaTemp and ataxiaTemp.hotSpringsHealAt)
+  local castAt = healAt or tonumber(ataxiaTemp and ataxiaTemp.bloodboilCastAt)
+  local clockSrc = healAt and "heal line" or "cast line"
   if castAt and nowT - castAt >= 0 and nowT - castAt < 30 then
-    return false, string.format("the heal's 30 s clock: %.0f s left", 30 - (nowT - castAt))
+    return false, string.format("the heal's 30 s clock (from the %s): %.0f s left", clockSrc, 30 - (nowT - castAt))
   end
   local c = ataxiaBasher_magiHotSpringsCfg()
   local hp = tonumber(v.hpp) or 100
@@ -3135,7 +3148,7 @@ function ataxiaBasher_magiHotSpringsHeal()
       return true, "health " .. hp .. "% is at or under " .. c.at .. "% (no heal wasted), the heal's clock is up"
     end
     return false, "health " .. hp .. "% is at or under " .. c.at .. "%, but the heal's clock is not proven yet"
-      .. " (no bloodboil run line seen this session): only under " .. c.floor .. "%"
+      .. " (no bloodboil cast line or heal line seen this session): only under " .. c.floor .. "%"
   end
   return false, "health " .. hp .. "% is above " .. c.at .. "%"
 end

@@ -6,8 +6,9 @@
 -- The REAL code runs: basher/001 (the predicate ataxiaBasher_magiHotSpringsHeal, the cast helper, the
 -- danger level, the round and the reflection stand's hold), basher/002 (the Magi ladder), basher/017
 -- (the stand), mnemosyne/009 (the swarm's recovery and funnel wait), mnemosyne/018 (the kite in the air
--- and in the next room), and, in its own world at the end, mnemosyne/008 (the cleared room). The run
--- line goes through the REAL trigger pattern (magi_offense_tracking/031), as do the reflection lines
+-- and in the next room), and, in its own world at the end, mnemosyne/008 (the cleared room). The cast
+-- line goes through the REAL trigger (curing_bals/006, 007, 008), the heal line through magi_offense_tracking/033,
+-- as do the reflection lines
 -- (025, 026) and SSC's sip (balances/002). One shared Lua state: every global is restored at the end.
 
 local mock = require("mock_mudlet")
@@ -18,14 +19,18 @@ for k, v in pairs(_G) do before[k] = v end
 local TL = dofile("src_new/tests/trigger_lib.lua")
 local LEV = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
 local MOT = LEV .. "magi_offense_tracking/"
-local BOIL_FILE, FLOOD_FILE = MOT .. "031_Bloodboil_Cast.lua", MOT .. "030_Flood_Cast.lua"
+local BOIL_FILE, FLOOD_FILE = LEV .. "curing_bals/006_Active_Used.lua", MOT .. "030_Flood_Cast.lua"
+local READY_FILE, COOLDOWN_FILE = LEV .. "curing_bals/007_Active_Ready.lua", LEV .. "curing_bals/008_Active_On_Cooldown.lua"
+local HEAL_FILE = MOT .. "033_Hot_Springs_Heal.lua"
 local CAST_FILE, WINK_FILE = MOT .. "025_Reflection_Cast.lua", MOT .. "026_Reflections_Wink_Out.lua"
 local STORM_FILE = MOT .. "022_Stormhammer_Cast.lua"
 local SIP_FILE = LEV .. "balances/002_Sip_Used.lua"
--- The single-command form has the shape of the captured "[System]: Running queued free command:
--- TOUCH SHIELD" (kb/raw/live/shield-touch-prone_2026-11-24.txt); the chain form is INFERRED.
-local RUN_LINE = "[System]: Running queued eq command: CAST BLOODBOIL"
-local CHAIN_LINE = "[System]: Running queued freestand command: STAND;BRAGE;CAST BLOODBOIL"
+-- CAPTURED (kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt, reflection_greater_elemental_2026-11-29.txt).
+-- The heal line is INFERRED by its position and wording, not confirmed by the game.
+local RUN_LINE = "You summon spirits of fire to burn off that which afflicts you."
+local HEAL_LINE = "Warmth floods your veins, lifting the pain that plagues you in body and mind."
+local READY_LINE = "You may boil your blood once again."
+local REFUSED_LINE = "You have not recovered enough to boil your blood again as of yet."
 local CAST_LINE = "You cast a spell of reflection over yourself."
 local WINK_LINE = "All your reflections wink out of existence!"
 local STORM_LINE = "The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause "
@@ -44,6 +49,12 @@ function table.contains(t, v)
 end
 local sent = {}
 send = function(c) sent[#sent + 1] = tostring(c) end
+-- The paint calls of the real triggers (006, 033) and 007's lock-breaker hook: recorders, nothing else.
+local painted = {}
+selectCurrentLine = function() end
+selectString = function(t) painted[#painted + 1] = tostring(t); return 0 end
+fg, bg, setBold, deselect, resetFormat = function() end, function() end, function() end, function() end, function() end
+ataxia_lockBreak = function() end
 
 gmcp = { Room = { Info = { area = "", num = 7200, details = { "indoors" } } },
          Char = { Status = { class = "Magi" }, Vitals = { hp = 8000, maxhp = 20000, bal = "1", eq = "1" },
@@ -112,8 +123,10 @@ end
 local function deliver(file, l)
   local hit = false
   for _, row in ipairs(TL.wrap(l, 119)) do
+    line = row
     if TL.anyMatches(TL.patterns(file), row) then body(file)(); hit = true end
   end
+  line = nil
   return hit
 end
 local function has(s, part) return tostring(s):find(part, 1, true) ~= nil end
@@ -230,7 +243,7 @@ describe("the predicate: is the Hot Springs heal worth a cast now?", function()
     world(1, 60)
     expect((heal())).toBe(false)
   end)
-  it("60 to 75% with the clock proven (a run line seen over 30 s ago): yes; 76%: no", function()
+  it("60 to 75% with the clock proven (a cast line seen over 30 s ago): yes; 76%: no", function()
     world(1, 70)
     ataxiaTemp.bloodboilCastAt = clock - 31
     local yes, why = heal()
@@ -246,7 +259,7 @@ describe("the predicate: is the Hot Springs heal worth a cast now?", function()
     ataxiaTemp.bloodboilCastAt = clock - 10
     local yes, why = heal()
     expect(yes).toBe(false)
-    expect(why).toBe("the heal's 30 s clock: 20 s left")
+    expect(why).toBe("the heal's 30 s clock (from the cast line): 20 s left")
     clock = clock + 20
     expect((heal())).toBe(true)
   end)
@@ -262,20 +275,98 @@ describe("the predicate: is the Hot Springs heal worth a cast now?", function()
   end)
 end)
 
-describe("the clock: the game's queue run line (trigger 031)", function()
-  it("the single-command and the chain form stamp bloodboilCastAt", function()
+describe("the clock: the first-person cast line (006) and the heal line (033)", function()
+  it("the cast line stamps bloodboilCastAt and the cure-used flag; no other cure line stamps it", function()
     world(1, 50)
     expect(deliver(BOIL_FILE, RUN_LINE)).toBe(true)
     expect(ataxiaTemp.bloodboilCastAt).toBe(clock)
-    clock = clock + 5
-    expect(deliver(BOIL_FILE, CHAIN_LINE)).toBe(true)
-    expect(ataxiaTemp.bloodboilCastAt).toBe(clock)
+    expect(ataxiaTemp.activeCureUsed).toBe(true)
+    world(1, 50)
+    expect(deliver(BOIL_FILE, "You let out a great keening, and cast the impurities from your form.")).toBe(true)
+    expect(ataxiaTemp.bloodboilCastAt).toBeNil()
+    expect(ataxiaTemp.activeCureUsed).toBe(true)
   end)
-  it("other lines do not match; flood's 030 does not take the bloodboil line", function()
-    expect(TL.anyMatches(TL.patterns(BOIL_FILE), "[System]: Running queued eq command: CAST FLOOD")).toBe(false)
-    expect(TL.anyMatches(TL.patterns(BOIL_FILE), "[System]: Added CAST BLOODBOIL to your eq queue.")).toBe(false)
-    expect(TL.anyMatches(TL.patterns(BOIL_FILE), "Perspiration suddenly breaks out on Aegoth's forehead.")).toBe(false)
+  it("the heal line stamps hotSpringsHealAt; other lines do not match", function()
+    world(1, 50)
+    expect(deliver(HEAL_FILE, HEAL_LINE)).toBe(true)
+    expect(ataxiaTemp.hotSpringsHealAt).toBe(clock)
+    expect(TL.anyMatches(TL.patterns(HEAL_FILE), "Warmth floods your veins.")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(HEAL_FILE), "[System]: Running queued eq command: CAST BLOODBOIL")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(BOIL_FILE), "[System]: Running queued eq command: CAST BLOODBOIL")).toBe(false)
     expect(TL.anyMatches(TL.patterns(FLOOD_FILE), RUN_LINE)).toBe(false)
+  end)
+  it("the heal line is the clock when seen: a later cast line without a heal does not restart it", function()
+    world(1, 50)
+    deliver(HEAL_FILE, HEAL_LINE)
+    clock = clock + 31
+    deliver(BOIL_FILE, RUN_LINE) -- a cast 0 s ago: with only the cast clock this would block
+    deliver(READY_FILE, READY_LINE)
+    expect(ataxiaTemp.activeCureUsed).toBeNil()
+    local yes, why = ataxiaBasher_magiHotSpringsHeal()
+    expect(yes).toBe(true); expect(has(why, "Hot Springs heal")).toBe(true)
+    world(1, 50)
+    deliver(HEAL_FILE, HEAL_LINE)
+    clock = clock + 10
+    local y2, w2 = ataxiaBasher_magiHotSpringsHeal()
+    expect(y2).toBe(false); expect(w2).toBe("the heal's 30 s clock (from the heal line): 20 s left")
+  end)
+  it("the cast line is the fallback clock when no heal line was seen", function()
+    world(1, 50)
+    deliver(BOIL_FILE, RUN_LINE)
+    deliver(READY_FILE, READY_LINE)
+    local yes, why = ataxiaBasher_magiHotSpringsHeal()
+    expect(yes).toBe(false); expect(why).toBe("the heal's 30 s clock (from the cast line): 30 s left")
+    clock = clock + 30
+    expect((ataxiaBasher_magiHotSpringsHeal())).toBe(true)
+    -- either stamp proves the clock for the 75% line
+    world(1, 70)
+    deliver(BOIL_FILE, RUN_LINE); deliver(READY_FILE, READY_LINE)
+    clock = clock + 31
+    expect((ataxiaBasher_magiHotSpringsHeal())).toBe(true)
+    world(1, 70)
+    deliver(HEAL_FILE, HEAL_LINE)
+    clock = clock + 31
+    expect((ataxiaBasher_magiHotSpringsHeal())).toBe(true)
+  end)
+end)
+
+describe("bloodboil's own cooldown (006, 007, 008) blocks every site", function()
+  it("the predicate says why, even at 20%", function()
+    world(1, 20)
+    deliver(COOLDOWN_FILE, REFUSED_LINE)
+    expect(ataxiaTemp.activeCureUsed).toBe(true)
+    local yes, why = ataxiaBasher_magiHotSpringsHeal()
+    expect(yes).toBe(false)
+    expect(why).toBe("bloodboil is on its own cooldown: the game would refuse it")
+    deliver(READY_FILE, READY_LINE)
+    expect((ataxiaBasher_magiHotSpringsHeal())).toBe(true)
+  end)
+  it("the ladder, the stand's hold and the cast helper send nothing while it is set", function()
+    world(1, 40)
+    ataxiaTemp.activeCureUsed = true
+    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
+    local cast, cwhy = ataxiaBasher_magiHotSpringsCast("test")
+    expect(cast).toBe(false); expect(has(cwhy, "own cooldown")).toBe(true)
+    round(); deliver(CAST_FILE, CAST_LINE)
+    ataxiaTemp.activeCureUsed = true
+    expect(round()).toBeNil() -- the hold: no bloodboil
+    expect(boils()).toBe(0)
+  end)
+  it("the kite in the next room and the swarm's recovery send nothing", function()
+    world(3, 30)
+    S.onVitals(); deliver(STORM_FILE, STORM_LINE)
+    land(100, 0); S.onVitals()
+    ataxiaTemp.activeCureUsed = true
+    clock = clock + 1.6; sent = {}
+    K.step()
+    expect(boils()).toBe(0)
+    expect(sentHas("setalias lvmove stand/leap n")).toBe(true)
+    world(0, 50)
+    S._recoverHere("test")
+    ataxiaTemp.activeCureUsed = true
+    sent = {}
+    S.onTick()
+    expect(boils()).toBe(0)
   end)
 end)
 
@@ -292,7 +383,7 @@ describe("the ladder: the heal branch uses the predicate; the cure branch is unc
   it("70%: the staffcast until the clock is proven, then bloodboil once it is up", function()
     world(1, 70)
     expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
-    deliver(BOIL_FILE, RUN_LINE)
+    deliver(BOIL_FILE, RUN_LINE); deliver(READY_FILE, READY_LINE)
     expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101") -- clock running
     clock = clock + 30
     expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast bloodboil")
@@ -329,11 +420,11 @@ describe("the reflection stand's hold casts it", function()
     clock = clock + 1
     expect(round()).toBeNil()
   end)
-  it("the run line stamps the clock: the next hold casts nothing", function()
+  it("the cast line stamps the clock: the next hold casts nothing", function()
     world(1, 40)
     round(); deliver(CAST_FILE, CAST_LINE)
     expect(round()).toBe(BOIL_SEND)
-    deliver(BOIL_FILE, RUN_LINE)
+    deliver(BOIL_FILE, RUN_LINE); deliver(READY_FILE, READY_LINE)
     clock = clock + 4
     expect(round()).toBeNil()
   end)

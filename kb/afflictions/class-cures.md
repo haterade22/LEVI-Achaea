@@ -98,6 +98,13 @@ the round in `ataxiaBasher_assembleAttack` (`basher/001`).
 **Miracle** (uncommon): "Your class-related active curing ability now cures an additional
 affliction." (`mnemosyne/010_Boon_Seed.lua`). It needs no code. The game cures the extra affliction,
 and GMCP reports it. Whether FITNESS counts as that ability is not known.
+CAPTURED (OURS, `kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt`, a Magi's bloodboil with the
+Miracle and Hot Springs boons): after the first cure line ("Your shyness has been cured. You can now face
+the world boldly.") comes "As if by miracle, you lift another affliction from yourself." The line is
+class-agnostic and is highlighted (`magi_offense_tracking/034_Miracle_Cure.lua`). Bloodboil has its own
+cooldown: "You have not recovered enough to boil your blood again as of yet." is the refusal
+(`kb/raw/live/reflection_greater_elemental_2026-11-29.txt`); the cast line, the ready line and the refusal
+are `curing_bals/006`, `007` and `008` (`ataxiaTemp.activeCureUsed`).
 
 **What counts toward the 3:** our afflictions that are in `treeCurableAffsV3`. ASSUMED: a class cure
 takes from the same pool as the tree. The game's flag `NoRandomCure` supports this

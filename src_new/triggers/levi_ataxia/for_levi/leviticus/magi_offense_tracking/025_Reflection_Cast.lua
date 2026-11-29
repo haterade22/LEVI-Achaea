@@ -40,3 +40,14 @@ patterns:
 -- line, then "Equilibrium used: 2.34s."). The Magi reflection stand (basher/017) holds the attacks
 -- from here until the reflection is gone.
 if ataxiaBasher_magiReflectionUp then ataxiaBasher_magiReflectionUp() end
+
+-- Highlighted (user 2026-11-29: "Reflection highlight please"): black on gold. Display only, after the call
+-- above; the colours differ from 022 (stormhammer), 024 (staffcast, cyan) and 032 (orange).
+local function paintLine()
+  if type(line) ~= "string" or not selectString then return end
+  if selectString(line, 1) ~= -1 then
+    fg("black"); bg("gold"); setBold(true)
+  end
+  deselect(); resetFormat()
+end
+pcall(paintLine)

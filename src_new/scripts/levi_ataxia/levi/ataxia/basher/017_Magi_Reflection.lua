@@ -51,6 +51,11 @@ packageName: ''
              at or below `magiReflectFloor` (15%); a hit here in the last 30 s as big as our health
              while no reflection stands (the lethal-hit rule of the kite); casting for REFLECT_CONFIRM
              seconds and no reflection rose; mana below 50; more than `magiReflectMax` denizens.
+      never  a denizen whose name is in REFLECT_PASSERS (a greater elemental) is here: its attacks pass a
+             reflection. No stand starts, no attack is held, a running stand ends. Captured: a greater
+             earth elemental's attack hit us for 3226 with our reflection up (kb/raw/live/
+             reflection_greater_elemental_2026-11-29.txt; user: "Also doesnt work against greater
+             elementals"). WHY is UNCONFIRMED (the attack type or the denizen); the list is the user's word.
 
     Session state on ataxiaTemp (never saved). Tests: src_new/tests/test_magi_reflection.lua.
     ============================================================================
@@ -65,6 +70,9 @@ local REFLECT_HIT_MAX = 5   -- seconds in the one-attack phase before we cast ag
 local REFLECT_COOL = 10     -- after a yield, the flee / ladder / kite has the room this long
 local REFLECT_MANA = 50     -- the AB's cost
 local LETHAL_MEMORY = 30    -- the lethal-hit window (the swarm's S.LETHAL_HIT_MEMORY)
+
+-- Denizen names whose attacks pass a reflection (Lua patterns on the lower-cased name; add more here).
+local REFLECT_PASSERS = { "greater %a+ elemental" }
 
 local function now() return (getEpoch and getEpoch()) or os.time() end
 
@@ -120,6 +128,29 @@ local function denizens()
   local n = 0
   for _ in pairs((ataxia and ataxia.denizensHere) or {}) do n = n + 1 end
   return n
+end
+
+-- The first denizen here (the ones the stand counts) that a reflection does not stop, or nil.
+local function passerHere()
+  local names = (ataxia and ataxia.denizensHere) or {}
+  local ids = ataxiaBasher_magiRoomIds and ataxiaBasher_magiRoomIds() or nil
+  local function test(name)
+    name = tostring(name or ""):lower()
+    for _, pat in ipairs(REFLECT_PASSERS) do
+      if name:find(pat) then return name end
+    end
+  end
+  if ids then
+    for _, id in ipairs(ids) do
+      local hit = test(names[id] or names[tostring(id)])
+      if hit then return hit end
+    end
+    return nil
+  end
+  for _, name in pairs(names) do
+    local hit = test(name)
+    if hit then return hit end
+  end
 end
 
 local function mana() return tonumber(ataxia and ataxia.vitals and ataxia.vitals.mp) or 0 end
@@ -228,6 +259,14 @@ function ataxiaBasher_magiReflectHolds(hpp)
     return false, "no denizen here"
   end
   local low = hp <= c.at or (hp < c.heal and ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme())
+  local passer = passerHere()
+  if passer then
+    local why = "a greater elemental is here: its attacks pass a reflection"
+    if st then ataxiaBasher_magiReflectStop(why)
+    elseif low then sayOnce("passer", "no stand: " .. why .. " (" .. passer .. ").")
+      decide("hold", "no stand: " .. why .. " (" .. passer .. ")") end
+    return false, why
+  end
   if n > c.max then
     local why = n .. " denizens here: one reflection per cast cannot outpace " .. n .. " attackers (bash reflect max " .. c.max .. ")"
     if st then ataxiaBasher_magiReflectStop(why, { cool = true })

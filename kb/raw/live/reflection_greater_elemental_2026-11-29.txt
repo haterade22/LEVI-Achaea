@@ -1,0 +1,15 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-29. Reflection up, then a greater earth elemental attacks and hits us for 3226 (poison); also a bloodboil sent while on its own cooldown is refused. The user: "Reflection highlight please" and "Also doesnt work against greater elementals". Verbatim.
+
+(((((((((((((((((((( EQUILIBRIUM:3.023 ))))))))))))))))))))
+You cast a spell of reflection over yourself.
+Equilibrium used: 2.34s.
+17:48:13:698 [6255] [100] |(576871|69%)|[ [ ???? ]] Target: Burns 0 
+Time wreaks ruin upon a greater earth elemental, deteriorating before your eyes.
+Damage dealt: 952 (psychic).
+Damage dealt: 21 (poison).
+17:48:13:796 [6255] [100] |(576871|68%)|[ [ ???? ]] Target: Burns 0 
+You have not recovered enough to boil your blood again as of yet.
+17:48:13:801 [6255] [100] |(576871|68%)|[ [ ???? ]] Target: Burns 0 
+A greater earth elemental extends one arm towards you as a mass of writhing vines surge forward, slicing into you with thorns dripping with violet toxins.
+Health lost: 3226 (poison).
+Your own shadow betrays you, leaving your thoughts scattered and wan.

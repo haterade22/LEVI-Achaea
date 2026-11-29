@@ -2,6 +2,21 @@
 
 ---
 
+## 2026-11-29 - v4.7.541: Hot Springs reads bloodboil's own cooldown and the real lines; three highlights; no reflection stand at greater elementals
+
+**What.**
+- **Fix, Hot Springs (v4.7.540).** Bloodboil has its own cooldown ("You have not recovered enough to boil your blood again as of yet."), and the heal rule did not read it, so it could send a cast the game refuses. `ataxiaBasher_magiHotSpringsHeal` now refuses while `ataxiaTemp.activeCureUsed` is set (triggers `curing_bals/006`, `007`, `008`). The cast clock moved from the inferred queue run line to the real cast line "You summon spirits of fire to burn off that which afflicts you." (stamped inside 006); trigger `magi_offense_tracking/031` is deleted, because a refused cast still prints the run line. The 30 s clock runs from the heal line "Warmth floods your veins, lifting the pain that plagues you in body and mind." (new trigger 033, INFERRED from its position and wording), or from the cast line until a heal line is seen.
+- **Highlights.** The Miracle boon's line "As if by miracle, you lift another affliction from yourself." (new trigger 034, black on hot pink), the Hot Springs heal line (033, black on spring green), and "You cast a spell of reflection over yourself." (025, black on gold).
+- **Reflection stand.** It does not start, and a running stand ends, while a denizen named `greater <x> elemental` is in the room (`REFLECT_PASSERS` in `basher/017`). Maintainer's log: a greater earth elemental's vine attack hit for 3226 with our reflection up. Why it passes is UNCONFIRMED.
+
+**Why.** Maintainer, 2026-11-29: the three pasted logs, "could use a nice loving highlight", "Reflection highlight please", "Also doesnt work against greater elementals".
+
+**How.** `test_magi_hot_springs.lua` (37, through the real triggers 006, 007, 008 and 033), `test_magi_cast_highlights.lua`, `test_magi_reflection.lua`; each piece broken back. Raw evidence: `kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt`, `reflection_greater_elemental_2026-11-29.txt`. Docs: `.claude/classes/magi.md`, `.claude/projects/basher/05-safety-systems.md`, `.claude/projects/mnemosyne/08-magi-kite.md`, `kb/afflictions/class-cures.md`.
+
+**Not verified.** The live game. That "Warmth floods your veins" is the Hot Springs heal and not another effect.
+
+---
+
 ## 2026-11-29 - v4.7.540: Magi Hot Springs heal in every state that can take it; two cast highlights
 
 **What.**

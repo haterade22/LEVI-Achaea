@@ -22,7 +22,9 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      blow took it (with the Hot Springs boon the hold casts bloodboil:
      ../../classes/magi.md, "The Hot Springs heal"). Yields (floor 15%,
      lethal hit, no reflection rising)
-     to the steps below. See ../../classes/magi.md, "The reflection stand"
+     to the steps below. A greater elemental here (name `greater %a+
+     elemental`, table REFLECT_PASSERS) means no stand and no hold, and a
+     running stand ends: its attacks pass a reflection (UNCONFIRMED why). See ../../classes/magi.md, "The reflection stand"
 4. No-flee area (World Tree/Mnemosyne)?
      ├─ MAGI KITE (v4.7.530): a Magi in the tower below escapeAt
      │    → "attack" (the round is the kite's hit; its steps, and outdoors
