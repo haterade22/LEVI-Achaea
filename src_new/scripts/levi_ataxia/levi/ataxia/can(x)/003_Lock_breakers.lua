@@ -497,28 +497,36 @@ function ataxia_treeOnlyPermanent()
 	return perm
 end
 
--- The command to use for this load of afflictions, or nil.
+-- A refusal's reason, only when a cure was wanted (LOAD_CURE_MIN or more afflictions): below that
+-- there is nothing to explain. Read-only.
+local function loadCureWhy(why)
+	if ataxia_randomCurableCount() < LOAD_CURE_MIN then return nil end
+	return why
+end
+
+-- The command to use for this load of afflictions, or nil and the reason (the decision log, Stage 2:
+-- a query, so it records nothing; the basher's round records the reason).
 function ataxia_loadCureCommand()
 	local class = ataxiaTemp and ataxiaTemp.class
 	if type(class) ~= "string" then return nil end
-	if not ataxia_canActive() then return nil end
+	if not ataxia_canActive() then return nil, loadCureWhy("the class cure cannot be used now (used, or blocked)") end
 	-- User, for FITNESS: "It shouldnt fitness without EQ". SHRUGGING is held the same way. The round
 	-- attacks meanwhile, and the next re-queue with equilibrium up carries the cure.
-	if ataxia_activeCureHeldForEq() then return nil end
+	if ataxia_activeCureHeldForEq() then return nil, loadCureWhy("held until equilibrium is up") end
 	if ataxia_randomCurableCount() < LOAD_CURE_MIN then return nil end
 
 	local cmd = ataxia_activeCureCommand(class)
-	if not cmd then return nil end
+	if not cmd then return nil, "no class cure for " .. class end
 
 	-- FITNESS cures asthma and nothing else. With no asthma it prints "You are already quite fit."
 	-- and still costs 2.8 s of balance (kb/afflictions/class-cures.md). A boon's permanent asthma
 	-- would not go either (v4.7.495).
-	if cmd == "fitness" and not ataxia_curableAffed("asthma") then return nil end
+	if cmd == "fitness" and not ataxia_curableAffed("asthma") then return nil, "FITNESS cures only asthma, and none is up" end
 	-- Prone blocks the Fool (HELP). The round's stand comes first, and the next round sends it.
-	if cmd == "fling fool at me" and affed("prone") then return nil end
+	if cmd == "fling fool at me" and affed("prone") then return nil, "prone blocks the Fool; the stand goes first" end
 
 	local mana = LOAD_CURE_MANA[class]
-	if mana and (tonumber(ataxia.vitals and ataxia.vitals.mp) or 0) < mana then return nil end
+	if mana and (tonumber(ataxia.vitals and ataxia.vitals.mp) or 0) < mana then return nil, "under " .. mana .. " mana" end
 
 	if class == "Depthswalker" then
 		-- A boost ages us by 340 years (kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt
@@ -534,15 +542,17 @@ end
 -- The command to send now, or nil. A cure with no fire line never sets activeCureUsed, so without
 -- this limit a refused cure would replace every round and stop the attacks.
 function ataxia_loadCureReady()
-	local cmd = ataxia_loadCureCommand()
+	local cmd, why = ataxia_loadCureCommand()
 	if not cmd then
 		ataxiaTemp.loadCureSince = nil
-		return nil
+		return nil, why
 	end
 
 	local now = (getEpoch and getEpoch()) or os.time()
 	if ataxiaTemp.loadCureBackoffUntil then
-		if now < ataxiaTemp.loadCureBackoffUntil then return nil end
+		if now < ataxiaTemp.loadCureBackoffUntil then
+			return nil, "no answer to the last " .. cmd .. ": retry in " .. string.format("%.0f", ataxiaTemp.loadCureBackoffUntil - now) .. " s"
+		end
 		ataxiaTemp.loadCureBackoffUntil = nil
 	end
 
@@ -556,21 +566,29 @@ function ataxia_loadCureReady()
 	if not since then
 		ataxiaTemp.loadCureSince = now
 		cecho("\n<yellow>[CURE]<reset> " .. ataxia_randomCurableCount() .. " afflictions: <white>" .. cmd)
+		if ataxia_decision then
+			ataxia_decision("cure", cmd, ataxia_randomCurableCount() .. " afflictions a random cure can take (" .. LOAD_CURE_MIN .. " or more)")
+		end
 		return cmd
 	end
 	if (now - since) >= LOAD_CURE_WAIT then
 		ataxiaTemp.loadCureSince = nil
 		ataxiaTemp.loadCureBackoffUntil = now + LOAD_CURE_BACKOFF
 		cecho("\n<red>[CURE]<reset> No answer to <white>" .. cmd .. "<reset>: attacking, retry in " .. LOAD_CURE_BACKOFF .. " s.")
-		return nil
+		if ataxia_decision then
+			ataxia_decision("cure", "hold", "no answer to " .. cmd .. " in " .. LOAD_CURE_WAIT .. " s: attacking, retry in " .. LOAD_CURE_BACKOFF .. " s")
+		end
+		return nil, "no answer to " .. cmd .. ": retry in " .. LOAD_CURE_BACKOFF .. " s"
 	end
 	return cmd
 end
 
--- The round's command, or "". magiBashing owns the Magi's, so that its battlerage still rides.
+-- The round's command, or "" and the reason (nil when no cure was wanted). magiBashing owns the
+-- Magi's, so that its battlerage still rides.
 function ataxia_loadCureRound()
 	if ataxiaTemp and ataxiaTemp.class == "Magi" then return "" end
-	return ataxia_loadCureReady() or ""
+	local cmd, why = ataxia_loadCureReady()
+	return cmd or "", why
 end
 
 -- True while a cure now could delay a move or a command we are waiting on.

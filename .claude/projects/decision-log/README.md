@@ -2,8 +2,9 @@
 
 User, 2026-11-28: "Its all about understanding its decision making. So that we can improve it." The system says what it
 chose and why, in one place, so a log or a live fight answers "why did it do that?" without reading code.
-Plan, with the stages and the build's deviations: `docs/plans/decision-log.md`. Stage 1 is built (v4.7.535); Stage 2+
-wires the rest of the basher, the swarm ladder and the PvP classes.
+Plan, with the stages and the build's deviations: `docs/plans/decision-log.md`. Stage 1 is built (v4.7.535); Stage 2 (the
+basher's shared decisions and the swarm ladder) is built, not yet released; Stage 3+ wires every class's basher round and
+PvP.
 
 ## Architecture
 
@@ -14,7 +15,7 @@ wires the rest of the basher, the swarm ladder and the PvP classes.
 | The command | `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/038_Why.lua` -> `ataxiaWhy.command` (`034:793`) |
 | The "Why" tab | `gui_stuff/002_Map_and_Chat.lua:139` and `gui_stuff/005_Small_Map___Small_Chat.lua:117` (the tab list); the loop builds the console `ataxiagui.Chat.Whycenter` |
 | The importer | `tools/decision_import.py`, test `tools/test_decision_import.py` (CI step `decision-import-test`) |
-| Tests | `src_new/tests/test_decision_log.lua` (34), and decision-log cases in `test_magi_reflection.lua`, `test_magi_tower_kite.lua`, `test_prone_shield_hold.lua` |
+| Tests | `src_new/tests/test_decision_log.lua` (34), and decision-log cases in `test_magi_reflection.lua`, `test_magi_tower_kite.lua`, `test_prone_shield_hold.lua`; Stage 2: `test_decision_log_stage2.lua` (21, each wiring broken back, log on vs off) |
 
 A **frame** is one round of one system. It is opened, filled with `skip` / `pick` / `hold`, and closed. The wrapper
 adds what was really sent or dropped. At close the frame becomes a **record** (a ring of 200 for `why`, a row in the
@@ -55,6 +56,23 @@ Guard the global: the file may load later than the caller, or be switched off.
 reflection stand in `assembleAttack`), `basher/002_Class_Bashing.lua` (the Magi ladder `:2666`, the `refuse(...)` skips
 of its helpers), `basher/017_Magi_Reflection.lua:87`, `mnemosyne/018_Magi_Kite.lua:132` (start, tryStart, stop, onCast,
 the step instead of the fly).
+
+**Stage 2 (the basher's shared decisions and the swarm ladder):**
+
+| System | Where | Records |
+|---|---|---|
+| `basher` frame | `basher/001` `attackRound` | the danger level's reason on its flee pick and wait / shield holds; a shield the danger level asked for under Bravado or Rimewrought is a `shield` skip; the player flee names the player |
+| `basher` frame | `basher/001` `ataxiaBasher_assembleAttack` | wand of reflection (pick, or the hold until its recovery line), Maran (pick), the riders as `+name` skips (`+bloodshield`, `+card`, `+death stare`, `+belch`, `+soulstorm`, `+swarm pull`: they ride, the `+` says so), a ready bloodshield kept back (skip), the class cure (pick, or a skip with its refusal), and THE SILENT GATE: an afflicted round that sends nothing is `hold: gated: <affliction>` |
+| query | `basher/001` `ataxiaBasher_dangerLevel` | returns `level, reason`; it records nothing (the Depthswalker keeper asks it too). A reason with numbers is formatted only while a frame is open (`whyText`): asked with the log off, the second value is the bare pattern |
+| `danger` | `basher/001` | the flee's route (safe room, previous room, any exit, shield, nothing), the wait for 100% after a flee, the return; the last stand's start, resend and end; the shield-safe stand; every "no shield" (`ataxiaBasher_shieldRefusedSay`) |
+| `basher` frame per gate | `genrunning/004` `ataxiaBasher_tryAttack` | each gate as a hold with its reason (flee, paused, system paused, the hard affliction by name, skip room, swarm hold, escape / compose / phial / dissect, no target and its move on, the throttle, a stuck re-queue flag). The 0.3 s re-queue cooldown between two rounds is NOT recorded. The hidden `[DBG]` echoes and `ataxiaBasher_debug` are gone (plan, open question 6); `ataxia/002_Prio_Management.lua:90` still reads that global, now always nil |
+| `target` | `genrunning/002` `search_targets` | one record per CHANGE of target: the denizen, its rank on the area's list, the old target, the denizens here that are off the list (skips) |
+| `cure` | `can(x)/003` | the first offer of the class cure and the give-up after no answer. `ataxia_loadCureCommand` / `Ready` / `Round` return a reason second when a cure was wanted (3+ afflictions) and refused; the basher records it as a `class cure` skip |
+| `swarm` | `mnemosyne/009` | `S._why(action, msg, refused)` / `S._decide(...)` (echo + record): every choice of the ladder (pull, funnel, reenter, recover here, hover, panic, seclusion, tincture, disengage, fly-kite, land, the tactical move by its verb, the move resends, the wall melt, Righteous Fire) and every refusal (no pull route, pulls spent, followed, the one retreat spent, bound, cooldowns, a tumble in flight, the escape blocked, the panic refused after its floor). `S._sayOnce(key, msg, action, refused)` records on EVERY call, while its echo stays once per 5 s, so the repeat count is real. Status echoes (queue reports, "healing: x/y", recon, escape mode expired) stay echoes |
+| `kite` | `mnemosyne/018` `K.tryStart` | "not kiting: <why>" goes to the Why tab only while the log is on; with the log off it is printed in the main window, as before (plan deviation 6) |
+
+The swarm records are frame-free on purpose: the ladder also runs inside the basher's frame (the disengage asked by
+the danger check), and a `W.skip` there would land in the basher's record.
 
 ## The rules (each pinned by a test)
 
@@ -139,5 +157,5 @@ Every PvP key press and every `combatQueue()` round is one `pvp` record. No clas
 
 ## Open
 
-Live checks still to do: the tab's width and colours, `HELP WHY`. Stage 2+ (the danger reason, `assembleAttack`, the
-swarm ladder, the PvP classes, aliases): the plan.
+Live checks still to do: the tab's width and colours, `HELP WHY`. Stage 3+ (every other
+class's basher round, the PvP classes, aliases): the plan.

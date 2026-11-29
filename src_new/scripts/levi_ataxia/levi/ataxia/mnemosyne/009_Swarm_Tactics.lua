@@ -151,6 +151,28 @@ function S._echo(msg)
   elseif M.echo then M.echo("[swarm] " .. tostring(msg)) end
 end
 
+-- THE DECISION LOG (misc_scripts/034, `why`; Stage 2 of docs/plans/decision-log.md). Every choice of
+-- the ladder and every refusal is one `swarm` record with its reason: the text its echo prints, with
+-- the colour tags removed. Frame-free (ataxia_decision): the ladder also runs inside the basher's
+-- frame (the disengage asked by the danger check), and its choices are its own. `action` is the option
+-- taken, or "hold" for a refusal; `refused` names the option a hold (or a choice) turned down. Built
+-- only while the log is on. It changes no return value, no send and no state. Status echoes (the
+-- queue reports, "healing: 62%/85%", recon) stay echoes and make no record.
+function S._whyOn()
+  local W = ataxiaWhy
+  return (ataxia_decision and W and W.on and W.on()) and true or false
+end
+function S._why(action, msg, refused)
+  if not S._whyOn() then return end
+  local text = (tostring(msg or ""):gsub("<[%w_]+>", ""))
+  ataxia_decision("swarm", action or "hold", text, refused and { skip = { { refused, "not taken" } } } or nil)
+end
+-- An echo that announces a choice: the same line in the main window, and its record.
+function S._decide(action, msg, refused)
+  S._echo(msg)
+  S._why(action, msg, refused)
+end
+
 -- Config lives with the rest of the mnem settings (ataxia.settings.reporting.swarm).
 function S._cfg()
   local c = (M._cfg and M._cfg()) or {}
@@ -429,7 +451,8 @@ end
 -- The swarm that follows, the U-turn, ice and entanglement (v4.7.370) -- see the constants above
 -- ---------------------------------------------------------------------------
 -- One line per reason, not one per prompt: an alarm nobody can read past is not an alarm.
-function S._sayOnce(key, msg)
+function S._sayOnce(key, msg, action, refused)
+  if action then S._why(action, msg, refused) end -- the decision log: every call (the echo is throttled)
   local last = S._said
   if last and last.key == key and (now() - last.at) < (tonumber(S.SAY_EVERY) or 5) then return end
   S._said = { key = key, at = now() }
@@ -520,7 +543,7 @@ function S._checkPursuit()
   if crowded then
     S._retreat = nil
     S.pursuedAt = now()
-    S._echo("<indian_red>the swarm followed the retreat<reset> (" .. why .. " here) -- another retreat "
+    S._decide("fight here", "<indian_red>the swarm followed the retreat<reset> (" .. why .. " here) -- another retreat "
       .. "will not shake them; <cyan>fighting here<reset>.")
   elseif since > (tonumber(S.PURSUIT_WINDOW) or 4) then
     S._retreat = nil -- it worked: we landed somewhere quiet
@@ -638,19 +661,19 @@ function S._spendExemption(dir)
   if uturn then
     local lethal, why = S._lethalHit()
     if not lethal then return false end
-    S._echo("<indian_red>LETHAL HIT<reset> -- " .. why .. "; going back into the room we fled.")
+    S._decide("retreat anyway", "<indian_red>LETHAL HIT<reset> -- " .. why .. "; going back into the room we fled.")
     return true
   end
   if not S._retreatSpent() then return false end
   local kind, why = S._spentExemption()
   if kind == "reckless" then
     ataxiaTemp.recklessCuredAt = nil
-    S._echo("<indian_red>RECKLESSNESS hid our health<reset> -- " .. hpp()
+    S._decide("retreat anyway", "<indian_red>RECKLESSNESS hid our health<reset> -- " .. hpp()
       .. "% now; leaving although we already left one room.")
   elseif kind == "lethal" then
-    S._echo("<indian_red>LETHAL HIT<reset> -- " .. why .. "; leaving although we already left one room.")
+    S._decide("retreat anyway", "<indian_red>LETHAL HIT<reset> -- " .. why .. "; leaving although we already left one room.")
   elseif kind == "arms" then
-    S._echo("<indian_red>BOTH ARMS OUT<reset> -- the weapon attack is refused, so nothing here dies; "
+    S._decide("retreat anyway", "<indian_red>BOTH ARMS OUT<reset> -- the weapon attack is refused, so nothing here dies; "
       .. "leaving although we already left one room.")
   else
     return false
@@ -764,7 +787,7 @@ function S.onMoveRefusedBound(why)
   if not dir then return end
   S._pendingFree = { dir = dir, room = cur, at = now() }
   if M._disarmMove then M._disarmMove() end -- no timeout-driven re-send into the same refusal
-  S._echo("<indian_red>move refused -- " .. (why or "entangled") .. "<reset>; re-sending <cyan>" .. dir
+  S._decide("resend move", "<indian_red>move refused -- " .. (why or "entangled") .. "<reset>; re-sending <cyan>" .. dir
     .. "<reset> the moment we can move.")
 end
 
@@ -883,7 +906,10 @@ end
 function S._tacticalGo(dirShort, why)
   if not (M._tacticalArm and dirShort) then return S.reset("no tactical mover") end
   -- A tumble is mid-flight; a jump now cancels it (v4.7.243).
-  if S.moveLocked() then return end
+  if S.moveLocked() then
+    if S._whyOn() then S._why("hold", "a tumble is in flight: no new move -> " .. tostring(dirShort), "move") end
+    return
+  end
   -- Every tactical move -- escape, retry, re-entry -- is a queued line that the next attack's
   -- `queue addclearfull` would wipe (v4.7.243). This is the choke point they all pass through,
   -- so arming here covers the paths that previously armed nothing (`_beginReenter`). Re-entry
@@ -927,7 +953,7 @@ function S._tacticalGo(dirShort, why)
   -- (basher/013). A tactical move that is silently refused is the ladder stalling at crash HP.
   -- Not a tumble: it goes through from the saddle, and it is not a jump to recover.
   if verb ~= "tumble" and ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(dirShort, verb) end
-  if why then S._echo(why .. " -> <cyan>" .. dirShort .. "<reset>.") end
+  if why then S._decide(verb, why .. " -> <cyan>" .. dirShort .. "<reset>.") end
 end
 
 -- The escape that rides the decorated attack, by mode:
@@ -1115,11 +1141,11 @@ function S._checkMoveWatch()
   local cap = tonumber(S.MOVE_RESENDS) or 2
   if w.resends >= cap then
     w.lost = cause .. ", after " .. w.resends .. " re-sends"
-    S._echo("<indian_red>escape move lost<reset> -- " .. w.lost .. "; the ladder may act.")
+    S._decide("hand back", "<indian_red>escape move lost<reset> -- " .. w.lost .. "; the ladder may act.")
     return "lost", w.lost
   end
   local n = w.resends + 1
-  S._echo("<indian_red>escape move lost<reset> -- " .. cause .. "; re-sending " .. n .. "/" .. cap
+  S._decide("resend move", "<indian_red>escape move lost<reset> -- " .. cause .. "; re-sending " .. n .. "/" .. cap
     .. " <cyan>" .. tostring(w.dir) .. "<reset>.")
   S._moveResendCarry = n
   local ok, err = pcall(w.resend)
@@ -1201,7 +1227,7 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
   S.pulls[cur] = (S.pulls[cur] or 0) + 1
   if S.pulls[cur] > MAX_PULLS then
     S.noTactics[cur] = true
-    S._echo("<indian_red>" .. MAX_PULLS .. " pulls spent here<reset> -- fighting this room in place.")
+    S._decide("hold", "<indian_red>" .. MAX_PULLS .. " pulls spent here<reset> -- fighting this room in place.", "pull")
     S.state = "idle"
     return false
   end
@@ -1242,11 +1268,11 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
       table.insert(cmds, 1, "stand")
       S._queueMove(cmds)
       S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
-      S._echo("no swing came; escaping plain -> <cyan>" .. S.backShort .. "<reset>.")
+      S._decide("escape plain", "no swing came; escaping plain -> <cyan>" .. S.backShort .. "<reset>.")
     end
   end)
   local g = S._greaterCount()
-  S._echo((g >= 2 and ("<yellow>" .. g .. " greater elementals<reset> (one at a time) -- ISOLATING: ")
+  S._decide(S.mode == "wall" and "pull and wall" or "pull", (g >= 2 and ("<yellow>" .. g .. " greater elementals<reset> (one at a time) -- ISOLATING: ")
       or ("<yellow>" .. tostring(count) .. " denizens<reset> (>= " .. S.threshold() .. ") -- "))
     .. (S.mode == "wall" and "hit once, WALL the door and leap it" or "hit once and pull back")
     .. " (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ").")
@@ -1372,7 +1398,7 @@ function S._enterFunnel()
   -- arrival and no target change, so an event-driven tick has nothing to fire it.
   local window = (S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW
   S._armFunnelTimer(window)
-  S._echo("in the funnel room -- fighting what follows (window " .. window .. "s).")
+  S._decide("funnel", "in the funnel room -- fighting what follows (window " .. window .. "s).")
 end
 
 -- ARE WE FIT TO GO BACK IN? (v4.7.242)
@@ -1418,7 +1444,7 @@ function S._recoverHere(why)
   S._armRecoverHold()
   S._diagnose() -- v4.7.390
   if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-  S._echo("<indian_red>" .. (why or "escaped") .. "<reset> -- healing here to " .. S.recoverTarget
+  S._decide("recover here", "<indian_red>" .. (why or "escaped") .. "<reset> -- healing here to " .. S.recoverTarget
     .. "% and cured before moving on (" .. hpp() .. "% now).")
   return true
 end
@@ -1434,8 +1460,8 @@ function S._beginReenter()
     S._armRecoverHold()
     S._diagnose() -- v4.7.390: "still afflicted" may be a phantom; ask the game
     if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-    S._echo("<indian_red>NOT going back in<reset> at " .. hpp() .. "%"
-      .. (S._afflicted() and " and still afflicted" or "") .. " -- healing here first.")
+    S._decide("recover here", "<indian_red>NOT going back in<reset> at " .. hpp() .. "%"
+      .. (S._afflicted() and " and still afflicted" or "") .. " -- healing here first.", "reenter")
     return true
   end
   S.state = "reenter"
@@ -1462,7 +1488,7 @@ function S._beginReenter()
     local fwd = S.fwdShort
     S._watchMove(fwd, function() S._tacticalGo(fwd) end)
     if ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(S.fwdShort, verb) end
-    S._echo("trickle over (peak followers: " .. followers .. ") -- "
+    S._decide("reenter", "trickle over (peak followers: " .. followers .. ") -- "
       .. (verb == "mountjump" and "mountjumping" or "leaping")
       .. " our wall back in -> <cyan>" .. S.fwdShort .. "<reset>.")
     return true
@@ -1655,7 +1681,7 @@ function S._maybeTincture(hp)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.tinctureAt = now()
   send(ataxia.mnemosyne.tinctureCmd)
-  S._echo("<pale_green>TINCTURE<reset> (" .. hp .. "% hp) -- +33% max health.")
+  S._decide("tincture", "<pale_green>TINCTURE<reset> (" .. hp .. "% hp) -- +33% max health.")
   return true
 end
 
@@ -1671,12 +1697,24 @@ function S._maybePanic(hpNow)
   -- landed in an EMPTY room, and it went back into the room we had just fled.
   if S._spentRefuses() then return false end -- 2026-11-20: unless recklessness hid our health
   if not S._panicHpHit(hp) then return false end
-  if S._lastPanicAt and (now() - S._lastPanicAt) < PANIC_COOLDOWN then return false end
+  if S._lastPanicAt and (now() - S._lastPanicAt) < PANIC_COOLDOWN then
+    if S._whyOn() then
+      S._why("hold", "panic floor at " .. hp .. "%, but the last panic was "
+        .. string.format("%.1f", now() - S._lastPanicAt) .. "s ago (cooldown " .. PANIC_COOLDOWN .. "s)", "panic")
+    end
+    return false
+  end
   local dir = S._panicDir()
-  if not dir then return false end
+  if not dir then
+    S._why("hold", "panic floor, but no exit to tumble through", "panic")
+    return false
+  end
   -- Already tumbling: a second tumble cancels the first (v4.7.243). The one in flight IS the
   -- panic; let it land rather than restarting the clock on it.
-  if S.moveLocked() then return false end
+  if S.moveLocked() then
+    S._why("hold", "panic floor, but a tumble is already in flight", "panic")
+    return false
+  end
   S._lastPanicAt = now()
   send("cq all")
   local cmd = S._shedCmd(dir)
@@ -1730,7 +1768,7 @@ function S._maybePanic(hpNow)
   -- Self-ticking, like the hover: a recovery must never wait on an outside event to notice
   -- it has healed.
   if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-  S._echo("<indian_red>PANIC (" .. hp .. "% hp)<reset> -- "
+  S._decide("panic", "<indian_red>PANIC (" .. hp .. "% hp)<reset> -- "
     .. (tumbling and "Roll Hide tumble" or "Terror of the Skies: leaving") .. " <cyan>" .. dir
     .. "<reset> sheds all pursuers; healing to " .. s.recoverAt .. "% before going back in.")
   return true
@@ -1797,11 +1835,11 @@ function S._maybeSeclusion(hpNow)
     S._seclusionT = nil
     if ataxiaTemp.seclusionSentAt then
       ataxiaTemp.seclusionSentAt = nil
-      S._echo("<indian_red>SECLUSION<reset> -- the hermit fling never landed; spent for this ripple.")
+      S._decide("hold", "<indian_red>SECLUSION<reset> -- the hermit fling never landed; spent for this ripple.", "seclusion")
     end
   end)
   S._queueMove({ "stand", "fling hermit at ground" }) -- one entry (v4.7.515)
-  S._echo("<indian_red>PANIC (" .. hp .. "% hp)<reset> -- <gold>SECLUSION<reset>: flinging the hermit home"
+  S._decide("seclusion", "<indian_red>PANIC (" .. hp .. "% hp)<reset> -- <gold>SECLUSION<reset>: flinging the hermit home"
     .. " (cure all, 200% health), then straight back down.")
   return true
 end
@@ -1823,7 +1861,7 @@ function S.onSeclusionRoom()
   S.escapeOff()
   ataxiaTemp.swarmHold = nil
   if S._holdT then pcall(killTimer, S._holdT); S._holdT = nil end
-  S._echo("<gold>SECLUSION<reset> -- home, healed; going back down.")
+  S._decide("go back down", "<gold>SECLUSION<reset> -- home, healed; going back down.")
   if M.explore and M.explore.on and M._exploreMove then
     M.explore.moving = false
     M._exploreMove("down")
@@ -1923,7 +1961,7 @@ function S.escapeOn(why)
   end)
   if why and not S._escapeAnnounced then
     S._escapeAnnounced = true
-    S._echo("<indian_red>ESCAPE MODE<reset> -- attacks held until we are out (" .. why .. ").")
+    S._decide("escape mode", "<indian_red>ESCAPE MODE<reset> -- attacks held until we are out (" .. why .. ").")
   end
 end
 
@@ -1969,7 +2007,7 @@ end
 function S._tumbleRetry(why)
   local tries = (tonumber(ataxiaTemp.tumbleTries) or 0) + 1
   if tries > S.TUMBLE_RETRIES then
-    S._echo("<indian_red>tumble failed " .. S.TUMBLE_RETRIES .. "x<reset> -- handing back to the ladder.")
+    S._decide("hand back", "<indian_red>tumble failed " .. S.TUMBLE_RETRIES .. "x<reset> -- handing back to the ladder.")
     return S.onTumbleDone()
   end
   ataxiaTemp.tumbleTries = tries
@@ -1977,7 +2015,7 @@ function S._tumbleRetry(why)
   -- tumble are prone and a lost balance, and this covers both. One entry (v4.7.515).
   S._queueMove({ "stand", "tumble " .. ataxiaTemp.tumbleDir })
   S._noteTumbleSent("tumble ") -- v4.7.513
-  S._echo("<indian_red>" .. (why or "tumble did not land") .. "<reset> -- retry "
+  S._decide("tumble again", "<indian_red>" .. (why or "tumble did not land") .. "<reset> -- retry "
     .. tries .. "/" .. S.TUMBLE_RETRIES .. " <cyan>" .. ataxiaTemp.tumbleDir .. "<reset>.")
   if S._tumbleT then pcall(killTimer, S._tumbleT) end
   S._tumbleT = tempTimer(S.TUMBLE_CONFIRM, function()
@@ -2206,7 +2244,7 @@ function S._beginEscape(why)
     -- The hover loop is SELF-ticking; without this kick the next evaluation would
     -- wait on an outside event -- the exact starvation that killed the Pinnacle run.
     if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-    S._echo("<indian_red>LOW HP (" .. hpp() .. "%)<reset> -- <cyan>flying to recover<reset> (land at " .. s.recoverAt .. "%).")
+    S._decide("hover", "<indian_red>LOW HP (" .. hpp() .. "%)<reset> -- <cyan>flying to recover<reset> (land at " .. s.recoverAt .. "%).")
     return true
   end
   -- Both legs broken: the move below is a TUMBLE (S.moveVerb), which needs no legs (v4.7.513).
@@ -2286,7 +2324,7 @@ function S._convertToHover(hp)
   -- Kick the self-tick loop (see _beginEscape): a hover must never depend on
   -- outside events to notice it has healed -- or that its fly never happened.
   if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-  S._echo("<indian_red>LOW HP (" .. hp .. "%)<reset> -- staying airborne to recover.")
+  S._decide("hover", "<indian_red>LOW HP (" .. hp .. "%)<reset> -- staying airborne to recover.")
 end
 
 -- FORCED DISENGAGE (v4.7.215) -- leave the fight on a TACTICAL judgement, not an HP reading.
@@ -2330,7 +2368,7 @@ function S.disengage(reason)
     -- round, which is the one thing a disengage exists to avoid.
     S._lastDisengageAt = now()
     S._convertToHover(hpp())
-    S._echo("<indian_red>DISENGAGE<reset>" .. (reason and (" (" .. reason .. ")") or "")
+    S._decide("disengage", "<indian_red>DISENGAGE<reset>" .. (reason and (" (" .. reason .. ")") or "")
       .. " -- holding altitude until clean.")
     return true
   end
@@ -2349,7 +2387,7 @@ function S.disengage(reason)
     return false, (S._escapeNo or "no route out")
   end
   S._lastDisengageAt = now()
-  S._echo("<indian_red>DISENGAGE<reset>" .. (reason and (" (" .. reason .. ")") or "")
+  S._decide("disengage", "<indian_red>DISENGAGE<reset>" .. (reason and (" (" .. reason .. ")") or "")
     .. " -- breaking off rather than trading.")
   return true
 end
@@ -2445,7 +2483,7 @@ function S._recoverWatch(s)
     S.recoverGround = nil
     S._clearHold()
     S.state = "idle"
-    S._echo("<gold>afflictions not clearing<reset> (" .. names .. ") at " .. hp
+    S._decide("go back in", "<gold>afflictions not clearing<reset> (" .. names .. ") at " .. hp
       .. "% -- going back in.")
     if M.explore then M.explore.settling = true end
     if M._scheduleTick then M._scheduleTick() end
@@ -2484,7 +2522,7 @@ function S.onTick()
   -- and silent after the first line so a refused land cannot spam.
   if S.state == "idle" and not S.flying and S._gmcpFlying() then
     if (now() - (tonumber(S._strayLandAt) or 0)) >= 3 then
-      if not S._strayLandAt then S._echo("<grey>airborne with no hover or kite running -- landing.") end
+      if not S._strayLandAt then S._decide("land", "<grey>airborne with no hover or kite running -- landing.") end
       S._strayLandAt = now()
       send("land", false)
     end
@@ -2554,6 +2592,7 @@ function S.onTick()
       -- denizens this tick sees are the ones we are leaving; handing back now would let the next
       -- attack's `queue addclearfull` wipe the tumble. The re-tumble this replaced hid that gap.
       if S.moveLocked() or S._retreatInFlight() then
+        S._why("hold", "company here, but our retreat is still leaving: the recovery holds", "fight here")
         S._armRecoverHold()
         if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
         return true
@@ -2564,7 +2603,7 @@ function S.onTick()
       S._clearHold()
       S.escapeOff() -- both holds: a lost panic tumble leaves escape mode armed for up to 12s
       S.state = "idle"
-      S._echo("<indian_red>company arrived mid-recovery<reset> (" .. hpp()
+      S._decide("fight here", "<indian_red>company arrived mid-recovery<reset> (" .. hpp()
         .. "%) -- no second retreat; <cyan>killing it here<reset>.")
       return false
     end
@@ -2622,6 +2661,7 @@ function S.onTick()
     -- per recovery, and it is the difference between "we think we are clean" and "we are".
     local healed = hpp() >= (tonumber(S.recoverTarget) or s.recoverAt) and not S._afflicted()
     if healed and not S.recoverDiagnosed then
+      S._why("diagnose", "healed by our own tracking (" .. hpp() .. "%): one DIAGNOSE confirms before we land")
       S.recoverDiagnosed = true
       send("diagnose")
       S._armRecoverHold()
@@ -2640,7 +2680,8 @@ function S.onTick()
       S.recoverGround = nil
       S._clearHold()
       S.state = "idle"
-      S._echo(healed and "<green>fully recovered<reset> (" .. hpp() .. "%, aff-free) -- landing and resuming."
+      S._decide(healed and "land and resume" or "land at the cap",
+        healed and "<green>fully recovered<reset> (" .. hpp() .. "%, aff-free) -- landing and resuming."
         or "<grey>recover cap hit -- landing and handing back.")
       -- LANDING BLINDNESS (live catch 2026-07-27): while airborne, gmcp Char.Items
       -- reflects the SKY, so denizensHere is EMPTY. Handing this tick straight back
@@ -2661,6 +2702,7 @@ function S.onTick()
     -- line is captured (022), so on every other fly source this used to re-send
     -- `fly` every tick of a hover that was already airborne.
     if S.flying and not S.flightConfirmed and not S._gmcpFlying() then
+      S._why("fly again", "the hover's fly is not confirmed (no flight line, gmcp not airborne)")
       S._queueMove({ "stand", "fly" }) -- v4.7.515
     end
     S._armRecoverHold()
@@ -2697,10 +2739,17 @@ function S.onTick()
       -- reset the tactic (`cq all`) and re-entered the escape machinery. Share the stamp as well
       -- as the constant: two unsynchronised clocks on one emergency is how the churn came back.
       if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then
+        if S._whyOn() then
+          S._why("hold", "LOW HP " .. hpp() .. "%, but an emergency started "
+            .. string.format("%.1f", now() - S._lastEmergencyAt) .. "s ago (cooldown " .. EMERGENCY_COOLDOWN .. "s)", "escape")
+        end
         return false
       end
       -- Bound: no stamp, so the first free moment acts at once (v4.7.370). onVitals says so.
-      if S._bound() then return false end     -- bound: nothing to do but cure and fight
+      if S._bound() then                       -- bound: nothing to do but cure and fight
+        S._why("hold", "LOW HP, but bound: cure and fight, leave the moment we are free", "escape")
+        return false
+      end
       -- Both legs broken does NOT block the ground escape: it tumbles (v4.7.513).
       S._lastEmergencyAt = now()
       if S._escapeOwns() then return true end -- v4.7.321 review: an escape is already in flight
@@ -2709,9 +2758,14 @@ function S.onTick()
         return true
       end
       -- Followed / U-turn: fight here, and do not tear down what we have first (v4.7.370).
-      if S._retreatBlock() then return false end
+      local block = S._retreatBlock()
+      if block then
+        if S._whyOn() then S._why("hold", "LOW HP " .. hpp() .. "% -- NOT leaving: " .. tostring(block), "escape") end
+        return false
+      end
       if S.state ~= "idle" then S.reset("low-hp escape") end
       if S._beginEscape() then return true end
+      if S._whyOn() then S._why("hold", "LOW HP " .. hpp() .. "% -- NOT leaving: " .. tostring(S._escapeNo or "no route out"), "escape") end
     end
   end
 
@@ -2744,18 +2798,18 @@ function S.onTick()
         -- into land;<attack>;fly -- we touch ground only for the swing.
         S.flying = true
         S._queueMove({ "stand", "fly" }) -- v4.7.515
-        S._echo("<indian_red>the swarm followed (" .. n .. ")<reset> outdoors -- <cyan>FLY-KITE<reset> (land/hit/fly each balance).")
+        S._decide("fly-kite", "<indian_red>the swarm followed (" .. n .. ")<reset> outdoors -- <cyan>FLY-KITE<reset> (land/hit/fly each balance).")
       elseif S.flying and n < S.threshold() then
         -- Thinned out: come down and finish the stragglers grounded.
         S.flying = nil
         send("land")
-        S._echo("thinned to " .. n .. " -- landing to finish them.")
+        S._decide("land", "thinned to " .. n .. " -- landing to finish them.")
       elseif not S.announcedFollow then
         if n >= S.threshold() then
-          S._echo("<indian_red>the swarm followed (" .. n .. ")<reset> -- "
+          S._decide("hold this room", "<indian_red>the swarm followed (" .. n .. ")<reset> -- "
             .. (S.mode == "wall" and "holding behind the wall" or "holding this room") .. ".")
         else
-          S._echo(n .. " follower(s) -- basher on them.")
+          S._decide("fight followers", n .. " follower(s) -- basher on them.")
         end
       end
       S.announcedFollow = true
@@ -2830,7 +2884,7 @@ function S.onTick()
       if S._meltTries > 4 then
         S.wallRaised[cur] = nil
         S._meltRoom, S._meltTries = nil, nil
-        S._echo("<grey>wall didn't melt after 4 tries -- leaving it (walks will leap it).")
+        S._decide("leave the wall", "<grey>wall didn't melt after 4 tries -- leaving it (walks will leap it).")
         return false
       end
       ataxiaTemp.swarmHold = true
@@ -2840,7 +2894,7 @@ function S.onTick()
       send("queue addclear free point " .. s.meltId .. " at icewall")
       if M._scheduleTick then M._scheduleTick(2) end
       if S._meltTries == 1 then
-        S._echo("room done -- melting our wall so the sweep can walk that edge again.")
+        S._decide("melt the wall", "room done -- melting our wall so the sweep can walk that edge again.")
       end
       return true
     end
@@ -2852,12 +2906,12 @@ function S.onTick()
   if not crowded then return false end
   -- A swarm that follows every retreat follows a pull too (v4.7.370): fight in place.
   if S._pursued() then
-    S._sayOnce("pursued-pull", why .. ", and this swarm follows -- <grey>no pull<reset>, fighting in place.")
+    S._sayOnce("pursued-pull", why .. ", and this swarm follows -- <grey>no pull<reset>, fighting in place.", "hold", "pull")
     return false
   end
   -- A pull leaves the room too (v4.7.482): the one retreat is spent, so these get killed here.
   if S._retreatSpent() then
-    S._sayOnce("spent-pull", why .. ", but we already left one room -- <grey>no pull<reset>, fighting in place.")
+    S._sayOnce("spent-pull", why .. ", but we already left one room -- <grey>no pull<reset>, fighting in place.", "hold", "pull")
     return false
   end
   -- Hit-and-run continuation (user doctrine, Putoran-wildcat log 2026-07-26: nothing
@@ -2875,7 +2929,7 @@ function S.onTick()
     local fewerGreaters = snap.g and g < snap.g
     if n < snap.n or chipped or fewerGreaters then
       S.pulls[cur] = 0
-      S._echo("progress since last pull ("
+      S._decide("hit-and-run continues", "progress since last pull ("
         .. (n < snap.n and (snap.n .. "->" .. n .. " denizens")
           or (fewerGreaters and (snap.g .. "->" .. g .. " greaters"))
           or ("target " .. snap.hp .. "%->" .. hp .. "%"))
@@ -2887,7 +2941,7 @@ function S.onTick()
     -- No valid pull route (first grid room, stale fromDir): fight in place.
     if cur and not S.noTactics[cur] then
       S.noTactics[cur] = true
-      S._echo(n .. " denizens but <grey>no valid pull route<reset> -- fighting in place.")
+      S._decide("hold", n .. " denizens but <grey>no valid pull route<reset> -- fighting in place.", "pull")
     end
     return false
   end
@@ -2980,7 +3034,7 @@ function S.onRighteousFire(how)
   S._rfAt = now()
   dropDeathHold() -- the save is proven: a held death handler must never run
   local left = (M._denizenCount and M._denizenCount()) or 0
-  S._echo("<gold>RIGHTEOUS FIRE<reset> -- saved from death" .. (how and (" (" .. how .. ")") or "")
+  S._decide("fight on", "<gold>RIGHTEOUS FIRE<reset> -- saved from death" .. (how and (" (" .. how .. ")") or "")
     .. "; defences up, " .. (left > 0 and (left .. " denizen(s) here -- fighting on.")
                                        or "the room is clear -- going on."))
   local d = ataxia and ataxia.settings and ataxia.settings.defences
@@ -3018,7 +3072,7 @@ function S.deathHold(key, fn)
       ataxiaTemp.rfDeathHoldT = nil
       S._resolveDeathHold()
     end)
-    S._echo("<gold>slain line with Wrath and Righteousness ready<reset> -- " .. S.RF_VERIFY
+    S._decide("hold the death", "<gold>slain line with Wrath and Righteousness ready<reset> -- " .. S.RF_VERIFY
       .. "s to see if it was the save; nothing is turned off yet.")
   end
   if not h.fns[key] then h.order[#h.order + 1] = key end
@@ -3031,7 +3085,7 @@ function S.deathIsReal(why)
   local h = deathHoldNow()
   if not h then return false end
   dropDeathHold()
-  S._echo("<indian_red>the death is real<reset> (" .. tostring(why) .. ") -- stopping.")
+  S._decide("stop", "<indian_red>the death is real<reset> (" .. tostring(why) .. ") -- stopping.")
   for _, key in ipairs(h.order) do pcall(h.fns[key]) end
   return true
 end
@@ -3114,7 +3168,13 @@ function S.onVitals()
     wantEscape, byRate = true, true
   end
   if not (wantPanic or wantEscape) then return end
-  if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then return end
+  if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then
+    if S._whyOn() then
+      S._why("hold", (byRate and "DYING FAST" or "LOW HP") .. " at " .. hp .. "%, but an emergency started "
+        .. string.format("%.1f", now() - S._lastEmergencyAt) .. "s ago (cooldown " .. EMERGENCY_COOLDOWN .. "s)", "escape")
+    end
+    return
+  end
   -- THE LINE SAYS WHAT WE DO (v4.7.370). "DYING FAST ... leaving." printed five times in the death
   -- log on prompts where nothing left: entangled or paralysed, or an escape already under way.
   -- It is now printed only when an escape actually starts, and otherwise says why not.
@@ -3131,7 +3191,7 @@ function S.onVitals()
     local okCall, ok, okWhy = pcall(ataxiaBasher_safeStandBegin, hp,
       (byRate and "DYING FAST" or "LOW HP") .. " at " .. hp .. "%")
     if okCall and ok then
-      S._sayOnce("shieldsafe", head .. " -- NOT leaving: " .. tostring(okWhy) .. ".")
+      S._sayOnce("shieldsafe", head .. " -- NOT leaving: " .. tostring(okWhy) .. ".", "hold", "escape")
       return
     end
   end
@@ -3141,7 +3201,7 @@ function S.onVitals()
   if ataxiaBasher_magiReflectHolds then
     local okR, holds, rwhy = pcall(ataxiaBasher_magiReflectHolds, hp)
     if okR and holds then
-      S._sayOnce("reflect", head .. " -- NOT leaving: " .. tostring(rwhy) .. ".")
+      S._sayOnce("reflect", head .. " -- NOT leaving: " .. tostring(rwhy) .. ".", "hold", "escape")
       return
     end
   end
@@ -3159,9 +3219,9 @@ function S.onVitals()
     -- one room". Ask the same side-effect-free reader the free prompt asks, and say its answer now.
     local block = S._retreatBlock()
     if block then
-      S._sayOnce("bound", head .. ", <grey>bound<reset> -- and free we still stay: " .. block .. ".")
+      S._sayOnce("bound", head .. ", <grey>bound<reset> -- and free we still stay: " .. block .. ".", "hold", "escape")
     else
-      S._sayOnce("bound", head .. ", but <grey>bound<reset> -- leaving the moment we are free.")
+      S._sayOnce("bound", head .. ", but <grey>bound<reset> -- leaving the moment we are free.", "hold", "escape")
     end
     return
   end
@@ -3187,14 +3247,14 @@ function S.onVitals()
       local st, why = S._escapeMoveState()
       S._sayOnce("owns", head .. (S._pendingFree and " -- the escape is parked until we can move."
         or (st and (" -- the escape already under way has it (" .. st .. ": " .. tostring(why) .. ")."))
-        or " -- the escape already under way has it."))
+        or " -- the escape already under way has it."), "hold", "escape")
     end
     return
   end
   do
     local st, why = S._escapeMoveState()
     if st == "lost" then
-      S._sayOnce("lostmove", head .. " -- the escape move is LOST (" .. tostring(why) .. "); acting again.")
+      S._sayOnce("lostmove", head .. " -- the escape move is LOST (" .. tostring(why) .. "); acting again.", "act again")
     end
   end
   if S.flying then return S._convertToHover(hp) end
@@ -3202,7 +3262,7 @@ function S.onVitals()
   -- reset, which would flush the round and drop the tactic for nothing (v4.7.314's rule).
   local block = S._retreatBlock()
   if block then
-    S._sayOnce("block", head .. " -- NOT leaving: " .. block .. ".")
+    S._sayOnce("block", head .. " -- NOT leaving: " .. block .. ".", "hold", "escape")
     return
   end
   if M._disarmMove then M._disarmMove() end -- an in-flight pull dies with the escape's reset
@@ -3214,7 +3274,9 @@ function S.onVitals()
       .. "%)<reset> -- retreating to recover") then
     if byRate then S._echo(head .. "; leaving.") end
   elseif byRate then
-    S._sayOnce("noescape", head .. " -- NOT leaving: " .. (S._escapeNo or "no route out") .. ".")
+    S._sayOnce("noescape", head .. " -- NOT leaving: " .. (S._escapeNo or "no route out") .. ".", "hold", "escape")
+  elseif S._whyOn() then
+    S._why("hold", head .. " -- NOT leaving: " .. (S._escapeNo or "no route out") .. ".", "escape")
   end
 end
 
@@ -3306,7 +3368,7 @@ function S._hoverCompromised(why, latch)
   if s.escape ~= false and (hpp() <= s.escapeAt or S._dyingFast()) then
     escaped = S._beginEscape() and true or false -- grounded now; no route -> false -> we fight
   end
-  S._echo("<indian_red>hover compromised<reset> (" .. tostring(why) .. ")"
+  S._decide(escaped and "retreat on foot" or "fight here", "<indian_red>hover compromised<reset> (" .. tostring(why) .. ")"
     .. (latch and " -- no flying this ripple" or "")
     .. (escaped and "; retreating on foot." or "; fighting instead of waiting."))
   return true
@@ -3368,7 +3430,7 @@ function S.onDraggedDown()
   S.flightConfirmed = nil
   if not S.grounded then
     S.grounded = true
-    S._echo("<red>Dragged out of the air<reset> -- no flying on this ripple; escapes go grounded.")
+    S._decide("no flying this ripple", "<red>Dragged out of the air<reset> -- no flying on this ripple; escapes go grounded.")
   end
   if wasHovering then
     -- We are on the ground, at low HP, gated. Release the hold and re-run the ladder,

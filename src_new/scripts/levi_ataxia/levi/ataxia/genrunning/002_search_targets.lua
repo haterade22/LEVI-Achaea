@@ -96,6 +96,35 @@ function ataxiaBasher_setServerTarget(id)
   if sendGMCP then sendGMCP('IRE.Target.Set "'..tostring(id)..'"') end
 end
 
+-- The decision log (misc_scripts/034, `why`): one `target` record per CHANGE of target (this branch
+-- runs only when the old target is gone), never one per prompt. It names the denizen, its rank on the
+-- area's target list, and the denizens here that are not on the list. Read-only; built only while the
+-- log is on.
+local function targetChosen(mob, id, rank, oldTarget)
+  local W = ataxiaWhy
+  if not (ataxia_decision and W and W.on and W.on()) then return end
+  local ok = pcall(function()
+    local list = ataxiaBasher.targetList[ataxiaBasher_areaKey()] or {}
+    local onList, others = {}, {}
+    for k, v in pairs(list) do
+      if k ~= "keyword" and type(v) == "string" then onList[v:lower()] = true end
+    end
+    for _, m in pairs(ataxia.denizensHere or {}) do
+      if type(m) == "string" and m ~= mob and not onList[m:lower()] then others[#others + 1] = m end
+    end
+    table.sort(others)
+    local why = string.format("rank %s on the target list of %s (#%s); the old target %s is gone",
+      tostring(rank), tostring(ataxiaBasher_areaKey()), tostring(id), tostring(oldTarget or "none"))
+    local opts
+    if #others > 0 then
+      opts = { skip = {} }
+      for i = 1, math.min(#others, 8) do opts.skip[i] = { others[i], "not on the target list" } end
+    end
+    ataxia_decision("target", mob, why, opts)
+  end)
+  return ok
+end
+
 function search_targets()
 	if (not ataxiaBasher.enabled) or need_roomCheck then return false end
   if autoHarvesting or autoExtracting then return false end
@@ -113,10 +142,12 @@ function search_targets()
   end
 
 	if not found_target then
+		local oldTarget = target -- for the decision log only
 		for num,npc in pairs(ataxiaBasher.targetList[ataxiaBasher_areaKey()]) do
 			if num ~= "keyword" then
 				for id,mob in pairs(ataxia.denizensHere) do
 					if mob:lower() == npc:lower() and not ataxiaBasher_isOwnDenizen(mob) then
+						targetChosen(mob, id, num, oldTarget)
 						target=tonumber(id)
 						secondTarget = mob
 						found_target = true

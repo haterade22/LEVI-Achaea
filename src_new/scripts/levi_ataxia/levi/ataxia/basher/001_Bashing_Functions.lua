@@ -140,6 +140,38 @@ local function whyPick(name, reason, ...)
   local W = ataxiaWhy
   if W then W.pick(name, reason, ...) end
 end
+local function whySkip(name, reason, ...)
+  local W = ataxiaWhy
+  if W then W.skip(name, reason, ...) end
+end
+-- A rider that rides this round (a non-empty command), as a `+name` skip: the round's riders are part
+-- of the decision and of its key. Not a skip in the sense of "passed over"; the `+` says so.
+local function whyRider(name, cmd)
+  if cmd and cmd ~= "" then whySkip(name, "rides the round: %s", cmd) end
+end
+-- True while the log records into an open frame: build a reason only then.
+local function whyLive()
+  local W = ataxiaWhy
+  return (W and W.live and W.live()) and true or false
+end
+-- A reason for a query's second return value (ataxiaBasher_dangerLevel): formatted only while a
+-- frame is open, so a query asked with the log off builds no string. Off, it is the bare pattern.
+local function whyText(pattern, ...)
+  if not whyLive() then return pattern end
+  local ok, s = pcall(string.format, pattern, ...)
+  return ok and s or pattern
+end
+-- One frame-free record (ataxia_decision): a choice that is not the round's own, such as the flee's
+-- route or a last stand starting. Formatted only while the log is on. Changes no state.
+local function whyDecide(sys, action, reason, ...)
+  local W = ataxiaWhy
+  if not (ataxia_decision and W and W.on and W.on()) then return end
+  if select("#", ...) > 0 then
+    local ok, s = pcall(string.format, tostring(reason), ...)
+    reason = ok and s or reason
+  end
+  ataxia_decision(sys, action, reason)
+end
 
 local function attackRound()
   -- Swarm-tactics hold (mnemosyne/009): a pull chain ("<attack>;<backdir>") is queued
@@ -183,19 +215,22 @@ local function attackRound()
     ataxiaTemp.magiKiteHold = nil
   end
 
-  -- Determine danger level (flee/shield/attack/wait) — single check, no redundant logic
-  local danger = ataxiaBasher_dangerLevel()
+  -- Determine danger level (flee/shield/attack/wait) — single check, no redundant logic.
+  -- The query's second value is its reason (Stage 2 of the decision log); it is recorded here, at
+  -- the consumer, never inside the query (the Depthswalker keeper asks it too).
+  local danger, dangerWhy = ataxiaBasher_dangerLevel()
 
   if danger == "flee" then
-    whyPick("flee", "the danger level says flee")
+    whyPick("flee", "the danger level says flee: %s", tostring(dangerWhy))
     ataxiaBasher_executeFlee()
     return
   end
 
-  if danger == "wait" then return whyHold("the danger level says wait") end
+  if danger == "wait" then return whyHold("the danger level says wait: %s", tostring(dangerWhy)) end
 
   -- Player flee check (per-area configurable)
-  if ataxiaBasher_checkPlayerFlee() then return whyPick("player flee", "a listed player is here (bash player flee)") end
+  -- (It records its own pick, with the player's name.)
+  if ataxiaBasher_checkPlayerFlee() then return end
 
   -- Diagnose if too many unknown afflictions
   if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
@@ -215,12 +250,15 @@ local function attackRound()
     local flush = ataxiaTemp.lastStandFlush
     ataxiaTemp.lastStandFlush = nil
     local okShield, whyShield = ataxiaBasher_queueShield(flush)
-    if okShield then return whyPick("shield", "the danger level says shield") end
+    if okShield then return whyPick("shield", "the danger level says shield: %s (%s)", tostring(dangerWhy), tostring(whyShield)) end
     if ataxiaWhy then ataxiaWhy.skip("shield", "refused: %s", tostring(whyShield)) end
     -- Prone on a bad leg: no shield can rise (the stand is refused). Say so and fall through to the
     -- attack, as under Bravado. A last stand never gets here in that state (ataxiaBasher_lastStand
     -- ends or refuses it first); this is the spike guard's one-cycle shield.
     ataxiaBasher_shieldRefusedSay(whyShield)
+  elseif danger == "shield" and whyLive() then
+    whySkip("shield", "the danger level says shield (%s), but %s", tostring(dangerWhy),
+      ataxiaBasher_bravado() and "Bravado: a shield does nothing" or "Rimewrought: the tattoos do nothing")
   end
 
   -- v4.7.524: a prone shield waits in the queue behind a stand (ataxiaBasher_queueShield). The send
@@ -364,6 +402,7 @@ end
 -- attack function above this point calls it.
 function ataxiaBasher_shieldRefusedSay(why)
   ataxiaTemp = ataxiaTemp or {}
+  whyDecide("danger", "hold", "no shield: %s", tostring(why))
   local nowT = (getEpoch and getEpoch()) or 0
   if why ~= ataxiaTemp.shieldRefusedWhy or (nowT - (tonumber(ataxiaTemp.shieldRefusedAt) or 0)) >= 5 then
     ataxiaTemp.shieldRefusedWhy, ataxiaTemp.shieldRefusedAt = why, nowT
@@ -650,17 +689,21 @@ function ataxiaBasher_initThresholds()
   end
 end
 
--- Returns: "attack", "shield", "flee", or "wait"
+-- Returns: "attack", "shield", "flee", or "wait", and the reason (Stage 2 of the decision log,
+-- docs/plans/decision-log.md). A QUERY: it records nothing; its consumer (attackRound) records the
+-- reason. The reason is formatted only while a decision-log frame is open (whyText). Lua drops a
+-- second return in `local x = f()` and in any argument but the last, so callers are unchanged.
 function ataxiaBasher_dangerLevel()
-  if ataxiaTemp.bashFlee then return "wait" end
+  if ataxiaTemp.bashFlee then return "wait", "a flee is under way (waiting for 100% health)" end
 
   -- Health minus the numbness debt (v4.7.512). 0 is still "unknown": the debt never makes a 0.
   local hpp = ataxiaBasher_safeHpp() or 0
-  if hpp == 0 then return "wait" end
+  if hpp == 0 then return "wait", "health unknown (0 on the prompt)" end
   local debtNote = (ataxia_numbDebtNote and ataxia_numbDebtNote()) or ""
 
   if ataxia.afflictions.aeon or ataxia.afflictions.paralysis or ataxia.afflictions.peace then
-    return "wait"
+    return "wait", (ataxia.afflictions.aeon and "afflicted: aeon") or (ataxia.afflictions.paralysis and "afflicted: paralysis")
+      or "afflicted: peace"
   end
 
   ataxiaBasher_initThresholds()
@@ -669,16 +712,20 @@ function ataxiaBasher_dangerLevel()
   -- Before both flee arms, so neither the disengage nor `executeFlee` runs while such a stand holds.
   ataxiaBasher_noteShieldState()
   local safeStand = ataxiaBasher_safeStand(hpp)
-  if safeStand then return safeStand end
+  if safeStand then
+    return safeStand, safeStand == "shield" and "a shield-safe stand: the shield is sent again"
+      or "a shield-safe stand holds (every denizen here only hit the shield)"
+  end
 
   -- THE MAGI REFLECTION STAND (basher/017, user 2026-11-28): one denizen hitting too hard -> cast
   -- reflection at me and heal, ahead of the flee, the swarm's disengage and the kite. It yields on
   -- its own (floor, lethal hit, no reflection rising) and then this function runs on as before.
   if ataxiaBasher_magiReflectHolds then
     local okR, holds = pcall(ataxiaBasher_magiReflectHolds, hpp)
-    if okR and holds then return "attack" end
+    if okR and holds then return "attack", "the Magi reflection stand holds the room" end
   end
 
+  local attackWhy = "no danger rule applies" -- the reason of the "attack" at the end (a local only)
   if ataxiaBasher_isNoFleeArea(gmcp.Room.Info.area) then
     -- No-flee area (World Tree, Mnemosyne): never run from the AREA -- but leaving the ROOM is
     -- both possible and the whole point of the swarm ladder.
@@ -696,7 +743,7 @@ function ataxiaBasher_dangerLevel()
     local K = ataxia.mnemosyne and ataxia.mnemosyne.magiKite
     if K and K.owns then
       local okK, owns = pcall(K.owns, hpp)
-      if okK and owns then return "attack" end
+      if okK and owns then return "attack", "the Magi kite owns the round" end
     end
     local fleePct = ataxiaBasher.fleeThresholdPct or 25
     local spiking = ataxiaBasher_isDamageRateExtreme()
@@ -706,7 +753,7 @@ function ataxiaBasher_dangerLevel()
       if S and S.disengage then
         local ok, why = false, nil
         pcall(function() ok, why = S.disengage((spiking and "incoming damage" or ("HP " .. hpp .. "%")) .. debtNote) end)
-        if ok then return "wait" end
+        if ok then return "wait", whyText("the swarm disengages (%s)", tostring(why or "no reason given")) end
         -- SAY WHY (v4.7.513, "Silent gates"). The Seasone death (2026-11-23) printed "no way out"
         -- while the real reason was "the explorer is off". Throttled: this runs on every attack.
         noWay = why or "the swarm refused with no reason"
@@ -717,17 +764,23 @@ function ataxiaBasher_dangerLevel()
           ataxiaEcho("DANGER: cannot leave this room -- " .. noWay .. "." .. debtNote)
         end
       end
+      attackWhy = whyText("a no-flee area, %s, and no way out (%s): fighting on",
+        spiking and "extreme incoming damage" or ("health " .. tostring(hpp) .. "%"), noWay)
     end
     -- THE LAST STAND (v4.7.486): no way out and one or two rounds from death -- shield and heal.
     local stand = ataxiaBasher_lastStand(hpp) -- v4.7.490: "shield", "wait" or nil
-    if stand then return stand end
+    if stand then
+      return stand, stand == "shield"
+        and whyText("the last stand: no way out (%s) at %s%%, shielding", noWay, tostring(hpp))
+        or whyText("the last stand holds until %s%%", tostring(tonumber(ataxiaBasher.lastStandRelease) or 70))
+    end
     -- Shield as a one-cycle guard on a spike. `canShield()` used to gate the ALARM itself, which
     -- made this branch unreachable in every real tower fight: it returns false whenever a room
     -- denizen is on the area target list, i.e. the normal case. It now gates only the shielding.
     if spiking then
       if ataxiaBasher_canShield and ataxiaBasher_canShield() and not ataxia.defences.shield then
         ataxiaEcho("DANGER: Extreme incoming damage in no-flee area! Shielding." .. debtNote)
-        return "shield"
+        return "shield", "extreme incoming damage in a no-flee area"
       end
       -- Throttled: this is evaluated on the attack path, so an unthrottled echo prints for
       -- every round of a fight we have already decided to stand and fight (v4.7.253).
@@ -743,20 +796,20 @@ function ataxiaBasher_dangerLevel()
     end
   else
     local fleePct = ataxiaBasher.fleeThresholdPct or 25
-    if hpp <= fleePct then return "flee" end
+    if hpp <= fleePct then return "flee", whyText("health %s%% at or under the flee line %s%%", tostring(hpp), tostring(fleePct)) end
 
     if ataxiaBasher_isDamageRateExtreme() then
       ataxiaEcho("DANGER: Extreme incoming damage rate detected! Fleeing." .. debtNote)
-      return "flee"
+      return "flee", "extreme incoming damage rate"
     end
   end
 
   local shieldPct = ataxiaBasher.shieldThresholdPct or 40
   if hpp <= shieldPct and ataxiaBasher_canShield and ataxiaBasher_canShield() and not ataxia.defences.shield then
-    return "shield"
+    return "shield", whyText("health %s%% at or under the shield line %s%%", tostring(hpp), tostring(shieldPct))
   end
 
-  return "attack"
+  return "attack", attackWhy
 end
 
 -- ============================================================================
@@ -841,6 +894,7 @@ local function lastStandEnd(why, cool)
   ataxiaTemp.lastStandSafe, ataxiaTemp.lastStandSafeSaid = nil, nil -- v4.7.519
   ataxiaTemp.lastStandCoolUntil = cool and (lastStandNow() + LAST_STAND_COOLDOWN) or nil
   ataxiaEcho("LAST STAND over (" .. why .. ") -- attacking.")
+  whyDecide("danger", "last stand over", "%s%s", tostring(why), cool and ("; no new stand for " .. LAST_STAND_COOLDOWN .. " s") or "")
 end
 
 -- Is a last stand still on? Ends it at the release health, at LAST_STAND_MAX, or when a shield we
@@ -938,6 +992,8 @@ function ataxiaBasher_lastStand(hpp)
     ataxiaTemp.lastStandSentAt = nowT
     ataxiaTemp.lastStandSends = (ataxiaTemp.lastStandSends or 0) + 1
     ataxiaTemp.lastStandFlush = true
+    whyDecide("danger", "last stand: shield again", "the shield is not up after %s s (try %s of %s)",
+      tostring(LAST_STAND_RESEND), tostring(ataxiaTemp.lastStandSends), tostring(LAST_STAND_TRIES))
     return "shield"
   end
   local wanted, notWhy = ataxiaBasher_lastStandWanted(hpp)
@@ -951,6 +1007,8 @@ function ataxiaBasher_lastStand(hpp)
   ataxiaTemp.lastStandFlush = true
   ataxiaEcho("LAST STAND: " .. tostring(hpp) .. "% and no way out -- shielding, attacks held until "
     .. (tonumber(ataxiaBasher.lastStandRelease) or 70) .. "%.")
+  whyDecide("danger", "last stand", "%s%% and no way out: shield, attacks held until %s%%", tostring(hpp),
+    tostring(tonumber(ataxiaBasher.lastStandRelease) or 70))
   return "shield"
 end
 
@@ -1374,6 +1432,8 @@ function ataxiaBasher_safeStandBegin(hpp, cause)
   end
   ataxiaEcho("SHIELD-SAFE ROOM: " .. tostring(cause or ("HP " .. tostring(hpp) .. "%")) .. " -- " .. names
     .. " never got through the shield; shielding instead of leaving, attacks held until " .. gate .. ".")
+  whyDecide("danger", "shield-safe stand", "%s: %s never got through the shield; shield instead of a retreat, attacks held until %s",
+    tostring(cause or ("HP " .. tostring(hpp) .. "%")), tostring(names), tostring(gate))
   return true, "every denizen here is shield-safe (" .. names .. ") -- shielding instead"
 end
 
@@ -1789,14 +1849,17 @@ function ataxiaBasher_executeFlee()
     -- what is actually happening rather than claiming a shield we will not get.
     if ataxiaBasher_tattoosDead() then
       ataxiaEcho("FLEE: Can't move (afflicted) and tattoos are dead (Rimewrought) -- waiting for cures.")
+      whyDecide("danger", "flee: wait for cures", "cannot move (afflicted) and the tattoos are dead (Rimewrought)")
     else
       -- v4.7.521: through the helper, so a prone body is stood first (a plain send is refused,
       -- "You must be standing first."). `cq all` went above; the stand is queued after it.
       local okShield, whyShield = ataxiaBasher_queueShield(false)
       if okShield then
         ataxiaEcho("FLEE: Can't move (afflicted). Shielding and waiting for cures.")
+        whyDecide("danger", "flee: shield and wait", "cannot move (afflicted): shield, wait for cures")
       else
         ataxiaEcho("FLEE: Can't move (afflicted), and no shield: " .. tostring(whyShield) .. ". Waiting for cures.")
+        whyDecide("danger", "flee: wait for cures", "cannot move (afflicted), and no shield: %s", tostring(whyShield))
       end
     end
     return
@@ -1807,27 +1870,33 @@ function ataxiaBasher_executeFlee()
   local safeConfig = ataxiaBasher_getAreaSafeRoom()
   if safeConfig and safeConfig.room then
     ataxiaEcho("FLEE: HP critical! Retreating to area safe room (v" .. safeConfig.room .. ").")
+    whyDecide("danger", "flee: safe room", "the area has a safe room, v%s", tostring(safeConfig.room))
     expandAlias("goto " .. safeConfig.room)
   elseif mmp.previousroom then
     ataxiaEcho("FLEE: HP critical! Retreating to previous room.")
+    whyDecide("danger", "flee: previous room", "no safe room for this area; back to v%s", tostring(mmp.previousroom))
     expandAlias("goto " .. mmp.previousroom)
   else
     local exits = gmcp.Room.Info and gmcp.Room.Info.exits
     if exits then
       for dir, _ in pairs(exits) do
         ataxiaEcho("FLEE: No previous room. Fleeing " .. dir .. ".")
+        whyDecide("danger", "flee: any exit", "no safe room and no previous room; the first exit, %s", tostring(dir))
         send(dir)
         return
       end
     end
     if ataxiaBasher_tattoosDead() then
       ataxiaEcho("FLEE: No escape route, and tattoos are dead (Rimewrought) -- nothing to shield with.")
+      whyDecide("danger", "flee: nothing", "no escape route, and the tattoos are dead (Rimewrought)")
     else
       local okShield, whyShield = ataxiaBasher_queueShield(false) -- v4.7.521: stands us when prone
       if okShield then
         ataxiaEcho("FLEE: No escape route. Shielding.")
+        whyDecide("danger", "flee: shield", "no escape route (no safe room, no previous room, no exit)")
       else
         ataxiaEcho("FLEE: No escape route, and no shield: " .. tostring(whyShield) .. ".")
+        whyDecide("danger", "flee: nothing", "no escape route, and no shield: %s", tostring(whyShield))
       end
     end
   end
@@ -1844,7 +1913,11 @@ function ataxiaBasher_checkFleeRecovery()
   -- Wait for 100% HP before returning to the combat room
   local recoveryPct = 100
 
-  if (ataxiaBasher_safeHpp() or 0) >= recoveryPct then -- minus the numbness debt (v4.7.512)
+  local fleeHpp = ataxiaBasher_safeHpp() or 0 -- minus the numbness debt (v4.7.512)
+  if fleeHpp < recoveryPct then
+    whyDecide("danger", "hold", "fled: the basher waits for %s%% health (now %s%%)", tostring(recoveryPct), tostring(fleeHpp))
+  end
+  if fleeHpp >= recoveryPct then
     ataxiaTemp.bashFlee = false
     ataxiaBasher.paused = false
     if ataxiaTemp.fleeCircuitBreaker then
@@ -1856,6 +1929,7 @@ function ataxiaBasher_checkFleeRecovery()
     if ataxiaTemp.fleeOriginRoom
        and ataxiaTemp.fleeOriginRoom ~= tonumber(gmcp.Room.Info.num) then
       ataxiaEcho("HP recovered to 100%. Returning to room v" .. ataxiaTemp.fleeOriginRoom .. ".")
+      whyDecide("danger", "return after flee", "health back to 100%%: back to the room we fled, v%s", tostring(ataxiaTemp.fleeOriginRoom))
       ataxiaTemp.fleeReturning = true
       if mmp.paused then mmp.pause("off") end
       expandAlias("goto " .. ataxiaTemp.fleeOriginRoom)
@@ -1874,6 +1948,7 @@ function ataxiaBasher_checkFleeRecovery()
       ataxiaTemp.fleeOriginRoom = nil
       ataxiaTemp.fleeReturning = nil
       ataxiaEcho("HP recovered to 100%. Resuming bashing.")
+      whyDecide("danger", "resume after flee", "health back to 100%%, in the room we fled (or no room was kept)")
       search_targets()
     end
     ataxiagui_updateVitals()
@@ -1900,10 +1975,25 @@ function ataxiaBasher_checkPlayerFlee()
         if not okShield then ataxiaEcho("No shield: " .. tostring(whyShield) .. ".") end
       end
       ataxiaEcho("Hostile player detected: " .. player .. "! Fleeing and disabling basher.")
+      whyPick("player flee", "%s is here, on the flee list of %s: basher off, shield", tostring(player),
+        tostring(gmcp.Room.Info.area))
       return true
     end
   end
   return false
+end
+
+-- Which affliction (or the flee) closes the attack gate of ataxiaBasher_assembleAttack. The SAME
+-- list, in the same order, as that gate's condition; read only to name the reason (decision log).
+local ATTACK_GATE_AFFS = { "paralysis", "aeon", "peace", "transfixation", "webbed", "impaled", "constricted",
+  "deepsleep", "entangled", "unconsciousness", "snared" }
+local function attackGate()
+  if ataxiaTemp and ataxiaTemp.bashFlee then return "a flee is under way" end
+  local a = ataxia and ataxia.afflictions or {}
+  for _, k in ipairs(ATTACK_GATE_AFFS) do
+    if a[k] then return k end
+  end
+  return "unknown"
 end
 
 function ataxiaBasher_assembleAttack()
@@ -1933,7 +2023,9 @@ function ataxiaBasher_assembleAttack()
         ataxiaTemp.wandReflectActive = nil
         ataxiaEcho("HP recovered to " .. ataxia.wandReflectionRecovery .. "%, resuming attacks.")
       else
-        return  -- Keep waiting, don't attack
+        -- Keep waiting, don't attack
+        return whyHold("wand of reflection: attacks held until %s%% health (now %s%%)",
+          tostring(ataxia.wandReflectionRecovery), tostring(ataxia.vitals.hpp))
       end
     elseif ataxia.vitals.hpp < ataxia.wandReflectionThreshold
        and ataxia.vitals.hpp ~= 0
@@ -1942,6 +2034,8 @@ function ataxiaBasher_assembleAttack()
       ataxiaTemp.wandReflectActive = true
       ataxiaTemp.wandReflectAt = (getEpoch and getEpoch()) or 0 -- 1 hour cooldown (wand is hourly)
       ataxiaEcho("EMERGENCY: HP below 10%! Using wand of reflection, pausing until 70% HP.")
+      whyPick("wand of reflection", "health %s%% under %s%%, the wand is off its hour", tostring(ataxia.vitals.hpp),
+        tostring(ataxia.wandReflectionThreshold))
       return  -- Skip attack this cycle
     end
   end
@@ -1970,6 +2064,8 @@ function ataxiaBasher_assembleAttack()
      and ataxiaTables.ldeckcardscount.Maran > 0 then
     send("cq all;ldeck draw maran")
     ataxiaTemp.maranAt = (getEpoch and getEpoch()) or 0 -- 65s cooldown (barrier lasts 60s)
+    whyPick("maran", "health %s%% under %s%%: the prismatic barrier (%s cards)", tostring(ataxia.vitals.hpp),
+      tostring(ataxia.maranThreshold), tostring(ataxiaTables.ldeckcardscount.Maran))
     return  -- Skip normal attack this cycle
   end
 
@@ -2044,6 +2140,7 @@ function ataxiaBasher_assembleAttack()
     -- has a 50% chance to eat the charge for nothing -- so never burn it while prone.)
     local prone = (ataxia.afflictions and ataxia.afflictions.prone) and true or false
     if (targetCount >= 4 or hasBoss) and not prone then
+      whySkip("+bloodshield", "rides the round: %s", hasBoss and "a boss is here" or (tostring(targetCount) .. " target denizens"))
       command = command.."activate bloodshield"..sp
       ataxiaTemp.bloodshieldReady = nil -- the charge is spent; the next kill-streak re-earns it
       ataxiaTemp.bloodshieldCooldown = true
@@ -2052,6 +2149,9 @@ function ataxiaBasher_assembleAttack()
         ataxiaTemp.bloodshieldCooldown = nil
         ataxiaTemp.bloodshieldCooldownTimer = nil
       end)
+    elseif whyLive() then
+      whySkip("bloodshield", prone and "the charge is ready, but we are prone" or
+        "the charge is ready, kept for 4+ target denizens or a boss (%s here)", tostring(targetCount))
     end
   end
 
@@ -2063,17 +2163,21 @@ function ataxiaBasher_assembleAttack()
     local ok, res = pcall(ataxiaBasher_mnemLdeck, sp)
     if ok and type(res) == "string" then ldeckCmd = res end
   end
+  whyRider("+card", ldeckCmd)
 
   if not ataxiaTemp.bashFlee and not ataxia.afflictions.paralysis and not ataxia.afflictions.aeon and not ataxia.afflictions.peace and not ataxia.afflictions.transfixation and not ataxia.afflictions.webbed and not ataxia.afflictions.impaled and not ataxia.afflictions.constricted and not ataxia.afflictions.deepsleep and not ataxia.afflictions.entangled and not ataxia.afflictions.unconsciousness and not ataxia.afflictions.snared then
     -- CLASS CURE AT 3 AFFLICTIONS (v4.7.484, can(x)/003). It takes the whole round, and the command
     -- stays the same on each re-queue until the game's use line ends it. The swarm decorator is
     -- not called, so a pending pull stays for the next round, which has the swing it needs.
     if ataxia_loadCureRound then
-      local okCure, cureCmd = pcall(ataxia_loadCureRound)
+      local okCure, cureCmd, cureWhy = pcall(ataxia_loadCureRound)
       if okCure and type(cureCmd) == "string" and cureCmd ~= "" then
+        whyPick("class cure", "%s curable afflictions: %s takes the round",
+          tostring(ataxia_randomCurableCount and ataxia_randomCurableCount() or "?"), cureCmd)
         send("queue addclearfull freestand stand"..sp..command..ldeckCmd..cureCmd)
         return
       end
+      if okCure and cureWhy then whySkip("class cure", "%s", tostring(cureWhy)) end
     end
     -- Death Stare (v4.7.306): class-agnostic eq rider, FIRST in the chain so it lands on a live
     -- target. Resistance recon rides beside it as a direct send (never in the chain -- CONSIDER is
@@ -2105,6 +2209,9 @@ function ataxiaBasher_assembleAttack()
       local okS, resS = pcall(ataxiaBasher_deathtempestStorm, sp)
       if okS and type(resS) == "string" then stormCmd = resS end
     end
+    whyRider("+death stare", stareCmd)
+    whyRider("+belch", belchCmd)
+    whyRider("+soulstorm", stormCmd)
     command = command..ldeckCmd..stareCmd..belchCmd..stormCmd.._G[ataxiaBasher_bashingFuncs[class]]()
     -- Mnemosyne swarm tactics (mnemosyne/009): one-shot decorators ride the assembled
     -- chain (e.g. the pull appends ";<backdir>" so the swing and the step out are ONE
@@ -2112,7 +2219,10 @@ function ataxiaBasher_assembleAttack()
     local swarm = ataxia.mnemosyne and ataxia.mnemosyne.swarm
     if swarm and swarm.decorate then
       local ok, decorated = pcall(swarm.decorate, command, sp)
-      if ok and type(decorated) == "string" then command = decorated end
+      if ok and type(decorated) == "string" then
+        if decorated ~= command then whySkip("+swarm pull", "the swarm's pull rides the swing: %s", decorated:sub(#command + 1)) end
+        command = decorated
+      end
     end
     send("queue addclearfull freestand stand"..sp..command)
 
@@ -2120,8 +2230,12 @@ function ataxiaBasher_assembleAttack()
     -- Gated (webbed/entangled/aeon/...): no attack goes out, but a card draw is
     -- free and Morimbuul is what BREAKS this gate. Send it alone on the free
     -- queue -- once per pick (the helper de-dupes; `queue add free` accumulates).
+    if whyLive() then whyHold("gated: %s (only the card goes, on the free queue)", attackGate()) end
     local bare = ataxiaBasher_mnemLdeckFree()
     if bare then send("queue add free "..bare) end
+  elseif whyLive() then
+    -- THE SILENT GATE (Stage 2 of the decision log): this round sent nothing and said nothing.
+    whyHold("gated: %s", attackGate())
   end
 
 end

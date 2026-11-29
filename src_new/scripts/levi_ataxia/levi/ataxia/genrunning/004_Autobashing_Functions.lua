@@ -111,37 +111,54 @@ end
 -- ataxiaBasher_attack() itself; the copies here are just the cheap fast path.
 -- The ataxiaBasher_atk flag is ONLY reset by the timer callback.
 -- ============================================================================
-ataxiaBasher_debug = false  -- toggle with: lua ataxiaBasher_debug = true
+-- The gates below are recorded in the decision log (misc_scripts/034, `why`) as holds of the
+-- `basher` system, each with its reason. They replace the hidden `[DBG]` echoes that were here behind
+-- `ataxiaBasher_debug` (Stage 2 of docs/plans/decision-log.md, open question 6). A record changes no
+-- return value, no send and no state.
+local function gateOn()
+  local W = ataxiaWhy
+  return (W and W.on and W.on()) and true or false
+end
+-- One gate = one `basher` frame with its hold; anything the gate itself sends lands in it too.
+local function gateOpen(reason, ...)
+  if not gateOn() then return false end
+  ataxiaWhy.open("basher")
+  ataxiaWhy.hold(reason, ...)
+  return true
+end
+local function gateClose(opened)
+  if opened and ataxiaWhy then ataxiaWhy.close("basher") end
+end
+local function gateHold(reason, ...)
+  gateClose(gateOpen(reason, ...))
+end
+local HARD_AFFS = { "impaled", "transfixation", "webbed", "entangled", "sleep", "stun" }
 
 function ataxiaBasher_tryAttack()
-  local dbg = ataxiaBasher_debug and ataxiaBasher.enabled
-
-  -- Hard gate: cooldown active (0.3s re-queue timer)
+  -- Hard gate: cooldown active (0.3s re-queue timer). Not recorded: it closes between every two
+  -- rounds, so a record would only say "between rounds". A flag with no timer is stuck, and is.
   if ataxiaBasher_atk then
-    -- Only log once per stuck period to avoid spam (>2s means timer callback likely failed)
-    if dbg and ataxiaBasher_atkTimer == nil then
-      ataxiaEcho("[DBG] blocked: atk flag STUCK (no timer)")
-    end
+    if ataxiaBasher_atkTimer == nil then gateHold("the re-queue flag is stuck (no timer to clear it)") end
     return false
   end
 
   -- Hard gate: fleeing, paused, or returning to flee room
   if ataxiaTemp.bashFlee then
-    if dbg then ataxiaEcho("[DBG] blocked: bashFlee") end
+    gateHold("a flee is under way")
     return false
   end
   if ataxiaBasher.paused then
-    if dbg then ataxiaEcho("[DBG] blocked: paused") end
+    gateHold("the basher is paused")
     return false
   end
   if ataxiaTemp.fleeReturning then
-    if dbg then ataxiaEcho("[DBG] blocked: fleeReturning") end
+    gateHold("walking back to the room we fled")
     return false
   end
 
   -- Hard gate: system paused
   if ataxia_paused() then
-    if dbg then ataxiaEcho("[DBG] blocked: ataxia_paused") end
+    gateHold("the system is paused")
     return false
   end
 
@@ -150,15 +167,17 @@ function ataxiaBasher_tryAttack()
   -- Only block on afflictions that prevent ANY action (impale, web, sleep, stun, entangle).
   if affed("impaled") or affed("transfixation") or affed("webbed")
      or affed("entangled") or affed("sleep") or affed("stun") then
-    if dbg then
-      ataxiaEcho("[DBG] blocked: hard affliction (impale/web/sleep/stun/entangle)")
+    if gateOn() then
+      local hard = "?"
+      for _, k in ipairs(HARD_AFFS) do if affed(k) then hard = k; break end end
+      gateHold("afflicted: %s (no action is possible)", hard)
     end
     return false
   end
 
   -- Hard gate: skip room
   if ataxiaBasher_skipRoom then
-    if dbg then ataxiaEcho("[DBG] blocked: skipRoom") end
+    gateHold("this room is skipped")
     return false
   end
 
@@ -166,7 +185,7 @@ function ataxiaBasher_tryAttack()
   -- server-side; another attack's `queue addclearfull` would wipe it before balance.
   -- Set/cleared by mnemosyne/009 (arrival, timeout, and a self-clearing backstop).
   if ataxiaTemp.swarmHold then
-    if dbg then ataxiaEcho("[DBG] blocked: swarmHold") end
+    gateHold("swarm hold: a pull chain is queued")
     return false
   end
 
@@ -174,13 +193,17 @@ function ataxiaBasher_tryAttack()
   -- reaching it still runs the pre-attack work and burns the 0.3s re-queue cooldown for nothing
   -- -- and that cooldown is exactly what makes the next real dispatch late.
   if ataxiaTemp.escapeMode or ataxiaTemp.bardComposeHold or ataxiaTemp.phialHold or ataxiaTemp.dissectHold then
-    if dbg then ataxiaEcho("[DBG] blocked: escape/compose/phial/dissect hold") end
+    gateHold("%s", (ataxiaTemp.escapeMode and "escape mode: leaving the room outranks the attack")
+      or (ataxiaTemp.bardComposeHold and "bard compose hold: a compose is in flight")
+      or (ataxiaTemp.phialHold and "phial hold: the tree and the shield are queued")
+      or "dissect hold: an extispicy dissect is queued")
     return false
   end
 
   -- Hard gate: no target — advance to next room if in auto mode
   if not found_target then
-    if dbg then ataxiaEcho("[DBG] blocked: no target") end
+    local opened = gateOpen(ataxiaBasher.manual and "no target here (manual mode: staying)"
+      or "no target here: on to the next room")
     if not ataxiaBasher.manual then
       if mmp.paused then
         ataxiaBasher_roomBashed()
@@ -190,11 +213,15 @@ function ataxiaBasher_tryAttack()
         ataxiaBasher_nextRoom()
       end
     end
+    gateClose(opened)
     return false
   end
 
   -- Safety throttle
-  if not ataxiaBasher_throttleCheck() then return false end
+  if not ataxiaBasher_throttleCheck() then
+    gateHold("the safety throttle: too many attack rounds in 1 s")
+    return false
+  end
 
   -- All gates passed: fire the attack
   -- Magi needs pre-attack stormhammer/GUI setup. Call ONLY the prep here, not the full
@@ -274,9 +301,6 @@ function ataxiaBasher_patterns()
   if not ataxiaBasher.paused and (mmp.speedWalkCounter < 1 or mmp.paused == true) and not autoHarvesting and not autoExtracting then
     if not ataxiaBasher_skipRoom then
       ataxiaBasher_tryAttack()
-    -- Debug: log when mapper gate blocks prompt-based dispatch
-    elseif ataxiaBasher_debug then
-      ataxiaEcho("[DBG] patterns: skipRoom active")
     elseif not ataxiaBasher.manual then
       if mmp.paused then
         ataxiaBasher_roomBashed()
@@ -298,8 +322,6 @@ function ataxiaBasher_patterns()
     else
       ataxiaBasher_nextRoom()
     end
-  elseif ataxiaBasher_debug then
-    ataxiaEcho("[DBG] patterns: mapper walking (swc=" .. (mmp.speedWalkCounter or "?") .. " paused=" .. tostring(mmp.paused) .. ")")
   end
 
   -- Single stormhammer refresh per prompt cycle (dirty-flag gated)

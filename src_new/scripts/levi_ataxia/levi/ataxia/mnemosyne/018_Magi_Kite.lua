@@ -361,7 +361,12 @@ function K.tryStart(hp)
   ataxiaTemp.magiKiteWhyNot = (not ok) and why or nil
   if not ok then
     if say then
-      sayOnce("no:" .. tostring(why), "<grey>not kiting<reset>: " .. tostring(why) .. ".")
+      -- The decision log's "Why" tab carries this line (plan deviation 6, Stage 2). The main window
+      -- gets it only while the log is off, so the reason is never lost.
+      local W = ataxiaWhy
+      if not (ataxia_decision and W and W.on and W.on()) then
+        sayOnce("no:" .. tostring(why), "<grey>not kiting<reset>: " .. tostring(why) .. ".")
+      end
       decide("hold", "not kiting: " .. tostring(why))
     end
     return false
