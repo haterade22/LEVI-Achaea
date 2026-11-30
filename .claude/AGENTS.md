@@ -1501,3 +1501,19 @@ ours: the bash profile on and off, `classDetect.resetToNormal` and the login swi
 sites send `curingset switch`; one was fixed and four were missed. **Rule:** every switch ends with
 `ataxia_reapplyDefencePriorities` (`deffing/001`). Before you add a switch, `grep -rn "curingset
 switch" src_new` and count the sites. Detail: `.claude/projects/defense/README.md`.
+
+### An escape waits for equilibrium: nothing may spend it while an escape waits (2026-11-30)
+
+Two deaths on 2026-11-30 (`kb/raw/live/dyissan_swarm_death_2026-11-30.txt`,
+`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`). In both, a last stand's `touch shield` was
+queued and never rose. Senders that knew nothing of the escape took the equilibrium it waited for:
+the class-cure heartbeat's raw `cast bloodboil` (3.12 s OURS), a swarm DIAGNOSE and trigger 348's
+DIAGNOSE (0.78 s OURS), a stormhammer as a pull's hit (4.69 s OURS). Two `cq all` deleted the queued
+shield: the panic tumble's, and trigger 348's. The bloodboil left no trace: `send(cmd, false)` prints
+nothing, and its decision record folded into a twin 67 minutes older. **Rule:** every optional
+equilibrium spender asks the one predicate `ataxia_escapeOwnsEq` (`mnemosyne/009`) before it sends.
+No `cq all` goes out while a queued shield or move owns the moment. Every automatic send of a cure
+echoes and writes a decision row. Before you add a sender of a spell, a cure or a DIAGNOSE, grep
+`ataxia_escapeOwnsEq` and add the new sender to the table in
+`.claude/projects/basher/05-safety-systems.md`, "Nothing spends the equilibrium while an escape
+waits". Gate: `src_new/tests/test_swarm_death_2026_11_30.lua`.

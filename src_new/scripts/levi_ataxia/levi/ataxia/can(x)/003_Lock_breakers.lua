@@ -145,12 +145,42 @@ end
 -- Gated on asthma because that is what the FITNESS family purges; classes whose active cure
 -- does more (Depthswalker, Magi, Shaman) simply take this path less often -- the conservative
 -- failure.
+--------------------------------------------------------------------------------
+-- AN ESCAPE OWNS THE EQUILIBRIUM (2026-11-30, the Dyissan death). Every class cure here spends
+-- equilibrium or balance the escape's move waits for (bloodboil: "Equilibrium used: 3.12s", OURS),
+-- and at 10:08:27.7 one went out (the prompt heartbeat below) 2.5 s before the death, with the last
+-- stand's shield and the panic tumble both waiting for it. The one predicate is
+-- `ataxia_escapeOwnsEq` (mnemosyne/009): escape mode, a pull's hit, a tumble or retreat in flight, a
+-- last-stand shield queued, DYING FAST within the memory, or the panic floor with the shed ready.
+--
+-- THE TRUE LOCK BREAKS ANYWAY (the choice made 2026-11-30, the maintainer's brief left it open). A
+-- complete venom lock (ataxia_needLockBreak: asthma + anorexia + slickness, or the others) means
+-- anorexia blocks the eaten cure of paralysis, so a paralysis that lands then never goes and no
+-- escape can ever leave: the break is what makes the escape possible. Everything short of that --
+-- the pre-lock cure, the free-value FITNESS, the 3-affliction class cure -- waits.
+-- Returns true and the reason when the cure must wait.
+--------------------------------------------------------------------------------
+function ataxia_activeCureHeldForEscape()
+	if not ataxia_escapeOwnsEq then return false end
+	if ataxia_needLockBreak() then return false end
+	local ok, owns, why = pcall(ataxia_escapeOwnsEq)
+	if ok and owns then return true, tostring(why) end
+	return false
+end
+
 function ataxia_tryActiveCure()
 	if not ataxia_curableAffed("asthma") then return end -- v4.7.495: not a boon's permanent asthma
 	if ataxiaTemp.activeCureUsed then return end
 	if attemptedLockBreak then return end
 	if not ataxia_canActive() then return end
 	if ataxia_activeCureHeldForEq() then return end
+	-- 2026-11-30: not while an escape waits for the equilibrium. Its caller (the kelp digger) runs on
+	-- afflictions, so the reason goes to the decision log only (one row per reason, de-duplicated).
+	local held, heldWhy = ataxia_activeCureHeldForEscape()
+	if held then
+		if ataxia_decision then ataxia_decision("lockbreak", "hold", "the free-value active cure waits: the escape owns the equilibrium: " .. heldWhy) end
+		return
+	end
 	attemptedLockBreak = tempTimer(1.5, [[ attemptedLockBreak = nil ]])
 	ataxia_breakLock()
 end
@@ -193,6 +223,14 @@ function ataxia_lockBreak()
 			return "a lock needs breaking but " .. tostring(LOCK_BREAKERS[ataxiaTemp.class]) .. " waits for equilibrium"
 		end)
 		ataxia_lockBreakBlockedEcho()
+		return
+	end
+
+	-- 2026-11-30: the pre-lock cure waits while an escape owns the equilibrium; a complete lock breaks
+	-- anyway (ataxia_activeCureHeldForEscape says why).
+	local held, heldWhy = ataxia_activeCureHeldForEscape()
+	if held then
+		lockWhy("hold", "the pre-lock cure waits: the escape owns the equilibrium: " .. heldWhy)
 		return
 	end
 
@@ -609,12 +647,40 @@ function ataxia_loadCureHeartbeat()
 	local v = ataxia.vitals
 	if not v or not v.bal or not v.eq then return end
 	if loadCureWouldDelay() then return end
+	-- THE DYISSAN DEATH'S BLOODBOIL CAME FROM HERE (2026-11-30). At 10:08:27.28 the swarm went to
+	-- "recovering" (which loadCureWouldDelay lets through), the arrival DIAGNOSE took the equilibrium,
+	-- and this raw `cast bloodboil` waited in the game's queue behind it: it ran at 28.05 the moment
+	-- the equilibrium came back ("Equilibrium used: 3.12s"), and the shield and the tumble queued at
+	-- 28.6 and 28.75 waited for it until the death at 30.2. Its `cure` record was keyed like #377 of
+	-- 09:20 and folded into it (misc_scripts/034, fixed the same day), and the send has no echo.
+	if ataxia_escapeOwnsEq then
+		local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq)
+		if okE and owns then
+			-- Only when a cure was wanted (a query: it records nothing), so a quiet prompt writes no row.
+			local want = ataxia_loadCureCommand()
+			if want and ataxia_decision then
+				ataxia_decision("cure", "hold", want .. " waits: the escape owns the equilibrium: " .. tostring(ownWhy))
+			end
+			return
+		end
+	end
 
 	local cmd = ataxia_loadCureReady()
 	if not cmd then return end
 	attemptedLockBreak = tempTimer(1.5, [[ attemptedLockBreak = nil ]])
 	if affed("prone") and not affed("paralysis") then send("stand", false) end
 	send(cmd, false)
+	-- NAME THE SENDER (2026-11-30): `send(cmd, false)` shows nothing, and the death log's bloodboil had
+	-- no line saying who sent it. One echo and one decision row on every heartbeat send. The echo goes
+	-- out after the pass (tempTimer 0): this runs inside the prompt trigger, whose line the custom
+	-- prompt replaced (the "echo + send in one trigger pass" pitfall, bug patterns 2026-11-02).
+	local msg = "\n<yellow>[CURE]<reset> sent <white>" .. cmd .. "<reset> (the prompt heartbeat, "
+		.. ataxia_randomCurableCount() .. " afflictions)."
+	if tempTimer then tempTimer(0, function() cecho(msg) end) else cecho(msg) end
+	if ataxia_decision then
+		ataxia_decision("cure", "sent " .. cmd, "the prompt heartbeat: " .. ataxia_randomCurableCount()
+			.. " afflictions a random cure can take, balance and equilibrium up, no escape waiting")
+	end
 end
 
 -- LOCK PREVENTION (v4.7.277) -- the whole plan is to never reach a soft lock, so this reports

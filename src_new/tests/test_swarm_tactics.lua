@@ -796,6 +796,7 @@ describe("swarm low-HP escape ladder", function()
     fixture(2)
     ataxia.vitals = { hpp = 30 }
     S.onTick() -- recovering
+    S.flightConfirmed = true -- 2026-11-30: the fly is up; until it is, its DIAGNOSE waits (escape mode)
     ataxia.vitals = { hpp = 80 } -- healthier but below the 95% bar
     expect(S.onTick()).toBeTrue()
     expect(S.state).toBe("recovering")
@@ -832,6 +833,7 @@ describe("swarm low-HP escape ladder", function()
     fixture(2)
     ataxia.vitals = { hpp = 30 }
     S.onTick() -- recovering
+    S.flightConfirmed = true -- 2026-11-30: the fly is up; until it is, its DIAGNOSE waits (escape mode)
     ataxia.vitals = { hpp = 96 }
     ataxia.settings.bashcuring = { active = true }
     ataxia.afflictions = { paranoia = true, shyness = true, crippledrightarm = true }
@@ -1428,6 +1430,7 @@ describe("Roll Hide -- heal where we landed, then go back in", function()
 
   it("stays put until FULLY healed -- HP alone is not enough", function()
     panicNow()
+    MAP.current = 100 -- 2026-11-30: the tumble landed (until it does, the confirming DIAGNOSE waits)
     mobs = 0
     ataxia.vitals = { hpp = 99 }
     ataxia.afflictions = { ["broken left leg"] = true } -- restoration still running

@@ -457,6 +457,10 @@ leapt the raw `command` string and `addclearfull`-wiped the explorer's queue.
   only walks us off the sweep (previously only the 10s cooldown stood between a slow heal and
   a tumble every ten seconds). Since v4.7.482 it also refuses, at any HP, once a retreat has
   landed, except the reckless reveal of v4.7.506 (see "One retreat, then we fight").
+  Since 2026-11-30 it also fires on DYING FAST (now, or within `dyingFastMemory`) above the panic
+  floor, in place of the mountjump; the basher's danger level asks it first (`S.panicFirst`); and it
+  refuses while a last stand's shield is queued and not up (see "An escape waits for the
+  equilibrium").
 
 - **Vitalising Tincture** (`S._maybeTincture`, v4.7.241, needs the boon): 33% of maximum
   health on a 20s cooldown -- the largest single heal in the system, ~6,000 at tower pools, and
@@ -879,11 +883,14 @@ the fighting that did happen was winning, and ice turned each retreat into sever
 
 ### Diagnose whenever we leave (v4.7.390)
 
-User: "When we leave a room because of a swarm, etc. We can always use DIAGNOSE." DIAGNOSE costs 1.00s of equilibrium and no balance (AB 1380; this said "free" until 2026-10-10);
+User: "When we leave a room because of a swarm, etc. We can always use DIAGNOSE." DIAGNOSE costs equilibrium (BASE 1.00 s, AB 1380; OURS 0.78 s in the 2026-11-30 logs) and no balance (this said "free" until 2026-10-10);
 the server answers with a full `Char.Afflictions.List` and `afflictionList()` (004) rebuilds
 `ataxia.afflictions` from it, so a phantom affliction cannot hold a recovery.
 
-- `S._diagnose()` sends it and stamps `S._diagAt`; it refuses while `S.moveLocked()` or in lava.
+- `S._diagnose()` sends it and stamps `S._diagAt`; it refuses while `S.moveLocked()` or in lava,
+  and since 2026-11-30 while `ataxia_escapeOwnsEq()` holds ("no DIAGNOSE yet: <reason>"). The
+  recovery's confirming DIAGNOSE waits the same way. The Dyissan death's arrival DIAGNOSE took the
+  equilibrium 2.9 s before the death (above).
 - Sent from `_enterFunnel`, `_recoverHere`, the refusing branch of `_beginReenter`, the first
   `_recoverWatch` tick of a recovery (unless one went out in the last 3s), and every
   `S.RECOVER_DIAG` (8s) while `_blockingAffs()` is non-empty.
@@ -1052,6 +1059,64 @@ The log measures the cost: cancel at **11:40:41.115**, retry at **11:40:45.938**
 
 **A fallback timer is for when the game says NOTHING. When it names the failure, use it.**
 
+### An escape waits for the equilibrium: nothing else may spend it (2026-11-30)
+
+Two deaths of 2026-11-30, both Leviticus (Magi, v4.7.541) in the tower. Evidence:
+`kb/raw/live/dyissan_swarm_death_2026-11-30.txt` (five Dyissans, 10:08) and
+`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt` (one Tsol'dasi mystic, 11:12). The figures are
+OURS (the death logs).
+
+**The Dyissan death.** 10:08:19.8 "DYING FAST -- 66% ... bound". A potash heal 0.5 s later read
+93%, the rate no longer counted, and the intent to leave was gone. The swarm pulled; the pull's hit
+was the tower stormhammer ("Equilibrium used: 4.69s"), and the mountjump out waited for it at
+65 -> 49%. All five followed. At 10:08:27.3 the arrival DIAGNOSE (0.78 s) and the class-cure
+heartbeat's raw `cast bloodboil` (3.12 s, `can(x)/003 ataxia_loadCureHeartbeat`) took the
+equilibrium in the room we landed in. At 28.6 the last stand queued `touch shield`; at 28.75 the
+panic tumble's `cq all` (Roll Hide, on the reckless exemption) deleted it. Slain at 30.2 with the
+equilibrium still down. The bloodboil printed no line and wrote no decision row: `send(cmd, false)`
+has no echo, and its `cure` record folded into a twin 67 minutes old (below).
+
+**The Tsol'dasi death.** At 13% the last stand queued the shield (11:12:58.44). Blackout had just
+gone, so `004_Aff_gains_losses` sent `curing predict disrupted`, SSC concentrated, and the game
+answered "You are already concentrating on regaining equilibrium." twice. Trigger 348 hides that
+line and sent `cq all;diagnose`: each `cq all` deleted the queued shield, and each DIAGNOSE spent
+0.78 s. The shield never rose. (ALLIES, sent on the same blackout cure, used no equilibrium in this
+log: no "Equilibrium used" line follows it.)
+
+The rules, approved by the maintainer 2026-11-30 ("proceed with your recommendations"):
+
+1. **Dying fast outlives one heal.** `S.onVitals` stamps `S._dyingFastAt` on every prompt the
+   damage watchdog fires (009:3351). For `swarm.dyingFastMemory` seconds (default 8, 009:216)
+   `S.dyingFastRecent()` (009:2335) is true, unless an escape started since (`S.escapeOn` stamps
+   `S._leftAt`, 009:2077). Within it: no pull starts (the `onTick` pull gate, 009:3137, says
+   "DYING FAST Xs ago -- no pull hit: the escape goes first"), `onVitals` still leaves, `S._dyingFast()`
+   counts staying as lethal (009:2346), and the basher's danger level still disengages (basher/001:787).
+2. **The pull's hit is short.** `S.pullHitPending()` (009:1340) is the decorator's own test. The
+   Magi ladder's first rung is "pull hit" (basher/002:2952, `ataxiaBasher_magiPullHit` 002:2967):
+   `staff cast horripilation` (1.56 s OURS) at our target, or the first denizen here. Other classes
+   are unchanged.
+3. **Roll Hide (or Terror) first for a DYING FAST retreat.** `onVitals` hands a DYING FAST escape to
+   `S._maybePanic(hp, true)` when the shed is ready (`shedOnRate`, 009:3471); the head reads "DYING
+   FAST (66% hp)". The mountjump/leap stays the fallback. The shed is the same move as the panic: it
+   spends the one retreat on its landing as the mountjump would, shares the 10 s panic cooldown, and
+   the reckless, lethal and arms exemptions apply to it unchanged. It never replaces an escape of ours
+   already under way (`S._escapeOwns`).
+4. **Nothing spends the equilibrium while an escape waits.** One predicate,
+   `ataxia_escapeOwnsEq(activeOnly)` (009:1873), returns the reason and a kind: `escape` (escape mode
+   in the room it was armed in), `pull`, `tumble`, `retreat` (queued, not landed), `stand` (a
+   last-stand shield queued and not up), then, unless `activeOnly`: `dying` (the memory) and `panic`
+   (the panic floor with the shed ready). False while a recovery hover is up, while the kite runs,
+   and with the swarm off. Who asks it: see `.claude/projects/basher/05-safety-systems.md`, "Nothing
+   spends the equilibrium while an escape waits".
+5. **One owner at the panic.** The basher's danger level asks the panic first (`S.panicFirst`,
+   009:1839, from basher/001:774): a ready shed tumbles and the round waits, so no last stand starts
+   behind it. When no shed is ready, a stand may start, and from then until its shield is up the
+   stand owns the moment: `S._standOwnsMove()` (009:759) refuses the panic (`S.panicTumbleReady`,
+   009:1723) and every other move of ours (`S._retreatBlock` 009:769, `_escapeRouteReady`,
+   `_routeWhyNot`), because each opens with `cq all`. The losing path sends nothing and records a hold.
+
+Tests: `src_new/tests/test_swarm_death_2026_11_30.lua` (cases a to g).
+
 ### One retreat, then we fight (v4.7.482)
 
 > "We kept tumbling here from a room with 3 denizens into a room of 1 denizen. At this point. we should only tumble once. That is it. If there is a mob in that room. We have to kill it." — user, 2026-11-09
@@ -1063,7 +1128,7 @@ Every ground retreat now reads one latch, `S.retreatSpentAt`.
 | Question | Answer |
 |---|---|
 | When is it spent? | On the **landing**, in `S._noteLanding`. A refused leap or a lost tumble spends nothing. |
-| What does it refuse, at any HP? (three exceptions: the reckless reveal, a lethal hit and both arms out, below) | The panic tumble (`_maybePanic`), the ground escape, the disengage (`S._retreatBlock`, which `_beginEscape`, `_escapeRouteReady`, `S.disengage` and both low-HP ladders read), and a new pull (the `onTick` pull gate). |
+| What does it refuse, at any HP? (three exceptions: the reckless reveal, a lethal hit and both arms out, below) | The panic tumble (`_maybePanic`) and the DYING FAST shed (2026-11-30), the ground escape, the disengage (`S._retreatBlock`, which `_beginEscape`, `_escapeRouteReady`, `S.disengage` and both low-HP ladders read), and a new pull (the `onTick` pull gate). Since 2026-11-30 a queued last-stand shield refuses all of these too, exemption or not (above). |
 | What stays allowed? | The outdoor recovery hover, the Seclusion fling, the lava escape (`M.onLava`) and a retry of the same tumble (`_tumbleRetry`). None is a walk into another room of the same fight. |
 | What happens to a denizen in the landing room? | The normal basher fights it. |
 | What gives it back? | The room is empty and `S._mayReturn()` holds (85% and cured), a recovery ends (healed, stalled or capped), a fit re-entry starts (`_beginReenter`), Righteous Fire, a reload (`S._restoreRetreat`). `S.onRipple` clears it for a new ripple or an explorer restart. |

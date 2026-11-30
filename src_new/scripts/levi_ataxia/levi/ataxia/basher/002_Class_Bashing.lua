@@ -2949,8 +2949,31 @@ end
 
 -- The Magi round's rungs in the order of the if/elseif ladder below (the decision log's
 -- ataxiaWhy.useLadder): a rung above the pick with no skip recorded shows as "not taken".
-local MAGI_LADDER = { "bloodboil", "erode", "masteroffour", "hellfumes", "quake", "flood", "kite", "deepfreeze",
+local MAGI_LADDER = { "pull hit", "bloodboil", "erode", "masteroffour", "hellfumes", "quake", "flood", "kite", "deepfreeze",
   "elemental surge", "tower stormhammer", "stormhammer", "horripilation" }
+
+-- THE SWARM'S PULL HIT IS SHORT (2026-11-30, the Dyissan death). The pull (mnemosyne/009, "hit once
+-- and pull back") rides its step out on THIS round (S.decorate), and the step waits in the free queue
+-- for our equilibrium. The death's pull hit was the tower stormhammer: "Equilibrium used: 4.69s"
+-- (OURS), and the escape behind it waited at 65 -> 49%. Equilibrium of the other rungs, with whose
+-- figure it is (kb/mechanics/balance-and-queueing.md, .claude/classes/magi.md):
+--   staff cast horripilation 1.56 s OURS          stormhammer 4.69 s OURS (BASE 6.00)
+--   bloodboil 3.12 s OURS (this log; BASE 4.00)  simultaneity 3.27 s OURS (BASE 4.0)
+--   hellfumes 3.12 s OURS (BASE 4.00)            flood BASE 4.0, quake BASE 3.2, elemental surge BASE 3.6
+--   (a BASE figure is ours x0.85, the Aldar Diadem: 2.7-3.4 s)
+--   deepfreeze: no figure recorded; erode: no figure recorded
+-- Every rung but the staffcast is at least ~1.7x its cost, and the hit only has to land: the staffcast
+-- is the pull's hit, always. It hits our target when it is here, else the first denizen here.
+function ataxiaBasher_magiPullHit()
+  local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  if not (S and S.pullHitPending and S.pullHitPending()) then return nil end
+  local ids = ataxiaBasher_magiRoomIds and ataxiaBasher_magiRoomIds() or {}
+  local tid, here = tonumber(target), false
+  for _, id in ipairs(ids) do if id == tid then here = true end end
+  local at = here and tid or ids[1] or target
+  if at == nil then return nil end
+  return "staff cast horripilation at " .. tostring(at)
+end
 
 local function magiCount()
   local M = ataxia.mnemosyne
@@ -2986,6 +3009,14 @@ function ataxiaBasher_magiBashing()
       if not ataxiaBasher.stormhammer then W.skip("stormhammer", "abshuse is off")
       elseif #(stormhammerTargets or {}) < 3 then W.skip("stormhammer", "fewer than 3 targets listed for this area")
       else W.skip("stormhammer", "fewer than 3 valid targets here") end
+   end
+
+   -- The swarm's pull hit first (2026-11-30): one short hit, never a long cast or a cure, so the step
+   -- out that rides this round is not queued behind seconds of equilibrium.
+   local pullHit = ataxiaBasher_magiPullHit()
+   if pullHit then
+      if W then W.pick("pull hit", "the swarm's pull: one short hit (the staffcast, 1.56 s OURS), never a long cast") end
+      return ataxiaBasher_magiWield(sp)..brage..sp..pullHit
    end
 
    -- Bloodboil takes the equilibrium slot for the Hot Springs heal (ataxiaBasher_magiHotSpringsHeal:

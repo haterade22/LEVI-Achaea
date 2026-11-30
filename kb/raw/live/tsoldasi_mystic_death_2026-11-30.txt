@@ -1,0 +1,165 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-30. Mnemosyne tower, one Tsol'dasi mystic, the explorer off, v4.7.541. Our death. Verbatim from "Echoes of twisted creeper vines." (the room with the mystic) to "You have lost 1750 experience."; the walking lines before it and the item-drop and run-end lines after it are cut, and the two ALLIES lists (16 player names each) are replaced by "(the ally list: 16 names)". The decision log of the same fight: <profile>/decisions/2026-11-30_090725_Magi.log, rows 5919-5936. Trigger 348 ("You are already concentrating on regaining equilibrium.") deletes its own line, so that line does not show here.
+
+Echoes of twisted creeper vines.
+The sky lightens with the onset of dawn. A Tsol'dasi mystic is here, tending his wounds.
+You see exits leading southwest and west.
+11:12:39:584 [9360] [100] |(61083|96%)|[] Target: Burns 0
+As you point a primordial staff at a Tsol'dasi mystic, a scintilla of bright, burning light shoots out, striking him with focused elemental power.
+Damage dealt: 679 (fire).
+A Tsol'dasi mystic ceases tending to his wounds.
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+(((((((((((((((((((( EQUILIBRIUM:1.471 ))))))))))))))))))))
+You point a primordial staff at a Tsol'dasi mystic and he screams in pain as his skin begins to freeze and crack.
+Damage dealt: 761 (cold).
+Damage dealt: 304 (poison).
+Equilibrium used: 1.56s.
+Wreathing his hand in pale blue energy, a Tsol'dasi mystic hurls a crackling wave of glacial power at you, slamming you against the wall and leaving you dazed.
+Health lost: 1843 (cold).
+Health lost: 1656 (magical).
+ [BLACKOUT]Target: Burns 0
+You feel your health and mana replenished.
+ [BLACKOUT]Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.494 ))))))))))))))))))))
+Damage dealt: 799 (cold).
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+A Tsol'dasi mystic traces an arcane glyph that glows with increasing intensity until your eyes shed tears of blood that freeze on your cheeks.
+ [BLACKOUT]Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.46 ))))))))))))))))))))
+Damage dealt: 679 (magical).
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+11:12:45:431 [6722] [98] |(61083|90%)|[] Target: Burns 0
+You have added the DISRUPTED affliction to your predicted afflictions list.
+11:12:45:496 [6722] [98] |(61083|90%)|[] Target: Burns 0
+You have the following allies:
+(the ally list: 16 names)
+You have currently used 16 ally slots of your 25 maximum.
+11:12:45:577 [6722] [98] |(61083|90%)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.511 ))))))))))))))))))))
+You are:
+blind.
+deaf.
+bleeding for 9 health.
+Equilibrium used: 0.78s.
+11:12:46:111 [6722] [98] |(61083|90%)|[] Target: Burns 0
+
+(LEVI): [reflect] STAND: health 50% with 1 denizen here -- reflection at me, hold until it takes a blow, one attack, again; to 80% (floor 15%).
+(LEVI): [reflect] casting reflection at me.
+A Tsol'dasi mystic takes a deep breath and blows a frigid puff of air into your face, searing your lungs painfully as you inhale.
+Health lost: 1542 (magical).
+Health lost: 2323 (asphyxiation).
+11:12:46:800 [4689] [98] |(61083|90%)|[ [ AST ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+(((((((((((((((((((( EQUILIBRIUM:0.698 ))))))))))))))))))))
+You cast a spell of reflection over yourself.
+Equilibrium used: 2.34s.
+11:12:46:942 [4689] [97] |(61083|90%)|[] Target: Burns 0
+You may eat another bit of irid moss or potash.
+11:12:47:818 [4689] [97] |(61083|90%)|[] Target: Burns 0
+You eat a potash crystal.
+You feel your health and mana replenished.
+11:12:48:072 [5437] [100] |(61083|90%)|[] Target: Burns 0
+You may eat another plant or mineral.
+11:12:48:358 [5437] [100] |(61083|90%)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.385 ))))))))))))))))))))
+A Tsol'dasi mystic steadies and their motions become precise once again.
+11:12:49:321 [5437] [100] |(61083|90%)|[] Target: Burns 0
+
+(LEVI): [reflect] reflection gone -- one attack, then another reflection.
+One of your reflections has been destroyed! You have 0 left.
+A Tsol'dasi mystic rages, seeing his attack fall on your reflection.
+11:12:49:415 [5437] [100] |(61083|90%)|[] Target: Burns 0
+Health lost: 9 (raw).
+[[ BLEED 9 ]]
+You point a primordial staff at a Tsol'dasi mystic, and cause a bolt of lightning to cascade out and roar screaming into him.
+Damage dealt: 679 (electricity).
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+11:12:51:035 [7576] [98] |(61083|89%)|[] Target: Burns 0
+
+(LEVI): [reflect] STAND ENDED: LETHAL: one attack here took 3865 (5s ago), we have 3665 and no reflection stands. The flee, the ladder or the kite decides now.
+(LEVI): DANGER: cannot leave this room -- the explorer is off.
+(LEVI): DANGER: Extreme incoming damage in no-flee area -- not leaving (the explorer is off), fighting on.
+A Tsol'dasi mystic takes a deep breath and blows a frigid puff of air into your face, searing your lungs painfully as you inhale.
+Health lost: 1696 (magical).
+Health lost: 2215 (asphyxiation).
+11:12:52:077 [3665] [98] |(61083|89%)|[ [ AST ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+(((((((((((((((((((( EQUILIBRIUM:1.48 ))))))))))))))))))))
+As you point a primordial staff at a Tsol'dasi mystic, a scintilla of bright, burning light shoots out, striking him with focused elemental power.
+Damage dealt: 712 (fire).
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+You may eat another plant or mineral.
+11:12:53:670 [4772] [100] |(61083|88%)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.412 ))))))))))))))))))))
+You point a primordial staff at a Tsol'dasi mystic, and a stream of bile-like acid streams out, covering him, who screams in agony.
+Damage dealt: 712 (magical).
+Damage dealt: 608 (poison).
+Equilibrium used: 1.56s.
+You may eat another bit of irid moss or potash.
+11:12:54:020 [4772] [98] |(61083|86%)|[] Target: Burns 0
+You eat a potash crystal.
+You feel your health and mana replenished.
+11:12:54:093 [5520] [100] |(61083|86%)|[] Target: Burns 0
+Wreathing his hand in pale blue energy, a Tsol'dasi mystic hurls a crackling wave of glacial power at you, slamming you against the wall and leaving you dazed.
+Health lost: 1870 (cold).
+Health lost: 1534 (magical).
+ [BLACKOUT]Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.568 ))))))))))))))))))))
+Damage dealt: 712 (fire).
+Damage dealt: 19 (poison).
+Equilibrium used: 1.56s.
+
+(LEVI): DANGER: cannot leave this room -- the explorer is off.
+(LEVI): DANGER: Extreme incoming damage in no-flee area -- not leaving (the explorer is off), fighting on.
+An eerie light shines within a Tsol'dasi mystic's eyes as he places his hands on your head, willing the polar cold into every fibre of your being.
+ [BLACKOUT]Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.394 ))))))))))))))))))))
+Damage dealt: 712 (magical).
+Damage dealt: 152 (poison).
+Equilibrium used: 1.56s.
+
+(LEVI): LAST STAND: 13% and no way out -- shielding, attacks held until 70%.
+11:12:58:441 [1283] [97] |(61083|83%)|[] Target: Burns 0
+You have added the DISRUPTED affliction to your predicted afflictions list.
+11:12:58:501 [1283] [97] |(61083|83%)|[] Target: Burns 0
+You have the following allies:
+(the ally list: 16 names)
+You have currently used 16 ally slots of your 25 maximum.
+11:12:58:597 [1283] [97] |(61083|83%)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.471 ))))))))))))))))))))
+You are:
+blind.
+deaf.
+Equilibrium used: 0.78s.
+11:12:58:770 [1283] [97] |(61083|83%)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:0.71 ))))))))))))))))))))
+You are:
+blind.
+deaf.
+Equilibrium used: 0.78s.
+11:12:59:565 [1283] [97] |(61083|83%)|[] Target: Burns 0
+
+Leviticus, appears strumming his lute to a tune of your greatness.
+Eager to record your recent hunt in lavish detail and song, Leviticus frantically works his quill.
+
+Leviticus says to you with a grave voice, "Quite the slaughter you had at ! 0.32 experience. 2.42 KPM!"
+
+A Tsol'dasi mystic traces an arcane glyph that glows with increasing intensity until your eyes shed tears of blood that freeze on your cheeks.
+Health lost: 1283 (magical).
+You were afflicted with blindness and deafness when you died.
+You have been slain by a Tsol'dasi mystic.
+(mapper): Speedwalking paused.
+
+(LEVI): Bashing finished. Started at (133 (27.00%) / 3417107g) and bashed for 7.38 minutes.
+[Armour]: Basher disabled -- swapping to 'pvp'
+(LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+[Armour]: Basher disabled -- swapping to 'pvp'
+[Armour]: Already swapping. Please wait.
+(LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+You have lost 1750 experience.

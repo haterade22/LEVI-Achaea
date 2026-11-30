@@ -232,6 +232,21 @@ local function attackRound()
   -- (It records its own pick, with the player's name.)
   if ataxiaBasher_checkPlayerFlee() then return end
 
+  -- NOTHING SPENDS THE EQUILIBRIUM WHILE AN ESCAPE WAITS (2026-11-30, the Dyissan death). The one
+  -- predicate (mnemosyne/009 ataxia_escapeOwnsEq), asked for the escapes already under way only: a
+  -- tumble in flight, a retreat queued, a last-stand shield waiting (escape mode and the swarm hold
+  -- returned above). A pull's own hit is let through (it carries the step out), and so is the last
+  -- stand's own shield. Dying fast and the panic floor are not waited on here: the danger level acted
+  -- on them (S.panicFirst, the disengage), and a round held for an escape that never starts would be
+  -- the "each defers to the other" silence. Below the danger level, so the flee, the shield and the
+  -- panic still decide first; above the diagnose, the shield, the class cure and the round.
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy, kind = pcall(ataxia_escapeOwnsEq, true)
+    if okE and owns and kind ~= "pull" and not (kind == "stand" and danger == "shield") then
+      return whyHold("the escape owns the equilibrium: %s", tostring(ownWhy))
+    end
+  end
+
   -- Diagnose if too many unknown afflictions
   if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
     whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)
@@ -748,11 +763,34 @@ function ataxiaBasher_dangerLevel()
     local fleePct = ataxiaBasher.fleeThresholdPct or 25
     local spiking = ataxiaBasher_isDamageRateExtreme()
     local noWay = "no swarm tactics loaded"
-    if hpp <= fleePct or spiking then
-      local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+    local SW = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+    -- ONE OWNER AT THE PANIC (2026-11-30, the Dyissan death). This handler runs BEFORE the swarm's
+    -- own vitals handler, and an attack round queued with equilibrium up runs at once. At the panic
+    -- floor, or dying fast, a ready Roll Hide / Terror shed goes now (S.panicFirst, the swarm's own
+    -- _maybePanic) and this round waits; no last stand starts behind it. When the shed is not ready,
+    -- the disengage and the last stand below decide as before, and a stand that starts then owns the
+    -- moment: the panic refuses while it holds (S.panicTumbleReady).
+    if SW and SW.panicFirst then
+      local okP, shed, shedWhy = pcall(SW.panicFirst, hpp)
+      if okP and shed then
+        whyDecide("danger", "panic first", "%s%%: %s -- no last stand and no attack", tostring(hpp), tostring(shedWhy))
+        return "wait", whyText("the panic tumble owns the moment (%s)", tostring(shedWhy))
+      end
+    end
+    -- DYING FAST OUTLIVES ONE HEAL (2026-11-30): within the swarm's dying-fast memory the disengage
+    -- is still asked, so a heal bounce does not hand the round to an attack that takes the equilibrium.
+    local dyingRecent, dyingAgo = false, nil
+    if SW and SW.dyingFastRecent then
+      local okD, r, ago = pcall(SW.dyingFastRecent)
+      if okD and r then dyingRecent, dyingAgo = true, ago end
+    end
+    if hpp <= fleePct or spiking or dyingRecent then
+      local S = SW
       if S and S.disengage then
         local ok, why = false, nil
-        pcall(function() ok, why = S.disengage((spiking and "incoming damage" or ("HP " .. hpp .. "%")) .. debtNote) end)
+        local cause = spiking and "incoming damage" or (hpp <= fleePct and ("HP " .. hpp .. "%"))
+          or string.format("dying fast %.1fs ago", tonumber(dyingAgo) or 0)
+        pcall(function() ok, why = S.disengage(cause .. debtNote) end)
         if ok then return "wait", whyText("the swarm disengages (%s)", tostring(why or "no reason given")) end
         -- SAY WHY (v4.7.513, "Silent gates"). The Seasone death (2026-11-23) printed "no way out"
         -- while the real reason was "the explorer is off". Throttled: this runs on every attack.
@@ -1010,6 +1048,61 @@ function ataxiaBasher_lastStand(hpp)
   whyDecide("danger", "last stand", "%s%% and no way out: shield, attacks held until %s%%", tostring(hpp),
     tostring(tonumber(ataxiaBasher.lastStandRelease) or 70))
   return "shield"
+end
+
+-- "You are already concentrating on regaining equilibrium." (trigger 348, Basher Lines). The game's
+-- answer when SSC sends CONCENTRATE (the cure of disrupted) while we already are concentrating: SSC
+-- believes we are disrupted. The trigger hides the line and, while bashing, sent `cq all;diagnose`
+-- (since the import of 2026-01-30; the commit says no more): the DIAGNOSE corrects SSC's belief, and
+-- the `cq all` lets it run first. Kept for that case (YOUR choice, 2026-11-30: the reason is not
+-- written anywhere and only the live game can show that a narrower clear works).
+--
+-- THE TSOL'DASI DEATH (2026-11-30 11:12, kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt). Blackout
+-- went, 004_Aff_gains_losses sent `curing predict disrupted` (equilibrium was down), SSC concentrated,
+-- and this line came twice, 0.3 and 1.1 s after the last stand queued `touch shield` at 13%: each
+-- `cq all` deleted the queued shield, and each DIAGNOSE spent 0.78 s (OURS) of the equilibrium the
+-- shield waited for. Slain 1.5 s later, the shield never up.
+-- Now: NOTHING while an escape, a tumble, a retreat or a last stand's shield owns the equilibrium
+-- (ataxia_escapeOwnsEq, mnemosyne/009), or while a queue hold of the round guards a queued command
+-- (the pull chain, the phial tree and shield, the dissect, the kite's step, a compose). Either way
+-- one decision row and one echo (throttled: the line can come every half second). Returns what it
+-- did: "sent" or "held", and the reason.
+local CONCENTRATE_SAY_GAP = 5 -- seconds between two echoes of the same outcome
+function ataxiaBasher_onConcentrateLine()
+  if not (ataxiaBasher and ataxiaBasher.enabled) then return nil, "the basher is off" end
+  ataxiaTemp = ataxiaTemp or {}
+  local T = ataxiaTemp
+  local held
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq)
+    if okE and owns then held = "the escape owns the equilibrium: " .. tostring(ownWhy) end
+  end
+  if not held then
+    if T.lastStandAt and not (ataxia.defences and ataxia.defences.shield) then
+      held = "a last stand's shield is queued" -- the same as the predicate's "stand", without the swarm
+    elseif T.swarmHold then held = "a pull chain is queued"
+    elseif T.phialHold then held = "the phial tree and shield are queued"
+    elseif T.dissectHold then held = "a dissect is queued"
+    elseif T.magiKiteHold then held = "the Magi kite's step is queued"
+    elseif T.bardComposeHold then held = "a compose is in flight"
+    end
+  end
+  local outcome = held and "held" or "sent"
+  if not held then
+    send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)
+    send("diagnose")
+  end
+  local why = held and ("no cq all and no DIAGNOSE: " .. held)
+    or "SSC concentrates while we already are: cq all, then DIAGNOSE corrects its belief"
+  if ataxia_decision then ataxia_decision("concentrate", outcome, why) end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  if T.concentrateSaid ~= why or (nowT - (tonumber(T.concentrateSaidAt) or 0)) >= CONCENTRATE_SAY_GAP then
+    T.concentrateSaid, T.concentrateSaidAt = why, nowT
+    -- After the pass: the trigger deleted its own line (the "echo in a deleted line's pass" pitfall).
+    local msg = "\n<yellow>[CONCENTRATE]<reset> " .. why .. "."
+    if tempTimer then tempTimer(0, function() cecho(msg) end) else cecho(msg) end
+  end
+  return outcome, why
 end
 
 -- A line that names our magical shield. If it starts with the name of a denizen in the room, that
@@ -3179,6 +3272,13 @@ function ataxiaBasher_magiHotSpringsCast(site)
   local affs = (ataxia and ataxia.afflictions) or {}
   for _, a in ipairs(BOIL_BLOCKS) do
     if affs[a] then return false, a .. ": no cast" end
+  end
+  -- NOTHING SPENDS THE EQUILIBRIUM WHILE AN ESCAPE WAITS (2026-11-30, the Dyissan death: a 3.12 s
+  -- bloodboil took it 2.5 s before the death, with the shield and the tumble both waiting for it).
+  -- Every Hot Springs site comes through here, so the one predicate (mnemosyne/009) gates all five.
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq)
+    if okE and owns then return false, "the escape owns the equilibrium: " .. tostring(ownWhy) end
   end
   ataxiaTemp = ataxiaTemp or {}
   local nowT = (getEpoch and getEpoch()) or os.time()

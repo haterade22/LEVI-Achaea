@@ -209,6 +209,11 @@ function S._cfg()
   -- return"). The bar for re-entering a room we fled -- by the funnel's re-entry or by an escape
   -- whose only door leads back. Affliction-free as well, always.
   s.returnAt = tonumber(s.returnAt) or 85
+  -- THE DYING-FAST MEMORY (2026-11-30, the Dyissan death). Seconds after the damage watchdog last
+  -- said DYING FAST in which the intent to leave survives one heal: no pull hit, the escape goes
+  -- first, and nothing spends the equilibrium the escape needs (S.dyingFastRecent). A new key: the
+  -- `or` default is the whole migration.
+  s.dyingFastMemory = tonumber(s.dyingFastMemory) or 8
   s.bracersId = s.bracersId or "bracers417868"  -- Bracers of Frost (ICEWALL)
   s.meltId = s.meltId or "bracers151113"        -- Bracers of Flame (melt own wall)
   return s
@@ -745,9 +750,25 @@ function S._preyTracks()
   return false
 end
 
+-- A LAST STAND'S SHIELD OWNS THE MOMENT (2026-11-30, the Dyissan death). Once the basher's last stand
+-- has queued `touch shield` (basher/001 ataxiaBasher_lastStand, after `cq all`) and the shield is not
+-- up yet, no move of ours may start: every one opens with `cq all` (S.reset, the panic, the hover) and
+-- deletes the shield, as the panic tumble did at 10:08:28.75. The panic refuses on the same flags
+-- (S.panicTumbleReady). Read from the flags only (no call into the basher: lastStandHolding asks
+-- S._escapeRouteReady back); the basher's round ends a stand that is over. Returns the reason or nil.
+function S._standOwnsMove()
+  local T = ataxiaTemp
+  if not (T and T.lastStandAt) then return nil end
+  if ataxia and ataxia.defences and ataxia.defences.shield then return nil end
+  return "a last stand's shield is queued and not up: the shield owns this moment"
+end
+
 -- Why a GROUND retreat must not start right now, or nil. Side-effect-free, so the callers ask
--- before they tear anything down (the v4.7.314 rule). The hover is not a ground retreat.
+-- before they tear anything down (the v4.7.314 rule). The hover is not a ground retreat, but a
+-- queued last-stand shield blocks it too (its `cq all` would delete the shield).
 function S._retreatBlock(dirShort)
+  local stand = S._standOwnsMove()
+  if stand then return stand end
   if not S._indoors() and S._canHover() then return nil end
   if S._pursued() then return "the swarm follows every retreat -- fighting here" end
   if S._preyTracks() then return "Prey -- every denizen tracks a retreat, so we fight here" end -- v4.7.486
@@ -1312,6 +1333,15 @@ end
 -- (2) Persistent kite wrap while flying: "land;<attack>;fly" -- touch ground only
 -- for the swing; if FLY turns out to need balance the trailing fly is rejected and
 -- we simply fight grounded that round (degrades, never wedges).
+-- IS THE NEXT ROUND A PULL'S HIT? (2026-11-30) The same test S.decorate makes before it appends the
+-- step out, side-effect-free, so a class round can make that hit a SHORT one (basher/002, the Magi:
+-- the staffcast, never stormhammer). The Dyissan death: the pull's hit was `cast stormhammer`
+-- (Equilibrium used: 4.69s, OURS), and the escape queued behind it waited that long at 65 -> 49%.
+function S.pullHitPending()
+  return (ataxiaTemp and ataxiaTemp.swarmPullDir ~= nil and S.state == "pulling"
+    and M.map ~= nil and M.map.current == S.swarmRoom) and true or false
+end
+
 function S.decorate(command, sep)
   if ataxiaTemp.swarmPullDir and S.state == "pulling"
      and M.map and M.map.current == S.swarmRoom then -- a forced move mid-arm would make the backdir bogus
@@ -1685,34 +1715,57 @@ function S._maybeTincture(hp)
   return true
 end
 
-function S._maybePanic(hpNow)
-  local hp = tonumber(hpNow) or hpp()
+-- IS THE SHED READY? (2026-11-30) Every gate of the panic tumble, side-effect-free, so the basher's
+-- last stand and the equilibrium predicate (ataxia_escapeOwnsEq) ask the SAME question the panic
+-- acts on. `dyingFast` lifts the HP line: the DYING FAST retreat sheds too (below). Returns the
+-- direction, or nil, the reason, and true when the reason is worth a decision row (a refusal that
+-- happens on most prompts -- no boon, health fine -- is not).
+function S.panicTumbleReady(hp, dyingFast)
+  hp = tonumber(hp) or hpp()
   local s = S._cfg()
-  if s.panic == false or not S._shedsPursuers() then return false end
+  if s.panic == false then return nil, "the panic is off (mnem swarm panic)" end
+  if not S._shedsPursuers() then return nil, "no Roll Hide or Terror of the Skies" end
   -- Already out and healing: a second tumble sheds nothing (Roll Hide shed them the first
   -- time) and only walks us further from the sweep. Without this the 10s cooldown was the
   -- only thing between a slow heal and a tumble every ten seconds, wandering the ripple.
-  if S.state == "recovering" then return false end
+  if S.state == "recovering" then return nil, "already out and healing" end
   -- ONE RETREAT (v4.7.482). The death log's first second tumble was this one: 0.5s after an escape
   -- landed in an EMPTY room, and it went back into the room we had just fled.
-  if S._spentRefuses() then return false end -- 2026-11-20: unless recklessness hid our health
-  if not S._panicHpHit(hp) then return false end
+  if S._spentRefuses() then return nil, "we already left one room" end -- 2026-11-20: unless recklessness hid our health
+  if not dyingFast and not S._panicHpHit(hp) then return nil, "health " .. hp .. "% is above the panic floor" end
+  local what = dyingFast and "dying fast" or "panic floor"
   if S._lastPanicAt and (now() - S._lastPanicAt) < PANIC_COOLDOWN then
-    if S._whyOn() then
-      S._why("hold", "panic floor at " .. hp .. "%, but the last panic was "
-        .. string.format("%.1f", now() - S._lastPanicAt) .. "s ago (cooldown " .. PANIC_COOLDOWN .. "s)", "panic")
-    end
-    return false
+    return nil, what .. " at " .. hp .. "%, but the last panic was "
+      .. string.format("%.1f", now() - S._lastPanicAt) .. "s ago (cooldown " .. PANIC_COOLDOWN .. "s)", true
+  end
+  -- ONE OWNER AT THE PANIC (2026-11-30). A last stand that started (no tumble was ready then) owns
+  -- the moment: the tumble's `cq all` would delete the queued shield, as it did at 10:08:28.75.
+  if S._standOwnsMove() then
+    return nil, what .. ", but a last stand holds: the shield owns this moment", true
   end
   local dir = S._panicDir()
-  if not dir then
-    S._why("hold", "panic floor, but no exit to tumble through", "panic")
-    return false
-  end
+  if not dir then return nil, what .. ", but no exit to tumble through", true end
   -- Already tumbling: a second tumble cancels the first (v4.7.243). The one in flight IS the
   -- panic; let it land rather than restarting the clock on it.
-  if S.moveLocked() then
-    S._why("hold", "panic floor, but a tumble is already in flight", "panic")
+  if S.moveLocked() then return nil, what .. ", but a tumble is already in flight", true end
+  return dir
+end
+
+-- `dyingFast` (2026-11-30, the maintainer: "Roll Hide first for a dying-fast retreat"): the DYING
+-- FAST retreat takes the shed, not a mountjump, whenever it is ready. The Dyissan death mountjumped at
+-- 65% and all five followed within 0.5 s; Roll Hide was up and was spent only at 23%. It is the same
+-- move as the panic: it spends the one retreat on its landing exactly as the mountjump would have, so
+-- the later panic is no worse off than after a mountjump, and better (we land alone). The latch comes
+-- back as it always does: an empty room and fit, or the recovery's end.
+function S._maybePanic(hpNow, dyingFast)
+  local hp = tonumber(hpNow) or hpp()
+  local s = S._cfg()
+  -- A stale last stand (its round never ran to end it) must not refuse the panic: ask the basher's
+  -- own reader first, which ends a stand that is over.
+  if ataxiaTemp and ataxiaTemp.lastStandAt and ataxiaBasher_lastStandHolding then pcall(ataxiaBasher_lastStandHolding) end
+  local dir, notWhy, worth = S.panicTumbleReady(hp, dyingFast)
+  if not dir then
+    if worth then S._why("hold", notWhy, "panic") end
     return false
   end
   S._lastPanicAt = now()
@@ -1768,10 +1821,88 @@ function S._maybePanic(hpNow)
   -- Self-ticking, like the hover: a recovery must never wait on an outside event to notice
   -- it has healed.
   if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
-  S._decide("panic", "<indian_red>PANIC (" .. hp .. "% hp)<reset> -- "
+  local head = (dyingFast and not S._panicHpHit(hp)) and ("DYING FAST (" .. hp .. "% hp)") or ("PANIC (" .. hp .. "% hp)")
+  S._decide("panic", "<indian_red>" .. head .. "<reset> -- "
     .. (tumbling and "Roll Hide tumble" or "Terror of the Skies: leaving") .. " <cyan>" .. dir
     .. "<reset> sheds all pursuers; healing to " .. s.recoverAt .. "% before going back in.")
   return true
+end
+
+-- THE BASHER ASKS THE PANIC FIRST (2026-11-30). The basher's gmcp.Char.Vitals handler runs BEFORE
+-- S.onVitals, and its round is `queue addclearfull`: with equilibrium up the cast runs at once, and
+-- our panic's `cq all` a few milliseconds later cannot take it back. So the danger level
+-- (ataxiaBasher_dangerLevel, no-flee branch) calls this before it attacks, disengages or starts a
+-- last stand: at the panic floor, or dying fast (now or within the memory), a ready shed tumbles now
+-- and the round waits. The SAME _maybePanic as the swarm's own two callers, so whoever runs first
+-- acts and the others find the move in flight. Returns true when a panic tumble was started now,
+-- and its reason.
+function S.panicFirst(hp)
+  if not S._enabled() then return false, "the swarm is off" end
+  hp = tonumber(hp) or hppFresh()
+  if not hp or hp <= 0 then return false, "health unknown" end
+  local floor = S._panicHpHit(hp)
+  local dying = (not floor) and S._dyingFast() and true or false
+  if not (floor or dying) then return false, "not at the panic floor and not dying fast" end
+  -- The same rule as S.onVitals: the dying-fast shed replaces no escape of ours already under way.
+  if dying and S._escapeOwns() then return false, "an escape is already under way" end
+  if S._maybePanic(hp, dying) then return true, (dying and "dying fast" or "the panic floor") .. ": the shed goes first" end
+  return false, "no shed ready"
+end
+
+-- ---------------------------------------------------------------------------
+-- NOTHING SPENDS THE EQUILIBRIUM WHILE AN ESCAPE WAITS (2026-11-30, the Dyissan death)
+-- ---------------------------------------------------------------------------
+-- 10:08:27.7: a class-cure bloodboil (the prompt heartbeat, can(x)/003 ataxia_loadCureHeartbeat:
+-- "Equilibrium used: 3.12s") took the equilibrium seconds before the last stand's shield and the
+-- panic tumble both needed it; both waited for it, and we died at 10:08:30.2 with it still down.
+-- THE ONE PREDICATE every optional equilibrium spender asks. Returns true, the reason and a kind:
+--   "escape"  escape mode is on (an escape is leaving the room)
+--   "pull"    a pull's hit is the next round (the round itself is allowed: it carries the step)
+--   "tumble"  a tumble is in flight (the move lock)
+--   "retreat" a retreat is queued and has not landed
+--   "stand"   a last-stand shield waits for the equilibrium (its own resend is allowed)
+--   "dying"   DYING FAST within the memory (S.dyingFastRecent), whether or not a retreat is left:
+--             the last stand's shield or the next escape (a reckless reveal, a lethal hit) needs it
+--   "panic"   at the panic floor with the shed ready (S.panicTumbleReady)
+-- `activeOnly` asks only the first five, the ones where the escape is already under way. The basher's
+-- round uses that: for "dying" and "panic" the danger level ACTS (S.panicFirst, S.disengage) instead
+-- of waiting, so a round is never held for an escape that never starts (Silent gates rule 3). The
+-- optional spenders (the class cure, the Hot Springs heal, a DIAGNOSE) honour all seven: holding them
+-- costs a cure or a heal for at most `dyingFastMemory` seconds, never a move.
+-- Side-effect-free. Nil-safe for a caller in another file (`if ataxia_escapeOwnsEq then`).
+function ataxia_escapeOwnsEq(activeOnly)
+  local T = ataxiaTemp or {}
+  -- A recovery hover that is UP is out of the fight (escape mode lives on to ESCAPE_MODE_MAX there,
+  -- because the room number does not change): its Hot Springs heal and DIAGNOSE go on.
+  if S.state == "recovering" and not S.recoverGround and S.flying and (S.flightConfirmed or S._gmcpFlying()) then
+    return false
+  end
+  -- Escape mode in ANOTHER room than the one it was armed in has landed: the arrival tick can run
+  -- before S.escapeCheckRoom lifts it (handler order), and its DIAGNOSE must not wait for nothing.
+  local cur = M.map and M.map.current
+  if T.escapeMode and not (T.escapeRoom ~= nil and cur ~= nil and cur ~= T.escapeRoom) then
+    return true, "escape mode: an escape is leaving the room", "escape"
+  end
+  if S.pullHitPending() then return true, "a pull's hit is the next round, and its step out rides it", "pull" end
+  if S.moveLocked() then return true, "a tumble is in flight", "tumble" end
+  if S._retreatInFlight() then return true, "a retreat is queued and has not landed", "retreat" end
+  if S._standOwnsMove() then
+    return true, "a last-stand shield waits for the equilibrium", "stand"
+  end
+  if activeOnly then return false end
+  if not S._enabled() then return false end
+  -- The Magi kite owns its own moves and casts (mnemosyne/018); it never runs while dying fast.
+  local K = M.magiKite
+  if K and K.active and K.active() then return false end
+  local recent, ago = S.dyingFastRecent()
+  if recent then
+    return true, string.format("DYING FAST %.1fs ago: the escape goes first", ago or 0), "dying"
+  end
+  local hp = hppFresh()
+  if hp and hp > 0 and S._panicHpHit(hp) and S.panicTumbleReady(hp) then
+    return true, "at the panic floor (" .. hp .. "%) with the shed ready", "panic"
+  end
+  return false
 end
 
 -- ---------------------------------------------------------------------------
@@ -1943,6 +2074,7 @@ end
 function S.escapeOn(why)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.escapeMode = true
+  S._leftAt = now() -- 2026-11-30: an escape that starts answers the dying-fast memory (S.dyingFastRecent)
   ataxiaTemp.escapeRoom = M.map and M.map.current
   if S._escapeT then pcall(killTimer, S._escapeT) end
   S._escapeT = tempTimer(tonumber(S.ESCAPE_MODE_MAX) or 12, function()
@@ -2188,8 +2320,32 @@ end
 -- honest crash signals are the time-to-death watchdog ("dead in under dangerTTL seconds at this
 -- rate", which fires near full health against a big enough spike) and the ABSOLUTE hp floor,
 -- which means the same thing at every pool size.
+-- ---------------------------------------------------------------------------
+-- THE DYING-FAST MEMORY (2026-11-30, the Dyissan death, kb/raw/live/dyissan_swarm_death_2026-11-30.txt)
+-- ---------------------------------------------------------------------------
+-- 10:08:19.8 the watchdog said "DYING FAST -- 66% and ~6.0s to live, but bound -- leaving the moment
+-- we are free". 0.5 s later a potash heal read 93%, the rate no longer counted as extreme, and the
+-- intent to leave was gone: the swarm started a PULL ("hit once and pull back"), whose hit was a
+-- 4.69 s stormhammer, and the escape that followed waited for that equilibrium at 65 -> 49%.
+-- One heal is not safety. For `dyingFastMemory` seconds (default 8) after the last DYING FAST
+-- prompt, unless an escape has started since (S._leftAt, stamped by S.escapeOn): no pull starts,
+-- onVitals still leaves, staying counts as provably lethal (S._dyingFast), and the optional
+-- equilibrium spenders wait (ataxia_escapeOwnsEq). Stamped at the top of S.onVitals.
+-- Returns true and the seconds since, or false.
+function S.dyingFastRecent()
+  local at = tonumber(S._dyingFastAt)
+  if not at then return false end
+  local since = now() - at
+  local mem = tonumber(S._cfg().dyingFastMemory) or 8
+  if since < 0 or since >= mem then return false end
+  local left = tonumber(S._leftAt)
+  if left and left >= at then return false end
+  return true, since
+end
+
 function S._dyingFast()
   if ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme() then return true end
+  if S.dyingFastRecent() then return true end -- 2026-11-30: one heal does not end it
   local floor = tonumber(S._cfg().panicHp) or 0
   if floor <= 0 then return false end
   local raw = (ataxia_effHp and ataxia_effHp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
@@ -2228,6 +2384,8 @@ end
 -- The reason S._escapeRouteReady() said no, in its own order (v4.7.513).
 function S._routeWhyNot()
   if S._bound() then return "bound" end
+  local stand = S._standOwnsMove()
+  if stand then return stand end -- 2026-11-30
   if not S._indoors() and S._canHover() then return S.moveLocked() and "a tumble is in flight" or nil end
   local block = S._retreatBlock()
   if block then return type(block) == "string" and block or "a retreat is blocked" end
@@ -2237,6 +2395,7 @@ end
 
 function S._escapeRouteReady()
   if S._bound() then return false end -- bound: no fly AND no leap (deep review, v4.7.321)
+  if S._standOwnsMove() then return false end -- 2026-11-30: a queued last-stand shield owns the moment
   if not S._indoors() and S._canHover() then return not S.moveLocked() end
   if S._retreatBlock() then return false end -- v4.7.370: followed, or a U-turn we are not fit for
   if S._backDir() then return true end
@@ -2453,6 +2612,14 @@ end
 -- never in lava (onLava owns the queue). Returns true when it sent.
 function S._diagnose()
   if S.moveLocked() or (M.roomLava and M.roomLava()) then return false end
+  -- DIAGNOSE costs equilibrium (BASE 1.00 s, AB 1380; OURS 0.85 s, kb/mechanics/balance-and-queueing.md).
+  -- In the Dyissan death the arrival DIAGNOSE took it at 10:08:27.34 ("Equilibrium used: 0.78s") and a
+  -- class-cure bloodboil queued behind it. Nothing spends it while an escape waits (2026-11-30).
+  local owns, ownWhy = ataxia_escapeOwnsEq()
+  if owns then
+    S._sayOnce("diag-held", "<grey>no DIAGNOSE yet<reset>: " .. tostring(ownWhy) .. ".", "hold", "diagnose")
+    return false
+  end
   send("diagnose")
   S._diagAt = now()
   return true
@@ -2697,6 +2864,14 @@ function S.onTick()
     -- per recovery, and it is the difference between "we think we are clean" and "we are".
     local healed = hpp() >= (tonumber(S.recoverTarget) or s.recoverAt) and not S._afflicted()
     if healed and not S.recoverDiagnosed then
+      -- The confirming DIAGNOSE spends equilibrium too (2026-11-30): it waits while an escape does.
+      local owns, ownWhy = ataxia_escapeOwnsEq()
+      if owns then
+        S._sayOnce("diag-held", "<grey>healed, the confirming DIAGNOSE waits<reset>: " .. tostring(ownWhy) .. ".", "hold", "diagnose")
+        S._armRecoverHold()
+        if M._scheduleTick then M._scheduleTick(RECOVER_TICK) end
+        return true
+      end
       S._why("diagnose", "healed by our own tracking (" .. hpp() .. "%): one DIAGNOSE confirms before we land")
       S.recoverDiagnosed = true
       send("diagnose")
@@ -2952,6 +3127,18 @@ function S.onTick()
     S._sayOnce("spent-pull", why .. ", but we already left one room -- <grey>no pull<reset>, fighting in place.", "hold", "pull")
     return false
   end
+  -- DYING FAST, THEN A HEAL, IS NOT A PULL (2026-11-30, the Dyissan death): 0.5 s after "DYING FAST
+  -- -- bound -- leaving the moment we are free" a potash heal read 93% and this branch started a pull
+  -- whose hit was a 4.69 s stormhammer. Within the dying-fast memory no pull hit at all: the escape
+  -- goes first (S.onVitals leaves on the memory; the danger level's disengage too).
+  do
+    local recent, ago = S.dyingFastRecent()
+    if recent then
+      S._sayOnce("dying-pull", why .. ", but DYING FAST " .. string.format("%.1f", ago or 0)
+        .. "s ago -- <grey>no pull hit<reset>: the escape goes first.", "hold", "pull")
+      return false
+    end
+  end
   -- Hit-and-run continuation (user doctrine, Putoran-wildcat log 2026-07-26: nothing
   -- follows, so each cycle is one safe swing -- "continue hit and run until the room
   -- is cleared or below 3 denizens"). A re-entry showing PROGRESS since the last pull
@@ -3158,6 +3345,10 @@ end
 
 function S.onVitals()
   if not S._enabled() then return end
+  -- THE DYING-FAST MEMORY (2026-11-30): stamped on every prompt the watchdog fires, in every state,
+  -- so a heal on the next prompt does not erase the intent to leave (S.dyingFastRecent).
+  local extreme = (ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme()) and true or false
+  if extreme then S._dyingFastAt = now() end
   S._checkPursuit()  -- v4.7.370
   S._resendWhenFree() -- v4.7.370
   if S._checkRighteousFire(hppRawFresh()) then return end -- v4.7.372; the game's own number (v4.7.512)
@@ -3200,10 +3391,16 @@ function S.onVitals()
   -- this answers "we will be dead in six seconds" -- and against 2,150 HP/s that fires at ~13,000
   -- HP, near full health, which is the whole point. Costs one arithmetic pass over two short
   -- sample lists; the `wantEscape` short-circuit means it is not even reached on a healthy prompt.
-  local byRate = false
-  if not wantEscape and s.escape ~= false and ataxiaBasher_isDamageRateExtreme
-     and ataxiaBasher_isDamageRateExtreme() then
+  local byRate, byMemory = false, nil
+  if not wantEscape and s.escape ~= false and extreme then
     wantEscape, byRate = true, true
+  end
+  -- THE INTENT OUTLIVES ONE HEAL (2026-11-30). The Dyissan death read 66% DYING FAST (bound), then
+  -- 93% after a potash crystal, and the intent was gone. Within the memory, and with no escape
+  -- started since, this prompt still leaves.
+  if not wantEscape and s.escape ~= false then
+    local recent, ago = S.dyingFastRecent()
+    if recent then wantEscape, byRate, byMemory = true, true, ago end
   end
   if not (wantPanic or wantEscape) then return end
   if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then
@@ -3217,8 +3414,9 @@ function S.onVitals()
   -- log on prompts where nothing left: entangled or paralysed, or an escape already under way.
   -- It is now printed only when an escape actually starts, and otherwise says why not.
   local head = "<indian_red>" .. (byRate and "DYING FAST" or "LOW HP") .. "<reset> -- " .. hp .. "%"
-    .. (byRate and (" and ~" .. string.format("%.1f",
-      (ataxiaBasher_secondsToLive and ataxiaBasher_secondsToLive()) or 0) .. "s to live at this rate") or "")
+    .. ((byRate and byMemory) and (" (the watchdog fired " .. string.format("%.1f", byMemory) .. "s ago; one heal does not end it)")
+      or (byRate and (" and ~" .. string.format("%.1f",
+      (ataxiaBasher_secondsToLive and ataxiaBasher_secondsToLive()) or 0) .. "s to live at this rate")) or "")
   -- A ROOM OF SHIELD-SAFE DENIZENS (v4.7.519, the maintainer: "...so we know when to touch shield
   -- instead of running"). When every denizen here has only ever hit the shield, the shield stops
   -- all of it, and a retreat costs a balance and the room. The basher raises it and holds the stand
@@ -3267,7 +3465,11 @@ function S.onVitals()
   -- needs no legs, and the wait killed us (Seasone, 2026-11-23: "LOW HP -- 23%, but both legs
   -- are broken -- leaving the moment they are mended.", slain 4 s later).
   S._lastEmergencyAt = now()
-  if wantPanic and S._maybePanic(hp) then
+  -- ROLL HIDE FIRST FOR A DYING-FAST RETREAT (2026-11-30): with the shed ready, DYING FAST tumbles
+  -- (S._maybePanic's `dyingFast`) instead of the mountjump below, which stays the fallback. An escape
+  -- already under way keeps it: the shed replaces no move of ours (the HP panic is unchanged).
+  local shedOnRate = byRate and not wantPanic and not S._escapeOwns()
+  if (wantPanic or shedOnRate) and S._maybePanic(hp, shedOnRate) then
     if M._disarmMove then M._disarmMove() end -- a stale in-flight move must not gate the aftermath
     return
   end

@@ -1,0 +1,336 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-30. Mnemosyne tower, five Dyissans (3 archers, 2 whelps), v4.7.541. Our death. Verbatim from the start of the paste to "You have lost 1750 experience." (the item-drop lines after it are cut). The decision log of the same fight: <profile>/decisions/2026-11-30_090725_Magi.log, rows 2345-2380.
+
+(LEVI): Now targeting: 462920
+(LEVI): [V3] States reset
+(LEVI): [V3] States resetTarget: Burns 0
+
+(LEVI): [reflect] no stand: 5 denizens here: one reflection per cast cannot outpace 5 attackers (bash reflect max 1).
+(MNEM): [explore] [swarm] DYING FAST -- 66% and ~6.0s to live at this rate, but bound -- leaving the moment we are free.
+A Dyissan whelp flails at you, striking you with his fists.
+Health lost: 689 (physical blunt).
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 607 (physical cutting).
+The protective covering coating your skin sloughs off.
+You are confused as to the effects of the venom.
+Health lost: 615 (physical cutting).
+You are confused as to the effects of the venom.
+Swiftly a Dyissan archer sinks his fangs into your flesh, injecting just the proper amount of venom.
+Health lost: 844 (poison).
+A Dyissan whelp flails at you, striking you with his fists.
+Health lost: 550 (physical blunt).
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 571 (physical cutting).
+You are confused as to the effects of the venom.
+Health lost: 597 (physical cutting).
+You are confused as to the effects of the venom.
+10:08:19:820 [8899] [96] |(462920)|[ [ bld(188) PAR ]] Target: Burns 0
+10:08:19:868 [8899] [96] |(462920|100%)|[ [ bld(188) PAR ]] Target: Burns 0
+You eat a magnesium chip.
+Your glands cease their oily secretion.
+You clot your wounds 10 times.
+You eat a potash crystal.
+You feel your health and mana replenished.
+You begin focusing on driving off attempts to paralyse you.
+10:08:19:948 [12449] [99] |(462920|100%)|[ [ PAR ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] 5 denizens (>= 3) -- hit once and pull back (1/3).
+You may utilise the tree tattoo again.
+10:08:21:100 [12449] [99] |(462920|100%)|[ [ PAR ]] Target: Burns 0
+You may eat another plant or mineral.
+10:08:21:375 [12449] [99] |(462920|100%)|[ [ PAR ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (pull).
+You eat a magnesium chip.
+Your muscles unlock; you are no longer paralysed.
+[RIFT]: -1 Quicksilver. Remaining: 5596.
+You apply a quicksilver droplet to yourself.
+You cease focusing on driving off attempts to paralyse you.
+10:08:21:515 [12449] [99] |(462920|100%)|[] Target: Burns 0
+10:08:21:604 [12449] [99] |(462920|100%)|[] Target: Burns 0
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the hammer of the storm, to shoot from your hands and slam into a Dyissan archer. The bolts ricochet off and slam into a Dyissan archer.
+The bolts ricochet off and slam into a Dyissan whelp.
+
+A Dyissan archer's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 10920 (electricity).
+Damage dealt: 37 (poison).
+Damage dealt: 1239 (electricity).
+Damage dealt: 35 (poison).
+Damage dealt: 5204 (electricity).
+Damage dealt: 35 (poison).
+Equilibrium used: 4.69s.
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+(LEVI): << STORMHAMMER: Dyissan archer, Dyissan archer, Dyissan whelp >>
+Time wreaks ruin upon a Dyissan archer, deteriorating before your eyes.
+Damage dealt: 747 (psychic).
+Damage dealt: 28 (poison).
+10:08:22:180 [12449] [89] |(462920|62%)|[] Target: Burns 0
+
+(MNEM): [explore] [swarm] reset (low-hp escape).
+(MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (DYING FAST (65%) -- retreating to recover).
+(MNEM): [explore] [swarm] DYING FAST (65%) -- retreating to recover [NO VALIDATED ROUTE -- dying fast, taking the best exit: a cleared room] -> sw.
+(MNEM): [explore] [swarm] DYING FAST -- 65% and ~3.2s to live at this rate; leaving.
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 659 (physical cutting).
+You are confused as to the effects of the venom.
+Health lost: 659 (physical cutting).
+You are confused as to the effects of the venom.
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 569 (physical cutting).
+You are confused as to the effects of the venom.
+Health lost: 613 (physical cutting).
+You are confused as to the effects of the venom.
+A Dyissan archer's eyes lock with yours, forcing pain to blossom in your skull as he bares his fangs in a smile.
+Health lost: 1204 (psychic).
+10:08:22:441 [8745] [89] |(462920|62%)|[ [ bld(156) ???? cla ]] Target: Burns 0
+10:08:22:577 [8745] [89] |(462920|62%)|[ [ bld(156) ???? cla ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+You focus your mind intently on curing your mental maladies.
+Small spaces no longer frighten you.
+You clot your wounds 8 times.
+10:08:22:667 [8745] [83] |(462920|62%)|[ [ ???? ]] Target: Burns 0
+You swoon as you suffer a toxic relapse.
+10:08:22:803 [8745] [83] |(462920|62%)|[ [ ???? scy ]] Target: Burns 0
+A Dyissan whelp's eyes widen as he sinks his fangs into you, injecting a uncontrolled flood of venom.
+Health lost: 1786 (poison).
+You are confused as to the effects of the venom.
+You are confused as to the effects of the venom.
+You are confused as to the effects of the venom.
+A Dyissan whelp's eyes widen as he sinks his fangs into you, injecting a uncontrolled flood of venom.
+Health lost: 1878 (poison).
+You are confused as to the effects of the venom.
+You are confused as to the effects of the venom.
+You are confused as to the effects of the venom.
+10:08:22:885 [13372] [100] |(462920|62%)|[ [ ???? scy ]] Target: Burns 0
+You touch the tree of life tattoo.
+Your glands cease their oily secretion.
+A storm of deadly leaves descends upon the locale in a flurry of sylvan wrath, viciously shredding all who stand in opposition.
+Damage dealt: 6957 (physical cutting).
+Damage dealt: 92 (poison).
+Damage dealt: 869 (physical cutting).
+Damage dealt: 22 (poison).
+Damage dealt: 869 (physical cutting).
+Damage dealt: 22 (poison).
+Damage dealt: 828 (physical cutting).
+Damage dealt: 184 (poison).
+Damage dealt: 869 (physical cutting).
+Damage dealt: 23 (poison).
+10:08:23:015 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You may eat another plant or mineral.
+10:08:23:018 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have added the RECKLESSNESS affliction to your predicted afflictions list.
+10:08:23:085 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+Now prioritising the recklessness affliction.
+10:08:23:089 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have already predicted that you have that affliction.
+10:08:23:091 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have already predicted that you have that affliction.
+10:08:23:095 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have already predicted that you have that affliction.
+10:08:23:097 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have already predicted that you have that affliction.
+10:08:23:100 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You have already predicted that you have that affliction.
+10:08:23:102 [13372] [100] |(462920|59%)|[ [ ???? scy ]] Target: Burns 0
+You blink.
+The idea of putting something in your stomach sickens you.
+10:08:23:178 [13372] [100] |(462920|59%)|[ [ ???? scy stu ANO ]] Target: Burns 0
+Time wreaks ruin upon a Dyissan archer, deteriorating before your eyes.
+Damage dealt: 747 (psychic).
+Damage dealt: 29 (poison).
+10:08:23:196 [13372] [100] |(462920|56%)|[ [ ???? scy stu ANO ]] Target: Burns 0
+Food is no longer repulsive to you.
+[RIFT]: -1 Argentum. Remaining: 8409.
+You eat an argentum flake.
+Prudence rules your psyche once again.
+You swoon as you suffer a toxic relapse.
+You feel a tightening sensation grow in your lungs.
+10:08:23:872 [5749] [84] |(462920|56%)|[ [ ???? scy stu ]] Target: Burns 0
+Time wreaks ruin upon a Dyissan archer, deteriorating before your eyes.
+Damage dealt: 712 (psychic).
+Damage dealt: 28 (poison).
+10:08:24:186 [5749] [84] |(462920|54%)|[ [ ???? scy stu ]] Target: Burns 0
+10:08:24:345 [8230] [84] |(462920|54%)|[ [ ???? scy stu ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] DYING FAST -- 73% and ~3.1s to live at this rate -- the escape already under way has it (waiting: off equilibrium).
+You may eat another plant or mineral.
+10:08:24:904 [9811] [92] |(462920|54%)|[ [ ???? scy stu ]] Target: Burns 0
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 547 (physical cutting).
+You feel your allergy to the sun going into temporary remission.
+You are confused as to the effects of the venom.
+Health lost: 597 (physical cutting).
+You are confused as to the effects of the venom.
+A Dyissan archer's eyes lock with yours, forcing pain to blossom in your skull as he bares his fangs in a smile.
+Health lost: 1122 (psychic).
+A Dyissan archer's eyes lock with yours, forcing pain to blossom in your skull as he bares his fangs in a smile.
+Health lost: 948 (psychic).
+10:08:24:984 [6597] [92] |(462920|54%)|[ [ ?????? scy mas dar dem stu ]] Target: Burns 0
+Your mind is able to focus once again.
+10:08:24:988 [6597] [92] |(462920|54%)|[ [ ?????? scy mas dar dem stu ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] pull move lost -- retry 1 -> sw.
+(MNEM): [explore] wall (n, server) on a tactical move -- reassessing.
+Your tree of life tattoo glows faintly for a moment then fades, leaving you unchanged.
+You twitch spasmodically.
+My friend, clearly you know little of the sultry tango, if you think that you can perform it without a partner.
+Your mind is whirling with thoughts - you cannot settle down to sleep.
+You eat a ferrum flake.
+You feel your blood thickening.
+You focus your mind intently on curing your mental maladies.
+Sanity returns to you and you are no longer demented.
+10:08:25:121 [6597] [90] |(462920|54%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+Time wreaks ruin upon a Dyissan archer, deteriorating before your eyes.
+Damage dealt: 712 (psychic).
+Damage dealt: 232 (poison).
+10:08:25:174 [6597] [90] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+10:08:25:247 [6597] [90] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+You may eat another bit of irid moss or potash.
+10:08:25:854 [6597] [90] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+You pull down your pants and moon the world.
+What do you want to eat?
+10:08:25:858 [6597] [90] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+A Dyissan whelp flails at you, striking you with his fists.
+Health lost: 683 (physical blunt).
+A Dyissan whelp flails at you, striking you with his fists.
+Health lost: 626 (physical blunt).
+10:08:26:006 [5288] [90] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+[RIFT]: -1 Potash. Remaining: 5577.
+You eat a potash crystal.
+You feel your health and mana replenished.
+10:08:26:100 [6357] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+You can use Windlash again.
+10:08:26:192 [6357] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+Health lost: 90 (raw).
+[[ BLEED 90 ]]
+(((((((((((((((((((( EQUILIBRIUM:4.588 ))))))))))))))))))))
+You pull back the reins on your mount and jump off to the southwest.
+A hallway drenched in blood. (indoors)
+A stinking noxious cloud floats here.
+You see exits leading northeast and west.
+Balance used: 1.0s.
+10:08:26:210 [6267] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+You may eat another plant or mineral.
+10:08:26:585 [6267] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+[RIFT]: -1 Aurum. Remaining: 3074.
+You give up a round of applause.
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+10:08:26:672 [6267] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+A pair of bright golden eyes appear against the gloom as a Dyissan archer snakes in the northeast.
+A Dyissan whelp slithers in from the northeast.
+A pair of bright golden eyes appear against the gloom as a Dyissan archer snakes in the northeast.
+A Dyissan whelp slithers in from the northeast.
+A pair of bright golden eyes appear against the gloom as a Dyissan archer snakes in the northeast.
+10:08:26:772 [6267] [98] |(462920|51%)|[ [ ?????? mas dar stu ]] Target: Burns 0
+
+(LEVI): [reflect] no stand: 5 denizens here: one reflection per cast cannot outpace 5 attackers (bash reflect max 1).
+(((((((((((((((((((( BALANCE: 0.879 ))))))))))))))))))))
+
+(MNEM): [explore] [swarm] escaped -- healing here to 85% and cured before moving on (46% now).
+You are:
+deaf.
+blind.
+losing the bond with the animal spirits.
+inspires disloyalty in those nearby.
+unnaturally stupid.
+allergic to sunlight.
+masochistic.
+bleeding for 80 health.
+Equilibrium used: 0.78s.
+10:08:27:340 [6267] [98] |(462920|51%)|[ [ SEL dar mas dis stu ]] Target: Burns 0
+(Holocaust Inc): Aegoth says, "Was changing my air purifier."
+10:08:27:420 [6267] [98] |(462920|51%)|[ [ SEL dar mas dis stu ]] Target: Burns 0
+You pick your nose absently.
+You no longer will inspire disloyalty among friends.
+You feel the barrier that separated you from your animal consciousness has dissipated.
+10:08:27:502 [6267] [98] |(462920|51%)|[ [ dar mas stu ]] Target: Burns 0
+Swiftly a Dyissan archer sinks his fangs into your flesh, injecting just the proper amount of venom.
+Health lost: 777 (poison).
+A Dyissan archer's eyes lock with yours, forcing pain to blossom in your skull as he bares his fangs in a smile.
+Health lost: 997 (psychic).
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 634 (physical cutting).
+You are confused as to the effects of the venom.
+Health lost: 656 (physical cutting).
+You are confused as to the effects of the venom.
+10:08:27:506 [3203] [98] |(462920|51%)|[ [ bld(177) ? hal stu mas PAR dar ]] Target: Burns 0
+Your mind is able to focus once again.
+10:08:27:550 [3203] [98] |(462920|51%)|[ [ bld(177) ?? hal stu mas PAR dar ]] Target: Burns 0
+You pick your nose absently.
+10:08:27:639 [3203] [98] |(462920|51%)|[ [ bld(177) ?? hal stu mas PAR dar ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] the swarm followed the retreat (5 denizens here) -- another retreat will not shake them; fighting here.
+You focus your mind intently on curing your mental maladies.
+Your hallucinations cease to plague you.
+You clot your wounds 9 times.
+10:08:27:728 [3203] [91] |(462920|51%)|[ [ ?? stu mas PAR dar ]] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:0.71 ))))))))))))))))))))
+You summon spirits of fire to burn off that which afflicts you.
+No longer will the sunlight harm you.
+Equilibrium used: 3.12s.
+10:08:28:099 [3203] [91] |(462920|51%)|[ [ ?? stu mas PAR ]] Target: Burns 0
+You may eat another plant or mineral.
+[RIFT]: -1 Magnesium. Remaining: 6115.
+The idea of putting something in your stomach sickens you.
+10:08:28:402 [3203] [91] |(462920|51%)|[ [ ?? PAR stu mas ANO ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] company arrived mid-recovery (23%) -- no second retreat; killing it here.
+(MNEM): [explore] clearing this room (5 denizen(s)) -- basher on it.
+(LEVI): DANGER: cannot leave this room -- the swarm follows every retreat -- fighting here.
+(LEVI): LAST STAND: 23% and no way out -- shielding, attacks held until 70%.
+Food is no longer repulsive to you.
+You eat a magnesium chip.
+Your muscles unlock; you are no longer paralysed.
+10:08:28:598 [3203] [91] |(462920|51%)|[ [ ?? stu mas ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] RECKLESSNESS hid our health -- 23% now; leaving although we already left one room.
+(MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (panic tumble).
+(MNEM): [explore] [swarm] PANIC (23% hp) -- Roll Hide tumble w sheds all pursuers; healing to 95% before going back in.
+You are dismayed as the corpse of a wildcat soldier turns to dust in your hands.
+10:08:28:941 [3203] [91] |(462920|51%)|[ [ ?? stu mas ]] Target: Burns 0
+Your lungs have recovered enough to smoke another mineral or plant.
+10:08:28:946 [3203] [91] |(462920|51%)|[ [ ?? stu mas ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+You pull down your pants and moon the world.
+10:08:29:033 [3203] [91] |(462920|51%)|[ [ ?? stu mas ]] Target: Burns 0
+A Dyissan whelp's eyes widen as he sinks his fangs into you, injecting a uncontrolled flood of venom.
+Health lost: 1622 (poison).
+You are confused as to the effects of the venom.
+You feel your allergy to the sun going into temporary remission.
+You are confused as to the effects of the venom.
+You are confused as to the effects of the venom.
+A Dyissan whelp flails at you, striking you with his fists.
+Health lost: 560 (physical blunt).
+10:08:29:037 [1021] [91] |(462920|51%)|[ [ ???? dar mas stu ]] Target: Burns 0
+10:08:29:170 [3232] [91] |(462920|51%)|[ [ ???? dar mas stu ]] Target: Burns 0
+You use your right foot to stomp on your left as hard as possible.
+Health lost: 1015 (physical blunt).
+10:08:30:238 [2217] [91] |(462920|51%)|[ [ ???? dar mas stu ]] Target: Burns 0
+Swiftly a Dyissan archer sinks his fangs into your flesh, injecting just the proper amount of venom.
+Health lost: 767 (poison).
+Swiftly a Dyissan archer sinks his fangs into your flesh, injecting just the proper amount of venom.
+Health lost: 664 (poison).
+A Dyissan archer looses a volley of rapid-fire arrows at you with uncanny speed and accuracy.
+Health lost: 533 (physical cutting).
+You are confused as to the effects of the venom.
+Your insomnia has cleared up.
+Health lost: 253 (physical cutting).
+You were afflicted with blindness, darkshade, deafness, dizziness, masochism, nausea, paralysis, and stupidity when you died.
+You have been slain by a Dyissan archer.
+(mapper): Speedwalking paused.
+
+(LEVI): Bashing finished. Started at (133 (25.65%) / 3361450g) and bashed for 46.42 minutes.
+[Armour]: Basher disabled -- swapping to 'pvp'
+(MNEM): [explore] [swarm] reset (basher disabled).
+(LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+[Armour]: Basher disabled -- swapping to 'pvp'
+[Armour]: Already swapping. Please wait.
+(LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+(MNEM): [explore] slain by a Dyissan archer -- stopping the sweep.
+(MNEM): [explore] off (slain).
+You have lost 1750 experience.

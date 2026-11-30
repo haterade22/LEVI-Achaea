@@ -157,7 +157,8 @@ The basher re-builds and re-sends `queue addclearfull` on each prompt and every 
 - At close, the frame gets a key: `sys | pick-or-hold name | skip names | sent text | dropped filter`. The reasons and
   the facts are NOT in the key: they hold numbers (health, seconds) that change on every prompt.
 - Same key as the last record of that system: `n = n + 1`, `last = now`, the newest reasons replace the stored ones (so
-  `why` shows the current numbers). Nothing is written, nothing is printed.
+  `why` shows the current numbers). Nothing is written, nothing is printed. Since 2026-11-30 only within `repeatGap`
+  seconds (setting, default 10) of the last repeat: an older twin is a new key's record (the README has the incident).
 - A new key: the old run is written as `R <id> x<n> <seconds>s` (when `n > 1`), and the new record is written and
   printed.
 - The facts snapshot is built only for a new key, so a repeat costs one string compare.

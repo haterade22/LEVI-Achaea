@@ -31,7 +31,10 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      │    its fly and land (v4.7.531), hold the dispatcher by
      │    ataxiaTemp.magiKiteHold). See
      │    ../mnemosyne/08-magi-kite.md
-     ├─ hpp ≤ fleePct OR damage spike:
+     ├─ PANIC FIRST (2026-11-30): at the panic floor or dying fast, a ready
+     │    Roll Hide / Terror shed tumbles now (S.panicFirst) → "wait"
+     ├─ hpp ≤ fleePct OR damage spike OR dying fast within the swarm's
+     │    dyingFastMemory (2026-11-30):
      │    ├─ swarm.disengage() worked → "wait"  (spend the round LEAVING THE ROOM)
      │    └─ refused (no route back)  → fall through: fighting in place is the answer
      ├─ LAST STAND (v4.7.486): critical + no retreat + no known
@@ -196,6 +199,41 @@ shield does not stretch a running hold. Tests: `test_prone_shield_hold.lua`.
 
 Open: whether tash'la raze a shield; what the hold does against a pool that heals the denizens
 while we wait (Sanguine Restoration). Tests: `test_basher_noflee.lua`, "the last stand".
+
+### Nothing spends the equilibrium while an escape waits (2026-11-30)
+
+Two deaths of 2026-11-30 (`kb/raw/live/dyissan_swarm_death_2026-11-30.txt`,
+`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`; the story and the swarm's rules:
+`.claude/projects/mnemosyne/07-explorer.md`, "An escape waits for the equilibrium"). In both, a last
+stand's `touch shield` was queued and never rose: a class-cure bloodboil (3.12 s OURS) and a
+DIAGNOSE (0.78 s OURS) took the equilibrium it waited for, and a `cq all` (the panic tumble's, then
+trigger 348's) deleted it.
+
+**The one predicate** is `ataxia_escapeOwnsEq(activeOnly)` (`mnemosyne/009`:1873). Its kinds:
+`escape`, `pull`, `tumble`, `retreat`, `stand` (a last-stand shield queued, not up), and, unless
+`activeOnly`, `dying` (DYING FAST within `swarm.dyingFastMemory`, default 8 s) and `panic` (the panic
+floor with the shed ready). It is false while a recovery hover is up, while the Magi kite runs, and
+with the swarm off. Every equilibrium sender found, and how it is gated (2026-11-30):
+
+| Sender | Gate |
+|---|---|
+| The basher's round (`attackRound`, 001:244): the class ladders, the in-round class cure, the reflection cast, wand/maran, the round's DIAGNOSE | `activeOnly`: held for `escape` (also by escape mode above it), `tumble`, `retreat`, and `stand` unless the round IS the stand's shield; a pull's own hit passes. For `dying` and `panic` the danger level acts instead (panic first, the disengage), so no round waits for an escape that never starts |
+| The class-cure heartbeat (`ataxia_loadCureHeartbeat`, `can(x)/003`:643) | Full predicate; a `cure hold` row when a cure was wanted. Each send now prints `[CURE] sent <cmd> (the prompt heartbeat, N afflictions).` and writes a `cure | sent <cmd>` row. It was the Dyissan bloodboil's sender |
+| The pre-lock cure (`ataxia_lockBreak`) and the free-value cure (`ataxia_tryActiveCure`), via `ataxia_activeCureHeldForEscape` (`can(x)/003`:163) | Full predicate; a `lockbreak hold` row. **A complete lock (`ataxia_needLockBreak`) breaks anyway**: anorexia blocks the eaten paralysis cure, so without the break no escape can ever leave |
+| The Hot Springs bloodboil (`ataxiaBasher_magiHotSpringsCast`, 001:3266): all five sites | Full predicate; refuses with "the escape owns the equilibrium: <reason>" |
+| The swarm's DIAGNOSE (`S._diagnose`, 009:2613) and the recovery's confirming DIAGNOSE | Full predicate; "no DIAGNOSE yet: <reason>" |
+| Trigger 348, "You are already concentrating on regaining equilibrium." (`ataxiaBasher_onConcentrateLine`, 001:1071) | Full predicate, or a queued last-stand shield, the pull chain, the phial tree, a dissect, the kite's step or a compose: no `cq all` and no DIAGNOSE. Otherwise `cq all` + `diagnose` as before. A `concentrate` row and an echo either way |
+
+Not gated, on purpose: the last stand's own shield (it is the owner), the escape moves themselves,
+the Seclusion fling (it is an escape), the tincture (a heal, no equilibrium), the wall melt (an
+empty, idle room only). Not covered: the PvP keepers and defence keepers outside the basher.
+
+**One owner at the panic.** The danger level asks `S.panicFirst` (001:774) before the disengage and
+the last stand: a ready shed tumbles and the round waits, so no stand starts behind it. When a stand
+did start, `S._standOwnsMove()` (009:759) refuses the panic and every swarm move until the shield is
+up (each opens with `cq all`). The losing path sends nothing.
+
+Tests: `src_new/tests/test_swarm_death_2026_11_30.lua`.
 
 ### Shield-safe denizens (v4.7.519)
 

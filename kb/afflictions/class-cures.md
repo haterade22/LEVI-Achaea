@@ -83,7 +83,7 @@ with equilibrium down and the game held it.
 **Code.** `ataxia_activeCureHeldForEq` (`can(x)/003_Lock_breakers.lua`:113) holds our send while equilibrium is down, for FITNESS and, since v4.7.480, SHRUGGING, because the
 game's auto-queue would otherwise fire it later, even with the asthma gone. It tests before the 1.5 s throttle, so the
 send goes out on the prompt where equilibrium returns. With balance down, the send still goes out and the auto-queue
-holds it (`raw/logs/ours/2026-10-27_112717_Tabethys.log`:12659-12676). How the game treats a shrug sent with equilibrium down is not measured; the user approved the hold ("shrugging yes", 2026-11-08).
+holds it (`raw/logs/ours/2026-10-27_112717_Tabethys.log`:12659-12676). How the game treats a shrug sent with equilibrium down is not measured; the user approved the hold ("shrugging yes", 2026-11-08). Since 2026-11-30 every automatic class cure but the break of a complete lock also waits while an escape, a tumble, a queued retreat, a queued last-stand shield or DYING FAST owns the equilibrium (`ataxia_activeCureHeldForEscape`; the senders and the death behind it: `.claude/projects/basher/05-safety-systems.md`, "Nothing spends the equilibrium while an escape waits").
 
 "Too weary" prints during the lockout as well, so that refusal says nothing about the clock.
 `abilities.json` has no lockout: its `cooldown` field means balance spent.

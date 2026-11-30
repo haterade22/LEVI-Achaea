@@ -27,8 +27,8 @@ channel (`:74`, `:85`) and no code loops over the tab list, so nothing mirrors W
 
 **The tab list is not persisted.** `ataxiagui.Chat` (tabs, widths, consoles) is built from code on each load
 (`ataxiagui_createChat`, `ataxiagui_createSmallChat`) and is an unsaved GUI table (`docs/adrs/001`), so the new tab
-reaches existing saves with no migration. The settings that ARE saved are `ataxia.settings.why` (`on`, `main`, `file`,
-read through `cfg()` with `or` defaults: on, off, on). Session state is `ataxiaTemp.why`, built with its full shape at
+reaches existing saves with no migration. The settings that ARE saved are `ataxia.settings.why` (`on`, `main`, `file`, and since 2026-11-30 `repeatGap`,
+read through `cfg()` with `or` defaults: on, off, on, 10 s). Session state is `ataxiaTemp.why`, built with its full shape at
 load (`034`, `SHAPE`).
 
 ## The API (all no-ops when off, all in `pcall`)
@@ -87,7 +87,10 @@ the danger check), and a `W.skip` there would land in the basher's record.
   without saying why.
 - **De-duplication.** The same key as the system's last record is a repeat (`n + 1`, nothing written or printed). The key
   is the system, the pick or hold with its digits masked, the skip names, the sent text and the dropped filter (skip
-  reasons stay out). A new key writes the old run as an R row and the new record as a D row.
+  reasons stay out). A new key writes the old run as an R row and the new record as a D row. A repeat counts only
+  within `ataxia.settings.why.repeatGap` seconds (default 10) of the last one; an older twin is a new D row
+  (2026-11-30: the class-cure bloodboil of the Dyissan death was keyed like `cure` #377, 67 minutes older, and
+  folded into it, so it had no row; the R row waits for a different record of the system, which never came).
 - **Bounds.** 4 frames open, 32 skips per frame (more are counted and shown as one `(more)` entry; 16 until v4.7.538), a ring of 200, 2000 rows waiting for a write (flush every 2 s), 5 MB per
   file part, 20 MB per day (then the file stops; the tab keeps running), 400 characters of `sent`, 50 main-window lines
   per pass.

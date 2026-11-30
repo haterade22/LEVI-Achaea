@@ -43,7 +43,9 @@ packageName: ''
       * De-duplication: the same key as the system's last record (system, pick or hold with its
         digits masked, skip names, sent text, dropped filter) is a repeat: n + 1, the newest reasons
         replace the stored ones, nothing is written or printed. A new key writes the old run as an
-        R row and the new record as a D row, and prints one line.
+        R row and the new record as a D row, and prints one line. A repeat only counts within
+        `repeatGap` seconds (setting, default 10) of the last one: an older twin is a new D row
+        (2026-11-30, a cure record folded into one 67 minutes old was never written).
       * Bounded: frames (MAX_FRAMES), the ring (RING records), skips (MAX_SKIPS per frame), the file
         buffer (MAX_BUF rows, flushed every FLUSH s), the file (FILE_CAP per part, DAY_CAP per day).
 
@@ -505,7 +507,12 @@ local function finish(w, f)
   end
   local key = keyOf(f)
   local last = w.last[f.sys]
-  if last and last.key == key then
+  -- A REPEAT IS RECENT (2026-11-30, the Dyissan death). The class-cure heartbeat's bloodboil at
+  -- 10:08:27 was keyed like `cure` #377 of 09:20:54 (the digits are masked) and folded into it: no D
+  -- row, and the R row is written only when a different record of that system follows, which never
+  -- came. A record whose twin is older than `repeatGap` seconds (default 10) is a new D row.
+  local gap = tonumber(cfg().repeatGap) or 10
+  if last and last.key == key and (t - (tonumber(last.lastAt) or t)) <= gap then
     last.n = last.n + 1
     last.lastAt = t
     last.pickWhy, last.hold, last.dropped = f.pickWhy, f.hold, f.dropped
