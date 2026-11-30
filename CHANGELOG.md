@@ -2,6 +2,21 @@
 
 ---
 
+## 2026-11-30 - v4.7.543: Two tower deaths fixed: nothing spends equilibrium while an escape waits; the reflection recasts; the kite runs with the explorer off; Evocation of Air
+
+**What.**
+- **The Dyissan death (10:08, five Dyissans).** (1) A DYING FAST warning now lasts `swarm.dyingFastMemory` (8 s), so one heal cannot cancel it; in that time no pull starts. The Magi's pull hit is a staffcast (1.56 s ours), never Stormhammer (4.69 s ours). (2) The dying-fast retreat uses the Roll Hide (or Terror) tumble first, which sheds pursuers; the mountjump is the fallback. (3) One shared check, `ataxia_escapeOwnsEq` (`mnemosyne/009`), gates nine equilibrium senders while an escape, pull, tumble, retreat or queued last-stand shield waits: the basher round, the class-cure heartbeat, both lock-break cures, the Hot Springs casts, the two DIAGNOSE sends and trigger 348. The fatal bloodboil came from the class-cure heartbeat (`can(x)/003`), which sent with no echo; its decision row had been folded into an identical row from 48 minutes earlier. The heartbeat now echoes and records every send, and the decision log folds a repeat only within `ataxia.settings.why.repeatGap` (10 s). (4) At panic health a ready tumble goes first (`S.panicFirst`); without one, a queued shield cannot be deleted by a swarm move (`S._standOwnsMove`).
+- **The Tsol'dasi mystic death (11:12, one mystic, the explorer off).** Trigger 348 ("You are already concentrating on regaining equilibrium.", gagged) sent `cq all` and `diagnose`, which deleted the queued last-stand shield and spent equilibrium twice; it now holds while an escape or a queued shield owns the equilibrium, and records why. The reflection stand no longer ends on a lethal blow (maintainer: "Recast, no attack"): with one or two of the biggest recent blows reaching our health it hands the room to the kite, else to a flee or retreat that can act now, else recasts the reflection with no attack. The Magi kite runs in the tower with the explorer off (maintainer: "Hit and Run using tumbling, flying, reflections, etc"): fly where it can, else step out to a cleared room; a lost leap is re-sent as a tumble; the danger level starts the kite when the disengage is refused.
+- **Evocation of Air** (Mnemosyne boon): `cast gust` at 2 or more denizens on the 30 s proc, after flood (`ataxiaBasher_magiGust`, `basher/002`). Its proc line and run line are INFERRED, with the 8 s / 30 s backstop of flood.
+
+**Why.** Two deaths on 2026-11-30 (`kb/raw/live/dyissan_swarm_death_2026-11-30.txt`, `tsoldasi_mystic_death_2026-11-30.txt`) and the maintainer's approval of the fixes; the boon text and Gust AB (`evocation_air_boon_2026-11-30.txt`).
+
+**How.** `test_swarm_death_2026_11_30.lua` (48), `test_tsoldasi_death_2026_11_30.lua` (25), `test_magi_evocations.lua`; every fix broken back. Docs: `.claude/projects/mnemosyne/07-explorer.md` ("An escape waits for the equilibrium"), `08-magi-kite.md` (the explorer off, the state table), `.claude/projects/basher/05-safety-systems.md`, `.claude/classes/magi.md`, two entries in `.claude/AGENTS.md`.
+
+**Not verified.** The live game: the tumble re-send, the kite with the explorer off, whether a mystic follows a step out, whether a reflection survives a step out and back, the Air lines.
+
+---
+
 ## 2026-11-30 - v4.7.542: Magi wields the staff left and the Shield of Absorption right in every attack
 
 **What.** Every Magi attack send now starts with `wield left <staff>` and `wield right <shield>` in the same queued line: the basher's Magi round (both return points, so every rung including bloodboil, the tower stormhammer and the kite hit), the PvP round `magi.offense.buildRound` (the stormhammer too), the Hot Springs cast, the reflection stand's cast, and the manual aliases transfix, staffcast, stormhammering and the Magi scytherus fallback. Ids: `magi.staff` (default `staff569815`) and the new `magi.shield` (default `shield45368`). One helper, `magi.wieldPrefix(sep)` (`mage/004`), with `ataxiaBasher_magiWield(sp)` (`basher/002`) as the basher's nil-safe caller. The PvP round used to send `wield <staff> shield`.

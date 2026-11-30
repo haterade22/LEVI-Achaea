@@ -23,10 +23,17 @@ packageName: ''
     And (v4.7.531): "both flying and moving rooms should hit and run. Fly, sip health, eat cure,
     land, hit, fly, sip, land, etc". So OUTDOORS, when flight is possible, the "out" is a FLY.
 
-    WHO: a Magi (gmcp class), in the tower (ataxiaBasher.inMnemosyne), with the swarm module able to
-    move (S._enabled: explorer on, basher on, manual movement). Nobody else: every entry point asks
-    K.wanted first, and for any other class or outside the tower the kite answers no and changes
+    WHO: a Magi (gmcp class), in the tower (ataxiaBasher.inMnemosyne), with the kite able to move
+    (K.movable: swarm tactics on, basher on, manual movement). The EXPLORER IS NOT NEEDED (2026-11-30,
+    the Tsol'dasi death, test_tsoldasi_death_2026_11_30.lua): the room graph is the ripple map, and a
+    running kite is driven by its own clock and by S.onVitals. With the explorer off the ladder, the
+    ground recovery and the hover cannot act, so the kite hands them nothing: it waits next door or in
+    the air instead, and a lethal hit makes it leave without a cast. Nobody else: every entry point
+    asks K.wanted first, and for any other class or outside the tower the kite answers no and changes
     nothing (test_magi_tower_kite.lua proves both).
+    A CAUSE (2026-11-30): the reflection stand's hand-off (basher/017, K.handOff) and the danger
+    level's "the swarm cannot leave" (basher/001) start a kite above the escape line; its first move
+    is the way out, with no cast (K.leaveNow).
 
     THE CYCLE, one phase at a time, state on ataxiaTemp.magiKite (session state: never saved):
       cast  in the fight room. The basher's round carries the kite's hit (basher/002
@@ -164,6 +171,32 @@ end
 
 function K.active() return st() ~= nil end
 
+-- CAN THE KITE MOVE US? (2026-11-30, the Tsol'dasi death: "not kiting: the explorer is off" while a
+-- mystic took 40% a blow.) The kite needs the swarm module's tools (the one-entry move, the move
+-- watch, the verbs, the flight evidence) and the basher in manual movement, NOT the explorer: the
+-- room graph is the ripple map (mnemosyne/005, kept by its own gmcp.Room.Info handler whether the
+-- explorer runs or not). Swarm tactics on (`mnem swarm on`), the basher on, manual movement.
+-- True, or false and why.
+function K.movable()
+  local sw = S()
+  if not sw then return false, "the swarm module is not loaded" end
+  local c = sw._cfg and sw._cfg() or {}
+  if c.enabled ~= true then return false, "swarm tactics are off" end
+  if not (ataxiaBasher and ataxiaBasher.enabled == true) then return false, "the basher is off" end
+  if ataxiaBasher.manual ~= true then return false, "the basher is not in manual-movement mode" end
+  return true
+end
+
+-- The explorer runs (and with it the swarm's ladder, its recovery loop and its hover, which are all
+-- driven by the explorer's tick, mnemosyne/008 M._exploreTick). With it off, NONE of them can act:
+-- the kite then keeps every job it would hand them (a yield to a path that cannot act is an attack,
+-- .claude/AGENTS.md).
+local function ladderLive()
+  local sw = S()
+  return (sw and sw._enabled and sw._enabled()) and true or false
+end
+K.ladderLive = ladderLive
+
 -- The cast phase, in the fight room: the round carries the kite's hit (basher/002).
 function K.castReady()
   local k = st()
@@ -280,7 +313,12 @@ local FLIGHT = { up = true, air = true, down = true }
 -- reason is worth saying (a context gate that is false for every other class, or above the line,
 -- is not news on every prompt; it is kept in ataxiaTemp.magiKiteWhyNot for `mnem swarm magikite`).
 -- ---------------------------------------------------------------------------
-function K.wanted(hp)
+-- `cause` (2026-11-30): a danger other than the health line that asks the kite to take the room --
+-- the reflection stand's "one more blow is too many" (basher/017) or the danger level's "the swarm
+-- cannot leave" (basher/001). It stands in for the escape line, and it lifts the lethal-hit refusal
+-- below (that refusal hands the room to the ladder, and with a cause the kite's first move is the
+-- step out, with no cast: K.handOff).
+function K.wanted(hp, cause)
   local sw = S()
   if not isMagi() then return false, "not a Magi" end
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return false, "not in the tower" end
@@ -289,10 +327,13 @@ function K.wanted(hp)
   local s = sw._cfg()
   hp = hpNow(hp)
   if hp <= 0 then return false, "health unknown" end
-  if hp > (tonumber(s.escapeAt) or 35) then
+  if not cause and hp > (tonumber(s.escapeAt) or 35) then
     return false, "health " .. hp .. "% is above the escape line " .. (tonumber(s.escapeAt) or 35) .. "%"
   end
-  if not sw._enabled() then return false, (sw._enabledWhyNot and sw._enabledWhyNot()) or "swarm tactics are off", true end
+  do
+    local okM, mwhy = K.movable()
+    if not okM then return false, mwhy, true end
+  end
   local cool = tonumber(ataxiaTemp.magiKiteCoolUntil)
   if cool and now() < cool then
     return false, "the kite stopped (" .. tostring(ataxiaTemp.magiKiteCoolWhy) .. "); the ladder has the room for "
@@ -303,14 +344,18 @@ function K.wanted(hp)
   if sw._escapeOwns and sw._escapeOwns() then return false, "an escape is under way", true end
   if ataxiaBasher_lastStandHolding and ataxiaBasher_lastStandHolding() then return false, "a last stand holds", true end
   if M.roomLava and M.roomLava() then return false, "standing in lava: the lava escape owns the move", true end
-  if sw._shedsPursuers and sw._shedsPursuers() then
+  -- The panic tumble and the ladder run on the explorer: with it off they cannot own anything.
+  local live = ladderLive()
+  if live and sw._shedsPursuers and sw._shedsPursuers() then
     return false, "a boon sheds pursuers (Roll Hide / Terror): leaving ends the fight, so the panic and the ladder own it", true
   end
   if sw._preyTracks and sw._preyTracks() then return false, "Prey: every denizen tracks a step out", true end
   if sw._pursued and sw._pursued() then return false, "the swarm follows every retreat", true end
   local lethal, lwhy = false, nil
   if sw._lethalHit then lethal, lwhy = sw._lethalHit() end
-  if lethal then return false, "LETHAL: " .. tostring(lwhy) .. " -- no cast here, the ladder leaves now", true end
+  if lethal and live and not cause then
+    return false, "LETHAL: " .. tostring(lwhy) .. " -- no cast here, the ladder leaves now", true
+  end
   if denizens() == 0 then return false, "no denizen here", true end
   -- A way out: the sky (v4.7.531), else a cleared room next door.
   local nofly = K.flyWhyNot()
@@ -334,7 +379,7 @@ local function armTick()
   end)
 end
 
-function K.start(hp)
+function K.start(hp, cause)
   if st() then return false, "already kiting" end
   local sw = S()
   if sw.state ~= "idle" then sw.reset("magi kite") end -- the ladder resets the same way before it leaves
@@ -342,22 +387,34 @@ function K.start(hp)
   local t = now()
   ataxiaTemp.magiKiteCoolUntil, ataxiaTemp.magiKiteCoolWhy = nil, nil
   ataxiaTemp.magiKite = { phase = "cast", fight = cur(), at = t, phaseAt = t, arrivedAt = t - K.SETTLE,
-                          follows = 0, cycles = 0, misses = 0 }
+                          follows = 0, cycles = 0, misses = 0, cause = cause }
   armTick()
   local nofly = K.flyWhyNot()
   local how = nofly and "cast, step out, come back" or "cast, fly, heal, land"
-  decide("start", "health " .. hpNow(hp) .. "% is at or under the escape line " .. (tonumber(s.escapeAt) or 35)
-    .. "%: " .. how, nofly and { skip = { { "fly", nofly } } } or nil)
-  echo("<indian_red>MAGI KITE<reset> -- " .. hpNow(hp) .. "% (line " .. (tonumber(s.escapeAt) or 35)
-    .. "%): " .. how .. ". Stormhammer at 3+ denizens, the staffcast at 1-2. Ends at "
-    .. (tonumber(s.returnAt) or 85) .. "% and cured.")
-  return true
+  local line = cause and tostring(cause) or ("health " .. hpNow(hp) .. "% is at or under the escape line "
+    .. (tonumber(s.escapeAt) or 35) .. "%")
+  decide("start", line .. ": " .. how .. (ladderLive() and "" or " (the explorer is off: the kite has the room alone)"),
+    nofly and { skip = { { "fly", nofly } } } or nil)
+  echo("<indian_red>MAGI KITE<reset> -- " .. hpNow(hp) .. "% (" .. (cause and tostring(cause)
+    or ("line " .. (tonumber(s.escapeAt) or 35) .. "%")) .. "): " .. how
+    .. ". Stormhammer at 3+ denizens, the staffcast at 1-2. Ends at " .. (tonumber(s.returnAt) or 85) .. "% and cured.")
+  -- THE FIRST MOVE IS THE WAY OUT, NO CAST (2026-11-30): a kite started by a danger (the reflection
+  -- stand's "one more blow is too many", the danger level's "the swarm cannot leave"), or with a
+  -- lethal hit here and no ladder to leave instead, leaves before it hits.
+  local lethal, lwhy = false, nil
+  if sw._lethalHit then lethal, lwhy = sw._lethalHit() end
+  if cause or (lethal and not ladderLive()) then
+    K.leaveNow(st(), cause and ("leaving first: " .. tostring(cause))
+      or ("LETHAL: " .. tostring(lwhy) .. " -- no cast, leaving first"))
+  end
+  return st() ~= nil
 end
 
 -- Start one if it is wanted, and say why not when the reason is news. True when a kite runs.
-function K.tryStart(hp)
+-- `cause`: see K.wanted.
+function K.tryStart(hp, cause)
   if st() then return true end
-  local ok, why, say = K.wanted(hp)
+  local ok, why, say = K.wanted(hp, cause)
   ataxiaTemp.magiKiteWhyNot = (not ok) and why or nil
   if not ok then
     if say then
@@ -371,13 +428,34 @@ function K.tryStart(hp)
     end
     return false
   end
-  return K.start(hp)
+  return K.start(hp, cause)
 end
 
--- Does the kite own this moment? Read by the basher's danger level (basher/001).
+-- Does the kite own this moment? Read by the basher's danger level (basher/001). A running kite takes
+-- one look first (K.step), so the danger level sees the move it may have just queued (2026-11-30: the
+-- level answers "wait" while ataxiaTemp.magiKiteHold stands, never an attack that deletes the move).
 function K.owns(hp)
-  if st() then return true end
+  if st() then
+    pcall(K.step, hp)
+    if st() then return true end
+    return false
+  end
   return K.tryStart(hp)
+end
+
+-- THE HAND-OFF FROM THE REFLECTION STAND (basher/017, 2026-11-30; the maintainer: "when the reflection
+-- rule says recast, hold, the kite steps out instead of holding in the room if stepping out is ready").
+-- No reflection stands and one more blow is too many: a running kite in its cast phase leaves now (no
+-- hit); no kite: one starts with `why` as its cause and leaves first. True when the kite took the room,
+-- or false and why not (the stand then recasts).
+function K.handOff(hp, why)
+  local k = st()
+  if k then
+    if k.phase ~= "cast" or cur() ~= k.fight then return false, "the kite is " .. tostring(k.phase) end
+    return K.leaveNow(k, "leaving now: " .. tostring(why))
+  end
+  if not K.tryStart(hp, why) then return false, ataxiaTemp.magiKiteWhyNot or "the kite refused" end
+  return st() ~= nil, st() == nil and (ataxiaTemp.magiKiteLastStop or "the kite stopped") or nil
 end
 
 -- opts.cool: a failure; the ladder has the room for K.COOL (or opts.coolFor) seconds.
@@ -425,18 +503,36 @@ function K.stop(why, opts)
     .. (handed and "; the hover holds the air" or "") .. ")")
   echo("<grey>MAGI KITE ends<reset> -- " .. tostring(why) .. " (" .. k.cycles .. " cycle(s))"
     .. (handed and "; the hover holds the air" or "") .. ".")
-  if opts.recover and not handed and sw and sw._recoverHere then sw._recoverHere("kite: " .. tostring(why)) end
+  if opts.recover and not handed and sw and sw._recoverHere then
+    -- The ground recovery is driven by the explorer's tick: with the explorer off it would hold every
+    -- attack and never end (S._armRecoverHold). The room is ours to heal in by hand; said.
+    if ladderLive() then
+      sw._recoverHere("kite: " .. tostring(why))
+    else
+      echo("<grey>no recovery loop runs with the explorer off -- healing here; the basher stays as it is.")
+      decide("hold", "no ground recovery: the explorer is off (heal here)")
+    end
+  end
   return true
 end
 
 -- ---------------------------------------------------------------------------
 -- The move. One queue entry (S._queueMove), the verb the swarm uses (S.moveVerb: leap, or tumble on
 -- ice or a bad leg, mountjump mounted), the explorer armed for K.MOVE_MAX so it neither navigates
--- nor times out first, the swarm's move watch to re-send a lost one, and the dispatcher held.
+-- nor times out first (only while the explorer runs: with it off nothing would clear its `moving`
+-- flag, and its timeout would call the swarm's move-failed handler), the swarm's move watch to
+-- re-send a lost one, and the dispatcher held.
+-- THE TUMBLE (2026-11-30; the maintainer: "Hit and Run using tumbling, flying, reflections, etc"):
+-- a re-send of a lost step is a TUMBLE (`verb` "tumble"). The leap goes at once, so it stays first;
+-- a leap that did not start once we could move (refused, eaten) is retried as the tumble, which needs
+-- no legs (ABADMIN Tumbling 1393, "Requires legs: 0") and goes from the saddle (v4.7.346). It takes
+-- about 4 s between "You begin to tumble" and "You tumble out of the room." (S.moveLocked holds every
+-- other move meanwhile; the swarm's TUMBLE_CONFIRM re-sends a tumble that never lands). Without the
+-- Roll Hide boon it sheds no pursuer; the kite wants distance and time, and a follower is hit there.
 -- ---------------------------------------------------------------------------
-local function queueStep(dir)
+local function queueStep(dir, verb)
   local sw = S()
-  local verb = sw.moveVerb(dir)
+  verb = verb or sw.moveVerb(dir)
   ataxiaTemp.magiKiteHold = now()
   sw._queueMove({ "stand", verb .. " " .. dir })
   sw._noteTumbleSent(verb .. " " .. dir)
@@ -448,12 +544,17 @@ local function go(dir, phase, why)
   local k = st()
   local sw = S()
   local from = cur()
-  if M._tacticalArm then M._tacticalArm(dir, K.MOVE_MAX) end
+  if M._tacticalArm and ladderLive() then M._tacticalArm(dir, K.MOVE_MAX) end
   -- The cast's round is spent; whatever the basher queued behind it would take the equilibrium the
   -- step waits for. Never in lava (the lava escape lives in the queue).
   if not (M.roomLava and M.roomLava()) then send("cq all") end
   local verb = queueStep(dir)
-  sw._watchMove(dir, function() if st() then queueStep(dir) end end)
+  sw._watchMove(dir, function()
+    if not st() then return end
+    local v = queueStep(dir, "tumble")
+    echo("<indian_red>the " .. verb .. " did not start<reset> -- <cyan>" .. v .. " " .. dir .. "<reset> instead.")
+    decide("tumble " .. tostring(dir), "the " .. verb .. " " .. tostring(dir) .. " did not start once we could move: tumbling")
+  end)
   k.phase, k.phaseAt, k.dir, k.from = phase, now(), dir, from
   echo(why .. " -> <cyan>" .. verb .. " " .. dir .. "<reset>.")
 end
@@ -562,6 +663,31 @@ function K.onCast(kind)
   return true
 end
 
+-- LEAVE NOW, NO CAST (2026-11-30). The same way out as the cast line's (K.onCast): the fly where the
+-- sky is open, else the step to a cleared room next door; but nothing is hit first. Used when one more
+-- blow is too many (the reflection stand's hand-off, a lethal hit in the cast phase with no ladder to
+-- leave instead) and by a kite started for a danger. The move is queued after `cq all` and the
+-- dispatcher is held (ataxiaTemp.magiKiteHold), so no attack round deletes it; it goes when balance
+-- and equilibrium are back. True when a way out is queued; otherwise the kite stops (said) and false.
+function K.leaveNow(k, why)
+  k = k or st()
+  if not k then return false, "no kite" end
+  local nofly = K.flyWhyNot(k)
+  if not nofly then
+    decide("fly", tostring(why) .. ": outdoors, flight is possible")
+    flyUp(tostring(why) .. " -- flying up")
+    return true
+  end
+  local dir, dwhy = K.outDir()
+  if not dir then
+    K.stop(tostring(dwhy or "no exit") .. noFlyNote(nofly) .. " -- cannot leave (" .. tostring(why) .. ")", { cool = true })
+    return false, (dwhy or "no exit") .. noFlyNote(nofly)
+  end
+  decide("step " .. tostring(dir), tostring(why) .. ": a cleared room next door", { skip = { { "fly", nofly } } })
+  go(dir, "out", tostring(why) .. " -- stepping out" .. noFlyNote(nofly))
+  return true
+end
+
 -- Is the move we queued lost? The swarm's watch says so, or K.MOVE_MAX passed.
 local function moveLost(k)
   local sw = S()
@@ -613,8 +739,9 @@ function K.step(hp)
   local sw = S()
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then K.stop("left the tower"); return false end
   if not isMagi() then K.stop("not a Magi any more"); return false end
-  if not (sw and sw._enabled and sw._enabled()) then
-    K.stop((sw and sw._enabledWhyNot and sw._enabledWhyNot()) or "swarm tactics are off"); return false
+  do
+    local okM, mwhy = K.movable()
+    if not okM then K.stop(mwhy or "swarm tactics are off"); return false end
   end
   if sw.moveLocked and sw.moveLocked() then return true end -- a tumble of ours is landing
   local here, t = cur(), now()
@@ -638,8 +765,13 @@ function K.step(hp)
     local lethal, lwhy = false, nil
     if sw._lethalHit then lethal, lwhy = sw._lethalHit() end
     if lethal then
-      K.stop("LETHAL: " .. tostring(lwhy) .. " -- the ladder leaves now", { cool = true })
-      return false
+      if ladderLive() then
+        K.stop("LETHAL: " .. tostring(lwhy) .. " -- the ladder leaves now", { cool = true })
+        return false
+      end
+      -- No ladder (the explorer is off, 2026-11-30): the kite leaves itself, before any hit.
+      local leftOk = K.leaveNow(k, "LETHAL: " .. tostring(lwhy) .. " -- no cast, leaving now")
+      return leftOk and true or false
     end
     if settled and watchLapse(k) then return false end
     return true
@@ -695,8 +827,35 @@ function K.step(hp)
     end
     local ok, why = K.healthPermits()
     if not ok then
-      K.stop("going back in is not safe: " .. tostring(why), { recover = true })
-      return false
+      if ladderLive() then
+        K.stop("going back in is not safe: " .. tostring(why), { recover = true })
+        return false
+      end
+      -- No recovery loop runs with the explorer off: wait here, in a room without a denizen, until
+      -- going back is safe (health climbs; a hit leaves the 30 s window).
+      if k.waitSaid ~= why:gsub("%d", "") then
+        k.waitSaid = why:gsub("%d", "")
+        echo("<grey>waiting here<reset> -- going back in is not safe: " .. tostring(why) .. ".")
+        decide("hold", "not going back in: " .. tostring(why) .. " (the explorer is off: no recovery, waiting here)")
+      end
+      return true
+    end
+    -- ONE BLOW IN THERE MUST NOT LEAVE THE NEXT ONE LETHAL (2026-11-30). Going back in costs the hit's
+    -- equilibrium and the step out; a blow in that time must leave us able to take another. Wait here
+    -- (an empty room) until then: SSC heals, and an old hit leaves the window.
+    if ataxiaBasher_blowMargin then
+      local m, big, hpv = ataxiaBasher_blowMargin(K.HIT_MEMORY, true)
+      if m == "exposed" then
+        local key = "exposed"
+        if k.waitSaid ~= key then
+          k.waitSaid = key
+          echo("<grey>waiting here<reset> -- one hit in there took " .. tostring(big) .. " and we have " .. tostring(hpv)
+            .. ": a blow in there would leave the next one lethal.")
+          decide("hold", "not going back in yet: one hit took " .. tostring(big) .. ", we have " .. tostring(hpv)
+            .. " (two of them would kill)")
+        end
+        return true
+      end
     end
     -- "Come back when eq is up" (user): the step is queued only once balance and equilibrium are
     -- back and nothing binds us (S._moveAble, what the free queue waits for), so it never sits in
@@ -810,8 +969,17 @@ function K.step(hp)
     end
     local safe, swhy = K.healthPermits()
     if not safe then
-      K.stop("landing is not safe: " .. tostring(swhy), { hover = true })
-      return false
+      if ladderLive() then
+        K.stop("landing is not safe: " .. tostring(swhy), { hover = true })
+        return false
+      end
+      -- No hover runs with the explorer off: stay up (ground denizens cannot reach us) until it is.
+      if k.waitSaid ~= "land" then
+        k.waitSaid = "land"
+        echo("<grey>staying up<reset> -- landing is not safe: " .. tostring(swhy) .. " (no hover runs with the explorer off).")
+        decide("hold", "not landing: " .. tostring(swhy) .. " (the explorer is off: no hover, staying up)")
+      end
+      return true
     end
     return landNow(k, "balance and equilibrium back, " .. tostring(rwhy))
   end

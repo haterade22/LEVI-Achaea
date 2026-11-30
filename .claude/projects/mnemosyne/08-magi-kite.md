@@ -3,7 +3,7 @@
 > Decision log (v4.7.535): the kite records its start, stop, holds and the step-or-fly choice through `ataxia_decision("kite", ...)` (`018_Magi_Kite.lua:132`); read them with `why kite` or the "Why" tab: `.claude/projects/decision-log/README.md`.
 
 Code: `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/018_Magi_Kite.lua` (`ataxia.mnemosyne.magiKite`, `K` below).
-Test: `src_new/tests/test_magi_tower_kite.lua`. The class page: `.claude/classes/magi.md`, PvE item 2e.
+Tests: `src_new/tests/test_magi_tower_kite.lua`; the explorer off, the tumble and the reflection's hand-off: `src_new/tests/test_tsoldasi_death_2026_11_30.lua`. The class page: `.claude/classes/magi.md`, PvE item 2e.
 
 ## The rule
 
@@ -13,7 +13,8 @@ Test: `src_new/tests/test_magi_tower_kite.lua`. The class page: `.claude/classes
 - **Outdoors it flies** (v4.7.531): "both flying and moving rooms should hit and run. Fly, sip health, eat cure, land, hit, fly, sip, land, etc" (user, 2026-11-27). When the sky is open the out is a FLY in the same room, not a step; indoors, or when flight is refused, the step out below, unchanged.
 - **Danger** is the escape line the tower retreat already uses: `escapeAt` (`mnem swarm escapeat`, default 35%), health minus the numbness debt.
 - **The hit**: "stormhammer only for denizens 3 plus, not 1 or 2. Staffcast is better usage there." (user, 2026-11-27). At 3+ non-own denizens with 1200 mana above the `manause` floor: `cast stormhammer at A and B and C`. Otherwise `staff cast horripilation at <target>` (the round's normal last branch). `ataxiaBasher_magiKiteHit`, `basher/002:2600`.
-- **Who**: a Magi (gmcp class) in the tower (`ataxiaBasher.inMnemosyne`), with the swarm able to move (`S._enabled`: explorer, basher, manual movement). `mnem swarm magikite on|off` (saved `swarm.magiKite`, on by default).
+- **Who**: a Magi (gmcp class) in the tower (`ataxiaBasher.inMnemosyne`), with the kite able to move (`K.movable`, `018`: swarm tactics on, the basher on, manual movement). **The explorer is not needed** since 2026-11-30 (below). `mnem swarm magikite on|off` (saved `swarm.magiKite`, on by default).
+- **Started by a danger** (2026-11-30): besides the health line, the reflection stand's hand-off (`K.handOff`: no reflection stands and one more blow is too many) and the danger level's "the swarm cannot leave" (the disengage refused, `basher/001`) start a kite at any health, with that danger as its cause (`K.wanted(hp, cause)`). Its first move is the way out, with no cast (`K.leaveNow`).
 
 ## The cycle
 
@@ -60,6 +61,42 @@ At each cast line `K.onCast` (`018`:491) picks the out: **the fly** when `K.flyW
 
 **The end**: in the cast phase, `S._mayReturn()`: `returnAt` (85%) and cured. That is the bar the U-turn rule and the ground recovery use for going back into a room we fled, and the kite goes back into its fight room every cycle, so it reuses the one definition rather than a second opinion ("Nothing followed is not we are ready", `.claude/AGENTS.md`). The band 35% to 85% is the hysteresis: the kite does not restart and stop on every heal.
 
+## The explorer off (2026-11-30)
+
+The Tsol'dasi death (`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`): bashing by hand in the tower, the explorer off, one mystic at 40% a blow. The kite refused with "not kiting: the explorer is off" (decision row 5930), the disengage with "cannot leave this room -- the explorer is off", and the ladder attacked from 39% to 13%. What the kite takes from where, now:
+
+| Need | From | With the explorer off |
+|---|---|---|
+| The room graph, a cleared room next door (`K.outDir`, `S._exitRank` 1: visited, not just fled) | the ripple map (`mnemosyne/005`, its own `gmcp.Room.Info` handler) | kept: the map records every room we walk, explorer or not. `S._backDir` reads the explorer's last walked edge and is usually nil; the sorted exits decide |
+| The way back (the opposite of the step out, `k.dir`) | the kite's own state | unchanged |
+| A driver for `K.step` | `S.onVitals`, `S.onTick` (the explorer's tick), the kite's own `K.TICK` clock, and since 2026-11-30 the danger level (`K.owns` takes a look) | `S.onVitals` drives a running kite even when the swarm is off (`009`), plus the clock and the danger level |
+| The explorer's move arm (`M._tacticalArm`) | `mnemosyne/008` | not armed: nothing would clear `moving`, and its timeout calls `S.onMoveFailed` |
+| The move, the move watch, the verbs, the flight evidence, the tumble lock | `009` (`S._queueMove`, `S._watchMove`, `S.moveVerb`, `S._gmcpFlying`, `S.moveLocked`) | none needs the explorer |
+| The ladder (a lethal hit in the cast phase), the ground recovery (`S._recoverHere`), the hover (`S._convertToHover`) | `009`, driven by the explorer's tick | **cannot act**, so the kite hands them nothing: a lethal hit in the cast phase -> leave now, no cast; going back in not safe -> wait next door (said once); landing not safe -> stay up (said once); a stop that would recover -> "no recovery loop runs with the explorer off" |
+| The panic tumble (Roll Hide / Terror) | `009`, explorer-driven | the kite does not defer to it (`K.wanted` refuses for a shedding boon only while the ladder is live) |
+
+**The tumble** (the maintainer: "Hit and Run using tumbling, flying, reflections, etc"). The step out's verb is still `S.moveVerb` (leap; tumble on ice or a bad leg; mountjump mounted), because the leap is instant and a tumble takes about 4 s between "You begin to tumble agilely to the <dir>." and "You tumble out of the room." (`009`, the movement lock). A leap that has not started once we could move (the swarm's move watch, `S.MOVE_LOST_AFTER` 1 s) is re-sent as `stand/tumble <dir>`: the tumble needs no legs (ABADMIN Tumbling 1393, "Requires legs: 0") and goes from the saddle (v4.7.346). While it is in flight `S.moveLocked` holds every other move and `K.step` waits; `S._tumbleRetry` re-sends a cancelled tumble. Without Roll Hide a tumble sheds no pursuer; a follower is hit in the next room, as before.
+
+## The reflection and the kite (2026-11-30)
+
+One owner of the room at a time: the reflection stand (`basher/017`) in the fight room while it can work alone, the kite once one more blow is too many. The margin is `ataxiaBasher_blowMargin` (`basher/001`): `lethal` (the biggest attack here in 30 s >= our health), `exposed` (two of them >= our health). YOUR choice (the agent's, 2026-11-30): the kite's hit does not run under a reflection. A reflection costs 2.34 s (OURS) in the fight room before the hit, and the kite's hit is followed by leaving, so it is exposed to at most one blow; coming back in is gated on that one blow not leaving the next one lethal.
+
+| Where | State | Margin | What happens | Next |
+|---|---|---|---|---|
+| fight room, stand | no reflection (`cast`) | none | `cast reflection at me` alone | `up` on the cast line |
+| fight room, stand | no reflection | exposed / lethal | the kite takes the room if it can (`K.handOff`): step out or fly, no hit. Else `lethal`: the flee (outside) or the swarm's retreat when it can act. Else the reflection | kite `out`/`up`, or `up` |
+| fight room, stand | reflection up (`up`) | any | hold; SSC heals. With a margin the 8 s limit does not end the hold | `hit` when a blow takes it |
+| fight room, stand | reflection taken (`hit`) | none | one attack (the class round), then `cast` | `cast` |
+| fight room, stand | reflection taken | exposed / lethal | as the second row: the kite leaves, or RECAST, NO ATTACK | kite `out`/`up`, or `cast` |
+| fight room, stand | health at the floor (15%) | any | the kite, the flee, the swarm's retreat or the last stand, if one can act; else the stand holds ("nothing else can act") | that path, or the stand |
+| fight room, kite `cast` | — | none / exposed | the kite's hit; the step out (or fly) on the cast line | `out` / `up` |
+| fight room, kite `cast` | — | lethal | the ladder live: stop, the ladder leaves (as before). The explorer off: leave now, no cast | `out` / `up` |
+| next room, kite `away` | — | lethal or dying fast | the ladder live: stop, ground recovery (as before). The explorer off: wait here | `away` |
+| next room, kite `away` | — | exposed | wait here (an empty room; SSC heals; the hit leaves the 30 s window) | `away` |
+| next room, kite `away` | — | none | step back when balance and equilibrium are up | `back` |
+| in the air, kite `air` | — | landing not safe | the ladder live: the hover takes the flight. The explorer off: stay up | `air` |
+| any, the kite cannot act (no cleared room, no flight) | — | — | the stand's rows above (reflection, then the floor's last stand); the reason ("not kiting: ...") is a `kite hold` row and joins the danger line "no kite: <why>" | — |
+
 ## Where it meets the swarm (mnemosyne/009)
 
 The hooks: `S.onVitals` (`009`:3087 runs an active kite each prompt, after the tincture and Seclusion; `009`:3132 starts one at the escape point, health only, not on the damage-rate alarm alone), `S.onTick` (`009`:2471 the kite owns the tick; `009`:2671 starts one before the low-HP ladder), `S.reset` (`009`:3396, every swarm teardown stops it), and the basher's danger level (`basher/001`:656: while the kite owns the room it answers `attack`, so neither the disengage nor the last stand runs).
@@ -70,20 +107,20 @@ The hooks: `S.onVitals` (`009`:3087 runs an active kite each prompt, after the t
 | The U-turn rule (85% and cured to go back) | Replaced: the return is the cycle. Its safety part stays as `K.healthPermits`: not dying fast (`S._dyingFast`: the damage watchdog, since 2026-11-30 also within `swarm.dyingFastMemory` 8 s of its last DYING FAST, or raw health at `panicHp` 3000), and no single attack of the last 30 s as big as our health (`ataxiaBasher_biggestHitHere(30, true)`, any room). Not safe: the kite stops and `S._recoverHere` heals here. |
 | Pursuit (`S._pursued`) | No start while a retreat was followed. In the kite, followers are hit in the new room the same way (user); after 2 followed steps in a row the kite stops, stamps `S.pursuedAt`, and we fight there. |
 | Prey | No start (`S._preyTracks`). |
-| Roll Hide / Terror of the Skies | No start: leaving ends the fight there, so the panic tumble and the ladder own it. |
+| Roll Hide / Terror of the Skies | No start while the ladder is live (the explorer on): leaving ends the fight there, so the panic tumble and the ladder own it. With the explorer off neither runs, so the kite starts (2026-11-30). |
 | The equilibrium predicate (2026-11-30) | While the kite runs, `ataxia_escapeOwnsEq` does not answer `dying` or `panic` (the kite owns its own casts and moves); escape mode, a tumble, a queued retreat or a queued last-stand shield still own the equilibrium. The kite's Hot Springs casts go through the helper, which asks it. `07-explorer.md`, "An escape waits for the equilibrium". |
-| Lethal hit (v4.7.514) | No start, and a running cast phase stops: the ladder leaves now, with its lethal exemption, instead of standing for a cast. |
+| Lethal hit (v4.7.514) | While the ladder is live (the explorer on): no start, and a running cast phase stops: the ladder leaves now, with its lethal exemption, instead of standing for a cast. With the explorer off, or with a cause (2026-11-30): the kite starts or runs, and leaves first with no cast. |
 | Reckless reveal, both arms out | Not read: those lift the spent retreat, which the kite never reads. Stormhammer and the staffcast show "Requires arms: 0" (ABADMIN 741; an ABADMIN flag is data, not proof of enforcement). |
 | Broken legs, prone, ice, mounted | `S.moveVerb` picks the verb (tumble on a bad leg or ice, mountjump mounted, else leap); `stand` leads the queue entry. A tumble in flight is waited on (`S.moveLocked`). |
 | The last stand | No start while one holds. While the kite owns the room the danger level does not reach it. When the kite stops, it is there again. |
 | Shield-safe stand (v4.7.519) | Ahead of the kite in `onVitals` and in the danger level. |
-| Magi reflection stand (basher/017) | Ahead of the kite in `onVitals`, `onTick` and the danger level, with 1 denizen (`bash reflect max`): reflection, hold, one attack, again. It does not start while a kite runs, and when it yields (floor, lethal hit, no reflection rising) the kite and the ladder decide on the same prompt. `.claude/classes/magi.md`, "The reflection stand". |
+| Magi reflection stand (basher/017) | Ahead of the kite in `onVitals`, `onTick` and the danger level, with 1 denizen (`bash reflect max`): reflection, hold, one attack, again. It does not start while a kite runs. Since 2026-11-30 it hands the room to the kite when one more blow is too many (`K.handOff`, the state table above), and it yields (floor, a lethal hit) only to a path that can act. `.claude/classes/magi.md`, "The reflection stand". |
 | Lava | No start; the lava escape owns the queue, and the kite never sends `cq all` in lava. |
 | No path, a refused or lost move | `K.outDir` takes only a CLEARED room next door (`S._exitRank` 1; the walked back edge first, then sorted exits; never lava or our own icewall). None: no start, or a stop at the cast line. A step not landed by `K.MOVE_MAX`, or that the move watch calls lost: stop. |
 | The hover (outdoors) | The kite flies instead (v4.7.531, the user's "fly, sip health, eat cure, land"): its start sits before the ladder in both paths, so outdoors a Magi casts, flies, heals one sip and one eat, lands and casts again, where the hover would stay up holding every attack until 95% and cured. The hover stays the fallback: when landing is not safe, or the kite cannot land, it takes the flight. |
 
-Every stop echoes `MAGI KITE ends -- <why>`. A failure stop (no exit, a lost step, the lapse, a lethal hit, followed) leaves the room to the ladder for `K.COOL` 10 s (followed: `S.PURSUIT_MEMORY` 45 s). A start that is refused for a reason that is news says `not kiting: <why>` (throttled 5 s); the context gates (another class, outside the tower, above the line) are kept in `ataxiaTemp.magiKiteWhyNot` and shown by `mnem swarm magikite`.
+Every stop echoes `MAGI KITE ends -- <why>`. A failure stop (no exit, a lost step, the lapse, a lethal hit, followed) leaves the room to the ladder for `K.COOL` 10 s (followed: `S.PURSUIT_MEMORY` 45 s). A stop that would hand us to the ground recovery says instead, with the explorer off, "no recovery loop runs with the explorer off" and we heal where we stand (2026-11-30). A start that is refused for a reason that is news says `not kiting: <why>` (throttled 5 s); the context gates (another class, outside the tower, above the line) are kept in `ataxiaTemp.magiKiteWhyNot` and shown by `mnem swarm magikite`.
 
 ## Not covered
 
-The live game. Both cast lines with denizens. A bloodboil while flying (not captured whether a cast works up there). Whether a leap costs balance (the kite uses the swarm's verb). The fly out in the live game: the ring's fly cost, LAND's cost and refusal lines, whether a ground denizen's ranged attack reaches us in the air, and whether Char.Items re-pushes inside `K.SETTLE` after a landing (the hover relies on the same). Dementia: the rooms are the map's keys, as in the swarm, and the lethal check reads any room.
+The live game, and in it the whole of the explorer-off path (2026-11-30): the tumble re-send, the hand-off from the reflection stand, and whether a mystic-class denizen follows a step out. Whether a reflection survives a step out and back (not captured). Both cast lines with denizens. A bloodboil while flying (not captured whether a cast works up there). Whether a leap costs balance (the kite uses the swarm's verb). The fly out in the live game: the ring's fly cost, LAND's cost and refusal lines, whether a ground denizen's ranged attack reaches us in the air, and whether Char.Items re-pushes inside `K.SETTLE` after a landing (the hover relies on the same). Dementia: the rooms are the map's keys, as in the swarm, and the lethal check reads any room.

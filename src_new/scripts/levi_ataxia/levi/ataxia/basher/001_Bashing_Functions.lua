@@ -734,7 +734,8 @@ function ataxiaBasher_dangerLevel()
 
   -- THE MAGI REFLECTION STAND (basher/017, user 2026-11-28): one denizen hitting too hard -> cast
   -- reflection at me and heal, ahead of the flee, the swarm's disengage and the kite. It yields on
-  -- its own (floor, lethal hit, no reflection rising) and then this function runs on as before.
+  -- its own (floor, a lethal hit) only to a path that can act (2026-11-30), or hands the room to the
+  -- Magi kite when one more blow is too many, and then this function runs on as before.
   if ataxiaBasher_magiReflectHolds then
     local okR, holds = pcall(ataxiaBasher_magiReflectHolds, hpp)
     if okR and holds then return "attack", "the Magi reflection stand holds the room" end
@@ -758,7 +759,12 @@ function ataxiaBasher_dangerLevel()
     local K = ataxia.mnemosyne and ataxia.mnemosyne.magiKite
     if K and K.owns then
       local okK, owns = pcall(K.owns, hpp)
-      if okK and owns then return "attack", "the Magi kite owns the round" end
+      if okK and owns then
+        -- K.owns takes the kite's look first: a move it queued just now must not meet an attack's
+        -- `queue addclearfull` on this very round (2026-11-30).
+        if ataxiaTemp.magiKiteHold then return "wait", "the Magi kite's move waits in the queue" end
+        return "attack", "the Magi kite owns the round"
+      end
     end
     local fleePct = ataxiaBasher.fleeThresholdPct or 25
     local spiking = ataxiaBasher_isDamageRateExtreme()
@@ -795,11 +801,31 @@ function ataxiaBasher_dangerLevel()
         -- SAY WHY (v4.7.513, "Silent gates"). The Seasone death (2026-11-23) printed "no way out"
         -- while the real reason was "the explorer is off". Throttled: this runs on every attack.
         noWay = why or "the swarm refused with no reason"
+        -- THE KITE BEFORE "CANNOT LEAVE" (2026-11-30, the Tsol'dasi death). The disengage refused
+        -- (there: "the explorer is off") and the round went to 11 staffcasts from 39% to 13%. A Magi
+        -- kite needs no explorer: this danger stands in for its health line, and if it can act it owns
+        -- the round. When it cannot, its reason joins the line (only a reason that is news: not
+        -- "not a Magi").
+        local kiteNote = ""
+        if K and K.tryStart then
+          local okT, started = pcall(K.tryStart, hpp, cause .. ", and the swarm cannot leave (" .. noWay .. ")")
+          if okT and started then
+            if ataxiaTemp.magiKiteHold then
+              return "wait", whyText("the Magi kite leaves first: %s and the swarm cannot leave (%s)", cause, noWay)
+            end
+            return "attack", whyText("the Magi kite owns the round: %s and the swarm cannot leave (%s)", cause, noWay)
+          end
+          local kw = ataxiaTemp.magiKiteWhyNot
+          local cls = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class
+          if kw and type(cls) == "string" and cls:lower():find("magi", 1, true) == 1 then
+            kiteNote = "; no kite: " .. tostring(kw)
+          end
+        end
         local nowT = (getEpoch and getEpoch()) or 0
         if noWay ~= ataxiaTemp.disengageNoWhy
             or (nowT - (tonumber(ataxiaTemp.disengageNoAt) or 0)) >= 5 then
           ataxiaTemp.disengageNoWhy, ataxiaTemp.disengageNoAt = noWay, nowT
-          ataxiaEcho("DANGER: cannot leave this room -- " .. noWay .. "." .. debtNote)
+          ataxiaEcho("DANGER: cannot leave this room -- " .. noWay .. kiteNote .. "." .. debtNote)
         end
       end
       attackWhy = whyText("a no-flee area, %s, and no way out (%s): fighting on",
@@ -1599,6 +1625,27 @@ function ataxiaBasher_biggestHitHere(window, anyRoom)
   end
   if not best then return nil, "no hit in " .. (anyRoom and "any room" or "this room") .. " in " .. window .. "s" end
   return best, age
+end
+
+-- HOW CLOSE IS THE NEXT BLOW TO KILLING US? (2026-11-30, the Tsol'dasi death,
+-- kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt.) One reader for the Magi reflection stand
+-- (basher/017) and the Magi kite (mnemosyne/018). Returns the kind, the biggest hit, our health and
+-- its age:
+--   "lethal"   the biggest attack of the window is at least our health: the next one kills.
+--   "exposed"  two of them are at least our health: one blow taken now leaves the next one lethal.
+--              Why two: an attack under the reflection stand leaves the reflection down for the
+--              attack's equilibrium and the recast (1.56 s + 2.34 s OURS) and the mystic struck every
+--              2.5-3 s (OURS), so one blow lands unshielded; the one after it must not kill.
+--   nil        neither (or no hit recorded, or health unknown).
+-- Health is minus the numbness debt (ataxiaBasher_safeHp). `anyRoom` as ataxiaBasher_biggestHitHere.
+function ataxiaBasher_blowMargin(window, anyRoom)
+  local big, age = ataxiaBasher_biggestHitHere(tonumber(window) or 30, anyRoom)
+  if not big then return nil end
+  local hp = ataxiaBasher_safeHp()
+  if not hp or hp <= 0 then return nil end
+  if big >= hp then return "lethal", big, hp, age end
+  if big * 2 >= hp then return "exposed", big, hp, age end
+  return nil, big, hp, age
 end
 
 -- OUR WEAPON ATTACK IS REFUSED (v4.7.514). Trigger "Broken Arms" stamps ataxiaTemp.armsRefusedAt on

@@ -20,8 +20,11 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      setting), health <= 50% or the rate alarm -> "attack"; the round is
      the reflection, or nothing while one stands, or one attack after a
      blow took it (with the Hot Springs boon the hold casts bloodboil:
-     ../../classes/magi.md, "The Hot Springs heal"). Yields (floor 15%,
-     lethal hit, no reflection rising)
+     ../../classes/magi.md, "The Hot Springs heal"). One more blow too
+     many (ataxiaBasher_blowMargin, 2026-11-30): the kite takes the room
+     if it can, else RECAST, NO ATTACK. Yields (floor 15%, a lethal hit,
+     no reflection rising) only to a path that can act (see "The
+     reflection stand yields only to a path that can act" below)
      to the steps below. A greater elemental here (name `greater %a+
      elemental`, table REFLECT_PASSERS) means no stand and no hold, and a
      running stand ends: its attacks pass a reflection (UNCONFIRMED why). See ../../classes/magi.md, "The reflection stand"
@@ -30,12 +33,16 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      │    → "attack" (the round is the kite's hit; its steps, and outdoors
      │    its fly and land (v4.7.531), hold the dispatcher by
      │    ataxiaTemp.magiKiteHold). See
-     │    ../mnemosyne/08-magi-kite.md
+     │    ../mnemosyne/08-magi-kite.md. The explorer is not needed
+     │    (2026-11-30); a kite holding a queued move answers "wait".
      ├─ PANIC FIRST (2026-11-30): at the panic floor or dying fast, a ready
      │    Roll Hide / Terror shed tumbles now (S.panicFirst) → "wait"
      ├─ hpp ≤ fleePct OR damage spike OR dying fast within the swarm's
      │    dyingFastMemory (2026-11-30):
      │    ├─ swarm.disengage() worked → "wait"  (spend the round LEAVING THE ROOM)
+     │    ├─ refused → a Magi kite with this danger as its cause (2026-11-30):
+     │    │    started → "wait" (its first move is the way out); not → its
+     │    │    reason joins "DANGER: cannot leave this room -- <why>; no kite: <why>"
      │    └─ refused (no route back)  → fall through: fighting in place is the answer
      ├─ LAST STAND (v4.7.486): critical + no retreat + no known
      │    shield-breaker or shield-pass here → "shield", attacks held until 70%
@@ -234,6 +241,41 @@ did start, `S._standOwnsMove()` (009:759) refuses the panic and every swarm move
 up (each opens with `cq all`). The losing path sends nothing.
 
 Tests: `src_new/tests/test_swarm_death_2026_11_30.lua`.
+
+### The reflection stand yields only to a path that can act (2026-11-30)
+
+The Tsol'dasi death (`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`; Leviticus, Magi, v4.7.541,
+the explorer off). One mystic hit for 3,400-3,900 an attack (about 40% of our ~9,400, OURS) every
+2.5-3 s. At 11:12:49.4 its blow fell on our reflection; the stand's rule "one attack, then another
+reflection" spent 1.56 s on a staffcast, and the next puff (3,911) landed before the recast (2.34 s,
+OURS). At 11:12:52.07 the stand's LETHAL check ENDED the stand, handing the room to "the flee, the
+ladder or the kite". All three were off: the flee does not run in the tower, and the disengage and
+the kite both refused with "the explorer is off". What was left was the attack: 11 staffcasts from
+39% to 13%, then a last stand whose shield never rose.
+
+The rule now (`basher/017`, the maintainer's decisions of 2026-11-30):
+
+| Case | Before | Now |
+|---|---|---|
+| Reflection gone, `ataxiaBasher_blowMargin` says `exposed` or `lethal` (two blows, or one, kill) | one attack, then the recast | the kite takes the room if it can (`K.handOff`: it leaves now, no hit); else, `lethal` only, the flee (outside) or the swarm's retreat (it can act); else RECAST, NO ATTACK |
+| Reflection up, no blow in 8 s (`REFLECT_HOLD_MAX`), with a margin | the attack anyway | still holding (said); the 30 s hit window or the heal ends it |
+| Health at the heal line (80%) with a margin | stand over, normal bashing | the stand goes on (said) |
+| Health at the floor (15%) | yield to whatever came next | yield to the kite, the flee, the swarm's retreat or the last stand when one can act; with none the stand holds ("nothing else can act") |
+| No stand yet, a margin above 50% | no stand | a stand starts (or the kite leaves first) |
+| No stand yet, LETHAL | "no stand: LETHAL" | the kite, then the flee or the swarm's retreat; with none, the stand starts |
+
+Why two blows (`exposed`): an attack leaves the reflection down for its equilibrium and the recast
+(1.56 s + 2.34 s, OURS) and the mystic struck every 2.5-3 s (OURS), so one blow lands unshielded and
+the one after it must not kill. At 11:12:49.4 we had 5,437 against a 3,865 attack: one blow did not
+kill, two did.
+
+The tower's escape steps and what each needs: the disengage and the panic tumble need the explorer
+(`S._enabled`); the last stand needs critical health, no shield-breaker and no open retreat
+(`ataxiaBasher_lastStandWanted`); the kite needs swarm tactics, the basher and manual movement, not
+the explorer (`K.movable`, `mnemosyne/018`). The kite's side of it, and the state table:
+`.claude/projects/mnemosyne/08-magi-kite.md`, "The reflection and the kite". Lesson:
+`.claude/AGENTS.md`, "A yield to a path that cannot act is an attack". Test:
+`src_new/tests/test_tsoldasi_death_2026_11_30.lua`.
 
 ### Shield-safe denizens (v4.7.519)
 

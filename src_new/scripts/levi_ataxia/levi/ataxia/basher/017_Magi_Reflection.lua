@@ -41,16 +41,33 @@ packageName: ''
             The attack went when our equilibrium is seen spent (gmcp Char.Vitals eq "0" after "1"),
             or after REFLECT_HIT_MAX seconds: back to cast.
 
+    ONE MORE BLOW IS TOO MANY (2026-11-30, the Tsol'dasi death, kb/raw/live/
+    tsoldasi_mystic_death_2026-11-30.txt; the maintainer: "Recast, no attack"). The reader is
+    ataxiaBasher_blowMargin (basher/001): "lethal" (the biggest attack here in 30 s >= our health) or
+    "exposed" (two of them >= our health: an attack leaves the reflection down for its equilibrium
+    and the recast, 1.56 + 2.34 s OURS, and the mystic struck every 2.5-3 s, OURS, so one blow lands
+    unshielded and the next must not kill). With a margin and no reflection standing:
+      1. the Magi kite takes the room if it can (in the tower, mnemosyne/018 K.handOff): it leaves
+         now, with no hit;
+      2. LETHAL only: the flee (outside the tower) or the swarm's retreat (it can act: the explorer
+         on, not bound, no retreat block) takes it, as before (a yield, REFLECT_COOL);
+      3. otherwise RECAST, NO ATTACK: the hit phase goes straight back to cast.
+    With a margin the "one attack" never goes: the 8 s hold (REFLECT_HOLD_MAX) keeps holding, and the
+    stand does not end at the heal line. The stand also STARTS on a margin, above `magiReflectAt`.
+
     WHEN (settings on the saved ataxiaBasher, `or` defaults, so no migration; `bash reflect`):
       start  a Magi, bashing, 1..`magiReflectMax` (1) non-own denizens here, health (minus the
              numbness debt) at or below `magiReflectAt` (50%), or the damage-rate alarm below
-             `magiReflectHeal`. Against several attackers one reflection per cast cannot keep up.
+             `magiReflectHeal`, or a margin (above). Against several attackers one reflection per
+             cast cannot keep up.
       while  the flee (outside the tower), the swarm ladder and the Magi kite (in the tower) do not run.
-      end    health back at `magiReflectHeal` (80%): normal bashing. No denizen left: done.
+      end    health back at `magiReflectHeal` (80%) with no margin: normal bashing. No denizen left: done.
       yield  (the flee / ladder / kite has the room for REFLECT_COOL seconds, the reason said): health
-             at or below `magiReflectFloor` (15%); a hit here in the last 30 s as big as our health
-             while no reflection stands (the lethal-hit rule of the kite); casting for REFLECT_CONFIRM
-             seconds and no reflection rose; mana below 50; more than `magiReflectMax` denizens.
+             at or below `magiReflectFloor` (15%), ONLY to a path that can act (the kite, the flee, the
+             swarm's retreat, the last stand); with none the stand holds and says so. A lethal hit
+             with no reflection standing, only to the flee or the swarm's retreat (above). Casting
+             for REFLECT_CONFIRM seconds and no reflection rose; mana below 50; more than
+             `magiReflectMax` denizens.
       never  a denizen whose name is in REFLECT_PASSERS (a greater elemental) is here: its attacks pass a
              reflection. No stand starts, no attack is held, a running stand ends. Captured: a greater
              earth elemental's attack hit us for 3226 with our reflection up (kb/raw/live/
@@ -165,21 +182,67 @@ local function standsUp(st)
   return gmcpUp()
 end
 
--- A hit here in the window at least our health, with no reflection to take the next one.
-local function lethal(st)
-  if standsUp(st) then return false end
-  if not ataxiaBasher_biggestHitHere then return false end
-  local big, age = ataxiaBasher_biggestHitHere(LETHAL_MEMORY)
-  if not big then return false end
-  local hp = (ataxiaBasher_safeHp and ataxiaBasher_safeHp()) or tonumber(ataxia.vitals and ataxia.vitals.hp)
-  if not hp or hp <= 0 or big < hp then return false end
-  return true, "one attack here took " .. big .. " (" .. string.format("%.0f", tonumber(age) or 0)
-    .. "s ago), we have " .. hp .. " and no reflection stands"
+-- How close the next blow here is to killing us (ataxiaBasher_blowMargin, basher/001): "lethal",
+-- "exposed" or nil, and the words.
+local function margin()
+  if not ataxiaBasher_blowMargin then return nil end
+  local kind, big, hp, age = ataxiaBasher_blowMargin(LETHAL_MEMORY)
+  if not kind then return nil end
+  local ago = " (" .. string.format("%.0f", tonumber(age) or 0) .. "s ago)"
+  if kind == "lethal" then
+    return kind, "one attack here took " .. big .. ago .. ", we have " .. hp
+  end
+  return kind, "one attack here took " .. big .. ago .. " and we have " .. hp
+    .. ": one more blow leaves the next one lethal"
 end
 
+local function kite() return ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite end
 local function kiteActive()
-  local K = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite
+  local K = kite()
   return K and K.active and K.active() or false
+end
+
+-- The kite takes the room (mnemosyne/018 K.handOff): it leaves now, with no hit. True when it did.
+local function handOff(hp, why)
+  local K = kite()
+  if not (K and K.handOff) then return false, "no kite loaded" end
+  local okH, took, kwhy = pcall(K.handOff, hp, "the reflection stand: " .. tostring(why))
+  if not okH then return false, tostring(took) end
+  return took and true or false, kwhy
+end
+
+-- A PATH THAT CAN ACT (2026-11-30). The stand hands the room on only to something that will do more
+-- than attack: the death of 2026-11-30 yielded to a flee and a kite that were both off, and the round
+-- that followed was 11 staffcasts. Outside a no-flee area the flee; in one, the swarm's retreat when
+-- it can move us (on, not bound, no retreat block), and at the floor the last stand when one would
+-- start. Returns the path's name, or nil and why none can.
+local function liveEscape(hpp, atFloor)
+  if not (ataxiaBasher_isNoFleeArea and ataxiaBasher_isNoFleeArea()) then return "the flee" end
+  local SW = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  local swarmNo
+  if not (SW and SW._enabled) then swarmNo = "no swarm tactics loaded"
+  elseif not SW._enabled() then swarmNo = (SW._enabledWhyNot and SW._enabledWhyNot()) or "swarm tactics are off"
+  elseif SW._bound and SW._bound() then swarmNo = "bound"
+  elseif SW._retreatBlock then
+    local okB, block = pcall(SW._retreatBlock)
+    swarmNo = okB and block or nil
+  end
+  if not swarmNo then return "the swarm's retreat" end
+  local why = "the swarm cannot leave: " .. tostring(swarmNo)
+  if atFloor then
+    if ataxiaBasher_lastStandWanted and ataxiaBasher_lastStandWanted(hpp) then return "the last stand" end
+    why = why .. "; no last stand"
+  end
+  return nil, why
+end
+
+-- The kite's move waits in the queue (mnemosyne/018 ataxiaTemp.magiKiteHold; the same 15 s backstop
+-- as the basher's attack hold): no round may go out now.
+local function kiteHolds()
+  local h = tonumber(ataxiaTemp and ataxiaTemp.magiKiteHold)
+  if not h then return false end
+  local age = now() - h
+  return age >= 0 and age < 15
 end
 
 local function toPhase(st, phase)
@@ -188,11 +251,18 @@ local function toPhase(st, phase)
   if phase == "hit" then st.sawEq = nil end
 end
 
--- The clock-driven steps: a hold with no blow on it, and the one attack having gone.
-local function advance(st)
+-- The clock-driven steps: a hold with no blow on it, and the one attack having gone. With a margin
+-- (`m`) the hold does not time out into an attack: the denizen hits the reflection, or health climbs
+-- past the margin, or the hit leaves the 30 s window.
+local function advance(st, m, mwhy)
   if st.phase == "up" and (now() - (tonumber(st.phaseAt) or now())) >= REFLECT_HOLD_MAX then
-    toPhase(st, "hit")
-    say("no blow on the reflection in " .. REFLECT_HOLD_MAX .. "s -- attacking anyway (our attack ends it).")
+    if m then
+      sayOnce("holdmargin", "no blow on the reflection in " .. REFLECT_HOLD_MAX .. "s, but " .. tostring(mwhy)
+        .. " -- still holding, no attack.")
+    else
+      toPhase(st, "hit")
+      say("no blow on the reflection in " .. REFLECT_HOLD_MAX .. "s -- attacking anyway (our attack ends it).")
+    end
   end
   if st.phase == "hit" then
     local eq = eqNow()
@@ -222,8 +292,9 @@ function ataxiaBasher_magiReflectStop(why, opts)
   if opts.cool then
     ataxiaTemp.magiReflectCoolUntil = now() + REFLECT_COOL
     ataxiaTemp.magiReflectCoolWhy = why
-    say("STAND ENDED: " .. tostring(why) .. ". The flee, the ladder or the kite decides now.")
-    decide("yield", tostring(why) .. "; the flee, the ladder or the kite decides for " .. REFLECT_COOL .. "s")
+    local to = opts.to or "the flee, the ladder or the kite"
+    say("STAND ENDED: " .. tostring(why) .. ". " .. to:sub(1, 1):upper() .. to:sub(2) .. " decides now.")
+    decide("yield", tostring(why) .. "; " .. to .. " decides for " .. REFLECT_COOL .. "s")
   else
     say("stand over: " .. tostring(why) .. ".")
     decide("stop", tostring(why))
@@ -258,7 +329,9 @@ function ataxiaBasher_magiReflectHolds(hpp)
     if st then ataxiaBasher_magiReflectStop("no denizen here") end
     return false, "no denizen here"
   end
+  local m, mwhy = margin()
   local low = hp <= c.at or (hp < c.heal and ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme())
+    or m ~= nil
   local passer = passerHere()
   if passer then
     local why = "a greater elemental is here: its attacks pass a reflection"
@@ -284,18 +357,55 @@ function ataxiaBasher_magiReflectHolds(hpp)
 
   if st then
     if hp >= c.heal then
-      ataxiaBasher_magiReflectStop("health back to " .. hp .. "% (heal line " .. c.heal .. "%), normal bashing")
-      return false, "healed"
+      if not m then
+        ataxiaBasher_magiReflectStop("health back to " .. hp .. "% (heal line " .. c.heal .. "%), normal bashing")
+        return false, "healed"
+      end
+      -- At the heal line a blow this big still leaves the next one lethal: the stand goes on (attacks
+      -- only once two blows no longer kill).
+      sayOnce("healmargin", "health " .. hp .. "% is at the heal line, but " .. mwhy .. " -- the stand goes on.")
     end
     if hp <= c.floor then
       local why = "health fell to " .. hp .. "% (floor " .. c.floor .. "%): the reflection is not outpacing it"
-      ataxiaBasher_magiReflectStop(why, { cool = true })
-      return false, why
+      -- THE FLOOR YIELDS ONLY TO A PATH THAT CAN ACT (2026-11-30). The kite first (it leaves now),
+      -- then the flee, the swarm's retreat or the last stand. With none, the stand holds: what the
+      -- yield used to hand the round to was an attack.
+      if not standsUp(st) then
+        local took = handOff(hp, why)
+        if took then
+          ataxiaBasher_magiReflectStop(why .. "; the kite takes the room")
+          return false, why .. "; the kite takes the room"
+        end
+      end
+      local to, nowhy = liveEscape(hp, true)
+      if to then
+        ataxiaBasher_magiReflectStop(why, { cool = true, to = to })
+        return false, why
+      end
+      sayOnce("floorhold", why .. ", and nothing else can act (" .. tostring(nowhy) .. ", no kite): the stand holds.")
+      decide("hold", why .. "; nothing else can act (" .. tostring(nowhy) .. "): the stand holds")
     end
-    local isLethal, lwhy = lethal(st)
-    if isLethal then
-      ataxiaBasher_magiReflectStop("LETHAL: " .. lwhy, { cool = true })
-      return false, "LETHAL: " .. lwhy
+    -- RECAST, NO ATTACK (2026-11-30). No reflection stands and one more blow is too many: the kite
+    -- leaves if it can; a lethal hit goes to the flee or the swarm's retreat when one can act (as
+    -- before v4.7.544); otherwise the "one attack" is not made and the reflection is cast again.
+    if m and not standsUp(st) then
+      local took = handOff(hp, mwhy)
+      if took then
+        ataxiaBasher_magiReflectStop((m == "lethal" and "LETHAL: " or "") .. mwhy .. "; the kite takes the room")
+        return false, "the kite takes the room"
+      end
+      if m == "lethal" then
+        local to = liveEscape(hp, false)
+        if to then
+          ataxiaBasher_magiReflectStop("LETHAL: " .. mwhy .. " and no reflection stands", { cool = true, to = to })
+          return false, "LETHAL: " .. mwhy
+        end
+      end
+      if st.phase == "hit" then
+        toPhase(st, "cast")
+        say("RECAST, NO ATTACK: " .. mwhy .. ".")
+        decide("recast", mwhy .. ": no attack, the reflection again")
+      end
     end
     local from = tonumber(st.castFrom)
     if st.phase == "cast" and from and (now() - from) >= REFLECT_CONFIRM then
@@ -308,7 +418,7 @@ function ataxiaBasher_magiReflectHolds(hpp)
       ataxiaBasher_magiReflectStop(why, { cool = true })
       return false, why
     end
-    advance(st)
+    advance(st, m, mwhy)
     local doing = (st.phase == "up" and "a reflection stands, attacks held")
       or (st.phase == "hit" and "the reflection took a blow, one attack")
       or "casting reflection"
@@ -324,17 +434,33 @@ function ataxiaBasher_magiReflectHolds(hpp)
     decide("hold", "no stand: " .. why)
     return false, why
   end
+  local up = gmcpUp()
+  -- No reflection between us and a blow that leaves the next one lethal: the kite leaves first if it
+  -- can (it needs no stand), 2026-11-30.
+  if m and not up then
+    local took = handOff(hp, mwhy)
+    if took then return false, "the kite takes the room: " .. mwhy end
+  end
   if hp <= c.floor then
     local why = "health " .. hp .. "% is at or below the floor " .. c.floor .. "%: too late to stand"
-    sayOnce("floor", "no stand: " .. why .. ".")
-    decide("hold", "no stand: " .. why)
-    return false, why
+    -- Too late only when something else can act (2026-11-30): otherwise the reflection is still
+    -- better than the attack that refusing it leaves.
+    local to, nowhy = liveEscape(hp, true)
+    if to then
+      sayOnce("floor", "no stand: " .. why .. "; " .. to .. " decides.")
+      decide("hold", "no stand: " .. why .. "; " .. to .. " decides")
+      return false, why
+    end
+    sayOnce("floorstand", "health " .. hp .. "% is at the floor " .. c.floor .. "%, but nothing else can act ("
+      .. tostring(nowhy) .. ", no kite): the reflection anyway.")
   end
-  local isLethal, lwhy = lethal(nil)
-  if isLethal then
-    sayOnce("lethal", "no stand: LETHAL: " .. lwhy .. ".")
-    decide("hold", "no stand: LETHAL: " .. lwhy)
-    return false, "LETHAL: " .. lwhy
+  if m == "lethal" and not up then
+    local to = liveEscape(hp, false)
+    if to then
+      sayOnce("lethal", "no stand: LETHAL: " .. mwhy .. " and no reflection stands; " .. to .. " decides.")
+      decide("hold", "no stand: LETHAL: " .. mwhy .. "; " .. to .. " decides")
+      return false, "LETHAL: " .. mwhy
+    end
   end
   if not gmcpUp() and mana() < REFLECT_MANA then
     local why = "mana " .. mana() .. " is below the " .. REFLECT_MANA .. " a reflection costs"
@@ -348,9 +474,20 @@ function ataxiaBasher_magiReflectHolds(hpp)
   say("STAND: health " .. hp .. "% with " .. n .. " denizen" .. (n == 1 and "" or "s")
     .. " here -- reflection at me, hold until it takes a blow, one attack, again; to " .. c.heal
     .. "% (floor " .. c.floor .. "%).")
-  decide("stand", "health " .. hp .. "% is at or under the line " .. c.at .. "% (or dropping fast) with " .. n
+  local cause = (hp <= c.at and ("health " .. hp .. "% is at or under the line " .. c.at .. "% (or dropping fast)"))
+    or (m and mwhy) or ("health " .. hp .. "% is at or under the line " .. c.at .. "% (or dropping fast)")
+  if m and hp > c.at then say("(" .. mwhy .. ": no attack until two blows no longer kill.)") end
+  decide("stand", cause .. " with " .. n
     .. " denizen(s) here: reflection, hold, one attack, again, to " .. c.heal .. "%")
   return true, "stand started"
+end
+
+-- The kite's move waits in the queue: no round at all (2026-11-30). A stand that handed the room to
+-- the kite inside ataxiaBasher_assembleAttack must not let the class round go out behind it: its
+-- `queue addclearfull` would delete the step the kite just queued.
+local function kiteMoveHeld()
+  if kiteHolds() then return "hold", "the Magi kite's move waits in the queue" end
+  return nil
 end
 
 -- The basher's round while a stand holds (basher/001 ataxiaBasher_assembleAttack). Returns
@@ -358,7 +495,7 @@ end
 -- out), or nil when no stand holds.
 local BLOCKS = { "paralysis", "entangled", "webbed", "transfixation", "impaled", "bound" }
 function ataxiaBasher_magiReflectRound()
-  if not ataxiaBasher_magiReflectHolds() then return nil end
+  if not ataxiaBasher_magiReflectHolds() then return kiteMoveHeld() end
   local st = ataxiaTemp.magiReflect
   if st.phase == "up" then return "hold", "a reflection stands: no attack until a blow takes it" end
   if st.phase == "hit" then return "attack", "the reflection took a blow" end

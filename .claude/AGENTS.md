@@ -1517,3 +1517,16 @@ echoes and writes a decision row. Before you add a sender of a spell, a cure or 
 `ataxia_escapeOwnsEq` and add the new sender to the table in
 `.claude/projects/basher/05-safety-systems.md`, "Nothing spends the equilibrium while an escape
 waits". Gate: `src_new/tests/test_swarm_death_2026_11_30.lua`.
+
+### A yield to a path that cannot act is an attack (2026-11-30)
+
+The Tsol'dasi death (`kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt`, Magi, the explorer off).
+The reflection stand saw a lethal hit and ENDED itself, handing the room to "the flee, the ladder or
+the kite". The flee does not run in the tower; the disengage and the kite both refused with "the
+explorer is off". Nobody took the room, so the class round attacked: 11 staffcasts from 39% to 13%,
+each one with the reflection down. **Rule:** a guard that yields, ends or hands off asks first
+whether the receiver can act NOW (`liveEscape` in `basher/017`; `K.movable`, `K.ladderLive` in
+`mnemosyne/018`; `S._enabled`, `S._retreatBlock`, `ataxiaBasher_lastStandWanted`). When none can, it
+keeps the room and says why ("nothing else can act"); a stand that stops must name who decides next.
+Check each receiver's own gates, not its name: a step that "exists" can still need the explorer.
+Gate: `src_new/tests/test_tsoldasi_death_2026_11_30.lua`.

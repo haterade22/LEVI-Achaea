@@ -3344,7 +3344,14 @@ function S._checkRighteousFire(hp)
 end
 
 function S.onVitals()
-  if not S._enabled() then return end
+  if not S._enabled() then
+    -- THE MAGI KITE RUNS WITHOUT THE EXPLORER (2026-11-30, mnemosyne/018 K.movable): nothing else in
+    -- this handler does, but a kite that is running takes its look on every prompt (its own K.TICK
+    -- clock is the other driver).
+    local K = M.magiKite
+    if K and K.active and K.active() then pcall(K.step, hppFresh()) end
+    return
+  end
   -- THE DYING-FAST MEMORY (2026-11-30): stamped on every prompt the watchdog fires, in every state,
   -- so a heal on the next prompt does not erase the intent to leave (S.dyingFastRecent).
   local extreme = (ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme()) and true or false
