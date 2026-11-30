@@ -556,8 +556,8 @@ Free-action abilities that can be prepended to the attack queue. Require specifi
 
 ### Implementation in buildRound() (`sendAttack` and the stormhammer both use it since v4.7.429)
 ```lua
--- Utility prefix is prepended BEFORE stand::wield::spell::assess
--- Example output: "queue addclearfull freestand arachnideye trample Targname::stand::wield staff shield::spell::assess Targname"
+-- Utility prefix is prepended BEFORE stand::wield left::wield right::spell::assess
+-- Example output: "queue addclearfull freestand arachnideye trample Targname::stand::wield left <staff>::wield right <shield>::spell::assess Targname"
 if magi.offense.config.useArachnideye and not haveAff("prone") then
   prefix = "arachnideye trample " .. target .. sep
 elseif magi.offense.config.useWebbomb and not haveAff("entangled") then
@@ -742,7 +742,7 @@ P1-P8 run before the mode branches, so they act in every mode: a change to P3, P
 ### sendAttack() Flow
 ```lua
 -- Output format:
--- queue addclearfull freestand [utility_prefix::]stand::wield staff shield::spell::assess target
+-- queue addclearfull freestand [utility_prefix::]stand::wield left <staff>::wield right <shield>::spell::assess target
 ```
 
 ### Backward Compatibility
@@ -877,6 +877,34 @@ Magi's Artificing fire summon shows in "Denizens Here" as **"a blazing ashbeast"
 - **Our own bloodboil**: the first-person cast line and the Miracle line are captured (2026-11-29); the heal line is inferred, not confirmed (a bloodboil whose heal does NOT trigger, within 30 s of the last, would show whether the line is absent). Then: does a bloodboil work while flying, does it end our reflection, does it drop our `touch shield` (see "The Hot Springs heal").
 
 ---
+
+## The wield rule (2026-11-30)
+
+The maintainer's rule, verbatim: "For magi we should always be wielding these two things / Wielded:
+Left hand: staff569815 a primordial staff / Right hand: shield45368 a Shield of Absorption / For every
+attack too!" Every Magi attack carries `wield left <staff>;wield right <shield>;` BEFORE the spell, in
+the same queued line (never a separate send: the next `queue addclearfull` would delete it). Ids:
+`magi.staff` (default `staff569815`) and `magi.shield` (default `shield45368`), set in
+`levi_scripts/mage/001_Resonance.lua`. The PvP round before 2026-11-30 sent `wield <staff> shield`
+(the item word "shield", no hand).
+
+- **Syntax is INFERRED**: `WIELD LEFT|RIGHT <item>`. No help file is captured; our own trigger
+  `leviticus/506_Staff_1.lua` already sends `wield left staff569815;wield right shield` and the Bard
+  code uses `wield left lyre`. UNVERIFIED in a live round with the two ids.
+- **Text**: `magi.wieldPrefix(sep)` (`levi_scripts/mage/004_Magi_Offense.lua`); the basher's helper is
+  `ataxiaBasher_magiWield(sp)` (`basher/002`), which calls it and has a fallback with the same defaults
+  when `magi` is nil.
+- **Sites that carry it**: `magi.offense.buildRound` (PvP, and the stormhammer 005 through it);
+  `ataxiaBasher_magiBashing` (basher/002), the ONE return point of every rung (erode, simultaneity,
+  hellfumes, quake, flood, kite hit, deepfreeze, elemental surge, both stormhammers, staffcast,
+  battlerage-only rounds, and the early bloodboil return), so `ataxiaBasher_magiKiteHit` is covered
+  through the round; the reflection stand's `cast reflection at me` (basher/001); the Hot Springs eq
+  cast `queue addclear eq <wield>cast bloodboil` (basher/001 `ataxiaBasher_magiHotSpringsCast`); the
+  aliases `tr` (transfix), `stc` (staffcast), the manual stormhammer alias and the all-class
+  Scytherus alias's Magi fallback.
+- **Not changed**: `deffing/002` `simultaneity` and `ataxia/003_Queueing_Related` `cast reflection at
+  me` (defence set-up sends, not attacks), `506_Staff_1.lua` (the fix-up reply to the staff refusal).
+- Test: `src_new/tests/test_magi_wield.lua`.
 
 ## Fighting Against This Class
 ```yaml

@@ -75,7 +75,7 @@ describe("Evocation of Earth: quake", function()
     expect(ataxiaBasher_magiQuake(";")).toBe("")
     world(2); mnemMasterOfFour = false
     expect(ataxiaBasher_magiQuake(";")).toBe("cast quake;")
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
   end)
   it("proc 10 s ago -> none; 31 s ago -> quake (clock is the PROC line, trigger 027)", function()
     world(2)
@@ -131,7 +131,7 @@ describe("Evocation of Water: flood (cast and proc lines INFERRED)", function()
     expect(flood()).toBe("")
     world(2); mnemEvocationWater = true; mnemEvocationEarth, mnemMasterOfFour = false, false
     expect(flood()).toBe("cast flood;")
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast flood")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast flood")
   end)
   it("the crowd line is ataxiaBasher.floodAt", function()
     world(2); mnemEvocationWater = true; ataxiaBasher.floodAt = 3
@@ -197,9 +197,9 @@ describe("Evocation of Water: flood (cast and proc lines INFERRED)", function()
   end)
   it("ladder: flood after quake is refused, before the kite and deepfreeze", function()
     world(3); mnemEvocationWater = true; mnemWintersHeart = true; mnemMasterOfFour = false
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
     ataxiaTemp.evocationEarthAt = clock
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast flood")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast flood")
     ataxiaTemp.evocationWaterAt = clock
     expect(has(ataxiaBasher_magiBashing(), "flood")).toBe(false)
     expect(has(ataxiaBasher_magiBashing(), "deepfreeze")).toBe(true)
@@ -224,7 +224,7 @@ describe("Master of Four: simultaneity", function()
     expect(ataxiaBasher_magiMasterOfFour(";")).toBe("")
     world(2)
     expect(ataxiaBasher_magiMasterOfFour(";")).toBe("simultaneity;")
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;simultaneity")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;simultaneity")
   end)
   it("cast 10 s ago -> none; 31 s ago -> yes (stamped by the real 012_Fortify)", function()
     world(2)
@@ -246,11 +246,11 @@ end)
 describe("order and 012_Fortify", function()
   it("all three ready: simultaneity, then hellfumes, then quake", function()
     world(3); mnemEvocationFire = true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;simultaneity")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;simultaneity")
     ataxiaTemp.simultaneityCastAt = clock
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast hellfumes")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast hellfumes")
     ataxiaTemp.evocationFireAt = clock
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
     ataxiaTemp.quakeCastAt = clock
     expect(has(ataxiaBasher_magiBashing(), "quake")).toBe(false)
   end)

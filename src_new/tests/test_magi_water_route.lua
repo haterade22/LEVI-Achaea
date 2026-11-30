@@ -129,7 +129,7 @@ local function round()
   sent = {}
   magi.offense.dispatch()
   local cmd = sent[#sent]
-  return cmd and cmd:match("shield::(.-)::assess") or cmd
+  return cmd and cmd:match("shield45368::(.-)::assess") or cmd
 end
 
 local function T(spell) return (spell:gsub("<T>", NAME)) end
@@ -141,7 +141,7 @@ describe("ww opener: magma, dehydrate, dehydrate, fulminate, keyed on the live s
   it("sends the cast the way every Magi round goes out (stand, staff, spell, assess)", function()
     world()
     magi.offense.dispatch()
-    expect(sent[#sent]).toBe("queue addclearfull freestand stand::wield staff569815 shield::cast magma at "
+    expect(sent[#sent]).toBe("queue addclearfull freestand stand::wield left staff569815::wield right shield45368::cast magma at "
       .. NAME .. "::assess " .. NAME)
   end)
 
@@ -530,7 +530,7 @@ local function press(body)
   sent = {}
   body()
   local cmd = sent[#sent]
-  return cmd and cmd:match("shield::(.-)::assess") or cmd
+  return cmd and cmd:match("shield45368::(.-)::assess") or cmd
 end
 
 describe("ww: sets waterroute and dispatches; a Magi only", function()
@@ -554,7 +554,7 @@ end)
 describe("vv is unchanged: water mode, the fire tree", function()
   -- Pinned from the code before v4.7.421 (the same states run through the same vv body): water 2,
   -- fire 3, earth 1, air 0 on a scalded target was a bombard, and still is, while ww fulminates.
-  local A = "queue addclearfull freestand stand::wield staff569815 shield::cast bombard at Xarthus::assess Xarthus"
+  local A = "queue addclearfull freestand stand::wield left staff569815::wield right shield45368::cast bombard at Xarthus::assess Xarthus"
 
   it("the pinned round, before and after a ww press", function()
     world({ mode = "fire", scalded = true, reso = { water = 2, fire = 3, earth = 1 } })

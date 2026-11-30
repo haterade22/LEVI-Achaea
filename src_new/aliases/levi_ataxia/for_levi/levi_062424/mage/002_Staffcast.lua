@@ -13,4 +13,5 @@ command: ''
 packageName: ''
 ]]--
 
-send("queue addclear freestand staffcast horripilation at " ..target)
+-- The Magi wield rule (magi.wieldPrefix, levi_scripts/mage/004_Magi_Offense).
+send("queue addclear freestand " .. (magi and magi.wieldPrefix and magi.wieldPrefix(ataxia.settings.separator) or "") .. "staffcast horripilation at " ..target)

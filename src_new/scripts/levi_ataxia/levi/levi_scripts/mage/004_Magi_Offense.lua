@@ -995,12 +995,26 @@ end
 -- Send Attack
 ----------------------------------------------------------------
 
+-- THE MAGI WIELD RULE (maintainer, 2026-11-30, verbatim): "For magi we should always be wielding
+-- these two things / Wielded: Left hand: staff569815 a primordial staff / Right hand: shield45368 a
+-- Shield of Absorption / For every attack too!"
+-- Returns the text that goes before every Magi attack in the same queued line:
+-- `wield left <staff><sep>wield right <shield><sep>`. The ids are magi.staff / magi.shield.
+-- INFERRED SYNTAX: `WIELD LEFT|RIGHT <item>` (memory and code use `wield left lyre`); no help file is
+-- captured. The basher's helper is ataxiaBasher_magiWield (basher/002), which calls this one.
+-- The ids default in 001_Resonance (magi.staff, magi.shield).
+function magi.wieldPrefix(sep)
+  sep = sep or (ataxia and ataxia.settings and ataxia.settings.separator) or ";"
+  local staff = magi.staff or "staff569815"
+  local shield = magi.shield or "shield45368"
+  return "wield left " .. staff .. sep .. "wield right " .. shield .. sep
+end
+
 -- The whole round around one spell: the utility prefix, stand, the staff and shield, the spell,
 -- then assess. sendAttack and the stormhammer (005 magi.storm.fire) both build it here, so a
 -- stormhammer round stands and wields like every other round (v4.7.429: it sent the bare cast).
 function magi.offense.buildRound(spell)
   local sep = ataxia.settings and ataxia.settings.separator or "::"
-  local staff = magi.staff or "staff569815"
   local prefix = ""
 
   -- Optional utility prefix (free actions, don't consume spell balance)
@@ -1010,8 +1024,9 @@ function magi.offense.buildRound(spell)
     prefix = "webbomb " .. target .. sep
   end
 
-  local cmd = prefix .. "stand" .. sep .. "wield " .. staff .. " shield"
-  return cmd .. sep .. spell .. sep .. "assess " .. target
+  -- The wield rule (magi.wieldPrefix above): staff in the left hand, shield in the right.
+  local cmd = prefix .. "stand" .. sep .. magi.wieldPrefix(sep)
+  return cmd .. spell .. sep .. "assess " .. target
 end
 
 function magi.offense.sendAttack(spell)

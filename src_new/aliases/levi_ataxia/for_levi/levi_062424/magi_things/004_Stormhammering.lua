@@ -47,9 +47,9 @@ else
     ataxia_boxEcho("secondary target missing for stormhammer", "gold")
   elseif not tertiary then
     ataxiaEcho("Queued stormhammer for "..target.." and "..secondary..".")
-    send("queue addclear free cast stormhammer at "..target.." and "..secondary,false)
+    send("queue addclear free "..(magi and magi.wieldPrefix and magi.wieldPrefix(ataxia.settings.separator) or "").."cast stormhammer at "..target.." and "..secondary,false)
   else
     ataxiaEcho("Queued stormhammer for "..target..", "..secondary.." and "..tertiary..".")
-    send("queue addclear free cast stormhammer at "..target.." and "..secondary.." and "..tertiary,false)
+    send("queue addclear free "..(magi and magi.wieldPrefix and magi.wieldPrefix(ataxia.settings.separator) or "").."cast stormhammer at "..target.." and "..secondary.." and "..tertiary,false)
   end 
 end

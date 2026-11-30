@@ -56,7 +56,7 @@ describe("tower stormhammer", function()
     expect(ataxiaBasher_magiTowerStormhammer(";")).toBe("")
     world(3); target = 103
     expect(ataxiaBasher_magiTowerStormhammer(";")).toBe("cast stormhammer at 103 and 101 and 102;")
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast stormhammer at 103 and 101 and 102")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast stormhammer at 103 and 101 and 102")
   end)
   it("4 denizens -> exactly 3 ids", function()
     world(4); target = 999
@@ -78,7 +78,7 @@ describe("tower stormhammer", function()
     ataxiaBasher.stormhammer = true
     ataxiaBasher_validTargets = function() return 3 end
     stormhammerTargets = { "1", "2", "3" }
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast stormhammer at 1 and 2 and 3")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast stormhammer at 1 and 2 and 3")
     ataxiaBasher_validTargets = function() return 0 end
   end)
   it("toggle off in the tower: it still casts", function()
@@ -106,17 +106,17 @@ describe("tower stormhammer", function()
   it("order (user, 2026-11-27): the boon abilities first -- deepfreeze, then elemental surge, then stormhammer", function()
     -- "elemental surge or any ability on cooldown should be used first and then stormhammer"
     world(3); magiKkractle, mnemWintersHeart = true, true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast deepfreeze")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast deepfreeze")
     world(3); magiKkractle = true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;elemental surge")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;elemental surge")
     world(3)
     expect(has(ataxiaBasher_magiBashing(), "cast stormhammer at")).toBe(true)
     world(2); magiKkractle = true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;elemental surge")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;elemental surge")
   end)
   it("a ready 30 s proc still comes before deepfreeze and surge", function()
     world(3); magiKkractle, mnemWintersHeart, mnemEvocationEarth = true, true, true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast quake")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
   end)
 end)
 

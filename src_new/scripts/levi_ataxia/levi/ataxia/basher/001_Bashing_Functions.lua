@@ -2091,7 +2091,9 @@ function ataxiaBasher_assembleAttack()
     if okR and act == "hold" then return whyHold("the reflection stand: %s", tostring(what)) end
     if okR and act == "cast" then
       whyPick("reflection", "the reflection stand: no reflection stands, cast one")
-      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. what)
+      -- The reflection is a Magi cast too: the wield rule (basher/002 ataxiaBasher_magiWield) rides it.
+      local wieldC = ataxiaBasher_magiWield and ataxiaBasher_magiWield(ataxia.settings.separator) or ""
+      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. wieldC .. what)
       return
     end
   end
@@ -3184,7 +3186,9 @@ function ataxiaBasher_magiHotSpringsCast(site)
   if sentAt and nowT - sentAt >= 0 and nowT - sentAt < BOIL_RESEND then
     return false, string.format("a bloodboil was sent %.1f s ago", nowT - sentAt)
   end
-  send("queue addclear eq cast bloodboil")
+  -- The wield rule rides the same queued line (basher/002 ataxiaBasher_magiWield).
+  local wieldB = ataxiaBasher_magiWield and ataxiaBasher_magiWield(ataxia.settings.separator) or ""
+  send("queue addclear eq " .. wieldB .. "cast bloodboil")
   ataxiaTemp.bloodboilSentAt = nowT
   whyDecide("bloodboil", "cast", "%s: %s", tostring(site or "?"), tostring(why))
   return true, why

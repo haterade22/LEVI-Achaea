@@ -76,7 +76,7 @@ describe("Evocation of Fire: hellfumes in the Magi bashing round", function()
     expect(ataxiaBasher_magiHellfumes(";")).toBe("")
     denizens = 2
     expect(ataxiaBasher_magiHellfumes(";")).toBe("cast hellfumes;")
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast hellfumes")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast hellfumes")
   end)
 
   it("a shielded denizen -> erode wins", function()

@@ -26,7 +26,7 @@ if gmcp.Char.Status.class == "Magi" then
     magi.storm.fire()
   else
     if ataxia_pvpRoute then ataxia_pvpRoute("send stormhammer", "no magi.storm") end
-    send("queue addclearfull freestand cast stormhammer at " .. (target or ""))
+    send("queue addclearfull freestand " .. (magi and magi.wieldPrefix and magi.wieldPrefix(ataxia.settings.separator) or "") .. "cast stormhammer at " .. (target or ""))
   end
 end
 

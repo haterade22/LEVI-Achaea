@@ -34,7 +34,7 @@ local REFUSED_LINE = "You have not recovered enough to boil your blood again as 
 local CAST_LINE = "You cast a spell of reflection over yourself."
 local WINK_LINE = "All your reflections wink out of existence!"
 local STORM_LINE = "The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause "
-local BOIL_SEND = "queue addclear eq cast bloodboil"
+local BOIL_SEND = "queue addclear eq wield left staff569815;wield right shield45368;cast bloodboil"
 
 local clock = 90000
 getEpoch = function() return clock end
@@ -344,7 +344,7 @@ describe("bloodboil's own cooldown (006, 007, 008) blocks every site", function(
   it("the ladder, the stand's hold and the cast helper send nothing while it is set", function()
     world(1, 40)
     ataxiaTemp.activeCureUsed = true
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;staff cast horripilation at 101")
     local cast, cwhy = ataxiaBasher_magiHotSpringsCast("test")
     expect(cast).toBe(false); expect(has(cwhy, "own cooldown")).toBe(true)
     round(); deliver(CAST_FILE, CAST_LINE)
@@ -373,30 +373,30 @@ end)
 describe("the ladder: the heal branch uses the predicate; the cure branch is unchanged", function()
   it("50% with the boon: bloodboil; without it: the staffcast (as before)", function()
     world(1, 50)
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast bloodboil")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast bloodboil")
     local yes, kind, why = ataxiaBasher_magiShouldBloodboil()
     expect(yes).toBe(true); expect(kind).toBe("heal")
     expect(why).toBe("health 50% is under 60%: the Hot Springs heal")
     world(1, 50, false)
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;staff cast horripilation at 101")
   end)
   it("70%: the staffcast until the clock is proven, then bloodboil once it is up", function()
     world(1, 70)
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;staff cast horripilation at 101")
     deliver(BOIL_FILE, RUN_LINE); deliver(READY_FILE, READY_LINE)
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101") -- clock running
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;staff cast horripilation at 101") -- clock running
     clock = clock + 30
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast bloodboil")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast bloodboil")
   end)
   it("40% with the clock running: no heal cast (the old rule cast it); the cure branch still can", function()
     world(1, 40)
     ataxiaTemp.bloodboilCastAt = clock - 5
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;staff cast horripilation at 101")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;staff cast horripilation at 101")
     ataxia_loadCureReady = function() return true end
     local yes, kind, why = ataxiaBasher_magiShouldBloodboil()
     expect(yes).toBe(true); expect(kind).toBe("cure")
     expect(has(why, "the class cure")).toBe(true)
-    expect(ataxiaBasher_magiBashing()).toBe("BRAGE;cast bloodboil")
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast bloodboil")
     ataxia_loadCureReady = nil
   end)
 end)
@@ -404,11 +404,11 @@ end)
 describe("the reflection stand's hold casts it", function()
   it("a reflection stands: bloodboil goes in the hold with the boon; nothing without it", function()
     world(1, 40, false)
-    expect(round()).toBe("queue addclearfull freestand stand;cast reflection at me")
+    expect(round()).toBe("queue addclearfull freestand stand;wield left staff569815;wield right shield45368;cast reflection at me")
     deliver(CAST_FILE, CAST_LINE)
     expect(round()).toBeNil() -- the hold: nothing, as before
     world(1, 40)
-    expect(round()).toBe("queue addclearfull freestand stand;cast reflection at me")
+    expect(round()).toBe("queue addclearfull freestand stand;wield left staff569815;wield right shield45368;cast reflection at me")
     deliver(CAST_FILE, CAST_LINE)
     expect(ataxiaBasher_magiReflectPhase()).toBe("up")
     expect(round()).toBe(BOIL_SEND)
@@ -440,7 +440,7 @@ describe("the reflection stand's hold casts it", function()
   end)
   it("in the cast phase (no reflection yet) the reflection still comes first", function()
     world(1, 40)
-    expect(round()).toBe("queue addclearfull freestand stand;cast reflection at me")
+    expect(round()).toBe("queue addclearfull freestand stand;wield left staff569815;wield right shield45368;cast reflection at me")
   end)
 end)
 

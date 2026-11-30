@@ -16,6 +16,8 @@ packageName: ''
 magi = magi or {}
 
 magi.staff = magi.staff or "staff569815"
+magi.shield = magi.shield or "shield45368"
+
 magi.keep_firestorm = (magi.keep_firestorm == nil) and true or magi.keep_firestorm
 magi.immolation_windup = magi.immolation_windup or false
 magi.calcifying_head = magi.calcifying_head or false

@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-11-30 - v4.7.542: Magi wields the staff left and the Shield of Absorption right in every attack
+
+**What.** Every Magi attack send now starts with `wield left <staff>` and `wield right <shield>` in the same queued line: the basher's Magi round (both return points, so every rung including bloodboil, the tower stormhammer and the kite hit), the PvP round `magi.offense.buildRound` (the stormhammer too), the Hot Springs cast, the reflection stand's cast, and the manual aliases transfix, staffcast, stormhammering and the Magi scytherus fallback. Ids: `magi.staff` (default `staff569815`) and the new `magi.shield` (default `shield45368`). One helper, `magi.wieldPrefix(sep)` (`mage/004`), with `ataxiaBasher_magiWield(sp)` (`basher/002`) as the basher's nil-safe caller. The PvP round used to send `wield <staff> shield`.
+
+**Why.** Maintainer, 2026-11-30: "For magi we should always be wielding these two things ... Left hand: staff569815 a primordial staff / Right hand: shield45368 a Shield of Absorption ... For every attack too!"
+
+**How.** `test_magi_wield.lua` (11), broken back; the expected sends of nine Magi test files updated for the prefix only. The `WIELD LEFT|RIGHT <item>` syntax is inferred: trigger `506_Staff_1` already sends `wield left staff569815;wield right shield`, but no help file is captured. Doc: `.claude/classes/magi.md`, "The wield rule (2026-11-30)".
+
+**Not verified.** The live game: that both wields are accepted and cost no balance, and that a wield does not end our reflection.
+
+---
+
 ## 2026-11-29 - v4.7.541: Hot Springs reads bloodboil's own cooldown and the real lines; three highlights; no reflection stand at greater elementals
 
 **What.**
