@@ -19,6 +19,10 @@ local WPROC_FILE = LEV .. "magi_offense_tracking/029_Evocation_Water_Proc.lua"
 local FCAST_FILE = LEV .. "magi_offense_tracking/030_Flood_Cast.lua"
 local WPROC_LINE = "Elemental Water manifests in a rushing flood of Lisaera's wrath, chilling all around you."
 local FCAST_LINE = "[System]: Running queued eqbal command: FREESTAND STAND;;CAST FLOOD"
+local APROC_FILE = LEV .. "magi_offense_tracking/035_Evocation_Air_Proc.lua"
+local GCAST_FILE = LEV .. "magi_offense_tracking/036_Gust_Cast.lua"
+local APROC_LINE = "Elemental Air manifests in a rushing gale of Sartan's wrath, cutting all around you."
+local GCAST_LINE = "[System]: Running queued eqbal command: FREESTAND STAND;;CAST GUST"
 local SIM_LINE = "You forge a channel through to the elemental skein of the universe."
 
 local clock = 1000000
@@ -54,6 +58,7 @@ local function has(s, part) return s:find(part, 1, true) ~= nil end
 local function world(n)
   clock = 1000000
   mnemEvocationEarth, mnemMasterOfFour, mnemEvocationFire, mnemEvocationWater = true, true, false, false
+  mnemEvocationAir = false
   mnemWintersHeart, magiKkractle = false, false
   denizens = n
   ataxiaBasher = { shielded = false }
@@ -211,6 +216,108 @@ describe("Evocation of Water: flood (cast and proc lines INFERRED)", function()
     expect(TL.anyMatches(TL.patterns(FCAST_FILE), FCAST_LINE)).toBe(true)
     expect(TL.anyMatches(TL.patterns(FCAST_FILE), "[System]: Running queued eqbal command: CAST QUAKE")).toBe(false)
     expect(TL.anyMatches(TL.patterns(FCAST_FILE), "[System]: Running queued eqbal command: LVMOVE N")).toBe(false)
+  end)
+end)
+
+describe("Evocation of Air: gust (cast and proc lines INFERRED)", function()
+  local function gust() return ataxiaBasher_magiGust(";") end
+  local function air() mnemEvocationAir = true end
+  it("no boon, one denizen, shield -> none; two -> cast gust (room form, never `at`)", function()
+    world(2)
+    expect(gust()).toBe("")
+    world(1); air()
+    expect(gust()).toBe("")
+    world(3); air(); ataxiaBasher.shielded = true
+    expect(gust()).toBe("")
+    world(2); air(); mnemEvocationEarth, mnemMasterOfFour = false, false
+    expect(gust()).toBe("cast gust;")
+    expect(has(gust(), " at ")).toBe(false)
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast gust")
+  end)
+  it("the crowd line is ataxiaBasher.gustAt", function()
+    world(2); air(); ataxiaBasher.gustAt = 3
+    expect(gust()).toBe("")
+    denizens = 3
+    expect(gust()).toBe("cast gust;")
+  end)
+  it("proc clock: 10 s ago -> none, 31 s ago -> gust (real trigger 035)", function()
+    world(2); air()
+    expect(deliver(APROC_FILE, APROC_LINE)).toBe(true)
+    expect(ataxiaTemp.evocationAirAt).toBe(clock)
+    clock = clock + 10
+    expect(gust()).toBe("")
+    clock = clock + 21
+    expect(gust()).toBe("cast gust;")
+  end)
+  it("no-proc hold: cast after the last proc, no proc -> none for 10 s", function()
+    world(2); air()
+    deliver(APROC_FILE, APROC_LINE)
+    clock = clock + 31
+    expect(gust()).toBe("cast gust;")
+    deliver(GCAST_FILE, GCAST_LINE)
+    expect(ataxiaTemp.gustCastAt).toBe(clock)
+    clock = clock + 5
+    expect(gust()).toBe("")
+  end)
+  it("no proc after a seen cast: hold to 30 s after the first pick, then a new attempt", function()
+    world(2); air()
+    expect(gust()).toBe("cast gust;")
+    clock = clock + 1
+    deliver(GCAST_FILE, GCAST_LINE)
+    clock = clock + 10
+    expect(gust()).toBe("")
+    clock = clock + 18
+    expect(gust()).toBe("")
+    clock = clock + 2
+    expect(gust()).toBe("cast gust;")
+  end)
+  it("BACKSTOP: no line at all -> casts within 8 s, refuses after, new attempt after 30 s", function()
+    world(2); air()
+    expect(gust()).toBe("cast gust;")
+    expect(ataxiaTemp.gustFirstPickAt).toBe(clock)
+    clock = clock + 8
+    expect(gust()).toBe("cast gust;")
+    clock = clock + 1
+    expect(gust()).toBe("")
+    expect(ataxiaTemp.gustFirstPickAt).toBe(clock - 9)
+    clock = clock + 20
+    expect(gust()).toBe("")
+    clock = clock + 1
+    expect(gust()).toBe("cast gust;")
+    expect(ataxiaTemp.gustFirstPickAt).toBe(clock)
+  end)
+  it("BACKSTOP stays out of the way when the proc line arrives", function()
+    world(2); air()
+    gust()
+    clock = clock + 2
+    deliver(APROC_FILE, APROC_LINE)
+    clock = clock + 30
+    expect(gust()).toBe("cast gust;")
+    clock = clock + 9
+    expect(gust()).toBe("")
+  end)
+  it("ladder: gust after quake and flood, before the kite and deepfreeze", function()
+    world(3); air(); mnemWintersHeart = true; mnemMasterOfFour = false; mnemEvocationWater = true
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
+    ataxiaTemp.evocationEarthAt = clock
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast flood")
+    ataxiaTemp.evocationWaterAt = clock
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast gust")
+    ataxiaTemp.evocationAirAt = clock
+    expect(has(ataxiaBasher_magiBashing(), "gust")).toBe(false)
+    expect(has(ataxiaBasher_magiBashing(), "deepfreeze")).toBe(true)
+  end)
+  it("the real trigger patterns match their lines and nothing else", function()
+    expect(TL.anyMatches(TL.patterns(APROC_FILE), APROC_LINE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(APROC_FILE), WPROC_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(WPROC_FILE), APROC_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(PROC_FILE), APROC_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(GCAST_FILE), GCAST_LINE)).toBe(true)
+    expect(TL.anyMatches(TL.patterns(GCAST_FILE), "[System]: Running queued eqbal command: CAST GUST")).toBe(true)
+    expect(TL.anyMatches(TL.patterns(GCAST_FILE), "[System]: Running queued eqbal command: CAST GUST AT 123 NORTH")).toBe(false)
+    expect(TL.anyMatches(TL.patterns(GCAST_FILE), FCAST_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(FCAST_FILE), GCAST_LINE)).toBe(false)
+    expect(TL.anyMatches(TL.patterns(GCAST_FILE), "[System]: Running queued eqbal command: LVMOVE N")).toBe(false)
   end)
 end)
 

@@ -146,7 +146,7 @@ Rules for the API:
    argument position passes the reason as an extra argument).
 6. **The ladder above the pick.** A rung tested in an inline condition (`if ataxiaBasher.shielded then`) records nothing
    when it is false. A class registers its ladder once, at load: `ataxiaWhy.ladder("basher.Magi", {"bloodboil",
-   "erode", "masteroffour", "hellfumes", "quake", "flood", "kite", "deepfreeze", "elemental surge", "tower stormhammer",
+   "erode", "masteroffour", "hellfumes", "quake", "flood", "gust", "kite", "deepfreeze", "elemental surge", "tower stormhammer",
    "stormhammer", "horripilation"})`. The record and `why` then show each rung above the pick with its skip reason, or
    `not taken (no reason recorded)`. That is honest about the gap, and it costs nothing per prompt.
 

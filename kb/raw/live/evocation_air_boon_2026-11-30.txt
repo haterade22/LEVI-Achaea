@@ -1,0 +1,20 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-30. The Evocation of Air boon text and the AB entry for Gust. Verbatim. NO gust cast line and NO Evocation of Air proc line is captured.
+
+Evocation of Air:             Your elementalism gust ability now deals cutting damage to all denizens in your location and afflicts them with sensitivity for 5 seconds. This can only occur once every 30 seconds.
+
+Gust (Elementalism)  ABADMIN ID: 702          Known: Yes
+-------------------------------------------------------------------------------
+Syntax:            CAST GUST
+                   CAST GUST AT <target> <direction>
+Required Channels: air
+
+Works on/against:  Adventurers and room
+Cooldown:          3.00 seconds of equilibrium
+Resource:          40 mana
+Details:
+ Channels required: Air
+
+By channeling the element of air, you can either blow a fog or cloud out
+of the room, or blow an adventurer in a particular direction.
+
+-------------------------------------------------------------------------------

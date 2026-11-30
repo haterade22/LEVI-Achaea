@@ -588,7 +588,7 @@ local function watchLapse(k)
   local spent = k.eqSpentAt
   k.eqSpentAt = nil
   local function since(key) local a = tonumber(ataxiaTemp[key]) return a and a >= spent - 0.5 end
-  if since("magiKiteCastAt") or since("simultaneityCastAt") or since("hellfumesCastAt") or since("quakeCastAt") or since("floodCastAt")
+  if since("magiKiteCastAt") or since("simultaneityCastAt") or since("hellfumesCastAt") or since("quakeCastAt") or since("floodCastAt") or since("gustCastAt")
      or since("bloodboilCastAt") then
     return false
   end

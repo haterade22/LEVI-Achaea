@@ -1381,6 +1381,7 @@ M.BOON_FLAGS = {
   ["Evocation of Earth"]   = "mnemEvocationEarth",    -- v4.7.528: Magi casts quake at 2+ denizens, once per 30 s (basher/002)
   ["Master of Four"]       = "mnemMasterOfFour",      -- v4.7.528: Magi casts simultaneity at 2+ denizens, once per 30 s (basher/002)
   ["Evocation of Water"]   = "mnemEvocationWater",   -- v4.7.539: Magi casts flood at 2+ denizens, once per 30 s (basher/002; cast and proc lines INFERRED)
+  ["Evocation of Air"]     = "mnemEvocationAir",     -- v4.7.543: Magi casts gust (room form) at 2+ denizens, once per 30 s (basher/002; cast and proc lines INFERRED)
 }
 
 -- An (ECHO) row names the same boon; a second copy does not make it a different one.
