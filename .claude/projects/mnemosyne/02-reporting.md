@@ -363,7 +363,7 @@ import**: on 2026-09-18 it held ten descriptions beginning `Combo Boon?:        
 
 `Remaining lives` and `Wave progress` (v4.7.278) are parsed from the WADE STATUS block but have no
 endpoint. They are local state (`M.run.lives` / `M.run.waveProgress`) for `mnem status` and for
-future risk gating, not telemetry.
+future risk gating, not telemetry. `Stilled time remaining` (2026-11-30, `M.run.stilled`) is the same: local only.
 
 ## Run state does not survive a reload (v4.7.299)
 

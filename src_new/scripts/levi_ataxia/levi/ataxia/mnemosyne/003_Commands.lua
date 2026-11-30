@@ -73,6 +73,13 @@ function M.status()
       .. (r.lives and ((r.lives <= 1 and "<indian_red>" or "<grey>") .. tostring(r.lives)) or "<grey>?")
       .. (r.waveProgress and ("<grey>   wave " .. tostring(r.waveProgress) .. "%") or ""))
   end
+  -- Stilled time remaining (2026-11-30, trigger mnemosyne/116), captured and shown, not wired.
+  if r.stilled then
+    local st = r.stilled
+    cecho("\n  <NavajoWhite>Stilled:    "
+      .. (st.secs and ("<grey>" .. M._fmtStilled(st.secs) .. " left")
+        or ("<grey>" .. tostring(st.raw) .. " <indian_red>(not parsed)")))
+  end
 end
 
 function M.help()

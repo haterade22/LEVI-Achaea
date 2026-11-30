@@ -750,6 +750,104 @@ function M.onLivesLeft(n)
   end
 end
 
+-- ---------------------------------------------------------------------------
+-- `Stilled time remaining:  <duration>` (2026-11-30, trigger mnemosyne/116)
+-- ---------------------------------------------------------------------------
+--
+-- The game added a row to the wade status block, between `Rerolls:` and `Wave progress:`:
+--
+--   Remaining lives:              3
+--   Rerolls:                      1
+--   Stilled time remaining:       48 hours        <- new
+--   Wave progress:                72%
+--
+-- CAPTURED (kb/raw/live/mnemosyne_wade_status_stilled_2026-11-30.txt): ONLY "48 hours". Every
+-- other form in the parse table below is INFERRED from how the game words durations elsewhere
+-- and has never been seen on this row: "1 hour", "N minutes", "N hours and M minutes",
+-- "N hours, M minutes", "N seconds", "none"/"0". Anything else is kept RAW, echoed as it came
+-- and labelled "not parsed" -- never guessed into a number.
+--
+-- OPEN QUESTIONS (not answered by any capture; do NOT guess): how many times a run can be
+-- stilled (paused), and what one still costs. The maintainer's question: "How many times we
+-- can pause". Like lives this is CAPTURED AND SURFACED (`mnem status`), deliberately NOT wired
+-- into any decision.
+--
+-- State on M.run.stilled = { raw = <text>, secs = <number or nil>, at = <getEpoch()> }, cleared
+-- in M._resetRun with the lives: it is per RUN, not per ripple.
+local STILLED_UNITS = {
+  { "hour", 3600 }, { "hr", 3600 }, { "h", 3600 },
+  { "minute", 60 }, { "min", 60 }, { "m", 60 },
+  { "second", 1 }, { "sec", 1 }, { "s", 1 },
+}
+
+-- Text -> seconds, or nil when the form is not understood. Pure.
+function M._parseStilledTime(text)
+  if type(text) ~= "string" then return nil end
+  local t = text:lower():gsub("^%s+", ""):gsub("[%s%.]+$", "")
+  if t == "" then return nil end
+  if t == "none" or t == "0" or t == "nothing" then return 0 end
+  local total, rest, seen = 0, t, false
+  while true do
+    rest = rest:gsub("^[%s,]+", ""):gsub("^and%s+", "")
+    if rest == "" then break end
+    local num, unit, after = rest:match("^(%d+)%s*(%a+)(.*)$")
+    if not num then return nil end
+    local mult
+    for _, u in ipairs(STILLED_UNITS) do
+      -- the unit word, with an optional plural s ("hours", "mins")
+      if unit == u[1] or unit == u[1] .. "s" then mult = u[2]; break end
+    end
+    if not mult then return nil end
+    total = total + tonumber(num) * mult
+    seen = true
+    rest = after
+  end
+  if not seen then return nil end
+  return total
+end
+
+-- 172800 -> "48 h", 5400 -> "1 h 30 m", 90 -> "1 m 30 s", 0 -> "0 s"
+function M._fmtStilled(secs)
+  local h = math.floor(secs / 3600)
+  local m = math.floor((secs % 3600) / 60)
+  local s = secs % 60
+  local out = {}
+  if h > 0 then out[#out + 1] = h .. " h" end
+  if m > 0 then out[#out + 1] = m .. " m" end
+  if s > 0 or #out == 0 then out[#out + 1] = s .. " s" end
+  return table.concat(out, " ")
+end
+
+-- `line` is the whole game line, for the highlight only.
+function M.onStilledTime(text, line)
+  if type(text) ~= "string" then return end
+  text = text:gsub("^%s+", ""):gsub("%s+$", "")
+  if text == "" then return end
+  M.run = M.run or {}
+  local was = M.run.stilled
+  local secs = M._parseStilledTime(text)
+  M.run.stilled = { raw = text, secs = secs, at = getEpoch() }
+  -- Highlight EVERY time the row appears (it is on screen each wade status); echo only on a
+  -- change, like lives: a value reprinted each ripple is a value nobody reads.
+  if selectString and fg and type(line) == "string" and line ~= "" then
+    pcall(function()
+      if selectString(line, 1) > -1 then
+        fg("gold")
+        if setBold then setBold(true) end
+        if deselect then deselect() end
+        if resetFormat then resetFormat() end
+      end
+    end)
+  end
+  if was and was.raw == text then return end
+  if M._quiet and M._quiet() then return end
+  if secs then
+    M.echo("<gold>Stilled time: " .. M._fmtStilled(secs) .. " left")
+  else
+    M.echo("<gold>Stilled time: " .. text .. " <grey>(not parsed)")
+  end
+end
+
 -- "You wade N ripples deep into the tides of memory:" (WADE STATUS output).
 -- Seeing this proves we're in a run, so (re)assert active, set the ripple
 -- first, then flush any buffered monsters so /ripple_level precedes /monsters.

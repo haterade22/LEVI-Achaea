@@ -242,6 +242,7 @@ ataxia.mnemosyne.onBoonClaim(matches[2])   -- then report the selection
 * **`Lives`** -- `Remaining lives` from the WADE STATUS block, with `Wave progress` beside it. Shown
   in red at 1. It also echoes on CHANGE (never on every wade status: a number reprinted each ripple
   is a number nobody reads).
+* **`Stilled:`** -- `Stilled time remaining` from the WADE STATUS block (trigger 116), e.g. `48 h left`; raw text plus "(not parsed)" for an unknown form. Not wired to any decision.
 
 **Still misleading:** the `Contemplate:` row. The enrichment chain it once gated left the offer path
 in v4.7.91 (its `M._contemplateNext` was removed in v4.7.322), so the setting no longer affects

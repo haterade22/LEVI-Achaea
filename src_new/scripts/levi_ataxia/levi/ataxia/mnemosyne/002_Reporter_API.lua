@@ -73,6 +73,7 @@ function M._resetRun()
   -- status block, a life spent is spent for the rest of the dive.
   M.run.lives = nil
   M.run.waveProgress = nil
+  M.run.stilled = nil -- Stilled time remaining (2026-11-30): per RUN, like lives
   -- Rerolls are counted per BOON SCREEN, and the count is inferred (see M._rerollBump in
   -- 004_Parsers). The state itself lives on `ataxiaTemp`, NOT here -- `M.run` is serialized to
   -- disk with the rest of `ataxia`, so a counter kept here would come back from a reload with

@@ -340,6 +340,7 @@ blocks **we were already parsing and then discarding**.
 | `mnemosyne/075` | `Wave progress:  <n>` | `M.onWaveProgress` |
 | `mnemosyne/076` | `Remaining lives:  <n>` | `M.onLivesLeft` |
 | `mnemosyne/077` | `A fulgent eddy falls still.` | `M.onBoonClaimConfirmed` |
+| `mnemosyne/116` | `Stilled time remaining:  <duration>` (2026-11-30) | `M.onStilledTime` |
 
 **075 and 076 are anchorless on purpose.** Both fields sit inside an indented status block, so `^`
 would depend on how the game pads them, and the trigger guidance in `.claude/AGENTS.md` ("Mudlet
@@ -352,6 +353,8 @@ lives say what dying COSTS. Per-RUN, so it is cleared in `M._resetRun()` and **n
 beside the affixes -- an affix is re-read from every ripple's status block, a life spent is spent
 for the dive. Captured and surfaced only; wiring it to a threshold means choosing numbers, and a
 wrong guess kills us in a no-flee instance.
+
+**116 is the new wade status row** (capture `kb/raw/live/mnemosyne_wade_status_stilled_2026-11-30.txt`, between `Rerolls:` and `Wave progress:`). Anchored, because the captured row starts at column 0. Only `48 hours` is CAPTURED; "1 hour", "N minutes", "N hours and M minutes", "N hours, M minutes", "N seconds", "none"/"0" are INFERRED (`M._parseStilledTime`); anything else is kept raw and echoed with "not parsed". State is `M.run.stilled = {raw, secs, at}`, cleared in `M._resetRun` like lives. The line is highlighted (gold, bold) on every wade status; `(MNEM): Stilled time: 48 h left` echoes on first read and on change only. `mnem status` shows a `Stilled:` row. NOT wired into any decision. **OPEN QUESTION: how many times can a run be stilled, and what does one still cost?** Source of the question: the maintainer, 2026-11-30 ("How many times we can pause"); no capture answers it. Tests: `src_new/tests/test_mnemosyne_stilled_time.lua`.
 
 **077 closes a real hole.** Boon flags latch at SEND time -- the claim alias passes the command
 through and immediately calls `onBoonClaim`, which records history, latches the flag and posts

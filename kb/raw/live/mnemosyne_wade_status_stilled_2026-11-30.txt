@@ -1,0 +1,19 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-11-30. The wade status block after the game added "Stilled time remaining". Verbatim. The user: "They added in remaining stilled time which is good to add and track and hightlight and echo. How many times we can pause".
+
+You wade 12 ripples deep into the tides of memory:
+--------------------------------------------------------------------------------
+Remaining lives:              3
+Rerolls:                      1
+Stilled time remaining:       48 hours
+Wave progress:                72%
+Objective:                    defeat 1 waves of enemies (0/1)
+Reward:                       a fulgent eddy
+Denizen levels increased by:  85
+Denizen speed increased by:   2
+Ongoing effects:
+--------------------------------------------------------------------------------
+Impasse:                 All denizens will block your movements.
+Grounded:                All electric damage you deal is reduced by 33%.
+(MNEM): ELECTRIC damage -33% this ripple -- avoiding it where we can choose.
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------

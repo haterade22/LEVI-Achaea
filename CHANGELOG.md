@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-11-30 - v4.7.544: Mnemosyne stilled time is read, highlighted, echoed and shown in mnem status
+
+**What.** The game added a row to the wade status block: `Stilled time remaining:       48 hours`. New trigger `mnemosyne/116_Stilled_Time.lua` (`^Stilled time remaining:\s+(.+)$`) calls `M.onStilledTime` (`mnemosyne/004`), which parses the time (only "48 hours" is captured; the other forms are INFERRED), stores it on `M.run.stilled`, paints the row gold and bold, and echoes `(MNEM): Stilled time: 48 h left` on the first read of a run and on each change. `mnem status` shows it under the lives. It resets with the run (`M._resetRun`), not with a ripple. No decision reads it yet.
+
+**Why.** Maintainer, 2026-11-30: "They added in remaining stilled time which is good to add and track and hightlight and echo."
+
+**How.** `test_mnemosyne_stilled_time.lua` (7, through the real trigger file and the captured line), broken back. Raw evidence: `kb/raw/live/mnemosyne_wade_status_stilled_2026-11-30.txt`. Doc: `.claude/projects/mnemosyne/03-parsing-triggers.md`.
+
+**Open.** How many times a run can be stilled, and how much one still takes from the time, are not known.
+
+---
+
 ## 2026-11-30 - v4.7.543: Two tower deaths fixed: nothing spends equilibrium while an escape waits; the reflection recasts; the kite runs with the explorer off; Evocation of Air
 
 **What.**
