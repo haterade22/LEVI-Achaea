@@ -2152,20 +2152,55 @@ end
 
 -- ---------------------------------------------------------------------------------------------
 -- THE BLOODSHIELD, ONE CHARGE (Blood Maiden cloak, any class: `bmc`; the model of v4.7.167 is in
--- assembleAttack below). Shared by the round's rider, the Magi reflection stand's cast (basher/017)
+-- assembleAttack below). Shared by the basher's round, the Magi reflection stand's hold (basher/017)
 -- and the hit and run's way back in (mnemosyne/009), so all three spend the one charge the same way.
--- Whether ACTIVATE BLOODSHIELD costs balance or equilibrium is NOT captured (kb/ has no record); the
--- rider has always gone in the same round just before the attack, so it is treated as free. It is
--- therefore never added to an escape that waits (v4.7.543): only to a round or an entry that goes anyway.
+--
+-- IT COSTS EQUILIBRIUM (OURS, 2026-12-01, kb/raw/live/bloodshield_eq_2026-12-01.txt):
+--   A crimson shield springs into existence around you, encasing your entire body.
+--   Equilibrium used: 0.78s.
+-- So nothing that needs equilibrium may come after it in the same send. A balance attack needs it too:
+-- after our `touch tentacle` took the equilibrium, `wield` and the balance `combo` behind it drew "You
+-- must regain equilibrium first." and were held (kb/raw/logs/ours/2026-11-03_081009_Froedine.log:428-433),
+-- and a move draws "You are recovering equilibrium and cannot move yet."
+-- (kb/raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt:125). Before v4.7.550 the shield rode
+-- FIRST in the round, the reflection cast and the hit and run's alias, so each of those waited 0.78 s
+-- behind it (refused, then held by the game) or was wiped with the held command by the next round.
+-- The rule since: the bloodshield goes ALONE, as its own queued round, or as its own send before an
+-- entry that waits for equilibrium anyway (the hit and run's `free` entry). Never in front of a command.
+--
+-- THE CHARGE IS SPENT BY THE RAISE LINE, NOT BY THE SEND (trigger highlighting/038 calls
+-- ataxiaBasher_bloodshieldRaised). Every rebuild of the round replays the same line until that line
+-- comes (the REPLAY rule, .claude/AGENTS.md "`queue addclearfull` decides between a HOLD and a REPLAY"):
+-- a send stamped as spent would be wiped by the next round's `queue addclearfull` and the charge lost
+-- from our books. Bound: BLOODSHIELD_CONFIRM s of sends with no raise line and the charge is given up.
 -- ---------------------------------------------------------------------------------------------
+local BLOODSHIELD_CONFIRM = 8
+local BLOODSHIELD_RUN_GAP = 3
+local BLOODSHIELD_ROUND = "queue addclearfull freestand activate bloodshield"
 
--- May a bloodshield go now? true, or false and why not. Side-effect free.
+-- May a bloodshield go now? true, or false and why not. Changes state only to give up a charge whose
+-- sends never raised a shield in BLOODSHIELD_CONFIRM s.
 function ataxiaBasher_bloodshieldReady()
   ataxiaTemp = ataxiaTemp or {}
   if not (ataxiaBasher and ataxiaBasher.bloodMaiden) then return false, "the Blood Maiden cloak is off (bmc)" end
   if not ataxiaTemp.bloodshieldReady then return false, "no charge (five kills earn one)" end
-  if ataxiaTemp.bloodshieldCooldown then return false, "one was sent under 3 s ago" end
   if ataxiaTemp.bloodshieldUp then return false, "a bloodshield is already up (it blocks the next attack)" end
+  local sentAt = tonumber(ataxiaTemp.bloodshieldSentAt)
+  local nowT = (getEpoch and getEpoch()) or 0
+  -- A run of sends ends when none came for BLOODSHIELD_RUN_GAP s (a later round wiped the queued one):
+  -- the next send starts a new clock instead of giving up a charge that was never tried for 8 s.
+  local lastAt = tonumber(ataxiaTemp.bloodshieldLastSentAt)
+  if sentAt and (not lastAt or nowT - lastAt >= BLOODSHIELD_RUN_GAP) then
+    ataxiaTemp.bloodshieldSentAt, sentAt = nil, nil
+  end
+  if sentAt and nowT - sentAt >= BLOODSHIELD_CONFIRM then
+    ataxiaTemp.bloodshieldReady, ataxiaTemp.bloodshieldSentAt, ataxiaTemp.bloodshieldLastSentAt = nil, nil, nil
+    if ataxiaEcho then
+      ataxiaEcho("<firebrick>BLOODSHIELD<reset> sent for " .. BLOODSHIELD_CONFIRM
+        .. " s and never rose -- the charge is given up until the cloak grows hot again.")
+    end
+    return false, "sent for " .. BLOODSHIELD_CONFIRM .. " s with no raise line: the charge is given up"
+  end
   if ataxiaBasher_bravado and ataxiaBasher_bravado() then return false, "Bravado: a blood barrier does nothing" end
   if ataxia and ataxia.afflictions and ataxia.afflictions.prone then
     return false, "prone (the cloak can refuse, or eat the charge, prone)"
@@ -2173,16 +2208,48 @@ function ataxiaBasher_bloodshieldReady()
   return true
 end
 
--- The charge is spent (the send went): the next kill-streak re-earns it; 3 s against a double send.
-function ataxiaBasher_bloodshieldSpent()
+-- A send went (the round's, the stand's or the hit and run's). The first send of a run starts the
+-- BLOODSHIELD_CONFIRM clock; the charge stays until the raise line.
+function ataxiaBasher_bloodshieldSent()
   ataxiaTemp = ataxiaTemp or {}
+  local nowT = (getEpoch and getEpoch()) or 0
+  if not tonumber(ataxiaTemp.bloodshieldSentAt) then ataxiaTemp.bloodshieldSentAt = nowT end
+  ataxiaTemp.bloodshieldLastSentAt = nowT
+end
+
+-- The raise line (trigger highlighting/038): the shield is up and the charge is spent.
+function ataxiaBasher_bloodshieldRaised()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.bloodshieldUp = true
   ataxiaTemp.bloodshieldReady = nil
-  ataxiaTemp.bloodshieldCooldown = true
-  if ataxiaTemp.bloodshieldCooldownTimer then pcall(killTimer, ataxiaTemp.bloodshieldCooldownTimer) end
-  ataxiaTemp.bloodshieldCooldownTimer = tempTimer(3, function()
-    ataxiaTemp.bloodshieldCooldown = nil
-    ataxiaTemp.bloodshieldCooldownTimer = nil
-  end)
+  ataxiaTemp.bloodshieldSentAt, ataxiaTemp.bloodshieldLastSentAt = nil, nil
+end
+
+-- A round went out without the shield: a queued one is wiped, so a later send starts a new clock.
+function ataxiaBasher_bloodshieldNotSent()
+  if ataxiaTemp then ataxiaTemp.bloodshieldSentAt = nil end
+end
+
+-- THE SHIELD'S OWN ROUND: `queue addclearfull freestand activate bloodshield`, nothing after it. The
+-- server runs it when we have balance and equilibrium, standing and free; the next round's attack then
+-- waits for the equilibrium it took (0.78 s OURS). Not while the attack gate is closed (the queue would
+-- wait out the binding while the confirm clock runs) and not while an escape owns the equilibrium
+-- (v4.7.543: a pull's step out rides the next round's hit; the shield must not delay it). The caller
+-- has checked ataxiaBasher_bloodshieldReady and the reason it is wanted. True, or false and why not.
+function ataxiaBasher_bloodshieldRound(why)
+  if ataxiaTemp and ataxiaTemp.bashFlee then return false, "a flee is under way" end
+  local a = (ataxia and ataxia.afflictions) or {}
+  for _, k in ipairs(ATTACK_GATE_AFFS) do
+    if a[k] then return false, k .. " (the queue could not run it)" end
+  end
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq, true)
+    if okE and owns then return false, "the escape owns the equilibrium: " .. tostring(ownWhy) end
+  end
+  send(BLOODSHIELD_ROUND)
+  ataxiaBasher_bloodshieldSent()
+  whyPick("bloodshield", "alone: it costs equilibrium, 0.78 s OURS, and the attack waits for it: %s", tostring(why))
+  return true
 end
 
 -- IS THE NEXT BLOW BIG? (2026-12-01, user: "Try reflections and stand, but if we are taking too much
@@ -2191,11 +2258,14 @@ end
 --   a hit-and-run room: one attack here in the last 30 s took the bar (mnemosyne/009 S._hitRunApplies:
 --     from the wade, `swarm.hitRunHit`, 4000);
 --   a Magi reflection stand the denizens outpace (basher/017 ataxiaBasher_magiReflectOutpaced: two
---     attacks landed since the last reflection rose).
--- Not while a reflection stands: it takes the next blow, and our charge would wait behind it.
+--     attacks landed since the last reflection rose). While a reflection stands, the gap before it
+--     (ataxiaBasher_magiReflectLastGap): the reflection goes first, and the shield is raised in its
+--     hold, where our equilibrium idles, so the next gap has a second block (v4.7.550).
 function ataxiaBasher_bloodshieldWanted()
   if ataxiaBasher_magiReflectActive and ataxiaBasher_magiReflectActive() then
-    if ataxiaBasher_magiReflectPhase and ataxiaBasher_magiReflectPhase() == "up" then return nil end
+    if ataxiaBasher_magiReflectPhase and ataxiaBasher_magiReflectPhase() == "up" then
+      return ataxiaBasher_magiReflectLastGap and ataxiaBasher_magiReflectLastGap() or nil
+    end
     local out = ataxiaBasher_magiReflectOutpaced and ataxiaBasher_magiReflectOutpaced()
     if out then return out end
   end
@@ -2295,6 +2365,23 @@ function ataxiaBasher_assembleAttack()
     -- the wink-out line (trigger 026) or gmcp's Remove moves the stand to "hit" as for a blow: one
     -- attack, then a new reflection; the stand goes on, at the cost of one reflection.
     if okR and act == "hold" and ataxiaBasher_magiReflectPhase and ataxiaBasher_magiReflectPhase() == "up" then
+      -- THE BLOODSHIELD IN THE HOLD (v4.7.550). The gap before this reflection was outpaced (two attacks
+      -- landed past the stand): the reflection went first, and now, while it stands and our equilibrium
+      -- idles, the shield is raised (its own round; 0.78 s of equilibrium OURS). The next gap -- our one
+      -- attack and the recast -- then has a second block. Before the Hot Springs heal: one charge, a
+      -- short cast, and the heal takes the next idle equilibrium. The same UNCONFIRMED as the heal below:
+      -- whether our own activation ends our reflection (if it does, the stand moves to "hit").
+      local gapWhy = ataxiaBasher_bloodshieldWanted and ataxiaBasher_bloodshieldWanted() or nil
+      if gapWhy then
+        local okS, noWhy = ataxiaBasher_bloodshieldReady()
+        if okS then
+          local went, notWhy = ataxiaBasher_bloodshieldRound("the reflection stand's hold: " .. tostring(gapWhy))
+          if went then return end
+          if whyLive() then whySkip("bloodshield", "%s, but %s", tostring(gapWhy), tostring(notWhy)) end
+        elseif whyLive() then
+          whySkip("bloodshield", "%s, but %s", tostring(gapWhy), tostring(noWhy))
+        end
+      end
       local okB, cast, boilWhy = pcall(ataxiaBasher_magiHotSpringsCast, "the reflection stand's hold")
       if okB and cast then
         return whyPick("bloodboil", "the reflection stand holds the attacks; the Hot Springs heal: %s", tostring(boilWhy))
@@ -2306,21 +2393,15 @@ function ataxiaBasher_assembleAttack()
       whyPick("reflection", "the reflection stand: no reflection stands, cast one")
       -- The reflection is a Magi cast too: the wield rule (basher/002 ataxiaBasher_magiWield) rides it.
       local wieldC = ataxiaBasher_magiWield and ataxiaBasher_magiWield(ataxia.settings.separator) or ""
-      -- THE BLOODSHIELD WHEN THE DENIZENS OUTPACE THE REFLECTIONS (2026-12-01): it rides the cast,
-      -- first, and blocks the blow that would land before the reflection rises.
-      local shieldC = ""
-      local outWhy = ataxiaBasher_magiReflectOutpaced and ataxiaBasher_magiReflectOutpaced()
-      if outWhy then
-        local okS, noWhy = ataxiaBasher_bloodshieldReady()
-        if okS then
-          shieldC = "activate bloodshield" .. ataxia.settings.separator
-          ataxiaBasher_bloodshieldSpent()
-          whySkip("+bloodshield", "rides the reflection: %s", tostring(outWhy))
-        elseif whyLive() then
-          whySkip("bloodshield", "%s, but %s", tostring(outWhy), tostring(noWhy))
-        end
+      -- THE BLOODSHIELD NEVER RIDES THE CAST (v4.7.550). It costs equilibrium (0.78 s OURS), so in
+      -- front of the cast it held the reflection back by that much. The reflection goes first; when this
+      -- gap was outpaced, the shield follows in the reflection's hold (above), with idle equilibrium.
+      if whyLive() then
+        local outWhy = ataxiaBasher_magiReflectOutpaced and ataxiaBasher_magiReflectOutpaced()
+        if outWhy then whySkip("bloodshield", "%s: the reflection goes first, the shield in its hold", tostring(outWhy)) end
       end
-      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. shieldC .. wieldC .. what)
+      ataxiaBasher_bloodshieldNotSent()
+      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. wieldC .. what)
       return
     end
   end
@@ -2354,8 +2435,17 @@ function ataxiaBasher_assembleAttack()
   -- your skin" line (trigger 769) and consumed by one ACTIVATE. No active window.
   -- BRAVADO kills blood barriers too (v4.7.206). The cloak's charge costs FIVE kills to earn,
   -- so spending it on an affix that ignores it is the most expensive no-op available here.
-  if ataxiaBasher.bloodMaiden and ataxiaTemp.bloodshieldReady
-     and not ataxiaTemp.bloodshieldCooldown and not ataxiaTemp.bloodshieldUp and not ataxiaBasher_bravado() then
+  --
+  -- ITS OWN ROUND (v4.7.550). ACTIVATE BLOODSHIELD costs equilibrium (0.78 s OURS,
+  -- kb/raw/live/bloodshield_eq_2026-12-01.txt), so the attack that rode behind it was refused and held
+  -- (or wiped with the held command by the next rebuild). Now the round is the shield alone
+  -- (ataxiaBasher_bloodshieldRound), replayed until its raise line, and the next round's attack waits
+  -- for the equilibrium. The riders (gold, the card) go with that next round.
+  local shieldReady, shieldNo = ataxiaBasher_bloodshieldReady()
+  if not shieldReady and ataxiaBasher.bloodMaiden and ataxiaTemp.bloodshieldReady and whyLive() then
+    whySkip("bloodshield", "the charge is ready, but %s", tostring(shieldNo))
+  end
+  if shieldReady then
     -- areaKey(), not gmcp's area: under the incurable-dementia boon gmcp names a hallucinated
     -- real area, so this would read that area's list (or nil) instead of the tower's, never
     -- match a tower denizen, and leave targetCount at 0 -- bloodshield would never fire in
@@ -2379,21 +2469,24 @@ function ataxiaBasher_assembleAttack()
     end
     -- One charge, one blocked attack: spend it on a genuinely dangerous room only.
     -- (Also: the cloak refuses while PRONE under aggression aura, and under that aura
-    -- has a 50% chance to eat the charge for nothing -- so never burn it while prone.)
-    local prone = (ataxia.afflictions and ataxia.afflictions.prone) and true or false
+    -- has a 50% chance to eat the charge for nothing -- so never burn it while prone:
+    -- ataxiaBasher_bloodshieldReady says no.)
     -- 2026-12-01: also when the next blow is big (a hit-and-run room, or a Magi reflection stand the
     -- denizens outpace): ataxiaBasher_bloodshieldWanted.
     local bigWhy = ataxiaBasher_bloodshieldWanted and ataxiaBasher_bloodshieldWanted() or nil
-    if (targetCount >= 4 or hasBoss or bigWhy) and not prone then
-      whySkip("+bloodshield", "rides the round: %s", hasBoss and "a boss is here"
-        or (targetCount >= 4 and (tostring(targetCount) .. " target denizens")) or tostring(bigWhy))
-      command = command.."activate bloodshield"..sp
-      ataxiaBasher_bloodshieldSpent()
+    if targetCount >= 4 or hasBoss or bigWhy then
+      local why = hasBoss and "a boss is here"
+        or (targetCount >= 4 and (tostring(targetCount) .. " target denizens")) or tostring(bigWhy)
+      local went, notWhy = ataxiaBasher_bloodshieldRound(why)
+      if went then return end
+      if whyLive() then whySkip("bloodshield", "%s, but %s", why, tostring(notWhy)) end
     elseif whyLive() then
-      whySkip("bloodshield", prone and "the charge is ready, but we are prone" or
-        "the charge is ready, kept for 4+ target denizens, a boss or a big blow (%s here)", tostring(targetCount))
+      whySkip("bloodshield", "the charge is ready, kept for 4+ target denizens, a boss or a big blow (%s here)",
+        tostring(targetCount))
     end
   end
+  -- This round goes without the shield: its `queue addclearfull` wipes a queued one.
+  ataxiaBasher_bloodshieldNotSent()
 
   -- Mnemosyne legend deck (basher/010): a state-driven card draw riding the round.
   -- Computed BEFORE the attack gate on purpose -- Morimbuul answers exactly the

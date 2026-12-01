@@ -1298,7 +1298,7 @@ queue addclear free lvmove
 | `<in>` | the plain step (the user's "go directional"); `leap` (mountjump mounted) over our own wall on that edge; on a re-send, `S.moveVerb` (a leap). A tumble (ice, both legs out) is never followed in one entry (a move after it cancels it, v4.7.243): then the old way |
 | `<hit>` | the class's part of the round that carried the last cycle's hit: `ataxiaBasher_assembleAttack` passes it to `S.decorate(command, sep, classCmd)` (`basher/001`:2463, 009:2063), which keeps it with its target id and the denizen ids here. For the Magi it includes the wield rule (`wield left .../wield right .../staff cast horripilation at <id>`) |
 | `<out>` | `S._escapeCmds()`, the pull's own step out (plain; a leap over our wall; Roll Hide's tumble; both legs out, a tumble) |
-| `activate bloodshield` | first, after `stand`, when a Blood Maiden charge is ready (`ataxiaBasher_bloodshieldReady`, below) |
+| `activate bloodshield` | NOT a piece of the alias (v4.7.550): it costs equilibrium (0.78 s OURS), so it held every piece behind it. When a Blood Maiden charge is ready (`ataxiaBasher_bloodshieldReady`) `S._hitRunSendInHit` sends it alone after `cq all` and the `setalias`, before `queue addclear free lvmove`; the `free` entry waits for that equilibrium |
 
 **Why the order holds.** Mudlet splits `;`, so a `;` chain would queue the first command and send the rest at once (AGENTS.md, "A `;` chain is NOT one queue entry"): the step out would go first. Inside the alias the game runs the pieces in order when the entry fires (balance, equilibrium, not bound). The hit goes on arrival; it takes the balance, so the `stand` and the step out behind it are refused and HELD by the game until balance returns (`kb/mechanics/balance-and-queueing.md`, "An off-balance spender inside an alias is refused and then HELD"). UNVERIFIED in a live fight: that a plain step costs no balance (the user's own order says the hit lands first), and how a held leap behaves after a leap in.
 
@@ -1324,7 +1324,7 @@ Why bounded: a move that cannot go after these is not going to go by repeating i
 
 > "Try reflections and stand, but if we are taking too much damage (they attack faster than our reflections) you can also try activate bloodshield (any class it is a talisman we have)." — user, 2026-12-01.
 
-The Blood Maiden cloak's one charge (`bmc` on) now also rides when the next blow is big: in a hit-and-run room (the round's rider) and on the way back in (the entry above). Rules: `.claude/projects/basher/05-safety-systems.md`, "Blood Maiden Cloak".
+The Blood Maiden cloak's one charge (`bmc` on) is also spent when the next blow is big: in a hit-and-run room (the basher's shield round, when no pull waits) and on the way back in (sent alone just before the entry above, never inside it). It costs equilibrium, 0.78 s OURS (`kb/defences/README.md`, "Bloodshield"), so since v4.7.550 it never sits in front of a command. UNVERIFIED: that a bloodshield raised next door survives the step in (no capture). Rules: `.claude/projects/basher/05-safety-systems.md`, "Blood Maiden Cloak".
 
 **Risks, not settled by a log.** With Roll Hide the Roll Hide panic still owns the health floor. If the denizens always land their blow before ours on the way back in, cycles make no progress and `MAX_PULLS` ends them. For a Magi alone with one denizen the reflection stand and the kite own the room; their "exposed" wait is stricter than one sip. Dementia room numbers are the map's keys, as in the swarm.
 

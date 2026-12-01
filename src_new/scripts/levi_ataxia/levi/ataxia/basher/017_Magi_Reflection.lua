@@ -521,7 +521,11 @@ end
 -- reflection down for 1.56 + 2.34 s (OURS) and the mystic struck every 2.5-3 s (OURS, the Tsol'dasi
 -- death). OUTPACE_HITS (2) attacks in this room since the last reflection rose (or since the stand
 -- began, before any rose) means they attack faster than we recast. Why, or nil. Read by
--- ataxiaBasher_bloodshieldWanted (basher/001): the cast round and the one attack carry the bloodshield.
+-- ataxiaBasher_bloodshieldWanted (basher/001). The bloodshield costs equilibrium (0.78 s OURS,
+-- kb/raw/live/bloodshield_eq_2026-12-01.txt), so since v4.7.550 it never rides the cast: the
+-- reflection goes first, and the gap it closed (ataxiaBasher_magiReflectLastGap, kept when it rises)
+-- raises the shield in the hold. In the "hit" phase an outpaced gap makes the shield the round in
+-- place of the one attack (advance() reads its equilibrium as the attack gone), then the recast.
 local OUTPACE_HITS = 2
 function ataxiaBasher_magiReflectOutpaced()
   local st = ataxiaTemp and ataxiaTemp.magiReflect
@@ -540,12 +544,21 @@ function ataxiaBasher_magiReflectOutpaced()
   return n .. " attacks (" .. sum .. " health) landed past the stand since the last reflection rose: they attack faster than we recast"
 end
 
+-- The gap before the reflection that stands now was outpaced: why, or nil. Kept when it rose.
+function ataxiaBasher_magiReflectLastGap()
+  local st = ataxiaTemp and ataxiaTemp.magiReflect
+  if not (st and st.phase == "up") then return nil end
+  return st.lastGap
+end
+
 -- A reflection stands: the cast line (trigger magi_offense_tracking/025) or gmcp Char.Defences.Add
 -- `reflections` (deffing/001 gotDef). Either one; the second is a no-op.
 function ataxiaBasher_magiReflectionUp()
   local st = ataxiaTemp and ataxiaTemp.magiReflect
   if not st then return end
   if st.phase ~= "up" then
+    -- The gap this reflection closes, counted before upAt moves (v4.7.550): read in the hold.
+    st.lastGap = ataxiaBasher_magiReflectOutpaced()
     toPhase(st, "up")
     st.upAt = st.phaseAt
   end

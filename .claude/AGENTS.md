@@ -24,6 +24,11 @@
   consumers do not check either; gate at the latch.
 - **One equilibrium-spending action per queued round** -- the chain runs back to back. And an action
   that REQUIRES equilibrium without spending it must go BEFORE the ones that spend it.
+- **A cost nobody captured is not a free cost (v4.7.550).** ACTIVATE BLOODSHIELD rode FIRST in the
+  basher's round, the Magi reflection cast and the hit and run's alias for its whole life on the note
+  "cost UNVERIFIED, so treated as free"; one screen showed `Equilibrium used: 0.78s.`, and everything
+  behind it had waited for that (`kb/defences/README.md`, "Bloodshield"). Until a cost is captured,
+  place the action as if it costs both balance and equilibrium: alone, or last.
 - **A flag that nothing downstream reads is tested by nothing.** A Psion keeper never marked the
   round's equilibrium spent; harmless until shatter came after it.
 - **If one refusal recovers the lost move, its mirror must too.** The mounted refusal re-sent the jump;

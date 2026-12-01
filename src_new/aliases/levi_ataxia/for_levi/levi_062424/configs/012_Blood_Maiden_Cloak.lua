@@ -21,6 +21,7 @@ else
 	ataxiaBasher.bloodMaiden = false
 	ataxiaTemp.bloodshieldReady = nil
 	ataxiaTemp.bloodshieldActive = nil
+	ataxiaTemp.bloodshieldSentAt = nil
 	if ataxiaTemp.bloodshieldTimer then
 		killTimer(ataxiaTemp.bloodshieldTimer)
 		ataxiaTemp.bloodshieldTimer = nil

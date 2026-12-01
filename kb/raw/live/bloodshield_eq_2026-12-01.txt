@@ -1,0 +1,9 @@
+# Source: the maintainer's live paste, 2026-12-01, with the word "EQ" (answer to: does ACTIVATE BLOODSHIELD cost balance or equilibrium?).
+(((((((((((((((((((( EQUILIBRIUM:1.184 ))))))))))))))))))))
+A crimson shield springs into existence around you, encasing your entire body.
+(LEVI): BLOODSHIELD up -- blocks the NEXT attack.
+Equilibrium used: 0.78s.
+You may eat another plant or mineral.
+12:59:00:709 [10073] [97] |(349244)|[] Target: Burns 0 
+You eat an arsenic pellet.
+(((((((((((((((((((( EQUILIBRIUM:0.767 ))))))))))))))))))))

@@ -38,9 +38,10 @@ patterns:
 -- is gone. Worth seeing, because the charge behind it costs FIVE kills to earn and the block
 -- is a single event -- easy to miss entirely in combat spam.
 --
--- This is also the CONFIRMATION for `activate bloodshield`, which basher/001 fires optimistically
--- (it clears `bloodshieldReady` on SEND, because no confirm line had been captured). Recording
--- it here means we now know the difference between "we asked" and "it worked".
+-- This is also the CONFIRMATION for `activate bloodshield`, and since v4.7.550 the line that SPENDS
+-- the charge (basher/001 ataxiaBasher_bloodshieldRaised): the basher replays its shield round until
+-- this line, because a send stamped as spent was wiped by the next round's `queue addclearfull`. The
+-- game prints "Equilibrium used: 0.78s." after it (OURS, kb/raw/live/bloodshield_eq_2026-12-01.txt).
 --
 -- firebrick bold. NOT "crimson": this package WHOLESALE-REPLACES color_table (misc_scripts/007),
 -- so a plausible-sounding name that is not in that table makes fg() and cecho() THROW -- on
@@ -52,5 +53,10 @@ fg("firebrick")
 deselect()
 resetFormat()
 ataxiaTemp = ataxiaTemp or {}
-ataxiaTemp.bloodshieldUp = true
+if ataxiaBasher_bloodshieldRaised then
+  ataxiaBasher_bloodshieldRaised()
+else
+  ataxiaTemp.bloodshieldUp = true
+  ataxiaTemp.bloodshieldReady = nil
+end
 if ataxiaEcho then ataxiaEcho("<firebrick>BLOODSHIELD<reset> up -- blocks the NEXT attack.") end

@@ -1137,8 +1137,9 @@ end
 --   <hit>  the class's part of the round that carried the last cycle's hit (S.decorate keeps it),
 --          only while its target was here when we left and is still the basher's target.
 --   <out>  S._escapeCmds(): the pull's own step out (a leap over our wall, Roll Hide's tumble...).
---   `activate bloodshield` first when a Blood Maiden charge is ready (basher/001
---          ataxiaBasher_bloodshieldReady): it blocks the first blow inside.
+--   `activate bloodshield` NOT in the entry: sent alone just before it when a Blood Maiden charge is
+--          ready (basher/001 ataxiaBasher_bloodshieldReady); it costs equilibrium, and the entry waits
+--          for that (v4.7.550, S._hitRunSendInHit). It blocks the first blow inside.
 -- If <in> fails, <out> goes from HERE: so the door it names from here must lead nowhere, or to a room
 -- we cleared (never lava, never unexplored); otherwise the old way.
 --
@@ -1232,15 +1233,23 @@ function S._hitRunEntry(jump)
         .. tostring(S._exitRankLabel(S.backShort))
     end
   end
-  local pre = { "stand" }
-  local shield = ataxiaBasher_bloodshieldReady and ataxiaBasher_bloodshieldReady()
-  if shield then pre[#pre + 1] = "activate bloodshield" end
-  pre[#pre + 1] = inCmd
+  -- The bloodshield is NOT a piece of the entry (v4.7.550): it costs equilibrium (0.78 s OURS,
+  -- kb/raw/live/bloodshield_eq_2026-12-01.txt), so in the alias it held the step in, the hit and the
+  -- step out behind it, each refused and re-held. S._hitRunSendInHit sends it alone, next door, just
+  -- before the entry; the `free` entry waits for the equilibrium it took.
+  local shield = ataxiaBasher_bloodshieldReady and ataxiaBasher_bloodshieldReady() or false
   local outs = S._escapeCmds()
-  return table.concat(pre, ";") .. ";" .. hr.hit .. ";stand;" .. table.concat(outs, ";"), shield, inCmd, outs
+  return "stand;" .. inCmd .. ";" .. hr.hit .. ";stand;" .. table.concat(outs, ";"), shield, inCmd, outs
 end
 
 -- Send the entry from next door. True, or false and why not (nothing sent then).
+-- THE BLOODSHIELD GOES FIRST, ALONE (v4.7.550): `cq all`, the alias, `activate bloodshield`, then the
+-- queue line. The shield runs at once (or, off balance or equilibrium, the game holds it, and a held
+-- command runs before a queued alias: kb/mechanics/balance-and-queueing.md, "Held commands run BEFORE
+-- the alias"); the `free` entry then waits the 0.78 s for the equilibrium, so the step in, the hit and
+-- the step out run as one piece, with the shield already up. UNVERIFIED: that a bloodshield survives
+-- the step into the next room (no capture holds one crossing a room; TALISMAN INFO names no end but
+-- "the next attack"). The charge is spent by the raise line (trigger highlighting/038).
 function S._hitRunSendInHit(jump)
   local text, a, inCmd, outs = S._hitRunEntry(jump)
   if not text then return false, a end
@@ -1248,8 +1257,11 @@ function S._hitRunSendInHit(jump)
   if not (M.roomLava and M.roomLava()) then send("cq all") end
   local set, why = ataxia_setChainAlias("lvmove", text)
   if not set then return false, "the entry cannot be one alias (" .. tostring(why) .. ")" end
+  if a then
+    send("activate bloodshield")
+    if ataxiaBasher_bloodshieldSent then ataxiaBasher_bloodshieldSent() end
+  end
   send("queue addclear free lvmove")
-  if a and ataxiaBasher_bloodshieldSpent then ataxiaBasher_bloodshieldSpent() end
   local hr = S._hitRun
   hr.entry = set
   S.escapeOn("hit and run: in, hit, out")

@@ -71,6 +71,39 @@ some boons (Icosse's Favour: 8 at the start of each ripple) give the same defenc
 
 How the basher uses it: the Magi reflection stand, `.claude/classes/magi.md` ("The reflection stand").
 
+## Bloodshield (the Blood Maiden cloak, ACTIVATE BLOODSHIELD)
+
+`bloodshield` (in the list above) is the defence of ACTIVATE BLOODSHIELD, a power of the cloak of the
+Blood Maiden (a talisman, so any class can use it). TALISMAN INFO QUISALISCLOAK, as quoted in
+`basher/001` (the raw text is not filed in `kb/raw`): "Once it has drunk in enough blood (5 deaths,
+player kills are worth double) the cloak will allow the owner to ACTIVATE BLOODSHIELD, providing a
+shield that will block THE NEXT ATTACK against you", and "failing to make a kill within 3 minutes will
+cause the blood reserves to deplete".
+
+- **It costs EQUILIBRIUM: 0.78 s OURS** (CONFIRMED, one reading, the maintainer's screen 2026-12-01,
+  Magi, [../raw/live/bloodshield_eq_2026-12-01.txt](../raw/live/bloodshield_eq_2026-12-01.txt)): the
+  raise line, then `Equilibrium used: 0.78s.`; our client's equilibrium stopwatch read 0.767 s for the
+  same spend. No `Balance used:` line. BASE derived, not read: 0.92 s at the Aldar Diadem's x0.85, or
+  1.00 s if the x0.78 that our two Magi readings show (CAST REFLECTION 2.34 of 3.00, STORMHAMMER 4.69 of
+  6.00) holds here too. No AB or wiki cost is filed. The factors:
+  [../mechanics/balance-and-queueing.md](../mechanics/balance-and-queueing.md), "Our speed factors".
+- **So nothing that needs equilibrium can follow it in one send.** A balance attack needs equilibrium
+  too: our `touch tentacle` took it, and `wield` and the balance `combo` behind it drew `You must regain
+  equilibrium first.` and were held (`../raw/logs/ours/2026-11-03_081009_Froedine.log`:428-433); a move
+  draws `You are recovering equilibrium and cannot move yet.`
+  (`../raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt`:125). No log holds a refusal right
+  after a bloodshield (our screen gags those lines, and `kb/raw` has no other activation), so that it
+  holds back a balance attack is inferred from those captures, not seen.
+- **Raise line, OURS** (CONFIRMED, same capture): `A crimson shield springs into existence around you,
+  encasing your entire body.` **Loss line:** `The crimson shield surrounding you winks out of
+  existence.` (trigger `highlighting/039`; its source is not filed).
+- **NOT captured:** what the cloak says with no charge or when refused; whether the shield survives a
+  room change; how long it lasts with no attack (TALISMAN INFO names no end but "the next attack").
+  UNVERIFIED (the code's comment in `basher/001`): prone, under an aggression aura, the cloak refuses or
+  eats the charge half the time.
+
+How the basher uses it: `.claude/projects/basher/05-safety-systems.md`, "Blood Maiden Cloak".
+
 ## Our names that are not in this list
 
 `ataxiaTables.defences` (inline in `_groups.yaml`) maps a client-side name to the SERVER-SIDE name

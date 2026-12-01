@@ -229,6 +229,7 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
 | The pre-lock cure (`ataxia_lockBreak`) and the free-value cure (`ataxia_tryActiveCure`), via `ataxia_activeCureHeldForEscape` (`can(x)/003`:163) | Full predicate; a `lockbreak hold` row. **A complete lock (`ataxia_needLockBreak`) breaks anyway**: anorexia blocks the eaten paralysis cure, so without the break no escape can ever leave |
 | The Hot Springs bloodboil (`ataxiaBasher_magiHotSpringsCast`, 001:3266): all five sites | Full predicate; refuses with "the escape owns the equilibrium: <reason>" |
 | The swarm's DIAGNOSE (`S._diagnose`, 009:2613) and the recovery's confirming DIAGNOSE | Full predicate; "no DIAGNOSE yet: <reason>" |
+| The bloodshield's own round (`ataxiaBasher_bloodshieldRound`, 001:2239; 0.78 s OURS, v4.7.550): the round's and the Magi stand's hold | `activeOnly`, every kind, a pull included (its step out rides the next hit); skip `bloodshield` with the reason. The hit and run's own shield, sent next door before its entry, is not gated: the entry is the owner |
 | Trigger 348, "You are already concentrating on regaining equilibrium." (`ataxiaBasher_onConcentrateLine`, 001:1071) | Full predicate, or a queued last-stand shield, the pull chain, the phial tree, a dissect, the kite's step or a compose: no `cq all` and no DIAGNOSE. Otherwise `cq all` + `diagnose` as before. A `concentrate` row and an echo either way |
 
 Not gated, on purpose: the last stand's own shield (it is the owner), the escape moves themselves,
@@ -648,38 +649,59 @@ paralysis, aeon, peace, transfixation, webbed, impaled, constricted, deepsleep, 
   other cards. This path `return`s and forfeits the whole attack cycle, the card layer rides
   the assembled round instead — running both would double-draw a 2-charge card.
 
-### Blood Maiden Cloak (model corrected v4.7.167; the big blow, 2026-12-01)
+### Blood Maiden Cloak (model corrected v4.7.167; the big blow, 2026-12-01; its own round, v4.7.550)
 - On/off: `bmc` (`ataxiaBasher.bloodMaiden`). A talisman, so any class.
-- Trigger: 4+ mobs matching the area target list, **or** any mob in
+- **It costs equilibrium: 0.78 s OURS** (`kb/defences/README.md`, "Bloodshield"; raw
+  `kb/raw/live/bloodshield_eq_2026-12-01.txt`). A command after it in the same send waits for that
+  equilibrium (a balance attack and a move too, from the captures cited there). Before v4.7.550 it rode
+  FIRST in the round, the Magi reflection cast and the hit and run's alias, so each of those was refused
+  and held 0.78 s behind it, or wiped with the held command by the next rebuild.
+- **The rule: the bloodshield goes alone, never in front of a command.** Three senders:
+  - **The basher's round** (`ataxiaBasher_bloodshieldRound`, `basher/001`:2239): when it is wanted the
+    round is `queue addclearfull freestand activate bloodshield` and nothing else (the decision log's
+    pick `bloodshield`); the next round's attack waits for the equilibrium. The gold, card and other
+    riders go with that next round. Not while the attack gate is closed (bound: the queue could not run
+    it) and not while an escape owns the equilibrium (`ataxia_escapeOwnsEq(true)`: a pull's hit carries
+    its step out and must not wait behind the shield, v4.7.543); then the round goes as before and says
+    why (skip `bloodshield`).
+  - **The Magi reflection stand's hold** (`basher/001`:2368): the reflection goes first and alone; the
+    cast never carries the shield. When the gap before the reflection that now stands was outpaced
+    (`ataxiaBasher_magiReflectLastGap`, `basher/017`:548, kept when it rose), the shield is raised in the
+    hold, where our equilibrium idles, before the Hot Springs heal. In the stand's "hit" phase an
+    outpaced gap makes the shield the round in place of the one attack (the stand reads its equilibrium
+    as the attack gone, then recasts).
+  - **The hit and run's way back in** (`S._hitRunSendInHit`, `mnemosyne/009`:1253): `activate
+    bloodshield` is sent alone, next door, after `cq all` and the alias and before `queue addclear free
+    lvmove`; the `free` entry waits for the equilibrium. UNVERIFIED: that the shield survives the step in.
+- Wanted when: 4+ mobs matching the area target list, **or** any mob in
   `ataxiaBasher.bloodMaidenBosses`, **or** (2026-12-01) a big next blow
-  (`ataxiaBasher_bloodshieldWanted`, `basher/001`:2196) — and never while `prone`. A big blow is:
+  (`ataxiaBasher_bloodshieldWanted`, `basher/001`:2264). A big blow is:
   - a hit-and-run room: one attack here in the last 30 s took the bar (`swarm.hitRunHit`, 4000; from
-    wade `swarm.hitRunFrom`, 30; `S._hitRunApplies`). The rider goes on the round that carries the
-    cycle's hit, and `activate bloodshield` goes first in the hit and run's way back in
-    (`.claude/projects/mnemosyne/07-explorer.md`, "In, hit, out");
-  - a Magi reflection stand the denizens outpace (`ataxiaBasher_magiReflectOutpaced`, `basher/017`:526):
+    wade `swarm.hitRunFrom`, 30; `S._hitRunApplies`). The round's shield goes when no pull waits; the
+    way back in carries it otherwise (`.claude/projects/mnemosyne/07-explorer.md`, "In, hit, out");
+  - a Magi reflection stand the denizens outpace (`ataxiaBasher_magiReflectOutpaced`, `basher/017`:530):
     two attacks (`Health lost:` lines, summed per attack) in this room since the last reflection rose,
     or since the stand began. A reflection absorbs a blow with no `Health lost:` line, so each counted
     attack got past it; one per gap is the stand's design (our attack and the recast leave it down
-    1.56 + 2.34 s OURS, the mystic struck every 2.5-3 s OURS). It rides the reflection cast, first
-    (`basher/001`:2309), and the stand's one attack (the rider). The user, 2026-12-01: "Try reflections
+    1.56 + 2.34 s OURS, the mystic struck every 2.5-3 s OURS). The user, 2026-12-01: "Try reflections
     and stand, but if we are taking too much damage (they attack faster than our reflections) you can
     also try activate bloodshield". The stand stays the first answer for a Magi alone (v4.7.543).
-  - Never while a reflection stands (it takes the next blow).
+- Never while `prone`, under Bravado, or while a bloodshield is up (`ataxiaTemp.bloodshieldUp`, set by
+  trigger `highlighting/038`, "A crimson shield springs into existence around you, ..."; cleared by
+  039's "winks out" line): a second shield would wait behind the first.
 - Charge: `ataxiaTemp.bloodshieldReady`, one charge, set by `A cloak of the Blood Maiden
   seems to grow hot against your skin.` (trigger `769_Blood_Maiden_Cloak.lua`, which also
-  gags the line while bashing) and **consumed by one `activate bloodshield`**
-- Guard: `ataxiaTemp.bloodshieldCooldown`, a 3-**second** anti-double-send flag, not a
-  cooldown on the cloak. Since 2026-12-01 also not while `ataxiaTemp.bloodshieldUp` (trigger
-  `highlighting/038`, "A crimson shield springs into existence around you, ..."; cleared by 039's
-  "winks out" line): a second shield would wait behind the first.
-- One reader and one spender for all three senders: `ataxiaBasher_bloodshieldReady()` (why not, or
-  true) and `ataxiaBasher_bloodshieldSpent()` (`basher/001`:2163, 2177).
-- **Cost UNVERIFIED**: no capture in `kb/` says whether ACTIVATE BLOODSHIELD takes balance or
-  equilibrium. It has always ridden the round just before the attack, so it is treated as free, and it
-  is never added to an escape that waits ("nothing spends eq while an escape waits", v4.7.543): only to
-  a round or an entry that goes anyway. It is never a separate `queue addclearfull` send, so it cannot
-  wipe a queued move.
+  gags the line while bashing). **Spent by the raise line, not by the send** (v4.7.550,
+  `ataxiaBasher_bloodshieldRaised`, `basher/001`:2221, called by trigger 038): every rebuild replays the
+  same shield round until that line (the REPLAY rule, `.claude/AGENTS.md`, "`queue addclearfull` decides
+  between a HOLD and a REPLAY"). Bound: 8 s of sends with no raise line (`BLOODSHIELD_CONFIRM`; a run
+  ends after 3 s with no send, `BLOODSHIELD_RUN_GAP`) and the charge is given up, said on screen. The
+  old 3 s `bloodshieldCooldown` flag is gone.
+- One reader for all three senders: `ataxiaBasher_bloodshieldReady()` (`basher/001`:2183, why not, or
+  true); `ataxiaBasher_bloodshieldSent()` stamps each send; `ataxiaBasher_bloodshieldNotSent()` ends the
+  run when a round goes without it (its `queue addclearfull` wipes a queued one).
+- Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua`, "the bloodshield costs equilibrium: it goes
+  alone (v4.7.550)" and "a Blood Maiden charge ready" (the raise line through the real trigger 038).
 
 BLOODSHIELD blocks **the next attack**, once. The code used to read TALISMAN INFO's "failing
 to make a kill within 3 minutes will cause the blood reserves to deplete" as *"the cloak

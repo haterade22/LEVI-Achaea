@@ -51,6 +51,7 @@ instead of repeating them. A timing on any page names its source: BASE (AB or wi
 | KAI CHOKE | 4.00 (AB 896) | -- | 2.60 (x4) | `kb/raw/logs/ours/2026-11-03_081532_Tabethys.log`; fits neither 3.40 nor 2.89: OPEN |
 | CAST REFLECTION (Magi) | 3.00 (ABADMIN 703) | 2.34 (x1) | -- | `kb/raw/live/reflection_attack_2026-11-28.txt`; one reading, x0.78, below the Diadem's 2.55: OPEN |
 | CAST STORMHAMMER (Magi) | 6.00 (ABADMIN 741) | 4.69 (x0.78) | -- | `kb/raw/live/stormhammer_cleave_2026-11-28.txt` ("Equilibrium used: 4.69s"); one reading |
+| ACTIVATE BLOODSHIELD (Blood Maiden cloak, any class) | not filed; derived 0.92 (x0.85) or 1.00 (x0.78) | 0.78 (x1, Magi) | -- | `kb/raw/live/bloodshield_eq_2026-12-01.txt` ("Equilibrium used: 0.78s."); one reading; [../defences/README.md](../defences/README.md), "Bloodshield" |
 | STAFF CAST HORRIPILATION (Magi) | not recorded (ABADMIN 732 lists 4.00 for the staff entry; unclear that it is the STAFFCAST) | 1.56 | -- | `kb/raw/live/cleave_hit_2026-11-28.txt` ("Equilibrium used: 1.56s"); one reading |
 
 Mystor's client shows the same 0.85 / 0.72 ratios (`kb/combat/shikudo.md`, "Measured by his client"),

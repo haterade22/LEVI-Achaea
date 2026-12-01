@@ -762,13 +762,29 @@ describe("hit and run: in, hit, out as one queue entry", function()
     expect(sentHas("setalias lvmove stand/leap n/kill 9001/stand/leap s")).toBe(true)
   end)
 
-  it("a Blood Maiden charge ready: the bloodshield goes first, the charge is spent", function()
+  -- v4.7.550: ACTIVATE BLOODSHIELD costs equilibrium (0.78 s OURS, the maintainer's screen 2026-12-01,
+  -- filed by the parent session as kb/raw/live/bloodshield_eq_2026-12-01.txt). Inside the alias it held
+  -- the step in, the hit and the step out behind it. Now it goes alone, just before the queue line.
+  it("a Blood Maiden charge ready: the bloodshield goes alone before the entry, never inside it", function()
     cycleToSip()
     ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
     ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
     S.onTick()
-    expect(sentHas("setalias lvmove stand/activate bloodshield/n/kill 9001/stand/s")).toBe(true)
-    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+    expect(sentHas("setalias lvmove stand/n/kill 9001/stand/s")).toBe(true)
+    for _, c in ipairs(sent) do                      -- never a piece of the alias, never in a chain
+      if has(c, "bloodshield") then expect(c).toBe("activate bloodshield") end
+    end
+    local iCq, iShield, iQueue
+    for i, c in ipairs(sent) do
+      if c == "cq all" then iCq = i end
+      if c == "activate bloodshield" then iShield = i end
+      if c == "queue addclear free lvmove" then iQueue = i end
+    end
+    expect(iShield ~= nil and iCq ~= nil and iQueue ~= nil).toBe(true)
+    expect(iCq < iShield and iShield < iQueue).toBe(true) -- after the clear, before the entry
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)        -- spent by the raise line, not the send
+    expect(ataxiaTemp.bloodshieldSentAt ~= nil).toBe(true)
+    expect(row("swarm", "in, hit, out", "a bloodshield first") ~= nil).toBe(true)
   end)
 
   it("the old way when the target died before we left (said)", function()
@@ -807,19 +823,150 @@ describe("hit and run: in, hit, out as one queue entry", function()
   end)
 end)
 
-describe("hit and run: the bloodshield when the next blow is big", function()
-  it("any class, a hard-hit room: the round carries the bloodshield (one denizen, no boss)", function()
+-- ---------------------------------------------------------------------------------------------
+-- v4.7.550: ACTIVATE BLOODSHIELD COSTS EQUILIBRIUM. The maintainer's screen, 2026-12-01 (Leviticus,
+-- Magi; filed by the parent session as kb/raw/live/bloodshield_eq_2026-12-01.txt):
+--   A crimson shield springs into existence around you, encasing your entire body.
+--   (LEVI): BLOODSHIELD up -- blocks the NEXT attack.
+--   Equilibrium used: 0.78s.
+-- A command behind it in the same send waits for that equilibrium (a balance attack too: our
+-- `touch tentacle` -> "You must regain equilibrium first." for the combo behind it,
+-- kb/raw/logs/ours/2026-11-03_081009_Froedine.log:428-433). So the shield goes ALONE, and the charge
+-- is spent by the raise line through the REAL trigger highlighting/038.
+-- ---------------------------------------------------------------------------------------------
+local TL = dofile("src_new/tests/trigger_lib.lua")
+local RAISED_FILE = TRIG .. "highlighting/038_Bloodshield_Raised.lua"
+local RAISED_LINE = "A crimson shield springs into existence around you, encasing your entire body."
+local REFLECT_FILE = TRIG .. "magi_offense_tracking/025_Reflection_Cast.lua"
+local REFLECT_LINE = "You cast a spell of reflection over yourself."
+local SHIELD_ROUND = "queue addclearfull freestand activate bloodshield"
+fg = fg or function() end
+bg = bg or function() end
+deselect = deselect or function() end
+
+local function body(file)
+  local fh = assert(io.open(file, "r"))
+  local src = fh:read("*a"); fh:close()
+  return assert((loadstring or load)(assert(src:match("%]%]%-%-\r?\n(.*)$"), "no header: " .. file), file))
+end
+-- One game line through a REAL trigger's pattern (wrapped as the server does) and body.
+local function deliver(file, text)
+  local hit = false
+  for _, r in ipairs(TL.wrap(text, 119)) do
+    if TL.anyMatches(TL.patterns(file), r) then
+      line, matches = r, { r }
+      body(file)()
+      hit = true
+    end
+  end
+  return hit
+end
+local function charge()
+  ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+  ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+end
+-- The round that went out: the last `queue addclearfull` line.
+local function lastRound()
+  for i = #sent, 1, -1 do
+    if has(sent[i], "queue addclearfull") then return sent[i] end
+  end
+  return nil
+end
+
+describe("the bloodshield costs equilibrium: it goes alone (v4.7.550)", function()
+  it("a hard-hit room: the round is the shield ALONE -- no attack behind it; the charge stays until the raise line", function()
     world({ class = "Magi", n = 2 })                 -- two: no reflection stand (bash reflect max 1)
     flare()
     clock = clock + 10
     setRaw(9000)
-    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
-    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    charge()
     sent = {}
     ataxiaBasher_assembleAttack()
-    expect(sentHas("activate bloodshield")).toBe(true)
+    expect(lastRound()).toBe(SHIELD_ROUND)
+    expect(sentHas("staff cast")).toBe(false)        -- the eq attack is not behind it
+    for _, c in ipairs(sent) do                      -- in no chain at all
+      if has(c, "bloodshield") then expect(c).toBe(SHIELD_ROUND) end
+    end
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)
+    expect(ataxiaTemp.bloodshieldSentAt ~= nil).toBe(true)
+  end)
+
+  it("REPLAY: the next rebuild before the raise line sends the same line again (the queue keeps it)", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    charge()
+    ataxiaBasher_assembleAttack()
+    local first = ataxiaTemp.bloodshieldSentAt
+    clock = clock + 0.3
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(lastRound()).toBe(SHIELD_ROUND)
+    expect(ataxiaTemp.bloodshieldSentAt).toBe(first) -- one clock for the run
+  end)
+
+  it("the real raise line spends the charge; the next round is the attack, with no shield", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    charge()
+    ataxiaBasher_assembleAttack()
+    expect(deliver(RAISED_FILE, RAISED_LINE)).toBe(true)
+    expect(ataxiaTemp.bloodshieldUp).toBe(true)
     expect(ataxiaTemp.bloodshieldReady).toBeNil()
-    expect(ataxiaTemp.bloodshieldCooldown).toBe(true)
+    expect(ataxiaTemp.bloodshieldSentAt).toBeNil()
+    expect(echoed("BLOODSHIELD<reset> up")).toBe(true)
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    local r = lastRound() or ""
+    expect(has(r, "staff cast")).toBe(true)
+    expect(has(r, "bloodshield")).toBe(false)
+  end)
+
+  it("no raise line in 8 s of sends: the charge is given up, said, and the attack goes", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    charge()
+    for _ = 1, 16 do                                 -- a rebuild every 0.5 s, the same line each time
+      sent = {}
+      ataxiaBasher_assembleAttack()
+      expect(lastRound()).toBe(SHIELD_ROUND)
+      clock = clock + 0.5
+    end
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+    expect(echoed("never rose")).toBe(true)
+    expect(has(lastRound() or "", "staff cast")).toBe(true)
+  end)
+
+  it("a round without the shield (the room calmed) restarts the clock: a queued one was wiped", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    charge()
+    ataxiaBasher_assembleAttack()
+    expect(ataxiaTemp.bloodshieldSentAt ~= nil).toBe(true)
+    clock = clock + 31                               -- the hard hit leaves the 30 s window
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(has(lastRound() or "", "bloodshield")).toBe(false)
+    expect(ataxiaTemp.bloodshieldSentAt).toBeNil()
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)   -- the charge is kept for the next big blow
+  end)
+
+  it("four target denizens (any class): the same -- the shield's own round, not a rider", function()
+    world({ n = 4 })
+    charge()
+    ataxiaBasher.targetList = { [""] = { "a lesser fire elemental" } }
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(lastRound()).toBe(SHIELD_ROUND)
   end)
 
   it("hits that are not hard: the charge is kept", function()
@@ -827,8 +974,7 @@ describe("hit and run: the bloodshield when the next blow is big", function()
     healthLost("Health lost: 2000 (fire).")
     clock = clock + 10
     setRaw(9000)
-    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
-    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    charge()
     sent = {}
     ataxiaBasher_assembleAttack()
     expect(sentHas("activate bloodshield")).toBe(false)
@@ -841,19 +987,29 @@ describe("hit and run: the bloodshield when the next blow is big", function()
     clock = clock + 10
     setRaw(9000)
     ataxia.afflictions.prone = true
-    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
-    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    charge()
     expect((ataxiaBasher_bloodshieldReady())).toBe(false)
     sent = {}
     ataxiaBasher_assembleAttack()
     expect(sentHas("activate bloodshield")).toBe(false)
   end)
 
-  it("the Magi reflection stand outpaced (two attacks since the stand began): the cast carries it", function()
+  it("a pull's hit waits (its step out rides it): no shield round in front of it (v4.7.543)", function()
+    hardRoom({ class = "Magi", n = 2 })
+    S.onVitals()                                     -- the hit and run's first cycle: a pull is pending
+    expect(S.pullHitPending()).toBe(true)
+    charge()
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(sentHas("activate bloodshield")).toBe(false)
+    expect(sentHas("queue addclear free lvmove")).toBe(true) -- the pull went with its hit
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)
+  end)
+
+  it("the Magi stand outpaced: the reflection goes FIRST and alone; the shield follows in its hold", function()
     world({ class = "Magi" })
     setRaw(4000)                                     -- 42%: the stand starts
-    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
-    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    charge()
     sent = {}
     ataxiaBasher_assembleAttack()
     expect(sentHas("cast reflection at me")).toBe(true)
@@ -863,15 +1019,31 @@ describe("hit and run: the bloodshield when the next blow is big", function()
     expect(ataxiaBasher_magiReflectOutpaced()).toBeNil() -- one blow in the gap is the design
     clock = clock + 1
     healthLost("Health lost: 1500 (fire).")
+    expect(ataxiaBasher_magiReflectOutpaced() ~= nil).toBe(true)
     sent = {}
-    ataxiaBasher_assembleAttack()
-    local last = sent[#sent] or ""
-    expect(has(last, "activate bloodshield")).toBe(true)
-    expect(has(last, "cast reflection at me")).toBe(true)
-    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+    ataxiaBasher_assembleAttack()                    -- still the cast phase: outpaced
+    local r = lastRound() or ""
+    expect(has(r, "cast reflection at me")).toBe(true)
+    expect(has(r, "bloodshield")).toBe(false)        -- never in front of the cast
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)
+    -- The reflection rises (the real trigger 025): the gap it closed was outpaced.
+    clock = clock + 1
+    expect(deliver(REFLECT_FILE, REFLECT_LINE)).toBe(true)
+    expect(ataxiaBasher_magiReflectPhase()).toBe("up")
+    expect(ataxiaBasher_magiReflectOutpaced()).toBeNil() -- counted afresh from this rise
+    expect(ataxiaBasher_magiReflectLastGap() ~= nil).toBe(true)
+    sent = {}
+    ataxiaBasher_assembleAttack()                    -- the hold: our equilibrium idles
+    expect(lastRound()).toBe(SHIELD_ROUND)
+    expect(sentHas("staff cast")).toBe(false)        -- the hold sends no attack
+    expect(deliver(RAISED_FILE, RAISED_LINE)).toBe(true)
+    sent = {}
+    ataxiaBasher_assembleAttack()                    -- shield up, reflection up: nothing goes out
+    expect(sentHas("activate bloodshield")).toBe(false)
+    expect(sentHas("staff cast")).toBe(false)
   end)
 
-  it("a reflection standing: no bloodshield (the reflection takes the next blow)", function()
+  it("a reflection standing over a gap that was NOT outpaced: no bloodshield", function()
     world({ class = "Magi" })
     flare()
     clock = clock + 10
