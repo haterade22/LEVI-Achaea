@@ -513,6 +513,33 @@ function ataxiaBasher_magiReflectRound()
   return "cast", "cast reflection at me"
 end
 
+-- THE DENIZENS OUTPACE THE REFLECTIONS (2026-12-01, user: "Try reflections and stand, but if we are
+-- taking too much damage (they attack faster than our reflections) you can also try activate
+-- bloodshield"). A reflection absorbs a blow without a `Health lost:` line, so every attack the
+-- record holds (ataxiaTemp.attackHits, basher/001 ataxiaBasher_noteAttackHit: the lines of one attack
+-- summed) landed past the stand. One per gap is the design: our one attack and the recast leave the
+-- reflection down for 1.56 + 2.34 s (OURS) and the mystic struck every 2.5-3 s (OURS, the Tsol'dasi
+-- death). OUTPACE_HITS (2) attacks in this room since the last reflection rose (or since the stand
+-- began, before any rose) means they attack faster than we recast. Why, or nil. Read by
+-- ataxiaBasher_bloodshieldWanted (basher/001): the cast round and the one attack carry the bloodshield.
+local OUTPACE_HITS = 2
+function ataxiaBasher_magiReflectOutpaced()
+  local st = ataxiaTemp and ataxiaTemp.magiReflect
+  if not st then return nil end
+  local since = tonumber(st.upAt) or tonumber(st.since)
+  local list = ataxiaTemp.attackHits
+  if not since or type(list) ~= "table" then return nil end
+  local room = gmcp and gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num
+  local n, sum = 0, 0
+  for _, h in ipairs(list) do
+    if h.room == room and (tonumber(h.at) or 0) >= since then
+      n, sum = n + 1, sum + (tonumber(h.sum) or 0)
+    end
+  end
+  if n < OUTPACE_HITS then return nil end
+  return n .. " attacks (" .. sum .. " health) landed past the stand since the last reflection rose: they attack faster than we recast"
+end
+
 -- A reflection stands: the cast line (trigger magi_offense_tracking/025) or gmcp Char.Defences.Add
 -- `reflections` (deffing/001 gotDef). Either one; the second is a no-op.
 function ataxiaBasher_magiReflectionUp()

@@ -83,10 +83,10 @@ One owner of the room at a time: the reflection stand (`basher/017`) in the figh
 
 | Where | State | Margin | What happens | Next |
 |---|---|---|---|---|
-| fight room, stand | no reflection (`cast`) | none | `cast reflection at me` alone | `up` on the cast line |
+| fight room, stand | no reflection (`cast`) | none | `cast reflection at me` alone; outpaced (two attacks landed since the last reflection rose, `ataxiaBasher_magiReflectOutpaced`, 2026-12-01) and a Blood Maiden charge ready: `activate bloodshield` first (`basher/05-safety-systems.md`, "Blood Maiden Cloak") | `up` on the cast line |
 | fight room, stand | no reflection | exposed / lethal | the kite takes the room if it can (`K.handOff`): step out or fly, no hit. Else `lethal`: the flee (outside) or the swarm's retreat when it can act. Else the reflection | kite `out`/`up`, or `up` |
 | fight room, stand | reflection up (`up`) | any | hold; SSC heals. With a margin the 8 s limit does not end the hold | `hit` when a blow takes it |
-| fight room, stand | reflection taken (`hit`) | none | one attack (the class round), then `cast` | `cast` |
+| fight room, stand | reflection taken (`hit`) | none | one attack (the class round; outpaced, the bloodshield rides it as a rider), then `cast` | `cast` |
 | fight room, stand | reflection taken | exposed / lethal | as the second row: the kite leaves, or RECAST, NO ATTACK | kite `out`/`up`, or `cast` |
 | fight room, stand | health at the floor (15%) | any | the kite, the flee, the swarm's retreat or the last stand, if one can act; else the stand holds ("nothing else can act") | that path, or the stand |
 | fight room, kite `cast` | — | none / exposed | the kite's hit; the step out (or fly) on the cast line | `out` / `up` |

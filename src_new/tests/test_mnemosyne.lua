@@ -9170,6 +9170,24 @@ describe("Sharp Mind latches through the boon registry", function()
   end)
 end)
 
+-- 2026-12-01: Maklak's Promise joins the registry -- the hit and run walls its door with it
+-- (mnemosyne/009 S._maklakWalls). The boon's text: "Non-boss denizens can now be impeded by icewalls."
+describe("Maklak's Promise latches through the boon registry", function()
+  local M = ataxia.mnemosyne
+  it("latches from the claim name and from an (ECHO) row, and a run end clears it", function()
+    mnemMaklaksPromise = nil
+    expect(M.BOON_FLAGS["Maklak's Promise"]).toBe("mnemMaklaksPromise")
+    expect(M.latchBoonFlag("Maklak's Promise")).toBe("mnemMaklaksPromise")
+    expect(mnemMaklaksPromise).toBeTrue()
+    mnemMaklaksPromise = nil
+    expect(M.latchBoonFlag("(ECHO) Maklak's Promise")).toBe("mnemMaklaksPromise")
+    expect(mnemMaklaksPromise).toBeTrue()
+    M.clearBoonFlags()
+    expect(mnemMaklaksPromise).toBeFalse()
+    mnemMaklaksPromise = nil
+  end)
+end)
+
 -- ---------------------------------------------------------------------------
 -- v4.7.327: the boon advisor. User: "After it boon contemplates the boon selection, it should give
 -- us a summary ... start recommending some boons" -- "Defensive boons are a priority" -- "It

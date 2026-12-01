@@ -195,6 +195,8 @@ local function world(opts)
   ataxiaBasher = { enabled = true, manual = true, inMnemosyne = true, fleeThresholdPct = 25, shieldThresholdPct = 40 }
   ataxia.afflictions, ataxia.defences = {}, {}
   mnemRollHide, mnemTerrorSkies, mnemDeluge, magiHotSprings = false, false, nil, nil
+  mnemMaklaksPromise = nil
+  S.pursuedAt, S.wallRaised, S.icyRooms, M.run.boss = nil, {}, {}, nil
   S.grounded, S.flying, S.flightConfirmed = nil, nil, nil
   ataxia.denizensHere = { ["9001"] = "a lesser fire elemental" }
   for i = 2, (opts.n or 1) do ataxia.denizensHere[tostring(9000 + i)] = "a lesser fire elemental" end
@@ -554,6 +556,329 @@ describe("hit and run: the Magi's hit is the pull's hit", function()
     local last = sent[#sent] or ""
     expect(has(last, "staff cast horripilation")).toBe(true)
     expect(has(last, "queue addclear free lvmove")).toBe(true)
+  end)
+end)
+
+-- ---------------------------------------------------------------------------------------------
+-- The user's second word on it, 2026-12-01: "Denizens can follow us out, but if we have specific
+-- boons it will work out well. Roll Hide, Maklak's Promise, etc. Our hit lands first if you queue it
+-- like this, go directional;hit;go back out. However we have to monitor the go back out because we
+-- might get paralysed, entangled, etc. So we may have to keep trying to go out. Try reflections and
+-- stand, but if we are taking too much damage (they attack faster than our reflections) you can also
+-- try activate bloodshield (any class it is a talisman we have)."
+-- ---------------------------------------------------------------------------------------------
+
+-- A hard hit taken a while ago (no DYING FAST), health we can spend: the cycle starts on the prompt.
+local function hardRoom(opts)
+  world(opts)
+  flare()
+  clock = clock + 10
+  setRaw(9000)
+end
+
+describe("hit and run: followers and the boons that shed them", function()
+  it("followed, no boon: the cycle does not start (as before), and says why", function()
+    hardRoom()
+    S.pursuedAt = clock
+    S.onVitals()
+    expect(S.state).toBe("idle")
+    expect(echoed("the swarm follows every retreat")).toBe(true)
+  end)
+
+  it("followed, with Roll Hide: the cycle starts, and the step out is the tumble that sheds them", function()
+    hardRoom()
+    S.pursuedAt = clock
+    mnemRollHide = true
+    S.onVitals()
+    expect(S.state).toBe("pulling")
+    expect(S._hitRun.shedBy).toBe("Roll Hide")
+    S.decorate("attack", ";", "kill 9001")
+    expect(sentHas("setalias lvmove stand/tumble s")).toBe(true)
+    expect(row("swarm", "hit and run", "Roll Hide sheds them") ~= nil).toBe(true)
+  end)
+
+  it("followed, with Maklak's Promise: one denizen, and still the door is walled (the wall holds them)", function()
+    hardRoom()
+    S.pursuedAt = clock
+    mnemMaklaksPromise = true
+    S.onVitals()
+    expect(S.state).toBe("pulling")
+    expect(S.mode).toBe("wall")                      -- one denizen: without the boon this is a plain step
+    expect(S._hitRun.shedBy).toBe("Maklak's Promise")
+    S.decorate("attack", ";", "kill 9001")
+    expect(sentHas("setalias lvmove stand/point bracers417868 south/leap s")).toBe(true)
+  end)
+
+  it("Maklak's Promise, not followed: one denizen still gets the wall", function()
+    hardRoom()
+    mnemMaklaksPromise = true
+    S.onVitals()
+    expect(S.mode).toBe("wall")
+  end)
+
+  it("Maklak's Promise does not hold a boss: followed by the boss, no cycle", function()
+    hardRoom()
+    S.pursuedAt = clock
+    mnemMaklaksPromise = true
+    M.run.boss = "lesser fire elemental"
+    S.onVitals()
+    expect(S.state).toBe("idle")
+    expect(echoed("the swarm follows every retreat")).toBe(true)
+  end)
+
+  it("Maklak's Promise, out first (no hit, no new wall): a followed swarm still refuses", function()
+    world()
+    flare()
+    setRaw(4263)                                     -- the next flare kills: out first
+    S.pursuedAt = clock
+    mnemMaklaksPromise = true
+    S.onVitals()
+    expect(S._hitRun).toBeNil()
+    expect(row("swarm", "hold", "the swarm follows every retreat") ~= nil).toBe(true)
+  end)
+end)
+
+describe("hit and run: in, hit, out as one queue entry", function()
+  -- The first cycle: the round carries the hit (kept) and the step out; we land next door, one sip.
+  local function cycleToSip(opts)
+    hardRoom(opts)
+    if opts and opts.maklak then mnemMaklaksPromise = true end
+    S.onVitals()
+    expect(S.state).toBe("pulling")
+    S.decorate("attack", ";", "kill 9001")
+    at(100)
+    ataxia.denizensHere = {}
+    S.onTick()
+    expect(S.state).toBe("funnel")
+    clock = clock + 2.5
+    sip()
+    setRaw(7000)
+    sent, rows, echoes, armed = {}, {}, {}, {}
+  end
+
+  it("back in: step in, the hit, then the step out -- one alias, one queue entry", function()
+    cycleToSip()
+    S.onTick()
+    expect(S.state).toBe("pulling")
+    expect(S._hitRun.inHit).toBe(true)
+    expect(sentHas("setalias lvmove stand/n/kill 9001/stand/s")).toBe(true)
+    expect(sent[#sent]).toBe("queue addclear free lvmove")
+    for _, c in ipairs(sent) do                      -- never a `;` chain Mudlet would split
+      expect(has(c, "n;kill")).toBe(false)
+    end
+    expect(ataxiaTemp.swarmHold).toBe(true)          -- no attack round may wipe it
+    expect(ataxiaTemp.escapeMode).toBe(true)
+    expect(S.pulls[200]).toBe(2)
+    expect(row("swarm", "in, hit, out", "in, hit, out as one queue entry") ~= nil).toBe(true)
+  end)
+
+  it("in the room: the step out is watched and armed; next door again, the next heal decides", function()
+    cycleToSip()
+    S.onTick()
+    at(200)
+    ataxia.denizensHere = { ["9001"] = "a lesser fire elemental" }
+    S.onVitals()                                     -- the prompt after the room change
+    expect(S._hitRun.arrivedIn ~= nil).toBe(true)
+    expect(S._moveWatch ~= nil and S._moveWatch.dir).toBe("s")
+    expect(armed[#armed].dir).toBe("s")
+    expect(ataxiaTemp.swarmHold).toBe(true)
+    at(100)
+    ataxia.denizensHere = {}
+    S.onTick()
+    expect(S.state).toBe("funnel")
+    expect(S._hitRun ~= nil).toBe(true)
+    expect(S._hitRun.inHit).toBeNil()
+  end)
+
+  it("KEEP TRYING TO GET OUT: paralysed after the hit -- said, then re-sent the moment we can move", function()
+    cycleToSip()
+    S.onTick()
+    at(200)
+    ataxia.denizensHere = { ["9001"] = "a lesser fire elemental" }
+    S.onVitals()
+    ataxia.afflictions.paralysis = true
+    local st, why = S._checkMoveWatch()
+    expect(st).toBe("waiting")
+    expect(why).toBe("bound (paralysis)")
+    expect(row("swarm", "hold", "move s held") ~= nil).toBe(true)
+    ataxia.afflictions.paralysis = nil
+    expect((S._checkMoveWatch())).toBe("pending")
+    clock = clock + 1.1
+    sent = {}
+    expect((S._checkMoveWatch())).toBe("resent")
+    expect(sentHas("cq all")).toBe(true)
+    expect(sentHas("setalias lvmove stand/leap s")).toBe(true)
+  end)
+
+  it("KEEP TRYING: entangled -- the refusal parks the step out until we are free", function()
+    cycleToSip()
+    S.onTick()
+    at(200)
+    ataxia.denizensHere = { ["9001"] = "a lesser fire elemental" }
+    S.onVitals()
+    ataxia.afflictions.entangled = true
+    S.onMoveRefusedBound()                           -- "You are too tangled up to do that." (trigger 107)
+    expect(S._pendingFree ~= nil and S._pendingFree.dir).toBe("s")
+    ataxia.afflictions.entangled = nil
+    sent = {}
+    S._resendWhenFree()
+    expect(sentHas("setalias lvmove stand/leap s")).toBe(true)
+  end)
+
+  it("the entry never took us in: next door again, the cycle refunded, counted once", function()
+    cycleToSip()
+    S.onTick()
+    S.onMoveFailed()                                 -- the explorer's timeout, still next door
+    expect(S.state).toBe("funnel")
+    expect(S._hitRun.inHitLost).toBe(1)
+    expect(S.pulls[200]).toBe(1)
+    expect(ataxiaTemp.swarmHold).toBeNil()
+    expect(row("swarm", "hold", "in, hit, out lost") ~= nil).toBe(true)
+  end)
+
+  it("the real Magi round: its staffcast is the hit the way back in carries", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    S.onVitals()
+    ataxiaBasher_assembleAttack()
+    at(100)
+    ataxia.denizensHere = {}
+    S.onTick()
+    clock = clock + 2.5
+    sip()
+    setRaw(7000)
+    sent = {}
+    S.onTick()
+    -- The class's part is what the round sent: the Magi wield rule rides every cast (basher/002).
+    expect(sentHas("setalias lvmove stand/n/wield left staff569815/wield right shield45368/staff cast horripilation at 9001/stand/s")).toBe(true)
+  end)
+
+  it("with Maklak's Promise: the first cycle walls the door; back in, leap in over it, hit, leap out", function()
+    cycleToSip({ maklak = true })
+    expect(S.wallRaised[200]).toBe("south")          -- the first cycle's `point bracers417868 south`
+    S.onTick()
+    expect(sentHas("setalias lvmove stand/leap n/kill 9001/stand/leap s")).toBe(true)
+  end)
+
+  it("a Blood Maiden charge ready: the bloodshield goes first, the charge is spent", function()
+    cycleToSip()
+    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    S.onTick()
+    expect(sentHas("setalias lvmove stand/activate bloodshield/n/kill 9001/stand/s")).toBe(true)
+    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+  end)
+
+  it("the old way when the target died before we left (said)", function()
+    hardRoom()
+    S.onVitals()
+    S.decorate("attack", ";", "kill 9001")
+    ataxia.denizensHere = { ["9002"] = "a lesser fire elemental" } -- 9001 slain, another came
+    S.onTick()                                       -- still in the room, the step out pending
+    at(100)
+    ataxia.denizensHere = {}
+    S.onTick()
+    clock = clock + 2.5
+    sip()
+    setRaw(7000)
+    sent = {}
+    S.onTick()
+    expect(S.state).toBe("reenter")
+    expect(sentHas("setalias lvmove stand/leap n")).toBe(true)
+    expect(row("swarm", "hold", "was not in the room when we left") ~= nil).toBe(true)
+  end)
+
+  it("the old way when a failed step in would send the step out into an unexplored room", function()
+    cycleToSip()
+    MAP.rooms[100].exits.south = 300                 -- room 300: never visited
+    S.onTick()
+    expect(S.state).toBe("reenter")
+    expect(row("swarm", "hold", "would go into unexplored") ~= nil).toBe(true)
+  end)
+
+  it("the old way when the hits are no longer hard (no attack of the bar in 30 s)", function()
+    cycleToSip()
+    clock = clock + 30
+    S.onTick()
+    expect(S.state ~= "pulling").toBe(true)
+    expect(row("swarm", "hold", "the hits are no longer hard") ~= nil).toBe(true)
+  end)
+end)
+
+describe("hit and run: the bloodshield when the next blow is big", function()
+  it("any class, a hard-hit room: the round carries the bloodshield (one denizen, no boss)", function()
+    world({ class = "Magi", n = 2 })                 -- two: no reflection stand (bash reflect max 1)
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(sentHas("activate bloodshield")).toBe(true)
+    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+    expect(ataxiaTemp.bloodshieldCooldown).toBe(true)
+  end)
+
+  it("hits that are not hard: the charge is kept", function()
+    world({ class = "Magi", n = 2 })
+    healthLost("Health lost: 2000 (fire).")
+    clock = clock + 10
+    setRaw(9000)
+    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(sentHas("activate bloodshield")).toBe(false)
+    expect(ataxiaTemp.bloodshieldReady).toBe(true)
+  end)
+
+  it("prone: the charge is kept (the cloak can eat it prone)", function()
+    world({ class = "Magi", n = 2 })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    ataxia.afflictions.prone = true
+    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    expect((ataxiaBasher_bloodshieldReady())).toBe(false)
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(sentHas("activate bloodshield")).toBe(false)
+  end)
+
+  it("the Magi reflection stand outpaced (two attacks since the stand began): the cast carries it", function()
+    world({ class = "Magi" })
+    setRaw(4000)                                     -- 42%: the stand starts
+    ataxiaBasher.bloodMaiden, ataxiaTemp.bloodshieldReady = true, true
+    ataxiaBasher.targetList = ataxiaBasher.targetList or {} -- the live basher always has one
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    expect(sentHas("cast reflection at me")).toBe(true)
+    expect(sentHas("activate bloodshield")).toBe(false) -- nothing outpaced it yet
+    clock = clock + 1
+    healthLost("Health lost: 1500 (fire).")
+    expect(ataxiaBasher_magiReflectOutpaced()).toBeNil() -- one blow in the gap is the design
+    clock = clock + 1
+    healthLost("Health lost: 1500 (fire).")
+    sent = {}
+    ataxiaBasher_assembleAttack()
+    local last = sent[#sent] or ""
+    expect(has(last, "activate bloodshield")).toBe(true)
+    expect(has(last, "cast reflection at me")).toBe(true)
+    expect(ataxiaTemp.bloodshieldReady).toBeNil()
+  end)
+
+  it("a reflection standing: no bloodshield (the reflection takes the next blow)", function()
+    world({ class = "Magi" })
+    flare()
+    clock = clock + 10
+    setRaw(9000)
+    ataxiaTemp.magiReflect = { phase = "up", since = clock, phaseAt = clock, upAt = clock }
+    expect(ataxiaBasher_bloodshieldWanted()).toBeNil()
+    ataxiaTemp.magiReflect = nil
   end)
 end)
 

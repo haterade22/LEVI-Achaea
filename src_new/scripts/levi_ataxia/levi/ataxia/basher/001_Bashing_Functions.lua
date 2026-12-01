@@ -2150,6 +2150,65 @@ local function attackGate()
   return "unknown"
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- THE BLOODSHIELD, ONE CHARGE (Blood Maiden cloak, any class: `bmc`; the model of v4.7.167 is in
+-- assembleAttack below). Shared by the round's rider, the Magi reflection stand's cast (basher/017)
+-- and the hit and run's way back in (mnemosyne/009), so all three spend the one charge the same way.
+-- Whether ACTIVATE BLOODSHIELD costs balance or equilibrium is NOT captured (kb/ has no record); the
+-- rider has always gone in the same round just before the attack, so it is treated as free. It is
+-- therefore never added to an escape that waits (v4.7.543): only to a round or an entry that goes anyway.
+-- ---------------------------------------------------------------------------------------------
+
+-- May a bloodshield go now? true, or false and why not. Side-effect free.
+function ataxiaBasher_bloodshieldReady()
+  ataxiaTemp = ataxiaTemp or {}
+  if not (ataxiaBasher and ataxiaBasher.bloodMaiden) then return false, "the Blood Maiden cloak is off (bmc)" end
+  if not ataxiaTemp.bloodshieldReady then return false, "no charge (five kills earn one)" end
+  if ataxiaTemp.bloodshieldCooldown then return false, "one was sent under 3 s ago" end
+  if ataxiaTemp.bloodshieldUp then return false, "a bloodshield is already up (it blocks the next attack)" end
+  if ataxiaBasher_bravado and ataxiaBasher_bravado() then return false, "Bravado: a blood barrier does nothing" end
+  if ataxia and ataxia.afflictions and ataxia.afflictions.prone then
+    return false, "prone (the cloak can refuse, or eat the charge, prone)"
+  end
+  return true
+end
+
+-- The charge is spent (the send went): the next kill-streak re-earns it; 3 s against a double send.
+function ataxiaBasher_bloodshieldSpent()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.bloodshieldReady = nil
+  ataxiaTemp.bloodshieldCooldown = true
+  if ataxiaTemp.bloodshieldCooldownTimer then pcall(killTimer, ataxiaTemp.bloodshieldCooldownTimer) end
+  ataxiaTemp.bloodshieldCooldownTimer = tempTimer(3, function()
+    ataxiaTemp.bloodshieldCooldown = nil
+    ataxiaTemp.bloodshieldCooldownTimer = nil
+  end)
+end
+
+-- IS THE NEXT BLOW BIG? (2026-12-01, user: "Try reflections and stand, but if we are taking too much
+-- damage (they attack faster than our reflections) you can also try activate bloodshield (any class
+-- it is a talisman we have)".) Why, or nil:
+--   a hit-and-run room: one attack here in the last 30 s took the bar (mnemosyne/009 S._hitRunApplies:
+--     from the wade, `swarm.hitRunHit`, 4000);
+--   a Magi reflection stand the denizens outpace (basher/017 ataxiaBasher_magiReflectOutpaced: two
+--     attacks landed since the last reflection rose).
+-- Not while a reflection stands: it takes the next blow, and our charge would wait behind it.
+function ataxiaBasher_bloodshieldWanted()
+  if ataxiaBasher_magiReflectActive and ataxiaBasher_magiReflectActive() then
+    if ataxiaBasher_magiReflectPhase and ataxiaBasher_magiReflectPhase() == "up" then return nil end
+    local out = ataxiaBasher_magiReflectOutpaced and ataxiaBasher_magiReflectOutpaced()
+    if out then return out end
+  end
+  local S = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  if S and S._hitRunApplies and ataxiaBasher.inMnemosyne then
+    local ok, applies, big, bar = pcall(S._hitRunApplies)
+    if ok and applies == true then
+      return "a big blow: one attack here took " .. tostring(big) .. " (the hit-and-run bar " .. tostring(bar) .. ")"
+    end
+  end
+  return nil
+end
+
 function ataxiaBasher_assembleAttack()
   -- Both emergency branches below now keep their transient state here rather than on the
   -- serialized `ataxia` table, and both run before the first pre-existing unguarded read
@@ -2247,7 +2306,21 @@ function ataxiaBasher_assembleAttack()
       whyPick("reflection", "the reflection stand: no reflection stands, cast one")
       -- The reflection is a Magi cast too: the wield rule (basher/002 ataxiaBasher_magiWield) rides it.
       local wieldC = ataxiaBasher_magiWield and ataxiaBasher_magiWield(ataxia.settings.separator) or ""
-      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. wieldC .. what)
+      -- THE BLOODSHIELD WHEN THE DENIZENS OUTPACE THE REFLECTIONS (2026-12-01): it rides the cast,
+      -- first, and blocks the blow that would land before the reflection rises.
+      local shieldC = ""
+      local outWhy = ataxiaBasher_magiReflectOutpaced and ataxiaBasher_magiReflectOutpaced()
+      if outWhy then
+        local okS, noWhy = ataxiaBasher_bloodshieldReady()
+        if okS then
+          shieldC = "activate bloodshield" .. ataxia.settings.separator
+          ataxiaBasher_bloodshieldSpent()
+          whySkip("+bloodshield", "rides the reflection: %s", tostring(outWhy))
+        elseif whyLive() then
+          whySkip("bloodshield", "%s, but %s", tostring(outWhy), tostring(noWhy))
+        end
+      end
+      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. shieldC .. wieldC .. what)
       return
     end
   end
@@ -2282,7 +2355,7 @@ function ataxiaBasher_assembleAttack()
   -- BRAVADO kills blood barriers too (v4.7.206). The cloak's charge costs FIVE kills to earn,
   -- so spending it on an affix that ignores it is the most expensive no-op available here.
   if ataxiaBasher.bloodMaiden and ataxiaTemp.bloodshieldReady
-     and not ataxiaTemp.bloodshieldCooldown and not ataxiaBasher_bravado() then
+     and not ataxiaTemp.bloodshieldCooldown and not ataxiaTemp.bloodshieldUp and not ataxiaBasher_bravado() then
     -- areaKey(), not gmcp's area: under the incurable-dementia boon gmcp names a hallucinated
     -- real area, so this would read that area's list (or nil) instead of the tower's, never
     -- match a tower denizen, and leave targetCount at 0 -- bloodshield would never fire in
@@ -2308,19 +2381,17 @@ function ataxiaBasher_assembleAttack()
     -- (Also: the cloak refuses while PRONE under aggression aura, and under that aura
     -- has a 50% chance to eat the charge for nothing -- so never burn it while prone.)
     local prone = (ataxia.afflictions and ataxia.afflictions.prone) and true or false
-    if (targetCount >= 4 or hasBoss) and not prone then
-      whySkip("+bloodshield", "rides the round: %s", hasBoss and "a boss is here" or (tostring(targetCount) .. " target denizens"))
+    -- 2026-12-01: also when the next blow is big (a hit-and-run room, or a Magi reflection stand the
+    -- denizens outpace): ataxiaBasher_bloodshieldWanted.
+    local bigWhy = ataxiaBasher_bloodshieldWanted and ataxiaBasher_bloodshieldWanted() or nil
+    if (targetCount >= 4 or hasBoss or bigWhy) and not prone then
+      whySkip("+bloodshield", "rides the round: %s", hasBoss and "a boss is here"
+        or (targetCount >= 4 and (tostring(targetCount) .. " target denizens")) or tostring(bigWhy))
       command = command.."activate bloodshield"..sp
-      ataxiaTemp.bloodshieldReady = nil -- the charge is spent; the next kill-streak re-earns it
-      ataxiaTemp.bloodshieldCooldown = true
-      if ataxiaTemp.bloodshieldCooldownTimer then killTimer(ataxiaTemp.bloodshieldCooldownTimer) end
-      ataxiaTemp.bloodshieldCooldownTimer = tempTimer(3, function()
-        ataxiaTemp.bloodshieldCooldown = nil
-        ataxiaTemp.bloodshieldCooldownTimer = nil
-      end)
+      ataxiaBasher_bloodshieldSpent()
     elseif whyLive() then
       whySkip("bloodshield", prone and "the charge is ready, but we are prone" or
-        "the charge is ready, kept for 4+ target denizens or a boss (%s here)", tostring(targetCount))
+        "the charge is ready, kept for 4+ target denizens, a boss or a big blow (%s here)", tostring(targetCount))
     end
   end
 
@@ -2381,13 +2452,15 @@ function ataxiaBasher_assembleAttack()
     whyRider("+death stare", stareCmd)
     whyRider("+belch", belchCmd)
     whyRider("+soulstorm", stormCmd)
-    command = command..ldeckCmd..stareCmd..belchCmd..stormCmd.._G[ataxiaBasher_bashingFuncs[class]]()
+    local classCmd = _G[ataxiaBasher_bashingFuncs[class]]()
+    command = command..ldeckCmd..stareCmd..belchCmd..stormCmd..classCmd
     -- Mnemosyne swarm tactics (mnemosyne/009): one-shot decorators ride the assembled
     -- chain (e.g. the pull appends ";<backdir>" so the swing and the step out are ONE
     -- queued line). Consumption also arms the swarmHold gate -- see S.decorate.
+    -- The class's own part goes too (2026-12-01): a hit and run keeps it for its way back in.
     local swarm = ataxia.mnemosyne and ataxia.mnemosyne.swarm
     if swarm and swarm.decorate then
-      local ok, decorated = pcall(swarm.decorate, command, sp)
+      local ok, decorated = pcall(swarm.decorate, command, sp, classCmd)
       if ok and type(decorated) == "string" then
         if decorated ~= command then whySkip("+swarm pull", "the swarm's pull rides the swing: %s", decorated:sub(#command + 1)) end
         command = decorated

@@ -964,7 +964,8 @@ end
 
 -- Why no cycle may start now, or nil. The second value is true when another path says it already
 -- (the ladder, the running tactic, the lock retreat, the kite, the reflection stand): recorded only.
-function S._hitRunRefusal(hp)
+-- `outFirst`: this cycle leaves with no hit (no new icewall then, so Maklak's Promise sheds nobody).
+function S._hitRunRefusal(hp, outFirst)
   local ladder = S._hitRunLadderWhy(hp)
   if ladder then return ladder, true end
   if S.state ~= "idle" then return "the swarm is " .. tostring(S.state), true end
@@ -981,7 +982,10 @@ function S._hitRunRefusal(hp)
   if tonumber(ataxiaTemp and ataxiaTemp.lastStandAt) then return "a last stand holds" end
   if S.moveLocked() or S._retreatInFlight() then return "a tumble or a retreat is already on its way", true end
   if S._bound() then return "bound: a step out is refused (the next free prompt decides)" end
-  if S._pursued() then return "the swarm follows every retreat -- fighting here" end
+  -- FOLLOWERS DO NOT END IT WITH A BOON THAT SHEDS OR BLOCKS THEM (user, 2026-12-01: "Denizens can
+  -- follow us out, but if we have specific boons it will work out well. Roll Hide, Maklak's Promise,
+  -- etc."). Without one, a swarm that followed a retreat follows this step out too (v4.7.370).
+  if S._pursued() and not S._hitRunShedBy(outFirst) then return "the swarm follows every retreat -- fighting here" end
   if S._preyTracks() then return "Prey -- every denizen tracks a step out, so we fight here" end
   local cur = M.map and M.map.current
   if cur and S.noTactics[cur] then
@@ -1007,7 +1011,10 @@ function S._maybeHitRun(hp, opts)
     S._sayOnce("hitrun-" .. key, head .. " -- NOT stepping out: " .. why .. ".", "hold", "hit and run")
     return false
   end
-  local block, quiet = S._hitRunRefusal(hp)
+  local lethal, lwhy = S._lethalHit()
+  local dying = opts.alarm or S.dyingFastRecent()
+  local outFirst = (lethal and ("LETHAL: " .. tostring(lwhy))) or (dying and "DYING FAST") or nil
+  local block, quiet = S._hitRunRefusal(hp, outFirst ~= nil)
   if block then
     if quiet then
       S._why("hold", head .. " -- not now: " .. block, "hit and run")
@@ -1030,19 +1037,20 @@ function S._maybeHitRun(hp, opts)
     S._hitRunLeaving = nil
     if not (okE and carried) then return no("spent", "we already left one room -- what is in this one we kill") end
   end
-  local lethal, lwhy = S._lethalHit()
-  local dying = opts.alarm or S.dyingFastRecent()
-  local outFirst = (lethal and ("LETHAL: " .. tostring(lwhy))) or (dying and "DYING FAST") or nil
   local n = (M._denizenCount and M._denizenCount()) or 0
   -- The step: the swarm's wall-and-leap for a crowd indoors (its own rule), a leap over a wall that
   -- already stands, else the plain step (S._escapeCmds: Roll Hide, ice and bad legs tumble). Never a
   -- new wall when we leave without a hit: the `point` costs a balance in this room.
+  -- MAKLAK'S PROMISE (2026-12-01) walls the door at ANY count, indoors or out: with it the wall
+  -- impedes non-boss denizens, so the step out sheds the followers (S._maklakWalls).
   local icy = cur and S.icyRooms and S.icyRooms[cur]
   local walled = cur and S.wallRaised and S.wallRaised[cur]
   local crowdWall = (not outFirst) and S._crowded(n) and S._indoors() and S._cfg().icewall
     and not S._shedsPursuers() and not icy
-  local mode = (walled or crowdWall) and "wall" or "pull"
-  S._hitRun = { room = cur, big = big, bar = bar, at = now(), outFirst = outFirst }
+  local maklakWall = (not outFirst) and S._maklakWallable()
+  local mode = (walled or crowdWall or maklakWall) and "wall" or "pull"
+  S._hitRun = { room = cur, big = big, bar = bar, at = now(), outFirst = outFirst,
+                shedBy = S._hitRunShedBy(outFirst ~= nil) }
   if not S._beginPull(shortBack, longBack, shortFwd, n, mode) then
     S._hitRun = nil
     return false
@@ -1105,6 +1113,261 @@ function S._hitRunReady()
     end
   end
   return true, healed
+end
+
+-- ---------------------------------------------------------------------------
+-- IN, HIT, OUT: THE WAY BACK IN CARRIES THE HIT AND THE STEP OUT (2026-12-01)
+-- ---------------------------------------------------------------------------
+-- User, 2026-12-01: "Our hit lands first if you queue it like this, go directional;hit;go back out.
+-- However we have to monitor the go back out because we might get paralysed, entangled, etc. So we
+-- may have to keep trying to go out."
+--
+-- THE ENTRY. One free-queue entry by the chain alias (v4.7.515, ataxia_setChainAlias, ataxia/003):
+--   setalias lvmove stand/<in>/<hit...>/stand/<out...>      then      queue addclear free lvmove
+-- Mudlet splits `;`, so a `;` chain would queue the first command and send the rest at once: the step
+-- out would go before the step in (.claude/AGENTS.md, "A `;` chain is NOT one queue entry"). The game
+-- runs an alias's pieces in order when the entry fires (balance, equilibrium, not bound): the step in,
+-- then the hit on arrival -- before the denizen's first blow, the user's point. The hit takes the
+-- balance, so the stand and the step out behind it are refused and HELD by the game until balance
+-- returns (kb/mechanics/balance-and-queueing.md, "An off-balance spender inside an alias is refused
+-- and then HELD"): hit, then out.
+--   <in>   the plain step (the user's "go directional"); a leap (mountjump) over our own wall.
+--          A tumble (ice, both legs out) is never followed in one entry: any move after it cancels it
+--          (v4.7.243), so then the old way.
+--   <hit>  the class's part of the round that carried the last cycle's hit (S.decorate keeps it),
+--          only while its target was here when we left and is still the basher's target.
+--   <out>  S._escapeCmds(): the pull's own step out (a leap over our wall, Roll Hide's tumble...).
+--   `activate bloodshield` first when a Blood Maiden charge is ready (basher/001
+--          ataxiaBasher_bloodshieldReady): it blocks the first blow inside.
+-- If <in> fails, <out> goes from HERE: so the door it names from here must lead nowhere, or to a room
+-- we cleared (never lava, never unexplored); otherwise the old way.
+--
+-- NOTHING MAY WIPE IT (.claude/AGENTS.md, "Anything queued that is NOT an attack must hold the
+-- dispatcher"): the swarm hold from the send until we land next door (S._enterFunnel clears it),
+-- re-armed on arrival, and escape mode in each room. A held command survives `queue addclear`, not
+-- CLEARQUEUE ALL (the same kb section).
+--
+-- KEEP TRYING TO GET OUT: the pull's own machinery, armed on arrival (S._hitRunArrived). The move watch
+-- (S._watchMove) re-sends the step out once we can move and it has not gone (MOVE_RESENDS), and says
+-- what holds it while we cannot (paralysed, entangled, stunned); the entangle refusal parks it until we
+-- are free (S.onMoveRefusedBound, BOUND_PENDING s); the explorer's timeout re-sends it PULL_RETRIES times
+-- (S.onMoveFailed). Each re-send is the tactical step (S._tacticalGo: `cq all`, stand, a leap; a tumble
+-- on a bad leg, v4.7.513). Then "pull move lost -- reassessing", and the room decides.
+--
+-- THE OLD WAY (step in alone; the assess inside starts the next cycle) when: no hit was recorded (the
+-- last cycle left without one), its target is gone or changed, no attack of the bar in HIT_RUN_MEMORY,
+-- the step in is a tumble, the door out from here is not safe, the entry cannot be one alias, or the
+-- entry was lost twice. Each says why (decision `hold`, skip "in, hit, out").
+
+-- The denizen ids in this room, as a set.
+function S._idsHere()
+  local out = {}
+  for id in pairs((ataxia and ataxia.denizensHere) or {}) do
+    local n = tonumber(id)
+    if n then out[n] = true end
+  end
+  return out
+end
+
+-- PROGRESS SINCE THE LAST PULL OR CYCLE (the Putoran-wildcat doctrine, 2026-07-26): fewer denizens, a
+-- greater gone, or the same target chipped lower refunds the room's pull budget. True when it did.
+function S._pullProgress(cur, n, g)
+  local snap = cur and S.entrySnap[cur]
+  if not (snap and (S.pulls[cur] or 0) > 0) then return false end
+  local id, hp = S._targetHp()
+  local chipped = id and hp and snap.id == id and snap.hp and hp < snap.hp
+  -- A greater that died or wandered off is progress too, even if a lesser took its place.
+  local fewerGreaters = snap.g and g < snap.g
+  if n < snap.n or chipped or fewerGreaters then
+    S.pulls[cur] = 0
+    S._decide("hit-and-run continues", "progress since last pull ("
+      .. (n < snap.n and (snap.n .. "->" .. n .. " denizens")
+        or (fewerGreaters and (snap.g .. "->" .. g .. " greaters"))
+        or ("target " .. snap.hp .. "%->" .. hp .. "%"))
+      .. ") -- <green>hit-and-run continues<reset>.")
+    return true
+  end
+  return false
+end
+
+local function armSwarmHold()
+  ataxiaTemp.swarmHold = true
+  if S._holdT then pcall(killTimer, S._holdT) end
+  S._holdT = tempTimer(HOLD_TIMEOUT, function()
+    S._holdT = nil
+    ataxiaTemp.swarmHold = nil -- self-clear: a cq all (death/attacked) can destroy the chain
+  end)
+end
+
+-- The entry's text, or nil and why not. `jump`: a re-send, which leaps in (a jump clears any wall).
+function S._hitRunEntry(jump)
+  local hr = S._hitRun
+  local MAP = M.map
+  local cur = MAP and MAP.current
+  local sr = S.swarmRoom
+  if not (hr and hr.hit) then return nil, "no hit was recorded" end
+  local walledIn = sr and S.wallRaised and S.wallRaised[sr]
+  local inCmd
+  if (cur and S.icyRooms and S.icyRooms[cur]) or S._legsOut() then
+    return nil, "the way in is a tumble (ice or both legs out), and nothing may follow a tumble in one entry"
+  elseif walledIn then
+    inCmd = ((ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap") .. " " .. S.fwdShort
+  elseif jump then
+    local verb = S.moveVerb(S.fwdShort)
+    if verb == "tumble" then return nil, "the way in is a tumble" end
+    inCmd = verb .. " " .. S.fwdShort
+  else
+    inCmd = S.fwdShort
+  end
+  -- The step out runs from HERE if the step in fails: that door must lead nowhere or somewhere safe.
+  local long = MAP and MAP.normDir and MAP.normDir(S.backShort)
+  local room = cur and MAP.rooms and MAP.rooms[cur]
+  local dest = long and room and ((room.edges and room.edges[long]) or (room.exits and room.exits[long]))
+  if dest ~= nil and dest ~= 0 and dest ~= true then
+    if (M.edgeIsLava and M.edgeIsLava(cur, S.backShort)) or (M.roomIsLava and M.roomIsLava(dest)) then
+      return nil, "if the step in failed, the step out (" .. S.backShort .. ") from here would go into lava"
+    end
+    if S._exitRank(S.backShort) ~= 1 then
+      return nil, "if the step in failed, the step out (" .. S.backShort .. ") from here would go into "
+        .. tostring(S._exitRankLabel(S.backShort))
+    end
+  end
+  local pre = { "stand" }
+  local shield = ataxiaBasher_bloodshieldReady and ataxiaBasher_bloodshieldReady()
+  if shield then pre[#pre + 1] = "activate bloodshield" end
+  pre[#pre + 1] = inCmd
+  local outs = S._escapeCmds()
+  return table.concat(pre, ";") .. ";" .. hr.hit .. ";stand;" .. table.concat(outs, ";"), shield, inCmd, outs
+end
+
+-- Send the entry from next door. True, or false and why not (nothing sent then).
+function S._hitRunSendInHit(jump)
+  local text, a, inCmd, outs = S._hitRunEntry(jump)
+  if not text then return false, a end
+  if not ataxia_setChainAlias then return false, "no chain alias helper loaded (ataxia/003)" end
+  if not (M.roomLava and M.roomLava()) then send("cq all") end
+  local set, why = ataxia_setChainAlias("lvmove", text)
+  if not set then return false, "the entry cannot be one alias (" .. tostring(why) .. ")" end
+  send("queue addclear free lvmove")
+  if a and ataxiaBasher_bloodshieldSpent then ataxiaBasher_bloodshieldSpent() end
+  local hr = S._hitRun
+  hr.entry = set
+  S.escapeOn("hit and run: in, hit, out")
+  armSwarmHold()
+  if M._tacticalArm then M._tacticalArm(S.fwdShort, HOLD_TIMEOUT) end
+  S._watchMove(S.fwdShort, function() S._hitRunResend() end)
+  return true, set, a, inCmd, outs
+end
+
+-- The move watch's re-send of a lost entry: a leap in this time; failing that, the old way in.
+function S._hitRunResend()
+  local hr = S._hitRun
+  if not (hr and hr.inHit and not hr.arrivedIn and S.state == "pulling") then return end
+  local ok, why = S._hitRunSendInHit(true)
+  if ok then return end
+  hr.inHit = nil
+  S.state = "reenter"
+  S._tacticalGo(S.fwdShort, "<grey>in, hit, out could not be re-sent<reset> (" .. tostring(why) .. ") -- going back in")
+end
+
+-- NEXT DOOR, READY: go back in with the hit and the step out queued. True when the entry went; false
+-- (and why, recorded) for the old way in.
+function S._hitRunGoIn()
+  local hr = S._hitRun
+  if not hr then return false end
+  local cur = M.map and M.map.current
+  local sr = S.swarmRoom
+  local function old(why)
+    S._why("hold", "<grey>hit and run: back in without the queued hit<reset> -- " .. why
+      .. "; the assess inside decides the next cycle.", "in, hit, out")
+    return false
+  end
+  if not (sr and S.fwdShort and S.backShort and cur ~= nil and cur == S.funnelRoom) then
+    return old("no route recorded")
+  end
+  if not hr.hit then return old("no hit was recorded (the last cycle left without one)") end
+  if (tonumber(hr.inHitLost) or 0) >= 2 then return old("the queued entry was lost twice") end
+  local tid = hr.hitTarget
+  if not (tid and type(hr.seen) == "table" and hr.seen[tid]) then
+    return old("the last hit's target (" .. tostring(tid) .. ") was not in the room when we left")
+  end
+  if tonumber(target) ~= tid then return old("the basher's target changed (" .. tostring(target) .. ")") end
+  local mem = tonumber(S.HIT_RUN_MEMORY) or 30
+  local bar = tonumber(S._cfg().hitRunHit) or 4000
+  local big = ataxiaBasher_biggestHitHere and tonumber((ataxiaBasher_biggestHitHere(mem, true)))
+  if not big or big < bar then
+    return old("no attack of " .. bar .. " or more in " .. mem .. " s: the hits are no longer hard")
+  end
+  if S._pursued() and not S._hitRunShedBy(false) then return old("the swarm follows every retreat") end
+  -- The budget is the pull's: MAX_PULLS cycles with no progress (S._hitRunArrived refunds on progress).
+  S.pulls[sr] = (S.pulls[sr] or 0) + 1
+  if S.pulls[sr] > MAX_PULLS then
+    S.noTactics[sr] = true
+    S._hitRun = nil
+    S._decide("hold", "<indian_red>" .. MAX_PULLS .. " hit-and-run cycles made no progress<reset> -- back in to fight that room in place.",
+      "in, hit, out")
+    return false
+  end
+  S._restoreRetreat() -- going back in is a new engagement with its own retreat (as _beginReenter)
+  S.state = "pulling"
+  hr.inHit, hr.inHitAt, hr.arrivedIn = true, now(), nil
+  local ok, set, shield, inCmd, outs = S._hitRunSendInHit(false)
+  if not ok then
+    S.pulls[sr] = S.pulls[sr] - 1
+    S.state = "funnel"
+    hr.inHit = nil
+    return old(set)
+  end
+  S._decide("in, hit, out", "<indian_red>HIT AND RUN<reset> -- in, hit, out as one queue entry: <cyan>" .. tostring(inCmd)
+    .. "<reset>, the hit, then <cyan>" .. table.concat(outs or {}, ", ") .. "<reset> when balance returns"
+    .. (shield and " (a bloodshield first)" or "") .. " (" .. S.pulls[sr] .. "/" .. MAX_PULLS .. ").")
+  return true
+end
+
+-- IN THE ROOM: the hit is going, the step out waits for balance (held by the game). Arm the pull's
+-- watch and holds for the step out, count the cycle's progress. Called on the room change (the gmcp
+-- handler), every prompt (S.onVitals) and every tick: whichever sees it first. True when it was ours.
+function S._hitRunArrived()
+  local hr = S._hitRun
+  if not (hr and hr.inHit and not hr.arrivedIn and S.state == "pulling") then return false end
+  local cur = M.map and M.map.current
+  if cur == nil or cur ~= S.swarmRoom then return false end
+  hr.arrivedIn = now()
+  S._noteRetreat(cur) -- the step out is this room's retreat (v4.7.370 pursuit check, v4.7.482 latch)
+  local n = (M._denizenCount and M._denizenCount()) or 0
+  local g = S._greaterCount()
+  S._pullProgress(cur, n, g)
+  do
+    local id, thp = S._targetHp()
+    S.entrySnap[cur] = { n = n, id = id, hp = thp, g = g }
+  end
+  hr.seen = S._idsHere()
+  S.escapeOn() -- this room's escape mode: attacks held until the step out lands
+  armSwarmHold()
+  if M._tacticalArm then M._tacticalArm(S.backShort, HOLD_TIMEOUT) end
+  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
+  S._why("hit and run", "in: the queued hit, then the step out " .. tostring(S.backShort)
+    .. " (held by the game until balance; watched and re-sent if it does not go)", "in, hit, out")
+  return true
+end
+
+-- THE ENTRY NEVER TOOK US IN (the explorer's timeout, or HOLD_TIMEOUT with no arrival seen). Next door
+-- again: the funnel decides once more (the heal already counted stands). True when it was ours.
+function S._hitRunInLost(why)
+  local hr = S._hitRun
+  if not (hr and hr.inHit and not hr.arrivedIn and S.state == "pulling") then return false end
+  hr.inHit = nil
+  hr.inHitLost = (tonumber(hr.inHitLost) or 0) + 1
+  local sr = S.swarmRoom
+  if sr and S.pulls[sr] then S.pulls[sr] = math.max(0, S.pulls[sr] - 1) end -- no cycle happened
+  S._clearHold()
+  S.escapeOff()
+  S._stopMoveWatch("in, hit, out lost")
+  S.state = "funnel"
+  S._armFunnelTimer(0.5)
+  S._decide("hold", "<indian_red>in, hit, out lost<reset> -- " .. tostring(why) .. " (" .. hr.inHitLost
+    .. "/2); next door, the way back decides again.", "in, hit, out")
+  return true
 end
 
 -- A retreat that never left must not read as a landing if the sweep walks on later.
@@ -1519,9 +1782,13 @@ function S._moveAble()
   local a = ataxia and ataxia.afflictions or {}
   if a.stun then return false, "stunned" end
   if a.unconsciousness or a.sleeping or a.asleep then return false, "asleep" end
-  if S._bound() then return false, "bound" end
+  local bound, by = S._bound()
+  if bound then return false, "bound (" .. tostring(by) .. ")" end
   return true
 end
+
+-- What holds a watched move that the queue only waits on, not a reason to say (2026-12-01).
+local MOVE_WAIT_QUIET = { ["off balance"] = true, ["off equilibrium"] = true, ["no balance reading"] = true }
 
 local function armMoveWatchTimer()
   if S._moveWatchT then pcall(killTimer, S._moveWatchT) end
@@ -1571,6 +1838,13 @@ function S._checkMoveWatch()
   local able, why = S._moveAble()
   if not able then
     w.ableAt = nil
+    -- SAY WHAT HOLDS IT (2026-12-01, user: "we might get paralysed, entangled, etc. So we may have to
+    -- keep trying to go out"). Once per watch and reason; the re-send comes when we can move.
+    if not MOVE_WAIT_QUIET[why] and w.saidWait ~= why then
+      w.saidWait = why
+      S._decide("hold", "<indian_red>move " .. tostring(w.dir) .. " held<reset> -- " .. tostring(why)
+        .. "; re-sending the moment we can move.", "move")
+    end
     return "waiting", why
   end
   w.ableAt = w.ableAt or t
@@ -1703,7 +1977,8 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
       .. " (>= " .. tostring(hr.bar) .. ", wade " .. tostring((M.run and M.run.ripple) or "?") .. ", " .. hpp() .. "%): "
       .. (hr.outFirst and ("out first, no hit (" .. hr.outFirst .. ")")
         or (S.mode == "wall" and "hit once, wall the door and leap it" or "hit once and step out"))
-      .. ", one heal next door, back in (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ").")
+      .. ", one heal next door, back in (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ")"
+      .. (hr.shedBy and ("; followers: " .. hr.shedBy .. " sheds them") or "") .. ".")
     return true
   end
   S._decide(S.mode == "wall" and "pull and wall" or "pull", (g >= 2 and ("<yellow>" .. g .. " greater elementals<reset> (one at a time) -- ISOLATING: ")
@@ -1783,11 +2058,19 @@ function S.pullHitPending()
     and M.map ~= nil and M.map.current == S.swarmRoom) and true or false
 end
 
-function S.decorate(command, sep)
+-- `hit` (2026-12-01): the class's own part of the round (basher/001 passes it), kept by a hit and run
+-- so its next way back in can carry the same hit (S._hitRunGoIn: in, hit, out in one entry).
+function S.decorate(command, sep, hit)
   if ataxiaTemp.swarmPullDir and S.state == "pulling"
      and M.map and M.map.current == S.swarmRoom then -- a forced move mid-arm would make the backdir bogus
     ataxiaTemp.swarmPullDir = nil
     sep = sep or ";"
+    local hr = S._hitRun
+    if hr and hr.room == S.swarmRoom then
+      hr.hit = (type(hit) == "string" and hit:match("%S")) and hit or nil
+      hr.hitTarget = tonumber(target)
+      hr.seen = S._idsHere()
+    end
     -- ONE ENTRY AFTER THE ATTACK (v4.7.515, see S._escapeCmds). The alias goes out now; the queue
     -- line rides the attack's chain as its last piece, so it is sent after the attack's own
     -- `queue addclearfull`. Without the helper, or for a chain that cannot be an alias, the old
@@ -1855,6 +2138,14 @@ function S._armFunnelTimer(delay)
   end)
 end
 
+-- How long the funnel room waits for followers. Behind our own wall, WALL_WINDOW (leakers trickle
+-- slower). A hit and run waits FOLLOW_WINDOW behind a wall too (2026-12-01): its wall is Maklak's
+-- Promise's or a crowd's, and its way back is "time for one sip" (the sip clock, 4.4 s, is longer).
+function S._funnelWindow()
+  if S.mode == "wall" and not S._hitRun then return WALL_WINDOW end
+  return FOLLOW_WINDOW
+end
+
 function S._enterFunnel()
   S._clearHold()
   S.state = "funnel"
@@ -1867,10 +2158,13 @@ function S._enterFunnel()
   -- Own the deadline from birth. The `ql` above usually produces a room event and therefore a
   -- tick, but "usually" is what made this a bug: when nothing follows us there is no combat, no
   -- arrival and no target change, so an event-driven tick has nothing to fire it.
-  local window = (S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW
+  local window = S._funnelWindow()
   S._armFunnelTimer(window)
   -- The hit and run's heal counts from here (2026-12-01): one sip or heal after we landed.
-  if S._hitRun then S._hitRun.landedAt = S.funnelAt end
+  if S._hitRun then
+    S._hitRun.landedAt = S.funnelAt
+    S._hitRun.inHit, S._hitRun.arrivedIn, S._hitRun.inHitLost = nil, nil, nil -- a cycle landed
+  end
   S._decide("funnel", "in the funnel room -- fighting what follows (window " .. window .. "s)"
     .. (S._hitRun and "; then one heal and back in (hit and run)" or "") .. ".")
 end
@@ -1950,6 +2244,8 @@ function S._beginReenter()
         .. ": the ordinary way back (" .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured) decides.", "back in")
     end
   end
+  -- IN, HIT, OUT (2026-12-01): the way back in carries the hit and the step out, one queue entry.
+  if hrGo and S._hitRunGoIn() then return true end
   if not hrGo and not S._reenterReady() then
     S.state = "recovering"
     S.recoverGround = true
@@ -2031,6 +2327,41 @@ end
 
 function S._shedsPursuers()
   return mnemRollHide == true or S._terrorSheds()
+end
+
+-- MAKLAK'S PROMISE (2026-12-01): "Non-boss denizens can now be impeded by icewalls." (the boon's text,
+-- mnemosyne/010; latched by the generic boon flags, mnemosyne/004 M.BOON_FLAGS). It does nothing on its
+-- own: it makes OUR icewall a barrier instead of a pace (07-explorer.md: without it denizens walk
+-- through). So it sheds followers only when the step out walls the door: the swarm's wall mode, the
+-- Bracers of Frost (`point <bracersId> <back>`, then a leap over our own wall), any class that holds
+-- them. A boss is not impeded. Not observed in the game yet: the first fight with it is the test.
+function S._maklakWalls()
+  return mnemMaklaksPromise == true and not S._bossHere()
+end
+
+-- May this room's step out raise (or leap) a Maklak wall? The boon, the icewall setting, and not icy
+-- (the jump slips on ice, v4.7.370). Roll Hide and Terror of the Skies shed them without a wall.
+function S._maklakWallable()
+  if not S._maklakWalls() or S._shedsPursuers() then return false end
+  if S._cfg().icewall == false then return false end
+  local cur = M.map and M.map.current
+  return not (cur and S.icyRooms and S.icyRooms[cur])
+end
+
+-- DO FOLLOWERS END THE HIT AND RUN? (user, 2026-12-01: "Denizens can follow us out, but if we have
+-- specific boons it will work out well. Roll Hide, Maklak's Promise, etc.") The boon whose step out
+-- sheds or blocks them, or nil (then a followed swarm ends it, as before). `noWall`: the step out
+-- raises no new wall (out first, no hit), so Maklak counts only for a wall that already stands.
+function S._hitRunShedBy(noWall)
+  if S._terrorSheds() then return "Terror of the Skies" end
+  if mnemRollHide == true then return "Roll Hide" end
+  if S._maklakWalls() then
+    local cur = M.map and M.map.current
+    local room = (S.state ~= "idle" and S.swarmRoom) or cur
+    if room and S.wallRaised and S.wallRaised[room] then return "Maklak's Promise" end
+    if not noWall and S._maklakWallable() then return "Maklak's Promise" end
+  end
+  return nil
 end
 
 -- The move that sheds them. Terror: a plain step, unless the room is icy. Roll Hide: a tumble.
@@ -2738,10 +3069,11 @@ end
 -- binds or paralyses us lets us take off.
 local FLY_BLOCKERS = { "webbed", "entangled", "transfixation", "impaled", "paralysis",
                        "bound", "daeggerimpale" } -- the last two: the writhe list (001 prios)
+-- True and the affliction's name (2026-12-01: a held step out says what holds it), or false.
 function S._bound()
   local a = ataxia and ataxia.afflictions
   if not a then return false end
-  for _, k in ipairs(FLY_BLOCKERS) do if a[k] then return true end end
+  for _, k in ipairs(FLY_BLOCKERS) do if a[k] then return true, k end end
   return false
 end
 function S._canFly() return not mnemDeluge and not S.grounded and not S._bound() end
@@ -3463,6 +3795,16 @@ function S.onTick()
   end
 
   if S.state == "pulling" then
+    -- IN, HIT, OUT (2026-12-01): sent from next door, the entry has not taken us in yet.
+    local hr = S._hitRun
+    if hr and hr.inHit and not hr.arrivedIn then
+      if S._hitRunArrived() then return true end
+      if cur ~= nil and cur == S.funnelRoom then
+        if (now() - (tonumber(hr.inHitAt) or now())) <= HOLD_TIMEOUT then return true end -- it waits in the queue
+        S._hitRunInLost("no arrival in " .. HOLD_TIMEOUT .. " s")
+        return true
+      end
+    end
     -- A funnel room is somewhere we went TO: never the room we are pulling out of (v4.7.378).
     if cur ~= nil and cur == S.funnelRoom and S.funnelRoom ~= S.swarmRoom then
       S._enterFunnel()
@@ -3478,6 +3820,8 @@ function S.onTick()
       if S._lockGoBack() then return true end
       return false
     end
+    -- Still in the swarm room, chain pending: keep who is here for the next way back in (S._hitRunGoIn).
+    if hr then hr.seen = S._idsHere() end
     return true -- still in the swarm room, chain pending -- hold navigation
   end
 
@@ -3510,10 +3854,10 @@ function S.onTick()
       S.announcedFollow = true
       S.funnelAt = now() -- fighting counts as activity; window restarts after the kill
       -- ...and the clock restarts with it, or the refresh only moves a deadline nothing watches.
-      S._armFunnelTimer((S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW)
+      S._armFunnelTimer(S._funnelWindow())
       return true
     end
-    local window = (S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW
+    local window = S._funnelWindow()
     local remain = (S.funnelAt or 0) + window - now()
     if remain > 0 then
       -- Nobody has followed yet: the Hot Springs heal while we wait (S._hotSpringsWait).
@@ -3640,21 +3984,7 @@ function S.onTick()
   -- the pull budget: the loop is working, keep cycling. Only unproductive cycles
   -- (nothing died, no chip -- e.g. a soldier "tending his wounds" back to full while
   -- we funnel) spend budget, so a true stalemate still caps and fights in place.
-  local snap = cur and S.entrySnap[cur]
-  if snap and (S.pulls[cur] or 0) > 0 then
-    local id, hp = S._targetHp()
-    local chipped = id and hp and snap.id == id and snap.hp and hp < snap.hp
-    -- A greater that died or wandered off is progress too, even if a lesser took its place.
-    local fewerGreaters = snap.g and g < snap.g
-    if n < snap.n or chipped or fewerGreaters then
-      S.pulls[cur] = 0
-      S._decide("hit-and-run continues", "progress since last pull ("
-        .. (n < snap.n and (snap.n .. "->" .. n .. " denizens")
-          or (fewerGreaters and (snap.g .. "->" .. g .. " greaters"))
-          or ("target " .. snap.hp .. "%->" .. hp .. "%"))
-        .. ") -- <green>hit-and-run continues<reset>.")
-    end
-  end
+  S._pullProgress(cur, n, g)
   local shortBack, longBack, shortFwd = S._backDir()
   if not shortBack then
     -- No valid pull route (first grid room, stale fromDir): fight in place.
@@ -3852,6 +4182,7 @@ function S.onVitals()
   if extreme then S._dyingFastAt = now() end
   S._checkPursuit()  -- v4.7.370
   S._resendWhenFree() -- v4.7.370
+  S._hitRunArrived() -- 2026-12-01: in, hit, out -- the step out's watch starts in the room
   if S._checkRighteousFire(hppRawFresh()) then return end -- v4.7.372; the game's own number (v4.7.512)
   if S.state == "recovering" then return end -- the hover loop owns it (self-ticking)
   local s = S._cfg()
@@ -4047,6 +4378,8 @@ end
 
 -- The explorer's tactical-move timeout gave up (arrival never came).
 function S.onMoveFailed()
+  -- In, hit, out (2026-12-01): the entry sent from next door never took us in.
+  if S._hitRunInLost("the move in never arrived (explorer timeout)") then return end
   S._clearHold()
   if S.state == "pulling" then
     -- The step-out was eaten (the Pinnacle death: razer stupidity replaces queued
@@ -4456,6 +4789,7 @@ S._vitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", function() pcall(
 if S._roomH then pcall(killAnonymousEventHandler, S._roomH) end
 S._roomH = registerAnonymousEventHandler("gmcp.Room", function()
   pcall(S.escapeCheckRoom)
+  pcall(S._hitRunArrived) -- 2026-12-01: in, hit, out -- after escapeCheckRoom ends the next door's escape mode
   pcall(S._noteAirborne) -- v4.7.321: a hover's takeoff, noted when it happens (see _noteAirborne)
 end)
 

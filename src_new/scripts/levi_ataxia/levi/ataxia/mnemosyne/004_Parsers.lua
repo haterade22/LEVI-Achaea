@@ -1474,6 +1474,9 @@ M.BOON_FLAGS = {
   ["Spark Extant"]         = "dragonSparkExtant",     -- incantation first at 2+ denizens (basher/002)
   ["Krenindalan Storm"]    = "dragonKrenindalan",     -- breathstorm once per room (basher/002)
   ["Terror of the Skies"]  = "mnemTerrorSkies",       -- leaving sheds non-boss pursuers (009)
+  -- 2026-12-01: "Non-boss denizens can now be impeded by icewalls." (010 boon seed). The swarm walls
+  -- the hit and run's door with it, so a follower does not end the cycle (009 S._maklakWalls).
+  ["Maklak's Promise"]     = "mnemMaklaksPromise",
   ["Death's Demise"]       = "mnemDeathsDemise",      -- v4.7.449: the sweep cures fractures before moving on (008)
   ["Evocation of Fire"]    = "mnemEvocationFire",     -- v4.7.526: Magi casts hellfumes at 2+ denizens, once per 30 s (basher/002)
   ["Evocation of Earth"]   = "mnemEvocationEarth",    -- v4.7.528: Magi casts quake at 2+ denizens, once per 30 s (basher/002)

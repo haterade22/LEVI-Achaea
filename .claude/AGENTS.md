@@ -99,6 +99,12 @@
   you add an ability to a rotation: name its resource, then grep the same function for anything
   else spending it. Helper-by-helper correctness proves nothing. Fix by passing a flag
   (`wordUsed`, `shinSpent`) -- no current-state read can substitute.
+- **In one alias, a failed move leaves the rest of the alias running in the wrong room (2026-12-01).**
+  The hit and run's way back in is one entry, `stand/<in>/<hit>/stand/<out>`: if `<in>` fails (a wall, a
+  slip), `<out>` still runs, from the room we never left, through a door that may lead anywhere. So the
+  entry is sent only when that door leads nowhere or to a cleared room, and never with a tumble in it
+  (any later move cancels a tumble). Before putting a move and anything after it in one alias, ask
+  where the rest runs if the move does not go (`mnemosyne/009` `S._hitRunEntry`).
 - **Skip the CALL, not the result.** When a helper stamps its own cooldown, discarding its
   return value still burns the stamp. `bmThunderstorm` bought a 4s lockout on rounds whose
   output was thrown away.

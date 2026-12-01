@@ -648,14 +648,38 @@ paralysis, aeon, peace, transfixation, webbed, impaled, constricted, deepsleep, 
   other cards. This path `return`s and forfeits the whole attack cycle, the card layer rides
   the assembled round instead — running both would double-draw a 2-charge card.
 
-### Blood Maiden Cloak (model corrected v4.7.167)
+### Blood Maiden Cloak (model corrected v4.7.167; the big blow, 2026-12-01)
+- On/off: `bmc` (`ataxiaBasher.bloodMaiden`). A talisman, so any class.
 - Trigger: 4+ mobs matching the area target list, **or** any mob in
-  `ataxiaBasher.bloodMaidenBosses` — and never while `prone`
+  `ataxiaBasher.bloodMaidenBosses`, **or** (2026-12-01) a big next blow
+  (`ataxiaBasher_bloodshieldWanted`, `basher/001`:2196) — and never while `prone`. A big blow is:
+  - a hit-and-run room: one attack here in the last 30 s took the bar (`swarm.hitRunHit`, 4000; from
+    wade `swarm.hitRunFrom`, 30; `S._hitRunApplies`). The rider goes on the round that carries the
+    cycle's hit, and `activate bloodshield` goes first in the hit and run's way back in
+    (`.claude/projects/mnemosyne/07-explorer.md`, "In, hit, out");
+  - a Magi reflection stand the denizens outpace (`ataxiaBasher_magiReflectOutpaced`, `basher/017`:526):
+    two attacks (`Health lost:` lines, summed per attack) in this room since the last reflection rose,
+    or since the stand began. A reflection absorbs a blow with no `Health lost:` line, so each counted
+    attack got past it; one per gap is the stand's design (our attack and the recast leave it down
+    1.56 + 2.34 s OURS, the mystic struck every 2.5-3 s OURS). It rides the reflection cast, first
+    (`basher/001`:2309), and the stand's one attack (the rider). The user, 2026-12-01: "Try reflections
+    and stand, but if we are taking too much damage (they attack faster than our reflections) you can
+    also try activate bloodshield". The stand stays the first answer for a Magi alone (v4.7.543).
+  - Never while a reflection stands (it takes the next blow).
 - Charge: `ataxiaTemp.bloodshieldReady`, one charge, set by `A cloak of the Blood Maiden
   seems to grow hot against your skin.` (trigger `769_Blood_Maiden_Cloak.lua`, which also
   gags the line while bashing) and **consumed by one `activate bloodshield`**
 - Guard: `ataxiaTemp.bloodshieldCooldown`, a 3-**second** anti-double-send flag, not a
-  cooldown on the cloak
+  cooldown on the cloak. Since 2026-12-01 also not while `ataxiaTemp.bloodshieldUp` (trigger
+  `highlighting/038`, "A crimson shield springs into existence around you, ..."; cleared by 039's
+  "winks out" line): a second shield would wait behind the first.
+- One reader and one spender for all three senders: `ataxiaBasher_bloodshieldReady()` (why not, or
+  true) and `ataxiaBasher_bloodshieldSpent()` (`basher/001`:2163, 2177).
+- **Cost UNVERIFIED**: no capture in `kb/` says whether ACTIVATE BLOODSHIELD takes balance or
+  equilibrium. It has always ridden the round just before the attack, so it is treated as free, and it
+  is never added to an escape that waits ("nothing spends eq while an escape waits", v4.7.543): only to
+  a round or an entry that goes anyway. It is never a separate `queue addclearfull` send, so it cannot
+  wipe a queued move.
 
 BLOODSHIELD blocks **the next attack**, once. The code used to read TALISMAN INFO's "failing
 to make a kill within 3 minutes will cause the blood reserves to deplete" as *"the cloak

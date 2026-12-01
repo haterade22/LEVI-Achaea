@@ -395,7 +395,9 @@ leapt the raw `command` string and `addclearfull`-wiped the explorer's queue.
   atomic: `point` fires on the NEXT balance, `leap` on equilibrium (~7s escape; the 8s
   swarmHold covered it; leap-only cycles are faster). **Without Maklak's Promise denizens
   WALK THROUGH icewalls** — the wall paces the fight rather than barring it; with the boon
-  it should actually impede (still to observe).
+  it should actually impede (still to observe). Since 2026-12-01 the boon is flagged
+  (`mnemMaklaksPromise`) and the hit and run walls its door with it at any count ("Followers
+  and the boons that shed them", below); the ordinary pull's wall rule is unchanged.
 - **Outdoors swarm-followed** (`swarm.kite`, default on): followers >= threshold in the
   funnel, and `S._canFly()` (see *When flight is not an option* below) → `fly`; the
   decorator turns every attack into `land;<attack>;fly` (ground contact
@@ -1242,11 +1244,11 @@ The code: `S._maybeHitRun` (`mnemosyne/009`:997) and its helpers (009:890-1110),
 |---|---|
 | When does it start? | The explorer and swarm tactics on, the swarm idle, a denizen here, from wade `swarm.hitRunFrom` (30), and one attack in this room in the last `S.HIT_RUN_MEMORY` (30 s) took `swarm.hitRunHit` (4000) health or more (`S._hitRunApplies`, 009:936). One attack is the sum of its `Health lost:` lines (`ataxiaBasher_biggestHitHere`, `basher/001`:1627: lines within 0.25 s in one gmcp room). Asked by `onTick`'s assess at any denizen count (009:3609), by `S.onVitals` on every prompt that wants no emergency (009:3911), and by the dying-fast alarm (below). |
 | Why this rule? | "Depending on your boons": the wade alone does not say a room is dangerous, the damage we take does. The record already feeds the lethal-hit rule (v4.7.514) and the Magi stands, so the cycle reads what is already measured. The threshold is absolute health, not a percentage, because the user named a number. Two separate 2500 attacks do not qualify; one 3500 attack does not. |
-| The cycle | **Hit**: the next attack round carries the step out (`S.decorate`, `queue addclear free lvmove`), exactly as a pull (`S._beginPull`, 009:1664, prints "HIT AND RUN -- ..."). **Run**: into the room we came from (`_backDir`), only when it is rank 1 (cleared: never unexplored, never lava) and not a U-turn unless `S._mayReturn()`. A crowded indoor room with icewall on walls the door and leaps it, as any pull. **Heal**: in the funnel room, one health sip ("The elixir heals and soothes you.", `ataxiaTemp.healthSipAt`, `balances/002`), or one Hot Springs heal (`ataxiaTemp.hotSpringsHealAt`, `magi_offense_tracking/033`), or one sip clock (`S.HIT_RUN_SIP_CLOCK` 4.4 s, the ALL LOGS median in `kb/mechanics/foundations.md`) with neither, counted from the landing (009:1873). **Back in** (`S._beginReenter`, 009:1926; `S._hitRunReady`, 009:1082): that one heal, no lock forming, health above the escape line and the panic floor, and no attack of the last 30 s (any room) as big as our health (`ataxiaBasher_safeHp`): one blow in there must not kill. Not the ordinary 85%-and-cured bar. Back in the room, the assess starts the next cycle while the hits stay hard. |
+| The cycle | **Hit**: the next attack round carries the step out (`S.decorate`, `queue addclear free lvmove`), exactly as a pull (`S._beginPull`, 009:1664, prints "HIT AND RUN -- ..."). **Run**: into the room we came from (`_backDir`), only when it is rank 1 (cleared: never unexplored, never lava) and not a U-turn unless `S._mayReturn()`. A crowded indoor room with icewall on walls the door and leaps it, as any pull. **Heal**: in the funnel room, one health sip ("The elixir heals and soothes you.", `ataxiaTemp.healthSipAt`, `balances/002`), or one Hot Springs heal (`ataxiaTemp.hotSpringsHealAt`, `magi_offense_tracking/033`), or one sip clock (`S.HIT_RUN_SIP_CLOCK` 4.4 s, the ALL LOGS median in `kb/mechanics/foundations.md`) with neither, counted from the landing (009:1873). **Back in** (`S._beginReenter`, 009:1926; `S._hitRunReady`, 009:1082): that one heal, no lock forming, health above the escape line and the panic floor, and no attack of the last 30 s (any room) as big as our health (`ataxiaBasher_safeHp`): one blow in there must not kill. Not the ordinary 85%-and-cured bar. **Back in carries the hit and the step out** (2026-12-01, below: "In, hit, out"); without a recorded hit, back in the room the assess starts the next cycle while the hits stay hard. |
 | Out first, no hit | When the next blow kills (`S._lethalHit`, 009:628) or we are dying fast and have not left since (`S.dyingFastRecent`, 009:2805): the step out goes at once with `cq all`, no attack round (`S._pullNoSwing(why, true)`, 009:1720). The user's v4.7.545 rule: "if we are dying fast, we should leave, heal up and then stormhammer once and run out of the room again". |
 | The one-retreat latch (v4.7.482) | Not refused: an exemption of its own kind, `hitrun`, read by `S._spentExemption` (009:655) only while one cycle starts (`S._hitRunLeaving`, set around the call), as the lock retreat's. `S._spendExemption` (009:679) prints "HIT AND RUN -- ...; stepping out although we already left one room (hit and run, user 2026-12-01)". No other path gets it, and each re-entry gives the retreat back as every re-entry does. |
-| Refusals, said and recorded | It does not start, and says why once per 5 s (`S._sayOnce("hitrun-<key>")`, decision `hold`, skip `hit and run`), on: lava; a last stand or a shield-safe stand owning the room; bound; followed (pursued); Prey; no cleared room behind us; a back door that is not rank 1; a U-turn not yet allowed. It stays quiet (recorded only) where another owner speaks: the escape line or the panic floor, the swarm not idle, a lock forming, the Magi kite or the Magi reflection stand active, a tumble or retreat in flight, a room already given up (`noTactics`). Then we fight on. |
-| What ends it | The room clear. The hits no longer hard (no attack that big in 30 s). The escape line or the panic floor (the ladder, the panic and the last stand own those). A lock forming (the lock retreat owns it). Followers (the funnel fights them, as for any pull). `MAX_PULLS` (3) cycles with no progress, then `noTactics` and the room is fought in place (progress, a kill or a chip on the target, refunds the budget). No heal and safe way back within `S.HIT_RUN_WAIT_MAX` (12 s) next door: "hit and run ends here", and the ordinary re-entry (85% and cured) decides. A new ripple (`S.onRipple` -> `S.reset`), a reload (`S._hitRun` is cleared at load, 009:135), `mnem swarm hitrun off`. |
+| Refusals, said and recorded | It does not start, and says why once per 5 s (`S._sayOnce("hitrun-<key>")`, decision `hold`, skip `hit and run`), on: lava; a last stand or a shield-safe stand owning the room; bound; followed (pursued) with no boon that sheds or blocks followers (2026-12-01, below); Prey; no cleared room behind us; a back door that is not rank 1; a U-turn not yet allowed. It stays quiet (recorded only) where another owner speaks: the escape line or the panic floor, the swarm not idle, a lock forming, the Magi kite or the Magi reflection stand active, a tumble or retreat in flight, a room already given up (`noTactics`). Then we fight on. |
+| What ends it | The room clear. The hits no longer hard (no attack that big in 30 s). The escape line or the panic floor (the ladder, the panic and the last stand own those). A lock forming (the lock retreat owns it). Followers WITHOUT a shedding boon: the funnel fights them, as for any pull, and a swarm that followed (`S._pursued`) refuses the next cycle; with Roll Hide, Terror of the Skies or Maklak's Promise (walled) they do not end it (below). `MAX_PULLS` (3) cycles with no progress, then `noTactics` and the room is fought in place (progress, a kill or a chip on the target, refunds the budget). No heal and safe way back within `S.HIT_RUN_WAIT_MAX` (12 s) next door: "hit and run ends here", and the ordinary re-entry (85% and cured) decides. A new ripple (`S.onRipple` -> `S.reset`), a reload (`S._hitRun` is cleared at load, 009:135), `mnem swarm hitrun off`. |
 
 **The dying-fast alarm is the cycle's in its room.** One hard hit trips the damage watchdog by itself: `ataxiaBasher_isDamageRateExtreme` (`basher/001`:653) divides by at least `ataxiaBasher_dmgMinSpan` (3 s, 001:547), so 4995 reads 1665 a second, and 9,400 health lasts 5.6 s at that rate, under `dangerTTL` 6 s (001:657). Left alone, the basher's danger level would disengage, or the ladder would retreat to 85% and cured, on every hard hit: the opposite of "time for one sip". So, above the escape line and the panic floor, `S.hitRunOwnsAlarm` (009:1063) takes the alarm: a cycle already stepping out keeps stepping out (a hit not yet sent is dropped, out first), and an idle room starts a cycle with no hit. Two callers: the basher's danger level, before the panic and the disengage (`basher/001`:773, returns `wait` with decision `danger` / `hit and run`), and `S.onVitals` after the emergency cooldown and before the Roll Hide shed (009:3983). The back-in gate does not read the watchdog: it would still read the hit that made us leave.
 
@@ -1263,9 +1265,70 @@ The code: `S._maybeHitRun` (`mnemosyne/009`:997) and its helpers (009:890-1110),
 
 **Bound.** At most `MAX_PULLS` (3) unproductive cycles per room; at most 12 s next door per cycle; the latch exemption lives only while a cycle starts; every start, wait, end and refusal echoes (throttled) and records a decision row (`.claude/projects/decision-log/README.md`).
 
+#### Followers and the boons that shed them (2026-12-01)
+
+> "Denizens can follow us out, but if we have specific boons it will work out well. Roll Hide, Maklak's Promise, etc." — user, 2026-12-01.
+
+`S._hitRunShedBy(noWall)` (009:2355) names the boon whose step out sheds or blocks the followers, or nil. With one, a swarm that followed a retreat (`S._pursued`) no longer refuses the cycle (`S._hitRunRefusal`, 009:968); without one, today's rule stands (v4.7.370: it fights here). The cycle's start row says it: "followers: <boon> sheds them".
+
+| Boon | What the step out does | Followers |
+|---|---|---|
+| Terror of the Skies (dragon, `mnemTerrorSkies`) | a plain step (`S._shedCmd`) | shed, except the ripple's boss (`S._bossHere`) |
+| Roll Hide (`mnemRollHide`) | a tumble (`S._escapeCmds`, ~4 s) | shed |
+| Maklak's Promise (`mnemMaklaksPromise`, 2026-12-01) | the swarm's wall mode at ANY count, indoors or out (`S._maklakWallable`, 009:2344): `point <bracersId> <long back>`, then a leap over our own wall; later cycles leap only | impeded by the wall, except a boss (`S._maklakWalls`, 009:2338) |
+
+**What Maklak's Promise is.** The boon's text: "Non-boss denizens can now be impeded by icewalls." (`mnemosyne/010_Boon_Seed.lua:215`; no game line of it is captured in `kb/`, and `kb/classes/abadmin.json` has only Glaciate's "A doom of Maklak's make."). It does nothing by itself: it makes OUR icewall a barrier instead of a pace (above, "Without Maklak's Promise denizens WALK THROUGH icewalls"). The wall is the Bracers of Frost (`swarm.bracersId`, default `bracers417868`), an item: any class that holds them. The Magi also has `CAST ICEWALL <direction>` (`kb/classes/magi.md`, BASE 3.00 s of equilibrium); the code does not use it. Latched like the other boons: `M.BOON_FLAGS` (`mnemosyne/004`:1479) from the BOON CLAIM and the BOONS list rows, cleared at run start and end. Not yet observed in a fight: whether the wall holds with the boon, and whether the bracers' wall rises outdoors.
+
+**Not covered.** Out first (no hit) raises no new wall (the `point` costs a balance in the room), so Maklak sheds nobody then unless a wall already stands, and a followed swarm still refuses. Prey still refuses every step out with Maklak (whether a Prey tracker passes an icewall is not captured); Roll Hide and Terror already lift Prey (`S._preyTracks`). A follower that comes anyway (a boss, a broken wall) is fought in the funnel, as before. A hit-and-run funnel waits `FOLLOW_WINDOW` (2 s) even behind a wall, not `WALL_WINDOW` (8 s): `S._funnelWindow` (009:2144), "time for one sip".
+
+#### In, hit, out: the way back in carries the hit (2026-12-01)
+
+> "Our hit lands first if you queue it like this, go directional;hit;go back out. However we have to monitor the go back out because we might get paralysed, entangled, etc. So we may have to keep trying to go out." — user, 2026-12-01.
+
+`S._hitRunGoIn` (009:1275), called by `S._beginReenter` once the one heal is in (`S._hitRunReady`), sends ONE free-queue entry by the chain alias (v4.7.515):
+
+```
+cq all
+setalias lvmove stand/<in>/<hit>/stand/<out>
+queue addclear free lvmove
+```
+
+| Piece | What it is |
+|---|---|
+| `<in>` | the plain step (the user's "go directional"); `leap` (mountjump mounted) over our own wall on that edge; on a re-send, `S.moveVerb` (a leap). A tumble (ice, both legs out) is never followed in one entry (a move after it cancels it, v4.7.243): then the old way |
+| `<hit>` | the class's part of the round that carried the last cycle's hit: `ataxiaBasher_assembleAttack` passes it to `S.decorate(command, sep, classCmd)` (`basher/001`:2463, 009:2063), which keeps it with its target id and the denizen ids here. For the Magi it includes the wield rule (`wield left .../wield right .../staff cast horripilation at <id>`) |
+| `<out>` | `S._escapeCmds()`, the pull's own step out (plain; a leap over our wall; Roll Hide's tumble; both legs out, a tumble) |
+| `activate bloodshield` | first, after `stand`, when a Blood Maiden charge is ready (`ataxiaBasher_bloodshieldReady`, below) |
+
+**Why the order holds.** Mudlet splits `;`, so a `;` chain would queue the first command and send the rest at once (AGENTS.md, "A `;` chain is NOT one queue entry"): the step out would go first. Inside the alias the game runs the pieces in order when the entry fires (balance, equilibrium, not bound). The hit goes on arrival; it takes the balance, so the `stand` and the step out behind it are refused and HELD by the game until balance returns (`kb/mechanics/balance-and-queueing.md`, "An off-balance spender inside an alias is refused and then HELD"). UNVERIFIED in a live fight: that a plain step costs no balance (the user's own order says the hit lands first), and how a held leap behaves after a leap in.
+
+**Nothing wipes it.** The swarm hold (`HOLD_TIMEOUT`, 8 s) from the send, re-armed on arrival, until we land next door (`S._enterFunnel` clears it); escape mode in each room. A held command survives `queue addclear`, not CLEARQUEUE ALL (same kb section).
+
+**Keep trying to get out** is the pull's own machinery, armed on arrival (`S._hitRunArrived`, 009:1330; called from the gmcp room handler, every prompt and every tick, whichever sees the room first):
+
+| Failure | What happens | Bound |
+|---|---|---|
+| Paralysed, webbed, entangled, transfixed, impaled, bound; stunned; asleep | the move watch waits (`S._moveAble`) and says once per reason "move s held -- bound (paralysis); re-sending the moment we can move" (decision `hold`, skip `move`, `S._checkMoveWatch` 009:1826); 1.0 s after we can move with no room change, `S._tacticalGo(back)`: `cq all`, `stand/leap s` (a tumble on a bad leg, v4.7.513) | `S.MOVE_RESENDS` (2) re-sends per watch; a watch lasts `S.MOVE_WATCH_MAX` (12 s) from its last send |
+| "You are too tangled up to do that." (trigger `mnemosyne/107`) | `S.onMoveRefusedBound` parks the step out, `S._resendWhenFree` re-sends it on the first free prompt | `S.BOUND_PENDING` (12 s) |
+| Prone | `stand` precedes the step out in the entry and in every re-send | - |
+| The move never lands (stupidity ate it, a slip) | the explorer's timeout (`HOLD_TIMEOUT`) -> `S.onMoveFailed` re-sends it | `S.PULL_RETRIES` (2) |
+| All of these spent | "pull move lost -- reassessing": the room's assess decides (a new cycle against `MAX_PULLS`, or the ladder at its health) | - |
+
+Why bounded: a move that cannot go after these is not going to go by repeating it; the ladder, the last stand and the panic own the health below the escape line in any case. The paralysis refusal lines (`You are paralysed and unable to do that.`, `You are paralysed and cannot do that.`, 45 each in `kb/raw`) are not wired: which one answers a MOVE is not captured, and the watch does not need them (it reads the affliction).
+
+**The entry never took us in** (the explorer's timeout, or `HOLD_TIMEOUT` with no arrival seen): `S._hitRunInLost` (009:1356) refunds the cycle and the funnel decides again, said ("in, hit, out lost"). Twice lost: the old way.
+
+**The old way** (the plain step back in; the assess inside starts the next cycle) when: no hit was recorded (the last cycle left without one); the hit's target was not in the room when we left, or the basher's target changed; no attack of the bar in 30 s (the hits are no longer hard); the step in is a tumble; the door the step out names from next door leads to a room that is not cleared or is lava (if the step in fails, the step out runs from there); the entry cannot be one alias (`/`, `%`, `{`, over 138 characters); the entry was lost twice. Each is a `hold` row, skip `in, hit, out`. The cycle budget is the pull's: each entry counts one against `MAX_PULLS`, and progress seen on arrival (`S._pullProgress`, 009:1174) refunds it.
+
+#### The bloodshield (2026-12-01)
+
+> "Try reflections and stand, but if we are taking too much damage (they attack faster than our reflections) you can also try activate bloodshield (any class it is a talisman we have)." — user, 2026-12-01.
+
+The Blood Maiden cloak's one charge (`bmc` on) now also rides when the next blow is big: in a hit-and-run room (the round's rider) and on the way back in (the entry above). Rules: `.claude/projects/basher/05-safety-systems.md`, "Blood Maiden Cloak".
+
 **Risks, not settled by a log.** With Roll Hide the Roll Hide panic still owns the health floor. If the denizens always land their blow before ours on the way back in, cycles make no progress and `MAX_PULLS` ends them. For a Magi alone with one denizen the reflection stand and the kite own the room; their "exposed" wait is stricter than one sip. Dementia room numbers are the map's keys, as in the swarm.
 
-Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua` (28 cases: the real trigger 351 and the real sip trigger, the real basher danger level and `S.onVitals`; every guard broken back).
+Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua` (50 cases: the real trigger 351 and the real sip trigger, the real basher round and danger level, `S.onVitals`, the real chain alias; every guard broken back). The Maklak flag: `test_mnemosyne.lua`, "Maklak's Promise latches through the boon registry".
 
 ### Boiling lava - the only unconditional "leave now" (v4.7.254, hardened v4.7.256)
 

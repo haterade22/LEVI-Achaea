@@ -341,7 +341,10 @@ indoor icewall (skipped, as Roll Hide skips it). Terror's command is a plain ste
 cancelled like a tumble); ice still tumbles; a flying panic still lands first (the recovery is on
 the ground). Terror does NOT shed the ripple's boss: `S._bossHere()` (a KNOWN `M.run.boss` name in
 the room) switches it off; Roll Hide still works then. User: "As dragon we can leave without them
-tracking which is like roll hide and maklak's promise". (Maklak's Promise has no flag in the code.)
+tracking which is like roll hide and maklak's promise". Maklak's Promise is flagged since 2026-12-01
+(`mnemMaklaksPromise`, `M.BOON_FLAGS`); it sheds nothing alone, it makes our icewall hold non-boss
+denizens, so only the hit and run's walled step out uses it (`07-explorer.md`, "Followers and the boons
+that shed them").
 
 **THE DRAGON BOON FLAGS ARE IN `M.BOON_FLAGS` (v4.7.447).** Might of Sycaerunax, Draconic Rampage,
 Draconic Sweep, Organ Piercer, Spark Extant, Krenindalan Storm and Terror of the Skies. Their own
