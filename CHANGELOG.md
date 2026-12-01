@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-01 - v4.7.551: A running total of what the stockings give
+
+**What changed.** A new stocking tracker counts every item that a Fallen Elders stocking gives and
+every talisman piece awarded with it. `stockings` shows the totals, `stockings last` shows the last
+stocking, and `stockings reset` clears them. The totals are saved to `<profile>/levi_stockings.lua`.
+
+**Why.** The maintainer opens many stockings and wanted to see what they get each time and what it
+adds up to.
+
+**How.** Trigger 806 matches the first row of `You open an extravagant stocking and find ... inside!`.
+The server wraps that line over several rows, so `ataxiaStockings_more` reads the next rows until one
+ends with `inside!`. Trigger 807 counts `You have been awarded with the <part> for <talisman> talisman
+piece!`. System doc: `.claude/projects/stockings/README.md`. Test: `src_new/tests/test_stockings.lua`.
+
 ## 2026-12-01 - v4.7.550: The bloodshield goes alone: it costs equilibrium, so it no longer holds back the attack, the reflection or the way back in
 
 **What.** ACTIVATE BLOODSHIELD (the Blood Maiden cloak, `bmc`, any class) is never in front of another command again. Three senders changed:

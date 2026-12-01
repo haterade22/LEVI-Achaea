@@ -1,0 +1,9 @@
+Source: the maintainer's paste, 2026-12-01 (OPEN STOCKING without an owner, then OPEN STOCKING<id> FALLENELDERS). Verbatim.
+
+Specify whether to open your stocking for logosmas or fallenelders talismans. OPEN STOCKING FALLENELDERS for instance.
+14:06:43:422 [15636] [100] |(Penwize|11%)|[ [ ]] Target: Burns 0 [scald] 
+You have been awarded with the parchment for a crumpled map talisman piece!
+You have been awarded with the rim for a faceless coin talisman piece!
+You have been awarded with the straps for a coral gauntlet talisman piece!
+You have been awarded with the head for a gavel of the first judge talisman piece!
+You open an extravagant stocking and find 25 raffle tickets, a scintillating gem of the Beach, a scintillating gem of the Forest, a scintillating gem of the Freshwater, a scintillating gem of the Freshwater, a scintillating gem of the Garden, a scintillating gem of the Magma Caves, a scintillating gem of the Magma Caves, a scintillating gem of the Ocean, a scintillating gem of the Path, a scintillating gem of the River, a scintillating gem of the River, a scintillating gem of the Road, a scintillating gem of the Ruins, a scintillating gem of the Ruins, a scintillating gem of the Sewer, a scintillating gem of the Sewer, a scintillating gem of the Stars, a scintillating gem of the Storm, a scintillating gem of the Swamp, a scintillating gem of the Valley, an Anklet of Dashing, and 2 racetrack tickets inside!
