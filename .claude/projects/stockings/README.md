@@ -7,9 +7,10 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 
 - Open a stocking with `OPEN STOCKING<id> FALLENELDERS`. A plain `OPEN STOCKING` asks for the owner
   (logosmas or fallenelders) and opens nothing.
-- `stockings` shows the totals and the number of stockings opened.
-- `stockings last` shows what the last stocking gave, with its talisman pieces.
-- `stockings reset` clears the totals.
+- `stocklog` shows the totals and the number of stockings opened.
+- `stocklog last` shows what the last stocking gave, with its talisman pieces.
+- `stocklog reset` clears the totals.
+- The alias is not `stockings`: `STOCKINGS` is a game command (v4.7.552 renamed it).
 
 ## How it works
 
@@ -18,7 +19,7 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 | Parser, totals, save, display | `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/035_Stockings.lua` |
 | Open line (first row) | `src_new/triggers/levi_ataxia/for_levi/leviticus/806_Stocking_Opened.lua` |
 | Talisman award line | `src_new/triggers/levi_ataxia/for_levi/leviticus/807_Stocking_Talisman_Award.lua` |
-| `stockings` alias | `src_new/aliases/levi_ataxia/for_levi/levi_062424/204_Stockings.lua` |
+| `stocklog` alias | `src_new/aliases/levi_ataxia/for_levi/levi_062424/204_Stocklog.lua` |
 | Test | `src_new/tests/test_stockings.lua` |
 
 - The open line is several hundred columns. The server wraps it at 119-124, so trigger 806 matches only

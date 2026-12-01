@@ -26,7 +26,7 @@ packageName: ''
 -- ends with "inside!" (at most MAX_ROWS rows). Talisman awards are counted by trigger 807.
 --
 -- The totals are saved to their own file, <profile>/levi_stockings.lua, after each opening, so
--- they survive a restart and a package reimport. `stockings` shows them; see alias 204.
+-- they survive a restart and a package reimport. `stocklog` shows them; see alias 204.
 
 ataxiaStockings = ataxiaStockings or {}
 local S = ataxiaStockings
@@ -92,7 +92,7 @@ function ataxiaStockings_record(kind, body)
   ataxiaStockings_save()
   local count = 0
   for _, n in pairs(got) do count = count + n end
-  ataxiaEcho(string.format("Stocking #%d logged: %d items. STOCKINGS shows the totals.", S.data.opened, count))
+  ataxiaEcho(string.format("Stocking #%d logged: %d items. STOCKLOG shows the totals.", S.data.opened, count))
 end
 
 -- Trigger 807: "You have been awarded with the <part> for <talisman> talisman piece!"
@@ -156,7 +156,7 @@ local function show(title, t)
   end
 end
 
--- Alias 204: `stockings`, `stockings last`, `stockings reset`.
+-- Alias 204: `stocklog`, `stocklog last`, `stocklog reset` (not `stockings`, a game command).
 function ataxiaStockings_show(arg)
   if arg == "reset" then
     S.data = blank()

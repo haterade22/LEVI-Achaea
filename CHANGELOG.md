@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-01 - v4.7.552: The stocking totals move to STOCKLOG
+
+**What changed.** The stocking tracker's alias is now `stocklog` (`stocklog last`, `stocklog reset`).
+It was `stockings`.
+
+**Why.** `STOCKINGS` is a game command. The alias caught it, so the game command never reached the
+game. The saved totals in `<profile>/levi_stockings.lua` are unchanged.
+
 ## 2026-12-01 - v4.7.551: A running total of what the stockings give
 
 **What changed.** A new stocking tracker counts every item that a Fallen Elders stocking gives and
