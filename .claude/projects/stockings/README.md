@@ -33,4 +33,5 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 - The totals are saved to `<profile>/levi_stockings.lua` after each stocking and talisman, outside the
   `ataxia` save, so a reimport or a settings restore does not touch them.
 
-The game text: `kb/raw/events/2026-12-01_fallen-elders-stocking.txt`.
+The game text: `kb/raw/events/2026-12-01_fallen-elders-stocking.txt`. What each talisman does:
+`kb/items/talismans-fallenelders.md`.
