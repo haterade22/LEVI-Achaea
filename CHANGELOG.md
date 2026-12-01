@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-01 - v4.7.546: The ripple map marks lava rooms
+
+**What.** A visited room that is a known lava room is drawn with a lava style (`STYLE.lava`) and the text `~`; with an unwalked door it reads `~?`. The current lava room keeps the green current style but shows the same text. The tooltip ends with ` -- LAVA`. Display only: no movement changed.
+
+**Why.** The maintainer saw no lava marker on the map. The lava escape walks forward through the room, so that room's unwalked door is walked and its `?` disappears; nothing showed that the room was lava. Maintainer decision, 2026-12-01: keep all movement exactly as it is, change only the display.
+
+**How.** `MAP.render` (`mnemosyne/006_Ripple_Map_Window.lua`) asks `ataxia.mnemosyne.roomIsLava` at render time (008 loads after 006, so through a guard). The map already redraws on every `gmcp.Room.Info`. Test: `test_mnemosyne.lua`, "ripple map lava marker" (the real render with fake labels; broken back, both tests fail). Doc: `.claude/projects/mnemosyne/04-ripple-map.md`.
+
 ## 2026-12-01 - v4.7.545: Magi swarm pull hit is stormhammer again at 3 or more denizens
 
 **What.** The swarm's pull ("hit once and pull back") now hits with `cast stormhammer` at up to 3 denizens when 3 or more non-own denizens are in the room and the mana allows it (`ataxiaBasher_magiPullHit`, `basher/002`). At 1 or 2 denizens or on low mana the hit stays `staff cast horripilation`. When we are dying fast, no pull starts (`S.dyingFastRecent`, v4.7.543): the swarm leaves, recovers to `swarm.returnAt` (85%), comes back, and the next pull hits with stormhammer and steps out again. The decision log's "pull hit" record names which one went out and why.

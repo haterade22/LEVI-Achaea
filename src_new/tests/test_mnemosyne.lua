@@ -10681,3 +10681,84 @@ end)
 
 -- The seam above replaced the global helper: put the real one back for the files that follow.
 ataxia_queueChain = REAL_QUEUE_CHAIN
+
+-- Ripple map: lava marker (v4.7.546). Runs the REAL MAP.render with fake Geyser labels.
+describe("ripple map lava marker", function()
+  -- 006 is not loaded by the header of this file; load the real renderer here.
+  dofile("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/006_Ripple_Map_Window.lua")
+  local MAP = ataxia.mnemosyne.map
+  local savedWindow, savedCells, savedContainer, savedLava
+
+  local function fakeLabel()
+    local l = { style = nil, text = nil, tip = nil }
+    function l:move() end
+    function l:resize() end
+    function l:hide() end
+    function l:show() end
+    function l:setStyleSheet(s) self.style = s end
+    function l:echo(t) self.text = t end
+    function l:setClickCallback() end
+    function l:setToolTip(t) self.tip = t end
+    return l
+  end
+
+  local function setup()
+    savedWindow, savedCells, savedContainer = MAP.window, MAP.cells, MAP.container
+    savedLava = M.explore.lavaRooms
+    MAP.window = {}
+    MAP.cells = {}
+    MAP.container = {}
+    local realCell = MAP._cell
+    MAP._cell = function(id)
+      if not MAP.cells[id] then MAP.cells[id] = fakeLabel() end
+      return MAP.cells[id]
+    end
+    M.explore.lavaRooms = {}
+    return realCell
+  end
+
+  local function find(num)
+    for _, l in pairs(MAP.cells) do
+      if l.tip and l.tip:find("^room" .. num) then return l end
+    end
+  end
+
+  it("shows ~ for a lava room, ~? with an unwalked door, plain current style", function()
+    local realCell = setup()
+    MAP.reset()
+    MAP.onRoom(1, "room1", { east = 2, north = 0 }, nil) -- lava, unwalked north
+    MAP.onRoom(2, "room2", { west = 1, east = 3 }, "east")
+    MAP.onRoom(3, "room3", { west = 2 }, "east")
+    M.explore.lavaRooms[1] = { at = 0 }
+    M.explore.lavaRooms[2] = { at = 0 }
+    MAP.render()
+    local l1, l2, l3 = find(1), find(2), find(3)
+    expect(l1.text).toBe("~?")
+    expect(l1.style:find("#ff5a00", 1, true) ~= nil).toBeTrue()
+    expect(l1.tip).toBe("room1 -- LAVA")
+    expect(l2.text).toBe("~")
+    expect(l3.text).toBe("")
+    expect(l3.tip).toBe("room3")
+    MAP.reset()
+    MAP._cell = realCell
+    MAP.window, MAP.cells, MAP.container = savedWindow, savedCells, savedContainer
+    M.explore.lavaRooms = savedLava
+  end)
+
+  it("keeps the current style but shows ~ on the current lava room", function()
+    local realCell = setup()
+    MAP.reset()
+    MAP.onRoom(1, "room1", { east = 2 }, nil)
+    MAP.onRoom(2, "room2", { west = 1 }, "east")
+    M.explore.lavaRooms[2] = { at = 0 }
+    MAP.render()
+    local l2 = find(2)
+    expect(l2.text).toBe("~")
+    expect(l2.style:find("#33ff33", 1, true) ~= nil).toBeTrue()
+    expect(l2.style:find("#ff5a00", 1, true)).toBeNil()
+    MAP.reset()
+    MAP._cell = realCell
+    MAP.window, MAP.cells, MAP.container = savedWindow, savedCells, savedContainer
+    M.explore.lavaRooms = savedLava
+  end)
+end)

@@ -286,11 +286,14 @@ Every one of the (usually 16) cells is drawn. A **visited** room's cell uses a p
 | Cell | Style |
 |------|-------|
 | Current room (`r.num == MAP.current`) | green (`STYLE.current`) |
+| Known lava room (`ataxia.mnemosyne.roomIsLava`), not current (v4.7.546) | orange-red (`STYLE.lava`), `006_Ripple_Map_Window.lua:165` |
 | Visited room with unexplored exits (`hasUnexplored`) | gold-bordered (`STYLE.unexplored`) |
 | Other visited room | grey (`STYLE.room`) |
 | **Unvisited grid position** | dim (`STYLE.placeholder`) |
 
 The `"?"` marker is set **separately** — `lbl:echo(MAP.hasUnexplored(r.num) and "?" or "")` runs unconditionally for visited cells, independent of the style branch. So any room with a reported-but-unwalked exit shows `?`, **including the green current room** (the common case — you've just arrived and haven't walked its other exits yet); a fully-explored room shows nothing.
+
+**Lava marker (v4.7.546, `006_Ripple_Map_Window.lua:159-171`).** The label text is `~` for a known lava room and `~?` when it also has an unwalked door; the current lava room keeps the green `STYLE.current` but shows the same text; the tooltip ends with ` -- LAVA`. The predicate `roomIsLava` (`008_Explorer.lua:671`, backed by `lavaRooms`, cleared per ripple) is read at render time through a guard, because 008 loads after 006. Display only: the lava escape still walks forward through the room, so the lava room's own `?` usually disappears (the escape walks its door). The map redraws on every `gmcp.Room.Info` (`005_Ripple_Map.lua:812`), so the mark written by `onLava` while we stand in the room shows after we leave it.
 
 A visited cell's tooltip is the room name, and its `setClickCallback(function() MAP.walkTo(r.num) end)` uses a **direct function** (not a name-string callback) so it always resolves. Placeholder cells are inert — a no-op click callback and an `"unexplored"` tooltip.
 

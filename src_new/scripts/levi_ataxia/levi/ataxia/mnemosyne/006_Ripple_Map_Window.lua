@@ -36,6 +36,7 @@ local STYLE = {
   placeholder = "background-color: rgba(45,45,45,120); border: 1px solid #2b2b2b;", -- unvisited slot
   room = "background-color: rgba(70,70,70,255); border: 1px solid #303030; qproperty-alignment: AlignCenter; color: #bbbbbb; font-size: 7pt;",
   unexplored = "background-color: rgba(95,80,20,255); border: 2px solid #d4b000; qproperty-alignment: AlignCenter; color: #ffffff; font-size: 7pt;",
+  lava = "background-color: rgba(120,25,5,255); border: 2px solid #ff5a00; qproperty-alignment: AlignCenter; color: #ffd0a0; font-size: 7pt;",
   current = "background-color: rgba(0,150,0,255); border: 2px solid #33ff33; qproperty-alignment: AlignCenter; color: #ffffff; font-size: 7pt;",
 }
 
@@ -153,16 +154,22 @@ function MAP.render()
       lbl:move((col - 1) * cw .. "%", (row - 1) * ch .. "%")
       lbl:resize(cw .. "%", ch .. "%")
       if r then
+        -- LAVA MARKER (v4.7.546): ask the explorer at render time (008 loads after this file).
+        local mn = ataxia and ataxia.mnemosyne
+        local isLava = (mn and mn.roomIsLava and mn.roomIsLava(r.num)) and true or false
+        local unexp = MAP.hasUnexplored(r.num)
         local st = STYLE.room
         if r.num == MAP.current then
           st = STYLE.current
-        elseif MAP.hasUnexplored(r.num) then
+        elseif isLava then
+          st = STYLE.lava
+        elseif unexp then
           st = STYLE.unexplored
         end
         lbl:setStyleSheet(st)
-        lbl:echo(MAP.hasUnexplored(r.num) and "?" or "")
+        lbl:echo((isLava and "~" or "") .. (unexp and "?" or ""))
         lbl:setClickCallback(function() MAP.walkTo(r.num) end) -- direct fn, always resolves
-        pcall(function() lbl:setToolTip(tostring(r.name or ("#" .. tostring(r.num)))) end)
+        pcall(function() lbl:setToolTip(tostring(r.name or ("#" .. tostring(r.num))) .. (isLava and " -- LAVA" or "")) end)
       else
         lbl:setStyleSheet(STYLE.placeholder) -- unvisited slot in the 4x4
         lbl:echo("")
