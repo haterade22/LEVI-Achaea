@@ -632,7 +632,8 @@ is visible in game.
 ### Toggles
 
 `bash dw boinad on|off` (default off — 32 rage + the shared word balance for a 5s charm),
-`bash dw cull on|off` (default off), `bash dw keepers on|off` (default on).
+`bash dw cull on|off` (default off), `bash dw keepers on|off` (default on),
+`bash dw distortboost on|off` (default on: the Timequake distortion is cast boosted, no equilibrium).
 
 ### Mnemosyne boon: Flashforward (v4.7.146)
 
@@ -802,11 +803,18 @@ whitespace -- but the separator is `;`, so every cash-in round shipped a trailin
 `CHRONO DISTORTION [BOOST]` (AB 2426), works on "Adventurers and room", **300 age**. User-directed
 shape: at **2+ denizens, on entrance, once per location.**
 
-* **Not boosted.** Boost removes the *equilibrium* cost. The reason given was that "an eq ability
-  already rides free beside the balance swing" -- FALSE (v4.7.553): the swing waits for that
-  equilibrium (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"). So boost would save one wait per room, against the
-  AB's warning that the spell grows "progressively less potent the older you grow". REOPENED: the code
-  is unchanged until the size of that penalty is known.
+* **Boosted (2026-12-01, the maintainer's decision).** The basher sends `chrono distortion boost`.
+  AB 2426 (`kb/raw/abadmin/aeonics_distortion_2426.txt`): "boosting this ability removes the eq cost.
+  However, the older you are, the less able you are to maintain this spell, resulting in it becoming
+  progressively less potent the older you grow." Until then it went out plain on the belief that "an
+  eq ability already rides free beside the balance swing" -- FALSE (v4.7.553, `kb/mechanics/balance-and-queueing.md`,
+  "An equilibrium rider is not free"). Boost removes the equilibrium the swing waits for; the potency
+  penalty grows with age and the cast goes only at age <= `dwAgeCap` (400), so we are young when we
+  cast; the escape block's potency is not relied on. UNCONFIRMED: whether the potency also scales the
+  Timequake damage, and whether a boosted cast prints the same confirmation line (073). The setting
+  `ataxiaBasher.dwDistortBoost` is read as `~= false` (no migration); `bash dw distortboost off` sends
+  it plain. A boosted distortion spends no equilibrium, so it still goes while an escape owns the
+  equilibrium; a plain one and chrono blur stand down (`.claude/projects/basher/README.md`, "Rider rounds").
 * **The refusal is the authority.** `You have already distorted time in this location.` (trigger
   `mnemosyne/074`) is what stops a re-cast -- our own room bookkeeping cannot be trusted across a
   dementia-renumbered room, and the cast line `Bending your considerable will upon the temporal

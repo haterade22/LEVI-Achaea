@@ -238,11 +238,14 @@ describe("Winter's Heart -- DEEPFREEZE as a room-wide cold AoE", function()
     expect(ataxiaBasher_winterDeepfreeze(";")).toBe("cast deepfreeze;")
   end)
 
-  it("rides the round WITHOUT replacing the swing (it is an eq cast)", function()
+  -- 2026-12-01: no longer in the Infernal round. With no cooldown of its own it could hold the swing
+  -- back at every recovery in a crowd, so it is its own rider round from the assembler (basher/001,
+  -- ataxiaBasher_deepfreezeRider; test_class_riders_2026_12_01.lua).
+  it("is not in the Infernal round: the swing goes without it", function()
     reset(); mnemWintersHeart = true; denizens = 3
     local cmd = ataxiaBasher_infernalBashing()
-    expect(has(cmd, "cast deepfreeze")).toBeTrue()
-    expect(has(cmd, "dsl 42")).toBeTrue() -- balance swing still happens
+    expect(has(cmd, "deepfreeze")).toBeFalse()
+    expect(has(cmd, "dsl 42")).toBeTrue()
   end)
 
   it("yields on a shielded round", function()

@@ -6270,12 +6270,14 @@ describe("Timequake distortion", function()
     dwTimequake = true
   end
 
+  -- BOOSTED since 2026-12-01 (the maintainer's decision): boost removes the equilibrium the swing
+  -- waits for. `dwDistortBoost` is read as `~= false`, so an unset save boosts.
   it("distorts at 2+ denizens, once per room", function()
     setup(2)
-    expect(ataxiaBasher_dwTimequake(";")).toBe("chrono distortion;")
+    expect(ataxiaBasher_dwTimequake(";")).toBe("chrono distortion boost;")
     expect(ataxiaBasher_dwTimequake(";")).toBe("") -- same room
     gmcp.Room.Info.num = 501
-    expect(ataxiaBasher_dwTimequake(";")).toBe("chrono distortion;")
+    expect(ataxiaBasher_dwTimequake(";")).toBe("chrono distortion boost;")
   end)
 
   it("is inert below the threshold and without the boon", function()

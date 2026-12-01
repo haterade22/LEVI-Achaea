@@ -2273,6 +2273,9 @@ end
 --   soulstorm   eq "greatly reduced" against a denizen (ABADMIN 142; size not captured): +10% damage on
 --               that soul for its life, once per denizen. The user asked for it ("We should use this
 --               once"); kept, and it is the cheapest of the four.
+--   deepfreeze  (2026-12-01, the Infernal's Winter's Heart cast) 4.00 s eq BASE (3.40 OURS): a cold hit
+--               on every denizen at 2+. It left the Infernal round, where it had no cooldown of its own
+--               (basher/002 ataxiaBasher_deepfreezeRider: the landing, the bound and the gap).
 -- ONE per round, in that order; the swing follows when the rider has run. The round is one queued
 -- command (`queue addclearfull freestand <rider>`, no `;`), so the server holds it until balance and
 -- equilibrium are back, and each rider replays it until its own line lands (the REPLAY rule) or its
@@ -2293,6 +2296,21 @@ function ataxiaBasher_riderGate()
     if okE and owns then return false, "the escape owns the equilibrium: " .. tostring(ownWhy) end
   end
   return true
+end
+
+-- A CLASS RIDER WAITS FOR A PULL'S STEP OUT (2026-12-01). The riders inside a class's round
+-- (basher/002: deathaura, fury, quash, Kai Choke, Spirit Rend, NUMB, the Blademaster storm and
+-- augment, chrono blur, the joke, the lightwall, the Psion keepers, the runes, the wrack and the
+-- shield punctuate) go in front of the swing, and each costs its equilibrium (or balance) before the
+-- swing, and so before the step out that rides it (swarm.decorate, mnemosyne/009). While an escape
+-- owns the equilibrium (the same question ataxiaBasher_riderGate asks, `ataxia_escapeOwnsEq(true)`;
+-- v4.7.543: nothing spends eq while an escape waits) every such rider stands down and the swing goes
+-- alone. The reason, or nil. Side-effect free; a broken predicate holds nothing.
+function ataxiaBasher_classRiderHeld()
+  if not ataxia_escapeOwnsEq then return nil end
+  local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq, true)
+  if okE and owns then return "the escape owns the equilibrium: " .. tostring(ownWhy) end
+  return nil
 end
 
 -- The rider command as one queued line: the separator and the spaces the rider functions append go.
@@ -2590,7 +2608,7 @@ function ataxiaBasher_assembleAttack()
 
   if not ataxiaTemp.bashFlee and not ataxia.afflictions.paralysis and not ataxia.afflictions.aeon and not ataxia.afflictions.peace and not ataxia.afflictions.transfixation and not ataxia.afflictions.webbed and not ataxia.afflictions.impaled and not ataxia.afflictions.constricted and not ataxia.afflictions.deepsleep and not ataxia.afflictions.entangled and not ataxia.afflictions.unconsciousness and not ataxia.afflictions.snared then
     -- THE RIDERS GO ALONE (v4.7.553; ataxiaBasher_riderRound above): one per round, in the order
-    -- card, Death Stare, belch, soulstorm, each its own queued command. The card goes before the
+    -- card, Death Stare, belch, soulstorm, deepfreeze (2026-12-01), each its own queued command. The card goes before the
     -- class cure, as it ran before it when it rode that round. While the rider gate is shut (prone, an
     -- escape owns the equilibrium) none goes, and a pick waits in its own replay for the next round.
     local riderOk, riderNo = ataxiaBasher_riderGate()
@@ -2652,6 +2670,18 @@ function ataxiaBasher_assembleAttack()
         if okS and type(resS) == "string" and resS ~= "" then
           if ataxiaBasher_riderRound("soulstorm", resS, "eq 'greatly reduced' against a denizen, size not captured",
             "this soul is not profaned yet") then return end
+        end
+      end
+      -- WINTER'S HEART DEEPFREEZE, the Infernal's (2026-12-01; basher/002 ataxiaBasher_deepfreezeRider).
+      -- It rode in front of every Infernal swing with no cooldown of its own, so in a crowd it could
+      -- hold the swing back at each recovery. Now its own round: replayed until our equilibrium falls
+      -- (the landing) or 4 s pass, then held 6 s so the swing has the next recovery. Magi casts it as
+      -- its round in basher/002 and is refused here.
+      if ataxiaBasher_deepfreezeRider then
+        local okF, resF = pcall(ataxiaBasher_deepfreezeRider, sp, class)
+        if okF and type(resF) == "string" and resF ~= "" then
+          if ataxiaBasher_riderRound("deepfreeze", resF, "4.00 s eq BASE, 3.40 s OURS",
+            "Winter's Heart: a cold hit on every denizen here") then return end
         end
       end
     elseif whyLive() then

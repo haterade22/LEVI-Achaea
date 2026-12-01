@@ -265,9 +265,13 @@ order seen at Froedine rows 545-548; no basher log shows it).
 
 **What the code does since v4.7.553.** The basher's own riders (the legend deck card, the Nicator
 card, Death Stare, the belch, the soulstorm) are each the whole round, alone, as one queued command,
-replayed until their line: `.claude/projects/basher/README.md`, "Rider rounds". The riders inside a
-class's round (Kai Choke, deepfreeze, Searing Light, the Psion keepers and others) still go in front
-of the swing; their comments now say what they cost, and the list is in the same section.
+replayed until their line: `.claude/projects/basher/README.md`, "Rider rounds". The Infernal's Winter's
+Heart deepfreeze joined them on 2026-12-01 (its landing is our equilibrium falling: no first-person line
+is captured). The riders inside a class's round (Kai Choke, Searing Light, the Psion keepers and others)
+still go in front of the swing, and their comments say what they cost; since 2026-12-01 they stand down
+while an escape owns the equilibrium, so a pull's step out does not wait for them. The list is in the
+same section. The Depthswalker's Timequake distortion is cast BOOSTED since 2026-12-01: the AB says boost
+"removes the eq cost" (`raw/abadmin/aeonics_distortion_2426.txt`).
 
 **Exceptions.** HELP 4.6 says "There are many exceptions". An ABADMIN record with no `Pre checks`
 value shows the default flags, so the record does not tell which abilities are exceptions

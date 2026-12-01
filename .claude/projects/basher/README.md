@@ -49,14 +49,46 @@ on every 0.3 s rebuild until its own line lands or its bound passes; then the sw
 | 3 | Death Stare (`consider <t>`) | 3.00 s eq BASE, 2.55 s OURS | one non-boss denizen dies outright, once per ripple | the kill line (mnemosyne/086) | 4 s on that target |
 | 4 | Belch (Dead Breath) | 4.00 s eq BASE, 3.40 s OURS | a room hit at 2+ denizens (the user's log: three dead in one belch) | the belch or foul line | 4 s, same room, crowd and mana still there |
 | 5 | Soulstorm (Deathtempest) | eq "greatly reduced" against a denizen; size not captured | the user asked for it, once per soul: +10% damage on that soul | the profane line | 4 s on that target, rest to 6 s |
+| 6 | Deepfreeze (Winter's Heart), Infernal only (2026-12-01) | 4.00 s eq BASE, 3.40 s OURS | a cold hit on every denizen at 2+ (`deepfreezeAt`) | our equilibrium falls after the send (no first-person line is captured) | 4 s, then a 6 s gap so the swing has the next recovery |
 
-Gold handling still rides the swing round (its cost is not captured). **The class riders** (inside
-basher/002: Kai Choke, Spirit Rend, NUMB, the Blademaster storms, Searing Light, the Psion keepers and
-upheaval, chrono blur, the Jester's joke, the alchemist's wrack, deepfreeze and others) still go in front
-of their class's swing. Each comment now names the wait it costs. Not yet changed (OPEN): Winter's Heart
-deepfreeze has no cooldown of its own, so on a balance class (the Infernal round) in a crowd it is in
-every rebuild and, by the held queue's order, can run at each recovery ahead of the swing; and the
-Depthswalker's unboosted distortion was chosen because "the eq cost is already free".
+Gold handling still rides the swing round (its cost is not captured).
+
+**Deepfreeze, the landing (2026-12-01).** `ataxiaBasher_deepfreezeRider` (basher/002) starts a cast only
+with our equilibrium up (`gmcp.Char.Vitals.eq`, which `update_stuff/004` copies to `ataxia.vitals.eq`;
+the dispatch rebuilds on every vitals change, `genrunning/004`), and the round is the cast alone, so the
+first fall of the equilibrium after the send is the cast. A false landing (another action took the
+equilibrium) costs one deepfreeze. A crowd under the line, a denizen shield or a move ends the replay.
+Magi keeps deepfreeze as its own round pick (`ataxiaBasher_winterDeepfreeze`); the rider refuses Magi.
+
+**The class riders** (inside basher/002) still go in front of, or behind, their class's swing, and each
+comment names the wait it costs. **While an escape owns the equilibrium they stand down** (2026-12-01):
+each asks `ataxiaBasher_classRiderHeld` (basher/001: the reason from `ataxia_escapeOwnsEq(true)`, or nil)
+through the local `riderHeld` before its helper is called (helpers stamp their holds when they pick),
+records a skip for each rider, and the swing goes alone with the pull's step out that rides it
+(`swarm.decorate`). With no escape the rounds are unchanged. The gated sites (basher/002):
+
+| Class | Rider(s) | Cost (source) |
+|---|---|---|
+| Alchemist | wrack behind the educe | 2.00 s balance (AB) |
+| Apostate | deathaura | 3.50 s eq (AB) |
+| Bard | the shield punctuate in front of the flick | 2.00 s eq (WIKI) |
+| Blademaster | shin augment; shin storm | 4 s to activate (user); 4.00 s eq (AB) |
+| Depthswalker | chrono blur; a PLAIN distortion (`dwDistortBoost` off) | eq (AB); eq (AB) |
+| Infernal | deathaura and fury; quash (shielded rounds) | 3.50 s eq; 2.00 s eq (WIKI); 4.00 s eq (AB) |
+| Jester | badjoke on an unshielded round | 3.00 s eq (AB) |
+| Monk (Tekura, Shikudo) | Spirit Rend, Kai Choke, NUMB | 3.00 / 4.00 / 3.00 s eq (AB) |
+| Priest | angel power behind the smite | 2.75 s eq (WIKI) |
+| Psion | enact wrath, psi transcend, the emulation keepers, upheaval | 1.30 / 3.00 / eq / 2.30 s eq (AB) |
+| Runewarden | uruz, fury, sowulu | 5.00 s balance, 2.00 s eq, 2.00 s balance (WIKI; the code's note calls the runes "free queue": UNCONFIRMED which is right) |
+| Serpent | the Searing Light lightwall (the backstab round and the garrote round) | 4.00 s eq (AB) |
+
+Not gated: pet orders (hyena maul, falcon rake), battlerage, `battlefury focus` (its own battlefury
+balance), a BOOSTED distortion (no eq), the Psion's foresight and free shatter (no eq spent), the monk's
+transmute (requires balance, does not spend it), the Pariah's swarm devour (its own 40 s cooldown), and
+abilities that ARE the round (Tyranny, arc, bisect, the int monk's round, the Magi casts, the shield
+breakers that replace the swing). Not gated because the cost is not recorded: Shin Phoenix (and it is
+the full heal at 10% health), the Jester's slippery, the infuse in its two-command form, the monk's DRS.
+Tests: `src_new/tests/test_class_riders_2026_12_01.lua`.
 
 ## Documentation
 

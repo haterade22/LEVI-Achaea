@@ -2,6 +2,32 @@
 
 ---
 
+## 2026-12-01 - v4.7.554: The class riders: deepfreeze takes its own round, distortion is boosted, no rider delays a step out
+
+Three rider items left open by v4.7.553 (the maintainer, 2026-12-01: "fix all three").
+
+- Infernal: Winter's Heart DEEPFREEZE is its own rider round. It went in front of every Infernal
+  swing with no cooldown of its own, so in a crowd it could take each recovery ahead of the swing.
+  The assembler (basher/001) now sends `cast deepfreeze` alone after the soulstorm
+  (ataxiaBasher_deepfreezeRider, basher/002), only with our equilibrium up. It replays the cast until
+  our equilibrium falls (the landing: no first-person deepfreeze line against denizens is captured)
+  or 4 s pass, then holds it 6 s so the swing gets the next recovery. Still 2+ denizens and never on a
+  shielded denizen. Magi is unchanged (deepfreeze is its round).
+- Depthswalker: the Timequake distortion is cast BOOSTED (`chrono distortion boost`). AB 2426: "boosting
+  this ability removes the eq cost". The age penalty to potency is small because the cast only goes
+  at age <= dwAgeCap (400). New toggle `bash dw distortboost on|off` (ataxiaBasher.dwDistortBoost, read
+  as ~= false, so no migration). UNCONFIRMED: whether boost also weakens the Timequake damage, and
+  whether a boosted cast prints the same confirmation line.
+- A class rider no longer delays a pull's step out. While an escape owns the equilibrium
+  (ataxia_escapeOwnsEq(true), the v4.7.543 rule), every equilibrium or balance rider inside a class
+  round stands down and the swing goes alone with the step out (new ataxiaBasher_classRiderHeld,
+  basher/001). 16 sites: Alchemist wrack, Apostate deathaura, Bard shield punctuate, Blademaster augment
+  and storm, Depthswalker blur and a plain distortion, Infernal deathaura/fury/quash, Jester badjoke,
+  Monk rend/choke/numb (Tekura and Shikudo), Priest angel power, Psion wrath/transcend/keepers/upheaval,
+  Runewarden uruz/fury/sowulu, Serpent lightwall. With no escape the rounds are unchanged.
+- Tests: src_new/tests/test_class_riders_2026_12_01.lua (25 tests); test_basher_infernal and
+  test_mnemosyne updated to the new behaviour.
+
 ## 2026-12-01 - v4.7.553: A rider is not free: the card, Death Stare, the belch and the soulstorm each take their own round
 
 **What.** The basher's own riders no longer go in front of the class swing. Each is the whole round, alone, as one queued command (`queue addclearfull freestand <rider>`), one per round, in this order: the legend deck card, the Nicator card, (the class cure), Death Stare, the belch, the soulstorm; then the swing. Each round is replayed on every rebuild until the rider's own line lands or its bound passes: the card until its draw line (as before), Nicator until its defence shows (4 s, then 30 s of rest, so an empty deck cannot hold the swing back), Death Stare until the kill line (4 s, as before), the belch until its landed or foul line (4 s, new), the soulstorm until its profane line (4 s, new; then rest to 6 s). No rider round goes while a flee runs, the attack gate is shut, we are prone (a freestand entry would wait and nothing would stand us) or an escape owns the equilibrium (a pull's step out rides the next swing, v4.7.543); then the swing round goes, and the riders are not even asked (Death Stare's tries are not spent). The card no longer rides the class cure: it goes first, alone. Each rider round is a decision-log pick that names its cost and says the swing waits for it.

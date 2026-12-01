@@ -54,6 +54,21 @@ local function wFalse(name, why, ...)
   if W then W.skip(name, why, ...) end
   return false
 end
+-- A CLASS RIDER WAITS FOR A PULL'S STEP OUT (2026-12-01; basher/001 ataxiaBasher_classRiderHeld).
+-- Every rider below that costs equilibrium (or balance) in front of, or behind, a class's swing asks
+-- this BEFORE its helper is called (a helper stamps its hold when it picks): true means the escape
+-- owns the equilibrium, the rider stands down, and a skip names each rider and the reason. The swing
+-- itself is unchanged. Riders that cost neither (pet orders, battlerage, a boosted distortion) and
+-- abilities that ARE the round do not ask. Every gated site: .claude/projects/basher/README.md,
+-- "Rider rounds".
+local function riderHeld(...)
+  local why = ataxiaBasher_classRiderHeld and ataxiaBasher_classRiderHeld()
+  if not why then return false end
+  for i = 1, select("#", ...) do
+    wSkip(select(i, ...), "held: %s (a pull's step out rides the swing)", why)
+  end
+  return true
+end
 
 -- The dragon round's rungs in order: the shielded ones first, then the unshielded chain.
 local DRAGON_LADDER = { "raze (rage)", "shield blast", "replay", "breathstorm", "incantation (spark)",
@@ -600,9 +615,11 @@ function ataxiaBasher_alchemistBashing()
 	else
 		local educe = ataxiaBasher_alchemistSaltCrowd() and "educe salt" or ("educe iron "..target)
 		local wrack = ""
-		if mnemPavonian then
+		-- The wrack's 2.00 s of balance comes after the educe, and so before the step out that rides the
+		-- round: not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld).
+		if mnemPavonian and not riderHeld("wrack") then
 			wrack = sp.."wrack "..target.." "..(ataxiaBasher.alchemistWrackAff or "paralysis")
-		elseif W then
+		elseif W and not mnemPavonian then
 			W.skip("wrack", "no Pavonian boon")
 		end
 		if W then
@@ -642,7 +659,9 @@ function ataxiaBasher_apostateBashing()
 	--
 	-- It rides BOTH branches, shielded or not: raising a defence is not an attack, and a shield
 	-- on the denizen has nothing to do with whether our own aura is up.
-	local aura = ataxiaBasher_infDeathaura(sp)
+	-- DEATHAURA costs 3.50 s of equilibrium (kb/classes/apostate.md), so the swing waits for it; not
+	-- while an escape owns the equilibrium (ataxiaBasher_classRiderHeld).
+	local aura = riderHeld("deathaura") and "" or ataxiaBasher_infDeathaura(sp)
 	local W = ataxiaWhy and ataxiaWhy.live() and ataxiaWhy or nil
 	if W then W.useLadder("basher.Apostate", { "raze (rage)", "deadeyes (shield)", "gravehands", "deadeyes" }) end
 	
@@ -982,7 +1001,10 @@ function ataxiaBasher_bardBashing()
       bardNeedRapierWield = false
       command = command.."wield right rapier;wield left shield"..ataxia.settings.separator
    end
-   if ataxiaBasher.shielded then
+   -- The shield punctuate (2.00 s of equilibrium, kb/classes/bard.md) goes in front of the swing; not
+   -- while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): the swing goes alone.
+   local shieldPunct = ataxiaBasher.shielded and not riderHeld("punctuate (shield)")
+   if shieldPunct then
       command = command.."wield right rapier;wield left shield;blade punctuate "..target.. " paean;"
    end
     command = command..ataxiaBasher_assembleBattlerage()
@@ -1038,11 +1060,11 @@ function ataxiaBasher_bardBashing()
        if atk:find("punctuate", 1, true) then
           W.pick("punctuate", "%s%s", (ataxia.bardStuff and ataxia.bardStuff.bashPunctuate) and "the bashPunctuate toggle is on"
              or psychicNulled and "a ripple suppresses psychic damage" or "the denizen resists psychic",
-             ataxiaBasher.shielded and "; a shield punctuate rides first" or "")
+             shieldPunct and "; a shield punctuate rides first" or "")
        else
           W.skip("punctuate", "no toggle, no psychic suppression, no psychic resistance")
           W.pick("flick", "%s%s", bardWarmarch and "the Warmarch boon: flick on the paean refrain" or "the default swing: flick on nomos",
-             ataxiaBasher.shielded and "; a shield punctuate rides first" or "")
+             shieldPunct and "; a shield punctuate rides first" or "")
        end
     end
     command = command.."wield right rapier;wield left shield;"..atk
@@ -1065,6 +1087,11 @@ function ataxiaBasher_blademasterBashing()
 	-- Has something in this round already claimed the shin/equilibrium slot? See the
 	-- Divine Thunder block below for why one round may only ever hold one of them.
 	local shinSpent = false
+	-- The augment (4 s to activate, user 2026-08-12) and the storm (4.00 s eq) cost the swing their
+	-- time, and so the step out that rides it: neither goes while an escape owns the equilibrium
+	-- (ataxiaBasher_classRiderHeld). PHOENIX is not held: its cost is not recorded and it is the
+	-- full heal at 10% health.
+	local eqHeld = riderHeld("shin augment", "shin storm")
 
 	-- White Heaven's Shattered Star boon (Mnemosyne): multislash strikes 3 EXTRA times
 	-- (6 total), so it out-damages the single drawslash -- swap to it while the boon is up.
@@ -1174,7 +1201,7 @@ function ataxiaBasher_blademasterBashing()
 		end
 	end
 
-	if not shinSpent and bmBladedReflexes
+	if not shinSpent and not eqHeld and bmBladedReflexes
 		 and not (ataxia.defences and ataxia.defences.bodyaugment)
 		 and nowAug >= augCdUntil -- the post-drop cooldown, MEASURED (see the watcher)
 		 and not ataxiaTemp.bmAugmentAttempted then
@@ -1216,10 +1243,10 @@ function ataxiaBasher_blademasterBashing()
 	-- ONE shin/equilibrium spender per round (v4.7.193), and as of v4.7.195 the storm itself
 	-- is a CHOICE of damage type -- thunderstorm (electric) or blizzard (cold), identical in
 	-- cost, so the picker takes whichever the ripple is not suppressing.
-	local storm = (not shinSpent) and ataxiaBasher_bmShinStorm(sp) or ""
+	local storm = (not shinSpent and not eqHeld) and ataxiaBasher_bmShinStorm(sp) or ""
 	if W then
 		if storm ~= "" then riders[#riders + 1] = "shin storm"
-		elseif shinSpent then W.skip("shin storm", "one shin spender per round: phoenix or the augment took it") end
+		elseif shinSpent and not eqHeld then W.skip("shin storm", "one shin spender per round: phoenix or the augment took it") end
 	end
 
 	-- THE SHIN BUDGET (v4.7.269, user rule: "only infuse if above 90 shin").
@@ -1618,13 +1645,18 @@ end
 -- AB Distortion (2426): `CHRONO DISTORTION [BOOST]`, works on "Adventurers and room", costs
 -- **300 AGE**. Read the Syntax line, not just the boon text -- three facts follow from it:
 --
---   * NOT BOOSTED, deliberately. Boost removes the EQUILIBRIUM cost. The reason given was that "an
---     eq ability RIDES beside the balance swing, so the cost is already free" -- FALSE (v4.7.553):
---     the swing waits for that equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). So boost
---     would save the swing a wait, once per room. REOPENED, not changed: the size of the age
---     penalty below is not known. What boost trades it for is the AB's warning that the spell becomes
---     "progressively less potent the older you grow" -- an unquantified penalty for a cost we are
---     not paying. Plain distortion, every time.
+--   * BOOSTED (2026-12-01, the maintainer's decision; `ataxiaBasher.dwDistortBoost`, read as `~= false`
+--     so every existing save boosts without a migration; `bash dw distortboost off` sends it plain).
+--     AB (kb/raw/abadmin/aeonics_distortion_2426.txt): "boosting this ability removes the eq cost.
+--     However, the older you are, the less able you are to maintain this spell, resulting in it
+--     becoming progressively less potent the older you grow." Until then it went out plain, on the
+--     note that "an eq ability RIDES beside the balance swing, so the cost is already free" -- FALSE
+--     (v4.7.553): the swing waits for that equilibrium (kb/mechanics/balance-and-queueing.md, "An
+--     equilibrium rider is not free"). Boost removes the equilibrium the swing waits for. The potency
+--     penalty grows with age, and this helper casts only at age <= dwAgeCap (400), so we are young when
+--     we cast; the escape block's potency is not relied on (see the end of this note). UNCONFIRMED:
+--     whether the potency also scales the Timequake DAMAGE -- nothing captured says, so if boosted rooms
+--     hit softer, `bash dw distortboost off` is the switch.
 --   * AGE-CAPPED on the SAME key as chrono blur (`ataxiaBasher.dwAgeCap`, 400). Age is the class's
 --     PvP currency and 300 is a large spend; bashing must not price out the chrono kit. Whether
 --     the 300 is added to the age counter or drawn from it is NOT confirmed, so the cap is applied
@@ -1660,6 +1692,7 @@ function ataxiaBasher_dwTimequake(sp)
 	-- age a go. The confirmation line re-stamps it and the refusal line hard-stops it, so both
 	-- outcomes converge on "do not cast here again".
 	ataxiaTemp.dwDistortRoom = room
+	if ataxiaBasher.dwDistortBoost ~= false then return "chrono distortion boost"..sp end
 	return "chrono distortion"..sp
 end
 
@@ -1849,15 +1882,20 @@ end
 
 function ataxiaBasher_depthswalkerBashing()
 	local command, sp = "", ataxia.settings.separator
-	-- Equilibrium rider: rides every round, shielded or not (see above).
-	local ff = ataxiaBasher_dwFlashforward(sp)
-	-- ONE EQUILIBRIUM SPENDER PER ASSEMBLED ROUND (the v4.7.193 rule). `queue addclearfull a;b;c`
-	-- is ONE entry -- every command runs back to back in the same instant -- so chrono blur and
-	-- chrono distortion would both pass their own "do I have eq?" gate, only the first could pay,
-	-- and the second would be REJECTED after already stamping its once-per-room guard. The blur
-	-- keeper wins the tie because it only fires when a defence has actually dropped and holds 8s
-	-- between attempts; distortion is once per room and can wait a round.
-	local tq = (ff == "") and ataxiaBasher_dwTimequake(sp) or ""
+	-- Equilibrium rider: rides every round, shielded or not (see above). Not while an escape owns the
+	-- equilibrium (ataxiaBasher_classRiderHeld, basher/001): a pull's step out rides the swing.
+	local ff = riderHeld("chrono blur") and "" or ataxiaBasher_dwFlashforward(sp)
+	-- ONE EQUILIBRIUM SPENDER PER ASSEMBLED ROUND (the v4.7.193 rule). The blur keeper wins the tie
+	-- because it only fires when a defence has actually dropped and holds 8s between attempts;
+	-- distortion is once per room and can wait a round. A BOOSTED distortion (2026-12-01,
+	-- ataxiaBasher_dwTimequake) spends no equilibrium, so the reason for the tie is gone for it, and
+	-- the tie is KEPT anyway: whether a boosted cast still needs equilibrium UP (as the Psion's free
+	-- shatter does) is not captured, and with the blur ahead of it a refusal would come after its
+	-- once-per-room stamp. A plain distortion spends equilibrium and is held while an escape owns it;
+	-- a boosted one is not.
+	local boost = ataxiaBasher.dwDistortBoost ~= false
+	local tq = ""
+	if ff == "" and (boost or not riderHeld("chrono distortion")) then tq = ataxiaBasher_dwTimequake(sp) end
 	ff = ff .. tq
 	-- `shadow cull` is the slow/high-damage swing, `shadow reap` the fast/low one; the
 	-- wiki gives numbers for neither, so reap stays the default until measured
@@ -1868,7 +1906,10 @@ function ataxiaBasher_depthswalkerBashing()
 	local swing = ataxiaBasher.dwCull and "shadow cull" or "shadow reap"
 	if W then
 		W.useLadder("basher.Depthswalker", { "nakail (rage)", "aeonic cash-in", swing })
-		if ff ~= "" then riders[#riders + 1] = (tq ~= "") and "chrono distortion" or "chrono blur" end
+		if ff ~= "" then
+			riders[#riders + 1] = (tq == "") and "chrono blur"
+				or (boost and "chrono distortion boost (no equilibrium)" or "chrono distortion (plain: dwDistortBoost is off)")
+		end
 	end
 
 	if ataxiaBasher.shielded then
@@ -2278,12 +2319,14 @@ function ataxiaBasher_infernalBashing()
 	local graveHands = ataxiaBasher_infGravehands(sp)
 	-- Necrotic Aura keeper: re-raises the deathaura defence when it drops, so every
 	-- attack keeps inhibiting denizen healing. Prefixed to whatever the round does.
-	-- Winter's Heart deepfreeze rides here too: it is an EQUILIBRIUM cast (from the
-	-- Bracers of Frost, so it is not Magi-only). NOT FREE (v4.7.553): every Infernal attack
-	-- needs equilibrium up, so the swing waits for the cast (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free");
-	-- with no cooldown of its own it can hold the swing back every round in a crowd (OPEN).
-	local aura = ataxiaBasher_infDeathaura(sp)..ataxiaBasher_infFury(sp)
-		..ataxiaBasher_winterDeepfreeze(sp)
+	-- DEATHAURA (3.50 s eq, AB) and FURY (2.00 s eq, WIKI) are NOT FREE (v4.7.553): the swing
+	-- waits for them. While an escape owns the equilibrium (a pull's step out rides the swing)
+	-- neither goes (ataxiaBasher_classRiderHeld, basher/001).
+	-- Winter's Heart deepfreeze no longer rides here (2026-12-01): with no cooldown of its own it
+	-- could hold the swing back every round in a crowd, so it is its own rider round
+	-- (ataxiaBasher_deepfreezeRider, sent from the assembler in basher/001).
+	local held = riderHeld("deathaura", "fury")
+	local aura = held and "" or (ataxiaBasher_infDeathaura(sp)..ataxiaBasher_infFury(sp))
 
 	-- HYENA MAUL is a PET order -- it costs us no balance and no equilibrium, so the only
 	-- thing limiting it is its own cooldown. It used to be baked INSIDE each spec's swing
@@ -2324,7 +2367,8 @@ function ataxiaBasher_infernalBashing()
 	if ataxiaBasher.shielded then
 		-- QUASH rides the equilibrium here (strips the shield + damages, works on
 		-- denizens) while the balance razer does its own job -- see ataxiaBasher_infQuash.
-		local quash = ataxiaBasher_infQuash(sp)
+		-- Not while an escape owns the equilibrium: the raze still strips the shield.
+		local quash = riderHeld("quash") and "" or ataxiaBasher_infQuash(sp)
 		if ataxiaBasher.rageraze and ataxia.vitals.rage >= 17 then
 			if W then W.pick("raze (rage)", "a denizen shield is up, rageraze is on and rage %s is 17 or more", ataxia.vitals.rage) end
 			command = aura..quash..braze..sp..bash
@@ -2544,7 +2588,8 @@ function ataxiaBasher_jesterBashing()
 		-- The joke spends equilibrium and rides beside the swing (the swing waits for it: NOT FREE,
 		-- v4.7.553). The priestess card spends
 		-- BALANCE (AB 605) and so takes the swing's place on its round (opt-in only).
-		local joke = ataxiaBasher_jesterBadjoke(sp, false)
+		-- Not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): the swing goes alone.
+		local joke = riderHeld("badjoke") and "" or ataxiaBasher_jesterBadjoke(sp, false)
 		local card = ataxiaBasher_jesterPriestess()
 		local swing = (card ~= "") and card or (attack..target)
 		if W then
@@ -2581,10 +2626,12 @@ end
 -- the helper is deliberately class-agnostic.
 --
 -- It is an equilibrium CAST: for Magi it takes the same eq slot horripilation/elemental surge
--- would have used. For a class whose attacks spend balance it is NOT FREE (v4.7.553): the swing
--- waits for its equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). No client cooldown: one
--- cast per equilibrium is its own limit, exactly as Kkractle's elemental surge works -- so on a
--- balance class in a crowd it can hold the swing back every round (OPEN, see the CHANGELOG).
+-- would have used, and is the round. For a class whose attacks spend balance it is NOT FREE
+-- (v4.7.553): the swing waits for its equilibrium (kb/mechanics/balance-and-queueing.md, "An
+-- equilibrium rider is not free"). No client cooldown here: one cast per equilibrium is its own
+-- limit, exactly as Kkractle's elemental surge works. So the Infernal no longer puts it in front of
+-- the swing: since 2026-12-01 it is its own rider round with a landing and a gap
+-- (ataxiaBasher_deepfreezeRider below, sent from the assembler in basher/001).
 --
 -- Crowd-gated at 2+ (user-directed): the whole value is hitting the room, and against a
 -- lone denizen an ordinary attack is better than a spread nuke.
@@ -2741,6 +2788,81 @@ function ataxiaBasher_winterDeepfreeze(sp)
     return refuse("deepfreeze", "%s denizen(s) here, the line is %s", n, tonumber(ataxiaBasher.deepfreezeAt) or 2)
   end
   return "cast deepfreeze"..sp
+end
+
+-- THE INFERNAL'S DEEPFREEZE IS ITS OWN ROUND (2026-12-01). Until then ataxiaBasher_infernalBashing put
+-- it in front of every round at 2+ denizens. It has no cooldown of its own, so it was in every rebuild,
+-- and the swing waits for its equilibrium in either order (kb/mechanics/balance-and-queueing.md, "An
+-- equilibrium rider is not free"): in a crowd it could take each recovery ahead of the swing. Now the
+-- assembler (basher/001) sends it ALONE with ataxiaBasher_riderRound, after the soulstorm.
+--
+-- THE LANDING. No first-person deepfreeze line against a denizen is captured (only another player's
+-- third-person "Kaden gestures grandly, and causes a deepfreeze to settle over his enemies.",
+-- kb/raw/logs/ours/2026-11-03_081009_Froedine.log:2037; the PvP trigger magi_offense_tracking/014
+-- matches "You drain the heat from the air around your enemies", not confirmed against denizens). So
+-- the landing is OUR EQUILIBRIUM FALLING after the send: the cast starts only with equilibrium up, the
+-- round is the cast alone, and the next equilibrium spend in that window is the cast (gmcp.Char.Vitals.eq,
+-- which update_stuff/004 copies to ataxia.vitals.eq; the dispatch rebuilds on every vitals change,
+-- genrunning/004). Until it falls, every rebuild replays the same command (`queue addclearfull` wipes the
+-- queued one each 0.3 s), for DEEPFREEZE_HOLD s at most. After the landing or the bound, deepfreeze waits
+-- DEEPFREEZE_GAP s: 3.40 s of its equilibrium (OURS) plus one swing, so the swing has the next recovery.
+-- A false landing (another action took the equilibrium, e.g. a class cure's round) costs one deepfreeze.
+-- Infernal only: Magi casts it as its round (ataxiaBasher_magiBashing), and no other round called it.
+-- The command, or "" with the reason recorded.
+local DEEPFREEZE_HOLD = 4
+local DEEPFREEZE_GAP = 6
+
+local function deepfreezeEqUp()
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if v and v.eq ~= nil then return tostring(v.eq) == "1" end
+  local av = ataxia and ataxia.vitals
+  if av and av.eq ~= nil then return av.eq == true end
+  return nil
+end
+
+function ataxiaBasher_deepfreezeRider(sp, class)
+  sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
+  ataxiaTemp = ataxiaTemp or {}
+  local T = ataxiaTemp
+  if not mnemWintersHeart then
+    T.deepfreezePendingAt = nil
+    return refuse("deepfreeze", "no Winter's Heart boon")
+  end
+  if class ~= "Infernal" then
+    return refuse("deepfreeze", "the rider round is the Infernal's; %s does not cast it here", tostring(class))
+  end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  local room = (gmcp and gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num) or "unknown"
+  local eqUp = deepfreezeEqUp()
+  local pend = tonumber(T.deepfreezePendingAt)
+  if pend then
+    if eqUp == false then
+      T.deepfreezePendingAt, T.deepfreezeGapAt = nil, nowT
+      return refuse("deepfreeze", "landed: our equilibrium fell after the send; the swing has the next recovery")
+    elseif T.deepfreezePendingRoom ~= room then
+      T.deepfreezePendingAt = nil -- we moved: nothing is known to have run
+    elseif (nowT - pend) >= DEEPFREEZE_HOLD then
+      T.deepfreezePendingAt, T.deepfreezeGapAt = nil, nowT
+      return refuse("deepfreeze", "no landing within %d s: the swing goes first", DEEPFREEZE_HOLD)
+    else
+      -- The replay, while the crowd and the shield still allow it (winterDeepfreeze says why not).
+      local again = ataxiaBasher_winterDeepfreeze(sp)
+      if again == "" then T.deepfreezePendingAt = nil end
+      return again
+    end
+  end
+  local gap = tonumber(T.deepfreezeGapAt)
+  if gap and (nowT - gap) < DEEPFREEZE_GAP then
+    return refuse("deepfreeze", "the swing's turn: %.1f s of the %d s gap left", DEEPFREEZE_GAP - (nowT - gap), DEEPFREEZE_GAP)
+  end
+  local cmd = ataxiaBasher_winterDeepfreeze(sp)
+  if cmd == "" then return "" end
+  if eqUp ~= true then
+    return refuse("deepfreeze", "our equilibrium is %s: the landing is read off its fall, so the cast starts with it up",
+      eqUp == false and "down" or "unknown")
+  end
+  T.deepfreezePendingAt, T.deepfreezePendingRoom = nowT, room
+  return cmd
 end
 
 -- Evocation of Fire (Mnemosyne boon): "Your elementalism hellfumes ability now deals fire damage to
@@ -3638,9 +3760,12 @@ function ataxiaBasher_monkBashing2()
     -- ataxiaBasher_monkKaidoReady). Tekura's balance combo is unarmed (`combo ... rhk/sdk ucp
     -- ucp`), not the staff flow, but it is still a BALANCE action with idle equilibrium beside
     -- it, so the riders prepend exactly as they do for Shikudo.
-    local tRend = ataxiaBasher_spiritRend(useShieldbreak)
-    local tChoke = (not tRend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
-    local tRider = tRend or tChoke or ataxiaBasher_senselessFlurryNumb()
+    -- Not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): the combo goes alone,
+    -- and none of the three helpers is asked (each stamps its hold when it picks).
+    local tHeld = riderHeld("spirit rend", "kai choke", "numb")
+    local tRend = (not tHeld) and ataxiaBasher_spiritRend(useShieldbreak) or nil
+    local tChoke = (not tHeld and not tRend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
+    local tRider = (not tHeld) and (tRend or tChoke or ataxiaBasher_senselessFlurryNumb()) or nil
     command = command..(tRider or "")
     if W then
       W.pick("tekura combo", "Tekura stance %s, %s, rider: %s", tostring(ataxia.vitals.stance),
@@ -3664,9 +3789,11 @@ function ataxiaBasher_monkBashing2()
     -- is a self-buff and waits happily. **The ability whose opportunity expires outranks the ones
     -- that merely recur** -- the same reasoning that puts Stormcleaver's execute ahead of the
     -- Thunderclap crowd gate in `ataxiaBasher_rwBisect`.
-    local rend = ataxiaBasher_spiritRend(useShieldbreak)
-    local choke = (not rend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
-    local rider = rend or choke or ataxiaBasher_senselessFlurryNumb()
+    -- Not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): the combo goes alone.
+    local sHeld = riderHeld("spirit rend", "kai choke", "numb")
+    local rend = (not sHeld) and ataxiaBasher_spiritRend(useShieldbreak) or nil
+    local choke = (not sHeld and not rend) and ataxiaBasher_kaiUnleashedChoke(useShieldbreak) or nil
+    local rider = (not sHeld) and (rend or choke or ataxiaBasher_senselessFlurryNumb()) or nil
     command = command..(rider or "")
     local kata0 = ataxia.vitals.kata
     local combo = shikudoBashCombo(target, useShieldbreak)
@@ -4159,9 +4286,16 @@ function ataxiaBasher_psionBashing()
   ataxiaTemp.psionRothAt = ataxiaTemp.psionRothAt or 0
   local nowT = (getEpoch and getEpoch()) or os.time()
   local rothFired = false
+  -- WHILE AN ESCAPE OWNS THE EQUILIBRIUM (ataxiaBasher_classRiderHeld, basher/001) none of the
+  -- equilibrium riders below goes -- wrath, transcend, the emulation keepers, upheaval -- and the weave
+  -- goes alone with the step out that rides it. The foresight and the free shatter above spend no
+  -- equilibrium and are not held.
+  local eqHeld = riderHeld("enact wrath", "psi transcend", "emulation keeper", "upheaval")
   local wrathBelow = psionRoth and 75 or 50
   local wrathLockout = psionRoth and 30 or 120
-  if (tonumber(ataxia.vitals.hpp) or 100) < wrathBelow
+  if eqHeld then
+    -- held: the skips are recorded above
+  elseif (tonumber(ataxia.vitals.hpp) or 100) < wrathBelow
      and (nowT - (tonumber(ataxiaTemp.psionRothAt) or 0)) >= wrathLockout then
     ataxiaTemp.psionRothAt = nowT
     rothFired = true
@@ -4176,7 +4310,7 @@ function ataxiaBasher_psionBashing()
   -- emulation keepers all spend EQUILIBRIUM, and a queued chain runs back to back -- so a second
   -- one in the same round is refused while its hold is stamped as if it went. Priority: roth
   -- (the emergency heal), then transcend (the shatter loop needs it), then the boon keepers.
-  local eqSpent = rothFired
+  local eqSpent = rothFired or eqHeld
   -- Transcendence keeper: the shatter loop assumes PSI TRANSCEND is active, but
   -- nothing ever re-upped it after a drop/death. The psitranscend defence is
   -- GMCP-tracked; re-up on eq (rides the swing) with a 10s attempt-hold -- a TIMESTAMP
@@ -4187,7 +4321,7 @@ function ataxiaBasher_psionBashing()
     eqSpent = true
     command = command.."psi transcend"..sp
     if riders then riders[#riders + 1] = "psi transcend" end
-  elseif W then
+  elseif W and not eqHeld then
     W.skip("psi transcend", "%s", eqSpent and "wrath took the round's equilibrium"
       or (ataxia.defences and ataxia.defences.psitranscend) and "the psitranscend defence is up"
       or "an attempt was made less than 10 s ago")
@@ -4287,7 +4421,10 @@ function ataxiaBasher_priestBashing()
 		if W then W.skip("raze (rage)", "no denizen shield up"); W.skip("smite (shield)", "no denizen shield up"); W.pick("smite", "the default hit: no denizen shield up") end
 		command = brage..sp.."smite "..target
 	end
-	if empathyTick and empathyTick >= 2 then
+	-- ANGEL POWER costs 2.75 s of equilibrium (kb/classes/priest.md, WIKI) behind the smite, and so
+	-- before the step out that rides the round: not while an escape owns the equilibrium
+	-- (ataxiaBasher_classRiderHeld).
+	if empathyTick and empathyTick >= 2 and not riderHeld("angel power") then
 		command = command..sp.."angel power"
 	end   
 	return command 
@@ -4642,7 +4779,13 @@ function ataxiaBasher_runewardenBashing()
 	-- URUZ FIRST (user: "the first thing we should do"). Health regeneration for a crowded
 	-- room, laid ahead of everything else including the shield-break -- see rwUruz for why it
 	-- does not share sowulu's shielded skip.
-	local uruz = ataxiaBasher_rwUruz(sp)
+	-- Not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): uruz, fury and sowulu stand
+	-- down and the swing goes alone with the step out that rides it. Uruz and sowulu cost 5.00 s and
+	-- 2.00 s of BALANCE in the AB (kb/classes/runewarden.md, WIKI), not the "free queue" the note below
+	-- says (UNCONFIRMED which is right); fury costs 2.00 s of equilibrium in the AB (WIKI), not only the
+	-- willpower the note below says. Either way each delays the step out, so each is held.
+	local rwHeld = riderHeld("uruz", "fury", "sowulu")
+	local uruz = rwHeld and "" or ataxiaBasher_rwUruz(sp)
 	-- Fury of Ages keeper (v4.7.285). Prefixed to EVERY branch including the shielded one, the
 	-- way the Infernal prefixes its `aura`: fury costs willpower, not balance or equilibrium, so
 	-- it never competes with the round it rides on.
@@ -4651,9 +4794,9 @@ function ataxiaBasher_runewardenBashing()
 	-- fury on for a class with nothing to turn it off would strand a Runewarden mid-grind. That
 	-- is the hazard `ataxiaBasher_infFury`'s EP hysteresis was written for, and it applies to
 	-- both classes identically.
-	local fury = ataxiaBasher_infFury(sp)
+	local fury = rwHeld and "" or ataxiaBasher_infFury(sp)
 	-- Lay the Hammer and Nail rune before swinging (free queue, so it costs no balance).
-	local sowulu = ataxiaBasher_rwSowulu(sp)
+	local sowulu = rwHeld and "" or ataxiaBasher_rwSowulu(sp)
 
 	-- Falcon rake: free pet attack on a 30s cooldown (AB Rake 3264: "Works on/against:
 	-- Denizens", "Every 30 seconds"). Mirrors the Infernal hyena maul; cooldown tracked in
@@ -4968,7 +5111,9 @@ function ataxiaBasher_serpentBashing()
    if not ataxiaBasher.shielded and mnemAssassinsBlade
       and ataxiaBasher_serpentHidden() then
       local sp = ataxia.settings.separator
-      local rest = ataxiaBasher_searingLightwall(sp)..brage
+      -- The lightwall (4.00 s eq) behind the backstab delays the step out: not while an escape owns
+      -- the equilibrium (ataxiaBasher_classRiderHeld).
+      local rest = (riderHeld("lightwall") and "" or ataxiaBasher_searingLightwall(sp))..brage
       if rest:sub(-#sp) == sp then rest = rest:sub(1, -#sp - 1) end -- no bare trailing separator
       if W then W.pick("backstab", "hidden with Assassin's Blade: the backstab resolves instantly, lightwall and battlerage follow it") end
       -- THE DIRK (v4.7.394, user: "backstab needs a dirk in our hand"). `wield shield dirk` is the
@@ -4978,7 +5123,10 @@ function ataxiaBasher_serpentBashing()
    end
 
    -- Searing Light rides FIRST (see above): an eq cast, so the balance garrote still swings.
-   command = command..ataxiaBasher_searingLightwall(ataxia.settings.separator)
+   -- Not while an escape owns the equilibrium (ataxiaBasher_classRiderHeld): the swing goes alone.
+   if not riderHeld("lightwall") then
+      command = command..ataxiaBasher_searingLightwall(ataxia.settings.separator)
+   end
 
    -- THE WHIP (v4.7.503). FLAY needs a whip in hand, and no other Serpent basher round wields one:
    -- the Assassin's Blade backstab above wields the dirk, and the camus bite needs no weapon. In the
