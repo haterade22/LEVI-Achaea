@@ -100,6 +100,7 @@ function M.help()
     { "mnem explore glance [on|off]", "Look before stepping into a never-walked room (lava pass-through)" },
     { "mnem swarm [on|off|assess <n>|deep <r> <n>|icewall|kite|panic|escape|panicat|escapeat|recoverat]", "Multi-mob tactics + low-HP escape (fly/retreat instead of shield-in-place)" },
     { "mnem swarm magikite [on|off]", "Magi in danger: cast (stormhammer at 3+, staffcast at 1-2), step out, come back" },
+    { "mnem swarm hitrun [on|off|from <wade>|hit <health>]", "Hard hitters (wade 30+, one attack of 4000+): hit, step out, one heal, back in" },
     { "mnem swarm greater [on|off|list|add <name>|remove <name>]", "Fight one greater elemental at a time (isolate 2+; glance skips their room)" },
     { "mnem sense", "Fullsense recon of the ripple (Sleuth boon reveals all denizens)" },
     { "mnem cards [on|off|maran <hp%>|seasone <hp%>|matic <n>]", "Legend deck auto-draw (maran/seasone/morimbuul/matic/covenant/xylthus)" },
@@ -400,6 +401,27 @@ function M.command(rest)
         local K = M.magiKite
         M.echo("Magi kite " .. ((sc.magiKite == false) and "<indian_red>OFF" or "<green>ON") .. "<reset> -- "
           .. ((K and K.status) and K.status() or "module not loaded") .. ".")
+      elseif sub == "hitrun" then
+        -- 2026-12-01: hit and run where the denizens hit hard (mnemosyne/009 S._maybeHitRun).
+        local verb, val = (rest2 or ""):match("^(%S*)%s*(.-)$")
+        verb = (verb or ""):lower()
+        local n = tonumber(val)
+        if verb == "on" or verb == "off" then
+          sc.hitRun = (verb == "on")
+          ataxia_saveSettings(false)
+        elseif verb == "from" and n and n >= 1 then
+          sc.hitRunFrom = math.floor(n)
+          ataxia_saveSettings(false)
+        elseif verb == "hit" and n and n >= 500 then
+          sc.hitRunHit = math.floor(n)
+          ataxia_saveSettings(false)
+        elseif verb ~= "" then
+          M.echo("Usage: mnem swarm hitrun [on|off|from <wade>|hit <health>]  (hit >= 500)")
+        end
+        local hc = S._cfg()
+        M.echo("Hit and run " .. ((hc.hitRun == false) and "<indian_red>OFF" or "<green>ON") .. "<reset> -- from wade <cyan>"
+          .. tostring(hc.hitRunFrom) .. "<reset>, in a room where one attack took <cyan>" .. tostring(hc.hitRunHit)
+          .. "<reset> health or more: hit, step out, one heal, back in.")
       elseif sub == "recoverat" then
         local n = tonumber(rest2)
         if n and n >= 30 and n <= 100 then

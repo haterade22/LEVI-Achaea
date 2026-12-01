@@ -1,0 +1,6 @@
+# Source: the maintainer's screenshot, Mnemosyne tower, 2026-12-01 (transcribed verbatim from the image).
+# The maintainer's words with it: "I mean 4K a hit here" (the bar for hit and run, v4.7.548).
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 2364 (fire).
+Health lost: 2631 (asphyxiation).
+11:44:37:504 [4263] [100] |(632219|73%)|[ [ hal AST burning (1) ]] Target: Burns 0

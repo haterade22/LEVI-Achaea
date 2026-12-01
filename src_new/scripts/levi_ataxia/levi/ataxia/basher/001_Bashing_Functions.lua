@@ -770,6 +770,20 @@ function ataxiaBasher_dangerLevel()
     local spiking = ataxiaBasher_isDamageRateExtreme()
     local noWay = "no swarm tactics loaded"
     local SW = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+    -- HIT AND RUN TAKES A DYING-FAST ALARM IN ITS ROOM (2026-12-01, mnemosyne/009 S.hitRunOwnsAlarm).
+    -- At wade 30+, in a room where one attack took 4000 or more, one such attack trips the damage
+    -- watchdog by itself. Above the escape line and the panic floor the swarm steps out with no hit,
+    -- heals once next door and comes back (user: "Time for one sip and go back in"), instead of the
+    -- disengage's 85%-and-cured recovery below. Ahead of the shed: the cycle's step out is the Roll
+    -- Hide tumble when the boon is up. When the cycle cannot act it says why and this runs on as before.
+    if SW and SW.hitRunOwnsAlarm and hpp > fleePct
+       and (spiking or (SW.dyingFastRecent and SW.dyingFastRecent())) then
+      local okH, owns, hwhy = pcall(SW.hitRunOwnsAlarm, hpp)
+      if okH and owns then
+        whyDecide("danger", "hit and run", "%s%%: %s", tostring(hpp), tostring(hwhy))
+        return "wait", whyText("the hit and run steps out first (%s)", tostring(hwhy))
+      end
+    end
     -- ONE OWNER AT THE PANIC (2026-11-30, the Dyissan death). This handler runs BEFORE the swarm's
     -- own vitals handler, and an attack round queued with equilibrium up runs at once. At the panic
     -- floor, or dying fast, a ready Roll Hide / Terror shed goes now (S.panicFirst, the swarm's own

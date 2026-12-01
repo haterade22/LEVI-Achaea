@@ -132,6 +132,7 @@ ataxiaTemp.swarmPullDir = nil
 S.flightUpAt, S.hoverSeenUpAt, S._escapeStartedAt = nil, nil, nil -- v4.7.321: per-hover / per-escape
 
 S.state = "idle" -- idle | pulling | funnel | reenter
+S._hitRun, S._hitRunLeaving = nil, nil -- 2026-12-01: S is saved; a cycle never survives a reload
 S.pulls = S.pulls or {}       -- [roomNum] = UNPRODUCTIVE pull count this ripple (progress refunds it)
 S.noTactics = S.noTactics or {} -- [roomNum] = true -> fight in place (gave up)
 S.entrySnap = S.entrySnap or {} -- [roomNum] = { n, id, hp } at the last pull, for the progress check
@@ -214,6 +215,12 @@ function S._cfg()
   -- first, and nothing spends the equilibrium the escape needs (S.dyingFastRecent). A new key: the
   -- `or` default is the whole migration.
   s.dyingFastMemory = tonumber(s.dyingFastMemory) or 8
+  -- HIT AND RUN WHERE THE DENIZENS HIT HARD (2026-12-01, S._maybeHitRun). From wade `hitRunFrom`, in
+  -- a room where one attack took `hitRunHit` health or more (user: "I mean 4K a hit here"). New keys:
+  -- the `or` default is the whole migration.
+  if s.hitRun == nil then s.hitRun = true end
+  s.hitRunFrom = tonumber(s.hitRunFrom) or 30
+  s.hitRunHit = tonumber(s.hitRunHit) or 4000
   s.bracersId = s.bracersId or "bracers417868"  -- Bracers of Frost (ICEWALL)
   s.meltId = s.meltId or "bracers151113"        -- Bracers of Flame (melt own wall)
   return s
@@ -650,6 +657,10 @@ function S._spentExemption()
   -- is set for the length of its one S.disengage call). First, so it does not use up a reckless one.
   local LL = S._lockLeaving
   if LL then return "lock", LL.why end
+  -- THE HIT AND RUN (2026-12-01, S._maybeHitRun) the same way: S._hitRunLeaving is set only while
+  -- it starts one cycle, so no other path reads it.
+  local HL = S._hitRunLeaving
+  if HL then return "hitrun", HL.why end
   if S._recklessReveal() then return "reckless", "recklessness hid our health" end
   local lethal, lwhy = S._lethalHit()
   if lethal then return "lethal", lwhy end
@@ -687,6 +698,9 @@ function S._spendExemption(dir)
   elseif kind == "lock" then
     S._decide("retreat anyway", "<indian_red>LOCK<reset> -- " .. tostring(why)
       .. "; leaving although we already left one room (the lock retreat, user 2026-12-01).")
+  elseif kind == "hitrun" then
+    S._decide("retreat anyway", "<indian_red>HIT AND RUN<reset> -- " .. tostring(why)
+      .. "; stepping out although we already left one room (hit and run, user 2026-12-01).")
   else
     return false
   end
@@ -870,6 +884,227 @@ function S._lockGoBack()
   S._restoreRetreat() -- going back in, fit, is a new engagement with its own retreat (as _beginReenter)
   S._tacticalGo(dir, "<green>healed after the lock retreat<reset> (" .. hpp() .. "%, cured) -- going back in")
   return true
+end
+
+-- ---------------------------------------------------------------------------
+-- HIT AND RUN WHERE THE DENIZENS HIT HARD (2026-12-01)
+-- ---------------------------------------------------------------------------
+-- User, 2026-12-01: "Starting around level 30 (wades), the denizens start hitting very hard depending
+-- on your boons, when we see that it is better to do hit and run tactics. Hit, run, heal quickly, go
+-- back in hit, run, heal. Time for one sip and go back in." And the bar: "I mean 4K a hit here", on a
+-- lesser fire elemental's flare that printed `Health lost: 2364 (fire).` and `Health lost: 2631
+-- (asphyxiation).` (4995, one attack) and left us at 4263 health.
+--
+-- WHEN. From wade `swarm.hitRunFrom` (30), in a room where one attack in the last HIT_RUN_MEMORY
+-- seconds took `swarm.hitRunHit` (4000) health or more. "Depending on your boons": the wade alone does
+-- not decide, the damage we take does. One attack is the sum of its `Health lost:` lines
+-- (ataxiaBasher_biggestHitHere, basher/001: lines within 0.25 s in one room are one attack), the
+-- record the lethal-hit rule (v4.7.514) and the Magi stands already read. Absolute health, not a
+-- percentage: the user named a number.
+--
+-- THE CYCLE is the swarm's own pull, with a quicker way back:
+--   hit      the next attack round carries the step out (S.decorate), exactly as a pull;
+--   run      into the room we came from, which the sweep cleared (rank 1: never unexplored, never
+--            lava, never the room we just fled);
+--   heal     in the funnel room: one health sip ("The elixir heals and soothes you.", stamped
+--            ataxiaTemp.healthSipAt by balances/002), or one Hot Springs heal (hotSpringsHealAt,
+--            magi_offense_tracking/033), or one sip clock (HIT_RUN_SIP_CLOCK) with neither;
+--   back in  when, besides that one heal, no attack of the last HIT_RUN_MEMORY s is as big as our
+--            health (one blow in there must not kill), no lock is forming, and health is above the
+--            escape line and the panic floor. Not the 85%-and-cured bar of the ordinary re-entry.
+-- Back in, the assess starts the next cycle while the hits stay hard.
+--
+-- LEAVE FIRST, NO HIT, when the next blow kills (S._lethalHit) or we are dying fast and have not
+-- left since (S.dyingFastRecent): the user's rule of v4.7.545, "if we are dying fast, we should leave,
+-- heal up and then stormhammer once and run out of the room again".
+--
+-- WHAT ENDS IT: the room clear; the hits no longer hard (none that big in HIT_RUN_MEMORY s); the
+-- escape line or the panic floor (the ladder, the panic and the last stand own those); a lock forming
+-- (the lock retreat owns it); followers (the funnel fights them, as a pull's); MAX_PULLS cycles with
+-- no progress (the pull budget: no kill, no chip on the target), then the room is fought in place;
+-- no heal and safe way back within HIT_RUN_WAIT_MAX s next door (the ordinary re-entry decides).
+--
+-- The one-retreat latch (v4.7.482) does not refuse it: an exemption of its own kind, "hitrun", read
+-- only while one cycle starts (S._hitRunLeaving), as the lock retreat's. Each cycle's re-entry gives
+-- the retreat back, as every re-entry does.
+S.HIT_RUN_MEMORY = S.HIT_RUN_MEMORY or 30      -- seconds an attack that big keeps the cycle going (the lethal window)
+S.HIT_RUN_SIP_CLOCK = S.HIT_RUN_SIP_CLOCK or 4.4 -- one sip clock with no sip seen: ALL LOGS median (kb/mechanics/foundations.md)
+S.HIT_RUN_WAIT_MAX = S.HIT_RUN_WAIT_MAX or 12   -- seconds next door for one heal and a safe way back; then the ordinary re-entry
+
+-- Does the rule apply to this room? Side-effect-free. True, the biggest attack here and the bar; or
+-- false and why (context, not a refusal: off, below the wade, nobody here, no hit that big).
+function S._hitRunApplies()
+  local s = S._cfg()
+  if s.hitRun == false then return false, "hit and run is off (mnem swarm hitrun on)" end
+  local ripple = (M.run and tonumber(M.run.ripple)) or 0
+  local from = tonumber(s.hitRunFrom) or 30
+  if ripple < from then return false, "wade " .. ripple .. " is below " .. from end
+  if not (M._roomHasDenizens and M._roomHasDenizens()) then return false, "no denizen here" end
+  if not ataxiaBasher_biggestHitHere then return false, "no hit record loaded" end
+  local big = tonumber((ataxiaBasher_biggestHitHere(tonumber(S.HIT_RUN_MEMORY) or 30)))
+  local bar = tonumber(s.hitRunHit) or 4000
+  if not big then return false, "no hit taken here in " .. (tonumber(S.HIT_RUN_MEMORY) or 30) .. " s" end
+  if big < bar then return false, "the biggest attack here took " .. big .. " (the bar is " .. bar .. ")" end
+  return true, big, bar
+end
+
+-- The escape line or the panic floor: the ladder, the panic and the last stand own that health.
+function S._hitRunLadderWhy(hp)
+  local s = S._cfg()
+  hp = tonumber(hp) or hpp()
+  local line = tonumber(s.escapeAt) or 35
+  if hp <= line then return "health " .. hp .. "% is at the escape line " .. line .. "%: the escape ladder owns it" end
+  local floor = tonumber(s.panicHp) or 0
+  local raw = (ataxia_effHp and ataxia_effHp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
+  if floor > 0 and raw and raw > 0 and raw <= floor then
+    return "health " .. raw .. " is at the panic floor " .. floor .. ": the escape ladder owns it"
+  end
+  return nil
+end
+
+-- Why no cycle may start now, or nil. The second value is true when another path says it already
+-- (the ladder, the running tactic, the lock retreat, the kite, the reflection stand): recorded only.
+function S._hitRunRefusal(hp)
+  local ladder = S._hitRunLadderWhy(hp)
+  if ladder then return ladder, true end
+  if S.state ~= "idle" then return "the swarm is " .. tostring(S.state), true end
+  if M.roomLava and M.roomLava() then return "standing in lava: the lava escape owns the move" end
+  local stage, label = S._lockStage()
+  if stage >= 1 then return label .. ": the lock retreat decides", true end
+  local K = M.magiKite
+  if K and K.active and K.active() then return "the Magi kite owns the room", true end
+  if ataxiaBasher_magiReflectActive and ataxiaBasher_magiReflectActive() then
+    return "the Magi reflection stand holds the room", true
+  end
+  local stand = S._standOwnsMove()
+  if stand then return stand end
+  if tonumber(ataxiaTemp and ataxiaTemp.lastStandAt) then return "a last stand holds" end
+  if S.moveLocked() or S._retreatInFlight() then return "a tumble or a retreat is already on its way", true end
+  if S._bound() then return "bound: a step out is refused (the next free prompt decides)" end
+  if S._pursued() then return "the swarm follows every retreat -- fighting here" end
+  if S._preyTracks() then return "Prey -- every denizen tracks a step out, so we fight here" end
+  local cur = M.map and M.map.current
+  if cur and S.noTactics[cur] then
+    return "no tactics in this room (no valid way back, or " .. MAX_PULLS .. " cycles made no progress)", true
+  end
+  return nil
+end
+
+-- START ONE CYCLE, if the rule applies. True when it started (a pull whose round carries the hit, or a
+-- step out with no hit). Every refusal is said once per S.SAY_EVERY and recorded (`hold`, "hit and
+-- run"); the context answers of S._hitRunApplies are not refusals and say nothing.
+-- opts.alarm: the damage watchdog fires now (the caller's DYING FAST): out first, no hit.
+function S._maybeHitRun(hp, opts)
+  opts = opts or {}
+  if not S._enabled() then return false end
+  if M.explore and M.explore.moving then return false end -- a move of the sweep is landing
+  if M._navRefusal and M._navRefusal() then return false end -- the boon screen: start nothing
+  local applies, big, bar = S._hitRunApplies()
+  if not applies then return false end
+  hp = tonumber(hp) or hpp()
+  local head = "<indian_red>HIT AND RUN<reset> -- one attack here took " .. big .. " (bar " .. bar .. "), " .. hp .. "%"
+  local function no(key, why)
+    S._sayOnce("hitrun-" .. key, head .. " -- NOT stepping out: " .. why .. ".", "hold", "hit and run")
+    return false
+  end
+  local block, quiet = S._hitRunRefusal(hp)
+  if block then
+    if quiet then
+      S._why("hold", head .. " -- not now: " .. block, "hit and run")
+      return false
+    end
+    return no("block", block)
+  end
+  local cur = M.map and M.map.current
+  local shortBack, longBack, shortFwd = S._backDir()
+  if not shortBack then return no("route", "no validated way back into the room we came from (never lava)") end
+  local rank = S._exitRank(shortBack)
+  if rank ~= 1 then return no("rank", "the way back leads to " .. tostring(S._exitRankLabel(shortBack)) .. ", not a room we cleared") end
+  if S._isUTurn(shortBack) and not S._mayReturn() then
+    return no("uturn", "the only way back is into the room we just fled")
+  end
+  -- THE ONE-RETREAT LATCH (v4.7.482): its own exemption, said (S._spendExemption).
+  if S._retreatSpent() then
+    S._hitRunLeaving = { why = "one attack here took " .. big }
+    local okE, carried = pcall(S._spendExemption, shortBack)
+    S._hitRunLeaving = nil
+    if not (okE and carried) then return no("spent", "we already left one room -- what is in this one we kill") end
+  end
+  local lethal, lwhy = S._lethalHit()
+  local dying = opts.alarm or S.dyingFastRecent()
+  local outFirst = (lethal and ("LETHAL: " .. tostring(lwhy))) or (dying and "DYING FAST") or nil
+  local n = (M._denizenCount and M._denizenCount()) or 0
+  -- The step: the swarm's wall-and-leap for a crowd indoors (its own rule), a leap over a wall that
+  -- already stands, else the plain step (S._escapeCmds: Roll Hide, ice and bad legs tumble). Never a
+  -- new wall when we leave without a hit: the `point` costs a balance in this room.
+  local icy = cur and S.icyRooms and S.icyRooms[cur]
+  local walled = cur and S.wallRaised and S.wallRaised[cur]
+  local crowdWall = (not outFirst) and S._crowded(n) and S._indoors() and S._cfg().icewall
+    and not S._shedsPursuers() and not icy
+  local mode = (walled or crowdWall) and "wall" or "pull"
+  S._hitRun = { room = cur, big = big, bar = bar, at = now(), outFirst = outFirst }
+  if not S._beginPull(shortBack, longBack, shortFwd, n, mode) then
+    S._hitRun = nil
+    return false
+  end
+  if outFirst then S._pullNoSwing(outFirst .. " -- out first, no hit", true) end
+  return true
+end
+
+-- A DYING-FAST ALARM IN A HIT-AND-RUN ROOM IS THE HIT AND RUN'S (2026-12-01). One attack of 4000 and
+-- more trips the damage watchdog on its own at our pool: the rate divides by at least
+-- ataxiaBasher_dmgMinSpan (3 s), so 4995 reads 1665 a second, and 9,400 health (OURS, the Tsol'dasi
+-- death) lasts 5.6 s at that rate, under the 6 s ataxiaBasher.dangerTTL (basher/001). Left to the
+-- ladder, every hard hit is a retreat to 85% and cured: the opposite of "time for one sip". Above the
+-- escape line and the panic floor, the cycle takes the alarm: a cycle stepping out keeps stepping out
+-- (a hit not yet sent is dropped: out first), and an idle room starts one with no hit. Called by the
+-- basher's danger level (basher/001) and by S.onVitals before the ladder. True and why when it owns
+-- the alarm; false when the ladder decides as before.
+function S.hitRunOwnsAlarm(hp)
+  if not S._enabled() then return false end
+  hp = tonumber(hp) or hpp()
+  if S._hitRunLadderWhy(hp) then return false end
+  local cur = M.map and M.map.current
+  if S._hitRun and S.state == "pulling" and cur ~= nil and cur == S.swarmRoom then
+    if ataxiaTemp.swarmPullDir then
+      S._pullNoSwing("<indian_red>DYING FAST<reset> before the hit went -- out first, no hit", true)
+      return true, "dying fast before the hit went: out first"
+    end
+    return true, "the hit and run is already stepping out"
+  end
+  if S.state ~= "idle" then return false end
+  if S._maybeHitRun(hp, { alarm = true }) then return true, "dying fast in a hit-and-run room: out first, one heal, back in" end
+  return false
+end
+
+-- NEXT DOOR: may we go back in? True and the heal we waited for; or false, why, and whether it is
+-- final (the ladder's health: the ordinary re-entry decides at once). Read by S._beginReenter.
+function S._hitRunReady()
+  local hr = S._hitRun
+  if not hr then return false, "no hit and run", true end
+  local t = now()
+  local landed = tonumber(hr.landedAt) or tonumber(S.funnelAt) or t
+  local ladder = S._hitRunLadderWhy(hpp())
+  if ladder then return false, ladder, true end
+  local sip = tonumber(ataxiaTemp and ataxiaTemp.healthSipAt)
+  local spring = tonumber(ataxiaTemp and ataxiaTemp.hotSpringsHealAt)
+  local clockUp = (t - landed) >= (tonumber(S.HIT_RUN_SIP_CLOCK) or 4.4)
+  local healed = (sip and sip >= landed and "one health sip")
+    or (spring and spring >= landed and "one Hot Springs heal")
+    or (clockUp and ("one sip clock (" .. (tonumber(S.HIT_RUN_SIP_CLOCK) or 4.4) .. " s) with no sip"))
+  if not healed then return false, "waiting for one heal" end
+  -- Not the damage watchdog: next door it only remembers, for its 5 s window, the hit we left
+  -- (ataxiaBasher_dmgWindowSec), and the lethal test below reads that same hit for what it means.
+  local stage, label = S._lockStage()
+  if stage >= 1 then return false, label .. " -- curing first" end
+  if ataxiaBasher_biggestHitHere then
+    local big = tonumber((ataxiaBasher_biggestHitHere(tonumber(S.HIT_RUN_MEMORY) or 30, true)))
+    local hp = (ataxiaBasher_safeHp and ataxiaBasher_safeHp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
+    if big and hp and big >= hp then
+      return false, "one attack in there took " .. big .. " and we have " .. hp .. " (one blow would kill)"
+    end
+  end
+  return true, healed
 end
 
 -- A retreat that never left must not read as a landing if the sweep walks on later.
@@ -1457,32 +1692,52 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
   if S._pullFallbackT then pcall(killTimer, S._pullFallbackT) end
   S._pullFallbackT = tempTimer(PULL_ARM_TIMEOUT, function()
     S._pullFallbackT = nil
-    if S.state == "pulling" and ataxiaTemp.swarmPullDir then
-      -- No swing came (shielded branch / no target / hard aff) -- escape without the hit.
-      ataxiaTemp.swarmPullDir = nil
-      -- ORDER MATTERS (v4.7.262). The arm ran BEFORE the bail, so a tumble in flight left
-      -- explore.fromRoom/fromDir describing a move that was never transmitted, and
-      -- explore.moving set with a timeout armed. The tumble then landed somewhere that is NOT
-      -- backShort of the swarm room, and that fabricated anchor was live from then on -- one of
-      -- the ways a lava splash came to condemn an edge on the far side of the grid.
-      --
-      -- A bail must precede the state it would strand. This is the order S._tacticalGo already
-      -- uses: lock first, arm second.
-      if S.moveLocked() then return end -- v4.7.243: never cancel a live tumble
-      if M._tacticalArm then M._tacticalArm(S.backShort) end
-      S.escapeOn("pull, no swing") -- v4.7.243: this branch armed nothing at all before
-      local cmds = S._escapeCmds()
-      table.insert(cmds, 1, "stand")
-      S._queueMove(cmds)
-      S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
-      S._decide("escape plain", "no swing came; escaping plain -> <cyan>" .. S.backShort .. "<reset>.")
-    end
+    -- No swing came (shielded branch / no target / hard aff) -- escape without the hit.
+    S._pullNoSwing()
   end)
   local g = S._greaterCount()
+  local hr = S._hitRun
+  if hr and hr.room == cur then
+    -- The hit and run (2026-12-01): the same pull, said as what it is.
+    S._decide("hit and run", "<indian_red>HIT AND RUN<reset> -- one attack here took " .. tostring(hr.big)
+      .. " (>= " .. tostring(hr.bar) .. ", wade " .. tostring((M.run and M.run.ripple) or "?") .. ", " .. hpp() .. "%): "
+      .. (hr.outFirst and ("out first, no hit (" .. hr.outFirst .. ")")
+        or (S.mode == "wall" and "hit once, wall the door and leap it" or "hit once and step out"))
+      .. ", one heal next door, back in (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ").")
+    return true
+  end
   S._decide(S.mode == "wall" and "pull and wall" or "pull", (g >= 2 and ("<yellow>" .. g .. " greater elementals<reset> (one at a time) -- ISOLATING: ")
       or ("<yellow>" .. tostring(count) .. " denizens<reset> (>= " .. S.threshold() .. ") -- "))
     .. (S.mode == "wall" and "hit once, WALL the door and leap it" or "hit once and pull back")
     .. " (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ").")
+  return true
+end
+
+-- THE PULL WITHOUT ITS SWING. The armed decorator was never consumed (PULL_ARM_TIMEOUT: a shielded
+-- branch, no target, a hard affliction), or the hit and run leaves first (2026-12-01: the next blow
+-- kills, or we are dying fast). `flush`: `cq all` first, so a round already queued on the server does
+-- not take the balance the step needs (S._tacticalGo's reason; never in lava). True when it sent.
+function S._pullNoSwing(why, flush)
+  if S._pullFallbackT then pcall(killTimer, S._pullFallbackT); S._pullFallbackT = nil end
+  if not (S.state == "pulling" and ataxiaTemp.swarmPullDir) then return false end
+  ataxiaTemp.swarmPullDir = nil
+  -- ORDER MATTERS (v4.7.262). The arm ran BEFORE the bail, so a tumble in flight left
+  -- explore.fromRoom/fromDir describing a move that was never transmitted, and
+  -- explore.moving set with a timeout armed. The tumble then landed somewhere that is NOT
+  -- backShort of the swarm room, and that fabricated anchor was live from then on -- one of
+  -- the ways a lava splash came to condemn an edge on the far side of the grid.
+  --
+  -- A bail must precede the state it would strand. This is the order S._tacticalGo already
+  -- uses: lock first, arm second.
+  if S.moveLocked() then return false end -- v4.7.243: never cancel a live tumble
+  if M._tacticalArm then M._tacticalArm(S.backShort) end
+  S.escapeOn(why and "hit and run, no hit" or "pull, no swing") -- v4.7.243: this branch armed nothing at all before
+  if flush and not (M.roomLava and M.roomLava()) then send("cq all") end
+  local cmds = S._escapeCmds()
+  table.insert(cmds, 1, "stand")
+  S._queueMove(cmds)
+  S._watchMove(S.backShort, function() S._tacticalGo(S.backShort) end)
+  S._decide("escape plain", (why or "no swing came") .. "; escaping plain -> <cyan>" .. S.backShort .. "<reset>.")
   return true
 end
 
@@ -1614,7 +1869,10 @@ function S._enterFunnel()
   -- arrival and no target change, so an event-driven tick has nothing to fire it.
   local window = (S.mode == "wall") and WALL_WINDOW or FOLLOW_WINDOW
   S._armFunnelTimer(window)
-  S._decide("funnel", "in the funnel room -- fighting what follows (window " .. window .. "s).")
+  -- The hit and run's heal counts from here (2026-12-01): one sip or heal after we landed.
+  if S._hitRun then S._hitRun.landedAt = S.funnelAt end
+  S._decide("funnel", "in the funnel room -- fighting what follows (window " .. window .. "s)"
+    .. (S._hitRun and "; then one heal and back in (hit and run)" or "") .. ".")
 end
 
 -- ARE WE FIT TO GO BACK IN? (v4.7.242)
@@ -1666,7 +1924,33 @@ function S._recoverHere(why)
 end
 
 function S._beginReenter()
-  if not S._reenterReady() then
+  -- THE HIT AND RUN'S WAY BACK (2026-12-01, user: "Time for one sip and go back in"): one heal and a
+  -- safe way back (S._hitRunReady), not 85% and cured. Waiting is bounded by HIT_RUN_WAIT_MAX from the
+  -- landing; then, or at the ladder's health, the cycle ends and the ordinary gate below decides.
+  local hr = S._hitRun
+  local hrGo = false
+  if hr then
+    hr.landedAt = hr.landedAt or S.funnelAt or now()
+    local ok, why, final = S._hitRunReady()
+    local waited = now() - hr.landedAt
+    if ok then
+      hrGo = true
+      S._decide("back in", "<green>HIT AND RUN<reset> -- " .. tostring(why) .. " (" .. hpp()
+        .. "%), one blow in there is not lethal: back in to hit again.", "heal to " .. (tonumber(S._cfg().returnAt) or 85) .. "%")
+    elseif not final and waited < (tonumber(S.HIT_RUN_WAIT_MAX) or 12) then
+      S._hotSpringsWait("in the hit-and-run wait")
+      S._sayOnce("hitrun-wait", "<grey>hit and run: waiting next door<reset> -- " .. tostring(why) .. " (" .. hpp() .. "%).",
+        "hold", "back in")
+      S._armFunnelTimer(0.5)
+      return true
+    else
+      S._hitRun = nil
+      S._decide("hold", "<grey>hit and run ends here<reset> -- " .. tostring(why)
+        .. (final and "" or (" after " .. string.format("%.0f", waited) .. " s next door"))
+        .. ": the ordinary way back (" .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured) decides.", "back in")
+    end
+  end
+  if not hrGo and not S._reenterReady() then
     S.state = "recovering"
     S.recoverGround = true
     S.recoverStarted = now()
@@ -3246,6 +3530,7 @@ function S.onTick()
   if S.state == "reenter" then
     if cur == S.swarmRoom then
       S.state = "idle" -- fall through to a fresh assess of the (changed) room
+      S._hitRun = nil  -- a hit-and-run cycle ends back in its room; the assess decides the next one
     elseif cur ~= S.funnelRoom then
       S.reset("lost mid-reenter")
       return false
@@ -3319,6 +3604,9 @@ function S.onTick()
     end
     return false
   end
+  -- HIT AND RUN WHERE THE DENIZENS HIT HARD (2026-12-01, S._maybeHitRun), at any count, before the
+  -- swarm's own pull. It refuses (and says why) or does not apply: the old rules below run unchanged.
+  if S._maybeHitRun(hpp()) then return true end
   if cur and S.noTactics[cur] then return false end
   local n = (M._denizenCount and M._denizenCount()) or 0
   local crowded, why, g = S._crowded(n)
@@ -3617,7 +3905,10 @@ function S.onVitals()
   end
   if not (wantPanic or wantEscape) then
     -- THE LOCK RETREAT (2026-12-01): a lock coming needs no low health (S._maybeLockRetreat).
-    S._maybeLockRetreat(hp)
+    if S._maybeLockRetreat(hp) then return end
+    -- HIT AND RUN (2026-12-01): a hard hit here starts the cycle on this prompt, not at the next
+    -- explorer tick (a fight sends few of those). After the lock retreat: a lock forming is its.
+    S._maybeHitRun(hp)
     return
   end
   if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then
@@ -3682,6 +3973,19 @@ function S.onVitals()
   -- needs no legs, and the wait killed us (Seasone, 2026-11-23: "LOW HP -- 23%, but both legs
   -- are broken -- leaving the moment they are mended.", slain 4 s later).
   S._lastEmergencyAt = now()
+  -- HIT AND RUN TAKES A DYING-FAST ALARM IN ITS ROOM (2026-12-01, S.hitRunOwnsAlarm): above the
+  -- escape line and the panic floor, the alarm is the hard hit itself. Out first, one heal, back in,
+  -- instead of the ladder's 85%-and-cured recovery. Before the shed below: the cycle's own step out is
+  -- the Roll Hide tumble when the boon is up (S._escapeCmds), so the shed still goes first. The health
+  -- line and the panic floor (not byRate) stay the panic's and the ladder's; a lock forming is the lock
+  -- retreat's (the cycle refuses and the lines below run).
+  if byRate and not wantPanic then
+    local okH, owns, hwhy = pcall(S.hitRunOwnsAlarm, hp)
+    if okH and owns then
+      S._why("hold", head .. " -- the hit and run has it: " .. tostring(hwhy), "escape")
+      return
+    end
+  end
   -- ROLL HIDE FIRST FOR A DYING-FAST RETREAT (2026-11-30): with the shed ready, DYING FAST tumbles
   -- (S._maybePanic's `dyingFast`) instead of the mountjump below, which stays the fallback. An escape
   -- already under way keeps it: the shed replaces no move of ours (the HP panic is unchanged).
@@ -3970,6 +4274,7 @@ function S.reset(reason)
   end
   S.state = "idle"
   S.mode = nil
+  S._hitRun, S._hitRunLeaving = nil, nil -- 2026-12-01: a hit-and-run cycle belongs to the tactic
   -- Same reasoning: escapeOff un-mutes the attack dispatcher, and the very next round's
   -- `queue addclearfull` would wipe the lava escape. Lava owns the hold until we are out of it.
   if not burning then S.escapeOff() end -- v4.7.243: the tactic is over either way (a NEW escape re-arms it)
@@ -4127,6 +4432,8 @@ function S.status()
     .. " panic=" .. tostring(s.panic) .. "@" .. tostring(s.panicAt) .. "%"
     .. ((tonumber(s.panicHp) or 0) > 0 and ("/" .. tostring(s.panicHp) .. "hp") or "")
     .. " escape=" .. tostring(s.escape) .. "@" .. tostring(s.escapeAt) .. "%->" .. tostring(s.recoverAt) .. "%"
+    .. " hitrun=" .. ((s.hitRun == false) and "off" or ("r" .. tostring(s.hitRunFrom) .. "+/" .. tostring(s.hitRunHit)
+      .. (S._hitRun and " (cycling)" or "")))
     .. " greater=" .. ((s.greater == false) and "off" or ("on(" .. S._greaterCount() .. " here"
       .. ((type(s.greaterExtra) == "table" and #s.greaterExtra > 0) and (", +" .. table.concat(s.greaterExtra, "/")) or "")
       .. ")"))
