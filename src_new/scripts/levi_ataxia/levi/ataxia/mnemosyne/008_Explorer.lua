@@ -635,6 +635,9 @@ function M.onRippleReset()
   -- S.onRipple, which only the explorer's resume/on paths call -- a missed boon screen carried
   -- "no flying" into the whole next ripple. This is the genuine ripple boundary (MAP.reset).
   if M.swarm then M.swarm.grounded = nil end
+  -- THE LOCK RETREAT IS PER RIPPLE TOO (2026-12-01). Its bound and its way back are keyed by room
+  -- NUMBER, and the tower reuses numbers across ripples: same boundary, same reason as the latch.
+  if M.swarm then M.swarm._lockRetreats, M.swarm._lockReturn = {}, nil end
   M.explore.lavaRooms = {}
   M.explore.lavaEdges = {}
   M.explore.greaterEdges = {} -- a room number is not a place (v4.7.260): the record dies with the ripple

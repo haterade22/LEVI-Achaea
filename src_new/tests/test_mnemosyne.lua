@@ -8960,6 +8960,17 @@ describe("glance recon before a never-walked door", function()
     expect(after).toBeNil()
   end)
 
+  it("a ripple reset drops the lock retreat's count and way back (2026-12-01)", function()
+    setup()
+    local realSwarm = M.swarm
+    M.swarm = { _lockRetreats = { [65420] = 2 }, _lockReturn = { from = 65420, at = 0 } }
+    M.onRippleReset()
+    local count, back = M.swarm._lockRetreats[65420], M.swarm._lockReturn
+    M.swarm = realSwarm
+    expect(count).toBeNil()
+    expect(back).toBeNil()
+  end)
+
   it("explore stop drops the pending glance and its timer", function()
     setup()
     M._exploreTick()

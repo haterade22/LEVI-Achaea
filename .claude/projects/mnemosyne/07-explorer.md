@@ -456,7 +456,8 @@ leapt the raw `command` string and `addclearfull`-wiped the explorer's queue.
   `state == "recovering"`: Roll Hide already shed them, so a repeat tumble sheds nothing and
   only walks us off the sweep (previously only the 10s cooldown stood between a slow heal and
   a tumble every ten seconds). Since v4.7.482 it also refuses, at any HP, once a retreat has
-  landed, except the reckless reveal of v4.7.506 (see "One retreat, then we fight").
+  landed, except the reckless reveal of v4.7.506 and the lethal-hit and arms-out exemptions of v4.7.514
+  (see "One retreat, then we fight"). The lock retreat's exemption (2026-12-01) is not the panic's.
   Since 2026-11-30 it also fires on DYING FAST (now, or within `dyingFastMemory`) above the panic
   floor, in place of the mountjump; the basher's danger level asks it first (`S.panicFirst`); and it
   refuses while a last stand's shield is queued and not up (see "An escape waits for the
@@ -489,7 +490,7 @@ leapt the raw `command` string and `addclearfull`-wiped the explorer's queue.
   (`DISENGAGE_COOLDOWN` 10s), bound, indoors with no validated route, or with the one retreat
   already spent (v4.7.482) — and a FAILED attempt does not stamp the cooldown, so a caller that
   read the fight as lethal retries the moment a route exists. Returns **true** while a tumble is
-  in the air (`S.moveLocked()`, v4.7.483), because that tumble IS the disengage. First consumer: Seasone's second phial burst (see 03-parsing-triggers).
+  in the air (`S.moveLocked()`, v4.7.483), because that tumble IS the disengage. First consumer: Seasone's second phial burst (see 03-parsing-triggers). Second: the lock retreat (2026-12-01, "One retreat, then we fight" below), which leaves on our own lock stage and walks back in once healed.
 
 **Re-entry readiness (`S._reenterReady`, v4.7.242)**: the funnel does NOT go back in just
 because the trickle stopped. `_beginReenter` used to decide on one question -- *"did anything
@@ -1129,7 +1130,7 @@ Every ground retreat now reads one latch, `S.retreatSpentAt`.
 | Question | Answer |
 |---|---|
 | When is it spent? | On the **landing**, in `S._noteLanding`. A refused leap or a lost tumble spends nothing. |
-| What does it refuse, at any HP? (three exceptions: the reckless reveal, a lethal hit and both arms out, below) | The panic tumble (`_maybePanic`) and the DYING FAST shed (2026-11-30), the ground escape, the disengage (`S._retreatBlock`, which `_beginEscape`, `_escapeRouteReady`, `S.disengage` and both low-HP ladders read), and a new pull (the `onTick` pull gate). Since 2026-11-30 a queued last-stand shield refuses all of these too, exemption or not (above). |
+| What does it refuse, at any HP? (four exceptions: the reckless reveal, a lethal hit, both arms out, and the lock retreat's own disengage, below) | The panic tumble (`_maybePanic`) and the DYING FAST shed (2026-11-30), the ground escape, the disengage (`S._retreatBlock`, which `_beginEscape`, `_escapeRouteReady`, `S.disengage` and both low-HP ladders read), and a new pull (the `onTick` pull gate). Since 2026-11-30 a queued last-stand shield refuses all of these too, exemption or not (above). |
 | What stays allowed? | The outdoor recovery hover, the Seclusion fling, the lava escape (`M.onLava`) and a retry of the same tumble (`_tumbleRetry`). None is a walk into another room of the same fight. |
 | What happens to a denizen in the landing room? | The normal basher fights it. |
 | What gives it back? | The room is empty and `S._mayReturn()` holds (85% and cured), a recovery ends (healed, stalled or capped), a fit re-entry starts (`_beginReenter`), Righteous Fire, a reload (`S._restoreRetreat`). `S.onRipple` clears it for a new ripple or an explorer restart. |
@@ -1144,10 +1145,25 @@ If the landing room empties and we are not fit, `S._recoverHere` heals there bef
 
 - **Lethal hit.** `S._lethalHit` (009:593) is true when the biggest single attack in THIS room within `S.LETHAL_HIT_MEMORY` (30 s) is at least our health (`ataxiaBasher_safeHp`, health minus the numbness debt). The record is `ataxiaBasher_biggestHitHere` (`basher/001`:921), fed by `ataxiaBasher_noteAttackHit` (001:901) from every `Health lost:` line (trigger 351): lines within 0.25 s of each other in the same gmcp room are one attack. It lifts the spent retreat AND the U-turn rule (`_retreatBlock`, 009:733): the room we fled is not certain death, this one is.
 - **Both arms out.** `S._armsOut` (009:612) reads `ataxiaBasher_weaponRefused` (001:945): the game's refusal "You cannot do that because both of your arms must be whole and unbound." (trigger 344 stamps `ataxiaTemp.armsRefusedAt`) within 10 s, and `ataxia_selfArmsOut()` still true. It lifts the spent retreat only; the U-turn still needs 85% and cured. A class with an arm-free attack (Psion, Pariah) never gets that refusal, so it is not forced out.
-- **One reader.** `S._spentExemption` (009:620) returns `reckless`, `lethal` or `arms`; `S._spentRefuses` (009:630) is `spent and no exemption`, and `_retreatBlock`, `_maybePanic` and the `onTick` ladder gate all read it. `S._spendExemption(dir)` prints why a ground retreat starts on an exemption ("LETHAL HIT -- ...", "BOTH ARMS OUT -- ..."). Pursued and Prey still refuse every exemption.
+- **One reader.** `S._spentExemption` (009:648) returns `lock` (only inside the lock retreat's own disengage, 2026-12-01, below), `reckless`, `lethal` or `arms`; `S._spentRefuses` (009:662) is `spent and no exemption`, and `_retreatBlock`, `_maybePanic` and the `onTick` ladder gate all read it. `S._spendExemption(dir)` prints why a ground retreat starts on an exemption ("LETHAL HIT -- ...", "BOTH ARMS OUT -- ..."). Pursued and Prey still refuse every exemption.
 - **The bound line.** While bound, `onVitals` asks `_retreatBlock()` and prints "bound -- and free we still stay: <reason>." when the free prompt would refuse, instead of promising to leave (009:2864).
 
 Tests: `test_swarm_tactics.lua`, "v4.7.514 -- a lethal hit or a refused weapon lifts the spent retreat"; `test_basher_noflee.lua`, the v4.7.514 cases.
+
+**The lock retreat: leave before the lock closes, heal, go back in (2026-12-01).** "Please try and leave the room when getting close to hard lock and true lock (before this). Heal up and then go back in." — user, 2026-12-01. The log (not filed in `kb/raw/`): Dyissan archers in the tower; at 91% health the prompt read `Locks: PRE-LOCK 2/3` (asthma, slickness) for 1.5 s, the swarm and the basher said "cannot leave this room -- we already left one room -- what is in this one we kill", and the next volley's anorexia made it `Locks: soft, hard`. Health never fell, so no HP-gated path could see the lock coming.
+
+| Question | Answer |
+|---|---|
+| When? | Our lock stage `ataxia_lockStage()` (`can(x)/003`:287, the prompt's `Locks:` tests) is 1 or more: two of asthma / slickness (or bloodfire) / anorexia ("PRE-LOCK 2/3"), or a soft, hard or true lock already closed. A denizen is here and the swarm is idle. `S._lockStage` (009:728) reads it. |
+| Who asks? | `S.onVitals` on every prompt: when no HP emergency is wanted (009:3620), and after the panic before the HP ladder (009:3696, quiet: the ladder speaks next). `S._maybeLockRetreat` (009:782). |
+| How does it leave? | `S.disengage("LOCK: <stage>")` (009:2745): the validated back route (a pull: funnel, then the re-entry gate), or else a door into a room we cleared (`S._escapeLastResort` in lock mode, 009:2559: `_panicDir` rank 1 only, never unexplored, never lava). Every refusal of the disengage still refuses: bound, a queued last-stand shield, followed, Prey, the U-turn, no route, the 10 s disengage cooldown. Bad legs tumble (v4.7.513). |
+| The one-retreat latch? | Lifted for this disengage only: `S._lockLeaving` is set around the call, and `S._spentExemption` reads it first (kind `lock`), so the lock retreat never uses up a reckless reveal. `S._spendExemption` prints "LOCK -- ...; leaving although we already left one room (the lock retreat, user 2026-12-01)". No other path gets it. |
+| The way back | `S._lockReturn` remembers the room we left. `S._lockGoBack` (009:842) walks back through the door to it (`S._doorTo`, walked edges first) in state `reenter` once `S._mayReturn()` holds (85% and cured): at the end of the recovery that follows the landing (009:3094), when the landing room is empty and we are fit (009:3288), and when we land already fit (009:3194). A pull's own re-entry counts too. Arrival back prints "back in the room we left for the lock" (`S._noteLockTrip`, 009:760). Not cured at the recovery's stall or cap, a lava door or room, no known door, two lost moves, or 120 s (`S.LOCK_RETURN_MAX`): the way back is dropped, the line says why, and the sweep goes on. |
+| The bound | At most `S.LOCK_RETREAT_MAX` (2) LANDED lock retreats out of one room per ripple (`S._lockRetreats`, counted on the landing, cleared by `S.onRipple`, 009:4010, and by `M.onRippleReset`, 008:640, the real ripple boundary: the tower reuses room numbers); a lost move spends nothing. None out of the landing room before we have gone back: that room is fought, the v4.7.482 rule ("this is where the last lock retreat landed"). Each refusal is echoed once per 5 s and recorded (`swarm`, `hold`, skip `lock retreat`). |
+| Outdoors | The disengage hovers (v4.7.215): the recovery flies up in the room and lands there, so there is no way back to walk. A hover counts against the bound at once. |
+| Not covered | The explorer off (the swarm does not run), a pull's funnel or a recovery under way (the state is not idle: recorded, not echoed), and the basher's own danger check, which can still print "DANGER: cannot leave this room -- we already left one room" on the prompt before our handler leaves. |
+
+Tests: `test_swarm_tactics.lua`, "2026-12-01 -- the lock retreat: leave at PRE-LOCK, heal, go back in" (14 cases, the real `ataxia_lockStage` loaded in its own environment; each guard was broken back and a case failed).
 
 **Known cost, accepted by the rule:** an unkillable hazard or a strong denizen in the landing room can kill us. There is no config switch. Since v4.7.486 the basher's last stand (below) shields at critical health when no retreat is left.
 

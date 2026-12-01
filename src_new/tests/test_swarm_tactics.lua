@@ -5739,6 +5739,259 @@ describe("v4.7.519 -- the low-HP ladder asks for a shield-safe stand before it r
   end)
 end)
 
+-- 2026-12-01, the lock retreat. User: "Please try and leave the room when getting close to hard lock
+-- and true lock (before this). Heal up and then go back in." The log: Dyissan archers, the prompt at
+-- 91% read `Locks: PRE-LOCK 2/3` (asthma, slickness), the one retreat was spent, and the swarm said
+-- "cannot leave this room -- we already left one room -- what is in this one we kill"; the next
+-- volley's anorexia made it `Locks: soft, hard`.
+describe("2026-12-01 -- the lock retreat: leave at PRE-LOCK, heal, go back in", function()
+  -- The REAL lock stage (can(x)/003), loaded into its own environment so none of its globals land in
+  -- the shared Lua state; only ataxia_lockStage / ataxia_lockComponents are lent to 009 per test.
+  local env = setmetatable({}, { __index = _G })
+  do
+    local chunk = assert(loadfile("src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua"))
+    setfenv(chunk, env)
+    chunk()
+  end
+  local saved = { affed = affed, stage = ataxia_lockStage, comps = ataxia_lockComponents }
+  local function install()
+    -- affed as 004 defines it (a number counts above 0).
+    affed = function(what)
+      local v = ataxia.afflictions[what:lower()]
+      if v == nil or v == false then return false end
+      if type(v) == "number" then return v > 0 end
+      return true
+    end
+    ataxia_lockStage, ataxia_lockComponents = env.ataxia_lockStage, env.ataxia_lockComponents
+  end
+  local function uninstall()
+    affed, ataxia_lockStage, ataxia_lockComponents = saved.affed, saved.stage, saved.comps
+  end
+  local function at(hp)
+    gmcp.Char = { Vitals = { hp = tostring(hp * 100), maxhp = "10000" } }
+    ataxia.vitals = { hpp = hp }
+  end
+  -- Room 200 holds the archers; room 100 (south, cleared) is where we came from. `spent`: the one
+  -- retreat has already landed (the log's case).
+  local function archers(affs, spent)
+    fixture(3)
+    gmcp.Room.Info.details = { "indoors" }
+    ataxiaTemp.class = "Magi"
+    S._lastDisengageAt, S._lastPanicAt, S._dyingFastAt, S._leftAt = nil, nil, nil, nil
+    ataxia.afflictions = affs
+    at(91)
+    if spent then S.retreatSpentAt = clock end
+  end
+  local function run(fn)
+    install()
+    local okR, errR = pcall(fn)
+    uninstall()
+    S._lockLeaving, S._lockReturn = nil, nil
+    if not okR then error(errR, 0) end
+  end
+  local PRE = function() return { asthma = true, slickness = true } end
+
+  it("replays the log: PRE-LOCK 2/3 at 91%, the one retreat spent -- leaves anyway, with a way back", function()
+    run(function()
+      archers(PRE(), true)
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap s")).toBe(1)
+      expect(S.state).toBe("pulling")
+      expect(said:find("PRE-LOCK 2/3 (ast sli)", 1, true) ~= nil).toBeTrue()
+      expect(said:find("leaving although we already left one room (the lock retreat", 1, true) ~= nil).toBeTrue()
+      expect(said:find("then go back in", 1, true) ~= nil).toBeTrue()
+      expect(S._lockReturn.from).toBe(200)
+      -- The exemption lived only for that one disengage: every other path still reads the latch.
+      expect(S._lockLeaving).toBeNil()
+      S.state = "idle"
+      expect(S._retreatBlock("s")).toBe("we already left one room -- what is in this one we kill")
+    end)
+  end)
+
+  it("the log's own prompt: DYING FAST 7.6 s ago and PRE-LOCK -- the lock retreat, not 'NOT leaving'", function()
+    run(function()
+      archers(PRE(), true)
+      S._dyingFastAt = clock - 7.6
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap s")).toBe(1)
+      expect(said:find("NOT leaving", 1, true)).toBeNil()
+      expect(said:find("leaving before the lock closes", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("one lock affliction is no lock coming: nothing moves, nothing is said", function()
+    run(function()
+      archers({ asthma = true }, true)
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap")).toBe(0)
+      expect(said).toBe("")
+      expect(S.state).toBe("idle")
+    end)
+  end)
+
+  it("a lock already closed (soft, hard) leaves too", function()
+    run(function()
+      archers({ asthma = true, slickness = true, anorexia = true, sandfever = true }, false)
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap s")).toBe(1)
+      expect(said:find("HARD LOCK (ast sli ano)", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("a room with nobody in it is not left", function()
+    run(function()
+      archers(PRE(), false)
+      mobs = 0
+      sent = {}
+      S.onVitals()
+      expect(count("leap")).toBe(0)
+    end)
+  end)
+
+  it("bound: it cannot move, says so, and leaves the first free prompt", function()
+    run(function()
+      archers({ asthma = true, slickness = true, webbed = true }, true)
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap")).toBe(0)
+      expect(said:find("PRE-LOCK 2/3 (ast sli)<reset> at 91% -- NOT leaving: bound.", 1, true) ~= nil).toBeTrue()
+      expect(S._lockReturn).toBeNil()
+      ataxia.afflictions.webbed = nil
+      clock = clock + 1
+      S.onVitals()
+      expect(count("leap s")).toBe(1)
+    end)
+  end)
+
+  it("both legs broken: the lock retreat tumbles (v4.7.513)", function()
+    run(function()
+      local a = PRE(); a.brokenleftleg, a.brokenrightleg = true, true
+      archers(a, true)
+      sent = {}
+      S.onVitals()
+      expect(count("tumble s")).toBe(1)
+    end)
+  end)
+
+  it("the bound: two landed lock retreats out of a room per ripple, then it fights and says why", function()
+    run(function()
+      archers(PRE(), true)
+      S._lockRetreats[200] = 2
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("leap")).toBe(0)
+      expect(said:find("NOT leaving: 2 lock retreats out of this room this ripple (the limit is 2)", 1, true) ~= nil).toBeTrue()
+      S.onRipple()
+      expect(S._lockRetreats[200]).toBeNil()
+    end)
+  end)
+
+  it("a lost move spends nothing: the bound counts landings", function()
+    run(function()
+      archers(PRE(), true)
+      S.onVitals()
+      expect(S._lockReturn.from).toBe(200)
+      S._noteLockTrip() -- still in 200: not landed
+      expect(S._lockRetreats[200]).toBeNil()
+      MAP.current = 100
+      S._noteLockTrip()
+      expect(S._lockRetreats[200]).toBe(1)
+      S._noteLockTrip()
+      expect(S._lockRetreats[200]).toBe(1) -- counted once
+    end)
+  end)
+
+  it("the landing room is fought: no second lock retreat before we have gone back", function()
+    run(function()
+      archers(PRE(), true)
+      S.onVitals()
+      MAP.current = 100 -- landed; an archer followed
+      S.state = "idle"
+      MAP.rooms[100].exits.west = 50
+      MAP.rooms[50] = { visited = true, exits = { east = 100 } }
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      MAP.rooms[50], MAP.rooms[100].exits.west = nil, nil
+      expect(count("leap")).toBe(0)
+      expect(said:find("this is where the last lock retreat landed", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("the round trip: leave, the funnel, heal to 85% and cured, then back into the room we left", function()
+    run(function()
+      archers(PRE(), true)
+      S.onVitals()
+      expect(S.state).toBe("pulling")
+      MAP.current, mobs = 100, 0                     -- landed in the cleared room; nobody followed
+      S.onTick()
+      expect(S.state).toBe("funnel")
+      clock = clock + 3                              -- the follow window is over
+      S.onTick()
+      expect(S.state).toBe("recovering")             -- still afflicted: heal here first
+      ataxia.afflictions = {}                        -- the cures land
+      at(90)
+      clock = clock + 2; S.onTick()                  -- healed by our tracking: one DIAGNOSE confirms
+      expect(count("diagnose") >= 1).toBeTrue()
+      sent = {}
+      local said
+      clock = clock + 2
+      said = capture(function() S.onTick() end)      -- confirmed: walk back in
+      expect(S.state).toBe("reenter")
+      expect(count("leap n")).toBe(1)
+      expect(said:find("healed after the lock retreat", 1, true) ~= nil).toBeTrue()
+      MAP.current, mobs = 200, 3                     -- back among the archers
+      said = capture(function() S.onTick() end)
+      expect(said:find("back in the room we left for the lock", 1, true) ~= nil).toBeTrue()
+      expect(S._lockReturn).toBeNil()
+      expect(S._lockRetreats[200]).toBe(1)
+    end)
+  end)
+
+  it("not cured when the recovery ends: the way back is dropped, and says why", function()
+    run(function()
+      archers(PRE(), true)
+      S._lockReturn = { from = 200, at = clock, label = "PRE-LOCK 2/3 (ast sli)", landed = true }
+      MAP.current = 100
+      sent = {}
+      local said = capture(function() expect(S._lockGoBack()).toBeFalse() end)
+      expect(said:find("not going back in after the lock retreat", 1, true) ~= nil).toBeTrue()
+      expect(said:find("still afflicted", 1, true) ~= nil).toBeTrue()
+      expect(S._lockReturn).toBeNil()
+      expect(count("leap")).toBe(0)
+    end)
+  end)
+
+  it("outdoors it hovers in place, and that counts against the bound at once", function()
+    run(function()
+      archers(PRE(), true)
+      gmcp.Room.Info.details = {}                    -- outdoors: the hover, no ground retreat
+      sent = {}
+      local said = capture(function() S.onVitals() end)
+      expect(count("fly")).toBe(1)
+      expect(S.state).toBe("recovering")
+      expect(said:find("flying up to heal and cure, then landing here", 1, true) ~= nil).toBeTrue()
+      expect(S._lockRetreats[200]).toBe(1)
+      expect(S._lockReturn).toBeNil()
+    end)
+  end)
+
+  it("never back through lava", function()
+    run(function()
+      archers({}, false)
+      S._lockReturn = { from = 200, at = clock, label = "x", landed = true }
+      MAP.current = 100
+      M.explore.lavaRooms[200] = true
+      local said = capture(function() expect(S._lockGoBack()).toBeFalse() end)
+      M.explore.lavaRooms[200] = nil
+      expect(said:find("lava", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+end)
+
 -- v4.7.345: the mount module was loaded above for the mountjump tests.
 ataxiaBasher_isMounted, ataxiaBasher_mountVerb = nil, nil
 ataxiaBasher_mountedSet, ataxiaBasher_jumpSent = nil, nil

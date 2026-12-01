@@ -646,6 +646,10 @@ end
 -- reason. The one reader of the exemptions, so every escape path agrees (_spentRefuses, and through
 -- it _retreatBlock, the panic tumble and the tick's ladder gate).
 function S._spentExemption()
+  -- THE LOCK RETREAT (2026-12-01) carries its own exemption, and only while it asks (S._lockLeaving
+  -- is set for the length of its one S.disengage call). First, so it does not use up a reckless one.
+  local LL = S._lockLeaving
+  if LL then return "lock", LL.why end
   if S._recklessReveal() then return "reckless", "recklessness hid our health" end
   local lethal, lwhy = S._lethalHit()
   if lethal then return "lethal", lwhy end
@@ -680,9 +684,191 @@ function S._spendExemption(dir)
   elseif kind == "arms" then
     S._decide("retreat anyway", "<indian_red>BOTH ARMS OUT<reset> -- the weapon attack is refused, so nothing here dies; "
       .. "leaving although we already left one room.")
+  elseif kind == "lock" then
+    S._decide("retreat anyway", "<indian_red>LOCK<reset> -- " .. tostring(why)
+      .. "; leaving although we already left one room (the lock retreat, user 2026-12-01).")
   else
     return false
   end
+  return true
+end
+
+-- ---------------------------------------------------------------------------
+-- THE LOCK RETREAT: LEAVE BEFORE THE LOCK CLOSES, HEAL, GO BACK IN (2026-12-01)
+-- ---------------------------------------------------------------------------
+-- User, 2026-12-01: "Please try and leave the room when getting close to hard lock and true lock
+-- (before this). Heal up and then go back in." The log: Dyissan archers in the tower; the prompt read
+-- `Locks: PRE-LOCK 2/3` (asthma, slickness) at 91% health for 1.5 s, then `Locks: soft, hard` when
+-- the next volley gave anorexia, and the swarm said "cannot leave this room -- we already left one
+-- room -- what is in this one we kill". Health never fell: no HP-gated path can see a lock coming.
+--
+-- WHEN. Our own lock stage (`ataxia_lockStage`, can(x)/003, the same tests as the prompt's `Locks:`
+-- labels): 1 = two of asthma / slickness (or bloodfire) / anorexia ("PRE-LOCK 2/3"), 2 soft, 3 hard,
+-- 4 true. At 1 or above, with a denizen here and the swarm idle, S.onVitals asks S._maybeLockRetreat.
+--
+-- HOW. Through S.disengage, the tactical "get out now" built for locks (v4.7.215): the validated back
+-- route (a pull: funnel, then the re-entry gate), or else a door into a room we cleared (rank 1, never
+-- unexplored, never lava). Everything the disengage refuses still refuses: bound, a queued last-stand
+-- shield, followed, Prey, the U-turn, no route. Only the one-retreat latch (v4.7.482) is lifted, as an
+-- exemption of the lock retreat's own (S._lockLeaving, read first by S._spentExemption).
+--
+-- THE WAY BACK. S._lockReturn remembers the room we left. When the recovery that follows ends at
+-- returnAt (85%) and cured, or the landing room is empty and we are already fit, S._lockGoBack walks
+-- back in through the door to that room (state "reenter"). A pull's own re-entry also counts.
+--
+-- THE BOUND (so it cannot loop): at most LOCK_RETREAT_MAX (2) landed lock retreats out of one room per
+-- ripple (S._lockRetreats, cleared by S.onRipple); none out of the landing room before we have gone
+-- back (that room is fought, the v4.7.482 rule); a lost move spends nothing. Each refusal says why.
+S.LOCK_RETREAT_MAX = S.LOCK_RETREAT_MAX or 2
+S.LOCK_RETURN_MAX = S.LOCK_RETURN_MAX or 120 -- seconds the way back is remembered
+S._lockRetreats = S._lockRetreats or {}
+local LOCK_STAGE_NAMES = { "PRE-LOCK 2/3", "SOFT LOCK", "HARD LOCK", "TRUE LOCK" }
+
+-- Our lock stage (0..4) and its label, from can(x)/003. 0 when that file is not loaded.
+function S._lockStage()
+  if type(ataxia_lockStage) ~= "function" then return 0 end
+  local ok, st = pcall(ataxia_lockStage)
+  st = ok and tonumber(st) or 0
+  if st <= 0 then return 0 end
+  local comps = (type(ataxia_lockComponents) == "function" and ataxia_lockComponents()) or {}
+  return st, (LOCK_STAGE_NAMES[st] or "LOCK") .. " (" .. table.concat(comps, " ") .. ")"
+end
+
+-- The door of the current room that leads into `dest`, short form, or nil. Walked edges first.
+function S._doorTo(dest)
+  local MAP = M.map
+  local cur = MAP and MAP.current
+  local r = cur and MAP.rooms and MAP.rooms[cur]
+  if dest == nil or not r then return nil end
+  for _, field in ipairs({ "edges", "exits" }) do
+    local t = r[field]
+    if type(t) == "table" then
+      local dirs = {}
+      for d, v in pairs(t) do if v == dest then dirs[#dirs + 1] = d end end
+      table.sort(dirs)
+      for _, d in ipairs(dirs) do
+        local long = MAP.normDir and MAP.normDir(d) or d
+        if MAP.OFFSETS and MAP.OFFSETS[long] then return MAP.shortDir and MAP.shortDir(long) or d end
+      end
+    end
+  end
+  return nil
+end
+
+-- Record what the map shows about a lock retreat under way: the landing (counted once, here) and
+-- the arrival back in the room we left. Called by S.onVitals, S.onTick and S._maybeLockRetreat.
+function S._noteLockTrip()
+  local r = S._lockReturn
+  if not r then return end
+  local cur = M.map and M.map.current
+  if (now() - (tonumber(r.at) or 0)) > (tonumber(S.LOCK_RETURN_MAX) or 120) then
+    S._lockReturn = nil
+    S._why("hold", "the lock retreat's way back is " .. (tonumber(S.LOCK_RETURN_MAX) or 120)
+      .. " s old: the sweep goes on from here", "go back in")
+    return
+  end
+  if cur == nil then return end
+  if cur ~= r.from and not r.landed then
+    r.landed = true
+    S._lockRetreats[r.from] = (S._lockRetreats[r.from] or 0) + 1
+  elseif cur == r.from and r.landed then
+    S._lockReturn = nil
+    S._decide("back in", "<green>back in the room we left for the lock<reset> (" .. hpp() .. "%) -- fighting on.")
+  end
+end
+
+-- THE LOCK RETREAT. True when it started one. Says why it did not, once per 5 s, when we are locking
+-- and a denizen is here; silent when there is no lock to leave (that is no refusal).
+function S._maybeLockRetreat(hp, quiet)
+  S._noteLockTrip()
+  -- `quiet`: the HP ladder speaks next on this prompt, so a refusal here is recorded, not echoed
+  -- (S._sayOnce keeps one key: two alternating lines would both print on every prompt).
+  local say = quiet and function(_, msg, action, refused) S._why(action, msg, refused) end or S._sayOnce
+  local stage, label = S._lockStage()
+  if stage < 1 then return false end
+  if not (M._roomHasDenizens and M._roomHasDenizens()) then return false end -- nothing here to leave
+  local head = "<indian_red>" .. label .. "<reset> at " .. tostring(hp or hpp()) .. "%"
+  if S.state ~= "idle" then
+    S._why("hold", label .. ": no lock retreat while the swarm is " .. tostring(S.state), "lock retreat")
+    return false
+  end
+  local cur = M.map and M.map.current
+  local r = S._lockReturn
+  if r and r.landed and cur ~= r.from then
+    say("lock-landing", head .. " -- NOT leaving: this is where the last lock retreat landed, and "
+      .. "what is in this one we kill (going back in needs " .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured).",
+      "hold", "lock retreat")
+    return false
+  end
+  local done = (cur ~= nil and S._lockRetreats[cur]) or 0
+  local max = tonumber(S.LOCK_RETREAT_MAX) or 2
+  if done >= max then
+    say("lock-bound", head .. " -- NOT leaving: " .. done .. " lock retreats out of this room this ripple"
+      .. " (the limit is " .. max .. "): fighting here, the curing and the lock breakers own it.", "hold", "lock retreat")
+    return false
+  end
+  local why = label .. ", lock retreat " .. (done + 1) .. " of " .. max .. " from this room"
+  S._lockLeaving = { why = why }
+  local okCall, ok, dwhy = pcall(S.disengage, "LOCK: " .. label)
+  S._lockLeaving = nil
+  if not okCall then
+    say("lock-error", head .. " -- the lock retreat failed: " .. tostring(ok) .. ".", "hold", "lock retreat")
+    return false
+  end
+  if not ok then
+    say("lock-no", head .. " -- NOT leaving: " .. tostring(dwhy or "the disengage refused") .. ".",
+      "hold", "lock retreat")
+    return false
+  end
+  -- S.disengage answers true for a tumble in the air too (that tumble is ours to wait for): only a
+  -- retreat that this call started is a lock retreat with a way back.
+  if S.state == "idle" then return true end
+  -- OUTDOORS IT HOVERS: the recovery flies up here and lands here, so there is no way back to walk.
+  -- It counts at once (a hover never lands in another room), or the bound would never see it.
+  if S.state == "recovering" and not S.recoverGround then
+    if cur ~= nil then S._lockRetreats[cur] = (S._lockRetreats[cur] or 0) + 1 end
+    S._decide("lock retreat", head .. " -- leaving before the lock closes (" .. why .. "): flying up to heal "
+      .. "and cure, then landing here.")
+    return true
+  end
+  S._lockReturn = { from = cur, at = now(), label = label }
+  S._decide("lock retreat", head .. " -- leaving before the lock closes (" .. why .. "); we heal to "
+    .. (tonumber(S._cfg().returnAt) or 85) .. "% and cure, then go back in.")
+  return true
+end
+
+-- Walk back into the room the lock retreat left, if we are fit and next to it. True when the move
+-- went out. Every refusal drops the way back and says why: the sweep then goes on from here.
+function S._lockGoBack()
+  S._noteLockTrip()
+  local r = S._lockReturn
+  if not r then return false end
+  local MAP = M.map
+  local cur = MAP and MAP.current
+  if cur == nil or cur == r.from then return false end
+  local function drop(why)
+    S._lockReturn = nil
+    S._decide("hold", "<grey>not going back in after the lock retreat<reset>: " .. why .. " -- the sweep goes on.",
+      "go back in")
+    return false
+  end
+  if not S._mayReturn() then
+    return drop(hpp() .. "%" .. (S._afflicted() and " and still afflicted" or "") .. " (going back in needs "
+      .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
+  end
+  local dir = S._doorTo(r.from)
+  if not dir then return drop("no known door from here into the room we left") end
+  if M.edgeIsLava and M.edgeIsLava(cur, dir) then return drop("the door back is lava") end
+  if M.roomIsLava and M.roomIsLava(r.from) then return drop("the room we left is lava") end
+  if S.moveLocked() then return false end -- a tumble in the air: the next tick decides
+  -- A re-entry move that was lost ("re-entry move lost -- reassessing") is tried once more, no more.
+  r.tries = (r.tries or 0) + 1
+  if r.tries > 2 then return drop("the move back was lost twice") end
+  S.swarmRoom, S.funnelRoom, S.fwdShort = r.from, cur, dir
+  S.mode = nil
+  S.state = "reenter"
+  S._restoreRetreat() -- going back in, fit, is a new engagement with its own retreat (as _beginReenter)
+  S._tacticalGo(dir, "<green>healed after the lock retreat<reset> (" .. hpp() .. "%, cured) -- going back in")
   return true
 end
 
@@ -2371,8 +2557,14 @@ end
 -- excludes known lava OUTRIGHT, avoids our own standing icewall, and walks a SORTED exit list
 -- so the same room chooses the same door every time and the log stays readable.
 function S._escapeLastResort()
-  if not S._dyingFast() then return nil end
-  return S._panicDir and S._panicDir()
+  if S._dyingFast() then return S._panicDir and S._panicDir() end
+  -- THE LOCK RETREAT (2026-12-01) may also leave without a validated back route, but only into a
+  -- room we cleared (rank 1): an unexplored room can hold the next lock. Not dying, so no gamble.
+  if S._lockLeaving then
+    local d = S._panicDir and S._panicDir()
+    if d and S._exitRank(d) == 1 then return d end
+  end
+  return nil
 end
 
 -- CAN WE ACTUALLY LEAVE RIGHT NOW? (v4.7.314) Side-effect-free, so a caller may ask before
@@ -2498,8 +2690,9 @@ function S._beginEscape(why)
     -- Say it plainly. A deliberate rule-break that looks identical to a normal retreat is
     -- indistinguishable from a bug the next time this log is read (v4.7.314). And say which kind
     -- of door it took (v4.7.378).
-    reason = reason .. " <indian_red>[NO VALIDATED ROUTE -- dying fast, taking the best exit: "
-      .. S._exitRankLabel(shortBack) .. "]<reset>"
+    reason = reason .. " <indian_red>[NO VALIDATED ROUTE -- "
+      .. ((S._lockLeaving and not S._dyingFast()) and "the lock retreat" or "dying fast")
+      .. ", taking the best exit: " .. S._exitRankLabel(shortBack) .. "]<reset>"
   end
   S._tacticalGo(shortBack, reason)
   return true
@@ -2686,6 +2879,7 @@ function S._recoverWatch(s)
     S.state = "idle"
     S._decide("go back in", "<gold>afflictions not clearing<reset> (" .. names .. ") at " .. hp
       .. "% -- going back in.")
+    S._lockGoBack() -- 2026-12-01: not cured, so a lock retreat's way back is dropped, and says why
     if M.explore then M.explore.settling = true end
     if M._scheduleTick then M._scheduleTick() end
     return true
@@ -2707,6 +2901,7 @@ function S.onTick()
     return false
   end
   S._checkPursuit() -- v4.7.370
+  S._noteLockTrip() -- 2026-12-01: the lock retreat's landing and its arrival back
   -- THE MAGI KITE (v4.7.530, mnemosyne/018): while it runs the tick is its own -- no pull, no
   -- ladder, no navigation. A kite that stopped hands the tick back to the flow below.
   do
@@ -2894,6 +3089,9 @@ function S.onTick()
       S._decide(healed and "land and resume" or "land at the cap",
         healed and "<green>fully recovered<reset> (" .. hpp() .. "%, aff-free) -- landing and resuming."
         or "<grey>recover cap hit -- landing and handing back.")
+      -- THE WAY BACK AFTER A LOCK RETREAT (2026-12-01, user: "Heal up and then go back in."). Healed on
+      -- the ground next door: walk back into the room we left. At the cap it is dropped, with the reason.
+      if S._lockGoBack() then return true end
       -- LANDING BLINDNESS (live catch 2026-07-27): while airborne, gmcp Char.Items
       -- reflects the SKY, so denizensHere is EMPTY. Handing this tick straight back
       -- made the explorer read the mob-filled ground room as "room clear" and queue
@@ -2992,6 +3190,8 @@ function S.onTick()
       -- fit to go on (the same bar as going back into a room we fled: returnAt and cured).
       if S._escaping and not S._mayReturn() then return S._recoverHere("escaped") end
       S.reset("lost mid-pull")
+      -- Fit on landing after a lock retreat (the cures landed in the air): straight back in (2026-12-01).
+      if S._lockGoBack() then return true end
       return false
     end
     return true -- still in the swarm room, chain pending -- hold navigation
@@ -3080,6 +3280,12 @@ function S.onTick()
     if S._retreatSpent() then
       if not S._mayReturn() then return S._recoverHere("the room is clear") end
       S._restoreRetreat()
+    end
+    -- The landing room of a lock retreat is clear and we are fit: back into the room we left
+    -- (2026-12-01). Unfit, the recovery above heals first and its end walks us back.
+    if S._lockReturn then
+      if not S._mayReturn() then return S._recoverHere("the room is clear (a lock retreat waits to go back in)") end
+      if S._lockGoBack() then return true end
     end
     -- Room done. If our icewall from the wall tactic still stands on the funnel
     -- edge, melt it before handing the tick back -- an intact wall makes every
@@ -3409,7 +3615,11 @@ function S.onVitals()
     local recent, ago = S.dyingFastRecent()
     if recent then wantEscape, byRate, byMemory = true, true, ago end
   end
-  if not (wantPanic or wantEscape) then return end
+  if not (wantPanic or wantEscape) then
+    -- THE LOCK RETREAT (2026-12-01): a lock coming needs no low health (S._maybeLockRetreat).
+    S._maybeLockRetreat(hp)
+    return
+  end
   if S._lastEmergencyAt and (now() - S._lastEmergencyAt) < EMERGENCY_COOLDOWN then
     if S._whyOn() then
       S._why("hold", (byRate and "DYING FAST" or "LOW HP") .. " at " .. hp .. "%, but an emergency started "
@@ -3480,6 +3690,10 @@ function S.onVitals()
     if M._disarmMove then M._disarmMove() end -- a stale in-flight move must not gate the aftermath
     return
   end
+  -- THE LOCK RETREAT (2026-12-01) before the HP ladder: the same disengage, with the lock's own
+  -- exemption from the one-retreat latch and a way back in. The 2026-12-01 log was this prompt: DYING
+  -- FAST 7.6 s ago, PRE-LOCK 2/3, and "NOT leaving: we already left one room".
+  if S._maybeLockRetreat(hp, wantEscape) then return end
   if not wantEscape then return end
   -- AN ESCAPE WE STARTED OWNS THE SITUATION (deep review, v4.7.321). This path used to reset any
   -- non-idle state -- including the escape it had started itself two seconds earlier -- and
@@ -3793,6 +4007,7 @@ function S.onRipple()
   S.icyRooms = {}
   S.pursuedAt, S._retreat, S._fled, S._said = nil, nil, nil, nil
   S.retreatSpentAt = nil -- v4.7.482
+  S._lockRetreats, S._lockReturn, S._lockLeaving = {}, nil, nil -- 2026-12-01: the lock retreat's bound
   S.grounded = nil -- the denizen that dragged us down is left behind with its ripple
   local ripple = (M.run and tonumber(M.run.ripple)) or 0
   if S._wallsRipple ~= ripple then

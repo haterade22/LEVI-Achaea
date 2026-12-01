@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-12-01 - v4.7.547: Mnemosyne leaves the room before a lock closes, heals, and goes back in
+
+**What.** In the tower, when our own lock stage reaches PRE-LOCK 2/3 (two of asthma, slickness or bloodfire, anorexia) or worse (soft, hard, true), with a denizen in the room and the swarm idle, the swarm disengages: back through the validated route, or else into a room we cleared (never unexplored, never lava). It heals there to 85% and cured, then walks back into the room it left (outdoors the disengage hovers in the room instead). This lock retreat is a new exception to the one-retreat rule (v4.7.482), for its own disengage only. Its bound: at most 2 landed lock retreats out of one room per ripple, and none out of the landing room before we have gone back (that room is fought). Every refusal says why: bound, a queued last-stand shield, followed, Prey, the U-turn, no route, the limit. Bad legs tumble.
+
+**Why.** User, 2026-12-01: "Please try and leave the room when getting close to hard lock and true lock (before this). Heal up and then go back in." The log: Dyissan archers; at 91% health the prompt read `Locks: PRE-LOCK 2/3` for 1.5 s, the swarm said "cannot leave this room -- we already left one room -- what is in this one we kill", and the next volley made it `Locks: soft, hard`. Health never fell, so no HP-gated escape could fire.
+
+**How.** `mnemosyne/009_Swarm_Tactics.lua`: `S._maybeLockRetreat` reads `ataxia_lockStage` (`can(x)/003`) and calls `S.disengage("LOCK: ...")` with `S._lockLeaving` set, which `S._spentExemption` reads first (kind `lock`); `S._escapeLastResort` takes a rank-1 door in lock mode. `S.onVitals` asks it when no HP emergency is wanted, and after the panic before the HP ladder. `S._lockReturn` remembers the room; `S._lockGoBack` walks back in (state `reenter`) when the recovery ends healed, when the landing room is empty and we are fit, or when we land fit; otherwise it drops the way back and says why. `S._noteLockTrip` counts landings (`S._lockRetreats`, cleared by `S.onRipple` and by `M.onRippleReset` in `008_Explorer.lua`, the real ripple boundary, because room numbers repeat across ripples) and notes the arrival back. Decision-log records: `lock retreat`, `retreat anyway`, `back in`, and the refusals as `hold`. Tests: `test_swarm_tactics.lua`, "2026-12-01 -- the lock retreat" (14 cases, the real `ataxia_lockStage`) and `test_mnemosyne.lua`, "a ripple reset drops the lock retreat's count and way back"; each fix was broken back. Docs: `.claude/projects/mnemosyne/07-explorer.md`, "The lock retreat"; `.claude/projects/decision-log/README.md`.
+
+**Not verified.** The live game. The basher's own danger check can still print "DANGER: cannot leave this room -- we already left one room" on the prompt before the swarm's handler leaves.
+
 ## 2026-12-01 - v4.7.546: The ripple map marks lava rooms
 
 **What.** A visited room that is a known lava room is drawn with a lava style (`STYLE.lava`) and the text `~`; with an unwalked door it reads `~?`. The current lava room keeps the green current style but shows the same text. The tooltip ends with ` -- LAVA`. Display only: no movement changed.
