@@ -16,7 +16,7 @@ Automated PvE hunting system for Achaea. Handles target selection, auto-learning
 | `basher/007_Mob_Damage_DB.lua` | SQLite per-mob damage tracking |
 | `basher/008_Denizen_State.lua` | Per-denizen combat state (`ataxiaTemp.denizenState[id]`) + `ataxiaBasher_BR_AFFS` battlerage-affliction model; PvP-inert. Fed by `denizen_attacks_misc_lines/011-020` (charm/recklessness/aeon/weakness/stun applied+ended), the `010` HP feed / `003` sync. Drives the `ataxiaBasher_blademasterBattlerage` rotation (in `001`). Stages 1-2 of the [basher overhaul](denizen-lines-catalog.md) |
 | `basher/013_Mounts.lua` | Our mounts: learned by ID from the mounts listing and skipped as targets (never by name -- "a massive dire wolf" is also a real denizen); VAULT makes that mount active; the MOUNTED belief (`ataxiaTemp.mounted`) and the jump verb (`mountjump` vs `leap`), with both refusal recoveries (v4.7.335-351) |
-| `basher/014_Dead_Breath.lua` | The necromancy boon riders: BELCH (Dead Breath) and SOULSTORM (Deathtempest), both equilibrium riders on any class's round (v4.7.336-343) |
+| `basher/014_Dead_Breath.lua` | The necromancy boon riders: BELCH (Dead Breath) and SOULSTORM (Deathtempest), each its own round on any class (v4.7.336-343; rounds since v4.7.553) |
 | `genrunning/001_Bashing_API.lua` | Path generation, death/PvP handlers, events; `onDeath` also forgets the mount belief (v4.7.351) |
 | `genrunning/002_search_targets.lua` | Target selection, stormhammer, legend deck |
 | `genrunning/003_Engaged_Disengage.lua` | Enable/disable handlers, auto-rotation |
@@ -28,6 +28,35 @@ Automated PvE hunting system for Achaea. Handles target selection, auto-learning
 All paths relative to `src_new/scripts/levi_ataxia/levi/ataxia/`.
 
 **Decision log (v4.7.535).** `ataxiaBasher_attack` (`001:262`) opens a `basher` frame and records its holds; the Magi ladder (`002:2666`) and the reflection stand (`017:87`) record picks and skips. `why` / the "Why" tab: `.claude/projects/decision-log/README.md`.
+
+## Rider rounds (v4.7.553)
+
+**A rider is not free.** A balance swing needs equilibrium up and an equilibrium action needs balance
+up, so a rider in front of the swing (or after it) costs its own time before the next swing
+(`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"). The basher's own riders
+are therefore the round, ALONE: `queue addclearfull freestand <rider>` (one command, no `;`, so the
+server holds it until balance and equilibrium are back). `ataxiaBasher_riderRound` (basher/001) sends
+it; `ataxiaBasher_riderGate` refuses it while a flee runs, the attack gate is shut, we are prone (a
+freestand entry would wait and nothing stands us) or an escape owns the equilibrium
+(`ataxia_escapeOwnsEq`, v4.7.543: a pull's step out rides the next swing). Each rider replays its round
+on every 0.3 s rebuild until its own line lands or its bound passes; then the swing round goes.
+
+| Order | Rider | Cost | Why it is worth the swing it delays | Replay until | Bound |
+|---|---|---|---|---|---|
+| 1 | Legend deck card (basher/010) | BALANCE, 2.6 s ANOTHER PLAYER | every pick is a user rule (Maran 20%, Seasone 35%, Morimbuul bound, Matic crowd, Covenant/Xylthus) | `ldm.onDraw` | `PENDING_WINDOW` |
+| 2 | Nicator card (`nicator` toggle) | BALANCE, as above | the user's toggle | the `nicatorlegend` defence | 4 s, then 30 s rest |
+| -- | Class cure (3 afflictions) | the cure's | unchanged; the card no longer rides it | its use line | -- |
+| 3 | Death Stare (`consider <t>`) | 3.00 s eq BASE, 2.55 s OURS | one non-boss denizen dies outright, once per ripple | the kill line (mnemosyne/086) | 4 s on that target |
+| 4 | Belch (Dead Breath) | 4.00 s eq BASE, 3.40 s OURS | a room hit at 2+ denizens (the user's log: three dead in one belch) | the belch or foul line | 4 s, same room, crowd and mana still there |
+| 5 | Soulstorm (Deathtempest) | eq "greatly reduced" against a denizen; size not captured | the user asked for it, once per soul: +10% damage on that soul | the profane line | 4 s on that target, rest to 6 s |
+
+Gold handling still rides the swing round (its cost is not captured). **The class riders** (inside
+basher/002: Kai Choke, Spirit Rend, NUMB, the Blademaster storms, Searing Light, the Psion keepers and
+upheaval, chrono blur, the Jester's joke, the alchemist's wrack, deepfreeze and others) still go in front
+of their class's swing. Each comment now names the wait it costs. Not yet changed (OPEN): Winter's Heart
+deepfreeze has no cooldown of its own, so on a balance class (the Infernal round) in a crowd it is in
+every rebuild and, by the held queue's order, can run at each recovery ahead of the swing; and the
+Depthswalker's unboosted distortion was chosen because "the eq cost is already free".
 
 ## Documentation
 

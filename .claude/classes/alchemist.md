@@ -359,7 +359,7 @@ Latched by `M.BOON_FLAGS` (`mnemosyne/004_Parsers.lua`); a boon we do not hold c
 
 | Boon | Text | What the rotation does |
 |---|---|---|
-| Pavonian (`mnemPavonian`) | Wrack does unblockable damage, +25% | `wrack <target> <aff>` rides beside the educe: wrack is balance, educe is equilibrium. Not into a shield. Aff from `ataxiaBasher.alchemistWrackAff`, default paralysis (the type does not matter, the damage is unblockable). |
+| Pavonian (`mnemPavonian`) | Wrack does unblockable damage, +25% | `wrack <target> <aff>` rides beside the educe: wrack is balance, educe is equilibrium. Not free: each needs the other's resource up, so the wrack waits out the educe's equilibrium (v4.7.553, `kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"). Not into a shield. Aff from `ataxiaBasher.alchemistWrackAff`, default paralysis (the type does not matter, the damage is unblockable). |
 | Purifying Salt (`mnemPurifyingSalt`) | Salt deals magic damage to all denizens in the room | `educe salt` replaces `educe iron` at `ataxiaBasher.alchemistSaltAt` (default 2) or more denizens: 3.00s against 4.00s of equilibrium, and the whole room. Never while stupid (stupidity blocks salt). |
 | Rust (`mnemRust`) | Educe iron deals fire damage and afflicts sensitivity | No change: iron stays the attack. |
 

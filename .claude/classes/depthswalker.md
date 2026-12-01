@@ -641,7 +641,7 @@ is visible in game.
 `blur` is one of the GMCP-tracked Depthswalker defences, so this is a keep-it-up job --
 but `CHRONO BLUR` is an **Aeonics** command paid in **age and equilibrium**, not the word
 balance, so it rides beside the balance swing and never competes with nakail or the
-Terminus buffs. It fires on shielded rounds too: the buff is on *us*, and a shield round
+Terminus buffs. It is not free: the swing waits for its equilibrium (v4.7.553, `kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"). It fires on shielded rounds too: the buff is on *us*, and a shield round
 still ends with a swing.
 
 `ataxiaBasher_dwFlashforward` (basher/002) re-ups only while `dwFlashforward` is set and
@@ -802,10 +802,11 @@ whitespace -- but the separator is `;`, so every cash-in round shipped a trailin
 `CHRONO DISTORTION [BOOST]` (AB 2426), works on "Adventurers and room", **300 age**. User-directed
 shape: at **2+ denizens, on entrance, once per location.**
 
-* **Not boosted.** Boost removes the *equilibrium* cost, and equilibrium is the one resource a basher
-  does not need to save -- an eq ability already rides free beside the balance swing. What boost
-  trades it for is the AB's own warning that the spell grows "progressively less potent the older you
-  grow": an unquantified penalty for a cost we are not paying.
+* **Not boosted.** Boost removes the *equilibrium* cost. The reason given was that "an eq ability
+  already rides free beside the balance swing" -- FALSE (v4.7.553): the swing waits for that
+  equilibrium (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"). So boost would save one wait per room, against the
+  AB's warning that the spell grows "progressively less potent the older you grow". REOPENED: the code
+  is unchanged until the size of that penalty is known.
 * **The refusal is the authority.** `You have already distorted time in this location.` (trigger
   `mnemosyne/074`) is what stops a re-cast -- our own room bookkeeping cannot be trusted across a
   dementia-renumbered room, and the cast line `Bending your considerable will upon the temporal

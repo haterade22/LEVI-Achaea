@@ -29,6 +29,13 @@
   "cost UNVERIFIED, so treated as free"; one screen showed `Equilibrium used: 0.78s.`, and everything
   behind it had waited for that (`kb/defences/README.md`, "Bloodshield"). Until a cost is captured,
   place the action as if it costs both balance and equilibrium: alone, or last.
+- **An equilibrium rider is not free, in either order (v4.7.553).** Death Stare, the belch, the
+  soulstorm and the card rode in front of the basher's swing on "3s of eq rides free beside every
+  balance swing"; the game held the swing behind an equilibrium action and an equilibrium action
+  behind a swing (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free"), and a
+  card draw costs balance. A rider costs its time before the next swing; decide whether it is worth
+  that, then send it as its own round (`ataxiaBasher_riderRound`). Gate:
+  `src_new/tests/test_basher_eq_riders_2026_12_01.lua`.
 - **A flag that nothing downstream reads is tested by nothing.** A Psion keeper never marked the
   round's equilibrium spent; harmless until shatter came after it.
 - **If one refusal recovers the lost move, its mirror must too.** The mounted refusal re-sent the jump;

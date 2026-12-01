@@ -68,7 +68,7 @@ local function reset(opts)
 end
 
 describe("Death Stare -- CONSIDER as the once-per-ripple instant kill", function()
-  it("fires at 2+ denizens, prepended with the separator", function()
+  it("fires at 2+ denizens: the command with the separator (basher/001 sends it as its own round)", function()
     reset({ denizens = 2 })
     expect(ataxiaBasher_deathStare(";")).toBe("consider 7;")
     expect(ataxiaTemp.deathStareTries).toBe(1)

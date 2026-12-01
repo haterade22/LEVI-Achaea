@@ -58,8 +58,9 @@ Prompt (GMCP vitals)
                  ├─ Gold pickup
                  ├─ Legend deck draws
                  ├─ Blood maiden cloak
-                 ├─ Equilibrium riders (legend deck, Death Stare, belch, soulstorm -- boon-gated)
-                 └─ Class-specific bashing function
+                 ├─ Rider rounds, ONE per round, each alone (v4.7.553): card, Nicator, class cure,
+                 │    Death Stare, belch, soulstorm (README.md, "Rider rounds")
+                 └─ Class-specific bashing function (its own riders still go in front of its swing)
 ```
 
 **The queued round is NOT one entry** (`queue addclearfull freestand stand;<a>;<b>;...`): Mudlet splits `;`
@@ -71,7 +72,8 @@ assembled round"; the Psion keepers repeated it in v4.7.349, fixed v4.7.351). An
 that REQUIRES equilibrium without spending it (the Psion's free transcendence shatter) must go
 BEFORE the ones that spend it. And a paid equilibrium action added to
 a balance class's round slows every swing to its cooldown -- the Psion's paid shatter did, and was
-removed in v4.7.356 (the weaves it delayed were what built transcendence).
+removed in v4.7.356 (the weaves it delayed were what built transcendence). The same is true of EVERY equilibrium rider in front of a balance swing: the swing waits for it in
+either order (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free", v4.7.553).
 
 **Check the pair, not the rule, when adding a rider.** The rule comes from three live collisions
 (shin augment + thunderstorm, intone keeper + boinad, the Psion keepers). But the Apostate's belch and

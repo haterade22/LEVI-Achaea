@@ -1,17 +1,19 @@
---- test_basher_apostate_riders.lua -- the equilibrium riders and the balance attack share a round
+--- test_basher_apostate_riders.lua -- the Apostate's round and the necromancy boon riders
 --
 -- User (2026-09-24): "It seems like you can soulstorm target and then deadeyes bleed bleed on the
 -- same balance" -- "Soulstorm takes eq and deadeyes take balance".
 --
--- That is exactly why the necromancy boon abilities were built as RIDERS rather than as rounds of
--- their own: SOULSTORM and BELCH spend EQUILIBRIUM, which the Apostate's `deadeyes <t> bleed bleed`
--- leaves idle while it spends balance. This file pins the pairing the way the assembler builds it,
--- so a later change that makes a rider replace the swing -- or the swing drop a rider -- fails
--- here rather than in a swarm.
+-- Until v4.7.553 SOULSTORM and BELCH were prepended to `deadeyes <t> bleed bleed` in one chain, on
+-- the belief that equilibrium sits idle while the swing spends balance. It does not: a balance swing
+-- needs equilibrium up, so the deadeyes waited out the storm's equilibrium either way (the game held
+-- it: kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). The storm's cost
+-- against a denizen is "greatly reduced", which is why the pair LOOKED like one balance. Since
+-- v4.7.553 each rider is its own round (basher/001 ataxiaBasher_riderRound; the real assembler is
+-- driven in test_basher_eq_riders_2026_12_01.lua). This file pins the class round: it never carries
+-- a rider, and the riders' picks are unchanged.
 --
 -- The two riders do NOT compete with each other either (v4.7.343, user: "belch doesnt matter,
--- shouldnt be a criteria. They are two seperate attacks") -- against a denizen the storm's
--- equilibrium cost is "greatly reduced", so a round can carry the belch, the storm and the swing.
+-- shouldnt be a criteria. They are two seperate attacks"): each is asked on its own.
 
 require("mock_mudlet")
 
@@ -42,12 +44,13 @@ for _, f in ipairs({ "002_Class_Bashing", "014_Dead_Breath" }) do
   if not ok then error("failed to load " .. f .. ": " .. tostring(err)) end
 end
 
--- How `ataxiaBasher_assembleAttack` composes the round: riders first, then the class attack.
+-- The class round. The riders are rounds of their own since v4.7.553 (basher/001).
 local function round()
+  return ataxiaBasher_apostateBashing()
+end
+local function riders()
   local sp = ataxia.settings.separator
-  local belch = ataxiaBasher_deadBreathBelch(sp)
-  local storm = ataxiaBasher_deathtempestStorm(sp)
-  return belch .. storm .. ataxiaBasher_apostateBashing()
+  return ataxiaBasher_deadBreathBelch(sp), ataxiaBasher_deathtempestStorm(sp)
 end
 
 local function reset()
@@ -70,56 +73,50 @@ local function reset()
   gmcp.Room.Info.num = 1234
 end
 
-describe("one round, two resources", function()
-  it("soulstorm (eq) and deadeyes (balance) go out together", function()
+describe("the riders are picked on their own; the class round never carries one", function()
+  it("soulstorm (eq) is its own command; deadeyes (balance) is the class round", function()
     reset()
     mnemDeathtempest = true
+    local _, storm = riders()
+    expect(storm).toBe("soulstorm 77001;")
     local cmd = round()
-    expect(cmd:find("soulstorm 77001", 1, true) ~= nil).toBeTrue()
     expect(cmd:find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
-    -- ...and in that order: the rider is prepended, so the swing is never delayed behind it
-    expect(cmd:find("soulstorm", 1, true) < cmd:find("deadeyes", 1, true)).toBeTrue()
+    expect(cmd:find("soulstorm", 1, true)).toBeNil()
   end)
 
   it("the swing still goes out on its own when no boon is held", function()
     reset()
-    local cmd = round()
-    expect(cmd:find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
-    expect(cmd:find("soulstorm", 1, true)).toBeNil()
-    expect(cmd:find("belch", 1, true)).toBeNil()
+    local belch, storm = riders()
+    expect(belch).toBe("")
+    expect(storm).toBe("")
+    expect(round():find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
   end)
 
-  it("belch (eq) and deadeyes (balance) go out together too", function()
-    reset()
-    mnemDeadBreath = true
-    local cmd = round()
-    expect(cmd:find("belch", 1, true) ~= nil).toBeTrue()
-    expect(cmd:find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
-  end)
-
-  it("all three together: belch, soulstorm and the swing", function()
+  it("belch and soulstorm are both picked: two separate attacks (v4.7.343)", function()
     reset()
     mnemDeadBreath, mnemDeathtempest = true, true
-    local cmd = round()
-    expect(cmd:find("belch", 1, true) ~= nil).toBeTrue()
-    expect(cmd:find("soulstorm 77001", 1, true) ~= nil).toBeTrue()
-    expect(cmd:find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
-    -- ...and the storm is still once per soul: the next round carries the belch, not a second one
+    local belch, storm = riders()
+    expect(belch).toBe("belch;")
+    expect(storm).toBe("soulstorm 77001;")
+    expect(round():find("belch", 1, true)).toBeNil()
+    -- ...and the storm is still once per soul: later, the belch again, not a second storm
+    ataxiaBasher_belchLanded(true)
     ataxiaBasher_soulstormLanded()
     clock = clock + 10
-    local later = round()
-    expect(later:find("belch", 1, true) ~= nil).toBeTrue()
-    expect(later:find("soulstorm", 1, true)).toBeNil()
+    belch, storm = riders()
+    expect(belch).toBe("belch;")
+    expect(storm).toBe("")
   end)
 
-  it("a shielded target still swings -- the riders stand down, the raze does not", function()
+  it("a shielded target: the riders stand down, the raze does not", function()
     reset()
     mnemDeadBreath, mnemDeathtempest = true, true
     ataxiaBasher.shielded = true
     ataxiaBasher.rageraze, ataxia.vitals.rage = true, 20
+    local belch, storm = riders()
+    expect(belch).toBe("")
+    expect(storm).toBe("")
     local cmd = round()
-    expect(cmd:find("belch", 1, true)).toBeNil()
-    expect(cmd:find("soulstorm", 1, true)).toBeNil()
     expect(cmd:find("shiver 77001", 1, true) ~= nil).toBeTrue()          -- the raze
     expect(cmd:find("deadeyes 77001 bleed bleed", 1, true) ~= nil).toBeTrue()
   end)
@@ -211,15 +208,15 @@ describe("Army of the Dead rides the Apostate round", function()
     expect(graves(round()) ~= nil).toBeTrue()
   end)
 
-  -- Belch and soulstorm spend EQUILIBRIUM, so they still ride the gravehands round; the summon
-  -- takes the balance the swing would have used.
-  it("the gravehands round still carries the belch and the soulstorm -- not the swing", function()
+  -- The summon takes the balance the swing would have used. Belch and soulstorm no longer ride it
+  -- (v4.7.553): each is its own round, so the gravehands round is the summon alone.
+  it("the gravehands round is the summon -- no swing, no rider", function()
     reset()
     infArmyOfDead, mnemDeadBreath, mnemDeathtempest = true, true, true
     local cmd = round()
     expect(graves(cmd) ~= nil).toBeTrue()
-    expect(cmd:find("belch", 1, true) ~= nil).toBeTrue()
-    expect(cmd:find("soulstorm 77001", 1, true) ~= nil).toBeTrue()
+    expect(cmd:find("belch", 1, true)).toBeNil()
+    expect(cmd:find("soulstorm", 1, true)).toBeNil()
     expect(cmd:find("deadeyes", 1, true)).toBeNil()
   end)
 end)

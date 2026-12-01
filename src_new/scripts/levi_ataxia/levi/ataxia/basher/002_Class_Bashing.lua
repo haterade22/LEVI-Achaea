@@ -556,7 +556,9 @@ end
 --     from us. Stupidity stops it, so a stupid round stays on iron.
 --   PAVONIAN: "Your physiology wrack ability now does unblockable damage and deals 25% more damage."
 --     WRACK is 2.00s of BALANCE; educe is EQUILIBRIUM. So the wrack rides beside the educe in the
---     same round instead of replacing it. A denizen has no tempered humour, so it must name an
+--     same round instead of replacing it. NOT FREE (v4.7.553): each needs the other's resource up,
+--     so the wrack waits out the educe's equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free");
+--     kept: the user's boon, unblockable damage. A denizen has no tempered humour, so it must name an
 --     affliction (a balance penalty, per the AB). The damage is unblockable, so the humour's damage
 --     type does not matter; `ataxiaBasher.alchemistWrackAff` picks it (default paralysis).
 --   RUST: "Educe Iron now deals fire damage and afflicts your foe with sensitivity." Iron stays the
@@ -753,8 +755,8 @@ end
 --
 -- THE COST IS THE WHOLE DESIGN. AB Hawkstep (3193) is "3.00 seconds of BALANCE", and the AB
 -- spells out that "you can only dance one thing at a time" -- the dances are mutually
--- exclusive. So a dance is not a rider like the thunderstorm (equilibrium, free alongside the
--- swing); it is a STATE, and every switch costs a full attack. That makes the goal to switch
+-- exclusive. So a dance is not a rider like the thunderstorm (equilibrium; the swing waits for it,
+-- but the dance costs the swing itself); it is a STATE, and every switch costs a full attack. That makes the goal to switch
 -- RARELY and correctly, never to re-assert per round -- a naive "keep the right dance up"
 -- rider would simply never attack.
 --
@@ -1193,8 +1195,9 @@ function ataxiaBasher_blademasterBashing()
 		end
 	end
 
-	-- Divine Thunder Cataclysm: an EQUILIBRIUM room nuke, so it rides ahead of the balance
-	-- swing and costs us nothing off it. Self-gates on the boon, the crowd, shin and its
+	-- Divine Thunder Cataclysm: an EQUILIBRIUM room nuke that rides ahead of the balance swing.
+	-- NOT FREE (v4.7.553): the swing waits for its equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free");
+	-- kept: a room hit in a crowd, on its own cooldown. Self-gates on the boon, the crowd, shin and its
 	-- own cooldown, returning "" whenever any of those says no.
 	--
 	-- ONE SHIN SPENDER PER ROUND (v4.7.193, Codex). The previous note here said the storm
@@ -1615,9 +1618,11 @@ end
 -- AB Distortion (2426): `CHRONO DISTORTION [BOOST]`, works on "Adventurers and room", costs
 -- **300 AGE**. Read the Syntax line, not just the boon text -- three facts follow from it:
 --
---   * NOT BOOSTED, deliberately. Boost removes the EQUILIBRIUM cost, and equilibrium is the one
---     resource we do not need to save: an eq ability RIDES beside the balance swing, so the cost
---     is already free. What boost trades it for is the AB's warning that the spell becomes
+--   * NOT BOOSTED, deliberately. Boost removes the EQUILIBRIUM cost. The reason given was that "an
+--     eq ability RIDES beside the balance swing, so the cost is already free" -- FALSE (v4.7.553):
+--     the swing waits for that equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). So boost
+--     would save the swing a wait, once per room. REOPENED, not changed: the size of the age
+--     penalty below is not known. What boost trades it for is the AB's warning that the spell becomes
 --     "progressively less potent the older you grow" -- an unquantified penalty for a cost we are
 --     not paying. Plain distortion, every time.
 --   * AGE-CAPPED on the SAME key as chrono blur (`ataxiaBasher.dwAgeCap`, 400). Age is the class's
@@ -2247,9 +2252,9 @@ end
 
 -- QUASH (Oppression): "Adventurers and denizens", 4.00 seconds of EQUILIBRIUM, deals
 -- damage and strips magical shields. That makes it the right answer to a shielded denizen
--- for Infernal -- it costs equilibrium, which is otherwise idle while every Infernal
--- attack spends balance, so it strips the shield WITHOUT spending rage (the standing
--- doctrine) and without costing us the swing. Shielded rounds only; short attempt-hold
+-- for Infernal -- it costs equilibrium, so it strips the shield WITHOUT spending rage (the
+-- standing doctrine). NOT FREE (v4.7.553): the swing behind it waits for that equilibrium
+-- (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). Shielded rounds only; short attempt-hold
 -- because the eq cost means one per round at most.
 function ataxiaBasher_infQuash(sp)
 	if not ataxiaBasher.shielded then return wStr("quash", "no denizen shield up") end
@@ -2274,8 +2279,9 @@ function ataxiaBasher_infernalBashing()
 	-- Necrotic Aura keeper: re-raises the deathaura defence when it drops, so every
 	-- attack keeps inhibiting denizen healing. Prefixed to whatever the round does.
 	-- Winter's Heart deepfreeze rides here too: it is an EQUILIBRIUM cast (from the
-	-- Bracers of Frost, so it is not Magi-only) and every Infernal attack spends balance,
-	-- so the room-wide cold is free alongside the swing.
+	-- Bracers of Frost, so it is not Magi-only). NOT FREE (v4.7.553): every Infernal attack
+	-- needs equilibrium up, so the swing waits for the cast (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free");
+	-- with no cooldown of its own it can hold the swing back every round in a crowd (OPEN).
 	local aura = ataxiaBasher_infDeathaura(sp)..ataxiaBasher_infFury(sp)
 		..ataxiaBasher_winterDeepfreeze(sp)
 
@@ -2423,8 +2429,8 @@ end
 -- a malformed command. Nothing surfaced it because a rejected command is silent here.
 --
 -- TOUGH CROWD adds psychic damage to all denizens, which makes it worth throwing on an
--- UNSHIELDED round too. It costs equilibrium, so it rides free beside the balance swing (the
--- standing resource rule) -- but the boon's self-stun means the limit is not equilibrium, it is
+-- UNSHIELDED round too. It costs equilibrium and rides beside the balance swing; NOT FREE
+-- (v4.7.553): the swing waits for that equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). And the boon's self-stun means the limit is not equilibrium, it is
 -- how often we can afford to be unable to act. Hence a cooldown far longer than the 3s eq, a
 -- crowd gate (it is AoE), a mana floor (100 a throw, and mana is one-way under Corrupted
 -- Breath), and jesterJokeSafe above.
@@ -2535,7 +2541,8 @@ function ataxiaBasher_jesterBashing()
 			command = slip..wield..raze..sp..brage
 		end
 	else
-		-- The joke spends equilibrium and rides beside the swing. The priestess card spends
+		-- The joke spends equilibrium and rides beside the swing (the swing waits for it: NOT FREE,
+		-- v4.7.553). The priestess card spends
 		-- BALANCE (AB 605) and so takes the swing's place on its round (opt-in only).
 		local joke = ataxiaBasher_jesterBadjoke(sp, false)
 		local card = ataxiaBasher_jesterPriestess()
@@ -2573,10 +2580,11 @@ end
 -- the same bracers the swarm module points for icewalls -- so this is not Magi-only and
 -- the helper is deliberately class-agnostic.
 --
--- It is an equilibrium CAST, which is what makes it cheap here: for classes whose attacks
--- spend balance it rides free alongside the swing, and for Magi it takes the same eq slot
--- horripilation/elemental surge would have used. No client cooldown: one cast per
--- equilibrium is its own limit, exactly as Kkractle's elemental surge works.
+-- It is an equilibrium CAST: for Magi it takes the same eq slot horripilation/elemental surge
+-- would have used. For a class whose attacks spend balance it is NOT FREE (v4.7.553): the swing
+-- waits for its equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). No client cooldown: one
+-- cast per equilibrium is its own limit, exactly as Kkractle's elemental surge works -- so on a
+-- balance class in a crowd it can hold the swing back every round (OPEN, see the CHANGELOG).
 --
 -- Crowd-gated at 2+ (user-directed): the whole value is hitting the room, and against a
 -- lone denizen an ordinary attack is better than a spread nuke.
@@ -2585,9 +2593,9 @@ end
 -- a room ability (AB 314, "Works on/against: Room"); the boon is what makes it hurt
 -- DENIZENS, turning it into free crowd damage while we bash.
 --
--- IT RIDES, IT DOES NOT REPLACE. AB says 4.00s of EQUILIBRIUM -- the balance swing is
--- untouched, so unlike the Thunderclap bisect (4s BALANCE, which displaces the swing) this
--- is prefixed alongside and costs us no attack. That resource-type distinction is the whole
+-- IT RIDES, IT DOES NOT REPLACE. AB says 4.00s of EQUILIBRIUM, so unlike the Thunderclap bisect
+-- (4s BALANCE, which displaces the swing) this is prefixed alongside. NOT FREE (v4.7.553): the
+-- swing waits for that equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). That resource-type distinction is the whole
 -- reason these two crowd abilities are wired so differently.
 --
 -- Gated at 3+ denizens (user rule), higher than the 2+ used for the balance-spending crowd
@@ -3257,8 +3265,9 @@ end
 -- NO MANA FLOOR, unlike the Kai Choke beside it. Choke has one because its AB lists 50 mana; this
 -- AB lists kai and nothing else, and the boon removes the kai.
 --
--- IT RIDES, IT DOES NOT REPLACE. 3s of equilibrium is idle during a balance combo (the same reason
--- Kai Choke and NUMB ride), so the enfeeble and the combo land in one queued round.
+-- IT RIDES, IT DOES NOT REPLACE. It goes in front of the combo, as Kai Choke and NUMB do. NOT FREE
+-- (v4.7.553): the combo needs equilibrium up, so it waits for the enfeeble's (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free");
+-- kept: once a minute, the user's boon.
 local SPIRIT_REND_CD = 60     -- the boon's own denizen cooldown, timed from the CONFIRMED line
 local SPIRIT_REND_RETRY = 6   -- an eaten/refused send retries this often rather than locking out
 
@@ -3339,9 +3348,9 @@ end
 -- 2.60s in Rain, x4, which fits neither the Aldar Diadem's 0.85 nor 0.72 with Rain -- open), 10 kai +
 -- 50 mana -- but **against a denizen it requires and consumes NO kai** (same-room
 -- only, which bashing always is), so there is no kai gate here, just a small mana
--- floor. Because it rides EQ -- idle while Shikudo combos spend balance -- the choke
--- PREPENDS to the round's combo rather than replacing it: burst and swing land
--- together. The rotation re-visits Rain every cycle, so no form-forcing. Cooldown
+-- floor. The choke PREPENDS to the round's combo rather than replacing it. NOT FREE (v4.7.553):
+-- the combo needs equilibrium up and waits for the choke's 2.60 s (OURS, in Rain;
+-- kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). Kept: a room burst, once per 30 s. The rotation re-visits Rain every cycle, so no form-forcing. Cooldown
 -- (the BOON's 30s burst, not the ability's 4s eq) stamped at send into ataxiaTemp
 -- (survives a SYSUPDATE reload; cleared on run end).
 local KAI_UNLEASHED_CD = 30 -- the boon burst's cooldown, from the CONFIRMED burst line
@@ -3381,7 +3390,7 @@ end
 
 -- Senseless Flurry boon (Mnemosyne): "Your balance recovers 30% faster while you
 -- have the numbness defence." AB Numbness (ID 894): NUMB, self-only, 3.00s of
--- EQUILIBRIUM -- the same idle-during-combos channel Kai Choke rides -- and it
+-- EQUILIBRIUM (NOT FREE, v4.7.553: the combo waits for it, kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free") -- and it
 -- DEFERS incoming damage (delivered later in one blow at -40%: strictly good while
 -- bashing, and the swarm module's per-prompt vitals watchdog already covers the
 -- deferred hit landing). User doctrine: keep numbness up in RAIN form. Gated on
@@ -3641,7 +3650,8 @@ function ataxiaBasher_monkBashing2()
     command = command.."unwield all"..sp.."combo "..target..(useShieldbreak and " rhk ucp ucp; " or " sdk ucp ucp; ")
   elseif shikudo then
     monkWarnedNoSpec = false
-    -- EQ riders alongside the balance combo (both land the same round). ONE eq spender per
+    -- EQ riders in front of the balance combo. NOT FREE (v4.7.553): the combo waits for the rider's
+    -- equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). ONE eq spender per
     -- round, and the order below is the whole decision -- the `or` chain short-circuits, so a
     -- helper further down is not even CALLED when an earlier one fires, and none of them stamps
     -- anything before it is chosen.
@@ -3961,7 +3971,8 @@ end
 --   "cracks opening and forming great piles of rubble to block some of the exits from your
 --    location."
 --
--- A room-wide hit on EQUILIBRIUM, so it rides the round on the equilibrium nothing else took --
+-- A room-wide hit on EQUILIBRIUM, so it rides the round on the equilibrium nothing else took (the
+-- weave waits for it: NOT FREE, v4.7.553, kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free") --
 -- after roth, the transcend keeper and the boon keepers (one equilibrium spender per round).
 --
 -- WHAT IT COSTS, counted first this time (v4.7.356's lesson: a per-cast damage number is not a
@@ -4122,7 +4133,8 @@ function ataxiaBasher_psionBashing()
       or ("transcendence " .. tostring(tonumber(ataxiaTemp.transcendence) or 0) .. " is under 100"))
   end
 
-  -- EQ riders (equilibrium is idle while weaves spend balance -- the Kai Choke lesson):
+  -- EQ riders. Equilibrium is NOT idle while a weave spends balance (v4.7.553): the weave waits for
+  -- each rider's equilibrium (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free").
   -- WRATH is the emergency heal -- it belongs BEFORE any shield/flee response fires.
   --
   --   Wrath (Emulation)  ABADMIN ID: 2739 -- Syntax: ENACT WRATH -- 1.30 seconds of equilibrium
@@ -4224,7 +4236,8 @@ function ataxiaBasher_psionBashing()
   -- at full transcendence went at the front of the chain above; that is the only shatter. See
   -- psionTranscendSpend for why the paid one cost more than it earned.
 
-  -- EARTHQUAKE (v4.7.357): the room-wide upheaval on whatever equilibrium is still idle. Rides a
+  -- EARTHQUAKE (v4.7.357): the room-wide upheaval on the equilibrium no other rider took (the weave
+  -- waits for it: NOT FREE, v4.7.553). Rides a
   -- secondskin round too (secondskin spends balance).
   local quake = ataxiaBasher_psionUpheaval(sp, eqSpent)
   if quake ~= "" then eqSpent = true end
@@ -4744,10 +4757,10 @@ end
 -- we need to do is conjure lightwall in any direction."
 --
 -- AB Lightwall (Subterfuge 1244): `CONJURE LIGHTWALL <direction>`, `SNUFF LIGHTWALLS`, "Works
--- on/against: Adventurers and room", **4.00 seconds of EQUILIBRIUM**, 45 mana. Equilibrium rides
--- beside the balance garrote (the Kai Choke rule), and FIRST in the chain because the user said
--- first -- and because both commands fire back to back the moment the round executes, so order
--- only decides which one a mid-chain refusal costs. (The "2 or more" in the original request was
+-- on/against: Adventurers and room", **4.00 seconds of EQUILIBRIUM**, 45 mana. It goes FIRST in the
+-- chain because the user said first. NOT FREE (v4.7.553): the garrote needs equilibrium up, so it
+-- waits for the wall's (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"); kept: once per room per
+-- ripple, the user's rule. (The "2 or more" in the original request was
 -- withdrawn in v4.7.309 -- see the gate list below.)
 --
 --   * NO CROWD GATE (user, v4.7.309: "we should conjure lightwall regardless of denizen as it does

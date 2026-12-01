@@ -38,6 +38,7 @@ local function reset()
   ataxia.vitals.mp = 5000
   gmcp = { Char = { Vitals = { maxmp = 6000 } }, Room = { Info = { num = 1234 } } }
   ataxiaTemp.belchAt, ataxiaTemp.belchFouledRoom, ataxiaTemp.belchFouledAt = nil, nil, nil
+  ataxiaTemp.belchPendingAt, ataxiaTemp.belchPendingRoom = nil, nil
 end
 
 describe("BELCH rides the round only when it pays", function()
@@ -79,12 +80,42 @@ describe("BELCH rides the round only when it pays", function()
     expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
   end)
 
-  it("waits out the ability's own cooldown", function()
+  -- v4.7.553: the belch is its own round, and every 0.3 s rebuild re-sends the round with
+  -- `queue addclearfull`. So it REPLAYS until its line (or the 4 s hold), then waits out the
+  -- ability's own cooldown. Before, it was stamped at the send and dropped from the next rebuild,
+  -- which wiped a belch picked off balance before it ran.
+  it("replays until its line lands, then waits out the ability's own cooldown", function()
     reset()
     expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
-    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")   -- 4s of equilibrium
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;") -- the replay: not run yet
+    ataxiaBasher_belchLanded(false)
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")       -- 4s of equilibrium
     NOW = NOW + 6
     expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
+  end)
+
+  it("the replay is bounded: no line in 4 s, and it stops", function()
+    reset()
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
+    NOW = NOW + 4
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")       -- the hold is over, the cooldown not
+    NOW = NOW + 1
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;") -- a fresh try
+  end)
+
+  it("the replay ends on a move, on a foul refusal and when the crowd thins", function()
+    reset()
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
+    gmcp.Room.Info.num = 5678
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")       -- not here: we moved
+    reset()
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
+    ataxiaBasher_belchFouled()
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")
+    reset()
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("belch;")
+    denizens = 1
+    expect(ataxiaBasher_deadBreathBelch(";")).toBe("")
   end)
 end)
 
@@ -144,7 +175,7 @@ describe("the boon's own line proves the boon", function()
     local f = io.open("src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua")
     local src = f:read("*a"); f:close()
     expect(src:find("ataxiaBasher_deadBreathBelch", 1, true) ~= nil).toBeTrue()
-    expect(src:find("stareCmd..belchCmd", 1, true) ~= nil).toBeTrue()
+    expect(src:find('ataxiaBasher_riderRound("belch"', 1, true) ~= nil).toBeTrue() -- its own round (v4.7.553)
   end)
 end)
 
@@ -185,11 +216,15 @@ describe("SOULSTORM profanes a soul once", function()
     expect(ataxiaBasher_deathtempestStorm(";", true)).toBe("soulstorm 77001;")
   end)
 
-  it("waits for the confirmation rather than re-sending every round", function()
+  -- v4.7.553: its own round, replayed for 4 s (the rebuild's `queue addclearfull` would wipe a
+  -- storm stamped at the send), then quiet until the 6 s retry.
+  it("replays its round for 4 s, then waits for the confirmation", function()
     stormReset()
     expect(ataxiaBasher_deathtempestStorm(";")).toBe("soulstorm 77001;")
-    expect(ataxiaBasher_deathtempestStorm(";")).toBe("") -- the 0.3s rebuild must not respam it
-    NOW = NOW + 8                                        -- ...but a storm the server ate retries
+    expect(ataxiaBasher_deathtempestStorm(";")).toBe("soulstorm 77001;") -- the replay
+    NOW = NOW + 5
+    expect(ataxiaBasher_deathtempestStorm(";")).toBe("")  -- the hold is over: no respam
+    NOW = NOW + 3                                         -- ...but a storm the server ate retries
     expect(ataxiaBasher_deathtempestStorm(";")).toBe("soulstorm 77001;")
   end)
 
@@ -236,7 +271,7 @@ describe("SOULSTORM profanes a soul once", function()
   it("the round asks for it, and the room read forgets the old souls", function()
     local f = io.open("src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua")
     local src = f:read("*a"); f:close()
-    expect(src:find("belchCmd..stormCmd", 1, true) ~= nil).toBeTrue()
+    expect(src:find('ataxiaBasher_riderRound("soulstorm"', 1, true) ~= nil).toBeTrue() -- its own round (v4.7.553)
     expect(src:find("belchCmd ~= \"\"", 1, true)).toBeNil() -- no eq hand-off: they are separate
     f = io.open("src_new/scripts/levi_ataxia/levi/ataxia/update_stuff/003_ataxia_RoomContents_Update.lua")
     local room = f:read("*a"); f:close()

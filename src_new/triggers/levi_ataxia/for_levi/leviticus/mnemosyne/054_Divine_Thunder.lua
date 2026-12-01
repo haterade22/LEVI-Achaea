@@ -42,8 +42,8 @@ patterns:
 -- Blademaster basher casts it at 3+ denizens (ataxiaBasher_bmThunderstorm, basher/002 --
 -- ataxiaBasher.thunderstormAt to tune).
 --
--- IT RIDES, IT DOES NOT REPLACE: AB says 4.00s of EQUILIBRIUM, so the balance swing is
--- untouched and the storm costs us no attack. Contrast the Thunderclap bisect, which spends
+-- IT RIDES, IT DOES NOT REPLACE: AB says 4.00s of EQUILIBRIUM, so it goes in front of the
+-- balance swing (not free: the swing waits for its equilibrium, v4.7.553, kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). Contrast the Thunderclap bisect, which spends
 -- 4s of BALANCE and therefore displaces the swing -- the same "crowd AoE" idea, wired
 -- oppositely because the resource differs. That distinction is the thing to check first for
 -- any new AoE.

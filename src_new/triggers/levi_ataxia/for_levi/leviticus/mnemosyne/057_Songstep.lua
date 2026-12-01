@@ -40,7 +40,7 @@ patterns:
 --
 -- THE COST IS THE WHOLE DESIGN. AB Hawkstep (3193) is "3.00 seconds of BALANCE", and the AB
 -- states outright that "you can only dance one thing at a time" -- the dances are mutually
--- exclusive. So unlike the Shindo storms (equilibrium, free beside the swing) a dance is a
+-- exclusive. So unlike the Shindo storms (equilibrium: the swing waits for them, v4.7.553) a dance is a
 -- STATE, and every switch costs a full attack. The rotation therefore switches RARELY:
 -- `ataxiaBasher_bardDance` returns "" on almost every round, and a naive "keep the right
 -- dance up" rider would have attacked never.

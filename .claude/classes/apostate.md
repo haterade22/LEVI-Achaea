@@ -268,18 +268,22 @@ notes: "Apostate is affliction/mana-based, not limb-based"
 
 ## Bashing (PvE)
 
-The basher's round (`ataxiaBasher_apostateBashing`, basher/002; the riders are prepended by
-`ataxiaBasher_assembleAttack`, basher/001):
+The basher's round (`ataxiaBasher_apostateBashing`, basher/002). Since v4.7.553 the belch and the
+soulstorm are NOT in it: each is its own round, alone, before it (`ataxiaBasher_riderRound`, basher/001;
+`.claude/projects/basher/README.md`, "Rider rounds"):
 
 ```
-[belch;] [soulstorm <t>;]               <- equilibrium riders, boon-gated (basher/014)
+belch                                    <- its own round at 2+ denizens (Dead Breath, basher/014)
+soulstorm <t>                            <- its own round, once per soul (Deathtempest)
 [deathaura;]                             <- boon-gated (Necrotic Aura)
 [<battlerage>;] deadeyes <t> bleed bleed  <- the balance swing -- OR, on its round,
 [<battlerage>;] summon hands of the grave <- Army of the Dead, which takes the balance instead
 ```
 
 **Balance vs equilibrium** (user, 2026-09-24: *"Soulstorm takes eq and deadeyes take balance"*): the
-swing spends balance; the belch and the soulstorm spend equilibrium, so they ride the SAME round.
+swing spends balance; the belch and the soulstorm spend equilibrium. They rode the same round until
+v4.7.553, but that was never free: deadeyes needs equilibrium up, so it waited for them (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free").
+The storm's cost against a denizen is "greatly reduced", which is why the pair looked like one balance.
 **Gravehands takes BALANCE** (user, 2026-09-25 -- its AB block says equilibrium, and v4.7.347 believed
 it), so on its round the summon REPLACES the swing, exactly like the Infernal's Tyranny. They do
 not gate each other either (user: *"belch doesnt matter, shouldnt be a criteria. They are two seperate

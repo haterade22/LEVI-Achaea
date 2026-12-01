@@ -31,9 +31,11 @@ packageName: ''
         Cooldown:          4.00 seconds of equilibrium
         Resource:          200 mana
 
-    So this is a ROOM attack that costs EQUILIBRIUM -- the same idle channel Death Stare and Kai
-    Choke ride while the class combo spends balance -- which is why it goes in the chain beside
-    them rather than replacing the round.
+    So this is a ROOM attack that costs EQUILIBRIUM. Until v4.7.553 it went in the chain in front of
+    the class swing, on the belief that equilibrium is idle while a combo spends balance. It is not:
+    a balance swing needs equilibrium up, so the swing waited out the belch's 3.40 s (OURS: 4.00 x0.85)
+    either way (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). Now it is
+    its own round (basher/001 ataxiaBasher_riderRound), paid where it pays: 2+ denizens.
 
     WHAT MAKES IT WORTH A ROUND: it hits everything. In a thin room the 200 mana plus a tenth of
     the pool buys one extra hit on one denizen; in a crowd it buys one on each. Hence the same
@@ -87,14 +89,34 @@ local function affordable()
   return true
 end
 
--- The eq rider, called from `ataxiaBasher_assembleAttack` beside Death Stare. Returns "" or the
--- command plus the separator, so the caller can concatenate it blind.
+-- How long a belch round is replayed before we give up on its line. The round is the belch alone
+-- (v4.7.553, basher/001 ataxiaBasher_riderRound), and every 0.3 s rebuild sends it again with
+-- `queue addclearfull`, so it must keep naming the belch until the belch has run; stamped at the
+-- send and dropped from the next rebuild, a belch picked off balance was wiped before it ran.
+local BELCH_HOLD = 4
+
+-- The belch's pick, called from `ataxiaBasher_assembleAttack`, which sends it as its own round.
+-- Returns "" or the command plus the separator.
 function ataxiaBasher_deadBreathBelch(sp)
   if not mnemDeadBreath then return "" end
   if not (ataxiaBasher and ataxiaBasher.enabled) then return "" end
   if ataxiaBasher.shielded then return "" end -- break the shield first, every rider's rule
   ataxiaTemp = ataxiaTemp or {}
   local nowT = (getEpoch and getEpoch()) or os.time()
+  sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
+
+  -- THE REPLAY: a belch sent in this room and not yet seen lands (or fouls) goes again, within the
+  -- hold and while the crowd and the mana still hold. Moving, or the hold passing, ends it; the send
+  -- stamp (belchAt) still spaces the next try by DEAD_BREATH_CD.
+  local pend = tonumber(ataxiaTemp.belchPendingAt)
+  if pend then
+    local M0 = ataxia and ataxia.mnemosyne
+    local n0 = (M0 and M0._denizenCount and M0._denizenCount()) or 0
+    if ataxiaTemp.belchPendingRoom == roomKey() and (nowT - pend) < BELCH_HOLD and n0 >= 2 and affordable() then
+      return "belch" .. sp
+    end
+    ataxiaTemp.belchPendingAt, ataxiaTemp.belchPendingRoom = nil, nil
+  end
 
   -- The room we last fouled is still foul: no second cloud until it clears or we leave.
   if ataxiaTemp.belchFouledRoom == roomKey()
@@ -110,7 +132,7 @@ function ataxiaBasher_deadBreathBelch(sp)
   if not affordable() then return "" end
 
   ataxiaTemp.belchAt = nowT
-  sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
+  ataxiaTemp.belchPendingAt, ataxiaTemp.belchPendingRoom = nowT, roomKey()
   return "belch" .. sp
 end
 
@@ -121,6 +143,7 @@ function ataxiaBasher_belchLanded(fromBoonLine)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.belchAt = (getEpoch and getEpoch()) or os.time()
   ataxiaTemp.belchFouledRoom, ataxiaTemp.belchFouledAt = nil, nil
+  ataxiaTemp.belchPendingAt, ataxiaTemp.belchPendingRoom = nil, nil -- it ran: the replay ends
   if fromBoonLine then mnemDeadBreath = true end
   return true
 end
@@ -128,6 +151,7 @@ end
 -- The refusal: the air here is already ours. Remember WHICH room, so moving clears it.
 function ataxiaBasher_belchFouled()
   ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.belchPendingAt, ataxiaTemp.belchPendingRoom = nil, nil -- refused: the replay ends
   ataxiaTemp.belchFouledRoom = roomKey()
   ataxiaTemp.belchFouledAt = (getEpoch and getEpoch()) or os.time()
   return true
@@ -159,6 +183,13 @@ end
 -- any round the belch fired, reasoning that one equilibrium cannot buy two abilities. That was my
 -- inference, not the game's rule -- and the ability text supports the user: against a denizen
 -- soulstorm's "equilibrium and essence costs shall be greatly reduced". Both go out.
+--
+-- ITS OWN ROUND (v4.7.553, basher/001 ataxiaBasher_riderRound). It rode in front of the swing on the
+-- belief that equilibrium is free beside a balance swing; the swing waits for it in either order. Its
+-- cost against a denizen is "greatly reduced" (size not captured) and the user asked for it, so it
+-- stays: one round per soul, after the belch's. The round is replayed for SOULSTORM_HOLD s on the same
+-- target until the profane line; then the target rests until SOULSTORM_RETRY.
+local SOULSTORM_HOLD = 4  -- the replay: the round names the storm until its line or this bound
 local SOULSTORM_RETRY = 6 -- a send we never saw confirmed is tried again after this
 
 function ataxiaBasher_deathtempestStorm(sp)
@@ -171,12 +202,13 @@ function ataxiaBasher_deathtempestStorm(sp)
   if ataxiaTemp.profaned[target] then return "" end -- this soul is already profaned
 
   local nowT = (getEpoch and getEpoch()) or os.time()
-  if ataxiaTemp.soulstormTarget == target
-     and (nowT - (tonumber(ataxiaTemp.soulstormAt) or 0)) < SOULSTORM_RETRY then
-    return "" -- waiting on the confirmation line for this target
+  sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
+  if ataxiaTemp.soulstormTarget == target then
+    local since = nowT - (tonumber(ataxiaTemp.soulstormAt) or 0)
+    if since < SOULSTORM_HOLD then return "soulstorm " .. target .. sp end -- the replay
+    if since < SOULSTORM_RETRY then return "" end -- waiting on the confirmation line for this target
   end
   ataxiaTemp.soulstormAt, ataxiaTemp.soulstormTarget = nowT, target
-  sp = sp or ((ataxia.settings and ataxia.settings.separator) or ";")
   return "soulstorm " .. target .. sp
 end
 

@@ -143,7 +143,7 @@ if matches[2]:lower():find("necrotic aura") then infNecroticAura = true end
 -- quadrupled endurance; the basher holds it on while EP allows.
 if matches[2]:lower():find("fury of ages") then infFuryOfAges = true end
 -- Winter's Heart: DEEPFREEZE works on denizens and hits the whole room with cold;
--- cast at 2+ denizens (eq cast, so it rides free on balance-attack classes).
+-- cast at 2+ denizens (an eq cast: on balance-attack classes the swing waits for it, v4.7.553).
 if matches[2]:lower():find("winter's heart") or matches[2]:lower():find("winters heart") then mnemWintersHeart = true end
 -- Resourceful: -10% endurance/willpower costs, and each denizen kill restores 10% of the
 -- class resource (life essence for Infernal) -- which makes Tyranny effectively free, so

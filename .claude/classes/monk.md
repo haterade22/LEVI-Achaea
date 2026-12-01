@@ -1761,7 +1761,7 @@ prone that is reduced to 25%.
 | 60s cooldown | boon | timed from the CONFIRMED fire line, not from send |
 | Halves current health | boon | fires only above `ataxiaBasher.spiritRendAt` (**50**) -- halving 90% removes nearly half the mob, halving 40% removes a fifth |
 | "reduced to 25% if not prone" | AB | **NOT applied.** That clause is in the adventurer ability; the boon restates the denizen effect with no prone condition. Revisit only if a live capture shows a reduced effect on a standing denizen. |
-| 3.00s equilibrium | AB | rides free beside the balance combo, like Kai Choke and NUMB |
+| 3.00s equilibrium | AB | goes in front of the balance combo, like Kai Choke and NUMB. NOT FREE (v4.7.553): the combo waits for it (`kb/mechanics/balance-and-queueing.md`, "An equilibrium rider is not free") |
 
 **Tekura or Rain-form Shikudo** (`ataxiaBasher_monkKaidoReady()`, v4.7.297 -- Kaido is shared by
 both specs; see the note above), and it **sorts ahead of Kai Choke**: Rend's window closes as the

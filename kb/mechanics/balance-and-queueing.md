@@ -5,7 +5,7 @@ sources:
   - kb/raw/help/4.6_equilibrium-and-balance.txt
   - kb/raw/help/4.6.1_queueing.txt
   - kb/raw/live/mnemosyne-tumble-back-in_2026-11-09.txt
-last_verified: 2026-11-09
+last_verified: 2026-12-01
 ---
 
 # Balance, equilibrium and the server queue
@@ -15,8 +15,9 @@ last_verified: 2026-11-09
 - **Balance** is physical: after a swing, punch or kick you must recover it before the next.
 - **Equilibrium** is mental: after a spell or mental ability you must recover it.
 - **Usually you need both.** "In most cases, not having balance prevents you from using an
-  ability that requires equilibrium, and vice versa. There are many exceptions." This is why an
-  equilibrium "rider" that fires beside a balance attack has to go in the same queued line.
+  ability that requires equilibrium, and vice versa. There are many exceptions." So an
+  equilibrium "rider" beside a balance attack is NOT free in either order: the second command waits
+  for the first one's cost ("An equilibrium rider is not free", below).
 - Recovery is generally **2-5 seconds**, varying by ability, race and artefacts.
 - Other balances exist: per limb, sipping, salves, voice.
 - Equilibrium can be lost for longer than it should be. **CONCENTRATE** regains it (see the
@@ -236,6 +237,41 @@ no complaint. `setalias` was refused 0 of 98. The 24 s recording reaches only 2 
 both and runs them first at the next recovery, in the same millisecond, and the round still fires (`102138_Tabethys` rows 8838-8841). 9 of 19 cycles ended like that, and endure stayed
 up for 1.08 to 2.58 s in 5 (all in `ours/2026-10-27_112717_Tabethys.log`). `You drive out the invasive attempt to afflict you with paralysis.` does not prove what endure does: 4 of its 6 rows came with
 endure down. So no log shows that endure helps, or that the pair hurts. The pairs make up all 10 `was added` rows of `102138_Tabethys` on [scoreboard.md](scoreboard.md), so read that bar with this in mind.
+
+## An equilibrium rider is not free (2026-12-01, v4.7.553)
+
+**Rule: an equilibrium action and a balance attack sent together cost the sum of their times, in
+either order.** The code had called equilibrium "idle" while a balance swing spends balance, and
+put equilibrium "riders" in front of the swing as if they cost nothing. Our logs show both orders
+held (CONFIRMED, OURS, one sample each way; the rows are above):
+
+| Order | What the game did | Source |
+|---|---|---|
+| Equilibrium first | `touch tentacle` ("Equilibrium used: 2.14s."), then `wield` and the balance `combo` drew "You must regain equilibrium first." and "... was added to your equilibrium queue."; they ran at "You have recovered equilibrium.", 2.04 s later | `raw/logs/ours/2026-11-03_081009_Froedine.log`:428-433, 545-548 |
+| Equilibrium first (live test) | `mind crush <t>;combo <t> ...`: the combo ran when equilibrium came back, 2.43 s later | "Answered by the first alias fight" above |
+| Balance first | after a combo, `mind crush Titonus` drew "You must regain balance first." and "... was added to your balance queue."; it ran 2.06 s later, at the balance recovery, and spent 2.45 s of equilibrium | `raw/logs/ours/2026-11-02_122916_Antoninus.log`:2685-2686, 2715-2716 |
+| A move after equilibrium | "You are recovering equilibrium and cannot move yet." | `raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt`:125 |
+
+So no order makes a rider free: it always costs its equilibrium time before the next swing. Two
+facts make it worse in the basher. Our `;` separator is split by Mudlet, so the rider and the swing
+go out as raw commands (section "A `;` chain is not one queue entry"), and a rider picked off balance
+is refused, held, and then wiped by the next 0.3 s rebuild's `queue addclearfull`. And a held queue
+runs in the order its commands were added, so a rider with no cooldown of its own that is in every
+rebuild runs first at each recovery and the swing behind it is refused again (PLAUSIBLE, from the
+order seen at Froedine rows 545-548; no basher log shows it).
+
+**A card draw costs BALANCE, a whole swing.** `ldeck draw blackboar` printed "Balance used: 2.6s."
+(ANOTHER PLAYER, an unnamed Earthlord, artefacts unknown: `raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt`:16-21). One reading.
+
+**What the code does since v4.7.553.** The basher's own riders (the legend deck card, the Nicator
+card, Death Stare, the belch, the soulstorm) are each the whole round, alone, as one queued command,
+replayed until their line: `.claude/projects/basher/README.md`, "Rider rounds". The riders inside a
+class's round (Kai Choke, deepfreeze, Searing Light, the Psion keepers and others) still go in front
+of the swing; their comments now say what they cost, and the list is in the same section.
+
+**Exceptions.** HELP 4.6 says "There are many exceptions". An ABADMIN record with no `Pre checks`
+value shows the default flags, so the record does not tell which abilities are exceptions
+(`classes/abadmin-vs-wiki.md`). Count an ability as needing both until a log shows otherwise.
 
 ## Movement is one queue entry: `lvmove` (v4.7.515)
 

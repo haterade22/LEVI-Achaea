@@ -1408,9 +1408,10 @@ quash:
   effect: "Deals damage and strips magical shields"
   basher: |
     ataxiaBasher_infQuash (basher/002) fires it on shielded rounds only, with a 4s
-    attempt-hold. It costs EQUILIBRIUM -- idle while every Infernal attack spends balance
-    -- so it strips the shield without spending rage (the standing doctrine: never use
-    battlerage to strip shields) and without costing the swing. The balance razer (rsl for
+    attempt-hold. It costs EQUILIBRIUM, so it strips the shield without spending rage (the
+    standing doctrine: never use battlerage to strip shields). It is not free: the swing
+    waits for its equilibrium (v4.7.553, `kb/mechanics/balance-and-queueing.md`, "An
+    equilibrium rider is not free"). The balance razer (rsl for
     DWC) still runs in the same round. Toggle off with `ataxiaBasher.infQuash = false`.
 
 # Hyena Usage

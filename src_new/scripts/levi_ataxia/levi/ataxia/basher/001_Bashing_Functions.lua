@@ -144,11 +144,6 @@ local function whySkip(name, reason, ...)
   local W = ataxiaWhy
   if W then W.skip(name, reason, ...) end
 end
--- A rider that rides this round (a non-empty command), as a `+name` skip: the round's riders are part
--- of the decision and of its key. Not a skip in the sense of "passed over"; the `+` says so.
-local function whyRider(name, cmd)
-  if cmd and cmd ~= "" then whySkip(name, "rides the round: %s", cmd) end
-end
 -- True while the log records into an open frame: build a reason only then.
 local function whyLive()
   local W = ataxiaWhy
@@ -2252,6 +2247,101 @@ function ataxiaBasher_bloodshieldRound(why)
   return true
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- A RIDER IS NOT FREE: IT GOES ALONE (v4.7.553, the maintainer: "yes fix the riders too").
+--
+-- The legend deck card, Death Stare, the belch and the soulstorm rode IN FRONT of the class swing on
+-- the note "3s of eq rides free beside every balance swing". No order makes an equilibrium action free
+-- (kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"):
+--   * eq first: after `touch tentacle` ("Equilibrium used: 2.14s."), the balance `combo` behind it drew
+--     "You must regain equilibrium first." and was held until the equilibrium came back
+--     (kb/raw/logs/ours/2026-11-03_081009_Froedine.log:428-433, run at :545-548, 2.04 s later);
+--   * balance first: after a combo, `mind crush` drew "You must regain balance first." and was held
+--     2.06 s (kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:2685-2686, run at :2715).
+-- So the swing waits for the rider's equilibrium either way, and a card draw costs BALANCE (a whole
+-- swing: "Balance used: 2.6s.", ANOTHER PLAYER, kb/raw/logs/2026-11-01_unknown_earthlord-vs-
+-- blademaster_loss_OwkA-G99.txt:16-21). A rider in front of the swing only hid that wait, and the
+-- server could not hold it: our `;` chain goes out as raw commands (the separator is split by the
+-- client), so a rider picked off balance was refused, then wiped by the next 0.3 s rebuild.
+--
+-- Each one now pays its cost openly, as the round, when its value beats the swing time it takes:
+--   card        balance (a swing). Every pick is a user rule (basher/010: Maran at 20%, Seasone at 35%,
+--               Morimbuul while bound, Matic in a crowd, Covenant/Xylthus for a battlerage). Kept.
+--   death stare 3.00 s eq BASE (2.55 OURS x0.85): kills one non-boss denizen outright. Kept.
+--   belch       4.00 s eq BASE (3.40 OURS): a room hit on 2+ denizens (the user's log: three dead in one
+--               belch). Kept.
+--   soulstorm   eq "greatly reduced" against a denizen (ABADMIN 142; size not captured): +10% damage on
+--               that soul for its life, once per denizen. The user asked for it ("We should use this
+--               once"); kept, and it is the cheapest of the four.
+-- ONE per round, in that order; the swing follows when the rider has run. The round is one queued
+-- command (`queue addclearfull freestand <rider>`, no `;`), so the server holds it until balance and
+-- equilibrium are back, and each rider replays it until its own line lands (the REPLAY rule) or its
+-- bound passes. Not while a flee runs, the attack gate is shut, we are prone (a freestand entry waits
+-- and nothing would stand us) or an escape owns the equilibrium (v4.7.543: a pull's step out rides the
+-- next swing). True, or false and why not.
+local RIDER_ROUND = "queue addclearfull freestand "
+
+function ataxiaBasher_riderGate()
+  if ataxiaTemp and ataxiaTemp.bashFlee then return false, "a flee is under way" end
+  local a = (ataxia and ataxia.afflictions) or {}
+  for _, k in ipairs(ATTACK_GATE_AFFS) do
+    if a[k] then return false, k .. " (the queue could not run it)" end
+  end
+  if a.prone then return false, "prone: a freestand entry would wait and nothing would stand us" end
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq, true)
+    if okE and owns then return false, "the escape owns the equilibrium: " .. tostring(ownWhy) end
+  end
+  return true
+end
+
+-- The rider command as one queued line: the separator and the spaces the rider functions append go.
+local function riderBare(cmd, sp)
+  local s = tostring(cmd or "")
+  sp = sp or ";"
+  while true do
+    local t = s:gsub("%s+$", "")
+    if sp ~= "" and t:sub(-#sp) == sp then t = t:sub(1, -#sp - 1) end
+    t = t:gsub(";%s*$", "")
+    if t == s then break end
+    s = t
+  end
+  return s
+end
+
+function ataxiaBasher_riderRound(name, cmd, cost, why)
+  local sp = (ataxia and ataxia.settings and ataxia.settings.separator) or ";"
+  local bare = riderBare(cmd, sp)
+  if bare == "" then return false, "no command" end
+  local ok, no = ataxiaBasher_riderGate()
+  if not ok then return false, no end
+  send(RIDER_ROUND .. bare)
+  whyPick(name, "its own round, at %s; the swing waits for it: %s", tostring(cost), tostring(why))
+  return true
+end
+
+-- THE NICATOR CARD (the `nicator` toggle, configs/003). A card draw costs BALANCE, a whole swing (above).
+-- Until v4.7.553 it rode in front of every round until the Nicator defence showed (trigger 357), so the
+-- swing behind it was refused each time. Now it is a rider round: replayed for NICATOR_HOLD s until the
+-- defence shows, then not tried again for NICATOR_RETRY s, so a deck with no charge left cannot hold
+-- the swing back for good. The command, or nil.
+local NICATOR_HOLD = 4
+local NICATOR_RETRY = 30
+function ataxiaBasher_nicatorPick()
+  if not (ataxiaBasher and ataxiaBasher.nicator) then return nil end
+  if haveDef and haveDef("nicatorlegend") then
+    if ataxiaTemp then ataxiaTemp.nicatorAt = nil end
+    return nil
+  end
+  ataxiaTemp = ataxiaTemp or {}
+  local nowT = (getEpoch and getEpoch()) or 0
+  local at = tonumber(ataxiaTemp.nicatorAt)
+  if at and (nowT - at) < NICATOR_HOLD then return "legenddeck draw nicator" end
+  if at and (nowT - at) < NICATOR_RETRY then return nil end
+  ataxiaTemp.nicatorAt = nowT
+  return "legenddeck draw nicator"
+end
+
 -- IS THE NEXT BLOW BIG? (2026-12-01, user: "Try reflections and stand, but if we are taking too much
 -- damage (they attack faster than our reflections) you can also try activate bloodshield (any class
 -- it is a talisman we have)".) Why, or nil:
@@ -2416,7 +2506,8 @@ function ataxiaBasher_assembleAttack()
   elseif ataxiaTemp.goldinhand then
     command = command.."open "..goldPack..sp.."put gold in "..goldPack..sp.."close "..goldPack..sp
   end
-	if ataxiaBasher.nicator and not haveDef("nicatorlegend") then command = command.."legenddeck draw nicator"..sp end
+	-- The Nicator card (`nicator` toggle) no longer rides here: it is a rider round (v4.7.553,
+	-- ataxiaBasher_nicatorPick).
 
   -- Blood Maiden cloak (TALISMAN INFO QUISALISCLOAK, corrected v4.7.167):
   --   "Once it has drunk in enough blood (5 deaths, player kills are worth double) the
@@ -2496,9 +2587,27 @@ function ataxiaBasher_assembleAttack()
     local ok, res = pcall(ataxiaBasher_mnemLdeck, sp)
     if ok and type(res) == "string" then ldeckCmd = res end
   end
-  whyRider("+card", ldeckCmd)
 
   if not ataxiaTemp.bashFlee and not ataxia.afflictions.paralysis and not ataxia.afflictions.aeon and not ataxia.afflictions.peace and not ataxia.afflictions.transfixation and not ataxia.afflictions.webbed and not ataxia.afflictions.impaled and not ataxia.afflictions.constricted and not ataxia.afflictions.deepsleep and not ataxia.afflictions.entangled and not ataxia.afflictions.unconsciousness and not ataxia.afflictions.snared then
+    -- THE RIDERS GO ALONE (v4.7.553; ataxiaBasher_riderRound above): one per round, in the order
+    -- card, Death Stare, belch, soulstorm, each its own queued command. The card goes before the
+    -- class cure, as it ran before it when it rode that round. While the rider gate is shut (prone, an
+    -- escape owns the equilibrium) none goes, and a pick waits in its own replay for the next round.
+    local riderOk, riderNo = ataxiaBasher_riderGate()
+    if ldeckCmd ~= "" then
+      if riderOk then
+        local went = ataxiaBasher_riderRound("card", ldeckCmd, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
+          "the legend deck's pick")
+        if went then return end
+      elseif whyLive() then
+        whySkip("card", "the pick waits: %s", tostring(riderNo))
+      end
+    end
+    if riderOk then
+      local nic = ataxiaBasher_nicatorPick()
+      if nic and ataxiaBasher_riderRound("nicator", nic, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
+        "the nicator toggle is on and the Nicator defence is down") then return end
+    end
     -- CLASS CURE AT 3 AFFLICTIONS (v4.7.484, can(x)/003). It takes the whole round, and the command
     -- stays the same on each re-queue until the game's use line ends it. The swarm decorator is
     -- not called, so a pending pull stays for the next round, which has the swing it needs.
@@ -2507,46 +2616,52 @@ function ataxiaBasher_assembleAttack()
       if okCure and type(cureCmd) == "string" and cureCmd ~= "" then
         whyPick("class cure", "%s curable afflictions: %s takes the round",
           tostring(ataxia_randomCurableCount and ataxia_randomCurableCount() or "?"), cureCmd)
-        send("queue addclearfull freestand stand"..sp..command..ldeckCmd..cureCmd)
+        send("queue addclearfull freestand stand"..sp..command..cureCmd)
         return
       end
       if okCure and cureWhy then whySkip("class cure", "%s", tostring(cureWhy)) end
     end
-    -- Death Stare (v4.7.306): class-agnostic eq rider, FIRST in the chain so it lands on a live
-    -- target. Resistance recon rides beside it as a direct send (never in the chain -- CONSIDER is
-    -- balanceless and would execute on every rebuild). Both pcall-guarded like the card draw.
-    local stareCmd = ""
-    if ataxiaBasher_deathStare then
-      local ok, res = pcall(ataxiaBasher_deathStare, sp)
-      if ok and type(res) == "string" then stareCmd = res end
+    -- Each rider below is asked only while the gate is open: asking stamps its pick (Death Stare
+    -- counts a try), and a pick that cannot go would spend that for nothing.
+    if riderOk then
+      -- Death Stare (v4.7.306): a guaranteed kill of one non-boss denizen, once per ripple. Its own
+      -- round, replayed for DEATH_STARE_HOLD s on the same target until the kill line.
+      if ataxiaBasher_deathStare then
+        local ok, res = pcall(ataxiaBasher_deathStare, sp)
+        if ok and type(res) == "string" and res ~= "" then
+          if ataxiaBasher_riderRound("death stare", res, "3.00 s eq BASE, 2.55 s OURS",
+            "one non-boss denizen dies outright") then return end
+        end
+      end
+      -- DEAD BREATH (v4.7.337): BELCH is a ROOM attack on EQUILIBRIUM; the boon makes it hit every
+      -- denizen (user log: 2121 + 15372 + 18000 asphyxiation, three dead in one belch). Gated on 2+
+      -- denizens, where a room attack earns its mana and the 3.40 s the swing waits for it.
+      if ataxiaBasher_deadBreathBelch then
+        local okB, resB = pcall(ataxiaBasher_deadBreathBelch, sp)
+        if okB and type(resB) == "string" and resB ~= "" then
+          if ataxiaBasher_riderRound("belch", resB, "4.00 s eq BASE, 3.40 s OURS",
+            "a room hit on every denizen here") then return end
+        end
+      end
+      -- DEATHTEMPEST (v4.7.338): SOULSTORM profanes a denizen's soul -- a DEBUFF worth exactly one
+      -- cast per mob (+10% from our necromancy, evileye and weaponmastery), tracked by target id and
+      -- confirmed by the game's line. The belch does not hold it back (v4.7.343, user: "belch doesnt
+      -- matter ... They are two seperate attacks"): it takes the round after the belch's.
+      if ataxiaBasher_deathtempestStorm then
+        local okS, resS = pcall(ataxiaBasher_deathtempestStorm, sp)
+        if okS and type(resS) == "string" and resS ~= "" then
+          if ataxiaBasher_riderRound("soulstorm", resS, "eq 'greatly reduced' against a denizen, size not captured",
+            "this soul is not profaned yet") then return end
+        end
+      end
+    elseif whyLive() then
+      whySkip("riders", "no rider round: %s", tostring(riderNo))
     end
+    -- Resistance recon: a direct send, never in the chain (CONSIDER is balanceless and would execute
+    -- on every rebuild); it stands down while Death Stare is held.
     if ataxiaBasher_considerRecon then pcall(ataxiaBasher_considerRecon) end
-    -- DEAD BREATH (v4.7.337): BELCH is a ROOM attack on EQUILIBRIUM, so it rides the round like
-    -- the stare above rather than replacing it -- the class combo still spends its balance. The
-    -- boon makes it hit every denizen (user log: 2121 + 15372 + 18000 asphyxiation, three dead in
-    -- one belch), and it is gated on 2+ denizens because that is where a room attack earns its
-    -- mana. pcall'd like its neighbours: a rider must never take the round down with it.
-    local belchCmd = ""
-    if ataxiaBasher_deadBreathBelch then
-      local okB, resB = pcall(ataxiaBasher_deadBreathBelch, sp)
-      if okB and type(resB) == "string" then belchCmd = resB end
-    end
-    -- DEATHTEMPEST (v4.7.338): SOULSTORM profanes a denizen's soul -- a DEBUFF worth exactly one
-    -- cast per mob (+10% from our necromancy, evileye and weaponmastery), so it is tracked by
-    -- target id and confirmed by the game's line. It rides BESIDE the belch, not behind it
-    -- (v4.7.343, user: "belch doesnt matter ... They are two seperate attacks") -- soulstorm's
-    -- equilibrium cost is "greatly reduced" against a denizen, so holding it back cost a debuff
-    -- for nothing.
-    local stormCmd = ""
-    if ataxiaBasher_deathtempestStorm then
-      local okS, resS = pcall(ataxiaBasher_deathtempestStorm, sp)
-      if okS and type(resS) == "string" then stormCmd = resS end
-    end
-    whyRider("+death stare", stareCmd)
-    whyRider("+belch", belchCmd)
-    whyRider("+soulstorm", stormCmd)
     local classCmd = _G[ataxiaBasher_bashingFuncs[class]]()
-    command = command..ldeckCmd..stareCmd..belchCmd..stormCmd..classCmd
+    command = command..classCmd
     -- Mnemosyne swarm tactics (mnemosyne/009): one-shot decorators ride the assembled
     -- chain (e.g. the pull appends ";<backdir>" so the swing and the step out are ONE
     -- queued line). Consumption also arms the swarmHold gate -- see S.decorate.
@@ -2596,10 +2711,10 @@ end
 -- ripple." User: "use this when there are two or more in a room to immediately CONSIDER TARGET
 -- ... at least once per ripple wave."
 --
--- AN EQUILIBRIUM RIDER, PREPENDED. 3s of eq rides free beside every balance swing (the Kai Choke
--- reasoning), and it goes FIRST in the chain so it lands on a live target -- appended after the
--- swing it could consider a corpse. For the classes whose own attack spends equilibrium (Magi)
--- it displaces one cast; a guaranteed kill is worth a round.
+-- ITS OWN ROUND (v4.7.553). It rode in front of the swing until then, on the note "3s of eq rides
+-- free beside every balance swing". It does not: the swing waits for its equilibrium (2.55 s OURS)
+-- in either order (ataxiaBasher_riderRound). A guaranteed kill is worth that wait, so it is the
+-- round, sent alone; the swing follows on the next target. For Magi it displaces one cast, as before.
 --
 -- CROWD FIRST, THEN THE RIPPLE FALLBACK. At 2+ denizens it fires at once (one instant kill is
 -- worth most in a crowd, and the user's rule). Alone, it holds -- but a charge that expires with

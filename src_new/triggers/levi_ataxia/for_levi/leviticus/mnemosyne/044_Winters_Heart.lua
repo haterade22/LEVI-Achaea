@@ -35,8 +35,8 @@ patterns:
 -- A row in the BOONS list confirms Winter's Heart is active: "Your deepfreeze spell can
 -- now be used against denizens and deals cold damage to all denizens in the location."
 -- DEEPFREEZE is Elementalism but also comes from the Bracers of Frost artefact, so the
--- basher helper is class-agnostic: it is an EQUILIBRIUM cast, so on balance-attack classes
--- it rides free beside the swing, and for Magi it takes the eq slot horripilation would
--- have used. Fires at 2+ denizens (ataxiaBasher_winterDeepfreeze, basher/002 --
+-- basher helper is class-agnostic: it is an EQUILIBRIUM cast; for Magi it takes the eq slot
+-- horripilation would have used, and on balance-attack classes the swing waits for it (NOT
+-- FREE, v4.7.553: kb/mechanics/balance-and-queueing.md, "An equilibrium rider is not free"). Fires at 2+ denizens (ataxiaBasher_winterDeepfreeze, basher/002 --
 -- ataxiaBasher.deepfreezeAt to tune). Cleared on run start/end; type BOONS to re-sync.
 mnemWintersHeart = true
