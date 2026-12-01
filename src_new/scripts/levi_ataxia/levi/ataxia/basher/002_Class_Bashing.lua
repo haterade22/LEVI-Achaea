@@ -3001,17 +3001,26 @@ local MAGI_LADDER = { "pull hit", "bloodboil", "erode", "masteroffour", "hellfum
 --   hellfumes 3.12 s OURS (BASE 4.00)            flood BASE 4.0, quake BASE 3.2, elemental surge BASE 3.6
 --   (a BASE figure is ours x0.85, the Aldar Diadem: 2.7-3.4 s)
 --   deepfreeze: no figure recorded; erode: no figure recorded
--- Every rung but the staffcast is at least ~1.7x its cost, and the hit only has to land: the staffcast
--- is the pull's hit, always. It hits our target when it is here, else the first denizen here.
+-- Every rung but the staffcast is at least ~1.7x its cost. v4.7.543 made the staffcast the pull's hit
+-- always. User, 2026-12-01 (a pull at 3 gnolls, 2026-11-30 log): "We should be stormhammering here
+-- at 3 targets in the room" -- the rule of 2026-11-27 ("stormhammer only for denizens 3 plus, not 1
+-- or 2"). So the pull's hit is the kite's hit: STORMHAMMER at 3+ non-own denizens here when the mana
+-- allows it, else the staffcast. User, 2026-12-01: "if we are dying fast, we should leave, heal up and
+-- then stormhammer once and run out of the room again". The Dyissan cause stays covered by
+-- S.dyingFastRecent: no pull starts within its memory, the escape goes first, the swarm recovers to
+-- `returnAt` (85%), and the next pull's hit is this stormhammer.
+-- The staffcast hits our target when it is here, else the first denizen here.
+-- Returns the command and its kind ("stormhammer" or "staffcast"), or nil.
 function ataxiaBasher_magiPullHit()
   local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
   if not (S and S.pullHitPending and S.pullHitPending()) then return nil end
   local ids = ataxiaBasher_magiRoomIds and ataxiaBasher_magiRoomIds() or {}
+  if #ids >= 3 and ataxiaBasher_magiStormMana() then return stormAt(ids), "stormhammer" end
   local tid, here = tonumber(target), false
   for _, id in ipairs(ids) do if id == tid then here = true end end
   local at = here and tid or ids[1] or target
   if at == nil then return nil end
-  return "staff cast horripilation at " .. tostring(at)
+  return "staff cast horripilation at " .. tostring(at), "staffcast"
 end
 
 local function magiCount()
@@ -3050,11 +3059,14 @@ function ataxiaBasher_magiBashing()
       else W.skip("stormhammer", "fewer than 3 valid targets here") end
    end
 
-   -- The swarm's pull hit first (2026-11-30): one short hit, never a long cast or a cure, so the step
-   -- out that rides this round is not queued behind seconds of equilibrium.
-   local pullHit = ataxiaBasher_magiPullHit()
+   -- The swarm's pull hit first (2026-11-30): one hit, never a cure; stormhammer at 3+ denizens, else
+   -- the short staffcast (2026-12-01, ataxiaBasher_magiPullHit).
+   local pullHit, pullKind = ataxiaBasher_magiPullHit()
    if pullHit then
-      if W then W.pick("pull hit", "the swarm's pull: one short hit (the staffcast, 1.56 s OURS), never a long cast") end
+      if W then
+         if pullKind == "stormhammer" then W.pick("pull hit", "the swarm's pull at %s denizens: stormhammer (4.69 s OURS), the user's 3+ rule", magiCount())
+         else W.pick("pull hit", "the swarm's pull: the staffcast (1.56 s OURS): under 3 denizens or low mana") end
+      end
       return ataxiaBasher_magiWield(sp)..brage..sp..pullHit
    end
 

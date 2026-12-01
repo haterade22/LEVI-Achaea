@@ -1335,7 +1335,7 @@ end
 -- we simply fight grounded that round (degrades, never wedges).
 -- IS THE NEXT ROUND A PULL'S HIT? (2026-11-30) The same test S.decorate makes before it appends the
 -- step out, side-effect-free, so a class round can make that hit a SHORT one (basher/002, the Magi:
--- the staffcast, never stormhammer). The Dyissan death: the pull's hit was `cast stormhammer`
+-- the staffcast at 1-2 denizens; stormhammer at 3+, user 2026-12-01). The Dyissan death: the pull's hit was `cast stormhammer`
 -- (Equilibrium used: 4.69s, OURS), and the escape queued behind it waited that long at 65 -> 49%.
 function S.pullHitPending()
   return (ataxiaTemp and ataxiaTemp.swarmPullDir ~= nil and S.state == "pulling"

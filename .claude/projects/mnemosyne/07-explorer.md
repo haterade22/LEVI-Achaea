@@ -1091,10 +1091,11 @@ The rules, approved by the maintainer 2026-11-30 ("proceed with your recommendat
    `S._leftAt`, 009:2077). Within it: no pull starts (the `onTick` pull gate, 009:3137, says
    "DYING FAST Xs ago -- no pull hit: the escape goes first"), `onVitals` still leaves, `S._dyingFast()`
    counts staying as lethal (009:2346), and the basher's danger level still disengages (basher/001:787).
-2. **The pull's hit is short.** `S.pullHitPending()` (009:1340) is the decorator's own test. The
-   Magi ladder's first rung is "pull hit" (basher/002:2952, `ataxiaBasher_magiPullHit` 002:2967):
-   `staff cast horripilation` (1.56 s OURS) at our target, or the first denizen here. Other classes
-   are unchanged.
+2. **The pull's hit.** `S.pullHitPending()` (009:1340) is the decorator's own test. The Magi
+   ladder's first rung is "pull hit" (basher/002:2991, `ataxiaBasher_magiPullHit` 002:3012). Since
+   v4.7.545 (user, 2026-12-01) it is stormhammer at 3+ denizens with the mana, and the staffcast
+   (1.56 s OURS) at 1-2 denizens or on low mana. Dying fast: no pull (point 1); the swarm leaves,
+   heals to `returnAt`, and the next pull is the stormhammer. In v4.7.543 it was always the staffcast. Other classes are unchanged.
 3. **Roll Hide (or Terror) first for a DYING FAST retreat.** `onVitals` hands a DYING FAST escape to
    `S._maybePanic(hp, true)` when the shed is ready (`shedOnRate`, 009:3471); the head reads "DYING
    FAST (66% hp)". The mountjump/leap stays the fallback. The shed is the same move as the panic: it

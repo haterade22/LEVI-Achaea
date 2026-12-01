@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-12-01 - v4.7.545: Magi swarm pull hit is stormhammer again at 3 or more denizens
+
+**What.** The swarm's pull ("hit once and pull back") now hits with `cast stormhammer` at up to 3 denizens when 3 or more non-own denizens are in the room and the mana allows it (`ataxiaBasher_magiPullHit`, `basher/002`). At 1 or 2 denizens or on low mana the hit stays `staff cast horripilation`. When we are dying fast, no pull starts (`S.dyingFastRecent`, v4.7.543): the swarm leaves, recovers to `swarm.returnAt` (85%), comes back, and the next pull hits with stormhammer and steps out again. The decision log's "pull hit" record names which one went out and why.
+
+**Why.** v4.7.543 made the staffcast the pull's hit always, after the Dyissan death (an escape waited behind a 4.69 s stormhammer). That broke the maintainer's rule of 2026-11-27, "stormhammer only for denizens 3 plus, not 1 or 2". Maintainer, 2026-12-01, on a pull at 3 gnolls: "We should be stormhammering here at 3 targets in the room"; and "if we are dying fast, we should leave, heal up and then stormhammer once and run out of the room again". The Dyissan cause stays covered by the other v4.7.543 fix: no pull starts within the dying-fast memory.
+
+**How.** `test_swarm_death_2026_11_30.lua` case (b), 8 tests: 5 and 3 denizens, 2 denizens, low mana, dying fast (no pull, then a stormhammer pull after the escape), target not here, bloodboil outranked, no pull pending. The fix was broken back. Docs: `.claude/classes/magi.md`, `.claude/projects/mnemosyne/07-explorer.md`.
+
+**Not verified.** The live game.
+
+---
+
 ## 2026-11-30 - v4.7.544: Mnemosyne stilled time is read, highlighted, echoed and shown in mnem status
 
 **What.** The game added a row to the wade status block: `Stilled time remaining:       48 hours`. New trigger `mnemosyne/116_Stilled_Time.lua` (`^Stilled time remaining:\s+(.+)$`) calls `M.onStilledTime` (`mnemosyne/004`), which parses the time (only "48 hours" is captured; the other forms are INFERRED), stores it on `M.run.stilled`, paints the row gold and bold, and echoes `(MNEM): Stilled time: 48 h left` on the first read of a run and on each change. `mnem status` shows it under the lives. It resets with the run (`M._resetRun`), not with a ripple. No decision reads it yet.

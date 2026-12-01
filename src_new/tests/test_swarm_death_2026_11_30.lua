@@ -12,7 +12,7 @@
 --
 -- The four fixes, approved by the maintainer 2026-11-30, and the cases of the brief:
 --   (a) dying fast, then a heal: no pull hit within `dyingFastMemory` s; the escape goes first.
---   (b) the Magi's pull hit is the staffcast, never stormhammer.
+--   (b) the Magi's pull hit: stormhammer at 3+ denizens, else the staffcast (2026-12-01).
 --   (c) dying fast with Roll Hide ready: the tumble; without it: the mountjump.
 --   (d) an escape queued, escape mode, a last stand queued: no bloodboil from any sender (the Hot
 --       Springs cast, the class-cure heartbeat, the ladder).
@@ -295,25 +295,65 @@ describe("(a) dying fast, then a heal: no pull hit within the memory; the escape
   end)
 end)
 
-describe("(b) the Magi's pull hit is the staffcast, never stormhammer", function()
-  local function pulling()
-    world(5, 90)
+describe("(b) the Magi's pull hit: stormhammer at 3+ denizens, else the staffcast (user, 2026-12-01)", function()
+  local function pulling(n)
+    world(n or 5, 90)
     validTargets = 5 -- the tower stormhammer's own test passes: 3+ valid targets here
     S.onTick()
     expect(S.state).toBe("pulling")
     expect(ataxiaTemp.swarmPullDir ~= nil).toBeTrue()
   end
 
-  it("the pull's round is `staff cast horripilation at <target>`, with the step out riding it", function()
+  it("5 denizens: the pull's round is `cast stormhammer at` 3 of them, with the step out riding it", function()
     pulling()
     local cmd = round()
-    expect(has(cmd, "staff cast horripilation at 101")).toBeTrue()
-    expect(has(cmd, "stormhammer")).toBeFalse()
+    expect(has(cmd, "cast stormhammer at 101 and 102 and 103")).toBeTrue()
+    expect(has(cmd, "staff cast")).toBeFalse()
     expect(has(cmd, "lvmove")).toBeTrue()
   end)
 
-  it("the target not here: the first denizen here", function()
+  it("3 denizens (the gnoll pull of 2026-11-30): stormhammer", function()
+    pulling(3)
+    local hit, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("stormhammer")
+    expect(has(hit, "cast stormhammer at")).toBeTrue()
+  end)
+
+  it("2 denizens here when the hit goes: the staffcast", function()
     pulling()
+    ataxia.denizensHere["104"], ataxia.denizensHere["105"], ataxia.denizensHere["103"] = nil, nil, nil
+    local hit, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("staffcast")
+    expect(has(hit, "staff cast horripilation at 101")).toBeTrue()
+  end)
+
+  it("mana under 1200 above the manause floor: the staffcast", function()
+    pulling()
+    ataxia.vitals.mp = 3000
+    local hit, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("staffcast")
+    expect(has(hit, "stormhammer")).toBeFalse()
+  end)
+
+  it("dying fast: no pull hit at all (case a); after the escape and the heal the pull is stormhammer", function()
+    world(5, 90)
+    validTargets = 5
+    S._dyingFastAt = clock - 1
+    S.onTick()
+    expect(S.state ~= "pulling").toBeTrue()
+    expect(ataxiaBasher_magiPullHit()).toBeNil()
+    S._leftAt = clock -- the escape started: the memory is answered
+    clock = clock + 9
+    S.state = "idle"
+    S.onTick()
+    expect(S.state).toBe("pulling")
+    local hit, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("stormhammer")
+  end)
+
+  it("the target not here, 2 denizens: the staffcast at the first denizen here", function()
+    pulling()
+    ataxia.denizensHere["104"], ataxia.denizensHere["105"], ataxia.denizensHere["103"] = nil, nil, nil
     target = 999
     local hit = ataxiaBasher_magiPullHit()
     expect(has(hit, "staff cast horripilation at 10")).toBeTrue()
@@ -326,7 +366,7 @@ describe("(b) the Magi's pull hit is the staffcast, never stormhammer", function
     setHp(50)
     threeAffs()
     local cmd = round()
-    expect(has(cmd, "staff cast horripilation")).toBeTrue()
+    expect(has(cmd, "cast stormhammer at")).toBeTrue()
     expect(sentHas("bloodboil")).toBeFalse()
   end)
 
