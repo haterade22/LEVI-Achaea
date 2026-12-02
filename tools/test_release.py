@@ -35,6 +35,12 @@ class TagReady(unittest.TestCase):
         self.assertEqual(rel.judge_runs([FAILED, PASSED]), "passed", "a re-run after an outage that passed")
         self.assertEqual(rel.judge_runs([FAILED, RUNNING]), "running", "a re-run that has not finished is not a failure yet")
 
+    def test_runs_of_commit_filters_the_list_itself(self):
+        mine = {"headSha": "aaa", "event": "push", "status": "completed", "conclusion": "success"}
+        other = {"headSha": "bbb", "event": "push", "status": "completed", "conclusion": "failure"}
+        self.assertEqual(rel.runs_of_commit([other, mine], "aaa"), [mine])
+        self.assertEqual(rel.runs_of_commit([other], "aaa"), [])
+
     def test_pick_commit_takes_the_newest_commit_whose_run_passed(self):
         states = {"c3": "running", "c2": "passed", "c1": "passed"}
         sha, seen = rel.pick_commit(["c3", "c2", "c1"], states.get)

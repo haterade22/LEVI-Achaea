@@ -66,7 +66,7 @@ def commits_at_version(history, version):
 def judge_runs(runs):
     """One word for the `Build & Validate` runs of ONE commit: passed, running, failed or none.
 
-    runs: the list `gh run list --json status,conclusion,event` gives. A push starts a run; a re-run after an
+    runs: entries of `gh run list --json status,conclusion,event,headSha`. A push starts a run; a re-run after an
     outage adds another. One passed run is enough; otherwise a run still going is "running"; otherwise "failed".
     """
     pushes = [r for r in runs if r.get("event") == "push"]
@@ -77,6 +77,15 @@ def judge_runs(runs):
     if any(r.get("status") != "completed" for r in pushes):
         return "running"
     return "failed"
+
+
+def runs_of_commit(runs, sha):
+    """The runs of one commit, from a list of a workflow's runs (each with headSha).
+
+    The commit filter of GitHub (`gh run list --commit`, `?head_sha=`) gave an empty list on 2026-12-02 for
+    commits whose run had passed (v4.7.555, v4.7.557), so the tool said "none". The unfiltered list had them.
+    """
+    return [r for r in runs if r.get("headSha") == sha]
 
 
 def pick_commit(candidates, state_of):
@@ -123,11 +132,12 @@ def tag_ready(version, out=print, root=ROOT):
         return 1
 
     def state_of(sha):
-        status, text = run(["gh", "run", "list", "--workflow", WORKFLOW, "--commit", sha, "--json", "status,conclusion,event,databaseId"])
+        status, text = run(["gh", "run", "list", "--workflow", WORKFLOW, "--limit", "100",
+                            "--json", "status,conclusion,event,databaseId,headSha"])
         if status != 0:
             return None
         try:
-            return judge_runs(json.loads(text or "[]"))
+            return judge_runs(runs_of_commit(json.loads(text or "[]"), sha))
         except ValueError:
             return None
 

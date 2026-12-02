@@ -1,0 +1,32 @@
+Live profile "Leviticus Dom Profile", read from the Mudlet buffer on 2026-12-02 (ataxiaVersion 4.7.554, Magi).
+All three explosions in that buffer, verbatim.
+
+You have slain a steel-encased Death Knight, retrieving the corpse.
+You have gained 535 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+The corpse of a steel-encased Death Knight erupts in a violent explosion!
+Health lost: 2050 (unblockable).
+Equilibrium used: 2.24s.
+
+(MNEM): [explore] clearing this room (1 denizen(s)) -- basher on it.
+
+Horror overcomes a steel-encased Death Knight's face as his body freezes solidly and collapses into a hundred brittle
+pieces.
+You have slain a steel-encased Death Knight, retrieving the corpse.
+You have gained 535 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+The corpse of a steel-encased Death Knight erupts in a violent explosion!
+Health lost: 2050 (unblockable).
+Equilibrium used: 1.40s.
+
+Damage dealt: 2994 (cold).
+You have slain a steel-encased Death Knight, retrieving the corpse.
+You have gained 535 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+The corpse of a steel-encased Death Knight erupts in a violent explosion!
+Health lost: 2050 (unblockable).
+Equilibrium used: 1.40s.
+10:33:15:695 [15351] [85] |(490146)|[ [ H1 dis ]] Target: Burns 0

@@ -1710,7 +1710,16 @@ line, the panic line and the panic floor keep one explosion in reserve (`S.boomR
 `S.escapeLine`, `S.panicLine`, `S.panicFloor`, `009`). The size is the last one trigger 118 read, and
 2050 before that. The ladder, the panic, the hit-and-run refusal, the tincture, the last stand
 (basher/001) and the Magi kite read these lines. The boss chase (`008`) and the Jester badjoke guard
-(basher/002) still read `escapeAt`. One reserve only: two deaths together can still exceed it.
+(basher/002) still read `escapeAt`.
+
+**One reserve, decided 2026-12-02.** The live buffer of that day holds 3 explosions, all OURS, all
+steel-encased Death Knights, each 2050 and each after one kill
+(`kb/raw/live/mnemosyne_last_word_explosions_buffer_2026-12-02.txt`). Our health in that stretch was
+about 15,500, so one explosion was about 13% and the escape line became about 49%. No two explosions
+arrived together. Three reserves (a stormhammer that kills three) would put the line near 75% and end
+most crowd fights, with no capture that shows the need. Look at this again if a log shows two
+explosions in one round. There is no switch for the reserve. UNCONFIRMED: other denizens and deeper
+ripples may explode for another amount; trigger 118 reads it.
 
 The difference is the damage's shape, and it matters: haemophiliac damage is a **bleed** that
 SSC clots down (`curing clotat 30`), so standing still is doing work. A Last Word explosion is
