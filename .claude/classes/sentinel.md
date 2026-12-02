@@ -263,11 +263,30 @@ ability, an order of magnitude apart in cost. See `.claude/classes/blademaster.m
 3. **IMPALE -> WRENCH -- CONFIRMED KILL (2026-12-02, `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`).** Ada impaled us 11:04:31.71, WRENCH 33.95: 3,650 unblockable.
    **We were paralysed and NOT prone.** The record says "fallen to the ground", and a paralysed target counts as that. Grounde did the
    same at 10:49:51.89 (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log`). Impale to wrench took 2.24 s (record: 2.40 s, the impaler's balance). While impaled
-   we could only writhe: the game refuses EPITOMISE, and a paralysis stops the writhe. **So the answer is the paralysis cure BEFORE
+   we could only writhe: the game refuses EPITOMISE. A paralysis does NOT stop the writhe (both started while we were paralysed, and the
+   one of 10:49:51.90 also ended so). But the writhe is too slow, see the table. **So the answer is the paralysis cure BEFORE
    the impale.** Both impales came 0.3 to 0.8 s after our eating balance had gone to another affliction.
    **Bleeding makes it stronger** (the developers, classlead #187, rejected, so the skill stays): "Wrench damage scales to bleed, so you
    want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues." Ours came at a low bleed
    (103 clotted 1.6 s before) and still killed, because we were already hurt. Cure haemophilia first when a Sentinel can impale: it stops the clot.
+   **The wrench always came before the escape** (timed logs in `kb/raw/logs/ours`, 2026-11-03 and 2026-12-02; the impalers' artefacts are not known):
+
+   | From the impale row | Samples | Time |
+   |---|---|---|
+   | to WRENCH (Sentinel; record: IMPALE 2.40 s of balance) | 6 of 6 (Ada 3, Grounde 2, Grulk 1) | 2.12 to 2.25 s |
+   | to the escape by WRITHE, any impaler | 10 | fastest 2.49 s, median 2.60 s, slowest 3.36 s |
+   | WRITHE on two damaged legs (`JDvzR7j7`, Vothaec; from the writhe row) | 1 | 5.54 s, two wrenches in it |
+
+   In two more Sentinel impales no wrench came: a Blademaster had put the Sentinel on the ground. That is the group's answer: **knock the
+   impaler down.** A paralysis on the impaler did not stop Ada at 11:04:32.26: one bloodroot later the wrench came. A Knight's
+   IMPALE costs 4.00 s of balance (`kb/raw/abadmin/weaponmastery_impale_528.txt`), so a DISEMBOWEL on sound legs comes after the escape.
+
+   **Damage without bleeding:** Vothaec 2,878 of 8,470 (34%), twice the same figure, and the prompt showed no bleeding before either. Ours
+   3,650 of 8,915 (41%) with sensitivity up, 1.6 s after a clot and 24 s after the last bleed row. So "inferior at zero bleed" (#187) is
+   still a third of the health, unblockable.
+
+   **One Sentinel can do it alone.** The paralysis of 11:04:30.22 was Ada's own thrown axe: axe, impale 1.49 s later, wrench 2.24 s later. The one
+   of 10:49:49.62 was Ryssa's, and Grounde used it 2.28 s later.
 4. **EXTIRPATE** -- shatter a petrified enemy (basilisk form). Not attempted.
 5. **Affliction lock** -- soft/hard/venom/true, delivered by venoms riding every attack.
 6. **RIFT LOCK** -- both arms out so you cannot outrift, plus anorexia so you cannot eat.
