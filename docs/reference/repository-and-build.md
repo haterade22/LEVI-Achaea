@@ -54,6 +54,8 @@ LEVI-Achaea/
 │   ├── test_kb_capture_import.py # its tests (the ABADMIN SHOW and artefact routes): `python -B tools/test_kb_capture_import.py` (in CI)
 │   ├── kb_abadmin.py          # KB: kb/raw/abadmin/*.txt -> kb/classes/abadmin.json + abadmin-vs-wiki.md (the game's ABADMIN SHOW record against the wiki) + battlerage.md (every class's battlerage records: rage, cooldown, the affliction each gives or uses) + shield.md (per class, the records that say a shield blocks them or that they go through); `--check` in CI
 │   ├── test_kb_abadmin.py     # its tests (in CI)
+│   ├── kb_classleads.py       # KB: the classlead database: kb/raw/classleads/ -> ../.classleads/classleads.db (SQLite, outside git) + kb/classleads/*.md; `find`, `show`, `sql`
+│   ├── test_kb_classleads.py  # its tests (in CI)
 │   ├── fightlog_import.py     # copy in-game `fightlog` recordings into kb/raw/logs/ours/, summarise them; `--score` prints the round delivery pass bars
 │   ├── test_fightlog_import.py # its tests: `python -B tools/test_fightlog_import.py` (in CI)
 │   ├── kb_log_import.py       # KB: convert Mudlet HTML log exports in kb/raw/logs/ to text, skip fights already filed

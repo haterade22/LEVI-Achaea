@@ -1,0 +1,17 @@
+# classlead show 64  (2026-12-02T18:09:16Z)
+Report #64
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Groves         Ability     : Imbue
+-------------------------------------------------------------------------------
+Problem:
+Quality of life improvement is needed. When an imbued quarterstaff has run out of sunlight, and one has a mind to keep curing on, it can rapidly deplete your mana in a matter of seconds, from just trying to keep up Vigour
+-------------------------------------------------------------------------------
+Solution #1:
+Pretty straightforward here. Don't allow mana to be drained if sunlight isn't present in the imbued quarterstaff. "You find your sunlight reserves too low to attempt that," would thereby disallow mana from being spent trying to make the attempt.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

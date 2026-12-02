@@ -1,0 +1,17 @@
+# classlead show 146  (2026-12-02T18:10:09Z)
+Report #146
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Survival       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+New combatants are missing a large swathe of tools to be effective in groups, most of which are locked behind a larger investment of some sort. Simple hindrances like walls or blocking can be leapt or flown over by those with the tools, but a new players only option is to tumble, often meaning they arrive once the fight has ended, or not at all.
+-------------------------------------------------------------------------------
+Solution #1:
+Add the leap skill into survival, with a relatively long balance cost akin to dragons old leap to incentivize gaining another source of leap.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+A slower leap skill in survival is fine
+-------------------------------------------------------------------------------

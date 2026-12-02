@@ -1,0 +1,14 @@
+# classlead show 132  (2026-12-02T18:10:00Z)
+Report #132
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Vision         Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Lowing the burden for low-code users by allowing some kind of CONFIG option or Vision ability to see player names colored by city affiliation, as is already doable in a one-off way by the command QWC, would be a nice and helpful, hopefully easy change that lowers barriers to group combat and managing spam.
+-------------------------------------------------------------------------------
+Solution #1:
+Make a config option or Vision ability to see player names colored by city affiliation
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

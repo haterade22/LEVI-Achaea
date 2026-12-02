@@ -1,0 +1,18 @@
+# classlead show 179  (2026-12-02T18:10:31Z)
+Report #179
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Valour         Ability     : Eagle
+-------------------------------------------------------------------------------
+Problem:
+There is good diversity in warrior class loyals between factions, but the strength of those differences are skewed in favor of certain class loyals. Bird loyals can only see or track outdoor targets, including the observe and hound equivelant. This gives hounds an effective fullsense ability, while the bird version will fail to catch anyone indoors in the area. Birds are also slower than hound loyals, adding extra time to scouting uses. They have the benefit of attacking flying targets, but this niche value is never really a benefit.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow warrior classes to choose a factional hound or bird of their preference.
+Solution #2:
+Decrease the gap between animal types. Allow birds to fly down to ground level and track indoor targets, and allow their observe to function similar to hound scent in catching indoor targets.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I thought I'd actually built some advantages into flying ones, will need to verify
+-------------------------------------------------------------------------------

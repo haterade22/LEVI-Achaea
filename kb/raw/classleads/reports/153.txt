@@ -1,0 +1,18 @@
+# classlead show 153  (2026-12-02T18:10:14Z)
+Report #153
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Bladedance     Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Bard has three different stances with different use cases for each, but transitioning between them is awkward and kills any real flow to an already very complicated kit.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an optional syntax for flourish that allows the bard to change stances instead of advancing in position.
+Solution #2:
+Add a new ability: Footloose. A 20 second voice balance ability that changes the bards stance for free.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm unsure of the exact mechanism for now, but yes, we'll add some way to transition stances easier
+-------------------------------------------------------------------------------

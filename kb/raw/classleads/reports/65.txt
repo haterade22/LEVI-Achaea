@@ -1,0 +1,19 @@
+# classlead show 65  (2026-12-02T18:09:16Z)
+Report #65
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Crystalism     Ability     : Fold
+-------------------------------------------------------------------------------
+Problem:
+Pearling is antiquated and slow. It's also somewhat nonsensical thematically.
+-------------------------------------------------------------------------------
+Solution #1:
+With the ties to the elemental planes reinforced with the rework, and given the healthy cultivation of murder between and among elemental factions evident in their questlines, allow elemental cores to be folded into master crystals at something like 100 facets per. This has the upside of encouraging an economy for people braving what are essentially open pk areas as well as providing easy fodder for conflict.
+Solution #2:
+If the Mage (Magi? What's the proper singular here?) has an elemental form, make cores of their opposite element fold for 100 facets per. This encourages Magi to further roleplay their connection to the elemental planes while removing the tedium of pearling.
+Solution #3:
+A combination of 1 and 2, where cores will offer 100 facets per normally, but if you are also an elemental lord, cores from the opposing faction will be worth still more facets.
+-------------------------------------------------------------------------------
+Decision:
+I like this a lot. Either solution 1 or 3
+-------------------------------------------------------------------------------

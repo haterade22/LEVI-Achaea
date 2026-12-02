@@ -1,0 +1,18 @@
+# classlead show 112  (2026-12-02T18:09:47Z)
+Report #112
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Shikudo        Ability     : Attrition
+-------------------------------------------------------------------------------
+Problem:
+Other classes "light" append equivilent make the attacks not target a limb, and hence not do limb damage. This avoids parry, something that attrition does not currently do.
+-------------------------------------------------------------------------------
+Solution #1:
+Make light appended jabs untargetted to follow suit with other classes who have similar effects.
+Solution #2:
+Solution 1 + Make kicks able to be light appended, this remedies an issue that shikudo has where in Rain stance you cannot kick with both arms prepped lest you break an arm when not intending. (an alternative to this solution is just to give a new kick to rain)
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Tentatively approving for discussion
+-------------------------------------------------------------------------------

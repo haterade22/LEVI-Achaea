@@ -1,0 +1,17 @@
+# classlead show 25  (2026-12-02T18:08:50Z)
+Report #25
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Venom          Ability     : Darkshade
+-------------------------------------------------------------------------------
+Problem:
+Among the problems with serpent is the immense passive affliction rate from things such as hypnosis, loki relapses, etc. Perhaps the largest issue is with darkshade, however, when it reaches its end stages and is giving paralysis. This typically is happening during the period of the fight where prio swaps are crucial and is hugely punishing.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the passive paralysis from darkshade end stages.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Darkshade isn't really standing out to me as a significant issue relative to other problems, and I think it will only decrease in light of other changes. Can revisit as and if appropriate
+-------------------------------------------------------------------------------

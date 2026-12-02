@@ -1,0 +1,19 @@
+# classlead show 1  (2026-12-02T18:08:33Z)
+Report #1
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Subterfuge     Ability     : Evade
+-------------------------------------------------------------------------------
+Problem:
+Evade has long been a loathed skill in the game simply due to the fact that it effortlessly escapes pretty much all room hinder and allows an opponent to easily reset fights. The argument has been that Serp NEEDED Evade due to how slow and vulnerable hypnosis made them, but with the recent changes to Serpent I would argue that this crutch is no longer needed and only serves at this point to further the gap with an incredibly strong class. I don't believe the skill has ever provided fun or engaging mechanics to combat, and in serpent's current incarnation it certainly doesn't suddenly need evade as it is.
+-------------------------------------------------------------------------------
+Solution #1:
+The simplest solution is to delete Evade.
+Solution #2:
+Weariness could prevent evade which would give the opponent some sort of option to negate the instant bail out that Evade offers.
+Solution #3:
+Add a substantial delay to evade which would necessitate more strategic use of it opposed to spamming evade the moment the tables turn.
+-------------------------------------------------------------------------------
+Decision:
+Its not what you're asking for, and I agree with something noted in the evade classleads - frozen ground and walls are probably overperforming in a lot of cases and need better mitigation options. That said, for now I am speeding up search so its actually useable in a pvp context
+-------------------------------------------------------------------------------

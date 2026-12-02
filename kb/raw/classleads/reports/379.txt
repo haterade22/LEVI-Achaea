@@ -1,0 +1,16 @@
+# classlead show 379  (2026-12-02T18:12:43Z)
+Report #379
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Avoidance      Ability     : Epitomise
+-------------------------------------------------------------------------------
+Problem:
+Epitomise is incredibly loose in regards to firing conditions ever since the recent buff. Activating even when prone/impaled/ETC. This has caused a plethora of issues in making people incredibly hard to lockdown in group combat.
+-------------------------------------------------------------------------------
+Solution #1:
+Should just have exactly the same conditions as SHIN PERFECTION
+Solution #2:
+Reevaluate what conditions seem reasonable for the ability to fire in combat.
+Solution #3:
+Some third thing. Lower uptime by a lot. Massively longer cooldown? Take your pick really. The uptime is quite high for how absolutely strong it is especially with light Stepper.
+-------------------------------------------------------------------------------

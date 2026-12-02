@@ -1,0 +1,17 @@
+# classlead show 6  (2026-12-02T18:08:37Z)
+Report #6
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : Chaoswars
+-------------------------------------------------------------------------------
+Problem:
+CHAOSWARS generally has an issue of not really have a use case except in incredibly niche moments. Most people will have enemies set prior to entering a fight, and if they don't, it really isn't the biggest deal to be unable to change them unless they're trying to use AoE that only works on enemies when they somehow don't know their enemies ahead of time.
+-------------------------------------------------------------------------------
+Solution #1:
+Change CHAOSWARS to have the same effect as the beacon status in which everyone is an enemy. This would also help filling a hole in Cyrene in which they have no factional room hinder, by causing enemies' hinder to work on both Cyrene and them.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

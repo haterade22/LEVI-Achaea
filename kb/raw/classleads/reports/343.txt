@@ -1,0 +1,19 @@
+# classlead show 343  (2026-12-02T18:12:19Z)
+Report #343
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Subterfuge     Ability     : Flay
+-------------------------------------------------------------------------------
+Problem:
+Keeping shield and rebounding up against a serpent seems to nullify their offense to the point where no progress can be made. This does not allow counterplay like pinshot does for leaving the room.
+-------------------------------------------------------------------------------
+Solution #1:
+Make it so flay applies a venom every time, regardless of whether the target has rebounding or shielding up afterwards.
+Solution #2:
+Allow flay to disable a person's shield tattoo for a short duration.
+Solution #3:
+Make it so that successive flays in a short period of time have their balance time reduced.
+-------------------------------------------------------------------------------
+Decision:
+Flay is one of the faster defence strips on a pure momentum class, and fast double strips have always proved problematic. I don't anticipate adding more of these
+-------------------------------------------------------------------------------

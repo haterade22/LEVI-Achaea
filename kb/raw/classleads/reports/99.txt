@@ -1,0 +1,18 @@
+# classlead show 99  (2026-12-02T18:09:38Z)
+Report #99
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Runelore       Ability     : Isaz
+-------------------------------------------------------------------------------
+Problem:
+isaz engage is terrible to use, because isaz procs on engage which then strips the engage. It is also frustrating to fight against in group battles because the hinder rolls stack.
+-------------------------------------------------------------------------------
+Solution #1:
+isaz engage no longer clears engage on successful proc. Isaz engage also no longer stacks with other engages.
+Solution #2:
+also audit isaz engage and make sure it works on only desired movement abilities- I've seen it do odd things like block entering the arena
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll discuss if there are contexts in which isaz engage shouldn't clear upon firing. I don't want this as an always on thing because in terms of what it can do isaz engage is really good
+-------------------------------------------------------------------------------

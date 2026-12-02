@@ -1,0 +1,17 @@
+# classlead show 95  (2026-12-02T18:09:36Z)
+Report #95
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Blood maiden cloak
+-------------------------------------------------------------------------------
+Problem:
+The blood maiden cloak is far too potent for PVP. The shield can be put up at a low balance cost and it blocks damage, limb damage and afflictions. As a PVE item, this is fine, but when it somehow gets involved in PVP (hunting ganks, several kills charged it, etc), it quickly becomes game breaking.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove all PVP applications of this item. It is still an incredibly potent PVE item.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll look into making some adjustments. Unlikely to become purely PVE, but it will likely become less potent in some pvp contexts.
+-------------------------------------------------------------------------------

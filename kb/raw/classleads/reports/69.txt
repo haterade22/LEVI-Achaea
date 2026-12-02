@@ -1,0 +1,18 @@
+# classlead show 69  (2026-12-02T18:09:19Z)
+Report #69
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       :                Ability     : Restoration
+-------------------------------------------------------------------------------
+Problem:
+APPLY RESTORATION TO LEGS can be looped against certain classes to varying degrees of effectiveness. For example, dragon has no ready-made answer to someone being off salve balance other than rending epseth/breathgust- which doesn't really get them much.
+-------------------------------------------------------------------------------
+Solution #1:
+2 seconds after the restoration apply, 'lock' what it cures. If no restoration break is present 2s after the apply, it fizzles
+Solution #2:
+require you to pick which leg you're applying to when pre-restoring. This helps against pocket leg still, but doesn't totally blank executes that require leg->leg
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I agree with the problem though not really the solutions. We're better served (at this time) by making sure everyone can punish people doing this, as changing it at this stage has a fair few knock on implications for a lot of very strong classes. I'll think about what we can do for dragon, as that is likely one of the major problem cases here
+-------------------------------------------------------------------------------

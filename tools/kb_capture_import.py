@@ -21,6 +21,8 @@ This tool reads that file and:
     of the AB command, a different layout, and this tool does not touch it),
   * writes ARTEFACT POWER LIST OWNED to kb/raw/live/artefact_power_list_owned.txt and each
     ARTEFACT POWER SHOW <p> to kb/raw/artefacts/<p>.txt (`kbcapture artefacts`),
+  * files each CLASSLEAD SHOW report (kb/raw/classleads/) through tools/kb_classleads.py. These blocks are left
+    out of the whole copy: a report with the status Unsubmitted is another player's draft, and it stays local,
   * renames the source file to kb_capture.imported-<time>.txt so the next run starts clean,
   * regenerates kb/afflictions/catalog.md,
 and reports every command that got no recognisable answer (usually a name the game does not use).
@@ -38,6 +40,9 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kb_classleads  # noqa: E402
+
 LIVE = os.path.join(ROOT, "kb", "raw", "live")
 PROFILES = os.path.join(os.path.expanduser("~"), ".config", "mudlet", "profiles")
 HEAD = re.compile(r"^##### KBCAPTURE (\S+) \| (.+?)( \| TIMEOUT)?$")
@@ -241,9 +246,22 @@ def route_artefacts(blocks):
 
 
 def is_routed(cmd):
-    """A command the AB or artefact routes file, so it does not also go to kb/raw/live/other/."""
+    """A command the AB, artefact or classlead routes file, so it does not also go to kb/raw/live/other/."""
     return bool(AB_CMD.match(cmd)) or cmd == "artefact power list owned" \
-        or cmd.startswith("artefact power show ")
+        or cmd.startswith("artefact power show ") or kb_classleads.is_classlead(cmd)
+
+
+def without_classleads(text):
+    """The capture text with no classlead block, for the whole copy in git ("" when no other block is there)."""
+    out, skip, kept = [], False, False
+    for raw in text.splitlines(keepends=True):
+        m = HEAD.match(raw.rstrip("\r\n"))
+        if m:
+            skip = kb_classleads.is_classlead(m.group(2).strip().lower())
+            kept = kept or not skip
+        if not skip:
+            out.append(raw)
+    return "".join(out) if kept else ""
 
 
 def write(path, text, dry):
@@ -272,8 +290,9 @@ def main():
 
     when = time.strftime("%Y-%m-%d_%H%M%S")
     archived = os.path.abspath(src).startswith(os.path.abspath(os.path.join(LIVE, "captures")))
-    if not archived:
-        write(os.path.join(LIVE, "captures", f"kb_capture_{when}.txt"), text, args.dry_run)
+    copy = without_classleads(text)
+    if copy and not archived:
+        write(os.path.join(LIVE, "captures", f"kb_capture_{when}.txt"), copy, args.dry_run)
 
     wc_path = os.path.join(LIVE, "whatcures.txt")
     existing = set()
@@ -346,6 +365,9 @@ def main():
                 print(f"    {cmd:40} {first[:90]}")
     if art_files:
         print(f"  ARTEFACT POWER: {len(art_files)} file(s) -> kb/raw/live/, kb/raw/artefacts/")
+    if any(kb_classleads.is_classlead(b["cmd"]) for b in blocks):
+        print("\n".join(kb_classleads.file_route(blocks, args.dry_run)))
+        print("  next: python tools/kb_classleads.py build")
     if silent:
         print(f"  {len(silent)} command(s) got no recognisable answer (often: the game uses another name):")
         for cmd, first in silent:

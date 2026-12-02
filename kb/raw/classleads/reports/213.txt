@@ -1,0 +1,19 @@
+# classlead show 213  (2026-12-02T18:10:54Z)
+Report #213
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Weaponmastery  Ability     : Expend
+-------------------------------------------------------------------------------
+Problem:
+doublewhirl head expend head expend on a prone target with a damagedhead can stack three to four fractures in a single combo. Since the threshold for pulp is five, you can deliver over half of your required fractures with a pretty quick balance while only expending 2 momentum. Coupled with serverside delays in curing, this can result in a very high rate of death even while perfectly defending against it, based on rng on when serverside decides to apply.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase expend head momentum on morningstars by 1.
+Solution #2:
+Remove the health sip recovery time malus from skullfractures - this also increases apply time when curing fractures
+Solution #3:
+Remove skullfractures from doublewhirl head when broken - Keep skullfractures on expend as a punish to curing pulp correctly.
+-------------------------------------------------------------------------------
+Decision:
+More inclined to discuss this situation in the context of classlead 262
+-------------------------------------------------------------------------------

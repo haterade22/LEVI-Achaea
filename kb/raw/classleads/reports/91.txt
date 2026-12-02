@@ -1,0 +1,17 @@
+# classlead show 91  (2026-12-02T18:09:33Z)
+Report #91
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Telepathy      Ability     : Mindlock
+-------------------------------------------------------------------------------
+Problem:
+Tekura can be played as a brute force pummeler with high strength. The downside is that maintaining a mindlock can be miserable depending on the artifact configuration.
+-------------------------------------------------------------------------------
+Solution #1:
+add a tekura-only ability to telepathy that works like a toggle. When activated, mind crush does significantly less damage and each tekura combo that lands means you auto-pass the next mindlock check.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This is an interesting idea. I'm not sure if we'll go with reduced mind crush damage or similar, a kick (probably not a punch due to opportunity costs) that makes you pass the next mindlock 'tick' is most likely what we'll go with. But yes, we'll put something in tekura for this
+-------------------------------------------------------------------------------

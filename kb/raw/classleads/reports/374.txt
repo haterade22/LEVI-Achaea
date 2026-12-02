@@ -1,0 +1,14 @@
+# classlead show 374  (2026-12-02T18:12:40Z)
+Report #374
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Occultism      Ability     : Regress
+-------------------------------------------------------------------------------
+Problem:
+This is a two-part problem. One, the momentum enlighten route relies on sticking whisperingmadness on the target to be effective, but lacks a way to to punish or fork when a target prioritizes curing it. This makes the momentum route too easily countered with a single priority swap. Two, the alternative to the traditional enlighten route is throw weapon + command entity to secure a focus lock, which is both amoral and thematically poor. Handaxes are silly things.
+-------------------------------------------------------------------------------
+Solution #1:
+Add paralysis and entangled alongside prone to the afflictions that allow regress to give anorexia. Additionally, remove the ability to combo throw weapon with command entity. These will give a possible focus lock fork when someone prioritizes whisperingmadness while moving us away from handaxe techniques.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

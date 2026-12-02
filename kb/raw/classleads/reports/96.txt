@@ -1,0 +1,19 @@
+# classlead show 96  (2026-12-02T18:09:36Z)
+Report #96
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Crystalism     Ability     : Stridulation
+-------------------------------------------------------------------------------
+Problem:
+shieldspam is back to beating down magi. Given magi need to be able to operate within a specific 'window' of power, touching shield trades 2-4 seconds for 6+ seconds of ramp-up time on the magi's behalf.
+-------------------------------------------------------------------------------
+Solution #1:
+add in 'meteor' spell. This would be a timed meteor that lands and, if a shield is present, breaks it and does an extra effect. For instance, CAST METEOR TARGET 4 ICE would send an ice meteor down that shatters a shield and gives 1 level of caloric if the shield is present. Otherwise it fizzles and nothing happens.
+Solution #2:
+revert the stridulation change, forcing shield to be employed more strategically
+Solution #3:
+have stridulation destabilize give the old stridulation affliction so there's a window created for no 'shield spam'
+-------------------------------------------------------------------------------
+Decision:
+Meteors, my secret weakness. Solution 1
+-------------------------------------------------------------------------------

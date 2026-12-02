@@ -1,0 +1,16 @@
+# classlead show 384  (2026-12-02T18:12:46Z)
+Report #384
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Artificing     Ability     : Treaties
+-------------------------------------------------------------------------------
+Problem:
+I think Magi might have quite possibly the worst entity-creation system, whilst also probably having the least rewarding one. It shares a 'pacting' system with Occultists, while having simultaneously a much more expensive version, that also lasts a shorter amount of time (in most cases). It also shares a "two at a time" system with Sentinel, while also having significantly less benefit - and Sentinels can also change at will, for literally zero cost. It also can't even use the basic TREATY syntax without being in a workshop, including TREATY LIST to simply check what treaties they currently have.
+-------------------------------------------------------------------------------
+Solution #1:
+The 'treaty' syntax should be usable everywhere. I'm not including this in every solution, but it should still be in every solution... The actual solution should be to remove the commodity cost, it's bad enough we have to traipse to the workshop to renew them every IG year. Maybe have an optional cost for a longer treaty duration, similar to how Occultists can offer more in their pacting for greater benefit.
+Solution #2:
+Increase how many elementals Magi can have active at once. Considering none of them- barring Stoneback- are incredibly impactful, being able to have one or two more active at a time isn't a huge deal.
+Solution #3:
+Buff the sorcerer's notebook to make treaties free and/or summon an extra elemental.
+-------------------------------------------------------------------------------

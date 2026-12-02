@@ -1,0 +1,15 @@
+# classlead show 355  (2026-12-02T18:12:27Z)
+Report #355
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Crystalism     Ability     : Detune
+-------------------------------------------------------------------------------
+Problem:
+Detune, while a excellent new feature, has a very glaring problem: It absolutely ruins the entire vibe stack of the Magi unless they spin a new set and allow the old one to expire. Even after spinning a new set, the Magi needs to wait the entire time for the Detuned set to expire, of focusing vibes will bring the detuned set. I can appreciate the need for allowing magi v. magi fights to happen with this mechanic, however there do need to be some limitations.
+-------------------------------------------------------------------------------
+Solution #1:
+Put Detune on a timer. 5 minutes is long enough to allow for a prolonged fight. Also alert any magi in the room that Detune expires so that they can reapply it if they wish.
+Solution #2:
+Allow VIBES FOCUS to bring the fresh stack of vibes, not the detuned ones. I have no idea if this is mechanically possible, but let's see.
+Solution #3:
+-------------------------------------------------------------------------------

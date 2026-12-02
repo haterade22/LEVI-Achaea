@@ -1,0 +1,19 @@
+# classlead show 271  (2026-12-02T18:11:32Z)
+Report #271
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Woe            Ability     : Savant
+-------------------------------------------------------------------------------
+Problem:
+Woes group vengeance defence fires on every instance of a death, seemingly indefinitely (starbursts and true). On top of stacking with guise on true a death, this all seems quite excessive.
+-------------------------------------------------------------------------------
+Solution #1:
+Make it only fire on true death.
+Solution #2:
+Remove the defense when vengeance is triggered
+Solution #3:
+Something that isn't a toggled vengeance, it is a powerful ability and should require some foresight
+-------------------------------------------------------------------------------
+Decision:
+See classlead 124
+-------------------------------------------------------------------------------

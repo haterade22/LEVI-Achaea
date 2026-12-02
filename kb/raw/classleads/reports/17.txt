@@ -1,0 +1,19 @@
+# classlead show 17  (2026-12-02T18:08:44Z)
+Report #17
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Subterfuge     Ability     : Lightwall
+-------------------------------------------------------------------------------
+Problem:
+Lightwall has a long balance cost and doesn't make much of a difference in 99% of fights.
+-------------------------------------------------------------------------------
+Solution #1:
+Make lightwall apply darkshade to enemies (or non-allies) in the room every X seconds.
+Solution #2:
+Reduce lightwall balance cost drastically.
+Solution #3:
+Speed up darkshade kills under lightwall.
+-------------------------------------------------------------------------------
+Decision:
+The lightwall is comboable with pinshot or similar so it isn't an entirely net zero action in terms of downtime. I'm fairly happy with where darkshade is sitting in the overall power scheme for serpent, its mostly a tertiary threat rather than a primary one and I think that is generally fine
+-------------------------------------------------------------------------------

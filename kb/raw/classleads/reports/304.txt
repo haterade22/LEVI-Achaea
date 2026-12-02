@@ -1,0 +1,17 @@
+# classlead show 304  (2026-12-02T18:11:54Z)
+Report #304
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Occultism      Ability     : Warp
+-------------------------------------------------------------------------------
+Problem:
+PVE Quality of life. Warp and Staffcast had the same equilibrium cost and equivalent PVE damage prior to the magi rework. Magi bashing received a dramatic QoL increase after receiving the rapidity skill in the rework. Without damage carry over the slower heavy hitting classes both do not feel as good and due to the lack of responsiveness are mechanically less safe than the rapid hitting classes; even with damage carry over and completely equal DPS the responsiveness and QoL of the faster classes would always win out.
+-------------------------------------------------------------------------------
+Solution #1:
+Add another karmic stone skill (like simulacrum and heartstone). Spending karma would create a stone that provided the rapidity effect to warp when in the inventory for X number of casts. This provides another use of karma for occultists and would allow occultists a way to choose when to have and not have the effect present by the presence of the stone. The half damage double speed would maintain equivalent dps for the class while providing the substantial QoL of a faster attack.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not necessarily against bashing tweaks for classes that feel slow, but I don't particularly want to copy the magi approach
+-------------------------------------------------------------------------------

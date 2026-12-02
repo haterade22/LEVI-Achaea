@@ -1,0 +1,14 @@
+# classlead show 375  (2026-12-02T18:12:40Z)
+Report #375
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Terminus       Ability     : Diversify
+-------------------------------------------------------------------------------
+Problem:
+Researching is tedious work and can be prone to errors if the depthswalker is distracted, wasting a purge in the process and being forced to wait for it to cool down. This classlead aims to streamline the transition between Terminus builds.
+-------------------------------------------------------------------------------
+Solution #1:
+Additional commands that can only be done in the crystallized memory: RESEARCH RECORD <name> - saves a current Terminus build for later recall. RESEARCH RECORD LIST shows the listed builds currently saved by the depthswalker(have it be limited to 3 or 4 builds, with the possibility of expanding through an artefact/credit expenditure). RESEARCH RECALL <name> to learn a saved Terminus build with the following limitations: all of their research trees must be at 0 prior to this(basically after a terminus purge), eq/bal cost is still equal to the cumulative time required to spend the research points in that build.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

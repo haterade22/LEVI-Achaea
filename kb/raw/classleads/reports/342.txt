@@ -1,0 +1,19 @@
+# classlead show 342  (2026-12-02T18:12:19Z)
+Report #342
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Pranks         Ability     : Suicidemice
+-------------------------------------------------------------------------------
+Problem:
+Suiidemice are clunky to use. They require generosity to drop, they can be crit, and you have to track their mouse ID to make sure you use the correct bomb type. There is already a classlead addressing the inline issue which fixes the bomb type tracking. This one is to shine light on the awkwardness of using them in practice. Specifically the fact they can be so easily killed and are easily split up from the jester.
+-------------------------------------------------------------------------------
+Solution #1:
+Make it so mice can be dropped without dropping selfishness.
+Solution #2:
+Give a mouse summon ability similar to other classes with ents. This could have some neat flavor of mice hopping out of your pockets and sleeves and gathering at your feet or something else goofy. More of a summon usable with selfishness up.
+Solution #3:
+Allow them to be ordered from the jester's inventory. This would be blocked by disloyalty. This allows those who like to interact with their mice the ability for RP purposes the ability to drop them and do so whie removing mechanical clunkiness.
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

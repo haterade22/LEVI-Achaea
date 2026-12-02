@@ -1,0 +1,14 @@
+# classlead show 361  (2026-12-02T18:12:31Z)
+Report #361
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       :                Ability     : Impale
+-------------------------------------------------------------------------------
+Problem:
+Impale is an enormously hindering affliction that leaves the target fully helpless. It ticks a lot of damage on top of this and the barrier to giving the affliction is negligible in teams. This leads to scenarios where a dedicated impaler can lock down a single target with little to no counter play.
+-------------------------------------------------------------------------------
+Solution #1:
+Require a damaged leg and prone in order to be impaled. This preserves 1v1 outside of edge cases like paralysis/knees spam into impale for Blademaster. This is less impactful now with how impaleslash works and only serves as an annoying mechanic anyways.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

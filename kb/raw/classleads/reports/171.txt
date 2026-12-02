@@ -1,0 +1,17 @@
+# classlead show 171  (2026-12-02T18:10:26Z)
+Report #171
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : TwoArts        Ability     : Drawslash
+-------------------------------------------------------------------------------
+Problem:
+Compassslash and drawslash are bugged and still scaling with maximum health as of this classlead.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the bonus scaling limb damage.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This shouldn't be the case, I shall investigate
+-------------------------------------------------------------------------------

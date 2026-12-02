@@ -1,0 +1,19 @@
+# classlead show 52  (2026-12-02T18:09:08Z)
+Report #52
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Oppression     Ability     : Agony
+-------------------------------------------------------------------------------
+Problem:
+Agony is the only passive cure in the game with two blockers: paralysis AND voyria. It requires you to hit in order to proc it, and it has a relatively high requirement on top of this (target must have the healthleech affliction). While infernal has options to make sure healthleech sticks in an emergency situation, it still can't trigger in the same regular way that other similar passive cures can, and it can be blocked very reliably through normal lock functions, leaving infernals uniquely vulnerable where no other warrior class is.
+-------------------------------------------------------------------------------
+Solution #1:
+Make Agony count as an 'active' cure instead of a passive, catching any random aff, not only voyria. This is a soft solution that only applies at the higher end of gameplay.
+Solution #2:
+Make single-cure agony proc when healthleech does, with the cooldown timer of course, similarly to how a Paladin's passive cure procs when burning happens.
+Solution #3:
+Implement some sort of kelp-based blocking affliction to healthleech on kelp that is always cured before healthleech is, allowing it to be more sticky when the pressure ramps up.
+-------------------------------------------------------------------------------
+Decision:
+Solution 2. I don't want to move this to an active due to other implications (generosity for example). Note for the people in the comments, its already a twelve second cooldown, not ten. We'll update the abfile to be correct
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 152  (2026-12-02T18:10:13Z)
+Report #152
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Groves         Ability     : Vivification
+-------------------------------------------------------------------------------
+Problem:
+Vivification currently does not show the name of the culprit, and the green shoots are the only sign that someone vivified the area. However, extermination always shows the name of the guilty party. This makes it difficult when people are not awake in Mhaldor to determine who vivified a room on the Isle, allowing many forestal rogues to get away with unnecessary greenification.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow SURVEY to show the name of the person responsible for vivifying a particular room.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Probably in a factional Mhaldor skill rather than on survey
+-------------------------------------------------------------------------------

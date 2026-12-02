@@ -1,0 +1,17 @@
+# classlead show 79  (2026-12-02T18:09:25Z)
+Report #79
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Psionics       Ability     : Expunge
+-------------------------------------------------------------------------------
+Problem:
+Expunge makes Psion entirely immune to Telepathy Scythe
+-------------------------------------------------------------------------------
+Solution #1:
+Make expunge blocked by mangledhead, This limits the block to just the Scythe kill, while also fitting the theme of Psion.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Fine with solution 1
+-------------------------------------------------------------------------------

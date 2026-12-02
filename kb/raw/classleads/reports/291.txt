@@ -1,0 +1,18 @@
+# classlead show 291  (2026-12-02T18:11:45Z)
+Report #291
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Litany tumble/leap <dir> is one of the more effective ways to pick off onesies and twosies from an entrenched group, with very limited counterplay beyond "spam Severian cards or Gaiartha", "hope blissful ignorance procs", or "somehow kill the depthswalker through walls and timewell". Offering the steelmind defense without the mutual ally requirement -or- the long voice balance on Gaiartha would work to discourage Litany spam and encourage groups to just go murder each other.
+-------------------------------------------------------------------------------
+Solution #1:
+New ability: Resolution. When a broken Khalas retreated to the aid of His former student, Han-Silnar, the Aldar was unmoved and resolved to do that which must be done--and face the consequences at the hands of his jailer, the Jade Empress. Upon finishing the recital, all Cyrenians in the location gain the steelmind defense.
+Solution #2:
+Same as above but pick a different flavour. I'm trying to make things easier. >.<
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm fine with this on a factional, and the flavour is good here
+-------------------------------------------------------------------------------

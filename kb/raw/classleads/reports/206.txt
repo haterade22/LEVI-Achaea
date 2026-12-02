@@ -1,0 +1,19 @@
+# classlead show 206  (2026-12-02T18:10:49Z)
+Report #206
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Pranks         Ability     : Suicidemice
+-------------------------------------------------------------------------------
+Problem:
+Suicide Mice can take a long time to catch and often fail with no real understanding or messaging as to why. Given that they also used up during Arena fights, it can be frustrating to spend time catching even when in Arena situations.
+-------------------------------------------------------------------------------
+Solution #1:
+Make Mice 100 percent catch at a low balance cost, say 1.5 - 2 seconds, but lenghten the time taken to Educate.
+Solution #2:
+Make Mice a 100% catch at Trans Pranks, including if a mouse has already been caught in the room. Keep everything else the same.
+Solution #3:
+Let us form an undeground alliance with the City Ratman and buy mice from them for a small gold cost, almost like Props, with the Artefact allowing for free mice. CIJ can buy from Quackers, or Cootle, I never trusted that guy...
+-------------------------------------------------------------------------------
+Decision:
+No general promises here, but I will look into this ancient system and see what reasonable improvements we can make without making them trivial (since they are very strong)
+-------------------------------------------------------------------------------

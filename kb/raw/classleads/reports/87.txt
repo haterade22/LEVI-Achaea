@@ -1,0 +1,18 @@
+# classlead show 87  (2026-12-02T18:09:31Z)
+Report #87
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Chivalry       Ability     : Dragonslayer
+-------------------------------------------------------------------------------
+Problem:
+Knights are tasked to slay dragons, and the Northern continent is teeming with them!
+-------------------------------------------------------------------------------
+Solution #1:
+DRAGONSLAYER: a passive ability that allows a Knight, when slaying an adventurer dragon, to take a fang, a claw, or some other draconic trophy. This trophy can be used to complete certain dragon-slaying quests.
+Solution #2:
+As #1, but an active ability used on a dragon corpse.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Details pending, but this is fun
+-------------------------------------------------------------------------------

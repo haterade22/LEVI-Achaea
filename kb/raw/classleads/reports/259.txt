@@ -1,0 +1,17 @@
+# classlead show 259  (2026-12-02T18:11:24Z)
+Report #259
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Survival       Ability     : Dousing
+-------------------------------------------------------------------------------
+Problem:
+Firewalls can be used in group combat to make bombs reflect onto the room from which they are thrown. However, you can be sure to never throw a bomb into a firewall by always prepending "douse room" to your bomb throw. If there is no fire or wall, douse room takes no balance.
+-------------------------------------------------------------------------------
+Solution #1:
+Make "douse room" take balance, even if there is nothing to douse.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1 with a couple of caveats
+-------------------------------------------------------------------------------

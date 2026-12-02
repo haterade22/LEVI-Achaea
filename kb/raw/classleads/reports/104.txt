@@ -1,0 +1,17 @@
+# classlead show 104  (2026-12-02T18:09:42Z)
+Report #104
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Reclamation    Ability     : Reclaim
+-------------------------------------------------------------------------------
+Problem:
+Reclaim is miserable to fight with and against. Needing to fight someone on vines forces the druid to play around a very specific 'prep the whole world' mindset, and the kill (by necessity) being faster than restoration means that the counterplay involves pre-restore which it has been suggested is not desirable.
+-------------------------------------------------------------------------------
+Solution #1:
+reclamation is no longer tied to a reclaimed room. It is also a short channel, which gives a window for tumbling akin to most limb damage executes. If it lands successfully, the room becomes reclaimed as vines spill from the corpse.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Some discussions ongoing in regards to this
+-------------------------------------------------------------------------------

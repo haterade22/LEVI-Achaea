@@ -1,0 +1,19 @@
+# classlead show 220  (2026-12-02T18:10:58Z)
+Report #220
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Elementalism   Ability     : Emanation
+-------------------------------------------------------------------------------
+Problem:
+Emanation air gives dizziness, which is thematic, but also problematic: Magi already afflicts dizziness passively and even worse, it does so hidden, meaning that emanation air sometimes loses half of its power, and in the process reveals a hidden affliction.
+-------------------------------------------------------------------------------
+Solution #1:
+change dizziness to vertigo.
+Solution #2:
+change dizziness to epilepsy.
+Solution #3:
+Change dizziness to asthma or stupidity.
+-------------------------------------------------------------------------------
+Decision:
+Approved for discussion. I'm not strictly convinced adding another mental here that can overlap with the passive is a good idea since that part of the kit already pressures very well, though appreciate it feels bad if a big part of the emanate hit is wasted. My inclination would be something smart (so if dizzy does something else), so the passive tick can be wasted but the emanate never will be. We'll talk about it.
+-------------------------------------------------------------------------------

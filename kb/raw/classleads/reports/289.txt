@@ -1,0 +1,18 @@
+# classlead show 289  (2026-12-02T18:11:44Z)
+Report #289
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Chivalry       Ability     : Hunting/coursing
+-------------------------------------------------------------------------------
+Problem:
+Chivalry as a skillset is mostly about RP flavour, to that end, I propose the ability for members of the Knights guild who have a warrior class be able to send their hounds, falcons, eagles, or hyenas out after small game in competition with each other.
+-------------------------------------------------------------------------------
+Solution #1:
+Have the success be a random chance, with weighted modifiers for rank within the guild, maybe with a consideration of the animals stats
+Solution #2:
+If it sounds fun enough, give it to everyone with a mini-pet, with a skill in chivalry  that gives a slight boost to the chance for Knights guild members, and possibly Sentinels too
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Approved for discussion with knight guild oversight to judge whether its a good fit
+-------------------------------------------------------------------------------

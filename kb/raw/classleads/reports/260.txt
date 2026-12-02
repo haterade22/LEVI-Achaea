@@ -1,0 +1,17 @@
+# classlead show 260  (2026-12-02T18:11:25Z)
+Report #260
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : Assault
+-------------------------------------------------------------------------------
+Problem:
+Assault torso kills low armor classes (pariah, bard) with full defensive artefacts on a dry two leg break (see numerous logs in ACC channel). Guaranteed kills that take less than 20 seconds to prep shouldn't exist.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce DWB damage against low armor. Assault torso currently does not scale with torso damage. Dry assault torso damage should be halved, and increased to current levels only when torso damage is present.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll rework assault torso to scale with trauma and possibly cracked ribs
+-------------------------------------------------------------------------------

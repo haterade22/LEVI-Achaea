@@ -1,0 +1,18 @@
+# classlead show 21  (2026-12-02T18:08:47Z)
+Report #21
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Tailoring      Ability     : Mend
+-------------------------------------------------------------------------------
+Problem:
+Tailoring is an unique tradeskill wherein we get to sew clothes for people to wear, but there is no way to extend the lives of these clothes. Whereas other design tradeskills have a way to extend the life of the product, clothes just decay. It would be nice to be able to extend the life of something when we notice it's about to decay, especially if we can't go shopping right away, and it allows tailors to also offer a mending service.
+-------------------------------------------------------------------------------
+Solution #1:
+A new command called MEND which allows tailors to extend the life of a clothing item to its maximum life, depending on the tailor's skill. As a tailor with a trans'd skill, I am able to sew clothes that last for about 95 months. So if I mend an article of clothing that has two months left before it decays, I should be able to extend its life again by 95 months.
+Solution #2:
+The same as solution 1, but mending uses a needle and a spool of thread, which could be available either as a tradeskill artefact, or an ordinary non-artefact version sold in the tailoring annex in the Delos crafting HQ, or both.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not exactly the solution as presented, but we will do some form of solution 1 with diminishing returns on subsequent mends.
+-------------------------------------------------------------------------------

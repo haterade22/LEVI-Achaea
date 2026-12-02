@@ -1,0 +1,19 @@
+# classlead show 68  (2026-12-02T18:09:18Z)
+Report #68
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Artificing     Ability     : Staff
+-------------------------------------------------------------------------------
+Problem:
+Creating a staff (previously an instantaneous action) is now a very long channelled action that depletes your mana at the start. I cannot tell you the number of times I have wasted my commodities because I forgot to pause curing and something disrupts the process, destroying the commodities. Making a new staff is such an infrequent activity that every time I come around to doing it, I forget again, and the cycle of frustration continues.
+-------------------------------------------------------------------------------
+Solution #1:
+Just return the comms to us if the construction process is disrupted.
+Solution #2:
+Deduct the mage's mana at the END of the crafting process, which will probably mitigate most 'oops I sipped' accidents.
+Solution #3:
+Require confirmation to proceed with the construction of a new staff, with a warning like 'this is a long process that will require your absolute concentration', or at least something to subtly remind us to disable curing.
+-------------------------------------------------------------------------------
+Decision:
+Will be addressed via classlead 165
+-------------------------------------------------------------------------------

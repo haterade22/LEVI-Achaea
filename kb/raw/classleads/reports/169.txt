@@ -1,0 +1,19 @@
+# classlead show 169  (2026-12-02T18:10:25Z)
+Report #169
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Excision       Ability     : Bladefire
+-------------------------------------------------------------------------------
+Problem:
+Secondary skills like Excision or Anathema give benefits that are more useful to certain specs than others. This isn't necessarily a bad thing, but Two-handed Paladin suffers immensely from a kit that just doesn't help it. The damage from Excision relies on sticking afflictions. To stick afflictions, two-handed needs to stick fractures. To stick fractures, two-handed needs damage. To get any real damage from Excision, the paladin needs to get ahead of herb balance, stick pyre, stick tenderskin, wait four seconds for wrath balance, then give bladefire with tenderskin. Unfortunately, tenderskin is the only lobelia aff in two-handed paladin's kit, and there is no real threat to punish prioritizing it. Darkshade is an option, but unlike what the AB files claim there is no benefit to paladin darkshade over standard venom darkshade. It also has no effect unless the target is outside in daylight. To make things worse, the slow speed of each attack makes any damnation route impossible. The only real benefits are a tertiary rebounding strip and vitality, both of which are good but not nearly enough to justify playing the spec over another.
+-------------------------------------------------------------------------------
+Solution #1:
+Change bladefire for 2H weapons to deliver two stacks of burning per hit. Two handed, two burning. This could open up some kind of brain route for two-handed paladin after a mangle, or at the very least add more damage if tenderskin sticks.
+Solution #2:
+Make 2H paladin specifically always have bladefire active. Right now two-handed paladin damage isn't active until around 12 seconds into a fight, assuming the opponent hasn't cured tenderskin between two-handed's significantly long balance costs. This would almost guarantee at least one tick of salve application under tenderskin, barring the opponent just not applying with tenderskin, which the paladin cannot punish.
+Solution #3:
+Make paladin's rebounding strip also strip shield if used on a target with enough skull fractures. This would open up a potent brain option for paladin, further incentivized by its access to tertiary darkshade to potentially help bury nausea.
+-------------------------------------------------------------------------------
+Decision:
+Not these solutions, but I have some vague ideas to make the giant flaming sword the archetype it was always meant to be
+-------------------------------------------------------------------------------

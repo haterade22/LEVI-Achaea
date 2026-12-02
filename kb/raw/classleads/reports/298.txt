@@ -1,0 +1,19 @@
+# classlead show 298  (2026-12-02T18:11:50Z)
+Report #298
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Shadowmancy    Ability     : Strike
+-------------------------------------------------------------------------------
+Problem:
+Repeated shielding is a pretty significant problem for depthswalkers, especially when used by prep classes to slow-prep the depthswalker. It slows down both aff and damage progress, even using it twice is largely enough to slow down and get away from the kill condition, especially if the depthswalker has used some of their scarce age resource to give timeloop. The current solution to this, to lower the time until the next shadow attune aff is given passively, is not sufficient to overcome the strength of this defense.
+-------------------------------------------------------------------------------
+Solution #1:
+Strike should apply an envenomed aff, like a serpent's flay, so the Depthswalker losees some but not all of their momentum when the opponent shields.
+Solution #2:
+Strike should do some damage and mana damage when it destroys the shield to advance progress towards Depthswalker's damage and mana kills
+Solution #3:
+When the depthswalker has used strike against one defender's shield defence repeatedly in a short span of time, e.g., 2 or 3 in 10 seconds, the balance time of strike should be lowered for the next 10-15 seconds against that same victim.
+-------------------------------------------------------------------------------
+Decision:
+Strike has been sped up as much as is reasonably possible at this point. I'm generally fine with shields overall potency into dw, though think there's some merrit in having a 'bankable' shield strip for people who are just holding it down. Consequently, not what you asked for: but tuad will now strip shields if one is present. Previously it just did no damage in this case, so its a minor buff in general outside of this use case as well
+-------------------------------------------------------------------------------

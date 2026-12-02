@@ -1,0 +1,17 @@
+# classlead show 123  (2026-12-02T18:09:54Z)
+Report #123
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Kaido          Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Both variants of monk could use a way to give a very short salve knock at a high cost to help secure some of their endgame.
+-------------------------------------------------------------------------------
+Solution #1:
+Kaido knock, this would be an EQ costing ability able to be used off balance. EQ spent TBD, would also use a massive amount of kai, looking at not being able to do it more than once within a long duration, but it would make the target unable to use salves for a very short duration something like 1-1.5s.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+As a general rule I am against herb and salve balance knocks, they've universally proved problematic. I think we can tighten up these executions without resorting to that
+-------------------------------------------------------------------------------

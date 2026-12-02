@@ -1,0 +1,18 @@
+# classlead show 194  (2026-12-02T18:10:41Z)
+Report #194
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Aeonics        Ability     : Aeon
+-------------------------------------------------------------------------------
+Problem:
+Aeon-triggered-on-starburst is an effortless way to secure kills in groups. Because the aeon affliction is so debilitating and the base defense--even if sipped immediately on burst--takes seconds to reapply, having a Depthswalker set up for this in a group means there is almost no way of escaping once someone bursts once.
+-------------------------------------------------------------------------------
+Solution #1:
+Provide a small grace period of a few seconds upon starburst that prevents the aeon affliction being applied.
+Solution #2:
+Make speed come up immediately if and only if speed has not been previously removed.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't really like cooldowns on burst for this because it is also bad for the attacker if they waste their attack because the person happens to keel over right before the command goes through. I think we'll make speed a defence that persists through starburst - this will still in theory allow for aeon on burst, but it won't enable aeon without prior setup on burst, which is a reasonable compromise
+-------------------------------------------------------------------------------

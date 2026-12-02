@@ -1,0 +1,19 @@
+# classlead show 257  (2026-12-02T18:11:23Z)
+Report #257
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Physiology     Ability     : Arms
+-------------------------------------------------------------------------------
+Problem:
+When alchemist is given disloyalty, their homunculus will start hitting them. This is basically a death warrant for the alchemist, who heavily relies on the homunculus for their offense to function in a fight. Not only that, but the homunculus effects on the alchemist can be devastating.
+-------------------------------------------------------------------------------
+Solution #1:
+When the alchemist has disloyalty, this should stop the alchemist from giving additional orders to the homunculus, such as shriek, corrupt, pacify, etc., but the homunculus should not attack the alchemist.
+Solution #2:
+When the alchemist has disloyalty, this should in effect stop the homunculus from attacking anyone or receiving further orders.
+Solution #3:
+Alchemists should be immune to homunculus attacks/effects. Possibly just their own.
+-------------------------------------------------------------------------------
+Decision:
+This is by design - disloyalty is rough on classes that have powerful class loyals
+-------------------------------------------------------------------------------

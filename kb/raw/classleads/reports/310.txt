@@ -1,0 +1,19 @@
+# classlead show 310  (2026-12-02T18:11:58Z)
+Report #310
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Vision         Ability     : Who
+-------------------------------------------------------------------------------
+Problem:
+You can use the WHO <dir> command to see past walls, into fog with no respect for the aggression-based squint cooldown. I see no reason why this should exist in its current form.
+-------------------------------------------------------------------------------
+Solution #1:
+Delete who <dir>.
+Solution #2:
+Make WHO <dir> only work when not under any aggression cooldown.
+Solution #3:
+Put who <dir> and squint on the same cooldown and only allow them to work in the same direction when on cooldown. And also fix it not respecting fog/walls.
+-------------------------------------------------------------------------------
+Decision:
+Solution 3
+-------------------------------------------------------------------------------

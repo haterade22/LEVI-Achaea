@@ -1,0 +1,16 @@
+# classlead show 351  (2026-12-02T18:12:24Z)
+Report #351
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Woe            Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Bard continues to have limited group utility, and Woe's apparent intended design of "Sacrifice Cyrenian lives to turn the tide of a group fight" and flavor of Pazuzu means we should look into more means of betrayal and treachery for group disruption.
+-------------------------------------------------------------------------------
+Solution #1:
+New ability in Woe: Perfidy. By turning the Divine against one another, Pazuzu's Triumverate threatened the whole of Creation. Mechanically. this tale would make any active shrine power hit *all* adventurers in range of that shrine. This would synergise with Savant giving all Cyrenians the vengeance defense to make worldburning Cyrene a dicey yet hilarious proposition.
+Solution #2:
+Same ability, just make it a full Trointeth clone minus the variable radius, thus giving a reason for Cyrenian bards to show up to a fight.
+Solution #3:
+Give this ability to Sagas instead of Woe, because it's funny that Sagas gets the better versions of shared skills.
+-------------------------------------------------------------------------------

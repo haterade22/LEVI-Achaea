@@ -1,0 +1,14 @@
+# classlead show 348  (2026-12-02T18:12:23Z)
+Report #348
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Striking       Ability     : Deathstrike
+-------------------------------------------------------------------------------
+Problem:
+Since the change to hypochondria's cure going from kelp to lobelia and removal of addiction from its list of afflictions, blademaster's ability to riftlock and punish players who hold arms restoration against blademaster's break was severly nerfed. This classlead aims to provide a way for blademasters to punish players who hold arm restoration.
+-------------------------------------------------------------------------------
+Solution #1:
+Make the deathstrike channeled ability shortened by the amount of damaged arms a player has. For each damaged arm, deathstrike's channel time is reduced by 3 seconds. This way, a blademaster can properly punish a player for holding arms or applying restoration to legs when arms are broken.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

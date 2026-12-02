@@ -1,0 +1,16 @@
+# classlead show 376  (2026-12-02T18:12:41Z)
+Report #376
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Aeonics        Ability     : Loop
+-------------------------------------------------------------------------------
+Problem:
+Currently, a boosted loop is a big part of the puzzle for getting ahead enough to push Depthswalker offense. A boosted loop costs 350 and even on a 17+ Dex DW represents a significant usage of resources. Right now, a boosted loop can miss and the age is burned, causing a large issue with the DW offense advancing. If you've used age for anything else, it means you've given up on Loop until you decay below the formula line. It also doesn't stay boosted for the next hit, the age is simply burned on a clumsiness miss.
+-------------------------------------------------------------------------------
+Solution #1:
+Boosted Loops can't miss. You can't spam this due to the cost, setups that you'd boost into for a capstone or something else are preserved.
+Solution #2:
+Boosted Loops don't pull the age unless the hit connects. So you lose the current setup most likely that you'd want to boost into, but the follow-up hits can be reconfigured without losing the age.
+Solution #3:
+Boosted Loops stay on the scythe and supports a new instill next swing. Least preferable option, but still gives you a boosted loop for your age on the next hit guaranteed by the existing clumsiness mitigation. You've likely lost whatever setup you were shooting for, but this could let you move to a instill ladder most preferable and still gives you the opportunity to get something for the age spent.
+-------------------------------------------------------------------------------

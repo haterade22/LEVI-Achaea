@@ -1,0 +1,17 @@
+# classlead show 149  (2026-12-02T18:10:11Z)
+Report #149
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : TwoArts        Ability     : Brokenstar
+-------------------------------------------------------------------------------
+Problem:
+With the new impaleslash, the primary method of brokenstarring is too slow to be reliably performed in any stance with lower level bands. Sometimes it is possible, but only because serverside curing has a variable artificial delay that sometimes is long enough to allow for the second impale required to generate enough bleeding.
+-------------------------------------------------------------------------------
+Solution #1:
+Standardize the speed of all blademaster bands to match the current level 3 for blademaster. If the serverside curing delay is lowered (Which it probably should be for other reasons), blademaster will not have a functional kill path. This would have the side benefit of increasing the viability of other blademaster routes for lower artifacted players, in line with modern class weapon design philosophy.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Probably not standardisation of speed, but we'll look into making unartefacted consistently viable
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 320  (2026-12-02T18:12:04Z)
+Report #320
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Sculpting      Ability     : Magnetlaunch
+-------------------------------------------------------------------------------
+Problem:
+PASTE has a rather frustrating set of restrictions to use - either be in Titan, which has its own set of restrictions outside of Earth Plane, buy a ring of flying, or be in trees.
+-------------------------------------------------------------------------------
+Solution #1:
+Have an earth-themed HIGH LEAP ability, MAGNETLAUNCH, to set up the temporary flight needed to perform a regular PASTE.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Tentatively approved pending some review
+-------------------------------------------------------------------------------

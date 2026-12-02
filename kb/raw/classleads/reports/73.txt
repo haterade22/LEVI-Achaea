@@ -1,0 +1,18 @@
+# classlead show 73  (2026-12-02T18:09:21Z)
+Report #73
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       :                Ability     : Curing
+-------------------------------------------------------------------------------
+Problem:
+You can't use curing predict while stunned
+-------------------------------------------------------------------------------
+Solution #1:
+allow us to use curing commands at any time regardless of affliction state
+Solution #2:
+pls
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+It should definitely be possible while stunned, solution 1
+-------------------------------------------------------------------------------

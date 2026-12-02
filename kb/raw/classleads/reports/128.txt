@@ -1,0 +1,19 @@
+# classlead show 128  (2026-12-02T18:09:57Z)
+Report #128
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Configuration
+-------------------------------------------------------------------------------
+Problem:
+Managing Configuration is more difficult than it needs to be. The only way to see a weapon's Configuration is to dig that info out of PROBE, which is a wall of text when parsing several weapons.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a Configuration feature (CONFIGURATION LIST, or the like) that lists all weapons with Configurations in your inventory, displaying the weapon ID, primary rune, and Config runes.
+Solution #2:
+Have WEAPONPROBE show current Configuration runes on the probed weapon. (It already shows the primary rune.) It would also improve QoL to have Weaponprobe's output reference the probed weapon ID, making it straightforward to capture the weapon ID, primary rune, and Config runes together with script.
+Solution #3:
+Having both #1 and #2 would be very convenient in different situations.
+-------------------------------------------------------------------------------
+Decision:
+Both solutions 1 and 2
+-------------------------------------------------------------------------------

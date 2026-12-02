@@ -1,0 +1,19 @@
+# classlead show 44  (2026-12-02T18:09:02Z)
+Report #44
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Telepathy      Ability     : All
+-------------------------------------------------------------------------------
+Problem:
+Monk is the only outlier from a time where all abilities were either worldwide range or full cross area. All other examples of this range were changed to either only line of sight, or a 5 room radius. In modern Achaea this range and hinder being used from impossible to access rooms is a problem
+-------------------------------------------------------------------------------
+Solution #1:
+The actual mind lock and a few choice abilities are still full area wide, such as strip, sapience, travel, scan, command, listen, divine in order to still allow telepathy to be useful from a safe distance in a more information gathering, and possibly infiltration aspect. Everything else in telepathy is now limited to a 5 room radius other than blackout which would require adjacent due to its potency, similar to other ranged abilities such as doppleganger and cataclysm.
+Solution #2:
+.
+Solution #3:
+.
+-------------------------------------------------------------------------------
+Decision:
+I'm not strictly against bringing telepathy into line with other ranged abilities, but I will note that I do not believe that other ranged abilities working this way is good justification for doing so. I'm interested in ways we can keep telepathy potent and unique as a ranged tool
+-------------------------------------------------------------------------------

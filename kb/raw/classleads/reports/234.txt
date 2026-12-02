@@ -1,0 +1,19 @@
+# classlead show 234  (2026-12-02T18:11:08Z)
+Report #234
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Groves         Ability     : Lastharvest
+-------------------------------------------------------------------------------
+Problem:
+Lastharvest continues to remain useless, not actually showing who last harvested, and even if it did, that information doesn't mean anything anymore.
+-------------------------------------------------------------------------------
+Solution #1:
+Give lastharvest a new function, like showing how much time has passed since a plant was harvested.
+Solution #2:
+Replace lastharvest with a skill that makes plants immediately grow to the most mature state, but with a long cooldown.
+Solution #3:
+Delete lastharvest.
+-------------------------------------------------------------------------------
+Decision:
+Was going to replace this with a mirage clone, but we're putting that in shaman now so this can just go. Solution 3
+-------------------------------------------------------------------------------

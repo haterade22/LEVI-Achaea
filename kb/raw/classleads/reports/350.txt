@@ -1,0 +1,16 @@
+# classlead show 350  (2026-12-02T18:12:24Z)
+Report #350
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Artificing     Ability     : Ashbeast
+-------------------------------------------------------------------------------
+Problem:
+Ashbeast is the transcendent skill of Artifice, and yet it is one of the most unused, less useful treaties to have (unless you're Wading). Currently, the only thing that it does is allow for Destroy to bypass starburst, which is rather lacklustre for a trans skill. I feel that the Ashbeast can be tweaked to better suit the Magi's toolkit so that it can see use and allow the magi to -want- to use it instead of always opting for Efreeti.
+-------------------------------------------------------------------------------
+Solution #1:
+Decouple the Starburst bypass from Ashbeast. There's no real reason for Destroy not to have it natively aside from giving Ashbeast some vague niche use-case. We're going to give this poor guy some love, so there'll be no need for that.
+Solution #2:
+Allow Ashbeast to do minor damage, unless they are blistered, at which point it afflicts stacking burns (and deals comparable efreeti damage). This will make Ashbeast desirable as a trans skill as it will help with the magi's toolkit, and is a valuable upgrade from Efreeti. If Ashbeast is not allowed to help apply burning stacks, then Efreeti will -always- be the necessary and preferred elemental to have even if it can only apply the initial stack. This gates burn stacks behind blisters (a lv 3 resonance effect), so as to ensure that the magi isn't going crazy right out the gate.
+Solution #3:
+Have ashbeast only afflict burning when a target becomes blistered. Instead of passive effect, ashbeast normalizes the pressure from fire, making level 3 fire resonance always afflict a stack of burning.
+-------------------------------------------------------------------------------

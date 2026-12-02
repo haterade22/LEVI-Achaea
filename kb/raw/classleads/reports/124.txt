@@ -1,0 +1,19 @@
+# classlead show 124  (2026-12-02T18:09:55Z)
+Report #124
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Woe            Ability     : Savant
+-------------------------------------------------------------------------------
+Problem:
+The Cyrenian-wide vengeance granted by the city skill Woe presents a number of problems. First, it cannot be disabled once activated--every Cyrenian remains a source of vengeance regardless of elapsed time, logging out, or number of deaths. Second, while throwing hordes of vengeance bombs is ostensibly useful for a Cyrene who has no shortage of warm bodies, it makes line of sight coordination or careful strategy a liability when each target focused down substantially damages the rest of the room and makes subsequent line of sight engagements that much easier. Finally, permanent vengeance lends itself to suicidal deathball charges, which are not necessarily interesting fights. Adjusting the ability would leave it as a powerful option in a pinch, while allowing Cyrene better coordination opportunities to do something other than deathball.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow the Woe Vengeance defense to fire on every death for one hour after application, but do not allow voluntary relaxing of the defense. One hour is plenty of time for tactical explosions and counterplay.
+Solution #2:
+Make Woe Vengeance not fire on line-of-sight attacks, similar to how Deliverance will not trigger except in the room (or dopplegangers, but that's a specific carve out).
+Solution #3:
+Comedy option: Woe Vengeance no longer hits Cyrenians. C'mon, it'd be funny for like -one- conquest...
+-------------------------------------------------------------------------------
+Decision:
+I'm generally fine with where this sits on the power scale now after the changes to make it expire etc. We can revisit, but I think most likely in line now
+-------------------------------------------------------------------------------

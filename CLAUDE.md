@@ -222,6 +222,7 @@ Read the document of a system before you change that system. The left column kee
 | Subject (old section title) | Read |
 |---|---|
 | The game: afflictions, cures, abilities, timings, logs | `kb/INDEX.md`, then `kb/afflictions/README.md`, `kb/mechanics/foundations.md`; open questions in `kb/CONFLICTS.md` |
+| What the developers plan, and why a class is as it is (classleads): search it before you change an offense or a defence against a class | `kb/classleads/README.md`; `tools/kb_classleads.py find "<skill>"` |
 | A class (Achaea Classes Reference; Serpent Combat System; Infernal DWC Vivisect, Blademaster, Apostate, Runewarden Two Handed, Tekura Monk, Psion Combat System) | `.claude/classes/README.md`, `.claude/classes/<class>.md`, `.claude/classes/lock_types.md`; the game's records in `kb/classes/` |
 | Afflictions, locks, Server-Side Curing (SSC), curingsets, priorities | `.claude/projects/curing/README.md` |
 | Target Affliction Tracking System (V3 Branching Probability Engine) | `.claude/projects/affliction-tracking-v3/README.md` |

@@ -1,0 +1,17 @@
+# classlead show 312  (2026-12-02T18:11:59Z)
+Report #312
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Spiritlore     Ability     : Maligus
+-------------------------------------------------------------------------------
+Problem:
+Shaman has a few methods to build fashions, each on a continuum of tradeoffs. However this continuum is a bit all or nothing if opponent defends with running often, forcing fallback to slow fashion. Tradeoffs to consider: how many fashions can be gained, how much momentum must be committed, risk of getting no fashions if opponent just leaves, and threat the shaman is generating. Slow fashioning is low risk, guaranteed fashions, but rightfully low reward (1-2 fashions) and no threat. Manaleech is high reward, but takes high momentum commitment, and risks getting none if opponent leaves. Third takes fair amount of momentum getting bleed ramped up, have opponent clot, and when their mana is low, gain 1-8 range of fashions. These last 2 suffer from opponent running after fair momentum investment, and punish shaman getting no fashions, forcing fall back to slow fashion.
+-------------------------------------------------------------------------------
+Solution #1:
+Add to how curse invoke soulrend works, where if hemophilia affliction is present, soulrend will always gain at least 1 fashion. This fix does not buff shaman's momentum kills (lock, tzantza) or give them hinder (too strong), and still encourages attempting to use their bleed and momentum mechanics when opponents run often as they can get guaranteed minimum 1 fashion with some soulrend chase or just before opponent runs, rather than forcing fallback to slow fashion.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Went with classlead 113
+-------------------------------------------------------------------------------

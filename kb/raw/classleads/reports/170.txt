@@ -1,0 +1,17 @@
+# classlead show 170  (2026-12-02T18:10:25Z)
+Report #170
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Kaido          Ability     : Kaicripple
+-------------------------------------------------------------------------------
+Problem:
+Skills like enfeeble or crescent were given their own auras that prevent similar skills, or skills that capitalize off of them like vivisect or absolve, for a short duration after use. This was intended to be a safety measure against oppressively strong gank compositions, but currently monk in dragon with a diadem is fast enough to hit its own cripple aura without waiting a few tenths of a second for it to clear.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce the aura on cripple to match the EQ cost of rain/dragon cripple with quick witted and a diadem, somewhere around 2.6 seconds.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll look at the cripple block timer
+-------------------------------------------------------------------------------

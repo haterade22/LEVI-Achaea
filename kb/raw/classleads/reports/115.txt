@@ -1,0 +1,17 @@
+# classlead show 115  (2026-12-02T18:09:49Z)
+Report #115
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       :                Ability     : Telepathy
+-------------------------------------------------------------------------------
+Problem:
+Mind locks break when the target moves to a different area. This is a problem when a monk is engaging 1v1 against an opponent who is sitting on zone bordering rooms to avoid executions involving mind locks such as mind scythe.
+-------------------------------------------------------------------------------
+Solution #1:
+Have mind locks not break when the target moves too a bordering adjacent area if the monk is in a room adjacent to the target. Mind radiance should not complete under these conditions though. This will help allow monks to execute mind scythe but still allow opponents to break mind locks by moving one room further.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This should be viable, so tentatively approved
+-------------------------------------------------------------------------------

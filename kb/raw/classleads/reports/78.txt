@@ -1,0 +1,18 @@
+# classlead show 78  (2026-12-02T18:09:25Z)
+Report #78
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Curingsystem
+-------------------------------------------------------------------------------
+Problem:
+Achaea has done a great job of enabling curing strategies which are not dependant on latency. Tree scenarios and focuswithguilt are good examples of tools which promote an equitable playing field. There is currently a gap where the priority of your next eat must change based on limb status - Unnamable Catastrophe. While prepped but not yet prone/broken, curing that promotes your ability to stand and trade applies. Immediately after the limb breaks start with the ever-present horror4/horror5, a goldenseal priority must apply to the next eat. If the prio swap arrives at the server after you regain herb balance, you eat something other than goldenseal and lose. This same issue arose with the old iteration of damnation, before the introduction of a burning5 requirement (in that case a kelp prio swap on legbreak/prone with head prepped was needed). I humbly submit that widening curing options keeps the design space open for this sort of execute strategy without disadvantaging players with higher ping.
+-------------------------------------------------------------------------------
+Solution #1:
+Add something similar to tree scenarios which enables setting the curing system's prioaff when conditions are met. To avoid players setting up horrible nests of conditionals, a single scenario slot should be all that's needed.
+Solution #2:
+.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not certain what solution we'll settle on to solve this  since efficiency is a core consideration here, but we'll work something out
+-------------------------------------------------------------------------------

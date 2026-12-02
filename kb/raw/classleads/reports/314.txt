@@ -1,0 +1,17 @@
+# classlead show 314  (2026-12-02T18:12:00Z)
+Report #314
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Tarot          Ability     : Universe
+-------------------------------------------------------------------------------
+Problem:
+Universe tarot is an unpreventable escape after a short windup. It makes little sense that there's no way to prevent Universe from going up, as chasing to whatever place the Tarot user touches is often far from ideal. Other IRE games have implemented a solution which I suggest we consider.
+-------------------------------------------------------------------------------
+Solution #1:
+Add the ability to TEAR UP UNIVERSE while the map is unfolding or open, destroying the universe tarot at a non-negligible balance cost.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not sure of a good solution here just yet. It won't be tear map because generally what that turns into is one guy spam flinging and one guy spam tearing and it turning into a terrible stalemate, but something to give a bit better counterplay here would be worthwhile
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 19  (2026-12-02T18:08:46Z)
+Report #19
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Chivalry       Ability     : Lineage
+-------------------------------------------------------------------------------
+Problem:
+Chivalry Lineage is an excellent expression of a long-running tradition of tracing player-to-player interactions across generations. Sadly, centuries of de facto knightly lineages can't be reflected by Lineage, currently. Additionally, for various reasons, some Knights have wound up in Lineages that don't make a lot of logical sense for them, but were demanded by necessity or expediency. It would mean a lot if we could expand Lineage to incorporate these de facto lineages and address these edge cases.
+-------------------------------------------------------------------------------
+Solution #1:
+While keeping Lineage's current functions and workings in place, allow the Knight Arbiter to designate a different adventurer to the "Page of", "Squire of", and "Knighted by" fields of a present Guild member, requiring that present member's assent. This does not allow an Arbiter to re-write history on a whim, but does allow surgical changes to a willing knight character's Lineage to reflect their "true" historical lineage, or address special cases that result in nonsensical lineages.
+Solution #2:
+Same as #1, but limit this power to the Aster Regent position, thus placing it firmly under the Garden's control.
+Solution #3:
+As #1 or #2, but with such changes marked plainly on Lineage's display, (e.g. "Unconfirmed", "Attributed") to signify this was a manual change and the designated player may dispute it, if that is a concern.
+-------------------------------------------------------------------------------
+Decision:
+We will give the guild the ability to update lineages once but then we will take it away. I'm fine with this as a retroactive (make reality fit history), but not for rewriting things down the line
+-------------------------------------------------------------------------------

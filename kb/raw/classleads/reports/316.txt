@@ -1,0 +1,17 @@
+# classlead show 316  (2026-12-02T18:12:02Z)
+Report #316
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : Pantheon
+-------------------------------------------------------------------------------
+Problem:
+The one hour cooldown on Pantheon is overly limiting with how conflicts (quick and sparse) go in present day Achaea. While the ability itself is strong, the 15 minute cooldown it gives to its listeners should be a sufficient delay for the ability itself.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce the cooldown of the Bard playing pantheon to 15 minutes, the same as the cooldown before a listener can be affected by Pantheon.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This is a very powerful ability potentially, so I'm going to say initially we cut it to 30 minutes (so two bards can uptime it). I may lower that further in the future, but my feeling is we should be a bit conservative with this one
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 141  (2026-12-02T18:10:06Z)
+Report #141
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Miscellaneous  Ability     : Spectate
+-------------------------------------------------------------------------------
+Problem:
+When spectating an arena from the right room, you can balancelessly check the afflictions and health of anyone in the arena, but not their mana. This makes it tricky to gauge how a fight is going as a spectator, since mana is a crucial part of certain classes' kills.
+-------------------------------------------------------------------------------
+Solution #1:
+Enable the use of contemplate on adventurers inside an arena from their respective spectator rooms, like assess and diagnose work currently
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I think we'll just show mana on assess when used in this context, to keep it simple in terms of what commands spectators use
+-------------------------------------------------------------------------------

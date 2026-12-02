@@ -1,0 +1,18 @@
+# classlead show 55  (2026-12-02T18:09:10Z)
+Report #55
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Conjuration    Ability     : Firelash
+-------------------------------------------------------------------------------
+Problem:
+Firelash is slower than the problems it solves. This is true for icewalls but it's especially egregious for iced ground. Firelash ground takes 4.25 seconds eq with diadem. Leopard takes 2.3 seconds. Icicle takes 1.4 seconds. Freeze ground takes 3.4 seconds. Given freeze ground can be done before the person is in the room, it should be slower. Right now the person freezing ground will always win AND they start out ahead because they probably froze the ground before you even got into the room. Now you're lashing ground at 4.25 seconds while they wail on you for free.
+-------------------------------------------------------------------------------
+Solution #1:
+Speed up firelash ground to around 3 seconds pre-diadem (2.55 with diadem). Technically icicle is faster than this but it's one use so they'll eventually run out
+Solution #2:
+Additionally speed up firelash wall to 3.5 seconds before diadem. This is the same speed as casting icewall (2.97s after diadem)
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Both solutions 1 and 2
+-------------------------------------------------------------------------------

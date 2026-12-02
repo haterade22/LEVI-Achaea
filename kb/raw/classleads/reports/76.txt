@@ -1,0 +1,18 @@
+# classlead show 76  (2026-12-02T18:09:23Z)
+Report #76
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Tekura         Ability     : Bodyblock
+-------------------------------------------------------------------------------
+Problem:
+Bodyblock doesn't seem to change anything on audit no matter the stance used. There aren't really blocks that 'fire' more often any more, and so it might be a relic of past skills that needs some modernizing?
+-------------------------------------------------------------------------------
+Solution #1:
+Let block chance convert into more/less resists for bodyblock
+Solution #2:
+Change bodyblock to improve the new AVOID mechanic instead, and have it work better/worse based on stance
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Bodyblock isn't a typical resist style skill. It has a skill based roll based on factors (primarily stance), but when it fires it is extremely good (mitigates the entire hit). Evb is much better now post avoidance changes
+-------------------------------------------------------------------------------

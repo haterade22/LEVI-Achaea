@@ -1,0 +1,19 @@
+# classlead show 309  (2026-12-02T18:11:57Z)
+Report #309
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Miscellaneous  Ability     : Worldburn
+-------------------------------------------------------------------------------
+Problem:
+Group fights are often decided by whichever side manages to get a shrine down to either prevent or enact worldburn first. With this ability locked behind having active volunteers to bestow the power upon an active order member, entire engagements can come down to "whose faction's order rep showed up". Additionally, being able to put down a shrine with the bodies from one engagement creates a snowball effect that all but assures that the other side will not be able to come back. While the usual answer is "use trointeth" or "hope for a no shrines modifier", these are not effective solutions especially against an already fully entrenched group.
+-------------------------------------------------------------------------------
+Solution #1:
+A shrine must be active and consecrated for a full day before it can be used to worldburn. While this won't help against a prepared group, it will help alleviate the "quick, drop a shrine so we can worldburn with it" problem.
+Solution #2:
+Worldburn now requires the true death of the beseeching member to activate. Since the worldburn-user is usually a leader, this would make the shrine-using group slightly weaker and less coordinated. At least until Orders start gaming the system by offering worldburn to every single person possible. *shrug*
+Solution #3:
+Worldburn now requires sovereignty in an area to fire. This makes it more of a defensive tool rather than an offensive one, and frankly, if you're willing to drop enough shrines in a conquest area to get sovereignty before the window opens, you can have little a worldburn as a treat.
+-------------------------------------------------------------------------------
+Decision:
+Not exactly what you're asking for here, but I think this is a good first step: all consecrations to be disabled during an active liberation or conquest battle. Active for this purpose means the windup period is over, as functionally these are satisfactory warnings that your shrines are going to be vulnerable in most cases (which is ultimately all consecration is for).
+-------------------------------------------------------------------------------

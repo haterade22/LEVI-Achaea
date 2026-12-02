@@ -1,0 +1,18 @@
+# classlead show 42  (2026-12-02T18:09:01Z)
+Report #42
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Survival       Ability     : Wormattack
+-------------------------------------------------------------------------------
+Problem:
+Cost of destruction not proportionate to cost of creation. Wormholes are used both for convenience and war so finding a balance between these two is difficult. An organization/city should have the ability to cancel wormholes used offensively against them, thus it is necessary for a single individual to possess the skill to disable a wormhole. However, as we've experienced, the canceling of wormholes isn't limited to offensive wormholes and there are people who enjoy spending their time harassing the general public by canceling convenience wormholes used by everyone. A single person with ample time and little restraint can unravel entire networks and warp hubs that multiple people have spend hours and hours constructing. While this type of interaction may be annoying, I don't think it should be prevented but instead the "repair" of this behavior should be proportionate to the time spend creating the disturbance.
+-------------------------------------------------------------------------------
+Solution #1:
+Make WORM CANCEL only cancel one end of the wormhole when performed by a single person. When performed by two people (on the same end of the wormhole), or a single person spending 2-3x the amount of time, this would cancel the wormhole completely. To reopen the wormhole a single serpent would be required to repair the wormhole on the side that was disabled. The time required to disable and repair should be equal (or the time to repair should be less than the time to disable so that trolls who go on a canceling spree are wasting more of their time than others). This solution would make it so that organizations/cities can properly defend themselves by disabling wormholes compromising their security while limiting the amount of harassment a special person can dish out and lowering the effort required to fix the damage done to warp hubs and wormhole networks.
+Solution #2:
+Same as above but also allow those with the wormattack ability to also repair wormholes that are disabled on one end. The thought behind this is that wormholes are enjoyed by more than just serpents however when it comes to fixing the damage done by our special worm canceling trolls the workload falls entirely on a single class. Everyone has the potential to utilize wormholes, everyone has the potential to destroy wormholes, but only a small percentage of the playerbase has the ability to repair the damage. This ability would be limited to only repairing wormholes that are disabled and would require the person to be on the disabled side of the wormhole. Repairing should require the same amount of time or less than disabling.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not sure about these solutions, but we'll talk through what is possible given technical constraints
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 24  (2026-12-02T18:08:49Z)
+Report #24
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Subterfuge     Ability     : Weaving
+-------------------------------------------------------------------------------
+Problem:
+Against certain classes (namely SnB and DWC) Serpent can be incredibly difficult to get limb damage on. In order to stick nausea to bypass parry, you need to deal with shrugging, clumsiness, weaving, high dex, and rebounding. Missing often is the norm vs serpent and can negatively effect those two warrior specs. DWB and 2H are less effected due to innate in-class clumsiness cures, being able to see parry, or having another affliction that drops parry. With both SnB and DWC I have noticed it can take a very, very long time to stick nausea to get parry bypass, and by that time you will have to play defensively/leave, thus blowing any chance you have at actually progressing. I believe weaving is the main culprit to this, as I have seen misses on both scimitar slashes on serpent targets while I am not clumsy. The solution of 'just stick weariness' falls flat, as I have previously outlined sticking any affliction against serpent as DWC or SnB is difficult and doesn't last very long.
+-------------------------------------------------------------------------------
+Solution #1:
+Repurpose weaving as a denizen damage reduction, or damage reduction in general. High-dex already serves the purpose of increased dodges.
+Solution #2:
+Raise the accuracy on certain weapons to compensate.
+Solution #3:
+Look at the formula for dex and dodging interactions, and fix from there
+-------------------------------------------------------------------------------
+Decision:
+The numbers here aren't particularly excessive, particularly in light of the weariness change
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 118  (2026-12-02T18:09:51Z)
+Report #118
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Weatherweaving Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Sylvan momentum output is unhinderable and very fast. Right now the only class-agnostic solution is to gamble on room hinder or tumble to get out of room and reset AP.
+-------------------------------------------------------------------------------
+Solution #1:
+Make weariness or clumsiness cause sylvan spells to miss sometimes, like every other momentum class. Exceptions could be overcharged spells, electrify, shockwave
+Solution #2:
+Slow down the basic weatherweaving spells so they are unhinderable but not as fast as other momentum classes
+Solution #3:
+Weariness (or other) reduces AP gain per cast, or has a chance per cast for spells to not gain any AP. This solution means the aff output is unhinderable but you can at least slow the kill progression
+-------------------------------------------------------------------------------
+Decision:
+To be discussed. In principle I agree
+-------------------------------------------------------------------------------

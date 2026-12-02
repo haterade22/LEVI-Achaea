@@ -1,0 +1,19 @@
+# classlead show 9  (2026-12-02T18:08:39Z)
+Report #9
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Pranks         Ability     : Suicidemice
+-------------------------------------------------------------------------------
+Problem:
+Suicide mice are a very useful ability and rightly at Transcendent level, however, they are completed used up within Arena Events which makes for use, both combat and practice, difficult.
+-------------------------------------------------------------------------------
+Solution #1:
+For Single Events, (1v1 etc) Allow for Suicide mice to return to your inventory once the fight is over. For Rampage and FFA's, allow the mice to return upon death, even if you are still in the event.
+Solution #2:
+Allow for Suicide mice to be recalled easily while in the event itself, while respecting the Mice limit associated with the Jester's artefact cheeses. Although not for Duel to the Death events.
+Solution #3:
+Allow for Instant Catch mice during events that aren't Duel to the Death, respecting the Jester's artefact cheese levels.
+-------------------------------------------------------------------------------
+Decision:
+Not sure which one we'll do yet, but we will do something here to fix this problem
+-------------------------------------------------------------------------------

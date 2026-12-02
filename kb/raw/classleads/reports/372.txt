@@ -1,0 +1,14 @@
+# classlead show 372  (2026-12-02T18:12:38Z)
+Report #372
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Domination     Ability     : Cadmus
+-------------------------------------------------------------------------------
+Problem:
+The line for COMMAND BUBONIS is the same for giving both asthma and slickness, making the affliction delivered ambiguous unless sileris is stripped. This makes it difficult to track target afflictions on a class that already has a large amount of ambiguity around afflictions built in.
+-------------------------------------------------------------------------------
+Solution #1:
+Give asthma and slickness two different lines depending on which is delivered.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

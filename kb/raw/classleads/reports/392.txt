@@ -1,0 +1,16 @@
+# classlead show 392  (2026-12-02T18:12:51Z)
+Report #392
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Tekura         Ability     : Mobility
+-------------------------------------------------------------------------------
+Problem:
+Pertaining to Tekura Monk vs all momentum classes:   Monk's total time to prep into artied opponents is very long, and requires a few resets to lose some aff momentum, add some cure obfuscation to disrupt tracking systems, and we currently have almost no escape ability (mind throw is extremely long balance, and leap (and Ring of Flying) are stopped by almost all movement hindrance.   Meanwhile unlike almost any other class, Tekura monk offers virtually no offensive hindrance to their opponent (paralysis to slow attacks, or really any meaningful damage pressure).  This means momentum classes get full, unhindered affliction rates against Tek monks, with no counterplay other than "hit and run", which is often easily preventable with a single movement hindrance ability.  Tekura monk seems to a bit outdated in that its kit outdates most of the movemenet hindrance abilities in the game today, so perhaps a good time to rethink its only counterplay against momentum being to "run away" when these days, that's often impossible.
+-------------------------------------------------------------------------------
+Solution #1:
+A simple Kaido ability that passively increases chance to bypass all movement hindrance by 33%.  Active ability with a significant drain to increase it to 66%.  Note other classes get this at 100% success rate for free (somersault, evade, etc).  This gives monk the mobility it needs with no more complicated changes required.
+Solution #2:
+simply increase Tekura monk's limb damage, so it's TTK is realistic against an unhindered momentum class.  This seems like a bad proposal because limb damage should be slower than momentum, but if we can't hit and run, we need to be able to have comparable TTKs.
+Solution #3:
+Kai Charge - 35 kai, for a brief moment, the most powerful of Kaido practitioners can charge right through pesky attempts to stop their movement.   (for 2 seconds, bypass movement hindrance - still procs things like totems, runes, disengage, traps, etc).
+-------------------------------------------------------------------------------

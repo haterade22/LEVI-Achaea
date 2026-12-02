@@ -1,0 +1,18 @@
+# classlead show 137  (2026-12-02T18:10:03Z)
+Report #137
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Miscellaneous  Ability     : Mining
+-------------------------------------------------------------------------------
+Problem:
+Whomever loses an assault, regardless of whether they initiated it or are defending against it, does not know how many troops they lost nor do they know how many of the enemy troops they killed before their soldiers were wiped. The winner of the assault, however, receives an exact report of how many soldiers they lost and killed. This leaves the loser uncertain of the remaining power level of the winner and whether they can safely retaliate.
+-------------------------------------------------------------------------------
+Solution #1:
+Generate the same report for the loser of the assault as the winner already receives.
+Solution #2:
+Remove the report for the winner so neither person knows what the other lost.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll look at the reporting post battles and make it more consistent
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 47  (2026-12-02T18:09:04Z)
+Report #47
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Hypnosis       Ability     : Generosity
+-------------------------------------------------------------------------------
+Problem:
+Serpent already has easy access to voyria and does not need to be able to steal passive cures on a tertiary balance while having perhaps the strongest momentum in the game and also the fastest "passive" cure in the game in shrugging. Generosity should be reserved for bard only.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove generosity from hypnosis.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't think this has proven to be a problem and while its strong hypno suggestions are at a premium so I'm not sure how good this would prove to be relative to alternatives in practice
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 311  (2026-12-02T18:11:58Z)
+Report #311
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : Savant
+-------------------------------------------------------------------------------
+Problem:
+You cannot disable vengeance once it has been activated on a person when the defence is granted by Savant. The defence should be allowed to be relaxed (or turned off, at the behest of they who have vengeance), much like its counterpart in Necromancy Vengeance.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow vengeance to be relaxed or turned off (like Necromancy Vengeance)
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1, and we'll add a long timer to it as well so it does eventually expire
+-------------------------------------------------------------------------------

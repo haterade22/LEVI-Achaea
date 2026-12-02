@@ -1,0 +1,18 @@
+# classlead show 70  (2026-12-02T18:09:19Z)
+Report #70
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Sublimation    Ability     : Attainment
+-------------------------------------------------------------------------------
+Problem:
+One of the more peculiar things is that while an Alchemist has selected the Sublimation skill and thus chosen that specific field of study, that they are still utilizing Formulation flavoured abilities for the purposes of hunting, even though that should no longer be possible. This is somewhat immersion breaking to the RP concept of the skill, and also underplays the basis of a different source of power to call upon. For this reason, I've gone ahead and provided 2 potential concept replacements of what the attainment abilities can be if an alchemist switches to sublimation (the abilities still fall in line with basic battlerage templates across all classes). I've gone ahead and given the abilities names and descriptions to exemplify the idea of class fantasy, but naturally these are just suggestions. Solution 1 will simply be all Formulation-themed abilities replaced with Sublimation ones but same effects (Weakness & Amnesia). Solution 2 will be the same idea as Solution 1, except replacing the Alchemy themed abilities as well for something more Sublimation themed, as well as the changing of the battlerage afflictions (Weakness & Amnesia into Inhibit & Sensitivity, in order for them to mesh well with Formulation alchemists in hunting. Just a little fun addition there).
+-------------------------------------------------------------------------------
+Solution #1:
+Small hit: Compress (Manipulate the gravitational force around your target, crushing their body and causing damage). -- Shield break: Malfunction (You may align the forces of probability just so, causing a malfunction in your targets shield that will falter and immediately fade away) -- Aff 1 (Keep as is?): Cadmium (Weakness) -- Aff 2 (Amnesia): Haywire (Manipulate the electrical pulses in your targets mind, causing them to suffer from a bout of amnesia) -- Big hit (keep as is?): Magnesium -- Combined hit (Uses current setup of Inhibit or Fear): Instability (A simple process but with disastrous results. Begin a chain reaction of released wellspring energy upon the untrained, causing its wild energies to overwhelm them and sunder their form. Should they suffer from inhibit or fear, then such catalysts will cause the reaction to reach critical results.
+Solution #2:
+Same as Solution 1 for: Compress, Malfunction, Haywire (changed from Amnesia to Sensitivity by focusing on the electrical pulses in the body) & Instability (Aff requirement changed to Amnesia or Weakness). Replacing Cadmium and Magnesium respectively would be: -- Aff 1 (Inhibit): Snafu (A student of probability and possibilities may even change outcomes in their favour. By aligning such forces, your target will find themselves inhibited and failing to recover their health. -- Big Hit: Blackstar (Substantiate a sliver of the energies of the Destroyer, Abbadon, around your target, causing the nightmarish power of this hungering darkness to feed upon your victim and cause irreparable harm).
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+They should probably not be formulation in this case
+-------------------------------------------------------------------------------

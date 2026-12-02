@@ -1,0 +1,17 @@
+# classlead show 147  (2026-12-02T18:10:10Z)
+Report #147
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Devotion       Ability     : Bloodsworn
+-------------------------------------------------------------------------------
+Problem:
+Despite the thematic pairing of paladin and priest, bloodsworn as an ability has niche defensive benefits and very little else. To make things trickier, the bloodsworn team is almost always stronger with two paladins, the more priests you add the worse it gets. There is a damnation synergy between priest and paladin, but its unreliable and slow even in a two-man group. This classlead seeks to incentivize a pairing of specifically a priest and a paladin by adding kill route synergies between the two.
+-------------------------------------------------------------------------------
+Solution #1:
+Adjust the damnation requirements to either a broken head and five burning, or tenderskin + pyre + spiritburn + guilt + hellsight. Change the absolve requirements to below 50% mana or tenderskin + pyre + spiritburn + guilt + hellsight. If it feels too fast, adding crusade and inquisition to the requirements could be considered.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I sympathise, but I don't particularly want damnation (or Catastrophe) being instakills with genuine primacy in groups - I much prefer these being edge cases given what the two classes otherwise bring. I'm more open to absolve changes, but I'm not in favour of hybrid instakills of this nature where they have two independent conditions like this - absolve should be a mana based instakill. We can discuss ways to make that mana pressure more relevant in the modern team setting, but it should be approached from that angle
+-------------------------------------------------------------------------------

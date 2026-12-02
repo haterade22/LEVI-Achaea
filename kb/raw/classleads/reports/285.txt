@@ -1,0 +1,18 @@
+# classlead show 285  (2026-12-02T18:11:41Z)
+Report #285
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Groves         Ability     : Isolation
+-------------------------------------------------------------------------------
+Problem:
+Because all characters who can access ISOLATION can also utilize Grove RETURN, it is possible to trigger summoning via talon to moving northwest and using RETURN and almost immediately begin the ISOLATION channel, sometimes completing before the summoning party has any chance to reach it from Outside the Cave.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a slight EQ or BAL knock to a successful summon via talon tatoo
+Solution #2:
+Disable the use of RETURN for a short amount of time after a successful summon via talon tattoo
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Talon to get a bal knock similar to tentacle on success
+-------------------------------------------------------------------------------

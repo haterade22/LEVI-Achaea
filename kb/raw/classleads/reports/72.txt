@@ -1,0 +1,18 @@
+# classlead show 72  (2026-12-02T18:09:21Z)
+Report #72
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Artificing     Ability     : Ashbeast
+-------------------------------------------------------------------------------
+Problem:
+Ashbeast use is clunky, as it blocks the only elemental needed to assist with Destroy's setup. Given that it has no other use than to gain access to the instakill, it's actually an enormous hinderance to magi offence.
+-------------------------------------------------------------------------------
+Solution #1:
+delete Ashbeast and make Destroy a native skill in Elementalism.
+Solution #2:
+Allow ashbeast to give periodic stacks of ablaze like efreeti. It's the transcendant skill of Artifice, after all.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not these solutions and maybe not in the immediate future, but I'd like to make the fire elementals a bit more streamlined in general as inspiration strikes
+-------------------------------------------------------------------------------

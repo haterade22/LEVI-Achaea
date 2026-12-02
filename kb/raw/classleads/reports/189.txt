@@ -1,0 +1,18 @@
+# classlead show 189  (2026-12-02T18:10:38Z)
+Report #189
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Survival       Ability     : Desecrate
+-------------------------------------------------------------------------------
+Problem:
+If classlead 158 is accepted, we'll need to further incentivize crypt plundering for non-Pariahs.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an ability DESECRATE to survival (or add it to PLUNDER), which can be used in the sarcophagus room of a Pariah. Make it a lengthy hard channel, with the following affects on completion: Completely disables all Charnel abilities for the Pariah for 24-72 hours (fixable with with an ideally hard to obtain tablet), gives the person completing the desecration some kind of buff (not sure what, but something approaching a godfavour level buff for the duration of the desecration), and ends all ongoing rituals. The Pariah would have to experience the normal embrace sequence while this lasts, obviously.
+Solution #2:
+Solution 1, and make the desecration instakill through burst anyone remaining in the crypt 30 seconds to one minute after the desecration has completed. The crypt should still be accessible through CRYPT ENTER for the Pariah to be able to repair the desecration.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 158
+-------------------------------------------------------------------------------

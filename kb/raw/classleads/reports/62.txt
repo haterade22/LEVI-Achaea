@@ -1,0 +1,19 @@
+# classlead show 62  (2026-12-02T18:09:14Z)
+Report #62
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Formulation    Ability     : General
+-------------------------------------------------------------------------------
+Problem:
+Formulation Alchemist underperforms in duels due to being a slower momentum that doesn't have the aff stickiness required to make many matchups winnable. Currently duels generally consist of either single wrack building to a choleric bomb (which was just nerfed since iron is now dodge-able), or for a phlegmatic lock off a stuck aff or two. Going for a quick lock with shriek can be potent against certain classes, but clumsiness shuts this route down quite hard. In either case, the kill comes out relatively slow, making it difficult to compete with anything that is a faster momentum class or a prep class. Things are also difficult if people shield at smart times. While it can be said that there is an identity in slowly building up to a very solid execute, there are other classes that can build up to a solid execute much faster, making the alchemist "identity" feel a bit lacking.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase balance time for single affliction wrack but make tempers not cure at 2x out of room. This would slow alchemist' fast and simple kill but allow them to keep a stickier set of tempers on a target since they can't quickly clear tempers off once the alchemist is out of room. Ideally, restrict this to formulation somehow, possibly through a formulation that gives a timed aff that stops tempers curing at 2x.
+Solution #2:
+Empower the effect of passive temper effects to give alchemist better chances. Sublimation loses these effects, but they are essentially a non-factor. Choleric passive is nice but with no visibility into when it happens, it is impractical to ever take advantage of. Phlegmatic temper doesn't really come into play. Melancholic and Sanguine don't come into play, as form alch has no mana/health pressure.
+Solution #3:
+make formulation alchemist also do health or mana damage with their wracks/truewracks.
+-------------------------------------------------------------------------------
+Decision:
+For what it's worth, I agree with the comments that solution 1 is likely a nerf in practice (particularly at high level play, where people are very good at disengaging). I'm not against alchemist changes, but I think this is likely best done through route diversification rather than overarching temper changes
+-------------------------------------------------------------------------------

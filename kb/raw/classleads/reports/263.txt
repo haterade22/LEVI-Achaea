@@ -1,0 +1,16 @@
+# classlead show 263  (2026-12-02T18:11:27Z)
+Report #263
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Oppression     Ability     : Invest
+-------------------------------------------------------------------------------
+Problem:
+1 There's no justification for DWB needing more fracture and health pressure output during the prep phase. Change invest so that only invest OR expend can fire on a doublewhirl, unless the target is prone.
+-------------------------------------------------------------------------------
+Solution #1:
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Approved in principle, probably not these solutions exactly because there are a lot of implications for people abusing it to wipe guard stacks and similar. I like the general notion of serpents having some way to deal with people posted up on guard stacks though, we'll talk about options
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 61  (2026-12-02T18:09:14Z)
+Report #61
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Pranks         Ability     : Itchpowder
+-------------------------------------------------------------------------------
+Problem:
+A person looping apply epidermal on repeat can completely negate itchpowder's ability to give impatience with little to no recourse.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow itchpowder to always give the first impatience whether cured before the first tick.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1, possibly a slight rework of the aff (maybe reveal it but make cure delayed? tbd)
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 187  (2026-12-02T18:10:36Z)
+Report #187
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Skirmishing    Ability     : Wrench
+-------------------------------------------------------------------------------
+Problem:
+In group fights, a simple impale from sentinel follow up with wrench does an extreme amount of damage for no effort other than the opponent being prone or paralysed, which is abundant in group fights. It is meant to be used as part of their limb-based executes, I would suggest reducing the damage significantly when the opponent doesn't have a broken limb, so it's not overly damaging in groups.
+-------------------------------------------------------------------------------
+Solution #1:
+impale's balance increased to 3.5s if there is no damaged limb, but keep wrench's damage. So writhing out before wrench is possible without damaged limbs.
+Solution #2:
+reduce wrench's damage significantly if target doesn't have damaged limbs.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Wrench damage scales to bleed, so you want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues.
+-------------------------------------------------------------------------------

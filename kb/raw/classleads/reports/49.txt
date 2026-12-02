@@ -1,0 +1,18 @@
+# classlead show 49  (2026-12-02T18:09:06Z)
+Report #49
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Groves         Ability     : Quarterstaff
+-------------------------------------------------------------------------------
+Problem:
+Most hybrid classes have to give up some of their momentum pressure to start a prep kill sequence, which means they can't seamlessly transition from building momentum to executing their kill. Two of the big exceptions are SNB and sylvan, who get to prone and break for free with zero cost to their offence. Swing staff (targeted variety) allows sylvans to prone and break while keeping their 2 aff delivery and it makes it very easy to turn any minor momentum advantage that emerges during a fight into an inescapable kill.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove targeted swing staff for sylvans (no idea if druids need it, haven't seen one for years) and make kola propagation additionally prone the target if they have a broken leg
+Solution #2:
+Swing staff targeted costs 3 seconds of balance so they can keep their 2 affs and prone but can't follow up on it as quickly. Zero momentum heartseed routes could still use delph/kola to prone faster, this would mostly be a nerf to the focuslock and softlock sequences
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I feel this would in practice just kill the softlock executes entirely. Maybe they're too good currently (I'm not honestly convinced of this, they're uniquely vulnerable due to the nature of propagation to some things other focus lock sequences aren't) but this one feel s a bit heavy handed
+-------------------------------------------------------------------------------

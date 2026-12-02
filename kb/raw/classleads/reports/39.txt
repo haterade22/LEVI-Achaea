@@ -1,0 +1,17 @@
+# classlead show 39  (2026-12-02T18:08:59Z)
+Report #39
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Excision       Ability     : Pyre
+-------------------------------------------------------------------------------
+Problem:
+Pyre is cured by Rage which can be tied with an attack. This doesn't make sense with the expressed purpose of Rage and provides other warrior classes too strong an option to turn off Paladin's class cure. Additionally Rage can be used while the warrior is paralyzed and prone, effectively neutering the Damnation threat entirely.
+-------------------------------------------------------------------------------
+Solution #1:
+Rage no longer cures Pyre.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 46
+-------------------------------------------------------------------------------

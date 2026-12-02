@@ -2,6 +2,9 @@
 
 This directory contains per-class combat documentation for the LEVI-Achaea system.
 
+**Before you change a class's offense:** `python tools/kb_classleads.py find "<skill>" --class <Class>` gives the
+developers' decisions about it, and `kb/classleads/findings.md` lists what they mean for our code.
+
 ## Classes (26 Total)
 
 ### Base Classes (21)

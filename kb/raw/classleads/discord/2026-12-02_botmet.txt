@@ -1,0 +1,368 @@
+[7:11 AM] 
+APP
+ Bot'met: Classlead #209 miscellaneous (inline commands) status changed to Approved.
+[7:11 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #209 (miscellaneous-inline commands) is:
+Both solutions one and two.
+[7:12 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #209 (miscellaneous-inline commands) is:
+Both solutions one and two (note: in solution 2, the loop/instill processing will be done first to ensure no bypassing of other limitations).
+[7:13 AM] 
+APP
+ Bot'met: Classlead #47 Hypnosis (generosity) status changed to Rejected.
+[7:13 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #47 (Hypnosis-generosity) is:
+I don't think this has proven to be a problem and while its strong hypno suggestions are at a premium so I'm not sure how good this would prove to be relative to alternatives in practice.
+[7:16 AM] 
+APP
+ Bot'met: Classlead #300 Metamorphosis (bloodscent) status changed to Approved.
+[7:17 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #300 (Metamorphosis-bloodscent) is:
+Yes to impale and wrench, going to say no on skullbash for now - we may revisit later. Tumble requirement remains.
+[7:18 AM] 
+APP
+ Bot'met: Classlead #342 Pranks (suicidemice) status changed to Approved.
+[7:18 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #342 (Pranks-suicidemice) is:
+Solution 1.
+[7:20 AM] 
+APP
+ Bot'met: Classlead #273 Runelore (configuration) status changed to Rejected.
+[7:22 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #273 (Runelore-configuration) is:
+I've gone back and forth on this one for a while, but ultimately I think this would cause a lot more problems than it solves and runewardens not underperforming significantly (or at all in several cases) which doesn't necessitate such a significant output upgrade. Small tweaks are better for warriors in general, they're all strong classes, just not the universal powerhouses they were for a bit.
+[7:23 AM] 
+APP
+ Bot'met: Classlead #276 Forging (misc) status changed to Rejected.
+[7:23 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #276 (Forging-misc) is:
+I get it and its a cool idea, but decay serves the very important function of making it so our item db doesn't just grow infinitely over time (it still does, but this keeps it under control).
+[7:30 AM] 
+APP
+ Bot'met: Classlead #263 Oppression (invest) status changed to Approved.
+[7:30 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #263 (Oppression-invest) is:
+Approved in principle, probably not these solutions exactly because there are a lot of implications for people abusing it to wipe guard stacks and similar. I like the general notion of serpents having some way to deal with people posted up on guard stacks though, we'll talk about options.
+[7:07 PM] 
+APP
+ Bot'met: Classlead #232 miscellaneous (third party curing) status changed to Finalised.
+[4:47 PM] 
+APP
+ Bot'met: Classlead #74  (curing) status changed to Approved in Principle.
+[4:49 PM] 
+APP
+ Bot'met: Classlead #44 Telepathy (all) status changed to Approved in Principle.
+[4:49 PM] 
+APP
+ Bot'met: Classlead #23 Chivalry (honourfocus) status changed to Approved in Principle.
+[4:50 PM] 
+APP
+ Bot'met: Classlead #314 Tarot (universe) status changed to Approved in Principle.
+[5:29 PM] 
+APP
+ Bot'met: Classlead #167 miscellaneous (salves) status changed to Rejected.
+[5:30 PM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #167 (miscellaneous-salves) is:
+I don't fundamentally disagree that its perhaps too easy to mislead currently, but I'm also very opposed to determinism being introduced here because of the nature of prep executes. Any change here would need to be a very light touch, so if you want to revisit it I'm not against it but take that into consideration.
+[5:31 PM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #345 (Dragoncraft-piercetheveil) is:
+Solution 1.
+[5:33 PM] 
+APP
+ Bot'met: Classlead #69  (restoration) status changed to Approved in Principle.
+[5:35 PM] 
+APP
+ Bot'met: Classlead #341 Occultism (pve) status changed to Rejected.
+[5:35 PM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #341 (Occultism-pve) is:
+We'll go with 102 and see how that plays out.
+[7:11 PM] 
+APP
+ Bot'met: Classlead #30 TwoArts (new) status changed to ?????.
+[7:11 PM] 
+APP
+ Bot'met: Classlead #30 TwoArts (new) status changed to Finalised.
+[7:11 PM] 
+APP
+ Bot'met: Classlead #328 Elementalism (emanation) status changed to Finalised.
+[7:11 PM] 
+APP
+ Bot'met: Classlead #302 Woe (siege) status changed to Finalised.
+[12:27 AM] 
+APP
+ Bot'met: Classlead #334 Domination (arctar) status changed to Approved in Principle.
+[12:27 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #334 (Domination-arctar) is:
+Not against making this easier to use in pve, but will need different solutions.
+[12:29 AM] 
+APP
+ Bot'met: Classlead #262 Weaponmastery (expend) status changed to Approved in Principle.
+[12:30 AM] 
+APP
+ Bot'met: Classlead #226 Subterfuge (pickpocket) status changed to Approved in Principle.
+[12:30 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #226 (Subterfuge-pickpocket) is:
+Needs different solutions, not opposed to the problem statement though.
+[12:30 AM] 
+APP
+ Bot'met: Classlead #267 Striking (chest) status changed to Rejected.
+[12:31 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #267 (Striking-chest) is:
+Stay tuned for some more information here.
+[12:31 AM] 
+APP
+ Bot'met: Classlead #300 Metamorphosis (bloodscent) status changed to Rejected.
+[12:31 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #300 (Metamorphosis-bloodscent) is:
+I've mostly changed my view on this. I don't think more changes here are appropriate as of this time (I don't really see the 'point' of changes here, what problem is being solved etc).
+[12:32 AM] 
+APP
+ Bot'met: Classlead #177 miscellaneous (stats) status changed to Finalised.
+[12:20 AM] 
+APP
+ Bot'met: Classlead #191 miscellaneous (conquest) status changed to Approved.
+[12:21 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #191 (miscellaneous-conquest) is:
+Solution 1.
+[12:21 AM] 
+APP
+ Bot'met: Classlead #51 Anathema (horror) status changed to Approved.
+[12:21 AM] 
+APP
+ Bot'met: Classlead #51 Anathema (horror) status changed to Approved in Principle.
+[12:22 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #51 (Anathema-horror) is:
+Approving this, but specifically for the snb interaction - the two limb execute here is too good. Fundamental horror changes are likely not the answer, but we should discuss ways to bring this more into line with other warrior kill sequences.
+[12:23 AM] 
+APP
+ Bot'met: Classlead #319 Sculpting (bury) status changed to Rejected.
+[12:24 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #319 (Sculpting-bury) is:
+I get it, but this was always intended as monstly a fun little situational thing when fighting on favoured terrain rather than a primary kill sequence (which earth lord does pretty well at already).
+[12:25 AM] 
+APP
+ Bot'met: Classlead #11 Weaponmastery (doublewhirl) status changed to Rejected.
+[12:26 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #11 (Weaponmastery-doublewhirl) is:
+I'm not against looking at how readily available pocket leg is for some classes but flat damage number reductions are not the answer here, as they impact just about everything else the class does.
+[12:27 AM] 
+APP
+ Bot'met: Classlead #213 Weaponmastery (expend) status changed to Rejected.
+[12:27 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #213 (Weaponmastery-expend) is:
+More inclined to discuss this situation in the context of classlead 262.
+[12:41 AM] 
+APP
+ Bot'met: Classlead #221 Oppression (torture) status changed to Rejected.
+[12:42 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #221 (Oppression-torture) is:
+I'm very hesitant to add more scalers here given how well infernal can snowball once it gets going (and particularly on the specs where this would end up being applicable).
+[12:42 AM] 
+APP
+ Bot'met: Classlead #173 Weaponmastery (fractures) status changed to Approved.
+[12:42 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #173 (Weaponmastery-fractures) is:
+Approving solution 1 in principle for discussion. I'm more inclined to bring the high end down here.
+[12:45 AM] 
+APP
+ Bot'met: Classlead #258 Dragoncraft (subsume) status changed to Rejected.
+[12:46 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #258 (Dragoncraft-subsume) is:
+Not strictly a rejection, but we have some plans that need to come to fruition before I can really comment further.
+[12:48 AM] 
+APP
+ Bot'met: Classlead #45 Weaponmastery (shieldstrike) status changed to Rejected.
+[12:49 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #45 (Weaponmastery-shieldstrike) is:
+I'll note here that I do consider more secure finishing sequences as an advantage of snb generally speaking over other knight specs (particularly its direct competition in dwc). That said, as noted in classlead 51 there are a couple of executes in specific that are overperforming, so we should target address those rather than hitting this.
+[12:50 AM] 
+APP
+ Bot'met: Classlead #20 Oppression (torment) status changed to Rejected.
+[12:51 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #20 (Oppression-torment) is:
+To clarify, exact analogues across specs for each flavour of warrior is not a design goal. Infernal doing some things better in this regard is a feature. If people consider that extra stuff too good we can have that discussion, but x warrior does something the others can't with a spec in and of itself isn't cause for concern.
+[12:52 AM] 
+APP
+ Bot'met: Classlead #336 Reclamation (consume) status changed to Rejected.
+[12:52 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #336 (Reclamation-consume) is:
+I'm fairly happy with the current tools for spreading vines.
+[12:58 AM] 
+APP
+ Bot'met: Classlead #110 Telepathy (new) status changed to Finalised.
+[12:59 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #110 (Telepathy-new) is:
+Pets were already patched.
+[12:59 AM] 
+APP
+ Bot'met: Classlead #306 Reclamation (reclaim) status changed to Rejected.
+[1:00 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #306 (Reclamation-reclaim) is:
+Reclamation will likely undergo some major revisions at some point (tm) to make it a bit saner in many regards. I don't consider this a major problem so will look at this when we do that.
+[1:01 AM] 
+APP
+ Bot'met: Classlead #212 Reclamation (general) status changed to Rejected.
+[1:01 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #212 (Reclamation-general) is:
+See classlead 306.
+[1:02 AM] 
+APP
+ Bot'met: Classlead #225 Seafaring (new) status changed to Rejected.
+[1:03 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #225 (Seafaring-new) is:
+This isn't a direction we're really interested in. Ways for low ship combat interest people to participate is good, but hard opt out mechanics aren't on the cards.
+[10:21 AM] 
+APP
+ Bot'met: Classlead #131  (samples) status changed to Approved.
+[10:21 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #131 (-samples) is:
+We will be doing a larger audit of the sample system including availability and trading in 2027..
+[10:21 AM] 
+APP
+ Bot'met: Classlead #131  (samples) status changed to Approved in Principle.
+[10:22 AM] 
+APP
+ Bot'met: Classlead #21 Tailoring (mend) status changed to Approved.
+[10:23 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #21 (Tailoring-mend) is:
+Not exactly the solution as presented, but we will do some form of solution 1 with diminishing returns on subsequent mends..
+[4:26 AM] 
+APP
+ Bot'met: Classlead #290 Necromancy (soulcage) status changed to Rejected.
+[4:27 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #290 (Necromancy-soulcage) is:
+I've gone back and forth on this a lot. In terms of pure mechanics I agree this makes sense, but in terms of theme the whole notion of these abilities (particularly soulcage) is cheating death and living when you should not. Its less of a death and more of a vitality style skill in that sense. Often we have to just sacrifice rp/theme on the altar of mechanics, but in this case I don't think this is a significant issue to warrent that. Happy to be convinced otherwise, but generally I think this is fine to retain the abilities as they are.
+[4:28 AM] 
+APP
+ Bot'met: Classlead #38 Excision (wrath) status changed to Rejected.
+[4:29 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #38 (Excision-wrath) is:
+I have kept these costs deliberately quite high. Paladin is meant to be much more surgical with strong payoffs. Its possible some of those payoffs aren't quite there currently, but in that case that is what we should look at - I don't want to see a situation where the resource management stops being an actual consideration.
+[4:29 AM] 
+APP
+ Bot'met: Classlead #29 Subterfuge (phase) status changed to Rejected.
+[4:30 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #29 (Subterfuge-phase) is:
+I get what you're saying here, but ultimately I'm not sure there's really a difference between phase into ship return and phase into goto home city into unphase/ship return in practice. Happy to be convinced!.
+[4:30 AM] 
+APP
+ Bot'met: Classlead #335 miscellaneous (beacons) status changed to Approved in Principle.
+[4:31 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #335 (miscellaneous-beacons) is:
+Approved in principle to remind me to look at alternative ways to win an objective in the future (we're going to aim to do some more conquest stuff in 2027). I don't want fundamental beacon changes or banking of beacons, but I think we can make the general ways to capture an area more interesting/varied.
+[4:33 AM] 
+APP
+ Bot'met: Classlead #49 Groves (quarterstaff) status changed to Rejected.
+[4:33 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #49 (Groves-quarterstaff) is:
+I feel this would in practice just kill the softlock executes entirely. Maybe they're too good currently (I'm not honestly convinced of this, they're uniquely vulnerable due to the nature of propagation to some things other focus lock sequences aren't) but this one feel s a bit heavy handed.
+[4:38 AM] 
+APP
+ Bot'met: Classlead #136 Reclamation (general) status changed to Approved in Principle.
+[4:38 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #136 (Reclamation-general) is:
+Finer details of vine networks to be discussed.
+[4:45 AM] 
+APP
+ Bot'met: Classlead #135 Runelore (runicarmour) status changed to Approved.
+[4:46 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #135 (Runelore-runicarmour) is:
+Solution 1.
+[4:46 AM] 
+APP
+ Bot'met: Classlead #135 Runelore (runicarmour) status changed to Finalised.
+[4:46 AM] 
+APP
+ Bot'met: Classlead #196 Runelore (adapt) status changed to Rejected.
+[4:47 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #196 (Runelore-adapt) is:
+Unfortunately have to reject this one. This inflexibility wis by design and I feel fits the runewarden asthetic more (sketch powerful runes, but if those runes are wrong you're in a bind etc). Sorry!.
+[4:49 AM] 
+APP
+ Bot'met: Classlead #67 Groves (snowstorm) status changed to Approved in Principle.
+[4:50 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #67 (Groves-snowstorm) is:
+I'm approving this because I think its a good change, but it will be delayed (more) a long time because I don't want to take druid utility away before we get to a druid update. When the druid update happens, we'll move this into weatherweaving with proposed changes - because I agree, fits much better.
+[4:51 AM] 
+APP
+ Bot'met: Classlead #80 Propagation (arbor) status changed to Rejected.
+[4:53 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #80 (Propagation-arbor) is:
+This is a kind of wild and cool idea but there are some serious constraints we operate under when it comes to elevations (I'll not bore you with the unpleasant details) and adding new ones comes with some serious caveats. I will see if we can take some of these ideas forward when we look at a druid update though, they're fun.
+[4:57 AM] 
+APP
+ Bot'met: Classlead #181 miscellaneous (phases) status changed to Rejected.
+[4:57 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #181 (miscellaneous-phases) is:
+I understand the frustrations here, but I'll give my thoughts on each solution here to attempt to guide future suggestions in this area. Sol 1: the dogpiling thing is something I think is important to maintain, because it adds a manditory political element a lot of the time, which I feel is generally lacking in achaea (at least on the geopolitical scale). It can be viable to make everyone want to kill you and still do it, but it should be much harder than coming to the table and striking a deal with at least one other faction, and I think this is a case where that behaviour should be encouraged not stifled. Sol 3: I'm very much in favour of not making this a delayed thing. Crusades are rarely used in part because people want to fight now, not 24 hours from now, so they just don't bother starting them a lot of the time. Having different avenues to start a fight is important in my view so keeping this relatively 'on demand' in a place betweeen raiding and crusades is something I'd be inclined to not change..
+[4:57 AM] 
+APP
+ Bot'met: Classlead #181 miscellaneous (phases) status changed to Approved in Principle.
+[4:59 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #181 (miscellaneous-phases) is:
+Messing with guards is very problematic because of how it often gets 'abused' into use for guard raids and similar, but I'm all for more ways for making cities a little bit less safe (while still keeping them relatively safe). Delicate touches here, feel free to make alternative suggestions in the comments.
+[4:59 AM] 
+APP
+ Bot'met: Classlead #181 miscellaneous (phases) status changed to Approved in Principle.
+[4:59 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #181 (miscellaneous-phases) is:
+Damn it.
+[4:59 AM] 
+APP
+ Bot'met: Classlead #181 miscellaneous (phases) status changed to Rejected.
+[4:59 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #181 (miscellaneous-phases) is:
+I understand the frustrations here, but I'll give my thoughts on each solution here to attempt to guide future suggestions in this area. Sol 1: the dogpiling thing is something I think is important to maintain, because it adds a manditory political element a lot of the time, which I feel is generally lacking in achaea (at least on the geopolitical scale). It can be viable to make everyone want to kill you and still do it, but it should be much harder than coming to the table and striking a deal with at least one other faction, and I think this is a case where that behaviour should be encouraged not stifled. Sol 3: I'm very much in favour of not making this a delayed thing. Crusades are rarely used in part because people want to fight now, not 24 hours from now, so they just don't bother starting them a lot of the time. Having different avenues to start a fight is important in my view so keeping this relatively 'on demand' in a place betweeen raiding and crusades is something I'd be inclined to not change..
+[4:59 AM] 
+APP
+ Bot'met: Classlead #281 Subterfuge (distraction) status changed to Approved in Principle.
+[5:00 AM] 
+APP
+ Bot'met: (Classleads): The decision for classlead #281 (Subterfuge-distraction) is:
+Messing with guards is very problematic because of how it often gets 'abused' into use for guard raids and similar, but I'm all for more ways for making cities a little bit less safe (while still keeping them relatively safe). Delicate touches here, feel free to make alternative suggestions in the comments.

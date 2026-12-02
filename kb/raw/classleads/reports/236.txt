@@ -1,0 +1,18 @@
+# classlead show 236  (2026-12-02T18:11:09Z)
+Report #236
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Psionics       Ability     : Contemplation
+-------------------------------------------------------------------------------
+Problem:
+One of Psion's kill conditions is landing a bleed-based lock. However, unlike other classes who have bleed-based kills, Psions have no way of assessing for bleed level on their target. They must resort to manually figuring out the bleed amount of every attack and tallying it up when they think haemophilia is stuck.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a bleeding level line to Psionics Contemplation. This can be a numerical amount or a qualitative amount such as lightly bleeding, moderately bleeding, heavily bleeding. The important point would be to have a breakpoint for the amount at which they can lock.
+Solution #2:
+add a new ability to discern bleeding that costs 1 sec EQ. That way a Psion can be forced into a choice to assess bleeding or mana. Or try to do them back to back but drain a little more resources from using both.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm very hesitant on this one as I don't really want to make Psion have more reliability, but I'm likely going to reduce something else in the psion kit this round so we'll go with yes on this with that as a caveat
+-------------------------------------------------------------------------------

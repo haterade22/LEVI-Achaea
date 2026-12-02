@@ -1,0 +1,19 @@
+# classlead show 281  (2026-12-02T18:11:39Z)
+Report #281
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Subterfuge     Ability     : Distraction
+-------------------------------------------------------------------------------
+Problem:
+In terms of both design and thematic, the Serpent class should be the most suited for infiltrating an enemy city and either stealing from, or eliminating, a target. Everything about the class is supposed to be the archetype of the Rogue/Ninja. While the class can indeed Evade into a city, bypassing Mindnet, guards and totems, it has absolutely no tools to actually do anything once inside. The Distraction ability comes very close to being such a tool, but the way in which it functions does not actually help, because players will post their characters on guard stacks. The need to worry about Call For Help is just never a factor. I propose making this ability more useful, so that the Serpent can perform better, as well to encourage more City raiding, which is fast becoming a lost-art on Achaea, since the introduction of Conquest.  Please Note: All proposed solutions assume that the High Alert mechanic is retained, to prevent the skill from being used multiple times in succession. It is also assumed that during a Sanctioned Raid, guards are on constant High Alert.
+-------------------------------------------------------------------------------
+Solution #1:
+Distraction should do more than just shutdown Call For Help. It should also draw all guards within Call For Help range to the room that the distraction is initiated from once it fires. This would allow the thief/attacker to temporarily move a guard stack to actually get at a target, and allow for more flexibility in raiding. The guards return to their assigned positions and act normally when the distraction ends.
+Solution #2:
+Distraction should cause guards to become distracted, and not defend those in the room, respond to Call For Help, or attack city enemies. This has two effects. First, it allows an individual thief/attacker to take action against the target they are after, and two, it allows a combat group to attack defenders who simply choose to sit surrounded by guards to try to avoid Sanction. This later scenario is probably the single biggest drag on the raiding mechanic, and a big reason why people simply do not do it anymore. After all, you get enemied AND bountied just for being there, regardless of Sanction...
+Solution #3:
+Distraction is an illusion / hypnotic suggestion in the minds of the guards planted by the Serpent. It could even potentially be moved into the Hypnosis skill chain to help make it more relevant again. The distraction causes the guards to not respond to Call For Help, and it also causes them to IGNORE the actions of the Serpent who conjured it, and ONLY the Serpent who conjured it. In other words, if Solutions 1 and 2 are deemed problematic for some reason, it could simply be a tool for the individual Serpent to take actions, while still blocking Call For Help city wide.
+-------------------------------------------------------------------------------
+Decision:
+Messing with guards is very problematic because of how it often gets 'abused' into use for guard raids and similar, but I'm all for more ways for making cities a little bit less safe (while still keeping them relatively safe). Delicate touches here, feel free to make alternative suggestions in the comments
+-------------------------------------------------------------------------------

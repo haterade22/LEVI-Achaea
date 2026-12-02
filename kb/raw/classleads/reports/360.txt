@@ -1,0 +1,14 @@
+# classlead show 360  (2026-12-02T18:12:30Z)
+Report #360
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Dragoncraft    Ability     : Tailsmash
+-------------------------------------------------------------------------------
+Problem:
+Dragon executes can easily be defeated with shield touches. A single shield will set you back on the tight salve window timings and is a very low cost to do
+-------------------------------------------------------------------------------
+Solution #1:
+Allow an argument to tailsmash or swipe to add a follow up hit with or without limb damage. If limb damage, it could be the half limb damage (15%) that swipe does.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

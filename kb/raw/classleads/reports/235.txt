@@ -1,0 +1,19 @@
+# classlead show 235  (2026-12-02T18:11:08Z)
+Report #235
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Ignition       Ability     : Brand
+-------------------------------------------------------------------------------
+Problem:
+certain race's fire resist plus a few artefacts stacking fire resist, plus trivial sensitivity prio can easily negate firelord's ability to kill. Yes, can't kill at all.
+-------------------------------------------------------------------------------
+Solution #1:
+increase brand's scaling on fire resist mitigation, preferably standardizing a fire resist value at the highest brand level, so such race and artefact stacking will not be totally unkillable.
+Solution #2:
+allow Brand go give healthleech at mid level, and crackedribs at high level. Both these help with protecting sensitivity, and stacking damage pressure.
+Solution #3:
+each time brand is flared, burning is given and stackable, hence it flares crucible for damage, and also make burning affliction not that absent for firelord's hot fire flavor.
+-------------------------------------------------------------------------------
+Decision:
+Looked into this, generally seems fine
+-------------------------------------------------------------------------------

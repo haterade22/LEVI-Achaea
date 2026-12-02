@@ -1,0 +1,19 @@
+# classlead show 143  (2026-12-02T18:10:07Z)
+Report #143
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Propagation    Ability     : Propagate
+-------------------------------------------------------------------------------
+Problem:
+The terrain specific celerity granted by propagating herbs on legs is less useful than expected based on the descriptions of the skills. The bonus celerity granted by terrain is only checked in the room that normal celerity is exhausted in - meaning that with the anklet artifact giving you three base celerity and Lobelia propagated for forest movement a Sylvan could go road|road|forest|garden but not forest|forest|road|garden. As this benefit is already fairly limited in scope, it should at least be reliable within that scope.
+-------------------------------------------------------------------------------
+Solution #1:
+Make the first room movement made per second that takes place in the propogated terrain not count toward a player's maximum celerity. This would allow the Sylvan to gain the full benefit of their skill, as long as one room along their path is the terrain selected.
+Solution #2:
+Increase the celerity benefit granted by propagated legs from +1 to +2. This would still make it only marginally useful, but a determined player could micro optimise their pathfinding to be slightly less efficient and at least sometimes gain movement by utilizing specific terrain.
+Solution #3:
+Merge the celerity benefits from propagated legs into one, giving a bonus to all 'natural terrain'. While this would likely require seven additional propagated effects to be added, it would do so while adding some potential opportunity costs. For example, an ability that allows for the partial movement of arcane power could be bound to a propagation, so that using it is balanced by a cost.
+-------------------------------------------------------------------------------
+Decision:
+Solution 3, god help me
+-------------------------------------------------------------------------------

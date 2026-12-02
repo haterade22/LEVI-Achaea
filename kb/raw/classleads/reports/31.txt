@@ -1,0 +1,19 @@
+# classlead show 31  (2026-12-02T18:08:54Z)
+Report #31
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Subterfuge     Ability     : Evade
+-------------------------------------------------------------------------------
+Problem:
+Evade remains a pain point in Serpent's kit. While we've made tremendous progress in the way the offense flows, and it feels much better overall after the clumsiness/EQ changes, their ability to remove themselves so freely remains. While it is important to keep a critical staple powerful, it needs to be recognized as a core issue to how fighting the class feels for all involved
+-------------------------------------------------------------------------------
+Solution #1:
+Evade should be a huge defensive move, but should come with more drawbacks. Now that hypnosis is so free, no need for it to still be 'prep'. Evade clears hypnosis sealed on all targets.
+Solution #2:
+Set a timer (say, 10s) where hypnosis affs sealed 'decay' and are removed. Stay gone too long, no hypnosis remains and you must start again
+Solution #3:
+Build Star sigil functionality into Vision (Hypersight), and remove star sigil requirement to fight Serpent.
+-------------------------------------------------------------------------------
+Decision:
+Solution 3, though we will keep star sigils as not everyone will have hypersight
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 116  (2026-12-02T18:09:49Z)
+Report #116
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Telepathy      Ability     : Drain
+-------------------------------------------------------------------------------
+Problem:
+Monk has a severe issue maintaining willpower in extended fights, This poses an issue where holding mindlock is concerned.
+-------------------------------------------------------------------------------
+Solution #1:
+Give willpower draining effects to some of the telepathy abilities, to note things where it would make sense would be on MIND DRAIN, and a successful MIND SCYTHE.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 91 - I'm not really for forceable wp drains being readily available. I prefer these to be a resource the person has to manage, and letting people hard drain these runs counter to that
+-------------------------------------------------------------------------------

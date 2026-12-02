@@ -1,0 +1,17 @@
+# classlead show 186  (2026-12-02T18:10:36Z)
+Report #186
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Miscellaneous  Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+The game has seen a trend toward mass mattering more beyond simply putting it up, but those without a shackle artifact have no way to interact with their own mass beyond putting it up, leaving them vulnerable to abilities like Congregation or Breathmeld with very little to no counterplay.
+-------------------------------------------------------------------------------
+Solution #1:
+Add the ability to relax mass, either with a balance cost or without, with the same delay as removing a shackle.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Relax mass is fine, though it will consume balance to retain the shackle's value
+-------------------------------------------------------------------------------

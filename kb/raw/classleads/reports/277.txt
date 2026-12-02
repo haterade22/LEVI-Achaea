@@ -1,0 +1,19 @@
+# classlead show 277  (2026-12-02T18:11:36Z)
+Report #277
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Duress         Ability     : Pressure
+-------------------------------------------------------------------------------
+Problem:
+Airlord remains to be a class that has growing hinder as you approach the kill condition of pressure. However, against an opponent with both solid curing and awareness, getting the opponent into the air can be quite the ordeal. Now, I find that vertically, pressure is relatively balanced, and escapable alongside tension, especially because this should be in the latter half of the kill. Horizontally though, tornado does not take pressure into account and is a flat chance to escape. This means that an airlord has even less hinder in the sky... making an indoors room and icewalls more lethal in some situations!
+-------------------------------------------------------------------------------
+Solution #1:
+Have pressure work normally in the air.
+Solution #2:
+Have pressure limit celerity in the air by stages. Perhaps every 2 pressure someone has, remove celerity by 1.
+Solution #3:
+Allow MANIFEST LIGHTNING to act as a balanceless shadow step to re-apply tornado. Some variation of this might be fine if the two above seem unsatisfactory.
+-------------------------------------------------------------------------------
+Decision:
+Tornado is the in room hinder while airborn - generally the idea is the hinder is different on the ground and in the air, so I'd not strictly say one should be better or worse in that sense, just contextually alternative functions
+-------------------------------------------------------------------------------

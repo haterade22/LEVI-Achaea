@@ -1,0 +1,18 @@
+# classlead show 13  (2026-12-02T18:08:42Z)
+Report #13
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : Hypnotize
+-------------------------------------------------------------------------------
+Problem:
+Hypnosis is too spammable after the changes. I love that serpent no longer needs to choose between dstab and hypnotize, but it has created a problem where hypnotize is always running. This has been addressed but I do not believe that it has been addressed enough.
+-------------------------------------------------------------------------------
+Solution #1:
+Enforce a minimum hypnosis chain equal to the minimum seal at the time of seal; ie with deadening 1, but without 3. This isn't enough but it is certainly a place to work from and a number to tweak.
+Solution #2:
+Start the cooldown at the end of the hypnosis chain, not the start, so there is still some downtime before the snap wherein an opponent can attempt to get back into the fight.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm fairly happy with where hypnosis is now after the last lot of changes, tentatively. We can revisit this if people have concerns still next cycle
+-------------------------------------------------------------------------------

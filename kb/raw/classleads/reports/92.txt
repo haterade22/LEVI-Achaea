@@ -1,0 +1,18 @@
+# classlead show 92  (2026-12-02T18:09:34Z)
+Report #92
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Crystalism     Ability     : Vibes
+-------------------------------------------------------------------------------
+Problem:
+magi v magi is a miserable situation. Embed harmony, dampen harmony, embed creeps, dampen creeps, with no real way to make use of half the kit.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow an ability like RING PAZUZU that makes vibes 'unowned'. While unowned, vibes hit anyone in the room and can be destabilized by any magi, but will no longer respond to ring or focus.
+Solution #2:
+Vibes can be duplicated but only one can proc per person per round.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not quite sure what we'll do here yet, but I think we can probably work out something to make the magi vs magi situation less clunky
+-------------------------------------------------------------------------------

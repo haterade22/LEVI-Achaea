@@ -1,0 +1,19 @@
+# classlead show 51  (2026-12-02T18:09:07Z)
+Report #51
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Anathema       Ability     : Horror
+-------------------------------------------------------------------------------
+Problem:
+Horror increments from presence, fear tick, any fear-related aff like shyness/phobias/etc. This means the intended 'counterplay' to unnamable kills of eating for horror will often not save you since it will tick back up to 4 or even 5 before your next eat, then you have to eat for horror again. Against snb and dwc this means they're very likely to focuslock you while you're eating lobelias and then horror ticks up and now you can't eat for horror so it was all for nothing and you die. That's before we get into stacked lobelias (thankfully there are few of these) possibly ruining your horror eats. Having a forced herb eat on any limb break is already very strong for pushing focuslocks. Fear ticks fast and presence is trivial to time so you can just time the break for when presence is about to tick and waste their horror eat. I haven't seen 2h/dwb unnamable played much so I'm not sure if the proposed solutions cause problems for them. If that's the case they could get additional adjustments
+-------------------------------------------------------------------------------
+Solution #1:
+Eating for horror cures it down to 1 stack. It can still reincrement for free or with willbreak, but you at least have some time to breathe and cure other threats in the meantime.
+Solution #2:
+Eating for horror prevents it from incrementing for a couple of seconds. Maybe exclude willbreak here since it's an active ability?
+Solution #3:
+Horror requires 5 stacks to do 100% limb damage. Least good solution
+-------------------------------------------------------------------------------
+Decision:
+Approving this, but specifically for the snb interaction - the two limb execute here is too good. Fundamental horror changes are likely not the answer, but we should discuss ways to bring this more into line with other warrior kill sequences
+-------------------------------------------------------------------------------

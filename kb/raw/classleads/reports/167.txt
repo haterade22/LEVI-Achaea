@@ -1,0 +1,18 @@
+# classlead show 167  (2026-12-02T18:10:23Z)
+Report #167
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Miscellaneous  Ability     : Salves
+-------------------------------------------------------------------------------
+Problem:
+The obscurity of salves is part of what makes them so interesting. The aggressor has no idea whether the applied salve was a one second balance, or a four second balance, or if it was just an illusion to bait out a reaction. This obscurity is good, but the current system allows for too much uncertainty. It is entirely possible to apply a salve, then 3.9 seconds later apply twelve different salves to varying limbs such that the 7th or 8th salve was the real out of the 12.
+-------------------------------------------------------------------------------
+Solution #1:
+Like herb balances, applying a salve while off of salve balance resets the cooldown of salve balance. If you apply mending to a leg two seconds after restoration, you wont be able to apply another salve for four seconds, and so on. It would still be possible to illusion a salve, or to apply mending and wait four seconds to try and confuse an opponent.
+Solution #2:
+Disable the ability to apply salves off of salve balance. This would preserve the above mind-game of applying mending and waiting, while not punishing players who accidently apply a salve early for whatever reason.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't fundamentally disagree that its perhaps too easy to mislead currently, but I'm also very opposed to determinism being introduced here because of the nature of prep executes. Any change here would need to be a very light touch, so if you want to revisit it I'm not against it but take that into consideration
+-------------------------------------------------------------------------------

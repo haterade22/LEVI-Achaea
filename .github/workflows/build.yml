@@ -91,6 +91,12 @@ jobs:
       - name: Test the ABADMIN generator
         run: python3 -B tools/test_kb_abadmin.py
 
+      - name: Check the classlead pages and findings
+        run: python3 -B tools/kb_classleads.py --check
+
+      - name: Test the classlead database tool
+        run: python3 -B tools/test_kb_classleads.py
+
       - name: Test the fight-log importer
         run: python3 -B tools/test_fightlog_import.py
 

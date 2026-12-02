@@ -1,0 +1,17 @@
+# classlead show 327  (2026-12-02T18:12:09Z)
+Report #327
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : Impale
+-------------------------------------------------------------------------------
+Problem:
+Paralysis is the most common affliction these days and impale is far too strong a condition by which the only gate is paralysis. This goes for every class with access to impale - warriors, sentinel, blademaster, etc.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove paralysis from the list of afflictions that allow impale. Prone by itself should be fine and blademasters are still fast enough to knees->impale
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Thought over this one. May revisit, but I'm not keen to go this direction for now
+-------------------------------------------------------------------------------

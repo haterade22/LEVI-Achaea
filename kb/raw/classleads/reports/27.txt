@@ -1,0 +1,17 @@
+# classlead show 27  (2026-12-02T18:08:51Z)
+Report #27
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Artefacts      Ability     : Cincture/wreath
+-------------------------------------------------------------------------------
+Problem:
+After the knight rework, the artefacts weren't fully double checked for consistency. Cincture of the devoted works for Paladins, but not for Priests. The lycopod vines works for Infernals and Apostates. The crown works for Occultist but not for Unnamable. The entire situation should be consistent for all three sets of classes
+-------------------------------------------------------------------------------
+Solution #1:
+Bring these artefacts in line and make them useful for all 6 classes, as one would expect. Cincture for Priest/Paladin, Wreath for Infernal/Apostate, Crown for Unnamable/Occultist
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Removing shackle under aggression to set the mass defence to expire in a short period of time (1-10 seconds tbd)
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 337  (2026-12-02T18:12:15Z)
+Report #337
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Metamorphosis  Ability     : Frenzy
+-------------------------------------------------------------------------------
+Problem:
+Wyvern frenzy seems to have been intended to modernise wyvern combat but in practice did not actually contribute anything because of its limited affliction pool and inability to actually execute the seemingly intended rift lock. Wyvern is missing a viable 1v1 sequence and druid is general is lacking synergy with other classes.
+-------------------------------------------------------------------------------
+Solution #1:
+Enhance wyvern affliction stacking by upgrading frenzy such that using darkshade on the sting causes paralysis when hitting someone who already has darkshade, allowing for paralysis/x combos. Advance the darkshade timer when hitting someone with both paralysis and darkshade to punish swaps during a riftlock kill execution. Wyvern flame above a certain level can serve the same purpose as lightwall with regard to darkshade.
+Solution #2:
+Instead of leaning into frenzy herb affs, make wyvern another salve-based execute. Allow frenzy to be wreathed. Allow wreathed frenzy/maul to increment stacking burn instead of just giving burning1. Increase wreathed maul and frenzy damage as burn level increases. Frenzying someone with darkshade when they already have darkshade should increment burning by 1. Add the paralysis effect of solution 1 or add at least kalmia or slickness to sting venom pool. The rift lock is currently trivial to cure but if the balances are fast enough this could force a kelp/smoke/apply to arms while legs are broken to extend prone time for more damage. This may give druids more synergy with magi as well.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Incinerate hp threshold dropped to 40%, raised by 10% if burning and by a further 5% per subsequent stack of burning (tentative numbers).  Wreathe becomes able to raise burning stacks instead of just give burning (might need to cap this at three stacks, we shall see). Frenzy becomes wreathe-able. Darkshade sting to give paralysis if target already has darkshade (this is for the riftlock support, no plans on making the darkshade kill viable here with lightwall support or similar). To discuss making hydra flame and wyvern flame persist between morphs to facilitate a more shapeshifter-style gameplay, as this is a hard constraint upon doing this currently. Thoughts in classlead 107 to be considered in light of outcomes of said discussion.
+-------------------------------------------------------------------------------

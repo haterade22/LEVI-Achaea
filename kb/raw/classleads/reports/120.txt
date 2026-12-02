@@ -1,0 +1,19 @@
+# classlead show 120  (2026-12-02T18:09:52Z)
+Report #120
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Seafaring      Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+With the danger of open seas and restrictive weapon loadout, there really is no significant niche for a Windcutter that a Seastrider doesn't accomplish significantly better. A new niche for the Windcutter could be angled towards safety and evasion, focused on more peaceful endeavors at sea.
+-------------------------------------------------------------------------------
+Solution #1:
+Straight up make Windcutters invalid targets for ship PK. They're not realistically going to put up a worthwhile fight, let them focus on the peaceful ship activities instead. This is the most extreme of the suggestions presented.
+Solution #2:
+Add a passive ability for windcutters to significantly boost evasion against player ship attacks.
+Solution #3:
+Like solution 2, but scaling to movement. Faster movement, higher evasion chance.
+-------------------------------------------------------------------------------
+Decision:
+Solution 1 is entirely off the cards, that's just not something we're interested in. We can look at windcutter specific stats, but at a first pass here they already look like they fulfill most of the criteria that is being asked for - they're very evasive and very good in general at evasion based things
+-------------------------------------------------------------------------------

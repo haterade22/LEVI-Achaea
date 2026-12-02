@@ -1,0 +1,17 @@
+# classlead show 157  (2026-12-02T18:10:17Z)
+Report #157
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+2h lacks any real group utility and while that's by design, the reality is that 2h suffers in current day singles combat as well.
+-------------------------------------------------------------------------------
+Solution #1:
+2h gains an elevated Defend defense that allows them to deal damage back at the attacker of their defended target.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't agree with the problem statement here, but I like the idea regardless so solution 1
+-------------------------------------------------------------------------------

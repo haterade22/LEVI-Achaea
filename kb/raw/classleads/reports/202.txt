@@ -1,0 +1,18 @@
+# classlead show 202  (2026-12-02T18:10:46Z)
+Report #202
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Mannaz
+-------------------------------------------------------------------------------
+Problem:
+with reference to #201, Mannaz can be improved for mana drain into a lock.
+-------------------------------------------------------------------------------
+Solution #1:
+still attune on off focus balance, empower afflicts with manaleech instead.
+Solution #2:
+attunes on less than 60% mana, empower to afflict paranoia and dementia. Takes a config slot to do stronger focuslock which is still gated behind mana drain.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Approved for discussion. The kena change from 201 has moved the needle somewhat but its still not strictly performing that well, so I'm open to this
+-------------------------------------------------------------------------------

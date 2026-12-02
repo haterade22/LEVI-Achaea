@@ -1,0 +1,19 @@
+# classlead show 211  (2026-12-02T18:10:52Z)
+Report #211
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Crystalism     Ability     : Plague
+-------------------------------------------------------------------------------
+Problem:
+Magi has a lot of salve pressure, making the double leg break prone hit from plague pretty punishing and can lead to a lot of time on the ground. Since magi has a ton of damage, good TTK for kill paths, and the ability to deliver class=specific hinder affs while having none itself, lends to the magi player oftentimes coming out on top based on an RNG hit.
+-------------------------------------------------------------------------------
+Solution #1:
+Replace double leg break with a kelp affliction to help magi going into kelp stack focus locks
+Solution #2:
+Change it to a silent mental affliction to assist with focuslocks
+Solution #3:
+Remove altogether.
+-------------------------------------------------------------------------------
+Decision:
+Approving for review alongside the calcify head change. Changing it to one arm one leg (go you in the comments) is a change I think is reasonable if the calcify change makes the salve route more secure, retains salve pressure but drops the oppressiveness of the passive hinder down a bit
+-------------------------------------------------------------------------------

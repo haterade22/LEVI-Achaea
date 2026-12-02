@@ -1,0 +1,19 @@
+# classlead show 267  (2026-12-02T18:11:29Z)
+Report #267
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Striking       Ability     : Chest
+-------------------------------------------------------------------------------
+Problem:
+Locking as a blademaster is significantly more difficult now that hypochondria has been moved to a lobelia cure and blademasters cannot afflict one of the hypochondria ginseng afflictions. Its easy for an opponent to focus lobelia or one of the ginsengs to shut the lock down.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the chest strike to smart-afflict the hypochondria afflictions, rather than giving the hypochondria affliction.
+Solution #2:
+add a focus-knock to infuse void to facilitate focus locks
+Solution #3:
+replace hypochondria in strike chest with a focusable generator, similar to shadowmadness. Rejuggle the other striking attacks to ease sticking this new affliction (ie. if the affliction is shadowmadness, add dizziness and epilepsy strikes)
+-------------------------------------------------------------------------------
+Decision:
+Stay tuned for some more information here
+-------------------------------------------------------------------------------

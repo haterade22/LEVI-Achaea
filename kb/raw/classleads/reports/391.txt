@@ -1,0 +1,16 @@
+# classlead show 391  (2026-12-02T18:12:51Z)
+Report #391
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Tekura         Ability     : Tekura
+-------------------------------------------------------------------------------
+Problem:
+Jab Arms only allows for a single hit per limb, to bypass static parry.  Against mounted opponents, blademasters with Agument, the standard 11% damage from a single following punch means 9 full combos required to prep a single limb, 10 to break.  Kai Surge exists to help with mounted opponents, but that still requires investing in Kai surge's kai cost and balance, as well as SWK to only get 2 punches per combo instead of one, a few times - it comes out to the same total amount of time.  Blademaster Augment + static parry also allows them to almost permanently parry while prone, even while stunned, so 9 full combos to prep the limb is the only possible option, while doing minimal damage and threatening nothing else.  Core problem: into tekura monk, static parry leg requires no investment and doubles/triples prep time for tekura monk with almost no counterplay.
+-------------------------------------------------------------------------------
+Solution #1:
+Make this a kick, not a punch, so tekura monks can punch twice afterwards instead of only once.  Still doubles prep time against the limb, which seems fair.
+Solution #2:
+Keep it as it is now, but increase the duration of the effect to span multiple combos not just a single punch, or have the Jab Arms effect increase the limb damage on the following punch (same short-term timer as the parry bypass effect).
+Solution #3:
+Stun should prevent parrying, full stop.  Doesn't make sense that opponent can parry while stunned.  This allows JPK as a fairly weak counter to static parry, at the cost of stance and with the significant downside of requiring leaving room through movement hindrance against most classes.
+-------------------------------------------------------------------------------

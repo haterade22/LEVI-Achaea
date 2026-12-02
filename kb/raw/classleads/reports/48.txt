@@ -1,0 +1,19 @@
+# classlead show 48  (2026-12-02T18:09:05Z)
+Report #48
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Elementalism   Ability     : Magma
+-------------------------------------------------------------------------------
+Problem:
+Magi suffers from being a real one-trick pony: will you stand still and take damage until you die? Will you apply to limbs over the kill afflictions? If the answer to either of these questions is 'no', then Magi struggles in 1-on-1 conflicts as its abilities do not amount to enough pressure to actually build salves unless your opponent makes a very serious, very stupid mistake (ie applying to single broken arm over burning, single broken leg without prone over frozen, or eats kelp instead of bloodroot when deeply kelp-stacked and slick, curing calcified skull or even damaged head) - all things that experienced fighters know not to do.
+-------------------------------------------------------------------------------
+Solution #1:
+Make it so that Scalded removes bloodroot/magnesium as a valid cure for slickness; this forces the kelp stack that is naturally built by magi to be interacted with, and enables slickness to stick for longer than a couple of 50/50 eats. Especially given Magi's limited access to paralysis, winning the 50/50 one time makes it so that you've won it forever.
+Solution #2:
+Make it so that Scalded causes slickness to be (entirely) incurable while off salve-balance. This creates interesting windows to stick or at least pressure slickness for longer, giving more time between salve applies and maybe even giving a window to stick asthma after, instead of before, creating more room for interaction on the Magi's side.
+Solution #3:
+Make Scalded basically force ENDURE ON, so that we know without a doubt that paralysis was cured by bloodroot when we do manage to leverage it in that fashion.
+-------------------------------------------------------------------------------
+Decision:
+We're going a generally different direction now, though I do think this is a fun idea
+-------------------------------------------------------------------------------

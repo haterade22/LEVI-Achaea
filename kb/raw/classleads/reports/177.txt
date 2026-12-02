@@ -1,0 +1,18 @@
+# classlead show 177  (2026-12-02T18:10:30Z)
+Report #177
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Stats
+-------------------------------------------------------------------------------
+Problem:
+There is value in different races having different strengths, but not when certain classes require arbitrary stat amounts to function. Fayad or Sireni knights often struggle to reach the necessary breakpoints their classes need to function even with race specializations, and vice versa with other races and dexterity or intelligence.
+-------------------------------------------------------------------------------
+Solution #1:
+Add selectable statpacks in place of race specializations that allow players to pick the race they want to play for roleplay without having to compromise on combat to a significant degree.
+Solution #2:
+Remove or lower important breakpoints for certain strength, dexterity, and intellect focused classes. Allow players to focus on a stat that gives them their preference in damage, survivability, or evasion, without a class requiring certain stats to function at all.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not statpacks, but we'll look at bad race specs or potentially add more. Not 100% sure what is viable here just yet
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 331  (2026-12-02T18:12:11Z)
+Report #331
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Groves         Ability     : Summon
+-------------------------------------------------------------------------------
+Problem:
+Summon not only requires both ends to be in a forest but is also blocked by extermination and shield.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow summon if both ends are on vines.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm all for grove updates, but this one probably would end up being too much
+-------------------------------------------------------------------------------

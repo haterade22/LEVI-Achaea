@@ -1,0 +1,17 @@
+# classlead show 249  (2026-12-02T18:11:17Z)
+Report #249
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Terminus       Ability     : Booreth
+-------------------------------------------------------------------------------
+Problem:
+Pure momentum classes struggle in high-end 1v1 against prep or hybrid classes, especially the ones that can do painstakingly slow prep and have good ways to stop momentum in its tracks. Just purely adding limb damage to depthswlaker would be over the top, so depthswalker needs a light prep option that comes with steep tradeoffs, doesn't influence group combat and only has 1v1 impacts, and fits with its existing killpaths. I propose a rework of Booreth in particular since I think a new prep ability should be in the Terminus skill to require specializing into, makes sense in the Conquest tree, and requiring 3 points of Terminus study into Conquest feels appropriate for what this is. Plus taking away Booreth will offset some of the flexibility this gives depthswalker
+-------------------------------------------------------------------------------
+Solution #1:
+Create two ways to INTONE BOORETH TARGET, with an option to do QUIET or LOUD. The quiet version would have no effect immediately but increase a booreth counter, which would fade to zero if booreth has not been uttered against that target by the same depthswalker in the last 3 minutes. Set booreth voice balance at 10 seconds. Once the booreth counter got to 12, or 120 seconds of prep with no other uses of voice balance, the depthswalker can use booreth loud to use up the booreth prep and do damage and mana damage to the target, to synergize with the rest of the depthswalker kit. As for amount of health and mana damage, I suggest maybe 18%. This value needs to be stronger in a single burst than just using the Tooros damage ability on repeat, otherwise it won't be worth it. Of course all these values can be tweaked a bit, but some kind of slow prep option on Depthswalker would go a long way towards making it viable in high-end 1v1 without making it stronger in groups.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Assimilate and shadow claims are about as close to prep-ish mechanics as I'm willing to get for depthswalker. It is a momentum class at the end of the day - that comes with pros and it comes with cons.
+-------------------------------------------------------------------------------

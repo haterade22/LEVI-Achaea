@@ -1,0 +1,19 @@
+# classlead show 253  (2026-12-02T18:11:20Z)
+Report #253
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Spirituality   Ability     : Heresy
+-------------------------------------------------------------------------------
+Problem:
+This is a twofold problem: priest doesn't bring much to the table in group fights, especially with regards to synergy with paladins, and priest damage is bad outside of low escrow brackets. People with a decent set of artefacts can frequently set health sip to 0 and tank priest damage with just moss and regeneration - though this isn't required to survive the mana kill, you can just stop sipping health at the break or when you're prepped. Healthleech is the only real option for damage because it is ludicrous.
+-------------------------------------------------------------------------------
+Solution #1:
+While heresy defence is up, when a prayer ends all enemies of the priest in the room suffer an ablaze tick even if they are not ablaze. This fits the flavour because prayers end with a holy fire, and it would give a small amount of additional damage in duels. It would help friendly paladins in group fights because of fervour.
+Solution #2:
+Same as above but only works on people that are already ablaze. Doesn't help much for priest damage in duels but gives a bit of synergy with paladins for group fights
+Solution #3:
+Possibly also reduce the flat damage on smite or adjust it so people with fewer arties don't get absolutely crushed with the additional damage factored in
+-------------------------------------------------------------------------------
+Decision:
+Fine with solution 2, I may be fine with solution 1 once I think through the implications. But yes, at least solution 2
+-------------------------------------------------------------------------------

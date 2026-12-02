@@ -1,0 +1,19 @@
+# classlead show 261  (2026-12-02T18:11:25Z)
+Report #261
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Propagation    Ability     : Vinewreathe
+-------------------------------------------------------------------------------
+Problem:
+Vinewreathe is awkward. It lasts a long time for a wholesale parry bypass, and it reduces limb damage even if you hit a limb that wasn't parried. It's not a very interactive ability as a result: the sylvan doesn't want to use it unless absolutely necessary, and the target loses any value to choosing their parry while it's on them. The long duration punishes both sylvan and target as limb damage gets halved for 20 seconds even if you only need to bypass for 1-2 rends. The target can't do anything to deal with vinewreathe during a normal 2 leg heartseed execution as there are 9 whole spare seconds of vinewreathe during which they must sit prone not applying restoration to avoid being heartseeded. Reducing but not eliminating this window means avoiding heartseed with torso parry is possible but still requires a tradeoff (holding salves and sitting prone, albeit for less than 9 seconds)
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce vinewreathe duration to 13 seconds, allowing it to be used more strategically and not just turning parry off for a whole fight. This leaves a window of around 2 seconds that vinewreathe is active during a 2 leg heartseed kill after the sylvan gets eq back from casting heartseed so they can still have it active for the final torso rend, but the target may choose to remain prone and not apply for 2-3 seconds in order to have the option to parry torso after standing
+Solution #2:
+Vinewreathe should only reduce rend limb damage when parry is on the limb you are rending. This might be awkward for sylvans as they can't accurately judge how much limb damage their next rend will do while vinewreathe is up as the target might move their parry
+Solution #3:
+Solution 1 and additionally make all rends do full limb damage under vinewreathe. This would probably need to include a 30% reduction in limb damage (5 to prep rather than 3 to prep) for thornrend as well to avoid quick pocket leg breaks
+-------------------------------------------------------------------------------
+Decision:
+Probably some incarnation of solution 3
+-------------------------------------------------------------------------------

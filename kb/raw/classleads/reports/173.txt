@@ -1,0 +1,18 @@
+# classlead show 173  (2026-12-02T18:10:27Z)
+Report #173
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : -2
+Skill       : Weaponmastery  Ability     : Fractures
+-------------------------------------------------------------------------------
+Problem:
+Fractures are an incredibly divisive mechanic, the difference in relative strength against a target with no artifacts or regeneration versus a target with every healing tool is incredibly large. Specs like two-handed either dominate at the low end or are worthless at the high end, it's very difficult to balance them for both sides.
+-------------------------------------------------------------------------------
+Solution #1:
+Have fractures decrease health regeneration to help even the playing field between artifacted and non-artifacted.
+Solution #2:
+Decouple fractures from health entirely, rebalance their output to be lethal as their own form of ramping momentum, change the health related fracture afflictions and effects to other forms of hinder, and add additional means of capitalizing on those fractures for two-handed and DWB.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Approving solution 1 in principle for discussion. I'm more inclined to bring the high end down here
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 119  (2026-12-02T18:09:51Z)
+Report #119
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Telepathy      Ability     : Mindlock
+-------------------------------------------------------------------------------
+Problem:
+Mindlock is very hard to maintain for both non-int monks, and int monks alike.
+-------------------------------------------------------------------------------
+Solution #1:
+Mind lock should be quicker, and easier to maintain the closer you are to the target gradually getting harder the further away you are along with the willpower difference.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I think other classleads will mostly mitigate the gaps in what is possible to fall short on here
+-------------------------------------------------------------------------------

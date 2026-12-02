@@ -1,0 +1,16 @@
+# classlead show 366  (2026-12-02T18:12:34Z)
+Report #366
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Miscellaneous  Ability     : Petite ceramic urn
+-------------------------------------------------------------------------------
+Problem:
+The petite ceramic urn comes with a built-in balance cost to prevent it from being too good of an escape. However, adventurers with the platinum whistle artefact are able to whistle the urn mount into their inventory where it cannot be hit, then drop/vault/order mount go home, bypassing an intended counter: killing the urn mount.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a small delay to urn mounts between being dropped/summoned and being able to make their way home, comparable to the nimble balance cost associated with RUB URN.
+Solution #2:
+Add a small balance cost to dropping mountables from inventory.
+Solution #3:
+Exclude urn and other temporary mounts from being affected by platinum whistle.
+-------------------------------------------------------------------------------

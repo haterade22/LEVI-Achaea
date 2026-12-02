@@ -1,0 +1,17 @@
+# classlead show 229  (2026-12-02T18:11:04Z)
+Report #229
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Alchemy        Ability     : Aurification
+-------------------------------------------------------------------------------
+Problem:
+Formulation alchemist is pretty linear and telegraphed. Aurify basically never gets used and there's no reason to temper melancholic. Formulations are rarely used in 1v1 because they don't really do much. I am proposing a new kill path with melancholic for formulation alchemist which honestly wouldn't even be very strong but it would be an additional option.
+-------------------------------------------------------------------------------
+Solution #1:
+Make each stack of devitalisation increase the aurify health threshold accordingly. This would mean at max stacks of devit, for aurify's purposes the target would be considered to be at 50% health instead of 100%. This could be combo'd with inundate melancholic or other mana reduction so form alch can actually get aurifies. It would require the target staying in room with devit for a long time and also melancholic being tempered so there are decent counterplay options for the target
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll discuss making melancholic more viable, but I'm not a fan of tying it to Devitalisation as things stand (I'm not a huge fan of this mechanic in hindsight)
+-------------------------------------------------------------------------------

@@ -1,0 +1,15 @@
+# classlead show 354  (2026-12-02T18:12:26Z)
+Report #354
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Occultism      Ability     : Compel
+-------------------------------------------------------------------------------
+Problem:
+Compel is currently in a weird spot. It requires a true name to use, but the names are almost always better to just use regularly. As a result, compel is seldom, if ever, utilized in modern times. They require a full prep just to obtain them when you can just use that prep to actually try for a kill.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove truenames as the charge for compel. Make it a compel charge. These could be gained by command an abomination at a target with 75% or less mana or something simple like that.
+Solution #2:
+Some other gating of compel use
+Solution #3:
+-------------------------------------------------------------------------------

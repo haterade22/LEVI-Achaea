@@ -1,0 +1,19 @@
+# classlead show 248  (2026-12-02T18:11:17Z)
+Report #248
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Metamorphosis  Ability     : Incinerate
+-------------------------------------------------------------------------------
+Problem:
+Incinerate is by far too strong given its lack of preconditions and high health threshold for instakill. Especially in a modern environment with balanceless assess widely available through the Health Inspector trait and sophisticated systems, there is not much skill expression in this compared to most other instakills. Many other cheap and highly automatable group setups have been whittled away through previous classleads, such as enfeeble-absolve or trample-vivisect.
+-------------------------------------------------------------------------------
+Solution #1:
+Have incinerate first do a bit of arcane fire damage, maybe about 7% before fire resists, then do a health check and if the person is below 20% health, instakill them, otherwise it fails. A lower threshold for the kill but some damage going through so it's not a waste if a lucky health tick or something saves someone would be good.
+Solution #2:
+Give incinerate more significant preconditions, like a damaged leg, that are not achieveable within the first 2-3 seconds of a group fight, i.e., a few other people just whacking the target with basic damage attacks. Group situations is probably where incinerate is most badly imbalanced.
+Solution #3:
+rework incinerate to be an arcane fire damage type, line of sight attack, roughly on par damage-wise with dragon breathstream. Prevented by shield. It can give the ablaze level 1 affliction every time it hits as well.
+-------------------------------------------------------------------------------
+Decision:
+Not a rejection, see lengthy decision on classlead 337
+-------------------------------------------------------------------------------

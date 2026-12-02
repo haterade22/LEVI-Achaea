@@ -1,0 +1,18 @@
+# classlead show 256  (2026-12-02T18:11:22Z)
+Report #256
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Weaponmastery  Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Two hand has some additional flavour not being used
+-------------------------------------------------------------------------------
+Solution #1:
+Add halberd and bardiche to the weapons Two handed warriors can use, normalizing their stats so that one is in-line with the bastard sword and the other is inline with the warhammer.
+Solution #2:
+Also, a bastard sword and a longsword are the same thing. Swap them to great swords
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+No halberds for two h, sorry
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 37  (2026-12-02T18:08:58Z)
+Report #37
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Formulation    Ability     : Halophilic
+-------------------------------------------------------------------------------
+Problem:
+Currently, Halophilic sees very little. Its only purpose is to clear vines, yet it always requires three phial tosses to do so, regardless of the situation. Meanwhile, a Firelash enchantment requires only two charges if the Druid is not in the realms or five if they are. Over the years, it has become common to find a Druid maintaining a worldwide network and remain logged in and AFK on a ship/guards. However, Halophilic does not provide enough of an advantage to be an enticing alternative. It requires the Alchemist to have Formulation selected as their skill and can only be tossed by the Alchemist. In contrast, Firelash does not consume phials to use or create and has a far wider range of applications. In reality, both Elementalism Firelash and Apostasy Scorch have secondary functions yet still outperform Halophilic in its intended role. Holocausts have now become the preferred method for vine removal, as they clear vines in a single hit, further rendering Halophilic redundant.
+-------------------------------------------------------------------------------
+Solution #1:
+Change Halophilic to have the same design mechanics as Apostasy Scorch: Vines are destroyed with one cast if the reclaimer is not in the area, two if they are in the area but not in the room, three if they are in the room.
+Solution #2:
+Change Halophilic to clear vines with one phial if the Druid is not in the realms, or three phials if they are.
+Solution #3:
+Keep Halophilic as it is, but allow it to be used by non-Alchemists. This would not completely resolve the issue, but it would introduce the possibility of mass production, allowing others to utilise it as an alternative to the Firelash enchantment.
+-------------------------------------------------------------------------------
+Decision:
+Generally some factions have things that are just better against other factions, particularly when there is a long history involved (see: devotion/domination as the most obvious example). I tend to view evil/nature through this lens, so scorch will stay the best out of the three here (halophilic/firelash/scorch), but we will make halophilic a little better so its not categorically the worst
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 98  (2026-12-02T18:09:38Z)
+Report #98
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Pithakhan
+-------------------------------------------------------------------------------
+Problem:
+pithakhan is underwhelming when rolling for the kena lock due to how mana sip/mana restoration abilities operate. This removes DWC's full lock especially, often requiring a softlock to exist for a duration to land - by which point they should already be low on health anyway.
+-------------------------------------------------------------------------------
+Solution #1:
+pithakhan drains additional mana when the head is broken, instead of the current effect. Pithakhan always fires on a proned target. This opens up the leg, head, leg lock route by getting the mana drain immediately rolling and empowering it further after the head break.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Pithakhan already always fires if the target has a damaged head (not in the abfile I see, so we'll correct that with this classlead) but I'm happy to increase the drain in that situation
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 30  (2026-12-02T18:08:53Z)
+Report #30
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : TwoArts        Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Sword management for blademaster can be fiddly even after the auto-sheathe was added in, due to some edge cases- if someone is killed while you have them impaled, you keep the sword wielded. You can put a sword away while impaling someone, which blocks you from doing bladetwist/impaleslash.
+-------------------------------------------------------------------------------
+Solution #1:
+Have position scabbard accept a number argument as well. If you try to perform an attack that requires your sword be in the scabbard, this being active will have you put the sword away first.
+Solution #2:
+Instead of blocking an attack outright, have attacking with the sword while it is in your hand be slower/less damaging, then re-sheathe afterwards
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll look at how viable more auto sheathe situations are
+-------------------------------------------------------------------------------

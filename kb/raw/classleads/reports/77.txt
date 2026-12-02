@@ -1,0 +1,18 @@
+# classlead show 77  (2026-12-02T18:09:24Z)
+Report #77
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Weaving        Ability     : Prepare
+-------------------------------------------------------------------------------
+Problem:
+Similar to Classlead 15, Reflections are overly punishing to Psion as they consume the prep, the weave, the damage and limb damage, and the rider effect for ravagedmind all at once.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow weave prepare incisive to break reflections, allowing the weave, damage, limb damage, and rider effects like ravaged mind mana drain to go through against reflections.
+Solution #2:
+Like solution 1, but block the damage fully. Only limb, affliction, and ravaged mind go through.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I think psion will be fine with reflections post varthiis
+-------------------------------------------------------------------------------

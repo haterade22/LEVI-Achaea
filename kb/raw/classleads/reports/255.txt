@@ -1,0 +1,19 @@
+# classlead show 255  (2026-12-02T18:11:21Z)
+Report #255
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : Mastery
+-------------------------------------------------------------------------------
+Problem:
+DWC continues to be a problem because it just does everything very well. The aff rate is superb, the damage is great, the limb damage is good-to-decent. The base damage of DSL when mastery is up is quite high and when combined with class damage sources (tenderskin for paladin, healthleech for infernal, manaleech for unnamable) the damage that DWC can output is oppressive.
+-------------------------------------------------------------------------------
+Solution #1:
+Make mastery more costly to keep up so it's not just set and forget. This could be a passive cost like more willpower/mana but it would be more interesting as a trade-off like reduced limb damage while it's active
+Solution #2:
+Reduce the effectiveness of mastery at bypassing resistances
+Solution #3:
+Reduce DSL damage. Runie probably needs help so maybe allow dwc runie to run double hugalaz again
+-------------------------------------------------------------------------------
+Decision:
+I'll look into mastery. Probably solution 2, but nothing concrete at this stage
+-------------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+# classlead show 383  (2026-12-02T18:12:46Z)
+Report #383
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Apostasy       Ability     : Shadowstrike
+-------------------------------------------------------------------------------
+Problem:
+Shadowstrike is in a bit of a weird spot. It can be used to completely stall out a fight or ensure that an apostate has the upper hand at the start of a fight with little counterplay. It can also be used pre-empting an execute to entirely shut it down. It is also the only form of impale that does not restrict the user in some form, as the apostate has recovered eq by the time the impale strikes and is not prevented from followup attacks by having their weapon impaled in someone. Overall it is an incredibly effective defensive tool with few restrictions and no feasible counterplay. The prevention is shield/reflection, however, shielding doesn't actually stop the apostate from afflicting, which means you're essentially given an impossible decision. Get impaled and lose momentum, or shield and lose momentum, but either way, the apostate gets to free cast.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a requirement for shadowstrike impale similar to all other impales, that the target be incapacitated in some form at the time of the strike.
+Solution #2:
+Allow the impale to be prevented with curseward.
+Solution #3:
+Add a significant cooldown to the ability to prevent it from being used in succession or in repeated execution attempts. Lumping this in as another option, require the apostate not be hindered at the time of the strike.
+-------------------------------------------------------------------------------

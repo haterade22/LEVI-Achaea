@@ -1,0 +1,19 @@
+# classlead show 15  (2026-12-02T18:08:43Z)
+Report #15
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Serpents have had their complex hypnosis suggestions reduced to only 1 useful affliction and 1 affliction that gets used to reapply said useful affliction. This has to be changed, more useful afflictions should be added. Serpents have the ability to apply mental afflictions but no ability to make them stick unless the target is already locked and the fight is already over.
+-------------------------------------------------------------------------------
+Solution #1:
+Add guilt to hypnosis.
+Solution #2:
+Add whisperingmadness to hypnosis.
+Solution #3:
+Add shadowmadness to hypnosis.
+-------------------------------------------------------------------------------
+Decision:
+Far more of hypnosis is used now than previously due to impulse. Most of the minor suggestions saw zero useage previously, so I'm pretty happy with where things stand in that regard
+-------------------------------------------------------------------------------

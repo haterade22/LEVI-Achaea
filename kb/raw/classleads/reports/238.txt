@@ -1,0 +1,17 @@
+# classlead show 238  (2026-12-02T18:11:10Z)
+Report #238
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Ignition       Ability     : Latency
+-------------------------------------------------------------------------------
+Problem:
+Latency has 3 levels of effects, but at this time, there is no message to indicate which level is triggered. As in practice people can cure brand out of room, and given the lack of brand level information, not knowing which latency level is triggered can hurt offense.
+-------------------------------------------------------------------------------
+Solution #1:
+give a message to all 3 levels of latency.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Fine with this, solution 1
+-------------------------------------------------------------------------------

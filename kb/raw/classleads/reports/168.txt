@@ -1,0 +1,19 @@
+# classlead show 168  (2026-12-02T18:10:24Z)
+Report #168
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Tarot          Ability     : Heretic
+-------------------------------------------------------------------------------
+Problem:
+Heretic is neither thematic with its imagery nor does it possess any but an extremely niche utility. Tarot is full of rich implication, nuance, and history. Heretic, particularly given the events which led to its revelation, has a lot of potential which is not being realised, either for flavour or utility.
+-------------------------------------------------------------------------------
+Solution #1:
+As an inversion of the Hierophant, RUINATE HERETIC AT <target> to grant the steelmind defense instead of issuing a command.
+Solution #2:
+Heresy is the rejection of dogmatic beliefs, and none are more dogmatic than those with Zeal. RUINATE HERETIC <direction> to disrupt Zeal's REJECTION, granting a chance for it to fail if used from that direction.
+Solution #3:
+As the only nontransient ruinated image. make the Heretic a channel. Upon completion, destroy a random holy rite in the location. Note: while this can be done with the layer of the rite present, such heresy will make their judgement or damnation more difficult to withstand.
+-------------------------------------------------------------------------------
+Decision:
+I'm not against a rework to this card, but any change needs to be made with the understanding that it was mostly intended as just a thematic change (with the removal of a problematic mechanic from the occultist kit). The new addition should not add any significant degree of power to the occultists tools, so no rite removal or similar. I'm open to thoughts though
+-------------------------------------------------------------------------------

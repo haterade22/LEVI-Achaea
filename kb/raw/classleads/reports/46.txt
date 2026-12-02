@@ -1,0 +1,18 @@
+# classlead show 46  (2026-12-02T18:09:04Z)
+Report #46
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Bladedance     Ability     : Highsun
+-------------------------------------------------------------------------------
+Problem:
+Because RAGE cures generosity, it's currently impossible for bard to stick diminished (or generosity itself) on warrior classes, completely invalidating bard's two unique anti-curing affs.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a new ability that gives paralysis -> diminished -> generosity when targeted at a limb in back stance.
+Solution #2:
+Allow the user to select whether they prefer to afflict with generosity or diminished first when using highsun head in back stance. (For instance, BLADE HIGHSUN TARGET HEAD DIMINISHED would do paralysis -> diminished -> generosity instead of the default.)
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not these solutions, we'll change how rage works to be more sane in the modern game. There are a few problems like this currently
+-------------------------------------------------------------------------------

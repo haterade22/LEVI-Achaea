@@ -1,0 +1,16 @@
+# classlead show 380  (2026-12-02T18:12:44Z)
+Report #380
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Sagas          Ability     : Haidar
+-------------------------------------------------------------------------------
+Problem:
+Haidar is great for clearing entanglement, but it cannot be used prone. Most entangle effects come with prone, essentially negating the ability to use this skill for its intended entangle-clearing purpose. Furthermore, beyond the reliable first tic that occurs instantly on cast, the short duration of entangle and the long delay between saga tics means it cannot be used reliably past the first tic on cast.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow Haidar to be sung while prone.
+Solution #2:
+Change how Haidar disentangle works. Rather than disentangling on tic, permit the saga to carry three or four 'charges', and if you get entangled while the saga is ongoing, one charge is consumed to instantly free the victim from the entanglement.
+Solution #3:
+Both 1 and 2.
+-------------------------------------------------------------------------------

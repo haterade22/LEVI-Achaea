@@ -1,0 +1,19 @@
+# classlead show 299  (2026-12-02T18:11:50Z)
+Report #299
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Domination     Ability     : Piridon
+-------------------------------------------------------------------------------
+Problem:
+Doppleganger is by far one of the strongest and most versatile ranged abilities in the game. I am not sure which abilities they should lose or how exactly to make it more viable to counter them, but the fact they can cancel vibes including retardation and cataclysm at range, inflict room-wide hunger and anti-entrench through eldritchmists, do significant damage via warp, and throw multiple strong tarot cards including Aeon and Lust, suggests they are just a little overtuned on a class that already has a lot going for it in group combat including multiple lives via Transmogrify, many escapes including Universe, Hermit, Pathfinder, and Astralform, and strong AOE in chaosrays. Orb sigils do not solve the problem in a protracted ranged battle, especially against multiple occultists.
+-------------------------------------------------------------------------------
+Solution #1:
+Force the occultist to choose which ability they endow their doppleganger with when they summon them. So you could SUMMON PIRIDON WARP and that doppleganger could only do warp at range, or SUMMON PIRIDON AEON and that doppleganger could only throw the aeon tarot at range. You'd have the ability to choose between all of them to retain an element of strategy, but wouldn't be able to seamlessly wreck an entire group in various ways without going through the process of banishing the ent and resummoning to chew up some time.
+Solution #2:
+Let occultist retain all the abilities, but slow them down significantly, scaling up the balance or equilibrium requirement for each if used through the doppleganger. Perhaps also reduce the damage warp does, or reduce the damage scaling with INT. The around-the-corner ranged damage is very strong.
+Solution #3:
+Remove occultist's ability to use Timewarp through doppleganger, or make the cataclysm vibe in particular resistant to cancellation through this ranged doppleganger method. Or make reverberation prevent the cancellation. Cataclysm has onerous startup requirements through requiring two magi and the delayed embedding and imbuing, and this is too easy a removal of that capstone Crystalism ability.
+-------------------------------------------------------------------------------
+Decision:
+I'm approving this for the cataclysm commentary here. I think this should be weighted much less than other vibes on random destroy effects, or possibly need to be hit twice by these things due to the double imbue nature of it. I'm not sold on a specific solution yet, but something like that probably
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 106  (2026-12-02T18:09:43Z)
+Report #106
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Physiology     Ability     : Homunculus
+-------------------------------------------------------------------------------
+Problem:
+Sulphur homunculus Disrupt. While Disrupt every 8s might be balanced for Formulation, which doesn't passively pressure mana, in the hands of Sublimation residual drains it forces very specific sipping just to be able to attack. The Disrupt does not contribute to its offensive paths beyond forcing the opponent to save all sip/moss to prevent the Disrupt - it limits the class and completely shuts down the opponent offensively. Anything that passively shuts down offense should go the way of falcon/gremlin balance knocks and die.
+-------------------------------------------------------------------------------
+Solution #1:
+Sulphur Homunculus no longer additionally Disrupts every 8 seconds. This is a terrible side effect.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll change the disrupt to something else. Tbd
+-------------------------------------------------------------------------------

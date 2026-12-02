@@ -1,0 +1,17 @@
+# classlead show 74  (2026-12-02T18:09:22Z)
+Report #74
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       :                Ability     : Curing
+-------------------------------------------------------------------------------
+Problem:
+Precaching is one of the last 'things' that takes custom code to do effectively. Even though riftlocks are pretty dead at the moment, aeonlocks and a few other niche cases benefit from having the right stuff out.
+-------------------------------------------------------------------------------
+Solution #1:
+add a configuration to curing that will let you keep x number of a list of herbs or minerals out. Also please make this respect broken arms etc. so it doesn't spam us
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+The barrier to this is performance and wanting to keep stuff like this as optimised as possible. I've had a thought about how we might do that but this will require some investigation
+-------------------------------------------------------------------------------

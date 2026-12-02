@@ -1,0 +1,19 @@
+# classlead show 23  (2026-12-02T18:08:48Z)
+Report #23
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Chivalry       Ability     : Honourfocus
+-------------------------------------------------------------------------------
+Problem:
+The Achaea combat scene is rough as a Knight. Skillful combatants constantly enter each other's fights, defending each other and doing their best to keep anyone away from entering Mark/Dauntless etc. The logic to be able to "legally" defend a fellow citizen is not flawed, but rather neccessary. However clashing with one who does this in an equal fight as a Knight who strives to always go 1v1 or group v group, just to suddenly fight 4 of them is painful. One effect of this is that these individuals are mostly unaffected by contracts and bounties. This classlead is an attempt to find a way to improve this scenario for a Knight, without giving any advantage in 1v1 or group v group combat. The goal is ONLY to make it harder to gank a Knight once he has begun combat with someone.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a Chivalry ability "honourfocus <target>" with very strict activation requirements, and a month long cooldown (target must be Mark, Assassin, Dauntless or target of active contract or bounty, more people needs to be in room, none of your fellow citizens, house members, or order mates may be in the room, the target must have been the only one recently attacked of the players in the room, and Possibly: you must be in a Knight class). This gives 60 seconds where the other players are unable to attack the Knight in any way, or cure/heal/reflection the target.
+Solution #2:
+Same as 1, but the other players can still cure/reflect the target of the skill OR the other players are not fully unable to attack the Knight, just with a high fail rate OR that any affliction and damage done to the Knight will also strike the target of the skill.
+Solution #3:
+Similar to 1, but the skill when activated will move the target and the Knight to a separate room for 60 seconds. The room is in a small area that cannot be entered by others and which can be exited after 30 seconds.
+-------------------------------------------------------------------------------
+Decision:
+Tentatively approving this. I want to think through the best way to do it, but I generally like the intent here
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 321  (2026-12-02T18:12:05Z)
+Report #321
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Skirmishing    Ability     : Gouge
+-------------------------------------------------------------------------------
+Problem:
+Sentinel spear attacks are 2.5s with level 3 + nimble, and are able to miss both halves of the attack on clumsiness, unlike most classes that can miss one half but still hit with paralyis on the guaranteed half. However, from testing post-avoidance changes, the spear miss rate seems to still be the same as other classes, meaning sentinel misses twice as many afflictions as normal clases.
+-------------------------------------------------------------------------------
+Solution #1:
+Spear attacks should only miss half the attack, or the miss rate should be half of that for classes who have a guaranteed half hit.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Agree with solution 1, we'll look into making only one half of the attack missable, details TBD
+-------------------------------------------------------------------------------

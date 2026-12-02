@@ -1,0 +1,18 @@
+# classlead show 134  (2026-12-02T18:10:01Z)
+Report #134
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Spiritlore     Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+One of the limitations of Shaman is the inflexibility of spirit bindings/attunements. While this is an intentional limitation to gate the sheer amount of utility offered by Spiritlore, it makes using Shaman as one's 'main' class a risky proposition in many cases. The inflexibility of swapping spirits between ones suitable for hunting and ones suitable for combat means that a Shaman combatant can either choose to be suboptimal for hunting or be intentionally hamstrung if they get jumped. I don't think Spiritlore needs to be incredibly flexible, but an emergency button would go a long way to helping shore up this glaring weakness.
+-------------------------------------------------------------------------------
+Solution #1:
+Create a Spiritlore ability similar to Covenant in Domination: A Shaman can preestablish a set of bindings/attunements to swap to in an emergency, with a long equilibrium and an even longer cooldown. The goal here is to give Shaman the option of "I'm hunting and being jumped, give me a chance to go down swinging" versus "I'm hunting and being jumped, gonna just run away and maybe come back probably not" or "I'm hunting and being jumped, might as well die".
+Solution #2:
+Alternatively, give the Shaman the ability to swap to a different set of bindings and attunements with little equilibrium, but after a short period of time (few minutes, maximum) *all* bindings/attunements/tethers are cleared and the Shaman cannot recommune with the spirits for a long while. This would be an effective panic button, albeit with dramatic flavour consequences and offer would-be assassins the knowledge that if they can survive long enough, their prey will be even weaker than before.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 2 is interesting
+-------------------------------------------------------------------------------

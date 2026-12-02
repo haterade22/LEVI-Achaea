@@ -1,0 +1,18 @@
+# classlead show 319  (2026-12-02T18:12:04Z)
+Report #319
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Sculpting      Ability     : Bury
+-------------------------------------------------------------------------------
+Problem:
+The limitations on TERRAN BURY(must be burrowable environments, can't use in arenas) make it less used, depriving earth lords another tool in their arsenal. This classlead hopes to address possible solutions to make the BURY route viable.
+-------------------------------------------------------------------------------
+Solution #1:
+New ability, TERRAN LIQUEFACTION - a temporary [to be discussed: room? area? room + adjacent? + follows the earth lord?] effect where the ground underneath the earth lord turns soft and allows burrowing and TERRAN BURYing in environments that normally don't allow burrowing, but not regular burying of items. To prevent abuse, if the earth lord is not in the room for several seconds, all burrowed persons are forced out of the ground. Perhaps require a minimum level of shaping as well.
+Solution #2:
+If coding restrictions prevent changing room types to allow burrowing(forced or otherwise), have TERRAN BURY just put the victim in an affliction state similar to burrowed(tentative name - earthengrasped), where the cure is BURROW UP(respecting similar restrictions to regular burrowed). If setup is necessary, have the earth lord require TERRAN LIQUEFACTION be put up first if the environment is not naturally burrowable.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I get it, but this was always intended as monstly a fun little situational thing when fighting on favoured terrain rather than a primary kill sequence (which earth lord does pretty well at already)
+-------------------------------------------------------------------------------

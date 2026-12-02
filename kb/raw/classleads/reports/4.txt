@@ -1,0 +1,18 @@
+# classlead show 4  (2026-12-02T18:08:35Z)
+Report #4
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Venom          Ability     : Shrugging
+-------------------------------------------------------------------------------
+Problem:
+Shrugging is a balanceless active cure that pre-dates the previous Serpent changes. Given it's use as a way to 'catch up' from behind, as serpent was typically in that position, the current meta doesn't make sense for this to be quite so free alongside the new tools they have
+-------------------------------------------------------------------------------
+Solution #1:
+Shrugging now slots into the impulse/seal/suggest slot. Can be used off balance, but it consumes EQ and you cannot suggest/seal etc with it
+Solution #2:
+Turn shrugging into a true passive, where the Serpent can't rely on it in the first 5 balances of every engagement, which is where you currently have to make progress.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Shrugging is definitely from a different age of affliction combat at this point. The prependability slots into optimised offenses too well, so I'm approving a rework here. I might tweak the details, but moving things to a unified model now that serpent can do all its hypno stuff off bal is something I'm in favour of.
+-------------------------------------------------------------------------------

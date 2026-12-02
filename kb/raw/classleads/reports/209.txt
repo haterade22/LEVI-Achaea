@@ -1,0 +1,18 @@
+# classlead show 209  (2026-12-02T18:10:51Z)
+Report #209
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 2
+Skill       : Miscellaneous  Ability     : Inline commands
+-------------------------------------------------------------------------------
+Problem:
+Some classes stand to benefit from using the inline syntax to their commands. Currently I have two classes in mind, to be posted on separate solutions. But I also think that other classes could also be explored.
+-------------------------------------------------------------------------------
+Solution #1:
+Two-handed warriors often need to use speed or precision to maximise the effectiveness of their offense. One way of doing that is by allowing an optional battlefury focus argument to said weaponmastery commands, such as HEW [SPEED/PRECISION] <target> <LEFT/RIGHT> <ARM/LEG>. If the warrior is off battlefury balance, the battlefury focus effect is ignored.
+Solution #2:
+Add optional instill/loop arguments to the Depthswalker's REAP/CULL syntax. Example is SHADOW REAP <target> <VENOM/LOOP [BOOST]> <INSTILL>. Restrictions on venom/instill combinations will still apply(curare/depression or madness come to mind) and should still get an error message like "The depression instillation cannot take hold of Adchachel's lament while the venom curare remains upon the blade" if attempted.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Both solutions one and two (note: in solution 2, the loop/instill processing will be done first to ensure no bypassing of other limitations)
+-------------------------------------------------------------------------------

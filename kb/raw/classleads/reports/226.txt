@@ -1,0 +1,19 @@
+# classlead show 226  (2026-12-02T18:11:02Z)
+Report #226
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Subterfuge     Ability     : Pickpocket
+-------------------------------------------------------------------------------
+Problem:
+Now that snap takes eq and pickpocket requires eq to start, you can't steal from somebody who has selfishness up. You used to be able to suggest generosity and snap/pickpocket at the same time to have the pickpocket finish resolving as they dropped selfishness. With snap costing eq it's now functionally impossible to pickpocket someone with selfishness keepup
+-------------------------------------------------------------------------------
+Solution #1:
+Pickpocket doesn't require eq to start the channel
+Solution #2:
+Snap doesn't take eq unless you're off balance
+Solution #3:
+Delete theft entirely since it's no longer possible anyway
+-------------------------------------------------------------------------------
+Decision:
+Needs different solutions, not opposed to the problem statement though
+-------------------------------------------------------------------------------

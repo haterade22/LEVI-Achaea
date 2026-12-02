@@ -1,0 +1,19 @@
+# classlead show 222  (2026-12-02T18:11:00Z)
+Report #222
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 2
+Skill       : Forging        Ability     : Mic
+-------------------------------------------------------------------------------
+Problem:
+Currently it seems as if items made with no descriptor or lower skill descriptors have the same durability and base stats as anything else, with the exception of those that get Exceptional rolls for extra stat points. When it comes to functionality, this allows items to be forged from the lower tiers of Blacksmithing, and as a result sold for much less than their counterparts made at higher tiers. This leads to seeking higher Blacksmithing levels mainly as a pursuit for being able to offer embrasures, or seek Exceptional for specific descriptors/styles, which the average person does not often seem interesting in paying for when they can get just about the same thing for much cheaper (the higher tier descriptors can get quite expensive).
+-------------------------------------------------------------------------------
+Solution #1:
+Change Forging for both Weaponsmithing and Amoursmithing to set a scaling durability stat based on how well something is made. This determination could be factored the same way that blacksmithing leveling currently is, where forging with descriptors at higher levels in Blacksmithing contribute it to being "well-made" and as a result perhaps lasting longer.
+Solution #2:
+Same concept as #1, except attribute a "well-made" durability effect to forged items which come out as Exceptional. Items without the "well-made" attribute could have a small percentage of wearing down and breaking upon use. Broken items could be brought to a blacksmith to attempt to repair them in order to get the remaining durability out of them, or sold to be smelted for scrap material.
+Solution #3:
+A combination of #1 and #2 that gives blacksmiths better reasons to not only pursue higher levels in the skill craft, but reasons to keep utilising those high end descriptors. It doesn't make sense that a "dull, malformed longsword" can function with the same level of durability and reliability as "well-made, honed longsword" for example. Especially when the former can be made and sold at a much lower rate.
+-------------------------------------------------------------------------------
+Decision:
+I'll approve this for discussion, it is a bit outside the scope of classleads but I think its a conversation worth having
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 34  (2026-12-02T18:08:56Z)
+Report #34
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Apostasy       Ability     : Daemonite
+-------------------------------------------------------------------------------
+Problem:
+Daemonite is one of the three demons that can be summoned by an apostate. The fiend is frequently called upon to aid in achieving catharsis, while the nightmare is invaluable for constructing a lock. However, in modern Achaea, daemonite seems to lack any practical use or utility.
+-------------------------------------------------------------------------------
+Solution #1:
+consider adding some kind of utility to daemonite for it to be useful in some means. This could as simple as making a daemonite prone a target.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This report has sat here for an eternity at this point and it essentially comes down to the fact that really, apostate just doesn't really have a thing its missing that doesn't also tip it over the edge into crazy territory (that a static minion of this nature can address). I still generally agree Daemonite just isn't very good, but there's at this time nothing that I foresee this report being able to solve. So I'm going to mark it off, but if there does arise some problem this can solve we'll keep it in mind going forward.
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 223  (2026-12-02T18:11:00Z)
+Report #223
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Occultism      Ability     : Night
+-------------------------------------------------------------------------------
+Problem:
+The addition of Depthswalkers and related changes to Nightsight made the Occultism Night ability problematic thematically and less-than-useful mechanically. This report looks to both reflavor and rework Night to bring it back to its roots in a more distinctively Occultist form. All solutions include changing the skill name to "Occultate", with the Occultist performing a ritual incantation to hide their occult undertakings from prying eyes. All are meant to only apply to people looking into the room from other locations with abilities like squint, glance, veilglance, and so on. Consider similar interventions with other forms of spying at a distance such as whisperstones - but not affecting simple scrying/farsee.
+-------------------------------------------------------------------------------
+Solution #1:
+Occultated rooms frustrate the vision of spies. Hide people and objects in the room as if covered by magical darkness without the benefit of nightsight.
+Solution #2:
+Occultated rooms confuse the vision of spies. Apply a dementia-like effect to attempts to look into the room, randomising objects and people.
+Solution #3:
+Occultated rooms twist the mind of spies. Add a eq cost/backlash to attempts to look into the room.
+-------------------------------------------------------------------------------
+Decision:
+Its not a bad idea, but I'm loathe to add any more utility to occultist's kit
+-------------------------------------------------------------------------------

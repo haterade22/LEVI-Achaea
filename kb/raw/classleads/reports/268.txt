@@ -1,0 +1,18 @@
+# classlead show 268  (2026-12-02T18:11:30Z)
+Report #268
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Weaponmastery  Ability     : Disembowel
+-------------------------------------------------------------------------------
+Problem:
+DWC Runewarden is not in a bad place, but has a significant weakness in DSB's dependence on torso damage, the inflexibility of DWC's DSB execution, and the lack of reliable forks that don't involve prepping 4-5 limbs. (i.e. rift locks) DWC Runewarden would benefit greatly from a way to punish torso > leg applies and creating a fork that can be executed on an opponent who chooses to stay prone for 10-12s.
+-------------------------------------------------------------------------------
+Solution #1:
+Guarantee Pithakhan to fire on a prone opponent, rather than on a damaged head. As is, 8s prone is not quite enough time for Pith to achieve a Kena lock unless the target was already somewhat below 80% mana at the start. (which is fair) By changing Pith to fire on prone, if an opponent chooses to apply torso > legs to eat the DSB, they'll be prone for an additional 2-4s, which makes Pith/Kena a very viable fork against this target. This double threat is still survivable by applying to legs and tumble quickly over a wall, as that will avoid the DSB and target can stand before Pith is likely to seal the deal. This solution is first because Pith is somewhat ubiquitous to DWC and less likely to impact other specs.
+Solution #2:
+Add a function to Gular, TOPPLE GULAR [direction]. After a 6s channel, the Runewarden will topple a gular wall onto any prone opponents in the adjacent direction, killing them. A target who applies to legs and tumbles quickly will escape a DSB and stand before the wall falls, while a target that applies to torso and stays prone for an additional 4s will eat the wall.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+In light of 202, I'm going to hold out on this one to see how that looks in action. We don't want to over do it on the mana pressure
+-------------------------------------------------------------------------------

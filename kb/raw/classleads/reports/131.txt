@@ -1,0 +1,19 @@
+# classlead show 131  (2026-12-02T18:09:59Z)
+Report #131
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       :                Ability     : Samples
+-------------------------------------------------------------------------------
+Problem:
+Currently, there is a difficultly with finding samples and some are in harder to reach areas that make it difficult without dragonform, ships, etc to collect. There is also a decrease in the amount of certain samples available.
+-------------------------------------------------------------------------------
+Solution #1:
+One solution would be to incorporate a way to either buy samples at the furnishing shop in Delos or to be able to trade them between players. Or even trade them in the furnishing shop in Delos. For example trading 5 oak for driftwood or something similar.
+Solution #2:
+Incorpate a different method for how samples spawn. An idea would be to do something similar to how lodes work for mining. Selecting a particular group of rooms and environments in certain areas and have a 5-10 room drop radius for samples. Underground environments can yield the mineral. Desert for glass and bone. Beaches for coral, driftwood, etc. This could also be incorpated to change monthly. Like in the winter having a higher chance for wood samples in the forests. How in the summer higher chance for driftwood. Just to give a few suggestions!
+Solution #3:
+Remove samples popping on Treacheous planes and Islands. Should be easily reached by walking and the wilderness map. Also dragonform
+-------------------------------------------------------------------------------
+Decision:
+We will be doing a larger audit of the sample system including availability and trading in 2027.
+-------------------------------------------------------------------------------

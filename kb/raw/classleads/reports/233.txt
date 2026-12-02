@@ -1,0 +1,19 @@
+# classlead show 233  (2026-12-02T18:11:07Z)
+Report #233
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Zeal           Ability     : Rebuke
+-------------------------------------------------------------------------------
+Problem:
+While everybody knows the mundane sins of Chaos, Evil, Darkness and Heresy, to a priest the most grievous sin is Sacrilege: when a target refuses to be bound by your piety and leaves the room anyway. Piety has a hefty eq cost and the target gets to cure an aff and make another couple of movement attempts before you get balance back to resume your offence. Additionally, conviction exists but only ever goes up, there's nothing that consumes it which is unused design space.
+-------------------------------------------------------------------------------
+Solution #1:
+New rebuke tentatively named sacrilege that requires 20% conviction and 2 verse length. This would consume all conviction to create a piety rite in the room so that momentum priests have a limited opportunity to chase. The conviction and verse length mean this won't be possible more than once every 6 attacks. It won't really make much difference to the absolve prep execution because the target is prone until they die or survive and you can't really capitalise on a failed absolve if they stand and shield after tumble, even with a single free piety. You lost all your momentum sapping and leaping the wall anyway
+Solution #2:
+Solution 1 and additionally destroys all your other piety rites if there's a concern it will be used to blanket areas with piety
+Solution #3:
+Swap piety and wildgrowth. I'm pious in every room I go to, and sylvan/druid already have room-locked effects (reclamation and AP) so it makes more sense for them to have immobile hinder
+-------------------------------------------------------------------------------
+Decision:
+No plans to crank up the priest offense in this manner
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 290  (2026-12-02T18:11:45Z)
+Report #290
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Necromancy     Ability     : Soulcage
+-------------------------------------------------------------------------------
+Problem:
+Abilities such as soulcage and transmog do not currently play well with the city bounty (and possibly contract) systems, as they allow the player to evade the bounties, given that the kill that triggers the soulcage/transmog does not count. With the increasing amount of escape and defensive tools being made available, even if you jump them when they may not be expecting it, this gives them a lot more time to react and go full defensive.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow the trigger of soulcage/transmog to count for the kill and complete the bounty (and contract if not already happening).
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I've gone back and forth on this a lot. In terms of pure mechanics I agree this makes sense, but in terms of theme the whole notion of these abilities (particularly soulcage) is cheating death and living when you should not. Its less of a death and more of a vitality style skill in that sense. Often we have to just sacrifice rp/theme on the altar of mechanics, but in this case I don't think this is a significant issue to warrent that. Happy to be convinced otherwise, but generally I think this is fine to retain the abilities as they are
+-------------------------------------------------------------------------------

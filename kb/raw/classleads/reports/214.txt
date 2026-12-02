@@ -1,0 +1,17 @@
+# classlead show 214  (2026-12-02T18:10:54Z)
+Report #214
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Woodlore       Ability     : Campfire
+-------------------------------------------------------------------------------
+Problem:
+Sentinel is inconsistent with which abilities auto outrift materials. Traps for instance will automatically outrift all the materials for trap assembly but Campfire and Truss do not.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow Truss and Campfire to outrift the 3 wood and 1 rope automatically as a nice quality of life feature.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

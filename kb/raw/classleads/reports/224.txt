@@ -1,0 +1,17 @@
+# classlead show 224  (2026-12-02T18:11:01Z)
+Report #224
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Emulation      Ability     : Companion
+-------------------------------------------------------------------------------
+Problem:
+It is odd that a Psion can only dismantle their own servitors. There are reasons one may wish to remove a servitor from a location, and while they can be attacked and killed, it would be more elegant for the Psion to be able to dismantle them directly.
+-------------------------------------------------------------------------------
+Solution #1:
+Let any Psion DISMANTLE another's servitor. Make it a channeled action of a few seconds' time.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+The idea here is that its a personal creation so you'd know how to dismantle it, rather than it being say... something generated from a schematic
+-------------------------------------------------------------------------------

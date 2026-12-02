@@ -1,0 +1,19 @@
+# classlead show 247  (2026-12-02T18:11:16Z)
+Report #247
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Puppetry       Ability     : Liberate
+-------------------------------------------------------------------------------
+Problem:
+Liberate is cool, but it's a jester kill path - easily defeated and gimmicky. The time it takes to get to the required amount of tickles + liberate allows for an awful lot of counterplay. Curing against it correctly also does not provide any forking.
+-------------------------------------------------------------------------------
+Solution #1:
+Decrease the amount of tickles it takes to get to liberate from 4 to 3.
+Solution #2:
+Speed up vent.
+Solution #3:
+Give tickle a conditional tumble cancel like deathstrike - Tickle with damaged legs stops tumble.
+-------------------------------------------------------------------------------
+Decision:
+Solution one or two, or possibly working out a fork somewhere in the execution
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 295  (2026-12-02T18:11:48Z)
+Report #295
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Groves         Ability     : Forestbinding
+-------------------------------------------------------------------------------
+Problem:
+Forestbinding tilts forest-based conflict and area control a little too heavily in favor of Eleusis. The duration of forestbind is too long, stretching it from what could simply be a quick tactical move to a minutes-long denial. There are too few ways to bypass it for enemy groups. Serpent evade is one, but not all groups reliably have serpents, and other methods like track and portal directly take the enemy group to a forest-based Eleusis enemy group, usually with suboptimal results. Forestbinding often shuts down a room-by-room movement approach towards the enemyg roup.
+-------------------------------------------------------------------------------
+Solution #1:
+Drastically reduce the duration of forestbind to be in line with Pazuzu or stormfront, rather than the 3+ minutes (maybe 5 minutes) it is now. The way it currently works has big implications for beacon or liberation fights where time matters and a group might be locked out of approaching room by room.
+Solution #2:
+Increase the number of things that bypass the blockade on moving from non-forest-rooms to forest rooms. Astralform and blackwind should definitely be on the bypass list, arguably flying should be on it too, maybe even leap and leap equivalents.
+Solution #3:
+Reduce the kind of barrier that forestbinding presents. Either make it something that actively needs to be bypassed, i.e., make forestwalls appear in all relevant exits that can be chopped down with a short channel if someone is carrying an axe, or make it slow initial movement into a forest like rubble rather than preventing it entirely.
+-------------------------------------------------------------------------------
+Decision:
+We'll make incorporeal states bypass forestbinding. So astralform/blackwind/mistral - phase TBD (inclination is no, but we shall see)
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 201  (2026-12-02T18:10:46Z)
+Report #201
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Kena
+-------------------------------------------------------------------------------
+Problem:
+A well known problem for dual-cutting spec: Kena attuning at below 20% mana and then delivering impatience the next DSL, is underwhelming, either too late for impatience (they already low and can't focus anyway), or not sufficient to hit the 40% threshold for mana-artied people before they cure up and stand. Need a fork to enable head > leg > leg > torso fork for DSB or lock.
+-------------------------------------------------------------------------------
+Solution #1:
+increase the threshold to 40%. It's not that overtuned as it requires another DSL to deliver the empowerment effect.
+Solution #2:
+change ground effect: A chance to afflict impatience, paranoia or manaleech when sketched on the ground. Might be too strong for SNB. Consider increasing the pool of affs to balance.
+Solution #3:
+Leave Kena alone, but improve Pithakhan's drain in the presence of damagedhead.
+-------------------------------------------------------------------------------
+Decision:
+This one might be one we have to walk back, but I think we'll give solution 1 a chance
+-------------------------------------------------------------------------------

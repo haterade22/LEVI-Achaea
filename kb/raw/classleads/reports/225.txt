@@ -1,0 +1,18 @@
+# classlead show 225  (2026-12-02T18:11:02Z)
+Report #225
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Seafaring      Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Participation in seafaring is low, and a significant contributing factor is the requirement to know ship combat and/or defense to be able to do seafaring activities. The vast majority of players do not like ship combat with other players, and enabling these people to do seafaring activities without having to be involved with ship combat, would improve participation numbers.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an type of protective ward ability in the shipfitting skill. The ward can be installed on a ship docked at any harbor at the cost of 200 sea dragon scales. When activated, the ward will last two Achaean days. Once activated, dragon tears will be ineffective, no more fires will start, no more leaks will happen, and no further damage will be done to neither hull nor sails. These disabling effects apply to weapons on all ships attacking the protected ship, as well as the ship on which the ward was activated. Hinders such as tethers/grappling, disabling of weapons and figurehead, and entangling of riggings, will not be affected by the ward. To enable the 2-3 people who like and actively do ship combat to continue, the following requirements must be met before the ward is activated: neither the captain, nor any of the crew on board the ship must have participated in sinking a ship within the past 12 Achaean months. If the captain or any of the crew on board have sunk or fired on a sinking ship within the past 12 Achaean months, the ship's protective ward cannot be activated. Only the owner and/or captain can activate the ward.
+Solution #2:
+Add a seaspell, "enhanced shield". This enhanced shield spell will require having invoked shield spell, and will be in the same category as rainstorm, making it such that enhanced shield and rainstorm cannot both be invested at the same time. The enhanced shield cannot be broken by wavescthe, and will be maintained when the ship starts, stops, and changes movement, including starts/stop rowing and sailing, turning, windboosting, and wavecalling. Both enhanced shielding and shield will disperse when the shielding ship fires any weapons. The cost of invoking enhanced shield will be 50% of the seaspell caster's endurance, or some other large endurance cost. There will be no cost for maintaining enchance shielding.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This isn't a direction we're really interested in. Ways for low ship combat interest people to participate is good, but hard opt out mechanics aren't on the cards
+-------------------------------------------------------------------------------

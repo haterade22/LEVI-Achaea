@@ -1,0 +1,17 @@
+# classlead show 301  (2026-12-02T18:11:52Z)
+Report #301
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woodlore       Ability     : Grapple
+-------------------------------------------------------------------------------
+Problem:
+Sentinel is the only class in the game that has neither an escape ability (in the vein of evade, raido, projection, wavesurge, etc) OR a room hinder. With the serial nerfs to traps and sentinel hinder, one of the defining forestal factional classes has been effectively relegated to an arena warrior class. It has none of the aesthetic that it claims to have of being a highly mobile ambush class.
+-------------------------------------------------------------------------------
+Solution #1:
+As room hinder has been heavily classleaded and discussed in the past, I suggest instead a new ability called "grapple", which allows a sentinel to trigger an already-laid trap in a given direction, causing the trap to fire against the grappling sentinel and moving the sentinel in that direction as if evading (bypassing all hinder and blocks). Grapple clears the trap (it fires on the sentinel instead), preventing an evade-over-noose situation.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Fine with something akin to the proposal here, details TBD
+-------------------------------------------------------------------------------

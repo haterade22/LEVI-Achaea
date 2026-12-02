@@ -1,0 +1,17 @@
+# classlead show 345  (2026-12-02T18:12:21Z)
+Report #345
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Dragoncraft    Ability     : Piercetheveil
+-------------------------------------------------------------------------------
+Problem:
+Some Parthren Gare exits lead directly to city defendables, which have totems. There is simply no good reason for this. It only creates pathing issues if you are enemied to the city in question, and gives those cities with exists on primary paths leading to frequently traveled locations an unfair and illogical advantage, since a dragon who is enemied to them suffers a much greater degree of inconvenience.
+-------------------------------------------------------------------------------
+Solution #1:
+Move the offending exits one room away from the city Defendables.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

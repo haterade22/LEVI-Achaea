@@ -1,0 +1,17 @@
+# classlead show 126  (2026-12-02T18:09:56Z)
+Report #126
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       :                Ability     : Shadowmancy assimilate
+-------------------------------------------------------------------------------
+Problem:
+Assimilate has two primary downsides. One, it is obviously broadcast and has a limited duration. This means that you need to pressure the offense as much as possible AND keep the target from making their escape. Two, you typically are at your worst for keeping a target locked down as soon as you secure their shadow- you have likely used your age, which weakens your distort
+-------------------------------------------------------------------------------
+Solution #1:
+Assimilate restores you to 0 age when used. This still gives Years a place, since you would be able to spend age more freely, but you'd be able to start it immediately. Strengthening distort and giving the depthswalker access to all their skills again means that you can play more aggressively when you SHOULD be aggressive, without needing to treat it like a checkpoint and reset
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll consider some age restored on assimilate. Its a pretty quick cast already though so we've got to be careful here
+-------------------------------------------------------------------------------

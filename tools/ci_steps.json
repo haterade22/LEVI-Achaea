@@ -25,6 +25,8 @@
     {"id": "capture-test", "what": "the kbcapture importer", "argv": ["tools/test_kb_capture_import.py"]},
     {"id": "abadmin", "what": "the ABADMIN pages match kb/raw/abadmin", "argv": ["tools/kb_abadmin.py", "--check"]},
     {"id": "abadmin-test", "what": "the ABADMIN generator", "argv": ["tools/test_kb_abadmin.py"]},
+    {"id": "classleads", "what": "the classlead pages match kb/raw/classleads, and each finding names real reports and files", "argv": ["tools/kb_classleads.py", "--check"]},
+    {"id": "classleads-test", "what": "the classlead parser, the filing, the database and its gate", "argv": ["tools/test_kb_classleads.py"]},
     {"id": "fightlog-test", "what": "the fight-log importer", "argv": ["tools/test_fightlog_import.py"]},
     {"id": "decision-import-test", "what": "the decision-log importer (tools/decision_import.py)", "argv": ["tools/test_decision_import.py"]},
     {"id": "budget", "what": "CLAUDE.md is within its byte ceiling (docs/adrs/002): new detail goes to its one home, not into that file", "argv": ["tools/check_context_budget.py"], "quick": true},

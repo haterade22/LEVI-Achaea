@@ -1,0 +1,17 @@
+# classlead show 151  (2026-12-02T18:10:13Z)
+Report #151
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Survival       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Certain channeled abilities and post-lock defensive tools are stopped by prone and very little else, but not every class has access to a reliable source of prone
+-------------------------------------------------------------------------------
+Solution #1:
+Add a new skill in survival: Shove. A stand-alone prone available to all classes, cannot be used while off class balance or in combination with any class balance. This will allow classes with no access to prone the ability to interrupt channeled abilities or escapes in a pinch without becoming a core part of their kit that needs to be balanced around.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I do follow the thinking here, but generally I think that we have enough agnostic tools in this regard between the humble hourglass tattoo and weaponry for interrupting instakills if your class absolutely just does not have a way to do it, and on the other hand don't really like the idea of giving an agnostic on demand prone. Basically if a class needs something, I'd rather handle it on the class level in this regard
+-------------------------------------------------------------------------------

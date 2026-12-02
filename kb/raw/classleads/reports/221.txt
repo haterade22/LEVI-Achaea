@@ -1,0 +1,19 @@
+# classlead show 221  (2026-12-02T18:10:59Z)
+Report #221
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Oppression     Ability     : Torture
+-------------------------------------------------------------------------------
+Problem:
+This ability is intended to provide a means to achieve a milestone in combat that can be utilized by an Infernal Knight. It delivers the haemophelia affliction necessary to build bleeding damage in order to achieve an ability used for increased survivability. The benefit of this ability is gated behind breaking a limb while also afflicting with this specific affliction. Breaking the limb intentionally with this very specific affliction is not normally doable to make use of its effects. This is because knights typically prepare limbs to achieve a kill path. Meaning they are usually breaking limbs in order to execute a kill path in which they do not need the benefit of this ability, or they are breaking the limb in a necessity to survive and the needed 200 bleeding is not even achievable at this point due to already being behind in afflictions or momentum.
+-------------------------------------------------------------------------------
+Solution #1:
+Significantly increase the bleed damage delivered if utilizing this ability at the exact moment a limb breaks.
+Solution #2:
+Have every hit to an already broken limb give an increased amount of bleed damage, +20 per hit in addition to normal bleed already given.
+Solution #3:
+Lower the bleed threshold to the benefits that are achieved from this ability.
+-------------------------------------------------------------------------------
+Decision:
+I'm very hesitant to add more scalers here given how well infernal can snowball once it gets going (and particularly on the specs where this would end up being applicable)
+-------------------------------------------------------------------------------

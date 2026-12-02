@@ -1,0 +1,18 @@
+# classlead show 43  (2026-12-02T18:09:02Z)
+Report #43
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Shikudo        Ability     : Needle
+-------------------------------------------------------------------------------
+Problem:
+Crushed throat is curable by tree and class cures, making their kill very inconsistent against certain classes. This is a result of some class cures, such as dragonheal, being unaffected by double broken arms.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove Crushed Throat from the tree/classcure list
+Solution #2:
+Some class cures are able to be used with double broken arms while some aren't. Allow double broken arms to turn off all class cures
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I really wanted to do this one, but no matter how I map this out on paper I don't really see a way this is survivable at high level play if we made the change. I'm open to general dispatch changes to make that less true, though
+-------------------------------------------------------------------------------

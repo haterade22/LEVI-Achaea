@@ -1,0 +1,16 @@
+# classlead show 381  (2026-12-02T18:12:44Z)
+Report #381
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Weaponmastery  Ability     : Lunge
+-------------------------------------------------------------------------------
+Problem:
+Lunge 2h should be able to lunge with bastard swords, perhaps with an added balance tick to make up for the difference in weapon damage.
+-------------------------------------------------------------------------------
+Solution #1:
+Give Lunge to 2h as is
+Solution #2:
+Give Lunge to 2h with a significant balance knock to account for weapon dmg and to prevent spamming.
+Solution #3:
+Give Lunge to 2h on a short cooldown, as leaping with such a large weapon surely would expend a great deal of energy.
+-------------------------------------------------------------------------------

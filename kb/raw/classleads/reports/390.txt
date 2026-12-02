@@ -1,0 +1,16 @@
+# classlead show 390  (2026-12-02T18:12:50Z)
+Report #390
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Avoidance      Ability     : Epitomise
+-------------------------------------------------------------------------------
+Problem:
+When epitomise dodges an attack, it knocks the attacker's balance. This is significantly stronger than simply dodging the attack, notably because certain classes which use multiple actions per attack like class balance face a much higher chance of failing part of their attack. Additionally, epitomise can miss on unblockables/executes. While it's highly amusing to dodge these attacks, it's worth clarifying that behavior is intended.
+-------------------------------------------------------------------------------
+Solution #1:
+Rather than balance knocking, dodging epitomise just causes attacks to miss. Additionally, evaluate if all class balance abilities are dodgeable.
+Solution #2:
+Unblockables and instant kill abilities can no longer be dodged.
+Solution #3:
+Rework the edge case classes with combo abilities so they're capable of doing everything in one attack.
+-------------------------------------------------------------------------------

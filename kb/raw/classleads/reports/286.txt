@@ -1,0 +1,18 @@
+# classlead show 286  (2026-12-02T18:11:42Z)
+Report #286
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Reclamation    Ability     : Omniscience
+-------------------------------------------------------------------------------
+Problem:
+Omniscience reports on phased serpents' movement on the network unless using evade to move through every room
+-------------------------------------------------------------------------------
+Solution #1:
+Add a % chance to fail on picking up phased serpents' movement on the druid's network
+Solution #2:
+Remove omniscience's ability to report on phased movement if a druid's network exceeds 40 rooms
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Omniscience to not pick up phased movement. It'll continue to pick up astralform and blackwind
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 336  (2026-12-02T18:12:15Z)
+Report #336
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Reclamation    Ability     : Consume
+-------------------------------------------------------------------------------
+Problem:
+Several proposed classleads require vines on both ends. In addition to ward changes, there would need to be a mechanism to spread the vines.
+-------------------------------------------------------------------------------
+Solution #1:
+channeled ability that expands vines.
+Solution #2:
+manually dropping a corpse expand vines.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm fairly happy with the current tools for spreading vines
+-------------------------------------------------------------------------------

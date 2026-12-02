@@ -1,0 +1,18 @@
+# classlead show 142  (2026-12-02T18:10:07Z)
+Report #142
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Zeal           Ability     : Rebuke
+-------------------------------------------------------------------------------
+Problem:
+Priest was once the premier support class of Achaea, and many players are confused to find that modern priest isnt a support class by any means. Ironically but understandably it needed to lose access to healing for the health of the game. At the same time, priests contributions to a group fight and to group hunting are underwhelming. This classlead seeks to add back some of the healing flavor without going overboard in power.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a new rebuke to zeal that heals a random affliction from an ally, not targetable at yourself. Prayer length and conviction up for debate.
+Solution #2:
+Add a new rebuke to zeal that heals an allys health, not targetable at yourself. Prayer length and conviction up for debate.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+There was an intentional shift from support to more of a smite the wicked priest with the zeal update
+-------------------------------------------------------------------------------

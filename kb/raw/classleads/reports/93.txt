@@ -1,0 +1,18 @@
+# classlead show 93  (2026-12-02T18:09:34Z)
+Report #93
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : Expend
+-------------------------------------------------------------------------------
+Problem:
+Similar to Classlead 79, Dual Blunt expend with flails does not provide any feedback for its relapse affliction triggering.
+-------------------------------------------------------------------------------
+Solution #1:
+Have a flavor message for the weaponmastery user that the expend affliction has relapsed.
+Solution #2:
+Similar to solution 1, but display the message always, not just when the affliction was newly given. The receiver only gets the flavor message if the relapse affliction was not already present, this alternate solution would have the message always show up for the attacker.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Fine with a message on the relapse
+-------------------------------------------------------------------------------

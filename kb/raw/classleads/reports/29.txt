@@ -1,0 +1,19 @@
+# classlead show 29  (2026-12-02T18:08:52Z)
+Report #29
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Subterfuge     Ability     : Phase
+-------------------------------------------------------------------------------
+Problem:
+SHIP RETURN is able to be used while phased, allowing a person to traverse between their city, or other places of safety, to their ship with zero risk or chance for counter play.
+-------------------------------------------------------------------------------
+Solution #1:
+Prevent all ship commands from being used while phased.
+Solution #2:
+Prevent SHIP RETURN from being used while phased.
+Solution #3:
+Ship crews execute anyone phased on board. Sailors are superstitious! Thats how you get panic.
+-------------------------------------------------------------------------------
+Decision:
+I get what you're saying here, but ultimately I'm not sure there's really a difference between phase into ship return and phase into goto home city into unphase/ship return in practice. Happy to be convinced!
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 85  (2026-12-02T18:09:29Z)
+Report #85
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Tekura         Ability     : Hook
+-------------------------------------------------------------------------------
+Problem:
+Tekura punches and kicks don't do standardized limb damage. I think there's an opportunity to make tekura the 'simpler' of the two, with shikudo having the wide variety of limb damage on hits.
+-------------------------------------------------------------------------------
+Solution #1:
+normalize punch/kick limb damage
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Partially approved. We will normalise some of them but not all
+-------------------------------------------------------------------------------

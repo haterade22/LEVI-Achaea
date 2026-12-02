@@ -1,0 +1,18 @@
+# classlead show 127  (2026-12-02T18:09:57Z)
+Report #127
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Excision       Ability     : Crusade
+-------------------------------------------------------------------------------
+Problem:
+Crusade claims it allows us to perform various higher abilities, but the reality is it's only Hunt. There's more design space with Crusade that is not presently being utilized.
+-------------------------------------------------------------------------------
+Solution #1:
+In conjunction with classlead 38, Create a set of higher cost Wrath abilities that provide greater effects which are gated behind Pyre level, such as temporarily blocking cures to aflame or creating an affliction that causes fractures to relapse when Tenderskin is cured, creating a necessary threat for 2h.
+Solution #2:
+Crusade augments further abilities, such as Pyre increasing how much damage ablaze and tenderskin tics do, hallucinations relapses, and auto-activates darkshade regardless of time or if they're outside. Crusade is considered 'stuck' on the target for 90s regardless if they're alive or dead, preventing the Paladin from quickly cycling Crusade victims.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not strictly a rejection (you're right in that this design space was left here intentionally), but (particularly with very strong classes) we make changes of this nature when there is a specific problem to solve. I will keep this area in mind when looking at paladin two handed spec, but I'm not looking for flat across the board upgrades to paladin as of this time, since it is already very potent
+-------------------------------------------------------------------------------

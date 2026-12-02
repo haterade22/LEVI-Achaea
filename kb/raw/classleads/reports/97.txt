@@ -1,0 +1,18 @@
+# classlead show 97  (2026-12-02T18:09:37Z)
+Report #97
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Elementalism   Ability     : Convergence
+-------------------------------------------------------------------------------
+Problem:
+Convergence is a neat idea but with the prevalence of cards and other ways to instantly change continent, it runs into the same issue as old enlighten- they can just run and be obnoxious about it, denying the kill. And given how long it takes to make convergence line up, there should be a more immediate result.
+-------------------------------------------------------------------------------
+Solution #1:
+convergence affliction now enables CAST CONVERGE <name>, which is a short channeled instantkill effect that works cross-continent etc. It fades after ~5 seconds. If it fades before the channel starts, the ability fizzles. It operates similar to boosted doom, where interrupting it kills the caster but cannot be convenionally interrupted.
+Solution #2:
+make convergence work across planes/continents
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This was intended mostly as style points design, landing the converge is meant to equate to a kill. So we'll make this work cross continent and probably planes (but I'll need to run that by lore people first)
+-------------------------------------------------------------------------------

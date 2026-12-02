@@ -1,0 +1,17 @@
+# classlead show 101  (2026-12-02T18:09:40Z)
+Report #101
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Oppression     Ability     : Hellforge
+-------------------------------------------------------------------------------
+Problem:
+Currently Invest can be used inline with most cutting attacks in place of a venom, like DSL or HEW. But with blunt attacks like DOUBLEWHIRL or PULVERIZE it has to be invested separately. This more of a quality of life thing, but can we please have Invests work inline for all weapon attacks that can use them, including blunt ones?
+-------------------------------------------------------------------------------
+Solution #1:
+Make Invests work inline with all relevant blunt attacks like they do with cutting attacks.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This might make the doublewhirl syntax get kind of crazy, but we'll work something out
+-------------------------------------------------------------------------------

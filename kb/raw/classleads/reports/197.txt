@@ -1,0 +1,18 @@
+# classlead show 197  (2026-12-02T18:10:43Z)
+Report #197
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Shadowmancy    Ability     : Reap
+-------------------------------------------------------------------------------
+Problem:
+The ability of Depthswalkers to collect shadows from killing blows with reap or cull makes them snowball very hard in groups: Both degenerate and mutilate are significant chunks of burst damage with a shadow, and when the shadow is as trivial to get as being the lucky last hit, it means Depthswalker gets to add inordinate damage on top of their already extensive raid utility.
+-------------------------------------------------------------------------------
+Solution #1:
+Reap and cull only harvest a shadow on an Attune-ed target
+Solution #2:
+Reap and cull now only harvest a shadow on a truedeath, not starburst.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Seems we already did solution 2
+-------------------------------------------------------------------------------

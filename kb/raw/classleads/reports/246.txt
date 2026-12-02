@@ -1,0 +1,19 @@
+# classlead show 246  (2026-12-02T18:11:15Z)
+Report #246
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Pestilence     Ability     : Weariness
+-------------------------------------------------------------------------------
+Problem:
+Weariness can seriously damage the pariah's ability to get close to a kill. Other momentum classes, namely Shaman and Depthswalker have skills to mitigate this.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce the weariness miss chance by a certain percent per stuck plague
+Solution #2:
+Add a 'can't miss again' ala Hindsight.
+Solution #3:
+Swap the weariness hit to memorium, allowing the pariah to still build towards kill paths.
+-------------------------------------------------------------------------------
+Decision:
+You're basically asking for hindsight here but the reasons for hindsight being added don't apply for pariah, they're not missing the buffer affliction hit when the weariness miss happens like depthswalkers do. Moving weariness to memorium would make this applicable, but the necessity for hindsight is just a flaw in the depthswalker design, not something to aspire to. As things stand weariness is doing what its meant to in regards to Pariah.
+-------------------------------------------------------------------------------

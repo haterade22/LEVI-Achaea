@@ -1,0 +1,19 @@
+# classlead show 175  (2026-12-02T18:10:28Z)
+Report #175
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Propagation    Ability     : Thornrend
+-------------------------------------------------------------------------------
+Problem:
+In line envenoming and limb damage adds a high amount of quality of life for the usability of classes. Perhaps due to the age of the class, or oversight by previous Sylvan, thornrend was never modified to utilize this syntax.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow thornrend to envenom in line, with the syntax 'thornrend <target> <venom>'
+Solution #2:
+Improve on this functionality by including limb targeting with the syntax 'thornrend <target> <venom> <limb/none>'
+Solution #3:
+Improve on this functionality further by allowing for in-line propagation of herbs if the caster has propagation balance with the syntax 'thornrend <target> <venom> <limb/none> <herb>'
+-------------------------------------------------------------------------------
+Decision:
+This already exists, I'll update the abfile for envenom. We'll also add propagate
+-------------------------------------------------------------------------------

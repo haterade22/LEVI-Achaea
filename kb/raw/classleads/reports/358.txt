@@ -1,0 +1,16 @@
+# classlead show 358  (2026-12-02T18:12:29Z)
+Report #358
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Dragoncraft    Ability     : Pursuit
+-------------------------------------------------------------------------------
+Problem:
+Dragon is a fun class with a lot of tools, but there's an issue where the pieces don't all fit together for something cohesive. They lack any form of room hinder to guard executes, which leads to leg breaks being a required first step and pigeonholes what can be done.
+-------------------------------------------------------------------------------
+Solution #1:
+A new skill: pursuit. A toggleable single target room hinder (think tentacles, but it's a tail) that can also be set to be a short lived room chase similar to air lord's tailwind.
+Solution #2:
+Just the room hinder part of the above.
+Solution #3:
+Just the tailwind version of the above.
+-------------------------------------------------------------------------------

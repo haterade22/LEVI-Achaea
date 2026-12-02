@@ -1,0 +1,17 @@
+# classlead show 200  (2026-12-02T18:10:45Z)
+Report #200
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Anathema       Ability     : Presence
+-------------------------------------------------------------------------------
+Problem:
+The presence ability is a free passive fear proc that prevents any channeled attempts at execution even while the the Unnamable is truelocked.
+-------------------------------------------------------------------------------
+Solution #1:
+Make presence not passively fear when they are prone/paralyzed/locked. Doesn't even make since to
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+None of these solutions, but I agree there should be some way to turn this off post lock since you can generally move or disloyalty people for equivalent channel stoppers. I don't have a good idea for it yet, but will think it over
+-------------------------------------------------------------------------------

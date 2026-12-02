@@ -1,0 +1,19 @@
+# classlead show 26  (2026-12-02T18:08:50Z)
+Report #26
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : Hypochondria
+-------------------------------------------------------------------------------
+Problem:
+Hypochondria is an inredibly potent affliction in the serpent kit. It passively provides a ginseng stack, is part of a kelp stack, and provides impatience at the end of that smart chain. Currently you can suggest both it and hypersomnia in a single hypnosis chain, which effectively means you can give hypochondria twice: once via the snapped affliction and once via the curare ekanelia. Digging yourself out of a kelp stack and hitting hypochondria is sometimes the only way to survive in the onslaught of serpent afflictions and forks.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove hypochondria from the hypnosis skillset entirely.
+Solution #2:
+Change the trigger bite of the ekanelia to be something not high priority like paralysis
+Solution #3:
+Both of these or something else.
+-------------------------------------------------------------------------------
+Decision:
+See classlead 12
+-------------------------------------------------------------------------------

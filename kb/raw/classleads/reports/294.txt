@@ -1,0 +1,17 @@
+# classlead show 294  (2026-12-02T18:11:47Z)
+Report #294
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Reclamation    Ability     : Embrace
+-------------------------------------------------------------------------------
+Problem:
+I'm told that Embrace can't be used unless the Druid is the owner of the vines in the room. Given Eleusis' combined work to maintain a very impressive vine network, I can't think of a reason that the class' prep finisher needs to be gated that hard.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow a Druid to use Embrace while standing in a reclaimed location, regardless of who the vine owner is.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 324
+-------------------------------------------------------------------------------

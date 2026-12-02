@@ -1,0 +1,17 @@
+# classlead show 158  (2026-12-02T18:10:17Z)
+Report #158
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Survival       Ability     : Plunder
+-------------------------------------------------------------------------------
+Problem:
+Plunder is currently Pariah only. This is unfun, as no one plunders pariah crypts making the entire crypt mechanic underutilized.
+-------------------------------------------------------------------------------
+Solution #1:
+Move plunder to survival so more people can have fun with Pariah crypts.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I understand the desire to get crypts used more, but I think we can do this with tablet changes if that's the direction. I don't think its worth shoehorning non-pariah's into trying to do stuff in crypts, we can aim to incentivise more pariah-on-pariah conflict though
+-------------------------------------------------------------------------------

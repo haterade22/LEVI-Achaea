@@ -1,0 +1,19 @@
+# classlead show 302  (2026-12-02T18:11:52Z)
+Report #302
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : Siege
+-------------------------------------------------------------------------------
+Problem:
+Siege provides a slow, unreliable, room shield.  The damage is negligible even without accounting for the inaccuracy of it.  The absolute best case for success of hitting your intended target is 50%.
+-------------------------------------------------------------------------------
+Solution #1:
+Have siege hit on each message with the bard being able to cancel the channel after the first hit.  This still allows the opportunity for the siege to backfire, but provides more utility if it hits the intended room
+Solution #2:
+Narrow the targets of siege to just the intended target and the bard casting. The chances of hitting a target are already bad at 50%, is there any reason to lower them even further just because there are random citizens in a city during a raid or city defence? Or even make it 100% accurate.  Historical reality is nice, but there's really no point in this not working properly all the time.
+Solution #3:
+Provide a single target alternative that is 100% accurate and would function more like a meteor arrow.
+-------------------------------------------------------------------------------
+Decision:
+I'll make some adjustments here, though likely not the ones requested
+-------------------------------------------------------------------------------

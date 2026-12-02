@@ -1,0 +1,14 @@
+# classlead show 369  (2026-12-02T18:12:36Z)
+Report #369
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       :                Ability     : Areas
+-------------------------------------------------------------------------------
+Problem:
+There are enduring geography-related issues with the Savannah in Conquest. The area is huge and separated into several distinct areas, split by rivers, leading to issues around where beacons can be placed. Furthermore, its size and sprawl creates poor strategic flexibility at the geographic level, as the Savannah is too important/mandatory for accessing too many areas.
+-------------------------------------------------------------------------------
+Solution #1:
+Split the Savannah's separate zones into unique areas, even if they're just "Western Savannah" and "Eastern Savannah", etc, to give us options. Additionally move the road portion of the Savannah that goes from Central Wilderness down to Mhojave into its own area if possible.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

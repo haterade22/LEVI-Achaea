@@ -1,0 +1,17 @@
+# classlead show 196  (2026-12-02T18:10:42Z)
+Report #196
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Runelore       Ability     : Adapt
+-------------------------------------------------------------------------------
+Problem:
+The previous change to Adapt was very good, and eliminated major pain points with using Configuration for weapon-dependent abilities like Undercut, Concuss, or Assault. What Adapt still doesn't do well is allow flexibility in approach. If a Runewarden's Config is a bad match for the opponent, they have to withdraw and resketch to change tactics. Within reason, Adapt should allow the Runewarden to shift to a different approach without disengaging, as the name implies.
+-------------------------------------------------------------------------------
+Solution #1:
+Consider relaxing the restriction against Adapt working on the same weapon type. Adapt still has a 10s cooldown which gates how often a Runewarden could switch Configs, but if a one wishes to switch from a lock-focused Config to a damage-focused Config on a primary weapon, Adapt should allow that without the Runewarden withdrawing from the fight.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Unfortunately have to reject this one. This inflexibility wis by design and I feel fits the runewarden asthetic more (sketch powerful runes, but if those runes are wrong you're in a bind etc). Sorry!
+-------------------------------------------------------------------------------

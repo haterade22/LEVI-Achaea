@@ -1,0 +1,17 @@
+# classlead show 20  (2026-12-02T18:08:46Z)
+Report #20
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Oppression     Ability     : Torment
+-------------------------------------------------------------------------------
+Problem:
+Infernal torment (and other infests) fire before expend is processed, giving infernal access to easy fractures that other DWB classes do not have access to, which boosts their overall affliction potential
+-------------------------------------------------------------------------------
+Solution #1:
+Have invests proc after expend checks for affs to bring it in line with all other specs
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+To clarify, exact analogues across specs for each flavour of warrior is not a design goal. Infernal doing some things better in this regard is a feature. If people consider that extra stuff too good we can have that discussion, but x warrior does something the others can't with a spec in and of itself isn't cause for concern
+-------------------------------------------------------------------------------

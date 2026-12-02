@@ -1,0 +1,15 @@
+# classlead show 363  (2026-12-02T18:12:32Z)
+Report #363
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Miscellaneous  Ability     : Dousing
+-------------------------------------------------------------------------------
+Problem:
+Firewalls are fun. What's not fun is the fact that you can DOUSE ROOM and instantly kill -every single firewall- in the room in one fell swoop. This comes at a miniscule balance requirement, and is honestly too strong of a counterplay for the great and honourable firewall, especially when talismans and abilities like the ironcauldron and wildfire have significant limitations.
+-------------------------------------------------------------------------------
+Solution #1:
+Make DOUSE ROOM only able to douse one firewall at a time, at random (or targeted if you want. Go for it).
+Solution #2:
+Significantly increase the balance of DOUSE to balance the counterplay of setting up these delicate, beautiful majestic walls of death,
+Solution #3:
+-------------------------------------------------------------------------------

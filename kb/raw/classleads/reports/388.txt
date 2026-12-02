@@ -1,0 +1,16 @@
+# classlead show 388  (2026-12-02T18:12:49Z)
+Report #388
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Zeal           Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Conviction is a class resource that is mostly ignored, as it never really factors into the flow of any fight, solo or group. Gaining Conviction is easy, but there are very few ways to actually expend any for more powerful abilities. It serves as a minor gate, and that's about all. I'd like to expand the actual use of this resource, so there are drains in place for cool abilities
+-------------------------------------------------------------------------------
+Solution #1:
+ALIGHT - Utilize 20% of your Conviction against a target with guilt and spiritburn to give the BLISTERED affliction
+Solution #2:
+TETHER - Utilize 20% of your Conviction against a target with guilt and justice to give the WATERBONDS affliction
+Solution #3:
+REJOICE - Utilize 40% of your Conviction to revitalize yourself, healing 25% of your health
+-------------------------------------------------------------------------------

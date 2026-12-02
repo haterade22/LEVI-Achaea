@@ -1,0 +1,17 @@
+# classlead show 150  (2026-12-02T18:10:12Z)
+Report #150
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Groves         Ability     : Portability
+-------------------------------------------------------------------------------
+Problem:
+Despite not being destroyed or really impacted in any way, the Yggdrasian Splinter artifact is unwielded and the fist sigil is removed each time you use it for Grove portability. This adds unnecessary and somewhat unbelievable tedium for a staff that never leaves your possession.
+-------------------------------------------------------------------------------
+Solution #1:
+If the artifact quarterstaff is used for portability, skip the quarterstaff is destroyed process entirely and allow it to remain wielded with the sigil still attached.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

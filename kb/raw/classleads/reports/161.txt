@@ -1,0 +1,18 @@
+# classlead show 161  (2026-12-02T18:10:19Z)
+Report #161
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Composition    Ability     : Crescendo
+-------------------------------------------------------------------------------
+Problem:
+Crescendo is supposed to be a tool for bard to stick additional afflictions by forcing an eat for crescendo every 4-5 eats. Currently none of the crescendo effects are powerful enough to justify the long balance cost of finales, so crescendo often goes ignored by the bard and the target.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a syntax to refrain that allows the bard to consume a fully stacked crescendo on the target to give a second refrain affliction with their attack.
+Solution #2:
+Let finale be usable in combination with a bladedance attack, either in place of a refrain or in addition to it.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I agree with the premise here, but the solution 1 proposal would make the syntax very unwieldy and the solution 2 suggestion might prove too much. We can discuss this one
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 216  (2026-12-02T18:10:56Z)
+Report #216
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Domination     Ability     : Summon
+-------------------------------------------------------------------------------
+Problem:
+Occultists are unable to summon entities while standing on the Chaos Plane as they have "no need of summoning" while there. In the absence of another way to access Domination, the Occultist might need summoning! In the event of fighting on the Chaos Plane, the Occultist would have to walk out of Chaos to summon entities FROM Chaos and then return TO Chaos to fight.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow "summoning" on the Chaos Plane with a different summon message that does not include any "swirling portals".
+Solution #2:
+In addition, allow free swift summoning while standing in Chaos, with the normal restrictions on swift summoning certain entities.
+Solution #3:
+For clarity, add an Inept 0% AB DOMINATION SUMMON skill that includes all of the summoning syntaxes from HELP DOMINATION.
+-------------------------------------------------------------------------------
+Decision:
+Fine with summon on the plane with a different mesage
+-------------------------------------------------------------------------------

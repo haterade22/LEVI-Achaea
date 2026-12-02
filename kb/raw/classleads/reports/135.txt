@@ -1,0 +1,19 @@
+# classlead show 135  (2026-12-02T18:10:02Z)
+Report #135
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Runicarmour
+-------------------------------------------------------------------------------
+Problem:
+Sword-and-Shield Runewardens have Gebu and Gebo that do function when sketched on shields, but shields cannot be empowered per RUNICARMOUR. I think this is an oversight from the pre-Weaponmastery days.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow shields to be empowered per RUNICARMOUR, like any other armour.
+Solution #2:
+Make RUNEBINDING to apply to shield Gebo/Gebu, so that these effects last as long as body runes.
+Solution #3:
+Allow shields to be empowered per RUNEBLADES, with the associated PITHAKHAN, NAIRAT, EIHWAZ, or HUGALAZ rune effects. Should be fine.
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

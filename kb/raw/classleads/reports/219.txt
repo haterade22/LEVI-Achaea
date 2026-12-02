@@ -1,0 +1,19 @@
+# classlead show 219  (2026-12-02T18:10:58Z)
+Report #219
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Elementalism   Ability     : Emanation
+-------------------------------------------------------------------------------
+Problem:
+Emanation water has a big problem: the natural place to cast it is immediately after succeeding on a focus lock, but doing so is also naturally horrible, because all it does is disrupt, without supporting the lock at all. This makes Magi's most effective strategy even weaker.
+-------------------------------------------------------------------------------
+Solution #1:
+Add confusion to emanation water.
+Solution #2:
+Add recklessness to emanation water.
+Solution #3:
+Only add a focusable affliction (such as stupidity) to emanation water if the target has fulminated (reacting with the electrical nature of the target or somesuch)
+-------------------------------------------------------------------------------
+Decision:
+I'm conscious that a flat +1 on the focus might end up being too much here, but I think we can safely add sttuttering to emanate water. This will be a net zero if stuttering has somehow stuck from the  resonance hit but will be a +1 if it hasn't (and is generally a low impact affliction in this situation outside of the focus aspect). It will also tend to be cured off quickly if the lock is broken
+-------------------------------------------------------------------------------

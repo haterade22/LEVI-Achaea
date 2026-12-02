@@ -1,0 +1,19 @@
+# classlead show 266  (2026-12-02T18:11:29Z)
+Report #266
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Spirituality   Ability     : Strip
+-------------------------------------------------------------------------------
+Problem:
+Angel strip is extremely fast and can be combo'd with recite. Stripping shield at 1.6 seconds with an aff means that shield is not a very good defensive option. It's even fast enough to that you can break a limb on your target while they're standing, strip their shield and prone them with leg break before their restoration resolves. It also has a pretty unique benefit among shield breaks that if they don't have shield it gets some value because it strips a random def instead. Possibly keep the faster speed for bashing? Does angel strip even work on denizens?
+-------------------------------------------------------------------------------
+Solution #1:
+Slow down angel strip to 1.7 seconds (2s base eq).
+Solution #2:
+Slow down angel strip even more. Shouldn't be slower than 2s probably (2.4 base), but somewhere in the range between solution 1 and 2
+Solution #3:
+Make angel strip only hit shield so if they're unshielded it's just wasted
+-------------------------------------------------------------------------------
+Decision:
+Reasonable, we'll move this to 2s base for pvp
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 244  (2026-12-02T18:11:14Z)
+Report #244
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Ignition       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Fire Lord has relatively limited group utility: It brings mediocre damage without time to build a brand, a health-based instakill with momentum-based requirements, and the very-telegraphed incandescence bombs. It offers little hinder beyond Blister and no ability to force movement. Furthermore, despite the Fire element being known for holocaust globes and firestorms, the only room damage is the slight tickle from Hearth and the odd requirements of extinction. The end result is a fun class for dueling that offers one or two group tricks that are better pulled off by other classes. It could use a little more love.
+-------------------------------------------------------------------------------
+Solution #1:
+New ability: Detonate. While standing in a crucible, a Fire Lord can detonate it to remove the crucible, deal a small amount of damage or add ablaze, and have a chance of forcing all non-Fire Lords out of the room. More spark would increase the odds of successful movement.
+Solution #2:
+Same general idea as 1, but adds the blistered affliction instead of forced movement.
+Solution #3:
+Same general idea as 1, but detonating the crucible starts a delayed explosion similar to a holocaust globe. The delay on the explosion should be somewhat randomized ala normal holocaust globes. In the interest of avoiding time paradoxes and undue fire damage, a crucible can not be created while one is detonating.
+-------------------------------------------------------------------------------
+Decision:
+Some form of solution 1, some details TBD
+-------------------------------------------------------------------------------

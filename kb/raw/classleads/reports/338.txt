@@ -1,0 +1,18 @@
+# classlead show 338  (2026-12-02T18:12:16Z)
+Report #338
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woodlore       Ability     : Thornspray
+-------------------------------------------------------------------------------
+Problem:
+I searched my logs and I've used the thornspray ability in group combat six times in the last 5 IRL years of 24/7 logging (once in 2025, three times in 2024, once in 2023, and once in 2022). Only two of those occasions have been via the modern conquest system. This is not for lack of trying - the only two recent instances were contrived group combat situations where thornspray was forced and not strategically necessary. By contrast I've used holocausts on 71 separate group combat occasions over the same time period. Because thornspray is regularly pointed to as some mystical and powerful ability that serves as an argument against Eleusis having a real factional AoE attack, it's become a problem when opportunities to use it are next to nonexistent.
+-------------------------------------------------------------------------------
+Solution #1:
+Expand the use of thornspray to non forest rooms that are reclamation vined.
+Solution #2:
+Delete the thornspray ability entirely and replace with a more viable factional AoE.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not against this, but I will change thornspray to work differently in vined rooms. The unblockable damage nature of it is very strong and it does justify being locked to forest rooms only (and is arguably too strong in that case)
+-------------------------------------------------------------------------------

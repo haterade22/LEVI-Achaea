@@ -1,0 +1,17 @@
+# classlead show 166  (2026-12-02T18:10:23Z)
+Report #166
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Hypnosis       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Serpent is in a good place offensively, but theres always room to add fun new tools to a the group toolkit of classes!
+-------------------------------------------------------------------------------
+Solution #1:
+Add a hypno suggestion to hypnosis that cures an ally of an affliction.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Doesn't really fit with the serpent theme. Various vicious killers like the esteemed Dr. Lecter may have been medical professionals, but this isn't really the serpent concept
+-------------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+# classlead show 352  (2026-12-02T18:12:25Z)
+Report #352
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Puppetry       Ability     : Fashion
+-------------------------------------------------------------------------------
+Problem:
+This classlead is intended to address both Vodun and Puppetry and some of the clunkiness around doll/puppet management. Since dolls/puppets are destroyed on kill and death by the hands of the target, and can't be premade, this leads to a clunky situation where a lot of the time your team opens on someone, you have to spend time fashioning a new puppet/doll. I think there is design space to make this less onerous in group fight contexts specifically. As a primary example, if you're asked to contribute damage as one of these classes, you have to fashion on target in room just to be able to throttle. If you happen to get the kill, you are rewarded with having to fashion again. It feels frustrating to spend a good portion of these sorts of engagements just fashioning.
+-------------------------------------------------------------------------------
+Solution #1:
+Rather than being wholly destroyed on death or kill, puppets and dolls are reduced to one fashion. Possibly increase throttle out of room to requiring 2 fashions if needed.
+Solution #2:
+Allow us to premake 1 fashion "rough humanoid" dolls that are then made to look more like adventurers through fashioning. Increase throttle to requiring 2 fashions to prevent inevitable adventurer with 200 dolls doing discount kai choke.
+Solution #3:
+Just let us choke them out without needing to go through an intermediary.
+-------------------------------------------------------------------------------

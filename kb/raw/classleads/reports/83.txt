@@ -1,0 +1,19 @@
+# classlead show 83  (2026-12-02T18:09:28Z)
+Report #83
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Tekura         Ability     : Wrt
+-------------------------------------------------------------------------------
+Problem:
+WRT TORSO is fairly broadcast now, with limb damage being easy to track. While you can play around with blackout to potentially hide it, there's definitely room to smooth out the tekura monk execute especially in conjunction with other reports (specifically targeting telepathy - force).
+-------------------------------------------------------------------------------
+Solution #1:
+Allow WRT TORSO to work like sunrise and sunset. This prevents self-counting from fizzling bruisedribs attempts (break torso, they touch shield or pocket leg while restoration resolves).
+Solution #2:
+If you use WRT TORSO on someone with 2 damaged arms, have it also prone them
+Solution #3:
+Both preferred
+-------------------------------------------------------------------------------
+Decision:
+Solution 2
+-------------------------------------------------------------------------------

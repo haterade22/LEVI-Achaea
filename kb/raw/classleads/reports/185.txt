@@ -1,0 +1,18 @@
+# classlead show 185  (2026-12-02T18:10:35Z)
+Report #185
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : TwoArts        Ability     : Doya
+-------------------------------------------------------------------------------
+Problem:
+The avoidance changes did wonders for blademaster, but now there are some tools in the kit that dont really have a place. Thyr and Doya both increase the blademasters accuracy. Thyr also hits faster, which is the main benefit, but doya is slower and does more limb damage to compensate. The trade-off isnt particularly compelling from a damage or limb damage per second perspective, since Arash exists. On top of that, it means less uptime on hindering afflictions.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the limb damage of doya to double down on the harder hitting but slower stance.
+Solution #2:
+Increase the speed of doya attacks to lessen the penalty for using the stance.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

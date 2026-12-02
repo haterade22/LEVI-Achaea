@@ -1,0 +1,17 @@
+# classlead show 114  (2026-12-02T18:09:48Z)
+Report #114
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Evileye        Ability     : Stupid
+-------------------------------------------------------------------------------
+Problem:
+On demand impatience + stupidity on a speed aff class continues to be too disruptive to classes that depend on chained commands, rendering the interaction uncompetitive. Bard has been addressed, leaving Apostate as the top abuser, with Alchemist as suspect.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove Stupid from Evileye and replace with shyness to preserve a goldenseal stack but allowing opponents to fight back.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I've settled on something here, see classlead post for details
+-------------------------------------------------------------------------------

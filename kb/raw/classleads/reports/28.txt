@@ -1,0 +1,18 @@
+# classlead show 28  (2026-12-02T18:08:52Z)
+Report #28
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Hypnosis       Ability     : Snap
+-------------------------------------------------------------------------------
+Problem:
+Snap as it currently exists with an eq cost has removed the serpent's ability time their snaps in both combat and theft.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the eq requirement on snap, and instead give seal a cooldown period where snaps will not trigger the implanted suggestions. This would still prevent instantaneous seal snaps while not prohibiting its timed application in combat and theft.
+Solution #2:
+Leave the eq cost on snap but allow serpents more custom seal times above 3s, but allowing to define milliseconds as well (ex: 3.65s seal vs 3s). This would partially address combat snap timing use cases and maybe the theft use cases.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm (mostly) happy with how the snap change has panned out. I don't think its a perfect solution, but it does address the primary concerns I had with how snap was being used and I don't believe the proposed solution here would be preferable
+-------------------------------------------------------------------------------

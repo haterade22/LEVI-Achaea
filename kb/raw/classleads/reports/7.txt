@@ -1,0 +1,19 @@
+# classlead show 7  (2026-12-02T18:08:38Z)
+Report #7
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 13
+Skill       : Miscellaneous  Ability     : Mining
+-------------------------------------------------------------------------------
+Problem:
+Mining in its current form has the possibility of being manipulated. Since lodes spawn off a formula based on when the last mines complete or a hard timer, this gives miners a way to manipulate future lode drops. This has resulted in a few people being able to have  almost complete control on silver, ice and gems lodes more recently. This can be verified by checking who has claimed ice, silver and gems lodes in the last ten to fifteen game years. This is particularly evident with high rarity lodes. This issue is further compounded by the fact that lodes are spawned in clusters as opposed to discrete lodes which might provide more equal opportunity to mine them. This has overarching impact on the game economy and the game overall since city defense require rarer commodities to sustain.
+-------------------------------------------------------------------------------
+Solution #1:
+Rather than have lodes of the same type spawn together, have lode spawns discretely at fixed intervals. The percentage chance of a particular type of lode spawning can be controlled. This provides enough variety and a constant stream of lodes for miners to pick and choose from every few months. This change along with mining drops reverting back to a fixed time of the day could help make mining more inclusive and less daunting for a broader population of players. The problem is with automated miners but they would be forced to choose if they want to take a particular mine or wait for a more lucrative one thus helping with the problem.
+Solution #2:
+Give cities the ability to send out Geology crews to specific mining locations around the world on a yearly basis. Rather than send them out to all locations, each city would be restricted to two or three areas. These would cost some commodities (ideally the likes of platinum which currently have lower usage). These Geology crews would provide reports within a day of possible lodes appearing in the region. As a result, mining would be more equitable and allow more miners to get involved.
+Solution #3:
+Have mining strongholds serve an additional purpose of relaying potential lode drops in that area. Strongholds would be controlled by cities rather than individuals and provide the city with intelligence of lodes potentially appearing within a given area in addition to serving their existing use. The scope of Stronghold related classleads will be discussed separately.
+-------------------------------------------------------------------------------
+Decision:
+Approved to rework strongholds
+-------------------------------------------------------------------------------

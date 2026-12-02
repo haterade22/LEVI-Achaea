@@ -1,0 +1,19 @@
+# classlead show 192  (2026-12-02T18:10:40Z)
+Report #192
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Weaponmastery  Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Dual blunt: A successful defend against a pulp attempt to see lingering skullfractures threaten into an eventual kill, or a very long disengage to cure up, not very fun for both sides. Lingering skullfractures after a committed pulp attempt needs to go, so a fresh round can begin. Suggesting new skill: Clobber.
+-------------------------------------------------------------------------------
+Solution #1:
+"Clobber" requires both balance and equilibrium, but doesn't use them. Converts skullfractures 5 and above to raise a level of head damage, any level below 5 does damage scaling with fractures. Designed to be combo'd with pulp. A wrongful clobber will nullify a pulp attempt and also remove all fractures, making pulp a committed attempt.
+Solution #2:
+Clobber to be used off balance, costing 3.4s EQ. This will cause pulp being a single action after clobber of fractures, 3.4s EQ means defence will be similar to mangledhead pulp. But I am afraid it's then too easy to defend a pulp attempt.
+Solution #3:
+Just ideas, Clobber at 3-4 skullfractures can give 1s stun, epilepsy and recklessness, to give synergy with other classes- monk, psion, apostates, priests, occultists, come to mind.
+-------------------------------------------------------------------------------
+Decision:
+Approved for discussion as a possible approach alongside 262
+-------------------------------------------------------------------------------

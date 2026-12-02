@@ -1,0 +1,18 @@
+# classlead show 284  (2026-12-02T18:11:41Z)
+Report #284
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Necromancy     Ability     : Disfigure
+-------------------------------------------------------------------------------
+Problem:
+Apostate can deliver disloyalty at a slight eq knock compared to evileyes balance. This is a valerian cure, which stacks with manaleech, hellsight, and slickness. This means that even curing correctly, you're fighting an RNG kelp stack chance to hit an RNG smoke stack change to cure for the lock gate while under paralysis. I don't think that tertiary smoking stacks have a place in the current Apostate kit.
+-------------------------------------------------------------------------------
+Solution #1:
+Have disfigure require bal and eq to use
+Solution #2:
+Increase the EQ cost on disfigure
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+The proposed solutions kill this ability, and in general while this is very strong against certain classes I'm not necessarily opposed to apostate having particularly favourable matchups. We can look at small changes here, but completely decimating the mechanic isn't really on the cards
+-------------------------------------------------------------------------------

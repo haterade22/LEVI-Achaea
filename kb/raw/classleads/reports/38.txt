@@ -1,0 +1,18 @@
+# classlead show 38  (2026-12-02T18:08:58Z)
+Report #38
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Excision       Ability     : Wrath
+-------------------------------------------------------------------------------
+Problem:
+Wrath abilities are much too expensive and create very short windows where the Paladin is capable of fighting to strength, especially when not equipped with high level artefact weapons. After calculating even just the bare minimum that the Paladin might throw on the target for a kill attempt (Crusade, Pyre x3, Piety, Repent x2, Bladefire), you lose 75% wrath and gain 20% back over 26.5s, making for a net loss of 55% Wrath. This means that if the opponent resets the fight twice, then the Paladin must play defensively and wait around for wrath to make any sort of kill attempt or just go home.
+-------------------------------------------------------------------------------
+Solution #1:
+Make all wrath costs cheaper.
+Solution #2:
+Make them cheaper when the target is affected by Crusade, not just hellsight.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I have kept these costs deliberately quite high. Paladin is meant to be much more surgical with strong payoffs. Its possible some of those payoffs aren't quite there currently, but in that case that is what we should look at - I don't want to see a situation where the resource management stops being an actual consideration
+-------------------------------------------------------------------------------

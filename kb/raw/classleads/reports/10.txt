@@ -1,0 +1,18 @@
+# classlead show 10  (2026-12-02T18:08:40Z)
+Report #10
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Venom          Ability     : Ekanelia
+-------------------------------------------------------------------------------
+Problem:
+We have all the adjustments to slow down herb pressure, I think focus balance can be an opportunity to switch dynamics, so I am going to try some new suggestions, hopefully incentivize into focus balance and not all focused on pushing herb which is so mainstream right now.
+-------------------------------------------------------------------------------
+Solution #1:
+new ekanelia: Trigger: stupidity, Conditions: deadening and dementia, Result: paranoia. This gives a burst of mentals, use deadening, encourages 1s seal and stronger focuslock, and relief herb pressure when they choose to bite this.
+Solution #2:
+new ekanelia: Trigger: stupidity, Conditions: unblind and undeaf, Result: paranoia and dementia. Strong Mental bursts in exchange for the use of oculus and prefarar (less serious herb pressure).
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Probably not these exactly, but I'm fine adding this as we'll be taking away power in the existing routes
+-------------------------------------------------------------------------------

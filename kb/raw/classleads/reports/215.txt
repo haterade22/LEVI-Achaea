@@ -1,0 +1,19 @@
+# classlead show 215  (2026-12-02T18:10:55Z)
+Report #215
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Occultism      Ability     : Transcendence
+-------------------------------------------------------------------------------
+Problem:
+Transcendence uses 6% karma and a quite long channel (~30s) to generate a one-way gateway to the Chaos Plane which may be "sniped" by someone else (friend or foe) using ENTER GATEWAY. Occultists who have not embraced class, do not have a pact with Xenophage, or do not have some other method to travel to the Chaos Plane must use Transcendence to travel to the Chaos Plane. However, Transcendence very quickly becomes  obsolete as the Occultist gains much less limited and quicker means of traveling to Chaos. In addition, transcendence fails entirely on Meropis and other distant or special locales, further limiting an already very short list of use cases.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove continent and planar restrictions, other than specific lore-based blacklisted areas (e.g. Nur).
+Solution #2:
+Add a syntax to Transcendence that allows the Occultist to keep the resulting gateway open as long as they do not move from the room or attack.
+Solution #3:
+Add a mechanic (in another skill learned later on, or in Domination) that allows a second Occultist standing on the Chaos Plane to target someone transcending and duplicate the channel, making the resulting gateway bidirectional as long as both continue to channel.
+-------------------------------------------------------------------------------
+Decision:
+Transcendence is generally meant to be a bit of a chore because it is something which becomes superceeded as you acquire other methods. I get the desire here, but I think this is good flavour generally speaking
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 117  (2026-12-02T18:09:50Z)
+Report #117
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Striking       Ability     : Hamstring
+-------------------------------------------------------------------------------
+Problem:
+Hamstring + a Blademaster departing by various means has no counters and overperforms, allowing a Blademaster ~8 seconds of reprieve on demand.
+-------------------------------------------------------------------------------
+Solution #1:
+Hamstring no longer generates Shin, but costs 5 Shin to Strike. Hamstring aff from Hamstring Strike is now cured from target if the Blademaster leaves the room, as the Blademaster's Shin application has been broken. Mechanically, this might need an Engage-like tag to the Strike in order to tag the caster.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I approved this originally, but I've got an idea for blademaster slowly coalescing that I think will ultimately solve this through a less patched on approach
+-------------------------------------------------------------------------------

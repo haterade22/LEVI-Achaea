@@ -1,0 +1,17 @@
+# classlead show 183  (2026-12-02T18:10:34Z)
+Report #183
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Ignition       Ability     : Brand
+-------------------------------------------------------------------------------
+Problem:
+Kkractlebrand and latched are cured by sipping health, but serverside will not sip health to cure it unless your health is low enough that you would sip regardless. In addition, kkractlebrand  has levels that are reasonably important, but there is no way to determine those levels for the defender without additional scripts.
+-------------------------------------------------------------------------------
+Solution #1:
+Display the level of kkractlebrand through gmcp like other stackable afflictions, and allow serverside curing to sip for kkractlebrand and latched.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

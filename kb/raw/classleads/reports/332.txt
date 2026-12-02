@@ -1,0 +1,19 @@
+# classlead show 332  (2026-12-02T18:12:12Z)
+Report #332
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Pranks         Ability     : Suicidemice
+-------------------------------------------------------------------------------
+Problem:
+Suicidemice do not follow through Hermit Tarot, when you then call the mice they come into your Inventory and there is a balance to drop them, causing an issue with both leaving them behind to be killed, or a number of balance requirements to actually use them again.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow Mice to follow through Hermit
+Solution #2:
+Allow an additional option to CALL MICE, allow for CALL MICE HERE or CALL MICE INV depending on where you want them
+Solution #3:
+Allow Mice to follow through Hermit for those wth the LEADROPE artefact
+-------------------------------------------------------------------------------
+Decision:
+Solution 2
+-------------------------------------------------------------------------------

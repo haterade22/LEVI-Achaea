@@ -1,0 +1,16 @@
+# classlead show 385  (2026-12-02T18:12:47Z)
+Report #385
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Crystalism     Ability     : General
+-------------------------------------------------------------------------------
+Problem:
+Crystals are a horribly dated mechanic, that could sorely do with a glow up. Master Crystals aren't really at-risk of being depleted and ruined anymore, but there's still the entire awful nature of having to physically go to it, refine 11 different shapes, up to a maximum of 10 at a time, taking balance every single time. I think the method could be greatly improved, while still keeping the theme of how crystals work.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the amount of crystals you can refine at a time. Probably the most boring solution, but it would at least help alleviate the annoyance a little bit if we could refine like 50 at once.
+Solution #2:
+REFINE simply chips away the Master Crystal into chunks, which you then store in your rift as unformed crystals. You can then OUTRIFT UNFORMEDCRYSTAL AS <shape> and Spin it. SPIN <crystal> would share the behaviour, wherein it'll simply draw the unformed and spin it. Unspun crystals can revert to unformed ones again after a few minutes in the player's rift, so that they can be INRIFTed again.
+Solution #3:
+Personally I like solution 2, but a third solution could be removing crystals/refining entirely and making SPIN <crystal> draw upon the Master Crystal's power to form the crystal right there in the room. I mean EMBED <vibe> already automatically outrifts and spins the crystals all in one action, so this is just removing the physical items.
+-------------------------------------------------------------------------------

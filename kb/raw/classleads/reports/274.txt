@@ -1,0 +1,19 @@
+# classlead show 274  (2026-12-02T18:11:34Z)
+Report #274
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Runelore       Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Currently DwC is a cutting class with no bleed mechanic. Lagul on a runeblade does not produce a great deal of bleed. DwC would benefit from a Haemophilia give which would positively impact Mana drain due to more bleed while also being in line with the profession.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the viability of Lagul by having it also Haemophilia
+Solution #2:
+Have Pithakhan give Haemophilia above 50% Mana and Below 50% Mana drain
+Solution #3:
+Create a new attack type that gives Haemophilia
+-------------------------------------------------------------------------------
+Decision:
+This is not a direction we're looking to take runewarden
+-------------------------------------------------------------------------------

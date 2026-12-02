@@ -1,0 +1,19 @@
+# classlead show 108  (2026-12-02T18:09:44Z)
+Report #108
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Artefacts      Ability     : Warhorn of heroes
+-------------------------------------------------------------------------------
+Problem:
+I am confident in saying that the majority of the Achaean playerbase is tired of seeing this thing get blown 20+ times per day, sometimes vs the same person over and over. At some point it stops being an in-character thing and just becomes a form of petty harassment. If a challenge is not accepted on the first try, its not likely to be accepted on the 10th. A longer cooldown, or some practical limit on the number of times per Achaean month this thing can be used, is badly needed. The same goes for any Knightly thing that mimics the horn.
+-------------------------------------------------------------------------------
+Solution #1:
+Limit the number of times a player can be challenged in this way to once per Achaean month.
+Solution #2:
+Put a cooldown on the horn of at least an hour per use.
+Solution #3:
+Make the horn cost something so that it is prohibitive to blow it over and over. To make a comparison, the BRIBE skill in seafaring costs somewhere between 20-45k per usage and everyone just gares away and laughs. The horn could start at 500 per blow, and scale up with each addition usage per month. 500-->5000-->10000-->15000 etc. Or it could cost commodities. Or heck, anything really.
+-------------------------------------------------------------------------------
+Decision:
+Oniar has mostly made people spam this less since the bloodthirst gets sated through that avenue instead, so I don't think a nerf here is really needed any longer
+-------------------------------------------------------------------------------

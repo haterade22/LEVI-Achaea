@@ -1,0 +1,18 @@
+# classlead show 333  (2026-12-02T18:12:13Z)
+Report #333
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Subterfuge     Ability     : Phase
+-------------------------------------------------------------------------------
+Problem:
+Phase, along with evade, gives serpents near total control over both setting the terms of engaging and disengaging from fights. If a serpent is ever able to slip away from you for more than a few seconds, they are able to get into phase and either escape the fight or pick another advantageous moment to gank.
+-------------------------------------------------------------------------------
+Solution #1:
+Make phase a 10s channel while under aggression. This would make it so you can still use phase as an infiltration tool when you are under aggro, but it becomes far less useful as an escape during a fight
+Solution #2:
+Add a SIGNIFICANT wp drain of ~20%/minute to phase while under aggression. This would still let serpents to quickly re-enter phase in a fight, but for a limited time only
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't feel phase is the problematic portion of this problem. Ultimately, there are a lot of ways that disengaging can equal essential safety, so I'd rather look at this in the context of classlead 31
+-------------------------------------------------------------------------------

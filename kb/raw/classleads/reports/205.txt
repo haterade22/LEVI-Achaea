@@ -1,0 +1,18 @@
+# classlead show 205  (2026-12-02T18:10:48Z)
+Report #205
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Elementalism   Ability     : Glaciate
+-------------------------------------------------------------------------------
+Problem:
+Glaciate sits in a weird place. In order to use it, you must have air and water both at resonance 2 or more. This is an extremely high requirement for an ability that already has a very difficult requirement in frozen; there's no way to afflict frozen faster than salve balance presently, as even a fully specced deepfreeze with scalded is exactly at salve balance, on a class that (despite its tools) overall struggles to make any kind of forward frozen pressure, even after many changes to make it possible. In essence, someone can cure frozen > burning and never be at threat of a glaciate, especially considering ie tree, passive, active cures. This makes it even more troublesome than impale, while doing less damage than a disembowel. This is especially noticeable in a word where AVOID MAGICAL exists, reducing magi's damage pressure significantly.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the resonance requirements from glaciate. They make sense on hypothermia, but don't allow a burst of damage when all requirements are met on their own without the target being locked.
+Solution #2:
+Make hypothermia afflict a level of frozen before checking for hypothermia reqs, creating a scenario where it is possible to pressure frozen enough for a hypothermia cast and changing the threat calculation for Magi.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Very tentatively approving solution 2 for discussion. This might be a bit insane, we'll talk about it
+-------------------------------------------------------------------------------

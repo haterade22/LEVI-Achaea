@@ -1,0 +1,17 @@
+# classlead show 164  (2026-12-02T18:10:21Z)
+Report #164
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Survival       Ability     : Clotting
+-------------------------------------------------------------------------------
+Problem:
+The only way to clot a reasonable amount of bleeding without using serverside curing is to spam the clot command over and over again. This is an antiquated system that could use some improvement.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a syntax to allow players to CLOT <X BLEEDING> or CLOT <X TIMES> to make bulk clotting easier to manage.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I actually thought we had done this already, but I see we in fact have not. Clot <times> to be added
+-------------------------------------------------------------------------------

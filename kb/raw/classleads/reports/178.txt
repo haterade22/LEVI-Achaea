@@ -1,0 +1,17 @@
+# classlead show 178  (2026-12-02T18:10:30Z)
+Report #178
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Artefacts      Ability     : Pets
+-------------------------------------------------------------------------------
+Problem:
+Artifact pets are a fantastic roleplay investment that have interesting niche uses like acting as sentries to report comings and goings and as spy tools to report conversations. These roleplay benefits are interesting and creative, but pets also have other functionality that heavily skews combat balance. Your pet can break enemy reflections, wake you up from sleeping to avoid danger, break rift locks by giving you bloodroot or kelp when rift locked, and even snap at targets or yourself to eliminate hypnosis.
+-------------------------------------------------------------------------------
+Solution #1:
+Prevent pets from breaking reflections, waking up sleeping targets, triggering hypnosis on emoting snaps, and giving items while the owner has broken arms.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Went with the no give with broken arms change
+-------------------------------------------------------------------------------

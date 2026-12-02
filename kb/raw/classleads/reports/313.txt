@@ -1,0 +1,17 @@
+# classlead show 313  (2026-12-02T18:12:00Z)
+Report #313
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Woe            Ability     : Enheduanna
+-------------------------------------------------------------------------------
+Problem:
+Enheduanna has a 5 minute cooldown. Its counterpart, the Fury ability in Apostasy has no such cooldown, starts immediately (as opposed to a delay in Enheduanna) and the cost is about the same (a large amount of Baalzadeen health which can be fortified in 2, 3 balances vs 16 seconds of voice cooldown).
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce the cooldown to 30 seconds (so it can't be kept up indefinitely but long enough to be meaningful)
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Reduced to one minute cooldown
+-------------------------------------------------------------------------------

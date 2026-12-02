@@ -1,0 +1,18 @@
+# classlead show 3  (2026-12-02T18:08:35Z)
+Report #3
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : Hypochondria
+-------------------------------------------------------------------------------
+Problem:
+Hypochondria currently smart afflicts, and Serpent has two sources for it. Currently, with high paralysis uptime, even if you cure the hypochondria - the ginsengs and underlying kelps are still there, so the next rotation of hypochondria is more deadly than the first. You are forced to disengage every time, and can only reasonably stand and fight in the early windows of the fight. You cannot cure hypochondria and go back to attacking, there is not enough true downtime
+-------------------------------------------------------------------------------
+Solution #1:
+Make the hypochondria TTI (time to impatience) consistent at 10 seconds. It will not smart afflict, so it has to go through each stage every sequence. Impatience is always 10s after hypochondria if left uncured.
+Solution #2:
+Something I haven't considered
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 12
+-------------------------------------------------------------------------------

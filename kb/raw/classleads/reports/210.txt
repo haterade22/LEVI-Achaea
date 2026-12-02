@@ -1,0 +1,19 @@
+# classlead show 210  (2026-12-02T18:10:52Z)
+Report #210
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Spiritlore     Ability     : Jhulian
+-------------------------------------------------------------------------------
+Problem:
+The attune effect for Jhulian lost its benefit with the change to dodging. As I understand it the attune effect effectively does nothing now? It would likely be far too strong to increase Shaman's ability to cause a miss via clumsiness so I have looked to other alternatives that make use of the new AVOID.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the duration that AVOID last if attuned to Jhulian by a couple of seconds. 6 -> 8 seconds?
+Solution #2:
+Decrease the 1 minute cooldown timer to be used more often. Perhaps to 45 seconds.
+Solution #3:
+Rework this entirely and keep the nomad/wayfarer theme by having this instead increase celerity by 1.
+-------------------------------------------------------------------------------
+Decision:
+Jhulian still contributes towards avoidance, its good still
+-------------------------------------------------------------------------------

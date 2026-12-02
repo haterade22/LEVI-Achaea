@@ -1,0 +1,18 @@
+# classlead show 22  (2026-12-02T18:08:48Z)
+Report #22
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Furnishing     Ability     : Repair
+-------------------------------------------------------------------------------
+Problem:
+The mallet costs 400 credits to buy and it does not repair furniture all the way to fully repaired, opting instead to repair it to 125 months every time it is repaired.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the mallet so that furniture is fully repaired to 350+ months when it is repaired.
+Solution #2:
+Change the mallet so that we can repair five or more items of furniture per month, rather than only being able to repair one per month.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 2, probably three items for now
+-------------------------------------------------------------------------------

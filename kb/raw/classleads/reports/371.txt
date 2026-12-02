@@ -1,0 +1,14 @@
+# classlead show 371  (2026-12-02T18:12:38Z)
+Report #371
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Physiology     Ability     : Arms
+-------------------------------------------------------------------------------
+Problem:
+Homunculi are kind of the worst. When you input HOMUNCULUS ATTACK for the first time, it puts the homunculus in an aggressive mode and attacks the target. If said target leaves, the homunculus retargets on a (random?) personal enemy in room and ignores future HOMUNCULUS ATTACK orders until pacified. It's just a frustrating extra step to have to homunculus pacify because the homunculus ignores attack orders (and thus hinder) if it's already got a target.
+-------------------------------------------------------------------------------
+Solution #1:
+HOMUNCULUS ATTACK properly retargets the homunculus if it's already attacking someone in room.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

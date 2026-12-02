@@ -1,0 +1,18 @@
+# classlead show 35  (2026-12-02T18:08:56Z)
+Report #35
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Elementalism   Ability     : Resonance
+-------------------------------------------------------------------------------
+Problem:
+Resonance remains as a clunky mechanic. It does work, sorta, but it is largely unfun. There are very few Magi and almost all of them have expressed that they wish resonance worked any other way. Further, Magi is very all-or-nothing: it feels like you get wrecked in the first 9 seconds of a fight or like the Magi is desperately struggling to secure anything. Lastly, and most devastatingly, outside of the 9 second roll, any TOUCH SHIELD completely disables Magi, leaving it entirely in the hands of the RNG focus lock. This classlead looks to solve both problems at once by making Magi's pressure more consistent and, in later stages, devastating, while normalizing its pressure early on.
+-------------------------------------------------------------------------------
+Solution #1:
+Decouple afflicting from resonance LEVEL, and make them instead smart-afflict whenever resonance gains a level. Retain the limit of 3, and only afflict if a level would be gained, so as that casting while already at resonance 3 has no benefit. These would be: air afflicts sensitivity if the target has healthleech and asthma, asthma if they have healthleech, and healthleech if they do not have it. Fire afflicts burning if they are blistered and scalded, blistered if they have no temperance, and strips temperance as the first level does now if they do have it. Water afflicts anorexia if they have frostbite OR no caloric AND asthma, afflicts frozen if they have frostbite, and afflicts frostbite if no other conditions are met. Earth will afflict paralysis and stun if they have crackedribs, or afflict crackedribs if they have a broken limb OR they are prone, or afflict a broken limb if none of those conditions are true. This does not change how anything else in the class works.
+Solution #2:
+Make resonance combinations react entirely with current achievable affliction states instead of how they work now. As an example, make air + earth afflict asthma if they are weary; make fire + water afflict blistered if they are fulmi; so on and so forth, possibly with higher priority afflictions deeper into an affliction state. This could be fun, but also perhaps frustrating in some circumstances.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+No plans for fundamental changes to resonance, but I think we can address problems nevertheless
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 208  (2026-12-02T18:10:50Z)
+Report #208
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Elementalism   Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Magi struggles with applying salve pressure, especially early on. This makes the class extremely reliant on herb pressure and telegraphed resource expenditure to get there. At the same time, salve affs tend to be very strong, given their nature of being so difficult to apply. This classlead aims to resolve that problem while not increasing it later on.
+-------------------------------------------------------------------------------
+Solution #1:
+Introduce a new ability, CRUSH, that is earth-only and a intelligently afflicts a single random limb break. If CRUSH is cast versus an opponent that already has a broken limb, then it does not raise resonance (similarly to how transfix no longer raises resonance versus an opponent who is unblind).
+Solution #2:
+Introduce a crystal to artificing that casts a short-delayed limb break (like scintilla but at half the delay), with the core STAFF CAST ability (dissolution).
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Fine with a limb break spell, but I'm not strictly sold on the no resonance raise if it fails. We can discuss that part
+-------------------------------------------------------------------------------

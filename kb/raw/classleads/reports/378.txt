@@ -1,0 +1,16 @@
+# classlead show 378  (2026-12-02T18:12:42Z)
+Report #378
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Weaponmastery  Ability     : Underhand
+-------------------------------------------------------------------------------
+Problem:
+The ever increasing amount of tankiness (damage resistance, healing, and larger health pools) makes it difficult to balance 2H. Increasing the damage to threaten tanky targets would make it oppressive to squishier and less artied ones, while not addressing the spec's needs will eventually create a larger gulf as more people grow out of being vulnerable to the spec as it stays relatively static. Another challenge is the proliferation of fractures into non-2H specs, where adjusting one may unduly buff another.
+-------------------------------------------------------------------------------
+Solution #1:
+Adjust cracked ribs to be a total healing malus, rather than purely reducing sip. The overall malus should be reduced from the current values to better reflect the total loss of recovery by also hitting moss/regen. Reducing the amount of overall healing rather than just sips would also benefit 2H's slow grindy nature more than the burst damage finisher of DWB: By the time DWB is applying fractures in earnest, the amount of regeneration lost would probably not affect the outcome of a fight.
+Solution #2:
+Add a threshold to crackedribs: Above X fractures, shut off health regeneration for the victim. I feel like the value should probably be 3, to prevent a dry DWB assault from inflicting too much damage, while still being reasonably achievable for 2H.
+Solution #3:
+Bit of a kludge, but also add a small cutting resistance malus for every stack of crackedribs. The only merit of this suggestion is that it neatly does not help DWB or pure hammer Infernal.
+-------------------------------------------------------------------------------

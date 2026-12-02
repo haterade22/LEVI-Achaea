@@ -1,0 +1,17 @@
+# classlead show 300  (2026-12-02T18:11:51Z)
+Report #300
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Metamorphosis  Ability     : Bloodscent
+-------------------------------------------------------------------------------
+Problem:
+I don't really see how bloodscent is supposed to be used in its current form. A level 3 nimble spear attack is a 2.5 second balance. Neither skullbash nor wrench executes can afford using a spear attack during the break execution while the opponent is tumbling (and bleeding) as the sequences are tight enough with handaxes.
+-------------------------------------------------------------------------------
+Solution #1:
+The tumbling requirement should be removed and bloodscent should additionally fire on skullbash, impale, and wrench.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I've mostly changed my view on this. I don't think more changes here are appropriate as of this time (I don't really see the 'point' of changes here, what problem is being solved etc)
+-------------------------------------------------------------------------------

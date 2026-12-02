@@ -1,0 +1,18 @@
+# classlead show 138  (2026-12-02T18:10:04Z)
+Report #138
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Riding         Ability     : Jousting
+-------------------------------------------------------------------------------
+Problem:
+In modern arena jousting, lance accuracy is a significant factor, meaning that forged lances with the training descriptor afford a notable advantage in the minigame. Trying to ban training lances in competitive settings is difficult because it's not obvious when someone is using them, so would require significant effort to police the inventories of all involved, thus the more reasonable solution is to instead mandate their use. Active jousters in the Delosian Jousting League broadly agree that the wide use of training lances unbalances the meta of the sport, and is an unnecessary complication in a novel hobby. It may have been intended as a counter to mount disparity among riders, but it just as easily enables Legendary riders to maximize their advantage over lower mounts.
+-------------------------------------------------------------------------------
+Solution #1:
+Rewrite the 1p & 3p joust stages messages reference the short desc of the lance being used by each rider. This retains any intended function of the training descriptor in jousting while enabling players to see and regulate its use. It also allows jousters to flaunt the cosmetic appeal of custom lances if they so wish.
+Solution #2:
+Remove weapon accuracy as a factor in arena jousting. We don't think it's necessary.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm uncertain which solution we'll go with yet, but one of the two
+-------------------------------------------------------------------------------

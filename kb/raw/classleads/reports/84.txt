@@ -1,0 +1,19 @@
+# classlead show 84  (2026-12-02T18:09:29Z)
+Report #84
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Crystalism     Ability     : Crystalforest
+-------------------------------------------------------------------------------
+Problem:
+Crystalforest still has no destabilise effect, still requires prone without levitation to deal damage, and Magi has no way to affect levitation beyond Tremors. Since levitation is an immediate defense to put back up except in retardation, where crystalforest will not function anyway, the odds of triggering crystalforest outside of the unprepared or a recently starbursted opponent are laughable. The end result is a skill that only serves as a vibe to reduce the likelihood of a 'good' vibration being destroyed. The skill is a legacy of original Magi, which is now so far removed from current Mage as to be unrecognizable, and needs to be updated or deleted.
+-------------------------------------------------------------------------------
+Solution #1:
+Crystalforest now triggers bonus damage on any prone effect, not just ones without levitation.
+Solution #2:
+Crystalforest now does sizable bleeding to everyone in the room on destabilise.
+Solution #3:
+Crystalforest now acts as a dustbomb when destabilised.
+-------------------------------------------------------------------------------
+Decision:
+Solution 2
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 282  (2026-12-02T18:11:39Z)
+Report #282
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Woe            Ability     : Inferno
+-------------------------------------------------------------------------------
+Problem:
+inferno creates firewalls on all exits upon completion. However, bard doesnt really have a solid use case for firewalls, and in group fights, it is rare to need firewall in more than one direction which can already be done using an enchantment.
+-------------------------------------------------------------------------------
+Solution #1:
+change this ability to work as room hinder. As all exits are covered in flame, people should find it difficult to leave. When this is active, drop the bards dance, so they cant double up on hinder.
+Solution #2:
+make this recite work instantly and put up a firewall multiple times, like the suggestion in classlead 59. Perhaps require a direction for it.
+Solution #3:
+make these firewalls come in place of existing walls of other types, effectively become a wall break, similar to Saga's skill.
+-------------------------------------------------------------------------------
+Decision:
+I'm mostly fine with this one, its not universally going to be high impact but it does have use cases
+-------------------------------------------------------------------------------

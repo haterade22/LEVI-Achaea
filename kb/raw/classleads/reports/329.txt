@@ -1,0 +1,18 @@
+# classlead show 329  (2026-12-02T18:12:10Z)
+Report #329
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Groves         Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Most factions' unique classes have some kind of "best in class" or unique perk that makes them a must-have choice for group combat. For instance summoning through monolith for sublimation, gravehands/soulspears and strong AoE for necromancers, doppleganger for occultists, flasks for formulation, unique beckons for pariah, etc. Looking through AB GROVES, most group relevant abilities are strictly worse than other factional equivalents or mirrored class versions, and nothing is as impactful as the group abilities available to other factions. Some examples follow: 1) Grove resurrection requires a ported grove or vines and ONLY the grovist who owns the grove or the vines can resurrect, meanwhile alchemist and priest just do it with no cooldown and no restriction. 2) Grove summon is mirrored by alchemist displace, except grove summon requires a forest room making it useless in 99% of situations. The abilities that were once powerful like soul resurrection, flow, eject, or cage have either been deleted or nerfed into uselessness. What's worse than having more limited versions of mirror abilities is not having any of the unique entrench-breaking abilities that other factions have access to (like concussive or unique summon/beckon mechanics). There's nothing I can really point to as being best-in-class for group combat, and as it stands, there's rarely ever a reason for Eleusis to bring forestal classes into group combat over even the neutral classes they have access to, let alone comparisons to other factionals.
+-------------------------------------------------------------------------------
+Solution #1:
+Having now explored playing in the other factions, the group combat power difference is enough that I don't even really know where to start. I suggest adding some kind of unique entrench-breaking ability or mirror one of the existing ones such as formulation concussive.
+Solution #2:
+Improve functionality of existing groves abilities to better reflect the power creep in other classes and expand use to non-forest areas via evoke etc.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't necessarily disagree some groves abilities haven't aged particularly well, but there'll be a lot of nature class changes this round and we do have some discussions going on about reworking reclamation, so I'm loathe to make any sweeping utility changes in light of that as of this time
+-------------------------------------------------------------------------------

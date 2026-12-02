@@ -1,0 +1,18 @@
+# classlead show 45  (2026-12-02T18:09:03Z)
+Report #45
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Weaponmastery  Ability     : Shieldstrike
+-------------------------------------------------------------------------------
+Problem:
+Most hybrid classes have to give up some of their momentum pressure to start a prep kill sequence, which means they can't seamlessly transition from building momentum to executing their kill. Two of the big exceptions are SNB and sylvan, who get to prone and break for free with zero cost to their offence. Shieldstrike low is very cool for punishing off-para eats and stuff but for prep execution it just makes SNB executes far too secure since you can do your regular combo and tack on a prone for free. Trip is much more fair because you have to give up an aff to start the sequence.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove prone from shieldstrike low, and give it some other purpose. A short incurable aff that makes you hobble or reduces celerity to 1, for instance.
+Solution #2:
+Add a limitation to shieldstrike low so it can't be used with a break combo, preserving the regular on-demand prone for other situations. Maybe it fails if they have a resto break to leg but that is thematically stupid
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll note here that I do consider more secure finishing sequences as an advantage of snb generally speaking over other knight specs (particularly its direct competition in dwc). That said, as noted in classlead 51 there are a couple of executes in specific that are overperforming, so we should target address those rather than hitting this
+-------------------------------------------------------------------------------

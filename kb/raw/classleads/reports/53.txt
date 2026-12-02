@@ -1,0 +1,18 @@
+# classlead show 53  (2026-12-02T18:09:08Z)
+Report #53
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Zeal           Ability     : Revelations
+-------------------------------------------------------------------------------
+Problem:
+Hellsight lock is satisfying and a really cool fork. Unfortunately hellsight is uncooperative and sometimes you don't get slickness for 20 seconds. Please don't tell me to throw an axe for slickness, that ruins priest's class flavour which is the best in the game. Hellsight lock is already pretty easy to defend because priest can't kelp stack all that well as they can only give 1 kelp every 2 seconds. If someone is dedicated to eating kelp they WILL cure asthma faster than you can afflict kelps, so hellsight will eventually go away, frequently before it decides to deliver slickness.
+-------------------------------------------------------------------------------
+Solution #1:
+Revelations delivers slickness if hellsight is present. This would mean a second use of revelations could be used to seal the lock. Since revelations can only be used once every 4 attacks this gives 8 seconds for the opponent to cure kelps but allows priest to punish people who leave hellsight on and get lucky because it doesn't do slickness
+Solution #2:
+Rework angel panic to give slickness instead of fear. This is an alternative to throwing an axe
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm fine with a themed slickness apply (standalone) to replace handaxe usage for this case. I get where you're coming from with the 'why is hellsight doing this to me' thing, but I'm also conscious that this can very quickly just become a hands off keyboard scenario as well
+-------------------------------------------------------------------------------

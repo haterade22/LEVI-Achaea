@@ -1,0 +1,19 @@
+# classlead show 58  (2026-12-02T18:09:12Z)
+Report #58
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Discipline     Ability     : Warhawk
+-------------------------------------------------------------------------------
+Problem:
+Runewardens and Paladins require an outside resource from an entirely unrelated tradeskill to get their companions to maximum fighting potential, while Unnameables and Infernals can simply provide the enhancement themselves without a tradeskill or involving a rarely stocked item in shops. In the interest of equity, flavour, and cutting down on bloat, let's update this.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow Paladins and Runewardens to improve their birbs with 2 steel commodities for a period of time and delete the steel talons item.
+Solution #2:
+Allow Runewardens to sketch a rune on their falcons to empower them for a period of time. Allow Paladins to anoint their eagles in a holy place for a period of time.
+Solution #3:
+Make a new item in Weaponsmithing--steel fangs--that have to be equipped to Unnameable hounds and Infernal hyenas. Delete the alternate means of empowering mounts and force everybody back to the forge every 60 months.
+-------------------------------------------------------------------------------
+Decision:
+Low priority, but the outlier here is Unnamable - infernals also need something from another class, so we might make this require a heartstone or similar for hounds so they all do.
+-------------------------------------------------------------------------------

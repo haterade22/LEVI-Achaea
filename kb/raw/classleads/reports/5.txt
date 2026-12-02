@@ -1,0 +1,17 @@
+# classlead show 5  (2026-12-02T18:08:36Z)
+Report #5
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : Snap
+-------------------------------------------------------------------------------
+Problem:
+Alongside CL #4, this serves to slow down Serpent in spots without neutering the offense entirely
+-------------------------------------------------------------------------------
+Solution #1:
+Alongside 3 and 4, we are moving extra balances to the Impulse/Seal/Suggest slot. SNAP is no different, it should require and consume EQ, usable off balance but independent of the others. Doing so will stop combos like we see now with dstab/shrugging/seal/snap all in one go.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm still considering specifics, but divorcing the seal and snap from the same dstab is the plan. Ideally we should be seeing one action comboed per dstab
+-------------------------------------------------------------------------------

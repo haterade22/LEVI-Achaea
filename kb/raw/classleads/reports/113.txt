@@ -1,0 +1,16 @@
+# classlead show 113  (2026-12-02T18:09:47Z)
+Report #113
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Spiritlore     Ability     : Maligus
+-------------------------------------------------------------------------------
+Problem:
+Unlike the majority of classes designed around a coherent kill strategy, Curses and Vodun have always had considerable anti-synergy that prevents them from working together. The curses strategy is fast and momentum heavy, favoring swiftcurse afflictions to overwhelm healing. The vodun strategy is slow and methodical, favoring hit and run gameplay that ends after considerable investment with a living doll. Instead of fixing it, Spiritlore emphasizes this problem further, as uncapped bleeding and vodun imbibe are the only two methods available for a Shaman to lock.
+-------------------------------------------------------------------------------
+Solution #1:
+Expand the pool of afflictions available to Soulrend to provide fashions based on curses. With a proper pool of afflictions to target, a Shaman could more easily transition between an afflicted opponent and a kill strategy.
+Solution #2:
+Rather than providing normal fashions as it currently does, modify Soulrend to provide an unmodifiable doll based on a larger pool of afflictions than Manaleech. Similar to Solution 1, this would provide a more direct kill path between Curses and Vodun - but would also limit it's abuse. The doll provided for the kill would never be able to be improved further, making it useless after being used.
+Solution #3:
+Rather than destroying the doll as it currently does, modify Soulscourge to provide a scaling debuff based on an affliction pool that greatly reduces the fashion requirements of vodun. A Soulscourged opponent would have the minimum fashion requirement of Vodun removed, and the used requirement reduced by 50-75%. This would likely be less effective synergy than the previous two, as the debuff would be a highly telegraphed kill, but it would preserve the 'fashion and run around' gameplay of Shaman if that is desired.
+-------------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+# classlead show 377  (2026-12-02T18:12:42Z)
+Report #377
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Subterfuge     Ability     : Phase
+-------------------------------------------------------------------------------
+Problem:
+Phasing is a unique part of the Serpent skillset and one of its most iconic abilities. It is a powerful infiltration and hiding skill. However, it has some interactions that allow people to avoid PK and RP consequences for their actions, and it has been used this way fairly frequently. The ability to hide itself is not an issue. I think a Serpent doing something shady or outright bad and then hiding fits well within the class's archetype and roleplay. However, the interaction with ships gives Serpents a fairly easy way to avoid any unwanted consequences for their actions.
+-------------------------------------------------------------------------------
+Solution #1:
+Outright remove the ability to phase on a ship. It adds nothing to seafaring and is just used for hiding safely.
+Solution #2:
+Add a version of revealed that lasts 5 minutes on being yanked from a ship. This allows people to pull an enemy serpent from a ship and gives a window to stop them from boarding or phasing again.
+Solution #3:
+delete serpent
+-------------------------------------------------------------------------------

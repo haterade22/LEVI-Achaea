@@ -1,0 +1,16 @@
+# classlead show 362  (2026-12-02T18:12:32Z)
+Report #362
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Crystalism     Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Maintaining vibrations has long been a point of frustration for Magi. It adds a layer of upkeep that can make the class feel unnecessarily tedious, and in my opinion, is one of the least enjoyable aspects of playing the class, not the mention the agony of even utilizing them in the arena. I understand there may be considerations behind retaining the current vibration system, and that simply removing vibrations or substantially increasing crystal availability may not be desirable solutions. With that in mind, I'd like to propose the following:
+-------------------------------------------------------------------------------
+Solution #1:
+Introduce a new ability within Crystalism that creates a specially prepared crystal capable of holding five selected vibrations simultaneously (excluding Cataclysm and Retardation). Embedding this crystal into a room would establish all five vibrations at once, significantly reducing the time and resources required to establish a Magi's setup. However, while the crystal is embedded, no other vibrations that could otherwise be stored within it may be spun in that room, effectively limiting the Magi to those five selected vibrations. Cataclysm and Retardation would remain unaffected by this restriction. The crystal could be detuned as vibes are now and its vibrations to decay as they normally would, at which point it would need to be embedded again or rung to extend. This crystal would not respond to vibes focus and only via embedding. This would also allow better flow with destabilisation and scheming up which vibes to use in the stack. This provides a meaningful tradeoff: quicker setup and reduced resource consumption in exchange for sacrificing access to the full range of vibrations while the crystal is active. This is ultimately a QoL upgrade and not a buff.
+Solution #2:
+If you think its a buff, same as solution 1, but you decrease magi damage output slightly.
+Solution #3:
+If solution 1 is not good enough with solution 2 i'm also willing to trade Aegoth and Holocausts for this
+-------------------------------------------------------------------------------

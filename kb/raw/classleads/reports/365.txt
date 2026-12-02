@@ -1,0 +1,15 @@
+# classlead show 365  (2026-12-02T18:12:34Z)
+Report #365
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Artefacts      Ability     : Aeneaous paragon
+-------------------------------------------------------------------------------
+Problem:
+The SoA is one of the best defensive artefacts available to those who can wield one. The SoA paragon is a consolation prize to the classes that can't, but the small amount of damage resistance is lost on the paragon. For warriors who get high damage reduction by default, this isn't that noticeable. On a squishier Pariah, it is. The SoA paragon already costs substantially more than the shield, why are people forced to pay more credits for less in 2027?
+-------------------------------------------------------------------------------
+Solution #1:
+Add the 11/11 resistances to the armour when the SoA paragon is slotted into it, thus opening artie armour as an option for people who don't want to lug a shield around for RP reasons.
+Solution #2:
+Same as 1, but reduce the damage reduction of fullplate by an equivalent amount if every warrior getting a bonus 11/11 resistance is too high.
+Solution #3:
+-------------------------------------------------------------------------------

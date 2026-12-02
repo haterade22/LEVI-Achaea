@@ -1,0 +1,15 @@
+# classlead show 370  (2026-12-02T18:12:37Z)
+Report #370
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Excision       Ability     : Hunt
+-------------------------------------------------------------------------------
+Problem:
+Hunt is sort of a known issue that's not yet getting abused, but we might as well get ahead of it even if we make fixing it a low priority. Namely, because the monolith restriction is in casting room and not in target room, it's trivial to bypass walls when tumbling by walking in a different direction and then hunting. The current recourse is to monolith everything in celerity range and/or wall every exit, which feels a bit too onerous.
+-------------------------------------------------------------------------------
+Solution #1:
+Hunt bypasses monolith on the caster's end if their target is ablaze, rather than bypassing monolith on the target's end.
+Solution #2:
+Hunt incurs a small balance cost comparable to the cost added to rampaging between gravehands.
+Solution #3:
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 288  (2026-12-02T18:11:43Z)
+Report #288
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Chivalry       Ability     : Challenge
+-------------------------------------------------------------------------------
+Problem:
+Challenge is great, and could be further-enhanced to reflect the composite knight traditions/orders
+-------------------------------------------------------------------------------
+Solution #1:
+Different lines for the 'tantrum toot' horn in the Guild Keep for the 6 factional knights, keeping the current one for non-aligned/errant knights
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 287
+-------------------------------------------------------------------------------

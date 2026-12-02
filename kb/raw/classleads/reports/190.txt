@@ -1,0 +1,19 @@
+# classlead show 190  (2026-12-02T18:10:38Z)
+Report #190
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Charnel        Ability     : Cryptbound
+-------------------------------------------------------------------------------
+Problem:
+Currently, for a class based around evading judgment on death, it has basically no benefits compared to anyone else when embracing death (besides the kickass embrace sequence flavour text, obviously). We should add -something- here so Pariahs have a benefit of some kind towards embracing
+-------------------------------------------------------------------------------
+Solution #1:
+Have cryptbound also decrease the embrace sequence time by 20%-33% compared to the normal embrace sequence.
+Solution #2:
+Also make Pariahs not gain grace upon death if they have cryptbound. They already spawn inside a sarcophagus, so spawn killing is out of the question (and classlead 189 lets people kill them in there and disables cryptbound, which would lead to a normal embrace sequence and therefore grace).
+Solution #3:
+If solution 1 isn't possible because of how death code is currently setup, another possible thing here is to add a temporary buff upon death. Something defensive makes sense, maybe something like additional substantial health regen for 5 minutes similar to their other capabilities in this area. Nothing big.
+-------------------------------------------------------------------------------
+Decision:
+Agree with no grace, makes sense and is on theme. I think for a buff we can definitely do something, we'll discuss various options and come up with something
+-------------------------------------------------------------------------------

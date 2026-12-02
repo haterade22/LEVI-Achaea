@@ -1,0 +1,19 @@
+# classlead show 122  (2026-12-02T18:09:53Z)
+Report #122
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Shikudo        Ability     : Livestrike
+-------------------------------------------------------------------------------
+Problem:
+Livestrike currently has a random chance to give blackout under some extreme conditions, giving blackout when you dont know that you gave blackout is self destructive.
+-------------------------------------------------------------------------------
+Solution #1:
+give an exact usecase as to when blackout will be given and have it be consistent (Least preffered)
+Solution #2:
+Just give a 3p or even a 1p line to just the shikudo of when this happens so they can either use this information or at the very least know that the enemies internal blackout timer has been hit. (most preferred)
+Solution #3:
+just remove this effect, I would honestly rather prefer it not exist than for it to diminish intentional blackouts later down the line.
+-------------------------------------------------------------------------------
+Decision:
+I'm fine with adding a 3p message to when livestrike blacks out, though it should be noted that this does not reduce future blackouts. This is a feature entirely unique to mind blackout and only increases off of mind blackout
+-------------------------------------------------------------------------------

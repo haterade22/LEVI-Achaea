@@ -1,0 +1,17 @@
+# classlead show 172  (2026-12-02T18:10:26Z)
+Report #172
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Charnel        Ability     : Crypt
+-------------------------------------------------------------------------------
+Problem:
+Currently, Pariahs can buy additional rooms for their crypts, but this has little effect and has a pretty hard limit due to exponential credit scaling costs
+-------------------------------------------------------------------------------
+Solution #1:
+Add a bit more of an incentive here, by allowing Pariahs to store 1 extra tablet per 2 extra rooms purchased. Shouldn't need to do anything else here because the costs makes scaling this too high prohibitive.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1, good idea
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 324  (2026-12-02T18:12:07Z)
+Report #324
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Reclamation    Ability     : Embrace
+-------------------------------------------------------------------------------
+Problem:
+I don't see why embrace needs to require vines. This is cumbersome as it means only one druid can embrace in a room, it leads to degenerate fights on the border of vines, and people can never die to druids in the wilderness. Vining is also not some kind of difficult prerequisite if someone actually wants to fight.
+-------------------------------------------------------------------------------
+Solution #1:
+Disentangle embrace from vines entirely. Embrace should work anywhere with no vine requirement.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't find the stand on network boundary and tumble off particularly engaging, so approving this. We may have to make other embrace changes if that shift proves to make counterplay prohibitively challenging, but my inclination is it will be fine
+-------------------------------------------------------------------------------

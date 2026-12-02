@@ -1,0 +1,19 @@
+# classlead show 317  (2026-12-02T18:12:02Z)
+Report #317
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Avoidance      Ability     : Epitomise
+-------------------------------------------------------------------------------
+Problem:
+Epitomise has no opportunity cost to use and you can maintain an offense with it still running. It should be given some cost to use, outside of the cooldown.
+-------------------------------------------------------------------------------
+Solution #1:
+When used, epitomise functions similarly to the lethargy affliction, disabling quick-witted/nimble for so long as epitomise lasts. Light stepper epitomise should not be 9 seconds, but should just reduce the cooldown from 60 to 45. This solution doesn't really affect dragons/elemental lords.
+Solution #2:
+Epitomise has a scale of hit/miss, compared to shin perfection. Numbers TBD, but these seem good to me: First person to hit has 100% chance to hit. Second, 75%, Third 50%, Fourth and onwards, floor of 10%.
+Solution #3:
+Remove epitomise.
+-------------------------------------------------------------------------------
+Decision:
+I don't think this will be necessary, but its too early to definitively say. I'm watching it
+-------------------------------------------------------------------------------

@@ -1,0 +1,15 @@
+# classlead show 353  (2026-12-02T18:12:26Z)
+Report #353
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Artificing     Ability     : Treaties
+-------------------------------------------------------------------------------
+Problem:
+Treaties expiring is literally the worst mechanic. It is frustrating to constantly have to renew treaties with elementals every few weeks. This is especially frustrating when it happens right in the middle of important engagements, or emergency situations. I cannot think of another class that has to deal with this constant need to upkeep entity contracts.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow a lv 2 upgrade to Sorcerer's Tome where treaties do not expire, and are permanent.
+Solution #2:
+Allow treaties to be formed from anywhere.
+Solution #3:
+-------------------------------------------------------------------------------

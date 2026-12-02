@@ -1,0 +1,18 @@
+# classlead show 328  (2026-12-02T18:12:09Z)
+Report #328
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Elementalism   Ability     : Emanation
+-------------------------------------------------------------------------------
+Problem:
+For too long, Magi have languished under the oppression of just not being cool enough. The time is now: we, the Magi of Sapience, demand deathsights for our cool abilities. Quite often someone dies to the damage of an EMANATION or a GLACIATE, but the world only knows that they died to some type of damage, instead of an adroit expenditure of resources or by taking advantage of their affliction state. Dehydrate has a special deathsight, for reasons I cannot comprehend; why doesn't the good parts of the kit?
+-------------------------------------------------------------------------------
+Solution #1:
+Implement a deathsight for Emanation to the effect of: Demonstrating mastery of [elemental spirit], Tabethys has wrought [elemental adjective] destruction upon the frail mortal form of [victim].
+Solution #2:
+additionally, add a deathsight for Glaciate to the effect of: [victim]'s screams go unheard as Tabethys shatters them into a million pieces, freeing them from their icy prison.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We can add these
+-------------------------------------------------------------------------------

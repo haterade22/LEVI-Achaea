@@ -1,0 +1,19 @@
+# classlead show 306  (2026-12-02T18:11:55Z)
+Report #306
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Reclamation    Ability     : Reclaim
+-------------------------------------------------------------------------------
+Problem:
+Reclaim vines currently decay only after the owner has been completely disconnected from the game for four hours. This allows players to prevent decay simply by staying connected, resulting in effectively permanent reclamation networks with no upkeep, which would seem to be against the intention of the decay existing to begin with. Because only the vineholder can use most Reclamation abilities in reclaimed rooms, this enables one Druid to unintentionally block others from accessing large portions of their own class skillset. This creates balance issues, encourages unhealthy play patterns, and contradicts the intended temporary, actively maintained nature of Reclamation.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove logout-based timers entirely and have vines decay after a fixed duration regardless of the vine owner's connection status.
+Solution #2:
+Require periodic refreshing of reclaimed rooms, with vines naturally expiring after a set duration if not renewed.
+Solution #3:
+Implement a universal decay timer that progresses continuously and cannot be paused or reset by remaining logged in.
+-------------------------------------------------------------------------------
+Decision:
+Reclamation will likely undergo some major revisions at some point (tm) to make it a bit saner in many regards. I don't consider this a major problem so will look at this when we do that
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 12  (2026-12-02T18:08:41Z)
+Report #12
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Hypnosis       Ability     : Hypochondria
+-------------------------------------------------------------------------------
+Problem:
+Hypochondria currently buffers too hard with everything else in the Serpent kit. Once upon a time this was an important trait because serpent had a cyclical play, requiring downtime to get hypnosis wherein another class could make an attempt at a kill, but with the modern kit that's no longer the case, leading to constant pressure with no answer. If you eat kelp, you get bombed; if you eat ginseng, you get locked. There's no counterplay and no rng to it, it just happens.
+-------------------------------------------------------------------------------
+Solution #1:
+Move hypochondria to a lobelia cure, alongside fratricide, so that eating lobelia is always a good idea (moves the rng choice to the serpent, instead of just a no-win pivot), and kelp or ginseng always has a chance at getting something important.
+Solution #2:
+Remove hypochondria from hypnosis (per other classleads this round) so that it can only function in ekanelia.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Hypochondria was never intended to be something that stuck on you, it was always meant to be a situation where you were forced to cure it fast to avoid the doomsday scenario which has basically become the status quo. The hypochondria cure is  in light of the frat changethe intended fork scenario and the real problem here is simply that not only is that fork very punishing (as it should be), but that often you just can't hit the cure reliably through the kelp onslaught. A 50/50 here worst case is appropriate, so I agree this should move onto lobelia.
+-------------------------------------------------------------------------------

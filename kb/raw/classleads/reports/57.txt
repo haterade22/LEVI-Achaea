@@ -1,0 +1,19 @@
+# classlead show 57  (2026-12-02T18:09:11Z)
+Report #57
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Composition    Ability     : Sonata
+-------------------------------------------------------------------------------
+Problem:
+Sonata doesn't really have much of an impact in group settings due to having such a low chance to fire for allies, reducing Bard's ability to play a support role. Group fights are decided fast, so this won't end up ticking many times, further reducing the effectiveness.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the chance to cure allies' afflictions to 100% for the first ally, reduced by 30% for each ally who is cured, down to 10% chance at minimum.
+Solution #2:
+Increase the chance to cure allies' afflictions to 100% for the ally with the highest number of afflictions, and does not work for allies if the bard has more afflictions.
+Solution #3:
+Increase the base rate chance to cure allies' afflictions.
+-------------------------------------------------------------------------------
+Decision:
+We'll boost the rate or just make it not reduced for allies
+-------------------------------------------------------------------------------

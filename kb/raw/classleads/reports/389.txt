@@ -1,0 +1,16 @@
+# classlead show 389  (2026-12-02T18:12:49Z)
+Report #389
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Woe            Ability     : Prologue
+-------------------------------------------------------------------------------
+Problem:
+Just to start, this is for Woe and Sagas! Currently as it stands today, Prologue brings a lot more strategy to group fights but there is an issue where you are basically only going to get to use it once in any sort of larger engagement because the cooldown is so long (5 minutes). Also, you have to hard commit to whatever recital you choose ahead of time because there is no way to drop or swap. Since Prologue is already a hard channel, and it knocks voice balance for 20 seconds, I think removing or adjusting the cooldown opens it up for more use without it somehow being overpowered. In most cases, you're not going to be able to hard channel again after use unless you move away from a fight for nearly half a minute, which isn't going to be feasible in duels, and in group combat you have to make the decision to disengage to re-up or stay in the fight.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the cooldown entirely. Because of the hard channel and voice balance, you're going to have to leave a fight and commit to it, otherwise you would just recite as normal which doesn't have a channel (for most abilities).
+Solution #2:
+Only allow a certain number of prologues during an Achaean day, basically having a set number of charges. This would allow for a bit more strategy during an engagement without just endlessly using prologue. The charge would need to be consumed on use though instead of when prologue is set up.
+Solution #3:
+Allow prologued recitals to be dropped so another one can be chosen, instead of having to wait 5 minutes for the prologue to fade.
+-------------------------------------------------------------------------------

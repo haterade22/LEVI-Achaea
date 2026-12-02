@@ -38,6 +38,10 @@ TARGET responds (class cures, lines we can see), and how WE respond (SSC priorit
    - `guides`: a community write-up (player names in examples, opinions, "rough scribbles")
    If a chunk is ambiguous, ask the user rather than guessing.
 
+   - `classleads`: lines of the Discord channel (`Bot'met: Classlead #209 ... status changed to ...`) or
+     `CLASSLEAD SHOW` reports (`Report #209`). Do not file them by hand: `kb/classleads/README.md`, "Keep it
+     current", has the steps (`tools/kb_classleads.py discord <file>`, then the `kbcapture` line it prints)
+
    **`WHATCURES` lines are special:** append each one, verbatim, to `kb/raw/live/whatcures.txt`
    (keep the date comment) instead of making a new file. `tools/kb_catalog.py` reads that file
    and puts the answer in the catalog's Live column. A later line for the same affliction wins.

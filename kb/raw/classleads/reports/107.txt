@@ -1,0 +1,19 @@
+# classlead show 107  (2026-12-02T18:09:44Z)
+Report #107
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Metamorphosis  Ability     : Hydra
+-------------------------------------------------------------------------------
+Problem:
+the wreath kill doesn't really work due to the difficulties of playing around managing fire and metamorphosis timings. Instead of trying to have hydra for breaks and reclaim and wyvern for flame, having hydra fork into wyvern for reclaim or wreath seems to play better to the class fantasy of shapeshifting.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a new ability to hydra 2: spew. If target is ablaze and prone, gives 1 stack of ablaze per resto damaged limb and wreaths.
+Solution #2:
+Depending on wreath scaling, ablaze stacks on a target increases the incinerate threshold by 10%
+Solution #3:
+Depending on wreath scaling, mauling a target that is ablaze builds flame by 1 level, likely exclusive with solution 2
+-------------------------------------------------------------------------------
+Decision:
+Not a rejection, see lengthy decision on classlead 337
+-------------------------------------------------------------------------------

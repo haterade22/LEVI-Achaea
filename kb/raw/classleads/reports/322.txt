@@ -1,0 +1,19 @@
+# classlead show 322  (2026-12-02T18:12:05Z)
+Report #322
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Oppression     Ability     : Infestation
+-------------------------------------------------------------------------------
+Problem:
+Several momentum classes are designed around having an affliction that builds slowly and causes a win condition or forces a prio swap (ie darkshade, unweaves, pariah haemo>scourge, psion haemo>lock, etc). Infernal has access to two: randomly ticking impatience from infestation and passive cure on every hit with haemo+200bleed. The haemophilia agony condition effectively forces a ginseng swap every 5-6 attacks for DWC, while they still have access to one of the faster passive cures in healthleech agony at 12 seconds. Impatience or agony alone are already challenging to deal with, but combined poses too much hinder for a warrior class which naturally has high hinder and is building up to a limb prep kill at the same time.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove impatience from infestation. That you can be randomly truelocked when having only asthma and being off tree balance when impatience randomly ticks isn't great.
+Solution #2:
+Remove the agony 200 bleed effect, so that it becomes a health healing ability only.
+Solution #3:
+Disable agony when infestation is present.
+-------------------------------------------------------------------------------
+Decision:
+See classlead 50
+-------------------------------------------------------------------------------

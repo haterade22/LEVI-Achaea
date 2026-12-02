@@ -1,0 +1,17 @@
+# classlead show 339  (2026-12-02T18:12:17Z)
+Report #339
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Domination     Ability     : Pyradius
+-------------------------------------------------------------------------------
+Problem:
+Pyradius (Firelord) primebond has a random chance to proc on a set interval tick rate. It is the last entity that maintains this old style in the primebond where all other entities had their intervals standardized. This can lead to seeing 45+ seconds between ticks if rng is not on your side.
+-------------------------------------------------------------------------------
+Solution #1:
+Standardize the tick rate of pyradius primebond to fire every time at a set interval in the same way other primebond entities function.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+The tick on this seems to already be standardised, but there is a random component in whether a given person is hit by the entity. I'm not against revisiting how that particular interaction works, but its a much more substantial change and would be a nontrivial upgrade, which I don't think is warrented here
+-------------------------------------------------------------------------------

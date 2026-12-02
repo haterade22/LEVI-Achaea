@@ -1,0 +1,19 @@
+# classlead show 140  (2026-12-02T18:10:05Z)
+Report #140
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Kaido          Ability     : Immunity
+-------------------------------------------------------------------------------
+Problem:
+Currently there is no indication to the attacker that a blademaster or a monk has used immunity or that they have it active and have ignored the venom affliction(s) they received. I believe this is more frustrating than creative, and theres plenty of utility to be found in the ability outside of just this misinformation.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a third person line for when immunity starts and ends. This would preserve the value of the ability when used for misdirection out of room, while adding some counterplay in room.
+Solution #2:
+Add a 3rd person line when immunity shrugs off a venom affliction. This would ease the code burden on the attacker while maintaining the abilitys usefulness.
+Solution #3:
+Both solutions 1 and 2
+-------------------------------------------------------------------------------
+Decision:
+There's already a third person line when immunity begins
+-------------------------------------------------------------------------------

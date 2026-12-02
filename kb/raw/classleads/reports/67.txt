@@ -1,0 +1,19 @@
+# classlead show 67  (2026-12-02T18:09:17Z)
+Report #67
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Groves         Ability     : Snowstorm
+-------------------------------------------------------------------------------
+Problem:
+Snowstorm is an environmentally altering ability in Groves which is fundamentally a Weatherworking niche that Sylvans provide for tactical support, and should be regarded as such.
+-------------------------------------------------------------------------------
+Solution #1:
+Move Snowstorm from Groves to Weatherweaving, placing it after Disturb, changing its syntax to CAST SNOWSTORM, requiring air and water channels, increasing mana cost to 250 (comparable to DELUGE), and keeping the snowblind effect intact. But also allow it to be cast in a direction. CAST SNOWSTORM <dir>
+Solution #2:
+Modify Snowstorm to interact with FORECAST, requiring humidity (l<=) 70% and temperature (<=) 32F to activate. As winds becoming stronger in the FORECAST, more clothing is required to resist the chill factor. Those not prepared or dressed warmly enough will periodically lose caloric defence, and those lacking both caloric and warm attire will suffer shivering, causing equilibrium loss. If the conditions are windy enough, it gains a chill factor, and anyone shivering will be frozen. This offers Metamorphosis users a chance to use Pound in Gorilla morph for a unique synergy.
+Solution #3:
+This solution can be added in addition to solution 1 & 2, but can standalone by interacting with Terrain types and Deluge/Flood. | Allow Snowstorm to freeze flooded rooms over time while active. If a room is flooded, depending on windspeed, each tick of Snowstorm will slowly freeze flooded rooms, lakes, and streams, turning it into ice terrain, this will end the blizzard. Rooms affected remain icy for a duration, altering movement speed, making it slippery. The heat vibration or high temperatures in FORECAST will counteract this interaction. Firelash can be used to remove the ice.
+-------------------------------------------------------------------------------
+Decision:
+I'm approving this because I think its a good change, but it will be delayed (more) a long time because I don't want to take druid utility away before we get to a druid update. When the druid update happens, we'll move this into weatherweaving with proposed changes - because I agree, fits much better
+-------------------------------------------------------------------------------

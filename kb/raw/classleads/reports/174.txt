@@ -1,0 +1,18 @@
+# classlead show 174  (2026-12-02T18:10:28Z)
+Report #174
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Stupidity
+-------------------------------------------------------------------------------
+Problem:
+Certain classes like blademaster, pariah, alchemist, two-handed, priest, and more suffer from stupidity more than other specs. The common answer is to use less commands, but those specific classes need to send two or three separate commands as part of their offense. If one of those parts miss, either an affliction is lost for blademaster, priest, and alchemist, or the kill pressure is entirely lost for two-handed, and pariah.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the effects of stupidity to only have a chance to fire on things that consume balance or equilibrium, and scale the chance based on the amount of balance or equilibrium used. Longer balances should have a higher chance of being hit, faster balances should have a lesser chance. The goal is to even out the effects to keep the hinder but lower how unfairly it punishes certain classes.
+Solution #2:
+Allow those classes to mitigate stupidity in other ways. Change blademaster infuses and two-handed stances to work like psion weave preparations. Allow priest/alchemist/pariah to ignore stupidity on their non-primary commands each attack, etc.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll look at solution 2, solution 1 isn't viable unfortunately
+-------------------------------------------------------------------------------

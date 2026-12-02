@@ -1,0 +1,19 @@
+# classlead show 136  (2026-12-02T18:10:03Z)
+Report #136
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Reclamation    Ability     : General
+-------------------------------------------------------------------------------
+Problem:
+Vines are a problem. The mechanic is tedious, it's a permanent room defence, and the present implementation leads to bad gamesmanship tactics like staying AFK on a boat 24 hours a day.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow firelash to destroy vines in 1 hit if the druid who holds the network is not in the local area. At minimum, delete any benefit from abusing OOC mechanics like timeout and just make it 3 hits to kill vines whenever.
+Solution #2:
+End this inane meta of groups of people vining areas and then transferring it to a central person to abuse OOC mechanics. Instead, each Druid can hold just one area, period. This would expand the ability for individuals rather than what is happening right now, and encourage RP about druids being stewards of given areas.
+Solution #3:
+Require contiguous networks. If a direct line to a vined room cannot be established, the vines further away from the initial room die.
+-------------------------------------------------------------------------------
+Decision:
+Finer details of vine networks to be discussed
+-------------------------------------------------------------------------------

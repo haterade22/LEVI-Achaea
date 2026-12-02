@@ -1,0 +1,19 @@
+# classlead show 8  (2026-12-02T18:08:38Z)
+Report #8
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Hypnosis       Ability     : Hypochondria
+-------------------------------------------------------------------------------
+Problem:
+It's still fairly easy to upkeep hypochondria with hypersomnia, resnap and deep kelp stack, which forks into lock and camus bomb with little effort, and hypochondria just perfectly progress and completes both paths passively, while serpent dstab hinders and biting focuslock attempts, man all while darkshade ticks down.
+-------------------------------------------------------------------------------
+Solution #1:
+hypochondria will cure itself when it finish proccing impatience. Then, prioaff can go onto impatience or ginseng instead of digging kelp, still pretty deadly at this point but offers a cyclical relief.
+Solution #2:
+lightwall conjures in room cures hypochondria and prevents it to be afflicted. Removes darkshade pressure route.
+Solution #3:
+forces hypochondria to be the last aff, or first aff, when snapped. Prevent tactics that gives hypochondria last, and then resnap with it being the first, and hypersomnia backing it up, seemingly incurable!
+-------------------------------------------------------------------------------
+Decision:
+See classlead 12
+-------------------------------------------------------------------------------

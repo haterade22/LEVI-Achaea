@@ -1,0 +1,17 @@
+# classlead show 325  (2026-12-02T18:12:07Z)
+Report #325
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Spirituality   Ability     : Sacrifice
+-------------------------------------------------------------------------------
+Problem:
+Angel sacrifice is priest's analogous ability to soulcage/transmogrify, however it's significantly stronger as it can be used before death such the priest doesn't actually die and need to redef. It has a very short cooldown relative to soulcage at one hour. The only cost to using it is needing to resummon an angel, similar to running out of power, which is fairly trivial for a class with a teleport ability. Additionally, the way sacrifice works means priest uniquely has twice as many lives in events like Oniar, ToN, Twins, etc.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a blocking affliction and increase the cooldown. Remove defenses on sacrifice.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I understand the frustration with these abilities, but I am a believer that having them in the game is worthwhile. That said, I am open to disabling it in Oniar, that's something we can discuss
+-------------------------------------------------------------------------------

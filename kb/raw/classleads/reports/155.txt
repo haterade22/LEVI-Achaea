@@ -1,0 +1,18 @@
+# classlead show 155  (2026-12-02T18:10:15Z)
+Report #155
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 2
+Skill       : Groves         Ability     : Vivification
+-------------------------------------------------------------------------------
+Problem:
+Presently it is possible for one forestal to easily vivify the entire Isle when there are no Mhaldorians or only novices awake.
+-------------------------------------------------------------------------------
+Solution #1:
+Increase the cost per room for vivification, exactly like it does for extermination, making it impossible for one grovemancer to vivify the entire Isle.
+Solution #2:
+Limit the amount of grove energy / sunlight that can be drawn per hour.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll look at costs for chained exterm/vivify
+-------------------------------------------------------------------------------

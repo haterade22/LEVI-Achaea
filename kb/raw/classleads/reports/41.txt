@@ -1,0 +1,17 @@
+# classlead show 41  (2026-12-02T18:09:00Z)
+Report #41
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Excision       Ability     : Scour
+-------------------------------------------------------------------------------
+Problem:
+Tenderskin was buffed recently specifically to aid 2h Paladin, but 2h Paladin lacks significant interaction with the affliction as it does not affect health applies.
+-------------------------------------------------------------------------------
+Solution #1:
+Tenderskin drains health on health applies.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Am I crazy? Is this the same as 154? If it is not and I am indeed crazy, please let me know
+-------------------------------------------------------------------------------

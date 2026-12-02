@@ -1,0 +1,19 @@
+# classlead show 276  (2026-12-02T18:11:35Z)
+Report #276
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Forging        Ability     : Misc
+-------------------------------------------------------------------------------
+Problem:
+By default, weapons and armour are unable to be made non-decay outside of means relating to artefacts or artefact conversion. This becomes a tricky situation considering the amount of collectible items available from sources such as Bazaars, diving, and other means which result in neat finds and things worth preserving (e.g. a commemorative Year 650 jousting lance). These are things that people might want to hang on a wall or just have for flavour of RP, or just find neat and want to hang on to. Not being able to preserve them in some way though typically just results in them either decaying or being stuck in a shop storeroom somewhere to be displayed that way.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an ability to Forging called "Recreate" which allows weapons and armour/shields to be studied and converted into non-functional display pieces. As part of the process, it would essentially "break down" the item for the smith to study how it was made, and allow them to recreate a version of it in exact detail that strips away any functional stats. This would obviously not be an option for certain flagged items in the world related to quests or other things.
+Solution #2:
+Add an ability to Forging called "Replicas" where non-functional replicas can be made of any weapon or armour. A smith can study an item and draw up a schematic for it which they can work off of to create replicas of weapons and armour with the result being a non-functional item intended for display (i.g. a replica of a soot-stained scimitar). Studying an item would require being able to actually hold it in hand, and a channeled process in similar length to forging in general.
+Solution #3:
+A combination of Solutions 1 and 2, and the general ability to non-decay weapons/armour via a process that strips their stats (or sets them to 0).
+-------------------------------------------------------------------------------
+Decision:
+I get it and its a cool idea, but decay serves the very important function of making it so our item db doesn't just grow infinitely over time (it still does, but this keeps it under control)
+-------------------------------------------------------------------------------

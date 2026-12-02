@@ -1,0 +1,19 @@
+# classlead show 212  (2026-12-02T18:10:53Z)
+Report #212
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Reclamation    Ability     : General
+-------------------------------------------------------------------------------
+Problem:
+While reclamation vines provide a dynamic avenue for both RP and conflict, especially given the recent clarifications for reclamation and pk, most of that RP and conflict is halted because, as is generally understood, the person who most often holds the vines stays logged in almost 24/7, but while afk hides on a ship or ships so that the vines don't decay. This removes any actual effort on the part of Druids to make sure that the vines don't decay.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the vines decay requirement so that the Druid must be on the same continent as the vines and not on a ship or in personal housing, or they'll be treated as if they're logged off. This would force the Druid to either not be afk for literal days at a time, or to be at least somewhat vulnerable to being forced to relinquish.
+Solution #2:
+Similar to ships having to change harbours or sail every 2 IG years, require that vine networks change hands after a set period of time in order to stay maintained. Once an IG month seems reasonable, but with access to better logs and statistics, admin opinion may be more informed.
+Solution #3:
+The nuclear option: If the Druid boards a ship or leaves the continent where the vines are located, the vines immediately wither and decay. Alternatively, the vines enter a dormant state until the Druid returns to the continent where the vines are.
+-------------------------------------------------------------------------------
+Decision:
+See classlead 306
+-------------------------------------------------------------------------------

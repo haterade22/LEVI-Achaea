@@ -1,0 +1,17 @@
+# classlead show 182  (2026-12-02T18:10:33Z)
+Report #182
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Elementalism   Ability     : Fulminate
+-------------------------------------------------------------------------------
+Problem:
+Currently, Magi has no agency or flexibility with how it sets up its kill. The soft lock is incredibly fragile, and due to the fact that THREE lock affs (para/ano/ast) are gated behind resonance, Magi cannot punish or capitalise upon any sort of priority switches an opponent makes, which is a staple mechanic of other momentum/affliction classes. This further exacerbates the problem of the assumed intended route for magi to attain their executes (salve manipulation under softlocks), and also leaves the class feeling unwieldy, sloppy, and inelegant in attaining those executes. While the problems that magi has regarding its executes span greater than this classlead can cover, it is my hope that it proves to be a small step in providing a solution to helping Magi feel like a class that can do something other than hammer people with damage and hope they die.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the fulminate spell so that it smart affs ast/epi/par, and have air1 become fulminate. This grants a measure of control back to the magi in terms of affliction output, making it far less RNG, while also allowing fulminate to have its place in the Magi's toolkit. It seems a better design to have the special afflictions be the ones gated behind the unique class mechanic, instead of afflictions that are required to be used on-demand in order to manipulate the flow of combat.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+The focuslock is very good now, so I don't think we need to do more in this particular area. Probably best to direct consideration at the fire/ice kills instead if looking for more route versatility. I will say I want to give them something that isn't handaxe (a theme change rather than a mechanical one), but there are some other considerations to iron out there before we can go ahead with that
+-------------------------------------------------------------------------------

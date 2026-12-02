@@ -1,0 +1,17 @@
+# classlead show 237  (2026-12-02T18:11:10Z)
+Report #237
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Curingsystem
+-------------------------------------------------------------------------------
+Problem:
+When attempting to put up defences that you don't possess, either due to having changed class or an enchantment/item running out of charges, you will be spammed by the game until you either pause curing or reset the defence's priority. Resetting the priority can be difficult if you do not recall exactly what the game's shorthand name for the defence is.
+-------------------------------------------------------------------------------
+Solution #1:
+After a set number of times of a defence failing to be put up (to be determined by implementor, I personally like 3) have the defence's priority automatically reset.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll discuss options here, but the scope of this project is potentially very, very large. It might just not be viable to do well while also keeping the system efficient (the efficient way that I can see is a very significant undertaking)
+-------------------------------------------------------------------------------

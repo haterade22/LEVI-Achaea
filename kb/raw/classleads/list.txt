@@ -1,0 +1,31 @@
+# classlead list  (2026-12-02T18:08:13Z)
+Skill       Amt    Skill       Amt    Skill       Amt    Skill       Amt
+---------------------------------------------------------------------------
+Aeonics       4    Alchemy       3    Anathema      4    Antidotes     0
+Apostasy      3    Armoursmithi  0    Artefacts    10    Artificing    6
+Artistry      0    Attainment    3    Augmentation  0    Avoidance     3
+Beverages     0    Bladedance    4    Charnel       4    Chivalry      6
+Composition   4    Concoctions   0    Conjuration   1    Constitution  0
+Cooking       0    Crystalism   10    Curses        0    Devotion      1
+Discipline    1    Domination    8    Dominion      0    Dragoncraft   4
+Duress        3    Elementalism 11    Emulation     1    Evileye       2
+Excision      9    Fitness       0    Formulation   3    Frost         0
+Furnishing    1    Galvanism     0    Gathering     0    Groves       15
+Harmonics     0    Harvesting    0    Healing       0    Hypnosis     11
+Ignition      6    InkMilling    0    Jewellery     0    Kaido         3
+Malignity     0    Memorium      0    Metamorphosi  6    Miscellaneou 28
+Necromancy    2    Occultism    10    Oppression    7    Pervasion     1
+Pestilence    1    Philosophy    0    Physiology    5    Pranks        7
+Propagation   4    Psionics      2    Puppetry      2    Reclamation  11
+Remedies      0    Riding        1    Runelore     12    Sagas         1
+Sculpting     3    Seafaring     2    Shadowmancy   5    Shikudo       5
+Shindo        0    Shipfitting   0    Skirmishing   2    Spiritlore    4
+Spirituality  5    Striking      3    Sublimation   3    Subterfuge   11
+Survival      9    Swashbucklin  0    Tailoring     1    Tarot         5
+Tattoos       2    Tekura        8    Telepathy     6    Terminus      2
+Thermology    0    Toxicology    0    Traits        0    TwoArts       7
+Valour        1    Venom         6    Vision        2    Vodun         0
+Voicecraft    0    Weaponmaster 18    Weaponry      0    Weaponsmithi  0
+Weatherweavi  2    Weaving       2    Woe          14    Woodlore      4
+Zeal          5
+---------------------------------------------------------------------------

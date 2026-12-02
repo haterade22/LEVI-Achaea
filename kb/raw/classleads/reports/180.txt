@@ -1,0 +1,18 @@
+# classlead show 180  (2026-12-02T18:10:32Z)
+Report #180
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Charnel        Ability     : Portal
+-------------------------------------------------------------------------------
+Problem:
+Crypts feel completely and totally isolated from the game. It would be nice if Pariahs had a way to get back to the fight, even through a slow ritual, rather than having to leave in the conventional manner and then utilize fast travel to get back to an area after having performed rituals.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an ability (or common tablet) that allows for opening a portal to a specific player, ideally two-way, and lasting several minutes. Could utilize a special exit for this at the location and ritual manifest to connect the rooms so that the existence of the portal is instantly recognizable. The idea here is two-fold: let Pariahs get back to combat quicker, and provide access for other players to said crypt for players afterward, to allow crypt mechanics to possibly see more use.
+Solution #2:
+Solution 1 and prevent totems from being implanted in crypts, while unceremoniously writing and executing a backend script to delete every totem in every crypt. Totems in crypts are dumb for a variety of reasons.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 2 (so yes, 1 as well)
+-------------------------------------------------------------------------------

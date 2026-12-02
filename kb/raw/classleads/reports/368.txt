@@ -1,0 +1,15 @@
+# classlead show 368  (2026-12-02T18:12:36Z)
+Report #368
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Pranks         Ability     : Generosity
+-------------------------------------------------------------------------------
+Problem:
+This classlead is aimed at addressing some clunkiness around the Jester toolkit, bombs, and mice. The selfishness defence prevents dropping bombs/mice and giving bombs. This isn't really an obstacle to jester play, it just means you have to run around without selfishness if you want to use these abilities. If this isn't some intended downside to playing a jokey class, let's remove the clunk.
+-------------------------------------------------------------------------------
+Solution #1:
+Let bombs with timers attached (not all bombs, I know there's theft risks there of stealing bomb stacks) be given or dropped without requiring generosity.
+Solution #2:
+Let suicidemice be dropped without requiring generosity too.
+Solution #3:
+-------------------------------------------------------------------------------

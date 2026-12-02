@@ -1,0 +1,19 @@
+# classlead show 130  (2026-12-02T18:09:59Z)
+Report #130
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Configuration
+-------------------------------------------------------------------------------
+Problem:
+The SMUDGE argument in Configuration doesn't behave like the rest of the options. CONFIGURATION SKETCH can accept WEAPON#|LEFT|RIGHT|WIELDED, but SMUDGE only accepts WEAPON#, and you must specify the rune you want to smudge. If you don't remember what's currently on that weapon or were handed a weapon with unknown runes, you have to look at PROBE before you can erase the Config.
+-------------------------------------------------------------------------------
+Solution #1:
+Add LEFT|RIGHT|WIELDED as acceptable arguments to CONFIGURATION SMUDGE.
+Solution #2:
+Allow SMUDGE ID#|LEFT|RIGHT|WIELDED CONFIGURATION to smudge the entire configuration of a weapon. Smudging individual Config runes is already balanceless, this just reduces the logistics.
+Solution #3:
+Both #1 and #2 would be an early Logosmas.
+-------------------------------------------------------------------------------
+Decision:
+Seems smudge configuration already takes left/right arguments
+-------------------------------------------------------------------------------

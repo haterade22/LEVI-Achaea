@@ -1,0 +1,17 @@
+# classlead show 230  (2026-12-02T18:11:05Z)
+Report #230
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 1
+Skill       : Alchemy        Ability     : Phlogistication
+-------------------------------------------------------------------------------
+Problem:
+This ability is terrible. I wouldn't use it even if it was half the eq cost.
+-------------------------------------------------------------------------------
+Solution #1:
+Rework phlogistication to be 3 seconds base eq and it prevents ALL mana and health regain for 3 seconds. This would allow alchemists to inundate choleric/phlogisticate then follow up with inundate melancholic/aurify without it being ruined by curing in the middle. There's still a window to shield or run in the middle and it would be telegraphed by both choleric and melancholic being tempered so the target still has options
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This ability is indeed terrible, but I'm not sold on this solution. I'll think over options
+-------------------------------------------------------------------------------

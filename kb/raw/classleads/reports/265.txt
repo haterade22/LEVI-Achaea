@@ -1,0 +1,19 @@
+# classlead show 265  (2026-12-02T18:11:28Z)
+Report #265
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Bladedance     Ability     : Footwork
+-------------------------------------------------------------------------------
+Problem:
+Bard struggles in groups for a few reasons, one of which being not bringing impactful afflictions right away, requiring back or side stance to get solid group afflictions. Thematically and mechanically, position in duels makes sense but there is no change to it in groups, where you might see a bard take advantage of allies to find themselves to the side/behind an enemy.
+-------------------------------------------------------------------------------
+Solution #1:
+Add an ability in Woe/Sagas that allows the bard to recite to a mutual ally which will cause them to stay in a chosen position for the next minute, so long as they are in a room with the ally or stay in the same room it was recited in. Perhaps RECITE BATTLEFIELD <ally> <position> or something with a cooler name and tale.
+Solution #2:
+Allow position to be tracked independently of target, so that it can use flourish on an ally to get into back stance before going into a fight. There would be some implications of this change (bashing to change stance before entering a duel), which might need additional consideration
+Solution #3:
+Add a composition that puts the bard in the back or side position whenever an ally hears it.
+-------------------------------------------------------------------------------
+Decision:
+Probably a new bladedance skill, something like: ENCIRCLE WITH <mutual ally>. As long as that ally is in room, you'll cycle between front and back position. If its another bard, swapping to front stance will put your partner into back position (so under optimal conditions both will always be in back position). Possibly new tempo: 1, 6, 2-3.
+-------------------------------------------------------------------------------

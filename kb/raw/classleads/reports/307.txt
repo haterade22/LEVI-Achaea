@@ -1,0 +1,18 @@
+# classlead show 307  (2026-12-02T18:11:56Z)
+Report #307
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Artefacts      Ability     : Grimoire
+-------------------------------------------------------------------------------
+Problem:
+Class switch, weaponmastery swaps, and monk school swaps have a cooldown time of 12 hours before artifacts, while the level 1 reincarnate and trait swap artifacts have a cooldown of 24 hours. The 12 hour cooldown version allows for much more freedom in committing to a class or spec for a day, then switching at the end of it. The 24 hour cooldown stifles a lot of that freedom, making transitioning between combat and hunting, or different specs that much harder.
+-------------------------------------------------------------------------------
+Solution #1:
+Lower the 24 hour cooldowns of the level 1 trait reset and reincarnate artefacts to 12 hours to match other level 1 artefacts.
+Solution #2:
+Same as solution 1 but additionally lower the cooldown on level 2 reincarnate and trait reset to 1 hour each, to match the cooldown of other similar effects.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Grimoire can go to twelve hours. Reincarnate should probably stay at 24, I'm not sure more gem rez is really a thing we want to introduce but we'll talk about it
+-------------------------------------------------------------------------------

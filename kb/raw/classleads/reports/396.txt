@@ -1,0 +1,16 @@
+# classlead show 396  (2026-12-02T18:12:54Z)
+Report #396
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Composition    Ability     : Finale
+-------------------------------------------------------------------------------
+Problem:
+Bard's execute currently comes down entirely to chance, unless the bard has sufficient momentum in which case it can be made nearly unavoidable, down to chance. With proper curing and denying the bard momentum, the chance drops significantly, but the bard can supplement with additional limbs or crescendo stacks to ensure the kill is stacked in their favour. This is not enjoyable for either the bard, who might fail their execute even though they do everything correctly, or the one they are fighting, who might die even though they do everything perfectly.
+-------------------------------------------------------------------------------
+Solution #1:
+Simpler solution: Head tonal only gets impatience if crescendo is >3, otherwise gives epilepsy or para smartly. The Bhajan finale becomes impatience without anything else, and all finales put crescendo down to 1 stack.
+Solution #2:
+A bit more involved changes, the main idea being to shift some lock requirements into momentum, while still allowing tonals to pose a significant threat if ignored. Head tonal changes from impatience to masochism+epilepsy. Finales get changed around a bit, as follows: Bhajan: just stupidity+dizzy, loses focus knock. Nomos/gusheh: escalate breaks, unchanged. Prospodion: incurable earworm, unchanged. Paean: back stance as it was, plus impatience if off focus balance or have a focusable. Ode: no communication as it was, plus focus knock if head is broken. Ghazal: incurable reckless as it is, plus 2 mending arm breaks. Elegy to force embrace on death, plus prone
+Solution #3:
+Alongside solution 1 or 2, modify finale effects to be unique to Sagas or Woe to differentiate their playstyle. As a factional, Woe bard should offer significantly different abilities, and taking this route would be similar to how sublimation alchemist does it for alchemist.
+-------------------------------------------------------------------------------

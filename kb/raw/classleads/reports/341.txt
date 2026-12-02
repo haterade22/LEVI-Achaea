@@ -1,0 +1,19 @@
+# classlead show 341  (2026-12-02T18:12:18Z)
+Report #341
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Occultism      Ability     : Pve
+-------------------------------------------------------------------------------
+Problem:
+Slow heavy hitting classes are at a fundamental disadvantage in PVE; longer balance times with equal or lower overall dps compared to fast classes. Against low to mid tier targets the dps gap is extremely wide in favor of fast classes due to overkill damage and longer balance time leading to large delays between targets. At high tiers the dps gap narrows some, but the overall safety is dramatically lowered with longer balance times equaling a loss of reactivity that benefits fast classes (shielding, fleeing, etc). This was solved for magi with rapidity. A new thematic improvement for Occultist bashing to address these QoL pain points using a karmic essence stone to address the QoL pain points and create new dynamic opportunities and interactions in PVE: Karmic essence stone "Expend X karma to create an essence stone. The stone will last one Achaean month. Killing an npc target will capture a piece of its life essence in the stone. Unleashing the stone will immediately consume the contained essence and invigorate the occultist returning their equilibrium. The essence held within the stone is unstable and will only last a limited time before fading (30 sec)."
+-------------------------------------------------------------------------------
+Solution #1:
+The stone can hold the essence of a single soul. At a minimum this would mitigate the QoL for low/mid targets and allow an occultist to UNLEASH STONE after each kill to refund the kill balance and move to the next target. Or for high level pve address the reactivity pain point and hold the charge as insurance against dangerous targets for a single instance of reaction: just hit one target and a second dangerous target enters while off balance, unleash stone/flee (touch shield/leap/fly/etc). This could also add another dynamic: use the unleash at the start of a fight for two hits or use in pulling as an alternative to battlerage. Balanced by need to recharge after each use.
+Solution #2:
+Solution 1 but the stone must be charged before its power can be unleashed. The stone can hold the essence of three souls. Stone is inert until charged adding a build up mechanic. Adding build up with the ability to hold multiple charges.
+Solution #3:
+Solution 1 but stone requires two charges before it can be unleashed. Unleashing the stone consumes all charges. Alternative to a built in cooldown, the stone can only be used on every other target.
+-------------------------------------------------------------------------------
+Decision:
+We'll go with 102 and see how that plays out
+-------------------------------------------------------------------------------

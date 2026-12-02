@@ -1,0 +1,18 @@
+# classlead show 11  (2026-12-02T18:08:40Z)
+Report #11
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Weaponmastery  Ability     : Doublewhirl
+-------------------------------------------------------------------------------
+Problem:
+DWhirl, as it stands now, has too much limb damage combined with health damage, making the cost for pocket legging too low for the DWB. When paired with its damage output, it creates an overly oppressive combination, especially alongside deathaura. A DWB can pocket leg you in under 10 seconds in perfect conditions and whilst prone prepping a different leg to maintain a strong chain of damagedleg into  prone event, sustaining high damage output, this also makes it one of, if not the biggest artifact check in the game.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce limb damage, thus making prep time longer than it is, which also makes pocketleg more costly.
+Solution #2:
+Reduce both limb and health damage.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not against looking at how readily available pocket leg is for some classes but flat damage number reductions are not the answer here, as they impact just about everything else the class does
+-------------------------------------------------------------------------------

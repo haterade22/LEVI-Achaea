@@ -1,0 +1,17 @@
+# classlead show 231  (2026-12-02T18:11:06Z)
+Report #231
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Alchemy        Ability     : Vitrification
+-------------------------------------------------------------------------------
+Problem:
+Vitrify is cool and flavourful but the balance cost is too large to fit into modern combat.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a syntax option like VITRIFY TARGET CONSUME/SWIFT/COOL NAME HERE that halves the EQ cost but requires 2 sanguine stacks and consumes 1. This would allow vitrify to be used at a small momentum loss during a fight and would open up some situational bleed/mana/health options. Require compoundmask defence as well if this is too strong for sublimation, though I'm not sure if it would be
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll add a skill in formulation that enables the solution 1 proposal
+-------------------------------------------------------------------------------

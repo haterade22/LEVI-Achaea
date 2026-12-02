@@ -1,0 +1,14 @@
+# classlead show 357  (2026-12-02T18:12:28Z)
+Report #357
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Crystalism     Ability     : Overload
+-------------------------------------------------------------------------------
+Problem:
+Overload is an excellent addition to the Magi's toolkit. The problem is that the message for overload doesn't allow us to properly see what we overloaded with.
+-------------------------------------------------------------------------------
+Solution #1:
+Change the overload 1p line to show which afflition we used. Pretty please
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

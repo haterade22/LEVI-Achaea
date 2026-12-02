@@ -1,0 +1,17 @@
+# classlead show 165  (2026-12-02T18:10:22Z)
+Report #165
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 4
+Skill       : Miscellaneous  Ability     : Curing
+-------------------------------------------------------------------------------
+Problem:
+Using channeled abilities with serverside curing is awkward, it requires writing code to disable it, and then to reenable it for all of the end states of the channel, success or failure. This is an unnecessary code burden that could be simplified.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a serverside curing config to pause curing while an ability is being channeled.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This is a very large undertaking because a lot of legacy  channeled actions are not on the new system, but we will see what we can do
+-------------------------------------------------------------------------------

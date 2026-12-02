@@ -1,0 +1,17 @@
+# classlead show 82  (2026-12-02T18:09:27Z)
+Report #82
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Aeonics        Ability     : Images
+-------------------------------------------------------------------------------
+Problem:
+Reflect spam continues to be a problem in all incarnations, hard countering classes like Psion and Depthswalker.
+-------------------------------------------------------------------------------
+Solution #1:
+Chrono Images now costs 300 age. Boost maintains its 500 age cost.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I've decided I'd rather patch this on the class level where people are struggling rather than hit reflections directly at this time. I'm open to revisiting that choice but I don't think this is actually a wide spread issue, particularly post varthiis servitor tackling one of the major sufferers
+-------------------------------------------------------------------------------

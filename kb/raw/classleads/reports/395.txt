@@ -1,0 +1,16 @@
+# classlead show 395  (2026-12-02T18:12:54Z)
+Report #395
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Woe            Ability     : Slith
+-------------------------------------------------------------------------------
+Problem:
+Woe still has a couple abilities that very similar to those in Sagas but directly downgraded. In mind are SLITH vs ENDBRINGER, where ENDBRINGER bypasses starburst and SLITH does not, and DIVINECHILD vs CHAOSLORDS, for which CHAOSLORDS blocks everyone's damage while DIVINECHILD only blocks damage to allies.
+-------------------------------------------------------------------------------
+Solution #1:
+Buff these two abilities (and any other that come up) to match the Sagas effect.
+Solution #2:
+Buff Slith's recite speed to be much faster at max crescendo, allow it to be a non-channel at max crescendo, or allow it to speed up based on another factor.
+Solution #3:
+Allow CHAOSLORDS to specify a damage type to become immune to (limit this to player damage only).
+-------------------------------------------------------------------------------

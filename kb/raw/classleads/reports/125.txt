@@ -1,0 +1,19 @@
+# classlead show 125  (2026-12-02T18:09:55Z)
+Report #125
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Shadowmancy    Ability     : Consume
+-------------------------------------------------------------------------------
+Problem:
+Consume is laughably bad. A flat 10% mana drain is barely noticeable, and DW has better options (namely, reap with the retribution capstone) to help with a manakill.
+-------------------------------------------------------------------------------
+Solution #1:
+Consume now adds additional mana damage for any of the following: capstone afflictions, shadow attune, and having the target's shadow, similar to how Spirituality Sap scales with number and type of afflictions.
+Solution #2:
+Consume now restores a bit of age to the Depthswalker on use.
+Solution #3:
+Consume is now usable off equilibrium, similar to Arc, allowing for some greater mingling of Terminus or Aeonics abilities.
+-------------------------------------------------------------------------------
+Decision:
+Some flavour of solution 1
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 287  (2026-12-02T18:11:43Z)
+Report #287
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Chivalry       Ability     : Rally
+-------------------------------------------------------------------------------
+Problem:
+Rally is great, and could be further-enhanced to reflect the composite knight traditions/orders.
+-------------------------------------------------------------------------------
+Solution #1:
+Different lines for RALLY for the 6 factional knights, keeping the current one for non-aligned/errant knights
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'm not against this and think its a good idea, but I'm also very conscious that currently the knights guild can found order's without admin help, which I think is a good thing. Retaining this is something I feel is very important, so we'll need to consider how viable this is in light of that
+-------------------------------------------------------------------------------

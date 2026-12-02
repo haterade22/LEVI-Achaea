@@ -1,0 +1,17 @@
+# classlead show 40  (2026-12-02T18:09:00Z)
+Report #40
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Tattoos        Ability     : Talon
+-------------------------------------------------------------------------------
+Problem:
+As things currently stand, all types of safe room except Temples have some form of counter-play. You can BRIBE people off ships, and PHASE was recently changed to no longer be a defense against this. TALON tattoo can be used to pull people out of private homes, and was also changed to be usable at the Cave to pull people out of special class-specific safe rooms. Halls can be portaled/prismed into. It is not fair that some Temples offer total and absolute protection from the possibility of PK, particularly as only a small percentage of the games playerbase can access the ones that do.
+-------------------------------------------------------------------------------
+Solution #1:
+Further expand the capability of the TALON tattoo to be able to pull players out of otherwise impregnable Temples. This could be done from the mouth of the Cave.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I think we can do this, there aren't a ton of temples so worst case we can just go through and flag them manually
+-------------------------------------------------------------------------------

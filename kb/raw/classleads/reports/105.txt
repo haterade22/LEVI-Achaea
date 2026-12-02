@@ -1,0 +1,16 @@
+# classlead show 105  (2026-12-02T18:09:42Z)
+Report #105
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 3
+Skill       : Groves         Ability     : Quarterstaff
+-------------------------------------------------------------------------------
+Problem:
+Quarterstaff has not been significantly updated for decades, leading to outdated design that fails to integrate with modern class mechanics, leaving the skillset feeling disorganized and bloated rather than intuitive and refined. Many abilities suffer from redundancy or obsolescence, such as WHIRL QUARTERSTAFF, which was rendered obsolete when IMBUE was added, allowing GROVE FLASH to become a mobile ability that completely outclasses it. Similarly, GROVE CURE was outperformed by EVOKE REMEDY, making it unnecessary in almost all situations. Additionally, SPIN QUARTERSTAFF is never used because FLAIL QUARTERSTAFF offers superior defensive benefits. These issues highlight a broader problem--Groves lost core abilities before Reclamation and Weatherweaving were introduced, leaving behind an incomplete and fragmented skillset that lacks cohesion. Quarterstaff gestures are meant to be the defining mechanic of Groves, but their delayed acquisition, lack of clear progression, and redundant functionality weaken the skillsets overall identity. The introduction of IMBUE strayed from the original gesture system, creating unnecessary skill bloat instead of enhancing the quarterstaff's core purpose as a hybridized weapon for both martial combat and sunlight-based evocations. The best solution is to consolidate redundant abilities into quarterstaff gestures and imbued gestures, ensuring a more intuitive and unified system where each ability serves a distinct role. Moving Quarterstaff earlier in the Groves skill tree will introduce new players to weapon mechanics sooner, allowing them to practice gestures before unlocking IMBUE, which would then serve to enhance gestures rather than add disconnected evocations. This will streamline skill progression, eliminate redundancy, and modernize Quarterstaff into a cohesive, balanced, and engaging combat tool.
+-------------------------------------------------------------------------------
+Solution #1:
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll move quarterstaff earlier and try to see about making this a bit more cohesive. I'd like to take a proper pass at groves at some point, but that's not in the scope of classleads
+-------------------------------------------------------------------------------

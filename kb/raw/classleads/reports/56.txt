@@ -1,0 +1,19 @@
+# classlead show 56  (2026-12-02T18:09:10Z)
+Report #56
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Miscellaneous  Ability     : Pour
+-------------------------------------------------------------------------------
+Problem:
+You can balancelessly pour water on yourself to cure burning stacks with POUR WATER ON ME. This works when paralysed, slick, locked etc. Only blocked by being prone and selfishness as far as I recall. This means even if you focuslock someone as a paladin they can be immune to damnation unless you also prone them. Magi probably cares about free burning cures too. You can also have a friend pour water on you to save you.
+-------------------------------------------------------------------------------
+Solution #1:
+Paralysis, broken arms, slickness, prone, webbed, etc should all stop pouring water. Slickness should stop poured water curing burning stacks
+Solution #2:
+Pouring water doesn't cure burning at all.
+Solution #3:
+Pouring water costs a few seconds of balance.
+-------------------------------------------------------------------------------
+Decision:
+While the brutally maimed person frantically pouring water over themselves is a distinctly Achaean image to survive paladin justice, we'll make this saner in various ways
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 203  (2026-12-02T18:10:47Z)
+Report #203
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Runelore       Ability     : Loshre
+-------------------------------------------------------------------------------
+Problem:
+pet beating riftlock is not resolved yet for runewarden, especially dual-cutting spec who can achieve riftlock very well. I see opportunity to use Loshre, which is currently underused, to give generosity on empower to solve pet messing with riftlocks.
+-------------------------------------------------------------------------------
+Solution #1:
+Loshre attunes on arm break, and afflicts generosity on empower.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Loyals to not be able to give items to you if you have two broken arms
+-------------------------------------------------------------------------------

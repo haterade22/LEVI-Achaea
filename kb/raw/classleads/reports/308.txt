@@ -1,0 +1,18 @@
+# classlead show 308  (2026-12-02T18:11:56Z)
+Report #308
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Sublimation    Ability     : Residual
+-------------------------------------------------------------------------------
+Problem:
+As it stands the curing options are too slim versus sublimation. We either try hold clot to a certain level while mana prio, until Health reaches a certain point. The problem is that Health point comes way to fast making fighting this With momentum very hard. In addition, the mana point to where the disrupts starts coming is to high, making this fight for any low artied fighters just a no go pretty much from the start of the fight. In addition trying to land clumsy to hinder does nothing, curing phleg is a non option thus he alchemist reach 2 phleg fast, and have the option to single wrack while clumsiness is on. So from the moment this fight starts you are on a timer, the length on that timer is pretty much decided on your health curing Level and mana artifacts cause of how clot and mana usage on clot works. This timer, is too low even for artied folks, and way to low for non artied. Their room hinder is awesome, let them work a litle bit more for their kill.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce bleed Level on sanguine and have it be a set amount and a max amount on max sanguine, dont let it just keep ramping. And make Wrack have a chance to miss with clumsiness until phleg 2, and truewrack allways a chance to miss. Set disrupt to hit below 50 or 60 mana.
+Solution #2:
+Make Wrack have a chance to miss with clumsiness until phleg 2, and truewrack allways a chance to miss. Remove disrupt on below 70! totaly.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I will take a look at single wrack specifically
+-------------------------------------------------------------------------------

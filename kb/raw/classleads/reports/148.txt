@@ -1,0 +1,18 @@
+# classlead show 148  (2026-12-02T18:10:11Z)
+Report #148
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Excision       Ability     : Martyr
+-------------------------------------------------------------------------------
+Problem:
+Martyr in excision is a niche group utility that gives a heal and an aff cure to an ally in exchange for embracing death. I believe the niche looks good on paper but is not particularly impactful in practice.
+-------------------------------------------------------------------------------
+Solution #1:
+Extend the window for martyr to allow for easier use.
+Solution #2:
+Allow an optional target for Martyr that picks the lowest health ally in the room at the time of use.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll increase the window by a second or two, but I like that this ability is high impact for high situational awareness
+-------------------------------------------------------------------------------

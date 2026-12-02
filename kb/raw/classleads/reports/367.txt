@@ -1,0 +1,16 @@
+# classlead show 367  (2026-12-02T18:12:35Z)
+Report #367
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Occultism      Ability     : Truename
+-------------------------------------------------------------------------------
+Problem:
+Truename is a really cool and thematic ability, but in modern Achaea it remains one of very few ways to truly blow up someone with no counterplay in a group setting. Additionally, it is present on a class with some of, if not the best, ranged and support utility skills for group fighting. While I don't want to suggest removing true name, I think it's worth suggesting tweaking it to be more in line with comparable skills (I am thinking about soulspears from corpses and full vodun dolls, primarily).
+-------------------------------------------------------------------------------
+Solution #1:
+Truenames now last an achaean month rather than an achaean year
+Solution #2:
+Reduce the number of storeable truenames per adventurer to 1, from 3, and the total storeable from 50 to 20.
+Solution #3:
+Some combination of one and two.
+-------------------------------------------------------------------------------

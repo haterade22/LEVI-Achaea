@@ -328,6 +328,7 @@ Defaults: health, mana, and cape enabled; willpower and endurance off. Drag bars
 |------|---------|
 | `tools/kb_inbox.py` | What is new in the paste file since the last ingest |
 | `tools/kb_capture_import.py` | File `kbcapture` output into `kb/raw/live/`, `kb/raw/abadmin/` (one file per ability) and `kb/raw/artefacts/` (routes each answer by its content, so lag cannot misfile it) |
+| `tools/kb_classleads.py` | The classlead database: every class-change request with the developers' decision, searchable, and what each means for our code (`kb/classleads/README.md`) |
 | `tools/kb_abadmin.py` | Build `kb/classes/abadmin.json` from `kb/raw/abadmin/`, and a page of where the game's ABADMIN SHOW records and the wiki differ |
 | `tools/kb_affliction_db.py` | Build the affliction database from the captured `AFFLICTION SHOW` answers |
 | `tools/kb_catalog.py` | Build the affliction catalog (game cures joined to our code) |

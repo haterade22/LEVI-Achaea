@@ -1,0 +1,17 @@
+# classlead show 89  (2026-12-02T18:09:32Z)
+Report #89
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Tekura         Ability     : Jab
+-------------------------------------------------------------------------------
+Problem:
+jab arms only gives you enough time to punch once through parry. As parry bypasses go, sacrificing a hit to gain a hit is inferior in almost all cases to sweepkick.
+-------------------------------------------------------------------------------
+Solution #1:
+allow jbp to last slightly longer than the balance for it, so you can jbp arms into a full combo
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Jab arms was put in to solve the singular case of a mounted opponent, its meant to be inferior to swk in other cases. I'm generally against trivial parry bypass built into tekura at a baseline (with the assumption that you will fight tekura monks mounted if possible)
+-------------------------------------------------------------------------------

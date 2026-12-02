@@ -1,0 +1,18 @@
+# classlead show 18  (2026-12-02T18:08:45Z)
+Report #18
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Venom          Ability     : Camus relapse
+-------------------------------------------------------------------------------
+Problem:
+It seems like the ekanelia camus double relapse is spawning both a single instance AND a double instance relapse. This leads to huge bursts of damage very quickly with how odd the relapse rates can be.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow only the ekanelia double relapse if that's what initiated the camus relapsing.
+Solution #2:
+Remove double camus relapse entirely
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I'll investigate if there is a bug here
+-------------------------------------------------------------------------------

@@ -1,0 +1,19 @@
+# classlead show 232  (2026-12-02T18:11:06Z)
+Report #232
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Miscellaneous  Ability     : Third party curing
+-------------------------------------------------------------------------------
+Problem:
+Third party curing messages enable some classes, but not all, the capability to PERFECTLY affliction track towards main kill paths. This should never be the case, as there should be some ability to handle your offense without it telling you what to do. I believe this intuitive type of curing/afflicting has been intentionally removed in historical cases, and am not sure why it has resurfaced.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove third party messages from all afflictions being cured.
+Solution #2:
+Consider additional afflictions to be considered in this manner, so that very specific classes do not have this game changing advantage.
+Solution #3:
+Put a cool down on afflictions in which have a third party curing message to NOT be able to immediately be put back up. Perhaps a 1.5 second cool down before that affliction can be given again.
+-------------------------------------------------------------------------------
+Decision:
+We will discuss specific cases where this might be too good, but no general removal across the board
+-------------------------------------------------------------------------------

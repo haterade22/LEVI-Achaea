@@ -1,0 +1,19 @@
+# classlead show 258  (2026-12-02T18:11:23Z)
+Report #258
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Dragoncraft    Ability     : Subsume
+-------------------------------------------------------------------------------
+Problem:
+Dirks offer a measurable bashing benefit to dragons, noted in DPSTEST as DragonDirk even. Unfortunately, it's also painfully OOC. Why would a dragon, with their own claws the size of sabres, be wielding a dirk the relative size of a toothpick? And why would that dirk actually be significantly more effective than the claws of this deadly monster? They wouldn't, and it shouldn't, but here we are. On a similar note, why would they strap a dinner plate to their mighty forelimb and have it be one of the most potent defensive items available? Pure poppycock!
+-------------------------------------------------------------------------------
+Solution #1:
+First, remove the ability to wield artie weapons from dragons. Then, introduce a new ability in Dragoncraft called SUBSUME. SUBSUME DIRK would swap the damage formula from GUT to JAB with whatever level of artie dirk the dragon possesses and use GUT's flavour, perhaps enhanced with the Aldar magic they'd use to claim the power of the artifact.
+Solution #2:
+As with the dirk, first remove the ability of dragons to wield shields. SUBSUME SHIELD would take the enchantments from a shield of absorption, granting the 11% cutting/blunt resistance an SoA grants as well as the absorption power to the dragon.
+Solution #3:
+If bows are included in this, as they reasonably should, grant a new breath ability BOMBARD, which functions like a meteor arrow of the dragon's breath type, with all of the restrictions and caveats that govern a meteor arrow in place.
+-------------------------------------------------------------------------------
+Decision:
+Not strictly a rejection, but we have some plans that need to come to fruition before I can really comment further
+-------------------------------------------------------------------------------

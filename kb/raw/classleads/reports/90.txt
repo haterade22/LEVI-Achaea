@@ -1,0 +1,17 @@
+# classlead show 90  (2026-12-02T18:09:32Z)
+Report #90
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Telepathy      Ability     : Force
+-------------------------------------------------------------------------------
+Problem:
+Telepathy force is basically only useful for cheese and those cheeses are countered by being spammy. This is all-or-nothing and makes things really dull for both sides when played 'optimally' and gives a huge advantage to the tekura monk when playing against 'suboptimal' defense. Being so all-or-nothing isn't engaging and makes it a nightmare to balance.
+-------------------------------------------------------------------------------
+Solution #1:
+make telepathy force a hard 2-3s channel. Allow it to work LoS for range as well, taking the place of snipe prefarar/force, with the bonus of bypassing shield.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I don't agree with the problem statement on this one, I think there are a good few legitimate use cases that wouldn't work under the new proposal
+-------------------------------------------------------------------------------

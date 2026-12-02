@@ -1,0 +1,17 @@
+# classlead show 330  (2026-12-02T18:12:11Z)
+Report #330
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Artefacts      Ability     : Talismans
+-------------------------------------------------------------------------------
+Problem:
+Talismans are artefacts acquired randomly from caches, with some in the shop, that have direct impact on combat. They are often very strong in certain situations, with some even generally strong at all times like the Blackwave Suremekh'neina. These talismans, just like artefacts and class abilities undergo balancing to ensure they are fair and reasonable for the power they provide. However, the acquisition of many of them are still gated behind random attainment in caches, with this randomness making some players/customers who are simply unlucky have to spend massive amounts to acquire, or worse making some talismans simply unattainable to others. As these items impact combat, and are scrutinized for balance and fairness, it is critical that the accessibility also be accounted for in said balance. While it is important that the game maintains healthy financials and sales, and it is totally reasonable for newer released content to be acquired at a premium to ensure this is the case, there needs to be balance around the accessibility of all items that affect combat to all types of players/customers.
+-------------------------------------------------------------------------------
+Solution #1:
+Newly released talisman sets are only available through the random talisman cache system for the first year of release. After the first year (or specified amount of time), there will be a commitment to scheduling their release in the talisman shops the following year (So a total of 2 years at this balancing scheme is possible for exclusivity in caches if they are added to the shop at the end of the 2nd year, which is the year they need to be added in). If the concern is players/customers will just use renown to buy them, set stronger talismans to have premium prices, or be purchasable only by unbound credits. Even at a higher price, it should be recognized that players time spent repeatedly showing up to acquire enough renown is just as valuable an invested resource to ensure the success of the game as a monetary one. If someone shows up enough to acquire 2000+ credits in renown, they should be rewarded with accessing the singular items.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Approved in principle, this is something we're working on doing better at. No hard commitments as this is well outside the general scope of classleads and much more a general game policy thing, but it is something we're working on still, yes
+-------------------------------------------------------------------------------

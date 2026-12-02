@@ -1,0 +1,16 @@
+# classlead show 393  (2026-12-02T18:12:52Z)
+Report #393
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Miscellaneous  Ability     : Dashing
+-------------------------------------------------------------------------------
+Problem:
+Dashing/galloping completely bypass blistered and frozen ground hinder effects. This feels like a bit of an oversight from implementation which has stayed in the game. Particularly given that classes which afflict blistered don't have high weariness uptime, use of these abilities often trivializes class hinder. To the mourning of everyone who wades, I'm going to suggest removing this exception. If necessary, we can make this only affect people on aggression.
+-------------------------------------------------------------------------------
+Solution #1:
+Dashing/galloping no longer ignores blistered movement delay.
+Solution #2:
+Dashing/galloping no longer ignores frozen ground chance to fail movement.
+Solution #3:
+Both solutions 1 and 2.
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 326  (2026-12-02T18:12:08Z)
+Report #326
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Reclamation    Ability     : Revive
+-------------------------------------------------------------------------------
+Problem:
+Alchemist and priest can revive anywhere with no cooldown and no restriction. Meanwhile druid which is canonically known for resurrection can only do it on vines and ONLY the vine owner can do it.
+-------------------------------------------------------------------------------
+Solution #1:
+Change resurrection to an evoked ability such that any grovist can use it from anywhere. On vines, remove the sunlight requirement and allow any druid to use the vines.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll make it so any druid can revive on the vines regardless of network holder
+-------------------------------------------------------------------------------

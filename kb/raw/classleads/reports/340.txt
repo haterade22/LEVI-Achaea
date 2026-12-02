@@ -1,0 +1,19 @@
+# classlead show 340  (2026-12-02T18:12:17Z)
+Report #340
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Domination     Ability     : Rixil
+-------------------------------------------------------------------------------
+Problem:
+Command sycophant (Rixil) has direct and conflicting overlap with whisperingmadness. It performs the same function as whisperingmadness, for a single focus, but it does not stack with whisperingmadness. This puts it in a place where it sees little to no use in combat.
+-------------------------------------------------------------------------------
+Solution #1:
+Command sycophant gives stuttering. Add stuttering to the enlighten affliction pool. Maintains the mental theme of Rixil in the form a different focsable affliction that is currently only accessible via the wheel tarot.
+Solution #2:
+Command sycophant gives new affliction Psychosis: Psions have muddle which allows them to increase the effect of stupidity or a mental capacity affliction. Psychosis would let occultists have greater command of the mental instability afflictions. When afflicted with psychosis the proc rates of psychosis afflictions (masochism, hallucinations, agoraphobia, etc.) would be dramatically increased.
+Solution #3:
+Command sycophant gives scrambledbrains. An alternate form of focus malus that does not directly overlap or conflict with whisperingmadness
+-------------------------------------------------------------------------------
+Decision:
+I stand by my original suspicion that this is in fact a nontrivial nerf and not actually going to help the class in the way that I believe this report is aiming for. If this was in fact intended as a nerf the author can message me and I'll reevaluate, but as it stands - unintended nerf.
+-------------------------------------------------------------------------------

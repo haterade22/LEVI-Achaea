@@ -1,0 +1,19 @@
+# classlead show 297  (2026-12-02T18:11:49Z)
+Report #297
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Reclamation    Ability     : Windwhisper
+-------------------------------------------------------------------------------
+Problem:
+Windwhisper automatically translates all speech, putting it out of line with other abilities that give the spying party the chance to listen in on conversations they're not physically present for.
+-------------------------------------------------------------------------------
+Solution #1:
+Change windwhisper to respect city, but not racial, languages
+Solution #2:
+Change windwhisper to respect racial, but not city languages
+Solution #3:
+Change windwhisper to respect racial and city languages
+-------------------------------------------------------------------------------
+Decision:
+Solution 3
+-------------------------------------------------------------------------------

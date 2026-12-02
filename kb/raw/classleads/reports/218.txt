@@ -1,0 +1,17 @@
+# classlead show 218  (2026-12-02T18:10:57Z)
+Report #218
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Tattoos        Ability     : Bell
+-------------------------------------------------------------------------------
+Problem:
+The pendalum of spy vs anti-spy has swung slowly over time toward the direction of spying. The tools available to players for infiltration and observation leave few options available to someone that wants to ensure specific actions remain private, aside from cumbersome and not believable actions like 'enter grate, wait three seconds, leave, repeat forever' or 'run away and sit on a ship in an artifaact bed'. And while passive defenses or 'always safe' rooms are not the answer, some measure of active defense should exist for a player that chooses to use it.
+-------------------------------------------------------------------------------
+Solution #1:
+The original 'bell' tattoo gave a ping if someone was actively spying on you when touched. The current implementation of bell functions more akin to a burglar alarm. And while this anti-theft defense has a purpose, there is still justification for the older style bell. Add a 'chime' tattoo, that functions for this purpose. When touched, it will alert you if you are being mind locked, someone has an open wormhole, there is an active angel mindread in the room, or if someone in an adjacent room is eavesdropping. It should have no passive comnponent, leaving the impetus for detection strictly on the user.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I think making bell a much more active and less passive thing might be the way to go here. A reevaluation of how all this works at least
+-------------------------------------------------------------------------------

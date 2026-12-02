@@ -1,0 +1,19 @@
+# classlead show 334  (2026-12-02T18:12:13Z)
+Report #334
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved in Principle
+Skill       : Domination     Ability     : Arctar
+-------------------------------------------------------------------------------
+Problem:
+Re-upping the orb defense is frustrating in pve. I see this as comparable to algiz,which already lasts longer on non-Runewardens, and lasts 24 hours on Runewardens. In every solution, remove the orb detonation defense entirely when another covenant is manifested, and if the primebond with Arctar is severed. This classlead is only intended to be as a function of an Arctar primebond. Without an active Arctar primebond, the orb's base function remains the same.
+-------------------------------------------------------------------------------
+Solution #1:
+Keep the protection of the orb's detonation as it is, but expand its longevity to 1 hour.
+Solution #2:
+Change the protection of the detonation to only affect PVE sources, like algiz for non-Runewardens, and increase its duration to 24 hours. Or next Serenade, whichever's simpler on the back end.
+Solution #3:
+Keep the detonation and protection as it is, but do not consume the orb upon use. I like this solution least, as it still needs to be re-upped, which is the crux of the problem.
+-------------------------------------------------------------------------------
+Decision:
+Not against making this easier to use in pve, but will need different solutions
+-------------------------------------------------------------------------------

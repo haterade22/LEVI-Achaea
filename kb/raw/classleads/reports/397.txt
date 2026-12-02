@@ -1,0 +1,15 @@
+# classlead show 397  (2026-12-02T18:12:55Z)
+Report #397
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Composition    Ability     : Earworm
+-------------------------------------------------------------------------------
+Problem:
+Over time, a bard's earworm can provide enough damage for a bard that they can threaten a damage kill, especially when used in combination with certain finales. However, during bard's prep phase, the earworm damage kill is really the only thing being threatened, and the threat is brittle if one chooses to eat kelp to smoke away earworm. Perhaps it is no longer a problem now that finales have easier access meaning uncurable earworm is a more common option through finales, but without the finale, earworm can be difficult to keep on a target. Alongside classlead 396 for finale adjustments, this would allow a bard to threaten a momentum kill through damage without over-relying on tonals if impatience were to be removed from the head break.
+-------------------------------------------------------------------------------
+Solution #1:
+Make smoking for earworm only decrement it by 1 stack, and cure on the final stack, similar to unweavingspirit.
+Solution #2:
+Alongside solution 1, remove uncurable earworm from finales.
+Solution #3:
+-------------------------------------------------------------------------------

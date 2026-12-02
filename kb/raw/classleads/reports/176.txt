@@ -1,0 +1,17 @@
+# classlead show 176  (2026-12-02T18:10:29Z)
+Report #176
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Physiology     Ability     : Wrack
+-------------------------------------------------------------------------------
+Problem:
+Wrack doesn't show balance when used, but truewrack does.
+-------------------------------------------------------------------------------
+Solution #1:
+Display the balance time on wrack to bring it up to par with truewrack.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I can honestly say I have no idea why this would be the case, but we shall investigate!
+-------------------------------------------------------------------------------

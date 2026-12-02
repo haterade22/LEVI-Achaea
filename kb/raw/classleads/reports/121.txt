@@ -1,0 +1,19 @@
+# classlead show 121  (2026-12-02T18:09:53Z)
+Report #121
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Shikudo        Ability     : Needle
+-------------------------------------------------------------------------------
+Problem:
+crushedthroat is a very nothingburger of an affliction, the effects of it are extremely negligable and do not help in any meaningful way.
+-------------------------------------------------------------------------------
+Solution #1:
+give crushed throat the ability to also block speech, things like shouting for guards, Duanathar, etc.
+Solution #2:
+some other meaningful effect.
+Solution #3:
+solution 1+2
+-------------------------------------------------------------------------------
+Decision:
+Fine with it stopping speech
+-------------------------------------------------------------------------------

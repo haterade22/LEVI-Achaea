@@ -1,0 +1,19 @@
+# classlead show 240  (2026-12-02T18:11:11Z)
+Report #240
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Apostasy       Ability     : Nightmare
+-------------------------------------------------------------------------------
+Problem:
+Hellsight provides two major buffs for Apostate: Hellsight, which can deliver slickness on top of a plethora of mental afflictions, and a smoke buffer for manaleech/slickness. Coupled with disloyalty delivered from tert disfigure, this can make even correct curing for apostate turn into a 25% chance to just get locked anyways. Hypersomnia is a low-threat aff, and confusion can be stick through evileyes, making hellsight tick within 18 seconds of a fight. That's not a long time.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove hellsight from nightmare, unsure why Apostate needs hellsight when it's already exceptionally potent.
+Solution #2:
+Rework sicken to fire off a non-smoke aff, such as haemophilia for some interplay with fiend.
+Solution #3:
+Remove nightmare from the kit - sleeplocks are lame anyways.
+-------------------------------------------------------------------------------
+Decision:
+Nightmare is very strong, but its also got room setup and has the major weakness of all powerful passive entities: disloyalty. I think this is one of those borderline passives butt is generally fine with those two points in mind
+-------------------------------------------------------------------------------

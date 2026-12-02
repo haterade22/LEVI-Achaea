@@ -1,0 +1,19 @@
+# classlead show 242  (2026-12-02T18:11:13Z)
+Report #242
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Shadowmancy    Ability     : Phylactery
+-------------------------------------------------------------------------------
+Problem:
+Degenerate is a nuke - especially potent in groups. While I do like the accessibility for low-investment players without an interest in 1v1, I do think that degenerate with shadow can be a large issue in group settings. Since degenerate is 50% more powerful with shadow and killing someone grants the shadow, in addition to the length of time that shadows last, one player can essentially chunk 40% hp from someone with low investment, merely requiring the individual to kill the other person sometime in the past.
+-------------------------------------------------------------------------------
+Solution #1:
+Do not grant shadow upon death.
+Solution #2:
+Change degenerate damage type from psychic to something with more resistances.
+Solution #3:
+see classlead 243
+-------------------------------------------------------------------------------
+Decision:
+See classlead 197
+-------------------------------------------------------------------------------

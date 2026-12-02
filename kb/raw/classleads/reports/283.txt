@@ -1,0 +1,19 @@
+# classlead show 283  (2026-12-02T18:11:40Z)
+Report #283
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       :                Ability     : Elevate
+-------------------------------------------------------------------------------
+Problem:
+Grove elevate is very powerful and can lead to situations where it may require more than one person to be able to take down a druid who does not want to die over the course of a fight.
+-------------------------------------------------------------------------------
+Solution #1:
+Raise the sunlight cost of elevate from 20 to 200, forcing the grove user to be more strategic in using it.
+Solution #2:
+Give elevate an increasing sunlight cost for each use in a 12hr/24hr cycle, with repeated uses becoming significantly more-draining on sunlight.
+Solution #3:
+Cause grove elevate to prevent barrier from being strummed/summoned for a decent duration of time
+-------------------------------------------------------------------------------
+Decision:
+Solution 1, but probably not by quite this much
+-------------------------------------------------------------------------------

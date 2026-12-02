@@ -1,0 +1,17 @@
+# classlead show 111  (2026-12-02T18:09:46Z)
+Report #111
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       :                Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Stuns being exclusive and blocking incoming stuns is a net negative in alot of cases.
+-------------------------------------------------------------------------------
+Solution #1:
+Fix stuns to properly last the duration of the longest stun you are hit with, This would mean that if you get hit by troll passive stun at .5s and also another stun within the same hit or within that .5s that the longer stun duration overrides the current duration. This would fix plenty of cases where people use troll and a blunt damage dealing class and sometimes lose a ton of their stun. NOTE: This does not mean that stuns are stackable just that the longest stun duration is the one that is applied instead of whichever hits first.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+There's no way to really do this that wouldn't result in it becoming possible to permanently stunlock someone (or more problematically, multiple someone's with AoE stuns) since greater-stun-wins inevitably means that the same stun applied repeatedly always refreshes itself
+-------------------------------------------------------------------------------

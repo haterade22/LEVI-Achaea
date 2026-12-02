@@ -1,0 +1,17 @@
+# classlead show 100  (2026-12-02T18:09:39Z)
+Report #100
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Weaponmastery  Ability     : Distract
+-------------------------------------------------------------------------------
+Problem:
+Distract is too good at stopping channeled instakills, given the lack of blockers. With multiple classes preferring channeled instakills now, this makes 2h effectively immune to any of these routes so long as they have battlefury balance.
+-------------------------------------------------------------------------------
+Solution #1:
+distract doesn't interrupt channels that are 'uninterruptable' such as devour, boosted doom, etc. Reave and other 'conditional' instakills have a threshold where it no longer applies.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+This is actually likely just an oversight, as distract came in before these became a thing I believe. We'll look at making distract not interrupt the unstoppable ones
+-------------------------------------------------------------------------------

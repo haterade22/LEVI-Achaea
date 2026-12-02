@@ -1,0 +1,19 @@
+# classlead show 81  (2026-12-02T18:09:27Z)
+Report #81
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Attainment     Ability     : Regrowth
+-------------------------------------------------------------------------------
+Problem:
+Regrowth + whirlwind is an amazing combo as-is and probably needs no adjustment, but regrowth on its own has a hefty cost that makes it pretty impractical to use when the affliction itself is the desired effect.
+-------------------------------------------------------------------------------
+Solution #1:
+Reduce regrowth's cost and/or cooldown, increase whirlwind by the same amount.
+Solution #2:
+Make regrowth's inhibit effect last longer than stock standard to match its extra cost.
+Solution #3:
+Additionally, put these abilities' relationship in the AB files, since it's currently not very obvious to a newbie how they work together.
+-------------------------------------------------------------------------------
+Decision:
+Did we mess up regrowth somewhere? I'm not aware of any reason this should cost more than similar inhibit affliction skills, I'll look into it
+-------------------------------------------------------------------------------

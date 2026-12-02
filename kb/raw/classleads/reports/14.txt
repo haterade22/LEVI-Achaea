@@ -1,0 +1,17 @@
+# classlead show 14  (2026-12-02T18:08:42Z)
+Report #14
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Venom          Ability     : Ekanelia
+-------------------------------------------------------------------------------
+Problem:
+Ekanelia is a very cool mechanic and this classlead isn't trying to say it's problematic by itself. Serpent before the rework was a popular class by many metrics and had a community of players who were very devoted to the playstyle it represented: fast, precise affliction momentum with tight windows. The design was different to most other momentum affliction classes currently in the game because the pool of available afflictions was smaller and the timing on pinshot meant there was little time to detour from the main path of kelp stacking into impatience snap and then sealing the lock. Due to this focus on picking specific affs, it was effective and fast but also fair as tree/active/passive had very high chance to cure one of the crucial affs and save you from the lock attempt. After the rework, serpent has lost that identity and feel since now it delivers a lot of other low priority afflictions alongside the lock affs. This dilutes the defensive/curing options to fight against serpent and makes the fights lean more into random chance. Other affliction classes (occultist, DW for instance) already use this dynamic where there is less control over the afflictions given and they are often lower quality affs in general, but the sheer number builds up to the point that curing/defense options late in the fight are devalued as there is an appreciable chance that tree/active/passive will cure an aff you don't care about. I believe this (combined with the speed of dstab and the power of shrugging and evade as defensive tools) makes the pattern of serpent fights more frustrating for both the serpent and their opponent, and makes the class very difficult to balance.
+-------------------------------------------------------------------------------
+Solution #1:
+The ekanelia mechanic of consuming/combining affs could be repurposed for another class and serpent mostly reverted to the state it was in before
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I get where you're coming from, but I do think we'll be in a net better place once we work out the remaining problems
+-------------------------------------------------------------------------------

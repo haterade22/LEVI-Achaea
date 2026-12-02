@@ -1,0 +1,17 @@
+# classlead show 195  (2026-12-02T18:10:42Z)
+Report #195
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Reclamation    Ability     : Ward
+-------------------------------------------------------------------------------
+Problem:
+To facilitate forestal group combat modernisation in other classleads, many mirror abilities that ostensibly would require vines would not work if vines could be lashed while the druid was in the area.
+-------------------------------------------------------------------------------
+Solution #1:
+Expand ward such that vines cannot be lashed while the druid is in-area. Maybe a new ability that lasts 1 hour but has a long cooldown.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Not keen on this one. I do get the intention here, but generally I'm against things that move away from the need to proactively defend advantages. I am not a huge fan of the ability to fortress up and maintain area wide benefits even though it is on theme here. This is just one where meta considerations triumph
+-------------------------------------------------------------------------------

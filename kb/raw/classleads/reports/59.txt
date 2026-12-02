@@ -1,0 +1,19 @@
+# classlead show 59  (2026-12-02T18:09:12Z)
+Report #59
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       :                Ability     : Woe
+-------------------------------------------------------------------------------
+Problem:
+Most of the utility that would make a bard worth bringing to a group fight is kept in the sagas/woe skill; however, these skills can be difficult to effectively use and in the case of Woe, often come as double edged swords. Even the best bard players wouldn't typically be found in bard in group fights of any size. While the effects seem impactful, the timing typically holds them back, making the abilities seem strong theoretically, until you attempt to use them in combat and recognize the weaknesses. This problem impacts Woe moreso than Sagas, since many of the abilities in Sagas are tick-based already. In addition, the "Countermand" ability is very cool but has probably never been used due to most Woe/Sagas abilities not being used in groups, but if they are, it is not used mid-fight.
+-------------------------------------------------------------------------------
+Solution #1:
+Shift most skills to take effect like Magister or Thoth do now: an immediate effect with some added or recurring effect with each part of the tale. These could be separated into 3 categories - culmination, duration, or tick. Culmination would take effect at the culmination of the tale, like most abilities currently work - e.g. Inferno. Tick would take effect immediately and at each part of the tale - e.g. Thoth. Duration would be in effect for the duration of the tale, wherever the bard is - no current examples.
+Solution #2:
+If the culmination of the story being tied to the effect is necessary, significantly buff the effects or duration of abilities in Sagas and Woe. Also, consider reducing the recite time from 12 seconds to something that might finish before a fight does, like 6s.
+Solution #3:
+Rather than proposing a third solution, I'd like to give a list of how solution 1 could be implemented for woe/saga abilities. Of course, with these changes, there would likely be some additional needed changes to ensure balance. Going individually by woe and sagas, by each category of execution: WOE: Culmination: Funeral, Siege, Slith, Memory, Tiamenjiara, Tribunal, Tick: Mortals, Thoth, Sh'fah, Inferno, Nishnatoba Duration: Pantheon, Savant, Duel, Khalas, Chaoslords, Taug, Seleucar, Enheduanna, Chaoswars. SAGAS: Culmination: Deathsheart Imperator Endbringer Descent Vertani Tick: Accord Genesis Redsea Magisterion Eternalnight Divinechild Haidar Ethian, Reckoning Duration: Worldreaver Jadeicon Snowstears Haskor.
+-------------------------------------------------------------------------------
+Decision:
+Not these solutions: new sagas/woe ability: prologue. Can prologue a story and then fire the finale immediately for a balance cost. Channeled tales excluded, of course
+-------------------------------------------------------------------------------

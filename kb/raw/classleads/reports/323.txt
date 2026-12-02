@@ -1,0 +1,17 @@
+# classlead show 323  (2026-12-02T18:12:06Z)
+Report #323
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Groves         Ability     : Lightning
+-------------------------------------------------------------------------------
+Problem:
+Lightning seems to be the only non-physical LoS that's stopped by timewell and retardation. It is already relatively weak compared to other LoS options, slower than shooting with a bow, and can even miss unlikely other magical LoS.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow lightning to bypass timewell and retardation like other magical LoS.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Yeah, weird decision by past me. Lightning should not be blocked by timewell
+-------------------------------------------------------------------------------

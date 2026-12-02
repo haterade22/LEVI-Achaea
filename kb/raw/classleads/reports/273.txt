@@ -1,0 +1,19 @@
+# classlead show 273  (2026-12-02T18:11:33Z)
+Report #273
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Runelore       Ability     : Configuration
+-------------------------------------------------------------------------------
+Problem:
+Currently Configuration Attunements are gated behind Empowerment of Runes, in that the rune empowers on one balance and then if the condition persists to the next balance it fires. This causes timing problems that are onerous in fast paced combat situations especially with some other professions current aff rates. It is seemingly an unnecessary gating. Some of these attune conditions are as well, quite short and therefore lose the small opportunity one has to capitalize on said condition. To this point, the Raze speed bump from last round also play havoc with all rune attunement timings.
+-------------------------------------------------------------------------------
+Solution #1:
+Empowerment happens on empower priority set rune1, rune2, rune3 and therefore fires on the same balance as the condition is met
+Solution #2:
+Auto Empower configurations on wielded if not set via #1 fires on same balance as condition is met
+Solution #3:
+Remove the empowerment mechanic and allow runes in attunement to strike in same balance as condition gained.
+-------------------------------------------------------------------------------
+Decision:
+I've gone back and forth on this one for a while, but ultimately I think this would cause a lot more problems than it solves and runewardens not underperforming significantly (or at all in several cases) which doesn't necessitate such a significant output upgrade. Small tweaks are better for warriors in general, they're all strong classes, just not the universal powerhouses they were for a bit
+-------------------------------------------------------------------------------

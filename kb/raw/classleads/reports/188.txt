@@ -1,0 +1,19 @@
+# classlead show 188  (2026-12-02T18:10:37Z)
+Report #188
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : -1
+Skill       : Formulation    Ability     : General
+-------------------------------------------------------------------------------
+Problem:
+Formulations have almost no application in duels, aside from mayology or endorphins for healing. Intoxicant and Incindiary can provide some health pressure, but it is not enough to make a dent in sip/regen, and incendiary hits the alchemist too.  Additionally, alchemist has bleed focused skills which don't see use due to the lack of passive health/mana pressure form alchemist brings to the table, low impact of sanguine inundate and passive effect. As a consequence of this, form alch only ever uses the mercury homunculus, but there could be changes to add in variety and uses for these skills.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a bleed or mana-focused formulation. This could make bleed tick more often, or increase bleed by some amount with each tick, and might make utilizing the other tools more worthwhile to stack bleed.
+Solution #2:
+Buff the tools that form alchemist has currently in the form of intoxicant, phlogistication, vitrification, sanguine inundate, and sanguine passive effect. Currently sanguine tempers can be safely ignored unless you're completely unartied.
+Solution #3:
+In addition to the above, allow HOMUNCULUS ADMINISTER to be used for no balance cost with some cooldown (or not). This would allow the alchemist to attempt different routes that would require different homunculus types without completely resetting, making for a higher skill ceiling, ideally.
+-------------------------------------------------------------------------------
+Decision:
+We'll discuss a formulation that does something to people under vitrification, to combo with classlead 231
+-------------------------------------------------------------------------------

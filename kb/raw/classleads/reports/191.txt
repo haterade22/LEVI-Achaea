@@ -1,0 +1,19 @@
+# classlead show 191  (2026-12-02T18:10:39Z)
+Report #191
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 2
+Skill       : Miscellaneous  Ability     : Conquest
+-------------------------------------------------------------------------------
+Problem:
+For conquest, you need two conquered areas adjacent to a conquered area to protect it from liberation (among other conditions). As you push out from your city, generally only the edges of your influence will not meet this protection condition as others will have both the preceding territory and the next territory protecting it. In general, the further away from your city a territory is, the less protected it will be by this condition. That's mostly true except for the area immediately adjacent to cities and that's because the city itself doesn't count towards the protection.  ------ When a territory on the outskirts of a city's influence gets liberated, the city has options even if it is blocked from immediately re-conquering the territory that was liberated. There will generally be other areas adjacent to its territories that it can conquer.  However, when a territory adjacent to the city gets liberated, the city realistically only has one move -- and if they're blocked from conquering that do to liberation protections, they have to sit out a phase.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow the city to count towards liberation protection for adjacent areas.
+Solution #2:
+Make the city adjacent territories be unable to be liberated.
+Solution #3:
+Make the areas adjacent to a city always be able to be conquered by that city regardless of any previous liberations.
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

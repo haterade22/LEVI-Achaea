@@ -1,0 +1,16 @@
+# classlead show 394  (2026-12-02T18:12:53Z)
+Report #394
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Tekura         Ability     : Fitness (for tekura)
+-------------------------------------------------------------------------------
+Problem:
+Pertaining to Tekura monk only:  Tekura monks do not afflict meaningfully while we attack, so uniquely we receive afflictions from momentum attackers faster than other classes do (as no way to slow them down).  Classlead 393 seeks to address that by improving "hit and run" ability, this classlead suggestion goes in the other direction by introducing some afflictions to the kit primarily aimed at slowing down the opponent, while specifically avoiding anything that'd help its existing win conditions beyond living long enough to attempt them.
+-------------------------------------------------------------------------------
+Solution #1:
+Simply increase Tekura damage, so that damage momentum because a factor such that momentum classes have to choose between their kill combos or hindering afflictions.  The idea is to force shields/retreats/heals not to enable or buff damage kills.
+Solution #2:
+Give tekura punches afflictions that meaningful afflictions that slow down momentum classes' offense, such as paralysis, lethargy, potential new affliction or effect, with the express goal of not having tekura prep combos be effectively "puppet fashions".   I think "double-fisted" punch attacks that deal limb damage to a single limb but also give hindering afflictions are a good example of a way to do this without buffing the existing killpaths available to Tek.
+Solution #3:
+Fitness is bad on tekura monk, remove the bal/eq cost completely.  In addition, I recommend a way for Tekura monk to better handle incoming overwhelming affliction pressure while movement hindered with a new mechanic to heal afflictions beyond a vanilla "random cure active" or passive curing tick - instead something that requires a bit of skill on both sides, for instance:  Rework Kaido Immunity, replace it with:  Kaido Immunity <affliction> passive kai drain 5 kai per 10 seconds while active - the selected affliction has a 50% chance to fizzle when landing on the monk (Tekura only!).  To be fair to the opponent, the name of the affliction should be shared in the 3p line when the ability is started OR the fizzles should show a 3rd person room message to let them track accurately (not both).
+-------------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+# classlead show 54  (2026-12-02T18:09:09Z)
+Report #54
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Sculpting      Ability     : Calcify
+-------------------------------------------------------------------------------
+Problem:
+Calcify resolves faster than restoration sometimes. That means that if you skip a leg apply and wait to apply for head/torso as the earth lord gives calcify/breaks, you will sometimes just die anyway. For the head path, the additional stun on powderise means this happens more frequently. I don't think it's acceptable to sometimes die even when you are curing correctly, calcify should resolve slower than restoration every time.
+-------------------------------------------------------------------------------
+Solution #1:
+If both calcify and restoration are resolving around the same time, make restoration resolve first
+Solution #2:
+Slow calcify down by 0.1 second and remove stun on powderise head
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We'll slow calcify resolution down by .1s, we'll discuss the powderise head change
+-------------------------------------------------------------------------------

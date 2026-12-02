@@ -1,0 +1,16 @@
+# classlead show 347  (2026-12-02T18:12:22Z)
+Report #347
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Tekura         Ability     : Jab
+-------------------------------------------------------------------------------
+Problem:
+While the limited effectiveness of arm-targeted Jab is intentional, as established in the decision on Report #89, Tekura's options for overcoming parry against mounted opponents remain particularly costly. Jab sacrifices one punch to permit another through parry, while utilising Sweep requires an initial investment of 31 Kai and 3.2 seconds of equilibrium through Kai Surge, followed by the recurring sacrifice of the kick component of each combo. By comparison, a morningstar Expend to the left arm in Dual Blunt provides approximately 15 seconds of parry suppression while retaining the limb damage and additional affliction of the attack, at the cost of momentum. Rather than granting Tekura trivial parry bypass at a baseline, there may be merit in providing a more effective means of overcoming parry through meaningful resource expenditure or conditional application, allowing the Monk to better capitalise upon openings without undermining the defensive value of parry.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow an arm-targeted Jab to optionally expend Kai energy to extend its parry suppression duration, without incurring an additional equilibrium or balance cost.
+Solution #2:
+Extend the duration of parry suppression from an arm-targeted Jab specifically against mounted opponents to encompass the Monk's next full combo, retaining its current functionality against dismounted opponents.
+Solution #3:
+Allow an arm-targeted Jab against an opponent suffering from Kai Surge to suppress parry for a longer duration, rewarding the initial investment of Kai and equilibrium.
+-------------------------------------------------------------------------------

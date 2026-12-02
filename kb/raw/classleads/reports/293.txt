@@ -1,0 +1,18 @@
+# classlead show 293  (2026-12-02T18:11:46Z)
+Report #293
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Miscellaneous  Ability     : Heretics
+-------------------------------------------------------------------------------
+Problem:
+Heretic roleplay is a valid avenue in a roleplay setting, can make for memorable characters, and can be a good driver of interaction and conflict. The fallen Paladin, the exiled Druid, the spurned Occultist, these are all compelling characters and common in stories. Unfortunately, Achaea's handling of factional classes and the roleplay-based punishments around them lacks nuance, and playing a heretic isn't really feasible with current mechanics. Factions should absolutely have the power to persecute and punish heretics, but characters who pursue heretic RP should be able to play out this story while enduring reasonable consequences. In years passed, the factions' various heretic brands disabled passive regen of class resources, but those resources could still be replenished by active effort. (E.g. Rites of Prayer, Cannibalism, karmic items) Over the years, these RP punishments have evolved into hard mechanical lock-outs. It's been 20 years, let's revisit that design decision. This classlead addresses mechanics and abilities including the immolation of corpses, Devotion Prayer, Damnation, Absolve, Cannibalism, Vivisection, Catharsis, Occultism Karma/Study, Enlighten, Grove Tend, and perhaps others.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow the factional classes to recover their respective resource through active means while under the heretic's brand, at a fraction of the normal gain. The goal here is not impunity, a branded heretic should not be able to play their class as normal and factional abilities should be effectively gated to their factions, but characters should be able to scrape together enough that they can continue to play their class at its most basic level if they are judicious with their reserves and willing to bear the other RP/conflict consequences. A heretic priest might not summon their angel most days, but saves up for years to fight one battle at full force.
+Solution #2:
+Also cap a heretics class resources to a low maximum, 20-30%, so that they can never have much on hand.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I get it and I personally like this rp too, but I also acknowledge there is no practical penalty we could impose upon someone that would make it not worthwhile to play priest+apostate+occultist in the same faction if it was at all viable to do so
+-------------------------------------------------------------------------------

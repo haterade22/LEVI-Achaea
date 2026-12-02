@@ -1,0 +1,19 @@
+# classlead show 264  (2026-12-02T18:11:27Z)
+Report #264
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Pranks         Ability     : Suicidemice
+-------------------------------------------------------------------------------
+Problem:
+With suicidemice, when you strap a bomb to the mouse there is no easy way to determine which mouseID has which bomb, as the ID doesn't show when probed and the bomb type doesn't appear on INV. While  the natural combat leaning for Mouse bombs is Concussion, there is a clear scripting limitation to being able to have 5 or 6 mice at once, all with bombs and being able to use what you want in a fight, effectively. Even more so without the ability to remove a bomb, and bomb strapping taking balance.
+-------------------------------------------------------------------------------
+Solution #1:
+Ideally, being able to command the mouse by the bomb type that is attached such as ORDER CONCUSSIONMOUSE KILL ICTINUS, or ORDER DUSTMOUSE KILL PANDORA.
+Solution #2:
+Allow for balanceless strapping of bombs to mice so we can STRAP DUST TO MOUSE and ORDER MOUSE KILL SARTAN in one attack
+Solution #3:
+Allow the bomb type currently strapped to appear against the Mouse ID on INV so we can at least script it slightly easier to be able to tie mouseID to bombtype, although this still limits the use of it via scriping knowledge.
+-------------------------------------------------------------------------------
+Decision:
+We can do something like mouselist or similar. I'm not sure about order by bomb type, but possibly
+-------------------------------------------------------------------------------

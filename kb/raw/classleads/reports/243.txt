@@ -1,0 +1,19 @@
+# classlead show 243  (2026-12-02T18:11:13Z)
+Report #243
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Shadowmancy    Ability     : Degeneration
+-------------------------------------------------------------------------------
+Problem:
+Degenerate is so easy, people rely on it rather than exploring the full kit of Depthswalker. Degenerates damage ramps up with shadow (easy enough to get) and attune. Reaping with curare can really nuke hp pools in extremely fast fashion. This applies to the less-used Atrophy.
+-------------------------------------------------------------------------------
+Solution #1:
+Move the third affliction to asthma - giving an element of RNG to the damage while also delivering a useful affliction for groups and 1v1. Essentially, make the affliction something that would not be envenomed already due to the paralysis meta of combat.
+Solution #2:
+Remove the attune damage buff - Leaving it potent but not by so much.
+Solution #3:
+Make Degeneration damage capstone cutting/blunt/magical damage to increase potential resistance.
+-------------------------------------------------------------------------------
+Decision:
+Making shadow only claimable on truekill will mitigate this for groups somewhat and its not overperforming in one v one
+-------------------------------------------------------------------------------

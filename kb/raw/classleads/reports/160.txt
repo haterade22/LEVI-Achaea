@@ -1,0 +1,18 @@
+# classlead show 160  (2026-12-02T18:10:19Z)
+Report #160
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : 2
+Skill       : Artefacts      Ability     : Any
+-------------------------------------------------------------------------------
+Problem:
+There are scenarios where participants will mutually agree to fight without artefacts. For most classes, this involves removing or handing off artefacts that provide bonuses, replacing artefact weapons/armour with forged equivalents, or in the case of blademasters, detaching the band. However, for classes like depthswalker scythe/dagger, priest mace, magi staff and jester blackjack, their artefact weapons permanently replace their mundane equivalents(SHADOW MANIFEST SCYTHE will always summon the artefact scythe), making it impossible for them to honor the terms of these duels.
+-------------------------------------------------------------------------------
+Solution #1:
+For these classes, let them have an option to ARTEFACT STIFLE <artefact>, removing all bonuses from an artefact(damage, artefact stats, special benefits) for a set duration(an Achaean day, for example?). Maybe have the command show a third-person message("Person runs a hand across <item> and you feel the item's power wane to mundane levels") and giving the artefact its basic appearance(ex. An Odyssean mace -> a spiritual mace) as assurance to everyone participating in the duel. The user can also prematurely undo the stifling by doing ARTEFACT REVERT <artefact weapon> to reactivate the bonuses, albeit at a heavy balance or eq cost to prevent abuse.
+Solution #2:
+Possibly expand this to other artefacts - ARTEFACT STIFLE ALL effectively nullifies all artefact powers on your person. Again, this has a third person message("<person> performs an arcane gesture, and you sense the power of his/her/fae artefacts diminish."), is not forceable(for obvious reasons), and can be undone by doing ARTEFACT REVERT ALL("<person> performs an arcane gesture, and you sense his/her/fae artefacts regain their innate power.")
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+We want a way to do this but don't know how we're going to do it currently, since there are some definite problem cases. But yes we want to work something out to let people fight with artefacts turned off in some form
+-------------------------------------------------------------------------------

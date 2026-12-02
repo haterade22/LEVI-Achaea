@@ -1,0 +1,14 @@
+# classlead show 349  (2026-12-02T18:12:23Z)
+Report #349
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Artefacts      Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Air Lord, unique among elemental lords, has no damage boosting artefact. Nobody cared about this pre-Mnemosyne because Air bashing was for the sorts of masochists that made Apollyon go "...dude", but it's almost 2027. Help me spend more credits.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a Duress damage boosting power to the artefact shop.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------

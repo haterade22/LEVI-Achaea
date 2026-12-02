@@ -1,0 +1,18 @@
+# classlead show 102  (2026-12-02T18:09:40Z)
+Report #102
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved
+Skill       : Occultism      Ability     : Warp
+-------------------------------------------------------------------------------
+Problem:
+warp is a terrible bashing skill. While the damage is high, the willpower drain is also obnoxious especially for lower leveled/lower investment characters, and the speed it fires at makes it impractical at best. While gear has helped somewhat, "slow and steady" still has a huge disadvantage versus "fast" in almost all situations.
+-------------------------------------------------------------------------------
+Solution #1:
+To help at lower levels, heartstone also stores warp damage 'overkill'. Occultists can fire it off balancelessly on denizen targets.
+Solution #2:
+Warp refunds part of the EQ when base damage overspills, by a direct percentage proportional to how much. For example, if only 10% of the warp damage was required to kill the target, the EQ is refunded 90%.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 2 is interesting and I think worth testing, we might just generally want to expand this to similar abilities too if it proves to be a positive change
+-------------------------------------------------------------------------------

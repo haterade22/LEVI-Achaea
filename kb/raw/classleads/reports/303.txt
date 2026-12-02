@@ -1,0 +1,18 @@
+# classlead show 303  (2026-12-02T18:11:53Z)
+Report #303
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Groves         Ability     : Portability
+-------------------------------------------------------------------------------
+Problem:
+Portability is undeniably a powerful skill, as shown in the previous Tournament of Names it also has one rather annoying aspect about it, that being the timer doesn't reset if you use it again. So if you use it once, the 30 minute timer is started... If you use it again 10 minutes later, it'll still reset in 20 minutes instead. Let's fix it to not be annoying!
+-------------------------------------------------------------------------------
+Solution #1:
+Make it so PLANTing QUARTERSTAFF resets the timer to your new portable grove. As opposed to just continuing the original timer.
+Solution #2:
+Make it so you can't PLANT QUARTERSTAFF while you already have a portable grove, without first using GROVE UNIFY to get rid of the first one.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Solution 1
+-------------------------------------------------------------------------------

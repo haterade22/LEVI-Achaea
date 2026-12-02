@@ -1,0 +1,19 @@
+# classlead show 50  (2026-12-02T18:09:06Z)
+Report #50
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Oppression     Ability     : Infestation
+-------------------------------------------------------------------------------
+Problem:
+Infestation sits in a weird place where it at once provides an incredibly powerful affliction to half of the specializations (snb, dsl) while that affliction is functionally pointless to the other half (2h, dwb): impatience. Furthermore, because of impatience's potency, infestation is objectively a worse tert than any other warrior has access to; 8 seconds cooldown, and often with afflictions that do not provide a tangible benefit in the moment. Uniquely among all of the Warrior classes, the timing of the proc is outside of the hands of the user, leaving it and its advantages to be entirely a function of luck instead of skill.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove impatience from the infestation pool, slightly increase the essence cost, and speed up the tic to 4 seconds - still slower than any other warrior tert, and entirely uncontrollable, but still very useful.
+Solution #2:
+Remove impatience from the infestation pool and remove the passive ticking effect, instead giving a 0.5% essence cost ability with a 3.5 second cooldown that allows selection of an aff from the pool.
+Solution #3:
+remove the passive effect entirely and instead have infestation react to oppression investments + affliction state, ie exploit will do an extra affliction if target is asthma + haemo, for example.
+-------------------------------------------------------------------------------
+Decision:
+Impatience to be removed from the list, list to be trimmed of filler afflictions so the better stuff fires more often. I'm not entirely sure what we'll remove here just yet as some of these are useful for punishment, but I suspect just removing those is overall going to be more desirable in the vast majority of cases
+-------------------------------------------------------------------------------

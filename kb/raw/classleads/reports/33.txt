@@ -1,0 +1,16 @@
+# classlead show 33  (2026-12-02T18:08:55Z)
+Report #33
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Hypnosis       Ability     : Hypnotise
+-------------------------------------------------------------------------------
+Problem:
+With serpent having been changed drastically in the last 6 months, I think almost everyone in the realms would agree that its been massively overtuned in its ability to perform. Yes they are beatable, but there is almost little to no room for error when fighting a serpent. If you're another momentum class its almost impossible to compete because you have to spend most of your time, shielding to get away to stop from just dying in moments. Before the update Serpent was already strong but this update was needed. However, some of the lingering things from previous serpent overtune it. With ekanelia and the ability to deliver 3 to 4 afflictions in one blow, the snake stripping sileris and giving fratricide, loki, and relapsing impulses, lightwalls, and then HYPNO chains... Something needs to go from this stack.
+-------------------------------------------------------------------------------
+Solution #1:
+I think the obvious answer is that hypno chains should no longer be a thing, delete hypnotise entirely and focus on making hypnosis solely revolve and work through impulse and ekanelia. Hypno chains already insanely oppressive affliction class, even more oppressive.
+Solution #2:
+recalculate dstab speed so that its 2 seconds with Thoths currently(1.8s). I'm not sure how this recalculate would make non arted dirks but honestly with the affliction pressure now and not relying on the timing of old style hypnosis, I think non arted is more viable already.
+Solution #3:
+remove lightwalls from subterfuge or change their functionality. Tune non lightwall present darkshade down to 35 seconds, so the threat is still there but not overly pressing within the first 10 seconds of the fight to leave yourself open to either getting forked into haemo scyth bomb or dying to darkshade in less then 20 seconds of the fight starting.
+-------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# classlead show 292  (2026-12-02T18:11:46Z)
+Report #292
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Attainment     Ability     : Polymath
+-------------------------------------------------------------------------------
+Problem:
+The aggression cooldown on switching classes exists to stop metagaming of the mechanic, but this only applies to the attacker in an ambush. If you wish to hunt in a class for certain advantages and are ambushed, you should be ready to fight in that class, rather than instantly switching to a more potent class, or a better matchup against that opponent. If everyone chose to keep the most potent class of the day in their back pocket and switched to it when attacked, this would have an undesirable impact on the variety of class matchups we see in the wild. Class switching in the arena is disabled, I assume for this reason, the spirit of that restriction should apply more broadly.
+-------------------------------------------------------------------------------
+Solution #1:
+The aggression cooldown should apply to someone attacked as well as the attacker. A reduced cooldown (3-5 min) could be acceptable. If the defender wishes to flee and reset their cooldown before changing class and committing to battle, they can do that, but the mechanics shouldn't encourage it.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+I see the argument, but I think it is equally undesirable to be able to force someone on aggression cd. Being hit by someone's pet as you walk passed should not lock you out of switching classes, for example. Generally, if you have the jump you have the advantage already, so I think this probably just about balances out
+-------------------------------------------------------------------------------

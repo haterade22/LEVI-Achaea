@@ -1,0 +1,19 @@
+# classlead show 272  (2026-12-02T18:11:33Z)
+Report #272
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Approved                 Priority : -1
+Skill       : Physiology     Ability     : Wrack
+-------------------------------------------------------------------------------
+Problem:
+Wrack has several factors that impact speed that don't really add much depth to the alchemists' kit aside from surface level complication. They are 1: presence of tempered humours for the given affliction, and 2: specification of affliction as opposed to humour. As it is not really worth giving tempers solely to speed up afflicting, generally, factor 1 only plays a part in the case of speeding up affs that happen to be part of sanguine and whatever humour your chosen kill path requires. In addition, wracking for a humour provides 0 advantage because it not only hides what affliction is being given, it removes ability to choose the affliction, doesn't work if the humour is untempered, is slower, and gives an affliction at random, altogether providing a worse option than simply specifying what affliction you'd like to give in the first place. Solution 1 addresses the first factor, while solution 2 addresses the second.
+-------------------------------------------------------------------------------
+Solution #1:
+Remove the balance malus when the given affliction's relevant humour is not tempered.
+Solution #2:
+Make wracking a humour faster balance than afflicting with a specific affliction. This would give a reason to utilize wracking humours as a method of potentially speeding up tempering at the cost of not knowing your opponents' aff state. Additionally, do not give an affliction that the opponent already has (like smart afflicting but un-ordered).
+Solution #3:
+Both 1 and 2.
+-------------------------------------------------------------------------------
+Decision:
+I'll look at the situation where rack takes place when no affliction is specified. The first rack being a longer balance is by design
+-------------------------------------------------------------------------------

@@ -27,6 +27,7 @@ file by its absolute path. If your task and this file disagree, this file wins; 
 | `tools/kb_timing.py`, `kb_replay.py`, `kb_sim.py`, `kb_rules.py`, `kb_events.py`, `kb_abadmin.py` | only with `--check` |
 | `tools/fightlog_import.py`, `tools/kb_capture_import.py`, `tools/kb_log_import.py` | only with `--dry-run` (they read the Mudlet profile and write into `kb/raw/`) |
 | `tools/kb_inbox.py` | `status` only, never `mark` |
+| `tools/kb_classleads.py` | `find`, `show`, `sql`, `refresh` and `--check`; never `build` or `discord` |
 | `tools/kb_affliction_db.py`, `kb_catalog.py`, `kb_wiki_skills.py`, `convert_to_muddler.py`, `flatten_*.py`, `build.sh` | do not run |
 
 ## How to check something

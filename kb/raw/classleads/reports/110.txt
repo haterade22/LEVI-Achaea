@@ -1,0 +1,17 @@
+# classlead show 110  (2026-12-02T18:09:46Z)
+Report #110
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived
+Skill       : Telepathy      Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+with the increasing difficulty of riftlocks due to pets being able to give you a curative riftlocks are basically a relic of the past though I hope to fix this problem at least for monk.
+-------------------------------------------------------------------------------
+Solution #1:
+mind generosity or disloyalty to stop the pet giving curatives breaking the lock.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Pets were already patched
+-------------------------------------------------------------------------------

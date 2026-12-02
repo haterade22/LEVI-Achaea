@@ -1,0 +1,17 @@
+# classlead show 318  (2026-12-02T18:12:03Z)
+Report #318
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Rejected
+Skill       : Woe            Ability     : Siege
+-------------------------------------------------------------------------------
+Problem:
+Siege is a funny ability to use but not effective at all. It doesn't really fill any niche in the modern Achaea combat scene outside of being something you use - and then lament when it hits someone who happened to wander into the zone. Or worse, hits yourself / own group.
+-------------------------------------------------------------------------------
+Solution #1:
+Repurpose siege so it functions as a line of sight attack. If the targetted person remains in that direction (not room) at the conclusion of the channel, people in the room they're in (not necessarily the target) and a random few of those standing by them in the room - take heavy fire damage, with a small chance to knock them off their feet if not shielded or strip shield if present. This should work both indoors and outdoors and also destroys walls on conclusion.
+Solution #2:
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 302
+-------------------------------------------------------------------------------

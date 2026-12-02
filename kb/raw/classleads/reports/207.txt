@@ -1,0 +1,18 @@
+# classlead show 207  (2026-12-02T18:10:50Z)
+Report #207
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Finalised                Archived                 Original status: Approved
+Skill       : Crystalism     Ability     : New
+-------------------------------------------------------------------------------
+Problem:
+Presently, destabilize can be combo'd with a balance move. This is really cool, but also really awkward. Unless you are a Siren, your only real options to achieve this are: trample on a mount + destabilize, or wield a weapon + throw or jab with that weapon. This becomes especially tricky when we consider the reality of retardation vibe, which magi is unusually one of the worst classes in. This classlead aims to consolidate the class flavor while also adding options in ret for the class.
+-------------------------------------------------------------------------------
+Solution #1:
+Introduce a combo ability that afflicts one of paralysis, asthma, slickness, anorexia, or stupidity and additionally destabilizes a vibration. Remove the ability to destabilize a vibration while off-balance. This ability has a 2.5s eq base, but is overridden by the eq cost of whatever vibe is destabilized with it (if they so choose to do so). This leads to many possible and useful combinations
+Solution #2:
+Delete crystalism and replace it with a more mobile ability with passive effects similar to the most important currently held. Remove destabilise entirely. Give up all passive effects to activate cataclysm or retardation vibe effects.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+Vaguely solution 1, with some minor detail changes
+-------------------------------------------------------------------------------

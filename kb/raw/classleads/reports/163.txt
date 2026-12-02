@@ -1,0 +1,18 @@
+# classlead show 163  (2026-12-02T18:10:21Z)
+Report #163
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Archived
+Skill       : Artefacts      Ability     : Reflections
+-------------------------------------------------------------------------------
+Problem:
+Many classes are outright stopped by repetitive uses of reflections, which have no cost other than the balance/equilibrium time associated with them. An artifact pet or two can partially offset this problem, but I believe the solution should be in the design of the system, rather than locked behind additional purchases. Other one button solutions have been phased out of the game in magi aerial and artifact lyre, I believe this should be the next.
+-------------------------------------------------------------------------------
+Solution #1:
+Add a universal cooldown on gaining more reflections.
+Solution #2:
+Add limitations, cooldowns, or costs to individual repeatable sources of reflections in line with depthswalker's boosted reflections.
+Solution #3:
+-------------------------------------------------------------------------------
+Decision:
+See classlead 82
+-------------------------------------------------------------------------------

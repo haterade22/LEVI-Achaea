@@ -1,0 +1,16 @@
+# classlead show 387  (2026-12-02T18:12:48Z)
+Report #387
+-------------------------------------------------------------------------------
+Submitted by: Anonymous      Status      : Submitted
+Skill       : Spirituality   Ability     : Lift
+-------------------------------------------------------------------------------
+Problem:
+Lift currently has relatively limited uses. It does not work whatsoever indoors (but still consumes the EQ) and since there is no way to mitigate prepend LAND, once someone figures out to prepend LAND everytime they get Lifted, there is no defensive use case remaining. While it can still help in group situations for allies, the 1v1 limitations have devolved it into a proverbial noob check and little else.
+-------------------------------------------------------------------------------
+Solution #1:
+Allow LIFT to slam someone into the ceiling for decent damage, rather than failing and having your angel shame you for trying
+Solution #2:
+Make LIFT use knock balance, so that you cannot simply prepend LAND to immediately invalidate it
+Solution #3:
+Both solution 1 and 2!
+-------------------------------------------------------------------------------
