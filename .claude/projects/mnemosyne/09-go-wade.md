@@ -42,8 +42,9 @@ and balance are both up for 4 s without a gap (`G.QUIET`, at most 60 s), then se
 one more quiet second. If the wade breaks off, it tries again, three times in all.
 
 **Curing always comes back.** `cleanup()` sends `curing on` when the run had paused, and every way out uses it: the
-boon screen, `GO!`, a stop, a death, an error, three failed wades, or 20 s without a boon screen. NOT covered: a lost
-connection between the pause and the boon screen. The prompt then shows `(paused)`.
+boon screen, `GO!`, a stop, a death, an error, three failed wades, or 20 s without a boon screen. A lost connection
+between the pause and the boon screen is covered by the login: `levilogin` (`login/001_Login_Function.lua`) runs
+`ataxiaToggle("on")`, which sends `curing on`.
 
 ## State
 

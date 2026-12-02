@@ -549,6 +549,44 @@ describe("gowade, the wade", function()
   end)
 end)
 
+-- The other tests answer with a modelled game. These read the captured rows themselves.
+describe("gowade reads the captured session", function()
+  local function section(title)
+    local f = assert(io.open("kb/raw/live/gowade_session_2026-12-02.txt"))
+    local rows, on = {}, false
+    for l in f:lines() do
+      l = l:gsub("%s+$", "")
+      if l:find("^##### ") then on = l:find(title, 1, true) ~= nil
+      elseif on then rows[#rows + 1] = l end
+    end
+    f:close()
+    expect(#rows > 0).toBe(true)
+    return rows
+  end
+
+  it("LOOK ME: all three runes, one of them split over two rows", function()
+    reset()
+    local runes = ataxiaGoWade_readRunes(section("LOOK ME"))
+    expect(runes.jera).toBe(true)
+    expect(runes.algiz).toBe(true)
+    expect(runes.berkana).toBe(true)
+  end)
+
+  it("DEF: 27% experience and 13% critical hits", function()
+    reset()
+    local d = ataxiaGoWade_readDef(section("DEF: the bonus rows"))
+    expect(d.xp).toBe(27)
+    expect(d.crit).toBe(13)
+  end)
+
+  it("FLIP COIN at the casino: refused, over its two rows", function()
+    reset()
+    local rows = section("FLIP COIN at the casino entrance")
+    local same = { xp = 15, crit = 12 }
+    expect(ataxiaGoWade_readFlip(rows[1] .. " " .. rows[2], same, same)).toBe("refused")
+  end)
+end)
+
 describe("the gowade alias", function()
   it("takes gowade and go wade with its three words, and nothing else", function()
     for _, t in ipairs({ "gowade", "go wade", "gowade stop", "go wade go", "gowade status" }) do expect(aliasFires(t)).toBe(true) end
