@@ -1701,6 +1701,12 @@ The spawn hold comes after the Last Word hold and has the same shape: a kill can
 assassin, a nightmare spirit or a priest into the room, so the moment the room goes quiet is the
 wrong moment to walk at half health. The list is the `spawnsOnKill` rows of `M.AFFIX_REGISTRY`.
 
+The Last Word flag has two sources: the status screen row (trigger 056) and the explosion line itself
+(trigger 117). The line is `The corpse of <denizen> erupts in a violent explosion!`, then
+`Health lost: N (unblockable).` One capture of OURS shows 2050 for a steel-encased Death Knight
+(`kb/raw/live/mnemosyne_last_word_explosion_2026-12-02.txt`). UNCONFIRMED: whether N changes with the
+denizen or the ripple. A death during a fight explodes too; the hold covers only the cleared room.
+
 The difference is the damage's shape, and it matters: haemophiliac damage is a **bleed** that
 SSC clots down (`curing clotat 30`), so standing still is doing work. A Last Word explosion is
 **instantaneous** -- there is nothing to clot, only HP to regain, so waiting on a bleed reading

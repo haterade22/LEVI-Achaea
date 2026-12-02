@@ -2488,6 +2488,23 @@ describe("Last Word explode-on-death pacing", function()
     ataxiaBasher.inMnemosyne = false
   end)
 
+  it("the explosion line alone arms the hold (a status row we never saw)", function()
+    local TL = dofile("src_new/tests/trigger_lib.lua")
+    local path = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/117_Last_Word_Explosion.lua"
+    -- kb/raw/live/mnemosyne_last_word_explosion_2026-12-02.txt
+    expect(TL.anyMatches(TL.patterns(path),
+      "The corpse of a steel-encased Death Knight erupts in a violent explosion!")).toBeTrue()
+    reset(true)
+    ataxiaBasher = ataxiaBasher or {}
+    ataxiaBasher.inMnemosyne = true
+    mnemLastWord = false
+    dofile(path)
+    expect(mnemLastWord).toBeTrue()
+    mnemLastWord, ataxiaBasher.inMnemosyne = false, false
+    dofile(path) -- outside the tower the line arms nothing
+    expect(mnemLastWord).toBeFalse()
+  end)
+
   it("_lastWordHold holds the sweep below 90% HP", function()
     mnemLastWord = false
     ataxia.vitals = { hpp = 40 }

@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-02 - v4.7.555: The Last Word explosion line turns on the 90% hold
+
+The maintainer captured the explosion of the Last Word affix ("Denizens explode on death!"):
+"The corpse of a steel-encased Death Knight erupts in a violent explosion!", then "Health lost: 2050
+(unblockable)." Only the status screen row (mnemosyne trigger 056) turned the affix on, so a run
+where that row did not print had no hold. New trigger 117 reads the explosion line and calls the same
+handler (tower only, once). The hold itself is unchanged: the explorer waits for 90% HP after a room.
+
 ## 2026-12-01 - v4.7.554: The class riders: deepfreeze takes its own round, distortion is boosted, no rider delays a step out
 
 Three rider items left open by v4.7.553 (the maintainer, 2026-12-01: "fix all three").
