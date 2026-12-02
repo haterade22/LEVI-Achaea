@@ -2,6 +2,31 @@
 
 ---
 
+## 2026-12-02 - v4.7.558: A wall on our walk: mountjump from the saddle, in the direction we walked
+
+**What.** When a walk of ours meets a wall, we jump that direction at once: MOUNTJUMP when we are mounted, LEAP on
+foot. This works for a walk by hand, by the mapper and by a chase.
+
+**Why.** The maintainer, 2026-12-02: "We should automatically mount jump the direction if we are mounted and there is a
+wall there. Like we do leap." The fight log showed two faults in trigger `766_Wall`:
+- The verb came from the class, the race and one player's name, never from the saddle. So it sent `leap n`, and the game
+  answered "You cannot do that while mounted." The jump was not recorded, so the refusal could not re-send it.
+- The direction was Mudlet's global `command`, which is the last line the player typed. The mapper walked `n`, and the
+  handler sent `leap t Kushy`. The log of 2026-10-27 has `leap follow Tabethys` and `leap l`, after a river current
+  pushed us against an icewall. Each of them also wiped the whole queue.
+
+**How.** `basher/013` keeps the last move we SENT (`ataxiaBasher_walkSent`, from `sysDataSendRequest`), with its room and
+time. `ataxiaBasher_wallBlocked` jumps that direction with the verb of the saddle and records the jump, so a wrong belief
+costs one refusal. A wall line with no step of ours in the last 8 s sends nothing. One step gets one jump. While the
+explorer sweeps, its own handler owns the wall, as before. The handler no longer runs the last typed line again
+(`expandAlias(command)`) when the mapper walks.
+
+**Not changed.** The mapper stops its path on the wall line (its own package does that), so start the walk again after
+the jump.
+
+**Tests.** 13 new tests in `src_new/tests/test_basher_mountjump.lua` run the shipped triggers on the logged lines; the old
+trigger fails 12 of them. Game facts: `kb/mechanics/walls-and-jumps.md`.
+
 ## 2026-12-02 - v4.7.557: The leader's target call goes to party; Last Word keeps an explosion in reserve
 
 - **Party leader.** The maintainer: "When I have a pl (party leader) we should relay our targets to

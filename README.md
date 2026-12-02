@@ -65,7 +65,7 @@ The GUI system (zGUI Redux) was originally created by **Zulah**. It has been enh
 | **20+ Class Support** | Class-specific attack builders with optimal ability selection (incl. Infernal hyena maul / Runewarden falcon rake pet attacks) |
 | **Area Pathing** | Mapper-integrated speedwalking through configured target lists |
 | **Auto-Learn** | Adds room denizens to the area target list on entry; `bash mine` excludes your own pets/allies (falcons, your Baalzadeen, etc.) without skipping the room -- and they no longer inflate the swarm count |
-| **Your Mounts** | `bash mounts` -- mounts are skipped as targets by their ID (a wild dire wolf is still fair game); VAULT makes that mount your active one; while mounted every tactical jump is a MOUNTJUMP, and a refused jump in either direction is re-sent with the right verb |
+| **Your Mounts** | `bash mounts` -- mounts are skipped as targets by their ID (a wild dire wolf is still fair game); VAULT makes that mount your active one; while mounted every tactical jump is a MOUNTJUMP, and a refused jump in either direction is re-sent with the right verb. A wall on your own walk is jumped for you: MOUNTJUMP in the saddle, LEAP on foot |
 | **Safety System** | Layered danger levels (shield/flee/wait), death recovery with safe-room retreat, stuck detection |
 | **Bashing HUD** | Live combat panel — target name, mob health bar, colored HP/WP/EP read straight from GMCP, DPS and session stats (kills/crits/gold/time) |
 | **No-Flee Areas** | World Tree & Mnemosyne shield instead of fleeing (nowhere to run) and keep attacking |

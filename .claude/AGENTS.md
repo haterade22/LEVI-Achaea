@@ -40,6 +40,10 @@
   round's equilibrium spent; harmless until shatter came after it.
 - **If one refusal recovers the lost move, its mirror must too.** The mounted refusal re-sent the jump;
   the "no mount" refusal did not, so a stale mounted belief lost an escape.
+- **Mudlet's global `command` is the last line the player TYPED, not the last line we SENT.** The wall
+  handler used it as the walked direction and sent `leap t Kushy`, `leap follow Tabethys` and `leap l`,
+  each with an `addclearfull`. A step of the mapper, a trigger or a script never sets it. Take what went
+  out from `sysDataSendRequest`, with its room and time (v4.7.558, `ataxiaBasher_walkSent`).
 - **Trust the captured behaviour (and the player) over the wiki -- and over the AB block.** The wiki
   says the free transcendence action works "while off equilibrium"; in game it requires equilibrium.
   Gravehands' AB block says "3.00 seconds of equilibrium"; in game it takes BALANCE, so the Apostate

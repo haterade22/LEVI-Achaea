@@ -387,8 +387,8 @@ wall blocks your way." / "A wall bars your path." during an in-flight explorer m
 ANY wall, ours or an affix's — replaces the walk with the `lvmove` entry `stand/leap <dir>`. The exit is
 real, so it is never condemned; the already-armed move timer keeps watching (its
 walk-retry just earns another wall line → another leap), and the ice-slip budget bounds
-it. The legacy `766_Wall` manual-walk branches are gated off while exploring — they
-leapt the raw `command` string and `addclearfull`-wiped the explorer's queue.
+it. `766_Wall`, the handler for a walk of ours outside the sweep, is gated off while exploring:
+its jump would `addclearfull`-wipe the explorer's queue (`.claude/projects/basher/01-architecture.md`).
   **Live-validated 2026-07-26** (3-troll room, no deaths, melt-era cycle). Lines: leap "You
   bunch your powerful muscles and launch yourself in a majestic leap <dir>wards."; melt
   "You send a lash of fire to strike the icewall to the <dir>, and it quickly melts." NOT
@@ -580,8 +580,8 @@ use mountjump instead of LEAP."* From the saddle the game refuses the leap **and
 `You cannot do that while mounted.` — so the reasoning above never gets its chance. `S.moveVerb`
 answers `mountjump` before it looks at the wall or the class; the four wall-crossing jumps ask
 `ataxiaBasher_mountVerb("leap")` instead, deliberately, so that on foot the verb stays exactly
-what it was. `766_Wall`, the legacy manual-walk handler, has sent `mountjump` while mounted since
-long before this module existed — that is the in-game evidence that mountjump crosses a wall.
+what it was. The evidence that mountjump crosses a wall: `kb/mechanics/walls-and-jumps.md`. (Until
+v4.7.558 this page cited `766_Wall` for it; that handler chose the verb by class and name, not by the saddle.)
 
 The belief lives in `basher/013_Mounts.lua` (`ataxiaBasher_isMounted`), taught by nine lines whose
 triggers mostly already existed, and **taught in both directions by refusals as well as

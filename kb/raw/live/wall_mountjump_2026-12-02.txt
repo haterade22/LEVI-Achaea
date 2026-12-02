@@ -1,0 +1,49 @@
+# Rows of our fight log 2026-12-02_110540_Aegoth.log (class Magi, mounted, package v4.7.554), unedited.
+# `>` is a line we sent, `|` a game line, `P` a prompt. Rows between the two parts are left out.
+
+11:06:07.099 > n
+11:06:07.142 > queue addclearfull freestand leap t Kushy
+11:06:07.142 | A wall blocks your way.
+11:06:07.143 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:07.186 | [System]: All queued commands cleared.
+11:06:07.187 | [System]: Added LEAP T KUSHY to your freestand queue.
+11:06:07.187 | [System]: Running queued freestand command: LEAP T KUSHY
+11:06:07.187 | You cannot do that while mounted.
+11:06:07.188 P H: Healthy, M: Full, E: High, W: High cexkdb-
+
+11:06:18.395 > queue addclear free n
+11:06:18.440 | [System]: Queued free commands cleared.
+11:06:18.441 | [System]: Added N to your free queue.
+11:06:18.441 | [System]: Running queued free command: N
+11:06:18.441 > queue addclearfull freestand leap n
+11:06:18.441 | A wall blocks your way.
+11:06:18.442 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:18.485 | [System]: All queued commands cleared.
+11:06:18.485 | [System]: Added LEAP N to your freestand queue.
+11:06:18.485 | [System]: Running queued freestand command: LEAP N
+11:06:18.485 | You cannot do that while mounted.
+11:06:18.486 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:19.244 > queue addclear free n
+11:06:19.287 | [System]: Queued free commands cleared.
+11:06:19.287 | [System]: Added N to your free queue.
+11:06:19.289 | [System]: Running queued free command: N
+11:06:19.289 > queue addclearfull freestand leap n
+11:06:19.289 | A wall blocks your way.
+11:06:19.289 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:19.331 | [System]: All queued commands cleared.
+11:06:19.331 | [System]: Added LEAP N to your freestand queue.
+11:06:19.331 | [System]: Running queued freestand command: LEAP N
+11:06:19.331 | You cannot do that while mounted.
+11:06:19.332 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:20.129 | With almost magical swiftness, a snarling wolf leaps at you from out of nowhere, rakes its claws across your face, and disappears into the surrounding forest.
+11:06:20.129 | Health lost: 318 (magical).
+11:06:20.129 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:20.129 | You howl in pain as thorny vines lash out at you from all sides.
+11:06:20.130 | Health lost: 318 (magical).
+11:06:20.130 P H: Healthy, M: Full, E: High, W: High cexkdb-
+11:06:20.536 > mj n
+11:06:20.586 | You pull back the reins on your mount and jump off to the north.
+11:06:20.586 | A cairn stone.
+11:06:20.587 | Nature's fecundity floods the surrounds with the clamour of life in a chittering refrain. Vines have overtaken this location. Pale radiance bathes the land, a subtle ripple in the celestial vault forming into a faded moonbow. A rune resembling a horse has been sketched into the ground here. A weathered cairn stone stands solemnly in the centre of the glade. A lush, viridian plant flourishes amongst the surrounding vegetation. A small Gaian plinth stands here in harmony with nature. Bursting through the earth in natural dominion, a magnificent cherry tree weeps translucent, pale blossoms in silent reverence to the Earthmother. There are 4 walnuts here. A large wall of stone stands here, blocking passage to the south.
+11:06:20.587 | You see exits leading north, east, south, and west.
+11:06:20.588 | Balance used: 1.0s.

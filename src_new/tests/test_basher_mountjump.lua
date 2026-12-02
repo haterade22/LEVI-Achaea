@@ -33,7 +33,18 @@ do
   local okq, errq = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/003_Queueing_Related.lua")
   if not okq then error("failed to load queueing: " .. tostring(errq)) end
 end
-local ok, err = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/basher/013_Mounts.lua")
+-- Keep the module's own sysDataSendRequest handler: the wall tests below call it as Mudlet does.
+local sendSeen
+local ok, err
+do
+  local realReg = registerAnonymousEventHandler
+  registerAnonymousEventHandler = function(event, fn)
+    if event == "sysDataSendRequest" then sendSeen = fn end
+    return realReg(event, fn)
+  end
+  ok, err = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/basher/013_Mounts.lua")
+  registerAnonymousEventHandler = realReg
+end
 if not ok then error("failed to load the mounts module: " .. tostring(err)) end
 
 local function reset(room)
@@ -41,7 +52,7 @@ local function reset(room)
   echoes = {}
   mock.sent_commands = {}
   gmcp.Room = { Info = { num = room or 200 } }
-  ataxiaTemp.mounted, ataxiaTemp.lastJump = nil, nil
+  ataxiaTemp.mounted, ataxiaTemp.lastJump, ataxiaTemp.lastWalk = nil, nil, nil
 end
 
 local function sentAll()
@@ -372,7 +383,201 @@ describe("death forgets the saddle", function()
   end)
 end)
 
+-- =====================================================================================
+-- A WALL ON OUR OWN WALK (v4.7.558). User: "We should automatically mount jump the direction if we are
+-- mounted and there is a wall there. Like we do leap."
+--
+-- These run the SHIPPED trigger bodies, and every line passes the module's own send handler first, as
+-- Mudlet does it. The sent lines are the ones of our fight logs of 2026-12-02 and 2026-10-27.
+describe("\"A wall blocks your way.\" on a walk of ours", function()
+  local TD = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
+  local function runTrigger(file)
+    local f = assert(io.open(TD .. file)); local src = f:read("*a"); f:close()
+    assert((loadstring or load)(src:match("%]%]%-%-\r?\n(.*)$")))()
+  end
+
+  -- Everything the old handler read is set to what the live profile held on 2026-12-02: the name that
+  -- forced the leap, and a typed line that is not a direction.
+  local function wall(body)
+    local saved = { send = send, command = command, mmp = mmp, chase = tChaseTimer, left = dir_left,
+                    M = ataxia.mnemosyne, me = ataxiaTemp.me, class = ataxiaTemp.class, Char = gmcp.Char,
+                    blocked = walkblocked }
+    local realSend = send
+    send = function(cmd, echo) sendSeen("sysDataSendRequest", cmd); return realSend(cmd, echo) end
+    command = "t Kushy"
+    mmp = { autowalking = false, speedWalkDir = {} }
+    tChaseTimer, dir_left = nil, nil
+    ataxia.mnemosyne = nil
+    ataxiaTemp.me, ataxiaTemp.class = "Leviticus", "Magi"
+    gmcp.Char = { Status = { race = "Horkval", class = "Magi" } }
+    reset(200)
+    local good, why = pcall(body)
+    send, command, mmp, tChaseTimer, dir_left = saved.send, saved.command, saved.mmp, saved.chase, saved.left
+    ataxia.mnemosyne, ataxiaTemp.me, ataxiaTemp.class = saved.M, saved.me, saved.class
+    gmcp.Char, walkblocked = saved.Char, saved.blocked
+    if not good then error(why, 0) end
+  end
+  local function walk(cmd) send(cmd); mock.sent_commands = {} end
+  local function hitWall() runTrigger("766_Wall.lua") end
+
+  it("mounted: the walked direction goes out again as a mountjump", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("queue addclear free n")
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand mountjump n")
+    end)
+  end)
+
+  it("on foot: it is the leap, as before", function()
+    wall(function()
+      ataxiaBasher_mountedSet(false)
+      walk("queue addclear free sw")
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand leap sw")
+    end)
+  end)
+
+  it("a step of the mapper counts: the direction is what we SENT, not what was typed", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("n") -- 11:06:07.099; the old handler sent `leap t Kushy`
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand mountjump n")
+    end)
+  end)
+
+  it("a later line that is no move keeps the direction", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("queue addclear free ne")
+      walk("pt heartbeats")
+      walk("glance south")
+      walk("put gold in tophat")
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand mountjump ne")
+    end)
+  end)
+
+  it("reads a move out of a glide, a gallop, a dash with a count, a chain and an alias text", function()
+    for cmd, want in pairs({
+      ["queue addclear free glide north"] = "n",
+      ["gallop e"] = "e",
+      ["dash southwest 3"] = "sw",
+      ["queue addclear free get gold;put gold in tophat;w"] = "w",
+      ["setalias lvmove stand/nw"] = "nw",
+      ["setalias lvkite out/cast stormhammer/in"] = "out", -- the first: after it we are in another room
+      ["cq all;queue addclear free up"] = "u",
+    }) do
+      wall(function()
+        ataxiaBasher_mountedSet(true)
+        walk(cmd)
+        hitWall()
+        expect(sentAll()).toBe("queue addclearfull freestand mountjump " .. want)
+      end)
+    end
+  end)
+
+  it("a wall with no step of ours sends nothing: a river current prints the same line", function()
+    wall(function()
+      ataxiaBasher_mountedSet(false)
+      command = "follow Tabethys" -- 2026-10-27 13:59:17; the old handler leapt that and wiped the queue
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+    end)
+  end)
+
+  it("an old step is not this wall", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("n"); NOW = NOW + 30
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+    end)
+  end)
+
+  it("a step from another room is not this wall", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("n"); gmcp.Room.Info.num = 201
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+    end)
+  end)
+
+  it("a gallop can meet its wall some rooms later", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("gallop n"); gmcp.Room.Info.num = 204
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand mountjump n")
+    end)
+  end)
+
+  it("a jump that meets the line again does not answer itself; a new step does", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("n")
+      hitWall(); hitWall(); hitWall()
+      expect(#mock.sent_commands).toBe(1)
+      walk("mj n") -- typed by hand
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+      walk("n")
+      hitWall()
+      expect(#mock.sent_commands).toBe(1)
+    end)
+  end)
+
+  it("a wrong belief costs one refusal, in both directions", function()
+    wall(function()
+      ataxiaBasher_mountedSet(false) -- wrong: we are in the saddle
+      walk("n")
+      hitWall()
+      expect(sentAll()).toBe("queue addclearfull freestand leap n")
+      mock.sent_commands = {}
+      runTrigger("784_Mounted_Refusal.lua") -- "You cannot do that while mounted."
+      expect(sentAll():find("mountjump n", 1, true) ~= nil).toBeTrue()
+
+      reset(200)
+      ataxiaBasher_mountedSet(true) -- wrong: we are on foot
+      walk("n")
+      hitWall()
+      mock.sent_commands = {}
+      runTrigger("705_NO_MOUNT.lua") -- "You have no mount on which to jump."
+      expect(sentAll():find("stand/leap n", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("with the saddle unknown, a dragon and the undead leap, everybody else mountjumps", function()
+    wall(function()
+      expect(ataxiaBasher_wallVerb()).toBe("mountjump")
+      ataxiaTemp.class = "Blue Dragon"
+      expect(ataxiaBasher_wallVerb()).toBe("leap")
+      ataxiaTemp.class = "Infernal"; gmcp.Char.Status.race = "Undead"
+      expect(ataxiaBasher_wallVerb()).toBe("leap")
+      ataxiaBasher_mountedSet(true) -- known: the saddle outranks the guess
+      expect(ataxiaBasher_wallVerb()).toBe("mountjump")
+    end)
+  end)
+
+  it("leaves the wall to the explorer while it sweeps, and to a tumble in flight", function()
+    wall(function()
+      ataxiaBasher_mountedSet(true)
+      walk("n")
+      ataxia.mnemosyne = { explore = { on = true } }
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+      ataxia.mnemosyne = { explore = { on = false }, swarm = { moveLocked = function() return true end } }
+      echoes = {}
+      hitWall()
+      expect(#mock.sent_commands).toBe(0)
+      expect(table.concat(echoes):find("a tumble is in flight", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+end)
+
 -- Restore shared state for whoever runs after us (test files share one Lua state).
 getEpoch = realEpoch
-ataxiaTemp.mounted, ataxiaTemp.lastJump = nil, nil
+ataxiaTemp.mounted, ataxiaTemp.lastJump, ataxiaTemp.lastWalk = nil, nil, nil
 ataxiaBasher.mountIds = nil

@@ -102,6 +102,16 @@ trigger calls it; it clears the flag for one call and goes through `tryAttack`'s
   `mountjump`; "You have no mount on which to jump." re-sends a mountjump as `leap` -- bounded to a
   jump WE sent (`ataxiaTemp.lastJump`), from this room, within 4s, and never during a tumble or in
   lava (they own the move). `S.reset` clears the ledger; death sets the belief to unknown.
+- **A wall on a walk of ours is jumped (v4.7.558, user-directed).** Trigger `766_Wall` ->
+  `ataxiaBasher_wallBlocked()`: `queue addclearfull freestand <mountjump|leap> <dir>`, recorded with
+  `ataxiaBasher_jumpSent` so both refusals above recover it. It covers a walk by hand, by the mapper and
+  by a chase; while the explorer sweeps, `M.onWallBlocked` owns the wall. **The direction is what we
+  SENT**: a `sysDataSendRequest` handler keeps the first move of each sent line in `ataxiaTemp.lastWalk`
+  (a step, a gallop, a chain, an alias text). No step of ours in the last 8 s from this room = no jump,
+  because a river current prints the same line. One step gets one jump. With the saddle unknown (fresh
+  login) a dragon and the undead leap, everybody else mountjumps. The game facts:
+  `kb/mechanics/walls-and-jumps.md`. The mapper ends its path on the wall line (its own trigger), so
+  after the jump the walk must be started again.
 
 ## Gate Sequence (tryAttack)
 

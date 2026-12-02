@@ -1625,8 +1625,8 @@ function S.moveVerb(dirShort)
   -- MOUNTED OUTRANKS BOTH (v4.7.345, user: "When mounted, we should use mountjump instead of
   -- LEAP"). From the saddle the game refuses the leap -- "You cannot do that while mounted." --
   -- so the wall reasoning below never gets its chance. MOUNTJUMP is the verb that does cross from
-  -- the saddle, which is what this package's own wall handler (trigger 766) has sent while
-  -- mounted since long before this module existed.
+  -- the saddle: "You pull back the reins on your mount and jump off to the north.", over a wall of
+  -- stone (our fight log, 2026-12-02 11:06:20).
   --
   -- The BACKFLIP is taken here too, and that is a deliberate default rather than a confirmed
   -- rule: we have never seen it refused from a mount. Mountjump works either way, while a

@@ -376,6 +376,7 @@ function ataxiaBasher_mountForget(why)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.mounted = nil
   ataxiaTemp.lastJump = nil
+  ataxiaTemp.lastWalk = nil
   return true
 end
 
@@ -386,6 +387,138 @@ function ataxiaBasher_mountjumpLanded(dir)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.lastJump = nil
   return dir
+end
+
+-- ---------------------------------------------------------------------------
+-- A WALL ON OUR OWN WALK  (v4.7.558, user-directed)
+-- ---------------------------------------------------------------------------
+--
+-- User: "We should automatically mount jump the direction if we are mounted and there is a wall
+-- there. Like we do leap." Trigger 766 is the caller, for a walk by hand, by the mapper or by a
+-- chase. The Mnemosyne explorer has its own (`M.onWallBlocked`).
+--
+-- The old handler had two faults, both in the fight log of 2026-12-02:
+--
+--   11:06:18.441 > queue addclearfull freestand leap n          (mounted: refused)
+--   11:06:07.142 > queue addclearfull freestand leap t Kushy    (the mapper had walked `n`)
+--
+--   1. THE VERB came from the class, the race and one player's name. It never asked the saddle, and
+--      it did not record the jump, so the refusal (784) had nothing to re-send.
+--   2. THE DIRECTION was Mudlet's global `command`. That is the last line the player TYPED, not the
+--      last line that went out. A step of the mapper or of a script never sets it.
+--
+-- So the direction comes from what we SENT (sysDataSendRequest), and a wall line with no step of ours
+-- behind it does nothing. A river current that pushes us against an icewall prints the same line
+-- (log of 2026-10-27), and the old handler answered it with `leap follow Tabethys`, which also wiped
+-- the whole queue.
+
+-- How long a step stays ours. A queued step waits for balance, so this is longer than one round trip.
+local WALK_WINDOW = 8
+
+local WALK_DIRS = {
+  n = "n", s = "s", e = "e", w = "w", ne = "ne", nw = "nw", se = "se", sw = "sw", u = "u", d = "d",
+  north = "n", south = "s", east = "e", west = "w", northeast = "ne", northwest = "nw",
+  southeast = "se", southwest = "sw", up = "u", down = "d", ["in"] = "in", out = "out",
+}
+-- Steps that a wall stops, and that a jump can replace.
+local WALK_VERBS = { go = true, walk = true, glide = true, swim = true }
+-- The same, through more than one room: the wall can be in a later room than the send.
+local WALK_FAR = { gallop = true, dash = true, sprint = true, runaway = true }
+-- Already a jump or a tumble. A wall line after one of these gets no second jump.
+local WALK_JUMPS = { leap = true, mountjump = true, mj = true, backflip = true, tumble = true, jump = true }
+
+-- One command -> its direction and kind ("step", "far" or "jump"), or nil when it is not a move.
+local function walkPiece(piece)
+  piece = piece:lower()
+  piece = piece:match("^%s*queue%s+%a+%s+[%w!]+%s+(.+)$") or piece
+  local words = {}
+  for w in piece:gmatch("%S+") do words[#words + 1] = w end
+  if #words == 3 and WALK_FAR[words[1]] and tonumber(words[3]) then words[3] = nil end -- `dash n 2`
+  if #words == 1 and WALK_DIRS[words[1]] then return WALK_DIRS[words[1]], "step" end
+  if #words ~= 2 or not WALK_DIRS[words[2]] then return nil end
+  local kind = (WALK_VERBS[words[1]] and "step") or (WALK_FAR[words[1]] and "far")
+    or (WALK_JUMPS[words[1]] and "jump")
+  if not kind then return nil end
+  return WALK_DIRS[words[2]], kind
+end
+
+-- Every line we send comes through here. It records the FIRST move in the line: after that one we are
+-- in another room. A line with no move in it leaves the record alone.
+function ataxiaBasher_walkSent(cmd)
+  if type(cmd) ~= "string" then return false end
+  local text = cmd:match("^%s*[Ss][Ee][Tt][Aa][Ll][Ii][Aa][Ss]%s+%S+%s+(.+)$")
+  if not text and ataxia_roundSentText then
+    local round = ataxia_roundSentText(cmd) -- a round sent by its alias name (ataxia/003)
+    if round ~= cmd then text = round end
+  end
+  if type(text) == "string" then
+    text = text:gsub("/", ";") -- an alias text separates with `/`
+  else
+    text = cmd
+  end
+  local sep = ataxia and ataxia.settings and ataxia.settings.separator
+  if type(sep) == "string" and sep ~= "" and sep ~= ";" then
+    text = text:gsub((sep:gsub("%p", "%%%0")), ";")
+  end
+  for piece in text:gmatch("[^;]+") do
+    local dir, kind = walkPiece(piece)
+    if dir then
+      ataxiaTemp = ataxiaTemp or {}
+      ataxiaTemp.lastWalk = {
+        dir = dir, kind = kind, room = roomNow(), at = (getEpoch and getEpoch()) or os.time(),
+      }
+      return true
+    end
+  end
+  return false
+end
+
+-- The verb that crosses a wall. The saddle decides when we know it. When we do not (a fresh login), the
+-- guess is the old one: a dragon and the undead leap, everybody else mountjumps. A wrong guess costs
+-- one refusal, because both refusals re-send the jump with the other verb.
+function ataxiaBasher_wallVerb()
+  if ataxiaTemp and ataxiaTemp.mounted ~= nil then return ataxiaBasher_mountVerb("leap") end
+  local class = ataxiaTemp and ataxiaTemp.class
+  local race = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.race
+  if race == "Undead" or (type(class) == "string" and class:find("Dragon", 1, true)) then return "leap" end
+  return "mountjump"
+end
+
+-- "A wall blocks your way." -- jump the direction we just walked. Returns true, or false and why not.
+function ataxiaBasher_wallBlocked()
+  local rec = ataxiaTemp and ataxiaTemp.lastWalk
+  if type(rec) ~= "table" then return false, "no step of ours" end
+  if rec.kind == "jump" then return false, "that was already a jump" end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  if (nowT - (tonumber(rec.at) or 0)) > WALK_WINDOW then return false, "our last step is too old" end
+  local here = roomNow()
+  if rec.kind ~= "far" and rec.room and here and rec.room ~= here then
+    return false, "our last step was in another room"
+  end
+  local held = recoveryHeld()
+  if held then
+    if ataxiaEcho then ataxiaEcho("A wall to the <white>" .. rec.dir .. "<reset>: no jump, " .. held .. ".") end
+    return false, held
+  end
+  local verb = ataxiaBasher_wallVerb()
+  send("queue addclearfull freestand " .. verb .. " " .. rec.dir)
+  -- One step, one jump. The send handler writes this record too; a jump that meets the same line again
+  -- must not answer itself.
+  ataxiaTemp.lastWalk = { dir = rec.dir, kind = "jump", room = here, at = nowT }
+  ataxiaBasher_jumpSent(rec.dir, verb)
+  if ataxiaEcho then ataxiaEcho("A wall blocks the way: <white>" .. verb .. " " .. rec.dir .. "<reset>.") end
+  return true
+end
+
+-- The handler id lives on ataxiaTemp, never in a saved table; a reload replaces the old handler.
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.walkSendHandler and killAnonymousEventHandler then
+  pcall(killAnonymousEventHandler, ataxiaTemp.walkSendHandler)
+end
+ataxiaTemp.walkSendHandler = nil
+if registerAnonymousEventHandler then
+  ataxiaTemp.walkSendHandler = registerAnonymousEventHandler("sysDataSendRequest",
+    function(_, cmd) ataxiaBasher_walkSent(cmd) end)
 end
 
 -- `bash mounts clear` -- forget them (a sold mount, or a bad reading).
