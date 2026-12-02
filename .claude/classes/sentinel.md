@@ -265,6 +265,9 @@ ability, an order of magnitude apart in cost. See `.claude/classes/blademaster.m
    same at 10:49:51.89 (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log`). Impale to wrench took 2.24 s (record: 2.40 s, the impaler's balance). While impaled
    we could only writhe: the game refuses EPITOMISE, and a paralysis stops the writhe. **So the answer is the paralysis cure BEFORE
    the impale.** Both impales came 0.3 to 0.8 s after our eating balance had gone to another affliction.
+   **Bleeding makes it stronger** (the developers, classlead #187, rejected, so the skill stays): "Wrench damage scales to bleed, so you
+   want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues." Ours came at a low bleed
+   (103 clotted 1.6 s before) and still killed, because we were already hurt. Cure haemophilia first when a Sentinel can impale: it stops the clot.
 4. **EXTIRPATE** -- shatter a petrified enemy (basilisk form). Not attempted.
 5. **Affliction lock** -- soft/hard/venom/true, delivered by venoms riding every attack.
 6. **RIFT LOCK** -- both arms out so you cannot outrift, plus anorexia so you cannot eat.

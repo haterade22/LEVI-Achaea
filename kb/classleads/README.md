@@ -38,7 +38,9 @@ another report answers it. `waiting` (Submitted) has no decision. The date of a 
 
 **How the first findings were made (2026-12-02).** Eight agents, one for each class group, read all 353 reports whole and
 compared them with the code at v4.7.558. The session then read ten of the high-value code claims again at their source,
-and all ten were correct. The others were not read a second time. So before you fix a finding, open the lines it names.
+and all ten were correct. v4.7.559 came before the push: the line
+numbers are moved to it, and the findings whose subject it changed are corrected.
+The others were not read a second time. So before you fix a finding, open the lines it names.
 None was tested in the live game.
 
 ## The database
