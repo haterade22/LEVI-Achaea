@@ -189,7 +189,7 @@ part of the same post. All **CONFIRMED (announcement)** unless tagged.
 
 ### Reclamation (Druid): EMBRACE no longer needs vines (324)
 - **Effect:** EMBRACE (`RECLAMATION EMBRACE <target>`, 3.00 s balance) no longer needs vines. The wiki's condition is still a target with all four limbs at least damaged (`kb/classes/druid.md`).
-- **Code:** affected; open as CONFLICTS #46. Our only Embrace response runs: `cq all;goto 11090` and "EMBRACE DANGER" (`ataxia/004_Aff_gains_losses.lua`:252-255). Running away from the reclaimed room no longer avoids an Embrace.
+- **Code:** done in v4.7.560 (CONFLICTS, was #46). Our only Embrace response was `cq all;goto 11090` and "EMBRACE DANGER". It could not help any more, and it never walked: `goto` is an alias of the mapper, and `send()` does not run aliases, so it only cleared our queue. Now `Algedonic.AntiDruid` heals one of two or more damaged limbs first, and a box names the last healthy limb.
 - **Found during the check (older, and serious), fixed in v4.7.451:** that branch's condition was `aff == "damagedrightarm" or aff == "damagedleftarm" and not prone and class == "Druid"`. Lua binds `and` tighter than `or`, so a damaged RIGHT arm from ANY source (any class, or a denizen) cleared our queue and walked us to room 11090. The leg branch below it had the same bug (a random `tumble`), and so did four branches of the Infernal DWB offense. All are bracketed now.
 
 ### Metamorphosis (Druid, Sentinel): wreathe, incinerate, flame (337)

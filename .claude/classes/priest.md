@@ -188,26 +188,41 @@ priority_cures:
   - voyria: "SIP IMMUNITY to cure"
 
 dangerous_abilities:
-  - angel_execute: "Instant kill at low health"
+  - absolve: "ANGEL ABSOLVE kills when our MANA is under half of its maximum (ABADMIN 1039: that is the only condition; 50 angel power, 4.40 s of equilibrium, base). The developers want it so: 'absolve should be a mana based instakill' (classlead #147). It is not a health kill, and it does not need inquisition; inquisition makes the sap larger (ABADMIN 1030)"
+  - angel_sap: "Takes our mana. Players give the route as: break both legs, then sap until absolve (classlead #252). A victim who cures well still ends on 52 to 58% mana after two saps and a wrath"
   - angel_attacks: "Free balance attacks"
   - smite: "Holy damage"
   - healing: "They can heal themselves and allies"
 
 avoid:
-  - "Getting to low health (angel execute)"
+  - "Mana under 60%: one more sap can end it"
+  - "Both legs broken: there is no way out while the saps come"
   - "Ignoring angel (can be killed)"
   - "Letting voyria stick"
   - "Fighting in their sanctuary"
+
+our_reaction: |  # Algedonic.priestMana (algedonic_defense_1.0/001) + trigger 768, v4.7.560. Not yet seen in a fight
+  A Priest is on us for 20 s after a sap, after a moment with a Priest among those who hit us, or with our Priest target in the room.
+  It does not matter who hit us last: in a group fight that changes every second.
+  `curing priority mana` goes out at mana 65% or less with health 35% or more. It goes out earlier with health 60% or more: at
+  mana 75% or less, after a sap in the last 10 s with mana 90% or less, or under inquisition.
+  Health comes back when no Priest is on us, when health is under 30% (under 50% while mana is above 65%), or at mana 90% or
+  more with no sap and no inquisition. A player who sips mana first by choice gets no command. `hh` gives health back and stops
+  the rule for 60 s. The order and the player's own
+  choice: `.claude/projects/curing/README.md`, "A sip order for one fight". A box at 60% mana, and under 50% every 8 s.
+  Our server sips mana only at 75% or less (`kb/raw/live/curing-status_2026-10-10.txt`), so mana first costs no health sip above that.
+  Until v4.7.559 only a sap WITH inquisition did this. The numbers are our choice: no Priest fight is filed.
 
 shield_records: |
   The game's records (2026-11-13, `kb/classes/shield.md`): 22 of the 28 Zeal records say they bypass a shield,
   WRATH 2771, ASH 2765 (spiritburn) and REBUKE 2777 (HERESY gives inquisition) among them; only Devotion
   CONGREGATION 2670 and PURIFY 2672 say a shield blocks them. Our `Algedonic.AntiPriest`
-  (`algedonic_defense_1.0/001_Anti_Priorities.lua`:853-878) still raises a shield at 2 or more of guilt,
+  (`algedonic_defense_1.0/001_Anti_Priorities.lua`) still raises a shield at 2 or more of guilt,
   spiritburn and tenderskin. No log we hold has a Priest fight, so this is open (`kb/CONFLICTS.md` #84).
 
 recommended_strategy: |
-  Keep health above angel execute threshold.
+  Keep MANA above 60% (ABSOLVE kills under 50%): sip mana first from the first sap, not at 50%.
+  Heal a broken leg early: the way out is the second defence against the saps.
   Kill their angel if it's doing significant damage.
   Don't let voyria stick - need immunity sips.
   Prioritize curing lock afflictions.

@@ -33,18 +33,7 @@ patterns:
   type: 1
 ]]--
 
--- Only switch to mana priority if we have Inquisition
--- Kill condition requires INQ + <50% mana, so no INQ = no kill threat
-if ataxia.afflictions.inquisition then
-    ataxia_sendCuringPriority("curing priority mana", false)
-    ataxiaTemp.priestManaPrio = true
-    Algedonic.Echo("<cyan>ANGEL SAP + INQ - MANA PRIORITY<white>")
-
-    -- Reset to health when INQ clears (20 sec is INQ duration)
-    tempTimer(20, [[
-        if not ataxia.afflictions.inquisition then
-            ataxia_sendCuringPriority("curing priority health", false)
-            ataxiaTemp.priestManaPrio = nil
-        end
-    ]])
-end
+-- ANGEL SAP. The rule is in Algedonic.priestMana (algedonic_defense_1.0/001, ABSOLVE): the sap starts the mana
+-- priority with or without inquisition (v4.7.560). Only a Priest has the angel, so the line also proves the class.
+if classDetect and classDetect.setAttackerClass then classDetect.setAttackerClass(matches[2], "Priest") end
+if Algedonic and Algedonic.priestSapped then Algedonic.priestSapped() end

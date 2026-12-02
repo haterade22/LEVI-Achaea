@@ -31,8 +31,10 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^The (\w+) instillation cannot take hold of Agith'maal's ire while the venom curare remains upon the blade\.$
+- pattern: ^The (\w+) instillation cannot take hold of .+ while the venom
   type: 1
 ]]--
 
-send("wipe scythe20431")
+-- Any scythe, not only Agith'maal's ire (v4.7.560): the refusal names the weapon, and another name never
+-- matched. The line is ours: it answers our own SHADOW INSTILL.
+send("wipe " .. (depthswalker and depthswalker.config and depthswalker.config.scytheId or "scythe20431"))

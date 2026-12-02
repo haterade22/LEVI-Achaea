@@ -604,11 +604,14 @@ describe("gotAff() Druid branches (v4.7.451)", function()
     expect(mock.was_sent("cq all;goto 11090")).toBeFalse()
   end)
 
-  it("a damaged arm against a Druid still runs", function()
-    run("damagedrightarm", "Druid")
-    expect(mock.was_sent("cq all;goto 11090")).toBeTrue()
-    run("damagedleftarm", "Druid")
-    expect(mock.was_sent("cq all;goto 11090")).toBeTrue()
+  it("a damaged arm against a Druid clears no queue (EMBRACE needs no vines, v4.7.560)", function()
+    for _, arm in ipairs({ "damagedrightarm", "damagedleftarm" }) do
+      run(arm, "Druid")
+      for _, c in ipairs(mock.sent_commands) do
+        expect(c:find("cq all", 1, true)).toBeNil()
+        expect(c:find("goto", 1, true)).toBeNil()
+      end
+    end
   end)
 
   it("a damaged RIGHT leg while prone against a non-Druid does not tumble", function()

@@ -54,7 +54,7 @@ Each herb has an alchemical mineral equivalent (same cure balance):
 | **kelp** | clumsiness, healthleech, weariness, asthma, sensitivity, parasite |
 | **ginseng** | nausea, haemophilia, addiction, darkshade, flushings, lethargy, scytherus |
 | **goldenseal** | stupidity, impatience, depression, sandfever, epilepsy, dizziness, dissonance, shyness |
-| **lobelia** | recklessness, vertigo, spiritburn, tenderskin, loneliness, claustrophobia, masochism, agoraphobia, hypochondria |
+| **lobelia** | recklessness, vertigo, spiritburn, tenderskin, loneliness, claustrophobia, masochism, agoraphobia, hypochondria, horror, whisperingmadness, fratricide |
 | **ash** | confusion, hypersomnia, hallucinations, paranoia, dementia, crescendo |
 | **bellwort** | timeloop, justice, lovers, peace, pacified, generosity, indifference, diminished |
 | **bloodroot** | paralysis |
@@ -220,11 +220,33 @@ balance goes to it before paralysis, whatever the curingset says. That cost two 
 - **What stays:** alone against one person, a handler that chose another cure over paralysis on purpose keeps it. Under
   aeon nothing changes. A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have that affliction: it uses
   another balance, and the set eats for paralysis by itself then.
+- **The stack counts** (`Algedonic.stackOf("kelp")`) read `Algedonic.whatcures` in `scripts/_groups.yaml`. That table must
+  name every eaten cure with the game's own affliction name: until v4.7.559 it had "dminished", it kept horror under
+  goldenseal, and it missed ten afflictions, so a stack was counted too small. `test_classlead_fixes.lua` compares it with
+  `kb/afflictions/afflictions.json`. `gotAff` and `lostAff` count BEFORE the class handler runs (v4.7.560).
+- **The prompt heartbeat asks the class handler.** `ataxia_preLockEscalate` runs on every prompt while two of the three lock afflictions are
+  up, and its own choice is anorexia when it can be cured, else asthma. `Algedonic.preLockPick()` gives the handler's choice first
+  (Bard: diminished; Magi: slickness; Druid: a limb from three hurt limbs on; Occultist: slickness, asthma or paralysis). A new rule that can
+  stand beside two lock afflictions belongs in `Algedonic._preLock`, or the heartbeat takes the slot back.
+- **With anorexia and one more lock affliction the handler is silent** (`heartbeatHolds()` in `algedonic_defense_1.0/001`): nothing can be eaten,
+  and the heartbeat asks for anorexia. `test_classlead_fixes.lua` runs about 300 to 650 orders of two and three afflictions for each of Bard, Magi,
+  Druid and Occultist through the game's event and the prompt, and no order lets the two change the slot for ever. Other classes have no such test.
+- **One step from a finisher** a stack keeps the slot while we are paralysed: crescendo 4, unweavingmind 2, unweavingbody 2 (`prioNearFinisher`).
 - **The slot's state** is `ataxiaTemp.prioSlot`; trigger `curing_bals/012_Prioaff_Slot` corrects it from the game's rows.
 - **Senders outside that file:** `ataxia_preLockEscalate` (`can(x)/003`) uses the door. `ataxia/004` (aeon, darkshade, recklessness
   while bashing), `self_limb_tracking/004` (limbs), `curing/004` (confusion) and `dwb_runie/001` still send bare. The slot trigger sees them.
 - **The Magi's pre-lock bloodboil** waits for a ready tree tattoo for 2 s at most (`ataxia_needPreLockCure`): it costs 3.12 s of
   equilibrium (OURS), and the tree costs none. A complete lock breaks at once.
+
+**A SIP ORDER FOR ONE FIGHT (v4.7.560).** `curing priority mana|health` is one setting on the server, and `ataxia.settings.priohealth` is the
+PLAYER's choice, which is saved. Never send the order from a reaction: call `Algedonic.sipMana(reason, true|false)`. It sends when the first
+reason starts and when the last one ends, and it sends nothing to a player who sips mana first by choice. Trigger 720 asks
+`Algedonic.sipAnswer`, so the game's answer to our own order does not become the player's choice. `settings.sipOurs` is saved on purpose:
+the server keeps the order over a restart of Mudlet, and `Algedonic.sipPutBack` then ends it. An order that the game does not answer in 10 s
+goes out again, three times in all (`Algedonic.sipCheck`, on the vitals event): the link can drop while it is on its way. The alias `hh` calls
+`Algedonic.sipToggle`: while mana first is ours it gives health back, keeps the saved choice and stops our orders for 60 s; at any other
+time it is the plain switch. Two users: the Priest rule and the mindravaged swap. Not proven: that the order is one for all curing sets. HELP says that a set holds "curing and defence priority lists", and
+CURING STATUS shows one "Health/Mana Priority"; nobody has switched a set with the order changed and looked again.
 
 **BASE + PER-STACK, and a bare write is the BASE (announcement 2026-08-19, v4.7.278).** A bare
 `CURING PRIORITY BURNING 8` answers every stack count with no entry of its own; `BURNING5 2`

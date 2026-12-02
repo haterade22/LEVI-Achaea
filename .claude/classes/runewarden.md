@@ -858,7 +858,11 @@ bastard, SPLINTER in overwhelm mode, both after FOCUS SPEED) -> the mode.
 - Venoms (bastard only): the first of euphorbia, kalmia, xentio, prefarar, gecko (needs asthma)
   the target lacks -- the Infernal 2H list without curare. A default, not a user decision.
 - `empower priority set sowulu isaz sleizak` on each weapon change; ENGAGE on the first attack
-  (attunes isaz).
+  (attunes isaz). **An isaz stop ends the engage** (v4.7.560, every class that reads `engaged`): the line "As X turns away
+  from you, you draw upon the power of isaz" clears the flag when X is our target (trigger 193), so the next round sends
+  ENGAGE again. Proof: in Dominius's log their own system prints ENGAGE BROKEN on it
+  (`kb/raw/logs/2026-10-11_runewarden-snb-vs-shikudo_defender.txt`:1683). The developers may let some stops keep it
+  (classlead #99: "We'll discuss if there are contexts in which isaz engage shouldn't clear upon firing").
 - `q<limb>` / `a<limb>` = `rw2h.manual` (bastard / warhammer, precision). Until v4.7.465 they
   called `runietwohandlogic()`, `wieldingweapons()`, `bastardweapon()` and `hammerweapon()`, which
   were never defined: every press errored before sending. The stub `twohandedrunie()` (027) was

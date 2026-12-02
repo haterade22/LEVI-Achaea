@@ -1,7 +1,7 @@
 --- test_tekura6_kai.lua -- kai gates outside the Shikudo offenses
 -- * TK6 (tekura/002): the parry bypass dismounts a mounted target with KAI SURGE or CRIPPLE
---   before its sweep. It sent the dismount with no kai check (and believed the surge cost 31; the
---   wiki says 45, kb/CONFLICTS.md #9). Now it goes out only with the kai to pay for it, read
+--   before its sweep. It sent the dismount with no kai check (the surge costs 31: the game's
+--   own record 899, kb/CONFLICTS.md #9). Now it goes out only with the kai to pay for it, read
 --   through monk/004, and a round that cannot pay preps instead of sweeping a rider -- when the
 --   mount is this target's. tmounted is one global that no target change resets, so a flag left
 --   up by an earlier target still sweeps, as every bypass did before the gate.
@@ -101,8 +101,8 @@ local function build() return tekura6.dispatch.buildPrepAttack() end
 local function has(s, needle) return s ~= nil and s:find(needle, 1, true) ~= nil end
 
 describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function()
-  it("mounted, surge, kai 40: still a combo, with no surge and no sweep", function()
-    fixture(40)
+  it("mounted, surge, kai 30: still a combo, with no surge and no sweep", function()
+    fixture(30)
     local a = build()
     expect(a ~= nil).toBeTrue()
     expect(has(a, "kai surge")).toBeFalse()
@@ -110,8 +110,8 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
     expect(a:find("^combo Agathon ") ~= nil).toBeTrue()
   end)
 
-  it("kai 45: the round opens with the surge, then the sweep on the parried limb", function()
-    fixture(45)
+  it("kai 31: the round opens with the surge, then the sweep on the parried limb", function()
+    fixture(31)
     expect(build()).toBe("kai surge Agathon;combo Agathon swk hfp left hfp left")
   end)
 
@@ -134,7 +134,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
   end)
 
   it("the fall-through still preps when the parried leg is the only limb left", function()
-    fixture(40)
+    fixture(30)
     -- The kick and both punches land on the left leg (50 + 25 + 14 < 100); nothing else is safe.
     expect(build()).toBe("combo Agathon snk left jbp hfp left")
   end)
@@ -145,18 +145,18 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
   end)
 
   it("echoes a shortfall once, in ASCII, and again only after one was affordable", function()
-    fixture(40)
+    fixture(30)
     build()
     build()
     expect(#echoed).toBe(1)
     expect(allEchoed()).toContain("[TK6]")
-    expect(allEchoed()).toContain("SURGE needs 45 kai, have 40")
+    expect(allEchoed()).toContain("SURGE needs 31 kai, have 30")
     expect(ascii(allEchoed())).toBeTrue()
     expect(badTag(allEchoed())).toBeNil()
-    ataxia.vitals.kai = 45
+    ataxia.vitals.kai = 31
     build() -- paid for: that shortfall is over
     expect(#echoed).toBe(1)
-    ataxia.vitals.kai = 40
+    ataxia.vitals.kai = 30
     build()
     expect(#echoed).toBe(2)
   end)
@@ -164,7 +164,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
   it("says 'unknown' when kai has not been read", function()
     fixture(nil)
     build()
-    expect(allEchoed()).toContain("SURGE needs 45 kai, have unknown")
+    expect(allEchoed()).toContain("SURGE needs 31 kai, have unknown")
   end)
 
   -- Our surge just knocked the target down (the window), but nothing clears tmounted after a
@@ -185,7 +185,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
     expect(a ~= nil and a:find("^combo Agathon ") ~= nil).toBeTrue() -- the window branch fell through
     expect(has(a, "swk")).toBeFalse() -- a rider we cannot dismount gets no sweep
     expect(has(a, "kai ")).toBeFalse()
-    fixture(45, { window = "Claes", all = 50 })
+    fixture(31, { window = "Claes", all = 50 })
     expect(build()).toBe("kai surge Agathon;combo Agathon swk hfp left hfp left")
   end)
 
@@ -195,12 +195,12 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
     fixture(30, { carried = true })
     expect(build()).toBe("combo Agathon swk hfp left hfp left")
     expect(#echoed).toBe(1)
-    expect(allEchoed()).toContain("SURGE needs 45 kai, have 30 -- sweeping without it")
+    expect(allEchoed()).toContain("SURGE needs 31 kai, have 30 -- sweeping without it")
     expect(ascii(allEchoed())).toBeTrue()
     expect(badTag(allEchoed())).toBeNil()
     fixture(nil, { carried = true }) -- unknown kai: the same
     expect(build()).toBe("combo Agathon swk hfp left hfp left")
-    fixture(45, { carried = true }) -- paid for: the dismount goes out, as it always did
+    fixture(31, { carried = true }) -- paid for: the dismount goes out, as it always did
     expect(build()).toBe("kai surge Agathon;combo Agathon swk hfp left hfp left")
   end)
 
@@ -213,7 +213,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
     sent = {}
     tekura6.dispatch.run()
     expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp hfp left")
-    expect(allEchoed()).toContain("SURGE needs 45 kai, have 30 -- no sweep, prepping instead")
+    expect(allEchoed()).toContain("SURGE needs 31 kai, have 30 -- no sweep, prepping instead")
   end)
 
   it("a shortfall said once as 'sweeping' is said again when the round turns to prepping", function()
@@ -231,11 +231,11 @@ end)
 
 describe("the whole TK6 round (tekura6.dispatch.run)", function()
   it("sends the surge only when it is paid for", function()
-    fixture(40)
+    fixture(30)
     tekura6.dispatch.run()
     expect(#sent).toBe(1)
     expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp hfp left")
-    fixture(45)
+    fixture(31)
     tekura6.dispatch.run()
     expect(sent[1]).toBe("queue addclear free unwield all;dismount;kai surge Agathon;combo Agathon swk hfp left hfp left")
   end)
@@ -285,7 +285,7 @@ describe("the whole TK6 round (tekura6.dispatch.run)", function()
   end)
 
   it("with no target it sends nothing, and its echo uses only colours in our palette", function()
-    fixture(45)
+    fixture(31)
     target = ""
     local ok, err = pcall(tekura6.dispatch.run)
     target = "Agathon"
@@ -386,8 +386,8 @@ describe("the kaido aliases say when kai is short, and still send", function()
 
   -- { alias file, a short kai, just enough kai, what it sends, what it says when short }
   local CASES = {
-    { "001_SURGE.lua", 30, 45, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 45, have 30 -- sent anyway" },
-    { "006_Kaido_Surge.lua", 30, 45, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 45, have 30 -- sent anyway" },
+    { "001_SURGE.lua", 30, 31, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 31, have 30 -- sent anyway" },
+    { "006_Kaido_Surge.lua", 30, 31, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 31, have 30 -- sent anyway" },
     { "001_kai_enfeeble.lua", 60, 61, "queue addclear free kai enfeeble Agathon", "[Kai] ENFEEBLE needs 61, have 60 -- sent anyway" },
     { "003_KAI_CRIPPLE.lua", 40, 41, "queue addclear free kai cripple Agathon", "[Kai] CRIPPLE needs 41, have 40 -- sent anyway" },
     { "005_Kai_heal.lua", 20, 21, "queue addclear free kai heal", "[Kai] HEAL needs 21, have 20 -- sent anyway" },
@@ -418,10 +418,10 @@ describe("the kaido aliases say when kai is short, and still send", function()
     end
   end)
 
-  it("ks surges at 31-44 kai too, with the warning (it used to gate, silently, at 31)", function()
+  it("ks surges at 31-44 kai without a warning: the old 45 was the wiki's (v4.7.560)", function()
     press("006_Kaido_Surge.lua", 40)
     expect(sent[1]).toBe("queue addclear free kai surge Agathon")
-    expect(allEchoed()).toContain("[Kai] SURGE needs 45, have 40 -- sent anyway")
+    expect(#echoed).toBe(0)
   end)
 
   it("kc chokes at 10 kai or unknown kai, and sends MIND CRUSH, said, when known short", function()
@@ -514,7 +514,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("265 records the target it printed against", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       mountLine()
       expect(tmounted).toBeTrue()
       expect(ataxiaTemp.mountedWho).toBe("Agathon")
@@ -524,7 +524,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("a flag 265 set for Agathon is no mount of the next target", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       mountLine()                           -- Agathon rides
       retarget("Claes")
       expect(target).toBe("Claes")
@@ -547,8 +547,8 @@ describe("the mount flag is the target's that trigger 265 printed against", func
       mountLine()                           -- ...when the line prints about Claes
       expect(ataxiaTemp.mountedWho).toBe("Claes")
       expect(build()).toBe("combo Claes snk left jbp hfp left") -- a rider we cannot pay to dismount
-      expect(allEchoed()).toContain("SURGE needs 45 kai, have 30 -- no sweep, prepping instead")
-      ataxia.vitals.kai = 45
+      expect(allEchoed()).toContain("SURGE needs 31 kai, have 30 -- no sweep, prepping instead")
+      ataxia.vitals.kai = 31
       expect(build()).toBe("kai surge Claes;combo Claes swk hfp left hfp left")
       echoed = {}
       tekura6.dispatch.status()
@@ -558,7 +558,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("the whole round: Agathon's flag sends Claes no surge; Claes's own line does", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       mountLine()
       retarget("Claes")
       tekura6.dispatch.run()
@@ -586,7 +586,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("a rider 265 saw under part of their name stays mounted once a line completes the name", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       retarget("Aga")                       -- `t aga`
       expect(target).toBe("Aga")
       mountLine()                           -- 265 prints before any line has named them in full
@@ -599,7 +599,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("a known rider targeted again by part of their name is still mounted", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       mountLine()                           -- Agathon rides
       retarget("Aga")                       -- `t aga`: the same person, by the rule isTargeted uses
       expect(build()).toBe("kai surge Aga;combo Aga swk hfp left hfp left")
@@ -608,7 +608,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
 
   it("a completed owner does not pass to another name that starts the same way", function()
     onAgathon(function()
-      fixture(45, { mounted = false })
+      fixture(31, { mounted = false })
       retarget("Aga")
       mountLine()
       lineNames("Agathon")                  -- the rider is Agathon

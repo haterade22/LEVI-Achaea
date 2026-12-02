@@ -247,6 +247,14 @@ venom_strategy: |
   - When healthleech stuck: kalmia to block herb cure for manaleech
 ```
 
+**Never curare on a blade with depression or madness (v4.7.560).** The game's INSTILL record (ABADMIN 2384): "the curare
+venom and depression/madness instillations cannot exist upon the same weapon at once". The refusal is "The depression
+instillation cannot take hold of <scythe> while the venom curare remains upon the blade." Until v4.7.559 every mode of
+`selectVenomSpecial` ended in curare. Now `bladeVenom()` gives the first venom whose affliction is missing: kalmia, gecko,
+slike, xentio, vernalius, eurypteria, euphorbia, aconite. The cull round instills degeneration first, because the blade can
+still hold the depression of the round before. Trigger `dw/003` wipes our own scythe on the refusal, whatever its name.
+Not known: what `reap <target> curare` does on a blade with depression (one spar round settles it).
+
 ### Dictate Route (Mana Kill)
 ```yaml
 type: execute
@@ -490,7 +498,7 @@ dangerous_abilities:
 
 watch_for:
   - "A full stack of one Instill = that capstone is next"
-  - "Shadow claimed = Mutilate possible. Since v4.7.476 the package shows it: a box at the attune, a box at `your shadow clings to the blade`, and SHADOW(name) on the prompt (display only, levi_scripts/class_detect/002). Our death on 2026-11-03: attune 8.5 s before, shadow 3.9 s and 2.2 s before"
+  - "Shadow claimed = Mutilate possible. Since v4.7.476 the package shows it: a box at the attune, a box at `your shadow clings to the blade`, and SHADOW(name) on the prompt (display only, levi_scripts/class_detect/002). **A taken shadow has no known end (v4.7.560)**: the phylactery keeps it until its owner releases one (ABADMIN 2383), a kill "sometime in the past" is enough (classlead #242), and a true death to a reap or a cull gives it too (#197). So a holder stays through our death and after 60 s; then the prompt shows the name only while that person is here or is our target. Our death on 2026-11-03: attune 8.5 s before, shadow 3.9 s and 2.2 s before"
   - "Depression/madness/retribution/parasite up = Dictate kills at higher mana (cure these to push it back to 40%)"
   - "Bellwort stack (timeloop+justice+retribution) = sustained pressure"
 ```

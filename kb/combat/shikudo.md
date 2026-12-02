@@ -453,7 +453,7 @@ session scratchpad, `timings2.py`):
 - **Kai costs, measured from his prompt's `K:` (kai is a percentage, 0-100), all equal to the
   wiki:** KAI BOOST 11 (`K:12%` to `K:1%`, LcJC-rJ5:546-575), KAI CRIPPLE 41 (`K:100%` to `K:59%`,
   LcJC-rJ5:2700-2728), KAI CHOKE 10 (`K:95%`, 85, 75, 65 over three chokes, FceAmb0o:6386-6447). No
-  log has a KAI SURGE, so its cost is still the wiki's 45 (CONFLICTS #9). BOOST went out in the same
+  log has a KAI SURGE. Its cost is 31 by the game's record 899, not the wiki's 45 (CONFLICTS, was #9). BOOST went out in the same
   command as a combo (`parry left leg/kai boost/combo Agathon ...`, LcJC-rJ5:561).
 - **"Doubleaff" is his client's annotation, not game text.** His client tags each strike line with
   `Kata is N`, and adds `Doubleaff` after a ruku to the ARM from the 10th action of a chain and after
@@ -824,11 +824,11 @@ display-only alert (`class_detect/002`): a box at the attune, a box when the sha
   combo, Rain 15); their own 12/24 tables are gone. Log 1's Oak 13 and Rain 18 without a stumble rule
   out only a certain stumble at 12, since a stumble is a chance that grows. The stumble recorder
   (monk/003) flags the first probable stumble so its line can be kept.
-- **Kai Surge cost:** the wiki says 45 (Kaido); no log has a surge. Since v4.7.419 the cost is
-  `ataxia_KAI_COST.surge = 45` (monk/004). TK6 sends its KAI SURGE / KAI CRIPPLE dismount only when
+- **Kai Surge cost: 31**, by the game's own record (`raw/abadmin/kaido_surge_899.txt`) and a player's report
+  (classlead #347). The wiki's 45 is old; the code used it from v4.7.419 to v4.7.559
+  (`ataxia_KAI_COST`, monk/004). No log has a surge. TK6 sends its KAI SURGE / KAI CRIPPLE dismount only when
   `ataxia_kaiAfford` says it can pay (unknown kai is not enough), and the `ks` alias warns when kai
-  is known short and sends anyway, so a surge at kai 31-44 can now be sent to settle it (CONFLICTS
-  #9). Since v4.7.420 007 reads kai through `ataxia_kai()` and no longer mentions the surge: its kill
+  is known short and sends anyway. Since v4.7.420 007 reads kai through `ataxia_kai()` and no longer mentions the surge: its kill
   is KAI CHOKE (10 kai), and its status shows "KAI CHOKE READY" once that is affordable. The surge's
   no-remount window (trigger `monk/002`, 15 s) is the code's own guess: the wiki says only "The
   effect will fade over time." (Kaido.wiki:322).

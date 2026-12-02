@@ -201,6 +201,13 @@ What a lock needs **on top of** venomlock, to shut each class's extra cure:
 This is the per-class view. `.claude/classes/lock_types.md` has the established table, and the
 two should agree.
 
+**Diminished stops the active cure of every class.** The game's record of HIGHSUN (ABADMIN 3165,
+`kb/raw/abadmin/bladedance_highsun_3165.txt`): "Diminished prevents the use of any active cures while afflicted with it."
+A Bard gives it with a head highsun from behind, after paralysis and generosity, and bellwort cures it. A player calls
+diminished and generosity the Bard's "two unique anti-curing affs" (classlead #46). **Confidence: AB text.** No filed log
+has a class cure under diminished, and an AB text is not proof that the game enforces it. Our code uses it since v4.7.560
+(`ataxia_canActive`, `can(x)/003_Lock_breakers.lua`), for ourselves only.
+
 ## Third-party cure lines need skill access (since 2026-10-23)
 
 **CONFIRMED (announcement)**, Misc 232 in `kb/raw/announcements/classleads_2026-10-23.txt`:

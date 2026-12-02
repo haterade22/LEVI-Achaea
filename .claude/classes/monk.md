@@ -49,7 +49,7 @@ phases (TK6):
 parry_avoidance: "During PREP skip parried limb; if last limb parried -> kai surge (dismount) -> sweep (prones) -> punch last limb"
 
 kai_gate: |  # v4.7.419: tekura6.kaiDismount, tekura6.mountConfirmed, tekura6.surgeHoldsTarget (tekura/002)
-  The dismount goes out only when ataxia_kaiAfford (ataxia/monk/004) says this round can pay: surge 45,
+  The dismount goes out only when ataxia_kaiAfford (ataxia/monk/004) says this round can pay: surge 31,
   cripple 41, and an unknown kai counts as not enough. It was the package's only automatic send that
   SPENDS kai (the basher's KAI CHOKE and Spirit Rend KAI ENFEEBLE are free against denizens), and it
   checked nothing, so a refused dismount left the round's sweep aimed at a rider.
@@ -57,15 +57,15 @@ kai_gate: |  # v4.7.419: tekura6.kaiDismount, tekura6.mountConfirmed, tekura6.su
   resets it. So TK6 trusts it for a target only after seeing it down while that target was ours
   (mountConfirmed, checked every round). Mount confirmed and kai short: no sweep; the round falls through
   to ordinary prep (on the parried limb itself when that is the only unprepped one), echoed once per
-  shortfall: "[TK6] SURGE needs 45 kai, have 40 -- no sweep, prepping instead". A flag left up by an
+  shortfall: "[TK6] SURGE needs 31 kai, have 25 -- no sweep, prepping instead". A flag left up by an
   earlier target sweeps anyway, as before the gate, and sends the dismount only when it is paid for
   ("-- sweeping without it (not seen mounted since targeting X)"); tk6status shows it as YES?.
   No second dismount while our own surge holds THIS target (ataxiaTemp.kaiSurgeWho, from trigger
   monk/002): the window opens just after the surge spent its kai, and nothing clears tmounted but 264.
   Open: whose attack prints 265's line, and whether KAI CRIPPLE dismounts at all.
 
-kai_modes:  # costs from ataxia_KAI_COST (monk/004, Kaido.wiki); the code said 31 for surge until v4.7.419
-  surge: "45 kai, 3.2s eq, dismount (tekura6.config.kaiMode = 'surge'). 45 is the wiki's (KW:319); no log has a surge, so it is unmeasured (kb/CONFLICTS.md #9)"
+kai_modes:  # costs from ataxia_KAI_COST (monk/004): the ABADMIN records
+  surge: "31 kai, 3.2s eq, dismount (tekura6.config.kaiMode = 'surge'). 31 is the game's record 899 (`kb/raw/abadmin/kaido_surge_899.txt`) and a player's report (classlead #347). The wiki's 45 is old, and the code held it from v4.7.419 to v4.7.559. No log has a surge"
   cripple: "41 kai, 4s eq, dismount + L1 break all limbs ('cripple'). The L1 breaks are what Mystor's client showed; the dismount is the code's assumption"
 ```
 
@@ -89,8 +89,8 @@ shikudo:       "sk (aliases/.../shikudo/004_Dispatch.lua) -> shikudo.dispatch();
 kai: |  # aliases/.../kaido/ (alias group Kaido, active)
   ks 'kai surge <t>', kcr 'kai cripple <t>', ke 'kai enfeeble <t>', kh 'kai heal', kc 'kai choke <t>', nu 'numb'.
   Since v4.7.419 ks, kcr, ke and kh always send what was typed, and when kai is KNOWN to be short
-  (ataxia_kaiAfford, monk/004) they first warn: "[Kai] SURGE needs 45, have 40 -- sent anyway". Before,
-  they dropped the command silently below their cost (ks at the wrong 31) and threw on a nil kai.
+  (ataxia_kaiAfford, monk/004) they first warn: "[Kai] SURGE needs 31, have 25 -- sent anyway". Before,
+  they dropped the command silently below their cost and threw on a nil kai.
   kc sends MIND CRUSH instead when kai is known short ("-- mind crush instead"); an unknown kai sends the
   choke as typed, and against a denizen (a number) the choke is free. sur (kaido/001_SURGE) behaves like
   ks but sits in the switched-off KAIDO alias group.
@@ -614,8 +614,8 @@ kai:
     - cripple: "KAI CRIPPLE <target>: 41 kai, 4.00s eq. OFFENSIVE: 'you can crush the limbs of your target'
         (KW:297-300). Mystor's client showed all four of the target's limbs at level 1 right after one
         (LcJC-rJ5:2726; its own model, not game text). It was listed here as a self-cure until 2026-10-12"
-    - surge: "KAI SURGE <target>: 45 kai, 3.20s eq; prones, and the target cannot remount for a while
-        ('The effect will fade over time.', KW:315-322). Unmeasured (kb/CONFLICTS.md #9)"
+    - surge: "KAI SURGE <target>: 31 kai (ABADMIN 899), 3.20s eq; prones, and the target cannot remount for a while
+        ('The effect will fade over time.', KW:315-322). No log has one"
     - enfeeble: "KAI ENFEEBLE <target>: 61 kai, 3.00s eq; free against a denizen with the Spirit Rend boon"
     - deliverance: "81 kai, no cooldown listed (KW:363, :365)"
     - transmute: "TRANSMUTE <0-1000>, not a KAI command: no kai and no cooldown listed (KW:252-255). Convert MANA into HEALTH (AB 893; requires balance, does not consume it) -- this line said health-to-mana until v4.7.320, which is backwards"
@@ -1638,7 +1638,7 @@ Edge cases:
 ## Kai, kata and ASSESS: shared monk state (v4.7.419)
 
 `ataxia/monk/004_Kai_And_Kata.lua` writes down once the facts the code held as scattered literals,
-one of them wrong (Kai Surge: 31 in 007's old READY echo, 45 on the wiki). Its readers in v4.7.419
+and they did not agree (Kai Surge: 31 in 007's old READY echo, 45 on the wiki; the game's record says 31). Its readers in v4.7.419
 were TK6's dismount (`tekura/002`), the kaido aliases and `skata`. **Since v4.7.420 the Shikudo
 offenses read it too**, and their own copies are gone (kata caps 12, Rain 24; 007's surge 31 and its
 kai read from `ataxia.vitals.class`):
@@ -1658,7 +1658,7 @@ changes. Tests: `test_monk_kai_kata.lua`; `test_shikudo_offense.lua`, `test_shik
 |---|---|
 | `ataxia_kai()` | Our kai (0-100), or nil when unknown. It is unknown until `update_stuff/004` reads a charstats `Kai` this session, which it stamps in `ataxiaTemp.kaiAt`. `ataxia.vitals` is saved and `ataxiaTemp` is not, so a kai restored from disk reads as unknown (the v4.7.299 rule). |
 | `ataxia_kaiCost(ability, tgt)` | `ataxia_KAI_COST[ability]` (the Kaido list above). KAI CHOKE costs 0 against a denizen (a number); KAI ENFEEBLE costs 0 against a denizen with the Spirit Rend boon. |
-| `ataxia_kaiAfford(ability, spent, tgt)` | Returns `ok, have, need`. An unknown kai is never enough (a free ability always is): a refused surge wastes its round, a skipped one only waits. `spent` is kai already committed earlier in the same queued round, because a round fires at once: BOOST then SURGE needs 56. |
+| `ataxia_kaiAfford(ability, spent, tgt)` | Returns `ok, have, need`. An unknown kai is never enough (a free ability always is): a refused surge wastes its round, a skipped one only waits. `spent` is kai already committed earlier in the same queued round, because a round fires at once: BOOST then SURGE needs 42. |
 | `ataxia_KATA`, `ataxia_kataShouldLeave(form, kata, strikes)` | When to leave a form: once the chain AFTER this round's strikes reaches 12 (Rain 15; Tykonos as soon as a transition is legal, at 5). Pass the combo's strike count for an inline transition (it is judged after the strikes), 0 for one sent before the combo. These are POLICY from Mystor's play, not game limits (kb/CONFLICTS.md #8). |
 | `skata [FORM [N\|default]]` | Shows the caps, or saves an override in `ataxia.settings.shikudoKata` and warns past the longest chain seen without a stumble (13, Rain 18). Only overrides are saved, so a release can change a default. Tykonos takes no override. |
 | `ataxia_kataAtRisk(maxIdle)` | True when a live chain's last strike (`ataxiaTemp.kataAt`, trigger 164) is older than `maxIdle` (default 17 s; the chain lapses at about 20 s). KAI and MIND rounds add no kata, so a run of them must let a combo through. False when there is no chain: no chain line yet this session, or the kata reads 0. The kata is the test because `kataAt` survives the end of a chain (the lapse line, or a MIND round that carries a transition, as Mystor plays: vNTjvghY:715, :8444). |
@@ -1967,7 +1967,7 @@ variant, `shikudo.dispatchMind` (`shikudo/011`, v4.7.420).
 
 **Kill route (TK6):** Prep all 6 limbs to 86%+ → Break arms+torso (Horse stance) → Wrench torso + break legs (Bear stance) → Backbreaker.
 
-**Kai modes:** `tekura6.config.kaiMode` — `"surge"` (45 kai, 3.2s eq, dismount) or `"cripple"` (41 kai, 4s eq, dismount + L1 breaks all limbs).
+**Kai modes:** `tekura6.config.kaiMode` — `"surge"` (31 kai, 3.2s eq, dismount) or `"cripple"` (41 kai, 4s eq, dismount + L1 breaks all limbs).
 
 **The dismount is paid for (v4.7.419).** TK6 sends it only when `ataxia_kaiAfford` (monk/004) passes;
 unknown kai is not enough. Since v4.7.420 trigger 265 records whose mount the flag is

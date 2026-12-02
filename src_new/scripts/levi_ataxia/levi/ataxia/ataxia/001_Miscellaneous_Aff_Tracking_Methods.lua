@@ -62,7 +62,7 @@ function checkEnlighten()
   }
 
 	local c = 0
-	local need = (haveAff("whisperingmadness") and 4 or 5)
+	local need = (haveAff("whisperingmadness") and 5 or 6) -- ABADMIN 980; it was 4 and 5 until v4.7.560
   
 	for _, aff in pairs(enlightenAffs) do
 		if haveAff(aff) then
@@ -81,7 +81,7 @@ end
 function getTzantzaAffs()
 	local c = 0
 	local tzantza = {"agoraphobia", "amnesia", "claustrophobia", "confusion", "dementia", "dizziness", "epilepsy", "impatience",
-		"masochism", "paranoia", "recklessnesS", "stupidity", "vertigo", "addiction"}
+		"masochism", "paranoia", "recklessness", "stupidity", "vertigo", "addiction"}
 
 	for i,v in pairs(tzantza) do
 		if haveAff(v) then

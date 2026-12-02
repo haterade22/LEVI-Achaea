@@ -158,7 +158,7 @@ embrace:
   balance: "3.00 seconds of balance, 100 mana (WIKI)"
   syntax: "RECLAMATION EMBRACE <target>"
   effect: "Vines tear apart a target whose four limbs are all at least damaged"
-  changed_2026_10_23: "No longer requires vines (Reclamation 324). Our 'run' response (004_Aff_gains_losses, gotAff) may no longer help (kb/CONFLICTS.md #46). Its precedence bug, which ran it against any class, is fixed in v4.7.451"
+  changed_2026_10_23: "No longer requires vines (Reclamation 324). Our 'run' response is gone since v4.7.560: one healthy limb stops the kill, so we heal a limb first ("Fighting Against This Class"). The filed record 2162 is older than the change and still names a reclaimed location"
 
 # Changed 2026-10-23 (kb/changes/2026-10-23_classleads.md, part 2)
 groves_changes: "LASTHARVEST removed; VIGOUR and similar drain sunlight only when there is enough to cast"
@@ -220,7 +220,7 @@ priority_cures:
 
 dangerous_abilities:
   - incinerate: "Wyvern kill below 40% health, up to 60% with three burning stacks (2026-10-23): cure burning early and stay above 60% when white fire is up"
-  - embrace: "Needs no vines since 2026-10-23: all four limbs damaged is enough, so cure limb damage, do not just leave the room"
+  - embrace: "Needs no vines since 2026-10-23: all four limbs at level 2 (restoration) is enough, in any room. One healthy limb stops it"
   - petrify: "Basilisk instant kill"
   - maul: "High bear form damage"
   - vinetangle: "Entanglement"
@@ -231,6 +231,15 @@ avoid:
   - "Ignoring entanglement"
   - "Letting petrification build"
   - "Low health against bear form"
+
+our_reaction: |  # Algedonic.AntiDruid (algedonic_defense_1.0/001), v4.7.560. Not yet seen in a fight
+  Counts our damaged and mangled arms and legs (a level 1 break does not count; mending heals it).
+  Two or more: `curing prioaff` for one of them, a leg before an arm, and it keeps that limb until it is healed.
+  Restoration heals one limb in 4 s, so the limb must go before every other salve.
+  Slick: no salve works, so slickness goes first. With asthma up too, the pre-lock rule (`ataxia_preLockEscalate`) owns the slot.
+  Anorexia with asthma: two hurt limbs wait for the lock, three do not, because one more hit then allows the kill.
+  Three: a box names the one limb that is left and says LEAVE. Four: "EMBRACE NOW".
+  It does not move us and it does not set the parry: the SLC owns the parry.
 
 recommended_strategy: |
   Leave their grove if possible - they're stronger in it.

@@ -64,18 +64,16 @@
    "basis": "both",
    "verdict": "gap",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player says (#46, live) that diminished and generosity are \"bard's two unique anti-curing affs\". dev (#46, live): \"Not these solutions, we'll change how rage works to be more sane in the modern game\". The game record of HIGHSUN (ABADMIN 3165): \"Diminished prevents the use of any active cures while afflicted with it.\" A Bard gives it with a head highsun from the back, after paralysis and generosity.",
    "evidence": "ataxia_canActive looks at one blocker for each class (weariness, recklessness and others) and never at diminished. So with diminished up it says that FITNESS, SHRUGGING or BLOODBOIL is ready, the lock-breaker sends a cure that the record says is prevented, and our automatic shield waits up to 4 s for it. Diminished has priority 12 (bellwort), and AntiBard looks only at crescendo. In log kAQnlFAW the other player's curing system raised diminished to priority 1 and 3.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:348-399",
-    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:421-438",
-    "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:497",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:531-536",
-    "kb/raw/abadmin/bladedance_highsun_3165.txt",
-    "kb/raw/live/affliction_show/diminished.txt"
+    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:379",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:658",
+    "kb/raw/abadmin/bladedance_highsun_3165.txt"
    ],
-   "action": "Return false in ataxia_canActive, and 'diminished' in ataxia_activeCureBlocker, while affed('diminished'), for every class. In AntiBard send prioaff diminished when two or more lock afflictions are up and our class cure is otherwise ready. Add the blocker to kb/afflictions/class-cures.md. A log with the refusal of a class cure under diminished confirms the enforcement (an AB text is not proof of it)."
+   "action": "Done: ataxia_canActive is false under diminished for every class, ataxia_activeCureBlocker names it, and Algedonic.diminishedFirst eats for it when it alone holds the cure and a lock grows. Open: no filed log shows a class cure under diminished. A success line under it disproves the rule.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "bard-vivace-1-6-3",
@@ -122,7 +120,7 @@
    "claim": "A player says (#396, waiting): \"the bard can supplement with additional limbs or crescendo stacks to ensure the kill is stacked in their favour\". A player says (#397, waiting): \"during bard's prep phase, the earworm damage kill is really the only thing being threatened, and the threat is brittle if one chooses to eat kelp to smoke away earworm\". A player says (#161, live) that crescendo is meant to force \"an eat for crescendo every 4-5 eats\".",
    "evidence": "AntiBard has one rule: prioaff crescendo at 4 stacks or more. That agrees. It has no rule for earworm, which needs a smoke, so asthma holds it (earworm has priority 8, asthma 7). It has no rule for reeling, accentato or a damaged head at high crescendo. The comment at crescendo says that nothing documents a kill threshold, but the records give two: FINALE at five stacks, and the SLITH and ENDBRINGER kill channels that resolve faster with more stacks. In log kAQnlFAW a stannum eaten at stack 6 took it to 1 and the finale failed.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:531-536",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:658-688",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:468-471",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:495",
     "kb/raw/abadmin/composition_finale_3189.txt",
@@ -234,7 +232,7 @@
    "claim": "A player says (#380, waiting): \"Haidar is great for clearing entanglement, but it cannot be used prone. Most entangle effects come with prone\", and that \"it cannot be used reliably past the first tic on cast\". The record (ABADMIN 3210) agrees: pre checks balance, equilibrium and prone, useable entangled, 18 s of voice balance.",
    "evidence": "When we play Bard and get entangled or webbed, we send 'queue addclear class recite haidar' with no test for prone, for voice balance or for the Sagas skill (Woe has no Haidar). Server-side WRITHE is the backstop. A Haidar that waits in the queue can fire later and spend the voice balance for nothing.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:320-327",
+    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:317-324",
     "kb/raw/abadmin/sagas_haidar_3210.txt"
    ],
    "action": "Send it only when we are not prone and ataxia.vitals.voice == 'Yes', and clear the class queue when the entangle ends. An ABADMIN flag alone is not proof of enforcement, so one test settles it: get webbed and prone, type RECITE HAIDAR, read the refusal."
@@ -431,15 +429,16 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player quotes the game's refusal (#209): \"The depression instillation cannot take hold of Adchachel's lament while the venom curare remains upon the blade\". dev (#209, Approved, not live) accepts inline instill and loop with the note \"the loop/instill processing will be done first to ensure no bypassing of other limitations\". The game's record INSTILL 2384 states the rule today: \"the curare venom and depression/madness instillations cannot exist upon the same weapon at once.\"",
    "evidence": "selectVenomSpecial runs only for depression and madness, and all three of its mode branches end in curare (example: dictate mode, instill depression, nausea and asthma up). The cull packet adds curare and does not instill, so it meets the instill of the round before: in the log EveP2TVe (rows 166-371) degeneration stays on the scythe over three reaps and two WIPEs. The same log shows the enemy Depthswalker pairing depression and madness with euphorbia, gecko, kalmia and aconite, never curare. Trigger dw/003 knows the refusal line, but only for the scythe Agith'maal's ire.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:887-954",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1122-1132",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:890",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1142",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/dw/003_Wipe_Scythe.lua"
    ],
-   "action": "In selectVenomSpecial replace the three curare fallbacks with a venom the game accepts (the next missing of kalmia, gecko, slike, xentio, vernalius, eurypteria). In the cull packet put `shadow instill scythe with degeneration` before the cull. Add a test: for instill depression or madness the venom is never curare, in each mode and with each affliction up. What `reap <t> curare` does on a depression blade (refuses the reap, or drops one part) is not known: one spar round settles it."
+   "action": "Done: bladeVenom() replaces the three curare fallbacks, the cull round puts degeneration on the blade first, and the refusal is read for any scythe. Open: what `reap <t> curare` does on a depression blade (refuses the reap, or drops one part); one spar round settles it.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "depthswalker-shadow-outlives-our-death",
@@ -456,16 +455,15 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "dev (#197, live): \"Seems we already did solution 2\"; solution 2 is \"Reap and cull now only harvest a shadow on a truedeath, not starburst.\" So a true death to a reap or a cull gives him our shadow. dev (#243, rejected): \"Making shadow only claimable on truekill will mitigate this for groups somewhat\". A player says (#242) that Degeneration is \"50% more powerful with shadow\", that shadows last long, and that it takes \"merely requiring the individual to kill the other person sometime in the past\".",
    "evidence": "dwWatch drops every holder on \"You have been slain\" and forgets a holder after 60 s (the file calls the 60 a guess). The game's record PHYLACTERY 2383 names no expiry: the owner can release a shadow at any time; DICTATE 2402 also claims the shadow on a kill. In our own log of 2026-11-03 Kutcher and Akri both took our shadow (rows 9059 and 9158) and only Akri spent his (row 9310), so Kutcher probably still held one after our death, and the package showed nothing.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/class_detect/002_Depthswalker_Watch.lua:35",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/class_detect/002_Depthswalker_Watch.lua:73-75",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/class_detect/002_Depthswalker_Watch.lua:86",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/class_detect/002_Depthswalker_Watch.lua:40",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/031_Depthswalker_Watch.lua"
    ],
-   "action": "In dwWatch keep the holders through our death and drop the 60 s limit; remove a holder only on his phylactery strike. When \"You have been slain by X\" arrives without a starburst and X just reaped, culled or dictated, add X as a holder. Show the label again when X is facing us. Correct the comment on HOLD. The next log where a Depthswalker who killed us before opens with the phylactery strike proves how long a shadow lasts."
+   "action": "Done: a holder stays through our death and after 60 s, and the prompt shows the name while that person is here or is our target. Open: how long a phylactery keeps a shadow. A log where a Depthswalker who killed us before opens with the phylactery strike proves it. After a starburst the watch can name a holder who took nothing (#197: \"not starburst\").",
+   "done_in": "v4.7.560"
   },
   {
    "key": "depthswalker-boosted-loop-wasted-on-clumsiness",
@@ -509,7 +507,7 @@
    "code": [
     "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:444-456",
     "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:793-804",
-    ".claude/classes/depthswalker.md:250-271"
+    ".claude/classes/depthswalker.md:258-279"
    ],
    "action": "Measure first: AB SHADOWMANCY CONSUME for the cost (the record names none), then one spar with CONTEMPLATE before and after it, at zero and at three of the afflictions. If one Consume closes the gap faster than a retribution capstone, add a step in buildAttack: all three up and mana just above the threshold -> wield the dagger, `shadow consume`, then `shadow dictate`."
   },
@@ -530,7 +528,7 @@
    "claim": "dev (#209, Approved, not live): \"Both solutions one and two (note: in solution 2, the loop/instill processing will be done first to ensure no bypassing of other limitations)\". Solution 2: \"SHADOW REAP <target> <VENOM/LOOP [BOOST]> <INSTILL>\".",
    "evidence": "buildAttack joins attune, `shadow instill scythe with X`, `chrono assert` or `chrono loop`, the reap and contemplate with the command separator, so a refused part leaves the old instill on the scythe. The inline form would make the instill, the loop and the reap one command.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1137-1163"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1159-1185"
    ],
    "action": "Do not change the packet before a change post names 209. Prepare one function that returns the reap text (venom or loop, instill) behind a switch, so the later change is one line. At the release read AB SHADOWMANCY REAP for the exact order, then test one spar. Curare with depression or madness stays forbidden in the new form."
   },
@@ -553,7 +551,7 @@
    "evidence": "haveshadow is one flag for the current target. Trigger 401 clears it on the target's death with the comment \"a claimed shadow does not outlive its owner\", and dispatch clears it at each target change. The game's records say the opposite: PHYLACTERY 2383 stores the shadows of \"those they vanquish in battle\" until a RELEASE, and DICTATE 2402 claims the shadow when it kills. So against an old victim the offense climbs the leach ladder again for a shadow that it already has.",
    "code": [
     "src_new/triggers/levi_ataxia/for_levi/leviticus/401_Target_Has_Died.lua:69",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1209-1218",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1231-1240",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/478_Shadow_Stolen.lua:49-54",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/488_Mutilate_Target.lua:40"
    ],
@@ -577,9 +575,9 @@
    "claim": "dev (#298, live): \"I'm generally fine with shields overall potency into dw\" and \"tuad will now strip shields if one is present. Previously it just did no damage in this case\". A player says that a shield used twice \"is largely enough to slow down and get away from the kill condition\". dev (#82, rejected) does not change reflections (\"I'd rather patch this on the class level\"); a player says that they are \"hard countering classes like Psion and Depthswalker\".",
    "evidence": "AntiDepthswalker shields when timeloop lands, which fits the dev's view; it uses no reflection and looks at no wall. The record TUAD 2458 already holds the new text: INTONE TUAD <direction> shatters an ice wall or a stone wall, reaches all on both sides and strips a shield, for 7.50 s of word balance. Our own Depthswalker spends a round on `shadow strike` for each shield, and no code in src_new sends tuad.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:546-554",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1034-1036",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1164-1172"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:742-750",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1052-1054",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1186-1194"
    ],
    "action": "Defence: do not trust a shield against a Depthswalker beside an ice wall or a stone wall; write it in the dossier. Offense: with a shielded target, word balance up and a wall at an exit, put `intone tuad <direction>` before the normal reap. AB TERMINUS TUAD and one spar settle whether the strip needs a wall."
   },
@@ -675,15 +673,15 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "dev (#324, live): \"I don't find the stand on network boundary and tumble off particularly engaging, so approving this.\" The approved solution: \"Embrace should work anywhere with no vine requirement.\" Dev, same text: \"We may have to make other embrace changes if that shift proves to make counterplay prohibitively challenging\". Not in the game: #104 (Approved, \"Some discussions ongoing in regards to this\") asks for a short channel, which would give time to tumble.",
    "evidence": "When an arm becomes damaged, we stand and the attacker is a Druid, gotAff sends \"cq all;goto 11090\" and prints \"EMBRACE DANGER NEED TO RUN\": it clears our attack queue to leave vines that no longer matter. Nothing counts damaged limbs. Damaged legs have priority 8, the left arm 11 and the right arm 13, so the arms wait. kb/CONFLICTS.md #46 holds this as open.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:281-284",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:543-545",
-    "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:300-364"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:719",
+    "kb/raw/abadmin/reclamation_embrace_2162.txt"
    ],
-   "action": "Remove the goto and the queue clear. The kill needs all four limbs damaged at the same time, so one healthy limb stops it. In AntiDruid (it is empty), count the damaged arms and legs: at two, send \"curing prioaff\" for a damaged limb; at three, print a warning that names the last limb, parry that limb, and leave the room. Close CONFLICTS #46. Run AB RECLAMATION EMBRACE: the filed record kb/raw/abadmin/reclamation_embrace_2162.txt still has the old text about a reclaimed location."
+   "action": "Done: the branch is gone, Algedonic.AntiDruid heals one of two or more damaged limbs first, and boxes come at three and four. Open: the filed record kb/raw/abadmin/reclamation_embrace_2162.txt is older than the change of 2026-10-23, so run AB RECLAMATION EMBRACE. The parry stays with the SLC. No Druid fight is filed that shows the rule.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "druid-incinerate-burning-line",
@@ -704,7 +702,7 @@
    "claim": "dev (#337, live): \"Incinerate hp threshold dropped to 40%, raised by 10% if burning and by a further 5% per subsequent stack of burning (tentative numbers).\" and \"Wreathe becomes able to raise burning stacks instead of just give burning\". The change post confirms the 40 percent base and the 60 percent cap at three stacks. A player says (#248) that the kill has a \"lack of preconditions\" and is at its worst in groups, where ASSESS without balance shows the health.",
    "evidence": "Our notes know the numbers (.claude/classes/druid.md), but no code does: \"incinerate\" has no match in src_new. Algedonic.AntiDruid is an empty function. Burning levels 1 to 3 have priority 9, below damaged and broken legs on the same salve balance.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:543-545",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:719-741",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:446-448",
     "src_new/scripts/levi_ataxia/levi/ataxia/009_Burn_Handling.lua:17-32"
    ],
@@ -782,9 +780,9 @@
    "claim": "dev (#337, live): \"Darkshade sting to give paralysis if target already has darkshade (this is for the riftlock support, no plans on making the darkshade kill viable here with lightwall support or similar).\" and \"Frenzy becomes wreathe-able.\" The change post names the wreathed frenzy but not the paralysis, so it is not known if the paralysis is in the game.",
    "evidence": "The game's record of BLAZE says that a burning wyvern's mauls and frenzies cannot be parried while we have darkshade, and that the mauls knock us down (kb/raw/abadmin/metamorphosis_blaze_2165.txt). Our code leaves darkshade at priority 9 and raises it only after 17 seconds. That fits the slow darkshade kill of a Serpent, not this use.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:344-372",
+    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:341-369",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:308",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:543-545"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:719-741"
    ],
    "action": "In AntiDruid, send \"curing prioaff darkshade\" when darkshade is up and paralysis is not. Run AB METAMORPHOSIS FRENZY in the game to see if a second darkshade sting paralyses."
   },
@@ -813,10 +811,8 @@
    "value": "low",
    "state": "open",
    "claim": "dev (#306, rejected): \"Reclamation will likely undergo some major revisions at some point (tm) to make it a bit saner in many regards.\" dev (#329, rejected): \"we do have some discussions going on about reworking reclamation\". dev (#67, in principle): Snowstorm moves to Weatherweaving \"When the druid update happens\". dev (#195, rejected): \"generally I'm against things that move away from the need to proactively defend advantages.\"",
-   "evidence": "We have no code for vine networks or for groves as a fighting place, so nothing must change now (no match for reclamation, omniscience or forestbind in src_new). The one room-based reaction is the run to room 11090 (finding druid-embrace-run-is-obsolete).",
-   "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:281-284"
-   ],
+   "evidence": "We have no code for vine networks or for groves as a fighting place, so nothing must change now (no match for reclamation, omniscience or forestbind in src_new). The one room-based reaction, the run to room 11090, is gone since v4.7.560.",
+   "code": [],
    "action": "Build the Druid defence on limbs, burning and health, not on the room. Read the next Druid change post whole before any Druid work."
   },
   {
@@ -836,7 +832,7 @@
    "claim": "A player says (#54, live): \"if you skip a leg apply and wait to apply for head/torso as the earth lord gives calcify/breaks, you will sometimes just die anyway\". The developer accepted the timing complaint: \"We'll slow calcify resolution down by .1s, we'll discuss the powderise head change\". So restoration applied in answer to the calcify is now meant to finish first. The stun of a head powderise may still be there.",
    "evidence": "earthlord.md describes the same trap from the other side: the calcify comes right after the victim puts restoration on a leg. Our side does the thing that he waits for: calcifiedskull has priority 2 once it is on us, but nothing stops the server-side curing from a leg restoration just before it. Algedonic._handlers has no Earthlord entry.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:183-205",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:314-336",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:300",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:487-488",
     ".claude/classes/earthlord.md"
@@ -863,7 +859,7 @@
    "evidence": "STACK_AFFS has no kkractlebrand. If it arrives as 'kkractlebrand2', as burning does, it is stored under that name and affed(\"kkractlebrand\") is false. AntiFirelord is an empty TODO. firelord.md names skills and attacks that no game record of the class has (Subjugation, FIREBALL, INFERNO) and never mentions the brand. Our priorities for brand (5) and latched (2) could not make the server sip above the health threshold before this change.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:121-126",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1111-1113",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1462-1464",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:483",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:492",
     ".claude/classes/firelord.md",
@@ -928,7 +924,7 @@
     "kb/raw/live/curing-status_2026-10-10.txt:28",
     "kb/curing/server-side-curing.md:186",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/030_Knight_DWB_Class_Grab.lua:49",
-    ".claude/projects/curing/README.md:248"
+    ".claude/projects/curing/README.md:270"
    ],
    "action": "Add a guard on GMCP skullfractures: warn at 3 when the attacker's spec is DWB; at 4 or more send `apply health to head` ourselves even below 70% health, unless one hit can kill us (one application takes one stack). Find the CURING command that changes the 70% setting; HELP CURING does not list it. Correct the per-stack comment and curing README line 228. After a survived attempt, leave or shield until the skull count is 0. Our own DWB offence uses the same persistence today: keep it, but do not build more on it, because #262 can end it."
   },
@@ -1026,13 +1022,14 @@
    "basis": "dev",
    "verdict": "conflict",
    "value": "medium",
-   "state": "open",
+   "state": "done",
    "claim": "Found while the code was read for #209 (coming), which will put FOCUS SPEED inside HEW. Until then the focus is its own command, so it needs its own separator.",
    "evidence": "Lines 169 and 172 build \"battlefury perceive \"..target..\"battlefury focus speed\" with no \";\" between them. The game gets one broken command in place of two, so at five torn tendons the round has neither the perceive nor the speed.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:169-172"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:160"
    ],
-   "action": "Add the \";\" in both lines, and a test that splits the built round on the separator."
+   "action": "Done at six sites, not two, with a test that reads each built round.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "infernal-relentless-against-fear",
@@ -1055,7 +1052,7 @@
    "code": [
     "kb/raw/abadmin/oppression_relentless_2830.txt",
     ".claude/classes/infernal.md:139-147",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:952-965"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1160-1173"
    ],
    "action": "In a spar, as an Infernal against an Unnamable, channel RELENTLESS and watch two things: does horror still rise on a fear tick, and does our channel survive PRESENCE? If it helps, put it in one of the two channels before that matchup and write it in infernal.md and unnamable.md. As any other class, finish an Unnamable with an instant attack, not with a channel."
   },
@@ -1180,10 +1177,10 @@
    "evidence": "Nothing in our code knows this kill. ataxia_partyCallAllowed allows every automatic call in PvP, also while we have stuttering, and the lock call sends 'pt' exactly when we are in trouble. Stuttering has priority 19 and tonguetied 18, with the comment that blocking the stuttering cure is its ONLY effect. The class handler table has no Jester row. No Jester fight is filed, so no log shows this kill.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/016_Targeting_Functions.lua:40",
-    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:314-337",
+    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:317-340",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:394",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:498",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:185-207",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:316-338",
     "kb/raw/abadmin/pranks_liberate_2823.txt",
     "kb/raw/abadmin/puppetry_tonguetie_2824.txt"
    ],
@@ -1234,7 +1231,7 @@
    "evidence": "Our table knows itching only as 'Forces scratching (lose bal)', priority 5, epidermal. No rule connects itching with impatience, and there is no Jester handler. The salve balance that cures itching is the one that also cures anorexia and stuttering.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:256",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:185-207",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:316-338",
     "kb/raw/abadmin/pranks_itchpowder_691.txt",
     "kb/raw/live/affliction_show/itching.txt"
    ],
@@ -1282,15 +1279,15 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player says (#48, rejected) that one of the Magi's few chances is a victim who \"eats kelp instead of bloodroot when deeply kelp-stacked and slick\", and that \"experienced fighters know not to do\" this. Bloodroot and kelp share the eating balance. The developer says of the lock that this protects (dev, #182, closed): \"The focuslock is very good now\".",
    "evidence": "AntiMagi sends 'curing prioaff asthma' whenever asthma is up and paralysis is not, with no slickness test and no count of the kelp stack. The generic brSlick swap raises slickness to 1 in the same state, so the two orders fight each other. Its first branch also sends FOCUS while fulminated and slick, and a successful focus then paralyses us (AFFLICTION SHOW fulminated).",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:570-583",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:279-286",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:777",
     "kb/raw/live/affliction_show/fulminated.txt"
    ],
-   "action": "In Algedonic.AntiMagi: while slickness is up and two or more kelp afflictions are up, send 'curing prioaff slickness' and return before the asthma branch. Use FOCUS with fulminated up only when we are already paralysed, or when anorexia is the last thing that holds the lock. Add a test with asthma + healthleech + sensitivity + slickness."
+   "action": "Done: bloodroot first while slick with two or more kelp afflictions. FOCUS under fulminated goes out only when we are paralysed already.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "magi-glaciate-needs-resonance",
@@ -1393,8 +1390,8 @@
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:377-378",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:446",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:487",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:336-355",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:570-583",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:465-484",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:777-791",
     "src_new/scripts/levi_ataxia/levi/ataxia/swaps/002_Priority_Management.lua:43"
    ],
    "action": "Add a salve order to the Magi case: frozen and shivering first, then burning, then a leg when we are prone, then the other limbs. Keep calcifiedtorso high while the torso is at serious trauma (the earth emanation kills then). Read 'lua display(ataxia.prioritySwaps.magi)' first: if the maintainer has it on, only the burning and limb half is missing. Gate the swap on ataxia_facingClass() == \"Magi\"; today it has no class test. The maintainer decides the order."
@@ -1417,8 +1414,8 @@
    "claim": "A player says (#35, rejected): \"outside of the 9 second roll, any TOUCH SHIELD completely disables Magi\". A player says (#96, live): \"touching shield trades 2-4 seconds for 6+ seconds of ramp-up time on the magi's behalf\". The developer answered #96 with the METEORITE spell (dev, live: \"Meteors, my secret weakness. Solution 1\") and #35 with \"No plans for fundamental changes to resonance, but I think we can address problems nevertheless\".",
    "evidence": "AntiMagi only moves cures. Nothing in it shields against a Magi's opener. The game's records say that a shield blocks mudslide, dehydrate, glaciate and the emanations. Resonance fades with time, and a meteorite needs 4 to 10 s to land (record 3273), so a shield still buys time.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:570-583",
-    ".claude/classes/magi.md:933-980",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:777-791",
+    ".claude/classes/magi.md:933-981",
     "kb/raw/abadmin/elementalism_meteorite_3273.txt",
     "kb/raw/abadmin/elementalism_mudslide_3144.txt"
    ],
@@ -1534,19 +1531,15 @@
    "basis": "player",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player says (#347, waiting) that Sweep against a rider \"requires an initial investment of 31 Kai and 3.2 seconds of equilibrium through Kai Surge\". The game's own record says the same: \"Resource: 31 Kai energy\", \"Cooldown: 3.20 seconds of equilibrium\" (kb/raw/abadmin/kaido_surge_899.txt, filed 2026-11-13).",
    "evidence": "ataxia_KAI_COST.surge is 45, from the wiki. TK6 sends its dismount only when that cost is paid, so between 31 and 44 kai it does not surge a confirmed rider and does not sweep. The old value in the code was 31 and was correct; v4.7.419 changed it. CONFLICTS #9 is still open on this question.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/monk/004_Kai_And_Kata.lua:59",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:57",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:424-441",
-    "src_new/tests/test_tekura6_kai.lua:113",
-    "kb/raw/abadmin/kaido_surge_899.txt",
-    "kb/CONFLICTS.md:17",
-    ".claude/classes/monk.md:68"
+    "src_new/scripts/levi_ataxia/levi/ataxia/monk/004_Kai_And_Kata.lua:61",
+    "kb/raw/abadmin/kaido_surge_899.txt"
    ],
-   "action": "Set surge = 31 in ataxia_KAI_COST, correct the comments and the tests that expect 45 (test_tekura6_kai.lua), and resolve CONFLICTS #9 with the ABADMIN record 899. Correct monk.md (lines 52, 68, 617, 1641, 1970) and kb/combat/shikudo.md (lines 456, 827). The other costs in the table (boost 11, choke 10, heal 21, cripple 41, enfeeble 61, deliverance 81) equal the ABADMIN records."
+   "action": "Done: ataxia_KAI_COST.surge is 31, a test compares all seven kai costs with their records, and CONFLICTS #9 is resolved. No log has a surge.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "shikudo-dispatch-needs-a-tree-watch",
@@ -1565,7 +1558,7 @@
    "claim": "dev (#43, rejected), about the request to take crushed throat off the tree and class cure list: \"I really wanted to do this one, but no matter how I map this out on paper I don't really see a way this is survivable at high level play if we made the change.\" So those cures stay, and the developer sees them as what makes a Dispatch survivable. A player says that some class cures, such as dragonheal, work with both arms broken.",
    "evidence": "The Anti* handler table has no entry for Monk or Shikudo. I found no script in our curing and defence folders that acts on prone + damaged head + crushed throat: crushedthroat is only a static priority 5 (above damagedhead 8, which is correct). In the recorded kills all three conditions were true for about 2.6 seconds (docs/kill-paths.md), so a late generic cure is not enough.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:184-206",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:315-337",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:255",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:331",
     "docs/kill-paths.md:141",
@@ -1649,7 +1642,7 @@
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:66-157",
     "src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:258-330",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:184-206",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:315-337",
     ".claude/classes/monk.md:711-737"
    ],
    "action": "In ataxia_parryCheck and ataxia_autoParry, when the attacker is a Monk with no Shikudo form, pick one leg at the first hit and keep it until that leg is broken. Print one line \"Tekura: mount up\" when class detection reads a Monk and we are on foot. KAI SURGE dismounts us and stops a remount, so announce it too. Write the rule in monk.md, Fighting Against This Class."
@@ -1768,18 +1761,17 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "Players say: \"the momentum enlighten route\" (#374, waiting); true names \"require a full prep just to obtain them when you can just use that prep to actually try for a kill\" (#354, waiting); Ruinate Justice means that \"you sacrifice both affliction momentum and a softlock threat\" (#356, waiting); Truename is \"one of very few ways to truly blow up someone with no counterplay in a group setting\" (#367, waiting). The records agree on the kill: ENLIGHTEN (4.00 s of equilibrium) makes the insanities permanent until death, then UNRAVEL MIND OF <target> (500 mana) kills at once.",
    "evidence": "The dossier gives ABSOLVE with karma on the target as the primary kill, and entities that build karma. ABSOLVE is Spirituality (ABADMIN 1039, a Priest skill); no Occultism record has it. The page has no Enlighten, Unravel, Truename, Regress, Destroyer, Tyranny, Feed or Transmogrify. checkEnlighten, the code for our own Occultist, wants 4 or 5 insanities where the record says 5 or 6.",
    "code": [
-    ".claude/classes/occultist.md:18-37",
-    ".claude/classes/occultist.md:131-135",
-    ".claude/classes/occultist.md:195",
-    "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:58-81",
+    ".claude/classes/occultist.md",
+    "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:58",
     "kb/raw/abadmin/occultism_unravel_981.txt",
-    "kb/raw/abadmin/spirituality_absolve_1039.txt"
+    "kb/raw/abadmin/domination_dameron_989.txt"
    ],
-   "action": "Rewrite .claude/classes/occultist.md from kb/classes/occultist.md and the records. Kill routes: 1) a focus lock with whispering madness, six (or five) insanities, ENLIGHTEN, then UNRAVEL when the 4 s of equilibrium are back; 2) a fully charged Death card, then RUINATE CREATOR (Destroyer) on a target with blackout and shivering; 3) RUINATE JUSTICE turns seven afflictions into broken limbs and freezes at four. Add a self warning for the line that we get when we are enlightened. That line is uncaptured (trigger 507 has only the third-person shout), so a fight log must supply it. Correct checkEnlighten to 5 and 6, or call it 'one away'."
+   "action": "Done: the kill routes and the abilities of .claude/classes/occultist.md are written again from the game's records, and checkEnlighten needs six, or five with whispering madness. Open: the line that WE get when we are enlightened is not captured (trigger 507 has only the third-person shout), and no Occultist duel is filed.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "occultist-whisperingmadness-first",
@@ -1795,17 +1787,16 @@
    "basis": "player",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player says (#374, waiting): \"the momentum enlighten route relies on sticking whisperingmadness on the target to be effective, but lacks a way to to punish or fork when a target prioritizes curing it. This makes the momentum route too easily countered with a single priority swap.\" The records agree on the parts: ENLIGHTEN needs six of 14 insanities, \"This number drops to five if they are suffering from the curse of whispering madness\" (ABADMIN 980); the affliction raises the cost of focus by 60% and the cure is an eaten lobelia (AFFLICTION SHOW).",
    "evidence": "Our table and AntiOccultist both call whispering madness a SMOKE cure, and AntiOccultist says that it comes from the bubonis. The game says lobelia, and the bubonis gives asthma and slickness. Because of the wrong cure, AntiOccultist puts it first only with no asthma and no paralysis, as its fifth rule. Nothing counts the insanities on US. Also, line 912 reads tAffs.prone, which is the TARGET's prone, as our own.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1018-1076",
-    "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:351",
-    "kb/raw/live/affliction_show/whisperingmadness.txt",
-    "kb/raw/abadmin/occultism_enlighten_980.txt",
-    "kb/raw/abadmin/occultism_whisperingmadness_976.txt"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1345",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1329",
+    "kb/raw/abadmin/occultism_enlighten_980.txt"
    ],
-   "action": "Rewrite the rule: count the 14 enlighten afflictions on us. With whisperingmadness up, 3 or more of them, and no aeon and no softlock, send prioaff whisperingmadness also when asthma is up. At 4 with it, or 5 without it, show a warning and spend focus and the class cure. Correct the two comments, and let a test prove that asthma no longer switches the rule off. Remove tAffs.prone from line 912."
+   "action": "Done: with whispering madness and three or more of the 14 insanities it goes before asthma, and a box comes one insanity before ENLIGHTEN. Not built: to spend the class cure on the insanities by itself.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "occultist-universe-escape-counter",
@@ -1893,14 +1884,16 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "dev (#147, rejected): \"absolve should be a mana based instakill\". A player says (#252, live) that \"the main priest kill is break 2 legs, sap into absolve\", and that a victim who cures well ends \"on around 52-58% mana\" after two saps and a wrath. A player says (#253, live) that a well equipped victim can tank a Priest's damage, and that \"you can just stop sipping health at the break or when you're prepped\".",
    "evidence": "The only Priest mana rule is trigger 768: on the angel's \"piercing glance\" line it sends `curing priority mana`, but only while we have inquisition, with the comment \"Kill condition requires INQ + <50% mana\". The game's record ABSOLVE 1039 names one condition: \"less than half of his maximum mana\". Inquisition only makes SAP and WRATH drain more (records 1030, 2771). The reset is one 20 s timer that does nothing if inquisition is still up at that moment, so the sip can stay on mana.",
    "code": [
-    "src_new/triggers/levi_ataxia/for_levi/leviticus/768_Priest_Mana_Prio.lua:36-50",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:967-1015"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1214",
+    "src_new/triggers/levi_ataxia/for_levi/leviticus/768_Priest_Mana_Prio.lua",
+    "kb/raw/abadmin/spirituality_absolve_1039.txt"
    ],
-   "action": "Remove the inquisition condition in trigger 768. Set mana priority earlier, in Algedonic.AntiPriest, when we face a Priest and a leg is broken or mana is below about 75%. Go back to health when the legs are whole and no sap came for some seconds, with a timer that arms itself again. Keep a floor for health (health first under about 35%). Show a box at 60% mana that names ABSOLVE."
+   "action": "Done: Algedonic.priestMana puts mana first at 65% mana (75%, after a sap, or under inquisition, with health at 60% or more) while a Priest is on us, and gives health back by itself. The numbers are our choice: correct them after the first filed fight with a Priest. Not built: the broken legs as a reason (finding priest-two-leg-sap-absolve-clock).",
+   "done_in": "v4.7.560"
   },
   {
    "key": "priest-two-leg-sap-absolve-clock",
@@ -1921,9 +1914,9 @@
    "claim": "dev (#252, live): \"the speed increase only occurs against a prone target. Tentatively the proposed values in solution 2\" (2.5 s base, 2.12 s with a diadem). A player gives the clock in solution 2: 8.2 seconds from the first leg break to the absolve with two saps, or 9.2 when the Priest must leap a wall. A tree or class cure of one leg lets the victim \"stand and shield before the absolve\", and \"tumbling a wall should save you\". dev (#266, live), about angel strip: \"we'll move this to 2s base for pvp\". dev (#233, rejected): \"No plans to crank up the priest offense in this manner\".",
    "evidence": "Algedonic.AntiPriest has no branch for broken legs, prone or mana. It sends `touch shield` at two of guilt, spiritburn and tenderskin, but the Zeal verses go through a shield (kb/CONFLICTS.md #84). Our Priest dossier calls the main kill \"ANGEL EXECUTE\" at low health. No Spirituality, Devotion or Zeal record in kb/raw/abadmin has that name, and the dossier does not name SAP, WRATH or ABSOLVE.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:967-1015",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1269-1318",
     ".claude/classes/priest.md:16-34",
-    "kb/CONFLICTS.md:75"
+    "kb/CONFLICTS.md:73"
    ],
    "action": "Rewrite the kill routes of .claude/classes/priest.md (prep both legs; smite, push, sap, absolve under half mana). In AntiPriest move the shield from the affliction count to the moment when we stand again after the leg breaks. While we are prone with broken legs, tumble over a wall if an exit has one. Add the player's statement to CONFLICTS #84: a shield before the absolve stops it. The exact live sap time is not known (record 1030 still says 2.75 s); a spar or a log of a Priest fight settles it."
   },
@@ -1944,7 +1937,7 @@
    "claim": "dev (#53, live): \"I'm fine with a themed slickness apply (standalone)\". The change post: \"ANGEL PANIC now gives slickness instead of fear if the target suffers from HELLSIGHT.\" A player says that the Priest gives one kelp affliction every 2 seconds at most, so \"If someone is dedicated to eating kelp they WILL cure asthma faster than you can afflict kelps, so hellsight will eventually go away\".",
    "evidence": "Hellsight sits at priority 12, and AntiPriest looks at neither hellsight nor asthma. Our Priest page says that the panic needs \"a hellsight source (an Apostate ally)\". That is wrong: the Priest gives hellsight himself with RECITE REVELATIONS (record 2778, 1.60 s of prayer balance, goes through a shield).",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:967-1015",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1269-1318",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:358",
     ".claude/classes/priest.md:131-135"
    ],
@@ -2022,8 +2015,8 @@
    "claim": "dev (#79, live): \"Fine with solution 1\". Solution 1: \"Make expunge blocked by mangledhead, This limits the block to just the Scythe kill\". The problem that it solved: \"Expunge makes Psion entirely immune to Telepathy Scythe\". MIND SCYTHE needs a mangled head and two of stupidity, impatience, dizziness, epilepsy or confusion (record 941).",
    "evidence": "class-cures.md and psion.md give confusion as the only blocker, and the game record 2707 (2026-11-13) still shows only confusion. ACTIVE_CURE_BLOCKERS has no Psion row, so ataxia_canActive is false and our own Psion never fires 'psi expunge' for a lock, although LOCK_BREAKERS lists it.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:105",
-    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:348-393",
+    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:108",
+    "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:351-401",
     "kb/afflictions/class-cures.md:47",
     ".claude/classes/psion.md:7",
     "kb/raw/abadmin/psionics_expunge_2707.txt"
@@ -2043,18 +2036,15 @@
    "basis": "both",
    "verdict": "conflict",
    "value": "high",
-   "state": "open",
+   "state": "done",
    "claim": "A player says (#99): \"isaz procs on engage which then strips the engage\". Dev (#99, coming): \"We'll discuss if there are contexts in which isaz engage shouldn't clear upon firing. I don't want this as an always on thing\". So today it clears.",
    "evidence": "Trigger 193_ISAZ matches the isaz line but its body is empty. `engaged` becomes false only on the plain ENGAGE hit, when the target left, or on a reset or a new target. An isaz stop keeps the target in the room, so rw2h, dwbRunie and knightSendAttack never send ENGAGE again and the second escape is free. In a defender log the Runewarden engages again after these lines.",
    "code": [
     "src_new/triggers/levi_ataxia/for_levi/leviticus/193_ISAZ.lua",
-    "src_new/triggers/levi_ataxia/for_levi/leviticus/136_NOT_ENGAGED.lua:38",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua:491-498",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwb_runie/001_DWB_Runie_Logic.lua:363-365",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwc/001_Infernal_DWC_Vivisect.lua:301-306",
     "kb/raw/logs/2026-10-11_runewarden-snb-vs-shikudo_defender.txt:1683-1695"
    ],
-   "action": "In 193_ISAZ set `engaged = false` when the line names our target, and add a test that the next round carries ENGAGE. Match the early phrase \"As X turns away from you, you draw upon the power of isaz\", because the line wraps. When a change post names #99, read it again: some isaz stops may then keep the engage."
+   "action": "Done: trigger 193 clears the engage flag when the line names our target. When a change post names #99, read it again: some isaz stops may then keep the engage.",
+   "done_in": "v4.7.560"
   },
   {
    "key": "runewarden-kena-40-percent-mana",
@@ -2102,7 +2092,7 @@
    "claim": "dev (#187, rejected, so the skill stays): \"Wrench damage scales to bleed, so you want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues.\" A player says that impale and then wrench does extreme damage in groups, where prone and paralysis are common.",
    "evidence": "OURS (kb/raw/logs/ours/2026-12-02_105932_Aegoth.log, 11:04:31.71 to 33.95): a WRENCH killed us for 3,650 unblockable with little bleeding. The game had clotted 103 at 32.35, and haemophilia was not up. So a low bleed did not save us, and the first answer is the paralysis cure before the impale, which v4.7.559 gives. Bleeding is the second one. AntiSentinel raises haemophilia only in an elseif at 150 bleeding, after a branch that takes every case where we are prone, so it cannot run when we are prone and bleed. Haemophilia stops clotting, and LACERATE gives it. The game's record of WRENCH does not mention bleeding.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:752-768",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:960-976",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:350",
     "src_new/scripts/levi_ataxia/levi/ataxia/003_Install_System.lua:32"
    ],
@@ -2252,8 +2242,8 @@
     "kb/sim/rules_hand.json",
     "kb/mechanics/foundations.md:150",
     ".claude/classes/serpent.md:465-500",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:288-295",
-    "kb/CONFLICTS.md:23",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:419-426",
+    "kb/CONFLICTS.md:22",
     "kb/raw/logs/2026-11-01_elmer_alchemist-vs-serpent_loss_Z5cyffxx.txt:2533-2641",
     "kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt:2587-2883"
    ],
@@ -2278,7 +2268,7 @@
    "claim": "dev (#12, live) accepts the problem: \"often you just can't hit the cure reliably through the kelp onslaught\", and calls the fork \"very punishing (as it should be)\". A player says in the same report: \"If you eat kelp, you get bombed; if you eat ginseng, you get locked.\" A player names the bomb in #33: \"haemo scyth bomb\".",
    "evidence": "AntiSerpent has four branches: tree, impatience + shield, hypochondria, fratricide with scytherus. None reads addiction, nausea or haemophilia. Their stored priorities are 9, 8 and 11, so asthma (3 with weariness) and every kelp affliction go first. In log X the haemophilia line came 1.65 s before 1988 damage and the relapse took 1988 more. The eat in between was kelp.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:839-906",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1047-1114",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:293",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:316",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:350",
@@ -2377,8 +2367,8 @@
    "evidence": "Fratricide has stored priority 25. It is raised only by fratLock (asthma + slickness: 4) and by a prioaff when scytherus is already up. Fratricide makes impulses relapse and gives 'major negative poison resist', which feeds the camus damage. With addiction + nausea up, our prioaff waits for the scytherus, and that same bite does the damage.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:311",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:321-326",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:899-904"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:450-455",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1107-1112"
    ],
    "action": "Against a detected Serpent, send curing prioaff fratricide also when addiction + nausea are up, or when asthma + weariness are up and no paralysis or hypochondria is waiting. First run the simulator's Serpent positions with both settings, because each lobelia eat costs a bloodroot or kelp eat."
   },
@@ -2399,7 +2389,7 @@
    "claim": "dev (#343, rejected): \"Flay is one of the faster defence strips on a pure momentum class, and fast double strips have always proved problematic. I don't anticipate adding more of these\". A player says in the same report: \"Keeping shield and rebounding up against a serpent seems to nullify their offense to the point where no progress can be made.\"",
    "evidence": "The game's FLAY record agrees: the venom lands only if neither rebounding nor shield is left. So both defences cost the Serpent two whip balances, and the first strip gives no affliction. AntiSerpent touches the shield only after impatience has landed. The rebound hold counts Serpent as a physical class, but it only holds our attack. No rule raises the second layer while the first is still up.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:864-880",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1072-1088",
     "src_new/scripts/levi_ataxia/levi/ataxia/deffing/006_Rebound_Hold.lua:50-53",
     "kb/raw/abadmin/subterfuge_flay_1213.txt"
    ],
@@ -2450,7 +2440,7 @@
    "evidence": "In three logs the snap line was followed by hypochondria at a steady delay: Thato 6.0-7.0 s (7 of 7), Archaeon 9.0-10.1 s (4 of 4, after hypersomnia at 6.0 s), Seurimas 2.9, 3.1, 6.0 and 6.2 s (4 of 5; at the fifth it was already up). We read the snap line, but trigger 721 tests only the removed impSnap swap, so it does nothing.",
    "code": [
     "src_new/triggers/levi_ataxia/for_levi/leviticus/721_Got_snapped.lua:38-45",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:894-897",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1102-1105",
     "kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt:275-454",
     "kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:497-699"
    ],
@@ -2567,7 +2557,7 @@
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:25-84",
     "src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:19-25",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:944-949"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1152-1157"
    ],
    "action": "Track \"vinewreathed\" on us: gain by GMCP, end by \"The vines flailing about your form recede.\" While it is up, keep the hold. When it is down and both legs are damaged, stand when possible and parry the torso. Give the hold a time limit. Register or delete the bait. Run AFFLICTION SHOW VINEWREATHED: our capture of 2026-10-24 says 20 seconds; 13 seconds means that the change is live."
   },
@@ -2589,8 +2579,8 @@
    "evidence": "The game's records fit: DISTURB makes the clouds in one location, and FEEDBACK feeds the power of the spells into those clouds (kb/raw/abadmin/weatherweaving_disturb_2181.txt, weatherweaving_feedback_2184.txt). Shockwave needs 40 arcane power, Electrify costs 44. That a move resets the power is only the player's claim. Our one alarm for this burst tells us to shield and clears the queue, but its pattern is wider than one server row and is on the allowlist of tools/check_wrap.py, so it probably never fires.",
    "code": [
     "src_new/triggers/levi_ataxia/for_levi/leviticus/dangerous_things/007_Sylvan_Burst.lua:34-40",
-    "tools/check_wrap.py:104",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:944-949"
+    "tools/check_wrap.py:103",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1152-1157"
    ],
    "action": "Shorten the burst pattern to \"^Sweat breaking out on the forehead of (\\w+) is your only warning\" and take it off the allowlist. Remove the three \"cq all\", or send a real reaction after them. Capture the third-person lines of DISTURB, FEEDBACK and SHOCKWAVE. Ask a Sylvan in a spar what his arcane power does when the victim leaves the room, then add a warning to leave the clouds."
   },
@@ -2611,7 +2601,7 @@
    "claim": "A player says (#49) that targeted SWING QUARTERSTAFF \"allows sylvans to prone and break while keeping their 2 aff delivery\". dev (#49, rejected): \"I feel this would in practice just kill the softlock executes entirely. Maybe they're too good currently (I'm not honestly convinced of this, they're uniquely vulnerable due to the nature of propagation to some things other focus lock sequences aren't)\".",
    "evidence": "AntiSylvan only switches the heartseed mode on. No trigger or script in src_new has the word quarterstaff, so a staff swing that puts us down gives no warning. .claude/classes/sylvan.md calls the class bleed and affliction based with limbs \"enabled: false\" and does not name this route.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:944-949",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1152-1157",
     ".claude/classes/sylvan.md"
    ],
    "action": "Give AntiSylvan a lock watch: with two lock parts up (asthma, slickness, anorexia, impatience) and a leg near its break, use the class cure and leave the room before the prone, because the prone costs him no tempo. Capture the second-person line of SWING QUARTERSTAFF <target>. Write the route into .claude/classes/sylvan.md."
@@ -2635,7 +2625,7 @@
    "evidence": "001_Default_Curing_Prios.lua:451 sets horror to 9 at every count, with the comment that horror does not get worse per stack. The only escalation, Algedonic.AntiUnnamable, needs a limb that is ALREADY damaged, acts only at 4 and 5 stacks, and sends `curing prioaff horror4` / `horror5`, a form that its own comment calls unverified.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:451",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:952-965",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1160-1173",
     "kb/raw/abadmin/anathema_extinction_3064.txt",
     "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:115-125",
     "kb/raw/abadmin/anathema_catastrophe_3075.txt",
@@ -2715,7 +2705,7 @@
     "src_new/scripts/levi_ataxia/levi/levi_scripts/slc/002_slc_variables.lua:10",
     "src_new/scripts/levi_ataxia/levi/levi_scripts/slc/001_functions.lua:10",
     "src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/004_Defensive_Reactions.lua:45-63",
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:285-299",
+    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:283-296",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/318_Prompt_Trigger.lua:70",
     "src_new/scripts/levi_ataxia/levi/levi_scripts/defence/001_Pre_Apply.lua:25-66",
     "src_new/scripts/levi_ataxia/levi/levi_scripts/slc/002_slc_variables.lua:15"
@@ -2857,7 +2847,7 @@
    "claim": "A player says (#167, rejected): \"The aggressor has no idea whether the applied salve was a one second balance, or a four second balance, or if it was just an illusion to bait out a reaction.\" dev (#167, rejected): \"Any change here would need to be a very light touch\". The decision keeps the trick legal.",
    "evidence": "No script sends a decoy application. In src_new/scripts the only `apply` sends of our own are `apply mass to arms` and `apply mass to legs`, against Druid and Sylvan. The filed log shows that an off-balance application does not move the salve balance (4.18 s and 3.99 s, both counted from the first application). UNVERIFIED: whether each decoy uses a dose of the vial.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:288",
+    "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:285",
     "src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:41-43",
     "kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1372-1553"
    ],

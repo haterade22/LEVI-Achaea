@@ -277,12 +277,9 @@ function gotAff()
   --Druid Nonsense
   -- The two arm (and, below, leg) tests are bracketed: unbracketed, `and` bound tighter than
   -- `or`, so ANY damaged right arm or leg, against any class or denizen, ran these branches
-  -- (v4.7.451). Since 2026-10-23 EMBRACE needs no vines (kb/CONFLICTS.md #46).
-  elseif (aff == "damagedrightarm" or aff == "damagedleftarm") and not ataxia.afflictions.prone and ataxia_facingClass() == "Druid" then
-    send("cq all;goto 11090")
-    ataxia_boxEcho("EMBRACE DANGER NEED TO RUN", "goldenrod")
-    ataxia_boxEcho("EMBRACE DANGER NEED TO RUN", "goldenrod")
-
+  -- (v4.7.451). The arm branch is gone (v4.7.560): it sent `cq all;goto 11090` to leave the vines, and since
+  -- 2026-10-23 EMBRACE needs no vines (classlead #324). It also never ran: `goto` is an alias of the mapper and
+  -- send() does not run aliases, so all that it did was clear our queue. The limb count is in Algedonic.AntiDruid.
   elseif aff == "entangled" and ataxia_facingClass() == "Druid" then
     getdirectionn()
     send("apply mass to arms")
@@ -394,6 +391,9 @@ if base == "pyre" then
 end
 if DAMNATION_AFFS[base] and checkDamnationThreat then checkDamnationThreat() end
 
+-- The herb stacks (kelp, goldenseal, ...) first: every handler below reads them. They were counted last until v4.7.560,
+-- so on the event that made a stack of two, the handler still read one.
+Algedonic.Stack_My_Affs(true, base)
 	raiseEvent("aff gained", base)
   if zgui then zgui.showAffs() end
 
@@ -403,8 +403,6 @@ Algedonic.Prioritize()
 -- One hit can give asthma and then paralysis, one event each: the handler answered the asthma before
 -- it could see the paralysis. Paralysis takes the prioaff back here (v4.7.559, 001_Anti_Priorities).
 if ataxia_paralysisFirst then ataxia_paralysisFirst() end
--- Calculate Stacks (Kelp/Goldenseal/Bloodroot/etc)
-Algedonic.Stack_My_Affs(true, base)
 end
 
 function lostAff()
@@ -477,11 +475,11 @@ function lostAff()
 -- Same base-name rule as gotAff. Stack_My_Affs was also handed the gmcp TABLE rather than
 -- aff[1] -- a pre-existing bug that made the cure-stack count wrong for EVERY affliction.
 local cured = base or aff[1]:lower()
+Algedonic.Stack_My_Affs(false, cured) -- before the handlers, as in gotAff
 	raiseEvent("aff cured", cured)
   if zgui then zgui.showAffs() end
 Algedonic.RestoreSwaps(cured)
 Algedonic.Prioritize()
-Algedonic.Stack_My_Affs(false, cured)
 end
 
 registerAnonymousEventHandler("gmcp.Char.Afflictions.List", "afflictionList")

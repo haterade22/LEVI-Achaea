@@ -39,7 +39,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/175_Needle.lua',
     'levi_ataxia/for_levi/leviticus/176_Ruku.lua',
     'levi_ataxia/for_levi/leviticus/185_Dart.lua',
-    'levi_ataxia/for_levi/leviticus/193_ISAZ.lua',
     'levi_ataxia/for_levi/leviticus/223_Strip_Shield_Reb.lua',
     'levi_ataxia/for_levi/leviticus/224_Hammer_raze.lua',
     'levi_ataxia/for_levi/leviticus/269_LegSlash_Left.lua',

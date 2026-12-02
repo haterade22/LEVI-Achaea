@@ -348,7 +348,7 @@ function ataxia_defaultCuringPrios()
     ["damagedleftarm"] = 11,  -- Restoration.
     ["lethargy"] = 11,        -- Ginseng.
     ["haemophilia"] = 11,     -- Ginseng.
-    ["whisperingmadness"] = 11, -- Smoke.
+    ["whisperingmadness"] = 11, -- Eat lobelia (AFFLICTION SHOW). AntiOccultist raises it.
 
     -----------------------------------------------------------
     -- PRIORITY 12: Low priority

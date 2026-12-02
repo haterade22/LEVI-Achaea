@@ -53,8 +53,8 @@ tekura6.state = {
 tekura6.config = {
   breakThreshold = 100,
   debugEcho = true,
-  -- "surge" (45 kai, 3.2s eq) or "cripple" (41 kai, 4s eq, L1 breaks all). Costs from
-  -- ataxia_KAI_COST (monk/004); the surge was 31 here, the wiki says 45 (kb/CONFLICTS.md #9).
+  -- "surge" (31 kai, 3.2s eq) or "cripple" (41 kai, 4s eq, L1 breaks all). Costs from
+  -- ataxia_KAI_COST (monk/004); the wiki's 45 for the surge is old (kb/CONFLICTS.md, was #9).
   kaiMode = "surge",
 }
 
@@ -417,7 +417,7 @@ function tekura6.surgeHoldsTarget()
 end
 
 -- The dismount that opens a parry bypass on a mounted target, "kai <kaiMode> <target>;", or nil
--- when we cannot pay for it. monk/004 owns kai: surge 45, cripple 41 (Kaido.wiki:319, :297), and
+-- when we cannot pay for it. monk/004 owns kai: surge 31, cripple 41 (the game's own records), and
 -- an unknown kai is not enough -- a dismount the game refuses leaves the round's sweep aimed at a
 -- rider. The shortfall is echoed once, not on every press, until a dismount is affordable again.
 -- `confirmed` (tekura6.mountConfirmed) is what the caller does without it: no sweep, or a sweep.

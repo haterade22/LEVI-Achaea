@@ -107,23 +107,38 @@ end)
 describe("kai costs and the one-spender rule (monk/004)", function()
   local function kai(n) ataxia = { vitals = { kai = n }, settings = {} }; ataxiaTemp = { kaiAt = now } end
 
-  it("surge costs 45 (the wiki), not 31: unaffordable at 44, affordable at 45", function()
-    expect(ataxia_kaiCost("surge")).toBe(45)
-    expect(ataxia_kaiCost("SURGE")).toBe(45)
-    kai(44)
+  -- Each cost is read from the game's own record (kb/raw/abadmin, "Resource: N Kai energy"), not written twice here.
+  it("every kai cost equals the game's record", function()
+    local RECORDS = { surge = "kaido_surge_899", choke = "kaido_kaichoke_896", cripple = "kaido_kaicripple_897",
+      heal = "kaido_kaiheal_898", boost = "kaido_kaiboost_900", enfeeble = "kaido_enfeeble_901", deliverance = "kaido_deliverance_902" }
+    local n = 0
+    for ability, file in pairs(RECORDS) do
+      local f = assert(io.open("kb/raw/abadmin/" .. file .. ".txt", "r"), file)
+      local s = f:read("*a"); f:close()
+      expect(ability .. " " .. ataxia_kaiCost(ability)).toBe(ability .. " " .. tostring(s:match("(%d+) [Kk]ai energy")))
+      n = n + 1
+    end
+    for ability in pairs(ataxia_KAI_COST) do expect(RECORDS[ability] ~= nil).toBeTrue() end
+    expect(n).toBe(7)
+  end)
+
+  it("surge costs 31 (the game's record), not the wiki's 45: unaffordable at 30, affordable at 31", function()
+    expect(ataxia_kaiCost("surge")).toBe(31)
+    expect(ataxia_kaiCost("SURGE")).toBe(31)
+    kai(30)
     local ok, have, need = ataxia_kaiAfford("surge")
     expect(ok).toBeFalse()
-    expect(have).toBe(44)
-    expect(need).toBe(45)
-    kai(45)
+    expect(have).toBe(30)
+    expect(need).toBe(31)
+    kai(31)
     expect((ataxia_kaiAfford("surge"))).toBeTrue()
   end)
 
-  it("kai already spent in the round counts: boost (11) then surge at 55 is refused", function()
-    kai(55)
+  it("kai already spent in the round counts: boost (11) then surge at 41 is refused", function()
+    kai(41)
     local ok, have = ataxia_kaiAfford("surge", 11)
     expect(ok).toBeFalse()
-    expect(have).toBe(44)
+    expect(have).toBe(30)
     expect((ataxia_kaiAfford("surge", 10))).toBeTrue()
   end)
 

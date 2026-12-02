@@ -44,7 +44,7 @@ patterns:
   type: 1
 - pattern: ^You feel a deep, piercing agony, that radiates outward from the centre of your chest
   type: 1
-- pattern: ^You have been slain by
+- pattern: ^You have been slain by (\w+)
   type: 1
 ]]--
 

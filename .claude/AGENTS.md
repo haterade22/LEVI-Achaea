@@ -1569,3 +1569,34 @@ The class triggers named 6 of about 22 enemy attacks in the second fight of 2026
 and the two-attacker count all read that one list. **Rule:** after a fight log is filed, list the rows with an enemy name and "you" that no
 trigger matched, and add them, before you tune anything that reads the count. A row that names an attacker and proves no class goes
 into `determine_class/032_Someone_Hit_Us`.
+
+### The game's answer to our own command can rewrite the setting that says whose choice it was (v4.7.560)
+
+The Priest rule (`Algedonic.priestMana`) switches SSC to mana first and must switch back later, but only when the switch was ours.
+The first version asked `ataxia.settings.priohealth`: is the player's own choice health first? Our `curing priority mana` makes the
+game print "Curing will now prioritise mana over health.", and trigger 720 writes `priohealth = false` on that row. So a moment after
+our own switch, the setting said that the player wanted mana first, and the rule never switched back. The second version kept the
+owner in session state, and a restart of Mudlet in the fight still left the player on mana first for good, because the setting is saved.
+**Rule:** a setting that a game row writes cannot remember who asked. The handler of the row must know which answers are ours
+(`Algedonic.sipAnswer`), so that the setting holds the player's choice and nothing else. Play the answer row through the real trigger in the test.
+The third version kept the two apart, and then the player's own toggle (`hh`) was wrong: it flips the SAVED choice, which said "health" while the
+server was on mana, so the key for health sent mana again and saved it. **Rule:** when a setting and the state of the server can differ, find every
+reader of the setting, and let a toggle act on the state that the player sees. A command is done when the game answers it: a link that drops, and a
+queue that holds it for 6 s, both broke a fixed time window. A reviewer found this with 4,000 random runs against a small model of the server.
+
+### A rule in a class handler loses to the prompt heartbeat (v4.7.560)
+
+Two new rules put slickness (Magi) and diminished (Bard) into the one `prioaff` slot. Their tests called the handler and passed. In the whole
+path `ataxia_preLockEscalate` runs on the next prompt, sees asthma with slickness, and sends asthma 0 ms later and then every 1.5 s. A reviewer
+who ran `gotAff`, the prompt and the timers together found it. The same run showed that the herb stacks were counted after the handlers, so each
+"two or more" rule was one event late. **Rule:** a test of a curing reaction drives the game's event and some prompts, and then asks which
+affliction HOLDS the slot, not which one was sent. Run all short orders of the afflictions, not three chosen ones: the second version still let two
+hurt limbs (Druid) and whispering madness (Occultist) change places with anorexia on every affliction. "Who is on us" is not "who hit us last": the first Priest rule changed the sip order each
+second in a group fight.
+
+### `send()` does not run an alias (v4.7.560)
+
+`send("cq all;goto 11090")` was our answer to a Druid's EMBRACE until v4.7.560. `goto` is an alias of the mapper, and
+`send` writes to the game and does not look at aliases. So the only effect was `cq all`: it cleared our own attack. Nobody saw it,
+because a run that does not start looks like a run that was not needed. **Rule:** to walk, call `mmp.gotoRoom(num)`. To use an
+alias, call `expandAlias`. A reaction to a rare event needs a test that looks at its effect, not at its send.

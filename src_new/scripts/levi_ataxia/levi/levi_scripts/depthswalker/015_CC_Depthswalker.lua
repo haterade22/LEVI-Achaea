@@ -881,6 +881,24 @@ end
 --   2. Instill is madness or depression (use mode-specific logic)
 --------------------------------------------------------------------------------
 
+-- NEVER CURARE ON A BLADE WITH DEPRESSION OR MADNESS (v4.7.560). The game's INSTILL record (2384): "the curare
+-- venom and depression/madness instillations cannot exist upon the same weapon at once". The refusal: "The
+-- depression instillation cannot take hold of <scythe> while the venom curare remains upon the blade." All three
+-- mode branches below ended in curare, so the next round lost its instill. In the one log of a Depthswalker who
+-- plays this (EveP2TVe) both instills ride with euphorbia, gecko, kalmia and aconite, never with curare.
+-- The fallback is the first venom whose affliction is missing. With all of them up it is kalmia again.
+local BLADE_VENOMS = {
+    { "kalmia", "asthma" }, { "gecko", "slickness" }, { "slike", "anorexia" }, { "xentio", "clumsiness" },
+    { "vernalius", "weariness" }, { "eurypteria", "recklessness" }, { "euphorbia", "nausea" }, { "aconite", "stupidity" },
+}
+local function bladeVenom()
+    for _, v in ipairs(BLADE_VENOMS) do
+        if not depthswalker.hasAff(v[2]) then return v[1] end
+        vHas(v[1], v[2])
+    end
+    return "kalmia"
+end
+
 -- Special venom selection for madness/depression instills
 -- These instills are used when building toward capstone, so we want to stack
 -- afflictions that support the kill route
@@ -935,7 +953,7 @@ function depthswalker.selectVenomSpecial()
         vHas("gecko", "slickness")
         if not depthswalker.hasAff("anorexia") then return "slike" end
         vHas("slike", "anorexia")
-        return "curare"
+        return bladeVenom()
     end
 
     -- Madpression: sensitivity for masochism damage boost
@@ -944,13 +962,13 @@ function depthswalker.selectVenomSpecial()
         vHas("prefarar", "sensitivity")
         if not depthswalker.hasAff("asthma") then return "kalmia" end
         vHas("kalmia", "asthma")
-        return "curare"
+        return bladeVenom()
     end
 
     -- Dictate/Damage: asthma to block curing
     if not depthswalker.hasAff("asthma") then return "kalmia" end
     vHas("kalmia", "asthma")
-    return "curare"
+    return bladeVenom()
 end
 
 -- Secondary venom when paralysis already present (and not madness/depression instill)
@@ -1124,9 +1142,13 @@ function depthswalker.buildAttack()
     if depthswalker.needCull() then
         why.act = "cull"
         envenomList = { "curare" }
+        sel.instill = "degeneration" -- what this packet puts on the blade (below)
         atk = atk .. depthswalker.attuneCmd(sp)
             .. "intone tooros" .. sp
             .. "chrono assert" .. sp
+            -- The blade can still hold the depression or madness of the round before, and neither goes
+            -- with curare (BLADE_VENOMS above). Degeneration does.
+            .. "shadow instill scythe with degeneration" .. sp
             .. "shadow cull " .. target .. " curare" .. sp
             .. depthswalker.infoTail(sp)
         return atk

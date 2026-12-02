@@ -942,6 +942,7 @@ priority_cures:
   - blistered: "Nothing cures it (time). It limits your movement"
   - fulminated: "EAT GOLDENSEAL/PLUMBUM - while it is up, every successful FOCUS paralyses you"
   - asthma: "EAT KELP/AURUM - while it is up you cannot smoke, so slickness can only be eaten off"
+  - slickness: "EAT BLOODROOT before the kelp stack when two or more kelp afflictions are up: one herb opens the salves, and the asthma costs two or more. A Magi player names the other order as the mistake that their lock waits for (classlead #48). Algedonic.AntiMagi and the prompt heartbeat do this since v4.7.560. Before, it sent FOCUS while we were fulminated and slick, and that FOCUS paralyses us"
   - haemophilia: "EAT GINSENG - restore clotting"
   - sensitivity: "EAT KELP - reduce their damage"
   - calcified_torso: "APPLY RESTORATION to the body before it completes, or the torso takes extreme damage"

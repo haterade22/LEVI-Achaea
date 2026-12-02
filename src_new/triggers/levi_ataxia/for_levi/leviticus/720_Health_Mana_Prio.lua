@@ -35,12 +35,15 @@ patterns:
   type: 1
 ]]--
 
+-- The setting is the player's own choice, and it is saved. The answer to an order of ours for one fight is not that choice
+-- (Algedonic.sipMana, v4.7.560).
+local ours = Algedonic and Algedonic.sipAnswer and Algedonic.sipAnswer(matches[2])
 if matches[2] == "health" then
-	ataxia.settings.priohealth = true
+	if not ours then ataxia.settings.priohealth = true end
 	deleteLine()
 	ataxiaEcho("Will now prioritise <firebrick>health <NavajoWhite>over <LightSkyBlue>mana <NavajoWhite>for sipping.")
 else
-	ataxia.settings.priohealth = false
+	if not ours then ataxia.settings.priohealth = false end
 	deleteLine()
 	ataxiaEcho("Will now prioritise <LightSkyBlue>mana <NavajoWhite>over <firebrick>health <NavajoWhite>for sipping.")
 end

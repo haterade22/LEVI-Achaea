@@ -14,10 +14,6 @@ command: ''
 packageName: ''
 ]]--
 
-if ataxia.settings.priohealth then
-	ataxia.settings.priohealth = false
-	send("curing priority mana",false)
-else
-	ataxia.settings.priohealth = true
-	send("curing priority health",false)
-end
+-- Health or mana first for sipping. While a reaction of ours holds mana first (a Priest, mindravaged), this gives health
+-- back and keeps the saved choice (Algedonic.sipToggle, v4.7.560).
+Algedonic.sipToggle()

@@ -305,8 +305,10 @@ priority_cures:
   - anorexia: "Restore eating ability"
   - paralysis: "Restore tree usage"
   - dissonance: "Cure song afflictions"
+  - diminished: "EAT BELLWORT when it alone holds back our class cure: it stops the active cure of EVERY class (ABADMIN 3165)"
 
 dangerous_abilities:
+  - highsun_head_from_behind: "Gives diminished, after paralysis and generosity. 'Diminished prevents the use of any active cures while afflicted with it' (ABADMIN 3165): no FITNESS, SHRUGGING, BLOODBOIL"
   - finale_burst: "Crescendo -> finale high burst damage (cure crescendo with ash)"
   - refrains: "Affliction pressure delivered by blade moves"
   - bladedance: "Rapier limb prep toward sunrise/sunset"
@@ -316,6 +318,15 @@ avoid:
   - "Ignoring refrain afflictions"
   - "Letting lock afflictions stack"
   - "Letting all four limb groups get prepped (sunrise/sunset kill)"
+
+our_reaction: |  # v4.7.560. Not yet seen in a fight
+  ataxia_canActive() is false while we have diminished, for every class, so the lock-breaker sends no cure that the game
+  refuses and a shield does not wait for one. Algedonic.diminishedFirst: diminished is eaten first when it ALONE holds the class
+  cure, a lock grows, the kelp stack is two or more, we can eat and we are not paralysed. The prompt heartbeat asks the same
+  function, so it does not take the slot back for asthma. FINALE needs five stacks of crescendo (ABADMIN 3189): at four,
+  crescendo keeps the slot also while we are paralysed in a group fight. Two lock afflictions go before it, because FINALE only
+  hinders. No filed log shows a class cure under diminished: the
+  block rests on the record and on a player's report (classlead #46). One success line under it disproves the rule.
 
 recommended_strategy: |
   Cure crescendo (ash) before finale lands.

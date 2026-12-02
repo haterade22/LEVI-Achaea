@@ -21,10 +21,12 @@ function ataxia_needLockBreak()
 		return true
   elseif affed("asthma") and affed("anorexia") and (affed("slickness") or affed("bloodfire")) and affed("impatience") and gmcp.Char.Status.class == "Psion" then
 		return true
-	elseif affed("whisperingmadness") then
-  return true
-  	elseif affed("slime") then
-  return true
+	elseif affed("whisperingmadness") or affed("slime") then
+		-- FITNESS cures asthma and nothing else, and without asthma it still costs 2.8 s of balance ("You are already
+		-- quite fit.", kb/afflictions/class-cures.md). Until v4.7.560 whispering madness alone sent it.
+		local class = ataxiaTemp.class
+		if type(class) == "string" and ataxia_activeCureCommand(class) == "fitness" then return affed("asthma") and true or false end
+		return true
   else
 		return false
 	end
@@ -86,6 +88,7 @@ end
 
 -- Which affliction is blocking our class's active cure right now, or nil.
 function ataxia_activeCureBlocker()
+	if affed("diminished") then return "diminished" end
 	local mine = ataxia_activeCureBlockers()[ataxiaTemp.class]
 	if mine and affed(mine[1]) then return mine[1] end
 	return nil
@@ -366,9 +369,14 @@ function ataxia_activeCureBlockers()
 	return ACTIVE_CURE_BLOCKERS
 end
 
-function ataxia_canActive()
+-- `notDiminished` asks what would be true without diminished (Algedonic.diminishedFirst).
+function ataxia_canActive(notDiminished)
 	if ataxiaTemp.activeCureUsed then return false end
 	if type(ataxiaTemp.class) ~= "string" then return false end
+	-- DIMINISHED (a Bard's head highsun from behind) stops the class cure of EVERY class: "Diminished prevents the
+	-- use of any active cures while afflicted with it" (the game's record 3165; a player says the same in classlead
+	-- #46). No log shows a refusal yet. If a cure ever prints its success line while we have diminished, delete this.
+	if affed("diminished") and not notDiminished then return false end
 
 	local blockers = ataxia_activeCureBlockers()
 	if affed("brokenleftarm") and affed("brokenrightarm") and blockers[ataxiaTemp.class] and blockers[ataxiaTemp.class][1] ~= "weariness" then
@@ -769,7 +777,13 @@ function ataxia_preLockEscalate()
   -- the asthma and the slickness. Alone against one person this choice stands over paralysis, as it did.
   local prio = ataxia_prioAff or function(aff) send("curing prioaff " .. aff) end
   local esc = ataxia_lockEscapes()
-  if affed("anorexia") and (esc.smoke or esc.focus) then
+  -- The class handler can know better what to cure first (Algedonic.preLockPick). This runs on every prompt, so without
+  -- the question its asthma replaced the handler's choice in the same second (v4.7.560). A pick that is eaten must test
+  -- for anorexia itself; a Druid's limb is a salve and goes before it.
+  local pick = Algedonic and Algedonic.preLockPick and Algedonic.preLockPick() or nil
+  if pick then
+    prio(pick, true)
+  elseif affed("anorexia") and (esc.smoke or esc.focus) then
     prio("anorexia")
   elseif affed("asthma") then
     prio("asthma")

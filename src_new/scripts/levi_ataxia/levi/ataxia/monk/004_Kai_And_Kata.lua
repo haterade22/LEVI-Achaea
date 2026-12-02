@@ -18,8 +18,8 @@ packageName: ''
 --[[
   KAI AND KATA -- the monk state every offense shares.
 
-  One place for facts that were scattered literals, one of them wrong (Kai Surge, 31 in the code,
-  45 on the wiki: kb/CONFLICTS.md #9):
+  One place for facts that were scattered literals (Kai Surge: 31 in the code, 45 on the wiki, and the
+  game's own record says 31: kb/CONFLICTS.md, Resolved, was #9):
     * what a kai ability costs, and whether this round can pay for it   ataxia_kaiCost / ataxia_kaiAfford
     * how much kai we have, and whether we know at all                   ataxia_kai
     * when a Shikudo form should be left, and its `skata` override       ataxia_KATA / ataxia_kataShouldLeave
@@ -49,14 +49,16 @@ packageName: ''
 --   boost    11   K:12% -> K:1% around one boost              (LcJC-rJ5:546-575)
 --   cripple  41   K:100% -> K:59%                             (LcJC-rJ5:2700-2728)
 --   choke    10   K:95% -> 85% -> 75% -> 65%, three chokes     (FceAmb0o:6386-6447)
--- Surge is unmeasured: no log has one. 45 errs the safe way -- a skipped surge only waits, while
--- a refused one wastes the round it was meant to open.
+-- Surge: the wiki says 45, and the game's own record says "Resource: 31 Kai energy"
+-- (kb/raw/abadmin/kaido_surge_899.txt). A player's report says 31 too (classlead #347). The other
+-- six costs here equal their records, so the wiki is old for this one. 31 since v4.7.560. No log has
+-- a surge yet (kb/CONFLICTS.md, Resolved, was #9).
 ataxia_KAI_COST = {
   boost       = 11, -- Kaido.wiki:341
   choke       = 10, -- Kaido.wiki:286 (and 50 mana); free against a denizen, :289
   heal        = 21, -- Kaido.wiki:308
   cripple     = 41, -- Kaido.wiki:297
-  surge       = 45, -- Kaido.wiki:319 (the code said 31: kb/CONFLICTS.md #9)
+  surge       = 31, -- abadmin/kaido_surge_899.txt (the wiki's 45 is old)
   enfeeble    = 61, -- Kaido.wiki:352
   deliverance = 81, -- Kaido.wiki:363
 }
@@ -104,8 +106,8 @@ end
 --   ok    have >= need. A free ability (need 0) is always ok. Otherwise UNKNOWN kai is never ok:
 --         a refused surge wastes its round, a skipped one only waits.
 -- `spent` is kai already committed by earlier commands in the SAME queued round. The round is
--- built from one prompt's reading and fires all at once, so boost (11) then surge (45) needs 56,
--- not 45 (the one-spender rule, v4.7.193).
+-- built from one prompt's reading and fires all at once, so boost (11) then surge (31) needs 42,
+-- not 31 (the one-spender rule, v4.7.193).
 function ataxia_kaiAfford(ability, spent, tgt)
   local need = ataxia_kaiCost(ability, tgt)
   local kai = ataxia_kai()

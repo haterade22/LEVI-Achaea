@@ -537,15 +537,15 @@ groups:
       \ = {\n    [\"kelp\"] = {\"asthma\", \"clumsiness\", \"sensitivity\", \"weariness\"\
       , \"healthleech\", \"parasite\", \"rebbies\"},\n    [\"lobelia\"] = {\"agoraphobia\"\
       , \"guilt\", \"spiritburn\", \"tenderskin\", \"claustrophobia\", \"loneliness\"\
-      , \"masochism\", \"recklessness\", \"vertigo\", \"hypochondria\"},\n    [\"ash\"\
-      ] = {\"confusion\", \"dementia\", \"hallucinations\", \"hypersomnia\", \"paranoia\"\
+      , \"masochism\", \"recklessness\", \"vertigo\", \"hypochondria\", \"whisperingmadness\", \"fratricide\", \"horror\"},\n    [\"ash\"\
+      ] = {\"confusion\", \"dementia\", \"hallucinations\", \"hypersomnia\", \"paranoia\", \"crescendo\"\
       },\n    [\"bellwort\"] = {\"retribution\",\"timeloop\", \"peace\",\"justice\"\
-      ,\"lovers\",\"generosity\",\"dminished\"},\n    [\"goldenseal\"] = {\"dizziness\"\
+      ,\"lovers\",\"generosity\",\"diminished\",\"pacified\",\"indifference\",\"pyre\",\"stridulating\"},\n    [\"goldenseal\"] = {\"dizziness\"\
       , \"epilepsy\", \"impatience\", \"shyness\", \"stupidity\", \"depression\",\
-      \ \"shadowmadness\", \"mycalium\", \"sandfever\", \"horror\", \"fulminated\"\
+      \ \"shadowmadness\", \"mycalium\", \"sandfever\", \"unweavingmind\", \"dissonance\", \"fulminated\"\
       },\n    [\"bloodroot\"] = {\"paralysis\", \"slickness\", \"pyramides\"},\n \
       \   [\"ginseng\"] = {\"addiction\", \"darkshade\", \"haemophilia\", \"lethargy\"\
-      , \"nausea\", \"scytherus\", \"flushings\"},\n    [\"pear\"] = {\"pressure\"\
+      , \"nausea\", \"scytherus\", \"flushings\", \"unweavingbody\"},\n    [\"pear\"] = {\"pressure\"\
       },\n}\n\nAlgedonic.mystack = Algedonic.mystack or {\n    [\"kelp\"] = 0,\n\
       \    [\"lobelia\"] = 0,\n    [\"ash\"] = 0,\n    [\"bellwort\"] = 0,\n    [\"\
       goldenseal\"] = 0,\n    [\"bloodroot\"] = 0,\n    [\"ginseng\"] = 0,\n}\n\n\
@@ -705,7 +705,7 @@ groups:
       - name: Limb
         directory: levi_ataxia/levi/levi_scripts/limb
   script: "ataxia = ataxia or {}\nataxiaTables = ataxiaTables or {}\nataxiaTemp = ataxiaTemp or {}\nataxiaTemp.addedHerbID\
-    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.559\"\t\t\t\t\t\t--last was 4.3\n\
+    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.560\"\t\t\t\t\t\t--last was 4.3\n\
     muteList = muteList or {}\n\nataxiaTables.limbData = ataxiaTables.limbData or {}\nataxiaTables.limbTimers = ataxiaTables.limbTimers or {}\nataxiaTables.fractureTimers = ataxiaTables.fractureTimers\
     \ or {}\n\nataxia.defences = ataxia.defences or {}\nataxia.afflictions = ataxia.afflictions or\
     \ {}\nataxia.vitals = ataxia.vitals or {}\n\nataxia.bals = ataxia.bals or {}\nataxia.bals.get = {\"bal\", \"eq\"}\nataxia.bals.used = ataxia.bals.used or\

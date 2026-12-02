@@ -46,7 +46,7 @@ local PATTERNS = TL.patterns(TRIG)
 local function line(text)
   if not TL.anyMatches(PATTERNS, text) then error("no pattern takes this line: " .. text, 2) end
   -- The capture each pattern takes: the phylactery line's name comes after its first words.
-  matches = { text, text:match("bone phylactery, (%w+) raises") or text:match("^(%w+) ") }
+  matches = { text, text:match("bone phylactery, (%w+) raises") or text:match("slain by (%w+)") or text:match("^(%w+) ") }
   body()
   return true
 end
@@ -144,7 +144,8 @@ describe("the Depthswalker watch", function()
     expect(dwWatch.promptLabel()).toBe("SHADOW(Akri)")
   end)
 
-  it("a shadow leaves the prompt after its hold, and our death clears it", function()
+  -- v4.7.560 (classleads #197, #242): a phylactery keeps a shadow until its owner spends or releases it.
+  it("after its hold a shadow shows only while the holder is here or is our target", function()
     fresh()
     line(STRIKE)
     line(SHADOW)
@@ -152,8 +153,31 @@ describe("the Depthswalker watch", function()
     expect(dwWatch.promptLabel()).toBe("SHADOW(Kutcher)")
     now = now + 2
     expect(dwWatch.promptLabel()).toBeNil()
+    now = now + 3600
+    ataxia.playersHere = { "Ada", "Kutcher" }
+    expect(dwWatch.promptLabel()).toBe("SHADOW(Kutcher)")
+    ataxia.playersHere = { "Ada" }
+    expect(dwWatch.promptLabel()).toBeNil()
+    target = "kutcher"
+    expect(dwWatch.promptLabel()).toBe("SHADOW(Kutcher)")
+    target = nil
+  end)
+
+  it("our death keeps the holders, and a killer who just reaped us becomes one", function()
+    fresh()
     line(STRIKE)
     line(SHADOW)
+    now = now + 5
+    line(AKRI_STRIKE)
+    line(SLAIN)
+    expect(dwWatch.promptLabel()).toBe("SHADOW(Akri,Kutcher)")
+    fresh()
+    line(STRIKE)
+    now = now + 5
+    line(SLAIN) -- Akri killed us with something else
+    expect(dwWatch.promptLabel()).toBeNil()
+    fresh()
+    line(STRIKE) -- Kutcher's strike and Akri's kill in one packet: neither took it by the rule
     line(SLAIN)
     expect(dwWatch.promptLabel()).toBeNil()
   end)

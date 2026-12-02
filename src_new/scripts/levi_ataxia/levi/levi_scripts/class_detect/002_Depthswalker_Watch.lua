@@ -31,7 +31,12 @@ packageName: ''
 
 dwWatch = dwWatch or {}
 
--- Seconds a taken shadow stays on the prompt. A guess: no log shows how long a phylactery keeps one.
+-- A TAKEN SHADOW HAS NO END THAT WE KNOW (v4.7.560). The phylactery keeps "the shadows of those they vanquish in battle"
+-- until its owner releases one (record 2383), a player names a kill "sometime in the past" as enough (classlead #242),
+-- and a true death to a reap or a cull gives them the shadow too (#197, live: "only harvest a shadow on a truedeath, not
+-- starburst"). Until v4.7.560 we forgot a holder after 60 s and at our own death, which is when they take one.
+-- So a holder stays until their phylactery strike lands on us. They are on the prompt for HOLD seconds, and after that only
+-- while they are here or are our target.
 local HOLD = 60
 -- Seconds before the same attune gets a new box.
 local REPEAT = 30
@@ -71,10 +76,22 @@ function dwWatch.onLine(text, name)
     -- The strike landed on us and we still read this line: that holder has spent our shadow.
     if st.spender and now - st.spendAt <= PACKET then st.holders[st.spender] = nil end
   elseif text:find("You have been slain", 1, true) then
-    ataxiaTemp.dwWatch = nil
+    -- `name` is who killed us. Their scythe strike in the same packet took our shadow.
+    if st.striker and name == st.striker and now - st.strikeAt <= PACKET then st.holders[name] = now end
+    st.holders["?"], st.attuned, st.striker, st.spender = nil, {}, nil, nil
   else
     st.striker, st.strikeAt = name, now
   end
+end
+
+local function near(who)
+  if type(target) == "string" and target:lower() == who:lower() then return true end
+  local here = ataxia and ataxia.playersHere
+  if type(here) ~= "table" then return false end
+  for _, p in pairs(here) do
+    if type(p) == "string" and p:lower() == who:lower() then return true end
+  end
+  return false
 end
 
 -- "SHADOW(Akri,Kutcher)", with " 38%" under LOW, or nil with no shadow held.
@@ -83,11 +100,7 @@ function dwWatch.promptLabel()
   if not st then return nil end
   local now, names = getEpoch(), {}
   for who, at in pairs(st.holders) do
-    if now - at >= HOLD then
-      st.holders[who] = nil
-    else
-      names[#names + 1] = who
-    end
+    if now - at < HOLD or near(who) then names[#names + 1] = who end
   end
   if #names == 0 then return nil end
   table.sort(names)

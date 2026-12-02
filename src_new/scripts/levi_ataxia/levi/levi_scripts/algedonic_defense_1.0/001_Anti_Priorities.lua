@@ -116,10 +116,19 @@ local function prioGroupFight()
   return (ataxiaDanger and ataxiaDanger.groupFight and ataxiaDanger.groupFight()) and true or false
 end
 
+-- A stack that is one step from its finisher keeps the slot also while we are paralysed: FINALE needs five crescendos
+-- (record 3189), and DECONSTRUCT kills with two unweavings at three each (record 2705). They are eaten cures, and
+-- Algedonic.whatcures names them since v4.7.560; before that they kept the slot because the table missed them.
+local FINISHER_STACKS = { crescendo = 4, unweavingmind = 2, unweavingbody = 2 }
+local function prioNearFinisher(aff)
+  local at = FINISHER_STACKS[aff]
+  return at ~= nil and (tonumber(ataxia.afflictions[aff]) or 0) >= at
+end
+
 -- Does paralysis go before this reaction, now?
 local function prioParalysisWins(aff, yields)
   local a = ataxia.afflictions
-  if aff == "paralysis" or not a.paralysis or a.aeon then return false end
+  if aff == "paralysis" or not a.paralysis or a.aeon or prioNearFinisher(aff) then return false end
   return (yields or prioGroupFight()) and prioEaten(aff)
 end
 
@@ -127,6 +136,14 @@ local function prioSend(aff, yields)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.prioSlot = { aff = aff, yields = yields and true or false, pendingUntil = getEpoch() + 0.5 }
   send("curing prioaff " .. aff)
+end
+
+-- Does the prompt heartbeat (ataxia_preLockEscalate) ask for anorexia now? We cannot eat then, and a second of the three
+-- lock afflictions is up. A handler that sends its own choice here takes the slot, the heartbeat takes it back on the
+-- next prompt, and the two change it for as long as the fight lasts (v4.7.560).
+local function heartbeatHolds()
+  local a = ataxia.afflictions
+  return (a.anorexia and (a.asthma or a.slickness or a.bloodfire) and ataxia_needLockBreak and not ataxia_needLockBreak()) and true or false
 end
 
 -- The affliction that holds the slot, or nil.
@@ -150,7 +167,7 @@ function ataxia_paralysisFirst()
   if s and s.aff == "paralysis" then return false end
   -- A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have it: it uses another
   -- balance, and the set itself eats for paralysis then.
-  if s and a[s.aff] and not prioEaten(s.aff) then return false end
+  if s and a[s.aff] and (not prioEaten(s.aff) or prioNearFinisher(s.aff)) then return false end
   local group = prioGroupFight()
   if not group and not (s and s.yields and prioEaten(s.aff)) then return false end
   prioSend("paralysis", false)
@@ -174,6 +191,120 @@ function ataxia_onPrioSlot(aff, on)
   elseif s and s.aff == aff then
     ataxiaTemp.prioSlot = nil
   end
+end
+
+-- ============================================================================
+-- MANA FIRST FOR A WHILE: the one door for a sip order that is ours (v4.7.560)
+-- ============================================================================
+--
+-- `ataxia.settings.priohealth` is the PLAYER's choice (the toggle alias), and it is saved. The game answers every order
+-- with "Curing will now prioritise mana over health.", and trigger 720 writes that into the setting. So our own order for
+-- a fight would become the player's saved choice, and nothing would put health back. Here:
+--   * each reason (an angel's sap, mindravaged) turns on and off by itself, and an order goes out only when the first one
+--     starts and the last one ends;
+--   * the answer to our own order does not touch the setting (Algedonic.sipAnswer, called by trigger 720);
+--   * a player who sips mana first by choice gets no order;
+--   * `sipOurs` = the server has mana first because of us. It is saved on purpose: the server keeps the order over a
+--     restart of Mudlet, and ataxiaTemp does not;
+--   * `hh` while it is ours means "give me health back" (Algedonic.sipToggle): no order of ours for 60 s after it;
+--   * an order without an answer goes out again (Algedonic.sipCheck): the link can drop with the order on its way.
+local SIP_ANSWER, SIP_TRIES, SIP_REFUSED = 10, 3, 60
+
+local function sipState()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.sip = ataxiaTemp.sip or { reasons = {}, asked = {} }
+  return ataxiaTemp.sip
+end
+
+local function sipOrder(first, again)
+  local s = sipState()
+  if not again then
+    if not s.open and s.askedAt and getEpoch() - s.askedAt > SIP_ANSWER then s.asked = {} end
+    s.open, s.tries = first, 0
+  end
+  s.tries = s.tries + 1
+  s.asked[first], s.askedAt = (s.asked[first] or 0) + 1, getEpoch()
+  if not again then s.need = s.asked[first] end -- so many rows until this order is answered; one sent again adds none
+  ataxia_sendCuringPriority("curing priority " .. first, false)
+end
+
+function Algedonic.sipMana(reason, on)
+  local s = sipState()
+  local was = next(s.reasons) ~= nil
+  s.reasons[reason] = on and true or nil
+  local is = next(s.reasons) ~= nil
+  local set = ataxia.settings
+  if was == is or not set then return false end
+  if is then
+    if set.priohealth == false or getEpoch() < (s.refusedUntil or 0) then return false end
+    set.sipOurs = true
+    sipOrder("mana")
+    return true
+  end
+  if not set.sipOurs then return false end
+  set.sipOurs = nil
+  if set.priohealth == false then return false end
+  sipOrder("health")
+  return true
+end
+
+-- The player's own switch (alias `hh`). It goes through the same queue as our orders, so that it cannot pass one.
+function Algedonic.sipToggle()
+  local set, s = ataxia.settings, sipState()
+  if set.sipOurs then
+    set.sipOurs, set.priohealth = nil, true
+    s.refusedUntil = getEpoch() + SIP_REFUSED
+    sipOrder("health")
+    return "health"
+  end
+  set.priohealth = not set.priohealth
+  local first = set.priohealth and "health" or "mana"
+  sipOrder(first)
+  return first
+end
+
+-- The game did not answer our last order: send it again, three times in all. An order that still waits in the queue of
+-- ataxia_sendCuringPriority was not sent yet, so its 10 s start when it leaves the queue.
+function Algedonic.sipCheck()
+  local s = ataxiaTemp and ataxiaTemp.sip
+  if not s or not s.open then return false end
+  for _, e in ipairs(ataxia and ataxia.prioThrottle and ataxia.prioThrottle.commands or {}) do
+    if e.cmd == "curing priority " .. s.open then
+      s.askedAt = getEpoch()
+      return false
+    end
+  end
+  if getEpoch() - s.askedAt <= SIP_ANSWER then return false end
+  if s.tries >= SIP_TRIES then
+    s.open = nil
+    return false
+  end
+  sipOrder(s.open, true)
+  return true
+end
+
+-- Is this row of the game the answer to an order of ours? Then it is not the player's choice. An order can wait long in
+-- the queue, so the rows stay ours while one is open (sipCheck ends that), and 10 s more.
+function Algedonic.sipAnswer(first)
+  local s = ataxiaTemp and ataxiaTemp.sip
+  if not s or (s.asked[first] or 0) < 1 then return false end
+  if not s.open and getEpoch() - s.askedAt > SIP_ANSWER then return false end
+  s.asked[first] = s.asked[first] - 1
+  if s.open == first then
+    s.need = s.need - 1
+    if s.need <= 0 then s.open = nil end
+  end
+  return true
+end
+
+-- After a restart in a fight: our order is still on the server, and no reason is left that will end it.
+function Algedonic.sipPutBack()
+  local set = ataxia and ataxia.settings
+  if not set or not set.sipOurs or (ataxiaTemp and ataxiaTemp.sip) then return false end
+  set.sipOurs = nil
+  if set.priohealth == false then return false end
+  sipOrder("health")
+  return true
 end
 
 -- ============================================================================
@@ -296,9 +427,7 @@ function Algedonic.ApplySwaps(aff)
 
   -- ravaged: swap sipping priority on mindravaged
   if ps.ravaged and ps.ravaged.active and aff == "mindravaged" then
-    if ataxia.settings.priohealth then
-      ataxia_sendCuringPriority("curing priority mana", false)
-    end
+    Algedonic.sipMana("mindravaged", true)
   end
 
   -- paraAst: prio paralysis when asthma blocks smoking
@@ -409,9 +538,7 @@ function Algedonic.RestoreSwaps(aff)
   end
 
   -- ravaged restore
-  if ps.ravaged and ps.ravaged.active and aff == "mindravaged" then
-    ataxia_sendCuringPriority("curing priority health", false)
-  end
+  if aff == "mindravaged" then Algedonic.sipMana("mindravaged", false) end
 
   -- paraAst restore
   if ps.paraAst and ps.paraAst.active and (aff == "paralysis" or aff == "asthma") then
@@ -529,10 +656,35 @@ function Algedonic.AntiApostate()
 
 end
 function Algedonic.AntiBard()
+      if Algedonic.diminishedFirst() then
+        ataxia_prioAff("diminished", true)
+        return
+      end
       -- (x or 0) for the same reason as AntiAlchemist: an absent crescendo threw here.
-      if (ataxia.afflictions.crescendo or 0) >= 4 then
+      -- Two lock afflictions go first: FINALE at five crescendos is a hindrance, not a kill (record 3189).
+      if (ataxia.afflictions.crescendo or 0) >= 4 and #ataxia_lockComponents() < 2 then
       ataxia_prioAff("crescendo")
       end
+end
+
+-- DIMINISHED FIRST, when it alone holds back our class cure and a lock grows on a kelp stack: one bellwort then frees
+-- FITNESS, SHRUGGING or BLOODBOIL, and to dig for the asthma costs two or more herbs. Not on a seat that has no class
+-- cure, or whose cure is used or blocked by something else. With anorexia up we cannot eat it, and with a kelp stack of
+-- one the kelp is the same price.
+function Algedonic.diminishedFirst()
+  local a = ataxia.afflictions
+  if a.diminished and not a.anorexia and not a.paralysis and Algedonic.stackOf("kelp") >= 2 and ataxia_canActive(true)
+     and (ataxia_needLockBreak() or ataxia_needPreLockCure()) then
+    return "diminished"
+  end
+end
+
+-- What the handler of this class wants to cure first when two of the three lock afflictions are up, or nil. The prompt
+-- heartbeat (ataxia_preLockEscalate) asks, so that its own choice, asthma, does not take the slot back.
+Algedonic._preLock = { Bard = "diminishedFirst", Magi = "slicknessFirst", Druid = "embraceFirst", Occultist = "occultistFirst" }
+function Algedonic.preLockPick()
+  local f = Algedonic._preLock[ataxia_facingClass() or ""]
+  return f and Algedonic[f]() or nil
 end
 
 
@@ -540,8 +692,52 @@ function Algedonic.Blademaster()
   ataxia_tryVultureTalon()
 end
 
+-- EMBRACE (v4.7.560). The kill needs "both arms and both legs at least damaged to the point of needing the
+-- restoration salve" (record 2162), and since 2026-10-23 it works in any room (classlead #324). So one healthy limb
+-- stops it. Restoration heals one limb in 4 s: from two such limbs on, a limb goes before every other salve. A leg
+-- comes first, because a leg is also the way out (tumble, stand). At three a box names the last limb.
+-- `broken` is level 1 (mending heals it) and does not count.
+Algedonic.DRUID_LIMBS = { "leftleg", "rightleg", "leftarm", "rightarm" }
+local function druidLimbs()
+  local a, hurt, last = ataxia.afflictions, {}, nil
+  for _, limb in ipairs(Algedonic.DRUID_LIMBS) do
+    local aff = (a["mangled" .. limb] and "mangled" .. limb) or (a["damaged" .. limb] and "damaged" .. limb)
+    if aff then hurt[#hurt + 1] = aff else last = limb end
+  end
+  -- Keep the limb that holds the slot: to change it each time would restart the choice, not the salve.
+  local slot = ataxia_prioSlot()
+  return hurt, last, slot and table.contains(hurt, slot) and slot or hurt[1]
+end
+
+-- At three limbs one hit is left to EMBRACE, so the limb goes before two lock afflictions also (the heartbeat asks this).
+-- While we are slick no salve works.
+function Algedonic.embraceFirst()
+  local hurt, _, limb = druidLimbs()
+  if #hurt >= 3 and not ataxia.afflictions.slickness then return limb end
+end
+
 function Algedonic.AntiDruid()
-    --Your conditions here
+  local a = ataxia.afflictions
+  local hurt, last, limb = druidLimbs()
+  if #hurt < 2 then return end
+  -- Slick: slickness goes first. With asthma up too, or with anorexia and one more, the pre-lock rule owns the slot.
+  local slot = ataxia_prioSlot()
+  if a.slickness then
+    if not a.asthma and not a.paralysis and not heartbeatHolds() and slot ~= "slickness" then ataxia_prioAff("slickness", true) end
+  elseif slot ~= limb and (#hurt >= 3 or not heartbeatHolds()) then
+    ataxia_prioAff(limb)
+  end
+  if #hurt < 3 then return end
+  ataxiaTemp = ataxiaTemp or {}
+  local key = #hurt .. (last or "")
+  local box = ataxiaTemp.druidBox
+  if box and box.key == key and getEpoch() - box.at < 4 then return end
+  ataxiaTemp.druidBox = { key = key, at = getEpoch() }
+  if last then
+    ataxia_boxEcho("EMBRACE: ONLY YOUR " .. last:gsub("^(%a+)(%a%a%a)$", "%1 %2"):upper() .. " IS LEFT - LEAVE", "white:a_darkred")
+  else
+    ataxia_boxEcho("EMBRACE NOW: ALL FOUR LIMBS - LEAVE", "white:red")
+  end
 end
 function Algedonic.AntiDepthswalker()
 
@@ -567,13 +763,25 @@ function Algedonic.AntiInfernal()
     end
 end
 
+-- SLICKNESS BEFORE THE KELP STACK (v4.7.560). A Magi player names the mistake that the lock waits for: a victim who
+-- "eats kelp instead of bloodroot when deeply kelp-stacked and slick" (classlead #48). One bloodroot opens the salve
+-- again, and with two kelp afflictions the asthma needs two herbs. The first branch here sent FOCUS while we were
+-- fulminated and slick: "Successful attempts to focus your mind to cure an affliction will cause you to be struck
+-- down with paralysis" (AFFLICTION SHOW fulminated), so it gave the Magi the third piece of the focus lock. FOCUS
+-- stays in the branch where we are paralysed already.
+function Algedonic.slicknessFirst()
+  local a = ataxia.afflictions
+  if a.slickness and not a.paralysis and not a.anorexia and Algedonic.stackOf("kelp") >= 2 then return "slickness" end
+end
+
 function Algedonic.AntiMagi()
-  if ataxia.afflictions.fulminated and ataxia.afflictions.slickness and not ataxia.afflictions.anorexia then
-    send("focus")
-  elseif ataxia.afflictions.fulminated and not ataxia.afflictions.paralysis and not ataxia.afflictions.asthma then
-    ataxia_prioAff("fulminated", true)
+  if Algedonic.slicknessFirst() then
+    ataxia_prioAff("slickness", true)
   elseif ataxia.afflictions.fulminated and ataxia.afflictions.paralysis and Algedonic.stackOf("goldenseal") >= 1 then
     send("focus")
+  elseif heartbeatHolds() then -- the slot is for anorexia: nothing below can be eaten
+  elseif ataxia.afflictions.fulminated and not ataxia.afflictions.paralysis and not ataxia.afflictions.asthma then
+    ataxia_prioAff("fulminated", true)
   elseif ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
     ataxia_prioAff("asthma", true)
   elseif not ataxia.afflictions.asthma and not ataxia.afflictions.paralysis and ataxia.afflictions.healthleech then
@@ -964,7 +1172,102 @@ if ataxia.afflictions.damagedleftleg or ataxia.afflictions.damagedrightleg or at
   end
 end
 
+-- ============================================================================
+-- ABSOLVE: the Priest kills on MANA (v4.7.560)
+-- ============================================================================
+--
+-- "Be warned though, your enemy must be on less than half of his maximum mana" (record 1039) is the ONE condition, and
+-- the developers want it so: "absolve should be a mana based instakill" (classlead #147). Until v4.7.560 our mana went
+-- first only after a sap WITH inquisition ("no INQ = no kill threat"). Inquisition only makes the sap larger (1030).
+-- Players give the route as: break both legs, sap into absolve (#252), and a victim who cures well ends on 52 to 58%
+-- mana after two saps and a wrath. So the mana sip must start before 50% is near.
+--
+-- A PRIEST IS ON US for 20 s after a sap, after a moment in which a Priest is among those who hit us (classDetect), or
+-- in which our target is a Priest in this room. Not "whoever hit us last": in a group fight that changes every second.
+--   on   mana 65% or less, and health 35% or more;
+--        mana 75% or less, or a sap in the last 10 s with mana 90% or less, or inquisition; and health 60% or more.
+--   off  no Priest on us; health under 30% (under 50% while mana is above 65%); or mana 90% or more with no sap in 10 s
+--        and no inquisition.
+-- The order is only an order: health is still sipped when mana is above its threshold. The numbers are our choice, not
+-- the game's: no fight with a Priest is filed yet.
+local PRIEST_HOLD = 20
+
+local function vitalPct(cur, max)
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  local c, m = tonumber(v and v[cur]), tonumber(v and v[max])
+  if not c or not m or m <= 0 then return nil end
+  return c / m * 100
+end
+
+local function priestHere()
+  local cd = classDetect and classDetect.state
+  for _, hit in pairs(cd and cd.hits or {}) do
+    if hit.class == "Priest" then return true end
+  end
+  if type(target) ~= "string" or not ataxia_targetClass or ataxia_targetClass() ~= "priest" then return false end
+  for _, p in pairs(type(ataxia.playersHere) == "table" and ataxia.playersHere or {}) do
+    if type(p) == "string" and p:lower() == target:lower() then return true end
+  end
+  return false
+end
+
+function Algedonic.priestMana()
+  if not (ataxia and ataxia.afflictions) then return false end -- before login
+  ataxiaTemp = ataxiaTemp or {}
+  local st, now = ataxiaTemp.priestMana, getEpoch()
+  if priestHere() then
+    st = st or {}
+    ataxiaTemp.priestMana, st.seenAt = st, now
+  end
+  if not st or not st.seenAt then return false end
+  local mana, hp = vitalPct("mp", "maxmp"), vitalPct("hp", "maxhp")
+  if not mana or not hp then return false end
+  local onUs = now - st.seenAt <= PRIEST_HOLD
+  local sapped = st.sapAt and now - st.sapAt <= 10
+  local inq = ataxia.afflictions.inquisition and true or false
+  local urgent = mana <= 65
+  local want = st.on or false
+  if not onUs or hp < (urgent and 30 or 50) or (mana >= 90 and not sapped and not inq) then
+    want = false
+  elseif hp >= 35 and urgent or hp >= 60 and (mana <= 75 or inq or (sapped and mana <= 90)) then
+    want = true
+  end
+  if want ~= (st.on or false) then
+    st.on = want
+    if Algedonic.sipMana("priest", want) then
+      Algedonic.Echo(want and "<cyan>PRIEST - MANA FIRST<white> (ABSOLVE kills under 50% mana)" or "<cyan>PRIEST - HEALTH FIRST again<white>")
+    end
+  end
+  -- The box: once at 60%, once under 50% and then every 8 s. Mana back over 65% (55%) arms it again.
+  local level = mana < 50 and 2 or mana <= 60 and 1 or 0
+  if mana >= 65 then st.box = 0 elseif mana >= 55 and st.box == 2 then st.box = 1 end
+  if onUs and (level > (st.box or 0) or (level == 2 and now - (st.boxAt or 0) >= 8)) then
+    st.box, st.boxAt = level, now
+    ataxia_boxEcho(level == 2 and "ABSOLVE RANGE: MANA " .. math.floor(mana) .. "% - LEAVE"
+      or "MANA " .. math.floor(mana) .. "% - ABSOLVE KILLS UNDER 50", level == 2 and "white:red" or "white:a_darkred")
+  end
+  return want
+end
+
+-- The angel's sap on us (trigger 768, "casts a piercing glance at you"). Only a Priest has the angel, so the line proves
+-- the Priest, whoever hit us last and whoever our target is.
+function Algedonic.priestSapped()
+  ataxiaTemp = ataxiaTemp or {}
+  local st = ataxiaTemp.priestMana or {}
+  ataxiaTemp.priestMana = st
+  st.sapAt, st.seenAt = getEpoch(), getEpoch()
+  return Algedonic.priestMana()
+end
+
+if Algedonic.priestVitals then pcall(killAnonymousEventHandler, Algedonic.priestVitals) end
+Algedonic.priestVitals = registerAnonymousEventHandler("gmcp.Char.Vitals", function()
+  Algedonic.sipPutBack()
+  Algedonic.sipCheck()
+  Algedonic.priestMana()
+end)
+
 function Algedonic.AntiPriest()
+    Algedonic.priestMana()
     -- Anti-Priest Defense: Counter guilt/spiritburn/tenderskin kill setup
     -- Kill condition: 2+ of these afflictions = approaching Inquisition
     -- Strategy: Shield defensively and prioritize curing lobelia afflictions
@@ -1015,6 +1318,30 @@ function Algedonic.AntiPriest()
 end
 
 
+-- ENLIGHTEN (record 980) needs six of these 14, and five with whispering madness; then UNRAVEL kills. So whispering
+-- madness is a piece of the kill, and to cure it first costs the Occultist the route: "too easily countered with a
+-- single priority swap" (a player, classlead #374). It is EATEN (lobelia, AFFLICTION SHOW), and it makes each focus
+-- cost 60% more, which is what clears the other pieces.
+Algedonic.INSANITIES = { "claustrophobia", "agoraphobia", "lovers", "dementia", "epilepsy", "hallucinations", "confusion",
+  "stupidity", "paranoia", "vertigo", "shyness", "addiction", "recklessness", "masochism" }
+
+-- How many of them we have, and how many ENLIGHTEN needs now.
+function Algedonic.insanities()
+  local n = 0
+  for _, aff in ipairs(Algedonic.INSANITIES) do
+    if ataxia.afflictions[aff] then n = n + 1 end
+  end
+  return n, ataxia.afflictions.whisperingmadness and 5 or 6
+end
+
+-- Rules 3 and 7 below for the prompt heartbeat: what goes first when slickness stands beside asthma or paralysis.
+function Algedonic.occultistFirst()
+  local a = ataxia.afflictions
+  if not a.slickness or a.anorexia or a.aeon then return nil end
+  if a.paralysis and not (a.asthma and a.impatience) then return "paralysis" end
+  if a.asthma and a.impatience then return Algedonic.stackOf("kelp") >= 2 and "asthma" or "slickness" end
+end
+
 function Algedonic.AntiOccultist()
   local hasAsthma = ataxia.afflictions.asthma
   local hasAeon = ataxia.afflictions.aeon
@@ -1023,21 +1350,31 @@ function Algedonic.AntiOccultist()
   local hasAnorexia = ataxia.afflictions.anorexia
   local hasWhisperingmadness = ataxia.afflictions.whisperingmadness
   local hasImpatience = ataxia.afflictions.impatience
-  local hasProne = ataxia.afflictions.prone or tAffs.prone
+  local hasProne = ataxia.afflictions.prone -- ours; it also read the TARGET's prone until v4.7.560
+  local insane, insaneNeed = Algedonic.insanities()
   local kelpStack = Algedonic.stackOf("kelp") or 0
 
-  -- PRIORITY 1: AEON - Must cure asthma to smoke elm
-  if hasAeon and hasAsthma then
+  -- PRIORITY 1: AEON - Must cure asthma to smoke elm (with anorexia up we cannot eat for it)
+  if hasAeon and hasAsthma and not heartbeatHolds() then
     Algedonic.Echo("<red>AEON + ASTHMA - Digging for asthma to smoke elm!<white>")
     ataxia_prioAff("asthma")
     return
   end
 
+  -- ENLIGHTEN is near: a box once per 5 s, one piece before it.
+  if insane >= insaneNeed - 1 and not (ataxiaTemp.enlightenBoxAt and getEpoch() - ataxiaTemp.enlightenBoxAt < 5) then
+    ataxiaTemp.enlightenBoxAt = getEpoch()
+    ataxia_boxEcho("ENLIGHTEN: " .. insane .. " OF " .. insaneNeed .. " INSANITIES", "white:a_darkmagenta")
+  end
+
+  -- Aeon without asthma: gotAff (ataxia/004) gave the slot to aeon, and nothing below may take it (v4.7.560).
+  if hasAeon then return end
+
   -- PRIORITY 2: Paralysis + Slickness + Prone = stuck, need endure
   if hasProne and hasParalysis and hasSlickness then
     Algedonic.Echo("<yellow>STUCK - Endure + para priority!<white>")
     send("endure")
-    ataxia_prioAff("paralysis")
+    if not heartbeatHolds() then ataxia_prioAff("paralysis") end
     return
   end
 
@@ -1053,19 +1390,33 @@ function Algedonic.AntiOccultist()
     return
   end
 
-  -- PRIORITY 4: Asthma alone (blocks smoking elm for aeon cure)
+  -- Anorexia with asthma or slickness, and no lock yet: the prompt heartbeat asks for anorexia, and nothing below can be
+  -- eaten (v4.7.560). ENDURE is still worth its send.
+  if heartbeatHolds() then
+    if hasParalysis and hasSlickness then send("endure") end
+    return
+  end
+
+  -- PRIORITY 4: whispering madness with three or more insanities, also while asthma is up (v4.7.560). Asthma with
+  -- slickness is two of the three lock afflictions: that goes first (rule 5 and ataxia_preLockEscalate).
+  if hasWhisperingmadness and insane >= 3 and not hasParalysis and not (hasAsthma and hasSlickness) then
+    ataxia_prioAff("whisperingmadness", true)
+    return
+  end
+
+  -- PRIORITY 5: Asthma alone (blocks smoking elm for aeon cure)
   if hasAsthma and not hasParalysis then
     ataxia_prioAff("asthma", true)
     return
   end
 
-  -- PRIORITY 5: Whisperingmadness (from bubonis) - smoke cure
+  -- PRIORITY 6: whispering madness with fewer (eaten: lobelia)
   if hasWhisperingmadness and not hasAsthma and not hasParalysis then
     ataxia_prioAff("whisperingmadness", true)
     return
   end
 
-  -- PRIORITY 6: Heavy paralysis spam - enable endure when para + slick
+  -- PRIORITY 7: Heavy paralysis spam - enable endure when para + slick
   if hasParalysis and hasSlickness then
     send("endure")
     ataxia_prioAff("paralysis")

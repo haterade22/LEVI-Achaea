@@ -2,6 +2,54 @@
 
 ---
 
+## 2026-12-02 - v4.7.560: The first fixes from the classleads: what kills us from mana, limbs and insanities, and six faults in our rounds
+
+**Why.** The maintainer gave the rows of the developers' classlead channel and asked what they can teach our systems. All 353
+open and decided reports are now a local database and a set of filed pages (`kb/classleads/README.md`, `tools/kb_classleads.py`). Read
+against our code they gave 116 findings (`kb/classleads/findings.md`). This release closes eleven: the places where our code was wrong or
+did nothing.
+
+**Defence against a class.**
+- **Priest: mana goes first in time.** ANGEL ABSOLVE kills under half mana, and that is its only condition (record 1039; the
+  developers: "absolve should be a mana based instakill", #147). Our mana went first only after a sap WITH inquisition. Now it goes first
+  when a Priest is on us and mana is 65% or less (75% or less, after a sap, or under inquisition, when health is 60% or more). It goes
+  back by itself, and it never changes your own choice of health or mana first. `hh` in that time gives you health and stops the rule
+  for 60 s. A box at 60% mana, and under 50% every 8 s.
+- **Druid: heal a limb, do not run.** EMBRACE needs all four limbs at level 2, in any room since 2026-10-23 (#324). Our answer was
+  `cq all;goto 11090`, which never walked (`send` runs no alias) and only cleared our queue. Now one of two or more damaged
+  limbs is healed first, a leg before an arm, and a box names the last healthy limb. While we are slick, slickness goes first. From three
+  hurt limbs on, the limb goes before a lock that grows.
+- **Occultist: whispering madness before asthma** with three or more insanities. ENLIGHTEN needs six of 14, and five with whispering
+  madness (record 980). Asthma switched our rule off. A box counts them. Whispering madness alone no longer sends FITNESS, which cures only asthma.
+- **Magi: bloodroot for slickness before the kelp stack**, with two or more kelp afflictions (#48). The branch that sent FOCUS while we were
+  fulminated and slick is gone: that FOCUS gives us paralysis. The prompt heartbeat no longer takes the slot back for asthma.
+- **Bard: diminished stops every class cure** (record 3165, #46). Our lock-breaker no longer sends a cure that the game refuses, a shield
+  no longer waits for it, and diminished is eaten first when it alone holds the cure while a lock grows.
+- **One choice for the priority slot** against a Bard, Magi, Druid or Occultist. With two lock afflictions the class rule and the prompt rule
+  sent two different priorities in turn, for as long as both were up. Now they agree in every order of two or three afflictions that we run.
+- **Depthswalker: a taken shadow stays.** We forgot the holder after 60 s and at our own death, and a death is one way to lose a
+  shadow (#197, #242). The prompt shows the holder again when that person is here or is our target.
+- **The herb table** (`Algedonic.whatcures`) counts right: "dminished" was a typing error, horror stood under the wrong herb, and ten
+  afflictions were missing. Every stack count reads it, and the count is now made before the class handler reads it, not after.
+
+**Our own rounds.**
+- **Runewarden: an isaz stop ends the engage** (#99), so the next round sends ENGAGE again. Trigger 193 had an empty body
+  and a pattern longer than the row that the server sends.
+- **Infernal two-handed: six rounds had no separator** between `battlefury perceive` and `battlefury focus speed`, so the game got one
+  command with both in it.
+- **Depthswalker: never curare on a blade with depression or madness** (#209, record 2384). Every mode of the special venom choice ended
+  in curare, and the next instill was refused. The cull round puts degeneration on the blade first. The refusal is read for any scythe.
+- **Occultist and Shaman: two counts on the target.** "TARGET CAN BE ENLIGHTENED" came one insanity too early (record 980: six, or five with
+  whispering madness). TZANTZA never counted recklessness, because of a typing error (record 1375: death at six).
+- **Monk: KAI SURGE costs 31 kai**, not the wiki's 45 (record 899, #347). TK6 dismounts from 31 kai on.
+
+**Tests.** 70 new tests; 68 of them are in `test_classlead_fixes.lua`. They run the shipped scripts, trigger patterns and the whole path from the
+game's event to the slot, and they compare our lists with the game's records. Each of 122 reverts makes one of them fail. An independent review in
+two rounds found 13 faults in the first versions of this change; all 13 are corrected here.
+
+**Not proven in a fight yet:** all of the defence rules above. The health and mana numbers of the Priest rule are our choice; no Priest
+fight is filed. That diminished stops a class cure is the game's text; no filed log shows the refusal.
+
 ## 2026-12-02 - v4.7.559: Group fights: paralysis is cured first, EPITOMISE by itself, and the Magi loses no time between rounds
 
 **Why.** The maintainer gave the logs of two Magi group fights (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log` and
