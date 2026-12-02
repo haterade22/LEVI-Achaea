@@ -15,6 +15,10 @@ packages/
 __pycache__/
 *.py[cod]
 
+# Packets and reports of the outside models (/outside-team). tools/gemini_review.py compares `git status`
+# before and after a run, so its own report must not show there
+.tmp/
+
 # Legacy backups
 old_structure_backup/
 

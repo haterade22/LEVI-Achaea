@@ -244,6 +244,7 @@ Read the document of a system before you change that system. The left column kee
 | Versioning & Auto-Update; the merge rules and their incidents | `docs/ai-includes/git-and-release.md` |
 | Development Guidelines; Testing Approach; Important Considerations; Technical Context; Key Concepts; GMCP Data Reference; Resources & References; Questions to Ask When Developing | `docs/reference/development-notes.md`; test rules in `CONTRIBUTING.md` and `.claude/rules/tests.md` |
 | Agent Teams; porting foreign combat scripts | `docs/ai-includes/agent-teams.md`; the brief every subagent reads first: `docs/ai-includes/agent-brief.md` |
+| Outside models (Gemini, Kimi, Codex): `/outside-team`, only when the user asks for them | `docs/outside-models.md` |
 | What loads in a session, hooks, this machine | `docs/reference/harness-facts.md` |
 | Decisions | `docs/adrs/` |
 | Templates for new offence, limb and lock code | `.claude/templates/README.md` |

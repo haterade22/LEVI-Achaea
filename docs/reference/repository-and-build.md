@@ -71,6 +71,8 @@ LEVI-Achaea/
 │   ├── sim/gates_whole.json   # FROZEN 2026-11-07: the bars of the whole-fight plan (stages 1-4). A change after a gate ran is a failed round and needs the user's word
 │   ├── test_kb_rules.py, test_kb_events.py, test_theorycraft.py  # their tests (in CI); test_theorycraft pins the golden text of the user's example and the label parity with kb_replay.is_true
 │   ├── test_check_orphans.py, test_convert_to_muddler.py  # tests of check_orphans (the NEVER_RUN rows, strict check 1c) and of the converter's case-blind filename collisions (in CI)
+│   ├── gemini_review.py       # /outside-team: one headless read-only Gemini run through `agy` (permissions: agy_readonly.settings.json); costs money
+│   ├── kimi_answer.py         # /outside-team: take the answer out of a Kimi stream-json file
 │   ├── find_dupes.py          # Find Lua files with the same name and group path in their YAML headers; `--delete` removes exact duplicates
 │   ├── flatten_alias_hierarchy.py  # Migration script: flatten the nested alias folders in _groups.yaml and the .lua headers
 │   └── legacy/                # Retired build tools
@@ -222,6 +224,7 @@ Open the `LEVI-Achaea/` folder in VS Code. Recommended extensions are in `.vscod
 | `/deep-review [system]` | Launch 4 parallel agents: Lua quality, combat correctness, triggers, completeness |
 | `/codex-verify [system]` | Dispatch independent Codex verification in background |
 | `/review-codex` | Auto-detect changes, write Codex prompt, dispatch, verify results |
+| `/outside-team [job]` | Hand a whole job (analysis, design, simulation, build) to Gemini, Kimi and Codex, and check each claim. Only when the user asks: a run costs money (`docs/outside-models.md`) |
 | `/deslop [path]` | Regression-safe Lua bloat cleanup: deletion-first, tests-first |
 | `/scope-check [change]` | Assess whether a proposed change fits current work context |
 | `/commit-split` | Group changed files by concern and commit each group atomically |
