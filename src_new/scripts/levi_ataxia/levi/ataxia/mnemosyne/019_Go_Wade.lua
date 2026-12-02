@@ -1,0 +1,650 @@
+--[[mudlet
+type: script
+name: Go Wade
+hierarchy:
+- Levi_Ataxia
+- Ataxia
+- Mnemosyne
+attributes:
+  isActive: 'yes'
+  isFolder: 'no'
+packageName: ''
+]]--
+
+--[[
+    ============================================================================
+    GO WADE (v4.7.556): one command that prepares us and takes us into the tower
+    ============================================================================
+    `gowade` (or `go wade`), `gowade stop`, `gowade go`, `gowade status`.
+
+    check    astronomy (GMCP defence) and the three runes (LOOK ME)
+    buff     class switch to Alchemist / Runewarden for what is missing, then back
+    defup    raise the class defences again: a switch drops them
+    coin     walk to a tavern, FLIP COIN (24 h cooldown, the bonus lasts 1 h)
+    portal   walk to 21722, TOUCH PORTAL -> 1226, duanathar, west -> 68155
+    wade     wait for quiet, curing off, WADE MNEMOSYNE, curing on at the boon screen
+
+    One 0.5 s tick drives it. A step is done when the game's STATE says so (class, defence, room);
+    a game line is used only where no state exists (a sketched rune, the coin, the wade itself).
+    Every step reads what is already true, so a second `gowade` after a stop goes on from there.
+
+    Why the quiet wait: the wade is a 5 s channel and any action of ours ends it ("You cease wading
+    into the depths of the Mnemosyne."). On 2026-12-02 the fortify and bind that SIMULTANEITY queues
+    (triggers general/012) ended one wade. Evidence: kb/raw/live/gowade_session_2026-12-02.txt.
+
+    Session state is ataxiaTemp.goWade. The coin and the last defence profile of each class are in
+    their own file, <profile>/levi_gowade.lua.
+]]--
+
+ataxiaGoWade = ataxiaGoWade or {}
+local G = ataxiaGoWade
+
+G.TICK           = 0.5
+G.ROOM_PORTAL    = 21722    -- Sea Lion Cove
+G.ROOM_RAGETEETH = 1226     -- the other side of the portal
+G.ROOM_STATUE    = 68155    -- "A shattered statue", not in the map
+-- Tried in this order, after the one that worked last. The first is the maintainer's choice.
+G.TAVERNS = {
+  { 30417, "the Brass Lantern Inn" },
+  { 1731,  "the Crystal Leaf Inn" },
+  { 12497, "the Worm and Grub, Mhaldor" },
+  { 20725, "the Ascendant's Choice, Tir Murann" },
+}
+G.COIN_COOLDOWN = 24 * 3600
+G.COIN_BONUS    = 3600
+G.SWITCH_RETRY, G.SWITCH_LIMIT = 8, 100   -- the switch cooldown with our lorewarden stone is at most 1 min
+G.ACT_RETRY, G.ACT_TRIES       = 6, 4
+G.WALK_LIMIT    = 150
+G.QUIET         = 4         -- eq and balance up for this long: nothing of ours is still queued
+G.QUIET_LIMIT   = 60
+G.WADE_LIMIT    = 20        -- from the start line; the channel takes 5 s
+G.WADE_TRIES    = 3
+
+G.RUNES = {
+  { "jera",    "rune shaped like a mighty oak" },
+  { "algiz",   "rune resembling an elk" },
+  { "berkana", "rune like a lion" },
+}
+-- Only classes with ONE defence profile. A Monk or a Runewarden has several: the last one used is
+-- remembered, and with none remembered the run asks.
+G.PROFILE = { alchemist = "alchemist", apostate = "apoo", depthswalker = "dw", infernal = "idwc", serpent = "serp" }
+
+local function say(msg) if ataxiaEcho then ataxiaEcho("Go wade: " .. msg) end end
+local function run() return ataxiaTemp and ataxiaTemp.goWade end
+
+---------------------------------------------------------------------------
+-- Saved data
+---------------------------------------------------------------------------
+local function file() return getMudletHomeDir() .. "/levi_gowade.lua" end
+
+function ataxiaGoWade_load()
+  local t = {}
+  local ok = pcall(table.load, file(), t)
+  G.data = (ok and type(t) == "table") and t or {}
+  G.data.coin = G.data.coin or {}
+  G.data.profiles = G.data.profiles or {}
+end
+
+local function save() pcall(table.save, file(), G.data) end
+
+if not G.data then ataxiaGoWade_load() end
+
+---------------------------------------------------------------------------
+-- The coin's clock
+---------------------------------------------------------------------------
+local RESULT = {
+  xp = "+10% experience", crit = "+2% critical hits", both = "+10% experience and +2% critical hits",
+  unknown = "a bonus we could not read",
+}
+
+-- Seconds left of the 1 h bonus, and of the 24 h cooldown. Zero when over.
+function ataxiaGoWade_coinLeft()
+  local at = tonumber(G.data.coin.flippedAt)
+  if not at then return 0, 0 end
+  local age = getEpoch() - at
+  return math.max(0, G.COIN_BONUS - age), math.max(0, G.COIN_COOLDOWN - age)
+end
+
+-- Two reminders. Armed at the flip and again when this file loads, so a reload keeps them.
+function ataxiaGoWade_armCoin()
+  ataxiaTemp = ataxiaTemp or {}
+  for _, id in ipairs(ataxiaTemp.goWadeCoinTimers or {}) do killTimer(id) end
+  ataxiaTemp.goWadeCoinTimers = {}
+  local left = ataxiaGoWade_coinLeft()
+  if left <= 0 then return end
+  local what = RESULT[G.data.coin.result] or RESULT.unknown
+  local T = ataxiaTemp.goWadeCoinTimers
+  if left > 600 then
+    T[#T + 1] = tempTimer(left - 600, function() say("the coin (" .. what .. ") ends in 10 minutes.") end)
+  end
+  T[#T + 1] = tempTimer(left, function() say("the coin's hour is over (" .. what .. ").") end)
+end
+
+---------------------------------------------------------------------------
+-- What is true now
+---------------------------------------------------------------------------
+local function room()
+  local i = gmcp and gmcp.Room and gmcp.Room.Info
+  return i and tonumber(i.num), i and i.name
+end
+local function class()
+  return (gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class) or ""
+end
+local function isClass(name) return class():lower() == name:lower() end
+local function ready()
+  local v = ataxia and ataxia.vitals
+  return v and v.eq and v.bal and true or false
+end
+local function mins(s) return string.format("%d min", math.ceil(s / 60)) end
+
+---------------------------------------------------------------------------
+-- Run control
+---------------------------------------------------------------------------
+local function dropCollector(r)
+  if r.colTrig then killTrigger(r.colTrig); r.colTrig = nil end
+  if r.colTimer then killTimer(r.colTimer); r.colTimer = nil end
+end
+
+local function curingBack(r)
+  if r.wePaused then
+    r.wePaused = nil
+    send("curing on", false)
+  end
+end
+
+local function cleanup()
+  local r = run()
+  if not r then return end
+  dropCollector(r)
+  if r.tick then killTimer(r.tick) end
+  if r.failedHandler then killAnonymousEventHandler(r.failedHandler) end
+  curingBack(r)
+  ataxiaTemp.goWade = nil
+end
+
+local function stage(name)
+  local r = run()
+  r.stage, r.since = name, getEpoch()
+  r.sentAt, r.tries, r.flag, r.pathFailed, r.walks = nil, 0, nil, nil, 0
+end
+
+function ataxiaGoWade_stop(reason)
+  local r = run()
+  if not r then return say("nothing is running.") end
+  local at, walking, origin = r.stage, r.walking, r.origin
+  cleanup()
+  if walking and mmp and mmp.stop and mmp.autowalking then mmp.stop() end
+  say("stopped at '" .. at .. "': " .. (reason or "you asked") .. ". Type gowade to go on from here.")
+  if not isClass(origin) then say("you are " .. class() .. " now; you started as " .. origin .. ".") end
+end
+
+-- Stop and ask: `gowade go` continues at `nextStage`.
+local function hold(reason, nextStage)
+  local r = run()
+  r.resume = nextStage
+  stage("held")
+  say(reason .. " Type gowade go to continue, or gowade stop.")
+end
+
+-- Send an action when eq and balance are up, then again each `every` s, at most `tries` times.
+-- False when the tries are used up.
+local function attempt(r, cmd, every, tries)
+  local now = getEpoch()
+  if r.sentAt and now - r.sentAt < every then return true end
+  if not ready() then return true end
+  if r.tries >= tries then return false end
+  r.tries, r.sentAt = r.tries + 1, now
+  send(cmd)
+  return true
+end
+
+-- Read the rows that follow a command for `seconds`, then hand them to cb as a list. `done` ends
+-- it early. The game wraps a long line anywhere, so a reader joins the rows before it searches.
+local function collect(r, seconds, cb, done)
+  dropCollector(r)
+  local rows = {}
+  local function finish()
+    dropCollector(r)
+    if run() == r then cb(rows) end
+  end
+  r.colTrig = tempRegexTrigger("^(.*)$", function()
+    if isPrompt and isPrompt() then return end
+    rows[#rows + 1] = line or ""
+    if done and done(rows) then finish() end
+  end)
+  r.colTimer = tempTimer(seconds, finish)
+end
+local function joined(rows) return (table.concat(rows, " "):gsub("%s+", " ")) end
+
+---------------------------------------------------------------------------
+-- check: LOOK ME
+---------------------------------------------------------------------------
+-- The description ends at "He is wearing:", or at the second ruled row when we wear nothing.
+local function lookDone(rows)
+  if rows[#rows]:find("wearing:%s*$") then return true end
+  local ruled = 0
+  for _, l in ipairs(rows) do if l:find("^%-%-%-%-%-%-%-%-%-%-") then ruled = ruled + 1 end end
+  return ruled >= 2
+end
+
+-- The runes on us, or nil when the rows are not a LOOK ME answer.
+function ataxiaGoWade_readRunes(rows)
+  local ruled = false
+  for _, l in ipairs(rows) do if l:find("^%-%-%-%-%-%-%-%-%-%-") then ruled = true end end
+  if not ruled then return nil end
+  local text, found = joined(rows), {}
+  for _, rune in ipairs(G.RUNES) do found[rune[1]] = text:find(rune[2], 1, true) ~= nil end
+  return found
+end
+
+local function missingRunes(r)
+  local out = {}
+  for _, rune in ipairs(G.RUNES) do
+    if not r.runes[rune[1]] then out[#out + 1] = rune[1] end
+  end
+  return out
+end
+
+local S = {}
+
+function S.check(r)
+  if r.colTrig then return end
+  if r.tries >= 2 then return ataxiaGoWade_stop("LOOK ME gave no answer that we can read") end
+  r.tries = r.tries + 1
+  collect(r, 4, function(rows)
+    r.runes = ataxiaGoWade_readRunes(rows)
+    if not r.runes then return end            -- the next tick looks again
+    local need = missingRunes(r)
+    say("astronomy " .. ((ataxia.defences or {}).astronomy and "up" or "missing") .. ", runes "
+      .. (#need == 0 and "up" or "missing: " .. table.concat(need, ", ")) .. ".")
+    stage("buff")
+  end, lookDone)
+  send("look me", false)
+end
+
+---------------------------------------------------------------------------
+-- buff: switch class for what is missing, then back
+---------------------------------------------------------------------------
+local function needs(r)
+  local out = {}
+  if not (ataxia.defences or {}).astronomy and not r.skip.astronomy then out[#out + 1] = "Alchemist" end
+  if #missingRunes(r) > 0 and not r.skip.runes then out[#out + 1] = "Runewarden" end
+  return out
+end
+
+function S.buff(r)
+  local need = needs(r)
+  local target = need[1] or r.origin
+  -- Already in a class that has work to do: do that first and save a switch.
+  for _, n in ipairs(need) do if isClass(n) then target = n end end
+
+  -- One job at a time: the job changes when a buff lands or a class changes, and its tries restart.
+  local job
+  if not isClass(target) then job = "switch " .. target
+  elseif #need == 0 then return stage("defup")
+  elseif target == "Alchemist" then job = "astronomy"
+  else job = missingRunes(r)[1] end
+  if r.job ~= job then
+    r.job, r.sentAt, r.tries, r.since = job, nil, 0, getEpoch()
+  end
+
+  if job == "switch " .. target then
+    if getEpoch() - r.since > G.SWITCH_LIMIT then
+      if target == r.origin then return ataxiaGoWade_stop("could not switch back to " .. target) end
+      r.skip[target == "Alchemist" and "astronomy" or "runes"] = true
+      r.failed[#r.failed + 1] = "the switch to " .. target
+      return
+    end
+    r.switched = true
+    attempt(r, "class switch " .. target:lower(), G.SWITCH_RETRY, 99)
+  elseif job == "astronomy" then
+    if not attempt(r, "astronomy empower me", G.ACT_RETRY, G.ACT_TRIES) then
+      r.skip.astronomy = true
+      r.failed[#r.failed + 1] = "astronomy"
+    end
+  elseif not attempt(r, "sketch " .. job .. " on me", G.ACT_RETRY, G.ACT_TRIES) then
+    r.skip.runes = true
+    r.failed[#r.failed + 1] = "the " .. job .. " rune"
+  end
+end
+
+-- Trigger mnemosyne/119: "With a flourish, you finish sketching a jera rune."
+function ataxiaGoWade_onRune(name)
+  local r = run()
+  if r and r.runes then r.runes[name:lower()] = true end
+end
+
+---------------------------------------------------------------------------
+-- defup
+---------------------------------------------------------------------------
+local function profileFor(cls)
+  local d = ataxia.settings and ataxia.settings.defences and ataxia.settings.defences.defup or {}
+  for _, p in ipairs({ G.data.profiles[cls] or false, G.PROFILE[cls:lower()] or false, cls:lower(), cls }) do
+    if p and d[p] then return p end
+  end
+end
+
+function S.defup(r)
+  local def = ataxia.settings and ataxia.settings.defences
+  -- A class change empties the profile on the next vitals (update_stuff/004), which would wipe a
+  -- defup sent before it. ataxiaTemp.class is that handler's own mark.
+  if ataxiaTemp.class ~= class() or getEpoch() - r.since < 2 or not ready() then
+    if getEpoch() - r.since > 30 then return ataxiaGoWade_stop("no balance or equilibrium for 30 s") end
+    return
+  end
+  local nextStage = "coin"
+  if def and (def.current or "") == "" then   -- not empty: no switch, or the class's own trigger did it
+    local p = profileFor(r.origin)
+    if not p then
+      return hold("no defence profile is known for " .. r.origin .. ". Raise it with defup <profile>.", nextStage)
+    end
+    systemDefup(p)
+  end
+  if #r.failed > 0 then
+    return hold("this did not go up: " .. table.concat(r.failed, ", ") .. ".", nextStage)
+  end
+  stage(nextStage)
+end
+
+---------------------------------------------------------------------------
+-- Walking
+---------------------------------------------------------------------------
+-- True at the room, nil on the way, false when there is no way.
+local function walkTo(r, dest)
+  if room() == dest then r.walking = nil; return true end
+  local now = getEpoch()
+  if r.pathFailed or not (mmp and mmp.gotoRoom) or now - r.since > G.WALK_LIMIT or r.walks > 4 then
+    if r.walking and mmp and mmp.autowalking then mmp.stop() end
+    r.walking = nil
+    return false
+  end
+  if mmp.autowalking then r.sentAt = now; return nil end
+  if r.sentAt and now - r.sentAt < 4 then return nil end
+  r.sentAt, r.walks, r.walking = now, r.walks + 1, true
+  mmp.gotoRoom(dest)
+  return nil
+end
+
+---------------------------------------------------------------------------
+-- coin
+---------------------------------------------------------------------------
+local function taverns()
+  local out, good = {}, tonumber(G.data.coin.room)
+  for _, t in ipairs(G.TAVERNS) do if t[1] == good then out[1] = t end end
+  for _, t in ipairs(G.TAVERNS) do if t[1] ~= good then out[#out + 1] = t end end
+  return out
+end
+
+function S.coin(r)
+  local _, cooldown = ataxiaGoWade_coinLeft()
+  if cooldown > 0 then
+    say("the coin is ready again in " .. string.format("%.1f h", cooldown / 3600) .. ": no tavern.")
+    return stage("portal")
+  end
+  r.taverns = r.taverns or taverns()
+  r.tavern = (r.tavern or 0) + 1
+  local t = r.taverns[r.tavern]
+  if not t then
+    r.tavern, r.taverns = nil, nil
+    return hold("no tavern took the coin.", "portal")
+  end
+  say("walking to " .. t[2] .. " for the coin.")
+  stage("tavern")
+end
+
+function S.tavern(r)
+  local there = walkTo(r, r.taverns[r.tavern][1])
+  if there then return stage("flip") end
+  if there == false then
+    say("cannot walk to " .. r.taverns[r.tavern][2] .. " from here.")
+    stage("coin")
+  end
+end
+
+-- "You are benefitting from a 15% bonus to experience gain." A missing row is 0.
+function ataxiaGoWade_readDef(rows)
+  local text = joined(rows)
+  return { xp   = tonumber(text:match("benefitting from a (%d+)%% bonus to experience")) or 0,
+           crit = tonumber(text:match("benefitting from a (%d+)%% bonus to critical")) or 0 }
+end
+
+-- What the flip did. The refusal is captured; the success and cooldown lines are NOT (2026-12-02),
+-- so the DEF bonus rows before and after decide first, and the words only when those are equal.
+function ataxiaGoWade_readFlip(reply, before, after)
+  if reply:find("whose fortunes are worth the gamble", 1, true) then return "refused" end
+  local xp, crit = after.xp > before.xp, after.crit > before.crit
+  if xp and crit then return "both" elseif xp then return "xp" elseif crit then return "crit" end
+  local low = reply:lower()
+  if low == "" then return "silent" end
+  if low:find("cannot fathom", 1, true) or low:find("don't know", 1, true) or low:find("^what ")
+    or low:find("don't have", 1, true) or low:find("not holding", 1, true) or low:find("you must regain", 1, true) then
+    return "failed"
+  end
+  local heads, tails = low:find("heads", 1, true), low:find("tails", 1, true)
+  if heads and tails then return "unknown" elseif heads then return "xp" elseif tails then return "crit" end
+  for _, w in ipairs({ "again", "already", "until", "recently", "too soon" }) do
+    if low:find("%f[%a]" .. w .. "%f[%A]") then return "cooldown" end
+  end
+  return "unknown"
+end
+
+local function flipped(r, result, reply)
+  local c, t = G.data.coin, r.taverns[r.tavern]
+  if result == "refused" then
+    say(t[2] .. " does not count for the coin.")
+    return stage("coin")
+  end
+  if reply ~= "" then c.reply = reply; say("the coin's answer: " .. reply) end
+  if result == "silent" or result == "failed" then
+    save()
+    return hold("the coin flip did not work.", "portal")
+  end
+  if result == "cooldown" then
+    save()
+    say("the coin is on its cooldown.")
+    return stage("portal")
+  end
+  c.flippedAt, c.result, c.room = getEpoch(), result, t[1]
+  save()
+  ataxiaGoWade_armCoin()
+  say("coin: " .. RESULT[result] .. " for 1 hour.")
+  stage("portal")
+end
+
+function S.flip(r)
+  if r.colTrig or r.flag then return end
+  if not ready() then
+    if getEpoch() - r.since > 30 then ataxiaGoWade_stop("no balance or equilibrium for 30 s") end
+    return
+  end
+  r.flag = true
+  local before, reply
+  collect(r, 1.5, function(rows)
+    before = ataxiaGoWade_readDef(rows)
+    collect(r, 2, function(rows2)
+      -- Channel talk "(Market): ..." is not the coin's answer.
+      local own = {}
+      for _, l in ipairs(rows2) do if l ~= "" and not l:find("^%(") then own[#own + 1] = l end end
+      reply = joined(own)
+      if reply:find("whose fortunes are worth the gamble", 1, true) then
+        return flipped(r, "refused", reply)
+      end
+      collect(r, 1.5, function(rows3)
+        flipped(r, ataxiaGoWade_readFlip(reply, before, ataxiaGoWade_readDef(rows3)), reply)
+      end)
+      send("def", false)
+    end)
+    send("flip coin")
+  end)
+  send("def", false)
+end
+
+---------------------------------------------------------------------------
+-- portal, clouds, statue
+---------------------------------------------------------------------------
+function S.portal(r)
+  local here = room()
+  if here == G.ROOM_STATUE then return stage("wade") end
+  if here == G.ROOM_RAGETEETH then return stage("wings") end
+  if not r.told then r.told = true; say("to the portal.") end
+  local there = walkTo(r, G.ROOM_PORTAL)
+  if there then return stage("touch") end
+  if there == false then ataxiaGoWade_stop("cannot walk to the portal room " .. G.ROOM_PORTAL .. " from here") end
+end
+
+function S.touch(r)
+  if room() == G.ROOM_RAGETEETH then return stage("wings") end
+  if not attempt(r, "touch portal", 4, 4) then ataxiaGoWade_stop("the portal did not take us") end
+end
+
+function S.wings(r)
+  local here, name = room()
+  if here ~= G.ROOM_RAGETEETH then
+    if (name or ""):lower() == "on the clouds" then return stage("west") end
+    return ataxiaGoWade_stop("duanathar took us to '" .. tostring(name) .. "', not to the clouds")
+  end
+  if not attempt(r, "say duanathar", 5, 4) then ataxiaGoWade_stop("duanathar did not lift us") end
+end
+
+function S.west(r)
+  local here, name = room()
+  if here == G.ROOM_STATUE then return stage("wade") end
+  if (name or ""):lower() ~= "on the clouds" then
+    return ataxiaGoWade_stop("west of the clouds is '" .. tostring(name) .. "', not the shattered statue")
+  end
+  if not attempt(r, "west", 4, 4) then ataxiaGoWade_stop("could not go west from the clouds") end
+end
+
+---------------------------------------------------------------------------
+-- wade
+---------------------------------------------------------------------------
+function S.wade(r)
+  local now = getEpoch()
+  if r.wadeAt then                                      -- the channel runs
+    if now - r.wadeAt > G.WADE_LIMIT then ataxiaGoWade_stop("the wade began, but no boon screen came in " .. G.WADE_LIMIT .. " s") end
+    return
+  end
+  if room() ~= G.ROOM_STATUE then return ataxiaGoWade_stop("we are no longer at the shattered statue") end
+  if r.sentAt then
+    if now - r.sentAt < 5 then return end
+    r.sentAt = nil                                      -- no start line: one try is used
+  end
+  if r.tries >= G.WADE_TRIES then return ataxiaGoWade_stop("the wade did not start or did not last, " .. r.tries .. " tries") end
+
+  r.quietAt = ready() and (r.quietAt or now) or nil
+  if not r.wePaused then
+    if not r.flag then r.flag = true; say("at the statue; waiting for the defences to finish.") end
+    if (r.quietAt and now - r.quietAt >= G.QUIET) or now - r.since > G.QUIET_LIMIT then
+      r.wePaused, r.pausedAt = true, now
+      send("curing off", false)
+    end
+    return
+  end
+  -- Paused. One more second of quiet, for a command that was on its way.
+  if not ((ataxia.settings or {}).paused or now - r.pausedAt > 3) then return end
+  if not r.quietAt or now - math.max(r.quietAt, r.pausedAt) < 1 then
+    if now - r.pausedAt > 45 then ataxiaGoWade_stop("no balance or equilibrium for the wade") end
+    return
+  end
+  r.tries, r.sentAt = r.tries + 1, now
+  send("wade mnemosyne")
+end
+
+-- Trigger mnemosyne/001, the start line. A wade by hand has no run and changes nothing.
+function ataxiaGoWade_onWadeStart()
+  local r = run()
+  if r and r.stage == "wade" then r.wadeAt = getEpoch() end
+end
+
+-- Trigger mnemosyne/118: "You cease wading into the depths of the Mnemosyne."
+function ataxiaGoWade_onWadeCeased()
+  local r = run()
+  if not r or r.stage ~= "wade" then return end
+  r.wadeAt, r.sentAt, r.quietAt, r.pausedAt = nil, nil, nil, getEpoch()
+  if r.tries < G.WADE_TRIES then say("the wade broke off; trying again.") end
+end
+
+-- Triggers mnemosyne/004 (the boon screen) and 006 (GO!): we are in.
+function ataxiaGoWade_onEntered()
+  local r = run()
+  if not r or r.stage ~= "wade" then return end
+  cleanup()
+  local left = ataxiaGoWade_coinLeft()
+  say("in the Mnemosyne, curing is on again." .. (left > 0 and " The coin has " .. mins(left) .. " left." or ""))
+end
+
+-- Trigger mnemosyne/007.
+function ataxiaGoWade_onDeath()
+  if run() then ataxiaGoWade_stop("you were slain") end
+end
+
+---------------------------------------------------------------------------
+-- The tick and the commands
+---------------------------------------------------------------------------
+function ataxiaGoWade_tick()
+  local r = run()
+  if not r then return end
+  r.tick = nil
+  local ok, err = pcall(S[r.stage] or function() end, r)
+  if not ok then
+    if run() then ataxiaGoWade_stop("an error: " .. tostring(err)) end
+    return
+  end
+  if run() == r then r.tick = tempTimer(G.TICK, ataxiaGoWade_tick) end
+end
+
+function ataxiaGoWade_start()
+  ataxiaTemp = ataxiaTemp or {}
+  local r = run()
+  if r then return say(r.stage == "held" and "waiting for you: gowade go, or gowade stop." or "already running, at '" .. r.stage .. "'.") end
+  if ataxiaBasher and ataxiaBasher.inMnemosyne then return say("not started: you are in the Mnemosyne.") end
+  if ataxiaBasher and ataxiaBasher.enabled then return say("not started: autobash is on. Turn it off first.") end
+  if not room() or class() == "" then return say("not started: no GMCP room or class yet.") end
+  if class():find("Dragon") or class():find("Elemental") then
+    return say("not started: leave " .. class() .. " form first.")
+  end
+  if ataxia.settings and ataxia.settings.paused then
+    say("curing was off; turning it on, or no defence goes up.")
+    send("curing on", false)
+  end
+  local cur = ataxia.settings and ataxia.settings.defences and ataxia.settings.defences.current or ""
+  if cur ~= "" and G.data.profiles[class()] ~= cur then
+    G.data.profiles[class()] = cur
+    save()
+  end
+  ataxiaTemp.goWade = { origin = class(), skip = {}, failed = {} }
+  ataxiaTemp.goWade.failedHandler = registerAnonymousEventHandler("mmapper failed path", "ataxiaGoWade_onPathFailed")
+  stage("check")
+  say("started as " .. class() .. ".")
+  ataxiaGoWade_tick()
+end
+
+function ataxiaGoWade_onPathFailed()
+  local r = run()
+  if r and r.walking then r.pathFailed = true end
+end
+
+function ataxiaGoWade_status()
+  local r = run()
+  say(r and ("at '" .. r.stage .. "'.") or "not running.")
+  local bonus, cooldown = ataxiaGoWade_coinLeft()
+  if bonus > 0 then say("coin: " .. (RESULT[G.data.coin.result] or RESULT.unknown) .. ", " .. mins(bonus) .. " left.") end
+  say(cooldown > 0 and ("the coin can be flipped again in " .. string.format("%.1f h", cooldown / 3600) .. ".")
+    or "the coin is ready, as far as we know.")
+end
+
+-- Alias mnemosyne: ^go ?wade(?: (stop|go|status))?$
+function ataxiaGoWade_command(arg)
+  if arg == "stop" then return ataxiaGoWade_stop() end
+  if arg == "status" then return ataxiaGoWade_status() end
+  if arg == "go" then
+    local r = run()
+    if not r or r.stage ~= "held" then return say("nothing waits for an answer.") end
+    local nextStage = r.resume
+    r.resume = nil
+    return stage(nextStage)
+  end
+  ataxiaGoWade_start()
+end
+
+ataxiaGoWade_armCoin()

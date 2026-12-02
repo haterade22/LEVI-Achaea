@@ -1,0 +1,566 @@
+-- test_go_wade.lua -- `gowade` (mnemosyne/019_Go_Wade.lua): buffs, coin, portal, wade.
+--
+-- A small game answers each command the way the captured session did
+-- (kb/raw/live/gowade_session_2026-12-02.txt). Lines reach the script through the REAL trigger
+-- patterns and bodies. Time is a hand-moved clock. One shared Lua state: every global is restored.
+
+local before = {}
+for k, v in pairs(_G) do before[k] = v end
+local realSave, realLoad = table.save, table.load
+
+local ok, err = pcall(function()
+
+local TL = dofile("src_new/tests/trigger_lib.lua")
+local DIR = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/"
+local SCRIPT = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/019_Go_Wade.lua"
+local RULE = string.rep("-", 80)
+
+local W          -- the game
+local sent, echoes, timers, handlers, now, nextId, disk
+
+local function has(list, text)
+  for _, s in ipairs(list) do if s:find(text, 1, true) then return true end end
+  return false
+end
+local function count(list, text)
+  local n = 0
+  for _, s in ipairs(list) do if s == text then n = n + 1 end end
+  return n
+end
+local function at(list, text) for i, s in ipairs(list) do if s == text then return i end end end
+
+getEpoch = function() return now end
+getMudletHomeDir = function() return "/profile" end
+ataxiaEcho = function(m) echoes[#echoes + 1] = m end
+isPrompt = function() return false end
+tempTimer = function(d, fn) nextId = nextId + 1; timers[nextId] = { at = now + d, fn = fn }; return nextId end
+killTimer = function(id) timers[id] = nil end
+tempRegexTrigger = function(_, fn) nextId = nextId + 1; W.trigs[nextId] = fn; return nextId end
+killTrigger = function(id) W.trigs[id] = nil end
+registerAnonymousEventHandler = function(ev, fn) nextId = nextId + 1; handlers[nextId] = { ev = ev, fn = fn }; return nextId end
+killAnonymousEventHandler = function(id) handlers[id] = nil end
+raiseEvent = function(ev)
+  for _, h in pairs(handlers) do if h.ev == ev then _G[h.fn](ev) end end
+end
+table.save = function(_, t) disk = t end
+table.load = function() error("no file") end
+
+local function after(d, fn) tempTimer(d, fn) end
+local function advance(sec)
+  local stop = now + sec
+  while true do
+    local id, best
+    for i, t in pairs(timers) do
+      if t.at <= stop and (not best or t.at < best.at or (t.at == best.at and i < id)) then id, best = i, t end
+    end
+    if not id then break end
+    timers[id] = nil
+    if best.at > now then now = best.at end
+    best.fn()
+  end
+  now = stop
+end
+
+-- trigger_lib reads anchored patterns only. The boon screen's is a plain phrase with no anchor.
+local function fires(f, text)
+  local pats = TL.patterns(DIR .. f .. ".lua")
+  if f == "004_Boons_Offered" then return text:find(pats[1].pat, 1, true) ~= nil end
+  -- nor a lazy quantifier; whether the line matches does not depend on it.
+  for _, p in ipairs(pats) do p.pat = p.pat:gsub("%+%?", "+") end
+  return TL.anyMatches(pats, text)
+end
+
+-- One game row: our permanent triggers first, then the temporary ones.
+local HOOKED = { "001_Run_Start", "004_Boons_Offered", "006_Go", "007_Death", "118_Wade_Ceased", "119_Rune_Sketched" }
+local function row(text)
+  line = text
+  for _, f in ipairs(HOOKED) do
+    if fires(f, text) then
+      matches = { text, text:match("sketching an? (%w+) rune") or text:match("slain by (.-)%.?$") }
+      dofile(DIR .. f .. ".lua")
+    end
+  end
+  local now_ = {}
+  for id, fn in pairs(W.trigs) do now_[#now_ + 1] = { id, fn } end
+  for _, t in ipairs(now_) do if W.trigs[t[1]] then t[2]() end end
+end
+
+local function use(which, sec)
+  ataxia.vitals[which] = false
+  after(sec, function() ataxia.vitals[which] = true end)
+end
+local function setRoom(num, name) gmcp.Room.Info = { num = num, name = name } end
+local function setClass(c)
+  gmcp.Char.Status.class = c
+  after(W.vitalsLag or 0.1, function()     -- the vitals handler (update_stuff/004)
+    if ataxiaTemp.class ~= c then ataxia.settings.defences.current = ""; ataxiaTemp.class = c end
+  end)
+end
+
+local PHRASE = { jera = "shaped like a mighty oak", algiz = "resembling an elk", berkana = "like a lion" }
+local function lookMe()
+  local text = "He is an insectoid horkval. " .. string.rep("Broad shoulders, armored and imposing. ", W.pad)
+  for _, r in ipairs({ "jera", "algiz", "berkana" }) do
+    if W.runes[r] then text = text .. "A rune " .. PHRASE[r] .. " has been sketched onto him. " end
+  end
+  row(RULE)
+  for _, l in ipairs(TL.wrap(text .. "Vivid crimson warpaint is brushed over his cheek.", 119)) do row(l) end
+  row("")
+  row("He is wearing:")
+end
+
+send = function(cmd)
+  sent[#sent + 1] = cmd
+  if cmd == "look me" then after(0.1, lookMe)
+  elseif cmd:find("^class switch ") then
+    if W.noSwitch and W.noSwitch(cmd) then return end
+    use("bal", 4)
+    local c = cmd:match("^class switch (%w+)")
+    setClass(c:sub(1, 1):upper() .. c:sub(2))
+  elseif cmd == "astronomy empower me" then
+    use("eq", 3.1)
+    if W.orrery and gmcp.Char.Status.class == "Alchemist" then ataxia.defences.astronomy = true end
+  elseif cmd:find("^sketch ") then
+    if gmcp.Char.Status.class ~= "Runewarden" then return end
+    local r = cmd:match("^sketch (%w+) on me$")
+    use("bal", 1.8)
+    after(0.2, function()
+      W.runes[r] = true
+      row("With a flourish, you finish sketching " .. (r == "algiz" and "an " or "a ") .. r .. " rune.")
+    end)
+  elseif cmd == "def" then
+    after(0.1, function()
+      row("You are benefitting from a " .. W.xp .. "% bonus to experience gain.")
+      row("You are benefitting from a " .. W.crit .. "% bonus to critical hits.")
+    end)
+  elseif cmd == "flip coin" then
+    after(0.1, function()
+      local here = gmcp.Room.Info.num
+      if not W.gossip[here] then
+        row("There is nobody here whose fortunes are worth the gamble. Seek out somewhere gossip flows freely before flipping a ")
+        row("faceless coin.")
+      else
+        if W.side == "crit" or W.side == "both" then W.crit = W.crit + 2 end
+        if W.side == "xp" or W.side == "both" then W.xp = W.xp + 10 end
+        if W.coinText then row(W.coinText) end
+      end
+    end)
+  elseif cmd == "touch portal" then after(0.2, function() setRoom(1226, "Rageteeth Beach") end)
+  elseif cmd == "say duanathar" then after(0.2, function() setRoom(40001, "On the clouds") end)
+  elseif cmd == "west" then after(0.2, function() setRoom(68155, "A shattered statue") end)
+  elseif cmd == "curing off" then
+    W.busyAtPause = W.busyUntil > now
+    after(0.1, function() ataxia.settings.paused = true end)
+  elseif cmd == "curing on" then after(0.1, function() ataxia.settings.paused = false end)
+  elseif cmd == "wade mnemosyne" then
+    if W.noWade then return end
+    W.wades = W.wades + 1
+    W.busyAtWade = W.busyUntil > now
+    W.pausedAtWade = ataxia.settings.paused
+    after(0.1, function()
+      row("You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which ")
+      use("bal", 3)
+    end)
+    if W.wades <= W.breaks then
+      after(1, function() row("You cease wading into the depths of the Mnemosyne.") end)
+    elseif not W.noBoon then
+      after(5, function()
+        setRoom(71017, "Wading the Mnemosyne")
+        row("As the Mnemosyne stretches ever on into the tides of Memory, you see flickers of power that may aide you in the trials ")
+      end)
+    end
+  end
+end
+
+local function reset(opts)
+  sent, echoes, timers, handlers, now, nextId = {}, {}, {}, {}, 1000000, 0
+  W = { trigs = {}, runes = {}, pad = 9, orrery = true, xp = 15, crit = 12, side = "crit",
+        gossip = { [30417] = true }, wades = 0, breaks = 0, busyUntil = 0, noPath = {} }
+  for k, v in pairs(opts or {}) do W[k] = v end
+  gmcp = { Room = { Info = { num = 9559, name = "Before a carved tunnel" } }, Char = { Status = { class = "Magi" } } }
+  ataxia = {
+    vitals = { eq = true, bal = true }, defences = {},
+    settings = { paused = false, defences = { current = "magi", defup = { magi = {}, apoo = {}, shi = {}, tek = {} } } },
+    mnemosyne = { onRunStart = function() end, onBoonsOffered = function() end, onGo = function() end,
+                  _inRun = function() return false end },
+  }
+  ataxiaTemp = { class = "Magi" }
+  ataxiaBasher = { enabled = false, inMnemosyne = false }
+  ataxiaBasher_mnemHere = nil
+  systemDefup = function(p)
+    W.defup = p
+    ataxia.settings.defences.current = p
+    -- simultaneity, then the fortify and the bind its line queues
+    W.busyUntil = now + 9
+    use("eq", 3); after(3.6, function() use("eq", 2.4) end); after(6.6, function() use("eq", 2.4) end)
+  end
+  mmp = { autowalking = false, stops = 0 }
+  mmp.gotoRoom = function(r)
+    W.walks = (W.walks or 0) + 1
+    if W.noPath[r] then return raiseEvent("mmapper failed path") end
+    mmp.autowalking = true
+    after(12, function() if mmp.autowalking then mmp.autowalking = false; setRoom(r, "room " .. r) end end)
+  end
+  mmp.stop = function() mmp.autowalking = false; mmp.stops = mmp.stops + 1 end
+  ataxiaGoWade = nil
+  dofile(SCRIPT)
+end
+
+local function aliasFires(text)
+  local src = io.open("src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/003_Go_Wade.lua"):read("*a")
+  local pat = src:match("regex: '(.-)'\r?\n")
+  return TL.matches(pat, 1, text)
+end
+
+describe("gowade, the whole trip", function()
+  it("raises both buffs, goes back to Magi, flips, travels, wades paused and unpauses", function()
+    reset()
+    ataxiaGoWade_command(nil)
+    advance(200)
+    expect(ataxiaTemp.goWade).toBe(nil)
+    expect(ataxia.defences.astronomy).toBe(true)
+    for _, r in ipairs({ "jera", "algiz", "berkana" }) do
+      expect(W.runes[r]).toBe(true)
+      expect(count(sent, "sketch " .. r .. " on me")).toBe(1)
+    end
+    expect(count(sent, "class switch alchemist")).toBe(1)
+    expect(count(sent, "class switch runewarden")).toBe(1)
+    expect(count(sent, "class switch magi")).toBe(1)
+    expect(gmcp.Char.Status.class).toBe("Magi")
+    expect(W.defup).toBe("magi")
+    expect(ataxia.settings.defences.current).toBe("magi")
+    expect(count(sent, "flip coin")).toBe(1)
+    expect(at(sent, "class switch magi") < at(sent, "flip coin")).toBe(true)
+    expect(at(sent, "flip coin") < at(sent, "touch portal")).toBe(true)
+    expect(at(sent, "curing off") < at(sent, "wade mnemosyne")).toBe(true)
+    expect(W.pausedAtWade).toBe(true)
+    expect(W.busyAtWade).toBe(false)
+    expect(ataxia.settings.paused).toBe(false)
+    expect(has(echoes, "curing is on again")).toBe(true)
+    expect(next(handlers)).toBe(nil)
+    expect(next(W.trigs)).toBe(nil)
+  end)
+
+  it("switches for nothing when the buffs are up, and keeps the defences", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true } })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(120)
+    expect(has(sent, "class switch")).toBe(false)
+    expect(W.defup).toBe(nil)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("a slow vitals packet after the switch does not wipe the defence profile", function()
+    reset({ vitalsLag = 5 })
+    ataxiaGoWade_start()
+    advance(60)
+    expect(W.defup).toBe("magi")
+    expect(ataxia.settings.defences.current).toBe("magi")
+  end)
+
+  it("sketches only the missing rune", function()
+    reset({ runes = { jera = true, berkana = true } })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(40)
+    expect(count(sent, "sketch algiz on me")).toBe(1)
+    expect(has(sent, "sketch jera")).toBe(false)
+    expect(has(sent, "alchemist")).toBe(false)
+  end)
+
+  it("a Runewarden sketches first and needs two switches, not three", function()
+    reset()
+    setClass("Runewarden"); ataxiaTemp.class = "Runewarden"
+    ataxia.settings.defences.defup.runewarden = {}
+    ataxiaGoWade_start()
+    advance(60)
+    expect(at(sent, "sketch jera on me") < at(sent, "class switch alchemist")).toBe(true)
+    expect(count(sent, "class switch runewarden")).toBe(1)
+  end)
+
+  it("finds the runes wherever the server wraps the description", function()
+    for pad = 1, 40 do
+      reset({ runes = { jera = true, algiz = true, berkana = true }, pad = pad })
+      ataxia.defences.astronomy = true
+      ataxiaGoWade_start()
+      advance(1)
+      expect(has(echoes, "runes up")).toBe(true)
+    end
+  end)
+end)
+
+describe("gowade, what can go wrong", function()
+  it("a buff that does not land: back to our class, then it asks, and `go` continues", function()
+    reset({ orrery = false })
+    ataxiaGoWade_start()
+    advance(90)
+    expect(ataxiaTemp.goWade.stage).toBe("held")
+    expect(gmcp.Char.Status.class).toBe("Magi")
+    expect(W.runes.berkana).toBe(true)
+    expect(has(echoes, "this did not go up: astronomy")).toBe(true)
+    expect(has(sent, "flip coin")).toBe(false)
+    ataxiaGoWade_command("go")
+    advance(120)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("a refused class switch is sent again", function()
+    local n = 0
+    reset({ noSwitch = function(cmd) if cmd == "class switch magi" then n = n + 1; return n <= 3 end end })
+    ataxiaGoWade_start()
+    advance(120)
+    expect(n).toBe(4)
+    expect(gmcp.Char.Status.class).toBe("Magi")
+  end)
+
+  it("no way back to our class: it stops and says which class we are", function()
+    reset({ noSwitch = function(cmd) return cmd == "class switch magi" end })
+    ataxiaGoWade_start()
+    advance(300)
+    expect(ataxiaTemp.goWade).toBe(nil)
+    expect(has(echoes, "could not switch back to Magi")).toBe(true)
+    expect(has(echoes, "you are Runewarden now; you started as Magi")).toBe(true)
+    expect(has(sent, "wade mnemosyne")).toBe(false)
+  end)
+
+  it("a class with several defence profiles and none remembered asks for one", function()
+    reset()
+    setClass("Monk"); ataxiaTemp.class = "Monk"; ataxia.settings.defences.current = ""
+    ataxiaGoWade_start()
+    advance(60)
+    expect(has(echoes, "no defence profile is known for Monk")).toBe(true)
+    expect(ataxiaTemp.goWade.stage).toBe("held")
+  end)
+
+  it("a class remembers the profile it was started with", function()
+    reset()
+    setClass("Monk"); ataxiaTemp.class = "Monk"; ataxia.settings.defences.current = "tek"
+    ataxiaGoWade_start()
+    advance(60)
+    expect(W.defup).toBe("tek")
+    expect(disk.profiles.Monk).toBe("tek")
+  end)
+
+  it("does not start in the tower, with autobash on, or in dragon form", function()
+    reset(); ataxiaBasher.inMnemosyne = true; ataxiaGoWade_start()
+    expect(ataxiaTemp.goWade).toBe(nil)
+    reset(); ataxiaBasher.enabled = true; ataxiaGoWade_start()
+    expect(ataxiaTemp.goWade).toBe(nil)
+    reset(); gmcp.Char.Status.class = "Black Dragon"; ataxiaGoWade_start()
+    expect(ataxiaTemp.goWade).toBe(nil)
+    expect(#sent).toBe(0)
+  end)
+end)
+
+local function buffed(opts)
+  reset(opts)
+  W.runes = { jera = true, algiz = true, berkana = true }
+  ataxia.defences.astronomy = true
+end
+
+describe("gowade, the coin", function()
+  it("reads the side from the DEF rows, not from words we never saw", function()
+    for side, want in pairs({ xp = "+10% experience for", crit = "+2% critical hits for", both = "experience and +2%" }) do
+      buffed({ side = side, coinText = "The coin spins." })
+      ataxiaGoWade_start()
+      advance(40)
+      expect(disk.coin.result).toBe(side)
+      expect(has(echoes, want)).toBe(true)
+      expect(disk.coin.reply).toBe("The coin spins.")
+    end
+  end)
+
+  it("tries the next tavern on the refusal and remembers the one that worked", function()
+    buffed({ gossip = { [12497] = true } })
+    ataxiaGoWade_start()
+    advance(80)
+    expect(count(sent, "flip coin")).toBe(3)
+    expect(disk.coin.room).toBe(12497)
+    disk.coin.flippedAt = nil
+    ataxiaGoWade_stop()
+    ataxiaTemp.goWade = nil
+    sent = {}
+    setRoom(9559, "x")
+    ataxiaGoWade_start()
+    advance(30)
+    expect(count(sent, "flip coin")).toBe(1)
+  end)
+
+  it("no tavern takes it: it stops and asks, and does not wade", function()
+    buffed({ gossip = {} })
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "flip coin")).toBe(4)
+    expect(ataxiaTemp.goWade.stage).toBe("held")
+    expect(has(echoes, "no tavern took the coin. Type gowade go")).toBe(true)
+    expect(has(sent, "wade mnemosyne")).toBe(false)
+    ataxiaGoWade_command("go")
+    advance(80)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("no path to any tavern also asks", function()
+    buffed({ noPath = { [30417] = true, [1731] = true, [12497] = true, [20725] = true } })
+    ataxiaGoWade_start()
+    advance(30)
+    expect(ataxiaTemp.goWade.stage).toBe("held")
+    expect(has(sent, "flip coin")).toBe(false)
+  end)
+
+  it("inside the 24 hours it walks to no tavern; after them it does", function()
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 23 * 3600, result = "xp" }
+    ataxiaGoWade_start()
+    advance(80)
+    expect(has(sent, "flip coin")).toBe(false)
+    expect(W.wades).toBe(1)
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 25 * 3600, result = "xp" }
+    ataxiaGoWade_start()
+    advance(80)
+    expect(count(sent, "flip coin")).toBe(1)
+  end)
+
+  -- These replies are INVENTED: the success and cooldown lines are not captured (2026-12-02). They
+  -- pin the fallback's choices, not the game's words.
+  it("classifies a reply when DEF shows no change", function()
+    buffed()
+    local same = { xp = 15, crit = 12 }
+    local f = ataxiaGoWade_readFlip
+    expect(f("You must wait before you flip it again.", same, same)).toBe("cooldown")
+    expect(f("The coin lands on heads.", same, same)).toBe("xp")
+    expect(f("It comes up tails!", same, same)).toBe("crit")
+    expect(f("The coin spins and lands.", same, same)).toBe("unknown")
+    expect(f("I cannot fathom the meaning of \"flip\".", same, same)).toBe("failed")
+    expect(f("", same, same)).toBe("silent")
+  end)
+
+  it("counts the hour down, also after a reload", function()
+    buffed()
+    ataxiaGoWade_start()
+    advance(80)
+    local bonus, cooldown = ataxiaGoWade_coinLeft()
+    expect(bonus > 3500 and bonus < 3600).toBe(true)
+    expect(cooldown > 86000).toBe(true)
+    local data = ataxiaGoWade.data
+    table.load = function(_, t) for k, v in pairs(data) do t[k] = v end end
+    ataxiaGoWade = nil
+    dofile(SCRIPT)
+    table.load = function() error("no file") end
+    advance(3600)
+    expect(count(echoes, "Go wade: the coin (+2% critical hits) ends in 10 minutes.")).toBe(1)
+    expect(count(echoes, "Go wade: the coin's hour is over (+2% critical hits).")).toBe(1)
+  end)
+end)
+
+describe("gowade, the wade", function()
+  local function atStatue(opts)
+    buffed(opts)
+    ataxiaGoWade.data.coin = { flippedAt = now - 7200 }
+    setRoom(68155, "A shattered statue")
+    ataxiaGoWade_start()
+  end
+
+  it("starts at the statue when we stand there", function()
+    atStatue()
+    advance(20)
+    expect(W.wades).toBe(1)
+    expect(W.walks).toBe(nil)
+  end)
+
+  it("keeps curing on until the defences have finished, also across a short gap between two casts", function()
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 7200 }
+    ataxia.settings.defences.current = ""
+    setRoom(68155, "A shattered statue")
+    ataxiaGoWade_start()
+    advance(40)
+    expect(W.defup).toBe("magi")
+    expect(W.busyAtPause).toBe(false)
+    expect(W.busyAtWade).toBe(false)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("tries again when the wade breaks off, still paused, and unpauses inside", function()
+    atStatue({ breaks = 2 })
+    advance(40)
+    expect(W.wades).toBe(3)
+    expect(count(sent, "curing off")).toBe(1)
+    expect(count(sent, "curing on")).toBe(1)
+    expect(ataxiaTemp.goWade).toBe(nil)
+  end)
+
+  it("gives up after three breaks, with curing on", function()
+    atStatue({ breaks = 99 })
+    advance(60)
+    expect(W.wades).toBe(3)
+    expect(ataxia.settings.paused).toBe(false)
+    expect(ataxiaTemp.goWade).toBe(nil)
+  end)
+
+  it("no boon screen in 20 s: curing comes back by itself", function()
+    atStatue({ noBoon = true })
+    advance(12)
+    expect(ataxia.settings.paused).toBe(true)
+    advance(20)
+    expect(ataxia.settings.paused).toBe(false)
+    expect(has(echoes, "no boon screen came")).toBe(true)
+  end)
+
+  it("no start line: three sends, then curing on", function()
+    atStatue({ noWade = true })
+    advance(60)
+    expect(count(sent, "wade mnemosyne")).toBe(3)
+    expect(ataxia.settings.paused).toBe(false)
+  end)
+
+  it("gowade stop and a death while paused both turn curing on", function()
+    atStatue({ noBoon = true })
+    advance(12)
+    ataxiaGoWade_command("stop")
+    expect(sent[#sent]).toBe("curing on")
+    atStatue({ noBoon = true })
+    advance(12)
+    ataxia.mnemosyne.swarm = { deathHold = function() return true end }
+    row("You have been slain by a fire elemental.")
+    expect(sent[#sent]).toBe("curing on")
+    expect(ataxiaTemp.goWade).toBe(nil)
+  end)
+
+  it("a wade by hand sends nothing and changes nothing", function()
+    reset()
+    row("You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which ")
+    row("You cease wading into the depths of the Mnemosyne.")
+    row("As the Mnemosyne stretches ever on into the tides of Memory, you see flickers of power that may aide you in the trials ")
+    expect(#sent).toBe(0)
+    expect(#echoes).toBe(0)
+  end)
+
+  it("gowade stop on the road stops the mapper", function()
+    buffed()
+    ataxiaGoWade_start()
+    advance(5)
+    ataxiaGoWade_command("stop")
+    expect(mmp.stops).toBe(1)
+    local n = #sent
+    advance(60)
+    expect(#sent).toBe(n)
+  end)
+end)
+
+describe("the gowade alias", function()
+  it("takes gowade and go wade with its three words, and nothing else", function()
+    for _, t in ipairs({ "gowade", "go wade", "gowade stop", "go wade go", "gowade status" }) do expect(aliasFires(t)).toBe(true) end
+    for _, t in ipairs({ "goto wade", "gowades", "wade mnemosyne", "go" }) do expect(aliasFires(t)).toBe(false) end
+  end)
+end)
+
+end)
+
+for k in pairs(_G) do
+  if before[k] == nil then _G[k] = nil end
+end
+for k, v in pairs(before) do _G[k] = v end
+table.save, table.load = realSave, realLoad
+if not ok then error(err) end

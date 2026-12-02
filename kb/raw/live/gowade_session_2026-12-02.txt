@@ -1,0 +1,271 @@
+# The maintainer's session of 2026-12-02, 09:44 to 10:32 (class Magi), read from the Mudlet buffer.
+# Rows of other players' talk and deaths are left out. Everything else is as the game and our own echoes printed it.
+# Our echoes start with (LEVI) or (MNEM); the '+ ( def' rows and the BALANCE / EQUILIBRIUM rows are ours too.
+
+##### Class switch to Runewarden, the three runes (RUNES ME alias)
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+(((((((((((((((((((( EQUILIBRIUM:3.045 ))))))))))))))))))))
+You are already wearing this item.
+Balance used: 4.0s.
+You are now a member of the runewarden class.
+All your defence priorities have been reset to defaults.
+09:44:39:605 [15636] [97] |(Penwize)|[]  
+
++ ( def avoid ) +
+(((((((((((((((((((( BALANCE: 3.857 ))))))))))))))))))))
+You prepare yourself to avoid the brunt of physical attacks.
+You begin to focus upon advanced metabolisation of the paralysis affliction.
+(LEVI): Metabolising paralysis.
+Equilibrium used: 2.55s.
+(((((((((((((((((((( EQUILIBRIUM:2.646 ))))))))))))))))))))
+Balance used: 1.8s.
+You begin sketching a jera rune on yourself.
+With a flourish, you finish sketching a jera rune.
+(((((((((((((((((((( BALANCE: 1.683 ))))))))))))))))))))
+Balance used: 0.9s.
+You begin sketching an algiz rune on yourself.
+09:44:47:838 [15636] [100] |(Penwize)|[]  
+With a flourish, you finish sketching an algiz rune.
+(((((((((((((((((((( BALANCE: 0.817 ))))))))))))))))))))
+Balance used: 0.9s.
+You begin sketching a berkana rune on yourself.
+09:44:48:655 [15636] [100] |(Penwize)|[]  
+With a flourish, you finish sketching a berkana rune.
+
+
+##### DEF: the bonus rows
+You are benefitting from a 27% bonus to experience gain.
+You are benefitting from a 13% bonus to critical hits.
+You have a critical hit bonus lasting 1 hour and 28 minutes.
+You have a critical hit penalty lasting 2 hours and 58 minutes.09:46:13:757 [15636] [100] |(Penwize)|[ [ ]]  
+
+##### CLASS SWITCH back to Magi
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the magi class.
+09:46:17:743 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+##### CLASS LIST
+Available class slots:
+--------------------------------------------------------------------------------
+Primary:                 Blademaster
+Slot 2:                  Monk
+Slot 3:                  Runewarden
+Slot 4:                  Psion
+Slot 5:                  Serpent
+Slot 6:                  Infernal
+Slot 7:                  Depthswalker
+Slot 8:                  Pariah
+Slot 9:                  Magi              (** Current **)
+Slot 10:                 Apostate
+Slot 11:                 Shaman
+Slot 12:                 Bard
+Slot 13:                 Alchemist
+Slot 14:                 Jester
+Slot 15:                 (Empty)
+Slot 16:                 (Empty)
+--------------------------------------------------------------------------------
+You have used a total of 14 of your available 16 slots.
+You are ready to switch class.
+
+
+##### Class switch to Alchemist, ASTRONOMY EMPOWER ME, class switch back 7 s later
+
+- ( def diamondskin ) -
+- ( def shroud ) -
+- ( def stoneskin ) -
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the alchemist class.
+10:10:54:886 [15636] [100] |(Penwize)|[ [ ]]  
+All your defence priorities have been reset to defaults.
+10:10:54:930 [15636] [100] |(Penwize)|[ [ ]]  
+10:10:58:973 [15636] [100] |(Penwize)|[ [ ]]  
+
++ ( def astronomy ) +
+(((((((((((((((((((( BALANCE: 4.089 ))))))))))))))))))))
+You close your eyes and, calling upon latent alchemical energies, sketch the symbol of Ethian in the air. A warm thrill 
+shivers throughout your body, and a halo of pale flames flickers momentarily about you.
+Equilibrium used: 3.12s.
+10:10:58:974 [15636] [100] |(Penwize)|[ [ ]]  
+(((((((((((((((((((( EQUILIBRIUM:3.134 ))))))))))))))))))))
+
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the magi class.
+10:11:02:264 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+(((((((((((((((((((( BALANCE: 4.003 ))))))))))))))))))))
+
+##### LOOK ME, the part with the runes
+--------------------------------------------------------------------------------
+He is an insectoid horkval. As you cast your gaze upon the figure before you, you behold a formidable presence standing 
+tall and imposing. Their face, obscured by the shadow of a menacing helm, hints at a visage weathered by countless 
+battles, with sharp cheekbones and a strong jawline suggesting an air of determination. Their body is encased in dark 
+armor adorned with intricate runes, each etching telling a tale of dark power and ancient secrets. The armor fits snugly
+against their form, accentuating the lean muscles beneath, evidence of years spent honing their skills in combat. Broad 
+shoulders, armored and imposing, speak to the strength and resilience of this enigmatic figure. Etched into the metal 
+are symbols of death and decay, a chilling reminder of the forces they command. Their arms, clad in gauntlets of 
+blackened steel, bear the scars of past conflicts, testament to the trials endured and the battles won. Beneath the 
+armor, sinewy muscles ripple with every movement, poised and ready to unleash devastation upon their foes. Despite the 
+darkness that surrounds them, there is a sense of grace and fluidity in their movements, a deadly dance born of years of
+training and discipline. A rune shaped like a mighty oak has been sketched onto him. A rune resembling an elk has been 
+sketched onto him. A rune like a lion has been sketched onto him. Vivid crimson and gold warpaint is artfully brushed 
+over his cheek to form the image of an escarbuncle.
+
+He is wearing:
+
+##### FLIP COIN at the casino entrance (New Thera), refused
+There is nobody here whose fortunes are worth the gamble. Seek out somewhere gossip flows freely before flipping a 
+faceless coin.
+09:57:48:596 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+##### FLIP COIN within a golden parlour (the casino), refused
+There is nobody here whose fortunes are worth the gamble. Seek out somewhere gossip flows freely before flipping a 
+faceless coin.
+09:57:58:258 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+##### FLIP COIN in the next shop, refused
+There is nobody here whose fortunes are worth the gamble. Seek out somewhere gossip flows freely before flipping a 
+faceless coin.
+09:58:31:303 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+##### Arrival at 21722, TOUCH PORTAL, SAY DUANATHAR, WEST
+(mapper): We've arrived! Took us 12.2s.
+
+A sandy stretch of beach.
+Dawn breaks across the land, the sky and its sparse clouds lit in fiery hues by the rising sun. Shimmering mists swirl 
+within the centre of an ominous portal. Sweating profusely as he works, a trollish dockworker is here. A bundle of 
+driftwood has collected here. Ethereal mist traces a pale echo of days past and times forgotten. The following ships are
+docked here: 5 Thalassian seastriders and 2 Windcutters. You may BOARD a docked ship or ENTER the WILDERNESS map from 
+here. 
+You see exits leading south and west.
+10:13:58:322 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+(LEVI): [V3] States reset
+A baby sea turtle waddles in from the west on his oversized flippers.
+10:14:04:695 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+As your fingertips break through the swirling mist of a shimmering portal, you are tugged through to the distant beach 
+of Rageteeth.
+Rageteeth Beach.
+Rain pours down from the sky, the dawn's light filtering dimly through the cloud cover. Shimmering mists swirl within 
+the centre of an ominous portal. The only ship docked here is a Thalassian seastrider. You may BOARD a docked ship or 
+ENTER the WILDERNESS map from here. 
+You see a single exit leading up.
+10:14:04:856 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+(LEVI): [V3] States reset
+You say in a strong, calm voice, "Duanathar."
+You quickly utter "Duanathar" and your wings flare with power before swiftly carrying you up to on the clouds.
+On the clouds. (indoors)
+You see exits leading north, northeast, east, southeast, south, southwest, west, northwest, and down.
+10:14:26:185 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+A shattered statue.
+Memory and misery conspire to haze the air with an accursed mockery of amaranthine contempt. Dawn breaks across the 
+land, the sky and its sparse clouds lit in fiery hues by the rising sun. A mist-laden whirlpool churns here, a quiet 
+susurrus whispering from its depths. A pair of broken stone legs stands abandoned atop a great plinth, the remnants of 
+the destroyed statue scattered in pieces around it. Bedecked with brass bells and covered in trinkets, a travelling cart
+leans here. There are 3 logosmas stockings here. There are 2 extravagant platinum stockings here. There are 4 grand 
+stockings here. There are 2 grand platinum stockings here. A temporary cart has been setup here, with a sign indicating 
+there are CART WARES for sale. 
+You see exits leading east, southeast, and south.
+10:14:27:348 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+##### WADE MNEMOSYNE, first try: broken by the channels that went up at the same time
+You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which 
+is begin to blur.
+(LEVI): Mnemosyne confirmed (wade started) -- no-flee mode ON (shield, don't flee).
+(LEVI): Curing -> bash (PvE: limbs first, mental spray parked).
+Balance used: 3.0s.
+10:25:52:101 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+You will now cure using the bash set.
+10:25:52:173 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+
+(MNEM): Run started (id: 7e9884e7)
+(((((((((((((((((((( BALANCE: 2.932 ))))))))))))))))))))
+You cease wading into the depths of the Mnemosyne.
+You have not opened the elemental channels required to cast that spell.
+You have not opened the elemental channels required to cast that spell.
+10:25:54:857 [15636] [100] |(Penwize)|[ [ ]] Target: Burns 0 [scald] 
+Equilibrium used: 3.12s.
+You forge a channel through to the elemental skein of the universe.
+The strength of earth is at your command.
+The power of air is harnessed to your will.
+Elemental fire burns at your behest.
+Purest water soothes you into calm.
+
+##### WADE MNEMOSYNE, second try, curing off: also broken off. SIMULTANEITY's fortify and bind ran before it
+(LEVI): System has been paused.
+10:25:57:800 [15636] [92] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+(((((((((((((((((((( EQUILIBRIUM:3.101 ))))))))))))))))))))
+Equilibrium used: 3.12s.
+You forge a channel through to the elemental skein of the universe.
+The strength of earth is at your command.
+The power of air is harnessed to your will.
+Elemental fire burns at your behest.
+Purest water soothes you into calm.
+(((((((((((((((((((( EQUILIBRIUM:3.012 ))))))))))))))))))))
+You weave a layer of protective magic about your open elemental channels.
+Equilibrium used: 3.12s.
+(((((((((((((((((((( EQUILIBRIUM:2.636 ))))))))))))))))))))
+You bind all your open elemental channels to you.
+Equilibrium used: 3.12s.
+(((((((((((((((((((( EQUILIBRIUM:0 ))))))))))))))))))))
+You weave a layer of protective magic about your open elemental channels.
+Equilibrium used: 3.12s.
+(((((((((((((((((((( EQUILIBRIUM:0.001 ))))))))))))))))))))
+You bind all your open elemental channels to you.
+Equilibrium used: 3.12s.
+
+(LEVI): Deffing up in the magi profile.
+We know of no defence named 'simultaneity'.
+(((((((((((((((((((( EQUILIBRIUM:1.674 ))))))))))))))))))))
+You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which 
+is begin to blur.
+Balance used: 3.0s.
+You cease wading into the depths of the Mnemosyne.
+
+##### WADE MNEMOSYNE, third try, curing off, nothing queued: in after 5.0 s
+(LEVI): System has been paused.
+10:31:39:702 [15636] [100] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which 
+is begin to blur.
+(LEVI): Mnemosyne confirmed (wade started) -- no-flee mode ON (shield, don't flee).
+(LEVI): Curing -> bash (PvE: limbs first, mental spray parked).
+Balance used: 3.0s.
+10:31:44:949 [15636] [100] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+You will now cure using the bash set.
+10:31:44:993 [15636] [100] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+All your defence priorities have been reset to defaults.
+10:31:45:073 [15636] [100] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+We know of no defence named 'simultaneity'.
+(((((((((((((((((((( BALANCE: 2.895 ))))))))))))))))))))
+
+(MNEM): Run started (id: 7eb7fb1a)
+- ( def deafness ) -
+- ( def blindness ) -
+- ( def insomnia ) -
+You silently slip beneath the water and the world is as it once was.
+Wading the Mnemosyne.
+There are no obvious exits.
+As the Mnemosyne stretches ever on into the tides of Memory, you see flickers of power that may aide you in the trials 
+to come:
+--------------------------------------------------------------------------------
+Hot Springs:                  Casting bloodboil heals you for 25% of your maximum health and restore 5% of your 
+willpower. This effect has a 30 seconds cooldown before it can trigger again.
+Azure Scales:                 Gain 25% resistance to cold damage.
+Tainted Grail:                Healing elixirs heal for 10% more but any stupidity you labour under will be muddled 
+further.
+Restoration:                  Restore your resources instead.
+--------------------------------------------------------------------------------
+(MNEM): Tainted Grail costs stupidity -- not immune.
+(MNEM): Azure Scales -- COMBO boon; can echo (max 2).
+(MNEM): Tainted Grail -- COMBO boon.
+BOON CLAIM <boon name> to pick one of the options.
+BOON REROLL to discard these options and see new ones (2 remaining).
+
+10:31:49:946 [15636] [100] |(Penwize)|[ [ ]] (paused)Target: Burns 0 [scald] 
+You wade 19 ripples deep into the tides of memory:

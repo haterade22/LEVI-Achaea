@@ -38,5 +38,6 @@ patterns:
 -- the correct in-Mnemosyne context.
 if ataxiaBasher_mnemHere then ataxiaBasher_mnemHere("boon screen") end
 
+if ataxiaGoWade_onEntered then ataxiaGoWade_onEntered() end  -- gowade (019): curing on again
 ataxia.mnemosyne.onBoonsOffered()
 if ataxia.mnemosyne.onBoonScreen then ataxia.mnemosyne.onBoonScreen() end -- explorer: ripple done

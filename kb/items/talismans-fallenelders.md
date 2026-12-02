@@ -4,9 +4,11 @@ confidence: mixed (tagged per claim)
 sources:
   - kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt
   - kb/raw/events/2026-12-01_fallen-elders-stocking.txt
+  - kb/raw/live/gowade_session_2026-12-02.txt
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/035_Stockings.lua
-last_verified: 2026-12-01
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/019_Go_Wade.lua
+last_verified: 2026-12-02
 ---
 
 # The Fallen Elders talisman set
@@ -20,7 +22,8 @@ affect bashing or PvP: the coin, the horn, the diamond, the spool and the map.
 
 All effects, values and cooldowns are the game's `TALISMAN INFO` text: **CONFIRMED (game text)**,
 `kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt`. No use line (the success, refusal or
-cooldown message of any command) is captured yet: each is **UNCAPTURED** until a use is pasted.
+cooldown message of any command) is captured yet, except the coin's refusal ("For our code", below):
+each other one is **UNCAPTURED** until a use is pasted.
 
 | Talisman | INFO name | Value | Command | Effect | Cooldown | Ours (2026-12-01) |
 |---|---|---|---|---|---|---|
@@ -50,8 +53,13 @@ cooldown message of any command) is captured yet: each is **UNCAPTURED** until a
   The INFO text says the map has "identical limitations" to other universe methods. So an escape with
   it takes at least the UNFURL plus a TOUCH, and probably the same wait. **INFERRED**: a capture of
   UNFURL and TOUCH must give the real lines and timing before any PvP escape uses it.
-- **The coin needs a gossip location.** A Mnemosyne room is probably not one. **UNCONFIRMED**: one FLIP
-  inside the tower would settle it.
+- **The coin needs a gossip location.** The refusal is captured: "There is nobody here whose fortunes are
+  worth the gamble. Seek out somewhere gossip flows freely before flipping a faceless coin."
+  (`kb/raw/live/gowade_session_2026-12-02.txt`). Three places in and next to the Ace of Spades Casino in New
+  Thera gave it. No accepted place, no success line and no cooldown line is captured yet (2026-12-02).
+  A Mnemosyne room is probably not one: **UNCONFIRMED**.
+- **`gowade` flips the coin** on the way to a wade (the maintainer, 2026-12-02): it tries taverns in order,
+  reads the side from the DEF bonus rows, and keeps the raw reply in `<profile>/levi_gowade.lua`.
 - **The horn needs a group that we lead,** and a denizen of the named type in the room. The valid type
   names (`UNDEAD` is the example) are **UNCAPTURED**.
 - **The diamond summons a denizen into our room.** It is a fight that we start. **UNCAPTURED**: whether

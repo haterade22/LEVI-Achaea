@@ -20,6 +20,8 @@ Patterns are Mudlet regex (`type: 1`), quoted verbatim from each trigger file.
 | 008 | Objective | `^Objective:\s+(.+)$` | `onObjective(matches[2])` | `_inRun` |
 | 009 | Run End | `^The Mnemosyne releases its hold` | `onRunEnd()` → `endRun()` | `_inRun` |
 | 016 | Run Pause | `^You whisper to the Mnemosyne and beseech that it grow still for a time\.$` | `onRunPause()` | none (flag set unconditionally) |
+| 118 | Wade Ceased | `^You cease wading into the depths of the Mnemosyne\.$` | `ataxiaGoWade_onWadeCeased()` ([09](09-go-wade.md)) | a `gowade` run in its wade step |
+| 119 | Go Wade Rune | `^With a flourish, you finish sketching an? (jera\|algiz\|berkana) rune\.$` | `ataxiaGoWade_onRune()` | a `gowade` run |
 | 017 | Splinterbark | `^Splinterbark:\s+Your tree tattoo is tainted with fell magic` | `onSplinterbarkSeen()` | none (handler self-gates on `ataxiaBasher.inMnemosyne`) |
 | 018 | Hammer and Anvil | `^Hammer and Anvil\s+\d+\s+\w+` (BOONS-list row) | sets `mnemHammerAnvil = true`, clears `ataxiaBasher.shielded` | none (flag set unconditionally; reset on run start/end) |
 | 019 | Bladed Reflexes | `^Bladed Reflexes\s+\d+\s+\w+` (BOONS-list row) | sets `bmBladedReflexes = true` (BM basher keeps `SHIN AUGMENT 1` up) | none (flag set unconditionally; reset on run start/end) |

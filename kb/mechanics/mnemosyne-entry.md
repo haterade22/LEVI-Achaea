@@ -1,0 +1,59 @@
+---
+topic: mnemosyne-entry
+confidence: mixed (tagged per claim)
+sources:
+  - kb/raw/live/gowade_session_2026-12-02.txt
+  - kb/raw/abadmin/alchemy_astronomy_16.txt
+  - kb/raw/abadmin/attainment_multiclass_2686.txt
+code:
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/019_Go_Wade.lua
+last_verified: 2026-12-02
+---
+
+# Before the wade: the way in, the channel, and buffs from another class
+
+All timings are OURS (class Magi, the Aldar Diadem worn). "Session" is
+`kb/raw/live/gowade_session_2026-12-02.txt`.
+
+## The wade is a 5 s channel
+
+- `WADE MNEMOSYNE` at "A shattered statue" (room 68155, the ruins of Seleucar). Cost: 3.0 s of balance.
+  "You begin to wade out into the depths of the Mnemosyne, ...", then 5.0 s later "You silently slip
+  beneath the water and the world is as it once was." and the boon screen. **CONFIRMED (live)**, session,
+  10:31:44.949 to 10:31:49.946.
+- **It breaks off:** "You cease wading into the depths of the Mnemosyne." Seen twice. The first time, our
+  elemental channels went up during it. The second time curing was off; the cause is not in the text.
+  **CONFIRMED (live)** that it breaks; **INFERRED** that an action of ours is the cause.
+- `WADE` with no argument gives the syntax list: MNEMOSYNE, INSPECT <person>, STATUS, LEAVE, SKIP <stone>,
+  INVADE <target>.
+
+## The way to the statue
+
+- Room 21722 (Sea Lion Cove) holds a portal. `TOUCH PORTAL` moves us to room 1226 (Rageteeth Beach): "As
+  your fingertips break through the swirling mist of a shimmering portal, ...". The artefact reference names
+  the enchanted pebble for this portal (`docs/artefacts-reference.md`). **CONFIRMED (live)** that it takes us.
+- From 1226, `SAY DUANATHAR` (eagle wings) lifts us to "On the clouds". This is NOT room 3885, the clouds
+  of Sapience: it has no `in` exit. `WEST` from it is the statue. **CONFIRMED (live)**
+- Room 68155 and its neighbours are not in the Mudlet map (2026-12-02), so no speedwalk leads there.
+- The walk from near the Sapience clouds to 21722 took 12.2 s.
+
+## Buffs that stay when we change class
+
+- `CLASS SWITCH <class>` costs 4.0 s of balance: "You are now a member of the <class> class." With our stone
+  of the lesser lorewarden we went to Alchemist and back in 7.4 s (10:10:54.886 to 10:11:02.264). The AB text
+  gives 12 hours without an artefact. The refusal line is **UNCAPTURED**. **CONFIRMED (live)**
+- A switch drops the defences of the old class (diamondskin, shroud and stoneskin were seen), and the game
+  says "All your defence priorities have been reset to defaults."
+- **Astronomy** (Alchemist, `ASTRONOMY EMPOWER ME`, 3.12 s of equilibrium) and the three runes
+  (Runewarden, `SKETCH <rune> ON ME`) stay on us after the switch back. The GMCP defence is `astronomy`.
+  Astronomy needs the city's orrery: three alchemists must focus it, and it resets each Sarapin.
+  **CONFIRMED (live)** that they stay; the orrery rule is AB text.
+- **The runes are no GMCP defence.** Only `LOOK ME` shows them: "A rune shaped like a mighty oak" (jera),
+  "A rune resembling an elk" (algiz), "A rune like a lion" (berkana), each "has been sketched onto him."
+  The server wraps that text anywhere. Balance: jera 1.8 s, algiz and berkana 0.9 s. **CONFIRMED (live)**
+
+## DEF shows the experience and critical bonus
+
+`DEF` prints "You are benefitting from a 15% bonus to experience gain." and "You are benefitting from a 12%
+bonus to critical hits." `gowade` reads both before and after the coin flip. Whether the coin changes these
+rows is **UNCONFIRMED** until the first flip.

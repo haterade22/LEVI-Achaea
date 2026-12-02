@@ -32,6 +32,7 @@ patterns:
   type: 1
 ]]--
 
+if ataxiaGoWade_onWadeStart then ataxiaGoWade_onWadeStart() end  -- gowade (019)
 ataxia.mnemosyne.onRunStart()
 -- EVERY generically-latched boon goes too (v4.7.351, deep review). The confirmed run END has
 -- always cleared the whole registry (M.clearBoonFlags); run START cleared only the hand-written

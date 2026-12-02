@@ -83,6 +83,7 @@ Full tooling for **the Mnemosyne**, Achaea's endless tower-climb PvE challenge �
 
 | Feature | Description |
 |---------|-------------|
+| **Go Wade** | `gowade` -- one command: astronomy and runes from your other classes, the faceless coin, the portal, and the wade itself |
 | **Run Telemetry** | Reports ripples, monsters, bosses, affixes, boons, and deaths to a community run tracker (opt-in, off by default) |
 | **Ripple Mini-Map** | Per-ripple 4×4 grid map with click-to-walk — the Mnemosyne is invisible to Mudlet's own mapper |
 | **Run History** | Local record of every boon offered/claimed and every affix seen, plus an all-time affix library |

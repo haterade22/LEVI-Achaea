@@ -39,6 +39,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 - [mechanics/mindnet.md](mechanics/mindnet.md): MINDNET's lines, who we call to the party and why, and what `Comm.Channel.List` says about party and city
 
 ## Items
+- [mechanics/mnemosyne-entry.md](mechanics/mnemosyne-entry.md): the way to the Mnemosyne, the 5 s wade channel and what breaks it, class switches, and the astronomy and rune buffs that survive one
 - [items/talismans-fallenelders.md](items/talismans-fallenelders.md): the 11 Fallen Elders talismans from the game's TALISMAN INFO (value, command, effect, cooldown), the 5 we hold (map, coin, horn, hourglass, diamond), and what each means for our code; no use line is captured yet
 
 ## Simulator
@@ -69,6 +70,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/help/13.7.1_curatives-and-what-they-cure.txt | HELP 13.7.1 curatives | 2026-10-10 |
 | raw/help/13.7.8_server-side-curing.txt | HELP 13.7.8 SSC commands | 2026-10-10 |
 | raw/help/conditional-afflictions-for-the-achaean-forms.txt | HELP: class active/passive cures and blockers (old skill names) | 2026-10-10 |
+| raw/live/gowade_session_2026-12-02.txt | Our session before a wade, from the Mudlet buffer: class switches, runes, astronomy, LOOK ME, three refused coin flips, the portal, three wades | 2026-12-02 |
 | raw/live/whatcures.txt | Live WHATCURES output, one line per affliction (read by `tools/kb_catalog.py`) | 2026-10-10 (hypochondria) |
 | raw/live/affliction_show/ (212), raw/live/captures/ | `kbcapture afflictions` runs: all 203 game afflictions, plus old names. Re-run 2026-10-23 (`captures/kb_capture_2026-10-23_204555.txt`): every record and the list unchanged since 2026-10-11, apart from tempered melancholic's mana-regen clause | 2026-10-23 |
 | raw/live/affliction_list.txt | AFFLICTION LIST, all 203 afflictions (4 MORE pages) | 2026-10-10 |

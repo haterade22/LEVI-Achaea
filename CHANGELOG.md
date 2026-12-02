@@ -2,6 +2,30 @@
 
 ---
 
+## 2026-12-02 - v4.7.556: `gowade`: one command from anywhere into the Mnemosyne
+
+**What.** `gowade` (or `go wade`) checks astronomy and the jera, algiz and berkana runes, switches class to Alchemist
+and Runewarden for what is missing, switches back, raises the class defences, flips the faceless coin in a tavern,
+walks to the portal (21722), goes by the clouds to the shattered statue, pauses curing, wades, and turns curing on at
+the boon screen. Also `gowade stop`, `gowade go` (continue after it asked) and `gowade status`.
+
+**Why.** The maintainer, 2026-12-02: "I want to type in a command like go wade". The maintainer's decisions: wade at
+once at the statue; stop and ask when no tavern takes the coin; the Brass Lantern Inn first.
+
+**How.** New `mnemosyne/019_Go_Wade.lua`: a 0.5 s tick over stages that finish on the game's state (class, defence,
+room), so a second `gowade` goes on after a stop. The wade is a 5 s channel that an action of ours ends; it broke off
+twice on 2026-12-02. So the run waits until equilibrium and balance stay up for 4 s before it pauses, and tries a broken
+wade again (three in all). Curing comes back on every way out, at the latest 20 s after the wade began. The coin's 1 h
+bonus and 24 h cooldown are kept in `<profile>/levi_gowade.lua`, with a reminder 10 minutes before the bonus ends.
+Triggers 118 (wade broken off) and 119 (rune finished) are new; 001, 004, 006 and 007 call the run.
+
+**Not known yet.** The coin's success and cooldown lines. The run reads the DEF bonus rows before and after the flip,
+prints the reply and saves it.
+
+**Tests.** `src_new/tests/test_go_wade.lua`, 29 tests on a small simulated game built from
+`kb/raw/live/gowade_session_2026-12-02.txt`. Docs: `.claude/projects/mnemosyne/09-go-wade.md`,
+`kb/mechanics/mnemosyne-entry.md`.
+
 ## 2026-12-02 - v4.7.555: The Last Word explosion line turns on the 90% hold
 
 The maintainer captured the explosion of the Last Word affix ("Denizens explode on death!"):

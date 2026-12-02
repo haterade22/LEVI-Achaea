@@ -34,6 +34,8 @@ patterns:
 
 local killer = matches[2]
 
+if ataxiaGoWade_onDeath then ataxiaGoWade_onDeath() end  -- gowade (019)
+
 local function realDeath()
   -- Only report if a Mnemosyne run is in progress (M._inRun). If the event's own
   -- death line differs from Achaea's generic slain message, add its pattern here.
