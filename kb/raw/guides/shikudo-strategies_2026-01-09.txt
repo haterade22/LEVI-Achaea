@@ -1,0 +1,468 @@
+Monk Combat Guide: Shikudo Strategies
+======================================
+
+Composed for advanced Shikudo practitioners.
+
+PREFACE
+-------
+
+Monks are hybrid limb/affliction fighters excelling in both 1v1 duels and
+group combat. Shikudo (staff-based martial arts) offers superior kill routes
+over Tekura through its Form system, which enables specialized attacks and
+the devastating Dispatch instant kill.
+
+This guide focuses on Shikudo strategies. While Tekura remains viable for
+Throatchop and SSK kills, Shikudo's Form transitions, affliction versatility,
+and hidden Blackout bursts make it the preferred specialization for advanced
+combat.
+
+Key Shikudo Advantages:
+- Dispatch instant kill with lower limb requirements than Throatchop
+- Form-based attack variety with affliction stacking
+- Rain form speeds up Telepathy abilities
+- Blackout bursts hide all combat actions from opponent
+
+
+CORE MECHANICS
+--------------
+
+KATA SYSTEM:
+Attacks build kata. Each form has a maximum kata limit before you stumble
+and lose all kata:
+- Standard forms: 12 kata maximum
+- Rain form: 24 kata maximum (PRIMARY PREP FORM)
+
+Form transitions require 5+ kata and RESET kata to 0. Plan transitions
+carefully to avoid wasted kata.
+
+FORM TRANSITIONS:
+Transitions are inline with your combo:
+  COMBO <target> <kick> <staff1> <staff2> TRANSITION <form>
+
+Transition Map:
+  Tykonos -> Willow
+  Willow  -> Rain
+  Rain    -> Oak or Tykonos
+  Oak     -> Gaital or Willow
+  Gaital  -> Maelstrom or Rain
+  Maelstrom -> Oak
+
+Standard Kill Cycle: Willow -> Rain -> Oak -> Gaital (when ready)
+
+HYPERFOCUS:
+Syntax: HYPERFOCUS <limb>
+Effect: Bypass parry on that limb at HALF damage cost
+Balance: 3.4 seconds to switch
+
+ALWAYS hyperfocus HEAD at combat start and never switch. The 3.4s balance
+cost makes switching impractical mid-fight. Head is your key prep target.
+
+KEY ATTACKS BY FORM:
+
+RAIN (24 kata - Primary Prep Form):
+- Kuro left/right: Leg damage + weariness/lethargy
+- Hiru: Head damage + dizziness (confusion if prone)
+- Ruku left/right/torso: Arm/torso damage + clumsiness (arms) or slickness (torso)
+- Frontkick: Arm damage, can prone
+
+OAK (Power/Affliction Form):
+- Nervestrike: Head damage + PARALYSIS (prevents parry!)
+- Livestrike: Torso damage + asthma
+- Kuro: Leg damage + weariness/lethargy
+- Ruku torso: Torso damage + slickness
+- Risingkick head: Head damage, stuns if prone
+
+GAITAL (Kill Form):
+- Sweep: Knocks prone (uses BOTH arm balances - only 1 kick allowed)
+- Needle: High head damage + windpipe damage (REQUIRED for Dispatch)
+- Spinkick: Torso (standing) or HEAD (prone) - INSTANT MANGLE if prone+damaged head
+- Kuro: Leg damage + weariness/lethargy
+- Flashheel: High leg damage
+- Dawnkick: Head damage + epilepsy
+
+WILLOW (Speed Form):
+- Hiraku: Head damage + anorexia + stuttering
+- Hiru: Head damage + dizziness
+- Flashheel: Leg damage
+
+
+1V1 KILL ROUTES
+---------------
+
+=== DISPATCH (Limb-Based) - PRIMARY KILL ===
+
+Requirements for DISPATCH <target>:
+1. Target must be PRONE (from Sweep)
+2. At least ONE LEG broken (100%+ damage)
+3. HEAD broken/damaged (100%+ or damagedhead affliction)
+4. WINDPIPE damaged (from Needle - damagedwindpipe or crushedthroat)
+
+CRITICAL RULE: NEVER break legs until head is also prepped!
+Breaking legs prematurely wastes your setup.
+
+Phase 1 - Leg Prep (Rain Form):
+- Goal: Both legs to ~90.8% (one Kuro from breaking)
+- Use: Kuro left, Kuro right to balance prep
+- Protection: Use LIGHT modifier on prepped legs to avoid breaks
+- Transition: Rain -> Oak when kata >= 5 and legs prepped
+- Note: Rain has 24 kata capacity = ~8 combos of sustained prep
+
+Phase 2 - Head Prep (Oak Form):
+- Goal: Head to ~92% (one hit from breaking)
+- Use: NERVESTRIKE (paralysis prevents parrying!) then Risingkick head
+- Order: Staff attacks FIRST (Nervestrike + staff), then kick
+  Example: COMBO <target> nervestrike kuro left risingkick head
+- Paralysis from Nervestrike stops them parrying your head attacks
+- Transition: Oak -> Gaital when BOTH legs AND head prepped
+
+Phase 3 - Kill (Gaital Form):
+- Combo 1: SWEEP + KURO (prones + breaks both legs)
+  Syntax: COMBO <target> sweep flashheel left
+- Combo 2: SPINKICK + NEEDLE (breaks head + windpipe damage)
+  Syntax: COMBO <target> spinkick needle needle
+  Note: Spinkick on prone target with damaged head = INSTANT MANGLE
+- Combo 3: DISPATCH <target> (instant kill)
+
+If kill fails: Gaital -> Maelstrom -> Oak (cycle back for more prep)
+
+
+=== LOCK ROUTE (Affliction-Based) ===
+
+Goal: Build to truelock, then kill through sustained damage pressure.
+
+Lock Progression:
+  Softlock:   asthma + anorexia + slickness
+  Venomlock:  softlock + paralysis
+  Hardlock:   venomlock + impatience (Telepathy)
+  Truelock:   hardlock + weariness (blocks Fitness)
+
+Shikudo Affliction Sources:
+- Hiraku (Willow): anorexia + stuttering
+- Livestrike (Oak/Maelstrom): asthma
+- Ruku torso (Rain/Oak/Gaital/Maelstrom): slickness
+- Nervestrike (Oak): paralysis
+- Kuro (Rain/Oak/Gaital): weariness/lethargy
+
+Telepathy Integration:
+- Establish MINDLOCK first (required for other Telepathy)
+- MIND IMPATIENCE for hardlock (use in Rain for speed bonus!)
+- MIND BATTER for stupidity + epilepsy + dizziness stack
+
+Form Strategy:
+1. Willow: Hiraku for anorexia
+2. Rain: Ruku torso for slickness, build kata
+3. Oak: Livestrike for asthma, Nervestrike for paralysis
+4. Stay in Oak/Rain: Mind Impatience for hardlock, maintain afflictions
+
+Kill Method: Pure damage pressure on truelocked target.
+
+
+=== RIFTLOCK (Blackout Burst) - ADVANCED ===
+
+The Riftlock combines hidden Blackout bursts with affliction pressure.
+Opponent sees NOTHING during Blackout - they must DIAGNOSE to know state.
+
+Setup Phase (Oak):
+- Build hindrance: Nervestrike (paralysis), Ruku (clumsiness)
+- Establish mindlock
+- Transition: Oak -> Willow -> Rain when para + clumsy established
+
+Prep Phase (Rain):
+- Build to 9+ kata
+- Optional: Additional afflictions with Kuro (weariness) and Hiru (dizziness)
+
+Blackout Burst (Rain at 9+ kata):
+1. MIND BLACKOUT (opponent goes blind)
+2. MIND PARALYSE (stops parry - HIDDEN)
+3. Frontkick + Kuro + Ruku burst (all HIDDEN)
+   Example: COMBO target frontkick left kuro left ruku right
+
+Result State After Burst:
+- Limbs: Both arms damaged, one leg damaged
+- Afflictions: paralysis, clumsiness, healthleech, weariness, lethargy
+
+Continuation (Oak):
+1. Transition to Oak
+2. Livestrike for asthma (buried in kelp stack)
+3. Ruku torso for slickness
+4. Nervestrike for paralysis refresh
+5. MIND IMPATIENCE for hardlock
+6. Continue pressure or transition to Gaital for Dispatch
+
+Psychology: Most opponents assume you're just disrupting during Blackout
+and will CONCENTRATE. Meanwhile you've paralyzed them, burst limbs, and
+stacked afflictions. When Blackout ends, they're in terrible state with
+ZERO information about what happened.
+
+
+=== SCYTHE FORK (Gaital) - ADVANCED ===
+
+Fork the opponent into choosing between head or leg death.
+
+Setup Combo:
+1. SWEEP + break right leg to level 2 (prone + leg damage)
+2. SPINKICK + break left leg to level 3 + crushed throat
+3. Hit right leg to level 2
+
+Enemy Forced Choices:
+
+If they MENDING HEAD (for crushed throat):
+- Counter: If they restoration leg, transition Rain and push for Scythe
+
+If they RESTORATION HEAD (level 3):
+- Counter: Needle Dispatch is now available
+
+If they HOLD SALVE:
+- Counter: Mind Impatience, Mind Batter on repeat to pressure Scythe
+
+Outcome: They pick head or leg first, or die to Scythe.
+
+
+GROUP COMBAT
+------------
+
+=== SMALL GROUPS (2-4 Members) ===
+
+With Affliction-Based Teammates (Serpent, Apostate, Occultist):
+- Your job: Assist with hindering while they build locks
+- Primary: MIND BATTER followed by MIND IMPATIENCE in Rain form
+- CRITICAL: Rain form speeds up Telepathy - always use Rain for mind attacks
+- Use MIND PARALYSE to help lock classes get ahead
+- KAI CRIPPLE forces opponents to prioritize limbs over lock afflictions
+
+With Damage-Based Teammates (Knight, Blademaster, Magi):
+- Coordinate which limbs each person targets
+- Your focus: One leg with Kuro prep, then Sweep + Spinkick for damage
+- Communicate leg breaks so teammates can pile on prone targets
+- Use SWK combos to finish leg breaks if STR-based
+
+Utility in Small Groups:
+- MIND THROW: Separate target from group before fight starts
+- JPK combos: Effective vs targets using evade to escape
+- MIND BLACKOUT: Hidden bursts even more devastating with group following up
+
+
+=== LARGE GROUPS (5+ Members) ===
+
+Priority Strategy Order:
+
+1. RANGED BURST DAMAGE (Primary Role):
+- KAI yourself and other monks constantly
+- KAI CHOKE for ranged LoS burst damage (INT monks)
+- MIND CRUSH for ranged damage alternative
+- Time these with group damage spikes for kills
+
+2. QUICK LIMB PRESSURE:
+- Rain form: Kuro left leg twice quickly (prep in ~2 combos)
+- Don't waste time on SWK unless STR-based
+- INT monks: Start Kai Choking once leg prepped
+- STR monks: SWK + BBT sequence when legs break
+
+3. TARGET DISRUPTION:
+- MIND BATTER into MIND DISRUPT on high-priority targets
+- Batter slows heavily afflicted targets terribly
+- Follow with KAI CHOKE (INT) or SWK + BBT (STR)
+
+4. KAI CRIPPLE:
+- Reserve for hardest-to-hold-down combatants
+- With large group affliction pressure, nearly guarantees kill
+- Timing is critical - use when target is already pressured
+
+
+=== UTILITY STRATEGIES ===
+
+Mind Radiance (Defense Strip):
+1. Use MIND ISOLATE on target
+2. Activate MIND CLOAK
+3. Begin MIND RADIANCE
+4. You must stay COMPLETELY STILL for duration
+5. Target must stay in area (not same room)
+6. Best vs low-to-mid tier combatants
+
+Mind Sapience (Intelligence Gathering):
+- Find enemy leader
+- Use MIND SAPIENCE to gather attack plans
+- Relay timing, targets, and methods to your group
+- Underutilized but extremely effective
+
+Mind Strip/Brazier (High-Level):
+1. MIND BLACKOUT x2 (first one they'll tree)
+2. Strip defenses while blacked out
+3. Refresh BLACKOUT every 2-3 attempts
+4. Strip cloak tattoo
+5. MIND THROW to room without monolith (or brazier if no monolith)
+6. Hope they didn't notice cloak strip
+
+Kai Surge (Dismount):
+- Use vs mounted targets who stop frontkick
+- FASTER in Rain stance
+- Essential vs mounted momentum classes
+
+
+ADVANCED TACTICS
+----------------
+
+=== KATA DOUBLE-UP (9/10 Kata) ===
+
+Goal: Maximize affliction burst in single combo window.
+
+Execution:
+1. Build to 9-10 kata in Rain
+2. Use double Kuro + Ruku combo for maximum affliction burst:
+   COMBO target frontkick left kuro left kuro right ruku torso
+3. Swap form immediately after burst
+4. Use the affliction burst to pressure next stance
+
+Benefit: Massive affliction pressure (weariness, lethargy, clumsiness,
+slickness) all landing in one combo window.
+
+
+=== STANCE FLOW STRATEGY ===
+
+Oak Start:
+- Best early hindrance with paralysis and clumsiness
+- Nervestrike + Ruku provides immediate combat pressure
+- Good for establishing control
+
+Gaital Transition:
+- Enter Gaital with strong affliction state
+- Coming in with: clumsiness, healthleech, lethargy, weariness
+- Strong continuance because of stacked afflictions
+
+Rain Strategy:
+- Lose some direct affliction pressure
+- GAIN: Mind attacks (impatience, batter, blackout, illusion)
+- Telepathy is SPED UP in Rain stance
+- Hiru for dizziness (confusion if prone)
+- Easy prone with frontkick
+- Kai Surge faster
+
+
+=== BLACKOUT TACTICS (Rain) ===
+
+Blackout is a no-brainer in Rain if not using Telepathy elsewhere.
+
+Hidden Combo:
+- Blackout, then combo 1 time - combo is COMPLETELY HIDDEN
+- Forces opponent to diagnose or play defensive
+- Most assume you're disrupting and will concentrate
+
+Things to Slip Under Blackout:
+- Any telepathy attack (impatience, paralyse, batter)
+- Any combo available in Rain
+- Strip a defence (if feeling lucky)
+- Confusion via frontkick hiru
+
+Confusion Pressure:
+1. Blackout into frontkick hiru (prone + confusion)
+2. If they don't cure confusion, slip Mind Impatience before herb balance
+3. Then DISRUPT - devastating
+4. Confusion extends equilibrium recovery by 100%
+
+
+=== SPINKICK HEAD OPTIMIZATION ===
+
+Mechanic: Spinkick behavior changes based on target state:
+- Standing: Hits TORSO
+- Prone: Hits HEAD with massive damage
+- Prone + Damaged Head: INSTANTLY MANGLES head (level 2 -> level 3)
+
+Optimization:
+- Head prep is ~60% when starting in Oak with hyperfocus
+- DROP hyperfocus right before Spinkick for maximum damage
+- The instant mangle is key to fast Dispatch setup
+
+
+=== FIGHTING MOMENTUM CLASSES ===
+
+Biggest Threats: Serpents, Dual-Wielders, fast affliction classes
+
+Principle: Hit and run, slow prep
+
+Strategy:
+- Don't sit in combat against momentum classes
+- Run when they have ~3 afflictions on you
+- Stay within kata fall-off timer
+- Super fast momentum classes are your biggest threat
+- Time is everything - manage your windows carefully
+
+Vs Mounted Targets:
+- Mounted stops frontkick and many monk abilities
+- Solution: KAI SURGE to dismount
+- Kai Surge is FASTER in Rain stance
+
+
+=== ILLUSION FOR TELEPATHY (Rain) ===
+
+Rain stance makes Telepathy faster, and illusions cannot be seen through.
+
+Usage:
+- Use when losing pressure in Rain anyway
+- Slip in moments before enemy gets balance
+- Illusion disrupts while you actually attack
+
+Synergy: Rain speeds up Telepathy, making illusion more viable.
+
+
+FORM REFERENCE QUICK-GUIDE
+--------------------------
+
+TYKONOS: Starting form, limited options
+  Attacks: thrust, sweep
+  Kicks: risingkick
+  -> Willow (5+ kata)
+
+WILLOW: Speed form, head prep
+  Attacks: dart, hiru, hiraku
+  Kicks: flashheel
+  -> Rain (5+ kata)
+  Strategy: Hiraku for anorexia, transition to Rain at 6 kata
+
+RAIN: PRIMARY PREP FORM (24 kata!)
+  Attacks: kuro, hiru, ruku
+  Kicks: frontkick
+  -> Oak or Tykonos (5+ kata)
+  Strategy: Kuro for leg prep, 24 kata = ~8 combos sustained damage
+  Telepathy: FASTER in Rain - use for mind attacks
+
+OAK: Power and afflictions
+  Attacks: kuro, nervestrike, livestrike, ruku
+  Kicks: risingkick
+  -> Gaital or Willow (5+ kata)
+  Strategy: Nervestrike FIRST (para stops parry), then head prep
+  Go to Gaital ONLY when both legs AND head prepped
+
+GAITAL: KILL FORM
+  Attacks: needle, sweep, kuro, ruku, jinzuku
+  Kicks: spinkick, flashheel, dawnkick
+  -> Maelstrom or Rain (5+ kata)
+  Has: SWEEP, NEEDLE, SPINKICK, DISPATCH
+  This is where you execute the kill sequence
+
+MAELSTROM: Alternative kill with Crescent
+  Attacks: ruku, livestrike, jinzuku, sweep
+  Kicks: risingkick, crescent
+  -> Oak (5+ kata)
+  Strategy: Cycle out if kill fails in Gaital
+
+
+TRANSITION QUICK REFERENCE
+--------------------------
+
+Optimal Kill Cycle:
+  Willow (head start) -> Rain (leg prep) -> Oak (head finish) -> Gaital (kill)
+
+If Kill Fails:
+  Gaital -> Maelstrom -> Oak -> (continue cycle)
+
+Kata Thresholds:
+- Transition at 5+ kata (any form)
+- Willow: Go to Rain at 6 kata (avoid over-prepping)
+- Rain: Go to Oak at 21 kata maximum (safety before 24 stumble)
+- Non-Rain forms: Consider transition at 9+ kata to avoid 12 stumble
+
+Rain Advantages:
+- 24 kata capacity (double normal)
+- Telepathy speed bonus
+- Kai Surge speed bonus
+- Best for sustained prep and mind attacks

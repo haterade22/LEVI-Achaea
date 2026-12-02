@@ -541,7 +541,7 @@ spinkick:
   effect: "Torso damage (standing) or HEAD damage (prone)"
   syntax: "COMBO <target> spinkick <staff1> <staff2>"
   forms: [Gaital]
-  critical: "If prone + damaged head → INSTANTLY MANGLES head! (Mystor; unconfirmed in game text)"
+  critical: "If prone + damaged head → INSTANTLY MANGLES head! (Mystor; CONFIRMED by the game's record, kb/raw/abadmin/shikudo_spinkick_2509.txt)"
   offense: "006 (v4.7.420) spinkicks a prone head that is not damaged yet when she stays down and one needle
     would not finish it; 007 spinkicks any prone target in Gaital"
 
@@ -984,9 +984,9 @@ current_system:
   hyperfocus:
     description: "Bypasses parry on a limb at cost of HALF damage"
     syntax: "HYPERFOCUS <limb|NONE>"
-    balance_cost: "3.4 seconds"
+    balance_cost: "3.7 s, twice, for ANOTHER PLAYER (Elmer; 3ys7NuHA:2301-2306, 2N1HTSWZ:1315-1320). Ours is not captured. This said 3.4 without a source until 2026-12-02"
     strategy: "ALWAYS hyperfocus HEAD at combat start, never switch"
-    reason: "Head is key prep target; 3.4s cost makes switching impractical"
+    reason: "Head is key prep target; the cost of more than a full combo makes switching impractical"
     damage_adjustment: "Damage on the hyperfocused limb is halved (Shikudo.wiki:336), so the head prep threshold
       moves from 86.6% to 93.3% with needle or nervestrike. Mystor's needle did +6.7% (13.4 / 2) and his client
       logs '-Def: hyperfocus.' in two other fights, so his spinkick's +15% was most likely halved too"
@@ -994,7 +994,7 @@ current_system:
       - "shikudo.hyperLimb() (006:182): reads ataxiaTemp.hyperLimb, which trigger shikudo/003_Hyperfocus_Detection
         writes (003:39). Since v4.7.420 getAttackDamage, the thresholds and parriedLimb read it; before, 006
         read shikudo.state.hyperfocus, which nothing wrote, so the halving never applied (plan finding 6).
-        003's pattern and the remove line are uncaptured (only Mystor's '-Def: hyperfocus.' is in a log), so
+        003's pattern is the game's line (3ys7NuHA:2305, 2N1HTSWZ:1319). The remove line is uncaptured ('-Def: hyperfocus.' is Mystor's client), so
         hyperLimb() fails safe: once GMCP's defence list is known and lacks hyperfocus it returns nil"
       - "shikudo.setHyperfocus(limb) / resetHyperfocus() (006:378, 415): write and clear ataxiaTemp.hyperLimb.
         Nothing calls them; kept for a manual reset"
@@ -1162,7 +1162,7 @@ vv_telepathy:
 ```
 
 ## Advanced Shikudo Combat Strategies (Mystor's Insights)
-
+Group roles and the utility plans (throw, sapience, radiance, the hidden strip), from a guide and not confirmed: `kb/combat/shikudo.md`, "A strategy guide of 2026-01-09".
 ### Fighting Momentum Classes
 ```yaml
 principle: "Hit and run, slow prep"

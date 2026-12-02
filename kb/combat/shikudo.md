@@ -9,7 +9,7 @@ sources:
   - kb/raw/wiki/Telepathy.wiki
   - kb/raw/wiki/Kaido.wiki
   - kb/raw/live/affliction_show/blackout.txt, disrupted.txt
-  - the user and Mystor, in game, 2026-10-11 (Telepathy and the mind lock; blackout)
+  - the user and Mystor, in game, 2026-10-11 (Telepathy and the mind lock; blackout); kb/raw/guides/shikudo-strategies_2026-01-09.txt (a guide, checked below)
 code:
   - src_new/triggers/levi_ataxia/for_levi/leviticus/563-587 (strike triggers, strike-start dedupe reset)
   - src_new/triggers/levi_ataxia/for_levi/leviticus/789 + src_new/scripts/.../levi_scripts/shikudo/010_Shikudo_Strike_Ledger.lua (the strike ledger)
@@ -794,6 +794,56 @@ v4.7.474 fixes.** They are the baseline: 21 set switches in under 5 minutes, 18 
 
 **We died to two Depthswalkers (`102138_Tabethys`, rows 8749-9313). Alias rounds did not cause it:** the last combo landed 0.88 s before death. The route is in [docs/kill-paths.md](../../docs/kill-paths.md). v4.7.476 adds a
 display-only alert (`class_detect/002`): a box at the attune, a box when the shadow is taken, and `SHADOW(name)` beside the locks on the prompt.
+
+## A strategy guide of 2026-01-09, checked against the records (2026-12-02)
+
+Source: `kb/raw/guides/shikudo-strategies_2026-01-09.txt`, a text file from the maintainer's workspace. The author is not
+known. **It is not a second witness for most of what it says.** Its Dispatch phases, its kata limits and its "advanced
+tactics" repeat `.claude/classes/monk.md` as that page was one day earlier (commit `a8f87ea4`, 2026-01-08), with the errors
+that were corrected since. So do not cite it to support that page. The group and utility parts were not in the page then.
+
+**Wrong in the guide** (the game's record wins, `kb/raw/abadmin/`):
+
+| The guide says | The record or the logs |
+|---|---|
+| DISPATCH needs one broken leg | Prone, a damaged head and a damaged windpipe (`shikudo_dispatch_2513`). A broken leg only keeps the target down |
+| Never break a leg before the head is prepped | FLASHHEEL breaks a leg in one blow, and the recorded kill used that every round ("Dispatch, as it was done", above) |
+| Phase 3, combo 1: SWEEP + KURO, which breaks both legs | A sweep uses both arm balances, so only a kick goes with it (`shikudo_sweep_2495`). The guide's own example, `sweep flashheel left`, is correct and breaks one leg |
+| `frontkick left kuro left kuro right ruku torso` | Four attacks. A combo holds three, and one kick at most (`shikudo_combo_2486`). The legal form is `kuro left kuro right ruku torso` |
+| A stumble at 12 kata, and at 24 in Rain | No number is in any record. The chance grows with the chain, and Rain allows twice the normal length (`shikudo_kata_2493`, `shikudo_rain_2497`). Our limits are a policy ("Conflicts and open questions", below) |
+| A stumble costs the kata | It also puts the monk back into Tykonos (`shikudo_kata_2493`) |
+| A mind lock is required for other Telepathy | Only outside the room and for certain skills ("Telepathy", above) |
+| The target sees nothing in a blackout | "Many things", not all (AFFLICTION SHOW blackout) |
+| MIND RADIANCE is a defence strip | It is the instant kill (`telepathy_radiance_943`). The strip is MIND STRIP (`telepathy_strip_937`) |
+| HYPERFOCUS costs 3.4 s of balance | 3.7 s, twice, for ANOTHER PLAYER (Elmer, artefacts not known: 3ys7NuHA:2301-2306, 2N1HTSWZ:1315-1320). The record lists no cost. Ours is not captured |
+| "KAI yourself and other monks" | KAI BOOST and KAI HEAL work on yourself only (`kaido_kaiboost_900`, `kaido_kaiheal_898`) |
+| SWK, BBT and JPK in the group part | Tekura commands (sweep, backbreaker, jumpkick). A Shikudo monk does not have them |
+
+**What it adds** (confidence: guide. No log shows these as group tactics. Our lock offense, 007, already sends BATTER, IMPATIENCE
+and PARALYSE in a duel. The costs are BASE, from the records):
+
+- **With affliction classes beside us:** MIND BATTER (stupidity, epilepsy and dizziness in one cast, 4.00 s, 500 mana), then MIND
+  IMPATIENCE (1.50 s), in Rain. MIND PARALYSE (2.00 s) puts the lock classes ahead. Why it can work (our reasoning): all four
+  mental afflictions are cured by goldenseal or plumbum, on the same eating balance that the partner's asthma and paralysis need.
+  The classes named are Serpent, Apostate and Occultist.
+- **KAI CRIPPLE (4.00 s, 41 kai) when the target is already under pressure,** on the opponent who is hardest to hold: all four
+  limbs then compete with the lock afflictions for the target's attention. It is the one kai spend to save for a group kill.
+- **In a large group: damage from range.** KAI CHOKE reaches any adventurer in line of sight (4.00 s, 10 kai, 50 mana) and does more to a
+  damaged or mangled head or torso, or to a clamped mind. MIND CRUSH reaches five rooms or line of sight, with a lock when the
+  target is not in the room (3.40 s, 150 mana). **Our order is the user's, not the guide's:** crush in Rain, and choke
+  when the crush cannot go (`srd`, v4.7.456; `kb/raw/players/shikudo-2026-11-02.txt`).
+- **MIND BATTER, then MIND DISRUPT on a priority target.** Confusion doubles the recovery of equilibrium (AFFLICTION SHOW), so a
+  disrupt after a confusion is the stronger one; our lock offense already sends CONFUSE before DISRUPT.
+- **MIND THROW takes one target out of their group** before the fight (3.00 s, 150 mana). The record adds the price: it breaks every
+  mind lock that we hold.
+- **MIND SAPIENCE on the enemy leader** shows what that person does, so also the orders typed to the group. It needs a lock, costs 4.00 s and 500 mana,
+  and then drains mana and willpower. Mystor's logs show how much it gives ("What the opponents typed", above).
+- **RADIANCE from a distance:** MIND CLOAK ON (the lock is harder to notice and to reject), lock, MIND ISOLATE (no communication from
+  outside the target's room), then MIND RADIANCE. We may do nothing else while it builds, and the target breaks it
+  by walking into our room. The record and the wiki differ on the time: 4.00 s and 20.00 s of equilibrium.
+- **A hidden strip:** two blackouts (the tree takes the first one), MIND STRIP under the second, a new blackout after two or
+  three strips. The goal is the cloak tattoo, and then a throw into a room where the target can be summoned. UNCONFIRMED: no source
+  here says that MIND STRIP can take the cloak tattoo.
 
 ## Conflicts and open questions
 

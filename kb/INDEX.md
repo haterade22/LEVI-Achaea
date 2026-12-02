@@ -146,6 +146,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/announcements/classleads_2026-10-23_part2.txt | Part 2 of the 2026-10-23 class-lead post: Groves, Metamorphosis, Oppression, Reclamation, the Serpent snake, DWB inline invests, CLOTTING | 2026-10-23 |
 | raw/guides/lock-types.txt | Community guide: lock types | 2026-10-10 |
 | raw/guides/active-and-passive-cures-with-fire-lines.txt | Community guide: what each class cure looks like | 2026-10-10 |
+| raw/guides/shikudo-strategies_2026-01-09.txt | Shikudo strategy guide, author not known. Mostly our own `monk.md` of 2026-01-08 in other words, so it is no independent source. Its errors and its new ideas: [combat/shikudo.md](combat/shikudo.md), "A strategy guide of 2026-01-09" | 2026-12-02 |
 
 ## Related references outside kb/
 - `.claude/classes/<class>.md`: per-class dossiers (kill routes, abilities)
