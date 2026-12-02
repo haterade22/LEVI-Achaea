@@ -45,11 +45,46 @@ describe("a leader's call", function()
     partyleader, partyrelay, target = "Tabethys", true, "Lauryyn"
   end
 
-  it("for a new name runs the switch, with no relay", function()
+  it("for a new name runs the switch, and leaves the relay on", function()
     fresh()
     call("Tabethys", "Froedine")
     expect(aliases[1]).toBe("t Froedine")
-    expect(partyrelay).toBe(false)
+    expect(partyrelay).toBe(true)
+  end)
+
+  it("the switch goes to party, and relay off stays off", function()
+    local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/combat_aliases/002_Targeting.lua"
+    local savedSend, savedSwitch, savedTemp = send, switchTarget, tempTrigger
+    local savedKill, savedNDB, savedGmcp = killTrigger, ataxiaNDB_Acquire, gmcp
+    local savedAllowed = ataxia_partyCallAllowed
+    local out = {}
+    send = function(c) out[#out + 1] = c end
+    switchTarget = function(w) target = w end
+    tempTrigger, killTrigger = function() return 1 end, function() end
+    ataxiaNDB_Acquire = function() end
+    gmcp = { Char = { Status = { race = "Human" } } }
+    ataxia_partyCallAllowed = function() return true end
+    local function run(on)
+      out = {}
+      fresh()
+      partyrelay = on
+      expandAlias = function(a) matches = { a, (a:gsub("^t ", "")) }; body(ALIAS)() end
+      call("Tabethys", "Froedine")
+      return table.concat(out, "|"), partyrelay
+    end
+    local ok, sentOn, keptOn, sentOff, keptOff = pcall(function()
+      local a, b = run(true)
+      local x, y = run(false)
+      return a, b, x, y
+    end)
+    send, switchTarget, tempTrigger = savedSend, savedSwitch, savedTemp
+    killTrigger, ataxiaNDB_Acquire, gmcp = savedKill, savedNDB, savedGmcp
+    ataxia_partyCallAllowed = savedAllowed
+    assert(ok, tostring(sentOn))
+    expect(sentOn).toBe("pt target: Froedine")
+    expect(keptOn).toBe(true)
+    expect(sentOff).toBe("")
+    expect(keptOff).toBe(false)
   end)
 
   it("for the name we hold does nothing at all", function()

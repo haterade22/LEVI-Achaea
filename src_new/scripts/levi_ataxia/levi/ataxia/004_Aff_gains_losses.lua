@@ -331,11 +331,9 @@ function gotAff()
   -- Handle Retardation or Aeon
   elseif aff == "aeon" and ataxia.afflictions.asthma then
     send("curing prioaff asthma")
-    partyrelay = false
     retardationOn()
   elseif aff == "aeon" and not ataxia.retardation then
     send("curing prioaff aeon")
-    partyrelay = false
     retardationOn()
   -- Asthma gained while aeon active - prioritize asthma so we can smoke elm
   elseif aff == "asthma" and ataxia.afflictions.aeon then
@@ -454,7 +452,6 @@ function lostAff()
   elseif aff[1] == "aeon" and ataxia.retardation then
     retardationOff()
     myaeon = false
-    partyrelay = true
   elseif aff[1] == "impatience" then
      myaeon = false
   -- impSnap removed: Serpents no longer deliver impatience via SNAP, they use Impulse instead

@@ -603,7 +603,7 @@ function M.onLastWordSeen()
   if mnemLastWord then return end
   mnemLastWord = true
   if not M._quiet() then
-    M.echo("<red>Last Word<reset> active -- denizens explode on death; holding each room until 90% HP")
+    M.echo("<red>Last Word<reset> active -- denizens explode on death; holding each room until 90% HP; in a crowd the escape lines keep one explosion in reserve")
   end
 end
 

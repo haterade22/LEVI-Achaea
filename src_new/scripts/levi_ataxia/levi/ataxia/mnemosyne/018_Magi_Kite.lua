@@ -327,8 +327,9 @@ function K.wanted(hp, cause)
   local s = sw._cfg()
   hp = hpNow(hp)
   if hp <= 0 then return false, "health unknown" end
-  if not cause and hp > (tonumber(s.escapeAt) or 35) then
-    return false, "health " .. hp .. "% is above the escape line " .. (tonumber(s.escapeAt) or 35) .. "%"
+  local escLine = (sw.escapeLine and sw.escapeLine()) or tonumber(s.escapeAt) or 35
+  if not cause and hp > escLine then
+    return false, "health " .. hp .. "% is above the escape line " .. escLine .. "%"
   end
   do
     local okM, mwhy = K.movable()
@@ -385,6 +386,7 @@ function K.start(hp, cause)
   if sw.state ~= "idle" then sw.reset("magi kite") end -- the ladder resets the same way before it leaves
   local s = sw._cfg()
   local t = now()
+  local escLine = (sw.escapeLine and sw.escapeLine()) or tonumber(s.escapeAt) or 35
   ataxiaTemp.magiKiteCoolUntil, ataxiaTemp.magiKiteCoolWhy = nil, nil
   ataxiaTemp.magiKite = { phase = "cast", fight = cur(), at = t, phaseAt = t, arrivedAt = t - K.SETTLE,
                           follows = 0, cycles = 0, misses = 0, cause = cause }
@@ -392,11 +394,11 @@ function K.start(hp, cause)
   local nofly = K.flyWhyNot()
   local how = nofly and "cast, step out, come back" or "cast, fly, heal, land"
   local line = cause and tostring(cause) or ("health " .. hpNow(hp) .. "% is at or under the escape line "
-    .. (tonumber(s.escapeAt) or 35) .. "%")
+    .. escLine .. "%")
   decide("start", line .. ": " .. how .. (ladderLive() and "" or " (the explorer is off: the kite has the room alone)"),
     nofly and { skip = { { "fly", nofly } } } or nil)
   echo("<indian_red>MAGI KITE<reset> -- " .. hpNow(hp) .. "% (" .. (cause and tostring(cause)
-    or ("line " .. (tonumber(s.escapeAt) or 35) .. "%")) .. "): " .. how
+    or ("line " .. escLine .. "%")) .. "): " .. how
     .. ". Stormhammer at 3+ denizens, the staffcast at 1-2. Ends at " .. (tonumber(s.returnAt) or 85) .. "% and cured.")
   -- THE FIRST MOVE IS THE WAY OUT, NO CAST (2026-11-30): a kite started by a danger (the reflection
   -- stand's "one more blow is too many", the danger level's "the swarm cannot leave"), or with a

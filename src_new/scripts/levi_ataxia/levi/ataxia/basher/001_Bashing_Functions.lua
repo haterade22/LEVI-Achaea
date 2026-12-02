@@ -914,9 +914,9 @@ local function lastStandNow() return (getEpoch and getEpoch()) or os.time() end
 function ataxiaBasher_lastStandCritical(hpp)
   local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
   local cfg = (S and S._cfg and S._cfg()) or {}
-  local pct = tonumber(cfg.escapeAt) or 35
+  local pct = (S and S.escapeLine and S.escapeLine()) or tonumber(cfg.escapeAt) or 35
   if (tonumber(hpp) or 100) <= pct then return true end
-  local floor = tonumber(cfg.panicHp) or 0
+  local floor = (S and S.panicFloor and S.panicFloor()) or tonumber(cfg.panicHp) or 0
   local raw = ataxiaBasher_safeHp() -- minus the numbness debt (v4.7.512)
   return floor > 0 and raw ~= nil and raw > 0 and raw <= floor
 end

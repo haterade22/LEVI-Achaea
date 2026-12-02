@@ -437,6 +437,42 @@ function S._greaterCount()
   return n
 end
 
+-- LAST WORD IN A CROWD (2026-12-02). A denizen that dies explodes for unblockable damage. With 2 or
+-- more denizens here, the fight goes on after that damage, so both health lines keep one explosion
+-- in reserve. With 1 denizen its death ends the fight, and the explorer's 90% hold covers it.
+-- The size is the last one we read (trigger 118); 2050 is our one capture until then
+-- (kb/raw/live/mnemosyne_last_word_explosion_2026-12-02.txt).
+S.LAST_WORD_BOOM = 2050
+
+function S.boomReserve()
+  if not mnemLastWord then return 0 end
+  local n, dz = 0, ataxia and ataxia.denizensHere
+  if type(dz) ~= "table" then return 0 end
+  for _, name in pairs(dz) do
+    if not ownDenizen(name) then n = n + 1 end
+  end
+  if n < 2 then return 0 end
+  return tonumber(ataxiaTemp and ataxiaTemp.lastWordBoom) or S.LAST_WORD_BOOM
+end
+
+local function boomPct()
+  local raw = S.boomReserve()
+  local v = ataxia and ataxia.vitals
+  local max = tonumber(v and v.maxhp) or tonumber(gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.maxhp)
+  if raw <= 0 or not max or max <= 0 then return 0 end
+  return math.ceil(raw / max * 100)
+end
+
+-- THE health lines the escape decisions read: the escape line and the panic line (percent), and the
+-- panic floor (raw health; 0 = off).
+function S.escapeLine() return (tonumber(S._cfg().escapeAt) or 35) + boomPct() end
+function S.panicLine() return (tonumber(S._cfg().panicAt) or 35) + boomPct() end
+function S.panicFloor()
+  local floor = tonumber(S._cfg().panicHp) or 0
+  if floor <= 0 then return 0 end
+  return floor + S.boomReserve()
+end
+
 -- THE one owner of "this room needs a tactic". `n` is the room's denizen count (the caller has it).
 -- Returns crowded, reason, greaters.
 function S._crowded(n)
@@ -950,11 +986,10 @@ end
 
 -- The escape line or the panic floor: the ladder, the panic and the last stand own that health.
 function S._hitRunLadderWhy(hp)
-  local s = S._cfg()
   hp = tonumber(hp) or hpp()
-  local line = tonumber(s.escapeAt) or 35
+  local line = S.escapeLine()
   if hp <= line then return "health " .. hp .. "% is at the escape line " .. line .. "%: the escape ladder owns it" end
-  local floor = tonumber(s.panicHp) or 0
+  local floor = S.panicFloor()
   local raw = (ataxia_effHp and ataxia_effHp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
   if floor > 0 and raw and raw > 0 and raw <= floor then
     return "health " .. raw .. " is at the panic floor " .. floor .. ": the escape ladder owns it"
@@ -2473,10 +2508,9 @@ function S._exitRankLabel(dirShort) return RANK_LABEL[S._exitRank(dirShort)] end
 -- Is HP into panic territory? EITHER line triggers -- see the panicHp note in _cfg.
 -- `hp` is a percentage; `ataxia.vitals.hp` is the absolute reading the floor compares.
 function S._panicHpHit(hp)
-  local s = S._cfg()
   hp = tonumber(hp) or hpp()
-  if hp <= (tonumber(s.panicAt) or 40) then return true end
-  local floor = tonumber(s.panicHp) or 0
+  if hp <= S.panicLine() then return true end
+  local floor = S.panicFloor()
   if floor <= 0 then return false end
   local raw = (ataxia_effHp and ataxia_effHp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
   -- A missing or blackout reading must never fake a panic: 0 here means "unknown", and
@@ -2520,7 +2554,7 @@ function S._maybeTincture(hp)
   -- At or below the ESCAPE threshold: the same line that says "this fight is going badly".
   -- Not the panic floor -- by then we are leaving anyway and a heal we could have had ten
   -- seconds earlier is a heal we did not get.
-  if hp > (tonumber(s.escapeAt) or 35) then return false end
+  if hp > S.escapeLine() then return false end
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.tinctureAt = now()
   send(ataxia.mnemosyne.tinctureCmd)
@@ -3748,7 +3782,7 @@ function S.onTick()
   end
 
   -- A Magi reflection stand holds the room (basher/017): no pull, no ladder, no kite while it does.
-  if ataxiaBasher_magiReflectHolds and hpp() <= (tonumber(S._cfg().escapeAt) or 35) then
+  if ataxiaBasher_magiReflectHolds and hpp() <= S.escapeLine() then
     local okR, holds = pcall(ataxiaBasher_magiReflectHolds, hpp())
     if okR and holds then return true end
   end
@@ -3756,7 +3790,7 @@ function S.onTick()
   -- A Magi below the escape line kites instead of the ladder (v4.7.530, mnemosyne/018).
   do
     local K = M.magiKite
-    if K and K.tryStart and hpp() <= (tonumber(S._cfg().escapeAt) or 35) then
+    if K and K.tryStart and hpp() <= S.escapeLine() then
       local okK, started = pcall(K.tryStart, hpp())
       if okK and started then return true end
     end
@@ -3770,7 +3804,7 @@ function S.onTick()
     -- return here, the way a followed retreat does it, would skip the branch that heals where an
     -- escape lands. The hover needs no retreat, so outdoors this still runs.
     local noLadder = S._spentRefuses() and (S._indoors() or not S._canHover()) -- 2026-11-20 exemption
-    if s.escape ~= false and hpp() <= s.escapeAt and not noLadder then
+    if s.escape ~= false and hpp() <= S.escapeLine() and not noLadder then
       -- THE SAME BOUND onVitals HAS (v4.7.314). These two paths call _beginEscape for the same
       -- reason and only onVitals was throttled, so this one ran on every tick -- and each pass
       -- reset the tactic (`cq all`) and re-entered the escape machinery. Share the stamp as well
@@ -4225,7 +4259,7 @@ function S.onVitals()
     if okK and owns then return end
   end
   local wantPanic = s.panic ~= false and S._shedsPursuers() and S._panicHpHit(hp)
-  local wantEscape = s.escape ~= false and hp <= s.escapeAt
+  local wantEscape = s.escape ~= false and hp <= S.escapeLine()
   -- THE DAMAGE WATCHDOG, EVALUATED HERE (v4.7.243). It used to live only inside
   -- `ataxiaBasher_attack`, BELOW the three holds -- so it fell silent the moment an escape was in
   -- flight, which is precisely when the question "is this fight killing us faster than we can
@@ -4475,7 +4509,7 @@ function S._hoverCompromised(why, latch)
   -- re-ran the ladder from a clobbered anchor.
   S._lastEmergencyAt = now()
   local escaped = false
-  if s.escape ~= false and (hpp() <= s.escapeAt or S._dyingFast()) then
+  if s.escape ~= false and (hpp() <= S.escapeLine() or S._dyingFast()) then
     escaped = S._beginEscape() and true or false -- grounded now; no route -> false -> we fight
   end
   S._decide(escaped and "retreat on foot" or "fight here", "<indian_red>hover compromised<reset> (" .. tostring(why) .. ")"

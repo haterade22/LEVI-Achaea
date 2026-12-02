@@ -19,6 +19,10 @@ function retardationOn()
   if not ataxia.retardation then
     ataxia.afflictions.aeon = true
     ataxia.retardation = true
+    -- No party calls while slowed. Keep the player's own `relay` choice and put it back after.
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.relayBeforeSlow = partyrelay ~= false
+    partyrelay = false
     setRetardationSip()
     send("curing batch off",false)
     ataxia_boxEcho("Uh oh, slowcuring toggles adjusted!", "red")
@@ -29,6 +33,10 @@ end
 function retardationOff()
   ataxia.afflictions.aeon = nil
   ataxia.retardation = false
+  if ataxiaTemp and ataxiaTemp.relayBeforeSlow ~= nil then
+    partyrelay = ataxiaTemp.relayBeforeSlow
+    ataxiaTemp.relayBeforeSlow = nil
+  end
   setNormalSip()
   send("curing batch on", false)
   ataxiaTemp.vibeSpinner = nil

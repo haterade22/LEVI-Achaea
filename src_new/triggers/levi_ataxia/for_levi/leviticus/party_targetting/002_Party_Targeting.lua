@@ -46,6 +46,7 @@ patterns:
 -- shield and rebounding. A typed `t NAME` still resets, because that is a choice.
 if partyleader and partyleader == matches[2] then
 if type(target) == "string" and target:lower() == matches[3]:lower() then return end
-partyrelay = false
+-- The switch goes to party too (the maintainer, 2026-12-02: "When I have a pl we should relay our
+-- targets to party"). The `t` alias sends it, so `relay` off and the PvE call switch still stop it.
 expandAlias("t "..matches[3])
 end

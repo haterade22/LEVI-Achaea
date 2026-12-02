@@ -41,6 +41,8 @@ patterns:
 -- The status screen row (trigger 056) is not the only proof of the affix. If that row did not
 -- print (a reload in a run), the first explosion turns on the same 90% hold. The handler gates
 -- on the tower and does nothing when the affix is already on.
+ataxiaTemp = ataxiaTemp or {}
+ataxiaTemp.lastWordExplodedAt = (getEpoch and getEpoch()) or os.time() -- trigger 118 reads the damage
 if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.onLastWordSeen then
   ataxia.mnemosyne.onLastWordSeen()
 end

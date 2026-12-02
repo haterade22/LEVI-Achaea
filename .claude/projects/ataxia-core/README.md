@@ -106,6 +106,10 @@
 
 ### Party calls (every automatic call) - v4.7.516, widened v4.7.517
 
+- **A party leader's call is relayed** (2026-12-02). `pl <name>` sets the leader. Their `Target:` call
+  switches our target through the `t` alias, which sends `pt target: <name>`. `relay` turns that off,
+  and the `t` alias no longer turns it back on. Retardation and aeon hold the relay off and put the
+  player's choice back after (`misc_scripts/004`, `ataxiaTemp.relayBeforeSlow`).
 - **PvE calls are off.** `ataxia_partyCallAllowed(target)` (`ataxia/016_Targeting_Functions.lua`) returns
   `allowed, reason`. PvE = the target is a denizen id (`tonumber(target)` is not nil) or `ataxiaBasher.enabled`. In PvE it is
   true only with `ataxia.settings.pvePartyCalls == true` (saved; nil = off, so existing saves need no migration). PvP: always true.

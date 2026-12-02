@@ -38,7 +38,6 @@ tar_lower = tempTrigger(target:lower(), [[
 ]])
 engaged = false
 if partyrelay and ataxia_partyCallAllowed(target) then send("pt target: "..target) end
-partyrelay = true
 
 
 

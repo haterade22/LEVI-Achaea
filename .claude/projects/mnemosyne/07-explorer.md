@@ -1705,7 +1705,12 @@ The Last Word flag has two sources: the status screen row (trigger 056) and the 
 (trigger 117). The line is `The corpse of <denizen> erupts in a violent explosion!`, then
 `Health lost: N (unblockable).` One capture of OURS shows 2050 for a steel-encased Death Knight
 (`kb/raw/live/mnemosyne_last_word_explosion_2026-12-02.txt`). UNCONFIRMED: whether N changes with the
-denizen or the ripple. A death during a fight explodes too; the hold covers only the cleared room.
+denizen or the ripple. A death during a fight explodes too. With 2 or more denizens here (our own not counted), the escape
+line, the panic line and the panic floor keep one explosion in reserve (`S.boomReserve`,
+`S.escapeLine`, `S.panicLine`, `S.panicFloor`, `009`). The size is the last one trigger 118 read, and
+2050 before that. The ladder, the panic, the hit-and-run refusal, the tincture, the last stand
+(basher/001) and the Magi kite read these lines. The boss chase (`008`) and the Jester badjoke guard
+(basher/002) still read `escapeAt`. One reserve only: two deaths together can still exceed it.
 
 The difference is the damage's shape, and it matters: haemophiliac damage is a **bleed** that
 SSC clots down (`curing clotat 30`), so standing still is doing work. A Last Word explosion is

@@ -53,7 +53,7 @@ M.AFFIX_REGISTRY = {
   ["Rimewrought"] = { does = "tattoos treated as dead, tree curing and tattoo keep-up off (004, trigger 096)" },
   ["Famine"] = { does = "horn top-up on each room's last kill (004 onFamineSeen, trigger 097)" },
   ["Haemophiliac"] = { does = "explorer waits for the bleed to clot and 90% HP after a room (008, trigger 029)" },
-  ["Last Word"] = { does = "explorer waits for 90% HP after a room (008, triggers 056 and 117)" },
+  ["Last Word"] = { does = "explorer waits for 90% HP after a room (008, triggers 056, 117); escape lines keep one explosion in reserve at 2+ denizens (009, trigger 118)" },
   ["Bravado"] = { does = "shields and barriers counted as useless; hit-and-run at 2 denizens (004, trigger 059)" },
   ["Deluge"] = { does = "no flying: the escape ladder stays on the ground (004, trigger 037)" },
   ["Prey"] = { does = "no ground retreat: denizens follow it (009 S._retreatBlock)" },

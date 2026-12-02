@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-02 - v4.7.557: The leader's target call goes to party; Last Word keeps an explosion in reserve
+
+- **Party leader.** The maintainer: "When I have a pl (party leader) we should relay our targets to
+  party". A switch on the leader's `Target:` call now sends `pt target: <name>`. The party trigger no
+  longer silences it.
+- **`relay` off now stays off.** The `t` alias set `partyrelay = true` after every switch. It no longer
+  does. Retardation and aeon now save the player's choice and put it back (`misc_scripts/004`); the
+  writes in the affliction gain and loss handler are gone.
+- **Last Word in a crowd.** At 2 or more denizens, the escape line, the panic line and the panic floor
+  rise by one explosion (`S.boomReserve`, mnemosyne/009), so we leave earlier. New trigger 118 reads
+  the size from the "Health lost" row after the explosion line; 2050 until then. One denizen, or no
+  Last Word: no change.
+- Tests: test_group_fight, test_mnemosyne.
+
 ## 2026-12-02 - v4.7.556: `gowade`: one command from anywhere into the Mnemosyne
 
 **What.** `gowade` (or `go wade`) checks astronomy and the jera, algiz and berkana runes, switches class to Alchemist

@@ -508,6 +508,40 @@ end)
 -- back into the room we just cleared ("we should tumble out into the room we just cleared")
 -- -- the one place on the grid known to be empty, and with Roll Hide shedding every pursuer
 -- we arrive there alone.
+describe("Last Word in a crowd", function()
+  it("a crowd keeps one explosion in reserve on both health lines", function()
+    local S = M.swarm
+    local savedV, savedD, savedT = ataxia.vitals, ataxia.denizensHere, ataxiaTemp
+    local cfg = S._cfg()
+    local e, p, f = cfg.escapeAt, cfg.panicAt, cfg.panicHp
+    cfg.escapeAt, cfg.panicAt, cfg.panicHp = 35, 35, 3000
+    ataxiaTemp = {}
+    ataxia.vitals = { hp = 8000, maxhp = 20000, hpp = 40 }
+    ataxia.denizensHere = { [1] = "a steel-encased Death Knight", [2] = "a ghoul" }
+    mnemLastWord = false
+    local off = S.escapeLine()
+    mnemLastWord = true
+    local two, floor = S.escapeLine(), S.panicFloor()
+    local panics = S._panicHpHit(40)
+    -- modelled on kb/raw/live/mnemosyne_last_word_explosion_2026-12-02.txt, with a bigger number
+    dofile("src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/117_Last_Word_Explosion.lua")
+    matches = { "Health lost: 3000 (unblockable).", "3000" }
+    dofile("src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/118_Last_Word_Damage.lua")
+    local learned = S.escapeLine()
+    ataxia.denizensHere = { [1] = "a ghoul" }
+    local one = S.escapeLine()
+    mnemLastWord = false
+    cfg.escapeAt, cfg.panicAt, cfg.panicHp = e, p, f
+    ataxia.vitals, ataxia.denizensHere, ataxiaTemp = savedV, savedD, savedT
+    expect(off).toBe(35)
+    expect(two).toBe(46)      -- 2050 of 20000 is 10.25%, rounded up
+    expect(floor).toBe(5050)
+    expect(panics).toBeTrue() -- 40% is above 35 and under 46
+    expect(learned).toBe(50)  -- 3000 of 20000
+    expect(one).toBe(35)
+  end)
+end)
+
 describe("Roll Hide panic -- absolute hp floor", function()
   it("fires on the PERCENTAGE as before", function()
     fixture(4); mnemRollHide = true; S._lastPanicAt = nil

@@ -17,6 +17,7 @@ Patterns are Mudlet regex (`type: 1`), quoted verbatim from each trigger file.
 | 007 | Death | `^You have been slain by (.+?)\.?$` | `reportDeath(matches[2])` and `exploreOnDeath`; held by `S.deathHold` while Wrath and Righteousness can save us (v4.7.512, `07-explorer.md`) | inline `_inRun` check in trigger body |
 | 115 | Righteous Fire Save | `^Fire surges about you, restoring you from death's cold brink` | `S.onRighteousFire("the fire line")`: the Wrath and Righteousness save is proven, a held death is dropped (v4.7.518) | skipped when the health jump ran it in the last 3 s |
 | 117 | Last Word Explosion | `^The corpse of .+ erupts in a violent explosion!$` | `onLastWordSeen()`: the explosion proves the Last Word affix when the status row (056) did not print | handler self-gates on `ataxiaBasher.inMnemosyne` |
+| 118 | Last Word Damage | `^Health lost: (\d+) \(unblockable\)\.$` | stores the explosion size (`ataxiaTemp.lastWordBoom`) when trigger 117 fired in the last second | the 117 stamp |
 | 008 | Objective | `^Objective:\s+(.+)$` | `onObjective(matches[2])` | `_inRun` |
 | 009 | Run End | `^The Mnemosyne releases its hold` | `onRunEnd()` → `endRun()` | `_inRun` |
 | 016 | Run Pause | `^You whisper to the Mnemosyne and beseech that it grow still for a time\.$` | `onRunPause()` | none (flag set unconditionally) |
