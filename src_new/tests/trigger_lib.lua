@@ -115,6 +115,9 @@ local function parseSet(p, i)
   return { set = set }, j + 1
 end
 
+-- The index of the next capture group; L.captures sets it to 1 before it parses a pattern.
+local nextCapture = 1
+
 -- Parse up to `stop` (")" inside a group). Returns the list of ALTERNATIVES (token lists) -- more
 -- than one only inside a group with `|`, as in `(left leg|right leg)` -- and the index of `stop`.
 -- Alternation outside a group is not something this package's patterns use, so it raises.
@@ -135,11 +138,14 @@ local function parse(p, i, stop)
         if CLASS[n] then tok = { class = CLASS[n] } else tok = { lit = n } end
         i = i + 2
       elseif c == "(" then
-        local inner, j
+        local inner, j, capture
         if p:sub(i + 1, i + 2) == "?:" then inner, j = parse(p, i + 3, ")")
-        else inner, j = parse(p, i + 1, ")") end
+        else
+          capture, nextCapture = nextCapture, nextCapture + 1
+          inner, j = parse(p, i + 1, ")")
+        end
         assert(p:sub(j, j) == ")", "unbalanced group in " .. p)
-        tok = { group = inner }
+        tok = { group = inner, capture = capture }
         i = j + 1
       elseif c == "[" then
         tok, i = parseSet(p, i)
@@ -173,6 +179,7 @@ local function parse(p, i, stop)
 end
 
 local match -- forward
+local caps = {} -- capture index -> text, of the path that `match` is on
 
 -- Can `tok` match ONE unit at `pos`? Returns the list of possible end positions.
 local function one(tok, s, pos)
@@ -211,7 +218,12 @@ function match(toks, k, s, pos, emit)
     if count >= tok.min then match(toks, k + 1, s, p, emit) end
     if count >= tok.max then return end
     for _, e in ipairs(one(tok, s, p)) do
-      if e > p then rep(count + 1, e) end
+      if e > p then
+        local old = tok.capture and caps[tok.capture]
+        if tok.capture then caps[tok.capture] = s:sub(p, e - 1) end
+        rep(count + 1, e)
+        if tok.capture then caps[tok.capture] = old end
+      end
     end
   end
   rep(0, pos)
@@ -232,6 +244,27 @@ function L.matches(pat, typ, line)
   local found = false
   match(toks, 1, line, 1, function() found = true end)
   return found
+end
+
+-- The `matches` table Mudlet builds: [1] the matched text, [2].. the captures. Nil when the line does not
+-- match. Of several ways to match, the longest match is taken, which is PCRE's choice for the greedy
+-- quantifiers these patterns use. A capture inside a capture is not supported (v4.7.559).
+function L.captures(pats, line)
+  for _, p in ipairs(pats) do
+    if p.type ~= 1 then
+      if L.matches(p.pat, p.type, line) then return { p.type == 0 and p.pat or line } end
+    else
+      nextCapture, caps = 1, {}
+      local toks, best = parse(p.pat, 2)[1], nil
+      match(toks, 1, line, 1, function(e)
+        if best and #best[1] >= e - 1 then return end
+        best = { line:sub(1, e - 1) }
+        for i = 1, nextCapture - 1 do best[i + 1] = caps[i] or "" end
+      end)
+      if best then return best end
+    end
+  end
+  return nil
 end
 
 -- Does ANY pattern of the trigger match this physical line?

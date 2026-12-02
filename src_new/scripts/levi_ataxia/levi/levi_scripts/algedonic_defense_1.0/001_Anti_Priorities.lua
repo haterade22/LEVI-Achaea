@@ -78,6 +78,105 @@ function Algedonic.Count_My_Affs()
 end
 
 -- ============================================================================
+-- PARALYSIS FIRST: the one door for every `curing prioaff` in this file (v4.7.559)
+-- ============================================================================
+--
+-- HELP CURING: "CURING PRIOAFF <affliction> - Temporarily prioritise an affliction until said
+-- affliction is cured." The game holds ONE such affliction and the newest command replaces it (our
+-- recordings: `Now prioritising the timeloop affliction.` while anorexia was held, and anorexia never
+-- got its `No longer prioritising` line). While it is held, the eating balance goes to it before
+-- paralysis, whatever the curingset says.
+--
+-- Two group fights on 2026-12-02 show the cost (kb/raw/logs/ours/2026-12-02_*.log):
+--   10:49:49.61 asthma, then paralysis, from one hit. The handler saw the asthma first (GMCP sends
+--               one event for each) and sent prioaff asthma. 10:49:51.13 we ate aurum, still
+--               paralysed. 10:49:51.89 Grounde impaled us ("your helpless body").
+--   11:04:29.77 prioaff sensitivity (the kelp dig). 11:04:30.22 paralysis. 11:04:31.41 the balance
+--               came back and we ate aurum. 11:04:31.71 Ada impaled us. 11:04:33.95 we died.
+-- Paralysis stops the attack, the tree, the shield, EPITOMISE and every move, and it is enough for an
+-- impale. So:
+--   * `yields = true` is for a reaction that its handler sends only while we are NOT paralysed. It is
+--     not sent while we are, and a paralysis that comes later takes the slot back.
+--   * With two or more attackers (ataxiaDanger.groupFight) every reaction on the eating balance
+--     yields, guarded by its handler or not.
+--   * Alone against one person, a handler that chose another cure over paralysis on purpose keeps
+--     its choice.
+--   * Never under aeon (asthma there opens the smoke that cures it), and never for a cure that is
+--     not eaten (a salve cure does not use the balance that paralysis needs).
+
+local function prioEaten(aff)
+  local base = tostring(aff):gsub("%d+$", "")
+  for _, list in pairs(Algedonic.whatcures or {}) do
+    if table.contains(list, base) then return true end
+  end
+  return false
+end
+
+local function prioGroupFight()
+  return (ataxiaDanger and ataxiaDanger.groupFight and ataxiaDanger.groupFight()) and true or false
+end
+
+-- Does paralysis go before this reaction, now?
+local function prioParalysisWins(aff, yields)
+  local a = ataxia.afflictions
+  if aff == "paralysis" or not a.paralysis or a.aeon then return false end
+  return (yields or prioGroupFight()) and prioEaten(aff)
+end
+
+local function prioSend(aff, yields)
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.prioSlot = { aff = aff, yields = yields and true or false, pendingUntil = getEpoch() + 0.5 }
+  send("curing prioaff " .. aff)
+end
+
+-- The affliction that holds the slot, or nil.
+function ataxia_prioSlot()
+  local s = ataxiaTemp and ataxiaTemp.prioSlot
+  return s and s.aff or nil
+end
+
+function ataxia_prioAff(aff, yields)
+  if prioParalysisWins(aff, yields) then return ataxia_paralysisFirst() end
+  prioSend(aff, yields)
+  return true
+end
+
+-- Called on every affliction gained (ataxia/004 gotAff), after the class handler ran. Sends the
+-- paralysis priority when another eaten reaction holds the slot, and always in a group fight.
+function ataxia_paralysisFirst()
+  local a = ataxia and ataxia.afflictions
+  if not (a and a.paralysis) or a.aeon then return false end
+  local s = ataxiaTemp and ataxiaTemp.prioSlot
+  if s and s.aff == "paralysis" then return false end
+  -- A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have it: it uses another
+  -- balance, and the set itself eats for paralysis then.
+  if s and a[s.aff] and not prioEaten(s.aff) then return false end
+  local group = prioGroupFight()
+  if not group and not (s and s.yields and prioEaten(s.aff)) then return false end
+  prioSend("paralysis", false)
+  return true
+end
+
+-- The game's own lines (curing_bals/ trigger Prioaff Slot): `Now prioritising the X affliction.` and
+-- `[Curing]: No longer prioritising the X affliction.` A line outranks what we sent. The `Now` line
+-- of a prioaff that another script or the player sent has no `yields`, so it is kept as it is.
+function ataxia_onPrioSlot(aff, on)
+  ataxiaTemp = ataxiaTemp or {}
+  local s = ataxiaTemp.prioSlot
+  if on then
+    if not (s and s.aff == aff) then
+      -- Two sends in one packet: the first answer must not undo the second send.
+      if s and s.pendingUntil and getEpoch() < s.pendingUntil then return end
+      ataxiaTemp.prioSlot = { aff = aff, yields = false }
+    else
+      s.pendingUntil = nil -- the answer to our send: a later row is a later command
+    end
+  elseif s and s.aff == aff then
+    ataxiaTemp.prioSlot = nil
+  end
+end
+
+-- ============================================================================
 -- DISPATCHER — table-driven, calls class-specific Anti* handler
 -- ============================================================================
 
@@ -381,7 +480,7 @@ end
 function Algedonic.AntiAirlord()
    if ataxia.afflictions.pressure ~= nil then
     if ataxia.afflictions.pressure >= 3 then
-      send("curing prioaff pressure")
+      ataxia_prioAff("pressure")
     end
    end
 end
@@ -393,16 +492,16 @@ function Algedonic.AntiAlchemist()
   -- this handler live data to run on.
   elseif (ataxia.afflictions.temperedphlegmatic or 0) >= 6 and ataxia.afflictions.impatience then
     Algedonic.Echo("Clearing free <red>YOUR ABOUT TO GET LOCKED - WEARINESS LETHARGY ANOREXIA SLICKNESS INCOMMING <white>.")
-    send("curing prioaff impatience")
+    ataxia_prioAff("impatience")
   elseif (ataxia.afflictions.temperedphlegmatic or 0) >= 6 and not ataxia.afflictions.impatience and ataxia.afflictions.asthma then
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma")
   elseif not ataxia.afflictions.paralysis then
     if Algedonic.stackOf("goldenseal") == 1 and ataxia.afflictions.impatience then
-      send("curing prioaff impatience")
+      ataxia_prioAff("impatience", true)
     elseif Algedonic.stackOf("goldenseal") >= 2 and ataxia.afflictions.impatience and ataxia.afflictions.asthma then
-      send("curing prioaff asthma")
+      ataxia_prioAff("asthma", true)
     elseif ataxia.afflictions.slickness and ataxia.afflictions.asthma then
-      send("curing prioaff asthma")
+      ataxia_prioAff("asthma", true)
     end
   end
     --Your conditions here
@@ -417,13 +516,13 @@ function Algedonic.AntiApostate()
   --Fitness Classes
   local myclass = ataxiaTemp.class
       if ataxia.afflictions.impatience and ataxia.afflictions.paralysis and ataxia.afflictions.anorexia and ataxia.afflictions.slickness and not ataxia.afflictions.asthma then
-        send("curing prioaff impatience")
+        ataxia_prioAff("impatience")
         send("curseward")
       elseif Algedonic.stackOf("kelp") >= 3 and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
         Algedonic.Echo("Digging for <green>asthma<white>! Be ready to hit <orange>FITNESS!")
-        send("curing prioaff asthma")
+        ataxia_prioAff("asthma", true)
       elseif ataxia.afflictions.asthma and ataxia.afflictions.manaleech then
-        send("curing prioaff asthma")  
+        ataxia_prioAff("asthma")  
         
       end
     
@@ -432,7 +531,7 @@ end
 function Algedonic.AntiBard()
       -- (x or 0) for the same reason as AntiAlchemist: an absent crescendo threw here.
       if (ataxia.afflictions.crescendo or 0) >= 4 then
-      send("curing prioaff crescendo")
+      ataxia_prioAff("crescendo")
       end
 end
 
@@ -447,10 +546,10 @@ end
 function Algedonic.AntiDepthswalker()
 
   if ataxia.afflictions.timeloop then
-    send("curing prioaff timeloop")
+    ataxia_prioAff("timeloop")
     send("cq all;shield")
   elseif ataxia.afflictions.hypochondria and not ataxia.afflictions.paralysis then
-    send("curing prioaff hypochondria")
+    ataxia_prioAff("hypochondria", true)
   end
 end
 
@@ -472,13 +571,13 @@ function Algedonic.AntiMagi()
   if ataxia.afflictions.fulminated and ataxia.afflictions.slickness and not ataxia.afflictions.anorexia then
     send("focus")
   elseif ataxia.afflictions.fulminated and not ataxia.afflictions.paralysis and not ataxia.afflictions.asthma then
-    send("curing prioaff fulminated")
+    ataxia_prioAff("fulminated", true)
   elseif ataxia.afflictions.fulminated and ataxia.afflictions.paralysis and Algedonic.stackOf("goldenseal") >= 1 then
     send("focus")
   elseif ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma", true)
   elseif not ataxia.afflictions.asthma and not ataxia.afflictions.paralysis and ataxia.afflictions.healthleech then
-    send("curing prioaff healthleech")
+    ataxia_prioAff("healthleech", true)
   end
   ataxia_tryVultureTalon()
 end
@@ -491,14 +590,14 @@ function Algedonic.AntiPariah()
     stoplatency = true
   elseif ataxia.afflictions.pyramides and ataxia.afflictions.flushings and ataxia.afflictions.rebbies then
     if Algedonic.stackOf("kelp") <= 1 then
-      send("curing prioaff rebbies")
+      ataxia_prioAff("rebbies")
     elseif Algedonic.stackOf("ginseng") <= 1 then
-      send("curing prioaff flushings")
+      ataxia_prioAff("flushings")
     else
-      send("curing prioaff pyramides")
+      ataxia_prioAff("pyramides")
     end
   elseif ataxia.afflictions.sandfever and ataxia.afflictions.asthma then
-    send("curing prioaff sandfever")
+    ataxia_prioAff("sandfever")
   --Stop Scourge Kill - Needs Pramides, Scytherus, Haemophilia and Bleed >= 200
   elseif ataxia.vitals.bleed >= 190 and ataxia.afflictions.haemophilia then
     -- Put this in the combatQueue() function that if this is true then shield
@@ -507,21 +606,21 @@ function Algedonic.AntiPariah()
     send("curing queue insert 1 ginseng")
     
   elseif ataxia.afflictions.pyramides and ataxia.afflictions.haemophilia and ataxia.vitals.bleed > 140 then
-      send("curing prioaff haemophilia")
+      ataxia_prioAff("haemophilia")
   --Stop Voyria Kill YOU HAVE TO RUN AT 3 PLAGUES
   elseif not ataxia.afflictions.paralysis and not ataxia.afflictions.haemophilia and ataxia.afflictions.scytherus then
-    send("curing prioaff scytherus")
+    ataxia_prioAff("scytherus", true)
   
   end
 end
 
 function Algedonic.AntiPsion()
   if ataxia.afflictions.unweavingmind and ataxia.afflictions.unweavingmind >= 2 then
-    send("curing prioaff unweavingmind")
+    ataxia_prioAff("unweavingmind")
   elseif ataxia.afflictions.unweavingbody and ataxia.afflictions.unweavingbody >= 2 then
-    send("curing prioaff unweavingbody")
+    ataxia_prioAff("unweavingbody")
   elseif ataxia.afflictions.unweavingspirit and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma", true)
   end
 end
 
@@ -603,6 +702,13 @@ end
 
 local SENTINEL_KELP_DIG = {"weariness", "asthma", "sensitivity", "healthleech", "clumsiness"}
 
+-- Does our class have the cure that weariness blocks (FITNESS)? can(x)/003 names each class's blocker.
+local function sentinelFitnessSeat()
+  local blockers = ataxia_activeCureBlockers and ataxia_activeCureBlockers()
+  local mine = blockers and ataxiaTemp and blockers[ataxiaTemp.class or ""]
+  return (mine and mine[1] == "weariness") and true or false
+end
+
 function Algedonic.sentinelKelpDig()
   local a = ataxia.afflictions
   local stack = 0
@@ -622,12 +728,20 @@ function Algedonic.sentinelKelpDig()
   -- one component away, so a pure kelp stack (asthma + sensitivity, no lock partner) never
   -- reached FITNESS at all. FITNESS clears asthma OFF the contended eat balance, which is the
   -- entire problem, so it is free value whenever the stack is up.
-  if a.asthma and ataxia_tryActiveCure then ataxia_tryActiveCure() end
+  -- Only a FITNESS class: a Magi's cure here is `cast bloodboil`, 3.12 s of the equilibrium we attack
+  -- with (2026-12-02, 11:04:28.08: asthma with clumsiness and sensitivity, no lock partner).
+  local fitness = sentinelFitnessSeat()
+  if a.asthma and fitness and ataxia_tryActiveCure then ataxia_tryActiveCure() end
 
+  -- The dig goes over paralysis for one reason: weariness blocks FITNESS, and FITNESS takes the asthma
+  -- for free (the Grulk log, 2026-08-19). That needs a FITNESS class with asthma on it. A Magi has no
+  -- FITNESS: on 2026-12-02 the dig held the balance for weariness and sensitivity through 3.7 s of
+  -- paralysis, and the Sentinel impaled and wrenched us (v4.7.559).
+  local overParalysis = fitness and a.asthma
   for _, aff in ipairs(SENTINEL_KELP_DIG) do
-    if a[aff] then
-      send("curing prioaff " .. aff)
-      if stack >= 3 then
+    if a[aff] and (aff ~= "weariness" or fitness) then
+      local sent = ataxia_prioAff(aff, not overParalysis)
+      if sent and ataxia_prioSlot() == aff and stack >= 3 then
         ataxia_boxEcho("KELP STACK " .. stack .. "/5 - DIGGING " .. aff:upper(), "a_darkred")
       end
       return
@@ -638,19 +752,19 @@ end
 function Algedonic.AntiSentinel()
 if ataxia.afflictions.slickness and ataxia.afflictions.paralysis and not ataxia.afflictions.asthma then
   send("endure")
-  send("curing prioaff paralysis")
+  ataxia_prioAff("paralysis")
 -- v4.7.275: was `tAffs.prone` -- the TARGET's prone -- inside a branch that is entirely about
 -- OUR curing. It was therefore never true in a 1v1, which gated off the kelp-stack handling
 -- below: the one piece of code that addresses a Sentinel overloading the herb balance.
 elseif ataxia.afflictions.prone then
   if ataxia.afflictions.asthma and Algedonic.stackOf("kelp") >= 3 then
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma")
   elseif ataxia.afflictions.impatience then
-    send("curing prioaff impatience")
+    ataxia_prioAff("impatience")
   end
 --Prevent Getting Asthma from Badger
 elseif ataxia.vitals.bleed >= 150 then
-    send("curing prioaff haemophilia")
+    ataxia_prioAff("haemophilia")
 end
 
 -- HEALTHLEECH (v4.7.275). 14,056 damage across 12 unblockable ticks in the 2026-08-19 log --
@@ -695,8 +809,8 @@ Algedonic.sentinelKelpDig()
 -- TEMPORARY prioritisation and does not write stored priorities, so this is safe to spam
 -- (see memory/curing.md on the curingset write hazard).
 if ataxia_selfLimbBroken and ataxia_selfLimbBroken("head") and ataxia.afflictions.prone then
-  send("curing prioaff prone")
-  send("curing prioaff damagedhead")
+  ataxia_prioAff("prone")
+  ataxia_prioAff("damagedhead")
 end
 
 -- RIFT LOCK.
@@ -749,7 +863,7 @@ function Algedonic.AntiSerpent()
 
     -- IMPATIENCE: Cure immediately and shield to block next serpent attack
     if hasImpatience and not hasParalysis then
-        send("curing prioaff impatience")
+        ataxia_prioAff("impatience", true)
         -- Prioritize() runs on every affliction gain and loss, and `cq all` clears our own queue
         -- each time. One shield per 4 s: the tattoo spends 3.40 s of equilibrium on our seat
         -- (kb/raw/live/probes_2026-11-01.txt:55), and at most 4.00 s (kb/mechanics/foundations.md),
@@ -779,7 +893,7 @@ function Algedonic.AntiSerpent()
     -- attacker line (kb/raw/logs/2026-10-11_mystor_shikudo-vs-depthswalker_loss_EveP2TVe.txt:774-946).
     -- The branch AntiDepthswalker has.
     if ataxia.afflictions.hypochondria and not hasParalysis then
-        send("curing prioaff hypochondria")
+        ataxia_prioAff("hypochondria", true)
         return
     end
 
@@ -788,7 +902,7 @@ function Algedonic.AntiSerpent()
     -- negative poison resist" (kb/raw/live/affliction_show/fratricide.txt:7) while scytherus makes
     -- every venom relapse. Lobelia or argentum, as hypochondria above.
     if ataxia.afflictions.fratricide and ataxia.afflictions.scytherus and not hasParalysis then
-        send("curing prioaff fratricide")
+        ataxia_prioAff("fratricide", true)
     end
 end
 
@@ -798,29 +912,29 @@ local myclass = ataxiaTemp.class
     --Prevent Tza Instant Kill
   if Algedonic.stackOf("goldenseal") >= 3 and not ataxia.afflictions.paralysis then
       if ataxia.afflictions.impatience then
-          send("curing prioaff impatience")
+          ataxia_prioAff("impatience", true)
    
       elseif not ataxia.afflictions.impatience and ataxia.afflictions.stupidity then
-          send("curing prioaff stupidity")
+          ataxia_prioAff("stupidity", true)
       elseif not ataxia.afflictions.impatience and not ataxia.afflictions.stupidity and ataxia.afflictions.dizziness then
-          send("curing prioaff dizziness")
+          ataxia_prioAff("dizziness", true)
       end
   elseif ataxia.afflictions.impatience and ataxia.afflictions.stupidity and ataxia.afflictions.dizziness and ataxia.afflictions.epilepsy then
-    send("curing prioaff impatience")
+    ataxia_prioAff("impatience")
   elseif ataxia.afflictions.impatience and ataxia.afflictions.stupidity and ataxia.afflictions.dizziness or ataxia.afflictions.epilepsy then
-    send("curing prioaff impatience")  
+    ataxia_prioAff("impatience")  
   -- Prevent Lock
   elseif Algedonic.stackOf("kelp") >= 3 and ataxia.afflictions.asthma and not ataxia.afflictions.impatience and not ataxia.afflictions.paralysis then
-        send("curing prioaff asthma")
+        ataxia_prioAff("asthma", true)
  
   
   
     
   elseif ataxia.afflictions.asthma and ataxia.afflictions.impatience and not ataxia.afflictions.paralysis then
-        send("curing prioaff impatience")
+        ataxia_prioAff("impatience", true)
   -- Prevent Coag if we can
   elseif ataxia.afflictions.haemophilia and ataxia.vitals.bleed > 100 and not ataxia.afflictions.paralysis then
-        send("curing prioaff haemophilia")
+        ataxia_prioAff("haemophilia", true)
     
   end
 
@@ -843,9 +957,9 @@ if ataxia.afflictions.damagedleftleg or ataxia.afflictions.damagedrightleg or at
   -- PRIOAFF takes the suffixed form is still unverified. This branch was doubly dead until
   -- now: ataxia.afflictions.horror was never a number either.
   if (ataxia.afflictions.horror or 0) == 5 then
-  send("curing prioaff horror5")
+  ataxia_prioAff("horror5")
   elseif (ataxia.afflictions.horror or 0) == 4 then
-  send("curing prioaff horror4")
+  ataxia_prioAff("horror4")
     end
   end
 end
@@ -880,11 +994,11 @@ function Algedonic.AntiPriest()
         -- Prioritize curing while shielded
         -- Priority: guilt (blocks focus) > spiritburn (spirit damage) > tenderskin (damage amp)
         if hasGuilt then
-            send("curing prioaff guilt")
+            ataxia_prioAff("guilt")
         elseif hasSpiritburn then
-            send("curing prioaff spiritburn")
+            ataxia_prioAff("spiritburn")
         elseif hasTenderskin then
-            send("curing prioaff tenderskin")
+            ataxia_prioAff("tenderskin")
         end
         return
     end
@@ -892,11 +1006,11 @@ function Algedonic.AntiPriest()
     -- Standard priority when only 1 or 0 dangerous afflictions
     -- Still cure these afflictions but without forcing shield
     if hasGuilt then
-        send("curing prioaff guilt")
+        ataxia_prioAff("guilt")
     elseif hasSpiritburn then
-        send("curing prioaff spiritburn")
+        ataxia_prioAff("spiritburn")
     elseif hasTenderskin then
-        send("curing prioaff tenderskin")
+        ataxia_prioAff("tenderskin")
     end
 end
 
@@ -915,7 +1029,7 @@ function Algedonic.AntiOccultist()
   -- PRIORITY 1: AEON - Must cure asthma to smoke elm
   if hasAeon and hasAsthma then
     Algedonic.Echo("<red>AEON + ASTHMA - Digging for asthma to smoke elm!<white>")
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma")
     return
   end
 
@@ -923,7 +1037,7 @@ function Algedonic.AntiOccultist()
   if hasProne and hasParalysis and hasSlickness then
     Algedonic.Echo("<yellow>STUCK - Endure + para priority!<white>")
     send("endure")
-    send("curing prioaff paralysis")
+    ataxia_prioAff("paralysis")
     return
   end
 
@@ -931,30 +1045,30 @@ function Algedonic.AntiOccultist()
   if hasAsthma and hasSlickness and (hasImpatience or hasAnorexia) then
     if kelpStack >= 2 then
       Algedonic.Echo("<orange>LOCK DEVELOPING - Digging for asthma!<white>")
-      send("curing prioaff asthma")
+      ataxia_prioAff("asthma")
     else
       -- Low kelp, try slickness first
-      send("curing prioaff slickness")
+      ataxia_prioAff("slickness")
     end
     return
   end
 
   -- PRIORITY 4: Asthma alone (blocks smoking elm for aeon cure)
   if hasAsthma and not hasParalysis then
-    send("curing prioaff asthma")
+    ataxia_prioAff("asthma", true)
     return
   end
 
   -- PRIORITY 5: Whisperingmadness (from bubonis) - smoke cure
   if hasWhisperingmadness and not hasAsthma and not hasParalysis then
-    send("curing prioaff whisperingmadness")
+    ataxia_prioAff("whisperingmadness", true)
     return
   end
 
   -- PRIORITY 6: Heavy paralysis spam - enable endure when para + slick
   if hasParalysis and hasSlickness then
     send("endure")
-    send("curing prioaff paralysis")
+    ataxia_prioAff("paralysis")
     return
   end
 end
@@ -968,19 +1082,19 @@ function Algedonic.AntiWaterlord()
   -- Clear queue (stop attacking), endure for para, shield for safety
   if hasParalysis and hasAsthma and hasSlickness then
     send(ataxia_shieldWaitsForLockBreak() and "endure" or "cq all;endure;touch shield")
-    send("curing prioaff paralysis")
+    ataxia_prioAff("paralysis")
     return
   end
 
   -- PRIORITY 1: Haemophilia (ginseng) — prevents severe bleeding for latch kill
   if ataxia.afflictions.haemophilia then
-    send("curing prioaff haemophilia")
+    ataxia_prioAff("haemophilia")
     return
   end
 
   -- PRIORITY 2: Weariness (kelp) — blocks Purify passive cure
   if ataxia.afflictions.weariness then
-    send("curing prioaff weariness")
+    ataxia_prioAff("weariness")
     return
   end
 
@@ -988,7 +1102,7 @@ function Algedonic.AntiWaterlord()
   local ginsengs = {"nausea", "lethargy", "addiction", "darkshade", "scytherus"}
   for _, aff in ipairs(ginsengs) do
     if ataxia.afflictions[aff] then
-      send("curing prioaff " .. aff)
+      ataxia_prioAff(aff)
       return
     end
   end

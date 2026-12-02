@@ -213,6 +213,7 @@ ataxia_TARGET_AFF_SECONDS = {
   ensorcelled = 20,    -- the old timer used 21
   vinewreathed = 20,
   waterbond = 30,      -- game: waterbonds, 30
+  blistered = 15,      -- cured by time only; 15 s is ours, the game's record gives none (general/022)
   blackout = 4,        -- game: 4 seconds, cured by time (AFFLICTION SHOW); the old timers used 3.5
 }
 

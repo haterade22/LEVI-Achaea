@@ -2,6 +2,58 @@
 
 ---
 
+## 2026-12-02 - v4.7.559: Group fights: paralysis is cured first, EPITOMISE by itself, and the Magi loses no time between rounds
+
+**Why.** The maintainer gave the logs of two Magi group fights (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log` and
+`2026-12-02_105932_Aegoth.log`) and asked how we become more effective. In both fights the same thing went wrong first:
+our eating balance went to another affliction while we were paralysed, and a Sentinel impaled us within a second. The
+second time it was the death: 11:04:30.22 paralysis, 31.41 we ate aurum for clumsiness, 31.71 impale, 33.95 WRENCH.
+
+**Curing.**
+- **Paralysis first.** `curing prioaff` is ONE slot on the server, and the newest command replaces the one before. Every
+  anti-class reaction now sends through `ataxia_prioAff` (`algedonic_defense_1.0/001`). A reaction that is meant for "not
+  paralysed" yields the slot when a paralysis comes after it. With two or more attackers each eaten reaction yields. New
+  trigger `curing_bals/012` reads the game's own "Now prioritising" and "No longer prioritising" rows.
+- **Against a Sentinel** only a class with FITNESS digs out weariness first, because weariness blocks only FITNESS. A Magi
+  no longer spends a bloodboil (3.12 s of equilibrium) on a kelp stack.
+- **A Magi's pre-lock bloodboil waits for the tree**, 2 s at most, while the tree tattoo is ready. A complete lock still breaks at once.
+
+**Who is on us (new, every class).** `misc_scripts/036_Group_Danger.lua` counts the people who hit us. The class triggers
+read 6 of about 22 enemy attacks of the second fight; with 9 more patterns and the new trigger "Someone Hit Us" they read 25 hits.
+- **EPITOMISE goes out by itself** with 2 attackers in 3 s and 80% health or less. `autoepi off` stops it.
+- **`ep`** no longer sends `cq all`. While we are paralysed or impaled it waits up to 4 s and goes out when that ends. On
+  its cooldown it says how many seconds are left. We pressed it 33 times for two uses.
+- **A warning at 50%** with 2 attackers: a box with the way out, and one party line ("Focused: Ada, Haeron on me, 48%
+  health."). We do not leave by ourselves.
+
+**The Magi round (PvP).**
+- **The spell is the queue entry.** Only `stand` was queued before and the spell went out bare, so it was refused while we
+  were paralysed. The server now holds the spell through paralysis, stun and bonds. Prone, a `free` entry stands us up.
+- **A press in the last 0.8 s of the recovery is queued**, and fires in the millisecond of the recovery. It saves 0.13 to
+  0.28 s of each 1.9 s round. Not while a lock-breaker waits for the same equilibrium. New trigger `curing_bals/014` reads "Equilibrium used: 1.56s.".
+- **A second press within 0.4 s sends nothing.** It made the server cast the same spell again a round later.
+- **A party member's health call** ("Ada: 41% (2351/5612).") now feeds destroy and stormhammer for 8 s.
+- **The staffcast on a party call** stays (it won two kills), in its own queue: `addclearfull` deleted our own cures. It
+  never goes at one of us, and an enemy Magi's transfix no longer starts it.
+
+**Target and tracker (every class).**
+- **`t NAME` on the target we hold keeps the tracker.** We typed the leader's target again five times, and each time the
+  tracker forgot a living target. Type it twice for a reset.
+- **`t NAME` on one of us asks first** (an ally, somebody who spoke in our party or was in our group). Type it twice to attack.
+- **A shield that somebody else breaks** comes off our target (new trigger `other_things_fading/010`, 6 patterns), and an aura that a flail breaks. Three of
+  five meteorites went at a shield that an ally had broken.
+- **An ally's death no longer resets our target's health.** The tree countdown names the one who treed. "ensorcelled" and
+  "blistered" in a party call are taken, with their clocks. "Hamstring faded" takes the hamstring off.
+- **An ally who attacks somebody else is no second attacker** for the class detection.
+- **An enemy's EPITOMISE** has its true 9 s and ends on the game's own row. An ally's is not called.
+
+**Party calls.** The Magi calls "Ada: asthma", the shape our allies use and read, in place of "Ada: Resonance Air (asthma)".
+The same call goes out once per 1.5 s. We no longer call an ally's hamstring (20 calls) or another Magi's dehydrate.
+
+**Tests.** 87 new tests (`test_group_danger.lua`, `test_magi_group_rounds.lua`, one in `test_magi_water_route.lua`) run the shipped
+triggers and scripts on the logged rows. Each of 59 reverts makes one of them fail. An independent review found nine faults in the
+first version of this change; all nine are corrected here. **Not proven in a fight yet:** the queued round, EPITOMISE by itself.
+
 ## 2026-12-02 - v4.7.558: A wall on our walk: mountjump from the saddle, in the direction we walked
 
 **What.** When a walk of ours meets a wall, we jump that direction at once: MOUNTJUMP when we are mounted, LEAP on

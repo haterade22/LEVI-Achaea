@@ -66,7 +66,8 @@ if line:find("bubbling magma") then
 -- Dehydrate cast line — outcome tracked by separate triggers (015, 021_Frozen, 022_Burning)
 -- Do NOT increment burns here -- we don't know the outcome yet
 elseif line:find("rip the excess water") then
-  magi.offense.ptRelay(target .. ": Dehydrate")
+  -- No call here: general/015 calls what it gave ("Ada: weariness nausea") on the next line.
+  ataxiaTemp.ourDehydrateAt = getEpoch()
   magi.offense.debugEcho("Dehydrate cast")
 
 -- Fulminate — smart chain: fulminated -> epilepsy -> paralysis (from 013_Fulminate)
@@ -75,6 +76,10 @@ elseif line:find("rip the excess water") then
 -- gave, and it could open conflagrate's "burns >= 2" gate a stack early. An ablaze from the
 -- fire resonance a fulminate builds is counted by 022 (moderate/major fire).
 elseif line:find("lightning strikes from the air") then
+  -- The water route's one re-fulminate after a bonk (004_Magi_Offense, waterRoutePick) is spent.
+  if magi.offense.getAffProb and magi.offense.getAffProb("slickness") >= 0.5 then
+    magi.offense.state.routeRefulminated = target
+  end
   if haveAff("epilepsy") and haveAff("fulminated") and not haveAff("paralysis") then
     tarAffed("paralysis")
     magi.offense.ptRelay(target .. ": Fulminate (paralysis)")

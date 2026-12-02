@@ -44,7 +44,7 @@ if isTargeted(matches[2]) then
 	resetFormat()
 	ataxia_tarAffFaded("hamstring")
 
-if not ataxia.afflictions.aeon and partyrelay then
+if ataxiaTemp.ourHamstring and not ataxia.afflictions.aeon and partyrelay then
   if ataxia_partyCallAllowed(target) then send("pt " ..target..": Hamstring faded") end
 end
 end

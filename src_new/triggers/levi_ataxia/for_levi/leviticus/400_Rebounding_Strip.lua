@@ -51,6 +51,8 @@ patterns:
   type: 1
 - pattern: ^You lurch forward at (\w+), swinging .+ in a wildly innacurate blow.$
   type: 1
+- pattern: ^\w+ swings .+ in a single, powerful blow at (\w+), shattering \w+ aura of rebounding
+  type: 1
 - pattern: ^\w+ razes (\w+)'s aura of rebounding with a .+.$
   type: 1
 - pattern: ^\w+ razes (\w+)'s aura of rebounding with an .+.$

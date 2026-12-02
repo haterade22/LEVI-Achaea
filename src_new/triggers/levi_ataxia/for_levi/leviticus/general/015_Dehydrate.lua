@@ -67,7 +67,10 @@ if target == matches[2] then
   if not haveAff("nausea") and haveAff("weariness") then
     tarAffed("nausea")
   end
-  if partyrelay and ataxia_partyCallAllowed(target) and not ataxia.afflictions.aeon then send("pt " ..target.. ": weariness nausea") end
+  -- The line names no caster. Ours is the one that follows our cast line (general/021): another Magi
+  -- calls their own (2026-12-02).
+  local ours = ataxiaTemp.ourDehydrateAt and getEpoch() - ataxiaTemp.ourDehydrateAt <= 1
+  if ours and partyrelay and ataxia_partyCallAllowed(target) and not ataxia.afflictions.aeon then send("pt " ..target.. ": weariness nausea") end
 end
 
 

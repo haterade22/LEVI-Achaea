@@ -38,7 +38,7 @@ patterns:
   type: 1
 - pattern: ^A frozen meteorite smashes through the magical shield surrounding (\w+) in an explosion of translucent shards and chill\.$
   type: 1
-- pattern: You sense your arcane work unravel as no wards are found to shatter\.
+- pattern: You sense your arcane work unravel as no wards are found to shatter.
   type: 0
 ]]--
 

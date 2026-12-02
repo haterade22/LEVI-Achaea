@@ -1,7 +1,9 @@
 # EPITOMISE
 
-A defence (its name is in the game's DEF list, [README.md](README.md)). Its skill and cost are not
-in `kb/` yet.
+A defence of AVOIDANCE (a general skill, 60,000 skillpoints), so every class can have it. The game's record
+(`kb/raw/abadmin/avoidance_epitomise_3261.txt`): "Nine seconds duration", "Fifty seconds cooldown", "When multiple attackers
+attempt to assault you, they will find that many of their attacks outright miss." No balance or equilibrium cost is
+named. Not while paralysed, not while entangled.
 
 ## What it does
 
@@ -23,7 +25,22 @@ in `kb/` yet.
 - Down: "<T> no longer moves with such sublime alacrity.", 8-9 s later (same page).
 - A second send while it is up printed nothing.
 
+## OURS (two group fights, 2026-12-02)
+
+Source: `kb/raw/logs/ours/2026-12-02_104923_Harkon.log` (first use 10:49:54.53) and `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log` (second use 11:04:17.43).
+
+- **Our rows.** Up: "You stand tall, an image of perfection with every flawless move and counter, ...". Ready: "You may once more
+  epitomise martial perfection." On its cooldown: "You may not strive to epitomise martial perfection again so soon after doing so
+  previously." Impaled: "You are impaled and must writhe off before you may do that."
+- **An attack it avoided:** "Blood sings in your veins as you move with preternatural grace, slipping out of Ada's line of sight as
+  your instincts scream a warning." Seven of them in the two uses, from Ada (Sentinel) and Murray.
+- **Times:** up 8.1 to 9.0 s, ready again 49.3 to 49.9 s after it went up. Xylarys: 8.6 s.
+- **Weapon attacks only, as far as we saw (a small sample).** The attacks it avoided came from Ada, Murray, Aegoth and Makaeyla. No
+  spell of Haeron (Magi) was avoided, and the one meteorite of ours that arrived while Xylarys's was up landed (11:04:15.47). So
+  a Magi stays on a target with EPITOMISE up.
+- **What our code does:** `.claude/projects/defense/README.md`, "Group danger". Trigger `703_Epitome` announces an enemy's.
+
 ## Open
 
-- The miss chance, and which attacks it can take (only DSTAB is seen from our seat).
-- Whether our offence should hold a balance attack while it is up (8-9 s). No code reads it today.
+- The miss chance, and whether any spell can miss.
+- Whether our weapon offences should hold or switch while it is up (8-9 s). Only the box says so today.

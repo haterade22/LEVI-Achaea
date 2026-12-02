@@ -208,8 +208,32 @@ local function weAreMagi()
 end
 magi.offense.weAreMagi = weAreMagi
 
+-- THE SHAPE THE PARTY READS (2026-12-02). Our allies call "Ada: asthma paralysis." and their systems read
+-- that shape, as ours does (trigger 426). We called "Ada: Resonance Air (asthma)", which none of them reads.
+-- So a call that gives afflictions goes out as the name and the affliction words. A call with any other word
+-- in its brackets ("shield stripped", "burns 3/5") goes out as it is.
+function magi.offense.partyCall(msg)
+  local name, given = msg:match("^(%w+): .-%(([^()]+)%)$")
+  if not name or not ataxia_isCalledAff then return msg end
+  local words = {}
+  for part in (given:gsub("%+", ",") .. ","):gmatch("%s*(.-)%s*,") do
+    local word = part:lower():gsub("^broken (%a+) (%a+)$", "broken%1%2"):gsub("^cracked ribs$", "crackedribs")
+    if not word:match("^burns:%d+$") then
+      if not ataxia_isCalledAff(word) then return msg end
+      words[#words + 1] = word
+    end
+  end
+  if #words == 0 then return msg end
+  return name .. ": " .. table.concat(words, " ")
+end
+
 function magi.offense.ptRelay(msg)
   if not weAreMagi() then return end
+  msg = magi.offense.partyCall(msg)
+  -- One spell can give the same affliction on two lines: one call is enough.
+  local st = magi.offense.state
+  if st.lastCall == msg and st.lastCallAt and getEpoch() - st.lastCallAt < 1.5 then return end
+  st.lastCall, st.lastCallAt = msg, getEpoch()
   if magi.offense.state.partyrelay and partyrelay and not ataxia.afflictions.aeon then
     if ataxia_partyCallAllowed(nil) then send("pt " .. msg, false) end
   end
@@ -328,7 +352,12 @@ function magi.offense.countMendingAffs()
 end
 
 -- Target health percentage (from assess or GMCP)
+-- A reading older than 8 s is no reading (2026-12-02): the target has sipped twice since, and destroy or a
+-- stormhammer at a target that is back at 80% costs the round. `lastAssessAt` is the time of our ASSESS or of
+-- a party member's call (ataxia_targetHealthCalled). A value without a time counts, as before.
 function magi.offense.getTargetHP()
+  local at = ataxiaTemp and ataxiaTemp.lastAssessAt
+  if at and getEpoch() - at > 8 then return 100 end
   if targetHealth then return targetHealth end
   if php then return php end
   return 100
@@ -875,7 +904,7 @@ function magi.offense.waterRoutePick()
   -- paralysis.", kb/raw/live/affliction_show/fulminated.txt). Down means haveAff says so (V3 under
   -- 30%), the test 021_Spell_Outcomes uses to decide a fulminate gives fulminated, so a recast it
   -- records ends this and none can loop in V3's 30-50% band. ONCE per bonk (st.routeRefulminated,
-  -- stamped by selectWaterRouteSpell): a target that cures fulminated every round (tree, or a focus
+  -- stamped on the cast line, 021): a target that cures fulminated every round (tree, or a focus
   -- that turns into paralysis) would otherwise be fulminated forever while major water decays unspent
   -- and the freezes never come.
   if slick and st.routeRefulminated ~= t and not magi.offense.hasAff("fulminated")
@@ -942,10 +971,9 @@ function magi.offense.selectWaterRouteSpell()
   -- Elementalism.wiki:62); at any other earth it lands without it. It is cast anyway: nothing in kb/
   -- confirms that magma can be cast again on a scalded target to put earth back on 1, so the route
   -- invents no earth-raising step. Said once per bonk: the note clears when the pick moves on.
-  -- The one re-fulminate a bonk allows is spent when it is picked; a new bonk gives another.
-  if step == "finisher" and spell:find("^cast fulminate ") then
-    st.routeRefulminated = target
-  elseif step == "bonk" then
+  -- The one re-fulminate a bonk allows is spent when it lands (general/021_Spell_Outcomes), not here: a round
+  -- that waits in the queue can be replaced by the next press. A new bonk gives another.
+  if step == "bonk" then
     st.routeRefulminated = nil
   end
   if step == "bonk" then
@@ -1010,29 +1038,59 @@ function magi.wieldPrefix(sep)
   return "wield left " .. staff .. sep .. "wield right " .. shield .. sep
 end
 
--- The whole round around one spell: the utility prefix, stand, the staff and shield, the spell,
--- then assess. sendAttack and the stormhammer (005 magi.storm.fire) both build it here, so a
--- stormhammer round stands and wields like every other round (v4.7.429: it sent the bare cast).
-function magi.offense.buildRound(spell)
+-- Is the thing with this item name ("staff569815") in hand, by the GMCP inventory feed (basher/015)?
+local function inHand(item)
+  local id, held = tostring(item):match("(%d+)$"), ataxiaTemp and ataxiaTemp.wieldedItems
+  return id ~= nil and type(held) == "table" and held[id] ~= nil
+end
+
+-- The whole round around one spell, ready to send. sendAttack and the stormhammer (005 magi.storm.fire) both
+-- build it here, so a stormhammer round stands and wields like every other round (v4.7.429).
+--
+-- THE SPELL IS THE QUEUE ENTRY (2026-12-02). The line was `queue addclearfull freestand stand;wield;wield;
+-- <spell>;assess`. Mudlet splits that at each `;`, so only `stand` was queued and the spell went out bare:
+-- refused while paralysed ("You are paralysed and cannot do that."), and while prone the `stand` never ran,
+-- because a `freestand` entry waits until we stand (kb/mechanics/balance-and-queueing.md). Now the staff and
+-- the shield go first, and the spell is the entry. The server holds it through paralysis, stun and bonds, and
+-- fires it when they end. When we are prone, a `free` entry stands us up first.
+-- `ahead` (dispatch): equilibrium is not back yet. A `wield` would be refused, so it is left out, and dispatch
+-- asks for `ahead` only with both in hand.
+function magi.offense.buildRound(spell, ahead)
   local sep = ataxia.settings and ataxia.settings.separator or "::"
   local prefix = ""
 
   -- Optional utility prefix (free actions, don't consume spell balance)
-  if magi.offense.config.useArachnideye and not magi.offense.hasAff("prone") then
-    prefix = "arachnideye trample " .. target .. sep
-  elseif magi.offense.config.useWebbomb and not magi.offense.hasAff("entangled") then
-    prefix = "webbomb " .. target .. sep
+  if not ahead then
+    if magi.offense.config.useArachnideye and not magi.offense.hasAff("prone") then
+      prefix = "arachnideye trample " .. target .. sep
+    elseif magi.offense.config.useWebbomb and not magi.offense.hasAff("entangled") then
+      prefix = "webbomb " .. target .. sep
+    end
+    -- The wield rule (magi.wieldPrefix above): staff in the left hand, shield in the right.
+    prefix = prefix .. magi.wieldPrefix(sep)
   end
 
-  -- The wield rule (magi.wieldPrefix above): staff in the left hand, shield in the right.
-  local cmd = prefix .. "stand" .. sep .. magi.wieldPrefix(sep)
-  return cmd .. spell .. sep .. "assess " .. target
+  -- Ahead: only the last round is replaced. A command that waits in another queue (a shield, a cure) stays.
+  local verb = ahead and "queue addclear " or "queue addclearfull "
+  local queued = verb .. "freestand "
+  if ataxia.afflictions and ataxia.afflictions.prone then
+    queued = verb .. "free stand" .. sep .. (ahead and "queue addclear freestand " or "queue add freestand ")
+  end
+  return prefix .. queued .. spell .. sep .. "assess " .. target
+end
+
+-- Send one round and note when and at whom: dispatch holds a second press on it. The stormhammer (005) sends
+-- from inside selectSpell, so `state.ahead` says which kind of round dispatch is making.
+function magi.offense.sendRound(spell)
+  local st = magi.offense.state
+  st.sentAt, st.sentTarget, st.sentAhead = getEpoch(), target, st.ahead or false
+  send(magi.offense.buildRound(spell, st.ahead))
 end
 
 function magi.offense.sendAttack(spell)
   if not spell then return end
 
-  send("queue addclearfull freestand " .. magi.offense.buildRound(spell))
+  magi.offense.sendRound(spell)
 
   magi.offense.castEcho(magi.offense.spellLabel(spell), target)
   magi.offense.debugEcho("Sent: " .. spell)
@@ -1050,12 +1108,43 @@ function magi.offense.dispatch()
     return
   end
 
-  -- Guard: balance + equilibrium
+  -- Guard: balance + equilibrium. THE PRESS BEFORE THE RECOVERY (2026-12-02): a press that came before the
+  -- "1" did nothing, so each round lost the time to the next press and one trip to the server: 0.13 to 0.28 s
+  -- of a 1.9 s round in the second fight. The staffcasts that went out early were in the queue and fired in the
+  -- same millisecond as "You have recovered equilibrium". So a press in the last `queueAhead` seconds queues
+  -- its round. Earlier than that is too early: the choice would be old when it fires.
+  local st, ahead = magi.offense.state, false
   if gmcp and gmcp.Char and gmcp.Char.Vitals then
     if gmcp.Char.Vitals.bal ~= "1" or gmcp.Char.Vitals.eq ~= "1" then
-      wHold("magi.offense.dispatch: balance %s, equilibrium %s (both must be 1)", gmcp.Char.Vitals.bal, gmcp.Char.Vitals.eq)
-      return
+      local left = ataxia_recoveryLeft and ataxia_recoveryLeft()
+      local hands = inHand(magi.staff or "staff569815") and inHand(magi.shield or "shield45368")
+      if not left or left > (magi.offense.config.queueAhead or 0.8) or not hands then
+        wHold("magi.offense.dispatch: balance %s, equilibrium %s (both must be 1)", gmcp.Char.Vitals.bal, gmcp.Char.Vitals.eq)
+        return
+      end
+      -- A lock-breaker that waits for this same equilibrium goes first (11:04:28: "cast bloodboil was added to
+      -- your equilibrium queue", and the next round took its place).
+      local breaking = attemptedLockBreak or (ataxia_needLockBreak and ataxia_needLockBreak())
+        or (ataxia_needPreLockCure and ataxia_needPreLockCure())
+      if breaking and not (ataxiaTemp and ataxiaTemp.activeCureUsed) then
+        wHold("magi.offense.dispatch: the lock-breaker has the next equilibrium")
+        return
+      end
+      -- A press this late reaches the server after the waiting round went out, and would cast once more.
+      if left < 0.25 and st.sentAhead and st.sentTarget == target and getEpoch() - (st.sentAt or 0) < 1 then
+        wHold("magi.offense.dispatch: the next round is in the queue")
+        return
+      end
+      ahead = true
     end
+  end
+
+  -- The last round went out a moment ago and its answer is not back: the "1" is still the old one. A second
+  -- press here sent the same spell again, and the server cast it a round later.
+  local gap = st.sentAt and getEpoch() - st.sentAt
+  if gap and gap >= 0 and gap < 0.4 and st.sentTarget == target and st.sentAhead == ahead then
+    wHold("magi.offense.dispatch: the last round went out %s s ago", string.format("%.2f", gap))
+    return
   end
 
   -- Guard: aeon
@@ -1081,8 +1170,10 @@ function magi.offense.dispatch()
   end
 
   -- Select and send
+  st.ahead = ahead
   local spell = magi.offense.selectSpell()
   magi.offense.sendAttack(spell)
+  st.ahead = false
 end
 
 ----------------------------------------------------------------

@@ -53,12 +53,70 @@ function ataxia_resetTargetBals()
 	tBals = {tree = true, focus = true, plant = true, salve = true, timers = {}, passive = true}
 end
 
-function switchTarget(who)
+-- A TYPED `t NAME` (2026-12-02). Two group fights: we typed the name that the leader had just called five
+-- times, 1 to 5 s later, to pass it to the party, and each time the switch wiped what the tracker held on that
+-- living target. And `t harkon`, for `t haeron`, sent a staffcast at the person who fought beside us.
+--   "same"    the target we hold, and it is here: the name goes out again, the tracker stays.
+--   "friend"  an ally, or somebody who spoke in our party or was in our group in the last 30 min: no switch.
+--   "switch"  anything else, a leader's call, a denizen, the basher, or the same name again within 3 s.
+-- So a typed reset on the same target, and an attack on an ally, are the name typed twice.
+local TYPED_AGAIN, FRIEND_FOR = 3, 1800
+
+function ataxia_noteFriend(name)
+	if type(name) ~= "string" or name == "" or name:lower() == "you" then return end
+	ataxiaTemp = ataxiaTemp or {}
+	ataxiaTemp.friends = ataxiaTemp.friends or {}
+	ataxiaTemp.friends[name:lower()] = getEpoch()
+end
+
+function ataxia_isFriend(name)
+	if type(name) ~= "string" or not ataxiaTemp then return false end
+	local low = name:lower()
+	local at = ataxiaTemp.friends and ataxiaTemp.friends[low]
+	if at and getEpoch() - at <= FRIEND_FOR then return true end
+	for _, ally in pairs(ataxiaTemp.allies or {}) do
+		if type(ally) == "string" and ally:lower() == low then return true end
+	end
+	return false
+end
+
+function ataxia_typedTarget(name)
+	if type(name) ~= "string" or tonumber(name) or ataxiaTemp.leaderCall then return "switch" end
+	if ataxiaBasher and ataxiaBasher.enabled then return "switch" end
+	local low, last = name:lower(), ataxiaTemp.typedTarget
+	ataxiaTemp.typedTarget = nil
+	if last and last.name == low and getEpoch() - last.at <= TYPED_AGAIN then return "switch" end
+	local answer = "switch"
+	if type(target) == "string" and target:lower() == low then
+		if targetIshere then answer = "same" end
+	elseif ataxia_isFriend(name) then
+		answer = "friend"
+	end
+	if answer ~= "switch" then ataxiaTemp.typedTarget = { name = low, at = getEpoch() } end
+	return answer
+end
+
+-- The target's health from a party member's call (trigger Party Health Call). It writes what our own
+-- ASSESS writes (698_Assess, general/001_Assess), and only for the target we hold.
+function ataxia_targetHealthCalled(who, hp, max)
+	hp, max = tonumber(hp), tonumber(max)
+	if type(target) ~= "string" or not isTargeted(who) or not hp or not max or max <= 0 then return false end
+	php = math.floor(hp / max * 100)
+	targetHealth = php
+	ataxiaTemp.lastAssess = php
+	ataxiaTemp.lastAssessHp, ataxiaTemp.lastAssessMax = hp, max
+	ataxiaTemp.lastAssessAt, ataxiaTemp.lastAssessWho = getEpoch(), who
+	return true
+end
+
+-- `keep`: the target is the one we hold (ataxia_typedTarget said "same"). The name goes out to the game
+-- again and nothing is reset.
+function switchTarget(who, keep)
 	local tName = who
 	possible_targets = ataxiaTemp.enemies or {}
 
 	local found_target = false
-  if who ~= target and lb and lb.resetAll then lb.resetAll(target) end
+  if who ~= target and not keep and lb and lb.resetAll then lb.resetAll(target) end
   -- A round in the queue still names the old target (ataxia/003).
   if who ~= target and ataxia_roundTargetChanged then ataxia_roundTargetChanged() end
 	if ataxia.playersHere and type(ataxia.playersHere) == "table" then
@@ -100,6 +158,10 @@ function switchTarget(who)
 	ataxiaEcho("Target acquired. Focusing fire on <white>"..target.."!")
 	send("unally "..target..ataxia.settings.separator.."enemy "..target..ataxia.settings.separator.."st "..target)
   send("settarget " ..target)
+  if keep then
+    cecho("\n<DimGrey>Same target: the tracker keeps what it has. Type it again to reset.")
+    return
+  end
 
   -- Skip PvP combat state resets when bashing
   if not (ataxiaBasher and ataxiaBasher.enabled) then

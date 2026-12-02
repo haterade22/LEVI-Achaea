@@ -168,6 +168,10 @@ paralysis spam, applied to a second queue.
 
 Fires at 2+ of the five, throttled to 1.5s, and echoes `KELP STACK n/5 - DIGGING <aff>` at 3+.
 
+**The first two rows are for a class with FITNESS only (v4.7.559).** Weariness blocks FITNESS and nothing else that we cure with, so
+without FITNESS the dig skips it. The dig goes over PARALYSIS only with FITNESS and asthma on us; for every other class and case
+paralysis comes first. A Magi's dig held the eating balance through 3.7 s of paralysis on 2026-12-02, and the impale below killed us.
+
 ## The lock ladder: three attempts, not one
 
 | # | Time | Reached | How it ended |
@@ -256,12 +260,16 @@ ability, an order of magnitude apart in cost. See `.claude/classes/blademaster.m
 
 1. **SKULLBASH** -- prone + head. **This is what killed us.** 8,556 unblockable.
 2. **ENSNARE -> RATTLE -> TRUSS** -- prone -> transfixed -> unconscious -> bound. Not attempted.
-3. **IMPALE -> WRENCH** -- prone -> impaled -> "terrible internal damage". Not attempted.
+3. **IMPALE -> WRENCH -- CONFIRMED KILL (2026-12-02, `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`).** Ada impaled us 11:04:31.71, WRENCH 33.95: 3,650 unblockable.
+   **We were paralysed and NOT prone.** The record says "fallen to the ground", and a paralysed target counts as that. Grounde did the
+   same at 10:49:51.89 (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log`). Impale to wrench took 2.24 s (record: 2.40 s, the impaler's balance). While impaled
+   we could only writhe: the game refuses EPITOMISE, and a paralysis stops the writhe. **So the answer is the paralysis cure BEFORE
+   the impale.** Both impales came 0.3 to 0.8 s after our eating balance had gone to another affliction.
 4. **EXTIRPATE** -- shatter a petrified enemy (basilisk form). Not attempted.
 5. **Affliction lock** -- soft/hard/venom/true, delivered by venoms riding every attack.
 6. **RIFT LOCK** -- both arms out so you cannot outrift, plus anorexia so you cannot eat.
 
-**Paths 1-3 are all gated on PRONE**, and TRIP/SHOVE are how he gets it. Note also **RIVE**
+**Paths 1 and 2 are gated on PRONE, path 3 on prone or paralysed**, and TRIP/SHOVE are how he gets it. Note also **RIVE**
 (2.25s) -- *"shatter an opponent's shield"* -- so between RIVE and a free `ENRAGE LEMMING`,
 shielding a Sentinel is a losing trade twice over.
 

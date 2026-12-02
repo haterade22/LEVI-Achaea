@@ -34,6 +34,8 @@ A log splits at its first sent `setalias lv...` row, because `aconfig rounds ali
 | ours/102138_Tabethys | alias | Monk | 4.7.471 | 165.6 | 0.20 | 10 | 57 of 57 | 0.0% | 31 | 0 | 0 | 22.5 |
 | ours/102828_Harkon | alias | Monk | 4.7.471 | 315.6 | 0.07 | 2 | 44 of 44 | 0.0% | 8 | 0 | 2 | 14.9 |
 | ours/164635_Saibel | raw | Serpent | 4.7.478 | 119.2 | 0.13 | 6 | 0 of 0 | - | 0 | 0 | - | 38.8 |
+| ours/104923_Harkon | raw | Magi | 4.7.554 | 173.2 | 0.84 | 30 | 0 of 0 | - | 0 | 0 | - | - |
+| ours/105932_Aegoth | raw | Magi | 4.7.554 | 304.9 | 0.47 | 17 | 0 of 0 | - | 0 | 0 | - | - |
 
 ## How each number is counted
 
@@ -288,3 +290,33 @@ Serpent, v4.7.478, 2026-11-07. Rows 0-2067, 119.2 s.
 | Alias complaints | 0 | none | - |
 | Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
 | Rounds per minute in attack bursts | 38.8 (52 recoveries, 80.5 s active) | - | - |
+
+### 2026-12-02_104923_Harkon.log, raw rounds
+
+Magi, v4.7.554, 2026-12-02. Rows 0-4825, 173.2 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.84 (31 / 37) | <= 0.1 per recovery | - |
+| `was added to your` rows | 30 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | no attack sent (0 recoveries, 0.0 s active) | - | - |
+
+### 2026-12-02_105932_Aegoth.log, raw rounds
+
+Magi, v4.7.554, 2026-12-02. Rows 0-4090, 304.9 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.47 (17 / 36) | <= 0.1 per recovery | - |
+| `was added to your` rows | 17 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | no attack sent (0 recoveries, 0.0 s active) | - | - |

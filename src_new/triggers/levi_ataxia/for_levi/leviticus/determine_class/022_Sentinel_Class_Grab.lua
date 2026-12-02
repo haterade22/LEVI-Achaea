@@ -40,7 +40,11 @@ patterns:
   type: 1
 - pattern: ^(\w+) cocks back \w+ arm and throws .+ at your
   type: 1
+- pattern: ^(\w+) cocks back \w+ arm and throws .*axe.* at you\.
+  type: 1
 - pattern: ^(\w+) lays open your flesh with an expert lateral slice
+  type: 1
+- pattern: ^(\w+) draws .+ in an expert lateral slice across your
   type: 1
 - pattern: ^Turning with the motion of \w+ strike, (\w+) comes back around to slam
   type: 1
@@ -72,4 +76,7 @@ patterns:
 -- `sentinel` curingset was switched in and reset to `normal` three times in 123 seconds, each
 -- reset also wiping every defence priority while we were locked. And it self-reinforced --
 -- "combat ended" partly because we had stopped attacking.
+--
+-- 2026-12-02: "Ada cocks back her arm and throws a throwing axe at you." has no limb, so "at your" missed
+-- it. Only an axe proves a Sentinel: other classes throw daggers with the same words.
 classDetect.setAttackerClass(matches[2], "Sentinel")

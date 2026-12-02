@@ -50,9 +50,14 @@ if matches[2] == gmcp.Char.Name.name then return end
 
 local tgt = matches[3]
 
+-- 2026-12-02. This reaction is the stream of staffcasts, one per 1.57 s, that won Boulden and Grounde in
+-- the second fight, so it stays. Two faults went: it attacked whoever the call named, also one of us, and
+-- `addclearfull` emptied every queue: at 11:04:28 it deleted the bloodboil that was to cure us.
+if ataxia_isFriend and ataxia_isFriend(tgt) then return end
+
 if matches[1]:lower():find("unblind") then
-  send("queue addclearfull freestand cast transfix " .. tgt)
+  send("queue addclear freestand cast transfix " .. tgt)
 else
   -- Staffcast call or Transfixed call
-  send("queue addclearfull freestand staffcast horripilation at " .. tgt)
+  send("queue addclear freestand staffcast horripilation at " .. tgt)
 end

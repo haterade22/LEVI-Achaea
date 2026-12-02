@@ -108,10 +108,10 @@ describe("stormhammer: our target in the room is always slot 1", function()
     expect(sent[1]).toContain("cast stormhammer at Kalys::assess Kalys")
   end)
 
-  it("the round stands and wields the staff and shield, as every round does", function()
+  it("the round wields the staff and shield and queues the cast, as every round does", function()
     world({ hp = 20 })
     magi.offense.selectSpell()
-    expect(sent[1]).toContain("queue addclearfull freestand stand::wield left staff569815::wield right shield45368::cast stormhammer at Kalys")
+    expect(sent[1]).toContain("wield left staff569815::wield right shield45368::queue addclearfull freestand cast stormhammer at Kalys")
   end)
 
   it("not enemied, with two enemied citymates here: the target first, then them", function()

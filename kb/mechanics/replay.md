@@ -13,7 +13,7 @@ code:
   - tools/kb_timing.py
   - src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/
   - src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua
-latest_filed: 2026-11-20
+latest_filed: 2026-12-02
 ---
 
 # Replay: do route rules warn before a death?
@@ -37,10 +37,10 @@ These bars are copied here word for word. They were written before this tool's f
 
 | Bar | Numbers | Verdict |
 |---|---|---|
-| G1 | 2 counted, bar 4. Denominator: 10 no-lock-alert deaths, of which 4 are out of scope. Counted: `s98kPGv6` airlord.pressure 53.80 s; `CxxKSMq` runewarden.2h 10.79 s | FAIL |
+| G1 | 2 counted, bar 4. Denominator: 11 no-lock-alert deaths, of which 5 are out of scope. Counted: `s98kPGv6` airlord.pressure 53.80 s; `CxxKSMq` runewarden.2h 10.79 s | FAIL |
 | G2 | 2 attackers, bar 3: Blonk, Talo | FAIL |
 | G3 | 1 of 2 counted warnings had a named exit open at the first prompt: `s98kPGv6`: none; `CxxKSMq`: apply restoration to a leg | FAIL |
-| G4 | Softlock baseline 0.647 (11 false, 6 warned). pariah.latency UNTESTED; pariah.scourge UNTESTED; airlord.pressure FAIL 0.75 (3 false, 1 warned); runewarden.2h PASS 0.00 (0 false, 1 warned); blademaster.legs UNTESTED; sentinel.tripimpale PASS 0.00 (0 false, 1 warned); generic.limb PASS no alarm (0 false, 0 warned) | FAIL |
+| G4 | Softlock baseline 0.647 (11 false, 6 warned). pariah.latency UNTESTED; pariah.scourge UNTESTED; airlord.pressure FAIL 0.75 (3 false, 1 warned); runewarden.2h PASS 0.00 (0 false, 1 warned); blademaster.legs UNTESTED; sentinel.tripimpale PASS 0.00 (0 false, 2 warned); generic.limb PASS no alarm (0 false, 0 warned) | FAIL |
 | G5 | 2 of 6 lock deaths named an open exit at the first softlock alert, bar 4: `claes/LcJC-rJ5`: class cure; `Z5cyffxx`: class cure | FAIL |
 
 **RESULT: FAIL.**
@@ -54,8 +54,8 @@ These bars are copied here word for word. They were written before this tool's f
 - **Rules with no survived fight.** With the UNTESTED rules included, rules warned 5 s or more on 6 of the 6 in-scope no-lock-alert deaths, from 4 attackers (Alyzar, Blonk, Reyl, Talo). No fight its logger survived exists for pariah.latency, pariah.scourge, blademaster.legs, so nothing says how often they cry wolf. The false alarms they did raise before a later death are in the per-rule table.
 - **That count overstates what the rules saw.** If the rule that warned must match the kill: 5 of 6, attackers Alyzar, Blonk, Talo. On `4c_SeyaA` the warning is pariah.latency, but the kill was pariah.scourge, whose own rule warned 2.95 s. If its chain must also still be on within 5 s of death: 3 of 6 (`s98kPGv6`, `CxxKSMq`, `OwkA-G99`). A chain that went off earlier counts only because the metric's 15 s window reaches back to it.
 - **The first prompt is a hard moment for G3.** Soonest an exit was open or back, per death, in seconds after the chain's first prompt: `s98kPGv6` 0.08, `4c_SeyaA` 0.80, `Vr.NkCGD` 0.36, `WKuEakBZ` 0.21, `CxxKSMq` 0.00, `OwkA-G99` 0.00. foundations.md calls a margin under 0.5 s unresolved. The bar reads the first prompt as written.
-- **G4 compares unlike counts.** A rule's fraction leaves out false alarms in logs where the logger died, and the softlock baseline keeps them: 5 of its 11 are in fatal logs (`Sentinel` 842, `Sentinel` 2026, `t54WWU6b` 353, `t54WWU6b` 2101, `ours/112717_Tabethys` 9778). That favours the rules. The bar allows it, so the verdict above stands. With both sides on the same count, the baseline over survived logs is 6 / (6 + 6) = 0.50, and the rules with those false alarms added are: pariah.latency 2/5 = 0.40; pariah.scourge 2/4 = 0.50; airlord.pressure 3/4 = 0.75; runewarden.2h 1/2 = 0.50; blademaster.legs 3/4 = 0.75; sentinel.tripimpale 3/4 = 0.75.
-- **A rule with no skill.** An alarm at the fight's first `Health lost` row warns on every death and has one false alarm per survived log: 26 / 42 = 0.619 over all 42 logs (16 / 30 = 0.533 on client logs), against the softlock baseline 0.647. So it would clear G1, G2 and G4. Read a later PASS on those bars beside the table below.
+- **G4 compares unlike counts.** A rule's fraction leaves out false alarms in logs where the logger died, and the softlock baseline keeps them: 5 of its 11 are in fatal logs (`Sentinel` 842, `Sentinel` 2026, `t54WWU6b` 353, `t54WWU6b` 2101, `ours/112717_Tabethys` 9778). That favours the rules. The bar allows it, so the verdict above stands. With both sides on the same count, the baseline over survived logs is 6 / (6 + 6) = 0.50, and the rules with those false alarms added are: pariah.latency 2/5 = 0.40; pariah.scourge 2/4 = 0.50; airlord.pressure 3/4 = 0.75; runewarden.2h 1/2 = 0.50; blademaster.legs 3/4 = 0.75; sentinel.tripimpale 3/5 = 0.60.
+- **A rule with no skill.** An alarm at the fight's first `Health lost` row warns on every death and has one false alarm per survived log: 27 / 44 = 0.614 over all 44 logs (16 / 30 = 0.533 on client logs), against the softlock baseline 0.647. So it would clear G1, G2 and G4. Read a later PASS on those bars beside the table below.
 - **5 s is easy to clear by chance.** The last column places each of a log's chains uniformly in its fight and reads them with this page's metric. That expects 2.5 of 6 deaths warned, and 0.97 of the 2 counted. Fights escalate toward the end, so uniform placement is only a rough floor.
 
 | Log | Attacker | Fight started, lead s | Longest rule warning s | Share of the fight | Chance of 5 s or more |
@@ -81,7 +81,7 @@ A board is a logger's belief. A client's figure is its LOWEST measure with n >= 
 | Mystor | EveP2TVe, FceAmb0o, c.iJVmpL, mystor/LcJC-rJ5, t54WWU6b, vNTjvghY | 4836 | 282 of 282 | 243 of 243 | 286 of 286 | 108 of 108 | 100.0% | in the gate |
 | Nikita | L8LSw7xD, X8pRorzR, kAQnlFAW | 2077 | 193 of 193 | 185 of 185 | - | - | 100.0% | in the gate |
 | Ours, client log | mnemosyne-nightmare-death, serpent-spar-saibel, shikudo-group-alias, shikudo-group-alias-2, shikudo-group-mhaldor | 6519 | 5 of 5 | 7 of 7 | - | - | - | too few to judge |
-| Ours, recorder | ours/073547_Tabethys, ours/080944_Lauryyn, ours/081009_Froedine, ours/081532_Tabethys, ours/102138_Tabethys, ours/102828_Harkon, ours/112717_Tabethys, ours/122916_Antoninus, ours/131934_Titonus, ours/135412_Tabethys, ours/164635_Saibel, ours/201153_Tabethys | 17624 | 33 of 33 | 33 of 33 | - | - | 100.0% | in the gate |
+| Ours, recorder | ours/073547_Tabethys, ours/080944_Lauryyn, ours/081009_Froedine, ours/081532_Tabethys, ours/102138_Tabethys, ours/102828_Harkon, ours/104923_Harkon, ours/105932_Aegoth, ours/112717_Tabethys, ours/122916_Antoninus, ours/131934_Titonus, ours/135412_Tabethys, ours/164635_Saibel, ours/201153_Tabethys | 19908 | 48 of 48 | 59 of 59 | - | - | 100.0% | in the gate |
 | Shikudo attacker (unnamed) | attacker | 376 | 5 of 5 | 27 of 27 | - | - | 100.0% | in the gate |
 
 **No echo of their own lock:** Claes, Nikita and our recorder. Nikita's client prints a label on only 2 prompts, `TR/Hardlock(touch tree)` (`kAQnlFAW` row 1249, `X8pRorzR` row 363), too few to compare. Claes's `[VLOCK, ...]` rows are his tracker of the TARGET: 5 rows, and his own board is softlocked at 0 of them (`Vr.NkCGD` row 654 prints `[VLOCK, diz, clum[75], ...]` above his own board `[myc AST haem SCYT fls]`). So they test nothing here.
@@ -96,7 +96,7 @@ Disagreeing rows: Claes: WO7tC3kL:2826 paralysis; Earth Lord (unnamed): JDvzR7j7
 
 Found by the game's own line, `You have been slain by`. A death has a lock alert if the softlock test (asthma + anorexia + slickness or bloodfire, `ataxia_promptLocks` in `003_Lock_breakers.lua`) held at any time in the last 60 s. Every client log ends in its death packet with no prompt after it, so the death's time is the LAST prompt before the death row, and every warning here is a floor.
 
-**16 deaths: 6 with a lock alert, 10 with none.** 4 are out of scope and stay in the counts. On the logs of 2026-11-01 the earlier work said 13, 6 and 7. The difference is one death: our own recording `ours/112717_Tabethys`, which that count did not read. Its last softlock was 70.7 s before death, outside the 60 s window.
+**17 deaths: 6 with a lock alert, 11 with none.** 5 are out of scope and stay in the counts. On the logs of 2026-11-01 the earlier work said 13, 6 and 7. The difference is one death: our own recording `ours/112717_Tabethys`, which that count did not read. Its last softlock was 70.7 s before death, outside the 60 s window.
 
 | Log | Death row | Attacker | Class shown, first row | Alert | Last softlock, s before death | Scope |
 |---|---|---|---|---|---|---|
@@ -116,6 +116,7 @@ Found by the game's own line, `You have been slain by`. A death has a lock alert
 | mnemosyne-nightmare-death | 325 | a manifested nightmare | not shown | none | - | killed by a denizen (guards), so no player's route |
 | ours/112717_Tabethys | 12842 | Crixos | Runewarden (row 741) | none | 70.7 | our own recording of a group fight, with no route (foundations.md, Limits) |
 | ours/102138_Tabethys | 9312 | Akri | Depthswalker (row 8748) | none | - | our own recording of a group fight, with no route (foundations.md, Limits) |
+| ours/105932_Aegoth | 3872 | Ada | Sentinel (row 3381) | none | - | our own recording of a group fight, with no route (foundations.md, Limits) |
 
 ## Step 3: the baselines
 
@@ -125,7 +126,7 @@ Replayed from the code as it stands: 2-of-3 is 2 or more of `ataxia_lockComponen
 
 | Label | Warned | Median s | Range s | False alarms | Open | Earlier work (warned, median, false) | Earlier count, reproduced |
 |---|---|---|---|---|---|---|---|
-| 2-of-3 | 7 | 24.6 | 1.8-101.0 | 21 | 1 | 6, 31.9 s, 20 | 6, 31.9 s, 20 |
+| 2-of-3 | 7 | 24.6 | 1.8-101.0 | 22 | 1 | 6, 31.9 s, 20 | 6, 31.9 s, 20 |
 | softlock | 6 | 18.9 | 10.0-101.0 | 11 | 1 | 6, 18.9 s, 11 | 6, 18.9 s, 11 |
 | true | 5 | 14.5 | 3.0-98.0 | 0 | 1 | 5, 14.5 s, 0 | 5, 14.5 s, 0 |
 
@@ -137,7 +138,7 @@ Replayed from the code as it stands: 2-of-3 is 2 or more of `ataxia_lockComponen
 
 False alarms, softlock: `Sentinel` 842, `Sentinel` 2026, `c.iJVmpL` 875, `t54WWU6b` 353, `t54WWU6b` 2101, `2N1HTSWZ` 1130, `2N1HTSWZ` 3458, `2N1HTSWZ` 4519, `X8pRorzR` 298, `X8pRorzR` 1587, `ours/112717_Tabethys` 9778.
 
-False alarms, 2-of-3: `Sentinel` 777, `Sentinel` 1385, `c.iJVmpL` 875, `t54WWU6b` 353, `t54WWU6b` 1127, `t54WWU6b` 2101, `attacker` 644, `azbErKcK` 1292, `azbErKcK` 2771, `Z5cyffxx` 253, `Z5cyffxx` 1170, `Z5cyffxx` 2128, `2N1HTSWZ` 1090, `2N1HTSWZ` 3386, `2N1HTSWZ` 4442, `g-lD00-h` 2187, `kAQnlFAW` 1197, `X8pRorzR` 148, `X8pRorzR` 1555, `ours/112717_Tabethys` 9778, `ours/112717_Tabethys` 10217.
+False alarms, 2-of-3: `Sentinel` 777, `Sentinel` 1385, `c.iJVmpL` 875, `t54WWU6b` 353, `t54WWU6b` 1127, `t54WWU6b` 2101, `attacker` 644, `azbErKcK` 1292, `azbErKcK` 2771, `Z5cyffxx` 253, `Z5cyffxx` 1170, `Z5cyffxx` 2128, `2N1HTSWZ` 1090, `2N1HTSWZ` 3386, `2N1HTSWZ` 4442, `g-lD00-h` 2187, `kAQnlFAW` 1197, `X8pRorzR` 148, `X8pRorzR` 1555, `ours/112717_Tabethys` 9778, `ours/112717_Tabethys` 10217, `ours/104923_Harkon` 2038.
 
 ## Step 4: the route rules
 
@@ -161,15 +162,13 @@ These are data in `tools/kb_replay.py` (`RULES`), written from the tells in `doc
 
 | Rule | Deaths warned | Warning s | False, survived fights | False / (false + warned) | G4 | Tested on (class fought, logger lived) | False, before a later death (not in the bar) | Open |
 |---|---|---|---|---|---|---|---|---|
-| pariah.latency | 3 | `4c_SeyaA` 6.78, `Vr.NkCGD` 13.38, `WKuEakBZ` 13.45 | 0 | 0.00 | UNTESTED | `ours/081532_Tabethys`, `ours/102828_Harkon` | 2 | 0 |
-| pariah.scourge | 2 | `4c_SeyaA` 2.95, `WKuEakBZ` 3.95 | 0 | 0.00 | UNTESTED | `ours/081532_Tabethys`, `ours/102828_Harkon` | 2 | 0 |
+| pariah.latency | 3 | `4c_SeyaA` 6.78, `Vr.NkCGD` 13.38, `WKuEakBZ` 13.45 | 0 | 0.00 | UNTESTED | `ours/081532_Tabethys`, `ours/102828_Harkon`, `ours/104923_Harkon` | 2 | 0 |
+| pariah.scourge | 2 | `4c_SeyaA` 2.95, `WKuEakBZ` 3.95 | 0 | 0.00 | UNTESTED | `ours/081532_Tabethys`, `ours/102828_Harkon`, `ours/104923_Harkon` | 2 | 0 |
 | airlord.pressure | 1 | `s98kPGv6` 53.80 | 3 | 0.75 | FAIL | `3ys7NuHA` | 0 | 0 |
 | runewarden.2h | 1 | `CxxKSMq` 10.79 | 0 | 0.00 | PASS | `attacker`, `J7Xnr_Jg`, `2N1HTSWZ`, `ours/080944_Lauryyn`, `ours/081009_Froedine`, `ours/081532_Tabethys`, `ours/102828_Harkon` | 1 | 0 |
 | blademaster.legs | 1 | `OwkA-G99` 18.41 | 0 | 0.00 | UNTESTED | none | 3 | 0 |
-| sentinel.tripimpale | 1 | `Sentinel` 8.52 | 0 | 0.00 | PASS | `uW_VbgR` | 3 | 0 |
+| sentinel.tripimpale | 2 | `Sentinel` 8.52, `ours/105932_Aegoth` 2.14 | 0 | 0.00 | PASS | `uW_VbgR`, `ours/104923_Harkon` | 3 | 0 |
 | generic.limb | 0 | - | 0 | no alarm | PASS | `FceAmb0o`, `c.iJVmpL`, `vNTjvghY`, `attacker`, `WO7tC3kL`, `KtdftABt`, `uW_VbgR` | 0 | 0 |
-
-`sentinel.tripimpale` was tested only on `uW_VbgR`, a 24 s fragment that stops with the logger truelocked, so its survival is not shown, and no TRIP lands in it. Its PASS means little.
 
 **A survived fight counts a chain even when the logger won by killing first:** `3ys7NuHA` is a win, so its three pressure chains are false alarms by the definition. The softlock baseline counts its wins the same way (`2N1HTSWZ`, `X8pRorzR`).
 
@@ -200,6 +199,7 @@ Every chain, so a reviewer can check it (the row is 0-based; add 1 for `grep -n`
 | sentinel.tripimpale | Sentinel | false | 1774 | 1854 | 4.2 | TRIP's prone with a leg broken |
 | sentinel.tripimpale | Sentinel | fatal | 2591 | 2781 | 8.5 | TRIP's prone with a leg broken |
 | sentinel.tripimpale | JDvzR7j7 | false | 1756 | 2093 | 12.2 | TRIP's prone with a leg broken |
+| sentinel.tripimpale | ours/105932_Aegoth | fatal | 3718 | 3825 | 2.1 | an impale |
 
 ### Not evaluable
 
@@ -232,7 +232,7 @@ Where the rule's class fought and the format cannot show a term. Nothing is gues
 | generic.limb | ours/081009_Froedine | all clauses: needs limb_pct |
 | generic.limb | ours/164635_Saibel | all clauses: needs limb_pct |
 
-Limb percent comes from the game's `you perceive that ... dealt` lines and the clients' own readouts. Logs with any: `Sentinel` 45, `FceAmb0o` 68, `c.iJVmpL` 41, `vNTjvghY` 96, `defender` 16, `attacker` 12, `WO7tC3kL` 1, `CxxKSMq` 6, `KtdftABt` 12, `OwkA-G99` 148, `JDvzR7j7` 76, `uW_VbgR` 12. Claes's logs print only some of the hits (`CxxKSMq` has 6), so his ledger runs low.
+Limb percent comes from the game's `you perceive that ... dealt` lines and the clients' own readouts. Logs with any: `Sentinel` 45, `FceAmb0o` 68, `c.iJVmpL` 41, `vNTjvghY` 96, `defender` 16, `attacker` 12, `WO7tC3kL` 1, `CxxKSMq` 6, `KtdftABt` 12, `OwkA-G99` 148, `JDvzR7j7` 76, `uW_VbgR` 12, `ours/104923_Harkon` 7. Claes's logs print only some of the hits (`CxxKSMq` has 6), so his ledger runs low.
 
 ## The per-death table
 
@@ -258,6 +258,7 @@ One row per rule that warned. The exits are as they stood at the chain's first p
 | mnemosyne-nightmare-death | a manifested nightmare | not shown | none | killed by a denizen (guards), so no player's route | no rule warned | - | - | - | 325 |
 | ours/112717_Tabethys | Crixos | Runewarden (row 741) | none | our own recording of a group fight, with no route (foundations.md, Limits) | no rule warned | - | - | - | 12842 |
 | ours/102138_Tabethys | Akri | Depthswalker (row 8748) | none | our own recording of a group fight, with no route (foundations.md, Limits) | no rule warned | - | - | - | 9312 |
+| ours/105932_Aegoth | Ada | Sentinel (row 3381) | none | our own recording of a group fight, with no route (foundations.md, Limits) | sentinel.tripimpale (tested): an impale | 2.14 | apply restoration to a leg (salve): clock down, back +1.28 s; stand (balance): n/a; writhe off the blade (balance): open | writhe off the blade | 3718 |
 
 ## G5: named exits on the lock deaths
 
@@ -324,7 +325,7 @@ The first run put Elmer out on a literal reading of his echo. If the literal rea
 
 ## Logs read
 
-48 logs. Skipped: `2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`, `2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt` (prompts with no time in them, so no warning can be measured). `2026-10-27_shikudo-group-mhaldor` is the same fight as `ours/112717_Tabethys`, the two `2026-11-03_shikudo-group-alias` logs hold the recordings of 2026-11-03, and `2026-11-07_serpent-spar-saibel` is the same fight as `ours/164635_Saibel` (`kb_timing.SAME_FIGHT`), so they stay out of every count. The ids are the ones [clocks.md](clocks.md) uses.
+50 logs. Skipped: `2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`, `2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt` (prompts with no time in them, so no warning can be measured). `2026-10-27_shikudo-group-mhaldor` is the same fight as `ours/112717_Tabethys`, the two `2026-11-03_shikudo-group-alias` logs hold the recordings of 2026-11-03, and `2026-11-07_serpent-spar-saibel` is the same fight as `ours/164635_Saibel` (`kb_timing.SAME_FIGHT`), so they stay out of every count. The ids are the ones [clocks.md](clocks.md) uses.
 
 | Id | File | Family | Client | Prompts | Result |
 |---|---|---|---|---|---|
@@ -376,3 +377,5 @@ The first run put Elmer out on a literal reading of his echo. If the literal rea
 | ours/102138_Tabethys | 2026-11-03_102138_Tabethys.log | ours | Ours, recorder | 2051 | died |
 | ours/102828_Harkon | 2026-11-03_102828_Harkon.log | ours | Ours, recorder | 1874 | no death shown |
 | ours/164635_Saibel | 2026-11-07_164635_Saibel.log | ours | Ours, recorder | 486 | no death shown |
+| ours/104923_Harkon | 2026-12-02_104923_Harkon.log | ours | Ours, recorder | 1209 | no death shown |
+| ours/105932_Aegoth | 2026-12-02_105932_Aegoth.log | ours | Ours, recorder | 1075 | died |

@@ -222,7 +222,7 @@ rebounding_reapply_preempt: |
   The stamp came at the next ROUND until 2026-11-08, about a balance after the strip (FL 305 to
   FL 333), so the pre-empt came 9.7 s or more after the strip. The code assumes rebounding returns
   about 8.5 s after it goes (comment, :1986). What is measured is 8.40-8.57 s (p10-p90) after
-  the target's SMOKE (kb/mechanics/clocks.md:43, n=460), and our clock counts from the strip, so a
+  the target's SMOKE (kb/mechanics/clocks.md:44, n=528), and our clock counts from the strip, so a
   smoke later than the strip makes the impulse early. Timing it from the smoke is not done.
   Since v4.7.419 the clock is getEpoch (see "What the offense records").
   Since v4.7.479 only a rebounding a game line SHOWED arms the clock

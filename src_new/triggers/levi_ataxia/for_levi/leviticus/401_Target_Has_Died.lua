@@ -80,6 +80,9 @@ if ataxia_paused() and not ataxia.defences.deliverance then
 
 
 end
+-- The rest is about OUR target. It ran for every death in the room, so when an ally died our target's
+-- health read 100 again and a Magi's destroy (35%) went back to waiting (2026-12-02).
+if type(target) == "string" and not tonumber(target) and not isTargeted(name) then return end
 mindlocked = false
 wantmindlock = true
 lightbind = false

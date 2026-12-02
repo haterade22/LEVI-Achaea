@@ -137,7 +137,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/logographs/009_Scytherus_Scorpion.lua',
     'levi_ataxia/for_levi/leviticus/mining/004_Prospect_General.lua',
     'levi_ataxia/for_levi/leviticus/misc/003_Ensorcelled.lua',
-    'levi_ataxia/for_levi/leviticus/misc/009_Raze.lua',
     'levi_ataxia/for_levi/leviticus/misc/010_Traced_Logograph.lua',
     'levi_ataxia/for_levi/leviticus/misc_stuff/001_Aeon_Hit.lua',
     'levi_ataxia/for_levi/leviticus/passive_active/010_Phoenix_(BM).lua',

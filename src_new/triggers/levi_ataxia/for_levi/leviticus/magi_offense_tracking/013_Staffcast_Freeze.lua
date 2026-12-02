@@ -42,9 +42,8 @@ if not tgt or tgt ~= target then return end
 tarAffed("horripilation")
 
 magi.offense = magi.offense or {}
-if magi.offense.ptRelay then
-  magi.offense.ptRelay(target .. ": Staffcast freeze (horripilation)")
-end
+-- No party call: nobody reads "Staffcast freeze (horripilation)" (12 calls on 2026-12-02), and the waterbond
+-- it can give has its own call.
 if magi.offense.debugEcho then
   magi.offense.debugEcho("Staffcast freeze -> horripilation")
 end

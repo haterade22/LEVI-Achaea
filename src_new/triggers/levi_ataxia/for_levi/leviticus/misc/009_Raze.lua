@@ -36,8 +36,7 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: ^There is a sharp cracking sound from the air directly in front of (.+), but nothing else seems to happen.$
   type: 1
-- pattern: ^A violent cracking sound from the air in front of (.+) heralds \w+ magical shield exploding into a shower of translucent
-    shards.$
+- pattern: ^A violent cracking sound from the air in front of (.+) heralds \w+ magical shield
   type: 1
 - pattern: ^A savage slash of your knife trails crimson fire as you carve the logograph of the (\w+) into the air before (.+).$
   type: 1

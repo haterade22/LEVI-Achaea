@@ -110,6 +110,16 @@
   switches our target through the `t` alias, which sends `pt target: <name>`. `relay` turns that off,
   and the `t` alias no longer turns it back on. Retardation and aeon hold the relay off and put the
   player's choice back after (`misc_scripts/004`, `ataxiaTemp.relayBeforeSlow`).
+- **The shape (v4.7.559).** An affliction call is `<Name>: <aff> <aff>` with our affliction names, the shape of our allies
+  (Titonus, Aegoth, Antoninus, Talo, 2026-12-02) and of our own reader (trigger 426). `magi.offense.ptRelay` turns a
+  Magi call into it. A row that names no caster, or another caster, is not ours to call.
+- **What we read from others:** afflictions (426), `<Name>: 41% (2351/5612).` for the target's health
+  (`party_targetting/006`, `ataxia_targetHealthCalled`), and `Staffcast: <Name>.` as a Magi (`party_targetting/005`).
+- **Who is with us (v4.7.559).** `ataxia_isFriend(name)` (`ataxia/016`): on the allies list, or spoke in our party, or in our
+  group ("X has left the group."), in the last 30 minutes.
+- **A typed `t NAME` (v4.7.559)**, `ataxia_typedTarget`: the target we hold, and it is here -> the name goes out again and the
+  tracker stays; one of us -> a box and no switch; the same name again within 3 s -> the full switch. A leader's call, a
+  denizen id and the basher pass.
 - **PvE calls are off.** `ataxia_partyCallAllowed(target)` (`ataxia/016_Targeting_Functions.lua`) returns
   `allowed, reason`. PvE = the target is a denizen id (`tonumber(target)` is not nil) or `ataxiaBasher.enabled`. In PvE it is
   true only with `ataxia.settings.pvePartyCalls == true` (saved; nil = off, so existing saves need no migration). PvP: always true.

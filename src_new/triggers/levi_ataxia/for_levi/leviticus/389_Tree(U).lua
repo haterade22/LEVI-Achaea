@@ -88,10 +88,17 @@ if treeTimer0 then killTimer(treeTimer0) end
 if treeTimer4 then killTimer(treeTimer4) end
 if treeTimer9 then killTimer(treeTimer9) end
 if treeTimer then killTimer(treeTimer) end
-treeTimer0 = tempTimer(0,[[cecho("<orange>\n[TREE]: <yellow>tree down on <red>"..target.." <yellow>for <white>14 seconds...\n") treeTimer0 = nil]])
-treeTimer4 = tempTimer(4,[[cecho("<orange>\n[TREE]: <yellow>tree down on <red>"..target.." <yellow>for <white>10 seconds...\n") treeTimer4 = nil]])
-treeTimer9 = tempTimer(9,[[cecho("<orange>\n[TREE]: <yellow>tree down on <red>"..target.." <yellow>for <white>5 seconds...\n") treeTimer9 = nil]])
-treeTimer = tempTimer(14, [[cecho("<orange>\n[TREE]: <red>"..target.." <yellow>can now use tree!!!\n") treeTimer = nil]])
- 
-
+-- The name is the one who treed. The echoes read the global `target` when they printed, so after a switch
+-- they named the new target (2026-12-02).
+local function treeLeft(after, secs)
+  return tempTimer(after, function()
+    cecho("<orange>\n[TREE]: <yellow>tree down on <red>" .. name .. " <yellow>for <white>" .. secs .. " seconds...\n")
+    if after == 0 then treeTimer0 = nil elseif after == 4 then treeTimer4 = nil else treeTimer9 = nil end
+  end)
+end
+treeTimer0, treeTimer4, treeTimer9 = treeLeft(0, 14), treeLeft(4, 10), treeLeft(9, 5)
+treeTimer = tempTimer(14, function()
+  treeTimer = nil
+  cecho("<orange>\n[TREE]: <red>" .. name .. " <yellow>can now use tree!!!\n")
+end)
 end

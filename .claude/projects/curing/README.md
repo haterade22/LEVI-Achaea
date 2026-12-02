@@ -206,6 +206,26 @@ Achaea provides built-in curing that simulates average latency. Custom systems c
 | `CURING PRIORITY RESET` | Reset to default priority |
 | `CURING PRIORITY DEFENCE LIST` | List defence upkeep priority |
 
+<a id="prioaff"></a>
+**ONE `curing prioaff` SLOT, AND PARALYSIS FIRST (v4.7.559).** HELP CURING: "CURING PRIOAFF <affliction> - Temporarily
+prioritise an affliction until said affliction is cured." The game holds one such affliction. The newest command replaces
+it, and the replaced one gets no `No longer prioritising` row (OURS, the logs of 2026-12-02). While it is held, the eating
+balance goes to it before paralysis, whatever the curingset says. That cost two impales and one death in one day.
+- **The one door:** `ataxia_prioAff(aff, yields)` in `algedonic_defense_1.0/001_Anti_Priorities.lua`. Never write a bare
+  `send("curing prioaff ...")` for an eaten cure in a new reaction. `yields = true` is for a reaction that its handler sends
+  only while we are NOT paralysed: the GMCP events of one hit come one by one, so the paralysis can be the next one.
+- **`ataxia_paralysisFirst()`** runs in `gotAff` (`ataxia/004`) after the class handler. It sends `curing prioaff
+  paralysis` when a yielding, eaten reaction holds the slot, and always with two or more attackers
+  (`ataxiaDanger.groupFight`, 2 people in 6 s).
+- **What stays:** alone against one person, a handler that chose another cure over paralysis on purpose keeps it. Under
+  aeon nothing changes. A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have that affliction: it uses
+  another balance, and the set eats for paralysis by itself then.
+- **The slot's state** is `ataxiaTemp.prioSlot`; trigger `curing_bals/012_Prioaff_Slot` corrects it from the game's rows.
+- **Senders outside that file:** `ataxia_preLockEscalate` (`can(x)/003`) uses the door. `ataxia/004` (aeon, darkshade, recklessness
+  while bashing), `self_limb_tracking/004` (limbs), `curing/004` (confusion) and `dwb_runie/001` still send bare. The slot trigger sees them.
+- **The Magi's pre-lock bloodboil** waits for a ready tree tattoo for 2 s at most (`ataxia_needPreLockCure`): it costs 3.12 s of
+  equilibrium (OURS), and the tree costs none. A complete lock breaks at once.
+
 **BASE + PER-STACK, and a bare write is the BASE (announcement 2026-08-19, v4.7.278).** A bare
 `CURING PRIORITY BURNING 8` answers every stack count with no entry of its own; `BURNING5 2`
 overrides at exactly five. The two used to conflict, which is why our table carried a value for

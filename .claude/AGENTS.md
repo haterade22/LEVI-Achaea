@@ -1552,3 +1552,20 @@ whether the receiver can act NOW (`liveEscape` in `basher/017`; `K.movable`, `K.
 keeps the room and says why ("nothing else can act"); a stand that stops must name who decides next.
 Check each receiver's own gates, not its name: a step that "exists" can still need the explorer.
 Gate: `src_new/tests/test_tsoldasi_death_2026_11_30.lua`.
+
+### The server has one `prioaff` slot, and the newest send wins (v4.7.559)
+
+Two impales and a death on 2026-12-02 (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log`, `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`). Every
+anti-class handler tested "not paralysed" before it sent `curing prioaff asthma`, and every one was still wrong: GMCP sends one
+event per affliction, so the handler ran on the asthma 0 ms before the paralysis of the same hit. Nothing took the slot back, and
+the eating balance went to the asthma with the paralysis up. **Rule:** a guard that is read once is not a guard on a state that the
+server keeps. When a send changes a server slot that stays (prioaff, a queue entry, a curingset), name who takes it back when the
+guard turns false, and do it on the event that turns it. Keep one door for the slot. Detail: `.claude/projects/curing/README.md`.
+
+### A count from a pattern list is only as good as the list (v4.7.559)
+
+The class triggers named 6 of about 22 enemy attacks in the second fight of 2026-12-02, and 4 of 51 in the Grulk log of 2026-08-19
+(v4.7.275). Nobody saw it, because a trigger that does not match prints nothing. The anti-class defences, the parry, the curing set
+and the two-attacker count all read that one list. **Rule:** after a fight log is filed, list the rows with an enemy name and "you" that no
+trigger matched, and add them, before you tune anything that reads the count. A row that names an attacker and proves no class goes
+into `determine_class/032_Someone_Hit_Us`.

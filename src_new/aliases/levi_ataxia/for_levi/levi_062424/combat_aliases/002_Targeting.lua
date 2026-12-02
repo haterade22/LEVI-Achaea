@@ -15,7 +15,14 @@ packageName: ''
 
 local x = matches[2]
 if type(x) == "string" then x = x:title() end
-switchTarget(x)
+
+-- What a typed name means: ataxia_typedTarget (ataxia/016).
+local typed = ataxia_typedTarget and ataxia_typedTarget(x) or "switch"
+if typed == "friend" then
+  ataxia_boxEcho(x:upper() .. " IS WITH US - type it again to attack", "white:a_darkred")
+  return
+end
+switchTarget(x, typed == "same")
 
 if tar_upper then killTrigger(tar_upper) end
 tar_upper = tempTrigger(target, [[

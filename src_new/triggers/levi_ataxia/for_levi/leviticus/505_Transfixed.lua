@@ -41,5 +41,5 @@ if ataxia_partyCallAllowed(target) then send("pt " ..target..": Transfixed") end
 tarAffed("transfix")
 
 if gmcp.Char.Status.class == "Magi" then
-  send("queue addclearfull freestand staffcast horripilation at " .. target)
+  send("queue addclear freestand staffcast horripilation at " .. target)
 end

@@ -24,7 +24,8 @@ One line per page. Kept up to date by `/kb-ingest`.
 
 ## Defences
 - [defences/README.md](defences/README.md): the game's 279 defence names, and our names that do not match
-- [defences/epitomise.md](defences/epitomise.md): EPITOMISE, the "preternatural grace" miss line, and its up/down lines
+- [defences/epitomise.md](defences/epitomise.md): EPITOMISE, the "preternatural grace" miss line, its up/down lines, its refusals and our 9 s / 50 s readings
+- [defences/magical-shield.md](defences/magical-shield.md): the rows that say a magical shield or an aura of rebounding broke when ANOTHER player broke it
 - [defences/numbness.md](defences/numbness.md): NUMB (Kaido): all damage deferred about 10 s, then one blow 40% smaller; its five lines, the 2-3 s recovery, our 28 measured cycles
 
 ## Mechanics
@@ -36,6 +37,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 - [mechanics/elementals-and-glance.md](mechanics/elementals-and-glance.md): elemental denizen names and attacks, the "There are N <plural> here." room prose, GLANCE, a denizen shield going up
 - [mechanics/mnemosyne-affixes.md](mechanics/mnemosyne-affixes.md): tower affixes seen changing a fight: Prey (every denizen follows a retreat), Sanguine Restoration (the blood pool's lines), Meldscorned (the shadow line, stupidity eating commands), the tash'la pair's damage; the death behind the last stand (v4.7.486)
 - [mechanics/launched-into-sky.md](mechanics/launched-into-sky.md): the piercing note that launches us into the sky, its lines, and the LAND we send (v4.7.491)
+- [mechanics/wings-escape.md](mechanics/wings-escape.md): SAY DUANATHARAN (`sd`): instant, no balance, and it works while we are paralysed
 - [mechanics/walls-and-jumps.md](mechanics/walls-and-jumps.md): the wall line, LEAP refused from the saddle, MOUNTJUMP over a wall of stone (1.0 s of balance), and a river current that prints the same wall line (v4.7.558)
 - [mechanics/mindnet.md](mechanics/mindnet.md): MINDNET's lines, who we call to the party and why, and what `Comm.Channel.List` says about party and city
 

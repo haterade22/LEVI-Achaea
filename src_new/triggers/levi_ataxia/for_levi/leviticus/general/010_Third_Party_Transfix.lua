@@ -36,6 +36,9 @@ patterns:
   type: 1
 ]]--
 
-if gmcp.Char.Status.class == "Magi" then
-  send("queue addclearfull freestand staffcast horripilation at " .. target)
+-- Any Magi in the room who weaves this line, also one who transfixes one of us. Only a Magi who is with
+-- us opens our target (2026-12-02).
+if gmcp.Char.Status.class == "Magi" and type(target) == "string"
+   and ataxia_isFriend and ataxia_isFriend(matches[2]) then
+  send("queue addclear freestand staffcast horripilation at " .. target)
 end

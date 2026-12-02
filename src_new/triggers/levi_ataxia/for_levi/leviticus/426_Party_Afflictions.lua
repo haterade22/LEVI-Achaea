@@ -80,8 +80,13 @@ local function give(word)
   paAff(word)
 end
 
+-- "Ada: Hamstring faded." (our own striking/001 sends it) says that it ENDED.
+local over = colonCall and line:match(': (%w+) faded%."')
+
 if matches[3] and isTargeted(matches[3]) then
-  if matches[4] and matches[4]:find("[", 1, true) then
+  if over then
+    if ataxia_isCalledAff(over) then ataxia_tarAffFaded(over:lower()) end
+  elseif matches[4] and matches[4]:find("[", 1, true) then
     for aff in matches[4]:gmatch("%[(%w+)%]") do paAff(aff) end
   else
     for i = 4, 7 do

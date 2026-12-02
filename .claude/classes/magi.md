@@ -385,6 +385,15 @@ strategy:
   - "Scintilla auto-fires when shalestorm active"
 ```
 
+**What two group fights showed (2026-12-02, `kb/raw/logs/ours/2026-12-02_104923_Harkon.log` and `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`), and what the code does since v4.7.559:**
+- **The staffcast stream wins kills.** On each call `Staffcast: <T>` of another Magi we cast `staffcast horripilation at <T>` (1.56 s of
+  equilibrium, our fastest attack). Boulden and Grounde died in it. `party_targetting/005`, in the `freestand` queue only, never at a friend.
+- **A shield that an ally broke is down.** Read the third-party rows (`other_things_fading/010`) before a 1.87 s meteorite.
+- **The target's health comes from the party** ("Ada: 41% (2351/5612)."), because ASSESS in PvP needs the Health Inspector trait.
+  A reading counts for 8 s. Destroy waits for 35%, stormhammer for 25% (50% in group mode).
+- **An enemy with EPITOMISE up is still our target:** spells land, weapon attacks miss (`kb/defences/epitomise.md`).
+- **An ally Knight's `ARC` without a target hits us too** (`.claude/classes/infernal.md`, `arc`).
+
 ---
 
 ## Tabethys's core rotation (players' practice, 2026-10-12)
@@ -556,8 +565,8 @@ Free-action abilities that can be prepended to the attack queue. Require specifi
 
 ### Implementation in buildRound() (`sendAttack` and the stormhammer both use it since v4.7.429)
 ```lua
--- Utility prefix is prepended BEFORE stand::wield left::wield right::spell::assess
--- Example output: "queue addclearfull freestand arachnideye trample Targname::stand::wield left <staff>::wield right <shield>::spell::assess Targname"
+-- The utility prefix goes before the two wields. A round that is queued ahead of the recovery has neither.
+-- Example output: "arachnideye trample Targname::wield left <staff>::wield right <shield>::queue addclearfull freestand <spell>::assess Targname"
 if magi.offense.config.useArachnideye and not haveAff("prone") then
   prefix = "arachnideye trample " .. target .. sep
 elseif magi.offense.config.useWebbomb and not haveAff("entangled") then
@@ -731,19 +740,29 @@ P1-P8 run before the mode branches, so they act in every mode: a change to P3, P
 ### Dispatch Guard Chain
 ```
 1. Class check (gmcp.Char.Status.class == "Magi")
-2. Balance + equilibrium gate
-3. Aeon check
-4. Target validation
-5. Update resonance from GMCP
-6. Sync firestorm state from legacy global
-7. selectSpell() → sendAttack()
+2. Balance + equilibrium gate. With 0.8 s or less to go (config.queueAhead) and the staff and the shield in hand, the round is
+   queued ahead instead (v4.7.559). Not while a lock-breaker waits for the same equilibrium. A second press ahead replaces the
+   first one, but not in the last 0.25 s: it would arrive after the first one fired, and cast once more.
+3. The last round went out under 0.4 s ago at the same target: hold (v4.7.559)
+4. Aeon check
+5. Target validation
+6. Update resonance from GMCP
+7. Sync firestorm state from legacy global
+8. selectSpell() → sendAttack()
 ```
 
 ### sendAttack() Flow
 ```lua
--- Output format:
--- queue addclearfull freestand [utility_prefix::]stand::wield left <staff>::wield right <shield>::spell::assess target
+-- Output format (v4.7.559), `::` is the client's separator, so each part is one command:
+-- [utility_prefix::]wield left <staff>::wield right <shield>::queue addclearfull freestand <spell>::assess target
+-- prone:          ...::queue addclearfull free stand::queue add freestand <spell>::assess target
+-- queued ahead:   queue addclear freestand <spell>::assess target   (the other queues stay: a shield, a cure)
 ```
+**Why the spell is the queue entry (2026-12-02).** The old line was `queue addclearfull freestand stand::...::<spell>`. The client
+splits it, so only `stand` was queued and the spell went out bare. Paralysed, the game refused it; prone, the queued `stand` never ran,
+because a `freestand` entry waits until we stand. **A pick is not a cast:** a queued spell can be replaced, so a fact about what we
+cast is stamped on the cast line (the water route's one re-fulminate, `general/021`). The measured gain of a queued spell:
+`kb/mechanics/balance-and-queueing.md`, "A spell that waits in the queue loses no time". Tests: `test_magi_group_rounds.lua`.
 
 ### Backward Compatibility
 Old function names still work via wrappers:
@@ -887,7 +906,8 @@ Magi's Artificing fire summon shows in "Denizens Here" as **"a blazing ashbeast"
 The maintainer's rule, verbatim: "For magi we should always be wielding these two things / Wielded:
 Left hand: staff569815 a primordial staff / Right hand: shield45368 a Shield of Absorption / For every
 attack too!" Every Magi attack carries `wield left <staff>;wield right <shield>;` BEFORE the spell, in
-the same queued line (never a separate send: the next `queue addclearfull` would delete it). Ids:
+the same send (never a separate one). One exception since v4.7.559: a PvP round that is queued ahead of the
+equilibrium leaves them out, and it goes out only when GMCP shows both in hand (`ataxiaTemp.wieldedItems`). Ids:
 `magi.staff` (default `staff569815`) and `magi.shield` (default `shield45368`), set in
 `levi_scripts/mage/001_Resonance.lua`. The PvP round before 2026-11-30 sent `wield <staff> shield`
 (the item word "shield", no hand).

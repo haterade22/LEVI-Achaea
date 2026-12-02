@@ -114,16 +114,16 @@ describe("the PvP round (magi.offense.buildRound)", function()
   magi = { offense = { config = {}, state = {} } }
   local okP, errP = pcall(dofile, SCR .. "levi_scripts/mage/004_Magi_Offense.lua")
   it("loads", function() expect(okP).toBe(true) end)
-  it("stands, wields left and right, then the spell, then assess", function()
+  it("wields left and right, then the spell as the queue entry, then assess", function()
     magi.staff, magi.shield = nil, nil
     ataxia.settings.separator = "::"
     expect(magi.offense.buildRound("cast magma at 101")).toBe(
-      "stand::wield left staff569815::wield right shield45368::cast magma at 101::assess 101")
+      "wield left staff569815::wield right shield45368::queue addclearfull freestand cast magma at 101::assess 101")
     ataxia.settings.separator = ";"
   end)
   it("uses the overrides", function()
     magi.staff, magi.shield = "sA", "shB"
-    expect(has(magi.offense.buildRound("cast magma at 101"), "wield left sA;wield right shB;cast magma")).toBe(true)
+    expect(has(magi.offense.buildRound("cast magma at 101"), "wield left sA;wield right shB;queue addclearfull freestand cast magma")).toBe(true)
     magi.staff, magi.shield = nil, nil
   end)
 end)

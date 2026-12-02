@@ -219,8 +219,8 @@ function magi.storm.fire()
   end
   -- The full round (stand, staff and shield, the cast, assess), as every other Magi round. The
   -- builder needs the offense (004); srr reaches this with or without it.
-  if magi.offense and magi.offense.buildRound and type(target) == "string" and target ~= "" then
-    send("queue addclearfull freestand " .. magi.offense.buildRound(cmd))
+  if magi.offense and magi.offense.sendRound and type(target) == "string" and target ~= "" then
+    magi.offense.sendRound(cmd)
   else
     send("queue addclearfull freestand " .. cmd)
   end

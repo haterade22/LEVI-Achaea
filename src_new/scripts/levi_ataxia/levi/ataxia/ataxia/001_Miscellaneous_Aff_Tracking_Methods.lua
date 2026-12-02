@@ -299,19 +299,27 @@ function paAff(affGave)
 	if not haveAff(aff) then
 		cecho(" <green>+"..aff.."+")
 	end
-	tarAffed(aff)
+	-- One that only time cures needs its clock (017): no cure line will take it off.
+	if ataxia_TARGET_AFF_SECONDS and ataxia_TARGET_AFF_SECONDS[aff] and ataxia_tarAffTimed then
+		ataxia_tarAffTimed(aff)
+	else
+		tarAffed(aff)
+	end
 end
 
 -- Is this called word an affliction (or a venom) we know? paAff adds ANY word it gets, so a loose
 -- call format ("Mizik: Stupidity." / "Mizik: stupidity fulminated healthleech.", trigger 426) checks
 -- each word here first: party chat in that shape ("Mizik: run away") must add nothing. Known =
 -- a venom above, a key of the default SSC priority table (ataxia/001_Default_Curing_Prios), or an
--- entry of a herb, smoke or salve cure table (curing/002 curingTable, affliction_tracking_core/007).
+-- entry of a herb, smoke or salve cure table (curing/002 curingTable, affliction_tracking_core/007), or an
+-- affliction with a clock (ataxia_TARGET_AFF_SECONDS, 017): "Ada: ensorcelled." and "blistered" were refused
+-- six times in the fights of 2026-12-02.
 -- The lists are read on each call, so a later reload of any of them is seen.
 function ataxia_isCalledAff(affGave)
 	if type(affGave) ~= "string" then return false end
 	local word = affGave:lower()
 	if venom_to_affliction[word] then return true end
+	if ataxia_TARGET_AFF_SECONDS and ataxia_TARGET_AFF_SECONDS[word] then return true end
 	if ataxia_defaultCuringPrios then
 		local ok, prios = pcall(ataxia_defaultCuringPrios)
 		if ok and type(prios) == "table" and prios[word] then return true end

@@ -54,7 +54,10 @@ if isTargeted(matches[2]) then
 			blademaster.onHamstringApplied(secs)
 		end
 
-if not ataxia.afflictions.aeon and partyrelay then
+		-- Only OUR strike goes to the party. In the fights of 2026-12-02 we called an ally Blademaster's
+		-- hamstring 20 times, and the party asked "Magi can hamstring?".
+		ataxiaTemp.ourHamstring = ours
+if ours and not ataxia.afflictions.aeon and partyrelay then
   if ataxia_partyCallAllowed(target) then send("pt " ..target..": Hamstring") end
 end
 end

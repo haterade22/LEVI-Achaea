@@ -972,10 +972,15 @@ taint:
   syntax: "TAINT <target>"
 
 arc:
-  skill: Malignity
-  balance: eq
-  effect: "Damage attack"
-  syntax: "ARC <target>"
+  skill: "Weaponmastery (general, every Knight spec; corrected 2026-12-02, it said Malignity)"
+  balance: "4.75 s BASE; with a target 3.00 s BASE (kb/raw/abadmin/weaponmastery_arc_552.txt)"
+  effect: "WITHOUT a target it damages everyone in the room, allies too. With a target, only that person."
+  syntax: "ARC [<venom>] / ARC <target> [<venom>]"
+  notes: >
+    In a group use ARC <target>. On 2026-12-02 an ally's ARC ("Agathon swings his weapon in a wide arc.") came five times and hit
+    us each time: 1,313, 1,313 and 1,599, and two that our Shield of Absorption took. It paralysed Titonus, Aegoth, Talo and
+    Makaeyla on our side, as well as three enemies, and killed our leader at 11:04:03.91
+    (kb/raw/logs/ours/2026-12-02_105932_Aegoth.log).
 
 # Soulspears (Group)
 soulspears:

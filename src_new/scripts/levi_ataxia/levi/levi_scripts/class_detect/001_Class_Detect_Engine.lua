@@ -174,8 +174,12 @@ end
 -- A sequence number orders the hits: two lines of one packet can read the same getEpoch().
 --------------------------------------------------------------------------------
 
+local function namesUs()
+  return type(line) ~= "string" or line:lower():find("%f[%a]you[rs]*%f[%A]") ~= nil
+end
+
 function classDetect.noteHit(attackerName, className)
-  if type(line) == "string" and not line:lower():find("%f[%a]you[rs]*%f[%A]") then return end
+  if not namesUs() then return end
   local st = classDetect.state
   st.hitSeq = (st.hitSeq or 0) + 1
   local key = attackerName:lower()
@@ -186,6 +190,8 @@ function classDetect.noteHit(attackerName, className)
   end
   -- The Serpent auto-evade counts the same hits (serpent/003_Auto_Evade, 2026-11-11).
   if serpent and serpent.evadeOnHit then pcall(serpent.evadeOnHit, attackerName) end
+  -- Every class: who is on us, EPITOMISE and the warning (misc_scripts/036_Group_Danger, 2026-12-02).
+  if ataxiaDanger and ataxiaDanger.hit then pcall(ataxiaDanger.hit, attackerName) end
   hit.class, hit.seq = className, st.hitSeq
 end
 
@@ -339,6 +345,16 @@ function classDetect.setAttackerClass(attackerName, className)
   if not attackerName or attackerName == "" then return end
 
   attackerName = attackerName:title()
+
+  -- An ally who attacks somebody else is not a second attacker (2026-12-02: both sides had a Magi). Their
+  -- class is still worth the record. A spar with a friend is not touched: those lines say "you".
+  if not namesUs() and ataxia_isFriend and ataxia_isFriend(attackerName) then
+    if ataxiaNDB and ataxiaNDB.players then
+      ataxiaNDB.players[attackerName] = ataxiaNDB.players[attackerName] or {}
+      ataxiaNDB.players[attackerName].class = className
+    end
+    return
+  end
 
   -- Track unique attackers (1v1 guard)
   classDetect.state.attackers[attackerName:lower()] = true

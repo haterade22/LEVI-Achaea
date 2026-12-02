@@ -149,6 +149,22 @@ separates commands, names are up to 12 characters, and it states no limit on cou
 each rewrite (`Alias "x" will now execute: ...`), so a live use needs a gag; `006_GAG` and `011_GAG2` already gag such
 lines for other names. Not proven yet: the method at our higher send rate. Step 3 of the plan tests it behind a flag.
 
+## A spell that waits in the queue loses no time (2026-12-02, OURS)
+
+Source: `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`, 11:01 to 11:04, Magi, `queue addclearfull freestand staffcast horripilation at Boulden` as ONE command.
+
+| | Recovery row to the next cast |
+|---|---|
+| The spell was in the `freestand` queue before the recovery (11:01:28.02, 11:01:31.27, 11:04:00.78, 11:04:02.36, 11:04:07.80) | 0 to 2 ms: "You have recovered equilibrium." and "Running queued freestand command" come together |
+| We pressed after the recovery (11:04:04.06, 05.75, 09.37, 11.48, 13.61) | 0.13 to 0.28 s: the time to the press, and one trip to the server |
+
+- **The cost row is a clock.** "Equilibrium used: 1.56s." came 1.50 to 1.58 s before the recovery row.
+  `ataxia_recoveryLeft()` (`ataxia/014_Balance_Timers.lua`) reads it: seconds until both are back.
+- **`freestand` also waits for paralysis, stun, bonds and prone** (HELP 4.6.1). A bare `cast` does not: "You are paralysed and
+  cannot do that." 22 times in that day's two logs.
+- **The Magi's PvP round uses both since v4.7.559:** `.claude/classes/magi.md`, "sendAttack() Flow". The other classes still
+  queue the first command of their chain only, or use the alias below (Monk).
+
 ## Our shim: `aconfig rounds` (2026-11-01)
 
 **Shipped in v4.7.470: off by default and Monk only. Its first fight with people attacking us was on 2026-11-03.** `aconfig rounds alias` turns it on for

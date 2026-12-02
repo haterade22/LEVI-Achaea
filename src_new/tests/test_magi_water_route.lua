@@ -106,6 +106,7 @@ local function world(opts)
   sent, echoes = {}, {}
   local st = magi.offense.state
   magi.offense.reset()
+  st.sentAt = nil   -- the hold after a round (v4.7.559, test_magi_group_rounds.lua) is not under test here
   st.mode = opts.mode or "waterroute"
   st.scalded = opts.scalded or false
   st.conflagrated = opts.conflagrated or false
@@ -127,9 +128,10 @@ end
 -- One round through dispatch: the spell the route chose, out of the command it sent.
 local function round()
   sent = {}
+  magi.offense.state.sentAt = nil
   magi.offense.dispatch()
   local cmd = sent[#sent]
-  return cmd and cmd:match("shield45368::(.-)::assess") or cmd
+  return cmd and cmd:match("shield45368::queue addclearfull freestand (.-)::assess") or cmd
 end
 
 local function T(spell) return (spell:gsub("<T>", NAME)) end
@@ -138,10 +140,10 @@ local ok, err = pcall(function()
 if loadErr then error(loadErr, 0) end
 
 describe("ww opener: magma, dehydrate, dehydrate, fulminate, keyed on the live state", function()
-  it("sends the cast the way every Magi round goes out (stand, staff, spell, assess)", function()
+  it("sends the cast the way every Magi round goes out (staff, shield, the spell as the queue entry, assess)", function()
     world()
     magi.offense.dispatch()
-    expect(sent[#sent]).toBe("queue addclearfull freestand stand::wield left staff569815::wield right shield45368::cast magma at "
+    expect(sent[#sent]).toBe("wield left staff569815::wield right shield45368::queue addclearfull freestand cast magma at "
       .. NAME .. "::assess " .. NAME)
   end)
 
@@ -398,6 +400,25 @@ describe("ww keeps fulminated up after the bonk while the lock is not on", funct
     expect(round()).toBe(T("cast fulminate at <T>"))
   end)
 
+  it("once per bonk, and spent when it lands: a press that replaced it in the queue does not lose it", function()
+    local OUT = "src_new/triggers/levi_ataxia/for_levi/leviticus/general/021_Spell_Outcomes.lua"
+    local fh = assert(io.open(OUT, "r"))
+    local src = fh:read("*a"); fh:close()
+    local outcome = assert((loadstring or load)(src:match("%]%]%-%-\r?\n(.*)$"), "=" .. OUT))
+    world({ affs = { "slickness", "anorexia" }, reso = { earth = 1, fire = 3, water = 1, air = 1 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))
+    expect(round()).toBe(T("cast fulminate at <T>"))
+    -- The cast row of 021 with our target's name in it.
+    matches = { T("You click your fingers and lightning strikes from the air to smite <T>."), NAME }
+    local raise, locks = raiseEvent, checkTargetLocks
+    raiseEvent, checkTargetLocks = function() end, function() end
+    local ran, why = pcall(outcome)
+    raiseEvent, checkTargetLocks = raise, locks
+    if not ran then error(why, 0) end
+    affs("slickness", "anorexia")   -- and they cured the fulminated
+    expect(round()).toBe(T("cast freeze at <T>"))
+  end)
+
   it("locked: no re-fulminate, the finisher goes on", function()
     world({ affs = { "slickness", "anorexia", "paralysis" }, reso = { water = 3, air = 1 } })
     expect(round()).toBe(T("cast emanation at <T> water"))
@@ -528,9 +549,10 @@ local function mm(args)
 end
 local function press(body)
   sent = {}
+  magi.offense.state.sentAt = nil
   body()
   local cmd = sent[#sent]
-  return cmd and cmd:match("shield45368::(.-)::assess") or cmd
+  return cmd and cmd:match("shield45368::queue addclearfull freestand (.-)::assess") or cmd
 end
 
 describe("ww: sets waterroute and dispatches; a Magi only", function()
@@ -554,7 +576,7 @@ end)
 describe("vv is unchanged: water mode, the fire tree", function()
   -- Pinned from the code before v4.7.421 (the same states run through the same vv body): water 2,
   -- fire 3, earth 1, air 0 on a scalded target was a bombard, and still is, while ww fulminates.
-  local A = "queue addclearfull freestand stand::wield left staff569815::wield right shield45368::cast bombard at Xarthus::assess Xarthus"
+  local A = "wield left staff569815::wield right shield45368::queue addclearfull freestand cast bombard at Xarthus::assess Xarthus"
 
   it("the pinned round, before and after a ww press", function()
     world({ mode = "fire", scalded = true, reso = { water = 2, fire = 3, earth = 1 } })
@@ -564,6 +586,7 @@ describe("vv is unchanged: water mode, the fire tree", function()
     expect(magi.offense.state.mode).toBe("water")
     expect(press(WW)).toBe(T("cast fulminate at <T>"))
     sent = {}
+    magi.offense.state.sentAt = nil
     VV()
     expect(sent[#sent]).toBe(A)
     expect(magi.offense.state.mode).toBe("water")

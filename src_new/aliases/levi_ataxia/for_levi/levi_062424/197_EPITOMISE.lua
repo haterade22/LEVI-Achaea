@@ -11,4 +11,5 @@ command: ''
 packageName: ''
 ]]--
 
- send("cq all;EPITOMISE")
+-- misc_scripts/036_Group_Danger: it says why when it cannot go, and waits 4 s for a paralysis to end.
+ataxiaDanger.askEpitomise()

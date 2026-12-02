@@ -733,7 +733,7 @@
       "id": "defence.rebounding.delay",
       "value": "clock.rebounding",
       "tag": "MEASURED",
-      "source": "kb/mechanics/clocks.json, clocks.rebounding (n=460; kb/mechanics/foundations.md:148 gives the older n=67)",
+      "source": "kb/mechanics/clocks.json, clocks.rebounding (n=528; kb/mechanics/foundations.md:148 gives the older n=67)",
       "note": "the aura comes up this long after the smoke, and the smoke spends the lungs clock. n is the clock's"
     },
     {

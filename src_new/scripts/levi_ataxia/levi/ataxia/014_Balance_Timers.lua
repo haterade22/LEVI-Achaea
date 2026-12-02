@@ -45,6 +45,33 @@ function ataxia_bashBalEcho(msg, which)
   end
 end
 
+-- WHEN WE CAN ACT AGAIN, by the game's own cost lines: "Equilibrium used: 1.56s.", "Balance used: 2.8s."
+-- (CONFIG SEEBALANCES, on at login). In the fights of 2026-12-02 the recovery came 1.50 to 1.58 s after a
+-- 1.56 s line. The trigger is Recovery Used.
+function ataxia_noteRecovery(which, seconds)
+  local secs = tonumber(seconds)
+  if not secs then return end
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.recovery = ataxiaTemp.recovery or {}
+  ataxiaTemp.recovery[which == "Balance" and "bal" or "eq"] = getEpoch() + secs
+end
+
+-- Seconds until balance and equilibrium are both back: 0 when they are, nil when we cannot know (no cost line
+-- for the one that is out, or its time is over by more than a second).
+function ataxia_recoveryLeft()
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if not v then return nil end
+  local clock, left = ataxiaTemp and ataxiaTemp.recovery or {}, 0
+  for _, which in ipairs({ "bal", "eq" }) do
+    if v[which] ~= "1" then
+      local secs = clock[which] and clock[which] - getEpoch()
+      if not secs or secs < -1 then return nil end
+      left = math.max(left, secs)
+    end
+  end
+  return left
+end
+
 function timerOnEQUsed()
   if gmcp.Char.Vitals.eq == '0' and ataxiaEQStopwatchStarted ~= true then
     startEQTimer()

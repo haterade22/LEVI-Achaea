@@ -400,6 +400,9 @@ if DAMNATION_AFFS[base] and checkDamnationThreat then checkDamnationThreat() end
 -- Generic swaps first (persistent prio changes), then class-specific (one-shot prioaff)
 Algedonic.ApplySwaps(base)
 Algedonic.Prioritize()
+-- One hit can give asthma and then paralysis, one event each: the handler answered the asthma before
+-- it could see the paralysis. Paralysis takes the prioaff back here (v4.7.559, 001_Anti_Priorities).
+if ataxia_paralysisFirst then ataxia_paralysisFirst() end
 -- Calculate Stacks (Kelp/Goldenseal/Bloodroot/etc)
 Algedonic.Stack_My_Affs(true, base)
 end

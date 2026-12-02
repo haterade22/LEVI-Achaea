@@ -48,6 +48,24 @@ patterns:
   type: 1
 - pattern: ^(\w+) hurls a bolt of .+ at you
   type: 1
+- pattern: ^(\w+) clicks \w+ fingers and a bolt of lightning strikes from the air in a fulminous flash
+  type: 1
+- pattern: ^(\w+) weaves fire and water as \w+ directs? \w+ arcane might against
+  type: 1
+- pattern: ^(\w+) sweeps .+ over \w+ head and a great wind rises
+  type: 1
+- pattern: ^(\w+) points .+ at you, and an intangible wave
+  type: 1
+- pattern: ^(\w+) weaves earth into a pebble and sends it hurtling into
+  type: 1
+- pattern: ^A wave of heat rolls over you from the direction of (\w+),
+  type: 1
+- pattern: ^The temperance defence which protects you burns away at the will of (\w+)
+  type: 1
 ]]--
 
+-- The last seven lines: Haeron (Magi) in the two group fights of 2026-12-02. The trigger named none of
+-- them, so in the second fight it saw 6 of about 22 enemy attacks, and with them no second attacker.
+-- A line about another person ("... arcane might against Agathon") names the class and is no hit on us:
+-- classDetect.noteHit counts a row only when it says "you".
 classDetect.setAttackerClass(matches[2], "Magi")

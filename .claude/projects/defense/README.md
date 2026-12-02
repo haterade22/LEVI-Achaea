@@ -10,6 +10,7 @@ src_new/scripts/levi_ataxia/levi/ataxia/deffing/001_Defence_API.lua        # Mai
 src_new/scripts/levi_ataxia/levi/ataxia/deffing/003_Defence_Reporting.lua  # Defense status display
 src_new/scripts/levi_ataxia/levi/ataxia/deffing/004_Defence_Sorting_-_Cleaner.lua  # Defense priority management
 src_new/scripts/levi_ataxia/levi/ataxia/deffing/007_Sense_Keepers.lua      # Monk/BM DEAF + BLIND keepers; MINDSEYE (any class)
+src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/036_Group_Danger.lua  # PvP: who is on us, EPITOMISE by itself, the 50% warning
 ```
 
 **MINDSEYE KEEPER (v4.7.378, user: "touch mindseye, thralls tend to strip defences").** Blind, the room hides its occupants ("A mysterious entity abides") and the explorer's look-ahead sees nothing. A third `ataxia_SENSE_KEEPERS` entry: any class (`anyClass`), only while `ataxia.defences.blindness` is up (`when`), not under Rimewrought, `touch mindseye` with a 4s `hold` (not the trance hold). Off with `ataxia.settings.senseKeep.mindseye = false`.
@@ -78,6 +79,25 @@ the one place that rule is genuinely tempting, and the reason is that a GMCP whi
 a GMCP not tracking the defence, which will therefore never Remove it: the write would be a belief
 nothing can clear, i.e. the v4.7.280 livelock from the opposite direction. It warns once per session
 and lets the hold re-probe.
+
+### Group danger: who is on us, EPITOMISE, the warning (v4.7.559)
+
+`src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/036_Group_Danger.lua`, namespace `ataxiaDanger`, every class, PvP only
+(it does nothing while the basher is on). State: `ataxiaTemp.danger`.
+
+- **A hit** is a row that names an attacker and us: each class row (`classDetect.noteHit` calls `ataxiaDanger.hit`), and the
+  rows of trigger `determine_class/032_Someone_Hit_Us`, which prove no class (an impale, a limb damage row, thorns, an attack
+  that EPITOMISE avoided). An ally's blow is no hit (`ataxia_isFriend`; a Knight's ARC hits the whole room). A room change forgets the hits. **A new enemy attack row goes into the class trigger, or into 032
+  when it proves no class.** A row that nothing reads is an attacker that nothing counts.
+- **EPITOMISE by itself:** 2 attackers in 3 s, health 80% or less, ready, and nothing that refuses it (paralysis, impaled,
+  entangled, webbed, transfixed, stunned, asleep, aeon). `autoepi on|off` (`ataxia.settings.autoEpitomise`, nil = on).
+  A send with no "You stand tall" row is tried again after 3 s. After three of them it rests a minute and says so.
+- **`ep`** sends `epitomise` alone. Blocked by one of those afflictions, it waits up to 4 s for the end of it.
+- **The warning:** 2 attackers and 50% or less. A box with the way out (`sd`, the wings, or IMPALED - WRITHE) once per 4 s,
+  and one party line per 20 s with the names. We do not leave by ourselves: at 50% in the death of 2026-12-02 the
+  first warning would have come 14 s before the end, and to leave costs the group a player. The player decides.
+- **The same count decides "a group fight"** for paralysis first (`.claude/projects/curing/README.md`, the one slot).
+- The game facts of EPITOMISE: `kb/defences/epitomise.md`. Tests: `src_new/tests/test_group_danger.lua`.
 
 ### The SSC defence list follows every curingset switch (v4.7.520)
 

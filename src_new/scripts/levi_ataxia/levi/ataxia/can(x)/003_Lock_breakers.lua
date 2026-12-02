@@ -52,15 +52,36 @@ end
 
 local PRE_LOCK_PARTNERS = {"slickness", "bloodfire", "anorexia", "impatience", "sandfever"}
 
+-- BLOODBOIL IS NOT FREE: "Equilibrium used: 3.12s" (OURS), and every attack of a Magi spends equilibrium. FITNESS
+-- does not stop our attack that long, so this is the Magi's question only. The tree tattoo cures one affliction
+-- and costs no equilibrium, so while the tree is ready the pre-lock cure leaves it to the tree (v4.7.559). On
+-- 2026-12-02 (10:49:54.5) a bloodboil and the tree went out in the same second against asthma and anorexia: the
+-- tree took the anorexia, the bloodboil took a sensitivity that came back at once, and we could not cast for 3.12 s
+-- with three people on us. A complete lock still breaks at once. The basher and the tower keep their own rules.
+local function bloodboilWaitsForTree()
+	if ataxiaTemp.class ~= "Magi" then return false end
+	if ataxiaBasher and ataxiaBasher.enabled then return false end
+	if ataxiaTemp.usedTree or affed("paralysis") then return false end
+	if ataxia_selfArmsOut and ataxia_selfArmsOut() then return false end
+	-- The wait has an end: with no tree tattoo, or with its curing off, nothing sets usedTree.
+	ataxiaTemp.treeWaitAt = ataxiaTemp.treeWaitAt or getEpoch()
+	return getEpoch() - ataxiaTemp.treeWaitAt < 2
+end
+
 function ataxia_needPreLockCure()
 	if ataxia.settings and ataxia.settings.preLockCure == false then return false end
-	if not affed("asthma") then return false end
 	-- A completed lock belongs to the reactive path below; this is only about denying the setup.
-	if ataxia_needLockBreak() then return false end
-	for _, aff in ipairs(PRE_LOCK_PARTNERS) do
-		if affed(aff) then return true end
+	local partner = false
+	if affed("asthma") and not ataxia_needLockBreak() then
+		for _, aff in ipairs(PRE_LOCK_PARTNERS) do
+			if affed(aff) then partner = true end
+		end
 	end
-	return false
+	if not partner then
+		ataxiaTemp.treeWaitAt = nil
+		return false
+	end
+	return not bloodboilWaitsForTree()
 end
 
 -- Which affliction is blocking our class's active cure right now, or nil.
@@ -744,13 +765,16 @@ function ataxia_preLockEscalate()
   if attemptedPreLock then return end
   attemptedPreLock = tempTimer(1.5, [[ attemptedPreLock = nil ]])
 
+  -- Through the one door (algedonic_defense_1.0/001, PARALYSIS FIRST): with two attackers paralysis goes before
+  -- the asthma and the slickness. Alone against one person this choice stands over paralysis, as it did.
+  local prio = ataxia_prioAff or function(aff) send("curing prioaff " .. aff) end
   local esc = ataxia_lockEscapes()
   if affed("anorexia") and (esc.smoke or esc.focus) then
-    send("curing prioaff anorexia")
+    prio("anorexia")
   elseif affed("asthma") then
-    send("curing prioaff asthma")
+    prio("asthma")
   elseif affed("slickness") then
-    send("curing prioaff slickness")
+    prio("slickness")
   end
 end
 

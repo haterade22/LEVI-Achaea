@@ -4,12 +4,12 @@
  "inputs": {
   ".claude/databases/venoms.yaml": "da9f100670a46530",
   "kb/afflictions/afflictions.json": "1fe2c0394ca42b4b",
-  "kb/mechanics/clocks.json": "1d97ad7da81f6d26",
-  "kb/sim/rules_hand.json": "9e747d11cedbb72c",
+  "kb/mechanics/clocks.json": "15af871f9f3a7f7d",
+  "kb/sim/rules_hand.json": "b90733afabfbbe8a",
   "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua": "84500af0cf22efc1",
   "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua": "a67d445f9502d3a2",
-  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua": "97559f74c77361a1",
-  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "5479d35d35c92c09",
+  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua": "3768e12fd9d8c155",
+  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "5f8540dc3e2d7c4e",
   "tools/sim/gates_whole.json": "1de3efb56ed6f8f7"
  },
  "rules": {
@@ -602,22 +602,22 @@
   },
   "clock.eat": {
    "alt": [
-    1.38,
-    1.504,
+    1.386,
+    1.505,
     1.61
    ],
-   "n": 1488,
-   "note": "not usable (p90-p10 is 0.230, over 0.2): swept p10..p90",
+   "n": 1538,
+   "note": "not usable (p90-p10 is 0.224, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.eat",
    "tag": "MEASURED",
    "usable": false,
    "value": {
     "max": 5.24,
-    "median": 1.504,
+    "median": 1.505,
     "min": 0.014,
-    "p10": 1.38,
+    "p10": 1.386,
     "p90": 1.61,
-    "sd": 0.09
+    "sd": 0.087
    }
   },
   "clock.eat.Claes": {
@@ -684,12 +684,12 @@
   },
   "clock.focus": {
    "alt": [
-    2.33,
+    2.334,
     2.43,
-    2.54
+    2.539
    ],
-   "n": 161,
-   "note": "not usable (p90-p10 is 0.210, over 0.2): swept p10..p90",
+   "n": 170,
+   "note": "not usable (p90-p10 is 0.206, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.focus",
    "tag": "MEASURED",
    "usable": false,
@@ -697,9 +697,9 @@
     "max": 4.992,
     "median": 2.43,
     "min": 2.044,
-    "p10": 2.33,
-    "p90": 2.54,
-    "sd": 0.082
+    "p10": 2.334,
+    "p90": 2.539,
+    "sd": 0.08
    }
   },
   "clock.humour": {
@@ -737,51 +737,45 @@
    }
   },
   "clock.moss": {
-   "alt": [
-    5.8,
-    5.91,
-    6.001
-   ],
-   "n": 145,
-   "note": "not usable (p90-p10 is 0.201, over 0.2): swept p10..p90",
+   "n": 151,
    "source": "kb/mechanics/clocks.json clocks.moss",
    "tag": "MEASURED",
-   "usable": false,
+   "usable": true,
    "value": {
     "max": 6.11,
-    "median": 5.91,
+    "median": 5.912,
     "min": 5.276,
     "p10": 5.8,
-    "p90": 6.001,
+    "p90": 6.0,
     "sd": 0.078
    }
   },
   "clock.rebounding": {
-   "n": 460,
+   "n": 528,
    "source": "kb/mechanics/clocks.json clocks.rebounding",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 250.253,
-    "median": 8.49,
+    "median": 8.491,
     "min": 0.026,
-    "p10": 8.397,
-    "p90": 8.575,
+    "p10": 8.406,
+    "p90": 8.582,
     "sd": 0.069
    }
   },
   "clock.restoration": {
-   "n": 30,
+   "n": 33,
    "source": "kb/mechanics/clocks.json clocks.restoration",
    "tag": "MEASURED",
    "usable": true,
    "value": {
-    "max": 4.18,
-    "median": 4.019,
+    "max": 6.125,
+    "median": 4.02,
     "min": 3.78,
-    "p10": 3.935,
-    "p90": 4.042,
-    "sd": 0.042
+    "p10": 3.932,
+    "p90": 4.112,
+    "sd": 0.07
    }
   },
   "clock.salt": {
@@ -805,17 +799,17 @@
    }
   },
   "clock.salve_short": {
-   "n": 173,
+   "n": 185,
    "source": "kb/mechanics/clocks.json clocks.salve_short",
    "tag": "MEASURED",
    "usable": true,
    "value": {
-    "max": 1.082,
-    "median": 0.915,
+    "max": 1.574,
+    "median": 0.919,
     "min": 0.65,
     "p10": 0.82,
-    "p90": 0.997,
-    "sd": 0.069
+    "p90": 1.013,
+    "sd": 0.075
    }
   },
   "clock.salve_unknown": {
@@ -839,45 +833,45 @@
    }
   },
   "clock.sip": {
-   "n": 417,
+   "n": 430,
    "source": "kb/mechanics/clocks.json clocks.sip",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 5.85,
-    "median": 4.401,
+    "median": 4.402,
     "min": 1.937,
-    "p10": 4.307,
+    "p10": 4.309,
     "p90": 4.504,
-    "sd": 0.077
+    "sd": 0.076
    }
   },
   "clock.smoke": {
-   "n": 279,
+   "n": 284,
    "source": "kb/mechanics/clocks.json clocks.smoke",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 3.002,
-    "median": 1.481,
+    "median": 1.483,
     "min": 0.277,
-    "p10": 1.399,
-    "p90": 1.583,
+    "p10": 1.4,
+    "p90": 1.582,
     "sd": 0.071
    }
   },
   "clock.tree": {
-   "n": 193,
+   "n": 198,
    "source": "kb/mechanics/clocks.json clocks.tree",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 14.214,
-    "median": 13.957,
+    "median": 13.96,
     "min": 13.321,
     "p10": 13.885,
-    "p90": 14.05,
-    "sd": 0.064
+    "p90": 14.055,
+    "sd": 0.066
    }
   },
   "cure.ablaze": {
@@ -4036,9 +4030,9 @@
    }
   },
   "defence.rebounding.delay": {
-   "n": 460,
+   "n": 528,
    "note": "the aura comes up this long after the smoke, and the smoke spends the lungs clock. n is the clock's",
-   "source": "kb/mechanics/clocks.json, clocks.rebounding (n=460; kb/mechanics/foundations.md:148 gives the older n=67)",
+   "source": "kb/mechanics/clocks.json, clocks.rebounding (n=528; kb/mechanics/foundations.md:148 gives the older n=67)",
    "tag": "MEASURED",
    "value": "clock.rebounding"
   },
