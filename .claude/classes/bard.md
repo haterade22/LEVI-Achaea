@@ -201,7 +201,7 @@ attack_skill: Bladedance
 warmarch: "Mnemosyne 'Warmarch' boon makes the paean refrain hit denizens (+100% psychic). While bardWarmarch is set, flick becomes 'blade flick <target> paean'. Set on boon claim / seeing it in the BOONS list; cleared on Mnemosyne run start/end (triggers 001/009/010)."
 mechanic:
   position_tracking: "bardtempo (front/side/back) is set by tempo/001-003 off the game's position lines. UNTIL v4.7.313 THOSE PATTERNS TOOK `\\w+` FOR THE PARTNER'S NAME -- a player's one word, never a denizen's 'a royal guard of Zanzibaar' -- so in PvE the position was NEVER updated: Shadow Tempo's back-bonus rule (v4.7.241) never saw 'back', and the footwork flourish, seeing a 'front' that never changed, flourished on every balance in a live log (back -> side -> front -> back, no attack ever landing). Now `.+?`. The pick also latches ONCE PER VISIT TO THE FRONT, released only when the position is seen to leave it, so a stuck flag costs one balance rather than every balance."
-  footwork_tempo: "The dance auto-cycles front -> side -> back -> loop as you attack. Tempo/stance sets attacks-per-position before you're carried onward: Adagio 4/4/3, Moderato 3/2/2, Allegro 2/1/1, VIVACE 1/6/5 (new, AB Tempo 3159), none 5/2/1. Tracked by bardtempo/bardtempostance/bardtemposequence (tempo triggers; Vivace's line captured live 2026-09-16, tempo/008)."
+  footwork_tempo: "The dance auto-cycles front -> side -> back -> loop as you attack. Tempo/stance sets attacks-per-position before you're carried onward: Adagio 4/4/3, Moderato 3/2/2, Allegro 2/1/1, VIVACE 1/6/3 (ABADMIN 3159), none 5/2/1. Tracked by bardtempo/bardtempostance/bardtemposequence (tempo triggers; Vivace's line captured live 2026-09-16, tempo/008)."
   back_bonus: "Bladedance attacks vs denizens deal BONUS DAMAGE from the back position (AB FOOTWORK). The bashing goal is to maximize back-position uptime."
 battlerage: "ataxiaBasher_bardBattlerage() (basher/001). Priority: culling blade (reap, off cooldown + >=36 rage; Bard is excluded from the global culling check and owns it here) > charm 2nd denizen (2+ denizens, >=32 rage) > trill target (2+ denizens, >=28, off ~42s cd) > howlslash (>=36) > moulinet (>=14)."
 lifecycle:
@@ -210,47 +210,45 @@ lifecycle:
   refresh: "The performance lasts 15 min. On timer expiry the Bard Performance timer (timers/004) re-runs ataxiaBasher_bardCompose(); disengage disables the timer so it never fires while idle. If it lapses early, the 'You can hardly manipulate a grand performance...' line (performance_tracking/005) also re-composes while bashing."
 config:
   bashTempo: "ataxia.bardStuff.bashTempo (default 'vivace' since v4.7.311; a saved 'moderato' is migrated once). Sent as 'TEMPO <name>' at bash start. Alias: 'bashtempo <vivace|adagio|moderato|allegro|none>'. 'none' = unmanaged."
-  footworkFlourish: "ataxia.bardStuff.footworkFlourish (default TRUE since v4.7.312, user: 'We should flourish from the front to get to the back'; a v4.7.311 save's false is migrated once). 'bashflourish on|off|always': BLADE FLOURISH at every return to FRONT (front -> back), boon or no boon. ON applies the tempo rule -- Vivace always, Adagio/Moderato only with Shadow Tempo, never Allegro/none -- read from the GAME's tempo line; ALWAYS drops the rule (every return to front, whatever the tempo); OFF leaves flourish to the boon (ataxiaBasher_bardFootworkFlourishPays, basher/002)."
+  footworkFlourish: "ataxia.bardStuff.footworkFlourish (default TRUE since v4.7.312, user: 'We should flourish from the front to get to the back'; a v4.7.311 save's false is migrated once). 'bashflourish on|off|always': BLADE FLOURISH at every return to FRONT (front -> back), boon or no boon. ON does it when the numbers of 'Tempo: the numbers' say that the lost balance pays (ataxiaBasher_bardDanceRates, from the GAME's tempo line and the measured back bonus; v4.7.562); ALWAYS drops the rule (every return to front, whatever the tempo); OFF leaves flourish to the boon (ataxiaBasher_bardFootworkFlourishPays, basher/002)."
   bashCompose: "ataxia.bardStuff.bashCompose (default 'paean prelude scherzo sonata maqam') = paean song + prelude/scherzo(regen)/sonata(cleanse)/maqam(crit)."
   bashPunctuate: "ataxia.bardStuff.bashPunctuate (default false). Toggle with the 'bashpunctuate' alias; true -> attack becomes 'blade punctuate <target> nomos' for psychic-resistant denizens (002_Class_Bashing.lua:876)."
 tempo_choice:
-  vivace: "DEFAULT since v4.7.311. Most back hits in every regime: 5 of every 12 (42%) alone, 5 of every 6 (83%) with a flourish at each return to front. Weakness: alone, its first back hit is hit #8, so on mobs dead in <8 hits it is no better than no-tempo -- flourish fixes that (back on balance #2). See 'Tempo: the numbers'."
-  moderato: "The old default (2 of every 7 hits, first back at hit #6). Beaten by Vivace in every regime; flourish only pays on it with Shadow Tempo."
+  vivace: "DEFAULT since v4.7.311. 3 of every 10 hits from the back (30%) alone, 3 of every 4 balances with a flourish at each return to front. Weakness: alone, its first back hit is hit #8, so on mobs dead in <8 hits it is no better than no-tempo. First by about 1% over Moderato. See 'Tempo: the numbers'."
+  moderato: "The old default (2 of every 7 hits, first back at hit #6). 1% behind Vivace; flourish pays on it from a back bonus of 88% (Shadow Tempo)."
   allegro: "Reaches back fastest (hit #4) -> best ONLY on very short kills (~5 hits) with a big back bonus. Flourish never pays on it."
 ```
 
-## Tempo: the numbers (2026-09-16, redone for Vivace and Flourish)
+## Tempo: the numbers (redone 2026-12-02 with the game's cycle for Vivace)
 
-Model: every attack is one balance (flick 2.10s, flourish 2.10s, AB-confirmed equal). A front or
-side hit deals 1.00; a back hit deals 1+B, where **B is the Footwork back-position bonus against
-denizens -- its BASE value is unmeasured** (AB Footwork states only "bonus damage"); Shadow Tempo
-sets it to 100%, so 50% below is a guess for the base. A flourish deals 0 and jumps front -> back
-(AB Flourish 3151). A new target starts at front. "H" is hits-to-kill in front-hit units; the
-tower's mobs are H >= 10. Damage per balance:
+**Vivace is 1, 6, 3** (ABADMIN 3159, captured 2026-11-13; the developer in classlead #265: "Possibly new tempo: 1, 6, 2-3"). The AB
+text that was pasted on 2026-09-16 said 1, 6, 5, and the first table here used it.
 
-| tempo | back share alone | B=50% alone | B=50% +flourish | B=100% alone | B=100% +flourish |
-|---|---|---|---|---|---|
-| none 5/2/1 | 12.5% | 1.06 | worse | 1.13 | worse |
-| allegro 2/1/1 | 25.0% | 1.13 | worse | 1.25 | worse |
-| moderato 3/2/2 | 28.6% | 1.14 | worse (1.00) | 1.29 | 1.33 |
-| adagio 4/4/3 | 27.3% | 1.14 | 1.13 | 1.27 | 1.50 |
-| **vivace 1/6/5** | **41.7%** | **1.21** | **1.25** | **1.42** | **1.67** |
+Model: every attack is one balance (flick 2.10 s, flourish 2.10 s, BASE). A front or side hit does 1.00; a back hit does 1+B, where
+**B is the bonus of the back position against denizens. Its base value is not known** (AB Footwork says only "bonus damage"); Shadow Tempo
+sets it to 100%. A flourish does 0 and jumps from the front to the back (AB Flourish 3151). A new target starts at the front. Damage per balance:
 
-Finite kills tell the same story except at the very short end: at H=5 everyone is ~1.00 (nobody
-reaches back) and Allegro alone leads at B=100% (1.25); from H=8 upward Vivace+flourish leads
-(1.60 at H=8, B=100%), and Vivace alone matches Moderato by H=12 and beats it from H=20.
+| tempo | back share | B=50% alone | B=50% +flourish | B=100% alone | B=100% +flourish | flourish pays from B |
+|---|---|---|---|---|---|---|
+| none 5/2/1 | 12.5% | 1.06 | 0.75 | 1.13 | 1.00 | never |
+| allegro 2/1/1 | 25.0% | 1.13 | 0.75 | 1.25 | 1.00 | 200% |
+| moderato 3/2/2 | 28.6% | 1.14 | 1.00 | 1.29 | 1.33 | 88% |
+| adagio 4/4/3 | 27.3% | 1.14 | 1.13 | 1.27 | 1.50 | 53% |
+| **vivace 1/6/3** | **30.0%** | **1.15** | 1.13 | **1.30** | **1.50** | **56%** |
+
+Balances to kill a denizen of H front hits (a simulation of the dance from the front): at B=50% Vivace needs 9 for H=10, 18 for H=20 and 27
+for H=30; Moderato needs 9, 18 and 27 too. At B=100% Vivace with flourish needs 7, 14 and 20; Moderato with flourish 8, 15 and 23. At H=5 nobody
+gains more than one balance.
 
 **What follows:**
-- **Vivace wins in every regime, and the ranking does not depend on B** -- it has the most back
-  hits per cycle with or without flourish; B only scales the margin.
-- **Flourish is a trade** (a balance of nothing for a jump to back): pays on Vivace at any B, on
-  Adagio/Moderato only with Shadow Tempo, never on Allegro or no-tempo. Hence the
-  `footworkFlourish` policy and its tempo rule above. "Smart" flourish (skip it when the mob dies
-  in a hit or two) only matters on very short kills and is not implemented.
-- **Lessons:** Tempo (703) buys +14% (B=50%) to +26% (B=100%) via Vivace alone; Flourish (1924)
-  adds +3% to +18% on top. Tempo first.
-- **Measure B**: a footwork probe pairing `Damage dealt: N (type)` lines with `bardtempo` at the
-  moment of the hit -- the `bash probe` shape -- would replace the 50% guess with a number.
+- **Vivace is still first, but by about 1% over Moderato** without flourish. With 1, 6, 5 it looked like 6%.
+- **A flourish is a trade, and on Vivace it pays only from B=56%.** So the policy (`ataxiaBasher_bardFootworkFlourishPays`) calculates both
+  numbers from the tempo and the bonus. Until v4.7.560 it always did it on Vivace, which cost about 2% at B=50%, and gave 15% with Shadow Tempo.
+- **The package measures B (v4.7.562):** `ataxiaBasher_bardBackHit` compares each back hit with the mean of the front and side hits on the same
+  denizen (no critical hits, no Shadow Tempo). From 20 back hits on, the measured number decides; before that the guess of 50%. Type
+  `bashflourish` to see the number and the two results. The old tempo rule for Adagio, Moderato and Allegro comes out of the same formula.
+- **Lessons:** Tempo (703) gives +15% (B=50%) to +30% (B=100%) with Vivace alone. Flourish (1924) adds nothing at B=50% and 15% at B=100%.
+  Tempo first.
 - **Vivace's tempo line, captured 2026-09-16:** `Your feet move in vivace perfected, speeding
   each step within a new blade's song.` -- exactly the inferred wording, so `bardtempostance`
   reads "Vivace" and the footwork flourish is live on it.

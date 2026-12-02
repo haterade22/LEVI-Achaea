@@ -43,6 +43,17 @@ required_afflictions:
 notes: "Jester doesn't need extra lock aff - paralysis in lock is sufficient"
 ```
 
+### Liberate (the tongue)
+```yaml
+type: execute
+summary: Stuttering, four observed communications, LIBERATE
+source: "Records 2823 (LIBERATE) and 2824 (TONGUETIE), kb/raw/abadmin/pranks_liberate_2823.txt and puppetry_tonguetie_2824.txt; classlead #247. No Jester fight is filed"
+how: "While the victim has stuttering, 'each time they communicate' the Jester learns more. 'Any form of communication triggers this, as well as the puppet tickle ability.' After four: 'Yes, they die'"
+lock: "TONGUETIE: 'unable to cure the stuttering affliction by any means' while tongue-tied"
+clock: "INFERRED from the records: VENT 2.00 s, TONGUETIE 1.90 s (20 fashions), four tickles at 1.75 s each (BASE): about 11 s against a silent victim, much less against one who talks"
+developer: "Looks at it (#247, closed); a player calls the route 'easily defeated and gimmicky'"
+```
+
 ### Alternative Kill: Tarot Lock
 ```yaml
 type: affliction
@@ -223,6 +234,7 @@ priority_cures:
   - paralysis: "Restore tree usage"
 
 dangerous_abilities:
+  - liberate: "While we stutter, each word that we say brings the kill one step nearer: party calls, says, tells, all of it"
   - puppet: "Remote affliction application"
   - aeon: "Slows ALL actions"
   - blackjack: "Unconsciousness from behind"
@@ -234,7 +246,15 @@ avoid:
   - "Being approached from behind (blackjack)"
   - "Standing on their prank traps"
 
+our_reaction: |  # Algedonic.AntiJester + ataxia_silenceFilter (algedonic_defense_1.0/003_Kill_Alarms), v4.7.562. Not yet seen in a fight
+  While we stutter and a Jester is on us, the send wrapper (misc_scripts/031) drops every automatic communication: pt, ct, gt, say,
+  tell, yell, clan lines and the rest, also out of a chain. The words that call the wings (duanathar, duanatharan) go out, and
+  so do `tell <our mount> come here` and orders such as PARTY JOIN (whether LIBERATE counts them is not known). What the
+  player types in the input line is not touched, so a box says DO NOT TALK.
+  `curing prioaff stuttering`, and tonguetied first when it is up. It gives way to two of asthma, slickness and anorexia.
+
 recommended_strategy: |
+  Stuttering: be silent until it is gone.
   Destroy or steal their puppet if possible.
   Don't give them hair/blood for binding.
   Prioritize curing aeon immediately.

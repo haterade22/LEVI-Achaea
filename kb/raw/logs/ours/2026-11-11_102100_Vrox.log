@@ -1,0 +1,246 @@
+# LEVI fight log | version 4.7.487 | started 2026-11-11 10:21:00 | opponent Vrox | our class Serpent | our attack | serpent attackfirst off | rounds raw
+# rows: <time> <kind> <text>. kinds: | line, P prompt, > we sent, +aff/-aff ours (GMCP), +def/-def ours (GMCP), +tar/-tar our tracker on the target, # note
+10:21:00.444 > bite Vrox scytherus
+10:21:00.449 | Crixos raises an olive branch into the air, a bubble of uttermost serenity surrounding him.
+10:21:00.451 | Crixos exhales loudly.
+10:21:00.451 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.553 | (Party): Antoninus says, "CRIXOS RAISED OLIVE BRANCH."
+10:21:00.555 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.555 | [System]: Queued freestand commands cleared.
+10:21:00.555 | [System]: Added PURGE to your freestand queue.
+10:21:00.555 | [System]: Running queued freestand command: PURGE
+10:21:00.555 | You purge every drop of venom from your bloodstream.
+10:21:00.556 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.556 | You cannot pick up an impaled corpse.
+10:21:00.556 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.556 | I see no "gold" to take.
+10:21:00.557 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.557 | You are not fallen or kneeling.
+10:21:00.557 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.557 | You are already wielding a Shield of Absorption.
+10:21:00.557 | You are already wielding Thoth's fang.
+10:21:00.557 P H: Full, M: Full, E: High, W: High cexkdb-
+10:21:00.643 | You feel the power of the venom scytherus flowing through your veins.
+10:21:00.643 +tar scytherus
+10:21:00.643 | You sink your fangs into Vrox, injecting just the proper amount of scytherus.
+10:21:00.643 | You sense the weakness in Vrox as your scytherus takes hold.
+10:21:00.643 | Vrox screams out in agony, struck by the effects of a vicious venom.
+10:21:00.644 | Vrox screams out in agony, struck by the effects of a vicious venom.
+10:21:00.644 | Vrox stiffens and drops dead as the venom proves too much for his system.
+10:21:00.644 > cq all
+10:21:00.644 | You have slain Vrox.
+10:21:00.644 | You have gained 918 experience.
+10:21:00.644 > cq all
+10:21:00.645 | A starburst tattoo flares and bathes Vrox in red light.
+10:21:00.646 | With the completion of your adventure, you feel your renown grow to new heights! (You gain 100 Renown.)
+10:21:00.646 | Balance used: 1.7s.
+10:21:00.646 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.647 | Vrox touches a mindseye tattoo.
+10:21:00.647 -tar anorexia
+10:21:00.647 | Vrox takes a drink from an enchanted icicle vial.
+10:21:00.647 -tar anorexia
+10:21:00.647 | Vrox takes a drink from an enchanted icicle vial.
+10:21:00.647 -tar anorexia
+10:21:00.647 | Vrox takes a drink from an enchanted icicle vial.
+10:21:00.647 | Ysindrolir's aura of weapons rebounding disappears.
+10:21:00.647 | Ysindrolir raises a hand towards Crixos and blasts him with cold, frigid air.
+10:21:00.647 | The blow is robbed of all force as it enters the bubble of serenity surrounding Crixos.
+10:21:00.647 | Ysindrolir makes no motion or word, but Crixos turns shockingly pale and staggers as if struck.
+10:21:00.647 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.699 | [System]: All queued commands cleared.
+10:21:00.699 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.796 | [System]: All queued commands cleared.
+10:21:00.796 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.796 | An arrow flies in towards Agathon.
+10:21:00.796 | The arrow strikes Agathon, gouging a deep and bloody wound.
+10:21:00.796 | Horror overcomes Agathon's face as his body stiffens into paralysis.
+10:21:00.796 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.888 | A look of extreme focus crosses the face of Crixos.
+10:21:00.888 | Crixos takes some salve from a vial and rubs it on his skin.
+10:21:00.888 | Ysindrolir takes a long drag off his pipe.
+10:21:00.889 | Agathon eats a magnesium chip.
+10:21:00.889 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.981 | Huge boulders hammer at Crixos as they materialise from the very air.
+10:21:00.981 | One of the boulders smashes into the left leg of Crixos with a sickening crack.
+10:21:00.981 | The blow is robbed of all force as it enters the bubble of serenity surrounding Crixos.
+10:21:00.982 P H: Full, M: Full, E: High, W: High cekdb-
+10:21:00.982 | Agathon's aura of weapons rebounding disappears.
+10:21:00.982 | Agathon wreathes his hand in black lightning, unleashing a savage backhand to the face of Vrox.
+10:21:00.982 | Agathon whips a colossal rusted sword of dread in a controlled arc toward Vrox.
+10:21:00.982 +tar paralysis
+10:21:00.982 | Horror overcomes Vrox's face as his body stiffens into paralysis.
+10:21:00.983 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:00.983 | A razor-beaked falcon rips out a chunk of Tabethys's flesh with its beak.
+10:21:00.983 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.079 -tar anorexia
+10:21:01.079 | Vrox takes a drink from an enchanted icicle vial.
+10:21:01.079 | Agathon takes a long drag off an enamel bubble pipe.
+10:21:01.080 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.165 | Mystor points an imperious finger at Vrox.
+10:21:01.166 +tar impatience
+10:21:01.166 | Vrox shuffles his feet in boredom.
+10:21:01.166 | Miseria gestures imperiously at Vrox.
+10:21:01.166 +tar impatience
+10:21:01.166 | Vrox shuffles his feet in boredom.
+10:21:01.166 | Vrox seems diminished.
+10:21:01.166 | Blood begins to run from the eyes and nose of Vrox.
+10:21:01.167 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.253 | (Party): Miseria says, "Vrox: addiction."
+10:21:01.253 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.345 | (Party): Mystor says, "Vrox: impatience."
+10:21:01.345 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.435 | You suddenly perceive the vague outline of an aura of rebounding around Mystor.
+10:21:01.435 | Crixos eats an aurum flake.
+10:21:01.435 -tar slickness
+10:21:01.435 -tar bloodfire
+10:21:01.435 -tar slickness
+10:21:01.435 | Vrox takes some salve from a vial and rubs it on his skin.
+10:21:01.436 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.622 -tar anorexia
+10:21:01.622 -tar paralysis
+10:21:01.622 | Vrox eats a bloodroot leaf.
+10:21:01.623 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.722 | (Party): Antoninus says, "Target: Vrox."
+10:21:01.722 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.805 | Tabethys weaves fire and water as she directs her arcane might against Vrox.
+10:21:01.805 +tar weariness
+10:21:01.805 +tar nausea
+10:21:01.806 > pt Vrox: weariness nausea
+10:21:01.806 | The skin of Vrox begins to dry and crack as he grows pale.
+10:21:01.806 | A flurry of freezing icicles materialise to slash at Vrox in a shower of freezing daggers.
+10:21:01.806 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.852 | (Party): Antoninus says, "Target: Vrox."
+10:21:01.852 P H: Full, M: Full, E: High, W: Full cekdb-
+10:21:01.936 | (Party): You say, "Vrox: weariness nausea."
+10:21:01.936 P H: Full, M: Full, E: Full, W: Full cekdb-
+10:21:02.033 | (Party): Antoninus says, "Target: Vrox."
+10:21:02.035 P H: Full, M: High, E: Full, W: High cekdb-
+10:21:02.139 | Mystor's aura of weapons rebounding disappears.
+10:21:02.140 | Mystor points an imperious finger at Vrox.
+10:21:02.140 P H: Full, M: High, E: Full, W: High cekdb-
+10:21:02.230 | Mystor takes a long drag off faes pipe.
+10:21:02.230 P H: Full, M: High, E: Full, W: High cekdb-
+10:21:02.231 | (Party): Mystor says, "Vrox: anorexia."
+10:21:02.231 P H: Full, M: High, E: Full, W: High cekdb-
+10:21:02.326 | You have recovered balance on all limbs.
+10:21:02.326 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.421 | Crixos takes some salve from a vial and rubs it on his legs.
+10:21:02.422 | Crixos inhales and begins holding his breath.
+10:21:02.422 -tar slickness
+10:21:02.422 -tar bloodfire
+10:21:02.422 -tar slickness
+10:21:02.422 -tar bloodfire
+10:21:02.422 -tar slickness
+10:21:02.422 | Vrox takes some salve from a vial and rubs it on his body.
+10:21:02.422 | Agathon eats an arsenic pellet.
+10:21:02.423 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.423 | (Party): Miseria says, "Target Crixos."
+10:21:02.423 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.544 > queue addclear freestand purge
+10:21:02.544 > g body
+10:21:02.544 > g gold
+10:21:02.544 > stand
+10:21:02.544 > wield shield dirk
+10:21:02.544 > dstab Vrox vardrax curare
+10:21:02.556 | Ysindrolir weaves earth into a pebble and sends it hurtling into the right leg of Vrox with bone-breaking force.
+10:21:02.556 | Vrox hacks and coughs as a series of unpleasant cracks sound in grim staccato from his chest.
+10:21:02.557 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.647 | [System]: Queued freestand commands cleared.
+10:21:02.647 | [System]: Added PURGE to your freestand queue.
+10:21:02.648 | [System]: Running queued freestand command: PURGE
+10:21:02.648 | You purge every drop of venom from your bloodstream.
+10:21:02.648 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.648 | You cannot pick up an impaled corpse.
+10:21:02.649 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.649 | I see no "gold" to take.
+10:21:02.649 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.649 | You are not fallen or kneeling.
+10:21:02.649 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.650 | You are already wielding a Shield of Absorption.
+10:21:02.650 | You are already wielding Thoth's fang.
+10:21:02.650 P H: Full, M: High, E: Full, W: High cexkdb-
+10:21:02.650 | You secrete vardrax and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:21:02.650 | You secrete curare and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:21:02.650 | You quickly prick Vrox with your dirk.
+10:21:02.650 +tar paralysis
+10:21:02.651 +tar addiction
+10:21:02.651 +tar paralysis
+10:21:02.651 > pt Vrox: addiction paralysis
+10:21:02.651 | Horror overcomes Vrox's face as his body stiffens into paralysis.
+10:21:02.651 | Striking like a snake, you prick Vrox a second time with your dirk.
+10:21:02.651 | Balance used: 1.8s.
+10:21:02.652 P H: Full, M: High, E: High, W: High cekdb-
+10:21:02.694 | (Party): You say, "Vrox: addiction paralysis."
+10:21:02.695 P H: Full, M: High, E: High, W: High cekdb-
+10:21:02.779 | A supple metallic shell of quicksilver has formed around Agathon.
+10:21:02.779 P H: Full, M: High, E: High, W: High cekdb-
+10:21:02.780 | Ysindrolir takes a drink from a moonstone vial.
+10:21:02.780 P H: Full, M: High, E: High, W: High cekdb-
+10:21:02.949 | Crixos leaps majestically to the west.
+10:21:02.950 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.044 | A menacing boomslang snake lunges for the throat of Tabethys, fangs sinking into her fang barrier defence.
+10:21:03.044 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.202 | Tabethys applies a quicksilver droplet to herself.
+10:21:03.202 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.202 | Mystor weaves faes fingers together skilfully.
+10:21:03.203 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.321 | Miseria inhales and begins holding her breath.
+10:21:03.321 | Miseria exhales loudly.
+10:21:03.321 | Miseria weaves her fingers together skilfully.
+10:21:03.322 -tar anorexia
+10:21:03.322 -tar paralysis
+10:21:03.322 | Vrox eats a bloodroot leaf.
+10:21:03.322 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.525 -tar slickness
+10:21:03.525 -tar brokenrightleg
+10:21:03.525 -tar bloodfire
+10:21:03.525 -tar slickness
+10:21:03.526 | Vrox takes some salve from a vial and rubs it on his legs.
+10:21:03.526 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.621 | Tabethys raises a hand towards Vrox and blasts him with cold, frigid air.
+10:21:03.622 +tar asthma
+10:21:03.622 > pt Vrox: Resonance Air (asthma)
+10:21:03.622 | Vrox clutches at his throat as he gasps for breath.
+10:21:03.622 | Tabethys makes no motion or word, but Vrox turns shockingly pale and staggers as if struck.
+10:21:03.622 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.676 | (Party): You say, "Vrox: Resonance Air (asthma)."
+10:21:03.677 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.773 | Vrox touches a cloak tattoo.
+10:21:03.773 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.871 > unally Crixos
+10:21:03.871 > enemy Crixos
+10:21:03.871 > st Crixos
+10:21:03.871 > settarget Crixos
+10:21:03.871 > pt target: Crixos
+10:21:03.945 | Agathon takes a drink from a stygian vial.
+10:21:03.946 > curing priority defence rebounding 25
+10:21:03.946 > curing priority defence rebounding 25
+10:21:03.946 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.993 | Crixos is not currently an ally.
+10:21:03.995 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.995 | Crixos is already an enemy.
+10:21:03.995 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.995 | Your target is now: Crixos (an adventurer)
+10:21:03.996 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.996 | Your target is now: Crixos (an adventurer)
+10:21:03.996 P H: Full, M: High, E: High, W: High cekdb-
+10:21:03.996 | (Party): You say, "Target: Crixos."
+10:21:03.998 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.083 | You have set the 'rebounding' defence to the 25 priority.
+10:21:04.083 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.085 | You have set the 'rebounding' defence to the 25 priority.
+10:21:04.085 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.085 | Mystor points an imperious finger at Vrox.
+10:21:04.085 | Horror overcomes Vrox's face as his body stiffens into paralysis.
+10:21:04.086 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.180 | [Curing]: SMOKE MALACHITE
+10:21:04.180 | You take a long drag of malachite off your pipe.
+10:21:04.180 | Agathon eats a plumbum flake.
+10:21:04.182 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.182 | (Party): Mystor says, "Vrox: paralysis."
+10:21:04.182 P H: Full, M: High, E: High, W: High cekdb-
+10:21:04.377 | Agathon wreathes his hand in black lightning, unleashing a savage backhand to the face of Vrox.
+10:21:04.377 | Agathon whips a colossal rusted sword of dread in a controlled arc toward Vrox.
+10:21:04.377 | Horror overcomes Vrox's face as his body stiffens into paralysis.
+10:21:04.378 P H: Full, M: High, E: High, W: High cekdb-
+# stopped: we killed Vrox | 243 rows | 4.0 s

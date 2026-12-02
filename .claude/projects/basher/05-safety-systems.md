@@ -190,7 +190,7 @@ was safe (its rounds are `"shield"` or `"wait"`, never `"attack"`), but the othe
 guard, `executeFlee`, `checkPlayerFlee`, the phial lock, the self limb counter's auto-shield, which
 fires in PvP) left the next attack press free to delete the shield. So when the helper queues the
 stand, it starts `ataxia_proneShieldHoldStart` (`ataxia/003_Queueing_Related.lua`:592, state on
-`ataxiaTemp.proneShieldHold`). The gate is the send wrapper (`misc_scripts/031_Traits.lua`:242,
+`ataxiaTemp.proneShieldHold`). The gate is the send wrapper (`misc_scripts/031_Traits.lua`:247,
 `ataxia_proneShieldFilter`, 003:663), which every offence's line passes: it drops such a round and
 says so ("SHIELD HOLD: ... held", once per 2 s). `ataxiaBasher_attack` also returns before the
 attack (001:205), so the round's own bookkeeping records no send. It lets through our own two

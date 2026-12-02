@@ -761,6 +761,7 @@ end)
 describe("occultist-whisperingmadness-first", function()
   local function run(affs)
     fresh("Occultist", nil, affs)
+    ataxiaTemp.aeonGiven = affs.aeon -- the game's event for aeon sets both
     Algedonic.AntiOccultist()
     return prios()
   end

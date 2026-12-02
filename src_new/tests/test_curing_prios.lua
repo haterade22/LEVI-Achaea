@@ -270,6 +270,7 @@ describe("Algedonic ApplySwaps/RestoreSwaps -- the burn family", function()
   -- one test_damnation deliberately refuses to load. Loading it here with the stubs above.
   local loaded = pcall(dofile,
     "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua")
+    and pcall(dofile, "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua")
 
   it("loads", function() expect(loaded).toBeTrue() end)
 
@@ -345,21 +346,18 @@ describe("Algedonic ApplySwaps/RestoreSwaps -- the burn family", function()
     expect(pcall(Algedonic.AntiBard)).toBeTrue()
   end)
 
-  it("prioaffs horror by the server's own token, not a parenthesised guess", function()
+  it("prioaffs horror by its name, not by a guess with a count", function()
     -- Was `curing prioaff horror (5)` -- parenthesised, with a space, a form nothing else
     -- in the game accepts. Doubly dead before, since horror was never a number either.
+    -- The conditions and the limits are in test_kill_alarms.lua.
     if not loaded then return end
-    reset({ damagedhead = true, horror = 5 })
-    Algedonic.AntiUnnamable()
-    expect(sentContains("curing prioaff horror5")).toBeTrue()
-    expect(sentContains("(5)")).toBeFalse()
-  end)
-
-  it("a damaged left leg opens the branch too (the field read `damageleftleg`)", function()
-    if not loaded then return end
-    reset({ damagedleftleg = true, horror = 4 })
-    Algedonic.AntiUnnamable()
-    expect(sentContains("curing prioaff horror4")).toBeTrue()
+    for _, limb in ipairs({ "damagedhead", "damagedleftleg" }) do -- the field read `damageleftleg` once
+      reset({ damagedleftarm = true, [limb] = true, horror = 5 })
+      ataxiaTemp.prioSlot = nil
+      Algedonic.AntiUnnamable()
+      expect(sentContains("curing prioaff horror")).toBeTrue()
+      expect(sentContains("horror5") or sentContains("(5)")).toBeFalse()
+    end
   end)
 end)
 
@@ -369,5 +367,6 @@ ataxia.curingprio = {}
 ataxia.settings.bashcuring = { active = false }
 ataxia_bashProfileActive = nil
 ataxia_bashProfileOff = nil
+ataxia_silenceFilter = nil
 target = nil
 table.contains = savedContains

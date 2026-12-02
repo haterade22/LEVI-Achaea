@@ -20,7 +20,7 @@ latest_filed: 2026-12-02
 
 **Method per sample.** `printed` is a number the logger's client printed: `Tree (13.916)`, `[Eat Recov: 1.59s]`. `line` is the time from the most recent start row to the recovery row, on stamps of 0.01 s or better. `line_1s` is the same on 1 s stamps, so it is shown, never pooled and never usable. A pool takes one value per recovery line: printed if there is one, otherwise line. The tables by logger show line beside printed as a cross-check, so they count some recoveries twice.
 
-**Usable** means n >= 10 and p90-p10 <= 0.2. This tool does not relax that rule. Where a pool fails on width, this says what taking one logger out does. Eat 0.224: without Nikita 0.188 (their printed timer 0.331, their own stamps 0.140). Focus 0.206: without Nikita 0.179 (their printed timer 0.315, their own stamps 0.138); without Ours, recorder (Monk) 0.180. Dagaz rune tick 0.270: no single logger's removal passes it. A printed width far above the same logger's stamps, on the same recoveries, points to that logger's timer and not to the players disagreeing on the clock.
+**Usable** means n >= 10 and p90-p10 <= 0.2. This tool does not relax that rule. Where a pool fails on width, this says what taking one logger out does. Eat 0.222: without Nikita 0.189 (their printed timer 0.331, their own stamps 0.140). Focus 0.211: without Nikita 0.184 (their printed timer 0.315, their own stamps 0.138); without Ours, recorder (Monk) 0.188. Dagaz rune tick 0.270: no single logger's removal passes it. A printed width far above the same logger's stamps, on the same recoveries, points to that logger's timer and not to the players disagreeing on the clock.
 
 **Staleness.** The Filed and Version columns show where each sample came from. Filed is the date in the file name. For the 2026-11-01 batch that is the day the export was saved (`tools/kb_log_import.py` reads the file's modified time), and the fight came on or before it. The logs print no date. Three Claes logs filed 2026-11-01 overlap on the wall clock with no shared row (`WO7tC3kL` 18:36-18:43, `Vr.NkCGD` 18:41-18:42, `4c_SeyaA` 18:42-18:45), so they are different days. Only our recorder's header gives a fight's date and a version. So any client log may predate the 2026-10-23 class leads, and a log filed before that date certainly does.
 
@@ -28,25 +28,25 @@ latest_filed: 2026-12-02
 
 | Channel | n | min | p10 | median | p90 | max | p90-p10 | Usable | Why not | Method, samples |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Eat | 1538 | 0.01 | 1.39 | 1.50 | 1.61 | 5.24 | 0.22 | no | p90-p10 is 0.224, over 0.2 | line 296, printed 1242 |
-| Smoke (lungs) | 284 | 0.28 | 1.40 | 1.48 | 1.58 | 3.00 | 0.18 | yes | - | line 40, printed 244 |
-| Salve, short | 185 | 0.65 | 0.82 | 0.92 | 1.01 | 1.57 | 0.19 | yes | - | line 31, printed 154 |
-| Salve, restoration | 33 | 3.78 | 3.93 | 4.02 | 4.11 | 6.12 | 0.18 | yes | - | line 3, printed 30 |
+| Eat | 1585 | 0.01 | 1.39 | 1.51 | 1.61 | 5.24 | 0.22 | no | p90-p10 is 0.222, over 0.2 | line 343, printed 1242 |
+| Smoke (lungs) | 337 | 0.28 | 1.40 | 1.48 | 1.57 | 3.00 | 0.17 | yes | - | line 93, printed 244 |
+| Salve, short | 193 | 0.65 | 0.82 | 0.92 | 1.01 | 1.57 | 0.19 | yes | - | line 39, printed 154 |
+| Salve, restoration | 34 | 3.78 | 3.93 | 4.02 | 4.11 | 6.12 | 0.17 | yes | - | line 4, printed 30 |
 | Salve, type not shown | 14 | 0.72 | 0.78 | 0.86 | 3.03 | 3.98 | 2.25 | no | p90-p10 is 2.250, over 0.2 | printed 14 |
-| Focus | 170 | 2.04 | 2.33 | 2.43 | 2.54 | 4.99 | 0.21 | no | p90-p10 is 0.206, over 0.2 | line 33, printed 137 |
-| Sip | 430 | 1.94 | 4.31 | 4.40 | 4.50 | 5.85 | 0.20 | yes | - | line 36, line_1s 1, printed 394 |
-| Moss, potash | 151 | 5.28 | 5.80 | 5.91 | 6.00 | 6.11 | 0.20 | yes | - | line 134, line_1s 2, printed 17 |
-| Tree | 198 | 13.32 | 13.88 | 13.96 | 14.05 | 14.21 | 0.17 | yes | - | line 19, printed 179 |
+| Focus | 180 | 2.04 | 2.33 | 2.43 | 2.54 | 4.99 | 0.21 | no | p90-p10 is 0.211, over 0.2 | line 43, printed 137 |
+| Sip | 442 | 1.94 | 4.31 | 4.41 | 4.50 | 5.85 | 0.20 | yes | - | line 48, line_1s 1, printed 394 |
+| Moss, potash | 155 | 5.28 | 5.80 | 5.91 | 6.00 | 6.11 | 0.20 | yes | - | line 138, line_1s 2, printed 17 |
+| Tree | 202 | 13.32 | 13.89 | 13.96 | 14.05 | 14.21 | 0.17 | yes | - | line 23, printed 179 |
 | FITNESS lockout | 5 | 9.06 | 9.13 | 9.81 | 9.97 | 9.97 | 0.84 | no | n=5 is under 10 | line 5, line_1s 5 |
 | Immunity sip | 3 | 7.35 | 7.37 | 7.47 | 7.75 | 7.82 | 0.38 | no | n=3 is under 10 | line 2, printed 1 |
 | Humour | 41 | 0.01 | 1.44 | 1.55 | 1.62 | 1.79 | 0.19 | yes | - | line 41 |
 | Alchemist salt lockout | 7 | 9.12 | 9.16 | 9.31 | 9.90 | 10.00 | 0.74 | no | n=7 is under 10 | line 7 |
-| Rebounding after a smoke, third person | 528 | 0.03 | 8.41 | 8.49 | 8.58 | 250.25 | 0.18 | yes | - | line 528, line_1s 39 |
+| Rebounding after a smoke, third person | 745 | 0.03 | 8.41 | 8.49 | 8.60 | 307.99 | 0.19 | yes | - | line 745, line_1s 39 |
 | Dagaz rune tick | 46 | 11.33 | 15.00 | 15.10 | 15.27 | 15.34 | 0.27 | no | p90-p10 is 0.270, over 0.2 | line 46 |
 
 Moss, potash and quartz are out of eat. Pear and calcite are on the smoke clock. A salve is sorted by the `[Curing]` row before it, by the skin, or by a following `stronger and healthier` limb line, and never by its own length. A salve with none of those stays in its own row. Rebounding reads the most recent third-person smoke. No line names the pipe, so a later smoke shortens a sample, and its width is not the clock's.
 
-Recovery lines with no printed value and no start row, so no sample: Eat 2, Immunity sip 1, Moss, potash 3, Sip 10, Smoke (lungs) 13, Tree 2.
+Recovery lines with no printed value and no start row, so no sample: Eat 2, Immunity sip 1, Moss, potash 3, Sip 11, Smoke (lungs) 13, Tree 2.
 
 ## By logger
 
@@ -66,9 +66,10 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Nikita | printed | 250 | 1.12 | 1.32 | 1.45 | 1.65 | 1.89 | no | 2026-11-01 | - | L8LSw7xD 14, X8pRorzR 174, kAQnlFAW 62 |
 | Nikita | line | 249 | 1.22 | 1.46 | 1.54 | 1.60 | 1.67 | yes | 2026-11-01 | - | L8LSw7xD 14, X8pRorzR 174, kAQnlFAW 62 |
 | Ours, client log | line | 10 | 1.41 | 1.45 | 1.49 | 1.56 | 1.58 | yes | 2026-11-20 | - | mnemosyne-nightmare-death 10 |
-| Ours, recorder (Infernal) | line | 9 | 1.42 | 1.45 | 1.53 | 1.56 | 1.57 | no | 2026-10-27 | 4.7.450 | ours/135412_Tabethys 9 |
+| Ours, recorder (Infernal) | line | 12 | 1.42 | 1.46 | 1.54 | 1.58 | 1.63 | yes | 2026-10-27, 2026-11-06 | 4.7.450, 4.7.478 | ours/120238_Aegoth 3, ours/135412_Tabethys 9 |
 | Ours, recorder (Magi) | line | 50 | 1.40 | 1.46 | 1.52 | 1.60 | 1.65 | yes | 2026-12-02 | 4.7.554 | ours/104923_Harkon 33, ours/105932_Aegoth 17 |
 | Ours, recorder (Monk) | line | 39 | 1.41 | 1.45 | 1.52 | 1.59 | 1.74 | yes | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/102138_Tabethys 8, ours/102828_Harkon 2, ours/112717_Tabethys 29 |
+| Ours, recorder (Serpent) | line | 44 | 1.35 | 1.44 | 1.53 | 1.61 | 1.97 | yes | 2026-11-11, 2026-11-12, 2026-11-25 | 4.7.478, 4.7.487, 4.7.524 | ours/094536_Ficus 7, ours/095448_Akri 1, ours/101216_Ysindrolir 2, ours/101431_Mizik 7, ours/102108_Mizik 17, ours/133225_Aegoth 10 |
 | Shikudo attacker (unnamed) | printed | 37 | 1.41 | 1.44 | 1.50 | 1.58 | 1.62 | yes | 2026-10-11 | - | attacker 37 |
 | Shikudo attacker (unnamed) | line | 37 | 0.94 | 1.44 | 1.52 | 1.58 | 1.65 | yes | 2026-10-11 | - | attacker 37 |
 
@@ -88,6 +89,7 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Nikita | line | 38 | 1.44 | 1.47 | 1.50 | 1.53 | 2.00 | yes | 2026-11-01 | - | L8LSw7xD 7, X8pRorzR 27, kAQnlFAW 6 |
 | Ours, recorder (Magi) | line | 5 | 1.48 | 1.49 | 1.50 | 1.55 | 1.56 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 2, ours/105932_Aegoth 3 |
 | Ours, recorder (Monk) | line | 6 | 1.45 | 1.47 | 1.50 | 1.55 | 1.55 | no | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/081532_Tabethys 1, ours/102828_Harkon 2, ours/112717_Tabethys 3 |
+| Ours, recorder (Serpent) | line | 53 | 1.40 | 1.44 | 1.48 | 1.54 | 1.61 | yes | 2026-11-11, 2026-11-12, 2026-11-25 | 4.7.478, 4.7.487, 4.7.524 | ours/094536_Ficus 6, ours/095448_Akri 2, ours/101216_Ysindrolir 4, ours/101431_Mizik 14, ours/102108_Mizik 18, ours/133225_Aegoth 9 |
 | Shikudo attacker (unnamed) | printed | 2 | 1.47 | 1.47 | 1.49 | 1.50 | 1.50 | no | 2026-10-11 | - | attacker 2 |
 | Shikudo attacker (unnamed) | line | 2 | 1.16 | 1.20 | 1.35 | 1.50 | 1.54 | no | 2026-10-11 | - | attacker 2 |
 
@@ -103,8 +105,10 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Mystor | line_1s | 89 | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | no | 2026-10-11 | - | FceAmb0o 33, c.iJVmpL 3, mystor/LcJC-rJ5 1, t54WWU6b 4, vNTjvghY 48 |
 | Nikita | printed | 5 | 0.65 | 0.65 | 0.87 | 1.01 | 1.03 | no | 2026-11-01 | - | X8pRorzR 2, kAQnlFAW 3 |
 | Nikita | line | 5 | 0.87 | 0.89 | 0.94 | 0.99 | 1.00 | no | 2026-11-01 | - | X8pRorzR 2, kAQnlFAW 3 |
+| Ours, recorder (Infernal) | line | 1 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | no | 2026-11-06 | 4.7.478 | ours/120238_Aegoth 1 |
 | Ours, recorder (Magi) | line | 12 | 0.81 | 0.85 | 1.39 | 1.46 | 1.57 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 8, ours/105932_Aegoth 4 |
 | Ours, recorder (Monk) | line | 19 | 0.80 | 0.84 | 0.92 | 1.02 | 1.08 | yes | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/081009_Froedine 5, ours/081532_Tabethys 8, ours/112717_Tabethys 6 |
+| Ours, recorder (Serpent) | line | 7 | 0.80 | 0.82 | 0.86 | 0.91 | 0.93 | no | 2026-11-11, 2026-11-12, 2026-11-25 | 4.7.478, 4.7.487, 4.7.524 | ours/094536_Ficus 2, ours/101216_Ysindrolir 1, ours/101431_Mizik 2, ours/133225_Aegoth 2 |
 | Shikudo attacker (unnamed) | printed | 4 | 0.84 | 0.86 | 0.90 | 0.95 | 0.96 | no | 2026-10-11 | - | attacker 4 |
 | Shikudo attacker (unnamed) | line | 4 | 0.32 | 0.48 | 0.90 | 0.94 | 0.94 | no | 2026-10-11 | - | attacker 4 |
 
@@ -121,6 +125,7 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Nikita | printed | 3 | 3.78 | 3.82 | 3.99 | 4.14 | 4.18 | no | 2026-11-01 | - | kAQnlFAW 3 |
 | Nikita | line | 3 | 0.80 | 0.89 | 1.26 | 1.27 | 1.27 | no | 2026-11-01 | - | kAQnlFAW 3 |
 | Ours, recorder (Magi) | line | 3 | 3.93 | 4.33 | 5.95 | 6.09 | 6.12 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 1, ours/105932_Aegoth 2 |
+| Ours, recorder (Serpent) | line | 1 | 4.06 | 4.06 | 4.06 | 4.06 | 4.06 | no | 2026-11-25 | 4.7.524 | ours/094536_Ficus 1 |
 
 ### Salve, type not shown
 
@@ -150,8 +155,10 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Nikita | printed | 28 | 2.26 | 2.31 | 2.42 | 2.62 | 2.79 | no | 2026-11-01 | - | X8pRorzR 26, kAQnlFAW 2 |
 | Nikita | line | 27 | 2.35 | 2.37 | 2.44 | 2.51 | 2.54 | yes | 2026-11-01 | - | X8pRorzR 26, kAQnlFAW 2 |
 | Ours, client log | line | 2 | 2.38 | 2.38 | 2.38 | 2.38 | 2.39 | no | 2026-11-20 | - | mnemosyne-nightmare-death 2 |
+| Ours, recorder (Infernal) | line | 2 | 2.45 | 2.46 | 2.47 | 2.49 | 2.49 | no | 2026-11-06 | 4.7.478 | ours/120238_Aegoth 2 |
 | Ours, recorder (Magi) | line | 9 | 2.36 | 2.36 | 2.42 | 2.52 | 2.54 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 6, ours/105932_Aegoth 3 |
 | Ours, recorder (Monk) | line | 8 | 2.32 | 2.41 | 4.87 | 4.96 | 4.99 | no | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/102138_Tabethys 2, ours/102828_Harkon 1, ours/112717_Tabethys 5 |
+| Ours, recorder (Serpent) | line | 8 | 2.28 | 2.31 | 2.40 | 2.74 | 2.90 | no | 2026-11-11, 2026-11-12 | 4.7.487 | ours/102108_Mizik 1, ours/133225_Aegoth 7 |
 | Shikudo attacker (unnamed) | printed | 1 | 2.46 | 2.46 | 2.46 | 2.46 | 2.46 | no | 2026-10-11 | - | attacker 1 |
 | Shikudo attacker (unnamed) | line | 1 | 2.12 | 2.12 | 2.12 | 2.12 | 2.12 | no | 2026-10-11 | - | attacker 1 |
 
@@ -173,6 +180,7 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Ours, recorder (Infernal) | line | 3 | 4.38 | 4.39 | 4.45 | 4.46 | 4.46 | no | 2026-10-27 | 4.7.450 | ours/135412_Tabethys 3 |
 | Ours, recorder (Magi) | line | 13 | 4.35 | 4.38 | 4.42 | 4.50 | 4.50 | yes | 2026-12-02 | 4.7.554 | ours/104923_Harkon 9, ours/105932_Aegoth 4 |
 | Ours, recorder (Monk) | line | 19 | 1.94 | 4.33 | 4.41 | 4.45 | 4.50 | yes | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/081009_Froedine 4, ours/081532_Tabethys 3, ours/102138_Tabethys 2, ours/102828_Harkon 1, ours/112717_Tabethys 9 |
+| Ours, recorder (Serpent) | line | 12 | 4.36 | 4.36 | 4.47 | 4.57 | 4.58 | no | 2026-11-11, 2026-11-12 | 4.7.478, 4.7.487 | ours/101431_Mizik 5, ours/102108_Mizik 3, ours/133225_Aegoth 4 |
 | Shikudo attacker (unnamed) | printed | 14 | 4.32 | 4.33 | 4.40 | 4.52 | 4.91 | yes | 2026-10-11 | - | attacker 14 |
 | Shikudo attacker (unnamed) | line | 14 | 0.72 | 1.82 | 4.42 | 4.50 | 4.79 | no | 2026-10-11 | - | attacker 14 |
 
@@ -192,6 +200,7 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Ours, client log | line | 2 | 5.83 | 5.83 | 5.86 | 5.89 | 5.90 | no | 2026-11-20 | - | mnemosyne-nightmare-death 2 |
 | Ours, recorder (Magi) | line | 6 | 5.87 | 5.88 | 5.92 | 5.96 | 5.97 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 3, ours/105932_Aegoth 3 |
 | Ours, recorder (Monk) | line | 11 | 5.84 | 5.84 | 5.94 | 5.98 | 6.05 | yes | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/081009_Froedine 3, ours/081532_Tabethys 1, ours/102138_Tabethys 1, ours/102828_Harkon 1, ours/112717_Tabethys 5 |
+| Ours, recorder (Serpent) | line | 4 | 5.82 | 5.85 | 5.92 | 5.98 | 6.00 | no | 2026-11-11, 2026-11-12 | 4.7.478, 4.7.487 | ours/101431_Mizik 1, ours/102108_Mizik 1, ours/133225_Aegoth 2 |
 | Shikudo attacker (unnamed) | line | 3 | 5.88 | 5.89 | 5.93 | 5.95 | 5.96 | no | 2026-10-11 | - | attacker 3 |
 
 ### Tree
@@ -212,6 +221,7 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Ours, recorder (Infernal) | line | 1 | 13.91 | 13.91 | 13.91 | 13.91 | 13.91 | no | 2026-10-27 | 4.7.450 | ours/135412_Tabethys 1 |
 | Ours, recorder (Magi) | line | 5 | 13.97 | 13.98 | 14.00 | 14.09 | 14.10 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 4, ours/105932_Aegoth 1 |
 | Ours, recorder (Monk) | line | 5 | 13.90 | 13.91 | 13.96 | 14.01 | 14.01 | no | 2026-10-27, 2026-11-02, 2026-11-03 | 4.7.450, 4.7.470, 4.7.471 | ours/081009_Froedine 1, ours/112717_Tabethys 3, ours/122916_Antoninus 1 |
+| Ours, recorder (Serpent) | line | 4 | 13.93 | 13.94 | 13.96 | 14.01 | 14.03 | no | 2026-11-11, 2026-11-12 | 4.7.478, 4.7.487 | ours/101431_Mizik 1, ours/102108_Mizik 1, ours/133225_Aegoth 2 |
 | Shikudo attacker (unnamed) | printed | 3 | 13.90 | 13.91 | 13.97 | 13.97 | 13.97 | no | 2026-10-11 | - | attacker 3 |
 | Shikudo attacker (unnamed) | line | 3 | 13.78 | 13.81 | 13.92 | 13.97 | 13.98 | no | 2026-10-11 | - | attacker 3 |
 
@@ -253,10 +263,11 @@ Recovery lines with no printed value and no start row, so no sample: Eat 2, Immu
 | Elmer | line | 26 | 5.62 | 8.41 | 8.48 | 8.71 | 17.16 | no | 2026-11-01 | - | 2N1HTSWZ 16, 3ys7NuHA 3, Z5cyffxx 7 |
 | Mystor | line_1s | 39 | 7.00 | 8.00 | 9.00 | 9.00 | 10.00 | no | 2026-10-11 | - | FceAmb0o 8, t54WWU6b 17, vNTjvghY 14 |
 | Ours, recorder (Alchemist) | line | 4 | 0.03 | 2.53 | 8.45 | 9.34 | 9.70 | no | 2026-10-12 | 4.7.418 | ours/201153_Tabethys 4 |
-| Ours, recorder (Infernal) | line | 34 | 8.40 | 8.44 | 8.50 | 8.57 | 36.99 | yes | 2026-10-27 | 4.7.450 | ours/135412_Tabethys 34 |
+| Ours, recorder (Infernal) | line | 38 | 4.53 | 8.43 | 8.49 | 8.56 | 36.99 | yes | 2026-10-27, 2026-11-06 | 4.7.450, 4.7.478 | ours/120238_Aegoth 4, ours/135412_Tabethys 34 |
 | Ours, recorder (Magi) | line | 68 | 5.25 | 8.44 | 8.49 | 17.55 | 36.85 | no | 2026-12-02 | 4.7.554 | ours/104923_Harkon 30, ours/105932_Aegoth 38 |
 | Ours, recorder (Monk) | line | 313 | 0.05 | 8.42 | 8.49 | 8.57 | 250.25 | yes | 2026-10-27, 2026-11-03 | 4.7.450, 4.7.471 | ours/080944_Lauryyn 15, ours/081009_Froedine 48, ours/081532_Tabethys 121, ours/102138_Tabethys 42, ours/102828_Harkon 58, ours/112717_Tabethys 29 |
 | Ours, recorder (Runewarden) | line | 1 | 8.50 | 8.50 | 8.50 | 8.50 | 8.50 | no | 2026-10-28 | 4.7.462 | ours/073547_Tabethys 1 |
+| Ours, recorder (Serpent) | line | 213 | 0.80 | 8.41 | 8.50 | 17.92 | 307.99 | no | 2026-11-11, 2026-11-12, 2026-11-23, 2026-11-25 | 4.7.478, 4.7.487, 4.7.510, 4.7.524 | ours/083421_Xylarys 22, ours/094536_Ficus 21, ours/095448_Akri 8, ours/101216_Ysindrolir 26, ours/101431_Mizik 55, ours/102108_Mizik 46, ours/133225_Aegoth 35 |
 
 ### Dagaz rune tick
 
@@ -271,15 +282,15 @@ A sample counts as "with" when any prompt during that clock shows the affliction
 | Modifier | Board | n | min | p10 | median | p90 | max | Logs |
 |---|---|---|---|---|---|---|---|---|
 | Shadowmadness on focus | with | 8 | 2.40 | 4.08 | 4.93 | 4.99 | 4.99 | EveP2TVe 3, ours/102138_Tabethys 1, ours/112717_Tabethys 4 |
-| Shadowmadness on focus | without | 162 | 2.04 | 2.33 | 2.43 | 2.51 | 2.79 | all other samples |
+| Shadowmadness on focus | without | 172 | 2.04 | 2.33 | 2.43 | 2.52 | 2.90 | all other samples |
 | Skull fractures on sip | with | 7 | 4.43 | 4.45 | 5.80 | 5.85 | 5.85 | CxxKSMq 5, JDvzR7j7 2 |
-| Skull fractures on sip | without | 423 | 1.94 | 4.31 | 4.40 | 4.50 | 4.91 | all other samples |
+| Skull fractures on sip | without | 435 | 1.94 | 4.31 | 4.40 | 4.50 | 4.91 | all other samples |
 
 ## Stated against observed
 
 **Own costs** are the game's own `Balance used` and `Equilibrium used` lines (Mystor's `[Bal Spent]` is the same line renamed). The ratio is the printed median over the stated value. The stated value is the game's own record (`kb/classes/abadmin.json`, ABADMIN SHOW) where it states one number on one balance, else `kb/classes/abilities.json` (the wiki); the Field column names which, and gives the wiki's value where the two differ. Both are BASE costs. Our rows carry the Aldar Diadem, so our equilibrium ratio is about 0.85, and about 0.72 in Rain (`balance-and-queueing.md`, "Our speed factors"); another logger's artefacts are not known. A packet with two candidate abilities on one channel is left out: none.
 
-358 of 1433 printed cost rows match a curated ability. The rest, including the Shikudo kick combos, are not in this table.
+584 of 1779 printed cost rows match a curated ability. The rest, including the Shikudo kick combos, are not in this table.
 
 | Ability | Channel | Stated | Field | Logger | n | Printed | Median | Ratio | Filed | Logs |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -292,38 +303,44 @@ A sample counts as "with" when any prompt during that clock shows the affliction
 | Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Elmer | 17 | 2.89 x3, 3.4 x14 | 3.40 | 0.85 | 2026-11-01 | 2N1HTSWZ 2, 3ys7NuHA 3, Z5cyffxx 7, g-lD00-h 5 |
 | Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Nikita | 12 | 3.4 x12 | 3.40 | 0.85 | 2026-11-01 | X8pRorzR 10, kAQnlFAW 2 |
 | Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Ours, client log | 1 | 2.29 x1 | 2.29 | 0.57 | 2026-11-20 | mnemosyne-nightmare-death 1 |
+| Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Ours, recorder (Infernal) | 1 | 3.4 x1 | 3.40 | 0.85 | 2026-11-06 | ours/120238_Aegoth 1 |
 | Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Ours, recorder (Magi) | 2 | 3.12 x2 | 3.12 | 0.78 | 2026-12-02 | ours/104923_Harkon 1, ours/105932_Aegoth 1 |
 | Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Ours, recorder (Monk) | 3 | 2.89 x2, 3.4 x1 | 2.89 | 0.72 | 2026-11-02, 2026-11-03 | ours/081009_Froedine 1, ours/102828_Harkon 1, ours/122916_Antoninus 1 |
+| Shield tattoo | equilibrium | 4.00 | Tattoos/Shield: 4.00 seconds of equilibrium (ABADMIN 1476) | Ours, recorder (Serpent) | 1 | 3.4 x1 | 3.40 | 0.85 | 2026-11-11 | ours/102108_Mizik 1 |
 | Pommelstrike | balance | 1.50 | TwoArts/Pommelstrike: 1.50 seconds of balance (ABADMIN 243) | Blademaster (unnamed) | 6 | 1.1 x6 | 1.10 | 0.73 | 2026-11-01 | KtdftABt 6 |
 | Homunculus attack | equilibrium | 3.00 | Physiology/Arms: 3.00 seconds of equilibrium (ABADMIN 29) | Elmer | 4 | 2.55 x4 | 2.55 | 0.85 | 2026-11-01 | Z5cyffxx 4 |
 | Engage | equilibrium | 2.50 | Discipline/Engage: 2.50 seconds of equilibrium (ABADMIN 556) | Claes | 29 | 2 x29 | 2.00 | 0.80 | 2026-10-11, 2026-11-01 | 4c_SeyaA 6, CxxKSMq 1, J7Xnr_Jg 1, Vr.NkCGD 1, WKuEakBZ 2, WO7tC3kL 7, azbErKcK 5, claes/LcJC-rJ5 1, defender 4, s98kPGv6 1 |
+| Engage | equilibrium | 2.50 | Discipline/Engage: 2.50 seconds of equilibrium (ABADMIN 556) | Ours, recorder (Infernal) | 3 | 1.7 x3 | 1.70 | 0.68 | 2026-11-06 | ours/120238_Aegoth 3 |
 | Concentrate | equilibrium | - | no row in abilities.json | Claes | 6 | 2 x6 | 2.00 | - | 2026-11-01 | azbErKcK 6 |
 | Concentrate | equilibrium | - | no row in abilities.json | Earth Lord (unnamed) | 3 | 1.7 x3 | 1.70 | - | 2026-11-01 | OwkA-G99 3 |
 | Concentrate | equilibrium | - | no row in abilities.json | Elmer | 9 | 1.44 x1, 1.7 x8 | 1.70 | - | 2026-11-01 | 3ys7NuHA 6, Z5cyffxx 1, g-lD00-h 2 |
+| Concentrate | equilibrium | - | no row in abilities.json | Ours, recorder (Serpent) | 1 | 1.7 x1 | 1.70 | - | 2026-11-12 | ours/133225_Aegoth 1 |
 | Curseward | equilibrium | 4.50 | Survival/Curseward: 4.50 seconds of equilibrium (ABADMIN 1405) | Claes | 6 | 4 x6 | 4.00 | 0.89 | 2026-11-01 | WO7tC3kL 5, claes/LcJC-rJ5 1 |
 | Colossal fist | balance | - | no row in abilities.json | Earth Lord (unnamed) | 53 | 2.9 x53 | 2.90 | - | 2026-11-01 | JDvzR7j7 25, OwkA-G99 23, uW_VbgR 5 |
-| DSTAB | balance | 2.80 | Subterfuge/Doublestab: 2.80 seconds of balance (ABADMIN 1235) | Ours, recorder (Serpent) | 24 | 1.8 x24 | 1.80 | 0.64 | 2026-11-07 | ours/164635_Saibel 24 |
-| BITE | balance | 1.90 | Venom/Bite: 1.90 seconds of balance (ABADMIN 1275; the wiki: 4.00 seconds of balance) | Ours, recorder (Serpent) | 13 | 1.7 x13 | 1.70 | 0.90 | 2026-11-07 | ours/164635_Saibel 13 |
-| IMPULSE | equilibrium | 1.70 | Hypnosis/Impulse: 1.70 seconds of equilibrium (ABADMIN 3251) | Ours, recorder (Serpent) | 13 | 1.44 x13 | 1.44 | 0.85 | 2026-11-07 | ours/164635_Saibel 13 |
-| FLAY | balance | 2.00 | Subterfuge/Flay: 2.00 seconds of balance (ABADMIN 1213) | Ours, recorder (Serpent) | 1 | 1.7 x1 | 1.70 | 0.85 | 2026-11-07 | ours/164635_Saibel 1 |
-| PINSHOT | balance | 3.00 | Subterfuge/Pinshot: 3.00 seconds of balance (ABADMIN 1248) | Ours, recorder (Serpent) | 1 | 1.8 x1 | 1.80 | 0.60 | 2026-11-07 | ours/164635_Saibel 1 |
+| DSTAB | balance | 2.80 | Subterfuge/Doublestab: 2.80 seconds of balance (ABADMIN 1235) | Ours, recorder (Serpent) | 117 | 1.8 x117 | 1.80 | 0.64 | 2026-11-07, 2026-11-11, 2026-11-12, 2026-11-23, 2026-11-25 | ours/083421_Xylarys 18, ours/094536_Ficus 9, ours/095448_Akri 7, ours/101216_Ysindrolir 3, ours/101431_Mizik 11, ours/102100_Vrox 1, ours/102108_Mizik 13, ours/133225_Aegoth 31, ours/164635_Saibel 24 |
+| BITE | balance | 1.90 | Venom/Bite: 1.90 seconds of balance (ABADMIN 1275; the wiki: 4.00 seconds of balance) | Ours, recorder (Serpent) | 54 | 1.7 x54 | 1.70 | 0.90 | 2026-11-07, 2026-11-11, 2026-11-12, 2026-11-23, 2026-11-25 | ours/083421_Xylarys 6, ours/094536_Ficus 3, ours/095448_Akri 4, ours/101216_Ysindrolir 5, ours/101431_Mizik 4, ours/102100_Vrox 1, ours/102108_Mizik 4, ours/133225_Aegoth 14, ours/164635_Saibel 13 |
+| IMPULSE | equilibrium | 1.70 | Hypnosis/Impulse: 1.70 seconds of equilibrium (ABADMIN 3251) | Ours, recorder (Serpent) | 43 | 1.44 x43 | 1.44 | 0.85 | 2026-11-07, 2026-11-11, 2026-11-12, 2026-11-23, 2026-11-25 | ours/083421_Xylarys 5, ours/094536_Ficus 3, ours/095448_Akri 3, ours/101216_Ysindrolir 2, ours/101431_Mizik 3, ours/102108_Mizik 3, ours/133225_Aegoth 11, ours/164635_Saibel 13 |
+| FLAY | balance | 2.00 | Subterfuge/Flay: 2.00 seconds of balance (ABADMIN 1213) | Ours, recorder (Serpent) | 26 | 1.7 x26 | 1.70 | 0.85 | 2026-11-07, 2026-11-11, 2026-11-12, 2026-11-23, 2026-11-25 | ours/083421_Xylarys 2, ours/094536_Ficus 1, ours/095448_Akri 1, ours/101216_Ysindrolir 2, ours/101431_Mizik 11, ours/102108_Mizik 6, ours/133225_Aegoth 2, ours/164635_Saibel 1 |
+| PINSHOT | balance | 3.00 | Subterfuge/Pinshot: 3.00 seconds of balance (ABADMIN 1248) | Ours, recorder (Serpent) | 32 | 1.8 x1, 2.8 x31 | 2.80 | 0.93 | 2026-11-07, 2026-11-11, 2026-11-12 | ours/101216_Ysindrolir 2, ours/101431_Mizik 11, ours/102108_Mizik 11, ours/133225_Aegoth 7, ours/164635_Saibel 1 |
 
 **Opponents** are a gap to the same person's next attack. It is never a cost: a clock gives the earliest action, not when. **p10 is not a floor.** By definition about 10% of gaps come sooner, and min is a real gap and not a straggler: the prompts on both sides of `azbErKcK` rows 315 and 350 put that DSTAB gap at 1.539-1.557 s. Gaps under 0.3 s are one packet's bundle, so the next attack is the first past that. Gaps of 10 s or more are the attacker roaming. Only stamps of 0.01 s or better count.
 
 | Ability | Stated | Field | Person | n | min | p10 | median | p90 | max | Within 0.25 of median | Median / stated | Dropped, or logs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| DSTAB | 2.80 | Subterfuge/Doublestab: 2.80 seconds of balance (ABADMIN 1235) | all | 195 | 1.54 | 1.73 | 1.83 | 3.10 | 9.63 | 77% | 0.65 | 10 s or more 6, no next attack 3 |
+| DSTAB | 2.80 | Subterfuge/Doublestab: 2.80 seconds of balance (ABADMIN 1235) | all | 202 | 1.54 | 1.73 | 1.83 | 3.10 | 9.63 | 78% | 0.65 | 10 s or more 6, no next attack 6 |
 | DSTAB | 2.80 |  | Archaeon | 82 | 1.70 | 1.74 | 1.82 | 3.02 | 9.63 | - | - | X8pRorzR 82 |
 | DSTAB | 2.80 |  | Kalys | 23 | 1.60 | 1.74 | 1.91 | 3.64 | 7.09 | - | - | g-lD00-h 23 |
+| DSTAB | 2.80 |  | Mizik | 7 | 1.78 | 1.78 | 1.80 | 2.36 | 3.11 | - | - | ours/101431_Mizik 2, ours/102108_Mizik 4, ours/133225_Aegoth 1 |
 | DSTAB | 2.80 |  | Seurimas | 47 | 1.62 | 1.75 | 1.84 | 3.29 | 5.98 | - | - | Z5cyffxx 47 |
 | DSTAB | 2.80 |  | Thato | 43 | 1.54 | 1.70 | 1.80 | 3.06 | 3.71 | - | - | azbErKcK 43 |
 | BITE | 1.90 | Venom/Bite: 1.90 seconds of balance (ABADMIN 1275; the wiki: 4.00 seconds of balance) | all | 21 | 1.54 | 1.58 | 1.69 | 1.79 | 3.41 | 90% | 0.89 | no next attack 1 |
 | BITE | 1.90 |  | Archaeon | 7 | 1.65 | 1.67 | 1.71 | 2.94 | 3.41 | - | - | X8pRorzR 7 |
 | BITE | 1.90 |  | Seurimas | 7 | 1.54 | 1.57 | 1.65 | 1.71 | 1.73 | - | - | Z5cyffxx 7 |
 | BITE | 1.90 |  | Thato | 7 | 1.58 | 1.58 | 1.71 | 1.75 | 1.76 | - | - | azbErKcK 7 |
-| FLAY | 2.00 | Subterfuge/Flay: 2.00 seconds of balance (ABADMIN 1213) | all | 64 | 1.48 | 1.53 | 1.64 | 2.50 | 4.95 | 81% | 0.82 | 10 s or more 1 |
+| FLAY | 2.00 | Subterfuge/Flay: 2.00 seconds of balance (ABADMIN 1213) | all | 67 | 1.48 | 1.53 | 1.65 | 2.53 | 4.98 | 81% | 0.82 | 10 s or more 1 |
 | FLAY | 2.00 |  | Archaeon | 21 | 1.48 | 1.53 | 1.65 | 2.44 | 2.57 | - | - | X8pRorzR 21 |
 | FLAY | 2.00 |  | Kalys | 9 | 1.48 | 1.49 | 1.63 | 1.83 | 2.10 | - | - | g-lD00-h 9 |
+| FLAY | 2.00 |  | Mizik | 3 | 1.68 | 1.69 | 1.73 | 4.33 | 4.98 | - | - | ours/102108_Mizik 2, ours/133225_Aegoth 1 |
 | FLAY | 2.00 |  | Seurimas | 6 | 1.50 | 1.51 | 1.55 | 1.60 | 1.62 | - | - | Z5cyffxx 6 |
 | FLAY | 2.00 |  | Thato | 28 | 1.52 | 1.57 | 1.69 | 2.69 | 4.95 | - | - | azbErKcK 28 |
 | Stare | 1.90 | Evileye/Asthma: 1.90 seconds of balance (ABADMIN 94) | all | 143 | 0.46 | 1.87 | 2.04 | 3.07 | 6.54 | 64% | 1.07 | 10 s or more 4, no next attack 2 |
@@ -410,7 +427,7 @@ A sample counts as "with" when any prompt during that clock shows the affliction
 | elmer | 4 | 3036 | 677 | 0 | 0 |
 | mystor | 6 | 4836 | 5 | 0 | 0 |
 | nikita | 3 | 2077 | 542 | 8 | 0 |
-| ours | 14 | 19908 | 0 | 0 | 0 |
+| ours | 23 | 30409 | 0 | 0 | 0 |
 | sentinel | 6 | 7030 | 49 | 0 | 0 |
 
 A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKnyyy` has prompts with no time in them, so it is skipped.
@@ -464,6 +481,15 @@ A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKn
 | ours/081532_Tabethys | 2026-11-03_081532_Tabethys.log | ours | Ours, recorder (Monk) | 2026-11-03 | 4.7.471 | 3099 | 0 | 0 |  |
 | ours/102138_Tabethys | 2026-11-03_102138_Tabethys.log | ours | Ours, recorder (Monk) | 2026-11-03 | 4.7.471 | 2051 | 0 | 0 |  |
 | ours/102828_Harkon | 2026-11-03_102828_Harkon.log | ours | Ours, recorder (Monk) | 2026-11-03 | 4.7.471 | 1874 | 0 | 0 |  |
+| ours/120238_Aegoth | 2026-11-06_120238_Aegoth.log | ours | Ours, recorder (Infernal) | 2026-11-06 | 4.7.478 | 672 | 0 | 0 |  |
 | ours/164635_Saibel | 2026-11-07_164635_Saibel.log | ours | Ours, recorder (Serpent) | 2026-11-07 | 4.7.478 | 486 | 0 | 0 |  |
+| ours/101216_Ysindrolir | 2026-11-11_101216_Ysindrolir.log | ours | Ours, recorder (Serpent) | 2026-11-11 | 4.7.478 | 844 | 0 | 0 |  |
+| ours/101431_Mizik | 2026-11-11_101431_Mizik.log | ours | Ours, recorder (Serpent) | 2026-11-11 | 4.7.478 | 2765 | 0 | 0 |  |
+| ours/102100_Vrox | 2026-11-11_102100_Vrox.log | ours | Ours, recorder (Serpent) | 2026-11-11 | 4.7.487 | 64 | 0 | 0 |  |
+| ours/102108_Mizik | 2026-11-11_102108_Mizik.log | ours | Ours, recorder (Serpent) | 2026-11-11 | 4.7.487 | 2481 | 0 | 0 |  |
+| ours/133225_Aegoth | 2026-11-12_133225_Aegoth.log | ours | Ours, recorder (Serpent) | 2026-11-12 | 4.7.487 | 1816 | 0 | 0 |  |
+| ours/083421_Xylarys | 2026-11-23_083421_Xylarys.log | ours | Ours, recorder (Serpent) | 2026-11-23 | 4.7.510 | 869 | 0 | 0 |  |
+| ours/094536_Ficus | 2026-11-25_094536_Ficus.log | ours | Ours, recorder (Serpent) | 2026-11-25 | 4.7.524 | 611 | 0 | 0 |  |
+| ours/095448_Akri | 2026-11-25_095448_Akri.log | ours | Ours, recorder (Serpent) | 2026-11-25 | 4.7.524 | 379 | 0 | 0 |  |
 | ours/104923_Harkon | 2026-12-02_104923_Harkon.log | ours | Ours, recorder (Magi) | 2026-12-02 | 4.7.554 | 1209 | 0 | 0 |  |
 | ours/105932_Aegoth | 2026-12-02_105932_Aegoth.log | ours | Ours, recorder (Magi) | 2026-12-02 | 4.7.554 | 1075 | 0 | 0 |  |

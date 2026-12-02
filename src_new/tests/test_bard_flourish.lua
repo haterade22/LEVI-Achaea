@@ -193,10 +193,99 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
     ataxia.bardStuff.footworkFlourish = (opts.on ~= false)
     bardtempostance = opts.stance
     mnemShadowTempo = opts.shadow or false
+    ataxia.bardStuff.backBonus = opts.back and { sum = opts.back * 20, n = 20 } or nil
   end
 
-  it("fires on Vivace from the front with no boon at all, and again at the next front", function()
+  -- The game's numbers (ABADMIN 3159): Vivace is 1, 6, 3, so a flourish pays only from a back bonus of 56% on.
+  it("the cycle numbers are the ones of the game's record", function()
+    local f = assert(io.open("kb/raw/abadmin/bladedance_tempo_3159.txt"))
+    local text = f:read("*a")
+    f:close()
+    local n = 0
+    for name, a, b, c in text:gmatch("(%a+): (%d), (%d), (%d)%.") do
+      if name ~= "tempo" then -- the row "No tempo: 5, 2, 1."
+        n = n + 1
+        a, b, c = tonumber(a), tonumber(b), tonumber(c)
+        local alone, flourish = ataxiaBasher_bardDanceRates(name, 0.5)
+        expect(math.abs(alone - (1 + 0.5 * c / (a + b + c))) < 1e-9).toBeTrue()
+        expect(math.abs(flourish - c * 1.5 / (c + 1)) < 1e-9).toBeTrue()
+      end
+    end
+    expect(n).toBe(4)
+    expect(ataxiaBasher_bardDanceRates("none", 1)).toBeNil()
+  end)
+
+  it("on Vivace it waits for a measured bonus or Shadow Tempo: at the guess of 50% it does not pay", function()
     fw({ stance = "Vivace" })
+    expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
+    fw({ stance = "Vivace", back = 0.55 })
+    expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
+    fw({ stance = "Vivace", back = 0.57 })
+    expect(has(ataxiaBasher_bardBashing(), "blade flourish 7")).toBeTrue()
+    ataxia.bardStuff.backBonus.n = 19 -- one pair short: the guess again
+    expect(ataxiaBasher_bardFootworkFlourishPays()).toBeFalse()
+  end)
+
+  it("measures the bonus from the game's damage rows, against the same denizen", function()
+    local saved = { ataxia_isClass, target }
+    ataxia_isClass = function(c) return c == "bard" end
+    fw({ stance = "Vivace" })
+    ataxiaTemp.bardBase, ataxiaTemp.bardPosAt = nil, nil
+    target = 7
+    local function hit(pos, amount, crit, dtype, dt)
+      if bardtempo ~= pos then bardtempo, ataxiaTemp.bardPosAt = pos, clock end
+      clock = clock + (dt or 2)
+      ataxiaBasher_bardBackHit(tostring(amount), dtype or "psychic", crit)
+    end
+    local m = function() return ataxia.bardStuff.backBonus end
+    hit("back", 1600)                    -- no front hit on this one yet
+    expect(m()).toBeNil()
+    hit("front", 1000)
+    hit("side", 1100)
+    hit("side", 9000, true)              -- a critical hit
+    hit("side", 300, false, "cutting")   -- another attack: it starts its own base
+    hit("side", 1000)
+    hit("side", 9000, true)              -- and one inside the base that counts
+    hit("side", 1100)
+    hit("back", 3000, false, nil, 0.1)   -- in the same moment as the move: not clear which side it was
+    expect(m()).toBeNil()
+    hit("back", 1680)
+    hit("back", 1680)
+    expect(m().n).toBe(2)
+    expect(math.abs(m().sum - 1.2) < 1e-6).toBeTrue()
+    hit("back", 99999)                   -- not a swing of the same kind
+    expect(m().n).toBe(2)
+    target = 8
+    hit("back", 1680)                    -- a new denizen has its own base
+    expect(m().n).toBe(2)
+    target = 7
+    mnemShadowTempo = true
+    hit("front", 1000)
+    hit("back", 2000)
+    expect(m().n).toBe(2)
+    mnemShadowTempo = false
+    ataxia_isClass = function() return false end
+    hit("front", 1000)
+    hit("back", 2000)
+    expect(m().n).toBe(2)
+    ataxia_isClass, target = saved[1], saved[2]
+  end)
+
+  it("old hits fade, so a new weapon or level shows", function()
+    local saved = { ataxia_isClass, target }
+    ataxia_isClass, target = function() return true end, 7
+    fw({ stance = "Vivace" })
+    ataxia.bardStuff.backBonus = { sum = 100, n = 200 }
+    ataxiaTemp.bardBase = { id = 7, dtype = "psychic", sum = 1000, n = 1 }
+    bardtempo, ataxiaTemp.bardPosAt = "back", nil
+    ataxiaBasher_bardBackHit(2000, "psychic", false)
+    expect(ataxia.bardStuff.backBonus.n).toBe(101)
+    expect(ataxia.bardStuff.backBonus.sum).toBe(51)
+    ataxia_isClass, target = saved[1], saved[2]
+  end)
+
+  it("fires on Vivace from the front with no boon at all, and again at the next front", function()
+    fw({ shadow = true, stance = "Vivace" })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish 7")).toBeTrue()
     clock = clock + 5 -- replay hold over; the boon's 15s would still be running
     bardtempo = "back"                                  -- landed at the back
@@ -210,7 +299,7 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
   -- "front" never changed and the policy flourished on every balance. The trigger is fixed; this
   -- pins the latch that makes such a fault cost ONE balance instead of every balance.
   it("flourishes ONCE per visit to the front, even if the position never appears to change", function()
-    fw({ stance = "Vivace" })
+    fw({ shadow = true, stance = "Vivace" })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish 7")).toBeTrue()
     clock = clock + 5 -- replay over; bardtempo still reads "front"
     expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
@@ -223,7 +312,7 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
   end)
 
   it("has no 15s clock of its own -- the dance is the clock", function()
-    fw({ stance = "Vivace" })
+    fw({ shadow = true, stance = "Vivace" })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish 7")).toBeTrue()
     clock = clock + 5
     bardtempo = "back"; ataxiaBasher_bardBashing() -- left the front (a real visit ends)...
@@ -232,11 +321,11 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
   end)
 
   it("only from the front -- at the side or the back it is the boon's business", function()
-    fw({ stance = "Vivace", pos = "side" })
+    fw({ shadow = true, stance = "Vivace", pos = "side" })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
-    fw({ stance = "Vivace", pos = "back" })
+    fw({ shadow = true, stance = "Vivace", pos = "back" })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
-    fw({ stance = "Vivace", pos = false }) -- position unreadable: the policy needs the front
+    fw({ shadow = true, stance = "Vivace", pos = false }) -- position unreadable: the policy needs the front
     expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
   end)
 
@@ -260,7 +349,7 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
   end)
 
   it("is switchable off, and off means off", function()
-    fw({ stance = "Vivace", on = false })
+    fw({ shadow = true, stance = "Vivace", on = false })
     expect(has(ataxiaBasher_bardBashing(), "blade flourish")).toBeFalse()
     expect(ataxiaBasher_bardFootworkFlourishPays()).toBeFalse()
     ataxia.bardStuff.footworkFlourish = true
@@ -279,7 +368,7 @@ describe("footwork flourish -- flourish at every return to front, boon or no boo
   end)
 
   it("leaves the boon path exactly as it was when the policy is off", function()
-    fw({ stance = "Vivace", on = false })
+    fw({ shadow = true, stance = "Vivace", on = false })
     mnemDeadlyFlourish = true
     expect(has(ataxiaBasher_bardBashing(), "blade flourish 7")).toBeTrue()
     clock = clock + 6

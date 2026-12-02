@@ -67,7 +67,7 @@ if ataxiaTables and ataxiaTables.limbData then
 end
 
 
-lpreapply()
+if ataxia_preRestore then ataxia_preRestore() end
 
 if ataxiaBasher.enabled then
 profile = ataxia.settings.defences.current

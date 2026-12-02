@@ -720,6 +720,13 @@ dangerous_abilities:
   - combinations: "Fast limb damage accumulation (COMBO kick + punches/staff)"
   - kai_abilities: "Self-healing, and Kai Surge to dismount you"
 
+our_reaction: |  # Algedonic.AntiShikudo (algedonic_defense_1.0/003_Kill_Alarms), v4.7.562. Not yet seen in a fight
+  DISPATCH needs prone, a damaged head and a crushed throat. In two recorded kills all three were true for about 2.6 s, and the
+  head takes 4 s of restoration, so the two ways out are the throat (mending, 1 s) and the tree.
+  Crushed throat with a damaged head: `curing prioaff crushedthroat`. Prone as well: `touch tree` at once when we can, and a red box.
+  Standing, it gives way to two of asthma, slickness and anorexia; prone it does not. The developer keeps the throat on the tree and on
+  the class cures on purpose: without them nobody would survive it (classlead #43).
+
 avoid:
   - "Letting all limbs (or legs+head) reach break threshold"
   - "Being proned by Sweep with legs broken"
@@ -1879,7 +1886,7 @@ them, and they need different answers:
 
 1. **SSC eating a herb to CURE them off** -- to *undeafen* us. Prevented by the AFFLICTION priority
    `26`, which means "ignored": `curing priority deafness 26` / `curing priority blindness 26`.
-   Already set for every class in `ataxia/001_Default_Curing_Prios.lua:502-504`, and correct there
+   Already set for every class in `ataxia/001_Default_Curing_Prios.lua:505-507`, and correct there
    -- the whole tree treats these two as kept defences (`004_Aff_gains_losses.lua` ignore lists,
    `mnemosyne/009` `AFF_IGNORE`). **Nothing to change; do not "fix" it per class.**
 2. **SSC eating a herb to put the defence back UP** after a mob or venom strips it. This is what

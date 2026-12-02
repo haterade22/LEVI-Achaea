@@ -32,6 +32,8 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
+- pattern: ^The thorny vines of the Viridian (\w+) lash out and rip into your
+  type: 1
 - pattern: ^(\w+) gestures and thorny vines erupt from the ground
   type: 1
 - pattern: ^(\w+) calls upon the power of the weather

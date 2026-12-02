@@ -179,7 +179,9 @@ function ataxia_bashCuringPrios()
     ["lovers"] = 25,          -- (14)
     ["shadowmadness"] = 25,   -- (6)
     ["retribution"] = 25,     -- (6)
-    ["horror"] = 25,          -- (9) One entry parks every stack now -- it IS the base.
+    ["horror"] = 25,          -- (9) The base: stacks 1 to 3.
+    ["horror4"] = 25,         -- (6) No denizen has CATASTROPHE.
+    ["horror5"] = 25,         -- (5)
     ["temperedmelancholic"] = 25, -- (14)
     ["temperedcholeric"] = 25,    -- (14)
     ["temperedsanguine"] = 25,    -- (14)

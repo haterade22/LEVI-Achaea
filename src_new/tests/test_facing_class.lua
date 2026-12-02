@@ -48,6 +48,7 @@ local function fresh()
   dofile(LEVI .. "ataxia/ataxia/007_Pariah_things.lua")
   dofile(LEVI .. "levi_scripts/class_detect/001_Class_Detect_Engine.lua")
   dofile(LEVI .. "levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua")
+  dofile(LEVI .. "levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua")
   dofile(LEVI .. "ataxia/can(x)/003_Lock_breakers.lua")
   dofile(LEVI .. "ataxia/ataxia/003_Queueing_Related.lua")
   ataxia_switchCuringsetSend = function(name) send("curingset switch " .. name, false) end
@@ -255,9 +256,9 @@ describe("the anti-class defences", function()
   it("reach the Unnamable handler under the class name the game uses", function()
     fresh()
     hit("Agathon", "Unnamable")
-    ataxia.afflictions = { damagedhead = true, horror = 5 }
+    ataxia.afflictions = { damagedhead = true, damagedleftarm = true, horror = 5 }
     Algedonic.Prioritize()
-    expect(sent("curing prioaff horror5")).toBeTrue()
+    expect(sent("curing prioaff horror")).toBeTrue()
   end)
 
   it("run nothing with no attacker and no target", function()

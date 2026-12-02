@@ -7,6 +7,14 @@
 - Must be cured in correct order (priority-based)
 - Some afflictions hide or fake others (diagnosis required)
 - GMCP provides: `gmcp.Char.Afflictions.List`, `.Add`, `.Remove`
+- **A stack comes as `burning (1)`, `burning (2)`, also at one** (`crackedribs (1)`, `unweavingmind (1)`; 21 gains in our fight logs,
+  which record the raw name). A change is a Remove of the old level and an Add of the new one
+  (`kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`, rows 3804-3866). `ataxia_stackAff` (`ataxia/004`) is the one decoder; it also reads
+  `burning5`, the form of CURING PRIORITY. From v4.7.276 to v4.7.561 it read only that second form, so no count of ours
+  was ever set and every rule on a count was dead: crescendo, pressure, the humours, the unweavings, burning and pyre in the
+  Damnation alarm, horror. **So none of these rules has run in a real fight yet.**
+- **0 is a cured stack, and 0 is true in Lua.** Ask `affed("burning")`, not `ataxia.afflictions.burning`. A new target does not touch
+  our counts (`setafflictionstackslevi` fills in what is missing; it cleared them until v4.7.562).
 
 **TRUTHSEEKER makes the `?` markers phantoms (v4.7.257).** The boon (uncommon) reads "The God
 of Darkness allows your eyes to perceive the truth of all hidden afflictions that may befall
@@ -218,7 +226,7 @@ balance goes to it before paralysis, whatever the curingset says. That cost two 
   paralysis` when a yielding, eaten reaction holds the slot, and always with two or more attackers
   (`ataxiaDanger.groupFight`, 2 people in 6 s).
 - **What stays:** alone against one person, a handler that chose another cure over paralysis on purpose keeps it. Under
-  aeon nothing changes. A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have that affliction: it uses
+  aeon (the affliction) nothing changes. A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have that affliction: it uses
   another balance, and the set eats for paralysis by itself then.
 - **The stack counts** (`Algedonic.stackOf("kelp")`) read `Algedonic.whatcures` in `scripts/_groups.yaml`. That table must
   name every eaten cure with the game's own affliction name: until v4.7.559 it had "dminished", it kept horror under
@@ -231,12 +239,51 @@ balance goes to it before paralysis, whatever the curingset says. That cost two 
 - **With anorexia and one more lock affliction the handler is silent** (`heartbeatHolds()` in `algedonic_defense_1.0/001`): nothing can be eaten,
   and the heartbeat asks for anorexia. `test_classlead_fixes.lua` runs about 300 to 650 orders of two and three afflictions for each of Bard, Magi,
   Druid and Occultist through the game's event and the prompt, and no order lets the two change the slot for ever. Other classes have no such test.
+- **To give the slot back:** `ataxia_prioRelease(aff)` (v4.7.562) sends `curing prioaff none` when the danger that a reaction was for is
+  over and its affliction is still up. Without it the server goes on with that affliction first. It does nothing when the slot
+  is for another affliction, or when the player typed the order (`prioSlot.ours`).
+  For 0.5 s after it the game's late `Now prioritising` row for that affliction is not believed.
+- **A rule on a level** ("pressure at three") goes through `Algedonic.prioWhile(aff, on, yields)` (v4.7.562). On: one order while the level
+  lasts, and none under aeon, whose cure goes first. Off: the slot goes back while some of the affliction is left. Users: pressure 3,
+  crescendo 4, an unweaving at 2, the Alchemist's phlegmatic 6, horror, and the orders of the kill alarms. The Druid's fire goes back when our
+  health is more than 25 points above the kill line (it starts at 15), so that health at the margin does not turn it on and off.
+- **Aeon with free lungs owns the slot** (v4.7.562): whatever a handler or the heartbeat asks for, `ataxia_prioAff` orders aeon. With asthma the
+  choice of the heartbeat is the way to the elm, and `lostAff` orders aeon when the asthma goes. Until then the Depthswalker, Shaman, Pariah and Waterlord
+  handlers took the slot in the same event that gave it to aeon.
+- **Ask `Algedonic.aeonUp()`, not `ataxia.afflictions.aeon`.** A Magi's vibration of retardation slows us too, and `retardationOn()` puts the same flag up,
+  but no elm cures a room. `ataxiaTemp.aeonGiven` is the game's own event. In such a room every rule here goes on, paralysis first too.
+- **Rows that come late.** GMCP comes before the text, so `No longer prioritising X` can come after X is on us again. `ataxia_onPrioSlot` then keeps an
+  order that is on its way, or asks the handler again. An order that we sent in the last 3 s stays ours when its answer is late or the answers cross.
+- **Who else is in `_preLock` since v4.7.562:** Druid (a limb from three hurt limbs on, then the fire near INCINERATE), Unnamable (a mangled
+  limb, when CATASTROPHE is ready), Monk and Shikudo (the throat, when DISPATCH is ready), Psion (two unweavings at 2 or more: DECONSTRUCT
+  needs two at 3). `test_kill_alarms.lua` runs eight prompts for each and checks that the slot does not change.
+- **With two lock afflictions up the heartbeat owns the slot** (`Algedonic.lockGrows()`). A handler that sends its own choice on each event takes it,
+  and the heartbeat takes it back on the next prompt. It is false while the heartbeat is silent for a lock breaker and a herb still goes down (whispering
+  madness or slime with asthma): the handler speaks then. Bard, Air Lord, Alchemist, Psion, Serpent, Priest, Unnamable, Druid, Monk and Jester ask this.
+  A random search on 2026-12-02 (25,200 states, 21 classes, with and without events, a second attacker, a group) found no such change for
+  them or for Magi and Occultist. **Open:** it found it for Apostate, Depthswalker, Pariah, Sentinel and Shaman, on
+  each affliction event (asthma against impatience, weariness, timeloop, sandfever). That is older than this release and not corrected.
 - **One step from a finisher** a stack keeps the slot while we are paralysed: crescendo 4, unweavingmind 2, unweavingbody 2 (`prioNearFinisher`).
 - **The slot's state** is `ataxiaTemp.prioSlot`; trigger `curing_bals/012_Prioaff_Slot` corrects it from the game's rows.
-- **Senders outside that file:** `ataxia_preLockEscalate` (`can(x)/003`) uses the door. `ataxia/004` (aeon, darkshade, recklessness
+- **Senders outside that file:** `ataxia_preLockEscalate` (`can(x)/003`) uses the door. `ataxia/004` (darkshade, recklessness
   while bashing), `self_limb_tracking/004` (limbs), `curing/004` (confusion) and `dwb_runie/001` still send bare. The slot trigger sees them.
 - **The Magi's pre-lock bloodboil** waits for a ready tree tattoo for 2 s at most (`ataxia_needPreLockCure`): it costs 3.12 s of
   equilibrium (OURS), and the tree costs none. A complete lock breaks at once.
+
+**KILL ALARMS (v4.7.562), `algedonic_defense_1.0/003_Kill_Alarms.lua`.** One handler for each instant kill whose conditions are on us, from the
+game's own records (`kb/raw/abadmin/`). The kills and what stops them: `docs/kill-paths.md`, "From the game's records". The margins are in
+the class pages (`unnamable`, `druid`, `monk`, `jester`, `priest`, `serpent`), under "our_reaction". The parts that a new alarm can use:
+- `Algedonic.killBox(key, text, colour, every)`: one box for each key, at most once in `every` seconds.
+- `Algedonic.killShield()`: a shield against a kill that a shield blocks, once in 4 s. It refuses with a reason (paralysis, a binding, aeon, the
+  lock breaker goes first, the shield is up), and prone or off balance it goes through the basher's queue helper.
+- `Algedonic.classHere(class)`: a person of that class is on us, or is our target in this room.
+- `Algedonic.canTree()`, `Algedonic.vitalPct("hp", "maxhp")`.
+- `ataxia_silenceFilter(cmd)`: the send wrapper (`misc_scripts/031`) asks it for each command. It drops automatic speech while we stutter with
+  a Jester on us. `tell <our mount> ...`, PARTY JOIN and the like pass. It must never throw: every command of the package passes it.
+No fight with these kills is recorded, so nothing here has run in a real one.
+
+**The horror levels (v4.7.562).** horror 9, horror4 6, horror5 5 (`001_Default_Curing_Prios.lua`); 25 each in the bash set. It was flat, from the
+belief that horror does not get worse with each stack; EXTINCTION says that it does (record 3064).
 
 **A SIP ORDER FOR ONE FIGHT (v4.7.560).** `curing priority mana|health` is one setting on the server, and `ataxia.settings.priohealth` is the
 PLAYER's choice, which is saved. Never send the order from a reaction: call `Algedonic.sipMana(reason, true|false)`. It sends when the first

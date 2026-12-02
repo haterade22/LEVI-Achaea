@@ -88,22 +88,24 @@ describe("setStackAff()", function()
     -- Was pinned at 1: the old decoder read the SECOND-TO-LAST character, so this
     -- returned the tens digit. The suffix is the count, however many digits it has.
     ataxia.afflictions = {}
-    setStackAff("burning12")
+    setStackAff("burning (12)")
     expect(ataxia.afflictions.burning).toBe(12)
   end)
 
-  it("decodes a SINGLE-digit suffix -- the form Achaea actually sends", function()
-    -- The regression that mattered: "burning3" tests "g" under sub(-2,-2), so the whole
-    -- stack path was skipped and a boolean was stored under the suffixed key instead.
+  it("decodes the form that the game sends: `burning (1)`, `burning (2)`", function()
+    -- kb/raw/logs/ours/2026-12-02_105932_Aegoth.log, rows 3804 to 3866. These tests said `burning3` until v4.7.562, a
+    -- form that the game never sent, and passed while every stack of ours was stored as a boolean under "burning (3)".
     ataxia.afflictions = {}
-    setStackAff("burning3")
-    expect(ataxia.afflictions.burning).toBe(3)
-    expect(ataxia.afflictions.burning3).toBeNil()
+    setStackAff("burning (1)")
+    expect(ataxia.afflictions.burning).toBe(1)
+    setStackAff("burning (2)")
+    expect(ataxia.afflictions.burning).toBe(2)
+    expect(ataxia.afflictions["burning (2)"]).toBeNil()
   end)
 
   it("resets a stack aff to 0 when num=true", function()
     ataxia.afflictions.burning = 5
-    setStackAff("burning12", true)
+    setStackAff("burning (12)", true)
     expect(ataxia.afflictions.burning).toBe(0)
   end)
 
@@ -203,7 +205,7 @@ describe("gotAff() — basic state tracking", function()
 
   it("stores a numeric stack aff as a number", function()
     ataxia.afflictions = {}
-    gmcp.Char.Afflictions.Add = { name = "burning12" }
+    gmcp.Char.Afflictions.Add = { name = "burning (12)" }
     gotAff()
     expect(type(ataxia.afflictions.burning)).toBe("number")
   end)
@@ -212,7 +214,7 @@ describe("gotAff() — basic state tracking", function()
     -- checkDamnationThreat reads ataxia.afflictions.burning as a level; before this it
     -- was permanently 0 because the count lived under a suffixed boolean key.
     ataxia.afflictions = {}
-    gmcp.Char.Afflictions.Add = { name = "burning4" }
+    gmcp.Char.Afflictions.Add = { name = "burning (4)" }
     gotAff()
     expect(ataxia.afflictions.burning).toBe(4)
     expect(ataxia.afflictions.burning4).toBeNil()
@@ -223,7 +225,7 @@ describe("gotAff() — basic state tracking", function()
     -- tables, which list bare names only -- both were dead while we passed "burning4".
     mock.raised_events = {}
     ataxia.afflictions = {}
-    gmcp.Char.Afflictions.Add = { name = "burning4" }
+    gmcp.Char.Afflictions.Add = { name = "burning (4)" }
     gotAff()
     local found = false
     for _, e in ipairs(mock.raised_events) do
@@ -276,13 +278,20 @@ end)
 
 describe("ataxia_stackAff() — the base/count decoder", function()
   it("splits a suffixed name into base and count", function()
-    local base, n = ataxia_stackAff("burning5")
+    local base, n = ataxia_stackAff("burning (5)")
+    expect(base).toBe("burning")
+    expect(n).toBe(5)
+  end)
+
+  it("reads the other form too, the one of CURING PRIORITY and of our tables", function()
+    local form = "burning" .. 5
+    local base, n = ataxia_stackAff(form)
     expect(base).toBe("burning")
     expect(n).toBe(5)
   end)
 
   it("handles a multi-digit count", function()
-    local base, n = ataxia_stackAff("burning12")
+    local base, n = ataxia_stackAff("burning (12)")
     expect(base).toBe("burning")
     expect(n).toBe(12)
   end)
@@ -294,19 +303,19 @@ describe("ataxia_stackAff() — the base/count decoder", function()
   end)
 
   it("is case-insensitive", function()
-    expect(ataxia_stackAff("UnweavingMind3")).toBe("unweavingmind")
+    expect(ataxia_stackAff("UnweavingMind (3)")).toBe("unweavingmind")
   end)
 
   it("returns nil for an affliction that does not stack", function()
     expect(ataxia_stackAff("paralysis")).toBeNil()
-    expect(ataxia_stackAff("asthma4")).toBeNil()
+    expect(ataxia_stackAff("asthma (4)")).toBeNil()
   end)
 
   it("matches the base by EQUALITY, not substring", function()
     -- The old loop used aff:find(x) and kept the LAST match, so any future affliction
     -- whose name merely CONTAINED a stack name decoded as that stack aff.
     expect(ataxia_stackAff("burningaura")).toBeNil()
-    expect(ataxia_stackAff("prepressure2")).toBeNil()
+    expect(ataxia_stackAff("prepressure (2)")).toBeNil()
   end)
 
   it("survives a non-string", function()
@@ -354,7 +363,7 @@ describe("lostAff() — affliction removal", function()
 
   it("zeroes a suffixed stack remove that names the level we hold", function()
     ataxia.afflictions = { burning = 3 }
-    gmcp.Char.Afflictions.Remove = { "burning3" }
+    gmcp.Char.Afflictions.Remove = { "burning (3)" }
     lostAff()
     expect(ataxia.afflictions.burning).toBe(0)
   end)
@@ -363,7 +372,7 @@ describe("lostAff() — affliction removal", function()
     -- A stack CHANGE is Remove(old) + Add(new) and the order is not guaranteed. If the
     -- Add lands first, zeroing on the trailing Remove kills a live stack.
     ataxia.afflictions = { burning = 4 }
-    gmcp.Char.Afflictions.Remove = { "burning3" }
+    gmcp.Char.Afflictions.Remove = { "burning (3)" }
     lostAff()
     expect(ataxia.afflictions.burning).toBe(4)
   end)
@@ -377,7 +386,7 @@ describe("lostAff() — affliction removal", function()
 
   it("resets unweavingmind to 0 via a suffixed remove", function()
     ataxia.afflictions = { unweavingmind = 5 }
-    gmcp.Char.Afflictions.Remove = { "unweavingmind5" }
+    gmcp.Char.Afflictions.Remove = { "unweavingmind (5)" }
     lostAff()
     expect(ataxia.afflictions.unweavingmind).toBe(0)
   end)

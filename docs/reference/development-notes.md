@@ -353,6 +353,7 @@ gmcp.Char.Afflictions.List = {
 }
 gmcp.Char.Afflictions.Add = {name = "paralysis", cure = "bloodroot"}
 gmcp.Char.Afflictions.Remove = {"asthma"}
+gmcp.Char.Afflictions.Add = {name = "burning (2)", ...}  -- a stack, also "burning (1)"; read it with ataxia_stackAff
 ```
 
 ### Room Info

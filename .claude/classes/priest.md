@@ -15,23 +15,26 @@ Zeal: Holy combat abilities with guardian angel
 
 ## Kill Routes
 
-### Primary Kill: Angel Kill
+### Primary Kill: both legs, SAP, SAP, ABSOLVE (mana)
 ```yaml
 type: execute
-summary: Use guardian angel to execute at low health
+summary: Drain the target under half of its mana while both legs are broken, then ANGEL ABSOLVE
+source: "The game's records (kb/raw/abadmin/spirituality_*.txt) and the players in classlead #252. No Priest fight is filed"
 
 prerequisites:
-  - Must have guardian angel summoned
-  - Target must be at low health threshold
+  - "ABSOLVE (1039): the target is on less than HALF of its maximum mana. That is the only condition. 50 angel power, 4.40 s of equilibrium (BASE)"
 
 steps:
-  1: "Summon guardian angel"
-  2: "Apply afflictions to pressure target"
-  3: "Use angel attacks for damage"
-  4: "When health low enough, ANGEL EXECUTE <target>"
+  1: "Prep both legs with SMITE <target> <limb> CHASTEN <body|mind|affliction> (1006: 2.90 s of balance; the CHASTEN is free after a smite)"
+  2: "Break both legs. With inquisition on the target, the smite carries ANGEL PUSH (1020: 'throw a heretic to the ground') in place of the chasten"
+  3: "ANGEL SAP twice (1030: 2.75 s in the record; the developer agreed to 2.5 s BASE against a prone target, #252). RECITE WRATH beside it (2771: 3.00 s of its own prayer balance)"
+  4: "ANGEL ABSOLVE"
 
-notes: "Angel execute requires specific health threshold"
+what_makes_the_drain_larger: "SAP and WRATH: each affliction; guilt, ablaze, spiritburn and tenderskin more; inquisition most of all (1030, 2771)"
+clock: "PLAYER (#252, from their own figures): 8.6 s from the first leg to the absolve with the old sap, 8.2 s with the new one, one second more when the victim tumbled over a wall. With ONE leg it is one smite and one sap, 4.1 s"
+how_it_fails: "A victim who cures well ends on 52 to 58% mana after two saps and a wrath. A tree or a class cure of one leg lets the victim 'stand and shield before the absolve'. 'Tumbling a wall' gives the same time"
 ```
+This page named ANGEL EXECUTE, a kill at low HEALTH, until v4.7.562. No record of Spirituality, Devotion or Zeal has that name.
 
 ### Alternative Kill: Affliction Lock
 ```yaml
@@ -115,12 +118,23 @@ angel_attack:
   syntax: "ANGEL ATTACK <target>"
   notes: "Angel orders are free balance"
 
-angel_execute:
-  skill: Zeal
+angel_absolve:
+  skill: Spirituality
   balance: eq
-  effect: "Angel instant kill at low health"
-  syntax: "ANGEL EXECUTE <target>"
-  notes: "Requires target at health threshold"
+  effect: "Kills a target on less than half of its maximum MANA (record 1039)"
+  syntax: "ANGEL ABSOLVE <target>"
+
+angel_sap:
+  skill: Spirituality
+  balance: eq
+  effect: "Takes mana, more for each affliction (record 1030)"
+  syntax: "ANGEL SAP <target>"
+
+angel_push:
+  skill: Spirituality
+  balance: eq
+  effect: "Throws the target down (record 1020). With a smite it needs inquisition"
+  syntax: "ANGEL PUSH <target>"
 
 angel_afflict:
   skill: Zeal
@@ -212,6 +226,9 @@ our_reaction: |  # Algedonic.priestMana (algedonic_defense_1.0/001) + trigger 76
   choice: `.claude/projects/curing/README.md`, "A sip order for one fight". A box at 60% mana, and under 50% every 8 s.
   Our server sips mana only at 75% or less (`kb/raw/live/curing-status_2026-10-10.txt`), so mana first costs no health sip above that.
   Until v4.7.559 only a sap WITH inquisition did this. The numbers are our choice: no Priest fight is filed.
+  Since v4.7.562 the shield has its moment (`priestLegs`, same file): when we stand again within 10 s after we lay with both
+  legs hurt, and our mana is 75% or less. One shield for each such fall. It is not worth its 3.4 s of equilibrium while we are
+  down, and not with the mana high.
 
 shield_records: |
   The game's records (2026-11-13, `kb/classes/shield.md`): 22 of the 28 Zeal records say they bypass a shield,
@@ -239,7 +256,7 @@ longer throws on a misspelt helper (attacks/009).
 Triggers to watch for:
 - "A guardian angel appears" - angel summoned
 - "angel attacks you" - angel attack
-- "angel executes" - instant kill attempt
+- The line of ANGEL ABSOLVE is not captured
 - "smites you" - holy damage
 - Damnation application messages
 - Healing messages
@@ -252,7 +269,7 @@ GMCP considerations:
 Edge cases:
 - Voyria is their class-specific lock aff
 - Angel orders are FREE balance
-- Angel execute has health threshold
+- ABSOLVE has a MANA threshold (50%), no health threshold
 - Angel can be killed/dismissed
 - Healing can be used on allies
 - Sanctuary provides room protection

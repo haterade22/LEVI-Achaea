@@ -38,7 +38,7 @@ patterns:
   type: 1
 ]]--
 
-if not tAffs.healhleech then
+if not tAffs.healthleech then
   tarAffed("healthleech")
    if partyrelay and ataxia_partyCallAllowed(target) then send("pt "..target..": healthleech") end
    

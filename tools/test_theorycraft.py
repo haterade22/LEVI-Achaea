@@ -33,7 +33,7 @@ EXAMPLE = ["--victim", "runewarden", "--gap", "1.83", "--median", "--script", "d
 # +0.10, and the tree after the eat took the paralysis that shut it comes at +0.145 after that eat (2.08).
 GOLDEN = """\
 ILLUSTRATIVE: clocks.json medians, no noise, top-priority picks.
-GAP   1.83 from --gap = other Serpents' median DSTAB gap (n=195).
+GAP   1.83 from --gap = other Serpents' median DSTAB gap (n=202).
 OURS  from the 2026-11-07 spar: raw 1.965 land to land as played (attack.gap.own, n=37); queue floor 1.634 from the cost line or 1.750 from the round's first reply (our DSTAB cost, n=24; an impulse round 1.563 or 1.676). Where the 0.09 s step falls is open. --gap raw, queue, queue-late or others picks one.
 VICTIM Runewarden: eat clock 1.530 (logger Claes), SSC delay 0.104 on a gain, 0.145 on a return.
       t who action                         change                            A | V eat  smk    slv    foc    tree   FIT    DGZ     PHASE
@@ -1072,18 +1072,18 @@ class SparRules(unittest.TestCase):
         r = self.rules["rules"]
         gap, gaps = tc.preset_gap(self.rules, "others")
         bite, flay = r["attack.gap.others.bite"]["value"]["median"], r["attack.gap.others.flay"]["value"]["median"]
-        self.assertEqual((bite, flay), (1.69, 1.642))
+        self.assertEqual((bite, flay), (1.69, 1.647))
         self.assertEqual((gap, gaps), (1.83, {"dstab": 1.83, "bite": bite, "impulse": bite, "flay": flay, "give": 1.83}))
         text = scripted_text(["flay", "dstab curare kalmia", "impulse masochism monkshood", "dstab curare kalmia"],
                              gap="others")
-        self.assertEqual([t for t, _ in rows_of(text, "A dstab")], [1.64, 5.16])
-        self.assertEqual([t for t, _ in rows_of(text, "A impulse")], [3.47])
+        self.assertEqual([t for t, _ in rows_of(text, "A dstab")], [1.65, 5.17])
+        self.assertEqual([t for t, _ in rows_of(text, "A impulse")], [3.48])
         line = lines_starting(text, "GAP   others:")[0]
         # Review F52: every BITE of theirs came with an IMPULSE, so the BITE gap is an impulse-round gap.
         self.assertIn("BITE or IMPULSE 1.690 (n=21; each of their BITEs came with an IMPULSE, gaze.command in its packet,"
                       " so this is an impulse-round gap; no plain BITE of theirs is measured)", line)
         self.assertNotIn("no impulse of theirs is measured", line)
-        self.assertIn("FLAY 1.642 (n=64)", line)
+        self.assertIn("FLAY 1.647 (n=67)", line)
         named = {row.split()[1] for row in lines_starting(text, "GAP     ")}
         self.assertEqual(named, {"attack.gap.others.dstab", "attack.gap.others.bite", "attack.gap.others.flay"})
 
@@ -1111,10 +1111,10 @@ class SparRules(unittest.TestCase):
 
     def test_a_fork_takes_the_gap_of_the_logs_last_attack(self):
         # Review F49: X 545 is a FLAY of the shield, the log's last attack before X 552. Under --gap others the first
-        # action comes one FLAY gap (1.642) after it, not the DSTAB's 1.83 (the log's own next attack came at +1.53).
+        # action comes one FLAY gap (1.647) after it, not the DSTAB's 1.83 (the log's own next attack came at +1.53).
         text = fork_text("X", 552, ["dstab curare kalmia"], extra=["--gap", "others"])
-        self.assertIn("First action at +1.64: one gap (1.64 s) after the log's last attack (row 545, +0.00).", text)
-        self.assertEqual([t for t, _ in rows_of(text, "A dstab")], [1.64])
+        self.assertIn("First action at +1.65: one gap (1.65 s) after the log's last attack (row 545, +0.00).", text)
+        self.assertEqual([t for t, _ in rows_of(text, "A dstab")], [1.65])
         named = {row.split()[1] for row in lines_starting(text, "GAP     ")}
         self.assertEqual(named, {"attack.gap.others.flay", "attack.gap.others.dstab"})
         # Z5 196 is a DSTAB: a forked FLAY comes one DSTAB gap after it, and the page names that gap's rule.
@@ -1149,7 +1149,7 @@ class SparRules(unittest.TestCase):
         self.assertIn(first, text)
         self.assertNotIn("attack.gap.own.sd", lines_starting(text, "ASSUMED")[0])
         self.assertEqual(lines_starting(text, "GAP     "), [])
-        # A wide enough noise can reach the row (1.642 + 3 x 0.6 > 3.33), so then the gap and its noise are listed.
+        # A wide enough noise can reach the row (1.647 + 3 x 0.6 > 3.33), so then the gap and its noise are listed.
         text = fork_text("az", 654, ["wait 1"], extra=["--gap", "others", "--gap-sd", "0.6"], median=False)
         self.assertIn("attack.gap.own.sd", lines_starting(text, "ASSUMED")[0])
         self.assertEqual({row.split()[1] for row in lines_starting(text, "GAP     ")}, {"attack.gap.others.flay"})

@@ -60,7 +60,7 @@ function ataxia_tryVultureTalon()
   local tc = ataxia_facingClass()
   if tc ~= "Blademaster" and tc ~= "Magi" then return end
   -- Gate 5: off salve balance
-  if ataxia.bals.used.salve then return end
+  if not ataxia_salveUsed() then return end
 
   -- Fire. Stamped on SEND, which is the same trade every fire-line-less ability in this
   -- package makes: the talon's success and refusal lines have never been captured, so

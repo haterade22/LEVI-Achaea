@@ -71,6 +71,10 @@ elseif args == "ssc off" then
 	cfg.sscPriority = false
 	cecho("\n<DodgerBlue>[SLC] <white>SSC Priority: <red>OFF")
 
+elseif args == "prerestore on" or args == "prerestore off" then
+	cfg.preRestore = args == "prerestore on"
+	cecho("\n<DodgerBlue>[SLC] <white>Restoration before a double leg break: " .. (cfg.preRestore and "<green>ON" or "<red>OFF"))
+
 elseif args == "warn on" then
 	cfg.warningAlerts = true
 	cecho("\n<DodgerBlue>[SLC] <white>Warning Alerts: <green>ON")
@@ -140,6 +144,7 @@ else
 	cecho("\n  <cyan>slc shield on/off")
 	cecho("\n  <cyan>slc party on/off")
 	cecho("\n  <cyan>slc ssc on/off")
+	cecho("\n  <cyan>slc prerestore on/off <dim_gray>- Restoration to the legs before both break")
 	cecho("\n  <cyan>slc warn on/off")
 	cecho("\n  <cyan>slc crit on/off")
 	cecho("\n  <cyan>slc shikudo on/off <dim_gray>- Anti-Shikudo dynamic parry")

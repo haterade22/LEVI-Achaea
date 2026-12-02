@@ -425,7 +425,7 @@ denizen that dragged us lives on this ripple, and the next ripple is a different
 
 ### Prefer the game's own fire text to an affliction-name lookup
 `Your <limb> breaks with a loud crack.` had no handler anywhere — ~25 of them in 90 seconds
-of one live log. `ataxia_brokenLimbFound` (`self_limb_tracking/002_Track_The_Damage.lua:352`)
+of one live log. `ataxia_brokenLimbFound` (`self_limb_tracking/002_Track_The_Damage.lua:353`)
 only branches on the `damaged*`/`mangled*` affliction families, so a level-1 break never reset
 the accumulator: damage kept climbing past the real break, `ataxia_selfHitsToBreak` pinned at
 0, the threshold latched `critical` forever, and every one-shot reaction latch stayed set.
@@ -1117,6 +1117,23 @@ precisely the sequence that failed live. They passed for years and would have go
 
 **A test that never performs the real sequence will happily pin the wrong behaviour.** When fixing a
 live bug, check whether the existing tests describe the world as it is or as the bug made it.
+
+## A test that invents the game's input proves only itself (v4.7.562)
+
+Two faults that all tests passed, found by a reviewer who opened the fight logs:
+- The stack decoder read `burning3`. The game sends `burning (3)`. v4.7.276 replaced a decoder that was right with a pattern for a form that
+  nobody had captured, and wrote tests with the same form. From then to v4.7.561 no stack of ours had a count, and every rule on a
+  count was dead. Its changelog said how to see that ("if the prompt shows a raw suffixed word, this rests on a wrong premise"); the
+  prompt showed `burning (1)` in a capture that we filed, and nobody compared.
+- The salve balance flag came from two patterns with old wording: 0 matches in 312 rows. The tests of a new rule set the flag by hand.
+
+**The input of a test is a row of a log, with its path, through the real trigger or the real event.** Before you write a rule on a flag or a count,
+count the rows that set it: `grep -c` in `kb/raw/logs/` for the pattern, or the `+aff` rows of our fight logs for a GMCP name. A count of 0 is the finding.
+**When a dead input starts to work, everything behind it wakes up together.** List its readers and test them in the same release: here a target
+change cleared our own counts, the handlers on a count took the priority slot from the prompt heartbeat, no order was given back when the
+count fell, and the Alchemist's first warning had hidden the rest of that handler. The second reader found the last two.
+**One flag for two facts.** A guard "not under aeon" read `ataxia.afflictions.aeon`, which a slowing room sets too, so in that room it stopped every new rule. Before
+you guard on a flag, grep every place that SETS it, not only its readers. The third reader found this, in corrections that had tests for each line.
 
 ## Round history moves when the GAME RUNS the round, not on the press (v4.7.420)
 

@@ -32,6 +32,10 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
+- pattern: ^In a furor of gnashing teeth and toxic bile, (\w+) tears at your
+  type: 1
+- pattern: ^(\w+)'s many serpentine heads lunge towards your
+  type: 1
 - pattern: ^(\w+) rakes you with .+ claws
   type: 1
 - pattern: ^(\w+)'s hydra head lunges at you

@@ -775,6 +775,7 @@ function ataxia_preLockEscalate()
 
   -- Through the one door (algedonic_defense_1.0/001, PARALYSIS FIRST): with two attackers paralysis goes before
   -- the asthma and the slickness. Alone against one person this choice stands over paralysis, as it did.
+  -- Under aeon with free lungs the door orders aeon (v4.7.562); with asthma the choice below is the way to the elm.
   local prio = ataxia_prioAff or function(aff) send("curing prioaff " .. aff) end
   local esc = ataxia_lockEscapes()
   -- The class handler can know better what to cure first (Algedonic.preLockPick). This runs on every prompt, so without

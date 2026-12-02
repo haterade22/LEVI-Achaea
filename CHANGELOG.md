@@ -2,6 +2,76 @@
 
 ---
 
+## 2026-12-02 - v4.7.562: Alarms for six kills, restoration before a double leg break, and one ginseng against the Serpent's bomb
+
+**Why.** The second batch from the classleads (`kb/classleads/findings.md`). The maintainer asked for tests, simulations and data before the
+code. So each rule here has its game record or its count from the logs beside it, and what the data did not support is not built (below).
+
+**Two inputs that were dead, found by the review of this change.** They matter more than the rest.
+- **Every count of a stack on us.** The game sends `burning (2)`; our decoder has read only `burning2` since v4.7.276, a form that nobody had
+  captured. So the number was never set, and each rule on a number was dead: the Paladin's Damnation alarm (burning, pyre), crescendo, the
+  Air Lord's pressure, the Alchemist's humours, the Psion's unweavings, the burn counter on the prompt. They run now, for the first time. With them came three
+  corrections: a new target no longer clears our own counts, a cured stack (0) is no affliction in the slot or on the prompt, and the old
+  rules give way to two lock afflictions. The Psion's DECONSTRUCT (two unweavings at 3, record 2705) goes before the lock from two at 2 on.
+- **The salve balance.** Both triggers had an old wording: 0 matches in 312 rows of our logs. The Vulture's Talon waits for a used salve, so it
+  never fired; now it can, against a Blademaster or Magi who freezes us.
+
+**Kills that were not in our code at all** (`algedonic_defense_1.0/003_Kill_Alarms.lua`, new; the conditions are the game's own records).
+- **Serpent, the bomb.** Addiction and nausea make a scytherus bite do camus damage too, and with haemophilia twice: 3976 health in 2.1 s
+  in one log, with no lock. The game's EKANELIA table confirms it. In our own Serpent fights the target ate ginseng or ferrum before the bite 12
+  times and the reaction never came; without it it came 8 of 8 times. Now one ginseng goes first: before paralysis while none of asthma,
+  slickness and anorexia is up, after it with one of them, not at all with two. A model of the fork (2000 fights for each rule): deaths 40% -> 14%,
+  truelocks 4% -> 6%; ginseng before paralysis at all times gave 23% truelocks.
+- **Unnamable.** CATASTROPHE kills with an arm and another limb mangled, and EXTINCTION mangles two broken limbs, more for each stack of
+  horror (records 3075, 3064; #51). One lobelia at three stacks when an arm and another limb are one hit from a break. Both mangled: shield, a box,
+  and the salve for the shorter way out (the torso counts). Horror is 6 at four stacks and 5 at five; it was 9 at every count.
+- **Druid, INCINERATE.** It kills under 50, 55 or 60% health at one, two or three stacks of burning (record 396). Within 15 points of that line the
+  fire goes first on the salve, and a box names the line.
+- **Shikudo, DISPATCH.** Prone with a damaged head and a crushed throat: the tree at once, the throat first on the salve, a box (#43).
+- **Priest, both legs.** The shield goes up when we stand again after both legs were hurt and our mana is 75% or less (#252).
+- **Jester, LIBERATE.** While we stutter, four words of ours are the kill (record 2823), and our automatic party calls said them. The package
+  now sends no speech while we stutter with a Jester on us, except the words for the wings and the call of our mount. What you type yourself is not stopped.
+
+**Restoration before a double leg break.** A restoration chooses its limb when it resolves, 4 s after it goes on. With both legs one hit from
+a break, one goes on now, so a leg heals 1.7 s after the break on average, not 4. Once in 8 s, and never while anything else needs the salve.
+The old code for this read the counter of another package and never ran. `slc prerestore off` switches it off.
+A warning for a limb that is not broken yet no longer takes the priority slot from an affliction that we have.
+
+**Bard: a flourish only when it pays.** Vivace is 1, 6, 3 in the game (record 3159), not 1, 6, 5. With three back hits a flourish at each return
+to front pays from a back bonus of 56%, and no text has that number without Shadow Tempo. The package now measures it from the damage rows
+and uses 50% until it has 20 pairs. So on Vivace without Shadow Tempo it does not flourish at first. **`bashflourish always` is the old
+behaviour**, and `bashflourish` shows the numbers.
+
+**One slot, one owner.** `curing prioaff` holds one affliction. An alarm never takes it under aeon. A Druid who is the second attacker gets a box and no order.
+With two lock afflictions up the Serpent and Priest handlers leave the slot to the prompt rule; they changed it on each event before. A search
+over 25,200 random states finds no back-and-forth in the handlers that this release touches. It still finds it for Apostate,
+Depthswalker, Pariah, Sentinel and Shaman; that is older and stays open (`.claude/projects/curing/README.md`).
+An order for a level (pressure 3, crescendo 4, an unweaving at 2, the fire of a Druid) is given back when the level falls, and one that you typed is never
+taken back. Five sanguine tempers printed a box on each event and stopped the rest of the Alchemist rules; now the box comes once in 8 s.
+A Paladin is remembered for 60 s after a pyre, not for the rest of the session.
+Aeon with free lungs keeps the slot now, also against a Depthswalker, Shaman, Pariah or Waterlord, whose rules took it in the same moment. A room that
+slows us (a Magi's retardation) is not aeon: the old flag was the same for both, and "paralysis first" was off in such a room.
+
+**Smaller.**
+- A Druid's hydra and a Sylvan's Viridian are recognised from their hits on us (three rows from our own logs).
+- The swap for hypochondria no longer counts addiction. The chain is measured: every 3.1 s the first of nausea, lethargy and impatience that we do
+  not have, 38 of 38 steps.
+- Prone on two damaged legs against a Blademaster ran `hh`, which flips your saved choice of health or mana. It is gone.
+- `aeon` works (only `aeonb` did). The dissonance counter survives a reload. Our flail on the head no longer calls a known healthleech again.
+
+**Not built, and why.** Haemophilia first in our own Serpent offence: by arithmetic it gives less damage (2.3 against 3.3 units for two rounds), because
+the target eats in the extra round. More parry on the arm against an Unnamable: no log shows how one breaks it. A tumble by itself on
+broken legs: a decision for you. A special rule for a Blademaster's double break: the gain is smaller than its cost in salves.
+
+**Tests.** `test_kill_alarms.lua` (83) and `test_prerestore.lua` (20) are new. They run the shipped scripts, patterns and the live path from the game's
+event to the slot and the prompt. Each of 213 reverts makes one fail. The pre-restoration rule ran on all 56 of our own fight logs: no false alarm
+in 20 limb hits. Three independent reviews read the change against the logs. The first found
+the two dead inputs, the third found that a slowing room stopped the new rules. What they found is corrected here, except one harmless point: when a stack changes, the count is 0 for a moment, and a handler
+can send one order too many in it. The last order is right.
+
+**Not proven in a fight:** every alarm above, and the game's answer to `curing queue insert 1 restoration to legs`, which no log of ours has. If it
+does not answer and no salve goes on, one line tells you.
+
 ## 2026-12-02 - v4.7.561: gowade goes west from the clouds, and the faceless coin says what we got
 
 **Why.** The first live run of `gowade` did everything up to the last steps. It then stopped with "duanathar took us to

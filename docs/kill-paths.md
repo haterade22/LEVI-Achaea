@@ -129,7 +129,7 @@ a margin under 0.5 s is unresolved. Classes are readings of the logs, not game r
 
 | Class | Path | Status | Conditions, in order | Earliest tell, warning |
 |---|---|---|---|---|
-| **Serpent** | truelock, then poison | **CONFIRMED KILL** x2 (`azbErKcK`, `Z5cyffxx`), plus a win against one (`X8pRorzR`) | paralysis, asthma + weariness (DSTAB), slickness + anorexia, impatience (monkshood reaction or hypochondria chain), then IMPULSE + BITE scytherus; "You scream out in agony" costs 994-1362 a tick (X, Z5). **No EXECUTE or BEHEAD in 4 Serpent logs** | "A terrible sense of unease": 18.7 s to truelock (Z5, n=1). Asthma + weariness: 24.5 s to death (az) |
+| **Serpent** | truelock, then poison | **CONFIRMED KILL** x2 (`azbErKcK`, `Z5cyffxx`), plus a win against one (`X8pRorzR`) | paralysis, asthma + weariness (DSTAB), slickness + anorexia, impatience (monkshood reaction or hypochondria chain), then IMPULSE + BITE scytherus; "You scream out in agony" costs 994-1362 a tick (X, Z5). **No EXECUTE or BEHEAD in 4 Serpent logs.** A second route needs no lock, **the bomb**: addiction + nausea + haemophilia, then BITE scytherus = two camus hits and their relapse, 3976 health in 2.1 s (X, rows 1889-1975). One ginseng or ferrum before the bite breaks it (0 reactions of 12 in our own fights); `Algedonic.serpentBomb`, v4.7.562 | "A terrible sense of unease": 18.7 s to truelock (Z5, n=1). Asthma + weariness: 24.5 s to death (az) |
 | **Pariah** (Talo) | LATENCY, then voyria | **CONFIRMED KILL** x2 (`Vr.NkCGD`, `WKuEakBZ`), same order | 3 of 5 plagues (Sting, or an Infest relapse with no attacker line), burrowed swarm, "imperiously snaps" (READ: Latency, immunity blocked 13 s), Scorpion, Serpent (voyria + paralysis), 5 ACCELERATE. No immunity sip was tried, so the block is untested | "undulating" Infest: about 20 s (precision 3 of 8). Third plague: 13.4 s. Latency: at least 11.7 s |
 | **Pariah** (Reyl) | SCOURGE | **CONFIRMED KILL** (`4c_SeyaA`) | thinned blood, haemophilia, pyramides, 200 bleeding; "decisively snaps" | Scorpion: 4.24 s. Failed snaps show the fishing (rows 791, 2921) |
 | **Air Lord** (Talo) | pressure counter, CLAP at 6 | **CONFIRMED KILL** n=1 (`s98kPGv6`) at 90% health | gain = 1 + manaleech and deadening held (fit 6 of 6); pear removes one and spends the LUNGS, which the wind afflictions also need | pressure(3): 53.8 s. pressure(6): 1.69 s |
@@ -146,6 +146,19 @@ a margin under 0.5 s is unresolved. Classes are readings of the logs, not game r
 
 **Blackout.** One Blademaster log shows about 7 s (`KtdftABt`, 1 s stamps), against the game's 4 s above. It may be
 two applications.
+
+### From the game's records, no log of ours (2026-12-02)
+
+The conditions are the records' own words, so the kills are real. What nobody has shown us is the order in which players do
+them. Each has an alarm in `algedonic_defense_1.0` since v4.7.560 or v4.7.562, and the class page has the details.
+
+| Class | Path | Conditions | What stops it |
+|---|---|---|---|
+| **Unnamable** | EXTINCTION, then UNNAMABLE CATASTROPHE (records 3064, 3075) | an arm and a limb that is no arm, both mangled. EXTINCTION mangles two broken limbs, more with each stack of horror, and goes through a shield | a shield stops CATASTROPHE; a lobelia for the horror before the limbs break |
+| **Druid** (wyvern) | INCINERATE (396) | our health under 40%; 50, 55, 60% at one, two, three stacks of burning. 6.00 s of equilibrium (BASE) | mending for the fire: three salves move the line from 60 to 40 |
+| **Druid** (hydra) | EMBRACE | all four limbs at level 2, in any room (announcement 2026-10-23) | one healthy limb |
+| **Priest** | both legs, SAP, SAP, ABSOLVE (1030, 1039) | our mana under half | mana first (v4.7.560); stand and shield before the ABSOLVE (#252) |
+| **Jester** | stuttering, four communications or tickles, LIBERATE (2823) | stuttering stays; TONGUETIE blocks its cure | silence; tonguetied, then stuttering |
 
 ### Every other class -- **ASSUMED**
 

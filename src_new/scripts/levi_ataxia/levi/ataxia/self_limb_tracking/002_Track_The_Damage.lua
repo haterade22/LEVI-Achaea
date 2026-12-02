@@ -27,6 +27,7 @@ local defaultConfig = {
 	autoParry = true,
 	autoShield = false,
 	sscPriority = true,
+	preRestore = true, -- restoration to the legs before a double break (defence/001_Pre_Apply)
 	partyCallout = true,
 	warningAlerts = true,
 	criticalAlerts = true,
@@ -442,6 +443,8 @@ function ataxia_showSelfLimbStatus()
 		cfg.parryMode,
 		cfg.warningAlerts and "green" or "red", cfg.warningAlerts and "ON" or "OFF",
 		cfg.criticalAlerts and "green" or "red", cfg.criticalAlerts and "ON" or "OFF"))
+	cecho(string.format("\n  <white>Restoration before a double leg break: <%s>%s",
+		cfg.preRestore and "green" or "red", cfg.preRestore and "ON" or "OFF"))
 	cecho(string.format("\n  <white>Anti-Shikudo: <%s>%s<white> | Anti-2H: <%s>%s<white> | GUI: <%s>%s",
 		cfg.antiShikudo and "green" or "red", cfg.antiShikudo and "ON" or "OFF",
 		cfg.anti2H and "green" or "red", cfg.anti2H and "ON" or "OFF",

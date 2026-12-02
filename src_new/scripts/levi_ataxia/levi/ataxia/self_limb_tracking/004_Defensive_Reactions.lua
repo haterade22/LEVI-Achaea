@@ -49,9 +49,12 @@ local function handleSSCPriority(limb, threshold)
 	if threshold == "warning" or threshold == "critical" then
 		if not reactions.sscPrioSent[limb] then
 			local aff = limbToAff[limb]
-			if aff then
-				send("curing prioaff " .. aff)
-				reactions.sscPrioSent[limb] = true
+			-- The server has ONE such slot and the newest order takes it. This limb is not broken yet, so it never
+			-- takes the slot from an affliction that we have (v4.7.562). On 2026-12-02 at 10:49:57 a warning for the
+			-- head took it from weariness 0.1 s after the server had it.
+			local slot = ataxia_prioSlot and ataxia_prioSlot()
+			if aff and not (slot and affed(slot)) then
+				if ataxia_prioAff(aff) then reactions.sscPrioSent[limb] = true end -- false: aeon goes first, so ask again
 			end
 		end
 	elseif threshold == "safe" then

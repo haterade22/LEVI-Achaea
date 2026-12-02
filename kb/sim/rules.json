@@ -4,12 +4,12 @@
  "inputs": {
   ".claude/databases/venoms.yaml": "da9f100670a46530",
   "kb/afflictions/afflictions.json": "1fe2c0394ca42b4b",
-  "kb/mechanics/clocks.json": "15af871f9f3a7f7d",
+  "kb/mechanics/clocks.json": "4fe7db51160b1300",
   "kb/sim/rules_hand.json": "b90733afabfbbe8a",
   "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua": "84500af0cf22efc1",
-  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua": "f7047943189b03ea",
+  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua": "fd5b7d1eac644abe",
   "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua": "31a1ab13cc0b5d25",
-  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "d84c4636472dea40",
+  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "f07ebce523f2c2fd",
   "tools/sim/gates_whole.json": "1de3efb56ed6f8f7"
  },
  "rules": {
@@ -173,10 +173,10 @@
    "alt": [
     1.73,
     1.83,
-    3.097
+    3.102
    ],
-   "n": 195,
-   "note": "another Serpent's gap to its next attack: the earliest action, never when. Stated 2.8 s; not usable (p90-p10 is 1.367, over 0.2): swept p10..p90",
+   "n": 202,
+   "note": "another Serpent's gap to its next attack: the earliest action, never when. Stated 2.8 s; not usable (p90-p10 is 1.372, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json stated.opponents DSTAB",
    "tag": "MEASURED",
    "usable": false,
@@ -184,27 +184,27 @@
     "median": 1.83,
     "min": 1.545,
     "p10": 1.73,
-    "p90": 3.097,
-    "sd": 0.533
+    "p90": 3.102,
+    "sd": 0.535
    }
   },
   "attack.gap.others.flay": {
    "alt": [
     1.53,
-    1.642,
-    2.503
+    1.647,
+    2.532
    ],
-   "n": 64,
-   "note": "another Serpent's gap to its next attack: the earliest action, never when. Stated 2.0 s; not usable (p90-p10 is 0.973, over 0.2): swept p10..p90",
+   "n": 67,
+   "note": "another Serpent's gap to its next attack: the earliest action, never when. Stated 2.0 s; not usable (p90-p10 is 1.002, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json stated.opponents FLAY",
    "tag": "MEASURED",
    "usable": false,
    "value": {
-    "median": 1.642,
+    "median": 1.647,
     "min": 1.48,
     "p10": 1.53,
-    "p90": 2.503,
-    "sd": 0.38
+    "p90": 2.532,
+    "sd": 0.391
    }
   },
   "attack.gap.others.stare": {
@@ -602,20 +602,20 @@
   },
   "clock.eat": {
    "alt": [
-    1.386,
-    1.505,
+    1.388,
+    1.506,
     1.61
    ],
-   "n": 1538,
-   "note": "not usable (p90-p10 is 0.224, over 0.2): swept p10..p90",
+   "n": 1585,
+   "note": "not usable (p90-p10 is 0.222, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.eat",
    "tag": "MEASURED",
    "usable": false,
    "value": {
     "max": 5.24,
-    "median": 1.505,
+    "median": 1.506,
     "min": 0.014,
-    "p10": 1.386,
+    "p10": 1.388,
     "p90": 1.61,
     "sd": 0.087
    }
@@ -684,12 +684,12 @@
   },
   "clock.focus": {
    "alt": [
-    2.334,
+    2.33,
     2.43,
-    2.539
+    2.541
    ],
-   "n": 170,
-   "note": "not usable (p90-p10 is 0.206, over 0.2): swept p10..p90",
+   "n": 180,
+   "note": "not usable (p90-p10 is 0.211, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.focus",
    "tag": "MEASURED",
    "usable": false,
@@ -697,9 +697,9 @@
     "max": 4.992,
     "median": 2.43,
     "min": 2.044,
-    "p10": 2.334,
-    "p90": 2.539,
-    "sd": 0.08
+    "p10": 2.33,
+    "p90": 2.541,
+    "sd": 0.082
    }
   },
   "clock.humour": {
@@ -737,7 +737,7 @@
    }
   },
   "clock.moss": {
-   "n": 151,
+   "n": 155,
    "source": "kb/mechanics/clocks.json clocks.moss",
    "tag": "MEASURED",
    "usable": true,
@@ -745,27 +745,27 @@
     "max": 6.11,
     "median": 5.912,
     "min": 5.276,
-    "p10": 5.8,
+    "p10": 5.801,
     "p90": 6.0,
     "sd": 0.078
    }
   },
   "clock.rebounding": {
-   "n": 528,
+   "n": 745,
    "source": "kb/mechanics/clocks.json clocks.rebounding",
    "tag": "MEASURED",
    "usable": true,
    "value": {
-    "max": 250.253,
-    "median": 8.491,
+    "max": 307.989,
+    "median": 8.492,
     "min": 0.026,
-    "p10": 8.406,
-    "p90": 8.582,
-    "sd": 0.069
+    "p10": 8.413,
+    "p90": 8.603,
+    "sd": 0.074
    }
   },
   "clock.restoration": {
-   "n": 33,
+   "n": 34,
    "source": "kb/mechanics/clocks.json clocks.restoration",
    "tag": "MEASURED",
    "usable": true,
@@ -774,8 +774,8 @@
     "median": 4.02,
     "min": 3.78,
     "p10": 3.932,
-    "p90": 4.112,
-    "sd": 0.07
+    "p90": 4.107,
+    "sd": 0.068
    }
   },
   "clock.salt": {
@@ -799,16 +799,16 @@
    }
   },
   "clock.salve_short": {
-   "n": 185,
+   "n": 193,
    "source": "kb/mechanics/clocks.json clocks.salve_short",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 1.574,
-    "median": 0.919,
+    "median": 0.915,
     "min": 0.65,
     "p10": 0.82,
-    "p90": 1.013,
+    "p90": 1.012,
     "sd": 0.075
    }
   },
@@ -833,21 +833,21 @@
    }
   },
   "clock.sip": {
-   "n": 430,
+   "n": 442,
    "source": "kb/mechanics/clocks.json clocks.sip",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 5.85,
-    "median": 4.402,
+    "median": 4.405,
     "min": 1.937,
-    "p10": 4.309,
-    "p90": 4.504,
+    "p10": 4.31,
+    "p90": 4.505,
     "sd": 0.076
    }
   },
   "clock.smoke": {
-   "n": 284,
+   "n": 337,
    "source": "kb/mechanics/clocks.json clocks.smoke",
    "tag": "MEASURED",
    "usable": true,
@@ -855,13 +855,13 @@
     "max": 3.002,
     "median": 1.483,
     "min": 0.277,
-    "p10": 1.4,
-    "p90": 1.582,
-    "sd": 0.071
+    "p10": 1.403,
+    "p90": 1.572,
+    "sd": 0.066
    }
   },
   "clock.tree": {
-   "n": 198,
+   "n": 202,
    "source": "kb/mechanics/clocks.json clocks.tree",
    "tag": "MEASURED",
    "usable": true,
@@ -869,8 +869,8 @@
     "max": 14.214,
     "median": 13.96,
     "min": 13.321,
-    "p10": 13.885,
-    "p90": 14.055,
+    "p10": 13.886,
+    "p90": 14.054,
     "sd": 0.066
    }
   },
@@ -4030,7 +4030,7 @@
    }
   },
   "defence.rebounding.delay": {
-   "n": 528,
+   "n": 745,
    "note": "the aura comes up this long after the smoke, and the smoke spends the lungs clock. n is the clock's",
    "source": "kb/mechanics/clocks.json, clocks.rebounding (n=528; kb/mechanics/foundations.md:148 gives the older n=67)",
    "tag": "MEASURED",
@@ -4454,6 +4454,16 @@
    "source": "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua ataxia_defaultCuringPrios()",
    "tag": "READ",
    "value": 9
+  },
+  "prio.horror4": {
+   "source": "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua ataxia_defaultCuringPrios()",
+   "tag": "READ",
+   "value": 6
+  },
+  "prio.horror5": {
+   "source": "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua ataxia_defaultCuringPrios()",
+   "tag": "READ",
+   "value": 5
   },
   "prio.hypersomnia": {
    "source": "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua ataxia_defaultCuringPrios()",

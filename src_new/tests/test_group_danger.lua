@@ -254,9 +254,12 @@ describe("paralysis first", function()
     ataxia.afflictions.paralysis = true
     ataxia_prioAff("damagedhead")
     expect(prios()[1]).toBe("damagedhead")
-    ataxia.afflictions.aeon = true
+    gain("asthma")
+    gain("aeon") -- from the game: asthma goes first, because it opens the smoke that cures aeon
+    expect(ataxia_prioSlot()).toBe("asthma")
+    ataxia.afflictions.aeon, ataxiaTemp.aeonGiven = true, nil -- a room that slows us: the rule stands
     ataxia_prioAff("asthma")
-    expect(prios()[2]).toBe("asthma")
+    expect(ataxia_prioSlot()).toBe("paralysis")
   end)
 
   it("in a group fight a cure that is not eaten keeps the slot, as long as we have the affliction", function()

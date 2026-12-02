@@ -194,6 +194,14 @@ local function split(s, seps)
   end
 end
 
+-- The parts of a command line: our separator, and the ";" that many offenses write literally.
+function ataxia_splitCommands(s, sep)
+  local seps = { sep }
+  if sep ~= ";" then seps[2] = ";" end
+  table.sort(seps, function(a, b) return #a > #b end)
+  return split(s, seps)
+end
+
 -- The command with its gated parts removed; "" when nothing is left.
 function ataxia_traitFilter(cmd)
   if type(cmd) ~= "string" then return cmd end
@@ -202,11 +210,8 @@ function ataxia_traitFilter(cmd)
   local prefix, rest = cmd:match("^(%s*[Qq][Uu][Ee][Uu][Ee]%s+%a+%s+%a+%s+)(.*)$")
   if not prefix then prefix, rest = "", cmd end
   local sep = (ataxia.settings and ataxia.settings.separator) or ";"
-  local seps = { sep }
-  if sep ~= ";" then seps[2] = ";" end
-  table.sort(seps, function(a, b) return #a > #b end)
   local kept, dropped = {}, false
-  for _, part in ipairs(split(rest, seps)) do
+  for _, part in ipairs(ataxia_splitCommands(rest, sep)) do
     if gated(part.text) then
       dropped = true
     else
@@ -251,6 +256,12 @@ if type(send) == "function" then
     local out = ataxia_traitFilter(cmd)
     if out == "" then
       whyHook("onDropped", "trait filter", "only ASSESS / CONTEMPLATE, and no trait for them", cmd)
+      return true
+    end
+    -- No speech while we stutter with a Jester on us (algedonic_defense_1.0/003, v4.7.562).
+    if ataxia_silenceFilter then out = ataxia_silenceFilter(out) end
+    if out == "" then
+      whyHook("onDropped", "silence", "stuttering against a Jester: LIBERATE counts every word", cmd)
       return true
     end
     -- The prone shield hold (ataxia/003, v4.7.524): while a stand and a shield wait in the queue, a

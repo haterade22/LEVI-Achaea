@@ -212,6 +212,9 @@ Fixed 2026-11-08, not yet run in Mudlet: our own thornrend (sylvan/014) threw on
 one-capture pattern does not have, and sylvan_propagateAff was deleted in 3c312975 (restored in limb_management/011;
 it returns false when nothing is propagated, so only a real affliction is passed on).
 
+How we see that a Sylvan is on us (class grab 023, since v4.7.562): "The thorny vines of the Viridian Murray lash out and rip
+into your flesh." (kb/raw/logs/ours/2026-12-02_105932_Aegoth.log, three times on that day).
+
 Triggers to watch for:
 - "rends you with thorns" - thornrend
 - "You are entangled" - entanglement

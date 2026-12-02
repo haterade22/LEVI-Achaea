@@ -759,6 +759,10 @@ The low levels are parked on purpose: `Algedonic.AntiPsion` prioaffs mind and bo
 `CURING PRIOAFF` is a TEMPORARY prioritisation that writes nothing stored -- so the parked base and
 the prioaff are not in conflict, they are the two halves of "ignore it until it matters".
 
+Since v4.7.562 that rule can run: the game sends `unweavingmind (2)`, and our decoder did not read that form. With two of the three at
+2 or more the higher of mind and body goes before the lock, because DECONSTRUCT needs two at 3
+(`Algedonic.unweavingFirst`, also in `_preLock`). With one, two of asthma, slickness and anorexia go first. Not yet seen in a fight.
+
 ---
 
 > Moved verbatim from `CLAUDE.md` on 2026-11-13 (`docs/adrs/002-knowledge-delivery-tiers.md`). Until then every session loaded this text. It is not yet reconciled with the other documents of this subject: where they disagree, check the code or the game source, then correct the wrong one.

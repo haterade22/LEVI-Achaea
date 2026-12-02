@@ -64,5 +64,10 @@ if bashStats then
     pcall(ataxiaBasher_rageProbeHit, amount, dtype, bashStats.lastHitWasCrit)
   end
 
+  -- Bard: how much more does a hit from the back do? (basher/002, v4.7.562)
+  if ataxiaBasher_bardBackHit then
+    pcall(ataxiaBasher_bardBackHit, amount, dtype, bashStats.lastHitWasCrit)
+  end
+
   bashStats.lastHitWasCrit = false
 end

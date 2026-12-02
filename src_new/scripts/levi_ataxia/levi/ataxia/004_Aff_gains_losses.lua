@@ -112,7 +112,10 @@ function affed(what)
 	return true
 end
 
--- Stacking afflictions arrive from GMCP as <base><count>: burning3, horror5, pyre2.
+-- Stacking afflictions arrive from GMCP as "<base> (<count>)": `burning (1)`, `burning (2)`, `crackedribs (1)`,
+-- `unweavingmind (1)`, also at one stack (our fight logs record the raw name: 21 gains and 21 losses in kb/raw/logs/ours/;
+-- a change is Remove "burning (1)" and then Add "burning (2)", 2026-12-02_105932_Aegoth.log, rows 3805 and 3806).
+-- CURING PRIORITY and our own tables write the other form, `burning5`.
 -- ONE owner for the list -- 015_Set_Affliction_Stacks_to_Zero.lua resets the same names
 -- and test_combat_tables.lua pins them, so a third copy is a drift waiting to happen.
 -- Deliberately a file-local behind an accessor rather than a field on ataxiaTables: that
@@ -142,19 +145,17 @@ DAMNATION_AFFS = {
 }
 
 -- Returns base, count -- or nil when the name is not a stacking affliction.
--- A bare name decodes to count 1: that is what the server sends at one stack.
+-- A bare name decodes to count 1.
 --
--- The old test was `tonumber(string.sub(aff, -2, -2))` -- the SECOND-TO-LAST character --
--- which is nil for every single-digit suffix ("burning3" tests "g") and returns the TENS
--- digit for a two-digit one. So the stack path never ran for the names Achaea actually
--- sends, and gotAff stored a BOOLEAN under the suffixed key instead. Three silent
--- consequences, none of which announced itself:
---   * the prompt burn counter never rendered -- numericAffDisplay (005) keys on the BARE
---     name, so `afflictions.burning3 = true` matched nothing;
+-- The first test was the SECOND-TO-LAST character: right for `burning (3)`. v4.7.276 replaced it with a pattern for
+-- `burning3`, a form that only our own tests ever sent, so from then until v4.7.562 gotAff stored a BOOLEAN under the key
+-- "burning (3)". What was dead all that time:
+--   * the prompt burn counter -- numericAffDisplay (005) keys on the BARE name;
 --   * checkDamnationThreat read `ataxia.afflictions.burning or 0` as permanently 0, i.e.
 --     the Paladin kill-condition alarm was blind at the source;
+--   * every class rule on a count: crescendo, pressure, the humours, the unweavings, horror, INCINERATE;
 --   * S._afflicted (mnemosyne/009) counts `v == true` and parkedAff cannot excuse a
---     suffixed key, so one `burning3 = true` held the recovery hover to its full 60s cap
+--     suffixed key, so one such key held the recovery hover to its full 60s cap
 --     for the rest of a fire ripple -- the manaleech bug a third time.
 --
 -- Matching the base by EQUALITY rather than the old `aff:find(x)` substring scan also
@@ -162,7 +163,7 @@ DAMNATION_AFFS = {
 -- whose name merely CONTAINED a stack name would have been decoded as one.
 function ataxia_stackAff(aff)
 	if type(aff) ~= "string" then return nil end
-	local base, digits = aff:lower():match("^(%a+)(%d*)$")
+	local base, digits = aff:lower():match("^(%a+)%s*%(?(%d*)%)?$")
 	if not base then return nil end
 	for _, x in ipairs(STACK_AFFS) do
 		if base == x then return base, tonumber(digits) or 1 end
@@ -190,6 +191,8 @@ function afflictionList()
  
 	ataxia.afflictions = {}
 	sent_diagnose = nil
+	ataxiaTemp = ataxiaTemp or {}
+	ataxiaTemp.aeonGiven = nil
 
 	-- The herb-stack counters are DERIVED from ataxia.afflictions, and Stack_My_Affs only
 	-- ever steps them by one. This handler is the single place the affliction table is
@@ -212,6 +215,7 @@ function afflictionList()
 			else
 				base = aff:lower()
 				ataxia.afflictions[base] = true
+				if base == "aeon" then ataxiaTemp.aeonGiven = true end
 				raiseEvent("aff gained", base)
 			end
 			-- Counted ONCE per affliction, not once per stack: the herb counters measure how
@@ -229,6 +233,12 @@ end
 -- the prediction.
 local IMPALE_CLASSES = { Runewarden = true, Infernal = true, Paladin = true }
 
+-- Through the one door when it is loaded (algedonic_defense_1.0/001). With a plain send the record of the slot named the old
+-- affliction until the game answered, and a release of that one (`curing prioaff none`) could take away the order for aeon.
+local function prioNow(aff)
+	if ataxia_prioAff then ataxia_prioAff(aff) else send("curing prioaff " .. aff) end
+end
+
 function gotAff()
 	local ignore = {"blindness", "deafness", "insomnia"}
 	local aff = gmcp.Char.Afflictions.Add.name
@@ -245,6 +255,11 @@ function gotAff()
       ataxia.afflictions[parAff] = nil
 		end
 	end
+	-- The affliction itself, not the room that slows us: both put `ataxia.afflictions.aeon` up (Algedonic.aeonUp).
+	ataxiaTemp = ataxiaTemp or {}
+	if aff:lower() == "aeon" then ataxiaTemp.aeonGiven = true end
+	ataxiaTemp.gainedAt = ataxiaTemp.gainedAt or {}
+	ataxiaTemp.gainedAt[ataxia_stackAff(aff) or aff:lower()] = getEpoch() -- ataxia_onPrioSlot asks this
 
 	if aff == "guilt" then
 		send("curing focus off")
@@ -260,8 +275,8 @@ function gotAff()
     if ataxia.afflictions.damagedrightleg and ataxia.afflictions.damagedleftleg and ataxia_facingClass() ~= "Blademaster" then
     getdirectionn()
     send("tumble " ..random_direction)
-    elseif ataxia.afflictions.damagedrightleg and ataxia.afflictions.damagedleftleg and ataxia_facingClass() == "Blademaster" then
-    expandAlias("hh")
+    -- No tumble against a Blademaster. Until v4.7.562 this ran `hh` here, which flips the SAVED sip order: each
+    -- second knockdown on two damaged legs left us sipping mana first.
     elseif ataxia.afflictions.brokenrightarm and ataxia.afflictions.brokenleftarm then
     local cls = ataxia_facingClass()
     if cls == "Infernal" or cls == "Apostate" then
@@ -327,14 +342,14 @@ function gotAff()
     end
   -- Handle Retardation or Aeon
   elseif aff == "aeon" and ataxia.afflictions.asthma then
-    send("curing prioaff asthma")
+    prioNow("asthma")
     retardationOn()
-  elseif aff == "aeon" and not ataxia.retardation then
-    send("curing prioaff aeon")
+  elseif aff == "aeon" then -- also in a room that slows us already: no order went out there until v4.7.562
+    prioNow("aeon")
     retardationOn()
   -- Asthma gained while aeon active - prioritize asthma so we can smoke elm
   elseif aff == "asthma" and ataxia.afflictions.aeon then
-    send("curing prioaff asthma")
+    prioNow("asthma")
   elseif aff == "impatience" and ataxia_facingClass() == "Serpent" then
     myaeon = true
   -- Darkshade duration tracking - auto-prioritize after threshold
@@ -375,7 +390,7 @@ function gotAff()
 
 -- Downstream consumers key on the BARE name. ApplySwaps tests `aff == "burning"` and
 -- Stack_My_Affs looks the name up in the herb tables (002_Wide_Groups lists bare names
--- only), so every one of them was dead for stacking affs while we passed "burning3".
+-- only), so every one of them was dead for stacking affs while we passed the raw name.
 local base = ataxia_stackAff(aff) or aff:lower()
 
 -- DAMNATION lives on the SELF path, and until v4.7.276 nothing put it there. Both the alarm
@@ -387,7 +402,7 @@ if base == "pyre" then
   -- Only a Paladin can apply pyre (PERFORM PYRE), so this is a reliable class tell -- and
   -- the one that still works when the target is not in NDB.
   ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.fightingPaladin = true
+  ataxiaTemp.fightingPaladinAt = getEpoch() -- a time, not a switch: nothing ever turned the switch off (v4.7.562)
 end
 if DAMNATION_AFFS[base] and checkDamnationThreat then checkDamnationThreat() end
 
@@ -430,6 +445,7 @@ function lostAff()
 		end
 	end
 
+	if aff[1] == "aeon" and ataxiaTemp then ataxiaTemp.aeonGiven = nil end
 	if aff[1] == "guilt" then
 		send("curing focus on")
   elseif aff[1] == "voyria" or aff[1] == "latency" then
@@ -453,6 +469,8 @@ function lostAff()
   elseif aff[1] == "aeon" and ataxia.retardation then
     retardationOff()
     myaeon = false
+  elseif aff[1] == "asthma" and Algedonic and Algedonic.aeonUp and Algedonic.aeonUp() and ataxia_prioSlot() ~= "aeon" then
+    prioNow("aeon") -- the lungs are free again: the elm can go
   elseif aff[1] == "impatience" then
      myaeon = false
   -- impSnap removed: Serpents no longer deliver impatience via SNAP, they use Impulse instead

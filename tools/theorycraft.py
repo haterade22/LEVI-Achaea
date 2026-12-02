@@ -1335,7 +1335,8 @@ def fork(args):
     given = args.gap is not None
     if not given:
         args.gap = FORK_GAP
-        gap_note = "DSTAB gap 1.83 = other Serpents' median (n=195): the fork's attacker is another Serpent."
+        gap_note = "DSTAB gap 1.83 = other Serpents' median (n=%d): the fork's attacker is another Serpent." % (
+            rules["rules"]["attack.gap.others.dstab"]["n"])
     elif args.gap_preset:
         # gap_line's text without its "GAP   " head.
         gap_note = "Gap " + gap_line(args, rules)[6:]

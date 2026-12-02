@@ -49,11 +49,14 @@ packageName: ''
 -- ============================================================================
 -- PALADIN DETECTION HELPER
 -- ============================================================================
--- Checks NDB class OR combat-detected flag (set when pyre is applied)
+-- Checks NDB class OR a pyre on us, now or in the last 60 s (only a Paladin gives it)
 -- This allows Damnation defense to work even if target isn't in NDB
+local PYRE_MEMORY = 60
 
 local function isPaladinTarget()
-  return (ataxia_facingClass() == "Paladin") or (ataxiaTemp and ataxiaTemp.fightingPaladin)
+  if ataxia_facingClass() == "Paladin" or affed("pyre") then return true end
+  local at = ataxiaTemp and ataxiaTemp.fightingPaladinAt
+  return (at and getEpoch() - at < PYRE_MEMORY) and true or false
 end
 
 -- ============================================================================

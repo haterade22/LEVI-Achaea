@@ -432,7 +432,7 @@ v4.7.419.
 | Relayed claim | Game data | Status | Our code now |
 |---|---|---|---|
 | "dstab is the fastest 2venoms in the game" | DSTAB 2.80 s of balance (WIKI). A Druid wyvern's FRENZY gives two venoms in 2.20 s (WIKI); a knight's DSL runs 2.0-2.4 s in our logs | Contradicted on the data we hold; true within the Serpent kit | DSTAB is already the default attack |
-| "hypochondria afflicts impatience after 10 seconds" | One log shows hypochondria giving impatience on its own; the game's record gives no time | Effect CONFIRMED (one log); 10 s UNVERIFIED | Defence cures it early (prioaff, v4.7.419); the offense does not plan around it |
+| "hypochondria afflicts impatience after 10 seconds" | Three logs time it: one step each 3.1 s (section 2 below) | Effect CONFIRMED; the time is 9.3 s from nothing, and 3.1 s when nausea and lethargy are up | Defence cures it early (prioaff, v4.7.419); the offense does not plan around it |
 | `impulse masochism monkshood` "now exists" and gives impatience with asthma + weariness | The wiki's IMPULSE takes no venom; masochism is a trivial suggestion; the reaction list was never captured. Our spar (2026-11-07): every impulse with a venom bit (13 of 13), and the monkshood reaction fired on 8 of 10 monkshood bites, all 7 masochism impulses among them | Venom form CONFIRMED (13 of 13); the reaction is SEEN (8 of 10), its conditionals still our table's | Already sent, with the target, from several paths |
 | fratricide makes impulses (mentals only) relapse "at 2.25s" | "causes hypnotic impulses to relapse a short time after being first introduced" | Effect CONFIRMED; 2.25 s UNVERIFIED | Window 3.0 s -> 2.25 s (v4.7.419) |
 | "three sources of relapsing effects" | Two Serpent sources in the game data: scytherus and fratricide | Third not identified | -- |
@@ -464,41 +464,72 @@ v4.7.419.
 
 ### 2. Hypochondria's delayed impatience
 
+- **The rule (MEASURED, 2026-12-02).** Every 3.1 s hypochondria gives the first of **nausea, lethargy, impatience** that
+  the victim does not have at that moment. When all three are up, the step gives nothing and the clock goes on. Every
+  step of every hypochondria spell in the three logs that have one fits: 38 of 38, 26 with an affliction and 12 with
+  nothing to give (`kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt`,
+  `..._elmer_alchemist-vs-serpent_loss_Z5cyffxx.txt`, `..._nikita_depthswalker-vs-serpent_win_X8pRorzR.txt`).
+- **So the time to the impatience depends on us.** From nothing it is 9.3 s. With nausea and lethargy up it is at most
+  3.1 s. Nausea that is cured in the middle comes again first: in azbErKcK (rows 2587 to 2883) that moved the impatience to
+  12.4 s. One ginseng that takes the nausea buys one step.
+- **It goes on.** In Z5cyffxx (row 4362) nobody cured the hypochondria for 46 s, and it gave impatience five times.
+- **A cure of the hypochondria ends it.** In none of the spells did a step come after the cure (Z5: 3 of 3 that were cured
+  inside 9.3 s had no impatience).
+- **What was wrong here.** The relayed notes said 10 s (they count from nothing). The Depthswalker log of 2026-10-11 gave
+  about 5 s, because that victim already had nausea. Addiction is not in the chain; a player says that it was once
+  (classlead #348).
 - **Game data.** The record says nothing about it: "Hypochondriacs often think they are suffering
-  from afflictions they do not have." Cure: Eat Lobelia / Eat Argentum
-  (`kb/raw/live/affliction_show/hypochondria.txt`).
-- **It happens (CONFIRMED, one log).** In `kb/raw/logs/2026-10-11_mystor_shikudo-vs-depthswalker_loss_EveP2TVe.txt`,
-  hypochondria lands at 20:17:44 (774-775, "A terrible sense of unease comes over you."), lethargy
-  between 20:17:46 and 20:17:47 (879), and impatience at 20:17:49 (945-946, "You shuffle your feet
-  noisily, suddenly bored."), with no attacker line before either. The order nausea -> lethargy ->
-  impatience is credited to Classleads #154 (31 July 2025) in `.claude/classes/depthswalker.md`;
-  that text is not in `kb/raw`, so it is second-hand.
-- **The 10 s is UNVERIFIED.** The log's stamps are whole seconds. Counted from the latest
-  hypochondria, the impatience came about 5 s later. An earlier hypochondria landed at 20:17:39
-  (575) and was cured a second later (598-600, "You eat an argentum flake."); counted from that one,
-  the gap is about 10 s, which would mean the clock survived the cure. One log cannot tell the two
-  apart. The victim also already had nausea, the first symptom, which may have shortened the chain.
-- **Also unverified:** whether curing hypochondria inside the window stops the impatience.
+  from afflictions they do not have." Cure: Eat Lobelia / Eat Argentum (`kb/raw/live/affliction_show/hypochondria.txt`).
 - **How a Serpent gives it.** Hypochondria is a COMPLEX suggestion (`kb/raw/wiki/Hypnosis.wiki:353`),
   so it comes through HYPNOTISE / SUGGEST / SEAL / SNAP, not IMPULSE. The curare reaction also gives
-  it (fratricide + nausea + scytherus, and it consumes them: the user's table, 2026-11-11), and our
-  offence never picks that reaction.
+  it (fratricide + nausea + scytherus, and it consumes them), and our offence never picks that reaction.
 - **Our code, offense.** The offense gives hypochondria two ways: it is the first of hypnolock's
   three complex suggestions (selectHypnoLockSuggestions, :520-530), and the curare reaction's result,
-  which the offence no longer picks (since v4.7.489; trigger 016 still records it if it fires). It reads it twice: as a PRIORITY 4 "third condition" for the
-  monkshood impulse (impatienceConditionsMet, :777), and as one of the four mentals the focus-lock
-  push counts (MENTAL_AFFS, :810-815, for focusLockReady, :825-832). It does not wait for the free
+  which the offence no longer picks (since v4.7.489; trigger 016 still records it if it fires). It reads it twice: as a
+  PRIORITY 4 "third condition" for the monkshood impulse (impatienceConditionsMet, :777), and as one of the four mentals
+  the focus-lock push counts (MENTAL_AFFS, :810-815, for focusLockReady, :825-832). It does not wait for the free
   impatience, as the Depthswalker offense does (`depthswalker.selectInstillLock`, `depthswalker/015_CC_Depthswalker.lua:519`).
-  Nothing models the delay: `017_Affliction_Management.lua` has no hypochondria clock, and the
+  Nothing models the chain on a target: `017_Affliction_Management.lua` has no hypochondria clock, and the
   boredom-line trigger (`414_Impatience_1`) records impatience alone, deliberately without
   back-filling hypochondria.
-- **Our code, defence.** Hypochondria is priority 5 (`ataxia/001_Default_Curing_Prios.lua:254`;
-  row 5 of the live normal set). hypoImp (on by default) raises it to 1 and impatience to 4 when
-  lethargy, nausea or addiction is up too (`algedonic_defense_1.0/001_Anti_Priorities.lua:189-196`).
-  Since v4.7.419 `Algedonic.AntiSerpent` sends `curing prioaff hypochondria` while it is up and
-  paralysis is not (:780-783 of that file), the branch AntiDepthswalker already had (:452-453).
-- **Settle.** A `fightlog` recording of hypochondria on someone without nausea, left uncured; then
-  one cured within a couple of seconds, to see whether the impatience still comes.
+- **Our code, defence.** Hypochondria is priority 5. hypoImp (on by default) raises it to 1 and impatience to 4 when
+  lethargy or nausea is up too. `Algedonic.AntiSerpent` sends `curing prioaff hypochondria` while it is up and
+  paralysis is not (v4.7.419), the branch AntiDepthswalker already had.
+
+### 2b. The bomb: addiction + nausea + scytherus (v4.7.562)
+
+- **Game data (CONFIRMED).** EKANELIA: scytherus with addiction and nausea gives **camus**, and the bonus conditional
+  haemophilia gives a second camus (`kb/raw/logs/ours/2026-11-23_083421_Xylarys.log`, rows 3172-3194). Camus is damage
+  only. The scytherus relapse repeats the reaction some 2.1 s later.
+- **What it costs (OTHER PLAYERS' logs).** No haemophilia: one hit and one relapse (azbErKcK, rows 3870-3894). With
+  haemophilia: 4 x 994 = 3976 health in 2.1 s, with no lock at all (X8pRorzR, rows 1889-1975); 681 + 1362, then
+  1362 + 1362 on the next bite (Z5cyffxx, rows 5555-5586).
+- **One ginseng breaks it (MEASURED, our own Serpent fights).** In the logs `2026-11-11_101216`, `2026-11-11_101431`,
+  `2026-11-11_102100`, `2026-11-11_102108`, `2026-11-12_133225`, `2026-11-23_083421`, `2026-11-25_094536` and
+  `2026-11-25_095448` (all in `kb/raw/logs/ours/`) the target ate ginseng or ferrum between our addiction + nausea and our
+  next scytherus bite 12 times, and the reaction did not come once. Without that herb it came 8 of 8 times. (Six more bites
+  are not counted: for two the log does not show the setup, and four came more than 12 s after it.)
+- **The fork.** A player: "If you eat kelp, you get bombed; if you eat ginseng, you get locked." The developer accepts it as
+  "very punishing (as it should be)" (classlead #12). Ginseng and kelp share the herb balance, and the herb takes ONE of its
+  afflictions by chance (`kb/curing/server-side-curing.md`, "PRIOAFF names the herb").
+- **Our defence** (`Algedonic.serpentBomb`, `001_Anti_Priorities.lua`). It sends `curing prioaff addiction`, which only
+  names the herb:
+
+  | Of asthma, slickness, anorexia we have | What goes first |
+  |---|---|
+  | none | the ginseng, also before paralysis |
+  | one | paralysis, then the ginseng. With haemophilia and our health under 80%: the ginseng |
+  | two or more, or anorexia | the lock. The bomb gets nothing |
+
+  It gives the slot back when addiction or nausea is gone. In a group fight paralysis is first at all times (v4.7.559).
+- **Why these lines.** A model of this one fork, 2000 fights for each rule (a model, not a fact of the game: herb picks by
+  chance, a Serpent that alternates kelp venoms and the setup): the old curing died in 40% of the fights and was truelocked
+  in 4%. This rule: 14% and 6%. Ginseng before paralysis at all times: truelocked in 23%. To wait for the haemophilia is
+  too late: in X8pRorzR it came 1.65 s before the damage, which is one herb, and that herb misses one time in three.
+- **Our offence does not give haemophilia first, on purpose.** Two camus hits and a relapse need one more round (an impulse
+  with notechis) before the bite, and a target that eats in that round breaks the bomb in about half of the cases. By that
+  arithmetic "bite as soon as addiction and nausea are up" gives 3.3 units of damage for two rounds, against 2.3 for
+  "haemophilia first". If a Serpent of ours has haemophilia up for another reason, the bonus comes by itself.
 
 ### 3. IMPULSE MASOCHISM MONKSHOOD
 
@@ -515,8 +546,9 @@ v4.7.419.
   "disfigurement" is its old name, `kb/CONFLICTS.md`).
 - Ekanelia (WIKI, Venom.wiki:383-391): a reaction has a trigger venom ("this is what you bite
   with"), conditionals, a result, and sometimes a bonus conditional and bonus result; "** Reactions
-  fire on the bite command." The game's list of reactions (`EKANELIA`, `EKANELIA STUDY <reaction>`)
-  has never been captured.
+  fire on the bite command." The game's list of reactions
+  (`EKANELIA`) is in `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log`, rows 3172-3183: monkshood with asthma,
+  masochism and weariness gives impatience, as our table says. Of the `EKANELIA STUDY` pages only scytherus is captured.
 - **What the notes add (PLAYER).** IMPULSE now takes a venom as well, and `impulse masochism
   monkshood` gives masochism (the impulse), disloyalty (the venom) and, if the target has asthma
   and weariness, impatience. That matches our own reaction table (monkshood: asthma + masochism +
@@ -1271,14 +1303,14 @@ ekanelia_overview:
     ("this is what you bite with"), conditionals the victim must already have, and a result;
     some add a bonus conditional and a bonus result. "only the fangs of the serpent are
     sufficient for this purpose" and "** Reactions fire on the bite command." The game lists the
-    reactions you know with EKANELIA and explains one with EKANELIA STUDY <reaction>; neither has
-    been captured. So every reaction below comes from our own table (EKANELIA_TABLE, :541-591;
-    header, :30-37) and is UNVERIFIED. The relayed notes (2026-10-12) agree on one: monkshood.
-    Our spar (2026-11-07) saw two fire, with "You sense the weakness in <target> as your <venom>
+    reactions you know with EKANELIA and explains one with EKANELIA STUDY <reaction>. The list is captured
+    (kb/raw/logs/ours/2026-11-23_083421_Xylarys.log, rows 3172-3183) and agrees with our own table
+    (EKANELIA_TABLE) for all seven: conditionals, result, and that only curare consumes. It shows a bonus for
+    scytherus alone. Our spar (2026-11-07) saw two fire, with "You sense the weakness in <target> as your <venom>
     takes hold.": monkshood on 8 of 10 bites, each followed by her impatience line (rule
     reaction.monkshood.seen), and loki on 1 of 2, the recklessness impulse, followed by a paralysis
     line and no nausea line (FL 1406-1414; rule reaction.loki). Our seat cannot see her
-    afflictions, so the conditionals stay ASSUMED.
+    afflictions, so the spar alone proves no conditional; the game's list does.
   description: |
     Ekanelia is a Serpent skill that ADDS bonus afflictions to BITE attacks
     when specific conditionals are present on the target.
@@ -1335,7 +1367,7 @@ ekanelia_transformations:
     bonus_effect: hypochondria
     total: "paralysis + hypochondria"
     consumes: true
-    notes: "PLAYER (the user's Ekanelia table, 2026-11-11): the only reaction that CONSUMES its conditionals ('Cons? Yes'). It was hypersomnia + masochism here and in the code, from no source. Since then the offence never picks it (EKANELIA_TABLE `consumes`, skipped by selectImpulsePair; no branch in selectBiteVenom or selectOpportunisticEkanelia): it would eat scytherus (the camus loop) and fratricide for one hypochondria."
+    notes: "CONFIRMED (the game's own EKANELIA list, kb/raw/logs/ours/2026-11-23_083421_Xylarys.log rows 3172-3183; the user gave the same table on 2026-11-11): the only reaction that CONSUMES its conditionals ('Cons Yes'). It was hypersomnia + masochism here and in the code, from no source. Since then the offence never picks it (EKANELIA_TABLE `consumes`, skipped by selectImpulsePair; no branch in selectBiteVenom or selectOpportunisticEkanelia): it would eat scytherus (the camus loop) and fratricide for one hypochondria."
 
   voyria:
     conditionals: [anorexia, impatience, vertigo]
@@ -1356,7 +1388,8 @@ ekanelia_transformations:
     normal_effect: scytherus
     bonus_effect: camus
     total: "scytherus + camus damage"
-    notes: "Heavy damage output when conditions met. (A haemophilia 'bonus conditional' this page listed is in neither our code nor any game data.)"
+    bonus_conditionals: [haemophilia]   # a second camus hit
+    notes: "CONFIRMED (EKANELIA STUDY SCYTHERUS, kb/raw/logs/ours/2026-11-23_083421_Xylarys.log rows 3187-3194: 'Bonus conditionals: haemophilia', 'Bonus result: camus'). The scytherus relapse repeats the reaction, so haemophilia makes four hits out of two (section 'The bomb'). This page said until v4.7.562 that the bonus conditional was in no game data."
 ```
 
 ---
@@ -1486,7 +1519,7 @@ impatience_prevention:   # this was "impulse_prevention: Impulse requires asthma
     - "When asthma + weariness are both up, cure asthma first (astWear: asthma -> 3 against a Serpent target)"
     - "Asthma and weariness are BOTH kelp cures - you can only cure one at a time"
     - "Curing masochism in advance does NOT stop the impulse route (the impulse brings it); it only stops a plain BITE monkshood"
-    - "Hypochondria gives impatience on its own seconds later: cure it early (AntiSerpent prioaff, v4.7.419)"
+    - "Hypochondria gives impatience on its own after 9.3 s, or after 3.1 s with nausea and lethargy up: cure it early (AntiSerpent prioaff, v4.7.419)"
 
 bloodroot_competition:
   description: "Paralysis and slickness BOTH cure with bloodroot"
@@ -1545,7 +1578,7 @@ priority_cures:
   - weariness: "Blocks Fitness; a monkshood conditional (kelp - competes with asthma)"
   - paralysis: "Blocks the tree and physical movement - prioritize over slickness when can't smoke"
   - slickness: "Blocks salves - cure with bloodroot OR smoke valerian (if no asthma)"
-  - hypochondria: "Gives impatience on its own seconds later (relayed: 10 s)"
+  - hypochondria: "Every 3.1 s the first of nausea, lethargy and impatience that we do not have"
   - fratricide: "Impulses relapse shortly after landing; poison resistance down"
   - impatience: "Restore focus ability"
   - anorexia: "Restore eating ability"
@@ -1580,7 +1613,7 @@ recommended_strategy: |
      The impulse brings the masochism, so asthma + weariness are what you can deny.
 
   2. HYPOCHONDRIA AND FRATRICIDE EARLY: hypochondria hands over impatience on its own
-     seconds later; fratricide makes each impulse relapse shortly after it lands. Cure
+     after 9.3 s at the latest; fratricide makes each impulse relapse shortly after it lands. Cure
      fratricide at once when scytherus is up.
 
   3. TREE EARLY: Touch tree when you have asthma + slickness + (impatience OR anorexia).
@@ -1596,7 +1629,11 @@ recommended_strategy: |
      re-apply quicksilver at once; the shell forms about 10 s after the application
      (CONFIRMED, Infernal logs).
 
-  6. KELP STACK AWARENESS: Track your kelp stack. If kelp is depleted
+  6. BREAK THE BOMB: addiction + nausea up = the next scytherus bite also does camus damage,
+     twice with haemophilia. Eat ginseng (or ferrum) once, while the lock is not close.
+     See 'The bomb'.
+
+  7. KELP STACK AWARENESS: Track your kelp stack. If kelp is depleted
      and you have asthma + weariness, you're in serious danger.
 
 anti_serpent_function: |
@@ -1613,6 +1650,8 @@ anti_serpent_function: |
      at most once per 4 s and only while our shield is down (GMCP Char.Defences, :750-766). The `cq all`
      in front of a redundant touch cleared a held lock-breaker with it. The shield still spends
      equilibrium with asthma up, which holds FITNESS about 3.4 s (kb/CONFLICTS.md #50, open).
+  Between 1 and 2 since v4.7.562: the bomb (addiction + nausea) -> `curing prioaff addiction`, with
+     the rules in 'The bomb' below. While it holds, branches 3 and 4 do not run, and branch 2 only shields
   3. hypochondria, no paralysis -> `curing prioaff hypochondria` (:780-783, v4.7.419)
   4. fratricide + scytherus, no paralysis -> `curing prioaff fratricide` (:789-791, v4.7.419)
   PRIOAFF writes no stored priority, so 3 and 4 are right in whichever curingset is active.
@@ -1633,7 +1672,8 @@ anti_serpent_function: |
     (kb/CONFLICTS.md Resolved 2026-11-08, was #74).
   - paraAst (on): paralysis -> 1 when asthma + paralysis + slickness (:206-211)
   - fratLock (on): fratricide -> 4 when fratricide + asthma + slickness (:222-227)
-  - hypoImp (on): hypochondria -> 1 and impatience -> 4 when lethargy, nausea or addiction is up too (:190-196)
+  - hypoImp (on): hypochondria -> 1 and impatience -> 4 when lethargy or nausea is up too (addiction counted too
+    until v4.7.562, and it is not in the chain)
   - scyPara (OFF by default, swaps/002:37): scytherus -> 2 when paralysis is up too (:139-143)
   Each is restored when its affliction is cured (:274-337). Since 2026-11-08 paraAst, astWear and fratLock (and
   WATER) test the priority first (comment, :168-172): ApplySwaps runs on every gain, and each one re-sent a write
@@ -2077,12 +2117,12 @@ server's is open (#69), and under the second reading each cost is about 0.12 s h
 |-------|----------------------|----------------------|
 | kalmia | clumsiness + weariness | asthma + **slickness** |
 | monkshood | asthma + masochism + weariness | disloyalty + **impatience** |
-| curare | hypersomnia + masochism | paralysis + **hypochondria** |
+| curare | fratricide + nausea + scytherus (it CONSUMES them) | paralysis + **hypochondria** |
 | loki | confusion + recklessness | random + **nausea + paralysis** |
-| scytherus | addiction + nausea | scytherus + **camus damage** |
+| scytherus | addiction + nausea (with haemophilia: twice) | scytherus + **camus damage** |
 
-These are our own `EKANELIA_TABLE`: the game's list (EKANELIA / EKANELIA STUDY) was never captured,
-and the relayed notes confirm only monkshood. Since v4.7.419 the success line (`serpent/016`) records
+The game's own list agrees with our `EKANELIA_TABLE` for all seven reactions
+(`kb/raw/logs/ours/2026-11-23_083421_Xylarys.log`, rows 3172-3194; only SCYTHERUS was studied). Since v4.7.419 the success line (`serpent/016`) records
 each reaction's result on the target (`serpent.EKANELIA_RESULTS`). The 2026-11-07 spar saw that line,
 "You sense the weakness in <target> as your <venom> takes hold.", for monkshood (8 of 10) and loki (1 of 2).
 

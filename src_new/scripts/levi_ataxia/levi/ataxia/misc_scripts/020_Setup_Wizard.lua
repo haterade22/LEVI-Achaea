@@ -1402,6 +1402,7 @@ function leviSetup.setupSlc(rest)
       {"autoParry",      "Auto Parry"},
       {"autoShield",     "Auto Shield"},
       {"sscPriority",    "SSC Priority"},
+      {"preRestore",     "Restore Before Break"},
       {"partyCallout",   "Party Callout"},
       {"warningAlerts",  "Warning Alerts (2 hit)"},
       {"criticalAlerts", "Critical Alerts (1 hit)"},
@@ -1465,7 +1466,7 @@ function leviSetup.setupSlc(rest)
   -- Boolean toggles
   local boolKeys = {
     enabled = "Master Toggle", autoParry = "Auto Parry", autoShield = "Auto Shield",
-    sscPriority = "SSC Priority", partyCallout = "Party Callout",
+    sscPriority = "SSC Priority", preRestore = "Restore Before Break", partyCallout = "Party Callout",
     warningAlerts = "Warning Alerts", criticalAlerts = "Critical Alerts",
     guiWindow = "GUI Window", antiShikudo = "Anti-Shikudo Parry",
   }

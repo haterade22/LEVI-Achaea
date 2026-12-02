@@ -33,7 +33,16 @@ A log splits at its first sent `setalias lv...` row, because `aconfig rounds ali
 | ours/081532_Tabethys | alias | Monk | 4.7.471 | 847.2 | 0.00 | 0 | 43 of 43 | 0.0% | 11 | 0 | 0 | 19.8 |
 | ours/102138_Tabethys | alias | Monk | 4.7.471 | 165.6 | 0.20 | 10 | 57 of 57 | 0.0% | 31 | 0 | 0 | 22.5 |
 | ours/102828_Harkon | alias | Monk | 4.7.471 | 315.6 | 0.07 | 2 | 44 of 44 | 0.0% | 8 | 0 | 2 | 14.9 |
+| ours/120238_Aegoth | raw | Infernal | 4.7.478 | 155.6 | 8.31 | 26 | 0 of 2 | 0.0% | 0 | 0 | 0 | 14.0 |
 | ours/164635_Saibel | raw | Serpent | 4.7.478 | 119.2 | 0.13 | 6 | 0 of 0 | - | 0 | 0 | - | 38.8 |
+| ours/101216_Ysindrolir | raw | Serpent | 4.7.478 | 102.0 | 0.83 | 12 | 0 of 0 | - | 0 | 0 | - | 27.1 |
+| ours/101431_Mizik | raw | Serpent | 4.7.478 | 387.7 | 0.75 | 45 | 0 of 10 | 0.0% | 0 | 0 | 3 | 17.9 |
+| ours/102100_Vrox | raw | Serpent | 4.7.487 | 3.9 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | 7.4 |
+| ours/102108_Mizik | raw | Serpent | 4.7.487 | 400.1 | 0.62 | 45 | 1 of 12 | 0.0% | 0 | 0 | 3 | 22.1 |
+| ours/133225_Aegoth | raw | Serpent | 4.7.487 | 318.0 | 0.42 | 31 | 0 of 8 | 0.0% | 0 | 0 | 0 | 26.6 |
+| ours/083421_Xylarys | raw | Serpent | 4.7.510 | 180.8 | 0.03 | 0 | 0 of 0 | - | 0 | 0 | - | 22.5 |
+| ours/094536_Ficus | raw | Serpent | 4.7.524 | 78.9 | 0.38 | 9 | 0 of 1 | 0.0% | 0 | 0 | 0 | 26.1 |
+| ours/095448_Akri | raw | Serpent | 4.7.524 | 83.4 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | 27.4 |
 | ours/104923_Harkon | raw | Magi | 4.7.554 | 173.2 | 0.84 | 30 | 0 of 0 | - | 0 | 0 | - | - |
 | ours/105932_Aegoth | raw | Magi | 4.7.554 | 304.9 | 0.47 | 17 | 0 of 0 | - | 0 | 0 | - | - |
 
@@ -276,6 +285,23 @@ Monk, v4.7.471, 2026-11-03. Rows 0-7447, 315.6 s.
 - Wrong target rows: 5475, 6185.
 - Rewrite rows: 2033, 2592, 3203, 3506, 3860, 4282, 4673, 5006, 5343, 5862, 6185.
 
+### 2026-11-06_120238_Aegoth.log, raw rounds
+
+Infernal, v4.7.478, 2026-11-06. Rows 0-2314, 155.6 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 8.31 (133 / 16) | <= 0.1 per recovery | - |
+| `was added to your` rows | 26 | <= 2 | - |
+| Setup before spender, per flush | 0 of 2 | every round | - |
+| Superseded attacks that ran | 0.0% (0 / 2) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | 0 of 2 checked | none | - |
+| Rounds per minute in attack bursts | 14.0 (8 recoveries, 34.4 s active) | - | - |
+
+- Setup rows: 1383, 2020.
+
 ### 2026-11-07_164635_Saibel.log, raw rounds
 
 Serpent, v4.7.478, 2026-11-07. Rows 0-2067, 119.2 s.
@@ -290,6 +316,136 @@ Serpent, v4.7.478, 2026-11-07. Rows 0-2067, 119.2 s.
 | Alias complaints | 0 | none | - |
 | Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
 | Rounds per minute in attack bursts | 38.8 (52 recoveries, 80.5 s active) | - | - |
+
+### 2026-11-11_101216_Ysindrolir.log, raw rounds
+
+Serpent, v4.7.478, 2026-11-11. Rows 0-2815, 102.0 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.83 (15 / 18) | <= 0.1 per recovery | - |
+| `was added to your` rows | 12 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | 27.1 (17 recoveries, 37.6 s active) | - | - |
+
+### 2026-11-11_101431_Mizik.log, raw rounds
+
+Serpent, v4.7.478, 2026-11-11. Rows 0-9741, 387.7 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.75 (49 / 65) | <= 0.1 per recovery | - |
+| `was added to your` rows | 45 | <= 2 | - |
+| Setup before spender, per flush | 0 of 10 | every round | - |
+| Superseded attacks that ran | 0.0% (0 / 10) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | 3 of 10 checked | none | - |
+| Rounds per minute in attack bursts | 17.9 (46 recoveries, 154.6 s active) | - | - |
+
+- Setup rows: 3921, 4307, 5613, 5794, 6554, 7187, 7635, 8031, 8376, 9407.
+- Wrong target rows: 3921, 5613, 5794.
+
+### 2026-11-11_102100_Vrox.log, raw rounds
+
+Serpent, v4.7.487, 2026-11-11. Rows 0-245, 3.9 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.00 (0 / 1) | <= 0.1 per recovery | - |
+| `was added to your` rows | 0 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | 7.4 (1 recoveries, 8.1 s active) | - | - |
+
+### 2026-11-11_102108_Mizik.log, raw rounds
+
+Serpent, v4.7.487, 2026-11-11. Rows 0-8873, 400.1 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.62 (49 / 79) | <= 0.1 per recovery | - |
+| `was added to your` rows | 45 | <= 2 | - |
+| Setup before spender, per flush | 1 of 12 | every round | - |
+| Superseded attacks that ran | 0.0% (0 / 12) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | 3 of 12 checked | none | - |
+| Rounds per minute in attack bursts | 22.1 (49 recoveries, 133.1 s active) | - | - |
+
+- Setup rows: 147, 752, 1532, 1699, 2169, 2500, 2921, 4774, 5042, 7538, 7587.
+- Wrong target rows: 1532, 2921, 4774.
+
+### 2026-11-12_133225_Aegoth.log, raw rounds
+
+Serpent, v4.7.487, 2026-11-12. Rows 0-6686, 318.0 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.42 (36 / 86) | <= 0.1 per recovery | - |
+| `was added to your` rows | 31 | <= 2 | - |
+| Setup before spender, per flush | 0 of 8 | every round | - |
+| Superseded attacks that ran | 0.0% (0 / 8) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | 0 of 8 checked | none | - |
+| Rounds per minute in attack bursts | 26.6 (71 recoveries, 160.4 s active) | - | - |
+
+- Setup rows: 306, 481, 628, 1668, 2947, 4344, 5014, 5684.
+
+### 2026-11-23_083421_Xylarys.log, raw rounds
+
+Serpent, v4.7.510, 2026-11-23. Rows 0-3284, 180.8 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.03 (1 / 31) | <= 0.1 per recovery | - |
+| `was added to your` rows | 0 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | 22.5 (31 recoveries, 82.8 s active) | - | - |
+
+### 2026-11-25_094536_Ficus.log, raw rounds
+
+Serpent, v4.7.524, 2026-11-25. Rows 0-2321, 78.9 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.38 (9 / 24) | <= 0.1 per recovery | - |
+| `was added to your` rows | 9 | <= 2 | - |
+| Setup before spender, per flush | 0 of 1 | every round | - |
+| Superseded attacks that ran | 0.0% (0 / 1) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | 0 of 1 checked | none | - |
+| Rounds per minute in attack bursts | 26.1 (20 recoveries, 45.9 s active) | - | - |
+
+- Setup rows: 2178.
+
+### 2026-11-25_095448_Akri.log, raw rounds
+
+Serpent, v4.7.524, 2026-11-25. Rows 0-1432, 83.4 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.00 (0 / 21) | <= 0.1 per recovery | - |
+| `was added to your` rows | 0 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | 27.4 (17 recoveries, 37.2 s active) | - | - |
 
 ### 2026-12-02_104923_Harkon.log, raw rounds
 

@@ -101,6 +101,15 @@ describe("setStackAff() — no spurious keys", function()
     expect(count).toBe(0)
   end)
 
+  it("setafflictionstackslevi() never clears a stack that we have: a new target is not a cure", function()
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/015_Set_Affliction_Stacks_to_Zero.lua")
+    ataxia.afflictions = { burning = 3, pyre = 0 }
+    setafflictionstackslevi()
+    expect(ataxia.afflictions.burning).toBe(3)
+    expect(ataxia.afflictions.pyre).toBe(0)
+    expect(ataxia.afflictions.horror).toBe(0)
+  end)
+
   it("setafflictionstackslevi() zeroes every stacking aff", function()
     -- Rewritten to iterate the shared list. The hand-written copy it replaced was MISSING
     -- temperedcholeric, so an Alchemist's fourth humour was never reset, and carried a
@@ -165,6 +174,15 @@ describe("ataxia_promptAffs() — numeric aff display", function()
     horror              = "HORROR",
     pyre                = "PYRE",
   }
+
+  it("draws nothing when every stack is cured (0), and no empty bracket", function()
+    ataxia.vitals = { bleed = 0 }
+    ataxia.afflictions = { burning = 0, pyre = 0 }
+    expect(ataxia_promptAffs()).toBe("")
+    ataxia.afflictions = { burning = 2, pyre = 0 }
+    local two = ataxia_promptAffs()
+    expect(two:find("burns", 1, true) ~= nil and two:find("PYRE", 1, true) == nil).toBeTrue()
+  end)
 
   for affName, abbrev in pairs(affAbbrevs) do
     local a, b = affName, abbrev

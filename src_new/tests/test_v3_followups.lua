@@ -97,7 +97,7 @@ local function world(who)
   -- 390's legacy kelp backtrack and its V2 hook (001_Core, not loaded) stay out of the way.
   lastKelp, lastKelpAffs, kelpDisambiguateTimer, onTargetSmokeV2 = nil, nil, nil, nil
   ataxiaNDB_getClass = function(n) return CLASS[n] end
-  ataxia_promptCommands, lpreapply = function() end, function() end
+  ataxia_promptCommands, ataxia_preRestore = function() end, function() end
   haveDef = function() return false end
   gmcp, ataxiaTables, lb, shikudoLedger = {}, {}, {}, nil
   ataxiaBasher = { enabled = false }

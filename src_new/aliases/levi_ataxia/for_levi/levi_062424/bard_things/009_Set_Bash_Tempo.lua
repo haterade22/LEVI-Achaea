@@ -29,6 +29,6 @@ if not table.contains(tempos, x) then
 else
 	ataxia.bardStuff = ataxia.bardStuff or {}
 	ataxia.bardStuff.bashTempo = x
-	ataxiaEcho("Bash tempo set to "..x.." (vivace = most back-position hits, 5 of 12 -- 5 of 6 with bashflourish; moderato 2 of 7; allegro reaches back fastest on squishy denizens; none = leave tempo unmanaged).")
+	ataxiaEcho("Bash tempo set to "..x.." (vivace = most back hits, 3 of 10; moderato 2 of 7; adagio 3 of 11; allegro reaches the back fastest on squishy denizens; none = leave tempo unmanaged). `bashflourish` shows the numbers.")
 	ataxia_saveSettings(false)
 end

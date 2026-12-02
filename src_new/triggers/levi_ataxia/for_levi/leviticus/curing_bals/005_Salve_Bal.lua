@@ -31,7 +31,7 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: You may apply another salve or balm to yourself.
+- pattern: You may apply another salve to yourself.
   type: 3
 ]]--
 

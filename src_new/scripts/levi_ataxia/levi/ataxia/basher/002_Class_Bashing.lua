@@ -906,25 +906,73 @@ local FLOURISH_CD = 15            -- the boon's own proc cooldown
 local FLOURISH_HOLD = 4           -- replay window across the 0.3s re-queue loop (~two balances)
 local FLOURISH_SIDE_HOLD_MAX = 10 -- longest we will wait at "side" for the dance to carry us on
 
--- FOOTWORK FLOURISH -- the boon-free policy (v4.7.311, from the 2026-09-16 tempo analysis in
--- .claude/classes/bard.md). A flourish at every RETURN TO FRONT turns Vivace's 1/6/5 cycle into
--- [flourish, 5 back hits] -- 5 of every 6 balances from the back, never a side hit -- at the price
--- of one balance of nothing per cycle. The analysis says when that price pays: on VIVACE at any
--- plausible back bonus; on ADAGIO or MODERATO only with Shadow Tempo (back bonus 100%); never on
--- ALLEGRO or no tempo, where it costs more than it buys. The tempo is read from `bardtempostance`,
--- the GAME's own line, never from config: a Tempo the character has not learned prints no line,
--- leaves the stance at "none", and the policy correctly stays off. ON by default since v4.7.312
--- (user: "We should flourish from the front to get to the back"); `bashflourish off` disables it,
--- and `bashflourish always` drops the tempo rule -- every return to front, whatever the tempo --
--- for a user who has decided the maths' Allegro/no-tempo exception does not apply to them.
+-- FOOTWORK FLOURISH -- the boon-free policy (v4.7.311; the numbers are the game's since v4.7.562).
+-- A flourish at a RETURN TO FRONT costs one balance of nothing and jumps to the back, so a cycle is
+-- [flourish, the back hits]. Whether that pays is arithmetic, from two things:
+--   * the tempo's cycle: front, side, back (ABADMIN 3159, captured 2026-11-13). Vivace is 1, 6, 3. The AB text
+--     that was pasted on 2026-09-16 said 1, 6, 5, and with 5 a flourish always paid;
+--   * the bonus of a back hit: 100% with Shadow Tempo. Without it no text has the number, so the package
+--     measures it (ataxiaBasher_bardBackHit) and uses a guess of 50% until it has 20 pairs.
+-- Vivace pays from a bonus of 56%, Adagio from 53%, Moderato from 88%, Allegro from 200%.
+-- The tempo is read from `bardtempostance`, the GAME's own line, never from config: a Tempo the character has
+-- not learned prints no line, leaves the stance at "none", and the policy stays off. ON by default since v4.7.312
+-- (user: "We should flourish from the front to get to the back"); `bashflourish off` disables it, and
+-- `bashflourish always` flourishes at every return to front, whatever the numbers say.
+local DANCE = { vivace = { 1, 6, 3 }, adagio = { 4, 4, 3 }, moderato = { 3, 2, 2 }, allegro = { 2, 1, 1 } }
+local BACK_GUESS, BACK_PAIRS, BACK_KEEP = 0.5, 20, 200
+
+-- The bonus of a back hit over a front or side hit (1 = twice the damage), and where the number is from.
+function ataxiaBasher_bardBackBonus()
+  if mnemShadowTempo == true then return 1, "Shadow Tempo" end
+  local m = ataxia.bardStuff and ataxia.bardStuff.backBonus
+  if m and (m.n or 0) >= BACK_PAIRS then return m.sum / m.n, "measured, " .. m.n .. " back hits" end
+  return BACK_GUESS, "a guess: " .. (m and m.n or 0) .. " of " .. BACK_PAIRS .. " back hits measured"
+end
+
+-- Damage for each balance in front hits: the dance alone, and with a flourish at each return to front.
+function ataxiaBasher_bardDanceRates(stance, bonus)
+  local d = DANCE[tostring(stance):lower()]
+  if not d then return nil end
+  local front, side, back = d[1], d[2], d[3]
+  return 1 + bonus * back / (front + side + back), back * (1 + bonus) / (back + 1)
+end
+
+-- Called for every hit that the game prints ("Damage dealt", trigger 350). It compares a back hit with the mean of
+-- the front and side hits on the SAME denizen with the same damage type. Critical hits, Shadow Tempo and the first
+-- 0.5 s after the dance moved us are left out: we do not know if the move prints before or after its own hit.
+function ataxiaBasher_bardBackHit(amount, dtype, crit)
+  if crit or mnemShadowTempo == true or type(target) ~= "number" then return end
+  if not (ataxia_isClass and ataxia_isClass("bard")) then return end
+  if bardtempo ~= "front" and bardtempo ~= "side" and bardtempo ~= "back" then return end
+  amount = tonumber(amount)
+  if not amount or amount <= 0 then return end
+  ataxiaTemp = ataxiaTemp or {}
+  if getEpoch() - (ataxiaTemp.bardPosAt or 0) < 0.5 then return end
+  local t = ataxiaTemp.bardBase
+  if not t or t.id ~= target or t.dtype ~= dtype then
+    t = { id = target, dtype = dtype, sum = 0, n = 0 }
+    ataxiaTemp.bardBase = t
+  end
+  if bardtempo ~= "back" then
+    t.sum, t.n = t.sum + amount, t.n + 1
+    return
+  end
+  if t.n == 0 then return end
+  local bonus = amount / (t.sum / t.n) - 1
+  if bonus < -0.5 or bonus > 3 then return end -- another attack, or a hit that the denizen's death cut short
+  ataxia.bardStuff = ataxia.bardStuff or {}
+  local m = ataxia.bardStuff.backBonus or { sum = 0, n = 0 }
+  if m.n >= BACK_KEEP then m.sum, m.n = m.sum / 2, m.n / 2 end -- old hits fade
+  m.sum, m.n = m.sum + bonus, m.n + 1
+  ataxia.bardStuff.backBonus = m
+end
+
 function ataxiaBasher_bardFootworkFlourishPays()
   local mode = ataxia.bardStuff and ataxia.bardStuff.footworkFlourish
   if not mode then return false end
   if mode == "always" then return true end
-  local stance = type(bardtempostance) == "string" and bardtempostance:lower() or "none"
-  if stance == "vivace" then return true end
-  if (stance == "adagio" or stance == "moderato") and mnemShadowTempo == true then return true end
-  return false
+  local alone, flourish = ataxiaBasher_bardDanceRates(bardtempostance or "none", (ataxiaBasher_bardBackBonus()))
+  return alone ~= nil and flourish > alone
 end
 
 function ataxiaBasher_bardFlourish()

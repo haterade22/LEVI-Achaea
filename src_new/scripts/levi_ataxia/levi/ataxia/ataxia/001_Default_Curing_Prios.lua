@@ -448,7 +448,9 @@ function ataxia_defaultCuringPrios()
     ["burning5"] = 4,         -- Broken head + burning 5 IS Damnation. (was 9)
     ["pyre"] = 9,             -- EAT (bellwort/cuprum). BASE = levels 1-2; resto is safe there.
     ["pyre3"] = 5,            -- Pyre 3 pins the burn floor at 3 -- cure before resto. (was 9)
-    ["horror"] = 9,           -- FLAT: horror does not get worse per stack. (was 10 + five 9s)
+    ["horror"] = 9,           -- EAT (lobelia). BASE = levels 1-3.
+    ["horror4"] = 6,          -- Unnamable. Each stack adds to EXTINCTION, and from 4 on it can mangle a limb that has
+    ["horror5"] = 5,          -- just broken: the step before CATASTROPHE (classlead #51, record 3064). Was flat until v4.7.562.
     ["unweavingbody"] = 25,   -- Ginseng. BASE = levels 1-2, deliberately deprioritized.
     ["unweavingbody3"] = 2,   -- Psion. 3+ stacks = critical.
     ["unweavingbody4"] = 2,
@@ -495,9 +497,10 @@ function ataxia_defaultCuringPrios()
     ["earworm"] = 8,          -- Smoke elm.
     ["fulminated"] = 8,       -- Goldenseal. A successful focus then strikes you with paralysis.
     ["diminished"] = 12,      -- Bellwort.
-    ["tonguetied"] = 18,      -- Restoration head. Its ONLY effect is blocking the stuttering cure (19),
-                              -- so it sits just above stuttering. Server had 7, which took the head
-                              -- restoration ahead of damaged/mangled head (8).
+    ["tonguetied"] = 18,      -- Restoration head. It blocks the stuttering cure (19), so it sits just above
+                              -- stuttering. Server had 7, which took the head restoration ahead of
+                              -- damaged/mangled head (8). Against a Jester the two are a kill (LIBERATE):
+                              -- Algedonic.AntiJester raises them.
 
     ["blindness"] = 26,       -- Ignored by SSC (custom handling).
     ["deafness"] = 26,        -- Ignored by SSC (custom handling).

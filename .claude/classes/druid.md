@@ -240,6 +240,12 @@ our_reaction: |  # Algedonic.AntiDruid (algedonic_defense_1.0/001), v4.7.560. No
   Anorexia with asthma: two hurt limbs wait for the lock, three do not, because one more hit then allows the kill.
   Three: a box names the one limb that is left and says LEAVE. Four: "EMBRACE NOW".
   It does not move us and it does not set the parry: the SLC owns the parry.
+  INCINERATE (v4.7.562, 003_Kill_Alarms): the kill line is 50, 55 and 60% of our health at one, two and three stacks of burning
+  (record 396). When we burn and our health is 15 points or less above that line, `curing prioaff burning` goes out and a box names
+  the line; under it the box is red. Three hurt limbs still go first (EMBRACE). The check also runs on each change of our health.
+  It needs a Druid on us or our Druid target in the room: a fire of a Magi is not this kill. The 15 is our choice.
+  When another class is the one in front of us, the box comes and the order does not. Under aeon no order goes out.
+  The slot goes back when our health is more than 25 points above the line.
 
 recommended_strategy: |
   Leave their grove if possible - they're stronger in it.
@@ -252,6 +258,12 @@ recommended_strategy: |
 
 ## Implementation Notes
 ```
+How we see that a Druid is on us (class grab 021, since v4.7.562; each row is real):
+- "In a furor of gnashing teeth and toxic bile, Lauryyn tears at your left arm with two of her serpentine heads."
+- "Lauryyn's many serpentine heads lunge towards your left arm." (kb/raw/logs/ours/2026-11-06_120238_Aegoth.log, ..._094536_Ficus.log)
+Before that the class came only from the player database: none of the older patterns is in any log that we hold.
+The old parry trigger for the hydra is gone: its pattern had "serpentineheads", and the auto parry knows the Druid as a limb class.
+
 Triggers to watch for:
 - "morphs into a *" - form change
 - "You are tangled" - entanglement

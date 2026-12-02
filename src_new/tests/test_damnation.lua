@@ -31,6 +31,8 @@ assert(pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default
   "Failed to load default curing prios")
 assert(pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/002_Prio_Management.lua"),
   "Failed to load prio management")
+assert(pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua"),
+  "Failed to load affed and the stack decoder")
 assert(pcall(dofile, "src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/002_Damnation_Defence.lua"),
   "Failed to load damnation defence")
 

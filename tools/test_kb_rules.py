@@ -163,7 +163,7 @@ class Measured(unittest.TestCase):
 
     def test_dstab_gap_of_others(self):
         gap = rule("attack.gap.others.dstab")
-        self.assertEqual(gap["n"], 195)
+        self.assertEqual(gap["n"], 202)
         self.assertAlmostEqual(gap["value"]["median"], 1.83, places=2)
 
     def test_gaps_are_not_usable(self):

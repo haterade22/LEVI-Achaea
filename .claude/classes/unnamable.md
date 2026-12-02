@@ -59,6 +59,26 @@ required_limbs:
   left_arm: 2  # or right_arm
 ```
 
+### Catastrophe (two mangled limbs)
+```yaml
+type: execute
+summary: Horror makes the limbs break further. An arm and a limb that is no arm, both mangled, and UNNAMABLE CATASTROPHE kills
+source: "The game's records (kb/raw/abadmin/anathema_extinction_3064.txt, anathema_catastrophe_3075.txt) and classlead #51, #45. No Unnamable fight is filed"
+
+prerequisites:
+  - "CATASTROPHE (3075): at least two fully mangled limbs. 'One must be an arm, and the other must not be.' 5.00 s of equilibrium (BASE), one arm of their own, and a SHIELD BLOCKS IT"
+  - "EXTINCTION (3064): CROON EXTINCTION <target> <limb1> <limb2>. Each named limb that needs restoration takes 'around 25% per stack' more limb damage, 'increased substantially for each stack of the horror affliction'. It goes THROUGH a shield, cannot name the torso, and has a cooldown of 1 minute (45 s of immunity for the target)"
+
+steps:
+  1: "Bring an arm and one other limb near the break, and horror to 3 or more"
+  2: "Break both"
+  3: "CROON EXTINCTION on both: level 2 becomes level 3"
+  4: "UNNAMABLE CATASTROPHE"
+
+horror: "PLAYER (#51): it comes from presence, the fear tick and any fear affliction, and is back at 4 or 5 before the next eat. With 4 stacks EXTINCTION does the whole 100%"
+developer: "'the two limb execute here is too good' for sword and shield (#51, maybe)"
+```
+
 ### Alternative Kill: Behead (Limb-Based)
 ```yaml
 type: limb
@@ -195,6 +215,8 @@ priority_cures:
   - curses: "Anathema curses can stack"
 
 dangerous_abilities:
+  - catastrophe: "Kills at once with an arm and a non-arm limb mangled. A shield blocks it"
+  - extinction: "Turns two broken limbs into two mangled ones, through a shield. Horror makes it stronger"
   - disembowel: "Instant kill if limbs broken"
   - impale: "Locks you in place (SnB)"
   - frenzy: "Increased damage output"
@@ -206,7 +228,17 @@ avoid:
   - "Ignoring limb damage"
   - "Letting curse stacks build up"
 
+our_reaction: |  # Algedonic.AntiUnnamable (algedonic_defense_1.0/003_Kill_Alarms), v4.7.562. Not yet seen in a fight
+  Horror 3 or more, and an arm AND one other limb each at least one hit from a break: `curing prioaff horror`, one lobelia.
+  It gives way to paralysis and to two of asthma, slickness and anorexia. Both broken: a box, EXTINCTION is next.
+  An arm and another limb mangled (a serious trauma counts as the other): shield, a red box, and the salve goes to the side with
+  fewer mangled limbs (two arms and only the torso: the torso). The box says LEAVE when no shield can go up, also when we are bound.
+  When the limbs are safe again, the slot goes back. Under aeon the cure of aeon goes first.
+  The stored priorities are horror 9, 6 at four stacks and 5 at five (it was 9 at every count). They go to the `normal` set at the next
+  login; the class set `unnamable` keeps its own list, so against a known Unnamable the order above is what changes. The margins are our choice.
+
 recommended_strategy: |
+  Never let an arm and another limb break together while horror is 3 or more.
   Focus on keeping limbs healthy with restoration/mending.
   Parry legs to slow their prep.
   If they're 2H spec, watch for high damage and passive para cure.

@@ -160,7 +160,7 @@ Lines the package echoes itself (`(LEVI): ...`) are not recorded, because echoes
 
 **Round delivery.** The header ends with `rounds raw` or `rounds alias`, so a control fight can be told from a test
 fight. Logs from before that field are `raw`. A Serpent's header has ` | serpent attackfirst on` or `off` just before it
-(`aconfig serpent attackfirst`, `026_Fight_Log.lua`:276-284), and no filed log has that field yet. `rounds` stays the last
+(`aconfig serpent attackfirst`, `026_Fight_Log.lua`:276-284); the Serpent logs from 2026-11-11 (10:21) on have it, all `off`. `rounds` stays the last
 field, and `tools/kb_timing.py` reads it wherever it sits (`ROUNDS_FIELD`, :329). With `alias` (`aconfig rounds alias`, Monk only),
 the `>` rows hold `setalias lvfree a/b/c` when the text changes and `queue addclear free lvfree` for each press. A
 `# alias lvfree holds: ...` row after the header gives the text at the start. We expect the game's run line to name the

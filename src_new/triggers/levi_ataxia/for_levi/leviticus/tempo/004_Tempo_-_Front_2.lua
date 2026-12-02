@@ -39,5 +39,6 @@ patterns:
   type: 3
 ]]--
 
+ataxiaTemp.bardPosAt = getEpoch() -- the dance moved us (ataxiaBasher_bardBackHit)
 bardtempo = "front"
 bardtemposequence = 0

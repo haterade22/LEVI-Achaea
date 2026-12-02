@@ -11,7 +11,7 @@ PvP.
 | Piece | Where |
 |---|---|
 | The core: frames, de-dup, ring, file, fault rule, `why` command body | `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/034_Decision_Log.lua` (its header comment holds the rules and the file format) |
-| The send wrapper hook: `whyHook` fills `sent` and `dropped` | `misc_scripts/031_Traits.lua:239` (`onSent` `:269`; `onDropped` at the trait filter `:253`, the prone-shield hold `:260`, round delivery `:266`) |
+| The send wrapper hook: `whyHook` fills `sent` and `dropped` | `misc_scripts/031_Traits.lua:244` (`onSent` `:269`; `onDropped` at the trait filter `:253`, the prone-shield hold `:260`, round delivery `:266`) |
 | The command | `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/038_Why.lua` -> `ataxiaWhy.command` (`034:793`) |
 | The "Why" tab | `gui_stuff/002_Map_and_Chat.lua:139` and `gui_stuff/005_Small_Map___Small_Chat.lua:117` (the tab list); the loop builds the console `ataxiagui.Chat.Whycenter` |
 | The importer | `tools/decision_import.py`, test `tools/test_decision_import.py` (CI step `decision-import-test`) |

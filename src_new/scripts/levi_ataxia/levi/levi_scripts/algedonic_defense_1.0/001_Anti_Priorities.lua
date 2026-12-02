@@ -104,6 +104,13 @@ end
 --   * Never under aeon (asthma there opens the smoke that cures it), and never for a cure that is
 --     not eaten (a salve cure does not use the balance that paralysis needs).
 
+-- Is the AFFLICTION aeon on us, from the game's own event? A Magi's vibration of retardation slows us too, and
+-- retardationOn() then puts the same `ataxia.afflictions.aeon` up; but no elm cures that, so no rule waits for it
+-- (v4.7.562). The flag is set and cleared in ataxia/004.
+function Algedonic.aeonUp()
+  return (ataxia.afflictions.aeon and ataxiaTemp and ataxiaTemp.aeonGiven) and true or false
+end
+
 local function prioEaten(aff)
   local base = tostring(aff):gsub("%d+$", "")
   for _, list in pairs(Algedonic.whatcures or {}) do
@@ -128,13 +135,15 @@ end
 -- Does paralysis go before this reaction, now?
 local function prioParalysisWins(aff, yields)
   local a = ataxia.afflictions
-  if aff == "paralysis" or not a.paralysis or a.aeon or prioNearFinisher(aff) then return false end
+  if aff == "paralysis" or not a.paralysis or Algedonic.aeonUp() or prioNearFinisher(aff) then return false end
   return (yields or prioGroupFight()) and prioEaten(aff)
 end
 
 local function prioSend(aff, yields)
   ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.prioSlot = { aff = aff, yields = yields and true or false, pendingUntil = getEpoch() + 0.5 }
+  ataxiaTemp.prioSlot = { aff = aff, yields = yields and true or false, ours = true, pendingUntil = getEpoch() + 0.5 }
+  ataxiaTemp.prioSent = ataxiaTemp.prioSent or {}
+  ataxiaTemp.prioSent[aff] = { at = getEpoch(), yields = yields and true or false }
   send("curing prioaff " .. aff)
 end
 
@@ -146,28 +155,67 @@ local function heartbeatHolds()
   return (a.anorexia and (a.asthma or a.slickness or a.bloodfire) and ataxia_needLockBreak and not ataxia_needLockBreak()) and true or false
 end
 
+-- Two of the three lock afflictions are up: the prompt heartbeat owns the slot. A class handler that sends its own choice on
+-- each event takes it, and the heartbeat takes it back on the next prompt. The heartbeat is silent while our class cure must
+-- break a lock (also whispering madness or slime with asthma); without anorexia a herb still goes down then, so the handler speaks.
+function Algedonic.lockGrows()
+  if not ataxia_lockComponents or #ataxia_lockComponents() < 2 then return false end
+  return affed("anorexia") or not (ataxia_needLockBreak and ataxia_needLockBreak())
+end
+
 -- The affliction that holds the slot, or nil.
 function ataxia_prioSlot()
   local s = ataxiaTemp and ataxiaTemp.prioSlot
   return s and s.aff or nil
 end
 
+-- Aeon with free lungs: the elm goes first, whatever a handler or the heartbeat asks for. Several handlers take the slot on
+-- each event without a look at aeon (Depthswalker, Shaman, Pariah, Waterlord).
 function ataxia_prioAff(aff, yields)
+  if aff ~= "aeon" and Algedonic.aeonUp() and not affed("asthma") then
+    if ataxia_prioSlot() ~= "aeon" then prioSend("aeon", false) end
+    return false
+  end
   if prioParalysisWins(aff, yields) then return ataxia_paralysisFirst() end
   prioSend(aff, yields)
   return true
+end
+
+-- Give the slot back: the danger that it was for is over, but the affliction is still up, and the server would go on
+-- with it first. HELP CURING: "CURING PRIOAFF NONE - Remove a temporarily prioritised affliction". An order that the player
+-- typed is not ours to take back.
+function ataxia_prioRelease(aff)
+  local s = ataxiaTemp and ataxiaTemp.prioSlot
+  if not s or s.aff ~= aff or not s.ours then return false end
+  ataxiaTemp.prioSlot = nil
+  ataxiaTemp.prioReleased = { aff = aff, at = getEpoch() }
+  if affed(aff) then send("curing prioaff none") end
+  return true
+end
+
+-- The door for a rule on a LEVEL ("pressure at three"). On: one order, not one on each event, and none under aeon, whose
+-- cure goes first. Off: the slot goes back while some of the affliction is left. At 0 a stack changes (the game takes
+-- the old level away and then gives the new one), so nothing happens then.
+function Algedonic.prioWhile(aff, on, yields)
+  if not on then return affed(aff) and ataxia_prioRelease(aff) or false end
+  if Algedonic.aeonUp() then return false end
+  if ataxia_prioSlot() == aff then
+    ataxiaTemp.prioSlot.yields = yields and true or false -- a paralysis that comes now asks this (ataxia_paralysisFirst)
+    return false
+  end
+  return ataxia_prioAff(aff, yields)
 end
 
 -- Called on every affliction gained (ataxia/004 gotAff), after the class handler ran. Sends the
 -- paralysis priority when another eaten reaction holds the slot, and always in a group fight.
 function ataxia_paralysisFirst()
   local a = ataxia and ataxia.afflictions
-  if not (a and a.paralysis) or a.aeon then return false end
+  if not (a and a.paralysis) or Algedonic.aeonUp() then return false end
   local s = ataxiaTemp and ataxiaTemp.prioSlot
   if s and s.aff == "paralysis" then return false end
   -- A cure that is not eaten (prone, the head, anorexia) keeps the slot while we have it: it uses another
   -- balance, and the set itself eats for paralysis then.
-  if s and a[s.aff] and (not prioEaten(s.aff) or prioNearFinisher(s.aff)) then return false end
+  if s and affed(s.aff) and (not prioEaten(s.aff) or prioNearFinisher(s.aff)) then return false end
   local group = prioGroupFight()
   if not group and not (s and s.yields and prioEaten(s.aff)) then return false end
   prioSend("paralysis", false)
@@ -182,14 +230,26 @@ function ataxia_onPrioSlot(aff, on)
   local s = ataxiaTemp.prioSlot
   if on then
     if not (s and s.aff == aff) then
+      -- The answer to an order that we took back in the meantime (ataxia_prioRelease).
+      local r = ataxiaTemp.prioReleased
+      if not s and r and r.aff == aff and getEpoch() - r.at < 0.5 then return end
       -- Two sends in one packet: the first answer must not undo the second send.
       if s and s.pendingUntil and getEpoch() < s.pendingUntil then return end
-      ataxiaTemp.prioSlot = { aff = aff, yields = false }
+      -- A late answer, or the answers to A, B, A: an order that we sent a moment ago stays ours.
+      local o = ataxiaTemp.prioSent and ataxiaTemp.prioSent[aff]
+      local ours = o and getEpoch() - o.at < 3
+      ataxiaTemp.prioSlot = { aff = aff, yields = ours and o.yields or false, ours = ours or nil }
     else
       s.pendingUntil = nil -- the answer to our send: a later row is a later command
     end
   elseif s and s.aff == aff then
+    -- GMCP comes before the text. An affliction that was cured and came back in one packet is on us again when this row
+    -- tells of the cure. Our order for the new one is on its way then (it reaches the game later), or the handler saw the
+    -- slot still on it and sent nothing: then it must look again.
+    if affed(aff) and s.pendingUntil and getEpoch() < s.pendingUntil then return end
     ataxiaTemp.prioSlot = nil
+    local at = affed(aff) and ataxiaTemp.gainedAt and ataxiaTemp.gainedAt[aff]
+    if at and getEpoch() - at < 0.5 then Algedonic.Prioritize() end
   end
 end
 
@@ -327,6 +387,9 @@ Algedonic._handlers = {
   Pariah = "AntiPariah",
   Occultist = "AntiOccultist",
   Druid = "AntiDruid",
+  Jester = "AntiJester",
+  Monk = "AntiShikudo",
+  Shikudo = "AntiShikudo",
   Depthswalker = "AntiDepthswalker",
   Airlord = "AntiAirlord",
   Waterlord = "AntiWaterlord",
@@ -416,9 +479,12 @@ function Algedonic.ApplySwaps(aff)
     end
   end
 
-  -- hypoImp: prio hypochondria over impatience
+  -- hypoImp: prio hypochondria over impatience. Every 3.1 s hypochondria gives the first of nausea, lethargy and
+  -- impatience that we do not have (38 of 38 steps in our logs; .claude/classes/serpent.md, "Hypochondria's delayed
+  -- impatience"), so with one of the first two up the impatience is one step nearer. Addiction is not in that chain
+  -- (it was in this test until v4.7.562).
   if ps.hypoImp and ps.hypoImp.active then
-    if (affed("lethargy") or affed("nausea") or affed("addiction"))
+    if (affed("lethargy") or affed("nausea"))
        and affed("hypochondria") and ataxia_getPrio("hypochondria") ~= 1 then
       ataxia_setAffPrio("impatience", 4)
       ataxia_setAffPrio("hypochondria", 1)
@@ -605,23 +671,20 @@ end
 -- ============================================================================
 
 function Algedonic.AntiAirlord()
-   if ataxia.afflictions.pressure ~= nil then
-    if ataxia.afflictions.pressure >= 3 then
-      ataxia_prioAff("pressure")
-    end
-   end
+  local close = (ataxia.afflictions.pressure or 0) >= 3
+  if not close or not Algedonic.lockGrows() then Algedonic.prioWhile("pressure", close) end
 end
 function Algedonic.AntiAlchemist()
-  if ataxia.afflictions.temperedsanguine ~= nil and ataxia.afflictions.temperedsanguine >= 5 then
-  Algedonic.Echo("Clearing free <red>YOU SHOULD RUN BEFORE BLEEDING INTO AURIFY<white>.")
-  -- (x or 0): these are numbers only once a stack has been seen, so a bare `>= 6` threw
-  -- whenever the humour was absent. Pre-existing, but the decoder fix is what finally gives
-  -- this handler live data to run on.
-  elseif (ataxia.afflictions.temperedphlegmatic or 0) >= 6 and ataxia.afflictions.impatience then
-    Algedonic.Echo("Clearing free <red>YOUR ABOUT TO GET LOCKED - WEARINESS LETHARGY ANOREXIA SLICKNESS INCOMMING <white>.")
-    ataxia_prioAff("impatience")
-  elseif (ataxia.afflictions.temperedphlegmatic or 0) >= 6 and not ataxia.afflictions.impatience and ataxia.afflictions.asthma then
-    ataxia_prioAff("asthma")
+  local sanguine, phlegmatic = ataxia.afflictions.temperedsanguine or 0, ataxia.afflictions.temperedphlegmatic or 0
+  -- Two warnings, each once in 8 s. Until v4.7.562 the first one was the first branch of the chain below: at five
+  -- sanguine tempers it printed on each event, and no defence against the lock came after it. No count ever reached it.
+  if sanguine >= 5 then Algedonic.killBox("aurify", "SANGUINE " .. sanguine .. ": LEAVE BEFORE YOU BLEED INTO AURIFY", nil, 8) end
+  if phlegmatic >= 6 then Algedonic.killBox("phlegmatic", "PHLEGMATIC " .. phlegmatic .. ": ANOREXIA AND SLICKNESS COME", nil, 8) end
+  if Algedonic.lockGrows() then return end
+  if phlegmatic >= 6 and ataxia.afflictions.impatience then
+    Algedonic.prioWhile("impatience", true)
+  elseif phlegmatic >= 6 and not ataxia.afflictions.impatience and ataxia.afflictions.asthma then
+    Algedonic.prioWhile("asthma", true)
   elseif not ataxia.afflictions.paralysis then
     if Algedonic.stackOf("goldenseal") == 1 and ataxia.afflictions.impatience then
       ataxia_prioAff("impatience", true)
@@ -662,9 +725,8 @@ function Algedonic.AntiBard()
       end
       -- (x or 0) for the same reason as AntiAlchemist: an absent crescendo threw here.
       -- Two lock afflictions go first: FINALE at five crescendos is a hindrance, not a kill (record 3189).
-      if (ataxia.afflictions.crescendo or 0) >= 4 and #ataxia_lockComponents() < 2 then
-      ataxia_prioAff("crescendo")
-      end
+      local close = (ataxia.afflictions.crescendo or 0) >= 4
+      if not close or not Algedonic.lockGrows() then Algedonic.prioWhile("crescendo", close) end
 end
 
 -- DIMINISHED FIRST, when it alone holds back our class cure and a lock grows on a kelp stack: one bellwort then frees
@@ -681,7 +743,8 @@ end
 
 -- What the handler of this class wants to cure first when two of the three lock afflictions are up, or nil. The prompt
 -- heartbeat (ataxia_preLockEscalate) asks, so that its own choice, asthma, does not take the slot back.
-Algedonic._preLock = { Bard = "diminishedFirst", Magi = "slicknessFirst", Druid = "embraceFirst", Occultist = "occultistFirst" }
+Algedonic._preLock = { Bard = "diminishedFirst", Magi = "slicknessFirst", Druid = "druidFirst", Occultist = "occultistFirst",
+  Unnamable = "catastropheFirst", Monk = "throatFirst", Shikudo = "throatFirst", Psion = "unweavingFirst" }
 function Algedonic.preLockPick()
   local f = Algedonic._preLock[ataxia_facingClass() or ""]
   return f and Algedonic[f]() or nil
@@ -710,21 +773,28 @@ local function druidLimbs()
 end
 
 -- At three limbs one hit is left to EMBRACE, so the limb goes before two lock afflictions also (the heartbeat asks this).
--- While we are slick no salve works.
-function Algedonic.embraceFirst()
+-- The fire comes next when our health is near the line of INCINERATE (003_Kill_Alarms). While we are slick no salve works,
+-- and the cure of aeon goes before every salve.
+function Algedonic.druidFirst()
+  if ataxia.afflictions.slickness or Algedonic.aeonUp() then return end
   local hurt, _, limb = druidLimbs()
-  if #hurt >= 3 and not ataxia.afflictions.slickness then return limb end
+  if #hurt >= 3 then return limb end
+  if Algedonic.fireClose and Algedonic.fireClose() then return "burning" end
 end
 
 function Algedonic.AntiDruid()
   local a = ataxia.afflictions
   local hurt, last, limb = druidLimbs()
+  if Algedonic.druidFirst() == "burning" then
+    if ataxia_prioSlot() ~= "burning" then ataxia_prioAff("burning") end
+    return
+  end
   if #hurt < 2 then return end
   -- Slick: slickness goes first. With asthma up too, or with anorexia and one more, the pre-lock rule owns the slot.
   local slot = ataxia_prioSlot()
   if a.slickness then
     if not a.asthma and not a.paralysis and not heartbeatHolds() and slot ~= "slickness" then ataxia_prioAff("slickness", true) end
-  elseif slot ~= limb and (#hurt >= 3 or not heartbeatHolds()) then
+  elseif not Algedonic.aeonUp() and slot ~= limb and (#hurt >= 3 or not heartbeatHolds()) then
     ataxia_prioAff(limb)
   end
   if #hurt < 3 then return end
@@ -822,13 +892,31 @@ function Algedonic.AntiPariah()
   end
 end
 
+-- DECONSTRUCT (record 2705) kills when two of mind, body and spirit are unravelled three times each. With two of them at
+-- two or more, one herb on the higher of the two that a herb cures goes before the lock. Returns that one, or nil.
+function Algedonic.unweavingFirst()
+  local a = ataxia.afflictions
+  if a.anorexia or Algedonic.aeonUp() then return end
+  local mind, body, spirit = a.unweavingmind or 0, a.unweavingbody or 0, a.unweavingspirit or 0
+  local near = (mind >= 2 and 1 or 0) + (body >= 2 and 1 or 0) + (spirit >= 2 and 1 or 0)
+  if near >= 2 then return mind > body and "unweavingmind" or "unweavingbody" end
+end
+
 function Algedonic.AntiPsion()
-  if ataxia.afflictions.unweavingmind and ataxia.afflictions.unweavingmind >= 2 then
-    ataxia_prioAff("unweavingmind")
-  elseif ataxia.afflictions.unweavingbody and ataxia.afflictions.unweavingbody >= 2 then
-    ataxia_prioAff("unweavingbody")
-  elseif ataxia.afflictions.unweavingspirit and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
-    ataxia_prioAff("asthma", true)
+  local a = ataxia.afflictions
+  local first = Algedonic.unweavingFirst()
+  for _, aff in ipairs({ "unweavingmind", "unweavingbody" }) do
+    if aff ~= first and (a[aff] or 0) < 2 then Algedonic.prioWhile(aff, false) end
+  end
+  if first then
+    Algedonic.prioWhile(first, true, true)
+  elseif Algedonic.lockGrows() then return
+  elseif (a.unweavingmind or 0) >= 2 then
+    Algedonic.prioWhile("unweavingmind", true)
+  elseif (a.unweavingbody or 0) >= 2 then
+    Algedonic.prioWhile("unweavingbody", true)
+  elseif affed("unweavingspirit") and a.asthma and not a.paralysis then
+    Algedonic.prioWhile("asthma", true, true)
   end
 end
 
@@ -1044,20 +1132,60 @@ sentinelLimbWarn()
 end
 
 
+-- Can we tree? (not paralyzed, arms not both broken, OUR tree off cooldown)
+-- ataxiaTemp.usedTree is OUR tree: the touch lines set it (curing_bals/001, 003), and "You may
+-- utilise the tree tattoo again." clears it (004). tBals.tree is the TARGET's tree (trigger 389).
+-- Reading that one held our tree for 13 s after HE treed, and sent it while ours was down.
+function Algedonic.canTree()
+    local a = ataxia.afflictions
+    return not a.paralysis and not (a.brokenleftarm and a.brokenrightarm) and not ataxiaTemp.usedTree
+end
+
+-- THE BOMB (v4.7.562). With addiction and nausea on us, a scytherus bite also does CAMUS damage, and with haemophilia
+-- twice: the game's own EKANELIA table (kb/raw/logs/ours/2026-11-23_083421_Xylarys.log, rows 3172 to 3194). One hit took
+-- 16% of the victim's health, and a relapse of the scytherus repeats it 2.5 s later. A player: "If you eat kelp, you get
+-- bombed; if you eat ginseng, you get locked" (classlead #12).
+-- One ginseng before the bite breaks it. In our fight logs the target ate ginseng or ferrum between our addiction and
+-- nausea and the next scytherus bite 12 times, and the reaction did not come once; without that herb it came 8 of 8 times.
+-- Most of those victims ate for paralysis. Waiting for the haemophilia is too late: it leaves 1.65 s, one herb, and that
+-- herb then misses one time in three.
+-- Which goes first? A small model of the fight (2000 fights for each cell; a model, not a fact of the game) says: ginseng
+-- over paralysis while none of asthma, slickness and anorexia is up, else paralysis first. Deaths 40% -> 14%, truelocks
+-- 4% -> 6%. Over paralysis at all times was worse: truelocks 23%. Haemophilia and health under 80% with one lock
+-- affliction up: ginseng first too, because four hits are 65 to 80% of our health.
+-- Returns: the bomb is being built, and whether the herb gives way to paralysis.
+function Algedonic.serpentBomb()
+  local a = ataxia.afflictions
+  if not (a.addiction and a.nausea) or a.anorexia or Algedonic.aeonUp() then return false end
+  local comps = #ataxia_lockComponents()
+  if comps >= 2 then return false end
+  local hp = Algedonic.vitalPct("hp", "maxhp")
+  return true, comps == 1 and not (a.haemophilia and hp ~= nil and hp < 80)
+end
+
+-- `addiction` only names the herb: the herb takes one of its afflictions by chance (kb/curing/server-side-curing.md).
+local function bombHerb()
+  local on, yields = Algedonic.serpentBomb()
+  if not on then
+    if not (ataxia.afflictions.addiction and ataxia.afflictions.nausea) then ataxia_prioRelease("addiction") end
+    return false
+  end
+  local slot = ataxiaTemp.prioSlot
+  if slot and slot.aff == "addiction" then
+    slot.yields = yields -- a paralysis that comes now asks this (ataxia_paralysisFirst)
+  else
+    ataxia_prioAff("addiction", yields)
+  end
+  return true
+end
+
 function Algedonic.AntiSerpent()
     local hasAsthma = ataxia.afflictions.asthma
     local hasParalysis = ataxia.afflictions.paralysis
     local hasSlickness = ataxia.afflictions.slickness
     local hasAnorexia = ataxia.afflictions.anorexia
     local hasImpatience = ataxia.afflictions.impatience
-
-    -- Can we tree? (not paralyzed, arms not both broken, OUR tree off cooldown)
-    -- ataxiaTemp.usedTree is OUR tree: the touch lines set it (curing_bals/001, 003), and "You may
-    -- utilise the tree tattoo again." clears it (004). tBals.tree is the TARGET's tree (trigger 389).
-    -- Reading that one held our tree for 13 s after HE treed, and sent it while ours was down.
-    local canTree = not hasParalysis
-        and not (ataxia.afflictions.brokenleftarm and ataxia.afflictions.brokenrightarm)
-        and not ataxiaTemp.usedTree
+    local canTree = Algedonic.canTree()
 
     -- APPROACHING LOCK: asthma + slickness + (impatience OR anorexia)
     -- Tree NOW before paralysis locks us out
@@ -1069,9 +1197,11 @@ function Algedonic.AntiSerpent()
         return
     end
 
-    -- IMPATIENCE: Cure immediately and shield to block next serpent attack
+    local bomb = bombHerb()
+
+    -- IMPATIENCE: Cure immediately and shield to block next serpent attack. The shield also stops the bite of the bomb.
     if hasImpatience and not hasParalysis then
-        ataxia_prioAff("impatience", true)
+        if not bomb and not Algedonic.lockGrows() then ataxia_prioAff("impatience", true) end
         -- Prioritize() runs on every affliction gain and loss, and `cq all` clears our own queue
         -- each time. One shield per 4 s: the tattoo spends 3.40 s of equilibrium on our seat
         -- (kb/raw/live/probes_2026-11-01.txt:55), and at most 4.00 s (kb/mechanics/foundations.md),
@@ -1096,9 +1226,10 @@ function Algedonic.AntiSerpent()
     -- gain and loss (004_Aff_gains_losses: gotAff/lostAff), not on every prompt, the same as the
     -- branches above. The paralysis cure is itself a loss, so the prioaff follows it at once.
 
-    -- HYPOCHONDRIA gives impatience on its own some seconds later: 10 s per the relayed notes
-    -- (kb/raw/players/serpent-2026-10-12.txt); one log shows lethargy, then impatience, with no
-    -- attacker line (kb/raw/logs/2026-10-11_mystor_shikudo-vs-depthswalker_loss_EveP2TVe.txt:774-946).
+    if bomb or Algedonic.lockGrows() then return end
+
+    -- HYPOCHONDRIA gives nausea, then lethargy, then impatience, one each 3.1 s, and it skips what we have already
+    -- (.claude/classes/serpent.md). So impatience comes after 9.3 s, and after 3.1 s when the other two are up.
     -- The branch AntiDepthswalker has.
     if ataxia.afflictions.hypochondria and not hasParalysis then
         ataxia_prioAff("hypochondria", true)
@@ -1157,20 +1288,7 @@ ataxiaTemp.heartseedMode = true
 end
 
 
-function Algedonic.AntiUnnamable()
-if ataxia.afflictions.damagedleftleg or ataxia.afflictions.damagedrightleg or ataxia.afflictions.damagedleftarm or ataxia.afflictions.damagedrightarm or ataxia.afflictions.damagedhead then  
-  -- `horror (5)` -- parenthesised, with a space -- is not a form the game accepts anywhere
-  -- else, and a rejected curing command is completely silent. `horror5` is the token the
-  -- server itself uses in CURING PRIORITY LIST, so it is a real affliction name; whether
-  -- PRIOAFF takes the suffixed form is still unverified. This branch was doubly dead until
-  -- now: ataxia.afflictions.horror was never a number either.
-  if (ataxia.afflictions.horror or 0) == 5 then
-  ataxia_prioAff("horror5")
-  elseif (ataxia.afflictions.horror or 0) == 4 then
-  ataxia_prioAff("horror4")
-    end
-  end
-end
+-- Algedonic.AntiUnnamable, AntiShikudo and AntiJester are in 003_Kill_Alarms.lua.
 
 -- ============================================================================
 -- ABSOLVE: the Priest kills on MANA (v4.7.560)
@@ -1192,19 +1310,20 @@ end
 -- the game's: no fight with a Priest is filed yet.
 local PRIEST_HOLD = 20
 
-local function vitalPct(cur, max)
+function Algedonic.vitalPct(cur, max)
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   local c, m = tonumber(v and v[cur]), tonumber(v and v[max])
   if not c or not m or m <= 0 then return nil end
   return c / m * 100
 end
 
-local function priestHere()
+-- Is a person of this class on us, or our target in this room?
+function Algedonic.classHere(class)
   local cd = classDetect and classDetect.state
   for _, hit in pairs(cd and cd.hits or {}) do
-    if hit.class == "Priest" then return true end
+    if hit.class == class then return true end
   end
-  if type(target) ~= "string" or not ataxia_targetClass or ataxia_targetClass() ~= "priest" then return false end
+  if type(target) ~= "string" or not ataxia_targetClass or ataxia_targetClass() ~= class:lower() then return false end
   for _, p in pairs(type(ataxia.playersHere) == "table" and ataxia.playersHere or {}) do
     if type(p) == "string" and p:lower() == target:lower() then return true end
   end
@@ -1215,12 +1334,12 @@ function Algedonic.priestMana()
   if not (ataxia and ataxia.afflictions) then return false end -- before login
   ataxiaTemp = ataxiaTemp or {}
   local st, now = ataxiaTemp.priestMana, getEpoch()
-  if priestHere() then
+  if Algedonic.classHere("Priest") then
     st = st or {}
     ataxiaTemp.priestMana, st.seenAt = st, now
   end
   if not st or not st.seenAt then return false end
-  local mana, hp = vitalPct("mp", "maxmp"), vitalPct("hp", "maxhp")
+  local mana, hp = Algedonic.vitalPct("mp", "maxmp"), Algedonic.vitalPct("hp", "maxhp")
   if not mana or not hp then return false end
   local onUs = now - st.seenAt <= PRIEST_HOLD
   local sapped = st.sapAt and now - st.sapAt <= 10
@@ -1264,10 +1383,34 @@ Algedonic.priestVitals = registerAnonymousEventHandler("gmcp.Char.Vitals", funct
   Algedonic.sipPutBack()
   Algedonic.sipCheck()
   Algedonic.priestMana()
+  if Algedonic.druidFire then Algedonic.druidFire() end
 end)
+
+-- THE TWO-LEG ROUTE (v4.7.562): both legs broken, SAP, SAP, ABSOLVE. The clock in classlead #252 is 8.2 s from the first
+-- leg to the ABSOLVE, and "if they tree or class-cure one leg" the victim can "stand and shield before the absolve". So
+-- the moment for the shield is when we stand again after such a break, not while we are down. Its 3.4 s of equilibrium are
+-- only worth it when the mana is already on its way down.
+local LEG_WINDOW = 10
+local function priestLegs()
+  local a, st = ataxia.afflictions, ataxiaTemp.priestMana or {}
+  ataxiaTemp.priestMana = st
+  local function hurt(leg) return a["broken" .. leg] or a["damaged" .. leg] or a["mangled" .. leg] end
+  if a.prone then
+    if hurt("leftleg") and hurt("rightleg") then st.downAt = getEpoch() end
+    return
+  end
+  if not st.downAt or getEpoch() - st.downAt > LEG_WINDOW then return end
+  local mana = Algedonic.vitalPct("mp", "maxmp")
+  if not mana or mana > 75 then return end -- a sap that comes in the window asks again
+  if Algedonic.killShield and Algedonic.killShield() then
+    st.downAt = nil -- one shield for one fall
+    Algedonic.Echo("<red>PRIEST - UP AGAIN, MANA " .. math.floor(mana) .. "%: SHIELD BEFORE THE ABSOLVE<white>")
+  end
+end
 
 function Algedonic.AntiPriest()
     Algedonic.priestMana()
+    priestLegs()
     -- Anti-Priest Defense: Counter guilt/spiritburn/tenderskin kill setup
     -- Kill condition: 2+ of these afflictions = approaching Inquisition
     -- Strategy: Shield defensively and prioritize curing lobelia afflictions
@@ -1294,20 +1437,11 @@ function Algedonic.AntiPriest()
             send("touch shield")
         end
 
-        -- Prioritize curing while shielded
-        -- Priority: guilt (blocks focus) > spiritburn (spirit damage) > tenderskin (damage amp)
-        if hasGuilt then
-            ataxia_prioAff("guilt")
-        elseif hasSpiritburn then
-            ataxia_prioAff("spiritburn")
-        elseif hasTenderskin then
-            ataxia_prioAff("tenderskin")
-        end
-        return
     end
 
-    -- Standard priority when only 1 or 0 dangerous afflictions
-    -- Still cure these afflictions but without forcing shield
+    -- Prioritize curing, shielded or not. Guilt (blocks focus) > spiritburn (spirit damage) > tenderskin (damage amp).
+    -- With two lock afflictions up the prompt heartbeat owns the slot.
+    if Algedonic.lockGrows() then return end
     if hasGuilt then
         ataxia_prioAff("guilt")
     elseif hasSpiritburn then
@@ -1337,14 +1471,14 @@ end
 -- Rules 3 and 7 below for the prompt heartbeat: what goes first when slickness stands beside asthma or paralysis.
 function Algedonic.occultistFirst()
   local a = ataxia.afflictions
-  if not a.slickness or a.anorexia or a.aeon then return nil end
+  if not a.slickness or a.anorexia or Algedonic.aeonUp() then return nil end
   if a.paralysis and not (a.asthma and a.impatience) then return "paralysis" end
   if a.asthma and a.impatience then return Algedonic.stackOf("kelp") >= 2 and "asthma" or "slickness" end
 end
 
 function Algedonic.AntiOccultist()
   local hasAsthma = ataxia.afflictions.asthma
-  local hasAeon = ataxia.afflictions.aeon
+  local hasAeon = Algedonic.aeonUp()
   local hasParalysis = ataxia.afflictions.paralysis
   local hasSlickness = ataxia.afflictions.slickness
   local hasAnorexia = ataxia.afflictions.anorexia

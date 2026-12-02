@@ -669,9 +669,8 @@ if not ataxia.bardStuff.footworkFlourishDefaulted then
 	if ataxia.bardStuff.footworkFlourish == false then ataxia.bardStuff.footworkFlourish = true end
 end
 -- VIVACE REPLACES MODERATO AS THE DEFAULT (v4.7.311). The 2026-09-16 tempo analysis (see
--- .claude/classes/bard.md, "Tempo: the numbers") puts Vivace (1/6/5) first in every regime: 5 of
--- every 12 hits from the back against Moderato's 2 of 7, and with a flourish at each return to
--- front, 5 of every 6. Migrated ONCE behind a persisted marker (the `panicAt35` shape): the old
+-- .claude/classes/bard.md, "Tempo: the numbers") put Vivace first. The game's own numbers are 1/6/3 (2026-11-13), not
+-- the 1/6/5 of that analysis: 3 of 10 hits from the back against Moderato's 2 of 7, so it is still first, by about 1%. Migrated ONCE behind a persisted marker (the `panicAt35` shape): the old
 -- default is moved off, but a user who later types `bashtempo moderato` is not dragged back on
 -- every load.
 if not ataxia.bardStuff.tempoVivaceMigrated then

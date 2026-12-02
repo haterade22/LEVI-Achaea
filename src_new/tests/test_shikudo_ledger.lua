@@ -167,7 +167,7 @@ local function world(opts)
     -- no basher, no class to answer, no limb counts, no room.
     ataxia_promptCommands = function() w.prompts = w.prompts + 1 end,
     haveDef = function() return false end,
-    lpreapply = function() end,
+    ataxia_preRestore = function() end,
     ataxiaBasher = { enabled = false },
     ataxiaNDB_getClass = function() return nil end,
     ataxia_facingClass = function() return nil end,

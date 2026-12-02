@@ -35,6 +35,6 @@ patterns:
   type: 3
 ]]--
 
-mydissonance = mydissonance + 1
+mydissonance = (mydissonance or 0) + 1 -- nil after a reload
 
 --send("say my dissonance is " ..mydissonance)

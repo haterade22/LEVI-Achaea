@@ -46,6 +46,7 @@ patterns:
 -- (v4.7.311) saw a "front" that never changed and flourished on every single balance --
 -- back -> side -> front -> back, no attack ever landing. `.+?` now, anchored by the fixed text
 -- around it.
+ataxiaTemp.bardPosAt = getEpoch() -- the dance moved us (ataxiaBasher_bardBackHit)
 bardtempo = "side"
 
 bardtemposequence = 0

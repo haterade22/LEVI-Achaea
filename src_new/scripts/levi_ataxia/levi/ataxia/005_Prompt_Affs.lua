@@ -36,11 +36,19 @@ local numericAffDisplay = {
   pyre                = {"PYRE",  "magenta"},
 }
 
+-- Anything to show? A stack that we cured stays in the table as 0, and it must not draw an empty bracket.
+local function anyAff()
+	for _, v in pairs(ataxia.afflictions) do
+		if v and v ~= 0 then return true end
+	end
+	return false
+end
+
 function ataxia_promptAffs()
 	if not affs_to_colour then populate_aff_colours() end
 	local aff_str = ""
 
-	if (rTabSize(ataxia.afflictions) == 0 or ataxia.afflictions == {}) and not ataxia.afflictions.unknown and ataxia.vitals.bleed < 100 then
+	if not anyAff() and ataxia.vitals.bleed < 100 then
 		return ""
 	else
 		aff_str = "<tomato> ["

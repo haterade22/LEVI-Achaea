@@ -1,0 +1,2816 @@
+# LEVI fight log | version 4.7.478 | started 2026-11-11 10:12:16 | opponent Ysindrolir | our class Serpent | attacked by Magi | rounds raw
+# rows: <time> <kind> <text>. kinds: | line, P prompt, > we sent, +aff/-aff ours (GMCP), +def/-def ours (GMCP), +tar/-tar our tracker on the target, # note
+10:12:16.288 | Ysindrolir weaves fire and earth in a complex pattern and bubbling magma boils into existence in a searing tide to crash down upon Vrox.
+10:12:16.288 +tar brokenrightleg
+10:12:16.288 > pt Vrox: Resonance Earth (broken right leg)
+10:12:16.288 | A loud crack emanates from the right leg of Vrox.
+10:12:16.288 | The air between Ysindrolir and Vrox ripples with a haze of heat.
+10:12:16.288 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.340 | (Party): You say, "Vrox: Resonance Earth (broken right leg)."
+10:12:16.341 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.430 | A great gurgling sound is heard as Agathon takes a long drag from an enamel bubble pipe. A series of shining bubbles erupt from the bowl of his pipe.
+10:12:16.430 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.431 | Mystor points an imperious finger at Vrox.
+10:12:16.431 +tar impatience
+10:12:16.431 | Vrox shuffles his feet in boredom.
+10:12:16.431 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.577 | (Party): Mystor says, "Vrox: impatience."
+10:12:16.578 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.660 | Makaeyla whips Ancient Crescent through the air in front of Vrox, to no effect.
+10:12:16.660 +tar hamstring
+10:12:16.661 > pt Vrox: Hamstring
+10:12:16.661 | Ducking behind him, Makaeyla strikes at Vrox's hamstring with a rigid, practised grip.
+10:12:16.661 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.813 | The blade of Antoninus is a blur as he moves forward, slicing into Vrox.
+10:12:16.813 | The final blow proves too much for Vrox, who falls to the floor a broken, bloody mess.
+10:12:16.813 > cq all
+10:12:16.813 | Vrox has been slain by Antoninus.
+10:12:16.813 > cq all
+10:12:16.813 | A starburst tattoo flares and bathes Vrox in red light.
+10:12:16.813 +tar clumsiness
+10:12:16.813 | Antoninus smashes the edge of a timeless Mhaldorian buckler into the kneecaps of Vrox, causing him to stumble.
+10:12:16.815 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.857 | (Party): You say, "Vrox: Hamstring."
+10:12:16.857 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.857 | The hands of the grave seize Vrox, preventing his escape.
+10:12:16.858 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.858 | (Party): Antoninus says, "Killed Vrox!"
+10:12:16.858 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.859 | Antoninus moves in to engage Vrox.
+10:12:16.859 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.859 | (Party): Antoninus says, "Vrox: clumsiness."
+10:12:16.859 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.944 | [System]: All queued commands cleared.
+10:12:16.945 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:16.945 | [System]: All queued commands cleared.
+10:12:16.946 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.034 | (Party): Miseria says, "Vrox: clumsiness."
+10:12:17.035 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.035 | Miseria inhales and begins holding her breath.
+10:12:17.035 | Miseria takes a drink from a stygian vial.
+10:12:17.036 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.225 | Arador's aura of weapons rebounding disappears.
+10:12:17.226 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.311 | Mystor points an imperious finger at Vrox.
+10:12:17.311 +tar paralysis
+10:12:17.312 +tar paralysis
+10:12:17.312 | Horror overcomes Vrox's face as his body stiffens into paralysis.
+10:12:17.312 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.410 | Miseria eats a plumbum flake.
+10:12:17.410 | Arador takes a long drag off his pipe.
+10:12:17.411 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.497 | (Party): Mystor says, "Vrox: paralysis."
+10:12:17.497 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.498 | You suddenly perceive the vague outline of an aura of rebounding around Antoninus.
+10:12:17.498 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:17.670 | A nearly invisible magical shield forms around Miseria.
+10:12:17.670 | Miseria exhales loudly.
+10:12:17.671 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:18.045 | Ysindrolir takes a drink from a moonstone vial.
+10:12:18.045 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.259 | The air thrums about Ysindrolir as a flurry of rocks materialise to bombard Vrox.
+10:12:18.259 +tar asthma
+10:12:18.259 > pt Vrox: Resonance Air (asthma)
+10:12:18.259 | Vrox clutches at his throat as he gasps for breath.
+10:12:18.259 | Vrox buckles under an unseen blow.
+10:12:18.259 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.300 | (Party): You say, "Vrox: Resonance Air (asthma)."
+10:12:18.301 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.383 | Mystor points an imperious finger at Vrox.
+10:12:18.383 +tar impatience
+10:12:18.383 | Vrox shuffles his feet in boredom.
+10:12:18.385 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.471 | (Party): Layta says, "Vrox: Asthma."
+10:12:18.471 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.471 | (Party): Mystor says, "Vrox: impatience."
+10:12:18.472 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.740 | Antoninus's aura of weapons rebounding disappears.
+10:12:18.740 | The blade of Antoninus is a blur as he moves forward, slicing into Vrox.
+10:12:18.740 +tar healthleech
+10:12:18.740 | Vrox lets out a groan as his life is siphoned by the might of Evil.
+10:12:18.740 | Antoninus drives the edge of a timeless Mhaldorian buckler into the throat of Vrox.
+10:12:18.741 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.826 | (Party): Arador says, "Vrox: healthleech."
+10:12:18.827 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.827 +tar healthleech
+10:12:18.827 +tar healthleech
+10:12:18.827 +tar asthma
+10:12:18.827 +tar healthleech
+10:12:18.827 +tar asthma
+10:12:18.827 | (Party): Antoninus says, "Vrox: healthleech asthma."
+10:12:18.828 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.828 | Antoninus takes a long drag off his pipe.
+10:12:18.828 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:18.913 | Planting her foot between Vrox's, Makaeyla draws Ancient Crescent and unleashes a forceful slash that drives him back.
+10:12:18.913 | Sweeping out with a blade hand, Makaeyla strikes at the back of Vrox's knee.
+10:12:18.913 | Vrox screams in pain as the sharp crystals pierce his body.
+10:12:18.913 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.004 | Miseria eats an aurum flake.
+10:12:19.004 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.387 | Mystor points an imperious finger at Vrox.
+10:12:19.388 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.478 | The bubbles spewn from an enamel bubble pipe burst. *POP*  *POP*   *POP*
+10:12:19.479 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.479 | (Party): Mystor says, "Vrox: weariness."
+10:12:19.479 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.588 | Tabethys weaves fire and water as she directs her arcane might against Vrox.
+10:12:19.588 +tar weariness
+10:12:19.588 +tar nausea
+10:12:19.588 > pt Vrox: weariness nausea
+10:12:19.588 | The skin of Vrox begins to dry and crack as he grows pale.
+10:12:19.589 | Tabethys sends a spray of sparks to sear the flesh of Vrox.
+10:12:19.589 | A freezing wave of water materialises as if from nothing, crashing down upon Vrox.
+10:12:19.589 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.639 | (Party): You say, "Vrox: weariness nausea."
+10:12:19.640 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.798 | Miseria eats a potash crystal.
+10:12:19.798 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.883 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:12:19.883 | Agathon lunges toward Vrox, but stumbles off balance as if expecting some barrier.
+10:12:19.883 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:19.972 +tar Weariness
+10:12:19.972 +tar Weariness
+10:12:19.972 +tar Nausea
+10:12:19.972 +tar Weariness
+10:12:19.972 +tar Nausea
+10:12:19.973 | (Party): Layta says, "Vrox: Weariness Nausea."
+10:12:19.973 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.264 | The powers of Elemental Earth conform to the will of Ysindrolir, and with a terrible roar boulders begin to materialise from the very air to hammer at Vrox.
+10:12:20.265 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.367 | Mystor points an imperious finger at Vrox.
+10:12:20.368 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.466 | (Party): Mystor says, "Vrox: recklessness."
+10:12:20.467 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.687 | The blade of Antoninus is a blur as he moves forward, slicing into Vrox.
+10:12:20.687 | Antoninus drives the edge of a timeless Mhaldorian buckler into the throat of Vrox.
+10:12:20.688 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.769 +tar slickness
+10:12:20.769 +tar slickness
+10:12:20.769 +tar asthma
+10:12:20.769 +tar slickness
+10:12:20.769 +tar asthma
+10:12:20.770 | (Party): Antoninus says, "Vrox: slickness asthma."
+10:12:20.770 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:20.770 | Miseria eats a calamine crystal.
+10:12:20.770 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.203 | You suddenly perceive the vague outline of an aura of rebounding around Tabethys.
+10:12:21.203 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.417 | Mystor points an imperious finger at Vrox.
+10:12:21.417 | Tabethys ceases to wield an exquisite Mhaldorian staff of sterling silver in her right hand.
+10:12:21.418 | Tabethys ceases to wield a Shield of Absorption in her left hand.
+10:12:21.418 | Tabethys starts to wield an exquisite Mhaldorian staff of sterling silver in her left hand.
+10:12:21.418 | Tabethys starts to wield a Shield of Absorption in her right hand.
+10:12:21.418 | Tabethys's aura of weapons rebounding disappears.
+10:12:21.418 | The sky grows dark as Tabethys calls upon powerful magics. Raising her hands balefully, she causes lightning bolts, the hammer of the storm, to shoot from her hands and slam into Vrox.
+10:12:21.418 > cq all
+10:12:21.418 | Vrox has been slain by Tabethys.
+10:12:21.420 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.420 | Tabethys takes a long drag off her pipe.
+10:12:21.420 | Tabethys takes a drink from an oaken vial.
+10:12:21.420 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.459 | [System]: All queued commands cleared.
+10:12:21.459 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.554 | (Party): Mystor says, "Vrox: stupidity."
+10:12:21.554 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.639 | You suddenly perceive the vague outline of an aura of rebounding around Mystor.
+10:12:21.640 | Miseria takes some elixir from a stygian vial and rubs it into her torso.
+10:12:21.640 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:21.725 | Miseria picks up the corpse of Vrox.
+10:12:21.726 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:21.839 | Miseria inhales and begins holding her breath.
+10:12:21.839 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:21.939 | Miseria exhales loudly.
+10:12:21.939 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:22.038 | Miseria inhales and begins holding her breath.
+10:12:22.038 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:22.038 | Miseria exhales loudly.
+10:12:22.038 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:22.216 | Miseria inhales and begins holding her breath.
+10:12:22.216 | Miseria exhales loudly.
+10:12:22.217 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.328 | Mystor's aura of weapons rebounding disappears.
+10:12:22.329 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.414 | Mystor takes a long drag off faes pipe.
+10:12:22.416 | Miseria inhales and begins holding her breath.
+10:12:22.416 | Ysindrolir inhales and begins holding his breath.
+10:12:22.416 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.501 | You suddenly perceive the vague outline of an aura of rebounding around Ysindrolir.
+10:12:22.502 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.597 | Miseria exhales loudly.
+10:12:22.597 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.597 +aff sleeping
+10:12:22.597 +aff prone
+10:12:22.597 > smoke malachite
+10:12:22.597 | Antoninus swings his weapon in a wide arc.
+10:12:22.597 | Harkon's eyes close suddenly as he falls asleep.
+10:12:22.597 | A vorpal sword trembles in the hand of Antoninus as it strikes Mystor, a sanguine mist engulfing its wielder.
+10:12:22.599 | A vorpal sword trembles in the hand of Antoninus as it strikes Layta, a sanguine mist engulfing its wielder.
+10:12:22.599 | Layta's eyes close suddenly as she falls asleep.
+10:12:22.599 | You cry out in pain as you are clipped by the blade.
+10:12:22.599 | Your shield completely absorbs the damage.
+10:12:22.599 | You feel incredibly tired, and fall asleep immediately.
+10:12:22.599 | Makaeyla screams in pain as the sharp crystals pierce her body.
+10:12:22.599 | Makaeyla wakes up with a gasp of pain.
+10:12:22.599 | A vorpal sword trembles in the hand of Antoninus as it strikes Agathon, a sanguine mist engulfing its wielder.
+10:12:22.599 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.600 | Harkon opens his eyes and yawns mightily.
+10:12:22.600 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.600 | Harkon stands up.
+10:12:22.600 | Mystor clenches faes fists and grits faes teeth.
+10:12:22.600 | Mystor takes a drink from an amethyst vial.
+10:12:22.600 | Tabethys clenches her fists and grits her teeth.
+10:12:22.601 | Layta opens her eyes and yawns mightily.
+10:12:22.601 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.601 -aff sleeping
+10:12:22.601 | Layta stands up.
+10:12:22.601 | [Curing]: WAKE
+10:12:22.602 | You open your eyes and yawn mightily.
+10:12:22.602 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.602 -aff prone
+10:12:22.602 | [Curing]: STAND
+10:12:22.602 | You stand up.
+10:12:22.602 | Miseria clenches her fists and grits her teeth.
+10:12:22.602 | Miseria inhales and begins holding her breath.
+10:12:22.603 | Makaeyla stands up.
+10:12:22.603 | Makaeyla takes a drink from an oaken vial.
+10:12:22.603 | Ysindrolir clenches his fists and grits his teeth.
+10:12:22.603 | Agathon clenches his fists and grits his teeth.
+10:12:22.603 | Arador clenches his fists and grits his teeth.
+10:12:22.603 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.647 | Miseria exhales loudly.
+10:12:22.647 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.733 | You take a long drag of malachite off your pipe.
+10:12:22.733 | You puff on the pipe, but your existing aura of weapons rebounding negates any effect.
+10:12:22.734 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:22.833 | Miseria inhales and begins holding her breath.
+10:12:22.833 | You are dismayed as the corpse of a slick-looking selkie turns to dust in your hands.
+10:12:22.835 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:23.411 | Agathon shifts into a more aggressive stance.
+10:12:23.411 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.082 > l
+10:12:24.131 | Along the Prelatorian Highway.
+10:12:24.136 | Crackling ozone heralds warp-touched mirage, their coming the advent of change. Vines have overtaken this location. A wall of celadon-tinged fog deluges the surroundings in the sickly scent of stale water. Dust has drifted over the roadway here, little skiffs of brown that form and rearrange themselves with every shift in the wind. Any tracks left in them are almost immediately wiped away, leaving no trace of their creators. The grasses bend with the breeze and high in the air circle the keen-eyed aerial predators, looking for an unwary rabbit or other small creature to drop their guard. A sticky spiderweb spans the area here, waiting for a hapless victim to become entangled within it. A scorching wall of fire stands here, blocking passage to the south. A daemonic hyena awaits in savage readiness, golden eyes burning with a cold, cunning malevolence amidst the steady exhalation of crimson fog from slavering jaws. Stretching its wings in an impressive display is an ebony pegasus, its dark coat absorbing the surrounding light. A noble hippogriff flaps its wings in agitation here. A small forest of sharpened crystals protrudes from the ground. An icewall is here, blocking passage to the northeast. Hands of rotting flesh and white bone push up from the ground. The Black Dragon Harkon's imposing form looms. Bloodied Mystor I'llur, Reaper of Secrets is riding on a noble hippogriff. Faes features are obscured by a mask of lifevision beneath the raised hood of majestic, flame-twisted robes of I'llur. Fae wields a Shield of Absorption in faes right hand. Tyndran Tabethys Aristata, Tyrannical Butcher of Baelgrim is here. She wields an exquisite Mhaldorian staff of sterling silver in her left hand and a Shield of Absorption in her right. Sir Antoninus Nithilar is here. He wields a vorpal sword in his left hand and a timeless Mhaldorian buckler in his right. Steward Layta Lichlord, Red Reaper is here, hidden. Her features are obscured by an unsettling porcelain doll-face mask. She wields an elegantly appointed ranger's bow in both hands. Miseria, Recruit of Evil is here. She wields a resilient lightweight cavalry shield in her left hand and a living vodun doll of Mystor in her right. The soul of Vrox roams the land, bodiless. Proselyte Makaeyla is here. Her features are obscured by a nightmarish black mask with bloody slashes. Adherent Ysindrolir is here. His face is partially concealed beneath the raised hood of a royal purple wanderer's cloak. He wields a solid Theran cavalry shield in his left hand and an elemental staff in his right. Khovroth Agathon is riding on an ebony pegasus. He wields a colossal rusted sword of dread in both hands. Sir Arador Aristata, Knight of Mhaldor is here. He wields a Lupine bow in both hands.
+10:12:24.136 | You see exits leading northeast and south.
+10:12:24.137 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.180 | Your lungs have recovered enough to smoke another mineral or plant.
+10:12:24.180 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.180 | A supple metallic shell of quicksilver has formed around Miseria.
+10:12:24.180 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.396 | Miseria exhales loudly.
+10:12:24.397 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.869 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:12:24.869 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.958 | Agathon's aura of weapons rebounding disappears.
+10:12:24.959 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:24.959 | Miseria inhales and begins holding her breath.
+10:12:24.959 | Agathon takes a long drag off an enamel bubble pipe.
+10:12:24.959 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:25.784 | Ysindrolir calls upon the elements to muffle his crystalline vibrations.
+10:12:25.784 | Ysindrolir exhales loudly.
+10:12:25.784 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:25.893 | You suddenly perceive the vague outline of an aura of rebounding around Arador.
+10:12:25.894 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:25.985 | Miseria eats a potash crystal.
+10:12:25.986 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:26.139 | Miseria takes a drink from a stygian vial.
+10:12:26.140 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:26.523 | Harkon blinks his eyes rapidly.
+10:12:26.523 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:26.662 -tar hamstring
+10:12:27.161 | (Party): Antoninus says, "Unbloicknig."
+10:12:27.163 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:27.360 | You suddenly perceive the vague outline of an aura of rebounding around Antoninus.
+10:12:27.360 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:27.608 | Harkon clenches his fists and grits his teeth.
+10:12:27.608 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:27.879 | Antoninus departs into the fog and is gone.
+10:12:27.880 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:28.685 | Ysindrolir's aura of weapons rebounding disappears.
+10:12:28.685 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:28.873 | Ysindrolir inhales and begins holding his breath.
+10:12:28.873 | Ysindrolir takes a long drag off his pipe.
+10:12:28.875 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:28.949 | (Party): Miseria says, "No idea how I lived."
+10:12:28.949 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:29.900 | You suddenly perceive the vague outline of an aura of rebounding around Tabethys.
+10:12:29.900 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:30.783 | Miseria takes a drink from a stygian vial.
+10:12:30.783 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:30.887 | You suddenly perceive the vague outline of an aura of rebounding around Mystor.
+10:12:30.887 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:31.303 | (Party): Antoninus says, "Target: Tharonus."
+10:12:31.303 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:31.388 | Ysindrolir exhales loudly.
+10:12:31.388 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:31.546 | Ysindrolir inhales and begins holding his breath.
+10:12:31.546 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:31.928 | Miseria eats a potash crystal.
+10:12:31.928 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:32.350 | Makaeyla takes a drink from an oaken vial.
+10:12:32.350 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:32.640 | (Party): Miseria says, "I blame Mystor's doll."
+10:12:32.640 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:33.357 | Xarya became fuel to the flames that ravaged her world.
+10:12:33.357 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:33.451 | Ysindrolir exhales loudly.
+10:12:33.451 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:33.452 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:12:33.452 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.059 > unally Tharonus
+10:12:34.059 > enemy Tharonus
+10:12:34.060 > st Tharonus
+10:12:34.060 > settarget Tharonus
+10:12:34.060 | (Party): Tabethys says, "Target: Tharonus."
+10:12:34.061 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.136 | Tharonus is not currently an ally.
+10:12:34.137 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.225 | Tharonus is already an enemy.
+10:12:34.226 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.226 | Your target is now: Tharonus (an adventurer)
+10:12:34.227 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.227 | Your target is now: Tharonus (an adventurer)
+10:12:34.228 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.336 | Ysindrolir inhales and begins holding his breath.
+10:12:34.336 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.494 | Ysindrolir takes a drink from a moonstone vial.
+10:12:34.494 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.685 | Mystor has left the group.
+10:12:34.685 | Mystor departs into the fog and is gone.
+10:12:34.685 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:34.978 | Ilsevar's life has been frozen and shattered by Oathsworn Arcturus D'Aud'tore in The Stadia Coronae.
+10:12:34.979 | Kill breakdown for Ilsevar (1): Arcturus.
+10:12:34.979 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:35.734 | Agathon's aura of weapons rebounding disappears.
+10:12:35.734 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:12:35.735 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:35.878 | Agathon takes a long drag off an enamel bubble pipe.
+10:12:35.879 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:36.821 | Harkon departs into the fog and is gone.
+10:12:36.822 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:37.296 | You suddenly perceive the vague outline of an aura of rebounding around Ysindrolir.
+10:12:37.297 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:37.860 | (Party): Miseria says, "Target Tharonus."
+10:12:37.860 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:39.301 | Ysindrolir exhales loudly.
+10:12:39.303 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:39.583 | A razor-beaked falcon wings into the room with an angry cry.
+10:12:39.584 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:39.771 | Ysindrolir inhales and begins holding his breath.
+10:12:39.771 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:39.865 | A razor-beaked falcon flaps its powerful wings and departs.
+10:12:39.865 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:40.507 | Miseria has left the group.
+10:12:40.507 | Miseria departs into the fog and is gone.
+10:12:40.507 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:41.730 | Arador has left the group.
+10:12:41.730 | Arador departs into the fog and is gone.
+10:12:41.732 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:42.706 | Ysindrolir has left the group.
+10:12:42.707 | Ysindrolir departs into the fog and is gone.
+10:12:42.707 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:42.804 | (Party): Antoninus says, "Southwest blocked."
+10:12:42.805 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:42.894 | Layta has left the group.
+10:12:42.894 | Layta departs into the fog and is gone.
+10:12:42.894 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:43.480 +aff burning (1)
+10:12:43.483 > unally Vrox
+10:12:43.483 > enemy Vrox
+10:12:43.483 > st Vrox
+10:12:43.483 > settarget Vrox
+10:12:43.483 > pt Target: Vrox
+10:12:43.484 | You follow Tabethys south to North of New Thera.
+10:12:43.484 | You are scorched by the firewall as you pass through.
+10:12:43.484 | Health lost: 334 (fire).
+10:12:43.484 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.525 | Vrox is not currently an ally.
+10:12:43.525 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.622 | Vrox is already an enemy.
+10:12:43.622 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.623 | Your target is now: Vrox (an adventurer)
+10:12:43.623 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.623 | Your target is now: Vrox (an adventurer)
+10:12:43.624 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.624 | (Party): You say, "Target: Vrox."
+10:12:43.624 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.704 -aff burning (1)
+10:12:43.705 | Tabethys takes some salve from a vial and rubs it on her body.
+10:12:43.705 | [Curing]: APPLY MENDING TO BODY
+10:12:43.705 | You take out some salve and quickly rub it on your body.
+10:12:43.706 | The raging fire about your skin goes out.
+10:12:43.706 | Agathon takes some salve from a vial and rubs it on his body.
+10:12:43.706 P H: Full, M: High, E: High, W: High cexkdb-
+10:12:43.842 | A razor-beaked falcon rips out a chunk of Miseria's flesh with its beak.
+10:12:43.843 P H: Full, M: Full, E: High, W: High cexkdb-
+10:12:43.923 | Miseria takes a drink from a stygian vial.
+10:12:43.924 P H: Full, M: Full, E: High, W: High cexkdb-
+10:12:44.039 | Miseria inhales and begins holding her breath.
+10:12:44.039 | Miseria eats a potash crystal.
+10:12:44.040 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.124 | Antoninus moves over to block the southwest exit.
+10:12:44.124 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.206 | (Party): Antoninus says, "Southwest blocked."
+10:12:44.207 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.290 | Antoninus eats a calamine crystal.
+10:12:44.291 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.376 | Makaeyla arrives from the north.
+10:12:44.376 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.377 | Antoninus moves over to block the southwest exit.
+10:12:44.377 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.377 | Ysindrolir's aura of weapons rebounding disappears.
+10:12:44.378 | Ysindrolir exhales loudly.
+10:12:44.378 | On the edge of hearing, a strange sound begins to emanate from Ysindrolir.
+10:12:44.378 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.378 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:12:44.378 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.457 | Makaeyla takes some salve from a vial and rubs it on her body.
+10:12:44.457 | Ysindrolir takes a long drag off his pipe.
+10:12:44.458 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.458 | (Party): Antoninus says, "Southwest blocked."
+10:12:44.459 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.548 | You may apply another salve to yourself.
+10:12:44.548 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.638 | Miseria exhales loudly.
+10:12:44.638 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.855 | Tabethys ceases to wield a Shield of Absorption in her right hand.
+10:12:44.855 | Tabethys ceases to wield an exquisite Mhaldorian staff of sterling silver in her left hand.
+10:12:44.855 | Tabethys starts to wield a Shield of Absorption in her left hand.
+10:12:44.855 | Tabethys starts to wield an exquisite Mhaldorian staff of sterling silver in her right hand.
+10:12:44.855 | Tabethys's aura of weapons rebounding disappears.
+10:12:44.856 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:44.934 | (Party): Tabethys says, "Tharonus not here!"
+10:12:44.936 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.022 | Tabethys takes a long drag off her pipe.
+10:12:45.023 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.197 | Miseria inhales and begins holding her breath.
+10:12:45.198 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.283 | Antoninus moves over to block the southwest exit.
+10:12:45.284 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.284 | (Party): Antoninus says, "Southwest blocked."
+10:12:45.284 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.403 | (Party): Tabethys says, "Tharonus not here!"
+10:12:45.404 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.485 | Antoninus moves over to block the southwest exit.
+10:12:45.485 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.486 | (Party): Antoninus says, "Southwest blocked."
+10:12:45.486 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:12:45.795 | Antoninus eats an arsenic pellet.
+10:12:45.796 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:46.039 | A nearly invisible magical shield forms around Antoninus.
+10:12:46.040 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:46.120 | Agathon's aura of weapons rebounding disappears.
+10:12:46.120 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:12:46.120 | Agathon raises a colossal rusted sword of dread above his head, necromantic energy flickering wildly about the weapon. Then he drives it down into the ground at his feet in a muted flash.
+10:12:46.120 | Grisly skeletal hands thrust upwards from beneath the earth, clawing at the living.
+10:12:46.121 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:46.240 | Agathon takes a long drag off an enamel bubble pipe.
+10:12:46.242 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:46.401 | A chorus of vibrating tones can be heard.
+10:12:46.401 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:46.830 | A razor-beaked falcon dives at Miseria, raking her face with its talons.
+10:12:46.832 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:46.912 | You are dismayed as the corpse of a lake fairy turns to dust in your hands.
+10:12:46.912 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:46.998 | (Party): Tabethys says, "Target: Vrox."
+10:12:46.999 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:47.248 | (Party): Tabethys says, "Vrox not here!"
+10:12:47.249 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:47.742 | Ysindrolir inhales and begins holding his breath.
+10:12:47.742 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:47.944 | Mystor, riding a noble hippogriff, jumps in from the southwest.
+10:12:47.944 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:48.067 | A supple metallic shell of quicksilver has formed around Antoninus.
+10:12:48.068 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:48.840 | You suddenly perceive the vague outline of an aura of rebounding around Antoninus.
+10:12:48.842 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:49.816 | A razor-beaked falcon rips out a chunk of Miseria's flesh with its beak.
+10:12:49.817 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:49.910 | (Party): Tabethys says, "Nope."
+10:12:49.910 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.434 > unally Tharonus
+10:12:50.434 > enemy Tharonus
+10:12:50.434 > st Tharonus
+10:12:50.434 > settarget Tharonus
+10:12:50.435 | (Party): Tabethys says, "Target: Tharonus."
+10:12:50.436 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.474 | Tharonus is not currently an ally.
+10:12:50.475 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.549 | Tharonus is already an enemy.
+10:12:50.550 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.550 | Your target is now: Tharonus (an adventurer)
+10:12:50.552 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.552 | Your target is now: Tharonus (an adventurer)
+10:12:50.553 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.633 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:12:50.635 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:12:50.957 | A razor-beaked falcon flaps its powerful wings and departs.
+10:12:50.958 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:51.437 | A razor-beaked falcon wings into the room with an angry cry.
+10:12:51.438 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:51.778 | A nearly invisible magical shield forms around Agathon.
+10:12:51.779 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:52.924 | You suddenly perceive the vague outline of an aura of rebounding around Ysindrolir.
+10:12:52.926 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:53.505 | You suddenly perceive the vague outline of an aura of rebounding around Tabethys.
+10:12:53.506 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:54.723 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:12:54.724 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:54.810 | (Party): Antoninus says, "They are SW."
+10:12:54.811 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:12:55.131 | (Party): Tabethys says, "They're ahead of us."
+10:12:55.132 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:55.277 | (Party): Tabethys says, "They're ahead of us."
+10:12:55.278 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:55.368 | Harkon whips his tail around, striking the wall to the southwest with a powerful blow. A network of fine fractures spreads over its surface before it suddenly collapses.
+10:12:55.369 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:55.468 | (Party): Tabethys says, "They're ahead of us."
+10:12:55.469 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:55.642 | (Party): Tabethys says, "They're ahead of us."
+10:12:55.642 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:55.929 | A razor-beaked falcon rips out a chunk of Miseria's flesh with its beak.
+10:12:55.930 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:56.722 | Ysindrolir exhales loudly.
+10:12:56.722 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:56.810 | (Party): Tabethys says, "Rush them."
+10:12:56.811 P H: Full, M: High, E: Full, W: High cexkdb-
+10:12:57.252 > unally Vrox
+10:12:57.252 > enemy Vrox
+10:12:57.252 > st Vrox
+10:12:57.252 > settarget Vrox
+10:12:57.252 > pt Target: Vrox
+10:12:57.254 -aff blindness
+10:12:57.256 -def blindness
+10:12:57.256 +aff entangled
+10:12:57.256 +aff sleeping
+10:12:57.256 +aff prone
+10:12:57.256 > smoke malachite
+10:12:57.256 -def kola
+10:12:57.256 +aff paralysis
+10:12:57.256 > endure
+10:12:57.260 | Mystor, riding a noble hippogriff, is dragged to the southwest by a vortex of shadows.
+10:12:57.260 | You follow Tabethys southwest to Old road along the Black Forest.
+10:12:57.261 | Your blindness is cured by a wunjo rune on a totem.
+10:12:57.261 | As your gaze falls upon a nairat rune, ethereal bonds flash forth to bind you.
+10:12:57.261 | You spy a fehu rune on a totem.
+10:12:57.261 | You feel incredibly tired, and fall asleep immediately.
+10:12:57.261 | You spy a fehu rune on a totem.
+10:12:57.262 | You feel yourself calm down as the kola nut wears off.
+10:12:57.262 | You spy a fehu rune on a totem.
+10:12:57.262 | Your limbs lock up in paralysis as you see an inguz rune on a totem.
+10:12:57.262 | Layta's eyes uncloud as a wunjo rune heals her blindness.
+10:12:57.262 | Ethereal bonds flash forth to bind Layta as her gaze falls upon a nairat rune.
+10:12:57.262 | Layta's eyes close suddenly as she falls asleep.
+10:12:57.262 | Layta's limbs lock up as her eyes meet an inguz rune on a totem.
+10:12:57.262 | Tabethys's eyes uncloud as a wunjo rune heals her blindness.
+10:12:57.262 | Ethereal bonds flash forth to bind Tabethys as her gaze falls upon a nairat rune.
+10:12:57.262 | Tabethys's eyes close suddenly as she falls asleep.
+10:12:57.262 | Tabethys's limbs lock up as her eyes meet an inguz rune on a totem.
+10:12:57.262 | Antoninus's eyes uncloud as a wunjo rune heals his blindness.
+10:12:57.262 | Ethereal bonds flash forth to bind Antoninus as his gaze falls upon a nairat rune.
+10:12:57.262 | Antoninus's eyes close suddenly as he falls asleep.
+10:12:57.262 | Antoninus's limbs lock up as his eyes meet an inguz rune on a totem.
+10:12:57.262 | Miseria's eyes uncloud as a wunjo rune heals her blindness.
+10:12:57.262 | Ethereal bonds flash forth to bind Miseria as her gaze falls upon a nairat rune.
+10:12:57.262 | Miseria's eyes close suddenly as she falls asleep.
+10:12:57.262 | Miseria's limbs lock up as her eyes meet an inguz rune on a totem.
+10:12:57.262 | Makaeyla's eyes uncloud as a wunjo rune heals her blindness.
+10:12:57.262 | Ethereal bonds flash forth to bind Makaeyla as her gaze falls upon a nairat rune.
+10:12:57.264 | Makaeyla's eyes close suddenly as she falls asleep.
+10:12:57.264 | Makaeyla's limbs lock up as her eyes meet an inguz rune on a totem.
+10:12:57.264 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.265 | [Curing]: WAKE
+10:12:57.265 | You begin your struggle to escape from the dreamworld.
+10:12:57.265 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.266 | Layta awakens with a start.
+10:12:57.266 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.305 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.306 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.384 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.385 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.386 | Your target is now: Vrox (an adventurer)
+10:12:57.386 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.386 | Your target is now: Vrox (an adventurer)
+10:12:57.387 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.387 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.387 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.387 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.388 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.388 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.388 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.405 > l
+10:12:57.454 -tar slickness
+10:12:57.454 | Layta eats a magnesium chip.
+10:12:57.456 P H: Full, M: High, E: High, W: High cexd-
+10:12:57.541 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:12:57.541 P H: Full, M: High, E: High, W: High cexd-
+10:12:58.271 | You continue your struggle to escape from the dreamworld.
+10:12:58.273 P H: Full, M: High, E: High, W: Full cexd-
+10:12:58.364 | Crixos ceases to prop up a tall totem pole.
+10:12:58.364 | With a pointed stick, Crixos begins sketching a rune on the ground.
+10:12:58.366 P H: Full, M: High, E: High, W: Full cexd-
+10:12:58.738 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:12:58.739 P H: Full, M: High, E: High, W: Full cexd-
+10:12:59.157 | A wall of rough stone rises from the earth to block the exit to the northeast.
+10:12:59.158 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.292 | Antoninus opens his eyes and yawns mightily.
+10:12:59.292 | You continue your struggle to escape from the dreamworld.
+10:12:59.293 | Arador opens his eyes and yawns mightily.
+10:12:59.294 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.386 -tar slickness
+10:12:59.386 | Antoninus eats a magnesium chip.
+10:12:59.386 -tar slickness
+10:12:59.387 | Arador eats a magnesium chip.
+10:12:59.387 | Arador clenches his fists and grits his teeth.
+10:12:59.388 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.388 | Layta has writhed free of her entanglement by ropes.
+10:12:59.389 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.539 | Layta stands up.
+10:12:59.539 | Layta eats an arsenic pellet.
+10:12:59.539 | Layta eats a quartz grain.
+10:12:59.540 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.752 | Antoninus clenches his fists and grits his teeth.
+10:12:59.752 P H: Full, M: High, E: High, W: High cexd-
+10:12:59.941 > unally Crixos
+10:12:59.941 > enemy Crixos
+10:12:59.941 > st Crixos
+10:12:59.941 > settarget Crixos
+10:12:59.941 > pt target: Crixos
+10:13:00.002 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:13:00.003 > curing priority defence rebounding 25
+10:13:00.003 > curing priority defence rebounding 25
+10:13:00.003 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.046 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:13:00.047 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.048 | Your target is now: Crixos (an adventurer)
+10:13:00.048 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.049 | Your target is now: Crixos (an adventurer)
+10:13:00.049 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.049 | You are asleep and can do nothing. WAKE will attempt to wake you.
+10:13:00.050 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.127 | You have set the 'rebounding' defence to the 25 priority.
+10:13:00.127 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.128 | You have set the 'rebounding' defence to the 25 priority.
+10:13:00.128 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.221 | (Party): Antoninus says, "Target: Akri."
+10:13:00.222 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.324 | Tabethys opens her eyes and yawns mightily.
+10:13:00.324 | You continue your struggle to escape from the dreamworld.
+10:13:00.324 | Agathon opens his eyes and yawns mightily.
+10:13:00.324 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.414 | (Party): Antoninus says, "Target: Akri."
+10:13:00.415 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.415 -tar slickness
+10:13:00.415 | Tabethys eats a magnesium chip.
+10:13:00.415 | Tabethys clenches her fists and grits her teeth.
+10:13:00.415 | Agathon clenches his fists and grits his teeth.
+10:13:00.416 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.417 | Antoninus's aura of weapons rebounding disappears.
+10:13:00.417 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.504 | (Party): Tabethys says, "Yep."
+10:13:00.504 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.504 | (Party): Antoninus says, "Target: Akri."
+10:13:00.505 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.594 | Antoninus takes a long drag off his pipe.
+10:13:00.594 | Akri inhales and begins holding her breath.
+10:13:00.596 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.691 | (Party): Tabethys says, "Yep."
+10:13:00.691 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.692 | (Party): Antoninus says, "Target: Akri."
+10:13:00.692 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.787 | (Party): Antoninus says, "Target: Akri."
+10:13:00.788 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.896 | (Party): Antoninus says, "Target: Akri."
+10:13:00.897 P H: Full, M: High, E: Full, W: High cexd-
+10:13:00.991 | Antoninus eats an arsenic pellet.
+10:13:00.991 | Arador eats an arsenic pellet.
+10:13:00.991 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.116 | (Party): Arador says, "Target: Vrox."
+10:13:01.116 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.200 | Agathon blinks his eyes rapidly.
+10:13:01.201 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.276 | Arador has writhed free of his entanglement by ropes.
+10:13:01.277 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.277 -aff sleeping
+10:13:01.277 | You open your eyes and yawn mightily.
+10:13:01.277 | Miseria opens her eyes and yawns mightily.
+10:13:01.278 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.278 | Arador stands up.
+10:13:01.278 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.278 | Arador ceases to wield a Lupine bow.
+10:13:01.278 | Arador begins to wield Matsuhama's morningstar in his left hand.
+10:13:01.279 | Arador begins to wield Matsuhama's morningstar in his right hand.
+10:13:01.279 | Arador's aura of weapons rebounding disappears.
+10:13:01.279 | Arador whips Matsuhama's morningstar toward the torso of Vrox.
+10:13:01.279 | Arador whips Matsuhama's morningstar toward the torso of Vrox.
+10:13:01.279 | An agonised expression contorts the face of Vrox.
+10:13:01.279 | Arador raises Matsuhama's morningstar above his head, necromantic energy flickering wildly about the weapon. Then he drives it down into the ground at his feet in a muted flash.
+10:13:01.279 | Grisly skeletal hands thrust upwards from beneath the earth, clawing at the living.
+10:13:01.279 | Arador moves in to engage Vrox.
+10:13:01.279 P H: Full, M: High, E: Full, W: High cexd-
+10:13:01.361 | [Curing]: WRITHE
+10:13:01.361 | You begin to struggle free of your entanglement.
+10:13:01.362 | Balance used: 0.9s.
+10:13:01.362 | You are too tangled up to do that.
+10:13:01.362 | You cannot do that because both of your arms must be whole and unbound.
+10:13:01.362 | Miseria clenches her fists and grits her teeth.
+10:13:01.362 | Miseria takes a drink from a stygian vial.
+10:13:01.362 | Arador eats a quartz grain.
+10:13:01.362 | Arador takes a long drag off his pipe.
+10:13:01.363 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.453 | (Party): Arador says, "Hit Vrox torso for 12.6%."
+10:13:01.453 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.453 | (Party): Arador says, "Hit Vrox torso for 12.6%."
+10:13:01.454 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.454 | (Party): Arador says, "Vrox: haemophilia."
+10:13:01.454 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.533 | Miseria takes some salve from a vial and rubs it on her skin.
+10:13:01.533 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.777 > unally Vrox
+10:13:01.777 > enemy Vrox
+10:13:01.777 > st Vrox
+10:13:01.777 > settarget Vrox
+10:13:01.778 | (Party): Tabethys says, "Target: Vrox."
+10:13:01.779 > curing priority defence rebounding reset
+10:13:01.779 P H: Full, M: High, E: Full, W: High ced-
+10:13:01.837 | Vrox is not currently an ally.
+10:13:01.838 P H: Full, M: High, E: Full, W: Full ced-
+10:13:01.921 | Vrox is already an enemy.
+10:13:01.922 P H: Full, M: High, E: Full, W: Full ced-
+10:13:01.922 | Your target is now: Vrox (an adventurer)
+10:13:01.922 P H: Full, M: High, E: Full, W: Full ced-
+10:13:01.922 | Your target is now: Vrox (an adventurer)
+10:13:01.923 P H: Full, M: High, E: Full, W: Full ced-
+10:13:01.923 | You have set the 'rebounding' defence to the 0 priority.
+10:13:01.923 P H: Full, M: High, E: Full, W: Full ced-
+10:13:02.135 | (Party): Miseria says, "Target Akri."
+10:13:02.136 P H: Full, M: High, E: Full, W: Full ced-
+10:13:02.233 | You have recovered balance on all limbs.
+10:13:02.233 P H: Full, M: High, E: Full, W: Full cexd-
+10:13:02.452 | Antoninus has writhed free of his entanglement by ropes.
+10:13:02.453 P H: Full, M: High, E: Full, W: Full cexd-
+10:13:02.453 | Antoninus stands up.
+10:13:02.454 P H: Full, M: High, E: Full, W: Full cexd-
+10:13:02.545 | Antoninus eats a quartz grain.
+10:13:02.546 P H: Full, M: High, E: Full, W: Full cexd-
+10:13:03.210 | Tabethys has writhed free of her entanglement by ropes.
+10:13:03.211 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.211 | Agathon has writhed free of his entanglement by ropes.
+10:13:03.211 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.211 | Tabethys stands up.
+10:13:03.212 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.292 | Tabethys's aura of weapons rebounding disappears.
+10:13:03.293 | Tabethys weaves fire and earth in a complex pattern and bubbling magma boils into existence in a searing tide to crash down upon Vrox.
+10:13:03.293 +tar brokenrightarm
+10:13:03.293 > pt Vrox: Resonance Earth (broken right arm)
+10:13:03.293 | A loud crack emanates from the right arm of Vrox.
+10:13:03.293 | Tabethys sends a spray of sparks to sear the flesh of Vrox.
+10:13:03.293 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.331 | Tabethys eats an arsenic pellet.
+10:13:03.331 | Tabethys eats a quartz grain.
+10:13:03.331 | Tabethys takes a long drag off her pipe.
+10:13:03.331 -tar slickness
+10:13:03.331 | Agathon eats a magnesium chip.
+10:13:03.331 | Agathon stands up.
+10:13:03.331 | Agathon eats a quartz grain.
+10:13:03.333 | Agathon easily vaults onto the back of an ebony pegasus.
+10:13:03.333 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.333 -aff entangled
+10:13:03.333 | You have writhed free of your entanglement by ropes.
+10:13:03.333 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.333 | Miseria has writhed free of her entanglement by ropes.
+10:13:03.333 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.413 | (Party): You say, "Vrox: Resonance Earth (broken right arm)."
+10:13:03.413 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.493 | Antoninus blinks his eyes rapidly.
+10:13:03.493 P H: Full, M: High, E: Full, W: High cexd-
+10:13:03.582 -aff paralysis
+10:13:03.583 > endure stop
+10:13:03.583 -aff prone
+10:13:03.583 +def kola
+10:13:03.583 | [Curing]: RIFTEAT MAGNESIUM
+10:13:03.583 | You eat a magnesium chip.
+10:13:03.583 | Your muscles unlock; you are no longer paralysed.
+10:13:03.583 | [Curing]: STAND
+10:13:03.583 | You stand up.
+10:13:03.583 | [Curing]: RIFTEAT QUARTZ
+10:13:03.585 | You eat a quartz grain.
+10:13:03.585 | An instant feeling of excitement and edginess overcomes you.
+10:13:03.585 -tar slickness
+10:13:03.585 | Miseria eats a magnesium chip.
+10:13:03.585 | Miseria stands up.
+10:13:03.585 | Miseria eats a quartz grain.
+10:13:03.585 | Miseria inhales and begins holding her breath.
+10:13:03.585 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:03.669 | You are not currently enduring attempts to paralyse you.
+10:13:03.670 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:03.766 | (Party): Antoninus says, "Target: Vrox."
+10:13:03.767 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:03.852 | (Party): Antoninus says, "Target: Vrox."
+10:13:03.852 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:03.986 | Agathon's aura of weapons rebounding disappears.
+10:13:03.987 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:13:03.988 | Agathon lunges toward Vrox, but stumbles off balance as if expecting some barrier.
+10:13:03.988 | Agathon moves in to engage Vrox.
+10:13:03.988 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.072 | Agathon takes a long drag off an enamel bubble pipe.
+10:13:04.073 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.168 | Arador ceases to wield Matsuhama's morningstar in his left hand.
+10:13:04.168 | Arador ceases to wield Matsuhama's morningstar in his right hand.
+10:13:04.169 | Arador begins to wield a Scimitar of Eagles in his left hand.
+10:13:04.169 | Arador begins to wield a Scimitar of Eagles in his right hand.
+10:13:04.169 | Arador wreathes his hand in black lightning, unleashing a savage backhand to the face of Vrox.
+10:13:04.169 > cq all
+10:13:04.169 | Vrox has been slain by Arador.
+10:13:04.170 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.170 | Arador swings his weapon in a wide arc.
+10:13:04.170 | Mystor wakes up with a gasp of pain.
+10:13:04.171 | A Scimitar of Eagles trembles in the hand of Arador as it strikes Mystor, a sanguine mist engulfing its wielder.
+10:13:04.171 | Mystor lets out a groan as faes life is siphoned by the might of Evil.
+10:13:04.171 | A Scimitar of Eagles trembles in the hand of Arador as it strikes Layta, a sanguine mist engulfing its wielder.
+10:13:04.172 | You cry out in pain as you are clipped by the blade.
+10:13:04.172 | Health lost: 1853 (physical cutting).
+10:13:04.172 | A Scimitar of Eagles trembles in the hand of Arador as it strikes you, a sanguine mist writhing about its wielder.
+10:13:04.172 | Makaeyla wakes up with a gasp of pain.
+10:13:04.172 | A Scimitar of Eagles trembles in the hand of Arador as it strikes Makaeyla, a sanguine mist engulfing its wielder.
+10:13:04.173 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.214 | (Party): Arador says, "Mystor: healthleech."
+10:13:04.215 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.309 | [System]: All queued commands cleared.
+10:13:04.310 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.310 | Miseria picks up the corpse of Vrox.
+10:13:04.311 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.311 | Mystor clenches faes fists and grits faes teeth.
+10:13:04.311 | Mystor takes a drink from an amethyst vial.
+10:13:04.311 | [Curing]: CLOT 146
+10:13:04.311 | You clot your wounds 8 times.
+10:13:04.311 -tar slickness
+10:13:04.311 | Makaeyla eats a magnesium chip.
+10:13:04.311 | Makaeyla takes a drink from an oaken vial.
+10:13:04.312 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.438 | Miseria exhales loudly.
+10:13:04.439 P H: Full, M: High, E: Full, W: High cexkd-
+10:13:04.439 | Miseria inhales and begins holding her breath.
+10:13:04.439 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:04.550 | Miseria exhales loudly.
+10:13:04.550 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:04.634 | Miseria inhales and begins holding her breath.
+10:13:04.634 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:04.722 | Miseria exhales loudly.
+10:13:04.723 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:04.823 | Miseria inhales and begins holding her breath.
+10:13:04.823 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:04.912 | Miseria exhales loudly.
+10:13:04.912 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.000 | You are dismayed as the corpse of a slick-looking selkie turns to dust in your hands.
+10:13:05.000 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.086 | Miseria inhales and begins holding her breath.
+10:13:05.086 | Agathon eats an arsenic pellet.
+10:13:05.087 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.087 | You may eat another plant or mineral.
+10:13:05.087 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.087 | Miseria exhales loudly.
+10:13:05.087 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.182 | (Party): Tabethys says, "Vrox not here!"
+10:13:05.182 P H: Full, M: Full, E: Full, W: High cexkd-
+10:13:05.267 +aff blindness
+10:13:05.267 +def blindness
+10:13:05.268 | [Curing]: RIFTEAT ARSENIC
+10:13:05.268 | You eat an arsenic pellet.
+10:13:05.268 | Your eyes dim as you lose your sight.
+10:13:05.268 | Miseria eats an arsenic pellet.
+10:13:05.268 | Miseria inhales and begins holding her breath.
+10:13:05.269 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.269 | Miseria exhales loudly.
+10:13:05.269 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.353 | Layta ceases to wield an elegantly appointed ranger's bow.
+10:13:05.353 | Layta begins to wield Agith'maal's ire in her left hand.
+10:13:05.353 | Layta begins to wield Gattan'lier's hunger in her right hand.
+10:13:05.353 | Layta's aura of weapons rebounding disappears.
+10:13:05.353 | Drawing herself up to her full height, Layta speaks a terrible word of power.
+10:13:05.353 | Mystor clutches at faes head, face contorted in pain.
+10:13:05.353 | Tabethys clutches at her head, face contorted in pain.
+10:13:05.353 | Antoninus clutches at his head, face contorted in pain.
+10:13:05.353 | Layta clutches at her head, face contorted in pain.
+10:13:05.354 | The piercing sound sends a spike of agony into your brain, threatening to rob you of conscious thought.
+10:13:05.354 | Health lost: 577 (psychic).
+10:13:05.354 | Miseria clutches at her head, face contorted in pain.
+10:13:05.354 | Makaeyla clutches at her head, face contorted in pain.
+10:13:05.354 | Agathon clutches at his head, face contorted in pain.
+10:13:05.354 | Arador clutches at his head, face contorted in pain.
+10:13:05.354 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.453 | Layta takes a long drag off her pipe.
+10:13:05.454 | Layta takes a drink from a glass skull vial.
+10:13:05.454 | Layta sips from a glass skull vial.
+10:13:05.454 | Miseria inhales and begins holding her breath.
+10:13:05.454 | A great weight seems to have been lifted from Miseria.
+10:13:05.455 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.535 | (Party): Tabethys says, "Vrox not here!"
+10:13:05.535 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.535 | Miseria exhales loudly.
+10:13:05.536 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.626 | Miseria takes some salve from a vial and rubs it on her skin.
+10:13:05.627 | Miseria inhales and begins holding her breath.
+10:13:05.627 | (Party): Tabethys says, "Vrox not here!"
+10:13:05.627 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.701 | Miseria exhales loudly.
+10:13:05.701 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.796 | (Party): Tabethys says, "Vrox not here!"
+10:13:05.796 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.873 | Miseria inhales and begins holding her breath.
+10:13:05.873 | Makaeyla eats an arsenic pellet.
+10:13:05.873 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.873 | Miseria exhales loudly.
+10:13:05.874 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:05.959 | (Party): Tabethys says, "Vrox not here!"
+10:13:05.959 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.048 | Miseria inhales and begins holding her breath.
+10:13:06.048 | Miseria takes a drink from a stygian vial.
+10:13:06.049 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.049 | Miseria exhales loudly.
+10:13:06.049 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.145 | Mystor has writhed free of faes entanglement by ropes.
+10:13:06.146 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.235 -tar slickness
+10:13:06.235 | Mystor eats a magnesium chip.
+10:13:06.235 | Mystor stands up.
+10:13:06.235 | Mystor eats a quartz grain.
+10:13:06.235 | Mystor easily vaults onto the back of a noble hippogriff.
+10:13:06.235 | Miseria inhales and begins holding her breath.
+10:13:06.235 | Miseria eats a potash crystal.
+10:13:06.235 | Mystor's aura of weapons rebounding disappears.
+10:13:06.236 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.327 | Miseria exhales loudly.
+10:13:06.328 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.411 | Mystor touches a tree of life tattoo.
+10:13:06.411 | Mystor takes a long drag off faes pipe.
+10:13:06.411 | Miseria inhales and begins holding her breath.
+10:13:06.411 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.503 | (Party): Miseria says, "Target Akri."
+10:13:06.503 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.504 | Miseria exhales loudly.
+10:13:06.504 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.593 | Miseria inhales and begins holding her breath.
+10:13:06.593 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.593 | Miseria exhales loudly.
+10:13:06.594 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.752 | Miseria inhales and begins holding her breath.
+10:13:06.752 | You may eat another plant or mineral.
+10:13:06.754 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.842 | Miseria exhales loudly.
+10:13:06.842 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.842 > unally Akri
+10:13:06.842 > enemy Akri
+10:13:06.842 > st Akri
+10:13:06.842 > settarget Akri
+10:13:06.843 | (Party): Tabethys says, "Target: Akri."
+10:13:06.843 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.884 | Akri is not currently an ally.
+10:13:06.885 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.967 | Akri is already an enemy.
+10:13:06.968 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.969 | Your target is now: Akri (an adventurer)
+10:13:06.969 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.969 | Your target is now: Akri (an adventurer)
+10:13:06.970 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.970 | Miseria inhales and begins holding her breath.
+10:13:06.970 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:06.970 | (Party): Tabethys says, "Target: Akri."
+10:13:06.970 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:07.052 | Miseria exhales loudly.
+10:13:07.052 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:07.142 | Miseria inhales and begins holding her breath.
+10:13:07.142 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.229 | (Party): Tabethys says, "Akri not here!"
+10:13:07.230 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.230 | Miseria exhales loudly.
+10:13:07.231 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.231 | Makaeyla has writhed free of her entanglement by ropes.
+10:13:07.231 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.308 | (Party): Tabethys says, "Akri not here!"
+10:13:07.309 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.389 | Miseria inhales and begins holding her breath.
+10:13:07.389 | Makaeyla stands up.
+10:13:07.390 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.470 | (Party): Tabethys says, "Akri not here!"
+10:13:07.470 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.470 | Miseria exhales loudly.
+10:13:07.470 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.472 | Arador ceases to wield a Scimitar of Eagles in his left hand.
+10:13:07.472 | Arador ceases to wield a Scimitar of Eagles in his right hand.
+10:13:07.472 | Arador begins to wield Matsuhama's morningstar in his left hand.
+10:13:07.472 | Arador begins to wield Matsuhama's morningstar in his right hand.
+10:13:07.472 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.560 | Arador ceases to favour his torso.
+10:13:07.560 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.561 | Miseria inhales and begins holding her breath.
+10:13:07.561 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.648 | Miseria exhales loudly.
+10:13:07.648 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.737 | Miseria inhales and begins holding her breath.
+10:13:07.738 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.812 | Miseria exhales loudly.
+10:13:07.812 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.904 | Miseria inhales and begins holding her breath.
+10:13:07.904 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:07.989 | Miseria exhales loudly.
+10:13:07.990 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.090 | Miseria inhales and begins holding her breath.
+10:13:08.091 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.176 | Miseria exhales loudly.
+10:13:08.176 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.176 | A razor-beaked falcon rips out a chunk of Miseria's flesh with its beak.
+10:13:08.177 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.273 | (Party): Tabethys says, "Akri not here!"
+10:13:08.274 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.358 | Miseria's knuckles grow momentarily white as she strengthens her grip.
+10:13:08.358 | Miseria inhales and begins holding her breath.
+10:13:08.358 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.358 | Miseria exhales loudly.
+10:13:08.359 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.445 | (Party): Tabethys says, "Akri not here!"
+10:13:08.447 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.540 | (Party): Miseria says, "Target Crixos."
+10:13:08.540 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.541 | Miseria inhales and begins holding her breath.
+10:13:08.541 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.541 | Miseria exhales loudly.
+10:13:08.541 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.661 | Miseria inhales and begins holding her breath.
+10:13:08.661 | Makaeyla takes a drink from an oaken vial.
+10:13:08.661 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.745 > unally Crixos
+10:13:08.746 > enemy Crixos
+10:13:08.746 > st Crixos
+10:13:08.746 > settarget Crixos
+10:13:08.747 | (Party): Tabethys says, "Target: Crixos."
+10:13:08.747 > curing priority defence rebounding 25
+10:13:08.747 > curing priority defence rebounding 25
+10:13:08.747 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.748 | Miseria exhales loudly.
+10:13:08.748 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.786 | Crixos is not currently an ally.
+10:13:08.787 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.876 | Crixos is already an enemy.
+10:13:08.877 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.877 | Your target is now: Crixos (an adventurer)
+10:13:08.878 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.878 | Your target is now: Crixos (an adventurer)
+10:13:08.878 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.878 | You have set the 'rebounding' defence to the 25 priority.
+10:13:08.879 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.879 | You have set the 'rebounding' defence to the 25 priority.
+10:13:08.879 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.879 | Splashed with the reflected radiance of the stars, Achaea's outermost ring glitters ghostly pale against the night sky.
+10:13:08.879 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.879 | Miseria inhales and begins holding her breath.
+10:13:08.880 | Miseria exhales loudly.
+10:13:08.880 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:08.968 | (Party): Tabethys says, "Crixos not here!"
+10:13:08.968 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.059 | (Party): Tabethys says, "Crixos not here!"
+10:13:09.059 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.059 | Miseria inhales and begins holding her breath.
+10:13:09.060 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.060 | Miseria exhales loudly.
+10:13:09.060 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.143 | You suddenly perceive the vague outline of an aura of rebounding around Antoninus.
+10:13:09.144 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.234 | Mystor, riding a noble hippogriff, gathers the reins and jumps off to the northeast.
+10:13:09.234 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.235 | Miseria inhales and begins holding her breath.
+10:13:09.235 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.320 | (Party): Tabethys says, "Crixos not here!"
+10:13:09.321 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.507 | Antoninus's aura of weapons rebounding disappears.
+10:13:09.507 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.591 | (Party): Antoninus says, "Target: Akri."
+10:13:09.591 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.591 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:09.592 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.684 | Harkon leaps in from the northeast.
+10:13:09.685 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.685 | Antoninus takes a long drag off his pipe.
+10:13:09.685 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.773 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:09.773 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:09.876 | You suddenly perceive the vague outline of an aura of rebounding around Arador.
+10:13:09.876 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:10.059 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:10.060 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:10.146 | Antoninus leaps majestically to the northeast.
+10:13:10.147 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:10.627 | (Party): Tabethys says, "Nope."
+10:13:10.627 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.079 > unally Tharonus
+10:13:11.079 > enemy Tharonus
+10:13:11.079 > st Tharonus
+10:13:11.079 > settarget Tharonus
+10:13:11.079 | (Party): Tabethys says, "Target: Tharonus."
+10:13:11.080 > curing priority defence rebounding reset
+10:13:11.080 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.119 | Tharonus is not currently an ally.
+10:13:11.120 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.208 | Tharonus is already an enemy.
+10:13:11.210 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.211 | Your target is now: Tharonus (an adventurer)
+10:13:11.211 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.211 | Your target is now: Tharonus (an adventurer)
+10:13:11.211 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.212 | You have set the 'rebounding' defence to the 0 priority.
+10:13:11.212 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.212 | Harkon takes a drink from an oaken vial.
+10:13:11.212 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.733 | A razor-beaked falcon wings into the room with an angry cry.
+10:13:11.734 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.814 | You suddenly perceive the vague outline of an aura of rebounding around Tabethys.
+10:13:11.815 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:11.928 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:11.929 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:12.415 | Arador's aura of weapons rebounding disappears.
+10:13:12.416 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:12.582 | Arador takes a long drag off his pipe.
+10:13:12.582 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:13:12.582 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:12.658 > l
+10:13:12.737 | Old road along the Black Forest. (road)
+10:13:12.738 | The rumble of burdened caravan wheels carries across the area. Nature's fecundity floods the surrounds with the clamour of life in a chittering refrain. Rain pours down from dark thunderclouds, only the merest hints of sunset breaking through. Narrow and ill-maintained, this road is a lane cleared of brush and replaced with pebbles for traction. Trees grow on either side, thinner to the east, though both groups shed their leaves onto the roadway to mix with the layer of foliage of earlier years. A better-crafted road crosses to the northeast amid a vast intersection, while this path continues southward along the thickening trees. A massive creature of rock and earth sits immobile as a stone. A sigil in the shape of a small, rectangular monolith is on the ground. A daemonic hyena awaits in savage readiness, golden eyes burning with a cold, cunning malevolence amidst the steady exhalation of crimson fog from slavering jaws. Stretching its wings in an impressive display is an ebony pegasus, its dark coat absorbing the surrounding light. A large wall of stone stands here, blocking passage to the northeast. Hands of rotting flesh and white bone push up from the ground. The surroundings are distorted, as if viewed through water. An unnatural darkness cloaks the location. The Black Dragon Harkon's imposing form looms. Tyndran Tabethys Aristata, Tyrannical Butcher of Baelgrim is here. She wields a Shield of Absorption in her left hand and an exquisite Mhaldorian staff of sterling silver in her right. Steward Layta Lichlord, Red Reaper is here, hidden. Her features are obscured by an unsettling porcelain doll-face mask. She wields Agith'maal's ire in her left hand and Gattan'lier's hunger in her right. Miseria, Recruit of Evil is here. She wields a resilient lightweight cavalry shield in her left hand and a living vodun doll of Mystor in her right. Proselyte Makaeyla is here. Her features are obscured by a nightmarish black mask with bloody slashes. Khovroth Agathon is riding on an ebony pegasus. He wields a colossal rusted sword of dread in both hands. Sir Arador Aristata, Knight of Mhaldor is here. He wields Matsuhama's morningstar in each hand.
+10:13:12.738 | You see exits leading northeast and southwest.
+10:13:12.738 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:12.810 | Mystor, riding a noble hippogriff, jumps in from the northeast.
+10:13:12.810 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:13.779 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:13.780 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:13.780 | Mystor, riding a noble hippogriff, leaves to the southwest.
+10:13:13.781 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:13.781 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:13.781 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:13.976 | You suddenly perceive the vague outline of an aura of rebounding around Layta.
+10:13:13.977 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:14.337 | A large boomerang comes winging into the room at Layta but flies back out without its target.
+10:13:14.338 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:14.431 | Mystor, riding a noble hippogriff, arrives from the southwest.
+10:13:14.432 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:14.724 > glance ne
+10:13:14.729 | Mystor, riding a noble hippogriff, gathers the reins and jumps off to the northeast.
+10:13:14.729 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:14.793 | A wall obscures your vision.
+10:13:14.794 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:15.635 | Harkon leaps majestically to the northeast.
+10:13:15.635 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.268 | A razor-beaked falcon wings into the room with an angry cry.
+10:13:16.269 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.269 | Xarya has become fertiliser for a shade of nature's cloak of many flowers.
+10:13:16.269 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.270 | You are dismayed as the corpse of a wild kelpie turns to dust in your hands.
+10:13:16.270 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.270 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:16.270 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.598 | (Party): Antoninus says, "I am on cart."
+10:13:16.600 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:16.932 | (Party): Antoninus says, "Target: Tharonus."
+10:13:16.932 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:17.012 | (Party): Antoninus says, "Target: Tharonus."
+10:13:17.012 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:17.139 > unally Vrox
+10:13:17.139 > enemy Vrox
+10:13:17.139 > st Vrox
+10:13:17.139 > settarget Vrox
+10:13:17.140 > pt Target: Vrox
+10:13:17.140 | Arador leaves, but somehow reappears back where he started, looking confused.
+10:13:17.140 | Arador has left the group.
+10:13:17.140 | You follow Tabethys southwest to Old road passing Cottonwood Canyon.
+10:13:17.141 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.187 | Vrox is not currently an ally.
+10:13:17.188 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.274 | Vrox is already an enemy.
+10:13:17.275 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.275 | Your target is now: Vrox (an adventurer)
+10:13:17.275 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.276 | Your target is now: Vrox (an adventurer)
+10:13:17.276 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.276 | (Party): You say, "Target: Vrox."
+10:13:17.276 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.561 | (Party): Antoninus says, "Tharonus: healthleech."
+10:13:17.561 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.686 | Layta's aura of weapons rebounding disappears.
+10:13:17.686 | Drawing herself up to her full height, Layta speaks a terrible word of power.
+10:13:17.686 | Tabethys clutches at her head, face contorted in pain.
+10:13:17.686 | Layta clutches at her head, face contorted in pain.
+10:13:17.686 | The piercing sound sends a spike of agony into your brain, threatening to rob you of conscious thought.
+10:13:17.686 | Health lost: 577 (psychic).
+10:13:17.686 | Agathon clutches at his head, face contorted in pain.
+10:13:17.687 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.859 > unally Akri
+10:13:17.859 > enemy Akri
+10:13:17.859 > st Akri
+10:13:17.859 > settarget Akri
+10:13:17.859 > pt Target: Akri
+10:13:17.860 | Layta takes a long drag off her pipe.
+10:13:17.860 | You follow Tabethys southwest to Passing the Black Forest.
+10:13:17.860 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:17.912 > unally Crixos
+10:13:17.912 > enemy Crixos
+10:13:17.912 > st Crixos
+10:13:17.912 > settarget Crixos
+10:13:17.912 | (Party): Tabethys says, "Target: Crixos."
+10:13:17.912 > curing priority defence rebounding 25
+10:13:17.912 > curing priority defence rebounding 25
+10:13:17.914 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:17.914 | Akri is not currently an ally.
+10:13:17.914 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:17.959 | Akri is already an enemy.
+10:13:17.959 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:17.960 | Your target is now: Akri (an adventurer)
+10:13:17.960 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:17.961 | Your target is now: Akri (an adventurer)
+10:13:17.961 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:17.961 | (Party): You say, "Target: Akri."
+10:13:17.962 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.049 | Crixos is not currently an ally.
+10:13:18.050 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.050 | Crixos is already an enemy.
+10:13:18.050 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.051 | Your target is now: Crixos (an adventurer)
+10:13:18.051 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.051 | Your target is now: Crixos (an adventurer)
+10:13:18.051 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.052 | You have set the 'rebounding' defence to the 25 priority.
+10:13:18.052 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.052 | You have set the 'rebounding' defence to the 25 priority.
+10:13:18.052 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.500 | Akri raises her arms, bringing forth a spinning vortex of shadows.
+10:13:18.501 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.804 -tar rebounding
+10:13:18.804 -tar shield
+10:13:18.804 -tar rebounding
+10:13:18.804 -tar shield
+10:13:18.804 -tar shield
+10:13:18.804 -tar rebounding
+10:13:18.804 | Crixos's aura of weapons rebounding disappears.
+10:13:18.805 | Crixos exhales loudly.
+10:13:18.805 | With a pointed stick, Crixos begins sketching a rune on the ground.
+10:13:18.807 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:18.886 -tar asthma
+10:13:18.886 -tar asthma
+10:13:18.886 | Crixos takes a long drag off his pipe.
+10:13:18.887 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:19.435 > queue addclear freestand dispel Crixos
+10:13:19.435 > remove bow
+10:13:19.435 > wield bow
+10:13:19.435 > pinshot Crixos foot
+10:13:19.435 > wield shield dirk
+10:13:19.435 > purge
+10:13:19.435 > order adder kill Crixos
+10:13:19.435 > g body
+10:13:19.435 > g gold
+10:13:19.435 > stand
+10:13:19.435 > wield shield dirk
+10:13:19.435 > dstab Crixos vardrax euphorbia
+10:13:19.473 | (Party): Antoninus says, "Tharonus: clumsiness."
+10:13:19.473 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:19.557 -def rebounding
+10:13:19.558 | [System]: Queued freestand commands cleared.
+10:13:19.558 | [System]: Added DISPEL CRIXOS to your freestand queue.
+10:13:19.559 | [System]: Running queued freestand command: DISPEL CRIXOS
+10:13:19.559 | Your aura of weapons rebounding disappears.
+10:13:19.559 | You point a finger at Crixos to dispel all his illusions.
+10:13:19.559 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:19.560 | You aren't wearing a Lupine bow.
+10:13:19.560 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:19.560 | You cease wielding a Shield of Absorption in your left hand.
+10:13:19.560 | You cease wielding Thoth's fang in your right hand.
+10:13:19.560 | You start to wield a Lupine bow in your hands.
+10:13:19.561 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:19.561 | Drawing back on your bowstring, you take careful aim at Crixos and let fly an arrow.
+10:13:19.561 | Your arrow slams into the foot of Crixos.
+10:13:19.561 | Balance used: 2.8s.
+10:13:19.562 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.562 | You must regain balance first.
+10:13:19.562 | wield shield dirk was added to your balance queue.
+10:13:19.562 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.562 | You purge every drop of venom from your bloodstream.
+10:13:19.562 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.562 | You must regain balance first.
+10:13:19.562 | order adder kill Crixos was added to your balance queue.
+10:13:19.562 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.564 | You must regain balance first.
+10:13:19.564 | g body was added to your balance queue.
+10:13:19.564 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.564 | You must regain balance first.
+10:13:19.564 | g gold was added to your balance queue.
+10:13:19.564 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.564 | You must regain balance first.
+10:13:19.565 | stand was added to your balance queue.
+10:13:19.565 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.565 | You must regain balance first.
+10:13:19.565 | wield shield dirk was added to your balance queue.
+10:13:19.565 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.565 | You must regain balance first.
+10:13:19.566 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.642 | [Curing]: SMOKE MALACHITE
+10:13:19.643 | You take a long drag of malachite off your pipe.
+10:13:19.643 P H: Full, M: High, E: High, W: High cekdb-
+10:13:19.799 | A wall of rough stone rises from the earth to block the exit to the northeast.
+10:13:19.799 | Crixos stumbles clumsily as he attempts to leave.
+10:13:19.800 P H: Full, M: High, E: High, W: High cekdb-
+10:13:20.154 | Agathon's aura of weapons rebounding disappears.
+10:13:20.154 | Agathon shifts into a more aggressive stance.
+10:13:20.154 | Agathon whips a colossal rusted sword of dread in a savage blow toward Crixos's left leg.
+10:13:20.154 -tar nausea
+10:13:20.154 | Crixos parries the attack with a deft manoeuvre.
+10:13:20.154 | Agathon raises a colossal rusted sword of dread above his head, necromantic energy flickering wildly about the weapon. Then he drives it down into the ground at his feet in a muted flash.
+10:13:20.154 | Grisly skeletal hands thrust upwards from beneath the earth, clawing at the living.
+10:13:20.155 P H: Full, M: High, E: High, W: High cekdb-
+10:13:20.252 | Agathon takes a long drag off an enamel bubble pipe.
+10:13:20.252 P H: Full, M: High, E: High, W: High cekdb-
+10:13:20.977 -tar prone
+10:13:20.977 -tar paralysis
+10:13:20.977 -tar brokenleftleg
+10:13:20.977 -tar damagedleftleg
+10:13:20.977 -tar brokenrightleg
+10:13:20.977 -tar damagedrightleg
+10:13:20.977 -tar prone
+10:13:20.977 -tar paralysis
+10:13:20.977 | Crixos stands up.
+10:13:20.977 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:20.991 > unally Crixos
+10:13:20.991 > enemy Crixos
+10:13:20.991 > st Crixos
+10:13:20.991 > settarget Crixos
+10:13:20.991 > pt target: Crixos
+10:13:21.035 | Crixos is not currently an ally.
+10:13:21.035 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.117 | Crixos is already an enemy.
+10:13:21.117 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.118 | Your target is now: Crixos (an adventurer)
+10:13:21.118 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.118 | Your target is now: Crixos (an adventurer)
+10:13:21.118 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.119 | (Party): You say, "Target: Crixos."
+10:13:21.119 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.119 | Your lungs have recovered enough to smoke another mineral or plant.
+10:13:21.119 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.209 | Crixos inhales and begins holding his breath.
+10:13:21.210 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.699 | Akri stands up.
+10:13:21.699 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.700 | A grey distortion coalesces about the blade of Agith'maal's ire, held by Akri.
+10:13:21.700 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:21.810 | Akri inhales and begins holding her breath.
+10:13:21.810 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:22.018 | Crixos gives a complex series of whistles.
+10:13:22.019 | Crixos exhales loudly.
+10:13:22.019 | Crixos ceases to wield a deep red boomerang in his left hand.
+10:13:22.019 | Crixos starts to wield a vorpal longsword in his left hand.
+10:13:22.019 | Crixos razes Tabethys's aura of rebounding with a vorpal longsword.
+10:13:22.019 | Lunging to the side, Crixos brings his shield around to smash into the spine of Tabethys.
+10:13:22.019 | Crixos moves in to engage Tabethys.
+10:13:22.019 P H: Full, M: High, E: Full, W: Full cekdb-
+10:13:22.272 -tar slickness
+10:13:22.273 | Tabethys eats a magnesium chip.
+10:13:22.273 | Tabethys takes a long drag off her pipe.
+10:13:22.273 P H: Full, M: High, E: Full, W: Full cekdb-
+10:13:22.274 | You have recovered balance on all limbs.
+10:13:22.274 | [System]: Running queued balance command: WIELD SHIELD DIRK
+10:13:22.274 | You cease to wield a Lupine bow.
+10:13:22.274 | You start to wield a Shield of Absorption in your left hand.
+10:13:22.274 | You start to wield Thoth's fang in your right hand.
+10:13:22.274 | [System]: Running queued balance command: ORDER ADDER KILL CRIXOS
+10:13:22.274 | I do not recognise anything called that here.
+10:13:22.274 | [System]: Running queued balance command: G BODY
+10:13:22.275 | I see no "body" to take.
+10:13:22.275 | [System]: Running queued balance command: G GOLD
+10:13:22.275 | I see no "gold" to take.
+10:13:22.275 | [System]: Running queued balance command: STAND
+10:13:22.275 | You are not fallen or kneeling.
+10:13:22.275 | [System]: Running queued balance command: WIELD SHIELD DIRK
+10:13:22.275 | You are already wielding a Shield of Absorption.
+10:13:22.275 | You are already wielding Thoth's fang.
+10:13:22.276 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.348 > queue addclear freestand dispel Crixos
+10:13:22.348 > purge
+10:13:22.348 > order adder kill Crixos
+10:13:22.348 > g body
+10:13:22.348 > g gold
+10:13:22.348 > stand
+10:13:22.348 > wield shield whip
+10:13:22.348 > flay Crixos rebounding curare
+10:13:22.408 | [System]: Queued freestand commands cleared.
+10:13:22.408 | [System]: Added DISPEL CRIXOS to your freestand queue.
+10:13:22.409 | [System]: Running queued freestand command: DISPEL CRIXOS
+10:13:22.409 | You point a finger at Crixos to dispel all his illusions.
+10:13:22.409 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.503 | You purge every drop of venom from your bloodstream.
+10:13:22.504 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.504 | I do not recognise anything called that here.
+10:13:22.504 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.505 | I see no "body" to take.
+10:13:22.505 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.505 | I see no "gold" to take.
+10:13:22.505 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.505 | You are not fallen or kneeling.
+10:13:22.506 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.506 | You are already wielding a Shield of Absorption.
+10:13:22.506 | You cease wielding Thoth's fang in your right hand.
+10:13:22.506 | You start to wield Elentari's Scourge in your right hand.
+10:13:22.506 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:22.506 | You secrete curare and deftly bring Elentari's Scourge to your mouth, letting the venom drip upon it.
+10:13:22.506 -tar rebounding
+10:13:22.506 -tar shield
+10:13:22.506 -tar rebounding
+10:13:22.506 -tar shield
+10:13:22.506 | You try to flay a non-existent aura of rebounding from Crixos.
+10:13:22.507 -tar fangbarrier
+10:13:22.507 -tar sileris
+10:13:22.507 | The protective coating covering the skin of Crixos is ripped away with their protections.
+10:13:22.507 > pt Crixos: Rebounding Down
+10:13:22.507 > pt Crixos: Shield Down
+10:13:22.507 -tar rebounding
+10:13:22.507 -tar shield
+10:13:22.507 +tar paralysis
+10:13:22.507 > pt Crixos: paralysis
+10:13:22.507 | With your victim exposed, you crack Elentari's Scourge back for a second assault.
+10:13:22.507 +tar paralysis
+10:13:22.507 +tar paralysis
+10:13:22.507 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:22.508 | Balance used: 1.7s.
+10:13:22.508 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.595 -tar anorexia
+10:13:22.595 -tar slickness
+10:13:22.596 | Crixos eats a magnesium chip.
+10:13:22.596 -tar slickness
+10:13:22.596 -tar paralysis
+10:13:22.596 | Crixos applies a quicksilver droplet to himself.
+10:13:22.596 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.685 | (Party): You say, "Crixos: Rebounding Down."
+10:13:22.685 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.685 | (Party): Tabethys says, "Target: Crixos."
+10:13:22.687 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.687 | (Party): You say, "Crixos: Shield Down."
+10:13:22.687 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.687 > pt Crixos used EPITOMISE - switch targets for 6 seconds!
+10:13:22.687 | Crixos moves with the grace of the wind, his stance the epitome of perfection beneath the flurry of blows.
+10:13:22.688 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.688 | (Party): You say, "Crixos: paralysis."
+10:13:22.688 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.688 | (Party): Tabethys says, "Crixos EPITOMISED!"
+10:13:22.689 | (Party): Tabethys says, "Crixos EPITOMISED!"
+10:13:22.689 | (Party): Tabethys says, "Crixos EPITOMISED!"
+10:13:22.689 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.689 | Tabethys weaves fire and earth in a complex pattern and bubbling magma boils into existence in a searing tide to crash down upon Crixos.
+10:13:22.689 +tar brokenleftarm
+10:13:22.689 > pt Crixos: Resonance Earth (broken left arm)
+10:13:22.689 | A loud crack emanates from the left arm of Crixos.
+10:13:22.689 | The air between Tabethys and Crixos ripples with a haze of heat.
+10:13:22.689 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.793 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:22.795 -tar slickness
+10:13:22.795 -tar brokenleftarm
+10:13:22.795 -tar bloodfire
+10:13:22.795 -tar slickness
+10:13:22.795 | Crixos takes some salve from a vial and rubs it on his arms.
+10:13:22.795 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.795 | You suddenly perceive the vague outline of an aura of rebounding around Akri.
+10:13:22.796 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.909 | (Party): You say, "Crixos used EPITOMISE - switch targets for 6 seconds!"
+10:13:22.909 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:22.909 | (Party): You say, "Crixos: Resonance Earth (broken left arm)."
+10:13:22.910 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.009 | Crixos moves with preternatural grace, confounding Agathon with his perfect footwork.
+10:13:23.010 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.240 | Akri's aura of weapons rebounding disappears.
+10:13:23.240 | Akri exhales loudly.
+10:13:23.240 | Akri reaches past Tabethys, plunging Gattan'lier's hunger into her shadow.
+10:13:23.240 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:23.240 | As the weapon strikes Tabethys, her face grows vacant and she begins to tremble.
+10:13:23.240 | Grey fog begins to rise from the suddenly panicked-looking Tabethys.
+10:13:23.241 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.323 | You are dismayed as the corpse of a slick-looking selkie turns to dust in your hands.
+10:13:23.323 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.397 | Crixos moves with preternatural grace, confounding Layta with his perfect footwork.
+10:13:23.397 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.397 | Tabethys touches a tree of life tattoo.
+10:13:23.398 | Akri takes a long drag off her pipe.
+10:13:23.398 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.398 | A razor-beaked falcon dives at Tabethys, raking her face with its talons.
+10:13:23.399 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:23.837 | Tabethys eats a plumbum flake.
+10:13:23.837 P H: Full, M: High, E: High, W: High cekdb-
+10:13:23.837 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:23.837 P H: Full, M: High, E: High, W: High cekdb-
+10:13:23.838 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:23.838 | Lunging to the side, Crixos brings his shield around to smash into the spine of Tabethys.
+10:13:23.838 P H: Full, M: High, E: High, W: High cekdb-
+10:13:23.936 | Tabethys takes a drink from an oaken vial.
+10:13:23.936 P H: Full, M: High, E: High, W: High cekdb-
+10:13:24.034 | You have recovered balance on all limbs.
+10:13:24.034 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.091 > queue addclear freestand purge
+10:13:24.091 > order adder kill Crixos
+10:13:24.091 > g body
+10:13:24.091 > g gold
+10:13:24.091 > stand
+10:13:24.091 > wield shield dirk
+10:13:24.091 > dstab Crixos vardrax euphorbia
+10:13:24.138 | [System]: Queued freestand commands cleared.
+10:13:24.138 | [System]: Added PURGE to your freestand queue.
+10:13:24.139 | [System]: Running queued freestand command: PURGE
+10:13:24.139 | You purge every drop of venom from your bloodstream.
+10:13:24.139 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.228 | Ahh, I am truly sorry, but I do not see anyone by that name here.
+10:13:24.229 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.229 | I see no "body" to take.
+10:13:24.229 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.229 | I see no "gold" to take.
+10:13:24.229 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.229 | You are not fallen or kneeling.
+10:13:24.229 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.229 | You are already wielding a Shield of Absorption.
+10:13:24.231 | You cease wielding Elentari's Scourge in your right hand.
+10:13:24.231 | You start to wield Thoth's fang in your right hand.
+10:13:24.232 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:24.232 | You secrete vardrax and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:13:24.232 | You secrete euphorbia and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:13:24.232 | You quickly prick Crixos with your dirk.
+10:13:24.232 +tar addiction
+10:13:24.232 +tar nausea
+10:13:24.232 > pt Crixos: addiction nausea
+10:13:24.232 | Striking like a snake, you prick Crixos a second time with your dirk.
+10:13:24.232 | Balance used: 1.8s.
+10:13:24.233 P H: Full, M: High, E: High, W: High cekdb-
+10:13:24.326 -tar anorexia
+10:13:24.326 | Crixos eats a ferrum flake.
+10:13:24.327 -tar nausea
+10:13:24.327 -tar addiction
+10:13:24.327 | Crixos touches a tree of life tattoo.
+10:13:24.327 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:24.327 | (Party): You say, "Crixos: addiction nausea."
+10:13:24.328 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:24.787 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:24.788 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:24.931 | Crixos moves with preternatural grace, confounding Agathon with his perfect footwork.
+10:13:24.933 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:25.337 | Crixos moves with preternatural grace, confounding Layta with his perfect footwork.
+10:13:25.337 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:25.337 | As the weapon strikes Tabethys, her face grows vacant and she begins to tremble.
+10:13:25.338 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.516 -tar slickness
+10:13:25.516 | Tabethys eats a magnesium chip.
+10:13:25.516 | A look of extreme focus crosses the face of Tabethys.
+10:13:25.516 | Tabethys weaves fire and water as she directs her arcane might against Crixos.
+10:13:25.517 +tar weariness
+10:13:25.517 +tar nausea
+10:13:25.517 > pt Crixos: weariness nausea
+10:13:25.517 | The skin of Crixos begins to dry and crack as he grows pale.
+10:13:25.517 | The air between Tabethys and Crixos ripple with a haze of heat, and flames ignite upon the skin of Crixos.
+10:13:25.517 | A freezing wave of water materialises as if from nothing, crashing down upon Crixos.
+10:13:25.517 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.517 > pt Tabethys used EPITOMISE - switch targets for 6 seconds!
+10:13:25.517 | Tabethys moves with the grace of the wind, her stance the epitome of perfection beneath the flurry of blows.
+10:13:25.518 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.595 | (Party): You say, "Crixos: weariness nausea."
+10:13:25.595 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.690 | (Party): You say, "Tabethys used EPITOMISE - switch targets for 6 seconds!"
+10:13:25.691 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.776 -tar slickness
+10:13:25.776 -tar bloodfire
+10:13:25.776 -tar slickness
+10:13:25.776 | Crixos takes some salve from a vial and rubs it on his skin.
+10:13:25.776 -tar anorexia
+10:13:25.776 | Crixos takes a drink from a black-walnut vial.
+10:13:25.776 | Crixos eats a potash crystal.
+10:13:25.776 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.857 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:25.857 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.858 +tar Weariness
+10:13:25.858 +tar Weariness
+10:13:25.858 +tar Nausea
+10:13:25.858 +tar Weariness
+10:13:25.858 +tar Nausea
+10:13:25.858 | (Party): Layta says, "Crixos: Weariness Nausea."
+10:13:25.859 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.859 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:25.859 -tar fangbarrier
+10:13:25.859 -tar sileris
+10:13:25.859 | The protective coating covering the skin of Tabethys sloughs off.
+10:13:25.859 | Lunging to the side, Crixos brings his shield around to smash into the spine of Tabethys.
+10:13:25.859 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:25.932 -tar anorexia
+10:13:25.932 | Crixos eats an aurum flake.
+10:13:25.932 P H: Full, M: Full, E: Full, W: High cekdb-
+10:13:26.007 | You have recovered balance on all limbs.
+10:13:26.008 P H: Full, M: Full, E: Full, W: High cexkdb-
+10:13:26.025 > queue addclear freestand purge
+10:13:26.025 > order adder kill Crixos
+10:13:26.025 > g body
+10:13:26.025 > g gold
+10:13:26.025 > stand
+10:13:26.025 > wield shield dirk
+10:13:26.025 > dstab Crixos vardrax curare
+10:13:26.098 | [System]: Queued freestand commands cleared.
+10:13:26.099 | [System]: Added PURGE to your freestand queue.
+10:13:26.099 | [System]: Running queued freestand command: PURGE
+10:13:26.099 | You purge every drop of venom from your bloodstream.
+10:13:26.099 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.184 | I do not recognise anything called that here.
+10:13:26.185 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.185 | I see no "body" to take.
+10:13:26.185 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.185 | I see no "gold" to take.
+10:13:26.185 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.186 | You are not fallen or kneeling.
+10:13:26.186 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.186 | You are already wielding a Shield of Absorption.
+10:13:26.186 | You are already wielding Thoth's fang.
+10:13:26.186 P H: Full, M: Full, E: Full, W: Full cexkdb-
+10:13:26.186 | You secrete vardrax and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:13:26.186 | You secrete curare and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:13:26.187 | You quickly prick Crixos with your dirk.
+10:13:26.187 +tar paralysis
+10:13:26.187 +tar addiction
+10:13:26.187 +tar paralysis
+10:13:26.187 > pt Crixos: addiction paralysis
+10:13:26.187 +tar paralysis
+10:13:26.187 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:26.187 | Striking like a snake, you prick Crixos a second time with your dirk.
+10:13:26.187 | Balance used: 1.8s.
+10:13:26.187 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.228 | (Party): You say, "Crixos: addiction paralysis."
+10:13:26.228 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.355 | You suddenly perceive the vague outline of an aura of rebounding around Layta.
+10:13:26.355 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.549 | (Party): Antoninus says, "Target: Crixos."
+10:13:26.549 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.637 | The runic configuration upon a vorpal longsword in the grasp of Crixos flashes bright!
+10:13:26.638 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.740 | Makaeyla leaps in from the northeast.
+10:13:26.740 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.826 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:26.827 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:26.938 | Crixos moves with preternatural grace, confounding Agathon with his perfect footwork.
+10:13:26.939 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.115 -tar paralysis
+10:13:27.115 | Tabethys eats a magnesium chip.
+10:13:27.116 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.314 -tar slickness
+10:13:27.314 -tar bloodfire
+10:13:27.314 -tar slickness
+10:13:27.314 -tar bloodfire
+10:13:27.314 -tar slickness
+10:13:27.314 | Crixos takes some salve from a vial and rubs it on his body.
+10:13:27.315 +tar rebounding
+10:13:27.315 | You suddenly perceive the vague outline of an aura of rebounding around Crixos.
+10:13:27.315 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.408 | An arrow shot by Antoninus flies towards Crixos.
+10:13:27.408 | The arrow strikes Crixos, gouging a deep and bloody wound.
+10:13:27.408 +tar paralysis
+10:13:27.408 +tar paralysis
+10:13:27.408 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:27.409 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.409 | Layta's aura of weapons rebounding disappears.
+10:13:27.409 | Crixos moves with preternatural grace, confounding Layta with his perfect footwork.
+10:13:27.409 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.495 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:27.496 | Horror overcomes Tabethys's face as her body stiffens into paralysis.
+10:13:27.496 | As the weapon strikes Tabethys, she seems greatly diminished.
+10:13:27.496 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.496 | Tabethys eats a potash crystal.
+10:13:27.496 -tar anorexia
+10:13:27.496 -tar slickness
+10:13:27.497 | Crixos eats a magnesium chip.
+10:13:27.497 | Layta takes a long drag off her pipe.
+10:13:27.497 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:27.577 | The face of Tabethys twists into a rictus of madness.
+10:13:27.579 P H: Full, M: High, E: High, W: High cekdb-
+10:13:27.816 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:27.816 P H: Full, M: High, E: High, W: High cekdb-
+10:13:27.898 -tar rebounding
+10:13:27.898 -tar shield
+10:13:27.898 -tar rebounding
+10:13:27.898 -tar shield
+10:13:27.898 -tar shield
+10:13:27.898 -tar rebounding
+10:13:27.899 | Crixos's aura of weapons rebounding disappears.
+10:13:27.899 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:27.899 | The inguz rune flashes bright upon a vorpal longsword in the hand of Crixos.
+10:13:27.899 | Crixos swings his shield around, smashing the temple of Tabethys with a backhanded blow.
+10:13:27.899 | You have recovered balance on all limbs.
+10:13:27.900 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:27.900 -tar asthma
+10:13:27.900 -tar asthma
+10:13:27.900 | Crixos takes a long drag off his pipe.
+10:13:27.901 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:27.966 > queue addclear freestand purge
+10:13:27.966 > order adder kill Crixos
+10:13:27.966 > g body
+10:13:27.966 > g gold
+10:13:27.966 > stand
+10:13:27.966 > wield shield dirk
+10:13:27.966 > impulse Crixos confusion scytherus
+10:13:27.977 | (Party): Arador says, "Target: Mizik."
+10:13:27.979 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.060 | [System]: Queued freestand commands cleared.
+10:13:28.060 | [System]: Added PURGE to your freestand queue.
+10:13:28.060 | [System]: Running queued freestand command: PURGE
+10:13:28.060 | You purge every drop of venom from your bloodstream.
+10:13:28.061 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.061 | Ahh, I am truly sorry, but I do not see anyone by that name here.
+10:13:28.061 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.062 | I see no "body" to take.
+10:13:28.062 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.062 | I see no "gold" to take.
+10:13:28.062 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.062 | You are not fallen or kneeling.
+10:13:28.062 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.062 | You are already wielding a Shield of Absorption.
+10:13:28.062 | You are already wielding Thoth's fang.
+10:13:28.062 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:28.064 | Even as you begin your attack Crixos is in motion, confounding your attempt with preternatural grace.
+10:13:28.064 | Balance used: 2.0s.
+10:13:28.064 P H: Full, M: High, E: High, W: High cekdb-
+10:13:28.150 +def rebounding
+10:13:28.150 | You feel an aura of rebounding surround you.
+10:13:28.151 P H: Full, M: High, E: High, W: High cekdb-
+10:13:28.479 | Tabethys takes a drink from an oaken vial.
+10:13:28.479 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.691 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:13:28.692 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.774 | A razor-beaked falcon wings into the room with an angry cry.
+10:13:28.775 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.856 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:28.856 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.856 -tar slickness
+10:13:28.856 | Tabethys eats a magnesium chip.
+10:13:28.856 | Tabethys weaves fire and water as she directs her arcane might against Crixos.
+10:13:28.857 +tar weariness
+10:13:28.857 +tar nocaloric
+10:13:28.857 > pt Crixos: weariness nausea
+10:13:28.857 | The skin of Crixos begins to dry and crack as he grows pale.
+10:13:28.857 | Blisters burst open across the body of Crixos as his skin glows as if lit from within.
+10:13:28.857 | A flurry of freezing icicles materialise to slash at Crixos in a shower of freezing daggers.
+10:13:28.858 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.859 | (Party): Antoninus says, "Target: Mizik."
+10:13:28.859 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.896 | (Party): Antoninus says, "Target: Mizik."
+10:13:28.897 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.976 | (Party): You say, "Crixos: weariness nausea."
+10:13:28.977 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:28.977 | Agathon's aura of weapons rebounding disappears.
+10:13:28.977 | Crixos moves with preternatural grace, confounding Agathon with his perfect footwork.
+10:13:28.977 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:29.051 -tar anorexia
+10:13:29.052 | Crixos eats an aurum flake.
+10:13:29.052 | A look of extreme focus crosses the face of Crixos.
+10:13:29.052 -tar slickness
+10:13:29.052 -tar bloodfire
+10:13:29.052 -tar slickness
+10:13:29.052 | Crixos takes some salve from a vial and rubs it on his skin.
+10:13:29.052 | A great gurgling sound is heard as Agathon takes a long drag from an enamel bubble pipe. A series of shining bubbles erupt from the bowl of his pipe.
+10:13:29.053 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:29.145 +tar Weariness
+10:13:29.145 +tar Weariness
+10:13:29.145 +tar Nausea
+10:13:29.145 +tar Weariness
+10:13:29.145 +tar Nausea
+10:13:29.145 | (Party): Layta says, "Crixos: Weariness Nausea."
+10:13:29.146 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:29.344 | Drawing herself up to her full height, Layta speaks a terrible word of power.
+10:13:29.344 | Tabethys clutches at her head, face contorted in pain.
+10:13:29.346 | Crixos clutches at his head, face contorted in pain.
+10:13:29.346 | Layta clutches at her head, face contorted in pain.
+10:13:29.346 | The piercing sound sends a spike of agony into your brain, threatening to rob you of conscious thought.
+10:13:29.346 | Health lost: 577 (psychic).
+10:13:29.346 | Makaeyla clutches at her head, face contorted in pain.
+10:13:29.346 | Akri clutches at her head, face contorted in pain.
+10:13:29.346 | Agathon clutches at his head, face contorted in pain.
+10:13:29.346 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.425 | Layta takes a drink from a glass skull vial.
+10:13:29.425 | Pulling open a glass skull vial's jaw, Layta tilts the cranium and samples the liquid within.
+10:13:29.425 | Makaeyla takes a drink from an oaken vial.
+10:13:29.426 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.560 | Tabethys moves with preternatural grace, confounding Akri with her perfect footwork.
+10:13:29.561 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.648 | (Party): Miseria says, "Target Mizik."
+10:13:29.648 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.793 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:29.794 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.892 | (Party): Arador says, "Target: Tharonus."
+10:13:29.892 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.894 | Crixos draws a blackened cavalry shield with ivory accents back, then lunges forward with a savage strike to the ribs of Tabethys.
+10:13:29.894 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:29.894 | A sickening cracking can be heard as a vorpal longsword cleaves the flesh of Tabethys.
+10:13:29.894 | Crixos swings his shield around, smashing the temple of Tabethys with a backhanded blow.
+10:13:29.894 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:29.980 | You have recovered balance on all limbs.
+10:13:29.980 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:29.980 | (Party): Arador says, "Hit Tharonus torso for 12.6%."
+10:13:29.981 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:29.981 | (Party): Arador says, "Hit Tharonus right arm for 12.6%."
+10:13:29.981 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:29.981 | (Party): Arador says, "Tharonus: weariness paranoia."
+10:13:29.982 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:30.147 > queue addclear freestand purge
+10:13:30.147 > order adder kill Crixos
+10:13:30.147 > g body
+10:13:30.147 > g gold
+10:13:30.147 > stand
+10:13:30.147 > wield shield dirk
+10:13:30.147 > impulse Crixos confusion scytherus
+10:13:30.227 -tar anorexia
+10:13:30.227 | Crixos takes a drink from a black-walnut vial.
+10:13:30.227 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.307 | [System]: Queued freestand commands cleared.
+10:13:30.307 | [System]: Added PURGE to your freestand queue.
+10:13:30.307 | [System]: Running queued freestand command: PURGE
+10:13:30.307 | You purge every drop of venom from your bloodstream.
+10:13:30.308 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.308 | I do not recognise anything called that here.
+10:13:30.309 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.309 | I see no "body" to take.
+10:13:30.309 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.309 | I see no "gold" to take.
+10:13:30.309 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.310 | You are not fallen or kneeling.
+10:13:30.310 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.310 | You are already wielding a Shield of Absorption.
+10:13:30.310 | You are already wielding Thoth's fang.
+10:13:30.310 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:30.310 -def rebounding
+10:13:30.310 | Your aura of weapons rebounding disappears.
+10:13:30.310 | Even as you begin your attack Crixos is in motion, confounding your attempt with preternatural grace.
+10:13:30.311 | Balance used: 2.0s.
+10:13:30.311 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.397 | [Curing]: SMOKE MALACHITE
+10:13:30.397 | You take a long drag of malachite off your pipe.
+10:13:30.397 | You have smoked the last traces of malachite in an ornately carved ivory pipe.
+10:13:30.398 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.589 | A look of extreme focus crosses the face of Tabethys.
+10:13:30.590 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.590 | Tabethys is gripped with fear, staring out with terrified eyes.
+10:13:30.590 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.685 | As Tabethys gathers herself for a leap she suddenly stumbles, tripping over her own feet and tumbling into a sprawl.
+10:13:30.686 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.686 | You suddenly perceive the vague outline of an aura of rebounding around Tabethys.
+10:13:30.686 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.778 -tar anorexia
+10:13:30.778 | Crixos eats a ferrum flake.
+10:13:30.779 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.868 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:30.868 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:30.968 | Crixos moves with preternatural grace, confounding Agathon with his perfect footwork.
+10:13:30.969 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:31.058 | (Party): Mystor says, "Tharonus: paralysis."
+10:13:31.058 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:31.597 | Tabethys moves with preternatural grace, confounding Akri with her perfect footwork.
+10:13:31.598 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:31.828 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:31.828 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.828 | Crixos razes Tabethys's aura of rebounding with a vorpal longsword.
+10:13:31.828 | Crixos swings his shield around, smashing the temple of Tabethys with a backhanded blow.
+10:13:31.829 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.910 | Tabethys is gripped with fear, staring out with terrified eyes.
+10:13:31.910 | Your lungs have recovered enough to smoke another mineral or plant.
+10:13:31.911 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.911 | You suddenly perceive the vague outline of an aura of rebounding around Akri.
+10:13:31.911 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.911 | (Party): Antoninus says, "Target: Tharonus."
+10:13:31.911 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.912 | Tabethys blinks.
+10:13:31.912 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:31.995 | (Party): Mystor says, "Tharonus: impatience."
+10:13:31.995 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.086 | The bubbles spewn from an enamel bubble pipe burst. *POP*  *POP*   *POP*
+10:13:32.086 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.086 | Tabethys fondles herself absently.
+10:13:32.086 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.087 | (Party): Arador says, "Hit Tharonus torso for 12.6%."
+10:13:32.087 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.087 | (Party): Arador says, "Hit Tharonus right arm for 12.6%."
+10:13:32.087 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.088 | (Party): Arador says, "Tharonus: weariness paranoia."
+10:13:32.088 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.192 | You have recovered balance on all limbs.
+10:13:32.192 | [Curing]: OUTRIFT MALACHITE
+10:13:32.192 | You remove 1 malachite, bringing the total in the rift to 6103.
+10:13:32.192 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.192 | [Curing]: PUT MALACHITE IN 149939
+10:13:32.192 | You fill your pipe with a pinch of ground malachite.
+10:13:32.194 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.273 | Tabethys falls to her knees in worship.
+10:13:32.274 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.350 > queue addclear freestand purge
+10:13:32.350 > order adder kill Crixos
+10:13:32.350 > g body
+10:13:32.350 > g gold
+10:13:32.350 > stand
+10:13:32.350 > wield shield dirk
+10:13:32.350 > impulse Crixos confusion scytherus
+10:13:32.363 -tar anorexia
+10:13:32.363 | Crixos eats a ferrum flake.
+10:13:32.364 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.444 | [System]: Queued freestand commands cleared.
+10:13:32.444 | [System]: Added PURGE to your freestand queue.
+10:13:32.444 | [System]: Running queued freestand command: PURGE
+10:13:32.444 | You purge every drop of venom from your bloodstream.
+10:13:32.445 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.445 | Ahh, I am truly sorry, but I do not see anyone by that name here.
+10:13:32.445 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.445 | I see no "body" to take.
+10:13:32.445 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.446 | I see no "gold" to take.
+10:13:32.446 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.446 | You are not fallen or kneeling.
+10:13:32.446 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.446 | Tabethys waggles her eyebrows comically.
+10:13:32.446 | Tabethys giggles happily.
+10:13:32.446 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.447 | You are already wielding a Shield of Absorption.
+10:13:32.447 | You are already wielding Thoth's fang.
+10:13:32.448 P H: Healthy, M: High, E: Full, W: High cexkdb-
+10:13:32.448 | Even as you begin your attack Crixos is in motion, confounding your attempt with preternatural grace.
+10:13:32.448 | Balance used: 2.0s.
+10:13:32.448 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.561 | A razor-beaked falcon dives at Tabethys, raking her face with its talons.
+10:13:32.561 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.562 | Tabethys stands up.
+10:13:32.562 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.562 | Tabethys waggles her eyebrows comically.
+10:13:32.562 | Agathon has left the group.
+10:13:32.562 | As Tabethys turns away from Crixos, the isaz rune flares moments before Crixos delivers a vicious strike, throwing Tabethys off balance.
+10:13:32.562 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.645 +tar fangbarrier
+10:13:32.645 +tar sileris
+10:13:32.645 | A supple metallic shell of quicksilver has formed around Crixos.
+10:13:32.646 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.646 | (Party): Arador says, "Tharonus: healthleech."
+10:13:32.647 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.647 | (Party): Antoninus says, "Tharonus: healthleech paralysis."
+10:13:32.648 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.648 | (Party): Antoninus says, "Tharonus: sensitivity."
+10:13:32.648 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.807 | Tabethys grunts a bit and then lets out a loud "OINK!"
+10:13:32.807 | Tabethys grunts a bit and then lets out a loud "OINK!"
+10:13:32.807 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:32.910 | Tabethys pulls down her pants and moons the world.
+10:13:32.910 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.004 | (Party): Mystor says, "Tharonus: asthma."
+10:13:33.004 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.004 | Agathon shifts into a more aggressive stance.
+10:13:33.004 | Agathon swings a colossal rusted sword of dread down upon Crixos with a vicious overhand strike.
+10:13:33.004 +tar paralysis
+10:13:33.005 +tar paralysis
+10:13:33.005 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:33.005 > curing priority paralysis 25
+10:13:33.005 | Crixos staggers as the blade strikes him in the side of the head.
+10:13:33.006 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.049 | You have set the 'paralysis' affliction to the 25 priority.
+10:13:33.049 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.126 | Tabethys takes some elixir from an oaken vial and rubs it into her torso.
+10:13:33.126 | Crixos eats a potash crystal.
+10:13:33.127 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.587 | Tabethys no longer moves with such sublime alacrity.
+10:13:33.587 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.684 | Akri's aura of weapons rebounding disappears.
+10:13:33.684 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:33.684 | Horror overcomes Tabethys's face as her body stiffens into paralysis.
+10:13:33.684 | As the weapon strikes Tabethys, she seems greatly diminished.
+10:13:33.684 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.685 | Akri takes a long drag off her pipe.
+10:13:33.685 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.834 | Crixos inhales and begins holding his breath.
+10:13:33.835 P H: Healthy, M: High, E: Full, W: High cekdb-
+10:13:33.846 -tar paralysis
+10:13:33.992 > curing priority paralysis 3
+10:13:34.034 -tar anorexia
+10:13:34.034 -tar slickness
+10:13:34.034 | Crixos eats a magnesium chip.
+10:13:34.034 | Crixos exhales loudly.
+10:13:34.034 | Lightning follows the path of a vorpal longsword as Crixos sweeps his weapon at Tabethys, a clap of thunder heralding the bite of the blade.
+10:13:34.034 | Gritting her teeth, Tabethys drives off the attempt to afflict her with paralysis.
+10:13:34.034 | Crixos moves in to engage Tabethys.
+10:13:34.034 | You have set the 'paralysis' affliction to the 3 priority.
+10:13:34.035 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:34.166 | (Party): Arador says, "Target: Mizik."
+10:13:34.168 P H: Healthy, M: High, E: Full, W: Full cekdb-
+10:13:34.316 | You have recovered balance on all limbs.
+10:13:34.317 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.354 > queue addclear freestand purge
+10:13:34.354 > order adder kill Crixos
+10:13:34.354 > g body
+10:13:34.354 > g gold
+10:13:34.354 > stand
+10:13:34.354 > wield shield dirk
+10:13:34.354 > dstab Crixos curare notechis
+10:13:34.406 | [System]: Queued freestand commands cleared.
+10:13:34.406 | [System]: Added PURGE to your freestand queue.
+10:13:34.406 | [System]: Running queued freestand command: PURGE
+10:13:34.406 | You purge every drop of venom from your bloodstream.
+10:13:34.407 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.490 | I do not recognise anything called that here.
+10:13:34.491 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.491 | I see no "body" to take.
+10:13:34.491 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.491 | I see no "gold" to take.
+10:13:34.492 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.492 | You are not fallen or kneeling.
+10:13:34.492 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.492 | You are already wielding a Shield of Absorption.
+10:13:34.492 | You are already wielding Thoth's fang.
+10:13:34.492 P H: Healthy, M: High, E: Full, W: Full cexkdb-
+10:13:34.492 | You secrete curare and deftly bring Thoth's fang to your mouth, letting the venom drip upon it.
+10:13:34.492 | That venom will not adhere to the weapon, and would be wasted.
+10:13:34.492 | You quickly prick Crixos with your dirk.
+10:13:34.492 +tar paralysis
+10:13:34.494 +tar paralysis
+10:13:34.494 +tar haemophilia
+10:13:34.494 > pt Crixos: paralysis haemophilia
+10:13:34.494 +tar paralysis
+10:13:34.494 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:34.494 | Striking like a snake, you prick Crixos a second time with your dirk.
+10:13:34.494 | Balance used: 1.8s.
+10:13:34.494 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:34.538 | (Party): You say, "Crixos: paralysis haemophilia."
+10:13:34.538 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:34.626 | Crixos no longer moves with such sublime alacrity.
+10:13:34.627 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:34.860 | Tabethys is gripped with fear, staring out with terrified eyes.
+10:13:34.860 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:35.044 | (Party): Miseria says, "Tharonus: addiction."
+10:13:35.044 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:35.212 -tar paralysis
+10:13:35.212 | Tabethys eats a magnesium chip.
+10:13:35.212 | Tabethys eats a potash crystal.
+10:13:35.212 | Tabethys giggles happily.
+10:13:35.212 | Tabethys picks her nose absently.
+10:13:35.212 P H: Healthy, M: High, E: High, W: Full cekdb-
+10:13:35.554 | A razor-beaked falcon rips out a chunk of Tabethys's flesh with its beak.
+10:13:35.554 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:35.629 | A look of extreme focus crosses the face of Tabethys.
+10:13:35.629 -tar anorexia
+10:13:35.630 -tar slickness
+10:13:35.630 | Crixos eats a magnesium chip.
+10:13:35.630 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:35.737 | A grey distortion coalesces about the blade of Agith'maal's ire, held by Akri.
+10:13:35.737 | Akri grows older before your eyes.
+10:13:35.737 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:35.737 | Tabethys has been slain by Akri.
+10:13:35.737 | A starburst tattoo flares and bathes Tabethys in red light.
+10:13:35.737 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:35.738 | Grey fog begins to rise from the suddenly panicked-looking Tabethys.
+10:13:35.738 | As the weapon strikes Tabethys, she seems greatly diminished.
+10:13:35.738 | A grey miasma flares around Tabethys.
+10:13:35.738 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:35.826 | A swirling stream of heliotrope light emanates from a prismatic ring, surrounding Tabethys with a shimmering aura.
+10:13:35.828 | Tabethys clenches her fists and grits her teeth.
+10:13:35.828 | Tabethys touches a cloak tattoo.
+10:13:35.828 | Tabethys applies a quicksilver droplet to herself.
+10:13:35.828 | Tabethys takes some salve from a vial and rubs it on her skin.
+10:13:35.828 | Tabethys eats a quartz grain.
+10:13:35.828 | Tabethys takes a drink from a stygian vial.
+10:13:35.828 | A frigid stream of cerulean light emanates from a prismatic ring, surrounding Tabethys with a frosty aura.
+10:13:35.828 | A coruscating stream of sanguine light emanates from a prismatic ring, surrounding Tabethys with a scintillating aura.
+10:13:35.828 | Tabethys takes a drink from a stygian vial.
+10:13:35.828 | A crackling stream of argentine light emanates from a prismatic ring, surrounding Tabethys with a flickering aura.
+10:13:35.828 | Tabethys takes a long drag off her pipe.
+10:13:35.828 | Tabethys takes a drink from an elegant diamond vial.
+10:13:35.829 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.006 | You suddenly perceive the vague outline of an aura of rebounding around Layta.
+10:13:36.007 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.335 | You have recovered balance on all limbs.
+10:13:36.335 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.411 +tar rebounding
+10:13:36.412 | You suddenly perceive the vague outline of an aura of rebounding around Crixos.
+10:13:36.412 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.439 > queue addclear freestand purge
+10:13:36.439 > order adder kill Crixos
+10:13:36.439 > g body
+10:13:36.439 > g gold
+10:13:36.439 > stand
+10:13:36.439 > wield shield whip
+10:13:36.439 > flay Crixos rebounding curare
+10:13:36.478 | [System]: Queued freestand commands cleared.
+10:13:36.478 | [System]: Added PURGE to your freestand queue.
+10:13:36.478 | [System]: Running queued freestand command: PURGE
+10:13:36.479 | You purge every drop of venom from your bloodstream.
+10:13:36.479 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.576 | Nothing can be seen here by that name.
+10:13:36.577 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.577 | I see no "body" to take.
+10:13:36.577 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.577 | I see no "gold" to take.
+10:13:36.577 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.577 | You are not fallen or kneeling.
+10:13:36.577 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.579 | You are already wielding a Shield of Absorption.
+10:13:36.579 | You cease wielding Thoth's fang in your right hand.
+10:13:36.579 | You start to wield Elentari's Scourge in your right hand.
+10:13:36.580 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:36.580 | You secrete curare and deftly bring Elentari's Scourge to your mouth, letting the venom drip upon it.
+10:13:36.580 -tar rebounding
+10:13:36.580 -tar shield
+10:13:36.580 -tar rebounding
+10:13:36.580 -tar shield
+10:13:36.580 -tar fangbarrier
+10:13:36.580 -tar sileris
+10:13:36.580 | You flay away Crixos's aura of rebounding defence.
+10:13:36.580 -tar fangbarrier
+10:13:36.580 -tar sileris
+10:13:36.580 | The protective coating covering the skin of Crixos is ripped away with their protections.
+10:13:36.580 > pt Crixos: Rebounding Down
+10:13:36.580 > pt Crixos: Shield Down
+10:13:36.580 -tar rebounding
+10:13:36.580 -tar shield
+10:13:36.581 +tar paralysis
+10:13:36.581 > pt Crixos: paralysis
+10:13:36.581 | With your victim exposed, you crack Elentari's Scourge back for a second assault.
+10:13:36.581 +tar paralysis
+10:13:36.581 +tar paralysis
+10:13:36.581 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:36.581 | Balance used: 1.7s.
+10:13:36.581 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.642 | Agathon swings a colossal rusted sword of dread down upon Crixos with a vicious overhand strike.
+10:13:36.642 +tar paralysis
+10:13:36.642 +tar paralysis
+10:13:36.642 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:36.642 > curing priority paralysis 25
+10:13:36.642 | Crixos staggers as the blade strikes him in the side of the head.
+10:13:36.644 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.644 | Tabethys touches a mindseye tattoo.
+10:13:36.644 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.683 | (Party): You say, "Crixos: Rebounding Down."
+10:13:36.684 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.684 | (Party): You say, "Crixos: Shield Down."
+10:13:36.684 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.684 | (Party): You say, "Crixos: paralysis."
+10:13:36.685 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.778 | You have set the 'paralysis' affliction to the 25 priority.
+10:13:36.779 P H: Full, M: High, E: High, W: High cekdb-
+10:13:36.779 | Tabethys eats a cuprum flake.
+10:13:36.779 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.149 | (Party): Antoninus says, "Cart is on me."
+10:13:37.149 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.248 | (Party): Antoninus says, "Cart is on me."
+10:13:37.249 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.337 -tar anorexia
+10:13:37.338 -tar slickness
+10:13:37.338 | Crixos eats a magnesium chip.
+10:13:37.338 -tar slickness
+10:13:37.338 -tar paralysis
+10:13:37.338 | Crixos applies a quicksilver droplet to himself.
+10:13:37.338 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.434 | You are dismayed as the corpse of a lake fairy turns to dust in your hands.
+10:13:37.434 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.434 | (Party): Antoninus says, "Cart is on me."
+10:13:37.435 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.535 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:13:37.536 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.536 | Tabethys touches a tree of life tattoo.
+10:13:37.536 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.642 > curing priority paralysis 3
+10:13:37.673 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:37.673 | Lunging to the side, Crixos brings his shield around to smash into the spine of Tabethys.
+10:13:37.673 | Crixos moves in to engage Tabethys.
+10:13:37.673 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.751 | You have set the 'paralysis' affliction to the 3 priority.
+10:13:37.752 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.833 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:37.833 | As the weapon strikes Tabethys, her face grows vacant and she begins to tremble.
+10:13:37.833 P H: Full, M: High, E: High, W: High cekdb-
+10:13:37.934 | Tabethys takes a drink from an oaken vial.
+10:13:37.934 P H: Full, M: High, E: High, W: High cekdb-
+10:13:38.205 | You have recovered balance on all limbs.
+10:13:38.205 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.303 > queue addclear freestand purge
+10:13:38.303 > order adder kill Crixos
+10:13:38.303 > g body
+10:13:38.303 > g gold
+10:13:38.303 > stand
+10:13:38.303 > wield shield dirk
+10:13:38.303 > impulse Crixos confusion scytherus
+10:13:38.346 | Layta's aura of weapons rebounding disappears.
+10:13:38.347 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.433 | [System]: Queued freestand commands cleared.
+10:13:38.433 | [System]: Added PURGE to your freestand queue.
+10:13:38.433 | [System]: Running queued freestand command: PURGE
+10:13:38.433 | You purge every drop of venom from your bloodstream.
+10:13:38.434 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.434 | You cannot see that being here.
+10:13:38.434 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.434 | I see no "body" to take.
+10:13:38.435 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.435 | I see no "gold" to take.
+10:13:38.435 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.435 | You are not fallen or kneeling.
+10:13:38.435 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.435 | You are already wielding a Shield of Absorption.
+10:13:38.435 | You cease wielding Elentari's Scourge in your right hand.
+10:13:38.436 | You start to wield Thoth's fang in your right hand.
+10:13:38.436 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:38.436 +tar confusion
+10:13:38.436 | You craft the impulse of confusion in the mind of Crixos.
+10:13:38.437 +tar confusion
+10:13:38.437 | Crixos looks about bemusedly.
+10:13:38.437 | Equilibrium used: 1.44s.
+10:13:38.437 | You feel the power of the venom scytherus flowing through your veins.
+10:13:38.437 +tar scytherus
+10:13:38.437 | You sink your fangs into Crixos, injecting just the proper amount of scytherus.
+10:13:38.437 | Balance used: 1.7s.
+10:13:38.437 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:38.521 -tar slickness
+10:13:38.521 | Tabethys eats a magnesium chip.
+10:13:38.523 | Crixos touches a tree of life tattoo.
+10:13:38.523 | A look of extreme focus crosses the face of Crixos.
+10:13:38.523 | Layta takes a long drag off her pipe.
+10:13:38.524 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:38.857 +def rebounding
+10:13:38.857 -tar anorexia
+10:13:38.858 | Crixos eats a ferrum flake.
+10:13:38.858 | You feel an aura of rebounding surround you.
+10:13:38.858 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:39.012 | Tabethys begins to tumble towards the northeast.
+10:13:39.013 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:39.606 | Layta ceases to wield Gattan'lier's hunger in her right hand.
+10:13:39.606 | Layta begins to wield a bone shield reinforced with blackened steel in her right hand.
+10:13:39.606 | Layta lashes out with a swift, reaping blow at Crixos.
+10:13:39.606 +tar paralysis
+10:13:39.606 +tar paralysis
+10:13:39.606 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:39.606 +tar parasite
+10:13:39.606 > pt Crixos: scytherus parasite
+10:13:39.606 | As the weapon strikes Crixos, he seems greatly diminished.
+10:13:39.608 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:39.648 | (Party): You say, "Crixos: scytherus parasite."
+10:13:39.648 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:39.736 -tar anorexia
+10:13:39.736 | Crixos takes a drink from a black-walnut vial.
+10:13:39.738 | Crixos eats a potash crystal.
+10:13:39.738 P H: Full, M: High, E: High, W: Full ckdb-
+10:13:39.820 | You have recovered equilibrium.
+10:13:39.820 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:39.908 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:39.909 | Horror overcomes Tabethys's face as her body stiffens into paralysis.
+10:13:39.909 | As the weapon strikes Tabethys, she seems greatly diminished.
+10:13:39.909 P H: Full, M: High, E: High, W: High cekdb-
+10:13:40.024 | You have recovered balance on all limbs.
+10:13:40.024 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:40.110 -tar paralysis
+10:13:40.110 | Tabethys eats a magnesium chip.
+10:13:40.110 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:40.195 | Agathon's aura of weapons rebounding disappears.
+10:13:40.195 | An expression of calculated focus crosses the face of Agathon, and he shifts his feet slightly wider apart.
+10:13:40.195 | Agathon lunges toward Crixos, but stumbles off balance as if expecting some barrier.
+10:13:40.196 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:40.202 > queue addclear freestand purge
+10:13:40.202 > order adder kill Crixos
+10:13:40.202 > g body
+10:13:40.202 > g gold
+10:13:40.202 > stand
+10:13:40.202 > wield shield dirk
+10:13:40.202 > bite Crixos scytherus
+10:13:40.274 | Agathon takes a long drag off an enamel bubble pipe.
+10:13:40.274 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:40.358 | [System]: Queued freestand commands cleared.
+10:13:40.358 | [System]: Added PURGE to your freestand queue.
+10:13:40.358 | [System]: Running queued freestand command: PURGE
+10:13:40.358 | You purge every drop of venom from your bloodstream.
+10:13:40.359 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:40.359 | You detect nothing here by that name.
+10:13:40.359 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:40.359 | I see no "body" to take.
+10:13:40.359 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:40.360 | I see no "gold" to take.
+10:13:40.360 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:40.360 | You are not fallen or kneeling.
+10:13:40.360 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:40.360 | You are already wielding a Shield of Absorption.
+10:13:40.360 | You are already wielding Thoth's fang.
+10:13:40.361 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:40.361 -def rebounding
+10:13:40.361 | Your aura of weapons rebounding disappears.
+10:13:40.361 | You feel the power of the venom scytherus flowing through your veins.
+10:13:40.361 +tar scytherus
+10:13:40.361 | You sink your fangs into Crixos, injecting just the proper amount of scytherus.
+10:13:40.361 | Balance used: 1.7s.
+10:13:40.361 P H: Full, M: High, E: High, W: High cekdb-
+10:13:40.463 | [Curing]: SMOKE MALACHITE
+10:13:40.463 | You take a long drag of malachite off your pipe.
+10:13:40.464 P H: Full, M: High, E: High, W: High cekdb-
+10:13:40.624 | The face of Tabethys twists into a rictus of madness.
+10:13:40.624 P H: Full, M: High, E: High, W: High cekdb-
+10:13:40.643 > echo Crixos's skull fractures relapsed nausea.
+10:13:40.643 +tar nausea
+10:13:40.680 -tar anorexia
+10:13:40.680 | Crixos eats a ferrum flake.
+10:13:40.681 P H: Full, M: High, E: High, W: High cekdb-
+10:13:40.765 | Crixos's skull fractures relapsed nausea.
+10:13:40.766 P H: Full, M: High, E: High, W: High cekdb-
+10:13:41.656 | Layta lashes out with a swift, reaping blow at Crixos.
+10:13:41.656 +tar healthleech
+10:13:41.656 > pt Crixos: scytherus healthleech
+10:13:41.656 | As the weapon strikes Crixos, he seems greatly diminished.
+10:13:41.656 P H: Full, M: High, E: High, W: High cekdb-
+10:13:41.700 | (Party): You say, "Crixos: scytherus healthleech."
+10:13:41.700 P H: Full, M: High, E: High, W: High cekdb-
+10:13:41.811 | A razor-beaked falcon rips out a chunk of Tabethys's flesh with its beak.
+10:13:41.811 P H: Full, M: High, E: High, W: High cekdb-
+10:13:41.896 | Tabethys eats an arsenic pellet.
+10:13:41.896 | Tabethys eats a potash crystal.
+10:13:41.896 P H: Full, M: High, E: High, W: High cekdb-
+10:13:41.980 | You have recovered balance on all limbs.
+10:13:41.981 | Akri lashes out with a swift, reaping blow at Tabethys.
+10:13:41.981 | Horror overcomes Tabethys's face as her body stiffens into paralysis.
+10:13:41.981 | As the weapon strikes Tabethys, she seems greatly diminished.
+10:13:41.981 | Agathon swings a colossal rusted sword of dread down upon Crixos with a vicious overhand strike.
+10:13:41.981 +tar paralysis
+10:13:41.981 +tar paralysis
+10:13:41.981 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:41.981 | Crixos staggers as the blade strikes him in the side of the head.
+10:13:41.982 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:41.982 | Your lungs have recovered enough to smoke another mineral or plant.
+10:13:41.982 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:42.125 > queue addclear freestand purge
+10:13:42.125 > order adder kill Crixos
+10:13:42.125 > g body
+10:13:42.125 > g gold
+10:13:42.125 > stand
+10:13:42.125 > wield shield dirk
+10:13:42.125 > bite Crixos scytherus
+10:13:42.141 | You suddenly perceive the vague outline of an aura of rebounding around Akri.
+10:13:42.141 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.232 | [System]: Queued freestand commands cleared.
+10:13:42.232 | [System]: Added PURGE to your freestand queue.
+10:13:42.232 | [System]: Running queued freestand command: PURGE
+10:13:42.232 | You purge every drop of venom from your bloodstream.
+10:13:42.233 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.233 | You cannot see that being here.
+10:13:42.234 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.234 -tar anorexia
+10:13:42.234 -tar slickness
+10:13:42.234 | Crixos eats a magnesium chip.
+10:13:42.234 | The blade of Crixos is a blur as he moves forward, slicing into Tabethys.
+10:13:42.234 | The sleizak rune flashes bright upon a vorpal longsword in the hand of Crixos.
+10:13:42.234 | Crixos smashes the edge of a blackened cavalry shield with ivory accents into the kneecaps of Tabethys, causing her to stumble.
+10:13:42.235 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.235 | I see no "body" to take.
+10:13:42.235 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.235 | I see no "gold" to take.
+10:13:42.235 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.235 | You are not fallen or kneeling.
+10:13:42.236 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.236 | You are already wielding a Shield of Absorption.
+10:13:42.236 | You are already wielding Thoth's fang.
+10:13:42.236 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:42.236 | You feel the power of the venom scytherus flowing through your veins.
+10:13:42.236 +tar scytherus
+10:13:42.236 | You sink your fangs into Crixos, injecting just the proper amount of scytherus.
+10:13:42.236 | Balance used: 1.7s.
+10:13:42.237 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:42.404 | Tabethys takes a drink from an oaken vial.
+10:13:42.404 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:42.810 -tar anorexia
+10:13:42.811 | Crixos takes a drink from a black-walnut vial.
+10:13:42.811 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.021 | Crixos lashes out at Tabethys as she turns to flee.
+10:13:43.021 | Tabethys tumbles out to the northeast.
+10:13:43.022 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.492 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:43.493 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.774 | A grey distortion coalesces about the blade of Agith'maal's ire, held by Layta.
+10:13:43.774 | Layta grows older before your eyes.
+10:13:43.774 | Layta lashes out with a swift, reaping blow at Crixos.
+10:13:43.774 +tar timeloop
+10:13:43.774 -tar haemophilia
+10:13:43.774 -tar paralysis
+10:13:43.774 | Grey fog begins to rise from the suddenly panicked-looking Crixos.
+10:13:43.774 +tar manaleech
+10:13:43.775 > pt Crixos: scytherus manaleech
+10:13:43.775 | As the weapon strikes Crixos, he seems greatly diminished.
+10:13:43.775 +tar timeloop
+10:13:43.775 +tar parasite healthleech manaleech
+10:13:43.775 | A grey miasma flares around Crixos.
+10:13:43.775 | As the scythe comes away, the writhing shadow of Crixos clings to the weapon.
+10:13:43.775 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.824 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:43.824 -tar anorexia
+10:13:43.824 | Crixos eats a ferrum flake.
+10:13:43.825 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.910 | (Party): You say, "Crixos: scytherus manaleech."
+10:13:43.911 P H: Full, M: High, E: High, W: Full cekdb-
+10:13:43.911 | You have recovered balance on all limbs.
+10:13:43.912 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:43.992 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:43.992 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.042 > queue addclear freestand purge
+10:13:44.042 > order adder kill Crixos
+10:13:44.042 > g body
+10:13:44.042 > g gold
+10:13:44.042 > stand
+10:13:44.042 > wield shield dirk
+10:13:44.042 > bite Crixos scytherus
+10:13:44.081 | Akri's aura of weapons rebounding disappears.
+10:13:44.081 | Akri reaches past Agathon, plunging Gattan'lier's hunger into his shadow.
+10:13:44.081 | Akri lashes out with a swift, reaping blow at Agathon.
+10:13:44.081 | Horror overcomes Agathon's face as his body stiffens into paralysis.
+10:13:44.081 | As the weapon strikes Agathon, he seems greatly diminished.
+10:13:44.082 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.166 | [System]: Queued freestand commands cleared.
+10:13:44.166 | [System]: Added PURGE to your freestand queue.
+10:13:44.168 | [System]: Running queued freestand command: PURGE
+10:13:44.168 | You purge every drop of venom from your bloodstream.
+10:13:44.168 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.169 | Ahh, I am truly sorry, but I do not see anyone by that name here.
+10:13:44.169 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.169 | I see no "body" to take.
+10:13:44.169 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.169 | I see no "gold" to take.
+10:13:44.170 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.170 | You are not fallen or kneeling.
+10:13:44.170 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.170 | You are already wielding a Shield of Absorption.
+10:13:44.170 | You are already wielding Thoth's fang.
+10:13:44.170 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:44.170 | You feel the power of the venom scytherus flowing through your veins.
+10:13:44.170 +tar scytherus
+10:13:44.170 | You sink your fangs into Crixos, injecting just the proper amount of scytherus.
+10:13:44.170 | Balance used: 1.7s.
+10:13:44.171 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.259 | Crixos gives a complex series of whistles.
+10:13:44.260 | The blade of Crixos is a blur as he moves forward, slicing into Agathon.
+10:13:44.260 -tar fangbarrier
+10:13:44.260 -tar sileris
+10:13:44.260 | The protective coating covering the skin of Agathon sloughs off.
+10:13:44.260 | As a vorpal longsword strikes Agathon, his face turns a sickly shade of green.
+10:13:44.260 | Crixos drives the edge of a blackened cavalry shield with ivory accents into the throat of Agathon.
+10:13:44.260 | Crixos moves in to engage Agathon.
+10:13:44.261 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.356 | Akri takes a long drag off her pipe.
+10:13:44.358 -tar slickness
+10:13:44.358 | Agathon eats a magnesium chip.
+10:13:44.358 | Agathon takes a drink from a stygian vial.
+10:13:44.358 | Agathon eats a potash crystal.
+10:13:44.359 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.815 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:44.815 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.899 | A razor-beaked falcon dives at Agathon, raking his face with its talons.
+10:13:44.900 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.900 | Agathon takes a drink from an oaken vial.
+10:13:44.900 P H: Full, M: High, E: High, W: High cekdb-
+10:13:44.981 > echo Crixos's skull fractures relapsed nausea.
+10:13:44.981 +tar nausea
+10:13:45.033 | Crixos's skull fractures relapsed nausea.
+10:13:45.034 P H: Full, M: High, E: High, W: High cekdb-
+10:13:45.242 | The inguz rune flashes bright upon a vorpal longsword in the hand of Crixos.
+10:13:45.242 P H: Full, M: High, E: High, W: High cekdb-
+10:13:45.440 -tar anorexia
+10:13:45.441 | Crixos eats a ferrum flake.
+10:13:45.441 P H: Full, M: High, E: High, W: High cekdb-
+10:13:45.529 | (Party): Mystor says, "Pt pushing caravan, My coordinates are (1299)."
+10:13:45.530 P H: Full, M: High, E: High, W: High cekdb-
+10:13:45.688 | Crixos eats a potash crystal.
+10:13:45.689 P H: Full, M: Full, E: High, W: High cekdb-
+10:13:45.809 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:45.810 | You have recovered balance on all limbs.
+10:13:45.810 P H: Full, M: Full, E: High, W: High cexkdb-
+10:13:45.895 | Agathon eats an aurum flake.
+10:13:45.896 P H: Full, M: Full, E: High, W: High cexkdb-
+10:13:45.991 | A grey distortion coalesces about the blade of Agith'maal's ire, held by Layta.
+10:13:45.991 | Layta grows older before your eyes.
+10:13:45.991 | Layta lashes out with a swift, reaping blow at Crixos.
+10:13:45.992 +tar timeloop
+10:13:45.992 -tar haemophilia
+10:13:45.992 -tar paralysis
+10:13:45.992 | Grey fog begins to rise from the suddenly panicked-looking Crixos.
+10:13:45.992 +tar clumsiness
+10:13:45.992 > pt Crixos: scytherus clumsiness
+10:13:45.992 | As the weapon strikes Crixos, the contact area begins to rot before your eyes.
+10:13:45.992 +tar timeloop
+10:13:45.992 +tar weariness
+10:13:45.992 | A grey miasma flares around Crixos.
+10:13:45.992 +tar paralysis
+10:13:45.992 +tar paralysis
+10:13:45.992 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:45.994 P H: Full, M: Full, E: High, W: High cexkdb-
+10:13:46.008 > queue addclear freestand purge
+10:13:46.008 > order adder kill Crixos
+10:13:46.008 > g body
+10:13:46.008 > g gold
+10:13:46.008 > stand
+10:13:46.008 > wield shield dirk
+10:13:46.008 > impulse Crixos confusion kalmia
+10:13:46.042 | (Party): You say, "Crixos: scytherus clumsiness."
+10:13:46.042 P H: Full, M: Full, E: High, W: High cexkdb-
+10:13:46.133 | [System]: Queued freestand commands cleared.
+10:13:46.133 | [System]: Added PURGE to your freestand queue.
+10:13:46.134 | [System]: Running queued freestand command: PURGE
+10:13:46.134 | You purge every drop of venom from your bloodstream.
+10:13:46.134 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.134 | You cannot see that being here.
+10:13:46.134 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.134 | I see no "body" to take.
+10:13:46.136 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.136 | I see no "gold" to take.
+10:13:46.136 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.136 | You are not fallen or kneeling.
+10:13:46.136 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.136 | You are already wielding a Shield of Absorption.
+10:13:46.136 | You are already wielding Thoth's fang.
+10:13:46.136 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:46.136 +tar confusion
+10:13:46.136 | You craft the impulse of confusion in the mind of Crixos.
+10:13:46.136 +tar confusion
+10:13:46.136 | Crixos looks about bemusedly.
+10:13:46.137 | Equilibrium used: 1.44s.
+10:13:46.137 | You feel the power of the venom kalmia flowing through your veins.
+10:13:46.137 +tar asthma
+10:13:46.137 | You sink your fangs into Crixos, injecting just the proper amount of kalmia.
+10:13:46.137 +tar slickness
+10:13:46.137 | You sense the weakness in Crixos as your kalmia takes hold.
+10:13:46.137 | Balance used: 1.7s.
+10:13:46.138 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.231 | A grey distortion coalesces about the blade of Agith'maal's ire, held by Akri.
+10:13:46.231 | Akri lashes out with a swift, reaping blow at Agathon.
+10:13:46.231 | As the weapon strikes Agathon, his face grows vacant and he begins to tremble.
+10:13:46.231 | Grey fog begins to rise from the suddenly panicked-looking Agathon.
+10:13:46.231 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.232 | A look of extreme focus crosses the face of Crixos.
+10:13:46.232 -tar anorexia
+10:13:46.232 | Crixos takes a drink from a black-walnut vial.
+10:13:46.232 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.321 > unally Merador
+10:13:46.321 > enemy Merador
+10:13:46.321 > st Merador
+10:13:46.321 > settarget Merador
+10:13:46.322 | (Party): Tabethys says, "Target: Merador."
+10:13:46.322 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.362 | Merador is not currently an ally.
+10:13:46.362 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.460 | Merador is already an enemy.
+10:13:46.461 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.461 | Your target is now: Merador (an adventurer)
+10:13:46.462 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.462 | Your target is now: Merador (an adventurer)
+10:13:46.462 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.462 | A nearly invisible magical shield forms around Agathon.
+10:13:46.463 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:46.823 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:46.824 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:47.008 | You suddenly perceive the vague outline of an aura of rebounding around Layta.
+10:13:47.008 -tar slickness
+10:13:47.008 | Crixos eats a magnesium chip.
+10:13:47.008 P H: Full, M: Full, E: High, W: Full ckdb-
+10:13:47.335 | A supple metallic shell of quicksilver has formed around Crixos.
+10:13:47.336 | You have recovered equilibrium.
+10:13:47.336 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:47.449 | You are dismayed as the corpse of a lake fairy turns to dust in your hands.
+10:13:47.449 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:47.449 | Agathon eats a cuprum flake.
+10:13:47.450 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:47.534 | Planting her foot between Crixos's, Makaeyla draws Ancient Crescent and unleashes a forceful slash that drives him back.
+10:13:47.534 | Sweeping out with a blade hand, Makaeyla strikes at the back of Crixos's knee.
+10:13:47.535 P H: Full, M: Full, E: High, W: Full cekdb-
+10:13:47.671 | You have recovered balance on all limbs.
+10:13:47.672 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:47.963 | Layta's aura of weapons rebounding disappears.
+10:13:47.963 | Layta lashes out with a swift, reaping blow at Crixos.
+10:13:47.963 | Horror overcomes Crixos's face as his body stiffens into paralysis.
+10:13:47.963 | The face of Crixos contorts in pain.
+10:13:47.963 P H: Full, M: Full, E: High, W: Full cexkdb-
+10:13:48.056 | Layta takes a long drag off her pipe.
+10:13:48.058 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:48.310 | Akri ceases to wield Agith'maal's ire in her right hand.
+10:13:48.310 | Akri starts to wield Gattan'lier's hunger in her right hand.
+10:13:48.310 | Akri raises Gattan'lier's hunger and points it at Agathon with a sinister smile.
+10:13:48.310 | The shadow of Akri suddenly comes alive, leaping forward to hammer at the magical shield surrounding Agathon in a silent frenzy of blows. His protection lasts mere moments before exploding in a shower of prismatic shards.
+10:13:48.312 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:48.312 | Agathon doubles over, vomiting violently.
+10:13:48.312 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:48.631 -tar slickness
+10:13:48.631 | Crixos eats a magnesium chip.
+10:13:48.631 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:48.720 | The face of Agathon twists into a rictus of madness.
+10:13:48.720 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:48.809 | Crixos stands up.
+10:13:48.810 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:48.810 | Flames wreathe themselves about Crixos, before leaping out to consume a monolith sigil in its entirety.
+10:13:48.810 | Crixos says something unintelligible.
+10:13:48.811 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:48.811 | You suddenly perceive the vague outline of an aura of rebounding around Agathon.
+10:13:48.811 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:48.900 | Agathon takes a drink from a stygian vial.
+10:13:48.901 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.009 +def rebounding
+10:13:49.010 | You feel an aura of rebounding surround you.
+10:13:49.011 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.095 | Agathon eats a plumbum flake.
+10:13:49.097 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.471 | Akri ceases to wield Gattan'lier's hunger in her right hand.
+10:13:49.471 | Akri starts to wield Agith'maal's ire in her right hand.
+10:13:49.471 | Akri lashes out with a swift, reaping blow at Agathon.
+10:13:49.471 | Horror overcomes Agathon's face as his body stiffens into paralysis.
+10:13:49.472 | As the weapon strikes Agathon, he seems greatly diminished.
+10:13:49.472 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.834 > unally Akri
+10:13:49.834 > enemy Akri
+10:13:49.834 > st Akri
+10:13:49.834 > settarget Akri
+10:13:49.834 > pt Target: Akri
+10:13:49.835 | Crixos says something unintelligible.
+10:13:49.835 | You hear the distant whinny of a wild horse, and Crixos is gone.
+10:13:49.835 > curing priority defence rebounding reset
+10:13:49.835 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.889 | Akri is not currently an ally.
+10:13:49.889 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.966 | Akri is already an enemy.
+10:13:49.966 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.966 | Your target is now: Akri (an adventurer)
+10:13:49.966 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.968 | Your target is now: Akri (an adventurer)
+10:13:49.968 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.968 | (Party): You say, "Target: Akri."
+10:13:49.968 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:49.968 | You have set the 'rebounding' defence to the 0 priority.
+10:13:49.968 P H: Full, M: High, E: Full, W: High cexkdb-
+10:13:50.410 > unally Akri
+10:13:50.410 > enemy Akri
+10:13:50.410 > st Akri
+10:13:50.410 > settarget Akri
+10:13:50.411 > pt target: Akri
+10:13:50.464 | Akri is not currently an ally.
+10:13:50.465 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.549 | Akri is already an enemy.
+10:13:50.550 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.550 | Your target is now: Akri (an adventurer)
+10:13:50.551 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.551 | Your target is now: Akri (an adventurer)
+10:13:50.551 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.551 | (Party): You say, "Target: Akri."
+10:13:50.552 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.660 -tar slickness
+10:13:50.660 | Agathon eats a magnesium chip.
+10:13:50.661 | Agathon applies a quicksilver droplet to himself.
+10:13:50.661 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.745 | Agathon is quickly carried up into the skies.
+10:13:50.746 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.855 | A razor-beaked falcon rips out a chunk of Layta's flesh with its beak.
+10:13:50.855 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:50.949 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:50.949 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:51.021 > queue addclear freestand dispel Akri
+10:13:51.021 > remove bow
+10:13:51.021 > wield bow
+10:13:51.021 > pinshot Akri foot
+10:13:51.021 > wield shield dirk
+10:13:51.021 > purge
+10:13:51.021 > order adder kill Akri
+10:13:51.021 > g body
+10:13:51.021 > g gold
+10:13:51.021 > stand
+10:13:51.021 > northwest
+10:13:51.021 > wield shield whip
+10:13:51.021 > flay Akri rebounding curare
+10:13:51.068 -def rebounding
+10:13:51.068 | [System]: Queued freestand commands cleared.
+10:13:51.069 | [System]: Added DISPEL AKRI to your freestand queue.
+10:13:51.069 | [System]: Running queued freestand command: DISPEL AKRI
+10:13:51.069 | Your aura of weapons rebounding disappears.
+10:13:51.069 | You point a finger at Akri to dispel all her illusions.
+10:13:51.069 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:51.148 | You aren't wearing a Lupine bow.
+10:13:51.149 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:51.149 | You cease wielding a Shield of Absorption in your left hand.
+10:13:51.149 | You cease wielding Thoth's fang in your right hand.
+10:13:51.149 | You start to wield a Lupine bow in your hands.
+10:13:51.150 P H: Full, M: High, E: Full, W: Full cexkdb-
+10:13:51.150 | Drawing back on your bowstring, you take careful aim at Akri and let fly an arrow.
+10:13:51.150 | Your arrow slams into the foot of Akri.
+10:13:51.150 | Balance used: 2.8s.
+10:13:51.151 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.151 | You must regain balance first.
+10:13:51.151 | wield shield dirk was added to your balance queue.
+10:13:51.151 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.151 | You purge every drop of venom from your bloodstream.
+10:13:51.151 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.151 | You must regain balance first.
+10:13:51.152 | order adder kill Akri was added to your balance queue.
+10:13:51.152 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.152 | You must regain balance first.
+10:13:51.152 | g body was added to your balance queue.
+10:13:51.152 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.152 | You must regain balance first.
+10:13:51.152 | g gold was added to your balance queue.
+10:13:51.153 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.153 | You must regain balance first.
+10:13:51.153 | stand was added to your balance queue.
+10:13:51.153 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.153 | You must regain balance first.
+10:13:51.153 | northwest was added to your balance queue.
+10:13:51.153 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.153 | You must regain balance first.
+10:13:51.153 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.154 | You must regain balance first.
+10:13:51.154 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.647 | Akri inhales and begins holding her breath.
+10:13:51.647 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.733 | Makaeyla whips Ancient Crescent through the air in front of Akri, to no effect.
+10:13:51.733 +tar hamstring
+10:13:51.733 > pt Akri: Hamstring
+10:13:51.733 | Ducking behind her, Makaeyla strikes at Akri's hamstring with a rigid, practised grip.
+10:13:51.733 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.839 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:51.839 | (Party): You say, "Akri: Hamstring."
+10:13:51.840 P H: Full, M: High, E: High, W: High cekdb-
+10:13:51.913 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:51.914 P H: Full, M: High, E: High, W: High cekdb-
+10:13:52.293 | Makaeyla takes a drink from an oaken vial.
+10:13:52.293 P H: Full, M: High, E: High, W: High cekdb-
+10:13:52.384 | (Party): Tabethys says, "Target: Akri."
+10:13:52.384 P H: Full, M: High, E: High, W: High cekdb-
+10:13:52.384 | A daemonic hyena comes falling down from above to land with a 'THUMP.'
+10:13:52.385 P H: Full, M: High, E: High, W: High cekdb-
+10:13:52.664 | (Party): Antoninus says, "Target: Akri."
+10:13:52.664 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:52.774 +tar rebounding
+10:13:52.774 | You suddenly perceive the vague outline of an aura of rebounding around Akri.
+10:13:52.774 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:52.851 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:52.851 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:52.852 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:53.855 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:53.856 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:53.856 | A razor-beaked falcon dives at Layta, raking her face with its talons.
+10:13:53.856 P H: Full, M: High, E: Full, W: High cekdb-
+10:13:53.933 | You have recovered balance on all limbs.
+10:13:53.933 | [System]: Running queued balance command: WIELD SHIELD DIRK
+10:13:53.934 | You cease to wield a Lupine bow.
+10:13:53.934 | You start to wield a Shield of Absorption in your left hand.
+10:13:53.934 | You start to wield Thoth's fang in your right hand.
+10:13:53.934 | [System]: Running queued balance command: ORDER ADDER KILL AKRI
+10:13:53.934 | Ahh, I am truly sorry, but I do not see anyone by that name here.
+10:13:53.934 | [System]: Running queued balance command: G BODY
+10:13:53.934 | I see no "body" to take.
+10:13:53.934 | [System]: Running queued balance command: G GOLD
+10:13:53.934 | I see no "gold" to take.
+10:13:53.934 | [System]: Running queued balance command: STAND
+10:13:53.934 | You are not fallen or kneeling.
+10:13:53.934 | [System]: Running queued balance command: NORTHWEST
+10:13:53.934 | Along a faded footpath.
+10:13:53.934 | Crackling ozone heralds warp-touched mirage, their coming the advent of change. Vines have overtaken this location. Sunset falls, casting the clouds above in a shadowy array of darks and silvers and lending the sky a purplish cast.
+10:13:53.934 | You see exits leading southeast and west.
+10:13:53.936 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:55.586 > l
+10:13:55.633 | Along a faded footpath.
+10:13:55.633 | Crackling ozone heralds warp-touched mirage, their coming the advent of change. Vines have overtaken this location. Sunset falls, casting the clouds above in a shadowy array of darks and silvers and lending the sky a purplish cast. Far less travelled than the road from which it branches, this dusty footpath winds through the surrounding grass on its way to and from the distant foothills. Plain brown rabbits scamper quickly across the faded trail, disappearing into the prairie and avoiding the hawks that circle overhead. Scraggly berry bushes and vibrant wildflowers populate the area, bringing dashes of refreshing colour to the tranquil landscape. A lone tree, home to several fragile twig nests, stands rooted in the crumbling soil along one side of the path.
+10:13:55.633 | You see exits leading southeast and west.
+10:13:55.634 P H: Full, M: High, E: High, W: Full cexkdb-
+10:13:56.872 > queue addclear free se
+10:13:56.928 | [System]: Queued free commands cleared.
+10:13:56.928 | [System]: Added SE to your free queue.
+10:13:56.929 | [System]: Running queued free command: SE
+10:13:56.929 | Passing the Black Forest. (road)
+10:13:56.929 | The rumble of burdened caravan wheels carries across the area. Nature's fecundity floods the surrounds with the clamour of life in a chittering refrain. Rain pours down from dark thunderclouds, only the merest hints of sunset breaking through. A daemonic hyena awaits in savage readiness, golden eyes burning with a cold, cunning malevolence amidst the steady exhalation of crimson fog from slavering jaws. A large wall of stone stands here, blocking passage to the northeast. A razor-beaked falcon looms overhead, seeking prey. Hands of rotting flesh and white bone push up from the ground. The surroundings are distorted, as if viewed through water. An unnatural darkness cloaks the location. Steward Layta Lichlord, Red Reaper is here, hidden. Her features are obscured by an unsettling porcelain doll-face mask. She wields Agith'maal's ire in her left hand and a bone shield reinforced with blackened steel in her right. Proselyte Makaeyla is here. Her features are obscured by a nightmarish black mask with bloody slashes. Akri is here, hidden. She wields a Shield of Absorption in her left hand and Agith'maal's ire in her right.
+10:13:56.929 | You see exits leading northeast, south, and northwest.
+10:13:56.930 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.018 | Layta takes a long drag off her pipe.
+10:13:57.018 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.106 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:57.107 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.191 | Planting her foot between Akri's, Makaeyla draws Ancient Crescent and unleashes a forceful slash that drives her back.
+10:13:57.191 | The attack rebounds back onto Makaeyla!
+10:13:57.191 | Sweeping out with a blade hand, Makaeyla strikes at the back of Akri's knee.
+10:13:57.192 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.624 -tar prone
+10:13:57.624 -tar paralysis
+10:13:57.624 -tar brokenleftleg
+10:13:57.624 -tar damagedleftleg
+10:13:57.624 -tar brokenrightleg
+10:13:57.624 -tar damagedrightleg
+10:13:57.624 -tar prone
+10:13:57.624 -tar paralysis
+10:13:57.624 | Akri stands up.
+10:13:57.626 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.747 | Akri inhales and begins holding her breath.
+10:13:57.747 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:57.825 | A razor-beaked falcon swoops down from the skies to land beside you.
+10:13:57.826 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:58.021 > pt Akri used EPITOMISE - switch targets for 6 seconds!
+10:13:58.021 | Akri moves with the grace of the wind, her stance the epitome of perfection beneath the flurry of blows.
+10:13:58.022 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:58.068 -tar rebounding
+10:13:58.068 -tar shield
+10:13:58.068 -tar rebounding
+10:13:58.068 -tar shield
+10:13:58.068 -tar shield
+10:13:58.068 -tar rebounding
+10:13:58.070 | Akri's aura of weapons rebounding disappears.
+10:13:58.070 | Akri exhales loudly.
+10:13:58.070 | Drawing herself up to her full height, Akri speaks a terrible word of power.
+10:13:58.070 | Akri fades from existence.
+10:13:58.070 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:58.071 | A razor-beaked falcon flaps its powerful wings and departs.
+10:13:58.071 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:58.153 | (Party): You say, "Akri used EPITOMISE - switch targets for 6 seconds!"
+10:13:58.155 P H: Full, M: High, E: High, W: High cexkdb-
+10:13:58.291 | You feel a tug at your earring as its mate is summoned.
+10:13:58.291 | Arador and Miseria arrive, following Antoninus from the ether.
+10:13:58.292 P H: Full, M: High, E: High, W: Full cexkdb-
+# stopped: nothing naming Ysindrolir for 60 s | 2813 rows | 102.0 s

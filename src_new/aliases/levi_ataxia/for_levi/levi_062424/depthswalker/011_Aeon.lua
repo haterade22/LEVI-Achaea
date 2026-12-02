@@ -8,7 +8,7 @@ hierarchy:
 attributes:
   isActive: 'yes'
   isFolder: 'no'
-regex: ^aeon(b)$
+regex: ^aeon(b)?$
 command: ''
 packageName: ''
 ]]--

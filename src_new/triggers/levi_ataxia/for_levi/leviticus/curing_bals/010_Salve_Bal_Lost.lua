@@ -31,8 +31,11 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^You take out some salve and rub it on your .+\.$
+- pattern: ^You take out some salve and (?:quickly )?rub it on your (.+)\.$
   type: 1
 ]]--
 
+-- The two rows of the salve balance had old wording until v4.7.562 ("rub it", "salve or balm"): 0 matches in 312 rows of our
+-- logs, so this flag was always true and the two readers (the talon, the restoration before a break) never saw a used salve.
 ataxia.bals.used.salve = false
+if ataxia_salveWentOn then ataxia_salveWentOn(matches[2]) end

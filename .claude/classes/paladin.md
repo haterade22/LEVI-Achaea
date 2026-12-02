@@ -105,7 +105,7 @@ kill_components:
     description: "Separate affliction that blocks curing burning below pyre level"
     applied_by: "PERFORM PYRE <target> (2.5s wrath balance, 5% Holy Wrath)"
     cure: "Cuprum flake (bellwort mineral) - reduces pyre level by 1"
-    gmcp_name: "pyre1, pyre2, pyre3"
+    gmcp_name: "pyre (1), pyre (2), pyre (3)"  # the form of burning and crackedribs in our logs; no pyre is logged
     source: "PALADIN"
   guilt:
     description: "Blocks Focus ability"
@@ -351,9 +351,8 @@ broken, which is the only state in which either is lethal.
    entry at every stack level, those writes were the one value the overrides beat. Nothing parses a
    rejected or ineffective `curing priority`, so it never announced itself.
 2. **A read that was never a number.** `checkDamnationThreat` reads `ataxia.afflictions.burning` as
-   a level, and the GMCP stack decoder tested the *second-to-last* character of the name -- nil for
-   every single-digit suffix, which is what Achaea sends (`gmcp_name: "pyre1, pyre2, pyre3"` above).
-   Fixed by `ataxia_stackAff`.
+   a level. v4.7.276 "fixed" the decoder for names such as `pyre3`, but the game sends `burning (3)`, so the level
+   stayed 0 until v4.7.562 (`.claude/projects/curing/README.md`, "Afflictions"). This alarm has never run in a fight.
 3. **A function nothing called.** Even with a correct value, `checkDamnationThreat` was reachable
    only from `pali_addPyre`/`pali_addBurns`, which are called only from `tarAffed` -- the **target**
    path, fired by `492_Flamewhip` and `493_Blisters`, both of which match *our own attack on an
@@ -362,8 +361,9 @@ broken, which is the only state in which either is lethal.
    no trigger applies pyre to us through `tarAffed`, so the auto-detect never fired either.
 
    Both now live in `gotAff` -- the GMCP **self** path, where a self affliction belongs. Only a
-   Paladin can PERFORM PYRE, so gaining pyre sets `fightingPaladin`; `DAMNATION_AFFS` gates the
-   alarm to the seven names that can change the verdict.
+   Paladin can PERFORM PYRE, so a pyre on us makes the alarm believe in a Paladin, and for 60 s after it
+   (`ataxiaTemp.fightingPaladinAt`; until v4.7.562 a switch that nothing turned off, so a later Magi's fire was a Damnation
+   alarm too). `DAMNATION_AFFS` gates the alarm to the seven names that can change the verdict.
 
 **`AntiPaladin` has no early returns.** It used to be three `if ... return end` branches, so the
 head cure was skipped by the pyre-3 branch -- the most dangerous state it models -- and the guilt

@@ -132,7 +132,6 @@ inc_imp = false
 timpale = false
 rtiwaz = false
 haveshadow = false
-mypreapply = false
 bardperformance = false
 bardtempo = false
 ataxia_resetTargetBals()

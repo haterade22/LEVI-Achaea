@@ -196,7 +196,7 @@ part of the same post. All **CONFIRMED (announcement)** unless tagged.
 - **WREATHE** now adds burning stacks, and WYVERN FRENZY can be wreathed.
 - **INCINERATE** kills below 40% health (was higher), plus more for each burning stack, up to three stacks and a 60% cap. The first stack counts for more than the other two. The wiki capture already has the steps: 40%, then 50% at one burning stack, 55% at two and 60% at three (`kb/classes/druid.md`, WIKI).
 - **Summoned FLAME:** after a morph to another form, the Druid has 30 s to SUMMON FLAME again and gets the old flame level back after a short delay. Without that, they take backlash damage and the flame is cleared.
-- **Code:** no code reads incinerate or wreathe. **Notes (defence):** against a wyvern, every burning stack raises the incinerate kill line, so burning becomes a kill-route resource. Cure burning early and keep health above 60% when the Druid has white fire up.
+- **Code:** nothing read incinerate until v4.7.562; since then `Algedonic.incinerateGap` knows the kill line (`algedonic_defense_1.0/003_Kill_Alarms.lua`). No code reads wreathe. **Notes (defence):** against a wyvern, every burning stack raises the incinerate kill line, so burning becomes a kill-route resource. Cure burning early and keep health above 60% when the Druid has white fire up.
 
 ### Groves (Druid, Sylvan) (234, 64)
 - LASTHARVEST is removed from the skill.
