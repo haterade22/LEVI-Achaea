@@ -27,16 +27,17 @@ Prefer to run the real Lua function (Lua 5.1 through `lupa`, as `tools/theorycra
 of it. A port can be wrong; the real function is the product. This needs the decision to be a pure
 function: state in, choice out.
 
-Its tests are `tools/test_<job>.py`. `tools/test_ci_local.py` fails for a `tools/test_*.py` that has no
-row in `tools/ci_steps.json` and no step in `.github/workflows/build.yml`, so add both, or give the
-reason under `not_in_ci`.
+Its tests are in the same folder (`/c/Python314/python -m unittest discover -s tools/sim/<job>`), so CI
+does not run them. A simulator that stays as a tool gets `tools/test_<job>.py` instead:
+`tools/test_ci_local.py` fails for a `tools/test_*.py` with no row in `tools/ci_steps.json` and no step in
+`.github/workflows/build.yml`, so add both.
 
 ## What every simulator has
 
 1. **A fidelity check.** Each formula it ports names its source (file and line). A test recomputes at
-   least two hand-worked cases from the real code and must match to 1e-6. A fresh reader checks the
-   port blind: it gets the real code and the simulator, not the builder's claim. No outside model
-   gets a file the privacy rule keeps on the machine.
+   least two hand-worked cases from the real code and must match to 1e-6. A fresh Claude subagent
+   checks the port blind: it gets the real code and the simulator, not the builder's claim. Kimi can do
+   it instead when the real code may leave the machine.
 2. **The user's scenarios.** Each is a small situation with the outcome the user expects. The run
    lists PASS or FAIL per scenario. A FAIL is a finding about the design or about the expectation;
    take it to the user.

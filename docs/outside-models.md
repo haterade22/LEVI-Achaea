@@ -6,7 +6,7 @@ The skill that uses them for a whole job is `.claude/skills/outside-team/SKILL.m
 ## How to run each one
 
 Checked on Windows 11 on 2026-12-02 with agy 1.5.22, Kimi 2.8.1 and codex-cli 0.153.4. Model names
-change: list them with the command in the last column before you trust this table.
+change. `agy models` lists the Gemini names; for Kimi and Codex, a run with a wrong name reports it.
 
 **On the maintainer's machine all three are installed (seen 2026-12-02, with commands that cost nothing).**
 `agy models` lists `gemini-4-neon-high`. `codex login status` says "Logged in using ChatGPT", and the model
@@ -17,13 +17,14 @@ times below come from the repository this page was copied from.
 Run the commands in Git Bash from the root of the checkout. The two scripts use the standard library only, so
 any Python 3 runs them (`tools/ci_local.py` and the Lua suite still need `/c/Python314/python`).
 
-| Model | Command | Read-only? | Check |
-|---|---|---|---|
-| Gemini 4 Neon (Antigravity CLI, `agy`) | `python tools/gemini_review.py --prompt-file <file> --out <file> [--cwd <checkout>]` | Yes: `tools/agy_readonly.settings.json` denies every write, URL and MCP call | `agy models` |
-| Kimi k3.1-pro | `kimi -p "<one line>" -m kimi-code/k3.1-pro --output-format stream-json` | Not proven: run it from a scratch folder that holds only a copied packet, never a checkout | `kimi --version` |
-| Codex gpt-6-astra | `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <file> "<one line>"` | Yes: `-s read-only` | `codex --version` |
+| Model | Command | Read-only? |
+|---|---|---|
+| Gemini 4 Neon (Antigravity CLI, `agy`) | `python -B tools/gemini_review.py --cwd <checkout> --prompt-file <path relative to the checkout> --out <absolute file> [--model <name>]`; the default model is `gemini-4-neon-high` | By filter: `tools/agy_readonly.settings.json` denies the file, URL and MCP tools and the write commands it knows. The dispatcher then compares `git status` |
+| Kimi k3.1-pro | `kimi -p "<one line>" -m kimi-code/k3.1-pro --output-format stream-json` | Not proven: run it from a scratch folder that holds only a copied packet, never a checkout |
+| Codex gpt-6-astra | `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute file> "<one line>"` | The shell, yes: `-s read-only`. Plugins, no: see "Codex" below |
 
-The prompt is one line that names a packet file. The packet holds the real instructions.
+The prompt is one line that names a packet file, by a path relative to the folder the model runs in. An
+absolute path can carry a user name. The packet holds the real instructions.
 
 ## Gemini: the dispatcher and the traps it closes
 
@@ -39,24 +40,31 @@ Never call `agy` by hand for a job.
 - `agy` exits 0 on an empty answer. The dispatcher reads the result and exits 3.
 - The read permission covers every file on the machine, not only the checkout. The packet must say
   "read only files in this checkout". Here that matters: the Mudlet profile holds a tracker token.
-- The allow rule checks only how a command starts. The deny rule is what stops the rest of the line, so a
-  program that can write belongs in it. `gh`, `sed -i`, `find -delete`, `find -exec` and `--output` were added
-  at the install here (2026-12-02); the pattern was tested, a live run with it was not.
+- The allow rule checks only how a command starts, so the deny rules must stop the rest of the line. They
+  match the text of a command and are not a sandbox: a write that nobody thought of can pass. A write to an
+  ignored file, or outside the repo, does not show in `git status` either. Keep secrets off the paths it can
+  reach. This repository adds `gh` and `--output` to the rules it received (2026-12-02): a pattern test
+  covers them, a live run does not.
+- `--prompt-file` is read relative to `--cwd`, and `--out` relative to the folder you call from. Give
+  `--out` an absolute path.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | Every run gave an answer |
-| 2 | `agy` is missing. Report it; do not install it on your own |
+| 1 | The prompt file is not inside `--cwd`, or its path is absolute |
+| 2 | `agy` is missing, or an option is wrong. The message says which. Report a missing `agy`; do not install it on your own |
 | 3 | No usable answer. Read the `INVALID:` line at the top of the report |
 | 4 | `git status` changed during the run. Either the model wrote a file or you did. Read `git status` before anything else |
 
-A run takes minutes: 3 to 10 in the review benchmark, 13 and 17 for a design and a build.
+A run takes minutes: 3 to 10 in the review benchmark, 13 and 17 for a design and a build. The dispatcher
+stops a run after one hour (`--timeout`, in seconds).
 
 ## Kimi
 
 It runs commands of its own (it ran Python on one job), so the folder it runs in is the whole of its
 protection. The stream holds tool calls too; the answer is the last event whose role is `assistant`.
-`python tools/kimi_answer.py <stream> <report>` extracts it and exits 3 when there is none.
+`python -B tools/kimi_answer.py <stream> <report>`, run from the checkout, extracts it and exits 3 when there
+is none. Copy files into its folder with their relative paths, so that the paths in the packet stay true.
 
 ## Codex
 

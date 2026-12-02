@@ -64,17 +64,18 @@ A character name in a filed fight log is public game data. The name or email of 
    post, deletion or permission change.
 2. **Privacy.** A packet holds this repo's own code and docs only. No secret, key or customer data, no
    path with a user name in it, no person's name, no third-party or decompiled source, and nothing in
-   the "never leaves the machine" slot. Each packet says "read only files in this checkout" and names
-   the folders of code we do not own as "do not open". A claim about code the models may not see comes
-   back UNVERIFIED, and Claude settles it.
+   the "never leaves the machine" slot. Each packet says "read only files in this checkout" (for Kimi,
+   "in this folder") and names the folders of code we do not own as "do not open". A claim about code
+   the models may not see comes back UNVERIFIED, and Claude settles it.
 3. **Evidence or UNVERIFIED.** Every packet demands file, line and quoted line for each behaviour
    claim. An answer is a hypothesis until Claude reads the line.
-4. **Budget.** One run per model per phase, never a loop. A weak or failed answer goes once to the
-   next model whose row below allows that work. When none does, Claude does it. Report each one, and
-   report an unavailable model or an auth failure; never swap a model in silence.
-5. **Work location.** A sibling worktree `lv-<job>` on its own branch, never the main checkout. Packets
-   and reports go in the gitignored `.tmp/outside-team/<job>/` of that worktree. Kimi runs from a
-   scratch folder that holds only a copied packet, never a checkout: it runs commands of its own.
+4. **Budget.** One run per model per phase, never a loop. A weak or failed answer is not retried and does
+   not go to another model, because each model below has its own kind of work: Claude does it. Report
+   each one, and report an unavailable model or an auth failure; never swap a model in silence.
+5. **Work location.** A sibling worktree `lv-<job>` on its own branch, never the main checkout;
+   `<checkout>` below is its folder. Packets and reports go in its gitignored `.tmp/outside-team/<job>/`.
+   Kimi runs from a scratch folder that holds only a copied packet, never a checkout: it runs commands
+   of its own.
 6. **Research and simulate before code.** No build phase starts before the consequence ledger
    ([references/consequence-ledger.md](references/consequence-ledger.md)) is reviewed, a design that
    rests on numbers has run in a simulator (phase 6), and the user has been told the recommendation.
@@ -100,34 +101,37 @@ and Codex produce before it is used.
    (each thing a change could move). Collect the scenarios and the outcome each must have, with their
    source (the user's words, a filed log, a bug report); mark each one you wrote yourself as an
    assumption. Done when the goal, the levers and the scenarios are written.
-2. **Packets.** One per model in `.tmp/outside-team/<job>/<model>.prompt.md`. Each states: the problem
-   as reported (no builder theory for a blind cross-check), the goal, the owed deliverables with their
-   exact shape, pointers (paths in the checkout), "read-only, write nothing", and the consequence
-   checklist for a design job. In this repo each packet also says:
+2. **Packets.** One per model in `<checkout>/.tmp/outside-team/<job>/<model>.prompt.md`. Each states: the
+   problem as reported (no builder theory for a blind cross-check), the goal, the owed deliverables with
+   their exact shape, pointers (relative paths), "read only files in this checkout, write nothing", and
+   "quote file and line for each behaviour claim". A design packet also holds the whole of
+   [consequence-ledger.md](references/consequence-ledger.md), the table and the checklist. In this repo
+   each packet also says:
    - Read `docs/ai-includes/agent-brief.md` first (copy it into Kimi's folder). It holds the evidence
      rules and the files nobody edits. For a game mechanic, the packet names the `kb/` page.
    - The code is Lua 5.1 in Mudlet. The names in `MUDLET_API` (`tools/check_orphans.py`) exist.
      `src_new/` is the source; `muddler_project/` is generated.
    - A timing, a duration or a damage figure says whose it is: BASE, ANOTHER PLAYER or OURS.
 
-   Done when each packet passes rule 2.
-3. **Dispatch.** All three in the background, one message, with a long timeout (two hours). Run these in
+   Done when each packet passes rules 2 and 3.
+3. **Dispatch.** All in the background, one message, with a long shell timeout (two hours). Run these in
    Git Bash from the root of the checkout: a session here starts in the parent folder, which has no
    `tools/`. Only the models this job needs:
    - Gemini: `python -B tools/gemini_review.py --cwd <checkout> --prompt-file .tmp/outside-team/<job>/gemini.prompt.md --out <checkout>/.tmp/outside-team/<job>/gemini.report.md`
-   - Codex: `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute report path> "Read <packet> and do exactly what it says."`
+   - Codex: `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute report path> "Read .tmp/outside-team/<job>/codex.prompt.md and do exactly what it says."`
    - Kimi: make a new empty folder outside every checkout, copy `kimi.prompt.md` into it as
-     `PROMPT.md` with the files it needs, and run from there:
+     `PROMPT.md`, copy the files it needs with their relative paths, and run from there:
      `kimi -p "Read PROMPT.md and do exactly what it says. Write nothing to disk." -m kimi-code/k3.1-pro --output-format stream-json > <absolute stream path>`,
-     then, from the checkout, `python -B tools/kimi_answer.py <stream> <report>`.
+     then, from the checkout, `python -B tools/kimi_answer.py <absolute stream path> <absolute report path>`.
 
    Do not poll. Until Gemini returns, write only under `.tmp/` or outside that checkout: the
    dispatcher compares `git status` before and after, so your own new file ends the run with exit 4.
    Done when each model has a report with an answer, or its failure is reported.
 4. **Review.** For each report, list its load-bearing claims and check each against the code with
-   Grep or Read: CONFIRMED, WRONG (with the line that disproves it) or UNVERIFIED. One WRONG row in a
-   census means every row gets checked. Where two models disagree, read the code yourself; do not
-   side with the more confident one. Done when every claim you will use has a verdict.
+   Grep or Read: CONFIRMED, WRONG (with the line that disproves it) or UNVERIFIED. For a census, a small
+   script checks every row (the file exists, the quoted text is on that line). Then read the rows you
+   will use. One WRONG row among those means that you read them all. Where two models disagree, read the
+   code yourself; do not side with the more confident one. Done when every claim you will use has a verdict.
 5. **Data.** Pull the real data the design rests on into a table by a script you can re-run, never by
    hand or by a model's reading. Name each source file. The logs already have parsers
    (`tools/kb_timing.py`, `kb_replay.py`, `kb_events.py`, `fightlog_import.py`): use their output before
@@ -137,8 +141,8 @@ and Codex produce before it is used.
    script and run it. The rules are in [references/simulation.md](references/simulation.md): a
    fidelity check against the real code, the scenarios of phase 1, sweeps of every weight, and real
    plus fake data. Gemini writes the simulator as a diff. Claude ports any formula that comes from
-   code the models may not see. A fresh reader that has not seen the builder's reasoning checks the
-   port. Claude runs it. Done when every scenario passes, or the user has been told of each FAIL and
+   code the models may not see. A fresh Claude subagent that has not seen the builder's reasoning checks
+   the port. Claude runs it. Done when every scenario passes, or the user has been told of each FAIL and
    its cause before the build.
 7. **Re-form and synthesize.** Change the recommendation to fit what the runs showed, not the
    reverse. Write the consequence ledger, the run results and the recommendation as one review page in
@@ -150,7 +154,7 @@ and Codex produce before it is used.
 8. **Build** (only on a recommendation the evidence supports, in work the user asked to be built). The
    claim rule in the table is met first. Brief Gemini with the plan, the tests to write first, the
    paths it may change, the architecture rules that apply and the proving command. It returns two
-   unified diffs against HEAD: the tests, then the code.
+   unified diffs: the tests against HEAD, then the code on top of the tests.
    - Apply each with `git apply --check`, then `git apply` (add `--recount` when only the hunk counts
      are wrong). Apply the tests first and see them fail for the stated reason. Then apply the code.
    - Open each changed file whole, not only the patch.
@@ -159,8 +163,9 @@ and Codex produce before it is used.
    - Check that each new trigger, alias or script runs: its ancestor folders are active, and no other
      trigger has the same pattern. `tools/check_orphans.py` finds a missing callee, and
      `tools/check_wrap.py` finds a pattern that is longer than one wrapped row.
-   - Run the full tests yourself, give the diff to Kimi for a blind review, and run the repo's review
-     gate before any commit. An empty Kimi list does not prove the diff clean.
+   - Run the full tests yourself. Give Kimi the diff, the changed files in full and the callers it needs
+     in a new folder, with no builder theory, for a blind review. Then run the repo's review gate before
+     any commit. An empty Kimi list does not prove the diff clean.
 
    Git stays with Claude, on the user's word and by the release order in `CLAUDE.md`.
 9. **Record.** Report which model did what, what was wrong, and what you used. Put each fact the job

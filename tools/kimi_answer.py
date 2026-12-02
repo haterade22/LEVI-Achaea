@@ -4,7 +4,7 @@
     python tools/kimi_answer.py <stream file> <report file>
 
 The stream holds one JSON event per line, tool calls included. The answer is the last event whose role
-is "assistant" and whose content is not empty. Exit codes: 0 written; 3 the stream holds no answer.
+is "assistant" and whose content is not empty. Exit codes: 0 written; 2 wrong arguments; 3 no answer.
 """
 import json
 import sys
@@ -31,6 +31,7 @@ def main(argv):
     if not answer:
         print(f"INVALID: no assistant answer in {argv[0]}")
         return 3
+    Path(argv[1]).parent.mkdir(parents=True, exist_ok=True)
     Path(argv[1]).write_text(answer, encoding="utf-8")
     print(f"{argv[1]}: ok ({len(answer)} characters)")
     return 0
