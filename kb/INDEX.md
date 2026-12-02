@@ -80,6 +80,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/help/13.7.8_server-side-curing.txt | HELP 13.7.8 SSC commands | 2026-10-10 |
 | raw/help/conditional-afflictions-for-the-achaean-forms.txt | HELP: class active/passive cures and blockers (old skill names) | 2026-10-10 |
 | raw/live/gowade_session_2026-12-02.txt | Our session before a wade, from the Mudlet buffer: class switches, runes, astronomy, LOOK ME, three refused coin flips, the portal, three wades | 2026-12-02 |
+| raw/live/coin_flip_2026-12-02.txt | The first live run of `gowade`: the faceless coin lands heads, the DEF rows before and after, the portal and the clouds (room 51188) | 2026-12-02 |
 | raw/live/whatcures.txt | Live WHATCURES output, one line per affliction (read by `tools/kb_catalog.py`) | 2026-10-10 (hypochondria) |
 | raw/live/affliction_show/ (212), raw/live/captures/ | `kbcapture afflictions` runs: all 203 game afflictions, plus old names. Re-run 2026-10-23 (`captures/kb_capture_2026-10-23_204555.txt`): every record and the list unchanged since 2026-10-11, apart from tempered melancholic's mana-regen clause | 2026-10-23 |
 | raw/live/affliction_list.txt | AFFLICTION LIST, all 203 afflictions (4 MORE pages) | 2026-10-10 |

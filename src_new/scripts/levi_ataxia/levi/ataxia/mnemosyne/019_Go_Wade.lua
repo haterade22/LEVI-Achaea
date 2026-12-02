@@ -42,6 +42,7 @@ local G = ataxiaGoWade
 G.TICK           = 0.5
 G.ROOM_PORTAL    = 21722    -- Sea Lion Cove
 G.ROOM_RAGETEETH = 1226     -- the other side of the portal
+G.ROOM_CLOUDS    = 51188    -- GMCP name "On the clouds (indoors)"; the statue is WEST of it
 G.ROOM_STATUE    = 68155    -- "A shattered statue", not in the map
 -- Tried in this order, after the one that worked last. The first is the maintainer's choice.
 G.TAVERNS = {
@@ -71,6 +72,11 @@ G.PROFILE = { alchemist = "alchemist", apostate = "apoo", depthswalker = "dw", i
 
 local function say(msg) if ataxiaEcho then ataxiaEcho("Go wade: " .. msg) end end
 local function run() return ataxiaTemp and ataxiaTemp.goWade end
+local function room()
+  local i = gmcp and gmcp.Room and gmcp.Room.Info
+  return i and tonumber(i.num), i and i.name
+end
+local function mins(s) return string.format("%d min", math.ceil(s / 60)) end
 
 ---------------------------------------------------------------------------
 -- Saved data
@@ -96,13 +102,14 @@ local RESULT = {
   xp = "+10% experience", crit = "+2% critical hits", both = "+10% experience and +2% critical hits",
   unknown = "a bonus we could not read",
 }
+local SIDE = { xp = "HEADS", crit = "TAILS", both = "ON ITS EDGE", unknown = "FLIPPED" }
 
 -- Seconds left of the 1 h bonus, and of the 24 h cooldown. Zero when over.
 function ataxiaGoWade_coinLeft()
-  local at = tonumber(G.data.coin.flippedAt)
-  if not at then return 0, 0 end
-  local age = getEpoch() - at
-  return math.max(0, G.COIN_BONUS - age), math.max(0, G.COIN_COOLDOWN - age)
+  local c, now = G.data.coin, getEpoch()
+  local at = tonumber(c.flippedAt)
+  local ends = tonumber(c.endsAt) or (at and at + G.COIN_BONUS) or 0
+  return math.max(0, ends - now), at and math.max(0, at + G.COIN_COOLDOWN - now) or 0
 end
 
 -- Two reminders. Armed at the flip and again when this file loads, so a reload keeps them.
@@ -120,13 +127,70 @@ function ataxiaGoWade_armCoin()
   T[#T + 1] = tempTimer(left, function() say("the coin's hour is over (" .. what .. ").") end)
 end
 
+-- The side, from the game's words. Crown: captured 2026-12-02 (kb/raw/live/coin_flip_2026-12-02.txt).
+-- Root and edge are the words of TALISMAN INFO RACLAWICE; their flip lines are not captured.
+function ataxiaGoWade_readSide(text)
+  local crown = text:find("Crown of Yggdrasil", 1, true)
+  local root  = text:find("Root of the Underworld", 1, true)
+  if (crown and root) or text:find("%f[%a]edge%f[%A]") then return "both" end
+  return crown and "xp" or root and "crit" or "unknown"
+end
+
+local function paint()
+  if selectString(line, 1) > -1 then setBold(true); fg("gold") end
+  deselect()
+  resetFormat()
+end
+
+-- Trigger mnemosyne/120, the first row of the flip line. It works for a flip by hand too. The server
+-- wraps the line in the middle of the side's name, so the rows are joined up to the full stop.
+function ataxiaGoWade_onFlip()
+  local c = G.data.coin
+  c.flippedAt, c.endsAt, c.result, c.reply = getEpoch(), nil, "unknown", nil
+  c.room = room() or c.room
+  save()
+  local text, rows = "", 0
+  local function take()
+    paint()
+    text = text .. (text == "" and "" or " ") .. line:gsub("%s+$", "")
+    rows = rows + 1
+    if not text:find("%.$") and rows < 4 then return tempLineTrigger(1, 1, take) end
+    c.reply, c.result = text, ataxiaGoWade_readSide(text)
+    save()
+    ataxiaGoWade_armCoin()
+    ataxiaEcho("<gold>COIN " .. SIDE[c.result] .. ": " .. RESULT[c.result] .. " for 1 hour.<NavajoWhite> Next flip in 24 hours.")
+    if c.result == "unknown" then send("def", false) end        -- its coin row names the bonus
+  end
+  take()
+end
+
+-- Trigger mnemosyne/121, the line that follows heads.
+function ataxiaGoWade_onCoinBonus() paint() end
+
+-- Trigger mnemosyne/122, the DEF row "You have an experience bonus from a faceless coin lasting another
+-- 59 minutes." It sets the clock for a flip that we did not see, and names a side that we could not read.
+function ataxiaGoWade_onCoinDef(what, n, unit)
+  local c, now = G.data.coin, getEpoch()
+  local side = what:find("experience", 1, true) and "xp" or what:find("critical", 1, true) and "crit"
+  if not side then return end
+  local left = (tonumber(n) or 0) * (unit == "hour" and 3600 or unit == "second" and 1 or 60)
+  local ours, cooldown = ataxiaGoWade_coinLeft()
+  local was, moved = c.result, math.abs(ours - left) > 120      -- the row drops the seconds
+  if ours <= 0 or not RESULT[was] or was == "unknown" then c.result = side
+  elseif was ~= side then c.result = "both" end                 -- one row for each bonus
+  if moved then
+    c.endsAt = now + left
+    if cooldown <= 0 then c.flippedAt = now + left - G.COIN_BONUS end
+  end
+  if not moved and c.result == was then return end
+  save()
+  ataxiaGoWade_armCoin()
+  say("coin, from DEF: " .. RESULT[c.result] .. ", " .. mins(left) .. " left.")
+end
+
 ---------------------------------------------------------------------------
 -- What is true now
 ---------------------------------------------------------------------------
-local function room()
-  local i = gmcp and gmcp.Room and gmcp.Room.Info
-  return i and tonumber(i.num), i and i.name
-end
 local function class()
   return (gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class) or ""
 end
@@ -135,7 +199,6 @@ local function ready()
   local v = ataxia and ataxia.vitals
   return v and v.eq and v.bal and true or false
 end
-local function mins(s) return string.format("%d min", math.ceil(s / 60)) end
 
 ---------------------------------------------------------------------------
 -- Run control
@@ -401,90 +464,59 @@ function S.tavern(r)
   end
 end
 
--- "You are benefitting from a 15% bonus to experience gain." A missing row is 0.
-function ataxiaGoWade_readDef(rows)
-  local text = joined(rows)
-  return { xp   = tonumber(text:match("benefitting from a (%d+)%% bonus to experience")) or 0,
-           crit = tonumber(text:match("benefitting from a (%d+)%% bonus to critical")) or 0 }
-end
-
--- What the flip did. The refusal is captured; the success and cooldown lines are NOT (2026-12-02),
--- so the DEF bonus rows before and after decide first, and the words only when those are equal.
-function ataxiaGoWade_readFlip(reply, before, after)
+-- What a reply without the flip line means. The refusal is captured; the cooldown line is NOT
+-- (2026-12-02), so its words are a guess, and anything else stops and asks.
+function ataxiaGoWade_readNoFlip(reply)
   if reply:find("whose fortunes are worth the gamble", 1, true) then return "refused" end
-  local xp, crit = after.xp > before.xp, after.crit > before.crit
-  if xp and crit then return "both" elseif xp then return "xp" elseif crit then return "crit" end
   local low = reply:lower()
-  if low == "" then return "silent" end
-  if low:find("cannot fathom", 1, true) or low:find("don't know", 1, true) or low:find("^what ")
-    or low:find("don't have", 1, true) or low:find("not holding", 1, true) or low:find("you must regain", 1, true) then
-    return "failed"
-  end
-  local heads, tails = low:find("heads", 1, true), low:find("tails", 1, true)
-  if heads and tails then return "unknown" elseif heads then return "xp" elseif tails then return "crit" end
   for _, w in ipairs({ "again", "already", "until", "recently", "too soon" }) do
     if low:find("%f[%a]" .. w .. "%f[%A]") then return "cooldown" end
   end
-  return "unknown"
+  return "failed"
 end
 
-local function flipped(r, result, reply)
-  local c, t = G.data.coin, r.taverns[r.tavern]
-  if result == "refused" then
-    say(t[2] .. " does not count for the coin.")
-    return stage("coin")
-  end
-  if reply ~= "" then c.reply = reply; say("the coin's answer: " .. reply) end
-  if result == "silent" or result == "failed" then
-    save()
-    return hold("the coin flip did not work.", "portal")
-  end
-  if result == "cooldown" then
-    save()
-    say("the coin is on its cooldown.")
-    return stage("portal")
-  end
-  c.flippedAt, c.result, c.room = getEpoch(), result, t[1]
-  save()
-  ataxiaGoWade_armCoin()
-  say("coin: " .. RESULT[result] .. " for 1 hour.")
-  stage("portal")
-end
-
+-- The flip line itself is read by ataxiaGoWade_onFlip, which stamps flippedAt.
 function S.flip(r)
-  if r.colTrig or r.flag then return end
+  if r.colTrig then return end
   if not ready() then
     if getEpoch() - r.since > 30 then ataxiaGoWade_stop("no balance or equilibrium for 30 s") end
     return
   end
-  r.flag = true
-  local before, reply
-  collect(r, 1.5, function(rows)
-    before = ataxiaGoWade_readDef(rows)
-    collect(r, 2, function(rows2)
-      -- Channel talk "(Market): ..." is not the coin's answer.
-      local own = {}
-      for _, l in ipairs(rows2) do if l ~= "" and not l:find("^%(") then own[#own + 1] = l end end
-      reply = joined(own)
-      if reply:find("whose fortunes are worth the gamble", 1, true) then
-        return flipped(r, "refused", reply)
-      end
-      collect(r, 1.5, function(rows3)
-        flipped(r, ataxiaGoWade_readFlip(reply, before, ataxiaGoWade_readDef(rows3)), reply)
-      end)
-      send("def", false)
-    end)
-    send("flip coin")
+  local sentAt = getEpoch()
+  collect(r, 2, function(rows)
+    if (tonumber(G.data.coin.flippedAt) or 0) >= sentAt then return stage("portal") end
+    -- Channel talk "(Market): ..." is not the coin's answer.
+    local own = {}
+    for _, l in ipairs(rows) do if l ~= "" and not l:find("^%(") then own[#own + 1] = l end end
+    local reply = joined(own)
+    local result = ataxiaGoWade_readNoFlip(reply)
+    if result == "refused" then
+      say(r.taverns[r.tavern][2] .. " does not count for the coin.")
+      return stage("coin")
+    end
+    if reply ~= "" then say("the coin's answer: " .. reply) end
+    if result == "cooldown" then
+      say("the coin is on its cooldown.")
+      return stage("portal")
+    end
+    hold("the coin flip did not work.", "portal")
   end)
-  send("def", false)
+  send("flip coin")
 end
 
 ---------------------------------------------------------------------------
 -- portal, clouds, statue
 ---------------------------------------------------------------------------
+-- GMCP adds " (indoors)" to the name. An exact compare with "on the clouds" ended the first live run.
+local function onClouds()
+  local here, name = room()
+  return here == G.ROOM_CLOUDS or (name or ""):lower():find("^on the clouds") ~= nil
+end
+
 function S.portal(r)
   local here = room()
   if here == G.ROOM_STATUE then return stage("wade") end
+  if here == G.ROOM_CLOUDS then return stage("west") end    -- by number: 3885 over Sapience has the same name
   if here == G.ROOM_RAGETEETH then return stage("wings") end
   if not r.told then r.told = true; say("to the portal.") end
   local there = walkTo(r, G.ROOM_PORTAL)
@@ -500,7 +532,7 @@ end
 function S.wings(r)
   local here, name = room()
   if here ~= G.ROOM_RAGETEETH then
-    if (name or ""):lower() == "on the clouds" then return stage("west") end
+    if onClouds() then return stage("west") end
     return ataxiaGoWade_stop("duanathar took us to '" .. tostring(name) .. "', not to the clouds")
   end
   if not attempt(r, "say duanathar", 5, 4) then ataxiaGoWade_stop("duanathar did not lift us") end
@@ -509,7 +541,7 @@ end
 function S.west(r)
   local here, name = room()
   if here == G.ROOM_STATUE then return stage("wade") end
-  if (name or ""):lower() ~= "on the clouds" then
+  if not onClouds() then
     return ataxiaGoWade_stop("west of the clouds is '" .. tostring(name) .. "', not the shattered statue")
   end
   if not attempt(r, "west", 4, 4) then ataxiaGoWade_stop("could not go west from the clouds") end

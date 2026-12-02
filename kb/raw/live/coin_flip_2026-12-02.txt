@@ -1,0 +1,46 @@
+# The first live run of gowade (v4.7.560), 2026-12-02, class Magi, read from the Mudlet buffer.
+# Rows of other players are left out, and the checklist our own DEF display adds. Everything else is as the game
+# and our own echoes printed it. Our echoes start with (LEVI) or (mapper); the BALANCE / EQUILIBRIUM rows are ours too.
+
+##### DEF before the flip, in the bar (room 30417)
+You are benefitting from a 5% bonus to experience gain.
+You are benefitting from a 13% bonus to critical hits.
+You have a critical hit bonus lasting 8 hours and 36 minutes.
+You have a critical hit penalty lasting 4 hours and 6 minutes.14:38:33:155 [9224] [100] |(Talo)|[ [ ]] Target: Burns 0
+
+##### FLIP COIN at the bar: heads
+You flip a faceless coin high into the air, its blank faces winking as it spins and lands showing the Crown of
+Yggdrasil.
+A sense of destiny settles upon you: your deeds will teach you more than they otherwise might.
+Balance used: 2.0s.
+14:38:34:636 [9224] [100] |(Talo)|[ [ ]] Target: Burns 0 [scald]
+
+##### DEF after the flip
+You are benefitting from a 15% bonus to experience gain.
+You are benefitting from a 13% bonus to critical hits.
+You have a critical hit bonus lasting 8 hours and 35 minutes.
+You have a critical hit penalty lasting 4 hours and 5 minutes.
+You have an experience bonus from a faceless coin lasting another 59 minutes.14:38:36:650 [9224] [100] |(Talo)|[ [ ]]
+Target: Burns 0 [scald]
+
+##### The portal, the clouds, the stop of v4.7.560, then west by hand
+As your fingertips break through the swirling mist of a shimmering portal, you are tugged through to the distant beach
+of Rageteeth.
+Rageteeth Beach.
+The sun shines down, its rays broken only by the occasional wisp of cloud. Shimmering mists swirl within the centre of
+an ominous portal. The only ship docked here is a Thalassian seastrider. You may BOARD a docked ship or ENTER the
+WILDERNESS map from here.
+You see a single exit leading up.
+14:39:03:209 [8915] [100] |(Talo)|[ [ ]] Target: Burns 0 [scald]
+You say in a strong, calm voice, "Duanathar."
+You quickly utter "Duanathar" and your wings flare with power before swiftly carrying you up to on the clouds.
+On the clouds. (indoors)
+You see exits leading north, northeast, east, southeast, south, southwest, west, northwest, and down.
+14:39:04:209 [8915] [100] |(Talo)|[ [ ]] Target: Burns 0 [scald]
+
+(LEVI): Go wade: stopped at 'wings': duanathar took us to 'On the clouds (indoors)', not to the clouds. Type gowade to
+go on from here.
+A shattered statue.
+
+##### GMCP Room.Info on the clouds (read with the Lua console)
+num 51188, name "On the clouds (indoors)", area "Meropis skies"

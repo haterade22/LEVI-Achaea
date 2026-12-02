@@ -23,6 +23,9 @@ Patterns are Mudlet regex (`type: 1`), quoted verbatim from each trigger file.
 | 016 | Run Pause | `^You whisper to the Mnemosyne and beseech that it grow still for a time\.$` | `onRunPause()` | none (flag set unconditionally) |
 | 118 | Wade Ceased | `^You cease wading into the depths of the Mnemosyne\.$` | `ataxiaGoWade_onWadeCeased()` ([09](09-go-wade.md)) | a `gowade` run in its wade step |
 | 119 | Go Wade Rune | `^With a flourish, you finish sketching an? (jera\|algiz\|berkana) rune\.$` | `ataxiaGoWade_onRune()` | a `gowade` run |
+| 120 | Faceless Coin Flipped | `^You flip a faceless coin high into the air` | `ataxiaGoWade_onFlip()` ([09](09-go-wade.md)): stamp, side, highlight, echo | none: it also reads a flip by hand |
+| 121 | Faceless Coin Experience | `^A sense of destiny settles upon you: your deeds will teach you more` | `ataxiaGoWade_onCoinBonus()`: highlight | none |
+| 122 | Faceless Coin In Def | `^You have an? (.+) bonus from a faceless coin lasting another (\d+) (hour\|minute\|second)` | `ataxiaGoWade_onCoinDef()`: the clock of the hour | none |
 | 017 | Splinterbark | `^Splinterbark:\s+Your tree tattoo is tainted with fell magic` | `onSplinterbarkSeen()` | none (handler self-gates on `ataxiaBasher.inMnemosyne`) |
 | 018 | Hammer and Anvil | `^Hammer and Anvil\s+\d+\s+\w+` (BOONS-list row) | sets `mnemHammerAnvil = true`, clears `ataxiaBasher.shielded` | none (flag set unconditionally; reset on run start/end) |
 | 019 | Bladed Reflexes | `^Bladed Reflexes\s+\d+\s+\w+` (BOONS-list row) | sets `bmBladedReflexes = true` (BM basher keeps `SHIN AUGMENT 1` up) | none (flag set unconditionally; reset on run start/end) |

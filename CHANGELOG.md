@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-12-02 - v4.7.561: gowade goes west from the clouds, and the faceless coin says what we got
+
+**Why.** The first live run of `gowade` did everything up to the last steps. It then stopped with "duanathar took us to
+'On the clouds (indoors)', not to the clouds": GMCP adds "(indoors)" to the room's name, and the check compared the whole name. The
+same run gave the first captured flip of the faceless coin, and the maintainer asked to see its result highlighted and echoed.
+
+- **The clouds** are room 51188, or any name that begins with "On the clouds". `gowade` typed on those clouds goes west at
+  once. The test's game model now uses the real room and name; with the invented name it could not see the fault.
+- **The coin's result is read from the game's own line.** The line is highlighted, and one row says it: "COIN HEADS: +10% experience for
+  1 hour. Next flip in 24 hours." The Crown of Yggdrasil is experience, the Root of the Underworld is critical hits, the edge is both.
+- **A flip by hand counts too.** It starts the clock and the two reminders, and the next `gowade` walks to no tavern.
+- **`DEF` corrects the clock.** Its row "You have an experience bonus from a faceless coin lasting another 59 minutes." sets the hour when
+  ours is wrong, for example after a flip in another client. It says nothing when the two agree.
+- `gowade` no longer sends `DEF` before and after each flip; it sends it once, only when the flip line names no side it knows.
+
+Not captured yet: the lines of tails, of the edge and of the 24 h cooldown. The `west` and `wade` steps of `gowade` have not run live.
+Evidence: `kb/raw/live/coin_flip_2026-12-02.txt`. Design: `.claude/projects/mnemosyne/09-go-wade.md`.
+
 ## 2026-12-02 - v4.7.560: The first fixes from the classleads: what kills us from mana, limbs and insanities, and six faults in our rounds
 
 **Why.** The maintainer gave the rows of the developers' classlead channel and asked what they can teach our systems. All 353

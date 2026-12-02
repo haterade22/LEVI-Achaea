@@ -1,7 +1,7 @@
 -- test_go_wade.lua -- `gowade` (mnemosyne/019_Go_Wade.lua): buffs, coin, portal, wade.
 --
 -- A small game answers each command the way the captured session did
--- (kb/raw/live/gowade_session_2026-12-02.txt). Lines reach the script through the REAL trigger
+-- (kb/raw/live/gowade_session_2026-12-02.txt, coin_flip_2026-12-02.txt). Lines reach the script through the REAL trigger
 -- patterns and bodies. Time is a hand-moved clock. One shared Lua state: every global is restored.
 
 local before = {}
@@ -39,6 +39,12 @@ tempRegexTrigger = function(_, fn) nextId = nextId + 1; W.trigs[nextId] = fn; re
 killTrigger = function(id) W.trigs[id] = nil end
 registerAnonymousEventHandler = function(ev, fn) nextId = nextId + 1; handlers[nextId] = { ev = ev, fn = fn }; return nextId end
 killAnonymousEventHandler = function(id) handlers[id] = nil end
+tempLineTrigger = function(_, _, fn) nextId = nextId + 1; W.next[#W.next + 1] = fn; return nextId end
+selectString = function(t) W.sel = t; return 0 end
+setBold = function() end
+fg = function(c) W.painted[#W.painted + 1] = c .. ": " .. W.sel end
+deselect = function() end
+resetFormat = function() end
 raiseEvent = function(ev)
   for _, h in pairs(handlers) do if h.ev == ev then _G[h.fn](ev) end end
 end
@@ -71,12 +77,18 @@ local function fires(f, text)
 end
 
 -- One game row: our permanent triggers first, then the temporary ones.
-local HOOKED = { "001_Run_Start", "004_Boons_Offered", "006_Go", "007_Death", "118_Wade_Ceased", "119_Rune_Sketched" }
+local HOOKED = { "001_Run_Start", "004_Boons_Offered", "006_Go", "007_Death", "118_Wade_Ceased", "119_Rune_Sketched",
+  "120_Coin_Flipped", "121_Coin_Experience", "122_Coin_In_Def" }
 local function row(text)
   line = text
+  local waiting = W.next            -- a line trigger armed by this row waits for the next one
+  W.next = {}
+  for _, fn in ipairs(waiting) do fn() end
   for _, f in ipairs(HOOKED) do
     if fires(f, text) then
       matches = { text, text:match("sketching an? (%w+) rune") or text:match("slain by (.-)%.?$") }
+      local what, n, unit = text:match("^You have an? (.+) bonus from a faceless coin lasting another (%d+) (%a-)s?%f[%A]")
+      if what then matches = { text, what, n, unit } end
       dofile(DIR .. f .. ".lua")
     end
   end
@@ -130,8 +142,8 @@ send = function(cmd)
     end)
   elseif cmd == "def" then
     after(0.1, function()
-      row("You are benefitting from a " .. W.xp .. "% bonus to experience gain.")
-      row("You are benefitting from a " .. W.crit .. "% bonus to critical hits.")
+      row("You are benefitting from a 13% bonus to critical hits.")
+      for _, l in ipairs(W.coinDef or {}) do row(l) end
     end)
   elseif cmd == "flip coin" then
     after(0.1, function()
@@ -140,13 +152,11 @@ send = function(cmd)
         row("There is nobody here whose fortunes are worth the gamble. Seek out somewhere gossip flows freely before flipping a ")
         row("faceless coin.")
       else
-        if W.side == "crit" or W.side == "both" then W.crit = W.crit + 2 end
-        if W.side == "xp" or W.side == "both" then W.xp = W.xp + 10 end
-        if W.coinText then row(W.coinText) end
+        for _, l in ipairs(W.flip) do row(l) end
       end
     end)
   elseif cmd == "touch portal" then after(0.2, function() setRoom(1226, "Rageteeth Beach") end)
-  elseif cmd == "say duanathar" then after(0.2, function() setRoom(40001, "On the clouds") end)
+  elseif cmd == "say duanathar" then after(0.2, function() setRoom(51188, "On the clouds (indoors)") end)
   elseif cmd == "west" then after(0.2, function() setRoom(68155, "A shattered statue") end)
   elseif cmd == "curing off" then
     W.busyAtPause = W.busyUntil > now
@@ -172,9 +182,15 @@ send = function(cmd)
   end
 end
 
+-- Verbatim, kb/raw/live/coin_flip_2026-12-02.txt.
+local HEADS = { "You flip a faceless coin high into the air, its blank faces winking as it spins and lands showing the Crown of ",
+  "Yggdrasil.", "A sense of destiny settles upon you: your deeds will teach you more than they otherwise might.",
+  "Balance used: 2.0s." }
+local COIN_DEF = "You have an experience bonus from a faceless coin lasting another 59 minutes.14:38:36:650 [9224] [100] "
+
 local function reset(opts)
-  sent, echoes, timers, handlers, now, nextId = {}, {}, {}, {}, 1000000, 0
-  W = { trigs = {}, runes = {}, pad = 9, orrery = true, xp = 15, crit = 12, side = "crit",
+  sent, echoes, timers, handlers, now, nextId, disk = {}, {}, {}, {}, 1000000, 0, nil
+  W = { trigs = {}, runes = {}, pad = 9, orrery = true, flip = HEADS, next = {}, painted = {},
         gossip = { [30417] = true }, wades = 0, breaks = 0, busyUntil = 0, noPath = {} }
   for k, v in pairs(opts or {}) do W[k] = v end
   gmcp = { Room = { Info = { num = 9559, name = "Before a carved tunnel" } }, Char = { Status = { class = "Magi" } } }
@@ -360,15 +376,82 @@ local function buffed(opts)
 end
 
 describe("gowade, the coin", function()
-  it("reads the side from the DEF rows, not from words we never saw", function()
-    for side, want in pairs({ xp = "+10% experience for", crit = "+2% critical hits for", both = "experience and +2%" }) do
-      buffed({ side = side, coinText = "The coin spins." })
-      ataxiaGoWade_start()
-      advance(40)
-      expect(disk.coin.result).toBe(side)
-      expect(has(echoes, want)).toBe(true)
-      expect(disk.coin.reply).toBe("The coin spins.")
+  it("heads: highlights the game's rows, says what we got once, and saves no other row", function()
+    buffed()
+    ataxiaGoWade_start()
+    advance(40)
+    expect(disk.coin.result).toBe("xp")
+    expect(disk.coin.room).toBe(30417)
+    expect(disk.coin.reply).toBe("You flip a faceless coin high into the air, its blank faces winking as it spins and lands showing the Crown of Yggdrasil.")
+    expect(count(echoes, "<gold>COIN HEADS: +10% experience for 1 hour.<NavajoWhite> Next flip in 24 hours.")).toBe(1)
+    expect(#W.painted).toBe(3)
+    expect(has(W.painted, "gold: Yggdrasil.")).toBe(true)
+    expect(has(W.painted, "gold: Balance used")).toBe(false)
+    expect(has(sent, "def")).toBe(false)
+  end)
+
+  it("a flip by hand, with no run, counts too: the next gowade walks to no tavern", function()
+    buffed()
+    setRoom(30417, "Bar at the Brass Lantern Inn (indoors)")
+    send("flip coin")
+    advance(1)
+    expect(has(echoes, "COIN HEADS")).toBe(true)
+    expect(disk.coin.room).toBe(30417)
+    ataxiaGoWade_start()
+    advance(80)
+    expect(count(sent, "flip coin")).toBe(1)
+    expect(W.wades).toBe(1)
+  end)
+
+  -- Modelled on the heads line, with the names of kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt.
+  it("tails and the edge, wherever the server wraps the line", function()
+    local start = "You flip a faceless coin high into the air, its blank faces winking as it spins and lands "
+    for text, want in pairs({ ["showing the Root of the Underworld."] = "COIN TAILS: +2% critical hits for",
+                              ["upon its edge."] = "COIN ON ITS EDGE: +10% experience and +2% critical hits for" }) do
+      for width = 60, 124 do
+        buffed({ flip = TL.wrap(start .. text, width) })
+        setRoom(30417, "Bar at the Brass Lantern Inn (indoors)")
+        send("flip coin")
+        advance(1)
+        expect(has(echoes, want)).toBe(true)
+      end
     end
+  end)
+
+  it("a side that we cannot read: it asks DEF, and the coin's own row names the bonus", function()
+    buffed({ flip = { "You flip a faceless coin high into the air, and it lands." }, coinDef = { COIN_DEF } })
+    setRoom(30417, "Bar at the Brass Lantern Inn (indoors)")
+    send("flip coin")
+    advance(1)
+    expect(count(sent, "def")).toBe(1)
+    expect(disk.coin.result).toBe("xp")
+    expect(has(echoes, "coin, from DEF: +10% experience, 59 min left")).toBe(true)
+  end)
+
+  it("DEF sets the clock for a flip that we did not see, and is silent when it agrees", function()
+    buffed()
+    row("You have an experience bonus from a faceless coin lasting another 20 minutes.")
+    local bonus, cooldown = ataxiaGoWade_coinLeft()
+    expect(bonus).toBe(1200)
+    expect(cooldown).toBe(24 * 3600 - 2400)
+    expect(#echoes).toBe(1)
+    advance(60)
+    row("You have an experience bonus from a faceless coin lasting another 19 minutes.")
+    expect(#echoes).toBe(1)
+    -- the row of the second bonus (modelled on the first)
+    row("You have a critical hit bonus from a faceless coin lasting another 19 minutes.")
+    expect(disk.coin.result).toBe("both")
+    row("You have a critical hit bonus lasting 8 hours and 35 minutes.")
+    expect(#echoes).toBe(2)
+  end)
+
+  it("DEF corrects the hour and leaves the 24 hours", function()
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 5 * 3600, result = "xp" }
+    row("You have an experience bonus from a faceless coin lasting another 20 minutes.")
+    local bonus, cooldown = ataxiaGoWade_coinLeft()
+    expect(bonus).toBe(1200)
+    expect(cooldown).toBe(19 * 3600)
   end)
 
   it("tries the next tavern on the refusal and remembers the one that worked", function()
@@ -422,18 +505,21 @@ describe("gowade, the coin", function()
     expect(count(sent, "flip coin")).toBe(1)
   end)
 
-  -- These replies are INVENTED: the success and cooldown lines are not captured (2026-12-02). They
-  -- pin the fallback's choices, not the game's words.
-  it("classifies a reply when DEF shows no change", function()
-    buffed()
-    local same = { xp = 15, crit = 12 }
-    local f = ataxiaGoWade_readFlip
-    expect(f("You must wait before you flip it again.", same, same)).toBe("cooldown")
-    expect(f("The coin lands on heads.", same, same)).toBe("xp")
-    expect(f("It comes up tails!", same, same)).toBe("crit")
-    expect(f("The coin spins and lands.", same, same)).toBe("unknown")
-    expect(f("I cannot fathom the meaning of \"flip\".", same, same)).toBe("failed")
-    expect(f("", same, same)).toBe("silent")
+  -- The cooldown reply is INVENTED: the game's line is not captured (2026-12-02). It pins our choice.
+  it("a reply without the flip line: a cooldown word goes on, anything else asks", function()
+    buffed({ flip = { "You must wait before you flip it again." } })
+    ataxiaGoWade_start()
+    advance(80)
+    expect(W.wades).toBe(1)
+    expect(has(echoes, "the coin is on its cooldown")).toBe(true)
+    for _, f in ipairs({ { "I cannot fathom the meaning of \"flip\"." }, {} }) do
+      buffed({ flip = f })
+      ataxiaGoWade_start()
+      advance(80)
+      expect(ataxiaTemp.goWade.stage).toBe("held")
+      expect(disk and disk.coin.flippedAt).toBe(nil)
+      expect(W.wades).toBe(0)
+    end
   end)
 
   it("counts the hour down, also after a reload", function()
@@ -449,8 +535,8 @@ describe("gowade, the coin", function()
     dofile(SCRIPT)
     table.load = function() error("no file") end
     advance(3600)
-    expect(count(echoes, "Go wade: the coin (+2% critical hits) ends in 10 minutes.")).toBe(1)
-    expect(count(echoes, "Go wade: the coin's hour is over (+2% critical hits).")).toBe(1)
+    expect(count(echoes, "Go wade: the coin (+10% experience) ends in 10 minutes.")).toBe(1)
+    expect(count(echoes, "Go wade: the coin's hour is over (+10% experience).")).toBe(1)
   end)
 end)
 
@@ -467,6 +553,27 @@ describe("gowade, the wade", function()
     advance(20)
     expect(W.wades).toBe(1)
     expect(W.walks).toBe(nil)
+  end)
+
+  it("goes on from the clouds, and knows the room of the first live run", function()
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 7200 }
+    setRoom(51188, "On the clouds (indoors)")
+    ataxiaGoWade_start()
+    advance(30)
+    expect(count(sent, "west")).toBe(1)
+    expect(has(sent, "duanathar")).toBe(false)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("the clouds over Sapience have the same name and are not the way", function()
+    buffed()
+    ataxiaGoWade.data.coin = { flippedAt = now - 7200 }
+    setRoom(3885, "On the clouds (indoors)")
+    ataxiaGoWade_start()
+    advance(5)
+    expect(has(sent, "west")).toBe(false)
+    expect(W.walks).toBe(1)
   end)
 
   it("keeps curing on until the defences have finished, also across a short gap between two casts", function()
@@ -551,8 +658,8 @@ end)
 
 -- The other tests answer with a modelled game. These read the captured rows themselves.
 describe("gowade reads the captured session", function()
-  local function section(title)
-    local f = assert(io.open("kb/raw/live/gowade_session_2026-12-02.txt"))
+  local function section(title, file)
+    local f = assert(io.open("kb/raw/live/" .. (file or "gowade_session_2026-12-02") .. ".txt"))
     local rows, on = {}, false
     for l in f:lines() do
       l = l:gsub("%s+$", "")
@@ -572,18 +679,21 @@ describe("gowade reads the captured session", function()
     expect(runes.berkana).toBe(true)
   end)
 
-  it("DEF: 27% experience and 13% critical hits", function()
-    reset()
-    local d = ataxiaGoWade_readDef(section("DEF: the bonus rows"))
-    expect(d.xp).toBe(27)
-    expect(d.crit).toBe(13)
-  end)
-
   it("FLIP COIN at the casino: refused, over its two rows", function()
     reset()
     local rows = section("FLIP COIN at the casino entrance")
-    local same = { xp = 15, crit = 12 }
-    expect(ataxiaGoWade_readFlip(rows[1] .. " " .. rows[2], same, same)).toBe("refused")
+    expect(ataxiaGoWade_readNoFlip(rows[1] .. " " .. rows[2])).toBe("refused")
+  end)
+
+  it("FLIP COIN in the bar and the DEF after it: heads, 59 minutes", function()
+    reset()
+    for _, l in ipairs(section("FLIP COIN at the bar", "coin_flip_2026-12-02")) do row(l) end
+    expect(disk.coin.result).toBe("xp")
+    for _, l in ipairs(section("DEF after the flip", "coin_flip_2026-12-02")) do row(l) end
+    expect(#echoes).toBe(1)            -- DEF agrees, so it says nothing
+    reset()
+    for _, l in ipairs(section("DEF after the flip", "coin_flip_2026-12-02")) do row(l) end
+    expect((ataxiaGoWade_coinLeft())).toBe(59 * 60)
   end)
 end)
 

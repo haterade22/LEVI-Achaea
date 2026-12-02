@@ -22,7 +22,7 @@ affect bashing or PvP: the coin, the horn, the diamond, the spool and the map.
 
 All effects, values and cooldowns are the game's `TALISMAN INFO` text: **CONFIRMED (game text)**,
 `kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt`. No use line (the success, refusal or
-cooldown message of any command) is captured yet, except the coin's refusal ("For our code", below):
+cooldown message of any command) is captured yet, except the coin's refusal and its heads ("For our code", below):
 each other one is **UNCAPTURED** until a use is pasted.
 
 | Talisman | INFO name | Value | Command | Effect | Cooldown | Ours (2026-12-01) |
@@ -56,10 +56,14 @@ each other one is **UNCAPTURED** until a use is pasted.
 - **The coin needs a gossip location.** The refusal is captured: "There is nobody here whose fortunes are
   worth the gamble. Seek out somewhere gossip flows freely before flipping a faceless coin."
   (`kb/raw/live/gowade_session_2026-12-02.txt`). Three places in and next to the Ace of Spades Casino in New
-  Thera gave it. No accepted place, no success line and no cooldown line is captured yet (2026-12-02).
+  Thera gave it. **The bar of the Brass Lantern Inn (room 30417) accepts the coin: CONFIRMED (live)**, 2026-12-02.
   A Mnemosyne room is probably not one: **UNCONFIRMED**.
+- **Heads, captured** (`kb/raw/live/coin_flip_2026-12-02.txt`), 2.0 s of balance: "You flip a faceless coin high into the
+  air, its blank faces winking as it spins and lands showing the Crown of Yggdrasil." Then: "A sense of destiny settles
+  upon you: your deeds will teach you more than they otherwise might." DEF shows the time that is left
+  (`kb/mechanics/mnemosyne-entry.md`). The lines of tails, the edge and the cooldown are **UNCAPTURED**.
 - **`gowade` flips the coin** on the way to a wade (the maintainer, 2026-12-02): it tries taverns in order,
-  reads the side from the DEF bonus rows, and keeps the raw reply in `<profile>/levi_gowade.lua`.
+  reads the side from the flip line (also of a flip by hand), and keeps that line in `<profile>/levi_gowade.lua`.
 - **The horn needs a group that we lead,** and a denizen of the named type in the room. The valid type
   names (`UNDEAD` is the example) are **UNCAPTURED**.
 - **The diamond summons a denizen into our room.** It is a fight that we start. **UNCAPTURED**: whether

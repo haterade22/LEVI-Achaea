@@ -32,8 +32,9 @@ All timings are OURS (class Magi, the Aldar Diadem worn). "Session" is
 - Room 21722 (Sea Lion Cove) holds a portal. `TOUCH PORTAL` moves us to room 1226 (Rageteeth Beach): "As
   your fingertips break through the swirling mist of a shimmering portal, ...". The artefact reference names
   the enchanted pebble for this portal (`docs/artefacts-reference.md`). **CONFIRMED (live)** that it takes us.
-- From 1226, `SAY DUANATHAR` (eagle wings) lifts us to "On the clouds". This is NOT room 3885, the clouds
-  of Sapience: it has no `in` exit. `WEST` from it is the statue. **CONFIRMED (live)**
+- From 1226, `SAY DUANATHAR` (eagle wings) lifts us to "On the clouds", room 51188 in "Meropis skies". GMCP gives
+  the name as "On the clouds (indoors)". This is NOT room 3885, the clouds of Sapience: it has no `in` exit.
+  `WEST` from it is the statue. **CONFIRMED (live)**, `kb/raw/live/coin_flip_2026-12-02.txt`
 - Room 68155 and its neighbours are not in the Mudlet map (2026-12-02), so no speedwalk leads there.
 - The walk from near the Sapience clouds to 21722 took 12.2 s.
 
@@ -55,5 +56,6 @@ All timings are OURS (class Magi, the Aldar Diadem worn). "Session" is
 ## DEF shows the experience and critical bonus
 
 `DEF` prints "You are benefitting from a 15% bonus to experience gain." and "You are benefitting from a 12%
-bonus to critical hits." `gowade` reads both before and after the coin flip. Whether the coin changes these
-rows is **UNCONFIRMED** until the first flip.
+bonus to critical hits." Heads of the faceless coin moved the first row from 5% to 15%, and added a row of its own:
+"You have an experience bonus from a faceless coin lasting another 59 minutes." The row drops the seconds (2 s after the
+flip it said 59). **CONFIRMED (live)**, `kb/raw/live/coin_flip_2026-12-02.txt`
