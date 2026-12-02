@@ -11,8 +11,20 @@ change. `agy models` lists the Gemini names; for Kimi and Codex, a run with a wr
 **On the maintainer's machine all three are installed (seen 2026-12-02, with commands that cost nothing).**
 `agy models` lists `gemini-4-neon-high`. `codex login status` says "Logged in using ChatGPT", and the model
 list that Codex keeps on disk holds `gpt-6-astra`. `kimi provider list` shows an OAuth provider, and its
-config holds `kimi-code/k3.1-pro`. **No paid run has been made in this repository yet:** the traps and the run
-times below come from the repository this page was copied from.
+config holds `kimi-code/k3.1-pro`.
+
+**First runs in this repository (2026-12-02), one small question about `ataxia_eqFactor` for each model, each
+answer checked against the code:**
+
+| Model | Time | Result |
+|---|---|---|
+| Gemini | 177 s, 61,820 tokens | Exit 0, no denied action. The three call sites, the formula and the conclusion are correct, and it named what it did not check |
+| Kimi | 64 s | 5 of 5 values and 47 of 47 quoted lines correct. It opened only the two files in its folder |
+| Codex with `--ignore-user-config` | 14 s | **Exit 0 and no answer** (see "Codex") |
+| Codex with the command below | 61 s, 19,477 tokens | A census of 25 of 25 lines, no wrong quote (checked by a script against `git grep`) |
+
+This proves that the commands run and that each model can quote. It does not measure a design or a build. The
+other traps and run times on this page come from the repository this page was copied from.
 
 Run the commands in Git Bash from the root of the checkout. The two scripts use the standard library only, so
 any Python 3 runs them (`tools/ci_local.py` and the Lua suite still need `/c/Python314/python`).
@@ -21,7 +33,7 @@ any Python 3 runs them (`tools/ci_local.py` and the Lua suite still need `/c/Pyt
 |---|---|---|
 | Gemini 4 Neon (Antigravity CLI, `agy`) | `python -B tools/gemini_review.py --cwd <checkout> --prompt-file <path relative to the checkout> --out <absolute file> [--model <name>]`; the default model is `gemini-4-neon-high` | By filter: `tools/agy_readonly.settings.json` denies the file, URL and MCP tools and the write commands it knows. The dispatcher then compares `git status` |
 | Kimi k3.1-pro | `kimi -p "<one line>" -m kimi-code/k3.1-pro --output-format stream-json` | Not proven: run it from a scratch folder that holds only a copied packet, never a checkout |
-| Codex gpt-6-astra | `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute file> "<one line>"` | The shell, yes: `-s read-only`. Plugins, no: see "Codex" below |
+| Codex gpt-6-astra | `codex exec --disable plugins --disable apps --disable computer_use --disable browser_use -c mcp_servers.node_repl.enabled=false -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute file> "<one line>" < /dev/null` | The shell, yes: `-s read-only`. The other flags switch off what that does not cover: see "Codex" below |
 
 The prompt is one line that names a packet file, by a path relative to the folder the model runs in. An
 absolute path can carry a user name. The packet holds the real instructions.
@@ -72,10 +84,16 @@ Pass the model and the reasoning effort on every call, or it takes both from the
 higher level than `high` scored no better in the benchmark. A census took 24 minutes. Give `-o` an
 absolute path.
 
-`-s read-only` is the sandbox of the shell commands. It does not cover the plugins and MCP servers in the
-user's own Codex config, and on the maintainer's machine that config holds browser and computer-use plugins
-(seen 2026-12-02). `codex exec --ignore-user-config` leaves that config out and keeps the sign-in, by its
-help text. Not tested here: try it on the first run, and add it to the command in both files if it works.
+`-s read-only` is the sandbox of the shell commands. It does not cover plugins and MCP servers, and on the
+maintainer's machine Codex has browser and computer-use plugins and a `node_repl` server. The four `--disable`
+flags and `-c mcp_servers.node_repl.enabled=false` switch them off for one run. To see what is still on, run
+`codex <the same flags> mcp list`; it costs nothing. On a machine without `node_repl`, leave that flag out.
+
+**Do not use `--ignore-user-config`.** The run with it ended with "blocked by policy" on the first file read,
+exit 0 and no answer, and a plugin's MCP server still tried to connect. The probable cause is that the flag
+also drops `[windows] sandbox` from the config (not tested alone).
+
+Codex reads stdin when it is open, so a background run gets `< /dev/null`.
 
 ## What the models do not know here
 

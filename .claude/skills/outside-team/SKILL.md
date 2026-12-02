@@ -118,14 +118,15 @@ and Codex produce before it is used.
    Git Bash from the root of the checkout: a session here starts in the parent folder, which has no
    `tools/`. Only the models this job needs:
    - Gemini: `python -B tools/gemini_review.py --cwd <checkout> --prompt-file .tmp/outside-team/<job>/gemini.prompt.md --out <checkout>/.tmp/outside-team/<job>/gemini.report.md`
-   - Codex: `codex exec -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute report path> "Read .tmp/outside-team/<job>/codex.prompt.md and do exactly what it says."`
+   - Codex: `codex exec --disable plugins --disable apps --disable computer_use --disable browser_use -c mcp_servers.node_repl.enabled=false -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute report path> "Read .tmp/outside-team/<job>/codex.prompt.md and do exactly what it says." < /dev/null`
    - Kimi: make a new empty folder outside every checkout, copy `kimi.prompt.md` into it as
      `PROMPT.md`, copy the files it needs with their relative paths, and run from there:
-     `kimi -p "Read PROMPT.md and do exactly what it says. Write nothing to disk." -m kimi-code/k3.1-pro --output-format stream-json > <absolute stream path>`,
+     `kimi -p "Read PROMPT.md and do exactly what it says. Write nothing to disk." -m kimi-code/k3.1-pro --output-format stream-json < /dev/null > <absolute stream path>`,
      then, from the checkout, `python -B tools/kimi_answer.py <absolute stream path> <absolute report path>`.
 
-   Do not poll. Until Gemini returns, write only under `.tmp/` or outside that checkout: the
-   dispatcher compares `git status` before and after, so your own new file ends the run with exit 4.
+   Do not poll. Exit 0 from Codex or Kimi does not mean an answer: open the report. Until Gemini returns,
+   write only under `.tmp/` or outside that checkout: the dispatcher compares `git status` before and
+   after, so your own new file ends the run with exit 4.
    Done when each model has a report with an answer, or its failure is reported.
 4. **Review.** For each report, list its load-bearing claims and check each against the code with
    Grep or Read: CONFIRMED, WRONG (with the line that disproves it) or UNVERIFIED. For a census, a small

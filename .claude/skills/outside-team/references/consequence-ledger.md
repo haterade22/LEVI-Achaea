@@ -52,7 +52,8 @@ elsewhere. "Trap" names the words to grep in `.claude/AGENTS.md`. Cite the line 
   refused? Each needs its own handler. Does the line wrap? Does another trigger use the same pattern? Is the
   event the exact one (`gmcp.Room.Info`, not `gmcp.Room`)? Trap: "outranks our bookkeeping", "prefix event".
 - **Timing and artefacts.** Is the number BASE, ANOTHER PLAYER or OURS? Our equilibrium is the base times
-  `ataxia_eqFactor` (`ataxia/misc_scripts/033_Artefacts.lua`). What does latency do to it?
+  `ataxia_eqFactor` (`ataxia/misc_scripts/033_Artefacts.lua`). No fight code called it on 2026-12-02, only the
+  `aconfig artefact` report, so a round does not apply it by itself. What does latency do to it?
 - **The user's screen.** GUI windows, prompt tags, echoes (`ataxiaEcho`, ASCII only) and the decision log
   (`ataxia/misc_scripts/034_Decision_Log.lua`): does each new choice and each refusal give a reason?
 - **Other players.** They get the change through SYSUPDATE with their own class, artefacts and settings.
