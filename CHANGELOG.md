@@ -2,6 +2,26 @@
 
 ---
 
+## 2026-12-03 - v4.7.571: The combo goals are complete early in a climb too
+
+**Why.** The first live boon screens with the combo goals (v4.7.565) were at ripples 7 to 9, with each combo at 1 of 3. The screen printed only
+`Combos started: Lightning Soul 1/3, Mirror Calm 1/3`. The maintainer asked for this list to see the boons still to get and what the final boon does,
+and that line has neither. Most recipes have three parts, so the rule "two lines from half of the parts on" hid them until one part was missing.
+
+**Now** the six combos nearest to their end are always printed in full, and also each one with half of its parts or more:
+
+```
+(MNEM): Combo goals -- the final boon, what you still need for it, and what it does:
+  1/3  Lightning Soul  rare  still to get: Argent Scales, Electric Mastery
+       Gain immunity to electric damage for 60 seconds at the start of each new ripple.
+  1/3  Mirror Calm  rare  still to get: Ashaxei's Mirror, Crystal Blue Protection
+       Gain a bubble of serenity for 10 seconds when you enter a ripple for the first time.
+```
+
+The others still share one line (`Also started: ...`). At ripple 40 of the maintainer's last climb (ten combos started) the screen is the same as before.
+
+**How.** `GOALS_FULL` in `M.echoComboGoals` (`mnemosyne/015_Boon_Combos.lua`). Tests: `test_combo_progress.lua`, with the boons of that live screen.
+
 ## 2026-12-03 - v4.7.570: `stocklog extras` names the duplicate items you do not need
 
 **Why.** The maintainer, about the December stockings: "We get a lot of duplicated stuff we already have and we need a system to identify the items that

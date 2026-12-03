@@ -292,11 +292,28 @@ describe("the combo goals: what to aim for", function()
     expect(ogre < at(out, "RECOMMEND")).toBeTrue()
   end)
 
-  it("early in a climb the offer screen names what is started, on one line", function()
-    reset({ "Ogre's Speed" })
-    local out = printed(function() M.offerSummary({ "Cavalry", "Restoration" }) end)
-    at(out, "Combos started: It All Ogre Now 1/3.")
-    expect(has(out, "Combo goals")).toBeFalse()
+  -- The user's live screen at ripple 9, 2026-12-03 (run 265, v4.7.567): it printed only "Combos started:
+  -- Lightning Soul 1/3, Mirror Calm 1/3", with no missing boon and no effect.
+  it("early in a climb the offer screen gives the missing boons and the effect too", function()
+    reset({ "Aspect of Kkractle", "Hot Springs", "Shattered Glass", "Forgeweaver", "Energetic", "Indomitable",
+            "Demagogue", "Death's Demise", "Bloodquell" }, 265)
+    local out = printed(function() M.offerSummary({ "Hyperfixate", "Corrupted Current", "Plasmatic", "Restoration" }) end)
+    at(out, "1/3  Lightning Soul  rare  still to get: Argent Scales, Electric Mastery")
+    at(out, "Gain immunity to electric damage for 60 seconds at the start of each new ripple.")
+    at(out, "1/3  Mirror Calm  rare  still to get: Ashaxei's Mirror, Crystal Blue Protection")
+    expect(has(out, "lso started")).toBeFalse()
+  end)
+
+  it("with more than six started, one with half of its parts is still printed in full", function()
+    -- Six chains at 2 of 3 fill the six places. Ivory Scales (4 of 6), Ancient Will (1 of 2) and Trainwreck
+    -- (1 of 4) come after them.
+    reset({ "Argent Scales", "Energetic", "Azure Scales", "Nightwalker", "Crimson Scales", "Flameheart",
+            "Aurum Scales", "Hyperfixate", "Ogre's Speed", "Ogre's Strike", "Hidden Gem", "Prodigy",
+            "Arcane Will", "Meathead" })
+    local out = printed(function() M.offerSummary({ "Cavalry" }) end)
+    at(out, "4/6  Ivory Scales")
+    at(out, "1/2  Ancient Will  rare  still to get: Earthen Will")
+    at(out, "Also started: Trainwreck 1/4.")
   end)
 
   it("with nothing started the offer screen says nothing, and the command says why", function()

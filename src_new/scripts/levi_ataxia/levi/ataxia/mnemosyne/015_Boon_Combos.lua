@@ -235,13 +235,16 @@ function M.comboGoals(held)
   return rows
 end
 
--- Print them. On an offer screen (`offered` is the set of names on it) the list stays short: the
--- chains with half of their parts or more get the full two lines, the others one shared line.
+-- Print them. On an offer screen (`offered` is the set of names on it) the nearest `GOALS_FULL` chains
+-- and each one with half of its parts or more get the full two lines, the others one shared line.
+-- v4.7.565 gave the two lines only from half on. Most recipes have three parts, so at ripple 9 the live
+-- screen said "Lightning Soul 1/3, Mirror Calm 1/3" and named neither a missing boon nor an effect.
 -- `mnem goals` passes no `offered` and prints every one in full. Returns how many it named.
+local GOALS_FULL = 6
 function M.echoComboGoals(held, offered)
   local full, brief = {}, {}
   for _, p in ipairs(M.comboGoals(held)) do
-    if not offered or (p.have * 2 >= p.need and not p.lockedBy) then
+    if not offered or (not p.lockedBy and (#full < GOALS_FULL or p.have * 2 >= p.need)) then
       full[#full + 1] = p
     elseif not p.lockedBy then
       brief[#brief + 1] = "<gold>" .. p.reward .. " <white>" .. p.have .. "/" .. p.need .. "<grey>"
@@ -270,7 +273,7 @@ function M.echoComboGoals(held, offered)
       or "(what it does is not known yet -- <cyan>mnem boonfill<grey> will ask)") .. "<reset>")
   end
   if #brief > 0 then
-    M.echo("<grey>" .. (#full > 0 and "Also started: " or "Combos started: ") .. table.concat(brief, ", ")
+    M.echo("<grey>Also started: " .. table.concat(brief, ", ")
       .. ". <cyan>mnem goals<grey> shows what they do.")
   end
   return #full + #brief
