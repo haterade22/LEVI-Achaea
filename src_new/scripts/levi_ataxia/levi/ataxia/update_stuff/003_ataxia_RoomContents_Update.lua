@@ -45,17 +45,19 @@ function ataxia_RoomContents_Update(event)
 	atempDenizens = atempDenizens or {}
 	waterGuards = waterGuards or {}
   if not gmcp.Char or not gmcp.Char.Items or not gmcp.Char.Items.List then return end
+  -- A list is the room's only when it says "room": a container answers as "rep<id>" (v4.7.570), and
+  -- that list must not replace the denizens here.
   -- Both flags describe the room we stand in, so only a room list starts them over (the loop below
   -- sets them again). This used to run on every item event while the last List was not the
   -- inventory's, so a denizen walking in cleared them with the wall or sigil still standing.
-  if event == "gmcp.Char.Items.List" and gmcp.Char.Items.List.location ~= "inv" then
+  if event == "gmcp.Char.Items.List" and gmcp.Char.Items.List.location == "room" then
     ataxia.lightwall = false
     ataxiaTemp.monolith = false
   end
 	ataxiaBasher_skipRoom = false
 
 	--For QL/Entering a room.
-	if event == "gmcp.Char.Items.List" and gmcp.Char.Items.List.location ~= "inv" then
+	if event == "gmcp.Char.Items.List" and gmcp.Char.Items.List.location == "room" then
 		-- The profaned-soul set (v4.7.338) belongs to the room we just left: ids never repeat, so
 		-- this is housekeeping, not correctness.
 		if ataxiaBasher_profanedForget then ataxiaBasher_profanedForget() end

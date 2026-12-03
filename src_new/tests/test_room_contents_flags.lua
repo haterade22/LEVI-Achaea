@@ -87,6 +87,15 @@ describe("ataxia.lightwall says whether a lightwall stands in our room", functio
     expect(ataxia.lightwall).toBeTrue()
   end)
 
+  it("a container's list leaves the wall and the denizens alone", function()
+    world()
+    roomList("a lightwall", "a rat")
+    list("rep409321", { "a dirk" })
+    expect(ataxia.lightwall).toBeTrue()
+    expect(ataxia.denizensHere[102]).toBe("a rat")
+    expect(ataxia.denizensHere[101] ~= "a dirk").toBeTrue()
+  end)
+
   it("an inventory list does not replay the last Add into this room", function()
     world()
     roomList("a rat")

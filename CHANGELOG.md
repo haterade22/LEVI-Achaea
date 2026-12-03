@@ -2,6 +2,22 @@
 
 ---
 
+## 2026-12-03 - v4.7.570: `stocklog extras` names the duplicate items you do not need
+
+**Why.** The maintainer, about the December stockings: "We get a lot of duplicated stuff we already have and we need a system to identify the items that
+don't stack (like artefacts, I dont need 3 lyres [...]) or highlight the extras and I will run the commands normally."
+
+- **`stocklog extras`** reads the inventory and the containers in it (GMCP) and lists each extra with its id, where it is, and the item to keep. It never
+  trades, gives or drops anything.
+- **An extra** is an item whose artefact power we hold at the same level or higher in another item (Mayan Bracelets beside Logosian Bracelets), or a second
+  Lasallian lyre. An item that the game's power list names as the holder of a power is never an extra.
+- **"You decide" items** are duplicates that nothing says stack or do not stack (a top hat, an Explorer's Tome). Mark one once with `stocklog keep <item>` or
+  `stocklog extra <item>`; `stocklog auto <item>` removes the mark. `stocklog reset` keeps the marks.
+- **After a stocking** the same report comes by itself, only about what the stockings gave, and only when there is a duplicate.
+- **Fixed: `raffle ticket` and `raffle tickets` were two rows.** The game writes "1 raffle tickets". Saved totals are added together.
+- **Fixed: a container's item list was read as the room's** (`update_stuff/003`, `showRoomItems`). It replaced the denizens here with the contents of the pack.
+- Not seen live yet: the answer to `Char.Items.Contents`. When a container does not answer, the report says so.
+
 ## 2026-12-03 - v4.7.569: The elemental surge is highlighted
 
 **Why.** The maintainer, with the two lines of a surge under Aspect of Kkractle: "This deserves a highlight also".

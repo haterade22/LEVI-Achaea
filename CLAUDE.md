@@ -241,6 +241,7 @@ Read the document of a system before you change that system. The left column kee
 | Our artefacts (`ataxiaArtefacts`) | `.claude/projects/artefacts/README.md`, `docs/my-artefacts.md` |
 | Gear Audit & BiS Analysis (`gearAudit`) | `.claude/projects/gear-audit/README.md` |
 | Item Catalog (`itemCatalog`) | `.claude/projects/item-catalog/README.md` |
+| December stockings and duplicate items (`stocklog`, `stocklog extras`) | `.claude/projects/stockings/README.md` |
 | GUI System (ataxiagui) | `.claude/projects/gui/README.md` |
 | Player Database (ataxiaNDB) | `.claude/projects/ndb/README.md` |
 | Setup Wizard (leviSetup) | `.claude/projects/setup-wizard/README.md` |

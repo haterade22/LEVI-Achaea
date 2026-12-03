@@ -1,0 +1,208 @@
+--- test_duplicate_items.lua -- `stocklog extras`: the duplicates we hold and do not need (v4.7.570)
+--
+-- User (2026-12-03): "identify the items that don't stack (like artefacts, I dont need 3 lyres".
+-- Names and the ids of the owned items are the user's own (the live catalog, the power list in
+-- kb/raw/live/artefact_power_list_owned_2026-11-13.txt); the ids of the copies are invented.
+-- The answers' shape: a List with location "inv", and "rep<id>" for a container (that location was
+-- seen live on a Char.Items.Add, 2026-12-03). The container List itself is not captured yet.
+
+local mock = require("mock_mudlet")
+local before = {}
+for k, v in pairs(_G) do before[k] = v end
+local realSave, realLoad = table.save, table.load
+
+local MISC = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/"
+local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/204_Stocklog.lua"
+local sent, out, echoes, timers, handler, killed
+
+local function world()
+  mock.reset()
+  sent, out, echoes, timers, killed = {}, {}, {}, {}, {}
+  ataxia = { settings = { artefacts = { powers = {
+    celerity = { id = 582367, name = "an Armband of Celerity" },
+    reserves = { id = 299421, name = "a pair of Logosian Bracelets", level = 3 },
+    class_switch_reduction = { id = 212547, name = "a stone of the lesser lorewarden", level = 3 },
+  } } } }
+  ataxiaTemp, ataxiaStockings, ataxiaDuplicates, itemCatalog = {}, nil, nil, nil
+  gmcp = { Char = { Items = {} } }
+  table.save = function() end
+  table.load = function() error("no file") end
+  ataxiaEcho = function(s) echoes[#echoes + 1] = s end
+  cecho = function(s) out[#out + 1] = s end
+  send = function(s) sent[#sent + 1] = s end
+  sendGMCP = function(s) sent[#sent + 1] = s end
+  tempTimer = function(t, f) timers[#timers + 1] = { t = t, f = f } return #timers end
+  killTimer = function(id) killed[id] = true end
+  registerAnonymousEventHandler = function(_, f) handler = f return 1 end
+  dofile("src_new/scripts/levi_ataxia/levi/levi_scripts/item_catalog/002_Item_Catalog_DB.lua")
+  dofile(MISC .. "035_Stockings.lua")
+  dofile(MISC .. "045_Duplicate_Items.lua")
+end
+
+local function it_(id, name, attrib) return { id = tostring(id), name = name, attrib = attrib } end
+local function answer(location, items)
+  gmcp.Char.Items.List = { location = location, items = items }
+  handler()
+end
+local function runTimers(t)
+  for i, x in ipairs(timers) do
+    if x.t == t and not killed[i] then killed[i] = true; x.f() end
+  end
+end
+local function ids(rows)
+  local t = {}
+  for _, r in ipairs(rows) do for _, i in ipairs(r.items) do t[#t + 1] = i.id end end
+  table.sort(t)
+  return table.concat(t, ",")
+end
+local function alias(a, b) matches = { "", a or "", b }; dofile(ALIAS) end
+local function screen() return table.concat(out) end
+
+local ok, err = pcall(function()
+
+describe("ataxiaDuplicates_find", function()
+  it("names two of three lyres, and keeps the one in use", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(138667, "a Lasallian lyre"), it_(700001, "a Lasallian lyre", "l"),
+      it_(700002, "a Lasallian lyre") })
+    expect(ids(r.extra)).toBe("138667,700002")
+    expect(r.extra[1].keep.id).toBe(700001)
+  end)
+
+  it("keeps the item that the game lists as the holder of the power", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(100, "an Armband of Celerity", "w"), it_(582367, "an Armband of Celerity") })
+    expect(ids(r.extra)).toBe("100")
+  end)
+
+  it("calls a lower level of a power we hold an extra, also a single one", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(299421, "a pair of Logosian Bracelets", "w"),
+      it_(100, "a pair of Mayan Bracelets") })
+    expect(ids(r.extra)).toBe("100")
+    expect(r.extra[1].keep.id).toBe(299421)
+  end)
+
+  it("takes the level of a holder from the game, not from its name", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(212547, "a stone of the lesser lorewarden"),
+      it_(100, "a stone of greater lorewarden"), it_(101, "a stone of lorewarden") })
+    expect(r.extra[1].keep.id).toBe(212547)
+    expect(ids(r.extra)).toBe("100,101")
+  end)
+
+  it("never takes a listed holder that is not here as the one we keep", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(100, "an Armband of Celerity") })
+    expect(#r.extra).toBe(0)
+  end)
+
+  it("never reports an item that holds another power", function()
+    world()
+    ataxia.settings.artefacts.powers.dash = { id = 100, name = "an Armband of Celerity" }
+    local r = ataxiaDuplicates_find({ it_(582367, "an Armband of Celerity"), it_(100, "an Armband of Celerity") })
+    expect(#r.extra).toBe(0)
+  end)
+
+  it("is silent on things we use more than one of, and on things we do not know", function()
+    world()
+    local items = {}
+    for i, n in ipairs({ "a scintillating gem of the Beach", "an earring of Sinope", "a glazed runic vial",
+      "a mayan crown", "a small clay chip", "a phial of shimmering permanent ink", "a linen shirt" }) do
+      items[#items + 1] = it_(i * 2, n)
+      items[#items + 1] = it_(i * 2 + 1, n)
+    end
+    local r = ataxiaDuplicates_find(items)
+    expect(#r.extra).toBe(0)
+    expect(#r.check).toBe(0)
+  end)
+
+  it("asks about a stocking item it does not know, and takes the player's word", function()
+    world()
+    ataxiaStockings.data.items["luxurious black top hat"] = 4
+    local hats = { it_(1, "a luxurious black top hat"), it_(2, "a luxurious black top hat") }
+    expect(ids(ataxiaDuplicates_find(hats).check)).toBe("2")
+    alias("extra", "a luxurious black top hat")
+    expect(ids(ataxiaDuplicates_find(hats).extra)).toBe("2")
+    alias("reset")                       -- the totals go, the marks stay
+    expect(ids(ataxiaDuplicates_find(hats).extra)).toBe("2")
+    alias("keep", "luxurious black top hat")
+    local r = ataxiaDuplicates_find(hats)
+    expect(#r.extra + #r.check).toBe(0)
+    alias("auto", "luxurious black top hat")
+    expect(ataxiaStockings.data.marks["luxurious black top hat"]).toBeNil()
+  end)
+end)
+
+describe("stocklog extras", function()
+  it("reads the inventory and each container, and prints the ids", function()
+    world()
+    alias("extras")
+    expect(sent[1]).toBe("Char.Items.Inv")
+    answer("inv", { it_(138667, "a Lasallian lyre"), it_(409321, "a wyrmskin pack", "c") })
+    expect(sent[3]).toBe("Char.Items.Contents 409321")
+    answer("room", { it_(9, "a Lasallian lyre") })      -- not ours
+    expect(screen()).toBe("")
+    answer("rep409321", { it_(700002, "a Lasallian lyre") })
+    expect(screen():find("700002", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("keep 138667", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("in a wyrmskin pack", 1, true) ~= nil).toBeTrue()
+    expect(ataxiaTemp.dupScan).toBeNil()
+  end)
+
+  it("says so when a container, or the game, does not answer", function()
+    world()
+    alias("extras")
+    answer("inv", { it_(409321, "a wyrmskin pack", "c") })
+    runTimers(5)
+    expect(screen():find("1 containers did not answer", 1, true) ~= nil).toBeTrue()
+    world()
+    alias("extras")
+    runTimers(5)
+    expect(echoes[1]:find("did not send the inventory", 1, true) ~= nil).toBeTrue()
+  end)
+end)
+
+describe("after a stocking", function()
+  it("reports only what the stocking gave, once for a row of openings", function()
+    world()
+    ataxiaStockings_record("logosmas", "a Lasallian lyre, a mayan crown, and 1 raffle tickets")
+    ataxiaStockings_record("logosmas", "a raffle ticket, and an Armband of Celerity")
+    expect(ataxiaStockings.data.items["raffle ticket"]).toBe(2)
+    expect(#sent).toBe(0)
+    runTimers(3)
+    expect(#sent).toBe(2)                -- one request, and the newline that makes the game answer
+    answer("inv", { it_(138667, "a Lasallian lyre"), it_(2, "a Lasallian lyre"), it_(582367, "an Armband of Celerity"),
+      it_(3, "an Armband of Celerity"), it_(299421, "a pair of Logosian Bracelets"), it_(4, "a pair of Mayan Bracelets") })
+    expect(screen():find("Lasallian lyre", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("Celerity", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("Mayan", 1, true)).toBeNil()
+  end)
+
+  it("asks nothing for tickets and gems", function()
+    world()
+    ataxiaStockings_record("logosmas", "25 raffle tickets, a scintillating gem of the Beach")
+    expect(#timers).toBe(0)
+  end)
+end)
+
+describe("the rows that '1 raffle tickets' split", function()
+  it("are added together", function()
+    world()
+    local t = { ["raffle ticket"] = 300, ["raffle tickets"] = 7, ["pair of Mayan Bracelets"] = 3 }
+    ataxiaStockings_fold(t)
+    expect(t["raffle ticket"]).toBe(307)
+    expect(t["raffle tickets"]).toBeNil()
+    expect(t["pair of Mayan Bracelets"]).toBe(3)
+  end)
+end)
+
+end)
+
+mock.reset()
+table.save, table.load = realSave, realLoad
+for k in pairs(_G) do
+  if before[k] == nil then _G[k] = nil end
+end
+for k, v in pairs(before) do _G[k] = v end
+if not ok then error(err) end

@@ -29,6 +29,7 @@ end
 
 --new Items list on moving rooms
 function zgui.updateroomitems()
+  if gmcp.Char.Items.List.location ~= "room" then return end   -- an inventory or a container
   zgui.roomGetItemList = {}
   zgui.roomItemList = {}
   zgui.roomDenizenList = {}

@@ -59,15 +59,29 @@ end
 
 if not S.data then ataxiaStockings_load() end
 
+-- The game also writes "1 raffle tickets". Until v4.7.570 that made a second row, "raffle tickets",
+-- beside "raffle ticket". Add such a row to its singular.
+function ataxiaStockings_fold(items)
+  for _, k in ipairs((function() local ks = {} for k in pairs(items) do ks[#ks + 1] = k end return ks end)()) do
+    local one = k:match("^(.*[^s])s$")
+    if one and items[one] then
+      items[one] = items[one] + items[k]
+      items[k] = nil
+    end
+  end
+end
+ataxiaStockings_fold(S.data.items)
+
 -- "25 raffle tickets" -> 25, "raffle ticket"; "an Anklet of Dashing" -> 1, "Anklet of Dashing".
--- A count above one drops a final "s" so the singular and plural of one item add up together.
+-- A count in digits drops a final "s" (also "1 raffle tickets", which the game sends), so the
+-- singular and plural of one item add up together.
 function ataxiaStockings_parseItem(text)
   text = text:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^and ", "")
   if text == "" then return nil end
   local n, rest = text:match("^(%d+) (.+)$")
   if n then
     n = tonumber(n)
-    if n > 1 and rest:sub(-1) == "s" and rest:sub(-2) ~= "ss" then rest = rest:sub(1, -2) end
+    if rest:sub(-1) == "s" and rest:sub(-2) ~= "ss" then rest = rest:sub(1, -2) end
     return n, rest
   end
   rest = text:gsub("^an? ", ""):gsub("^the ", "")
@@ -93,6 +107,7 @@ function ataxiaStockings_record(kind, body)
   local count = 0
   for _, n in pairs(got) do count = count + n end
   ataxiaEcho(string.format("Stocking #%d logged: %d items. STOCKLOG shows the totals.", S.data.opened, count))
+  if ataxiaDuplicates_afterStocking then ataxiaDuplicates_afterStocking(got) end   -- misc_scripts/045
 end
 
 -- Trigger 807: "You have been awarded with the <part> for <talisman> talisman piece!"
@@ -159,7 +174,9 @@ end
 -- Alias 204: `stocklog`, `stocklog last`, `stocklog reset` (not `stockings`, a game command).
 function ataxiaStockings_show(arg)
   if arg == "reset" then
+    local marks = S.data.marks   -- the player's keep/extra marks (045) are not totals
     S.data = blank()
+    S.data.marks = marks
     ataxiaStockings_save()
     ataxiaEcho("Stocking totals cleared.")
     return
