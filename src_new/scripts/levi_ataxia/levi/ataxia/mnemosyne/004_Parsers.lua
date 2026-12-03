@@ -1598,7 +1598,7 @@ end
 -- Clear them all. Boons are per-RUN, so this belongs with the other run-end resets.
 function M.clearBoonFlags()
   for _, flag in pairs(M.BOON_FLAGS) do _G[flag] = false end
-  if ataxiaTemp then ataxiaTemp.elementalSurgeRefusedAt = nil end -- the Kkractle surge refusal belongs to the run
+  if ataxiaTemp then ataxiaTemp.elementalSurgeRefusedAt, ataxiaTemp.ashbeastSummon = nil, nil end -- the Kkractle surge refusal belongs to the run
 end
 
 -- ---------------------------------------------------------------------------

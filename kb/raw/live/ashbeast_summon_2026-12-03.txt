@@ -1,0 +1,25 @@
+Source: the user's own client (Leviticus, Magi), pasted 2026-12-03, Aspect of Kkractle boon held. First the surge is refused, then the user summons the ashbeast by hand and the surge works. Verbatim ("(LEVI)" rows are our own echoes).
+
+I'm sorry, I don't know what "elemental" does.
+(LEVI): Elemental surge refused: no ashbeast here. Surge is off until an ashbeast is seen or the next run.
+10:55:18:275 [8437] [100] |(580203|100%)|[] Target: Burns 0 
+
+You channel Fire, a stifling heat filling your surroundings with calescent burning as you become both here and yet elsewhere. To summon Fire, you must claim it with might. With grasped hands do you reach, claw, and take hold of a fiery heart ablaze beneath impossible chained armour. Aldar armour. A roar of rage and fire and fury, as with both hands you wrestle free the spark of the Ashbeast and render it unto the corporeal.
+Equilibrium used: 3.12s.
+10:55:45:349 [9004] [95] |(338335)|[] Target: Burns 0 
+(((((((((((((((((((( EQUILIBRIUM:2.959 ))))))))))))))))))))
+10:55:49:335 [9093] [100] |(338335)|[] Target: Burns 0 
+The Great Square. (indoors)
+Clad in long robes of white, blue, and silver, a tall acolyte of Life is here.
+You see exits leading southwest, west, and northwest.
+10:55:49:432 [9093] [100] |(338335)|[] 
+(LEVI): Now targeting: 338024
+(LEVI): [V3] States reset
+(LEVI): [V3] States reset
+(LEVI): [V3] States resetTarget: Burns 0 
+A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe.
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of Elemental Fire.
+The coalescence of power suffusing you empowers your blow.
+Damage dealt: 4978 (fire).
+Damage dealt: 200 (poison).
+Equilibrium used: 2.81s.

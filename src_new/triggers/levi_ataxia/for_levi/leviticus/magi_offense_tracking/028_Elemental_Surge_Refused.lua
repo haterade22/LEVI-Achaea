@@ -39,11 +39,11 @@ patterns:
 -- ELEMENTAL SURGE refused (user, 2026-11-28, kb/raw/live/elemental_surge_refused_2026-11-28.txt): with the
 -- Aspect of Kkractle boon but no ashbeast summoned the game answers "I'm sorry, I don't know what
 -- "elemental" does." -- the ability does not exist for us without the beast. Stamp it (session state) so
--- ataxiaBasher_magiBashing skips the Kkractle rung and the round falls through. NOT gagged on purpose.
--- Ends: a run start/end (M.clearBoonFlags), a reload (ataxiaTemp), an ashbeast seen in the room.
+-- ataxiaBasher_magiBashing summons the ashbeast in place of the surge (ataxiaBasher_magiSummonAshbeast).
+-- NOT gagged on purpose. Ends: the summon line (trigger 037), a run start/end (M.clearBoonFlags), a reload (ataxiaTemp), an ashbeast seen in the room.
 ataxiaTemp = ataxiaTemp or {}
 local first = not ataxiaTemp.elementalSurgeRefusedAt
 ataxiaTemp.elementalSurgeRefusedAt = getEpoch()
-if first then
-  ataxiaEcho("Elemental surge refused: no ashbeast here. Surge is off until an ashbeast is seen or the next run.")
+if first and magiKkractle then
+  ataxiaEcho("Elemental surge refused: no ashbeast. Summoning it.")
 end

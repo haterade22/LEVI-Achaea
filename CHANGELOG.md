@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-03 - v4.7.567: The Magi summons the ashbeast in a wade with Aspect of Kkractle
+
+**Why.** The maintainer, after "Elemental surge refused: no ashbeast here": "We need to elemental summon ashbeast [...] For wades with the boon". The
+boon makes `elemental surge` hit every denizen in the room, but only with a summoned ashbeast. Without one the basher switched the surge off for the run.
+
+- **The round summons it.** When the game refuses the surge, the next round is `elemental summon ashbeast` in the surge's place: below the 30 s boon
+  abilities and the kite, above stormhammer. Only in the tower and only with the boon (`ataxiaBasher_magiSummonAshbeast`).
+- **The game's line ends it.** "You channel Fire, a stifling heat filling your surroundings..." (new trigger `magi_offense_tracking/037`) puts the surge
+  back. An ashbeast in the room list still does too, but the surge worked in a room whose description showed none.
+- **It cannot hold the attacks.** 8 s of tries with no such line = normal attacks for 120 s, then a new try, with one message that names `TREATY LIST`.
+- Our times: the summon 3.12 s of equilibrium, the surge 2.81 s (`kb/raw/live/ashbeast_summon_2026-12-03.txt`).
+- Not seen live yet. Not captured: the answer to a summon with no treaty, and to a surge with only another elemental summoned.
+
 ## 2026-12-03 - v4.7.566: Every wade and every death is recorded and analysed, and the advice comes back into the game (`wadelog`)
 
 **Why.** The maintainer: "I want a system to track our wades, our race, stats, class and tracks the boons selected, tracks how many levels we got
