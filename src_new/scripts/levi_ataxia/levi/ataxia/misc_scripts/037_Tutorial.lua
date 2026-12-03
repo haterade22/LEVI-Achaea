@@ -287,7 +287,7 @@ function ataxiaTutorial.menu()
   local p = ataxiaTutorial.progress()
   cecho("\n")
   bar()
-  cecho("\n  " .. HL .. "The Leviticus Code: tutorial  " .. W .. p.read .. "/" .. p.total .. " lessons read"
+  cecho("\n  " .. HL .. "The Book of Leviticus: tutorial  " .. W .. p.read .. "/" .. p.total .. " lessons read"
     .. (p.changed > 0 and (Y .. "  " .. p.changed .. " changed since you read it") or ""))
   bar()
   for _, c in ipairs(ataxiaTutorial.chapters) do

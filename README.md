@@ -1,8 +1,8 @@
-# The Leviticus Code
+# The Book of Leviticus
 
 A comprehensive [Mudlet](https://www.mudlet.org/) automation and combat system for [Achaea](https://www.achaea.com/), an Iron Realms Entertainment MUD. Its short name is **LEVI**: its messages in the game start with `(LEVI):`.
 
-> **New name.** The system is called The Leviticus Code since v4.7.577. The package file keeps its old name, `Levi_Ataxia.mpackage`, so an installed copy updates as before. See [Credits](#credits) for the names of the commands.
+> **New name.** The system is called The Book of Leviticus since v4.7.578. The package file keeps its old name, `Levi_Ataxia.mpackage`, so an installed copy updates as before. See [Credits](#credits) for the names of the commands.
 
 The repo also holds an **[Achaea knowledge base](#achaea-knowledge-base)** (`kb/`): the game's own data on all 203 afflictions, every class's 1,929 abilities, curing, defences and mechanics, cross-checked against the code.
 
@@ -30,7 +30,7 @@ Once installed, the system checks for updates on login. When a new version is av
 
 ## Credits
 
-**The Leviticus Code** is the work of **Leviticus**: the probability tracker for afflictions, the Mnemosyne map, explorer and boon advisor, the hunting system in its present form, the fight and decision logs, the gear audit, the tutorial, the Achaea knowledge base in `kb/`, and the work on the class offences.
+**The Book of Leviticus** is the work of **Leviticus**: the probability tracker for afflictions, the Mnemosyne map, explorer and boon advisor, the hunting system in its present form, the fight and decision logs, the gear audit, the tutorial, the Achaea knowledge base in `kb/`, and the work on the class offences.
 
 It stands on earlier works:
 
@@ -729,7 +729,7 @@ The system includes a built-in auto-updater. On every login, it checks for new v
 
 | Scenario | What happens |
 |----------|-------------|
-| **Up to date** | Shows "The Leviticus Code vX.Y is up to date" |
+| **Up to date** | Shows "The Book of Leviticus vX.Y is up to date" |
 | **New version available** | Shows notification with the new version number |
 | **To update** | Type `sysupdate` in-game |
 

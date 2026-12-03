@@ -1,6 +1,7 @@
-# The Leviticus Code: the rename, in stages
+# The rename to The Book of Leviticus, in stages
 
-**The decision (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. Its name is **The Leviticus Code**. The short
+**The decision (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. Its name is **The Book of Leviticus**
+(the same day's first choice, The Leviticus Code, is in v4.7.577 only). The short
 name is **LEVI**, and the message prefix `(LEVI):` was there already. The reason: the system is the maintainer's own work now, and the
 old name gave the credit to somebody else. The README keeps a credit for the system that this one started from, and for the GUI.
 
@@ -10,7 +11,7 @@ item names its folder path. So this is done in stages. Each stage is its own rel
 
 | Stage | What | State |
 |---|---|---|
-| 1 | What a player sees and types, and the documents for players | v4.7.577 |
+| 1 | What a player sees and types, and the documents for players | v4.7.577; the final name v4.7.578 |
 | 2 | The package file and the Mudlet folder `Levi_Ataxia` | open |
 | 3 | The names inside the code | open, last |
 
@@ -30,7 +31,7 @@ the old name. New code uses the names that are there.
 
 ## Stage 2: the package file
 
-The new name of the package is `Leviticus_Code`.
+The new name of the package is `Book_of_Leviticus`.
 
 **Why it is not a search and replace:**
 
@@ -46,7 +47,7 @@ The new name of the package is `Leviticus_Code`.
 1. **A release that knows both names** (still called `Levi_Ataxia`): the two handlers accept both, the swap removes whichever is installed, and the updater
    reads its asset name from one constant. Nothing else changes. A copy older than this release cannot do step 2 cleanly, so this release must be out for
    some weeks.
-2. **The release with the new name.** `build.yml` publishes the same content as both assets, `Leviticus_Code.mpackage` and `Levi_Ataxia.mpackage`. Mudlet takes the
+2. **The release with the new name.** `build.yml` publishes the same content as both assets, `Book_of_Leviticus.mpackage` and `Levi_Ataxia.mpackage`. Mudlet takes the
    name of a package from its `config.lua`, not from the file name (check this first), so a very old copy that downloads the old asset also gets the new package.
    At its first load the new package removes `Levi_Ataxia` when that is installed.
 3. **The old asset stays** in each release until we know that nobody needs it.

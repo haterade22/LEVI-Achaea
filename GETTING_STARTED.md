@@ -1,4 +1,4 @@
-# Getting Started with The Leviticus Code
+# Getting Started with The Book of Leviticus
 
 ## Quick Start
 

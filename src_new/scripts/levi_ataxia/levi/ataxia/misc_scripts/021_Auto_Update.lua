@@ -28,7 +28,7 @@ end
 
 function ataxia.updater.doUpdate()
   ataxia.updater.packageFile = getMudletHomeDir() .. "/Levi_update.mpackage"
-  ataxia_Echo("Downloading the latest version of The Leviticus Code...")
+  ataxia_Echo("Downloading the latest version of The Book of Leviticus...")
   ataxia_Echo("The update replaces every edit inside Levi_Ataxia. Your own folders stay. A backup is saved first.")
   downloadFile(ataxia.updater.packageFile, UPDATE_URL)
 end
@@ -81,12 +81,12 @@ function ataxia.updater.onDownloadDone(_, filename)
       os.remove(filename)
       ataxia.updater.latestKnown = latest
       if latest ~= ataxiaVersion then
-        cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <orange>The Leviticus Code v" .. ataxiaVersion .. " loaded.\n")
+        cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <orange>The Book of Leviticus v" .. ataxiaVersion .. " loaded.\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>New version available: " .. latest .. "\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Type SYSUPDATE to update.\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>It replaces edits inside Levi_Ataxia. Keep your own items in your own folder.\n\n")
       else
-        cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <green>The Leviticus Code v" .. ataxiaVersion .. " is up to date.\n\n")
+        cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <green>The Book of Leviticus v" .. ataxiaVersion .. " is up to date.\n\n")
       end
     end
   elseif filename == ataxia.updater.packageFile then

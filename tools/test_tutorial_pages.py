@@ -104,9 +104,9 @@ class OldName(unittest.TestCase):
     def test_a_text_with_the_old_name_is_a_finding_and_this_tree_has_none(self):
         self.assertEqual(tp.old_names(), [])
         bad = {"a.lua": 'local x = 1\necho("Type ataxia setup now")', "b.lua": "header('The Ataxia Wizard')", "c.lua": "echo([[ataxiabars]])",
-               "README.md": "# The Leviticus Code\nType `ataxiadmg`\n"}
+               "README.md": "# The Book of Leviticus\nType `ataxiadmg`\n", "d.lua": 'echo("The Leviticus Code v1")'}
         found = tp.old_names(bad)
-        self.assertEqual([f.split(": ")[0] for f in found], ["README.md:2", "a.lua:2", "b.lua:1", "c.lua:1"])
+        self.assertEqual([f.split(": ")[0] for f in found], ["README.md:2", "a.lua:2", "b.lua:1", "c.lua:1", "d.lua:1"])
 
     def test_the_old_command_still_reaches_the_same_alias(self):
         # Players have the old commands in their own aliases and keys.

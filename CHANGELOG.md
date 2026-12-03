@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-12-03 - v4.7.578: the final name is The Book of Leviticus
+
+**What.** The system is called **The Book of Leviticus**. v4.7.577 said The Leviticus Code. The short name LEVI, the prefix `(LEVI):` and the commands
+(`levi setup`, `levi tutorial`, `levibars`, `levichat`, `levidmg`) are the same.
+
+**Why.** The maintainer: "Actually I think the Name should be The Book of Leviticus."
+
+**Where.** The texts in the game, the tutorial page, the README, `GETTING_STARTED.md`, the package title and the release title. The plan of the rename is now
+`docs/plans/system-rename.md`. The gate (`tools/tutorial_pages.py --check`) also fails on the name from v4.7.577.
+
 ## 2026-12-03 - v4.7.577: the system is called The Leviticus Code
 
 **What.** The system has its own name: **The Leviticus Code**, short **LEVI**. This is stage 1 of the rename: what a player sees and types.

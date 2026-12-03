@@ -1,8 +1,8 @@
-# The Leviticus Code (LEVI-Achaea) - AI Assistant Guide
+# The Book of Leviticus (LEVI-Achaea) - AI Assistant Guide
 
 ## Project Overview
 
-This repository contains **The Leviticus Code** (short: LEVI), a Mudlet package: a comprehensive combat and automation system for Achaea (an Iron Realms Entertainment MUD). The system is built in Lua for the Mudlet client and handles complex combat mechanics including affliction tracking, intelligent curing, combat offense, and defensive automation.
+This repository contains **The Book of Leviticus** (short: LEVI), a Mudlet package: a comprehensive combat and automation system for Achaea (an Iron Realms Entertainment MUD). The system is built in Lua for the Mudlet client and handles complex combat mechanics including affliction tracking, intelligent curing, combat offense, and defensive automation.
 
 **Current Systems**:
 - **Mudlet Mapper (mmp)** - Advanced pathfinding and navigation
@@ -12,7 +12,7 @@ This repository contains **The Leviticus Code** (short: LEVI), a Mudlet package:
 
 **Reference System**: Orion (community combat system)
 
-**The name (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. A text for players says The Leviticus Code or LEVI, and `levi setup`, `levibars` and so on (`tools/tutorial_pages.py --check`). The package file `Levi_Ataxia` and the `ataxia*` Lua names stay until their own stage: `docs/plans/leviticus-code.md`. Do not rename them in other work.
+**The name (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. A text for players says The Book of Leviticus or LEVI, and `levi setup`, `levibars` and so on (`tools/tutorial_pages.py --check`). The package file `Levi_Ataxia` and the `ataxia*` Lua names stay until their own stage: `docs/plans/system-rename.md`. Do not rename them in other work.
 
 ---
 
@@ -246,7 +246,7 @@ Read the document of a system before you change that system. The left column kee
 | December stockings and duplicate items (`stocklog`, `stocklog extras`) | `.claude/projects/stockings/README.md` |
 | GUI System (ataxiagui) | `.claude/projects/gui/README.md` |
 | Player Database (ataxiaNDB) | `.claude/projects/ndb/README.md` |
-| The name of the system and its rename in stages | `docs/plans/leviticus-code.md` |
+| The name of the system and its rename in stages | `docs/plans/system-rename.md` |
 | Setup Wizard (leviSetup) | `.claude/projects/setup-wizard/README.md` |
 | The tutorial (`atut`), and what is the maintainer's own item and what every player gets | `.claude/projects/tutorial/README.md`. A release that adds or renames a player's command also changes its lesson; then run `tools/tutorial_pages.py` |
 | Mudlet Mapper (mmp) | `.claude/projects/mapper/README.md` (a separate package; never ship mapper items in Levi_Ataxia) |

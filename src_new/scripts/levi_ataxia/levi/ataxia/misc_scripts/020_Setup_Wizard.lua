@@ -90,7 +90,7 @@ end
 -- MAIN MENU
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.showMenu()
-  header("The Leviticus Code: Setup Wizard")
+  header("The Book of Leviticus: Setup Wizard")
   cecho("\n  " .. V .. "New here? " .. HL .. "levi tutorial" .. V .. " teaches the package one short lesson at a time:")
   cecho("\n  " .. V .. "setup, hunting, the Mnemosyne, duels and group fights.\n")
   cecho("\n  " .. V .. "Configure your system with these commands:\n")
@@ -1018,7 +1018,7 @@ function leviSetup.setupInstall(rest)
 
   header("First-Time Installation")
 
-  cecho("\n  " .. V .. "The Leviticus Code has three parts that each need a one-time install.")
+  cecho("\n  " .. V .. "The Book of Leviticus has three parts that each need a one-time install.")
   cecho("\n  " .. V .. "Run these commands " .. W .. "after connecting to Achaea" .. V .. ":\n")
 
   cecho("\n  " .. HL .. "Step 1: " .. W .. "Core Combat System")
@@ -1303,7 +1303,7 @@ end
 -- STATUS (overview of all settings)
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.showStatus()
-  header("The Leviticus Code: Status")
+  header("The Book of Leviticus: Status")
 
   -- Class
   local detected = (gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class) or nil

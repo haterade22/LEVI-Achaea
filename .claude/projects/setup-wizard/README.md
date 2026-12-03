@@ -7,7 +7,7 @@ In-game configuration wizard accessed via `levi setup`.
 
 **Key File**: `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/020_Setup_Wizard.lua`
 
-**Namespace**: `leviSetup` — all functions under this table, dispatched via `leviSetup.dispatch(cmd, rest)`. The alias takes `levi setup` and `ataxia setup` (the name before v4.7.577, `docs/plans/leviticus-code.md`); the texts print `levi setup` only, and `tools/tutorial_pages.py --check` fails on the old one.
+**Namespace**: `leviSetup` — all functions under this table, dispatched via `leviSetup.dispatch(cmd, rest)`. The alias takes `levi setup` and `ataxia setup` (the name before v4.7.577, `docs/plans/system-rename.md`); the texts print `levi setup` only, and `tools/tutorial_pages.py --check` fails on the old one.
 
 **Commands**:
 | Command | Purpose |
