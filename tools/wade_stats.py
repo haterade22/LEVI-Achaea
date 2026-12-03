@@ -46,7 +46,7 @@ def load(path):
     db = sqlite3.connect("file:%s?mode=ro" % path.replace("\\", "/"), uri=True)
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
-        "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "library", "visits")}
+        "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
     db.close()
     return out
 
@@ -297,6 +297,41 @@ def parries(data):
     return sorted(out.values(), key=lambda r: -r["ripples"])
 
 
+DEEP = 30              # most wades end past this ripple
+
+
+def stops(text):
+    """The afflictions that a boon makes us immune to, by its text: the same reading as M._immunitiesFrom in the client (004_Parsers)."""
+    m = re.search(r"immune to (?:the )?(?:effects of )?([^.;]+)", (text or "").lower())
+    parts = re.split(r",| and ", re.sub(r" afflictions?\b.*", "", m[1])) if m else []
+    return [p.strip() for p in parts if re.fullmatch(r"[a-z]+", p.strip()) and p.strip() != "mental"]      # "mental afflictions" is no name
+
+
+def afflictions(data):
+    """How often does the tower give us each affliction, and which boons stop it? Landed and stopped by an immunity both count as "came"."""
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"] if r["hidden"] is not None}
+    out, boons = {}, collections.defaultdict(list)
+    for b in data["library"]:
+        for aff in stops(b["description"]):
+            boons[aff].append(b["boon"])
+    for aff in boons:
+        out[aff] = {"aff": aff, "ripples": 0, "deep": 0, "landed": 0, "stopped": 0, "sec": 0.0, "boons": sorted(boons[aff])}
+    for x in data["affs"]:
+        if (x["wade"], x["ripple"]) in rip:
+            a = out.setdefault(x["aff"], {"aff": x["aff"], "ripples": 0, "deep": 0, "landed": 0, "stopped": 0, "sec": 0.0, "boons": []})
+            came = x["landed"] + x["stopped"] > 0          # one that was there at GO! and stayed did not come in this ripple
+            a["ripples"] += came
+            a["deep"] += came and x["ripple"] > DEEP
+            for k in ("landed", "stopped", "sec"):
+                a[k] += x[k]
+    n, deep = len(rip), sum(k[1] > DEEP for k in rip)
+    for a in out.values():
+        a["share"] = a["ripples"] / n if n else 0.0
+        a["rate"] = max(a["share"], a["deep"] / deep if deep >= 10 else 0.0)      # it must matter where wades end
+    return {"n": n, "deep": deep, "sec": sum(r["sec"] or 0 for r in rip.values()), "hidden": sum(r["hidden"] for r in rip.values()),
+            "rows": sorted(out.values(), key=lambda a: (-a["rate"], -a["landed"] - a["stopped"], a["aff"]))}
+
+
 def rates(cells, bad):
     """For each key: ripples faced, and how many of them were `bad`."""
     return [{"key": k, "faced": len(c), "bad": len(c & bad)} for k, c in cells.items()]
@@ -387,5 +422,5 @@ def analyse(path):
     dmg, kinds = damage(data)
     rows, cells = faced_rows(data), boon_cells(data)
     return {"data": data, "classes": classes, "fit": fit, "economy": economy(data["visits"]), "risk": risk,
-            "spikes": spikes(risk), "boons": boon_table(data, rows, cells), "boon_kinds": kind_table(data, rows, cells), "parries": parries(data), "fights": fights(data), "killers": killers(data),
+            "spikes": spikes(risk), "boons": boon_table(data, rows, cells), "boon_kinds": kind_table(data, rows, cells), "parries": parries(data), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "speed": speed(data)}

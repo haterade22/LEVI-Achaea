@@ -294,7 +294,7 @@ class Analysis(unittest.TestCase):
         self.assertTrue(1.1 < k["rr"] < 1.6, k["rr"])
         self.assertIn('Boons of the kind "immunity to an affliction" go with more wade ends', [x["head"] for x in report.advice(a)])
         line = report.insights(a, [], [], 1)["boons"]["Im7"]
-        self.assertRegex(line, "% MORE wades end")
+        self.assertRegex(line, r'^they end \d+% MORE often for each "immunity to an affliction" boon that you hold$')
 
     def test_the_killer_and_the_refused_escape(self):
         self.assertEqual((self.a["killers"][0]["killer"], self.a["killers"][0]["n"]), ("a wyrm", 120))
@@ -306,7 +306,7 @@ class Analysis(unittest.TestCase):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
         self.assertEqual(set(out), {"made", "head", "top", "boons", "waves"})
         self.assertEqual(out["waves"], {"Wyrms!": "this wave killed you 120 times in 120 meetings"})
-        self.assertIn("MORE wades end", out["boons"]["Bad"])
+        self.assertRegex(out["boons"]["Bad"], r"^they end \d+% MORE often while you hold it \(held in \d+ wades\)$")
         self.assertNotIn("Late", out["boons"])
         text = json.dumps(out)
         self.assertNotIn("<", text)
@@ -346,6 +346,59 @@ class Analysis(unittest.TestCase):
         self.assertNotIn(stats.PARRY_BOON, report.insights(a, [], [], 1)["boons"], "two ripples say nothing")
         a["parries"][0]["ripples"] = 30
         self.assertEqual(report.insights(a, [], [], 1)["boons"][stats.PARRY_BOON], "in 31 ripples 2 of 22 hits were parried, and 4 more were aimed at a limb")
+
+    def test_how_often_an_affliction_comes(self):
+        rows = [status(1, 1), rip(9, 1, aff={"asthma": [9, 0, 50]})]                       # older client: no `hid`, so it says nothing about the others
+        for n in range(2, 42):
+            aff = {"clumsiness": [0, 0, 100]}                                              # a boon's own, all the time: it never "came"
+            if n in (5, 35, 36):
+                aff.update(confusion=[2, 0, 10], haemophilia=[0, 3, 0])
+            if n > 30 and n % 2:
+                aff["paralysis"] = [1, 1, 5]
+            rows += [status(n * 100, n), rip(n * 100 + 50, n, aff=aff, hid=n == 36)]
+        rows += [rip(5000, 41, aff={"paralysis": [4, 0, 1]}, hid=2)]                       # the same ripple after a restart
+        with tempfile.TemporaryDirectory() as d:
+            path = make_db(d, rows)
+            con = sqlite3.connect(path)
+            con.executemany("insert into library values(?,?,?,?)", [("Hyperfixate", "common", "Utility", "You are immune to the confusion affliction."),
+                                                                    ("Lithe", "", "", "You are immune to the paralysis affliction."), ("Alacritous", "", "", "You are immune to the aeon affliction.")])
+            con.execute("delete from library where boon like 'Im%'")
+            con.commit()
+            con.close()
+            a = stats.analyse(path)
+        f = a["affs"]
+        self.assertEqual((f["n"], f["deep"], f["hidden"], f["sec"]), (40, 11, 3, 4100))
+        row = {x["aff"]: x for x in f["rows"]}
+        self.assertNotIn("asthma", row)
+        self.assertEqual(row["paralysis"], {"aff": "paralysis", "ripples": 6, "deep": 6, "landed": 10, "stopped": 6, "sec": 31, "boons": ["Lithe"],
+                                            "share": 0.15, "rate": 6 / 11})
+        self.assertEqual([(row[k]["ripples"], row[k]["landed"], row[k]["stopped"]) for k in ("confusion", "haemophilia", "clumsiness", "aeon")],
+                         [(3, 6, 0), (3, 0, 9), (0, 0, 0), (0, 0, 0)])
+        self.assertEqual(f["rows"][0]["aff"], "paralysis")
+        out = report.insights(a, [], [], 1)
+        self.assertEqual(out["affn"], 40)
+        self.assertEqual(out["affs"]["confusion"], ["came in 3 of 40 recorded ripples (8%), 6 times; past ripple 30 in 2 of 11", 0.182])
+        self.assertEqual(out["affs"]["aeon"], ["never came in 40 recorded ripples", 0])
+        self.assertNotIn("clumsiness", out["affs"], "nothing to say: it never came and no boon stops it")
+        adv = next(x for x in report.advice(a) if x["head"].startswith("Immunities"))
+        self.assertEqual(adv["head"], "Immunities that the tower makes useful: paralysis, confusion")
+        self.assertIn("paralysis came in 6 (Lithe); confusion came in 3 (Hyperfixate). These never came: aeon.", adv["text"])
+        self.assertIn("40 recorded ripples, 11 of them past ripple 30", report.page(a, [], None, 1))
+        f["n"] = 9
+        self.assertNotIn("affs", report.insights(a, [], [], 1), "nine ripples say nothing")
+
+    def test_the_afflictions_that_a_boon_stops(self):
+        for text, want in (
+                ("You are immune to masochism, hallucinations, and paranoia, and you always walk with a zealous warding against the Outer Cold.",
+                 ["masochism", "hallucinations", "paranoia"]),
+                ("You are immune to the justice and guilt afflictions.", ["justice", "guilt"]),
+                ("You are immune to burning, but suffer permanent shivering.", ["burning"]),
+                ("You are immune to the blackout affliction by the clarity of the Lightbringer.", ["blackout"]),
+                ("Your mhun heritage renders you immune to the effects of nausea.", ["nausea"]),
+                ("While protected by a curseward, you are immune to mental afflictions.", []),
+                ("Your dwarven heritage renders you immune to mental afflictions but at the expense of all your intelligence.", []),
+                ("Gain 25% resistance to fire damage.", []), (None, [])):
+            self.assertEqual(stats.stops(text), want, text)
 
     def test_a_refusal_that_lasted_until_the_death_counts(self):
         rows = many(per=8)
@@ -428,6 +481,37 @@ class Timer(unittest.TestCase):
             self.assertFalse([x for x in ins["top"] if x.startswith("review")])
             self.assertFalse(os.path.exists(os.path.join(d, "out", "review.md")))
             self.assertEqual(self.run_auto(d, "x")[1], [], "no second try the next day")
+
+    def test_new_rows_give_new_counts_before_the_next_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, _, first, log = self.run_auto(d, "TOP: x")
+            prof, out = os.path.join(d, "prof"), os.path.join(d, "out")
+            src = os.path.join(prof, "wades", "a.jsonl")
+
+            def tick():
+                with mock.patch.object(death.subprocess, "run", side_effect=AssertionError("no Claude for new counts")):
+                    self.assertEqual(report.main(["auto", "--offline", "--profile", prof, "--out", out]), 0)
+                with open(os.path.join(prof, "wades", "insights.json"), encoding="ascii") as f:
+                    return json.load(f)
+            at = report.state_load(out)["report_at"]
+            os.utime(src, (at - 5, at - 5))
+            with mock.patch.object(report, "run", side_effect=AssertionError("nothing is new")):
+                self.assertEqual(tick(), first)
+            with open(src, "a") as f:
+                f.write("\n" + "\n".join(json.dumps(r) for r in [{"t": 10 ** 6, "e": "start"}] + [
+                    x for n in range(1, 13) for x in (status(10 ** 6 + n * 9, n), rip(10 ** 6 + n * 9 + 5, n, aff={"aeon": [1, 0, 2]}, hid=0))]) + "\n")
+            os.utime(src, (at + 5, at + 5))
+            now = tick()
+            self.assertEqual((now["affn"], now["affs"]["aeon"][1], now["made"]), (12, 1.0, first["made"]), "the advice is not said again")
+            state = report.state_load(out)
+            self.assertEqual((state["report_at"], state["fresh_at"] > at), (at, True), "the daily report stays due")
+            with open(os.path.join(out, "auto.log"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), log, "the log is for reports, deaths and faults")
+            os.utime(src, (time.time() + 99,) * 2)
+            with mock.patch.object(report, "run", side_effect=ValueError("a fault")):
+                self.assertEqual(report.main(["auto", "--offline", "--profile", prof, "--out", out]), 1)
+            with open(os.path.join(out, "auto.log"), encoding="utf-8") as f:
+                self.assertIn("ValueError: a fault", f.read())
 
     def test_the_source_files_are_never_opened_for_writing(self):
         with tempfile.TemporaryDirectory() as d:

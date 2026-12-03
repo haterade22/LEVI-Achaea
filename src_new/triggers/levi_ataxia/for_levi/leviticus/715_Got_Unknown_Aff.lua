@@ -37,6 +37,7 @@ patterns:
 ]]--
 
 gotUnknownAff()
+if ataxiaWades then ataxiaWades.onHidden() end -- counted for the wade log (mnemosyne/020)
 
 if type(target) == "number" and ataxiaBasher.enabled then
 	bashConsoleEcho("denizen", "Unknown affliction!")

@@ -3,6 +3,8 @@ topic: mnemosyne-boons
 confidence: mixed (tagged per claim)
 sources:
   - kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt
+  - kb/raw/live/vampire_death_2026-12-03.txt
+  - kb/raw/live/survey_silence_death_2026-12-03.txt
   - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/015_Boon_Combos.lua
@@ -71,3 +73,10 @@ some of the records are of that class, so a count over all of them says nothing.
 - `Stilled time remaining` was "30 hours and 24 minutes" after two pauses of a 48-hour budget. **CONFIRMED (live)** that the
   row goes down. What happens at zero is **UNKNOWN**.
 - `BOON CLAIMED` prints the echo count in the second column: "Death's Demise   2   common". **CONFIRMED (live)**
+
+## An immunity boon prints each affliction that it stops
+
+`Your immunity shields you from clumsiness.` comes right after the attack that would have given it, one line for each affliction. **CONFIRMED (live)**,
+Magi, 2026-12-03 (`vampire_death_2026-12-03.txt:52-103`, `survey_silence_death_2026-12-03.txt:71`). It also comes when a shield took the damage: the affliction was
+tried. One line has no name in it: `Your immunity shields you from that which would bring you harm.` What it stops is **UNKNOWN**. The wade log counts
+both (trigger `mnemosyne/124`), so we know how often each affliction comes in the tower: `.claude/projects/mnemosyne/10-wade-log.md`.

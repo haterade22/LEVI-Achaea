@@ -1677,7 +1677,8 @@ function M._immunitiesFrom(desc)
     -- the same lesson as v4.7.236.
     body = low:match("immune to ([^%.;]+)")
     if body then
-      body = body:gsub("^the%s+", ""):gsub("%s+afflictions?$", "")
+      -- "Plaguewalker: Your mhun heritage renders you immune to the effects of nausea." (v4.7.572)
+      body = body:gsub("^the%s+", ""):gsub("^effects of%s+", ""):gsub("%s+afflictions?$", "")
     end
   end
   if not body or body == "" then return out end

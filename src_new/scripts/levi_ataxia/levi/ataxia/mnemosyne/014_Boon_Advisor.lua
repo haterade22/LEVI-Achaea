@@ -52,7 +52,11 @@ M.BOON_WEIGHTS = {
   resistSaturatedAt = 30,   -- "already resist" means this much or more
   resistAllPerPct = 3.0,    -- resistance to ALL damage covers every type
   weaknessPerPct = 1.5,     -- a weakness costs more than the same resistance earns
-  immunityNew = 8,          -- per affliction we are not already immune to
+  immunityNew = 8,          -- per affliction we are not already immune to, times how often it comes (next four)
+  immunityRipples = 30,     -- the wade log (020) must have this many ripples before its count changes a score
+  immunityShare = 0.2,      -- an affliction that comes in this share of the ripples counts once
+  immunityLeast = 0.25,     -- one that never comes
+  immunityMost = 1.5,       -- one that comes all the time
   immunityAllRedundant = -20, -- an immunity boon that grants only what we already have
   constitutionPerPoint = 5, -- health is survival
   statPerPoint = 2,
@@ -253,7 +257,7 @@ function M.scoreBoon(offerName, ctx, W)
   local rec = (M.boonInfo and M.boonInfo(name)) or {}
   local cat = type(rec.category) == "string" and rec.category:lower() or nil
   local r = { name = name, echo = isEcho, rec = rec, category = cat, score = 0, parts = {},
-              effects = {}, flags = {} }
+              effects = {}, flags = {}, rates = {} }
   local desc = descFor(name, isEcho)
   -- WHAT TAKING IT LOCKS OUT (user: "if I choose this I wont be able to choose X, Y, Z"). Read
   -- here, ahead of the early returns, so every option the summary prints carries its list.
@@ -368,7 +372,20 @@ function M.scoreBoon(offerName, ctx, W)
       if ctx.immune[a] then dup[#dup + 1] = a else fresh[#fresh + 1] = a end
     end
     if #fresh > 0 then
-      add(r, #fresh * W.immunityNew, "immune to " .. table.concat(fresh, ", "))
+      -- HOW OFTEN DOES IT COME (user, 2026-12-03: "how many times did we actually get delivered confusion or
+      -- haemophilia. Maybe it was 2 percent out of all of our wades and we need to pick a better boon?").
+      local pts, rate = 0, ataxiaWades and ataxiaWades.affRate
+      for _, a in ipairs(fresh) do
+        local text, share, n = nil, nil, 0
+        if rate then text, share, n = rate(a) end
+        if text then r.rates[#r.rates + 1] = a .. " " .. text end
+        local times = 1
+        if text and n >= W.immunityRipples then
+          times = math.max(W.immunityLeast, math.min(W.immunityMost, share / W.immunityShare))
+        end
+        pts = pts + W.immunityNew * times
+      end
+      add(r, pts, "immune to " .. table.concat(fresh, ", "))
       r.effects[#r.effects + 1] = "immune: " .. table.concat(fresh, ", ")
     end
     if #dup > 0 then
@@ -551,7 +568,8 @@ function M.offerSummary(list)
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
     local lock = lockoutLine(r, ctx.held, offered)
     if lock then cecho("\n      " .. lock .. "<reset>") end
-    -- What our own wades say about it (the wade log, 020). Shown, never scored.
+    -- What our own wades say about it (the wade log, 020). Only the rate of an affliction is scored.
+    for _, t in ipairs(r.rates) do cecho("\n      <cadet_blue>your wades: " .. t .. "<reset>") end
     local ev = ataxiaWades and ataxiaWades.boonLine and ataxiaWades.boonLine(r.name)
     if ev then cecho("\n      <cadet_blue>your wades: " .. ev .. "<reset>") end
     if #r.flags > 0 then

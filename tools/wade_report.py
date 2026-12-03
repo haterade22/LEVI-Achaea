@@ -3,7 +3,7 @@
     python tools/wade_report.py                 # rebuild the database, write the report, print the advice
     python tools/wade_report.py review          # the same, then ask Claude to read the numbers and our code
     python tools/wade_report.py deaths          # the same, then explain each new death and make one fix (tools/wade_death.py)
-    python tools/wade_report.py auto            # what the scheduled task runs: deaths at once, the report daily, the review when due
+    python tools/wade_report.py auto            # what the scheduled task runs: deaths and new counts at once, the report daily, the review when due
     python tools/wade_report.py reviews on|off  # may `auto` ask Claude at all? (default on)
     python tools/wade_report.py fixes on|off    # may `auto` make fixes on a local branch? (default on)
     python tools/wade_report.py install-task [--at HH:MM]   # the Windows task, every 15 minutes; `remove-task` takes it away
@@ -20,7 +20,9 @@ Docs: .claude/projects/mnemosyne/10-wade-log.md
 """
 import argparse
 import datetime
+import glob
 import html
+import io
 import json
 import os
 import re
@@ -132,6 +134,14 @@ def advice(a):
                 "Each one that you hold: %d%% %s, at the same class and ripple (%d boons, %d wades). A link, not a proof: each pick is also "
                 "a pick that was not something else.%s" % (
                     round(100 * abs(k["rr"] - 1)), "fewer" if k["verdict"] == "good" else "more", len(k["boons"]), len(wades), now))
+    f = a["affs"]
+    if f["n"] >= 30:
+        stop = [x for x in f["rows"] if x["boons"]]
+        often, never = [x for x in stop if x["ripples"]][:4], [x["aff"] for x in stop if not x["ripples"]]
+        if often:
+            add("some", "Immunities that the tower makes useful: " + ", ".join(x["aff"] for x in often),
+                "In %d recorded ripples: %s.%s" % (f["n"], "; ".join("%s came in %d (%s)" % (x["aff"], x["ripples"], " or ".join(x["boons"])) for x in often),
+                    " These never came: %s." % ", ".join(never) if never else ""))
     if a["kinds"] and a["kinds"][0]["share"] >= 0.3 and a["fights"]["recorded"]["ripples"] >= 30:
         k = a["kinds"][0]
         add("some", "%s damage is %s of what you take" % (k["kind"].capitalize(), pct(k["share"])),
@@ -149,12 +159,12 @@ def insights(a, adv, review_top, made):
     for k in a["boon_kinds"]:
         if k["verdict"]:
             for b in k["boons"]:
-                boons[b] = plain("%d%% %s wades end for each boon of this kind that you hold (%s)" % (
-                    round(100 * abs(k["rr"] - 1)), "fewer" if k["verdict"] == "good" else "MORE", k["kind"]))
+                boons[b] = plain("they end %d%% %s often for each \"%s\" boon that you hold" % (
+                    round(100 * abs(k["rr"] - 1)), "less" if k["verdict"] == "good" else "MORE", k["kind"]))
     for b in a["boons"]:
         if b["verdict"]:
-            boons[b["boon"]] = plain("%s %s wades end while you hold it (held in %d wades)" % (
-                pct(abs(1 - b["rr"])), "fewer" if b["verdict"] == "good" else "MORE", b["wades"]))
+            boons[b["boon"]] = plain("they end %s %s often while you hold it (held in %d wades)" % (
+                pct(abs(1 - b["rr"])), "less" if b["verdict"] == "good" else "MORE", b["wades"]))
     total = {k: sum(r[k] for r in a["parries"]) for k in ("ripples", "hits", "aim", "parry")}
     if total["ripples"] >= 10:
         boons[wade_stats.PARRY_BOON] = plain("in %d ripples %d of %d hits were parried, and %d more were aimed at a limb" % (
@@ -164,11 +174,18 @@ def insights(a, adv, review_top, made):
         if r["deaths"]:
             waves[r["key"]] = plain("this wave killed you %d time%s in %d meeting%s" % (
                 r["deaths"], "" if r["deaths"] == 1 else "s", r["faced"], "" if r["faced"] == 1 else "s"))
+    f, affs = a["affs"], {}
+    for x in f["rows"]:
+        if x["ripples"] or x["boons"]:
+            affs[x["aff"]] = [plain("never came in %d recorded ripples" % f["n"] if not x["ripples"] else "came in %d of %d recorded ripples (%s), %d time%s%s" % (
+                x["ripples"], f["n"], pct(x["share"]), x["landed"] + x["stopped"], "" if x["landed"] + x["stopped"] == 1 else "s",
+                "; past ripple %d in %d of %d" % (wade_stats.DEEP, x["deep"], f["deep"]) if f["deep"] >= 10 else "")), round(x["rate"], 3)]
     n = sum(w["end_reason"] != "open" for w in a["data"]["wades"])
     top = [plain(x["head"] + ". " + x["text"]) for x in adv if x["strength"] != "note"][:3]
     top += ["review: " + plain(x) for x in review_top[:2]]
+    count = {"affn": f["n"], "affs": affs} if f["n"] >= 10 else {}       # fewer say nothing
     return {"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
-            "top": top, "boons": boons, "waves": waves}
+            "top": top, "boons": boons, "waves": waves, **count}
 
 
 # --------------------------------------------------------------------------- the page
@@ -313,6 +330,16 @@ def parry_table(rows):
                 (r["class"] or "?", "held" if r["held"] else "", r["ripples"], r["hits"], r["aim"], r["parry"], r["broke"], r["through"]) for r in rows]))
 
 
+def aff_table(f):
+    if not f["n"]:
+        return "<p class=\"sub\">No ripple with a count yet: the client counts afflictions since the release of 2026-12-03.</p>"
+    return ("<p class=\"sub\">%d recorded ripples, %d of them past ripple %d. An affliction \"came\" when it landed or when an immunity stopped it. %d venoms more "
+            "had no name (\"You are confused as to the effects of the venom\"); a DIAGNOSE names some of them, and then they are in the table.</p>" % (
+                f["n"], f["deep"], wade_stats.DEEP, f["hidden"])
+            + table(["affliction", "came in ripples", "share", "past ripple %d" % wade_stats.DEEP, "landed", "stopped", "share of the time that we had it", "boons that make us immune"], [
+                (x["aff"], x["ripples"], pct(x["share"]), x["deep"], x["landed"], x["stopped"], pct(x["sec"] / f["sec"]) if f["sec"] else "", ", ".join(x["boons"])) for x in f["rows"]]))
+
+
 def page(a, adv, review, made, explained=None):
     wades, fit, rec = a["data"]["wades"], a["fit"], a["fights"]["recorded"]
     done = [w for w in wades if w["end_reason"] != "open"]
@@ -365,6 +392,7 @@ def page(a, adv, review, made, explained=None):
                "behind it than one boon. Of %d boons, %d have a verdict of their own at %s; expect a few of these to be wrong.</p>%s<br>%s<details><summary>All boons held in 5 or more wades</summary>%s</details></section>" % (
                    len(a["boons"]), len(flagged), pct(wade_stats.SURE), kinds, table(heads, rows(flagged), "No boon stands out yet."),
                    table(heads, rows([b for b in a["boons"] if b["wades"] >= 5]))))
+    out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}
     part = lambda g: table([g, "ripples", "deaths", "close calls"], [(r["key"], r["faced"], r["deaths"], r["close"]) for r in f[g][:15]])
@@ -480,8 +508,14 @@ def report_due(state, now):
     return state.get("report_at", 0) < (last if now >= last else last - 86400)
 
 
-def publish(profile, out, a, adv, now):
-    """Write the page and what the client reads."""
+def fresh_due(profile, state):
+    """Has the client written anything since the last numbers? They take 2 s, so the boon screen never shows yesterday's counts."""
+    rows = glob.glob(os.path.join(profile, "wades", "*.jsonl"))
+    return bool(rows) and max(map(os.path.getmtime, rows)) > max(state.get("report_at", 0), state.get("fresh_at", 0))
+
+
+def publish(profile, out, a, adv, now, fresh=False):
+    """Write the page and what the client reads. `fresh`: new numbers between two reports; the client says its advice once per report (`made`)."""
     text_path, rev, state = os.path.join(out, "review.md"), None, state_load(out)
     if os.path.exists(text_path):
         with open(text_path, encoding="utf-8") as f:
@@ -497,12 +531,14 @@ def publish(profile, out, a, adv, now):
     write_file(os.path.join(target, "report.html"), page(a, adv, rev, now, explained))
     ins = insights(a, adv, top_lines(rev["text"]) if rev else [], now)
     ins["news"] = wade_death.news(state)
+    if fresh:
+        ins["made"] = int(state.get("report_at", now))
     write_file(os.path.join(target, "insights.json"), json.dumps(ins, indent=1))
-    state_set(out, report_at=now)
+    state_set(out, **{"fresh_at" if fresh else "report_at": now})
     return os.path.join(target, "report.html")
 
 
-def run(profile, out, review=False, auto=False, deaths=False, offline=False):
+def run(profile, out, review=False, auto=False, deaths=False, offline=False, fresh=False):
     now = time.time()
     wade_death.settle(out)
     path, wades, meta = wade_db.build(profile, out, offline)
@@ -530,7 +566,7 @@ def run(profile, out, review=False, auto=False, deaths=False, offline=False):
             print("review FAILED: %s" % e)
     for x in adv:
         print("[%s] %s. %s" % (x["strength"], x["head"], x["text"]))
-    print("report: " + publish(profile, out, a, adv, now))
+    print("report: " + publish(profile, out, a, adv, now, fresh))
     return 0
 
 
@@ -599,17 +635,18 @@ def main(argv=None):
         with Lock(a.out):
             return run(profile, a.out, review=a.command == "review", deaths=a.command == "deaths", offline=a.offline)
     state, now = state_load(a.out), time.time()
-    if not (report_due(state, now) or wade_death.due(profile, state, now)):
+    whole = report_due(state, now) or wade_death.due(profile, state, now)
+    if not whole and not fresh_due(profile, state):
         return 0                     # the usual case, every EVERY minutes: nothing to do and nothing to say
-    # pythonw has no console: everything the run says goes to a log, also a traceback.
+    # pythonw has no console: everything the run says goes to a log, also a traceback. New counts alone say nothing.
     with Lock(a.out), open(os.path.join(a.out, "auto.log"), "a", encoding="utf-8") as log:
-        sys.stdout = sys.stderr = log
+        sys.stdout = sys.stderr = log if whole else io.StringIO()
         print("== " + datetime.datetime.now().isoformat(" ", "seconds"))
         try:
-            return run(profile, a.out, auto=True, offline=a.offline)
+            return run(profile, a.out, auto=whole, offline=a.offline, fresh=not whole)
         except Exception:
             import traceback
-            traceback.print_exc()
+            traceback.print_exc(file=log)
             return 1
         finally:
             log.flush()

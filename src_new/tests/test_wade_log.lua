@@ -94,7 +94,7 @@ dofile(SCR .. "basher/001_Bashing_Functions.lua")
 local FILES = { "340_Slain", "351_Health_Lost_By_Type", "mnemosyne/001_Run_Start", "mnemosyne/002_Ripple_Level", "mnemosyne/003_Effects",
   "mnemosyne/004_Boons_Offered", "mnemosyne/006_Go", "mnemosyne/007_Death", "mnemosyne/008_Objective", "mnemosyne/009_Run_End",
   "mnemosyne/013_Boons_List_Row", "mnemosyne/016_Run_Pause", "mnemosyne/076_Remaining_Lives", "mnemosyne/077_Boon_Claim_Confirmed", "mnemosyne/095_Boon_Combo_Granted",
-  "mnemosyne/123_Wade_Difficulty", "038_Limb_Broken_L1", "highlighting/027_Parry_Success" }
+  "mnemosyne/123_Wade_Difficulty", "mnemosyne/124_Immunity_Stopped_It", "715_Got_Unknown_Aff", "038_Limb_Broken_L1", "highlighting/027_Parry_Success" }
 local TRIGGERS = {}
 for _, f in ipairs(FILES) do TRIGGERS[#TRIGGERS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end
 
@@ -509,6 +509,36 @@ describe("wade log: the fight", function()
     ataxia_parrySuccess = nil
   end)
 
+  local function affs(what, v) gmcp.Char.Afflictions = { [what] = v }; raiseEvent("gmcp.Char.Afflictions." .. what) end
+
+  it("afflictions: landed, stopped by an immunity, how long, and the venoms with no name", function()
+    world()
+    gotUnknownAff, setBold = function() end, function() end
+    feed(status(5))
+    affs("Add", { name = "clumsiness" })                       -- before GO!: a boon's own, it did not come in the ripple
+    feed("GO!"); wait(10)
+    affs("Add", { name = "confusion" }); wait(5)
+    affs("Remove", { "confusion" }); affs("Add", { name = "confusion" }); wait(5)
+    affs("Add", { name = "burning (1)" }); wait(2)
+    affs("Remove", { "burning (1)" }); affs("Add", { name = "burning (2)" }); wait(2)   -- a higher stack is not a new burn
+    affs("Remove", { "burning (2)" }); wait(1); affs("Add", { name = "burning (1)" })
+    affs("Add", { name = "blindness" })                        -- our defence
+    -- kb/raw/live/vampire_death_2026-12-03.txt:52-58
+    feed("Your immunity shields you from clumsiness."); feed("You are confused as to the effects of the venom.")
+    feed("Your immunity shields you from haemophilia."); feed("Your immunity shields you from that which would bring you harm.")
+    affs("List", { { name = "clumsiness" }, { name = "burning (1)" }, { name = "Nausea" }, { name = "deafness" } })   -- a DIAGNOSE: the venom was nausea
+    wait(5)
+    feed(screen("A boon", "B boon"))
+    feed("Your immunity shields you from haemophilia."); feed("You are confused as to the effects of the venom."); affs("Add", { name = "asthma" })
+    expect(rows("rip")[1]:match('"aff":(%b{})')).toBe('{"burning":[2,0,9],"clumsiness":[0,1,30],"confusion":[2,0,15],"haemophilia":[0,1,0],'
+      .. '"nausea":[1,0,5],"not named":[0,1,0]}')
+    expect(has(rows("rip")[1], '"hid":1')).toBeTrue()
+    feed(status(6)); feed("GO!"); wait(3); leftLine(); affs("List", {}); wait(121)   -- the next ripple: what we still have, and nothing that came
+    expect(rows("rip")[2]:match('"aff":(%b{})')).toBe('{"asthma":[0,0,3],"burning":[0,0,3],"clumsiness":[0,0,3],"nausea":[0,0,3]}')
+    expect(has(rows("rip")[2], '"hid":0')).toBeTrue()
+    gotUnknownAff, setBold = nil, nil
+  end)
+
   it("a death saves the window's text from GO! on, without the talk of other players", function()
     world()
     feed("an old line"); feed(status(41)); feed("GO!"); feed("Two nascent vampires are here.")
@@ -590,6 +620,58 @@ describe("wade log: the hooks in the swarm ladder, the stat box and the advisor"
   end)
 end)
 
+describe("boon advisor: an immunity counts as often as its affliction comes", function()
+  local function score(insights)
+    local M = world()
+    dofile(SCR .. "mnemosyne/011_Bonuses.lua")
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    if insights then files["/home/levi/wades/insights.json"], json = "{}", insights end
+    local out, keep, by = {}, cecho, {}
+    cecho = function(t) out[#out + 1] = tostring(t) end
+    local text = { Hyperfixate = "You are immune to the confusion affliction.", Plasmatic = "You are immune to the haemophilia affliction.",
+      Alacritous = "You are immune to the aeon affliction.", Lithe = "You are immune to the paralysis affliction.",
+      ["Mind Palace"] = "While protected by a curseward, you are immune to mental afflictions.",
+      Plaguewalker = "Your mhun heritage renders you immune to the effects of nausea." }
+    M.boonInfo = function(name) return text[name] and { description = text[name] } end
+    local list = {}
+    for name in pairs(text) do list[#list + 1] = { name = name } end
+    local okA, r = pcall(M.offerSummary, list)
+    cecho = keep
+    if not okA then error(r, 0) end
+    for _, b in ipairs(r) do for _, p in ipairs(b.parts) do if p.why:find("^immune to") then by[b.name] = p.pts end end end
+    return by, table.concat(out)
+  end
+  local function tower(n)
+    return { affn = n, affs = { confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }, haemophilia = { "came in 8 of 40", 0.2 },
+                                aeon = { "never came in 40 recorded ripples", 0 }, paralysis = { "came in 30 of 40", 0.75 } } }
+  end
+
+  it("rare counts less, common counts more, and the reason is on the screen", function()
+    local by, out = score(tower(40))
+    expect(by.Hyperfixate).toBe(2)     -- 8 x 0.25
+    expect(by.Alacritous).toBe(2)
+    expect(by.Plasmatic).toBe(8)
+    expect(by.Lithe).toBe(12)          -- 8 x 1.5, and no more
+    expect(by["Mind Palace"]).toBe(8)  -- "mental" is no affliction that the analysis can count
+    expect(by.Plaguewalker).toBe(8)
+    expect(has(out, "\n      <cadet_blue>your wades: confusion came in 2 of 40 recorded ripples (5%), 9 times<reset>")).toBeTrue()
+    expect(has(out, "your wades: aeon never came in 40 recorded ripples")).toBeTrue()
+    expect(has(out, "your wades: mental")).toBeFalse()
+  end)
+
+  it("with few ripples the count is shown and the score waits; with none nothing changes", function()
+    local by, out = score(tower(29))
+    expect(by.Hyperfixate).toBe(8)
+    expect(has(out, "your wades: confusion came in 2 of 40")).toBeTrue()
+    by, out = score(nil)
+    expect(by.Hyperfixate).toBe(8)
+    expect(has(out, "your wades:")).toBeFalse()
+    by, out = score({ affn = "x", affs = "y" })
+    expect(by.Hyperfixate).toBe(8)
+    expect(has(out, "your wades:")).toBeFalse()
+  end)
+end)
+
 describe("wade log: it never hurts the fight", function()
   it("a fault turns it off once, with one echo, and `wadelog on` starts it again", function()
     world()
@@ -627,6 +709,20 @@ describe("wade log: it never hurts the fight", function()
     feed(START); feed(status(5)); feed("GO!"); wait(3); feed(SLAIN)
     expect(text()).toBe("")
     expect(#sent).toBe(0)
+  end)
+
+  it("an update in the middle of a ripple: the older version did not count afflictions", function()
+    world()
+    feed(status(5)); feed("GO!"); feed("Health lost: 10 (fire).")
+    ataxiaTemp.wadeLog.rip.aff, ataxiaTemp.wadeLog.rip.hid, ataxiaTemp.wadeLog.aff, ataxiaTemp.wadeLog.restack = nil, nil, nil, nil
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    feed("Your immunity shields you from clumsiness.")
+    gmcp.Char.Afflictions = { Add = { name = "asthma" } }; raiseEvent("gmcp.Char.Afflictions.Add")
+    ataxiaWades.onHidden()
+    left()
+    expect(echoed("stopped for this session")).toBeFalse()
+    expect(has(rows("rip")[1], '"aff":{"asthma":[1,0,0],"clumsiness":[0,1,0]}')).toBeTrue()
+    expect(has(rows("rip")[1], '"hid":1')).toBeTrue()
   end)
 
   it("a reload keeps the ripple and does not register twice", function()

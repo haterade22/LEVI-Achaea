@@ -2,6 +2,26 @@
 
 ---
 
+## 2026-12-03 - v4.7.572: The boon screen says how often the tower really gives us an affliction
+
+**Why.** A boon screen recommended Hyperfixate (immune to confusion) and showed "24% MORE wades end for each boon of this kind" below it. The maintainer:
+"What does this mean, break it down for me. [...] How many times did we actually get delivered confusion or haemophilia? Maybe it was 2 percent out of all of
+our wades and we need to pick a better boon?" Nobody counted that: each new immunity had the same 8 points, for paralysis and for shyness.
+
+- **The wade log counts afflictions** for each ripple: how often each one landed, how often an immunity stopped it ("Your immunity shields you from
+  haemophilia."), how long we had it, and how many venoms had no name.
+- **The boon screen shows the rate** under each immunity boon, from 10 recorded ripples on:
+  `your wades: confusion came in 2 of 40 recorded ripples (5%), 9 times`.
+- **From 30 recorded ripples on, the rate is in the score.** The 8 points are multiplied by the rate / 20%: 2 points for an affliction that never comes,
+  at most 12 for one that comes all the time. Past ripple 30, where most wades end, the higher rate counts. The four weights are in `M.BOON_WEIGHTS`.
+- **The old line is clear now:** `your wades: they end 24% MORE often for each "immunity to an affliction" boon that you hold`. It is still shown and not scored.
+- **The report has the table** "Afflictions: which immunity is worth a pick", and the advice names the immunities that pay and the afflictions that never came.
+- **The numbers are fresh.** The Windows task makes them again every 15 minutes when the wade log has new rows. Until now they were a day old.
+- Plaguewalker ("immune to the effects of nausea") and Implacable (fear) are read as immunities. The parser knew only "immune to nausea" and "immune to the nausea affliction".
+
+**How.** `mnemosyne/020` (`onAffs`, `onImmune`, `onHidden`, `affRate`), trigger `mnemosyne/124`, `mnemosyne/014` (`scoreBoon`), `tools/wade_db.py` (table `affs`),
+`tools/wade_stats.py` (`afflictions`), `tools/wade_report.py` (`fresh_due`). Document: `.claude/projects/mnemosyne/10-wade-log.md`.
+
 ## 2026-12-03 - v4.7.571: The combo goals are complete early in a climb too
 
 **Why.** The first live boon screens with the combo goals (v4.7.565) were at ripples 7 to 9, with each combo at 1 of 3. The screen printed only

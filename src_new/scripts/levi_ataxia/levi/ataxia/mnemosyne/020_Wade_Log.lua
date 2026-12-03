@@ -37,7 +37,8 @@ packageName: ''
       stat    str, dex, con, int  the STAT box
       rip     n, sec, done, ...   one ripple's totals, from GO! to the next boon screen. `limb` = per limb: parry (we
                                   parried), aim (a hit with limb damage), broke, and through (aim or broke on the
-                                  limb that we were parrying)
+                                  limb that we were parrying). `aff` = per affliction { landed, stopped by an immunity, seconds that we
+                  had it }; `hid` = venoms that the game did not name
       death   n, killer, ...      with the last 30 s: hits, health, denizens, afflictions, choices; `log` = the file with
                                   the main window's text of that ripple, <profile>/wades/deaths/<date>.txt
       pause / end (threads) / left
@@ -80,6 +81,7 @@ local function st()
   local s = ataxiaTemp.wadeLog
   if type(s) ~= "table" then s = {}; ataxiaTemp.wadeLog = s end
   s.hits, s.hp, s.tac, s.row = s.hits or {}, s.hp or {}, s.tac or {}, s.row or {}
+  s.aff, s.restack = s.aff or {}, s.restack or {}   -- what we have now, since when; when a stack changed its number
   return s
 end
 
@@ -196,7 +198,7 @@ end
 local function newRip(s, partial)
   s.rip = {
     n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
-    hit = {}, din = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {},
+    hit = {}, din = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
   }
@@ -214,10 +216,22 @@ local function grown(cur, base)      -- a counter that can be reset under us
   return cur >= base and cur - base or cur
 end
 
+-- The ripple's numbers for one affliction: { landed, stopped, seconds }.
+local function affRow(r, name)
+  r.aff[name] = r.aff[name] or { 0, 0, 0 }
+  return r.aff[name]
+end
+
+local function affHeld(r, name, since, till)
+  local sec = till - math.max(since, r.t0)
+  if sec > 0 then local a = affRow(r, name); a[3] = a[3] + sec end
+end
+
 local function finish(s, done, at)
   local r = s.rip
   s.rip = nil
   if not r then return end
+  for name, since in pairs(s.aff) do affHeld(r, name, since, at or now()) end
   local hit = {}
   for key, h in pairs(r.hit) do hit[#hit + 1] = { h.who, h.kind, h.n, h.sum, h.max } end
   table.sort(hit, function(a, b) return a[4] ~= b[4] and a[4] > b[4] or (a[1] .. a[2]) < (b[1] .. b[2]) end)
@@ -228,7 +242,7 @@ local function finish(s, done, at)
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
     cbt = grown(bashStats and bashStats.combatTime, r.cbt0),
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
-    limb = next(r.limb) and r.limb or nil,
+    limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid,
   })
 end
 
@@ -487,6 +501,62 @@ entry("onLimb", function(s, what, limb)
   if what ~= "parry" and type(p) == "table" and p.limb == limb then add("through") end
 end)
 
+-- What the tower gives us. The game reports each affliction by name (GMCP), and all of them after a DIAGNOSE: that is how a
+-- hidden venom gets its name. The table is kept outside the tower too: one that ends there must not run on in the next wade.
+local NO_AFF = { [""] = true, blindness = true, deafness = true, insomnia = true, deathsickness = true } -- defences, and the price of a death
+
+local function affOn(s, name)
+  if NO_AFF[name] or s.aff[name] then return end
+  s.aff[name] = now()
+  local restacked = s.restack[name] and now() - s.restack[name] < 0.2   -- "burning (1)" goes and "burning (2)" comes
+  if s.rip and not restacked then local a = affRow(s.rip, name); a[1] = a[1] + 1 end
+end
+
+local function affOff(s, name)
+  if s.aff[name] and s.rip then affHeld(s.rip, name, s.aff[name], now()) end
+  s.aff[name] = nil
+end
+
+local function affName(raw)
+  local low = tostring(raw or ""):lower()
+  local base = low:gsub("%s*%(%d+%)$", "")
+  return base, base ~= low
+end
+
+entry("onAffs", function(s, what)
+  local g = gmcp and gmcp.Char and gmcp.Char.Afflictions and gmcp.Char.Afflictions[what]
+  if type(g) ~= "table" then return end
+  if what == "Add" then return affOn(s, (affName(g.name))) end
+  if what == "Remove" then
+    for _, raw in ipairs(g) do
+      local name, stack = affName(raw)
+      affOff(s, name)
+      s.restack[name] = stack and now() or nil
+    end
+    return
+  end
+  local here = {}
+  for _, a in pairs(g) do if type(a) == "table" then here[(affName(a.name))] = true end end
+  for name in pairs(here) do affOn(s, name) end
+  local gone = {}
+  for name in pairs(s.aff) do if not here[name] then gone[#gone + 1] = name end end
+  for _, name in ipairs(gone) do affOff(s, name) end
+end)
+
+-- "Your immunity shields you from haemophilia." One line has no name in it ("...from that which would bring you harm.").
+entry("onImmune", function(s, what)
+  local r = rip(s)
+  if not r then return end
+  what = tostring(what or ""):lower()
+  local a = affRow(r, what:find(" ", 1, true) and "not named" or what)
+  a[2] = a[2] + 1
+end)
+
+entry("onHidden", function(s)
+  local r = rip(s)
+  if r then r.hid = r.hid + 1 end
+end)
+
 entry("onVitals", function(s)
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   local hp, max = tonumber(v and v.hp), tonumber(v and v.maxhp)
@@ -610,6 +680,15 @@ function R.boonLine(name)
   return type(row) == "string" and row or nil
 end
 
+-- How often the tower gives us this affliction: a text, the share of the recorded ripples in which it came, and their number.
+-- nil while too few ripples are recorded, and for a name that the analysis does not know (wade_report.insights decides).
+function R.affRate(aff)
+  local i = R.insights()
+  local n, row = tonumber(i.affn), type(i.affs) == "table" and i.affs[aff]
+  if not n or type(row) ~= "table" then return nil end
+  return tostring(row[1]), tonumber(row[2]) or 0, n
+end
+
 -- The advice, once per new report, at the start of a wade.
 function R.notice(force)
   local i, c = R.insights(), cfg()
@@ -668,11 +747,15 @@ R.command = command
 do
   local s = st()
   s.dead = nil
+  if s.rip and not s.rip.aff then s.rip.aff, s.rip.hid = {}, 0 end   -- a ripple that an older version began
   for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end
   s.handlers = {}
   if registerAnonymousEventHandler then
     s.handlers[1] = registerAnonymousEventHandler("gmcp.Char.Vitals", function() ataxiaWades.onVitals() end)
     s.handlers[2] = registerAnonymousEventHandler("mnemosyne left", function() ataxiaWades.onLeft() end)
     s.handlers[3] = registerAnonymousEventHandler("self limb damaged", function(_, limb) ataxiaWades.onLimb("aim", limb) end)
+    for _, what in ipairs({ "Add", "Remove", "List" }) do
+      s.handlers[#s.handlers + 1] = registerAnonymousEventHandler("gmcp.Char.Afflictions." .. what, function() ataxiaWades.onAffs(what) end)
+    end
   end
 end

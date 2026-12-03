@@ -35,7 +35,8 @@ python tools/wade_db.py sql "select class, count(*), avg(last_ripple) from wades
 ```
 
 The task runs `wade_report.py auto` of the MAIN checkout every 15 minutes. Most runs find nothing to do, and end in a moment without a
-word. A new death is explained at once. The report is made once a day, from 07:40 on (`install-task --at`). The review is made when the
+word. A new death is explained at once. When the log has new rows, only the numbers are made again (2 s, no word in `auto.log`): the boon screen
+has the counts of the running wade, and the advice is not said again. The report is made once a day, from 07:40 on (`install-task --at`). The review is made when the
 last one is two days old AND the log has three more finished wades. What a run did is in `.wades/auto.log`; the reviews are in
 `.wades/reviews/`, the last one also in the report. One run at a time (`.wades/lock`).
 
@@ -44,8 +45,12 @@ last one is two days old AND the log has three more finished wades. What a run d
 `020` reads `insights.json` (at most once in five minutes):
 
 - the advice, once per new report, when a wade starts;
-- `your wades: ...` under an option of the boon screen, only for a boon with a verdict (below). It is shown and **not
-  scored**: the advisor (014) ranks as before. A link in our own data is not a proof of a cause;
+- `your wades: ...` under an option of the boon screen. Two kinds:
+  - `confusion came in 2 of 40 recorded ripples (5%), 9 times`: how often the tower gives us what an immunity boon stops (below). It is shown
+    from 10 recorded ripples on, and **from 30 on it is scored**: the +8 for a new immunity is multiplied by the rate / 20%, at least 0.25 and at
+    most 1.5 (`immunityShare` and its neighbours in `M.BOON_WEIGHTS`, 014);
+  - `they end 24% MORE often for each "..." boon that you hold`, or `... while you hold it`: only with a verdict (below). It is shown and **not
+    scored**: a link in our own data is not a proof of a cause;
 - one line at `GO!` when the wave that comes has killed us before;
 - what killed us in the last death, what we can do, and whether a fix is ready: once, at the next boon screen or start, never in a
   fight (`news`). `wadelog advice` says it again.
@@ -113,6 +118,11 @@ The list of rows and fields is in the header of `020`. The points that are not v
   one: `lost`, `beaten`, or nothing (WADE LEAVE in the middle, an end that we did not see, a wade that goes on). Only `lost` is a failure.
 - **Limbs.** `parry`: the parry line. `aim`: a hit with limb damage that we did not parry. `broke`: "Your left leg breaks with a loud crack.", which
   venoms and bites also cause. `through`: `aim` or `broke` on the limb that we were parrying at that moment.
+- **Afflictions** (`aff`, since v4.7.572): `[landed, stopped, seconds]` for each. Landed: the game's own list (GMCP `Char.Afflictions`), so also what a
+  DIAGNOSE finds. Stopped: "Your immunity shields you from haemophilia." (trigger 124). One line of that kind has no name in it ("...from that which would
+  bring you harm."); it is `not named`. Seconds: how long we had it in this ripple. One that was there at `GO!` has seconds and did not land: a boon's
+  own permanent affliction never counts as the tower's. A higher stack ("burning (1)" goes, "burning (2)" comes) is not a new one. `hid`: venoms with
+  no name ("You are confused as to the effects of the venom."). A row without `hid` is from an older client, and is not in any rate.
 - **Who hit us** is the one denizen that the line before `Health lost:` names (`ataxiaBasher_shieldHitWho`, the shield
   ledger's own reading). With none, the line itself is the source, with `~` before it and the digits masked: room
   hazards and affixes show up by name that way. When that line is our own text (the prompt, an echo), the database says `not named` (`OURS` in `wade_db.py`).
@@ -154,6 +164,11 @@ the two sources do not overlap (`cut`). What the old data cannot say: **why a wa
 - **A boon that only does something in one situation** needs a count of that situation. Example: Legacy of the Scrula (a parry covers all
   limbs). The maintainer, 2026-12-03: *"How many times do we actually parry a mob in a wade?"* The table "Parries and broken limbs" answers it from now on; with 10
   recorded ripples its counts are also the `your wades:` line of that boon.
+- **Afflictions** (`wade_stats.afflictions`, the table "which immunity is worth a pick"). An affliction came in a ripple when it landed or when an immunity
+  stopped it, so to hold the boon does not hide the rate. The rate for the score is the higher one of two: all ripples, and the ripples past 30 (from ten
+  of them on), because most wades end there. The maintainer, 2026-12-03, at a screen that recommended Hyperfixate and showed "24% MORE wades end"
+  below it: *"How many times did we actually get delivered confusion or haemophilia? Maybe it was 2 percent out of all of our wades and we need
+  to pick a better boon?"* The rate says nothing about how bad an affliction is: paralysis and shyness count the same.
 - **The wall** is the span of four ripples in which the largest share of the wades that reach it ends.
 - **Killers, waves, affixes, damage** come from the log only. The rules of the advice have minimum counts
   (`wade_report.advice`), and the page shows the counts.
@@ -174,6 +189,12 @@ the most wades, and at the same total number of boons. In the last 50 wades it i
 good (constitution and health -16%, speed -14%, damage -8% for each one held; none of them is certain). The likely reason is
 what we did not take: each immunity is a pick that was no health, damage or resistance. The advisor (014) already scores
 them low (Statuesque 12 + 6 + 8 = 26 points, a 25% resistance 55), so no weight was changed for this.
+
+**The first count of afflictions**, from the text of the main window (2026-12-03, 09:36 to 11:28, Magi, 15 ripples: 36 to 41 of one wade, 1 to 9 of the
+next; the recorder did not count yet, so these numbers are not in the database). Confusion came in 2 of 15 ripples (12 landed, 8 stopped), haemophilia
+in 4 (28 stopped). Others: paralysis 4, anorexia 3, asthma 3, stupidity 5 (33 landed, 40 stopped), sensitivity 3 (21 stopped), darkshade 2,
+clumsiness 2 (26 stopped). Prone came in each ripple. Of 448 venoms with no name, 396 came in ripple 41 alone: the tower gives most of its
+afflictions in a few deep waves.
 
 ## The review by Claude
 

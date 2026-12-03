@@ -51,7 +51,7 @@ create table wades(id integer primary key, source text, class text, class_src te
   last_end text);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
 create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
   boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
-  auto int, primary key(wade, ripple));
+  auto int, hidden int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
 -- offers.ripple: the ripple that was beaten before the screen (1 also for the screen at the start of a wade).
 -- boons.ripple: the first ripple faced with the boon.
 create table offers(wade int, ripple int, screen int, boon text, taken int);
@@ -64,6 +64,8 @@ create table deaths(wade int, ripple int, t real, killer text, boss text, lives 
   denizens text, afflictions text, detail text);
 -- what: parry (we parried it), aim (a hit with limb damage), broke, through (aim or broke on the limb that we parried)
 create table limbs(wade int, ripple int, what text, limb text, n int);
+-- landed: we got it (sec: how long we had it). stopped: an immunity stopped it.
+create table affs(wade int, ripple int, aff text, landed int, stopped int, sec real);
 create table library(boon text primary key, rarity text, category text, description text);
 create table visits(t real, class text, str int, dex int, con int, int_ int, kills int, sec real, xp real, gold int);
 create table meta(key text primary key, value text);
@@ -171,6 +173,7 @@ def new_wade(source):
             "first": None, "last": None, "seen": 0, "beat_t": 0, "reason": None, "threads": None, "pieces": 1, "who": {}, "who0": {},
             "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
+            "affs": {},
             "deaths": [], "held": None, "screen": 0, "closed": False}
 
 
@@ -320,6 +323,10 @@ def apply_row(w, r):
         for what, per in (r.get("limb") or {}).items():
             for limb, k in per.items():
                 w["limbs"][(n, what, limb)] += k
+        if r.get("hid") is not None:
+            rip["hidden"] = rip.get("hidden", 0) + r["hid"]
+        for aff, three in (r.get("aff") or {}).items():
+            w["affs"][(n, aff)] = [x + y for x, y in zip(w["affs"].get((n, aff), (0, 0, 0)), three)]
         rip["partial"] = int(bool(r.get("partial") or rip.get("partial")))
         rip["boss"] = r.get("boss") or rip.get("boss")
         if r.get("spawn"):
@@ -454,10 +461,10 @@ def write_db(path, wades, library, visit_rows, meta):
             b.get("mhp"), s.get("str"), s.get("dex"), s.get("con"), s.get("int"), gold, xp, w["coin"], w["version"],
             ",".join(str(int(x)) for x in w["runs"]), last_end(w)))
         for n, r in sorted(w["ripples"].items()):
-            db.execute("insert into ripples values(%s)" % ",".join("?" * 19), (
+            db.execute("insert into ripples values(%s)" % ",".join("?" * 20), (
                 i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),
                 r.get("boss"), r.get("kills"), r.get("din"), r.get("dout"), r.get("combat"), r.get("minhp"),
-                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto")))
+                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden")))
         db.executemany("insert into offers values(?,?,?,?,?)", [(i,) + o for o in w["offers"]])
         db.executemany("insert into boons values(?,?,?,?)", [(i,) + x for x in w["boons"]])
         db.executemany("insert into affixes values(?,?,?)", [(i,) + x for x in sorted(w["affixes"])])
@@ -470,6 +477,7 @@ def write_db(path, wades, library, visit_rows, meta):
                 int(bool(d.get("auto"))), d.get("room"), json.dumps(d.get("den") or {}), json.dumps(d.get("aff") or []),
                 json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log")})))
         db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
+        db.executemany("insert into affs values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["affs"].items())])
     db.executemany("insert into library values(?,?,?,?)", [
         (n, r.get("rarity"), r.get("category"), r.get("description")) for n, r in sorted(library.items()) if isinstance(r, dict)])
     db.executemany("insert into visits values(?,?,?,?,?,?,?,?,?,?)", visit_rows)
