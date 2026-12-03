@@ -1,0 +1,52 @@
+Source: the maintainer's own client (Leviticus, Magi, v4.7.584 until 17:42:15, then v4.7.592), 2026-12-03, one climb of the Mnemosyne tower, read from the Mudlet buffer.
+The rows are as the client printed them; rows between them and lines of other players are left out where [...] stands. Rows with (MNEM) are ours. A row with a clock time is our prompt.
+The typed commands are not on the screen. The wade log of the profile (wades/2026-12-03_150638.jsonl) has them when no option of the screen had that name: "legendary",
+"Legates of Giacinto" and "legacy". For the refused claim of 17:41:43 it has only the option that our code read from the typed text, "Physical Mastery".
+
+1. Ripple 9. On the screen: Creville's Legacy, Desperation, Legacy, Restoration. Typed: "legendary", refused; then Legacy, taken.
+(MNEM): RECOMMEND Desperation -- Offence; +20% damage while below 50% health; uncommon (ahead of Legacy by 6).
+No such echo of power lingers for you to claim.
+15:30:38:786 [13372] [100] |(504146)|[] Target: Burns 0 
+You can use Windlash again.
+15:30:41:049 [13372] [100] |(504146)|[] Target: Burns 0 
+
+(MNEM): Claimed Legacy (rare) -- now 1 echo(es)
+A fulgent eddy falls still.
+15:30:43:353 [13372] [100] |(504146)|[] Target: Burns 0 
+
+2. Ripple 10. The echo of a boon that we hold is an option. Typed: "legacy". Taken, and our code printed and recorded nothing.
+--------------------------------------------------------------------------------
+(ECHO) Legacy:                Your attacks have a 10% chance to invoke the dazzling charisma of the Great Bard, stunning
+all denizens in the location for 2 seconds. This can only occur once every 5 seconds.
+Dulled Senses:                Ignore the first instance of damage in a ripple that would deal more than 25% of your 
+health.
+Iron Throat:                  Gain 25% resistance to asphyxiation damage.
+Restoration:                  Restore your resources instead.
+--------------------------------------------------------------------------------
+[...]
+A fulgent eddy falls still.
+15:37:33:181 [13372] [100] |(491899)|[] Target: Burns 0 
+
+3. Ripple 11. On the screen: Resilience of Lessers, Plasmatic, Legacy of Giacinto, (ECHO) Legacy, Verdant Scales, Restoration. Typed: "Legates of Giacinto", refused; then Legacy of Giacinto, taken.
+No such echo of power lingers for you to claim.
+15:42:31:860 [13372] [100] |(599027)|[] Target: Burns 0 
+[...]
+(MNEM): Claimed Legacy of Giacinto (uncommon) -- now 1 echo(es)
+A fulgent eddy falls still.
+
+4. Ripple 30. On the screen: Singed Flesh, Physical Mastery, Corrupted Cold, Restoration. Refused, and our code had counted it.
+(MNEM): Claimed Physical Mastery -- now 1 echo(es)
+You are dismayed as the corpse of an errant fog elemental turns to dust in your hands.
+17:41:43:960 [11946] [100] |(515215)|[ [ ??? ]] Target: Burns 0 
+No such echo of power lingers for you to claim.
+17:41:44:052 [11946] [100] |(515215)|[ [ ??? ]] Target: Burns 0 
+[...]
+(MNEM): Claimed Physical Mastery -- now 2 echo(es)
+[...]
+17:42:36:202 [11946] [100] |(515215)|[ [ ??? ]] Target: Burns 0 
+A fulgent eddy falls still.
+17:42:36:289 [11946] [100] |(515215)|[ [ ??? ]] Target: Burns 0 
+
+5. Two rows of the BOON CLAIMED list at 17:42:22, between the two claims of 4. Physical Mastery is not on that list.
+Heroic Strength                1          common
+Legacy                         2          rare

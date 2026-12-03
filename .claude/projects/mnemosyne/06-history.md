@@ -75,7 +75,7 @@ Three functions do the recording, each called from a parser hook in `004_Parsers
 | Function | Called from | Alongside |
 |----------|-------------|-----------|
 | `M._recordOffers(list, ripple)` | `M._reportBoonsOfferedEnriched` (contemplate off) and `M._contemplateNext` (contemplate on, once enrichment finishes) | `M.reportBoonsOffered` |
-| `M._recordClaim(name)` | `M.onBoonClaim` (after `_resolveClaim` yields a canonical name) | `M.reportBoonsSelected` |
+| `M._recordClaim(name)` | `M.onBoonClaimConfirmed`, or `M.checkClaimVerify` with no answer (the plain name of the option, v4.7.595) | `M.reportBoonsSelected` |
 | `M._recordAffixes(list)` | `M.onEffectsHeader` | `M.reportEffects` |
 
 ```
@@ -84,7 +84,7 @@ onBoonsOffered (_inRun) -> _parseNamedBlock -> _reportBoonsOfferedEnriched
     contemplate on :  _contemplateNext(list,1) ...
                       (at completion) _recordOffers(list) ; reportBoonsOffered   -- list now enriched with rarity
 
-onBoonClaim (_inRun)    -> _resolveClaim -> _recordClaim(canonical) ; reportBoonsSelected
+onBoonClaim -> _resolveClaim ; the game's answer -> _recordClaim(plain name) ; reportBoonsSelected
 
 onEffectsHeader (_inRun) -> _parseNamedBlock -> _recordAffixes(list) ; reportEffects
 ```
@@ -175,7 +175,7 @@ Offers, claims and affixes are written while `M.run.active` is set, and that is 
 - **A shallower ripple after the resume** is a new climb: the old one ended where we did not see it. `onRipple` then takes a new number.
 - **A reload in the middle of a climb:** `onRipple` goes on under the same number while the ripple is not shallower than `climb.ripple`.
 - **The second copy.** The `ataxia` settings file holds this history too, and the loader merges it over ours. `_climbKeepAside` / `_climbAfterMerge` put `run` and `climb` back after that merge.
-- **The game's list is the authority (`onOwnedRow`, trigger 013).** `boon claimed` goes out once for each wade. A boon on the list that the claims do not have is added: `fromList = true`, the game's echo count, and no `ripple`, because the list does not say when we took it. It only adds. This also repairs a climb that was split before v4.7.564.
+- **The game's list is the authority (`onOwnedRow`, trigger 013).** `boon claimed` goes out once for each wade. A boon on the list that the claims do not have is added: `fromList = true`, the game's echo count, and no `ripple`, because the list does not say when we took it. The echo count of a boon on the list is the game's, up and down; down since v4.7.595, because a refused claim had been counted. A boon that is not on the list stays. This also repairs a climb that was split before v4.7.564.
 - **Old data is still split.** To join it: the next run goes on with the last one when its first ripple is not lower than the last ripple of the one before.
 
 **The offer screen's combo lines** (`M.comboOfferLines`, 015; printed by `_echoBoonCallouts`, 004). Under each combo boon, one line for each reward it is part of, closest first: how many parts we hold, how many with this one, the names still to get, and the reward's text. A missing part that is on the same screen is yellow; one that a held boon rules out says so. A combo boon with no known recipe says that. With no run tracked the parts are named and no count is given.

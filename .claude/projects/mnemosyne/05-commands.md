@@ -222,11 +222,11 @@ These call the Reporter API directly. The API functions guard only on `M._hasTok
 Alias `002_Boon_Claim.lua` (regex `^(?i)boon claim (.+)$`) is a passthrough intercept of the player's *own* command, **not** a `mnem` subcommand — so playing normally auto-reports boon choices:
 
 ```lua
-send("boon claim " .. matches[2])          -- forward the real game command
-ataxia.mnemosyne.onBoonClaim(matches[2])   -- then report the selection
+send("boon claim " .. ataxia.mnemosyne.claimText(matches[2]))  -- the real game command
+ataxia.mnemosyne.onBoonClaim(matches[2], arm)                  -- counts when the game says so
 ```
 
-`M.onBoonClaim(name)` (in `004_Parsers.lua`) gates on `_inRun()`, trims the name, then resolves it against `M.run.lastOffered` (the canonical boon names from the last offered block) via `M._resolveClaim(name, offered)` — a **slot number** (`boon claim 2` → the 2nd offered boon), an exact case-insensitive name, or a **unique case-insensitive prefix** (`boon claim ham`). On a match it records the claim to local history (`M._recordClaim`, see [06-history.md](06-history.md)) and calls `M.reportBoonsSelected(canonical)` with the game's exact spelling; on no match (or an ambiguous prefix) it `decho`s a diagnostic and reports nothing, so a typo or stale claim never posts a bogus selection. The resolution ladder and how `lastOffered` is populated are covered in [03-parsing-triggers.md](03-parsing-triggers.md#onboonclaimname-from-alias-002).
+`M.claimText` sends the full name when the typed text is the beginning of exactly one option (`boon claim phys`), and else what was typed. A number stays a number: the advisor's list is numbered by score and the screen by order, and a claim is for good. `arm(name)` is the alias's own list of combat flags; a refused claim never runs it (v4.7.595). What the answers of the game do: [03-parsing-triggers.md](03-parsing-triggers.md#onboonclaimname-arm).
 
 ## `wadelog`
 

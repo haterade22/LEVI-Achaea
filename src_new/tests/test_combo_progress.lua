@@ -418,6 +418,155 @@ describe("BOON CLAIMED fills in what this run's claims do not have", function()
   end)
 end)
 
+-- ─── a claim, and the game's answer ─────────────────────────────────────────
+
+-- The screens and both answers are live rows of 2026-12-03: kb/raw/live/boon_claim_refused_2026-12-03.txt.
+-- The real alias and the real triggers 077 and 126 run here.
+describe("a boon claim counts when the game says so", function()
+  local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/002_Boon_Claim.lua"
+  local YES, NO = "A fulgent eddy falls still.", "No such echo of power lingers for you to claim."
+  local R30 = { "Singed Flesh", "Physical Mastery", "Corrupted Cold", "Restoration" }
+  local clock
+  setGlobal("bardWarmarch", nil)
+  for _, f in ipairs({ "selectString", "setBold", "fg", "deselect", "resetFormat" }) do setGlobal(f, function() end) end
+
+  local function at(names, claims)
+    reset(claims)
+    clock = 5000
+    getEpoch = function() return clock end
+    M.run.lastOffered = names
+    M._offerGoneAt, M._offerGoneWhy = nil, nil
+    ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain = 1, true -- one reroll on this screen
+    bardWarmarch = nil
+  end
+  local function claim(text)
+    matches = { "boon claim " .. text, text }
+    dofile(ALIAS)
+    matches = nil
+  end
+  local function game(text)
+    local a = trigger("077_Boon_Claim_Confirmed.lua", text)
+    local b = trigger("126_Boon_Claim_Refused.lua", text)
+    expect(a ~= b).toBeTrue() -- each line is the line of one trigger
+  end
+  local function rows()
+    local out = {}
+    for _, c in ipairs(M.history.claims) do out[#out + 1] = c.name .. " " .. tostring(c.echoes) end
+    return table.concat(out, ", ")
+  end
+  local function printed()
+    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+  end
+  local function selected()
+    for i = #M._queue, 1, -1 do
+      if M._queue[i].endpoint == "/boons_selected" then return M._queue[i].payload.selected[1] end
+    end
+  end
+
+  it("the live screen of ripple 30: the refused claim is nothing, and the next one is the first", function()
+    at(R30)
+    claim("physical mastery")
+    expect(mock.sent_commands[1]).toBe("boon claim physical mastery")
+    expect(rows()).toBe("")                       -- sent is not claimed
+    game(NO)
+    expect(rows()).toBe("")
+    expect(selected()).toBeNil()
+    expect(has(printed(), "Not claimed -- the game knows no option 'physical mastery'. On the screen: "
+      .. "Singed Flesh, Physical Mastery, Corrupted Cold, Restoration.")).toBeTrue()
+    expect(M._offerGone()).toBeFalse()            -- the screen is open, and its reroll still counts
+    expect(M._rerollCount()).toBe(1)
+    expect(ataxiaTemp.mnemOfferChain).toBeTrue()
+    claim("physical mastery")
+    game(YES)
+    expect(rows()).toBe("Physical Mastery 1")
+    expect(selected()).toBe("Physical Mastery")
+    expect(M._offerGone()).toBeTrue()
+    clock = clock + 60
+    fireTimers()                                  -- the timers of both claims find nothing to do
+    expect(rows()).toBe("Physical Mastery 1")
+    expect(has(printed(), "UNCONFIRMED")).toBeFalse()
+  end)
+
+  it("the beginning of a name goes out as the name; a number and a wrong name go out as typed", function()
+    at(R30)
+    claim("phys")
+    claim("2")
+    claim("legendary")
+    expect(table.concat(mock.sent_commands, "|")).toBe("boon claim Physical Mastery|boon claim 2|boon claim legendary")
+  end)
+
+  it("the echo of a boon that we hold is claimed by its plain name", function()
+    at({ "(ECHO) Legacy", "Dulled Senses", "Iron Throat", "Restoration" }, { "Legacy" })
+    claim("legacy")
+    game(YES)
+    expect(mock.sent_commands[1]).toBe("boon claim legacy")
+    expect(rows()).toBe("Legacy 1, Legacy 2")
+    expect(selected()).toBe("(ECHO) Legacy")      -- the tracker gets the name of the offer
+  end)
+
+  it("the combat flags wait for the answer too", function()
+    at({ "Warmarch", "Death's Demise" })
+    setGlobal("mnemDeathsDemise", false)
+    claim("warm")
+    expect(bardWarmarch).toBeNil()
+    game(NO)
+    expect(bardWarmarch).toBeNil()
+    claim("warm")
+    game(YES)
+    expect(bardWarmarch).toBeTrue()               -- a flag of the alias
+    claim("death's demise")
+    expect(mnemDeathsDemise).toBeFalse()
+    game(YES)
+    expect(mnemDeathsDemise).toBeTrue()           -- a flag of M.BOON_FLAGS
+  end)
+
+  it("the command sent twice: the game takes one and refuses the other", function()
+    at(R30)
+    claim("physical mastery"); claim("physical mastery")
+    game(YES); game(NO)
+    expect(rows()).toBe("Physical Mastery 1")
+    expect(M._offerGone()).toBeTrue()             -- the first one closed the screen
+  end)
+
+  it("no answer: it counts after four seconds, and says so", function()
+    at(R30)
+    claim("physical mastery")
+    clock = clock + 3
+    expect(M.checkClaimVerify()).toBeNil()
+    clock = clock + 1.1
+    fireTimers()
+    expect(rows()).toBe("Physical Mastery 1")
+    expect(has(printed(), "the game did not answer the claim of Physical Mastery. It counts as held")).toBeTrue()
+    expect(M.checkClaimVerify()).toBeNil()        -- once
+    expect(rows()).toBe("Physical Mastery 1")
+  end)
+
+  it("outside of the tower no answer is no claim, and an answer with no claim is nothing", function()
+    at(R30)
+    M.run.active, ataxiaBasher.inMnemosyne = false, false
+    claim("warmarch")
+    clock = clock + 10
+    fireTimers()
+    expect(bardWarmarch).toBeNil()
+    expect(rows()).toBe("")
+    game(YES); game(NO)
+    expect(rows()).toBe("")
+  end)
+
+  -- The row is verbatim from the list of that climb. The record of a climb from before v4.7.595 has the refused claim.
+  it("the game's list takes a claim away that it does not count", function()
+    at(R30, { "Coarse Flesh", "Heroic Strength", "Heroic Strength", "Roll Hide" })
+    M.history.claims[3].echoes = 2
+    expect(trigger("013_Boons_List_Row.lua", "Heroic Strength                1          common")).toBeTrue()
+    expect(rows()).toBe("Coarse Flesh 1, Heroic Strength 1, Roll Hide 1")
+    expect(trigger("013_Boons_List_Row.lua", "Legacy                         2          rare")).toBeTrue()
+    expect(trigger("013_Boons_List_Row.lua", "Legacy                         2          rare")).toBeTrue()
+    expect(rows()).toBe("Coarse Flesh 1, Heroic Strength 1, Roll Hide 1, Legacy 2")
+  end)
+
+  getEpoch = function() return 5000 end
+end)
+
 -- ─── one climb, one run number ──────────────────────────────────────────────
 
 describe("a paused climb keeps its run number over a restart", function()
@@ -552,6 +701,7 @@ describe("with reporting off the climb is tracked on our own disk, and nothing i
     M.onRipple("36")
     offerScreen()
     M.onBoonClaim("ogre's strike")
+    M.onBoonClaimConfirmed()
   end
 
   it("a wade starts a run with its own number, and the game's ripple line is the depth", function()

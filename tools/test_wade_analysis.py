@@ -107,6 +107,13 @@ class Journal(unittest.TestCase):
         self.assertEqual(len(w), 1, [(x["first"], x["last"]) for x in w])
         return w[0]
 
+    def test_the_typed_name_of_an_echo_is_its_option(self):
+        # The rows of 2026-12-03_150638.jsonl, ripple 10: until v4.7.595 the log had the typed text for an echo.
+        w = self.one([status(1, 10), rip(9, 10), {"t": 10, "e": "offer", "n": 10, "at": 10, "b": ["(ECHO) Legacy", "Dulled Senses", "Iron Throat", "Restoration"]},
+                      {"t": 11, "e": "claim", "n": 11, "at": 10, "b": "legacy", "ok": True}, status(12, 11)])
+        self.assertEqual(w["boons"], [(11, "Legacy", "claim")])
+        self.assertEqual([o[2] for o in w["offers"] if o[3]], ["Legacy"])
+
     def test_a_wade_from_start_to_death(self):
         rows = [{"t": 1, "e": "open", "ver": "9.9"}, {"t": 1, "e": "start", "coin": "face"}, {"t": 2, "e": "offer", "at": 0, "b": ["S", "X"]},
                 {"t": 3, "e": "claim", "at": 0, "b": "S", "ok": True}, status(4, 1, go=False), rip(104, 1), {"t": 105, "e": "offer", "n": 1, "at": 1, "b": ["A", "B"]},

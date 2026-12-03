@@ -93,7 +93,7 @@ dofile(SCR .. "basher/001_Bashing_Functions.lua")
 
 local FILES = { "340_Slain", "351_Health_Lost_By_Type", "mnemosyne/001_Run_Start", "mnemosyne/002_Ripple_Level", "mnemosyne/003_Effects",
   "mnemosyne/004_Boons_Offered", "mnemosyne/006_Go", "mnemosyne/007_Death", "mnemosyne/008_Objective", "mnemosyne/009_Run_End",
-  "mnemosyne/013_Boons_List_Row", "mnemosyne/016_Run_Pause", "mnemosyne/076_Remaining_Lives", "mnemosyne/077_Boon_Claim_Confirmed", "mnemosyne/095_Boon_Combo_Granted",
+  "mnemosyne/013_Boons_List_Row", "mnemosyne/016_Run_Pause", "mnemosyne/076_Remaining_Lives", "mnemosyne/077_Boon_Claim_Confirmed", "mnemosyne/126_Boon_Claim_Refused", "mnemosyne/095_Boon_Combo_Granted",
   "mnemosyne/123_Wade_Difficulty", "mnemosyne/124_Immunity_Stopped_It", "715_Got_Unknown_Aff", "038_Limb_Broken_L1", "highlighting/027_Parry_Success" }
 local TRIGGERS = {}
 for _, f in ipairs(FILES) do TRIGGERS[#TRIGGERS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end

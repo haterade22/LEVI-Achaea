@@ -697,6 +697,8 @@ describe("onBoonClaim", function()
     reset(true)
     M.run.lastOffered = { "Corrupted Lineage", "Aurum Scales" }
     M.onBoonClaim("corrupted lineage")   -- different casing
+    expect(#sent).toBe(0)                -- nothing counts before the game says so (v4.7.595)
+    M.onBoonClaimConfirmed()
     expect(#sent).toBe(1)
     expect(sent[1].url).toContain("/boons_selected")
     expect(sent[1].payload.selected[1]).toBe("Corrupted Lineage")
@@ -706,6 +708,7 @@ describe("onBoonClaim", function()
     reset(true)
     M.run.lastOffered = { "Corrupted Lineage" }
     M.onBoonClaim("Some Typo")
+    M.onBoonClaimConfirmed()
     expect(#sent).toBe(0)
   end)
 end)
@@ -1784,21 +1787,20 @@ describe("a boon name the game refuses is remembered, skipped, and retryable", f
     M.run = M.run or {}
     M.run.active, M.run.lastOffered = true, { "Hawk Eyes", "Fae-Lapse" }
     M._offerGoneAt = nil
-    local realAuto, realReport, realRecord, realArm, realFlag, realEcho =
-      M._auto, M.reportBoonsSelected, M._recordClaim, M._armClaimVerify, M.latchBoonFlag, M.echo
+    local realAuto = M._auto
     M._auto = function() return true end
-    M.reportBoonsSelected, M._recordClaim, M._armClaimVerify = function() end, function() end, function() end
-    M.latchBoonFlag, M.echo = function() end, function() end
-    local gone
+    local gone, reopened
     local ok, err = pcall(function()
       M.onBoonClaim("Hawk Eyes")
       gone = M._offerGone()
+      M.onBoonClaimRefused()             -- the game refused it: the screen is still there (v4.7.595)
+      reopened = not M._offerGone()
     end)
-    M._auto, M.reportBoonsSelected, M._recordClaim = realAuto, realReport, realRecord
-    M._armClaimVerify, M.latchBoonFlag, M.echo = realArm, realFlag, realEcho
-    M.run.lastOffered, M._offerGoneAt = {}, nil
+    M._auto = realAuto
+    M.run.lastOffered, M._offerGoneAt, ataxiaTemp.mnemClaims = {}, nil, nil
     if not ok then error(err, 0) end
     expect(gone).toBeTrue()
+    expect(reopened).toBeTrue()
   end)
 
   it("the closed-screen window goes stale, so a later refusal is read as a real one", function()
@@ -2964,6 +2966,16 @@ describe("M._resolveClaim()", function()
 
   it("returns nil for an ambiguous prefix", function()
     expect(M._resolveClaim("a", { "Argent", "Aurum" })).toBeNil()
+  end)
+
+  -- Two live screens of 2026-12-03 (the wade log). The user claimed the echo as `legacy`, and the game took it.
+  it("the plain name is the (ECHO) option, also beside a longer name that begins the same", function()
+    expect(M._resolveClaim("legacy", { "(ECHO) Legacy", "Dulled Senses", "Iron Throat", "Restoration" })).toBe("(ECHO) Legacy")
+    local both = { "Resilience of Lessers", "Plasmatic", "Legacy of Giacinto", "(ECHO) Legacy", "Verdant Scales", "Restoration" }
+    expect(M._resolveClaim("legacy", both)).toBe("(ECHO) Legacy")
+    expect(M._resolveClaim("(echo) legacy", both)).toBe("(ECHO) Legacy")
+    expect(M._resolveClaim("legacy of", both)).toBe("Legacy of Giacinto")
+    expect(M._resolveClaim("leg", both)).toBeNil()
   end)
 
   it("returns nil for an out-of-range slot or an unknown name", function()
@@ -5431,60 +5443,7 @@ describe("wade status: lives and wave progress", function()
   end)
 end)
 
--- `A fulgent eddy falls still.` -- our boon flags latch at SEND time, so a REFUSED claim arms
--- automation for a boon we do not hold. The confirmation is the game's own proof.
-describe("boon claim verification", function()
-  local M = ataxia.mnemosyne
-
-  local function armed(name)
-    ataxiaTemp = ataxiaTemp or {}
-    ataxiaTemp.mnemClaimPending, ataxiaTemp.mnemClaimConfirms = nil, nil
-    M._armClaimVerify(name)
-  end
-
-  it("arms on the claim and clears on the confirmation", function()
-    armed("Warmarch")
-    expect(ataxiaTemp.mnemClaimPending ~= nil).toBeTrue()
-    M.onBoonClaimConfirmed()
-    expect(ataxiaTemp.mnemClaimPending).toBe(nil)
-    expect(ataxiaTemp.mnemClaimConfirms).toBe(1)
-  end)
-
-  it("does not warn while the claim is still fresh", function()
-    armed("Warmarch")
-    ataxiaTemp.mnemClaimConfirms = 1 -- the line is known to fire for us
-    expect(M.checkClaimVerify()).toBe(nil)
-    expect(ataxiaTemp.mnemClaimPending ~= nil).toBeTrue() -- still pending, not consumed
-  end)
-
-  it("warns once the window passes -- the claim may never have landed", function()
-    armed("Warmarch")
-    ataxiaTemp.mnemClaimConfirms = 1
-    ataxiaTemp.mnemClaimPending.at = (getEpoch() - 30)
-    expect(M.checkClaimVerify()).toBe("Warmarch")
-    expect(ataxiaTemp.mnemClaimPending).toBe(nil) -- consumed: warn once, not every ripple
-  end)
-
-  -- THE GUARD THAT KEEPS IT HONEST. This wording is second-hand -- adopted from another
-  -- player's script, never seen in our own logs. Until we have seen it fire at least once we
-  -- cannot tell "the claim failed" from "the game does not print that line to us", and warning
-  -- on the latter after every claim trains the user to ignore the warning.
-  it("stays quiet if that line has NEVER been seen", function()
-    armed("Warmarch")
-    ataxiaTemp.mnemClaimConfirms = nil
-    ataxiaTemp.mnemClaimPending.at = (getEpoch() - 30)
-    expect(M.checkClaimVerify()).toBe(nil)
-  end)
-
-  -- A confirmation with nothing pending is normal: the user can claim from the game's own
-  -- menu without going through our alias.
-  it("tolerates a confirmation we never armed", function()
-    ataxiaTemp = ataxiaTemp or {}
-    ataxiaTemp.mnemClaimPending, ataxiaTemp.mnemClaimConfirms = nil, nil
-    M.onBoonClaimConfirmed()
-    expect(ataxiaTemp.mnemClaimConfirms).toBe(1)
-  end)
-end)
+-- The answers to a boon claim (confirmed, refused, none): test_combo_progress.lua, with the real alias and triggers.
 
 -- ============================================================================
 -- v4.7.285 -- FURY ON at every wade entry

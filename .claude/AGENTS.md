@@ -347,6 +347,12 @@ called Confirm, so an *unacknowledged* draw stamped the affliction anyway. A lap
 do not know", which is not "it landed" — `ataxiaBasher_mnemLdeckLapse` (`basher/010:335`)
 holds the card's interval and releases the replay, and stamps nothing.
 
+**A warning beside a send-time stamp is not the fix (v4.7.595).** A boon claim was recorded, armed and reported when the command went out. v4.7.278 knew that a
+refusal leaves a boon that we do not hold, and only warned, because the confirmation line was second-hand. The line then came 45 times in one day and nobody went
+back, until a refused claim made "2 echoes" of one boon. When a guard says "until this line is confirmed", the first capture of the line is the task. The same
+look at the live data showed the other half: an `(ECHO)` option was never matched by its plain name, 938 offers with 0 claims. A count of zero in a place that
+must have some is a fault, and one query finds it.
+
 **Rule:** never let an optimistic state stamp authorise a resource spend in the same round.
 Confirmation, lapse and rejection are three different facts about the world and need three
 different functions; sharing one is how the fix re-introduces the bug.

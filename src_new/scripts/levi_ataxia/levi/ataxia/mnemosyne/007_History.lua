@@ -335,7 +335,8 @@ end
 -- A boon on it that this run's claims do not have is added to them. Everything that asks "what do we
 -- hold" reads the claims -- combo progress, conflicts, immunities, permanent afflictions, the bonuses
 -- panel -- and the claims miss a boon taken while the reporter was off, or recorded under another run
--- number. It only adds: a boon that is not on the list is left alone, because a list can be cut short.
+-- number. A boon that is not on the list is left alone, because a list can be cut short. The count of one
+-- that is on it is the game's, up and down (down since v4.7.595: a refused claim had been counted).
 -- `boon claimed` is sent once for each wade (`_relatchBoons`).
 --
 -- `fromList` marks such a row, and it has no `ripple`: the list does not say when we took the boon.
@@ -347,15 +348,25 @@ function M.onOwnedRow(name, echoes, rarity)
   local h = M.history
   if type(h.claims) ~= "table" then return false end
   echoes = tonumber(echoes) or 1
-  local last, most = nil, 0
-  for _, c in ipairs(h.claims) do
+  local last, most, rows = nil, 0, {}
+  for i, c in ipairs(h.claims) do
     if c.run == h.run and type(c.name) == "string"
       and ((M._baseBoonName and M._baseBoonName(c.name)) or c.name) == base then
       last, most = c, math.max(most, tonumber(c.echoes) or 1)
+      rows[#rows + 1] = i
     end
   end
   if last then
-    if echoes > most then last.echoes = echoes end -- the game counts more copies than we saw claimed
+    if echoes > most then
+      last.echoes = echoes -- the game counts more copies than we saw claimed
+    elseif echoes >= 1 and echoes < math.max(most, #rows) then
+      for k = #rows, echoes + 1, -1 do table.remove(h.claims, rows[k]) end -- the last claims of it go
+      for k = 1, math.min(echoes, #rows) do
+        local c = h.claims[rows[k]]
+        c.echoes = math.min(tonumber(c.echoes) or 1, echoes)
+      end
+      if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
+    end
     return false
   end
   local _, description = M._histBoonInfo(base)

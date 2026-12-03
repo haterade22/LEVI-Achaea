@@ -295,6 +295,8 @@ def apply_row(w, r):
         w["offers"] += [(max(1, r.get("at", n - 1)), w["screen"], b, 0) for b in names]
     elif e == "claim" and r.get("ok") and r.get("b") not in (None, "?"):
         name = base_boon(r["b"])
+        # The option of the screen, also when the log has the typed text: a claim of an echo, until v4.7.595.
+        name = next((o[2] for o in w["offers"] if o[1] == w["screen"] and o[2].lower() == name.lower()), name)
         for i in range(len(w["offers"]) - 1, -1, -1):
             o = w["offers"][i]
             if o[1] != w["screen"]:

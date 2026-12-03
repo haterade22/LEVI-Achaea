@@ -79,7 +79,9 @@ boons offer: "...flickers of power that may aide you..."   [trig 004]
           v4.7.91 — no longer gated behind the slow per-boon BOON CONTEMPLATE chain,
           which raced the _capturing slot and could stall + drop the whole report)
 "BOON CLAIM <name>"                          [alias 002, user command]
-  └─ onBoonClaim(name) → match against lastOffered → POST /boons_selected
+  └─ onBoonClaim(name, arm) → match against lastOffered, wait for the game's answer
+"A fulgent eddy falls still."                 [trig 077] → record, arm the flags, POST /boons_selected
+"No such echo of power lingers for you to claim." [trig 126] → nothing is claimed
 
 ──────────────  pause (suspend, not end)  ──────────────
 

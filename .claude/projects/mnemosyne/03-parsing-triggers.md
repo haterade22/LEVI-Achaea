@@ -103,7 +103,7 @@ That POST is gated on **`_auto()`, not `_inRun()`**. `_inRun()` additionally req
 
 **Triggers 023 and 024 are DELETED** (v4.7.288). They were the Reaper tithe counter and its BOONS-row latch; the boon was removed from the game on 2026-09-01, so both matched a line that can never print again. The ordering constraint that used to live here — `reaperOnWade()` before `onRunStart()`, so a pause-resume wade kept the kill tally — went with them. **Trigger 078 (`Audit records:`) is the current highest number.**
 
-`BOON CLAIM <name>` is not a trigger but an alias intercept (`002_Boon_Claim`, regex `^(?i)boon claim (.+)$`) that passes the real command through and then calls `onBoonClaim(name)` — detail in [05-commands.md](05-commands.md).
+`BOON CLAIM <name>` is not a trigger but an alias intercept (`002_Boon_Claim`, regex `^(?i)boon claim (.+)$`) that passes the real command through and then calls `onBoonClaim(name, arm)`; the claim counts when the game answers (triggers 077 and 126) — detail in [05-commands.md](05-commands.md).
 
 ## Multi-line block capture — `_captureLines`
 
@@ -187,9 +187,17 @@ The sequential contemplate walk **is no longer on the offer path** — `_reportB
 - **`_parseContemplate(lines)`** returns `{ rarity, num_echoes_possible, description, quote }`. It reads `Rarity: <r>`, the authoritative **`Maximum echoes: N`** line (printed only for echo-capable boons → `num_echoes_possible = N`), and `Can echo: <Yes/No>` (`No` → `0`, `Yes` → a floor of `1` that a `Maximum echoes` line refines to `N`) — so an echo-capable boon reports its real cap, not a flat `1`, and the `Maximum echoes` line is consumed as meta rather than leaking into the description. It then advances through sections `meta → desc → quote`: non-blank lines after the meta rows build the description paragraph, a blank line switches to the quote section, and the trailing double-quoted line becomes `quote` (surrounding `"` stripped).
 - **Description authority.** For a boon the catalogue already describes, `_boonFillNext` passes `_learnBoon` NO description: the offer screen's text is authoritative and already wrap-joined. (This was `_applyContemplate`'s rule on the old offer-path chain, removed in v4.7.322.)
 
-### `onBoonClaim(name)`
+### `onBoonClaim(name, arm)`
 
-Called from the alias. `name` is resolved against `M.run.lastOffered` by `_resolveClaim(name, offered)` — a **slot number** (`boon claim 2` → `offered[2]`), an exact case-insensitive name, or a **unique case-insensitive prefix**. On a hit the claim is recorded to local history (`_recordClaim`, see [06-history.md](06-history.md)) and `reportBoonsSelected` is sent with the **canonical** offered spelling. A typo, an ambiguous prefix, or a stale claim reports nothing and only `decho`s — see [05-commands.md](05-commands.md).
+Called from the alias when the command is sent. `name` is resolved against `M.run.lastOffered` by `_resolveClaim(name, offered)`: a **slot number** (`boon claim 2` is `offered[2]`), an exact case-insensitive name, with or without `(ECHO)`, or a **unique case-insensitive beginning**. The claim then waits in `ataxiaTemp.mnemClaims` (session state) for the game:
+
+| The game | Handler | What happens |
+|---|---|---|
+| `A fulgent eddy falls still.` (077) | `M.onBoonClaimConfirmed` | `_recordClaim` and the flags with the plain name, `bonuses.refresh`, `reportBoonsSelected` with the offered spelling (its `(ECHO)` too), `arm(name)` of the alias |
+| `No such echo of power lingers for you to claim.` (126) | `M.onBoonClaimRefused` | Nothing is claimed. The reroll count and the open screen are as before the command. One line with the names on the screen |
+| nothing for 4 s | `M.checkClaimVerify`, from a timer and from the ripple line | It counts, with a warning. Outside of the tower it is dropped |
+
+Two things happen at the send, because they are about the screen: the reroll chain ends and the contemplates of that screen stop. A typed text that is no option (or an ambiguous beginning) is never recorded or reported, and only its `arm` runs when the game takes it.
 
 ## Deterministic monster capture
 
@@ -348,6 +356,7 @@ blocks **we were already parsing and then discarding**.
 | `mnemosyne/075` | `Wave progress:  <n>` | `M.onWaveProgress` |
 | `mnemosyne/076` | `Remaining lives:  <n>` | `M.onLivesLeft` |
 | `mnemosyne/077` | `A fulgent eddy falls still.` | `M.onBoonClaimConfirmed` |
+| `mnemosyne/126` | `No such echo of power lingers for you to claim.` | `M.onBoonClaimRefused` |
 | `mnemosyne/116` | `Stilled time remaining:  <duration>` (2026-11-30) | `M.onStilledTime` |
 
 **075 and 076 are anchorless on purpose.** Both fields sit inside an indented status block, so `^`
@@ -364,15 +373,8 @@ wrong guess kills us in a no-flee instance.
 
 **116 is the new wade status row** (capture `kb/raw/live/mnemosyne_wade_status_stilled_2026-11-30.txt`, between `Rerolls:` and `Wave progress:`). Anchored, because the captured row starts at column 0. Only `48 hours` is CAPTURED; "1 hour", "N minutes", "N hours and M minutes", "N hours, M minutes", "N seconds", "none"/"0" are INFERRED (`M._parseStilledTime`); anything else is kept raw and echoed with "not parsed". State is `M.run.stilled = {raw, secs, at}`, cleared in `M._resetRun` like lives. The line is highlighted (gold, bold) on every wade status; `(MNEM): Stilled time: 48 h left` echoes on first read and on change only. `mnem status` shows a `Stilled:` row. NOT wired into any decision. **OPEN QUESTION: how many times can a run be stilled, and what does one still cost?** Source of the question: the maintainer, 2026-11-30 ("How many times we can pause"); no capture answers it. Tests: `src_new/tests/test_mnemosyne_stilled_time.lua`.
 
-**077 closes a real hole.** Boon flags latch at SEND time -- the claim alias passes the command
-through and immediately calls `onBoonClaim`, which records history, latches the flag and posts
-telemetry -- so a claim the game REFUSES still armed that boon's automation for the whole run. It
-**warns rather than un-latching**, the same call made for the Arc proof-of-life: the wording is
-second-hand, and if claims can also succeed silently then auto-reverting would strip real boons.
-Second guard: it stays silent until that line has fired at least once, because until then "the claim
-failed" and "the game does not print this to us" are the same observation, and a warning after every
-claim is one the user learns to ignore. Verified from `onRipple` (a ripple boundary is well past the
-4s window) rather than a timer, since a `tempTimer` id must never be serialized.
+**077 and 126 decide a claim (v4.7.595).** From v4.7.278 on, 077 could only warn: the wording was second-hand, so the history, the flags and the telemetry went out
+with the command. The wade log of 2026-12-03 has 48 claims, 45 with the line of 077 and 3 with the line of 126, so now the line decides. See `onBoonClaim` above.
 
 ## The 2026-09-01 affix and boon rebalance (v4.7.288)
 

@@ -33,20 +33,10 @@ patterns:
 - pattern: A fulgent eddy falls still
   type: 1
 ]]--
--- `A fulgent eddy falls still.` -- THE GAME CONFIRMING A BOON CLAIM LANDED.
---
--- Adopted from MediaRes' standalone tracker (2026-08-20), and it closes a real hole rather
--- than adding a nicety. Our boon flags latch at SEND time: the claim alias passes the command
--- through and immediately calls onBoonClaim, which records the history, latches the flag and
--- posts the telemetry. NOTHING in that chain knows whether the game accepted it -- so a claim
--- the game refuses (wrong name, eddy already spent, screen gone) still arms that boon's
--- automation for the rest of the run. A Bard swaps to paean for a Warmarch it never got.
---
--- Same rule this codebase keeps re-learning: where the game speaks about its own state, our
--- bookkeeping is the fallback (v4.7.266, v4.7.270, v4.7.271).
---
--- It WARNS rather than un-latching -- see M.onBoonClaimConfirmed for why that asymmetry is
--- deliberate while this wording is still second-hand.
+-- `A fulgent eddy falls still.` -- the game confirms a boon claim, and only now does it count:
+-- history, combat flags, bonuses panel, tracker (M.onBoonClaimConfirmed, mnemosyne/004, v4.7.595).
+-- The refusal is trigger 126. First adopted from MediaRes' standalone tracker (2026-08-20); our own
+-- captures: kb/raw/live/boon_claim_refused_2026-12-03.txt.
 if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.onBoonClaimConfirmed then
 	ataxia.mnemosyne.onBoonClaimConfirmed()
 end

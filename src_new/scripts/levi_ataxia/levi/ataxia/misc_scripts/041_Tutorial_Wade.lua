@@ -114,7 +114,7 @@ ataxiaTutorial.addChapter({
       },
       steps = {
         { "mnem advise", "the score of the last offer again, with the reasons" },
-        { "boon claim <boon name>", "take one. The package notes it and changes its rounds where the boon asks for it" },
+        { "boon claim <boon name>", "take one; the beginning of the name is enough. The package notes it and changes its rounds where the boon asks for it" },
       },
       cmds = {
         { "boon reroll", "a new offer", game = true },

@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-03 - v4.7.595: A boon claim counts when the game says so, and an echo counts too
+
+**Why.** A live look at a climb. The maintainer claimed Physical Mastery, the game answered `No such echo of power lingers for you to claim.`, and the package
+had counted it already. The next claim was taken, so the record had 2 echoes of one boon. A refused claim that is not made again was worse: a boon that we
+do not hold was "held", with its immunities, its combat flags, and a false pick in the tracker.
+
+**What changes:**
+
+- **The game's line decides.** `A fulgent eddy falls still.` counts the claim (record, combat flags, bonuses panel, tracker). The refusal drops it and prints
+  `Not claimed -- the game knows no option '...'`, with the names on the screen. With no answer in 4 seconds it counts, with a warning.
+- **The echo of a boon counts.** The screen calls it `(ECHO) Legacy` and the player types `legacy`. The package did not match the two, so no echo claim was ever
+  recorded or reported: 938 echo offers and 0 claims in the maintainer's history. The bonuses panel and the advisor then had one copy too few until the
+  game's own list was read.
+- **The beginning of a name is enough:** `boon claim phys` sends `boon claim Physical Mastery` when one option on the screen begins so. A number goes out as typed.
+- **The game's list (`boon claimed`) also takes away** what it does not count. The list is read after a reimport, so a climb that has a refused claim in its
+  record is correct after the update.
+
+**How.** `M.onBoonClaim`, `onBoonClaimConfirmed`, `onBoonClaimRefused`, `checkClaimVerify`, `claimText` and `_resolveClaim` (`mnemosyne/004_Parsers.lua`),
+`M.onOwnedRow` (007), the new trigger `mnemosyne/126`, and the alias `002_Boon_Claim`, whose flags are now a function that waits for the answer.
+`tools/wade_db.py` reads the typed name of an older echo claim as its option. Tests: `test_combo_progress.lua`, with the real alias and triggers and the live
+lines (`kb/raw/live/boon_claim_refused_2026-12-03.txt`). The facts: `kb/mechanics/mnemosyne-boons.md`.
+
 ## 2026-12-03 - v4.7.594: a retreat knows the way back while a pull waits, and each tower death is examined
 
 **Why.** The maintainer: "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" The five

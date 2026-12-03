@@ -908,9 +908,7 @@ function M.onRipple(n)
   -- Forget per-room / in-flight card state; the per-card intervals deliberately
   -- survive (charges are global and regenerate hourly, not per ripple).
   if ataxiaBasher_mnemLdeckReset then ataxiaBasher_mnemLdeckReset() end
-  -- A ripple boundary is well past the CLAIM_CONFIRM_WINDOW of anything claimed at the boon
-  -- screen we just left, so this is the natural place to notice a claim that was never
-  -- confirmed. Polled rather than timered so it is reload-safe (never serialize a tempTimer id).
+  -- A claim that the game never answered, when a reload took the claim's own timer away.
   if M.checkClaimVerify then M.checkClaimVerify() end
   -- Context guard: a stray/re-read "You wade N deep" seen outside a dive must not
   -- BOOTSTRAP a phantom run. Require in-Mnemosyne context to first assert active;
@@ -2631,120 +2629,147 @@ function M.onMonsters(str)
   table.insert(M.run.pendingMonsters, str)
 end
 
--- Fires from the BOON CLAIM alias. Only a selection that matches one of the boons
--- we saw offered counts (resolving the game's exact spelling); a typo or stale claim
--- records and reports nothing rather than a bogus selection. With reporting off (v4.7.568)
--- all of it happens but the report.
-function M.onBoonClaim(name)
+-- ---------------------------------------------------------------------------
+-- A BOON CLAIM COUNTS WHEN THE GAME SAYS SO (v4.7.595)
+-- ---------------------------------------------------------------------------
+--
+-- The command, and the two answers of the game (kb/raw/live/boon_claim_refused_2026-12-03.txt):
+--
+--     A fulgent eddy falls still.                       it is ours (trigger 077)
+--     No such echo of power lingers for you to claim.   refused, the screen stays (trigger 126)
+--
+-- Until v4.7.595 everything happened when the command was SENT: the history, the combat flags, the
+-- tracker. A refused claim was then a boon that we did not hold, and the next try made it an echo
+-- (live: "Claimed Physical Mastery -- now 2 echo(es)" for one boon). v4.7.278 could only warn,
+-- because the first line was second-hand. Now it is ours: of the 48 claims in the wade log of 2026-12-03,
+-- 45 got the first line and the other three the second. None got no answer.
+--
+-- So a claim waits in a queue (the game answers in the order of the commands) for one of three things:
+-- the confirmation counts it, the refusal drops it, and with no answer at all it counts after
+-- CLAIM_CONFIRM_WINDOW seconds, with a warning -- a lost line must not cost a boon that we hold.
+-- The queue is session state: `ataxiaTemp`, never saved.
+M.CLAIM_CONFIRM_WINDOW = 4
+
+local function claimQueue()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.mnemClaims = ataxiaTemp.mnemClaims or {}
+  return ataxiaTemp.mnemClaims
+end
+
+-- What the alias sends. The game wants the name, and `_resolveClaim` also knows an option by the
+-- beginning of it: then the full name goes out, so that what we send is what we record. A number goes
+-- out as it is: our own list is numbered by score, the screen's by order, and a claim is for good.
+function M.claimText(text)
+  local typed = (tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+  local full = not typed:match("^%d+$") and M._resolveClaim(typed, M.run and M.run.lastOffered)
+  full = full and M._baseBoonName(full)
+  if not full or full:lower() == typed:lower() then return typed end
+  return full
+end
+
+-- Fires from the BOON CLAIM alias, when the command is sent. `arm(name)` sets the combat flags of the
+-- alias; it runs when the claim counts, with the boon's name (or the typed text, when no option on the
+-- screen is that).
+function M.onBoonClaim(name, arm)
   if ataxiaWades and type(name) == "string" then ataxiaWades.onClaim(name) end -- the wade log (020)
-  local reporting = M._inRun()
-  if not reporting and not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   if type(name) ~= "string" then return end
   name = name:gsub("^%s+", ""):gsub("%s+$", "")
   if name == "" then return end
-  local canonical = M._resolveClaim(name, M.run.lastOffered)
-  if not canonical then
-    return M.decho("BOON CLAIM '" .. name .. "' not resolvable against last offered set; not reporting.")
-  end
-  -- A CLAIM ENDS THE CHAIN, which is what keeps Prospero's Fortune from being miscounted:
-  -- Negotiator's every-fifth-claim second pick opens another offer screen, but a claim
-  -- intervened, so the screen that follows starts a fresh chain rather than reading as a reroll.
-  M._rerollReset()
-  -- The other options are gone the moment we claim, so the contemplate chain must stop asking
-  -- for them (v4.7.328): this is what keeps the refusal from happening at all.
-  if M.offerScreenGone then M.offerScreenGone("claim") end
-  -- Local history (#6). It needs a run to belong to, or the claim lands in the last one's bucket.
-  if M.run.active and M._recordClaim then M._recordClaim(canonical) end
-  if M.latchBoonFlag then M.latchBoonFlag(canonical) end -- generic flags (v4.7.241)
-  -- The bonuses panel is derived from the claim history, so it is stale the instant a claim
-  -- lands. pcall'd: a display refresh must never break the claim path it hangs off.
-  if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
-  if reporting then M.reportBoonsSelected(canonical) end
-  -- ...and arm the VERIFICATION. Everything above happens because we SENT the command
-  -- (see the alias): the flag latches, the history records, the telemetry posts. Nothing
-  -- yet knows whether the game accepted it. See M.onBoonClaimConfirmed below.
-  M._armClaimVerify(canonical)
-end
-
--- ---------------------------------------------------------------------------
--- THE CLAIM CONFIRMATION LINE (v4.7.278) -- `A fulgent eddy falls still.`
--- ---------------------------------------------------------------------------
---
--- From MediaRes' tracker, and it closes a real hole. Our boon flags latch at SEND time
--- (aliases/.../002_Boon_Claim.lua passes the command through, then calls onBoonClaim), so a
--- claim the game REFUSES -- wrong name, eddy already spent, screen gone -- still flips the
--- flag. We then run that boon's automation for the rest of the run on a boon we do not
--- hold: the Bard swaps to paean for a Warmarch we never got, the Knight swings arc at 3
--- denizens for an Indiscriminate that is not there.
---
--- This is the rule this codebase keeps re-learning stated once more: WHERE THE GAME SPEAKS
--- ABOUT ITS OWN STATE, OUR BOOKKEEPING IS THE FALLBACK (v4.7.266 distortion, v4.7.270
--- augment refusal, v4.7.271 augment cooldown).
---
--- IT WARNS, IT DOES NOT UN-LATCH. Deliberate, and the same call made for the Arc proof of
--- life (v4.7.245): this wording is captured from one source and we have never seen it
--- ourselves. If it turns out claims can succeed silently -- a different wording, a gag, a
--- line eaten by a spammy screen -- then auto-reverting would strip real boons, which is a
--- far worse failure than a warning that occasionally cries wolf. Promote it to an un-latch
--- only once the line is confirmed to fire on every successful claim.
-M.CLAIM_CONFIRM_WINDOW = 4 -- seconds a claim may stay unconfirmed before we say so
-
-function M._armClaimVerify(canonical)
   ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.mnemClaimPending = { name = canonical, at = (getEpoch and getEpoch()) or os.time() }
+  local p = { text = name, arm = arm, at = (getEpoch and getEpoch()) or os.time() }
+  if M._inRun() or (ataxiaBasher and ataxiaBasher.inMnemosyne) then
+    p.name = M._resolveClaim(name, M.run.lastOffered)
+    if not p.name then M.decho("BOON CLAIM '" .. name .. "' not resolvable against last offered set; not reporting.") end
+  end
+  if p.name then
+    p.rerolls, p.chain = ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain
+    p.goneAt, p.goneWhy = M._offerGoneAt, M._offerGoneWhy
+    -- A CLAIM ENDS THE CHAIN, which is what keeps Prospero's Fortune from being miscounted:
+    -- Negotiator's every-fifth-claim second pick opens another offer screen, but a claim
+    -- intervened, so the screen that follows starts a fresh chain rather than reading as a reroll.
+    M._rerollReset()
+    -- The other options are gone the moment we claim, so the contemplate chain must stop asking
+    -- for them (v4.7.328): this is what keeps the refusal from happening at all.
+    if M.offerScreenGone then M.offerScreenGone("claim") end
+  end
+  table.insert(claimQueue(), p)
+  if tempTimer then tempTimer(M.CLAIM_CONFIRM_WINDOW + 0.1, function() M.checkClaimVerify() end) end
 end
 
+-- The claim counts. Only one that matches an option of the screen is recorded and reported, with the
+-- game's spelling; with reporting off (v4.7.568) all of it happens but the report.
+local function claimCounts(p)
+  local base = p.name and (M._baseBoonName(p.name) or p.name)
+  if base then
+    -- Local history (#6). It needs a run to belong to, or the claim lands in the last one's bucket.
+    if M.run.active and M._recordClaim then M._recordClaim(base) end
+    if M.latchBoonFlag then M.latchBoonFlag(base) end -- generic flags (v4.7.241)
+    -- The bonuses panel is derived from the claim history, so it is stale the instant a claim
+    -- lands. pcall'd: a display refresh must never break the claim path it hangs off.
+    if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
+    if M._inRun() then M.reportBoonsSelected(p.name) end -- as the offer said it, with its (ECHO)
+  end
+  if p.arm then p.arm(base or p.text) end
+end
+
+-- `A fulgent eddy falls still.` (trigger 077)
 function M.onBoonClaimConfirmed()
   if ataxiaWades then ataxiaWades.onClaimed() end -- the wade log (020): the game line makes it a claim
-  ataxiaTemp = ataxiaTemp or {}
-  local p = ataxiaTemp.mnemClaimPending
-  ataxiaTemp.mnemClaimPending = nil
-  ataxiaTemp.mnemClaimConfirms = (tonumber(ataxiaTemp.mnemClaimConfirms) or 0) + 1
-  -- A confirmation with nothing pending is not an error: the user can claim from the game's
-  -- own menu without going through our alias, and that is a claim we never armed.
-  if not p then return end
-  M.decho("boon claim CONFIRMED: " .. tostring(p.name))
+  local p = table.remove(claimQueue(), 1)
+  -- Nothing waits: a claim that did not go through our alias.
+  if p then claimCounts(p) end
 end
 
--- Polled rather than timered, so it is reload-safe (a tempTimer id must never be serialized,
--- v4.7.192) and so a claim armed before a SYSUPDATE cannot leave a warning permanently owed.
-function M.checkClaimVerify()
-  ataxiaTemp = ataxiaTemp or {}
-  local p = ataxiaTemp.mnemClaimPending
-  if not p then return nil end
-  local now = (getEpoch and getEpoch()) or os.time()
-  if (now - (tonumber(p.at) or now)) < (tonumber(M.CLAIM_CONFIRM_WINDOW) or 4) then return nil end
-  ataxiaTemp.mnemClaimPending = nil
-  -- Only worth warning if we have EVER seen the line. Until then we cannot distinguish "the
-  -- claim failed" from "this game does not print that line to us", and warning on the latter
-  -- every single claim would train the user to ignore it.
-  if (tonumber(ataxiaTemp.mnemClaimConfirms) or 0) == 0 then
-    M.decho("claim verify: no confirmation seen yet, and none ever seen -- staying quiet.")
-    return nil
+-- `No such echo of power lingers for you to claim.` (trigger 126). The screen is still open, so the
+-- reroll chain and the contemplates go on as if nothing was sent.
+function M.onBoonClaimRefused()
+  local p = table.remove(claimQueue(), 1)
+  if not p then return false end
+  if p.name then
+    ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain = p.rerolls, p.chain
+    M._offerGoneAt, M._offerGoneWhy = p.goneAt, p.goneWhy
   end
-  M.echo("<indian_red>BOON CLAIM UNCONFIRMED<reset> -- <white>" .. tostring(p.name)
-    .. "<reset> was claimed but no <grey>'A fulgent eddy falls still.'<reset> followed."
-    .. "\n  <a_darkmagenta>Its automation is armed anyway. Check <white>BOONS<a_darkmagenta> before trusting it.")
-  return p.name
+  local names = {}
+  for _, n in ipairs((M.run and M.run.lastOffered) or {}) do names[#names + 1] = M._baseBoonName(n) end
+  M.echo("<indian_red>Not claimed<reset> -- the game knows no option '<white>" .. p.text .. "<reset>'."
+    .. (#names > 0 and (" On the screen: <gold>" .. table.concat(names, "<reset>, <gold>") .. "<reset>.") or ""))
+  return true
 end
 
-
+-- No answer. From a timer of the claim, and from the ripple line for a claim that a reload cut off from
+-- its timer. Returns the name of the last one that it counted.
+function M.checkClaimVerify()
+  local q, now, last = claimQueue(), (getEpoch and getEpoch()) or os.time(), nil
+  while q[1] and (now - (tonumber(q[1].at) or 0)) >= M.CLAIM_CONFIRM_WINDOW do
+    local p = table.remove(q, 1)
+    if M._inRun() or (ataxiaBasher and ataxiaBasher.inMnemosyne) then
+      last = p.name or p.text
+      M.echo("<indian_red>BOON CLAIM UNCONFIRMED<reset> -- the game did not answer the claim of <white>" .. last
+        .. "<reset>. It counts as held; <cyan>boon claimed<reset> shows what you hold.")
+      claimCounts(p)
+    end
+  end
+  return last
+end
 
 -- Resolve a "boon claim <arg>" argument to a canonical offered name: a slot
 -- NUMBER (boon claim 2 -> the 2nd offered boon), an exact case-insensitive name,
 -- or a UNIQUE case-insensitive prefix (boon claim hammer). Returns nil if
 -- unresolved or if a prefix is ambiguous (matches more than one offered boon).
+-- An option `(ECHO) Legacy` is claimed as `legacy` (live, 2026-12-03). Until v4.7.595 that matched
+-- nothing, so no claim of an echo was ever recorded or reported (938 echo offers, 0 claims).
 function M._resolveClaim(name, offered)
   offered = offered or {}
   local n = name:match("^%d+$")
   if n then return offered[tonumber(n)] end -- slot number (array is in offer order)
   local lower = name:lower()
+  local function plain(off) return (M._baseBoonName(off) or off):lower() end
   for _, off in ipairs(offered) do -- exact, case-insensitive
-    if off:lower() == lower then return off end
+    if off:lower() == lower or plain(off) == lower then return off end
   end
   local match, count = nil, 0 -- unique case-insensitive prefix
   for _, off in ipairs(offered) do
-    if off:lower():sub(1, #lower) == lower then
+    if plain(off):sub(1, #lower) == lower then
       match = off
       count = count + 1
     end

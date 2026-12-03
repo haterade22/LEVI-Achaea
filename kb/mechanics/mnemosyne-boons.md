@@ -3,6 +3,7 @@ topic: mnemosyne-boons
 confidence: mixed (tagged per claim)
 sources:
   - kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt
+  - kb/raw/live/boon_claim_refused_2026-12-03.txt
   - kb/raw/live/vampire_death_2026-12-03.txt
   - kb/raw/live/survey_silence_death_2026-12-03.txt
   - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
@@ -73,6 +74,18 @@ some of the records are of that class, so a count over all of them says nothing.
 - `Stilled time remaining` was "30 hours and 24 minutes" after two pauses of a 48-hour budget. **CONFIRMED (live)** that the
   row goes down. What happens at zero is **UNKNOWN**.
 - `BOON CLAIMED` prints the echo count in the second column: "Death's Demise   2   common". **CONFIRMED (live)**
+
+## BOON CLAIM: two answers, and the name that the game wants
+
+From `kb/raw/live/boon_claim_refused_2026-12-03.txt` and the wade log of that day (48 claims: 45 taken, 3 refused, none without an answer).
+
+- Taken: `A fulgent eddy falls still.`, at once. With a second pick, `Claim another boon.` follows. **CONFIRMED (live)**
+- Refused: `No such echo of power lingers for you to claim.` The screen stays open and nothing is spent. **CONFIRMED (live)**, for a wrong name.
+- An option `(ECHO) Legacy` is claimed as `legacy`. **CONFIRMED (live)**
+- The beginning of a name (`phys`) is refused. **INFERRED** from one refused claim that our code read as Physical Mastery; the typed text is not kept.
+  Our alias sends the full name for it since v4.7.595.
+- **Our history has no claim of an echo before v4.7.595** (938 echo offers, 0 claims). A count of how often a boon was taken misses them, also in the
+  numbers of this page.
 
 ## An immunity boon prints each affliction that it stops
 
