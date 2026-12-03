@@ -1,4 +1,4 @@
-# Getting Started with LEVI-Achaea
+# Getting Started with The Leviticus Code
 
 ## Quick Start
 
@@ -39,7 +39,7 @@ The system relies heavily on GMCP for real-time game data. In Mudlet:
 The setup wizard has every setting:
 
 ```
-ataxia setup
+levi setup
 ```
 
 #### Step 1: Install the subsystems
@@ -52,22 +52,22 @@ abinstall          -- Basher (hunting system). It fills in what is missing and k
 The name database makes itself on the first load. `aninstall` **erases** it and starts an empty one, so
 you need that command only if you want to throw the names away.
 
-Or use `ataxia setup install` for a guided walkthrough that explains each step.
+Or use `levi setup install` for a guided walkthrough that explains each step.
 
 #### Step 2: Configure your settings
 
 The setup wizard has individual pages for each area:
 
 ```
-ataxia setup class           -- Set your class (auto-detects via GMCP)
-ataxia setup separator       -- Command separator (default ;)
-ataxia setup weapons         -- Weapon IDs for your class
-ataxia setup basher          -- Flee thresholds, gold pack, shield swap
-ataxia setup sipping         -- Health/mana sip percentages
-ataxia setup tracking        -- Affliction tracking settings
-ataxia setup combat          -- Party relay, auto-loot, gag clot, Serpent attack first
-ataxia setup gui             -- Toggle the GUI on/off
-ataxia setup ndb             -- City highlight colours, enemy formatting
+levi setup class           -- Set your class (auto-detects via GMCP)
+levi setup separator       -- Command separator (default ;)
+levi setup weapons         -- Weapon IDs for your class
+levi setup basher          -- Flee thresholds, gold pack, shield swap
+levi setup sipping         -- Health/mana sip percentages
+levi setup tracking        -- Affliction tracking settings
+levi setup combat          -- Party relay, auto-loot, gag clot, Serpent attack first
+levi setup gui             -- Toggle the GUI on/off
+levi setup ndb             -- City highlight colours, enemy formatting
 ```
 
 #### Step 3: Learn what's configurable
@@ -75,16 +75,16 @@ ataxia setup ndb             -- City highlight colours, enemy formatting
 For a full walkthrough of every option in each subsystem:
 
 ```
-ataxia setup guide           -- Overview of all three guides
-ataxia setup guide ataxia    -- Core: separator, prompt, defences, highlights, priorities
-ataxia setup guide basher    -- Hunting: targets, flee, danger, gold, shields, rageraze
-ataxia setup guide ndb       -- Players: city colours, enemy format, notes, whois
+levi setup guide           -- Overview of all three guides
+levi setup guide core      -- Core: separator, prompt, defences, highlights, priorities
+levi setup guide basher    -- Hunting: targets, flee, danger, gold, shields, rageraze
+levi setup guide ndb       -- Players: city colours, enemy format, notes, whois
 ```
 
 #### Step 4: Check your settings
 
 ```
-ataxia setup status          -- One-page overview of all current values
+levi setup status          -- One-page overview of all current values
 ```
 
 ### 4. Updating the System
@@ -106,7 +106,7 @@ This downloads the latest package from GitHub, replaces the old installation, an
 -- Test mapper
 mconfig
 
--- Check ataxia is loaded
+-- Check that the core is loaded
 display(ataxia)
 
 -- Create GUI
@@ -127,9 +127,9 @@ mmp.gotoRoom(12345)          -- Speedwalk to room
 mmp.gotoArea("Ashtan")       -- Go to area entrance
 ```
 
-### Ataxia Combat System
+### The combat core
 
-Core combat engine: affliction tracking, curing, defense management, limb tracking.
+The engine (in Lua: the table `ataxia`): affliction tracking, curing, defense management, limb tracking.
 
 **Location**: `src_new/scripts/levi_ataxia/levi/ataxia/`
 

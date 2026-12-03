@@ -214,7 +214,7 @@ FOR_RE = re.compile(r"\bfor\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*(?:=|in\b
 #
 # `ataxia.echo` does not exist -- the helper is the global `ataxiaEcho` -- so every echoing
 # branch of `bash shinprobe`, `bash augment` and `bash inlineinfuse` had been dead since it
-# shipped, along with all nine echoes in `ataxiabars`. The same sweep found `shaman.help()`,
+# shipped, along with all nine echoes in `levibars`. The same sweep found `shaman.help()`,
 # called unguarded by `sp help` and never defined at all.
 #
 # Check 1 above cannot see any of this: it reasons about GLOBALS defined by INACTIVE scripts,

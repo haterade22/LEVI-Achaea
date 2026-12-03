@@ -15,10 +15,10 @@ packageName: ''
 ]]--
 
 if matches[2] == "on" then
-  ataxiaEcho("Will use Ataxia's GUI. Make sure no others are installed.")
+  ataxiaEcho("Will use the GUI of The Leviticus Code. Make sure no others are installed.")
   ataxia.usegui = true
 else
-  ataxiaEcho("Will no longer use Ataxia's GUI.")
+  ataxiaEcho("Will no longer use the GUI of The Leviticus Code.")
   ataxia.usegui = false
 end
 ataxiaEcho("Restarting Mudlet is required for this to update.")

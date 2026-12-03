@@ -19,7 +19,7 @@ for i,v in pairs(ataxiaNDB.players) do
 	count = count + 1
 end
 
-ataxiaEcho("    Ataxia Name Database Settings")
+ataxiaEcho("    Name Database Settings")
 echo("\n ")
 ataxiaEcho((ataxiaNDB.highlightNames and "<green>We are" or "<red>We are not").."<NavajoWhite> currently highlighting names.")
 cecho("\n       <NavajoWhite>     Total of <white>"..count.."<NavajoWhite> names!\n\n")

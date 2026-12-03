@@ -2,6 +2,27 @@
 
 ---
 
+## 2026-12-03 - v4.7.577: the system is called The Leviticus Code
+
+**What.** The system has its own name: **The Leviticus Code**, short **LEVI**. This is stage 1 of the rename: what a player sees and types.
+
+- **New commands:** `levi setup`, `levi tutorial`, `levibars`, `levichat`, `levidmg`. The old ones (`ataxia setup`, `ataxia tutorial`, `ataxiabars`,
+  `ataxiachat`, `ataxiadmg`) continue to work, because they are in players' own aliases and keys. `atut`, `atinstall` and the other short ones did not change.
+- `levi setup guide core` and `levi setup install core` are the new words for `ataxia` there. The old word still works.
+- The headings of the wizard and of the tutorial, the update messages, the GUI switch and the prefix of the raid messages say the new name or `(LEVI):`.
+- `README.md`, `GETTING_STARTED.md`, the tutorial page, the title of the package and the title of a GitHub release have it too. The README has a credits
+  section: what this project made, and the earlier works that it stands on (Ataxia, zGUI Redux by Zulah, LuaMatrix).
+
+**Why.** The maintainer: "we kind've taken it over and made it our own". The system still had the name of the one that it started from.
+
+**What did not change, on purpose.** The package file `Levi_Ataxia.mpackage` (an installed copy downloads exactly that name, so `sysupdate` works as before), the saved
+settings, and the `ataxia*` names inside the code. They have their own stages, with the reasons and the order, in `docs/plans/leviticus-code.md`.
+
+**Lessons.** The tutorial marks a lesson as changed when one of its commands changes. So a player who read a lesson with a renamed command sees it as "changed".
+
+**The gate.** `tools/tutorial_pages.py --check` now also fails when a text in the Lua files, the README or `GETTING_STARTED.md` has the old name or an old command. Tests: the
+old and the new command reach the same alias with the same words; `core`, `ataxia` and `at` show the same page.
+
 ## 2026-12-03 - v4.7.576: See before we hit: mindseye in a fight, surges that hit nothing, and a lost reflection stands out
 
 **Why.** The maintainer, blind in a Necromantic room: "when blind, and we dont see it hit anything, why continue to do it, or just touch mindseye so we can

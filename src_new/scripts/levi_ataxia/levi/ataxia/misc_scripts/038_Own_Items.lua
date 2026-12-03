@@ -39,7 +39,7 @@ function ataxia_isMaintainer()
 end
 
 --- The two items a Magi holds: staff (left hand), shield (right hand).
--- Set with `ataxia setup weapons set staff <id>` and `... set shield <id>`. The word "none" in a slot
+-- Set with `levi setup weapons set staff <id>` and `... set shield <id>`. The word "none" in a slot
 -- means "leave that hand alone", and gives nil here.
 --   * `magi.staff` / `magi.shield` come first. For everybody else Leviticus's two ids there mean "not set":
 --     the version before v4.7.568 wrote them, and they stay in memory over a SYSUPDATE.
@@ -98,7 +98,7 @@ function ataxia_bracers(kind, set)
   return own and tonumber(own.id) and ("bracers" .. own.id) or nil
 end
 
---- The container for gold in the basher's rounds: `ataxia setup basher goldpack <id>`.
+--- The container for gold in the basher's rounds: `levi setup basher goldpack <id>`.
 function ataxia_goldPack()
   return (ataxiaBasher and ataxiaBasher.goldPack) or (ataxia_isMaintainer() and LEVITICUS.goldPack) or "pack"
 end
@@ -112,7 +112,7 @@ function ataxia_goldGrab(sp)
 end
 
 --- `aconfig goldgrab`, or (with none set) gold into the pack. 002_Check_For_Any_Missing_Variables writes
--- "get gold;put gold in pack" into every profile, so for that text the container of `ataxia setup basher
+-- "get gold;put gold in pack" into every profile, so for that text the container of `levi setup basher
 -- goldpack` decides: else a player who set it had the rounds use it and nothing else.
 function ataxia_goldCommand(sp)
   sp = sp or (ataxia and ataxia.settings and ataxia.settings.separator) or ";"

@@ -354,7 +354,7 @@ recklessness_gate: |
   took the recklessness is INFERRED (kb/CONFLICTS.md #65). One impulse spent its suggestion on
   recklessness for the loki reaction (FL 1388). `ekstatus` shows "Recklessness: ALLOWED (target locked)" or "HELD (target not locked)" (:3217-3218).
 adder_gate: "the death adder is ordered only when it is here (round order above, adderOrder :2570-2581). `ekstatus` shows 'Death Adder: HERE' or 'NOT HERE (no order sent)' (:3213-3214). Another Serpent's adder in our room counts as ours: open"
-attack_first: "aconfig serpent attackfirst on|off (round_order above). `ekstatus` shows it (:3215-3216); the setup wizard's combat page has a row for it (020_Setup_Wizard.lua:760) and `ataxia setup guide ataxia` entry 16 explains it (:1057-1061). A Serpent fight log's header has ` | serpent attackfirst on|off` just before ` | rounds raw|alias`, which stays the last field (026_Fight_Log.lua:274-283), so a log says which order it holds"
+attack_first: "aconfig serpent attackfirst on|off (round_order above). `ekstatus` shows it (:3215-3216); the setup wizard's combat page has a row for it (020_Setup_Wizard.lua:760) and `levi setup guide core` entry 16 explains it (:1057-1061). A Serpent fight log's header has ` | serpent attackfirst on|off` just before ` | rounds raw|alias`, which stays the last field (026_Fight_Log.lua:274-283), so a log says which order it holds"
 opener: "the round's wield and attack straight after the pinshot, the three idle commands left out (opener above)"
 one_balance_action: |
   ONE BALANCE ACTION PER ROUND. PRIORITY 1 (:1904-1958) sends the flay ALONE. It used to chain

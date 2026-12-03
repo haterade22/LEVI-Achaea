@@ -50,7 +50,7 @@ patterns:
     `queue addclearfull`, which would wipe a queued recovery before it ever ran. Same
     reasoning as the hyena/falcon passive orders (triggers 372/376).
 
-    The sword uses the configured weapon id when there is one (`ataxia setup weapons`,
+    The sword uses the configured weapon id when there is one (`levi setup weapons`,
     slot `longsword`); ataxia.getWeapon falls back to the literal "longsword", and plain
     "shield" is the idiom already used at login (login/001:147).
 

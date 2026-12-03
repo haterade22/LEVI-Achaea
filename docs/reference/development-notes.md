@@ -87,7 +87,7 @@ registerAnonymousEventHandler("aff gained", "updateUI")
 **THIS SECTION TAUGHT A HELPER THAT DOES NOT EXIST (corrected v4.7.281).** It presented
 `ataxia.echo` as the idiom, and `ataxia.echo` is defined nowhere in the tree -- which is precisely
 how **17 call sites** came to be written against it and silently die (`attempt to call field 'echo'
-(a nil value)`), including every echoing branch of `bash shinprobe` and all nine in `ataxiabars`.
+(a nil value)`), including every echoing branch of `bash shinprobe` and all nine in `levibars`.
 A pattern in this guide gets copied without checking, so a wrong one here becomes a bug everywhere.
 
 **The real helper is the global `ataxiaEcho`**, defined in a `_groups.yaml` inline script:

@@ -39,7 +39,7 @@ function ataxiaCheckForMissing()
   -- top back up to transmuteto%. Backfill when absent AND migrate the v4.7.70 defaults --
   -- transmuteat 50 -> 70 (start covering earlier) and transmuteto 70 -> 90 (somewhere worth
   -- going: firing at 70 and topping up to 70 would heal essentially nothing).
-  -- Rewriting rather than only backfilling is safe here: `ataxia setup sipping <key> <value>`
+  -- Rewriting rather than only backfilling is safe here: `levi setup sipping <key> <value>`
   -- is advertised by the wizard but has no setter (the panel is display-only), so a stored
   -- 50/70 can only be the old shipped default — it cannot be a deliberate choice.
   -- Migrate every default this key has shipped with, not just the newest: v4.7.70 shipped
@@ -136,7 +136,7 @@ function ataxiaCheckForMissing()
 	if ataxiaBasher.autoLearn == nil then
 		ataxiaBasher.autoLearn = true
 		ataxiaEcho("Auto-learn denizens option not found; defaulting to on.")
-		ataxiaEcho("<green>ataxia setup basher autolearn on/off <NavajoWhite>to change.")
+		ataxiaEcho("<green>levi setup basher autolearn on/off <NavajoWhite>to change.")
 	end
 
 	-- No-flee flag for the Mnemosyne tower climb (set/cleared by its SURVEY trigger

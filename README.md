@@ -1,6 +1,8 @@
-# LEVI-Achaea
+# The Leviticus Code
 
-A comprehensive [Mudlet](https://www.mudlet.org/) automation and combat system for [Achaea](https://www.achaea.com/), an Iron Realms Entertainment MUD.
+A comprehensive [Mudlet](https://www.mudlet.org/) automation and combat system for [Achaea](https://www.achaea.com/), an Iron Realms Entertainment MUD. Its short name is **LEVI**: its messages in the game start with `(LEVI):`.
+
+> **New name.** The system is called The Leviticus Code since v4.7.577. The package file keeps its old name, `Levi_Ataxia.mpackage`, so an installed copy updates as before. See [Credits](#credits) for the names of the commands.
 
 The repo also holds an **[Achaea knowledge base](#achaea-knowledge-base)** (`kb/`): the game's own data on all 203 afflictions, every class's 1,929 abilities, curing, defences and mechanics, cross-checked against the code.
 
@@ -28,11 +30,17 @@ Once installed, the system checks for updates on login. When a new version is av
 
 ## Credits
 
-The GUI system (zGUI Redux) was originally created by **Zulah**. It has been enhanced and extended with additional features including namespace migration, configurable vital bars, channel-colored chat, and movable window management.
+**The Leviticus Code** is the work of **Leviticus**: the probability tracker for afflictions, the Mnemosyne map, explorer and boon advisor, the hunting system in its present form, the fight and decision logs, the gear audit, the tutorial, the Achaea knowledge base in `kb/`, and the work on the class offences.
+
+It stands on earlier works:
+
+- **Ataxia**, an older Mudlet system for Achaea. This project started from it, and the Lua names inside the code (`ataxia.*`) still come from there. The commands had that name too: `ataxia setup`, `ataxia tutorial`, `ataxiabars`, `ataxiachat` and `ataxiadmg` are `levi setup`, `levi tutorial`, `levibars`, `levichat` and `levidmg` since v4.7.577. The old ones continue to work.
+- **zGUI Redux**, the GUI, was originally created by **Zulah** and is used with permission, in the edit by **Saonji**. Here it has its own namespace, configurable vital bars, channel-colored chat, and movable window management.
+- **LuaMatrix**, the matrix library, by Michael Lutz.
 
 ## Features
 
-### Combat System (Ataxia)
+### Combat System
 
 | Feature | Description |
 |---------|-------------|
@@ -214,7 +222,7 @@ Automatically handles paginated output (MORE prompts), extracts fluid/venom name
 | **Draggable Windows** | ~20 `Adjustable.Container` windows with auto-save/load positions |
 | **Tabbed Chat** | All, City, House, Order, Party, Clans, Tells, Market, Misc tabs |
 | **Native MUD Colors** | Preserves original ANSI colors from the server via `ansi2decho()` + `decho()` |
-| **Movable Vital Bars** | Configurable floating gauges for Health, Mana, Willpower, Endurance, Cape (`ataxiabars`) |
+| **Movable Vital Bars** | Configurable floating gauges for Health, Mana, Willpower, Endurance, Cape (`levibars`) |
 | **Health/Mana Gauges** | Gradient-styled gauges with clear overlays in the bottom panel |
 | **XP Progress Bar** | Purple gauge showing progress to next level |
 | **Deathcape Tracker** | Kill counter (0-50) with 240-second timer bar |
@@ -224,20 +232,20 @@ Automatically handles paginated output (MORE prompts), extracts fluid/venom name
 | **Window Reset** | `zfix <name>` to reset any window to default position |
 | **Hunting Stats** | Session kill count, gold earned, XP/hour tracking |
 
-### Movable Vital Bars (`ataxiabars`)
+### Movable Vital Bars (`levibars`)
 
 Individually movable, configurable gauge bars that float anywhere on screen:
 
 | Command | Action |
 |---------|--------|
-| `ataxiabars` | Show status of all bars |
-| `ataxiabars on` / `ataxiabars off` | Master toggle |
-| `ataxiabars health` | Toggle health bar |
-| `ataxiabars mana` | Toggle mana bar |
-| `ataxiabars willpower` | Toggle willpower bar |
-| `ataxiabars endurance` | Toggle endurance bar |
-| `ataxiabars cape` | Toggle cape tracker bar |
-| `ataxiabars reset` | Reset all bar positions to defaults |
+| `levibars` | Show status of all bars |
+| `levibars on` / `levibars off` | Master toggle |
+| `levibars health` | Toggle health bar |
+| `levibars mana` | Toggle mana bar |
+| `levibars willpower` | Toggle willpower bar |
+| `levibars endurance` | Toggle endurance bar |
+| `levibars cape` | Toggle cape tracker bar |
+| `levibars reset` | Reset all bar positions to defaults |
 
 Defaults: health, mana, and cape enabled; willpower and endurance off. Drag bars to reposition; positions auto-save.
 
@@ -277,9 +285,9 @@ Defaults: health, mana, and cape enabled; willpower and endurance off. Drag bars
 | Feature | Description |
 |---------|-------------|
 | **Tutorial** | `atut` — 6 chapters of short lessons (setup, hunting, the Mnemosyne, duels, group fights, tools), taught with the Magi. It keeps your place, marks the lessons whose commands changed in an update, and asks once every 20 to 30 days only while something is unread (`atut remind <days>`, `atut never`). It never sends a command for you |
-| **Setup Wizard** | `ataxia setup` — guided configuration for all subsystems |
+| **Setup Wizard** | `levi setup` — guided configuration for all subsystems |
 | **Per-System Install** | `atinstall` and `abinstall` for targeted setup (`aninstall` empties the name database) |
-| **Config Guides** | `ataxia setup guide ataxia/basher/ndb` for comprehensive option walkthrough |
+| **Config Guides** | `levi setup guide core/basher/ndb` for comprehensive option walkthrough |
 | **Your Artefacts** | The package reads your own `ARTEFACT POWER LIST OWNED` at the first login and counts what you own (an Aldar Diadem's faster equilibrium, spiked knuckles for the Tekura punch, a skull pendant's extra swiftcurse curses). `aconfig artefact` shows each one and what it changes; `aconfig artefact scan` reads the list again; `aconfig artefact <power> off\|on [level]\|auto` overrides one |
 | **Settings Persistence** | Fault-isolated resilient loader (cycle-safe, GUI-safe); per-file `.bak` rotation + `_ataxia_backup` profile-backup fallback; `table.save`/`table.load` |
 
@@ -525,7 +533,7 @@ mnem token <your-token>
 mnem on
 ```
 
-(or use the guided `ataxia setup reporting`). The tracker URL is configurable in settings, and `mnem test` pings the server to verify connectivity.
+(or use the guided `levi setup reporting`). The tracker URL is configurable in settings, and `mnem test` pings the server to verify connectivity.
 
 The reporting layer is built for reliability:
 
@@ -721,7 +729,7 @@ The system includes a built-in auto-updater. On every login, it checks for new v
 
 | Scenario | What happens |
 |----------|-------------|
-| **Up to date** | Shows "Levi Ataxia vX.Y is up to date" |
+| **Up to date** | Shows "The Leviticus Code vX.Y is up to date" |
 | **New version available** | Shows notification with the new version number |
 | **To update** | Type `sysupdate` in-game |
 
@@ -791,7 +799,7 @@ atut
 The setup wizard has every setting in one place:
 
 ```
-ataxia setup
+levi setup
 ```
 
 ### First-Time Install
@@ -803,35 +811,35 @@ Two commands initialise the subsystems. The player database makes itself on the 
 | 1 | `atinstall` | Configures server-side curing (priorities, sipping, batching), prompt, and loads defaults. Type it twice within 5s to confirm. Run it once: it resets settings you made |
 | 2 | `abinstall` | Initialises the basher (target lists, flee thresholds, shield timers). It keeps your own values |
 
-Or use `ataxia setup install` for a guided walkthrough.
+Or use `levi setup install` for a guided walkthrough.
 
 ### Configuration Guide
 
-After installing, `ataxia setup guide` shows every configurable option across all three subsystems:
+After installing, `levi setup guide` shows every configurable option across all three subsystems:
 
 | Command | Section |
 |---------|---------|
-| `ataxia setup guide ataxia` | Separator, system toggle, custom prompt, defence profiles, curing priorities, item highlighting, sipping, room shortening, GUI, raid mode, round delivery, Serpent attack first (`aconfig serpent attackfirst on\|off`) |
-| `ataxia setup guide basher` | Target lists, flee/shield thresholds, danger mobs, ignore lists, gold pack, shield swap/timer, rageraze, tree blackout |
-| `ataxia setup guide ndb` | City highlight colours, highlight toggle/priority, enemy formatting, player notes, whois lookup |
+| `levi setup guide core` | Separator, system toggle, custom prompt, defence profiles, curing priorities, item highlighting, sipping, room shortening, GUI, raid mode, round delivery, Serpent attack first (`aconfig serpent attackfirst on\|off`) |
+| `levi setup guide basher` | Target lists, flee/shield thresholds, danger mobs, ignore lists, gold pack, shield swap/timer, rageraze, tree blackout |
+| `levi setup guide ndb` | City highlight colours, highlight toggle/priority, enemy formatting, player notes, whois lookup |
 
 ### Quick Reference
 
 | Command | Purpose |
 |---------|---------|
-| `ataxia setup` | Main menu — all setup categories |
-| `ataxia setup class` | Set your class |
-| `ataxia setup separator` | Set command separator (default `;`) |
-| `ataxia setup weapons` | Configure weapon IDs (auto-scan via `ataxia setup weapons scan`, or manual `set <slot> <id>`) |
-| `ataxia setup basher` | Basher settings |
-| `ataxia setup sipping` | Health/mana sip thresholds |
-| `ataxia setup tracking` | Affliction tracking settings |
-| `ataxia setup combat` | Combat toggles (party relay, looting, screen width, see balances, round delivery, Serpent attack first, etc.) |
-| `ataxia setup gui` | Toggle the GUI |
-| `ataxia setup ndb` | NDB highlighting colours |
-| `ataxia setup status` | Overview of all current settings |
-| `ataxia setup save` | Write your settings to disk now |
-| `ataxia setup tutorial` | The tutorial, the same as `atut` |
+| `levi setup` | Main menu — all setup categories |
+| `levi setup class` | Set your class |
+| `levi setup separator` | Set command separator (default `;`) |
+| `levi setup weapons` | Configure weapon IDs (auto-scan via `levi setup weapons scan`, or manual `set <slot> <id>`) |
+| `levi setup basher` | Basher settings |
+| `levi setup sipping` | Health/mana sip thresholds |
+| `levi setup tracking` | Affliction tracking settings |
+| `levi setup combat` | Combat toggles (party relay, looting, screen width, see balances, round delivery, Serpent attack first, etc.) |
+| `levi setup gui` | Toggle the GUI |
+| `levi setup ndb` | NDB highlighting colours |
+| `levi setup status` | Overview of all current settings |
+| `levi setup save` | Write your settings to disk now |
+| `levi setup tutorial` | The tutorial, the same as `atut` |
 
 ---
 
@@ -919,7 +927,7 @@ Name highlighting colours players by their city affiliation. Toggle and configur
 
 **Available cities**: Ashtan, Cyrene, Eleusis, Hashan, Mhaldor, Targossas, Rogues
 
-Or use the setup wizard: `ataxia setup ndb` for a guided menu.
+Or use the setup wizard: `levi setup ndb` for a guided menu.
 
 ### Data Tracked Per Player
 

@@ -55,7 +55,7 @@ dwbRunie = dwbRunie or {}
 
 dwbRunie.config = dwbRunie.config or {
   -- { morningstar = { left = <item>, right = <item> }, flail = ... } overrides the two weapons. With none here they
-  -- are the player's own (ataxia_bluntWeapons, misc_scripts/038; `ataxia setup weapons set mstar1 <id>`).
+  -- are the player's own (ataxia_bluntWeapons, misc_scripts/038; `levi setup weapons set mstar1 <id>`).
   weapons = {},
   empower = {
     morningstar = "isaz wunjo sowulu",

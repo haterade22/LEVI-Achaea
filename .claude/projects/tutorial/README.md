@@ -15,7 +15,7 @@ group logs stand behind them (`.claude/classes/magi.md`). Serpent is the other c
 |---|---|
 | `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/037_Tutorial.lua` | The engine (`ataxiaTutorial`): pages, progress, the offer, the command |
 | `039_Tutorial_Start` to `044_Tutorial_Tools` in the same folder | The lessons, as data. One file is one chapter: `setup`, `hunt`, `wade`, `duel`, `group`, `tools` |
-| `src_new/aliases/levi_ataxia/for_levi/levi_062424/toggles_settings_etc/022_Tutorial.lua` | The alias: `atut` or `ataxia tutorial`. `ataxia setup tutorial` leads there too |
+| `src_new/aliases/levi_ataxia/for_levi/levi_062424/toggles_settings_etc/022_Tutorial.lua` | The alias: `atut` or `levi tutorial`. `levi setup tutorial` leads there too |
 | `tools/tutorial_pages.py` | The gate (`--check`, CI step `tutorial`) and the generator of `docs/tutorial.md` |
 | `docs/tutorial.md` | The same lessons as a page for GitHub. **Generated: edit the lesson, then run the tool** |
 | `038_Own_Items.lua` in the same folder | "Whose item is this?": see the last section |
@@ -60,13 +60,13 @@ because `cecho` reads `<...>` as a colour. So there is no mark for "can be left 
 
 The gate fails when a lesson or the setup wizard names a command that no **active** alias takes (an alias with no script and
 no command does not count: `ashow prios` is one), a word that the dispatcher
-of `mnem`, `ataxia setup`, `slc` and the like does not know, or a key that no active script is on. It fails on a lesson that
+of `mnem`, `levi setup`, `slc` and the like does not know, or a key that no active script is on. It fails on a lesson that
 is longer than one screen (44 rows) and on an old `docs/tutorial.md`. **It cannot say that a command does what the lesson
 says.** So read the code of each command that you teach, with the eyes of a player who is not Leviticus: no wings, no
 bracers, no city, no tracker token, an empty target list, no mapper. That reading found every fault in the next section.
 
 **Then let somebody who did not write it check each sentence against the code.** On 2026-12-03 the gate was green and two
-fresh readers still found about thirty wrong statements in the 51 lessons: `ataxiadmg` "what each denizen hit you for" (it
+fresh readers still found about thirty wrong statements in the 51 lessons: `levidmg` "what each denizen hit you for" (it
 is the damage that we deal), a check that is always done, a health call in a form that no trigger reads, "a class without a
 route says so" (only `why` does). A [done] mark must be false on a fresh profile, or it says nothing.
 
@@ -81,10 +81,10 @@ always: what the player has set, then (for Leviticus only) the constant from bef
 
 | Question | Set with | Nobody set it |
 |---|---|---|
-| `ataxia_magiHands()`: staff, shield. Also the start of a hunt and the mage tower (trigger 506) | `ataxia setup weapons set staff\|shield <id>`; `none` leaves that hand alone | the words `staff`, `shield` |
+| `ataxia_magiHands()`: staff, shield. Also the start of a hunt and the mage tower (trigger 506) | `levi setup weapons set staff\|shield <id>`; `none` leaves that hand alone | the words `staff`, `shield` |
 | `ataxia_scythe()`: the Depthswalker's scythe | `dwscythe <id>`, or the weapon slot `scythe` | the word `scythe` |
 | `ataxia_bluntWeapons(kind)`: the Dual Blunt Runewarden's round, and what trigger 213 puts back in the hands | the weapon slots `mstar1`, `mstar2`, `flail1`, `flail2` | the words `morningstar`, `flail` |
-| `ataxia_goldPack()` | `ataxia setup basher goldpack <id>` | `pack` |
+| `ataxia_goldPack()` | `levi setup basher goldpack <id>` | `pack` |
 | `ataxia_goldGrab()`, `ataxia_goldCommand()`: gold outside a round | `aconfig goldgrab <commands>`. The text that every new profile gets there counts as "not set" | `get gold`, then into `ataxia_goldPack()` |
 | `ataxia_homeCity()`: the flee from a player, the "citizen here" rule | the game (`gmcp.Char.Status.city`) | none: stay, and say so |
 | `ataxia_wings()`: `sd`, the group danger box | the mapper (`mconfig duanathar on`, `mconfig duanatharan on`) | `sd` says `duanathar`; the box says LEAVE THE ROOM |

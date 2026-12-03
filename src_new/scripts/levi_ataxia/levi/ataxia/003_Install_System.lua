@@ -78,12 +78,12 @@ function ataxia_installSystem()
 	cecho("\n")
 	ataxiaEcho("Detecting earring locations for instant travel...")
 	cecho("\n  <DimGrey>Earrings let the system warp you to specific locations instantly.")
-	cecho("\n  <DimGrey>Results saved automatically. View with: <green>ataxia setup earrings\n")
+	cecho("\n  <DimGrey>Results saved automatically. View with: <green>levi setup earrings\n")
 	tempTimer(4, function()
 		if leviSetup and leviSetup.earringAutoStart then
 			leviSetup.earringAutoStart()
 		else
-			expandAlias("ataxia setup earrings auto")
+			expandAlias("levi setup earrings auto")
 		end
 	end)
 

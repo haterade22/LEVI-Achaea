@@ -18,7 +18,7 @@ All config stored in the global `ataxiaBasher` table. Persisted to `getMudletHom
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
 | `fleeThresholdPct` | number | 25 | HP % to trigger flee. **The only one the code reads** |
-| `fleeThreshold` | number | nil | The same line as a health number (`bash threshold <hp>`, `ataxia setup basher flee <hp>`). `ataxiaBasher_setFleeHp` sets both; until v4.7.568 the number alone was set, and the basher never read it again |
+| `fleeThreshold` | number | nil | The same line as a health number (`bash threshold <hp>`, `levi setup basher flee <hp>`). `ataxiaBasher_setFleeHp` sets both; until v4.7.568 the number alone was set, and the basher never read it again |
 | `shieldThresholdPct` | number | 40 | HP % to auto-shield |
 | `fleeRecoveryPct` | number | 70 | Legacy (now hardcoded 100% for return) |
 | `fleeTimeout` | number | 20 | Circuit breaker timeout (seconds) |
@@ -42,7 +42,7 @@ ataxiaBasher.targetList = {
 | `ownDenizens` | table | `{"falcon","baalzadeen","ashbeast","hyena"}` | Case-insensitive substring keywords for pets/allies to never auto-add or target |
 | `notOwnDenizens` | table | `{"a slope-backed hyena"}` (backfilled) | Real denizens exempted from the above — checked FIRST, wins over the pet keywords |
 
-`autoLearn` (toggle with `ataxia setup basher autolearn on/off`) means you no longer
+`autoLearn` (toggle with `levi setup basher autolearn on/off`) means you no longer
 hand-build a `targetList` per area — walking through populates it. `ownDenizens`
 carves out the exceptions: any denizen whose name contains one of these keywords
 (e.g. `falcon` matches "a razor-beaked falcon") is skipped by auto-learn, slain
@@ -93,7 +93,7 @@ Paths stored in `ataxiaBasherPaths[areaName] = {room1, room2, ...}`. Persisted t
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
-| `goldPack` | string | nil | Container for gold auto-pickup: `ataxia setup basher goldpack <id>`. Read it through `ataxia_goldPack()` (misc_scripts/038): with none set it is `pack`, and Leviticus's own pack for Leviticus (v4.7.568) |
+| `goldPack` | string | nil | Container for gold auto-pickup: `levi setup basher goldpack <id>`. Read it through `ataxia_goldPack()` (misc_scripts/038): with none set it is `pack`, and Leviticus's own pack for Leviticus (v4.7.568) |
 | `cullingBlade` | bool | false | Enable reap finisher |
 | `jabBash` | bool | false | Dragon: jab instead of gut |
 | `wotBash` | bool | false | Dragon: whip instead |
@@ -215,9 +215,9 @@ gate. Narrow it by editing the table if a charge ever feels wasted.
 | `bash augment <n>` | Shin to spend on `SHIN AUGMENT`; bare form prints the current value |
 | `bash inlineinfuse [on\|off\|status]` | Weave the infuse element into the attack vs sending it separately |
 | `bsi <name>` / `bsi all` | Manage the player `ignore` list (allow in room) |
-| `ataxia setup basher` | Setup wizard |
-| `ataxia setup basher autolearn <on\|off>` | Toggle auto-learning denizens |
-| `ataxiadmg [filter]` | Mob damage database query |
+| `levi setup basher` | Setup wizard |
+| `levi setup basher autolearn <on\|off>` | Toggle auto-learning denizens |
+| `levidmg [filter]` | Mob damage database query |
 | `rsbs` | Reset session kill stats |
 | `shbs` | Display session stats |
 

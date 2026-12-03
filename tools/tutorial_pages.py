@@ -13,10 +13,12 @@ lessons with the real Lua, and fails when
   * a command of this package (a step, a `cmds` row, or {markup} in the text) matches no active alias. "Active"
     is the converter's own tree (tools/convert_to_muddler.py): the item and every folder above it are on. An alias
     with no script and no command takes a line and does nothing, so it does not count (`ashow prios` was in a lesson);
-  * the command goes to an alias that takes free text (`mnem ...`, `ataxia setup ...`) and the word after the
+  * the command goes to an alias that takes free text (`mnem ...`, `levi setup ...`) and the word after the
     first is not in the Lua that reads it (DISPATCHERS);
   * the setup wizard (020_Setup_Wizard.lua) prints, in its command colour, a command that no active alias takes;
   * a lesson names a function key that no active key script is on;
+  * a text in the Lua, the README or GETTING_STARTED.md uses the old name of the system or of a command (OLD_NAME):
+    it is The Leviticus Code since v4.7.577 (docs/plans/leviticus-code.md);
   * a lesson has no id, repeats one, prints a byte that is not ASCII, or is longer than one screen;
   * docs/tutorial.md is not what the lessons give now.
 
@@ -44,12 +46,12 @@ MAX_ROWS = 44       # printed rows of one lesson: more than this scrolls off an 
 LEVI = "src_new/scripts/levi_ataxia/levi/"
 ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/"
 DISPATCHERS = {
-    "ataxia setup": LEVI + "ataxia/misc_scripts/020_Setup_Wizard.lua",
+    "levi setup": LEVI + "ataxia/misc_scripts/020_Setup_Wizard.lua",
     "mnem": LEVI + "ataxia/mnemosyne/003_Commands.lua",
     "why": LEVI + "ataxia/misc_scripts/034_Decision_Log.lua",
     "wadelog": LEVI + "ataxia/mnemosyne/020_Wade_Log.lua",
     "armour": LEVI + "levi_scripts/gear_system/002_Armour_Paragons.lua",
-    "ataxiabars": LEVI + "levi_scripts/build_windows/016_buildVitalBars.lua",
+    "levibars": LEVI + "levi_scripts/build_windows/016_buildVitalBars.lua",
     "fightlog": LEVI + "ataxia/misc_scripts/026_Fight_Log.lua",
     "mm": ALIAS + "magi_things/006_Magi_Mode.lua",
     "slc": ALIAS + "slc/005_SLC_Toggle.lua",
@@ -222,7 +224,7 @@ def active_keys():
 
 def wizard_commands():
     """What the setup wizard tells a player to type: the text that it prints in its command colours, G and HL."""
-    code = open(os.path.join(ROOT, DISPATCHERS["ataxia setup"]), encoding="utf-8").read()
+    code = open(os.path.join(ROOT, DISPATCHERS["levi setup"]), encoding="utf-8").read()
     texts = re.findall(r'\b(?:G|HL) \.\. "((?:[a-z]{2,}|F\d+)(?: [^"]*[^" ])?)"', code)
     return [t for t in dict.fromkeys(texts) if t != "none" and "<section>" not in t]
 
@@ -254,7 +256,7 @@ def findings(chapters, aliases):
             seen.add(l["id"])
             for command in lesson_commands(l):
                 why = check_key(command, keys) if re.match(r"F\d+$", command) else check_command(command, aliases)
-                own = re.match(r"(?:atut|ataxia tutorial) ([a-z]+)", command)
+                own = re.match(r"(?:atut|levi tutorial) ([a-z]+)", command)
                 if own and not why and own.group(1) not in names | words:
                     why = "the tutorial has no '%s'" % own.group(1)
                 if why:
@@ -268,6 +270,34 @@ def findings(chapters, aliases):
         why = check_key(command, keys) if re.match(r"F\d+$", command) else check_command(command, aliases)
         if why:
             out.append("the setup wizard (020_Setup_Wizard.lua): %s" % why)
+    return out
+
+
+OLD_NAME = re.compile(r"\bAtaxia\b|\bataxia (?:setup|tutorial|core|gui)\b|\bataxia(?:dmg|bars|chat)\b")
+# Names inside Mudlet and the old package name, which the installer and the updater look for.
+OLD_NAME_OK = {"Ataxia", "Ataxia Chat Capture"}
+LUA_TEXT = re.compile(r"""--\[\[.*?\]\]|--[^\n]*|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|\[\[(.*?)\]\]""", re.S)
+
+
+def old_names(files=None):
+    """Each text for a player that still has the old name. `files` is {path: content}, for the tests."""
+    if files is None:
+        paths = glob.glob(os.path.join(SRC, "**", "*.lua"), recursive=True)
+        paths = [p for p in paths if not p.startswith(os.path.join(SRC, "tests"))]
+        paths += [os.path.join(ROOT, p) for p in ("README.md", "GETTING_STARTED.md")]
+        files = {os.path.relpath(p, ROOT).replace("\\", "/"): open(p, encoding="utf-8", errors="replace").read() for p in paths}
+    out = []
+    for path, code in sorted(files.items()):
+        if path.endswith(".lua"):
+            texts = [(m.start(), next((g for g in m.groups() if g is not None), "")) for m in LUA_TEXT.finditer(code)]
+        else:   # a document: the credits name the system that this one came from
+            credits = re.search(r"^## Credits\n.*?(?=^## )", code, re.S | re.M)
+            texts = [(m.start(), m.group(0)) for m in re.finditer(r"[^\n]+", code)
+                     if not (credits and credits.start() <= m.start() < credits.end())]
+        for at, text in texts:
+            hit = not (path.endswith(".lua") and text in OLD_NAME_OK) and OLD_NAME.search(text)
+            if hit:
+                out.append("%s:%d: the old name '%s' in a text for players" % (path, code.count("\n", 0, at) + 1, hit.group(0)))
     return out
 
 
@@ -290,12 +320,12 @@ def anchor(title):
 
 def page(chapters):
     out = [
-        "# The LEVI tutorial",
+        "# The Leviticus Code: the tutorial",
         "",
         "<!-- GENERATED by tools/tutorial_pages.py from src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/*_Tutorial*.lua.",
         "     Do not edit this page. Edit the lesson, then run: python tools/tutorial_pages.py -->",
         "",
-        "This is the walkthrough that the package shows in the game. Type `ataxia tutorial` (or `atut`) to read it there:",
+        "This is the walkthrough that the package shows in the game. Type `levi tutorial` (or `atut`) to read it there:",
         "each command is then a link, and a page shows what you have done. Nothing in the tutorial sends a command for you.",
         "",
         "The game asks you once after the install, and then every 25 days while a lesson is unread or changed.",
@@ -345,7 +375,7 @@ def main(argv):
     aliases = active_aliases()
     if not aliases:
         not_run("the converter found no alias")
-    bad = findings(chapters, aliases)
+    bad = findings(chapters, aliases) + old_names()
     text = page(chapters)
     if "--check" in argv:
         current = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else None

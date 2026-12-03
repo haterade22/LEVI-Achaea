@@ -12,7 +12,7 @@ attributes:
 packageName: ''
 ]]--
 
--- THE TUTORIAL: `ataxia tutorial` (short: `atut`).
+-- THE TUTORIAL: `levi tutorial` (short: `atut`).
 --
 -- User, 2026-12-03: "a walk through tutorial of all of the main features and key aliases during PvE, PvP
 -- and Utility" for the people who install the package from GitHub, and "players can opt into the tutorial
@@ -287,7 +287,7 @@ function ataxiaTutorial.menu()
   local p = ataxiaTutorial.progress()
   cecho("\n")
   bar()
-  cecho("\n  " .. HL .. "The LEVI tutorial  " .. W .. p.read .. "/" .. p.total .. " lessons read"
+  cecho("\n  " .. HL .. "The Leviticus Code: tutorial  " .. W .. p.read .. "/" .. p.total .. " lessons read"
     .. (p.changed > 0 and (Y .. "  " .. p.changed .. " changed since you read it") or ""))
   bar()
   for _, c in ipairs(ataxiaTutorial.chapters) do

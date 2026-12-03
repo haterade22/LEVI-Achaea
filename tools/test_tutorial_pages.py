@@ -60,10 +60,10 @@ class Gate(unittest.TestCase):
         self.assertEqual(tp.findings(with_command("wade still", game=True, what="and {!boon reroll}"), ALIASES), [])
 
     def test_the_second_word_of_an_alias_that_takes_any_text(self):
-        for command, word in (("mnem swarm jump off", "jump"), ("ataxia setup wings", "wings"), ("gearaudit finest", "finest"),
+        for command, word in (("mnem swarm jump off", "jump"), ("levi setup wings", "wings"), ("gearaudit finest", "finest"),
                               ("catalog look", "look"), ("armour wear <name>", "wear")):
             self.bad(with_command(command), 'does not read the word "%s"' % word)
-        self.good("mnem swarm leap off", "ataxia setup weapons set staff <id>", "gearaudit bis", "catalog show [type]")
+        self.good("mnem swarm leap off", "levi setup weapons set staff <id>", "gearaudit bis", "catalog show [type]")
 
     def test_each_choice_of_a_command_must_work(self):
         self.good("autoepi <on|off>")
@@ -76,7 +76,7 @@ class Gate(unittest.TestCase):
         self.assertIn("no active key script is on F1", "\n".join(found))
 
     def test_a_word_of_the_tutorial_itself(self):
-        self.good("atut", "atut hunt", "atut remind <days>", "ataxia tutorial wade")
+        self.good("atut", "atut hunt", "atut remind <days>", "levi tutorial wade")
         self.bad(with_command("atut fishing"), "the tutorial has no 'fishing'")
 
     def test_a_chapter_with_the_name_of_a_command(self):
@@ -96,8 +96,36 @@ class Gate(unittest.TestCase):
     def test_a_command_that_the_setup_wizard_prints(self):
         real = tp.wizard_commands()
         self.assertGreater(len(real), 60)
-        with mock.patch.object(tp, "wizard_commands", lambda: real + ["ataxia setup faster"]):
+        with mock.patch.object(tp, "wizard_commands", lambda: real + ["levi setup faster"]):
             self.bad(CHAPTERS, "the setup wizard")
+
+
+class OldName(unittest.TestCase):
+    def test_a_text_with_the_old_name_is_a_finding_and_this_tree_has_none(self):
+        self.assertEqual(tp.old_names(), [])
+        bad = {"a.lua": 'local x = 1\necho("Type ataxia setup now")', "b.lua": "header('The Ataxia Wizard')", "c.lua": "echo([[ataxiabars]])",
+               "README.md": "# The Leviticus Code\nType `ataxiadmg`\n"}
+        found = tp.old_names(bad)
+        self.assertEqual([f.split(": ")[0] for f in found], ["README.md:2", "a.lua:2", "b.lua:1", "c.lua:1"])
+
+    def test_the_old_command_still_reaches_the_same_alias(self):
+        # Players have the old commands in their own aliases and keys.
+        for new in ("levi setup", "levi setup weapons scan", "levi tutorial", "levi tutorial hunt 2", "levibars", "levibars health",
+                    "levichat", "levidmg", "levidmg delete rat"):
+            taken = tp.takers(new, ALIASES)
+            self.assertEqual(len(taken), 1, new)
+            self.assertEqual(tp.takers(new.replace("levi", "ataxia", 1), ALIASES), taken)
+            rx = next(r for r, text, path in ALIASES if (text, path) == taken[0])
+            self.assertEqual(rx.search(new).groups(), rx.search(new.replace("levi", "ataxia", 1)).groups())
+            self.assertLessEqual(rx.groups, 1, "the script reads matches[2]")
+
+    def test_what_is_not_a_text_for_a_player(self):
+        good = {"a.lua": '--[[ Ataxia ]]\n-- ataxia setup\nataxia.settings = ataxiaTemp -- Ataxia\nenableTrigger("Ataxia Chat Capture")\n'
+                         'if name:find("Ataxia") then raiseEvent("ataxia system loaded") end\nio.open("Levi_Ataxia.mpackage")',
+                "README.md": "Get Levi_Ataxia.mpackage\n\n## Credits\n\nIt came from Ataxia.\n\n## Features\n"}
+        self.assertEqual(tp.old_names(good), [])
+        good["README.md"] += "Ataxia\n"
+        self.assertEqual(len(tp.old_names(good)), 1)
 
 
 class ActiveOnly(unittest.TestCase):

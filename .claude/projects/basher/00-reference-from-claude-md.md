@@ -156,7 +156,7 @@ SQLite database tracking non-critical damage per mob, keyed by class + primary s
 | File | Purpose |
 |------|---------|
 | `basher/007_Mob_Damage_DB.lua` | DB schema, class-stat mapping, record/query/delete |
-| `aliases/.../zdata/003_(ataxiaDmg).lua` | `ataxiadmg` alias |
+| `aliases/.../zdata/003_(ataxiaDmg).lua` | `levidmg` alias |
 | `triggers/.../334_Crits.lua` | Sets `bashStats.lastHitWasCrit` flag |
 | `triggers/.../350_Damage_Dealt.lua` | Records non-crit hits to DB |
 | `windows/001_Limb_Counter_Window.lua` | The `tarc` HUD — redesigned bashing panel (v4.7.90/92/94): target name, colored HP/**MP**/WP/EP (MP added v4.7.177, directly under HP in conventional vitals order; it keeps the same health-style colour ramp rather than a flat mana-blue because running out of mana is a kill condition for us -- Psion excise, the Kai Choke 250-mana floor -- so the useful signal is the warning, not the number), DPS + Session (kills/crits/gold/time) block; renders in Mnemosyne (gated on `ataxiaBasher.enabled`, not a live game target). Mob health bar is anchored at the panel BOTTOM (v4.7.103) and always renders with a numeric target — dim `??` row when no hp reading (denizen-state `hpp` nil/negative AND no live `hpperc`); an always-`??` bar means the server target isn't set. Requires the full chain: IRE.Target module negotiated via `Core.Supports.Add` re-asserted on login/reconnect/reload (`030_GMCP_Consumers`, v4.7.107) + `IRE.Target.Set` GMCP set per basher retarget (`ataxiaBasher_setServerTarget`, v4.7.106) — only then does the server stream `IRE.Target.Info` (`hpperc`) | **Class blocks**: Shaman swiftcurse, Pariah epitaph, and (v4.7.147) **Depthswalker** -- Age (250/400/600 colour thresholds), Word balance ready/spent, and buff chips Blur/Trusad/Tsuura/Mainaas coloured green=up, grey=down, RED=down-while-Flashforward-pays-for-it.
@@ -180,8 +180,8 @@ needs no code.
 **Commands:**
 | Command | Purpose |
 |---------|---------|
-| `ataxiadmg` | Show all records |
-| `ataxiadmg <class>` | Filter by class |
-| `ataxiadmg <mob/area>` | Filter by mob name or area |
-| `ataxiadmg delete <filter>` | Delete matching records |
-| `ataxiadmg reset` | Clear all records |
+| `levidmg` | Show all records |
+| `levidmg <class>` | Filter by class |
+| `levidmg <mob/area>` | Filter by mob name or area |
+| `levidmg delete <filter>` | Delete matching records |
+| `levidmg reset` | Clear all records |

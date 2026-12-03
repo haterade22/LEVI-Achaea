@@ -198,7 +198,7 @@ adder order and combatQueue's commands go after it. Why: in the 2026-11-07 spar 
 later commands about 0.09 s after the first, so an attack behind six commands landed about 0.12 s later on our clock.
 Whether that is our side or the server pacing its output is open (`kb/CONFLICTS.md` #69); a spar with it on settles it,
 which is why it is off by default. The setup wizard's combat page shows it (`020_Setup_Wizard.lua`:760), and
-`ataxia setup guide ataxia` entry 16 explains it. A Serpent fight log's header has ` | serpent attackfirst on|off` just before its last field, ` | rounds raw|alias`.
+`levi setup guide core` entry 16 explains it. A Serpent fight log's header has ` | serpent attackfirst on|off` just before its last field, ` | rounds raw|alias`.
 
 **A STATE trigger whose target NAME falls after the wrap reads it from the following rows (v4.7.419-420).**
 An early fragment drops the name, and recording on `target` instead would record a spell cast at anyone

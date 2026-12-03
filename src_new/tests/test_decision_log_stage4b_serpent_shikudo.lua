@@ -283,7 +283,7 @@ describe("stage 4b Serpent: picks, skips and holds", function()
     serpPress("zz")
     local r = newest()
     expect(r.pick).toBe("flay")
-    expect(has(r.pickWhy, "strip the shield first (the Ataxia flag says it is up)")).toBeTrue()
+    expect(has(r.pickWhy, "strip the shield first (the system flag says it is up)")).toBeTrue()
     expect(has(r.pickWhy, "venom curare gives paralysis (0.00), paralysis is missing")).toBeTrue()
     expect(skipOf(r, "execute")).toBeNil()       -- below the pick: never reached
     expect(skipOf(r, "dstab")).toBeNil()

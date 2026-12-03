@@ -1,4 +1,4 @@
---- test_earring_auto.lua -- `ataxia setup earrings auto` saves every partner (2026-11-11)
+--- test_earring_auto.lua -- `levi setup earrings auto` saves every partner (2026-11-11)
 --
 -- The scan kept a partner only if its name was in a fixed list of 9, so 5 of the user's 11
 -- earrings were dropped, and the old `axios = earring87118` stayed after 87118 was re-paired

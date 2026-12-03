@@ -421,7 +421,7 @@ function shikudo.invEvent(event)
   end
 end
 
--- The configured Shikudo slot of `ataxia setup weapons` (023), when it holds an item id.
+-- The configured Shikudo slot of `levi setup weapons` (023), when it holds an item id.
 local function weaponSlotStaff()
   local w = ataxia and ataxia.settings and ataxia.settings.weapons
   local s = w and w.staff2

@@ -8,7 +8,7 @@ hierarchy:
 attributes:
   isActive: 'yes'
   isFolder: 'no'
-regex: '^ataxiadmg(?: (.+))?$'
+regex: '^(?:levi|ataxia)dmg(?: (.+))?$'
 command: ''
 packageName: ''
 ]]--

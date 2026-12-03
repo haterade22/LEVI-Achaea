@@ -9,7 +9,7 @@ hierarchy:
 attributes:
   isActive: 'yes'
   isFolder: 'no'
-regex: ^ataxia setup ?(.*)$
+regex: ^(?:levi|ataxia) setup ?(.*)$
 command: ''
 packageName: ''
 ]]--

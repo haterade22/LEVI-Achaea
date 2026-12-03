@@ -8,7 +8,7 @@ hierarchy:
 attributes:
   isActive: 'yes'
   isFolder: 'no'
-regex: ^ataxiachat$
+regex: ^(?:levi|ataxia)chat$
 command: ''
 packageName: ''
 ]]--

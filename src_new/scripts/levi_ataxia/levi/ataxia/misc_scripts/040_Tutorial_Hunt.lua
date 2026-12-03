@@ -56,7 +56,7 @@ ataxiaTutorial.addChapter({
       },
       warn = {
         "It learns every denizen that the game lets you attack, but not guards: also shopkeepers and the ones that a quest "
-          .. "needs. Do the first hunt in an area without them, or stop the learning first: {ataxia setup basher autolearn off}. "
+          .. "needs. Do the first hunt in an area without them, or stop the learning first: {levi setup basher autolearn off}. "
           .. "What you kill yourself goes on the list even then.",
       },
       steps = {
@@ -87,7 +87,7 @@ ataxiaTutorial.addChapter({
         { "bash mine add <word>", "a word in the names of your own creatures" },
         { "bash notmine add <name>", "a real denizen that has such a word in its name" },
         { "bash mounts", "your mounts by number. It reads them when you list your mounts in the game" },
-        { "ataxia setup basher autolearn <on|off>", "learn new denizens by itself, or only with {bash add}" },
+        { "levi setup basher autolearn <on|off>", "learn new denizens by itself, or only with {bash add}" },
       },
     },
     {
@@ -130,9 +130,9 @@ ataxiaTutorial.addChapter({
           .. "does not shield: it fights on to the flee line.",
       },
       cmds = {
-        { "ataxia setup basher fleepct <percent>", "the flee line, in percent of your health" },
+        { "levi setup basher fleepct <percent>", "the flee line, in percent of your health" },
         { "bash threshold <hp>", "the same line, in health" },
-        { "ataxia setup basher shieldpct <percent>", "the shield line" },
+        { "levi setup basher shieldpct <percent>", "the shield line" },
         { "bash safe", "the safe list: click [A] for a denizen that does not break a shield" },
         { "shbs", "what this session gave and cost: also the damage you took, by kind" },
       },
@@ -220,7 +220,7 @@ ataxiaTutorial.addChapter({
       cmds = {
         { "rsbs", "start a new count" },
         { "shbs", "the count of this session" },
-        { "ataxiadmg <name>", "the damage that YOU did to the denizens with this word in the name; without it, to all" },
+        { "levidmg <name>", "the damage that YOU did to the denizens with this word in the name; without it, to all" },
         { "zbash", "a window with your hunts by area: kills, gold and experience for each minute" },
         { "why 5", "its last five choices: what it took, what it passed over, and the reason" },
       },

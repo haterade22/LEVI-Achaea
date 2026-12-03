@@ -14,7 +14,7 @@ packageName: ''
 ]]--
 
 function ataxia_raidEcho(text)
-  cecho("\n<a_cyan>(<a_magenta>ataxia<a_cyan>): <DodgerBlue>"..text)
+  cecho("\n<a_cyan>(<a_magenta>LEVI<a_cyan>): <DodgerBlue>"..text)
 end
 
 function ataxia_raidHelp()

@@ -31,6 +31,7 @@ killTimer = function(id) timers[id] = nil end
 createStopWatch = function() return 1 end
 startStopWatch = function() end
 stopStopWatch = function() return 0 end
+utf8 = utf8 or { char = function() return "-" end } -- Mudlet has it: the bar of the wizard's headings
 deepcopy = function(t) local o = {}; for k, v in pairs(t) do o[k] = v end; return o end
 table.contains = table.contains or function(t, v) for _, x in pairs(t or {}) do if x == v then return true end end return false end
 ataxia_saveSettings = function() saves = saves + 1 end
@@ -251,7 +252,7 @@ describe("whose item is it", function()
     expect(table.concat(found, " ")).toBe("")
   end)
 
-  it("gold that drops goes where `ataxia setup basher goldpack` says, also outside a round", function()
+  it("gold that drops goes where `levi setup basher goldpack` says, also outside a round", function()
     character("Somebody", "Ashtan (4)")
     ataxia.settings.goldcommand = "get gold;put gold in pack" -- what every new profile gets
     ataxiaBasher.goldPack = "pack222"
@@ -503,7 +504,7 @@ describe("the installs", function()
     expect(installs).toBe(1)
   end)
 
-  it("`ataxia setup install ndb` and `all` leave a name database that has names", function()
+  it("`levi setup install ndb` and `all` leave a name database that has names", function()
     character("Somebody", "Ashtan (4)")
     local installs = 0
     ataxiaNDB_Install = function() installs = installs + 1 end
@@ -517,7 +518,23 @@ describe("the installs", function()
     expect(installs).toBe(1)
   end)
 
-  it("`ataxia setup save` saves, and `ataxia setup tutorial` opens the walkthrough", function()
+  it("the guide and the install page take the word core, and the word ataxia from before the new name", function()
+    for _, page in ipairs({ "guide", "install" }) do
+      local shown = {}
+      for _, word in ipairs({ "core", "ataxia", "at", "" }) do
+        character("Somebody", "Ashtan (4)")
+        leviSetup.dispatch(page .. " " .. word)
+        shown[word] = table.concat(out, "\n")
+      end
+      expect(#shown.core > 100).toBeTrue()
+      expect(shown.core).toBe(shown.ataxia)
+      expect(shown.core).toBe(shown.at)
+      expect(shown.core ~= shown[""]).toBeTrue()
+      expect(shown[""]:find("levi setup " .. page .. " core", 1, true) ~= nil).toBeTrue()
+    end
+  end)
+
+  it("`levi setup save` saves, and `levi setup tutorial` opens the walkthrough", function()
     character("Somebody", "Ashtan (4)")
     leviSetup.dispatch("save")
     expect(saves).toBe(1)

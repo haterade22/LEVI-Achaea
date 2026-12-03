@@ -713,7 +713,7 @@ function ataxiaBasher_initThresholds()
   end
 end
 
--- `bash threshold <hp>` and `ataxia setup basher flee <hp>`. The code reads the PERCENTAGE. The health
+-- `bash threshold <hp>` and `levi setup basher flee <hp>`. The code reads the PERCENTAGE. The health
 -- number was read once, to make the first percentage, so a later change of the number did nothing at all
 -- (v4.7.568). Both commands come here now and set the two together. Returns the percentage, or nil when
 -- our maximum health is not known yet (then the number waits for ataxiaBasher_initThresholds).

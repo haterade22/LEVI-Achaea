@@ -33,7 +33,7 @@ import yaml
 # ---------------------------------------------------------------------------
 
 PACKAGE_NAME = "Levi_Ataxia"
-PACKAGE_TITLE = "LEVI Combat System for Achaea"
+PACKAGE_TITLE = "The Leviticus Code: a combat and hunting system for Achaea"
 def _read_version_txt():
     """Read version from version.txt (single source of truth)."""
     version_path = Path(__file__).resolve().parent.parent / "version.txt"

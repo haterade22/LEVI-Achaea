@@ -8,7 +8,7 @@ hierarchy:
 attributes:
   isActive: 'yes'
   isFolder: 'no'
-regex: ^ataxiabars(?: (.+))?$
+regex: ^(?:levi|ataxia)bars(?: (.+))?$
 command: ''
 packageName: ''
 ]]--

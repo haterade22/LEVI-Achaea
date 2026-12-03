@@ -59,13 +59,13 @@ ataxiaTutorial.addChapter({
           .. "their place.",
       },
       steps = {
-        { "ataxia setup gui <on|off>", "the full set. Then close Mudlet and start it again: it is built at the start" },
+        { "levi setup gui <on|off>", "the full set. Then close Mudlet and start it again: it is built at the start" },
       },
       cmds = {
         { "zshow", "the list of windows; with a name it opens that one again" },
         { "zfix <name>", "a window that you cannot find: back to its first place" },
         { "zgui", "build all of them again" },
-        { "ataxiabars <on|off>", "the bars for health, mana, willpower and endurance" },
+        { "levibars <on|off>", "the bars for health, mana, willpower and endurance" },
         { "aconfig roomshorten <off|normal|notmanual>", "shorter room text while the basher is on" },
       },
     },
@@ -78,7 +78,7 @@ ataxiaTutorial.addChapter({
       cmds = {
         { "elist", "your elixirs and salves: sips left, by kind" },
         { "vlist", "the same for venoms" },
-        { "ataxia setup sipping", "when the game sips health and mana, and eats moss" },
+        { "levi setup sipping", "when the game sips health and mana, and eats moss" },
         { "stocklog", "what the stockings gave you, in December" },
         { "stocklog extras", "items you hold twice and need once, with their ids" },
       },
@@ -116,8 +116,8 @@ ataxiaTutorial.addChapter({
           .. "three letters of the name, so {!hara} goes to Arador. Two partners with the same three letters get none.",
       },
       cmds = {
-        { "ataxia setup earrings auto", "find your earrings and make the aliases" },
-        { "ataxia setup earrings", "the list, with the alias of each" },
+        { "levi setup earrings auto", "find your earrings and make the aliases" },
+        { "levi setup earrings", "the list, with the alias of each" },
         { "sd", "your wings" },
       },
     },
@@ -134,7 +134,7 @@ ataxiaTutorial.addChapter({
       },
       steps = {
         { "sysupdate", "install the newest version" },
-        { "ataxia setup save", "write your settings now, before you close Mudlet by force" },
+        { "levi setup save", "write your settings now, before you close Mudlet by force" },
         { "atut remind <days>", "20 to 30 days between two reminders" },
       },
     },
@@ -145,15 +145,15 @@ ataxiaTutorial.addChapter({
         "1. {why}. Most of \"it does nothing\" is a hold with a reason.",
         "2. {pp on} turns the curing on. {bash pause} holds the basher, and the same word lets it go on: its answer says "
           .. "which it did.",
-        "3. {ataxia setup status} shows every setting. Look for a weapon that is \"not set\".",
+        "3. {levi setup status} shows every setting. Look for a weapon that is \"not set\".",
         "4. {res} forgets what the package believes about your target. {reset prios} puts the order of your cures back.",
         "5. Close the profile and open it again. Your settings are loaded fresh.",
         "6. Still wrong? Open an issue on the GitHub page of the package. Say the version, your class, what you typed, and "
           .. "copy the lines from the game. A file of {fightlog} says more than a description.",
       },
       cmds = {
-        { "ataxia setup status", "every setting on one page" },
-        { "ataxia setup guide", "the reference: every command by part" },
+        { "levi setup status", "every setting on one page" },
+        { "levi setup guide", "the reference: every command by part" },
       },
       check = {
         { "curing is on", function() return ataxia.settings.paused ~= true end },

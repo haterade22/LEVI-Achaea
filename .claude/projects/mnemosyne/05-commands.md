@@ -234,7 +234,7 @@ A command of its own (alias `mnemosyne/004_Wade_Log.lua`), not a `mnem` subcomma
 
 ## Setup wizard entry point
 
-`ataxia setup reporting` (in `misc_scripts/020_Setup_Wizard.lua`, `leviSetup.setupReporting`) is the guided front door to the same controls — token, auto on/off, and the `/health` test — for players who don't want to learn the raw `mnem` verbs.
+`levi setup reporting` (in `misc_scripts/020_Setup_Wizard.lua`, `leviSetup.setupReporting`) is the guided front door to the same controls — token, auto on/off, and the `/health` test — for players who don't want to learn the raw `mnem` verbs.
 
 
 ---

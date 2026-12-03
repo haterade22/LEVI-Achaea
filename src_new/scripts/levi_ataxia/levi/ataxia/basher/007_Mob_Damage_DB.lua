@@ -220,7 +220,7 @@ end
 -------------------------------------------------
 function ataxia.data.db.deleteMobDamage(filter)
   if not filter or filter == "" then
-    ataxiaEcho("Usage: ataxiadmg delete <mob name or class>")
+    ataxiaEcho("Usage: levidmg delete <mob name or class>")
     return
   end
   local lowerFilter = string.lower(filter)

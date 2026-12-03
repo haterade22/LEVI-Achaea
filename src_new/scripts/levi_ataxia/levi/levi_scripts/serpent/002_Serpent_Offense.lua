@@ -2363,7 +2363,7 @@ function serp_ekanelia_attack()
 
         if wLive() then
             local src = (haveAff(defense) and "the tracker") or (tAffs and tAffs[defense] and "tAffs")
-                or "the Ataxia flag"
+                or "the system flag"
             wPick("flay", "strip the %s first (%s says it is up): an attack into it is wasted; venom %s, %s%s",
                 defense, src, venomText(flayVenom), fvWhy,
                 (eqAction and canUseSecondary) and (", with " .. eqAction) or "")

@@ -64,8 +64,8 @@ ataxiaTutorial.addChapter({
       steps = {
         { "atinstall", "type it twice within 5 seconds, and let the two scans finish" },
         { "abinstall", "the basher's settings. It fills in only what is missing" },
-        { "ataxia setup", "the setup menu: the word for each part" },
-        { "ataxia setup status", "each setting with its value" },
+        { "levi setup", "the setup menu: the word for each part" },
+        { "levi setup status", "each setting with its value" },
       },
       check = {
         { "the package has its settings ({atinstall})", function() return settings().aeoncommandblock ~= nil end },
@@ -86,12 +86,12 @@ ataxiaTutorial.addChapter({
           .. "that drops outside of a round, write the commands yourself: {aconfig goldgrab <commands>}.",
       },
       steps = {
-        { "ataxia setup weapons scan", "reads that list, then shows what it would use" },
-        { "ataxia setup weapons confirm", "saves what the scan offered" },
-        { "ataxia setup weapons set staff <id>", "your staff, when the scan took another one" },
-        { "ataxia setup weapons set shield <id>", "your shield, or the word none" },
-        { "ataxia setup basher goldpack <packID>", "the pack for your gold, with its number" },
-        { "ataxia setup save", "writes everything to disk now" },
+        { "levi setup weapons scan", "reads that list, then shows what it would use" },
+        { "levi setup weapons confirm", "saves what the scan offered" },
+        { "levi setup weapons set staff <id>", "your staff, when the scan took another one" },
+        { "levi setup weapons set shield <id>", "your shield, or the word none" },
+        { "levi setup basher goldpack <packID>", "the pack for your gold, with its number" },
+        { "levi setup save", "writes everything to disk now" },
       },
       check = {
         { "a weapon is set", function() return next(settings().weapons or {}) ~= nil end },

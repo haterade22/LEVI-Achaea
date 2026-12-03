@@ -11,7 +11,7 @@ attributes:
 
 ---------------------------------------------------------------------------
 -- Ataxia Setup Wizard
--- Provides "ataxia setup" command for guided system configuration.
+-- Provides "levi setup" command for guided system configuration.
 -- All settings are persisted via ataxia_saveSettings().
 ---------------------------------------------------------------------------
 
@@ -82,7 +82,7 @@ function leviSetup.dispatch(args)
   elseif cmd == "tutorial"   then ataxiaTutorial.dispatch(rest)
   else
     ataxiaEcho("Unknown setup command: " .. W .. cmd)
-    cecho("\n  " .. V .. "Type " .. HL .. "ataxia setup" .. V .. " for a list of commands.")
+    cecho("\n  " .. V .. "Type " .. HL .. "levi setup" .. V .. " for a list of commands.")
   end
 end
 
@@ -90,30 +90,30 @@ end
 -- MAIN MENU
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.showMenu()
-  header("Ataxia Setup Wizard")
-  cecho("\n  " .. V .. "New here? " .. HL .. "ataxia tutorial" .. V .. " teaches the package one short lesson at a time:")
+  header("The Leviticus Code: Setup Wizard")
+  cecho("\n  " .. V .. "New here? " .. HL .. "levi tutorial" .. V .. " teaches the package one short lesson at a time:")
   cecho("\n  " .. V .. "setup, hunting, the Mnemosyne, duels and group fights.\n")
   cecho("\n  " .. V .. "Configure your system with these commands:\n")
 
   local cmds = {
-    {"ataxia setup class",     "Set your class (auto-detects from GMCP)"},
-    {"ataxia setup separator", "Command separator (now: " .. (ataxia.settings.separator or ";") .. ")"},
-    {"ataxia setup weapons",   "Weapon, staff and shield IDs (scan, set, confirm)"},
-    {"ataxia setup mount",     "Set your mount/companion name"},
-    {"ataxia setup artefacts", "Configure artefact IDs (pendant, belt, etc.)"},
-    {"ataxia setup earrings",  "Configure travel earring locations"},
-    {"ataxia setup basher",    "Basher settings (flee, gold pack, etc.)"},
-    {"ataxia setup sipping",   "Health/mana sip thresholds"},
-    {"ataxia setup tracking",  "Affliction tracking (display)"},
-    {"ataxia setup combat",    "Combat toggles (partyrelay, looting, etc.)"},
-    {"ataxia setup slc",       "Self Limb Counter (parry, shield, alerts, etc.)"},
-    {"ataxia setup gui",       "Toggle the GUI on/off"},
-    {"ataxia setup ndb",       "Name Database highlighting colours"},
-    {"ataxia setup install",   "First-time install (atinstall, abinstall, aninstall)"},
-    {"ataxia setup guide",     "List of settings to change (ataxia, basher, ndb)"},
-    {"ataxia setup save",      "Save your settings now"},
-    {"ataxia setup reporting", "Mnemosyne run tracker (token, auto on/off)"},
-    {"ataxia setup status",    "Show all current settings at a glance"},
+    {"levi setup class",     "Set your class (auto-detects from GMCP)"},
+    {"levi setup separator", "Command separator (now: " .. (ataxia.settings.separator or ";") .. ")"},
+    {"levi setup weapons",   "Weapon, staff and shield IDs (scan, set, confirm)"},
+    {"levi setup mount",     "Set your mount/companion name"},
+    {"levi setup artefacts", "Configure artefact IDs (pendant, belt, etc.)"},
+    {"levi setup earrings",  "Configure travel earring locations"},
+    {"levi setup basher",    "Basher settings (flee, gold pack, etc.)"},
+    {"levi setup sipping",   "Health/mana sip thresholds"},
+    {"levi setup tracking",  "Affliction tracking (display)"},
+    {"levi setup combat",    "Combat toggles (partyrelay, looting, etc.)"},
+    {"levi setup slc",       "Self Limb Counter (parry, shield, alerts, etc.)"},
+    {"levi setup gui",       "Toggle the GUI on/off"},
+    {"levi setup ndb",       "Name Database highlighting colours"},
+    {"levi setup install",   "First-time install (atinstall, abinstall, aninstall)"},
+    {"levi setup guide",     "List of settings to change (core, basher, ndb)"},
+    {"levi setup save",      "Save your settings now"},
+    {"levi setup reporting", "Mnemosyne run tracker (token, auto on/off)"},
+    {"levi setup status",    "Show all current settings at a glance"},
   }
 
   for _, c in ipairs(cmds) do
@@ -140,7 +140,7 @@ function leviSetup.setupReporting(rest)
 
   if sub == "token" then
     if val == "" then
-      ataxiaEcho("Usage: ataxia setup reporting token <token>")
+      ataxiaEcho("Usage: levi setup reporting token <token>")
     else
       c.token = val
       save()
@@ -164,9 +164,9 @@ function leviSetup.setupReporting(rest)
   row("Auto reporting", boolStr(c.enabled))
   row("Auto-contemplate", boolStr(c.contemplate))
   cecho("\n")
-  hint("ataxia setup reporting token <token>   Save your API token")
-  hint("ataxia setup reporting on | off        Toggle automatic reporting")
-  hint("ataxia setup reporting test            Ping the server (/health)")
+  hint("levi setup reporting token <token>   Save your API token")
+  hint("levi setup reporting on | off        Toggle automatic reporting")
+  hint("levi setup reporting test            Ping the server (/health)")
   hint("Or use the mnem alias: mnem token <t>, mnem on, mnem status, mnem test")
   cecho("\n")
 end
@@ -202,12 +202,12 @@ function leviSetup.setupClass(rest)
   }
 
   cecho("\n\n  " .. V .. "To set your class:")
-  cecho("\n  " .. HL .. "ataxia setup class <ClassName>")
-  hint("  e.g.: ataxia setup class Infernal")
+  cecho("\n  " .. HL .. "levi setup class <ClassName>")
+  hint("  e.g.: levi setup class Infernal")
 
   if detected and detected ~= "Unknown" and detected ~= (ataxia.settings.class or "") then
     cecho("\n\n  " .. G .. "GMCP detected " .. W .. detected .. G .. ". To accept:")
-    cecho("\n  " .. HL .. "ataxia setup class " .. detected)
+    cecho("\n  " .. HL .. "levi setup class " .. detected)
   end
 
   cecho("\n\n  " .. D .. "Available: " .. table.concat(classes, ", "))
@@ -230,8 +230,8 @@ function leviSetup.setupSeparator(rest)
 
   cecho("\n\n  " .. V .. "The separator joins multiple commands in one line.")
   cecho("\n  " .. V .. "Achaea default is " .. W .. ";;" .. V .. " but most use " .. W .. ";")
-  cecho("\n\n  " .. HL .. "ataxia setup separator <sep>")
-  hint("  e.g.: ataxia setup separator ;;")
+  cecho("\n\n  " .. HL .. "levi setup separator <sep>")
+  hint("  e.g.: levi setup separator ;;")
   cecho("\n")
 end
 
@@ -242,7 +242,7 @@ function leviSetup.setupWeapons(rest)
   local cmd = rest:match("^(%S+)")
   local cmdRest = rest:match("^%S+%s+(.+)$") or ""
 
-  -- ataxia setup weapons scan
+  -- levi setup weapons scan
   if cmd == "scan" then
     if ataxia.scanWeapons then
       ataxia.scanWeapons()
@@ -252,7 +252,7 @@ function leviSetup.setupWeapons(rest)
     return
   end
 
-  -- ataxia setup weapons confirm
+  -- levi setup weapons confirm
   if cmd == "confirm" then
     if ataxia.confirmWeapons then
       ataxia.confirmWeapons()
@@ -262,18 +262,18 @@ function leviSetup.setupWeapons(rest)
     return
   end
 
-  -- ataxia setup weapons swap <slot1> <slot2>
+  -- levi setup weapons swap <slot1> <slot2>
   if cmd == "swap" then
     local s1, s2 = cmdRest:match("^(%S+)%s+(%S+)$")
     if s1 and s2 and ataxia.swapWeaponSlots then
       ataxia.swapWeaponSlots(s1, s2)
     else
-      ataxiaEcho("Usage: " .. W .. "ataxia setup weapons swap <slot1> <slot2>")
+      ataxiaEcho("Usage: " .. W .. "levi setup weapons swap <slot1> <slot2>")
     end
     return
   end
 
-  -- ataxia setup weapons set <slot> <id>  (or legacy: ataxia setup weapons <slot> <id>)
+  -- levi setup weapons set <slot> <id>  (or legacy: levi setup weapons <slot> <id>)
   local slot, id
   if cmd == "set" then
     slot, id = cmdRest:match("^(%S+)%s+(%S+)$")
@@ -338,19 +338,19 @@ function leviSetup.setupWeapons(rest)
   end
 
   cecho("\n\n  " .. V .. "Commands:")
-  cecho("\n  " .. HL .. "ataxia setup weapons scan" .. D .. "            Auto-detect from WEAPONLIST")
-  cecho("\n  " .. HL .. "ataxia setup weapons set <slot> <id>" .. D .. " Set a weapon slot")
-  cecho("\n  " .. HL .. "ataxia setup weapons swap <s1> <s2>" .. D .. "  Swap two slots")
-  cecho("\n  " .. HL .. "ataxia setup weapons confirm" .. D .. "         Save scan results")
+  cecho("\n  " .. HL .. "levi setup weapons scan" .. D .. "            Auto-detect from WEAPONLIST")
+  cecho("\n  " .. HL .. "levi setup weapons set <slot> <id>" .. D .. " Set a weapon slot")
+  cecho("\n  " .. HL .. "levi setup weapons swap <s1> <s2>" .. D .. "  Swap two slots")
+  cecho("\n  " .. HL .. "levi setup weapons confirm" .. D .. "         Save scan results")
   cecho("\n")
   cecho("\n  " .. D .. "Slots: weapon1, weapon2, mstar1, mstar2, staff, staff2, shield,")
   cecho("\n  " .. D .. "       battleaxe, longsword, warhammer, bastard, lash, fang,")
   cecho("\n  " .. D .. "       scythe, dagger, rapier, bow, daegger, flail1, flail2,")
   cecho("\n  " .. D .. "       axe, blackjack, stiletto, stiletto2, stiletto3")
-  hint("  e.g.: ataxia setup weapons set weapon1 scimitar405403")
+  hint("  e.g.: levi setup weapons set weapon1 scimitar405403")
   hint("  A Magi sets staff and shield. The scan does not list shields, so set that one by hand.")
-  hint("  No shield? ataxia setup weapons set shield none")
-  hint("  Recommended: ataxia setup weapons scan")
+  hint("  No shield? levi setup weapons set shield none")
+  hint("  Recommended: levi setup weapons scan")
   cecho("\n")
 end
 
@@ -372,8 +372,8 @@ function leviSetup.setupMount(rest)
   row("Mount name", current)
 
   cecho("\n\n  " .. V .. "Set your mount/companion name:")
-  cecho("\n  " .. HL .. "ataxia setup mount <name>")
-  hint("  e.g.: ataxia setup mount impastus")
+  cecho("\n  " .. HL .. "levi setup mount <name>")
+  hint("  e.g.: levi setup mount impastus")
   hint("  Used by: flying, dragonform, urn, steed triggers")
   cecho("\n")
 end
@@ -411,9 +411,9 @@ function leviSetup.setupArtefacts(rest)
   row("ring", a.ring or "not set", "icewall ring")
 
   cecho("\n\n  " .. V .. "Set an artefact ID:")
-  cecho("\n  " .. HL .. "ataxia setup artefacts <slot> <itemID>")
-  hint("  e.g.: ataxia setup artefacts pendant pendant398551")
-  hint("  e.g.: ataxia setup artefacts ring ring379683")
+  cecho("\n  " .. HL .. "levi setup artefacts <slot> <itemID>")
+  hint("  e.g.: levi setup artefacts pendant pendant398551")
+  hint("  e.g.: levi setup artefacts ring ring379683")
   hint("  Find IDs with: II pendant, II bracelet, etc.")
   cecho("\n")
 end
@@ -459,12 +459,12 @@ function leviSetup.setupEarrings(rest)
   end
 
   cecho("\n\n  " .. V .. "Auto-configure all earrings:")
-  cecho("\n  " .. HL .. "ataxia setup earrings auto")
+  cecho("\n  " .. HL .. "levi setup earrings auto")
   hint("  Sends EARRINGS and saves every partner it lists, replacing the old table")
 
   cecho("\n\n  " .. V .. "Set an earring manually:")
-  cecho("\n  " .. HL .. "ataxia setup earrings <partner> <earringID>")
-  hint("  e.g.: ataxia setup earrings arador earring87118")
+  cecho("\n  " .. HL .. "levi setup earrings <partner> <earringID>")
+  hint("  e.g.: levi setup earrings arador earring87118")
   hint("  Find IDs with: EARRINGS")
   hint("  Travel: h + the first 3 letters of the partner (hara = arador)")
   cecho("\n")
@@ -520,7 +520,7 @@ leviSetup.EARRING_RESERVED = { orn = true }
 function leviSetup.earringTravel(partner)
   local earring = ataxia.getEarring and ataxia.getEarring(partner)
   if not earring then
-    ataxiaEcho("No earring saved for " .. partner .. ". Use: ataxia setup earrings auto")
+    ataxiaEcho("No earring saved for " .. partner .. ". Use: levi setup earrings auto")
     return
   end
   send("clearqueue all;queue add free travel to " .. partner .. " with " .. earring)
@@ -676,7 +676,7 @@ function leviSetup.earringAutoFinish()
     end
   else
     cecho("\n  " .. R .. "No earring locations detected.")
-    hint("  Set manually: ataxia setup earrings <location> <earringID>")
+    hint("  Set manually: levi setup earrings <location> <earringID>")
   end
 
   cecho("\n")
@@ -740,15 +740,15 @@ function leviSetup.setupBasher(rest)
   row("Auto-learn", boolStr(ataxiaBasher.autoLearn), "add denizens to targetList on room entry")
 
   cecho("\n\n  " .. V .. "Set values:")
-  cecho("\n  " .. HL .. "ataxia setup basher goldpack <packID>")
-  cecho("\n  " .. HL .. "ataxia setup basher fleepct <percent>" .. D .. "   leave the room at this health")
-  cecho("\n  " .. HL .. "ataxia setup basher flee <hp>" .. D .. "           the same, as a health number")
-  cecho("\n  " .. HL .. "ataxia setup basher shieldpct <percent>")
-  cecho("\n  " .. HL .. "ataxia setup basher shieldtimer <seconds>")
-  cecho("\n  " .. HL .. "ataxia setup basher swap <on|off>")
-  cecho("\n  " .. HL .. "ataxia setup basher autolearn <on|off>")
-  hint("  e.g.: ataxia setup basher goldpack pack12345")
-  hint("  e.g.: ataxia setup basher flee 2500")
+  cecho("\n  " .. HL .. "levi setup basher goldpack <packID>")
+  cecho("\n  " .. HL .. "levi setup basher fleepct <percent>" .. D .. "   leave the room at this health")
+  cecho("\n  " .. HL .. "levi setup basher flee <hp>" .. D .. "           the same, as a health number")
+  cecho("\n  " .. HL .. "levi setup basher shieldpct <percent>")
+  cecho("\n  " .. HL .. "levi setup basher shieldtimer <seconds>")
+  cecho("\n  " .. HL .. "levi setup basher swap <on|off>")
+  cecho("\n  " .. HL .. "levi setup basher autolearn <on|off>")
+  hint("  e.g.: levi setup basher goldpack pack12345")
+  hint("  e.g.: levi setup basher flee 2500")
   cecho("\n")
 end
 
@@ -791,9 +791,9 @@ function leviSetup.setupSipping(rest)
   row("transmuteto", (sip.transmuteto or 99) .. "%", "transmute until HP%")
 
   cecho("\n\n  " .. V .. "Set a threshold:")
-  cecho("\n  " .. HL .. "ataxia setup sipping <key> <value>")
-  hint("  e.g.: ataxia setup sipping siphealth 85")
-  hint("  e.g.: ataxia setup sipping sipmana 75")
+  cecho("\n  " .. HL .. "levi setup sipping <key> <value>")
+  hint("  e.g.: levi setup sipping siphealth 85")
+  hint("  e.g.: levi setup sipping sipmana 75")
   cecho("\n")
 end
 
@@ -855,11 +855,11 @@ function leviSetup.setupCombat(rest)
   row("Aeon cmd block", boolStr(ataxia.settings.aeoncommandblock), "block commands in aeon")
 
   cecho("\n\n  " .. V .. "Toggle:")
-  cecho("\n  " .. HL .. "ataxia setup combat partyrelay <on|off>")
-  cecho("\n  " .. HL .. "ataxia setup combat looting <on|off>")
-  cecho("\n  " .. HL .. "ataxia setup combat gagclot <on|off>")
-  cecho("\n  " .. HL .. "ataxia setup combat gold <command>")
-  hint("  e.g.: ataxia setup combat partyrelay on")
+  cecho("\n  " .. HL .. "levi setup combat partyrelay <on|off>")
+  cecho("\n  " .. HL .. "levi setup combat looting <on|off>")
+  cecho("\n  " .. HL .. "levi setup combat gagclot <on|off>")
+  cecho("\n  " .. HL .. "levi setup combat gold <command>")
+  hint("  e.g.: levi setup combat partyrelay on")
   cecho("\n")
 end
 
@@ -892,8 +892,8 @@ function leviSetup.setupGui(rest)
   cecho("\n    " .. HL .. "Chat" .. V .. ", " .. HL .. "Map" .. V .. ", " .. HL .. "Bash Window" .. V .. ", " .. HL .. "Limb Counter" .. V .. ", " .. HL .. "Hunter")
   cecho("\n")
   cecho("\n  " .. V .. "The full Geyser GUI (borders, vitals bars, gauges) is separate:")
-  cecho("\n  " .. HL .. "ataxia setup gui on" .. V .. "  -- Enable full Geyser GUI")
-  cecho("\n  " .. HL .. "ataxia setup gui off" .. V .. " -- Disable full Geyser GUI (recommended)")
+  cecho("\n  " .. HL .. "levi setup gui on" .. V .. "  -- Enable full Geyser GUI")
+  cecho("\n  " .. HL .. "levi setup gui off" .. V .. " -- Disable full Geyser GUI (recommended)")
   cecho("\n")
 end
 
@@ -942,11 +942,11 @@ function leviSetup.setupNdb(rest)
   end
 
   cecho("\n\n  " .. V .. "Set a colour:")
-  cecho("\n  " .. HL .. "ataxia setup ndb <city> <colour>")
-  cecho("\n  " .. HL .. "ataxia setup ndb highlight <on|off>")
-  cecho("\n  " .. HL .. "ataxia setup ndb priority <city|enemies>")
-  hint("  e.g.: ataxia setup ndb Mhaldor red")
-  hint("  e.g.: ataxia setup ndb Ashtan purple")
+  cecho("\n  " .. HL .. "levi setup ndb <city> <colour>")
+  cecho("\n  " .. HL .. "levi setup ndb highlight <on|off>")
+  cecho("\n  " .. HL .. "levi setup ndb priority <city|enemies>")
+  hint("  e.g.: levi setup ndb Mhaldor red")
+  hint("  e.g.: levi setup ndb Ashtan purple")
   cecho("\n")
 end
 
@@ -954,7 +954,7 @@ end
 -- INSTALL (first-time setup)
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.setupInstall(rest)
-  if rest == "ataxia" or rest == "at" then
+  if rest == "core" or rest == "ataxia" or rest == "at" then -- "ataxia": the word before v4.7.577
     ataxiaEcho(W .. "atinstall" .. V .. " sets server-side curing, the prompt and the screen width, and loads the default settings.")
     ataxiaEcho("It erases the settings you have: defence profiles, weapons, artefacts, sipping.")
     ataxiaEcho("Type " .. HL .. "atinstall" .. V .. " twice within 5 seconds.")
@@ -1007,9 +1007,9 @@ function leviSetup.setupInstall(rest)
     end
     return
   elseif rest == "all" then
-    ataxiaEcho("Running full system install: Ataxia + Basher + NDB")
+    ataxiaEcho("Running full system install: core + basher + NDB")
     cecho("\n")
-    ataxiaEcho("Step 1: Ataxia core -- type " .. HL .. "atinstall" .. V .. " twice (confirm within 5s)")
+    ataxiaEcho("Step 1: the core -- type " .. HL .. "atinstall" .. V .. " twice (confirm within 5s)")
     leviSetup.setupInstall("basher")
     cecho("\n")
     leviSetup.setupInstall("ndb")
@@ -1018,13 +1018,13 @@ function leviSetup.setupInstall(rest)
 
   header("First-Time Installation")
 
-  cecho("\n  " .. V .. "LEVI has three subsystems that each need a one-time install.")
+  cecho("\n  " .. V .. "The Leviticus Code has three parts that each need a one-time install.")
   cecho("\n  " .. V .. "Run these commands " .. W .. "after connecting to Achaea" .. V .. ":\n")
 
   cecho("\n  " .. HL .. "Step 1: " .. W .. "Core Combat System")
   cecho("\n  " .. V .. "  Command: " .. G .. "atinstall")
   cecho("\n  " .. D .. "  Configures server-side curing (priorities, sipping, batching),")
-  cecho("\n  " .. D .. "  prompt format, screen width, and loads default Ataxia settings.")
+  cecho("\n  " .. D .. "  prompt format, screen width, and loads the default settings.")
   cecho("\n  " .. D .. "  You will be asked to confirm by typing atinstall again within 5s.")
 
   cecho("\n\n  " .. HL .. "Step 2: " .. W .. "Basher (Hunting System)")
@@ -1038,12 +1038,12 @@ function leviSetup.setupInstall(rest)
   cecho("\n  " .. D .. "  It is made on the first load. " .. W .. "aninstall erases it" .. D .. " and starts an empty one.")
 
   cecho("\n\n  " .. V .. "Or run them from here:")
-  cecho("\n  " .. HL .. "ataxia setup install all" .. V .. "     -- Install basher + NDB (Ataxia still needs manual confirm)")
-  cecho("\n  " .. HL .. "ataxia setup install ataxia" .. V .. "  -- Guidance for atinstall")
-  cecho("\n  " .. HL .. "ataxia setup install basher" .. V .. "  -- Run abinstall directly")
-  cecho("\n  " .. HL .. "ataxia setup install ndb" .. V .. "     -- Run aninstall directly")
+  cecho("\n  " .. HL .. "levi setup install all" .. V .. "     -- Install basher + NDB (the core still needs your confirmation)")
+  cecho("\n  " .. HL .. "levi setup install core" .. V .. "    -- Guidance for atinstall")
+  cecho("\n  " .. HL .. "levi setup install basher" .. V .. "  -- Run abinstall directly")
+  cecho("\n  " .. HL .. "levi setup install ndb" .. V .. "     -- Run aninstall directly")
 
-  cecho("\n\n  " .. D .. "After installing, use " .. HL .. "ataxia setup guide" .. D .. " to learn what to configure.")
+  cecho("\n\n  " .. D .. "After installing, use " .. HL .. "levi setup guide" .. D .. " to learn what to configure.")
   cecho("\n")
 end
 
@@ -1051,7 +1051,7 @@ end
 -- GUIDE (post-install configuration walkthrough)
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.setupGuide(rest)
-  if rest == "ataxia" or rest == "at" then
+  if rest == "core" or rest == "ataxia" or rest == "at" then -- "ataxia": the word before v4.7.577
     leviSetup.guideAtaxia()
     return
   elseif rest == "basher" or rest == "bash" then
@@ -1067,17 +1067,17 @@ function leviSetup.setupGuide(rest)
   cecho("\n  " .. V .. "After installing, configure each subsystem to your playstyle.")
   cecho("\n  " .. V .. "Pick a section below to see what you can change:\n")
 
-  cecho("\n  " .. HL .. "ataxia setup guide ataxia" .. V .. "  -- Core system (separator, prompt, defences, highlights, etc.)")
-  cecho("\n  " .. HL .. "ataxia setup guide basher" .. V .. "  -- Hunting (target lists, flee, danger, gold, shields)")
-  cecho("\n  " .. HL .. "ataxia setup guide ndb" .. V .. "     -- Player database (city colours, enemy formatting, notes)")
+  cecho("\n  " .. HL .. "levi setup guide core" .. V .. "    -- Core system (separator, prompt, defences, highlights, etc.)")
+  cecho("\n  " .. HL .. "levi setup guide basher" .. V .. "  -- Hunting (target lists, flee, danger, gold, shields)")
+  cecho("\n  " .. HL .. "levi setup guide ndb" .. V .. "     -- Player database (city colours, enemy formatting, notes)")
 
-  cecho("\n\n  " .. D .. "Or jump straight into any setting with " .. HL .. "ataxia setup <section>" .. D .. ".")
+  cecho("\n\n  " .. D .. "Or jump straight into any setting with " .. HL .. "levi setup <section>" .. D .. ".")
   cecho("\n")
 end
 
 -- ── Guide: Ataxia Core ────────────────────────────────────────────────
 function leviSetup.guideAtaxia()
-  header("Guide: Ataxia Core Configuration")
+  header("Guide: Core Configuration")
 
   cecho("\n  " .. HL .. "ESSENTIAL (do these first)" .. "\n")
 
@@ -1085,7 +1085,7 @@ function leviSetup.guideAtaxia()
   cecho("\n  " .. D .. "   Joins commands into one line. Keep the ; that atinstall set: this setting does not")
   cecho("\n  " .. D .. "   tell the game, so a change also needs CONFIG COMMANDSEPARATOR <sep>.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig separator <sep>")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup separator <sep>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup separator <sep>")
 
   cecho("\n\n  " .. W .. "2. Pause Curing")
   cecho("\n  " .. D .. "   Turns server-side curing off and on. The basher has its own pause: bash pause.")
@@ -1119,15 +1119,15 @@ function leviSetup.guideAtaxia()
   cecho("\n\n  " .. W .. "7. Sipping Thresholds")
   cecho("\n  " .. D .. "   Control when health/mana potions are sipped.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "hh" .. V .. "  -- Sip health first, or mana first")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup sipping")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup sipping")
 
   cecho("\n\n  " .. W .. "8. Room Shortening")
   cecho("\n  " .. D .. "   Shorten long room descriptions for a cleaner display.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig roomshorten <off|normal|notmanual>")
 
   cecho("\n\n  " .. W .. "9. GUI Toggle")
-  cecho("\n  " .. D .. "   Enable/disable the Ataxia GUI (map, gauges, chat tabs).")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup gui <on|off>")
+  cecho("\n  " .. D .. "   Enable/disable the full GUI (map, gauges, chat tabs).")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup gui <on|off>")
 
   cecho("\n\n  " .. W .. "10. Raid Mode")
   cecho("\n  " .. D .. "    Calls for a raid: what we see of the enemy goes to the party.")
@@ -1162,7 +1162,7 @@ function leviSetup.guideAtaxia()
   cecho("\n  " .. D .. "    Off by default: it tests whether the commands before the attack delay it.")
   cecho("\n  " .. V .. "    Command:  " .. G .. "aconfig serpent attackfirst <on|off>")
 
-  cecho("\n\n  " .. D .. "See all current values: " .. HL .. "ataxia setup status")
+  cecho("\n\n  " .. D .. "See all current values: " .. HL .. "levi setup status")
   cecho("\n")
 end
 
@@ -1172,7 +1172,7 @@ function leviSetup.guideBasher()
 
   cecho("\n  " .. HL .. "GETTING STARTED" .. "\n")
 
-  cecho("\n  " .. W .. "1. The keys (full lessons: " .. G .. "ataxia tutorial hunt" .. W .. ")")
+  cecho("\n  " .. W .. "1. The keys (full lessons: " .. G .. "levi tutorial hunt" .. W .. ")")
   cecho("\n  " .. V .. "   " .. G .. "F3" .. V .. "  Manual hunt on/off: you walk, it fights")
   cecho("\n  " .. V .. "   " .. G .. "F1" .. V .. "  Area hunt on/off: it walks and fights")
   cecho("\n  " .. V .. "   " .. G .. "F2" .. V .. "  One attack")
@@ -1188,9 +1188,9 @@ function leviSetup.guideBasher()
 
   cecho("\n  " .. W .. "3. Flee Threshold")
   cecho("\n  " .. D .. "   The health at which it leaves the room. It goes back in at 100%.")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher fleepct <percent>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup basher fleepct <percent>")
   cecho("\n  " .. V .. "   Command:  " .. G .. "bash threshold <hp>" .. V .. "  -- the same, as a health number")
-  cecho("\n  " .. V .. "   Shield:   " .. G .. "ataxia setup basher shieldpct <percent>" .. D .. " (40)")
+  cecho("\n  " .. V .. "   Shield:   " .. G .. "levi setup basher shieldpct <percent>" .. D .. " (40)")
 
   cecho("\n\n  " .. W .. "4. Danger Mobs")
   cecho("\n  " .. D .. "   A room with too many denizens from this list is skipped.")
@@ -1207,17 +1207,17 @@ function leviSetup.guideBasher()
 
   cecho("\n  " .. W .. "6. Gold Pack")
   cecho("\n  " .. D .. "   Container for automatic gold pickup.")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher goldpack <packID>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup basher goldpack <packID>")
   cecho("\n  " .. D .. "   Your pack's ID is in " .. G .. "II PACK" .. D .. ". With none set it is the word pack.")
 
   cecho("\n\n  " .. W .. "7. Shield Swap")
   cecho("\n  " .. D .. "   Retarget to a different mob when current target shields.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig shieldswap" .. D .. " (toggles)")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher swap <on|off>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup basher swap <on|off>")
 
   cecho("\n\n  " .. W .. "8. Shield Timer")
   cecho("\n  " .. D .. "   How long to wait before re-engaging a shielded mob.")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher shieldtimer <seconds>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup basher shieldtimer <seconds>")
 
   cecho("\n\n  " .. W .. "9. Rageraze (Battlerage)")
   cecho("\n  " .. D .. "   Use razing battlerage abilities when available.")
@@ -1230,7 +1230,7 @@ function leviSetup.guideBasher()
 
   cecho("\n\n  " .. W .. "11. Auto-Learn Denizens")
   cecho("\n  " .. D .. "    Automatically add room denizens to the area target list while bashing.")
-  cecho("\n  " .. V .. "    Wizard:   " .. G .. "ataxia setup basher autolearn <on|off>")
+  cecho("\n  " .. V .. "    Wizard:   " .. G .. "levi setup basher autolearn <on|off>")
 
   cecho("\n\n  " .. W .. "12. Class-Specific (Dragon)")
   cecho("\n  " .. D .. "    One attack per round, the first that applies:")
@@ -1243,7 +1243,7 @@ function leviSetup.guideBasher()
   cecho("\n  " .. V .. "              " .. G .. "aconfig jab" .. D .. "           toggle jab")
   cecho("\n  " .. V .. "              " .. G .. "aconfig wot" .. D .. "           toggle whip of taming")
 
-  cecho("\n\n  " .. D .. "See all current values: " .. HL .. "ataxia setup basher")
+  cecho("\n\n  " .. D .. "See all current values: " .. HL .. "levi setup basher")
   cecho("\n")
 end
 
@@ -1256,7 +1256,7 @@ function leviSetup.guideNdb()
   cecho("\n  " .. W .. "1. City Highlight Colours")
   cecho("\n  " .. D .. "   Each city's players are shown in a specific colour.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "anhl <city> <colour>")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup ndb <city> <colour>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup ndb <city> <colour>")
   cecho("\n  " .. D .. "   Cities: Ashtan, Cyrene, Eleusis, Hashan, Mhaldor, Targossas")
   cecho("\n  " .. D .. "   Also: Enemies, Rogues, Underworld")
   cecho("\n  " .. V .. "   Example:  " .. D .. "anhl Mhaldor red")
@@ -1268,7 +1268,7 @@ function leviSetup.guideNdb()
   cecho("\n\n  " .. W .. "3. Highlight Priority")
   cecho("\n  " .. D .. "   Whether enemy status or city determines highlight colour.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "an prio <city|enemies>")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup ndb priority <city|enemies>")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "levi setup ndb priority <city|enemies>")
 
   cecho("\n\n  " .. HL .. "ENEMY FORMATTING" .. "\n")
 
@@ -1295,7 +1295,7 @@ function leviSetup.guideNdb()
   cecho("\n  " .. D .. "   View all NDB settings at once.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "anss")
 
-  cecho("\n\n  " .. D .. "See current colours: " .. HL .. "ataxia setup ndb")
+  cecho("\n\n  " .. D .. "See current colours: " .. HL .. "levi setup ndb")
   cecho("\n")
 end
 
@@ -1303,7 +1303,7 @@ end
 -- STATUS (overview of all settings)
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.showStatus()
-  header("LEVI System Status")
+  header("The Leviticus Code: Status")
 
   -- Class
   local detected = (gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class) or nil
@@ -1337,7 +1337,7 @@ function leviSetup.showStatus()
   for _, s in ipairs(wSlots) do
     if weapons[s] then row(s, weapons[s]) end
   end
-  if not next(weapons) then row("(none)", "run: ataxia setup weapons scan") end
+  if not next(weapons) then row("(none)", "run: levi setup weapons scan") end
 
   -- Sipping
   local sip = ataxia.settings.sipping or {}
@@ -1377,7 +1377,7 @@ function leviSetup.showStatus()
     row("GUI Window", boolStr(slc.guiWindow))
   end
 
-  hint("\n  Use 'ataxia setup <section>' for details on any section.")
+  hint("\n  Use 'levi setup <section>' for details on any section.")
   cecho("\n")
 end
 
@@ -1403,7 +1403,7 @@ function leviSetup.setupSlc(rest)
       save()
     else
       cecho("\n  " .. V .. label .. ": " .. (cfg[key] and (G .. "ON") or (R .. "OFF")))
-      cecho("\n  " .. D .. "Use: " .. HL .. "ataxia setup slc " .. key .. " <on|off>")
+      cecho("\n  " .. D .. "Use: " .. HL .. "levi setup slc " .. key .. " <on|off>")
     end
   end
 
@@ -1436,13 +1436,13 @@ function leviSetup.setupSlc(rest)
     cecho("\n  " .. V .. "Critical Hits: " .. HL .. (cfg.criticalHits or 1))
 
     cecho("\n\n  " .. D .. "Toggle features:")
-    cecho("\n  " .. HL .. "ataxia setup slc <key> <on|off>")
-    hint("  e.g.: ataxia setup slc autoShield on")
+    cecho("\n  " .. HL .. "levi setup slc <key> <on|off>")
+    hint("  e.g.: levi setup slc autoShield on")
     cecho("\n  " .. D .. "Set parry mode:")
-    cecho("\n  " .. HL .. "ataxia setup slc parry <stand|defend|manual|randomarm|randomleg>")
+    cecho("\n  " .. HL .. "levi setup slc parry <stand|defend|manual|randomarm|randomleg>")
     cecho("\n  " .. D .. "Set thresholds:")
-    cecho("\n  " .. HL .. "ataxia setup slc warning <hits>")
-    cecho("\n  " .. HL .. "ataxia setup slc critical <hits>")
+    cecho("\n  " .. HL .. "levi setup slc warning <hits>")
+    cecho("\n  " .. HL .. "levi setup slc critical <hits>")
     cecho("\n")
     return
   end
@@ -1489,6 +1489,6 @@ function leviSetup.setupSlc(rest)
     slcToggle(key, boolKeys[key], val)
   else
     cecho("\n  " .. W .. "Unknown SLC setting: " .. key)
-    cecho("\n  " .. D .. "Type " .. HL .. "ataxia setup slc" .. D .. " to see all options.")
+    cecho("\n  " .. D .. "Type " .. HL .. "levi setup slc" .. D .. " to see all options.")
   end
 end

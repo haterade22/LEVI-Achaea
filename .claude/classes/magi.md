@@ -923,7 +923,7 @@ the same send (never a separate one). One exception since v4.7.559: a PvP round 
 equilibrium leaves them out, and it goes out only when GMCP shows both in hand (`ataxiaTemp.wieldedItems`). Ids:
 `ataxia_magiHands()` (`ataxia/misc_scripts/038_Own_Items.lua`, v4.7.568): `magi.staff` / `magi.shield` if somebody set them. Then for
 Leviticus the two items above, before the weapon slots (the scan fills the slot `staff` with the staff that does the most damage).
-For everybody else the weapon slots `ataxia setup weapons set staff|shield <id>` (`none` = leave that hand alone), then the words
+For everybody else the weapon slots `levi setup weapons set staff|shield <id>` (`none` = leave that hand alone), then the words
 `staff` and `shield`. The PvP round before 2026-11-30 sent `wield <staff> shield`
 (the item word "shield", no hand).
 

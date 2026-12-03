@@ -12,14 +12,14 @@ attributes:
 ---------------------------------------------------------------------------
 -- Weapon Detection System
 -- Parses WEAPONLIST output to auto-detect weapons and assign to config slots.
--- Usage: ataxia.scanWeapons() or "ataxia setup weapons scan"
+-- Usage: ataxia.scanWeapons() or "levi setup weapons scan"
 --
 -- Flow:
 --   1. Sends WEAPONLIST
 --   2. Parses each weapon line (type + ID + stats)
 --   3. Groups by weapon type, auto-suggests slot assignments
 --   4. Displays results and prompts user to confirm or adjust
---   5. "ataxia setup weapons confirm" saves to ataxia.settings.weapons
+--   5. "levi setup weapons confirm" saves to ataxia.settings.weapons
 ---------------------------------------------------------------------------
 
 ataxia.weaponDetect = ataxia.weaponDetect or {}
@@ -193,10 +193,10 @@ local function presentResults()
 
   cecho("\n\n<dark_orchid>" .. string.rep(string.char(226, 148, 128), 60))
   cecho("\n<NavajoWhite>  Commands:\n")
-  cecho("  <light_slate_blue>ataxia setup weapons confirm       <dim_grey>Save these assignments\n")
-  cecho("  <light_slate_blue>ataxia setup weapons set <slot> <id> <dim_grey>Change a slot before saving\n")
-  cecho("  <light_slate_blue>ataxia setup weapons swap <s1> <s2>  <dim_grey>Swap two slot assignments\n")
-  cecho("  <light_slate_blue>ataxia setup weapons scan           <dim_grey>Re-scan\n")
+  cecho("  <light_slate_blue>levi setup weapons confirm       <dim_grey>Save these assignments\n")
+  cecho("  <light_slate_blue>levi setup weapons set <slot> <id> <dim_grey>Change a slot before saving\n")
+  cecho("  <light_slate_blue>levi setup weapons swap <s1> <s2>  <dim_grey>Swap two slot assignments\n")
+  cecho("  <light_slate_blue>levi setup weapons scan           <dim_grey>Re-scan\n")
   cecho("\n")
 end
 
@@ -294,7 +294,7 @@ function ataxia.confirmWeapons()
   local suggested = det.suggested
 
   if not suggested or not next(suggested) then
-    ataxia_Echo("No weapon assignments to confirm. Run: <white>ataxia setup weapons scan")
+    ataxia_Echo("No weapon assignments to confirm. Run: <white>levi setup weapons scan")
     return
   end
 
@@ -332,7 +332,7 @@ function ataxia.swapWeaponSlots(slot1, slot2)
   local suggested = det.suggested
 
   if not suggested then
-    ataxia_Echo("No pending scan results. Run: <white>ataxia setup weapons scan")
+    ataxia_Echo("No pending scan results. Run: <white>levi setup weapons scan")
     return
   end
 
@@ -347,7 +347,7 @@ function ataxia.swapWeaponSlots(slot1, slot2)
   if suggested[slot2] then
     ataxia_Echo("  " .. slot2 .. " = " .. suggested[slot2])
   end
-  ataxia_Echo("Type <white>ataxia setup weapons confirm<lavender> to save.")
+  ataxia_Echo("Type <white>levi setup weapons confirm<lavender> to save.")
 end
 
 --- Set a single slot in pending suggestions (before confirm).
@@ -357,5 +357,5 @@ function ataxia.setWeaponSlotPending(slot, weaponId)
   det.suggested[slot] = weaponId
   local hint = SLOT_HINTS[slot] or ""
   ataxia_Echo("Set " .. slot .. " = " .. weaponId .. (hint ~= "" and (" (" .. hint .. ")") or ""))
-  ataxia_Echo("Type <white>ataxia setup weapons confirm<lavender> to save.")
+  ataxia_Echo("Type <white>levi setup weapons confirm<lavender> to save.")
 end
