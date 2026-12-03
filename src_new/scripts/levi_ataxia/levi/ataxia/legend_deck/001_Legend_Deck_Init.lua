@@ -17,8 +17,7 @@ packageName: ''
     ============================================================================
     LEGEND DECK MANAGER - INITIALIZATION
     ============================================================================
-    Initializes the ldm namespace, configuration, and backward compatibility
-    proxy for ataxiaTables.ldeckcardscount.
+    Initializes the ldm namespace and its configuration.
 
     Loads BEFORE 002_Legend_Deck_DB.lua (which populates ldm.db).
     ============================================================================
@@ -64,87 +63,6 @@ ldm.cols = {
     souls     = "<slate_grey>",
     joker     = "<purple>",
 }
-
--- =============================================================================
--- BACKWARD COMPATIBILITY: ataxiaTables.ldeckcardscount proxy
--- =============================================================================
--- Existing basher code reads: ataxiaTables.ldeckcardscount.Maran > 0
--- Existing triggers write:   ataxiaTables.ldeckcardscount.Matic = matches[3]
--- This proxy routes those reads/writes through ldm.deck.
---
--- Key mapping: old keys (mixed case, no punctuation) -> ldm.db keys
--- =============================================================================
-
-local OLD_KEY_TO_DB = {
-    Agithmaal    = "Agith'maal",
-    Agithtai     = "Agith'tai",
-    Alcibiades   = "Alcibiades",
-    Alligator    = "Alligator",
-    Amamaalier   = "Ama-maalier",
-    Ashaxei      = "Ashaxei",
-    Bakios       = "Bakios",
-    Bear         = "Bear",
-    Belladona    = "Belladona",
-    Camilla      = "Camilla",
-    Catarin      = "Catarin",
-    Centaur      = "Centaur",
-    Covenant     = "Covenant",
-    Davis        = "Davis",
-    Eagle        = "Eagle",
-    Elma         = "Elma",
-    Enheduanna   = "Enheduanna",
-    Hansilnar    = "Han-silnar",
-    Horror       = "Horror",
-    Jovan        = "Jovan",
-    Kemnast      = "Kemnast",
-    Leopard      = "Leopard",
-    Maran        = "Maran",
-    Matic        = "Matic",
-    Maya         = "Maya",
-    Morimbuul    = "Morimbuul",
-    Nicator      = "Nicator",
-    Pazuzu       = "Pazuzu",
-    Rudolpho     = "Rudolpho",
-    SeasoneE     = "Seasone",
-    SeasoneP     = "Seasone",
-    Severian     = "Severian",
-    Slith        = "Slith",
-    Sycaerunax   = "Sycaerunax",
-    Travian      = "Travian",
-    Ugrach       = "Ugrach",
-    Urania       = "Urania",
-    Vulkuz       = "Vulkuz",
-    Wavel        = "Wavel",
-    Xylthus      = "Xylthus",
-    Yozhik       = "Yozhik",
-    Yudhishthira = "Yudhishthira",
-    Yuthka       = "Yuthka",
-}
-
-ataxiaTables = ataxiaTables or {}
-ataxiaTables.ldeckcardscount = setmetatable({}, {
-    __index = function(_, key)
-        -- Map old key to ldm.db key, or try direct match
-        local dbKey = OLD_KEY_TO_DB[key] or key
-        if ldm.deck[dbKey] then
-            return ldm.deck[dbKey].charges or 0
-        end
-        return 0
-    end,
-    __newindex = function(_, key, val)
-        local dbKey = OLD_KEY_TO_DB[key] or key
-        if ldm.deck[dbKey] then
-            ldm.deck[dbKey].charges = tonumber(val) or 0
-        end
-    end,
-})
-
--- Legacy wrapper: called by old code that expects to reset charge counts
-function tracklegenddeckcountreset()
-    if ldm.resetCharges then
-        ldm.resetCharges()
-    end
-end
 
 -- =============================================================================
 -- DECK INITIALIZATION

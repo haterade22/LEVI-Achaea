@@ -19,8 +19,9 @@ client, and it survived for as long as nobody read the error window.
 This text said that a disabled script never runs. That is wrong (2026-12-03): below an active top item
 Mudlet runs its code at each start, and only its event handlers stop. So a switched-off script can also
 REPLACE a function of an active one that loads before it. See `.claude/AGENTS.md`, "A switched-off script
-still runs". Why `SLC_blocked` was nil that day is not known. The checks stay as they are: active code
-must not need a definition that is meant to be dead.
+still runs". Why `SLC_blocked` was nil that day is not known. Since v4.7.591 no script of the package is
+switched off (tools/check_load.py fails on one), so checks 1, 1b and 2b find nothing to do. They stay for the
+day that one comes back.
 
 That is this codebase's signature failure mode -- not a crash, a feature that quietly never fires
 -- and this is the cheapest possible detector for it.
@@ -41,7 +42,7 @@ The checks, in the order they print
 -----------------------------------
     1   an active trigger, alias, timer or key calls a global only an inactive script defines
     1b  an active SCRIPT does the same (v4.7.419)
-    1c  active code calls a global that NO file defines (2026-11-08)
+    1c  active code calls, or indexes, a global that NO file defines (2026-11-08; indexes since v4.7.591)
     2   NS.field(...) is called, and NS.field is assigned nowhere in the tree
     2b  active code calls NS.field(...), and only switched-off files assign it
     3   active code holds a pattern with a recorded incident (2026-11-13, REPORT-ONLY): os.clock(),
@@ -71,8 +72,8 @@ CALLER_DIRS = ("triggers", "aliases", "timers", "keys")
 # (2026-10-12; line numbers as of 7b7704ac) found five call sites in four files, among them
 # `misc_scripts/001_Queue_Scanning.lua:30` calling `shikudo_findCombo` for every queued monk combo
 # and `shikudo/009_CC_Shikudo_GodMode.lua:745` calling `shikudo_breakPoint(5000)` on the first
-# tick of every GodMode round (v4.7.419 has since switched 009 off). Only the switched-off
-# `008_CC_Shikudo_Offense_ALL.lua` defines either.
+# tick of every GodMode round. Only the switched-off `008_CC_Shikudo_Offense_ALL.lua` defined either
+# (008 and 009 were deleted in v4.7.591).
 #
 # Scripts get a scan of their own (`script_orphan_calls`) rather than joining CALLER_DIRS: a script
 # is long code, not a one-line trigger body, so the scan has to tell a field from a global, a local
@@ -102,13 +103,14 @@ STRICT_INCIDENT_PATTERNS = False  # check 3 (2026-11-13: report-only; strict onc
 # finding, not this one's), and in any form (`NAME = ...` counts, not only a function). Strings
 # and comments are blanked before the scan, so prose and command text cannot read as a call.
 # Activity is the file's own isActive flag, as in checks 1 and 1b. An item inside a switched-off
-# group folder is still read, so NEVER_RUN below lists the calls that cannot fire for that reason.
+# group folder is still read: an alias whose engine is gone is deleted, not excused (v4.7.591; a list of 26 rows went).
+# Since v4.7.591 a table that nothing creates counts too (`svo.bals`, `wsys.pause()`: other curing systems).
 #
 # Its first run (2026-11-08) listed 41 names at 59 call sites, most in aliases for engines that
 # are gone (infernalprios*, tekura's leftleg/sweephead, earth_lord's headpath, svo_init_system),
 # and bashConsoleEcho, which only a group inline script in _groups.yaml defines (read here
 # unfolded). The same day, every call that could run was guarded or pointed at the function that
-# replaced it (src_new/tests/test_dead_callee_lines.lua), the rest went into NEVER_RUN, and the
+# replaced it (src_new/tests/test_dead_callee_lines.lua), the rest went into a list, and the
 # check was made strict.
 #
 # MUDLET_API holds every Mudlet function the tree calls without a guard, each checked against
@@ -149,44 +151,9 @@ MUDLET_API = frozenset("""
     uninstallPackage
 """.split())
 
-# Calls check 1c reads but that cannot run: each alias sits in a group folder that is off in
-# aliases/_groups.yaml (`isActive: false`), a folder's flag outranks its items', and nothing enables
-# these folders at runtime (the tree's only enableAlias is for "mm Mapping"). Listed by file and
-# name, so a new undefined call in one of these files is still reported. test_check_orphans.py
-# pins every row to its folder and to a call that is really there.
-_NEVER_RUN_DIR = "src_new/aliases/levi_ataxia/for_levi/levi_062424/"
-NEVER_RUN = {_NEVER_RUN_DIR + rel_path: names for rel_path, names in {
-    # Classes > Knight > Infernal > 2H, SNB and Dual Blunt
-    "2h/001_Hew_(Bastard).lua": ("twohandlogic",),
-    "snb/001_Attack.lua": ("shieldlogic", "snblogic"),
-    "dual_blunt/001_Double_Whirl_Normal.lua": ("infdwblogic",),
-    "dual_blunt/003_DoubleWhirl_Expend_Expend.lua": ("infdwblogic",),
-    "dual_blunt/004_Double_Whirl_Normal_MS.lua": ("infdwblogic",),
-    # Classes > Monk > ALIASES
-    "aliases/001_LEFT_ARM.lua": ("dwcprep",),
-    "aliases/002_RIGHT_ARM.lua": ("dwcprep",),
-    "aliases/003_LEFT_LEG.lua": ("dwcprep",),
-    "aliases/004_RIGHT_LEG.lua": ("dwcprep",),
-    "aliases/005_RAMPAGE.lua": ("infernalpriosrampage",),
-    # Classes > Monk > SHIKUDO
-    "shikudo/001_DISPATCH.lua": ("dispatch_base_prios",),
-    "shikudo/002_LOCK.lua": ("lock_base_prios",),
-    # Classes > Monk > TEKURA
-    "tekura/001_RIGHT_LEG.lua": ("rightleg",),
-    "tekura/002_SWEEP_RL.lua": ("sweeprightleg",),
-    "tekura/003_LEFT_LEG.lua": ("leftleg",),
-    "tekura/004_TORSO.lua": ("monktorso", "torsopath"),
-    "tekura/005_SWEEP_LL.lua": ("sweepleftleg",),
-    "tekura/006_SWEEP_TORSO.lua": ("sweeptorso",),
-    "tekura/007_HEAD.lua": ("headpath", "monkhead"),
-    "tekura/008_SWEEP_HEAD.lua": ("sweephead",),
-    "tekura/009_RIGHT_ARM.lua": ("rightarm",),
-    "tekura/011_SWEEP_BOTH_LEGS.lua": ("sweeplegs",),
-    "tekura/012_AXE.lua": ("monkaxe",),
-    "tekura/013_BACKBREAKER.lua": ("backbreaker",),
-    "tekura/014_BBT_SOLID.lua": ("backbreakersolid",),
-    "tekura/015_LEFT_ARM.lua": ("leftarm",),
-}.items()}
+# Tables that Lua, Mudlet or another package of the player makes. Check 1c reads `NAME.field` and `NAME[` as well.
+KNOWN_TABLES = set("""string table math io os debug coroutine package _G Geyser Adjustable db rex lfs yajl utf8 luasql gmcp
+    msdp atcp mudlet matches multimatches mapper color_table Demonnic mmp arg self""".split())
 
 HEADER_RE = re.compile(r"^--\[\[mudlet\s*(.*?)^\]\]--", re.S | re.M)
 ACTIVE_RE = re.compile(r"^\s*isActive:\s*'?(\w+)'?\s*$", re.M)
@@ -431,6 +398,10 @@ YAML_ASSIGN_ANY_RE = re.compile(r"(?:(?<=\\[nt])|(?<![\w.:\\]))([A-Za-z_]\w*)\s*
 QUOTED_NAME_RE = re.compile(r"[\"']([A-Za-z_]\w*)[\"']")
 
 
+# `NAME.field` or `NAME[`, not a field itself and not the end of a number, a name or a bracket.
+INDEX_RE = re.compile(r"(?<![\w.:\])])([A-Za-z_]\w*)(?:\.[A-Za-z_]|\[)")
+
+
 def read_text(path):
     with open(path, encoding="utf-8", errors="replace") as fh:
         return fh.read()
@@ -469,7 +440,7 @@ def mudlet_api_names():
 
 def undefined_global_calls():
     """CHECK 1c: (caller, line, name) for each unguarded call, in an ACTIVE item or script, to a
-    global that no file defines. NEVER_RUN's calls cannot fire, so they are left out."""
+    global that no file defines, and (caller, line, "name.") for each unguarded index of one."""
     defined = all_global_names()
     known = LUA_KEYWORDS | LUA_BASE | mudlet_api_names()
     findings = []
@@ -483,12 +454,11 @@ def undefined_global_calls():
         own = bound_names(code)
         lines = code.splitlines()
         for i, line in enumerate(lines):
-            for name in sorted(set(SCRIPT_CALL_RE.findall(line))):
-                if name in known or name in own or name in defined:
+            called, indexed = set(SCRIPT_CALL_RE.findall(line)), set(INDEX_RE.findall(line)) - KNOWN_TABLES
+            for name in sorted(called | indexed):
+                if name in known or name in own or name in defined or guarded(name, lines, i):
                     continue
-                if guarded(name, lines, i) or name in NEVER_RUN.get(rel(path), ()):
-                    continue
-                findings.append((rel(path), header_lines + i + 1, name))
+                findings.append((rel(path), header_lines + i + 1, name if name in called else name + "."))
     return findings
 
 
@@ -724,14 +694,14 @@ def report_undefined_globals():
     """CHECK 1c's report. Fails (returns 1) only once STRICT_UNDEFINED_GLOBALS is set."""
     findings = undefined_global_calls()
     if not findings:
-        print("check_orphans: OK -- no active code calls a global that no file defines.")
+        print("check_orphans: OK -- no active code calls or indexes a global that no file defines.")
         return 0
     label = "" if STRICT_UNDEFINED_GLOBALS else " (report-only)"
     by_name = {}
     for caller, line, name in findings:
         by_name.setdefault(name, []).append((caller, line))
-    print("\n=== UNDEFINED GLOBALS%s: active code calls a global that NO file defines ===" % label)
-    print("These throw 'attempt to call global (a nil value)' whenever the line runs, unless")
+    print("\n=== UNDEFINED GLOBALS%s: active code uses a global that NO file defines ===" % label)
+    print("These throw 'attempt to call (or index) global (a nil value)' whenever the line runs, unless")
     print("another installed package defines them.")
     if not STRICT_UNDEFINED_GLOBALS:
         print("Report-only until this list is clean: then set STRICT_UNDEFINED_GLOBALS and it")
@@ -739,14 +709,14 @@ def report_undefined_globals():
     print()
     for name in sorted(by_name, key=str.lower):
         sites = sorted(by_name[name])
-        print("  %s()  -- %d call site(s)" % (name, len(sites)))
+        print("  %s  -- %d site(s)" % (name if name.endswith(".") else name + "()", len(sites)))
         for f, ln in sites[:4]:
             print("      %s:%d" % (f, ln))
         if len(sites) > 4:
             print("      ... and %d more" % (len(sites) - 4))
     print("\nFix a typo, restore a deleted helper, guard an optional call")
-    print("(`if NAME then NAME(...) end`), or switch the caller off if its engine is gone. A real")
-    print("Mudlet function listed here belongs in MUDLET_API.")
+    print("(`if NAME then NAME(...) end`), or delete the caller if its engine is gone. A real")
+    print("Mudlet function listed here belongs in MUDLET_API, a table in KNOWN_TABLES.")
     print("\n%d name(s), %d call site(s)%s." % (len(by_name), len(findings), label))
     return 1 if STRICT_UNDEFINED_GLOBALS else 0
 

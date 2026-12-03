@@ -15,9 +15,8 @@
   `011_Shikudo_Telepathy.lua` (`vv` with no stance: `shikudo.dispatchMind`, the dispatch with MIND rounds
   between its combos, v4.7.420), `007_CC_Shikudo_Lock.lua` (`sr` -> `shikudoLock.dispatch()`,
   `shikudolock()` only its fallback; status `sklstatus()`) and the strike ledger
-  `010_Shikudo_Strike_Ledger.lua`. `009_CC_Shikudo_GodMode.lua` is switched off (v4.7.419; its header lists
-  why and what to salvage): until then `vv` called `shikudo.setMode`, defined only in the switched-off
-  008, and threw on every press. What is wrong and the three-phase rework:
+  `010_Shikudo_Strike_Ledger.lua`. The old scripts (001-005, 008, 009) were deleted in v4.7.591; until then
+  008 ran in place of 006. What is wrong and the three-phase rework:
   `docs/plans/shikudo-offense-review-2026-10-11.md`. Every real line from two fights, both sides, and
   Mystor's counted lock route: `kb/combat/shikudo.md`.
   - **Tracking** (v4.7.413-414, `test_shikudo_tracking.lua`): strike triggers 563-585 pair a strike

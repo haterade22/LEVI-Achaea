@@ -46,12 +46,6 @@ patterns:
 if isTargeted(matches[2]) then
   tdeliverance = false
   if passiveFailsafe then restorePassiveCure() end
-  -- V2 tracking support
-  if matches[3] == "body" then
-    if onTargetSalveBodyV2 then onTargetSalveBodyV2(matches[2]) end
-  else
-    if onTargetSalveSkinV2 then onTargetSalveSkinV2(matches[2]) end
-  end
 
   -- Before the erase, which would leave the branches this proof rules out standing (007).
   if proveAffAbsentV3 then proveAffAbsentV3("slickness", "salve") end

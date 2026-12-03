@@ -189,35 +189,6 @@ describe("runewarden-isaz-strips-engage", function()
   end)
 end)
 
-describe("infernal-2h-missing-separator", function()
-  it("each two-handed round keeps PERCEIVE and FOCUS as two commands", function()
-    local src, n = read(LEVI .. "levi_scripts/025_Infernal_Two_Hand.lua"), 0
-    for rest in src:gmatch('battlefury perceive "%.%.target%.%."([^"]*)') do
-      expect(rest:sub(1, 1)).toBe(";")
-      n = n + 1
-    end
-    expect(n >= 15).toBeTrue()
-  end)
-
-  it("the round at five torn tendons, as the game gets it", function()
-    fresh()
-    local sent
-    send = function(c) sent = c end
-    combatQueue = function() return "" end
-    ataxiaTables = { limbData = { twoHander = 20 } }
-    ataxiaNDB_getClass = function() return "Serpent" end
-    lb = { Murray = { hits = { ["left leg"] = 0, ["right leg"] = 0, ["left arm"] = 0, ["right arm"] = 0 } } }
-    ataxiaTemp.fractures = { torntendons = 5, skullfractures = 0, crackedribs = 0, wristfractures = 0 }
-    engaged = true
-    dofile(LEVI .. "levi_scripts/025_Infernal_Two_Hand.lua")
-    infernaltwohand()
-    local parts = {}
-    for p in sent:gmatch("[^;]+") do parts[p:match("^%s*(.-)%s*$")] = true end
-    expect(parts["battlefury perceive Murray"]).toBeTrue()
-    expect(parts["battlefury focus speed"]).toBeTrue()
-  end)
-end)
-
 describe("druid-embrace-run-is-obsolete", function()
   it("one damaged limb asks for nothing; level 1 breaks do not count", function()
     fresh("Druid", nil, { damagedleftarm = true, brokenleftleg = true, brokenrightleg = true, brokenrightarm = true })

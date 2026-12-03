@@ -7,7 +7,7 @@
 --   up by an earlier target still sweeps, as every bypass did before the gate.
 -- * The Kai Surge trigger (monk/002): a second surge restarts the no-remount window instead of
 --   having the first surge's timer close it early, and it records whom the window holds down.
--- * The kaido aliases (sur, ks, ke, kc, kcr, kh): a typed command goes out whatever we read, with
+-- * The kaido aliases (ks, ke, kc, kcr, kh): a typed command goes out whatever we read, with
 --   a warning when kai is KNOWN to be short. Four of them used to drop it, silently.
 -- Loads the REAL monk/004 and tekura/002, and the real trigger and alias bodies. Every global this
 -- file creates or changes is restored at the end (one shared Lua state for all test files).
@@ -386,7 +386,6 @@ describe("the kaido aliases say when kai is short, and still send", function()
 
   -- { alias file, a short kai, just enough kai, what it sends, what it says when short }
   local CASES = {
-    { "001_SURGE.lua", 30, 31, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 31, have 30 -- sent anyway" },
     { "006_Kaido_Surge.lua", 30, 31, "queue addclear free kai surge Agathon", "[Kai] SURGE needs 31, have 30 -- sent anyway" },
     { "001_kai_enfeeble.lua", 60, 61, "queue addclear free kai enfeeble Agathon", "[Kai] ENFEEBLE needs 61, have 60 -- sent anyway" },
     { "003_KAI_CRIPPLE.lua", 40, 41, "queue addclear free kai cripple Agathon", "[Kai] CRIPPLE needs 41, have 40 -- sent anyway" },

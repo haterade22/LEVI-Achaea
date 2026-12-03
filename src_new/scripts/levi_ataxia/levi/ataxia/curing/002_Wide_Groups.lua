@@ -42,27 +42,12 @@ ataxiaTemp.crushedCheck = {
     lastApply = 0
 }
 
-function haveSmokeAff()
-    local smoke = false
-    local sAffs = {"deadening", "tension",
-        "disloyalty", "hellsight", "manaleech", "slickness", "unweavingspirit"}
-
-    for i=1, #sAffs do
-        if haveAff(sAffs[i]) then
-            smoke = true
-            break
-        end
-    end
-
-    return smoke
-end
-
 function hasSalveAff()
   local salve = false
   local sAffs = {"frozen", "shivering", "anorexia", "burns", "ablaze", "selarnia",
     "damagedleftleg", "damagedrightleg", "mangledleftleg", "mangledrightleg",
     "damagedleftarm", "damagedrightarm", "mangledleftarm", "mangledrightarm",
-    "brokenleftarm", "brokenrightarm", "brokenleftleg", "brokenrightleg"}
+    "brokenleftarm", "brokenrightarm", "brokenleftleg", "brokenrightleg", "hypothermia"}
 
   for i=1, #sAffs do
     if haveAff(sAffs[i]) then

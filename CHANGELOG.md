@@ -2,6 +2,45 @@
 
 ---
 
+## 2026-12-03 - v4.7.591: only the new systems run, and the old scripts are deleted
+
+**Why.** The maintainer: "everything should be new systems not old ones. Delete the old scripts." v4.7.590 showed that Mudlet runs the code of a
+switched-off script. So old code could still take the place of new code, and at three places it did.
+
+**What changes in play:**
+
+- **Shikudo: `sk`, `zz`, `xx` and the plain rounds of `vv` use the new dispatch** (`shikudo/006`, rebuilt in v4.7.420). Until now the old script 008
+  replaced 28 of its functions. **No fight has tested the new dispatch yet: try it in a spar first.** `sr`, `srd` and the MIND rounds of `vv` do not change.
+- **Bard, on a hunt: charm and trill come back.** They wait only while the boon Shadow Tempo doubles the back bonus. A second function with the same
+  name (v4.7.562) made that test always true, so every Bard skipped both.
+- **Legend Deck: your own charge counts stay.** An old table script loaded last and wrote a fixed list of counts at each login. The emergency draw of
+  Maran on a hunt asks for no count, as before: that fixed list always said yes.
+- **Runewarden Dual Blunt: `rwtorso`, `rwpulp`, `rwgroup` and `rwstatus` work.** The documents named them, but their group was switched off.
+- **Commands that used another curing system now use ours:** juggernaut and deform of the Earth Lord pause and resume our curing, avalanche looks at our
+  tracker, `psi muddle` and `psi blast` are queued, and the citizens for an enemy list come from our player database. Most of them threw an error before.
+- **A Telepathy report to the party goes out once**, not twice (impatience and stupidity had a second, equal trigger).
+
+**What is deleted:** 316 files, about 27,300 lines. Git has them all (the last commit with them is bc05a217).
+
+- **68 scripts.** The 46 that were switched off (the V2 tracker, the old limb counter of our own limbs, the old Shikudo, Blademaster and Shaman
+  scripts), 19 that nothing called (the old Bard, Dragon, Infernal Dual Blunt and Two Handed rounds), and 3 that replaced a newer one.
+- **164 triggers**, of which 155 fed the old limb counter.
+- **84 aliases.** 54 sat in switched-off groups. The others were switched off themselves, or had no engine any more and did nothing or threw: `ida`, `ihe`, `ila`, `ill`,
+  `ira`, `irl`, `isl`, `ito`, `iwe`, `bla`, `dar`, `tra` and `ip` of the old DWC Runewarden, `hea`, `le`, `ri`, `tor` and `etest` of the Earth Lord,
+  `c`, `cres`, `cset` and `slc` of the old limb counter, `aoff`, `init`, and old copies of `ip`, `dis`, `daa` and `dll` of the Two Handed group.
+
+**What stays, because a command still uses it and nothing newer does that work:** `026_SNB` (`ff`, `scc`), `dwc_runie/004` (`xxx`) and `dwc_runie/005`, `006` (`kel`).
+An Infernal with a two-handed weapon or two hammers has no attack of ours: the old rounds had no command.
+
+**Gates.**
+
+- `tools/check_load.py` fails on a script that is switched off, and on a script that replaces a function of another script of ours ("one function, one
+  script"). On the tree of v4.7.590 it finds the 28 Shikudo functions, the Bard and the Legend Deck.
+- `tools/check_orphans.py` also reports an index of a table that no file makes (`svo.bals`, `wsys.pause()`). Its list of excused dead calls is gone, with the calls.
+
+**Tested:** the Lua suite, and all six cases of `tools/mudlet_install_test.py` in a real Mudlet 5.1.1 (a fresh install has no Lua error; an update from v4.7.585
+removes the old scripts). Nothing of this has run in a fight yet.
+
 ## 2026-12-03 - v4.7.590: a fresh install has no Lua errors, and nine scripts run to their end
 
 **Why.** A fresh install showed nine Lua errors. They came at each start of Mudlet too; only the install prints them. Mudlet runs a

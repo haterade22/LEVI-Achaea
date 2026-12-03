@@ -105,15 +105,12 @@ file that needs the maintainer's items sets `ataxia_isMaintainer = function() re
 Two things that a player can lack are settings of the swarm (`mnem swarm leap off`, `mnem swarm fly off`), because nothing in
 the code can see them: `.claude/projects/mnemosyne/05-commands.md`.
 
-**The Infernal and the old Shikudo scripts (v4.7.573).** `ataxia_bluntWield(left, right, sp)` gives the two wields of a Dual Blunt round
-(`levi_scripts/dwb/001`, the aliases in `dual_blunt/`), and `ataxia_twoHandWield("bastard"|"warhammer", wipe)` the one of the two-handed Infernal
-(`levi_scripts/025`), `ataxia_ownWeapon("longsword")` the one of the alias `gm`: the weapon slot, then Leviticus's, then the word. `shikudo/004`, `005` and `008` ask `shikudo.staffRef()`, as the route keys do.
-In 10,000 random rounds the old and the new scripts sent the same bytes for Leviticus. **Nothing in the package calls these rounds:** no alias or key
-names `idwb_*`, `infernaltwohand` or `levishikudoneedle`; `levishikudodispatch` is replaced by 006; `shikudo/008` and the alias folder `Dual Blunt` are off, and those
-aliases join their commands with `|` and need two names (`hellf`, `infdwblogic`) that nothing defines. They can still be called from a player's own alias.
+**The Infernal (v4.7.573, v4.7.591).** `ataxia_ownWeapon("longsword")` is the weapon of the alias `gm`: the weapon slot, then Leviticus's, then the
+word. The Dual Blunt and two-handed rounds of the Infernal had two more questions of that kind. Nothing called those rounds, so v4.7.591 deleted them
+with the old Shikudo scripts. An Infernal with two hammers or a two-handed weapon has no attack of ours.
 
 **Known leftovers, all in things that a player types or that nothing calls:** the aliases `levi_062424/081_Icewall`, `083_Firelash`, `094_Reflections` and `095_Portal`
-(the maintainer's bracers and wands), and `depthswalker/001_Attack.lua` (the route keys use 015).
+(the maintainer's bracers and wands).
 
 ## Not seen live
 

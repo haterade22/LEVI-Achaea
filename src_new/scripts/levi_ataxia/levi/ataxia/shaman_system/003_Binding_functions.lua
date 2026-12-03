@@ -197,9 +197,6 @@ cmd_sep = ataxia.settings.separator
 
 
 	if not shaman.spiritlore.commune then
-		if svo ~= nil then
-			svo.ignore.prone=true
-		end
 		send(shaman.settings.precommune..cmd_sep.."sit"..cmd_sep.."commune")
 	end
 end

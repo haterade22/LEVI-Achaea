@@ -345,7 +345,7 @@ this tick). Stage 1 = the **pull & funnel** loop:
   room, never a stale `fromDir`. No route -> fight in place (room marked no-tactics).
 - **Pull**: arm a ONE-SHOT decorator (`ataxiaTemp.swarmPullDir`); the next
   `ataxiaBasher_assembleAttack` send becomes `"<attack>;<backdir>"` — swing + step-out as one
-  queued line, atomic on balance (the manual ragepull shape). Consumption arms
+  queued line, atomic on balance (the shape of the old manual RAGEPULL aliases, deleted in v4.7.591). Consumption arms
   `ataxiaTemp.swarmHold` (gates `ataxiaBasher_tryAttack` so the next `queue addclearfull`
   can't wipe the chain; self-clears after 5s), clears `found_target` (stale-target race) and
   kills `ataxiaTemp.mobshieldtimer` (cross-room re-settarget). If no swing comes within 2.5s

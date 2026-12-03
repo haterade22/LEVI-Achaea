@@ -133,25 +133,11 @@ function ataxia_bluntWeapons(kind)
   return ataxia.getWeapon(slot .. "1"), ataxia.getWeapon(slot .. "2")
 end
 
---- The two wields of a Dual Blunt round: ataxia_bluntWield("morningstar") for a pair, or one kind for each
--- hand, ataxia_bluntWield("flail", "morningstar"). `sp` joins the two commands (";").
-function ataxia_bluntWield(left, right, sp)
-  local l = ataxia_bluntWeapons(left)
-  local _, r = ataxia_bluntWeapons(right or left)
-  return "wield left " .. l .. (sp or ";") .. "wield right " .. r
-end
-
 --- One sword or hammer of a knight, "bastard", "warhammer" or "longsword": the weapon slot of that name, then
 -- Leviticus's own, then the word.
 function ataxia_ownWeapon(kind)
   local w = (ataxia and ataxia.settings and ataxia.settings.weapons) or {}
   return w[kind] or (ataxia_isMaintainer() and LEVITICUS[kind]) or kind
-end
-
---- The wield of a two-handed knight, "bastard" or "warhammer". `wipe` also wipes the old venom off it.
-function ataxia_twoHandWield(kind, wipe)
-  local id = ataxia_ownWeapon(kind)
-  return "wield " .. id .. (wipe and (";wipe " .. id) or "")
 end
 
 --- Our own city as the game names it ("Mhaldor (3)" is Mhaldor), or nil for a rogue.

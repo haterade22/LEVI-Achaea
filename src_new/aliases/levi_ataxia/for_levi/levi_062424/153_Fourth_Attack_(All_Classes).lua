@@ -31,10 +31,8 @@ if gmcp.Char.Status.class == "Monk" then
     if ataxia_pvpRoute then ataxia_pvpRoute("tekura6.dispatch.run", "kai cripple") end
     tekura6.dispatch.run()
   else
-    -- v4.7.419: this called shikudo.setMode("godmode"), which only the switched-off 008 defines, so
-    -- every press on a Shikudo threw -- and 006's dispatch has no mode routing, so GodMode (009, now
-    -- retired) was never reachable anyway. vv runs the Telepathy variant of the dispatch offense once
-    -- shikudo.dispatchMind exists (011), and until then the plain dispatch offense, as zz does.
+    -- vv runs the Telepathy variant of the dispatch offense (shikudo/011); without it the plain
+    -- dispatch offense, as zz does.
     if shikudo.dispatchMind then
       if ataxia_pvpRoute then ataxia_pvpRoute("shikudo.dispatchMind", nil) end
       shikudo.dispatchMind()

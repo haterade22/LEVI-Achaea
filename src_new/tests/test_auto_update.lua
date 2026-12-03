@@ -457,3 +457,5 @@ getMudletHomeDir, cecho, tempTimer = realHome, realCecho, realTimer
 saveProfile, uninstallPackage, installPackage, ataxia_saveSettings = nil, nil, nil, nil
 for i = 1, 4 do os.remove(DIR .. "/backup_" .. i .. ".xml") end
 os.remove(PACKAGE)
+-- Both folders are empty now. Without this each run left them in the temp folder (about 700 on 2026-12-03).
+for _, d in ipairs({ DIR, TMP }) do os.execute('rmdir "' .. (package.config:sub(1, 1) == "\\" and d:gsub("/", "\\") or d) .. '"') end

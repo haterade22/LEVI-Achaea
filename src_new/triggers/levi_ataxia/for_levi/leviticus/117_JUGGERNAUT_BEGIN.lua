@@ -35,6 +35,6 @@ patterns:
   type: 3
 ]]--
 
-wsys.pause()
+ataxia.settings.paused = true
 deleteFull()
 cecho("\n<magenta> JUGGERNAUTING <red>"..target.."<magenta> WAHOO!")

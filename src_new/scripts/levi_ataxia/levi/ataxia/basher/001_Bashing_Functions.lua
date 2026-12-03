@@ -2525,17 +2525,17 @@ function ataxiaBasher_assembleAttack()
   -- BRAVADO kills prismatic barriers (v4.7.206), and Maran charges regenerate ONE PER HOUR --
   -- so drawing one under the affix spends an hour of regeneration on nothing at all.
   if ataxiaBasher_bravado() then maranReady = false end
+  -- NO CHARGE COUNT HERE. The old count table said 3 at every login and nothing wrote to it, so this never
+  -- asked one. The count of the deck manager (ldm) does not grow back by the hour, so an old 0 would keep the
+  -- emergency barrier off. An empty card costs one round in 65 s.
   if not mnemCards
      and ataxia.vitals.hpp < ataxia.maranThreshold
      and ataxia.vitals.hpp ~= 0
-     and maranReady
-     and ataxiaTables.ldeckcardscount
-     and ataxiaTables.ldeckcardscount.Maran
-     and ataxiaTables.ldeckcardscount.Maran > 0 then
+     and maranReady then
     send("cq all;ldeck draw maran")
     ataxiaTemp.maranAt = (getEpoch and getEpoch()) or 0 -- 65s cooldown (barrier lasts 60s)
-    whyPick("maran", "health %s%% under %s%%: the prismatic barrier (%s cards)", tostring(ataxia.vitals.hpp),
-      tostring(ataxia.maranThreshold), tostring(ataxiaTables.ldeckcardscount.Maran))
+    whyPick("maran", "health %s%% under %s%%: the prismatic barrier", tostring(ataxia.vitals.hpp),
+      tostring(ataxia.maranThreshold))
     return  -- Skip normal attack this cycle
   end
 
@@ -3294,7 +3294,9 @@ end
 -- -- "back" / "front" / "side" straight off the bladedance lines. Inventing a second position
 -- flag would have meant two sources of truth for one fact, and the one nobody looks at is the
 -- one that goes stale.
-function ataxiaBasher_bardBackBonus()
+-- Not `ataxiaBasher_bardBackBonus`: that is the SIZE of the bonus (002), a number and so always true.
+-- Both had that name from v4.7.562 to v4.7.590, and the bard used neither charm nor trill.
+function ataxiaBasher_bardDoubledBack()
   return mnemShadowTempo == true and bardtempo == "back"
 end
 
@@ -3313,7 +3315,7 @@ function ataxiaBasher_bardBattlerage(sp)
   -- here that reposition us, so spending one now trades a doubled swing for a crowd effect.
   -- Yield to plain damage while the bonus is live; everything else about the rotation is
   -- unchanged, and without the boon this is inert.
-  local backBonus = ataxiaBasher_bardBackBonus and ataxiaBasher_bardBackBonus()
+  local backBonus = ataxiaBasher_bardDoubledBack()
   if not backBonus and twoPlus and ataxiaBasher_rageAfford(rage, 32) then
     return "play charm at "..(stormhammerTargets[2] or target)..sp
   elseif not backBonus and twoPlus and ataxiaBasher_rageAfford(rage, 28) and not battleRage_Timers.special then

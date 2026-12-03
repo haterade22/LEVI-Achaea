@@ -1448,7 +1448,7 @@ end
 -- damage judgement: v4.7.186 introduced this function to replace a hardcoded `infuse fire` and put
 -- fire first purely so an unaffected ripple behaved exactly as before. That caution has outlived
 -- its purpose -- and the class's own PvP offense has always disagreed with it, since
--- levi_scripts/blademaster/003_BrokenStar.lua infuses LIGHTNING in every branch. The PvE basher
+-- the old PvP script (deleted in v4.7.591) infused LIGHTNING in every branch. The PvE basher
 -- was the odd one out.
 local BM_INFUSE_ORDER = { "lightning", "fire", "ice", "void" }
 

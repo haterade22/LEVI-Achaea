@@ -100,6 +100,19 @@ end
 -- The mock splits `;` as Mudlet does: the swing round is two sends, a rider round is one.
 local SWING = "queue addclearfull freestand stand | bash 77001"
 
+describe("the Maran barrier outside the tower", function()
+  it("is drawn at low health without a charge count, and not again within 65 s", function()
+    reset()
+    ataxiaBasher.inMnemosyne = false
+    ataxia.vitals.hpp = 20
+    expect(round()).toBe("cq all | ldeck draw maran")
+    clock = clock + 64
+    expect(round()).toBe(SWING)
+    clock = clock + 2
+    expect(round()).toBe("cq all | ldeck draw maran")
+  end)
+end)
+
 describe("each rider is the round, alone; the swing follows (v4.7.553)", function()
   it("no rider: the round is the swing", function()
     reset()

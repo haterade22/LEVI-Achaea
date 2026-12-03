@@ -118,7 +118,8 @@ notes: |
 
 ## Mode Aliases
 ```yaml
-# aliases/.../dual_blunt/009_DWB_Runie_Mode.lua (regex ^rw(torso|pulp|group|status)$)
+# aliases/.../dwb_runie/001_DWB_Runie_Mode.lua (regex ^rw(torso|pulp|group|status)$). Until v4.7.591 its group was switched
+# off, so none of the four did anything
 rwtorso:  "dwbRunie.setMode('torso')"
 rwpulp:   "dwbRunie.setMode('pulp')"
 rwgroup:  "dwbRunie.setMode('group')"
@@ -536,7 +537,7 @@ disarmed:
   why: |
     THE DANGEROUS ONE: nothing in the KNIGHT bashing path re-wields -- basher/002 re-wields
     only for Bard (:332,:349, the lyre swap) and Jester (:840), and the `wield ...;grip`
-    recovery prefix lives in the PvP aliases (2h/001_Hew, 146_Devastate, dwc_runie/006:20),
+    recovery prefix lives in the PvP aliases (2h/001_Hew, dwc_runie/006:20),
     never in the RW bash. So once something knocks a weapon loose EVERY
     subsequent round is refused and the failure persists FOREVER -- unlike the broken-arms
     refusal, which at least heals itself as the limb does. GRIP is re-asserted in the

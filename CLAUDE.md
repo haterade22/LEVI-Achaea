@@ -215,8 +215,8 @@ One line for each invariant. The full text, with the incident, is in `.claude/AG
 | A changed default | It reaches new installs only. Existing saves need a one-shot migration | "one-shot migration" |
 | Trigger patterns | A pattern must fit one server-wrapped row (119 to 124 columns): match an early phrase. `type: 3` is the exact whole line. Gate: `tools/check_wrap.py` | "Count a game line", "EXACT WHOLE LINE" |
 | Load order | A script runs once, at each start of Mudlet, before a login and before the scripts after it: an error there skips the REST of it. Gate: `tools/check_load.py` | "Nine scripts stopped at load" |
-| `isActive: 'no'` on a script | Mudlet still runs its code, so it can replace a function of an active script that loads before it. Only its event handlers stop | "A switched-off script still runs" |
-| A callee that does not exist | Grep the DEFINITION and its `isActive` before you call a helper. A switched-off script does not switch off its callers. Gate: `tools/check_orphans.py` | "nil callee has four shapes" |
+| An old script | Delete it; do not switch it off (the maintainer, 2026-12-03). Mudlet still runs the code of a script with `isActive: 'no'`, and the LAST definition of a function wins: one function, one script. Gate: `tools/check_load.py` | "A switched-off script still runs", "One function, one script" |
+| A callee that does not exist | Grep the DEFINITION before you call a helper. When you delete a script, delete its callers. Gate: `tools/check_orphans.py` | "nil callee has four shapes" |
 | Events | Register the exact event (`gmcp.Room.Info`), not its prefix (`gmcp.Room`) | "prefix event" |
 | Silence | Every guard return gives a reason. Zero is an answer; silence is not. A guarded start needs a guarded stop | "Silent gates", "silence is not", "guarded start" |
 | Tests | Break back every fix: revert it and see a test fail. Run the real code and the real pattern. All test files share ONE Lua state: restore every global you replace (the test run lists each leak; `CONTRIBUTING.md`, "Tests") | "Break-backs that pass", "Tests can assert the bug", "hygiene faults" |

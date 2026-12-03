@@ -324,6 +324,7 @@ local function copy(t) local o = {} for i, v in ipairs(t) do o[i] = v end return
 local function sham()
   fresh()
   gmcp = { Char = { Status = { class = "Shaman" } } }
+  dofile(LEVI .. "ataxia/misc_scripts/009_Deepcopy.lua")
   for _, f in ipairs({ "004_Shaman_functions", "001_Spirit_Table", "002_Save_Load_functions", "003_Binding_functions" }) do
     dofile(LEVI .. "ataxia/shaman_system/" .. f .. ".lua")
   end

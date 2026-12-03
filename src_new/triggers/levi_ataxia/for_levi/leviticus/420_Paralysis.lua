@@ -49,9 +49,6 @@ patterns:
 ]]--
 
 if isTargeted(matches[2]) then
-	-- Guarded v4.7.261: callee lives in a script that is switched off, so a bare call throws.
-	if tarAffedConfirmed then tarAffedConfirmed("paralysis") end
-
 	-- These lines GIVE paralysis (a curare hit, the bees, a shield into the spine, ...), so it is added
 	-- to every branch. This used to be onTargetParalysisBlockV3, a collapse meant for a line that SHOWS
 	-- paralysis already there: it kept only the branches that still had it, so after an eat that

@@ -248,7 +248,12 @@ def main():
     finally:
         mudlet.close()
         if not a.keep:
+            for folder, _, files in os.walk(work):     # Mudlet writes its fonts read-only, and Windows does not delete those
+                for f in files:
+                    os.chmod(os.path.join(folder, f), 0o600)
             shutil.rmtree(work, ignore_errors=True)
+            if os.path.exists(work):
+                print("not deleted: " + work)
     print("%d case(s) not as expected" % bad if bad else "each case is as expected")
     return 1 if bad else 0
 

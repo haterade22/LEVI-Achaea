@@ -125,11 +125,8 @@ local MNEM_CARDS = {
 local PENDING_WINDOW = 4 -- seconds a queued-but-unconfirmed draw is replayed
 
 local function charges(key)
-  if ldm and ldm.getCharges then return ldm.getCharges(key) end
-  -- Legacy proxy (ataxiaTables.ldeckcardscount) as a fallback, and 0 when the
-  -- deck module isn't loaded -- unknown charges must never authorise a draw.
-  local t = ataxiaTables and ataxiaTables.ldeckcardscount
-  return (t and tonumber(t[key])) or 0
+  -- 0 when the deck module isn't loaded: unknown charges must never authorise a draw.
+  return ldm and ldm.getCharges and ldm.getCharges(key) or 0
 end
 
 local function hpp()

@@ -98,10 +98,7 @@ logs. `<staff>` is the weapon's description ("a twisted oaken staff"), `<T>` the
   here shows: "transition to the" occurs 0 times in kb/raw/logs. The PvE basher sent the same wording
   until v4.7.68 and the game answered it with the kata refusal (CHANGELOG v4.7.68 and commit
   9064ca04, from a live log not kept in kb/raw), so the game reads it as a TRANSITION; whether it
-  succeeds at kata 5+ is unseen, and no live code sends it now. It remains only in switched-off code
-  (the aliases `shikudo/001_Group_Flow_Attack` and `002_Crescent_Kill`, and 009) and in two active
-  scripts nothing reaches: `004_Levi_Dispatch`'s `levishikudodispatch()`, which 006 redefines
-  (006:1424), and `005_Shikudo_Needle_Logic`'s `levishikudoneedle()`, which nothing calls.
+  succeeds at kata 5+ is unseen, and no code of ours sends it (v4.7.591 deleted the last old scripts and aliases that did).
 - **ADOPT <form> FORM** reaches a form that is not on the current form's list, and **costs balance
   (4.1 s)**: "You clumsily transition from the form of Willows in Rain Storm into the form of Gaital."
   (the monk was clumsy at the time, so "clumsily" may come from the affliction). Others see: "<M>
@@ -659,7 +656,7 @@ until the next prompt (`misc_scripts/001_Queue_Scanning.lua`, `318_Prompt_Trigge
   `ml`, `mu`, `mhl`, `mha` and `mhd` send LOCK, UNLOCK and HALLUCINATE, which these triggers do not
   match (the lock line, 701, is ungated). Since v4.7.419 `mp` sends `mind paralyse`, the spelling the
   game accepted (attacker:1063-1064 sent, :1067 "You reach out with your mind and paralyse Claes."),
-  not `paralyze`; `mrap`, which read an `affstrack` nothing assigns and threw on every use, is gone.
+  not `paralyze`; `mrap` is gone.
 - **Blackout on the target:** nothing records MIND BLACKOUT (our own success line has never been
   captured). The two blackout recorders, Psion LIGHTSTEAL (525) and Knight CONCUSS (`snb/008`), both
   only on a prone target, record it since v4.7.419 through `ataxia_tarAffTimed("blackout")` for the

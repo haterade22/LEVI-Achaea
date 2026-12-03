@@ -78,8 +78,8 @@ LEVI-Achaea/
 │   ├── sim/fight.lua          # the whole-fight engine (event loop, labels, race); sim/victim.lua (cure channels, class cures, defences); sim/attackers.lua (script parser, attack effects). Pure Lua 5.1; wired with forward.lua's RNG; tests in src_new/tests/test_sim_fight.lua
 │   ├── sim/gates_whole.json   # FROZEN 2026-11-07: the bars of the whole-fight plan (stages 1-4). A change after a gate ran is a failed round and needs the user's word
 │   ├── test_kb_rules.py, test_kb_events.py, test_theorycraft.py  # their tests (in CI); test_theorycraft pins the golden text of the user's example and the label parity with kb_replay.is_true
-│   ├── test_check_orphans.py, test_convert_to_muddler.py  # tests of check_orphans (the NEVER_RUN rows, strict check 1c) and of the converter's case-blind filename collisions (in CI)
-│   ├── check_load.py, test_check_load.py  # every script loads without an error, in the order of the package, before a login (in CI)
+│   ├── test_check_orphans.py, test_convert_to_muddler.py  # tests of check_orphans (strict check 1c, calls and indexes) and of the converter's case-blind filename collisions (in CI)
+│   ├── check_load.py, test_check_load.py  # every script loads without an error, in the order of the package, before a login; no script is switched off, and no script replaces a function of another one (in CI)
 │   ├── gemini_review.py       # /outside-team: one headless read-only Gemini run through `agy` (permissions: agy_readonly.settings.json); costs money
 │   ├── kimi_answer.py         # /outside-team: take the answer out of a Kimi stream-json file
 │   ├── find_dupes.py          # Find Lua files with the same name and group path in their YAML headers; `--delete` removes exact duplicates
@@ -127,7 +127,8 @@ the pre-V3 affliction core, a retired Shaman `ATTACK`), producing dozens of erro
 user's client. Every gate in the pipeline was blind to it by construction: the syntax check passes
 (the code is valid, the callee merely does not exist), the tests never load triggers, and the build
 succeeds because a disabled script still ships. The only symptom was an error window nobody reads.
-(A disabled script also runs: `.claude/AGENTS.md`, "A switched-off script still runs". The rule stays.)
+(A disabled script also runs: `.claude/AGENTS.md`, "A switched-off script still runs". Since v4.7.591 none is left and
+`tools/check_load.py` fails on one, so checks 1, 1b and 2b have nothing to find today.)
 
 **`tools/check_load.py` — every script loads in an empty profile (v4.7.590).** It takes the scripts from
 the converter's tree, in the order of the package, with the group scripts, and runs them in one Lua state
@@ -135,6 +136,8 @@ before a login. A script that reads what a later script or the login makes raise
 does in Mudlet, which then skips the rest of that script. On the tree of v4.7.589 it finds the same nine
 scripts that a real Mudlet 5.1.1 reports. `--order` prints the load order. What needs a real window or a
 saved file it cannot see: `tools/mudlet_install_test.py`, case "fresh install".
+Since v4.7.591 it also fails on a script that is switched off, and on a script that replaces a function of another script of ours
+("one function, one script"): Mudlet runs both, and the later one wins in silence.
 
 The fix has **two shapes, and choosing between them is the point** — a trigger that does *nothing
 but* call dead code is disabled to match its script; a trigger that does live work and merely
@@ -154,13 +157,11 @@ that only switched-off files assign: check 2 counts those as defined, so `vv` sh
 **CHECK 1c (2026-11-08).** Active code calling a global that NO file defines: checks 1 and 1b need an
 inactive definer, so such a call passed everything. Its first run listed 41 names at 59 call sites.
 Every call that could run is now guarded, or points at the function that replaced it (`viv` at
-`apostate_vivisect`). What sits in a switched-off group folder cannot fire, so it is listed in
-`NEVER_RUN`, by file and name, and `tools/test_check_orphans.py` pins each row to its folder flag.
-The check was then made strict (`STRICT_UNDEFINED_GLOBALS`), so all five checks fail CI. A real Mudlet
-function that shows up in its report goes in `MUDLET_API` (checked against Mudlet 5.1.1). It reads
-calls to a NAME, not an index of a nil table: `ak.defs.shield` (trigger 130, line 38) and
-`ak.prompt.scoreup()` (trigger 018, line 42) still throw, as do active aliases that read `svo.bals` or
-`wsys`. Strings and comments are blanked first, and folded `_groups.yaml` scalars are joined, so an
+`apostate_vivisect`). A list of calls that could not fire (`NEVER_RUN`) went in v4.7.591 together with the
+dead aliases that it excused. The check is strict (`STRICT_UNDEFINED_GLOBALS`), so all five checks fail CI. A real Mudlet
+function that shows up in its report goes in `MUDLET_API` (checked against Mudlet 5.1.1), a table in `KNOWN_TABLES`. Since
+v4.7.591 it also reports `NAME.field` and `NAME[...]` of a table that no file makes: about twenty places used the tables of other
+curing systems (`svo`, `wsys`, `ak`, `affstrack`, `antonius`), and most of them threw. Strings and comments are blanked first, and folded `_groups.yaml` scalars are joined, so an
 inline group script is read. `tools/test_check_orphans.py` and `tools/test_convert_to_muddler.py` run in CI.
 
 **`tools/check_colours.py` -- a colour name is only valid in OUR palette (v4.7.287).**
@@ -282,8 +283,8 @@ All combat systems in `src_new/scripts/levi_ataxia/levi/levi_scripts/`:
 | System | Files | Status | Kill Route | Location |
 |--------|-------|--------|------------|----------|
 | **apostate** | 1 (015) | **Documented** | Lock, corrupt, vivisect, sleep, mental | `apostate/` |
-| **bard** | 10 | **Documented** | Voyria lock; Composition/Bladedance affliction; PvE footwork bashing | `bard/` |
-| **blademaster** | ~10 | **Documented** | Lightning/Ice, Brokenstar | `blademaster/` |
+| **bard** | 1 | **Documented** | Voyria lock; Composition/Bladedance affliction; PvE footwork bashing | `bard/` |
+| **blademaster** | 1 (005) | **Documented** | Ice, Brokenstar | `blademaster/` |
 | **depthswalker** | 1 | **Documented** | Shadow/time; PvE = owned battlerage (all 6 abilities denizen-legal) + Terminus word-balance keepers; PvP capstones are PER INSTILL (`capstoneReady(instill)`, v4.7.365 -- never a global DW-aff count), `impatience` is not an instill, there is NO `shadow claim` command (the leach capstone strike claims), and Dictate counts only depression/madness/retribution/parasite (v4.7.366); impatience comes from HYPOCHONDRIA's delayed symptom, which LOCK guards, and Dictate maintains its four amplifiers (v4.7.372) | `depthswalker/` |
 
 **DEPTHSWALKER AEONIC CASH-IN (v4.7.265, NOT boon-gated).** `CHRONO DETERIORATE <t>` (AB 2425,
@@ -307,22 +308,19 @@ so it is a REPLAY (`ataxiaTemp.dwAeonicPending`, re-emitted verbatim until a fir
 the shape the owned battlerage rotations already use. Its test was pinning the bug by asserting the
 echo. Disabling it is the config field `ataxiaBasher.dwAeonic = false`; **there is no alias** --
 v4.7.265 documented `bash dwaeonic off`, which was never a real command.
-| **dwb** | 1 | Undocumented | Breakpoint/rift | `dwb/` |
 | **dwb_runie** | 1 | Undocumented | DWB + runelore | `dwb_runie/` |
-| **dwc** | 3 | **Documented** | Vivisect, damage kill | `dwc/` |
-| **dwc_runie** | 1 | Undocumented | DWC + runelore | `dwc_runie/` |
-| **earth_lord** | 5 | Undocumented | Limb targeting | `earth_lord/` |
-| **i_snb** | 1 | Undocumented | Infernal SnB | `i_snb/` |
+| **dwc** | 5 | **Documented** | Vivisect, damage kill | `dwc/` |
+| **dwc_runie** | 3 (004-006) | Undocumented | Old DWC scripts, kept: `xxx` and `kel` use them and nothing newer does that | `dwc_runie/` |
 | **mage** | 5 | **Documented** | Elementalism: a priority tree every mode runs first (destroy, meteorite shield strip, glaciate on a frozen target once hypothermia is laid, stormhammer, mudslide at asthma + water 2), then fire burns and freeze (xx; vv's water mode has no branch and runs the same tree), salve (zz), lock (cc), group (sr). Tabethys's rotation (opener, mudslide bonk, joint focus lock, emanate water + freeze until frozen + glaciate) is `ww` (mode `waterroute`, v4.7.421, `selectWaterRouteSpell`, branched after P1/P2 and before P3-P8; `mm glaciate N|off`). v4.7.429-430 (Tabethys's log of a kill): game lines own the burn count -- the fan line adds (a weary dehydrate is one burn; other sources are `kb/CONFLICTS.md` #37), the fires-diminish line removes; stormhammer puts our target in slot 1 when gmcp lists it, or alone when nobody else qualifies; `pickSpell` is `selectSpell`'s side-effect-free half, and `mm echo` shows `You: <Spell> -> X`, `<Plane>: <Stage> -> X` and a prompt stage word named from that pick | `mage/` |
 | **pariah** | 1 | Undocumented | Plague/swarm | `pariah/` |
 | **psion** | 1 | **Documented** | Mana kill, deconstruct, flurry burst | `psion/` |
-| **s_n_b** | 1 | Undocumented | Sword and Board | `s_n_b/` |
+| **snb** | 1 | Undocumented | Sword and Board: an old script, kept for `ff` and `scc` | `026_SNB.lua` |
 | **serpent** | 1 (002) | **Documented** | Ekanelia lock, darkshade, scytherus | `serpent/` |
 | **shaman** | 1 (028) | **Documented** | Tzantza, locks, bleed | `shaman/` |
 | **snipe** | 1 | **Documented** | Class-agnostic snipe system | `snipe/` |
-| **shikudo** | 006, 007, 010, 011 live | **Documented** | Dispatch (006: zz/xx/sk), lock (007: sr; Mystor's route, KAI CHOKE kill), strike ledger (010), vv dispatch + Telepathy (011); 009 GodMode switched off (v4.7.419; why and what to salvage are in its header; to be deleted with 001/002/004/005/008); offense rework in progress (wave 1: v4.7.419, wave 2: v4.7.420) | `shikudo/` |
+| **shikudo** | 006, 007, 010-013 | **Documented** | Dispatch (006: zz/xx/sk), lock (007: sr; Mystor's route, KAI CHOKE kill), strike ledger (010), vv dispatch + Telepathy (011); the [SK] echo (012), the group damage route (013: srd). The old scripts 001-005, 008 and 009 were deleted in v4.7.591 | `shikudo/` |
 | **tekura** | ~3 | **Documented** | 6-limb backbreaker (TK6), 3-limb legacy (TKD) | `tekura/` |
-| **two_handed** | 1 | Undocumented | 2H knight | `two_handed/` |
+| **rw_2h** | 1 | **Documented** | Runewarden Two Handed (`rw2h`) | `rw_2h/` |
 | **wildwalker** | 8 | Undocumented | Navigation/utility | `wildwalker/` |
 
 **Project Folders** for undocumented systems: `.claude/projects/<system>/README.md`

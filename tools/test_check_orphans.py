@@ -76,7 +76,7 @@ class UnfoldYaml(unittest.TestCase):
 class UndefinedGlobals(unittest.TestCase):
     FILES = {
         "scripts/_groups.yaml": 'groups:\n- name: g\n  script: "function\\\n    \\ fromYaml(a)\\nend"\n',
-        "scripts/a/001_Helpers.lua": HEADER % ("script", "yes") + "function helper() end\nlate = nil\n",
+        "scripts/a/001_Helpers.lua": HEADER % ("script", "yes") + "function helper() end\nlate = nil\nataxia = {}\n",
         "scripts/a/002_Off.lua": HEADER % ("script", "no") + "function offOnly() end\n",
         "triggers/t/001_Line.lua": HEADER % ("trigger", "yes") + "\n".join([
             'expandALias("bp")',                       # a typo: reported
@@ -129,12 +129,13 @@ class UndefinedGlobals(unittest.TestCase):
     def test_the_real_tree_is_clean(self):
         self.assertEqual(co.undefined_global_calls(), [])
 
-    def test_a_never_run_row_covers_its_own_names_only(self):
-        # Keyed by file and name: a new undefined call in a listed file is still reported.
-        files = {"aliases/a/001_Off.lua": HEADER % ("alias", "yes") + "goneOld()\ngoneNew()\n"}
-        with mock.patch.object(co, "NEVER_RUN", {"src_new/aliases/a/001_Off.lua": ("goneOld",)}), tree(files):
+    def test_a_table_that_no_file_creates_is_reported_and_a_guard_is_enough(self):
+        files = {"triggers/a/001_T.lua": HEADER % ("trigger", "yes") + "svo.bals.voice = false\nif ak then ak.x = 1 end\n"
+                 "local t = {}\nt.x = ours.y\ngmcp.Char = 1\nmatches[2]:title()\n",
+                 "scripts/a/001_S.lua": HEADER % ("script", "yes") + "ours = ours or {}\n"}
+        with tree(files):
             found = co.undefined_global_calls()
-        self.assertEqual([n for _, _, n in found], ["goneNew"])
+        self.assertEqual([n for _, _, n in found], ["svo."])
 
 
 class EmptyWalk(unittest.TestCase):
@@ -216,59 +217,6 @@ class IncidentPatterns(unittest.TestCase):
     def test_the_real_tree_has_no_os_clock_call(self):
         # The one pattern that is already clean stays clean, also while the check is report-only.
         self.assertEqual([site for site in co.incident_sites() if site[2] == "os.clock()"], [])
-
-
-class NeverRun(unittest.TestCase):
-    """Every NEVER_RUN row must stay true: the alias sits in a switched-off group folder, and the call is there."""
-
-    @staticmethod
-    def off_groups():
-        """The group paths whose own flag is off in aliases/_groups.yaml. Read by indentation: this file's shape is
-        `- name: X` at some depth with `isActive: false` two columns in, and CI runs this before pyyaml is installed."""
-        with open(os.path.join(co.SRC, "aliases", "_groups.yaml"), encoding="utf-8") as fh:
-            lines = fh.read().splitlines()
-        stack, off = [], set()
-        for line in lines:
-            named = re.match(r"(\s*)- name: (.+?)\s*$", line)
-            if named:
-                depth = len(named.group(1))
-                while stack and stack[-1][0] >= depth:
-                    stack.pop()
-                stack.append((depth, named.group(2).strip("'\"")))
-                continue
-            flag = re.match(r"(\s*)isActive: false\s*$", line)
-            if flag and stack and len(flag.group(1)) == stack[-1][0] + 2:
-                off.add(tuple(name for _, name in stack))
-        return off
-
-    def test_the_folders_read_as_expected(self):
-        off = self.off_groups()
-        self.assertIn(("Levi_Ataxia", "Classes", "Monk", "TEKURA"), off)
-        self.assertIn(("Levi_Ataxia", "Classes", "Knight", "Infernal", "SNB"), off)
-        self.assertNotIn(("Levi_Ataxia", "Classes", "Knight", "RUNIE", "SNB"), off)
-
-    def test_every_row_sits_in_a_switched_off_folder(self):
-        off = self.off_groups()
-        self.assertTrue(co.NEVER_RUN)
-        for caller in co.NEVER_RUN:
-            text = co.read_text(os.path.join(co.ROOT, *caller.split("/")))
-            hierarchy = re.search(r"^hierarchy:\n((?:- .*\n)+)", co.HEADER_RE.search(text).group(1), re.M)
-            chain = tuple(row[2:].strip() for row in hierarchy.group(1).splitlines())
-            self.assertTrue(any(chain[:i] in off for i in range(1, len(chain) + 1)), (caller, chain))
-
-    def test_nothing_enables_those_folders_at_runtime(self):
-        # enableAlias on a folder name would make these rows false; today only the mapper uses it.
-        called = set()
-        for path in co.walk("scripts", "triggers", "aliases", "timers", "keys"):
-            called.update(re.findall(r"enableAlias\(\s*[\"']([^\"']+)", co.read_text(path)))
-        self.assertEqual(called, {"mm Mapping"})
-
-    def test_every_row_is_still_a_call_the_scan_finds(self):
-        with mock.patch.object(co, "NEVER_RUN", {}):
-            raw = {(caller, name) for caller, _, name in co.undefined_global_calls()}
-        for caller, names in co.NEVER_RUN.items():
-            for name in names:
-                self.assertIn((caller, name), raw)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,6 @@ sources:
   - kb/raw/logs/2026-10-11_shikudo-vs-runewarden-snb_attacker.txt
   - kb/raw/logs/2026-10-11_runewarden-snb-vs-shikudo_defender.txt
 code:
-  - src_new/triggers/levi_ataxia/for_levi/leviticus/snb/001_slice.lua
   - src_new/triggers/levi_ataxia/for_levi/leviticus/attacks/008_SnB_Slice.lua
   - src_new/triggers/levi_ataxia/for_levi/leviticus/passive_active/027_Dagaz_(Runewarden).lua
 last_verified: 2026-10-11

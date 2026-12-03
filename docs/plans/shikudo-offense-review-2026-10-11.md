@@ -53,11 +53,11 @@ jinzuku in one form.
 | 006_CC_Shikudo_Dispatch | **Live** dispatch path (`sk`, `zz`, `xx`; `vv`'s combo, kill and shield rounds through 011). `skstaff` (alias `shikudo/007_Staff`, v4.7.420) sets the staff it wields |
 | 007_CC_Shikudo_Lock | **Live** lock path (`sr`), rebuilt in v4.7.420 |
 | 011_Shikudo_Telepathy | **Live** (v4.7.420): `vv` = the dispatch offense with Telepathy rounds between its combos (`shikudo.dispatchMind`) |
-| 009_CC_Shikudo_GodMode | **Switched off** (v4.7.419). Nothing could reach it, and its run() threw on the first tick. Why, and what a later riftlock or arm route should salvage, are in its RETIRED header; read them there (its line numbers are pinned by `test_monk_aliases.lua` and move with the file). To be deleted with 001/002/004/005/008 |
+| 009_CC_Shikudo_GodMode | **Deleted** in v4.7.591 (git: bc05a217). Its RETIRED header says why nothing could reach it, and what a later riftlock or arm route should salvage |
 | 010_Shikudo_Strike_Ledger | **Live** (v4.7.419): the strike ledger, phase 3a (Status, below) |
-| 001, 002, 004, 005 | Dead (no callers, or redefined by 006) |
-| 003, 008 | Inactive |
-| aliases `dis`, `lock` | Call undefined functions, but sit in the switched-off SHIKUDO alias group, so they never fire (corrected 2026-10-11) |
+| 001, 002, 004, 005 | Deleted in v4.7.591: no callers, or redefined by 006 |
+| 003, 008 | Deleted in v4.7.591. They were switched off, but Mudlet runs the code of a switched-off script: 008 loaded last and replaced 28 functions of 006 and 007, so until v4.7.591 `sk`, `zz`, `xx` and the plain rounds of `vv` ran the OLD dispatch. The "live" of 006 above is true since then |
+| aliases `dis`, `lock` | Deleted in v4.7.591 with their group SHIKUDO |
 
 ## Offense logic findings
 

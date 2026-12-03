@@ -42,8 +42,8 @@ patterns:
 ]]--
 
 if isTargeted(matches[2]) then
-	-- v4.7.413: tarAffedConfirmed lives only in the inactive 001_Core, so the guarded call recorded
-	-- NOTHING and Mind Stupidity was invisible to the tracker.
+	-- tarAffed, not a guarded call of an old tracker's function: until v4.7.413 Mind Stupidity was not
+	-- recorded at all.
 	tarAffed("stupidity")
   if ataxia.settings.raid.enabled then
     if ataxia_partyCallAllowed(matches[2]) then send("pt stupidity on "..matches[2],false) end

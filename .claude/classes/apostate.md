@@ -622,11 +622,10 @@ Same routing pattern as Blademaster:
 Legacy global wrappers kept: `corruptDmg()`, `corruptKill()`, `cathCorrupt()`
 
 ### Daemon Utilities (in 015, `015:953-1053`)
-Mostly **presence-check predicates and a predictor**, not summoners (except `bloodPact`). Global functions called by dispatch, the attack builder, and triggers (`bloodPact` has no caller today):
+**Presence-check predicates and a predictor**, not summoners. Global functions called by dispatch, the attack builder, and triggers:
 
 | Function | Purpose |
 |----------|---------|
-| `bloodPact()` | Bloodpact setup (summons daegger / manages pentagram) — the one that issues commands, through `apo` and `addToCommand`. No revision of this repo defines either, so since 2026-11-08 it returns at once without them |
 | `bloodworm()` | Presence check: true if a bloodworm is in `ataxia.denizensHere` |
 | `baalzadeen()` | Presence check: true if Baalzadeen is in `ataxia.denizensHere` |
 | `apopentagram()` | Room-item check: true if "a floating silver pentagram" is in `zgui.roomItemList`. Always false after a normal start of Mudlet until v4.7.590: the script that keeps that list stopped with an error |

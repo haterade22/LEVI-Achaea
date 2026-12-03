@@ -599,7 +599,7 @@ function shikudo.staffRefused()
   if shikudoEcho and shikudoEcho.failed then shikudoEcho.failed("no staff (" .. sentRef .. ")") end
 end
 
--- Get damage for a specific attack (from shikudo_limbDamage table or defaults)
+-- Get damage for a specific attack
 -- If targetLimb is provided and matches hyperfocus, damage is HALVED
 -- Defaults (v4.7.420), from raw damage lines: flashheel, frontkick and kuro 8.4% (attacker log
 -- :71, :361, :76; Mystor's client shows "[+8.4%]"), needle 13.4% (attacker :2659). Spinkick stays
@@ -607,9 +607,7 @@ end
 -- needle was (6.7 = 13.4 / 2; his client logs "-Def: hyperfocus." in two other fights).
 -- THE STAFF LEVEL (v4.7.494): the defaults come from OTHER monks' logs, whose staves we do not know,
 -- and are taken as plain-staff figures. An artefact staff multiplies them by its level
--- (`aconfig shikstaff 1|1.1|1.15|1.2|1.3`, ataxia.shikudoLevel). Until this release only the
--- switched-off 008 read that setting, so it changed nothing. A table in shikudo_limbDamage (written
--- only by 008 today) is our own staff's damage already and is not scaled again.
+-- (`aconfig shikstaff 1|1.1|1.15|1.2|1.3`, ataxia.shikudoLevel).
 function shikudo.getAttackDamage(attack, targetLimb)
   local defaults = {
     kuro = 8.4, thrust = 14.5, needle = 13.4, nervestrike = 13.4,
@@ -617,13 +615,8 @@ function shikudo.getAttackDamage(attack, targetLimb)
     dart = 4.4, flashheel = 8.4, risingkick = 9.2, frontkick = 8.4,
     spinkick = 27.0  -- Massive damage on prone
   }
-  local baseDamage
-  if shikudo_limbDamage and shikudo_limbDamage[attack] then
-    baseDamage = shikudo_limbDamage[attack]
-  else
-    local staff = tonumber(ataxia and ataxia.shikudoLevel) or 1
-    baseDamage = (defaults[attack] or 10) * staff  -- Default to 10% if unknown
-  end
+  local staff = tonumber(ataxia and ataxia.shikudoLevel) or 1
+  local baseDamage = (defaults[attack] or 10) * staff  -- Default to 10% if unknown
 
   -- HYPERFOCUS: If attacking a hyperfocused limb, damage is HALVED (Shikudo.wiki:336)
   if targetLimb and targetLimb == shikudo.hyperLimb() then

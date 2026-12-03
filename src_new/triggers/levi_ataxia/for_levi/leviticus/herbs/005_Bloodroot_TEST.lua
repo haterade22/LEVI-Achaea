@@ -51,9 +51,6 @@ tdeliverance = false
     -- Track for adaptive serpent offense
     if serpent and serpent.trackCure then serpent.trackCure("bloodroot") end
 
-    -- V2 tracking support: bloodroot cures paralysis or slickness
-    if onTargetBloodrootV2 then onTargetBloodrootV2(matches[2]) end
-
     -- One eat cures ONE affliction. With V3 on, V3 decides which one (it branches on paralysis and
     -- slickness, and a quicksilver apply collapses the branches, 013). V3 then copies its result into
     -- tAffs. Until 2026-11-07 the V1 chain below ran after that copy as well: tAffs.paralysis was

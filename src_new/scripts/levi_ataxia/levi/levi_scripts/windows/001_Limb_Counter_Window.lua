@@ -508,13 +508,6 @@ function tarc.write()
     if gmcp.Char and gmcp.Char.Status and (gmcp.Char.Status.class == "Runewarden" or gmcp.Char.Status.class == "Infernal") and ataxia.vitals and ataxia.vitals.knight == "Dual Blunt" then
     tarc:cecho(string.format("\n   <white>Momentum<reset> <cyan>%s<reset>\n", tostring(mymomentum or 0)))
     end
-    --if ataxiaNDB.players[target] then
-     --tarc:cecho(" Self Limb Counter\n")
-      --for _, y in ipairs({"head", "torso", "left arm", "right arm", "left leg", "right leg"}) do
-       --tarc:cecho(string.format("%11s", y) .. ": " .. slc.percentages[y] .. "\n")
-
-      --end
-    --end
 
     -- Players in Room
     if ataxia.playersHere and #ataxia.playersHere > 0 then

@@ -105,7 +105,7 @@ notes: "Set via tekura.state.preferScythe; a Telepathy-based kill, not a kick fi
 # aliases/.../levi_062424/ -- each Monk branch tests ataxia.vitals.stance: a Stance charstat means
 # Tekura, none means Shikudo (sr tests the Form charstat instead)
 first_attack:  "152 zz - Tekura: tekura6.dispatch.run(), kaiMode surge (TK6 Backbreaker). Shikudo: shikudo.dispatch() (006)"
-fourth_attack: "153 vv - Tekura: tekura6.dispatch.run(), kaiMode cripple. Shikudo: shikudo.dispatchMind() (011, v4.7.420: the dispatch offense with Telepathy rounds between its combos), else shikudo.dispatch() (006) if 011 is not loaded. Until v4.7.419 it called shikudo.setMode('godmode'), defined only in switched-off 008, and threw"
+fourth_attack: "153 vv - Tekura: tekura6.dispatch.run(), kaiMode cripple. Shikudo: shikudo.dispatchMind() (011, v4.7.420: the dispatch offense with Telepathy rounds between its combos), else shikudo.dispatch() (006) if 011 is not loaded. Until v4.7.419 it called a function of the old script 008 and threw"
 second_attack: "155 xx - Tekura: tekura.dispatch.run() (legacy TKD 3-limb). Shikudo: shikudo.dispatch() (006)"
 group:         "154 sr - Shikudo only: shikudoLock.dispatch() (007) when a Form charstat is read; with none (Tekura) it echoes and does nothing"
 shikudo:       "sk (aliases/.../shikudo/004_Dispatch.lua) -> shikudo.dispatch(); skata (shikudo/006_Kata.lua, v4.7.419) shows or overrides the kata caps; skstaff (shikudo/007_Staff.lua, v4.7.420) shows or sets the staff 006 and trigger 168 wield (007 still sends the bare 'wield staff')"
@@ -115,8 +115,7 @@ kai: |  # aliases/.../kaido/ (alias group Kaido, active)
   (ataxia_kaiAfford, monk/004) they first warn: "[Kai] SURGE needs 31, have 25 -- sent anyway". Before,
   they dropped the command silently below their cost and threw on a nil kai.
   kc sends MIND CRUSH instead when kai is known short ("-- mind crush instead"); an unknown kai sends the
-  choke as typed, and against a denizen (a number) the choke is free. sur (kaido/001_SURGE) behaves like
-  ks but sits in the switched-off KAIDO alias group.
+  choke as typed, and against a denizen (a number) the choke is free.
 ```
 
 **Shikudo, confirmed from two real fights (2026-10-11):** every strike, damage and effect line from
@@ -393,8 +392,7 @@ dynamic_thresholds:
     thrust_14.5_percent: "Leg prepped at 85.5% (Tykonos)"
     nervestrike_13.4_percent: "Head prepped at 86.6% in Oak (needle 13.4 in Gaital likewise; hiru 4.3 elsewhere:
       95.7%). Hyperfocused on the head, 93.3%"
-  note: "006 reads shikudo_limbDamage[attack] before its defaults, but nothing writes that table, so the
-    defaults apply. The strike triggers store samples in ataxiaTables.limbData.shik*, which 006 does not
+  note: "006 uses its defaults only (since v4.7.591 it reads no table before them). The strike triggers store samples in ataxiaTables.limbData.shik*, which 006 does not
     read: a sample taken on a hyperfocused limb is already halved"
 
 edge_cases:
@@ -886,40 +884,22 @@ round_delivery:  # 2026-11-01, kb/mechanics/balance-and-queueing.md. OFF by defa
     011_vv: "[wield shield;] mind. The spender is last. MIND BLACKOUT's press stays raw, with the combo it hides"
     013_group_damage: "mind crush | kai choke alone, or `wield; adopt rain form` alone. No combo and no rider since 2026-11-02"
     tekura: "unwield all; dismount; combo. The spender is last"
-    no_caller: "004 levishikudodispatch and 005 levishikudoneedleattack have no alias or trigger calling them. 005 puts
-      `transition to the <form> form` after the combo"
-    switched_off: "008, 009, and the aliases `sr` (001_Group_Flow_Attack), `sc` and the combo grid"
-# 008 RUNS (OPEN, found 2026-12-03). It is switched off, but Mudlet runs the code of a switched-off script (.claude/AGENTS.md,
-# "A switched-off script still runs"), and it loads after 006 and 007. So it REPLACES 28 functions, and `sk`, `zz`, `xx` and
-# vv's plain dispatch run the OLD unified offense in the live client (seen there in v4.7.584 with debug.getinfo):
-#   of 006: levishikudodispatch, skstatus, and shikudo.dispatch, buildCombo, status, checkDispatchReady, shouldTransition,
-#     selectKick, selectStaff, selectRainStaff, selectOakStaff, selectGaitalStaff, selectWillowStaff, selectMaelstromStaff,
-#     getLimbDamage, getAttackDamage, hitsToPrep, isLimbPrepped, getLegPrepThreshold, getHeadPrepThreshold,
-#     areBothLegsPrepped, isDynamicHeadPrepped, getFocusLeg, getOffLeg, setHyperfocus
-#   of 007: shikudolock (only the fallback of sr), sklstatus. Of `Shikudo Extras`: shikudo_checkForms
-# shikudoLock.dispatch (sr) and shikudo.dispatchMind (vv) are the new ones.
-# The tests load 006 without 008, so they test what does not run. The fix is to delete 008. It changes the live offense, so it
-# waits for the maintainer. What this page says about 006 is the code as written, not what runs until then.
-# LIVE by design: 006_CC_Shikudo_Dispatch.lua (dispatch), 007_CC_Shikudo_Lock.lua (lock) and 011_Shikudo_Telepathy.lua
+# Until v4.7.591 the old unified offense (008) was what ran. It was switched off, but Mudlet runs the code of a switched-off
+# script, and 008 loaded after 006 and 007 and replaced 28 of their functions (.claude/AGENTS.md, "A switched-off script still
+# runs"). So every fight with `sk`, `zz` or `xx`, and every plain dispatch round of `vv`, before v4.7.591 used the OLD selection
+# of strikes, forms and kicks. The new one (what this page says about 006) has tests and NO fight behind it yet: the first log
+# with it is worth a review. `sr` (007) and the MIND rounds of `vv` (011) were the new code all the time.
+# LIVE: 006_CC_Shikudo_Dispatch.lua (dispatch), 007_CC_Shikudo_Lock.lua (lock) and 011_Shikudo_Telepathy.lua
 # (vv: the dispatch with Telepathy, v4.7.420), with the strike ledger (010) and the shared monk state in
-# ataxia/monk/004. 008 (the old "unified" file with setMode, riftlock and godmode) is SWITCHED OFF, so none
-# of its modes or commands exist at runtime. (Corrected 2026-10-12: this section presented 008 as the live
-# system.) The lock (007) is in Kill Routes, "Alternative Kill: Shikudo Lock Route".
+# ataxia/monk/004. The lock (007) is in Kill Routes, "Alternative Kill: Shikudo Lock Route".
 
-# On-disk files (levi_scripts/shikudo/ holds 001-011):
+# On-disk files (levi_scripts/shikudo/). 001-005, 008 and 009 (God Mode) were deleted in v4.7.591; the last commit that has
+# them is bc05a217 (`git show bc05a217:src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/<file>`). The header of 009
+# lists what a later riftlock or arm route should salvage; the riftlock design itself is below.
 files:
-  001_Shikudo.lua: "dead (no callers, or redefined by 006)"
-  002_Shikudo_R2.lua: "dead"
-  003_Dispatch_Dat_Hoe.lua: "switched off"
-  004_Levi_Dispatch.lua: "dead"
-  005_Shikudo_Needle_Logic.lua: "dead"
   006_CC_Shikudo_Dispatch.lua: "Dispatch -- LIVE (sk; zz/xx when the monk has no stance; vv's combo, kill and
     shield rounds through 011)"
   007_CC_Shikudo_Lock.lua: "Lock -- LIVE (sr -> shikudoLock.dispatch(); shikudolock() is only its fallback)"
-  008_CC_Shikudo_Offense_ALL.lua: "old unified offense (all modes) -- switched off, but it RUNS: see 008 RUNS above"
-  009_CC_Shikudo_GodMode.lua: "God Mode -- RETIRED, switched off in v4.7.419. Nothing could reach it (only 008's
-    setMode routed to it) and its run() threw on the first tick. Its header lists why, and what a later
-    riftlock or arm route should salvage. skgodmode()/skgmstatus() went with it"
   010_Shikudo_Strike_Ledger.lua: "Strike ledger -- LIVE (v4.7.419): records a light or absorbed ruku to the arm from
     its untargeted effect line (kb/combat/shikudo.md, 'What our triggers record')"
   011_Shikudo_Telepathy.lua: "vv's Telepathy -- LIVE (v4.7.420): shikudo.dispatchMind, MIND rounds between 006's
@@ -930,9 +910,6 @@ files:
     counts as a miss; the form is the one the strikes were in, not what GMCP reads at the kata line"
   013_Shikudo_Group_Damage.lua: "Group damage route -- LIVE (v4.7.456): srd
     (Alternative Kill: Shikudo Group Damage Route, above)"
-
-# Mode selection: none live. shikudo.setMode / shikudo.mode / godmode exist only in switched-off 008
-# (008:67). vv no longer calls setMode (v4.7.419); it runs shikudo.dispatchMind (011) since v4.7.420.
 
 # Dispatch behaviour specifics (006, live)
 dispatch_specifics:
@@ -962,8 +939,7 @@ dispatch_specifics:
     instead of DISPATCH (friendly-fire safety, 006:1585-1588; srd too, 013:151). It read a global tCity that nothing
     ever set until 2026-11-08, so a Mhaldorian was always DISPATCHED. A target the NDB has not gathered is dispatched"
   shield: "If target shielded (tAffs.shield), SHATTER inside the combo (006:1593-1594)"
-  kai_surge: "006 never sends KAI SURGE. The Rain dismount and the Gaital kai window were 008-only (switched
-    off). Only TK6 sends a surge automatically; 007's kai ability is KAI CHOKE, its kill (v4.7.420)"
+  kai_surge: "006 never sends KAI SURGE. Only TK6 sends a surge automatically; 007's kai ability is KAI CHOKE, its kill (v4.7.420)"
 
 quick_commands:  # live functions only
   dispatch: ["sk alias", "shikudo.dispatch() (006:1361)", "levishikudodispatch() (006:1424)"]
@@ -977,7 +953,6 @@ quick_commands:  # live functions only
   lock_status: ["sklstatus() / sklockstatus() (007:758, 762)"]
   kata_caps: ["skata alias -> ataxia_kataCommand() (monk/004, v4.7.419)"]
   staff: ["skstaff [ITEM|clear] alias -> shikudo.staffCommand() (006:226, v4.7.420)"]
-  # skdispatch, sklock, skriftlock, shikudoriftlock, shikudo.reset, shikudo.setMode: 008 only (switched off)
 
 # Current dispatch system (006_CC_Shikudo_Dispatch.lua; the helpers below are 006:133-366)
 current_system:
@@ -1324,16 +1299,9 @@ blackout_psychology:
   - "They waste time with DIAGNOSE while you transition to Oak"
 ```
 
-### Riftlock design (switched-off 008 only; NOT LIVE: neither 006 nor 007 has riftlock)
+### Riftlock design (a design only: no code has it)
 ```yaml
-file: "008_CC_Shikudo_Offense_ALL.lua"  # switched off; kept as the record of the design
-mode: "riftlock"
-commands:  # none of these exists at runtime: skriftlock, shikudoriftlock, shikudo.reset and the
-           # mode-aware shikudo.status are 008-only (008:1033, 1057, 1073)
-  activate: "skriftlock() or shikudoriftlock()"
-  attack: "shikudo.dispatch() (after mode set)"
-  status: "shikudo.status() or skstatus()"
-  reset: "shikudo.reset()"
+source: "the old 008_CC_Shikudo_Offense_ALL.lua, deleted in v4.7.591 (git: bc05a217). No command starts it"
 
 phases:
   OAK_SETUP:
@@ -1346,7 +1314,7 @@ phases:
     description: "Build kata for blackout burst"
     form: Rain
     attacks: "kuro (weariness/lethargy), ruku (clumsy), hiru (dizziness)"
-    goal: "Reach 9+ kata with mindlock established"  # 008's rule. The players need no lock in the room except for
+    goal: "Reach 9+ kata with mindlock established"  # 008's rule (the old script). The players need no lock in the room except for
     # certain skills (Radiance, Sapience), but the next phase is BLACKOUT, which the wiki puts behind the lock;
     # unconfirmed in the room (kb/CONFLICTS.md #7)
     transition_to: "BLACKOUT_BURST when ready"
@@ -1372,15 +1340,9 @@ phases:
     forms: [Oak, Gaital, Rain]
     goal: "Kill through sustained damage"
 
-key_functions:  # NONE of these exists: 008 (switched off) has no isReadyForBurst or canBlackout, and updatePhase is
-  # 007's shikudoLock.updatePhase. 008's burst rule is inline in shikudo.selectTelepathy (008:395-444): an eq test
-  # on ataxia.balances.eq, which nothing writes; mindlock first; Rain only; in riftlock the bare word
-  # `blackout <target>` at kata >= 9 with 008's own 10 s limit (the wiki lists 4.00 s of equilibrium and no
-  # separate cooldown; not checked in game). The status line 'Burst Ready' (008:1023) is Rain + kata >= 9 +
-  # mindlocked.
-  isReadyForBurst: "Returns true when in Rain with 9+ kata and mindlock"
-  canBlackout: "Returns true if EQ available and cooldown elapsed"
-  updatePhase: "Automatically detects and updates current phase"
+burst_rule:  # of the old script, for whoever builds this
+  "Rain, 9+ kata and mindlock, then BLACKOUT with its own limit of 10 s (the wiki lists 4.00 s of equilibrium and no separate
+  cooldown; not checked in game)"
 
 synergies:
   - "Telepathy is FASTER in Rain stance (EQ balance decrease bonus)"
@@ -1669,11 +1631,11 @@ Edge cases:
 - Willow's only kick is flashheel, and every flashheel BREAKS the leg (log 2026-10-11). Since v4.7.420 both
   offenses choose the leg (006 shikudo.flashheelKick, 007 shikudoLock.flashLeg) instead of trying to keep it
   whole (006's isLegSafe is gone; plan finding 3)
-- Our strike lines no longer name one staff: 166 (SHATTER), calls/008 (off) and gags/001 match any staff
+- Our strike lines no longer name one staff: 166 (SHATTER) and gags/001 match any staff
   as early fragments, and gags/001 and 166 act only in PvP, since a fragment that ends before the name
   matches a denizen too (v4.7.420; kb/combat/shikudo.md, "What our triggers record")
-- trigger 187 and parry/001 still set ataxiaTemp.flashheelWasParried / frontkickWasParried, which only the
-  switched-off 008 reads; 006 reads the tp* flags those triggers set beside them
+- trigger 187 and parry/001 set ataxiaTemp.flashheelWasParried / frontkickWasParried, which nothing reads since
+  v4.7.591; 006 reads the tp* flags those triggers set beside them
 ```
 
 ## Kai, kata and ASSESS: shared monk state (v4.7.419)
@@ -1975,8 +1937,7 @@ there are no crits refilling anything. `ataxia.settings.sipping.sharpmindat` tun
 ## `sr` routing (v4.7.382, v4.7.456)
 `sr` as a Monk calls `shikudoLock.dispatch()` (007_CC_Shikudo_Lock) by name. The group damage
 route (013, v4.7.456) is the separate alias `srd` (user: "sr should be lock, srd should be
-damage"). `shikudolock()` is also written in 008, which loads later and runs although it is switched off, so
-the one that exists is 008's ("008 RUNS" above); calling the method by name keeps `sr` right.
+damage"). `shikudolock()` (007) only wraps it.
 It requires a Shikudo `Form` charstat. With none (Tekura) it echoes and does nothing.
 
 ## Timings and our artefacts (v4.7.494)

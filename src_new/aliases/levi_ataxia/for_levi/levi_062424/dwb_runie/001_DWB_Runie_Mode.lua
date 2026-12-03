@@ -5,7 +5,7 @@ hierarchy:
 - Levi_Ataxia
 - Classes
 - Knight
-- Infernal
+- RUNIE
 - Dual Blunt
 attributes:
   isActive: 'yes'

@@ -162,7 +162,7 @@ sunset_envenom:
 **Symphony / harmonics:** when `ataxia.bardStuff.symphony` is set and `bardHarmsInRoom`, the
 system wields the instrument and sends `play symphony`; missing harmonics trigger
 `call harmonics` / `whistle for songbird`. Toggles live under `ataxia.bardStuff`
-(`instrument`, `symphony`, etc.) — see `030_ATTACK.lua` and `010_Prompt_Running.lua`.
+(`instrument`, `symphony`, etc.) -- see `bard/001_LeviBard.lua` and `010_Prompt_Running.lua`.
 
 ## Defensive Abilities
 ```yaml
@@ -436,6 +436,10 @@ plain damage.
 Reads `bardtempo`, which the tempo triggers (`tempo/001-004`) have maintained all along -- a
 second position flag would have been two sources of truth for one fact. Gated on the boon:
 without it the back bonus is small and the crowd abilities are worth more.
+
+**The test is `ataxiaBasher_bardDoubledBack()` (basher/001).** It had the name `ataxiaBasher_bardBackBonus` until v4.7.591. Since
+v4.7.562 a later script (basher/002) gave that name to the SIZE of the bonus, a number, which is always true in Lua. So for that
+time every bard hunt skipped charm and trill, with or without the boon (seen in the live client with `debug.getinfo`).
 
 ## Deadly Flourish (boon, v4.7.301)
 

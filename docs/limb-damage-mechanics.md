@@ -120,10 +120,10 @@ tLimbs = { H=0, T=0, LA=0, RA=0, LL=0, RL=0 }
 | System | Removed counter | Now (checked 2026-11-09) |
 |--------|-----------------|--------------------------|
 | Tekura | `monk/001_Tekura_Limb_Counter.lua` | `lb`, read by `tekura/002_Tekura_6Limb_Offense.lua` |
-| Shikudo | `monk/002_Shikudo_Limb_Counter.lua` | `lb`, read by `shikudo/008_CC_Shikudo_Offense_ALL.lua`, which keeps `shikudo_limbDamage` |
-| Knight SnB, DWB | `limb_management/008_Knight_Limbcounting.lua` | `lb`, read by `dwb/001_Infernal_DWB_Logic_-_Levi.lua` and `dwb_runie/001_DWB_Runie_Logic.lua` |
+| Shikudo | `monk/002_Shikudo_Limb_Counter.lua` | `lb`, read by `shikudo/006_CC_Shikudo_Dispatch.lua` |
+| Knight SnB, DWB | `limb_management/008_Knight_Limbcounting.lua` | `lb`, read by `dwb_runie/001_DWB_Runie_Logic.lua` |
 | Psion | `limb_management/006_Psion_Limb_Tracking.lua` | `lb`, read by `psion/001_Levi_Psion_Logic.lua` |
-| Magi | `limb_management/004_Magi-Specific.lua` | No active limb counter found. The `magi_limb_attacks/` triggers feed the old, switched-off system |
+| Magi | `limb_management/004_Magi-Specific.lua` | No active limb counter found. The `magi_limb_attacks/` triggers fed the old system (deleted in v4.7.591) |
 
 #### `lb[target].hits` — Event-Based Tracking (Romaen's Limb Counter)
 

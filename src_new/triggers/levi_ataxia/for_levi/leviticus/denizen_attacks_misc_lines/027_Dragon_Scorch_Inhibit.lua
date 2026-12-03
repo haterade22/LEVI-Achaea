@@ -51,7 +51,7 @@ patterns:
 --    the numeric id rather than the name. Same assumption trigger 024 makes.
 --
 -- 2. ANNOUNCE ON PT. Gated on `ataxia.settings.raid.enabled`, the party-relay toggle every other
---    PT announce in this tree uses (188_Impatience is the model), so it has an off switch and
+--    PT announce in this tree uses (telepathy_tekura/001 is the model), so it has an off switch and
 --    behaves consistently. `send(..., false)` keeps it out of the local echo.
 --
 -- `\w+` in the pattern is the possessive pronoun -- the game prints "his"/"her"/"its" by denizen

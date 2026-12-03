@@ -185,7 +185,7 @@ part of the same post. All **CONFIRMED (announcement)** unless tagged.
 
 ### Weaponmastery, Dual Blunt: inline Oppression invests (101)
 - **Effect:** an Infernal can append an Oppression invest to the end of a relevant blunt attack, to invest inline.
-- **Code:** affected (an opportunity); open as CONFLICTS #48. Our Infernal DWB sends `hellforge invest <x>` as a separate command before every attack (`dwb/001_Infernal_DWB_Logic_-_Levi.lua`:424, :428, :432). The post gives no inline syntax.
+- **Code:** none today; open as CONFLICTS #48. The old Infernal DWB script sent `hellforge invest <x>` as a separate command before every attack. Nothing called it, and v4.7.591 deleted it. The post gives no inline syntax.
 
 ### Reclamation (Druid): EMBRACE no longer needs vines (324)
 - **Effect:** EMBRACE (`RECLAMATION EMBRACE <target>`, 3.00 s balance) no longer needs vines. The wiki's condition is still a target with all four limbs at least damaged (`kb/classes/druid.md`).

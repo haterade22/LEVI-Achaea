@@ -40,8 +40,8 @@ patterns:
 ]]--
 
 if isTargeted(matches[2]) then
-	-- v4.7.413: tarAffedConfirmed lives only in the inactive 001_Core, so the guarded call recorded
-	-- NOTHING and Mind Confuse was invisible to the tracker.
+	-- tarAffed, not a guarded call of an old tracker's function: until v4.7.413 Mind Confuse was not
+	-- recorded at all.
 	tarAffed("confusion")
   if ataxia.settings.raid.enabled then
     if partyrelay and not ataxia.afflictions.aeon then

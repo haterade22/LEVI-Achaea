@@ -35,4 +35,4 @@ patterns:
   type: 1
 ]]--
 
-wsys.unpause()
+ataxia.settings.paused = false

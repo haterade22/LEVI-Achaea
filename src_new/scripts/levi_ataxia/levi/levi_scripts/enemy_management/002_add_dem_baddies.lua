@@ -17,13 +17,7 @@ packageName: ''
 
 
 function EnemyCity(person, city)
-   local possibleenemies = db:fetch(ndb.db.people, {db:eq(ndb.db.people.city, city)})
-   for i,d in ipairs(possibleenemies) do
-    if possibleenemies[i].name == person and possibleenemies[i].city == city then
-      table.insert(dembaddies.enemies, person)
-    end
-   end
-   --display(dembaddies.enemies)
+  if ataxiaNDB_getCitizenship(person) == city then table.insert(dembaddies.enemies, person) end
 end
 
 function SetAndReportEnemies()

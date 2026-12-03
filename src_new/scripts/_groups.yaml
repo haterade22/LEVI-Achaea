@@ -284,8 +284,6 @@ groups:
       directory: levi_ataxia/levi/ataxia/self_limb_tracking
     - name: Lua Matrix package
       directory: levi_ataxia/levi/ataxia/lua_matrix_package
-  - name: SYSTEM DOCUMENTATION
-    directory: levi_ataxia/levi/ataxia/system_documentation
   - name: Gui Stuff
     script: "function Geyser.MiniConsole:clear()\n\tclearWindow(self.name)\nend\n\nfunction Geyser.MiniConsole:append()\n\t\
       appendBuffer(self.name)\nend"
@@ -362,31 +360,33 @@ groups:
           ))\n      else\n        cecho(\"<DimGrey>\"..tekStr..\".\")\n      end\n    end\n  end\nend"
         directory: levi_ataxia/levi/ataxia/monk
       - name: Limb Management
-        script: "function target_limbBroke(limb)\n\tlocal brk = \"damaged\"..string.gsub(limb,\
-          \ \" \", \"\")\n\ttAffs[brk] = true\nend\n\nfunction targetLimbs_updateTimers(limbhit)\n\
-          end\n\nfunction target_resetLimb(limbhit)\n\tif lb and lb.resetLimb then\
-          \ lb.resetLimb(target, limbhit) end\nend\n\nfunction limbCounter_textTag()\n\
-          \treturn lb and lb.prompt and lb.prompt() or \"\"\nend\n\nfunction limbCounter_numberTag()\n\
-          \treturn lb and lb.prompt and lb.prompt() or \"\"\nend"
+        script: |-
+          function target_limbBroke(limb)
+          	local brk = "damaged"..string.gsub(limb, " ", "")
+          	tAffs[brk] = true
+          end
+
+          function targetLimbs_updateTimers(limbhit)
+          end
+
+          function limbCounter_textTag()
+          	return lb and lb.prompt and lb.prompt() or ""
+          end
+
+          function limbCounter_numberTag()
+          	return lb and lb.prompt and lb.prompt() or ""
+          end
         directory: levi_ataxia/levi/ataxia/limb_management
     - name: Curing
-      script: "curingTable = {\n\tgoldenseal = {\"depression\", \"sandfever\", \"stupidity\", \"epilepsy\", \"dizziness\"\
-        , \"dissonance\", \"shyness\", \"impatience\", \"unweavingmind\", \"fulminated\"},\n\tlobelia = {\"fratricide\", \"\
-        recklessness\", \"vertigo\", \"spiritburn\", \"tenderskin\", \"loneliness\", \"claustrophobia\", \"masochism\", \"\
-        agoraphobia\", \"hypochondria\"},\n\tbellwort = {\"timeloop\", \"justice\", \"lovers\", \"peace\", \"pacified\", \"generosity\", \"\
-        indifference\",\"diminished\"},\n\tkelp = {\"parasite\", \"weariness\",  \"asthma\", \"healthleech\"\
-        , \"clumsiness\", \"sensitivity\"},\n\tash = {\"confusion\", \"hypersomnia\", \"hallucinations\", \"paranoia\", \"\
-        dementia\",\"crescendo\",},\n\tginseng = {\"flushings\", \"lethargy\", \"haemophilia\", \"addiction\", \"nausea\"\
-        , \"scytherus\", \"darkshade\", \"unweavingbody\"},\n}\n\nfunction haveSmokeAff()\n\tlocal smoke = false\n\tlocal\
-        \ sAffs = {\"deadening\", \"tension\",\n\t\t\"disloyalty\", \"hellsight\", \"manaleech\", \"slickness\", \"unweavingspirit\"\
-        ,\"earworm\",}\n    \n\tfor i=1, #sAffs do\n\t\tif haveAff(sAffs[i]) then\n\t\t\tsmoke = true\n\t\t\tbreak\n\t\tend\n\
-        \tend\n\t\n\treturn smoke\nend\n\nfunction hasSalveAff()\n  local salve = false\n  local sAffs = {\"frozen\", \"shivering\"\
-        , \"anorexia\", \"burns\", \"ablaze\", \"selarnia\",\n    \"damagedleftleg\", \"damagedrightleg\", \"mangledleftleg\"\
-        , \"mangledrightleg\",\n    \"damagedleftarm\", \"damagedrightarm\", \"mangledleftarm\", \"mangledrightarm\",\n  \
-        \  \"brokenleftarm\", \"brokenrightarm\", \"brokenleftleg\", \"brokenrightleg\", \"hypothermia\"}\n    \n  for i=1,\
-        \ #sAffs do\n    if haveAff(sAffs[i]) then\n      salve = true\n      break\n    end\n  end\n  \n  return salve\n\
-        end\n\nfunction restorePassiveCure()\n  cecho(\"\\n<green>+ \"..passiveFailsafe..\" +\")\n  tAffs[passiveFailsafe]\
-        \ = true\n  passiveFailsafe = nil\nend\n\n"
+      script: |-
+        curingTable = {
+        	goldenseal = {"depression", "sandfever", "stupidity", "epilepsy", "dizziness", "dissonance", "shyness", "impatience", "unweavingmind", "fulminated"},
+        	lobelia = {"fratricide", "recklessness", "vertigo", "spiritburn", "tenderskin", "loneliness", "claustrophobia", "masochism", "agoraphobia", "hypochondria"},
+        	bellwort = {"timeloop", "justice", "lovers", "peace", "pacified", "generosity", "indifference","diminished"},
+        	kelp = {"parasite", "weariness",  "asthma", "healthleech", "clumsiness", "sensitivity"},
+        	ash = {"confusion", "hypersomnia", "hallucinations", "paranoia", "dementia","crescendo",},
+        	ginseng = {"flushings", "lethargy", "haemophilia", "addiction", "nausea", "scytherus", "darkshade", "unweavingbody"},
+        }
       directory: levi_ataxia/levi/ataxia/curing
   - name: Basher
     packageName: Basher Old
@@ -555,8 +555,6 @@ groups:
     directory: levi_ataxia/levi/levi_scripts/gear_system
   - name: Inventory
     directory: levi_ataxia/levi/levi_scripts/inventory
-  - name: slc
-    directory: levi_ataxia/levi/levi_scripts/slc
   - name: ZulahGUI - Saonji Edit
     packageName: ZulahGUI - Saonji Edit
     directory: levi_ataxia/levi/levi_scripts/zulahgui_-_saonji_edit
@@ -600,8 +598,6 @@ groups:
         directory: levi_ataxia/levi/levi_scripts/wildwalker
   - name: Leviticus
     children:
-    - name: BARD
-      directory: levi_ataxia/levi/levi_scripts/bard
     - name: Locate Relay
       directory: levi_ataxia/levi/levi_scripts/locate_relay
     - name: Defence
@@ -629,8 +625,6 @@ groups:
 
         '
       children:
-      - name: ATTACK LIMB
-        directory: levi_ataxia/levi/levi_scripts/attack_limb
       - name: RAGEBLADE
         directory: levi_ataxia/levi/levi_scripts/rageblade
     - name: AzzysEnemyManagement
@@ -673,8 +667,6 @@ groups:
       children:
       - name: DWC
         directory: levi_ataxia/levi/levi_scripts/dwc
-      - name: DWB
-        directory: levi_ataxia/levi/levi_scripts/dwb
     - name: Shikudo Script - Levi
       packageName: Shikudo Script
       children:
@@ -705,7 +697,7 @@ groups:
       - name: Limb
         directory: levi_ataxia/levi/levi_scripts/limb
   script: "ataxia = ataxia or {}\nataxiaTables = ataxiaTables or {}\nataxiaTemp = ataxiaTemp or {}\nataxiaTemp.addedHerbID\
-    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.590\"\t\t\t\t\t\t--last was 4.3\n\
+    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.591\"\t\t\t\t\t\t--last was 4.3\n\
     muteList = muteList or {}\n\nataxiaTables.limbData = ataxiaTables.limbData or {}\nataxiaTables.limbTimers = ataxiaTables.limbTimers or {}\nataxiaTables.fractureTimers = ataxiaTables.fractureTimers\
     \ or {}\n\nataxia.defences = ataxia.defences or {}\nataxia.afflictions = ataxia.afflictions or\
     \ {}\nataxia.vitals = ataxia.vitals or {}\n\nataxia.bals = ataxia.bals or {}\nataxia.bals.get = {\"bal\", \"eq\"}\nataxia.bals.used = ataxia.bals.used or\

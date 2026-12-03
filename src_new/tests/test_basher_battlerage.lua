@@ -613,14 +613,27 @@ describe("Shadow Tempo -- keep the back position while it is doubled", function(
     bardtempo = nil
   end)
 
+  -- The whole package is loaded, not this file alone. From v4.7.562 to v4.7.590 the script after it (002) had a
+  -- function with the same name that returns a number, so the bonus was always "live" and no bard used charm or trill.
+  it("is inert without the boon when the class scripts are loaded too", function()
+    local before = {}
+    for k, v in pairs(_G) do before[k] = v end
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua")
+    bard(false, "front", 60)
+    local round = ataxiaBasher_bardBattlerage(";")
+    for k in pairs(_G) do if before[k] == nil then _G[k] = nil end end
+    for k, v in pairs(before) do _G[k] = v end
+    expect(round).toBe("play charm at two;")
+  end)
+
   -- It reads `bardtempo`, which the tempo triggers have maintained all along. A second
   -- position flag would have meant two sources of truth for one fact.
   it("reads the position feed the tempo triggers already maintain", function()
     mnemShadowTempo = true
     bardtempo = "back"
-    expect(ataxiaBasher_bardBackBonus()).toBeTrue()
+    expect(ataxiaBasher_bardDoubledBack()).toBeTrue()
     bardtempo = "side"
-    expect(ataxiaBasher_bardBackBonus()).toBeFalse()
+    expect(ataxiaBasher_bardDoubledBack()).toBeFalse()
     mnemShadowTempo = false
     bardtempo = nil
   end)

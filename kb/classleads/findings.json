@@ -406,11 +406,11 @@
    "value": "medium",
    "state": "open",
    "claim": "A player says (#174, live): \"Certain classes like blademaster, pariah, alchemist, two-handed, priest, and more suffer from stupidity more than other specs\", because they \"need to send two or three separate commands as part of their offense\". dev (#174, live): \"We'll look at solution 2, solution 1 isn't viable unfortunately\". Solution 2 was to fix single classes (infuses and stances that are prepared as a Psion weave). The exact live changes are not known.",
-   "evidence": "The Serpent table CLASS_LOCK_VENOM picks aconite (stupidity) first for Psion and Alchemist only. Pariah gets voyria, and Blademaster and Priest have no row. In our own curing table stupidity has priority 8 whatever class we play, although our Infernal two-handed round sends up to seven commands (wield, wipe, perceive, focus, invest, attack, assess).",
+   "evidence": "The Serpent table CLASS_LOCK_VENOM picks aconite (stupidity) first for Psion and Alchemist only. Pariah gets voyria, and Blademaster and Priest have no row. In our own curing table stupidity has priority 8 whatever class we play, although our Runewarden two-handed round (rw2h) can send a wield, a focus and an assess beside the attack.",
    "code": [
     "src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1075-1113",
     "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:295",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:160-186"
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua"
    ],
    "action": "Offense: after the first lock venom of the class is up, prefer stupidity against Blademaster, two-handed knights, Pariah and Priest. Use it as a tie-break first, because the table serves the lock. Defence: cut commands that a round does not need (wield and wipe when the weapon is already in hand, assess only when a decision uses it). To learn what #174 changed, read the AB text of the Blademaster infuses and of battlefury again and compare it with kb/raw/abadmin."
   },
@@ -618,15 +618,13 @@
    "value": "medium",
    "state": "open",
    "claim": "A player says (#360, waiting): \"Dragon executes can easily be defeated with shield touches. A single shield will set you back on the tight salve window timings and is a very low cost to do\". A player says (#358, waiting) that the missing room hinder \"leads to leg breaks being a required first step\". There is no developer answer to either yet.",
-   "evidence": "levidragongroup answers a shield with dragoncurse and TAILSMASH, which takes the balance and does no limb damage; and nothing in src_new calls that function. BLAST strips a shield on equilibrium (record 1544), so REND could follow on balance in the same round. dragon.md does not list a shield touch as a counter to devour or to the prone bite.",
+   "evidence": "We have no Dragon PvP offense: the old script answered a shield with dragoncurse and TAILSMASH, which takes the balance and does no limb damage; nothing called it, and v4.7.591 deleted it. BLAST strips a shield on equilibrium (record 1544), so REND could follow on balance in the same round. dragon.md does not list a shield touch as a counter to devour or to the prone bite.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/038_Dragon_Logic.lua:19",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/038_Dragon_Logic.lua:160-161",
     ".claude/classes/dragon.md:604-648",
     "kb/raw/abadmin/dragoncraft_blast_1544.txt",
     "kb/raw/abadmin/dragoncraft_tailsmash_2353.txt"
    ],
-   "action": "Defence now: against a Dragon, touch shield when the first leg breaks, before the second one and before the devour starts; add it to dragon.md, 'Fighting Against This Class'. Offense, when the Dragon PvP path gets an alias: with breath up, strip with 'blast <target>' and rend the prepared leg in the same round. Test that the rend lands after the strip. BLAST costs 4.00 s of equilibrium, so that round has no breathgust."
+   "action": "Defence now: against a Dragon, touch shield when the first leg breaks, before the second one and before the devour starts; add it to dragon.md, 'Fighting Against This Class'. Offense, when somebody writes a Dragon PvP path: with breath up, strip with 'blast <target>' and rend the prepared leg in the same round. Test that the rend lands after the strip. BLAST costs 4.00 s of equilibrium, so that round has no breathgust."
   },
   {
    "key": "general-punish-a-pre-restoration",
@@ -647,12 +645,11 @@
    "value": "medium",
    "state": "open",
    "claim": "dev (#69, maybe): \"We're better served (at this time) by making sure everyone can punish people doing this\" and \"I'll think about what we can do for dragon, as that is likely one of the major problem cases here\". A player says that \"dragon has no ready-made answer to someone being off salve balance\".",
-   "evidence": "Trigger 395 sets tarpreapply only when mprepped_leftleg and mprepped_rightleg are true. The Dragon, Blademaster and DWB scripts write those flags, and only the DWB script acts on tarpreapply. The DWC vivisect, Tekura and Shikudo offenses get no signal. Some old DWC Runewarden scripts use `not tBals.salve` to give anorexia.",
+   "evidence": "No offense gets a signal. Until v4.7.591 trigger 395 had one (`tarpreapply`), which only an old Dual Blunt script read and nothing called. Two old DWC Runewarden scripts use `not tBals.salve` to give anorexia.",
    "code": [
-    "src_new/triggers/levi_ataxia/for_levi/leviticus/395_Applied_Limbs.lua:54-62",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwb/001_Infernal_DWB_Logic_-_Levi.lua:440",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/038_Dragon_Logic.lua:59-68",
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/002_BASIC_2.lua:62"
+    "src_new/triggers/levi_ataxia/for_levi/leviticus/395_Applied_Limbs.lua",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/004_Head_Prep.lua:67",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/005_DWCLogic.lua:59"
    ],
    "action": "Make one shared signal from lb[target].hits: a legs application while neither leg is broken and one leg is one hit from the break is a pre-restoration. Stamp it with getEpoch() for 4 s. It is a belief, not a proof, because of the bluffs in #167. In each limb offense: do not break a leg inside the window; hit what else needs the salve (an arm, the head), or give anorexia, because epidermal is also shut for those 4 s."
   },

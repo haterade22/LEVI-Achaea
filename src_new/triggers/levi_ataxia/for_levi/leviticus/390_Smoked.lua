@@ -44,13 +44,6 @@ if isTargeted(matches[2]) then
 tdeliverance = false
   if passiveFailsafe then restorePassiveCure() end
 
-	-- Flag this batch so quicksilver backtrace doesn't fire incorrectly
-	smokedThisBatchV2 = true
-	tempTimer(0, function() smokedThisBatchV2 = false end)
-
-	-- V2 integration: notify smoke detection for disambiguation
-	if onTargetSmokeV2 then onTargetSmokeV2(matches[2]) end
-
 	-- V3 integration: handle smoke cure (proves asthma absent AND creates branches for smoke-curable affs)
 	-- When the next line names the cure ("X seems suddenly unburdened ..." -> unweavingspirit,
 	-- third-person_removes/005), that trigger puts the branches back and charges the named one alone

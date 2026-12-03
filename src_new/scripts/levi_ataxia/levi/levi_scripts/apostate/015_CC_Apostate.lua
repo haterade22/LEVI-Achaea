@@ -1287,30 +1287,6 @@ end
 -- DAEMON UTILITY FUNCTIONS (used by CC_Apostate and triggers)
 --------------------------------------------------------------------------------
 
-function bloodPact()
-  -- apo and addToCommand came from a package this repo never shipped: no revision defines either.
-  -- Nothing calls bloodPact today. If something does, it stops here instead of throwing.
-  if not (apo and addToCommand) then return end
-  local add = addToCommand
-  if not apo.pentagram() then
-    if bloodTimer then
-      if not dsum then
-        add("summon daegger")
-      end
-      add(
-        "wield daegger shield;demon bloodpact &tar for " ..
-        pentagramEnt ..
-        "/order loyals kill &tar"
-      )
-    end
-  elseif apo.demon() ~= pentagramEnt then
-    if not dsum then
-      add("summon daegger")
-    end
-    add("wield daegger shield;dispel pentagram;summon " .. pentagramEnt)
-  end
-end
-
 function bloodworm()
   if not ataxia or not ataxia.denizensHere then return false end
   for _, name in pairs(ataxia.denizensHere) do

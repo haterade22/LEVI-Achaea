@@ -22,8 +22,6 @@ groups:
   directory: levi_ataxia
   children:
   - name: Utility
-  - name: RAGEPULL
-    isActive: false
   - name: Classes
     children:
     - name: Apostate
@@ -38,36 +36,19 @@ groups:
           \ confusion"
         children:
         - name: Oppression
-        - name: SNB
-          isActive: false
-        - name: 2H
-          isActive: false
-        - name: Dual Blunt
-          isActive: false
       - name: RUNIE
         children:
+        - name: Dual Blunt
         - name: SNB
         - name: 2H
     - name: Mage
     - name: Monk
       children:
-      - name: ALIASES
-        isActive: false
       - name: Shikudo
       - name: Tekura
-      - name: monkcustomcombo
-        isActive: false
       - name: Kaido
       - name: Telepathy
       - name: Telepathy Reporting
-      - name: TEKURA
-        isActive: false
-      - name: SHIKUDO
-        isActive: false
-      - name: TELEPATHY
-        isActive: false
-      - name: KAIDO
-        isActive: false
     - name: Psion
       children:
       - name: Emulation

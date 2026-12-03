@@ -204,7 +204,7 @@ Read the **`kb/afflictions/`** (cure channels, catalog with our SSC priorities, 
 | **Blademaster** | `blademaster` | `bmd`/`bmdq`/`bmbs` → `blademaster.run()` | `blademaster/005_CC_BM_Ice.lua` |
 | **Apostate** | `apostate` | `zz`/`xx`/`vv`/`sr` → `apostate.dispatch()` (`ll` and `corr` are no aliases: checked 2026-12-03 against the active ones) | `apostate/015_CC_Apostate.lua` |
 | **Psion** | `psion` | `zz` → `psion.dispatch()` | `psion/001_Levi_Psion_Logic.lua` |
-| **Shikudo Dispatch** | `shikudo` | `sk`, and `zz`/`xx`/`vv` with no Tekura stance → `shikudo.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua` by design; 008 replaces it in the client (OPEN, "008 RUNS" in `.claude/classes/monk.md`) |
+| **Shikudo Dispatch** | `shikudo` | `sk`, and `zz`/`xx`/`vv` with no Tekura stance → `shikudo.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua` (the old 008 ran in its place until v4.7.591) |
 | **Shikudo Lock** | `shikudoLock` | `sr` → `shikudoLock.dispatch()` (`shikudolock()` only wraps it) | `shikudo/007_CC_Shikudo_Lock.lua` |
 | **DWB Runie** | `dwbRunie` | `dwbRunie.dispatch()` | `dwb_runie/001_DWB_Runie_Logic.lua` |
 | **Magi** | `magi.offense` | `zz`/`xx`/`vv`/`cc`/`sr`/`mm` | `mage/004_Magi_Offense.lua` |
@@ -832,7 +832,7 @@ defined by a group's inline script, so the whole family throws whenever that gro
 finds *calls* to globals defined by inactive *scripts*, not *indexes* of tables defined in group
 scripts.
 
-## A switched-off script still runs (v4.7.590)
+## A switched-off script still runs (v4.7.590, gate v4.7.591)
 
 **Mudlet reads `isActive` of a script only for the TOP item of a package.** Below it, `isActive: 'no'` stops the script's event
 handlers (`TScript::callEventHandler`) and not its code: `TScript::compileAll` runs each child, at the install and at each
@@ -840,11 +840,28 @@ start of Mudlet. Read in the source (`TScript.cpp` of 4.20.1 and 5.1.1, `ScriptU
 client (2026-12-03: `debug.getinfo(levishikudodispatch, "S").source` is `Script: CC_Shikudo_Offense_ALL`). Until then this
 repository said "a disabled script ships, it just never runs". (An alias, a trigger, a timer or a key that is off does not run.)
 
-- **The later definition wins, switched off or not.** `shikudo/008_CC_Shikudo_Offense_ALL` is off and loads after 006 and 007,
-  and it replaces 28 of their functions in the live client. OPEN: `.claude/classes/monk.md`, "008 RUNS".
-- **To retire a script, delete it** (git keeps it), or make sure that it defines no name that live code has. A function of a dead
-  script that is there also makes a guard true: `if NAME then NAME() end` calls it.
+- **The later definition wins, switched off or not.** `shikudo/008_CC_Shikudo_Offense_ALL` was off, loaded after 006 and 007, and
+  replaced 28 of their functions. So the Shikudo dispatch of 006, rebuilt and tested in v4.7.420, never ran in a fight.
+  The tests load 006 without 008, so they were green.
+- **To retire a script, delete it** (git keeps it; the maintainer's rule of 2026-12-03). `tools/check_load.py` fails on a
+  switched-off script. A function of a dead script also makes a guard true: `if NAME then NAME() end` calls it. The same holds for
+  an alias whose engine is gone: delete it, do not guard it.
 - **To see which script a function comes from:** `debug.getinfo(NAME, "S").source` through the Mudlet MCP.
+
+## One function, one script (v4.7.591)
+
+**A second definition of a global function replaces the first, in silence, and both scripts are switched on.** The whole package
+shares one Lua state, so it is the load order that chooses. After the Shikudo case we looked for every other one (the gate is
+`tools/check_load.py`). Two of them were live faults, and a test of either file alone was green:
+
+- **`ataxiaBasher_bardBackBonus`.** basher/001 used it as "is the doubled back bonus on?" (true or false). v4.7.562 wrote a new
+  function with that name in basher/002, which gives the SIZE of the bonus. A number is true in Lua, so the bard never used charm
+  or trill again.
+- **The charge count of the Legend Deck.** The old table script loaded last, so its reset replaced the reset of the deck manager and
+  wrote a fixed list of counts at each login.
+
+Before you name a global function, `git grep` the name. The gate names the script that loses and the function. A test that loads
+one file cannot see this: load both, in the order of the package.
 
 ## Nine scripts stopped at load, and no one saw it (v4.7.590)
 
@@ -1118,7 +1135,7 @@ deferral elsewhere in the system.
    calling `shikudo_findCombo` on every queued monk combo, defined only by the switched-off
    `shikudo/008`, so `queue_Scan` threw and skipped its own later work for monks (the call is
    removed in v4.7.419).
-   1c. ACTIVE code calling a global that NO file defines (2026-11-08). Checks 1 and 1b need an
+   1c. ACTIVE code calling, or since v4.7.591 INDEXING, a global that NO file defines (2026-11-08). Checks 1 and 1b need an
    inactive definer, so this passed everything; its first run listed 41 names at 59 call sites.
 2. a trigger INDEXING a table built by a group script that may be off (v4.7.264)
 3. a namespace FIELD called but never assigned anywhere (v4.7.281)
@@ -1131,8 +1148,9 @@ deferral elsewhere in the system.
 dead call sites, including every echoing branch of `bash shinprobe` and all nine in `ataxiabars`.
 `tools/check_orphans.py` covers shapes 1, 1b, 1c, 3 and 4 (checks 1, 1b, 1c, 2 and 2b), and all five
 fail CI. 1b, 2b and 1c were built report-only and made strict (`STRICT_SCRIPT_CALLERS`,
-`STRICT_INACTIVE_FIELDS`, `STRICT_UNDEFINED_GLOBALS`) once their reports were clean. 1c lists what sits
-in a switched-off group folder in `NEVER_RUN`, by file and name. 1b reads a script as long code: it strips comments, reads
+`STRICT_INACTIVE_FIELDS`, `STRICT_UNDEFINED_GLOBALS`) once their reports were clean. 1c had a list
+(`NEVER_RUN`) of calls in switched-off group folders; v4.7.591 deleted those aliases and the list. The index half found about
+twenty places that used the tables of other curing systems (`svo`, `wsys`, `ak`, `affstrack`); most of them threw when they ran. 1b reads a script as long code: it strips comments, reads
 `obj.NAME(` as a field call, skips names the file binds itself, and accepts a guard on the line or
 the two above. A field check sees only the namespaces listed in `NAMESPACES`, so a new namespace
 must be added there before its calls are checked.

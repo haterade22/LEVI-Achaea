@@ -58,14 +58,13 @@ Each per-class combat system directory is fully independent and uses its own nam
 |-----------|-----------|----------------------|
 | `levi_scripts/dwc/` | `infernalDWC`, `infernalDWC2L` | Yes |
 | `levi_scripts/blademaster/` | `blademaster` | Yes |
-| `levi_scripts/shikudo/` | `shikudo` (006), `shikudoLock` (007), `shikudoLedger` (010); 008 and 009 are switched off | Yes |
+| `levi_scripts/shikudo/` | `shikudo` (006), `shikudoLock` (007), `shikudoLedger` (010) | Yes |
 | `levi_scripts/shaman/` | `shamanOffense` | Yes |
 | `levi_scripts/apostate/` | `apostate` | Yes |
 | `levi_scripts/serpent/` | `serp_*` globals | Yes |
 | `levi_scripts/dwb_runie/` | `dwbRunie` | Yes |
 | `levi_scripts/snipe/` | `snipe` | Yes |
 | `levi_scripts/bard/` | bard tables | Yes |
-| `levi_scripts/earth_lord/` | earth lord tables | Yes |
 | `levi_scripts/tekura/` | tekura tables | Yes |
 | `levi_scripts/depthswalker/` | depthswalker tables | Yes |
 | `levi_scripts/psion/` | psion tables | Yes |

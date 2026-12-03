@@ -235,10 +235,8 @@ multiply the number by a reference size.
 | Threshold | Code | Kind | Where the number came from | Our artefacts that can move it |
 |---|---|---|---|---|
 | Magi DESTROY: conflagrated and health under 35% | `mage/004_Magi_Offense.lua`:71, :363 | game execute: a conflagration and 40% health or less (WIKI); 35 leaves a margin for an old ASSESS | the wiki | none |
-| Mizik DESTROY: an ashbeast and health 40% or less | `mage/004_Mizik_Bullshit.lua`:37 | game execute, at the wiki's 40% | the wiki | none |
 | Magi STORMHAMMER: health 25% or less (solo) | `mage/004_Magi_Offense.lua`:72, :400 | damage finisher (lightning) | commit 31595ff4 (2026-03-10), no log | Collar of Agatheis, Stygian pendant |
 | Magi STORMHAMMER: health 50% or less (group) | `mage/004_Magi_Offense.lua`:745 | damage finisher; allies hit too | Tabethys's group log (ANOTHER PLAYER, 2026-10-19): a stormhammer at 51%, then the kill (`.claude/classes/magi.md`, "In play") | the same two; the allies' damage counts for more than ours |
-| Mizik STORMHAMMER: health 25% or less | `mage/004_Mizik_Bullshit.lua`:32 | damage finisher | commit 678c1af0 (2025-12-27), no log | Collar of Agatheis, Stygian pendant |
 | Apostate CATHARSIS: mana under 50% | `apostate/015_CC_Apostate.lua`:111, :536 | game execute (mana) | `.claude/classes/apostate.md` | none |
 | Apostate CORRUPT: the estimate reaches the assessed health | `apostate/015_CC_Apostate.lua`:161-184, :541 | damage estimate: 7 per physical, 8 per mental and 9 per smoke affliction, each times its V3 probability | no source found | not known: no doc says what CORRUPT's damage scales with |
 | Infernal DWC damage kill: QUASH + ARC at health 40% or less | `dwc/001_Infernal_DWC_Vivisect.lua`:167, :259, :892; `dwc/002_Infernal_DWC_Vivisect_2L.lua`:165, :245, :851 | damage finisher | commit b1bfd12e (2026-01-20), no log | Stygian pendant; the Logosian Gauntlets if ARC scales with strength (not confirmed) |

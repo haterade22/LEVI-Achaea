@@ -178,7 +178,7 @@ local function world(opts)
   gmcp.Char.Status.class = "Magi"
   gmcp.Char.Vitals.bal, gmcp.Char.Vitals.eq = "1", "1"
   gmcp.Char.Defences = {}
-  ataxiaBasher = { enabled = true, manual = true, inMnemosyne = true, ownDenizens = { "ashbeast" },
+  ataxiaBasher = { enabled = true, manual = true, inMnemosyne = true, mnemLdeck = { enabled = true }, ownDenizens = { "ashbeast" },
                    fleeThresholdPct = 25, shieldThresholdPct = 40, shielded = false }
   ataxia.afflictions, ataxia.defences = {}, {}
   ataxia.vitals.mp, ataxia.vitals.maxmp = 10000, 10000

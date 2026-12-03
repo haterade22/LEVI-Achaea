@@ -50,8 +50,6 @@ if isTargeted(matches[2]) then
 	if haveAff("curseward") then erAff("curseward") end
 	if ataxiaTemp.curse ~= "breach" and not ataxiaTemp.swiftcurse and not tzantzacurse and tAffs.haemophilia then
 		send("Discern "..target)
-	elseif beepBoop and beepBoop.enabled then
-    send("Discern "..target)
 	end
 	targetIshere = true
 	tAffs.bleed = tAffs.bleed or 0

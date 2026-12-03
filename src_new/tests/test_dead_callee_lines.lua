@@ -10,18 +10,13 @@
 --   557 powderise        earth_powderiseHit (3c312975), before `targetIshere = true`.
 --   snb slice x5         swordneed/shieldneed (3c312975) in a dead block that set paraslick.
 --   attacks/009          priest_selftLimbHit: a typo for priest_selfLimbHit.
---   twohand/005, 007     slc.* while only the switched-off slc/002 creates `slc`. These two do not
---                        ship: a same-named folder sits beside each leaf, and Muddler's merge keeps
---                        the folder. The guard is checked against the source only.
 --   aliases              cat (expandALias), bec (tar), top (goto), mu (osend), colours
 --                        (showColours, which Mudlet 5.1.1 does not have: showColors).
 -- And the room-items handler: `waterguards` for `waterGuards`, so the salute/grab dedupe never
 -- saw a guard it had already handled.
 --
--- The last block covers tools/check_orphans.py check 1c's list (2026-11-08): the aliases whose
--- engine is gone (guarded), `viv` (re-pointed at apostate_vivisect), trigger 123 QUAKED, the prompt
--- echo, and bloodPact. Nothing here can be restored: each deleted function read the deleted tLimbs
--- table, and the others were never in this repo (a foreign package's: AK, Svof).
+-- The last blocks cover tools/check_orphans.py check 1c: `viv` (re-pointed at apostate_vivisect), trigger 123
+-- QUAKED, the prompt echo, and commands that used the tables of another system.
 --
 -- The REAL trigger and alias bodies run here. Every global they create or change is restored at
 -- the end (one shared Lua state for all test files).
@@ -287,27 +282,24 @@ describe("attacks/009 priest smite: priest_selftLimbHit typo", function()
   end)
 end)
 
-describe("twohand overhand/underhand: slc exists only in the switched-off slc/002", function()
-  it("an overhand hammer blow records the weapon and the head", function()
+describe("what the old tracker and the old Blademaster script did (both deleted in v4.7.591)", function()
+  it("kena on our own scimitar records impatience", function()
     world()
-    slc, slc_last_limb = nil, nil
-    -- kb/raw/logs/2026-11-01_claes_runewarden-vs-runewarden_loss_CxxKSMq.txt:225
-    multimatches = { { "Blonk brings an eponymously emblazoned wooden hammer down upon you with a brutal overhand blow.",
-      "Blonk", "an eponymously emblazoned wooden hammer" } }
-    body(LEVI .. "twohand/007_Overhand.lua")()
-    expect(slc.overhand_weapon).toBe("hammer")
-    expect(slc_last_limb).toBe("head")
+    ataxia = { settings = { raid = { enabled = false } } }
+    -- Modelled on the pattern of the trigger: no filed log has this line.
+    matches = { "The kena rune upon Malice, a vicious multi-tonal scimitar shatters the fragile mind of Agathon.", "Agathon" }
+    body(LEVI .. "highlighting/023_Impatience.lua")()
+    expect(added[1]).toBe("impatience")
+    added, matches[2] = {}, "Somebody"
+    body(LEVI .. "highlighting/023_Impatience.lua")()
+    expect(#added).toBe(0)
   end)
 
-  it("an underhand blow records the weapon and the limb", function()
+  it("before the first parry of a fight no limb counts as parried", function()
     world()
-    slc, slc_last_limb = nil, nil
-    -- kb/raw/logs/2026-11-01_claes_runewarden-vs-runewarden_loss_CxxKSMq.txt:560-561 (wrapped there)
-    multimatches = { { "Blonk explodes upward from a low crouch, driving an eponymously emblazoned wooden hammer toward your torso.",
-      "Blonk", "an eponymously emblazoned wooden hammer", "torso" } }
-    body(LEVI .. "twohand/005_Underhand.lua")()
-    expect(slc.underhand_weapon).toBe("hammer")
-    expect(slc_last_limb).toBe("torso")
+    tparrying = nil
+    dofile(ROOT .. "scripts/levi_ataxia/levi/levi_scripts/global_script/001_Global.lua")
+    expect(tparrying).toBe("none")
   end)
 end)
 
@@ -397,158 +389,73 @@ describe("room items: the guard dedupe reads waterGuards (waterguards typo)", fu
   end)
 end)
 
--- Files whose only statement is one call to the global, guarded because it is gone. Run with the
--- global missing they must not throw; with a stand-in present (another package, or a restored
--- engine) they must still call it.
-describe("aliases whose engine is gone: the guard, both ways (check 1c)", function()
-  local SINGLE = {
-    { "earth_lord/006_HEAD_PATH.lua", "headpath" },
-    { "earth_lord/014_RIGHT_SIDE.lua", "rightside" },
-    { "earth_lord/015_LEFT_SIDE.lua", "leftside" },
-    { "114_SOFTLOCK_BASIC.lua", "infernalpriosbasic" },
-    { "115_RIGHT_ARM.lua", "infernalpriosprep" },
-    { "116_RIGHT_LEG.lua", "infernalpriosprep" },
-    { "117_LEFT_LEG.lua", "infernalpriosprep" },
-    { "119_TORSO.lua", "infernalpriosprep" },
-    { "122_DAMAGE.lua", "infernalpriosdamage" },
-    { "125_IMPALE.lua", "infernalpriosimpale" },
-    { "128_TRAMPLE.lua", "infernalpriostrample" },
-    { "129_RAGEBLADE.lua", "infernalpriosblackout" },
-    { "131_DARKSHADE.lua", "infernalpriosdarkshade" },
-    { "029_INITIATE.lua", "svo_init_system" },
-  }
-
-  local function run(file, name, standIn)
+describe("130 SHIELD CRUSHED", function()
+  local function crush(vitals)
     world()
-    _G[name] = standIn
-    local ran, e = pcall(body(ALIAS .. file))
-    _G[name] = nil
-    if not ran then error(file .. ": " .. tostring(e)) end
+    local gagged, echoed = 0, {}
+    deleteFull = function() gagged = gagged + 1 end
+    cecho = function(s) echoed[#echoed + 1] = s end
+    gmcp = { Char = { Vitals = vitals } }
+    body(LEVI .. "130_SHIELD_CRUSHED.lua")()
+    expect(gagged).toBe(1)
+    expect(#echoed).toBe(1)
+    return echoed[1]
   end
 
-  it("does nothing, and throws nothing, with the global missing", function()
-    for _, row in ipairs(SINGLE) do run(row[1], row[2], nil) end
-  end)
-
-  it("still calls it when something defines it", function()
-    for _, row in ipairs(SINGLE) do
-      local calls = 0
-      run(row[1], row[2], function() calls = calls + 1 end)
-      expect(calls).toBe(1)
-    end
-  end)
-
-  it("ila and ihe still set the limb and run the parry warning, with both engines gone", function()
-    for _, file in ipairs({ "113_LEFT_ARM.lua", "120_HEAD.lua" }) do
-      world()
-      infernalpriosprep, infernalpriosbasic = nil, nil
-      local limb = file == "113_LEFT_ARM.lua" and "left arm" or "torso"
-      local warned
-      ataxia_boxEcho = function(s) warned = s end
-      tAffs.nausea = nil
-      ataxiaTemp.parriedLimb = limb
-      targetlimb = nil
-      body(ALIAS .. file)()
-      expect(targetlimb).toBe(file == "113_LEFT_ARM.lua" and "left arm" or "head")
-      expect(warned).toBe("THEY ARE PARRYING THAT LIMB --- YOU IDIOT")
-    end
-  end)
-
-  it("ila and ihe throw nothing in any of their three branches with both engines gone", function()
-    for _, file in ipairs({ "113_LEFT_ARM.lua", "120_HEAD.lua" }) do
-      local parried = file == "113_LEFT_ARM.lua" and "left arm" or "torso"
-      for _, state in ipairs({ { nausea = true }, { parriedLimb = parried }, {} }) do
-        world()
-        infernalpriosprep, infernalpriosbasic = nil, nil
-        ataxia_boxEcho = function() end
-        tAffs.nausea = state.nausea
-        ataxiaTemp.parriedLimb = state.parriedLimb
-        local ran, e = pcall(body(ALIAS .. file))
-        if not ran then error(file .. ": " .. tostring(e)) end
-      end
-    end
-  end)
-
-  it("ila still reaches a defined prep engine", function()
-    world()
-    local prep = 0
-    infernalpriosprep = function() prep = prep + 1 end
-    infernalpriosbasic = nil
-    body(ALIAS .. "113_LEFT_ARM.lua")()
-    expect(prep).toBe(1)
-    infernalpriosprep = nil
-  end)
-
-  it("kel as an Infernal does not throw with infernalpriosweariness gone", function()
-    world()
-    infernalpriosweariness = nil
-    gmcp = { Char = { Status = { class = "Infernal" } } }
-    ataxiaNDB_getClass = function() return "Magi" end
-    local ran, e = pcall(body(ALIAS .. "apostate/008_KELP_STACK.lua"))
-    if not ran then error(e) end
-  end)
-
-  it("aoff throws on neither line with noDisplay and ak missing, and uses them when present", function()
-    world()
-    noDisplay, ak = nil, nil
-    body(ALIAS .. "012_DISPLAY_OFF.lua")()
-    expect(ak).toBeNil()
-
-    local calls = 0
-    noDisplay = function() calls = calls + 1 end
-    ak = {}
-    body(ALIAS .. "012_DISPLAY_OFF.lua")()
-    expect(calls).toBe(1)
-    expect(ak.nodisplay).toBeTrue()
-    noDisplay, ak = nil, nil
+  it("gags the line and says the shape, also with no charstats in GMCP", function()
+    expect(crush({ charstats = { "Bleed: 0", "Rage: 0", "Shape: Crag" } }):find("Shape: Crag", 1, true) ~= nil).toBeTrue()
+    crush({})
   end)
 end)
 
-describe("130 and 018: `ak` is another system's table, and nothing here creates it", function()
-  local gagged, echoed
-  local function lines()
+describe("commands that used the tables of another system (svo, wsys, antonius, ndb) until v4.7.591", function()
+  local function earth()
     world()
-    gagged, echoed = 0, {}
-    deleteFull = function() gagged = gagged + 1 end
-    cecho = function(s) echoed[#echoed + 1] = s end
-    matches = { "the line", "Agathon" }
-    ak = nil
+    ataxia = { settings = { paused = false } }
+    deleteFull = function() end
   end
 
-  it("130 still gags and echoes the crush with ak missing", function()
-    lines()
-    gmcp = { Char = { Vitals = { charstats = { "Bleed: 0", "Rage: 0", "Shape: Crag" } } } }
-    body(LEVI .. "130_SHIELD_CRUSHED.lua")()
-    expect(gagged).toBe(1)
-    expect(#echoed).toBe(1)
-    expect(echoed[1]:find("Shape: Crag", 1, true) ~= nil).toBeTrue()
+  it("juggernaut: the alias sends it, the game's lines pause and unpause", function()
+    earth()
+    matches = { "j north", "north" }
+    body(ALIAS .. "earth_lord/003_JUGGERNAUT.lua")()
+    expect(mock.was_sent("terran juggernaut Agathon north")).toBeTrue()
+    body(LEVI .. "117_JUGGERNAUT_BEGIN.lua")()
+    expect(ataxia.settings.paused).toBeTrue()
+    body(LEVI .. "118_JUGGERNAUT_COMPLETE.lua")()
+    expect(ataxia.settings.paused).toBeFalse()
+    ataxia.settings.paused = true
+    body(LEVI .. "119_JUGGERNAUT_FAIL.lua")()
+    expect(ataxia.settings.paused).toBeFalse()
   end)
 
-  it("130 still echoes with no charstats in GMCP", function()
-    lines()
-    gmcp = { Char = { Vitals = {} } }
-    body(LEVI .. "130_SHIELD_CRUSHED.lua")()
-    expect(#echoed).toBe(1)
+  it("avalanche: the quake goes first when they stand and the shape is full", function()
+    earth()
+    shape = 4
+    body(ALIAS .. "earth_lord/008_AVALANCHE.lua")()
+    expect(mock.sent_commands[1]).toBe("queue addclear free manifest quake")
+    earth()
+    tAffs.prone = true
+    body(ALIAS .. "earth_lord/008_AVALANCHE.lua")()
+    expect(mock.sent_commands[1]).toBe("queue addclear free manifest avalanche Agathon")
   end)
 
-  it("130 writes the flag when that system is loaded", function()
-    lines()
-    gmcp = { Char = { Vitals = { charstats = {} } } }
-    ak = { defs = { shield = true } }
-    body(LEVI .. "130_SHIELD_CRUSHED.lua")()
-    expect(ak.defs.shield).toBe(false)
-    ak = nil
+  it("pmud and pbl are queued", function()
+    world()
+    body(ALIAS .. "psionics/003_Muddle_(mental_hinder).lua")()
+    body(ALIAS .. "psionics/004_Psi_Blast_(Need_three_mentals_and_unwoven_mind).lua")()
+    expect(mock.sent_commands[1]).toBe("queue addclear freestand psi muddle Agathon")
+    expect(mock.sent_commands[2]).toBe("queue addclear freestand psi blast Agathon")
   end)
 
-  it("018 does not throw with ak missing, and calls scoreup when it exists", function()
-    lines()
-    body(LEVI .. "018_RAGEBLADE_GAG.lua")()
-    expect(gagged).toBe(1)
-    local scored = 0
-    ak = { prompt = { scoreup = function() scored = scored + 1 end } }
-    body(LEVI .. "018_RAGEBLADE_GAG.lua")()
-    expect(scored).toBe(1)
-    ak = nil
+  it("cenemy takes the citizens from our own player database", function()
+    world()
+    ataxiaNDB_getCitizenship = function(n) return n == "Agathon" and "Hashan" or "Unknown" end
+    dembaddies = { enemies = {} }
+    dofile(ROOT .. "scripts/levi_ataxia/levi/levi_scripts/enemy_management/002_add_dem_baddies.lua")
+    EnemyCity("Agathon", "Hashan")
+    EnemyCity("Somebody", "Hashan")
+    expect(table.concat(dembaddies.enemies, ",")).toBe("Agathon")
   end)
 end)
 
@@ -632,57 +539,6 @@ describe("ataxia_promptEcho: limbCounter_promptAddon is defined nowhere", functi
     ataxia_promptEcho()
     expect(calls).toBe(1)
     limbCounter_promptAddon = nil
-  end)
-end)
-
-describe("bloodPact: apo and addToCommand were never in this repo", function()
-  local function load()
-    world()
-    apo, addToCommand, apostate = nil, nil, nil
-    bloodTimer, dsum, pentagramEnt = nil, nil, "baalzadeen"
-    dofile(ROOT .. "scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua")
-  end
-
-  it("returns, without throwing, when neither exists", function()
-    load()
-    expect(bloodPact()).toBeNil()
-  end)
-
-  it("with a package providing both it still builds the commands", function()
-    load()
-    local cmds = {}
-    addToCommand = function(c) cmds[#cmds + 1] = c end
-    apo = { pentagram = function() return false end, demon = function() return "daegger" end }
-    bloodTimer = true
-    bloodPact()
-    expect(#cmds).toBe(2)
-    expect(cmds[1]).toBe("summon daegger")
-    expect(cmds[2]).toBe("wield daegger shield;demon bloodpact &tar for baalzadeen/order loyals kill &tar")
-  end)
-
-  it("with the pentagram up and the wrong demon it swaps to the pentagram's demon", function()
-    load()
-    local cmds = {}
-    addToCommand = function(c) cmds[#cmds + 1] = c end
-    apo = { pentagram = function() return true end, demon = function() return "fiend" end }
-    dsum = true
-    bloodPact()
-    expect(#cmds).toBe(1)
-    expect(cmds[1]).toBe("wield daegger shield;dispel pentagram;summon baalzadeen")
-  end)
-end)
-
-describe("bardvenomprioslimb: bardlimbattack was deleted, and nothing calls this", function()
-  it("runs to the end with bardlimbattack gone", function()
-    world()
-    bardlimbattack = nil
-    getLockingAffliction = function() return "none" end
-    checkAffList = function() return false end
-    tBals = {}
-    dofile(ROOT .. "scripts/levi_ataxia/levi/levi_scripts/037_TEST_LIMB_PRIOS.lua")
-    local ran, e = pcall(bardvenomprioslimb)
-    if not ran then error(e) end
-    expect(type(bardvenom)).toBe("table")
   end)
 end)
 

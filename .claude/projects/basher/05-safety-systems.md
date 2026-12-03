@@ -657,7 +657,9 @@ paralysis, aeon, peace, transfixation, webbed, impaled, constricted, deepsleep, 
 
 ### Maran Barrier (Legend Deck)
 - Threshold: `ataxia.maranThreshold` (default 25% HP)
-- Requires: Maran card charge available
+- Asks for NO charge count (v4.7.591). It read a table that an old script filled with a fixed number at each login, so the test always
+  passed. The live count of the deck manager is not safe here: it stood at 0 and nothing raises it when a charge comes back.
+  So an empty card costs one refused command per 65 s, under 25% health
 - Command: `ldeck draw maran`
 - Cooldown: 65 seconds (the barrier lasts 60)
 - **Stands down in Mnemosyne** (v4.7.165, `basher/001_Bashing_Functions.lua:1175-1180`): when

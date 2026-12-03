@@ -281,7 +281,7 @@ The dispatchers (the entry of each class's offence):
 | Psion | `psion.dispatch()` | `psion/001_Levi_Psion_Logic.lua:394` |
 | Serpent | `serp_ekanelia_offense(groupPress)` | `serpent/002_Serpent_Offense.lua:2809` |
 | Shaman | `shamanOffense.dispatch()` | `shaman/028_Shaman_Offense.lua:1083` |
-| Monk Shikudo | `shikudo.dispatch()`, `shikudo.dispatchMind()`, `shikudoLock.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua:1616` (the copy at `008_CC_Shikudo_Offense_ALL.lua:848` is in a script marked `isActive: 'no'`, `:12`), `011_Shikudo_Telepathy.lua:338`, `007_CC_Shikudo_Lock.lua:596` |
+| Monk Shikudo | `shikudo.dispatch()`, `shikudo.dispatchMind()`, `shikudoLock.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua:1616`, `011_Shikudo_Telepathy.lua:338`, `007_CC_Shikudo_Lock.lua:596` |
 | Monk Tekura | `tekura.dispatch.run()`, `tekura6.dispatch.run()` | `tekura/001_Tekura_Offense.lua:528`, `tekura/002_Tekura_6Limb_Offense.lua:682` |
 
 Not covered: rounds that start from a prompt or a timer rather than a press (`blademaster.retryTick` is named in a

@@ -176,7 +176,7 @@ Right arm → Left arm → Right leg → Left leg
 ## Shikudo Dispatch
 
 **Namespace:** `shikudo`
-**File:** `shikudo/008_CC_Shikudo_Offense_ALL.lua` (unified)
+**File:** `shikudo/006_CC_Shikudo_Dispatch.lua` (rules and numbers in full: `.claude/classes/monk.md`)
 **Kill Route:** Prep legs + head → Gaital → Sweep + break → Needle (windpipe) → Dispatch
 
 ### Phase Progression

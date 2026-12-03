@@ -14,7 +14,7 @@ packageName: ''
 ]]--
 
 -- this should be in login
-tparrying = tparrying or "head"
+tparrying = tparrying or "none" -- no parry seen yet; CC_BM_Ice skips the limb named here
 ltarget = ltarget or "torso"
 envenom1 = envenom1 or nil
 taffenvenom1 = taffenvenom1 or nil

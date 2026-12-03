@@ -5,7 +5,6 @@ sources:
   - kb/raw/players/strike-feet-2026-11-04.txt
   - kb/raw/wiki/Striking.wiki
 code:
-  - src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/001_Logic.lua
   - src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/005_CC_BM_Ice.lua
   - src_new/triggers/levi_ataxia/for_levi/leviticus/264_Not_Mounted.lua
   - src_new/triggers/levi_ataxia/for_levi/leviticus/265_Mounted.lua
@@ -28,7 +27,7 @@ target does not go prone on that strike, so it still takes a second KNEES to put
 - **Confidence:** the removal is the user's report (`kb/raw/players/strike-feet-2026-11-04.txt`), with no AB capture or game post on file.
 - **Code:**
   - `blademaster/005_CC_BM_Ice.lua` (live): sends `knees` for the dismount (:881, :1442) and does not send `feet`. It needed no change.
-  - `blademaster/001_Logic.lua` (switched off): the three `tstrike = "feet"` sites became `knees`. Its readers `002_Attack` and `003_BrokenStar` are also switched off, so nothing changes in play.
+  - The old `blademaster/001` to `003` had three `tstrike = "feet"` sites; v4.7.591 deleted those scripts.
 - **Notes:**
   - The game change may be older than the report. The wiki capture of 2026-10-10 already has this Knees text and lists no Feet.
   - The legacy code picked `feet` only with `tmounted == true`, so the dismount as Feet's job is INFERRED from that code.

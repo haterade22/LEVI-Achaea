@@ -157,11 +157,12 @@ draw confirmation rather than from the bind itself (lazily expired in 4s by
 
 ### Card Tracking
 
-Located in `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/001_Legend_Deck_Table.lua`:
-
 ```lua
-ataxiaTables.ldeckcardscount.Maran  -- Check remaining charges
+ldm.getCharges("Maran")  -- the last known charges (from LDECK LIST and the draw lines)
 ```
+
+The old table `ataxiaTables.ldeckcardscount` and its script are gone since v4.7.591. That script loaded after the deck manager and
+replaced its reset, so each login wrote a fixed list of counts over the counts of the player.
 
 ---
 
@@ -431,12 +432,10 @@ ldm.drawQueued("Maran", "target", "eqbal") -- queue add eqbal ldeck draw maran t
 ### Card Tracking
 
 Located in `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/`:
-- `001_Legend_Deck_Init.lua` - Namespace, backward compat proxy, deck init
+- `001_Legend_Deck_Init.lua` - Namespace, deck init
 - `002_Legend_Deck_DB.lua` - Complete card database (80+ cards)
 - `003_Legend_Deck_Functions.lua` - Display, parsing, query API, combat display
 - `004_Legend_Deck_Save_Load.lua` - Persistence
-
-Backward compatibility: `ataxiaTables.ldeckcardscount.Maran` still works — it's a metatable proxy that reads/writes through `ldm.deck["Maran"].charges`.
 
 ---
 
@@ -514,6 +513,6 @@ ldeck draw yozhik <escape_dir>
 
 - [x] `ldm.hasCharges("maran")` available for custom keybinds
 - [x] `ldc` alias shows combat cards with charges at a glance
-- [x] Backward compat: basher Maran emergency still works via `ataxiaTables.ldeckcardscount.Maran`
+- [x] The basher's Maran emergency draws without a charge test (`.claude/projects/basher/05-safety-systems.md`)
 - [ ] Future: pre-fight macro alias chains (e.g., `lpaz` + `lhai` + `ek`)
 - [ ] Future: situational auto-draw in defense scripts (e.g., Maran below HP threshold — already in basher)
