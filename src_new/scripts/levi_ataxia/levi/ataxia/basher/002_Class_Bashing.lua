@@ -3227,11 +3227,15 @@ end
 -- The round is rebuilt many times a second, so tries are counted in time: SUMMON_TRY_S of rounds in a
 -- row with no summon line (no treaty, or a refusal we have not captured) gives the rung up for
 -- SUMMON_REST_S, and the normal attacks go on. A gap between the rounds (a walk) starts a new try.
+-- SURGE_AT: one denizen gets the staffcast (user, 2026-12-03: "Why are we using this elemental surge against 1
+-- denizen??? we should be staffcasting"). OURS: staffcast 1.56 s, surge 2.81 s. The summon has the same gate.
+local SURGE_AT = 2
 local SUMMON_TRY_S, SUMMON_GAP_S, SUMMON_REST_S = 8, 3, 120
 function ataxiaBasher_magiSummonAshbeast()
   if not magiKkractle then return refuse("summon ashbeast", "no Aspect of Kkractle boon") end
   if not ataxiaBasher.inMnemosyne then return refuse("summon ashbeast", "not in the tower") end
   if not magiSurgeRefused() then return refuse("summon ashbeast", "the game has not refused the surge") end
+  if magiCount() < SURGE_AT then return refuse("summon ashbeast", "one denizen: the staffcast") end
   local now = getEpoch()
   local S = ataxiaTemp.ashbeastSummon or {}
   ataxiaTemp.ashbeastSummon = S
@@ -3251,14 +3255,74 @@ end
 -- The game's line: the ashbeast is here (trigger magi_offense_tracking/037).
 function ataxiaBasher_magiAshbeastSummoned()
   ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.elementalSurgeRefusedAt, ataxiaTemp.ashbeastSummon, ataxiaTemp.surgeTry = nil, nil, nil
+end
+
+-- THE SURGE ROUND (user, 2026-12-03: "it wont get past this to attack and keep spaming"). The beast can
+-- stay behind when we walk; the surge is then answered "A blazing ashbeast is not by your side." (trigger
+-- 039) and costs nothing, so the round was sent again for 12 minutes
+-- (kb/raw/live/ashbeast_not_by_your_side_2026-12-03.txt). Two rules on ataxiaTemp.surgeTry:
+--   away  ELEMENTAL CALL goes in front of the surge (the game: no equilibrium, "only ... every so often";
+--         the time is not known). Refused again after a call = normal attacks for CALL_REST_S, then again.
+--   limit SURGE_TRY_S of surge rounds in a row with no surge line, for ANY reason (a refusal we have not
+--         captured too) = normal attacks for SURGE_REST_S. A gap between the rounds starts a new count.
+-- The surge's own line (trigger 038) ends both.
+local CALL_REST_S, SURGE_TRY_S, SURGE_GAP_S, SURGE_REST_S = 10, 8, 3, 30
+function ataxiaBasher_magiSurge(sp)
+  if not magiKkractle or magiSurgeRefused() then return "" end -- the reason is recorded by magiBashing
+  if magiCount() < SURGE_AT then return refuse("elemental surge", "one denizen: the staffcast") end
+  local now = getEpoch()
+  ataxiaTemp = ataxiaTemp or {}
+  local S = ataxiaTemp.surgeTry or {}
+  ataxiaTemp.surgeTry = S
+  if S.restUntil and now < S.restUntil then
+    return refuse("elemental surge", "the last tries gave no surge: next try in %d s", math.ceil(S.restUntil - now))
+  end
+  if S.restUntil or not S.from or now - S.last > SURGE_GAP_S then S.from, S.restUntil = now, nil end
+  S.last = now
+  if now - S.from > SURGE_TRY_S then
+    S.restUntil, S.called = now + SURGE_REST_S, nil
+    ataxiaEcho("Elemental surge does not work. Normal attacks for "..SURGE_REST_S.." s, then a new try.")
+    return refuse("elemental surge", "%d s of tries gave no surge", SURGE_TRY_S)
+  end
+  if S.away then
+    S.called = true
+    return "elemental call"..sp.."elemental surge"
+  end
+  return "elemental surge"
+end
+
+-- "A blazing ashbeast is not by your side." (trigger 039).
+function ataxiaBasher_magiAshbeastAway()
+  ataxiaTemp = ataxiaTemp or {}
+  local S = ataxiaTemp.surgeTry or {}
+  ataxiaTemp.surgeTry = S
+  if S.called then
+    S.called, S.restUntil = nil, getEpoch() + CALL_REST_S
+  elseif not S.away and magiKkractle then
+    ataxiaEcho("The ashbeast is not here. Calling it.")
+  end
+  S.away = true
+end
+
+-- "You have already called up a blazing ashbeast." (trigger 040): it exists, so a summon is never the answer.
+function ataxiaBasher_magiAshbeastExists()
+  ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.elementalSurgeRefusedAt, ataxiaTemp.ashbeastSummon = nil, nil
+  ataxiaTemp.surgeTry = ataxiaTemp.surgeTry or {}
+  ataxiaTemp.surgeTry.away = true
+end
+
+-- The surge's own line (trigger 038): the beast is here and the surge works.
+function ataxiaBasher_magiSurgeLanded()
+  if ataxiaTemp then ataxiaTemp.surgeTry = nil end
 end
 
 function ataxiaBasher_magiBashing()
    local command, sp = "", ataxia.settings.separator
    local brage = ataxiaBasher_assembleBattlerage()
    local surgeRefused = magiKkractle and magiSurgeRefused()
-   local summon = "" -- set by the summon rung's condition, so the try is counted once for each round
+   local summon, surge = "", "" -- set by their rungs' conditions, so a try is counted once for each round
    ataxiaBasher_magiStormPrep()
    -- The decision log: W is set only while a frame records (one read when the log is off). The
    -- inline rungs (no helper of their own) record their reason here; the log drops the ones below
@@ -3346,19 +3410,19 @@ function ataxiaBasher_magiBashing()
       -- The same place as the surge it makes possible: below the 30 s procs and the kite.
       if W then W.pick("summon ashbeast", "the game refused the surge: no ashbeast, so summon it (3.12 s OURS)") end
       command = brage..sp..summon
-   elseif magiKkractle and not surgeRefused then
+   elseif (function() surge = ataxiaBasher_magiSurge(sp) return surge ~= "" end)() then
       -- Aspect of Kkractle boon (Mnemosyne): ELEMENTAL SURGE deals fire to ALL denizens in the
       -- room (AoE, no target), out-clearing single-target horripilation and stormhammer's 3-cap.
       -- Set by the BOONS-list trigger / boon-claim alias, reset each run (mirrors bmShatteredStar).
       -- Same eq-cast slot horripilation used, so no extra spam vs the old unconditional attack.
       -- Needs a summoned ashbeast (the rung above summons it; kept off the target list via ownDenizens = ...ashbeast).
       if W then W.pick("elemental surge", "Aspect of Kkractle: fire on every denizen here") end
-      command = brage..sp.."elemental surge"
+      command = brage..sp..surge
    elseif ataxiaBasher_magiTowerStormhammer(sp) ~= "" then
       -- In the tower the user wants stormhammer at 3+ denizens, AFTER the boon abilities (user,
       -- 2026-11-27: "elemental surge or any ability on cooldown should be used first and then
       -- stormhammer"). So with Aspect of Kkractle held, elemental surge (no cooldown, 3.60 s eq)
-      -- takes every round and this branch is reached only without that boon.
+      -- takes every round and this branch is reached only without that boon (or while the surge rests).
       if W then W.pick("tower stormhammer", "in the tower with %s denizens here, mana allows", magiCount()) end
       command = brage..sp..ataxiaBasher_magiTowerStormhammer("")
    elseif ataxiaBasher.stormhammer and ataxiaBasher_validTargets() > 2 and #stormhammerTargets >= 3 then

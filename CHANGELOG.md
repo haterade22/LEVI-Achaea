@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-03 - v4.7.575: The Magi calls the ashbeast back, and one denizen gets the staffcast
+
+**Why.** The maintainer, stuck in a room with one cultist at 100%: "it wont get past this to attack and keep spaming", and "Why are we using this
+elemental surge against 1 denizen??? we should be staffcasting". The ashbeast had stayed behind after a walk. The game answered each surge with "A
+blazing ashbeast is not by your side.", at no cost, and nothing read that line: 710 refusals in 12 minutes. v4.7.567 read one refusal only.
+
+- **One denizen: the staffcast.** The surge and the summon need 2 or more denizens, like the other boon attacks that hit the room.
+- **The beast is called back.** After "not by your side" the round is `elemental call` and then the surge. Refused again = normal attacks for 10 s, then
+  a new call. "You have already called up a blazing ashbeast." ends the summons and starts a call (new triggers `magi_offense_tracking/039`, `040`).
+- **No refusal can hold the attacks again.** 8 s of surge rounds without the surge's own line, for any reason, = normal attacks for 30 s.
+- Not seen live: `elemental call`. Its lines, its cooldown and whether it works over any distance are not captured
+  (`kb/raw/live/ashbeast_not_by_your_side_2026-12-03.txt`).
+
 ## 2026-12-03 - v4.7.574: `stocklog extras` knows how many of each weapon we need
 
 **Why.** The maintainer: "we usually need two of each for Knight class weapons, Flails, Morningstars, Scimitars. Not longsword, not bastard, not

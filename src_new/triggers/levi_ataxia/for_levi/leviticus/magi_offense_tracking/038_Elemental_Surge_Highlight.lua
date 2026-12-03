@@ -44,8 +44,9 @@ patterns:
 --   devour the hated foe.
 --   Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic
 --   inferno of Elemental Fire.
--- Display only. Each line is longer than one row, so the next rows are painted until the sentence ends
+-- It also tells the surge round that the surge works (ataxiaBasher_magiSurgeLanded). Each line is longer than one row, so the next rows are painted until the sentence ends
 -- (the same way as 032).
+if ataxiaBasher_magiSurgeLanded then ataxiaBasher_magiSurgeLanded() end
 local function surgeDisplay()
   if type(line) ~= "string" or not selectString or not tempLineTrigger then return end
   local function paint(row)

@@ -78,6 +78,77 @@ describe("elemental surge refused", function()
     body(SUMMONED)()
     expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
   end)
+  -- The ashbeast stayed behind (user 2026-12-03): the refusal costs nothing, so only we can end the loop.
+  local AWAY_F = FILE:gsub("028_Elemental_Surge_Refused", "039_Ashbeast_Not_Here")
+  local EXISTS_F = FILE:gsub("028_Elemental_Surge_Refused", "040_Ashbeast_Already_Called")
+  local LANDED_F = FILE:gsub("028_Elemental_Surge_Refused", "038_Elemental_Surge_Highlight")
+  local function game(file, text)
+    expect(TL.anyMatches(TL.patterns(file), text)).toBe(true)
+    body(file)()
+  end
+  local AWAY, EXISTS = "A blazing ashbeast is not by your side.", "You have already called up a blazing ashbeast."
+  local HOWL = "A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated"
+  local CALL = WIELD .. "elemental call;elemental surge"
+  local STAFF = WIELD .. "staff cast horripilation at 101"
+  it("not by your side: call it, and the surge line ends the calls", function()
+    world(2)
+    game(AWAY_F, AWAY)
+    expect(ataxiaBasher_magiBashing()).toBe(CALL)
+    game(LANDED_F, HOWL)
+    expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+    expect(#echoes).toBe(1)
+  end)
+  it("refused again after the call: normal attacks for 10 s, then a new call", function()
+    world(2)
+    local t0 = clock
+    game(AWAY_F, AWAY); ataxiaBasher_magiBashing(); game(AWAY_F, AWAY)
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    clock = clock + 9
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    clock = clock + 2
+    expect(ataxiaBasher_magiBashing()).toBe(CALL)
+    game(AWAY_F, AWAY)
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    expect(#echoes).toBe(1)
+    clock = t0
+  end)
+  it("already called up: no more summons, the round calls it", function()
+    world(2); deliver(LINE)
+    expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental summon ashbeast")
+    game(EXISTS_F, EXISTS)
+    expect(ataxiaBasher_magiBashing()).toBe(CALL)
+  end)
+  it("8 s of surges with no surge line, for any reason: normal attacks for 30 s", function()
+    world(2)
+    local t0 = clock
+    for _ = 1, 9 do expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge"); clock = clock + 1 end
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    clock = clock + 29
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    clock = clock + 2
+    expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+    clock = t0
+  end)
+  it("surges that land never reach the limit", function()
+    world(2)
+    local t0 = clock
+    for _ = 1, 20 do
+      expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+      clock = clock + 2.8
+      game(LANDED_F, HOWL)
+    end
+    clock = t0
+  end)
+  it("one denizen: the staffcast, never the surge, the call or the summon (user 2026-12-03)", function()
+    world(1)
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    game(AWAY_F, AWAY)
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    deliver(LINE)
+    expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+    world(2)
+    expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+  end)
   it("no summon outside the tower", function()
     world(2); ataxiaBasher.inMnemosyne = false; deliver(LINE)
     expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "staff cast horripilation at 101")

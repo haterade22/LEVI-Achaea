@@ -1,0 +1,31 @@
+Source: the user's own client (Leviticus, Magi, v4.7.571), Mnemosyne tower with Aspect of Kkractle, 2026-12-03. Read from the live Mudlet buffer, and the last part pasted by the user. The rows are verbatim; "..." marks rows left out. The surge worked at 11:55:24 and the next room refused it: 710 refusals from 11:55:29 to 12:07, with the denizen at 100%. "You have already called up" answers ELEMENTAL SUMMON ASHBEAST, typed by hand.
+
+(MNEM): [explore] room clear -> moving ne.
+...
+A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe.
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of 
+Elemental Fire.
+Equilibrium used: 2.81s.
+You may utilise the tree tattoo again.
+11:55:26:596 [11676] [100] |(372777)|[] Target: Burns 0 
+11:55:28:629 [12467] [100] |(372777)|[] Target: Burns 0 
+(((((((((((((((((((( EQUILIBRIUM:2.316 ))))))))))))))))))))
+You put 299 gold sovereigns in a luxurious black top hat.
+Echoes of a copse of mahogany trees.
+The sky darkens with the onset of night. The ground is slick with ice. Missing part of its face, a reanimated cultist 
+lurches about in search of new prey.
+You see exits leading southwest and west.
+11:55:28:916 [12467] [100] |(372777)|[] 
+...
+A blazing ashbeast is not by your side.
+11:55:29:064 [12467] [100] |(370711|100%)|[] Target: Burns 0 
+...
+You have already called up a blazing ashbeast.
+12:05:36:882 [10880] [97] |(370711|100%)|[] Target: Burns 0 
+A blazing ashbeast is not by your side.
+12:05:37:039 [10880] [97] |(370711|100%)|[] Target: Burns 0
+
+Earlier in the same wade, while we flew (the beast went up with us and fell; the surge worked again later):
+
+A blazing ashbeast falls away to the ground.
+11:54:03:625 [9913] [76] |(373855|4%)|[ [ ??? shiv frz ]] Target: Burns 0
