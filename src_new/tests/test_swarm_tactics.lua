@@ -5174,7 +5174,8 @@ describe("v4.7.486 -- Prey: a ground retreat cannot shake a tracker", function()
     M.history = { run = 7, affixes = { { run = run or 7, name = name or "Prey",
       description = "All denizens are trackers and will chase should you flee." } } }
   end
-  local function restore() M.history = savedHistory; mnemRollHide = false; mnemTerrorSkies = false end
+  local function restore() M.history = savedHistory; mnemRollHide = false; mnemTerrorSkies = false
+    mnemMaklaksPromise = nil end
   local function dyingIndoors()
     fixture(3)
     ataxiaBasher.inMnemosyne = true
@@ -5220,6 +5221,83 @@ describe("v4.7.486 -- Prey: a ground retreat cannot shake a tracker", function()
     prey("PREY")
     expect(S._preyTracks()).toBeTrue()
     restore()
+  end)
+
+  -- v4.7.581, user: "Prey is canceled out by specific boons like roll hide, maklak's promise, etc."
+  local function guarded(fn)
+    local ok, err = pcall(fn)
+    restore()
+    if not ok then error(err, 0) end
+  end
+  local function aliasSent(part)
+    for _, c in ipairs(sent) do if c:gsub(";", "/"):find(part, 1, true) then return true end end -- alias or raw
+    return false
+  end
+  it("Maklak's Promise: the escape walls the door and leaps it", function()
+    prey()
+    guarded(function()
+      dyingIndoors()
+      S.wallRaised = {}
+      mnemMaklaksPromise = true
+      S.onVitals()
+      expect(S.state).toBe("pulling")
+      expect(S.mode).toBe("wall")
+      expect(aliasSent("stand/point " .. S._bracers("frost") .. " south/leap s")).toBeTrue()
+      -- a lost move is re-sent as the leap over the wall we raised, not a second wall
+      sent = {}
+      S._tacticalGo("s")
+      expect(aliasSent("stand/leap s")).toBeTrue()
+      expect(aliasSent("point")).toBeFalse()
+      S.wallRaised = {}
+    end)
+  end)
+
+  it("Maklak's Promise does not hold a boss, and a broken leg cannot leap the wall: both stay, with the reason", function()
+    prey()
+    guarded(function()
+      dyingIndoors()
+      S.wallRaised = {}
+      mnemMaklaksPromise = true
+      ataxia.afflictions.brokenleftleg = true
+      expect(S._retreatBlock():find("Maklak's Promise: a broken leg", 1, true) ~= nil).toBeTrue()
+      ataxia.afflictions.brokenleftleg = nil
+      expect(S._retreatBlock()).toBeNil()
+      local was, dz = M.run.boss, ataxia.denizensHere
+      M.run.boss, ataxia.denizensHere = "Seasone", { ["1"] = "Seasone" }
+      local said = S._retreatBlock()
+      M.run.boss, ataxia.denizensHere = was, dz
+      expect(said:find("Maklak's Promise: a boss", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("Maklak's Promise without Prey: the escape is the bare leap, as before", function()
+    prey("Steel Skin")
+    guarded(function()
+      dyingIndoors()
+      S.wallRaised = {}
+      mnemMaklaksPromise = true
+      S.onVitals()
+      expect(S.mode).toBe("pull")
+      expect(aliasSent("stand/leap s")).toBeTrue()
+    end)
+  end)
+
+  it("Roll Hide under Prey: the ladder's escape tumbles, because a leap is followed", function()
+    prey()
+    guarded(function()
+      dyingIndoors()
+      S.wallRaised = {}
+      mnemRollHide = true
+      expect(S._beginEscape()).toBeTrue()
+      expect(aliasSent("stand/tumble s")).toBeTrue()
+    end)
+    prey("Steel Skin")
+    guarded(function()
+      dyingIndoors()
+      mnemRollHide = true
+      expect(S._beginEscape()).toBeTrue()
+      expect(aliasSent("stand/leap s")).toBeTrue()
+    end)
   end)
 
   it("Roll Hide and Terror of the Skies shed trackers, so they still go", function()

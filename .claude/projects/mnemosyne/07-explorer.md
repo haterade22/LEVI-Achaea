@@ -1195,6 +1195,16 @@ lines: `kb/mechanics/mnemosyne-affixes.md`.
   then answers "Prey -- every denizen tracks a retreat, so we fight here", so the ground escape, the
   disengage and both low-HP ladders stay in the room, with nothing torn down (the v4.7.314 rule).
   The outdoor hover is not a ground retreat and still flies. Pulls are not affected.
+- **The boons that cancel Prey (v4.7.581).** User, 2026-12-03: "Prey is canceled out by specific boons like roll hide,
+  maklak's promise, etc." The boon works only with its own move, so the escape under Prey uses that move:
+
+  | Boon | The escape (`S._beginEscape`) | It stays when |
+  |---|---|---|
+  | Roll Hide | a TUMBLE (`S.moveVerb`; before, the ladder leapt, which trackers follow) | never on Prey |
+  | Terror of the Skies | the ordinary jump: any move sheds | a boss is here |
+  | Maklak's Promise | mode `wall`: `point <bracers> <back>`, then a leap over it (`S._escapeWall`, `S._tacticalGo`) | a boss is here, a leg is broken (no leap), the room is icy, no bracers of frost, or no checked way back. The refusal line names the reason |
+
+  Without Prey the escape is the bare jump, as before. If they follow through the wall, `S._pursued` refuses the next one.
 - **The last stand** lives in the basher (`ataxiaBasher_lastStand`, basher/001:850): in a
   no-flee area, at `escapeAt` or `panicHp`, with `S._escapeRouteReady()` false, it sends
   `cq all` and `touch shield` (and, when prone, a queued stand: TOUCH SHIELD needs us standing,
@@ -1282,7 +1292,7 @@ The code: `S._maybeHitRun` (`mnemosyne/009`:997) and its helpers (009:890-1110),
 
 **What Maklak's Promise is.** The boon's text: "Non-boss denizens can now be impeded by icewalls." (`mnemosyne/010_Boon_Seed.lua:215`; no game line of it is captured in `kb/`, and `kb/classes/abadmin.json` has only Glaciate's "A doom of Maklak's make."). It does nothing by itself: it makes OUR icewall a barrier instead of a pace (above, "Without Maklak's Promise denizens WALK THROUGH icewalls"). The wall is the Bracers of Frost (`swarm.bracersId`, default `bracers417868`), an item: any class that holds them. The Magi also has `CAST ICEWALL <direction>` (`kb/classes/magi.md`, BASE 3.00 s of equilibrium); the code does not use it. Latched like the other boons: `M.BOON_FLAGS` (`mnemosyne/004`:1479) from the BOON CLAIM and the BOONS list rows, cleared at run start and end. Not yet observed in a fight: whether the wall holds with the boon, and whether the bracers' wall rises outdoors.
 
-**Not covered.** Out first (no hit) raises no new wall (the `point` costs a balance in the room), so Maklak sheds nobody then unless a wall already stands, and a followed swarm still refuses. Prey still refuses every step out with Maklak (whether a Prey tracker passes an icewall is not captured); Roll Hide and Terror already lift Prey (`S._preyTracks`). A follower that comes anyway (a boss, a broken wall) is fought in the funnel, as before. A hit-and-run funnel waits `FOLLOW_WINDOW` (2 s) even behind a wall, not `WALL_WINDOW` (8 s): `S._funnelWindow` (009:2144), "time for one sip".
+**Not covered.** Out first (no hit) raises no new wall (the `point` costs a balance in the room), so Maklak sheds nobody then unless a wall already stands, and a followed swarm still refuses. Under Prey the same three boons let the step out go (v4.7.581, `S._hitRunShedBy`). A follower that comes anyway (a boss, a broken wall) is fought in the funnel, as before. A hit-and-run funnel waits `FOLLOW_WINDOW` (2 s) even behind a wall, not `WALL_WINDOW` (8 s): `S._funnelWindow` (009:2144), "time for one sip".
 
 #### In, hit, out: the way back in carries the hit (2026-12-01)
 

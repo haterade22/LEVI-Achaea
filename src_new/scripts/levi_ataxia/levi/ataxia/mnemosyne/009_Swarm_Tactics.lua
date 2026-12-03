@@ -1041,7 +1041,9 @@ function S._hitRunRefusal(hp, outFirst)
   -- follow us out, but if we have specific boons it will work out well. Roll Hide, Maklak's Promise,
   -- etc."). Without one, a swarm that followed a retreat follows this step out too (v4.7.370).
   if S._pursued() and not S._hitRunShedBy(outFirst) then return "the swarm follows every retreat -- fighting here" end
-  if S._preyTracks() then return "Prey -- every denizen tracks a step out, so we fight here" end
+  if S._preyTracks() and not S._hitRunShedBy(outFirst) then -- Maklak's wall holds them (v4.7.581)
+    return "Prey -- every denizen tracks a step out, so we fight here"
+  end
   local cur = M.map and M.map.current
   if cur and S.noTactics[cur] then
     return "no tactics in this room (no valid way back, or " .. MAX_PULLS .. " cycles made no progress)", true
@@ -1488,8 +1490,16 @@ end
 -- (Sanguine Restoration) then healed them twice. A ground retreat cost a balance and two seconds of
 -- held attacks and shook no one. Roll Hide and Terror of the Skies shed pursuers, so they still go.
 -- The affix name is matched whole: `M.hasAffix` matches a substring.
+-- Maklak's Promise cancels it too, but only through OUR wall: S._escapeWall and S._hitRunShedBy answer
+-- for one way out, and the callers ask them (v4.7.581, user: "Prey is canceled out by specific boons
+-- like roll hide, maklak's promise, etc.").
 function S._preyTracks()
   if S._shedsPursuers() then return false end
+  return S._preyAffix()
+end
+
+-- Does this run have the affix, whatever boons we hold?
+function S._preyAffix()
   -- v4.7.511: through the registry (017), which also sees the affix with telemetry off. The
   -- history scan stays as the fallback, so a missing 017 does not switch Prey off in silence.
   if M.runHasAffix then return M.runHasAffix("Prey") end
@@ -1499,6 +1509,26 @@ function S._preyTracks()
     if a.run == run and type(a.name) == "string" and a.name:lower() == "prey" then return true end
   end
   return false
+end
+
+-- MAY THIS ESCAPE PUT A MAKLAK WALL BEHIND IT (v4.7.581)? Only through the validated way back: the wall
+-- goes on that door (`point <bracers> <back>`) and we leap it, as the hit and run does (S._escapeCmds).
+-- A leap is refused on one broken leg, and a tumble does not cross a wall, so a leg out means no.
+-- Side-effect-free. True, or false and why not (nil when we do not hold the boon).
+function S._escapeWall(dirShort)
+  if mnemMaklaksPromise ~= true then return false end
+  if not S._maklakWalls() then return false, "a boss walks through the wall" end
+  if S._oneLegOut() then return false, "a broken leg cannot leap the wall" end
+  local back, long = S._backDir()
+  if not back or (dirShort and dirShort ~= back) then return false, "no checked way back to wall" end
+  local cur = M.map and M.map.current
+  local walled = cur and S.wallRaised and S.wallRaised[cur]
+  if walled then
+    if walled == true or walled == long then return true end
+    return false, "our wall stands on another door"
+  end
+  if not S._maklakWallable() then return false, "no wall here (ice, or the icewall or its bracers are off)" end
+  return true
 end
 
 -- A LAST STAND'S SHIELD OWNS THE MOMENT (2026-11-30, the Dyissan death). Once the basher's last stand
@@ -1522,7 +1552,13 @@ function S._retreatBlock(dirShort)
   if stand then return stand end
   if not S._indoors() and S._canHover() then return nil end
   if S._pursued() then return "the swarm follows every retreat -- fighting here" end
-  if S._preyTracks() then return "Prey -- every denizen tracks a retreat, so we fight here" end -- v4.7.486
+  if S._preyTracks() then -- v4.7.486
+    local wall, wallNo = S._escapeWall(dirShort) -- v4.7.581
+    if not wall then
+      return "Prey -- every denizen tracks a retreat, so we fight here"
+        .. (wallNo and (" (Maklak's Promise: " .. wallNo .. ")") or "")
+    end
+  end
   if S._spentRefuses() then return "we already left one room -- what is in this one we kill" end -- v4.7.482
   local dir = dirShort or S._backDir() or S._escapeLastResort()
   if dir and S._isUTurn(dir) and not S._mayReturn() and not S._lethalHit() then -- v4.7.514
@@ -1669,6 +1705,12 @@ function S.moveVerb(dirShort)
   -- ONE LEG OUT: tumble (v4.7.448, user). The leap is refused on one broken leg. Same place as the
   -- ice, for the same reasons. Both legs out tumbles too (v4.7.513): the tumble needs no legs.
   if S._oneLegOut() then return "tumble" end
+  -- ROLL HIDE UNDER PREY (v4.7.581): the boon sheds trackers when we TUMBLE out. The escape ladder was
+  -- allowed to leave because of the boon, and then leapt, which every tracker follows.
+  if S._escaping and S.state == "pulling" and dirShort == S.backShort and mnemRollHide == true
+     and not S._terrorSheds() and S._preyAffix() then
+    return "tumble"
+  end
   if mounted then return "mountjump" end
   local class = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class
   if class == "Bard" then return "backflip" end -- the Bard's own jump: it needs no LEAP
@@ -1689,6 +1731,15 @@ function S._tacticalGo(dirShort, why)
   -- and the arrival itself clears the flag.
   S.escapeOn()
   local verb = S.moveVerb(dirShort)
+  -- The escape's own wall (v4.7.581, S._beginEscape mode "wall"): wall the door, then leap it. Once the
+  -- wall is sent, S.moveVerb answers the leap over it, so a re-send is the leap alone.
+  local cmds
+  if S._escaping and S.state == "pulling" and S.mode == "wall" and dirShort == S.backShort
+     and S.swarmRoom and M.map and M.map.current == S.swarmRoom and not (S.wallRaised and S.wallRaised[S.swarmRoom]) then
+    cmds = S._escapeCmds()
+    verb = cmds[#cmds]:match("^(%S+)") or verb
+    if why then why = why .. " <cyan>[Maklak's Promise: the door is walled behind us]<reset>" end
+  end
   -- A tumble takes ~4s to land; the default 5s move timeout would call it lost mid-roll. The
   -- tumble's own lifecycle (misc_alerts/003-005 -> S.onTumbleStart/Done/Canceled) owns it.
   M._tacticalArm(dirShort, verb == "tumble" and (tonumber(S.TUMBLE_ARM) or 8) or nil)
@@ -1718,7 +1769,7 @@ function S._tacticalGo(dirShort, why)
   -- move is the alias `lvmove` (ataxia_queueChain, ataxia/003), and the watch below re-sends it if
   -- it has not started a second after we could move.
   if not (M.roomLava and M.roomLava()) then send("cq all") end
-  S._queueMove({ "stand", verb .. " " .. dirShort })
+  S._queueMove({ "stand", unpack(cmds or { verb .. " " .. dirShort }) })
   S._noteTumbleSent(verb .. " " .. dirShort)
   S._watchMove(dirShort, function() S._tacticalGo(dirShort) end)
   -- Record it so "You cannot do that while mounted." can re-issue this exact move as a mountjump
@@ -3347,7 +3398,9 @@ function S._beginEscape(why)
   -- A last-resort exit is NOT a pull: we have no verified forward direction to come back
   -- through, so mode "escape" keeps onTick's pull/funnel bookkeeping from trying to re-enter a
   -- room we never deliberately left. longBack/shortFwd are nil on this path by construction.
-  S.mode = lastResort and "escape" or "pull"
+  -- UNDER PREY WITH MAKLAK'S PROMISE the escape walls its door (v4.7.581): S._tacticalGo sends the wall
+  -- and the leap. Without Prey nothing follows as a rule, so the bare jump stays (it is faster).
+  S.mode = lastResort and "escape" or ((S._preyTracks() and S._escapeWall(shortBack)) and "wall" or "pull")
   -- A LAST RESORT HAS NO FUNNEL ROOM (v4.7.378). It used to inherit `explore.fromRoom`, which an
   -- earlier pull's arm had set to the room we were standing in. When the leap was then refused
   -- (both legs broken), the next tick found us "in the funnel room" we never left, printed "the

@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-12-03 - v4.7.581: Roll Hide and Maklak's Promise cancel Prey
+
+**Why.** The maintainer: "Prey is canceled out by specific boons like roll hide, maklak's promise, etc. Make sure to account for that". Under the affix Prey the
+swarm refuses every step out ("every denizen tracks a retreat, so we fight here"). Roll Hide and Terror of the Skies lifted that refusal, Maklak's Promise did not.
+
+- **Maklak's Promise:** the escape and the hit and run go out under Prey. They put an icewall on the door behind us and leap it, because the boon only makes a
+  wall hold denizens. A boss, a broken leg, ice, no Bracers of Frost or no checked way back still refuse, and the message names which.
+- **Roll Hide:** the escape was allowed to leave under Prey, but it leapt. The boon sheds trackers only on a tumble. It tumbles now.
+- Terror of the Skies does not change. Without Prey, no escape changes.
+
 ## 2026-12-03 - v4.7.580: The wade log does not stop at a boon screen any more
 
 **Why.** Live, at a boon screen: `Wade log: stopped for this session after a fault in onScreen: [...] attempt to index local 'b' (a nil value)`. The recorder sorts the sources of

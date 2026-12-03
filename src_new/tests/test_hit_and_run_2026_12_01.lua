@@ -610,6 +610,17 @@ describe("hit and run: followers and the boons that shed them", function()
     expect(sentHas("setalias lvmove stand/point bracers417868 south/leap s")).toBe(true)
   end)
 
+  it("Prey with Maklak's Promise: the cycle starts and walls the door (v4.7.581)", function()
+    hardRoom()
+    M.runHasAffix = function(n) return n == "Prey" end
+    mnemMaklaksPromise = true
+    S.onVitals()
+    M.runHasAffix = function() return false end
+    expect(S.state).toBe("pulling")
+    expect(S.mode).toBe("wall")
+    expect(S._hitRun.shedBy).toBe("Maklak's Promise")
+  end)
+
   it("Maklak's Promise, not followed: one denizen still gets the wall", function()
     hardRoom()
     mnemMaklaksPromise = true

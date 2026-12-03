@@ -30,11 +30,13 @@ fight we have seen in a log.
   landed at 12:47:15.977 and both arrived by 12:47:16.541, about 0.6 s later.
 - So a ground retreat (leap, tumble, walk) gains nothing. It costs a balance, and the escape holds
   the attacks while it runs.
-- **Confidence:** CONFIRMED for this one pair of denizens (one log). Roll Hide and Terror of the
-  Skies shed pursuers by their boon text; under Prey this is UNTESTED.
+- **Confidence:** CONFIRMED for this one pair of denizens (one log).
+- **Boons that cancel it (the maintainer, 2026-12-03: "Prey is canceled out by specific boons like roll hide,
+  maklak's promise, etc."):** Roll Hide (only when we TUMBLE out), Terror of the Skies (any move, not the boss) and
+  Maklak's Promise (only behind our own icewall, not the boss). Not yet seen in a log of ours.
 - **Code (v4.7.486):** `S._preyTracks()` (009:574) matches the affix name WHOLE, for this run only,
-  and returns false with Roll Hide or Terror of the Skies. `S._retreatBlock` (009:589) then refuses
-  every ground retreat. The recovery hover is not a ground retreat and still flies.
+  and returns false with Roll Hide or Terror of the Skies. `S._retreatBlock` then refuses
+  every ground retreat, unless Maklak's Promise can wall the door (`S._escapeWall`, v4.7.581). The recovery hover is not a ground retreat and still flies.
 
 ### Sanguine Restoration: "Pools of blood shall heal nearby denizens."
 - Room prose with a pool: `An ichorous pool of blood sprawls across the ground.`
