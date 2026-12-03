@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-03 - v4.7.569: The elemental surge is highlighted
+
+**Why.** The maintainer, with the two lines of a surge under Aspect of Kkractle: "This deserves a highlight also".
+
+- "A blazing ashbeast lets out a terrible howl ..." and "Kkractle's flames roar with violent abandon ..." are painted bold white on firebrick, over the
+  line wrap to the end of each sentence (new trigger `magi_offense_tracking/038`). Display only.
+- `test_magi_cast_highlights.lua` sends both lines through the real patterns, wrapped at 119 columns.
+
 ## 2026-12-03 - v4.7.568: A tutorial in the game (`atut`), and the package works for a player who is not Leviticus
 
 **Why.** The maintainer: "There are quite a few people who also use this system from out github. [...] We should incorporate a walk through tutorial of all of the main

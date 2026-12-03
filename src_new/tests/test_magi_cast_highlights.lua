@@ -164,6 +164,25 @@ describe("staffcast", function()
     expect(TL.anyMatches(TL.patterns(F032), "The strength of earth is at your command.")).toBe(false)
   end)
 
+  it("both elemental surge lines are painted to their end, and the next line is not (038, user 2026-12-03)", function()
+    local HOWL = "A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe."
+    local ROAR = "Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of Elemental Fire."
+    local saved = files
+    files = { DIR .. "038_Elemental_Surge_Highlight.lua" }
+    local okS, errS = pcall(function()
+      reset()
+      deliver(HOWL); deliver(ROAR)
+      expect(table.concat(paints, " ")).toBe(HOWL .. " " .. ROAR)
+      expect(#paints).toBe(4)
+      expect(fmt.bg).toBe("firebrick")
+      deliver("The coalescence of power suffusing you empowers your blow.")
+      expect(#paints).toBe(4)
+      expect(#echoes).toBe(0)
+    end)
+    files = saved
+    if not okS then error(errS, 0) end
+  end)
+
   it("other 'You point' lines are not staffcasts", function()
     expect(TL.anyMatches(TL.patterns(F024), "You point an imperious finger at an avid junior detective and blood begins to flow from his pores.")).toBe(false)
     expect(TL.anyMatches(TL.patterns(F024), "You point at Kalys and your daegger flies towards him.")).toBe(false)
