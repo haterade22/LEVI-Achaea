@@ -115,7 +115,7 @@ The list of rows and fields is in the header of `020`. The points that are not v
   venoms and bites also cause. `through`: `aim` or `broke` on the limb that we were parrying at that moment.
 - **Who hit us** is the one denizen that the line before `Health lost:` names (`ataxiaBasher_shieldHitWho`, the shield
   ledger's own reading). With none, the line itself is the source, with `~` before it and the digits masked: room
-  hazards and affixes show up by name that way.
+  hazards and affixes show up by name that way. When that line is our own text (the prompt, an echo), the database says `not named` (`OURS` in `wade_db.py`).
 - **Between the boon screen and `GO!`** nothing is counted for a ripple.
 - **STAT** is sent once in ten ripples, after `GO!`. It is the only command the recorder sends, and it costs no balance.
 - **The fault rule.** Each entry runs in `pcall`. A fault turns the recorder off for the session and says so once. It never

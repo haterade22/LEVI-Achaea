@@ -120,6 +120,13 @@ class Journal(unittest.TestCase):
         self.assertEqual([(o[0], o[2]) for o in w["offers"] if o[3]], [(1, "S"), (1, "A")])
         self.assertEqual([w["ripples"][n]["done"] for n in (1, 2)], [1, 0])
 
+    def test_our_own_text_is_no_source_of_damage(self):
+        # the first live ripple, 2026-12-03 11:20
+        own = ["~#:#:#:# [#] [#] |(#)|[] Target: Burns # ", "~(LEVI): [V#] States reset", "~Equilibrium used: #.#s.", "~(MNEM): [explore] room clear -> moving sw."]
+        hit = [[m, "raw", 2, 10, 5 + i] for i, m in enumerate(own)] + [["~The roaring inferno engulfs you", "fire", 1, 1351, 1351]]
+        self.assertEqual(self.one([status(1, 6), rip(9, 6, hit=hit)])["hits"],
+                         {(6, "not named", "raw"): [8, 40, 8], (6, "~The roaring inferno engulfs you", "fire"): [1, 1351, 1351]})
+
     def test_leave_without_a_death(self):
         w = self.one([{"t": 1, "e": "start"}, status(2, 1), rip(100, 1), {"t": 400, "e": "end", "n": 2}])
         self.assertEqual(w["reason"], "left")
@@ -184,6 +191,19 @@ class Journal(unittest.TestCase):
         self.assertEqual(len(w), 1)
         self.assertEqual((w[0]["first"], w[0]["last"], w[0]["source"], w[0]["class"]), (1, 20, "log", "Magi"))
         self.assertEqual(sorted(b[1] for b in w[0]["boons"]), ["N", "Q", "S"], "the list repeats what the history has")
+
+    def test_a_reimport_at_the_boon_screen_keeps_the_picks(self):
+        # live, 2026-12-03 11:16: the recorder began between the screen of ripple 5 and the GO! of ripple 6
+        old = db.history_wades(hist([(1, 1, "S"), (1, 6, "Indomitable")], [(1, 1, "S"), (1, 5, "Indomitable"), (1, 5, "X")]), {}, cut=(1, 6))
+        rows = [{"t": 1, "e": "open", "ver": "9.9"}, {"t": 2, "e": "claim", "b": "Indomitable", "ok": True},
+                {"t": 3, "e": "stat", "n": 6, "str": 16}, status(4, 6), rip(9, 6, partial=True)]
+        w = db.join_history(old, db.journal_wades(rows))
+        self.assertEqual([(x["first"], x["last"]) for x in w], [(1, 6)])
+        self.assertIn((6, "Indomitable", "claim"), w[0]["boons"])
+        self.assertEqual({o[2]: o[3] for o in w[0]["offers"] if o[0] == 5}, {"Indomitable": 1, "X": 0})
+        # a session that began with a pick and no ripple gives it to no later session
+        rows = [{"t": 1, "e": "claim", "b": "A", "ok": True}, {"t": 2, "e": "open", "ver": "9.9"}, status(4, 6), rip(9, 6)]
+        self.assertEqual(self.one(rows)["boons"], [])
 
 
 def make_db(folder, rows, history=None):

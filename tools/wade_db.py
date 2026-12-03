@@ -34,6 +34,10 @@ import sqlite3
 import sys
 import urllib.request
 
+# The line before a hit that nobody claims, when it is our own text: the prompt, an echo ("(MNEM): ", "[RIFT]: ", "(((( EQUILIBRIUM", "- ( def")
+# or the time of our last action. It names no cause.
+OURS = re.compile(r"~(#:#:#:# |\((LEVI|MNEM|mapper)\)|\[|\(\(|- \(|Equilibrium used|Balance used)")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(ROOT), ".wades")
 PROFILES = os.path.join(os.path.expanduser("~"), ".config", "mudlet", "profiles")
@@ -323,6 +327,7 @@ def apply_row(w, r):
         for mob, k in (r.get("kills") or {}).items():
             w["kills"][(n, mob)] += k
         for mob, kind, k, total, big in r.get("hit") or []:
+            mob = "not named" if OURS.match(mob) else mob
             h = w["hits"].setdefault((n, mob, kind), [0, 0, 0])
             h[0], h[1], h[2] = h[0] + k, h[1] + total, max(h[2], big)
         for what, k in (r.get("tac") or {}).items():
@@ -338,12 +343,13 @@ def apply_row(w, r):
 
 
 def journal_wades(rows):
-    """The climbs in the wade log. Rows between a start line and the first ripple number wait for it."""
+    """The climbs in the wade log. Rows between a start line and the first ripple number wait for it; after a reimport at a boon
+    screen there is no start line, and its picks wait too."""
     out, cur, start, wait, version = [], None, None, [], None
     for r in rows:
         e = r["e"]
         if e == "open":
-            version = r.get("ver")
+            version, wait = r.get("ver"), wait if start else []
             continue
         if e == "start":
             start, wait = r, [r]
@@ -354,7 +360,7 @@ def journal_wades(rows):
             cur["deaths"].append(r)
             continue
         if not n and (start or not cur or cur["closed"]):
-            if start:
+            if start or e in ("offer", "claim"):
                 wait.append(r)
             continue
         fresh = start is not None
@@ -367,10 +373,9 @@ def journal_wades(rows):
             out.append(cur)
         elif fresh:
             cur["pieces"] += 1
-        if fresh:
-            for x in wait:
-                apply_row(cur, dict({"at": n - 1}, **x, n=n))    # that screen came before ripple n
-            start, wait = None, []
+        for x in wait:
+            apply_row(cur, dict({"at": n - 1}, **x, n=n))        # that screen came before ripple n
+        start, wait = None, []
         cur["version"] = version or cur["version"]
         apply_row(cur, r)
     if cur and not cur["closed"]:
@@ -397,8 +402,9 @@ def join_history(old, new):
         return old + new
     a, b = old[-1], new[0]
     have = collections.Counter(x[1] for x in a["boons"])
+    took = {(x[0] - 1, x[1]) for x in b["boons"] if x[2] == "claim"}     # a pick in the log, from the last screen of the history
     b["boons"] = a["boons"] + [x for x in b["boons"] if x[2] != "list" or have[x[1]] <= 0 or have.subtract([x[1]])]
-    b["offers"] = a["offers"] + b["offers"]
+    b["offers"] = [o[:3] + (max(o[3], int((o[0], o[2]) in took)),) for o in a["offers"]] + b["offers"]
     for n, rip in a["ripples"].items():
         b["ripples"].setdefault(n, {"done": 1})["done"] = int(n < b["last"])
     b["first"], b["pieces"], b["runs"] = a["first"], a["pieces"] + b["pieces"], a["runs"] + b["runs"]
