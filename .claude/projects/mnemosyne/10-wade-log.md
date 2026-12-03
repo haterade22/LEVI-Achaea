@@ -28,6 +28,7 @@ In the repository:
 python tools/wade_report.py                  # rebuild, write the report, print the advice
 python tools/wade_report.py review           # the same, and ask Claude now
 python tools/wade_report.py deaths           # the same, explain each new death now, and make one fix now
+python tools/wade_report.py done 2026-12-03_141240 "v4.7.587: ..."    # the change that this death asked for is released
 python tools/wade_report.py fixes off        # the timer explains deaths, and changes no code
 python tools/wade_report.py reviews off      # the timer asks Claude nothing at all (the report goes on)
 python tools/wade_report.py install-task     # the Windows task "LEVI wade analysis"; remove-task takes it away
@@ -60,11 +61,22 @@ last one is two days old AND the log has three more finished wades. What a run d
 1. **The log.** Three seconds after a real death, `020` saves the text of the main window from the last `GO!` (at most 4,000 lines), with
    the clock time of each line, in `<profile>/wades/deaths/<date>.txt`. The death row names the file. Channels, tells and shouts
    are left out: they are other people's words. A line that a denizen says stays. The newest 200 logs are kept.
-2. **The cause.** `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log and the verdicts of the earlier
+2. **The cause, for every death.** "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" (the
+   maintainer, 2026-12-03). So there is no number for each day (until then 4 in 24 hours, and the fifth death of that day was not examined).
+   `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log, the way to this fight (`way` in `wade_death.py`: the last
+   boon screens with what was offered and taken, the last ripples, what this ripple and this killer did in our other wades), and the verdicts of the earlier
    deaths. It can read our code and do nothing else. It writes the time line, the first moment where another choice would have
    saved the wade, the code that made the choice (`path:line`), and one `VERDICT` line: the cause, its kind (`code`, `tactic`, `boon`, `player`,
-   `chance`), and whether a change of our code would help. The text is in `.wades/deaths/<date>.md` and in the report. At most 4 in 24 hours.
-3. **The fix.** Only for `code` and `tactic`, and only when the change breaks no rule of the maintainer and no earlier fix covers it. It waits until
+   `chance`), whether a change of our code would help, and `improve`.
+   - **`improve` is never empty**: one to three changes, each with who makes it (our code, a boon pick, the player) and a proof (a time or a
+     number of this log, or "not proven" and what to measure). An answer without one is no answer. `chance` needs numbers that show that no choice in
+     the ripple would have saved us; its improvement is then before the fight.
+   - A call with no answer (a usage limit) is made again after 1, 2, 4, 8 and 16 hours. A death that is not explained says why in the report. A log that is
+     older than 14 days is explained only with `tools/wade_report.py deaths`, so that a lost `state.json` does not start 200 calls.
+   - **Where to read it:** the report, "Why we died, and how we improve": first the changes, with the number of deaths that each one covers (an explanation
+     repeats the text of an earlier change word for word when it would have helped too), then each death. In the game, the cause and the changes of the last death
+     (`wadelog advice` says them again). The whole text is in `.wades/deaths/<date>.md`.
+3. **The fix.** Only when a change of our code would have helped, it breaks no rule of the maintainer and no earlier fix covers it. It waits until
    the wade log was quiet for 10 minutes, because the tests take the processor. A second `claude -p` edits a fresh worktree
    (`lv-auto-death-<date>`, from origin/main). It has no shell, no web and no MCP. The tool then checks:
    - only files of the package, its tests and its documents changed (`ALLOWED`), and no added line reaches outside the client (`OUTSIDE`);
@@ -86,7 +98,11 @@ For the session that gets that sentence:
 2. Two fixes for one cause, or a fix that fights a rule: take the better one, or none. Delete the branch of a fix that you do not take.
 3. In your own worktree: `git cherry-pick death/<date>` for each one that you take, correct the document that the message names, then the normal
    release (version, change log, full check, push, tag: `docs/ai-includes/git-and-release.md`).
-4. `git branch -D death/<date>`. When the branch is gone, the game stops to say "a fix is ready", and the state of that fix is `done` (`settle`): a later
+4. Read the list "Why we died, and how we improve" in the report. An `[open]` change of our code has no branch: the tool could not prove it with a
+   test, or a rule of the maintainer is in the way. Examine the first ones (they cover most deaths), make those that are right, and ask the maintainer
+   about a rule. After the release, close each one: `tools/wade_report.py done <date> "v<version>: <what>"`. Do the same for a change that you made outside
+   this list, because a later analysis reads what was released.
+5. `git branch -D death/<date>`. When the branch is gone, the game stops to say "a fix is ready", and the state of that fix is `done` (`settle`): a later
    death knows that the change was released or dropped, and the analysis reads the code that is there.
 
 The first run (2026-12-03) explained the three deaths of one wade. It made one fix (one silent SURVEY is not "we left"), which is in v4.7.566

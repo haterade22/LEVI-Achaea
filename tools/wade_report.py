@@ -4,6 +4,7 @@
     python tools/wade_report.py review          # the same, then ask Claude to read the numbers and our code
     python tools/wade_report.py deaths          # the same, then explain each new death and make one fix (tools/wade_death.py)
     python tools/wade_report.py auto            # what the scheduled task runs: deaths and new counts at once, the report daily, the review when due
+    python tools/wade_report.py done 2026-12-03_141240 "v4.7.587: attack, no reflection"    # a change that a death asked for is released
     python tools/wade_report.py reviews on|off  # may `auto` ask Claude at all? (default on)
     python tools/wade_report.py fixes on|off    # may `auto` make fixes on a local branch? (default on)
     python tools/wade_report.py install-task [--at HH:MM]   # the Windows task, every 15 minutes; `remove-task` takes it away
@@ -147,9 +148,6 @@ def advice(a):
         add("some", "%s damage is %s of what you take" % (k["kind"].capitalize(), pct(k["share"])),
             "Resistance to it is worth more than to any other type. The next: %s." % (", ".join(
                 "%s %s" % (x["kind"], pct(x["share"])) for x in a["kinds"][1:4]) or "none"))
-    if dead < 5:
-        add("note", "%d deaths are recorded so far" % dead,
-            "The old history has no killer, time or cause. What kills you needs about 5 recorded deaths before it says much.")
     out.sort(key=lambda x: ("strong", "some", "note").index(x["strength"]))
     return out
 
@@ -315,13 +313,46 @@ def death_block(d, cls, explained):
     hits = [("%.1f" % h[0], h[1], h[2], h[3].lstrip("~")) for h in (det.get("hits") or [])[-15:]]
     tac = [("%.1f" % c[0] + (" to %.1f" % c[-1] if c[-1] != c[0] else ""), c[1].replace("|", ": "), c[2]) for c in (det.get("tac") or [])]
     told = explained.get(os.path.basename(det.get("log") or "")[:-4])
-    what = "" if not told else "<p><strong>%s</strong></p><pre>%s</pre><p>%s</p>" % (esc(told["cause"]), esc(told["text"]), esc({
-        "ready": "A tested fix waits on the branch %s: %s" % (told.get("branch"), told["title"]), "wanted": "A fix will be made: " + told["title"],
-        "done": "The fix was released or dropped: " + told["title"],
-        "failed": "No automatic fix: " + (told.get("why") or "")}.get(told["fix"], told.get("why") or "No change of the code is proposed.")))
+    what = "<p><strong>%s</strong></p>" % esc("No log was saved for this death, so nobody can explain it." if not told
+                                              else told["cause"] or "Not explained yet: " + told["why"])
     return "<details><summary>%s</summary><p>%s</p>%s<p>Health: %s</p>%s%s</details>" % (
         esc(head), esc(facts), what, esc(hp or "not recorded"), table(["seconds", "damage", "type", "from"], hits, "No hits recorded."),
         table(["seconds", "choice", "reason"], tac, "No choices recorded."))
+
+
+def code_state(r):
+    return {"ready": "A tested fix waits on the branch %s: %s" % (r.get("branch"), r.get("title")), "wanted": "A fix will be made: %s" % r.get("title"),
+            "done": "The fix was released or dropped: %s" % r.get("title"),
+            "failed": "No automatic fix: %s" % (r.get("why") or "it did not pass the tests")}.get(r.get("fix"), r.get("why") or "No automatic change of the code.")
+
+
+def improvements(deaths):
+    """The changes that the deaths ask for: the one that covers most deaths first, then the newest. The explanations repeat a text word for word."""
+    out = {}
+    for name, r in deaths.items():                                    # the newest first
+        change = r.get("why") or r.get("fix") not in (None, "none")   # the first "system" one of a death is the change in its verdict
+        for i in r.get("improve") or []:
+            x = out.setdefault((i["who"], " ".join(i["what"].lower().split()).rstrip(".")), dict(i, deaths=[], code="open" if i["who"] == "system" else ""))
+            if name not in x["deaths"]:
+                x["deaths"].append(name)
+            if i["who"] == "system" and change:
+                x["code"], change = code_state(r) if x["code"] == "open" else x["code"], False
+    return sorted(out.values(), key=lambda x: -len(x["deaths"]))
+
+
+def death_list(deaths):
+    """Every death from the first one on: why, and what we change. The statistics need many; an explanation needs one."""
+    if not deaths:
+        return '<p class="sub">No death with a log yet.</p>'
+    day = lambda name: name[5:10] + " " + name[11:13] + ":" + name[13:15]
+    told = [r for r in deaths.values() if r["cause"]]
+    out = '<p class="sub">%d deaths, %d explained. Each one is examined on its own, with its log.</p><ul class="adv">%s</ul>' % (
+        len(deaths), len(told), "".join('<li><strong>%s</strong><span class="tag">%s</span><span class="tag">%s</span><br><span class="sub">%s</span></li>' % (
+            esc(i["what"]), esc(wade_death.WHO[i["who"]]), esc("%d of %d deaths" % (len(i["deaths"]), len(told))),
+            esc("%s: %s%s" % (", ".join(map(day, i["deaths"])), i["proof"], " [" + i["code"] + "]" if i["code"] else ""))) for i in improvements(deaths)))
+    return out + "".join("<details><summary>%s</summary>%s</details>" % (
+        esc("%s: ripple %s, %s: %s" % (day(name), r.get("ripple") or "?", r.get("killer") or "?", r["cause"] or "not explained yet")),
+        "<pre>%s</pre><p>%s</p>" % (esc(r.get("text")), esc(code_state(r))) if r["cause"] else "<p>%s</p>" % esc(r["why"])) for name, r in list(deaths.items())[:25])
 
 
 def parry_table(rows):
@@ -359,6 +390,7 @@ def page(a, adv, review, made, explained=None):
     out.append('<section><h2>What to change</h2><ul class="adv">%s</ul></section>' % "".join(
         '<li><strong>%s</strong><span class="tag">%s</span><br><span class="sub">%s</span></li>' % (
             esc(x["head"]), {"strong": "strong evidence", "some": "some evidence", "note": "note"}[x["strength"]], esc(x["text"])) for x in adv))
+    out.append("<section><h2>Why we died, and how we improve</h2>%s</section>" % death_list(explained or {}))
     if review:
         out.append('<section><h2>Review against our code</h2><p class="sub">Written by Claude on %s from these numbers and the repository. '
                    "It recommends; it changes nothing.</p><pre>%s</pre></section>" % (esc(when(review["t"])), esc(review["text"])))
@@ -520,12 +552,12 @@ def publish(profile, out, a, adv, now, fresh=False):
     if os.path.exists(text_path):
         with open(text_path, encoding="utf-8") as f:
             rev = {"text": f.read(), "t": os.path.getmtime(text_path)}
-    explained = {}
-    for name, row in (state.get("deaths") or {}).items():
+    explained = wade_death.every(profile, state, now)
+    for name, row in explained.items():
         path = os.path.join(out, "deaths", name + ".md")
-        if row.get("cause") and os.path.exists(path):
+        if row["cause"] and os.path.exists(path):
             with open(path, encoding="utf-8") as f:
-                explained[name] = dict(row, text=f.read())
+                row["text"] = f.read()
     target = os.path.join(profile, "wades") if profile else out
     os.makedirs(target, exist_ok=True)
     write_file(os.path.join(target, "report.html"), page(a, adv, rev, now, explained))
@@ -613,8 +645,9 @@ def task(install, out, at="07:40"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", nargs="?", default="report", choices=["report", "review", "deaths", "auto", "reviews", "fixes", "install-task", "remove-task"])
-    ap.add_argument("value", nargs="?", choices=["on", "off"])
+    ap.add_argument("command", nargs="?", default="report", choices=["report", "review", "deaths", "auto", "done", "reviews", "fixes", "install-task", "remove-task"])
+    ap.add_argument("value", nargs="?", help="on or off; for `done`: the name of the death")
+    ap.add_argument("what", nargs="?", help="for `done`: what was released")
     ap.add_argument("--at", default="07:40")
     ap.add_argument("--profile")
     ap.add_argument("--out", default=wade_db.OUT)
@@ -623,7 +656,16 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     if a.command in ("install-task", "remove-task"):
         return task(a.command == "install-task", a.out, a.at)
+    if a.command == "done":
+        row = (state_load(a.out).get("deaths") or {}).get(a.value)
+        if not (row and row.get("cause") and a.what):
+            ap.error("done needs the name of an explained death (.wades/deaths/<name>.md) and what was released")
+        wade_death.keep(a.out, a.value, dict(row, fix="done", title=a.what))
+        print("%s: released: %s" % (a.value, a.what))
+        return 0
     if a.command in ("reviews", "fixes"):
+        if a.value not in ("on", "off"):
+            ap.error("%s on|off" % a.command)
         state = state_set(a.out, **{a.command: a.value != "off"})
         print("automatic %s are %s" % (a.command, "on" if state[a.command] else "off"))
         return 0

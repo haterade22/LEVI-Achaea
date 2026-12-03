@@ -428,7 +428,7 @@ class Analysis(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             a = stats.analyse(make_db(d, []))
             adv = report.advice(a)
-            self.assertEqual([x["strength"] for x in adv], ["note"])
+            self.assertEqual(adv, [], "a number of deaths that is too small is no advice: each one has its own explanation")
             self.assertIn("No death recorded yet", report.page(a, adv, None, 1))
             self.assertEqual(report.insights(a, adv, [], 1)["top"], [])
 
@@ -541,7 +541,7 @@ class Timer(unittest.TestCase):
 
 SAY = "WHAT HAPPENED\nWe did not shield.\n\nVERDICT: "
 YES = {"cause": "no shield at 30% health", "kind": "code", "fix": True, "title": "Shield first", "change": "a.lua, f: shield first.", "rule": "",
-       "same_as": "", "player": "sip"}
+       "same_as": "", "improve": [{"who": "system", "what": "Shield at 30%", "proof": "10:21:15"}, {"who": "player", "what": "sip", "proof": "10:21:16"}]}
 CODE, TEST = "src_new/scripts/a.lua", "src_new/tests/test_a.lua"
 
 
@@ -624,6 +624,7 @@ class Death(unittest.TestCase):
         self.assertEqual(calls[0][1], self.main)
         self.assertIn("slain by a nascent vampire", calls[0][0])
         self.assertIn('"ripple": 41', calls[0][0])
+        self.assertNotIn("not_recorded", calls[0][0])
         self.assertEqual(self.git("show", "--name-only", "--format=%s", row["branch"]).stdout.split(),
                          ["wade:", "Shield", "first", CODE, TEST])
         self.assertIn("Not reviewed by a person", self.git("log", "-1", "--format=%B", row["branch"]).stdout)
@@ -633,10 +634,10 @@ class Death(unittest.TestCase):
             self.assertEqual(f.read(), "WHAT HAPPENED\nWe did not shield.\n")
         death.settle(self.out)                                       # the branch is there: still ready
         n = death.news(death.state_load(self.out))
-        self.assertEqual(n["lines"], ["your death at ripple 41 (a nascent vampire): no shield at 30% health", "you can: sip",
-                                      "a tested fix is ready: Shield first", 'to ship: tell Claude "release the wade fixes".'])
+        self.assertEqual(n["lines"], ["your death at ripple 41 (a nascent vampire): no shield at 30% health", "to improve (our code): Shield at 30%",
+                                      "to improve (you): sip", "a tested fix is ready: Shield first", 'to ship: tell Claude "release the wade fixes".'])
         self.git("branch", "-D", row["branch"])                      # released, or thrown away
-        self.assertEqual(len(death.news(death.state_load(self.out))["lines"]), 2)
+        self.assertEqual(len(death.news(death.state_load(self.out))["lines"]), 3)
         death.settle(self.out)
         self.assertEqual(death.state_load(self.out)["deaths"]["2026-12-03_102117"]["fix"], "done", "a later death must not wait for it")
         self.assertEqual(self.run_it([])[0], [], "a death is explained once")
@@ -670,7 +671,7 @@ class Death(unittest.TestCase):
             os.remove(os.path.join(self.out, "state.json"))
 
     def test_no_fix_when_the_verdict_or_the_second_look_says_so(self):
-        for change, why in (({"rule": "one ground retreat"}, "your rule: one ground retreat"), ({"fix": False}, ""), ({"kind": "chance"}, ""),
+        for change, why in (({"rule": "one ground retreat"}, "your rule: one ground retreat"), ({"fix": False}, ""), ({"change": ""}, ""),
                             ({"same_as": "2026-12-02_1"}, ""), ({"fix": "true"}, "")):
             calls, row, _ = self.run_it([SAY + json.dumps(dict(YES, **change))])
             self.assertEqual((row["fix"], len(calls)), ("none", 1), change)
@@ -681,25 +682,106 @@ class Death(unittest.TestCase):
         self.assertEqual(death.branches(), [])
 
     def test_an_answer_that_is_none_is_asked_again_later_and_not_for_ever(self):
-        name = "2026-12-03_102117"
-        for n in range(1, death.TRIES + 1):
+        name, why = "2026-12-03_102117", lambda: death.every(self.prof, death.state_load(self.out), time.time())["2026-12-03_102117"]["why"]
+        self.out_dir()
+        self.assertIn("less than 15 minutes", why())
+        for n in range(1, death.EXPLAIN_TRIES + 1):
             _, row, said = self.run_it([RuntimeError("usage limit")] if n % 2 else ["no verdict here"])
             self.assertEqual((row["cause"], row["tries"]), ("", n), said)
             self.assertIsNone(death.news(death.state_load(self.out)))
-            self.assertEqual(self.run_it([])[0], [], "not in the same hour")
-            death.keep(self.out, name, dict(row, at=row["at"] - 4000))
+            self.assertIn("no answer" if n == death.EXPLAIN_TRIES else "tried again later", why())
+            hours = 2 ** (n - 1)                                      # 1, 2, 4, 8, 16: a usage limit can last for a day
+            death.keep(self.out, name, dict(row, at=row["at"] - 3600 * hours + 100))
+            self.assertEqual(self.run_it([])[0], [], "not before %d hours" % hours)
+            death.keep(self.out, name, dict(row, at=row["at"] - 3600 * hours - 100))
         self.assertEqual(self.run_it([])[0], [])
+        self.assertEqual(len(self.run_it([SAY + json.dumps(dict(YES, fix=False))], force=True)[0]), 1, "a person can ask once more")
+        self.assertEqual(self.run_it([], force=True)[0], [], "an explained death is not explained again")
         os.remove(os.path.join(self.out, "state.json"))
         _, row, _ = self.run_it([SAY + json.dumps(YES), RuntimeError("usage limit")])
         self.assertEqual((row["fix"], row["tries"]), ("wanted", 1))
         self.no_tree()
+
+    def test_every_death_is_explained_however_many_there_are(self):
+        more = ["2026-12-03_1%05d" % n for n in range(8)]
+        for name in more:
+            self.log(name)
+        calls, _, said = self.run_it([SAY + json.dumps(dict(YES, fix=False))] * 9)
+        rows = death.state_load(self.out)["deaths"]
+        self.assertEqual((len(calls), sorted(rows)), (9, sorted(more + ["2026-12-03_102117"])), said)
+        self.assertTrue(all(r["cause"] for r in rows.values()))
+        self.log("2026-12-03_190000")
+        self.assertTrue(death.due(self.prof, death.state_load(self.out), time.time()), "the tenth of the day is due too")
+
+    def test_each_death_must_say_how_we_improve(self):
+        for bad in ([], None, "sip", [{"who": "system", "what": "", "proof": "x"}], [{"who": "system", "what": "Shield"}], [{"who": "luck", "what": "a", "proof": "b"}]):
+            self.assertIsNone(death.verdict(SAY + json.dumps(dict(YES, improve=bad))), bad)
+        got = death.verdict(SAY + json.dumps(dict(YES, kind="chance", improve=["x"] + [{"who": "boon", "what": str(n), "proof": "p"} for n in range(5)])))
+        self.assertEqual([i["what"] for i in got["improve"]], ["0", "1", "2"])
+        # a wave that was too strong can still have a change of the code: it is made
+        _, row, said = self.run_it([SAY + json.dumps(dict(YES, kind="chance")), self.edit("FIXED", "real test")])
+        self.assertEqual(row["fix"], "ready", said)
+
+    def test_the_analysis_knows_the_way_to_the_fight(self):
+        rows = []
+        for w, (cls, end) in enumerate((("Magi", "died"), ("Magi", "left"), ("Bard", "died"))):
+            t = w * 1000
+            rows += [{"t": t, "e": "start"}, dict(status(t + 1, 2), cls=cls), rip(t + 50, 2, cls=cls),
+                     dict(t=t + 60, e="offer", n=3, at=2, b=["Good", "Bad"]), dict(t=t + 70, e="claim", n=3, at=2, b="Bad", ok=True), status(t + 80, 3)]
+            rows += [dict(t=t + 99, e="death", n=3, killer="a cat", lives=1, log="deaths/N%d.txt" % w)] if end == "died" else []
+            rows += [rip(t + 100, 3, cls=cls, done=end == "left", hit=[["cat", "fire", 4, 900, 400]]), {"t": t + 110, "e": "end", "n": 3}]
+        with tempfile.TemporaryDirectory() as d:
+            data = stats.analyse(make_db(d, rows))["data"]
+        dead = data["deaths"][-1]
+        got = death.way(data, next(w for w in data["wades"] if w["id"] == dead["wade"]), dead)
+        self.assertEqual(got["boon_screens"], [{"after_ripple": 2, "offered": ["Good"], "taken": ["Bad"]}])
+        data["library"] = [{"boon": "Good", "description": "it heals"}, {"boon": "Bad", "description": "it hurts"}, {"boon": "Other", "description": "x"}]
+        self.assertEqual(death.way(data, data["wades"][-1], dead)["what_these_boons_do"], {"Good": "it heals", "Bad": "it hurts"})
+        self.assertEqual([r["ripple"] for r in got["last_ripples"]], [2, 3])
+        self.assertEqual(got["hits_in_this_ripple"][0]["total"], 900)
+        self.assertEqual(got["this_killer"]["deaths"], 2)
+        self.assertEqual(got["this_killer"]["ripples_met"], 3)
+        self.assertEqual(got["this_ripple_in_all_wades"], {"faced": 3, "ended": 2})
+
+    def test_the_report_says_what_the_deaths_ask_for(self):
+        i = lambda who, what: {"who": who, "what": what, "proof": "why " + what}
+        deaths = {"2026-12-03_141240": {"cause": "c3", "fix": "none", "why": "", "improve": [i("system", "attack it"), i("boon", "Take fire armour.")], "text": "<t3>"},
+                  "2026-12-03_140000": {"cause": "c2", "fix": "done", "title": "Attack", "improve": [i("system", "Attack  it."), i("player", "reimport")], "text": "t2"},
+                  "2026-12-03_102117": {"cause": "", "why": "its log is gone", "ripple": 41, "killer": "a cat"}}
+        got = report.improvements(deaths)
+        self.assertEqual([(x["what"], len(x["deaths"])) for x in got], [("attack it", 2), ("Take fire armour.", 1), ("reimport", 1)])
+        self.assertEqual([x["code"] for x in got], ["The fix was released or dropped: Attack", "", ""])
+        html = report.death_list(deaths)
+        for part in ("3 deaths, 2 explained", "2 of 2 deaths", "12-03 14:12, 12-03 14:00: why attack it [The fix was released", "&lt;t3&gt;", "its log is gone", "a cat: not explained yet"):
+            self.assertIn(part, html)
+        older = dict(deaths, **{"2026-12-03_090000": {"cause": "c1", "fix": "failed", "why": "no test", "improve": [i("system", "attack it")], "text": "t1"}})
+        self.assertEqual(report.improvements(older)[0]["code"], "The fix was released or dropped: Attack", "the newest word about a change counts")
+        self.assertIn("[open]", report.death_list({"2026-12-03_141240": deaths["2026-12-03_141240"]}))
+        self.assertIn("No death with a log yet", report.death_list({}))
+
+    def test_a_death_without_a_row_does_not_look_like_a_wade_without_boons(self):
+        # live: "this build had none of them", and the wade had held Maklak's Promise for 13 ripples
+        self.log("2026-12-03_190000")
+        calls, _, _ = self.run_it([SAY + json.dumps(dict(YES, fix=False))] * 2)
+        self.assertEqual([("not_recorded" in c[0]) for c in calls].count(True), 1)
+        self.assertTrue(all("NOT KNOWN" in c[0] for c in calls))
+
+    def test_a_person_says_that_a_change_is_released(self):
+        self.run_it([SAY + json.dumps(dict(YES, fix=False))])
+        tool = lambda *a: report.main(list(a) + ["--out", self.out])
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(tool("done", "2026-12-03_102117", "v9: shield"), 0)
+            for bad in (("done", "2026-12-03_999999", "v9"), ("done", "2026-12-03_102117"), ("fixes",), ("reviews", "of")):
+                with self.assertRaises(SystemExit):
+                    tool(*bad)
+        rows = death.every(self.prof, death.state_load(self.out), time.time())
+        self.assertEqual(report.improvements(rows)[0]["code"], "The fix was released or dropped: v9: shield")
 
     def test_when_there_is_work(self):
         now = time.time()
         due = lambda **state: death.due(self.prof, state, now)
         self.assertTrue(due())
         self.assertFalse(due(reviews=False))
-        self.assertFalse(due(deaths={str(i): {"at": now - 3600, "cause": "x"} for i in range(death.DAY_MAX)}), "enough for one day")
         seen = {"2026-12-03_102117": {"at": now - 7200, "cause": "x", "fix": "wanted"}}
         self.assertTrue(due(deaths=seen))
         self.assertFalse(due(deaths=seen, fixes=False))
@@ -710,6 +792,11 @@ class Death(unittest.TestCase):
         self.log("2026-11-01_000000", age=40 * 86400)
         self.log("2026-12-03_110000", age=5)
         self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now)], ["2026-12-03_102117"], "not an old one, not one that is still written")
+        self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now, True)], ["2026-12-03_102117", "2026-11-01_000000"], "a person wants the old one too")
+        why = {k: r["why"] for k, r in death.every(self.prof, {}, now).items()}
+        self.assertIn("is old", why["2026-11-01_000000"])
+        self.assertIn("explanations are off", death.every(self.prof, {"reviews": False}, now)["2026-12-03_102117"]["why"])
+        self.assertEqual(death.every(self.prof, {}, now)["2026-12-03_102117"]["killer"], "a nascent vampire")
 
     def test_the_timer_is_silent_when_there_is_nothing_to_do(self):
         at = time.mktime((2026, 12, 3, 7, 40, 0, 0, 0, -1))
@@ -746,7 +833,12 @@ class Death(unittest.TestCase):
         d = {"t": 1, "ripple": 41, "killer": "a <b>vampire", "lives": 3, "sec": 6, "boss": None, "auto": 1, "denizens": "{}", "afflictions": "[]",
              "detail": json.dumps({"log": "deaths/N.txt", "tac": [[-9, "hold|tumble", "prone", -1]]})}
         html = report.death_block(d, "Magi", {"N": dict(YES, text="<i>why</i>", fix="ready", branch="death/N")})
-        for part in ("a &lt;b&gt;vampire", "no shield at 30% health", "&lt;i&gt;why", "waits on the branch death/N: Shield first", "-9.0 to -1.0"):
+        for part in ("a &lt;b&gt;vampire", "no shield at 30% health", "-9.0 to -1.0"):
+            self.assertIn(part, html)
+        self.assertIn("No log was saved", report.death_block(d, "Magi", {}))
+        self.assertIn("Not explained yet: it waits", report.death_block(d, "Magi", {"N": {"cause": "", "why": "it waits"}}))
+        html = report.death_list({"2026-12-03_102117": dict(YES, text="<i>why</i>", fix="ready", branch="death/N")})
+        for part in ("&lt;i&gt;why", "waits on the branch death/N: Shield first"):
             self.assertIn(part, html)
 
 
