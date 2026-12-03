@@ -13,9 +13,10 @@ packageName: ''
 
 ataxia.updater = ataxia.updater or {}
 
-local UPDATE_URL = "https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Levi_Ataxia.mpackage"
--- The names that our package can have: the one until now, and the one that it gets in stage 2 of the rename
--- (docs/plans/system-rename.md). Mudlet takes the name from the package's config.lua, not from the file.
+local UPDATE_URL = "https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Book_of_Leviticus.mpackage"
+-- The names that our package can have: the one before v4.7.586, and the one since then (docs/plans/system-rename.md,
+-- stage 2). Mudlet takes the name from the package's config.lua, not from the file: each release also has this
+-- package as Levi_Ataxia.mpackage, because an older copy downloads that file.
 local OLD_NAME, NEW_NAME = "Levi_Ataxia", "Book_of_Leviticus"
 local VERSION_URL = "https://raw.githubusercontent.com/haterade22/LEVI-Achaea/main/version.txt"
 -- NOT <profile>/current: Mudlet loads the newest file there at start-up.
@@ -56,7 +57,7 @@ end
 
 -- The folder that a player sees in Mudlet.
 function ataxia.updater.packageName()
-  return installed(NEW_NAME) and NEW_NAME or OLD_NAME
+  return installed(OLD_NAME) and not installed(NEW_NAME) and OLD_NAME or NEW_NAME
 end
 
 -- With both packages installed, each trigger fires twice. `keep` stays, the other name goes. Called from a
@@ -247,25 +248,19 @@ end
 -- Register event handlers via anonymous handlers so they survive uninstallPackage.
 -- The old approach used YAML eventHandlers + a dispatch function named after the script,
 -- but those handlers get removed when the package is uninstalled during self-update.
-if ataxia.updater._downloadHandler then
-  killAnonymousEventHandler(ataxia.updater._downloadHandler)
+-- By name, and never by a kept id: `ataxia` is saved to disk, so a kept id is from an earlier session, and
+-- killAnonymousEventHandler then removes the handler of another script that has this number now. Until v4.7.585
+-- each update did that. Mudlet replaces a handler of the same name by itself.
+local function on(event, handler)
+  if registerNamedEventHandler then
+    registerNamedEventHandler("LEVI updater", event, event, handler)
+  else
+    registerAnonymousEventHandler(event, handler) -- a Mudlet before 4.14
+  end
 end
-if ataxia.updater._errorHandler then
-  killAnonymousEventHandler(ataxia.updater._errorHandler)
-end
-if ataxia.updater._installHandler then
-  killAnonymousEventHandler(ataxia.updater._installHandler)
-end
-
-ataxia.updater._downloadHandler = registerAnonymousEventHandler(
-  "sysDownloadDone", ataxia.updater.onDownloadDone
-)
-ataxia.updater._errorHandler = registerAnonymousEventHandler(
-  "sysDownloadError", ataxia.updater.onDownloadError
-)
-ataxia.updater._installHandler = registerAnonymousEventHandler(
-  "sysInstallPackage", ataxia.updater.onInstalled
-)
+on("sysDownloadDone", ataxia.updater.onDownloadDone)
+on("sysDownloadError", ataxia.updater.onDownloadError)
+on("sysInstallPackage", ataxia.updater.onInstalled)
 
 -- Check for updates on load
 registerAnonymousEventHandler("sysLoadEvent", function()

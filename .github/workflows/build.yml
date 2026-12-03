@@ -237,16 +237,25 @@ jobs:
           cd muddler_project
           ../muddler-bin/muddle-shadow-1.1.0/bin/muddle
 
+      # The same package under its old name. Each copy from before v4.7.586 downloads
+      # releases/latest/download/Levi_Ataxia.mpackage, so a release without that asset stops
+      # the updates of every such player. Never remove it. tools/test_release.py checks this file.
+      - name: Copy the package to its old name
+        run: cp muddler_project/build/Book_of_Leviticus.mpackage muddler_project/build/Levi_Ataxia.mpackage
+
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Levi_Ataxia-${{ github.ref_name }}
-          path: muddler_project/build/Levi_Ataxia.mpackage
+          name: Book_of_Leviticus-${{ github.ref_name }}
+          path: muddler_project/build/Book_of_Leviticus.mpackage
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: The Book of Leviticus ${{ github.ref_name }}
-          files: muddler_project/build/Levi_Ataxia.mpackage
+          files: |
+            muddler_project/build/Book_of_Leviticus.mpackage
+            muddler_project/build/Levi_Ataxia.mpackage
+          fail_on_unmatched_files: true
           generate_release_notes: true

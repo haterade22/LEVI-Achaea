@@ -12,7 +12,7 @@ This repository contains **The Book of Leviticus** (short: LEVI), a Mudlet packa
 
 **Reference System**: Orion (community combat system)
 
-**The name (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. A text for players says The Book of Leviticus or LEVI, and `levi setup`, `levibars` and so on (`tools/tutorial_pages.py --check`). The package file `Levi_Ataxia` and the `ataxia*` Lua names stay until their own stage: `docs/plans/system-rename.md`. Do not rename them in other work.
+**The name (the maintainer, 2026-12-03).** The system is not called "Ataxia" any more. A text for players says The Book of Leviticus or LEVI, and `levi setup`, `levibars` and so on (`tools/tutorial_pages.py --check`). The package is `Book_of_Leviticus` since v4.7.586. The `ataxia*` Lua names, and `Levi_Ataxia` as root folder in `src_new/`, stay until their own stage: `docs/plans/system-rename.md`. Do not rename them in other work.
 
 ---
 
@@ -114,7 +114,7 @@ Up to five sessions work on this repository at the same time. `C` below is `C:/P
 /c/Python314/python -B tools/ci_local.py            # every step of CI's validate job. Push only on "Ready to push: YES"
 /c/Python314/python -B tools/ci_local.py --quick    # the fast steps, while you work
 /c/Python314/python tools/run_lua_tests.py [file]   # the Lua suite, or one test file (Lua 5.1 through lupa)
-./build.sh                                          # src_new -> muddler_project -> Levi_Ataxia.mpackage; one build at a time
+./build.sh                                          # src_new -> muddler_project -> Book_of_Leviticus.mpackage; one build at a time
 ```
 
 - **`src_new/` is the source of truth**: Lua files with a `--[[mudlet` YAML header, named `NNN_Name.lua`; group trees and inline scripts in `_groups.yaml`. `muddler_project/src/` and `muddler_project/build/` are generated. Never edit them.
@@ -132,7 +132,7 @@ Up to five sessions work on this repository at the same time. `C` below is `C:/P
 5. `git push origin HEAD:main`. No pull request (the maintainer, 2026-11-11). `main` has no branch protection.
 6. Watch the `Build & Validate` run for that commit, selected by workflow name (a push also starts "Dementia Mapper"). `python -B tools/release.py tag-ready X.Y.Z` does this: it prints the tag command, with the commit spelled out, only when that run passed.
 7. Only after that run passes: tag that commit and `git push origin vX.Y.Z`. **Push the ONE tag by name. NEVER `git push --tags`**: each stale local tag builds an old release, and the newest build becomes "Latest".
-8. When the tag's run has built the release, refresh `muddler_project/build/` in the main checkout: download `Levi_Ataxia.mpackage` from the release into that folder, and unzip `Levi_Ataxia.xml` from it into the same folder (the release ships only the mpackage; the maintainer imports from that folder, and the xml was left old twice). `python -B tools/release.py post` says whether both files are the release and prints the commands. Then remove the worktree and delete the branch.
+8. When the tag's run has built the release, refresh `muddler_project/build/` in the main checkout: download `Book_of_Leviticus.mpackage` from the release into that folder, and unzip `Book_of_Leviticus.xml` from it into the same folder (the release ships only the mpackage; the maintainer imports from that folder, and the xml was left old twice). `python -B tools/release.py post` says whether both files are the release and prints the commands. Then remove the worktree and delete the branch.
 
 Write a release as ONE `&&` chain with the commit message in a file: a command on the line after a heredoc runs even when the chain failed. `.githooks/pre-push` refuses two `v*` tags in one push, a tag that is not `v` + `version.txt`, a tag whose commit is not on `origin/main`, and a rewrite of `main`. The build system and the IDE tasks: `docs/reference/repository-and-build.md`. The converter's options and the auto-updater: `docs/ai-includes/git-and-release.md`.
 
@@ -250,7 +250,7 @@ Read the document of a system before you change that system. The left column kee
 | The name of the system and its rename in stages | `docs/plans/system-rename.md` |
 | Setup Wizard (leviSetup) | `.claude/projects/setup-wizard/README.md` |
 | The tutorial (`atut`), and what is the maintainer's own item and what every player gets | `.claude/projects/tutorial/README.md`. A release that adds or renames a player's command also changes its lesson; then run `tools/tutorial_pages.py` |
-| Mudlet Mapper (mmp) | `.claude/projects/mapper/README.md` (a separate package; never ship mapper items in Levi_Ataxia) |
+| Mudlet Mapper (mmp) | `.claude/projects/mapper/README.md` (a separate package; never ship mapper items in Book_of_Leviticus) |
 | Lessons Learned; Common Pitfalls & Solutions | `.claude/AGENTS.md` (grep the headings and the bold bullet openings; do not read it whole) |
 | Repository Structure; Build System (Muddler); VS Code; Combat Systems Index | `docs/reference/repository-and-build.md` |
 | Versioning & Auto-Update; the merge rules and their incidents | `docs/ai-includes/git-and-release.md` |

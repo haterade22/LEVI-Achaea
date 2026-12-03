@@ -15,7 +15,7 @@
 **The mapper is a SEPARATE, self-updating package** (IRE mudlet-mapper, its own "Check for updates"
 prompt). `src_new/scripts/mudlet-mapper/` is a stale reference snapshot that the build never ships
 (`INCLUDE_ROOTS = {"Levi_Ataxia"}`), so its code is not what runs. **Never ship copies of mapper items
-inside Levi_Ataxia** -- v4.7.374 removed four copies of its hourly update timer that had been doubling
+inside Book_of_Leviticus** -- v4.7.374 removed four copies of its hourly update timer that had been doubling
 its polling, and that Muddler had merged into one timer (same name, same group) at an unstable
 interval. Before relying on an `mmp.*` name, check it against upstream `mudlet-mapper.xml`, not the
 snapshot.

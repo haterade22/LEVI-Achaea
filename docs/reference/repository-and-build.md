@@ -41,7 +41,7 @@ LEVI-Achaea/
 │       ├── mock_mudlet.lua    # Mudlet API mock (200+ function stubs)
 │       ├── test_runner.lua    # Minimal test framework (describe/it/expect)
 │       └── test_*.lua         # Test files
-├── muddler_project/           # Muddler build project for Levi_Ataxia
+├── muddler_project/           # Muddler build project for Book_of_Leviticus
 │   └── mfile                  # Package metadata JSON (version must match version.txt)
 ├── tools/
 │   ├── convert_to_muddler.py  # Convert src_new → muddler project (multi-package)
@@ -179,7 +179,7 @@ does not, check the tool's version against the runtime's before acting on it.
    cd muddler_project
    E:\muddle-shadow-1.1.0\muddle-shadow-1.1.0\bin\muddle.bat
    ```
-4. **Output**: `muddler_project/build/Levi_Ataxia.mpackage` and `.xml`
+4. **Output**: `muddler_project/build/Book_of_Leviticus.mpackage` and `.xml`
 
 **Requirements**: Java 8+, Muddler 1.1.0, Python 3. `build.sh` / `dmap_build.sh` resolve both
 from candidate lists, so neither path is pinned: a valid pre-set `JAVA_HOME` / `MUDDLE_BAT` wins,
@@ -212,7 +212,7 @@ way while Linux and lupa passed); move such a name into `%TEMP%`, as that test d
 Open the `LEVI-Achaea/` folder in VS Code. Recommended extensions are in `.vscode/extensions.json` (sumneko Lua + Mudlet Scripts SDK).
 
 **Build tasks** (`.vscode/tasks.json` — press `Ctrl+Shift+B`):
-- **Build Levi_Ataxia** (default) — Full convert + Muddler pipeline
+- **Build Book_of_Leviticus** (default) — Full convert + Muddler pipeline
 - **Convert Only** — Just the conversion step, no Muddler
 - **Convert Dry Run** — Preview without writing
 - **Clean Build Output** — Remove `muddler_project/build/`

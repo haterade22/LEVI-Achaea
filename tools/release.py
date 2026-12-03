@@ -14,8 +14,10 @@ workflow name, and prints the tag command with the commit spelled out only when 
 
 post. The maintainer imports the package from muddler_project/build/ in the main checkout. A release
 made from a worktree leaves that folder at the old version (skipped 2026-11-03, 11-05, 11-12). This
-command reads the version inside Levi_Ataxia.mpackage and inside the loose Levi_Ataxia.xml, and
-compares both with the release.
+command reads the version inside Book_of_Leviticus.mpackage and inside the loose Book_of_Leviticus.xml,
+and compares both with the release. A file with the old name there (Levi_Ataxia.*) is stale too: an import
+of it puts the old package back. It also asks GitHub whether the release has the package under BOTH names,
+because each copy from before v4.7.586 downloads the old one.
 
 Exit status: 0 = ready / up to date, 1 = not ready / stale, 2 = NOT RUN (git or gh could not answer).
 """
@@ -30,6 +32,9 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOW = "Build & Validate"
 WALK = 40   # commits of origin/main to look through for the version
+PACKAGE = "Book_of_Leviticus"
+OLD_PACKAGE = "Levi_Ataxia"
+ASSETS = (PACKAGE + ".mpackage", OLD_PACKAGE + ".mpackage")     # what each release must have
 VERSION_IN_PACKAGE = re.compile(r"ataxiaVersion = (?:&quot;|\")([0-9][0-9.]*)")
 
 
@@ -175,10 +180,10 @@ def version_in_xml(text):
 
 
 def version_in_package(path):
-    """The ataxiaVersion inside a .mpackage (a zip that holds Levi_Ataxia.xml), or None."""
+    """The ataxiaVersion inside a .mpackage (a zip that holds Book_of_Leviticus.xml), or None."""
     try:
         with zipfile.ZipFile(path) as package:
-            return version_in_xml(package.read("Levi_Ataxia.xml").decode("utf-8", "replace"))
+            return version_in_xml(package.read(PACKAGE + ".xml").decode("utf-8", "replace"))
     except (OSError, KeyError, zipfile.BadZipFile):
         return None
 
@@ -202,10 +207,24 @@ def judge_build_folder(wanted, in_package, in_xml):
     """[problem rows]; empty when both files hold the wanted version."""
     problems = []
     if in_package != wanted:
-        problems.append("Levi_Ataxia.mpackage holds %s" % (in_package or "no readable version"))
+        problems.append("%s.mpackage holds %s" % (PACKAGE, in_package or "no readable version"))
     if in_xml != wanted:
-        problems.append("the loose Levi_Ataxia.xml holds %s" % (in_xml or "no readable version"))
+        problems.append("the loose %s.xml holds %s" % (PACKAGE, in_xml or "no readable version"))
     return problems
+
+
+def old_files(folder):
+    """The files with the old package name in the build folder."""
+    return [name for name in (OLD_PACKAGE + ".mpackage", OLD_PACKAGE + ".xml") if os.path.exists(os.path.join(folder, name))]
+
+
+def missing_assets(text):
+    """The names of ASSETS that `gh release view --json assets` does not list; None when the text is not an answer."""
+    try:
+        have = {asset["name"] for asset in json.loads(text)["assets"]}
+    except (ValueError, KeyError, TypeError):
+        return None
+    return [name for name in ASSETS if name not in have]
 
 
 def post(version, out=print, root=ROOT):
@@ -225,18 +244,29 @@ def post(version, out=print, root=ROOT):
         out("release: NOT RUN -- cannot find the main checkout.")
         return 2
     folder = os.path.join(main, "muddler_project", "build")
-    in_package = version_in_package(os.path.join(folder, "Levi_Ataxia.mpackage"))
-    in_xml = version_in_loose_xml(os.path.join(folder, "Levi_Ataxia.xml"))
+    status, text = run(["gh", "release", "view", "v" + wanted, "--json", "assets"])
+    missing = missing_assets(text) if status == 0 else None
+    if missing is None:
+        out("release: the assets of v%s were NOT checked (gh could not answer)." % wanted)
+    elif missing:
+        out("release: BROKEN -- v%s has no asset %s. A copy that downloads it cannot update. Both assets are the same package:" % (wanted, " and no ".join(missing)))
+        out("copy the one that is there to the missing name, and run: gh release upload v%s <file>" % wanted)
+    in_package = version_in_package(os.path.join(folder, PACKAGE + ".mpackage"))
+    in_xml = version_in_loose_xml(os.path.join(folder, PACKAGE + ".xml"))
     problems = judge_build_folder(wanted, in_package, in_xml)
-    if not problems:
+    old = old_files(folder)
+    if not problems and not old:
         out("release: UP TO DATE -- %s holds %s in the package and in the loose XML." % (folder, wanted))
-        return 0
+        return 1 if missing else 0
     out("release: STALE -- the release is %s, but in %s:" % (wanted, folder))
-    for row in problems:
+    for row in problems + [name + " is the package under its old name" for name in old]:
         out("  " + row)
     out("The maintainer imports from that folder. Refresh it from the release asset:")
-    out("  gh release download v%s --pattern Levi_Ataxia.mpackage --dir \"%s\" --clobber" % (wanted, folder))
-    out("  cd \"%s\" && unzip -o Levi_Ataxia.mpackage Levi_Ataxia.xml" % folder)
+    if problems:
+        out("  gh release download v%s --pattern %s.mpackage --dir \"%s\" --clobber" % (wanted, PACKAGE, folder))
+        out("  cd \"%s\" && unzip -o %s.mpackage %s.xml" % (folder, PACKAGE, PACKAGE))
+    if old:
+        out("  cd \"%s\" && rm %s" % (folder, " ".join(old)))
     out("Then run this again.")
     return 1
 

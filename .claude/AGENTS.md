@@ -158,6 +158,9 @@
   and `deepMerge` lets a disk value overwrite unconditionally, so a run-scoped guard stored
   there survives a reload while the non-persisted globals it guards do not -- defeating itself
   on exactly the path it exists for.
+  **A handler id there does worse: `killAnonymousEventHandler` takes a number, and after a load the number is from an earlier session, so it
+  removes a handler of another script.** The updater did this at each update until v4.7.585. For a handler that a reload replaces, use
+  `registerNamedEventHandler(user, name, event, fn)`: Mudlet keeps the id and replaces the old one. (`tools/check_orphans.py`, check 3, lists the other sites.)
 - **A passing test in the wrong `describe` is invisible.** It inflates the count, exercises the
   right function, and proves nothing about the block it claims to cover. When a helper name
   recurs across blocks in a file, anchor edits on something unique to the block.

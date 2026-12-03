@@ -1,12 +1,12 @@
 ---
 name: build
-description: Build the Levi_Ataxia Mudlet package from src_new sources
+description: Build the Book_of_Leviticus Mudlet package from src_new sources
 user_invocable: true
 ---
 
 # Build LEVI-Achaea Package
 
-Run the full build pipeline for the Levi_Ataxia Mudlet package.
+Run the full build pipeline for the Book_of_Leviticus Mudlet package.
 
 ## Arguments
 - No args: full build (convert + Muddler)
@@ -24,7 +24,7 @@ Run the full build pipeline for the Levi_Ataxia Mudlet package.
 2. Check the exit code. If non-zero, report the error output.
 
 3. On success, report:
-   - Build output location: `muddler_project/build/Levi_Ataxia.mpackage`
+   - Build output location: `muddler_project/build/Book_of_Leviticus.mpackage`
    - File size of the built package
    - Any warnings from the conversion step
 
@@ -38,7 +38,7 @@ Run the full build pipeline for the Levi_Ataxia Mudlet package.
    - **Never `git push --tags`.** It pushes every stale local tag, each of which fires the
      `v*` release workflow against that tag's OLD source. GitHub picks "Latest" by publish
      time, not semver, so the last stale release to finish hijacks
-     `/releases/latest/download/Levi_Ataxia.mpackage` — the URL `sysupdate` installs from.
+     `/releases/latest/download/Book_of_Leviticus.mpackage` — the URL `sysupdate` installs from.
      Push the one tag by name. `.githooks/pre-push` refuses two `v*` tags in one push.
 
 ## Requirements

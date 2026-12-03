@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-03 - v4.7.586: the package is called Book_of_Leviticus
+
+**What.** Stage 2, step 2 of the rename (`docs/plans/system-rename.md`). The package in Mudlet was `Levi_Ataxia`. It is `Book_of_Leviticus` now, and so is its folder in the script, trigger and alias editors.
+
+**What a player does: `sysupdate`, as always.** It removes the old package and installs the new one. Settings, lists and the name book stay, and so do items outside of the package. An install by hand works too: the
+new package removes the old one. Commands and messages do not change.
+
+- **A release has the package twice, with the same content:** `Book_of_Leviticus.mpackage`, and `Levi_Ataxia.mpackage` for each copy from before this version, because such a copy downloads that file. The build fails when one is missing.
+- The updater downloads the new file.
+- **Fixed: an update could switch off a part of another script until the next restart.** The updater kept the numbers of its event handlers in the saved settings. After a start of Mudlet they were from an earlier session, and
+  the scripts of the new package removed whatever handlers had these numbers now. Mudlet's named handlers have no such number to keep. The test on the copy of the real profile showed it: one message came twice.
+- **Fixed in the build:** the converter deleted only the output folder of its own package name, so a tree with an older build gave a package with each item twice. It deletes the output of each type now.
+- `tools/release.py post` looks at the new file names, names an old file that is left in the import folder, and reads whether the release has both assets. `tools/test_release.py` compares the five places that hold the name.
+
+**Why now.** v4.7.582 knows both names, and the test in a real Mudlet shows that also much older copies update cleanly.
+
+**How it was tested.** `tools/mudlet_install_test.py` with this build: 13 cases pass, from v4.7.582, .577, .400, .208 and .100. The same update
+ran on a copy of the maintainer's own profile, with guards that refused every network call: one package before and after a restart, the same settings, hunting lists, names and areas, and each item of the other packages unchanged.
+**Not tested:** the download itself, another version of Mudlet, Mac and Linux.
+
+**The names inside the code** (`ataxia.*`, `ataxiaBasher` and so on) stay until stage 3. A player's own aliases that use them work as before.
+
 ## 2026-12-03 - v4.7.585: trade in an extra with two clicks
 
 **Why.** The maintainer, about `stocklog extras`: "Can I get a button or something next to each item to run the command to trade it in?"

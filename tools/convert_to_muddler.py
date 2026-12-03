@@ -32,7 +32,8 @@ import yaml
 # Constants
 # ---------------------------------------------------------------------------
 
-PACKAGE_NAME = "Levi_Ataxia"
+# The name of the package in Mudlet. INCLUDE_ROOTS below is another thing: the root folder of our items in src_new/.
+PACKAGE_NAME = "Book_of_Leviticus"
 PACKAGE_TITLE = "The Book of Leviticus: a combat and hunting system for Achaea"
 def _read_version_txt():
     """Read version from version.txt (single source of truth)."""
@@ -796,18 +797,18 @@ class MuddlerConverter:
             items = all_items.get(pkg_type, [])
             nmap = name_maps.get(pkg_type, {})
 
+            # Wipe the output of the WHOLE type first, so that no file of an earlier run is built in: a stale .lua
+            # file, and the folder of a package with another name. Muddler packs every folder that has a
+            # <type>.json, so a tree that was built before the rename would give each item twice.
+            # An error here stops the build on purpose.
+            type_root = self.output_dir / "src" / TYPE_DIRS[pkg_type]
+            if type_root.exists():
+                shutil.rmtree(type_root)
+
             if not tree and not items:
                 continue
 
-            type_dir = self.output_dir / "src" / TYPE_DIRS[pkg_type] / self.package_name
-            # Wipe the per-package output dir before writing so orphaned files from
-            # previous runs (e.g. collision-renamed alias variants that were later
-            # merged/renamed in source) can't linger and get baked into the build.
-            # Muddler builds from the fresh <type>.json manifest we write below, but
-            # stale .lua files here are a persistent source of "duplicate alias"
-            # confusion, so keep the directory in lock-step with the current source.
-            if type_dir.exists():
-                shutil.rmtree(type_dir, ignore_errors=True)
+            type_dir = type_root / self.package_name
             type_dir.mkdir(parents=True, exist_ok=True)
 
             # Collect all Lua files from the tree (recursively)

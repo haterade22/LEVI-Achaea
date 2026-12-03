@@ -6,6 +6,7 @@ import contextlib
 import io
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -52,6 +53,17 @@ class BuildNameMap(unittest.TestCase):
     def test_a_name_with_no_twin_keeps_its_plain_filename(self):
         rows = items(("Smoked", ("Root", "Groups")), ("Rebounding", ("Root", "Groups")))
         self.assertEqual(sorted(name_map(rows).values()), ["Rebounding", "Smoked"])
+
+
+class WriteOutput(unittest.TestCase):
+    def test_the_folder_of_another_package_name_goes_away(self):
+        # A tree built as Levi_Ataxia and then as Book_of_Leviticus had both folders, and Muddler packs both.
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            node = {"name": "Smoked", "_safe_name": "Smoked", "_lua_code": "smoke()"}
+            for name in ("Levi_Ataxia", "Book_of_Leviticus"):
+                converter = ctm.MuddlerConverter("src", out, package_name=name)
+                converter._write_output({"aliases": [node]}, {"aliases": items(("Smoked", ("Root",)))}, {})
+            self.assertEqual([p.parent.name for p in Path(out).rglob("aliases.json")], ["Book_of_Leviticus"])
 
 
 class ExtractLuaFiles(unittest.TestCase):

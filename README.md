@@ -2,7 +2,7 @@
 
 A comprehensive [Mudlet](https://www.mudlet.org/) automation and combat system for [Achaea](https://www.achaea.com/), an Iron Realms Entertainment MUD. Its short name is **LEVI**: its messages in the game start with `(LEVI):`.
 
-> **New name.** The system is called The Book of Leviticus since v4.7.578. The package file keeps its old name, `Levi_Ataxia.mpackage`, so an installed copy updates as before. See [Credits](#credits) for the names of the commands.
+> **New name.** The system is called The Book of Leviticus since v4.7.578. Its package is called `Book_of_Leviticus` since v4.7.586; before, it was `Levi_Ataxia`. An installed copy changes over when you type `sysupdate`, and your settings stay. See [Credits](#credits) for the names of the commands.
 
 The repo also holds an **[Achaea knowledge base](#achaea-knowledge-base)** (`kb/`): the game's own data on all 203 afflictions, every class's 1,929 abilities, curing, defences and mechanics, cross-checked against the code.
 
@@ -10,7 +10,7 @@ The repo also holds an **[Achaea knowledge base](#achaea-knowledge-base)** (`kb/
 
 Get the latest release:
 
-**[Download Levi_Ataxia.mpackage](https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Levi_Ataxia.mpackage)**
+**[Download Book_of_Leviticus.mpackage](https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Book_of_Leviticus.mpackage)**
 
 See all versions on the [Releases page](https://github.com/haterade22/LEVI-Achaea/releases).
 
@@ -18,7 +18,7 @@ Also in this repo: **[Dementia Mapper](#dementia-mapper-standalone-package)** �
 
 ### Installation
 
-1. Download `Levi_Ataxia.mpackage` from the link above
+1. Download `Book_of_Leviticus.mpackage` from the link above
 2. In Mudlet, go to **Package Manager** (toolbox icon)
 3. Click **Install** and select the downloaded `.mpackage` file
 4. Connect to Achaea — the system will load automatically
@@ -276,7 +276,7 @@ Defaults: health, mana, and cape enabled; willpower and endurance off. Drag bars
 | Feature | Description |
 |---------|-------------|
 | **Version Check** | Automatic check on login — compares local version against GitHub `version.txt` |
-| **One-Command Update** | Type `sysupdate` to download, back up your profile, uninstall old, install new, and clean up. Edits inside `Levi_Ataxia` are replaced |
+| **One-Command Update** | Type `sysupdate` to download, back up your profile, uninstall old, install new, and clean up. Edits inside `Book_of_Leviticus` are replaced |
 | **Async Downloads** | Uses Mudlet's `sysDownloadDone` event pattern (no fragile timer delays) |
 | **Error Handling** | Reports download failures via `sysDownloadError` |
 
@@ -714,8 +714,8 @@ Download `Dementia_Mapper.mpackage` from [Releases](https://github.com/haterade2
 ## Quick Install
 
 **Option A** — Download the latest release:
-1. Go to [Releases](https://github.com/haterade22/LEVI-Achaea/releases/latest) and download `Levi_Ataxia.mpackage`
-   - Direct link: https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Levi_Ataxia.mpackage
+1. Go to [Releases](https://github.com/haterade22/LEVI-Achaea/releases/latest) and download `Book_of_Leviticus.mpackage`
+   - Direct link: https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Book_of_Leviticus.mpackage
 2. Open Mudlet → Package Manager → Install
 3. Select the `.mpackage` file
 
@@ -735,7 +735,7 @@ The system includes a built-in auto-updater. On every login, it checks for new v
 
 The `sysupdate` command downloads the latest `.mpackage` from [GitHub Releases](https://github.com/haterade22/LEVI-Achaea/releases/latest), saves your settings and a backup of your profile (`<profile>/sysupdate_backups/`, the last 3), uninstalls the old package, installs the new one, and cleans up automatically.
 
-**An update replaces every edit inside `Levi_Ataxia`.** Keep your own items in your own top-level folder, outside the package: they stay. See [Keeping Your Own Changes](GETTING_STARTED.md#keeping-your-own-changes).
+**An update replaces every edit inside `Book_of_Leviticus`.** Keep your own items in your own top-level folder, outside the package: they stay. See [Keeping Your Own Changes](GETTING_STARTED.md#keeping-your-own-changes).
 
 ---
 
@@ -773,12 +773,12 @@ cd muddler_project
 /path/to/muddler/bin/muddle         # Linux/macOS
 ```
 
-Output: `muddler_project/build/Levi_Ataxia.mpackage`
+Output: `muddler_project/build/Book_of_Leviticus.mpackage`
 
 ### Step 3: Install in Mudlet
 
 1. Open Mudlet → Package Manager
-2. Install `muddler_project/build/Levi_Ataxia.mpackage`
+2. Install `muddler_project/build/Book_of_Leviticus.mpackage`
 3. **One-time:** add a saved variable `_ataxia_backup` (type: table) in Mudlet's Variables panel. Settings
    live per-profile on disk; `_ataxia_backup` is the redundancy layer the resilient loader falls back to if
    a disk file goes missing or corrupt — add it before configuring anything.
@@ -958,7 +958,7 @@ python tools/convert_to_muddler.py --help
   --output, -o       Output Muddler project directory (default: ./muddler_project)
   --verbose, -v      Enable verbose output
   --dry-run, -n      Scan and report without writing
-  --package-name     Package name (default: Levi_Ataxia)
+  --package-name     Package name (default: Book_of_Leviticus)
   --package-title    Human-readable title
   --package-version  Version string (default: read from version.txt)
   --package-author   Author name (default: Leviticus)
@@ -1069,7 +1069,7 @@ Open the `LEVI-Achaea/` folder. Press **Ctrl+Shift+B** to build, or use **Termin
 
 | Task | Description |
 |------|-------------|
-| **Build Levi_Ataxia** | Full convert + Muddler pipeline (default) |
+| **Build Book_of_Leviticus** | Full convert + Muddler pipeline (default) |
 | **Convert Only** | Run conversion without building |
 | **Convert Only (Dry Run)** | Preview conversion output |
 | **Clean Build Output** | Remove `muddler_project/build/` |

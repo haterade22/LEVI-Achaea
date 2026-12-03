@@ -3,8 +3,9 @@
 
     python tools/mudlet_install_test.py --new Book.mpackage --old Levi_Ataxia-4.7.577.mpackage [--old ...]
 
-    --new FILE      the package with the new name (convert_to_muddler.py --package-name Book_of_Leviticus, then Muddler)
-    --old FILE      a package with the name Levi_Ataxia. Repeat it: each one is an installed copy that updates
+    --new FILE      the package with the new name: muddler_project/build/Book_of_Leviticus.mpackage after ./build.sh
+    --old FILE      a package with the name Levi_Ataxia (a release before v4.7.586). Repeat it: each one is an installed copy
+                    that updates. The first one must be from v4.7.582 to v4.7.585: the cases "back to the old name" use it
     --mudlet DIR    the folder of Mudlet.exe (default: the newest app-* of this machine)
     --work DIR      where the copy of Mudlet and the profiles go (default: a new folder in TEMP, deleted at the end)
     --keep          keep that folder

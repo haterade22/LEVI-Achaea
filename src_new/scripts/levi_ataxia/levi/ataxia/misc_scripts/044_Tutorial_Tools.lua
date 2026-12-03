@@ -127,7 +127,7 @@ ataxiaTutorial.addChapter({
       text = {
         "The package looks for a new version five seconds after it loads, and tells you. An update replaces the code and "
           .. "nothing else: your settings, lists, profiles and the name book lie in your Mudlet profile, outside of the package.",
-        "So never edit a script inside Levi_Ataxia: the next update takes it away. Write your own aliases and triggers outside "
+        "So never edit a script inside Book_of_Leviticus: the next update takes it away. Write your own aliases and triggers outside "
           .. "of that folder, in your profile. They can use everything that this tutorial shows, with {!expandAlias} in Lua.",
         "New things come several times a week. The tutorial tells you when a page has new commands; it marks them in the menu "
           .. "with a ! ({atut}).",

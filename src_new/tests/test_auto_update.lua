@@ -241,11 +241,39 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     ataxia.updater.versionFile = TMP .. "/version.txt"
     write(ataxia.updater.versionFile, "2.0.0")
     ataxia.updater.onDownloadDone(nil, ataxia.updater.versionFile)
-    expect(echoed("replaces edits inside Levi_Ataxia")).toBe(true)
+    expect(echoed("replaces edits inside Book_of_Leviticus")).toBe(true)
   end)
 end)
 
--- Stage 2 of the rename (docs/plans/system-rename.md): the package is called Levi_Ataxia now and Book_of_Leviticus later.
+-- `ataxia` is saved to disk. Until v4.7.585 the handler ids were in it, and an update killed "its" handlers by ids of an earlier
+-- session. Mudlet (Other.lua, 5.1.1) removes whatever handler has that number.
+describe("the updater's event handlers", function()
+  it("takes no handler of another script away, and has one for each event after an update", function()
+    local realAnonymous, realNamed, realKill = registerAnonymousEventHandler, registerNamedEventHandler, killAnonymousEventHandler
+    local live, named, nextId = {}, {}, 0
+    registerAnonymousEventHandler = function(event) nextId = nextId + 1; live[nextId] = event; return nextId end
+    killAnonymousEventHandler = function(id) live[id] = nil end
+    registerNamedEventHandler = function(user, name, event)
+      local key = user .. "|" .. name
+      if named[key] then live[named[key]] = nil end
+      named[key] = registerAnonymousEventHandler(event)
+    end
+    local function count(event) local n = 0; for _, e in pairs(live) do if e == event then n = n + 1 end end return n end
+    local function load() dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/021_Auto_Update.lua") end
+
+    for _ = 1, 3 do registerAnonymousEventHandler("gmcp.Char.Vitals") end -- other scripts: ids 1 to 3
+    load()
+    ataxia.updater._downloadHandler, ataxia.updater._errorHandler, ataxia.updater._installHandler = 1, 2, 3 -- from the saved file
+    load() -- the scripts of the new package
+
+    expect(count("gmcp.Char.Vitals")).toBe(3)
+    for _, event in ipairs({ "sysDownloadDone", "sysDownloadError", "sysInstallPackage" }) do expect(count(event)).toBe(1) end
+    ataxia.updater._downloadHandler, ataxia.updater._errorHandler, ataxia.updater._installHandler = nil, nil, nil
+    registerAnonymousEventHandler, registerNamedEventHandler, killAnonymousEventHandler = realAnonymous, realNamed, realKill
+  end)
+end)
+
+-- Stage 2 of the rename (docs/plans/system-rename.md): the package was Levi_Ataxia until v4.7.585 and is Book_of_Leviticus since then.
 -- Mudlet's own rules, from its source (Host::installPackage, 5.1.1): the name is the one in config.lua, and a name that is
 -- installed is refused.
 describe("SYSUPDATE with both names of the package", function()
@@ -345,7 +373,7 @@ describe("SYSUPDATE with both names of the package", function()
     end
     getPackages = nil -- a client without it
     ataxia.updater.removeOther(NEW)
-    expect(ataxia.updater.packageName()).toBe(OLD)
+    expect(ataxia.updater.packageName()).toBe(NEW)
   end)
 
   it("knows our package by both names, and names the folder that the player has", function()
@@ -353,6 +381,8 @@ describe("SYSUPDATE with both names of the package", function()
       expect(ataxia.updater.isOurs(name)).toBe(ours)
     end
     expect(ataxia.updater.isOurs(nil)).toBe(false)
+    mudlet({ OLD, NEW })
+    expect(ataxia.updater.packageName()).toBe(NEW)
     for _, name in ipairs({ OLD, NEW }) do
       mudlet({ name })
       ataxia.updater.versionFile = TMP .. "/version.txt"

@@ -281,7 +281,7 @@ python tools/convert_to_muddler.py --src ./src_new --output ./muddler_project
 cd muddler_project && muddle.bat
 ```
 
-Output: `muddler_project/build/Levi_Ataxia.mpackage`
+Output: `muddler_project/build/Book_of_Leviticus.mpackage`
 
 ---
 

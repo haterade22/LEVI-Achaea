@@ -2,7 +2,9 @@
 
     python -B tools/test_release.py
 """
+import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -72,11 +74,11 @@ class Post(unittest.TestCase):
 
     def test_version_in_package_and_in_the_loose_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            package = os.path.join(folder, "Levi_Ataxia.mpackage")
+            package = os.path.join(folder, "Book_of_Leviticus.mpackage")
             with zipfile.ZipFile(package, "w") as z:
-                z.writestr("Levi_Ataxia.xml", self.XML % "4.7.501")
-                z.writestr("config.lua", "mpackage = [[Levi_Ataxia]]")
-            loose = os.path.join(folder, "Levi_Ataxia.xml")
+                z.writestr("Book_of_Leviticus.xml", self.XML % "4.7.501")
+                z.writestr("config.lua", "mpackage = [[Book_of_Leviticus]]")
+            loose = os.path.join(folder, "Book_of_Leviticus.xml")
             with open(loose, "w", encoding="utf-8") as fh:
                 fh.write(self.XML % "4.7.496")
             self.assertEqual(rel.version_in_package(package), "4.7.501")
@@ -89,9 +91,45 @@ class Post(unittest.TestCase):
         self.assertEqual(rel.judge_build_folder("4.7.501", "4.7.501", "4.7.501"), [])
         # The state found on 2026-11-13: the package was refreshed, the loose XML was three versions old.
         problems = rel.judge_build_folder("4.7.499", "4.7.499", "4.7.496")
-        self.assertEqual(problems, ["the loose Levi_Ataxia.xml holds 4.7.496"])
+        self.assertEqual(problems, ["the loose Book_of_Leviticus.xml holds 4.7.496"])
         self.assertEqual(len(rel.judge_build_folder("4.7.501", None, None)), 2)
         self.assertIn("no readable version", rel.judge_build_folder("4.7.501", None, "4.7.501")[0])
+
+    def test_a_file_with_the_old_name_is_found(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(rel.old_files(folder), [])
+            for name in ("Levi_Ataxia.xml", "Book_of_Leviticus.xml"):
+                open(os.path.join(folder, name), "w").close()
+            self.assertEqual(rel.old_files(folder), ["Levi_Ataxia.xml"])
+
+    def test_a_release_needs_the_package_under_both_names(self):
+        both = json.dumps({"assets": [{"name": "Book_of_Leviticus.mpackage"}, {"name": "Levi_Ataxia.mpackage"}]})
+        self.assertEqual(rel.missing_assets(both), [])
+        self.assertEqual(rel.missing_assets('{"assets": [{"name": "Book_of_Leviticus.mpackage"}]}'), ["Levi_Ataxia.mpackage"])
+        self.assertIsNone(rel.missing_assets(""), "no answer is not a verdict")
+
+
+class OnePackageName(unittest.TestCase):
+    """The name is in five files. An updater that asks for a file that no release has stops every update (404)."""
+
+    def read(self, *parts):
+        with open(os.path.join(rel.ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_the_build_and_the_updater_use_the_name(self):
+        updater = self.read("src_new", "scripts", "levi_ataxia", "levi", "ataxia", "misc_scripts", "021_Auto_Update.lua")
+        self.assertEqual(json.loads(self.read("muddler_project", "mfile"))["package"], rel.PACKAGE)
+        self.assertEqual(re.findall(r'^PACKAGE_NAME = "(.*?)"', self.read("tools", "convert_to_muddler.py"), re.M), [rel.PACKAGE])
+        self.assertEqual(re.findall(r'^local UPDATE_URL = ".*/releases/latest/download/(.*?)"', updater, re.M), [rel.PACKAGE + ".mpackage"])
+        self.assertIn('local OLD_NAME, NEW_NAME = "%s", "%s"' % (rel.OLD_PACKAGE, rel.PACKAGE), updater)
+
+    def test_the_workflow_publishes_both_assets(self):
+        workflow = self.read(".github", "workflows", "build.yml")
+        release = workflow[workflow.index("softprops/action-gh-release"):]
+        published = re.findall(r"^ +muddler_project/build/(\S+)$", release, re.M)
+        self.assertEqual(sorted(published), sorted(rel.ASSETS))
+        self.assertIn("cp muddler_project/build/%s muddler_project/build/%s" % rel.ASSETS, workflow)
+        self.assertIn("fail_on_unmatched_files: true", release)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ cd muddler_project
 
 **VS Code**: Press `Ctrl+Shift+B` to build. **Claude Code**: Type `/build`.
 
-Output: `muddler_project/build/Levi_Ataxia.mpackage`
+Output: `muddler_project/build/Book_of_Leviticus.mpackage`
 
 Install in Mudlet via Package Manager. **One-time:** add a saved variable `_ataxia_backup` (type: table) in Mudlet's Variables panel — it's the profile-backup fallback the resilient loader uses if a disk save goes missing. Installing loads your settings automatically; reconnect to Achaea for GMCP.
 
@@ -98,7 +98,7 @@ sysupdate
 
 This downloads the latest package from GitHub, replaces the old installation, and cleans up automatically. No manual download or reinstall needed.
 
-**An update replaces every edit you made inside `Levi_Ataxia`.** It uninstalls the whole package and installs the new one, so it cannot keep a changed trigger, alias or script. See [Keeping Your Own Changes](#keeping-your-own-changes).
+**An update replaces every edit you made inside `Book_of_Leviticus`.** It uninstalls the whole package and installs the new one, so it cannot keep a changed trigger, alias or script. See [Keeping Your Own Changes](#keeping-your-own-changes).
 
 ### 5. Test Basic Functionality
 
@@ -271,7 +271,7 @@ Each item type has a `_groups.yaml` defining the folder tree in Mudlet. The conv
 
 ### Updating the Package
 
-**For users**: Just type `sysupdate` in-game. It replaces edits inside `Levi_Ataxia`: see [Keeping Your Own Changes](#keeping-your-own-changes).
+**For users**: Just type `sysupdate` in-game. It replaces edits inside `Book_of_Leviticus`: see [Keeping Your Own Changes](#keeping-your-own-changes).
 
 **For developers releasing a new version**:
 1. Bump version: `/version-bump <new_version>` in Claude Code, or manually update `version.txt`, `muddler_project/mfile`, and `ataxiaVersion` in `_groups.yaml`
@@ -284,7 +284,7 @@ Each item type has a `_groups.yaml` defining the folder tree in Mudlet. The conv
 > **Push the one tag by name — never `git push --tags`.** It pushes every stale local tag too,
 > and each one fires the release workflow against *that tag's old source*. GitHub picks
 > "Latest" by publish time rather than version number, so a stale release published last
-> hijacks `releases/latest/download/Levi_Ataxia.mpackage` — the URL `sysupdate` installs from.
+> hijacks `releases/latest/download/Book_of_Leviticus.mpackage` — the URL `sysupdate` installs from.
 
 ### Rebuild After Editing
 
@@ -338,13 +338,13 @@ Load order within each group is controlled by the numbered file prefixes.
 
 ### Keeping Your Own Changes
 
-`sysupdate` uninstalls `Levi_Ataxia` and installs the new version.
+`sysupdate` uninstalls the package, `Book_of_Leviticus`, and installs the new version. Before v4.7.586 the package was called `Levi_Ataxia`: `sysupdate` removes that one too.
 
 | What you changed | After `sysupdate` |
 |---|---|
-| A trigger, alias, script, timer or key inside `Levi_Ataxia` | Replaced |
-| A new item that you put in a `Levi_Ataxia` folder | Removed |
-| Items in your own top-level folder, outside `Levi_Ataxia` | Kept |
+| A trigger, alias, script, timer or key inside `Book_of_Leviticus` | Replaced |
+| A new item that you put in a `Book_of_Leviticus` folder | Removed |
+| Items in your own top-level folder, outside `Book_of_Leviticus` | Kept |
 | Settings in the saved files (`ataxia`, `basher`, `basherpaths`, `andb`, `slcconfig` in your profile folder) | Kept |
 
 **Put your own items in your own top-level folder.** To change how a package trigger behaves, turn nothing off inside the package: add your own trigger or alias in your folder. If you must edit a package item, keep a copy of the edit in your folder too, because the update replaces it.

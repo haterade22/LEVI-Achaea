@@ -52,6 +52,7 @@ LEAF_TAGS = {
 
 # Only include items under these root groups
 INCLUDE_ROOTS = {"Levi_Ataxia"}
+PACKAGE_NAME = "Book_of_Leviticus"     # as in convert_to_muddler.py
 
 
 def _get_child_text(element, tag: str) -> str:
@@ -214,8 +215,8 @@ def extract_muddler_items(project_dir: str) -> Dict[str, List[Dict]]:
     }
 
     for pkg_type, dir_name in type_dirs.items():
-        json_file = project / "src" / dir_name / "Levi_Ataxia" / f"{dir_name}.json"
-        lua_dir = project / "src" / dir_name / "Levi_Ataxia"
+        json_file = project / "src" / dir_name / PACKAGE_NAME / f"{dir_name}.json"
+        lua_dir = project / "src" / dir_name / PACKAGE_NAME
 
         if not json_file.exists():
             continue

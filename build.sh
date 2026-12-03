@@ -65,4 +65,4 @@ echo "Using MUDDLE_BAT=$MUDDLE_BAT"
 cd muddler_project
 "$MUDDLE_BAT"
 
-echo "=== Build complete: muddler_project/build/Levi_Ataxia.mpackage ==="
+echo "=== Build complete: muddler_project/build/Book_of_Leviticus.mpackage ==="
