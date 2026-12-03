@@ -2,6 +2,15 @@
 
 ---
 
+## 2026-12-03 - v4.7.574: `stocklog extras` knows how many of each weapon we need
+
+**Why.** The maintainer: "we usually need two of each for Knight class weapons, Flails, Morningstars, Scimitars. Not longsword, not bastard, not
+warhamer [...] yes to stiletto [...] yes to battleaxe".
+
+- **Two of each:** flail, morningstar, scimitar, stiletto, battleaxe. The third copy of one name is an extra, and the report shows both copies to keep.
+- **One of each:** longsword, bastard sword, warhammer, rapier, dagger, daegger, scythe, bow, fang, blackjack, lash.
+- A second copy of one staff stays a "you decide" item, because each staff is made for one class. Two weapons with different names are never compared.
+
 ## 2026-12-03 - v4.7.573: The Infernal and the old Shikudo rounds wield your own weapons
 
 **Why.** The maintainer: "fix the leftover item IDs in the Infernal and Shikudo scripts". v4.7.568 named them as leftovers. For any other player each of those

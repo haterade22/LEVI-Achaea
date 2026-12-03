@@ -52,6 +52,11 @@ reports ids. No trade-in syntax is captured in `kb/`.
   that list is never an extra, whatever its name. Also an extra: a second copy of a `D.UNIQUE` item (the
   Lasallian lyre) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note
   About Stacking".
+- **Weapons** (the maintainer, 2026-12-03; `D.WEAPONS`): two of each flail, morningstar, scimitar, stiletto
+  and battleaxe; one of each longsword, bastard sword, warhammer, rapier, dagger, daegger, scythe, bow, fang,
+  blackjack and lash. Counted for each item NAME, so two different scimitars are never compared. `D.NAMED`
+  gives the kind of a weapon whose name does not say it. A staff is for one class, so the player decides.
+  Only weapons that the catalog or the stocking totals know: a forged weapon is never reported.
 - **You decide:** a duplicate that the catalog or the stocking totals know, and that is not in `D.STACKS`
   (gems, tickets, vials, crowns, sigils and so on).
 - **After a stocking** (3 s after the last one) the scan runs when a stocking gave such an item, and reports

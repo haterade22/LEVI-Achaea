@@ -117,6 +117,41 @@ describe("ataxiaDuplicates_find", function()
     expect(#r.check).toBe(0)
   end)
 
+  it("needs two of a weapon wielded in pairs, and one of any other", function()
+    -- The user, 2026-12-03. Names: item_catalog/002, but the two that a stocking gave here.
+    world()
+    ataxiaStockings.data.items["Deisian stiletto"] = 1
+    ataxiaStockings.data.items["barbed lash"] = 1
+    local function over(name, n)
+      local items = {}
+      for i = 1, n do items[i] = it_(i, name) end
+      local r = ataxiaDuplicates_find(items)
+      expect(#r.check).toBe(0)
+      return ids(r.extra), r
+    end
+    for _, name in ipairs({ "a Braincrusher flail", "Matsuhama's morningstar", "a Deisian stiletto",
+      "a Logosian battleaxe", "Malice, a vicious multi-tonal scimitar" }) do
+      expect(over(name, 2)).toBe("")
+      expect(over(name, 4)).toBe("3,4")
+    end
+    for _, name in ipairs({ "Valafar, a crimson-tinged hellforged longsword", "a Hellforge Hammer", "a Soulpiercer",
+      "a crimson-hued daegger", "Gattan'lier's hunger", "a Lupine bow", "Thoth's fang", "a Pandora's blackjack",
+      "a barbed lash", "Elentari's Scourge", "Apocalypse, a blackrock sword of black-hued steel" }) do
+      expect(over(name, 2)).toBe("2")
+    end
+    local _, r = over("a Braincrusher flail", 3)
+    expect(#r.extra[1].kept).toBe(2)
+  end)
+
+  it("leaves a staff to the player, and two weapons of one kind with other names alone", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(1, "a primordial staff"), it_(2, "a primordial staff"),
+      it_(3, "a twisted oaken staff"), it_(4, "a Soulpiercer"), it_(5, "Malice, a vicious multi-tonal scimitar"),
+      it_(6, "Severance, a vorpal sanguine scimitar") })
+    expect(#r.extra).toBe(0)
+    expect(ids(r.check)).toBe("2")
+  end)
+
   it("asks about a stocking item it does not know, and takes the player's word", function()
     world()
     ataxiaStockings.data.items["luxurious black top hat"] = 4

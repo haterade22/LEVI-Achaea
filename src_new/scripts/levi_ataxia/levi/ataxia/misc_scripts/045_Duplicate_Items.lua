@@ -61,6 +61,15 @@ end
 -- One is enough, by the user's word (2026-12-03: "I dont need 3 lyres").
 D.UNIQUE = { ["lasallian lyre"] = true }
 
+-- Weapons: how many of ONE name we need (the user, 2026-12-03). Two of each weapon that is wielded in
+-- pairs, one of each other. A staff is not here: each is made for one class, so the player decides.
+D.WEAPONS = { flail = 2, morningstar = 2, scimitar = 2, stiletto = 2, battleaxe = 2,
+  longsword = 1, bastard = 1, sword = 1, warhammer = 1, rapier = 1, dagger = 1, daegger = 1, scythe = 1,
+  bow = 1, fang = 1, blackjack = 1, lash = 1 }
+-- Named weapons whose name does not say the kind (kinds: item_catalog/002).
+D.NAMED = { ["hellforge hammer"] = "warhammer", ["soulpiercer"] = "rapier", ["gattan'lier's hunger"] = "dagger",
+  ["elentari's scourge"] = "lash" }
+
 -- More than one is normal: spent, collected or used up. Lua patterns on the normal name.
 D.STACKS = {
   "^scintillating gem of ", "tickets?$", "^group of ", "^%d+ ", "mayan crown", "clay chip",
@@ -102,7 +111,16 @@ local function fromStocking(n)
   return false
 end
 
--- "keep", "extra", "power" (and the catalog entry), "check", or nil for all else.
+local function weaponNeed(n)
+  if D.NAMED[n] then return D.WEAPONS[D.NAMED[n]] end
+  for word in n:gmatch("%a+") do           -- whole words: an "elbow" is no bow
+    if D.WEAPONS[word] then return D.WEAPONS[word] end
+  end
+  return nil
+end
+
+-- "keep", "extra", "power" (and the catalog entry), "weapon" (and how many we need), "check", or nil
+-- for all else.
 function ataxiaDuplicates_class(name)
   local n = norm(name)
   local mark = marks()[n]
@@ -113,7 +131,11 @@ function ataxiaDuplicates_class(name)
   for _, p in ipairs(D.STACKS) do
     if n:find(p) then return nil end
   end
-  if e or fromStocking(n) then return "check" end
+  if e or fromStocking(n) then
+    local need = weaponNeed(n)
+    if need then return "weapon", need end
+    return "check"
+  end
   return nil
 end
 
@@ -131,7 +153,8 @@ local function better(a, b)
 end
 
 -- `items`: { { id, name, attrib, where }, ... }. Returns { extra = {...}, check = {...} }, each row
--- { name, items = { the ones too many }, keep = the one to keep, power = power name or nil }.
+-- { name, items = { the ones too many }, keep = the one to keep, kept = { all to keep }, power = power
+-- name or nil }.
 function ataxiaDuplicates_find(items)
   local s = type(ataxia) == "table" and type(ataxia.settings) == "table" and ataxia.settings.artefacts
   local owned = type(s) == "table" and s.powers
@@ -145,8 +168,8 @@ function ataxiaDuplicates_find(items)
   end
 
   local groups, seen = {}, {}
-  local function put(key, kind, power, it, level)
-    groups[key] = groups[key] or { kind = kind, power = power, list = {} }
+  local function put(key, kind, power, it, level, need)
+    groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, list = {} }
     local id = tonumber(it.id)
     for _, had in ipairs(groups[key].list) do if had.id == id then return end end
     table.insert(groups[key].list, { id = id, name = it.name, where = it.where, level = level,
@@ -160,6 +183,8 @@ function ataxiaDuplicates_find(items)
       local kind, e = ataxiaDuplicates_class(it.name)
       if kind == "power" then
         put("power:" .. e.power, "extra", e.power, it, tonumber(e.tier) or 1)
+      elseif kind == "weapon" then
+        put("name:" .. norm(it.name), "extra", nil, it, 1, e)
       elseif kind == "extra" or kind == "check" then
         put("name:" .. norm(it.name), kind, nil, it, 1)
       end
@@ -180,9 +205,11 @@ function ataxiaDuplicates_find(items)
   local out = { extra = {}, check = {} }
   for _, g in pairs(groups) do
     table.sort(g.list, better)
-    local row = { name = g.list[1].name, keep = g.list[1], power = g.power, items = {} }
-    for i = 2, #g.list do
-      if not g.list[i].holds then row.items[#row.items + 1] = g.list[i] end
+    local row = { name = g.list[1].name, keep = g.list[1], power = g.power, items = {}, kept = {} }
+    for i = 1, #g.list do
+      if i <= g.need then
+        row.kept[i] = g.list[i]
+      elseif not g.list[i].holds then row.items[#row.items + 1] = g.list[i] end
     end
     if #row.items > 0 then table.insert(out[g.kind], row) end
   end
@@ -266,8 +293,10 @@ local function showRows(rows, colour)
     for _, it in ipairs(r.items) do
       cecho(string.format("<%s>  %-8d %-38s <grey>%s\n", colour, it.id, it.name, place(it)))
     end
-    cecho(string.format("<green>    keep %d %s<grey>, %s%s\n", r.keep.id, r.keep.name, place(r.keep),
-      r.power and (" (" .. r.power .. ", level " .. r.keep.level .. ")") or ""))
+    for _, k in ipairs(r.kept) do
+      cecho(string.format("<green>    keep %d %s<grey>, %s%s\n", k.id, k.name, place(k),
+        r.power and (" (" .. r.power .. ", level " .. k.level .. ")") or ""))
+    end
   end
 end
 
