@@ -67,6 +67,8 @@ change of the updater. The results for v4.7.586:
 | The new package installed by hand over the old one | the same five | the same, and the old package is removed |
 | Back to the old name, with `sysupdate` and by hand | `Book_of_Leviticus` to v4.7.582 | one package, `Levi_Ataxia`; the settings stay |
 | Both in the profile when Mudlet starts | v4.7.582 and the new name | the old one is removed |
+| `sysupdate` with the real download from GitHub, after the release | v4.7.577 and .400 (the old asset), v4.7.586 (the new one) | the same as the first row |
+| The loose XML imported by hand over the old package | v4.7.582, installed from its mpackage and from its XML | the same as the second row |
 | `sysupdate` on a copy of the maintainer's own profile (by a script that is not in the repository) | v4.7.583 | one package before and after a restart; the settings, the hunting lists, 2,430 names and 80 areas are the same; the 14 items of other packages and the maintainer's own are byte for byte the same |
 
 **It found a fault that every older release has.** The updater judged the install 6 seconds after the uninstall. On this fast PC Mudlet's install event came 0.3 s before that, and 3 of 4 runs of one case said
@@ -76,7 +78,7 @@ change of the updater. The results for v4.7.586:
 update killed the handlers with these numbers: handlers of other scripts, until the next restart. Since v4.7.586 they are named handlers (`registerNamedEventHandler`). The new package does this work, so the
 update to it is already safe.
 
-It does not cover the download itself, another version of Mudlet, a Mac or Linux.
+Not covered: another version of Mudlet, a Mac or Linux, and a person at a real profile (the copy had no connection to the game).
 
 **What still has the old name, until stage 3:** the `hierarchy` row and the `packageName` of each item in `src_new/`, `INCLUDE_ROOTS` in the converter, the folders `src_new/*/levi_ataxia/`, and
 the group "Levi_Ataxia Init" inside the package. A player does not see these, except for that group in the script editor.
