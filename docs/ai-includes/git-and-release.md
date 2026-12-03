@@ -67,6 +67,11 @@ Two pushed branches with no PR sat unmerged for days (`fix/bm-strike-knees`, `do
 - Uses `sysDownloadDone`/`sysDownloadError` events (same pattern as mudlet-mapper), not `tempTimer`
 - **Install triggers a load**: `sysInstallPackage` → `ataxia_updateApplied` → `ataxia_loadSettings()` (when not already loaded), so an install/self-update loads settings immediately — no reconnect required
 
+- **Two names (v4.7.582).** The package is `Levi_Ataxia` now and gets `Book_of_Leviticus` later (`docs/plans/system-rename.md`, stage 2). `ataxia.updater.isOurs` knows both, and
+  `ataxia.updater.removeOther` removes one of them when both are installed
+- **Test a change of the updater in a real Mudlet:** `tools/mudlet_install_test.py` (Windows, by hand, about 1 minute for each case). The Lua tests have a mock of Mudlet, so they cannot show
+  what Mudlet refuses or the order of its events
+
 **Conversion script** (`tools/convert_to_muddler.py`):
 - Strips YAML headers from Lua files, outputs pure Lua
 - Builds nested JSON hierarchy from `_groups.yaml` files

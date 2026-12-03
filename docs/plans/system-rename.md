@@ -12,7 +12,7 @@ item names its folder path. So this is done in stages. Each stage is its own rel
 | Stage | What | State |
 |---|---|---|
 | 1 | What a player sees and types, and the documents for players | v4.7.577; the final name v4.7.578 |
-| 2 | The package file and the Mudlet folder `Levi_Ataxia` | open |
+| 2 | The package file and the Mudlet folder `Levi_Ataxia` | step 1 (a release that knows both names) v4.7.582; step 2 open |
 | 3 | The names inside the code | open, last |
 
 **Until stage 2 and stage 3 are released:** do not rename `Levi_Ataxia` or an `ataxia*` name in other work. A half of a rename is worse than
@@ -38,27 +38,42 @@ The new name of the package is `Book_of_Leviticus`.
 1. **An installed copy downloads one fixed URL**, `releases/latest/download/Levi_Ataxia.mpackage` (`021_Auto_Update.lua`, `UPDATE_URL`), then runs
    `uninstallPackage("Levi_Ataxia")` and installs the file. A release without that asset stops the update of every player for good.
 2. **A player with both packages runs each trigger twice.** So the new package must remove the old one, also when a player installs it by hand.
-3. **Two handlers know our package by the word "Ataxia"** in its name: `ataxia_updateApplied` (`003_Install_System.lua`) and
-   `ataxia.updater.onInstalled` (`021_Auto_Update.lua`). With the new name they do nothing: the settings do not load after an update, and the updater
-   says that the install did not complete. `system_packageName` takes that name too.
+3. **Two handlers know our package by its name**: `ataxia_updateApplied` (`003_Install_System.lua`) and `ataxia.updater.onInstalled` (`021_Auto_Update.lua`). Until
+   v4.7.582 they looked for the word "Ataxia". With another name they did nothing: no settings after an update, and "Update install did NOT complete!".
 
-**The order:**
+**Step 1, a release that knows both names: v4.7.582.** The package is still `Levi_Ataxia`. The two handlers ask `ataxia.updater.isOurs`. The swap of `sysupdate` removes whichever is
+installed. `ataxia.updater.removeOther` removes the other name after an install by hand (the last install wins) and at the start of Mudlet (the new name stays).
 
-1. **A release that knows both names** (still called `Levi_Ataxia`): the two handlers accept both, the swap removes whichever is installed, and the updater
-   reads its asset name from one constant. Nothing else changes. A copy older than this release cannot do step 2 cleanly, so this release must be out for
-   some weeks.
-2. **The release with the new name.** `build.yml` publishes the same content as both assets, `Book_of_Leviticus.mpackage` and `Levi_Ataxia.mpackage`. Mudlet takes the
-   name of a package from its `config.lua`, not from the file name (check this first), so a very old copy that downloads the old asset also gets the new package.
-   At its first load the new package removes `Levi_Ataxia` when that is installed.
-3. **The old asset stays** in each release until we know that nobody needs it.
+**Step 2, the release with the new name.** `build.yml` publishes the same content as two assets, `Book_of_Leviticus.mpackage` and `Levi_Ataxia.mpackage`; `UPDATE_URL` takes the first one.
+**The old asset stays in each release:** every copy from before step 2 downloads it, for as long as somebody has one.
+
+**Facts about Mudlet, read in its source (5.1.1, `Host.cpp`) and seen in the test below:**
+
+- The name of a package is the `mpackage` of its `config.lua`. The name of the file does not matter. So an old copy that downloads `Levi_Ataxia.mpackage` gets the new package.
+- The scripts of the new package run before `sysInstallPackage`. They replace the handlers of the old copy. So **also a copy older than step 1 updates cleanly**, and step 2 does not have to
+  wait for weeks, as the first version of this plan said.
+- Mudlet refuses to install a name that is installed, and it refuses to uninstall while a profile save runs.
+
+**The test: `tools/mudlet_install_test.py`.** It starts a copy of the real Mudlet with its own data folder on a hidden desktop, and lets an installed package update itself. Run it before step 2, and for each
+change of the updater. The results for v4.7.582:
+
+| Case | From | Result |
+|---|---|---|
+| `sysupdate` to the new name | v4.7.582, .577, .400, .208, .100 | each time one package, `Book_of_Leviticus`; each alias once; the settings stay; no failure message |
+| The new package installed by hand over the old one | the same five | the same, and the old package is removed |
+| Back to the old name, with `sysupdate` and by hand | `Book_of_Leviticus` to v4.7.582 | one package, `Levi_Ataxia`; the settings stay |
+| Both in the profile when Mudlet starts | v4.7.582 and the new name | the old one is removed |
+
+**It found a fault that every older release has.** The updater judged the install 6 seconds after the uninstall. On this fast PC Mudlet's install event came 0.3 s before that, and 3 of 4 runs of one case said
+"Update install did NOT complete!" although the update was good. Since v4.7.582 the updater waits for the event, up to 30 seconds.
+
+It does not cover the download itself, another version of Mudlet, a Mac or Linux, and a profile with the player's own items and months of use. So the maintainer does the first update to the new name
+on a copy of the real profile.
 
 **What names the package today:** `tools/convert_to_muddler.py` (`PACKAGE_NAME`, `INCLUDE_ROOTS`), `muddler_project/mfile`, `build.sh`, `.github/workflows/build.yml`,
-`.github/workflows/dmap.yml` (a comment), `.vscode/tasks.json`, `tools/release.py` and its test, the skills `build` and `version-bump`, `021_Auto_Update.lua`, the
-`hierarchy` row and the `packageName` of each item in `src_new/`, the folders `src_new/*/levi_ataxia/`, and the documents. The `hierarchy` rows and the folders change with a script, in the
-quiet time of stage 3; until then the converter can map the root name.
-
-**The test that only the maintainer can do:** on a spare Mudlet profile, install the last `Levi_Ataxia` release, type `sysupdate`, and look: one package in the package manager,
-the settings are there, a trigger fires once. Our tests cannot show this, because the order of Mudlet's install events is not in our mock.
+`.github/workflows/dmap.yml` (a comment), `.vscode/tasks.json`, `tools/release.py` and its test, the skills `build` and `version-bump`, `021_Auto_Update.lua` (`UPDATE_URL`), a lesson of the tutorial
+(`044_Tutorial_Tools.lua`), the `hierarchy` row and the `packageName` of each item in `src_new/`, the folders `src_new/*/levi_ataxia/`, and the documents. The converter already makes the package with
+`--package-name Book_of_Leviticus`; the `hierarchy` rows and the folders can wait for stage 3.
 
 ## Stage 3: the names inside the code
 

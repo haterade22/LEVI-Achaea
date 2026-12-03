@@ -14,12 +14,55 @@ packageName: ''
 ataxia.updater = ataxia.updater or {}
 
 local UPDATE_URL = "https://github.com/haterade22/LEVI-Achaea/releases/latest/download/Levi_Ataxia.mpackage"
+-- The names that our package can have: the one until now, and the one that it gets in stage 2 of the rename
+-- (docs/plans/system-rename.md). Mudlet takes the name from the package's config.lua, not from the file.
+local OLD_NAME, NEW_NAME = "Levi_Ataxia", "Book_of_Leviticus"
 local VERSION_URL = "https://raw.githubusercontent.com/haterade22/LEVI-Achaea/main/version.txt"
 -- NOT <profile>/current: Mudlet loads the newest file there at start-up.
 local BACKUP_DIR = "sysupdate_backups"
 local BACKUP_KEEP = 3
 -- Mudlet refuses uninstallPackage while a profile save runs, so the swap retries once a second.
 local UNINSTALL_MAX_TRIES = 30
+-- Seconds that a good install can take after the first look at it.
+local FINISH_MAX_TRIES = 30
+
+local function installed(name)
+  for _, p in ipairs(getPackages and getPackages() or {}) do
+    if p == name then return true end
+  end
+  return false
+end
+
+-- Is this one of our packages? Loose, as it always was: a copy from the loose XML has the name of that file.
+function ataxia.updater.isOurs(name)
+  local n = tostring(name or ""):lower()
+  return n:find("ataxia", 1, true) ~= nil or n:find(NEW_NAME:lower(), 1, true) ~= nil
+end
+
+-- The folder that a player sees in Mudlet.
+function ataxia.updater.packageName()
+  return installed(NEW_NAME) and NEW_NAME or OLD_NAME
+end
+
+-- With both packages installed, each trigger fires twice. `keep` stays, the other name goes. Called from a
+-- string timer, because it can remove the package that this function came from.
+function ataxia.updater.removeOther(keep, tries)
+  tries = tries or 1
+  local other = (keep == NEW_NAME and OLD_NAME) or (keep == OLD_NAME and NEW_NAME) or nil
+  if not other or not installed(keep) or not installed(other) then
+    return
+  end
+  local _, err = uninstallPackage(other)
+  if not installed(other) then
+    ataxia_Echo("Removed the package " .. other .. ": " .. keep .. " replaces it. Your settings stay.")
+    ataxia_Echo("Restart Mudlet when you can: the old scripts are in memory until then.")
+  elseif tries < UNINSTALL_MAX_TRIES then
+    tempTimer(1, string.format("ataxia.updater.removeOther(%q, %d)", keep, tries + 1))
+  else
+    ataxia_Echo("<red>Both " .. keep .. " and " .. other .. " are installed, so each trigger fires twice. Remove "
+      .. other .. " in the Package Manager." .. (type(err) == "string" and (" (" .. err .. ")") or ""))
+  end
+end
 
 function ataxia.updater.checkVersion()
   ataxia.updater.versionFile = getMudletHomeDir() .. "/levi_version_check.txt"
@@ -29,7 +72,7 @@ end
 function ataxia.updater.doUpdate()
   ataxia.updater.packageFile = getMudletHomeDir() .. "/Levi_update.mpackage"
   ataxia_Echo("Downloading the latest version of The Book of Leviticus...")
-  ataxia_Echo("The update replaces every edit inside Levi_Ataxia. Your own folders stay. A backup is saved first.")
+  ataxia_Echo("The update replaces every edit inside " .. ataxia.updater.packageName() .. ". Your own folders stay. A backup is saved first.")
   downloadFile(ataxia.updater.packageFile, UPDATE_URL)
 end
 
@@ -57,8 +100,15 @@ end
 -- Runs from string-lambda timers: see the note in onDownloadDone.
 function ataxia.updater.swapPackage(tries)
   tries = tries or 1
-  local removed, err = uninstallPackage("Levi_Ataxia")
-  if not removed and type(err) == "string" and err:find("save") then
+  -- Both names: Mudlet refuses to install a package whose name is there already.
+  local busy = false
+  for _, name in ipairs({ OLD_NAME, NEW_NAME }) do
+    if name == OLD_NAME or installed(name) then
+      local removed, err = uninstallPackage(name)
+      if not removed and type(err) == "string" and err:find("save") then busy = true end
+    end
+  end
+  if busy then
     if tries >= UNINSTALL_MAX_TRIES then
       ataxia.updater._pendingInstall = nil
       cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Update stopped: a profile save did not finish.\n")
@@ -84,7 +134,7 @@ function ataxia.updater.onDownloadDone(_, filename)
         cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <orange>The Book of Leviticus v" .. ataxiaVersion .. " loaded.\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>New version available: " .. latest .. "\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Type SYSUPDATE to update.\n")
-        cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>It replaces edits inside Levi_Ataxia. Keep your own items in your own folder.\n\n")
+        cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>It replaces edits inside " .. ataxia.updater.packageName() .. ". Keep your own items in your own folder.\n\n")
       else
         cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <green>The Book of Leviticus v" .. ataxiaVersion .. " is up to date.\n\n")
       end
@@ -126,9 +176,17 @@ end
 -- downloaded mpackage; on failure, keep it as evidence and tell the user --
 -- previously the file was deleted blindly and a failed install left the
 -- system uninstalled with no message at all.
-function ataxia.updater.finishInstall()
+-- Mudlet reads the package in (about 4s here), saves the profile, and raises its event when it gets to it. A fixed
+-- 6s was 0.3s after that event on a fast PC, and a good update said "did NOT complete" when it was a little
+-- slower (tools/mudlet_install_test.py, v4.7.582). So it waits for the event.
+function ataxia.updater.finishInstall(tries)
   local path = ataxia.updater._pendingInstall
   if not path then
+    return
+  end
+  tries = tries or 1
+  if not ataxia.updater._installOk and tries < FINISH_MAX_TRIES then
+    tempTimer(1, "ataxia.updater.finishInstall(" .. (tries + 1) .. ")")
     return
   end
   ataxia.updater._pendingInstall = nil
@@ -145,10 +203,11 @@ end
 -- Confirms the install actually happened (sysInstallPackage only fires on a
 -- real, successful install) and cross-checks the version that came in.
 function ataxia.updater.onInstalled(_, name)
-  if not name or not (name:find("Ataxia") or name:find("ataxia")) then
+  if not ataxia.updater.isOurs(name) then
     return
   end
   ataxia.updater._installOk = true
+  tempTimer(1, string.format("ataxia.updater.removeOther(%q)", name))
   local latest = ataxia.updater.latestKnown
   if latest and ataxiaVersion and ataxiaVersion ~= latest then
     -- GitHub's releases/latest/download redirect is CDN-cached for a few
@@ -194,4 +253,6 @@ ataxia.updater._installHandler = registerAnonymousEventHandler(
 -- Check for updates on load
 registerAnonymousEventHandler("sysLoadEvent", function()
   tempTimer(5, function() ataxia.updater.checkVersion() end)
+  -- Both there from an earlier session: the new name stays.
+  tempTimer(2, string.format("ataxia.updater.removeOther(%q)", NEW_NAME))
 end)

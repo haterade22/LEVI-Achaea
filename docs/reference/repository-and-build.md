@@ -46,6 +46,7 @@ LEVI-Achaea/
 ├── tools/
 │   ├── convert_to_muddler.py  # Convert src_new → muddler project (multi-package)
 │   ├── compare_builds.py      # Compare old XML vs Muddler output
+│   ├── mudlet_install_test.py # Install and update the package in a real, separate Mudlet
 │   ├── mudlet_extract.py      # Extract XML package to src_new
 │   ├── flatten_groups.py      # Flatten intermediate wrapper groups in _groups.yaml
 │   ├── kb_inbox.py            # KB: what is new in the inbox file since the last /kb-ingest

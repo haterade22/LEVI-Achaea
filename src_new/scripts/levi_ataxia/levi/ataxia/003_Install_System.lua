@@ -92,7 +92,7 @@ function ataxia_installSystem()
 end
 
 function ataxia_updateApplied(_, name)
-	if name:find("Ataxia") or name:find("ataxia") then
+	if ataxia.updater.isOurs(name) then -- misc_scripts/021_Auto_Update
 		ataxiaEcho("System package v" .. (ataxiaVersion or "?") .. " has been successfully installed.")
 		-- installPackage / self-update fire sysInstallPackage but NOT sysLoadEvent,
 		-- and ataxia_loadSettings (the only thing that assigns ataxiaNDB, basher,

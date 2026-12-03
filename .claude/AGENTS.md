@@ -531,6 +531,11 @@ re-sent a tumble that was working. Time the action from a log before choosing th
 safety net with a shorter fuse than the thing it protects is a second bug. And prefer the game's
 own completion line to inferring completion from state.
 
+### A fixed delay is a guess about a fast PC: wait for the client's event, and test in the real client (v4.7.582)
+`sysupdate` judged its install 6 seconds after the uninstall. The mock of Mudlet has no such duration, so each test passed. In a real Mudlet the event came, in a good run, 0.3 s
+before the judgement, and 3 of 4 runs printed "did NOT complete" after a good update. `tools/mudlet_install_test.py` starts a real, separate Mudlet; use it (or copy its way) for
+whatever depends on the order or the duration of Mudlet's own work: an install, a profile save, a load.
+
 ### When a corpus exists, audit against it (v4.7.240)
 
 Five consecutive releases each fixed a boon-parsing gap found when an offer screen happened to

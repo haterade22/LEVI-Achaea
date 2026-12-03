@@ -2,6 +2,25 @@
 
 ---
 
+## 2026-12-03 - v4.7.582: the updater knows the package by its old and its new name
+
+**What.** Stage 2, step 1 of the rename (`docs/plans/system-rename.md`). The package is still called `Levi_Ataxia`; later it is called `Book_of_Leviticus`. This version works with both names.
+
+- `sysupdate` removes whichever of the two is installed, then installs the new file. Before, it removed `Levi_Ataxia` only.
+- After an install, the settings load and the updater sees a success under each name. Before, both looked for the word "Ataxia" in the name.
+- **With both installed, each trigger fires twice.** So the system removes the other one: after an install by hand (the last one stays), and at the start of Mudlet (the new name stays).
+- The notices name the folder that the player has.
+- **Fixed: "Update install did NOT complete!" after a good update.** The updater looked 6 seconds after the uninstall. On a fast PC Mudlet's install event came 0.3 seconds before that, so a slower one
+  got the message for nothing, and the downloaded file stayed. Now the updater waits for the event, up to 30 seconds.
+
+**Why.** A player's copy updates itself with its own code. The package can get its new name only when that cannot leave a player with no system, with two, or without settings.
+
+**How it was tested.** `tools/mudlet_install_test.py` is new. It starts a copy of the real Mudlet (5.1.1) with its own data folder on a hidden desktop, and lets an installed package update itself with a file from the
+disk. 13 cases pass: updates and installs by hand from v4.7.582, .577, .400, .208 and .100 to a package with the new name, the way back, and both at the start. The unit tests (`test_auto_update.lua`) cover the same with a mock, and each part of the fix was broken back.
+
+**A correction.** The plan said that a copy older than this version cannot change to the new name cleanly, and that this version must be out for weeks first. The test shows the opposite: the scripts of the new package replace the
+handlers of the old copy before Mudlet raises the install event.
+
 ## 2026-12-03 - v4.7.581: Roll Hide and Maklak's Promise cancel Prey
 
 **Why.** The maintainer: "Prey is canceled out by specific boons like roll hide, maklak's promise, etc. Make sure to account for that". Under the affix Prey the

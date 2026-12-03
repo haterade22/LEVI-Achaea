@@ -205,6 +205,28 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     expect(echoed("profile backup failed")).toBe(true)
   end)
 
+  it("waits for a slow install, and reports one that never comes", function()
+    for _, case in ipairs({ { late = 9, failed = false }, { late = 1000, failed = true } }) do
+      reset()
+      local ticks = 0
+      installPackage = function() end
+      local real = tempTimer
+      tempTimer = function(delay, code)
+        real(delay, code)
+        if tostring(code):find("finishInstall") then
+          ticks = ticks + 1
+          if ticks == case.late then ataxia.updater._installOk = true end -- Mudlet's event comes now
+        end
+      end
+      downloaded()
+      runTimers()
+      expect(echoed("did NOT complete")).toBe(case.failed)
+      expect(read(PACKAGE) ~= nil).toBe(case.failed)
+      expect(ticks < 40).toBe(true)
+      expect(ataxia.updater._pendingInstall).toBe(nil)
+    end
+  end)
+
   it("says nothing about a backup when an older updater ran the install", function()
     reset()
     ataxia.updater._pendingInstall = PACKAGE
@@ -221,6 +243,143 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     ataxia.updater.onDownloadDone(nil, ataxia.updater.versionFile)
     expect(echoed("replaces edits inside Levi_Ataxia")).toBe(true)
   end)
+end)
+
+-- Stage 2 of the rename (docs/plans/system-rename.md): the package is called Levi_Ataxia now and Book_of_Leviticus later.
+-- Mudlet's own rules, from its source (Host::installPackage, 5.1.1): the name is the one in config.lua, and a name that is
+-- installed is refused.
+describe("SYSUPDATE with both names of the package", function()
+  local OLD, NEW = "Levi_Ataxia", "Book_of_Leviticus"
+  local there, incoming, refuse
+
+  local function names() return table.concat(there, "+") end
+  local function mudlet(packages, next_one)
+    reset()
+    there, incoming, refuse = packages, next_one, 0
+    getPackages = function() return { unpack(there) } end
+    uninstallPackage = function(name)
+      calls[#calls + 1] = "uninstall " .. name
+      if refuse > 0 then refuse = refuse - 1; return nil, "a profile save is in progress, try again once it has finished" end
+      for i, p in ipairs(there) do
+        if p == name then table.remove(there, i); return true end
+      end
+      return nil, "package '" .. name .. "' is not installed"
+    end
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      for _, p in ipairs(there) do if p == incoming then return nil, "already installed" end end
+      there[#there + 1] = incoming
+      ataxia.updater.onInstalled("sysInstallPackage", incoming)
+      return true
+    end
+  end
+  local said = {}
+  local realEcho = ataxia_Echo
+  ataxia_Echo = function(s) said[#said + 1] = s end
+  local function heard(part) return table.concat(said, "\n"):find(part, 1, true) ~= nil end
+
+  it("updates from each name to each name, and one package is left", function()
+    for _, from in ipairs({ OLD, NEW }) do
+      for _, to in ipairs({ OLD, NEW }) do
+        mudlet({ "mudlet-mapper", from }, to)
+        downloaded()
+        runTimers()
+        expect(names()).toBe("mudlet-mapper+" .. to)
+        expect(echoed("did NOT complete")).toBe(false)
+        expect(ataxia.updater._installOk).toBe(true)
+        expect(read(PACKAGE)).toBe(nil) -- the download is deleted only after a good install
+      end
+    end
+  end)
+
+  it("updates when both are installed", function()
+    mudlet({ OLD, NEW }, NEW)
+    downloaded()
+    runTimers()
+    expect(names()).toBe(NEW)
+  end)
+
+  it("removes the other one after an install by hand, in both directions, also when a save is running", function()
+    for _, case in ipairs({ { OLD, NEW }, { NEW, OLD } }) do
+      mudlet({ case[1] }, case[2])
+      said, refuse = {}, 3
+      installPackage("by hand")
+      runTimers()
+      expect(names()).toBe(case[2])
+      expect(heard("Removed the package " .. case[1] .. ": " .. case[2] .. " replaces it")).toBe(true)
+    end
+  end)
+
+  it("says what to do when Mudlet never lets the other one go, and does not try for ever", function()
+    mudlet({ OLD }, NEW)
+    said, refuse = {}, 1000
+    installPackage("by hand")
+    runTimers()
+    expect(#calls < 40).toBe(true)
+    expect(heard("each trigger fires twice. Remove Levi_Ataxia in the Package Manager")).toBe(true)
+  end)
+
+  it("at the start of Mudlet with both there, the new name stays", function()
+    mudlet({ OLD, NEW })
+    said = {}
+    local realRegister, onLoad = registerAnonymousEventHandler, nil
+    registerAnonymousEventHandler = function(event, f) if event == "sysLoadEvent" then onLoad = f end return 1 end
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/021_Auto_Update.lua")
+    registerAnonymousEventHandler = realRegister
+    local realDownload = downloadFile
+    downloadFile = function() end
+    onLoad()
+    for _, code in ipairs(timers) do
+      if type(code) == "string" then assert(loadstring(code))() else code() end
+    end
+    downloadFile = realDownload
+    expect(names()).toBe(NEW)
+    expect(heard("Restart Mudlet when you can")).toBe(true)
+  end)
+
+  it("removes nothing when one of them is alone, or for a package that is not ours", function()
+    for _, case in ipairs({ { { OLD }, OLD }, { { NEW }, NEW }, { { OLD }, NEW }, { { NEW }, OLD }, { { OLD, NEW }, "ataxia-fonts" } }) do
+      mudlet(case[1], nil)
+      ataxia.updater.removeOther(case[2])
+      expect(#calls).toBe(0)
+    end
+    getPackages = nil -- a client without it
+    ataxia.updater.removeOther(NEW)
+    expect(ataxia.updater.packageName()).toBe(OLD)
+  end)
+
+  it("knows our package by both names, and names the folder that the player has", function()
+    for name, ours in pairs({ [OLD] = true, [NEW] = true, ["Levi_Ataxia (1)"] = true, ["mudlet-mapper"] = false, Dementia_Mapper = false }) do
+      expect(ataxia.updater.isOurs(name)).toBe(ours)
+    end
+    expect(ataxia.updater.isOurs(nil)).toBe(false)
+    for _, name in ipairs({ OLD, NEW }) do
+      mudlet({ name })
+      ataxia.updater.versionFile = TMP .. "/version.txt"
+      write(ataxia.updater.versionFile, "2.0.0")
+      ataxia.updater.onDownloadDone(nil, ataxia.updater.versionFile)
+      expect(echoed("replaces edits inside " .. name)).toBe(true)
+    end
+  end)
+
+  it("loads the settings after an install under each name, and not for another package", function()
+    local realLoad, realCheck, realAtaxia, realFull = ataxia_loadSettings, ataxiaCheckForMissing, ataxiaEcho, ataxia.loaded
+    local loads = 0
+    ataxiaEcho = function() end
+    ataxia_loadSettings = function() loads = loads + 1 end
+    ataxiaCheckForMissing = function() end
+    ataxia.loaded = nil
+    local before = {}
+    for k, v in pairs(_G) do before[k] = v end
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/003_Install_System.lua")
+    for _, name in ipairs({ OLD, NEW, "mudlet-mapper" }) do ataxia_updateApplied("sysInstallPackage", name) end
+    for k in pairs(_G) do if before[k] == nil then _G[k] = nil end end
+    for k, v in pairs(before) do _G[k] = v end
+    ataxia_loadSettings, ataxiaCheckForMissing, ataxiaEcho, ataxia.loaded = realLoad, realCheck, realAtaxia, realFull
+    expect(loads).toBe(2)
+  end)
+
+  ataxia_Echo, getPackages = realEcho, nil
 end)
 
 -- Restore what other test files share.
