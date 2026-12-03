@@ -39,6 +39,9 @@ patterns:
 local amount = tonumber(matches[2])
 local dtype = matches[3]
 
+-- Magi: our hits land, so the surge count starts over (basher/002).
+if ataxiaBasher_magiSurgeHit then ataxiaBasher_magiSurgeHit() end
+
 if bashStats then
   bashStats.totalDamage = (bashStats.totalDamage or 0) + amount
   bashStats.currentBalanceDamage = (bashStats.currentBalanceDamage or 0) + amount

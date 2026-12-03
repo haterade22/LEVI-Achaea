@@ -1,0 +1,31 @@
+Source: the user's own client (Leviticus, Magi, v4.7.574), Mnemosyne tower, 2026-12-03, read from the live Mudlet buffer; the user pasted 12:13:09 to 12:13:19. Rows verbatim; "..." marks rows left out. A Necromantic room: the thralls strip defences. Blind, mindseye gone, and the last thrall dead: 13 surges in 40 s that hit nothing. The howl line of the surge is not shown while blind. "Equilibrium used: 2.34s." at 12:13:21 is TOUCH MINDSEYE (BASE 3.00 s); its own line is gagged by our trigger 006.
+
+You have slain a mindless thrall, retrieving the corpse.
+...
+12:12:39:921 [9621] [95] |(669014)|[ [ ????? ]] Target: Burns 0 
+...
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of 
+Elemental Fire.
+Equilibrium used: 2.81s.
+12:12:42:015 [12467] [100] |(669014)|[] Target: Burns 0 
+...
+Nothing can be seen here by that name.
+12:12:45:048 [11644] [100] |(669014)|[] Target: Burns 0 
+You are blind and can see nothing but darkness.
+12:12:45:141 [11644] [100] |(669014)|[] Target: Burns 0 
+...
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of 
+Elemental Fire.
+Equilibrium used: 2.81s.
+12:13:18:386 [11698] [100] |(669014)|[] Target: Burns 0 
+The roaring inferno engulfs you as you fight to find a way out.
+Health lost: 823 (fire).
+12:13:19:961 [10875] [100] |(669014)|[] Target: Burns 0 
+(((((((((((((((((((( EQUILIBRIUM:2.687 ))))))))))))))))))))
+Equilibrium used: 2.34s.
+12:13:21:167 [11498] [100] |(669014)|[] Target: Burns 0 
+
+The same wade, the boss takes our reflection (the two lines come together):
+
+One of your reflections has been destroyed! You have 0 left.
+Chief Inspector Wavel El-Mellon Cloussoi the Third rages, seeing his attack fall on your reflection.

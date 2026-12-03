@@ -221,6 +221,32 @@ function ataxia_senseRefused(def)
   end
 end
 
+-- THE MINDSEYE ROUND (user, 2026-12-03: "just touch mindseye so we can see!"). TOUCH MINDSEYE costs
+-- equilibrium (BASE 3.00 s, 2.34 s OURS), so the keeper's plain send waits in the game's queue, and the next
+-- attack round (`queue addclearfull`) deletes it: 40 s blind in a fight
+-- (kb/raw/live/blind_empty_room_surge_2026-12-03.txt). So the basher asks here before each round:
+--   "send"  the touch IS the round (then a QL, because the room list we hold was made while blind)
+--   "hold"  it waits for equilibrium: no attack, for ROUND_HOLD s at most
+--   nil     no need, or the last try did not work: attack, and try again ROUND_RETRY s after that try
+local ROUND_HOLD, ROUND_RETRY = 5, 15
+function ataxia_mindseyeRound()
+  ataxiaTemp = ataxiaTemp or {}
+  local k
+  for _, e in ipairs(ataxia_SENSE_KEEPERS) do if e.def == "mindseye" then k = e end end
+  if not k or not ataxia_senseKeepEnabled("mindseye") or not k.when()
+     or ataxia.defences.mindseye or (ataxia.afflictions and ataxia.afflictions.trueblind) then
+    ataxiaTemp.mindseyeRoundAt = nil
+    return nil
+  end
+  local at = tonumber(ataxiaTemp.mindseyeRoundAt)
+  local age = at and (senseNow() - at)
+  if age and age >= 0 and age < ROUND_HOLD then return "hold" end
+  if age and age >= 0 and age < ROUND_RETRY then return nil end
+  ataxiaTemp.mindseyeRoundAt = senseNow()
+  ataxiaTemp[k.stamp] = senseNow() -- the keeper's own send stays quiet
+  return "send"
+end
+
 -- Called once per prompt. Sends at most one command per sense per hold window.
 function ataxia_senseKeepTick()
   local classOk = ataxia_senseKeepClass()

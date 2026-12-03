@@ -225,6 +225,16 @@ describe("reflection, Hot Springs heal and Miracle lines", function()
     local b3, n3 = paintOf(F034, MIRACLE)
     expect(b3).toBe("hot_pink"); expect(n3).toBe(1)
   end)
+  it("a destroyed reflection is painted: both lines, and the wink-out line (041, 026; user 2026-12-03)", function()
+    local F041, F026 = DIR .. "041_Reflection_Destroyed.lua", DIR .. "026_Reflections_Wink_Out.lua"
+    for _, c in ipairs({ { F041, "One of your reflections has been destroyed! You have 0 left." },
+      { F041, "Chief Inspector Wavel El-Mellon Cloussoi the Third rages, seeing his attack fall on your reflection." },
+      { F026, "All your reflections wink out of existence!" } }) do
+      local b, n = paintOf(c[1], c[2])
+      expect(b).toBe("magenta"); expect(n).toBe(1)
+    end
+    expect(TL.anyMatches(TL.patterns(F041), REFL)).toBe(false)
+  end)
   it("the heal line stamps the clock; the others stamp nothing", function()
     ataxiaTemp = {}
     paintOf(F033, HEAL)

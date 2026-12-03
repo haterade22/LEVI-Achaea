@@ -242,6 +242,20 @@ local function attackRound()
     end
   end
 
+  -- BLIND WITHOUT MINDSEYE: see first (v4.7.576, deffing/007 ataxia_mindseyeRound). Below the flee, the
+  -- shield's danger level and the escapes; above the diagnose and the round.
+  if ataxia_mindseyeRound and danger == "attack" then
+    local see = ataxia_mindseyeRound()
+    if see == "send" then
+      local sepM = (ataxia.settings and ataxia.settings.separator) or ";"
+      whyPick("mindseye", "blind with no mindseye: we cannot see the room")
+      send("queue addclearfull freestand stand" .. sepM .. "touch mindseye" .. sepM .. "ql", false)
+      return
+    elseif see == "hold" then
+      return whyHold("the mindseye touch waits for equilibrium")
+    end
+  end
+
   -- Diagnose if too many unknown afflictions
   if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
     whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)

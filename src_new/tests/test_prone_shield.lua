@@ -93,6 +93,70 @@ local function same(got, want)
   for i = 1, math.max(#got, #want) do expect(got[i]).toBe(want[i]) end
 end
 
+describe("v4.7.576 -- blind without mindseye, the touch is the round", function()
+  local function blind(fn)
+    run(function()
+      local realWhen = ataxia_SENSE_KEEPERS
+      dofile("src_new/scripts/levi_ataxia/levi/ataxia/deffing/007_Sense_Keepers.lua")
+      ataxia.mnemosyne.swarm.disengage = function() return false, "test" end
+      ataxia.defences = { blindness = true }
+      local okB, errB = pcall(fn)
+      if realWhen == nil then
+        for _, k in ipairs({ "ataxia_SENSE_KEEPERS", "ataxia_mindseyeRound", "ataxia_senseKeepTick", "ataxia_senseKeepNeeded",
+          "ataxia_senseKeepEnabled", "ataxia_senseKeepClass", "ataxia_senseAttemptSeen", "ataxia_senseLanded",
+          "ataxia_senseRefused", "ataxia_SENSE_HOLD", "ataxia_SENSE_LANDED_GRACE" }) do _G[k] = nil end
+      end
+      if not okB then error(errB, 0) end
+    end)
+  end
+  local function touches()
+    local n = 0
+    for _, c in ipairs(sent) do if c:find("touch mindseye", 1, true) then n = n + 1 end end
+    return n
+  end
+  it("one queued touch with a look, then no attack until it is up, then the attack", function()
+    blind(function()
+      ataxiaBasher_attack()
+      expect(#sent).toBe(1)
+      expect(sent[1]:find("^queue addclearfull freestand stand.touch mindseye.ql$") ~= nil).toBe(true)
+      clock = clock + 2
+      ataxiaBasher_attack()
+      ataxia_senseKeepTick()
+      expect(touches()).toBe(1)
+      expect(swung).toBe(0)
+      ataxia.defences.mindseye = true
+      ataxiaBasher_attack()
+      expect(swung).toBe(1)
+    end)
+  end)
+  it("a touch that never works holds the attack for 5 s only, and is tried again after 15 s", function()
+    blind(function()
+      ataxiaBasher_attack()
+      clock = clock + 6
+      ataxiaBasher_attack()
+      expect(swung).toBe(1)
+      clock = clock + 10
+      ataxiaBasher_attack()
+      expect(swung).toBe(1)
+      expect(touches()).toBe(2)
+    end)
+  end)
+  it("not blind, or Rimewrought, or a true blindness: attack", function()
+    blind(function()
+      ataxia.defences = {}
+      ataxiaBasher_attack()
+      ataxia.defences = { blindness = true }
+      mnemRimewrought = true
+      ataxiaBasher_attack()
+      mnemRimewrought = nil
+      ataxia.afflictions.trueblind = true
+      ataxiaBasher_attack()
+      expect(swung).toBe(3)
+      expect(#sent).toBe(0)
+    end)
+  end)
+end)
+
 describe("v4.7.521 -- the last stand stands us up before the shield", function()
   it("prone: cq all, the freestand shield, then the stand, as three entries", function()
     run(function()

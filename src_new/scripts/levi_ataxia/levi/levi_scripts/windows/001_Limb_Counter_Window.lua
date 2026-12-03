@@ -526,11 +526,17 @@ function tarc.write()
 
     -- Denizens in Room (only when basher enabled)
     if ataxiaBasher and ataxiaBasher.enabled and ataxia.denizensHere then
-      local count = 0
-      for _ in pairs(ataxia.denizensHere) do count = count + 1 end
+      -- Our own beasts (the ashbeast, the falcon, ...) are no denizens to us (user, 2026-12-03).
+      local shown, count = {}, 0
+      for id, name in pairs(ataxia.denizensHere) do
+        if not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(name)) then
+          shown[id] = name
+          count = count + 1
+        end
+      end
       if count > 0 then
         tarc:cecho("\n   <yellow>Denizens (" .. count .. ")<reset>\n")
-        for id, name in pairs(ataxia.denizensHere) do
+        for id, name in pairs(shown) do
           if id == target then
             tarc:cecho("   <green>> " .. name .. "<reset>\n")   -- current target
           else

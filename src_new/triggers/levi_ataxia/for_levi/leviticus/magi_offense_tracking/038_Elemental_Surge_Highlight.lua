@@ -47,6 +47,8 @@ patterns:
 -- It also tells the surge round that the surge works (ataxiaBasher_magiSurgeLanded). Each line is longer than one row, so the next rows are painted until the sentence ends
 -- (the same way as 032).
 if ataxiaBasher_magiSurgeLanded then ataxiaBasher_magiSurgeLanded() end
+-- One count for each surge, on the second line: blind, the first one (the howl) is not shown.
+if ataxiaBasher_magiSurgeCast and type(line) == "string" and line:find("^Kkractle") then ataxiaBasher_magiSurgeCast() end
 local function surgeDisplay()
   if type(line) ~= "string" or not selectString or not tempLineTrigger then return end
   local function paint(row)

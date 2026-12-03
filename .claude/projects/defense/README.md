@@ -13,7 +13,7 @@ src_new/scripts/levi_ataxia/levi/ataxia/deffing/007_Sense_Keepers.lua      # Mon
 src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/036_Group_Danger.lua  # PvP: who is on us, EPITOMISE by itself, the 50% warning
 ```
 
-**MINDSEYE KEEPER (v4.7.378, user: "touch mindseye, thralls tend to strip defences").** Blind, the room hides its occupants ("A mysterious entity abides") and the explorer's look-ahead sees nothing. A third `ataxia_SENSE_KEEPERS` entry: any class (`anyClass`), only while `ataxia.defences.blindness` is up (`when`), not under Rimewrought, `touch mindseye` with a 4s `hold` (not the trance hold). Off with `ataxia.settings.senseKeep.mindseye = false`.
+**MINDSEYE KEEPER (v4.7.378, user: "touch mindseye, thralls tend to strip defences").** Blind, the room hides its occupants ("A mysterious entity abides") and the explorer's look-ahead sees nothing. A third `ataxia_SENSE_KEEPERS` entry: any class (`anyClass`), only while `ataxia.defences.blindness` is up (`when`), not under Rimewrought, `touch mindseye` with a 4s `hold` (not the trance hold). Off with `ataxia.settings.senseKeep.mindseye = false`. **In a fight the touch is the basher's round (v4.7.576, `ataxia_mindseyeRound`, asked by `attackRound` in basher/001):** it costs equilibrium (2.34 s OURS, BASE 3.00), so the plain send waited in the game's queue and the next `addclearfull` deleted it. The round is `touch mindseye` + `ql`; the attacks are held for at most 5 s, and a touch that does not work is tried again after 15 s.
 
 **MONK/BLADEMASTER SENSE KEEPERS -- THE POINT IS HERB BALANCE (v4.7.315/316).** DEAF and BLIND are
 defences we WANT UP, and they are TIMED -- they lapse on their own, and a mob or a venom can strip

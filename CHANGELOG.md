@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-03 - v4.7.576: See before we hit: mindseye in a fight, surges that hit nothing, and a lost reflection stands out
+
+**Why.** The maintainer, blind in a Necromantic room: "when blind, and we dont see it hit anything, why continue to do it, or just touch mindseye so we can
+see!", "the ashbeast shouldnt count as a denizen to us", and "when someone takes out our reflection we need to highlight it". A thrall had stripped mindseye.
+The last thrall died, and 13 surges in 40 s went into an empty room.
+
+- **Blind without mindseye, the next round is `touch mindseye`, then a look.** All classes. The keeper did send the touch, but it costs equilibrium (2.34 s
+  ours), so it waited in the game's queue and the next attack deleted it. The attacks now wait for it, 5 s at most. Not under Rimewrought.
+- **Two surges that hit nothing** = the room is read again and the surge rests for 10 s. A surge names no target, so the game never said "not here".
+- **The denizen panel** does not list or count our own beasts. The surge's count of denizens did not include them before this either.
+- **A lost reflection** is bold white on magenta: "One of your reflections has been destroyed!", "... rages, seeing his attack fall on your reflection."
+  and "All your reflections wink out of existence!".
+
 ## 2026-12-03 - v4.7.575: The Magi calls the ashbeast back, and one denizen gets the staffcast
 
 **Why.** The maintainer, stuck in a room with one cultist at 100%: "it wont get past this to attack and keep spaming", and "Why are we using this

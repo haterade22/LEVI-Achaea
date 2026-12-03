@@ -40,3 +40,12 @@ patterns:
 -- one; other players' logs show it on a dispel). The line shown when a denizen's blow is absorbed is not
 -- captured, so this counts as "it was used": the Magi reflection stand (basher/017) lets one attack go.
 if ataxiaBasher_magiReflectionDown then ataxiaBasher_magiReflectionDown() end
+-- Painted like a destroyed reflection (trigger 041; user, 2026-12-03).
+local function paintLine()
+  if type(line) ~= "string" or not selectString then return end
+  if selectString(line, 1) ~= -1 then
+    fg("white"); bg("magenta"); setBold(true)
+  end
+  deselect(); resetFormat()
+end
+pcall(paintLine)

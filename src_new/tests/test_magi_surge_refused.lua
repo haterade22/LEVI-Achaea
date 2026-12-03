@@ -149,6 +149,25 @@ describe("elemental surge refused", function()
     world(2)
     expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
   end)
+  it("two surges that hit nothing: read the room again and rest the surge; a hit starts the count over", function()
+    world(2)
+    local t0, realSend, q = clock, send, {}
+    send = function(c) q[#q + 1] = c end
+    local okS, errS = pcall(function()
+      local function surge() line = HOWL; body(LANDED_F)(); line = "Kkractle's flames roar with violent abandon, ravaging the surroundings"; game(LANDED_F, line) end
+      surge(); surge(); ataxiaBasher_magiSurgeHit(); surge(); surge()
+      expect(#q).toBe(0)
+      expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+      surge()
+      expect(#q).toBe(1)
+      expect(q[1]).toBe("ql")
+      expect(ataxiaBasher_magiBashing()).toBe(STAFF)
+      clock = clock + 11
+      expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "elemental surge")
+    end)
+    clock, send, line = t0, realSend, nil
+    if not okS then error(errS, 0) end
+  end)
   it("no summon outside the tower", function()
     world(2); ataxiaBasher.inMnemosyne = false; deliver(LINE)
     expect(ataxiaBasher_magiBashing()).toBe(WIELD .. "staff cast horripilation at 101")

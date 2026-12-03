@@ -3318,6 +3318,23 @@ function ataxiaBasher_magiSurgeLanded()
   if ataxiaTemp then ataxiaTemp.surgeTry = nil end
 end
 
+-- A SURGE THAT HITS NOTHING (user, 2026-12-03: "we dont see it hit anything, why continue to do it"). The surge
+-- names no target, so an empty room refuses nothing and the "Target is gone" QL (Target Not Here) never runs.
+-- Each surge's second line counts one; any "Damage dealt" (trigger 350) starts over. The third in a row means
+-- two surges hit nothing: the room is read again, and the surge rests for CALL_REST_S.
+function ataxiaBasher_magiSurgeCast()
+  ataxiaTemp = ataxiaTemp or {}
+  local n = (tonumber(ataxiaTemp.surgeEmpty) or 0) + 1
+  if n < 3 then ataxiaTemp.surgeEmpty = n return end
+  ataxiaTemp.surgeEmpty = nil
+  ataxiaTemp.surgeTry = { restUntil = getEpoch() + CALL_REST_S }
+  ataxiaEcho("The elemental surge hits nothing. Looking at the room again.")
+  send("ql", false)
+end
+function ataxiaBasher_magiSurgeHit()
+  if ataxiaTemp then ataxiaTemp.surgeEmpty = nil end
+end
+
 function ataxiaBasher_magiBashing()
    local command, sp = "", ataxia.settings.separator
    local brage = ataxiaBasher_assembleBattlerage()
