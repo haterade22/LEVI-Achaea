@@ -79,6 +79,7 @@ LEVI-Achaea/
 │   ├── sim/gates_whole.json   # FROZEN 2026-11-07: the bars of the whole-fight plan (stages 1-4). A change after a gate ran is a failed round and needs the user's word
 │   ├── test_kb_rules.py, test_kb_events.py, test_theorycraft.py  # their tests (in CI); test_theorycraft pins the golden text of the user's example and the label parity with kb_replay.is_true
 │   ├── test_check_orphans.py, test_convert_to_muddler.py  # tests of check_orphans (the NEVER_RUN rows, strict check 1c) and of the converter's case-blind filename collisions (in CI)
+│   ├── check_load.py, test_check_load.py  # every script loads without an error, in the order of the package, before a login (in CI)
 │   ├── gemini_review.py       # /outside-team: one headless read-only Gemini run through `agy` (permissions: agy_readonly.settings.json); costs money
 │   ├── kimi_answer.py         # /outside-team: take the answer out of a Kimi stream-json file
 │   ├── find_dupes.py          # Find Lua files with the same name and group path in their YAML headers; `--delete` removes exact duplicates
@@ -126,6 +127,14 @@ the pre-V3 affliction core, a retired Shaman `ATTACK`), producing dozens of erro
 user's client. Every gate in the pipeline was blind to it by construction: the syntax check passes
 (the code is valid, the callee merely does not exist), the tests never load triggers, and the build
 succeeds because a disabled script still ships. The only symptom was an error window nobody reads.
+(A disabled script also runs: `.claude/AGENTS.md`, "A switched-off script still runs". The rule stays.)
+
+**`tools/check_load.py` — every script loads in an empty profile (v4.7.590).** It takes the scripts from
+the converter's tree, in the order of the package, with the group scripts, and runs them in one Lua state
+before a login. A script that reads what a later script or the login makes raises an error there, as it
+does in Mudlet, which then skips the rest of that script. On the tree of v4.7.589 it finds the same nine
+scripts that a real Mudlet 5.1.1 reports. `--order` prints the load order. What needs a real window or a
+saved file it cannot see: `tools/mudlet_install_test.py`, case "fresh install".
 
 The fix has **two shapes, and choosing between them is the point** — a trigger that does *nothing
 but* call dead code is disabled to match its script; a trigger that does live work and merely

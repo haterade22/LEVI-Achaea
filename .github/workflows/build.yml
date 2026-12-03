@@ -179,6 +179,13 @@ jobs:
       - name: Test the tutorial gate
         run: python3 -B tools/test_tutorial_pages.py
 
+      # It takes the scripts from the converter and runs them with lupa, so it is after the two installs too.
+      - name: Check that every script loads in an empty profile
+        run: python3 -B tools/check_load.py
+
+      - name: Test the load check
+        run: python3 -B tools/test_check_load.py
+
       # Last: it needs lupa and pyyaml, and it fails when a step here has no row in
       # tools/ci_steps.json (the list that tools/ci_local.py runs before a push).
       - name: Test the local runner against this workflow

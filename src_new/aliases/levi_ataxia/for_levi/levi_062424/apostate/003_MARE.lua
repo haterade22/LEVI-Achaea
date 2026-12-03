@@ -13,5 +13,5 @@ command: ''
 packageName: ''
 ]]--
 
-fiendthing = "nightmare"
+apostate.state.fiendthing = "nightmare" -- the daemon that the offense keeps in the pentagram
 ataxia_boxEcho("NIGHTMARE----  SLEEP THING  ----- NO SUNLIGHT", "red")

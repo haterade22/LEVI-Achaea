@@ -629,7 +629,7 @@ Mostly **presence-check predicates and a predictor**, not summoners (except `blo
 | `bloodPact()` | Bloodpact setup (summons daegger / manages pentagram) — the one that issues commands, through `apo` and `addToCommand`. No revision of this repo defines either, so since 2026-11-08 it returns at once without them |
 | `bloodworm()` | Presence check: true if a bloodworm is in `ataxia.denizensHere` |
 | `baalzadeen()` | Presence check: true if Baalzadeen is in `ataxia.denizensHere` |
-| `apopentagram()` | Room-item check: true if "a floating silver pentagram" is in `zgui.roomItemList` |
+| `apopentagram()` | Room-item check: true if "a floating silver pentagram" is in `zgui.roomItemList`. Always false after a normal start of Mudlet until v4.7.590: the script that keeps that list stopped with an error |
 | `demon()` | Returns the **current** lesser-daemon type string ("daemonite"/"nightmare"/"fiend", else "") |
 | `daemonite()` | Presence check: true if a daemonite is present |
 | `fiend()` | Presence check: true if a razor fiend is present |
@@ -642,7 +642,9 @@ Mostly **presence-check predicates and a predictor**, not summoners (except `blo
 
 **Post-attack:**
 - Bloodworm summon (when fresh blood available)
-- Daemon resummon (when wrong daemon type present)
+- Daemon resummon (when wrong daemon type present): another lesser daemon is in the room, and a pentagram. No daemon in sight
+  sends nothing (v4.7.590). The wanted one is `apostate.state.fiendthing`: `fie`, `mare` and `dae` set it (until v4.7.590 they
+  set a global that nothing reads). Not seen in a fight yet
 - Disfigure for disloyalty (when asthma is held and `wantDisloyalty` enabled)
 
 **Disfigure (one-shot trigger, NOT inline):**

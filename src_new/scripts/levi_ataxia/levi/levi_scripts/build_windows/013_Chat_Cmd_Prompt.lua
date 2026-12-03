@@ -18,8 +18,11 @@ function ataxia.chatSend(channel, text)
   send(channel.." "..text)
 end
 
-ataxia.chat.citychat:setCmdAction(ataxia.chatSend, "ct")
-ataxia.chat.housechat:setCmdAction(ataxia.chatSend, "ht")
-ataxia.chat.orderchat:setCmdAction(ataxia.chatSend, "ot")
-ataxia.chat.partychat:setCmdAction(ataxia.chatSend, "pt")
-ataxia.chat.marketchat:setCmdAction(ataxia.chatSend, "market")
+-- The alias levichat calls this after it opens the command lines: before that, there is no command line to set.
+function ataxia.chatSetActions()
+  ataxia.chat.citychat:setCmdAction(ataxia.chatSend, "ct")
+  ataxia.chat.housechat:setCmdAction(ataxia.chatSend, "ht")
+  ataxia.chat.orderchat:setCmdAction(ataxia.chatSend, "ot")
+  ataxia.chat.partychat:setCmdAction(ataxia.chatSend, "pt")
+  ataxia.chat.marketchat:setCmdAction(ataxia.chatSend, "market")
+end

@@ -34,6 +34,6 @@ else
   end 
   cecho("\n\n<purple> -To display a single window type:")
   cecho("\n<white>    zshow Log")
-  cecho("\n<white>    zshow RoomItems")
+  cecho("\n<white>    zshow Roomitems")
   cecho("\n<purple> --------------------------------------------------------\n")
 end

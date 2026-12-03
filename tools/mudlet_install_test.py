@@ -197,6 +197,8 @@ def cases(new, olds):
                     want(NEW, version(new))))
         out.append(("by hand over %s" % v, [[(8, "DRV.install(%s)" % lua(old)), (3, mark), (12, "DRV.install(%s)" % lua(new)), look]],
                     want(NEW, version(new), "true")))
+    # installPackage gives each Lua error of the load as its second value. tools/check_load.py is the fast form, in CI.
+    out.append(("fresh install", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), look]], "installPackage true nil"))
     last = olds[0]
     out.append(("back to the old name with sysupdate", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (20, "DRV.update(%s)" % lua(last)), look]],
                 want(OLD, version(last))))

@@ -13,8 +13,14 @@ threw:
 
 Nothing in the pipeline could see it. The Lua syntax check passes -- the code is valid, the
 callee simply does not exist at runtime. The unit tests do not load triggers. The build succeeds,
-because a disabled script still ships; it just never runs. So the only symptom was a runtime error
-storm in the user's client, and it survived for as long as nobody read the error window.
+because a disabled script still ships. So the only symptom was a runtime error storm in the user's
+client, and it survived for as long as nobody read the error window.
+
+This text said that a disabled script never runs. That is wrong (2026-12-03): below an active top item
+Mudlet runs its code at each start, and only its event handlers stop. So a switched-off script can also
+REPLACE a function of an active one that loads before it. See `.claude/AGENTS.md`, "A switched-off script
+still runs". Why `SLC_blocked` was nil that day is not known. The checks stay as they are: active code
+must not need a definition that is meant to be dead.
 
 That is this codebase's signature failure mode -- not a crash, a feature that quietly never fires
 -- and this is the cheapest possible detector for it.
@@ -26,7 +32,7 @@ Only two definition forms count, both unambiguous at file scope:
 Namespaced definitions (`function ataxia.foo()`) are ignored: the namespace table is usually
 created by a DIFFERENT, active file, so absence of the method is not provable from the header
 alone. A symbol defined by ANY active script is never reported, even if an inactive one also
-defines it -- the active definition is what runtime sees.
+defines it. (Which of the two runs is the load order: the later one wins, switched off or not.)
 
 False positives here would be worse than a few misses: this gate blocks the build, and a noisy
 gate gets disabled, which is how a guard becomes decoration.

@@ -144,7 +144,7 @@ function ataxiaNDB_highlight(name, colour)
 	end
 end
 
-if ataxiaNDB._highlightHandlerId then
-	killAnonymousEventHandler(ataxiaNDB._highlightHandlerId)
-end
-ataxiaNDB._highlightHandlerId = registerAnonymousEventHandler("ataxiaNDB Check Highlight", "ataxiaNDB_addHighlight")
+-- No id is kept: for a function NAME, Mudlet returns the handler that it has. ataxiaNDB is not here yet at this
+-- moment, and it is saved to disk, so an id in it would be the number of another handler after the next start.
+registerAnonymousEventHandler("ataxiaNDB Check Highlight", "ataxiaNDB_addHighlight")
+

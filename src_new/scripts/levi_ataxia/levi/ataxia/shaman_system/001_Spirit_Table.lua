@@ -32,6 +32,10 @@ if shaman.spiritlore == nil then
 		override_tether = false,
     bashType = "swiftcurse",
 	}
-	send("spirit bindings")
-	shecho("Checking current spirit bindings.")
+	-- Later, and only for a Shaman: shecho and ataxia_isClass come from scripts that load after this one.
+	tempTimer(1, function()
+		if not (gmcp and ataxia_isClass and ataxia_isClass("shaman")) then return end
+		shecho("Checking current spirit bindings.")
+		send("spirit bindings")
+	end)
 end

@@ -13,5 +13,5 @@ command: ''
 packageName: ''
 ]]--
 
-fiendthing = "daemonite"
+apostate.state.fiendthing = "daemonite" -- the daemon that the offense keeps in the pentagram
 ataxia_boxEcho("DAEMO ----  OFF BAL TICKS", "red")

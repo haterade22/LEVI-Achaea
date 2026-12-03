@@ -28,7 +28,7 @@ need_bisect = false
 if not php then php = 100 end
 if not pm then pm = 100 end
 if partyrelay == nil then partyrelay = true end -- `or true` could never keep false (v4.7.456)
-if tAffs.rebounding or tAffs.shield then
+if tAffs and (tAffs.rebounding or tAffs.shield) then -- tAffs comes at login
 need_raze = true
   else
 need_raze = false

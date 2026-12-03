@@ -2,6 +2,35 @@
 
 ---
 
+## 2026-12-03 - v4.7.590: a fresh install has no Lua errors, and nine scripts run to their end
+
+**Why.** A fresh install showed nine Lua errors. They came at each start of Mudlet too; only the install prints them. Mudlet runs a
+script once, before a login, and skips the rest of it after an error. Each of the nine read something that a later script or the
+login makes, so a part of it never ran after a normal start. After an update inside a session it did run, because the tables of the
+old copy were still there, and that hid the fault.
+
+**What works now after a normal start:**
+
+- **The room items window** (`zshow roomitems`). Its lists are kept without the window too. `zshow all` finds it, and the help
+  of `zshow` names it as the command takes it.
+- **The command lines of the chat tabs** (`levichat`): what you type in the City tab goes to `ct`, and so on for House, Order, Party
+  and Market. The channel is set after the command line is open, because Mudlet refuses it before.
+- **The name highlight of a player that the database learns after the login.**
+- **The Apostate sees the pentagram** in the room. This switches on the rule "another daemon is in the pentagram: dispel it and
+  summon the wanted one", which never ran after a normal start. It now needs a daemon in sight, and `fie`, `mare` and `dae` choose
+  the wanted one (they set a variable that nothing read). Not seen in a fight yet.
+
+**Also.** `spirit bindings` is sent at the first install for a Shaman only, not for each class. Two windows of the old V2 tracker that
+nothing could open are deleted. The `Global` and the old Blademaster `Logic` script load without an error.
+
+**New gate: `tools/check_load.py`** runs all scripts in the order of the package, in an empty profile, in about a second. On the
+tree of v4.7.589 it finds the same nine as a real Mudlet. `tools/mudlet_install_test.py` has the case "fresh install".
+
+**A wrong fact is corrected: a switched-off script DOES run in Mudlet.** `isActive: 'no'` on a script stops its event handlers and not
+its code. So the old `shikudo/008`, which is switched off and loads last, replaces 28 functions of the Shikudo dispatch in the live
+client: `sk`, `zz` and `xx` run the old offense. **This version does not change that**, because it changes a fight; the list
+is in `.claude/classes/monk.md`, "008 RUNS".
+
 ## 2026-12-03 - v4.7.589: a boon screen contemplates each boon that we miss data of
 
 **Why.** The maintainer, with an offer summary that said "locks out: unknown (not contemplated)" for two boons: "They should boon contemplate if they are missing boon data". Since v4.7.391 the screen asked only about a boon

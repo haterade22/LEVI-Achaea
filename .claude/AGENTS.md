@@ -204,7 +204,7 @@ Read the **`kb/afflictions/`** (cure channels, catalog with our SSC priorities, 
 | **Blademaster** | `blademaster` | `bmd`/`bmdq`/`bmbs` → `blademaster.run()` | `blademaster/005_CC_BM_Ice.lua` |
 | **Apostate** | `apostate` | `zz`/`xx`/`vv`/`sr` → `apostate.dispatch()` (`ll` and `corr` are no aliases: checked 2026-12-03 against the active ones) | `apostate/015_CC_Apostate.lua` |
 | **Psion** | `psion` | `zz` → `psion.dispatch()` | `psion/001_Levi_Psion_Logic.lua` |
-| **Shikudo Dispatch** | `shikudo` | `sk`, and `zz`/`xx`/`vv` with no Tekura stance → `shikudo.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua` (008 and 009 GodMode are switched off) |
+| **Shikudo Dispatch** | `shikudo` | `sk`, and `zz`/`xx`/`vv` with no Tekura stance → `shikudo.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua` by design; 008 replaces it in the client (OPEN, "008 RUNS" in `.claude/classes/monk.md`) |
 | **Shikudo Lock** | `shikudoLock` | `sr` → `shikudoLock.dispatch()` (`shikudolock()` only wraps it) | `shikudo/007_CC_Shikudo_Lock.lua` |
 | **DWB Runie** | `dwbRunie` | `dwbRunie.dispatch()` | `dwb_runie/001_DWB_Runie_Logic.lua` |
 | **Magi** | `magi.offense` | `zz`/`xx`/`vv`/`cc`/`sr`/`mm` | `mage/004_Magi_Offense.lua` |
@@ -819,7 +819,8 @@ Two constraints on doing that:
 per matching line -- and where the pattern is `^.*$`, that is every line of game output. **108 such
 call sites existed across four superseded scripts.** Every gate was blind by construction: the syntax
 check passes (the code is valid, the callee merely does not exist), tests never load triggers, and the
-build ships disabled scripts happily.
+build ships disabled scripts happily. (Since 2026-12-03 we know that Mudlet also RUNS them: "A switched-off script still runs".
+Why `SLC_blocked` was nil that day is not known. The rule stays: live code must not need a script that is meant to be dead.)
 
 `tools/check_orphans.py` now fails CI on it. The fix has **two shapes and choosing is the point**: a
 trigger that does nothing but call dead code is disabled to match its script; a trigger that does live
@@ -830,6 +831,45 @@ Sibling case the checker cannot see (v4.7.264): five always-active triggers INDE
 defined by a group's inline script, so the whole family throws whenever that group is off. The checker
 finds *calls* to globals defined by inactive *scripts*, not *indexes* of tables defined in group
 scripts.
+
+## A switched-off script still runs (v4.7.590)
+
+**Mudlet reads `isActive` of a script only for the TOP item of a package.** Below it, `isActive: 'no'` stops the script's event
+handlers (`TScript::callEventHandler`) and not its code: `TScript::compileAll` runs each child, at the install and at each
+start of Mudlet. Read in the source (`TScript.cpp` of 4.20.1 and 5.1.1, `ScriptUnit.cpp` of 5.1.2); seen in 5.1.1, in an empty profile and in the maintainer's
+client (2026-12-03: `debug.getinfo(levishikudodispatch, "S").source` is `Script: CC_Shikudo_Offense_ALL`). Until then this
+repository said "a disabled script ships, it just never runs". (An alias, a trigger, a timer or a key that is off does not run.)
+
+- **The later definition wins, switched off or not.** `shikudo/008_CC_Shikudo_Offense_ALL` is off and loads after 006 and 007,
+  and it replaces 28 of their functions in the live client. OPEN: `.claude/classes/monk.md`, "008 RUNS".
+- **To retire a script, delete it** (git keeps it), or make sure that it defines no name that live code has. A function of a dead
+  script that is there also makes a guard true: `if NAME then NAME() end` calls it.
+- **To see which script a function comes from:** `debug.getinfo(NAME, "S").source` through the Mudlet MCP.
+
+## Nine scripts stopped at load, and no one saw it (v4.7.590)
+
+Mudlet runs each script once, from top to bottom. An error skips the REST of it and the other scripts go on, so the package
+looks healthy. Nine scripts read something at their top level that was not there yet, and each did so at every start:
+
+- a table that a LATER script or group makes (`zgui`, `ataxiaNDB`, `blademaster`, `ataxia.chat`), or a later function (`shecho`);
+- a value of the login (`tAffs`), or GMCP data (`gmcp.Char.Vitals`).
+
+What it cost: no room items window; `apopentagram()` always false, so the Apostate never replaced a wrong daemon; no channel on the
+command lines of the chat tabs; no highlight for a player that the database learned after the login. Five values of the Global
+script cost nothing, because the login sets them too.
+
+**An update inside a session hides all of it**, because the tables of the old copy are still there: the functions exist until the
+next start of Mudlet. So a check in the live client just after an update proves nothing about a normal start.
+
+**Such a fix also switches code on that never ran.** The pentagram check made a branch of the Apostate live, and that branch was wrong
+in two ways: no daemon in sight counted as a wrong one, and the aliases `fie`, `mare` and `dae` set a global that it does not read.
+So read each user of what exists now.
+
+Make what you read first (`X = X or {}`), or put the code into a function that runs when the thing is there. The gate is
+`tools/check_load.py`; in a real client, the second value of `installPackage` holds each error of the load.
+
+**A handler id in a saved table is a number of another handler after a restart.** For a function NAME as a string,
+`registerAnonymousEventHandler` returns the handler that it has, so nothing needs the id or the kill.
 
 ## A prefix event is not the event you registered for (v4.7.263)
 

@@ -13,6 +13,8 @@ attributes:
 packageName: ''
 ]]--
 
+zgui = zgui or {} -- the group "zGUI Redux", which makes this table, loads after this one
+
 function zgui.buildRoomitems()
   zgui.roomItemsSize = zgui.roomItemsSize or 9
   zgui.roomitems = {}
@@ -55,7 +57,8 @@ function zgui.buildRoomitems()
   zgui.roomitems.window:setTitle("Items","gray")
   zgui.roomitems.window:show()
   
-  if not table.contains(zgui.modules, "Roomitems") then
-    table.insert(zgui.modules, "Roomitems")
+  if not table.contains(zgui.modules, "buildRoomitems") then
+    table.insert(zgui.modules, "buildRoomitems") -- the name of the function: zshow all calls it
   end  
+  zgui.showRoomItems() -- the lists are kept without the window too
 end

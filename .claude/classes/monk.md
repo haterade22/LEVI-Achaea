@@ -889,7 +889,18 @@ round_delivery:  # 2026-11-01, kb/mechanics/balance-and-queueing.md. OFF by defa
     no_caller: "004 levishikudodispatch and 005 levishikudoneedleattack have no alias or trigger calling them. 005 puts
       `transition to the <form> form` after the combo"
     switched_off: "008, 009, and the aliases `sr` (001_Group_Flow_Attack), `sc` and the combo grid"
-# LIVE: 006_CC_Shikudo_Dispatch.lua (dispatch), 007_CC_Shikudo_Lock.lua (lock) and 011_Shikudo_Telepathy.lua
+# 008 RUNS (OPEN, found 2026-12-03). It is switched off, but Mudlet runs the code of a switched-off script (.claude/AGENTS.md,
+# "A switched-off script still runs"), and it loads after 006 and 007. So it REPLACES 28 functions, and `sk`, `zz`, `xx` and
+# vv's plain dispatch run the OLD unified offense in the live client (seen there in v4.7.584 with debug.getinfo):
+#   of 006: levishikudodispatch, skstatus, and shikudo.dispatch, buildCombo, status, checkDispatchReady, shouldTransition,
+#     selectKick, selectStaff, selectRainStaff, selectOakStaff, selectGaitalStaff, selectWillowStaff, selectMaelstromStaff,
+#     getLimbDamage, getAttackDamage, hitsToPrep, isLimbPrepped, getLegPrepThreshold, getHeadPrepThreshold,
+#     areBothLegsPrepped, isDynamicHeadPrepped, getFocusLeg, getOffLeg, setHyperfocus
+#   of 007: shikudolock (only the fallback of sr), sklstatus. Of `Shikudo Extras`: shikudo_checkForms
+# shikudoLock.dispatch (sr) and shikudo.dispatchMind (vv) are the new ones.
+# The tests load 006 without 008, so they test what does not run. The fix is to delete 008. It changes the live offense, so it
+# waits for the maintainer. What this page says about 006 is the code as written, not what runs until then.
+# LIVE by design: 006_CC_Shikudo_Dispatch.lua (dispatch), 007_CC_Shikudo_Lock.lua (lock) and 011_Shikudo_Telepathy.lua
 # (vv: the dispatch with Telepathy, v4.7.420), with the strike ledger (010) and the shared monk state in
 # ataxia/monk/004. 008 (the old "unified" file with setMode, riftlock and godmode) is SWITCHED OFF, so none
 # of its modes or commands exist at runtime. (Corrected 2026-10-12: this section presented 008 as the live
@@ -905,7 +916,7 @@ files:
   006_CC_Shikudo_Dispatch.lua: "Dispatch -- LIVE (sk; zz/xx when the monk has no stance; vv's combo, kill and
     shield rounds through 011)"
   007_CC_Shikudo_Lock.lua: "Lock -- LIVE (sr -> shikudoLock.dispatch(); shikudolock() is only its fallback)"
-  008_CC_Shikudo_Offense_ALL.lua: "old unified offense (all modes) -- switched off"
+  008_CC_Shikudo_Offense_ALL.lua: "old unified offense (all modes) -- switched off, but it RUNS: see 008 RUNS above"
   009_CC_Shikudo_GodMode.lua: "God Mode -- RETIRED, switched off in v4.7.419. Nothing could reach it (only 008's
     setMode routed to it) and its run() threw on the first tick. Its header lists why, and what a later
     riftlock or arm route should salvage. skgodmode()/skgmstatus() went with it"
@@ -1964,8 +1975,8 @@ there are no crits refilling anything. `ataxia.settings.sipping.sharpmindat` tun
 ## `sr` routing (v4.7.382, v4.7.456)
 `sr` as a Monk calls `shikudoLock.dispatch()` (007_CC_Shikudo_Lock) by name. The group damage
 route (013, v4.7.456) is the separate alias `srd` (user: "sr should be lock, srd should be
-damage"). `shikudolock()` is also written in 008, but 008 is switched off, so at runtime only 007's
-(007:754) exists; calling the method by name keeps `sr` right if 008 is ever switched back on.
+damage"). `shikudolock()` is also written in 008, which loads later and runs although it is switched off, so
+the one that exists is 008's ("008 RUNS" above); calling the method by name keeps `sr` right.
 It requires a Shikudo `Form` charstat. With none (Tekura) it echoes and does nothing.
 
 ## Timings and our artefacts (v4.7.494)

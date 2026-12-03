@@ -13,7 +13,15 @@ attributes:
 packageName: ''
 ]]--
 
+zgui = zgui or {}
+-- A room change fills these three. An item can come into the room before the first one.
+zgui.roomGetItemList = zgui.roomGetItemList or {}
+zgui.roomItemList = zgui.roomItemList or {}
+zgui.roomDenizenList = zgui.roomDenizenList or {}
+
+-- The lists are kept for every player (apopentagram reads roomItemList); the window is optional.
 function zgui.showRoomItems()
+  if not zgui.roomitems then return end
   clearWindow("roomItemsDisplay")
   if zgui.roomGetItemList then
     for k,v in pairs(zgui.roomGetItemList) do

@@ -40,6 +40,8 @@
     {"id": "yaml", "what": "every src_new/**/_groups.yaml parses", "builtin": "yaml", "needs": ["yaml"], "quick": true, "ci_marker": "yaml.safe_load"},
     {"id": "convert-test", "what": "the Muddler converter", "argv": ["tools/test_convert_to_muddler.py"], "needs": ["yaml"], "quick": true},
     {"id": "tutorial", "what": "docs/tutorial.md is what the lessons give; each command and key that the tutorial or the setup wizard names is active; no text for a player has the old name of the system", "argv": ["tools/tutorial_pages.py", "--check"], "needs": ["lupa", "yaml"], "quick": true},
+    {"id": "load", "what": "every script loads without an error in the order of the package, before a login", "argv": ["tools/check_load.py"], "needs": ["lupa", "yaml"], "quick": true},
+    {"id": "load-test", "what": "the load check fails on a script that reads what is not there yet", "argv": ["tools/test_check_load.py"], "needs": ["lupa", "yaml"]},
     {"id": "tutorial-test", "what": "the tutorial gate fails on a wrong command, word, key or page", "argv": ["tools/test_tutorial_pages.py"], "needs": ["lupa", "yaml"]},
     {"id": "ci-local-test", "what": "this table against build.yml, and the runner's verdicts", "argv": ["tools/test_ci_local.py"], "needs": ["lupa", "yaml"]}
   ],

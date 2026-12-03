@@ -23,6 +23,7 @@ if not ataxia.chat.useCmdLine then
  ataxia.chat.partychat:enableCommandLine()
  ataxia.chat.marketchat:enableCommandLine()
  ataxia.chat.housechat:enableCommandLine()
+ ataxia.chatSetActions()
 else
  ataxia.chat.useCmdLine = false
  ataxia.chat.allchat:disableCommandLine()

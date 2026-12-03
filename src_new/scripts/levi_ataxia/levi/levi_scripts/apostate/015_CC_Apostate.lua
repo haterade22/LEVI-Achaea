@@ -800,7 +800,9 @@ function apostate.buildPostAttack()
   end
 
   -- Dispel wrong daemon and resummon correct one
-  if apopentagram and apopentagram() and demon and demon() ~= state.fiendthing then
+  -- "" is no daemon in sight: another player's pentagram, or ours between two summons.
+  local here = demon and demon() or ""
+  if here ~= "" and here ~= state.fiendthing and apopentagram and apopentagram() then
     return ";summon daegger;wield daegger shield;dispel pentagram;summon " .. state.fiendthing
   end
 

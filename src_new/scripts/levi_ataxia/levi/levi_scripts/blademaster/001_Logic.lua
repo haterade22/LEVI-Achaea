@@ -26,11 +26,6 @@ function getCharstat(name)
   return 0
 end
 
-bmshin = blademaster.getShin()
-bmrage = getCharstat("Rage")
-bmbleed = getCharstat("Bleed")
-
-
 function tbleeding()
   tAffs.bleed = 0
 end
