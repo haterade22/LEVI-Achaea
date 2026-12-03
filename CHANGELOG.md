@@ -2,6 +2,21 @@
 
 ---
 
+## 2026-12-03 - v4.7.573: The Infernal and the old Shikudo rounds wield your own weapons
+
+**Why.** The maintainer: "fix the leftover item IDs in the Infernal and Shikudo scripts". v4.7.568 named them as leftovers. For any other player each of those
+rounds was a list of refused wields.
+
+- **Dual Blunt Infernal** (`dwb/001`, 317 lines, and the eight aliases in `dual_blunt/`): the weapon slots `mstar1`, `mstar2`, `flail1` and `flail2`, else the words.
+- **Two-handed Infernal** (`025_Infernal_Two_Hand.lua`): the slots `bastard` and `warhammer`, else the words. The alias `gm` (maggots): the slot `longsword`.
+- **The old Shikudo scripts** (`shikudo/004`, `005`, `008`): the staff that the route keys use (`skstaff`, else the staff in your inventory).
+- **For Leviticus the Infernal rounds are the same.** The old and the new scripts got the same 10,000 random fights and sent the same bytes. A bastard sword, warhammer or longsword in a
+  weapon slot now comes before the item in the code, as it already does for the Runewarden.
+- **Nothing in the package calls most of these rounds.** They are there for a player's own alias, and the folder of the Dual Blunt aliases is off. `.claude/projects/tutorial/README.md` has the list.
+
+**How.** `ataxia_bluntWield`, `ataxia_twoHandWield` and `ataxia_ownWeapon` in `misc_scripts/038_Own_Items.lua`. A test reads the fourteen files and fails when an item id is in one of them
+again (`test_other_players.lua`). Not seen live.
+
 ## 2026-12-03 - v4.7.572: The boon screen says how often the tower really gives us an affliction
 
 **Why.** A boon screen recommended Hyperfixate (immune to confusion) and showed "24% MORE wades end for each boon of this kind" below it. The maintainer:

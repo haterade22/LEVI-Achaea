@@ -48,13 +48,13 @@ elseif matches[3] == "x" then
 end
 
 if (targreb == true or targshield == true) and tengage == false then
-send("cq all|stand|unwield left|unwield right|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |engage " ..target.. " |assess " ..target)
+send("cq all|stand|unwield left|unwield right|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |engage " ..target.. " |assess " ..target)
 elseif (targreb == true or targshield == true) and tengage == true then
-send("cq all|stand|unwield left|unwield right|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |assess " ..target)
+send("cq all|stand|unwield left|unwield right|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |assess " ..target)
 
 elseif tengage == false then
-send("cq all|stand|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |doublewhirl " .. target .. " " .. comboPartOne .. " " .. comboPartTwo.. " |assess " ..target.. " |engage " ..target)
+send("cq all|stand|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |doublewhirl " .. target .. " " .. comboPartOne .. " " .. comboPartTwo.. " |assess " ..target.. " |engage " ..target)
 elseif tengage == true then
-send("cq all|stand|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |doublewhirl " .. target .. " " .. comboPartOne .. " " .. comboPartTwo.. " |assess " ..target)
+send("cq all|stand|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |doublewhirl " .. target .. " " .. comboPartOne .. " " .. comboPartTwo.. " |assess " ..target)
 end
 

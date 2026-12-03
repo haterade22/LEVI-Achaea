@@ -144,11 +144,11 @@ end
 
 if disembowel then 
 
-  atk = atk.."wield bastard405364;battlefury perceive "..target..";hellforge invest "..invest..";disembowel "..target..";assess "..target
+  atk = atk..ataxia_twoHandWield("bastard")..";battlefury perceive "..target..";hellforge invest "..invest..";disembowel "..target..";assess "..target
 
 elseif quash_arc == true or quash_arc2 == true then
 
-  atk = "stand;wield bastard405364;assess "..target..";quash "..target..";arc curare"
+  atk = "stand;"..ataxia_twoHandWield("bastard")..";assess "..target..";quash "..target..";arc curare"
 
 elseif vivisect then
   atk = atk.."dismount;vivisect "..target..";assess "..target
@@ -157,61 +157,61 @@ elseif need_shieldraze then
   atk = "stand;wield shield bastard;assess "..target..";quash "..target..";arc curare"
 
 elseif need_raze and not tAffs.prone then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus speed;hellforge invest "..invest..";splinter "..target..";assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus speed;hellforge invest "..invest..";splinter "..target..";assess "..target
 
 elseif tAffs.prone then
-  atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";hellforge invest "..invest..";impale "..target..";assess "..target
+  atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";hellforge invest "..invest..";impale "..target..";assess "..target
 
 elseif ataxiaTemp.fractures.torntendons == 6 then 
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";hellforge invest "..invest..";devastate "..target.." legs;battlefury upset "..target..";assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";hellforge invest "..invest..";devastate "..target.." legs;battlefury upset "..target..";assess "..target
 
 elseif ataxiaTemp.fractures.torntendons == 5 and ataxiaTemp.parriedLimb ~= "left leg" then
-  atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left leg;assess " ..target
+  atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left leg;assess " ..target
 
 elseif ataxiaTemp.fractures.torntendons == 5 and ataxiaTemp.parriedLimb ~= "right leg" then
-  atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right leg;assess " ..target
+  atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right leg;assess " ..target
 
 
 elseif ataxiaTemp.fractures.torntendons == 4 and ataxiaTemp.parriedLimb ~= "left leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
 
 elseif ataxiaTemp.fractures.torntendons == 4 and ataxiaTemp.parriedLimb ~= "right leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
 
 
 elseif ataxiaTemp.fractures.torntendons == 3 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1) and ataxiaTemp.parriedLimb ~= "left leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
 
 elseif ataxiaTemp.fractures.torntendons == 3 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1) and ataxiaTemp.parriedLimb ~= "right leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
 
 elseif ataxiaTemp.fractures.torntendons == 2 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1) and ataxiaTemp.parriedLimb ~= "left leg" then
 
-  atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left leg;assess " ..target
+  atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left leg;assess " ..target
 
 elseif ataxiaTemp.fractures.torntendons == 2 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1) and ataxiaTemp.parriedLimb ~= "right leg" then
 
-  atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right leg;assess " ..target
+  atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right leg;assess " ..target
 
 elseif ataxiaTemp.fractures.torntendons < 1 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1 and ataxiaTemp.fractures.wristfractures >= 1) and ataxiaTemp.parriedLimb ~= "left leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " left leg;assess "..target
 elseif ataxiaTemp.fractures.torntendons < 1 and (ataxiaTemp.fractures.skullfractures >= 1 or ataxiaTemp.fractures.crackedribs >= 1 and ataxiaTemp.fractures.wristfractures >= 1) and ataxiaTemp.parriedLimb ~= "right leg" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";pulverise "..target.. " right leg;assess "..target
 
 elseif ataxiaTemp.fractures.skullfractures < 1 and ataxiaTemp.parriedLimb ~= "head" then
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";overhand "..target.. ";assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";overhand "..target.. ";assess "..target
 
 elseif ataxiaTemp.fractures.crackedribs < 1 and ataxiaTemp.parriedLimb ~= "torso" then
 
-  atk = atk.."wield warhammer109410;wipe warhammer109410;battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";underhand "..target.. ";assess "..target
+  atk = atk..ataxia_twoHandWield("warhammer", true)..";battlefury perceive "..target..";battlefury focus precision;hellforge invest "..invest..";underhand "..target.. ";assess "..target
 
 elseif ataxiaTemp.fractures.wristfractures < 1 and ataxiaTemp.parriedLimb ~= "left arm" then
 
-atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left arm;assess " ..target
+atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " left arm;assess " ..target
 
 elseif ataxiaTemp.fractures.wristfractures < 1 and ataxiaTemp.parriedLimb ~= "right arm" then
 
-atk = atk.."wield bastard405364;wipe bastard405364;battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right arm;assess " ..target
+atk = atk..ataxia_twoHandWield("bastard", true)..";battlefury perceive "..target..";battlefury focus speed;envenom bastard with " ..venoms[1].. ";hew " ..target.. " right arm;assess " ..target
 
 
 

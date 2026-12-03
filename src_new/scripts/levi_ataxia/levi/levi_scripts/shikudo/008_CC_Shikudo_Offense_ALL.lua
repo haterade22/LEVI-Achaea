@@ -898,10 +898,10 @@ function shikudo.dispatch()
   if mode == "dispatch" and shikudo.checkDispatchReady() then
     local isMhaldorian = tCity == "Mhaldor" or tCity == "(Mhaldor)"
     if isMhaldorian then
-      cmd = cmd .. "wield staff489282;incapacitate " .. target
+      cmd = cmd .. "wield "..shikudo.staffRef()..";incapacitate " .. target
       cecho("\n<yellow>*** INCAPACITATE (Mhaldorian) ***")
     else
-      cmd = cmd .. "wield staff489282;dispatch " .. target
+      cmd = cmd .. "wield "..shikudo.staffRef()..";dispatch " .. target
       cecho("\n<red>*** DISPATCH KILL ***")
     end
     send("queue addclear free " .. cmd)
@@ -911,7 +911,7 @@ function shikudo.dispatch()
   -- SHIELD CHECK
   if tAffs.shield then
     local kick = shikudo.selectKick()
-    cmd = cmd .. "wield staff489282;combo " .. target .. " shatter " .. kick
+    cmd = cmd .. "wield "..shikudo.staffRef()..";combo " .. target .. " shatter " .. kick
     send("queue addclear free " .. cmd)
     return
   end
@@ -930,7 +930,7 @@ function shikudo.dispatch()
   local attack = shikudo.buildCombo(transition)
   attack = attack:gsub("%$tar", target)
 
-  cmd = cmd .. "wield staff489282;" .. attack
+  cmd = cmd .. "wield "..shikudo.staffRef()..";" .. attack
 
   -- TELEPATHY (mode-aware)
   if mode == "lock" or mode == "riftlock" then

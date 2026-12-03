@@ -468,38 +468,38 @@ function levishikudoneedleattack()
 local atk = combatQueue()
 
 if tAffs.shield then
-  atk = atk.."wield staff489282;combo " ..target.. " shatter " ..shikudokick[1].. " " ..shikudostaffone[1]
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " shatter " ..shikudokick[1].. " " ..shikudostaffone[1]
 elseif not tAffs.prone and shikFlashheelprepped_leftleg and shikFlashheelprepped_rightleg and shikRukuprepped_rightarm and shikRukuprepped_leftarm and ataxia.vitals.form == "Oak" and ataxia.vitals.kata >= 2 then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the gaital form "  
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the gaital form "  
 
 elseif ataxia.vitals.kata == 21 and ataxia.vitals.form == "Gaital" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form "  
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form "  
 elseif ataxia.vitals.kata >= 19 and ataxia.vitals.form == "Gaital" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form " 
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form " 
 elseif ataxia.vitals.kata < 19 and ataxia.vitals.form == "Gaital" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
 
 
 elseif ataxia.vitals.kata == 21 and ataxia.vitals.form == "Rain" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the oak form "  
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the oak form "  
 elseif ataxia.vitals.kata >= 19 and ataxia.vitals.form == "Rain" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the oak form " 
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the oak form " 
 elseif ataxia.vitals.kata < 19 and ataxia.vitals.form == "Rain" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
 
 elseif ataxia.vitals.kata == 9 and ataxia.vitals.form == "Oak" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form "  
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form "  
 elseif ataxia.vitals.kata >= 8 and ataxia.vitals.form == "Oak" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form " 
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the willow form " 
 elseif ataxia.vitals.kata < 8 and ataxia.vitals.form == "Oak" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
 
 elseif ataxia.vitals.kata == 9 and ataxia.vitals.form == "Willow" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the rain form "  
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the rain form "  
 elseif ataxia.vitals.kata >= 8 and ataxia.vitals.form == "Willow" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the rain form " 
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1].. ";transition to the rain form " 
 elseif ataxia.vitals.kata < 8 and ataxia.vitals.form == "Willow" then
-  atk = atk.."wield staff489282;combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
+  atk = atk.."wield "..shikudo.staffRef()..";combo " ..target.. " " ..shikudokick[1].. " " ..shikudostaffone[1].. " " ..shikudostafftwo[1]
 end
 
 if table.contains(ataxia.playersHere, target) then

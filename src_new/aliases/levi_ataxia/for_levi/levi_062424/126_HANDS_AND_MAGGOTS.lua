@@ -14,4 +14,4 @@ command: ''
 packageName: ''
 ]]--
 
-send("cq all;wield shield longsword441711;summon infestation;tyranny")
+send("cq all;wield shield " .. ataxia_ownWeapon("longsword") .. ";summon infestation;tyranny")

@@ -16,12 +16,12 @@ packageName: ''
 ]]--
 
 if (targreb == true or targshield == true) and tengage == false then
-send("cq all|stand|unwield left|unwield right|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |engage " ..target.. " |assess " ..target)
+send("cq all|stand|unwield left|unwield right|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |engage " ..target.. " |assess " ..target)
 elseif (targreb == true or targshield == true) and tengage == true then
-send("cq all|stand|unwield left|unwield right|wield left morningstar511732|wield right morningstar511735|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |assess " ..target)
+send("cq all|stand|unwield left|unwield right|"..ataxia_bluntWield("morningstar", "morningstar", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " |fracture " .. target.. " |assess " ..target)
 
 elseif tengage == false then
-send("cq all|stand|wield left flail343168|wield right flail408566|hyena slay " ..target.. " |hellforge invest " ..hellf.. " | assault " ..target.. " torso|assess " ..target.. " |engage " ..target)
+send("cq all|stand|"..ataxia_bluntWield("flail", "flail", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " | assault " ..target.. " torso|assess " ..target.. " |engage " ..target)
 elseif tengage == true then
-send("cq all|stand|wield left flail343168|wield right flail408566|hyena slay " ..target.. " |hellforge invest " ..hellf.. " | assault " ..target.. " torso|assess " ..target)
+send("cq all|stand|"..ataxia_bluntWield("flail", "flail", "|").."|hyena slay " ..target.. " |hellforge invest " ..hellf.. " | assault " ..target.. " torso|assess " ..target)
 end

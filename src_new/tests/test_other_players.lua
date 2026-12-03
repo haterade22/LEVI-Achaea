@@ -177,6 +177,80 @@ describe("whose item is it", function()
     expect(dwbRunie.wield("flail")).toBe("wield left flail343168;wield right flail408566")
   end)
 
+  it("the old Infernal and Shikudo rounds wield the player's own weapons", function()
+    local L = "src_new/scripts/levi_ataxia/levi/levi_scripts/"
+    local round
+    local function infernal(name)
+      character(name, "Ashtan (4)")
+      dofile(R .. "misc_scripts/022_User_Config.lua") -- the real ataxia.getWeapon
+      ataxia.settings.weapons = {}
+      ataxia.playersHere = { "Murray" }
+      target, engaged, falconattack, tAffs = "Murray", true, false, { shield = true, rebounding = true }
+      combatQueue = function() return "" end
+      checkAffList, getLockingAffliction, checkTargetLocks = function() return false end, function() end, function() end
+      ataxiaNDB_getClass = function() return "Serpent" end
+      ataxiaTables = { limbData = { twoHander = 20 } }
+      ataxiaTemp.fractures = { torntendons = 0, skullfractures = 0, crackedribs = 0, wristfractures = 0 }
+      ataxiaTemp.parriedLimb, ataxia.vitals = "none", { class = 3 }
+      lb = { Murray = { hits = {} } }
+      for _, l in ipairs({ "head", "torso", "left arm", "right arm", "left leg", "right leg" }) do lb.Murray.hits[l] = 0 end
+      dofile(L .. "dwb/001_Infernal_DWB_Logic_-_Levi.lua")
+      dofile(L .. "025_Infernal_Two_Hand.lua")
+      sent = {}
+    end
+    infernal("Somebody")
+    idwb_skullfractures()
+    round = table.concat(sent, "|")
+    expect(round:find("wield left ", 1, true) ~= nil).toBeTrue()
+    expect(round:find("%a%d%d%d%d%d") == nil).toBeTrue()
+    ataxia.settings.weapons = { warhammer = "warhammer77" }
+    sent = {}
+    infernaltwohand()
+    expect(sent[1]:find("wield warhammer77;wipe warhammer77;", 1, true) ~= nil).toBeTrue()
+    expect(ataxia_bluntWield("flail", "morningstar")).toBe("wield left flail;wield right morningstar")
+    expect(ataxia_bluntWield("flail", "flail", "|")).toBe("wield left flail|wield right flail")
+    expect(ataxia_twoHandWield("bastard")).toBe("wield bastard")
+    sent = {}
+    dofile(A .. "126_HANDS_AND_MAGGOTS.lua")
+    expect(sent[1]).toBe("cq all;wield shield longsword;summon infestation;tyranny")
+    character("Leviticus", "Mhaldor (3)")
+    expect(ataxia_bluntWield("flail", "morningstar")).toBe("wield left flail343168;wield right morningstar511735")
+    expect(ataxia_twoHandWield("bastard", true)).toBe("wield bastard405364;wipe bastard405364")
+    sent = {}
+    dofile(A .. "126_HANDS_AND_MAGGOTS.lua")
+    expect(sent[1]).toBe("cq all;wield shield longsword441711;summon infestation;tyranny")
+    ataxia.settings.weapons = { bastard = "bastard9" }
+    expect(ataxia_twoHandWield("bastard")).toBe("wield bastard9")
+
+    character("Somebody", "Ashtan (4)")
+    target, shikudo = "Murray", { staffRef = function() return "staff5" end }
+    ataxia.playersHere, ataxia.vitals, tAffs = { "Murray" }, { form = "Rain", kata = 2 }, { shield = true }
+    shikudokick, shikudostaffone = { "frontkick left" }, { "kuro left" }
+    dofile(L .. "shikudo/005_Shikudo_Needle_Logic.lua")
+    sent = {}
+    levishikudoneedleattack()
+    expect(sent[1]:find("wield staff5;combo Murray shatter", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("no item id stands in an Infernal or a Shikudo script", function()
+    local L = "src_new/scripts/levi_ataxia/levi/levi_scripts/"
+    local files = { L .. "025_Infernal_Two_Hand.lua", L .. "dwb/001_Infernal_DWB_Logic_-_Levi.lua",
+      L .. "shikudo/004_Levi_Dispatch.lua", L .. "shikudo/005_Shikudo_Needle_Logic.lua", L .. "shikudo/008_CC_Shikudo_Offense_ALL.lua",
+      A .. "126_HANDS_AND_MAGGOTS.lua" }
+    for _, n in ipairs({ "001_Double_Whirl_Normal", "002_Double_Whirl_Expend", "003_DoubleWhirl_Expend_Expend", "004_Double_Whirl_Normal_MS",
+      "005_Assault_Torso", "006_MS_Double_Whirl_Expend", "007_Assault_Head", "008_Pulp" }) do files[#files + 1] = A .. "dual_blunt/" .. n .. ".lua" end
+    local found = {}
+    for _, path in ipairs(files) do
+      local n = 0
+      for l in io.lines(path) do
+        n = n + 1
+        if l:gsub("%-%-.*$", ""):find("%a%d%d%d%d%d") then found[#found + 1] = path:match("[^/]+$") .. ":" .. n end
+      end
+      expect(n > 10).toBeTrue()
+    end
+    expect(table.concat(found, " ")).toBe("")
+  end)
+
   it("gold that drops goes where `ataxia setup basher goldpack` says, also outside a round", function()
     character("Somebody", "Ashtan (4)")
     ataxia.settings.goldcommand = "get gold;put gold in pack" -- what every new profile gets
