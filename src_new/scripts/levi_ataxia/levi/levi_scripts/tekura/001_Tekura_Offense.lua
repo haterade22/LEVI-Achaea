@@ -435,6 +435,10 @@ end
 -- ATTACK BUILDER FUNCTIONS
 --------------------------------------------------------------------------------
 
+-- The filler punch. ARMS must be named: JBP takes HEAD or ARMS, and only the arm jab stops the
+-- target's parry (kb/raw/abadmin/tekura_jab_842.txt).
+local JAB = "jbp arms"
+
 -- PHASE 1: Torso Prep - SDK HKP HKP (or handle parry)
 -- Break guard: simulated damage prevents accidental breaks within a single combo
 function tekura.dispatch.buildTorsoPrepAttack()
@@ -444,8 +448,8 @@ function tekura.dispatch.buildTorsoPrepAttack()
 
   -- If they're parrying torso or a leg, prep legs with SWK + break-guarded punches
   if parried == "torso" or parried == "left leg" or parried == "right leg" then
-    local p1 = tekura.wouldBreakLimb("left leg") and "jbp" or "hfp left"
-    local p2 = tekura.wouldBreakLimb("right leg") and "jbp" or "hfp right"
+    local p1 = tekura.wouldBreakLimb("left leg") and JAB or "hfp left"
+    local p2 = tekura.wouldBreakLimb("right leg") and JAB or "hfp right"
     return "combo " .. target .. " swk " .. p1 .. " " .. p2
   end
 
@@ -467,7 +471,7 @@ function tekura.dispatch.buildTorsoPrepAttack()
     p1Str = "hkp"
     sim = sim + punch
   else
-    p1Str = "jbp"
+    p1Str = JAB
   end
 
   -- HKP punch 2 (one punch, tekura.punchDamage())
@@ -475,7 +479,7 @@ function tekura.dispatch.buildTorsoPrepAttack()
   if (sim + punch) < breakAt then
     p2Str = "hkp"
   else
-    p2Str = "jbp"
+    p2Str = JAB
   end
 
   return "combo " .. target .. " " .. kickStr .. " " .. p1Str .. " " .. p2Str
@@ -494,8 +498,8 @@ function tekura.dispatch.buildLegPrepAttack()
 
   -- If parrying a leg, use SWK with break-guarded punches
   if parried == "left leg" or parried == "right leg" then
-    local p1 = tekura.wouldBreakLimb("left leg") and "jbp" or "hfp left"
-    local p2 = tekura.wouldBreakLimb("right leg") and "jbp" or "hfp right"
+    local p1 = tekura.wouldBreakLimb("left leg") and JAB or "hfp left"
+    local p2 = tekura.wouldBreakLimb("right leg") and JAB or "hfp right"
     return "combo " .. target .. " swk " .. p1 .. " " .. p2
   end
 
@@ -524,7 +528,7 @@ function tekura.dispatch.buildLegPrepAttack()
     p1Str = "hfp " .. other
     simOther = simOther + punch
   else
-    p1Str = "jbp"
+    p1Str = JAB
   end
 
   -- HFP punch 2 (one punch) — prefer other for balance
@@ -534,7 +538,7 @@ function tekura.dispatch.buildLegPrepAttack()
   elseif (simFocus + punch) < breakAt then
     p2Str = "hfp " .. focus
   else
-    p2Str = "jbp"
+    p2Str = JAB
   end
 
   return "combo " .. target .. " " .. kickStr .. " " .. p1Str .. " " .. p2Str

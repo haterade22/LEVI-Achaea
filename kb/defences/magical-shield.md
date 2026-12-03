@@ -41,5 +41,5 @@ A break of the aura means that no shield is in front of it, so trigger 400 clear
 ## Why it matters
 
 On 2026-12-02 three of our five meteorites went at Xylarys's shield after an ally had broken it. The game's answer is "You sense your
-arcane work unravel as no wards are found to shatter." (`general/024_Meteorite`). Each cost 1.87 s of equilibrium (OURS). A meteorite arrives 3.4 to 4.0 s after the cast, so one that is cast at a shield can
-also arrive after an ally broke it.
+arcane work unravel as no wards are found to shatter." (`general/024_Meteorite`). Each cost 1.87 s of equilibrium (OURS), but none was an empty round: the cast itself grows the resonance and gives its afflictions, also through a shield (`.claude/classes/magi.md`, "Meteorite Shield Breaking"). A meteorite arrives 3.4 to 4.0 s after the cast, so one that is cast at a shield can
+also arrive after an ally broke it. ERODE breaks a shield at once; our Magi uses it when a kill waits behind the shield.

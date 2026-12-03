@@ -21,6 +21,7 @@ packageName: ''
 --   1. PREP:        All 6 limbs to 86%+ (one punch from break)
 --   2. BREAK_UPPER: combo tar mnk <arm> spp <arm> hkp;hrs
 --   3. BREAK_LOWER: combo tar wrt torso hfp left hfp right;brs
+--      (one arm cured before that round: wrt <the broken arm> arm, tekura6.oneBrokenArm)
 --   4. KILL:        bbt tar (Bear stance)
 --
 -- Parry Avoidance:
@@ -30,6 +31,8 @@ packageName: ''
 --     it a sweep cannot prone a rider, so that round preps instead -- unless the mount flag
 --     is not known to be this target's (tekura6.mountConfirmed), when it sweeps anyway. A
 --     flag trigger 265 recorded for another target is no mount at all (tekura6.isMounted).
+--   - A rider we cannot pay to dismount: jbp arms, then the punch on the parried limb
+--     (buildJabThroughParry).
 
 --------------------------------------------------------------------------------
 -- NAMESPACE & STATE
@@ -47,6 +50,7 @@ tekura6.state = {
   lastEchoTime = nil,         -- Debounced echo timestamp (DWB pattern)
   lastKickLimb = nil,         -- Direct parry tracking: stores kick target for parry trigger
   kaiShortfall = nil,         -- kaiMode (+"?" if sweeping anyway) last echoed short (kaiDismount)
+  learned = nil,              -- { who, kick = {limb = %}, punch = {limb = %} }: our hits on each limb of this target
   mount = nil,                -- { who, carried }: an ownerless mount flag's view (tekura6.mountConfirmed)
 }
 
@@ -71,6 +75,10 @@ tekura6.PHASE_NAMES = {
   [3] = "BREAK LOWER",
   [4] = "*** KILL ***",
 }
+
+-- The filler punch. ARMS must be named: JBP takes HEAD or ARMS, and only the arm jab stops the
+-- target's parry "for a very short time" (the game's record, kb/raw/abadmin/tekura_jab_842.txt).
+tekura6.JAB = "jbp arms"
 
 -- Maps each limb to its kick and punch abbreviation
 tekura6.LIMB_ATTACKS = {
@@ -234,7 +242,7 @@ end
 function tekura6.wouldBreakLimb(limb, attackDamage)
   local damage = tekura6.getLimbDamage(limb)
   if damage <= 0 then return false end
-  attackDamage = attackDamage or tekura6.state.punchDamage
+  attackDamage = attackDamage or tekura6.punchOn(limb)
   return (damage + attackDamage) >= tekura6.config.breakThreshold
 end
 
@@ -242,9 +250,21 @@ end
 -- HELPER FUNCTIONS
 --------------------------------------------------------------------------------
 
--- Dynamic prep threshold based on actual punch damage
-function tekura6.getPrepThreshold()
-  return tekura6.config.breakThreshold - tekura6.state.punchDamage
+-- One kick or punch of ours on this limb, in %: what it last did to that limb of this target, or the
+-- last one on any limb. They differ: our strike triggers hold the side kick (torso) at 1.2 times the
+-- other kicks and the uppercut (head) at 1.05 times the other punches (kicks/004, punches/002), and the
+-- developers normalised "some of them but not all" (classlead #85).
+local function learnedOn(kind, limb)
+  local l = tekura6.state.learned
+  if l and limb and type(target) == "string" and l.who == target:lower() then return l[kind][limb] end
+  return nil
+end
+function tekura6.kickOn(limb) return learnedOn("kick", limb) or tekura6.state.kickDamage end
+function tekura6.punchOn(limb) return learnedOn("punch", limb) or tekura6.state.punchDamage end
+
+-- Dynamic prep threshold based on actual punch damage (of this limb, when one is named)
+function tekura6.getPrepThreshold(limb)
+  return tekura6.config.breakThreshold - tekura6.punchOn(limb)
 end
 
 -- Is one hit of `amount` % a kick or a punch? The damage line (limb/004) does not name the attack,
@@ -263,10 +283,15 @@ end
 function tekura6.onLimbHitUpdated(event, name, limb, amount)
   if not target or type(target) ~= "string" or name:lower() ~= target:lower() then return end
   if not amount or type(amount) ~= "number" or amount <= 0 then return end
-  if tekura6.classifyHit(amount) == "kick" then
-    tekura6.state.kickDamage = amount
-  else
-    tekura6.state.punchDamage = amount
+  local kind = tekura6.classifyHit(amount)
+  tekura6.state[kind .. "Damage"] = amount
+  if tekura6.LIMB_ATTACKS[limb] then
+    local l = tekura6.state.learned
+    if not l or l.who ~= target:lower() then -- a % is of this target's limb: nothing carries over
+      l = { who = target:lower(), kick = {}, punch = {} }
+      tekura6.state.learned = l
+    end
+    l[kind][limb] = amount
   end
 end
 
@@ -284,7 +309,7 @@ end
 
 -- Check if a specific limb is prepped (one punch from break, dynamic threshold)
 function tekura6.isLimbPrepped(limb)
-  return tekura6.getLimbDamage(limb) >= tekura6.getPrepThreshold()
+  return tekura6.getLimbDamage(limb) >= tekura6.getPrepThreshold(limb)
 end
 
 -- Check if a specific limb is broken (100%+)
@@ -452,6 +477,22 @@ function tekura6.isInBearStance()
   return ataxia and ataxia.vitals and ataxia.vitals.stance == "Bear"
 end
 
+-- "left" or "right" when exactly one arm is broken, else nil.
+function tekura6.oneBrokenArm()
+  local l, r = tekura6.isLimbBroken("left arm"), tekura6.isLimbBroken("right arm")
+  if l == r then return nil end
+  return l and "left" or "right"
+end
+
+-- One arm was cured before the wrench. WRT TORSO prones only with BOTH arms broken, but WRT on one
+-- broken arm throws the target down too (kb/raw/abadmin/tekura_wrench_861.txt), so the legs can still
+-- go. A wrench beside two punches needs the Horse stance (tekura_horse_840.txt).
+function tekura6.canWrenchArm()
+  return tekura6.oneBrokenArm() ~= nil
+    and tekura6.isLimbPrepped("left leg") and tekura6.isLimbPrepped("right leg")
+    and ataxia and ataxia.vitals and ataxia.vitals.stance == "Horse" or false
+end
+
 function tekura6.dispatch.getPhase()
   local armsBroken = tekura6.isLimbBroken("left arm") and tekura6.isLimbBroken("right arm")
   local torsoBroken = tekura6.isLimbBroken("torso")
@@ -465,6 +506,9 @@ function tekura6.dispatch.getPhase()
 
   -- BREAK_LOWER: Both arms + torso broken (from BREAK_UPPER), legs NOT yet both broken
   if armsBroken and torsoBroken and not bothLegsBroken then
+    return tekura6.PHASES.BREAK_LOWER
+  end
+  if torsoBroken and not bothLegsBroken and tekura6.canWrenchArm() then
     return tekura6.PHASES.BREAK_LOWER
   end
 
@@ -494,8 +538,7 @@ function tekura6.dispatch.buildPrepAttack()
   -- regardless of prone/paralysis tracking. Zero cost: we just prep a different limb instead.
   local parried = tekura6.getParried()
   local unprepped = tekura6.getUnpreppedLimbs()
-  local kickDmg = tekura6.state.kickDamage
-  local punchDmg = tekura6.state.punchDamage
+  local kickOn, punchOn = tekura6.kickOn, tekura6.punchOn
   local breakAt = tekura6.config.breakThreshold
 
   -- KAI SURGE WINDOW: target can't remount for 15s -- sweep + double-punch the parried limb
@@ -507,11 +550,12 @@ function tekura6.dispatch.buildPrepAttack()
   end
 
   -- EDGE CASE: Only 1 unprepped limb and it's parried
-  -- No bypass (a rider we cannot pay to dismount) falls through: the prep below still builds a
-  -- combo, on the parried limb itself when no other limb is safe to hit.
+  -- No bypass (a rider we cannot pay to dismount): a jab at the arms opens the parry for one punch.
   if #unprepped == 1 and unprepped[1] == parried then
     local bypass = tekura6.dispatch.buildParryBypassAttack(unprepped[1])
     if bypass then wNote = "one unprepped limb is left and it is the parried one: sweep and punch it"; return bypass end
+    wNote = "one unprepped limb is left, a rider parries it and no dismount is paid for: jab the arms, then punch it"
+    return tekura6.dispatch.buildJabThroughParry(parried)
   end
 
   -- EDGE CASE: No unprepped limbs (shouldn't reach here, phase would be BREAK)
@@ -535,11 +579,11 @@ function tekura6.dispatch.buildPrepAttack()
     end
   end
 
-  -- Helper: find the best safe limb for an attack of given damage
+  -- Helper: find the best safe limb for an attack (damageOn(limb) = its damage to that limb)
   -- Searches preferred list first, then fallback list
   -- Within each list: non-parried first, then parried
   -- skipLimb: optional limb to deprioritize (for attack spread)
-  local function findSafeLimb(preferred, fallback, atkDmg, skipLimb)
+  local function findSafeLimb(preferred, fallback, damageOn, skipLimb)
     -- Sort both lists by simulated damage ascending (lowest first)
     -- Tiebreaker: prefer right limbs when damage is equal (right gets prepped last,
     -- so restoration heals left first and right stays broken longer)
@@ -555,41 +599,41 @@ function tekura6.dispatch.buildPrepAttack()
 
     -- Pass 1: non-parried, non-skipped preferred (best targets)
     for _, limb in ipairs(preferred) do
-      if limb ~= parried and limb ~= skipLimb and (simDmg[limb] or 0) + atkDmg < breakAt then
+      if limb ~= parried and limb ~= skipLimb and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
         return limb
       end
     end
     -- Pass 2: non-parried, skipped preferred (spread failed, same limb is ok)
     if skipLimb then
       for _, limb in ipairs(preferred) do
-        if limb ~= parried and limb == skipLimb and (simDmg[limb] or 0) + atkDmg < breakAt then
+        if limb ~= parried and limb == skipLimb and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
           return limb
         end
       end
     end
     -- Pass 3: parried preferred (better to waste on parried than break)
     for _, limb in ipairs(preferred) do
-      if limb == parried and (simDmg[limb] or 0) + atkDmg < breakAt then
+      if limb == parried and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
         return limb
       end
     end
     -- Pass 4: non-parried, non-skipped overflow (prepped, safe waste)
     for _, limb in ipairs(fallback) do
-      if limb ~= parried and limb ~= skipLimb and (simDmg[limb] or 0) + atkDmg < breakAt then
+      if limb ~= parried and limb ~= skipLimb and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
         return limb
       end
     end
     -- Pass 5: non-parried, skipped overflow
     if skipLimb then
       for _, limb in ipairs(fallback) do
-        if limb ~= parried and limb == skipLimb and (simDmg[limb] or 0) + atkDmg < breakAt then
+        if limb ~= parried and limb == skipLimb and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
           return limb
         end
       end
     end
     -- Pass 6: parried overflow
     for _, limb in ipairs(fallback) do
-      if limb == parried and (simDmg[limb] or 0) + atkDmg < breakAt then
+      if limb == parried and (simDmg[limb] or 0) + damageOn(limb) < breakAt then
         return limb
       end
     end
@@ -598,10 +642,10 @@ function tekura6.dispatch.buildPrepAttack()
 
   -- KICK: Find safe kick target
   local kickStr
-  local kickLimb = findSafeLimb(unprepCandidates, overflowCandidates, kickDmg)
+  local kickLimb = findSafeLimb(unprepCandidates, overflowCandidates, kickOn)
   if kickLimb then
     kickStr = tekura6.LIMB_ATTACKS[kickLimb].kick
-    simDmg[kickLimb] = (simDmg[kickLimb] or 0) + kickDmg
+    simDmg[kickLimb] = (simDmg[kickLimb] or 0) + kickOn(kickLimb)
     tekura6.state.lastKickLimb = kickLimb  -- Direct parry tracking (bypasses queue)
   else
     -- No safe kick target (all limbs would break) — use RHK as filler (no limb damage)
@@ -613,10 +657,10 @@ function tekura6.dispatch.buildPrepAttack()
   -- skipLimb = kickLimb forces punches to different limbs when alternatives exist
   local punchA, punchB  -- raw targets (nil = filler)
 
-  local punchALimb = findSafeLimb(unprepCandidates, overflowCandidates, punchDmg, kickLimb)
+  local punchALimb = findSafeLimb(unprepCandidates, overflowCandidates, punchOn, kickLimb)
   if punchALimb then
     punchA = tekura6.LIMB_ATTACKS[punchALimb].punch
-    simDmg[punchALimb] = (simDmg[punchALimb] or 0) + punchDmg
+    simDmg[punchALimb] = (simDmg[punchALimb] or 0) + punchOn(punchALimb)
   end
 
   -- Second punch also tries to avoid kick limb AND first punch limb for max spread
@@ -625,28 +669,51 @@ function tekura6.dispatch.buildPrepAttack()
     -- First punch already spread from kick — try to spread from punch1 too
     skipForPunchB = punchALimb
   end
-  local punchBLimb = findSafeLimb(unprepCandidates, overflowCandidates, punchDmg, skipForPunchB)
+  local punchBLimb = findSafeLimb(unprepCandidates, overflowCandidates, punchOn, skipForPunchB)
   if punchBLimb then
     punchB = tekura6.LIMB_ATTACKS[punchBLimb].punch
   end
 
-  -- Order: JBP filler always goes first (disables parry for the following real punch)
+  -- Order: the jab filler always goes first (disables parry for the following real punch)
   local punch1Str, punch2Str
   if punchA and punchB then
     -- Both real punches — no reorder needed
     punch1Str, punch2Str = punchA, punchB
   elseif punchA and not punchB then
     -- One real, one filler — jbp first, real punch second (benefits from parry disable)
-    punch1Str, punch2Str = "jbp", punchA
+    punch1Str, punch2Str = tekura6.JAB, punchA
   elseif not punchA and punchB then
-    punch1Str, punch2Str = "jbp", punchB
+    punch1Str, punch2Str = tekura6.JAB, punchB
   else
     -- Both fillers
-    punch1Str, punch2Str = "jbp", "jbp"
+    punch1Str, punch2Str = tekura6.JAB, tekura6.JAB
   end
 
   wNote = "prep: the lowest-damage limbs that stay under the break threshold, kick and punches spread, the parried limb last"
   return "combo " .. target .. " " .. kickStr .. " " .. punch1Str .. " " .. punch2Str
+end
+
+-- JAB THROUGH THE PARRY: the one unprepped limb is parried by a rider we cannot dismount. The jab
+-- leaves time for ONE punch (players, classleads #89 and #391; the developers there: "put in to solve
+-- the singular case of a mounted opponent"), so one jab and one punch. Two punches would both meet the
+-- parry. The kick comes before the jab, so it goes to another limb that it does not break. With none, it
+-- tries the parried limb itself while kick and punch together do not break it (the parry can have
+-- moved), else it is a roundhouse, which breaks nothing. Not seen in a log yet.
+function tekura6.dispatch.buildJabThroughParry(limb)
+  local breakAt = tekura6.config.breakThreshold
+  local kickLimb
+  for _, l in ipairs(tekura6.ALL_LIMBS) do
+    if l ~= limb and not tekura6.isLimbBroken(l) and tekura6.getLimbDamage(l) + tekura6.kickOn(l) < breakAt
+       and (not kickLimb or tekura6.getLimbDamage(l) < tekura6.getLimbDamage(kickLimb)) then
+      kickLimb = l
+    end
+  end
+  if not kickLimb and tekura6.getLimbDamage(limb) + tekura6.kickOn(limb) + tekura6.punchOn(limb) < breakAt then
+    kickLimb = limb
+  end
+  tekura6.state.lastKickLimb = kickLimb
+  return "combo " .. target .. " " .. (kickLimb and tekura6.LIMB_ATTACKS[kickLimb].kick or "rhk")
+    .. " " .. tekura6.JAB .. " " .. tekura6.LIMB_ATTACKS[limb].punch
 end
 
 -- PARRY BYPASS: Kai surge (dismount) + sweep (prone) + punch last limb
@@ -655,8 +722,10 @@ end
 -- sweep cannot prone a rider, and we cannot pay for the dismount (tekura6.kaiDismount). The
 -- callers prep instead.
 function tekura6.dispatch.buildParryBypassAttack(parriedLimb)
+  -- A parried jab or sweep is recorded as "arms" or "legs" (tekura.parry.parseCombo): no single limb.
+  if not tekura6.LIMB_ATTACKS[parriedLimb] then return nil end
   local cmd = ""
-  local punchDmg = tekura6.state.punchDamage
+  local punchDmg = tekura6.punchOn(parriedLimb)
   local breakAt = tekura6.config.breakThreshold
   local currentDmg = tekura6.getLimbDamage(parriedLimb)
 
@@ -689,7 +758,7 @@ function tekura6.dispatch.buildParryBypassAttack(parriedLimb)
     local overflow = nil
     for _, limb in ipairs(tekura6.ALL_LIMBS) do
       if limb ~= parriedLimb and not tekura6.isLimbBroken(limb)
-         and (tekura6.getLimbDamage(limb) + punchDmg) < breakAt then
+         and (tekura6.getLimbDamage(limb) + tekura6.punchOn(limb)) < breakAt then
         overflow = limb
         break
       end
@@ -700,7 +769,7 @@ function tekura6.dispatch.buildParryBypassAttack(parriedLimb)
       cmd = cmd .. "combo " .. target .. " swk " .. punch .. " " .. tekura6.LIMB_ATTACKS[overflow].punch
     else
       -- No safe overflow — use filler for 2nd punch
-      cmd = cmd .. "combo " .. target .. " swk " .. punch .. " jbp"
+      cmd = cmd .. "combo " .. target .. " swk " .. punch .. " " .. tekura6.JAB
     end
   else
     -- Safe to double-punch (won't break)
@@ -720,9 +789,12 @@ end
 
 -- BREAK_LOWER: Wrench torso (prones) + break both legs, switch to Bear stance
 function tekura6.dispatch.buildBreakLowerAttack()
-  -- WRT torso (Horse stance, prones target) + HFP left + HFP right (break both legs)
-  tekura6.state.lastKickLimb = "torso"
-  return "combo " .. target .. " wrt torso hfp left hfp right;brs"
+  -- WRT torso (Horse stance, prones a target with both arms broken) + HFP left + HFP right (break both legs)
+  -- One broken arm: wrench that arm. No bruised ribs then, so the kill needs four backbreakers, not three.
+  local arm = tekura6.oneBrokenArm()
+  local limb = arm and (arm .. " arm") or "torso"
+  tekura6.state.lastKickLimb = limb
+  return "combo " .. target .. " wrt " .. limb .. " hfp left hfp right;brs"
 end
 
 -- KILL: Backbreaker in Bear stance
@@ -736,7 +808,6 @@ function tekura6.dispatch.safeRazePunches()
   if tekura6.dispatch.getPhase() ~= tekura6.PHASES.PREP then
     return "hkp", "hkp"
   end
-  local punchDmg = tekura6.state.punchDamage
   local breakAt = tekura6.config.breakThreshold
   local simDmg = {}
   for _, limb in ipairs(tekura6.ALL_LIMBS) do
@@ -744,12 +815,12 @@ function tekura6.dispatch.safeRazePunches()
   end
   local function safePunch()
     for _, limb in ipairs(tekura6.ALL_LIMBS) do
-      if not tekura6.isLimbBroken(limb) and (simDmg[limb] + punchDmg) < breakAt then
-        simDmg[limb] = simDmg[limb] + punchDmg
+      if not tekura6.isLimbBroken(limb) and (simDmg[limb] + tekura6.punchOn(limb)) < breakAt then
+        simDmg[limb] = simDmg[limb] + tekura6.punchOn(limb)
         return tekura6.LIMB_ATTACKS[limb].punch
       end
     end
-    return "jbp"
+    return tekura6.JAB
   end
   return safePunch(), safePunch()
 end
@@ -873,7 +944,7 @@ function tekura6.dispatch.run()
       wSkip("KILL", "needs Bear stance (%s) and the target prone (%s)", tostring(tekura6.isInBearStance()), tostring(tekura6.hasAff("prone")))
     end
     if phase ~= P.KILL and phase ~= P.BREAK_LOWER then
-      wSkip("BREAK_LOWER", "needs both arms and the torso broken and not both legs broken")
+      wSkip("BREAK_LOWER", "needs the torso and both arms broken (or one arm, with both legs prepped, in the Horse stance) and not both legs broken")
     end
     if phase == P.PREP then
       wSkip("BREAK_UPPER", "needs all six limbs prepped, %d are not (prep threshold %s%%)", #tekura6.getUnpreppedLimbs(), tekura6.getPrepThreshold())
@@ -881,7 +952,9 @@ function tekura6.dispatch.run()
     local why = {
       [P.PREP] = "all six limbs must be prepped before any break",
       [P.BREAK_UPPER] = "all six are prepped: break both arms and the torso, then the horse stance",
-      [P.BREAK_LOWER] = "arms and torso are broken and the legs are not: wrench the torso, break both legs, then the bear stance",
+      [P.BREAK_LOWER] = tekura6.oneBrokenArm()
+        and "the torso and one arm are broken and the legs are not: wrench that arm (a torso wrench prones only with both arms broken), break both legs, then the bear stance"
+        or "arms and torso are broken and the legs are not: wrench the torso, break both legs, then the bear stance",
       [P.KILL] = "in the bear stance with the target prone: backbreaker until dead",
     }
     wPick(phaseName, "%s | limbs %s | parried %s, prone %s%s | attack %s", why[phase] or "unknown phase", table.concat(limbs, ", "),
@@ -928,10 +1001,10 @@ function tekura6.dispatch.status()
 
   -- Prep status helper (dynamic threshold)
   local prepThresh = tekura6.getPrepThreshold()
-  local function prepStatus(pct)
+  local function prepStatus(pct, limb)
     if pct >= 100 then
       return "<green>BROKEN "
-    elseif pct >= prepThresh then
+    elseif pct >= tekura6.getPrepThreshold(limb) then
       return "<yellow>PREPPED"
     else
       return "<red>       "
@@ -953,7 +1026,7 @@ function tekura6.dispatch.status()
   for _, name in ipairs(tekura6.ALL_LIMBS) do
     local dmg = tekura6.getLimbDamage(name)
     local label = string.format("%-10s", name:sub(1, 1):upper() .. name:sub(2))
-    cecho("\n<yellow>|   <white>" .. label .. " " .. prepStatus(dmg)
+    cecho("\n<yellow>|   <white>" .. label .. " " .. prepStatus(dmg, name)
       .. string.format("%5.1f%%", dmg) .. "<reset> [<cyan>"
       .. progressBar(dmg) .. "<reset>]")
   end

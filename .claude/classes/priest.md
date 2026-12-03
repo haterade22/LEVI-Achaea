@@ -146,7 +146,7 @@ angel_panic:
   skill: Spirituality   # the 2026-10-23 post files it under Spirituality; this page files the ANGEL abilities under Zeal
   effect: "Gives fear; since 2026-10-23 it gives SLICKNESS instead if the target has hellsight (Spirituality 53)"
   syntax: "ANGEL PANIC <target>"   # ASSUMED from the ANGEL <affliction> pattern
-  notes: "With a hellsight source (an Apostate ally), panic becomes a salve-lock piece. No trigger of ours records fear from it"
+  notes: "The Priest gives hellsight himself: RECITE REVELATIONS (record 2778, 1.60 s of prayer balance, through a shield). So panic is a salve-lock piece. No trigger of ours records fear from it"
 
 heresy:
   skill: Spirituality
@@ -229,6 +229,8 @@ our_reaction: |  # Algedonic.priestMana (algedonic_defense_1.0/001) + trigger 76
   Since v4.7.562 the shield has its moment (`priestLegs`, same file): when we stand again within 10 s after we lay with both
   legs hurt, and our mana is 75% or less. One shield for each such fall. It is not worth its 3.4 s of equilibrium while we are
   down, and not with the mana high.
+  Hellsight is the gate to the slickness of ANGEL PANIC (the change post of 2026-10-23 for classlead #53; the game's record 1011 still says only fear, and no log of ours has one), and it is smoked. With asthma up it stays, so the kelp goes first then,
+  before guilt, spiritburn and tenderskin (v4.7.563, `AntiPriest`). Not over paralysis, and not with two lock afflictions up.
 
 shield_records: |
   The game's records (2026-11-13, `kb/classes/shield.md`): 22 of the 28 Zeal records say they bypass a shield,

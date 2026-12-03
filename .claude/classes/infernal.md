@@ -154,10 +154,10 @@ See [Venoms & Hellforge Investments](#venoms--hellforge-investments) section for
 |------------|------------|----------|
 | **INVEST TORTURE** | Haemophilia | Enable Agony healing |
 | **INVEST EXPLOIT** | Paranoia + Weariness | Softlock pressure, block Fitness |
-| **INVEST TORMENT** | Healthleech | Damage focus |
+| **INVEST TORMENT** | Healthleech (confusion when he already has it) | Each drain buys US a cure (AGONY), once in 12 s |
 | **INVEST PUNISHMENT** | Scaling damage | Finish low-health targets |
 
-**Since 2026-10-23 (Weaponmastery 101):** with dual blunt, an invest can be appended to the end of a relevant blunt attack, inline. The syntax is not given. Our DWB still sends `hellforge invest <x>` as its own command (`dwb/001`:424-432; kb/CONFLICTS.md #48). **New Oppression ability: ACCUSATION** (Oppression 152), no detail yet.
+**Since 2026-10-23 (Weaponmastery 101):** with dual blunt, an invest can be appended to the end of a relevant blunt attack, inline. The syntax is not given. Our DWB still sends `hellforge invest <x>` as its own command (`dwb/001`:424-432; kb/CONFLICTS.md #48). An invest counts before the expend of the same hit, and that stays (classlead 20, developer): so TORMENT plus a FLAIL expend on the head of a prone victim fractures the skull at once, because the flail asks for healthleech (ABADMIN 2101). Our prone loop uses two morningstars, which ask for an unblind victim. No alias calls the `idwb_*` functions today, so this is not built. **New Oppression ability: ACCUSATION** (Oppression 152), no detail yet.
 
 ### Passive Abilities (Oppression)
 ```yaml
@@ -169,10 +169,11 @@ unswayed:
   effect: "Damage resistance while wearing hellforged armor"
   type: passive
 
-agony:
-  effect: "Feed on bleeding targets - heal at 100+ bleed, cure affliction at 200+"
-  trigger: "Automatic when enemy bleeds"
-  synergy: "Use Torture investment or colocasia venom to enable"
+agony:                     # ABADMIN 2844; needs the hellforged weapon in hand
+  strike: "heals us when the victim bleeds 100+; at 200+ it also cures one of our afflictions"
+  healthleech: "when the healthleech WE gave drains its victim we lose one affliction, at most once in 12 s"
+  early_torment: "so TORMENT early in a fight is a cure each 12 s, with no bleeding needed"
+  against_one: "cure healthleech early; his cure line is in kb/afflictions/class-cures.md, Passive cures (trigger 030)"
   type: passive
 ```
 
@@ -761,7 +762,7 @@ Investments **replace venoms** on weapons with Oppression effects. Only the main
 |------------|------------|------|-------|
 | **INVEST TORTURE** | haemophilia | **ginseng** | Enables Agony passive healing |
 | **INVEST EXPLOIT** | weariness + paranoia | **kelp + ash** | Two affs at once, blocks Fitness |
-| **INVEST TORMENT** | healthleech | **kelp** | Sustained damage, confusion if already has healthleech |
+| **INVEST TORMENT** | healthleech | **kelp** | Sustained damage, confusion if already has healthleech; its drain cures US (Agony, above) |
 | **INVEST PUNISHMENT** | scaling damage | n/a | More damage on wounded targets |
 
 ### Focus Lock Venom Strategy (PREP Phase)
@@ -930,6 +931,13 @@ battlefury_perceive:
   syntax: "BATTLEFURY PERCEIVE <target>"
   notes: "Requires but doesn't consume battlefury balance"
 
+battlefury_distract:       # record 2071 (kb/raw/abadmin/weaponmastery_distract_2071.txt)
+  skill: Weaponmastery
+  balance: "battlefury, 2.00 s; no other"
+  effect: "Stops an act that takes intense focus, for instance a BEHEAD or a SHATTER. Not what the game calls unstoppable (a devour; classlead #100)"
+  syntax: "BATTLEFURY DISTRACT <target>"
+  ours: "Algedonic.distractChannel (algedonic_defense_1.0/003), v4.7.563: sent past the queue when somebody beheads or reaves us (triggers 659 and 692) while WE are a Two Handed knight. No log has a reave, or the game's answer to DISTRACT"
+
 battlefury_upset:
   skill: Weaponmastery
   balance: bal
@@ -1096,9 +1104,7 @@ unswayed:
 
 agony:
   skill: Oppression
-  effect: "Feed on bleeding targets - heal at 100+ bleed, cure affliction at 200+"
-  trigger: "Automatic when enemy bleeds"
-  synergy: "Use Torture investment or colocasia venom"
+  effect: "See 'Passive Abilities (Oppression)' above: heal and cure by bleeding, and one cure in 12 s by our healthleech"
   type: passive
 
 # Malignity Combat Abilities
@@ -1464,6 +1470,16 @@ avoid:
   - "Ignoring limb damage"
   - "Letting fractures stack (2H)"
   - "High skull fractures (sip time increases)"
+
+vs_dwb_spec: |  # every knight with two blunt weapons: Infernal, Paladin, Runewarden, Unnamable
+  PULP kills when we are PRONE with a mangled head OR five skull fractures (record 2103, 3.10 s of balance). A doublewhirl on a damaged head gives up to
+  two (2098), and an expended morningstar one more when we are prone and not blind (2101). Combos came 2.30 and 2.65 s apart (an Infernal on us,
+  kb/raw/logs/ours/2026-11-08_150356_Proficy.log).
+  The cure is APPLY HEALTH TO HEAD: ONE fracture for an elixir balance of 4.4 to 5.9 s. So we lose that race: stand, and heal the head.
+our_reaction: |  # Algedonic.skullGuard (algedonic_defense_1.0/003_Kill_Alarms), v4.7.563. Not yet seen in a fight
+  From three fractures a box (one combo is left). The server applies health to the head only above 70% of our health, so between 40% and 70% (25% at five
+  fractures) we put one `health to head` into its queue; under that the elixir is for our health, and an order that still waits goes out again. Prone with five, or with a mangled head: a red
+  box, STAND. `.claude/projects/curing/README.md`, "A cure that the server holds back".
 
 vs_2h_spec:
   watch_for:

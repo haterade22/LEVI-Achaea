@@ -220,6 +220,7 @@ dangerous_abilities:
   - disembowel: "Instant kill if limbs broken"
   - impale: "Locks you in place (SnB)"
   - frenzy: "Increased damage output"
+  - pulp: "Two blunt weapons: kills when we are prone with a mangled head or five skull fractures (record 2103). Numbers and our reaction: infernal.md, vs_dwb_spec"
   - mutations: "Various combat enhancements"
 
 avoid:

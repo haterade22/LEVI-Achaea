@@ -36,6 +36,8 @@
   card draw costs balance. A rider costs its time before the next swing; decide whether it is worth
   that, then send it as its own round (`ataxiaBasher_riderRound`). Gate:
   `src_new/tests/test_basher_eq_riders_2026_12_01.lua`.
+  Measured for the Serpent (same kb page, v4.7.563): HYPNOTISE in front of a DSTAB holds nothing, and SUGGEST, SEAL and SNAP do, so they go after it.
+  It was found by a count of what enemy Serpents do in our logs, and one of our own logs refuted our first order.
 - **A flag that nothing downstream reads is tested by nothing.** A Psion keeper never marked the
   round's equilibrium spent; harmless until shatter came after it.
 - **If one refusal recovers the lost move, its mirror must too.** The mounted refusal re-sent the jump;
@@ -1617,3 +1619,56 @@ second in a group fight.
 `send` writes to the game and does not look at aliases. So the only effect was `cq all`: it cleared our own attack. Nobody saw it,
 because a run that does not start looks like a run that was not needed. **Rule:** to walk, call `mmp.gotoRoom(num)`. To use an
 alias, call `expandAlias`. A reaction to a rare event needs a test that looks at its effect, not at its send.
+
+### A bystander's row proves the action, not its effect (v4.7.563)
+
+A target can apply a salve while a restoration still runs. The game spends it, cures nothing, and shows us the ordinary row. Our tracker took
+each such row as a cure, cleared the limb and cancelled the restoration timer, so one false salve removed afflictions and breaks that were still there.
+**Rule:** before a third-person row changes a belief, ask if the same row can come without the effect: a salve inside a restoration, an eat with
+nothing to cure, a strike into a reflection. If it can, look for what the bystander DOES know (here: the time since the first salve) and change the belief by how
+often the row was real in the logs. Count first: our first idea, "a second row under 0.6 s is false", would have been wrong in each case that we can check,
+because the network delivers rows in bursts.
+
+### A row that is read a second time must undo everything that the first reading started (v4.7.563)
+
+A salve row starts as "probably a restoration", and the next row can show that it was a mending. The correction gave back the salve balance and
+the affliction, but three timers of the first reading still ran: the one for the limbs, the one for the head (trigger 392) and the limb counter's own.
+Each of them reported a limb as restored that was still broken, 4 s later. Three reviews found them, one timer at a time.
+**Rule:** when a guess can be taken back, list what it started (timers, flags, counters in ANOTHER module) and end all of it in the one place that takes it back.
+The same list is the test: one case for each entry.
+
+### A model that leaves out one rule of the game can give the opposite answer (v4.7.563)
+
+The first model of the Serpent's hypnosis chain let a DSTAB go out while equilibrium was down, because our own finding said so. It gave a true lock in 69 of 100 fights with
+each step IN FRONT of the attack. Our own log (`kb/raw/logs/ours/2026-11-11_102108_Mizik.log`:7537-7541) has the game's answer: the DSTAB "was added to your equilibrium queue".
+With that rule in the model the same order gives 0 to 18, worse than no chain (29), and the steps AFTER the attack give 34 to 64. No reviewer saw it, because the code did what the model said.
+**Rule:** before a model decides a design, write down each rule of the game that it uses, and find for each one a raw row that shows it, or a row that shows the opposite.
+A cost that nobody knows gets several guesses, and the design must be the best one for all of them.
+The same holds for the line that the model does not see: its round was "attack + step", and the real one has six to eight pieces. With equilibrium down the game holds about five refused
+commands and drops the rest, so "g body" and "g gold" pushed the DSTAB out. Our test had an empty prefix and passed. **Test a round with the real prefix, and count its pieces.**
+
+### A plan from a good player is a hypothesis about each of its parts (v4.7.563)
+
+Our hypnosis mode, and the finding that asked for more hypnosis, had three suggestions before the snap. In the model the plan with ONE word gave a
+true lock by 30 s in 53 to 64 of 100 fights, with two words 52 to 57 and with three 25 to 49, because each more word holds the snap back by one round. A second idea
+(more lobelia to hide the hypochondria) gave nothing. **Rule:** when the clocks are measured (`kb/mechanics/clocks.md`), run the smallest version of a plan, then add one
+part at a time, and keep a part only when it earns its place. Write down that it is a model, and what the first live fight must log.
+
+### A test behind a broader branch never runs (v4.7.563)
+
+The Sentinel's WRENCH does damage by our bleeding, and it needs us impaled, so prone. The rule that cures haemophilia stood in an `elseif` behind
+`if prone`, so it was silent in the one state where it counts. Its test called it without prone, and passed. **Rule:** for each branch of a
+handler, write the state of the KILL that it stops, with everything else that is true in that moment, and see that the branch runs in that state.
+
+### A flag that becomes a count makes every plain truth test true at 0 (v4.7.563)
+
+The Fire Lord's brand was a flag and is now a stacking affliction, so our table holds a number, and 0 when it is gone. `if ataxia.afflictions.kkractlebrand then`
+in `balances/003_Sip_Gained` was right for the flag. With the count it is true for ever, because 0 is true in Lua: the trigger would have sent `sip health` at each elixir balance for
+the rest of the session. A census of every reader found it (422 rows, by an outside model, checked by a script). **Rule:** when a value changes its type, list every
+reader of the name in scripts, triggers and aliases before the change, and use `affed("name")` for an affliction that can be counted.
+
+### A command past its time limit still runs (v4.7.563)
+
+Three commands of this job (two from subagents) gave `python -` an empty or a nested heredoc. Python then waited or looped without end, the tool call returned at its time limit, and
+the process kept one processor core for 2 to 3 hours and kept three worktrees locked. The maintainer had to report it. **Rule:** `CLAUDE.md`, Rule C: write Python to a file and run it with
+`</dev/null` and `timeout`, look for what still runs after a time limit, and end a job with a look at your own processes, temp folders and worktrees.

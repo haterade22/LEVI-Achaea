@@ -50,7 +50,8 @@ SnB (Sword and Board):
 > the old positional `gmcp.Char.Vitals.charstats[3] == "Spec: Dual Blunt"` was replaced in v4.7.102
 > because charstats order isn't guaranteed (RW Spec at `[3]`, Infernal at `[4]`). **Two Handed**
 > has its own offence since v4.7.465 (`rw2h`, `rw_2h/001_RW_2H_Logic.lua`, see "Two Handed offence"
-> below). DWC / SnB have no RW-specific offense — they only run through the shared basher.
+> below). SnB has no RW-specific offense. DWC has only old scripts (`dwc_runie/`), with no dispatcher: alias `xxx` runs
+> `dwcpriosheadprep()` (`dwc_runie/004_Head_Prep.lua`), see "DWC: the head route" below.
 
 ## Kill Routes (DWB — `dwbRunie`)
 
@@ -67,10 +68,10 @@ steps:
   1: "Prep left leg, right leg, torso (doublewhirl, lower-damage limb first)"
   2: "whirl right leg expend  → prone"
   3: "doublewhirl left leg torso  → break both"
-  4: "assault <target> torso (flails) when momentum ≥3, doubled at ≥6"
-  5: "morningstar doublewhirl torso pressure to rebuild momentum between assaults"
+  4: "assault <target> torso (flails) when he is PRONE and momentum ≥3, doubled at ≥6"
+  5: "morningstar doublewhirl torso pressure to rebuild momentum between assaults, and while he stands"
 fork: "If target RESTOREs torso while legs still broken → pivot to skull fractures → PULP"
-evidence: "dwb_runie:475-533"
+evidence: "dwb_runie:552-611"
 ```
 
 ### Mode: Head Pulp (`rwpulp`)
@@ -83,8 +84,8 @@ steps:
   3: "assault <target> head at momentum ≥7 (mangles head)"
   4: "skull-fracture loop (doublewhirl head head [expend]) toward 5 fractures"
   5: "dismount;pulp <target> once head mangled OR 5+ skull fractures + prone"
-fork: "Tumble fork — if target escapes prone → pivot to torso (already prepped)"
-evidence: "dwb_runie:539-612"
+fork: "Tumble fork — if target escapes prone → morningstars to the torso (already prepped); no ASSAULT until he is prone"
+evidence: "dwb_runie:617-686"
 ```
 
 ### Mode: Group (`rwgroup`)
@@ -92,7 +93,7 @@ evidence: "dwb_runie:539-612"
 type: limb + damage (team)
 summary: Prone + torso damage with party callouts for pile-on coordination
 notes: "Same break/execute shape as torso; sends 'pt <target> PRONE + TORSO BROKEN - PILE ON' via partyrelay"
-evidence: "dwb_runie:618-654"
+evidence: "dwb_runie:692-728"
 ```
 
 ### Shared finishers (dispatch, all modes)
@@ -143,6 +144,10 @@ doublewhirl:
 assault:
   effect: "Flail/morningstar momentum-damage strike; torso ≥3 mom (≥6 doubled), head ≥7 mom (mangles)"
   syntax: "assault <target> torso | head"
+  # ABADMIN 2102: a PRONE target only, 2.80 s of balance (longer on the head). HEAD: the damage level goes up one
+  # full level. TORSO: no limb damage, but cracked ribs: 2 with no trauma, 3 with mild, 4 with serious (trigger 197).
+  # The developer made the torso damage scale with the trauma (classlead 260, live); the scale is not known.
+  # To capture: one ASSAULT at no, mild and serious trauma, with the damage lines.
 
 pulp:
   effect: "Head execute — mangled head or 5+ skull fractures while prone"
@@ -367,8 +372,8 @@ parry_response_by_momentum:
   "0":  "untargeted doublewhirl to generate momentum"
 
 ## Restoration forks
-torso_mode: "torso RESTOREd while legs broken → pivot to skull fractures → PULP (dwb_runie:502-504)"
-pulp_mode:  "head RESTOREd or target stands (tumble) → pivot to torso assault (dwb_runie:546-560,574-584)"
+torso_mode: "torso RESTOREd while legs broken → pivot to skull fractures → PULP (dwb_runie:580-583)"
+pulp_mode:  "head RESTOREd while prone → torso assault (dwb_runie:648-658); target stands (tumble) → torso with morningstars (:624-634)"
 
 ## Misc gates (dwb_runie:441,708-720,730-735)
 clumsiness: "auto-cured with 'discipline' before breaking legs"
@@ -592,6 +597,7 @@ dangerous_abilities:
   - disembowel: "Instant kill if limbs broken"
   - impale: "Locks you in place (SnB)"
   - runes: "Room control and utility"
+  - pulp: "Two blunt weapons: kills when we are prone with a mangled head or five skull fractures (record 2103). Numbers and our reaction: infernal.md, vs_dwb_spec"
 
 avoid:
   - "Letting both legs get broken"
@@ -732,12 +738,12 @@ weapon_runes:            # on the blade itself
   lagul:     "base: more bleeding"
   lagua:     "base: edged -> DISEMBOWEL hits harder on internal trauma; blunt -> may numb an arm"
   laguz:     "base: more limb damage"
-  pithakhan: "core: may drain mana"
+  pithakhan: "core: may drain mana; ALWAYS on a damaged head (ABADMIN 1137), and more than usual then (classlead 98, live)"
   nairat:    "core: may FREEZE the target"
   eihwaz:    "core: may mask the venom delivered"
   hugalaz:   "core: may add hail damage; REQUIRED for BISECT (edged blade only)"
 configuration_runes:     # attune on a condition, then EMPOWER <rune> fires the effect
-  kena:    "target <=20% mana -> impatience"
+  kena:    "target <=40% mana -> impatience (was 20%; classlead 201, live, confirmed in 202; the wiki still says 20)"
   fehu:    "target lacks insomnia aff, or prone -> sleep (if no insomnia defence)"
   inguz:   "target paralysed -> 1 cracked rib"
   wunjo:   "target shivering -> damage per cracked rib"
@@ -748,6 +754,20 @@ configuration_runes:     # attune on a condition, then EMPOWER <rune> fires the 
   tiwaz:   "target off salve balance AND no limb needs restoration -> breaks BOTH arms"
   loshre:  "target addicted -> timed aff: ginseng/ferrum drains health and mana"
 ```
+
+### DWC: the head route (classleads 98, 201, 202; not captured in a log)
+
+1. The runeblade: core PITHAKHAN, configuration KENA + MANNAZ + SLEIZAK (what `dwc_runie/004` sets before each round).
+   Login sets `empower priority set isaz sleizak kena`, so without that round ISAZ goes first.
+2. Break the HEAD first. While it is damaged each hit of the runeblade drains mana. Only restoration ends it, about 4 s.
+3. At 40% mana KENA attunes on the first hit of the next DSL and gives impatience after that DSL. FOCUS is shut: the
+   lock venoms go in now. `inc_imp` (trigger `runie_dom/019`) says impatience is on its way and puts curare, then
+   kalmia forward. It ends with the hit or after 5 s (until 2026-12-02 its timer wrote another name and it never ended).
+4. The route stays slow on purpose: "We don't want to over do it on the mana pressure" (classlead 268, rejected).
+
+**Against a DWC Runewarden:** cure a damaged head first, and sip mana above 40%.
+Open: the drain in numbers, and the lines of KENA (no log holds one). An AB RUNELORE KENA taken in the game
+would confirm the 40: the record that we hold (`kb/raw/abadmin/runelore_kena_1134.txt`) has only the ground rune.
 
 ### Two Handed PvP: the runeblade and the kill paths (PLAYER, the user 2026-10-28)
 

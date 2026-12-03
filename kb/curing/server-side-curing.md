@@ -65,7 +65,7 @@ Rules from our code and history (CONFIRMED-in-code; details in CLAUDE.md, "Serve
   `CURING PRIORITY LIST`.
 - **Every stored swap trusts the cache of the active set.** `ataxia.curingprio` mirrors the ACTIVE set only, once a `classDetect` switch, a login read of a class set or a typed list has refreshed it
   (`719_Affliction_Set.lua`:39-40; a `classDetect` switch empties it, below; after a login it can hold another set's values, Limits below). Since 2026-11-08 `Algedonic.ApplySwaps` also tests it before
-  WATER, paraAst, astWear and fratLock (`algedonic_defense_1.0/001_Anti_Priorities.lua`:168-227),
+  WATER, paraAst, astWear and fratLock (`Algedonic.ApplySwaps`, `algedonic_defense_1.0/001_Anti_Priorities.lua`),
   so a gain no longer re-sends a write the server holds (the write throttle is the point).
   The swaps key on our TARGET's class, not our attacker's ([CONFLICTS](../CONFLICTS.md) #75).
 
@@ -198,7 +198,7 @@ Sources: `kb/raw/live/curing-status_2026-10-10.txt`, `curingset-list_2026-10-10.
 | Use tree / Use clot | Yes / Yes | |
 | Clot at / Clot to | 100 bleeding / 0 bleeding | `CLOT TO` is not in HELP 13.7.8 |
 | Use insomnia | Yes | Keeps insomnia up |
-| **Will cure fractures above** | 70% health | Below 70% it skips fracture cures. Not in HELP. |
+| **Will cure fractures above** | 70% health | Below 70% it skips fracture cures. Set with `CURING HEALTHAFFSABOVE <n>` (HELP 13.7.8). Each application takes off ONE fracture and uses the elixir balance (log `2026-11-01_claes_runewarden-vs-runewarden_loss_CxxKSMq`, rows 334 to 338) |
 | **Will use mana above** | 45% mana | Not in HELP |
 | **Will clot health until** | 20% health | Not in HELP |
 | Batch actions | Yes | |

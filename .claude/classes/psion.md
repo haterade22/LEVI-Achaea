@@ -4,7 +4,7 @@
 - **Type**: Base Class
 - **Combat Style**: Affliction | Damage | Mana Kill
 - **Difficulty**: Hard
-- **Lock Affliction**: Confusion (blocks Expunge passive cure)
+- **Lock Affliction**: Confusion (blocks EXPUNGE); a mangled head blocks it too (classlead #79, live, "this limits the block to just the Scythe kill"; record 2707 of 2026-11-13 does not show it yet)
 
 ## Skills
 ```
@@ -56,6 +56,8 @@ aliases:
   psflurry: "Set flurry mode + dispatch"
   psstatus: "Status display (unweave/critical levels, kill conditions, transcendence, target mana)"
   psreset:  "Reset combat state"
+  psvar:    "Bring out the Varthiis servitor (enact companion varthiis)"
+  psact:    "servitor act: the Varthiis strikes ALL in the room (record 2731). By hand only"
   psdebug:  "Toggle debug echoes"
 dispatch: "zz — main attack dispatch (152_First_Attack); psion.setMode() / psion.dispatch()"
 
@@ -227,11 +229,11 @@ shield:
   records: "The game's records (2026-11-13, `kb/classes/shield.md`): CLEAVE 2360 and nine Psionics records
     (BLAST, MUDDLE, SHATTER and six more) say they bypass a shield; the other Weaving and all Emulation attacks say a
     shield blocks them. EXCISE 2725 says `non-aggressive`, and no log we hold shows an EXCISE. At 30% mana or less
-    the shield round already sends `psi transcend excise <target>` before the cleave (`psion/001`:272, :310-313),
+    the shield round already sends `psi transcend excise <target>` before the cleave (`psion.buildAttack`, priority 1),
     so no change is needed. Every Weaving record but PREPARE, and every Emulation record, says `Requires arms: 1`: the attacker
     needs at least one unbroken arm (the user, 2026-11-13). No Psionics record states an arm. So two broken arms
     stop a Psion's weaves and Emulation, and since v4.7.499 our offence then sends the transcend alone, with no
-    shield wield and no lightbind (`psion.armsOut`, `psion/001`:113, which reads the shared `ataxia_selfArmsOut`
+    shield wield and no lightbind (`psion.armsOut`, which reads the shared `ataxia_selfArmsOut`
     in `self_limb_tracking/002` since v4.7.500; a broken, damaged or mangled arm counts as out;
     test `test_psion_arms.lua`). Against a Psion, breaking both arms leaves only Psionics."
 
@@ -243,12 +245,19 @@ reflections:
     - No damage
     - No afflictions
     - NOT EVEN the weave prep
-  bypass: "They have a prep to bypass (not break) reflection"
+  bypass: "WEAVE PREPARE INSUBSTANTIAL: 'your attacks bypass auras of rebounding and reflections (but do not strip them)'
+    (record 2365, kb/raw/abadmin/weaving_prepare_2365.txt). It takes the place of the free affliction"
+  our_offense: "psion.targetReflects: for 5 s after a row about the target's reflections (triggers 797 and 798, anyone's
+    strike; kept for each name, so a row about another person does not end it) every round prepares insubstantial. In our fight logs the next such row about one person came within 4.3 s in
+    32 of 35 gaps. Not seen live"
+  developers: "Reflections stay; the Varthiis servitor is their answer for the Psion (classleads #77, #82). Open: does
+    one ACT take a reflection, and what does it cost (record 2731 gives one 4.00 s of equilibrium for the whole ability)"
   note: "Use liberally if you have reflections"
 
 rebounding:
   effect: "Slows them down"
-  weakness: "Unweaves, entwine, finishers bypass rebounding"
+  weakness: "Unweaves, entwine, finishers bypass rebounding (players); the other weaves with INSUBSTANTIAL prepared (record
+    2365). Our offense reads the target's shield only, not its rebounding"
 ```
 
 ## Offensive Abilities
@@ -269,8 +278,9 @@ weave:
     laceration: haemophilia/bleed
     vapours: asthma
     rattle: epilepsy
+    insubstantial: none (passes reflections and rebounding)
   prepare_priority: |
-    laceration if mind-ravaged (bleed pressure) → disruption (paralysis)
+    insubstantial while the target has reflections, else: laceration if mind-ravaged (bleed pressure) → disruption (paralysis)
     → laceration (haemophilia) → vapours (asthma) → rattle (epilepsy/fallback).
     Flurry mode: rattle when impatience present but no epilepsy.
   head_attacks:
@@ -596,7 +606,7 @@ roth), PSI SPLINTER (equilibrium shieldbreak -- test first), and the test-first 
 | `PSI SPLINTER` (2.00s eq, denizen-legal) | Eq-based shieldbreak — as the transcendence-100 spender it could strip shields for FREE without touching weave balance |
 | `ENACT GUIDEDSTRIKE` | Crit buff — but does NOT stack with a paragon artefact; redundant for us (armour system runs paragons) unless a profile drops them |
 | `ENACT CLARITY` | Faster eq recovery — helps the eq-side utility cadence; Roth grants it free |
-| `WEAVE PREPARE INSUBSTANTIAL` | Page hints at a rebounding/reflection-bypass mode — AB check needed |
+| `WEAVE PREPARE INSUBSTANTIAL` | Passes rebounding and reflections, strips neither (record 2365). Open: does it help against denizens |
 
 ### Utility (situational)
 `PSI PROJECTION` (safe-room anchor: pre-place, swap back after a flee — 3 swaps),
@@ -706,7 +716,7 @@ Edge cases:
 - Impatience only delivered if prone OR head damaged
 - Lightbind works 1 room away - need 2 rooms to escape
 - ~4 second window after lightbind falls to run
-- Expunge cures impatience FIRST (blocked by confusion)
+- Expunge cures impatience FIRST (blocked by confusion, and by a mangled head: classlead #79)
 - Reflections almost completely shut them down
 - Transcend = resource spent every balance (blast/excise/muddle/shatter); shield stripped via weave cleave
 - Wavesurge = 1-3 rooms random direction (2 min CD)

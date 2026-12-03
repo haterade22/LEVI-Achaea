@@ -41,12 +41,35 @@ implementation:
   legacy: "tekura (001_Tekura_Offense.lua) - 3-limb, tekura.dispatch.run()"
 
 phases (TK6):
-  1_prep: "PREP - all 6 limbs to 100 - punch (one punch from break; the punch is learned from our hits, 14% until then: spiked knuckles add 35% to it, v4.7.494)"
-  2_break_upper: "BREAK_UPPER - combo <tar> mnk <arm> spp <arm> hkp; HRS (Horse stance, breaks arms+torso)"
-  3_break_lower: "BREAK_LOWER - combo <tar> wrt torso hfp left hfp right; BRS (Bear stance, wrenches torso + breaks legs, prones)"
+  1_prep: "PREP - all 6 limbs to 100 - punch (one punch from break; the punch is learned from our hits, 14% until then: spiked knuckles add 35% to it, v4.7.494; for each limb: limb_damage below)"
+  2_break_upper: "BREAK_UPPER - combo <tar> sdk spp left spp right; HRS (breaks torso and arms, then the Horse stance)"
+  3_break_lower: "BREAK_LOWER - combo <tar> wrt torso hfp left hfp right; BRS (Bear stance, wrenches torso + breaks legs, prones). One arm cured: wrt <the broken arm> arm in place of wrt torso"
   4_kill: "KILL - BBT <tar> (Backbreaker, in Bear stance)"
 
-parry_avoidance: "During PREP skip parried limb; if last limb parried -> kai surge (dismount) -> sweep (prones) -> punch last limb"
+parry_avoidance: "During PREP skip parried limb; if last limb parried -> kai surge (dismount) -> sweep (prones) -> punch last limb. A rider and no kai for the dismount -> one jab at the arms, then one punch on the limb (jab below)"
+
+wrench: |  # the game's record 861 (kb/raw/abadmin/tekura_wrench_861.txt); classlead #83, live
+  WRT TORSO gives bruised ribs (three backbreakers kill, not four: record 868) and prones ONLY when both arms
+  are broken. WRT on one broken arm throws the target down, without ribs. So BREAK_LOWER with one arm cured (torso
+  and the other arm broken, both legs prepped, Horse stance) sends `combo <t> wrt <broken arm> arm hfp left hfp
+  right;brs` (tekura6.oneBrokenArm, canWrenchArm). Before, the round fell back to PREP. A wrench beside two
+  punches needs the Horse stance (record 840). Not seen in a log. Open: does a level 1 break (KAI CRIPPLE) count
+  as a broken arm, and the row of a torso wrench that does not prone (trigger 635 reads only the one that ends
+  "ruthlessly to the ground").
+
+jab: |  # record 842 (kb/raw/abadmin/tekura_jab_842.txt); classleads #89, #347, #391
+  JBP takes HEAD or ARMS. HEAD restores hearing; ARMS stops the target's parry "for a very short time": enough for
+  ONE punch (players). The developers (#89): made for "the singular case of a mounted opponent", and meant to be
+  worse than a sweep in all other cases. Both offenses send `jbp arms` (it was a bare `jbp`). When the one
+  unprepped limb is parried by a rider and no dismount is paid for, TK6 sends one jab and one punch; the kick goes
+  to a limb that it does not break, else it is a roundhouse (tekura6.dispatch.buildJabThroughParry). #347 and #391
+  ask for more and are only submitted. Open, no log has it: does the punch pass the parry.
+
+limb_damage: |  # classlead #85, live: "We will normalise some of them but not all"
+  Not all kicks, and not all punches, do the same limb damage. Our strike triggers hold the side kick (torso) at
+  1.2 x the other kicks and the uppercut (head) at 1.05 x the other punches (kicks/004, punches/002; their source
+  is not recorded, and no log has a Tekura hit of ours). TK6 learns the damage for each limb of the present target
+  (tekura6.kickOn, punchOn); a limb not hit yet uses the last hit. Open: one combo of each kick and punch on one partner.
 
 kai_gate: |  # v4.7.419: tekura6.kaiDismount, tekura6.mountConfirmed, tekura6.surgeHoldsTarget (tekura/002)
   The dismount goes out only when ataxia_kaiAfford (ataxia/monk/004) says this round can pay: surge 31,
@@ -466,7 +489,7 @@ break_and_kill:
   moves:
     - hrs: "Horse stance - break arms + torso"
     - brs: "Bear stance - wrench torso + break legs (prones)"
-    - wrt: "Wrench torso (used with leg break)"
+    - wrt: "Wrench torso (used with leg break); one arm cured: wrench the broken arm (Kill Routes, wrench)"
     - bbt: "Backbreaker - the kill (Bear stance)"
 
 # Shikudo (Staff) - Alternative spec
@@ -1978,7 +2001,7 @@ variant, `shikudo.dispatchMind` (`shikudo/011`, v4.7.420).
 
 **The dismount is paid for (v4.7.419).** TK6 sends it only when `ataxia_kaiAfford` (monk/004) passes;
 unknown kai is not enough. Since v4.7.420 trigger 265 records whose mount the flag is
-(`ataxiaTemp.mountedWho`, matched with either name starting the other, `ownsMount`, `tekura/002`:281, and completed by `updateTarget`): a
+(`ataxiaTemp.mountedWho`, matched with either name starting the other, `ownsMount` in `tekura/002`, and completed by `updateTarget`): a
 flag recorded for another target is no mount (no dismount, no kai, `tk6status` NO), and one recorded for this
 target counts even if it was up when they became the target. A known rider with kai short gets prep instead
 (echoed once). Only an ownerless flag still uses the seen-down-then-up inference (`tk6status`: YES?), and there

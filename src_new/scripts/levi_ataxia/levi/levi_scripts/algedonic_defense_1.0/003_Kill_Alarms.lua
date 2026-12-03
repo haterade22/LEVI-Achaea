@@ -17,7 +17,7 @@ packageName: ''
 -- ============================================================================
 --
 -- Each handler here runs from Algedonic.Prioritize (every affliction gained or lost) and from nothing else, except
--- druidFire, which follows our health. The conditions are the game's own records (kb/raw/abadmin/). No fight of ours with
+-- druidFire and skullGuard, which follow our health also, and distractChannel (triggers 659 and 692). The conditions are the game's own records (kb/raw/abadmin/). No fight of ours with
 -- an Unnamable, a Jester or a wyvern is recorded, so the MARGINS are our choice: kb/classleads/findings.md has the reports.
 --
 -- The rules for all of them: one `curing prioaff` slot (001, PARALYSIS FIRST), so a handler gives way while two of the
@@ -247,4 +247,198 @@ function Algedonic.AntiJester()
   if not a.slickness and not Algedonic.lockGrows() then
     Algedonic.prioWhile(a.tonguetied and "tonguetied" or "stuttering", true)
   end
+end
+
+-- ----------------------------------------------------------------------------
+-- KNIGHT WITH TWO BLUNT WEAPONS: PULP
+-- ----------------------------------------------------------------------------
+-- PULP kills when we are "prone with either a mangled head -or- five or more skull fractures" (record 2103, 3.10 s of
+-- balance). One doublewhirl adds two fractures on a damaged head (2098), so at three one combo is left. The cure, APPLY
+-- HEALTH TO HEAD, takes ONE off and uses the elixir balance, 4.4 to 5.9 s (kb/raw/logs/2026-11-01_claes_*_CxxKSMq.txt).
+-- The server applies it only above 70% health (CURING STATUS, "Will cure fractures above"), so below that it only sips and
+-- the count grows. From three on, one application goes into its queue down to 40% health, and at five down to 25%. Under
+-- that the elixir is for a sip, so an order that still waits goes out again. Out at 75% and not at 70%: no back and forth.
+-- Not with CURING HEALTHAFFSABOVE: that setting would stay on the server after the fight.
+local KNIGHTS = { "Infernal", "Paladin", "Runewarden", "Unnamable" }
+local SKULL_CURE, SKULL_NEAR, SKULL_KILL, SKULL_FOR = "health to head", 3, 5, 6
+local function skullFloor(n) return n >= SKULL_KILL and 25 or 40 end
+
+local function dualBluntHere()
+  local spec = classDetect and classDetect.state and classDetect.state.attackerSpec
+  if spec then return spec == "DWB" end
+  for _, class in ipairs(KNIGHTS) do
+    if Algedonic.classHere(class) then return true end
+  end
+  return false
+end
+
+-- Every affliction gained or lost, and every gmcp.Char.Vitals: our health decides.
+function Algedonic.skullGuard()
+  local a = ataxia and ataxia.afflictions
+  if not a then return false end
+  ataxiaTemp = ataxiaTemp or {}
+  local n = tonumber(a.skullfractures) or (a.skullfractures and 1) or 0
+  local st, hp = ataxiaTemp.skullCure, Algedonic.vitalPct("hp", "maxhp")
+  -- At 0 a stack changes (the game takes the old level away and then gives the new one): that is no answer.
+  -- One fracture less: the server used the order, or a tree took the fracture and the order still waits. So it goes out in
+  -- both cases. Above 70% the server does it without us.
+  if st and ((n > 0 and n < st.n) or not hp or hp >= 75 or hp < skullFloor(math.max(n, st.n))
+      or getEpoch() - st.at > SKULL_FOR) then
+    send("curing queue remove " .. SKULL_CURE, false)
+    ataxiaTemp.skullCure, st = nil, nil
+  elseif st then
+    st.n = math.max(st.n, n)
+  end
+  if (n < SKULL_NEAR and not a.mangledhead) or not dualBluntHere() then return false end
+  if a.prone and (n >= SKULL_KILL or a.mangledhead) then
+    Algedonic.killBox("pulp now", "PULP: PRONE, " .. (a.mangledhead and "HEAD MANGLED" or n .. " SKULL FRACTURES") .. " - STAND", "white:red")
+  elseif n >= SKULL_NEAR then
+    local ready = n >= SKULL_KILL
+    Algedonic.killBox(ready and "pulp ready" or "pulp near", "SKULL FRACTURES " .. n .. " OF 5: "
+      .. (ready and "PULP KILLS WHEN YOU FALL" or "ONE COMBO TO PULP"), nil, 8)
+  end
+  if n < SKULL_NEAR or st or not hp or hp >= 70 or hp < skullFloor(n) or Algedonic.aeonUp() then return true end
+  ataxiaTemp.skullCure = { at = getEpoch(), n = n }
+  send("curing queue insert 1 " .. SKULL_CURE, false)
+  return true
+end
+
+-- ----------------------------------------------------------------------------
+-- EARTH LORD: CALCIFY and AVALANCHE
+-- ----------------------------------------------------------------------------
+-- A CALCIFY that ends raises the damage of the head by one level, and with a mangled head it kills (record 2543). AVALANCHE
+-- makes a damaged head mangled (2534). The cure is restoration to the head, 4.0 s. So he breaks a leg first: our salve goes
+-- on the leg, and the calcify comes one balance later (POWDERISE, 2.9 s) while the salve is down. A player: "if you skip a
+-- leg apply and wait to apply for head/torso" you can live (classlead #54). A restoration chooses its limb when it RESOLVES
+-- (defence/001), so it goes on the head when the leg breaks, and it finds the calcify. The price: the leg heals 4 s later.
+-- No log has a calcify yet, so this is the arithmetic of the records.
+-- The server answers a break 0.14 and 0.19 s after it (kb/raw/logs/ours/2026-11-25_094536_Ficus.log:1138 and 1161,
+-- 2026-12-02_104923_Harkon.log:2138 and 2148): our order must be there before that.
+local HEAD_CURE, HEAD_FOR = "restoration to head", 3
+
+-- An order that the server did not use goes out of its queue (also asked by every gmcp.Char.Vitals).
+function Algedonic.earthHeadDone()
+  local st = ataxiaTemp and ataxiaTemp.earthHead
+  if not st or not st.waiting or getEpoch() - st.at <= HEAD_FOR then return false end
+  st.waiting = nil
+  send("curing queue remove " .. HEAD_CURE, false)
+  return true
+end
+
+-- A salve went on (defence/001, ataxia_salveWentOn): "head" is ours.
+function Algedonic.earthSalve(where)
+  local st = ataxiaTemp and ataxiaTemp.earthHead
+  if st and where == "head" then st.waiting = nil end
+end
+
+-- When did a leg break, or become mangled? Both call our salve. A mangled leg that heals to damaged gives the event of a
+-- break, and it is none.
+local function legBrokeAt()
+  local a, at, lost, broke = ataxia.afflictions, ataxiaTemp.gainedAt or {}, ataxiaTemp.lostAt or {}, 0
+  for _, leg in ipairs({ "leftleg", "rightleg" }) do
+    local since = at["damaged" .. leg] or 0
+    -- The two events come in either order.
+    local healed = a["mangled" .. leg] or math.abs(since - (lost["mangled" .. leg] or 0)) <= 0.5
+    if a["damaged" .. leg] and not healed then broke = math.max(broke, since) end
+    if a["mangled" .. leg] then broke = math.max(broke, at["mangled" .. leg] or 0) end
+  end
+  return broke
+end
+
+function Algedonic.AntiEarthlord()
+  ataxiaTemp = ataxiaTemp or {}
+  local a, broke = ataxia.afflictions, legBrokeAt()
+  local head = limbLevel("head")
+  if a.calcifiedskull then
+    Algedonic.killBox("calcify" .. head, head == 3 and "CALCIFY: HEAD MANGLED - YOU DIE WHEN IT ENDS"
+      or head == 2 and "CALCIFY: HEAD DAMAGED - AN AVALANCHE NOW KILLS" or "CALCIFY: KEEP THE SALVE FOR THE HEAD",
+      head >= 2 and "white:red" or nil, 8)
+    return
+  end
+  if head ~= 1 and head ~= 2 or a.slickness or Algedonic.aeonUp() then return end
+  local st = ataxiaTemp.earthHead
+  if broke <= 0 or getEpoch() - broke > 0.5 or (st and st.leg >= broke) then return end
+  if ataxia_salveUsed and ataxia_salveUsed() then return end -- it comes back too late to be on the head before the calcify
+  ataxiaTemp.earthHead = { at = getEpoch(), leg = broke, waiting = true }
+  send("curing queue insert 1 " .. HEAD_CURE, false)
+  Algedonic.killBox("hold head", "LEG BROKEN: SALVE ON THE HEAD FIRST, CALCIFY IS NEXT")
+end
+
+-- ----------------------------------------------------------------------------
+-- MAGI: the moment before the MUDSLIDE
+-- ----------------------------------------------------------------------------
+-- The opener is MAGMA (scalded, nausea, weariness), FULMINATE, MUDSLIDE (slickness), and the lock closes behind it. A shield
+-- blocks the mudslide and not the meteorite (records 3144, 3273). From the magma to the fulminate took 4.1 and 5.3 s
+-- (ours/2026-12-02_104923_Harkon.log, 10:49:51.418 to 55.478 and 10:50:31.420 to 36.722), and the next cast comes about
+-- 1.8 s after that: time for one shield, which costs 3.4 s of our equilibrium. So only in a duel (in a group the next
+-- person strips it), only with both balances ready, and once in 20 s.
+local OPENER_EVERY = 20
+
+function Algedonic.magiOpener()
+  local a = ataxia.afflictions
+  if not (a.scalded and a.nausea and a.weariness and (a.fulminated or a.asthma)) or a.slickness or a.paralysis
+    or (ataxiaBasher and ataxiaBasher.enabled) then return false end -- a denizen casts no mudslide
+  ataxiaTemp = ataxiaTemp or {}
+  if ataxiaTemp.magiOpenerAt and getEpoch() - ataxiaTemp.magiOpenerAt < OPENER_EVERY then return false end
+  local v, shield, why = ataxia.vitals or {}, false, nil
+  if not (ataxiaDanger and ataxiaDanger.groupFight and ataxiaDanger.groupFight()) and v.bal and v.eq then
+    shield, why = Algedonic.killShield()
+  end
+  -- A balance that is down now can be back before the mudslide, so the next event asks again.
+  if shield then ataxiaTemp.magiOpenerAt = getEpoch() end
+  Algedonic.killBox(shield and "mudslide shield" or "mudslide", "MAGI: MUDSLIDE IS NEXT - " .. (shield and "SHIELD SENT"
+    or (why == "the shield is up" or ataxia.defences and ataxia.defences.shield) and "KEEP THE SHIELD" or "SHIELD"), nil, 8)
+  return shield
+end
+
+-- ----------------------------------------------------------------------------
+-- FIRE LORD: the brand
+-- ----------------------------------------------------------------------------
+-- EXPLOSION does more for each flare of the brand: two = blackout too, three = a stun too (record 2566). Each sip of health
+-- takes the brand down (2564). FLAMEWHIP gives sensitivity under 75% health, and paralysis with it under 50% or without
+-- temperance (2548). A player: fire resistance and "trivial sensitivity prio can easily negate" the class (classlead #235).
+function Algedonic.AntiFirelord()
+  local a = ataxia.afflictions
+  local brand = tonumber(a.kkractlebrand) or 0
+  if brand >= 2 then
+    Algedonic.killBox("brand" .. math.min(brand, 3), "BRAND " .. brand .. ": EXPLOSION GIVES BLACKOUT"
+      .. (brand >= 3 and " AND A STUN" or "") .. " - SIP HEALTH", brand >= 3 and "white:red" or nil, 8)
+  end
+  if a.sensitivity and not a.anorexia and not Algedonic.lockGrows() then
+    Algedonic.prioWhile("sensitivity", true, true)
+  end
+end
+
+-- ----------------------------------------------------------------------------
+-- OUR TWO HANDED KNIGHT: DISTRACT a channel
+-- ----------------------------------------------------------------------------
+-- BATTLEFURY DISTRACT stops "acts that take intense focus. For instance, the behead or shatter" (record 2071). It costs
+-- 2.00 s of battlefury balance and none of the others, so it goes out at once, past the queue. It does not stop what the
+-- game calls unstoppable, such as a devour (the developer, classlead #100).
+-- `vitals.knight` keeps its last value when we change to a class that has none, so the class is asked too.
+local function ourKnight()
+  for _, class in ipairs(KNIGHTS) do
+    if ataxia_isClass and ataxia_isClass(class) then return ataxia and ataxia.vitals and ataxia.vitals.knight end
+  end
+end
+
+function Algedonic.distractChannel(name)
+  if ourKnight() ~= "Two Handed" then return false, "not two handed" end
+  if type(name) ~= "string" or name == "" then return false, "no name" end
+  ataxiaTemp = ataxiaTemp or {}
+  if ataxiaTemp.distractAt and getEpoch() - ataxiaTemp.distractAt < 2 then return false, "sent" end
+  ataxiaTemp.distractAt = getEpoch()
+  send("battlefury distract " .. name)
+  ataxia_boxEcho("DISTRACT " .. name:upper(), "white:a_darkred")
+  return true
+end
+
+-- Who reaves us, when the game wrapped the name to the next row: the Alchemist who hit us last, else our target.
+function Algedonic.reaver()
+  local name, seq
+  for person, hit in pairs(classDetect and classDetect.state and classDetect.state.hits or {}) do
+    if hit.class == "Alchemist" and (not seq or (hit.seq or 0) > seq) then name, seq = person, hit.seq or 0 end
+  end
+  if name then return (name:gsub("^%l", string.upper)) end
+  if type(target) == "string" and ataxia_targetClass and ataxia_targetClass() == "alchemist" then return target end
 end

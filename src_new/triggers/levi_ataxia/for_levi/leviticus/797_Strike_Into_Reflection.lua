@@ -42,3 +42,5 @@ patterns:
 -- prints the same words, so the [SK] line (shikudo/012) counts it only inside our own combo, at our
 -- target (v4.7.456).
 if shikudoEcho and shikudoEcho.onReflection then shikudoEcho.onReflection(matches[2]) end
+-- Our Psion prepares INSUBSTANTIAL while the target has reflections (psion/001).
+if psion and psion.onReflection then psion.onReflection(matches[2]) end

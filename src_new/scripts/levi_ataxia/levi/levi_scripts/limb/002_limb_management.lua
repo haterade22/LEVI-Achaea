@@ -65,7 +65,21 @@ function lb.resetLimb(name, ltar)
 end
 
 function lb.salve(name, area)
-  lb[name].t.cure = tempTimer(4.0, [[
+  -- A bluff restores nothing (target_salveBluff, limb_management/007). Its timer would end up to 3 s
+  -- after the real one and reset a limb that was broken again in between.
+  if target_salveBluff and target_salveBluff() then return end
+  local ours = type(target) == "string" and name:lower() == target:lower()
+  -- A body row that took the anorexia, the itching or a burn is no restoration of the torso. The tracker's trigger (391)
+  -- runs before ours on the same row.
+  if ours and area == "body" and salveShortV3 and salveChargedAtV3 and getEpoch() - salveChargedAtV3 < 0.1 then return end
+  -- One application restores ONE limb: the one that is broken now. target_appliedTo resets it 0.3 s
+  -- before this timer, so a timer that looked only then found the OTHER broken leg and reset that too.
+  -- "" when none is broken yet (a restoration before the break): then the timer looks for it.
+  local now = ""
+  for _, ltar in ipairs(({ arms = {"left arm", "right arm"}, legs = {"left leg", "right leg"} })[area] or {}) do
+    if now == "" and lb[name].hits[ltar] >= 100 then now = ltar end
+  end
+  lb[name].t.cure = tempTimer(4.0 * (ours and target_salveSlow and target_salveSlow() or 1), [[
     local convert = {
       head = {"head"},
       torso = {"torso"},
@@ -73,6 +87,7 @@ function lb.salve(name, area)
       arms = {[1] = "left arm", [2] = "right arm"},
       legs = {[1] = "left leg", [2] = "right leg"},
     }
+    if "]] .. now .. [[" ~= "" then convert["]] .. area .. [["] = {"]] .. now .. [["} end
     if not convert["]] .. area .. [["] then return end
     for _, ltar in ipairs(convert["]] .. area .. [["]) do 
       if lb["]] .. name .. [["].hits[ltar] >= 100 then 

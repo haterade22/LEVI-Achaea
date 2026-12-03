@@ -39,6 +39,7 @@ cmd_sep = ataxia.settings.separator
 end
 
 function shaman.loadspiritprofile(profile)
+	if ataxiaTemp then ataxiaTemp.shamanSlackAsk = nil end -- an `sp slacken` whose communion never began
 	shaman.resetwantedtables()
 	
 	return_status = shaman.loadprofilesettings(profile)
@@ -153,6 +154,8 @@ function shaman.help()
   cecho("\n  <white>sp bash <jinx|swiftcurse|arius><reset>   set the bashing attack type")
   cecho("\n  <white>sp precommune <cmd><reset>          run <cmd> before COMMUNE")
   cecho("\n  <white>sp postcommune <cmd><reset>         run <cmd> after COMMUNE")
+  cecho("\n  <white>sp slacken <combat> <hunt><reset>    store the bound combat set, then load the hunting set")
+  cecho("\n  <white>sp enkindle<reset>                  swap to the stored set for 5 minutes (then no spirits for 5)")
   cecho("\n  <white>comm<reset>                         commune: unbind, bind, attune, tether")
   -- The one non-obvious constraint, and it decides real fights: three attune slots gate four
   -- Mnemosyne boons (Echoing Hydra/Arius, Full Mettle Alchemist/Aspar, Viridian Balm/Daina,
@@ -236,6 +239,7 @@ function shaman.unattunespirits()
 end
 
 function shaman.bindspirits()
+	if shaman.slackenInCommunion() then return end
 	shecho("Binding <SkyBlue>"..table.concat(shaman.spiritlore.wanted_bindings, "<reset>,<SkyBlue> ").."<reset>.")
 	send("spirit bind "..table.concat(shaman.spiritlore.wanted_bindings, " "), false)
 end
@@ -337,3 +341,126 @@ function shaman.bindcount()
 	end
 	return c
 end
+
+-- THE STORED SECOND SET: SPIRIT SLACKEN and SPIRIT ENKINDLE (classlead #134, live). From the game's record
+-- (kb/raw/abadmin/spiritlore_enkindle_3281.txt): in communion a bond can be slackened; it goes dormant and
+-- keeps its attunement, and five slackened bonds fit beside five active ones, never of the same spirit.
+-- ENKINDLE (3.60 s of equilibrium, 500 mana, 200 willpower) cuts every active bond and makes the slackened
+-- ones active. After five minutes ALL bonds break, and there is no communion for five more minutes.
+-- Nobody in our logs has used it: none of its rows is known, and neither is how SPIRIT BINDINGS lists a
+-- slackened bond. So what we sent is all we know, and nothing here goes out unless it is typed.
+
+-- Names without their case: the game prints Ri'Shen and our profiles hold Ri'shen.
+local function has(list, spirit)
+	for i, s in ipairs(list or {}) do
+		if s:lower() == spirit:lower() then return i end
+	end
+	return nil
+end
+
+local function drop(list, spirit)
+	local at = has(list, spirit)
+	if at then table.remove(list, at) end
+end
+
+local function slackEcho(text)
+	shecho("<firebrick>" .. text)
+	return false
+end
+
+-- What `profile` holds that is not active now: "Marak (not bound), Teraile (not attuned)", or "".
+local function notReady(profile)
+	local out = {}
+	for _, spirit in ipairs(profile.bindings or {}) do
+		if not has(shaman.spiritlore.bindings, spirit) then out[#out + 1] = spirit .. " (not bound)" end
+	end
+	for _, spirit in ipairs(profile.attunements or {}) do
+		if not has(shaman.spiritlore.attunements, spirit) then out[#out + 1] = spirit .. " (not attuned)" end
+	end
+	return table.concat(out, ", ")
+end
+
+-- `sp slacken <combat> <hunt>`: one communion that slackens the bound combat set and binds the hunting set.
+function shaman.slackenProfile(names)
+	local combat, hunt = tostring(names or ""):match("^%s*(%S+)%s+(%S+)%s*$")
+	if not combat then return slackEcho("Usage: sp slacken <combat profile> <hunting profile>") end
+	local set, nextSet = shaman.spiritlore.profiles[combat], shaman.spiritlore.profiles[hunt]
+	if not set or not nextSet then
+		return slackEcho("Profile '" .. (set and hunt or combat) .. "' not found (sp list).")
+	end
+	local missing = notReady(set)
+	if missing ~= "" then
+		return slackEcho("'" .. combat .. "' is not complete: " .. missing .. ". Load it first: sp " .. combat)
+	end
+	for _, spirit in ipairs(nextSet.bindings or {}) do
+		if has(set.bindings, spirit) then
+			return slackEcho(spirit .. " is in both sets: the same spirit cannot be slackened and active.")
+		end
+	end
+
+	shaman.resetwantedtables()
+	shaman.loadprofilesettings(hunt)
+	shaman.sortspirits()
+	-- The combat set is slackened, not unbound (trigger 382 unbinds what is in this table).
+	for _, spirit in ipairs(set.bindings) do
+		drop(shaman.spiritlore.unwanted_bindings, spirit)
+		drop(shaman.spiritlore.unwanted_attunements, spirit)
+	end
+	ataxiaTemp = ataxiaTemp or {}
+	ataxiaTemp.shamanSlackAsk = { name = combat, spirits = deepcopy(set.bindings) }
+	shaman.spiritlore.autobind = true
+	shecho("Storing '<green>" .. combat .. "<reset>' (slackened), then binding '<green>" .. hunt .. "<reset>'.")
+	shaman.commune()
+	return true
+end
+
+-- In communion (trigger 382, through bindspirits): true when a slacken was asked for. The record gives no
+-- cost for SLACKEN, so each command waits its turn in the server's queue, and the binds come after them.
+function shaman.slackenInCommunion()
+	local ask = ataxiaTemp and ataxiaTemp.shamanSlackAsk
+	if not ask then return false end
+	ataxiaTemp.shamanSlackAsk = nil
+	for _, spirit in ipairs(ask.spirits) do
+		send("queue add eqbal spirit slacken " .. spirit, false)
+		drop(shaman.spiritlore.bindings, spirit)
+		drop(shaman.spiritlore.attunements, spirit)
+	end
+	if table.is_empty(shaman.spiritlore.wanted_bindings) then
+		send("queue add eqbal stand", false)
+	else
+		send("queue add eqbal spirit bind " .. table.concat(shaman.spiritlore.wanted_bindings, " "), false)
+	end
+	ataxiaTemp.shamanSlack = ask
+	shecho("Sent SPIRIT SLACKEN for " .. table.concat(ask.spirits, ", ")
+		.. ". Check it with <white>spirit bindings<reset>; in an emergency: <white>sp enkindle<reset>")
+	return true
+end
+
+-- `sp enkindle`. Without a stored set it would only cut the active bonds, and a second one after the first
+-- would do the same, so those two are held and the plain command is named.
+function shaman.enkindle()
+	local slack = ataxiaTemp and ataxiaTemp.shamanSlack
+	if not slack then
+		return slackEcho("No stored set known this session, and ENKINDLE cuts every active bond. If you have one: spirit enkindle")
+	end
+	if slack.sentAt and (getEpoch() - slack.sentAt < 10 or notReady({ bindings = slack.spirits }) == "") then
+		return slackEcho("ENKINDLE was sent already, and a second one would cut the new bonds. To send it all the same: spirit enkindle")
+	end
+	slack.sentAt = getEpoch()
+	send("queue addclear free spirit enkindle", false)
+	shecho("ENKINDLE: '<green>" .. slack.name .. "<reset>' for five minutes. Then all bonds break, and no communion for five more.")
+	-- Its own rows are not known, so read the new bonds (the offense asks shaman.spiritisbound).
+	tempTimer(8, function() send("spirit bindings", false) end)
+	return true
+end
+
+-- A player attacks us, we are a Shaman, and a set is stored: name the command, once per attacker.
+function shaman.onAttacked()
+	local slack = ataxiaTemp and ataxiaTemp.shamanSlack
+	if not slack or slack.sentAt or not (ataxia_isClass and ataxia_isClass("shaman")) then return end
+	ataxia_boxEcho("SP ENKINDLE = " .. slack.name:upper() .. " SPIRITS, 5 MINUTES", "orange")
+end
+
+-- A global, not a field of `shaman`: shaman.save writes that table to disk.
+if shamanAttackedHandler then killAnonymousEventHandler(shamanAttackedHandler) end
+shamanAttackedHandler = registerAnonymousEventHandler("attacker class detected", "shaman.onAttacked")

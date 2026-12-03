@@ -48,24 +48,5 @@ if matches[2] ~= target then return end
 -- spell prints this line; if it is DEHYDRATE's freeze stack, 015 records that cast's own nausea
 -- and weariness from its landing line.
 --
--- FROSTBITE: "While suffering from frostbite, the next time you are frozen if you possess the
--- insulation defence it will be stripped and you will be struck with the freezing attack
--- directly. Your frostbite will fade when this occurs." (kb/raw/live/affliction_show/frostbite.txt)
--- So with frostbite and insulation, one line strips the insulation AND lands the next stage.
-local function nextStage()
-  if not haveAff("shivering") then
-    tarAffed("shivering")
-  elseif not haveAff("frozen") then
-    tarAffed("frozen")
-  end
-end
-
-if not haveAff("nocaloric") then
-  tarAffed("nocaloric")
-  if haveAff("frostbite") then
-    nextStage()
-    erAff("frostbite")
-  end
-else
-  nextStage()
-end
+-- The stage, and what frostbite changes: magi.offense.freezeLevel (mage/004). The frozen meteorite uses it too.
+magi.offense.freezeLevel()

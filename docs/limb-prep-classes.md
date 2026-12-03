@@ -15,8 +15,8 @@ Quick reference for all LEVI offense systems that use limb damage as a kill rout
 | Phase | Action | Command |
 |-------|--------|---------|
 | PREP | Build all 6 limbs to ~86% without breaking any | `combo <tar> <kick> <punch1> <punch2>` |
-| BREAK_UPPER | Break both arms + torso, switch to Horse stance | `combo <tar> mnk <arm> spp <arm> hkp;hrs` |
-| BREAK_LOWER | Wrench torso (prones) + break both legs, switch to Bear | `combo <tar> wrt torso hfp left hfp right;brs` |
+| BREAK_UPPER | Break both arms + torso, switch to Horse stance | `combo <tar> sdk spp left spp right;hrs` |
+| BREAK_LOWER | Wrench torso (prones with both arms broken; one arm cured: wrench the broken arm) + break both legs, switch to Bear | `combo <tar> wrt torso hfp left hfp right;brs` |
 | KILL | Backbreaker | `bbt <tar>` |
 
 ### Limb Targeting Strategy
@@ -26,7 +26,7 @@ Quick reference for all LEVI offense systems that use limb damage as a kill rout
 - **Break prevention:** `findSafeLimb()` with simulated damage across all 3 attacks in a combo
 - **Right-limb tiebreaker:** When damage is equal, prefers right limbs (left preps first → heals first on restoration)
 - **Parry handling:** 4-pass priority (non-parried unprepped → parried unprepped → overflow → parried overflow)
-- **Parry bypass:** When last unprepped limb is parried: sweep (prones, disables parry) + punch
+- **Parry bypass:** When last unprepped limb is parried: sweep (prones, disables parry) + punch; a rider we cannot dismount: `jbp arms` + one punch
 
 ### Key Config
 
@@ -34,7 +34,7 @@ Quick reference for all LEVI offense systems that use limb damage as a kill rout
 tekura6.config.breakThreshold = 100
 tekura6.config.kaiMode = "surge" -- or "cripple"
 tekura6.state.kickDamage = 25    -- dynamic from combat
-tekura6.state.punchDamage = 14   -- dynamic from combat
+tekura6.state.punchDamage = 14   -- dynamic from combat; per limb: tekura6.kickOn / punchOn
 ```
 
 ---

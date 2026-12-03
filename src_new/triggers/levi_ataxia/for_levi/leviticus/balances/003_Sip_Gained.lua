@@ -46,6 +46,7 @@ if type(target) == "number" and ataxiaBasher.enabled then
 end
 ataxia.vitals.sipbal = true
 
-if ataxia.afflictions.kkractlebrand or ataxia.afflictions.latched then
+-- affed, not the plain value: the brand is a count, and a count of 0 is true in Lua.
+if affed("kkractlebrand") or affed("latched") then
 send("sip health")
 end

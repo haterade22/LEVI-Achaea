@@ -188,6 +188,15 @@ dangerous_abilities:
   - conflagration: "Room-wide fire"
   - flameform: "Damages you when you attack them"
 
+our_reaction: |  # Algedonic.AntiFirelord (algedonic_defense_1.0/003_Kill_Alarms), v4.7.563. Not yet seen in a fight
+  This part is from the game's records of IGNITION. The other names on this page (inferno, conflagration, flameform) have no record.
+  BRAND (2564): FLAMEWHIP, CHAR and SMOULDER make it flare, each sip of health takes it down, and it lowers our fire resistance.
+  EXPLOSION (2566): one flare = ablaze, two = blackout too, three = a stun too. Its level comes as a stack, `kkractlebrand (2)`
+  (classlead #183, live): the prompt shows BRAND(n), with a box at two and a red one at three. The count is 0 when the brand is gone, and
+  0 is true in Lua: ask `affed("kkractlebrand")` (balances/003 sips health for the brand at each elixir balance, and asked the count itself).
+  FLAMEWHIP (2548) gives sensitivity when our health is under 75%, and paralysis too under 50% or without temperance. So keep temperance up.
+  Sensitivity goes first on the kelp, not before paralysis and not with two lock afflictions up (a player: classlead #235).
+
 avoid:
   - "Letting ablaze tick (cure immediately)"
   - "Fighting in conflagration"

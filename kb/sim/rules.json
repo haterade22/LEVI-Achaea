@@ -4,12 +4,12 @@
  "inputs": {
   ".claude/databases/venoms.yaml": "da9f100670a46530",
   "kb/afflictions/afflictions.json": "1fe2c0394ca42b4b",
-  "kb/mechanics/clocks.json": "4fe7db51160b1300",
+  "kb/mechanics/clocks.json": "f5414dd423cd5895",
   "kb/sim/rules_hand.json": "b90733afabfbbe8a",
-  "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua": "84500af0cf22efc1",
-  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua": "fd5b7d1eac644abe",
+  "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua": "e916eae963e243d4",
+  "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua": "2ee013dff002e6e9",
   "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua": "31a1ab13cc0b5d25",
-  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "f07ebce523f2c2fd",
+  "src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua": "99691434832efba0",
   "tools/sim/gates_whole.json": "1de3efb56ed6f8f7"
  },
  "rules": {
@@ -602,22 +602,22 @@
   },
   "clock.eat": {
    "alt": [
-    1.388,
-    1.506,
+    1.39,
+    1.507,
     1.61
    ],
-   "n": 1585,
-   "note": "not usable (p90-p10 is 0.222, over 0.2): swept p10..p90",
+   "n": 1623,
+   "note": "not usable (p90-p10 is 0.220, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.eat",
    "tag": "MEASURED",
    "usable": false,
    "value": {
     "max": 5.24,
-    "median": 1.506,
+    "median": 1.507,
     "min": 0.014,
-    "p10": 1.388,
+    "p10": 1.39,
     "p90": 1.61,
-    "sd": 0.087
+    "sd": 0.086
    }
   },
   "clock.eat.Claes": {
@@ -686,10 +686,10 @@
    "alt": [
     2.33,
     2.43,
-    2.541
+    2.54
    ],
-   "n": 180,
-   "note": "not usable (p90-p10 is 0.211, over 0.2): swept p10..p90",
+   "n": 181,
+   "note": "not usable (p90-p10 is 0.210, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.focus",
    "tag": "MEASURED",
    "usable": false,
@@ -698,7 +698,7 @@
     "median": 2.43,
     "min": 2.044,
     "p10": 2.33,
-    "p90": 2.541,
+    "p90": 2.54,
     "sd": 0.082
    }
   },
@@ -737,21 +737,21 @@
    }
   },
   "clock.moss": {
-   "n": 155,
+   "n": 164,
    "source": "kb/mechanics/clocks.json clocks.moss",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 6.11,
-    "median": 5.912,
+    "median": 5.91,
     "min": 5.276,
-    "p10": 5.801,
+    "p10": 5.804,
     "p90": 6.0,
-    "sd": 0.078
+    "sd": 0.076
    }
   },
   "clock.rebounding": {
-   "n": 745,
+   "n": 779,
    "source": "kb/mechanics/clocks.json clocks.rebounding",
    "tag": "MEASURED",
    "usable": true,
@@ -759,9 +759,9 @@
     "max": 307.989,
     "median": 8.492,
     "min": 0.026,
-    "p10": 8.413,
-    "p90": 8.603,
-    "sd": 0.074
+    "p10": 8.414,
+    "p90": 8.608,
+    "sd": 0.076
    }
   },
   "clock.restoration": {
@@ -799,55 +799,55 @@
    }
   },
   "clock.salve_short": {
-   "n": 193,
+   "n": 203,
    "source": "kb/mechanics/clocks.json clocks.salve_short",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 1.574,
-    "median": 0.915,
+    "median": 0.919,
     "min": 0.65,
     "p10": 0.82,
-    "p90": 1.012,
-    "sd": 0.075
+    "p90": 1.019,
+    "sd": 0.078
    }
   },
   "clock.salve_unknown": {
    "alt": [
-    0.779,
-    0.863,
-    3.029
+    0.787,
+    0.867,
+    3.939
    ],
-   "n": 14,
-   "note": "not usable (p90-p10 is 2.250, over 0.2): swept p10..p90",
+   "n": 16,
+   "note": "not usable (p90-p10 is 3.152, over 0.2): swept p10..p90",
    "source": "kb/mechanics/clocks.json clocks.salve_unknown",
    "tag": "MEASURED",
    "usable": false,
    "value": {
     "max": 3.98,
-    "median": 0.863,
+    "median": 0.867,
     "min": 0.724,
-    "p10": 0.779,
-    "p90": 3.029,
-    "sd": 0.878
+    "p10": 0.787,
+    "p90": 3.939,
+    "sd": 1.23
    }
   },
   "clock.sip": {
-   "n": 442,
+   "n": 457,
    "source": "kb/mechanics/clocks.json clocks.sip",
    "tag": "MEASURED",
    "usable": true,
    "value": {
     "max": 5.85,
-    "median": 4.405,
+    "median": 4.404,
     "min": 1.937,
     "p10": 4.31,
-    "p90": 4.505,
+    "p90": 4.504,
     "sd": 0.076
    }
   },
   "clock.smoke": {
-   "n": 337,
+   "n": 339,
    "source": "kb/mechanics/clocks.json clocks.smoke",
    "tag": "MEASURED",
    "usable": true,
@@ -856,12 +856,12 @@
     "median": 1.483,
     "min": 0.277,
     "p10": 1.403,
-    "p90": 1.572,
+    "p90": 1.571,
     "sd": 0.066
    }
   },
   "clock.tree": {
-   "n": 202,
+   "n": 205,
    "source": "kb/mechanics/clocks.json clocks.tree",
    "tag": "MEASURED",
    "usable": true,
@@ -869,8 +869,8 @@
     "max": 14.214,
     "median": 13.96,
     "min": 13.321,
-    "p10": 13.886,
-    "p90": 14.054,
+    "p10": 13.887,
+    "p90": 14.056,
     "sd": 0.066
    }
   },
@@ -4030,7 +4030,7 @@
    }
   },
   "defence.rebounding.delay": {
-   "n": 745,
+   "n": 779,
    "note": "the aura comes up this long after the smoke, and the smoke spends the lungs clock. n is the clock's",
    "source": "kb/mechanics/clocks.json, clocks.rebounding (n=528; kb/mechanics/foundations.md:148 gives the older n=67)",
    "tag": "MEASURED",
@@ -4973,7 +4973,7 @@
     ]
    ],
    "note": "every affliction the game does not mark NoRandomCure. The package's tree pool holds 77 (--random-pool package)",
-   "source": "kb/afflictions/database.md:11-14; src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua:278 (treeCurableAffsV3, the alternative)",
+   "source": "kb/afflictions/database.md:11-14; src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua:279 (treeCurableAffsV3, the alternative)",
    "tag": "ASSUMED",
    "value": "NoRandomCure off"
   },

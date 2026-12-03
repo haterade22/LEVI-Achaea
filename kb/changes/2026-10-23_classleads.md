@@ -80,7 +80,7 @@ Paths below are under `src_new/`. `...\leviticus` means `triggers\levi_ataxia\fo
 - **Effect:** SUGGEST used while off balance takes a fixed equilibrium that nothing can modify. SEAL used while off balance takes an unmodified equilibrium. On balance, nothing changes.
 - **Why (admin note, verbatim intent):** "the attempt to slow down serpent early game while preserving the post snap explosiveness of the class continues ... This one might very well get reverted".
 - **Confidence:** CONFIRMED (announcement). The fixed figure is not given.
-- **Code:** unaffected. The offense returns unless balance is up (`serpent/002_Serpent_Offense.lua`:2226). Suggest and seal go BEFORE dstab/bite in the command (:2026, :2043), so they are always sent on balance. Only snap and shrugging go after (:2024, :2041). The manual 7-suggest alias (`aliases\...\serpent\003_Suggest_1.lua`:16-22) behaves as before.
+- **Code:** since v4.7.563 our offense sends SUGGEST, SEAL and SNAP after the attack, off balance (`withStep`, `serpent/002_Serpent_Offense.lua`), so it pays the fixed time of a SUGGEST and the full 2.00 s of a SEAL while the balance comes back. Until then SUGGEST and SEAL went in front, on balance, and held the attack (`kb/mechanics/balance-and-queueing.md`, "A Serpent's attack waits for equilibrium"). The manual 7-suggest alias (`aliases\...\serpent\003_Suggest_1.lua`:16-22) behaves as before.
 - **Notes:** a Serpent who chains `dstab ...::suggest ...` now pays the fixed equilibrium for the suggest. Expect slower hypnosis set-up from Serpents who used that order.
 
 ### Weaponmastery, Dual Blunt: EXPEND relapse message (93)
@@ -124,7 +124,7 @@ Paths below are under `src_new/`. `...\leviticus` means `triggers\levi_ataxia\fo
 - **Effect:** HYPERSIGHT, when active, works like a star sigil against an evading Serpent, if that Serpent has any affliction you gave or took damage from you recently.
 - **Confidence:** CONFIRMED (announcement).
 - **Code:** no code. `hypersight` is only a defence name (`ataxia\deffing\004_Defence_Sorting_-_Cleaner.lua`:252).
-- **Notes:** a Serpent can now hold another Serpent in the room once the first hit lands.
+- **Notes:** HYPERSIGHT is an ability of VISION, a general skill (record 1447), not of Subterfuge: the post files it under the class that it changes. Every class that knows it can hold a Serpent in the room once the first hit lands, also ours.
 
 ### Telepathy (Monk): locks reach an adjacent room (115)
 - **Effect:** locks and lock-based abilities treat an adjacent room as the same area. One room across an area border no longer breaks a lock or cancels Radiance.

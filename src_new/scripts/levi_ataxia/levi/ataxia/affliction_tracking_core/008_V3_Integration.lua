@@ -140,6 +140,7 @@ end
 -- restoration under hypothermia, a calcified torso or a damaged head) is charged here.
 function onTargetApplySalveV3()
     if salveChargedAtV3 and getEpoch() - salveChargedAtV3 < 0.1 then return end
+    if target_salveBluff and target_salveBluff() then return end
     if canTargetCureV3 and not canTargetCureV3("salve") then
         illusionEcho("target applied salve while on salve balance")
         return

@@ -172,6 +172,9 @@ Fires at 2+ of the five, throttled to 1.5s, and echoes `KELP STACK n/5 - DIGGING
 without FITNESS the dig skips it. The dig goes over PARALYSIS only with FITNESS and asthma on us; for every other class and case
 paralysis comes first. A Magi's dig held the eating balance through 3.7 s of paralysis on 2026-12-02, and the impale below killed us.
 
+**One choice in each pass (v4.7.563).** With a kelp stack the dig decides, else impatience when we are prone, else haemophilia at 150 bleeding.
+With two lock afflictions up the prompt heartbeat owns the slot and asks `Algedonic.sentinelFirst()`: weariness before asthma while FITNESS is ready.
+
 ## The lock ladder: three attempts, not one
 
 | # | Time | Reached | How it ended |
@@ -269,6 +272,8 @@ ability, an order of magnitude apart in cost. See `.claude/classes/blademaster.m
    **Bleeding makes it stronger** (the developers, classlead #187, rejected, so the skill stays): "Wrench damage scales to bleed, so you
    want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues." Ours came at a low bleed
    (103 clotted 1.6 s before) and still killed, because we were already hurt. Cure haemophilia first when a Sentinel can impale: it stops the clot.
+   Since v4.7.563 `AntiSentinel` does it also while we are prone or impaled (its test was behind the one for prone and never ran), at 150 bleeding
+   and after paralysis. The box WRENCH RANGE names our bleeding and our health: compare them with the damage of the next wrench.
    **The wrench always came before the escape** (timed logs in `kb/raw/logs/ours`, 2026-11-03 and 2026-12-02; the impalers' artefacts are not known):
 
    | From the impale row | Samples | Time |

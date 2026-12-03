@@ -286,8 +286,11 @@ describe("the stage word follows selectSpell's order", function()
     end
   end)
 
-  it("destroy outranks the shield, as P1 outranks P2", function()
+  it("destroy waits for the shield: the game's record says that a shield blocks it", function()
     world({ hp = 30, affs = { "burning", "shield" } })
+    magi.offense.state.conflagrated = true
+    expect(W()).toBe("shield")
+    world({ hp = 30, affs = { "burning" } })
     magi.offense.state.conflagrated = true
     expect(W()).toBe("destroy")
     world({ hp = 40, affs = { "burning" } })

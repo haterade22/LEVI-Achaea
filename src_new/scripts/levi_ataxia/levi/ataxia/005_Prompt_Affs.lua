@@ -34,6 +34,7 @@ local numericAffDisplay = {
   unweavingspirit     = {"UWS",   "NavajoWhite"},
   horror              = {"HORROR","magenta"},
   pyre                = {"PYRE",  "magenta"},
+  kkractlebrand       = {"BRAND", "orange"},
 }
 
 -- Anything to show? A stack that we cured stays in the table as 0, and it must not draw an empty bracket.

@@ -114,6 +114,7 @@ function ataxia_salveWentOn(where)
   ataxiaTemp.salveOnAt = getEpoch()
   local st = ataxiaTemp.preRestore
   if st and st.waiting and where == "legs" then st.waiting = nil end
+  if Algedonic and Algedonic.earthSalve then Algedonic.earthSalve(where) end
 end
 
 -- The answer of the game (trigger pre_apply/001).

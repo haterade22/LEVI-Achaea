@@ -291,7 +291,7 @@ function ataxia_defaultCuringPrios()
     -----------------------------------------------------------
     ["guilt"] = 8,            -- Paladin mechanic. Lobelia.
     ["nausea"] = 8,           -- Blocks parry. Ginseng. (was 11)
-    ["skullfractures"] = 8,   -- Health elixir.
+    ["skullfractures"] = 8,   -- Health elixir, one fracture each, and only above 70% health. Five = PULP (003_Kill_Alarms).
     ["stupidity"] = 8,        -- Focus handles normally; 8 is herb fallback. Goldenseal. (was 18)
     ["epilepsy"] = 8,         -- Seizures lose balance. Goldenseal. (was 18)
     ["recklessness"] = 8,     -- 50% more damage taken. Lobelia. Focus can cure. (was 21)
@@ -376,7 +376,7 @@ function ataxia_defaultCuringPrios()
 
     ["frozen"] = 15,          -- Salve. Same rank as shivering.
     ["shivering"] = 15,       -- Salve. CALORIC at 15 unless vs Sentinel (move to 2).
-    ["disloyalty"] = 15,      -- Smoke.
+    ["disloyalty"] = 15,      -- Smoke. 4 while we are an Alchemist or an Apostate (ApplySwaps).
 
     ["scalded"] = 16,         -- Salve.
     ["loneliness"] = 16,      -- Lobelia.
@@ -427,9 +427,9 @@ function ataxia_defaultCuringPrios()
     --
     -- Stacking affs with a BARE ENTRY ONLY are correct as they stand and must not be
     -- "completed": pressure (25), crackedribs (9), torntendons (10), skullfractures (8),
-    -- wristfractures (11) and the four tempered* (14) do not get more dangerous per stack,
-    -- so one base covers every count. crescendo and unweavingspirit have NO entry at all and
-    -- run on the server's own default -- a gap, recorded rather than silently priced.
+    -- wristfractures (11) and the four tempered* (14): one base covers every count. Two of them DO kill
+    -- by the count, and a number cannot say it: skullfractures at five (the server holds that cure under
+    -- 70% health, whatever its rank) and pressure. Their class rules watch the count.
     -----------------------------------------------------------
     -- CHECK THE CURE BALANCE BEFORE CHOOSING A NUMBER. These two families look alike and
     -- are not: BURNING is a SALVE (mending body -- 391_Applied_Body_Skin decrements it one

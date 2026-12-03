@@ -556,11 +556,12 @@ function dwbRunie.buildTorsoAttack()
   -- EXECUTE: torso already broken — stay in execute, never go back to prep
   if dwbRunie.isBroken("torso") then
 
-    -- ASSAULT TORSO (flails, highest priority when momentum allows)
-    if dwbRunie.canDoubleAssaultTorso() then
+    -- ASSAULT TORSO (flails, highest priority when momentum allows). A prone target only (AB ASSAULT,
+    -- weaponmastery_assault_2102): on a standing one the round goes into the morningstars below.
+    if dwbRunie.isProne() and dwbRunie.canDoubleAssaultTorso() then
       local pre = dwbRunie.buildPrefix("flail")
       return pre .. "falcon slay " .. target .. ";assault " .. target .. " torso;assault " .. target .. " torso;sizeup " .. target .. ";assess " .. target
-    elseif dwbRunie.canAssaultTorso() then
+    elseif dwbRunie.isProne() and dwbRunie.canAssaultTorso() then
       local pre = dwbRunie.buildPrefix("flail")
       return pre .. "falcon slay " .. target .. ";assault " .. target .. " torso;sizeup " .. target .. ";assess " .. target
     end
@@ -627,13 +628,9 @@ function dwbRunie.buildPulpAttack()
         local safeLimb = dwbRunie.pickSafeLimb({"torso"})
         return pre .. "doublewhirl " .. target .. " torso " .. safeLimb .. ";sizeup " .. target .. ";assess " .. target
       end
-      if dwbRunie.canAssaultTorso() then
-        local pre = dwbRunie.buildPrefix("flail")
-        return pre .. "falcon slay " .. target .. ";assault " .. target .. " torso;sizeup " .. target .. ";assess " .. target
-      else
-        local pre = dwbRunie.buildPrefix("morningstar")
-        return pre .. "doublewhirl " .. target .. " torso torso;sizeup " .. target .. ";assess " .. target
-      end
+      -- No ASSAULT here: the target stands, and it needs a prone one (AB ASSAULT).
+      local pre = dwbRunie.buildPrefix("morningstar")
+      return pre .. "doublewhirl " .. target .. " torso torso;sizeup " .. target .. ";assess " .. target
     end
 
     -- ASSAULT HEAD (7 momentum → mangles head instantly)

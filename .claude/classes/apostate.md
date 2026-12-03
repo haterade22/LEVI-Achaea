@@ -350,7 +350,9 @@ rebounding: "Keep rebounding up - hinders Daegger Hunt slightly"
 
 disloyalty: |
   If stacked properly (behind asthma), disloyalty can disrupt
-  their entity-dependent offense significantly.
+  their entity-dependent offense significantly. The developers want it so: "the major weakness of all
+  powerful passive entities: disloyalty" (classlead #240). When WE are the Apostate, our curing puts it
+  right after aeon and slickness (v4.7.563, `alchemist.md`, "when_we_are_the_alchemist").
 
 recommended_strategy: |
   PRIORITIZE SIPPING MANA over health - Catharsis kills at 50% mana!

@@ -8,32 +8,20 @@ the decision accepts. **Verdict** is our reading of the code: `gap` (the code do
 `conflict` (the code assumes something else; the live game decides), `unknown`. A `player` claim is not a fact
 until a log, an `AB` text or a decision supports it.
 
-116 findings: 93 open, 23 done, 0 dropped.
+116 findings: 69 open, 45 done, 2 dropped.
 
 ## Open
 
 | Value | Class | Finding | Kind | Verdict | Basis | Reports |
 |---|---|---|---|---|---|---|
 | high | Alchemist, Apostate | [Disloyalty turns the homunculus and the demons on their owner, by design](#general-disloyalty-breaks-loyal-classes) | curing | gap | both | [257](../raw/classleads/reports/257.txt), [240](../raw/classleads/reports/240.txt), [284](../raw/classleads/reports/284.txt) |
-| high | Earth Lord | [Against an Earth Lord, hold restoration when both legs break; the calcify comes next](#earthlord-hold-restoration-for-calcify) | defence | gap | both | [54](../raw/classleads/reports/54.txt) |
-| high | Infernal, Paladin, Runewarden, Unnamable | [ASSAULT TORSO was reworked to pay on trauma, and our triggers invent that trauma](#general-dwb-assault-torso-trauma) | tracking | conflict | both | [260](../raw/classleads/reports/260.txt) |
-| high | Infernal, Paladin, Runewarden, Unnamable | [Skull fractures outlive the DWB kill attempt, and SSC skips them below 70% health](#general-dwb-pulp-fracture-threshold) | curing | conflict | both | [262](../raw/classleads/reports/262.txt), [213](../raw/classleads/reports/213.txt), [192](../raw/classleads/reports/192.txt), [11](../raw/classleads/reports/11.txt) |
-| high | Infernal | [Infernal AGONY cures one affliction when healthleech drains; our tracker misses it](#infernal-agony-healthleech-cure) | tracking | gap | both | [52](../raw/classleads/reports/52.txt), [322](../raw/classleads/reports/322.txt) |
 | high | Magi | [Glaciate probably needs water and air resonance 2; our ww route casts it without them](#magi-glaciate-needs-resonance) | offense | conflict | player | [205](../raw/classleads/reports/205.txt) |
-| high | Magi | [Meteorite lands 4 s or more later and needs a shield then; we cast it every round](#magi-meteorite-delay) | offense | conflict | both | [96](../raw/classleads/reports/96.txt) |
 | high | Magi | [OVERLOAD can supply the one missing piece of the focus lock; no code sends it](#magi-overload-finishes-focus-lock) | offense | gap | both | [207](../raw/classleads/reports/207.txt), [182](../raw/classleads/reports/182.txt), [219](../raw/classleads/reports/219.txt), [357](../raw/classleads/reports/357.txt) |
 | high | Magi | [Against a Magi we cure broken legs before frozen, the mistake Magi players wait for](#magi-salve-order-against-us) | curing | conflict | player | [48](../raw/classleads/reports/48.txt), [205](../raw/classleads/reports/205.txt) |
-| high | Magi | [One shield touch before the mudslide ruins a Magi's window; we never time one](#magi-shield-inside-the-opener) | defence | gap | player | [35](../raw/classleads/reports/35.txt), [96](../raw/classleads/reports/96.txt) |
-| high | Monk | [Our Tekura jab filler does not say ARMS, so it is not sure to open the parry](#tekura-jab-must-name-arms) | offense | conflict | both | [89](../raw/classleads/reports/89.txt), [347](../raw/classleads/reports/347.txt), [391](../raw/classleads/reports/391.txt) |
-| high | Monk | [WRT TORSO prones only with both arms broken; TK6 has no branch for one cured arm](#tekura-wrench-prone-needs-both-arms) | offense | gap | both | [83](../raw/classleads/reports/83.txt) |
-| high | Psion | [Our Psion loses rounds into reflections; INSUBSTANTIAL and the Varthiis answer them](#psion-insubstantial-for-reflections) | offense | gap | both | [77](../raw/classleads/reports/77.txt), [82](../raw/classleads/reports/82.txt) |
 | high | Runewarden | [KENA's threshold is 40% mana, and PITHAKHAN always fires on a damaged head](#runewarden-kena-40-percent-mana) | offense | conflict | both | [201](../raw/classleads/reports/201.txt), [98](../raw/classleads/reports/98.txt), [202](../raw/classleads/reports/202.txt), [268](../raw/classleads/reports/268.txt) |
 | high | Serpent | [Haemophilia before the scytherus bite doubles the camus hit and its relapse](#serpent-haemophilia-doubles-camus) | offense | conflict | player | [18](../raw/classleads/reports/18.txt), [33](../raw/classleads/reports/33.txt) |
 | high | Serpent | [HYPERSIGHT is a Vision skill: any class can use it on an evading Serpent, and we never do](#serpent-hypersight-for-every-class) | defence | conflict | dev | [31](../raw/classleads/reports/31.txt) |
-| high | Serpent | [Our lock, group and damage modes never use the hypnosis slot that rides on each dstab](#serpent-hypnosis-in-every-mode) | offense | gap | both | [4](../raw/classleads/reports/4.txt), [5](../raw/classleads/reports/5.txt), [13](../raw/classleads/reports/13.txt) |
-| high | Shaman | [Shaman has a panic button: SPIRIT ENKINDLE swaps hunting spirits for a stored combat set](#shaman-enkindle-emergency-set) | defence | gap | both | [134](../raw/classleads/reports/134.txt) |
 | high | all | [DASH may leave an icy room at once, where our escape tumbles for about 4 seconds](#general-dash-ignores-ice) | pve | gap | player | [393](../raw/classleads/reports/393.txt), [55](../raw/classleads/reports/55.txt) |
-| high | all | [An off-balance salve line is a free bluff, and our target tracker believes it](#general-salve-bluff-fools-our-tracker) | tracking | conflict | both | [167](../raw/classleads/reports/167.txt) |
 | medium | Apostate | [Apostate DAEGGER SHADOWSTRIKE impales a standing target; we have no working key for it](#apostate-shadowstrike-stops-an-execute) | offense | gap | player | [383](../raw/classleads/reports/383.txt) |
 | medium | Bard | [Against a Bard, watch crescendo 5 with a broken head, and earworm behind asthma](#bard-defence-crescendo-earworm) | defence | gap | player | [396](../raw/classleads/reports/396.txt), [397](../raw/classleads/reports/397.txt), [161](../raw/classleads/reports/161.txt) |
 | medium | Bard | [ENCIRCLE WITH an ally puts a Bard behind the target from the front; we never send it](#bard-encircle-group) | offense | gap | dev | [265](../raw/classleads/reports/265.txt), [153](../raw/classleads/reports/153.txt) |
@@ -55,8 +43,6 @@ until a log, an `AB` text or a decision supports it.
 | medium | Dragon, Monk, Infernal, Runewarden, Blademaster | [Most of our limb offenses do not see that the target salved the legs before the break](#general-punish-a-pre-restoration) | offense | gap | both | [69](../raw/classleads/reports/69.txt) |
 | medium | Druid, Sylvan | [The Druid and Sylvan dossiers teach abilities that do not exist](#druid-sylvan-dossiers-describe-no-real-route) | mechanic | conflict | both | [324](../raw/classleads/reports/324.txt), [337](../raw/classleads/reports/337.txt), [49](../raw/classleads/reports/49.txt), [118](../raw/classleads/reports/118.txt), [261](../raw/classleads/reports/261.txt) |
 | medium | Druid | [Against a wyvern, darkshade needs a cure at once, not after 17 seconds](#druid-wyvern-darkshade-blaze) | defence | gap | both | [337](../raw/classleads/reports/337.txt) |
-| medium | Fire Lord | [The Fire Lord's brand now shows its level; our decoder, handler and dossier ignore it](#firelord-brand-levels-and-empty-handler) | curing | conflict | both | [183](../raw/classleads/reports/183.txt), [235](../raw/classleads/reports/235.txt), [238](../raw/classleads/reports/238.txt) |
-| medium | Infernal, Paladin, Runewarden, Unnamable | [BATTLEFURY DISTRACT stops channelled kills, and our two-handed code never sends it](#general-2h-distract-stops-channels) | defence | gap | both | [100](../raw/classleads/reports/100.txt) |
 | medium | Infernal, Paladin, Runewarden, Unnamable, Blademaster, Sentinel | [IMPALE also works on a paralysed target, and the developers keep it for now](#general-impale-on-paralysis-stays) | offense | gap | both | [327](../raw/classleads/reports/327.txt) |
 | medium | Infernal, Unnamable | [HELLFORGE CHANNEL RELENTLESS should answer Unnamable fear, and we never send it](#infernal-relentless-against-fear) | defence | gap | both | [200](../raw/classleads/reports/200.txt), [51](../raw/classleads/reports/51.txt) |
 | medium | Infernal, Runewarden | [Pets cannot hand cures to a victim with two broken arms; our riftlock breaks one](#infernal-riftlock-both-arms) | offense | gap | both | [203](../raw/classleads/reports/203.txt) |
@@ -64,28 +50,19 @@ until a log, an `AB` text or a decision supports it.
 | medium | Jester | [Itching from a Jester now always gives one impatience, also when we cure it at once](#jester-itchpowder-impatience) | curing | gap | both | [61](../raw/classleads/reports/61.txt) |
 | medium | Jester | [Suicide mice are very strong by the developers' word and will become easier to use](#jester-suicidemice-strong) | future | gap | dev | [206](../raw/classleads/reports/206.txt), [342](../raw/classleads/reports/342.txt), [368](../raw/classleads/reports/368.txt), [332](../raw/classleads/reports/332.txt), [264](../raw/classleads/reports/264.txt), [9](../raw/classleads/reports/9.txt) |
 | medium | Magi | [A landed convergence is meant to be a kill, also on another continent](#magi-convergence-means-death) | defence | gap | dev | [97](../raw/classleads/reports/97.txt) |
-| medium | Magi | [DETUNE makes another Magi's vibrations hit him too; our dossier and tools lack it](#magi-detune) | offense | gap | both | [92](../raw/classleads/reports/92.txt), [355](../raw/classleads/reports/355.txt) |
-| medium | Magi | [PEBBLE breaks a limb and should raise earth, the step our water route says it lacks](#magi-pebble-raises-earth) | offense | gap | both | [208](../raw/classleads/reports/208.txt) |
 | medium | Magi | [Our plague trigger records two broken legs; the game may now break one arm and one leg](#magi-plague-both-legs-may-be-old) | tracking | unknown | dev | [211](../raw/classleads/reports/211.txt) |
 | medium | Monk | [Against Tekura, stay mounted and hold the parry on one leg](#monk-tekura-defence-mount-and-static-parry) | defence | gap | both | [89](../raw/classleads/reports/89.txt), [347](../raw/classleads/reports/347.txt), [391](../raw/classleads/reports/391.txt) |
 | medium | Monk | [Crushed throat now stops speech, so the eagle wings call and the guard shout can fail](#shikudo-crushed-throat-stops-speech) | defence | gap | both | [121](../raw/classleads/reports/121.txt) |
 | medium | Monk | [A LIGHT Shikudo strike still aims at a limb and can be parried; our page says the opposite](#shikudo-light-strikes-are-still-parried) | offense | conflict | both | [112](../raw/classleads/reports/112.txt) |
 | medium | Monk | [Livestrike itself can give blackout, which can explain our open blackout log](#shikudo-livestrike-can-black-out) | tracking | gap | both | [122](../raw/classleads/reports/122.txt) |
-| medium | Monk | [Tekura limb damage is only partly normalised, so one learned number per kick is not safe](#tekura-limb-numbers-partly-normalised) | tracking | gap | both | [85](../raw/classleads/reports/85.txt) |
 | medium | Pariah | [Weariness makes a Pariah's swarm attacks miss; two of our offenses open with clumsiness](#pariah-weariness-is-the-miss-affliction) | offense | gap | both | [246](../raw/classleads/reports/246.txt) |
-| medium | Priest | [Hellsight on us now lets a Priest give slickness on command, and we cure it late](#priest-hellsight-is-the-slickness-gate) | curing | gap | both | [53](../raw/classleads/reports/53.txt) |
 | medium | Psion | [PULSE measures bleeding for the Psion bloodfire lock; our offense has no such route](#psion-bleed-lock-with-pulse) | offense | gap | both | [236](../raw/classleads/reports/236.txt) |
 | medium | Psion, Monk | [EXPUNGE is now blocked by a mangled head too; our tables name only confusion](#psion-expunge-mangled-head) | curing | conflict | dev | [79](../raw/classleads/reports/79.txt) |
 | medium | Sentinel | [Clumsiness now stops less of a Sentinel's spear attack, by an unknown amount](#sentinel-clumsiness-worth-less) | mechanic | unknown | dev | [321](../raw/classleads/reports/321.txt) |
-| medium | Sentinel | [Wrench grows with our bleeding, and we ignore haemophilia while we are down](#sentinel-wrench-scales-with-bleeding) | defence | gap | dev | [187](../raw/classleads/reports/187.txt) |
-| medium | Serpent | [Hypochondria is a lobelia cure: our impulses should stack lobelia afflictions on it](#serpent-bury-hypochondria-in-lobelia) | offense | gap | both | [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt) |
 | medium | Serpent | [Two reports tie the curare hypochondria reaction to hypersomnia, our table does not](#serpent-curare-reaction-hypersomnia) | offense | conflict | player | [8](../raw/classleads/reports/8.txt), [26](../raw/classleads/reports/26.txt) |
 | medium | Serpent | [The devs plan to take power from the existing Ekanelia routes and add a mental one](#serpent-ekanelia-routes-will-lose-power) | future | unknown | dev | [10](../raw/classleads/reports/10.txt), [14](../raw/classleads/reports/14.txt), [18](../raw/classleads/reports/18.txt) |
 | medium | Serpent | [Our curing leaves fratricide for last, although lobelia is now the good eat](#serpent-fratricide-priority-too-low) | curing | gap | both | [12](../raw/classleads/reports/12.txt) |
 | medium | Serpent | [Shield plus rebounding stays a real wall against a Serpent: no fast double strip will come](#serpent-no-double-strip) | defence | gap | both | [343](../raw/classleads/reports/343.txt) |
-| medium | Serpent | [On a deadened target the seal can be 1 s with 3 s ticks, and our chain always uses 3 s](#serpent-one-second-seal) | offense | gap | player | [10](../raw/classleads/reports/10.txt), [13](../raw/classleads/reports/13.txt) |
-| medium | Serpent | [A Serpent's SNAP announces hypochondria 3 to 10 s before it lands](#serpent-snap-announces-hypochondria) | defence | gap | both | [8](../raw/classleads/reports/8.txt), [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt) |
-| medium | Serpent | [SNAP costs equilibrium, and our round after a snap does not check equilibrium](#serpent-snap-costs-equilibrium) | offense | gap | both | [5](../raw/classleads/reports/5.txt), [28](../raw/classleads/reports/28.txt), [226](../raw/classleads/reports/226.txt) |
 | medium | Sylvan | [Sylvan spells never miss today, but that will change: prepare the immunity list](#sylvan-clumsiness-immunity-will-end) | future | agrees | dev | [118](../raw/classleads/reports/118.txt) |
 | medium | Sylvan | [Heartseed: hold the salve while the vines are up, then stand and parry the torso](#sylvan-heartseed-torso-parry-window) | defence | gap | player | [261](../raw/classleads/reports/261.txt) |
 | medium | Sylvan | [The answer to a Sylvan's power burst is to leave the room with his clouds](#sylvan-leave-the-cloud-room) | defence | gap | player | [118](../raw/classleads/reports/118.txt) |
@@ -106,7 +83,6 @@ until a log, an `AB` text or a decision supports it.
 | low | Serpent | [SEARCH is faster now, so it can answer a Serpent that hides in our room](#serpent-search-is-faster) | defence | gap | dev | [1](../raw/classleads/reports/1.txt) |
 | low | all | [The developers refuse herb, salve and willpower knocks; kills must win on limbs and timing](#general-no-herb-or-salve-knocks) | doctrine | agrees | dev | [89](../raw/classleads/reports/89.txt), [116](../raw/classleads/reports/116.txt), [123](../raw/classleads/reports/123.txt) |
 | low | all | [A second stun does nothing while a stun runs, so a short one wastes a long one](#general-stuns-do-not-add) | mechanic | gap | both | [111](../raw/classleads/reports/111.txt) |
-| low | all | [The scan of all exits with WHO <direction> no longer works in a fight](#general-who-direction-shares-the-squint-cooldown) | tracking | conflict | dev | [310](../raw/classleads/reports/310.txt) |
 
 <a id="general-disloyalty-breaks-loyal-classes"></a>
 ### Disloyalty turns the homunculus and the demons on their owner, by design
@@ -115,48 +91,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#257, rejected): "This is by design - disloyalty is rough on classes that have powerful class loyals". dev (#240, archived): the nightmare "has the major weakness of all powerful passive entities: disloyalty". dev (#284, rejected) on disfigure: "completely decimating the mechanic isn't really on the cards". A player says (#257) that for an Alchemist "This is basically a death warrant".
 - **What our side shows:** Curing: our default disloyalty priority is 15, also when we play Alchemist or Apostate, and I found no class rule in src_new/scripts that raises it. Offense: the Apostate disfigures once on an asthma round as a probe, but its repeat switch wantDisloyalty is false and no alias or script sets it. The Serpent sends monkshood for its impatience reaction, not to give disloyalty to a class with loyals.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:379`, `src_new/scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua:99`, `src_new/scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua:807-810`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:245-262`
-- **Action:** Curing: when we are an Alchemist or an Apostate, raise disloyalty to about 4 in PvP with ataxia_setAffPrio, and dig asthma first when both are up. Offense: in apostate.dispatch set wantDisloyalty from the target's class (Alchemist, Apostate and the other classes with loyals; the maintainer confirms the list), and give the Serpent one monkshood against them once asthma is certain. Valerian cures it, so it sticks only behind asthma.
-
-<a id="earthlord-hold-restoration-for-calcify"></a>
-### Against an Earth Lord, hold restoration when both legs break; the calcify comes next
-
-`earthlord-hold-restoration-for-calcify` · Earth Lord · defence · value high · verdict gap · basis both · reports [54](../raw/classleads/reports/54.txt)
-
-- **Claim:** A player says (#54, live): "if you skip a leg apply and wait to apply for head/torso as the earth lord gives calcify/breaks, you will sometimes just die anyway". The developer accepted the timing complaint: "We'll slow calcify resolution down by .1s, we'll discuss the powderise head change". So restoration applied in answer to the calcify is now meant to finish first. The stun of a head powderise may still be there.
-- **What our side shows:** earthlord.md describes the same trap from the other side: the calcify comes right after the victim puts restoration on a leg. Our side does the thing that he waits for: calcifiedskull has priority 2 once it is on us, but nothing stops the server-side curing from a leg restoration just before it. Algedonic._handlers has no Earthlord entry.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:374-399`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:300`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:489-490`, `.claude/classes/earthlord.md`
-- **Action:** Add AntiEarthlord. When a leg has broken and the head is one hit from a break (ataxia_selfHitsToBreak), park the damaged legs and keep the salve balance for the calcify; restore the order when the calcify is cured or the head is safe. At the least, print a box: 'SKIP THE LEG, HOLD RESTORATION FOR THE HEAD'. Add the rule to earthlord.md, 'Fighting Against This Class'. A fight log settles the seconds between the calcify line and the kill.
-
-<a id="general-dwb-assault-torso-trauma"></a>
-### ASSAULT TORSO was reworked to pay on trauma, and our triggers invent that trauma
-
-`general-dwb-assault-torso-trauma` · Infernal, Paladin, Runewarden, Unnamable · tracking · value high · verdict conflict · basis both · reports [260](../raw/classleads/reports/260.txt)
-
-- **Claim:** Dev (#260, live): "We'll rework assault torso to scale with trauma and possibly cracked ribs". The exact damage scale is not known. The game record of ASSAULT: a prone target only; HEAD raises the damage level of the head; TORSO fractures ribs: two with no trauma, three with mild, four with serious.
-- **What our side shows:** Trigger 197 adds +100% limb damage, a trauma affliction and always 3 ribs, for the torso too. So after the target restores his torso our counter can still read it as broken, and dwbRunie keeps its execute phase. dwbRunie's torso branch also sends ASSAULT with no prone check; the group mode has one. Trigger 725 writes a false trauma on US that GMCP never sent and never removes, so auto parry reads our torso as broken.
-- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/197_ASSAULT.lua:50-77`, `src_new/triggers/levi_ataxia/for_levi/leviticus/725_DWB_Torso_Assaulting_Us.lua:37-40`, `src_new/scripts/levi_ataxia/levi/levi_scripts/dwb_runie/001_DWB_Runie_Logic.lua:552-579`, `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/002_Track_The_Damage.lua:170-176`, `kb/raw/abadmin/weaponmastery_assault_2102.txt`
-- **Action:** 197: raise the limb level for the head only, and add 2, 3 or 4 ribs by the trauma that stood before the hit. 725: delete the affliction write; GMCP reports our own trauma. dwbRunie torso mode: send ASSAULT only on a prone target. In the next DWB spar, log one assault at no, mild and serious trauma to get the live damage scale.
-
-<a id="general-dwb-pulp-fracture-threshold"></a>
-### Skull fractures outlive the DWB kill attempt, and SSC skips them below 70% health
-
-`general-dwb-pulp-fracture-threshold` · Infernal, Paladin, Runewarden, Unnamable · curing · value high · verdict conflict · basis both · reports [262](../raw/classleads/reports/262.txt), [213](../raw/classleads/reports/213.txt), [192](../raw/classleads/reports/192.txt), [11](../raw/classleads/reports/11.txt)
-
-- **Claim:** A player says (#213) that `doublewhirl head expend head expend` on a prone target with a damaged head stacks "three to four fractures" in one combo, and that death then depends on when server-side curing decides to apply. Problem text (#262, maybe): "Fractures persisting after an execute attempt is a major problem against DWB"; dev: "In principle I agree, but this will need some discussion". Nothing has changed yet. The game record of PULP: a prone target with a mangled head OR five or more skull fractures dies.
-- **What our side shows:** Our captured CURING STATUS says "Will cure fractures above: 70% health", so below that SSC sips and never applies health to the head. Our table and the curing README say that the fracture family does not get more dangerous per stack, but 5 skull fractures is a kill. Class detection records the spec "DWB", and nothing reads it.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:428-432`, `kb/raw/live/curing-status_2026-10-10.txt:28`, `kb/curing/server-side-curing.md:201`, `src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/030_Knight_DWB_Class_Grab.lua:49`, `.claude/projects/curing/README.md:317`
-- **Action:** Add a guard on GMCP skullfractures: warn at 3 when the attacker's spec is DWB; at 4 or more send `apply health to head` ourselves even below 70% health, unless one hit can kill us (one application takes one stack). Find the CURING command that changes the 70% setting; HELP CURING does not list it. Correct the per-stack comment and curing README line 228. After a survived attempt, leave or shield until the skull count is 0. Our own DWB offence uses the same persistence today: keep it, but do not build more on it, because #262 can end it.
-
-<a id="infernal-agony-healthleech-cure"></a>
-### Infernal AGONY cures one affliction when healthleech drains; our tracker misses it
-
-`infernal-agony-healthleech-cure` · Infernal · tracking · value high · verdict gap · basis both · reports [52](../raw/classleads/reports/52.txt), [322](../raw/classleads/reports/322.txt)
-
-- **Claim:** Dev (#52, live): "Solution 2", and "its already a twelve second cooldown, not ten". Solution 2 ties the single cure of AGONY to the healthleech drain. The game record (Oppression, AGONY) agrees: when the healthleech that he gave drains the victim, the Infernal loses one affliction, at most once in 12 s. A player says paralysis and voyria both block it. Dev (#322, rejected) left the rest of the skill as it is.
-- **What our side shows:** No trigger in src_new contains "sanguine mist". The line "The sanguine mist surrounding X billows and writhes exultantly." stands in three of Mystor's fights, right after a 506 unblockable drain. So V3 keeps an affliction on an Infernal target who has cured it. infernal.md knows only the bleed half of AGONY.
-- **Code:** `kb/raw/abadmin/oppression_agony_2844.txt`, `src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua:473`, `.claude/classes/infernal.md:172-177`, `.claude/classes/infernal.md:1097-1102`, `kb/raw/logs/2026-10-11_mystor_shikudo-vs-infernal-dwc_win_vNTjvghY.txt:610`
-- **Action:** Add a passive_active trigger on "^The sanguine mist surrounding (\w+) billows and writhes exultantly" that calls onPassiveCureV3(1) for our target. Do not count the bleed line ("... trembles in the hand of X as it strikes Y, a sanguine mist engulfing its wielder") as a cure until a log shows one. Rewrite both AGONY blocks in infernal.md. As an Infernal, an early TORMENT buys one cure each 12 s. Against one, cure healthleech early (ours is priority 8).
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:420`, `.claude/classes/apostate.md`, `.claude/classes/alchemist.md`
+- **Action:** The curing half is done in v4.7.563: as Alchemist or Apostate against a person, disloyalty is at 4 until it is cured, with the kelp first when asthma is up and no other cure is asked for. Open, the offence half: in apostate.dispatch set wantDisloyalty from the class of the target (Alchemist, Apostate and other classes with loyals), and give the Serpent one monkshood against them once asthma is certain. Valerian cures it, so it sticks only behind asthma. No log of ours has disloyalty on us.
 
 <a id="magi-glaciate-needs-resonance"></a>
 ### Glaciate probably needs water and air resonance 2; our ww route casts it without them
@@ -165,18 +101,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#205, Approved, not in the game yet): "In order to use it, you must have air and water both at resonance 2 or more", and asks to "Remove the resonance requirements from glaciate. They make sense on hypothermia". The developer chose the other solution, "Very tentatively approving solution 2 for discussion", and did not deny the requirement.
 - **What our side shows:** waterRoutePick (key ww) casts glaciate on any frozen target with no resonance test; hypothermia there has none either. P3 and P7 of the other modes do test water and air 2+. The route empties water with the water emanation, so a target that was already shivering can be frozen at water 1, and ww would then repeat a refused glaciate. The game record 3147 names only 'already frozen', so the claim is not proven (kb/CONFLICTS.md #31).
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:446`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:503`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:883-900`, `.claude/classes/magi.md:309-330`, `kb/raw/abadmin/elementalism_glaciate_3147.txt`
-- **Action:** Settle it with one GLACIATE at a frozen target at water 1, and keep the refusal line. If it is refused: in waterRoutePick, when the target is frozen and water or air is under 2, cast FREEZE (it builds both). Then correct magi.md, which says that the water/air requirement is ours and not the game's. If solution 2 goes live (hypothermia gives a level of frozen before it checks), hypothermia on a shivering target replaces the second freeze.
-
-<a id="magi-meteorite-delay"></a>
-### Meteorite lands 4 s or more later and needs a shield then; we cast it every round
-
-`magi-meteorite-delay` · Magi · offense · value high · verdict conflict · basis both · reports [96](../raw/classleads/reports/96.txt)
-
-- **Claim:** dev (#96, live): "Meteors, my secret weakness. Solution 1", a timed meteor that "lands and, if a shield is present, breaks it and does an extra effect". The game record 3273 agrees: a delay of 4 to 10, and "If no shield is present when the meteorite resolves then the spell will fail". Flaming gives "a level of the ablaze affliction", frozen "a level of freeze", pure "a random broken limb".
-- **What our side shows:** P2 casts a meteorite on every round while the target reads shielded, with no memory of one in flight, so the second one can fall on a broken shield. The variant is picked 'to build missing resonance', which the record does not state. Trigger 024 records full frozen for the frozen meteorite (the record says one level), and no limb for the pure one. magi.md still says that METEORITE is not in kb/. OURS (the two group fights of 2026-12-02): three of five meteorites went at a shield that an ally had broken. v4.7.559 now takes such a shield off the target, but P2 still has no memory of a meteorite in flight.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:407-423`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:474-478`, `src_new/triggers/levi_ataxia/for_levi/leviticus/general/024_Meteorite.lua:60-80`, `.claude/classes/magi.md:513-522`, `kb/raw/abadmin/elementalism_meteorite_3273.txt`
-- **Action:** Stamp the cast and hold P2 until cast time + delay. Use ERODE (2.50 s base, no delay in its record) when a kill is close. Choose the variant by route: frozen for ww, pure for salve mode, flaming for the burn route. In 024, move the freeze ladder one step, and treat the pure one as one unknown broken limb. Later: send one BEFORE the shield that we expect. Correct the magi.md section from the record.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:80`, `.claude/classes/magi.md`, `kb/CONFLICTS.md`
+- **Action:** Built in v4.7.563 so that it is right in both cases: a frozen target gets FREEZE until water and air are both 2, then GLACIATE. Open: settle it with one GLACIATE at a frozen target at water 1, and keep the refusal row (CONFLICTS #31). If it works, drop the extra freeze.
 
 <a id="magi-overload-finishes-focus-lock"></a>
 ### OVERLOAD can supply the one missing piece of the focus lock; no code sends it
@@ -185,8 +111,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#182, closed): "The focuslock is very good now, so I don't think we need to do more in this particular area". A player calls it "Magi's most effective strategy" (#219, live), and the developer then added stuttering to the water emanation. OVERLOAD (#207, live: "Vaguely solution 1, with some minor detail changes") gives a chosen affliction: "paralysis, asthma, slickness, anorexia or stupidity". A player says (#357, waiting): "the message for overload doesn't allow us to properly see what we overloaded with".
 - **What our side shows:** focusLockProb already measures paralysis + slickness + anorexia together, but the route's only answer to a missing piece is one re-fulminate. No script or alias sends 'vibe destabilise'. No trigger records an overload, and if #357 is right the line cannot say which affliction landed.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:830-840`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:869-944`, `kb/raw/abadmin/crystalism_overload_3289.txt`, `kb/raw/abadmin/crystalism_destabilise_2060.txt`, `kb/CONFLICTS.md`
-- **Action:** The maintainer had not learned OVERLOAD on 2026-10-23 (3301 lessons): ask. Then add a step after the mudslide in waterRoutePick: exactly one of the three is missing and a spare vibration is here, so send 'vibe destabilise <vibe> <target> <missing>' on a balance+equilibrium queue. Record the affliction from the command we sent, stamped on the overload line. The game record says that a destabilised DISSONANCE breaks every magical shield in the room (also ours), so that one can be a shield strip plus an affliction: test it. A fight log gives the equilibrium cost (CONFLICTS #39).
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:964`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/magi_things/006_Magi_Mode.lua`, `.claude/classes/magi.md`, `kb/CONFLICTS.md`
+- **Action:** Built in v4.7.563 and off by default: after `mm overload on` the water route spends a spare vibration (alarm, reverberation, lullaby or tremors) on the one missing piece of paralysis, slickness and anorexia. Open: OVERLOAD must be learned (3301 lessons), and no row of it is captured, so the tracker does not learn that it landed (CONFLICTS #39).
 
 <a id="magi-salve-order-against-us"></a>
 ### Against a Magi we cure broken legs before frozen, the mistake Magi players wait for
@@ -195,48 +121,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#48, rejected for other reasons) that a Magi only builds salve pressure if the victim makes "a very serious, very stupid mistake (ie applying to single broken arm over burning, single broken leg without prone over frozen, or eats kelp instead of bloodroot when deeply kelp-stacked and slick, curing calcified skull or even damaged head)". A player says (#205, coming): "someone can cure frozen > burning and never be at threat of a glaciate". The developer did not dispute either text.
 - **What our side shows:** Our default table has calcifiedskull 2, broken legs 7, damaged legs and head 8, burning 9, broken arms 10, frozen and shivering 15. The live list of 2026-10-10 was worse: broken arms 1, broken legs 2, burning 9, frozen 15 (kb/raw/live/curing-priority-list_normal_2026-10-10.txt). The swap that raises frozen and shivering to 2 (prioritySwaps.magi) is off by default, the account had no 'magi' curingset on that day, and AntiMagi has no salve branch.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:287`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:331`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:377-378`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:446`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:489`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:531-550`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:847-861`, `src_new/scripts/levi_ataxia/levi/ataxia/swaps/002_Priority_Management.lua:43`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:287`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:331`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:377-378`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:446`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:489`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:548-573`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:884-899`, `src_new/scripts/levi_ataxia/levi/ataxia/swaps/002_Priority_Management.lua:43`
 - **Action:** Add a salve order to the Magi case: frozen and shivering first, then burning, then a leg when we are prone, then the other limbs. Keep calcifiedtorso high while the torso is at serious trauma (the earth emanation kills then). Read 'lua display(ataxia.prioritySwaps.magi)' first: if the maintainer has it on, only the burning and limb half is missing. Gate the swap on ataxia_facingClass() == "Magi"; today it has no class test. The maintainer decides the order.
-
-<a id="magi-shield-inside-the-opener"></a>
-### One shield touch before the mudslide ruins a Magi's window; we never time one
-
-`magi-shield-inside-the-opener` · Magi · defence · value high · verdict gap · basis player · reports [35](../raw/classleads/reports/35.txt), [96](../raw/classleads/reports/96.txt)
-
-- **Claim:** A player says (#35, rejected): "outside of the 9 second roll, any TOUCH SHIELD completely disables Magi". A player says (#96, live): "touching shield trades 2-4 seconds for 6+ seconds of ramp-up time on the magi's behalf". The developer answered #96 with the METEORITE spell (dev, live: "Meteors, my secret weakness. Solution 1") and #35 with "No plans for fundamental changes to resonance, but I think we can address problems nevertheless".
-- **What our side shows:** AntiMagi only moves cures. Nothing in it shields against a Magi's opener. The game's records say that a shield blocks mudslide, dehydrate, glaciate and the emanations. Resonance fades with time, and a meteorite needs 4 to 10 s to land (record 3273), so a shield still buys time.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:847-861`, `.claude/classes/magi.md:933-981`, `kb/raw/abadmin/elementalism_meteorite_3273.txt`, `kb/raw/abadmin/elementalism_mudslide_3144.txt`
-- **Action:** Add a shield call to AntiMagi: scalded, nausea and weariness are up (the opener magma, dehydrate, dehydrate has landed), fulminated or asthma just came, and slickness is not up yet. The mudslide is next. Our shield costs 3.40 s of equilibrium, so start with a warning box, and let a fight log show if an automatic shield arrives in time. Put the window in magi.md, 'Fighting Against This Class'.
-
-<a id="tekura-jab-must-name-arms"></a>
-### Our Tekura jab filler does not say ARMS, so it is not sure to open the parry
-
-`tekura-jab-must-name-arms` · Monk · offense · value high · verdict conflict · basis both · reports [89](../raw/classleads/reports/89.txt), [347](../raw/classleads/reports/347.txt), [391](../raw/classleads/reports/391.txt)
-
-- **Claim:** dev (#89, rejected): "Jab arms was put in to solve the singular case of a mounted opponent, its meant to be inferior to swk in other cases". A player says (#89) that it "only gives you enough time to punch once through parry". A player says (#391, waiting) that against a mounted, static leg parry this one punch each combo is how you prep the leg. The game's record: JBP <target> <HEAD|ARMS>; "When targeting the arms, it will disable the target's ability to parry for a very short time." The head jab restores hearing.
-- **What our side shows:** TK6 puts a bare "jbp" first and the real punch second, and its comment says that this disables the parry. The combo help permits a limb to be left out, so the command is legal, but then we do not choose arms. Run of the real builder (rider, parries left leg, 40 kai): "combo Agathon snk left jbp hfp left"; the kick goes into the parry too. The older tekura/001 has the same bare jbp. Only the custom combo alias sends "jbp arms".
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:632-646`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:657-711`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/001_Tekura_Offense.lua:447-537`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/001_Tekura_Offense.lua:879-882`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/monkcustomcombo/001_Monk_Custom_Combo.lua:58`, `kb/raw/abadmin/tekura_jab_842.txt`, `kb/raw/abadmin/tekura_combo_841.txt`
-- **Action:** Send "jbp arms" in both Tekura offenses. When the only unprepped limb is the parried one and no surge can go out, build the round as jbp arms, then the punch on that limb, and aim the kick at another safe limb. Check the parser in tekura/001 (parseCombo looks for "jbp"). Then read in one spar if the second punch passes the parry, and what a bare jbp does; no log that we have shows either.
-
-<a id="tekura-wrench-prone-needs-both-arms"></a>
-### WRT TORSO prones only with both arms broken; TK6 has no branch for one cured arm
-
-`tekura-wrench-prone-needs-both-arms` · Monk · offense · value high · verdict gap · basis both · reports [83](../raw/classleads/reports/83.txt)
-
-- **Claim:** dev (#83, live): "Solution 2", which is "If you use WRT TORSO on someone with 2 damaged arms, have it also prone them". The game's record of WRT has it: torso gives bruised ribs and "delivers prone if both of the target's arms are also broken"; "Either arm: you shall yank the target off balance and throw them to the ground." So WRT on one broken arm is enough for a prone.
-- **What our side shows:** The break order of TK6 fits this rule: arms and torso first, then wrt torso and both legs. But BREAK_LOWER needs BOTH arms broken. When one arm is cured before the second combo, the phase falls back to PREP. Run of the real code (left arm 70, right arm and torso 104, the rest 90): phase PREP, "combo Agathon mnk left jbp jbp". The kill attempt stops with the torso and an arm still broken. No document of ours states the two-arm condition.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:455-478`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:721-726`, `src_new/triggers/levi_ataxia/for_levi/leviticus/635_WRENCH_TORSO.lua:33-47`, `kb/raw/abadmin/tekura_wrench_861.txt`, `kb/raw/abadmin/tekura_backbreaker_868.txt`, `.claude/classes/monk.md:43-47`
-- **Action:** In getPhase, add a branch: the torso and one arm broken, legs prepped, we are in Horse stance: send "combo <t> wrt <the broken arm> hfp left hfp right;brs" (prone, no bruised ribs, so the kill needs four backbreakers and not three). Write the two-arm rule in monk.md. Open: does a level 1 break (KAI CRIPPLE) count as a broken arm for WRT TORSO? One spar with kcr, then wrt torso on a damaged torso, settles it.
-
-<a id="psion-insubstantial-for-reflections"></a>
-### Our Psion loses rounds into reflections; INSUBSTANTIAL and the Varthiis answer them
-
-`psion-insubstantial-for-reflections` · Psion · offense · value high · verdict gap · basis both · reports [77](../raw/classleads/reports/77.txt), [82](../raw/classleads/reports/82.txt)
-
-- **Claim:** A player says (#77, closed): reflections "consume the prep, the weave, the damage and limb damage, and the rider effect for ravagedmind all at once". dev (#77): "I think psion will be fine with reflections post varthiis"; dev (#82, rejected): "particularly post varthiis servitor tackling one of the major sufferers". So reflections stay, and the tools are in the kit. The Varthiis servitor strikes all in the room (record 2731). Prepared INSUBSTANTIAL, "your attacks bypass auras of rebounding and reflections (but do not strip them)" (record 2365).
-- **What our side shows:** selectPrepare returns only laceration, rattle, disruption or vapours. Nothing in the Psion file reads a reflection, and nothing in src_new sends 'servitor act' or 'insubstantial'. Triggers 797 and 798 see the target's reflection lines, but they call only the Shikudo echo. The file header says that all weaves bypass rebounding, while psion.md says that Psions do rebound.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:38-39`, `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:153-172`, `src_new/triggers/levi_ataxia/for_levi/leviticus/797_Strike_Into_Reflection.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/798_Reflection_Blinks_Out.lua`, `.claude/classes/psion.md:238-247`, `kb/raw/abadmin/weaving_prepare_2365.txt`, `kb/raw/abadmin/emulation_companion_2731.txt`
-- **Action:** Stamp 'this target has reflections' from 797 and 798 for a few seconds. While the stamp lives, selectPrepare returns insubstantial; this matters most for the finishers (deconstruct, flurry) and for a weave that breaks a prepared limb. Bring out the Varthiis before a fight and add an alias for SERVITOR ACT. Test that one ACT removes a reflection, and what it costs: the record gives neither.
 
 <a id="runewarden-kena-40-percent-mana"></a>
 ### KENA's threshold is 40% mana, and PITHAKHAN always fires on a damaged head
@@ -245,8 +131,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** Dev (#201, live): "This one might be one we have to walk back, but I think we'll give solution 1 a chance"; solution 1 is to "increase the threshold to 40%". Dev (#98, live): "Pithakhan already always fires if the target has a damaged head" and "I'm happy to increase the drain in that situation". Dev (#202, live): "The kena change from 201 has moved the needle somewhat". Dev (#268, rejected): "We don't want to over do it on the mana pressure".
 - **What our side shows:** runewarden.md:740 says KENA needs 20% mana or less and :735 says PITHAKHAN "may drain mana" (both from the wiki). A head route exists with kena first, but login sets isaz sleizak kena. Its incoming-impatience flag never expires: the timer in 019 clears `inc_timp`, not `inc_imp`.
-- **Code:** `.claude/classes/runewarden.md:735-740`, `src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/004_Head_Prep.lua:71-77`, `src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/004_Head_Prep.lua:367`, `src_new/triggers/levi_ataxia/for_levi/leviticus/runie_dom/019_Incomming_Impatience.lua:40`, `src_new/scripts/levi_ataxia/levi/ataxia/login/001_Login_Function.lua:224`, `kb/raw/abadmin/runelore_pithakhan_1137.txt`
-- **Action:** Read AB RUNELORE KENA, PITHAKHAN and MANNAZ in the game: the exact live numbers are not in our records. Then correct the two lines in runewarden.md and fix the `inc_timp` typo. DWC route to write down: PITHAKHAN core, break the head first, drain to 40%, KENA for impatience, then the lock while focus is shut. Against a DWC Runewarden: cure a damaged head first and keep mana above 40%.
+- **Code:** `.claude/classes/runewarden.md`, `src_new/triggers/levi_ataxia/for_levi/leviticus/runie_dom/019_Incomming_Impatience.lua`, `kb/raw/abadmin/runelore_pithakhan_1137.txt`
+- **Action:** In v4.7.563 runewarden.md names the 40% and the source of each number, and the timer name in trigger runie_dom/019 is corrected. Open: AB RUNELORE KENA, PITHAKHAN and MANNAZ in the game, because the exact live numbers are not in our records. DWC route to write down then: PITHAKHAN core, break the head first, drain to 40%, KENA for impatience, then the lock while focus is shut. Against a DWC Runewarden: cure a damaged head first and keep mana above 40%.
 
 <a id="serpent-haemophilia-doubles-camus"></a>
 ### Haemophilia before the scytherus bite doubles the camus hit and its relapse
@@ -255,7 +141,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#33, live, no decision text) that a Serpent's target is "getting forked into haemo scyth bomb". A player says (#18, closed): "the ekanelia camus double relapse is spawning both a single instance AND a double instance relapse. This leads to huge bursts of damage very quickly". dev (#18): "I'll investigate if there is a bug here", so the size of the relapse can change. The game's EKANELIA record says that some reactions have a bonus conditional.
 - **What our side shows:** The logs agree with the players. With addiction + nausea and NO haemophilia the bite gave one venom hit and one relapse (az 3870-3894). With haemophilia up it gave two hits and then two relapses: 4 x 994 = 3976 health in 2.1 s with no lock (X 1889-1975); in Z5 681 + 1362, then 1362 + 1362 on the next bite (5555-5586). Our table has only addiction + nausea, the scytherus mode (srd) never gives haemophilia, and the dossier deleted the bonus conditional as 'in neither our code nor any game data'.
-- **Code:** `.claude/classes/serpent.md`, `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:3187-3194`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:715-722`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1933-1950`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:1826-1975`, `kb/raw/logs/2026-11-01_elmer_alchemist-vs-serpent_loss_Z5cyffxx.txt:5537-5586`, `kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt:3870-3894`
+- **Code:** `.claude/classes/serpent.md`, `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:3187-3194`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:778-785`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1996-2013`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:1826-1975`, `kb/raw/logs/2026-11-01_elmer_alchemist-vs-serpent_loss_Z5cyffxx.txt:5537-5586`, `kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt:3870-3894`
 - **Action:** Examined 2026-12-02: the game confirms the bonus (EKANELIA STUDY SCYTHERUS, kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:3187-3194), and the documents are corrected. No haemophilia round in our offence: by arithmetic "bite as soon as addiction and nausea are up" gives 3.3 units of damage for two rounds, against 2.3 for "haemophilia first", because about half of the targets eat a ginseng in the extra round. Open: give haemophilia when it costs no round, for example as the second venom of a DSTAB that has a free place (only fangs carry notechis).
 
 <a id="serpent-hypersight-for-every-class"></a>
@@ -265,28 +151,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#31, live): "Solution 3, though we will keep star sigils as not everyone will have hypersight". Solution 3: "Build Star sigil functionality into Vision (Hypersight), and remove star sigil requirement to fight Serpent." The change post of 2026-10-23: "the evading serpent has any aff given by you afflicted on them or has taken damage from you recently".
 - **What our side shows:** The dossier and kb/changes file HYPERSIGHT as a Serpent matter ('Serpent vs Serpent'). The game's record puts it in VISION, a general skill: HYPERSIGHT ON, 3.00 s of equilibrium, a mana drain. Our code holds only the defence name. The reverse also matters: a player with hypersight who has hit us can spoil our auto-evade.
-- **Code:** `.claude/classes/serpent.md:1416-1419`, `kb/changes/2026-10-23_classleads.md:123-127`, `kb/raw/abadmin/vision_hypersight_1447.txt`, `src_new/scripts/levi_ataxia/levi/ataxia/deffing/004_Defence_Sorting_-_Cleaner.lua:252`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/003_Auto_Evade.lua:111-125`
-- **Action:** Correct both documents: every class that has the Vision skill. Add hypersight to the PvP defences, raised when our target is a Serpent (before the fight: it costs 3 s of equilibrium) and dropped after it, because it drains mana. Ask the maintainer which of our classes have learned it. Capture the line that a spoiled evade prints on both sides: the exact effect of a star sigil on EVADE is not in kb.
-
-<a id="serpent-hypnosis-in-every-mode"></a>
-### Our lock, group and damage modes never use the hypnosis slot that rides on each dstab
-
-`serpent-hypnosis-in-every-mode` · Serpent · offense · value high · verdict gap · basis both · reports [4](../raw/classleads/reports/4.txt), [5](../raw/classleads/reports/5.txt), [13](../raw/classleads/reports/13.txt)
-
-- **Claim:** dev (#5, closed): "Ideally we should be seeing one action comboed per dstab". dev (#4, closed): "serpent can do all its hypno stuff off bal". dev (#13, closed): "I'm fairly happy with where hypnosis is now after the last lot of changes, tentatively." A player says (#13) that "hypnotize is always running".
-- **What our side shows:** getEqAction starts a chain from idle only in the hypnolock and hypnosis modes, and hypnolock changes to lock after one snap, for good. In the lock, group, darkshade, scytherus and bitepayload modes each DSTAB round leaves equilibrium unused (an impulse spends both, a dstab only balance). The snap is what gives hypochondria, so our main mode gives up the passive impatience that the Serpents in the logs got from their snaps.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:2692-2716`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:513-519`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:2642-2656`
-- **Action:** Let the lock mode carry a hypnosis chain on its DSTAB rounds, and start a new one after each snap. An impulse that is ready (monkshood, kalmia, scytherus) must win over the next suggest: today any eqAction blocks nearly every impulse, so a plain copy of hypnolock would cost us the monkshood impatience. Ask the maintainer if the chain should also run on sr. Compare the time to truelock in spars, with and without it.
-
-<a id="shaman-enkindle-emergency-set"></a>
-### Shaman has a panic button: SPIRIT ENKINDLE swaps hunting spirits for a stored combat set
-
-`shaman-enkindle-emergency-set` · Shaman · defence · value high · verdict gap · basis both · reports [134](../raw/classleads/reports/134.txt)
-
-- **Claim:** dev (#134, live): "Solution 2 is interesting". The player asked for a swap when a hunting Shaman is attacked, after which "*all* bindings/attunements/tethers are cleared". The game's record ENKINDLE 3281 shows what went in: slackened bonds keep their attunement, up to five slackened beside five active. ENKINDLE (3.60 s of equilibrium, 500 mana, 200 willpower) cuts the active bonds and makes the slackened ones active. "After five minutes all bonds will be broken and you will be unable to commune for a further five minutes."
-- **What our side shows:** No match for "enkindle" or "slacken" in src_new (Lua and yaml), .claude or docs; only the generated page kb/classes/shaman.md names it. The combat offense wants marak, teraile, aspar, syvis and maligus and prints a warning when they are not bound. The spirit profiles know only one active set, and a change of set needs a commune.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/shaman_system/003_Binding_functions.lua:191-240`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shaman/028_Shaman_Offense.lua:1504`, `.claude/classes/shaman.md:150-158`
-- **Action:** Add to the spirit system: a loader that slackens the combat set while in communion (`spirit slacken <spirit>` for each) before it binds the hunting set, and an alias that sends `spirit enkindle`. When a player attacks us and we are a Shaman with a slackened set, show the alias name. Write the two five-minute limits into the dossier. Capture the slacken lines, the enkindle line and how SPIRIT BINDINGS shows a slackened bond.
+- **Code:** `.claude/classes/serpent.md`, `kb/raw/abadmin/vision_hypersight_1447.txt`
+- **Action:** The two documents are corrected (v4.7.563). Open: add hypersight to the PvP defences against a Serpent. It is not built, because HYPERSIGHT is in Vision (record 1447, 3.00 s of equilibrium, drains mana), the developer says "not everyone will have hypersight", nothing shows that we know it, and no log has a Serpent who evades from us. AB VISION and the row of a stopped evade settle it.
 
 <a id="general-dash-ignores-ice"></a>
 ### DASH may leave an icy room at once, where our escape tumbles for about 4 seconds
@@ -297,16 +163,6 @@ until a log, an `AB` text or a decision supports it.
 - **What our side shows:** S.moveVerb answers `tumble` in a room that S.icyRooms marks, and a tumble takes about 4 s to land. No file in mnemosyne/ sends DASH or GALLOP. We own the Anklet of Dashing (the DASH ability) and the Bracers of Flame (the `flg` alias points them at the ground).
 - **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua:1519-1525`, `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua:1645-1648`, `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/008_Explorer.lua:1514-1535`, `docs/my-artefacts.md:187`, `docs/my-artefacts.md:57`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/083_Firelash.lua:15-20`
 - **Action:** Test in an icy room: `freeze ground`, then `dash <dir> 1` ten times on foot and, if the game allows it, from the saddle. Record slips, the balance cost and any refusal. If it never slips, put `dash` above `tumble` for icy rooms in S.moveVerb (standing and with sound legs only) and use it for sweep steps too. Keep the tumble as the fallback: the report asks to remove the exception, so one slip line on a dash must switch it off.
-
-<a id="general-salve-bluff-fools-our-tracker"></a>
-### An off-balance salve line is a free bluff, and our target tracker believes it
-
-`general-salve-bluff-fools-our-tracker` · all classes · tracking · value high · verdict conflict · basis both · reports [167](../raw/classleads/reports/167.txt)
-
-- **Claim:** A player says (#167, rejected): "It is entirely possible to apply a salve, then 3.9 seconds later apply twelve different salves to varying limbs such that the 7th or 8th salve was the real out of the 12." dev (#167, rejected): "I don't fundamentally disagree that its perhaps too easy to mislead currently, but I'm also very opposed to determinism being introduced here because of the nature of prep executes." So the bluff stays.
-- **What our side shows:** A filed log shows the defender's side. Nikita rubs her head at line 1668, and again at 1690 and 1710 (each with "The salve dissolves and quickly disappears after you apply it."). The balance returns 3.99 s after the FIRST one (1737), so the extra applications cost no salve balance. Our code takes each third-person line as a cure. onSalveCureV3 has no salve-clock check, so a bluff on the body removes anorexia. A second legs line inside 2 s makes target_appliedTo print "Looks like the last apply was mending", cancel the restoration timer and erase a broken leg. The "on salve balance" check in 008 cannot help, because trigger 396 runs after 391, 392 and 395.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/007_Branching_State_Tracker.lua:578-702`, `src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua:141-150`, `src_new/scripts/levi_ataxia/levi/ataxia/limb_management/007_Target_Applied_Somewhere.lua:44-150`, `src_new/scripts/levi_ataxia/levi/levi_scripts/limb/002_limb_management.lua:67`, `src_new/triggers/levi_ataxia/for_levi/leviticus/391_Applied_Body_Skin.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/395_Applied_Limbs.lua`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1668-1737`
-- **Action:** In onSalveCureV3 and target_appliedTo, read the salve clock first. Under about 0.6 s after the last application (the shortest balance in that log is 0.65 s) the line is a certain bluff: ignore it. Later, while a 4 s restoration can be running, treat it as a branch (bluff or cure), never as a sure cure, and never cancel the running restoration timer. Add a replay test of three applications in 4 s. Write the mechanic and the "The salve dissolves" line into kb/afflictions/cure-channels.md. UNVERIFIED: that the third-person line of a decoy is the same as that of a real one; the player's text needs it, and an arena test settles it.
 
 <a id="apostate-shadowstrike-stops-an-execute"></a>
 ### Apostate DAEGGER SHADOWSTRIKE impales a standing target; we have no working key for it
@@ -325,7 +181,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#396, waiting): "the bard can supplement with additional limbs or crescendo stacks to ensure the kill is stacked in their favour". A player says (#397, waiting): "during bard's prep phase, the earworm damage kill is really the only thing being threatened, and the threat is brittle if one chooses to eat kelp to smoke away earworm". A player says (#161, live) that crescendo is meant to force "an eat for crescendo every 4-5 eats".
 - **What our side shows:** AntiBard has one rule: prioaff crescendo at 4 stacks or more. That agrees. It has no rule for earworm, which needs a smoke, so asthma holds it (earworm has priority 8, asthma 7). It has no rule for reeling, accentato or a damaged head at high crescendo. The comment at crescendo says that nothing documents a kill threshold, but the records give two: FINALE at five stacks, and the SLITH and ENDBRINGER kill channels that resolve faster with more stacks. In log kAQnlFAW a stannum eaten at stack 6 took it to 1 and the finale failed.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:721-751`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:470-473`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:497`, `kb/raw/abadmin/composition_finale_3189.txt`, `kb/raw/abadmin/woe_slith_3228.txt`, `kb/raw/abadmin/sagas_endbringer_3201.txt`, `docs/kill-paths.md`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:757-788`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:470-473`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:497`, `kb/raw/abadmin/composition_finale_3189.txt`, `kb/raw/abadmin/woe_slith_3228.txt`, `kb/raw/abadmin/sagas_endbringer_3201.txt`, `docs/kill-paths.md`
 - **Action:** Extend AntiBard: 1) crescendo at 4 or more first (keep); 2) with asthma and earworm both up, prioaff asthma, then earworm; 3) with a damaged or nearly broken head and crescendo at 3 or more, eat ash at once, because SUNSET plus the Bhajan finale takes focus. 4) Correct the comment at crescendo. The first line of a SLITH or ENDBRINGER channel is uncaptured: no match for either name in src_new/triggers or in our two Bard logs.
 
 <a id="bard-encircle-group"></a>
@@ -365,7 +221,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#391, waiting): "Blademaster Augment + static parry also allows them to almost permanently parry while prone, even while stunned". The game's record agrees for prone: "you are able to deflect blows aimed at your limbs, even when prone" and "This ability is used in conjunction with the parry ability" (kb/raw/abadmin/shindo_augment_316.txt).
 - **What our side shows:** Our own SHIN AUGMENT goes out only in the basher, and only with the Bladed Reflexes boon; no match for it in levi_scripts/blademaster. From the other side, TK6 answers a parried last limb with a sweep and a double punch on that limb, because a prone target cannot parry. Against an augmented Blademaster that is wrong.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1192-1258`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:322-336`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:657-711`, `src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/005_CC_BM_Ice.lua:769-800`, `kb/raw/abadmin/shindo_augment_316.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1192-1258`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:347-361`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:724-780`, `src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/005_CC_BM_Ice.lua:769-800`, `kb/raw/abadmin/shindo_augment_316.txt`
 - **Action:** As Blademaster: add a key or a class defence for SHIN AUGMENT against limb classes (Monk, knights, Sentinel), when our limbs are near a break and the shin is not needed for AIRFIST (25). As Monk: when the target's class is Blademaster, keep the parry valid while prone and use jbp arms before the punch. The duration for each spend is not known; bash shinprobe measures it. The line that other people see when the augment starts is uncaptured.
 
 <a id="blademaster-broken-head-mental-fork"></a>
@@ -425,7 +281,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#174, live): "Certain classes like blademaster, pariah, alchemist, two-handed, priest, and more suffer from stupidity more than other specs", because they "need to send two or three separate commands as part of their offense". dev (#174, live): "We'll look at solution 2, solution 1 isn't viable unfortunately". Solution 2 was to fix single classes (infuses and stances that are prepared as a Psion weave). The exact live changes are not known.
 - **What our side shows:** The Serpent table CLASS_LOCK_VENOM picks aconite (stupidity) first for Psion and Alchemist only. Pariah gets voyria, and Blademaster and Priest have no row. In our own curing table stupidity has priority 8 whatever class we play, although our Infernal two-handed round sends up to seven commands (wield, wipe, perceive, focus, invest, attack, assess).
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1012-1050`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:295`, `src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:160-186`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1075-1113`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:295`, `src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:160-186`
 - **Action:** Offense: after the first lock venom of the class is up, prefer stupidity against Blademaster, two-handed knights, Pariah and Priest. Use it as a tie-break first, because the table serves the lock. Defence: cut commands that a round does not need (wield and wipe when the weapon is already in hand, assess only when a decision uses it). To learn what #174 changed, read the AB text of the Blademaster infuses and of battlefury again and compare it with kb/raw/abadmin.
 
 <a id="depthswalker-boosted-loop-wasted-on-clumsiness"></a>
@@ -475,7 +331,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#298, live): "I'm generally fine with shields overall potency into dw" and "tuad will now strip shields if one is present. Previously it just did no damage in this case". A player says that a shield used twice "is largely enough to slow down and get away from the kill condition". dev (#82, rejected) does not change reflections ("I'd rather patch this on the class level"); a player says that they are "hard countering classes like Psion and Depthswalker".
 - **What our side shows:** AntiDepthswalker shields when timeloop lands, which fits the dev's view; it uses no reflection and looks at no wall. The record TUAD 2458 already holds the new text: INTONE TUAD <direction> shatters an ice wall or a stone wall, reaches all on both sides and strips a shield, for 7.50 s of word balance. Our own Depthswalker spends a round on `shadow strike` for each shield, and no code in src_new sends tuad.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:812-820`, `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1052-1054`, `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1186-1194`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:849-857`, `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1052-1054`, `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1186-1194`
 - **Action:** Defence: do not trust a shield against a Depthswalker beside an ice wall or a stone wall; write it in the dossier. Offense: with a shielded target, word balance up and a wall at an exit, put `intone tuad <direction>` before the normal reap. AB TERMINUS TUAD and one spar settle whether the strip needs a wall.
 
 <a id="dragon-shield-costs-the-window"></a>
@@ -515,28 +371,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#337, live): "Darkshade sting to give paralysis if target already has darkshade (this is for the riftlock support, no plans on making the darkshade kill viable here with lightwall support or similar)." and "Frenzy becomes wreathe-able." The change post names the wreathed frenzy but not the paralysis, so it is not known if the paralysis is in the game.
 - **What our side shows:** The game's record of BLAZE says that a burning wyvern's mauls and frenzies cannot be parried while we have darkshade, and that the mauls knock us down (kb/raw/abadmin/metamorphosis_blaze_2165.txt). Our code leaves darkshade at priority 9 and raises it only after 17 seconds. That fits the slow darkshade kill of a Serpent, not this use.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:356-384`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:308`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:785-811`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:357-385`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:308`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:822-848`
 - **Action:** In AntiDruid, send "curing prioaff darkshade" when darkshade is up and paralysis is not. Run AB METAMORPHOSIS FRENZY in the game to see if a second darkshade sting paralyses.
-
-<a id="firelord-brand-levels-and-empty-handler"></a>
-### The Fire Lord's brand now shows its level; our decoder, handler and dossier ignore it
-
-`firelord-brand-levels-and-empty-handler` · Fire Lord · curing · value medium · verdict conflict · basis both · reports [183](../raw/classleads/reports/183.txt), [235](../raw/classleads/reports/235.txt), [238](../raw/classleads/reports/238.txt)
-
-- **Claim:** dev (#183, live): "Solution 1", which is "Display the level of kkractlebrand through gmcp like other stackable afflictions, and allow serverside curing to sip for kkractlebrand and latched". A player says (#235, live; dev: "Looked into this, generally seems fine") that fire resistance plus "trivial sensitivity prio can easily negate firelord's ability to kill".
-- **What our side shows:** STACK_AFFS has no kkractlebrand. If it arrives as 'kkractlebrand2', as burning does, it is stored under that name and affed("kkractlebrand") is false. AntiFirelord is an empty TODO. firelord.md names skills and attacks that no game record of the class has (Subjugation, FIREBALL, INFERNO) and never mentions the brand. Our priorities for brand (5) and latched (2) could not make the server sip above the health threshold before this change.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:124-129`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1596-1598`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:485`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:494`, `.claude/classes/firelord.md`, `kb/raw/abadmin/ignition_brand_2564.txt`, `kb/raw/abadmin/ignition_explosion_2566.txt`, `kb/raw/abadmin/ignition_flamewhip_2548.txt`
-- **Action:** Capture one gmcp.Char.Afflictions.Add of a flared brand, then add kkractlebrand to STACK_AFFS. Write AntiFirelord: raise sensitivity, and warn at brand 2 (EXPLOSION then adds blackout, and at 3 a stun). FLAMEWHIP gives sensitivity under 75% health, and paralysis too under 50% or without temperance, so keep temperance up and health above 75%. Rewrite firelord.md from the Ignition records; airlord.md has the same invented skills.
-
-<a id="general-2h-distract-stops-channels"></a>
-### BATTLEFURY DISTRACT stops channelled kills, and our two-handed code never sends it
-
-`general-2h-distract-stops-channels` · Infernal, Paladin, Runewarden, Unnamable · defence · value medium · verdict gap · basis both · reports [100](../raw/classleads/reports/100.txt)
-
-- **Claim:** A player says (#100) that DISTRACT makes two-handed knights "effectively immune" to channelled instant kills while battlefury balance is up. Dev (#100, live): "This is actually likely just an oversight" and "We'll look at making distract not interrupt the unstoppable ones". So it stays an answer to the ordinary channels. Which ones it no longer stops is not published.
-- **What our side shows:** "battlefury distract" has no match in src_new. rw2h spends battlefury balance on FOCUS. The triggers for a behead, a reave or a devour on us only warn.
-- **Code:** `kb/raw/abadmin/weaponmastery_distract_2071.txt`, `src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua:205-223`, `src_new/triggers/levi_ataxia/for_levi/leviticus/659_Behead_two.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/692_Reave_started.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/663_Devour_two.lua`
-- **Action:** When our spec is Two Handed and a behead or a reave starts on us, send `battlefury distract <name>` at once (2.00 s of battlefury balance, BASE). Do not rely on it for a devour or a boosted doom. Capture its success and refusal lines. In the other direction: do not start a channelled finisher on a two-handed knight who has battlefury balance.
 
 <a id="general-impale-on-paralysis-stays"></a>
 ### IMPALE also works on a paralysed target, and the developers keep it for now
@@ -585,8 +421,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#61, live): "Solution 1, possibly a slight rework of the aff (maybe reveal it but make cure delayed? tbd)". Solution 1: "Allow itchpowder to always give the first impatience whether cured before the first tick." A player says that a loop of APPLY EPIDERMAL "can completely negate itchpowder's ability to give impatience". The exact live form is not known.
 - **What our side shows:** Our table knows itching only as 'Forces scratching (lose bal)', priority 5, epidermal. No rule connects itching with impatience, and there is no Jester handler. The salve balance that cures itching is the one that also cures anorexia and stuttering.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:256`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:376-401`, `kb/raw/abadmin/pranks_itchpowder_691.txt`, `kb/raw/live/affliction_show/itching.txt`
-- **Action:** Against a Jester treat itching as an impatience that is on its way: keep goldenseal for it, and do not spend the salve on itching before anorexia or stuttering. Settle the live form with AB PRANKS ITCHPOWDER and AFFLICTION SHOW ITCHING (our copy is from 2026-10-24), or with one duel. When we play Jester, SLIP <target> ITCHPOWDER (2.00 s of balance) should be a sure impatience for a lock.
+- **Code:** `kb/raw/abadmin/pranks_itchpowder_691.txt`, `kb/raw/live/affliction_show/itching.txt`
+- **Action:** Examined 2026-12-02, not built: the developer calls the live form "tbd". Open: AB PRANKS ITCHPOWDER and AFFLICTION SHOW ITCHING (our copy is from 2026-10-24), or one duel. Then: against a Jester keep goldenseal for it, and do not spend the salve on itching before anorexia or stuttering.
 
 <a id="jester-suicidemice-strong"></a>
 ### Suicide mice are very strong by the developers' word and will become easier to use
@@ -608,26 +444,6 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/curing_tricks/003_Dissonance.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/curing_tricks/004_Add_Dissonance.lua:38`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:375`, `kb/raw/abadmin/elementalism_convergence_3149.txt`, `kb/raw/abadmin/crystalism_dissonance_774.txt`
 - **Action:** Read mydissonance: at the third stage against a Magi, warn 'LEAVE THE VIBRATIONS' and clear the goldenseal afflictions, because the counter is to break the stage before the cast. On gaining convergence, show a box: shield and distance do not help. Another plane might (planes were 'probably', not confirmed; AB ELEMENTALISM CONVERGENCE settles the text). The counter survives a reload since v4.7.562.
 
-<a id="magi-detune"></a>
-### DETUNE makes another Magi's vibrations hit him too; our dossier and tools lack it
-
-`magi-detune` · Magi · offense · value medium · verdict gap · basis both · reports [92](../raw/classleads/reports/92.txt), [355](../raw/classleads/reports/355.txt)
-
-- **Claim:** #92 is live, with an open decision: "we can probably work out something to make the magi vs magi situation less clunky". The game now has DETUNE <target> (record 3282): all his vibrations in the room "hit the owner as well as their enemies". A player says (#355, waiting) that it "absolutely ruins the entire vibe stack" of the victim, and that VIBES FOCUS brings the detuned set along.
-- **What our side shows:** There is no match for 'detune' in .claude/classes or src_new. 'evibe' skips a wanted vibration that is already in the room, with no test for who owns it or for detuned ones.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/021_Magi_Vibes_Tracking.lua:17-69`, `.claude/classes/magi.md:214-222`, `kb/raw/abadmin/crystalism_detune_3282.txt`
-- **Action:** Add DETUNE to the Crystalism section of magi.md: 2.50 s of equilibrium, it goes through a shield, use it when an enemy Magi's set is down before ours. After we are detuned: do not VIBES FOCUS that set; leave the room and embed a new one. An alias 'detune <target>' is enough code. Capture both sides' lines before any trigger.
-
-<a id="magi-pebble-raises-earth"></a>
-### PEBBLE breaks a limb and should raise earth, the step our water route says it lacks
-
-`magi-pebble-raises-earth` · Magi · offense · value medium · verdict gap · basis both · reports [208](../raw/classleads/reports/208.txt)
-
-- **Claim:** dev (#208, live): "Fine with a limb break spell, but I'm not strictly sold on the no resonance raise if it fails". The request behind it: "Magi struggles with applying salve pressure, especially early on", and a spell that is "earth-only". The game record says that on a target with every limb broken "your resonance will not grow", so a normal hit does seem to grow it.
-- **What our side shows:** The route needs earth 1 before the mudslide, because earth 1 to 2 brings the paralysis. At any other earth it only prints a note, and its comment says that it 'invents no earth-raising step'. Nothing in src_new sends 'cast pebble'.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:929-944`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:967-988`, `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:757-760`, `.claude/classes/magi.md:102`, `kb/raw/abadmin/elementalism_pebble_3290.txt`
-- **Action:** With PEBBLE learned (1336 lessons, not known on 2026-10-23): at water 2 and earth 0, cast pebble first, then the mudslide. The cast breaks a limb, and minor earth breaks another one. Also test it in place of bombard as the earth builder of salve mode. Capture the line and the limb that it picks (CONFLICTS #40).
-
 <a id="magi-plague-both-legs-may-be-old"></a>
 ### Our plague trigger records two broken legs; the game may now break one arm and one leg
 
@@ -645,7 +461,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#89, rejected): "I'm generally against trivial parry bypass built into tekura at a baseline (with the assumption that you will fight tekura monks mounted if possible)". A player says (#391, waiting): "static parry leg requires no investment and doubles/triples prep time for tekura monk with almost no counterplay", and that one limb can then need 9 full combos. A player says (#347, waiting) that his answer is Kai Surge, then Sweep in place of the kick.
 - **What our side shows:** Our self parry has a special rule for Shikudo, but a Tekura monk gets the weighted modes, which move the parry between limbs as the damage changes. The Anti* handlers have no Monk. The text in monk.md for this fight says only "Parry legs/head" and does not name the mount.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:66-157`, `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:258-330`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:375-400`, `.claude/classes/monk.md:711-744`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:66-157`, `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:258-330`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:375-401`, `.claude/classes/monk.md:734-767`
 - **Action:** In ataxia_parryCheck and ataxia_autoParry, when the attacker is a Monk with no Shikudo form, pick one leg at the first hit and keep it until that leg is broken. Print one line "Tekura: mount up" when class detection reads a Monk and we are on foot. KAI SURGE dismounts us and stops a remount, so announce it too. Write the rule in monk.md, Fighting Against This Class.
 
 <a id="shikudo-crushed-throat-stops-speech"></a>
@@ -665,7 +481,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#112, coming): the light attacks of other classes have no limb, and "This avoids parry, something that attrition does not currently do." dev (#112, coming, not in the game yet): "Tentatively approving for discussion". The requested change makes light jabs untargeted, and as an option permits light kicks. Today the game's record says: "you may not deliver light kicks".
 - **What our side shows:** monk.md gives the advice "Switch to alternate limb or use LIGHT on parried limb" (line 383). The dispatch offense falls back to "nervestrike light" in Oak also when the head is the parried limb, so the paralysis can be lost to the parry.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/006_CC_Shikudo_Dispatch.lua:1396-1412`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/006_CC_Shikudo_Dispatch.lua:1430-1436`, `.claude/classes/monk.md:383`, `kb/raw/abadmin/shikudo_attrition_2507.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/006_CC_Shikudo_Dispatch.lua:1396-1412`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/006_CC_Shikudo_Dispatch.lua:1430-1436`, `.claude/classes/monk.md:406`, `kb/raw/abadmin/shikudo_attrition_2507.txt`
 - **Action:** Correct monk.md line 383. In the Oak fallbacks, when the parried limb is the head, pick livestrike or a ruku on a limb that is not parried. When the change post says that #112 is live, let the light strikes ignore the parry. A log with one LIGHT strike into a known parry confirms the present rule.
 
 <a id="shikudo-livestrike-can-black-out"></a>
@@ -675,18 +491,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#122): "Livestrike currently has a random chance to give blackout under some extreme conditions". dev (#122, live): "I'm fine with adding a 3p message to when livestrike blacks out, though it should be noted that this does not reduce future blackouts. This is a feature entirely unique to mind blackout and only increases off of mind blackout". The text of the new message and the conditions are not known.
 - **What our side shows:** kb/combat/shikudo.md leaves one blackout without a source: it came right after a nervestrike and a livestrike in one Oak round, and the page guesses MIND BLACKOUT. Our livestrike triggers record asthma only. The blackout plan of vv (shikudo.tele.blackout, switched off) has no rule for repeats, and the developer says that repeated MIND BLACKOUTs reduce the later ones.
-- **Code:** `kb/combat/shikudo.md:386-396`, `.claude/classes/monk.md:1362-1365`, `src_new/triggers/levi_ataxia/for_levi/leviticus/3rd_person_shikudo/001_Livestrike_(asthma).lua`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/011_Shikudo_Telepathy.lua:68-71`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/011_Shikudo_Telepathy.lua:206-219`
+- **Code:** `kb/combat/shikudo.md:386-396`, `.claude/classes/monk.md:1385-1388`, `src_new/triggers/levi_ataxia/for_levi/leviticus/3rd_person_shikudo/001_Livestrike_(asthma).lua`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/011_Shikudo_Telepathy.lua:68-71`, `src_new/scripts/levi_ataxia/levi/levi_scripts/shikudo/011_Shikudo_Telepathy.lua:206-219`
 - **Action:** Name livestrike as a possible source on the two pages. Record the new message in the next Shikudo fight, then add tarAffed("blackout") and the 4 second window, so that the next combo is the hidden one. Before we switch tele.blackout on, count our MIND BLACKOUTs in the fight and do not spend them as tree bait. Defence: an Oak round can bring a blackout by itself, so it is no proof that he spent 800 mana and his equilibrium.
-
-<a id="tekura-limb-numbers-partly-normalised"></a>
-### Tekura limb damage is only partly normalised, so one learned number per kick is not safe
-
-`tekura-limb-numbers-partly-normalised` · Monk · tracking · value medium · verdict gap · basis both · reports [85](../raw/classleads/reports/85.txt)
-
-- **Claim:** dev (#85, live): "Partially approved. We will normalise some of them but not all". The problem text of the player: "Tekura punches and kicks don't do standardized limb damage." Which attacks were normalised is not stated.
-- **What our side shows:** TK6 keeps one kickDamage and one punchDamage (25 and 14 at the start) and overwrites them with the last hit of any kind. The prep line, the break guard and the simulated damage of every limb use that one number. If a head kick and a leg kick differ, the guard reads the wrong value, and a limb breaks too early or stays one hit short. The event that teaches the number already names the limb.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:46-47`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:245-274`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:277-288`, `src_new/scripts/levi_ataxia/levi/levi_scripts/limb/002_limb_management.lua:51`, `src_new/tests/test_tekura_punch.lua:40`
-- **Action:** Learn the values per limb (kickDamage[limb], punchDamage[limb]) with the present single value as the fallback, and use the limb's own value in isLimbPrepped, wouldBreakLimb and findSafeLimb. Then measure one combo of each kick and punch on one partner, and write the table into monk.md with our knuckle artefact named.
 
 <a id="pariah-weariness-is-the-miss-affliction"></a>
 ### Weariness makes a Pariah's swarm attacks miss; two of our offenses open with clumsiness
@@ -695,18 +501,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#246, rejected): "As things stand weariness is doing what its meant to in regards to Pariah", and the class gets no hindsight: "they're not missing the buffer affliction hit when the weariness miss happens like depthswalkers do". A player says: "Weariness can seriously damage the pariah's ability to get close to a kill."
 - **What our side shows:** The game's records STING 2887 and INFEST 2888 say "Weariness will affect this ability." The Serpent's pickVenom gives a Pariah clumsiness first and weariness after asthma, because CLUMSINESS_IMMUNE does not hold the class. The Apostate's kelp stack also opens with clumsiness for every class; the old class branch (Occultist, Pariah and Priest get weariness first) is gone from the code but still in the dossier. The Psion has the right order, with another reason in its comment (Fitness).
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:106-125`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1112-1120`, `src_new/scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua:391-398`, `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:242-249`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:106-125`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1175-1183`, `src_new/scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua:391-398`, `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:270-277`
 - **Action:** Add a shared table of the classes whose attacks miss on weariness. Pariah is confirmed; Priest is likely (record UNFLINCHING 2764: "Recitation of this verse is not affected by weariness"); ask the maintainer about Occultist. For them put vernalius before xentio in pickVenom and weariness before clumsy in selectPrimaryCurse. Whether clumsiness does anything to a Pariah is not known: a log of a clumsy Pariah settles it.
-
-<a id="priest-hellsight-is-the-slickness-gate"></a>
-### Hellsight on us now lets a Priest give slickness on command, and we cure it late
-
-`priest-hellsight-is-the-slickness-gate` · Priest · curing · value medium · verdict gap · basis both · reports [53](../raw/classleads/reports/53.txt)
-
-- **Claim:** dev (#53, live): "I'm fine with a themed slickness apply (standalone)". The change post: "ANGEL PANIC now gives slickness instead of fear if the target suffers from HELLSIGHT." A player says that the Priest gives one kelp affliction every 2 seconds at most, so "If someone is dedicated to eating kelp they WILL cure asthma faster than you can afflict kelps, so hellsight will eventually go away".
-- **What our side shows:** Hellsight sits at priority 12, and AntiPriest looks at neither hellsight nor asthma. Our Priest page says that the panic needs "a hellsight source (an Apostate ally)". That is wrong: the Priest gives hellsight himself with RECITE REVELATIONS (record 2778, 1.60 s of prayer balance, goes through a shield).
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1411-1452`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:358`, `.claude/classes/priest.md:145-149`
-- **Action:** In AntiPriest, without paralysis: hellsight and no asthma -> `curing prioaff hellsight`; hellsight and asthma -> `curing prioaff asthma` (the kelp opens the valerian smoke). Correct the angel_panic note in the dossier and in kb/changes/2026-10-23_classleads.md.
 
 <a id="psion-bleed-lock-with-pulse"></a>
 ### PULSE measures bleeding for the Psion bloodfire lock; our offense has no such route
@@ -715,7 +511,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#236, live): "One of Psion's kill conditions is landing a bleed-based lock", with "a breakpoint for the amount at which they can lock". The developer added PULSE (1.00 s of equilibrium, exact bleeding), and said: "I'm very hesitant on this one as I don't really want to make Psion have more reliability, but I'm likely going to reduce something else in the psion kit this round".
 - **What our side shows:** psion.md describes the bloodfire lock (haemophilia, 200+ bleeding, anorexia, impatience). The offense has two modes, mind and flurry, and never sends exsanguinate, combustion or pulse. EXSANGUINATE gives nausea, and anorexia on a target that bleeds significantly. COMBUSTION blocks salves until the bleeding is clotted, and its record says that it goes through a shield.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:178`, `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:457-480`, `.claude/classes/psion.md:179-195`, `kb/raw/abadmin/psionics_pulse_3292.txt`, `kb/raw/abadmin/weaving_exsanguinate_2703.txt`, `kb/raw/abadmin/psionics_combustion_2724.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:206`, `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:485-508`, `.claude/classes/psion.md:181-197`, `kb/raw/abadmin/psionics_pulse_3292.txt`, `kb/raw/abadmin/weaving_exsanguinate_2703.txt`, `kb/raw/abadmin/psionics_combustion_2724.txt`
 - **Action:** First capture the PULSE answer line, and the bleeding at which exsanguinate gives anorexia and combustion succeeds. Then add a 'bleed' mode: laceration prepared, build bleeding, pulse in place of contemplate in that mode (both cost 1.00 s of equilibrium), then exsanguinate, then combustion. Keep mind mode as the default, and read the next change post: a Psion reduction was announced, not named.
 
 <a id="psion-expunge-mangled-head"></a>
@@ -725,8 +521,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#79, live): "Fine with solution 1". Solution 1: "Make expunge blocked by mangledhead, This limits the block to just the Scythe kill". The problem that it solved: "Expunge makes Psion entirely immune to Telepathy Scythe". MIND SCYTHE needs a mangled head and two of stupidity, impatience, dizziness, epilepsy or confusion (record 941).
 - **What our side shows:** class-cures.md and psion.md give confusion as the only blocker, and the game record 2707 (2026-11-13) still shows only confusion. ACTIVE_CURE_BLOCKERS has no Psion row, so ataxia_canActive is false and our own Psion never fires 'psi expunge' for a lock, although LOCK_BREAKERS lists it.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:108`, `src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:351-401`, `kb/afflictions/class-cures.md:47`, `.claude/classes/psion.md:7`, `kb/raw/abadmin/psionics_expunge_2707.txt`
-- **Action:** Add the second blocker to class-cures.md and psion.md (AB PSIONICS EXPUNGE, or one try with a mangled head, settles it). When EXPUNGE is wired for our Psion: a row with confusion, a mangledhead test, and no arm test, because Psionics needs no arm. As Psion against a Monk, cure a mangled head before the mental afflictions. As Monk, the scythe is a real kill on a Psion now.
+- **Code:** `kb/afflictions/class-cures.md`, `.claude/classes/psion.md`, `kb/raw/abadmin/psionics_expunge_2707.txt`
+- **Action:** The documents name the second blocker (v4.7.563). Not wired: EXPUNGE cures only mental afflictions, a row in the class cure table would also start it before a lock and while bashing, and no trigger records its use. Open: AB PSIONICS EXPUNGE, or one try with a mangled head. Then wire it with confusion and mangledhead as blockers and no arm test.
 
 <a id="sentinel-clumsiness-worth-less"></a>
 ### Clumsiness now stops less of a Sentinel's spear attack, by an unknown amount
@@ -738,26 +534,6 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:98-125`
 - **Action:** Keep clumsiness against a Sentinel: it still starts the kelp stack, and the report is about spear attacks, not axe throws. Do not count on it to stop a gouge or a doublestrike. In the next log against a clumsy Sentinel, check whether the weariness of GOUGE or the venom still lands on a miss, then write it into .claude/classes/sentinel.md.
 
-<a id="sentinel-wrench-scales-with-bleeding"></a>
-### Wrench grows with our bleeding, and we ignore haemophilia while we are down
-
-`sentinel-wrench-scales-with-bleeding` · Sentinel · defence · value medium · verdict gap · basis dev · reports [187](../raw/classleads/reports/187.txt)
-
-- **Claim:** dev (#187, rejected, so the skill stays): "Wrench damage scales to bleed, so you want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues." A player says that impale and then wrench does extreme damage in groups, where prone and paralysis are common.
-- **What our side shows:** OURS (kb/raw/logs/ours/2026-12-02_105932_Aegoth.log, 11:04:31.71 to 33.95): a WRENCH killed us for 3,650 unblockable with little bleeding. The game had clotted 103 at 32.35, and haemophilia was not up. So a low bleed did not save us, and the first answer is the paralysis cure before the impale, which v4.7.559 gives. Bleeding is the second one. AntiSentinel raises haemophilia only in an elseif at 150 bleeding, after a branch that takes every case where we are prone, so it cannot run when we are prone and bleed. Haemophilia stops clotting, and LACERATE gives it. The game's record of WRENCH does not mention bleeding.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1048-1064`, `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:350`, `src_new/scripts/levi_ataxia/levi/ataxia/003_Install_System.lua:32`
-- **Action:** Move the haemophilia check out of the elseif chain, so that it also runs while we are prone or impaled. Add a warning WRENCH RANGE with the bleeding number and our health when a Sentinel impales us. Compare the next WRENCH in a log by its bleeding.
-
-<a id="serpent-bury-hypochondria-in-lobelia"></a>
-### Hypochondria is a lobelia cure: our impulses should stack lobelia afflictions on it
-
-`serpent-bury-hypochondria-in-lobelia` · Serpent · offense · value medium · verdict gap · basis both · reports [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt)
-
-- **Claim:** dev (#12, live): "A 50/50 here worst case is appropriate, so I agree this should move onto lobelia." The 50/50 is fratricide against hypochondria on one herb. INFERRED: each more lobelia affliction lowers the chance that one eat hits either of them.
-- **What our side shows:** Our cure table has the lobelia cure right (AFFLICTION SHOW, curingTable). The offense does not use it: IMPULSE_PRIORITY starts with confusion and stupidity in every state. It has masochism, recklessness, vertigo and loneliness (all lobelia) but no rule that prefers them while hypochondria or fratricide is up. The V3 tracker weights the lobelia group by list position, not evenly.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:230-241`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:855-889`, `src_new/scripts/levi_ataxia/levi/ataxia/curing/002_Wide_Groups.lua:30`
-- **Action:** In selectImpulse, when hypochondria or fratricide is on the target, try masochism, vertigo, loneliness, agoraphobia and claustrophobia first (recklessness keeps its own rule). Also settle if a herb takes a random affliction of its group: count the lobelia eats in the fight logs with two or more lobelia afflictions up, and compare with our 4/2/1 weights (CONFLICTS #12).
-
 <a id="serpent-curare-reaction-hypersomnia"></a>
 ### Two reports tie the curare hypochondria reaction to hypersomnia, our table does not
 
@@ -765,7 +541,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#26, closed): "Currently you can suggest both it and hypersomnia in a single hypnosis chain, which effectively means you can give hypochondria twice: once via the snapped affliction and once via the curare ekanelia." A player says (#8, closed): "It's still fairly easy to upkeep hypochondria with hypersomnia". dev to both: "See classlead 12".
 - **What our side shows:** Since v4.7.489 our table says fratricide + nausea + scytherus, consumed, from the maintainer's Ekanelia table of 2026-11-11. Before that it said hypersomnia + masochism, 'from no source'. The two reports fit the OLD table, and they can describe an earlier version of the game, so the new table can still be right. Archaeon and Seurimas suggest hypersomnia beside hypochondria (X 641-699, Z5 677-729), and our chain never does. No curare bite with hypochondria after it is in the four Serpent logs.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:722-735`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:672-682`, `.claude/classes/serpent.md:1363-1369`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:641-699`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:785-798`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:735-745`, `.claude/classes/serpent.md:1409-1415`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:641-699`
 - **Action:** Run EKANELIA and EKANELIA STUDY CURARE in game and file the text in kb/raw/live. If hypersomnia is a conditional, put hypersomnia in selectHypnoLockSuggestions, let the offense pick the reaction, and treat our own hypersomnia as a warning sign against a Serpent.
 
 <a id="serpent-ekanelia-routes-will-lose-power"></a>
@@ -775,7 +551,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#10, closed), to a new stupidity reaction with the conditions deadening and dementia: "Probably not these exactly, but I'm fine adding this as we'll be taking away power in the existing routes". dev (#14, closed), to a request to undo Ekanelia: "I do think we'll be in a net better place once we work out the remaining problems".
 - **What our side shows:** Our table already holds that reaction (aconite: deadening + dementia -> paranoia), so the devs can have added it since, or our row can come from the proposal. No EKANELIA output is in kb/raw. All seven reactions are constants in one Lua table, so a change in game makes the offense wrong in silence. It is not known how much of the planned power loss is already live.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:693-751`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1269-1286`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:756-814`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1332-1349`
 - **Action:** File the full output of EKANELIA and of EKANELIA STUDY for all seven reactions, and capture it again after each change post that names Venom. Do not build more code on the double camus relapse than the one haemophilia step, because the devs look at it as a possible bug (#18).
 
 <a id="serpent-fratricide-priority-too-low"></a>
@@ -785,8 +561,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** The solution that #12 (live) accepts: "Move hypochondria to a lobelia cure, alongside fratricide, so that eating lobelia is always a good idea". dev: "A 50/50 here worst case is appropriate, so I agree this should move onto lobelia."
 - **What our side shows:** Fratricide has stored priority 25. It is raised only by fratLock (asthma + slickness: 4) and by a prioaff when scytherus is already up. Fratricide makes impulses relapse and gives 'major negative poison resist', which feeds the camus damage. With addiction + nausea up, our prioaff waits for the scytherus, and that same bite does the damage.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua:311`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:516-521`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1238-1243`
-- **Action:** Against a detected Serpent, send curing prioaff fratricide also when addiction + nausea are up, or when asthma + weariness are up and no paralysis or hypochondria is waiting. First run the simulator's Serpent positions with both settings, because each lobelia eat costs a bloodroot or kelp eat.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:532`, `.claude/classes/serpent.md`
+- **Action:** Examined 2026-12-02, not built: the pet gives fratricide back about 14 s after a cure (median of 16 gaps in two logs, 4 to 48 s), so each cure buys little, and its cost is poorly known (poison ticks averaged 1032 with it, n=7, and 526 without, n=1). Our simulator has no relapse of fratricide, so it cannot compare the two settings. The rule for fratricide with scytherus stays. Open: more ticks with and without it.
 
 <a id="serpent-no-double-strip"></a>
 ### Shield plus rebounding stays a real wall against a Serpent: no fast double strip will come
@@ -795,38 +571,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#343, rejected): "Flay is one of the faster defence strips on a pure momentum class, and fast double strips have always proved problematic. I don't anticipate adding more of these". A player says in the same report: "Keeping shield and rebounding up against a serpent seems to nullify their offense to the point where no progress can be made."
 - **What our side shows:** The game's FLAY record agrees: the venom lands only if neither rebounding nor shield is left. So both defences cost the Serpent two whip balances, and the first strip gives no affliction. AntiSerpent touches the shield only after impatience has landed. The rebound hold counts Serpent as a physical class, but it only holds our attack. No rule raises the second layer while the first is still up.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1203-1218`, `src_new/scripts/levi_ataxia/levi/ataxia/deffing/006_Rebound_Hold.lua:50-53`, `kb/raw/abadmin/subterfuge_flay_1213.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1265-1280`, `src_new/scripts/levi_ataxia/levi/ataxia/deffing/006_Rebound_Hold.lua:50-53`, `kb/raw/abadmin/subterfuge_flay_1213.txt`
 - **Action:** Add a defensive choice against a Serpent: while we are behind (asthma + weariness, or hypochondria up) and our rebounding is up or about to return, touch the shield to have both. Any attack of ours drops the shield, so this is a recovery round and not a standing state. On our own Serpent, expect two flays against both defences, and prefer another target in a group.
-
-<a id="serpent-one-second-seal"></a>
-### On a deadened target the seal can be 1 s with 3 s ticks, and our chain always uses 3 s
-
-`serpent-one-second-seal` · Serpent · offense · value medium · verdict gap · basis player · reports [10](../raw/classleads/reports/10.txt), [13](../raw/classleads/reports/13.txt)
-
-- **Claim:** A player gives (#13, closed) the minimum seal: "ie with deadening 1, but without 3". A player says (#10, closed) that use of deadening "encourages 1s seal and stronger focuslock". The decision to #13 leaves hypnosis as it is. The game's SEAL record agrees: "The delay can be set as low as one second", and the suggestions then trigger every three seconds.
-- **What our side shows:** SEAL_DELAY is the constant 3. The comment says that the tracker cannot promise deadening when the seal lands. Deadening is one of the 15 impulse suggestions, and fratricide relapses it soon after, so we can put it there ourselves just before the seal. The manual seal alias already sends 1.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:216-219`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:582-589`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/serpent/004_Seal.lua:16`, `kb/raw/abadmin/hypnosis_seal_3252.txt`
-- **Action:** When the last suggestion is in and an impulse is due anyway, use deadening as its suggestion. Send seal <target> 1 only with deadening at the 0.90 bar, else 3. If the game refuses the seal, send 3 in the next round. With three suggestions the last one lands about 4 s earlier (1+3+3 s against 3+4+4 s, from the record).
-
-<a id="serpent-snap-announces-hypochondria"></a>
-### A Serpent's SNAP announces hypochondria 3 to 10 s before it lands
-
-`serpent-snap-announces-hypochondria` · Serpent · defence · value medium · verdict gap · basis both · reports [8](../raw/classleads/reports/8.txt), [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt)
-
-- **Claim:** dev (#12, live): hypochondria was "always meant to be a situation where you were forced to cure it fast to avoid the doomsday scenario". A player says (#26, closed): "Currently you can suggest both it and hypersomnia in a single hypnosis chain". A player names (#8, closed) the upkeep: "hypochondria with hypersomnia, resnap and deep kelp stack".
-- **What our side shows:** In three logs the snap line was followed by hypochondria at a steady delay: Thato 6.0-7.0 s (7 of 7), Archaeon 9.0-10.1 s (4 of 4, after hypersomnia at 6.0 s), Seurimas 2.9, 3.1, 6.0 and 6.2 s (4 of 5; at the fifth it was already up). We read the snap line, but trigger 721 tests only the removed impSnap swap, so it does nothing.
-- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/721_Got_snapped.lua:38-45`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1233-1236`, `kb/raw/logs/2026-11-01_claes_runewarden-vs-serpent_loss_azbErKcK.txt:275-454`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-serpent_win_X8pRorzR.txt:497-699`
-- **Action:** Replace the dead body of trigger 721. On the snap of the Serpent that we fight, echo 'SNAPPED: hypochondria in 3 to 10 s' and start a clock. Use the window to clear lobelia and ginseng afflictions, and keep the tree for the impatience that follows up to 9.3 s after the hypochondria. Do not raise a stored priority for the whole window.
-
-<a id="serpent-snap-costs-equilibrium"></a>
-### SNAP costs equilibrium, and our round after a snap does not check equilibrium
-
-`serpent-snap-costs-equilibrium` · Serpent · offense · value medium · verdict gap · basis both · reports [5](../raw/classleads/reports/5.txt), [28](../raw/classleads/reports/28.txt), [226](../raw/classleads/reports/226.txt)
-
-- **Claim:** The problem text of #28 (rejected) names the change: "Snap as it currently exists with an eq cost". dev: "I'm (mostly) happy with how the snap change has panned out". #226 (maybe, about pickpocket) also says "Now that snap takes eq", and the dev is "not opposed to the problem statement". dev (#5, closed): "divorcing the seal and snap from the same dstab is the plan". So the cost stays in fights.
-- **What our side shows:** The offense already sends at most one equilibrium step in a round, which fits. But the dossier gives SNAP no cost, and the offense tests only gmcp bal before a round: no line of the file reads Vitals.eq. If SNAP takes longer than our dstab balance, the impulse in the next round goes out with equilibrium down and is refused or held. A shrug (1.36 s, ours) before a round has the same effect. No SNAP from our seat is in a log, so the figure is unknown.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:3239-3242`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:2642-2646`, `.claude/classes/serpent.md:1080-1084`
-- **Action:** Use SNAP once in a spar and file the 'Equilibrium used' line. Put the cost in serpent.md (snap). In the impulse branches, fall back to the DSTAB when gmcp.Char.Vitals.eq is not "1".
 
 <a id="sylvan-clumsiness-immunity-will-end"></a>
 ### Sylvan spells never miss today, but that will change: prepare the immunity list
@@ -835,7 +581,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#118, Approved, NOT in the game yet): "To be discussed. In principle I agree". The proposals: "Make weariness or clumsiness cause sylvan spells to miss sometimes", slower basic spells, or "Weariness (or other) reduces AP gain per cast".
 - **What our side shows:** CLUMSINESS_IMMUNE has sylvan = true by the user's rule of 2026-11-08. The player's text agrees that nothing hinders the Sylvan output today. The Serpent and Pariah offences ask ataxia_wantClumsiness.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:106-125`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1006`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:106-125`, `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:1069`
 - **Action:** Keep the list as it is now. When a change post names Weatherweaving 118, read which affliction it uses. If it is clumsiness, remove sylvan from the list. If it is weariness, add a rule that wants weariness on a Sylvan. Correct kb/mechanics/foundations.md:206 in the same change.
 
 <a id="sylvan-heartseed-torso-parry-window"></a>
@@ -845,7 +591,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#261, archived) that Vinewreathe is a "wholesale parry bypass" that halves the limb damage for 20 seconds, that in a normal two-leg heartseed there are 9 spare seconds in which the victim "must sit prone not applying restoration to avoid being heartseeded", and that after a shorter one "avoiding heartseed with torso parry is possible". dev (#261): "Probably some incarnation of solution 3" (13 seconds, full limb damage). It is not known if that change is in the game.
 - **What our side shows:** The salve hold agrees with us: when a Sylvan damages a limb, we set all damaged and mangled arms and legs to priority 26. The other half is missing. The hold ends only when a heartseed is cured with a leg damaged, or when the curing set changes, so a Sylvan who never casts it keeps our limbs broken. Nothing in our curing or parry code reads "vinewreathed" on us. Sylvan is not in LIMB_CLASSES, and the default parry mode has no torso preference. The bait (ataxia_heartseedFake) never fires, because ataxia_heartseedMendCheck has no event handler.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:25-84`, `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:19-25`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1283-1288`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:25-84`, `src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/003_Parrying.lua:19-25`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1346-1351`
 - **Action:** Track "vinewreathed" on us: gain by GMCP, end by "The vines flailing about your form recede." While it is up, keep the hold. When it is down and both legs are damaged, stand when possible and parry the torso. Give the hold a time limit. Register or delete the bait. Run AFFLICTION SHOW VINEWREATHED: our capture of 2026-10-24 says 20 seconds; 13 seconds means that the change is live.
 
 <a id="sylvan-leave-the-cloud-room"></a>
@@ -855,7 +601,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#118): "Sylvan momentum output is unhinderable and very fast. Right now the only class-agnostic solution is to gamble on room hinder or tumble to get out of room and reset AP." The stage is Approved (not in the game), and the decision only says: "To be discussed. In principle I agree".
 - **What our side shows:** The game's records fit: DISTURB makes the clouds in one location, and FEEDBACK feeds the power of the spells into those clouds (kb/raw/abadmin/weatherweaving_disturb_2181.txt, weatherweaving_feedback_2184.txt). Shockwave needs 40 arcane power, Electrify costs 44. That a move resets the power is only the player's claim. Our one alarm for this burst tells us to shield and clears the queue, but its pattern is wider than one server row and is on the allowlist of tools/check_wrap.py, so it probably never fires.
-- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/dangerous_things/007_Sylvan_Burst.lua:34-40`, `tools/check_wrap.py:103`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1283-1288`
+- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/dangerous_things/007_Sylvan_Burst.lua:34-40`, `tools/check_wrap.py:102`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1346-1351`
 - **Action:** Shorten the burst pattern to "^Sweat breaking out on the forehead of (\w+) is your only warning" and take it off the allowlist. Remove the three "cq all", or send a real reaction after them. Capture the third-person lines of DISTURB, FEEDBACK and SHOCKWAVE. Ask a Sylvan in a spar what his arcane power does when the victim leaves the room, then add a warning to leave the clouds.
 
 <a id="sylvan-swing-staff-prone-and-break"></a>
@@ -865,7 +611,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#49) that targeted SWING QUARTERSTAFF "allows sylvans to prone and break while keeping their 2 aff delivery". dev (#49, rejected): "I feel this would in practice just kill the softlock executes entirely. Maybe they're too good currently (I'm not honestly convinced of this, they're uniquely vulnerable due to the nature of propagation to some things other focus lock sequences aren't)".
 - **What our side shows:** AntiSylvan only switches the heartseed mode on. No trigger or script in src_new has the word quarterstaff, so a staff swing that puts us down gives no warning. .claude/classes/sylvan.md calls the class bleed and affliction based with limbs "enabled: false" and does not name this route.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1283-1288`, `.claude/classes/sylvan.md`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1346-1351`, `.claude/classes/sylvan.md`
 - **Action:** Give AntiSylvan a lock watch: with two lock parts up (asthma, slickness, anorexia, impatience) and a leg near its break, use the class cure and leave the room before the prone, because the prone costs him no tempo. Capture the second-person line of SWING QUARTERSTAFF <target>. Write the route into .claude/classes/sylvan.md.
 
 <a id="general-interrupt-with-hourglass"></a>
@@ -905,7 +651,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#167, rejected): "The aggressor has no idea whether the applied salve was a one second balance, or a four second balance, or if it was just an illusion to bait out a reaction." dev (#167, rejected): "Any change here would need to be a very light touch". The decision keeps the trick legal.
 - **What our side shows:** No script sends a decoy application. In src_new/scripts the only `apply` sends of our own are `apply mass to arms` and `apply mass to legs`, against Druid and Sylvan. The filed log shows that an off-balance application does not move the salve balance (4.18 s and 3.99 s, both counted from the first application). UNVERIFIED: whether each decoy uses a dose of the vial.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:300`, `src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:41-43`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1372-1553`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:301`, `src_new/scripts/levi_ataxia/levi/ataxia/swaps/004_Heartseed_Management.lua:41-43`, `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1372-1553`
 - **Action:** Test once with a partner: apply restoration to legs, then `apply mending to arms` and `apply mending to head` inside 4 s. Ask what they see and check the vial. If each decoy prints the normal line, add an opt-in `bluff` that sends one or two decoys after a restoration against limb classes (prep executes). Keep it off by default.
 
 <a id="bard-haidar-prone"></a>
@@ -915,7 +661,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#380, waiting): "Haidar is great for clearing entanglement, but it cannot be used prone. Most entangle effects come with prone", and that "it cannot be used reliably past the first tic on cast". The record (ABADMIN 3210) agrees: pre checks balance, equilibrium and prone, useable entangled, 18 s of voice balance.
 - **What our side shows:** When we play Bard and get entangled or webbed, we send 'queue addclear class recite haidar' with no test for prone, for voice balance or for the Sagas skill (Woe has no Haidar). Server-side WRITHE is the backstop. A Haidar that waits in the queue can fire later and spend the voice balance for nothing.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:332-339`, `kb/raw/abadmin/sagas_haidar_3210.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:333-340`, `kb/raw/abadmin/sagas_haidar_3210.txt`
 - **Action:** Send it only when we are not prone and ataxia.vitals.voice == 'Yes', and clear the class queue when the entangle ends. An ABADMIN flag alone is not proof of enforcement, so one test settles it: get webbed and prone, type RECITE HAIDAR, read the refusal.
 
 <a id="depthswalker-speed-survives-starburst"></a>
@@ -954,8 +700,8 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#20) that invests fire before the expend is processed, which gives an Infernal easy fractures. Dev (#20, rejected): "Infernal doing some things better in this regard is a feature". So it stays.
 - **What our side shows:** The game record of EXPEND: a flail on the head of a prone victim who already has healthleech fractures the skull, and TORMENT gives that healthleech. Our prone loop uses two morningstars, which need an unblind victim. No alias or caller in src_new reaches the idwb_* functions, so this matters only if that offence is used again.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/dwb/001_Infernal_DWB_Logic_-_Levi.lua:425-430`, `kb/raw/abadmin/weaponmastery_expend_2101.txt`
-- **Action:** If the Infernal DWB offence comes back, use flails with TORMENT and two head expends on a prone victim. First settle the inline invest syntax (kb/CONFLICTS.md #48). Use it in the prone phase only: #263 (coming) discusses a limit on invest plus expend outside prone, but its decision text does not fit its problem text.
+- **Code:** `.claude/classes/infernal.md`, `kb/raw/abadmin/weaponmastery_expend_2101.txt`
+- **Action:** In v4.7.563 infernal.md says that an invest counts before the expend of the same combo. Open: if the Infernal DWB offence comes back, use flails with TORMENT and two head expends on a prone victim. First settle the inline invest syntax (CONFLICTS #48). Use it in the prone phase only: #263 (coming) discusses a limit on invest plus expend outside prone.
 
 <a id="runewarden-2h-inline-battlefury-focus"></a>
 ### FOCUS SPEED or PRECISION will fit inside HEW and the other two-handed attacks
@@ -994,7 +740,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#300, first approved, then rejected): "I've mostly changed my view on this. I don't think more changes here are appropriate as of this time". So Bloodscent stays as it is: it needs a spear hit on a target that tumbles and bleeds. A player says that neither the skullbash nor the wrench sequence can afford that hit. dev (#301, live): "Fine with something akin to the proposal here, details TBD", which became GRAPPLE, a move through an exit where the Sentinel laid a trap.
 - **What our side shows:** The game's record: Bloodscent lets him "bypass most forms of room hinder while it lasts (approximately ten seconds - this timer does not refresh)". When we go prone with both legs damaged, gotAff sends a tumble and does not look at the bleeding. .claude/classes/sentinel.md knows GRAPPLE and the condition of Bloodscent, but not what Bloodscent gives him.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:271-277`, `.claude/classes/sentinel.md`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:272-278`, `.claude/classes/sentinel.md`
 - **Action:** Write the effect of Bloodscent into .claude/classes/sentinel.md. Against a Sentinel, clot before a tumble when health allows, and do not rely on a wall or another room hinder behind us: keep moving for more than one room.
 
 <a id="serpent-search-is-faster"></a>
@@ -1014,7 +760,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#123, rejected): "As a general rule I am against herb and salve balance knocks, they've universally proved problematic. I think we can tighten up these executions without resorting to that". dev (#116, rejected): "I'm not really for forceable wp drains being readily available. I prefer these to be a resource the person has to manage". dev (#89, rejected): "I'm generally against trivial parry bypass built into tekura at a baseline".
 - **What our side shows:** Our backbreaker and brokenstar routes already win the salve race with several breaks in a row (TK6 BREAK_UPPER, bmbs upper break then leg break), and not with a denied balance.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:714-726`, `src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/005_CC_BM_Ice.lua:1487-1548`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:783-798`, `src_new/scripts/levi_ataxia/levi/levi_scripts/blademaster/005_CC_BM_Ice.lua:1487-1548`
 - **Action:** No code. When we plan a route, count on the opponent's full herb and salve balance. When a report asks for a balance knock, predict a refusal.
 
 <a id="general-stuns-do-not-add"></a>
@@ -1027,16 +773,6 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:84`, `src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:807-810`, `kb/mechanics/foundations.md`
 - **Action:** Write the rule into kb/mechanics/foundations.md. In a combination, send the long stun first and keep short stuns (and allies with stuns) away from that moment. On defence, a repeated stun cannot hold us without a gap: queue the escape with `free`, which waits for the end of the stun.
 
-<a id="general-who-direction-shares-the-squint-cooldown"></a>
-### The scan of all exits with WHO <direction> no longer works in a fight
-
-`general-who-direction-shares-the-squint-cooldown` · all classes · tracking · value low · verdict conflict · basis dev · reports [310](../raw/classleads/reports/310.txt)
-
-- **Claim:** dev (#310, live): "Solution 3". Solution 3: "Put who <dir> and squint on the same cooldown and only allow them to work in the same direction when on cooldown. And also fix it not respecting fog/walls."
-- **What our side shows:** The CHASE alias (`ch`) sends WHO in twelve directions at once. It is switched off, but its triggers are active, and PEOPLE CAPTURE always sends `north`, whatever direction the WHO header named.
-- **Code:** `src_new/aliases/levi_ataxia/for_levi/levi_062424/movement/013_CHASE.lua:17`, `src_new/triggers/levi_ataxia/for_levi/leviticus/chasing/001_WHO_DIRECTION.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/chasing/002_PEOPLE_CAPTURE.lua`
-- **Action:** Delete the alias and both triggers. A new chase must ask one direction only: the one of the target's own leave line.
-
 ## Done
 
 <a id="bard-diminished-blocks-class-cure"></a>
@@ -1046,7 +782,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#46, live) that diminished and generosity are "bard's two unique anti-curing affs". dev (#46, live): "Not these solutions, we'll change how rage works to be more sane in the modern game". The game record of HIGHSUN (ABADMIN 3165): "Diminished prevents the use of any active cures while afflicted with it." A Bard gives it with a head highsun from the back, after paralysis and generosity.
 - **What our side shows:** ataxia_canActive looks at one blocker for each class (weariness, recklessness and others) and never at diminished. So with diminished up it says that FITNESS, SHRUGGING or BLOODBOIL is ready, the lock-breaker sends a cure that the record says is prevented, and our automatic shield waits up to 4 s for it. Diminished has priority 12 (bellwort), and AntiBard looks only at crescendo. In log kAQnlFAW the other player's curing system raised diminished to priority 1 and 3.
-- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:379`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:721`, `kb/raw/abadmin/bladedance_highsun_3165.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua:379`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:757`, `kb/raw/abadmin/bladedance_highsun_3165.txt`
 - **Action:** Done: ataxia_canActive is false under diminished for every class, ataxia_activeCureBlocker names it, and Algedonic.diminishedFirst eats for it when it alone holds the cure and a lock grows. Open: no filed log shows a class cure under diminished. A success line under it disproves the rule.
 
 <a id="bard-vivace-1-6-3"></a>
@@ -1086,7 +822,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#324, live): "I don't find the stand on network boundary and tumble off particularly engaging, so approving this." The approved solution: "Embrace should work anywhere with no vine requirement." Dev, same text: "We may have to make other embrace changes if that shift proves to make counterplay prohibitively challenging". Not in the game: #104 (Approved, "Some discussions ongoing in regards to this") asks for a short channel, which would give time to tumble.
 - **What our side shows:** When an arm becomes damaged, we stand and the attacker is a Druid, gotAff sends "cq all;goto 11090" and prints "EMBRACE DANGER NEED TO RUN": it clears our attack queue to leave vines that no longer matter. Nothing counts damaged limbs. Damaged legs have priority 8, the left arm 11 and the right arm 13, so the arms wait. kb/CONFLICTS.md #46 holds this as open.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:785`, `kb/raw/abadmin/reclamation_embrace_2162.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:822`, `kb/raw/abadmin/reclamation_embrace_2162.txt`
 - **Action:** Done: the branch is gone, Algedonic.AntiDruid heals one of two or more damaged limbs first, and boxes come at three and four. Open: the filed record kb/raw/abadmin/reclamation_embrace_2162.txt is older than the change of 2026-10-23, so run AB RECLAMATION EMBRACE. The parry stays with the SLC. No Druid fight is filed that shows the rule.
 
 <a id="druid-incinerate-burning-line"></a>
@@ -1096,7 +832,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#337, live): "Incinerate hp threshold dropped to 40%, raised by 10% if burning and by a further 5% per subsequent stack of burning (tentative numbers)." and "Wreathe becomes able to raise burning stacks instead of just give burning". The change post confirms the 40 percent base and the 60 percent cap at three stacks. A player says (#248) that the kill has a "lack of preconditions" and is at its worst in groups, where ASSESS without balance shows the health.
 - **What our side shows:** Our notes know the numbers (.claude/classes/druid.md), but no code does: "incinerate" has no match in src_new. Algedonic.AntiDruid is an empty function. Burning levels 1 to 3 have priority 9, below damaged and broken legs on the same salve balance.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:142`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:778`, `.claude/classes/druid.md`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:142`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:815`, `.claude/classes/druid.md`
 - **Action:** Done: Algedonic.incinerateGap knows the line (50, 55, 60%), and 15 points above it the fire goes first on the salve, with a box. Three hurt limbs go before it. Open: the lines of SUMMON FIRE, the white fire, WREATHE and INCINERATE. The 15 is our choice.
 
 <a id="druid-sylvan-attackers-not-recognised"></a>
@@ -1108,6 +844,46 @@ until a log, an `AB` text or a decision supports it.
 - **What our side shows:** The class detectors wait for lines such as "rakes you with .+ claws" and "gestures and thorny vines erupt from the ground"; kb/raw/logs has none of them. The real lines are in kb/raw/logs/ours/2026-11-03_080944_Lauryyn.log:63,65,832 (third person): "In a furor of gnashing teeth and toxic bile, Lauryyn tears at the left arm of ...", "Lauryyn's many serpentine heads lunge towards ...", "The thorny vines of the Viridian Froedine lash out and rip into ...". So the class comes only from our target's entry in the player database. The hydra parry trigger has two more faults: its pattern has "serpentineheads" without a space, and its test "not ataxia.parry ==" is always false.
 - **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/021_Druid_Class_Grab.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/determine_class/023_Sylvan_Class_Grab.lua`, `kb/raw/logs/ours/2026-11-06_120238_Aegoth.log:1713-1718`, `kb/raw/logs/ours/2026-11-25_094536_Ficus.log:595-600`
 - **Action:** Done: two hydra rows and the Viridian row, all three from our own logs in the second person, and the old hydra parry trigger is gone. Open: the rows of the other forms.
+
+<a id="earthlord-hold-restoration-for-calcify"></a>
+### Against an Earth Lord, hold restoration when both legs break; the calcify comes next
+
+`earthlord-hold-restoration-for-calcify` · Earth Lord · defence · value high · verdict gap · basis both · reports [54](../raw/classleads/reports/54.txt) · done in v4.7.563
+
+- **Claim:** A player says (#54, live): "if you skip a leg apply and wait to apply for head/torso as the earth lord gives calcify/breaks, you will sometimes just die anyway". The developer accepted the timing complaint: "We'll slow calcify resolution down by .1s, we'll discuss the powderise head change". So restoration applied in answer to the calcify is now meant to finish first. The stun of a head powderise may still be there.
+- **What our side shows:** earthlord.md describes the same trap from the other side: the calcify comes right after the victim puts restoration on a leg. Our side does the thing that he waits for: calcifiedskull has priority 2 once it is on us, but nothing stops the server-side curing from a leg restoration just before it. Algedonic._handlers has no Earthlord entry.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:348`, `.claude/classes/earthlord.md`
+- **Action:** Done, not seen live: when a leg breaks while the head is damaged or one hit from a break, `restoration to head` goes in front of the leg, because a restoration picks its limb when it resolves. The order is removed after 3 s. Boxes for a calcified head. Open: no log has a calcify, and one fight must show that our order arrives before the server answers the break (0.14 to 0.19 s).
+
+<a id="general-dwb-assault-torso-trauma"></a>
+### ASSAULT TORSO was reworked to pay on trauma, and our triggers invent that trauma
+
+`general-dwb-assault-torso-trauma` · Infernal, Paladin, Runewarden, Unnamable · tracking · value high · verdict conflict · basis both · reports [260](../raw/classleads/reports/260.txt) · done in v4.7.563
+
+- **Claim:** Dev (#260, live): "We'll rework assault torso to scale with trauma and possibly cracked ribs". The exact damage scale is not known. The game record of ASSAULT: a prone target only; HEAD raises the damage level of the head; TORSO fractures ribs: two with no trauma, three with mild, four with serious.
+- **What our side shows:** Trigger 197 adds +100% limb damage, a trauma affliction and always 3 ribs, for the torso too. So after the target restores his torso our counter can still read it as broken, and dwbRunie keeps its execute phase. dwbRunie's torso branch also sends ASSAULT with no prone check; the group mode has one. Trigger 725 writes a false trauma on US that GMCP never sent and never removes, so auto parry reads our torso as broken.
+- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/197_ASSAULT.lua`, `src_new/scripts/levi_ataxia/levi/levi_scripts/dwb_runie/001_DWB_Runie_Logic.lua`, `kb/raw/abadmin/weaponmastery_assault_2102.txt`
+- **Action:** Done: ASSAULT at the torso raises the cracked ribs by 2, 3 or 4 by the trauma that stood before the hit, and no limb level; the Dual Blunt Runewarden sends it to the torso only at a prone target; the trigger that wrote a false affliction on us is gone. Open: the live damage scale.
+
+<a id="general-dwb-pulp-fracture-threshold"></a>
+### Skull fractures outlive the DWB kill attempt, and SSC skips them below 70% health
+
+`general-dwb-pulp-fracture-threshold` · Infernal, Paladin, Runewarden, Unnamable · curing · value high · verdict conflict · basis both · reports [262](../raw/classleads/reports/262.txt), [213](../raw/classleads/reports/213.txt), [192](../raw/classleads/reports/192.txt), [11](../raw/classleads/reports/11.txt) · done in v4.7.563
+
+- **Claim:** A player says (#213) that `doublewhirl head expend head expend` on a prone target with a damaged head stacks "three to four fractures" in one combo, and that death then depends on when server-side curing decides to apply. Problem text (#262, maybe): "Fractures persisting after an execute attempt is a major problem against DWB"; dev: "In principle I agree, but this will need some discussion". Nothing has changed yet. The game record of PULP: a prone target with a mangled head OR five or more skull fractures dies.
+- **What our side shows:** Our captured CURING STATUS says "Will cure fractures above: 70% health", so below that SSC sips and never applies health to the head. Our table and the curing README say that the fracture family does not get more dangerous per stack, but 5 skull fractures is a kill. Class detection records the spec "DWB", and nothing reads it.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:276`, `.claude/classes/infernal.md`, `kb/curing/server-side-curing.md`, `kb/raw/logs/ours/2026-11-08_150356_Proficy.log`
+- **Action:** Done: Algedonic.skullGuard shows a box from three skull fractures. Between 40% and 70% of our health (25% at five) it puts one `health to head` into the queue of the server, which applies it by itself only above 70%, and takes it out at 75%, when one fracture is gone, under that floor, or after 6 s. Prone with five, or with a mangled head: a red box. Open: one live `[Curing]: APPLY HEALTH TO HEAD` under 70%.
+
+<a id="infernal-agony-healthleech-cure"></a>
+### Infernal AGONY cures one affliction when healthleech drains; our tracker misses it
+
+`infernal-agony-healthleech-cure` · Infernal · tracking · value high · verdict gap · basis both · reports [52](../raw/classleads/reports/52.txt), [322](../raw/classleads/reports/322.txt) · done in v4.7.563
+
+- **Claim:** Dev (#52, live): "Solution 2", and "its already a twelve second cooldown, not ten". Solution 2 ties the single cure of AGONY to the healthleech drain. The game record (Oppression, AGONY) agrees: when the healthleech that he gave drains the victim, the Infernal loses one affliction, at most once in 12 s. A player says paralysis and voyria both block it. Dev (#322, rejected) left the rest of the skill as it is.
+- **What our side shows:** No trigger in src_new contains "sanguine mist". The line "The sanguine mist surrounding X billows and writhes exultantly." stands in three of Mystor's fights, right after a 506 unblockable drain. So V3 keeps an affliction on an Infernal target who has cured it. infernal.md knows only the bleed half of AGONY.
+- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/passive_active/030_Agony_(Infernal).lua`, `.claude/classes/infernal.md`, `kb/raw/abadmin/oppression_agony_2844.txt`
+- **Action:** Done: the row of the sanguine mist cures one random affliction of the Infernal in the tracker, at most once in 12 s. It came after each of the 7 drains in our logs that were free to cure. The bleed row is not counted. infernal.md is written again from record 2844. Open: does paralysis or voyria block it.
 
 <a id="jester-liberate-silence"></a>
 ### Against a Jester our automatic party calls count toward the LIBERATE instant kill
@@ -1126,8 +902,28 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#48, rejected) that one of the Magi's few chances is a victim who "eats kelp instead of bloodroot when deeply kelp-stacked and slick", and that "experienced fighters know not to do" this. Bloodroot and kelp share the eating balance. The developer says of the lock that this protects (dev, #182, closed): "The focuslock is very good now".
 - **What our side shows:** AntiMagi sends 'curing prioaff asthma' whenever asthma is up and paralysis is not, with no slickness test and no count of the kelp stack. The generic brSlick swap raises slickness to 1 in the same state, so the two orders fight each other. Its first branch also sends FOCUS while fulminated and slick, and a successful focus then paralyses us (AFFLICTION SHOW fulminated).
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:847`, `kb/raw/live/affliction_show/fulminated.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:884`, `kb/raw/live/affliction_show/fulminated.txt`
 - **Action:** Done: bloodroot first while slick with two or more kelp afflictions. FOCUS under fulminated goes out only when we are paralysed already.
+
+<a id="magi-meteorite-delay"></a>
+### Meteorite lands 4 s or more later and needs a shield then; we cast it every round
+
+`magi-meteorite-delay` · Magi · offense · value high · verdict conflict · basis both · reports [96](../raw/classleads/reports/96.txt) · done in v4.7.563
+
+- **Claim:** dev (#96, live): "Meteors, my secret weakness. Solution 1", a timed meteor that "lands and, if a shield is present, breaks it and does an extra effect". The game record 3273 agrees: a delay of 4 to 10, and "If no shield is present when the meteorite resolves then the spell will fail". Flaming gives "a level of the ablaze affliction", frozen "a level of freeze", pure "a random broken limb".
+- **What our side shows:** P2 casts a meteorite on every round while the target reads shielded, with no memory of one in flight, so the second one can fall on a broken shield. The variant is picked 'to build missing resonance', which the record does not state. Trigger 024 records full frozen for the frozen meteorite (the record says one level), and no limb for the pure one. magi.md still says that METEORITE is not in kb/. OURS (the two group fights of 2026-12-02): three of five meteorites went at a shield that an ally had broken. v4.7.559 now takes such a shield off the target, but P2 still has no memory of a meteorite in flight.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:423`, `src_new/triggers/levi_ataxia/for_levi/leviticus/general/024_Meteorite.lua`, `.claude/classes/magi.md`, `kb/raw/logs/ours/2026-12-01_091132_Aegoth.log`
+- **Action:** Done: a meteorite lands 3.4 to 4.0 s after the cast (6 of our answers), so when a kill waits behind the shield the round is ERODE, which breaks it at once, and DESTROY is no longer cast at a shield. The variant follows the route, a frozen one counts as one level of freeze, a pure one records no limb, and an answer goes to the target the cast was for. Open: the cost of ERODE in PvP.
+
+<a id="magi-shield-inside-the-opener"></a>
+### One shield touch before the mudslide ruins a Magi's window; we never time one
+
+`magi-shield-inside-the-opener` · Magi · defence · value high · verdict gap · basis player · reports [35](../raw/classleads/reports/35.txt), [96](../raw/classleads/reports/96.txt) · done in v4.7.563
+
+- **Claim:** A player says (#35, rejected): "outside of the 9 second roll, any TOUCH SHIELD completely disables Magi". A player says (#96, live): "touching shield trades 2-4 seconds for 6+ seconds of ramp-up time on the magi's behalf". The developer answered #96 with the METEORITE spell (dev, live: "Meteors, my secret weakness. Solution 1") and #35 with "No plans for fundamental changes to resonance, but I think we can address problems nevertheless".
+- **What our side shows:** AntiMagi only moves cures. Nothing in it shields against a Magi's opener. The game's records say that a shield blocks mudslide, dehydrate, glaciate and the emanations. Resonance fades with time, and a meteorite needs 4 to 10 s to land (record 3273), so a shield still buys time.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:377`, `.claude/classes/magi.md`, `kb/raw/logs/ours/2026-12-02_104923_Harkon.log`
+- **Action:** Done: scalded, nausea, weariness, and fulminated or asthma, without slickness or paralysis = the mudslide is next. In a duel with both balances ready one shield goes up, at most once in 20 s, and a due lock breaker goes first. With a balance down the shield goes up when it is back. In a group only the box. Open: a duel log against a Magi.
 
 <a id="monk-kai-surge-costs-31"></a>
 ### KAI SURGE costs 31 kai, but our code asks for 45 and holds the surge back
@@ -1149,6 +945,26 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:185`, `kb/raw/abadmin/shikudo_dispatch_2513.txt`, `docs/kill-paths.md`
 - **Action:** Done: prone with a damaged head and a crushed throat = the tree at once, the throat first on the salve, a red box. Not built: to keep the tree back for this moment, and dragonheal as a second way out.
 
+<a id="tekura-jab-must-name-arms"></a>
+### Our Tekura jab filler does not say ARMS, so it is not sure to open the parry
+
+`tekura-jab-must-name-arms` · Monk · offense · value high · verdict conflict · basis both · reports [89](../raw/classleads/reports/89.txt), [347](../raw/classleads/reports/347.txt), [391](../raw/classleads/reports/391.txt) · done in v4.7.563
+
+- **Claim:** dev (#89, rejected): "Jab arms was put in to solve the singular case of a mounted opponent, its meant to be inferior to swk in other cases". A player says (#89) that it "only gives you enough time to punch once through parry". A player says (#391, waiting) that against a mounted, static leg parry this one punch each combo is how you prep the leg. The game's record: JBP <target> <HEAD|ARMS>; "When targeting the arms, it will disable the target's ability to parry for a very short time." The head jab restores hearing.
+- **What our side shows:** TK6 puts a bare "jbp" first and the real punch second, and its comment says that this disables the parry. The combo help permits a limb to be left out, so the command is legal, but then we do not choose arms. Run of the real builder (rider, parries left leg, 40 kai): "combo Agathon snk left jbp hfp left"; the kick goes into the parry too. The older tekura/001 has the same bare jbp. Only the custom combo alias sends "jbp arms".
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:702`, `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/001_Tekura_Offense.lua`, `.claude/classes/monk.md`, `kb/raw/abadmin/tekura_jab_842.txt`
+- **Action:** Done: both offences send `jbp arms`. When a rider parries the last unprepped limb and no dismount is paid for, the round is one jab and one punch on that limb, with the kick on a limb that it does not break. Open: no log shows if the punch passes the parry.
+
+<a id="tekura-wrench-prone-needs-both-arms"></a>
+### WRT TORSO prones only with both arms broken; TK6 has no branch for one cured arm
+
+`tekura-wrench-prone-needs-both-arms` · Monk · offense · value high · verdict gap · basis both · reports [83](../raw/classleads/reports/83.txt) · done in v4.7.563
+
+- **Claim:** dev (#83, live): "Solution 2", which is "If you use WRT TORSO on someone with 2 damaged arms, have it also prone them". The game's record of WRT has it: torso gives bruised ribs and "delivers prone if both of the target's arms are also broken"; "Either arm: you shall yank the target off balance and throw them to the ground." So WRT on one broken arm is enough for a prone.
+- **What our side shows:** The break order of TK6 fits this rule: arms and torso first, then wrt torso and both legs. But BREAK_LOWER needs BOTH arms broken. When one arm is cured before the second combo, the phase falls back to PREP. Run of the real code (left arm 70, right arm and torso 104, the rest 90): phase PREP, "combo Agathon mnk left jbp jbp". The kill attempt stops with the torso and an arm still broken. No document of ours states the two-arm condition.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:490`, `.claude/classes/monk.md`, `kb/raw/abadmin/tekura_wrench_861.txt`
+- **Action:** Done: with the torso and one arm broken, both legs prepped and the Horse stance up, the leg break goes on with a wrench of the arm that is still broken. Open: does a level 1 break (KAI CRIPPLE) count as a broken arm.
+
 <a id="occultist-dossier-wrong-kill"></a>
 ### The Occultist page teaches a Priest's kill; the real ones are Unravel and the Destroyer
 
@@ -1166,7 +982,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#374, waiting): "the momentum enlighten route relies on sticking whisperingmadness on the target to be effective, but lacks a way to to punish or fork when a target prioritizes curing it. This makes the momentum route too easily countered with a single priority swap." The records agree on the parts: ENLIGHTEN needs six of 14 insanities, "This number drops to five if they are suffering from the curse of whispering madness" (ABADMIN 980); the affliction raises the cost of focus by 60% and the cure is an eaten lobelia (AFFLICTION SHOW).
 - **What our side shows:** Our table and AntiOccultist both call whispering madness a SMOKE cure, and AntiOccultist says that it comes from the bubonis. The game says lobelia, and the bubonis gives asthma and slickness. Because of the wrong cure, AntiOccultist puts it first only with no asthma and no paralysis, as its fifth rule. Nothing counts the insanities on US. Also, line 912 reads tAffs.prone, which is the TARGET's prone, as our own.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1479`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1463`, `kb/raw/abadmin/occultism_enlighten_980.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1550`, `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1534`, `kb/raw/abadmin/occultism_enlighten_980.txt`
 - **Action:** Done: with whispering madness and three or more of the 14 insanities it goes before asthma, and a box comes one insanity before ENLIGHTEN. Not built: to spend the class cure on the insanities by itself.
 
 <a id="priest-absolve-needs-only-low-mana"></a>
@@ -1176,7 +992,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#147, rejected): "absolve should be a mana based instakill". A player says (#252, live) that "the main priest kill is break 2 legs, sap into absolve", and that a victim who cures well ends "on around 52-58% mana" after two saps and a wrath. A player says (#253, live) that a well equipped victim can tank a Priest's damage, and that "you can just stop sipping health at the break or when you're prepped".
 - **What our side shows:** The only Priest mana rule is trigger 768: on the angel's "piercing glance" line it sends `curing priority mana`, but only while we have inquisition, with the comment "Kill condition requires INQ + <50% mana". The game's record ABSOLVE 1039 names one condition: "less than half of his maximum mana". Inquisition only makes SAP and WRATH drain more (records 1030, 2771). The reset is one 20 s timer that does nothing if inquisition is still up at that moment, so the sip can stay on mana.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1333`, `src_new/triggers/levi_ataxia/for_levi/leviticus/768_Priest_Mana_Prio.lua`, `kb/raw/abadmin/spirituality_absolve_1039.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1396`, `src_new/triggers/levi_ataxia/for_levi/leviticus/768_Priest_Mana_Prio.lua`, `kb/raw/abadmin/spirituality_absolve_1039.txt`
 - **Action:** Done: Algedonic.priestMana puts mana first at 65% mana (75%, after a sap, or under inquisition, with health at 60% or more) while a Priest is on us, and gives health back by itself. The numbers are our choice: correct them after the first filed fight with a Priest. Not built: the broken legs as a reason (finding priest-two-leg-sap-absolve-clock).
 
 <a id="priest-two-leg-sap-absolve-clock"></a>
@@ -1186,8 +1002,18 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#252, live): "the speed increase only occurs against a prone target. Tentatively the proposed values in solution 2" (2.5 s base, 2.12 s with a diadem). A player gives the clock in solution 2: 8.2 seconds from the first leg break to the absolve with two saps, or 9.2 when the Priest must leap a wall. A tree or class cure of one leg lets the victim "stand and shield before the absolve", and "tumbling a wall should save you". dev (#266, live), about angel strip: "we'll move this to 2s base for pvp". dev (#233, rejected): "No plans to crank up the priest offense in this manner".
 - **What our side shows:** Algedonic.AntiPriest has no branch for broken legs, prone or mana. It sends `touch shield` at two of guilt, spiritburn and tenderskin, but the Zeal verses go through a shield (kb/CONFLICTS.md #84). Our Priest dossier calls the main kill "ANGEL EXECUTE" at low health. No Spirituality, Devotion or Zeal record in kb/raw/abadmin has that name, and the dossier does not name SAP, WRATH or ABSOLVE.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1394`, `.claude/classes/priest.md`, `kb/raw/abadmin/spirituality_sap_1030.txt`, `kb/raw/abadmin/spirituality_absolve_1039.txt`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1461`, `.claude/classes/priest.md`, `kb/raw/abadmin/spirituality_sap_1030.txt`, `kb/raw/abadmin/spirituality_absolve_1039.txt`
 - **Action:** Done: the kill routes of priest.md are written again from the records, and the shield goes up when we stand again within 10 s after both legs, with the mana at 75% or less. Not built: a tumble over a wall by itself. Open: the sap time that is live now, and a Priest fight (CONFLICTS #84).
+
+<a id="psion-insubstantial-for-reflections"></a>
+### Our Psion loses rounds into reflections; INSUBSTANTIAL and the Varthiis answer them
+
+`psion-insubstantial-for-reflections` · Psion · offense · value high · verdict gap · basis both · reports [77](../raw/classleads/reports/77.txt), [82](../raw/classleads/reports/82.txt) · done in v4.7.563
+
+- **Claim:** A player says (#77, closed): reflections "consume the prep, the weave, the damage and limb damage, and the rider effect for ravagedmind all at once". dev (#77): "I think psion will be fine with reflections post varthiis"; dev (#82, rejected): "particularly post varthiis servitor tackling one of the major sufferers". So reflections stay, and the tools are in the kit. The Varthiis servitor strikes all in the room (record 2731). Prepared INSUBSTANTIAL, "your attacks bypass auras of rebounding and reflections (but do not strip them)" (record 2365).
+- **What our side shows:** selectPrepare returns only laceration, rattle, disruption or vapours. Nothing in the Psion file reads a reflection, and nothing in src_new sends 'servitor act' or 'insubstantial'. Triggers 797 and 798 see the target's reflection lines, but they call only the Shikudo echo. The file header says that all weaves bypass rebounding, while psion.md says that Psions do rebound.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua:164`, `src_new/triggers/levi_ataxia/for_levi/leviticus/797_Strike_Into_Reflection.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/798_Reflection_Blinks_Out.lua`, `.claude/classes/psion.md`, `kb/raw/abadmin/weaving_prepare_2365.txt`
+- **Action:** Done: for 5 s after a row about the reflections of the target (32 of 35 gaps in our logs are shorter than 4.3 s) every weave is prepared insubstantial. `psvar` brings out the Varthiis servitor and `psact` lets it strike; both only when typed, because ACT hits everybody in the room. Open: what one ACT costs, and if it takes a reflection.
 
 <a id="runewarden-isaz-strips-engage"></a>
 ### An ISAZ stop ends our ENGAGE, but our code still believes that we are engaged
@@ -1199,6 +1025,16 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/193_ISAZ.lua`, `kb/raw/logs/2026-10-11_runewarden-snb-vs-shikudo_defender.txt:1683-1695`
 - **Action:** Done: trigger 193 clears the engage flag when the line names our target. When a change post names #99, read it again: some isaz stops may then keep the engage.
 
+<a id="serpent-hypnosis-in-every-mode"></a>
+### Our lock, group and damage modes never use the hypnosis slot that rides on each dstab
+
+`serpent-hypnosis-in-every-mode` · Serpent · offense · value high · verdict gap · basis both · reports [4](../raw/classleads/reports/4.txt), [5](../raw/classleads/reports/5.txt), [13](../raw/classleads/reports/13.txt) · done in v4.7.563
+
+- **Claim:** dev (#5, closed): "Ideally we should be seeing one action comboed per dstab". dev (#4, closed): "serpent can do all its hypno stuff off bal". dev (#13, closed): "I'm fairly happy with where hypnosis is now after the last lot of changes, tentatively." A player says (#13) that "hypnotize is always running".
+- **What our side shows:** getEqAction starts a chain from idle only in the hypnolock and hypnosis modes, and hypnolock changes to lock after one snap, for good. In the lock, group, darkshade, scytherus and bitepayload modes each DSTAB round leaves equilibrium unused (an impulse spends both, a dstab only balance). The snap is what gives hypochondria, so our main mode gives up the passive impatience that the Serpents in the logs got from their snaps.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:2754`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/serpent/008_Hypnosis_Rider.lua`, `.claude/classes/serpent.md`, `kb/raw/logs/ours/2026-11-03_080944_Lauryyn.log:1583-1585`
+- **Action:** Done: in lock and darkshade mode each DSTAB and FLAY round carries one step of a chain with one suggestion, hypochondria, and a new chain starts after the last tick. An impulse goes first. HYPNOTISE goes in front of the attack, SUGGEST, SEAL and SNAP after it. Not on sr and srd (a group target lasts 3.0 s in the median). `srhypno off` stops it. A model fight of the real offence against the measured cure clocks: a true lock by 30 s in 29 of 100 fights without the chain, and 64, 53, 57 or 34 with it for four guesses of what SUGGEST and SNAP cost. Two or three suggestions gave less. Open: one spar, to see the rows and the equilibrium cost of each step.
+
 <a id="serpent-hypochondria-skips-held-steps"></a>
 ### Hypochondria gives the first step you lack every 3.1 s, so a held nausea speeds impatience
 
@@ -1206,7 +1042,7 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** A player says (#3, closed, decision "See classlead 12"): "Hypochondria currently smart afflicts" and "even if you cure the hypochondria - the ginsengs and underlying kelps are still there, so the next rotation of hypochondria is more deadly than the first". The fixed 10 s that #3 asks for was not granted. A player says (#348, waiting) that the hypochondria change also brought "removal of addiction from its list of afflictions".
 - **What our side shows:** The fight logs prove the smart step, and our documents do not know it. Nausea already up: lethargy came first, at +3.08 s (Z5 2533-2641). Nausea cured in the middle: nausea came AGAIN at +6.3 s, lethargy at +9.3 s, impatience at +12.4 s (az 2587-2883). The rule timed.hypochondria holds fixed times (3.12, 6.2, 9.31), the dossier still says '10 s is UNVERIFIED', and the hypoImp swap also counts addiction, which is not in the chain.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:482`, `.claude/classes/serpent.md`, `kb/mechanics/foundations.md`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:499`, `.claude/classes/serpent.md`, `kb/mechanics/foundations.md`
 - **Action:** Done: the rule fits 38 of 38 steps and is in serpent.md and foundations.md, CONFLICTS #22 is resolved, and hypoImp counts nausea and lethargy only. The simulator keeps its fixed times (timed.hypochondria is not usable there anyway).
 
 <a id="serpent-scytherus-bomb-defence"></a>
@@ -1216,8 +1052,18 @@ until a log, an `AB` text or a decision supports it.
 
 - **Claim:** dev (#12, live) accepts the problem: "often you just can't hit the cure reliably through the kelp onslaught", and calls the fork "very punishing (as it should be)". A player says in the same report: "If you eat kelp, you get bombed; if you eat ginseng, you get locked." A player names the bomb in #33: "haemo scyth bomb".
 - **What our side shows:** AntiSerpent has four branches: tree, impatience + shield, hypochondria, fratricide with scytherus. None reads addiction, nausea or haemophilia. Their stored priorities are 9, 8 and 11, so asthma (3 with weariness) and every kelp affliction go first. In log X the haemophilia line came 1.65 s before 1988 damage and the relapse took 1988 more. The eat in between was kelp.
-- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1157`, `.claude/classes/serpent.md`, `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:3172-3194`
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1219`, `.claude/classes/serpent.md`, `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:3172-3194`
 - **Action:** Done: one ginseng while addiction and nausea are up, before paralysis with no lock affliction up, after it with one, never with two. 12 of 12 bites after such a herb had no reaction, 8 of 8 without it had one. The order is from a model of 2000 fights for each rule, not from a fight.
+
+<a id="shaman-enkindle-emergency-set"></a>
+### Shaman has a panic button: SPIRIT ENKINDLE swaps hunting spirits for a stored combat set
+
+`shaman-enkindle-emergency-set` · Shaman · defence · value high · verdict gap · basis both · reports [134](../raw/classleads/reports/134.txt) · done in v4.7.563
+
+- **Claim:** dev (#134, live): "Solution 2 is interesting". The player asked for a swap when a hunting Shaman is attacked, after which "*all* bindings/attunements/tethers are cleared". The game's record ENKINDLE 3281 shows what went in: slackened bonds keep their attunement, up to five slackened beside five active. ENKINDLE (3.60 s of equilibrium, 500 mana, 200 willpower) cuts the active bonds and makes the slackened ones active. "After five minutes all bonds will be broken and you will be unable to commune for a further five minutes."
+- **What our side shows:** No match for "enkindle" or "slacken" in src_new (Lua and yaml), .claude or docs; only the generated page kb/classes/shaman.md names it. The combat offense wants marak, teraile, aspar, syvis and maligus and prints a warning when they are not bound. The spirit profiles know only one active set, and a change of set needs a commune.
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/shaman_system/003_Binding_functions.lua:384`, `.claude/classes/shaman.md`, `kb/raw/abadmin/spiritlore_enkindle_3281.txt`
+- **Action:** Done, nothing automatic: `sp slacken <combat> <hunt>` stores the combat set in one communion and binds the hunting set, `sp enkindle` swaps, and a box names the command when a player attacks. After five minutes all bonds break. Open: the rows and the cost of SLACKEN and ENKINDLE, and how SPIRIT BINDINGS lists a slackened bond.
 
 <a id="unnamable-horror-not-flat"></a>
 ### Our table says horror does not get worse per stack, but each stack feeds the kill
@@ -1249,6 +1095,36 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/defence/001_Pre_Apply.lua:65`, `src_new/scripts/levi_ataxia/levi/levi_scripts/defence/001_Pre_Apply.lua:90`, `.claude/projects/defense/README.md`, `kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:470-573`
 - **Action:** Done: ataxia_preRestore reads the live limb counter and puts one restoration on when both legs are one hit from a break, once in 8 s. The log OwkA-G99 proves that a restoration chooses its limb when it resolves. Not built: the four-limb case (two legs cover it) and the tumble. Open: the answer of the game to `curing queue insert`, which no log has.
 
+<a id="general-salve-bluff-fools-our-tracker"></a>
+### An off-balance salve line is a free bluff, and our target tracker believes it
+
+`general-salve-bluff-fools-our-tracker` · all classes · tracking · value high · verdict conflict · basis both · reports [167](../raw/classleads/reports/167.txt) · done in v4.7.563
+
+- **Claim:** A player says (#167, rejected): "It is entirely possible to apply a salve, then 3.9 seconds later apply twelve different salves to varying limbs such that the 7th or 8th salve was the real out of the 12." dev (#167, rejected): "I don't fundamentally disagree that its perhaps too easy to mislead currently, but I'm also very opposed to determinism being introduced here because of the nature of prep executes." So the bluff stays.
+- **What our side shows:** A filed log shows the defender's side. Nikita rubs her head at line 1668, and again at 1690 and 1710 (each with "The salve dissolves and quickly disappears after you apply it."). The balance returns 3.99 s after the FIRST one (1737), so the extra applications cost no salve balance. Our code takes each third-person line as a cure. onSalveCureV3 has no salve-clock check, so a bluff on the body removes anorexia. A second legs line inside 2 s makes target_appliedTo print "Looks like the last apply was mending", cancel the restoration timer and erase a broken leg. The "on salve balance" check in 008 cannot help, because trigger 396 runs after 391, 392 and 395.
+- **Code:** `src_new/scripts/levi_ataxia/levi/ataxia/limb_management/007_Target_Applied_Somewhere.lua:81`, `src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/007_Branching_State_Tracker.lua:196`, `.claude/projects/affliction-tracking-v3/README.md`, `kb/afflictions/cure-channels.md`
+- **Action:** Done: a salve row inside a restoration that we believe is running (3.7 s, x1.5 on a scalded target) is a probable bluff. 90% of each branch keeps its afflictions, and the limbs and the restoration timer stay. A first row that was a mending ends the timers that it started. In the logs, 16 of 16 such rows were bluffs. Open: a live row of a bluff by a target of ours.
+
+<a id="firelord-brand-levels-and-empty-handler"></a>
+### The Fire Lord's brand now shows its level; our decoder, handler and dossier ignore it
+
+`firelord-brand-levels-and-empty-handler` · Fire Lord · curing · value medium · verdict conflict · basis both · reports [183](../raw/classleads/reports/183.txt), [235](../raw/classleads/reports/235.txt), [238](../raw/classleads/reports/238.txt) · done in v4.7.563
+
+- **Claim:** dev (#183, live): "Solution 1", which is "Display the level of kkractlebrand through gmcp like other stackable afflictions, and allow serverside curing to sip for kkractlebrand and latched". A player says (#235, live; dev: "Looked into this, generally seems fine") that fire resistance plus "trivial sensitivity prio can easily negate firelord's ability to kill".
+- **What our side shows:** STACK_AFFS has no kkractlebrand. If it arrives as 'kkractlebrand2', as burning does, it is stored under that name and affed("kkractlebrand") is false. AntiFirelord is an empty TODO. firelord.md names skills and attacks that no game record of the class has (Subjugation, FIREBALL, INFERNO) and never mentions the brand. Our priorities for brand (5) and latched (2) could not make the server sip above the health threshold before this change.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:400`, `src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua:129`, `.claude/classes/firelord.md`, `kb/raw/abadmin/ignition_brand_2564.txt`
+- **Action:** Done: the brand is a stacking affliction, the prompt shows BRAND(n), and AntiFirelord has a box at two flares, a red one at three, and cures sensitivity first while no lock grows. The part "Fighting Against" of firelord.md has the records; the rest of it and airlord.md still name attacks that no record has. Open: one GMCP row of a flared brand.
+
+<a id="general-2h-distract-stops-channels"></a>
+### BATTLEFURY DISTRACT stops channelled kills, and our two-handed code never sends it
+
+`general-2h-distract-stops-channels` · Infernal, Paladin, Runewarden, Unnamable · defence · value medium · verdict gap · basis both · reports [100](../raw/classleads/reports/100.txt) · done in v4.7.563
+
+- **Claim:** A player says (#100) that DISTRACT makes two-handed knights "effectively immune" to channelled instant kills while battlefury balance is up. Dev (#100, live): "This is actually likely just an oversight" and "We'll look at making distract not interrupt the unstoppable ones". So it stays an answer to the ordinary channels. Which ones it no longer stops is not published.
+- **What our side shows:** "battlefury distract" has no match in src_new. rw2h spends battlefury balance on FOCUS. The triggers for a behead, a reave or a devour on us only warn.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/003_Kill_Alarms.lua:425`, `src_new/triggers/levi_ataxia/for_levi/leviticus/659_Behead_two.lua`, `src_new/triggers/levi_ataxia/for_levi/leviticus/692_Reave_started.lua`, `kb/raw/abadmin/weaponmastery_distract_2071.txt`
+- **Action:** Done: as a Two Handed knight we send `battlefury distract` at once when somebody starts to behead or reave us (2.00 s of battlefury balance, record 2071). Not for a devour. Open: no log has a reave, or the answer of the game to DISTRACT.
+
 <a id="infernal-2h-missing-separator"></a>
 ### Two Infernal two-handed rounds join two commands with no separator
 
@@ -1259,6 +1135,76 @@ until a log, an `AB` text or a decision supports it.
 - **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/025_Infernal_Two_Hand.lua:160`
 - **Action:** Done at six sites, not two, with a test that reads each built round.
 
+<a id="magi-detune"></a>
+### DETUNE makes another Magi's vibrations hit him too; our dossier and tools lack it
+
+`magi-detune` · Magi · offense · value medium · verdict gap · basis both · reports [92](../raw/classleads/reports/92.txt), [355](../raw/classleads/reports/355.txt) · done in v4.7.563
+
+- **Claim:** #92 is live, with an open decision: "we can probably work out something to make the magi vs magi situation less clunky". The game now has DETUNE <target> (record 3282): all his vibrations in the room "hit the owner as well as their enemies". A player says (#355, waiting) that it "absolutely ruins the entire vibe stack" of the victim, and that VIBES FOCUS brings the detuned set along.
+- **What our side shows:** There is no match for 'detune' in .claude/classes or src_new. 'evibe' skips a wanted vibration that is already in the room, with no test for who owns it or for detuned ones.
+- **Code:** `.claude/classes/magi.md`, `kb/raw/abadmin/crystalism_detune_3282.txt`
+- **Action:** Done as a document: the Crystalism section of magi.md says what DETUNE does (record 3282), when to use it and what to do when we are detuned. No code: nobody in our logs used it, so there is no row to read. Open: the rows on both sides.
+
+<a id="magi-pebble-raises-earth"></a>
+### PEBBLE breaks a limb and should raise earth, the step our water route says it lacks
+
+`magi-pebble-raises-earth` · Magi · offense · value medium · verdict gap · basis both · reports [208](../raw/classleads/reports/208.txt) · done in v4.7.563
+
+- **Claim:** dev (#208, live): "Fine with a limb break spell, but I'm not strictly sold on the no resonance raise if it fails". The request behind it: "Magi struggles with applying salve pressure, especially early on", and a spell that is "earth-only". The game record says that on a target with every limb broken "your resonance will not grow", so a normal hit does seem to grow it.
+- **What our side shows:** The route needs earth 1 before the mudslide, because earth 1 to 2 brings the paralysis. At any other earth it only prints a note, and its comment says that it 'invents no earth-raising step'. Nothing in src_new sends 'cast pebble'.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:1075`, `.claude/classes/magi.md`, `kb/CONFLICTS.md`
+- **Action:** Done with BOMBARD in place of PEBBLE: at earth 0 the water route casts it before the mudslide (earth 1, air up one, a broken limb), and it needs no lesson. PEBBLE is not learned, and no log has its limb or its row (CONFLICTS #40).
+
+<a id="tekura-limb-numbers-partly-normalised"></a>
+### Tekura limb damage is only partly normalised, so one learned number per kick is not safe
+
+`tekura-limb-numbers-partly-normalised` · Monk · tracking · value medium · verdict gap · basis both · reports [85](../raw/classleads/reports/85.txt) · done in v4.7.563
+
+- **Claim:** dev (#85, live): "Partially approved. We will normalise some of them but not all". The problem text of the player: "Tekura punches and kicks don't do standardized limb damage." Which attacks were normalised is not stated.
+- **What our side shows:** TK6 keeps one kickDamage and one punchDamage (25 and 14 at the start) and overwrites them with the last hit of any kind. The prep line, the break guard and the simulated damage of every limb use that one number. If a head kick and a leg kick differ, the guard reads the wrong value, and a limb breaks too early or stays one hit short. The event that teaches the number already names the limb.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/tekura/002_Tekura_6Limb_Offense.lua:262`, `.claude/classes/monk.md`
+- **Action:** Done: the offence learns the damage of a kick and of a punch for each limb of the present target, and a limb not hit yet uses the last hit. Open: one combo of each kick and punch on one partner.
+
+<a id="priest-hellsight-is-the-slickness-gate"></a>
+### Hellsight on us now lets a Priest give slickness on command, and we cure it late
+
+`priest-hellsight-is-the-slickness-gate` · Priest · curing · value medium · verdict gap · basis both · reports [53](../raw/classleads/reports/53.txt) · done in v4.7.563
+
+- **Claim:** dev (#53, live): "I'm fine with a themed slickness apply (standalone)". The change post: "ANGEL PANIC now gives slickness instead of fear if the target suffers from HELLSIGHT." A player says that the Priest gives one kelp affliction every 2 seconds at most, so "If someone is dedicated to eating kelp they WILL cure asthma faster than you can afflict kelps, so hellsight will eventually go away".
+- **What our side shows:** Hellsight sits at priority 12, and AntiPriest looks at neither hellsight nor asthma. Our Priest page says that the panic needs "a hellsight source (an Apostate ally)". That is wrong: the Priest gives hellsight himself with RECITE REVELATIONS (record 2778, 1.60 s of prayer balance, goes through a shield).
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1514`, `.claude/classes/priest.md`
+- **Action:** Done: hellsight with asthma = the kelp first, before guilt, not over paralysis and not while a lock grows. Hellsight alone needs no slot: the server smokes it. priest.md is corrected (the Priest gives it himself, record 2778). Open: a Priest fight.
+
+<a id="sentinel-wrench-scales-with-bleeding"></a>
+### Wrench grows with our bleeding, and we ignore haemophilia while we are down
+
+`sentinel-wrench-scales-with-bleeding` · Sentinel · defence · value medium · verdict gap · basis dev · reports [187](../raw/classleads/reports/187.txt) · done in v4.7.563
+
+- **Claim:** dev (#187, rejected, so the skill stays): "Wrench damage scales to bleed, so you want to aggressively clot down. If at zero bleed it is considerably inferior to most other analogues." A player says that impale and then wrench does extreme damage in groups, where prone and paralysis are common.
+- **What our side shows:** OURS (kb/raw/logs/ours/2026-12-02_105932_Aegoth.log, 11:04:31.71 to 33.95): a WRENCH killed us for 3,650 unblockable with little bleeding. The game had clotted 103 at 32.35, and haemophilia was not up. So a low bleed did not save us, and the first answer is the paralysis cure before the impale, which v4.7.559 gives. Bleeding is the second one. AntiSentinel raises haemophilia only in an elseif at 150 bleeding, after a branch that takes every case where we are prone, so it cannot run when we are prone and bleed. Haemophilia stops clotting, and LACERATE gives it. The game's record of WRENCH does not mention bleeding.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:1124`, `.claude/classes/sentinel.md`
+- **Action:** Done: the test for haemophilia stood behind the one for prone and never ran. Now it runs when we are prone or impaled, at 150 bleeding and after paralysis, and a box names the bleeding and our health. Open: compare the next wrench with that number.
+
+<a id="serpent-snap-announces-hypochondria"></a>
+### A Serpent's SNAP announces hypochondria 3 to 10 s before it lands
+
+`serpent-snap-announces-hypochondria` · Serpent · defence · value medium · verdict gap · basis both · reports [8](../raw/classleads/reports/8.txt), [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt) · done in v4.7.563
+
+- **Claim:** dev (#12, live): hypochondria was "always meant to be a situation where you were forced to cure it fast to avoid the doomsday scenario". A player says (#26, closed): "Currently you can suggest both it and hypersomnia in a single hypnosis chain". A player names (#8, closed) the upkeep: "hypochondria with hypersomnia, resnap and deep kelp stack".
+- **What our side shows:** In three logs the snap line was followed by hypochondria at a steady delay: Thato 6.0-7.0 s (7 of 7), Archaeon 9.0-10.1 s (4 of 4, after hypersomnia at 6.0 s), Seurimas 2.9, 3.1, 6.0 and 6.2 s (4 of 5; at the fifth it was already up). We read the snap line, but trigger 721 tests only the removed impSnap swap, so it does nothing.
+- **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/721_Got_snapped.lua`, `.claude/classes/serpent.md`
+- **Action:** Done: the old trigger body asked for a swap that no longer exists. It now says that suggestions come in about 3, 6.5 and 10 s (18 SNAPs of four Serpents; hypochondria was in 17 of 18). No stored priority is raised: the server cures hypochondria at 5 and AntiSerpent does the rest.
+
+<a id="serpent-snap-costs-equilibrium"></a>
+### SNAP costs equilibrium, and our round after a snap does not check equilibrium
+
+`serpent-snap-costs-equilibrium` · Serpent · offense · value medium · verdict gap · basis both · reports [5](../raw/classleads/reports/5.txt), [28](../raw/classleads/reports/28.txt), [226](../raw/classleads/reports/226.txt) · done in v4.7.563
+
+- **Claim:** The problem text of #28 (rejected) names the change: "Snap as it currently exists with an eq cost". dev: "I'm (mostly) happy with how the snap change has panned out". #226 (maybe, about pickpocket) also says "Now that snap takes eq", and the dev is "not opposed to the problem statement". dev (#5, closed): "divorcing the seal and snap from the same dstab is the plan". So the cost stays in fights.
+- **What our side shows:** The offense already sends at most one equilibrium step in a round, which fits. But the dossier gives SNAP no cost, and the offense tests only gmcp bal before a round: no line of the file reads Vitals.eq. If SNAP takes longer than our dstab balance, the impulse in the next round goes out with equilibrium down and is refused or held. A shrug (1.36 s, ours) before a round has the same effect. No SNAP from our seat is in a log, so the figure is unknown.
+- **Code:** `src_new/scripts/levi_ataxia/levi/levi_scripts/serpent/002_Serpent_Offense.lua:415`, `.claude/classes/serpent.md`, `kb/mechanics/balance-and-queueing.md`, `kb/raw/logs/ours/2026-11-11_102108_Mizik.log:7537-7541`
+- **Action:** Done by the order of the round: SNAP, SUGGEST and SEAL go after the attack, so the attack does not wait for their equilibrium. A plain DSTAB while equilibrium is down is no way out: the game holds it for equilibrium too (our log). Open: the cost of SNAP, which no log has; the first spar with the chain gives it.
+
 <a id="general-epitomise-lasts-nine-seconds"></a>
 ### EPITOMISE lasts nine seconds, but our alert says to attack again after six
 
@@ -1268,3 +1214,35 @@ until a log, an `AB` text or a decision supports it.
 - **What our side shows:** Was true at v4.7.558: trigger 703 said 6 seconds, matched no end line, and EPITOMISE was only the manual alias `ep`. v4.7.559 gave it the true 9 s and the game's end line, and EPITOMISE now goes out by itself for every class with two attackers in 3 s and 80% health or less (misc_scripts/036_Group_Danger.lua).
 - **Code:** `src_new/triggers/levi_ataxia/for_levi/leviticus/703_Epitome.lua`, `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/036_Group_Danger.lua`, `src_new/aliases/levi_ataxia/for_levi/levi_062424/197_EPITOMISE.lua`, `kb/raw/abadmin/avoidance_epitomise_3261.txt`, `kb/defences/epitomise.md`
 - **Action:** Done, except one open question that kb/defences/epitomise.md holds: whether our weapon offences must hold an execute (impale, disembowel, vivisect) while the target's EPITOMISE is up. Only the box says so today.
+
+<a id="general-who-direction-shares-the-squint-cooldown"></a>
+### The scan of all exits with WHO <direction> no longer works in a fight
+
+`general-who-direction-shares-the-squint-cooldown` · all classes · tracking · value low · verdict conflict · basis dev · reports [310](../raw/classleads/reports/310.txt) · done in v4.7.563
+
+- **Claim:** dev (#310, live): "Solution 3". Solution 3: "Put who <dir> and squint on the same cooldown and only allow them to work in the same direction when on cooldown. And also fix it not respecting fog/walls."
+- **What our side shows:** The CHASE alias (`ch`) sends WHO in twelve directions at once. It is switched off, but its triggers are active, and PEOPLE CAPTURE always sends `north`, whatever direction the WHO header named.
+- **Code:** `kb/raw/classleads/reports/310.txt`
+- **Action:** Done: the CHASE alias and its two triggers are deleted. They asked every direction, and the answers share one cooldown.
+
+## Dropped
+
+<a id="serpent-bury-hypochondria-in-lobelia"></a>
+### Hypochondria is a lobelia cure: our impulses should stack lobelia afflictions on it
+
+`serpent-bury-hypochondria-in-lobelia` · Serpent · offense · value medium · verdict gap · basis both · reports [12](../raw/classleads/reports/12.txt), [26](../raw/classleads/reports/26.txt)
+
+- **Claim:** dev (#12, live): "A 50/50 here worst case is appropriate, so I agree this should move onto lobelia." The 50/50 is fratricide against hypochondria on one herb. INFERRED: each more lobelia affliction lowers the chance that one eat hits either of them.
+- **What our side shows:** Our cure table has the lobelia cure right (AFFLICTION SHOW, curingTable). The offense does not use it: IMPULSE_PRIORITY starts with confusion and stupidity in every state. It has masochism, recklessness, vertigo and loneliness (all lobelia) but no rule that prefers them while hypochondria or fratricide is up. The V3 tracker weights the lobelia group by list position, not evenly.
+- **Code:** `.claude/classes/serpent.md`
+- **Action:** Examined 2026-12-02, not built: the model fight gave no gain in five variants (a true lock by 30 s in 68 of 100 fights as it is, 65 to 67 with more lobelia first).
+
+<a id="serpent-one-second-seal"></a>
+### On a deadened target the seal can be 1 s with 3 s ticks, and our chain always uses 3 s
+
+`serpent-one-second-seal` · Serpent · offense · value medium · verdict gap · basis player · reports [10](../raw/classleads/reports/10.txt), [13](../raw/classleads/reports/13.txt)
+
+- **Claim:** A player gives (#13, closed) the minimum seal: "ie with deadening 1, but without 3". A player says (#10, closed) that use of deadening "encourages 1s seal and stronger focuslock". The decision to #13 leaves hypnosis as it is. The game's SEAL record agrees: "The delay can be set as low as one second", and the suggestions then trigger every three seconds.
+- **What our side shows:** SEAL_DELAY is the constant 3. The comment says that the tracker cannot promise deadening when the seal lands. Deadening is one of the 15 impulse suggestions, and fratricide relapses it soon after, so we can put it there ourselves just before the seal. The manual seal alias already sends 1.
+- **Code:** `.claude/classes/serpent.md`
+- **Action:** Examined 2026-12-02, not built: the chain of v4.7.563 has one suggestion, so there is no last suggestion to give to deadening, and an impulse that gives deadening costs more than the two seconds.

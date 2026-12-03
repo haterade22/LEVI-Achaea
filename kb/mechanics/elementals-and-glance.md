@@ -83,6 +83,10 @@ You can see no further.
 - The first room's prose is the same as the GLANCE of that direction (sample below), minus the exits.
 - **Confidence:** CONFIRMED (live). **Code:** not used.
 
+- **`WHO <direction>` shares SQUINT's cooldown** (classlead [310](../raw/classleads/reports/310.txt), developer, live): while
+  it runs both work in the SAME direction only, and walls and fog stop them. So a scan of all exits no longer works in
+  a fight. Our old CHASE alias did that scan; it and its two triggers are gone since 2026-12-02.
+
 ### GLANCE prose also names room hazards (live, user, 2026-10-21)
 ```
 Glancing to the southeast, you see:

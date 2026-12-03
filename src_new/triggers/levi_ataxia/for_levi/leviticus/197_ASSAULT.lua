@@ -46,34 +46,26 @@ if isTargeted(tar) then
   if not lb[tar].hits then lb[tar].hits = {} end
   lb[tar].hits[limb] = lb[tar].hits[limb] or 0
 
-  -- Assault raises damage level (+100%)
-  lb[tar].hits[limb] = lb[tar].hits[limb] + 100
-
-  -- Track damage/mangle affs based on new damage level
-  local limbNoSpace = limb:gsub(" ", "")
-  if lb[tar].hits[limb] >= 200 then
-    if limb == "head" then
+  -- AB ASSAULT (kb/raw/abadmin/weaponmastery_assault_2102.txt): the head goes up one full damage
+  -- level. The torso does not: it takes cracked ribs, 2 with no trauma, 3 with mild, 4 with serious.
+  if limb == "head" then
+    lb[tar].hits[limb] = lb[tar].hits[limb] + 100
+    if lb[tar].hits[limb] >= 200 then
       tarAffed("concussion")
-    elseif limb == "torso" then
-      tarAffed("serioustrauma")
-    else
-      tarAffed("mangled" .. limbNoSpace)
-    end
-  elseif lb[tar].hits[limb] >= 100 then
-    if limb == "head" then
+    elseif lb[tar].hits[limb] >= 100 then
       tarAffed("damagedhead")
-    elseif limb == "torso" then
-      tarAffed("mildtrauma")
-    else
-      tarAffed("damaged" .. limbNoSpace)
     end
-  end
-
-  -- Torso assault: adds cracked ribs
-  if limb == "torso" then
+  elseif limb == "torso" then
+    local hits = lb[tar].hits[limb]
+    local ribs = 2
+    if hits >= 200 or haveAff("serioustrauma") then
+      ribs = 4
+    elseif hits >= 100 or haveAff("mildtrauma") then
+      ribs = 3
+    end
     if not ataxiaTemp.fractures then
       ataxiaTemp.fractures = { skullfractures = 0, wristfractures = 0, torntendons = 0, crackedribs = 0 }
     end
-    ataxiaTemp.fractures.crackedribs = (ataxiaTemp.fractures.crackedribs or 0) + 3
+    ataxiaTemp.fractures.crackedribs = (ataxiaTemp.fractures.crackedribs or 0) + ribs
   end
 end

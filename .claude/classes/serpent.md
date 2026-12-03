@@ -43,6 +43,7 @@ text dates a change, not a line number. Nothing from the 2026-11-08 review has r
 ```yaml
 # The everyday keys are class-shared aliases. On a Serpent each sets a mode, then attacks once.
 shared_aliases:
+  # Since v4.7.563 zz and vv also carry a hypnosis chain (section "The chain that rides"); `srhypno off` stops it
   zz:  "serp_setmode_lock(); serp_ekanelia_offense()       # 152_First_Attack_(All_Classes).lua:49-51"
   xx:  "serp_setmode_hypnolock() only; it sends no attack  # 155_Second_Attack_(All_Classes).lua:44-46"
   vv:  "serp_setmode_darkshade(); serp_ekanelia_offense()  # 153_Fourth_Attack_(All_Classes).lua:19-21"
@@ -108,7 +109,8 @@ adder_pet:  "order adder kill <target>, ONLY when our death adder is here (v4.7.
 # (configs/034_Serpent_Attack_First.lua; ataxia.settings.serpentattackfirst, default off) picks one.
 round_order:
   off: "the default: purge, the adder order, combatQueue's commands (g body, g gold, stand), then the offense's wield and attack (:2683-2689; the sigils lead a first round that has no bow opener). The order before the spar, with the adder fix"
-  on: "the attack goes FIRST. Only these go before it: a raw `stand` when we are prone, in front of the queue command (a freestand entry cannot run while prone, HELP 4.6.1); the wield, only when GMCP shows the weapon is not in hand (wieldNeeded :2451-2475); and an equilibrium step the offense puts before the attack (suggest, seal, hypnotise), which must go on balance. Purge, the adder order, the sigils and combatQueue's commands come after it (:2671-2682). A snap, which the offense puts after the attack, stays after it"
+  eq_down: "with equilibrium down (our SHRUG, or a SEAL) both settings give the default order without g body, g gold, the adder order and a stand that is not needed: the game holds about five refused commands and drops the rest, the DSTAB too (v4.7.563; kb/mechanics/balance-and-queueing.md, 'A round that goes out with equilibrium down')"
+  on: "the attack goes FIRST. Only these go before it: a raw `stand` when we are prone, in front of the queue command (a freestand entry cannot run while prone, HELP 4.6.1); the wield, only when GMCP shows the weapon is not in hand (wieldNeeded :2451-2475); and HYPNOTISE, which the offense puts before the attack (it holds nothing). Purge, the adder order, the sigils and combatQueue's commands come after it (:2671-2682). A suggest, a seal or a snap, which the offense puts after the attack, stays after it"
   why_on: "in the spar the game answered the second and later commands of a send about 0.09 s after the first, so an attack sent behind six commands landed about 0.12 s later on our clock. Whether it also lands later at the server is open (the A/B question, below). The setting is the probe, so it is off by default"
   weapon_ids: "the user's dirk and whip are artefacts (`Thoth's fang`, `Elentari's Scourge`), so a wielded item's name does not say which weapon it is. The id is learned: after a round that wielded `shield <weapon>`, the one new wielded item that is not the shield is that weapon (learnWeapon :2414-2437), kept in ataxiaTemp.serpentWeaponIds (transient). An unknown hand counts as not in hand: an extra wield costs milliseconds, a wrong weapon the round"
 
@@ -483,7 +485,8 @@ v4.7.419.
 - **How a Serpent gives it.** Hypochondria is a COMPLEX suggestion (`kb/raw/wiki/Hypnosis.wiki:353`),
   so it comes through HYPNOTISE / SUGGEST / SEAL / SNAP, not IMPULSE. The curare reaction also gives
   it (fratricide + nausea + scytherus, and it consumes them), and our offence never picks that reaction.
-- **Our code, offense.** The offense gives hypochondria two ways: it is the first of hypnolock's
+- **Our code, offense.** The offense gives hypochondria three ways: it is the one suggestion of the chain that rides on
+  `zz` and `vv` (since v4.7.563, "the_chain_that_rides" below), the first of hypnolock's
   three complex suggestions (selectHypnoLockSuggestions, :520-530), and the curare reaction's result,
   which the offence no longer picks (since v4.7.489; trigger 016 still records it if it fires). It reads it twice: as a
   PRIORITY 4 "third condition" for the monkshood impulse (impatienceConditionsMet, :777), and as one of the four mentals
@@ -915,8 +918,13 @@ key_insight: |
   Impatience is no suggestion (WIKI), so neither SNAP nor IMPULSE gives it directly; it
   comes from the monkshood reaction. IMPULSE gives TRIVIAL suggestions; the complex ones
   (anorexia, hypochondria, disrupt, ...) need the full HYPNOTISE / SUGGEST / SEAL / SNAP.
-  Since 2026-10-23, SUGGEST and SEAL sent OFF balance take a fixed equilibrium, so a Serpent
-  who puts them after a balance attack is slower; our offense puts them first.
+  Since 2026-10-23, SUGGEST and SEAL sent OFF balance take a fixed equilibrium. Our offense still puts
+  them after the attack (since v4.7.563; before that, in front), because a DSTAB waits for equilibrium:
+  in front, a SEAL adds its whole 2.00 s to the round (kb/mechanics/balance-and-queueing.md, "A Serpent's
+  attack waits for equilibrium"). HYPNOTISE alone goes in front, and it holds nothing: Gavai's HYPNOTISE and
+  DSTAB or FLAY came in one millisecond, in that order, 3 of 3, and the next attack came after the normal
+  1.63 and 1.76 s (kb/raw/logs/ours/2026-11-03_080944_Lauryyn.log:1583-1585,
+  2026-11-03_081009_Froedine.log:1399-1575 and :4590-4622). No log has a SUGGEST or a SEAL from the attacker's seat.
 
 hypnosis_only_afflictions:   # complex suggestions (WIKI, Hypnosis.wiki:252 onward)
   - disrupt: "Knocks the target off equilibrium briefly, or fully disrupts them if confusion is present"
@@ -927,8 +935,46 @@ hypnosis_only_afflictions:   # complex suggestions (WIKI, Hypnosis.wiki:252 onwa
 impulse_delivered_afflictions:   # the trivial suggestions (WIKI, Hypnosis.wiki:86-251)
   - [amnesia, paranoia, loneliness, claustrophobia, stuttering, hallucinations, dementia, deadening, epilepsy, agoraphobia, masochism, recklessness, vertigo, confusion, stupidity]
 
+the_chain_that_rides: |   # v4.7.563, the user's `zz` and `vv`
+  The developers: "serpent can do all its hypno stuff off bal" (classlead #4), "Ideally we should be seeing one action
+  comboed per dstab" (#5). Both closed, so the game is so today.
+  What the enemy Serpents do (MEASURED, the victim's seat, four Serpents, 2026-11-01): 18 SNAPs, 21.2 to
+  61.8 s apart, between attacks that stay 1.5 to 1.9 s apart. Only the round before the SNAP is longer for
+  Thato (2.4 to 3.3 s in 5 of 7), which fits a SEAL sent after the attack (2.00 s, not modified). The SNAP
+  row always follows the attack's rows. The suggestions fire 2.9-3.1, 5.9-7.1 and 9.0-11.0 s after it.
+  Hypochondria was one of them in 17 of 18. The soonest new HYPNOTISE is 10.7 s after a SNAP (Gavai).
+  What ours does: in lock and darkshade mode each DSTAB and FLAY round carries the next step of HYPNOTISE,
+  SUGGEST hypochondria, SEAL 3, SNAP (getEqAction). An impulse that is ready goes first, and the step waits.
+  HYPNOTISE goes in front of the attack, the other three after it (withStep), in `xx` and the hypnosis mode too.
+  While SHRUGGING is ready and a lock on us is near, no step goes. 3 s after our SNAP the tracker records
+  hypochondria (trackTicks), and the next chain starts. No answer from the game for four steps (or 12 s after
+  HYPNOTISE): the chain starts again. Eight HYPNOTISEs with no answer, or a target who is too perceptive: a pause
+  of 12 s. If the game holds the attack behind HYPNOTISE, HYPNOTISE goes after the attack from then on
+  (onAttackHeld). If the game holds a step for our balance ("seal X 3 was added to your balance queue."), the
+  chain goes off in `zz` and `vv` and says so (onStepHeld).
+  Why one word, and why this order: a model fight of the real offence and the real tracker against the measured
+  cure clocks (kb/mechanics/clocks.md; a target with FITNESS; 250 fights for each case). The costs of SUGGEST and
+  SNAP are not known, so each case ran with four guesses. SEAL is 2.00 s, HYPNOTISE holds nothing. True lock by 30 s,
+  of 100 fights:
+    SUGGEST/SNAP cost:          1.7/1.7   2.0/2.0   2.5/2.0   3.0/3.0   (no chain: 29, in darkshade mode 35)
+    lock mode, one word:           64        53        57        34
+    darkshade mode, one word:      72        58        63        40
+    lock mode, two words:          57                  52
+    lock mode, three words:        49                  25
+    one word, steps IN FRONT:      18                   0         2     (darkshade 21, 8, 4)
+  By 60 s: 66 with no chain, 85 to 91 with it. A trance of 5 s gives 52, a wait of 3, 10 or 14 s between a SNAP and the
+  next HYPNOTISE 50 to 53. Against a target whose herbs cure in the best order: 11 with no chain, 27 with it.
+  It is a model: no live fight has used the chain yet. Its first version let a DSTAB go while equilibrium was down and
+  gave 69 with the steps in front; our own log refuted that (kb/mechanics/balance-and-queueing.md, the same section).
+  Why not on `sr` and `srd`: a group target lasts 3.0 s in the median in our 17 Serpent logs (124 spells on
+  one target), and 88% of them less than 15 s. The suggestion fires about 10 s after the first step.
+  Not built: more lobelia impulses while hypochondria is up, to hide it in its herb. The first version of the model
+  gave no gain (five variants, 65 to 68 by 30 s); it was not run again with the corrected order.
+  Read `ekstatus` and `ekhypstatus` in a fight. The first live fight must log the equilibrium cost of
+  HYPNOTISE, SUGGEST and SNAP, which nobody has written down.
+
 notes: |
-  Our code has two chains. The lock chain (hypnolock mode, `ekhl` or `xx`) gives its suggestions one
+  Our code has two chains beside that one. The lock chain (hypnolock mode, `ekhl` or `xx`) gives its suggestions one
   per round, then `seal <target> 3` (SEAL_DELAY, :205), then snaps once sealed. The fratricide
   chain (hypnosis mode) gives its suggestion and snaps when the 4 s timer marks the phase
   ready_snap (SNAP_DELAY, :201; onHypnotised, :289-314). Since 2026-11-08 that timer moves only the
@@ -1067,19 +1113,19 @@ suggest:
   skill: Hypnosis
   effect: "Implant a suggestion (trivial or complex) in a hypnotised victim"
   syntax: "SUGGEST <target> <suggestion>"
-  off_balance: "Since 2026-10-23: used while OFF balance it takes a fixed, unmodifiable equilibrium (figure not given; admin: to slow Serpent's early game, may be reverted). Our offense sends it before dstab, on balance (:2233), so it is unaffected (kb/changes/2026-10-23_classleads.md, kb/CONFLICTS.md #45)"
+  off_balance: "Since 2026-10-23: used while OFF balance it takes a fixed, unmodifiable equilibrium (figure not given; admin: to slow Serpent's early game, may be reverted). Our offense sends it after the attack, so it pays that time, while the balance comes back (withStep, since v4.7.563; why: the_chain_that_rides above; kb/changes/2026-10-23_classleads.md, kb/CONFLICTS.md #45)"
 
 seal:
   skill: Hypnosis
   balance: "2.0 seconds of equilibrium, 200 mana"
-  off_balance: "Since 2026-10-23: used while OFF balance it takes an unmodified equilibrium. Our offense seals before dstab, on balance (:2233)"
+  off_balance: "Since 2026-10-23: used while OFF balance it takes an unmodified equilibrium: the full 2.00 s, not our 1.70 s. Our offense seals after the attack (withStep, since v4.7.563)"
   effect: "Primes the trance: a delay of 3 s or more (1 s if the victim has deadening), after which the suggestions tick every 4 s (3 s with deadening)"
   syntax: "SEAL <target> <delay in seconds>"
   notes: "This page said 'SEAL <target> <suggestion>: lock in a suggestion permanently'. Our hypnolock sends `seal <target> 3` (SEAL_DELAY :205, getCommand :437), the wiki's minimum on every target (Hypnosis.wiki:28). Until 2026-11-08 it sent the number of suggestions, so one or two of them put the seal under the minimum. The deadened 1 s form is left out: the tracker cannot promise deadening by the time the seal lands. The manual s2 alias is untouched. No seal from our seat is in a log"
 
 snap:
   skill: Hypnosis
-  effect: "Triggers the sealed trance; the suggestions begin to fire"
+  effect: "Triggers the sealed trance; the suggestions fire about 3, 6.5 and 10 s later (18 SNAPs, the_chain_that_rides above). On us: trigger 721 says so"
   syntax: "SNAP <target>"
   notes: "Our fratricide mode snaps without a seal (:443-451)"
 
@@ -1414,9 +1460,9 @@ hiding:
   notes: "Broken by various detections"
 
 hypersight:
-  skill: Subterfuge
+  skill: Vision   # a general skill: ANY class can have it (record 1447: 3.00 s of equilibrium, it drains mana)
   effect: "Since 2026-10-23: while active, works as a star sigil against an evading Serpent who has any affliction you gave, or took damage from you recently"
-  notes: "Announcement only (kb/changes/2026-10-23_classleads.md). Serpent vs Serpent: the first hit stops the other from slipping away. `hypersight` is only a defence name in our code"
+  notes: "It is a defence against a Serpent, for every class, and an enemy of any class can have it against OUR evade. The developers: 'not everyone will have hypersight' (classlead #31). Announcement: kb/changes/2026-10-23_classleads.md. `hypersight` is only a defence name in our code: no log shows a Serpent who evades from us, or that we know the skill"
 ```
 
 ## Passive Cures
@@ -1637,7 +1683,7 @@ recommended_strategy: |
      and you have asthma + weariness, you're in serious danger.
 
 anti_serpent_function: |
-  Algedonic.AntiSerpent (src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:725-792).
+  Algedonic.AntiSerpent (src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua:761-829).
   Algedonic.Prioritize() calls it on every GMCP affliction gain and loss
   (004_Aff_gains_losses.lua:380, :459) when OUR TARGET is a Serpent in the NDB
   (ataxiaNDB_getClass(target), :108-109) - not when an unknown Serpent attacks us.

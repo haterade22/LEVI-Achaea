@@ -2,6 +2,77 @@
 
 ---
 
+## 2026-12-02 - v4.7.563: The Serpent's hypnosis chain, new kill defences, and a tracker that a false salve cannot fool
+
+**Why.** The third batch from the classleads (`kb/classleads/findings.md`): 22 findings done, 9 partly, 2 dropped after a test. The maintainer gave the
+decisions to the assistant. As in the last batch, each rule has its game record, its count from the logs or its model beside it.
+
+**Serpent: `zz` (lock) and `vv` (darkshade) now carry hypnosis.** Four enemy Serpents in our logs put HYPNOTISE, SUGGEST, SEAL and SNAP between their
+attacks and lost no speed by it (18 snaps, attacks still 1.5 to 1.9 s apart); ours did it only in the two hypnosis modes. Now each DSTAB and FLAY round
+carries the next step of a chain with ONE suggestion, hypochondria, and a new chain starts when the last one has fired.
+- **The order.** HYPNOTISE goes in front of the attack. SUGGEST, SEAL and SNAP go after it, in `xx` too, because a DSTAB waits for equilibrium (our log of 2026-11-11).
+  With those steps in front the model below was worse than no chain at all.
+- **A round that goes out while equilibrium is down** (after our SHRUG, or a SEAL) leaves out "g body", "g gold", the adder order and a "stand" that is not needed. The game holds about five refused commands and drops
+  the rest without a word; in our log of 2026-11-11 it dropped the DSTAB so.
+- An impulse that is ready goes first. While SHRUGGING is wanted for a lock on us, no step goes. Not on `sr` and `srd`: a target in a
+  group fight lasts 3.0 s in the median, and the suggestion fires about 10 s after the first step.
+- **Why one suggestion.** A model fight of the real offence against the measured cure clocks, with four guesses for the unknown cost of SUGGEST and SNAP, gave a true lock by 30 s in 64, 53, 57
+  and 34 of 100 fights. Without the chain it was 29, and two or three suggestions gave less. In darkshade mode 72, 58, 63 and 40 against 35. It is a model: no live fight has used the chain yet.
+- If the game holds the attack behind HYPNOTISE, HYPNOTISE goes after the attack from then on. If it holds a step for our balance, the chain goes off and says so. **`srhypno off`** stops it, `srhypno on` starts it again. `ekstatus` shows it.
+- A row about the last target no longer moves the chain of the new one.
+- When a Serpent snaps at YOU, one line says that the suggestions come in about 3, 6.5 and 10 s.
+
+**New defences** (`algedonic_defense_1.0/003_Kill_Alarms.lua`; the conditions are the game's own records).
+- **A knight with two blunt weapons, PULP.** It kills when we are prone with five skull fractures or a mangled head (record 2103). The server applies health to the head
+  only above 70% of our health. From three fractures a box; between 40% and 70% (from 25% with five) the package puts one application into the server's queue, and takes it out when it is done or no longer right.
+- **Earth Lord, calcify.** A leg breaks while the head is damaged or one hit from it: the restoration goes to the head first.
+- **Magi, the opener.** Scalded, nausea, weariness, and fulminated or asthma: the mudslide is next. In a duel one shield goes up, as soon as both balances are ready and at most once in 20 s; in a group only a box.
+- **A behead or a reave on us while we are a Two Handed knight:** `battlefury distract` at once. It costs 2.00 s of battlefury balance and nothing else (record 2071).
+- **Fire Lord.** The brand has its count on the prompt, a box at two flares (blackout) and a red one at three (stun). Sensitivity is cured first while no lock grows.
+- **Sentinel, WRENCH.** Haemophilia is cured while we are prone or impaled and bleed 150 or more; that test stood behind another one and never ran. The box names the bleeding and our health.
+- **Alchemist and Apostate:** disloyalty is cured at priority 4 in a duel (it was 15), because it turns our own homunculus or demon against us.
+- **Priest:** hellsight with asthma: the kelp goes first.
+- **Apostate, Depthswalker, Pariah, Sentinel and Shaman** no longer change the curing order on each event while a lock grows on us. v4.7.562 left this open. 52,800 random
+  states show no back-and-forth in any class now.
+
+**The tracker.**
+- **A false salve.** A target can apply again while a restoration runs; it cures nothing, and a bystander sees an ordinary row (classlead 167, it stays in the game). The tracker took each one as a cure
+  and cleared afflictions and broken limbs that were still there. In our logs 16 of 16 such rows were false. Now a row inside a running restoration leaves 90% of the belief, all limbs and the timer as they are.
+- **A mending in front of a restoration** clears the break of the other limb, and the timers that the first row started end (limbs, head, limb counter). Before, they reported a broken limb as restored 4 s later.
+- **A scalded target cures with a restoration after about 6 s, not 4** (two of our own logs), and the clocks of limbs, head, torso and salve balance know it.
+- **Infernal:** the tracker sees the cure that an Infernal gets through AGONY, at most once in 12 s.
+- **Knight with two blunt weapons:** ASSAULT at the torso counts 2, 3 or 4 cracked ribs by the trauma that was there. Our Dual Blunt Runewarden sends it to the torso only at a prone target, because it does nothing else there.
+
+**Magi (`ww` and the others).**
+- A meteorite lands 3.4 to 4.0 s after the cast (our logs). So when a kill waits behind a shield (destroy, the stormhammer range, glaciate, a slick or frozen target in `ww`), the round is now ERODE, which breaks the shield at once.
+  DESTROY is no longer cast at a shield.
+- At earth 0 `ww` casts BOMBARD before the mudslide, so the mudslide brings its paralysis. A frozen target gets FREEZE until water and air are both 2, then GLACIATE.
+- A frozen meteorite counts as one level of freeze. A meteorite that finds no shield no longer clears the shield of a NEW target. The rows of a meteorite that breaks a shield are wider than the screen, so the old patterns missed
+  most of them; the new ones stop before the wrap.
+- New: **`mm overload on`** (off by default) lets `ww` spend a spare vibration on the missing piece of the focus lock. It needs OVERLOAD, which you must learn first.
+
+**Tekura, Psion, Shaman.**
+- Tekura: the jab names the arms (`jbp arms`). Against a rider who parries your last limb, when no dismount is paid for, the round is one jab and one punch on that limb. If the target cures one
+  arm before the leg break, the kill goes on with a wrench of the arm that is still broken. The offence learns the damage of each limb separately.
+- Psion: while the target has reflections, weaves are prepared `insubstantial` and pass them. New: **`psvar`** brings out the Varthiis servitor, **`psact`** lets it strike (it hits everyone in the room).
+- Shaman: **`sp slacken <combat> <hunt>`** stores a second set of spirits, **`sp enkindle`** swaps to it for five minutes, and after that all bonds break. A box reminds you when a player attacks. Nothing of it is automatic.
+
+**Removed.** The CHASE alias and its two triggers: they asked the direction of every exit, and all answers share one cooldown (classlead 310). A trigger for a knight's torso assault that wrote a false affliction on us; it could also clear
+your queue and walk you north when a row held only your target's name.
+
+**Not built, and why.** More lobelia afflictions to hide hypochondria: no gain in five variants of the model. HYPERSIGHT against a Serpent: it costs 3 s and drains mana, nothing shows that we know it, and no log has a Serpent who
+evades from us. Fratricide higher in our curing: the pet gives it back about 14 s after a cure. EXPUNGE for our Psion: it cures mental afflictions only and no row shows its use. RAGE, the Jester's itching powder, the plague's two legs and the Psion's
+bleeding route wait for one capture each; `findings.md` says which.
+
+**For the people who work on this repository.** `CLAUDE.md` has a Rule C: stop your own processes and delete your own temp files, copies and worktrees when they are not needed any more. `docs/outside-models.md` has Grok as the fourth outside
+model, and what each of the four found in this change.
+
+**Tests.** New: `test_serpent_hypnosis_rider` (27), `test_magi_shield_and_lock` (28), `test_classlead_tekura_psion_shaman` (29), `test_salve_bluff` (27), `test_knight_classleads` (12) and `test_kill_alarms_2` (50). Each of 119 reverts
+makes one fail. Three Claude reviewers and four outside models (Gemini, Codex, Kimi, Grok) read the change; what they proved is corrected and has a test.
+Three logs of ours are filed, and the measured clocks are written again with them.
+
+**Not proven in a fight:** the hypnosis chain from our own seat (the first spar must show the rows and what each step costs), every new defence above, the jab through a parry, `insubstantial` against reflections, and GLACIATE at water 1.
+
 ## 2026-12-02 - v4.7.562: Alarms for six kills, restoration before a double leg break, and one ginseng against the Serpent's bomb
 
 **Why.** The second batch from the classleads (`kb/classleads/findings.md`). The maintainer asked for tests, simulations and data before the

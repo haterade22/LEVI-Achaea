@@ -36,5 +36,9 @@ patterns:
   type: 1
 ]]--
 
+-- Impatience comes with the next hit (runie_dom/008 ends the flag then), or not at all. The timer wrote
+-- `inc_timp` until 2026-12-02, so a flag whose hit missed stayed up for the rest of the session.
 inc_imp = true
-tempTimer(5,[[inc_timp = false]])
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.incImpTimer then killTimer(ataxiaTemp.incImpTimer) end
+ataxiaTemp.incImpTimer = tempTimer(5,[[inc_imp = false]])

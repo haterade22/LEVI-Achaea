@@ -62,7 +62,7 @@ local EXPECTED_STACK_AFFS = {
   "temperedsanguine", "temperedcholeric", "temperedmelancholic", "temperedphlegmatic",
   "pressure",
   "crackedribs", "torntendons", "skullfractures", "wristfractures",
-  "burning", "crescendo",
+  "burning", "crescendo", "kkractlebrand",
 }
 
 -- ─── setStackAff() recognises every expected stack aff ───────────────────────
@@ -173,6 +173,7 @@ describe("ataxia_promptAffs() — numeric aff display", function()
     unweavingspirit     = "UWS",
     horror              = "HORROR",
     pyre                = "PYRE",
+    kkractlebrand       = "BRAND",
   }
 
   it("draws nothing when every stack is cured (0), and no empty bracket", function()

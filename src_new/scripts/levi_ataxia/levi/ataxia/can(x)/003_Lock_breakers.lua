@@ -781,9 +781,10 @@ function ataxia_preLockEscalate()
   -- The class handler can know better what to cure first (Algedonic.preLockPick). This runs on every prompt, so without
   -- the question its asthma replaced the handler's choice in the same second (v4.7.560). A pick that is eaten must test
   -- for anorexia itself; a Druid's limb is a salve and goes before it.
-  local pick = Algedonic and Algedonic.preLockPick and Algedonic.preLockPick() or nil
+  local pick, overParalysis
+  if Algedonic and Algedonic.preLockPick then pick, overParalysis = Algedonic.preLockPick() end
   if pick then
-    prio(pick, true)
+    prio(pick, not overParalysis)
   elseif affed("anorexia") and (esc.smoke or esc.focus) then
     prio("anorexia")
   elseif affed("asthma") then

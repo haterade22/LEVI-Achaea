@@ -48,6 +48,12 @@ if isTargeted(matches[2]) then
   erAff("slickness")
   erAff("bloodfire")
 
+  -- A row inside a restoration is probably a bluff (target_salveBluff, limb_management/007).
+  if target_salveBluff and target_salveBluff() then
+      targetIshere = true
+      return
+  end
+
   -- Central crushedthroat check (head apply could have been pending)
   if ataxiaTemp.crushedCheck and ataxiaTemp.crushedCheck.pending then
       local now = getEpoch()
@@ -71,32 +77,37 @@ if isTargeted(matches[2]) then
   -- the restoration down.
   local L = lb and lb[target] and lb[target].hits
   local torso = (L and L.torso) or 0
+  local who = target
 
   -- Hypothermia logic
   if haveAff("hypothermia") then
       if haveAff("timeflux") then
           tempTimer(6.5, function()
+              if target ~= who then return end
               erAff("hypothermia")
               ataxia_boxEcho("they cured hypothermia", "DodgerBlue")
           end)
           salvetimer = 6.5
       else
-          tempTimer(3.5, function()
+          salvetimer = 3.5 * (target_salveSlow and target_salveSlow() or 1)
+          tempTimer(salvetimer, function()
+              if target ~= who then return end
               erAff("hypothermia")
               ataxia_boxEcho("they cured hypothermia", "DodgerBlue")
           end)
-          salvetimer = 3.5
       end
 
   -- Scalded + Calcified Torso
   elseif haveAff("scalded") and haveAff("calcifiedtorso") and torso <= 199 then
       tempTimer(6.5, function()
+          if target ~= who then return end
           erAff("calcifiedtorso")
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
       end)
       salvetimer = 6.5
   elseif haveAff("scalded") and haveAff("calcifiedtorso") and torso >= 200 then
       tempTimer(6.5, function()
+          if target ~= who then return end
           erAff("calcifiedtorso")
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
       end)
@@ -105,25 +116,30 @@ if isTargeted(matches[2]) then
   -- Calcified torso only (no scald)
   elseif haveAff("calcifiedtorso") and not haveAff("scalded") and torso <= 199 then
       tempTimer(4, function()
+          if target ~= who then return end
           erAff("calcifiedtorso")
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
       end)
       salvetimer = 3.5
   elseif haveAff("calcifiedtorso") and not haveAff("scalded") and torso >= 200 then
       tempTimer(4, function()
+          if target ~= who then return end
           erAff("calcifiedtorso")
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
       end)
       salvetimer = 3.5
 
-  -- Normal torso break checks (lb.salve resets the counter itself)
-  elseif torso >= 98 then
-      salvetimer = 3.5
+  -- Normal torso break checks (lb.salve resets the counter itself). Not when 391 has just charged
+  -- this row as epidermal or mending: one application, one cure. Titonus took off his anorexia so,
+  -- with a trauma up, and applied again 2.55 s later (ours/2026-11-02_122916_Antoninus.log:3059).
+  elseif torso >= 98 and not (salveShortV3 and salveChargedAtV3 and getEpoch() - salveChargedAtV3 < 0.1) then
+      salvetimer = 3.5 * (target_salveSlow and target_salveSlow() or 1)
   end
 
   -- Apply salve balance if any timer was set
   if salvetimer ~= false then
       target_salveBal(salvetimer)
+      if target_restorationStarted then target_restorationStarted(nil, salvetimer - 0.3) end
   end
 
   -- Target still present

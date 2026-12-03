@@ -126,6 +126,7 @@ local STACK_AFFS = {
   "temperedsanguine", "temperedcholeric", "temperedmelancholic", "temperedphlegmatic",
   "pressure", "crackedribs", "torntendons", "skullfractures", "wristfractures",
   "burning", "crescendo",
+  "kkractlebrand", -- the Fire Lord's brand: its level comes "through gmcp like other stackable afflictions" (classlead #183, live)
 }
 
 -- Returns a COPY. The point of a single owner is that nobody else can change it, and
@@ -446,6 +447,9 @@ function lostAff()
 	end
 
 	if aff[1] == "aeon" and ataxiaTemp then ataxiaTemp.aeonGiven = nil end
+	ataxiaTemp = ataxiaTemp or {}
+	ataxiaTemp.lostAt = ataxiaTemp.lostAt or {}
+	ataxiaTemp.lostAt[base or aff[1]:lower()] = getEpoch() -- a mangled leg that heals to damaged (003_Kill_Alarms, legBrokeAt)
 	if aff[1] == "guilt" then
 		send("curing focus on")
   elseif aff[1] == "voyria" or aff[1] == "latency" then

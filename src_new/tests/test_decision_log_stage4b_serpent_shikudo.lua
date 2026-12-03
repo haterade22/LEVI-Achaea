@@ -162,6 +162,7 @@ local function serpWorld(logMode)
   hSuggRequest, hSuggActive = "", ""
   serpent.hypnosis.mode = "fratricide"
   serpent.hypnosis.reset()
+  serpent.hypnosis.chainId = 0   -- it only counts up (002), and the state of the runs is compared
   serpent.cureTracking = { kelpCures = 0, ginsengCures = 0, bloodrootCures = 0, focusCures = 0,
     lastReset = 0, trackingWindow = 6 }
   local s = serpent.state

@@ -157,6 +157,15 @@ load:   "sp combat"
 guide:  "shspirits"   # prints the profile + current bound/missing state (028:1240-1268)
 ```
 
+### The stored second set: SLACKEN and ENKINDLE (record 3281, classlead #134, live)
+Source: `kb/raw/abadmin/spiritlore_enkindle_3281.txt`. For a Shaman who hunts and is attacked.
+- **Store:** `SPIRIT SLACKEN <spirit>` in communion makes a bond dormant; it keeps its attunement. Five slackened bonds fit beside five active ones, never of the same spirit.
+- **Swap:** `SPIRIT ENKINDLE` (BASE 3.60 s of equilibrium, 500 mana, 200 willpower; needs balance, equilibrium and standing) cuts all active bonds and makes the slackened ones active.
+- **The two limits:** after **five minutes ALL bonds break**, and there is **no communion for five more minutes**. Win or leave inside the five minutes: an attacker who lives longer meets a Shaman without spirits.
+- **Ours (`shaman_system/003`), only when typed:** load the combat set (`sp combat`: bound and attuned), then `sp slacken combat <hunting profile>` (a profile name can hold `_`): one communion that slackens the combat set and binds the hunting set. The two profiles must share no spirit. `sp enkindle` swaps, and reads `spirit bindings` 8 s later. When a player attacks us and a set is stored, one box names `sp enkindle`.
+- **Held:** `sp enkindle` without a set stored this session, and a second one: both would only cut the active bonds. `spirit enkindle` itself always goes out.
+- **Open (nobody in our logs used it):** the rows of SLACKEN and ENKINDLE, what SLACKEN costs, and how SPIRIT BINDINGS lists a slackened bond. If it lists one like an active bond, our tables count it as bound.
+
 ## Passive Cures
 ```yaml
 # Shaman has no notable passive cures

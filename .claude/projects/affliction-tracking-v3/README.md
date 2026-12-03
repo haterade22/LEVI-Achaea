@@ -105,13 +105,21 @@ The salve triggers call `onSalveCureV3(salveType)`, which:
 2. Closes a pending guess from an earlier eat or smoke (`killNegativeConfirmV3`)
 3. Branches on which salve-curable affliction was removed
 
+**A salve inside a restoration is a bluff** (since 2026-12-02). `target_salveBluff()` (`limb_management/007`) is true
+when our target applies again while a restoration that we believe in still runs (3.7 s; x1.5 when scalded). Then
+`onSalveCureV3` leaves 90% of each branch as it is (`salveBluffShareV3`) and starts no salve clock, and the limb timers,
+`tBals.salve` and the limb counter (`lb.salve`) stay with the first application. When the second row shows that the first
+was a mending, `target_salveBluff()` ends the three timers of that first row: `ataxiaTemp.checkBreak` (limbs),
+`ataxiaTemp.headRestore` (trigger 392) and the limb counter's `t.cure`. All of them, and the salve balance, take x1.5 for a
+scalded target (`target_salveSlow()`). The measurement and the exception for a mending are in `kb/afflictions/cure-channels.md`, "A salve inside a restoration". Tests: `test_salve_bluff.lua`.
+
 | File | Salve Type | V3 Call |
 |------|------------|---------|
 | `391_Applied_Body_Skin.lua` | body/skin | `onSalveCureV3("body")` or `("skin")` |
 | `392_Applied_Head.lua` | head | `onSalveCureV3("head")` |
-| `393_Applied_Torso.lua` | torso | no cure call: it proves slickness only, and its restoration is delayed |
+| `393_Applied_Torso.lua` | torso | no cure call: it proves slickness only, and its restoration is delayed. It starts none when 391 just charged the row as epidermal or mending (`salveShortV3`) |
 | `395_Applied_Limbs.lua` | limbs | `onSalveCureV3("limbs")` |
-| `396_Salves.lua` | generic | `onTargetApplySalveV3()` (slickness only; a no-op when 391-395 charged this line) |
+| `396_Salves.lua` | generic | `onTargetApplySalveV3()` (slickness only; a no-op when 391-395 charged this line, and on a bluff) |
 
 ### Party affliction calls
 A party member's call adds each called word through `paAff`
@@ -197,7 +205,7 @@ onSmokeCureV3()
 -- Handle salve cure (called by salve triggers)
 onSalveCureV3("body")   -- body, skin, head, torso, or limbs
 
--- Reset all states (new target; the "changed target" event does this, 007:1525-1529)
+-- Reset all states (new target; the "changed target" event does this, 007:1553-1557)
 resetStatesV3()
 
 -- Debug: view current states

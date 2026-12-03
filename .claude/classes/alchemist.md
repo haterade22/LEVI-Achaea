@@ -411,6 +411,11 @@ avoid:
   - "Being below 60% HP and MP at same time"
   - "Not eating ginger to cure tempers"
 
+when_we_are_the_alchemist: |
+  DISLOYALTY takes our homunculus away, by design (the developers, classlead #257; a player: "basically a death warrant"). Valerian
+  cures it and asthma blocks the pipe. Since v4.7.563 our curing smokes it right after aeon and slickness, and eats kelp first when asthma holds it
+  (`Algedonic.loyalFirst`, algedonic_defense_1.0/001). Not yet seen in a fight. The same rule runs for the Apostate.
+
 recommended_strategy: |
   EAT GINGER regularly to cure humour tempers.
   Track temper counts on each humour.

@@ -96,7 +96,7 @@ describe("TKD: one punch is the learned punch (tekura/001)", function()
     ataxiaTemp.parriedLimb = nil
     learned(25, 14)
     -- 50 + 25 kick = 75; 75 + 14 = 89; 89 + 14 = 103: the second punch would break, so it jabs.
-    expect(tekura.dispatch.buildTorsoPrepAttack()).toBe("combo Agathon sdk hkp jbp")
+    expect(tekura.dispatch.buildTorsoPrepAttack()).toBe("combo Agathon sdk hkp jbp arms")
     learned(25, 12)
     -- 75 + 12 = 87; 87 + 12 = 99: both punches stay under the break.
     expect(tekura.dispatch.buildTorsoPrepAttack()).toBe("combo Agathon sdk hkp hkp")

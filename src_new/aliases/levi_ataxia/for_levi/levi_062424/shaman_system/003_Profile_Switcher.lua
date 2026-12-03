@@ -30,6 +30,10 @@ if matches[2] ~= "create" and matches[2] ~= "bash" then
   elseif matches[2] == "postcommune" then
   	shaman.settings.postcommune = matches[3]
   	shecho("Will run after commune: "..matches[3])
+  elseif matches[2] == "slacken" then
+  	shaman.slackenProfile(matches[3])
+  elseif matches[2] == "enkindle" then
+  	shaman.enkindle()
   elseif matches[2] == "delete" then
   	shaman.deleteprofile(matches[3])
   else

@@ -1,17 +1,18 @@
-# Outside models: Gemini, Kimi, Codex
+# Outside models: Gemini, Kimi, Codex, Grok
 
 How to run each model from a Claude Code session, what went wrong before, and the limits that stay.
 The skill that uses them for a whole job is `.claude/skills/outside-team/SKILL.md`.
 
 ## How to run each one
 
-Checked on Windows 11 on 2026-12-02 with agy 1.5.22, Kimi 2.8.1 and codex-cli 0.153.4. Model names
-change. `agy models` lists the Gemini names; for Kimi and Codex, a run with a wrong name reports it.
+Checked on Windows 11 on 2026-12-02 with agy 1.5.22, Kimi 2.8.1, codex-cli 0.153.4 and Grok 1.0.98. Model
+names change. `agy models` lists the Gemini names and `grok models` the Grok names; for Kimi and Codex, a run
+with a wrong name reports it.
 
-**On the maintainer's machine all three are installed (seen 2026-12-02, with commands that cost nothing).**
+**On the maintainer's machine all four are installed (seen 2026-12-02, with commands that cost nothing).**
 `agy models` lists `gemini-4-neon-high`. `codex login status` says "Logged in using ChatGPT", and the model
 list that Codex keeps on disk holds `gpt-6-astra`. `kimi provider list` shows an OAuth provider, and its
-config holds `kimi-code/k3.1-pro`.
+config holds `kimi-code/k3.1-pro`. `grok models` says "logged in" and lists `grok-4.7`.
 
 **First runs in this repository (2026-12-02), one small question about `ataxia_eqFactor` for each model, each
 answer checked against the code:**
@@ -26,6 +27,27 @@ answer checked against the code:**
 This proves that the commands run and that each model can quote. It does not measure a design or a build. The
 other traps and run times on this page come from the repository this page was copied from.
 
+**First real job here (2026-12-02): a blind review of the change that became v4.7.563, about 85 files.** Each
+model had the changed files and the raw logs, no theory of the builder and no word from another model. Two Claude
+reviewers had read the same change before, and their findings were already corrected in the working tree but not
+in the packets. So "already corrected" below means that a model found alone what a Claude reviewer had found.
+
+| Model | Job | Time and size | Result, after each claim was read at its line |
+|---|---|---|---|
+| Gemini (`high`) | Everything | 16 minutes, 680,770 tokens | 9 findings, and one side note that was true too. 4 already corrected, 4 new and true, 1 half accepted |
+| Grok 4.7 (`high`) | Everything, from a copied folder | 30 minutes, 53 turns, 4.19 USD | The most serious findings of Gemini and Kimi again, 3 new and true, 2 not accepted. It opened a part of the files, and it said which part |
+| Kimi k3.1-pro | The Serpent offence and the affliction tracker, from a copied folder | 17 minutes | 5 findings. 2 new and true (a raw log proved one of them), 2 already corrected, 1 gap in a test |
+| Codex `gpt-6-astra` (`high`) | A census of 11 names | 14 minutes, 115,045 tokens | 422 rows, all 422 equal to the file and line (checked by a script). Its one remark was the most serious fault of the whole review: a truth test on a value that had become a count, and 0 is true in Lua |
+
+What this job shows, and it is one job:
+
+- Each model found something true that the others and the two Claude reviewers did not find. The new findings
+  hardly overlapped, so four blind reviews gave more than one review four times.
+- None of them saw the largest fault: the order of the Serpent's round was wrong, because a DSTAB waits for
+  equilibrium. That fact was in a raw log, and only a search for a counterexample in the logs found it. A review
+  of code does not replace a check of the premise against captured behaviour.
+- A census is a review too. Ask for the table, and leave one line for "what looks wrong".
+
 Run the commands in Git Bash from the root of the checkout. The two scripts use the standard library only, so
 any Python 3 runs them (`tools/ci_local.py` and the Lua suite still need `/c/Python314/python`).
 
@@ -34,6 +56,7 @@ any Python 3 runs them (`tools/ci_local.py` and the Lua suite still need `/c/Pyt
 | Gemini 4 Neon (Antigravity CLI, `agy`) | `python -B tools/gemini_review.py --cwd <checkout> --prompt-file <path relative to the checkout> --out <absolute file> [--model <name>]`; the default model is `gemini-4-neon-high` | By filter: `tools/agy_readonly.settings.json` denies the file, URL and MCP tools and the write commands it knows. The dispatcher then compares `git status` |
 | Kimi k3.1-pro | `kimi -p "<one line>" -m kimi-code/k3.1-pro --output-format stream-json` | Not proven: run it from a scratch folder that holds only a copied packet, never a checkout |
 | Codex gpt-6-astra | `codex exec --disable plugins --disable apps --disable computer_use --disable browser_use -c mcp_servers.node_repl.enabled=false -m gpt-6-astra -c model_reasoning_effort="high" -s read-only --skip-git-repo-check -C <checkout> -o <absolute file> "<one line>" < /dev/null` | The shell, yes: `-s read-only`. The other flags switch off what that does not cover: see "Codex" below |
+| Grok 4.7 | `~/.grok/bin/grok.exe -p "<one line>" -m grok-4.7 --effort high --tools "read_file,grep,list_dir" --no-subagents --no-memory --disable-web-search --output-format json < /dev/null > <absolute file>` | By the list of tools: it gets no shell and no write tool. Its sandbox does not work on Windows, so run it from a copied folder too: see "Grok" below |
 
 The prompt is one line that names a packet file, by a path relative to the folder the model runs in. An
 absolute path can carry a user name. The packet holds the real instructions.
@@ -94,6 +117,18 @@ exit 0 and no answer, and a plugin's MCP server still tried to connect. The prob
 also drops `[windows] sandbox` from the config (not tested alone).
 
 Codex reads stdin when it is open, so a background run gets `< /dev/null`.
+
+## Grok
+
+- **Run it from a folder that holds only copies, never from a checkout.** Its `--sandbox` has no effect on Windows
+  (it says so when it starts), so the list in `--tools` is the only fence. Copy the files with their relative
+  paths, as for Kimi. For thousands of files use `tar` through a pipe; one `cp` for each file took more than ten
+  minutes.
+- It reads the user's `~/.claude` skills and settings when it starts. The packet says "read only files in this
+  folder", and `--no-memory` and `--no-subagents` keep the rest out.
+- The answer is the field `text` of one JSON object. The output file stays empty until the run ends, so an empty
+  file does not mean that it hangs. `total_cost_usd` and `num_turns` are in the same object.
+- `--effort high` is the level of the run above. No other level was tried.
 
 ## What the models do not know here
 

@@ -190,6 +190,11 @@ salveCureTableV3 = {
     limbs = {},
 }
 
+-- The share of a branch that a probable salve bluff leaves alone. In all logs (2026-12-02) 16 rows
+-- came inside a restoration and were bluffs, and none was real (kb/afflictions/cure-channels.md).
+-- Only three people made them, and our picture of the target's limbs can be wrong, so not 1.
+salveBluffShareV3 = 0.9
+
 -- Helper to get curable afflictions for a herb
 local function getCurableAffs(herb)
     -- Check main curingTable first
@@ -599,6 +604,19 @@ function onSalveCureV3(salveType)
     local curedAffs = {}
     local branchedAffs = {}
 
+    -- A row inside a restoration we believe in is a bluff that cured nothing (target_salveBluff,
+    -- limb_management/007). Not a sure one: the limb damage that we believe in can be wrong. So most
+    -- of each branch stays as it is, and only the rest is charged. A wrong "still there" ends at the
+    -- target's next eat, smoke or apply, which proves it; a wrong "cured" had no such end.
+    local bluff = target_salveBluff ~= nil and target_salveBluff()
+    if bluff then
+        v3Echo(salveType .. " salve inside a restoration - probably a bluff")
+        for _, state in ipairs(afflictionStatesV3) do
+            table.insert(newStates, {affs = copyAffs(state.affs), prob = state.prob * salveBluffShareV3})
+            state.prob = state.prob * (1 - salveBluffShareV3)
+        end
+    end
+
     for _, state in ipairs(afflictionStatesV3) do
         -- Find which salve-curable afflictions exist in this branch
         local candidates = {}
@@ -644,7 +662,7 @@ function onSalveCureV3(salveType)
                 state.affs[candidates[1]] = nil
             end
             -- If burning was cured via body salve, reset burning level
-            if candidates[1] == "burning" and salveType == "body" then
+            if candidates[1] == "burning" and salveType == "body" and not bluff then
                 resetBurningLevelV3()
             end
             table.insert(newStates, state)
@@ -686,6 +704,18 @@ function onSalveCureV3(salveType)
         table.insert(branchedList, aff)
     end
 
+    -- When this application was charged: 396 runs next on the same line, and onTargetApplySalveV3
+    -- (008) must not read it as a second application on salve balance.
+    salveChargedAtV3 = getEpoch()
+    -- A bluff starts no salve clock and settles no guess.
+    if bluff then return end
+
+    -- Was there a cure of a short salve to make (epidermal, mending)? 393 asks on a body row.
+    salveShortV3 = false
+    for _, aff in ipairs({"anorexia", "itching", "burning", "selarnia"}) do
+        if curedAffs[aff] or branchedAffs[aff] then salveShortV3 = true end
+    end
+
     if branchCount > 0 then
         v3Echo(salveType .. " salve - branched into " .. #afflictionStatesV3 .. " states")
         startNegativeConfirmV3("salve", branchedList)
@@ -696,9 +726,6 @@ function onSalveCureV3(salveType)
 
     -- Track target's salve balance (scalded check happens inside)
     startCureBalanceV3("salve")
-    -- When this application was charged: 396 runs next on the same line, and onTargetApplySalveV3
-    -- (008) must not read it as a second application on salve balance.
-    salveChargedAtV3 = getEpoch()
 end
 
 -- ============================================
@@ -1277,6 +1304,7 @@ passiveCooldownTimingsV3 = {
     passive_syphon = 12.0,
     passive_dagaz = 12.0,
     passive_leech = 12.0,
+    passive_agony = 12.0,        -- ABADMIN 2844
     passive_accelerate = 12.0,
     passive_alleviate = 12.0,
     passive_bloodboil = 12.0,

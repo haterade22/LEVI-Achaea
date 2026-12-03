@@ -847,7 +847,10 @@ describe("B2: hypnolock keeps its mode across a target change", function()
       elapse(0.5)                                -- onSnapped's switch to lock mode
       expect(serpOffenseMode).toBe("lock")
       expect(has(round(), "snap")).toBeFalse()
-      elapse(COOLDOWN_TIME)                      -- the chain's cooldown, and the trigger's 3 s
+      elapse(COOLDOWN_TIME)                      -- the trigger's 3 s; the last suggestion fires later than this
+      expect(serpent.hypnosis.phase).toBe("cooldown")
+      expect(has(round(), "hypnotise")).toBeFalse()
+      elapse(10)                                 -- the third suggestion has fired: a new chain may start
       expect(serpent.hypnosis.phase).toBe("idle")
       expect(has(round(), "snap")).toBeFalse()
 

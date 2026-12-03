@@ -40,6 +40,13 @@ elseif arg == "glaciate" or arg:match("^glaciate%s") then
   local killAt = magi.offense.config.glaciateKillAt
   ataxiaEcho("Water route glaciate first: " .. (killAt and ("at " .. killAt .. "% health or less, or unknown health")
     or "off (hypothermia first)"))
+elseif arg == "overload" or arg == "overload on" or arg == "overload off" then
+  -- The water route's OVERLOAD step (mage/004, overloadPick). Saved: a learned ability stays learned.
+  local want = arg:match("^overload (%a+)$")
+  if want then ataxia.settings.magiOverload = (want == "on") end
+  ataxiaEcho("Water route overload: " .. (ataxia.settings.magiOverload
+    and "ON. With one piece of the focus lock missing, one spare vibration here (alarm, reverberation, lullaby or tremors) gives it, once per mudslide."
+    or "OFF. Turn it on with mm overload on, when you have learned OVERLOAD (Crystalism)."))
 elseif arg == "debug" then
   magi.offense.state = magi.offense.state or {}
   magi.offense.state.debug = not magi.offense.state.debug
@@ -76,5 +83,5 @@ elseif arg == "storm" then
   end
 else
   ataxiaEcho("Magi modes: fire | water | lock | salve | group | waterroute (or route; ww runs it)")
-  ataxiaEcho("Commands: mm debug | mm vibes | mm reset | mm arach | mm web | mm storm | mm glaciate N|off | mm echo [on|off] | mm (status)")
+  ataxiaEcho("Commands: mm debug | mm vibes | mm reset | mm arach | mm web | mm storm | mm glaciate N|off | mm overload [on|off] | mm echo [on|off] | mm (status)")
 end

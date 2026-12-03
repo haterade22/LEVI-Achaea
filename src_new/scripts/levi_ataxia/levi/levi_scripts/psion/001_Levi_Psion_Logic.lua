@@ -22,7 +22,8 @@ packageName: ''
 
     ATTACK STRUCTURE (per balance):
     - PSI TRANSCEND <type> <target>     : Resource spend (blast/excise/muddle/shatter)
-    - WEAVE PREPARE <disruption>        : Free affliction (paralysis/haemophilia/asthma/epilepsy)
+    - WEAVE PREPARE <disruption>        : Free affliction (paralysis/haemophilia/asthma/epilepsy), or
+                                          INSUBSTANTIAL while the target has reflections
     - WEAVE <attack> <target>           : Main attack (overhand/backhand/deathblow/unweave/etc.)
     - Plus: lightbind, assess, contemplate as suffixes
 
@@ -35,14 +36,18 @@ packageName: ''
     - mind   : Primary mode — unweave pressure + mana kill via psi blast/excise
     - flurry : Damage mode — invert unweaves to spirit, then flurry for burst damage
 
-    REBOUNDING: All Psion weave attacks bypass rebounding. Only shield
-    requires stripping (weave cleave).
+    REBOUNDING: The game's records do not say that weaves pass it: PREPARE INSUBSTANTIAL (2365) makes
+    them pass rebounding and reflections, and CLEAVE (2360) strips rebounding and shield. Players say that
+    the unweaves, entwine and the finishers pass it (.claude/classes/psion.md). This file reads the
+    target's shield only.
 
     ALIASES (via tempAlias):
     - psmind   : Mind mode + dispatch
     - psflurry : Flurry mode + dispatch
     - psstatus : Status display
     - psreset  : Reset state
+    - psvar    : Bring out the Varthiis servitor
+    - psact    : Let the servitor act (the Varthiis strikes all in the room)
 
     EXTERNAL ALIASES:
     - zz : Main attack dispatch (152_First_Attack)
@@ -143,6 +148,25 @@ function psion.isHeadDoublePrepped()
   return (lb[target].hits["head"] or 0) + (weavesDmg * 2) >= 100
 end
 
+-- A reflection takes the whole weave: no damage, no limb damage, no prepared affliction (a player,
+-- classlead #77; .claude/classes/psion.md). Triggers 797 and 798 call this for anyone's strike that met
+-- one of `who`'s reflections. Five seconds: two of our weaves (2.30 s each), and in our fight logs the next
+-- such row about the same person came within 4.3 s (32 gaps of 35; the other three were 10 s and more).
+local REFLECT_FOR = 5
+
+function psion.onReflection(who)
+  if type(who) ~= "string" then return end
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.psionReflect = ataxiaTemp.psionReflect or {}      -- by name: in a group more than one person has them
+  ataxiaTemp.psionReflect[who:lower()] = getEpoch()
+end
+
+function psion.targetReflects()
+  local seen = ataxiaTemp and ataxiaTemp.psionReflect
+  local at = seen and type(target) == "string" and seen[target:lower()]
+  return at and getEpoch() - at < REFLECT_FOR or false
+end
+
 -- =============================================================================
 -- SECTION 4: PREPARE SELECTION
 -- =============================================================================
@@ -152,6 +176,10 @@ end
 ---           vapours (asthma), rattle (epilepsy/fallback)
 function psion.selectPrepare()
   local has = psion.hasAff
+
+  -- Reflections: "your attacks bypass auras of rebounding and reflections (but do not strip them)"
+  -- (kb/raw/abadmin/weaving_prepare_2365.txt). It costs this weave's free affliction.
+  if psion.targetReflects() then return "insubstantial" end
 
   -- Mind ravaged: prioritize bleed pressure
   if has("mindravaged") and not has("haemophilia") then return "laceration" end
@@ -554,6 +582,7 @@ function psion.reset()
   psion.state.lastPrepare = nil
   psion.state.lastWeave = nil
   psion.state.lastTranscend = nil
+  if ataxiaTemp then ataxiaTemp.psionReflect = nil end
   psion.echo("State reset")
 end
 
@@ -603,6 +632,7 @@ function psion.combatEcho()
     .. wColor .. w .. "<reset> "
     .. "<dim_grey>prep:<reset>" .. p .. " "
     .. "<dim_grey>trans:<reset>" .. t
+    .. (p == "insubstantial" and " <orange>[REFLECTIONS]" or "")
     .. lockStr .. blastStr .. manaStr)
 end
 
@@ -682,6 +712,18 @@ end)
 
 psion._aliases.reset = tempAlias("^psreset$", function()
   psion.reset()
+end)
+
+-- The Varthiis "will cause it to strike all in the room with its blades" (kb/raw/abadmin/
+-- emulation_companion_2731.txt), which the developers named as the answer to reflections (classleads #77,
+-- #82). By hand only: the record gives one 4.00 s of equilibrium for the whole ability, so what ACT alone
+-- costs, and that one ACT takes a reflection, are not known. It hits everyone in the room.
+psion._aliases.varthiis = tempAlias("^psvar$", function()
+  send("enact companion varthiis")
+end)
+
+psion._aliases.act = tempAlias("^psact$", function()
+  send("servitor act")
 end)
 
 psion._aliases.debug = tempAlias("^psdebug$", function()

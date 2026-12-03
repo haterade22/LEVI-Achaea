@@ -200,6 +200,7 @@ serpent.config = {
     echoStrategy = true,
     echoAffs = true,
     autoFratricide = true,
+    hypnosisRider = true,    -- the lock and darkshade keys carry a hypnosis chain on their DSTAB and FLAY rounds (srhypno)
     -- Round-1 tempo (Track 1)
     useOpener = true,        -- inject pinshot + adder + dispel on first attack
     useBowOpener = true,     -- include bow swap + pinshot in the opener (set false if bow not held)
@@ -400,6 +401,26 @@ local function barrierWhy()
     return nil
 end
 
+-- WHERE A HYPNOSIS STEP GOES: after the attack, and HYPNOTISE in front of it.
+-- A DSTAB waits for equilibrium, although it spends balance only. Ours, with a SHRUG's equilibrium still down: "You must
+-- regain equilibrium first." and "dstab Mizik vardrax euphorbia was added to your equilibrium queue."
+-- (kb/raw/logs/ours/2026-11-11_102108_Mizik.log:7537-7541, run at the recovery, :7586). So a SEAL (2.00 s) in front of the attack
+-- adds its whole time to the round. After the attack it runs while the balance comes back, and the game allows that: "serpent
+-- can do all its hypno stuff off bal" (the developer, classlead #4), "dstab/shrugging/seal/snap all in one go" (#5). Off
+-- balance a SEAL takes its full 2.00 s and a SUGGEST a fixed time (2026-10-23). The enemy Serpents keep 1.5 to 1.9 s between
+-- attacks through a whole chain. Until v4.7.563 SUGGEST and SEAL went in front here.
+-- HYPNOTISE holds nothing in front: Gavai's HYPNOTISE and attack came in one millisecond, in that order, 3 of 3, and the next
+-- attack 1.63 and 1.76 s later (2026-11-03_080944_Lauryyn.log:1583-1585, 2026-11-03_081009_Froedine.log:1399-1403, :4590-4593).
+-- If the game ever holds an attack behind ours, onAttackHeld puts it after the attack too.
+local function withStep(wield, attack, step)
+    local sp = ataxia.settings.separator
+    if not step then return wield .. attack end
+    if step:find("^hypnotise") and serpent.config.hypnotiseFirst ~= false then
+        return wield .. step .. sp .. attack
+    end
+    return wield .. attack .. sp .. step
+end
+
 -- Why the equilibrium slot is taken: a hypnosis step, or a snap getPostAction keeps it for.
 local function slotWhy(eqAction, canUse)
     if eqAction then return string.format("the equilibrium goes to the hypnosis step '%s'", eqAction) end
@@ -426,8 +447,17 @@ serpent.hypnosis = {
     snapTimerFired = false,   -- 4s timer has fired (independent of phase)
 }
 
+-- A row of the chain names the person. The trance of the LAST target comes up to some seconds after a target change, and
+-- it moved the chain of the new one: four SUGGESTs went to somebody who was never hypnotised.
+function serpent.hypnosis.isTarget(name)
+    if type(name) ~= "string" or type(target) ~= "string" or target == "" then return true end
+    return name:lower() == target:lower()
+end
+
 function serpent.hypnosis.start(tar)
     serpent.hypnosis.phase = "hypnotising"
+    serpent.hypnosis.startedAt = getEpoch()
+    serpent.hypnosis.tries = 0
     serpent.hypnosis.suggestions = {}
     serpent.hypnosis.fratricideApplied = false
     serpent.hypnosis.hypnoTarget = tar or target
@@ -467,6 +497,7 @@ end
 
 function serpent.hypnosis.onSuggested(suggestion)
     serpent.hypnosis.phase = "suggesting"
+    serpent.hypnosis.tries = 0
     serpent.hypnosis.pendingSuggestion = nil   -- this success line answered it (buildRound)
 
     if suggestion and suggestion:lower():find("fratricide") then
@@ -481,8 +512,31 @@ function serpent.hypnosis.onSuggested(suggestion)
     end
 end
 
+-- THE SNAP'S AFFLICTIONS ON THE TRACKER. No line from our seat says that a suggestion has fired, and until v4.7.563
+-- nothing recorded them, so our own anorexia or hypochondria was never in the lock we read. Seen from the victim's seat
+-- after 18 SNAPs of four Serpents (2026-11-01 logs, all sealed with 3): the first at 2.9-3.1 s, the second at 5.9-7.1 s,
+-- the third at 9.0-11.0 s. The timer asks for the target and the chain again: a new target or a new chain makes it void.
+local TICKS = { 3.0, 6.5, 10.0 }
+-- Not recorded: disrupt (the target's CONCENTRATE ends it and no trigger of ours reads that), and words that are no affliction.
+local NO_TICK = { disrupt = true, fratricide = true, action = true, unknown = true }
+
+function serpent.hypnosis.trackTicks()
+    local h = serpent.hypnosis
+    h.chainId = (h.chainId or 0) + 1
+    local id, who = h.chainId, target
+    for i, sug in ipairs(h.suggestions) do
+        if TICKS[i] and not NO_TICK[sug] then
+            tempTimer(TICKS[i], function()
+                if serpent.hypnosis.chainId == id and target == who then tarAffed(sug) end
+            end)
+        end
+    end
+end
+
 function serpent.hypnosis.onSnapped()
     serpent.hypnosis.phase = "cooldown"
+    serpent.hypnosis.tries = 0
+    serpent.hypnosis.trackTicks()
     tAffs.snapped = true
     tAffs.hypnotised = false
     -- The snap spends the seal. In lock mode canSnap() IS `sealed`, and only reset() used to clear
@@ -518,8 +572,13 @@ function serpent.hypnosis.onSnapped()
         end)
     end
 
-    tempTimer(COOLDOWN_TIME, function()
-        serpent.hypnosis.phase = "idle"
+    -- The next chain. A lock chain waits for its last suggestion: the enemy Serpents hypnotise again 10.7 s after a SNAP at
+    -- the soonest (Gavai, kb/raw/logs/ours/2026-11-03_080944_Lauryyn.log:973, :1583; Thato's SNAPs, 21.2 s apart at the
+    -- soonest, fit it). An older chain's timer does not touch a new chain (chainId).
+    local id = serpent.hypnosis.chainId
+    local wait = (serpent.hypnosis.mode == "lock" and TICKS[math.min(#serpent.hypnosis.suggestions, #TICKS)]) or COOLDOWN_TIME
+    tempTimer(wait, function()
+        if serpent.hypnosis.chainId == id then serpent.hypnosis.phase = "idle" end
     end)
 end
 
@@ -533,6 +592,7 @@ end
 
 function serpent.hypnosis.onSealed()
     serpent.hypnosis.sealed = true
+    serpent.hypnosis.tries = 0
     Algedonic.Echo("<green>HYPNOSIS: <white>Sealed " .. #serpent.hypnosis.suggestions .. " suggestions!")
 end
 
@@ -551,6 +611,9 @@ function serpent.hypnosis.reset()
     serpent.hypnosis.hypnoTarget = nil
     serpent.hypnosis.snapReadyTime = nil
     serpent.hypnosis.pendingSuggestion = nil
+    serpent.hypnosis.chainId = (serpent.hypnosis.chainId or 0) + 1   -- the old chain's timers are void
+    serpent.hypnosis.tries = 0
+    serpent.hypnosis.notBefore = nil
     -- Hypno lock fields
     serpent.hypnosis.targetSuggestions = (serpent.hypnosis.mode == "lock")
         and selectHypnoLockSuggestions() or {}
@@ -2283,6 +2346,7 @@ function serp_ekanelia_attack()
         envenomList = {flayVenom}
         envenomListTwo = {}
 
+        -- Any step of the chain, also one that only rides: a flay leaves the equilibrium free.
         local eqAction = getEqAction()
         local cmd
 
@@ -2294,15 +2358,8 @@ function serp_ekanelia_attack()
         -- pinshot got "You must regain balance first." (FL 235, FL 257). So the flay goes alone,
         -- and the next round sends the impulse (PRIORITY 3 or 4) once the defence is down. An
         -- equilibrium action (hypnosis, snap) can still go with it.
-        if eqAction and canUseSecondary then
-            if eqAction:find("^snap") then
-                cmd = wieldWhip .. "flay " .. target .. " " .. defense .. " " .. flayVenom .. sp .. eqAction
-            else
-                cmd = wieldWhip .. eqAction .. sp .. "flay " .. target .. " " .. defense .. " " .. flayVenom
-            end
-        else
-            cmd = wieldWhip .. "flay " .. target .. " " .. defense .. " " .. flayVenom
-        end
+        cmd = withStep(wieldWhip, "flay " .. target .. " " .. defense .. " " .. flayVenom,
+            canUseSecondary and eqAction or nil)
 
         if wLive() then
             local src = (haveAff(defense) and "the tracker") or (tAffs and tAffs[defense] and "tAffs")
@@ -2357,7 +2414,13 @@ function serp_ekanelia_attack()
     -- spends equilibrium, so the step was skipped that round (2026-11-08 review, F32), as every
     -- other impulse below already avoids. The clock stays armed for a round with no step.
     -- --------------------------------------------------------
-    local eqAction = getEqAction()
+    -- eqAction: a step that the mode owes (hypnosis, hypnolock). It holds back the impulses.
+    -- rider: a step that rides only (every other mode). The impulses go first, and it goes with a DSTAB.
+    -- With our equilibrium still down (a SEAL, a SNAP, a SHRUG) the choice is the same: a DSTAB needs equilibrium as an
+    -- impulse does, and the game holds either one to its recovery (withStep).
+    local eqAction, rides = getEqAction()
+    local rider = nil
+    if rides then rider, eqAction = eqAction, nil end
 
     if lastReboundingFlay > 0
         and (now() - lastReboundingFlay) >= 8.15
@@ -2601,17 +2664,11 @@ function serp_ekanelia_attack()
     if useBite then
         attackMode = "bite"
         serpent.impulseSuccess = false
-        cmd = wieldDirk .. "bite " .. target .. " " .. biteVenom
+        -- A BITE spends balance only, as a DSTAB does. The step here is one of a chain that another mode began.
+        cmd = withStep(wieldDirk, "bite " .. target .. " " .. biteVenom, canUseSecondary and (eqAction or rider) or nil)
         Algedonic.Echo("<yellow>BITE " .. biteVenom:upper() .. "<white> -> " .. (biteLabel or "camus"))
         envenomList = {biteVenom}
         envenomListTwo = {}
-        if eqAction and canUseSecondary then
-            if eqAction:find("^snap") then
-                cmd = cmd .. sp .. eqAction
-            else
-                cmd = wieldDirk .. eqAction .. sp .. "bite " .. target .. " " .. biteVenom
-            end
-        end
 
     elseif useImpulse and impulsePair then
         serpent.impulseSuccess = false
@@ -2622,12 +2679,8 @@ function serp_ekanelia_attack()
         envenomList = {impulsePair.venom}
         envenomListTwo = {}
 
-    elseif eqAction and canUseSecondary then
-        if eqAction:find("^snap") then
-            cmd = wieldDirk .. "dstab " .. target .. " " .. envenomList[1] .. " " .. envenomListTwo[1] .. sp .. eqAction
-        else
-            cmd = wieldDirk .. eqAction .. sp .. "dstab " .. target .. " " .. envenomList[1] .. " " .. envenomListTwo[1]
-        end
+    elseif (eqAction or rider) and canUseSecondary then
+        cmd = withStep(wieldDirk, "dstab " .. target .. " " .. envenomList[1] .. " " .. envenomListTwo[1], eqAction or rider)
 
     else
         -- DSTAB only — append postAction if canUseSecondary
@@ -2658,6 +2711,8 @@ function serp_ekanelia_attack()
             local ride = ""
             if eqAction and canUseSecondary then
                 ride = ", with " .. eqAction
+            elseif rider and canUseSecondary and not useBite and not (useImpulse and impulsePair) then
+                ride = ", with " .. rider
             elseif canUseSecondary and postAction ~= "" and not useBite and not (useImpulse and impulsePair) then
                 ride = ", then snap"
             end
@@ -2683,31 +2738,109 @@ function serp_ekanelia_attack()
     serp_sendAttack(cmd, preAtk)
 end
 
+-- THE CHAIN THAT RIDES (v4.7.563). A DSTAB and a FLAY spend balance only, so our equilibrium is free while the balance comes
+-- back (withStep has the order and its proof). The four enemy Serpents of the filed duels (2026-11-01) sent 18 SNAPs, again
+-- after 21.2 s at the soonest, between attacks 1.5 to 1.9 s apart. Our zz (lock) and vv (darkshade) gave none. Now they
+-- carry the chain of hypnolock, step by step, only on rounds whose attack is a DSTAB or a FLAY: an impulse that is ready
+-- always goes first. Not on sr and srd: our group targets last 3 s in the median and 88% of them less than 15 s, and the
+-- suggestion fires about 10 s after the first step. `srhypno off` stops it, and onStepHeld does when the game refuses a step.
+local RIDER_MODES = { lock = true, darkshade = true }
+-- ONE WORD, so that the chain is as short as it can be: each more word holds the SNAP back by one round (1.8 s). Hypochondria
+-- because it gives nausea, lethargy and impatience by itself, one each 3.1 s, and impatience is the piece of our lock that
+-- no venom and no suggestion gives. A model fight of this offence against the measured cure clocks (2026-12-02, 250 fights
+-- for each case) had a true lock by 30 s in 29 of 100 with no chain and in 53 to 64 with this one, when SUGGEST and SNAP
+-- cost 1.7 to 2.5 s (34 at 3.0 s each). Two words gave 52 to 57, three 25 to 49. With SUGGEST and SEAL in front of the
+-- attack the same chain gave 0 to 18, so worse than none (.claude/classes/serpent.md, the_chain_that_rides).
+local RIDER_WORD = "hypochondria"
+-- A chain that rides starts again when HYPNOTISE has no answer after this time, or a step was sent this often with none.
+-- The same time is the pause after a target who is too perceptive, and after eight HYPNOTISEs with no answer. Eight, because
+-- the game can refuse one for some seconds after a SNAP (the enemy Serpents wait 10.7 s or more), and a refused one costs nothing.
+local HYPNOTISE_STALE, STEP_TRIES, HYPNOTISE_TRIES = 12, 4, 8
+
+function serpent.hypnosis.pause()
+    serpent.hypnosis.tries = 0
+    serpent.hypnosis.notBefore = getEpoch() + HYPNOTISE_STALE
+end
+
+-- Our own SHRUGGING spends equilibrium as well. While a lock is one step away and it is ready, the chain leaves the
+-- equilibrium to it (ataxia_lockBreak sends it on the prompt).
+local function shrugWantsEq()
+    if ataxiaTemp.activeCureUsed then return false end
+    if ataxia_canActive and not ataxia_canActive() then return false end   -- weariness stops SHRUGGING: nothing to keep it for
+    return (ataxia_needLockBreak and ataxia_needLockBreak())
+        or (ataxia_needPreLockCure and ataxia_needPreLockCure()) or false
+end
+
+-- The chain's own step, sent by buildRound a moment ago (`kind` is its first word)?
+local function justSent(kind)
+    local h = serpent.hypnosis
+    return getEpoch() - (h.stepSentAt or 0) <= 0.6 and (not kind or h.stepSent == kind)
+end
+
+-- "dstab X a b was added to your equilibrium queue.": the attack waits. Only HYPNOTISE goes in front of one. When it was in that
+-- round and our equilibrium was up, HYPNOTISE costs equilibrium after all: from now on it goes after the attack.
+function serpent.hypnosis.onAttackHeld()
+    if serpent.config.hypnotiseFirst == false or not justSent("hypnotise") or not serpent.hypnosis.stepEqUp then return end
+    serpent.config.hypnotiseFirst = false
+    Algedonic.Echo("<yellow>HYPNOSIS: <white>the game held the attack behind HYPNOTISE. It goes after the attack now.")
+end
+
+-- The chain of zz and vv goes off. After a SNAP its word still fires, so the tick timer stays (a reset would end it).
+function serpent.hypnosis.stopRider()
+    serpent.config.hypnosisRider = false
+    if RIDER_MODES[serpOffenseMode] and serpent.hypnosis.phase ~= "cooldown" then serpent.hypnosis.reset() end
+end
+
+-- "seal X 3 was added to your balance queue.": a step does not go off balance. It would run at our next balance and hold that
+-- attack. No log shows it; if it comes, the chain goes off in zz and vv and says so.
+function serpent.hypnosis.onStepHeld()
+    if serpent.config.hypnosisRider == false or not RIDER_MODES[serpOffenseMode] or not justSent() then return end
+    serpent.hypnosis.stopRider()
+    Algedonic.Echo("<red>HYPNOSIS: <white>the game does not take this step off balance. The chain is off in zz and vv (srhypno on).")
+end
+
 --[[
     Determine the best EQ action for this round.
-    Returns the eq command string or nil.
+    Returns the eq command string or nil, and true when the step only rides: every mode but hypnosis
+    and hypnolock, whose whole point is the chain.
     Priority: snap > hypnosis step
     Our own SHRUGGING is not an offence step: ataxia_lockBreak (can(x)/003) sends it.
 ]]--
 function getEqAction()
+    local h = serpent.hypnosis
+    local owed = serpOffenseMode == "hypnolock" or serpOffenseMode == "hypnosis"
+    if not owed and shrugWantsEq() then return nil end
+
+    -- A chain that rides and gets no answer: from the start again. (xx and the hypnosis mode repeat the step, as before.)
+    if not owed and h.isActive() and ((h.tries or 0) >= STEP_TRIES
+        or (h.phase == "hypnotising" and getEpoch() - (h.startedAt or 0) > HYPNOTISE_STALE)) then
+        Algedonic.Echo("<yellow>HYPNOSIS: <white>no answer from the game, the chain starts again.")
+        h.reset()
+    end
+
     -- 1. Snap: asthma on target + snap ready + not yet snapped
-    if serpent.hypnosis.canSnap() then
-        return "snap " .. target
+    if h.canSnap() then
+        return "snap " .. target, not owed
     end
 
     -- 2. Hypnosis step: active hypnosis chain
-    if serpent.hypnosis.isActive() then
-        local hypCmd = serpent.hypnosis.getCommand()
-        if hypCmd then
-            return hypCmd
-        end
+    if h.isActive() then
+        local hypCmd = h.getCommand()
+        if hypCmd then return hypCmd, not owed end
     end
 
-    -- 3. Hypno lock / hypnosis mode: start chain from idle
-    if (serpOffenseMode == "hypnolock" or serpOffenseMode == "hypnosis") and serpent.hypnosis.phase == "idle" then
-        local hypCmd = serpent.hypnosis.getCommand()
-        if hypCmd then
-            return hypCmd
+    -- 3. Start a chain from idle
+    if h.phase == "idle" then
+        if owed then return h.getCommand() end
+        -- Not in the opening round: its pinshot spends the balance before the other pieces go.
+        if RIDER_MODES[serpOffenseMode] and not serpent.state.groupPress and not serpent.state.firstAttack
+           and serpent.config.hypnosisRider ~= false then
+            -- HYPNOTISE without an answer, or a target that is too perceptive: a pause, not one HYPNOTISE in each round.
+            if (h.tries or 0) >= HYPNOTISE_TRIES then h.pause() end
+            if getEpoch() < (h.notBefore or 0) then return nil end
+            h.mode = "lock"
+            h.targetSuggestions = { RIDER_WORD }
+            return h.getCommand(), true
         end
     end
 
@@ -3031,11 +3164,9 @@ end
             - a raw stand, only when we are prone. It goes in front of the queue command, because a
               freestand entry cannot run while we are prone (HELP 4.6.1);
             - the wield, only when GMCP shows the weapon is not in hand (wieldNeeded);
-            - an equilibrium step that the offence puts before the attack (suggest, seal,
-              hypnotise). Since 2026-10-23 a SUGGEST used off balance takes a fixed equilibrium
-              that nothing can modify, and a SEAL used off balance takes an unmodified equilibrium
-              (kb/changes/2026-10-23_classleads.md). Before the attack, they go on balance.
-          A step the offence puts after the attack (snap) stays after it.
+            - a step that the offence puts before the attack (hypnotise).
+          A step that the offence puts after the attack (suggest, seal, snap) stays after it. withStep
+          has the reason.
           Why: in the 2026-11-07 spar the game answered the second and later commands of a send
           about 0.09 s after the first, so an attack sent after six commands landed about 0.12 s
           later on our clock. Whether it also lands later at the server is open (lens_costs F2,
@@ -3044,13 +3175,20 @@ end
     the attack. With the bow opener on it then sends the PINSHOT, and the round's wield and attack go
     straight after it (buildOpener). That round leaves out combatQueue's three idle commands.
     THE EXIT BLOCK goes LAST in every order, after the attack (see serp_sendAttack).
+    WITH EQUILIBRIUM DOWN (our SHRUG, or a SEAL: its 2.00 s end 0.2 to 0.3 s after the DSTAB's balance) the game refuses every
+    raw piece and holds about FIVE of them; the others are gone, with no row that says so. In the log that has the wait, "stand",
+    "wield shield dirk" and the DSTAB were lost behind "g body" and "g gold" (kb/raw/logs/ours/2026-11-11_102108_Mizik.log,
+    10:26:28.953). So such a round goes in the default order, with no idle command and no adder order: the next round
+    has them. In attack-first order the DSTAB would also wait behind its own step, because a held command runs before a queued one.
 ]]--
+local HYPNO_STEPS = { hypnotise = true, suggest = true, seal = true, snap = true }
 local function buildRound(cmd, pre, block)
     local sp = ataxia.settings.separator
     local cmdPieces = splitCommands(cmd, sp)
     local prePieces = splitCommands(pre, sp)
     local prone = (ataxia.afflictions and ataxia.afflictions.prone) and true or false
-    local attackFirst = (ataxia.settings.serpentattackfirst == true)
+    local eqDown = (gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.eq == "0") and true or false
+    local attackFirst = (ataxia.settings.serpentattackfirst == true) and not eqDown
 
     learnWeapon()
 
@@ -3071,6 +3209,7 @@ local function buildRound(cmd, pre, block)
     end
 
     local order = adderOrder()
+    if eqDown then order = nil end
     local bow, sigils = {}, {}
     if serpent.state.firstAttack then
         bow, sigils = buildOpener()
@@ -3106,9 +3245,9 @@ local function buildRound(cmd, pre, block)
     elseif attackFirst and attackPiece then
         if prone then rawFirst = "stand" end
         if wieldPiece and wieldNeeded(wieldPiece) then add(wieldPiece) end
-        addAll(beforeAttack)   -- suggest, seal or hypnotise: they must go on balance
+        addAll(beforeAttack)   -- hypnotise
         add(attackPiece)
-        addAll(afterAttack)    -- snap
+        addAll(afterAttack)    -- suggest, seal, snap
         add("purge")
         add(order)
         addAll(sigils)
@@ -3119,7 +3258,9 @@ local function buildRound(cmd, pre, block)
         addAll(sigils)
         add("purge")
         add(order)
-        addAll(prePieces)
+        for _, p in ipairs(prePieces) do
+            if not (eqDown and IDLE_PRE[p:lower()]) or (prone and p:lower() == "stand") then add(p) end
+        end
         addAll(cmdPieces)
     end
     add(block)
@@ -3141,6 +3282,12 @@ local function buildRound(cmd, pre, block)
         -- again every round, and the snap never recorded fratricide (2026-11-08 review, F29).
         local sug = p:lower():match("^suggest %S+ (%S+)$")
         if sug then serpent.hypnosis.pendingSuggestion = sug end
+        -- A step of the chain that went out (onAttackHeld); its success line sets `tries` back (getEqAction, STEP_TRIES).
+        if HYPNO_STEPS[firstWord(p)] then
+            serpent.hypnosis.stepSentAt, serpent.hypnosis.stepSent = getEpoch(), firstWord(p)
+            serpent.hypnosis.stepEqUp = not eqDown
+            serpent.hypnosis.tries = (serpent.hypnosis.tries or 0) + 1
+        end
     end
 
     local line = "queue addclear freestand " .. table.concat(pieces, sp)
@@ -3937,6 +4084,7 @@ if tempRegexTrigger then
     serpent.triggers.hypnosisStart = tempRegexTrigger(
         "^You prepare yourself to hypnotise your victim, (\\w+)\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             tAffs.hypnotising = true
             tAffs.hypnoseal = false
             ataxiaTemp.hypnoseal = false
@@ -3947,8 +4095,9 @@ if tempRegexTrigger then
     )
 
     serpent.triggers.hypnotised = tempRegexTrigger(
-        "You fix (\\w+) with an entrancing stare, and smile in satisfaction as you realise that \\w+ mind is yours\\.",
+        "^You fix (\\w+) with an entrancing stare, and smile in satisfaction",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             tAffs.hypnotising = nil
             tAffs.hypnotised = true
             tAffs.hypnoseal = false
@@ -3962,6 +4111,7 @@ if tempRegexTrigger then
     serpent.triggers.snapped = tempRegexTrigger(
         "^You snap your fingers in front of (\\w+)\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             tAffs.hypnotising = false
             tAffs.hypnotised = false
             tAffs.snapped = true
@@ -3979,6 +4129,7 @@ if tempRegexTrigger then
     serpent.triggers.suggestGiven = tempRegexTrigger(
         "^You issue the suggestion, concealing it deep within (\\w+)'s mind\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             serpentsuggest = true
             if serpent and serpent.hypnosis and serpent.hypnosis.onSuggested then
                 -- What our round sent (buildRound), else a queued suggest's run line (queue_Scan)
@@ -3992,8 +4143,23 @@ if tempRegexTrigger then
     serpent.triggers.suggestAlready = tempRegexTrigger(
         "^(\\w+)'s mind is already holding something quite similar to that suggestion\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             serpentsuggest = true
+            -- It counts as given: without this the same word went out every round and the chain stood still.
+            if serpent and serpent.hypnosis and serpent.hypnosis.pendingSuggestion then
+                serpent.hypnosis.onSuggested(serpent.hypnosis.pendingSuggestion)
+            end
         ]]
+    )
+
+    serpent.triggers.attackHeld = tempRegexTrigger(
+        "^(dstab|flay) .{3,60} was added to your equilibrium queue\\.$",
+        [[ if serpent and serpent.hypnosis and serpent.hypnosis.onAttackHeld then serpent.hypnosis.onAttackHeld() end ]]
+    )
+
+    serpent.triggers.stepHeld = tempRegexTrigger(
+        "^(hypnotise|suggest|seal|snap) .{3,60} was added to your balance queue\\.$",
+        [[ if serpent and serpent.hypnosis and serpent.hypnosis.onStepHeld then serpent.hypnosis.onStepHeld() end ]]
     )
 
     serpent.triggers.fratricideCured = tempRegexTrigger(
@@ -4009,6 +4175,7 @@ if tempRegexTrigger then
     serpent.triggers.sealSuccess = tempRegexTrigger(
         "^You draw (\\w+) out of \\w+ hypnotic daze, your suggestions indelibly printed on \\w+ mind\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             if serpent and serpent.hypnosis and serpent.hypnosis.onSealed then
                 serpent.hypnosis.onSealed()
             end
@@ -4018,6 +4185,7 @@ if tempRegexTrigger then
     serpent.triggers.hypnosisLost = tempRegexTrigger(
         "^You feel your control over (\\w+)'s mind fade\\.$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             if serpent and serpent.hypnosis and serpent.hypnosis.reset then
                 serpent.hypnosis.reset()
                 Algedonic.Echo("<red>HYPNOSIS: <white>Lost control -- state reset")
@@ -4028,6 +4196,7 @@ if tempRegexTrigger then
     serpent.triggers.hypnosisNoticed = tempRegexTrigger(
         "^(\\w+) has noticed your attempt at hypnosis\\!$",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             if serpent and serpent.hypnosis and serpent.hypnosis.reset then
                 serpent.hypnosis.reset()
                 Algedonic.Echo("<red>HYPNOSIS: <white>Target noticed -- state reset")
@@ -4055,8 +4224,10 @@ if tempRegexTrigger then
     serpent.triggers.hypnosisTooPerceptive = tempRegexTrigger(
         "^(\\w+) is too perceptive for your hypnotic skill\\. ",
         [[
+            if serpent and serpent.hypnosis and serpent.hypnosis.isTarget and not serpent.hypnosis.isTarget(matches[2]) then return end
             if serpent and serpent.hypnosis and serpent.hypnosis.reset then
                 serpent.hypnosis.reset()
+                serpent.hypnosis.pause()
                 Algedonic.Echo("<red>HYPNOSIS: <white>Too perceptive -- state reset")
             end
         ]]

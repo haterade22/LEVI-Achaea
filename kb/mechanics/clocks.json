@@ -414,25 +414,28 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 24,
       "ours/104923_Harkon": 33,
       "ours/105932_Aegoth": 17
      },
      "method": "line",
      "stats": {
-      "max": 1.648,
-      "median": 1.519,
-      "min": 1.404,
-      "n": 50,
-      "p10": 1.462,
-      "p90": 1.596,
-      "spread": 0.135
+      "max": 1.728,
+      "median": 1.522,
+      "min": 1.298,
+      "n": 74,
+      "p10": 1.45,
+      "p90": 1.605,
+      "spread": 0.155
      },
      "usable": true,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
      "why_not": ""
@@ -440,33 +443,37 @@
     {
      "filed": [
       "2026-10-27",
+      "2026-11-02",
       "2026-11-03"
      ],
      "logger": "Ours, recorder (Monk)",
      "logs": {
       "ours/102138_Tabethys": 8,
       "ours/102828_Harkon": 2,
-      "ours/112717_Tabethys": 29
+      "ours/112717_Tabethys": 29,
+      "ours/135608_Mystor": 3
      },
      "method": "line",
      "stats": {
       "max": 1.738,
-      "median": 1.525,
+      "median": 1.523,
       "min": 1.406,
-      "n": 39,
-      "p10": 1.454,
-      "p90": 1.595,
-      "spread": 0.141
+      "n": 42,
+      "p10": 1.457,
+      "p90": 1.594,
+      "spread": 0.137
      },
      "usable": true,
      "versions": [
       "4.7.450",
+      "4.7.470",
       "4.7.471"
      ],
      "why_not": ""
     },
     {
      "filed": [
+      "2026-11-08",
       "2026-11-11",
       "2026-11-12",
       "2026-11-25"
@@ -478,17 +485,18 @@
       "ours/101216_Ysindrolir": 2,
       "ours/101431_Mizik": 7,
       "ours/102108_Mizik": 17,
-      "ours/133225_Aegoth": 10
+      "ours/133225_Aegoth": 10,
+      "ours/150356_Proficy": 11
      },
      "method": "line",
      "stats": {
       "max": 1.973,
-      "median": 1.531,
+      "median": 1.502,
       "min": 1.355,
-      "n": 44,
-      "p10": 1.444,
-      "p90": 1.614,
-      "spread": 0.17
+      "n": 55,
+      "p10": 1.428,
+      "p90": 1.609,
+      "spread": 0.181
      },
      "usable": true,
      "versions": [
@@ -548,36 +556,36 @@
     }
    ],
    "methods": {
-    "line": 343,
+    "line": 381,
     "printed": 1242
    },
    "spread_without": {
-    "Claes": 0.227,
-    "Earth Lord (unnamed)": 0.22,
+    "Claes": 0.223,
+    "Earth Lord (unnamed)": 0.216,
     "Elmer": 0.22,
     "Leviticus": 0.22,
-    "Mystor": 0.246,
-    "Nikita": 0.189,
-    "Ours, client log": 0.223,
-    "Ours, recorder (Infernal)": 0.223,
-    "Ours, recorder (Magi)": 0.226,
-    "Ours, recorder (Monk)": 0.225,
-    "Ours, recorder (Serpent)": 0.224,
-    "Shikudo attacker (unnamed)": 0.224
+    "Mystor": 0.244,
+    "Nikita": 0.188,
+    "Ours, client log": 0.22,
+    "Ours, recorder (Infernal)": 0.22,
+    "Ours, recorder (Magi)": 0.224,
+    "Ours, recorder (Monk)": 0.223,
+    "Ours, recorder (Serpent)": 0.223,
+    "Shikudo attacker (unnamed)": 0.223
    },
    "stats": {
     "max": 5.24,
-    "median": 1.506,
+    "median": 1.507,
     "min": 0.014,
-    "n": 1585,
-    "p10": 1.388,
+    "n": 1623,
+    "p10": 1.39,
     "p90": 1.61,
-    "spread": 0.222
+    "spread": 0.22
    },
    "title": "Eat",
-   "unpaired": 2,
+   "unpaired": 3,
    "usable": false,
-   "why_not": "p90-p10 is 0.222, over 0.2"
+   "why_not": "p90-p10 is 0.220, over 0.2"
   },
   "fitness": {
    "by_logger": [
@@ -1118,29 +1126,32 @@
     },
     {
      "filed": [
+      "2026-11-08",
       "2026-11-11",
       "2026-11-12"
      ],
      "logger": "Ours, recorder (Serpent)",
      "logs": {
       "ours/102108_Mizik": 1,
-      "ours/133225_Aegoth": 7
+      "ours/133225_Aegoth": 7,
+      "ours/150356_Proficy": 1
      },
      "method": "line",
      "stats": {
       "max": 2.905,
-      "median": 2.397,
+      "median": 2.374,
       "min": 2.28,
-      "n": 8,
-      "p10": 2.31,
-      "p90": 2.741,
-      "spread": 0.431
+      "n": 9,
+      "p10": 2.314,
+      "p90": 2.718,
+      "spread": 0.403
      },
      "usable": false,
      "versions": [
+      "4.7.478",
       "4.7.487"
      ],
-     "why_not": "n=8 is under 10"
+     "why_not": "n=9 is under 10"
     },
     {
      "filed": [
@@ -1192,36 +1203,36 @@
     }
    ],
    "methods": {
-    "line": 43,
+    "line": 44,
     "printed": 137
    },
    "spread_without": {
-    "Claes": 0.245,
+    "Claes": 0.241,
     "Earth Lord (unnamed)": 0.221,
-    "Elmer": 0.219,
+    "Elmer": 0.217,
     "Leviticus": 0.211,
     "Mystor": 0.222,
     "Nikita": 0.184,
-    "Ours, client log": 0.213,
-    "Ours, recorder (Infernal)": 0.213,
-    "Ours, recorder (Magi)": 0.221,
-    "Ours, recorder (Monk)": 0.188,
+    "Ours, client log": 0.212,
+    "Ours, recorder (Infernal)": 0.212,
+    "Ours, recorder (Magi)": 0.22,
+    "Ours, recorder (Monk)": 0.187,
     "Ours, recorder (Serpent)": 0.203,
-    "Shikudo attacker (unnamed)": 0.212
+    "Shikudo attacker (unnamed)": 0.211
    },
    "stats": {
     "max": 4.992,
     "median": 2.43,
     "min": 2.044,
-    "n": 180,
+    "n": 181,
     "p10": 2.33,
-    "p90": 2.541,
-    "spread": 0.211
+    "p90": 2.54,
+    "spread": 0.21
    },
    "title": "Focus",
    "unpaired": 0,
    "usable": false,
-   "why_not": "p90-p10 is 0.211, over 0.2"
+   "why_not": "p90-p10 is 0.210, over 0.2"
   },
   "humour": {
    "by_logger": [
@@ -1628,28 +1639,31 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 6,
       "ours/104923_Harkon": 3,
       "ours/105932_Aegoth": 3
      },
      "method": "line",
      "stats": {
-      "max": 5.971,
-      "median": 5.915,
-      "min": 5.871,
-      "n": 6,
-      "p10": 5.876,
-      "p90": 5.963,
-      "spread": 0.087
+      "max": 5.995,
+      "median": 5.909,
+      "min": 5.823,
+      "n": 12,
+      "p10": 5.855,
+      "p90": 5.969,
+      "spread": 0.114
      },
-     "usable": false,
+     "usable": true,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
-     "why_not": "n=6 is under 10"
+     "why_not": ""
     },
     {
      "filed": [
@@ -1683,6 +1697,7 @@
     },
     {
      "filed": [
+      "2026-11-08",
       "2026-11-11",
       "2026-11-12"
      ],
@@ -1690,24 +1705,25 @@
      "logs": {
       "ours/101431_Mizik": 1,
       "ours/102108_Mizik": 1,
-      "ours/133225_Aegoth": 2
+      "ours/133225_Aegoth": 2,
+      "ours/150356_Proficy": 3
      },
      "method": "line",
      "stats": {
       "max": 5.997,
-      "median": 5.925,
+      "median": 5.909,
       "min": 5.821,
-      "n": 4,
-      "p10": 5.852,
-      "p90": 5.976,
-      "spread": 0.124
+      "n": 7,
+      "p10": 5.843,
+      "p90": 5.954,
+      "spread": 0.111
      },
      "usable": false,
      "versions": [
       "4.7.478",
       "4.7.487"
      ],
-     "why_not": "n=4 is under 10"
+     "why_not": "n=7 is under 10"
     },
     {
      "filed": [
@@ -1735,31 +1751,31 @@
     }
    ],
    "methods": {
-    "line": 138,
+    "line": 147,
     "line_1s": 2,
     "printed": 17
    },
    "spread_without": {
-    "Claes": 0.179,
-    "Earth Lord (unnamed)": 0.219,
-    "Elmer": 0.196,
-    "Leviticus": 0.193,
+    "Claes": 0.178,
+    "Earth Lord (unnamed)": 0.207,
+    "Elmer": 0.19,
+    "Leviticus": 0.19,
     "Mystor": 0.2,
-    "Nikita": 0.197,
-    "Ours, client log": 0.199,
+    "Nikita": 0.193,
+    "Ours, client log": 0.197,
     "Ours, recorder (Magi)": 0.2,
-    "Ours, recorder (Monk)": 0.2,
-    "Ours, recorder (Serpent)": 0.2,
-    "Shikudo attacker (unnamed)": 0.2
+    "Ours, recorder (Monk)": 0.199,
+    "Ours, recorder (Serpent)": 0.198,
+    "Shikudo attacker (unnamed)": 0.197
    },
    "stats": {
     "max": 6.11,
-    "median": 5.912,
+    "median": 5.91,
     "min": 5.276,
-    "n": 155,
-    "p10": 5.801,
+    "n": 164,
+    "p10": 5.804,
     "p90": 6.0,
-    "spread": 0.199
+    "spread": 0.196
    },
    "title": "Moss, potash",
    "unpaired": 3,
@@ -1907,32 +1923,36 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 33,
       "ours/104923_Harkon": 30,
       "ours/105932_Aegoth": 38
      },
      "method": "line",
      "stats": {
-      "max": 36.849,
-      "median": 8.492,
+      "max": 59.029,
+      "median": 8.495,
       "min": 5.247,
-      "n": 68,
-      "p10": 8.44,
-      "p90": 17.547,
-      "spread": 9.107
+      "n": 101,
+      "p10": 8.438,
+      "p90": 17.36,
+      "spread": 8.922
      },
      "usable": false,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
-     "why_not": "p90-p10 is 9.107, over 0.2"
+     "why_not": "p90-p10 is 8.922, over 0.2"
     },
     {
      "filed": [
       "2026-10-27",
+      "2026-11-02",
       "2026-11-03"
      ],
      "logger": "Ours, recorder (Monk)",
@@ -1942,14 +1962,15 @@
       "ours/081532_Tabethys": 121,
       "ours/102138_Tabethys": 42,
       "ours/102828_Harkon": 58,
-      "ours/112717_Tabethys": 29
+      "ours/112717_Tabethys": 29,
+      "ours/135608_Mystor": 1
      },
      "method": "line",
      "stats": {
       "max": 250.253,
       "median": 8.493,
       "min": 0.054,
-      "n": 313,
+      "n": 314,
       "p10": 8.423,
       "p90": 8.568,
       "spread": 0.145
@@ -1957,6 +1978,7 @@
      "usable": true,
      "versions": [
       "4.7.450",
+      "4.7.470",
       "4.7.471"
      ],
      "why_not": ""
@@ -2023,27 +2045,27 @@
     }
    ],
    "methods": {
-    "line": 745,
+    "line": 779,
     "line_1s": 39
    },
    "spread_without": {
-    "Claes": 0.17,
-    "Elmer": 0.187,
-    "Ours, recorder (Alchemist)": 0.185,
+    "Claes": 0.173,
+    "Elmer": 0.191,
+    "Ours, recorder (Alchemist)": 0.189,
     "Ours, recorder (Infernal)": 0.202,
-    "Ours, recorder (Magi)": 0.184,
-    "Ours, recorder (Monk)": 1.293,
-    "Ours, recorder (Runewarden)": 0.191,
-    "Ours, recorder (Serpent)": 0.177
+    "Ours, recorder (Magi)": 0.183,
+    "Ours, recorder (Monk)": 2.102,
+    "Ours, recorder (Runewarden)": 0.194,
+    "Ours, recorder (Serpent)": 0.173
    },
    "stats": {
     "max": 307.989,
     "median": 8.492,
     "min": 0.026,
-    "n": 745,
-    "p10": 8.413,
-    "p90": 8.603,
-    "spread": 0.19
+    "n": 779,
+    "p10": 8.414,
+    "p90": 8.608,
+    "spread": 0.194
    },
    "title": "Rebounding after a smoke, third person",
    "unpaired": 0,
@@ -2617,28 +2639,31 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 10,
       "ours/104923_Harkon": 8,
       "ours/105932_Aegoth": 4
      },
      "method": "line",
      "stats": {
       "max": 1.574,
-      "median": 1.392,
+      "median": 1.201,
       "min": 0.805,
-      "n": 12,
-      "p10": 0.846,
-      "p90": 1.456,
-      "spread": 0.61
+      "n": 22,
+      "p10": 0.884,
+      "p90": 1.469,
+      "spread": 0.585
      },
      "usable": false,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
-     "why_not": "p90-p10 is 0.610, over 0.2"
+     "why_not": "p90-p10 is 0.585, over 0.2"
     },
     {
      "filed": [
@@ -2749,28 +2774,28 @@
     }
    ],
    "methods": {
-    "line": 39,
+    "line": 49,
     "printed": 154
    },
    "spread_without": {
-    "Claes": 0.198,
-    "Earth Lord (unnamed)": 0.181,
-    "Mystor": 0.243,
-    "Nikita": 0.191,
-    "Ours, recorder (Infernal)": 0.192,
+    "Claes": 0.213,
+    "Earth Lord (unnamed)": 0.199,
+    "Mystor": 0.267,
+    "Nikita": 0.198,
+    "Ours, recorder (Infernal)": 0.2,
     "Ours, recorder (Magi)": 0.176,
-    "Ours, recorder (Monk)": 0.188,
-    "Ours, recorder (Serpent)": 0.193,
-    "Shikudo attacker (unnamed)": 0.192
+    "Ours, recorder (Monk)": 0.198,
+    "Ours, recorder (Serpent)": 0.205,
+    "Shikudo attacker (unnamed)": 0.202
    },
    "stats": {
     "max": 1.574,
-    "median": 0.915,
+    "median": 0.919,
     "min": 0.65,
-    "n": 193,
+    "n": 203,
     "p10": 0.82,
-    "p90": 1.012,
-    "spread": 0.192
+    "p90": 1.019,
+    "spread": 0.199
    },
    "title": "Salve, short",
    "unpaired": 0,
@@ -2950,30 +2975,56 @@
       "-"
      ],
      "why_not": "n=1 is under 10"
+    },
+    {
+     "filed": [
+      "2026-11-02"
+     ],
+     "logger": "Ours, recorder (Monk)",
+     "logs": {
+      "ours/135608_Mystor": 2
+     },
+     "method": "line",
+     "stats": {
+      "max": 3.965,
+      "median": 3.13,
+      "min": 2.296,
+      "n": 2,
+      "p10": 2.463,
+      "p90": 3.798,
+      "spread": 1.335
+     },
+     "usable": false,
+     "versions": [
+      "4.7.470"
+     ],
+     "why_not": "n=2 is under 10"
     }
    ],
    "methods": {
+    "line": 2,
     "printed": 14
    },
    "spread_without": {
-    "Claes": 2.541,
-    "Earth Lord (unnamed)": 2.032,
-    "Elmer": 3.075,
-    "Nikita": 0.182
+    "Claes": 3.161,
+    "Earth Lord (unnamed)": 3.221,
+    "Elmer": 3.115,
+    "Nikita": 2.484,
+    "Ours, recorder (Monk)": 2.25
    },
    "stats": {
     "max": 3.98,
-    "median": 0.863,
+    "median": 0.867,
     "min": 0.724,
-    "n": 14,
-    "p10": 0.779,
-    "p90": 3.029,
-    "spread": 2.25
+    "n": 16,
+    "p10": 0.787,
+    "p90": 3.939,
+    "spread": 3.152
    },
    "title": "Salve, type not shown",
    "unpaired": 0,
    "usable": false,
-   "why_not": "p90-p10 is 2.250, over 0.2"
+   "why_not": "p90-p10 is 3.152, over 0.2"
   },
   "sip": {
    "by_logger": [
@@ -3311,25 +3362,28 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 12,
       "ours/104923_Harkon": 9,
       "ours/105932_Aegoth": 4
      },
      "method": "line",
      "stats": {
-      "max": 4.498,
-      "median": 4.42,
-      "min": 4.346,
-      "n": 13,
-      "p10": 4.378,
-      "p90": 4.495,
-      "spread": 0.117
+      "max": 4.527,
+      "median": 4.405,
+      "min": 4.288,
+      "n": 25,
+      "p10": 4.36,
+      "p90": 4.493,
+      "spread": 0.134
      },
      "usable": true,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
      "why_not": ""
@@ -3366,6 +3420,7 @@
     },
     {
      "filed": [
+      "2026-11-08",
       "2026-11-11",
       "2026-11-12"
      ],
@@ -3373,24 +3428,25 @@
      "logs": {
       "ours/101431_Mizik": 5,
       "ours/102108_Mizik": 3,
-      "ours/133225_Aegoth": 4
+      "ours/133225_Aegoth": 4,
+      "ours/150356_Proficy": 3
      },
      "method": "line",
      "stats": {
       "max": 4.576,
-      "median": 4.469,
-      "min": 4.355,
-      "n": 12,
-      "p10": 4.36,
-      "p90": 4.565,
-      "spread": 0.205
+      "median": 4.439,
+      "min": 4.348,
+      "n": 15,
+      "p10": 4.353,
+      "p90": 4.55,
+      "spread": 0.197
      },
-     "usable": false,
+     "usable": true,
      "versions": [
       "4.7.478",
       "4.7.487"
      ],
-     "why_not": "p90-p10 is 0.205, over 0.2"
+     "why_not": ""
     },
     {
      "filed": [
@@ -3442,33 +3498,33 @@
     }
    ],
    "methods": {
-    "line": 48,
+    "line": 63,
     "line_1s": 1,
     "printed": 394
    },
    "spread_without": {
-    "Claes": 0.203,
-    "Earth Lord (unnamed)": 0.195,
-    "Elmer": 0.193,
-    "Mystor": 0.216,
-    "Nikita": 0.178,
+    "Claes": 0.199,
+    "Earth Lord (unnamed)": 0.194,
+    "Elmer": 0.191,
+    "Mystor": 0.212,
+    "Nikita": 0.177,
     "Ours, recorder (Infernal)": 0.195,
-    "Ours, recorder (Magi)": 0.197,
-    "Ours, recorder (Monk)": 0.197,
-    "Ours, recorder (Serpent)": 0.195,
-    "Shikudo attacker (unnamed)": 0.196
+    "Ours, recorder (Magi)": 0.196,
+    "Ours, recorder (Monk)": 0.196,
+    "Ours, recorder (Serpent)": 0.194,
+    "Shikudo attacker (unnamed)": 0.195
    },
    "stats": {
     "max": 5.85,
-    "median": 4.405,
+    "median": 4.404,
     "min": 1.937,
-    "n": 442,
+    "n": 457,
     "p10": 4.31,
-    "p90": 4.505,
-    "spread": 0.195
+    "p90": 4.504,
+    "spread": 0.194
    },
    "title": "Sip",
-   "unpaired": 11,
+   "unpaired": 12,
    "usable": true,
    "why_not": ""
   },
@@ -3744,10 +3800,12 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 2,
       "ours/104923_Harkon": 2,
       "ours/105932_Aegoth": 3
      },
@@ -3755,17 +3813,18 @@
      "stats": {
       "max": 1.56,
       "median": 1.501,
-      "min": 1.478,
-      "n": 5,
-      "p10": 1.485,
-      "p90": 1.548,
-      "spread": 0.063
+      "min": 1.457,
+      "n": 7,
+      "p10": 1.47,
+      "p90": 1.542,
+      "spread": 0.072
      },
      "usable": false,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
-     "why_not": "n=5 is under 10"
+     "why_not": "n=7 is under 10"
     },
     {
      "filed": [
@@ -3878,28 +3937,28 @@
     }
    ],
    "methods": {
-    "line": 93,
+    "line": 95,
     "printed": 244
    },
    "spread_without": {
-    "Claes": 0.186,
-    "Earth Lord (unnamed)": 0.167,
-    "Elmer": 0.142,
-    "Mystor": 0.17,
-    "Nikita": 0.148,
+    "Claes": 0.185,
+    "Earth Lord (unnamed)": 0.165,
+    "Elmer": 0.141,
+    "Mystor": 0.169,
+    "Nikita": 0.147,
     "Ours, recorder (Magi)": 0.171,
-    "Ours, recorder (Monk)": 0.172,
+    "Ours, recorder (Monk)": 0.171,
     "Ours, recorder (Serpent)": 0.182,
-    "Shikudo attacker (unnamed)": 0.17
+    "Shikudo attacker (unnamed)": 0.169
    },
    "stats": {
     "max": 3.002,
     "median": 1.483,
     "min": 0.277,
-    "n": 337,
+    "n": 339,
     "p10": 1.403,
-    "p90": 1.572,
-    "spread": 0.169
+    "p90": 1.571,
+    "spread": 0.168
    },
    "title": "Smoke (lungs)",
    "unpaired": 13,
@@ -4242,28 +4301,31 @@
     },
     {
      "filed": [
+      "2026-12-01",
       "2026-12-02"
      ],
      "logger": "Ours, recorder (Magi)",
      "logs": {
+      "ours/091132_Aegoth": 2,
       "ours/104923_Harkon": 4,
       "ours/105932_Aegoth": 1
      },
      "method": "line",
      "stats": {
       "max": 14.101,
-      "median": 14.003,
-      "min": 13.969,
-      "n": 5,
-      "p10": 13.979,
-      "p90": 14.086,
-      "spread": 0.107
+      "median": 13.994,
+      "min": 13.943,
+      "n": 7,
+      "p10": 13.959,
+      "p90": 14.079,
+      "spread": 0.12
      },
      "usable": false,
      "versions": [
+      "4.7.544",
       "4.7.554"
      ],
-     "why_not": "n=5 is under 10"
+     "why_not": "n=7 is under 10"
     },
     {
      "filed": [
@@ -4297,6 +4359,7 @@
     },
     {
      "filed": [
+      "2026-11-08",
       "2026-11-11",
       "2026-11-12"
      ],
@@ -4304,24 +4367,25 @@
      "logs": {
       "ours/101431_Mizik": 1,
       "ours/102108_Mizik": 1,
-      "ours/133225_Aegoth": 2
+      "ours/133225_Aegoth": 2,
+      "ours/150356_Proficy": 1
      },
      "method": "line",
      "stats": {
-      "max": 14.025,
-      "median": 13.963,
+      "max": 14.131,
+      "median": 13.966,
       "min": 13.933,
-      "n": 4,
-      "p10": 13.941,
-      "p90": 14.007,
-      "spread": 0.066
+      "n": 5,
+      "p10": 13.944,
+      "p90": 14.089,
+      "spread": 0.144
      },
      "usable": false,
      "versions": [
       "4.7.478",
       "4.7.487"
      ],
-     "why_not": "n=4 is under 10"
+     "why_not": "n=5 is under 10"
     },
     {
      "filed": [
@@ -4373,19 +4437,19 @@
     }
    ],
    "methods": {
-    "line": 23,
+    "line": 26,
     "printed": 179
    },
    "spread_without": {
-    "Claes": 0.162,
-    "Earth Lord (unnamed)": 0.169,
-    "Elmer": 0.172,
-    "Leviticus": 0.159,
-    "Mystor": 0.194,
-    "Nikita": 0.144,
-    "Ours, recorder (Infernal)": 0.17,
-    "Ours, recorder (Magi)": 0.164,
-    "Ours, recorder (Monk)": 0.17,
+    "Claes": 0.164,
+    "Earth Lord (unnamed)": 0.174,
+    "Elmer": 0.173,
+    "Leviticus": 0.162,
+    "Mystor": 0.199,
+    "Nikita": 0.147,
+    "Ours, recorder (Infernal)": 0.169,
+    "Ours, recorder (Magi)": 0.167,
+    "Ours, recorder (Monk)": 0.171,
     "Ours, recorder (Serpent)": 0.17,
     "Shikudo attacker (unnamed)": 0.17
    },
@@ -4393,13 +4457,13 @@
     "max": 14.214,
     "median": 13.96,
     "min": 13.321,
-    "n": 202,
-    "p10": 13.886,
-    "p90": 14.054,
+    "n": 205,
+    "p10": 13.887,
+    "p90": 14.056,
     "spread": 0.169
    },
    "title": "Tree",
-   "unpaired": 2,
+   "unpaired": 3,
    "usable": true,
    "why_not": ""
   }
@@ -4450,8 +4514,8 @@
   "ours": {
    "fixed": 0,
    "held": 0,
-   "logs": 23,
-   "prompts": 30409,
+   "logs": 26,
+   "prompts": 32185,
    "wrapped": 0
   },
   "sentinel": {
@@ -5055,6 +5119,20 @@
   },
   {
    "family": "ours",
+   "file": "2026-11-02_135608_Mystor.log",
+   "filed": "2026-11-02",
+   "fixed_stamps": 0,
+   "held_stamps": 0,
+   "id": "ours/135608_Mystor",
+   "in_pools": true,
+   "logger": "Ours, recorder (Monk)",
+   "prompts": 41,
+   "unstamped_prompts": 0,
+   "version": "4.7.470",
+   "wrapped": 0
+  },
+  {
+   "family": "ours",
    "file": "2026-11-03_080944_Lauryyn.log",
    "filed": "2026-11-03",
    "fixed_stamps": 0,
@@ -5147,6 +5225,20 @@
    "in_pools": true,
    "logger": "Ours, recorder (Serpent)",
    "prompts": 486,
+   "unstamped_prompts": 0,
+   "version": "4.7.478",
+   "wrapped": 0
+  },
+  {
+   "family": "ours",
+   "file": "2026-11-08_150356_Proficy.log",
+   "filed": "2026-11-08",
+   "fixed_stamps": 0,
+   "held_stamps": 0,
+   "id": "ours/150356_Proficy",
+   "in_pools": true,
+   "logger": "Ours, recorder (Serpent)",
+   "prompts": 79,
    "unstamped_prompts": 0,
    "version": "4.7.478",
    "wrapped": 0
@@ -5265,6 +5357,20 @@
   },
   {
    "family": "ours",
+   "file": "2026-12-01_091132_Aegoth.log",
+   "filed": "2026-12-01",
+   "fixed_stamps": 0,
+   "held_stamps": 0,
+   "id": "ours/091132_Aegoth",
+   "in_pools": true,
+   "logger": "Ours, recorder (Magi)",
+   "prompts": 1656,
+   "unstamped_prompts": 0,
+   "version": "4.7.544",
+   "wrapped": 0
+  },
+  {
+   "family": "ours",
    "file": "2026-12-02_104923_Harkon.log",
    "filed": "2026-12-02",
    "fixed_stamps": 0,
@@ -5314,10 +5420,10 @@
     "max": 2.905,
     "median": 2.428,
     "min": 2.044,
-    "n": 172,
+    "n": 173,
     "p10": 2.329,
-    "p90": 2.515,
-    "spread": 0.186
+    "p90": 2.514,
+    "spread": 0.185
    }
   },
   {
@@ -5340,10 +5446,10 @@
     "max": 4.913,
     "median": 4.402,
     "min": 1.937,
-    "n": 435,
-    "p10": 4.309,
+    "n": 450,
+    "p10": 4.31,
     "p90": 4.5,
-    "spread": 0.191
+    "spread": 0.19
    }
   }
  ],
@@ -6591,22 +6697,24 @@
      },
      {
       "filed": [
+       "2026-12-01",
        "2026-12-02"
       ],
       "logger": "Ours, recorder (Magi)",
       "logs": {
+       "ours/091132_Aegoth": 1,
        "ours/104923_Harkon": 1,
        "ours/105932_Aegoth": 1
       },
       "printed": {
-       "3.12": 2
+       "3.12": 3
       },
       "ratio": 0.78,
       "stats": {
        "max": 3.12,
        "median": 3.12,
        "min": 3.12,
-       "n": 2,
+       "n": 3,
        "p10": 3.12,
        "p90": 3.12,
        "spread": 0.0
@@ -7154,6 +7262,6 @@
    }
   ],
   "own_ambiguous_packets": {},
-  "own_printed_rows": 1779
+  "own_printed_rows": 1826
  }
 }

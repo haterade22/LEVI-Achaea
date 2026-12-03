@@ -1,0 +1,178 @@
+# LEVI fight log | version 4.7.470 | started 2026-11-02 13:56:08 | opponent Mystor | our class Monk | attacked by Shaman | rounds alias
+# rows: <time> <kind> <text>. kinds: | line, P prompt, > we sent, +aff/-aff ours (GMCP), +def/-def ours (GMCP), +tar/-tar our tracker on the target, # note
+# alias lvfree holds: stand/g body/g gold/wield staff489282/combo Titonus nervestrike livestrike risingkick head
+13:56:08.326 | Mystor whispers something to a Vodun doll of Leviticus.
+13:56:08.326 | You take out some salve and quickly rub it on your head.
+13:56:08.327 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:08.727 | You may eat another plant or mineral.
+13:56:08.728 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:09.035 > endure
+13:56:09.035 +aff paralysis
+13:56:09.036 | Horror overcomes you as you realise that the curse of paralysis has manifested upon you once again.
+13:56:09.036 | A prickly stinging overcomes your body, fading away into numbness.
+13:56:09.037 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:09.079 > curing priority defence endure reset
+13:56:09.079 +def endure
+13:56:09.079 | You begin focusing on driving off attempts to paralyse you.
+13:56:09.080 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:09.141 > endure stop
+13:56:09.141 -aff paralysis
+13:56:09.142 | [Curing]: RIFTEAT MAGNESIUM
+13:56:09.142 | You eat a magnesium chip.
+13:56:09.142 | Your muscles unlock; you are no longer paralysed.
+13:56:09.143 | You have set the 'endure' defence to the 0 priority.
+13:56:09.143 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:09.195 -def endure
+13:56:09.197 | You cease focusing on driving off attempts to paralyse you.
+13:56:09.198 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:10.056 | Mystor whispers something to a Vodun doll of Leviticus.
+13:56:10.056 | You take out some salve and quickly rub it on your head.
+13:56:10.056 | The salve dissolves and quickly disappears after you apply it.
+13:56:10.057 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:10.664 | You may eat another plant or mineral.
+13:56:10.664 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:11.756 > endure
+13:56:11.756 +aff paralysis
+13:56:11.756 +aff haemophilia
+13:56:11.757 | Mystor points an imperious finger at you.
+13:56:11.757 | A prickly stinging overcomes your body, fading away into numbness.
+13:56:11.757 | The insidious power saps at your physical and mental reserves.
+13:56:11.757 | Health lost: 150 (unblockable).
+13:56:11.757 | A dull ache builds behind your eyes.
+13:56:11.757 | As Mystor gestures toward you, lines of sharp pain slash across your skin.
+13:56:11.758 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:11.804 > curing priority defence endure reset
+13:56:11.804 +def endure
+13:56:11.804 | You begin focusing on driving off attempts to paralyse you.
+13:56:11.805 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:11.854 | You have set the 'endure' defence to the 0 priority.
+13:56:11.854 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:11.980 > endure stop
+13:56:11.980 -aff paralysis
+13:56:11.983 | [Curing]: RIFTEAT MAGNESIUM
+13:56:11.983 | You eat a magnesium chip.
+13:56:11.983 | Your muscles unlock; you are no longer paralysed.
+13:56:11.984 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:12.161 -def endure
+13:56:12.161 | You cease focusing on driving off attempts to paralyse you.
+13:56:12.163 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:12.352 | The topical remedy dissolves into your skin with no effect.
+13:56:12.352 | You may apply another salve to yourself.
+13:56:12.353 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:13.304 | Mystor whispers something to a Vodun doll of Leviticus.
+13:56:13.304 | You take out some salve and quickly rub it on your head.
+13:56:13.305 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:13.442 | You may eat another plant or mineral.
+13:56:13.443 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:13.443 -aff haemophilia
+13:56:13.445 | [Curing]: RIFTEAT FERRUM
+13:56:13.445 | You eat a ferrum flake.
+13:56:13.445 | Your blood regains its ability to clot.
+13:56:13.446 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:13.541 | Health lost: 40 (raw).
+13:56:13.541 | You bleed 40 health.
+13:56:13.541 P H: Full, M: High, E: Full, W: High cexkdb-
+13:56:14.352 | You suddenly perceive the vague outline of an aura of rebounding around Mystor.
+13:56:14.353 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:15.037 | You may eat another plant or mineral.
+13:56:15.037 | Mystor's aura of weapons rebounding disappears.
+13:56:15.038 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:15.193 | Mystor takes a long drag off faes pipe.
+13:56:15.194 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:17.269 | The topical remedy dissolves into your skin with no effect.
+13:56:17.269 | You may apply another salve to yourself.
+13:56:17.270 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:19.407 | "Ahah!" Mystor exclaims triumphantly.
+13:56:19.408 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:21.329 | You may utilise the tree tattoo again.
+13:56:21.330 P H: Full, M: Full, E: Full, W: Full cexkdb-
+13:56:23.675 | You suddenly perceive the vague outline of an aura of rebounding around Mystor.
+13:56:23.677 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:56:31.000 | (Holocaust Inc): Morasla says, "Titonus."
+13:56:31.000 P H: Full, M: Full, E: Full, W: Full cexkdb-
+13:56:33.875 | (Holocaust Inc): Morasla says, "I need your energy."
+13:56:33.876 P H: Full, M: Full, E: Full, W: Full cexkdb-
+13:56:48.179 | (Holocaust Inc): Titonus says, "I've heard it called many things before..."
+13:56:48.181 P H: Full, M: Full, E: Full, W: Full cexkdb-
+13:57:03.824 | (Holocaust Inc): Morasla says, "Well I want to call it 'brat energy' but don't want to upset you either cause I don't know you like that."
+13:57:03.825 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:06.488 | (Holocaust Inc): Titonus says, "Maybe Arador is a better fit since he likes to father children with the youth."
+13:57:06.489 P H: Full, M: High, E: Full, W: Full cexkdb-
+13:57:15.171 | (Holocaust Inc): Morasla says, "Gross."
+13:57:15.173 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:19.567 | (Holocaust Inc): Titonus says, "Exactly."
+13:57:19.568 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:21.428 > def
+13:57:21.482 | You have the following defences:
+13:57:21.482 | You are blind.
+13:57:21.482 | You are extremely heavy and difficult to move.
+13:57:21.482 | You are deaf.
+13:57:21.482 | The endurance of the great ox flows through you.
+13:57:21.482 | Mentally bolstered by the power of the megalith.
+13:57:21.484 | Illuminated by the light of the moon.
+13:57:21.484 | Your wounds are being staunched by the moss tattoo.
+13:57:21.484 | The vitality of the boar is energising you.
+13:57:21.484 | Your vision is heightened to see in the dark.
+13:57:21.485 | You are enchanted against magic damage.
+13:57:21.485 | You are walking on a small cushion of air.
+13:57:21.485 | You are tempered against fire damage.
+13:57:21.485 | You are enchanted against cold damage.
+13:57:21.485 | You are surrounded by a cloak of protection.
+13:57:21.486 | You are enchanted against electric damage.
+13:57:21.486 | You are feeling extremely energetic.
+13:57:21.486 | You are coated in an insulating unguent.
+13:57:21.486 | You possess the sight of the third eye.
+13:57:21.486 | You are enchanted against fire damage.
+13:57:21.486 | Your resistance to damage by poison has been increased.
+13:57:21.486 | You have insomnia, and cannot easily go to sleep.
+13:57:21.486 | Your sense of time is heightened, and your reactions are speeded.
+13:57:21.486 | Your senses are magically heightened.
+13:57:21.486 | Your mind has been attuned to the realm of Death.
+13:57:21.486 | You have enhanced your vision to be able to see traces of lifeforce.
+13:57:21.487 | You are protected from the fangs of serpents.
+13:57:21.487 | You are attempting to avoid physical attacks.
+13:57:21.487 | Your body is weathering the storm of life a little better.
+13:57:21.487 | You are resisting magical damage.
+13:57:21.487 | You are regenerating lost health through the power of Kaido.
+13:57:21.487 | Your skin is toughened.
+13:57:21.487 | Your regeneration is boosted.
+13:57:21.487 | You are using your superior constitution to prevent nausea.
+13:57:21.487 | You are utilising the trance to store Kai energy.
+13:57:21.487 | You will call upon your fortitude in need.
+13:57:21.488 | Your hands are gripping your wielded items tightly.
+13:57:21.488 | You are feeling quite selfish.
+13:57:21.488 | You are enacting the Live Oak form.
+13:57:21.488 | Your actions are cloaked in secrecy.
+13:57:21.488 | You will attempt to parry attacks to your left leg.
+13:57:21.488 | You are benefitting from a 15% bonus to experience gain.
+13:57:21.488 | You are benefitting from a 13% bonus to critical hits.
+13:57:21.488 | You have a critical hit bonus lasting 2 hours and 18 minutes.
+13:57:21.488 | You have a critical hit penalty lasting 4 hours and 16 minutes.
+13:57:21.488 > show str
+13:57:21.488 > show dex
+13:57:21.488 > show int
+13:57:21.488 > show con
+13:57:21.488 | You are protected by 42 defences.
+13:57:21.488 | Currently, we have invested our glorious wealth to obtain the following boons:
+13:57:21.489 | Draconic fury
+13:57:21.489 | Equilibrium used: 0.42s.
+13:57:21.490 >  
+13:57:21.490 | H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.536 | Your strength is 16.
+13:57:21.537 P H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.637 | Your dexterity is 15.
+13:57:21.638 P H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.638 | Your intelligence is 15.
+13:57:21.639 P H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.639 | Your constitution is 16.
+13:57:21.640 P H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.641 P H: Full, M: High, E: Full, W: High cxkdb-
+13:57:21.837 | You have recovered equilibrium.
+13:57:21.838 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:23.320 >  
+13:57:23.475 | (Holocaust Inc): Morasla says, "I MEANT."
+13:57:23.476 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:23.477 P H: Full, M: High, E: Full, W: High cexkdb-
+13:57:23.541 >  
+13:57:23.595 P H: Full, M: High, E: Full, W: High cexkdb-
+# stopped: nothing naming Mystor for 60 s | 174 rows | 76.0 s

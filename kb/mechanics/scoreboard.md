@@ -28,6 +28,7 @@ A log splits at its first sent `setalias lv...` row, because `aconfig rounds ali
 | ours/122916_Antoninus | raw | Monk | 4.7.470 | 2298.7 | 0.77 | 23 | 5 of 6 | 16.7% | 0 | 0 | 0 | 20.1 |
 | ours/122916_Antoninus | alias | Monk | 4.7.470 | 602.5 | 0.03 | 1 | 25 of 25 | 3.8% | 0 | 0 | 0 | 23.7 |
 | ours/131934_Titonus | alias | Monk | 4.7.470 | 38.3 | 0.00 | 0 | 9 of 9 | 0.0% | 1 | 0 | - | 22.8 |
+| ours/135608_Mystor | alias | Monk | 4.7.470 | 75.3 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | - |
 | ours/080944_Lauryyn | alias | Monk | 4.7.471 | 23.8 | 0.00 | 0 | 10 of 10 | 0.0% | 2 | 0 | 0 | 23.9 |
 | ours/081009_Froedine | alias | Monk | 4.7.471 | 270.7 | 0.23 | 7 | 46 of 49 | 1.9% | 3 | 0 | 4 | 16.2 |
 | ours/081532_Tabethys | alias | Monk | 4.7.471 | 847.2 | 0.00 | 0 | 43 of 43 | 0.0% | 11 | 0 | 0 | 19.8 |
@@ -35,6 +36,7 @@ A log splits at its first sent `setalias lv...` row, because `aconfig rounds ali
 | ours/102828_Harkon | alias | Monk | 4.7.471 | 315.6 | 0.07 | 2 | 44 of 44 | 0.0% | 8 | 0 | 2 | 14.9 |
 | ours/120238_Aegoth | raw | Infernal | 4.7.478 | 155.6 | 8.31 | 26 | 0 of 2 | 0.0% | 0 | 0 | 0 | 14.0 |
 | ours/164635_Saibel | raw | Serpent | 4.7.478 | 119.2 | 0.13 | 6 | 0 of 0 | - | 0 | 0 | - | 38.8 |
+| ours/150356_Proficy | raw | Serpent | 4.7.478 | 65.0 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | - |
 | ours/101216_Ysindrolir | raw | Serpent | 4.7.478 | 102.0 | 0.83 | 12 | 0 of 0 | - | 0 | 0 | - | 27.1 |
 | ours/101431_Mizik | raw | Serpent | 4.7.478 | 387.7 | 0.75 | 45 | 0 of 10 | 0.0% | 0 | 0 | 3 | 17.9 |
 | ours/102100_Vrox | raw | Serpent | 4.7.487 | 3.9 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | 7.4 |
@@ -43,6 +45,7 @@ A log splits at its first sent `setalias lv...` row, because `aconfig rounds ali
 | ours/083421_Xylarys | raw | Serpent | 4.7.510 | 180.8 | 0.03 | 0 | 0 of 0 | - | 0 | 0 | - | 22.5 |
 | ours/094536_Ficus | raw | Serpent | 4.7.524 | 78.9 | 0.38 | 9 | 0 of 1 | 0.0% | 0 | 0 | 0 | 26.1 |
 | ours/095448_Akri | raw | Serpent | 4.7.524 | 83.4 | 0.00 | 0 | 0 of 0 | - | 0 | 0 | - | 27.4 |
+| ours/091132_Aegoth | raw | Magi | 4.7.544 | 407.2 | 0.47 | 21 | 0 of 0 | - | 0 | 0 | - | - |
 | ours/104923_Harkon | raw | Magi | 4.7.554 | 173.2 | 0.84 | 30 | 0 of 0 | - | 0 | 0 | - | - |
 | ours/105932_Aegoth | raw | Magi | 4.7.554 | 304.9 | 0.47 | 17 | 0 of 0 | - | 0 | 0 | - | - |
 
@@ -184,6 +187,23 @@ Monk, v4.7.470, 2026-11-02. Rows 0-532, 38.3 s.
 - The run line reads `Running queued <type> command: LVFREE`, the form we expected but have not proved (plan, step 3 question 1). Check these rows by eye before trusting the alias numbers. 9 rows here; the first: `[System]: Running queued free command: LVFREE`.
 - Rewrite rows: 230.
 
+### 2026-11-02_135608_Mystor.log, alias rounds
+
+Monk, v4.7.470, 2026-11-02. Rows 0-177, 75.3 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.00 (0 / 1) | <= 0.1 per recovery | PASS |
+| `was added to your` rows | 0 | <= 2 | PASS |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | FAIL |
+| Alias complaints | 0 | none | PASS |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | no attack sent (0 recoveries, 0.0 s active) | - | - |
+
+- No run line names a round alias, so the fire-time measures saw no alias round. Find the real wording in this log's `[System]: Running queued` rows before reading them.
+
 ### 2026-11-03_080944_Lauryyn.log, alias rounds
 
 Monk, v4.7.471, 2026-11-03. Rows 0-1626, 23.8 s.
@@ -317,6 +337,21 @@ Serpent, v4.7.478, 2026-11-07. Rows 0-2067, 119.2 s.
 | Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
 | Rounds per minute in attack bursts | 38.8 (52 recoveries, 80.5 s active) | - | - |
 
+### 2026-11-08_150356_Proficy.log, raw rounds
+
+Serpent, v4.7.478, 2026-11-08. Rows 0-328, 65.0 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.00 (0 / 1) | <= 0.1 per recovery | - |
+| `was added to your` rows | 0 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | no attack sent (0 recoveries, 0.0 s active) | - | - |
+
 ### 2026-11-11_101216_Ysindrolir.log, raw rounds
 
 Serpent, v4.7.478, 2026-11-11. Rows 0-2815, 102.0 s.
@@ -446,6 +481,21 @@ Serpent, v4.7.524, 2026-11-25. Rows 0-1432, 83.4 s.
 | Alias complaints | 0 | none | - |
 | Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
 | Rounds per minute in attack bursts | 27.4 (17 recoveries, 37.2 s active) | - | - |
+
+### 2026-12-01_091132_Aegoth.log, raw rounds
+
+Magi, v4.7.544, 2026-12-01. Rows 0-6595, 407.2 s.
+
+| Measure | Value | Bar | Verdict |
+|---|---|---|---|
+| Refusals per recovery | 0.47 (21 / 45) | <= 0.1 per recovery | - |
+| `was added to your` rows | 21 | <= 2 | - |
+| Setup before spender, per flush | 0 of 0 | every round | - |
+| Superseded attacks that ran | no attack ran (0 / 0) | <= 5% | - |
+| Echoed rewrites whose new text fired | 0 new, 0 old, 0 not shown (0 sent, 0 echoed) | >= 5 fire new text | - |
+| Alias complaints | 0 | none | - |
+| Attacks naming a target other than the last set | not measured: no `st` or `settarget` known when an attack ran | none | - |
+| Rounds per minute in attack bursts | no attack sent (0 recoveries, 0.0 s active) | - | - |
 
 ### 2026-12-02_104923_Harkon.log, raw rounds
 

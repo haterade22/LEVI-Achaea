@@ -387,6 +387,17 @@ dangerous_abilities:
   - entomb: "Instant kill at 50% health if burrowed"
   - titan: "Impervious to damage"
 
+our_reaction: |  # Algedonic.AntiEarthlord (algedonic_defense_1.0/003_Kill_Alarms), v4.7.563. Not yet seen in a fight: no log has a calcify
+  His trap is the salve. A leg breaks, the server puts restoration (4.0 s) on it, and the calcify of the head comes one balance later
+  (POWDERISE, 2.9 s) while the salve is down. A player: "if you skip a leg apply and wait to apply for head/torso as the earth
+  lord gives calcify/breaks, you will sometimes just die anyway"; the developers then slowed the calcify by 0.1 s (classlead #54, live).
+  A restoration chooses its limb when it RESOLVES, so when a leg breaks and the head is damaged or one hit from it, we
+  put `curing queue insert 1 restoration to head` in front of the leg. The leg heals 4 s later: that is the price.
+  A leg that becomes mangled counts as a break too, because it calls our salve as well. A mangled leg that heals to damaged does not.
+  Not while we are slick, under aeon, or with a salve at work. The order goes out of the queue after 3 s when it was not used.
+  A calcified head: a box. Red with a damaged head (AVALANCHE makes it mangled, record 2534) and with a mangled one (the
+  calcify kills when it ends, record 2543).
+
 avoid:
   - "Having both legs broken (prone setup)"
   - "Letting calcify complete without curing"

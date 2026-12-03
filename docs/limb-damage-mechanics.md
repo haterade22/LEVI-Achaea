@@ -180,10 +180,12 @@ selfLimbDamage[limb] = { damage, lastHit, hitCount, threshold }
 ### Processing Flow (`target_appliedTo()`)
 
 ```
-1. Check if previous apply was MENDING (2s detection window)
-   → If yes: clear break affliction (left first), short salve bal (1.1s)
+1. target_salveBluff(): is this row inside a restoration that we believe in (3.7s, x1.5 for a scalded target)?
+   → If the first row can have been a MENDING (next row under 1.4s): clear the break of the OTHER limb, stop the
+     timers of the first row, short salve bal (1.1s), then go on with this row
+   → Else it is a bluff: nothing changes (kb/afflictions/cure-channels.md, "A salve inside a restoration")
 2. Check for damaged/mangled LEFT limb first
-   → If yes: set 4.0s checkBreak timer, set 4.0s salve bal
+   → If yes: set the 3.7s checkBreak timer and the 4.0s salve bal (both x1.5 for a scalded target)
 3. Else check RIGHT limb
    → If yes: same timers
 4. Else check for broken LEFT limb

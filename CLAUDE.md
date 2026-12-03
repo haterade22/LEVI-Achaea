@@ -98,6 +98,11 @@ Up to five sessions work on this repository at the same time. `C` below is `C:/P
 6. If you see an unrelated problem, report it in one line. Do not examine it.
 7. If that unrelated problem is a red main, claim it under Rule A. A subagent reports it to its parent instead.
 
+**Rule C - Clean up what you made, as soon as you do not need it (the maintainer, 2026-12-02).** This covers processes, background commands, temporary folders and files, review copies, worktrees and branches.
+1. Give each script its own file, `</dev/null` and a `timeout`. Never send an empty or a nested heredoc to `python -`: it waits without end and uses a whole processor core.
+2. A command that was moved to the background or stopped by its time limit still runs. Stop it (`TaskStop`, or `taskkill /T /F /PID <its bash>`), and then see that its child process is gone.
+3. Before your final report, and when a subagent ends, list the children of your own `claude.exe` and your folders in the temp folder and beside the repository. Stop and delete yours. Report what you cannot delete. Never touch what another session made.
+
 ---
 
 ## Build, Test and Release (MANDATORY)
@@ -245,7 +250,7 @@ Read the document of a system before you change that system. The left column kee
 | Versioning & Auto-Update; the merge rules and their incidents | `docs/ai-includes/git-and-release.md` |
 | Development Guidelines; Testing Approach; Important Considerations; Technical Context; Key Concepts; GMCP Data Reference; Resources & References; Questions to Ask When Developing | `docs/reference/development-notes.md`; test rules in `CONTRIBUTING.md` and `.claude/rules/tests.md` |
 | Agent Teams; porting foreign combat scripts | `docs/ai-includes/agent-teams.md`; the brief every subagent reads first: `docs/ai-includes/agent-brief.md` |
-| Outside models (Gemini, Kimi, Codex): `/outside-team`, only when the user asks for them | `docs/outside-models.md` |
+| Outside models (Gemini, Kimi, Codex, Grok): `/outside-team`, only when the user asks for them | `docs/outside-models.md` |
 | What loads in a session, hooks, this machine | `docs/reference/harness-facts.md` |
 | Decisions | `docs/adrs/` |
 | Templates for new offence, limb and lock code | `.claude/templates/README.md` |

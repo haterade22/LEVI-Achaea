@@ -265,6 +265,8 @@ end
 -- "staffcast horripilation X" -> "Horripilation", "cast meteorite at X flaming 4" ->
 -- "Meteorite flaming 4". Every spell the tree sends names its target first after the spell word.
 function magi.offense.spellLabel(spell)
+  local given = spell:match("^vibe destabilise %a+ %S+ (%a+)$")
+  if given then return "Overload " .. given end
   local s = spell:gsub("^staffcast ", ""):gsub("^cast ", "")
   local name, rest = s:match("^(%a+)%s*(.*)$")
   if not name then return spell end
@@ -382,6 +384,13 @@ end
 -- Reset (on target change, death, etc.)
 ----------------------------------------------------------------
 
+-- A sent overload used up its vibration, and no row of ours says so: the next one takes another (overloadPick).
+function magi.offense.overloadSpent()
+  local st = magi.offense.state
+  if st.overload and vibes_inRoom then vibes_inRoom[st.overload.vibe] = nil end
+  st.overload = nil
+end
+
 function magi.offense.reset()
   local st = magi.offense.state
   st.burns = 0
@@ -398,26 +407,93 @@ function magi.offense.reset()
   if st.scaldedTimer then killTimer(st.scaldedTimer); st.scaldedTimer = nil end
   st.routeEarthNoted = nil   -- the water route's once-per-bonk earth note (v4.7.421)
   st.routeRefulminated = nil -- the water route's one re-fulminate per bonk (v4.7.421)
+  magi.offense.overloadSpent()
 end
 
 ----------------------------------------------------------------
--- Meteorite Shield Breaking (4 variants from xMagi reference)
+-- Shield breaking: METEORITE, or ERODE when the time counts
 ----------------------------------------------------------------
-
-function magi.offense.selectMeteorite(rec)
+-- What our logs show (8 casts, kb/raw/logs/ours/2026-12-01_091132_Aegoth.log and 2026-12-02_105932_Aegoth.log):
+--   * The CAST grows resonance at once, through a shield as well: air and the plane of the variant, with
+--     their afflictions (15 of the 15 planes that could grow). So no cast is an empty round.
+--   * The meteorite lands 3.4 to 4.0 s after a "4". One of the 8 found a shield, 5 found none, 2 targets died.
+--   * It costs 1.87 s. ERODE breaks the shield at once for about 1.95 s (2.50 s base) and grows nothing.
+-- So a meteorite is a good round, and so is a second one while the first still falls. ERODE is for the two
+-- cases where a meteorite loses: a kill waits behind the shield, or no plane can grow.
+function magi.offense.selectMeteorite(rec, kill)
   local r = magi.resonance
   local st = magi.offense.state
+  local erode = "cast erode at " .. target .. " maintain"   -- MAINTAIN: the resonance stays
   local fireWillBurn = (r.fire > 0) and (r.fire < 3)
 
+  if kill then
+    return wGo(rec, erode, "P2 shield strip: %s waits behind the shield, and a meteorite needs 4 s", kill)
+  end
+  -- The water route wants water 2 for its bonk, and earth 1 once the target is scalded (magma brings earth too).
+  if st.mode == "waterroute" then
+    if r.water < 2 then
+      return wGo(rec, "cast meteorite at " .. target .. " frozen 4", "P2 shield strip, water route: water %s is under 2", r.water)
+    elseif r.earth == 0 and (st.scalded or magi.offense.hasAff("scalded")) then
+      return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip, water route: earth is 0 and the bonk needs 1")
+    elseif r.fire < 3 then
+      return wGo(rec, "cast meteorite at " .. target .. " flaming 4", "P2 shield strip, water route: fire %s is under 3", r.fire)
+    end
+    return wGo(rec, erode, "P2 shield strip, water route: no plane that the route wants can grow")
+  end
+  -- Salve mode: a broken limb, paralysis and cracked ribs (earth) first, as its own tree builds.
+  if st.mode == "salve" and r.earth < 3 then
+    return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip, salve mode: earth resonance %s is under 3", r.earth)
+  end
   if fireWillBurn then
     return wGo(rec, "cast meteorite at " .. target .. " flaming 4", "P2 shield strip: fire resonance %s is above 0 and under 3", r.fire)
-  elseif r.earth < 3 or st.calcifiedTorso then
+  elseif r.earth < 3 or (st.calcifiedTorso and r.air < 3) then
     return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip: earth resonance %s is under 3 or the torso is calcified (%s)", r.earth, st.calcifiedTorso)
   elseif r.water < 3 then
     return wGo(rec, "cast meteorite at " .. target .. " frozen 4", "P2 shield strip: water resonance %s is under 3", r.water)
   else
-    return wGo(rec, "cast erode at " .. target .. " maintain", "P2 shield strip: every resonance is at its cap for a meteorite")
+    return wGo(rec, erode, "P2 shield strip: every resonance is at its cap for a meteorite")
   end
+end
+
+-- OUR METEORITES IN FLIGHT (general/024). "You sense your arcane work unravel as no wards are found to shatter."
+-- names nobody, and the target can change in the 4 s before it. So the cast line notes who it is for.
+function magi.offense.meteorCast(who, secs)
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.magiMeteors = ataxiaTemp.magiMeteors or {}
+  table.insert(ataxiaTemp.magiMeteors, { who = who, due = getEpoch() + (secs or 4) })
+end
+
+-- One came down: takes it off the list and returns its target, nil when we know of none. `who` when the row names
+-- them, else the next one due. A target that died gives no row (Dunn, 2026-12-01 09:13:41), so an entry that is
+-- over by more than a second is dropped.
+function magi.offense.meteorLanded(who)
+  local kept, best = {}, nil
+  for _, m in ipairs(ataxiaTemp and ataxiaTemp.magiMeteors or {}) do
+    if getEpoch() - m.due <= 1 then
+      kept[#kept + 1] = m
+      if (not who or m.who == who) and (not best or m.due < kept[best].due) then best = #kept end
+    end
+  end
+  if ataxiaTemp then ataxiaTemp.magiMeteors = kept end
+  return best and table.remove(kept, best).who or nil
+end
+
+-- "A LEVEL OF FREEZE", the same for FREEZE (general/021) and the frozen meteorite (general/024): the insulation
+-- goes, then they shiver, then they are frozen. Records it and returns the word for the party call.
+-- FROSTBITE: "While suffering from frostbite, the next time you are frozen if you possess the insulation defence
+-- it will be stripped and you will be struck with the freezing attack directly. Your frostbite will fade when this
+-- occurs." (kb/raw/live/affliction_show/frostbite.txt). So with both, one level strips AND lands the next stage.
+function magi.offense.freezeLevel()
+  local insulated = not haveAff("nocaloric")
+  local frostbite = insulated and haveAff("frostbite")
+  local gave = "insulation stripped"
+  if insulated then tarAffed("nocaloric") end
+  if not insulated or frostbite then
+    gave = haveAff("shivering") and "frozen" or "shivering"
+    if not haveAff(gave) then tarAffed(gave) end
+  end
+  if frostbite then erAff("frostbite") end
+  return gave
 end
 
 ----------------------------------------------------------------
@@ -465,15 +541,28 @@ function magi.offense.pickSpell(rec)
   local emearth = (not st.calcifiedTorso) and (r.earth == 3)
     and (frostbite >= 0.5 or burning > 1 or shivering >= 0.5 or not caloric)
 
+  local frozen = magi.offense.getAffProb("frozen") >= 0.5
+  local hypothermia = magi.offense.getAffProb("hypothermia") >= 0.5
+  local shielded = magi.offense.targetShielded() and true or false
+  local destroy = conflagrated and hp < magi.offense.config.destroyThreshold
+
   --=== PRIORITY 1: DESTROY (conflagrated + low HP) ===--
-  if conflagrated and hp < magi.offense.config.destroyThreshold then
+  -- Not at a shield: "aggressive (blocked by shield/prismatic)" (kb/raw/abadmin/elementalism_destroy_3257.txt).
+  if destroy and not shielded then
     return wGo(rec, "cast destroy at " .. target, "P1 destroy: conflagrated and health %s%% is under %s%%", hp, magi.offense.config.destroyThreshold)
   end
-  wSk(rec, "destroy", "P1: needs conflagrated (%s) and health %s%% under %s%%", conflagrated, hp, magi.offense.config.destroyThreshold)
+  wSk(rec, "destroy", "P1: needs conflagrated (%s) and health %s%% under %s%%, and no shield (%s)", conflagrated, hp, magi.offense.config.destroyThreshold, shielded)
 
-  --=== PRIORITY 2: SHIELD STRIP (meteorite variants) ===--
-  if magi.offense.targetShielded() then
-    return magi.offense.selectMeteorite(rec)
+  --=== PRIORITY 2: SHIELD STRIP (a meteorite, or erode when a kill waits behind the shield) ===--
+  if shielded then
+    local kill = destroy and "destroy"
+    if mode == "waterroute" then
+      kill = kill or (frozen and "glaciate") or (magi.offense.getAffProb("slickness") >= 0.5 and "a freeze on a slick target")
+    else
+      kill = kill or (frozen and hypothermia and freso and "glaciate")
+        or (hp <= (mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and "stormhammer")
+    end
+    return magi.offense.selectMeteorite(rec, kill)
   end
   wSk(rec, "meteorite", "P2: the target has no shield up")
 
@@ -485,7 +574,7 @@ function magi.offense.pickSpell(rec)
   -- What still applies is above this line: the stale-burn reset (bookkeeping only), P1 DESTROY (it
   -- slays a conflagrated target at 40% health or less, Elementalism.wiki:144, and P1 casts it under
   -- destroyThreshold; the route never conflagrates, but a fire-mode round before ww can leave one)
-  -- and P2's shield strip (no spell reaches a shielded target). dispatch's guards (class, balance
+  -- and P2's shield strip (a shield blocks the route's spells). dispatch's guards (class, balance
   -- and equilibrium, aeon, a target) ran before selectSpell.
   if mode == "waterroute" then
     return magi.offense.WATERROUTE
@@ -498,8 +587,6 @@ function magi.offense.pickSpell(rec)
   -- (magi_offense_tracking/005) and only a target change or `mm reset` clears it, so after the
   -- target applied caloric (frozen) and restoration (hypothermia) P3 kept casting glaciate at a
   -- target it does not hurt. The same V3 read lets P7 lay hypothermia again once it is cured.
-  local frozen = magi.offense.getAffProb("frozen") >= 0.5
-  local hypothermia = magi.offense.getAffProb("hypothermia") >= 0.5
   if frozen and hypothermia and freso then
     return wGo(rec, "cast glaciate at " .. target, "P3 glaciate: frozen, hypothermic and water %s / air %s are both 2 or more", r.water, r.air)
   end
@@ -865,6 +952,32 @@ function magi.offense.routeTargetHP()
   return ataxiaTemp.lastAssess
 end
 
+-- OVERLOAD (Crystalism, kb/raw/abadmin/crystalism_overload_3289.txt): VIBE DESTABILISE <vibe> <target> <affliction>
+-- spends one vibration and gives the target paralysis, slickness or anorexia, as we choose. It must be learned, and
+-- no log has its rows or its equilibrium cost (kb/CONFLICTS.md #39). So it is OFF until the player says
+-- `mm overload on` (saved). One try per bonk: no row tells V3 that it landed or that the game refused it, and
+-- without the limit each next press would spend the next vibration.
+-- Only vibrations whose destabilising neither hurts us nor heals them (crystalism_destabilise_2060.txt): creeps,
+-- disorientation, palpitation and plague strike "everyone in the room", and dissonance breaks our shield too.
+local SPARE_VIBES = { "alarm", "reverberation", "lullaby", "tremors" }
+
+function magi.offense.overloadPick()
+  if not (ataxia and ataxia.settings and ataxia.settings.magiOverload) then return nil end
+  local used = magi.offense.state.overload
+  if used then
+    if getEpoch() < used.till then return used.vibe, used.piece end   -- still the same round: it waits in the queue
+    return nil
+  end
+  local missing, n = nil, 0
+  for _, aff in ipairs(FOCUS_LOCK) do
+    if not magi.offense.hasAff(aff) then missing, n = aff, n + 1 end
+  end
+  if n ~= 1 then return nil end
+  for _, vibe in ipairs(SPARE_VIBES) do
+    if vibes_inRoom and vibes_inRoom[vibe] then return vibe, missing end
+  end
+end
+
 -- The pick, with no echo: returns the spell, the step ("opener", "bonk" or "finisher") and why.
 function magi.offense.waterRoutePick()
   local r = magi.resonance
@@ -874,13 +987,20 @@ function magi.offense.waterRoutePick()
   local slick = magi.offense.getAffProb("slickness") >= 0.5
 
   -- THE KILL: "freeze (frozen, stuttering) => glaciate (or hypothermia if they are somehow not in
-  -- glaciate-kills-them-in-one range)". Glaciate needs only frozen ("terrible damage upon those
-  -- that are already frozen", Elementalism.wiki:218), not P3's hypothermia and water/air 2+
-  -- (kb/CONFLICTS.md #31). It comes before the major-water emanation: a frozen target is one
+  -- glaciate-kills-them-in-one range)". It does not need P3's hypothermia.
+  -- WATER AND AIR 2 (kb/CONFLICTS.md #31): the game's record names only "already frozen", but a player's
+  -- report says that glaciate needs both planes at 2, and the developer's answer does not deny it
+  -- (classlead #205). No log has a glaciate. If the report is right, a glaciate below that is refused, and
+  -- the route sent it again and again. If it is wrong, the freeze costs one round (two from 0 and 0), and
+  -- still gives its damage and the resonance afflictions. The route's own order has both at 2 by now (a
+  -- fulminate, then two freezes). The kill comes before the major-water emanation: a frozen target is one
   -- caloric from losing it (unless slick or hypothermic), so the kill, or the hypothermia that
   -- holds frozen, does not wait, and the emanation's freeze level (:242) is wasted on a target
   -- already frozen.
   if frozen then
+    if r.water < 2 or r.air < 2 then
+      return "cast freeze at " .. t, "finisher", "frozen, but water " .. r.water .. " and air " .. r.air .. ": glaciate may need 2 and 2"
+    end
     local killAt = magi.offense.config.glaciateKillAt
     local hp = magi.offense.routeTargetHP()
     local known = hp ~= nil
@@ -895,6 +1015,12 @@ function magi.offense.waterRoutePick()
         or "glaciate off: hypothermia first"
     end
     return "cast glaciate at " .. t, "finisher", "frozen and hypothermic"
+  end
+
+  -- One piece of the focus lock is missing: OVERLOAD gives exactly that one ('mm overload on').
+  local vibe, piece = magi.offense.overloadPick()
+  if vibe then
+    return "vibe destabilise " .. vibe .. " " .. t .. " " .. piece, "finisher", "overload: only " .. piece .. " is missing"
   end
 
   -- AFTER THE BONK: the target is slick, so the freezes stick (shivering and frozen are cured by
@@ -940,6 +1066,15 @@ function magi.offense.waterRoutePick()
     return "cast fulminate at " .. t, "opener", "air 0: fulminated + asthma"
   end
 
+  -- EARTH 0: one BOMBARD first. It grows air and earth a level each (a broken limb, clumsiness) for 1.87 s (OURS).
+  -- A plane loses a level 8.4 to 8.7 s after the last cast that drew on it (OURS, 47 of them, .claude/classes/magi.md),
+  -- and the four rounds before the mudslide take 7.2 s of equilibrium and our key presses. So one late round loses
+  -- the magma's earth, and then the mudslide gives no paralysis and there is no lock. PEBBLE does the same as
+  -- BOMBARD here, but it must be learned and no log has it.
+  if r.earth == 0 then
+    return "cast bombard at " .. t, "opener", "earth 0: the bonk needs 1 for its paralysis"
+  end
+
   -- BONK, at water 2 (water 3 never reaches here). The mudslide gives slickness and prone
   -- (Elementalism.wiki:364); the water it adds, 2 -> 3, gives anorexia (major water), and the
   -- earth, 1 -> 2, a short stun and paralysis (moderate earth, :62). Asthma is not required:
@@ -968,15 +1103,19 @@ function magi.offense.selectWaterRouteSpell()
   magi.offense.echo("<gold>Route " .. step .. ": <white>" .. routeSpellName(spell) .. " <dim_grey>(" .. why .. ")"
     .. (lock >= 0.5 and " <green>LOCKED" or " <dim_grey>lock " .. routePct(lock)))
   -- At earth 1 the bonk's earth 1 -> 2 brings the paralysis that blocks the tree (moderate earth,
-  -- Elementalism.wiki:62); at any other earth it lands without it. It is cast anyway: nothing in kb/
-  -- confirms that magma can be cast again on a scalded target to put earth back on 1, so the route
-  -- invents no earth-raising step. Said once per bonk: the note clears when the pick moves on.
+  -- Elementalism.wiki:62); at earth 2 or 3 it lands without it, and is cast anyway (earth 0 gets a
+  -- bombard first). Said once per bonk: the note clears when the pick moves on.
   -- The one re-fulminate a bonk allows is spent when it lands (general/021_Spell_Outcomes), not here: a round
   -- that waits in the queue can be replaced by the next press. A new bonk gives another.
-  if step == "bonk" then
-    st.routeRefulminated = nil
+  -- The overload is spent when it is SENT: refused or not, it is one try. `till` covers the queue: the same round
+  -- pressed again before it fires is still this one.
+  local vibe, piece = spell:match("^vibe destabilise (%a+) %S+ (%a+)$")
+  if vibe and not st.overload then
+    st.overload = { vibe = vibe, piece = piece, till = getEpoch() + (ataxia_recoveryLeft and ataxia_recoveryLeft() or 0) + 0.6 }
   end
   if step == "bonk" then
+    st.routeRefulminated = nil
+    magi.offense.overloadSpent()
     local earth = magi.resonance.earth
     local key = tostring(target) .. ":" .. earth
     if earth ~= 1 and st.routeEarthNoted ~= key then
@@ -1218,6 +1357,8 @@ function magi.offense.status()
     cecho("\n <cornflower_blue>Glaciate first: " .. (killAt
       and ("<white>at " .. killAt .. "% health or less, or unknown health")
       or "<dim_grey>off (hypothermia first)"))
+    cecho("\n <cornflower_blue>Overload: " .. (ataxia.settings and ataxia.settings.magiOverload
+      and "<green>ON" or "<dim_grey>off (mm overload on, when you have learned it)"))
   end
   cecho("\n <cornflower_blue>Burns: <orange_red>" .. st.burns .. (st.conflagrated and " <red>[CONFLAGRATED]" or ""))
   cecho("\n <cornflower_blue>Scalded: " .. (st.scalded and "<orange_red>YES" or "<dim_grey>no"))

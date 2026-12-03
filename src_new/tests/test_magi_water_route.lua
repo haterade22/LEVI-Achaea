@@ -192,11 +192,15 @@ describe("ww bonk: the mudslide at water 2", function()
     expect(round()).toBe(T("cast mudslide at <T>"))
   end)
 
-  it("earth 0 or 2: still the mudslide", function()
-    for _, earth in ipairs({ 0, 2 }) do
+  it("earth 2 or 3: still the mudslide; earth 0: a bombard first, which makes it 1", function()
+    for _, earth in ipairs({ 2, 3 }) do
       world({ scalded = true, reso = { earth = earth, fire = 3, water = 2, air = 1 } })
       expect(round()).toBe(T("cast mudslide at <T>"))
     end
+    world({ scalded = true, reso = { earth = 0, fire = 3, water = 2, air = 1 } })
+    expect(round()).toBe(T("cast bombard at <T>"))
+    reso({ earth = 1, fire = 3, water = 2, air = 2 })
+    expect(round()).toBe(T("cast mudslide at <T>"))
   end)
 end)
 
@@ -235,7 +239,7 @@ describe("ww is not pre-empted by the shared priorities; the guards still apply"
   end)
 
   it("a shielded target still gets P2's meteorite first", function()
-    world({ affs = { "shield" }, reso = { water = 2 } })
+    world({ affs = { "shield" }, scalded = true, reso = { water = 2 } })
     expect(round()).toBe(T("cast meteorite at <T> pure 4"))
   end)
 
@@ -335,11 +339,11 @@ describe("ww kill: glaciate a frozen target, hypothermia first only out of range
     expect(round()).toBe(T("cast hypothermia at <T>"))
   end)
 
-  it("needs only frozen: no hypothermia, water and air under 2 (P3's gates do not apply)", function()
-    world({ affs = { "frozen" }, hp = 60 })
+  it("needs no hypothermia (P3's gate does not apply)", function()
+    world({ affs = { "frozen" }, hp = 60, reso = { water = 2, air = 2 } })
     expect(round()).toBe(T("cast glaciate at <T>"))
-    -- In fire mode the same frozen target gets no glaciate (P3 wants hypothermia and water/air 2+).
-    world({ mode = "fire", affs = { "frozen" }, hp = 60, scalded = true })
+    -- In fire mode the same frozen target gets no glaciate.
+    world({ mode = "fire", affs = { "frozen" }, hp = 60, scalded = true, reso = { water = 2, air = 2 } })
     expect(round() ~= T("cast glaciate at <T>")).toBeTrue()
   end)
 
@@ -478,11 +482,11 @@ describe("ww echoes its step each round", function()
     expect(ascii(said())).toBeTrue()
   end)
 
-  it("earth not 1 at the bonk: still the mudslide, and said ONCE that it brings no paralysis", function()
-    world({ scalded = true, reso = { earth = 0, fire = 3, water = 2, air = 1 } })
+  it("earth 2 at the bonk: still the mudslide, and said ONCE that it brings no paralysis", function()
+    world({ scalded = true, reso = { earth = 2, fire = 3, water = 2, air = 1 } })
     expect(round()).toBe(T("cast mudslide at <T>"))
     round()                                   -- a second press before the bonk goes off
-    expect(count(said(), "Bonk at earth 0: no paralysis")).toBe(1)
+    expect(count(said(), "Bonk at earth 2: no paralysis")).toBe(1)
     expect(ascii(said())).toBeTrue()
   end)
 

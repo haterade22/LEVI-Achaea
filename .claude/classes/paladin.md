@@ -271,6 +271,7 @@ dangerous_abilities:
   - damnation: "Instant kill if head broken + pyre conditions (see below)"
   - impale: "Locks you in place (SnB)"
   - smite: "Light damage can stack"
+  - pulp: "Two blunt weapons: kills when we are prone with a mangled head or five skull fractures (record 2103). Numbers and our reaction: infernal.md, vs_dwb_spec"
 
 damnation_kill_conditions:
   required: "Broken head (damagedhead or higher)"

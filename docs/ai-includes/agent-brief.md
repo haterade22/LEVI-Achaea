@@ -37,6 +37,16 @@ file by its absolute path. If your task and this file disagree, this file wins; 
 - Never `python3`, `lua` or `luac`: here they are the wrong Python and Lua 5.4. A step that prints
   NOT RUN did not run; it is not a pass.
 
+- Put a script in a file, and run it with `</dev/null` and a `timeout`. Never send an empty or a nested heredoc to `python -`:
+  three such commands of subagents and their parent each used a processor core for two to three hours (2026-12-02).
+
+## Clean up before you report
+
+- Stop each command of yours that still runs. One that was moved to the background or that passed its time limit is NOT
+  stopped: stop it, and see that its child process is gone.
+- Delete the temporary files and tree copies that you made, unless your report names them for the session that started you.
+  Never delete what another session or agent made.
+
 ## Evidence
 
 - Point, do not paraphrase. Cite `path:line` that you read in this run, or the `kb/` page and its raw source.

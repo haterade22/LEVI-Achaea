@@ -394,6 +394,7 @@ Algedonic._handlers = {
   Airlord = "AntiAirlord",
   Waterlord = "AntiWaterlord",
   Firelord = "AntiFirelord",
+  Earthlord = "AntiEarthlord",
   Paladin = "AntiPaladin",
   Infernal = "AntiInfernal",
 }
@@ -404,6 +405,22 @@ function Algedonic.Prioritize()
   if handlerName and Algedonic[handlerName] then
     Algedonic[handlerName]()
   end
+  Algedonic.loyalFirst()
+  if Algedonic.skullGuard then Algedonic.skullGuard() end
+end
+
+-- OUR LOYALS (v4.7.563). Disloyalty takes the homunculus of an Alchemist and the daemon of an Apostate out of the fight,
+-- and the developer keeps it so: "disloyalty is rough on classes that have powerful class loyals" (classlead #257). Its cure
+-- is smoked (valerian), so asthma holds it. This rule takes only a slot that nobody holds: it cannot fight a class handler.
+local function loyalSeat()
+  return not (ataxiaBasher and ataxiaBasher.enabled) and ataxia_isClass and (ataxia_isClass("alchemist") or ataxia_isClass("apostate"))
+    and ataxia_facingClass() and true or false
+end
+
+function Algedonic.loyalFirst()
+  local a = ataxia.afflictions
+  if not (a.disloyalty and a.asthma) or ataxia_prioSlot() or not loyalSeat() or Algedonic.lockGrows() then return false end
+  return Algedonic.prioWhile("asthma", true, true)
 end
 
 -- ============================================================================
@@ -546,6 +563,12 @@ function Algedonic.ApplySwaps(aff)
     end
   end
 
+  -- Disloyalty while our class fights with loyals (loyalFirst): behind aeon and slickness, the two that share its pipe
+  -- balance, and in front of hellsight and manaleech. Its table value is 15 (always runs).
+  if affed("disloyalty") and loyalSeat() and ataxia_getPrio("disloyalty") ~= 4 then
+    ataxia_setAffPrio("disloyalty", 4)
+  end
+
   -- scaldTimeflux: deprioritize scalded during timeflux (always runs)
   if aff == "timeflux" then
     if ataxia_getPrio("scalded") < 26 and affed("timeflux") then
@@ -658,6 +681,11 @@ function Algedonic.RestoreSwaps(aff)
     end
   end
 
+  -- Disloyalty back (always runs)
+  if aff == "disloyalty" and ataxia_getPrio("disloyalty") ~= ataxia_defaultPrioAff("disloyalty") then
+    ataxia_restorePrio("disloyalty")
+  end
+
   -- scaldTimeflux restore (always runs)
   if aff == "timeflux" then
     if ataxia_getPrio("scalded") ~= ataxia_defaultPrioAff("scalded") then
@@ -701,18 +729,26 @@ function Algedonic.AntiAlchemist()
 
 end
 
+-- WITH TWO LOCK AFFLICTIONS UP THE PROMPT HEARTBEAT OWNS THE SLOT (lockGrows). The handlers of Apostate, Depthswalker,
+-- Pariah, Sentinel and Shaman did not ask until v4.7.563: they took the slot on each event, and the heartbeat took it back
+-- on the next prompt. They still do all that is not a `curing prioaff`.
+local function slotFor(aff, yields)
+  if Algedonic.lockGrows() then return false end
+  return ataxia_prioAff(aff, yields)
+end
+
 function Algedonic.AntiApostate()
   
   --Fitness Classes
   local myclass = ataxiaTemp.class
       if ataxia.afflictions.impatience and ataxia.afflictions.paralysis and ataxia.afflictions.anorexia and ataxia.afflictions.slickness and not ataxia.afflictions.asthma then
-        ataxia_prioAff("impatience")
+        slotFor("impatience")
         send("curseward")
       elseif Algedonic.stackOf("kelp") >= 3 and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
         Algedonic.Echo("Digging for <green>asthma<white>! Be ready to hit <orange>FITNESS!")
-        ataxia_prioAff("asthma", true)
+        slotFor("asthma", true)
       elseif ataxia.afflictions.asthma and ataxia.afflictions.manaleech then
-        ataxia_prioAff("asthma")  
+        slotFor("asthma")  
         
       end
     
@@ -744,10 +780,11 @@ end
 -- What the handler of this class wants to cure first when two of the three lock afflictions are up, or nil. The prompt
 -- heartbeat (ataxia_preLockEscalate) asks, so that its own choice, asthma, does not take the slot back.
 Algedonic._preLock = { Bard = "diminishedFirst", Magi = "slicknessFirst", Druid = "druidFirst", Occultist = "occultistFirst",
-  Unnamable = "catastropheFirst", Monk = "throatFirst", Shikudo = "throatFirst", Psion = "unweavingFirst" }
+  Unnamable = "catastropheFirst", Monk = "throatFirst", Shikudo = "throatFirst", Psion = "unweavingFirst", Sentinel = "sentinelFirst" }
 function Algedonic.preLockPick()
   local f = Algedonic._preLock[ataxia_facingClass() or ""]
-  return f and Algedonic[f]() or nil
+  if not f then return nil end
+  return Algedonic[f]() -- the second value, when there is one: this choice does not give way to paralysis
 end
 
 
@@ -812,10 +849,10 @@ end
 function Algedonic.AntiDepthswalker()
 
   if ataxia.afflictions.timeloop then
-    ataxia_prioAff("timeloop")
+    slotFor("timeloop")
     send("cq all;shield")
   elseif ataxia.afflictions.hypochondria and not ataxia.afflictions.paralysis then
-    ataxia_prioAff("hypochondria", true)
+    slotFor("hypochondria", true)
   end
 end
 
@@ -845,6 +882,7 @@ function Algedonic.slicknessFirst()
 end
 
 function Algedonic.AntiMagi()
+  if Algedonic.magiOpener then Algedonic.magiOpener() end
   if Algedonic.slicknessFirst() then
     ataxia_prioAff("slickness", true)
   elseif ataxia.afflictions.fulminated and ataxia.afflictions.paralysis and Algedonic.stackOf("goldenseal") >= 1 then
@@ -868,14 +906,14 @@ function Algedonic.AntiPariah()
     stoplatency = true
   elseif ataxia.afflictions.pyramides and ataxia.afflictions.flushings and ataxia.afflictions.rebbies then
     if Algedonic.stackOf("kelp") <= 1 then
-      ataxia_prioAff("rebbies")
+      slotFor("rebbies")
     elseif Algedonic.stackOf("ginseng") <= 1 then
-      ataxia_prioAff("flushings")
+      slotFor("flushings")
     else
-      ataxia_prioAff("pyramides")
+      slotFor("pyramides")
     end
   elseif ataxia.afflictions.sandfever and ataxia.afflictions.asthma then
-    ataxia_prioAff("sandfever")
+    slotFor("sandfever")
   --Stop Scourge Kill - Needs Pramides, Scytherus, Haemophilia and Bleed >= 200
   elseif ataxia.vitals.bleed >= 190 and ataxia.afflictions.haemophilia then
     -- Put this in the combatQueue() function that if this is true then shield
@@ -884,10 +922,10 @@ function Algedonic.AntiPariah()
     send("curing queue insert 1 ginseng")
     
   elseif ataxia.afflictions.pyramides and ataxia.afflictions.haemophilia and ataxia.vitals.bleed > 140 then
-      ataxia_prioAff("haemophilia")
+      slotFor("haemophilia")
   --Stop Voyria Kill YOU HAVE TO RUN AT 3 PLAGUES
   elseif not ataxia.afflictions.paralysis and not ataxia.afflictions.haemophilia and ataxia.afflictions.scytherus then
-    ataxia_prioAff("scytherus", true)
+    slotFor("scytherus", true)
   
   end
 end
@@ -1005,13 +1043,30 @@ local function sentinelFitnessSeat()
   return (mine and mine[1] == "weariness") and true or false
 end
 
+-- What to dig, and the size of the stack. Nil for one kelp aff: the normal table handles it fine.
+local function sentinelDigPick()
+  local stack, pick, fitness = 0, nil, sentinelFitnessSeat()
+  for _, aff in ipairs(SENTINEL_KELP_DIG) do
+    if ataxia.afflictions[aff] then
+      stack = stack + 1
+      if not pick and (aff ~= "weariness" or fitness) then pick = aff end
+    end
+  end
+  return stack >= 2 and pick or nil, stack
+end
+
+-- For the prompt heartbeat (two lock afflictions up): weariness before the asthma, also over paralysis, while FITNESS
+-- waits for nothing else. That is rule 1 of the dig order above, and what overParalysis says below.
+function Algedonic.sentinelFirst()
+  local a = ataxia.afflictions
+  if a.weariness and a.asthma and not a.anorexia and sentinelFitnessSeat() and not ataxiaTemp.activeCureUsed and not Algedonic.aeonUp() then
+    return "weariness", true
+  end
+end
+
 function Algedonic.sentinelKelpDig()
   local a = ataxia.afflictions
-  local stack = 0
-  for _, aff in ipairs(SENTINEL_KELP_DIG) do
-    if a[aff] then stack = stack + 1 end
-  end
-  -- One kelp aff is not a stack; the normal table handles it fine.
+  local pick, stack = sentinelDigPick()
   if stack < 2 then return end
 
   if Algedonic.kelpDigThrottle then return end
@@ -1034,33 +1089,40 @@ function Algedonic.sentinelKelpDig()
   -- FITNESS: on 2026-12-02 the dig held the balance for weariness and sensitivity through 3.7 s of
   -- paralysis, and the Sentinel impaled and wrenched us (v4.7.559).
   local overParalysis = fitness and a.asthma
-  for _, aff in ipairs(SENTINEL_KELP_DIG) do
-    if a[aff] and (aff ~= "weariness" or fitness) then
-      local sent = ataxia_prioAff(aff, not overParalysis)
-      if sent and ataxia_prioSlot() == aff and stack >= 3 then
-        ataxia_boxEcho("KELP STACK " .. stack .. "/5 - DIGGING " .. aff:upper(), "a_darkred")
-      end
-      return
-    end
+  if pick and slotFor(pick, not overParalysis) and ataxia_prioSlot() == pick and stack >= 3 then
+    ataxia_boxEcho("KELP STACK " .. stack .. "/5 - DIGGING " .. pick:upper(), "a_darkred")
   end
 end
 
 function Algedonic.AntiSentinel()
+local wrenchBleed = ataxia.afflictions.impaled and ataxia.afflictions.haemophilia and ataxia.vitals.bleed >= 150
 if ataxia.afflictions.slickness and ataxia.afflictions.paralysis and not ataxia.afflictions.asthma then
   send("endure")
-  ataxia_prioAff("paralysis")
+  slotFor("paralysis")
+-- WRENCH does more for each point that we bleed (the developer, classlead #187), and haemophilia stops the clotting. While
+-- we are impaled it is the next thing that comes. Until v4.7.563 this test was the last branch, behind the one for prone.
+elseif wrenchBleed then
+  slotFor("haemophilia", true)
+-- With a kelp stack the dig below makes the choice. One choice in each pass: two changed the slot on every event.
+elseif sentinelDigPick() then
 -- v4.7.275: was `tAffs.prone` -- the TARGET's prone -- inside a branch that is entirely about
 -- OUR curing. It was therefore never true in a 1v1, which gated off the kelp-stack handling
 -- below: the one piece of code that addresses a Sentinel overloading the herb balance.
 elseif ataxia.afflictions.prone then
-  if ataxia.afflictions.asthma and Algedonic.stackOf("kelp") >= 3 then
-    ataxia_prioAff("asthma")
-  elseif ataxia.afflictions.impatience then
-    ataxia_prioAff("impatience")
+  if ataxia.afflictions.impatience then
+    slotFor("impatience")
+  elseif ataxia.afflictions.haemophilia and ataxia.vitals.bleed >= 150 then
+    slotFor("haemophilia", true)
   end
 --Prevent Getting Asthma from Badger
-elseif ataxia.vitals.bleed >= 150 then
-    ataxia_prioAff("haemophilia")
+elseif ataxia.afflictions.haemophilia and ataxia.vitals.bleed >= 150 then
+    slotFor("haemophilia")
+end
+
+if ataxia.afflictions.impaled then
+  local hp = Algedonic.vitalPct("hp", "maxhp")
+  Algedonic.killBox("wrench", "WRENCH RANGE: IMPALED, BLEEDING " .. math.floor(ataxia.vitals.bleed) .. (hp and ", HEALTH " .. math.floor(hp) .. "%" or ""),
+    "white:red")
 end
 
 -- HEALTHLEECH (v4.7.275). 14,056 damage across 12 unblockable ticks in the 2026-08-19 log --
@@ -1073,7 +1135,7 @@ end
 -- (+33.0%) and healthleech tick 1,062 -> 1,390 (+30.9%) in the same log, two independent
 -- sources. It multiplies EVERYTHING he and his animals do, so it outranks the leech itself --
 -- and it is worth prioritising on its own, not only when healthleech happens to be up too.
-Algedonic.sentinelKelpDig()
+if not wrenchBleed then Algedonic.sentinelKelpDig() end
 
 -- RIFT LOCK / limb kill watch.
 --
@@ -1248,6 +1310,7 @@ end
 
 function Algedonic.AntiShaman()
 local myclass = ataxiaTemp.class
+  if Algedonic.lockGrows() then return end -- every branch here is a choice for the slot
     --Prevent Tza Instant Kill
   if Algedonic.stackOf("goldenseal") >= 3 and not ataxia.afflictions.paralysis then
       if ataxia.afflictions.impatience then
@@ -1288,7 +1351,7 @@ ataxiaTemp.heartseedMode = true
 end
 
 
--- Algedonic.AntiUnnamable, AntiShikudo and AntiJester are in 003_Kill_Alarms.lua.
+-- Algedonic.AntiUnnamable, AntiShikudo, AntiJester, AntiEarthlord and AntiFirelord are in 003_Kill_Alarms.lua.
 
 -- ============================================================================
 -- ABSOLVE: the Priest kills on MANA (v4.7.560)
@@ -1384,6 +1447,10 @@ Algedonic.priestVitals = registerAnonymousEventHandler("gmcp.Char.Vitals", funct
   Algedonic.sipCheck()
   Algedonic.priestMana()
   if Algedonic.druidFire then Algedonic.druidFire() end
+  if Algedonic.skullGuard then Algedonic.skullGuard() end
+  if Algedonic.earthHeadDone then Algedonic.earthHeadDone() end
+  -- A balance that comes back between the fulminate and the mudslide: the shield can still go up.
+  if Algedonic.magiOpener and ataxia_facingClass and ataxia_facingClass() == "Magi" then Algedonic.magiOpener() end
 end)
 
 -- THE TWO-LEG ROUTE (v4.7.562): both legs broken, SAP, SAP, ABSOLVE. The clock in classlead #252 is 8.2 s from the first
@@ -1442,7 +1509,11 @@ function Algedonic.AntiPriest()
     -- Prioritize curing, shielded or not. Guilt (blocks focus) > spiritburn (spirit damage) > tenderskin (damage amp).
     -- With two lock afflictions up the prompt heartbeat owns the slot.
     if Algedonic.lockGrows() then return end
-    if hasGuilt then
+    -- HELLSIGHT is the gate to slickness: ANGEL PANIC gives slickness while we have it (change post 2026-10-23, #53), and RECITE
+    -- REVELATIONS gives it (record 2778). Valerian cures it, so behind asthma it stays: the kelp goes first.
+    if ataxia.afflictions.hellsight and ataxia.afflictions.asthma and not ataxia.afflictions.paralysis then
+        Algedonic.prioWhile("asthma", true, true)
+    elseif hasGuilt then
         ataxia_prioAff("guilt")
     elseif hasSpiritburn then
         ataxia_prioAff("spiritburn")
@@ -1591,8 +1662,4 @@ function Algedonic.AntiWaterlord()
       return
     end
   end
-end
-
-function Algedonic.AntiFirelord()
-  -- TODO: implement fire lord defense priorities
 end

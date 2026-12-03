@@ -136,7 +136,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
   it("the fall-through still preps when the parried leg is the only limb left", function()
     fixture(30)
     -- The kick and both punches land on the left leg (50 + 25 + 14 < 100); nothing else is safe.
-    expect(build()).toBe("combo Agathon snk left jbp hfp left")
+    expect(build()).toBe("combo Agathon snk left jbp arms hfp left")
   end)
 
   it("an unmounted target needs no kai: the sweep goes out at kai 0", function()
@@ -212,7 +212,7 @@ describe("TK6's dismount waits for the kai to pay for it (tekura/002)", function
     tmounted = true -- 265: now they ride
     sent = {}
     tekura6.dispatch.run()
-    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp hfp left")
+    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp arms hfp left")
     expect(allEchoed()).toContain("SURGE needs 31 kai, have 30 -- no sweep, prepping instead")
   end)
 
@@ -234,7 +234,7 @@ describe("the whole TK6 round (tekura6.dispatch.run)", function()
     fixture(30)
     tekura6.dispatch.run()
     expect(#sent).toBe(1)
-    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp hfp left")
+    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp arms hfp left")
     fixture(31)
     tekura6.dispatch.run()
     expect(sent[1]).toBe("queue addclear free unwield all;dismount;kai surge Agathon;combo Agathon swk hfp left hfp left")
@@ -244,7 +244,7 @@ describe("the whole TK6 round (tekura6.dispatch.run)", function()
   it("from a rider to a target never seen mounted, the flag left up costs no sweep", function()
     fixture(30) -- Agathon rides: 265 fired while they were ours
     tekura6.dispatch.run()
-    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp hfp left")
+    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Agathon snk left jbp arms hfp left")
     lb.Claes = lb.Agathon -- Claes: the same limbs, the same leg parried
     sent = {}
     local ok, err = pcall(function()
@@ -270,7 +270,7 @@ describe("the whole TK6 round (tekura6.dispatch.run)", function()
     end)
     target = "Agathon"
     if not ok then error(err, 0) end
-    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Claes snk left jbp hfp left")
+    expect(sent[1]).toBe("queue addclear free unwield all;dismount;combo Claes snk left jbp arms hfp left")
   end)
 
   it("tk6status marks a flag that predates the target YES?, in our palette", function()
@@ -546,7 +546,7 @@ describe("the mount flag is the target's that trigger 265 printed against", func
       expect(build()).toBe("combo Claes swk hfp left hfp left")
       mountLine()                           -- ...when the line prints about Claes
       expect(ataxiaTemp.mountedWho).toBe("Claes")
-      expect(build()).toBe("combo Claes snk left jbp hfp left") -- a rider we cannot pay to dismount
+      expect(build()).toBe("combo Claes snk left jbp arms hfp left") -- a rider we cannot pay to dismount
       expect(allEchoed()).toContain("SURGE needs 31 kai, have 30 -- no sweep, prepping instead")
       ataxia.vitals.kai = 31
       expect(build()).toBe("kai surge Claes;combo Claes swk hfp left hfp left")

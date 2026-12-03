@@ -170,6 +170,7 @@ local function world()
   hSuggRequest, hSuggActive = "", ""
   serpent.hypnosis.mode = "fratricide"
   serpent.hypnosis.reset()
+  serpent.config.hypnosisRider = false   -- the chain that rides has its own file, test_serpent_hypnosis_rider.lua
   serpent.cureTracking = { kelpCures = 0, ginsengCures = 0, bloodrootCures = 0, focusCures = 0,
     lastReset = 0, trackingWindow = 6 }
   local s = serpent.state
@@ -815,9 +816,7 @@ describe("fix 6: aconfig serpent attackfirst", function()
     expect(ataxiaTemp.serpentWeaponIds.dirk).toBeNil()
   end)
 
-  -- Since 2026-10-23 a SUGGEST off balance takes a fixed equilibrium, and a SEAL off balance an
-  -- unmodified one (kb/changes/2026-10-23_classleads.md). The offence puts them before the attack,
-  -- so attack-first must too.
+  -- What the offence puts before the attack (HYPNOTISE since v4.7.563, withStep) stays there.
   it("on, an equilibrium step the offence puts before the attack stays before it", function()
     world(); ataxia.settings.serpentattackfirst = true
     hands({ ["111"] = SHIELD, ["555"] = "a curved dirk" })
@@ -844,27 +843,29 @@ describe("fix 6: aconfig serpent attackfirst", function()
     expect(sends[#sends]).toBe("queue addclear freestand dstab Agathon curare kalmia::shrugging::purge::g body")
   end)
 
-  it("on, the offence's own suggest and seal rounds keep the step on balance", function()
-    local function stepThenAttack(r, step)
+  -- Until v4.7.563 this asked for the step first, "on balance". A DSTAB waits for equilibrium (kb/raw/logs/ours/
+  -- 2026-11-11_102108_Mizik.log:7537-7541), so a step in front added its whole time to the round.
+  it("on, the offence's own suggest and seal go right after the attack", function()
+    local function attackThenStep(r, step)
       local p = pieces(r)
-      expect(p[1]).toBe("queue addclear freestand " .. step)
-      expect(p[2]:match("^dstab Agathon %S+ %S+$") ~= nil).toBeTrue()
+      expect(p[1]:match("^queue addclear freestand dstab Agathon %S+ %S+$") ~= nil).toBeTrue()
+      expect(p[2]).toBe(step)
       expect(p[3]).toBe("purge")
     end
-    -- Fratricide mode, target hypnotised: the suggest goes on balance, then the dstab.
+    -- Fratricide mode, target hypnotised: the dstab, then the suggest.
     world(); ataxia.settings.serpentattackfirst = true
     hands({ ["111"] = SHIELD, ["555"] = "a curved dirk" })
     serpent.hypnosis.mode, serpent.hypnosis.phase = "fratricide", "hypnotised"
-    stepThenAttack(round(), "suggest Agathon fratricide")
+    attackThenStep(round(), "suggest Agathon fratricide")
 
-    -- Lock mode, every suggestion given: the seal goes on balance, then the dstab.
+    -- Lock mode, every suggestion given: the dstab, then the seal.
     world(); ataxia.settings.serpentattackfirst = true
     hands({ ["111"] = SHIELD, ["555"] = "a curved dirk" })
     serpent.hypnosis.mode, serpent.hypnosis.phase = "lock", "suggesting"
     serpent.hypnosis.targetSuggestions = { "stupidity", "paranoia" }
     serpent.hypnosis.suggestions = { "stupidity", "paranoia" }
     serpent.hypnosis.sealed = false
-    stepThenAttack(round(), "seal Agathon 3")   -- 3 s, the wiki's minimum (F28)
+    attackThenStep(round(), "seal Agathon 3")   -- 3 s, the wiki's minimum (F28)
 
     -- Sealed: the snap goes after the dstab.
     serpent.hypnosis.sealed = true
@@ -1671,6 +1672,7 @@ end)
 describe("F32: the rebounding pre-empt waits for a hypnosis step", function()
   it("hypnotised: the suggest goes, no impulse, and the clock stays armed", function()
     world()
+    serpOffenseMode = "hypnosis"           -- the key that owes the chain its step; in lock mode the impulse goes first
     serpent.hypnosis.mode, serpent.hypnosis.phase = "fratricide", "hypnotised"
     lastReboundingFlay = clock - 9
     local r = round()
@@ -1681,6 +1683,7 @@ describe("F32: the rebounding pre-empt waits for a hypnosis step", function()
 
   it("sealed: the snap goes, no impulse", function()
     world()
+    serpOffenseMode = "hypnolock"
     serpent.hypnosis.mode, serpent.hypnosis.phase = "lock", "suggesting"
     serpent.hypnosis.targetSuggestions, serpent.hypnosis.suggestions = { "stupidity" }, { "stupidity" }
     serpent.hypnosis.sealed = true

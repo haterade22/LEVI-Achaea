@@ -259,10 +259,14 @@ balance goes to it before paralysis, whatever the curingset says. That cost two 
   needs two at 3). `test_kill_alarms.lua` runs eight prompts for each and checks that the slot does not change.
 - **With two lock afflictions up the heartbeat owns the slot** (`Algedonic.lockGrows()`). A handler that sends its own choice on each event takes it,
   and the heartbeat takes it back on the next prompt. It is false while the heartbeat is silent for a lock breaker and a herb still goes down (whispering
-  madness or slime with asthma): the handler speaks then. Bard, Air Lord, Alchemist, Psion, Serpent, Priest, Unnamable, Druid, Monk and Jester ask this.
-  A random search on 2026-12-02 (25,200 states, 21 classes, with and without events, a second attacker, a group) found no such change for
-  them or for Magi and Occultist. **Open:** it found it for Apostate, Depthswalker, Pariah, Sentinel and Shaman, on
-  each affliction event (asthma against impatience, weariness, timeloop, sandfever). That is older than this release and not corrected.
+  madness or slime with asthma): the handler speaks then. Bard, Air Lord, Alchemist, Psion, Serpent, Priest, Unnamable, Druid, Monk, Jester and Fire Lord ask this, and since v4.7.563
+  Apostate, Depthswalker, Pariah, Sentinel and Shaman (`slotFor()`). Those five still do all that is not a prioaff then: CURSEWARD, the shield
+  against timeloop, the ginseng against the scourge, ENDURE, FITNESS and the boxes. A Sentinel is also in `_preLock`: weariness before the
+  asthma, over paralysis, while FITNESS is ready. Its handler makes one choice in each pass (it made two).
+  A random search (25,200 states, 21 classes, with and without events, a second attacker, a group; same seed) found 27 such changes in those
+  five on 2026-12-02 before the correction, and none in any class after it.
+- **A rule for a slot that nobody holds:** `Algedonic.loyalFirst()` (v4.7.563) runs after the class handler and sends nothing while
+  `ataxia_prioSlot()` has an owner, so it cannot fight one.
 - **One step from a finisher** a stack keeps the slot while we are paralysed: crescendo 4, unweavingmind 2, unweavingbody 2 (`prioNearFinisher`).
 - **The slot's state** is `ataxiaTemp.prioSlot`; trigger `curing_bals/012_Prioaff_Slot` corrects it from the game's rows.
 - **Senders outside that file:** `ataxia_preLockEscalate` (`can(x)/003`) uses the door. `ataxia/004` (darkshade, recklessness
@@ -270,9 +274,10 @@ balance goes to it before paralysis, whatever the curingset says. That cost two 
 - **The Magi's pre-lock bloodboil** waits for a ready tree tattoo for 2 s at most (`ataxia_needPreLockCure`): it costs 3.12 s of
   equilibrium (OURS), and the tree costs none. A complete lock breaks at once.
 
-**KILL ALARMS (v4.7.562), `algedonic_defense_1.0/003_Kill_Alarms.lua`.** One handler for each instant kill whose conditions are on us, from the
+**KILL ALARMS (v4.7.562, more in v4.7.563), `algedonic_defense_1.0/003_Kill_Alarms.lua`.** One handler for each instant kill whose conditions are on us, from the
 game's own records (`kb/raw/abadmin/`). The kills and what stops them: `docs/kill-paths.md`, "From the game's records". The margins are in
-the class pages (`unnamable`, `druid`, `monk`, `jester`, `priest`, `serpent`), under "our_reaction". The parts that a new alarm can use:
+the class pages (`unnamable`, `druid`, `monk`, `jester`, `priest`, `serpent`, `earthlord`, `magi`, `firelord`, `infernal` for the
+PULP of every knight), under "our_reaction". The parts that a new alarm can use:
 - `Algedonic.killBox(key, text, colour, every)`: one box for each key, at most once in `every` seconds.
 - `Algedonic.killShield()`: a shield against a kill that a shield blocks, once in 4 s. It refuses with a reason (paralysis, a binding, aeon, the
   lock breaker goes first, the shield is up), and prone or off balance it goes through the basher's queue helper.
@@ -281,6 +286,16 @@ the class pages (`unnamable`, `druid`, `monk`, `jester`, `priest`, `serpent`), u
 - `ataxia_silenceFilter(cmd)`: the send wrapper (`misc_scripts/031`) asks it for each command. It drops automatic speech while we stutter with
   a Jester on us. `tell <our mount> ...`, PARTY JOIN and the like pass. It must never throw: every command of the package passes it.
 No fight with these kills is recorded, so nothing here has run in a real one.
+
+**A CURE THAT THE SERVER HOLDS BACK (v4.7.563).** `APPLY HEALTH TO HEAD` (and torso, arms, legs) is used only above the health of `CURING
+HEALTHAFFSABOVE`, 70% (`kb/raw/live/curing-status_2026-10-10.txt`:28), and no priority changes that. For the one case that kills, skull fractures
+against a knight with two blunt weapons, `Algedonic.skullGuard()` puts one `health to head` into the server's queue (`curing queue insert 1 ...`) and takes it
+out again at 75% health (in at under 70%, so no back and forth), when one fracture is gone, under 40% health (25% with five fractures: the elixir is for
+a sip then) or after 6 s. `Algedonic.AntiEarthlord()` does the same with `restoration to head`. Each order has an end: an
+entry that stays in the queue is used at a wrong moment later. The setting itself is not touched, because it stays on the server after the fight.
+
+**Disloyalty (v4.7.563)** is at 15. While WE are an Alchemist or an Apostate, against a person and not while bashing, `ApplySwaps` writes 4 (behind aeon 2 and
+slickness 3, the others on the pipe) and `RestoreSwaps` puts it back with the cure.
 
 **The horror levels (v4.7.562).** horror 9, horror4 6, horror5 5 (`001_Default_Curing_Prios.lua`); 25 each in the bash set. It was flat, from the
 belief that horror does not get worse with each stack; EXTINCTION says that it does (record 3064).
@@ -315,7 +330,8 @@ Paladin kill condition had never taken effect. Rules that follow:
   balance.** Burning is salve-cured, so `burning5 = 2` would outbid every limb for mending -- the
   exact failure the bash profile exists to fix. See `008_Bash_Curing_Profile.lua`.
 - **A stacking aff with a BARE-ONLY entry is correct** (pressure, the fracture family, `tempered*`):
-  one base covers every count. Do not "complete" them.
+  one base covers every count. Do not "complete" them. Two of them do kill by the count (skull fractures at five: PULP; pressure),
+  and a class rule watches that count.
 - Nothing parses a **rejected** `curing priority`. After adding any suffixed name: `reset prios`
   from `normal` (since v4.7.480 it writes nothing on any other set), then `CURING PRIORITY LIST`, and confirm it came back. Silence is not success.
 - **Deleting a key from the Lua table does NOT delete the row from the server-side curingset.**

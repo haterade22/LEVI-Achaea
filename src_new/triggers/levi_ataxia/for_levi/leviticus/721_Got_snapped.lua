@@ -35,11 +35,9 @@ patterns:
   type: 1
 ]]--
 
-if ataxiaNDB_getClass(matches[2]) == "Serpent" then
-  if ataxia.prioritySwaps.impSnap and ataxia.prioritySwaps.impSnap.active then
-    if ataxia_getPrio("impatience") ~= 1 then
-      ataxia_setAffPrio("impatience", 1)
-      tempTimer(10, [[ ataxia_restorePrio("impatience") ]])
-    end
-  end
-end
+-- A Serpent's SNAP on us. Its suggestions fire about 3, 6.5 and 10 s later (18 SNAPs of four Serpents, 2026-11-01 logs:
+-- the first at 2.9-3.1 s, the second at 5.9-7.1 s, the third at 9.0-11.0 s; .claude/classes/serpent.md, "the_chain_that_rides").
+-- Hypochondria was one of them in 17 of the 18 (in the last it was up already), and it brings impatience by itself.
+-- SSC cures it (priority 5, and Algedonic.AntiSerpent). This line only says what comes. The old body asked for a swap that
+-- no longer exists.
+ataxiaEcho("SNAPPED by " .. matches[2] .. ": suggestions fire in about 3, 6.5 and 10 s (mostly hypochondria: keep the tree for the impatience).")

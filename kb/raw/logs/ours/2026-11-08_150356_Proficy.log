@@ -1,0 +1,329 @@
+# LEVI fight log | version 4.7.478 | started 2026-11-08 15:03:56 | opponent Proficy | our class Serpent | attacked by Infernal | rounds raw
+# rows: <time> <kind> <text>. kinds: | line, P prompt, > we sent, +aff/-aff ours (GMCP), +def/-def ours (GMCP), +tar/-tar our tracker on the target, # note
+15:03:56.414 | Proficy whips Rancor, a misshapen morningstar of brimstone toward your right arm.
+15:03:56.418 | As Proficy's blow crunches into you, you perceive that he has dealt 12.6% damage to your right arm.
+15:03:56.418 | Health lost: 622 (physical blunt).
+15:03:56.419 | Rancor, a misshapen morningstar of brimstone trembles in the hand of Proficy as it strikes you, a sanguine mist writhing about its wielder.
+15:03:56.419 | You feel the strength simply drain out of you, a mad sense of unease pervading your mind and setting your hands to trembling.
+15:03:56.419 | Your right arm goes abruptly numb as Rancor, a misshapen morningstar of brimstone crunches home.
+15:03:56.419 | You feel something snap in your right arm as the morningstar smashes home.
+15:03:56.420 | You feel your energy robbed from you as lethargy overtakes you.
+15:03:56.420 | Proficy moves in to engage you.
+15:03:56.421 P H: Maimed, M: High, E: Full, W: Full cexkdb-
+15:03:56.479 | Commandant Saibel Aristata says in Mhaldorian in a clear voice, "I'm a damn psion."
+15:03:56.483 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.572 +def endure
+15:03:56.572 > curing priority defence endure reset
+15:03:56.574 | You begin focusing on driving off attempts to paralyse you.
+15:03:56.575 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.576 | You will now cure using the infernal set.
+15:03:56.576 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.578 | All your defence priorities have been reset to defaults.
+15:03:56.580 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.581 | You have set the 'nightsight' defence to the 25 priority.
+15:03:56.581 | You have set the 'ghost' defence to the 25 priority.
+15:03:56.581 | You have set the 'groundwatch' defence to the 25 priority.
+15:03:56.581 | You have set the 'lipreading' defence to the 25 priority.
+15:03:56.581 | You have set the 'venom' defence to the 25 priority.
+15:03:56.581 | You have set the 'levitation' defence to the 25 priority.
+15:03:56.581 | You have set the 'coldresist' defence to the 25 priority.
+15:03:56.581 | You have set the 'frost' defence to the 25 priority.
+15:03:56.581 | You have set the 'blindness' defence to the 25 priority.
+15:03:56.581 | You have set the 'selfishness' defence to the 25 priority.
+15:03:56.583 | You have set the 'speed' defence to the 25 priority.
+15:03:56.583 | You have set the 'mosstattoo' defence to the 25 priority.
+15:03:56.584 | You have set the 'cloak' defence to the 25 priority.
+15:03:56.589 | You have set the 'electricresist' defence to the 25 priority.
+15:03:56.589 | You have set the 'weaving' defence to the 25 priority.
+15:03:56.589 | You have set the 'mindseye' defence to the 25 priority.
+15:03:56.589 | You have set the 'kola' defence to the 25 priority.
+15:03:56.589 | You have set the 'deathsight' defence to the 25 priority.
+15:03:56.590 | You have set the 'scales' defence to the 25 priority.
+15:03:56.590 | You have set the 'caloric' defence to the 25 priority.
+15:03:56.590 | You have set the 'lifevision' defence to the 25 priority.
+15:03:56.590 | You have set the 'mass' defence to the 25 priority.
+15:03:56.590 | You have set the 'thirdeye' defence to the 25 priority.
+15:03:56.590 | You have set the 'fireresist' defence to the 25 priority.
+15:03:56.590 | You have set the 'moontattoo' defence to the 25 priority.
+15:03:56.591 | You have set the 'deafness' defence to the 25 priority.
+15:03:56.591 | You have set the 'fangbarrier' defence to the 25 priority.
+15:03:56.591 | You have set the 'boartattoo' defence to the 25 priority.
+15:03:56.591 | You have set the 'magicresist' defence to the 25 priority.
+15:03:56.591 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.652 | You have set the 'endure' defence to the 0 priority.
+15:03:56.653 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:56.775 | Health lost: 234 (raw).
+15:03:56.775 | You bleed 234 health.
+15:03:56.775 P H: Maimed, M: High, E: Full, W: High cexkdb-
+15:03:58.005 | Commandant Saibel Aristata says in Mhaldorian in a clear voice, "One sec!"
+15:03:58.005 P H: Maimed, M: High, E: Full, W: Full cexkdb-
+15:03:58.193 > oo
+15:03:58.251 | "Oooooooooh!" you say, eyes wide with wonder.
+15:03:58.252 P H: Maimed, M: High, E: Full, W: Full cexkdb-
+15:03:58.514 | Celebrating a successful hunt, a fell werewolf stands triumphant over Aroan's body, howling in honour of the Lord of the Beasts.
+15:03:58.515 P H: Maimed, M: High, E: Full, W: Full cexkdb-
+15:03:58.710 +aff crackedribs (1)
+15:03:58.711 -aff deafness
+15:03:58.711 -def deafness
+15:03:58.711 +aff healthleech
+15:03:58.711 +aff numbedleftarm
+15:03:58.711 +aff clumsiness
+15:03:58.714 | Proficy whips Pravus, a blazing morningstar of obsidian toward your torso.
+15:03:58.715 | As Proficy's blow crunches into you, you perceive that he has dealt 12.6% damage to your torso.
+15:03:58.715 | Health lost: 622 (physical blunt).
+15:03:58.715 | You feel the beginnings of the aura of rebounding surrounding you shatter under the blow.
+15:03:58.715 | The breath is savagely driven from your lungs as the morningstar crunches into your side.
+15:03:58.716 | Your hearing is suddenly restored.
+15:03:58.717 | Proficy whips Rancor, a misshapen morningstar of brimstone toward your left arm.
+15:03:58.717 | As Proficy's blow crunches into you, you perceive that he has dealt 12.6% damage to your left arm.
+15:03:58.717 | Health lost: 622 (physical blunt).
+15:03:58.717 | Rancor, a misshapen morningstar of brimstone trembles in the hand of Proficy as it strikes you, a sanguine mist writhing about its wielder.
+15:03:58.717 | You feel your strength begin to leech away at the touch of the profane weapon.
+15:03:58.721 | Your left arm goes abruptly numb as Rancor, a misshapen morningstar of brimstone crunches home.
+15:03:58.722 P H: Maimed, M: High, E: Full, W: Full cexkb-
+15:03:58.929 | A daemonic hyena lets loose a wooping cackle as it lunges at you, sinking its teeth into your flesh.
+15:03:58.929 | Health lost: 219 (physical cutting).
+15:03:58.930 P H: Maimed, M: High, E: Full, W: Full cexkb-
+15:03:59.031 > curing on
+15:03:59.082 | Curing activated.
+15:03:59.084 P H: Maimed, M: High, E: Full, W: Full cexkb-
+15:03:59.345 | The corners of Saibel's mouth turn up as she grins mischievously.
+15:03:59.347 P H: Maimed, M: High, E: Full, W: Full cexkb-
+15:03:59.347 -aff paralysis
+15:03:59.347 > endure stop
+15:03:59.353 -aff paranoia
+15:03:59.354 | [Curing]: RIFTEAT MAGNESIUM
+15:03:59.354 | You eat a magnesium chip.
+15:03:59.355 | Your muscles unlock; you are no longer paralysed.
+15:03:59.355 | [Curing]: FOCUS MIND
+15:03:59.355 | You focus your mind intently on curing your mental maladies.
+15:03:59.356 | Aaaahhh. No one is out to get you after all.
+15:03:59.356 | [Curing]: CLOT 334
+15:03:59.356 | You clot your wounds 17 times.
+15:03:59.356 | [Curing]: SIP HEALTH
+15:03:59.356 | You take a drink from a stone vial.
+15:03:59.356 | The elixir heals and soothes you.
+15:03:59.356 | [Curing]: RIFTEAT POTASH
+15:03:59.356 | You eat a potash crystal.
+15:03:59.356 | You feel your health and mana replenished.
+15:03:59.357 P H: Wounded, M: High, E: Full, W: High cexkb-
+15:03:59.408 +aff nausea
+15:03:59.409 | You recoil in horror as countless maggots squirm over your flesh, burrowing into your pores.
+15:03:59.412 | A sense of extreme nausea washes over you.
+15:03:59.412 P H: Wounded, M: High, E: Full, W: High cexkb-
+15:03:59.415 | Saibel gives you the once over.
+15:03:59.417 P H: Wounded, M: High, E: Full, W: High cexkb-
+15:03:59.503 -def endure
+15:03:59.504 | You cease focusing on driving off attempts to paralyse you.
+15:03:59.504 P H: Wounded, M: High, E: Full, W: High cexkb-
+15:03:59.598 | You suddenly perceive the vague outline of an aura of rebounding around Proficy.
+15:03:59.599 P H: Wounded, M: High, E: Full, W: High cexkb-
+15:03:59.928 | Health lost: 616 (unblockable).
+15:03:59.929 P H: Maimed, M: High, E: Full, W: High cexkb-
+15:03:59.933 | Ruffian, an Infernal dingo wounds you with a glancing cut.
+15:03:59.933 | Health lost: 60 (physical cutting).
+15:03:59.934 P H: Maimed, M: High, E: Full, W: High cexkb-
+15:04:00.832 | You may eat another plant or mineral.
+15:04:00.832 P H: Maimed, M: High, E: Full, W: High cexkb-
+15:04:00.931 -aff healthleech
+15:04:00.931 | [Curing]: RIFTEAT AURUM
+15:04:00.931 | You eat an aurum flake.
+15:04:00.933 | Your aching, pain-wracked body is soothed and calmed.
+15:04:00.939 P H: Maimed, M: High, E: Full, W: High cexkb-
+15:04:01.176 > queue addclear free e
+15:04:01.238 | [System]: Queued free commands cleared.
+15:04:01.239 | [System]: Added E to your free queue.
+15:04:01.240 | [System]: Running queued free command: E
+15:04:01.240 | The hands of the grave grasp at your ankles and throw you off balance.
+15:04:01.240 | Balance used: 1.0s.
+15:04:01.241 P H: Maimed, M: High, E: Full, W: High cekb-
+15:04:01.359 +aff paralysis
+15:04:01.359 > endure
+15:04:01.360 +aff healthleech
+15:04:01.360 -def blindness
+15:04:01.360 -aff blindness
+15:04:01.360 | Proficy's aura of weapons rebounding disappears.
+15:04:01.361 | Proficy whips Pravus, a blazing morningstar of obsidian toward your torso.
+15:04:01.361 | As Proficy's blow crunches into you, you perceive that he has dealt 12.6% damage to your torso.
+15:04:01.361 | Health lost: 622 (physical blunt).
+15:04:01.361 | You feel the beginnings of the aura of rebounding surrounding you shatter under the blow.
+15:04:01.362 | A prickly stinging overcomes your body, fading away into numbness.
+15:04:01.362 | Proficy whips Rancor, a misshapen morningstar of brimstone toward your head.
+15:04:01.362 | As Proficy's blow crunches into you, you perceive that he has dealt 12.6% damage to your head.
+15:04:01.362 | Health lost: 622 (physical blunt).
+15:04:01.362 | You feel your strength begin to leech away at the touch of the profane weapon.
+15:04:01.362 | Rancor, a misshapen morningstar of brimstone crunches into the side of your head, stunning you!
+15:04:01.362 P H: Maimed, M: High, E: Full, W: High cek-
+15:04:01.412 | You are too stunned to be able to do anything.
+15:04:01.412 P H: Maimed, M: High, E: Full, W: High cek-
+15:04:01.578 | Proficy takes a long drag off his pipe.
+15:04:01.579 P H: Maimed, M: Full, E: Full, W: High cek-
+15:04:01.691 | Your mind is able to focus once again.
+15:04:01.692 P H: Maimed, M: Full, E: Full, W: High cek-
+15:04:01.892 | You are no longer stunned.
+15:04:01.894 P H: Maimed, M: Full, E: Full, W: High cek-
+15:04:01.982 | A daemonic hyena lets loose a wooping cackle as it lunges at you, sinking its teeth into your flesh.
+15:04:01.982 | Health lost: 229 (physical cutting).
+15:04:01.983 P H: Maimed, M: Full, E: Full, W: High cek-
+15:04:02.156 > queue addclear free e
+15:04:02.204 | You have recovered balance on all limbs.
+15:04:02.205 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:02.300 | [System]: Queued free commands cleared.
+15:04:02.301 | [System]: Added E to your free queue.
+15:04:02.302 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:02.302 | Health lost: 69 (raw).
+15:04:02.302 | You bleed 69 health.
+15:04:02.302 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:02.418 | You may eat another plant or mineral.
+15:04:02.419 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:02.531 -aff paralysis
+15:04:02.531 > endure stop
+15:04:02.532 > curingset switch normal
+15:04:02.536 | [Curing]: RIFTEAT MAGNESIUM
+15:04:02.540 | You eat a magnesium chip.
+15:04:02.540 | Your muscles unlock; you are no longer paralysed.
+15:04:02.540 | [System]: Running queued free command: E
+15:04:02.540 | You open the door to the east.
+15:04:02.540 | Proficy lashes out at you as you turn to flee.
+15:04:02.540 | Health lost: 1382 (unblockable).
+15:04:02.541 | Stygian Crossroads.
+15:04:02.541 | A noxious, red-hued fog overwhelms the area with a thick, palpable vapour. Everything about you is obscured by a heavy fog. Some graffiti has been scrawled here. It reads, "Through Brutality are the feeble destroyed." A runic totem is planted solidly in the ground. A small mhun miner has been nailed upon a ridged, blood stained cross and left to perish. The cadaverous figure here atop the Idol of Corruption seethes with hatred. A large school of piranha swims here inside a deep, murky pool. An obsidian eye sigil is here. A sewer grate looms darkly beneath your feet. There are 2 baleful apostates here. There are 2 logosmas stockings here. A ladder of long, soft leaves comprises a wispy Weaver's Fern along the ground. There are 2 flail-wielding knights here. A look of disgust plastered across his face, Mhaldorus intently surveys his surroundings. A great snowdrift blankets the area in a mantle of wintry white. A sigil in the shape of a small, rectangular monolith is on the ground. Lying flat on the ground is a key-shaped sigil. A flesh-wrought amalgamation prowls restlessly, its mismatched limbs moving with eerie precision. Tasting the air with its long tongue, a plated fernbeast claws at the ground in agitation. A glowing black Mayaween candle stands here. Floating eerily in the air, a string of Mayaween lanterns spreads a misty light. A gilded pike with the decapitated heads of Boulden, Vasyly, and Aegoth has been erected here. There are 3 soulspears here. A spectral owl swoops here on silent wings. There are 2 black-crowned nycticoraxes here. An elegant bloodstone bench is here. Reaper Morasla is here, hidden. Her features are obscured by a darkened mask dripping with gold. She wields a heron-marked shield bristling with spinel in her left hand and Adchachel's lament in her right. Slave Sarek, Acolyte of Cruelty is here. He wields a Shield of Absorption in his left hand and a leaf-bladed ritual knife in his right. The Black Dragon Aegoth looms here, shrouded. He is surrounded by one reflection of himself. You may ENTER SUBDIVISION from here.
+15:04:02.541 | You see exits leading northeast, east (closed door), west (open door), northwest, up, and down.
+15:04:02.542 | The door to the west slams shut.
+15:04:02.547 P H: Dying, M: Full, E: High, W: High cexk-
+15:04:02.687 | You are not currently enduring attempts to paralyse you.
+15:04:02.688 P H: Dying, M: Full, E: High, W: High cexk-
+15:04:02.777 | [Curing]: CLOT 189
+15:04:02.777 | You clot your wounds 10 times.
+15:04:02.777 P H: Dying, M: High, E: High, W: High cexk-
+15:04:02.780 | You will now cure using the normal set.
+15:04:02.781 P H: Dying, M: High, E: High, W: High cexk-
+15:04:03.454 -aff numbedrightarm
+15:04:03.455 | Your body has recovered enough to shrug afflictions once again.
+15:04:03.455 | Feeling returns to your right arm.
+15:04:03.456 P H: Dying, M: High, E: High, W: High cexk-
+15:04:03.456 -aff wristfractures (1)
+15:04:03.456 | [Curing]: TOUCH TREE
+15:04:03.456 | You touch the tree of life tattoo.
+15:04:03.456 | You feel bones snapping back into place in your arms.
+15:04:03.457 P H: Dying, M: High, E: High, W: High cexk-
+15:04:03.457 +aff sensitivity
+15:04:03.459 | A prickly, stinging sensation spreads through your body.
+15:04:03.463 P H: Dying, M: High, E: High, W: High cexk-
+15:04:03.702 | You may drink another health or mana elixir.
+15:04:03.705 P H: Dying, M: High, E: High, W: High cexk-
+15:04:03.882 | [Curing]: SIP HEALTH
+15:04:03.883 | You take a drink from a stone vial.
+15:04:03.883 | The elixir heals and soothes you.
+15:04:03.884 P H: Maimed, M: High, E: High, W: High cexk-
+15:04:03.975 | You may eat another plant or mineral.
+15:04:03.976 P H: Maimed, M: High, E: High, W: High cexk-
+15:04:04.066 -aff healthleech
+15:04:04.071 | [Curing]: RIFTEAT AURUM
+15:04:04.071 | You eat an aurum flake.
+15:04:04.071 | Your aching, pain-wracked body is soothed and calmed.
+15:04:04.072 P H: Maimed, M: High, E: High, W: High cexk-
+15:04:05.214 | You may eat another bit of irid moss or potash.
+15:04:05.215 P H: Maimed, M: High, E: High, W: High cexk-
+15:04:05.390 | [Curing]: RIFTEAT POTASH
+15:04:05.392 | You eat a potash crystal.
+15:04:05.392 | You feel your health and mana replenished.
+15:04:05.393 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:05.622 | You may eat another plant or mineral.
+15:04:05.623 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:05.845 -aff clumsiness
+15:04:05.846 | [Curing]: RIFTEAT AURUM
+15:04:05.849 | You eat an aurum flake.
+15:04:05.850 | Thank Maya, the Great Mother! Your clumsiness has been cured.
+15:04:05.855 P H: Maimed, M: Full, E: Full, W: High cexk-
+15:04:07.349 | You may eat another plant or mineral.
+15:04:07.350 P H: Wounded, M: Full, E: Full, W: High cexk-
+15:04:07.516 -aff weariness
+15:04:07.518 | [Curing]: RIFTEAT AURUM
+15:04:07.520 | You eat an aurum flake.
+15:04:07.521 | Your limbs strengthen and you feel stronger.
+15:04:07.521 P H: Wounded, M: Full, E: Full, W: High cexk-
+15:04:08.292 | You may drink another health or mana elixir.
+15:04:08.294 P H: Wounded, M: Full, E: Full, W: High cexk-
+15:04:08.540 | [Curing]: SIP HEALTH
+15:04:08.540 | You take a drink from a stone vial.
+15:04:08.541 | The elixir heals and soothes you.
+15:04:08.544 P H: Wounded, M: Full, E: Full, W: High cexk-
+15:04:08.947 | You may eat another plant or mineral.
+15:04:08.948 P H: Wounded, M: High, E: Full, W: High cexk-
+15:04:09.040 -aff sensitivity
+15:04:09.043 | [Curing]: RIFTEAT AURUM
+15:04:09.043 | You eat an aurum flake.
+15:04:09.044 | The stinging feeling fades.
+15:04:09.044 P H: Wounded, M: High, E: Full, W: High cexk-
+15:04:10.642 | You may eat another plant or mineral.
+15:04:10.644 P H: Wounded, M: High, E: Full, W: High cexk-
+15:04:10.844 -aff nausea
+15:04:10.845 | [Curing]: RIFTEAT FERRUM
+15:04:10.845 | You eat a ferrum flake.
+15:04:10.845 | Your stomach becalms itself.
+15:04:10.846 P H: Wounded, M: High, E: Full, W: High cexk-
+15:04:11.299 | You may eat another bit of irid moss or potash.
+15:04:11.302 P H: Wounded, M: High, E: Full, W: High cexk-
+15:04:11.400 | [Curing]: RIFTEAT POTASH
+15:04:11.400 | You eat a potash crystal.
+15:04:11.400 | You feel your health and mana replenished.
+15:04:11.401 P H: Healthy, M: Full, E: Full, W: High cexk-
+15:04:12.241 | You may eat another plant or mineral.
+15:04:12.242 P H: Healthy, M: Full, E: Full, W: High cexk-
+15:04:12.395 -aff lethargy
+15:04:12.396 | [Curing]: RIFTEAT FERRUM
+15:04:12.396 | You eat a ferrum flake.
+15:04:12.397 | The lethargy evaporates, leaving you full of energy.
+15:04:12.398 P H: Healthy, M: Full, E: Full, W: High cexk-
+15:04:12.894 | You may drink another health or mana elixir.
+15:04:12.895 P H: Healthy, M: High, E: Full, W: High cexk-
+15:04:13.012 -aff crackedribs (1)
+15:04:13.015 | [Curing]: APPLY HEALTH TO TORSO
+15:04:13.016 | You take some elixir from a stone vial and rub it into your torso.
+15:04:13.016 | You can breathe easily once again.
+15:04:13.017 P H: Healthy, M: High, E: Full, W: High cexk-
+15:04:13.476 -aff numbedleftarm
+15:04:13.479 | Feeling returns to your left arm.
+15:04:13.480 P H: Healthy, M: High, E: Full, W: High cexk-
+15:04:13.869 | You may eat another plant or mineral.
+15:04:13.876 P H: Healthy, M: High, E: Full, W: High cexk-
+15:04:13.966 +aff blindness
+15:04:13.966 +def blindness
+15:04:13.970 | [Curing]: RIFTEAT ARSENIC
+15:04:13.974 | You eat an arsenic pellet.
+15:04:13.974 | Your eyes dim as you lose your sight.
+15:04:13.974 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:15.515 | You may eat another plant or mineral.
+15:04:15.516 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:15.629 | [Curing]: RIFTEAT CALAMINE
+15:04:15.629 | You eat a calamine crystal.
+15:04:15.630 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:17.112 | You may eat another plant or mineral.
+15:04:17.112 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:17.310 | You may eat another bit of irid moss or potash.
+15:04:17.310 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:17.486 | You may drink another health or mana elixir.
+15:04:17.486 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:17.586 | You may utilise the tree tattoo again.
+15:04:17.588 P H: Healthy, M: High, E: Full, W: High cexkb-
+15:04:17.678 +aff deafness
+15:04:17.678 +def deafness
+15:04:17.679 | The aural world fades to silence.
+15:04:17.679 P H: Healthy, M: High, E: Full, W: High cexkdb-
+15:04:29.984 | Sarek traces a writhing logograph in the air before Morasla, the blood upon his knife bursting into arcane flame as it hangs in the wake of the blade's passage.
+15:04:29.984 | As the logograph becomes fully formed, it leaps from air to Morasla, sinking into her chest just over her heart.
+15:04:29.988 P H: Full, M: High, E: Full, W: High cexkdb-
+15:04:34.706 | A bright red light shines from within the chest of Morasla.
+15:04:34.706 | Horror overcomes Morasla's face as her body stiffens into paralysis.
+15:04:34.707 P H: Full, M: High, E: Full, W: High cexkdb-
+15:04:34.885 -tar slickness
+15:04:34.885 | Morasla eats a magnesium chip.
+15:04:34.885 P H: Full, M: High, E: Full, W: High cexkdb-
+15:04:59.160 | The door leading west is opened from the other side.
+15:04:59.160 | Someone approaches through the fog.
+15:04:59.160 | The door to the west slams shut.
+15:04:59.161 P H: Full, M: High, E: Full, W: High cexkdb-
+15:05:01.433 | A nearly invisible magical shield forms around Saibel.
+15:05:01.434 P H: Full, M: High, E: Full, W: High cexkdb-
+# stopped: nothing naming Proficy for 60 s | 326 rows | 68.1 s

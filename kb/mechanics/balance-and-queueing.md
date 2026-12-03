@@ -293,6 +293,26 @@ same section. The Depthswalker's Timequake distortion is cast BOOSTED since 2026
 value shows the default flags, so the record does not tell which abilities are exceptions
 (`classes/abadmin-vs-wiki.md`). Count an ability as needing both until a log shows otherwise.
 
+**A Serpent's attack waits for equilibrium (CONFIRMED, OURS).** A DSTAB spends balance only, but it needs both. With a
+SHRUG's equilibrium still down, our DSTAB drew "You must regain equilibrium first." and "dstab Mizik vardrax euphorbia was added to
+your equilibrium queue.", and ran at the recovery (`raw/logs/ours/2026-11-11_102108_Mizik.log`:7537-7541, 7585-7588; also
+:7224-7225 and `2026-11-12_133225_Aegoth.log`:248-249). So a hypnosis step that costs equilibrium goes AFTER the attack: there
+it runs while the balance comes back. In front, a SEAL adds its 2.00 s to the round. Our offense does this since v4.7.563
+(`withStep`, `serpent/002_Serpent_Offense.lua`).
+
+**A round that goes out with equilibrium down can lose its attack (CONFIRMED, OURS).** Each raw piece is refused, the game holds
+about five of them, and the rest go without a "was added" row. In the same log, at 10:26:28.953, three commands were held already, "g body" and "g gold"
+took the last two places, and "stand", "wield shield dirk" and the DSTAB drew only "You must regain equilibrium first.". That happens after
+each SEAL too: its 2.00 s end 0.2 to 0.3 s after a DSTAB's balance. So since v4.7.563 a Serpent round with equilibrium down leaves out "g body", "g gold",
+the adder order and a "stand" that is not needed (`buildRound`); the next round has them.
+
+- **Serpent, HYPNOTISE in front of DSTAB or FLAY: no wait (CONFIRMED, ANOTHER PLAYER, Gavai, 3 of 3).** "Gavai is attempting to
+  hypnotise X!" and the attack have the same millisecond, in that order, and the next attack came 1.63 and 1.76 s later
+  (`raw/logs/ours/2026-11-03_080944_Lauryyn.log`:1583-1585, `2026-11-03_081009_Froedine.log`:1399-1403, 4590-4593). The SNAP goes
+  the other way: attack first, then SNAP, also in one millisecond (19 of 19).
+- **SEAL needs equilibrium only** (record 3252: "Pre checks: equilibrium and prone"), so it can go off balance, at its full 2.00 s.
+  The developers: "serpent can do all its hypno stuff off bal" (classlead #4).
+
 ## Movement is one queue entry: `lvmove` (v4.7.515)
 
 **Every move our code sends is one free-queue entry by server alias.** `ataxia_queueChain("free", "lvmove", { "stand", "leap ne" })`

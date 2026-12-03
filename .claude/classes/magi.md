@@ -28,7 +28,9 @@ Staff creation and crystal enhancement. The Magi staff is the primary combat wea
 
 The core combat mechanic. **Certain** Elementalism spells (not all) build resonance with the planes they channel: none, minor, moderate, major (our code counts 0-3). The wiki files ten of them under "Resonant Spells" (Gust, Firelash, Freeze, Geyser, Dehydrate, Fulminate, Bombard, Mudslide, Magma, Transfix; Elementalism.wiki:269) and says the resonant spells "are listed under AB ELEMENTALISM" (:62). AB ELEMENTALISM has not been captured and nothing in `kb/` gives the step, so the step is not CONFIRMED. Tabethys's log of a kill (`kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`) supports **one level per channelled plane per cast** for earth, fire and water (PLAYER: read from their system's echoes of lines it gags; air, the starting levels and any fade are not shown). As a plane grows into a level, "the last target of the spell you cast to cause that increase" suffers that level's effect (WIKI :62): the effect lands on whoever the raising spell hit, which need not be `target`. EMANATION needs major resonance with one plane and clears that plane (WIKI :242). ERODE lowers all resonance a level when it strips a defence, unless MAINTAIN is given (WIKI :74), and SHALESTORM drains earth (WIKI :194).
 
-Two limits, both WIKI (:62): resonance "is fleeting and will fade over time" (how fast is not recorded), and it is "only generated if your spell is targeted against an adventurer who is directly within your location when it resolves", so there is none in PvE and none from a ranged firelash. `RESONANCE VERBOSITY <NONE|LOW|HIGH>` (default low) sets which resonance messages you see. Our resonance triggers (`general/022`) read those lines, so NONE would blind them; which lines each setting shows is UNVERIFIED.
+Two limits, both WIKI (:62): resonance "is fleeting and will fade over time", and it is "only generated if your spell is targeted against an adventurer who is directly within your location when it resolves", so there is none in PvE and none from a ranged firelash. `RESONANCE VERBOSITY <NONE|LOW|HIGH>` (default low) sets which resonance messages you see. Our resonance triggers (`general/022`) read those lines, so NONE would blind them; which lines each setting shows is UNVERIFIED.
+
+**How fast it fades (our logs, 2026-12-01 and 2026-12-02): each plane loses ONE level 8.4 to 8.7 s after the last cast that drew on it** (47 fades; a cast at a capped plane restarts the clock too; a shalestorm on its way can hold earth longer, 12.4 and 14.6 s). The planes have separate clocks. So four rounds of 1.8 to 1.9 s fit, and one late round loses the first one's level.
 
 ### Resonance Levels & Passive Effects
 ```yaml
@@ -99,7 +101,7 @@ water:
 | **Transfix** | Air/Fire | 3.0s | stupidity (if moderate+ resonance) | Mesmerization; removes blindness |
 | **Gust** | Air | 3.0s | none (knockback) | Directional push or room clear |
 | **Geyser** | Earth/Fire/Water | 3.0s | none (disruption) | Removes flying/treed targets |
-| **Pebble** (new 2026-10-23) | Earth | 2.3s, 90 mana | Breaks one HEALTHY limb + damage on a hit; on a target with every limb broken it only wounds, and resonance does not grow (AB 3290, `kb/raw/ab/elementalism_pebble_2026-10-23.txt`) | `CAST PEBBLE AT <target>`, adventurers only, 1336 lessons. A direct limb break with no damaged stage before it. Which limb it picks is not stated, and no line is captured (kb/CONFLICTS.md #40). Our offense does not use it. Not the travel "enchanted pebble" |
+| **Pebble** (new 2026-10-23) | Earth | 2.3s, 90 mana | Breaks one HEALTHY limb + damage on a hit; on a target with every limb broken it only wounds, and resonance does not grow (AB 3290, `kb/raw/ab/elementalism_pebble_2026-10-23.txt`) | `CAST PEBBLE AT <target>`, adventurers only, 1336 lessons. A direct limb break with no damaged stage before it. Which limb it picks is not stated, and no line is captured (kb/CONFLICTS.md #40). Our offense does not use it: BOMBARD grows earth as well (and air, and gives clumsiness), we have it, and it costs us the same round (1.87 s). Not the travel "enchanted pebble" |
 
 ### Higher-Order Spells
 
@@ -219,7 +221,8 @@ Both are **free actions** (don't consume spell balance) and are prepended to the
 - **Dampen**: Destroy your own vibrations (4s bal)
 - **Focus**: Consolidate all vibes to current room (100 mana, 4s EQ)
 - **Destabilise**: Destroy vibrations with potent environmental effects (400 mana). Each vibe type has unique destabilization effect. **Since 2026-10-23 it needs balance AND equilibrium** (was equilibrium only). We never send it; only our own destabilise line is tracked (`502_Destabilise.lua`)
-- **Overload** (new 2026-10-23, AB 3289, 3301 lessons): `VIBE DESTABILISE <vibe> <target> <affliction>`. Destroys the vibe (its room effect still fires) and gives a target in the room ONE of paralysis, asthma, slickness, anorexia or stupidity, as chosen. Balance + equilibrium; the equilibrium is the greater of the vibe's destabilise cost and overload's own (not given). Each placed vibe is now a one-shot lock affliction. Its lines and own cost are uncaptured (kb/CONFLICTS.md #39); our offense does not use it. Source: `kb/raw/ab/crystalism_overload_2026-10-23.txt`
+- **Detune** (record 3282): `DETUNE <target>`, 2.50 s of equilibrium, goes through a shield. All vibrations of that Magi in the room then "hit the owner as well as their enemies", and tell every Magi here when they strike someone. Use it when an enemy Magi's set is down before ours. When WE are detuned: do not VIBES FOCUS that set (a player says that it brings the detuned ones along, classlead #355); leave the room and embed a new one. Type it by hand: no alias, and no row is captured from either side
+- **Overload** (new 2026-10-23, AB 3289, 3301 lessons): `VIBE DESTABILISE <vibe> <target> <affliction>`. Destroys the vibe (its room effect still fires) and gives a target in the room ONE of paralysis, asthma, slickness, anorexia or stupidity, as chosen. Balance + equilibrium; the equilibrium is the greater of the vibe's destabilise cost and overload's own (not given). Each placed vibe is now a one-shot lock affliction. Its lines and own cost are uncaptured (kb/CONFLICTS.md #39). `ww` uses it after `mm overload on` (The water route). Source: `kb/raw/ab/crystalism_overload_2026-10-23.txt`
 
 ### Combat Vibrations
 
@@ -324,7 +327,7 @@ what_the_code_does:   # 004_Magi_Offense.lua, v4.7.419. P3 and P7 are shared (ev
 what_the_sources_say:
   freeze: "Strips insulation, then shivering, then frozen, one stage per cast (WIKI :304). No limb requirement"
   hypothermia: "On a frozen target, stops them curing frozen; cured by restoration to the body (WIKI :182, CONFIRMED)"
-  glaciate: "'terrible damage upon those that are already frozen' (WIKI :218). Damage, not an instant kill. The hypothermia and water/air >= 2 requirements are ours, not the wiki's"
+  glaciate: "'terrible damage upon those that are already frozen' (WIKI :218). Damage, not an instant kill. The hypothermia requirement is ours. Water and air >= 2: not in the wiki or the record (3147), but a player's report states it as the game's rule and the developer does not deny it (classlead #205; kb/CONFLICTS.md #31)"
   tabethys: "Emanate water, freeze, freeze, then GLACIATE; HYPOTHERMIA only when glaciate would not kill (PLAYER). See Tabethys's core rotation below"
 ```
 
@@ -388,7 +391,7 @@ strategy:
 **What two group fights showed (2026-12-02, `kb/raw/logs/ours/2026-12-02_104923_Harkon.log` and `kb/raw/logs/ours/2026-12-02_105932_Aegoth.log`), and what the code does since v4.7.559:**
 - **The staffcast stream wins kills.** On each call `Staffcast: <T>` of another Magi we cast `staffcast horripilation at <T>` (1.56 s of
   equilibrium, our fastest attack). Boulden and Grounde died in it. `party_targetting/005`, in the `freestand` queue only, never at a friend.
-- **A shield that an ally broke is down.** Read the third-party rows (`other_things_fading/010`) before a 1.87 s meteorite.
+- **A shield that an ally broke is down.** Read the third-party rows (`other_things_fading/010`); then a real spell goes out in place of a meteorite.
 - **The target's health comes from the party** ("Ada: 41% (2351/5612)."), because ASSESS in PvP needs the Health Inspector trait.
   A reading counts for 8 s. Destroy waits for 35%, stormhammer for 25% (50% in group mode).
 - **An enemy with EPITOMISE up is still our target:** spells land, weapon attacks miss (`kb/defences/epitomise.md`).
@@ -409,7 +412,7 @@ strategy:
 4. **Finisher:** emanate water ("stuttering + strips caloric"), freeze ("shivering"), freeze ("frozen, stuttering"), then glaciate, "or hypothermia if they are somehow not in glaciate-kills-them-in-one range".
 
 ### The one assumption under the numbers
-How many levels one cast adds is not in our data: the wiki only says the resonant spells "are listed under AB ELEMENTALISM" (Elementalism.wiki:62), and AB ELEMENTALISM, the most likely place for the step, has not been captured. The table below assumes **each cast raises every plane it channels by exactly one level, and nothing fades in between**. Tabethys's water 2 and earth 1 come out exactly under that model, and their 2026-10-19 log shows it cast by cast for earth, fire and water (PLAYER, see "In play"); a capture of RESONANCE after each cast would make it CONFIRMED. What each level does is WIKI (the Resonance block above). Two more limits from the same text: resonance "is fleeting and will fade over time" (the opener spends 2.30 + 2.30 + 2.30 + 2.40 = 9.30 s of equilibrium, WIKI, so the levels have to last about that long; the fade rate is not recorded), and only spells "targeted against an adventurer who is directly within your location" build it.
+How many levels one cast adds is not in our data: the wiki only says the resonant spells "are listed under AB ELEMENTALISM" (Elementalism.wiki:62), and AB ELEMENTALISM, the most likely place for the step, has not been captured. The table below assumes **each cast raises every plane it channels by exactly one level, and nothing fades in between**. Tabethys's water 2 and earth 1 come out exactly under that model, and their 2026-10-19 log shows it cast by cast for earth, fire and water (PLAYER, see "In play"); a capture of RESONANCE after each cast would make it CONFIRMED. What each level does is WIKI (the Resonance block above). Two more limits from the same text: resonance "is fleeting and will fade over time" (the opener spends 2.30 + 2.30 + 2.30 + 2.40 = 9.30 s of equilibrium, WIKI, so the levels have to last about that long; the fade rate is in "Resonance System"), and only spells "targeted against an adventurer who is directly within your location" build it.
 
 ### Resonance after each cast
 Levels 0-3 = none, minor, moderate, major; all four planes start at none.
@@ -460,17 +463,17 @@ This describes `zz`/`xx`/`vv`/`cc`/`sr`, which v4.7.421 left as they were; `ww` 
 `ww` sets mode `waterroute` and dispatches (`magi_things/007_Water_Route.lua`); `mm waterroute` (or `mm route`) sets the mode without attacking, and bare `mm` then shows the route step, the joint lock and the glaciate setting. `selectSpell` (`mage/004_Magi_Offense.lua`) branches to `selectWaterRouteSpell` after P1 (destroy) and P2 (the meteorite shield strip) and BEFORE P3-P8, because P3, P7 and P8 are steps of this route under other gates and P4-P6 would cast in its place. `vv`'s `water` mode is unchanged and still runs the fire tree.
 
 Every pick is read from live resonance and the target as V3 holds it (`waterRoutePick`), never from a step counter, so a cure or a second press re-derives the step:
-1. **Frozen:** glaciate if the target's health is unknown or at most `magi.offense.config.glaciateKillAt` (default 100, i.e. glaciate first, Tabethys's usual finisher); otherwise hypothermia first, then glaciate. Only frozen is required (#31). `mm glaciate N|off` sets it (not saved); `off` always lays hypothermia first. Health is trigger 698's stamp for THIS target, at most 30 s old (`targetHPKnown`/`routeTargetHP`), never `getTargetHP`, because `general/001_Assess` writes `targetHealth` from anyone's glance.
-2. **Slick, not frozen (after the bonk):** one re-fulminate per bonk while fulminated is down (`haveAff`) and the lock is not on; emanation water at water 3; else freeze.
+1. **Frozen:** glaciate if the target's health is unknown or at most `magi.offense.config.glaciateKillAt` (default 100, i.e. glaciate first, Tabethys's usual finisher); otherwise hypothermia first, then glaciate. Hypothermia is not required. **With water or air under 2 it casts FREEZE first** (it grows both): if the player's report is right, a glaciate under 2 is refused round after round; if it is wrong, the freeze costs one round (two from 0 and 0) and still gives damage and the resonance afflictions (#31). The normal order has both at 2 by then. `mm glaciate N|off` sets it (not saved); `off` always lays hypothermia first. Health is trigger 698's stamp for THIS target, at most 30 s old (`targetHPKnown`/`routeTargetHP`), never `getTargetHP`, because `general/001_Assess` writes `targetHealth` from anyone's glance.
+2. **Exactly one of paralysis, slickness and anorexia is missing, and `mm overload on`:** `vibe destabilise <vibe> <t> <missing>`, with alarm, reverberation, lullaby or tremors (the ones whose destabilising neither hurts us nor heals them, record 2060). One try per bonk: no row is captured, so V3 does not learn that it landed (#39). The overload uses up its vibration, and no row of ours says so: the next bonk takes it out of `vibes_inRoom` and tries another one. Off by default, saved (`ataxia.settings.magiOverload`), because OVERLOAD must be learned.
+   **Slick, not frozen (after the bonk):** one re-fulminate per bonk while fulminated is down (`haveAff`) and the lock is not on; emanation water at water 3; else freeze.
 3. **Water 3 before any bonk:** emanation water (the opener rebuilds water to 2).
 4. **Opener:** magma if not scalded, dehydrate while water < 2, fulminate at air 0 (at any fire level, unlike the fire tree).
-5. **Bonk:** mudslide at water 2. At earth other than 1 it is cast anyway and echoes once that it brings no paralysis: nothing in kb/ confirms a way to set earth back to 1.
+5. **Earth 0: bombard first** (it makes earth 1 and air +1, with a broken limb and clumsiness). The magma's earth lasts 8.4 to 8.7 s and the four rounds before the mudslide take 7.2 s of equilibrium and the key presses, so one late round loses it, and a bonk at earth 0 brings no paralysis.
+6. **Bonk:** mudslide at water 2. At earth 2 or 3 it is cast anyway and echoes once that it brings no paralysis.
 
 **The lock is a JOINT probability** (`focusLockProb`, `getStateProbabilityV3({"paralysis","slickness","anorexia"})`): per-affliction tests overstate a branching state. Asthma is left out on purpose (the opener makes them choose between asthma and fulminated); `mm` shows both.
 
-**Known limit:** the one re-fulminate a bonk allows is spent when the round is PICKED, not when the queue runs it, so a press that replaces an unsent re-fulminate round loses it for that bonk (the Counter Incrementing pitfall). The cost is one skipped re-fulminate; the next pick is the emanation or a freeze.
-
-Tests: `src_new/tests/test_magi_water_route.lua` (58), which loads the real affliction API, V3, resonance, the offense and the `ww`/`mm`/`vv`/help alias bodies.
+Tests: `src_new/tests/test_magi_shield_and_lock.lua` (the shield, glaciate at 2 and 2, overload) and `src_new/tests/test_magi_water_route.lua`, which loads the real affliction API, V3, resonance, the offense and the `ww`/`mm`/`vv`/help alias bodies.
 
 ### In play: Tabethys's log of a group kill (2026-10-19)
 **Source:** `kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt` (PLAYER: their own system's echoes beside game lines; see `kb/raw/logs/README.md`). Tabethys leads Agathon, Ryzant, Valkael and Naxx on the World Tree and kills Kalys, a Serpent. The other three logs the user shared are the same player on Apostate.
@@ -502,24 +505,29 @@ Found on the same path and fixed in v4.7.429:
 ### Open questions (kb/CONFLICTS.md)
 - **The fan line (#37):** does it print beside moderate fire's "should burn" on a scalded target (then that stack counts twice), on a dehydrate at a target that is NOT weary (then every such dehydrate counts a phantom burn), and for the other burn sources (firelash, meteorite, firestorm, major fire, efreeti, fire emanation)?
 - **A hidden player in gmcp (#38):** does `Room.Players` list one? Stormhammer orders its targets from that list.
-- **Resonance per cast, CONFIRMED:** capture RESONANCE after each cast of the opener (the 2026-10-19 log supports one level a cast; air is unseen).
+- **Resonance per cast: ANSWERED by our logs** (2026-12-01_091132 and 2026-12-02): each cast raises every plane it draws on by one level, air too ("You are now moderately resonant with the Elemental Planes of Air and Earth." after a pure meteorite at air 1 and earth 1, 09:13:07.258). Still unseen: fulminate, freeze and the emanation of water.
 - **Glaciate's kill range:** capture AB ELEMENTALISM GLACIATE, and log glaciate hits with the target's health before and after.
 - **Vibe interval:** log a disorientation or creeps vibration's affliction lines with timestamps.
-- **Resonance keys in GMCP:** capture one `gmcp.Char.Vitals.charstats` with resonance up.
 - **The xMagi glaciate gate:** recover `xMagi.lua` or ask Tabethys what xMagi gated glaciate on.
 
 ---
 
 ## Meteorite Shield Breaking
 
-When target has shield up, select meteorite variant based on resonance state to build missing resonance while stripping (`magi.offense.selectMeteorite()`, P2). METEORITE is not in `kb/` (no wiki entry, no AB capture), so what each variant builds or gives is UNVERIFIED; the strings below are what the code sends.
-```lua
--- Priority: build missing resonance while stripping shield
-if fireWillBurn then "cast meteorite at <t> flaming 4"                 -- fire 1-2
-elseif earth < 3 or st.calcifiedTorso then "cast meteorite at <t> pure 4"
-elseif water < 3 then "cast meteorite at <t> frozen 4"
-else "cast erode at <t> maintain"                                       -- MAINTAIN keeps resonance (WIKI :74)
-```
+`magi.offense.selectMeteorite()` (P2). The spell: `CAST METEORITE AT <target> <FLAMING|FROZEN|PURE> [4-10]`, 2.40 s of equilibrium (OURS 1.87 s), reaches a shielded target; "If no shield is present when the meteorite resolves then the spell will fail, otherwise the shield is broken and an effect is conveyed": flaming a level of ablaze, frozen a level of freeze, pure a random broken limb (record, `kb/raw/abadmin/elementalism_meteorite_3273.txt`).
+
+**What our 8 casts did (our logs, `kb/raw/logs/ours/2026-12-01_091132_Aegoth.log` and `2026-12-02_105932_Aegoth.log`):**
+- **The cast itself grows resonance, through a shield too.** Air and the plane of the variant go up one level each at once, with their afflictions: 15 of the 15 planes that were not at their cap. Two examples: 09:13:05.375 asthma + blistered, 11:04:11.732 sensitivity + blistered, both on a target whose shield was up. The record does not say this.
+- **The landing rows are too wide for one row** (122 to 128 columns with a name of seven letters, so the game wraps them). The patterns of `general/024_Meteorite` stop at "in an explosion" since v4.7.563; before that they wanted the whole row, so the pure one can never have matched.
+- **It lands 3.4 to 4.0 s after a "4"** (6 answers). One of the 8 found a shield (11:04:15.472), 5 found none because an ally or an earlier meteorite had broken it, and the last 2 gave no row because Dunn had died.
+- So a second meteorite while the first is in flight is not a lost round: the route holds nothing for one in flight.
+
+**The rule:**
+1. **A kill waits behind the shield: `cast erode at <t> maintain`.** It breaks the shield at once, 2.50 s of equilibrium (record 715; about 1.95 s for us, not yet measured in PvP). The kills: destroy (conflagrated and under `destroyThreshold`; a shield blocks DESTROY, record 3257, so P1 waits for the strip), stormhammer range (25%, 50% in group mode), P3's glaciate, and in the water route a slick or frozen target.
+2. **Else a meteorite that grows a plane.** `ww`: frozen while water is under 2, pure at earth 0 on a scalded target, flaming while fire is under 3. `zz`: pure while earth is under 3. All modes after that: flaming at fire 1-2, pure while earth is under 3 (or the torso is calcified and air can grow), frozen while water is under 3.
+3. **No plane can grow: erode.** MAINTAIN keeps the resonance (WIKI :74).
+
+`general/024_Meteorite` notes whom each cast is for (`ataxiaTemp.magiMeteors`), because the "no wards are found" row names nobody: a target change in the 4 s does not take the new target's shield. A pure one records no limb: its row names none.
 
 ---
 
@@ -612,8 +620,8 @@ magi.offense = {
 
 ### Decision Tree Priority (selectSpell)
 ```
-1.  DESTROY — conflagrated + HP < 35% (destroyThreshold)
-2.  SHIELD STRIP — meteorite variant selection
+1.  DESTROY — conflagrated + HP < 35% (destroyThreshold) + no shield
+2.  SHIELD STRIP — erode when a kill waits behind the shield, else a meteorite (Meteorite Shield Breaking)
 3.  GLACIATE — frozen + hypothermia (both V3 >= 0.5) + water>=2 + air>=2. No HP test (before v4.7.419: the st.hypothermia latch OR V3 hypothermia, with no frozen test)
 4.  STORMHAMMER — HP <= 25% (stormhammerThreshold)
 5.  SHALESTORM+SCINTILLA — shalestorm active + earth>=2 + !calcifiedTorso + !scintillaSpark + burns<5 + not (burns>=2 and fire>=2)
@@ -680,7 +688,7 @@ P1-P8 run before the mode branches, so they act in every mode: a change to P3, P
 | `triggers/.../general/021_Freeze.lua` | One freeze stage per line: insulation strip (`nocaloric`), shivering, frozen. With frostbite and insulation, the strip AND the next stage, then frostbite is erased (AFFLICTION SHOW frostbite). No weariness/nausea since v4.7.419. Which spell prints its line is UNVERIFIED (see Trigger Architecture) |
 | `triggers/.../general/022_Resonance_Afflictions.lua` | Resonance effects by plane and level (minor fire is most likely `014_Temperance`). Since v4.7.419 the long lines match an opening fragment, and where the name falls past the wrap it is read from the next row (`withName`); the name check stays |
 | `triggers/.../general/023_Shalestorm.lua` | Shalestorm state tracking with anti-illusion guard |
-| `triggers/.../general/024_Meteorite.lua` | Meteorite shield-break variant detection: erases `shield`; flaming also records burning and burns +1, frozen records frozen. On the `check_wrap` allowlist: its three strike patterns are anchored full lines of 116-122 columns with a one-letter name, so on this user's 119-124 wrap they match only short names (a pure strip, 3 letters at most). Its fourth, the no-wards line, is short and clears `shield` too |
+| `triggers/.../general/024_Meteorite.lua` | Meteorite shield-break variant detection: erases `shield`; flaming also records burning and burns +1, frozen one level of freeze (`magi.offense.freezeLevel`, shared with `021_Freeze`), pure no limb. The cast row notes whom it is for. On the `check_wrap` allowlist: its three strike patterns are anchored full lines of 116-122 columns with a one-letter name, so on a 119-124 wrap they match only short names. But the flaming one matched Xylarys, 123 columns in one row (our log, 2026-12-02 11:04:15.472), so the wrap was not on then. The no-wards row is short and clears `shield` too |
 | `triggers/.../general/025_Burns_Tracking.lua` | Efreeti +1 burn; the fires-diminish line -1 (at 0 it erases burning and clears `conflagrated`); the conflagration tick sets `conflagrated`. Its firestorm pattern only echoes in debug: `004_Firestorm_tick` counts firestorm burns. Every source of the counter: fire route, pipeline step 2 |
 | `triggers/.../general/026_Calcify.lua` | Calcified torso/skull detection and fade. Its first pattern is the earth emanation's whole line, anchored (why it is on the `check_wrap` allowlist): it cannot match on this user's wrap, and on a screen wide enough for the whole line it relays `<target>: Emanation Earth` beside 004's `<target>: Emanation Earth (calcifying)`, two relays for one cast. Its skull line is also matched by `002_Calcify_Head_Finish`, which erases `calcifiedskull` (and adds 100.01 head damage) where 026 records it; which wins depends on the order Mudlet runs the two |
 | `triggers/.../enamation/001-004` | Emanation fire/water/air/earth triggers. Each matches an opening fragment and reads the target's name once the sentence has closed, so all four fire on this user's wrap (water since v4.7.419; fire, air and earth since v4.7.420). What each records: Trigger Architecture |
@@ -732,6 +740,7 @@ P1-P8 run before the mode branches, so they act in every mode: a change to P3, P
 | `mm arach` / `mm arachnideye` | Toggle arachnideye trample prefix |
 | `mm web` / `mm webbomb` | Toggle webbomb prefix |
 | `mm storm` | Cycle the stormhammer target mode (city / all / priority). In every mode our target goes in slot 1 when gmcp lists it in the room (v4.7.429) |
+| `mm overload [on\|off]` | The water route's OVERLOAD step (default off, saved). Turn it on when OVERLOAD is learned |
 | `mm echo [on\|off]` | Toggle the compact echoes (`You: <Spell> -> X`, `<Plane>: <Stage> -> X`) and the prompt's stage word (v4.7.429, default on, not saved) |
 | `evibe` | Embed the wanted vibrations not already in the room, one at a time |
 | `vibe <name>` | Add or remove one vibration in the wanted list |
@@ -957,6 +966,15 @@ dangerous_abilities:
   - emanation_water: "Strips insulation (or freezes you a level), disrupts you and gives stuttering (WIKI)"
   - shalestorm: "Persistent earth damage with limb breaks"
   - convergence: "Bypasses shields at dissonance stage 4"
+
+our_reaction: |  # Algedonic.magiOpener (algedonic_defense_1.0/003_Kill_Alarms), v4.7.563. Not yet seen in a duel
+  THE WINDOW FOR A SHIELD is between the last piece of the opener and the MUDSLIDE: scalded, nausea, weariness, and fulminated or
+  asthma, with no slickness and no paralysis yet. From the magma to the fulminate took 4.1 and 5.3 s, and the next cast came about
+  1.8 s later (OURS, `kb/raw/logs/ours/2026-12-02_104923_Harkon.log`, 10:49:51.418 and 10:50:31.420). A shield blocks mudslide,
+  magma, dehydrate and glaciate, and not the meteorite (records 3144, 3145, 2050, 3273).
+  In a duel with balance and equilibrium ready: one shield, at most once in 20 s (it costs 3.4 s of our equilibrium), and a
+  lock breaker that is due goes first. With a balance down: the box "MUDSLIDE IS NEXT", and the shield as soon as the balance is
+  back (the vitals event asks again). With two attackers only the box. Nothing while we bash.
 
 avoid:
   - "Letting burns stack to 2+ (conflagrate threshold)"

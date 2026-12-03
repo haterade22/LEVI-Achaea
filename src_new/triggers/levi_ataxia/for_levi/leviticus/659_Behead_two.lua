@@ -38,4 +38,6 @@ patterns:
   type: 1
 ]]--
 
-ataxia_setWarning(matches[2].." beheading you", 2)	
+ataxia_setWarning(matches[2].." beheading you", 2)
+-- The second of the three rows of a BEHEAD. Our Two Handed knight can stop it (003_Kill_Alarms).
+if Algedonic and Algedonic.distractChannel then Algedonic.distractChannel(matches[2]) end	

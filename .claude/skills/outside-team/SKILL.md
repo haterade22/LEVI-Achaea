@@ -1,12 +1,12 @@
 ---
 name: outside-team
-description: "Use when the user asks to hand a job, its analysis, its simulation or its build to Gemini, Kimi and Codex, or to have them save Claude usage."
+description: "Use when the user asks to hand a job, its analysis, its simulation or its build to Gemini, Kimi, Codex and Grok, or to have them save Claude usage."
 argument-hint: "[the job, or the folder of a job already dispatched]"
 ---
 
 # Outside team
 
-Claude is the project manager and the senior reviewer. Gemini, Kimi and Codex do the heavy reading,
+Claude is the project manager and the senior reviewer. Gemini, Kimi, Codex and Grok do the heavy reading,
 analysis and, on a plan the evidence supports, the mechanical build. Each owes a defined deliverable;
 Claude checks it against the code before any of it is used. The goal is fewer Claude tokens on reading
 and writing, and none saved on checking. How to run each CLI, its traps and the limits:
@@ -89,11 +89,12 @@ A character name in a filed fight log is public game data. The name or email of 
 | Gemini (strongest) | Design, the consequence ledger, the build plan, and the build itself as a unified diff in its reply (Claude applies it) | Write access (its dispatcher is read-only) |
 | Kimi (second) | A blind cross-check of one narrow question from copied files; a blind review of Gemini's diff | A checkout; the builder's theory |
 | Codex (third) | Census tables (every reader and writer of a state, with quotes), checked by script row by row | A design decision, code, or any output a script cannot check |
+| Grok (not in the benchmark) | A second blind review of a whole diff, from copied files, next to Gemini's | A checkout; the builder's theory; another model's findings |
 
 The order comes from a code review benchmark in another repo (the numbers are in
 [outside-models.md](../../../docs/outside-models.md)). It measured review, not building. Build quality
-is unmeasured, so every applied diff gets the full test run and a blind review. Read every line Kimi
-and Codex produce before it is used.
+is unmeasured, so every applied diff gets the full test run and a blind review. Read every line Kimi,
+Codex and Grok produce before it is used. The same page has the result of the first real job here.
 
 ## Phases
 
@@ -123,6 +124,9 @@ and Codex produce before it is used.
      `PROMPT.md`, copy the files it needs with their relative paths, and run from there:
      `kimi -p "Read PROMPT.md and do exactly what it says. Write nothing to disk." -m kimi-code/k3.1-pro --output-format stream-json < /dev/null > <absolute stream path>`,
      then, from the checkout, `python -B tools/kimi_answer.py <absolute stream path> <absolute report path>`.
+   - Grok: a new folder of copies as for Kimi, with `PROMPT.md` in it, and from there
+     `~/.grok/bin/grok.exe -p "Read PROMPT.md and do exactly what it says. Write nothing to disk." -m grok-4.7 --effort high --tools "read_file,grep,list_dir" --no-subagents --no-memory --disable-web-search --output-format json < /dev/null > <absolute json path>`.
+     The report is the field `text` of that JSON.
 
    Do not poll. Exit 0 from Codex or Kimi does not mean an answer: open the report. Until Gemini returns,
    write only under `.tmp/` or outside that checkout: the dispatcher compares `git status` before and
@@ -169,6 +173,7 @@ and Codex produce before it is used.
      any commit. An empty Kimi list does not prove the diff clean.
 
    Git stays with Claude, on the user's word and by the release order in `CLAUDE.md`.
-9. **Record.** Report which model did what, what was wrong, and what you used. Put each fact the job
+9. **Record and clean up.** Delete the copied folders and the streams, and stop what still runs
+   (`CLAUDE.md`, Rule C). Report which model did what, what was wrong, and what you used. Put each fact the job
    found in its one home (`CLAUDE.md`, "Documentation-First Knowledge Base"). A model that was wrong in
    a way a packet could prevent: add the line to this skill or its reference.

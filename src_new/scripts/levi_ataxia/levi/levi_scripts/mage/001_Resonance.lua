@@ -34,12 +34,11 @@ magi.resonance = magi.resonance or {
 -- Resonance per plane, 0-3, from the charstats the game sends with every prompt: an entry
 -- naming r<plane> ("rair", "rfire", "rearth", "rwater"), with the level after its colon.
 --
--- THE KEY FORMAT IS UNCONFIRMED: no charstats capture with resonance up exists in kb/ or the
--- tests. Every other charstats key we read is capitalised ("Stance: ...", "Kai: N%"), and this
+-- THE RAW KEYS ARE NOT CAPTURED (the levels this reads were right in a fight, 2026-12-01: kb/CONFLICTS.md
+-- #29). Every other charstats key we read is capitalised ("Stance: ...", "Kai: N%"), and this
 -- match was case-sensitive, so a key sent as "Rair" left every plane at 0. It is matched on the
 -- lowercased entry now. Every plane is also zeroed first: a plane whose entry is absent used to
 -- keep its last level for good, and now reads 0 (harmless if the game always sends all four).
--- Capture one gmcp.Char.Vitals.charstats with resonance up into kb/raw/live to settle both.
 local RESONANCE_PLANES = { "air", "fire", "earth", "water" }
 local RESONANCE_LEVELS = { minor = 1, moderate = 2, major = 3 }
 

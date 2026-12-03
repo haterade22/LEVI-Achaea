@@ -163,7 +163,7 @@ These are tracked in [../CONFLICTS.md](../CONFLICTS.md). In short:
     charstats "Bleed: N"), not an affliction; SSC clots it by `curing clotat`.
   - `drowning`: eat pear (calcite), which gives underwater breathing. Pear cannot be eaten in advance (HELP 13.7.1).
   - `nocaloric`: apply caloric. It means the caloric DEFENCE is down (user); HELP 13.7.2 has no
-    row for it. Our code uses it the same way, as a target state (`mage/004_Magi_Offense.lua`:330).
+    row for it. Our code uses it the same way, as a target state (`mage/004_Magi_Offense.lua`:332).
   - `stinky`: scrub (HELP 13.7.2 only).
   - `temperedhumours`: HELP's group name. The game's own afflictions are the four humours
     (`temperedcholeric`, `-melancholic`, `-phlegmatic`, `-sanguine`), each cured by eating ginger
