@@ -311,6 +311,9 @@ def apply_row(w, r):
                 w["boons"].append((n, name, "list"))
     elif e == "stat":
         w["stat"] = {k: r.get(k) for k in ("str", "dex", "con", "int")}
+    elif e == "rip" and r.get("partial") and not (r.get("waves") or r.get("nk") or r.get("din")):
+        rip["done"] = int(bool(r.get("done")))      # a reimport at a boon screen: seconds with no fight, so no ripple to count in
+        w["beat_t"] = r["t"] if r.get("done") else w["beat_t"]
     elif e == "rip":
         rip["started"] = rip.get("started") or (r["t"] - (r.get("sec") or 0))
         for key, src in (("sec", "sec"), ("kills", "nk"), ("din", "din"), ("dout", "dout"), ("combat", "cbt"),
@@ -366,8 +369,9 @@ def journal_wades(rows):
             cur["reason"] = "died"    # the client holds a death for the Wrath and Righteousness save: the end line can be first
             cur["deaths"].append(r)
             continue
-        if not n and (start or not cur or cur["closed"]):
-            if start or e in ("offer", "claim"):
+        held = e == "held" and cur and not cur["closed"]           # after a stop of the recorder: the number comes with the next status
+        if not n and (start or not cur or cur["closed"] or e in ("offer", "claim") or held):
+            if start or e in ("offer", "claim") or held:
                 wait.append(r)
             continue
         fresh = start is not None

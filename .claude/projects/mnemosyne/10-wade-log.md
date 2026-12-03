@@ -128,8 +128,11 @@ The list of rows and fields is in the header of `020`. The points that are not v
   hazards and affixes show up by name that way. When that line is our own text (the prompt, an echo), the database says `not named` (`OURS` in `wade_db.py`).
 - **Between the boon screen and `GO!`** nothing is counted for a ripple.
 - **STAT** is sent once in ten ripples, after `GO!`. It is the only command the recorder sends, and it costs no balance.
-- **The fault rule.** Each entry runs in `pcall`. A fault turns the recorder off for the session and says so once. It never
-  reaches the fight. Session state is `ataxiaTemp.wadeLog`; saved is only `ataxia.settings.wadelog = { on, seen }`.
+- **The fault rule.** Each entry runs in `pcall`, so a fault never reaches the fight. It costs the row that it hit and is said ("it goes on after a fault in ...");
+  the fifth one in a session turns the recorder off (`R.MAX_FAULTS`), until a reimport or `wadelog on`. Until v4.7.579 the first one did, and the wade of
+  2026-12-03 has no fight rows for the ripples 7 to 15. After a stop the old ripple number is forgotten: picks wait for the next WADE STATUS.
+  Session state is `ataxiaTemp.wadeLog`; saved is only `ataxia.settings.wadelog = { on, seen, news }`.
+- **A partial ripple** (a reimport in the middle) keeps its hits and kills, and is in no rate. One with no fight at all is a boon screen: only "beaten" counts.
 
 ## The old wades (before 2026-12-03)
 

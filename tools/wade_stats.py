@@ -309,7 +309,7 @@ def stops(text):
 
 def afflictions(data):
     """How often does the tower give us each affliction, and which boons stop it? Landed and stopped by an immunity both count as "came"."""
-    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"] if r["hidden"] is not None}
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"] if r["hidden"] is not None and not r["partial"]}
     out, boons = {}, collections.defaultdict(list)
     for b in data["library"]:
         for aff in stops(b["description"]):

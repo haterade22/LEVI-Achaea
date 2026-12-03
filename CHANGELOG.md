@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-03 - v4.7.580: The wade log does not stop at a boon screen any more
+
+**Why.** Live, at a boon screen: `Wade log: stopped for this session after a fault in onScreen: [...] attempt to index local 'b' (a nil value)`. The recorder sorts the sources of
+damage of a ripple, the largest first. Its order function let the name decide also when the sums were different, so two rows could each come before the other, and
+the sort read past the end. It needs many sources in one ripple, so the tests did not see it. Each time, the recorder stayed off until the next reimport: the
+wade of that day has no fight data for the ripples 7 to 15.
+
+- **The order is right**, for any number of sources.
+- **One fault costs one row, not the session.** The recorder says `it goes on after a fault in ...`. The fifth fault in a session stops it.
+- **After a stop, the old ripple number is forgotten.** A reimport at a later boon screen wrote the picks with the number of the ripple where it had stopped.
+- **The analysis** does not count the few seconds at a boon screen after a reimport as a ripple, and half a ripple is in no affliction rate.
+
+**How.** `mnemosyne/020` (`finish`, `entry`, `rearm`, `onGo`, `onScreen`), `tools/wade_db.py`, `tools/wade_stats.py`.
+
 ## 2026-12-03 - v4.7.579: The surge replaces stormhammer in a pull and in the Magi's hit and run
 
 **Why.** The maintainer: "We also have to do analysis for at what point is stormhammering 3 targets more than the other AOEs in damage and overall (balance

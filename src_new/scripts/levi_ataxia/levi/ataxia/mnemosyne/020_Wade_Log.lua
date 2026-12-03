@@ -47,8 +47,9 @@ packageName: ''
 
     Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
 
-    ONE RULE FOR THE LIVE PATH: every entry runs in pcall. A fault turns the recorder off for the
-    session with one echo, and never reaches the fight. Session state is ataxiaTemp.wadeLog
+    ONE RULE FOR THE LIVE PATH: every entry runs in pcall, so a fault never reaches the fight. A fault costs the row that it hit
+    and is said; the fifth one turns the recorder off for the session (until v4.7.579 the first one did, and one bad sort lost
+    nine ripples of a wade). Session state is ataxiaTemp.wadeLog
     (never saved to disk); the saved setting is ataxia.settings.wadelog = { on, seen, news }.
 
     The analysis comes back as <profile>/wades/insights.json (written by tools/wade_report.py). With
@@ -69,6 +70,7 @@ R.STATUS_WAIT = 2    -- the WADE STATUS block is complete this long after its fi
 R.LOG_LINES  = 4000  -- at most this many lines of the main window are saved for a death
 R.LOG_WAIT   = 3     -- seconds after the death: what the game and our code print about it belongs to the log
 R.LEAVE_WAIT = 120   -- seconds that a wade stays open after the basher says "left the tower" with no end line
+R.MAX_FAULTS = 5     -- faults in our own code in a session before the recorder stops
 R.MAX_FAILS  = 20    -- failed writes in a row before the recorder stops (a virus scanner holds a file for a moment)
 
 -- ---------------------------------------------------------------------------
@@ -95,15 +97,23 @@ end
 local function say(msg) if ataxiaEcho then ataxiaEcho("Wade log: " .. msg) end end
 local function inTower() return (ataxiaBasher and ataxiaBasher.inMnemosyne) and true or st().leaving or false end
 
--- Wrap an entry: off = nothing, a fault = off for the session and said once.
+-- After a stop the ripple and its number are old: the next WADE STATUS says where we are.
+local function rearm(s)
+  if s.dead then s.n, s.rip, s.between, s.known, s.beat, s.offer, s.pending = nil end
+  s.dead, s.faults = nil, nil
+end
+
+-- Wrap an entry: off = nothing, a fault = said, and the last one that we allow = off for the session.
 local function entry(name, fn)
   R[name] = function(...)
     local s = st()
     if s.dead or cfg().on == false then return nil end
     local ok, r = pcall(fn, s, ...)
     if ok then return r end
-    s.dead = tostring(r)
-    say("stopped for this session after a fault in " .. name .. ": " .. s.dead)
+    local what = name .. ": " .. tostring(r)
+    s.faults = (s.faults or 0) + 1
+    if s.faults >= R.MAX_FAULTS then s.dead = what end
+    say((s.dead and "stopped for this session after a fault in " or "it goes on after a fault in ") .. what)
     return nil
   end
 end
@@ -234,7 +244,10 @@ local function finish(s, done, at)
   for name, since in pairs(s.aff) do affHeld(r, name, since, at or now()) end
   local hit = {}
   for key, h in pairs(r.hit) do hit[#hit + 1] = { h.who, h.kind, h.n, h.sum, h.max } end
-  table.sort(hit, function(a, b) return a[4] ~= b[4] and a[4] > b[4] or (a[1] .. a[2]) < (b[1] .. b[2]) end)
+  table.sort(hit, function(a, b)
+    if a[4] ~= b[4] then return a[4] > b[4] end   -- never `x ~= y and x > y or ...`: a smaller sum then falls through to the names
+    return a[1] .. a[2] < b[1] .. b[2]
+  end)
   write(s, "rip", {
     n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
@@ -353,7 +366,8 @@ entry("onGo", function(s, spawn)
   local guess = s.between and not s.known
   if guess then s.n = s.beat and s.beat + 1 or nil end
   s.between, s.beat = false, nil
-  local r = s.rip or newRip(s)
+  local r = s.rip
+  if not r or (r.partial and r.waves == 0 and r.nk == 0 and r.din == 0) then r = newRip(s) end -- that one was the boon screen
   r.guess = (guess and r.waves == 0) or nil
   r.waves = r.waves + 1
   if type(spawn) == "string" and spawn ~= "" then
@@ -369,8 +383,8 @@ end)
 -- ---------------------------------------------------------------------------
 entry("onScreen", function(s)          -- the boon screen: the wave is over
   if not s.between then s.beat, s.known = (s.rip and s.rip.n) or s.n, nil end
+  s.between = true      -- before finish: a fault there must not leave us in the old ripple
   if s.rip then finish(s, true) end
-  s.between = true
   R.news()
 end)
 
@@ -715,7 +729,7 @@ local function command(arg)
   local c, s = cfg(), st()
   if arg == "on" or arg == "off" then
     c.on = arg == "on"
-    if arg == "on" then s.dead = nil end
+    if arg == "on" then rearm(s) end
     if ataxia_saveSettings then ataxia_saveSettings(false) end
     return say("recording is " .. arg .. ".")
   elseif arg == "report" then
@@ -746,7 +760,7 @@ R.command = command
 -- ---------------------------------------------------------------------------
 do
   local s = st()
-  s.dead = nil
+  rearm(s)
   if s.rip and not s.rip.aff then s.rip.aff, s.rip.hid = {}, 0 end   -- a ripple that an older version began
   for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end
   s.handlers = {}

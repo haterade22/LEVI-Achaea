@@ -201,6 +201,16 @@ class Journal(unittest.TestCase):
         self.assertEqual([(x["first"], x["last"]) for x in w], [(1, 6)])
         self.assertIn((6, "Indomitable", "claim"), w[0]["boons"])
         self.assertEqual({o[2]: o[3] for o in w[0]["offers"] if o[0] == 5}, {"Indomitable": 1, "X": 0})
+        # live, 12:09: the recorder had stopped at ripple 7, the reimport came at the screen of ripple 12 (client from v4.7.580 on: no old number)
+        empty = dict(waves=0, nk=0, din=0, dout=0, cbt=0, minhp=100, partial=True, hid=0, kills=None, hit=None, spawn=None)
+        rows = [status(1, 7), rip(5, 7), dict(rip(9, None, **empty), sec=3), {"t": 10, "e": "held", "b": [["Late", 1, "rare"]]},
+                {"t": 11, "e": "offer", "b": ["A", "B"]}, {"t": 12, "e": "claim", "b": "A", "ok": True}, status(13, 13), rip(19, 13, hid=2)]
+        w = self.one(rows)
+        self.assertEqual(sorted(w["boons"]), [(13, "A", "claim"), (13, "Late", "list")])
+        self.assertEqual([o[0] for o in w["offers"]], [12, 12])
+        self.assertEqual((w["ripples"][7]["sec"], w["ripples"][7].get("hidden"), w["ripples"][13]["hidden"]), (100, None, 2))
+        w = self.one([status(1, 7), rip(5, 7, **empty), status(9, 8)])       # it was beaten, and we did not see the fight
+        self.assertEqual((w["ripples"][7]["done"], w["ripples"][7].get("sec"), w["ripples"][7].get("hidden")), (1, None, None))
         # a session that began with a pick and no ripple gives it to no later session
         rows = [{"t": 1, "e": "claim", "b": "A", "ok": True}, {"t": 2, "e": "open", "ver": "9.9"}, status(4, 6), rip(9, 6)]
         self.assertEqual(self.one(rows)["boons"], [])
@@ -357,6 +367,7 @@ class Analysis(unittest.TestCase):
                 aff["paralysis"] = [1, 1, 5]
             rows += [status(n * 100, n), rip(n * 100 + 50, n, aff=aff, hid=n == 36)]
         rows += [rip(5000, 41, aff={"paralysis": [4, 0, 1]}, hid=2)]                       # the same ripple after a restart
+        rows += [status(6000, 42), rip(6050, 42, aff={"aeon": [1, 0, 1]}, hid=0, partial=True)]      # half a ripple says nothing about a share
         with tempfile.TemporaryDirectory() as d:
             path = make_db(d, rows)
             con = sqlite3.connect(path)

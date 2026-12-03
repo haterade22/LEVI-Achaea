@@ -480,6 +480,33 @@ describe("wade log: the fight", function()
     expect(has(rows("rip")[1], '["~Lava from # vents burns you.","fire",2,90,50]')).toBeTrue()
   end)
 
+  it("the sources of damage are in order, the largest first, whatever their names are", function()
+    -- Live, 2026-12-03 12:18, at a boon screen: "stopped for this session after a fault in onScreen: [...]:224: attempt to index local 'b' (a nil value)".
+    -- With equal sums the name decides. The order function let the name decide also when the sums differ, and table.sort ran past the end.
+    world()
+    ataxiaWades.MAX_SOURCE = 99
+    feed(status(5))
+    for round = 1, 40 do
+      feed("GO!")
+      for i = 1, 12 + round do
+        local n = (i * 7 + round * 5) % 23
+        feed(("%s burns you."):format(string.char(65 + (i * 11 + round) % 26) .. string.char(97 + i % 26) .. "x")); feed("Health lost: " .. (10 + n) .. " (fire).")
+      end
+      feed(screen("A boon", "B boon"))
+    end
+    expect(echoed("stopped for this session")).toBeFalse()
+    expect(#rows("rip")).toBe(40)
+    for _, row in ipairs(rows("rip")) do
+      local last, name
+      for who, sum in row:match('"hit":(%b[])'):gmatch('%["([^"]*)","fire",%d+,(%d+),%d+%]') do
+        sum = tonumber(sum)
+        if last and (sum > last or (sum == last and who < name)) then error(who .. " " .. sum .. " comes after " .. name .. " " .. last, 0) end
+        last, name = sum, who
+      end
+      expect(last ~= nil).toBeTrue()
+    end
+  end)
+
   it("a choice that repeats counts once, a refusal is counted apart", function()
     world()
     feed(status(5)); feed("GO!")
@@ -673,7 +700,48 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
 end)
 
 describe("wade log: it never hurts the fight", function()
-  it("a fault turns it off once, with one echo, and `wadelog on` starts it again", function()
+  it("a fault costs one ripple, not the session", function()
+    world()
+    feed(status(5)); feed("GO!"); feed("Health lost: 10 (fire).")
+    local good = bashStats
+    bashStats = setmetatable({}, { __index = function() error("boom") end })
+    feed(screen("A boon", "B boon"))
+    bashStats = good
+    vitals(600)
+    expect(echoed("it goes on after a fault in onScreen")).toBeTrue()
+    expect(echoed("stopped")).toBeFalse()
+    feed("GO!"); feed(status(6)); feed("Health lost: 20 (fire)."); wait(5)
+    feed(screen("C boon", "D boon"))
+    expect(#rows("rip")).toBe(1)
+    expect(has(rows("rip")[1], '"n":6') and has(rows("rip")[1], '"din":20') and has(rows("rip")[1], '"sec":5')).toBeTrue()
+    expect(has(rows("rip")[1], "partial")).toBeFalse()
+    expect(#rows("offer")).toBe(2)
+    expect(has(rows("offer")[1], '"at":5')).toBeTrue()
+  end)
+
+  it("after a stop and a reimport at a boon screen the old ripple number is gone", function()
+    world()
+    feed(status(7)); feed("GO!"); feed("Health lost: 10 (fire)."); wait(3)
+    ataxiaTemp.wadeLog.dead = "onScreen: a fault"        -- and then five ripples that nobody recorded
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    vitals(600); feed(screen("A boon", "B boon")); vitals(700)
+    for _, kind in ipairs({ "rip", "offer" }) do
+      for _, row in ipairs(rows(kind)) do expect(has(row, '"n":')).toBeFalse() end
+    end
+    feed("GO!"); feed(status(13)); feed("Health lost: 20 (fire)."); wait(5); feed(screen("C boon", "D boon"))
+    local last = rows("rip")[#rows("rip")]
+    expect(has(last, '"n":13') and has(last, '"sec":5')).toBeTrue()
+    expect(has(last, "partial")).toBeFalse()
+    ataxiaTemp.wadeLog.dead = "onScreen: a fault"        -- again, and now the screen is up already: no new screen before GO!
+    dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+    vitals(600); wait(30)
+    feed("GO!"); feed(status(16)); feed("Health lost: 20 (fire)."); wait(4); feed(screen("E boon", "F boon"))
+    last = rows("rip")[#rows("rip")]
+    expect(has(last, '"n":16') and has(last, '"sec":4')).toBeTrue()
+    expect(has(last, "partial")).toBeFalse()
+  end)
+
+  it("a fault that stays turns it off once, and `wadelog on` starts it again", function()
     world()
     files.refuse = true
     feed(status(5)); feed("GO!"); feed("Health lost: 10 (fire)."); wait(5); feed(SLAIN); feed(THREADS); feed(MESSAGE)

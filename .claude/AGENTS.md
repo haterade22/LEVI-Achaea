@@ -1682,6 +1682,15 @@ Three commands of this job (two from subagents) gave `python -` an empty or a ne
 the process kept one processor core for 2 to 3 hours and kept three worktrees locked. The maintainer had to report it. **Rule:** `CLAUDE.md`, Rule C: write Python to a file and run it with
 `</dev/null` and `timeout`, look for what still runs after a time limit, and end a job with a look at your own processes, temp folders and worktrees.
 
+### `x ~= y and x > y or <tie-break>` is no order, and `table.sort` then reads past the end (v4.7.580)
+
+The wade log sorted its damage rows by the sum and, for equal sums, by the name: `a[4] ~= b[4] and a[4] > b[4] or names(a) < names(b)`. When the first sum is
+SMALLER, the `and` is false and the line falls through to the names, so `a` comes before `b` and `b` before `a`. Lua 5.1 answers with
+"invalid order function for sorting" or, as here, gives the function a nil ("attempt to index local 'b'"), and only for some inputs: the tests had two
+rows, the live ripple had a dozen. The recorder also stopped for the whole session at its first fault, so one bad line lost nine ripples. **Rules:**
+(1) write `if a.x ~= b.x then return a.x > b.x end return <tie-break>`. (2) Test a sort with many rows in which the two keys disagree, and check the order, not only that it
+runs. (3) A guard that switches a recorder off for good must be as rare as the damage it prevents: allow some faults, and say each one.
+
 ### The default install is a different program from ours (v4.7.568)
 
 The tutorial had to be true for a player who is not Leviticus, so each command it teaches was followed through the code with that
