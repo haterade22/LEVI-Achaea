@@ -226,6 +226,10 @@ ataxia.mnemosyne.onBoonClaim(matches[2])   -- then report the selection
 
 `M.onBoonClaim(name)` (in `004_Parsers.lua`) gates on `_inRun()`, trims the name, then resolves it against `M.run.lastOffered` (the canonical boon names from the last offered block) via `M._resolveClaim(name, offered)` — a **slot number** (`boon claim 2` → the 2nd offered boon), an exact case-insensitive name, or a **unique case-insensitive prefix** (`boon claim ham`). On a match it records the claim to local history (`M._recordClaim`, see [06-history.md](06-history.md)) and calls `M.reportBoonsSelected(canonical)` with the game's exact spelling; on no match (or an ambiguous prefix) it `decho`s a diagnostic and reports nothing, so a typo or stale claim never posts a bogus selection. The resolution ladder and how `lastOffered` is populated are covered in [03-parsing-triggers.md](03-parsing-triggers.md#onboonclaimname-from-alias-002).
 
+## `wadelog`
+
+A command of its own (alias `mnemosyne/004_Wade_Log.lua`), not a `mnem` subcommand: `wadelog`, `wadelog report`, `wadelog advice`, `wadelog on`, `wadelog off`. See [10-wade-log.md](10-wade-log.md).
+
 ## Setup wizard entry point
 
 `ataxia setup reporting` (in `misc_scripts/020_Setup_Wizard.lua`, `leviSetup.setupReporting`) is the guided front door to the same controls — token, auto on/off, and the `/health` test — for players who don't want to learn the raw `mnem` verbs.

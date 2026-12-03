@@ -34,4 +34,5 @@ patterns:
 
 -- Confirms via the "received message from Achaea" line before ending; onRunEnd
 -- clears bardWarmarch on the confirmed end (not on a mid-run message re-read).
+if ataxiaWades then ataxiaWades.onThreads((line:match("weaving ([%d,]+)") or ""):gsub(",", "")) end  -- the wade log (020): the reward
 ataxia.mnemosyne.onRunEndMaybe()

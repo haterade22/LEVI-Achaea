@@ -229,6 +229,7 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
 | The pre-lock cure (`ataxia_lockBreak`) and the free-value cure (`ataxia_tryActiveCure`), via `ataxia_activeCureHeldForEscape` (`can(x)/003`:163) | Full predicate; a `lockbreak hold` row. **A complete lock (`ataxia_needLockBreak`) breaks anyway**: anorexia blocks the eaten paralysis cure, so without the break no escape can ever leave |
 | The Hot Springs bloodboil (`ataxiaBasher_magiHotSpringsCast`, 001:3266): all five sites | Full predicate; refuses with "the escape owns the equilibrium: <reason>" |
 | The swarm's DIAGNOSE (`S._diagnose`, 009:2613) and the recovery's confirming DIAGNOSE | Full predicate; "no DIAGNOSE yet: <reason>" |
+| The DIAGNOSE for the second hidden affliction (`confirmedUnknownAff`, `004_Aff_gains_losses`; `queue add free diagnose`) | Full predicate; a `diagnose hold` row. **The sweep of 2026-11-30 missed it.** The vampire death of 2026-12-03: DYING FAST, this DIAGNOSE spent 0.52 s (OURS), and the game refused the escape 0.1 s later. The count stays, so the round's own DIAGNOSE asks when we are out |
 | The bloodshield's own round (`ataxiaBasher_bloodshieldRound`, 001:2239; 0.78 s OURS, v4.7.550): the round's and the Magi stand's hold | `activeOnly`, every kind, a pull included (its step out rides the next hit); skip `bloodshield` with the reason. The hit and run's own shield, sent next door before its entry, is not gated: the entry is the owner |
 | Trigger 348, "You are already concentrating on regaining equilibrium." (`ataxiaBasher_onConcentrateLine`, 001:1071) | Full predicate, or a queued last-stand shield, the pull chain, the phial tree, a dissect, the kite's step or a compose: no `cq all` and no DIAGNOSE. Otherwise `cq all` + `diagnose` as before. A `concentrate` row and an echo either way |
 
@@ -443,9 +444,15 @@ runs; the swarm module owns tower escapes).
 
 **Mnemosyne detection.** Mnemosyne is an unmapped instance — `gmcp.Room.Info.area`
 is `""`, so it cannot be matched from GMCP. Instead the `351_Mnemosyne_Survey`
-trigger (`^You are in .*Mnemosyne`) sets `ataxiaBasher.inMnemosyne = true`, and
-`ataxia_Room_Update()` clears the flag on entering any real (non-empty `area`) room.
-Inside the tower `area` stays `""`, so the flag persists across floors.
+trigger sets `ataxiaBasher.inMnemosyne = true`, and so does each other line that only the tower prints
+(`ataxiaBasher_mnemHere`). Inside the tower `area` is `""`, so the flag persists across floors.
+
+**A room with an area is a question, not an answer.** Dementia shows real areas inside the tower. So `ataxia_Room_Update()` only asks:
+`ataxiaBasher_mnemLeftMaybe` sends SURVEY, which tells the truth also when we are demented. The flag goes off when SURVEY names another place
+(trigger 352), when the wade ends (`onRunEnd`), or when SURVEY stays silent in THREE windows of 2 s. A window with a stun at its start or its end
+does not count. Until v4.7.564 one silent window was enough. On 2026-12-03 a SURVEY that fell into a stun had no answer, and our
+code "left" the tower in the middle of a fight: the PvP curing set, no target list, no attack for 45 s, and the death that ended the
+wade (`kb/raw/live/survey_silence_death_2026-12-03.txt`). Tests: `test_basher_noflee.lua`, "Mnemosyne presence verification".
 
 **Mitigation-first battlerage supports the no-flee climb.** Since Mnemosyne can't be
 fled, hit-prevention matters more than kill speed. When `inMnemosyne` is set, the

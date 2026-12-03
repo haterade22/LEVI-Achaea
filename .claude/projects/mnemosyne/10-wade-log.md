@@ -1,0 +1,193 @@
+# The wade log and the wade analysis
+
+The maintainer, 2026-12-03: *"I want a system to track our wades, our race, stats, class and tracks the boons selected,
+tracks how many levels we got through, what did we die on (ripples), what did we die to? [...] We need to keep this in a
+database locally [...] This process/system should be as automatic as possible and even on a timer to conduct analysis every
+maybe 1 to 2 days automatically conduct analysis and recommend better solutions either to our system, our boon selections,
+we died to this mob every time and maybe we need a different strategy."* And: *"when we die in the wade [...] automatically
+capture the log from mudlet and then analysis why we died and fix the system. Automatic as possible."*
+
+Four parts. Nothing has to be started by hand, except the release of a fix.
+
+| Part | Where | What it does |
+|---|---|---|
+| The recorder | `mnemosyne/020_Wade_Log.lua` (global `ataxiaWades`), in the package | Writes facts, one JSON row per event, to `<profile>/wades/<start>.jsonl`. Concludes nothing |
+| The database | `tools/wade_db.py` | Joins the rows into wades, adds the older history, writes `<repo>/../.wades/wades.db` (SQLite, beside the worktrees, outside git). Always rebuilt from its sources |
+| The analysis | `tools/wade_stats.py`, `tools/wade_report.py` | The numbers, the advice, `report.html` and `insights.json` in `<profile>/wades/`, and a review by Claude |
+| The deaths | `tools/wade_death.py` | For each death: its log, the cause against our code, and, when our code can be better, a tested fix on a local branch |
+
+## Commands
+
+In the client: `wadelog` (is it recording, which file, how old is the analysis), `wadelog report` (opens the page in the
+browser), `wadelog advice` (the advice again), `wadelog on` / `wadelog off` (saved). It is on by default and needs no
+tracker token.
+
+In the repository:
+
+```bash
+python tools/wade_report.py                  # rebuild, write the report, print the advice
+python tools/wade_report.py review           # the same, and ask Claude now
+python tools/wade_report.py deaths           # the same, explain each new death now, and make one fix now
+python tools/wade_report.py fixes off        # the timer explains deaths, and changes no code
+python tools/wade_report.py reviews off      # the timer asks Claude nothing at all (the report goes on)
+python tools/wade_report.py install-task     # the Windows task "LEVI wade analysis"; remove-task takes it away
+python tools/wade_db.py sql "select class, count(*), avg(last_ripple) from wades group by class"
+```
+
+The task runs `wade_report.py auto` of the MAIN checkout every 15 minutes. Most runs find nothing to do, and end in a moment without a
+word. A new death is explained at once. The report is made once a day, from 07:40 on (`install-task --at`). The review is made when the
+last one is two days old AND the log has three more finished wades. What a run did is in `.wades/auto.log`; the reviews are in
+`.wades/reviews/`, the last one also in the report. One run at a time (`.wades/lock`).
+
+## What comes back into the game
+
+`020` reads `insights.json` (at most once in five minutes):
+
+- the advice, once per new report, when a wade starts;
+- `your wades: ...` under an option of the boon screen, only for a boon with a verdict (below). It is shown and **not
+  scored**: the advisor (014) ranks as before. A link in our own data is not a proof of a cause;
+- one line at `GO!` when the wave that comes has killed us before;
+- what killed us in the last death, what we can do, and whether a fix is ready: once, at the next boon screen or start, never in a
+  fight (`news`). `wadelog advice` says it again.
+
+## A death, from the log to a fix
+
+1. **The log.** Three seconds after a real death, `020` saves the text of the main window from the last `GO!` (at most 4,000 lines), with
+   the clock time of each line, in `<profile>/wades/deaths/<date>.txt`. The death row names the file. Channels, tells and shouts
+   are left out: they are other people's words. A line that a denizen says stays. The newest 200 logs are kept.
+2. **The cause.** `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log and the verdicts of the earlier
+   deaths. It can read our code and do nothing else. It writes the time line, the first moment where another choice would have
+   saved the wade, the code that made the choice (`path:line`), and one `VERDICT` line: the cause, its kind (`code`, `tactic`, `boon`, `player`,
+   `chance`), and whether a change of our code would help. The text is in `.wades/deaths/<date>.md` and in the report. At most 4 in 24 hours.
+3. **The fix.** Only for `code` and `tactic`, and only when the change breaks no rule of the maintainer and no earlier fix covers it. It waits until
+   the wade log was quiet for 10 minutes, because the tests take the processor. A second `claude -p` edits a fresh worktree
+   (`lv-auto-death-<date>`, from origin/main). It has no shell, no web and no MCP. The tool then checks:
+   - only files of the package, its tests and its documents changed (`ALLOWED`), and no added line reaches outside the client (`OUTSIDE`);
+   - the new test passes with the change and FAILS without it (the tool puts the old code back and runs it);
+   - `tools/ci_local.py` says "Ready to push: YES".
+
+   What fails goes back with its output, at most twice. What passes is one commit on the local branch `death/<date>`; the worktree is deleted. What
+   does not pass is thrown away, and its diff is in `.wades/deaths/<date>.failed.diff`. With three fixes waiting, no more are made.
+
+**It never pushes and never releases.** A release goes to every player, the log holds text that the game and other people wrote, and a wrong
+escape rule costs a wade. That step is one sentence of the maintainer: "release the wade fixes".
+
+### Release a fix
+
+For the session that gets that sentence:
+
+1. `git branch --list "death/*"`, then for each: read `.wades/deaths/<date>.md` and `git show death/<date>`. The commit message is the writer's own
+   claim: read the changed function and the rule comments around it, and the log (`<profile>/wades/deaths/<date>.txt`) at the cited times.
+2. Two fixes for one cause, or a fix that fights a rule: take the better one, or none. Delete the branch of a fix that you do not take.
+3. In your own worktree: `git cherry-pick death/<date>` for each one that you take, correct the document that the message names, then the normal
+   release (version, change log, full check, push, tag: `docs/ai-includes/git-and-release.md`).
+4. `git branch -D death/<date>`. When the branch is gone, the game stops to say "a fix is ready", and the state of that fix is `done` (`settle`): a later
+   death knows that the change was released or dropped, and the analysis reads the code that is there.
+
+The first run (2026-12-03) explained the three deaths of one wade. It made one fix (one silent SURVEY is not "we left"), which is in v4.7.566
+after a review: the review corrected one comment and no code. From the third explanation came a second fix, made by hand.
+
+## The rows
+
+The list of rows and fields is in the header of `020`. The points that are not visible there:
+
+- **One wade can be several pieces.** A pause, a restart of the client or a missed start line cuts it. The recorder does not
+  try to join them: a wrong join there would be in the record for good. `wade_db.continues` joins: a piece goes on with
+  the open wade when its first ripple is not below the last one (and is above 1, unless we paused on ripple 1).
+  Without a start line only a WADE STATUS row with a lower number opens a new wade; any other row can only be late.
+- **The end.** `died`: an end line within 120 s of a recorded death. `left`: an end line without one. `not seen`: the next
+  wade began and we saw no end. `open`: the last wade, still going. A death that costs a life and not the wade is a row in
+  `deaths`, and the wade goes on.
+- **"mnemosyne left" with no end line is in doubt for 120 s** (`R.LEAVE_WAIT`), except after a pause. The basher can be wrong in the middle of a
+  fight: on 2026-12-03 a SURVEY that we sent while stunned had no answer, the tower flag went off, and a manifested nightmare killed us
+  45 s later. In that time hits and a death still go into the wade. If nothing comes, the ripple ends at the moment of the event.
+- **A death is read at the slain line and written when it is real.** Trigger 007 can hold a death for the Wrath and
+  Righteousness save (`S.deathHold`). GMCP comes before the text, so at the line the room can be empty already: the denizens and
+  afflictions in the row are the snapshot of the last hit. The row has the last 30 s: hits with their lines, health, and
+  each choice and refusal of the swarm ladder (`S._why`, also with `why off`), with the first and the last time of it.
+- **A claim counts when the game confirms it** ("A fulgent eddy falls still."). The sent command alone is `ok: false`.
+- **The number of WADE STATUS moves on at the boon screen.** A reroll or a second pick after that has the next number and still belongs to the
+  ripple that was beaten. `at` on a screen and on a claim is that ripple (0 at the start of a wade). With no tracker token nobody asks for
+  the status there, so `GO!` counts up by itself and the next status corrects it.
+- **Only a ripple that we stood in counts** (`apply_row`: a `rip` row, a death, a status after `GO!`). `wades.last_end` says what became of the last
+  one: `lost`, `beaten`, or nothing (WADE LEAVE in the middle, an end that we did not see, a wade that goes on). Only `lost` is a failure.
+- **Limbs.** `parry`: the parry line. `aim`: a hit with limb damage that we did not parry. `broke`: "Your left leg breaks with a loud crack.", which
+  venoms and bites also cause. `through`: `aim` or `broke` on the limb that we were parrying at that moment.
+- **Who hit us** is the one denizen that the line before `Health lost:` names (`ataxiaBasher_shieldHitWho`, the shield
+  ledger's own reading). With none, the line itself is the source, with `~` before it and the digits masked: room
+  hazards and affixes show up by name that way.
+- **Between the boon screen and `GO!`** nothing is counted for a ripple.
+- **STAT** is sent once in ten ripples, after `GO!`. It is the only command the recorder sends, and it costs no balance.
+- **The fault rule.** Each entry runs in `pcall`. A fault turns the recorder off for the session and says so once. It never
+  reaches the fight. Session state is `ataxiaTemp.wadeLog`; saved is only `ataxia.settings.wadelog = { on, seen }`.
+
+## The old wades (before 2026-12-03)
+
+`mnemosyne_history.lua` (007) has each boon offered and claimed since July 2026. `wade_db.history_wades` makes wades of it, and
+the two sources do not overlap (`cut`). What the old data cannot say: **why a wade ended, what killed us, times and stats.**
+
+- **Class and race are inferred** from boons that only one class or race gets. The tracker's public list
+  (`/boons/export`, read once, then kept in `.wades/boons_export.json`) says which classes each boon was offered to.
+  `wades.class_src` is `log` or `boons`. 189 of the 193 wades got a class.
+- **The ripple of a claim changed its meaning.** The screen after ripple n has the stamp n. Its claim has n in the oldest runs
+  and n + 1 in later ones, because the number had moved on by then. `history_wades` finds out which of the two a run uses.
+  In the database `offers.ripple` is the ripple that was beaten, and `boons.ripple` is the first ripple faced with the boon.
+  The screen at the start and the screen after ripple 1 both have the stamp 1.
+- Hours, kills and gold per class come from the experience database of the client (`Database_expdb.db`, rows with an empty
+  area name). Its experience column is wrong for tower visits and is not used.
+
+## The numbers, and what they do not say
+
+- **Class.** The depth of a wade, corrected for the trend over time, and pulled toward the average as much as the class has
+  few wades (empirical Bayes). The range is 80%. We did not choose a class by lot: a class that we played with better gear, or only
+  on good days, looks better than it is.
+- **Boons.** "Wades with boon X went deeper" is true of almost every boon, because deep wades hold more of them. So the unit
+  is a ripple faced: did the wade end in it, with the boon against without it, at the same class and the same ripple. (The
+  first version compared inside bands of five ripples. The last ripples of a band hold more boons and are more dangerous, so
+  every boon looked worse than it is.) The spread of all boons says how much is chance, and each boon is pulled to "no effect" by
+  that. A verdict needs 90%. Checked on made-up wades where the truth is known (`many` in the test file, 12 sets): a boon that
+  triples the risk was found 12 times, a harmless boon that only deep wades can hold never got a verdict, and harmless boons
+  got a false one in 14 of 240 cases. With 341 boons, some verdicts in the report are still chance.
+- **Kinds of boon** (`KINDS`, by the boon's own text). One boon has few wades behind it, its kind has many. The number is the
+  change of the risk for each boon of the kind that we hold. The table also has the last 50 wades alone: our code and our
+  choices change, and an old effect can be gone.
+- **A boon that only does something in one situation** needs a count of that situation. Example: Legacy of the Scrula (a parry covers all
+  limbs). The maintainer, 2026-12-03: *"How many times do we actually parry a mob in a wade?"* The table "Parries and broken limbs" answers it from now on; with 10
+  recorded ripples its counts are also the `your wades:` line of that boon.
+- **The wall** is the span of four ripples in which the largest share of the wades that reach it ends.
+- **Killers, waves, affixes, damage** come from the log only. The rules of the advice have minimum counts
+  (`wade_report.advice`), and the page shows the counts.
+
+**First reading, 2026-12-03, 193 wades** (a snapshot: run the report for today's numbers). Runewarden reaches about ripple 33
+(28 wades, best 54), Blademaster 31 (39), Monk and Bard 30 (29 and 22), Magi 23 (10), Serpent 22 (23). Of 44 wades that reached
+ripple 40, 29 ended before ripple 44; ripples 41 and 42 took the most (11 of 37, and 9 of 26). The old data does not say if
+that is a death or WADE LEAVE.
+
+**Legacy of the Scrula has no effect that we can see.** 1,083 ripples were faced with it and 64 wades ended there, where the same class and
+ripple predict 64.4. At ripple 40 and above: 26 ends in 116 ripples, 25.3 predicted. In the window of one Magi wade (2026-12-03,
+ripples 36 to 41) were about 320 hits: 6 had limb damage, and none was parried. The advisor (014) still ranks it as a rare defence boon (46 points): one log
+of one class is not enough to change a weight, and the new counter will say more.
+
+**Boons that make us immune to one affliction go with worse wades:** 24% more wade ends for each one held (32 boons, z = 4.8).
+It stays when only the same ripple is compared, inside each of 4, 8 and 16 periods of the data, in each of the six classes with
+the most wades, and at the same total number of boons. In the last 50 wades it is 12%. All other kinds are neutral or slightly
+good (constitution and health -16%, speed -14%, damage -8% for each one held; none of them is certain). The likely reason is
+what we did not take: each immunity is a pick that was no health, damage or resistance. The advisor (014) already scores
+them low (Statuesque 12 + 6 + 8 = 26 points, a 25% resistance 55), so no weight was changed for this.
+
+## The review by Claude
+
+`claude -p --restricted --strict-mcp-config --tools Read,Grep,Glob --permission-prompts none` (`wade_death.ask`), in the main checkout, with a
+budget and a time limit (the constants at the top of `wade_death.py`). It can read the repository, the raw rows and the
+decision log, and the explanation of each death. It has no shell, no web and no MCP, and it writes nothing: the tool stores its text. The
+prompt names the captured game text as data. It gets the last review too, and says whether the numbers moved. Its two `TOP:`
+lines go into the game's advice with `review:` before them. A change of our code stays a decision of the maintainer and a
+normal session.
+
+**A finding of the review is a hypothesis.** The first one (2026-12-03, 44 seconds) found the immunity pattern above in the
+numbers, which the tool did not test as a group at that time. The same finding said that the advisor gives Statuesque about 44 points,
+because it took the boon for a defence boon. Read the cited line before you act on it.
+
+Tests: `src_new/tests/test_wade_log.lua` (real triggers, real lines), `tools/test_wade_analysis.py` (in CI).
+
+See also: [06-history.md](06-history.md) (the older history), [the decision log](../decision-log/README.md) (every round of the same minutes).

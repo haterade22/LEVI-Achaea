@@ -560,6 +560,18 @@ A local, persisted record of everything each run surfaces — no server required
 
 History lives in its own profile file (`mnemosyne_history.lua`) and survives package updates. `mnem quiet` silences the automatic per-claim/per-affix echoes while still recording.
 
+### Wade Log & Analysis (`wadelog`)
+
+Every wade is recorded by itself: class, race, stats, boons offered and taken, time and damage per ripple, and for each death the last 30 seconds. `tools/wade_report.py` turns that into a local database and a report: which class goes deepest, where wades end, which boons help, what kills you. The advice comes back into the game at the start of a wade and on the boon screen.
+
+| Command | What it does |
+|---------|--------------|
+| `wadelog` | Is it recording, and how old is the analysis |
+| `wadelog report` / `wadelog advice` | Open the report / say the advice again |
+| `wadelog on` / `wadelog off` | Switch the recording (saved; on by default) |
+
+`python tools/wade_report.py install-task` makes the analysis a Windows task: a report each day, and soon after each death its log, its cause and, when our code can be better, a tested fix on a local branch. Documentation: `.claude/projects/mnemosyne/10-wade-log.md`.
+
 ### Auto-Explorer (`mnem explore`)
 
 Hands-free ripple sweeping. The explorer drives the basher in manual mode for combat and handles navigation itself: when a room is clear it steps through an unexplored exit, or backtracks to the nearest room that still has one. On a fully swept boss ripple it **patrols** cleared rooms to find the late-spawning boss. It pauses at the boon screen (basher stays on), **auto-resumes on `GO!`**, refuses to give up while an unexplored room is still reachable, handles ice-slip rooms, and restores your saved basher state when it stops.

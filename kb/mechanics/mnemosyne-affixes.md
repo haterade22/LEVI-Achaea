@@ -4,12 +4,13 @@ confidence: mixed (tagged per claim)
 sources:
   - kb/raw/live/mnemosyne-tashla-prey_2026-11-10.txt
   - kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt
+  - kb/raw/live/vampire_death_2026-12-03.txt
   - the user's Mnemosyne history file (run 223 affix list, read live through Mudlet MCP, 2026-11-10)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua
   - src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/007_History.lua
-last_verified: 2026-11-23
+last_verified: 2026-12-03
 ---
 
 # Mnemosyne affixes that change a fight
@@ -133,6 +134,26 @@ the effects of the venom."):
   health read full (`kb/afflictions/README.md`, section 5).
 - UNCONFIRMED: a bite ran at 13:08:46:778 after the stand announced "attacks held until 70%" at
   13:08:45:710. The cause is not found (CHANGELOG v4.7.506).
+
+### The nascent vampire and the vampire guard of Cor Triphyn (Mnemosyne denizens, seen at ripple 41)
+
+From three deaths in one wade, 2026-12-03 (OURS, Magi, max health about 21,000, affix Blazing; excerpt:
+`kb/raw/live/vampire_death_2026-12-03.txt`; CONFIRMED for the lines and the numbers):
+
+| Line (its start) | Damage seen (OURS) |
+|---|---|
+| "Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward ..." | psychic: 1673 to 4671 (17 hits) |
+| "Shadow and blood entwine about the hand of a nascent vampire ..." | psychic: 1725 to 2285 (15 hits) |
+| "Doubling over with frame-wracking spasms, the light of reason abruptly vanishes from a nascent vampire's eyes." | physical blunt: 663 to 784 (7), then an unblockable part of about 1,100 to 1,250 |
+| "Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close ..." | physical cutting: 665 to 881 (16), then an unblockable part of about 1,200 to 1,500 |
+| "Freeing two rusty hatchets from their loops, a vampire guard of Cor Triphyn ..." | physical cutting: 1392 to 1748 (5) |
+| "A vampire guard of Cor Triphyn rushes you with a weathered and dirty dagger in hand ..." | physical cutting: 672 to 812 (5) |
+
+- Each vampire hit also gives venoms: paralysis, recklessness and afflictions that we do not see. Two vampires took about 37,000
+  from us in 6 s, and we had no free moment to leave or to attack.
+- **The vampire follows.** "Grinning maliciously as his reddening eyes fall on you, a nascent vampire drags himself from the south.": 1.0 s after our
+  jump landed. A step out gains nothing.
+- Health about 65,000 (INFERRED: one staff hit of 6,580 took it from 100% to 90%).
 
 ### Boon: Convocation (the brazier tattoo summons a denizen)
 

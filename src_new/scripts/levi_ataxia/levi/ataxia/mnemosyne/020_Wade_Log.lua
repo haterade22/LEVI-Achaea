@@ -1,0 +1,678 @@
+--[[mudlet
+type: script
+name: Wade Log
+hierarchy:
+- Levi_Ataxia
+- Ataxia
+- Mnemosyne
+attributes:
+  isActive: 'yes'
+  isFolder: 'no'
+packageName: ''
+]]--
+
+--[[
+    ============================================================================
+    THE WADE LOG -- what happened in each wade, for analysis (`wadelog`)
+    ============================================================================
+    User, 2026-12-03: "I want a system to track our wades, our race, stats, class and tracks the
+    boons selected, tracks how many levels we got through, what did we die on (ripples), what did
+    we die to? Like all of the data we can use to analyze what classes tend to be better".
+
+    This file only WRITES FACTS. It joins nothing and concludes nothing: a wade that is paused,
+    cut by a restart or resumed is several runs of rows here, and `tools/wade_db.py` joins them.
+    A wrong join in the client would be in the record for good; a wrong join there is a rebuild.
+
+    FILE: <profile>/wades/<YYYY-MM-DD_HHMMSS>.jsonl, one per client session, append only, one JSON
+    object per row, pure ASCII. `t` is the epoch second, `e` the kind:
+
+      open    ver, who            first row of a file, and again after a reload to a new version
+      start   paused, who         "You begin to wade out" (paused: we paused this wade before)
+      status  n, lives, rerolls, stilled, prog, objective, boss, reward, dlevel, dspeed, affixes,
+              go, auto, run, who  WADE STATUS; affixes only after GO! (the game prints them there)
+      offer   n, at, b            a boon screen: the names. `at` = the ripple that was beaten before it (0 at the
+                                  start): WADE STATUS moves n on while the screen, a reroll or a second pick is still up
+      claim   n, at, b, ok, how   a claim; ok = the game's own line confirmed it; how = "combo"
+      held    n, b                the BOONS list: { name, echoes, rarity } rows
+      stat    str, dex, con, int  the STAT box
+      rip     n, sec, done, ...   one ripple's totals, from GO! to the next boon screen. `limb` = per limb: parry (we
+                                  parried), aim (a hit with limb damage), broke, and through (aim or broke on the
+                                  limb that we were parrying)
+      death   n, killer, ...      with the last 30 s: hits, health, denizens, afflictions, choices; `log` = the file with
+                                  the main window's text of that ripple, <profile>/wades/deaths/<date>.txt
+      pause / end (threads) / left
+
+    The `who` block is written on every status row, so no row depends on an earlier file.
+
+    Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
+
+    ONE RULE FOR THE LIVE PATH: every entry runs in pcall. A fault turns the recorder off for the
+    session with one echo, and never reaches the fight. Session state is ataxiaTemp.wadeLog
+    (never saved to disk); the saved setting is ataxia.settings.wadelog = { on, seen, news }.
+
+    The analysis comes back as <profile>/wades/insights.json (written by tools/wade_report.py). With
+    no such file this module only records.
+    Docs: .claude/projects/mnemosyne/10-wade-log.md
+    ============================================================================
+]]--
+
+ataxiaWades = ataxiaWades or {}
+local R = ataxiaWades
+
+R.TAIL       = 30    -- seconds of hits and health kept for a death
+R.MAX_HITS   = 40
+R.MAX_SOURCE = 15    -- distinct unattributed attack lines kept per ripple
+R.SNAP_GAP   = 0.5   -- at most one denizen / affliction snapshot in this many seconds
+R.STAT_EVERY = 10    -- ripples between two STAT readings
+R.STATUS_WAIT = 2    -- the WADE STATUS block is complete this long after its first row
+R.LOG_LINES  = 4000  -- at most this many lines of the main window are saved for a death
+R.LOG_WAIT   = 3     -- seconds after the death: what the game and our code print about it belongs to the log
+R.LEAVE_WAIT = 120   -- seconds that a wade stays open after the basher says "left the tower" with no end line
+R.MAX_FAILS  = 20    -- failed writes in a row before the recorder stops (a virus scanner holds a file for a moment)
+
+-- ---------------------------------------------------------------------------
+-- State, settings, the fault rule
+-- ---------------------------------------------------------------------------
+local function now() return (getEpoch and getEpoch()) or os.time() end
+
+local function st()
+  ataxiaTemp = ataxiaTemp or {}
+  local s = ataxiaTemp.wadeLog
+  if type(s) ~= "table" then s = {}; ataxiaTemp.wadeLog = s end
+  s.hits, s.hp, s.tac, s.row = s.hits or {}, s.hp or {}, s.tac or {}, s.row or {}
+  return s
+end
+
+local function cfg()
+  local set = ataxia and ataxia.settings
+  if type(set) ~= "table" then return {} end
+  if type(set.wadelog) ~= "table" then set.wadelog = {} end
+  return set.wadelog
+end
+
+local function say(msg) if ataxiaEcho then ataxiaEcho("Wade log: " .. msg) end end
+local function inTower() return (ataxiaBasher and ataxiaBasher.inMnemosyne) and true or st().leaving or false end
+
+-- Wrap an entry: off = nothing, a fault = off for the session and said once.
+local function entry(name, fn)
+  R[name] = function(...)
+    local s = st()
+    if s.dead or cfg().on == false then return nil end
+    local ok, r = pcall(fn, s, ...)
+    if ok then return r end
+    s.dead = tostring(r)
+    say("stopped for this session after a fault in " .. name .. ": " .. s.dead)
+    return nil
+  end
+end
+
+-- ---------------------------------------------------------------------------
+-- JSON (own encoder: sorted keys and ASCII only, so a row is stable and always parses)
+-- ---------------------------------------------------------------------------
+local function quote(s)
+  s = s:gsub('[%c\\"\128-\255]', function(c)
+    if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
+    local b = c:byte()
+    return b < 32 and " " or "?"
+  end)
+  return '"' .. s .. '"'
+end
+
+local function enc(v)
+  local t = type(v)
+  if t == "boolean" then return tostring(v) end
+  if t == "number" then
+    if v ~= v or v == math.huge or v == -math.huge then return "null" end
+    if v == math.floor(v) and math.abs(v) < 1e15 then return string.format("%d", v) end
+    return (string.format("%.2f", v):gsub("0+$", ""):gsub("%.$", ""))
+  end
+  if t ~= "table" then return quote(tostring(v)) end
+  local out = {}
+  if v[1] ~= nil then
+    for i = 1, #v do out[i] = enc(v[i]) end
+    return "[" .. table.concat(out, ",") .. "]"
+  end
+  local keys = {}
+  for k in pairs(v) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+  for i, k in ipairs(keys) do out[i] = quote(tostring(k)) .. ":" .. enc(v[k]) end
+  return "{" .. table.concat(out, ",") .. "}"
+end
+R._enc = enc
+
+-- ---------------------------------------------------------------------------
+-- The file
+-- ---------------------------------------------------------------------------
+function R.dir() return ((getMudletHomeDir and getMudletHomeDir()) or ".") .. "/wades" end
+
+local function append(s, text)
+  if not s.file then
+    if lfs and lfs.mkdir then pcall(lfs.mkdir, R.dir()) end
+    s.file = R.dir() .. "/" .. os.date("%Y-%m-%d_%H%M%S") .. ".jsonl"
+  end
+  s.unsaved = (s.unsaved or "") .. text .. "\n"
+  local f, err = io.open(s.file, "a")
+  if not f then
+    s.fails = (s.fails or 0) + 1
+    if s.fails >= R.MAX_FAILS then error("cannot write " .. s.file .. ": " .. tostring(err), 0) end
+    return
+  end
+  f:write(s.unsaved)
+  f:close()
+  s.unsaved, s.fails = nil, 0
+end
+
+-- Who we are right now. Stats only from a STAT box read in this session (charStats.at is cleared
+-- when a claim can change them; the numbers then stay the last known ones).
+local function who()
+  local M = ataxia and ataxia.mnemosyne
+  local g = gmcp and gmcp.Char and gmcp.Char.Status or {}
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals or {}
+  local class, race
+  if M and M._charInfo then class, race = M._charInfo() end
+  local lvl, pct = tostring(g.level or ""):match("^(%d+)%s*%(?([%d%.]*)")
+  return {
+    class = class or g.class, race = race or g.race, spec = g.specialisation,
+    lvl = lvl and (tonumber(lvl) + (tonumber(pct) or 0) / 100) or nil,
+    gold = tonumber(g.gold), mhp = tonumber(v.maxhp), mmp = tonumber(v.maxmp),
+  }
+end
+
+local function write(s, e, row)
+  local ver = tostring(ataxiaVersion or "?")
+  if s.ver ~= ver then
+    s.ver = ver
+    append(s, enc({ t = now(), e = "open", v = 1, ver = ver, who = who(),
+                    name = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.name }))
+  end
+  row = row or {}
+  row.t, row.e = now(), e
+  append(s, enc(row))
+end
+
+-- ---------------------------------------------------------------------------
+-- One ripple's totals
+-- ---------------------------------------------------------------------------
+local function newRip(s, partial)
+  s.rip = {
+    n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
+    hit = {}, din = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {},
+    out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
+    cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
+  }
+  return s.rip
+end
+
+-- The running ripple. nil between the boon screen and GO!: what lands there belongs to no wave.
+local function rip(s)
+  if s.between or not inTower() then return nil end
+  return s.rip or newRip(s, true)
+end
+
+local function grown(cur, base)      -- a counter that can be reset under us
+  cur = tonumber(cur) or 0
+  return cur >= base and cur - base or cur
+end
+
+local function finish(s, done, at)
+  local r = s.rip
+  s.rip = nil
+  if not r then return end
+  local hit = {}
+  for key, h in pairs(r.hit) do hit[#hit + 1] = { h.who, h.kind, h.n, h.sum, h.max } end
+  table.sort(hit, function(a, b) return a[4] ~= b[4] and a[4] > b[4] or (a[1] .. a[2]) < (b[1] .. b[2]) end)
+  write(s, "rip", {
+    n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
+    spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
+    hit = hit[1] and hit or nil, din = r.din, minhp = r.minhp, deaths = r.deaths,
+    dout = grown(bashStats and bashStats.totalDamage, r.out0),
+    cbt = grown(bashStats and bashStats.combatTime, r.cbt0),
+    tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
+    limb = next(r.limb) and r.limb or nil,
+  })
+end
+
+-- ---------------------------------------------------------------------------
+-- Lifecycle (mnemosyne/004 and triggers 001, 006, 009, 016)
+-- ---------------------------------------------------------------------------
+entry("onStart", function(s, paused)
+  s.paused = nil
+  if s.rip then finish(s, false) end
+  s.n, s.offer, s.pending, s.between, s.heldKey, s.statN = nil, nil, nil, true, nil, nil
+  s.beat, s.known = (not paused) and 0 or nil, nil   -- the ripple beaten before this screen; a status since it?
+  local coin
+  if ataxiaGoWade_coinLeft and ataxiaGoWade and ataxiaGoWade.data and ataxiaGoWade.data.coin then
+    local ok, left = pcall(ataxiaGoWade_coinLeft)
+    if ok and (tonumber(left) or 0) > 0 then coin = tostring(ataxiaGoWade.data.coin.result or "unknown") end
+  end
+  write(s, "start", { paused = paused and true or false, coin = coin, who = who() })
+  R.notice()
+  R.news()
+end)
+
+entry("onPause", function(s)
+  finish(s, false)
+  s.paused, s.between = true, true   -- what still lands before we are out is no ripple
+  write(s, "pause", { n = s.n })
+end)
+
+entry("onThreads", function(s, n) s.threads = tonumber(n) end)
+
+entry("onEnd", function(s)
+  s.leaving = nil
+  finish(s, false)
+  write(s, "end", { n = s.n, threads = s.threads, who = who() })
+  s.n, s.offer, s.pending, s.between, s.threads = nil, nil, nil, nil, nil
+end)
+
+-- The basher says that we are out, with no end line. After a pause that is sure. Without one it can be wrong, in the
+-- middle of a fight: on 2026-12-03 a SURVEY that we sent while stunned had no answer, the flag went off, and the tower
+-- killed us 45 s later. That death must be in the log: the wade stays open for R.LEAVE_WAIT seconds.
+entry("onLeft", function(s)
+  if not s.n then return end
+  if s.leaveT then pcall(killTimer, s.leaveT) end
+  s.leaving, s.outAt = true, now()
+  if s.paused or not tempTimer then return R.leave() end
+  s.leaveT = tempTimer(R.LEAVE_WAIT, function() s.leaveT = nil; R.leave() end)
+end)
+
+entry("leave", function(s)
+  s.leaving = nil
+  if not s.n or (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
+  finish(s, false, s.outAt)
+  write(s, "left", { n = s.n })
+  s.n, s.between = nil, nil
+end)
+
+-- The WADE STATUS block: the ripple row opens it, the rest fills s.row, one row is written.
+entry("onRipple", function(s, n)
+  n = tonumber(n)
+  if not n then return end
+  if s.rip and s.rip.n and s.rip.n ~= n and not s.rip.guess then finish(s, n > s.rip.n) end
+  s.n, s.known = n, true
+  if s.rip and (s.rip.guess or not s.rip.n) then s.rip.n, s.rip.guess = n, nil end
+  s.row = {}
+  if s.rowT then pcall(killTimer, s.rowT) end
+  s.rowT = tempTimer and tempTimer(R.STATUS_WAIT, function() s.rowT = nil; R.writeStatus() end)
+  -- STAT costs no balance. Once per R.STAT_EVERY ripples, and only while a wave is on: at the boon
+  -- screen the contemplate captures own the next lines.
+  if s.rip and not s.between and (not s.statN or n - s.statN >= R.STAT_EVERY) then
+    s.statN = n
+    if send then send("stat") end
+  end
+end)
+
+entry("onStatusRow", function(s, label, value)
+  local key = ({ ["Denizen levels increased by"] = "dlevel", ["Denizen speed increased by"] = "dspeed",
+                 Rerolls = "rerolls", Reward = "reward", Objective = "objective" })[label]
+  if key and inTower() then s.row[key] = tonumber(value) or tostring(value):match("^%s*(.-)%s*$") end
+end)
+
+entry("onAffixes", function(s, list)
+  local out = {}
+  for _, a in ipairs(list or {}) do if a.name then out[#out + 1] = a.name end end
+  table.sort(out)
+  s.row.affixes = out[1] and out or nil
+end)
+
+entry("writeStatus", function(s)
+  if not s.n then return end
+  local M = ataxia and ataxia.mnemosyne or {}
+  local run, row = M.run or {}, s.row
+  local boss = run.boss
+  if s.rip then s.rip.boss = boss end
+  row.n, row.lives, row.prog, row.boss = s.n, run.lives, run.waveProgress, boss
+  row.stilled = type(run.stilled) == "table" and run.stilled.secs or nil
+  row.go = (s.rip and not s.between) and true or false
+  row.auto = (M.explore and M.explore.on) and true or false
+  row.run = M.history and tonumber(M.history.run) or nil
+  row.who = who()
+  s.row = {}
+  write(s, "status", row)
+end)
+
+entry("onGo", function(s, spawn)
+  if not inTower() then return end
+  if s.pending then write(s, "claim", { n = s.n, b = s.pending, ok = false }); s.pending = nil end
+  -- No status since the boon screen (with no tracker token nobody asks for one there): s.n is still the ripple
+  -- that we beat, so this is the next one. The status of this ripple corrects a wrong guess.
+  local guess = s.between and not s.known
+  if guess then s.n = s.beat and s.beat + 1 or nil end
+  s.between, s.beat = false, nil
+  local r = s.rip or newRip(s)
+  r.guess = (guess and r.waves == 0) or nil
+  r.waves = r.waves + 1
+  if type(spawn) == "string" and spawn ~= "" then
+    r.spawn[#r.spawn + 1] = spawn
+    local w = R.insights().waves
+    w = type(w) == "table" and w[spawn]
+    if type(w) == "string" then say(w) end
+  end
+end)
+
+-- ---------------------------------------------------------------------------
+-- Boons
+-- ---------------------------------------------------------------------------
+entry("onScreen", function(s)          -- the boon screen: the wave is over
+  if not s.between then s.beat, s.known = (s.rip and s.rip.n) or s.n, nil end
+  if s.rip then finish(s, true) end
+  s.between = true
+  R.news()
+end)
+
+entry("onOffer", function(s, list)
+  local names = {}
+  for _, b in ipairs(list or {}) do if b.name then names[#names + 1] = b.name end end
+  if #names == 0 then return end
+  s.offer = names
+  write(s, "offer", { n = s.n, at = s.beat, b = names })
+end)
+
+-- The command was sent. The game's own line (trigger 077) makes it a claim.
+entry("onClaim", function(s, name)
+  if not inTower() then return end
+  if s.pending then write(s, "claim", { n = s.n, b = s.pending, ok = false }) end
+  local M = ataxia and ataxia.mnemosyne
+  local full = M and M._resolveClaim and M._resolveClaim(name, s.offer)
+  s.pending = full or tostring(name)
+end)
+
+entry("onClaimed", function(s)
+  if not inTower() then return end
+  write(s, "claim", { n = s.n, at = s.beat, b = s.pending or "?", ok = true })
+  s.pending = nil
+end)
+
+entry("onGranted", function(s, name)
+  if inTower() then write(s, "claim", { n = s.n, at = s.beat, b = tostring(name), ok = true, how = "combo" }) end
+end)
+
+-- A row of the BOONS list: what we hold, by the game's own account. One row for the whole list.
+entry("onHeldRow", function(s, name, echoes, rarity)
+  if not inTower() then return end
+  s.held = s.held or {}
+  s.held[#s.held + 1] = { tostring(name), tonumber(echoes) or 1, tostring(rarity) }
+  if s.heldT then pcall(killTimer, s.heldT) end
+  s.heldT = tempTimer and tempTimer(1, function() s.heldT = nil; R.writeHeld() end)
+end)
+
+entry("writeHeld", function(s)
+  local held = s.held
+  s.held = nil
+  if not (held and held[1]) then return end
+  local key = enc(held)
+  if key == s.heldKey then return end    -- the same list read again
+  s.heldKey = key
+  write(s, "held", { n = s.n, b = held })
+end)
+
+entry("onStats", function(s)
+  if not inTower() then return end
+  if s.statT then pcall(killTimer, s.statT) end
+  s.statT = tempTimer and tempTimer(0.5, function() s.statT = nil; R.writeStats() end)
+end)
+
+entry("writeStats", function(s)
+  local c = ataxiaTemp.charStats
+  if type(c) ~= "table" then return end
+  write(s, "stat", { n = s.n, str = c.strength, dex = c.dexterity, con = c.constitution, int = c.intelligence })
+end)
+
+-- ---------------------------------------------------------------------------
+-- The fight
+-- ---------------------------------------------------------------------------
+local function trim(list, keep, age)
+  local t = now()
+  while list[1] and (#list > keep or t - list[1][1] > age) do table.remove(list, 1) end
+end
+
+entry("onKill", function(s, name)
+  local r = rip(s)
+  if not r then return end
+  local key = (ataxiaBasher_mobKey and ataxiaBasher_mobKey(name)) or "?"
+  r.kills[key] = (r.kills[key] or 0) + 1
+  r.nk = r.nk + 1
+end)
+
+local function snapshot(s)
+  local t = now()
+  if s.snap and t - s.snap.t < R.SNAP_GAP then return end
+  local den, aff = {}, {}
+  for _, name in pairs((ataxia and ataxia.denizensHere) or {}) do
+    if type(name) == "string" then den[name] = (den[name] or 0) + 1 end
+  end
+  for a, v in pairs((ataxia and ataxia.afflictions) or {}) do
+    if v and a ~= "unknown" then aff[#aff + 1] = tostring(a) end
+  end
+  table.sort(aff)
+  local room = gmcp and gmcp.Room and gmcp.Room.Info
+  s.snap = { t = t, den = den, aff = aff, room = room and room.name,
+             shield = (ataxia and ataxia.defences and ataxia.defences.shield) and true or false }
+end
+
+-- "Health lost: 1488 (physical cutting)." -- the attacker is the one denizen that the line before
+-- it names (basher/001, the shield-safe ledger's own reading). With none, the line itself is the
+-- source, digits masked: that is how a room hazard or an affix shows up by name.
+entry("onHit", function(s, amount, kind)
+  local r = rip(s)
+  amount = tonumber(amount) or 0
+  if not r or amount <= 0 then return end
+  kind = tostring(kind or "?"):lower()
+  local text = ataxiaBasher_attackLineBefore and ataxiaBasher_attackLineBefore()
+  local src = ataxiaBasher_shieldHitWho and ataxiaBasher_shieldHitWho(text or "")
+  if not src then
+    src = text and ("~" .. text:gsub("%d+", "#"):sub(1, 60)) or "?"
+    if not r.hit[src .. "|" .. kind] then
+      if r.srcs >= R.MAX_SOURCE then src = "?" else r.srcs = r.srcs + 1 end
+    end
+  end
+  local key = src .. "|" .. kind
+  local h = r.hit[key]
+  if not h then h = { who = src, kind = kind, n = 0, sum = 0, max = 0 }; r.hit[key] = h end
+  h.n, h.sum, h.max = h.n + 1, h.sum + amount, math.max(h.max, amount)
+  r.din = r.din + amount
+  s.hits[#s.hits + 1] = { now(), amount, kind, src, text and text:sub(1, 110) or nil }
+  trim(s.hits, R.MAX_HITS, R.TAIL)
+  snapshot(s)
+end)
+
+-- A parry (trigger 027), a hit with limb damage (the event of self_limb_tracking/002) and a broken limb (trigger
+-- 038). A parry can stop only a hit that is aimed at a body part: aim + parry is the most that parrying can do.
+entry("onLimb", function(s, what, limb)
+  local r = rip(s)
+  if not r or type(limb) ~= "string" then return end
+  local function add(k) r.limb[k] = r.limb[k] or {}; r.limb[k][limb] = (r.limb[k][limb] or 0) + 1 end
+  add(what)
+  local p = ataxia and ataxia.parrying
+  if what ~= "parry" and type(p) == "table" and p.limb == limb then add("through") end
+end)
+
+entry("onVitals", function(s)
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  local hp, max = tonumber(v and v.hp), tonumber(v and v.maxhp)
+  if not (hp and max and max > 0) then return end
+  local r = rip(s)
+  if not r then return end
+  local pct = math.floor(hp / max * 100 + 0.5)
+  if not r.minhp or pct < r.minhp then r.minhp = pct end
+  local last = s.hp[#s.hp]
+  if not last or last[2] ~= pct then
+    s.hp[#s.hp + 1] = { now(), pct }
+    trim(s.hp, 60, R.TAIL)
+  end
+end)
+
+-- A choice or a refusal of the swarm ladder (009, S._why). The ladder asks again on every tick, so
+-- only a CHANGE counts.
+entry("onTactic", function(s, action, refused, msg)
+  local r = rip(s)
+  if not r then return end
+  action = tostring(action or "hold")
+  local key = action .. "|" .. tostring(refused or "")
+  local last = s.tac[#s.tac]
+  if last and last[2] == key and now() - last[4] < 5 then last[4] = now(); return end
+  if action ~= "hold" then r.tac[action] = (r.tac[action] or 0) + 1
+  elseif refused then r.refused[refused] = (r.refused[refused] or 0) + 1 end
+  s.tac[#s.tac + 1] = { now(), key, (tostring(msg or ""):gsub("<[%w_]+>", ""):sub(1, 140)), now() }
+  trim(s.tac, 14, R.TAIL * 2)
+end)
+
+-- "You have been slain by X." Read AT the line, written when the death is real (trigger 007 can hold
+-- it for the Wrath and Righteousness save). GMCP comes before the text, so the room can be empty
+-- already: the denizens and afflictions are the last snapshot of a hit.
+entry("slainLine", function(s, killer)
+  if not inTower() then return nil end
+  local t, r, snap = now(), s.rip, s.snap or {}
+  local hits, hp, tac = {}, {}, {}
+  for _, h in ipairs(s.hits) do
+    if t - h[1] <= R.TAIL then hits[#hits + 1] = { h[1] - t, h[2], h[3], h[4], h[5] } end
+  end
+  for _, p in ipairs(s.hp) do if t - p[1] <= R.TAIL then hp[#hp + 1] = { p[1] - t, p[2] } end end
+  for _, c in ipairs(s.tac) do tac[#tac + 1] = { c[1] - t, c[2], c[3], c[4] - t } end   -- first and last time of it
+  local M = ataxia and ataxia.mnemosyne or {}
+  return {
+    n = s.n, killer = tostring(killer or "?"), lives = M.run and M.run.lives,
+    sec = r and (t - r.t0) or nil, nk = r and r.nk or nil, boss = M.run and M.run.boss,
+    hits = hits[1] and hits or nil, hp = hp[1] and hp or nil, tac = tac[1] and tac or nil,
+    den = snap.den and next(snap.den) and snap.den or nil, aff = snap.aff and snap.aff[1] and snap.aff or nil,
+    room = snap.room, shield = snap.shield, auto = (M.explore and M.explore.on) and true or false, who = who(),
+  }
+end)
+
+-- The main window's text, from the last GO! to now. tools/wade_death.py gives it to the analysis. Other players' talk
+-- is left out: it is theirs, and it says nothing about the fight.
+local TALK = { "^%b(): .- %l+, \"", "^%S+ tells? you[^\"]*, \"", "^You tell ", "^You say[^\"]*, \"", "^%S+ shouts, \"" }
+local function talk(line)
+  for _, p in ipairs(TALK) do if line:find(p) then return true end end
+  return false
+end
+
+entry("saveLog", function(s, file, head)
+  if not (getLineCount and getLines) then return end
+  local last = getLineCount("main")
+  local first = math.max(0, last - R.LOG_LINES)
+  local lines = getLines("main", first, last)
+  if type(lines) ~= "table" then return end
+  local from = 1
+  for i = #lines, 1, -1 do if lines[i]:find("^GO!%s*$") then from = i; break end end
+  local out, skip = { "# " .. head }, 0
+  for i = from, #lines do
+    local l = lines[i]
+    if skip > 0 or talk(l) then
+      skip = l:find('"%s*$') and 0 or (skip > 0 and skip - 1 or 8)   -- a wrapped line: up to its closing quote
+    else
+      local at = getTimestamp and getTimestamp("main", first + i - 1)
+      out[#out + 1] = (type(at) == "string" and at:gsub("%s+$", "") .. " " or "") .. l:gsub("%c", " ")
+    end
+  end
+  if lfs and lfs.mkdir then pcall(lfs.mkdir, R.dir()); pcall(lfs.mkdir, R.dir() .. "/deaths") end
+  local f = io.open(R.dir() .. "/" .. file, "w")
+  if not f then return end
+  f:write(table.concat(out, "\n"), "\n")
+  f:close()
+end)
+
+entry("onDeath", function(s, rec)
+  if type(rec) ~= "table" then return end
+  if s.rip then s.rip.deaths = s.rip.deaths + 1 end
+  s.hits, s.hp, s.tac, s.snap = {}, {}, {}, nil
+  rec.log = "deaths/" .. os.date("%Y-%m-%d_%H%M%S") .. ".txt"
+  write(s, "death", rec)
+  local head = string.format("ripple %s, slain by %s, %s, v%s", tostring(rec.n), tostring(rec.killer),
+    tostring(rec.who and rec.who.class), tostring(ataxiaVersion))
+  if tempTimer then tempTimer(R.LOG_WAIT, function() R.saveLog(rec.log, head) end) end
+end)
+
+-- ---------------------------------------------------------------------------
+-- The analysis, back in the client
+-- ---------------------------------------------------------------------------
+R._ins = R._ins or { at = -1e9 }
+
+function R.insights()
+  local c = R._ins
+  if c.data and now() - c.at < 300 then return c.data end
+  c.at, c.data = now(), {}
+  local f = io.open(R.dir() .. "/insights.json", "r")
+  if not f then return c.data end
+  local text = f:read("*a")
+  f:close()
+  local ok, t = pcall(function() return yajl.to_value(text) end)
+  if ok and type(t) == "table" then c.data = t end
+  return c.data
+end
+
+-- One line for a boon on the offer screen, or nil. The report decides which boons have enough data.
+function R.boonLine(name)
+  local M = ataxia and ataxia.mnemosyne
+  local base = (M and M._baseBoonName and M._baseBoonName(name)) or name
+  local b = R.insights().boons
+  local row = type(b) == "table" and b[base]
+  return type(row) == "string" and row or nil
+end
+
+-- The advice, once per new report, at the start of a wade.
+function R.notice(force)
+  local i, c = R.insights(), cfg()
+  if type(i.top) ~= "table" or not i.top[1] then return false end
+  if not force and c.seen == i.made then return false end
+  c.seen = i.made
+  say(tostring(i.head or "new analysis") .. (force and "" or " (wadelog report opens it)"))
+  for _, t in ipairs(i.top) do say("  - " .. tostring(t)) end
+  return true
+end
+
+-- What the analysis says about the last death (tools/wade_death.py), once, at a moment with no fight: the timer explains
+-- a death while the wade goes on.
+function R.news(force)
+  local w, c = R.insights().news, cfg()
+  if type(w) ~= "table" or type(w.lines) ~= "table" or (not force and c.news == w.id) then return false end
+  c.news = w.id
+  for _, t in ipairs(w.lines) do say(tostring(t)) end
+  return true
+end
+
+local function command(arg)
+  arg = tostring(arg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+  local c, s = cfg(), st()
+  if arg == "on" or arg == "off" then
+    c.on = arg == "on"
+    if arg == "on" then s.dead = nil end
+    if ataxia_saveSettings then ataxia_saveSettings(false) end
+    return say("recording is " .. arg .. ".")
+  elseif arg == "report" then
+    local path = R.dir() .. "/report.html"
+    local f = io.open(path, "r")
+    if not f then return say("no report yet: run tools/wade_report.py in the repository.") end
+    f:close()
+    if openUrl then openUrl("file:///" .. path) end
+    return say("opened " .. path)
+  elseif arg == "advice" then
+    R._ins.at = -1e9
+    local news = R.news(true)
+    if not R.notice(true) and not news then say("no advice yet: run tools/wade_report.py in the repository.") end
+    return
+  elseif arg ~= "" then
+    return say("wadelog | wadelog report | wadelog advice | wadelog on | wadelog off")
+  end
+  say("recording is " .. (c.on == false and "OFF" or s.dead and ("STOPPED: " .. s.dead) or "on")
+    .. (s.file and (", file " .. s.file) or ", nothing written in this session yet")
+    .. (s.n and (", ripple " .. s.n) or "") .. ".")
+  local i = R.insights()
+  if i.head then say(tostring(i.head)) else say("no analysis yet (tools/wade_report.py).") end
+end
+R.command = command
+
+-- ---------------------------------------------------------------------------
+-- Load: a reload clears the session fault and replaces the handlers
+-- ---------------------------------------------------------------------------
+do
+  local s = st()
+  s.dead = nil
+  for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end
+  s.handlers = {}
+  if registerAnonymousEventHandler then
+    s.handlers[1] = registerAnonymousEventHandler("gmcp.Char.Vitals", function() ataxiaWades.onVitals() end)
+    s.handlers[2] = registerAnonymousEventHandler("mnemosyne left", function() ataxiaWades.onLeft() end)
+    s.handlers[3] = registerAnonymousEventHandler("self limb damaged", function(_, limb) ataxiaWades.onLimb("aim", limb) end)
+  end
+end

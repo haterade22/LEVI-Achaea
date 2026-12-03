@@ -124,7 +124,7 @@ MUDLET_API = frozenset("""
     downloadFile echo echoLink
     enableAlias enableTimer enableTrigger exists expandAlias feedTriggers fg getAreaTable
     getBgColor getCurrentLine getEpoch getExitWeights getFgColor getHTTP getLineCount
-    getLineNumber getMainConsoleWidth getMainWindowSize getMapUserData getModulePath
+    getLineNumber getLines getMainConsoleWidth getMainWindowSize getMapUserData getModulePath
     getMudletHomeDir getNetworkLatency getPath getRoomArea getRoomAreaName getRoomChar
     getRoomCoordinates getRoomEnv getRoomExits getRoomIDbyHash getRoomName getRoomUserData
     getRoomWeight getRooms getSpecialExits getStopWatchTime getTime hecho hfeedTriggers

@@ -372,6 +372,7 @@ function M.onComboBoonGranted(name)
   -- otherwise record a second claim -- and `_recordClaim` reads that as an ECHO, announcing "now 2
   -- echo(es)" for a reward whose own block says it cannot echo.
   if held[name] then return false end
+  if ataxiaWades then ataxiaWades.onGranted(name) end -- the wade log (020)
   local p = M.comboProgress(name, held)
   if not (M._quiet and M._quiet()) then
     M.echo("<green>COMBO COMPLETE<reset> -- the Mnemosyne grants <gold>" .. name .. "<reset>"

@@ -551,6 +551,9 @@ function M.offerSummary(list)
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
     local lock = lockoutLine(r, ctx.held, offered)
     if lock then cecho("\n      " .. lock .. "<reset>") end
+    -- What our own wades say about it (the wade log, 020). Shown, never scored.
+    local ev = ataxiaWades and ataxiaWades.boonLine and ataxiaWades.boonLine(r.name)
+    if ev then cecho("\n      <cadet_blue>your wades: " .. ev .. "<reset>") end
     if #r.flags > 0 then
       cecho("\n      <indian_red>" .. table.concat(r.flags, "; ") .. "<reset>")
     end

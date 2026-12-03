@@ -162,6 +162,8 @@ ataxia_saveSettings(false)
 
 ## Caveat: recording rides the `_inRun` hooks
 
+(The wade log, [10-wade-log.md](10-wade-log.md), needs no tracker and also has class, stats, times, hits and deaths. Analyse wades there, not here.)
+
 Recording is honest about its coverage: it only happens at parser hooks that are gated on `M._inRun()` (`onEffectsHeader`, `onBoonClaim`, and — upstream of the offer recorders — `onBoonsOffered`), and the run counter is bumped from `startRun` (which requires a token) or the `onRipple` bootstrap (which requires `_auto()` and in-Mnemosyne context). In practice that means **history is captured only during tracked runs — auto-reporting on and a token set**. Play a Mnemosyne run with reporting off and nothing is recorded locally; this store is a mirror of the tracked pipeline, not an independent observer. The remote and local sides always move together.
 
 ## One climb, one run number (v4.7.564)

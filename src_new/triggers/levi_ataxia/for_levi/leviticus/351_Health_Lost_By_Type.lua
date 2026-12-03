@@ -49,6 +49,7 @@ patterns:
 -- category and a subtype, and collapsing them would merge things that want different answers.
 -- `[^)]+` rather than `.+` so a trailing parenthesis in some future wording cannot swallow the
 -- close bracket, and the final period is optional because that has varied elsewhere.
+if ataxiaWades then ataxiaWades.onHit(matches[2], matches[3]) end  -- the wade log (mnemosyne/020)
 if bashStats_recordIncoming then
   bashStats_recordIncoming(tonumber(matches[2]), matches[3])
 end

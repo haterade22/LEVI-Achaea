@@ -234,7 +234,7 @@ Read the document of a system before you change that system. The left column kee
 | Ataxia Combat System (the core) | `.claude/projects/ataxia-core/README.md` |
 | ataxiaBasher (Automated Hunting System); Bashing DPS & damage-taken tracking (`bashStats`); Mob Damage Tracking (`mob_damage_db`) | `.claude/projects/basher/README.md` |
 | The decision log (`ataxiaWhy`, the `why` command, the "Why" tab): what a system chose and why | `.claude/projects/decision-log/README.md`; plan `docs/plans/decision-log.md` |
-| Mnemosyne Run Tracker (`ataxia.mnemosyne`): runs, map, explorer, swarm, boon advisor | `.claude/projects/mnemosyne/README.md` |
+| Mnemosyne Run Tracker (`ataxia.mnemosyne`): runs, map, explorer, swarm, boon advisor; our wades and deaths analysed (`wadelog`, `tools/wade_report.py`); "release the wade fixes" = 10-wade-log.md, "Release a fix" | `.claude/projects/mnemosyne/README.md` |
 | Defense Systems; Self Limb Counter (SLC); parry | `.claude/projects/defense/README.md` |
 | Data Persistence & Profile Backup (a KNOWN, UNFIXED restore defect: issue #177) | `.claude/projects/persistence/README.md` |
 | Armour & Paragon Management (`ataxia.armour`) | `.claude/projects/armour/README.md` |

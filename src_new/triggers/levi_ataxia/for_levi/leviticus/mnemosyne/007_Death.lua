@@ -33,10 +33,12 @@ patterns:
 ]]--
 
 local killer = matches[2]
+local rec = ataxiaWades and ataxiaWades.slainLine(killer)  -- the wade log (020): the last 30 s, read at the line
 
 if ataxiaGoWade_onDeath then ataxiaGoWade_onDeath() end  -- gowade (019)
 
 local function realDeath()
+  if rec then ataxiaWades.onDeath(rec) end
   -- Only report if a Mnemosyne run is in progress (M._inRun). If the event's own
   -- death line differs from Achaea's generic slain message, add its pattern here.
   if ataxia.mnemosyne._inRun() then

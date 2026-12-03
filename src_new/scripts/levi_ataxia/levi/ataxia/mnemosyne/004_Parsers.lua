@@ -232,6 +232,7 @@ end
 -- bard boons unconditionally (independent of telemetry); end the tracked run only
 -- if one is active. A normal life-loss death (the /death trigger) keeps it going.
 function M.onRunEnd()
+  if ataxiaWades then ataxiaWades.onEnd() end -- the wade log (020)
   bardWarmarch = false -- boons gone on a confirmed run-end
   mnemSongstep = false -- boons gone on a confirmed run-end
   -- Borrowed Power is per-RUN, and it swapped a paragon out of the armour. Putting it back is
@@ -1436,6 +1437,7 @@ function M.onEffectsHeader()
       local list = M._parseNamedBlock(lines)
       if #list > 0 then
         if M.onAffixesSeen then M.onAffixesSeen(list) end -- the affix registry (017)
+        if ataxiaWades then ataxiaWades.onAffixes(list) end -- the wade log (020)
         if tracked then
           if M._recordAffixes then M._recordAffixes(list) end -- local history (#6)
           M.reportEffects(list)
@@ -2502,6 +2504,7 @@ function M._rerollBump(list)
 end
 
 function M.onBoonsOffered()
+  if ataxiaWades then ataxiaWades.onScreen() end -- the wade log (020): the wave is over
   M._rerollsLeft = nil -- this screen's footer says it again (trigger 094)
   M._offerGoneAt, M._offerGoneWhy = nil, nil -- a new screen: its boons can be contemplated again
   local seenDash = false
@@ -2531,6 +2534,8 @@ function M.onBoonsOffered()
         end
         M._historySave()
       end
+
+      if ataxiaWades then ataxiaWades.onOffer(list) end -- the wade log (020): needs no telemetry
 
       -- Immunity annotation (v4.7.224). Above the telemetry gate on purpose: this is decision
       -- support shown while the offer screen is up, and it must not depend on `mnem` reporting
@@ -2591,6 +2596,7 @@ end
 -- the boons we saw offered (resolving the game's exact spelling); a typo or
 -- stale claim reports nothing rather than a bogus selection.
 function M.onBoonClaim(name)
+  if ataxiaWades and type(name) == "string" then ataxiaWades.onClaim(name) end -- the wade log (020)
   if not M._inRun() then return end
   if type(name) ~= "string" then return end
   name = name:gsub("^%s+", ""):gsub("%s+$", "")
@@ -2647,6 +2653,7 @@ function M._armClaimVerify(canonical)
 end
 
 function M.onBoonClaimConfirmed()
+  if ataxiaWades then ataxiaWades.onClaimed() end -- the wade log (020): the game line makes it a claim
   ataxiaTemp = ataxiaTemp or {}
   local p = ataxiaTemp.mnemClaimPending
   ataxiaTemp.mnemClaimPending = nil

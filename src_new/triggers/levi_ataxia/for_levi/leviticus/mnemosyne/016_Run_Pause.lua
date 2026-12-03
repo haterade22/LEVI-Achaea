@@ -35,3 +35,4 @@ patterns:
 -- Pausing (not ending) the current run: the next wade re-enters the SAME wade, so onRunStart
 -- must resume rather than start a fresh run. See ataxia.mnemosyne.onRunPause (mnemosyne/004).
 ataxia.mnemosyne.onRunPause()
+if ataxiaWades then ataxiaWades.onPause() end  -- the wade log (020)

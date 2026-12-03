@@ -164,6 +164,7 @@ function S._whyOn()
   return (ataxia_decision and W and W.on and W.on()) and true or false
 end
 function S._why(action, msg, refused)
+  if ataxiaWades then ataxiaWades.onTactic(action, refused, msg) end -- the wade log (020), also with `why off`
   if not S._whyOn() then return end
   local text = (tostring(msg or ""):gsub("<[%w_]+>", ""))
   ataxia_decision("swarm", action or "hold", text, refused and { skip = { { refused, "not taken" } } } or nil)

@@ -141,6 +141,8 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/players/fitness-2026-11-01.txt | The user: FITNESS needs balance and equilibrium, against the wiki's balance only (CONFLICTS #50) | 2026-11-01 |
 | raw/players/shaman-breach-soulrend-2026-11-14.txt | ANOTHER PLAYER's tip: CURSE <t> BREACH INVOKE SOULREND as a fast fashion burst with manaleech + asthma; unconfirmed by our logs | 2026-11-14 |
 | raw/players/dizziness-fall-2026-10-15.txt | The dizzy fall line ("The ground seems to tilt and you fall with a thump."): it takes balance and cancels the move; dizziness can be uncurable | 2026-10-15 |
+| raw/live/vampire_death_2026-12-03.txt | Mnemosyne ripple 41, v4.7.564: 6 seconds with two nascent vampires, with clock times. Our DIAGNOSE takes the equilibrium 0.1 s before the escape asks for it | 2026-12-03 |
+| raw/live/survey_silence_death_2026-12-03.txt | Mnemosyne ripple 41, v4.7.564: a SURVEY that we sent while stunned has no answer, our code thinks that we left the tower, and a manifested nightmare kills us 45 s later | 2026-12-03 |
 | raw/live/mnemosyne_resume_boons_list_2026-12-03.txt | Mnemosyne, profile on v4.7.563: a paused climb resumed at ripple 36 after a restart. The boon screen, the wade status, the whole BOON CLAIMED list (41 boons) and our wrong "1/3 toward It All Ogre Now" | 2026-12-03 |
 | raw/players/mnemosyne-scaling-boons-2026-10-16.txt | Mana Powered's text (4% per WHOLE 1000 max mana), the stat boons (4% per point, user), and the STAT box row format (two stats per row) | 2026-10-16 |
 | raw/players/cures-user-2026-10-23.txt | The user on the five names the game does not list: bleeding = CLOT (amount), drowning = pear, nocaloric = apply caloric (a defence); the four tempered humours = ginger/antimony | 2026-10-23 |

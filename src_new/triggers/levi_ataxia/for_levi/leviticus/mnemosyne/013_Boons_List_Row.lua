@@ -46,6 +46,7 @@ local mnem = ataxia and ataxia.mnemosyne
 if not (mnem and mnem._learnBoon) then return end
 
 name = name:gsub("%s+$", "")
+if ataxiaWades then ataxiaWades.onHeldRow(name, echoes, rarity) end  -- the wade log (020)
 local rec = mnem._learnBoon(name, nil, rarity) or {}
 
 -- Remember what we OWN (the library is everything we've ever been offered, which is a

@@ -33,3 +33,4 @@ patterns:
 ]]--
 
 ataxia.mnemosyne.onObjective(matches[2])
+if ataxiaWades then ataxiaWades.onStatusRow("Objective", matches[2]) end  -- the wade log (020)

@@ -41,6 +41,9 @@ local function baseline()
   ataxia.defences = {}
   ataxiaTemp.bashFlee = false
   ataxiaTemp.mnemLeftTimer = nil
+  ataxiaTemp.mnemSurveyPending = nil
+  ataxiaTemp.mnemSurveyTries = nil
+  ataxiaTemp.mnemSurveyStunned = nil
   ataxiaBasher.inMnemosyne = false
   ataxiaBasher.fleeThresholdPct = 25
   ataxiaBasher.shieldThresholdPct = 40
@@ -166,13 +169,16 @@ describe("Mnemosyne presence verification (dementia / stale flag)", function()
     expect(ataxiaBasher_isNoFleeArea("Forest")).toBeTrue()
   end)
 
-  it("clears the flag when nothing confirms in the window (really left / stale flag)", function()
+  it("clears the flag when nothing confirms in three windows (really left / stale flag)", function()
     baseline(); mock.reset()
     ataxiaBasher.inMnemosyne = true
     ataxiaBasher_mnemLeftMaybe()
-    ataxiaBasher_mnemLeftConfirm()                -- window expired, no 351
+    ataxiaBasher_mnemLeftConfirm()                -- window 1 expired, no 351
+    ataxiaBasher_mnemLeftConfirm()                -- window 2
+    ataxiaBasher_mnemLeftConfirm()                -- window 3
     expect(ataxiaBasher.inMnemosyne).toBeFalse()
     expect(ataxiaBasher_isNoFleeArea("Test Bashing Area")).toBeFalse()
+    expect(#mock.sent_commands).toBe(3)
   end)
 
   it("can ask again after a window closes", function()
@@ -180,9 +186,39 @@ describe("Mnemosyne presence verification (dementia / stale flag)", function()
     ataxiaBasher.inMnemosyne = true
     ataxiaBasher_mnemLeftMaybe()
     ataxiaBasher_mnemLeftConfirm()
+    ataxiaBasher_mnemLeftConfirm()
+    ataxiaBasher_mnemLeftConfirm()                -- left after three silent windows
     ataxiaBasher.inMnemosyne = true               -- back inside
     ataxiaBasher_mnemLeftMaybe()
-    expect(#mock.sent_commands).toBe(2)
+    expect(#mock.sent_commands).toBe(4)
+  end)
+
+  -- Death 2026-12-03 (ripple 41, demented, fake area "Ascending Mount Tehwet"): a stun fell into the
+  -- window of the SURVEY, no reply came, and ONE silent window dropped no-flee mid-fight.
+  it("one unanswered SURVEY sent while stunned does not take us out; it asks again", function()
+    baseline(); mock.reset()
+    local savedStun = ataxia.afflictions.stun
+    ataxiaBasher.inMnemosyne = true
+    setArea("Ascending Mount Tehwet")
+    ataxia.afflictions.stun = true
+    ataxiaBasher_mnemLeftMaybe()                  -- sent while stunned
+    ataxia.afflictions.stun = nil                 -- "You are no longer stunned."
+    ataxiaBasher_mnemLeftConfirm()                -- the 2 s window ends in silence
+    expect(ataxiaBasher.inMnemosyne).toBeTrue()
+    expect(#mock.sent_commands).toBe(2)           -- a second SURVEY went out
+    expect(armedCount() >= 1).toBeTrue()          -- with a new window
+    ataxiaBasher_mnemStillHere()                  -- 351: "You are in wading the Mnemosyne."
+    expect(ataxiaBasher.inMnemosyne).toBeTrue()
+    expect(ataxiaTemp.mnemSurveyTries).toBeNil()
+    expect(ataxiaBasher_areaKey()).toBe("")       -- the tower's target list still applies
+    -- the stunned window did not count: three more silent windows are needed to leave
+    ataxiaBasher_mnemLeftMaybe()
+    ataxiaBasher_mnemLeftConfirm()
+    ataxiaBasher_mnemLeftConfirm()
+    expect(ataxiaBasher.inMnemosyne).toBeTrue()
+    ataxiaBasher_mnemLeftConfirm()
+    expect(ataxiaBasher.inMnemosyne).toBeFalse()
+    ataxia.afflictions.stun = savedStun
   end)
 
   -- Creville's Legacy (attack 20% faster, INCURABLE dementia) fakes gmcp.Room.Info wholesale,

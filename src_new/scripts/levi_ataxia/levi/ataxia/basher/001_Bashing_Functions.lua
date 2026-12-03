@@ -1457,6 +1457,8 @@ local function attackLineBefore()
   return nil
 end
 
+ataxiaBasher_attackLineBefore = attackLineBefore -- the wade log reads it too (mnemosyne/020)
+
 local function namesIn(text, d)
   if text:find(d.key, 1, true) then return true end
   local tail = d.tail
@@ -1712,6 +1714,7 @@ function ataxiaBasher_mnemLeftMaybe()
   -- Marks that WE asked, so the survey-reply triggers (351/352) only act on our own answer
   -- and can't be fooled by unrelated "You are in ..." text.
   ataxiaTemp.mnemSurveyPending = true
+  ataxiaTemp.mnemSurveyStunned = (ataxia.afflictions and ataxia.afflictions.stun) and true or nil
   send("survey", false)
   ataxiaTemp.mnemLeftTimer = tempTimer(2, [[ ataxiaBasher_mnemLeftConfirm() ]])
 end
@@ -1748,9 +1751,25 @@ end
 
 -- Fallback only: the SURVEY answer never arrived (gagged, swallowed, lost). Trigger 352 is the
 -- normal way out. Without this a missed reply would strand the flag ON in the real world.
+--
+-- Silence is not an answer (kb/raw/live/survey_silence_death_2026-12-03.txt, ripple 41): a stun fell
+-- into the window of one SURVEY, no reply came, and this cleared no-flee mid-fight -- the target list
+-- moved to the fake area and we stood 45 s without attacking until we died. So a silent window asks
+-- AGAIN, up to three windows, and a window that opened or closed while we were stunned is not counted.
 function ataxiaBasher_mnemLeftConfirm()
   ataxiaTemp.mnemLeftTimer = nil
   ataxiaTemp.mnemSurveyPending = nil
+  if not ataxiaBasher.inMnemosyne then ataxiaTemp.mnemSurveyTries = nil; return end
+  local stunned = ataxiaTemp.mnemSurveyStunned or (ataxia.afflictions and ataxia.afflictions.stun)
+  ataxiaTemp.mnemSurveyStunned = nil
+  if not stunned then ataxiaTemp.mnemSurveyTries = (ataxiaTemp.mnemSurveyTries or 0) + 1 end
+  if (ataxiaTemp.mnemSurveyTries or 0) < 3 then
+    ataxiaEcho("No SURVEY reply" .. (stunned and " (stunned)" or "") .. " -- asking again ("
+      .. tostring(ataxiaTemp.mnemSurveyTries or 0) .. "/3 silent).")
+    ataxiaBasher_mnemLeftMaybe()
+    return
+  end
+  ataxiaTemp.mnemSurveyTries = nil
   ataxiaBasher_mnemLeft("no SURVEY reply")
 end
 
@@ -1765,6 +1784,7 @@ end
 -- a hostile ripple, so anything keyed only to the basher flips back to its out-of-tower profile
 -- at the worst possible moment. See ataxia/ataxia/008_Bash_Curing_Profile.lua.
 function ataxiaBasher_mnemLeft(why)
+  ataxiaTemp.mnemSurveyTries = nil
   if not ataxiaBasher.inMnemosyne then return end
   ataxiaBasher.inMnemosyne = false
   ataxiaEcho("Left Mnemosyne (" .. tostring(why) .. ") -- no-flee mode OFF.")
@@ -1802,6 +1822,8 @@ end
 -- Also the "answer received" path -- closes the window and consumes the pending ask.
 function ataxiaBasher_mnemStillHere()
   ataxiaTemp.mnemSurveyPending = nil
+  ataxiaTemp.mnemSurveyTries = nil
+  ataxiaTemp.mnemSurveyStunned = nil
   if ataxiaTemp.mnemLeftTimer then
     killTimer(ataxiaTemp.mnemLeftTimer)
     ataxiaTemp.mnemLeftTimer = nil

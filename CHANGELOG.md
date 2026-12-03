@@ -2,6 +2,56 @@
 
 ---
 
+## 2026-12-03 - v4.7.566: Every wade and every death is recorded and analysed, and the advice comes back into the game (`wadelog`)
+
+**Why.** The maintainer: "I want a system to track our wades, our race, stats, class and tracks the boons selected, tracks how many levels we got
+through, what did we die on (ripples), what did we die to? [...] I spend A LOT of time wading so I want to min/max." Local, automatic, and analysed
+by itself. And then: "when we die in the wade [...] automatically capture the log from mudlet and then analysis why we died and fix the system."
+
+**In the game.** Nothing has to be started. The wade log is on by default and needs no tracker token. It writes one file per session to
+`<profile>/wades/`: class, race, level, stats, lives, affixes, the boons offered and taken, time, kills, damage, parries and broken limbs for each
+ripple, and for each death the killer and the last 30 seconds (hits, health, denizens, afflictions, and what the swarm ladder chose and refused).
+- A death also saves the text of the main window from the last `GO!`, with the clock time of each line, to `<profile>/wades/deaths/`. Channels, tells and
+  shouts are left out.
+- `wadelog` says if it records. `wadelog report` opens the report, `wadelog advice` says the advice again, `wadelog on` / `wadelog off` switch it.
+- At the start of a wade it says the advice of a new report, once. At the next boon screen after a death was explained it says why we died.
+- On the boon screen an option can have a line `your wades: ...`. It is shown and not scored: the recommendation is the same as before.
+- At `GO!` it names a wave that killed you before.
+- It sends one command, `stat`, once in ten ripples after `GO!`. A fault in it turns it off for the session with one line and never reaches the fight.
+
+**On the computer.** `tools/wade_report.py` rebuilds a local SQLite database (`.wades/wades.db`, beside the worktrees, outside git), writes the report
+and the advice. `install-task` makes that a Windows task that looks every 15 minutes and is silent when nothing is new:
+- a new death is explained by Claude from its log and our code (it can only read);
+- when our code can be better and no rule of the maintainer is in the way, a second call changes a fresh worktree. It has no shell. The tool itself
+  demands a test that fails without the change and the full local check, and then keeps ONE commit on the local branch `death/<date>`. It never pushes:
+  "release the wade fixes" is the maintainer's sentence (`.claude/projects/mnemosyne/10-wade-log.md`, "Release a fix");
+- the report is made once a day, and at most every two days, after three more finished wades, Claude reviews all the numbers.
+
+**The old wades are in it too.** 264 stored runs are 193 wades. Their class is inferred from boons that only one class gets. They have no killer, no time
+and no reason for the end.
+
+**What the first analysis says** (193 wades; `10-wade-log.md` has the numbers and their limits): Runewarden goes deepest,
+Magi and Serpent about ten ripples less. Two of three wades that reach ripple 40 end before ripple 44. Boons that make us immune to one affliction
+go with more wade ends, each one, at the same class and ripple. Legacy of the Scrula (a parry covers all limbs) shows no effect at any depth, and one
+Magi wade from ripple 36 to 41 had no parry in about 320 hits; the new counter will say it for each class.
+
+**Two faults that the first three deaths showed.** The tool explained the three deaths of the wade of 2026-12-03 (ripple 41, Magi) from their logs. Two of
+them also show a fault in our code:
+- **One SURVEY without an answer is no longer "we left the tower".** At 10:36:46.9 a demented Magi stood in a room that looked like Mount Tehwet. Our code
+  asked SURVEY, a stun fell into the 2 s window, and no answer came. So the tower flag went off in the middle of the fight: the PvP curing set, no target
+  list, no explorer, no attack for 45 s, and the death that ended the wade. Now it asks again and leaves only after three silent windows; a window
+  with a stun at its start or its end does not count (`ataxiaBasher_mnemLeftConfirm`). This fix was written and tested by `tools/wade_death.py` and then
+  reviewed. Log: `kb/raw/live/survey_silence_death_2026-12-03.txt`.
+- **The DIAGNOSE for a second hidden affliction waits while an escape waits.** At 10:21:14.098 it took the equilibrium (0.52 s), and at 14.214 the game refused
+  the jump out. The rule of 2026-11-30 ("nothing spends the equilibrium while an escape waits") missed this one sender
+  (`confirmedUnknownAff`). It would not have saved that wade: two vampires took 37,000 health in 6 seconds. Log: `kb/raw/live/vampire_death_2026-12-03.txt`.
+
+The knowledge base has the attack lines of the nascent vampire and its guards (`kb/mechanics/mnemosyne-affixes.md`).
+
+**Files.** New: `mnemosyne/020_Wade_Log.lua`, trigger `mnemosyne/123_Wade_Difficulty.lua` (the two difficulty rows of WADE STATUS), alias
+`mnemosyne/004_Wade_Log.lua`, `tools/wade_db.py`, `tools/wade_stats.py`, `tools/wade_report.py`, `tools/wade_death.py`. One-line hooks in the triggers and
+scripts that already read these lines. Tests: `src_new/tests/test_wade_log.lua`, `tools/test_wade_analysis.py` (new CI step `wades-test`).
+
 ## 2026-12-03 - v4.7.565: Combo goals: the final boon, what it does, and the boons still to get
 
 **Why.** v4.7.564 put the progress under each combo boon on the screen, so a combo with no part on that screen was not shown. The maintainer then saw a

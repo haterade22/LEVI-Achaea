@@ -467,6 +467,7 @@ function M.onStatLine(line)
       found = found + 1
     end
   end
+  if found > 0 and ataxiaWades then ataxiaWades.onStats() end -- the wade log (020)
   -- One redraw per STAT block, not one per row.
   if found > 0 and tempTimer and M.bonuses and M.bonuses.refresh then
     if M._statRefreshT then pcall(killTimer, M._statRefreshT) end

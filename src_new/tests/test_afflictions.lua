@@ -592,6 +592,24 @@ describe("Truthseeker suppresses the unknown-affliction counter", function()
     expect(clears).toBeFalse()
     restore()
   end)
+
+  -- The vampire death of 2026-12-03, 10:21:14: this DIAGNOSE took the equilibrium 0.1 s before the escape asked for it.
+  it("sends no diagnose while an escape waits for the equilibrium, and keeps the count", function()
+    fresh(false)
+    ataxiaBasher.enabled = true
+    local real, owner = ataxia_escapeOwnsEq, true
+    ataxia_escapeOwnsEq = function() return owner, "DYING FAST 0.0s ago", "dying" end
+    line = "You are confused as to the effects of the venom."
+    confirmedUnknownAff(); confirmedUnknownAff()
+    local held = #sent
+    owner = false
+    confirmedUnknownAff()
+    ataxia_escapeOwnsEq = real
+    expect(held).toBe(0)
+    expect(sent[1]).toBe("queue add free diagnose")
+    expect(ataxia.afflictions.unknown).toBe(3)
+    restore()
+  end)
 end)
 
 -- ─── v4.7.451: the bracketed Druid branches and the clotat restore ───────────

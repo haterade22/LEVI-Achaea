@@ -103,6 +103,9 @@ jobs:
       - name: Test the decision-log importer
         run: python3 -B tools/test_decision_import.py
 
+      - name: Test the wade analysis
+        run: python3 -B tools/test_wade_analysis.py
+
       - name: Check CLAUDE.md is within its byte ceiling
         run: python3 -B tools/check_context_budget.py
 

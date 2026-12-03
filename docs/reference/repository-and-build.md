@@ -56,6 +56,11 @@ LEVI-Achaea/
 │   ├── test_kb_abadmin.py     # its tests (in CI)
 │   ├── kb_classleads.py       # KB: the classlead database: kb/raw/classleads/ -> ../.classleads/classleads.db (SQLite, outside git) + kb/classleads/*.md; `find`, `show`, `sql`
 │   ├── test_kb_classleads.py  # its tests (in CI)
+│   ├── wade_report.py         # our Mnemosyne wades: the report, the advice for the client, the scheduled task and the Claude review (.claude/projects/mnemosyne/10-wade-log.md)
+│   ├── wade_db.py             #   its database: <profile>/wades/*.jsonl + mnemosyne_history.lua -> ../.wades/wades.db (SQLite, outside git); `sql "<query>"`
+│   ├── wade_stats.py          #   its statistics: classes, risk per ripple, boons, killers
+│   ├── wade_death.py          #   a death: its cause against our code, and a tested fix on a local branch death/<date> (never pushed)
+│   ├── test_wade_analysis.py  # their tests (in CI)
 │   ├── fightlog_import.py     # copy in-game `fightlog` recordings into kb/raw/logs/ours/, summarise them; `--score` prints the round delivery pass bars
 │   ├── test_fightlog_import.py # its tests: `python -B tools/test_fightlog_import.py` (in CI)
 │   ├── kb_log_import.py       # KB: convert Mudlet HTML log exports in kb/raw/logs/ to text, skip fights already filed

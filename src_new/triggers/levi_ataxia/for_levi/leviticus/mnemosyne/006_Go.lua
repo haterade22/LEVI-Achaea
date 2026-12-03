@@ -33,6 +33,7 @@ patterns:
 ]]--
 
 if ataxiaGoWade_onEntered then ataxiaGoWade_onEntered() end  -- gowade (019): backstop for the boon screen
+if ataxiaWades then ataxiaWades.onGo(ataxia.mnemosyne._mobCandidate) end  -- the wade log (020), before onGo takes the spawn line
 ataxia.mnemosyne.onGo()
 -- Auto-resume the explorer on the new wave: after picking a boon + wading, GO marks the next
 -- ripple starting, so LOOK (holding-room down exit) and un-pause the sweep. No-op if not paused.

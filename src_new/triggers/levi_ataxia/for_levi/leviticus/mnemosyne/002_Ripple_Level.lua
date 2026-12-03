@@ -39,3 +39,4 @@ patterns:
 if ataxiaBasher_mnemHere then ataxiaBasher_mnemHere("wade status") end
 
 ataxia.mnemosyne.onRipple(tonumber(matches[2]))
+if ataxiaWades then ataxiaWades.onRipple(matches[2]) end  -- the wade log (020)

@@ -1,0 +1,635 @@
+"""The wade database, the statistics, the report, the timer's decision and the way from a death to a fix
+(wade_db, wade_stats, wade_report, wade_death).
+
+Run: python -B tools/test_wade_analysis.py
+"""
+import contextlib
+import io
+import json
+import os
+import random
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wade_db as db
+import wade_death as death
+import wade_report as report
+import wade_stats as stats
+
+EXPORT = {"anvil": {"classes_seen": ["runewarden"], "races_seen": ["horkval"]}, "hymn": {"classes_seen": ["bard"]},
+          "common": {"classes_seen": ["bard", "magi", "monk"]}, "dao": {"classes_seen": ["magi"]}}
+
+
+def hist(claims, offers):
+    """The shape that load_table gives: Lua lists are dicts from 1."""
+    f = lambda rows, *keys: {i: dict(zip(keys, r)) for i, r in enumerate(rows, 1)}
+    return {"claims": f(claims, "run", "ripple", "name"), "offers": f(offers, "run", "ripple", "name")}
+
+
+class Join(unittest.TestCase):
+    def test_a_piece_continues_only_from_the_ripple_we_reached(self):
+        self.assertTrue(db.continues(18, 19))
+        self.assertTrue(db.continues(18, 18))
+        self.assertFalse(db.continues(18, 17))
+        self.assertFalse(db.continues(1, 1), "ripple 1 is a new wade")
+        self.assertTrue(db.continues(1, 1, paused=True), "a pause on ripple 1 is the same wade")
+        self.assertFalse(db.continues(None, 5))
+
+    def test_history_runs_join_to_climbs(self):
+        h = hist([], [(260, 1, "A"), (260, 18, "A"), (263, 19, "A"), (263, 35, "A"), (264, 36, "A"), (265, 1, "A")])
+        w = db.history_wades(h, {})
+        self.assertEqual([(x["first"], x["last"], x["runs"]) for x in w], [(1, 36, [260, 263, 264]), (1, 1, [265])])
+
+    def test_old_claims_carry_the_ripple_of_their_screen(self):
+        # Two screens have the stamp 1: the one at the start, and the one after ripple 1.
+        h = hist([(1, 1, "S"), (1, 1, "A"), (1, 2, "B")],
+                 [(1, 1, "S"), (1, 1, "X"), (1, 1, "A"), (1, 1, "Y"), (1, 2, "B"), (1, 2, "Z")])
+        w = db.history_wades(h, {})[0]
+        self.assertEqual(w["boons"], [(1, "S", "claim"), (2, "A", "claim"), (3, "B", "claim")])
+        self.assertEqual(sorted(o[2] for o in w["offers"] if o[3]), ["A", "B", "S"])
+        self.assertEqual(w["last"], 3, "a boon claimed after ripple 2 was carried into ripple 3")
+
+    def test_new_claims_carry_the_next_ripple(self):
+        # "Both" is on the screens 2 and 3; it was claimed on the screen 2, with the stamp 3.
+        h = hist([(1, 1, "S"), (1, 2, "A"), (1, 3, "Both"), (1, 4, "C")],
+                 [(1, 1, "S"), (1, 1, "A"), (1, 2, "Both"), (1, 2, "Z"), (1, 3, "Both"), (1, 3, "C")])
+        w = db.history_wades(h, {})[0]
+        self.assertEqual(w["boons"], [(1, "S", "claim"), (2, "A", "claim"), (3, "Both", "claim"), (4, "C", "claim")])
+        self.assertEqual(sorted((o[0], o[2]) for o in w["offers"] if o[3]), [(1, "A"), (1, "S"), (2, "Both"), (3, "C")])
+        self.assertEqual(w["last"], 4)
+
+    def test_a_reroll_in_a_new_run_has_the_moved_number_itself(self):
+        late = [(1, n + 1, "B%d" % n) for n in range(2, 6)] + [(1, 6, "Reroll")]
+        w = db.history_wades(hist(late, [(1, n, "B%d" % n) for n in range(2, 6)] + [(1, 6, "Reroll")]), {})
+        self.assertEqual([b for b in w[0]["boons"] if b[1] == "Reroll"], [(6, "Reroll", "claim")])
+        self.assertEqual(w[0]["last"], 6)
+
+    def test_a_listed_boon_needs_no_ripple(self):
+        h = hist([(1, 5, "A")], [(1, 5, "A")])
+        h["claims"] = {1: {"run": 1, "name": "(ECHO) A", "fromList": True}}
+        w = db.history_wades(h, {})[0]
+        self.assertEqual((w["boons"], w["offers"]), ([(5, "A", "list")], [(5, 0, "A", 0)]), "the list does not say which screen")
+
+    def test_class_from_the_boons(self):
+        self.assertEqual(db.infer({"Anvil", "Common"}, EXPORT, "classes_seen"), "Runewarden")
+        self.assertEqual(db.infer({"Anvil"}, EXPORT, "races_seen"), "Horkval")
+        self.assertIsNone(db.infer({"Common"}, EXPORT, "classes_seen"), "a boon of three classes says nothing")
+        self.assertIsNone(db.infer({"Anvil", "Hymn"}, EXPORT, "classes_seen"), "two classes, one boon each")
+
+    def test_history_is_cut_where_the_log_starts(self):
+        h = hist([], [(5, 1, "A"), (5, 9, "A"), (5, 10, "A"), (6, 1, "A")])
+        w = db.history_wades(h, {}, cut=(5, 10))
+        self.assertEqual([(x["first"], x["last"]) for x in w], [(1, 9)])
+
+
+WHO = {"class": "Magi", "race": "Horkval", "lvl": 101.5, "gold": 1000, "mhp": 9000}
+
+
+def status(t, n, **kw):
+    return dict({"t": t, "e": "status", "n": n, "lives": 3, "auto": True, "go": True, "who": WHO, "run": 7}, **kw)
+
+
+def rip(t, n, **kw):
+    return dict({"t": t, "e": "rip", "n": n, "sec": 100, "done": True, "waves": 1, "nk": 10, "din": 5000, "dout": 90000, "cbt": 80,
+                 "minhp": 60, "deaths": 0, "kills": {"a rat": 10}, "hit": [["a rat", "fire", 10, 5000, 900]], "spawn": ["Rats!"]}, **kw)
+
+
+class Journal(unittest.TestCase):
+    def one(self, rows):
+        w = db.journal_wades(rows)
+        self.assertEqual(len(w), 1, [(x["first"], x["last"]) for x in w])
+        return w[0]
+
+    def test_a_wade_from_start_to_death(self):
+        rows = [{"t": 1, "e": "open", "ver": "9.9"}, {"t": 1, "e": "start", "coin": "face"}, {"t": 2, "e": "offer", "at": 0, "b": ["S", "X"]},
+                {"t": 3, "e": "claim", "at": 0, "b": "S", "ok": True}, status(4, 1, go=False), rip(104, 1), {"t": 105, "e": "offer", "n": 1, "at": 1, "b": ["A", "B"]},
+                status(106, 2), {"t": 107, "e": "claim", "n": 2, "b": "A", "ok": True}, {"t": 108, "e": "claim", "n": 2, "b": "B", "ok": False},
+                rip(200, 2, done=False, deaths=1), {"t": 190, "e": "death", "n": 2, "killer": "a cat", "lives": 1},
+                {"t": 201, "e": "end", "n": 2, "threads": 55}]
+        w = self.one(rows)
+        self.assertEqual((w["first"], w["last"], w["reason"], w["class"], w["class_src"], w["coin"], w["version"], w["threads"]),
+                         (1, 2, "died", "Magi", "log", "face", "9.9", 55))
+        self.assertEqual(w["boons"], [(1, "S", "claim"), (2, "A", "claim")], "an unconfirmed claim is no boon")
+        self.assertEqual([(o[0], o[2]) for o in w["offers"] if o[3]], [(1, "S"), (1, "A")])
+        self.assertEqual([w["ripples"][n]["done"] for n in (1, 2)], [1, 0])
+
+    def test_leave_without_a_death(self):
+        w = self.one([{"t": 1, "e": "start"}, status(2, 1), rip(100, 1), {"t": 400, "e": "end", "n": 2}])
+        self.assertEqual(w["reason"], "left")
+
+    def test_the_screen_after_the_last_ripple_is_no_ripple(self):
+        w = self.one([{"t": 1, "e": "start"}, status(2, 5), rip(100, 5), {"t": 101, "e": "offer", "n": 5, "at": 5, "b": ["A"]},
+                      status(102, 6, go=False), {"t": 400, "e": "end", "n": 6}])
+        self.assertEqual((w["last"], w["reason"], db.last_end(w), sorted(w["ripples"])), (5, "left", "beaten", [5]))
+        w = self.one([status(2, 5), rip(100, 5), status(102, 6), {"t": 400, "e": "end", "n": 6}])
+        self.assertEqual((w["last"], db.last_end(w)), (6, None), "WADE LEAVE in a ripple is no failure in it")
+        self.assertEqual(db.journal_wades([{"t": 1, "e": "start"}, {"t": 2, "e": "offer", "at": 0, "b": ["A"]}, status(3, 1, go=False),
+                                           {"t": 9, "e": "end", "n": 1}]), [], "left at the first screen")
+
+    def test_a_reroll_and_a_second_pick_come_from_the_ripple_that_was_beaten(self):
+        w = self.one([status(1, 5), rip(100, 5), {"t": 101, "e": "offer", "n": 5, "at": 5, "b": ["A"]}, status(102, 6, go=False),
+                      {"t": 103, "e": "offer", "n": 6, "at": 5, "b": ["B", "C"]}, {"t": 104, "e": "claim", "n": 6, "at": 5, "b": "B", "ok": True},
+                      {"t": 105, "e": "claim", "n": 6, "at": 5, "b": "C", "ok": True}, status(110, 6)])
+        self.assertEqual(w["boons"], [(6, "B", "claim"), (6, "C", "claim")])
+        self.assertEqual(w["offers"], [(5, 1, "A", 0), (5, 2, "B", 1), (5, 2, "C", 1)])
+
+    def test_a_death_that_is_written_after_the_end_belongs_to_it(self):
+        w = self.one([status(1, 6), rip(99, 6, done=False), {"t": 100, "e": "end", "n": 6}, {"t": 101, "e": "death", "n": 6, "killer": "a cat"}])
+        self.assertEqual((w["reason"], len(w["deaths"]), db.last_end(w)), ("died", 1, "lost"))
+
+    def test_a_life_lost_and_the_ripple_beaten_is_not_the_end(self):
+        w = self.one([status(1, 6), {"t": 100, "e": "death", "n": 6, "killer": "a cat"}, rip(150, 6), {"t": 190, "e": "end", "n": 7}])
+        self.assertEqual((w["reason"], db.last_end(w)), ("left", "beaten"))
+
+    def test_pause_restart_and_a_missed_start_are_one_wade(self):
+        w = self.one([{"t": 1, "e": "start"}, status(2, 1), status(90, 5), {"t": 100, "e": "pause", "n": 5},
+                      {"t": 500, "e": "open", "ver": "9.9"}, {"t": 501, "e": "start", "paused": True}, status(502, 5), rip(600, 5),
+                      {"t": 700, "e": "open", "ver": "9.9"}, status(702, 6)])
+        self.assertEqual((w["first"], w["last"], w["pieces"], w["reason"]), (1, 6, 2, "open"))
+
+    def test_the_screen_of_a_resume_comes_before_its_ripple(self):
+        w = self.one([{"t": 1, "e": "start"}, {"t": 2, "e": "offer", "b": ["A", "B"]}, {"t": 3, "e": "claim", "b": "B", "ok": True}, status(4, 36)])
+        self.assertEqual((w["first"], w["offers"], w["boons"]), (36, [(35, 1, "A", 0), (35, 1, "B", 1)], [(36, "B", "claim")]))
+
+    def test_a_new_start_at_ripple_1_closes_the_old_one(self):
+        w = db.journal_wades([{"t": 1, "e": "start"}, status(2, 1), status(90, 5), {"t": 100, "e": "start"}, status(101, 1)])
+        self.assertEqual([(x["last"], x["reason"]) for x in w], [(5, "not seen"), (1, "open")])
+
+    def test_a_missed_end_and_a_missed_start(self):
+        w = db.journal_wades([status(1, 8), status(50, 1)])
+        self.assertEqual([x["first"] for x in w], [8, 1], "a lower ripple in WADE STATUS is another wade")
+        self.one([status(1, 8), status(50, 9), rip(51, 8)])     # a late row is not
+
+    def test_the_same_screen_twice_is_one_offer(self):
+        s = {"e": "offer", "n": 3, "b": ["A", "B"]}
+        w = self.one([status(1, 3), dict(s, t=2), dict(s, t=3), {"t": 4, "e": "offer", "n": 3, "b": ["C", "D"]}])
+        self.assertEqual([o[2] for o in w["offers"]], ["A", "B", "C", "D"], "a reroll is a new screen, a re-print is not")
+
+    def test_the_boons_list_fills_what_was_missed(self):
+        w = self.one([status(1, 3), {"t": 2, "e": "offer", "n": 3, "at": 3, "b": ["A"]}, {"t": 3, "e": "claim", "n": 3, "at": 3, "b": "A", "ok": True},
+                      {"t": 4, "e": "held", "n": 4, "b": [["A", 2, "rare"], ["Z", 1, "common"]]}])
+        self.assertEqual(sorted(w["boons"]), [(4, "A", "claim"), (4, "A", "list"), (4, "Z", "list")])
+
+    def test_the_log_continues_a_climb_of_the_history(self):
+        old = db.history_wades(hist([(1, 1, "S"), (1, 19, "Q")], [(1, 1, "S"), (1, 18, "Q")]), EXPORT)
+        new = db.journal_wades([status(1, 20), {"t": 2, "e": "held", "n": 20, "b": [["S", 1, "c"], ["Q", 1, "c"], ["N", 1, "c"]]}])
+        w = db.join_history(old, new)
+        self.assertEqual(len(w), 1)
+        self.assertEqual((w[0]["first"], w[0]["last"], w[0]["source"], w[0]["class"]), (1, 20, "log", "Magi"))
+        self.assertEqual(sorted(b[1] for b in w[0]["boons"]), ["N", "Q", "S"], "the list repeats what the history has")
+
+
+def make_db(folder, rows, history=None):
+    """Through the real writer."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        wades = db.join_history(db.history_wades(history or {}, EXPORT), db.journal_wades(rows))
+        path = os.path.join(folder, "wades.db")
+        library = {"Good": {"rarity": "rare", "description": "<red>it \"helps\""}}
+        library.update({"Im%d" % i: {"description": "You are immune to the x affliction."} for i in range(30)})
+        library.update({"D%d" % i: {"description": "Gain 25% resistance to fire damage."} for i in range(20)})
+        db.write_db(path, wades, library, [], {})
+    return path
+
+
+def many(seed=3, per=60, weak_kind=False):
+    """A Magi wade ends four times as often per ripple. "Bad" triples the risk; "Late" is only offered deep, and
+    does nothing. "D0" to "D19" do nothing either: what chance alone does is learned from them.
+    `weak_kind`: 30 "immune" boons, and each one held makes the risk 30% higher."""
+    rnd, rows, t = random.Random(seed), [], 0
+    for i in range(2 * per):
+        cls, risk = (("Runewarden", .015), ("Magi", .06))[i % 2]
+        bad, t = rnd.random() < .5, t + 1000
+        rows.append({"t": t, "e": "start"})
+        n, weak = 1, 0
+        while True:
+            t += 10
+            rows.append(status(t, n, who=dict(WHO, **{"class": cls}), affixes=["Dread"] if n % 5 == 0 else None))
+            if n == 2 and bad:
+                rows += [{"t": t, "e": "offer", "n": 1, "at": 1, "b": ["Bad", "Dull"]}, {"t": t, "e": "claim", "n": 2, "b": "Bad", "ok": True}]
+            if 3 <= n <= 8:
+                dull = "D%d" % rnd.randrange(20)
+                rows += [{"t": t, "e": "offer", "n": n - 1, "at": n - 1, "b": [dull, "Dull"]}, {"t": t, "e": "claim", "n": n, "b": dull, "ok": True}]
+            if weak_kind and n > 2 and rnd.random() < .25:
+                weak, b = weak + 1, "Im%d" % rnd.randrange(30)
+                rows += [{"t": t, "e": "offer", "n": n - 1, "at": n - 1, "b": [b, "Dull"]}, {"t": t, "e": "claim", "n": n, "b": b, "ok": True}]
+            if n == 15:
+                rows += [{"t": t, "e": "offer", "n": 14, "at": 14, "b": ["Late", "Dull"]}, {"t": t, "e": "claim", "n": 15, "b": "Late", "ok": True}]
+            if rnd.random() < risk * (3 if bad and n > 1 else 1) * 1.3 ** weak:
+                det = {"hits": [[-2.5, 4000, "fire", "a wyrm", "A wyrm breathes."]], "hp": [[-3, 70], [-1, 12]],
+                       "tac": [[-4, "hold|tumble", "prone", -4]], "den": {"a wyrm": 2}, "aff": ["paralysis"]}
+                rows += [dict({"t": t + 5, "e": "death", "n": n, "killer": "a wyrm", "lives": 1, "sec": 30}, **det),
+                         rip(t + 6, n, done=False, deaths=1, minhp=0, spawn=["Wyrms!"]), {"t": t + 7, "e": "end", "n": n}]
+                break
+            rows.append(rip(t + 8, n))
+            n += 1
+    return rows
+
+
+class Analysis(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.path = make_db(cls.tmp.name, many())
+        cls.a = stats.analyse(cls.path)
+        cls.adv = report.advice(cls.a)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_the_class_table_finds_the_better_class(self):
+        c = {x["class"]: x for x in self.a["classes"]}
+        self.assertGreater(c["Runewarden"]["lo"], c["Magi"]["hi"])
+        self.assertIn("Runewarden goes deeper for you than Magi", [x["head"] for x in self.adv])
+
+    def test_a_class_with_one_great_wade_is_pulled_back(self):
+        rows = many(per=20) + [{"t": 10 ** 6, "e": "start"}] + [status(10 ** 6 + n, n, who=dict(WHO, **{"class": "Bard"})) for n in range(1, 90)]
+        rows.append({"t": 10 ** 6 + 500, "e": "end", "n": 89})
+        with tempfile.TemporaryDirectory() as d:
+            c = {x["class"]: x for x in stats.analyse(make_db(d, rows))["classes"]}
+        self.assertEqual(c["Bard"]["best"], 89)
+        self.assertLess(c["Bard"]["fair"], 70)
+
+    def test_a_boon_is_judged_by_the_risk_and_not_by_the_depth(self):
+        b = {x["boon"]: x for x in self.a["boons"]}
+        self.assertEqual(b["Bad"]["verdict"], "bad")
+        self.assertGreater(b["Bad"]["rr"], 1.1)
+        # Each wade that holds "Late" is a deep one. It does nothing, and the numbers must say so.
+        self.assertIsNone(b["Late"]["verdict"], b["Late"])
+        self.assertEqual((b["Bad"]["offered"], b["Bad"]["taken"]), (b["Bad"]["wades"], b["Bad"]["wades"]))
+
+    def test_a_kind_of_boon_is_judged_as_a_group(self):
+        self.assertEqual([k["verdict"] for k in self.a["boon_kinds"]], [None], "the resistance boons do nothing here")
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, many(per=90, weak_kind=True)))
+        k = next(k for k in a["boon_kinds"] if k["kind"] == "immunity to an affliction")
+        self.assertEqual((k["verdict"], len(k["boons"])), ("bad", 30))
+        self.assertTrue(1.1 < k["rr"] < 1.6, k["rr"])
+        self.assertIn('Boons of the kind "immunity to an affliction" go with more wade ends', [x["head"] for x in report.advice(a)])
+        line = report.insights(a, [], [], 1)["boons"]["Im7"]
+        self.assertRegex(line, "% MORE wades end")
+
+    def test_the_killer_and_the_refused_escape(self):
+        self.assertEqual((self.a["killers"][0]["killer"], self.a["killers"][0]["n"]), ("a wyrm", 120))
+        heads = " | ".join(x["head"] for x in self.adv)
+        self.assertIn("A wyrm killed you 120 times", heads)
+        self.assertIn('The swarm code refused "tumble" before 120 of 120 deaths', heads)
+
+    def test_the_insights_are_what_the_client_reads(self):
+        out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves"})
+        self.assertEqual(out["waves"], {"Wyrms!": "this wave killed you 120 times in 120 meetings"})
+        self.assertIn("MORE wades end", out["boons"]["Bad"])
+        self.assertNotIn("Late", out["boons"])
+        text = json.dumps(out)
+        self.assertNotIn("<", text)
+        self.assertTrue(all(len(x) <= 210 and x.isascii() and x.isprintable() for x in out["top"]), out["top"])
+        self.assertTrue(out["top"][-1].startswith("review: use (red)fire"))
+
+    def test_the_page_escapes_what_the_game_and_the_review_say(self):
+        p = report.page(self.a, self.adv, {"text": "<script>x</script>", "t": 1}, 1000)
+        self.assertNotIn("<script>x", p)
+        self.assertIn("&lt;script&gt;x", p)
+        self.assertIn("killed by a wyrm", p)
+        self.assertEqual(p.count("<svg"), 3)
+        self.assertNotRegex(p, r"(src|href)=|https?://")
+
+    def test_a_few_wades_give_a_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, [status(1, 5), rip(9, 5), {"t": 10, "e": "end", "n": 5}, {"t": 20, "e": "start"}, status(21, 9)]))
+            self.assertIn("Where wades end", report.page(a, report.advice(a), None, 1))
+
+    def test_a_ripple_that_we_left_is_no_failure(self):
+        rows = [{"t": 1, "e": "start"}, status(2, 4), rip(90, 4), status(92, 5), {"t": 99, "e": "end", "n": 5},
+                {"t": 100, "e": "start"}, status(101, 4), rip(190, 4), {"t": 191, "e": "end", "n": 4},
+                {"t": 200, "e": "start"}, status(201, 4), {"t": 210, "e": "death", "n": 4, "killer": "a cat"}, {"t": 211, "e": "end", "n": 4}]
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, rows))
+        self.assertEqual([(r["ripple"], r["faced"], r["ended"]) for r in a["risk"] if r["faced"]], [(4, 3, 1)])
+
+    def test_the_parry_table(self):
+        limb = {"parry": {"head": 2}, "aim": {"torso": 3, "left leg": 1}, "broke": {"left leg": 1}, "through": {"torso": 1}}
+        rows = [status(1, 5), rip(9, 5, limb=limb), {"t": 10, "e": "claim", "n": 6, "at": 5, "b": stats.PARRY_BOON, "ok": True}, status(11, 6), rip(20, 6)]
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, rows))
+        self.assertEqual(a["parries"], [
+            {"class": "Magi", "held": False, "ripples": 1, "hits": 10, "aim": 4, "parry": 2, "broke": 1, "through": 1},
+            {"class": "Magi", "held": True, "ripples": 1, "hits": 10, "aim": 0, "parry": 0, "broke": 0, "through": 0}])
+        self.assertIn("Parries and broken limbs", report.page(a, [], None, 1))
+        self.assertNotIn(stats.PARRY_BOON, report.insights(a, [], [], 1)["boons"], "two ripples say nothing")
+        a["parries"][0]["ripples"] = 30
+        self.assertEqual(report.insights(a, [], [], 1)["boons"][stats.PARRY_BOON], "in 31 ripples 2 of 22 hits were parried, and 4 more were aimed at a limb")
+
+    def test_a_refusal_that_lasted_until_the_death_counts(self):
+        rows = many(per=8)
+        for r in rows:
+            if r["e"] == "death":
+                r["tac"] = [[-25, "hold|tumble", "prone", -1]]
+        with tempfile.TemporaryDirectory() as d:
+            adv = report.advice(stats.analyse(make_db(d, rows)))
+        self.assertIn('The swarm code refused "tumble"', " | ".join(x["head"] for x in adv))
+
+    def test_an_empty_database_gives_a_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, []))
+            adv = report.advice(a)
+            self.assertEqual([x["strength"] for x in adv], ["note"])
+            self.assertIn("No death recorded yet", report.page(a, adv, None, 1))
+            self.assertEqual(report.insights(a, adv, [], 1)["top"], [])
+
+
+class Timer(unittest.TestCase):
+    DAY = 86400
+
+    def a(self, n, reason="died"):
+        return {"data": {"wades": [{"source": "log", "end_reason": reason}] * n + [{"source": "history", "end_reason": None}] * 50}}
+
+    def test_when_a_review_is_due(self):
+        now = 100 * self.DAY
+        due = lambda state, a: report.review_due(state, a, now)[0]
+        self.assertTrue(due({}, self.a(3)))
+        self.assertFalse(due({}, self.a(2)), "too few new wades")
+        self.assertFalse(due({}, self.a(9, "open")), "an open wade is not finished")
+        self.assertFalse(due({"reviews": False}, self.a(9)))
+        self.assertFalse(due({"review_at": now - self.DAY}, self.a(9)), "one day after the last")
+        self.assertTrue(due({"review_at": now - 2 * self.DAY + 600}, self.a(9)), "the daily task can start some minutes early")
+        self.assertFalse(due({"review_wades": 7}, self.a(9)))
+
+    def run_auto(self, folder, answer):
+        """One `auto` run on a folder with a journal, with a made-up claude."""
+        prof, out = os.path.join(folder, "prof"), os.path.join(folder, "out")
+        if not os.path.isdir(prof):
+            os.makedirs(os.path.join(prof, "wades"))
+            with open(os.path.join(prof, "wades", "a.jsonl"), "w") as f:
+                f.write("\n".join(json.dumps(r) for r in many(per=3)) + "\n{\"t\": 5, \"e\": \"ri")
+        calls = []
+
+        def claude(cmd, **kw):
+            calls.append((cmd, kw))
+            return mock.Mock(returncode=0, stdout=answer, stderr="")
+        if os.path.isdir(out):                          # the next day
+            report.state_set(out, report_at=report.state_load(out)["report_at"] - 86400)
+        with mock.patch.object(death.shutil, "which", return_value="claude"), mock.patch.object(death.subprocess, "run", claude):
+            code = report.main(["auto", "--offline", "--profile", prof, "--out", out])
+        with open(os.path.join(prof, "wades", "insights.json"), encoding="ascii") as f:
+            ins = json.load(f)
+        with open(os.path.join(out, "auto.log"), encoding="utf-8") as f:
+            return code, calls, ins, f.read()
+
+    def test_the_review_reaches_the_game_and_can_only_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, calls, ins, log = self.run_auto(d, "1. FINDINGS\nnothing\n\nTOP: shield on wyrms\n- TOP: sip\n")
+            self.assertEqual((code, len(calls)), (0, 1), log)
+            self.assertIn("6 wades, ", log)
+            self.assertIn("1 unreadable rows", log, "a row that a crash cut does not stop the rest")
+            self.assertEqual(ins["top"][-2:], ["review: shield on wyrms", "review: sip"])
+            cmd, kw = calls[0]
+            self.assertEqual(cmd[cmd.index("--tools") + 1], "Read,Grep,Glob")
+            self.assertIn("--restricted", cmd)
+            self.assertIn("--strict-mcp-config", cmd)
+            self.assertIn('"killer": "a wyrm"', kw["input"])
+            # The next day: the report runs, the review does not, and its advice stays.
+            code, calls, ins, log = self.run_auto(d, "unused")
+            self.assertEqual((code, calls), (0, []))
+            self.assertIn("review: shield on wyrms", ins["top"])
+
+    def test_a_failed_review_is_said_and_the_report_is_still_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, calls, ins, log = self.run_auto(d, "Error: not logged in")
+            self.assertEqual((code, len(calls)), (0, 1))
+            self.assertIn("review FAILED: no TOP line in the answer: Error: not logged in", log)
+            self.assertFalse([x for x in ins["top"] if x.startswith("review")])
+            self.assertFalse(os.path.exists(os.path.join(d, "out", "review.md")))
+            self.assertEqual(self.run_auto(d, "x")[1], [], "no second try the next day")
+
+    def test_the_source_files_are_never_opened_for_writing(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.run_auto(d, "TOP: x")
+            src = os.path.join(d, "prof", "wades", "a.jsonl")
+            with open(src, "rb") as f:
+                before = f.read()
+            self.run_auto(d, "TOP: x")
+            with open(src, "rb") as f:
+                self.assertEqual(f.read(), before)
+
+
+SAY = "WHAT HAPPENED\nWe did not shield.\n\nVERDICT: "
+YES = {"cause": "no shield at 30% health", "kind": "code", "fix": True, "title": "Shield first", "change": "a.lua, f: shield first.", "rule": "",
+       "same_as": "", "player": "sip"}
+CODE, TEST = "src_new/scripts/a.lua", "src_new/tests/test_a.lua"
+
+
+class Death(unittest.TestCase):
+    """A real git repository with a remote; the two test tools are small stand-ins, and `claude` is a list of answers."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        d = self.dir.name
+        self.main, self.prof, self.out = (os.path.join(d, x) for x in ("main", "prof", "out"))
+        for f, text in ((CODE, "old"), ("tools/run_lua_tests.py", "import sys\nt, c = open(sys.argv[1]).read(), open('%s').read()\n"
+                                        "print('Failed: the shield')\nsys.exit(0 if 'FIXED' in c or 'vacuous' in t else 1)" % CODE),
+                        ("tools/ci_local.py", "import subprocess, sys\nc = open('%s').read()\n"
+                         "dirty = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True).stdout\n"
+                         "print('NOT YET ' + dirty if dirty else 'wrap gate' if 'WIDE' in c else 'Ready to push: YES')" % CODE)):
+            self.put(os.path.join(self.main, f), text)
+        g = lambda *a, cwd=self.main: subprocess.run(["git"] + list(a), cwd=cwd, check=True, capture_output=True, text=True)
+        g("init", "-q", "-b", "main")
+        for k, v in (("user.name", "t"), ("user.email", "t@t"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")):
+            g("config", k, v)
+        g("add", "."), g("commit", "-q", "-m", "one")
+        g("init", "-q", "--bare", "-b", "main", os.path.join(d, "origin.git"))
+        g("remote", "add", "origin", os.path.join(d, "origin.git")), g("push", "-q", "origin", "main")
+        self.git = g
+        self.log("2026-12-03_102117")
+        p = mock.patch.object(death, "ROOT", self.main)
+        p.start(), self.addCleanup(p.stop)
+
+    def put(self, path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def log(self, name, age=1000):
+        path = os.path.join(self.prof, "wades", "deaths", name + ".txt")
+        self.put(path, "# ripple 41, slain by a nascent vampire, Magi, v9\n10:21:07.257 GO!\n10:21:17.200 You have been slain by a nascent vampire.\n")
+        os.utime(path, (time.time() - age,) * 2)
+
+    def run_it(self, answers, force=False):
+        """One look of the timer. An answer is a text, or a function that edits the worktree and gives a text."""
+        calls = []
+        rows = [status(1, 41), dict(t=5, e="death", n=41, killer="a nascent vampire", log="deaths/2026-12-03_102117.txt"), status(6, 41)]
+        with tempfile.TemporaryDirectory() as d:
+            data = stats.analyse(make_db(d, rows))["data"]
+
+        def ask(prompt, cwd, dirs=(), edit=False, budget=None):
+            calls.append((prompt, cwd, edit))
+            a = answers[len(calls) - 1]
+            if isinstance(a, Exception):
+                raise a
+            return a(cwd) if callable(a) else a
+        said = io.StringIO()
+        with mock.patch.object(death, "ask", ask), contextlib.redirect_stdout(said):
+            death.explain_new(self.prof, self.out_dir(), data, time.time(), force)
+            death.fix_next(self.prof, self.out, force)
+        return calls, (death.state_load(self.out).get("deaths") or {}).get("2026-12-03_102117"), said.getvalue()
+
+    def out_dir(self):
+        os.makedirs(self.out, exist_ok=True)
+        return self.out
+
+    def edit(self, code=None, test=None, also=None, text="Shield first. test_a proves it."):
+        def go(cwd):
+            self.assertTrue(os.path.exists(os.path.join(cwd, death.LOG_NAME)), "the log is there to read")
+            for f, t in ((CODE, code), (TEST, test)) + tuple(also or ()):
+                if t is not None:
+                    self.put(os.path.join(cwd, f), t)
+            return text
+        return go
+
+    def no_tree(self):
+        self.assertEqual([x for x in os.listdir(self.dir.name) if x.startswith("lv-")], [], "the worktree is gone")
+        self.assertEqual(self.git("rev-parse", "main").stdout, self.git("rev-parse", "origin/main").stdout, "main did not move")
+
+    def test_a_death_becomes_a_cause_and_a_tested_commit_on_a_local_branch(self):
+        calls, row, said = self.run_it([SAY + json.dumps(YES), self.edit("FIXED", "real test")])
+        self.assertEqual((row["fix"], row["branch"], row["cause"]), ("ready", "death/2026-12-03_102117", "no shield at 30% health"), said)
+        self.assertEqual([c[2] for c in calls], [False, True], "the first call can only read")
+        self.assertEqual(calls[0][1], self.main)
+        self.assertIn("slain by a nascent vampire", calls[0][0])
+        self.assertIn('"ripple": 41', calls[0][0])
+        self.assertEqual(self.git("show", "--name-only", "--format=%s", row["branch"]).stdout.split(),
+                         ["wade:", "Shield", "first", CODE, TEST])
+        self.assertIn("Not reviewed by a person", self.git("log", "-1", "--format=%B", row["branch"]).stdout)
+        self.assertEqual(self.git("ls-remote", "--heads", "origin").stdout.count("refs/"), 1, "nothing is pushed")
+        self.no_tree()
+        with open(os.path.join(self.out, "deaths", "2026-12-03_102117.md")) as f:
+            self.assertEqual(f.read(), "WHAT HAPPENED\nWe did not shield.\n")
+        death.settle(self.out)                                       # the branch is there: still ready
+        n = death.news(death.state_load(self.out))
+        self.assertEqual(n["lines"], ["your death at ripple 41 (a nascent vampire): no shield at 30% health", "you can: sip",
+                                      "a tested fix is ready: Shield first", 'to ship: tell Claude "release the wade fixes".'])
+        self.git("branch", "-D", row["branch"])                      # released, or thrown away
+        self.assertEqual(len(death.news(death.state_load(self.out))["lines"]), 2)
+        death.settle(self.out)
+        self.assertEqual(death.state_load(self.out)["deaths"]["2026-12-03_102117"]["fix"], "done", "a later death must not wait for it")
+        self.assertEqual(self.run_it([])[0], [], "a death is explained once")
+
+    def test_what_fails_goes_back_with_the_reason(self):
+        calls, row, said = self.run_it([SAY + json.dumps(YES), self.edit("FIXED", None), self.edit("FIXED", "vacuous"), self.edit("FIXED WIDE", "real")])
+        self.assertIn("There is no test", calls[2][0])
+        self.assertIn("also pass WITHOUT your change", calls[3][0])
+        self.assertEqual((row["fix"], len(calls)), ("failed", 4), "three rounds, then a person")
+        self.assertIn("ci_local.py fails", row["why"])
+        with open(os.path.join(self.out, "deaths", "2026-12-03_102117.failed.diff")) as f:
+            self.assertIn("+FIXED WIDE", f.read())
+        self.assertEqual(death.branches(), [])
+        self.no_tree()
+
+    def test_a_round_can_correct_the_last_one(self):
+        _, row, said = self.run_it([SAY + json.dumps(YES), self.edit("still old", "real"), self.edit("FIXED WIDE", None), self.edit("FIXED", None)])
+        self.assertEqual(row["fix"], "ready", said)
+        self.assertEqual(self.git("show", row["branch"] + ":" + CODE).stdout, "FIXED")
+        self.assertEqual(self.git("rev-list", "--count", "origin/main.." + row["branch"]).stdout.strip(), "1")
+
+    def test_a_change_outside_the_package_or_a_call_out_of_the_client_is_refused_at_once(self):
+        for also, code, why in (([("tools/ci_local.py", "x")], "FIXED", "must not touch: tools/ci_local.py"),
+                                ([(".githooks/pre-push", "x")], "FIXED", "must not touch"), ([("CLAUDE.md", "x")], "FIXED", "must not touch"),
+                                ([("kb/raw/a.md", "x")], "FIXED", "must not touch"), ([("src_new/../x.lua", "x")], "FIXED", "must not touch"),
+                                (None, "FIXED os.execute('x')", "reaches outside"), (None, "FIXED\nio . popen('x')", "reaches outside")):
+            calls, row, _ = self.run_it([SAY + json.dumps(YES), self.edit(code, "real", also)])
+            self.assertEqual((row["fix"], len(calls)), ("failed", 2), (also, code))
+            self.assertIn(why, row["why"])
+            self.no_tree()
+            os.remove(os.path.join(self.out, "state.json"))
+
+    def test_no_fix_when_the_verdict_or_the_second_look_says_so(self):
+        for change, why in (({"rule": "one ground retreat"}, "your rule: one ground retreat"), ({"fix": False}, ""), ({"kind": "chance"}, ""),
+                            ({"same_as": "2026-12-02_1"}, ""), ({"fix": "true"}, "")):
+            calls, row, _ = self.run_it([SAY + json.dumps(dict(YES, **change))])
+            self.assertEqual((row["fix"], len(calls)), ("none", 1), change)
+            self.assertIn(why, row["why"])
+            os.remove(os.path.join(self.out, "state.json"))
+        _, row, _ = self.run_it([SAY + json.dumps(YES), "I read it.\nNO FIX: the code does this already"])
+        self.assertEqual((row["fix"], row["why"]), ("none", "the code does this already"))
+        self.assertEqual(death.branches(), [])
+
+    def test_an_answer_that_is_none_is_asked_again_later_and_not_for_ever(self):
+        name = "2026-12-03_102117"
+        for n in range(1, death.TRIES + 1):
+            _, row, said = self.run_it([RuntimeError("usage limit")] if n % 2 else ["no verdict here"])
+            self.assertEqual((row["cause"], row["tries"]), ("", n), said)
+            self.assertIsNone(death.news(death.state_load(self.out)))
+            self.assertEqual(self.run_it([])[0], [], "not in the same hour")
+            death.keep(self.out, name, dict(row, at=row["at"] - 4000))
+        self.assertEqual(self.run_it([])[0], [])
+        os.remove(os.path.join(self.out, "state.json"))
+        _, row, _ = self.run_it([SAY + json.dumps(YES), RuntimeError("usage limit")])
+        self.assertEqual((row["fix"], row["tries"]), ("wanted", 1))
+        self.no_tree()
+
+    def test_when_there_is_work(self):
+        now = time.time()
+        due = lambda **state: death.due(self.prof, state, now)
+        self.assertTrue(due())
+        self.assertFalse(due(reviews=False))
+        self.assertFalse(due(deaths={str(i): {"at": now - 3600, "cause": "x"} for i in range(death.DAY_MAX)}), "enough for one day")
+        seen = {"2026-12-03_102117": {"at": now - 7200, "cause": "x", "fix": "wanted"}}
+        self.assertTrue(due(deaths=seen))
+        self.assertFalse(due(deaths=seen, fixes=False))
+        self.assertFalse(due(deaths=seen, fix_at=now - 60))
+        self.put(os.path.join(self.prof, "wades", "a.jsonl"), "{}")
+        self.assertFalse(due(deaths=seen), "a wade is going on: the tests would slow the machine")
+        self.assertIn("waits until the wade log is quiet", self.run_it([SAY + json.dumps(YES)])[2])
+        self.log("2026-11-01_000000", age=40 * 86400)
+        self.log("2026-12-03_110000", age=5)
+        self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now)], ["2026-12-03_102117"], "not an old one, not one that is still written")
+
+    def test_the_timer_is_silent_when_there_is_nothing_to_do(self):
+        at = time.mktime((2026, 12, 3, 7, 40, 0, 0, 0, -1))
+        self.assertFalse(report.report_due({"report_at": at + 60}, at + 7200))
+        self.assertTrue(report.report_due({"report_at": at - 60}, at + 60))
+        self.assertFalse(report.report_due({"report_at": at - 3600}, at - 60), "today's is not due yet")
+        self.assertFalse(report.report_due({"report_at": at - 3600, "at": "06:00"}, at - 60))
+        self.assertTrue(report.report_due({"report_at": at - 3600, "at": "07:00"}, at - 60))
+        out = self.out_dir()
+        os.remove(os.path.join(self.prof, "wades", "deaths", "2026-12-03_102117.txt"))
+        report.state_set(out, report_at=time.time())
+        self.assertEqual(report.main(["auto", "--profile", self.prof, "--out", out]), 0)
+        self.assertEqual(os.listdir(out), ["state.json"])
+
+    def test_one_run_at_a_time(self):
+        with report.Lock(self.out_dir()):
+            with self.assertRaises(SystemExit):
+                report.main(["report", "--profile", self.prof, "--out", self.out, "--offline"])
+        self.assertFalse(os.path.exists(os.path.join(self.out, "lock")))
+
+    def test_the_page_and_the_flags_of_the_calls(self):
+        seen = []
+
+        def run(cmd, **kw):
+            seen.append(cmd)
+            return mock.Mock(returncode=0, stdout="x", stderr="")
+        with mock.patch.object(death.shutil, "which", return_value="claude"), mock.patch.object(death.subprocess, "run", run):
+            death.ask("p", self.main)
+            death.ask("p", self.main, edit=True)
+        self.assertEqual([c[c.index("--tools") + 1] for c in seen], ["Read,Grep,Glob", "Read,Grep,Glob,Edit,Write"])
+        for c in seen:
+            self.assertTrue({"--restricted", "--strict-mcp-config", "--no-session-persistence", "--max-budget-usd"} <= set(c))
+            self.assertFalse(re.search("Bash|bypass|dangerous", " ".join(c)))
+        d = {"t": 1, "ripple": 41, "killer": "a <b>vampire", "lives": 3, "sec": 6, "boss": None, "auto": 1, "denizens": "{}", "afflictions": "[]",
+             "detail": json.dumps({"log": "deaths/N.txt", "tac": [[-9, "hold|tumble", "prone", -1]]})}
+        html = report.death_block(d, "Magi", {"N": dict(YES, text="<i>why</i>", fix="ready", branch="death/N")})
+        for part in ("a &lt;b&gt;vampire", "no shield at 30% health", "&lt;i&gt;why", "waits on the branch death/N: Shield first", "-9.0 to -1.0"):
+            self.assertIn(part, html)
+
+
+if __name__ == "__main__":
+    unittest.main()

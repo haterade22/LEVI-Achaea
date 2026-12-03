@@ -1,0 +1,271 @@
+Source: the maintainer's own client (Leviticus, Magi, v4.7.564), 2026-12-03, Mnemosyne tower, ripple 41. Main window text with the clock time of each line, written by the death log of `mnemosyne/020_Wade_Log.lua`. Verbatim, cut to the named times. A manifested nightmare and a vampire guard. The SURVEY that we sent at 10:36:46.917 has no answer: we were stunned. The flag goes off at 10:36:48.908.
+
+10:36:46.831 10:36:46:831 [16847] [89] |(363657|64%)|[ [ hal shiv dem epi AST dis frz ]] Target: Burns 0 
+10:36:46.909 You roll from the back of a phantom harp seal, landing in a practiced crouch.
+10:36:46.911 You lose purchase on a phantom harp seal.
+10:36:46.911 (LEVI): On foot (off the mount) -- jumps use leap.
+10:36:46.911 You begin to tumble agilely to the west.
+10:36:46.911  --------------------------------------------------------------------------- 
+10:36:46.911 |     WE HAVE STARTED TO TUMBLE WEST! | WE HAVE STARTED TO TUMBLE WEST!     |
+10:36:46.911  --------------------------------------------------------------------------- 
+10:36:46.911 Balance used: 8.1s.
+10:36:46.911 10:36:46:911 [16847] [89] |(363657|64%)|[ [ hal shiv dem epi AST dis frz ]] Target: Burns 0 
+10:36:46.916 You tumble out of the room.
+10:36:46.916 Ascending Mount Tehwet.
+10:36:46.916 A noxious, red-hued fog overwhelms the area with a thick, palpable vapour. The sun shines down, its rays broken only by 
+10:36:46.917 You see exits leading east, southeast, and west.
+10:36:46.917 10:36:46:917 [16847] [89] |(363657|64%)|[ [ hal shiv dem epi AST dis frz ]] 
+10:36:46.917 (LEVI): Now targeting: 545003
+10:36:46.917 (LEVI): [V3] States reset
+10:36:46.917 (LEVI): [V3] States reset
+10:36:46.917 (LEVI): [V3] States resetTarget: Burns 0 
+10:36:46.921 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+10:36:46.921 (MNEM): [explore] [swarm] escape move fired from the free queue.
+10:36:46.969 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+10:36:46.969 Health lost: 665 (physical cutting).
+10:36:46.970 Your blood seethes as deadly venom infects your system.
+10:36:46.971 You are confused as to the effects of the venom.
+10:36:46.971 You are confused as to the effects of the venom.
+10:36:46.972 Health lost: 1494 (unblockable).
+10:36:46.972 Your blood seethes as deadly venom infects your system.
+10:36:46.972 You are confused as to the effects of the venom.
+10:36:46.973 10:36:46:973 [14688] [89] |(545003|64%)|[ [ ?? hal epi shiv dem AST dis frz ]] Target: Burns 0 
+10:36:47.366 You've been summoned by the power of a manifested nightmare.
+10:36:47.366 Sparkling source of the Urubamba River.
+10:36:47.367 Nature's fecundity floods the surrounds with the clamour of life in a chittering refrain. The sun shines down, tinged 
+10:36:47.367 You see exits leading east and west.
+10:36:47.367 You are no longer stunned.
+10:36:47.367 10:36:47:368 [14688] [89] |(545003|100%)|[ [ ??? shiv dis hal epi AST dem frz ]] 
+10:36:47.367 (LEVI): Now targeting: 363657
+10:36:47.367 (LEVI): [V3] States reset
+10:36:47.367 (LEVI): [V3] States reset
+10:36:47.367 (LEVI): [V3] States resetTarget: Burns 0 
+10:36:47.371 Cold radiance flares from deep within a manifested nightmare, illuminating countless malformed figures that surge 
+10:36:47.372 Health lost: 2351 (cold).
+10:36:47.373 Your blood seethes as deadly venom infects your system.
+10:36:47.373 You are confused as to the effects of the venom.
+10:36:47.374 10:36:47:374 [12337] [89] |(363657|100%)|[ [ ??? shiv dis hal epi AST dem frz ]] Target: Burns 0 
+10:36:47.687 Your mind is able to focus once again.
+10:36:47.687 10:36:47:688 [12337] [89] |(363657|63%)|[ [ ???? shiv dis hal epi AST dem frz ]] Target: Burns 0 
+10:36:47.843 You focus your mind intently on curing your mental maladies.
+10:36:47.843 Your nerves suddenly calm down.
+10:36:47.843 10:36:47:843 [12337] [88] |(363657|63%)|[ [ ???? shiv dis hal AST dem frz ]] Target: Burns 0 
+10:36:47.932 You have a particularly intense shiver.
+10:36:47.933 10:36:47:933 [12337] [88] |(363657|63%)|[ [ ???? shiv dis hal disrupted AST dem frz ]] Target: Burns 0 
+10:36:48.055 You begin intense concentration to restore your equilibrium.
+10:36:48.056 Equilibrium used: 1.40s.
+10:36:48.056 10:36:48:056 [12337] [88] |(363657|63%)|[ [ ???? shiv dis hal AST dem frz ]] Target: Burns 0 
+10:36:48.134 The roaring inferno engulfs you as you fight to find a way out.
+10:36:48.136 Health lost: 1351 (fire).
+10:36:48.136 10:36:48:137 [10986] [88] |(363657|63%)|[ [ ???? shiv dis hal AST dem frz ]] Target: Burns 0 
+10:36:48.140 You may eat another plant or mineral.
+10:36:48.140 10:36:48:140 [10986] [88] |(363657|63%)|[ [ ???? shiv dis hal AST dem frz ]] Target: Burns 0 
+10:36:48.339 You eat an aurum flake.
+10:36:48.340 Your bronchial tubes open up and your asthma is cured.
+10:36:48.340 You no longer will inspire disloyalty among friends.
+10:36:48.340 10:36:48:341 [10986] [88] |(363657|63%)|[ [ ???? shiv hal dem frz ]] Target: Burns 0 
+10:36:48.757 A dozen mouths tear open across a manifested nightmare shifting form and unleash a maelstrom of shrieking voices that 
+10:36:48.759 Health lost: 2918 (psychic).
+10:36:48.759 Your blood seethes as deadly venom infects your system.
+10:36:48.759 You are confused as to the effects of the venom.
+10:36:48.759 Your immunity shields you from stupidity.
+10:36:48.760 10:36:48:760 [20931] [100] |(363657|63%)|[ [ ???? rec shiv dem hal pac frz ]] Target: Burns 0 
+10:36:48.803 Now prioritising the recklessness affliction.
+10:36:48.804 10:36:48:804 [20931] [100] |(363657|63%)|[ [ ???? rec shiv dem hal pac frz ]] Target: Burns 0 
+10:36:48.888 There is no need to predict that affliction - you know you have it already.
+10:36:48.889 10:36:48:889 [20931] [100] |(363657|63%)|[ [ ???? rec shiv dem hal pac frz ]] Target: Burns 0 
+10:36:48.908 (LEVI): Left Mnemosyne (no SURVEY reply) -- no-flee mode OFF.
+10:36:48.909 (LEVI): Curing -> normal (PvP priorities restored).
+10:36:48.953 (MNEM): [explore] [swarm] [kite] MAGI KITE ends -- left the tower (3 cycle(s)).
+10:36:48.955 (MNEM): [explore] [swarm] DYING FAST -- 100% and ~4.6s to live at this rate -- NOT leaving: we already left one room -- 
+10:36:48.955 You will now cure using the normal set.
+10:36:48.955 10:36:48:955 [20931] [100] |(363657|63%)|[ [ ???? rec shiv dem hal pac frz ]] Target: Burns 0 
+10:36:48.998 All your defence priorities have been reset to defaults.
+10:36:48.999 10:36:48:999 [20931] [100] |(363657|63%)|[ [ ???? rec shiv dem hal pac frz ]] Target: Burns 0 
+10:36:48.999 (((((((((((((((((((( EQUILIBRIUM:1.51 ))))))))))))))))))))
+[...]
+10:36:54.899 (LEVI): Bashing finished. Started at (133 (39.31%) / 2574410g) and bashed for 4.58 minutes. 
+10:36:54.904 [Armour]: Basher disabled -- swapping to 'pvp'
+10:36:54.904 [Armour]: Basher disabled -- swapping to 'pvp'
+10:36:54.904 [Armour]: Already swapping. Please wait.
+10:36:54.904 (MNEM): [explore] off (left Mnemosyne).
+10:36:54.929 - ( def fangbarrier ) -
+10:36:54.930 A dozen mouths tear open across a manifested nightmare shifting form and unleash a maelstrom of shrieking voices that 
+10:36:54.931 Health lost: 2689 (psychic).
+10:36:54.931 Your blood seethes as deadly venom infects your system.
+10:36:54.931 The protective covering coating your skin sloughs off.
+10:36:54.931 You are confused as to the effects of the venom.
+10:36:54.931 10:36:54:931 [8351] [97] |(363657|63%)|[ [ ??????? shiv ANO epi pac frz ]] Target: Burns 0 
+10:36:54.931 (((((((((((((((((((( BALANCE: 8.024 ))))))))))))))))))))
+10:36:54.933 You easily vault onto the back of a phantom harp seal.
+10:36:54.933 (LEVI): Mounted (vaulted on) -- jumps use mountjump.
+10:36:54.933 (LEVI): Vaulted onto a phantom harp seal, but no id is known for it -- list your mounts in game once and it becomes your
+10:36:54.933 A phantom harp seal feels slick, cold, and only mostly solid beneath you, his head bobs once in response to your weight.
+10:36:54.933 10:36:54:933 [8351] [97] |(363657|63%)|[ [ ??????? shiv ANO epi pac frz ]] Target: Burns 0 
+10:36:54.936 You are:
+10:36:54.936 deaf.
+10:36:54.938 shivering.
+10:36:54.938 frozen stiff.
+10:36:54.938 losing the bond with the animal spirits.
+10:36:54.938 blind.
+10:36:54.938 extremely oily.
+10:36:54.938 feeling unnaturally tranquil.
+10:36:54.938 suffering from epilepsy.
+10:36:54.938 anorexic.
+10:36:54.938 Equilibrium used: 0.70s.
+10:36:54.987 You have no free trait slots.
+10:36:54.988 10:36:54:988 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.990 You have no free trait slots.
+10:36:54.990 10:36:54:990 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.991 You have no free trait slots.
+10:36:54.991 10:36:54:991 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.992 You have no free trait slots.
+10:36:54.992 10:36:54:992 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.993 You have no free trait slots.
+10:36:54.993 10:36:54:993 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.994 You have no free trait slots.
+10:36:54.994 10:36:54:994 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.994 You have no free trait slots.
+10:36:54.994 10:36:54:994 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.995 You have no free trait slots.
+10:36:54.995 10:36:54:995 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:54.995 --------------------------------------------------------------------------------
+10:36:54.995 You are holding:
+10:36:54.995 Misc:
+10:36:54.995    pryall514756        a paragon u-notch pry tool
+10:36:54.997    paragon500167       a resonate metalliferous paragon
+10:36:55.004    paragon424404       a nacreous deltahedral paragon
+10:36:55.008    paragon417591       an aeneaous paragon
+10:36:55.014 
+10:36:55.014 You are wearing:
+10:36:55.014 --------------------------------------------------------------------------------
+10:36:55.015 4 items were shown.
+10:36:55.015 
+10:36:55.015 10:36:55:015 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:55.017 Heavy canvas and durable jute are stitched together with thick thread in order to craft this protective piece of cloth 
+10:36:55.017 
+10:36:55.017 Emanating a faint, golden glow, the symbol of a shield surrounded by a chain marks the surface of this runic armour.
+10:36:55.017 It weighs about 80 pounds.
+10:36:55.018 It bears the distinctive mark of Leviticus.
+10:36:55.018 This armour has 3 embrasures.
+10:36:55.018 The following paragons have been inserted:
+10:36:55.018 1: an auspicious icosagon paragon (paragon361796)     critical level increase chance
+10:36:55.020 2: a serendipitous paragon (paragon343178)     willpower regenerating
+10:36:55.023 3: a crucious paragon (paragon514466)     critical level gambling
+10:36:55.032 This armour has 5 months of runic empowerment left.
+10:36:55.033 It will reset to you.
+10:36:55.033 A suit of cloth armour has the following venoms or magical effects on it:
+10:36:55.033 Empowered
+10:36:55.033 10:36:55:033 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:55.068 Now prioritising the anorexia affliction.
+10:36:55.069 10:36:55:069 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:55.158 You may eat another plant or mineral.
+10:36:55.159 10:36:55:159 [8351] [97] |(363657|63%)|[ [ shiv ANO SEL SLI epi pac frz (Locks: PRE-LOCK 2/3) ]] Target: Burns 0 
+10:36:55.162 Your glands cease their oily secretion.
+10:36:55.162 Food is no longer repulsive to you.
+10:36:55.162 You eat a cuprum flake.
+10:36:55.163 The unnatural calm that filled you lifts abruptly from you.
+10:36:55.163 [RIFT]: -1 Quicksilver. Remaining: 9496.
+10:36:55.163 You apply a quicksilver droplet to yourself.
+10:36:55.163 10:36:55:163 [8351] [97] |(363657|63%)|[ [ shiv SEL epi frz ]] Target: Burns 0 
+10:36:55.253 10:36:55:253 [13064] [97] |(363657|63%)|[ [ shiv SEL epi frz ]] Target: Burns 0 
+10:36:55.352 Your mind is able to focus once again.
+10:36:55.353 10:36:55:353 [13064] [97] |(363657|63%)|[ [ shiv SEL epi frz ]] Target: Burns 0 
+10:36:55.467 You focus your mind intently on curing your mental maladies.
+10:36:55.467 Your nerves suddenly calm down.
+10:36:55.468 10:36:55:468 [13064] [95] |(363657|63%)|[ [ shiv SEL frz ]] Target: Burns 0 
+10:36:55.468 (((((((((((((((((((( EQUILIBRIUM:0.648 ))))))))))))))))))))
+10:36:55.586 You are:
+10:36:55.586 deaf.
+10:36:55.586 shivering.
+10:36:55.587 frozen stiff.
+10:36:55.587 losing the bond with the animal spirits.
+10:36:55.587 blind.
+10:36:55.587 Equilibrium used: 0.70s.
+[...]
+10:37:31.519 You focus your mind intently on curing your mental maladies.
+10:37:31.519 Prudence rules your psyche once again.
+10:37:31.519 10:37:31:519 [1566] [81] |(363657|63%)|[ [ ?????????????? shiv frz ]] Target: Burns 0 
+10:37:31.813 10:37:31:815 [5904] [81] |(363657|63%)|[ [ ?????????????? shiv frz ]] Target: Burns 0 
+10:37:31.816 A dozen mouths tear open across a manifested nightmare shifting form and unleash a maelstrom of shrieking voices that 
+10:37:31.816 Health lost: 2718 (psychic).
+10:37:31.816 Your blood seethes as deadly venom infects your system.
+10:37:31.816 Your immunity shields you from darkshade.
+10:37:31.816 You are confused as to the effects of the venom.
+10:37:31.816 Your immunity shields you from stupidity.
+10:37:31.816 10:37:31:816 [3186] [78] |(363657|63%)|[ [ ??????????????? shiv dem ANO frz ]] Target: Burns 0 
+10:37:32.027 Food is no longer repulsive to you.
+10:37:32.027 You eat a stannum flake.
+10:37:32.027 Sanity returns to you and you are no longer demented.
+10:37:32.027 10:37:32:028 [3186] [78] |(363657|63%)|[ [ ??????????????? shiv frz ]] Target: Burns 0 
+10:37:32.891 Freeing two rusty hatchets from their loops, a vampire guard of Cor Triphyn comes at you with untamed savagery, blow 
+10:37:32.891 Your shield completely absorbs the damage.
+10:37:32.892 Your immunity shields you from sensitivity.
+10:37:32.892 10:37:32:893 [3186] [78] |(363657|63%)|[ [ ??????????????? shiv frz ]] Target: Burns 0 
+10:37:33.099 The roaring inferno engulfs you as you fight to find a way out.
+10:37:33.100 Health lost: 1351 (fire).
+10:37:33.100 10:37:33:100 [1835] [78] |(363657|63%)|[ [ ??????????????? shiv frz ]] Target: Burns 0 
+10:37:33.651 - ( def coldresist ) -
+10:37:33.651 - ( def electricresist ) -
+10:37:33.651 - ( def fireresist ) -
+10:37:33.651 - ( def temperance ) -
+10:37:33.651 - ( def kola ) -
+10:37:33.651 - ( def levitating ) -
+10:37:33.651 - ( def magicresist ) -
+10:37:33.651 - ( def nightsight ) -
+10:37:33.651 - ( def poisonresist ) -
+10:37:33.651 - ( def mindseye ) -
+10:37:33.651 - ( def deathsight ) -
+10:37:33.651 - ( def diamondskin ) -
+10:37:33.651 - ( def lifevision ) -
+10:37:33.651 - ( def selfishness ) -
+10:37:33.651 - ( def stoneskin ) -
+10:37:33.651 - ( def shroud ) -
+10:37:33.651 - ( def thirdeye ) -
+10:37:33.651 - ( def chargeshield ) -
+10:37:33.651 - ( def cloak ) -
+10:37:33.651 - ( def fangbarrier ) -
+10:37:33.651 - ( def insomnia ) -
+10:37:33.651 - ( def deafness ) -
+10:37:33.653 - ( def blindness ) -
+10:37:33.656 Cold radiance flares from deep within a manifested nightmare, illuminating countless malformed figures that surge 
+10:37:33.657 Health lost: 1835 (cold).
+10:37:33.658 You were afflicted with blindness, brokenleftarm, deafness, dizziness, frozen, nausea, selarnia, and shivering when you 
+10:37:33.658 You have been slain by a manifested nightmare.
+10:37:33.658 You have lost 1750 experience.
+10:37:33.658 [RIFT]: +1 Stannum. Total: 9028.
+10:37:33.658 [RIFT]: +1 Ferrum. Total: 8920.
+10:37:33.658 [RIFT]: +1 Argentum. Total: 9086.
+10:37:33.658 [RIFT]: +1 Arsenic. Total: 5918.
+10:37:33.659 The corpse of a vampire guard of Cor Triphyn falls out of your inventory.
+10:37:33.660 10:37:33:660 [0] [100] |(363657|63%)|[ [ ??????????????? ]] Target: Burns 0 
+10:37:33.661 You may eat another plant or mineral.
+10:37:33.661 10:37:33:661 [0] [100] |(363657|63%)|[ [ ??????????????? ]] Target: Burns 0 
+10:37:33.662 - ( def oxtattoo ) -
+10:37:33.662 - ( def megalithtattoo ) -
+10:37:33.662 - ( def moontattoo ) -
+10:37:33.662 - ( def mosstattoo ) -
+10:37:33.662 - ( def boartattoo ) -
+10:37:33.662 - ( def speed ) -
+10:37:33.662  --------------------------------------------------------------------------------------------- 
+10:37:33.662 |     BEWARE OF AEON - SPEED HAS BEEN STRIPPED | BEWARE OF AEON - SPEED HAS BEEN STRIPPED     |
+10:37:33.662  --------------------------------------------------------------------------------------------- 
+10:37:33.662 
+10:37:33.662 - ( def ironform ) -
+10:37:33.662 The Mnemosyne releases its hold, weaving 188 shimmering threads into your possession.
+10:37:33.662 You just received message #66 from Achaea.
+10:37:33.662 (MNEM): Splinterbark cleared -- curing tree on
+10:37:33.662 10:37:33:663 [0] [100] |(363657|63%)|[ [ ??????????????? ]] Target: Burns 0 
+10:37:33.664 Darkness consumes the world without, the foul stench of decay and grave dust filling your nostrils. Labyrinthine 
+10:37:33.664 10:37:33:665 [0] [100] |(363657|63%)|[ [ ??????????????? ]] Target: Burns 0 
+10:37:33.664 (LEVI): System has been paused.
+10:37:33.713 10:37:33:714 [0] [100] |(363657|63%)|[ [ ??????????????? ]] (paused)Target: Burns 0 
+10:37:33.713 (LEVI): System has been paused.
+10:37:33.758 10:37:33:758 [0] [100] |(363657|63%)|[ [ ??????????????? ]] (paused)Target: Burns 0 
+10:37:33.758 (LEVI): System has been paused.
+10:37:33.760 10:37:33:760 [0] [100] |(363657|63%)|[ [ ??????????????? ]] (paused)Target: Burns 0 
+10:37:33.761 Automatic usage of the tree tattoo activated.
+10:37:33.761 10:37:33:761 [0] [100] |(363657|63%)|[ [ ??????????????? ]] (paused)Target: Burns 0 
+10:37:33.761 (LEVI): System has been paused.
+10:37:33.762 10:37:33:762 [0] [100] |(363657|63%)|[ [ ??????????????? ]] (paused)Target: Burns 0 
+10:37:33.762 (LEVI): System has been paused.

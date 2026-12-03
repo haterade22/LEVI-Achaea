@@ -73,6 +73,7 @@ patterns:
 -- "You stumble as your left leg shrivels into a useless appendage." and "You watch, in horror, as
 -- your left arm shrivels up and becomes useless." (Mystor's logs, 2026-10-11: 86 of them).
 local limb = matches[2]
+if ataxiaWades then ataxiaWades.onLimb("broke", limb) end -- the wade log (mnemosyne/020)
 
 if selfLimbDamage and selfLimbDamage[limb] then
 	-- Reset the accumulator: the limb HAS broken, so damage-toward-break restarts.

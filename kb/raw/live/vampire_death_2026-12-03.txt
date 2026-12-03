@@ -1,0 +1,240 @@
+Source: the maintainer's own client (Leviticus, Magi, v4.7.564), 2026-12-03, Mnemosyne tower, ripple 41. Main window text with the clock time of each line, written by the death log of `mnemosyne/020_Wade_Log.lua`. Verbatim, cut to the named times. Two nascent vampires and, after the escape, two vampire guards; affixes Blazing, Dreambound, Venomous.
+
+10:21:11.108 (MNEM): [explore] room clear -> moving d.
+10:21:11.161 10:21:11:161 [21066] [100] |(544241)|[] Target: Burns 0 
+10:21:11.260 Sanguine peak of a monolithic spire. (indoors)
+10:21:11.260 The area is ablaze! There are 2 nascent vampires here.
+10:21:11.260 You see a single exit leading north.
+10:21:11.260 10:21:11:260 [21066] [100] |(544241)|[] 
+10:21:11.260 (LEVI): Now targeting: 544844
+10:21:11.260 (LEVI): [V3] States reset
+10:21:11.260 (LEVI): [V3] States resetTarget: Burns 0 
+10:21:11.317 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:11.319 You simply ignore the blow, dulled to the pain as you are.
+10:21:11.319 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:11.320 Health lost: 4225 (psychic).
+10:21:11.320 Your blood seethes as deadly venom infects your system.
+10:21:11.321 You are confused as to the effects of the venom.
+10:21:11.321 You are confused as to the effects of the venom.
+10:21:11.322 10:21:11:322 [16841] [100] |(544844)|[ [ ? PAR ]] Target: Burns 0 
+10:21:11.371 (MNEM): [explore] [swarm] HIT AND RUN -- one attack here took 4225 (bar 4000), 79% -- NOT stepping out: bound: a step 
+10:21:11.768 (MNEM): [explore] [swarm] 2 denizens but no valid pull route -- fighting in place.
+10:21:11.768 (MNEM): [explore] clearing this room (2 denizen(s)) -- basher on it.
+10:21:12.037 The roaring inferno engulfs you as you fight to find a way out.
+10:21:12.037 (MNEM): The ground is BURNING -- hover-healing is off until we leave.
+10:21:12.039 Health lost: 1360 (fire).
+10:21:12.039 10:21:12:040 [15481] [100] |(544844|100%)|[ [ ?? PAR stun burns(1) ]] Target: Burns 0 
+10:21:12.292 You are no longer stunned.
+10:21:12.292 10:21:12:293 [15481] [100] |(544844|100%)|[ [ ?? PAR burns(1) ]] Target: Burns 0 
+10:21:12.292 [RIFT]: -1 Magnesium. Remaining: 9459.
+10:21:12.528 You eat a magnesium chip.
+10:21:12.529 Your addiction can never be sated.
+10:21:12.529 Your muscles unlock; you are no longer paralysed.
+10:21:12.530 10:21:12:530 [20358] [100] |(544844|100%)|[ [ ?? add ]] Target: Burns 0 
+10:21:12.556 Both of your legs must be free and unhindered to do that.
+10:21:12.557 You are:
+10:21:12.557 blind.
+10:21:12.557 deaf.
+10:21:12.557 afflicted by a crippled left leg.
+10:21:12.557 suffering from addiction.
+10:21:12.558 Equilibrium used: 0.52s.
+10:21:12.558 10:21:12:558 [20358] [100] |(544844|100%)|[ [ add ll1 ]] Target: Burns 0 
+10:21:12.582 (LEVI): [reflect] no stand: 2 denizens here: one reflection per cast cannot outpace 2 attackers (bash reflect max 1).
+10:21:12.583 (MNEM): [explore] [swarm] DYING FAST -- 68% and ~3.8s to live at this rate, but bound -- leaving the moment we are free.
+10:21:12.584 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:12.585 Health lost: 3838 (psychic).
+10:21:12.587 Your blood seethes as deadly venom infects your system.
+10:21:12.587 You are confused as to the effects of the venom.
+10:21:12.588 You are confused as to the effects of the venom.
+10:21:12.588 Doubling over with frame-wracking spasms, the light of reason abruptly vanishes from a nascent vampire's eyes. A moment 
+10:21:12.589 Health lost: 758 (physical blunt).
+10:21:12.590 Your blood seethes as deadly venom infects your system.
+10:21:12.590 Your immunity shields you from clumsiness.
+10:21:12.590 You are confused as to the effects of the venom.
+10:21:12.591 You are confused as to the effects of the venom.
+10:21:12.592 Your immunity shields you from haemophilia.
+10:21:12.615 Health lost: 1247 (unblockable).
+10:21:12.617 Your blood seethes as deadly venom infects your system.
+10:21:12.618 Your immunity shields you from that which would bring you harm.
+10:21:12.619 You are confused as to the effects of the venom.
+10:21:12.620 10:21:12:620 [14515] [100] |(544844|100%)|[ [ ???? PAR add ll1 ]] Target: Burns 0 
+10:21:12.823 (MNEM): [explore] [swarm] HIT AND RUN -- one attack here took 5843 (bar 4000), 68% -- NOT stepping out: bound: a step 
+10:21:13.047 (MNEM): [explore] [swarm] DYING FAST -- 68% and ~3.8s to live at this rate, but bound -- leaving the moment we are free.
+10:21:13.047 (((((((((((((((((((( EQUILIBRIUM:0.511 ))))))))))))))))))))
+10:21:13.557 You are no longer stunned.
+10:21:13.557 10:21:13:558 [14515] [100] |(544844|100%)|[ [ ????? PAR add ll1 ]] Target: Burns 0 
+10:21:13.557 [RIFT]: -1 Potash. Remaining: 8805.
+10:21:13.636 You eat a potash crystal.
+10:21:13.636 Your addiction can never be sated.
+10:21:13.636 You feel your health and mana replenished.
+10:21:13.636 10:21:13:637 [16200] [100] |(544844|100%)|[ [ ????? PAR add ]] Target: Burns 0 
+10:21:13.803 (MNEM): [explore] [swarm] HIT AND RUN -- one attack here took 5843 (bar 4000), 76% -- NOT stepping out: bound: a step 
+10:21:13.916 (MNEM): [explore] [swarm] DYING FAST -- 76% and ~4.3s to live at this rate, but bound -- leaving the moment we are free.
+10:21:13.917 You may eat another plant or mineral.
+10:21:13.918 10:21:13:918 [16200] [100] |(544844|100%)|[ [ ????? PAR add ]] Target: Burns 0 
+10:21:14.094 (MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (DYING FAST (76%) -- retreating to recover).
+10:21:14.094 (MNEM): [explore] [swarm] DYING FAST (76%) -- retreating to recover [NO VALIDATED ROUTE -- dying fast, taking the best 
+10:21:14.094 (MNEM): [explore] [swarm] DYING FAST -- 76% and ~4.3s to live at this rate; leaving.
+10:21:14.094 [RIFT]: -1 Magnesium. Remaining: 9458.
+10:21:14.096 You eat a magnesium chip.
+10:21:14.096 Your addiction can never be sated.
+10:21:14.097 Your muscles unlock; you are no longer paralysed.
+10:21:14.097 You are:
+10:21:14.097 blind.
+10:21:14.097 deaf.
+10:21:14.097 suffering from addiction.
+10:21:14.097 afflicted by a crippled left arm.
+10:21:14.098 violently ill.
+10:21:14.098 bleeding for 31 health.
+10:21:14.098 Equilibrium used: 0.52s.
+10:21:14.098 10:21:14:098 [16200] [100] |(544844|100%)|[ [ add la1 nau ]] Target: Burns 0 
+10:21:14.102 Shadow and blood entwine about the hand of a nascent vampire, giving shape to a fearsome ethereal scythe moments before 
+10:21:14.103 Health lost: 1979 (psychic).
+10:21:14.104 Your blood seethes as deadly venom infects your system.
+10:21:14.104 Your immunity shields you from clumsiness.
+10:21:14.104 You are confused as to the effects of the venom.
+10:21:14.105 You are confused as to the effects of the venom.
+10:21:14.106 Your immunity shields you from stupidity.
+10:21:14.106 Shadow and blood entwine about the hand of a nascent vampire, giving shape to a fearsome ethereal scythe moments before 
+10:21:14.107 Health lost: 2285 (psychic).
+10:21:14.107 Your blood seethes as deadly venom infects your system.
+10:21:14.107 Your immunity shields you from sensitivity.
+10:21:14.107 You are confused as to the effects of the venom.
+10:21:14.108 Your immunity shields you from that which would bring you harm.
+10:21:14.109 You are confused as to the effects of the venom.
+10:21:14.110 Your immunity shields you from stupidity.
+10:21:14.110 10:21:14:110 [11936] [100] |(544844|100%)|[ [ ???? add IMP la1 nau ]] Target: Burns 0 
+10:21:14.214 (MNEM): [explore] [swarm] escape move refused: must regain equilibrium -- re-sending the moment we can move.
+10:21:14.321 10:21:14:321 [11936] [100] |(544844|100%)|[ [ ???? add IMP la1 nau ]] Target: Burns 0 
+10:21:14.329 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+10:21:14.329 (((((((((((((((((((( EQUILIBRIUM:0.375 ))))))))))))))))))))
+10:21:14.474 You pull back the reins on your mount and jump off to the north.
+10:21:14.475 Dark ascent. (indoors)
+10:21:14.475 The area is ablaze! There are 2 vampire guards of Cor Triphyn here.
+10:21:14.475 You see exits leading south and west.
+10:21:14.475 Balance used: 1.0s.
+10:21:14.643 A vampire guard of Cor Triphyn rushes you with a weathered and dirty dagger in hand, biting and tearing at your face 
+10:21:14.643 Health lost: 688 (physical cutting).
+10:21:14.645 Your blood seethes as deadly venom infects your system.
+10:21:14.645 You are confused as to the effects of the venom.
+10:21:14.646 Your immunity shields you from clumsiness.
+10:21:14.646 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+10:21:14.647 Health lost: 699 (physical cutting).
+10:21:14.647 Your blood seethes as deadly venom infects your system.
+10:21:14.647 Your immunity shields you from stupidity.
+10:21:14.647 You are confused as to the effects of the venom.
+10:21:14.648 You are confused as to the effects of the venom.
+10:21:14.648 Health lost: 1234 (unblockable).
+10:21:14.649 Your blood seethes as deadly venom infects your system.
+10:21:14.649 You are confused as to the effects of the venom.
+10:21:14.649 10:21:14:650 [9315] [100] |(545021|100%)|[ [ ???? add IMP la1 nau ]] Target: Burns 0 
+10:21:14.981 (MNEM): [explore] [swarm] no DIAGNOSE yet: DYING FAST 0.3s ago: the escape goes first.
+10:21:14.981 (MNEM): [explore] [swarm] escaped -- healing here to 85% and cured before moving on (44% now).
+10:21:15.030 You are no longer stunned.
+10:21:15.032 10:21:15:032 [9315] [100] |(545021|100%)|[ [ ???? add IMP la1 nau ]] Target: Burns 0 
+10:21:15.032 (((((((((((((((((((( BALANCE: 0.873 ))))))))))))))))))))
+10:21:15.347 You are:
+10:21:15.347 blind.
+10:21:15.347 suffering from addiction.
+10:21:15.347 violently ill.
+10:21:15.347 impatient.
+10:21:15.347 deaf.
+10:21:15.347 suffering from voyria.
+10:21:15.348 bleeding for 91 health.
+10:21:15.348 Equilibrium used: 0.52s.
+10:21:15.348 10:21:15:348 [9315] [100] |(545021|100%)|[ [ VOY IMP add nau ]] Target: Burns 0 
+10:21:15.440 Grinning maliciously as his reddening eyes fall on you, a nascent vampire drags himself from the south.
+10:21:15.441 Grinning maliciously as his reddening eyes fall on you, a nascent vampire drags himself from the south.
+10:21:15.441 10:21:15:441 [9315] [100] |(545021|100%)|[ [ VOY IMP add nau ]] Target: Burns 0 
+10:21:15.582 You may eat another plant or mineral.
+10:21:15.583 10:21:15:583 [11070] [100] |(545021|100%)|[ [ IMP add nau ]] Target: Burns 0 
+10:21:15.602 (MNEM): [explore] [swarm] company arrived mid-recovery (52%) -- no second retreat; killing it here.
+10:21:15.602 (MNEM): [explore] clearing this room (4 denizen(s)) -- basher on it.
+10:21:15.678 Shadow and blood entwine about the hand of a nascent vampire, giving shape to a fearsome ethereal scythe moments before 
+10:21:15.679 Health lost: 2274 (psychic).
+10:21:15.679 Your blood seethes as deadly venom infects your system.
+10:21:15.679 You are confused as to the effects of the venom.
+10:21:15.679 Your immunity shields you from stupidity.
+10:21:15.679 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:15.679 Health lost: 3493 (psychic).
+10:21:15.679 Your blood seethes as deadly venom infects your system.
+10:21:15.680 You are confused as to the effects of the venom.
+10:21:15.680 10:21:15:680 [21066] [100] |(545021|100%)|[ [ IMP PAR add nau ]] Target: Burns 0 
+10:21:15.817 You have added the RECKLESSNESS affliction to your predicted afflictions list.
+10:21:15.818 10:21:15:818 [21066] [100] |(545021|100%)|[ [ stun IMP PAR add nau ]] Target: Burns 0 
+10:21:15.822 Now prioritising the recklessness affliction.
+10:21:15.823 10:21:15:823 [21066] [100] |(545021|100%)|[ [ stun IMP PAR add nau ]] Target: Burns 0 
+10:21:15.826 You have already predicted that you have that affliction.
+10:21:15.827 10:21:15:827 [21066] [100] |(545021|100%)|[ [ stun IMP PAR add nau ]] Target: Burns 0 
+10:21:15.827 (((((((((((((((((((( EQUILIBRIUM:0.49 ))))))))))))))))))))
+10:21:16.080 (MNEM): [explore] [swarm] the swarm followed the retreat (4 denizens here) -- another retreat will not shake them; 
+10:21:16.160 (MNEM): [explore] [swarm] DYING FAST -- 100% and ~4.2s to live at this rate, bound -- and free we still stay: the swarm 
+10:21:16.161 [[ BLEED 91 ]]
+10:21:16.240 A vampire guard of Cor Triphyn rushes you with a weathered and dirty dagger in hand, biting and tearing at your face 
+10:21:16.241 Your blood seethes as deadly venom infects your system.
+10:21:16.241 You are confused as to the effects of the venom.
+10:21:16.241 Your insomnia has cleared up.
+10:21:16.242 Your immunity shields you from that which would bring you harm.
+10:21:16.242 You are confused as to the effects of the venom.
+10:21:16.242 Your immunity shields you from clumsiness.
+10:21:16.242 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+10:21:16.242 Your blood seethes as deadly venom infects your system.
+10:21:16.242 You are confused as to the effects of the venom.
+10:21:16.242 Your blood seethes as deadly venom infects your system.
+10:21:16.243 You are confused as to the effects of the venom.
+10:21:16.243 You are confused as to the effects of the venom.
+10:21:16.243 10:21:16:243 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.288 You have already predicted that you have that affliction.
+10:21:16.289 10:21:16:289 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.379 You have already predicted that you have that affliction.
+10:21:16.380 10:21:16:380 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.384 You have already predicted that you have that affliction.
+10:21:16.385 10:21:16:385 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.388 You have already predicted that you have that affliction.
+10:21:16.388 10:21:16:388 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.391 You have already predicted that you have that affliction.
+10:21:16.391 10:21:16:391 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.512 You are dismayed as the corpse of an Ideryc demon turns to dust in your hands.
+10:21:16.513 10:21:16:513 [21066] [100] |(545021|100%)|[ [ bld(186) stun IMP PAR add nau ]] Target: Burns 0 
+10:21:16.613 You are no longer stunned.
+10:21:16.613 10:21:16:614 [21066] [100] |(545021|100%)|[ [ bld(186) IMP PAR add nau ]] Target: Burns 0 
+10:21:16.669 (MNEM): [explore] [swarm] HIT AND RUN -- one attack here took 5767 (bar 4000), 100% -- NOT stepping out: bound: a step 
+10:21:16.669 (MNEM): [explore] [swarm] 4 denizens, and this swarm follows -- no pull, fighting in place.
+10:21:16.822 (MNEM): [explore] [swarm] LOW HP -- 11%, bound -- and free we still stay: the swarm follows every retreat -- fighting 
+10:21:16.825 [RIFT]: -1 Argentum. Remaining: 9118.
+10:21:16.825 You eat an argentum flake.
+10:21:16.827 Your addiction can never be sated.
+10:21:16.827 Prudence rules your psyche once again.
+10:21:16.830 You clot your wounds 10 times.
+10:21:16.831 10:21:16:831 [2341] [95] |(545021|100%)|[ [ IMP PAR add nau ]] Target: Burns 0 
+10:21:17.004 10:21:17:004 [6851] [95] |(545021|100%)|[ [ IMP PAR add nau ]] Target: Burns 0 
+10:21:17.095 The roaring inferno engulfs you as you fight to find a way out.
+10:21:17.096 Health lost: 1360 (fire).
+10:21:17.097 10:21:17:097 [5491] [95] |(545021|100%)|[ [ burns(1) IMP PAR add nau ]] Target: Burns 0 
+10:21:17.322 (MNEM): [explore] [swarm] DYING FAST -- 100% and ~3.0s to live at this rate -- NOT leaving: the swarm follows every 
+10:21:17.323 (LEVI): DANGER: cannot leave this room -- the swarm follows every retreat -- fighting here; no kite: the swarm follows 
+10:21:17.323 (LEVI): DANGER: Extreme incoming damage in no-flee area! Shielding.
+10:21:17.324 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:17.324 Health lost: 3818 (psychic).
+10:21:17.325 Your blood seethes as deadly venom infects your system.
+10:21:17.325 You are confused as to the effects of the venom.
+10:21:17.326 You are confused as to the effects of the venom.
+10:21:17.326 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+10:21:17.326 Health lost: 1673 (psychic).
+10:21:17.326 You were afflicted with addiction, anorexia, blindness, brokenleftleg, burning, deafness, disloyalty, dizziness, 
+10:21:17.326 You have been slain by a nascent vampire.
+10:21:17.326 (mapper): Speedwalking paused.
+10:21:17.326 (LEVI): Bashing finished. Started at (133 (38.57%) / 2560326g) and bashed for 30.47 minutes. 
+10:21:17.326 [Armour]: Basher disabled -- swapping to 'pvp'
+10:21:17.326 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+10:21:17.326 [Armour]: Basher disabled -- swapping to 'pvp'
+10:21:17.326 [Armour]: Already swapping. Please wait.
+10:21:17.326 (LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+10:21:17.326 (MNEM): [explore] slain by a nascent vampire -- stopping the sweep.
+10:21:17.326 (LEVI): Bashing finished. Started at (133 (38.57%) / 2560326g) and bashed for 0.00 minutes. 
+10:21:17.326 [Armour]: Basher disabled -- swapping to 'pvp'
+10:21:17.326 [Armour]: Already swapping. Please wait.
+10:21:17.326 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+10:21:17.326 [Armour]: Basher disabled -- swapping to 'pvp'
+10:21:17.326 [Armour]: Already swapping. Please wait.
+10:21:17.326 (MNEM): [explore] off (slain).

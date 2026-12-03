@@ -50,6 +50,7 @@ resetFormat()
 -- which 757 records from "You will now attempt to parry attacks to your <limb>.".
 local limb = matches[2] and matches[2]:lower()
 	or (ataxia and ataxia.parrying and ataxia.parrying.limb)
+if ataxiaWades and limb then ataxiaWades.onLimb("parry", limb) end -- the wade log (mnemosyne/020)
 if ataxia_parrySuccess and limb then
 	ataxia_parrySuccess(limb)
 end

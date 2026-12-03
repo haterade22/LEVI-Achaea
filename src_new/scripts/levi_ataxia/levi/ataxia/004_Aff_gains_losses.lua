@@ -37,6 +37,16 @@ function confirmedUnknownAff()
 			-- `add`, never `addclear` (v4.7.448, from a death): addclear EMPTIES the free queue,
 			-- and the swarm's escape waits there (`queue addclear free lvmove`, v4.7.515). A second
 			-- hidden affliction 0.4s after a low-HP escape deleted the leap, and the next web held us.
+			-- NOTHING SPENDS THE EQUILIBRIUM WHILE AN ESCAPE WAITS (mnemosyne/009 ataxia_escapeOwnsEq): the
+			-- rule of 2026-11-30 missed this sender. The vampire death (kb/raw/live/vampire_death_2026-12-03.txt, 10:21:14): DYING FAST,
+			-- this DIAGNOSE landed at .098 (0.52 s OURS), and the game refused the escape at .214 ("must regain
+			-- equilibrium"). The count stays, so the round's own DIAGNOSE (basher/001) asks when we are out.
+			local ok, owns, why
+			if ataxia_escapeOwnsEq then ok, owns, why = pcall(ataxia_escapeOwnsEq) end
+			if ok and owns then
+				if ataxia_decision then ataxia_decision("diagnose", "hold", "the escape owns the equilibrium: " .. tostring(why)) end
+				return
+			end
 			send("queue add free diagnose", false)
 			sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
 		end

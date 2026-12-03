@@ -1,0 +1,527 @@
+"""Build the local wade database from what the client recorded.
+
+Sources, all in the Mudlet profile (read, copied to the data folder, never changed):
+
+    wades/*.jsonl            the wade log (mnemosyne/020_Wade_Log.lua), one file per client session
+    mnemosyne_history.lua    the older run history (mnemosyne/007_History.lua): boons offered and
+                             claimed per ripple. No class, no death, no time
+    Database_expdb.db        area visits with class, stats, kills, gold and time. The tower has no area name
+
+Result: <repo>/../.wades/wades.db (beside the worktrees and outside git, like .classleads). It is
+REBUILT from the sources on every run, so a better rule here corrects old wades too. The sources are
+copied to .wades/ first: a copy there is replaced only by a source that holds at least as much.
+
+    python tools/wade_db.py                    # copy the sources, rebuild, print the counts
+    python tools/wade_db.py sql "select ..."   # ask the database
+    python tools/wade_db.py --profile DIR --out DIR [--offline]
+
+ONE CLIMB CAN BE SEVERAL PIECES. A pause, a restart of the client and a missed start line each begin a
+new piece. The ripple number is the game's own, and a fresh wade starts at ripple 1. So a piece that starts
+above ripple 1, at or past the last ripple of the open climb, continues it (`continues`).
+
+THE CLASS OF AN OLD WADE is inferred: some boons are offered to one class only. The tracker's public list
+(/boons/export, the server the client already reports to) says which classes saw each boon. No token and
+nothing of ours is sent. `wades.class_src` says `log` (recorded) or `boons` (inferred).
+"""
+import argparse
+import collections
+import glob
+import json
+import os
+import re
+import shutil
+import sqlite3
+import sys
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(os.path.dirname(ROOT), ".wades")
+PROFILES = os.path.join(os.path.expanduser("~"), ".config", "mudlet", "profiles")
+EXPORT_URL = "http://104.128.56.238:8000/boons/export"
+BACKSLASH = chr(92)
+
+SCHEMA = """
+create table wades(id integer primary key, source text, class text, class_src text, race text, started real,
+  ended real, first_ripple int, last_ripple int, end_reason text, threads int, deaths int, pieces int,
+  level real, maxhp int, str int, dex int, con int, int_ int, gold int, xp real, coin text, version text, runs text,
+  last_end text);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
+create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
+  boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
+  auto int, primary key(wade, ripple));
+-- offers.ripple: the ripple that was beaten before the screen (1 also for the screen at the start of a wade).
+-- boons.ripple: the first ripple faced with the boon.
+create table offers(wade int, ripple int, screen int, boon text, taken int);
+create table boons(wade int, ripple int, boon text, how text);
+create table affixes(wade int, ripple int, affix text);
+create table kills(wade int, ripple int, mob text, n int);
+create table hits(wade int, ripple int, mob text, kind text, n int, total int, biggest int);
+create table tactics(wade int, ripple int, what text, refused int, n int);
+create table deaths(wade int, ripple int, t real, killer text, boss text, lives int, sec real, auto int, room text,
+  denizens text, afflictions text, detail text);
+-- what: parry (we parried it), aim (a hit with limb damage), broke, through (aim or broke on the limb that we parried)
+create table limbs(wade int, ripple int, what text, limb text, n int);
+create table library(boon text primary key, rarity text, category text, description text);
+create table visits(t real, class text, str int, dex int, con int, int_ int, kills int, sec real, xp real, gold int);
+create table meta(key text primary key, value text);
+"""
+
+
+# --------------------------------------------------------------------------- the client's table.save file
+def load_table(path):
+    """Parse a Mudlet table.save file: `return {{...},{...}}`, where a value {N} is the Nth table."""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        s = f.read()
+    ref, num = re.compile(r"\{(\d+)\}"), re.compile(r"-?[\d.]+(?:[eE][+-]?\d+)?")
+    word, gap = re.compile(r"true|false|nil"), re.compile(r"[\s,]*")
+
+    def value(p):
+        if s[p] == "{":
+            m = ref.match(s, p)
+            return ("ref", int(m.group(1))), m.end()
+        if s[p] == '"':
+            q, buf = p + 1, []
+            while s[q] != '"':
+                if s[q] == BACKSLASH:
+                    q += 1
+                buf.append(s[q])
+                q += 1
+            return "".join(buf), q + 1
+        m = num.match(s, p)
+        if m:
+            text = m.group(0)
+            return (int(text) if re.fullmatch(r"-?\d+", text) else float(text)), m.end()
+        m = word.match(s, p)
+        return {"true": True, "false": False, "nil": None}[m.group(0)], m.end()
+
+    tables, p = [], s.index("{") + 1
+    while True:
+        p = gap.match(s, p).end()
+        if s[p] == "}":
+            break
+        p, t = p + 1, {}
+        while True:
+            p = gap.match(s, p).end()
+            if s[p] == "}":
+                p += 1
+                break
+            key, p = value(p + 1)
+            p = gap.match(s, s.index("=", p) + 1).end()
+            t[key], p = value(p)
+        tables.append(t)
+    for t in tables:
+        for k, v in t.items():
+            if isinstance(v, tuple):
+                t[k] = tables[v[1] - 1]
+    return tables[0]
+
+
+def as_list(t):
+    return [t[k] for k in sorted(k for k in (t or {}) if isinstance(k, int))]
+
+
+def base_boon(name):
+    return re.sub(r"^\(ECHO\)\s*", "", str(name or "")).strip()
+
+
+# --------------------------------------------------------------------------- copy the sources
+def copy_sources(profile, out):
+    os.makedirs(os.path.join(out, "journal"), exist_ok=True)
+    pairs = [(p, os.path.join(out, "journal", os.path.basename(p)))
+             for p in glob.glob(os.path.join(profile, "wades", "*.jsonl"))]
+    pairs += [(os.path.join(profile, n), os.path.join(out, n)) for n in ("mnemosyne_history.lua", "Database_expdb.db")]
+    for src, dst in pairs:
+        if not os.path.exists(src):
+            continue
+        old, new = (os.path.getsize(dst) if os.path.exists(dst) else 0), os.path.getsize(src)
+        if new >= old * 0.9 and (new != old or os.path.getmtime(src) > os.path.getmtime(dst)):
+            shutil.copy2(src, dst)
+
+
+def boon_export(out, offline):
+    path = os.path.join(out, "boons_export.json")
+    if not os.path.exists(path) and not offline:
+        try:
+            with urllib.request.urlopen(EXPORT_URL, timeout=20) as r:
+                data = r.read()
+            json.loads(data)
+            with open(path, "wb") as f:
+                f.write(data)
+        except (OSError, ValueError) as e:
+            print("the tracker's boon list is not available (%s): old wades get no class" % e)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {b["name"].lower(): b for b in json.load(f)}
+
+
+# --------------------------------------------------------------------------- pieces -> climbs
+def continues(last, first, paused=False):
+    """Does a piece that starts at ripple `first` continue the open climb, which reached `last`?"""
+    if first is None or last is None:
+        return False
+    return first >= last and (first > 1 or paused)
+
+
+def new_wade(source):
+    return {"source": source, "class": None, "class_src": None, "race": None, "started": None, "ended": None,
+            "first": None, "last": None, "seen": 0, "beat_t": 0, "reason": None, "threads": None, "pieces": 1, "who": {}, "who0": {},
+            "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
+            "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
+            "deaths": [], "held": None, "screen": 0, "closed": False}
+
+
+def touch(w, n):
+    w["first"] = n if w["first"] is None else min(w["first"], n)
+    w["last"] = n if w["last"] is None else max(w["last"], n)
+
+
+def infer(names, export, field):
+    """The class (or race) that the one-class boons point to, or None when they do not agree."""
+    score = collections.Counter()
+    for n in names:
+        seen = (export.get(n.lower()) or {}).get(field) or []
+        if 1 <= len(seen) <= 2:
+            for c in seen:
+                score[c] += 1 / len(seen)
+    top = score.most_common(2)
+    if not top or top[0][0] is None or (len(top) > 1 and top[0][1] < 1.5 * top[1][1]):
+        return None
+    return str(top[0][0]).replace("_", " ").title()
+
+
+def history_wades(hist, export, cut=None):
+    """The climbs in mnemosyne_history.lua. `cut` = (run, ripple): the wade log has everything from there on."""
+    runs = collections.defaultdict(lambda: {"claims": [], "offers": []})
+    for kind in ("claims", "offers"):
+        for r in as_list(hist.get(kind)):
+            run, ripple = r.get("run") or 0, r.get("ripple") or 0
+            if cut and (run > cut[0] or (run == cut[0] and (ripple == 0 or ripple >= cut[1]))):
+                continue
+            runs[run][kind].append(r)
+    out, cur = [], None
+    for run in sorted(runs):
+        d = runs[run]
+        seen = [r["ripple"] for k in d for r in d[k] if r.get("ripple")]
+        if not seen:
+            continue
+        if cur and continues(cur["last"], min(seen)):
+            cur["pieces"] += 1
+        else:
+            cur = new_wade("history")
+            out.append(cur)
+        cur["runs"].append(run)
+        offers = collections.Counter((o.get("ripple") or min(seen), base_boon(o.get("name"))) for o in d["offers"])
+        claims = [(c.get("ripple") or min(seen), base_boon(c.get("name")), bool(c.get("fromList"))) for c in d["claims"]]
+        # The screen after ripple n has the stamp n. Its claim has n in old runs and n + 1 in newer ones (the number had
+        # moved on by then). A name can be on both screens, so the run as a whole says which of the two it is.
+        late = sum(offers[(n - 1, b)] > 0 for n, b, _ in claims) > sum(offers[(n, b)] > 0 for n, b, _ in claims)
+        taken, starts = collections.Counter(), 0
+        for n, name, listed in claims:
+            at = None if listed else next((x for x in ((n - 1, n) if late else (n, n - 1)) if offers[(x, name)] > taken[(x, name)]), None)
+            if at is not None:
+                taken[(at, name)] += 1
+            if at is None or late:
+                faced = n                           # also after a reroll: that screen has the moved number itself
+            elif at == 1 and not starts:
+                faced, starts = 1, 1                # ripple 1 has two screens: the one at the start, and its own
+            else:
+                faced = at + 1
+            cur["boons"].append((faced, name, "list" if listed else "claim"))
+            touch(cur, faced)
+        for (n, name), k in offers.items():
+            touch(cur, n)
+            cur["offers"] += [(n, 0, name, int(i < taken[(n, name)])) for i in range(k)]
+    for w in out:
+        names = {x[2] for x in w["offers"]} | {x[1] for x in w["boons"]}
+        w["class"] = infer(names, export, "classes_seen")
+        w["race"] = infer(names, export, "races_seen")
+        w["class_src"] = "boons" if w["class"] else None
+        for n in range(w["first"], w["last"] + 1):
+            w["ripples"][n] = {"done": int(n < w["last"])}
+    return out
+
+
+def read_journal(folder):
+    rows, bad = [], 0
+    for path in sorted(glob.glob(os.path.join(folder, "*.jsonl"))):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                    if isinstance(r, dict) and r.get("e"):
+                        rows.append(r)
+                except ValueError:
+                    bad += 1          # a row cut by a crash
+    rows.sort(key=lambda r: r.get("t") or 0)
+    return rows, bad
+
+
+def apply_row(w, r):
+    e, n = r["e"], r.get("n") or w["seen"]
+    w["seen"] = max(w["seen"], n)
+    if r.get("n") and (e in ("rip", "death") or (e == "status" and r.get("go"))):
+        touch(w, n)                   # only these rows are from a ripple that we stood in: the number moves on before GO!
+    who = r.get("who") if isinstance(r.get("who"), dict) else {}
+    if who:
+        w["who0"] = w["who0"] or who
+        w["who"] = who
+        if who.get("class"):
+            w["class"], w["class_src"] = who["class"], "log"
+        w["race"] = who.get("race") or w["race"]
+    w["started"], w["ended"] = w["started"] or r.get("t"), r.get("t")
+    rip = w["ripples"].setdefault(n, {}) if n else {}
+    if e == "status":
+        for key in ("lives", "dlevel", "dspeed", "boss"):
+            if r.get(key) is not None:
+                rip[key] = r[key]
+        rip["auto"] = int(bool(r.get("auto")))
+        if r.get("run") and r["run"] not in w["runs"]:
+            w["runs"].append(r["run"])
+        for a in r.get("affixes") or []:
+            w["affixes"].add((n, a))
+    elif e == "offer":
+        names = [base_boon(b) for b in r.get("b") or []]
+        last = [o for o in w["offers"] if o[1] == w["screen"]]
+        if [o[2] for o in last] == names and not any(o[3] for o in last):
+            return                    # the same screen printed again
+        w["screen"] += 1
+        w["offers"] += [(max(1, r.get("at", n - 1)), w["screen"], b, 0) for b in names]
+    elif e == "claim" and r.get("ok") and r.get("b") not in (None, "?"):
+        name = base_boon(r["b"])
+        for i in range(len(w["offers"]) - 1, -1, -1):
+            o = w["offers"][i]
+            if o[1] != w["screen"]:
+                break
+            if o[2] == name and not o[3] and not r.get("how"):
+                w["offers"][i] = o[:3] + (1,)
+                break
+        w["boons"].append((r.get("at", n - 1) + 1, name, "combo" if r.get("how") else "claim"))
+    elif e == "held":
+        w["held"] = (n, [(base_boon(b[0]), int(b[1] or 1)) for b in r.get("b") or []])
+        have = collections.Counter(b[1] for b in w["boons"])
+        for name, echoes in w["held"][1]:
+            for _ in range(echoes - have[name]):
+                w["boons"].append((n, name, "list"))
+    elif e == "stat":
+        w["stat"] = {k: r.get(k) for k in ("str", "dex", "con", "int")}
+    elif e == "rip":
+        rip["started"] = rip.get("started") or (r["t"] - (r.get("sec") or 0))
+        for key, src in (("sec", "sec"), ("kills", "nk"), ("din", "din"), ("dout", "dout"), ("combat", "cbt"),
+                         ("waves", "waves"), ("deaths", "deaths")):
+            rip[key] = (rip.get(key) or 0) + (r.get(src) or 0)
+        if r.get("minhp") is not None:
+            rip["minhp"] = min(r["minhp"], rip.get("minhp", 100))
+        rip["done"] = int(bool(r.get("done")))
+        w["beat_t"] = r["t"] if r.get("done") else w["beat_t"]
+        for what, per in (r.get("limb") or {}).items():
+            for limb, k in per.items():
+                w["limbs"][(n, what, limb)] += k
+        rip["partial"] = int(bool(r.get("partial") or rip.get("partial")))
+        rip["boss"] = r.get("boss") or rip.get("boss")
+        if r.get("spawn"):
+            rip["spawn"] = " / ".join(([rip["spawn"]] if rip.get("spawn") else []) + r["spawn"])
+        for mob, k in (r.get("kills") or {}).items():
+            w["kills"][(n, mob)] += k
+        for mob, kind, k, total, big in r.get("hit") or []:
+            h = w["hits"].setdefault((n, mob, kind), [0, 0, 0])
+            h[0], h[1], h[2] = h[0] + k, h[1] + total, max(h[2], big)
+        for what, k in (r.get("tac") or {}).items():
+            w["tactics"][(n, what, 0)] += k
+        for what, k in (r.get("refused") or {}).items():
+            w["tactics"][(n, what, 1)] += k
+    elif e == "death":
+        w["deaths"].append(dict(r, n=n))
+    elif e == "end":
+        w["threads"], w["closed"] = r.get("threads"), True
+        died = w["deaths"][-1]["t"] if w["deaths"] else 0
+        w["reason"] = "died" if r["t"] - died < 120 and w["beat_t"] <= died else "left"    # beaten since: that cost a life only
+
+
+def journal_wades(rows):
+    """The climbs in the wade log. Rows between a start line and the first ripple number wait for it."""
+    out, cur, start, wait, version = [], None, None, [], None
+    for r in rows:
+        e = r["e"]
+        if e == "open":
+            version = r.get("ver")
+            continue
+        if e == "start":
+            start, wait = r, [r]
+            continue
+        n = r.get("n")
+        if e == "death" and cur and cur["closed"] and not start and r["t"] - cur["ended"] < 10:
+            cur["reason"] = "died"    # the client holds a death for the Wrath and Righteousness save: the end line can be first
+            cur["deaths"].append(r)
+            continue
+        if not n and (start or not cur or cur["closed"]):
+            if start:
+                wait.append(r)
+            continue
+        fresh = start is not None
+        if n and (not cur or cur["closed"] or (fresh and not continues(cur["seen"], n, start.get("paused")))
+                  or (not fresh and e == "status" and n < cur["seen"])):   # any other row can only be late
+            if cur and not cur["closed"]:
+                cur["closed"], cur["reason"] = True, "not seen"
+            cur = new_wade("log")
+            cur["coin"] = start.get("coin") if start else None
+            out.append(cur)
+        elif fresh:
+            cur["pieces"] += 1
+        if fresh:
+            for x in wait:
+                apply_row(cur, dict({"at": n - 1}, **x, n=n))    # that screen came before ripple n
+            start, wait = None, []
+        cur["version"] = version or cur["version"]
+        apply_row(cur, r)
+    if cur and not cur["closed"]:
+        cur["reason"] = "open"
+    out = [w for w in out if w["first"]]              # the others left at the first screen
+    for w in out:
+        for n in range(w["first"], w["last"]):       # a ripple below the last one was cleared, seen or not
+            w["ripples"].setdefault(n, {})["done"] = 1
+        for n in [n for n in w["ripples"] if n > w["last"]]:
+            del w["ripples"][n]                      # the status at the last screen had the next number
+    return out
+
+
+def last_end(w):
+    """What became of the last ripple: "lost" (the wade ended in it), "beaten", or None: we do not know, or we left."""
+    if w["reason"] in (None, "died"):
+        return "lost"                # the old history has no reason: its last ripple counts as lost
+    return "beaten" if (w["ripples"].get(w["last"]) or {}).get("done") else None
+
+
+def join_history(old, new):
+    """The wade log can start in the middle of a climb that the history holds the first part of."""
+    if not (old and new and new[0]["first"] and continues(old[-1]["last"], new[0]["first"])):
+        return old + new
+    a, b = old[-1], new[0]
+    have = collections.Counter(x[1] for x in a["boons"])
+    b["boons"] = a["boons"] + [x for x in b["boons"] if x[2] != "list" or have[x[1]] <= 0 or have.subtract([x[1]])]
+    b["offers"] = a["offers"] + b["offers"]
+    for n, rip in a["ripples"].items():
+        b["ripples"].setdefault(n, {"done": 1})["done"] = int(n < b["last"])
+    b["first"], b["pieces"], b["runs"] = a["first"], a["pieces"] + b["pieces"], a["runs"] + b["runs"]
+    return old[:-1] + new
+
+
+# --------------------------------------------------------------------------- the database
+def visits(path):
+    """Tower visits from the experience database: the rows with no area name, 5 minutes and 10 kills or more."""
+    if not os.path.exists(path):
+        return []
+
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+    db = sqlite3.connect(path)
+    try:
+        rows = db.execute('select "when",class,str,dex,con,"int",kill,time,rawexp,gold from zones where area=\'\'').fetchall()
+    except sqlite3.Error as e:
+        print("the experience database cannot be read: %s" % e)
+        return []
+    finally:
+        db.close()
+    out = []
+    for r in rows:
+        v = [num(r[0]), r[1]] + [num(x) for x in r[2:]]
+        if v[0] and (v[7] or 0) >= 300 and (v[6] or 0) >= 10:
+            out.append(v)
+    return out
+
+
+def write_db(path, wades, library, visit_rows, meta):
+    tmp = path + ".new"
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    db = sqlite3.connect(tmp)
+    db.executescript(SCHEMA)
+    for i, w in enumerate(wades, 1):
+        a, b, s = w["who0"], w["who"], w["stat"]
+        xp = b["lvl"] - a["lvl"] if a.get("lvl") and b.get("lvl") else None
+        gold = b["gold"] - a["gold"] if a.get("gold") is not None and b.get("gold") is not None else None
+        db.execute("insert into wades values(%s)" % ",".join("?" * 25), (
+            i, w["source"], w["class"], w["class_src"], w["race"], w["started"], w["ended"], w["first"], w["last"],
+            w["reason"], w["threads"], len(w["deaths"]) if w["source"] == "log" else None, w["pieces"], b.get("lvl"),
+            b.get("mhp"), s.get("str"), s.get("dex"), s.get("con"), s.get("int"), gold, xp, w["coin"], w["version"],
+            ",".join(str(int(x)) for x in w["runs"]), last_end(w)))
+        for n, r in sorted(w["ripples"].items()):
+            db.execute("insert into ripples values(%s)" % ",".join("?" * 19), (
+                i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),
+                r.get("boss"), r.get("kills"), r.get("din"), r.get("dout"), r.get("combat"), r.get("minhp"),
+                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto")))
+        db.executemany("insert into offers values(?,?,?,?,?)", [(i,) + o for o in w["offers"]])
+        db.executemany("insert into boons values(?,?,?,?)", [(i,) + x for x in w["boons"]])
+        db.executemany("insert into affixes values(?,?,?)", [(i,) + x for x in sorted(w["affixes"])])
+        db.executemany("insert into kills values(?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["kills"].items())])
+        db.executemany("insert into hits values(?,?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["hits"].items())])
+        db.executemany("insert into tactics values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["tactics"].items())])
+        for d in w["deaths"]:
+            db.execute("insert into deaths values(%s)" % ",".join("?" * 12), (
+                i, d["n"], d.get("t"), d.get("killer"), d.get("boss"), d.get("lives"), d.get("sec"),
+                int(bool(d.get("auto"))), d.get("room"), json.dumps(d.get("den") or {}), json.dumps(d.get("aff") or []),
+                json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log")})))
+        db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
+    db.executemany("insert into library values(?,?,?,?)", [
+        (n, r.get("rarity"), r.get("category"), r.get("description")) for n, r in sorted(library.items()) if isinstance(r, dict)])
+    db.executemany("insert into visits values(?,?,?,?,?,?,?,?,?,?)", visit_rows)
+    db.executemany("insert into meta values(?,?)", [(k, str(v)) for k, v in sorted(meta.items())])
+    db.commit()
+    db.close()
+    os.replace(tmp, path)
+
+
+def find_profile():
+    found = glob.glob(os.path.join(PROFILES, "*", "mnemosyne_history.lua")) + glob.glob(os.path.join(PROFILES, "*", "wades"))
+    return os.path.dirname(max(found, key=os.path.getmtime)) if found else None
+
+
+def build(profile, out=OUT, offline=False):
+    """Copy, join, write. Returns (path of the database, the climbs, notes)."""
+    os.makedirs(out, exist_ok=True)
+    if profile:
+        copy_sources(profile, out)
+    rows, bad = read_journal(os.path.join(out, "journal"))
+    hist_path = os.path.join(out, "mnemosyne_history.lua")
+    hist = load_table(hist_path) if os.path.exists(hist_path) else {}
+    first = next((r for r in rows if r["e"] == "status" and r.get("n") and r.get("run")), None)
+    old = history_wades(hist, boon_export(out, offline), (first["run"], first["n"]) if first else None)
+    if old and not rows:
+        old[-1]["reason"] = "open"           # the log has not started yet: nothing says that this one is over
+    wades = join_history(old, journal_wades(rows))
+    path = os.path.join(out, "wades.db")
+    meta = {"rows": len(rows), "bad_rows": bad, "profile": profile or ""}
+    write_db(path, wades, hist.get("boonLibrary") or {}, visits(os.path.join(out, "Database_expdb.db")), meta)
+    return path, wades, meta
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("command", nargs="?", choices=["build", "sql"], default="build")
+    ap.add_argument("query", nargs="?")
+    ap.add_argument("--profile")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--offline", action="store_true", help="do not fetch the tracker's boon list")
+    a = ap.parse_args(argv)
+    if a.command == "sql":
+        db = sqlite3.connect("file:%s?mode=ro" % os.path.join(a.out, "wades.db").replace("\\", "/"), uri=True)
+        cur = db.execute(a.query or "select name from sqlite_master where type='table'")
+        print("\t".join(c[0] for c in cur.description))
+        for r in cur:
+            print("\t".join("" if v is None else str(v) for v in r))
+        return 0
+    profile = a.profile or find_profile()
+    if not profile:
+        print("no Mudlet profile with a wade log or a run history below " + PROFILES)
+        return 2
+    path, wades, meta = build(profile, a.out, a.offline)
+    by = collections.Counter(w["source"] for w in wades)
+    print("%s: %d wades (%d from the wade log, %d from the old history), %d log rows, %d unreadable"
+          % (path, len(wades), by["log"], by["history"], meta["rows"], meta["bad_rows"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
