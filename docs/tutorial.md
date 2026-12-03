@@ -399,7 +399,7 @@ You are ready for the next lesson when:
 
 Before each ripple the game offers you some boons. The package reads them, prints what it knows about each, scores them against the ones you hold, and names one. Its taste is defence first: resistances, healing, and escapes come before damage. It does not know your plan, so read the text of the boon as well.
 
-The last word is yours. Two things to look for. A COMBO boon is a part of a stronger one: the line under it says how many parts you hold, which are missing, and what the reward does. Below the options, "Combo goals" lists the ones that you have started. And a boon can carry a price ("but any stupidity you labour under..."); the package says so when you are not immune.
+The last word is yours. Two things to look for. A COMBO boon is a part of a stronger one: the line under it says how many parts you hold, which are missing, and what the reward does. Below the options, "Combo goals" lists the ones that you have started and that a boon on this screen brings closer. And a boon can carry a price ("but any stupidity you labour under..."); the package says so when you are not immune.
 
 A reroll throws the offer away for a new one. You have a few for the whole run: use one when nothing in the offer keeps you alive.
 

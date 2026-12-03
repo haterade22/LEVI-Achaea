@@ -281,15 +281,52 @@ describe("the combo goals: what to aim for", function()
     at(out, "It requires at least 15 battlerage and does more damage the more rage is consumed.")
   end)
 
-  it("the offer screen prints it above the recommendation, and the far ones on one line", function()
+  it("the offer screen prints the ones that it brings closer, above the recommendation, and no other", function()
     ripple40()
     local out = printed(function() M.offerSummary({ "Arcane Will", "Inflammable", "Expansive Mind", "Restoration" }) end)
-    local ogre = at(out, "2/3  It All Ogre Now  legendary  still to get: Ogre's Defence")
-    at(out, "still to get: Expansive Mind (on this screen)")
+    at(out, "Combo goals on this screen")
+    local mental = at(out, "2/3  Mental Stimulant  rare  still to get: Expansive Mind (on this screen)")
     at(out, "When sipping mana, you will cure yourself of a random mental affliction.")
-    at(out, "Also started: Alacrity of the Genesis 1/3, Frost Soul 1/3, Lifebloom 1/3, Psychic Soul 1/3. mnem goals shows what they do.")
-    expect(has(out, "1/3  Frost Soul")).toBeFalse()
-    expect(ogre < at(out, "RECOMMEND")).toBeTrue()
+    expect(mental < at(out, "RECOMMEND")).toBeTrue()
+    expect(has(out, "It All Ogre Now")).toBeFalse() -- 2 of 3, but Ogre's Defence is not offered
+    expect(has(out, "Frost Soul")).toBeFalse()
+    expect(has(out, "lso started")).toBeFalse()
+  end)
+
+  -- The user's live screen, 2026-12-03, v4.7.584, with the boons that the profile held of those chains:
+  -- "the combo goals should only show if the still to get in listed IN the current boon options. If not,
+  -- dont worry about showing it as I cannot get it anyways!"
+  local SEVEN = { "Crimson Scales", "Flameheart", "Azure Scales", "Nightwalker", "Psychic Mastery",
+                  "Asphyxiation Mastery", "Evocation of Earth", "Rage-Fuelled" }
+  local function sevenStarted()
+    reset(SEVEN)
+    -- Not in the seed; the live profile learned it from its contemplate block.
+    M._learnBoon("Elementalist", "As a master of the Elements, you deal 50% bonus elemental and physical damage.", "legendary", 0,
+      { unlocksFrom = { "Evocation of Air", "Evocation of Earth", "Evocation of Fire", "Evocation of Water" } })
+  end
+  it("the user's screen: seven started, a part of none is offered, so it says nothing about them", function()
+    sevenStarted()
+    local offer = { "Antimagic Shell", "Dragonsoul", "Single Minded Focus", "Prodigy", "Corrupted Blood", "Restoration" }
+    local out = printed(function() M.offerSummary(offer) end)
+    at(out, "RECOMMEND")
+    expect(has(out, "Combo goals")).toBeFalse()
+    expect(has(out, "still to get")).toBeFalse()
+    expect(has(out, "lso started")).toBeFalse()
+    local all = printed(function() M.command("goals") end) -- the command still has them all
+    for _, r in ipairs({ "2/3  Flame Soul", "2/3  Frost Soul", "1/3  Psychic Soul", "1/3  Vapour Soul",
+                         "2/6  Ivory Scales", "1/4  Elementalist", "1/4  Ragestrike" }) do at(all, r) end
+    expect(has(all, "on this screen")).toBeFalse()
+  end)
+
+  it("a boon that is a part of two started combos prints both, the nearest first", function()
+    sevenStarted()
+    local out = printed(function() M.offerSummary({ "Aurum Scales", "Cold Mastery", "Restoration" }) end)
+    local frost = at(out, "2/3  Frost Soul  rare  still to get: Cold Mastery (on this screen)")
+    local psychic = at(out, "1/3  Psychic Soul  rare  still to get: Aurum Scales (on this screen), Hyperfixate")
+    local ivory = at(out, "2/6  Ivory Scales  legendary  still to get: Argent Scales, Aurum Scales (on this screen), Onyx Scales, Verdant Scales")
+    expect(frost < psychic and frost < ivory).toBeTrue()
+    expect(has(out, "Flame Soul")).toBeFalse()
+    expect(has(out, "Vapour Soul")).toBeFalse()
   end)
 
   -- The user's live screen at ripple 9, 2026-12-03 (run 265, v4.7.567): it printed only "Combos started:
@@ -297,23 +334,10 @@ describe("the combo goals: what to aim for", function()
   it("early in a climb the offer screen gives the missing boons and the effect too", function()
     reset({ "Aspect of Kkractle", "Hot Springs", "Shattered Glass", "Forgeweaver", "Energetic", "Indomitable",
             "Demagogue", "Death's Demise", "Bloodquell" }, 265)
-    local out = printed(function() M.offerSummary({ "Hyperfixate", "Corrupted Current", "Plasmatic", "Restoration" }) end)
-    at(out, "1/3  Lightning Soul  rare  still to get: Argent Scales, Electric Mastery")
+    local out = printed(function() M.offerSummary({ "Electric Mastery", "Corrupted Current", "Plasmatic", "Restoration" }) end)
+    at(out, "1/3  Lightning Soul  rare  still to get: Argent Scales, Electric Mastery (on this screen)")
     at(out, "Gain immunity to electric damage for 60 seconds at the start of each new ripple.")
-    at(out, "1/3  Mirror Calm  rare  still to get: Ashaxei's Mirror, Crystal Blue Protection")
-    expect(has(out, "lso started")).toBeFalse()
-  end)
-
-  it("with more than six started, one with half of its parts is still printed in full", function()
-    -- Six chains at 2 of 3 fill the six places. Ivory Scales (4 of 6), Ancient Will (1 of 2) and Trainwreck
-    -- (1 of 4) come after them.
-    reset({ "Argent Scales", "Energetic", "Azure Scales", "Nightwalker", "Crimson Scales", "Flameheart",
-            "Aurum Scales", "Hyperfixate", "Ogre's Speed", "Ogre's Strike", "Hidden Gem", "Prodigy",
-            "Arcane Will", "Meathead" })
-    local out = printed(function() M.offerSummary({ "Cavalry" }) end)
-    at(out, "4/6  Ivory Scales")
-    at(out, "1/2  Ancient Will  rare  still to get: Earthen Will")
-    at(out, "Also started: Trainwreck 1/4.")
+    expect(has(out, "Mirror Calm")).toBeFalse()
   end)
 
   it("with nothing started the offer screen says nothing, and the command says why", function()
@@ -330,7 +354,7 @@ describe("the combo goals: what to aim for", function()
     local out = printed(function() M.command("goals") end)
     at(out, "cannot be completed: Glass Jaw locks out Ogre's Defence")
     expect(at(out, "1/3  Lightning Soul") < at(out, "2/3  It All Ogre Now")).toBeTrue()
-    expect(has(printed(function() M.offerSummary({ "Cavalry" }) end), "It All Ogre Now")).toBeFalse()
+    expect(has(printed(function() M.offerSummary({ "Ogre's Defence", "Cavalry" }) end), "2/3  It All Ogre Now")).toBeFalse()
   end)
 
   it("a reward in hand is no goal when the record lacks a part, and neither is one with every part", function()

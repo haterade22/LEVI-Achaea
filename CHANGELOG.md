@@ -2,6 +2,25 @@
 
 ---
 
+## 2026-12-03 - v4.7.592: The boon screen shows only the combo goals that it can bring closer
+
+**Why.** The maintainer, at a boon screen with seven started combos and a missing boon of none of them: "the combo goals should only show if the still
+to get in listed IN the current boon options. If not, dont worry about showing it as I cannot get it anyways!" The list was 14 rows long there, between
+the options and the recommendation, and nothing in it could change the choice.
+
+**Now** a combo is in the list under the options only when a boon that it still needs is one of the options. That boon is marked `(on this screen)`:
+
+```
+(MNEM): Combo goals on this screen -- the final boon, what you still need for it, and what it does:
+  2/3  Frost Soul  rare  still to get: Cold Mastery (on this screen)
+       Gain immunity to cold damage for 60 seconds at the start of each new ripple.
+```
+
+With no such combo the list is absent. The line `Also started: ...` is gone. `mnem goals` still prints every started combo, at any time.
+
+**How.** `M.echoComboGoals` (`mnemosyne/015_Boon_Combos.lua`). It replaces the rule of v4.7.571 (the nearest six in full, the others on one line).
+Tests: `test_combo_progress.lua`, with the offer and the boons of that live screen. The lesson "The boon screen" of the tutorial says the same.
+
 ## 2026-12-03 - v4.7.591: only the new systems run, and the old scripts are deleted
 
 **Why.** The maintainer: "everything should be new systems not old ones. Delete the old scripts." v4.7.590 showed that Mudlet runs the code of a

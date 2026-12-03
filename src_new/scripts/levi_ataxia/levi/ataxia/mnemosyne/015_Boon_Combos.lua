@@ -44,8 +44,8 @@ packageName: ''
       * `M.comboOfferLines(name, held, offered)` -- the progress lines under a combo boon on the
         offer screen (v4.7.564), printed by `M._echoBoonCallouts` (004).
       * `M.comboGoals(held)` / `M.echoComboGoals(held, offered)` -- the chains this climb has
-        started: final boon, parts still to get, effect (v4.7.565). Printed by the advisor's summary
-        (014) on each offer screen, and by `mnem goals`.
+        started: final boon, parts still to get, effect (v4.7.565). `mnem goals` prints them all; the
+        advisor's summary (014) prints those that a boon on the offer screen brings closer (v4.7.592).
       * `M.comboGaps()` -- named components we have never contemplated. The contemplate chain asks
         about one per offer screen, so a recipe fills itself in over a few screens instead of
         needing a command.
@@ -235,23 +235,23 @@ function M.comboGoals(held)
   return rows
 end
 
--- Print them. On an offer screen (`offered` is the set of names on it) the nearest `GOALS_FULL` chains
--- and each one with half of its parts or more get the full two lines, the others one shared line.
--- v4.7.565 gave the two lines only from half on. Most recipes have three parts, so at ripple 9 the live
--- screen said "Lightning Soul 1/3, Mirror Calm 1/3" and named neither a missing boon nor an effect.
--- `mnem goals` passes no `offered` and prints every one in full. Returns how many it named.
-local GOALS_FULL = 6
+-- Print them, each one in full. On an offer screen (`offered` is the set of names on it) only a chain
+-- with a missing part ON THAT SCREEN (v4.7.592). The user, at a screen with seven started chains and a
+-- part of none of them: "should only show if the still to get is listed IN the current boon options. If
+-- not, dont worry about showing it as I cannot get it anyways!" A chain that a held boon rules out is
+-- no goal there either. `mnem goals` passes no `offered` and prints every one. Returns how many.
 function M.echoComboGoals(held, offered)
-  local full, brief = {}, {}
+  local full = {}
   for _, p in ipairs(M.comboGoals(held)) do
-    if not offered or (not p.lockedBy and (#full < GOALS_FULL or p.have * 2 >= p.need)) then
-      full[#full + 1] = p
-    elseif not p.lockedBy then
-      brief[#brief + 1] = "<gold>" .. p.reward .. " <white>" .. p.have .. "/" .. p.need .. "<grey>"
+    local here = not offered
+    if offered and not p.lockedBy then
+      for _, n in ipairs(p.missing) do here = here or offered[n] == true end
     end
+    if here then full[#full + 1] = p end
   end
   if #full > 0 then
-    M.echo("<gold>Combo goals<reset> <grey>-- the final boon, what you still need for it, and what it does:")
+    M.echo("<gold>Combo goals<reset> <grey>" .. (offered and "on this screen " or "")
+      .. "-- the final boon, what you still need for it, and what it does:")
   end
   for _, p in ipairs(full) do
     local rec = (M.boonInfo and M.boonInfo(p.reward)) or {}
@@ -272,11 +272,7 @@ function M.echoComboGoals(held, offered)
     cecho("\n       <grey>" .. (desc ~= "" and desc
       or "(what it does is not known yet -- <cyan>mnem boonfill<grey> will ask)") .. "<reset>")
   end
-  if #brief > 0 then
-    M.echo("<grey>Also started: " .. table.concat(brief, ", ")
-      .. ". <cyan>mnem goals<grey> shows what they do.")
-  end
-  return #full + #brief
+  return #full
 end
 
 -- `mnem goals`
