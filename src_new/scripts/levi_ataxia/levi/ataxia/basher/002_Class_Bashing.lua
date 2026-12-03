@@ -3144,8 +3144,8 @@ end
 -- room, this is the round's hit: STORMHAMMER at 3 when 3 or more non-own denizens are here and the
 -- mana allows it, otherwise the STAFFCAST the round uses today (`staff cast horripilation at <t>`).
 -- User, 2026-11-27: "stormhammer only for denizens 3 plus, not 1 or 2. Staffcast is better usage
--- there." The kite steps out on the game's line for whichever of the two went out (triggers
--- magi_offense_tracking/022 and 023). Returns the command (no separator added when sp is "") and
+-- there." ELEMENTAL SURGE comes first when it is ready (v4.7.579, ataxiaBasher_magiSurgeReady). The kite
+-- steps out on the game's line for the one that went out (triggers magi_offense_tracking/022, 023, 038). Returns the command (no separator added when sp is "") and
 -- its kind, or "" and the reason.
 function ataxiaBasher_magiKiteHit(sp)
   sp = sp or ""
@@ -3155,6 +3155,7 @@ function ataxiaBasher_magiKiteHit(sp)
   if not ready then return refuse("kite", why), why end
   local ids = ataxiaBasher_magiRoomIds()
   if #ids == 0 then return refuse("kite", "no denizen here"), "no denizen here" end
+  if ataxiaBasher_magiSurgeReady(#ids) then return "elemental surge"..sp, "elemental surge" end
   if #ids >= 3 and ataxiaBasher_magiStormMana() then return stormAt(ids)..sp, "stormhammer" end
   -- The staffcast hits our target if it is in this room, else the first denizen here: after a step
   -- the basher's `target` can still name a denizen of the room we left.
@@ -3187,11 +3188,14 @@ local MAGI_LADDER = { "pull hit", "bloodboil", "erode", "masteroffour", "hellfum
 -- S.dyingFastRecent: no pull starts within its memory, the escape goes first, the swarm recovers to
 -- `returnAt` (85%), and the next pull's hit is this stormhammer.
 -- The staffcast hits our target when it is here, else the first denizen here.
--- Returns the command and its kind ("stormhammer" or "staffcast"), or nil.
+-- ELEMENTAL SURGE comes first at 2+ when it is ready (v4.7.579): more base damage on each denizen than
+-- stormhammer, in 2.81 s against 4.69 s, so the step out goes 1.88 s sooner (.claude/classes/magi.md, "Which AOE").
+-- Returns the command and its kind ("elemental surge", "stormhammer" or "staffcast"), or nil.
 function ataxiaBasher_magiPullHit()
   local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
   if not (S and S.pullHitPending and S.pullHitPending()) then return nil end
   local ids = ataxiaBasher_magiRoomIds and ataxiaBasher_magiRoomIds() or {}
+  if ataxiaBasher_magiSurgeReady(#ids) then return "elemental surge", "elemental surge" end
   if #ids >= 3 and ataxiaBasher_magiStormMana() then return stormAt(ids), "stormhammer" end
   local tid, here = tonumber(target), false
   for _, id in ipairs(ids) do if id == tid then here = true end end
@@ -3292,6 +3296,14 @@ function ataxiaBasher_magiSurge(sp)
   return "elemental surge"
 end
 
+-- May ONE surge be the hit of a pull or of the kite, at n denizens? Only with the beast known to be near: that
+-- round carries the way out, so it is no place for a call or a try. Counts no try and changes nothing.
+function ataxiaBasher_magiSurgeReady(n)
+  if not magiKkractle or (tonumber(n) or 0) < SURGE_AT or magiSurgeRefused() then return false end
+  local S = ataxiaTemp and ataxiaTemp.surgeTry
+  return not (S and (S.away or (S.restUntil and getEpoch() < S.restUntil)))
+end
+
 -- "A blazing ashbeast is not by your side." (trigger 039).
 function ataxiaBasher_magiAshbeastAway()
   ataxiaTemp = ataxiaTemp or {}
@@ -3361,6 +3373,7 @@ function ataxiaBasher_magiBashing()
    if pullHit then
       if W then
          if pullKind == "stormhammer" then W.pick("pull hit", "the swarm's pull at %s denizens: stormhammer (4.69 s OURS), the user's 3+ rule", magiCount())
+         elseif pullKind == "elemental surge" then W.pick("pull hit", "the swarm's pull at %s denizens: the surge (2.81 s OURS) hits harder than stormhammer", magiCount())
          else W.pick("pull hit", "the swarm's pull: the staffcast (1.56 s OURS): under 3 denizens or low mana") end
       end
       return ataxiaBasher_magiWield(sp)..brage..sp..pullHit

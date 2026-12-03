@@ -1,0 +1,223 @@
+Source: the user's own client (Leviticus, Magi), the live Mudlet buffer of 2026-12-03 (09:50 to 12:48), read through the Mudlet MCP. All stormhammers of two wades, verbatim from the cast line to "Equilibrium used". Wade A = ripples 36-41 (other boons, our equilibrium about 10% shorter), wade B = ripples 1-16 (Aspect of Kkractle). Below them the most frequent direct hits of each spell, counted by a script.
+
+--- wade A, 10:12:18
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a fire wyrm. The bolts ricochet off and slam into a fire 
+wyrm.
+The bolts ricochet off and slam into a fire wyrm.
+Damage dealt: 2877 (electricity).
+Damage dealt: 56 (poison).
+Your mind is bolstered as your enemies break.
+A fire wyrm's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 46096 (electricity).
+Damage dealt: 55 (poison).
+Your mind is bolstered as your enemies break.
+Damage dealt: 7364 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 440 (poison).
+Equilibrium used: 4.22s.
+--- wade A, 10:12:49
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a fire wyrm. The bolts ricochet off and slam into a fire 
+wyrm.
+The bolts ricochet off and slam into a fire wyrm.
+Your mind is bolstered as your enemies break.
+A fire wyrm's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 10611 (electricity).
+Damage dealt: 49 (poison).
+Damage dealt: 2520 (electricity).
+Damage dealt: 48 (poison).
+Damage dealt: 1611 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 200 (poison).
+Equilibrium used: 4.22s.
+--- wade A, 10:13:14
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a fire wyrm. The bolts ricochet off and slam into a wyrm 
+whelp.
+The bolts ricochet off and slam into a fire wyrm.
+Your mind is bolstered as your enemies break.
+A fire wyrm's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 24544 (electricity).
+A figurine of the suffering Maya grows warm to the touch.
+You have slain a fire wyrm, retrieving the corpse.
+(BR): Rage-Fuelled: next battlerage is FREE
+You have gained 565 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+Triumph suffuses you with incredible rage.
+The coalescence of power suffusing you empowers your blow.
+Damage dealt: 67500 (electricity).
+You have slain a wyrm whelp, retrieving the corpse.
+(BR): Rage-Fuelled: next battlerage is FREE
+You have gained 517 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+Triumph suffuses you with incredible rage.
+Your mind is bolstered as your enemies break.
+Damage dealt: 715 (electricity).
+You have slain a fire wyrm, retrieving the corpse.
+(BR): Rage-Fuelled: next battlerage is FREE
+You have gained 565 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A surge of renewed potency floods your senses.
+Triumph suffuses you with incredible rage.
+Equilibrium used: 4.22s.
+--- wade A, 10:15:58
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a wyrm whelp. The bolts ricochet off and slam into a fire 
+wyrm.
+The bolts ricochet off and slam into a fire wyrm.
+Your mind is bolstered as your enemies break.
+A wyrm whelp's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 22210 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 1632 (poison).
+Your mind is bolstered as your enemies break.
+Damage dealt: 5292 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 100 (poison).
+Damage dealt: 2520 (electricity).
+Damage dealt: 48 (poison).
+Equilibrium used: 4.22s.
+--- wade A, 10:17:17
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a wyrm whelp. The bolts ricochet off and slam into a fire 
+wyrm.
+The bolts ricochet off and slam into a fire wyrm.
+Your mind is bolstered as your enemies break.
+Damage dealt: 13661 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 252 (poison).
+Damage dealt: 3095 (electricity).
+Your mind is bolstered as your enemies break.
+Damage dealt: 480 (poison).
+Your mind is bolstered as your enemies break.
+Damage dealt: 25997 (electricity).
+Damage dealt: 58 (poison).
+Equilibrium used: 4.22s.
+--- wade B, 11:17:53
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a stout footsoldier. The bolts ricochet off and slam into a 
+knight of the Siroccian Order.
+The bolts ricochet off and slam into a stout footsoldier.
+Damage dealt: 1270 (electricity).
+Damage dealt: 40 (poison).
+Damage dealt: 5084 (electricity).
+Damage dealt: 1184 (poison).
+Damage dealt: 10169 (electricity).
+Damage dealt: 37 (poison).
+Equilibrium used: 4.69s.
+--- wade B, 11:21:00
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a wild kelpie. The bolts ricochet off and slam into a 
+cunning black wolf.
+The bolts ricochet off and slam into a moon bear.
+Damage dealt: 2169 (electricity).
+Damage dealt: 32 (poison).
+Damage dealt: 4134 (electricity).
+A cunning black wolf narrows his eyes before thrusting his head back and unleashing a blood-curdling howl.
+Damage dealt: 31 (poison).
+Damage dealt: 24300 (electricity).
+A figurine of the suffering Maya grows warm to the touch.
+A moon bear wavers on his back paws and begins to tip backward like a felled tree before crashing heavily into the 
+ground.
+You have slain a moon bear, retrieving the corpse.
+You have gained 100 experience.
+A small pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A magical shield springs up around you in the wake of your triumph.
+Equilibrium used: 4.69s.
+--- wade B, 11:24:52
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a Hriddan warrior. The bolts ricochet off and slam into a 
+Hriddan warrior.
+The bolts ricochet off and slam into a Hriddan hunter.
+Damage dealt: 1211 (electricity).
+Damage dealt: 35 (poison).
+Damage dealt: 1153 (electricity).
+Damage dealt: 140 (poison).
+A Hriddan hunter's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 27312 (electricity).
+A figurine of the suffering Maya grows warm to the touch.
+You have slain a Hriddan hunter, retrieving the corpse.
+You have gained 139 experience.
+A small pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A magical shield springs up around you in the wake of your triumph.
+Equilibrium used: 4.69s.
+--- wade B, 11:27:26
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a large phocine flyer. The bolts ricochet off and slam into 
+a large phocine flyer.
+The bolts ricochet off and slam into a large phocine flyer.
+A large phocine flyer's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 19412 (electricity).
+You have slain a large phocine flyer, retrieving the corpse.
+You have gained 110 experience.
+A small pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A magical shield springs up around you in the wake of your triumph.
+Damage dealt: 1153 (electricity).
+Damage dealt: 23 (poison).
+Damage dealt: 1153 (electricity).
+Damage dealt: 192 (poison).
+Equilibrium used: 4.69s.
+--- wade B, 11:34:56
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into a flail-wielding gnoll sentry. The bolts ricochet off and 
+slam into an apathetic gnoll sentinel.
+The bolts ricochet off and slam into a sneering gnoll guard.
+Damage dealt: 1033 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 288 (unblockable).
+Damage dealt: 768 (poison).
+Damage dealt: 33 (poison).
+Damage dealt: 1033 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 288 (unblockable).
+Damage dealt: 12 (poison).
+Damage dealt: 30 (poison).
+A sneering gnoll guard's form begins to atrophy as your attack kindles ethereal mist to consign him to only memory.
+Damage dealt: 24932 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 604 (unblockable).
+Damage dealt: 12 (poison).
+A figurine of the suffering Maya grows warm to the touch.
+You have slain a sneering gnoll guard, retrieving the corpse.
+You have gained 156 experience.
+A small pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A magical shield springs up around you in the wake of your triumph.
+Equilibrium used: 4.69s.
+--- wade B, 12:11:49
+The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause lightning bolts, the 
+hammer of the storm, to shoot from your hands and slam into an avid junior detective. The bolts ricochet off and slam 
+into a regal bloodhound.
+The bolts ricochet off and slam into a regal bloodhound.
+Damage dealt: 2096 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 354 (unblockable).
+Damage dealt: 80 (poison).
+You have slain an avid junior detective, retrieving the corpse.
+You have gained 320 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+A magical shield springs up around you in the wake of your triumph.
+Slaughter drives impurity from your body.
+The dead rise once more as mindless thralls!
+(LEVI): NECROMANTIC -- the dead rose as thralls; this room is NOT clear.
+Damage dealt: 5084 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 1484 (unblockable).
+Damage dealt: 40 (poison).
+Damage dealt: 25 (poison).
+Damage dealt: 2541 (electricity).
+Your vicious attack cleaves to a nearby enemy.
+Damage dealt: 1484 (unblockable).
+Damage dealt: 40 (poison).
+Damage dealt: 208 (poison).
+Equilibrium used: 4.69s.
+
+--- counted: direct hits, value x times seen
+wade B surge (fire), 1042 hits: 1420 x159, 1353 x99, 1155 x43, 1491 x39, 5680 x34, 907 x33, 811 x25, 11928 x24, 1100 x23, 1775 x23, 1691 x22, 5964 x19, 11360 x18, 1291 x17, 851 x13, 2982 x13
+wade A staff (cold), 304 hits: 1788 x31, 2202 x30, 1876 x18, 2312 x13, 2023 x11, 9251 x10, 2123 x9, 1642 x7, 4625 x7, 2752 x7, 13796 x7, 1231 x7, 18502 x6, 1724 x5, 7507 x5, 2235 x5
+wade B staff (cold), 37 hits: 718 x9, 1507 x4, 3014 x3, 1883 x3, 612 x2, 642 x2, 5141 x2, 2570 x2, 753 x2, 897 x2, 1284 x1, 45 x1, 16925 x1, 8877 x1, 5668 x1, 6029 x1
+wade A fumes (fire), 30 hits: 3043 x4, 3195 x4, 10474 x2, 3728 x2, 4058 x2, 34080 x2, 75300 x1, 4583 x1, 19248 x1, 71769 x1, 40401 x1, 20948 x1, 6235 x1, 7551 x1, 8520 x1, 12780 x1
+wade A flood (cold), 6 hits: 17040 x2, 9624 x1, 4812 x1, 8520 x1, 4260 x1
+wade A quake (physical blunt): 6229 x5, 6540, 6628, 7071, 7424, 17428, 23047, 43884, 48306, 61076, 73800, 74753

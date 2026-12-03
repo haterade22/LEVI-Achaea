@@ -48,7 +48,13 @@ patterns:
 -- (the same way as 032).
 if ataxiaBasher_magiSurgeLanded then ataxiaBasher_magiSurgeLanded() end
 -- One count for each surge, on the second line: blind, the first one (the howl) is not shown.
-if ataxiaBasher_magiSurgeCast and type(line) == "string" and line:find("^Kkractle") then ataxiaBasher_magiSurgeCast() end
+if type(line) == "string" and line:find("^Kkractle") then
+  if ataxiaBasher_magiSurgeCast then ataxiaBasher_magiSurgeCast() end
+  -- The kite (mnemosyne/018) steps out on our cast line, as for stormhammer (022) and the staffcast (023).
+  if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyne.magiKite.onCast then
+    pcall(ataxia.mnemosyne.magiKite.onCast, "elemental surge")
+  end
+end
 local function surgeDisplay()
   if type(line) ~= "string" or not selectString or not tempLineTrigger then return end
   local function paint(row)

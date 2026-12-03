@@ -320,6 +320,28 @@ describe("(b) the Magi's pull hit: stormhammer at 3+ denizens, else the staffcas
     expect(has(hit, "cast stormhammer at")).toBeTrue()
   end)
 
+  it("with Aspect of Kkractle the surge is the hit at 2+, when the beast is near (v4.7.579)", function()
+    pulling(3)
+    magiKkractle = true
+    local _, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("elemental surge")
+    ataxiaTemp.surgeTry = { away = true }
+    _, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("stormhammer")
+    ataxiaTemp.surgeTry = { restUntil = clock + 5 }
+    _, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("stormhammer")
+    ataxiaTemp.surgeTry = nil
+    local cmd = round()
+    expect(has(cmd, "elemental surge")).toBeTrue()
+    expect(has(cmd, "lvmove")).toBeTrue()
+    pulling(3)
+    for id in pairs(ataxia.denizensHere) do if tostring(id) ~= "101" then ataxia.denizensHere[id] = nil end end
+    _, kind = ataxiaBasher_magiPullHit()
+    expect(kind).toBe("staffcast")
+    magiKkractle = false
+  end)
+
   it("2 denizens here when the hit goes: the staffcast", function()
     pulling()
     ataxia.denizensHere["104"], ataxia.denizensHere["105"], ataxia.denizensHere["103"] = nil, nil, nil

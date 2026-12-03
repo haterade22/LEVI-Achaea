@@ -107,7 +107,14 @@ end
 local function deliver(file, line)
   local hit = false
   for _, row in ipairs(TL.wrap(line, 119)) do
-    if TL.anyMatches(TL.patterns(file), row) then body(file)(); hit = true end
+    if TL.anyMatches(TL.patterns(file), row) then
+      local was = _G.line
+      _G.line = row -- Mudlet's global: the row that fired the trigger
+      local ok, err = pcall(body(file))
+      _G.line = was
+      assert(ok, err)
+      hit = true
+    end
   end
   return hit
 end
@@ -256,6 +263,8 @@ describe("the kite's hit: stormhammer at 3+, the staffcast at 1-2", function()
     mnemEvocationEarth, magiKkractle, mnemWintersHeart = true, true, true
     expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast quake")
     mnemEvocationEarth = false
+    expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;elemental surge")
+    magiKkractle = false -- deepfreeze (Winter's Heart) is a filler: the kite's stormhammer goes first
     expect(ataxiaBasher_magiBashing()).toBe("wield left staff569815;wield right shield45368;BRAGE;cast stormhammer at 101 and 102 and 103")
   end)
 end)
@@ -279,6 +288,12 @@ describe("the cycle: the step out goes on the cast line", function()
   it("the staffcast line steps out too (2 denizens)", function()
     world(2, 30); S.onVitals()
     expect(deliver(STAFF_FILE, STAFF_LINE)).toBe(true)
+    expect(ataxiaTemp.magiKite.phase).toBe("out")
+  end)
+  it("the surge's line steps out too (Aspect of Kkractle, v4.7.579)", function()
+    world(3, 30); S.onVitals()
+    expect(deliver(LEV .. "038_Elemental_Surge_Highlight.lua",
+      "Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of")).toBe(true)
     expect(ataxiaTemp.magiKite.phase).toBe("out")
   end)
   it("a cast line outside the kite's cast phase moves nothing", function()

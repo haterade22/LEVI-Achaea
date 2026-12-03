@@ -52,6 +52,8 @@ instead of repeating them. A timing on any page names its source: BASE (AB or wi
 | KAI CHOKE | 4.00 (AB 896) | -- | 2.60 (x4) | `kb/raw/logs/ours/2026-11-03_081532_Tabethys.log`; fits neither 3.40 nor 2.89: OPEN |
 | CAST REFLECTION (Magi) | 3.00 (ABADMIN 703) | 2.34 (x1) | -- | `kb/raw/live/reflection_attack_2026-11-28.txt`; one reading, x0.78, below the Diadem's 2.55: OPEN |
 | CAST STORMHAMMER (Magi) | 6.00 (ABADMIN 741) | 4.69 (x0.78) | -- | `kb/raw/live/stormhammer_cleave_2026-11-28.txt` ("Equilibrium used: 4.69s"); one reading |
+| ELEMENTAL SURGE (Magi ashbeast) | 3.60 (ABADMIN 2058) | 2.81 (x0.78, 874 readings) | -- | `kb/raw/live/ashbeast_summon_2026-12-03.txt`, the live buffer of 2026-12-03 |
+| TOUCH MINDSEYE (any class) | 3.00 (ABADMIN 1477) | 2.34 (x0.78, Magi) | -- | `kb/raw/live/blind_empty_room_surge_2026-12-03.txt` |
 | ACTIVATE BLOODSHIELD (Blood Maiden cloak, any class) | not filed; derived 0.92 (x0.85) or 1.00 (x0.78) | 0.78 (x1, Magi) | -- | `kb/raw/live/bloodshield_eq_2026-12-01.txt` ("Equilibrium used: 0.78s."); one reading; [../defences/README.md](../defences/README.md), "Bloodshield" |
 | STAFF CAST HORRIPILATION (Magi) | not recorded (ABADMIN 732 lists 4.00 for the staff entry; unclear that it is the STAFFCAST) | 1.56 | -- | `kb/raw/live/cleave_hit_2026-11-28.txt` ("Equilibrium used: 1.56s"); one reading |
 

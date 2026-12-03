@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-03 - v4.7.579: The surge replaces stormhammer in a pull and in the Magi's hit and run
+
+**Why.** The maintainer: "We also have to do analysis for at what point is stormhammering 3 targets more than the other AOEs in damage and overall (balance
+cost, etc)", "we want base not critical hits".
+
+**The result** (`.claude/classes/magi.md`, "Which AOE"; 875 surges, 341 staffcasts and 11 stormhammers of ours). Base damage for each second at 3 denizens: surge
+1516, stormhammer 775, staffcast 412 to 460. Stormhammer does less than the surge on each denizen and takes 4.69 s against 2.81 s, so it never wins. Against the
+staffcast it wins from 3 denizens.
+
+- **The hit of a swarm pull and of the Magi kite is the surge** at 2+ denizens with Aspect of Kkractle, when the ashbeast is near. It was stormhammer at 3+, also
+  with the boon. The step out now goes 1.88 s sooner. Beast away, surge at rest or no boon: as before.
+- The normal round does not change: the surge was above stormhammer, and stormhammer's line of 3 is right.
+
 ## 2026-12-03 - v4.7.578: the final name is The Book of Leviticus
 
 **What.** The system is called **The Book of Leviticus**. v4.7.577 said The Leviticus Code. The short name LEVI, the prefix `(LEVI):` and the commands

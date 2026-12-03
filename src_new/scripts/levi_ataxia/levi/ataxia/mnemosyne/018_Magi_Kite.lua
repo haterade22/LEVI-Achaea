@@ -400,7 +400,7 @@ function K.start(hp, cause)
     nofly and { skip = { { "fly", nofly } } } or nil)
   echo("<indian_red>MAGI KITE<reset> -- " .. hpNow(hp) .. "% (" .. (cause and tostring(cause)
     or ("line " .. escLine .. "%")) .. "): " .. how
-    .. ". Stormhammer at 3+ denizens, the staffcast at 1-2. Ends at " .. (tonumber(s.returnAt) or 85) .. "% and cured.")
+    .. ". Surge at 2+ with Kkractle, stormhammer at 3+, else the staffcast. Ends at " .. (tonumber(s.returnAt) or 85) .. "% and cured.")
   -- THE FIRST MOVE IS THE WAY OUT, NO CAST (2026-11-30): a kite started by a danger (the reflection
   -- stand's "one more blow is too many", the danger level's "the swarm cannot leave"), or with a
   -- lethal hit here and no ladder to leave instead, leaves before it hits.
@@ -640,7 +640,7 @@ function K.landReady(k, t)
   return true, sipped and "sipped" or "one sip clock up"
 end
 
--- THE GAME'S CAST LINE (triggers magi_offense_tracking/022 stormhammer, 023 staffcast). `kind` is
+-- THE GAME'S CAST LINE (triggers magi_offense_tracking/022 stormhammer, 023 staffcast, 038 elemental surge). `kind` is
 -- which one. Only in the cast phase, in the fight room: any other stormhammer is not the kite's.
 -- Outdoors with flight possible the out is a fly (v4.7.531); otherwise the step to a cleared room.
 function K.onCast(kind)
