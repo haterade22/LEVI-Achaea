@@ -2,6 +2,23 @@
 
 ---
 
+## 2026-12-03 - v4.7.583: stocklog extras knows an artefact under its other name
+
+**Why.** The first live report missed six extras. A stocking gives the Logosmas version of an artefact, and that has its own name: two `Ironbeard's armband`
+are Armbands of Celerity, `a halfling's hood` is Anake's Hood, and three `shimmering multitude of silver Mayan bracelets` are Mayan Bracelets. The game's
+`ARTEFACT LIST` proves it ("Originally"). The report also had 124 rows for one kind of lantern, and did not say which containers it could not read.
+
+- **An item counts as its original.** The original name comes from `catalog quick`; the four names we saw are known without it.
+- **The item catalog has the game's artefacts.** Its rows for artefacts with a power had 28 names that the game does not have, and wrong levels and prices: the
+  Mayan Bracelets were level 2 for 800 credits (the game: 5%, 350), a ring of endurance was a health ring. The rows now come from HELP 19.10.2, .3, .4 and .6.
+- **`catalog quick` reads each row.** A name that fills its column was skipped, with the bracelets among them.
+- **The report is short.** More than five of one item are one row with a count. Lanterns and boxes of parts are used up, so they are not listed. The Explorer's
+  Tome is needed once. The command says at once that it reads.
+- **A container that does not answer is named.** It is closed: open it and try again. A top hat never shows what is in it, so it is not asked.
+- **For sessions:** the skill `/ask-the-game`, the maintainer's standing rule to get a missing fact from the live game.
+
+**How.** `misc_scripts/045`, `item_catalog/002` and `003`, `test_item_catalog_help.lua`, `kb/raw/help/`. The new code ran on the maintainer's live inventory before the release.
+
 ## 2026-12-03 - v4.7.582: the updater knows the package by its old and its new name
 
 **What.** Stage 2, step 1 of the rename (`docs/plans/system-rename.md`). The package is still called `Levi_Ataxia`; later it is called `Book_of_Leviticus`. This version works with both names.

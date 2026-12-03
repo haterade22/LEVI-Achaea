@@ -40,17 +40,26 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 ## Duplicates (`stocklog extras`)
 
 The maintainer (2026-12-03) wants the extras highlighted and runs the trade commands by hand. So this only
-reports ids. No trade-in syntax is captured in `kb/`.
+reports ids. How to trade: `kb/raw/help/19.10.13_artefact-tradein.txt` (`ARTEFACT <id> VALUE`, then
+`ARTEFACT <id> TRADEIN [CONFIRM]`, two thirds of the price in bound credits; `PROMO TRADEIN` for promo items).
+A renamed copy can give its look to the one we keep: `ARTEFACT <copy> DESCRIPTION MERGE INTO <keep>` trades the
+copy in for the same credits and costs 25.
 
 - **What we hold:** GMCP `Char.Items.Inv`, then `Char.Items.Contents <id>` for each item with the flag `c`.
-  A container answers as a `Char.Items.List` with location `rep<id>`. That location was seen live on an
-  `Add`; the `List` is not captured yet. A newline follows each request, because the game can hold a GMCP
-  answer until the next input. After 5 s the report comes with what arrived and counts the silent containers.
+  A container answers as a `Char.Items.List` with location `rep<id>` (live, 2026-12-03: 12 of 14 answered, each
+  in about 0.05 s). **A closed container does not answer** (PROBE: "It is closed"), so the report names it. A top
+  hat never answers (HELP: you see only if it is empty), so it is not asked. A newline follows each request, because the game can hold a GMCP
+  answer until the next input. After 5 s the report comes with what arrived.
+- **Another name** (v4.7.582): a stocking gives the Logosmas version of an artefact, with its own name in our
+  hands: `Ironbeard's armband` is an Armband of Celerity, `a halfling's hood` is Anake's Hood, `a shimmering
+  multitude of silver Mayan bracelets` is a pair of Mayan Bracelets. The "Originally" column of `ARTEFACT LIST`
+  proves it. `itemCatalog.items[id].originalName` has it after `catalog quick`; `D.THEMED` has the four we saw.
+  The name in our hands decides first, then the original.
 - **Extra:** grouped by artefact power (`D.POWERS`, the game's 74 names in `kb/raw/artefacts/`), through the
   item catalog's EXACT name, never its partial match. The one to keep has the highest level, then holds a
   power in the game's list (`misc_scripts/033`), then is worn or wielded, then is the oldest. A holder in
   that list is never an extra, whatever its name. Also an extra: a second copy of a `D.UNIQUE` item (the
-  Lasallian lyre) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note
+  Lasallian lyre, the Explorer's Tome) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note
   About Stacking".
 - **Weapons** (the maintainer, 2026-12-03; `D.WEAPONS`): two of each flail, morningstar, scimitar, stiletto
   and battleaxe; one of each longsword, bastard sword, warhammer, rapier, dagger, daegger, scythe, bow, fang,
@@ -58,7 +67,10 @@ reports ids. No trade-in syntax is captured in `kb/`.
   gives the kind of a weapon whose name does not say it. A staff is for one class, so the player decides.
   Only weapons that the catalog or the stocking totals know: a forged weapon is never reported.
 - **You decide:** a duplicate that the catalog or the stocking totals know, and that is not in `D.STACKS`
-  (gems, tickets, vials, crowns, sigils and so on).
+  (gems, tickets, vials, crowns, sigils, the lanterns and the boxes of parts, which are used up).
+- **The levels** come from `itemCatalog.kb`, which since v4.7.582 has the game's own names, powers and prices
+  (`kb/raw/help/19.10.*`; test `test_item_catalog_help.lua`).
+- **Many copies:** more than five of one item are one row with a count.
 - **After a stocking** (3 s after the last one) the scan runs when a stocking gave such an item, and reports
   only those items.
 - The marks are in the stocking save (`data.marks`); `stocklog reset` keeps them.

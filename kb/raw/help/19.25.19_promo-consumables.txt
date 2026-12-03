@@ -1,0 +1,121 @@
+19.25.19 Promo Consumables
+
+       PREV |                                                   | NEXT
+   19.25.18 | House of Wonders                  Golden Giftbags | 19.25.20
+
+This file is about consumable promotional items. Check out HELP 19 for information on other promo items and other 
+artefacts.
+
+An orb of swirling glass
+   - TURN or TWIST the orb to activate it.
+   - Once activated, you will receive double experience for one hour, allowing
+     you to gain its effects at your convenience.
+   - Each orb has 2 charges and can only be used by the owner.
+   - PROBE the orb to see if it is active, and how many charges it has left.
+   - This bonus does NOT stack with other bonus experience effects, such as
+     Double XP days/weekends.
+   - It DOES stack with mentor/protege bonuses.
+   - The orbs reset to their owner, but do decay in 60 months time.
+   - For those wishing to prolong the life of their orb, they can be made
+     non-decay (HELP CUSTOMISATIONS), but will disappear once the final
+     charge has been used.
+
+A ball of Seftonium
+   - When eaten, this will reset any class switch cooldown.
+
+A bottle of fairy dust
+   - THROW this dust to gain a prismatic barrier.
+   - You may also throw it over someone else THROW FAIRYDUST OVER <person> to
+     give another person a prismatic barrier.
+   - Throwing dust in this way requires both balance and equilibrium, but
+     consumes neither.
+   - Each bottle has enough for three barriers.
+
+A Cerulean Lifestone
+   - RUB this to remove all afflictions.
+   - Item is then consumed.
+
+An aromatic velvet pouch
+   - Eating one of the chocolates in this pouch will grant a boon to your
+     character or, if you're feeling generous, to someone else for double the
+     benefits.
+   - The effects that the chocolates can provide range from experience boosts,
+     increased stats, critical hit bonuses, faster movement, increased
+     regeneration, the levitation defence, and the ability to travel to a mutual
+     ally. Each of these lasts for 24 hours. Alas, there is also the possibility
+     of being turned into a toad for 20 minutes. Alack!
+   - If you FEED one of the chocolate to a denizen, you will receive a bonus to
+     all experience gained from killing denizens of that type for 24 hours.
+   - You can also eat more than one at once - in the event that you get the same effect, the duration of your bonus will
+be extended!
+
+A translucent mask
+   - Wearing this mask will cause guards and other organisation-owned denizens
+     to ignore you for five minutes.
+   - This effect fails if you perform any hostile actions of any kind.
+   - Each mask possesses 3 charges.
+
+
+A Miniature Wooden Horse
+   - BREATHE on this horse and it will serve as a raido rune for you!
+   - Runewardens may even place one of these if they already have a raido
+     present somewhere in the land.
+   - These horses are good for one use: SAY RIDE HOME once its placed, and
+     you'll be teleported straight to its location!
+
+A lucrescent nut
+   - When eaten, this will set all of the skills for your current class to
+     transcendent for 2 hours.
+   - These decay.
+
+
+A shimmering crystal clover
+   - PULLing a leaf from this rare little plant will grant a critical hit bonus
+     for 24 hours.
+
+A worn whetstone
+   - Nullifies the lesson cost of learning a weapon proficiency.
+
+A concoctorial strand
+   - Apply this to a pipe or vial that is not an artefact and it will convey artefact bonuses + non-decay/resetting if 
+not present!
+   - APPLY <strand> [TO] <item> (the strand is then consumed)
+   - This is consumed on use - SINGLE USE ONLY
+
+A grey and clouded glass bottle
+   - The cyclone bottle holds the power to bring about an adjacent room beckon
+   - SHAKE <bottle> to whip up the Azatlani Windspeaker's magic!
+   - PROBE <bottle> to see remaining charges
+
+A Ledolian Surcoat
+   - When EMPOWER'ed, grants the wielder +10 armour resistance to all elemental
+     and physical damage.
+   - Has 10 charges, each lasting 1 RL hour and can be used once every 3 RL
+     hours.
+   - This item can be CONSOLIDATE'ed to combine the charges of multiple items
+     into a single item.
+
+An ink-stained rose thorn
+   - Allows the instant application of a tattoo.
+   - Has 5 charges, can be used once per Achaea day/RLhour.
+   - Add INSTANT to the end of your INK command to use the item.
+   - You will still need the pre-requisite ability and inks to use this item.
+   - This item can be CONSOLIDATE'ed to combine the charges of multiple items
+     into a single item.
+
+Paper lanterns
+Paper lanterns are a new consumable item created to help celebrate Nissa's grand cultural showcase! When you open a 
+globe and get a lantern, the lantern will theme to your city!
+
+If you do not have a city you will also get a themed lantern, no fear!
+
+These lanterns can be lit, and they will fly up into the air to disappear and convey one of three gifts to the city as a
+whole! This will be either 5 credits in the city's coffers, a 15 minute critical hit bonus, or a 15 minute xp bonus!
+
+If you are a rogue lighting a lantern the bonuses are the critical hit bonus or the XP bonus, rogue lanterns do not 
+offer organisation credits.
+
+Lighting more lanterns will extend the duration of the crit or XP bonuses.
+
+       PREV |                                                   | NEXT
+   19.25.18 | House of Wonders                  Golden Giftbags | 19.25.20

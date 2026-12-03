@@ -37,3 +37,12 @@ Catalogs artefacts, talismans, promo items, and special equipment. Cross-referen
 | `catalog help` | Command reference |
 
 **Persistence:** `table.save/load` to `getMudletHomeDir()/itemcatalog` with `_ataxia_backup.itemcatalog` fallback. Integrated into `ataxia_saveSettings()`/`ataxia_loadSettings()`.
+
+**Source of the artefact rows (v4.7.582).** Each artefact with an `Artefact power:` line in HELP 19.10.2, 19.10.3,
+19.10.4 and 19.10.6 has its name, power and price from `kb/raw/help/`; `tier` is the rank of the price inside one
+power. 28 rows with names that the game does not have are gone. `test_item_catalog_help.lua` compares the two. The
+class artefacts and the Shop of Wonders rows are not compared with the game yet.
+
+**The `ARTEFACT LIST` row** is fixed width: the id, two spaces, a name column of 40, one space, then the original
+name. A name that fills its column has no second space, and such a row was lost before v4.7.582. A renamed item now
+gets the catalog entry of its original name.

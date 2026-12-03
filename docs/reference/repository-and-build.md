@@ -238,6 +238,7 @@ Open the `LEVI-Achaea/` folder in VS Code. Recommended extensions are in `.vscod
 | `/commit-split` | Group changed files by concern and commit each group atomically |
 | `/issue [bug\|feature\|crash] [desc]` | Create GitHub issue with structured sections |
 | `/new-adr [name]` | Scaffold a new Architecture Decision Record |
+| `/ask-the-game` | Get a game fact from the live game through Mudlet, with commands that only ask, and file it |
 | `/kb-ingest` | File new Achaea text from the inbox file into `kb/`, cross-check it against the code, report conflicts |
 | `/tooling-review` | Review last 2 weeks of Claude Code + VS Code updates for improvements |
 

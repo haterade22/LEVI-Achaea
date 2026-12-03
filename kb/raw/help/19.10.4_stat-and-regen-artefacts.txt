@@ -1,0 +1,163 @@
+19.10.4 Stat Altering and Regen Artefacts
+
+       PREV |                                                   | NEXT
+    19.10.3 | Defensive Artefacts               Artefact Armour | 19.10.5
+
+(see also: HELP ARTEFACTS, HELP ARTEFACT TRANSFERS, HELP ARTEFACT TRADEINS)
+
+Artefacts are special items that can be purchased only with Bound Credits. Unless otherwise stated, artefacts can be 
+purchased in Merentesh's series of shops in Delos. They will reset into your inventory frequently, which means they 
+cannot be loaned out, or stolen(!), for very long. Some only work for the owner. They never decay. They cannot be 
+changed to reset to anyone else's inventory, so do not buy artefacts of any kind if you intend to sell them.
+
+Note About Stacking
+-------------------
+Artefact effects (for similar artefacts) don't combine or stack. If you have, say, a Collar of Ceylon and a Collar of 
+Agatheis, then only one will boost damage of a magical nature. If you have a Logosian Ring and a Mayan Ring, then only 
+one will increase the value of sipping a health elixir. In general, the best item rules, but there may be exceptions. So
+don't count on having two artefacts and somehow stacking their effects.
+
+
+A hunter's belt:                                              400 Credits
+Artefact power: constitution
+ - This belt increases your constitution by 1.
+
+A Belt of the Titans:                                         1000 Credits
+Artefact power: constitution
+ - This belt increases your constitution by 2.
+
+A Belt of Aegis:                                              2000 Credits
+Artefact power: constitution
+ - This belt increases your constitution by 3.
+
+A Girdle of the Titans:                                       1000 Credits
+Artefact power: constitution
+ - This girdle increases your constitution by 2.
+
+A Girdle of Aegis:                                            2000 Credits
+Artefact power: constitution
+ - This girdle increases your constitution by 3.
+
+A pair of Ogre's Gauntlets:                                   500 Credits
+Artefact power: strength
+ - These gauntlets increase your strength by 1.
+ - Also works as a falconry glove.
+
+Gauntlets of the Aldar:                                       1250 Credits
+Artefact power: strength
+ - These gauntlets increase your strength by 2.
+ - Also works as a falconry glove.
+
+A pair of Logosian Gauntlets:                                 2500 Credits
+Artefact power: strength
+ - These gauntlets increase your strength by 3.
+ - Also works as a falconry glove.
+
+An Epicurean Sash:                                            500 Credits
+Artefact power: intelligence
+ - This sash increases your intelligence by 1.
+
+A Sash of Wisdom:                                             1250 Credits
+Artefact power: intelligence
+ - This sash increases your intelligence by 2.
+
+A Sash of Caymus:                                             2500 Credits
+Artefact power: intelligence
+ - This sash increases your intelligence by 3.
+
+Pixie's Boots:                                                500 Credits
+Artefact power: dexterity
+ - These boots increase your dexterity by 1.
+
+Boots of Dexterity:                                           1250 Credits
+Artefact power: dexterity
+ - These boots increase your dexterity by 2.
+
+Ethereal Boots:                                               2500 Credits
+Artefact power: dexterity
+ - These boots increase your dexterity by 3.
+
+A ring of endurance:                                          250 Credits
+Artefact power: endurance_regen
+ - Level 1 regeneration of endurance.
+
+A Band of Tenacity:                                           850 Credits
+Artefact power: endurance_regen
+ - Level 2 endurance regeneration.
+
+A Circlet of the Will:                                        300 Credits
+Artefact power: willpower_regen
+ - Level 1 regeneration of willpower.
+
+An Amulet of the Will:                                        300 Credits
+Artefact power: willpower_regen
+ - Level 1 regeneration of willpower.
+
+A Circlet of Determination:                                   850 Credits
+Artefact power: willpower_regen
+ - Level 2 willpower regeneration.
+
+An Amulet of Determination:                                   850 Credits
+Artefact power: willpower_regen
+ - Level 2 willpower regeneration.
+
+A glittering ring of vitality:                                300 Credits
+Artefact power: health_regen
+ - Level 1 health regeneration.
+ - See HELP REGEN for more details.
+
+A golden band of Draconic vigour:                             850 Credits
+Artefact power: health_regen
+ - Level 2 health regeneration.
+ - See HELP REGEN for more details.
+
+A silver ring of meditation:                                  300 Credits
+Artefact power: mana_regen
+ - Level 1 mana regeneration.
+ - See HELP REGEN for more details.
+
+A ring of Lucretian clarity:                                  850 Credits
+Artefact power: mana_regen
+ - Level 2 mana regeneration.
+ - See HELP REGEN for more details.
+
+A pair of Mayan Bracelets:                                    350 Credits
+Artefact power: reserves
+ - Increase max health and mana by 5%.
+
+A Ceylonese bracelet:                                         700 Credits
+Artefact power: reserves
+ - Increase max health and mana by 10%.
+
+A pair of Logosian Bracelets:                                 1400 Credits
+Artefact power: reserves
+ - Increase max health and mana by 15%.
+
+A Mayan ring:                                                 500 Credits
+Artefact power: health_sip
+ - Increase how much a health elixir heals you by 10%.
+
+A Ceylonese ring:                                             1000 Credits
+Artefact power: health_sip
+ - Increase how much a health elixir heals you by 20%.
+
+A Logosian ring:                                              2000 Credits
+Artefact power: health_sip
+ - Increase how much a health elixir heals you by 30%.
+
+A ring of Noxtra:                                             500 Credits
+Artefact power: mana_sip
+ - Increase how much a mana elixir heals you by 10%.
+
+A ring of Somnustra:                                          1000 Credits
+Artefact power: mana_sip
+ - Increase how much a mana elixir heals you by 20%.
+
+A ring of Lunastra:                                           2000 Credits
+Artefact power: mana_sip
+ - Increase how much a mana elixir heals you by 30%.
+
+
+
+       PREV |                                                   | NEXT
+    19.10.3 | Defensive Artefacts               Artefact Armour | 19.10.5

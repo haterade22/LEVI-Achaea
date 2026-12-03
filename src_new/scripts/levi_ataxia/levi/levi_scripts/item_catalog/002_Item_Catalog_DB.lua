@@ -38,6 +38,108 @@ itemCatalog = itemCatalog or {}
 -- Fields: type, category, power, effect, credits (optional), tier (optional)
 
 itemCatalog.kb = {
+  -- =========================================================================
+  -- ARTEFACTS WITH A POWER, from the game (HELP 19.10.2, .3, .4 and .6, 2026-12-03: kb/raw/help/).
+  -- The rows before v4.7.582 had names, levels and prices that the game does not have. tier = the
+  -- rank of the price among the artefacts of one power. test_item_catalog_help.lua compares the rows
+  -- with the files.
+  -- =========================================================================
+  ["anake's hood"]                      = { type="artefact", category="combat_defense", power="anti_spying", credits=400, effect="While you are wearing this hood, you will be protected from many attempts to eavesdrop on you" },
+  ["buckawn's amulet"]                  = { type="artefact", category="combat_defense", power="anti_web", credits=800, effect="Lets you avoid the web tattoo attack from players" },
+  ["buckawn's boots"]                   = { type="artefact", category="combat_defense", power="anti_web", credits=800, effect="Lets you avoid the web tattoo attack from players" },
+  ["glittering fishscale tunic"]        = { type="artefact", category="utility", power="breathe_underwater", credits=400, effect="This tunic will allow you to breathe underwater when worn" },
+  ["shard of the lesser lorewarden"]    = { type="artefact", category="combat_defense", power="class_switch_reduction", tier=1, credits=350, effect="Reduce the class switch cooldown to 1 hour" },
+  ["chip of the lesser lorewarden"]     = { type="artefact", category="combat_defense", power="class_switch_reduction", tier=2, credits=800, effect="Reduce the class switch cooldown to 10 minutes" },
+  ["stone of the lesser lorewarden"]    = { type="artefact", category="utility", power="class_switch_reduction", tier=3, credits=1600, effect="Reduce the class switch cooldown to 1 minute" },
+  ["talisman of obfuscation"]           = { type="artefact", category="combat_defense", power="conceal_illusions", credits=500, effect="Reduces the effectiveness of the lifevision defence by 33%" },
+  ["prismatic ring"]                    = { type="artefact", category="combat_defense", power="elemental_resistances", credits=600, effect="This ring has permanent versions of the various resistance ring enchantments" },
+  ["staff of illusion"]                 = { type="artefact", category="class_specific", power="illusion", tier=1, credits=500, effect="This staff gives you the ability to CONJURE ILLUSIONs" },
+  ["shar'ilian lightspire"]             = { type="artefact", category="class_specific", power="illusion", tier=2, credits=2000, effect="Level 2 Staff of Illusion!" },
+  ["mask of lifevision"]                = { type="artefact", category="combat_defense", power="lifevision", credits=500, effect="This mask gives access to the lifevision ability" },
+  ["ring of the magus"]                 = { type="artefact", category="combat_defense", power="magic_defence", credits=700, effect="Grants protection from magic-based attacks" },
+  ["prismatic lantern"]                 = { type="artefact", category="combat_defense", power="portal_identify", credits=350, effect="This lantern will allow you to see into a portal, determining its origin" },
+  ["mithril spurs"]                     = { type="artefact", category="travel", power="quickmount", credits=500, effect="These spurs grant access to the quickmount ability" },
+  ["robes of the magi"]                 = { type="artefact", category="combat_defense", power="reduce_mana", credits=1000, effect="Cuts your mana usage by 1/3" },
+  ["sash of eternal battle"]            = { type="artefact", category="combat_stats", power="reduced_endurance", credits=1000, effect="Cuts the endurance cost of almost all endurance-using abilities by 1/3" },
+  ["sailors' decree"]                   = { type="artefact", category="combat_defense", power="remote_seafaring", credits=1200, effect="Change your seafaring Specialisation at will when on a ship in harbour" },
+  ["shadowcloak"]                       = { type="artefact", category="combat_defense", power="shroud", credits=800, effect="This cloak gives access to the shroud ability when worn" },
+  ["orb of suppression"]                = { type="artefact", category="combat_defense", power="suppression", credits=500, effect="Conceal what artefacts you possess" },
+  ["bracelet of sustenance"]            = { type="artefact", category="combat_defense", power="sustenance", credits=550, effect="This bracelet conveys the benefit of being level 80+" },
+  ["miniature toolkit"]                 = { type="artefact", category="class_specific", power="trapmaster", credits=500, effect="Give the owner access to the TRAPS and DISARM abilities" },
+  ["goggles of whitesight"]             = { type="artefact", category="combat_defense", power="whitesight", credits=150, effect="These goggles allow you to see in blizzards" },
+  ["spectacles of whitesight"]          = { type="artefact", category="combat_defense", power="whitesight", credits=150, effect="These spectacles allow you to see in blizzards" },
+  ["vambraces of the berserker"]        = { type="artefact", category="combat_offense", power="battlerage_decay", credits=300, effect="Harness the power of the berserker to extend your battlerage's lifespan" },
+  ["band of the berserker"]             = { type="artefact", category="combat_offense", power="battlerage_support", credits=250, effect="Increase the damage dealt by your allies' conditional damage battlerage attacks" },
+  ["wolverine's claws"]                 = { type="artefact", category="combat_offense", power="burrow", credits=500, effect="These claws grant you the ability to BURROW" },
+  ["armband of celerity"]               = { type="artefact", category="combat_stats", power="celerity", credits=500, effect="Gives you an extra move/second before the \"Don't be so hasty\" message kicks in" },
+  ["fire pendant"]                      = { type="artefact", category="combat_offense", power="criticals", tier=1, credits=200, effect="This pendant increases your chance of critical hits by 2%" },
+  ["blood pendant"]                     = { type="artefact", category="combat_offense", power="criticals", tier=2, credits=600, effect="This pendant increases your chance of critical hits by 4%" },
+  ["stygian pendant"]                   = { type="artefact", category="combat_stats", power="criticals", tier=3, credits=1200, effect="This pendant increases your chance of critical hits by 6%" },
+  ["anklet of dashing"]                 = { type="artefact", category="travel", power="dash", credits=500, effect="Grants the ability to DASH/SPRINT" },
+  ["knotted leather cord"]              = { type="artefact", category="combat_offense", power="dauntless", credits=250, effect="Waive the gold cost for joining the Dauntless" },
+  ["flying carpet"]                     = { type="artefact", category="travel", power="entourage_flight", credits=300, effect="When you fly all adventurers following will follow along into the air" },
+  ["offspring talisman"]                = { type="artefact", category="combat_offense", power="faster_eq", tier=1, credits=500, effect="Reduces the time it takes to recover equilibrium, by about 7%" },
+  ["aldar diadem"]                      = { type="artefact", category="combat_stats", power="faster_eq", tier=2, credits=1000, effect="This diadem speeds up your equilibrium regain by about 15%" },
+  ["aldar talisman"]                    = { type="artefact", category="combat_offense", power="faster_eq", tier=2, credits=1000, effect="This talisman speeds up your equilibrium regain by about 15%" },
+  ["bracers of flame"]                  = { type="artefact", category="combat_offense", power="fire_mastery", credits=400, effect="These bracers give access to the FIRELASH and FIREWALL abilities" },
+  ["ring of flying"]                    = { type="artefact", category="travel", power="flying", credits=400, effect="Lets you FLY like an Atavian" },
+  ["bracers of frost"]                  = { type="artefact", category="combat_offense", power="frost_mastery", credits=1000, effect="These bracers give access to the FREEZE, DEEPFREEZE, and ICEWALL abilities" },
+  ["chitin greaves"]                    = { type="artefact", category="travel", power="leap", credits=500, effect="These greaves will grant you access to the LEAP ability" },
+  ["collar of ceylon"]                  = { type="artefact", category="combat_offense", power="magic_damage", tier=1, credits=400, effect="This collar increases the damage of your magical attacks by 10%" },
+  ["collar of diablerie"]               = { type="artefact", category="combat_offense", power="magic_damage", tier=2, credits=800, effect="This collar increases the damage of your magical attacks by 15%" },
+  ["collar of agatheis"]                = { type="artefact", category="combat_offense", power="magic_damage", tier=3, credits=1600, effect="This collar increases the damage of your magical attacks by 20%" },
+  ["spider-silk tether"]                = { type="artefact", category="combat_offense", power="pacing", credits=500, effect="Follow while they sprint away!" },
+  ["hood of the sphinx"]                = { type="artefact", category="utility", power="sphinx", credits=2500, effect="This hood grants the FULLSENSE ability and expands the use of FARSEE" },
+  ["veil of the sphinx"]                = { type="artefact", category="combat_offense", power="sphinx", credits=2500, effect="This veil grants the FULLSENSE ability and expands the use of FARSEE" },
+  ["brooch of the tempest"]             = { type="artefact", category="combat_defense", power="stability", credits=150, effect="This brooch will prevent the wind from blowing you off course when flying" },
+  ["scorpion's tail"]                   = { type="artefact", category="combat_offense", power="sting", credits=800, effect="This artefact will allow you to STING people, afflicting with the loki venom" },
+  ["spinning gyroscope"]                = { type="artefact", category="combat_offense", power="swift_predator", credits=500, effect="Halves the time to recover from use of the TRACK ability" },
+  ["vibrating stick"]                   = { type="artefact", category="travel", power="wormholes", tier=1, credits=800, effect="This stick lets you seek out and travel through wormholes" },
+  ["oscillating stick"]                 = { type="artefact", category="combat_offense", power="wormholes", tier=2, credits=1300, effect="In addition to allowing wormhole travel, provides the ability to see all wormholes in an area with WORM SOURCES" },
+  ["hunter's belt"]                     = { type="artefact", category="combat_stats", power="constitution", tier=1, credits=400, effect="This belt increases your constitution by 1" },
+  ["belt of the titans"]                = { type="artefact", category="combat_stats", power="constitution", tier=2, credits=1000, effect="This belt increases your constitution by 2" },
+  ["girdle of the titans"]              = { type="artefact", category="combat_stats", power="constitution", tier=2, credits=1000, effect="This girdle increases your constitution by 2" },
+  ["belt of aegis"]                     = { type="artefact", category="combat_stats", power="constitution", tier=3, credits=2000, effect="This belt increases your constitution by 3" },
+  ["girdle of aegis"]                   = { type="artefact", category="combat_stats", power="constitution", tier=3, credits=2000, effect="This girdle increases your constitution by 3" },
+  ["pixie's boots"]                     = { type="artefact", category="combat_stats", power="dexterity", tier=1, credits=500, effect="These boots increase your dexterity by 1" },
+  ["boots of dexterity"]                = { type="artefact", category="combat_stats", power="dexterity", tier=2, credits=1250, effect="These boots increase your dexterity by 2" },
+  ["ethereal boots"]                    = { type="artefact", category="combat_stats", power="dexterity", tier=3, credits=2500, effect="These boots increase your dexterity by 3" },
+  ["ring of endurance"]                 = { type="artefact", category="combat_stats", power="endurance_regen", tier=1, credits=250, effect="Level 1 regeneration of endurance" },
+  ["band of tenacity"]                  = { type="artefact", category="combat_stats", power="endurance_regen", tier=2, credits=850, effect="Level 2 endurance regeneration" },
+  ["glittering ring of vitality"]       = { type="artefact", category="combat_stats", power="health_regen", tier=1, credits=300, effect="Level 1 health regeneration" },
+  ["golden band of draconic vigour"]    = { type="artefact", category="combat_stats", power="health_regen", tier=2, credits=850, effect="Level 2 health regeneration" },
+  ["mayan ring"]                        = { type="artefact", category="combat_stats", power="health_sip", tier=1, credits=500, effect="Increase how much a health elixir heals you by 10%" },
+  ["ceylonese ring"]                    = { type="artefact", category="combat_stats", power="health_sip", tier=2, credits=1000, effect="Increase how much a health elixir heals you by 20%" },
+  ["logosian ring"]                     = { type="artefact", category="combat_stats", power="health_sip", tier=3, credits=2000, effect="Increase how much a health elixir heals you by 30%" },
+  ["epicurean sash"]                    = { type="artefact", category="combat_stats", power="intelligence", tier=1, credits=500, effect="This sash increases your intelligence by 1" },
+  ["sash of wisdom"]                    = { type="artefact", category="combat_stats", power="intelligence", tier=2, credits=1250, effect="This sash increases your intelligence by 2" },
+  ["sash of caymus"]                    = { type="artefact", category="combat_stats", power="intelligence", tier=3, credits=2500, effect="This sash increases your intelligence by 3" },
+  ["silver ring of meditation"]         = { type="artefact", category="combat_stats", power="mana_regen", tier=1, credits=300, effect="Level 1 mana regeneration" },
+  ["ring of lucretian clarity"]         = { type="artefact", category="combat_stats", power="mana_regen", tier=2, credits=850, effect="Level 2 mana regeneration" },
+  ["ring of noxtra"]                    = { type="artefact", category="combat_stats", power="mana_sip", tier=1, credits=500, effect="Increase how much a mana elixir heals you by 10%" },
+  ["ring of somnustra"]                 = { type="artefact", category="combat_stats", power="mana_sip", tier=2, credits=1000, effect="Increase how much a mana elixir heals you by 20%" },
+  ["ring of lunastra"]                  = { type="artefact", category="combat_stats", power="mana_sip", tier=3, credits=2000, effect="Increase how much a mana elixir heals you by 30%" },
+  ["mayan bracelets"]                   = { type="artefact", category="combat_stats", power="reserves", tier=1, credits=350, effect="Increase max health and mana by 5%" },
+  ["ceylonese bracelet"]                = { type="artefact", category="combat_stats", power="reserves", tier=2, credits=700, effect="Increase max health and mana by 10%" },
+  ["logosian bracelets"]                = { type="artefact", category="combat_stats", power="reserves", tier=3, credits=1400, effect="Increase max health and mana by 15%" },
+  ["ogre's gauntlets"]                  = { type="artefact", category="combat_stats", power="strength", tier=1, credits=500, effect="These gauntlets increase your strength by 1" },
+  ["gauntlets of the aldar"]            = { type="artefact", category="combat_stats", power="strength", tier=2, credits=1250, effect="These gauntlets increase your strength by 2" },
+  ["logosian gauntlets"]                = { type="artefact", category="combat_stats", power="strength", tier=3, credits=2500, effect="These gauntlets increase your strength by 3" },
+  ["amulet of the will"]                = { type="artefact", category="combat_stats", power="willpower_regen", tier=1, credits=300, effect="Level 1 regeneration of willpower" },
+  ["circlet of the will"]               = { type="artefact", category="combat_stats", power="willpower_regen", tier=1, credits=300, effect="Level 1 regeneration of willpower" },
+  ["amulet of determination"]           = { type="artefact", category="combat_stats", power="willpower_regen", tier=2, credits=850, effect="Level 2 willpower regeneration" },
+  ["circlet of determination"]          = { type="artefact", category="combat_stats", power="willpower_regen", tier=2, credits=850, effect="Level 2 willpower regeneration" },
+  ["gilded coinbox"]                    = { type="artefact", category="utility", power="banking", credits=900, effect="Portable access to all your bankaccounts" },
+  ["shopper's guidebook"]               = { type="artefact", category="utility", power="directory", credits=350, effect="Use the directory command from anywhere, for anywhere!" },
+  ["tippler's tap"]                     = { type="artefact", category="utility", power="fluid_expansion", tier=1, credits=300, effect="This vault will double the capacity of your liquid rift" },
+  ["sot's spigot"]                      = { type="artefact", category="utility", power="fluid_expansion", tier=2, credits=400, effect="This vault will triple the capacity of your liquid rift" },
+  ["phaestean faucet"]                  = { type="artefact", category="crafting", power="fluid_expansion", tier=3, credits=500, effect="This vault will quadruple the capacity of your liquid rift" },
+  ["prosperian attractor"]              = { type="artefact", category="crafting", power="gold_attractor", credits=200, effect="Gold dropped from a denizen that you have killed goes directly to your inventory" },
+  ["focusing lens"]                     = { type="artefact", category="utility", power="lastlogin", credits=150, effect="Use LASTLOGIN <playername> on your mutual allies to see when they last logged in to Achaea!" },
+  ["upright travelling trunk"]          = { type="artefact", category="utility", power="outfit_expansion", credits=150, effect="Double your outfit capacity!" },
+  ["prospero's lesser vault"]           = { type="artefact", category="utility", power="rift_expand", tier=1, credits=350, effect="This vault will double the capacity of your rift" },
+  ["prospero's greater vault"]          = { type="artefact", category="utility", power="rift_expand", tier=2, credits=500, effect="This vault will quadruple the capacity of your rift" },
+  ["tinkerer's kit"]                    = { type="artefact", category="utility", power="tinkering", credits=800, effect="Use the REPAIR/ENGRAVE/EMBROIDER commands without knowledge of the respective tradeskills" },
 
   -- =========================================================================
   -- OFFENSIVE ARTEFACTS
@@ -53,135 +155,31 @@ itemCatalog.kb = {
   ["iron armband of the fist"]          = { type="artefact", category="combat_offense", power="tekura_accuracy", tier=2, credits=500,  effect="+15% Tekura punch/kick accuracy" },
   ["steel armband of the fist"]         = { type="artefact", category="combat_offense", power="tekura_accuracy", tier=3, credits=1000, effect="+20% Tekura punch/kick accuracy" },
 
-  -- Magic Damage (magic_damage)
-  ["collar of ceylon"]                  = { type="artefact", category="combat_offense", power="magic_damage", tier=1, credits=500,  effect="+10% magical damage" },
-  ["collar of diablerie"]               = { type="artefact", category="combat_offense", power="magic_damage", tier=2, credits=1000, effect="+15% magical damage" },
-  ["collar of agatheis"]                = { type="artefact", category="combat_offense", power="magic_damage", tier=3, credits=2000, effect="+20% magical damage" },
-
   -- Weaponmastery Spec (weaponmastery_spec)
   ["insignia of finesse"]               = { type="artefact", category="combat_offense", power="weaponmastery_spec", tier=1, credits=200, effect="Switch weaponmastery spec every 6 hours" },
   ["shining insignia of finesse"]       = { type="artefact", category="combat_offense", power="weaponmastery_spec", tier=2, credits=400, effect="Switch weaponmastery spec every 3 hours" },
   ["peerless insignia of finesse"]      = { type="artefact", category="combat_offense", power="weaponmastery_spec", tier=3, credits=800, effect="Switch weaponmastery spec every 1 hour" },
 
-  -- Fire/Frost Mastery
-  ["bracers of flame"]                  = { type="artefact", category="combat_offense", power="fire_mastery", credits=400, effect="FIRELASH, FIREWALL abilities + tinderbox" },
-  ["bracers of frost"]                  = { type="artefact", category="combat_offense", power="frost_mastery", credits=400, effect="FREEZE, DEEPFREEZE, ICEWALL abilities" },
-
   -- Misc Offense
   ["shiny charm"]                       = { type="artefact", category="combat_offense", power="insidious_gaze", credits=350, effect="Gaze attacks ignore reflections" },
-  ["vambraces of the berserker"]        = { type="artefact", category="combat_offense", power="battlerage_decay", credits=200, effect="Slower battlerage decay" },
 
   -- =========================================================================
   -- DEFENSIVE ARTEFACTS
   -- =========================================================================
 
-  ["brooch of the tempest"]             = { type="artefact", category="combat_defense", power="stability", credits=250, effect="Prevents wind blowing you off course when flying" },
-  ["prismatic ring"]                    = { type="artefact", category="combat_defense", power="elemental_resistances", credits=500, effect="ACTIVATE <type> RESISTANCE (fire/cold/electric/magic)" },
-  ["buckawn's amulet"]                  = { type="artefact", category="combat_defense", power="anti_web", credits=350, effect="Immune to web tattoo attacks and thrown web bombs" },
-  ["shadowcloak"]                       = { type="artefact", category="combat_defense", power="shroud", credits=800, effect="Grants SHROUD ability when worn" },
-  ["anake's hood"]                      = { type="artefact", category="combat_defense", power="anti_spying", credits=400, effect="Blocks eavesdrop: grove watch, mind listen, puppetry listen" },
-  ["talisman of obfuscation"]           = { type="artefact", category="combat_defense", power="conceal_illusions", credits=200, effect="Reduces lifevision effectiveness by 33%" },
-  ["ring of the magus"]                 = { type="artefact", category="combat_defense", power="magic_defence", credits=350, effect="~15% magic damage protection" },
-
   -- =========================================================================
   -- STAT ALTERING & REGEN ARTEFACTS
   -- =========================================================================
 
-  -- Equilibrium Recovery (faster_eq)
-  ["circlet of the wise"]               = { type="artefact", category="combat_stats", power="faster_eq", tier=1, credits=500,  effect="7% faster equilibrium recovery" },
-  ["aldar diadem"]                      = { type="artefact", category="combat_stats", power="faster_eq", tier=2, credits=1000, effect="15% faster equilibrium recovery" },
-
-  -- Celerity
-  ["armband of celerity"]               = { type="artefact", category="combat_stats", power="celerity", credits=500, effect="Extra move/second before 'Don't be hasty'" },
-
-  -- Critical Hit (criticals)
-  ["stygian token"]                     = { type="artefact", category="combat_stats", power="criticals", tier=1, credits=500,  effect="+2% critical hit chance" },
-  ["stygian coin"]                      = { type="artefact", category="combat_stats", power="criticals", tier=2, credits=1000, effect="+4% critical hit chance" },
-  ["stygian pendant"]                   = { type="artefact", category="combat_stats", power="criticals", tier=3, credits=2000, effect="+6% critical hit chance" },
-
-  -- Strength (strength)
-  ["ogre gauntlets"]                    = { type="artefact", category="combat_stats", power="strength", tier=1, credits=500,  effect="+1 STR" },
-  ["troll gauntlets"]                   = { type="artefact", category="combat_stats", power="strength", tier=2, credits=1000, effect="+2 STR" },
-  ["logosian gauntlets"]                = { type="artefact", category="combat_stats", power="strength", tier=3, credits=2000, effect="+3 STR (also falconry glove)" },
-
-  -- Dexterity (dexterity)
-  ["buckled boots"]                     = { type="artefact", category="combat_stats", power="dexterity", tier=1, credits=500,  effect="+1 DEX" },
-  ["winged boots"]                      = { type="artefact", category="combat_stats", power="dexterity", tier=2, credits=1000, effect="+2 DEX" },
-  ["pixie's boots"]                     = { type="artefact", category="combat_stats", power="dexterity", tier=3, credits=2000, effect="+3 DEX" },
-
-  -- Constitution (constitution)
-  ["girdle of the titans"]              = { type="artefact", category="combat_stats", power="constitution", tier=1, credits=500,  effect="+1 CON" },
-  ["girdle of fortitude"]               = { type="artefact", category="combat_stats", power="constitution", tier=2, credits=1000, effect="+2 CON" },
-  ["girdle of aegis"]                   = { type="artefact", category="combat_stats", power="constitution", tier=3, credits=2000, effect="+3 CON" },
-
-  -- Intelligence (intelligence)
-  ["sash of insight"]                   = { type="artefact", category="combat_stats", power="intelligence", tier=1, credits=500,  effect="+1 INT" },
-  ["sash of acumen"]                    = { type="artefact", category="combat_stats", power="intelligence", tier=2, credits=1000, effect="+2 INT" },
-  ["sash of wisdom"]                    = { type="artefact", category="combat_stats", power="intelligence", tier=3, credits=2000, effect="+3 INT" },
-
-  -- Health Sip (health_sip)
-  ["mayan ring"]                        = { type="artefact", category="combat_stats", power="health_sip", tier=1, credits=500,  effect="+10% health elixir healing" },
-  ["ring of endurance"]                 = { type="artefact", category="combat_stats", power="health_sip", tier=2, credits=1000, effect="+20% health elixir healing" },
-  ["logosian ring"]                     = { type="artefact", category="combat_stats", power="health_sip", tier=3, credits=2000, effect="+30% health elixir healing" },
-
-  -- Mana Sip (mana_sip)
-  ["ring of socresia"]                  = { type="artefact", category="combat_stats", power="mana_sip", tier=1, credits=500,  effect="+10% mana elixir healing" },
-  ["ring of pestilence"]                = { type="artefact", category="combat_stats", power="mana_sip", tier=2, credits=1000, effect="+20% mana elixir healing" },
-  ["ring of lunastra"]                  = { type="artefact", category="combat_stats", power="mana_sip", tier=3, credits=2000, effect="+30% mana elixir healing" },
-
   -- Health Regen (health_regen)
-  ["boar tusk"]                         = { type="artefact", category="combat_stats", power="health_regen", tier=1, credits=400,  effect="Level 1 passive health regeneration" },
-  ["ivory boar tusk"]                   = { type="artefact", category="combat_stats", power="health_regen", tier=2, credits=800,  effect="Level 2 passive health regeneration" },
   ["suremekh'neina"]                    = { type="artefact", category="combat_stats", power="health_regen", tier=3, credits=1600, effect="Level 3 passive health AND mana regeneration" },
-
-  -- Mana Regen (mana_regen)
-  ["crescent moon"]                     = { type="artefact", category="combat_stats", power="mana_regen", tier=1, credits=400,  effect="Level 1 passive mana regeneration" },
-  ["half moon"]                         = { type="artefact", category="combat_stats", power="mana_regen", tier=2, credits=800,  effect="Level 2 passive mana regeneration" },
-
-  -- Endurance Regen (endurance_regen)
-  ["ring of tenacity"]                  = { type="artefact", category="combat_stats", power="endurance_regen", tier=1, credits=200, effect="Level 1 endurance regeneration" },
-  ["band of tenacity"]                  = { type="artefact", category="combat_stats", power="endurance_regen", tier=2, credits=400, effect="Level 2 endurance regeneration" },
-  ["circlet of tenacity"]               = { type="artefact", category="combat_stats", power="endurance_regen", tier=3, credits=800, effect="Level 3 endurance regeneration" },
-
-  -- Willpower Regen (willpower_regen)
-  ["ring of determination"]             = { type="artefact", category="combat_stats", power="willpower_regen", tier=1, credits=200, effect="Level 1 willpower regeneration" },
-  ["circlet of determination"]          = { type="artefact", category="combat_stats", power="willpower_regen", tier=2, credits=400, effect="Level 2 willpower regeneration" },
-  ["crown of determination"]            = { type="artefact", category="combat_stats", power="willpower_regen", tier=3, credits=800, effect="Level 3 willpower regeneration" },
-
-  -- Reserves (reserves)
-  ["atavian bracelets"]                 = { type="artefact", category="combat_stats", power="reserves", tier=1, credits=400,  effect="+5% max health AND mana" },
-  ["mayan bracelets"]                   = { type="artefact", category="combat_stats", power="reserves", tier=2, credits=800,  effect="+10% max health AND mana" },
-  ["logosian bracelets"]                = { type="artefact", category="combat_stats", power="reserves", tier=3, credits=1600, effect="+15% max health AND mana" },
-
-  -- Reduced Endurance
-  ["sash of eternal battle"]            = { type="artefact", category="combat_stats", power="reduced_endurance", credits=400, effect="33% less endurance drain in combat" },
 
   -- =========================================================================
   -- MISCELLANEOUS / UTILITY ARTEFACTS
   -- =========================================================================
 
-  ["anklet of dashing"]                 = { type="artefact", category="travel", power="dash", credits=850, effect="DASH ability - instant room movement" },
-  ["chitin greaves"]                    = { type="artefact", category="travel", power="leap", credits=350, effect="LEAP ability - jump over obstacles/walls" },
-  ["ring of flying"]                    = { type="artefact", category="travel", power="flying", credits=500, effect="Permanent flight without wings" },
-  ["flying carpet"]                     = { type="artefact", category="travel", power="entourage", credits=350, effect="Followers can fly with you" },
-  ["mithril spurs"]                     = { type="artefact", category="travel", power="quickmount", credits=350, effect="Faster mount balance + vault with no balance loss" },
-
-  -- Rift Expand
-  ["prospero's vault"]                  = { type="artefact", category="utility", power="rift_expand", tier=1, credits=500,  effect="2x rift capacity" },
-  ["prospero's greater vault"]          = { type="artefact", category="utility", power="rift_expand", tier=2, credits=1000, effect="4x rift capacity (quadruple)" },
-
-  -- Wormholes
-  ["vibrating stick"]                   = { type="artefact", category="travel", power="wormholes", tier=1, credits=500, effect="Access to wormhole travel network" },
-
   -- Utility
   ["oval mask"]                         = { type="artefact", category="utility", power="lifevision", credits=350, effect="See health percentages of everyone in room" },
-  ["hood of the sphinx"]                = { type="artefact", category="utility", power="sphinx", credits=400, effect="FULLSENSE (see all adventurers in area) + expanded FARSEE" },
-  ["glittering fishscale tunic"]        = { type="artefact", category="utility", power="breathe_underwater", credits=400, effect="Permanent underwater breathing" },
-  -- Class Switch
-  ["stone of the lesser lorewarden"]    = { type="artefact", category="utility", power="class_switch_reduction", tier=1, credits=250, effect="Reduced class switch cooldown" },
-  ["stone of lesser lorewarden"]        = { type="artefact", category="utility", power="class_switch_reduction", tier=1, credits=250, effect="Reduced class switch cooldown" },
-  ["stone of lorewarden"]               = { type="artefact", category="utility", power="class_switch_reduction", tier=2, credits=500, effect="Further reduced class switch cooldown" },
-  ["stone of greater lorewarden"]       = { type="artefact", category="utility", power="class_switch_reduction", tier=3, credits=1000, effect="Class switch cooldown to 1 minute" },
 
   -- Trait Reset
   ["grimoire of adaptation"]            = { type="artefact", category="utility", power="trait_reset", tier=1, credits=1000, effect="Reset traits once per RL day" },
@@ -191,12 +189,8 @@ itemCatalog.kb = {
   -- CRAFTING & ECONOMY ARTEFACTS
   -- =========================================================================
 
-  ["phaestean tap"]                     = { type="artefact", category="crafting", power="fluid_expansion", tier=1, credits=250,  effect="2x liquid rift capacity" },
-  ["phaestean spigot"]                  = { type="artefact", category="crafting", power="fluid_expansion", tier=2, credits=500,  effect="3x liquid rift capacity" },
-  ["phaestean faucet"]                  = { type="artefact", category="crafting", power="fluid_expansion", tier=3, credits=1000, effect="4x liquid rift capacity (quadruple)" },
   ["prospector's journal"]              = { type="artefact", category="crafting", power="mine_capacity", tier=1, credits=250, effect="+1 mine ownership capacity" },
   ["prospector's almanac"]              = { type="artefact", category="crafting", power="mine_capacity", tier=2, credits=500, effect="+2 mine ownership capacity" },
-  ["prosperian attractor"]              = { type="artefact", category="crafting", power="gold_attractor", credits=350, effect="Gold from kills goes directly to inventory" },
   ["sand-worn bandolier"]               = { type="artefact", category="crafting", power="jars_capacity", credits=200, effect="+5 jar slots for alchemist" },
   ["wax stick encased in mithril"]      = { type="artefact", category="crafting", power="water_sketch", credits=150, effect="Sketch runes on water surfaces" },
 
@@ -267,12 +261,8 @@ itemCatalog.kb = {
 
   -- Occultist
   ["funereal amphora"]                  = { type="artefact", category="class_specific", power="desert_sorcerer", credits=350, effect="+10% chaos damage, faster instill" },
-  ["illusion staff"]                    = { type="artefact", category="class_specific", power="illusion", tier=1, credits=350, effect="500 char limit illusion staff" },
-  ["shar'ilian lightspire"]             = { type="artefact", category="class_specific", power="illusion", tier=2, credits=700, effect="1000 char limit, color, area/continent illusions" },
-  ["staff of illusion"]                 = { type="artefact", category="class_specific", power="illusion", tier=3, credits=1400, effect="2000 char limit, full features" },
 
   -- Jester
-  ["miniature toolkit"]                 = { type="artefact", category="class_specific", power="trapmaster", credits=500, effect="Access TRAPS/DISARM; Jester/Sentinel DISARM never fails" },
   ["prankster's blackjack"]             = { type="artefact", category="class_specific", power="jester_blackjack", tier=1, credits=350, effect="Artefact blackjack 66/220/220" },
   ["carnivalis blackjack"]              = { type="artefact", category="class_specific", power="jester_blackjack", tier=2, credits=800, effect="Artefact blackjack 69/230/230" },
   ["pandora's blackjack"]               = { type="artefact", category="class_specific", power="jester_blackjack", tier=3, credits=1600, effect="Artefact blackjack 72/240/240" },

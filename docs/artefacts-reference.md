@@ -4,6 +4,8 @@ Comprehensive reference of all available artefacts in Achaea, compiled from offi
 
 **Note About Stacking**: Artefact effects for similar artefacts don't combine or stack. The best item rules.
 
+**Wrong rows (2026-12-03)**: many names, levels and prices below do not agree with the game (example: the Mayan Bracelets are 350 credits and +5%, not 800 and +10%). For 19.10.2, 19.10.3, 19.10.4 and 19.10.6 the game's own text is in [`kb/raw/help/`](../kb/raw/help/), and it wins. `itemCatalog.kb` follows it since v4.7.582. One item in the game: `ARTSEARCH <name>`.
+
 **Racial level-1 powers (since 2026-11-24)**: each race has one power below at level 1 for free; an owned artefact of that power wins. The race table and the rules: [`kb/changes/2026-11-24_racial-artefact-bonuses.md`](../kb/changes/2026-11-24_racial-artefact-bonuses.md).
 
 ---

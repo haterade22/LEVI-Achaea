@@ -31,6 +31,10 @@ packageName: ''
 --          The player decides once: `stocklog keep <item>` or `stocklog extra <item>`.
 --   silent consumables, commodities and collections (STACKS), `keep` items, all else we carry.
 --
+-- A stocking gives many artefacts under another name ("Ironbeard's armband" is an Armband of Celerity).
+-- The game's ARTEFACT LIST has the original name; the item catalog keeps it (`catalog quick`), and THEMED
+-- has the ones we saw. The item then counts as its original (v4.7.582).
+--
 -- An item that ARTEFACT POWER LIST OWNED names (misc_scripts/033) holds a power, so it is never an
 -- extra: a power can sit on an item whose name says nothing about it.
 
@@ -41,7 +45,8 @@ local D = ataxiaDuplicates
 local TIMEOUT = 5         -- seconds to wait for the lists
 local AFTER_STOCKING = 3  -- seconds after the last stocking, so a row of openings gives one report
 
--- The game's own power names (kb/raw/artefacts, one file for each). An item_catalog entry whose
+-- The game's own power names (kb/raw/artefacts, one file for each; the last three rows: the "Artefact
+-- power" lines of kb/raw/help/19.10.*). An item_catalog entry whose
 -- power is not here (an earring of Sinope, a vial, a paragon) makes no claim about stacking.
 D.POWERS = {}
 for p in ([[anti_spying anti_web battlerage_decay bomb_duplication breathe_underwater celerity
@@ -54,12 +59,21 @@ for p in ([[anti_spying anti_web battlerage_decay bomb_duplication breathe_under
   quickmount rapid_resonation reduced_endurance reserves resilient_miriads rift_expand shin_drain
   silent_telepathy sorcerous_insight sphinx stability strength surging_waves swift_runes swiftcurse
   symphonic_master tekura_accuracy totems trapmaster tuning unending_avalanche unyielding_stone
-  water_sketch weaponmastery_spec weaving_mastery willpower_regen wormholes]]):gmatch("%S+") do
+  water_sketch weaponmastery_spec weaving_mastery willpower_regen wormholes
+  banking battlerage_support burrow dauntless directory lastlogin lifevision outfit_expansion pacing
+  portal_identify reduce_mana remote_seafaring shroud sting suppression sustenance swift_predator
+  tinkering whitesight]]):gmatch("%S+") do
   D.POWERS[p] = true
 end
 
--- One is enough, by the user's word (2026-12-03: "I dont need 3 lyres").
-D.UNIQUE = { ["lasallian lyre"] = true }
+-- One is enough. The lyre: the user's word (2026-12-03: "I dont need 3 lyres"), and HELP: STRUM it for the
+-- prismatic barrier. The tome: HELP says only READ it, for how much of an area we explored.
+D.UNIQUE = { ["lasallian lyre"] = true, ["explorer's tome"] = true }
+
+-- Name in our hands -> original name, from the game's ARTEFACT LIST (2026-12-03).
+D.THEMED = { ["ironbeard's armband"] = "armband of celerity", ["halfling's hood"] = "anake's hood",
+  ["shimmering multitude of silver mayan bracelets"] = "mayan bracelets",
+  ["reindeer wrangler's boomerang"] = "deep red boomerang" }
 
 -- Weapons: how many of ONE name we need (the user, 2026-12-03). Two of each weapon that is wielded in
 -- pairs, one of each other. A staff is not here: each is made for one class, so the player decides.
@@ -75,7 +89,7 @@ D.STACKS = {
   "^scintillating gem of ", "tickets?$", "^group of ", "^%d+ ", "mayan crown", "clay chip",
   "stone of wonder", "vial$", "^phial of ", "lucrescent nut", "sparkling snow", "glittering mud",
   "glitter bomb", "unusual hourglass", "shard of enamel", "sigil$", "earring of sinope", "token$",
-  "voucher$", "^playing card", "stocking$", "giftbag", "giftbox", "cache$", "talisman piece",
+  "voucher$", "^playing card", "baalzadeen lantern$", "^wooden box of parts$", "stocking$", "giftbag", "giftbox", "cache$", "talisman piece",
 }
 
 local function echo(msg) if ataxiaEcho then ataxiaEcho(msg) end end
@@ -83,7 +97,7 @@ local function echo(msg) if ataxiaEcho then ataxiaEcho(msg) end end
 -- "a pair of Mayan Bracelets" -> "mayan bracelets"
 function ataxiaDuplicates_norm(name)
   local n = tostring(name or ""):lower():gsub("^%s+", ""):gsub("[%s%.]+$", "")
-  n = n:gsub("^the ", ""):gsub("^an? ", ""):gsub("^pair of ", "")
+  n = n:gsub("^the ", ""):gsub("^an? ", ""):gsub("^pair of ", ""):gsub("^set of ", "")
   return n
 end
 local norm = ataxiaDuplicates_norm
@@ -93,6 +107,15 @@ local norm = ataxiaDuplicates_norm
 local function known(n)
   local kb = type(itemCatalog) == "table" and itemCatalog.kb
   return type(kb) == "table" and (kb[n] or kb["pair of " .. n]) or nil
+end
+
+-- The normal original name of an item that has another name now, or nil.
+local function original(it)
+  local items = type(itemCatalog) == "table" and itemCatalog.items
+  local rec = type(items) == "table" and items[tonumber(it.id)]
+  local o = type(rec) == "table" and rec.originalName
+  if type(o) == "string" and o ~= "" and o ~= "N/A" then return norm(o) end
+  return D.THEMED[norm(it.name)]
 end
 
 -- The player's marks, saved with the stocking totals: { [normal name] = "keep" | "extra" }
@@ -119,17 +142,16 @@ local function weaponNeed(n)
   return nil
 end
 
--- "keep", "extra", "power" (and the catalog entry), "weapon" (and how many we need), "check", or nil
--- for all else.
-function ataxiaDuplicates_class(name)
-  local n = norm(name)
+-- "keep", "extra", "power" (and the catalog entry), "weapon" (and how many we need), "check", "stack",
+-- or nil for all else.
+local function classOf(n)
   local mark = marks()[n]
   if mark then return mark end
   local e = known(n)
   if e and D.POWERS[e.power] then return "power", e end
   if D.UNIQUE[n] then return "extra" end
   for _, p in ipairs(D.STACKS) do
-    if n:find(p) then return nil end
+    if n:find(p) then return "stack" end
   end
   if e or fromStocking(n) then
     local need = weaponNeed(n)
@@ -137,6 +159,22 @@ function ataxiaDuplicates_class(name)
     return "check"
   end
   return nil
+end
+
+-- The kind, its detail, and the normal name that gave it. `orig`: the original name, or nil. The name in
+-- our hands decides first; the original decides when that name says nothing, or when it has a power or is
+-- a one-only item.
+function ataxiaDuplicates_class(name, orig)
+  local n = norm(name)
+  local kind, detail = classOf(n)
+  if orig and orig ~= n and (kind == nil or kind == "check") then
+    local k, d = classOf(orig)
+    if k and (kind == nil or marks()[orig] or k == "power" or k == "extra") then
+      kind, detail, n = k, d, orig
+    end
+  end
+  if kind == "stack" then return nil end
+  return kind, detail, n
 end
 
 local function inUse(it)
@@ -172,7 +210,7 @@ function ataxiaDuplicates_find(items)
     groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, list = {} }
     local id = tonumber(it.id)
     for _, had in ipairs(groups[key].list) do if had.id == id then return end end
-    table.insert(groups[key].list, { id = id, name = it.name, where = it.where, level = level,
+    table.insert(groups[key].list, { id = id, name = it.name, orig = original(it), where = it.where, level = level,
       holds = holders[id] == true, used = inUse(it) })
   end
 
@@ -180,13 +218,13 @@ function ataxiaDuplicates_find(items)
     local id = tonumber(it.id)
     if id and not seen[id] then
       seen[id] = true
-      local kind, e = ataxiaDuplicates_class(it.name)
+      local kind, e, n = ataxiaDuplicates_class(it.name, original(it))
       if kind == "power" then
         put("power:" .. e.power, "extra", e.power, it, tonumber(e.tier) or 1)
       elseif kind == "weapon" then
-        put("name:" .. norm(it.name), "extra", nil, it, 1, e)
+        put("name:" .. n, "extra", nil, it, 1, e)
       elseif kind == "extra" or kind == "check" then
-        put("name:" .. norm(it.name), kind, nil, it, 1)
+        put("name:" .. n, kind, nil, it, 1)
       end
     end
   end
@@ -232,8 +270,9 @@ local function finish()
     echo("Duplicates: the game did not send the inventory, so nothing was compared. Try STOCKLOG EXTRAS again.")
     return
   end
-  local unread = 0
-  for _ in pairs(s.pending) do unread = unread + 1 end
+  local unread = {}
+  for _, name in pairs(s.pending) do unread[#unread + 1] = name end
+  table.sort(unread)
   s.done(ataxiaDuplicates_find(s.items), unread, #s.items)
 end
 
@@ -259,7 +298,8 @@ function ataxiaDuplicates_onList()
     if type(it) == "table" and it.id and it.name then
       s.items[#s.items + 1] = { id = it.id, name = it.name, attrib = it.attrib, where = where }
       local id = tostring(it.id)
-      if type(it.attrib) == "string" and it.attrib:find("c", 1, true) and not s.asked[id] then
+      if type(it.attrib) == "string" and it.attrib:find("c", 1, true) and not s.asked[id]
+          and not norm(it.name):find("top hat$") then   -- HELP: a top hat never shows what is in it
         s.asked[id], s.pending[id], asked = true, it.name .. " (" .. id .. ")", true
         ask("Char.Items.Contents " .. id)
       end
@@ -269,7 +309,7 @@ function ataxiaDuplicates_onList()
   if s.gotInv and next(s.pending) == nil then finish() end
 end
 
--- done(result, unread containers, items read)
+-- done(result, names of the unread containers, items read)
 function ataxiaDuplicates_scan(done)
   if ataxiaTemp.dupScan then return false end
   ataxiaTemp.dupScan = { items = {}, pending = {}, asked = {}, done = done }
@@ -288,10 +328,22 @@ local function place(it)
   return it.where and ("in " .. it.where) or "carried"
 end
 
+local function title(it)
+  return it.orig and (it.name .. " = " .. it.orig) or it.name
+end
+
+local MANY = 5   -- more copies than this are one row with a count (124 lanterns gave 124 rows, live)
+
 local function showRows(rows, colour)
   for _, r in ipairs(rows) do
-    for _, it in ipairs(r.items) do
-      cecho(string.format("<%s>  %-8d %-38s <grey>%s\n", colour, it.id, it.name, place(it)))
+    if #r.items > MANY then
+      local some = {}
+      for i = 1, MANY do some[i] = r.items[i].id end
+      cecho(string.format("<%s>  %d x %s <grey>(%s, ...)\n", colour, #r.items, title(r.items[1]), table.concat(some, ", ")))
+    else
+      for _, it in ipairs(r.items) do
+        cecho(string.format("<%s>  %-8d %-38s <grey>%s\n", colour, it.id, title(it), place(it)))
+      end
     end
     for _, k in ipairs(r.kept) do
       cecho(string.format("<green>    keep %d %s<grey>, %s%s\n", k.id, k.name, place(k),
@@ -308,10 +360,20 @@ local function report(result, unread, n)
     cecho("<gold>Duplicates you decide on, once: STOCKLOG KEEP <item> or STOCKLOG EXTRA <item>\n")
     showRows(result.check, "yellow")
   end
-  if unread > 0 then
-    cecho(string.format("<orange>  %d containers did not answer, so their contents are not compared.\n", unread))
+  if #unread > 0 then
+    cecho("<orange>  Not compared, because it did not show its contents: " .. table.concat(unread, ", ")
+      .. ". A closed container does not answer: OPEN it first.\n")
   end
   cecho("<grey>  PROBE an item before you trade it: two items of one name can differ.\n")
+  cecho("<grey>  ARTEFACT <id> VALUE shows the credits. A renamed item can be known only after CATALOG QUICK.\n")
+  for _, r in ipairs(result.extra) do
+    for _, it in ipairs(r.items) do
+      if it.orig then
+        cecho("<grey>  To keep the look of a renamed one: HELP ARTEFACT TRADEINS, DESCRIPTION MERGE (25 credits).\n")
+        return
+      end
+    end
+  end
 end
 
 -- After a stocking: one report about what the stockings gave, and silence when all of it is of use.
@@ -334,8 +396,8 @@ function ataxiaDuplicates_afterStocking(got)
       local function only(rows)
         local out = {}
         for _, r in ipairs(rows) do
-          local hit = new[norm(r.keep.name)]
-          for _, it in ipairs(r.items) do hit = hit or new[norm(it.name)] end
+          local hit = new[norm(r.keep.name)] or new[r.keep.orig]
+          for _, it in ipairs(r.items) do hit = hit or new[norm(it.name)] or new[it.orig] end
           if hit then out[#out + 1] = r end
         end
         return out
@@ -349,7 +411,8 @@ end
 -- `stocklog extras`, `stocklog keep|extra|auto <item>`
 function ataxiaDuplicates_command(verb, name)
   if verb == "extras" then
-    if not ataxiaDuplicates_scan(report) then echo("Duplicates: a scan is running.") end
+    echo(ataxiaDuplicates_scan(report) and "Duplicates: reading your inventory and containers."
+      or "Duplicates: a scan is running.")
     return
   end
   local n = norm(name)

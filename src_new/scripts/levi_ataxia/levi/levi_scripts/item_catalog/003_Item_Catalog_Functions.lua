@@ -51,6 +51,10 @@ function itemCatalog.registerItem(id, name, opts)
 
   local existing = itemCatalog.items[numId] or {}
   local _, kbKey = itemCatalog.lookup(name)
+  local orig = opts.originalName or existing.originalName
+  if not kbKey and orig and orig ~= "N/A" then   -- renamed: the original name says what it is
+    _, kbKey = itemCatalog.lookup(orig)
+  end
 
   itemCatalog.items[numId] = {
     id            = numId,
@@ -120,9 +124,10 @@ function itemCatalog.startArtefactListScan()
   )
   table.insert(itemCatalog.state.triggers, dashTrigger)
 
-  -- Data line trigger: captures ID, name, originalName
+  -- Data line trigger: captures ID, name, originalName. The name column is 40 wide, then one space: a
+  -- long name fills it, so two spaces are not always there (three Mayan Bracelets were lost, 2026-12-03).
   local dataTrigger = tempRegexTrigger(
-    [[^\s+(\d+)\s{2,}(.+?)\s{2,}(\S.*)$]],
+    [[^\s+(\d+)\s{2}(.{40}) (\S.*)$]],
     function()
       local id = matches[2]
       local name = matches[3]:match("^%s*(.-)%s*$")

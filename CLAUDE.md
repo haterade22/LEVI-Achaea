@@ -74,6 +74,7 @@ Treat "the tests pass and it builds" as *necessary but not sufficient*. A task i
 - **A finding is a hypothesis.** What a subagent, a workflow, Codex or a reviewer reports is read at its named source before any fix. Reviewers have been wrong here in both directions.
 - **A verifier that returns nothing is UNVERIFIED, never REFUTED.** A dead or empty verifier says nothing about the claim.
 - **A negative search names its scope.** "No match in `src_new/triggers`", not "it does not exist".
+- **Ask the game (the maintainer's standing rule, 2026-12-03).** When you need a game fact that `kb/` does not have and Mudlet is open, get it yourself with the commands that only ask (`HELP`, `ARTSEARCH`, `PROBE`, `AB`, GMCP): the skill `/ask-the-game` (`.claude/skills/ask-the-game/SKILL.md`). Do not guess, and do not send the maintainer to look.
 - **Say what was not covered:** the live game, Linux paths, the CI run on `main`, a file you did not open.
 - **Lessons are grep-first.** Before a change in an area, grep the headings and the bold bullet openings of `.claude/AGENTS.md` (and of the memory file `bug-patterns.md`) for that area. Do not read them whole, and do not skip them.
 
