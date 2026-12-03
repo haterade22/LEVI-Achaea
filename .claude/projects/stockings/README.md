@@ -50,7 +50,8 @@ copy in for the same credits and costs 25.
 
 - **What we hold:** GMCP `Char.Items.Inv`, then `Char.Items.Contents <id>` for each item with the flag `c`.
   A container answers as a `Char.Items.List` with location `rep<id>` (live, 2026-12-03: 12 of 14 answered, each
-  in about 0.05 s). **A closed container does not answer** (PROBE: "It is closed"), so the report names it. A top
+  in about 0.05 s). **A closed container does not answer** (PROBE: "It is closed"), so the report names it.
+  **Packs do not count** (the maintainer, 2026-12-03): no pack is an extra, and no pack is read, so an artefact inside one is not compared. A top
   hat never answers (HELP: you see only if it is empty), so it is not asked. A newline follows each request, because the game can hold a GMCP
   answer until the next input. After 5 s the report comes with what arrived.
 - **Another name** (v4.7.582): a stocking gives the Logosmas version of an artefact, with its own name in our
@@ -59,7 +60,8 @@ copy in for the same credits and costs 25.
   proves it. `itemCatalog.items[id].originalName` has it after `catalog quick`; `D.THEMED` has the four we saw.
   The name in our hands decides first, then the original.
 - **Extra:** grouped by artefact power (`D.POWERS`, the game's 74 names in `kb/raw/artefacts/`), through the
-  item catalog's EXACT name, never its partial match. The one to keep has the highest level, then holds a
+  item catalog's EXACT name, never its partial match. Only the SAME power at the SAME level is a copy (the maintainer,
+  2026-12-03, v4.7.588): level 1 bracelets are no extra because we hold level 3. The one to keep holds a
   power in the game's list (`misc_scripts/033`), then is worn or wielded, then is the oldest. A holder in
   that list is never an extra, whatever its name. Also an extra: a second copy of a `D.UNIQUE` item (the
   Lasallian lyre, the Explorer's Tome) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note

@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-03 - v4.7.588: an extra is the same power at the same level, and packs do not count
+
+**Why.** The maintainer, about `stocklog extras`: "Backpacks dont count in this. Additionally, the artefacts have to be an exactly match according to artefact
+power. I dont want to trade in level 3 health bracelets for a level 1 bracelet". The report called level 1 Mayan Bracelets an extra because we hold the level 3 pair.
+
+- **An extra has the same artefact power at the same level** as an item that we keep. Each level of a power is compared only with itself.
+- **The level of a worn artefact is the game's** (`ARTEFACT POWER LIST OWNED`), so Pixie's Boots at level 3 are no copy of new ones at level 1.
+- **Packs do not count.** A pack is never an extra, its contents are not read, and a closed pack gives no line. So a duplicate inside a pack is not found.
+
+**How.** `misc_scripts/045` (`ataxiaDuplicates_find`, `isPack`).
+
 ## 2026-12-03 - v4.7.587: a Magi attacks a fast denizen instead of casting reflections
 
 **Why.** Two deaths in one wade, both to firestorm elementals (`kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt`). In the second we were alone with one, it had 4% health left and we had 10,650. In the last 10 s one

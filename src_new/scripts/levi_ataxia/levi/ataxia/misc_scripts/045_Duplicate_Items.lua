@@ -24,7 +24,8 @@ packageName: ''
 -- "c"; its answer is a Char.Items.List with location "rep<id>").
 --
 -- Three answers for an item:
---   EXTRA  another item we hold gives the same artefact power at the same level or higher ("Artefact
+--   EXTRA  another item we hold gives the same artefact power at the SAME level (the user, 2026-12-03:
+--          "an exactly match according to artefact power"; a level 1 is no copy of a level 3; "Artefact
 --          effects for similar artefacts don't combine or stack. The best item rules.",
 --          docs/artefacts-reference.md), or it is a second copy of a one-only item (UNIQUE, or marked
 --          by the player with `stocklog extra <item>`).
@@ -92,7 +93,7 @@ D.STACKS = {
   "^scintillating gem of ", "tickets?$", "^group of ", "^%d+ ", "mayan crown", "clay chip",
   "stone of wonder", "vial$", "^phial of ", "lucrescent nut", "sparkling snow", "glittering mud",
   "glitter bomb", "unusual hourglass", "shard of enamel", "sigil$", "earring of sinope", "token$",
-  "voucher$", "^playing card", "baalzadeen lantern$", "^wooden box of parts$", "stocking$", "giftbag", "giftbox", "cache$", "talisman piece",
+  "voucher$", "^playing card", "baalzadeen lantern$", "pack$", "^wooden box of parts$", "stocking$", "giftbag", "giftbox", "cache$", "talisman piece",
 }
 
 local function echo(msg) if ataxiaEcho then ataxiaEcho(msg) end end
@@ -180,14 +181,18 @@ function ataxiaDuplicates_class(name, orig)
   return kind, detail, n
 end
 
+-- "Backpacks dont count in this" (the user, 2026-12-03): no pack is an extra, and no pack is read.
+local function isPack(it)
+  return norm(it.name):find("pack$") ~= nil or (original(it) or ""):find("pack$") ~= nil
+end
+
 local function inUse(it)
   return type(it.attrib) == "string" and it.attrib:find("[wlL]") ~= nil
 end
 
--- The copy to keep comes first: the higher level, then the one that holds a power, then the one we
--- wear or wield, then the oldest (lowest id).
+-- The copy to keep comes first: the one that holds a power, then the one we wear or wield, then the
+-- oldest (lowest id).
 local function better(a, b)
-  if a.level ~= b.level then return a.level > b.level end
   if a.holds ~= b.holds then return a.holds end
   if a.used ~= b.used then return a.used end
   return a.id < b.id
@@ -200,11 +205,13 @@ function ataxiaDuplicates_find(items)
   local s = type(ataxia) == "table" and type(ataxia.settings) == "table" and ataxia.settings.artefacts
   local owned = type(s) == "table" and s.powers
   local holders = {}   -- id -> true, for each item the game names as the holder of a power
-  local levels = {}    -- power -> { id, level }
+  local levels = {}    -- id -> { power = level }, the game's word for the holder
   for power, rec in pairs(type(owned) == "table" and owned or {}) do
     if type(rec) == "table" and tonumber(rec.id) then
       holders[tonumber(rec.id)] = true
-      levels[power] = { id = tonumber(rec.id), level = tonumber(rec.level) or 1 }
+      local id = tonumber(rec.id)
+      levels[id] = levels[id] or {}
+      levels[id][power] = tonumber(rec.level) or 1
     end
   end
 
@@ -224,7 +231,8 @@ function ataxiaDuplicates_find(items)
       seen[id] = true
       local kind, e, n = ataxiaDuplicates_class(it.name, original(it))
       if kind == "power" then
-        put("power:" .. e.power, "extra", e.power, it, tonumber(e.tier) or 1)
+        local level = levels[id] and levels[id][e.power] or tonumber(e.tier) or 1
+        put("power:" .. e.power .. ":" .. level, "extra", e.power, it, level)
       elseif kind == "weapon" then
         put("name:" .. n, "extra", nil, it, 1, e)
       elseif kind == "extra" or kind == "check" then
@@ -232,15 +240,11 @@ function ataxiaDuplicates_find(items)
       end
     end
   end
-  -- The game's own holder of a power counts with the game's level, and under any name.
+  -- The game's own holder of a power counts under any name.
   for _, it in ipairs(items) do
-    for power, rec in pairs(levels) do
-      if rec.id == tonumber(it.id) and groups["power:" .. power] then
-        put("power:" .. power, "extra", power, it, rec.level)
-        for _, g in ipairs(groups["power:" .. power].list) do
-          if g.id == rec.id then g.level = rec.level end
-        end
-      end
+    for power, level in pairs(levels[tonumber(it.id)] or {}) do
+      local key = "power:" .. power .. ":" .. level
+      if groups[key] then put(key, "extra", power, it, level) end
     end
   end
 
@@ -304,7 +308,8 @@ function ataxiaDuplicates_onList()
       s.items[#s.items + 1] = { id = it.id, name = it.name, attrib = it.attrib, where = where }
       local id = tostring(it.id)
       if type(it.attrib) == "string" and it.attrib:find("c", 1, true) and not s.asked[id]
-          and not norm(it.name):find("top hat$") then   -- HELP: a top hat never shows what is in it
+          and not norm(it.name):find("top hat$")       -- HELP: a top hat never shows what is in it
+          and not isPack(it) then
         s.asked[id], s.pending[id], asked = true, it.name .. " (" .. id .. ")", true
         ask("Char.Items.Contents " .. id)
       end
@@ -378,7 +383,7 @@ local function showRows(rows, colour, links)
 end
 
 local function report(result, unread, n)
-  cecho(string.format("\n<gold>Extras: you hold the same or better (%d items read)\n", n))
+  cecho(string.format("\n<gold>Extras: you hold the same power at the same level (%d items read)\n", n))
   showRows(result.extra, "orange_red", true)
   if #result.extra == 0 then cecho("<grey>  (none)\n") end
   if #result.check > 0 then

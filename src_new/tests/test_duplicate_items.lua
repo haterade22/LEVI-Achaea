@@ -80,20 +80,36 @@ describe("ataxiaDuplicates_find", function()
     expect(ids(r.extra)).toBe("100")
   end)
 
-  it("calls a lower level of a power we hold an extra, also a single one", function()
+  it("leaves another level of a power alone: only the same power at the same level is a copy", function()
+    -- The user, 2026-12-03: "I dont want to trade in level 3 health bracelets for a level 1 bracelet".
     world()
-    local r = ataxiaDuplicates_find({ it_(299421, "a pair of Logosian Bracelets", "w"),
-      it_(100, "a pair of Mayan Bracelets") })
-    expect(ids(r.extra)).toBe("100")
+    local logosian, mayan = it_(299421, "a pair of Logosian Bracelets", "w"), it_(100, "a pair of Mayan Bracelets")
+    expect(#ataxiaDuplicates_find({ logosian, mayan }).extra).toBe(0)
+    local r = ataxiaDuplicates_find({ logosian, mayan, it_(101, "a pair of Mayan Bracelets") })
+    expect(ids(r.extra)).toBe("101")
+    expect(r.extra[1].keep.id).toBe(100)
+    r = ataxiaDuplicates_find({ logosian, mayan, it_(50, "a pair of Logosian Bracelets") })
+    expect(ids(r.extra)).toBe("50")
     expect(r.extra[1].keep.id).toBe(299421)
   end)
 
   it("takes the level of a holder from the game, not from its name", function()
     world()
-    local r = ataxiaDuplicates_find({ it_(212547, "a stone of the lesser lorewarden"),
-      it_(100, "a chip of the lesser lorewarden"), it_(101, "a shard of the lesser lorewarden") })
-    expect(r.extra[1].keep.id).toBe(212547)
-    expect(ids(r.extra)).toBe("100,101")
+    ataxia.settings.artefacts.powers.dexterity = { id = 472383, name = "Pixie's Boots", level = 3 }   -- sold as level 1
+    local boots = it_(472383, "Pixie's Boots", "w")
+    expect(#ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).extra).toBe(0)
+    expect(ids(ataxiaDuplicates_find({ boots, it_(101, "Ethereal Boots") }).extra)).toBe("101")
+  end)
+
+  it("knows the holder of a power under any name", function()
+    world()
+    ataxia.settings.artefacts.powers.celerity = { id = 7, name = "a customised ribbon" }
+    expect(ids(ataxiaDuplicates_find({ it_(7, "a customised ribbon", "w"), it_(8, "an Armband of Celerity") }).extra)).toBe("8")
+  end)
+
+  it("compares two names that give one power at one level", function()
+    world()
+    expect(ids(ataxiaDuplicates_find({ it_(1, "a buckawn's amulet", "w"), it_(2, "a pair of buckawn's boots") }).extra)).toBe("2")
   end)
 
   it("never takes a listed holder that is not here as the one we keep", function()
@@ -179,23 +195,23 @@ describe("stocklog extras", function()
     world()
     alias("extras")
     expect(sent[1]).toBe("Char.Items.Inv")
-    answer("inv", { it_(138667, "a Lasallian lyre"), it_(409321, "a wyrmskin pack", "c") })
+    answer("inv", { it_(138667, "a Lasallian lyre"), it_(409321, "a leather scabbard", "c") })
     expect(sent[3]).toBe("Char.Items.Contents 409321")
     answer("room", { it_(9, "a Lasallian lyre") })      -- not ours
     expect(screen()).toBe("")
     answer("rep409321", { it_(700002, "a Lasallian lyre") })
     expect(screen():find("700002", 1, true) ~= nil).toBeTrue()
     expect(screen():find("keep 138667", 1, true) ~= nil).toBeTrue()
-    expect(screen():find("in a wyrmskin pack", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("in a leather scabbard", 1, true) ~= nil).toBeTrue()
     expect(ataxiaTemp.dupScan).toBeNil()
   end)
 
   it("says so when a container, or the game, does not answer", function()
     world()
     alias("extras")
-    answer("inv", { it_(409321, "a wyrmskin pack", "c") })
+    answer("inv", { it_(409321, "a leather scabbard", "c") })
     runTimers(5)
-    expect(screen():find("contents: a wyrmskin pack (409321). A closed container", 1, true) ~= nil).toBeTrue()
+    expect(screen():find("contents: a leather scabbard (409321). A closed container", 1, true) ~= nil).toBeTrue()
     world()
     alias("extras")
     runTimers(5)
@@ -211,7 +227,7 @@ describe("items that have another name in our hands (live, 2026-12-03)", functio
       it_(39885, "a shimmering multitude of silver Mayan bracelets", "W"),
       it_(502931, "a shimmering multitude of silver Mayan bracelets", "W") }
   end
-  local all = "39885,280403,502931,503099,512656,512785"
+  local all = "280403,502931,503099,512656,512785"
 
   it("are extras of the original, with or without the game's list", function()
     world()
@@ -232,7 +248,7 @@ describe("items that have another name in our hands (live, 2026-12-03)", functio
     alias("keep", "Ironbeard's armband")
     alias("keep", "Anake's Hood")
     local r = ataxiaDuplicates_find(held())
-    expect(ids(r.extra)).toBe("39885,502931,512656")
+    expect(ids(r.extra)).toBe("502931,512656")
   end)
 
   it("stay silent when the original is a thing we collect", function()
@@ -254,12 +270,12 @@ describe("items that have another name in our hands (live, 2026-12-03)", functio
     answer("inv", { it_(582367, "an Armband of Celerity", "w"), it_(512785, "Ironbeard's armband", "W") })
     expect(screen():find("512785", 1, true) ~= nil).toBeTrue()
     expect(screen():find("Ironbeard's armband = armband of celerity", 1, true) ~= nil).toBeTrue()
-    world()                              -- here the one to keep has a third name
+    world()                              -- here the first one has the other name too
     ataxiaStockings_record("extravagant", "a pair of Mayan Bracelets")
     runTimers(3)
-    answer("inv", { it_(299421, "a pair of Logosian Bracelets", "w"),
-      it_(39885, "a shimmering multitude of silver Mayan bracelets", "W") })
-    expect(screen():find("39885", 1, true) ~= nil).toBeTrue()
+    local silver = "a shimmering multitude of silver Mayan bracelets"
+    answer("inv", { it_(299421, "a pair of Logosian Bracelets", "w"), it_(39885, silver, "W"), it_(502931, silver, "W") })
+    expect(screen():find("502931", 1, true) ~= nil).toBeTrue()
   end)
 end)
 
@@ -283,6 +299,15 @@ describe("the length of the report", function()
       it_(175151, "an Explorer's Tome"), it_(488340, "an Explorer's Tome") })
     expect(#r.check).toBe(0)
     expect(ids(r.extra)).toBe("488340")
+  end)
+
+  it("leaves packs out: no extra, not read, and no line about a closed one", function()
+    world()
+    alias("extras")
+    answer("inv", { it_(436363, "a dragonskin pack", "wc"), it_(436364, "a dragonskin pack", "c"), it_(409321, "a wyrmskin pack", "wc") })
+    expect(#sent).toBe(2)
+    expect(screen():find("pack", 1, true)).toBeNil()
+    expect(screen():find("(none)", 1, true) ~= nil).toBeTrue()
   end)
 
   it("does not ask a top hat, which never shows its contents", function()
