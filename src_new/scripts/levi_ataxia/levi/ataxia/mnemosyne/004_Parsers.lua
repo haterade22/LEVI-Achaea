@@ -133,6 +133,9 @@ end
 -- unconditionally (like the boon flags); onRunStart consumes it under the _auto() gate.
 function M.onRunPause()
   M.run.paused = true
+  -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). Only with
+  -- reporting on: with it off no run number is ours, and the mark would sit on an old climb.
+  if M._auto() and M._climbMark and M._climbMark(M.run.ripple, true) then M._historySave() end
   M.decho("Run paused (beseeched still) -- next wade resumes the same run.")
   -- ...and TELL the server (v4.7.298). `/run_pause` has been on the API the whole time and we
   -- had never called it: the flag above is what makes OUR next wade resume rather than start
@@ -161,7 +164,11 @@ function M.onRunStart()
   -- and a run-scoped fact would carry over between dives. A RESUME keeps the baseline -- it is
   -- the same server-side run, and re-baselining mid-dive would measure the boons already claimed
   -- as if they were the starting point.
-  local resuming = M.run and M.run.paused
+  --
+  -- `climb` is the same pause, read from disk (v4.7.564): after a restart `M.run.paused` is gone.
+  local climb = M._auto() and M._climbOpen and M._climbOpen() or nil
+  if climb and not climb.paused then climb = nil end
+  local resuming = (M.run and M.run.paused) or climb ~= nil
   if M.audit and not resuming then
     M.audit.baseline, M.audit.baselineRun, M.audit.current = nil, nil, nil
   end
@@ -179,12 +186,18 @@ function M.onRunStart()
   -- carry no such correctness requirement, so keeping them across a resume is strictly better.
   if not resuming and resetBashingStats then resetBashingStats(true) end
   if not M._auto() then return end
-  if M.run.paused then
+  if resuming then
     -- Re-entering a run we PAUSED: it's the same wade, so resume the existing server run rather
-    -- than starting a new one. /run_exists re-syncs active + ripple (and safely no-ops to inactive
-    -- if the server no longer has it).
+    -- than starting a new one. /run_exists re-syncs active + ripple. If the server no longer has the
+    -- run, it gets a new one, and the climb keeps its own number here.
+    --
+    -- `active` at once, like startRun: the boon screen prints as the wade ends, and it asks what we
+    -- hold. `climb.paused` stays until a ripple is read (onRipple), because a wade can break off
+    -- ("You cease wading...") and the second attempt is the same resume.
     M.run.paused = nil
-    M.runExists()
+    M.run.active = true
+    ataxiaTemp.mnemResumedAt = climb and climb.ripple or nil
+    M.runExists(M._postRunStart)
   else
     M.startRun()
   end
@@ -350,6 +363,7 @@ function M.onRunEnd()
   -- wade into a resume (runExists) that never /run_start's the new run. onRunEnd fires only on the
   -- confirmed end, never between a pause and its same-wade re-wade, so this can't break a resume.
   M.run.paused = nil
+  if M._climbEnd then M._climbEnd() end -- ...and its copy on disk
   -- The wade lifecycle brackets our presence in the tower, so the confirmed end is the
   -- authoritative "we are out" -- never gmcp's area, which Creville's Legacy (incurable
   -- dementia) can fake into a real place while we are still inside. Cleared here rather than
@@ -896,8 +910,30 @@ function M.onRipple(n)
   -- inMnemosyne survey flag flickering between floors). The map reset above is
   -- deliberately NOT gated on this.
   if not M.run.active and not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
-  if not M.run.active and M._historyNewRun then M._historyNewRun() end -- bootstrapped run (start line missed) gets its own history bucket
+  -- WHICH RUN NUMBER THIS RIPPLE BELONGS TO (v4.7.564).
+  local deep = tonumber(n) or 0
+  local resumedAt = ataxiaTemp.mnemResumedAt
+  ataxiaTemp.mnemResumedAt = nil
+  local climb = M._climbOpen and M._climbOpen()
+  if resumedAt and deep < resumedAt then
+    -- We resumed a paused climb, and the game shows a shallower one: the old climb ended where we
+    -- did not see it (its stilled time ran out). A climb never goes back up, so this is a new one.
+    M._historyNewRun()
+    M.run.ripple, M.run.publicId = 0, nil
+    if M.audit then M.audit.baseline, M.audit.baselineRun, M.audit.current = nil, nil, nil end
+    if resetBashingStats then resetBashingStats(true) end
+    M._postRunStart()
+  elseif not M.run.active and M._historyNewRun and not (climb and deep >= (tonumber(climb.ripple) or 0)) then
+    M._historyNewRun() -- bootstrapped run (start line missed) gets its own history bucket
+  end
   M.run.active = true
+  -- `paused` is cleared only by the ripple that follows a resume: WADE STATUS also answers outside
+  -- the tower, while the climb is still paused.
+  if M._climbMark then
+    local c = M._climbMark(deep)
+    if c and resumedAt then c.paused = nil end
+    M._historySaveSoon()
+  end
   M.setRipple(n)
   -- AFTER setRipple, never before: the queue is serial, so /ripple_level must be enqueued
   -- first for the offer behind it to be filed under this ripple rather than the last one.
@@ -1921,7 +1957,10 @@ function M._echoBoonCallouts(list)
       local rec = M.boonInfo and M.boonInfo(name)
       rec = type(rec) == "table" and rec or {}
       local parts, hit = {}, false
-      if rec.comboBoon == true then parts[#parts + 1] = "<pale_green>COMBO boon<reset>" end
+      local feeds = (M.comboFeeds and M.comboFeeds(name)) or {}
+      local given = false -- part of a chain whose reward the game GIVES, not one it only opens
+      for _, reward in ipairs(feeds) do if not M.comboIsUnlock(reward) then given = true end end
+      if rec.comboBoon == true or given then parts[#parts + 1] = "<pale_green>COMBO boon<reset>" end
       local maxE = tonumber(rec.maxEchoes)
       local seed = M.BOON_SEED and M.BOON_SEED[name]
       if maxE and maxE > 0 then
@@ -1941,9 +1980,18 @@ function M._echoBoonCallouts(list)
         for _, n in ipairs(cw) do if held[n] then hit = true end end
         parts[#parts + 1] = "conflicts with " .. M._fmtConflicts(cw, held, others)
       end
+      -- A recipe is only printed on the REWARD's own block, so for many combo boons we do not know
+      -- what they lead to. Say so: no line would read as "leads to nothing".
+      if rec.comboBoon == true and not given then
+        parts[#parts + 1] = "<grey>what it combines into is not known yet<reset>"
+      end
       if #parts > 0 then
         M.echo((hit and "<indian_red>CONFLICT<reset> -- " or "") .. "<gold>" .. name .. "<reset> -- "
           .. table.concat(parts, "; ") .. ".")
+      end
+      -- How close this boon brings us to the end of each chain it belongs to (v4.7.564).
+      for _, ln in ipairs((M.comboOfferLines and M.comboOfferLines(name, held, offered)) or {}) do
+        cecho("\n      " .. ln .. "<reset>")
       end
     end
   end

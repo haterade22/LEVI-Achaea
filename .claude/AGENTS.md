@@ -1629,6 +1629,15 @@ nothing to cure, a strike into a reflection. If it can, look for what the bystan
 often the row was real in the logs. Count first: our first idea, "a second row under 0.6 s is false", would have been wrong in each case that we can check,
 because the network delivers rows in bursts.
 
+### A wipe at load needs a list of what must survive it (v4.7.564)
+
+`_clearStaleRun` (v4.7.299) empties the whole of `M.run` on load, because a saved ripple or boss is a wrong belief in the next session. The pause flag
+was in the same table, and it is the one fact that exists FOR the next session. So each WADE STILL that a restart followed started a new run: one climb was stored as
+three, and each reader of "this run's claims" (conflicts, immunities, permanent afflictions, the advisor) began from nothing. No test failed: one test even asked that
+the flag be empty after the wipe. Nobody saw it for 265 releases, because an empty list gives no error, only fewer warnings.
+**Rule:** when you wipe a table, ask of each field "who needs this after a restart?", and keep that one elsewhere. When a list can be empty for two reasons (we hold nothing; we
+forgot), compare it with the game's own list at the first chance. The proof here was on the maintainer's screen: 41 rows from the game, and "1/3" from us 20 rows below.
+
 ### A row that is read a second time must undo everything that the first reading started (v4.7.563)
 
 A salve row starts as "probably a restoration", and the next row can show that it was a mending. The correction gave back the salve balance and

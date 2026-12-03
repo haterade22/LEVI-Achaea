@@ -1,0 +1,386 @@
+--- test_combo_progress.lua -- how close a combo boon on the offer screen brings us to its reward, and
+--- the boons we hold after a paused climb was resumed (v4.7.564).
+---
+--- The user, 2026-12-03, at an offer screen with Ogre's Strike on it: "how close am I to it? How many
+--- more do I have to get. Would influence my decision making". The screen, the game's own list of what
+--- we held, and our wrong "1/3" are in kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt; the
+--- game rows below are read out of that file.
+---
+--- The real modules (mnemosyne/001, 002, 004, 007, 010, 014, 015) and the real triggers (013, 016's
+--- handler, 118) run here. The settings loader's merge is played by the test: it is tested in
+--- test_settings.lua.
+
+local mock = require("mock_mudlet")
+
+local RAW = "kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt"
+local DIR = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/"
+local TRIG = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/"
+
+local SAVED = {}
+local function setGlobal(name, value)
+  if SAVED[name] == nil then SAVED[name] = { v = _G[name] } end
+  _G[name] = value
+end
+
+-- The tracker's answers: each POST is answered at once, /run_exists as `serverHas` says.
+local posts, serverHas, lastBody, reply = {}, true, nil, nil
+setGlobal("yajl", {
+  to_string = function(t) lastBody = t; return "JSON" end,
+  to_value = function() return reply end,
+})
+setGlobal("postHTTP", function(_, url) posts[#posts + 1] = { url = url, body = lastBody } end)
+setGlobal("getHTTP", function() end)
+setGlobal("getEpoch", function() return 5000 end)
+setGlobal("ataxia", { settings = { separator = ";", reporting = { enabled = true, token = "T" } } })
+setGlobal("ataxiaBasher", { inMnemosyne = true })
+setGlobal("ataxiaTemp", {})
+setGlobal("resetBashingStats", nil)
+setGlobal("ataxiaEcho", function() end)
+setGlobal("ataxiaGoWade_onWadeCeased", nil)
+setGlobal("matches", nil)
+setGlobal("line", nil)
+local realSave, realLoad = table.save, table.load
+table.save, table.load = nil, nil
+
+for _, f in ipairs({ "001_HTTP_Client.lua", "002_Reporter_API.lua", "004_Parsers.lua", "007_History.lua",
+                     "010_Boon_Seed.lua", "014_Boon_Advisor.lua", "015_Boon_Combos.lua" }) do
+  dofile(DIR .. f)
+end
+local M = ataxia.mnemosyne
+
+local function copy(v)
+  if type(v) ~= "table" then return v end
+  local o = {}
+  for k, x in pairs(v) do o[k] = copy(x) end
+  return o
+end
+local LIB = copy(M.history.boonLibrary) -- what the seed teaches a new install
+
+-- What is on disk: the last thing `_historySave` wrote.
+local disk
+M._historySave = function() disk = copy(M.history) end
+
+local function reset(claims, run)
+  mock.reset()
+  posts, serverHas, disk = {}, true, nil
+  ataxiaTemp = {}
+  ataxiaBasher.inMnemosyne = true
+  ataxia.settings.reporting = { enabled = true, token = "T" }
+  M._queue, M._busy, M._capturing, M._ownedAdded, M._histSavePending = {}, false, false, nil, nil
+  M.history = { run = run or 260, claims = {}, offers = {}, affixes = {}, library = {}, boonLibrary = copy(LIB) }
+  for _, n in ipairs(claims or {}) do
+    table.insert(M.history.claims, { run = run or 260, ripple = 11, name = n, rarity = "", echoes = 1 })
+  end
+  M.run = { active = true, ripple = 0, pendingMonsters = {}, lastOffered = {} }
+  M._boonLibGen = (M._boonLibGen or 0) + 1
+end
+
+-- Answer every POST in the queue, in order.
+local function answerAll()
+  for _ = 1, 20 do
+    local head = M._queue[1]
+    if not head then return end
+    reply = { ok = true }
+    if head.endpoint == "/run_exists" then reply = { exists = serverHas, ripple = serverHas and 36 or nil }
+    elseif head.endpoint == "/run_start" then reply = { public_id = "new" } end
+    M._onDone(nil, M._baseUrl() .. head.endpoint, "BODY")
+  end
+end
+
+local function posted(endpoint)
+  local n = 0
+  for _, p in ipairs(posts) do if p.url:sub(-#endpoint) == endpoint then n = n + 1 end end
+  return n
+end
+
+local function fireTimers()
+  local due = mock.active_timers
+  mock.active_timers = {}
+  for _, t in pairs(due) do if type(t.callback) == "function" then t.callback() end end
+end
+
+-- Mudlet closes and starts again: only what was saved is left, and the settings loader runs the real
+-- `_clearStaleRun`. `merged` is an older copy of the history that the settings merge puts on top.
+local function restart(merged)
+  local saved = copy(disk)
+  ataxiaTemp = {}
+  M._queue, M._busy = {}, false
+  M.history = saved
+  M._climbKeepAside()                       -- 007, at load
+  for k, v in pairs(merged or {}) do M.history[k] = v end
+  M.run = { active = true, ripple = 36, paused = true, pendingMonsters = {}, lastOffered = {} }
+  M._clearStaleRun()                        -- 002, from ataxia_loadSettings
+end
+
+local function body(file)
+  local f = assert(io.open(TRIG .. file, "rb")); local s = f:read("*a"); f:close()
+  return s
+end
+
+-- Run the real trigger on one physical row. The patterns used here are simple enough to translate.
+local function trigger(file, text)
+  local pat = body(file):match("%- pattern: ([^\r\n]+)")
+  local lp = pat:gsub("%(common|[%a|]+%)", "(%%a+)"):gsub("%.%*%?", ".-"):gsub("\\(%a)", "%%%1"):gsub("\\%.", "%%.")
+  local caps = { text:match(lp) }
+  if #caps == 0 then return false end
+  matches, line = { text }, text
+  for i, c in ipairs(caps) do matches[i + 1] = c end
+  dofile(TRIG .. file)
+  matches, line = nil, nil
+  return true
+end
+
+local function rawRows()
+  local out = {}
+  for l in io.lines(RAW) do out[#out + 1] = (l:gsub("\r$", "")) end
+  return out
+end
+
+-- The game's BOON CLAIMED list of that screen, through trigger 013. Returns how many rows fired.
+local function claimedList()
+  local n = 0
+  for _, l in ipairs(rawRows()) do if trigger("013_Boons_List_Row.lua", l) then n = n + 1 end end
+  return n
+end
+
+local function screen(names)
+  local list = {}
+  for _, n in ipairs(names) do list[#list + 1] = { name = n } end
+  mock.echoed_lines = {}
+  M._echoBoonCallouts(list)
+  return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+end
+
+local function has(text, want) return text:find(want, 1, true) ~= nil end
+
+local function heldNames()
+  local n = 0
+  for _ in pairs(M._heldBoons()) do n = n + 1 end
+  return n
+end
+
+-- ─── the lines on the offer screen ──────────────────────────────────────────
+
+describe("the offer screen says how close a combo boon brings us", function()
+  it("the user's screen: Ogre's Speed is held, Ogre's Strike is offered", function()
+    reset({ "Ogre's Speed" })
+    local out = screen({ "Cavalry", "Hyperfixate", "Might of Minia", "Demagogue", "Ogre's Strike", "Restoration" })
+    expect(has(out, "It All Ogre Now: you hold 1 of 3; with this one 2, then 1 more: Ogre's Defence")).toBeTrue()
+    expect(has(out, "legendary: Your critical strikes deal 100% more damage.")).toBeTrue()
+    expect(has(out, "Psychic Soul: you hold 0 of 3; with this one 1, then 2 more: Aurum Scales, Psychic Mastery")).toBeTrue()
+  end)
+
+  it("says so when this boon is the last one", function()
+    reset({ "Ogre's Speed", "Ogre's Strike" })
+    expect(has(screen({ "Ogre's Defence" }), "It All Ogre Now: THIS ONE COMPLETES IT (you hold 2 of 3)")).toBeTrue()
+  end)
+
+  it("an echo of a part we hold moves nothing", function()
+    reset({ "Ogre's Speed" })
+    expect(has(screen({ "(ECHO) Ogre's Speed" }),
+      "It All Ogre Now: you hold 1 of 3, this one included; 2 more: Ogre's Defence, Ogre's Strike")).toBeTrue()
+  end)
+
+  it("a reward we have is not counted again", function()
+    reset({ "Ogre's Speed", "Ogre's Strike", "Ogre's Defence", "It All Ogre Now" })
+    local out = screen({ "Ogre's Speed" })
+    expect(has(out, "It All Ogre Now: you have it already")).toBeTrue()
+    expect(has(out, "100% more damage")).toBeFalse()
+  end)
+
+  it("marks a missing part that is on the same screen, and puts the closest chain first", function()
+    reset({ "Energetic" })
+    local out = screen({ "Argent Scales", "Electric Mastery" })
+    local soul = out:find("Lightning Soul: you hold 1 of 3; with this one 2, then 1 more: Electric Mastery (also offered)", 1, true)
+    local ivory = out:find("Ivory Scales: you hold 0 of 6; with this one 1, then 5 more", 1, true)
+    expect(soul ~= nil).toBeTrue()
+    expect(ivory ~= nil).toBeTrue()
+    expect(soul < ivory).toBeTrue()
+  end)
+
+  it("says when a missing part can no longer be taken", function()
+    reset({ "Ogre's Speed", "Glass Jaw" })
+    M.history.boonLibrary["Ogre's Defence"].conflictsWith = { "Glass Jaw" }
+    expect(has(screen({ "Ogre's Strike" }), "then 1 more: Ogre's Defence (locked out by Glass Jaw)")).toBeTrue()
+  end)
+
+  it("a combo boon with no known recipe says that, instead of nothing", function()
+    reset({})
+    M.history.boonLibrary["Sinuosity"].comboBoon = true
+    expect(has(screen({ "Sinuosity" }), "what it combines into is not known yet")).toBeTrue()
+  end)
+
+  it("with no run tracked it names the parts and gives no count", function()
+    reset({ "Ogre's Speed" })
+    M.run.active = false
+    local out = screen({ "Ogre's Strike" })
+    expect(has(out, "needs 3 boons, this one and Ogre's Defence, Ogre's Speed")).toBeTrue()
+    expect(has(out, "no run is tracked")).toBeTrue()
+    expect(has(out, "with this one")).toBeFalse()
+  end)
+
+  -- One part: the reward is offered later, never given (0 grants in 742 offers of such rewards).
+  it("a one-part recipe opens its reward and completes nothing", function()
+    reset({})
+    M._learnBoon("Renegotiate", "Gain 1 additional rerolls.", "common", 0, { unlocksFrom = { "Negotiator" } })
+    local out = screen({ "Negotiator" })
+    expect(has(out, "Renegotiate: this one opens it: later screens can offer it (it is not given)")).toBeTrue()
+    expect(has(out, "COMBO boon")).toBeFalse()
+    expect(has(out, "COMPLETES")).toBeFalse()
+    local effects = table.concat(M.scoreBoon("Negotiator").effects, "|")
+    expect(has(effects, "opens Renegotiate (offered later)")).toBeTrue()
+    expect(has(effects, "completes")).toBeFalse()
+    local last = table.concat(M.scoreBoon("Ogre's Defence", { held = { ["Ogre's Speed"] = true, ["Ogre's Strike"] = true },
+      cats = {}, immune = {}, resists = {} }).effects, "|")
+    expect(has(last, "completes It All Ogre Now")).toBeTrue()
+  end)
+end)
+
+-- ─── the game's own list ────────────────────────────────────────────────────
+
+describe("BOON CLAIMED fills in what this run's claims do not have", function()
+  it("the live list: 41 rows, and the count on the screen is then right", function()
+    reset({}, 264)
+    expect(has(screen({ "Ogre's Strike" }), "you hold 0 of 3")).toBeTrue()
+    expect(claimedList()).toBe(41)
+    expect(heldNames()).toBe(41)
+    expect(has(screen({ "Ogre's Strike" }), "you hold 1 of 3; with this one 2, then 1 more: Ogre's Defence")).toBeTrue()
+    expect(disk).toBeNil()                     -- one save for the list, not one for each row
+    fireTimers()
+    expect(#disk.claims).toBe(41)
+    expect(has(table.concat(mock.echoed_lines, "\n"), "added")).toBeTrue()
+  end)
+
+  it("a second list adds nothing", function()
+    reset({}, 264)
+    claimedList()
+    local n = #M.history.claims
+    claimedList()
+    expect(#M.history.claims).toBe(n)
+  end)
+
+  it("takes the game's echo count, and the next claim counts on from it", function()
+    reset({ "Death's Demise" }, 264)
+    claimedList()
+    expect(M.history.claims[1].echoes).toBe(2)  -- the row is `Death's Demise   2   common`
+    M._recordClaim("Death's Demise")
+    expect(M.history.claims[#M.history.claims].echoes).toBe(3)
+  end)
+
+  it("adds nothing outside the tower or with no run", function()
+    reset({}, 264)
+    ataxiaBasher.inMnemosyne = false
+    claimedList()
+    expect(#M.history.claims).toBe(0)
+    ataxiaBasher.inMnemosyne = true
+    M.run.active = false
+    claimedList()
+    expect(#M.history.claims).toBe(0)
+  end)
+end)
+
+-- ─── one climb, one run number ──────────────────────────────────────────────
+
+describe("a paused climb keeps its run number over a restart", function()
+  -- Ripple 36, WADE STILL, Mudlet closed and started.
+  local function pausedAndRestarted(merged)
+    reset({ "Ogre's Speed" })
+    M.onRipple("36")
+    M.onRunPause()
+    fireTimers()
+    restart(merged)
+    posts = {}
+  end
+
+  it("the resume is the same run, here and on the tracker, and the first screen counts right", function()
+    pausedAndRestarted()
+    expect(M.run.active).toBeFalse()
+    M.onRunStart()
+    expect(has(screen({ "Ogre's Strike" }), "you hold 1 of 3")).toBeTrue() -- before any answer or list
+    answerAll()
+    M.onRipple("36")
+    expect(M.history.run).toBe(260)
+    expect(posted("/run_exists")).toBe(1)
+    expect(posted("/run_start")).toBe(0)
+    expect(M.history.climb.paused).toBeNil()    -- used up
+  end)
+
+  it("a tracker that no longer has the run gets a new one; our number stays", function()
+    pausedAndRestarted()
+    serverHas = false
+    M.onRunStart()
+    answerAll()
+    M.onRipple("36")
+    expect(posted("/run_start")).toBe(1)
+    expect(M.run.active).toBeTrue()
+    expect(M.history.run).toBe(260)
+  end)
+
+  it("a wade that breaks off and is sent again is still the resume", function()
+    pausedAndRestarted()
+    M.onRunStart()
+    expect(trigger("118_Wade_Ceased.lua", "You cease wading into the depths of the Mnemosyne.")).toBeTrue()
+    M.onRipple("36")                            -- WADE STATUS typed outside
+    M.onRunStart()
+    M.onRipple("36")
+    answerAll()
+    expect(M.history.run).toBe(260)
+    expect(posted("/run_start")).toBe(0)
+  end)
+
+  it("a shallower ripple after the resume is a new climb", function()
+    pausedAndRestarted()
+    M.onRunStart()
+    M.onRipple("1")
+    expect(M.history.run).toBe(261)
+    expect(heldNames()).toBe(0)
+    answerAll()
+    expect(posted("/run_start")).toBe(1)
+  end)
+
+  it("an older copy of the history in the settings save does not take the number back", function()
+    pausedAndRestarted({ run = 259, climb = { run = 259, ripple = 3 } })
+    expect(M.history.run).toBe(260)
+    M.onRunStart()
+    expect(M.history.run).toBe(260)
+    expect(heldNames()).toBe(1)
+  end)
+
+  it("after the confirmed end the next wade is a new climb", function()
+    reset({ "Ogre's Speed" })
+    M.onRipple("36")
+    M.onRunPause()
+    M.onRunEnd()
+    expect(M.history.climb).toBeNil()
+    restart()
+    M.onRunStart()
+    expect(M.history.run).toBe(261)
+  end)
+
+  it("...also when the tracker never said that the run is active", function()
+    reset({ "Ogre's Speed" })
+    M.onRipple("36")
+    M.onRunPause()
+    M.run.active = false
+    M.onRunEnd()
+    expect(M.history.climb).toBeNil()
+    expect(disk.climb).toBeNil()
+  end)
+
+  it("a reload in the middle of a climb goes on under the same number", function()
+    reset({ "Ogre's Speed" })
+    M.onRipple("12")
+    fireTimers()
+    restart()
+    M.onRipple("13")                            -- the tracker has not answered yet
+    expect(M.history.run).toBe(260)
+    expect(heldNames()).toBe(1)
+    fireTimers()
+    restart()
+    M.onRipple("2")                             -- shallower: another climb, its start line missed
+    expect(M.history.run).toBe(261)
+  end)
+end)
+
+table.save, table.load = realSave, realLoad
+for name, s in pairs(SAVED) do _G[name] = s.v end

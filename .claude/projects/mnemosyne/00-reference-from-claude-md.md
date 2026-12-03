@@ -35,7 +35,7 @@ Reports Mnemosyne (tides-of-memory) run progress to an external REST tracker as 
 **THE WHOLE SCHEMA, INCLUDING THE OPTIONAL HALF (v4.7.298, re-verified against
 `http://104.128.56.238:8000/openapi.json` on 2026-09-08).** Four things the API had been accepting
 the entire time. **(1) `/run_pause` existed and was NEVER CALLED** -- v4.7.88 taught the client half
-of a pause (`M.run.paused`, so the next wade resumes via `/run_exists` instead of minting a fresh
+of a pause (`M.run.paused`, and since v4.7.564 `history.climb` over a restart, so the next wade resumes via `/run_exists` instead of minting a fresh
 `public_id`) and nothing ever went on the wire, so a deliberate pause looked to the tracker exactly
 like a player who stopped mid-dive. `M.reportRunPause()`, gated on `_inRun()`, fire-and-forget
 (the flag is set BEFORE the POST, so a failure costs a marker and nothing else -- hence no
@@ -164,7 +164,9 @@ Electric Mastery, and Energetic`; whether a COMPONENT's block also carries it is
 has been read), read as a LIST into `unlocksFrom` -- NOT through `META_PROMOTE`,
 whose 60-char cap drops a recipe over 60 characters -- the real 3-name one is 46 and fits, a 4-name one does not (the string is still promoted, and `_enrichOffer` falls back to the LIST so the tracker still gets it)
 -- with the conflicts line's wrapped-tail handling. `comboChains` (reward -> parts, rebuilt per
-call), `comboFeeds(name)`, `comboProgress(reward, held)` (this run's claims), `comboGaps()` (named
+call), `comboFeeds(name)`, `comboProgress(reward, held)` (this run's claims), `comboOfferLines`
+(v4.7.564: the lines under each combo boon on the OFFER screen, see `06-history.md`),
+`comboIsUnlock(reward)` (a ONE-part recipe is only opened, never given: `kb/mechanics/mnemosyne-boons.md`), `comboGaps()` (named
 components never contemplated; the offer chain takes ONE per screen). The advisor scores
 `comboStep` / `comboCompletes`. The reward is GRANTED, never offered or claimed, so trigger 095
 (`bestows upon you another: X`) does what the claim path does -- `_recordClaim`, `latchBoonFlag`,

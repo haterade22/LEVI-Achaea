@@ -35,3 +35,5 @@ patterns:
 -- The wade is a 5 s channel; any action of ours ends it. gowade waits for quiet and tries again
 -- (mnemosyne/019). Seen twice on 2026-12-02: kb/raw/live/gowade_session_2026-12-02.txt.
 if ataxiaGoWade_onWadeCeased then ataxiaGoWade_onWadeCeased() end
+-- The wade did not land, so the next ripple line is not the answer to it (v4.7.564, M.onRipple).
+if ataxiaTemp then ataxiaTemp.mnemResumedAt = nil end

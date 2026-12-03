@@ -1,0 +1,176 @@
+# A paused climb resumed after a Mudlet restart, 2026-12-03, class Magi, profile on v4.7.563, read from the Mudlet buffer.
+# Rows of other players and the prompts between are left out where [...] stands. Everything else is as the game and our own echoes printed it.
+# Our echoes start with (MNEM) or (LEVI); the rows that start with `     |` and their wrapped tails, and the numbered options, are ours too.
+# The game's list holds Ogre's Speed, and our advisor then says "1/3 toward It All Ogre Now" for Ogre's Strike: the count was wrong until v4.7.564.
+
+09:48:08:249 [21066] [100] |(Penwize)|[] (paused)Target: Burns 0 [scald]
+You begin to wade out into the depths of the Mnemosyne, Creation shivering around you as that which was and that which
+is begin to blur.
+[...]
+(MNEM): Run started (id: 0b133d30)
+[...]
+You silently slip beneath the water and the world is as it once was.
+Wading the Mnemosyne.
+There are no obvious exits.
+As the Mnemosyne stretches ever on into the tides of Memory, you see flickers of power that may aide you in the trials
+to come:
+--------------------------------------------------------------------------------
+Cavalry:                      When you are mounted, you deal 10% more damage.
+Hyperfixate:                  You are immune to the confusion affliction.
+Might of Minia:               Your attacks have a 5% chance to afflict the target with weakness. This may only occur
+every 5 seconds.
+Demagogue:                    You are immune to the disloyalty affliction.
+Ogre's Strike:                You lose 1% critical strike chance, but you deal 25% more damage.
+Restoration:                  Restore your resources instead.
+--------------------------------------------------------------------------------
+(MNEM): GRANTS IMMUNITY -- Hyperfixate blocks confusion.
+(MNEM): GRANTS IMMUNITY -- Demagogue blocks disloyalty.
+(MNEM): Cavalry -- can echo (max 3).
+(MNEM): Hyperfixate -- COMBO boon.
+(MNEM): Might of Minia -- can echo (max 5).
+(MNEM): Ogre's Strike -- COMBO boon.
+BOON CLAIM <boon name> to pick one of the options.
+BOON REROLL to discard these options and see new ones (3 remaining).
+[...]
+You wade 36 ripples deep into the tides of memory:
+--------------------------------------------------------------------------------
+Remaining lives:              3
+Rerolls:                      3
+Stilled time remaining:       30 hours and 24 minutes
+(MNEM): Stilled time: 30 h 24 m left
+Wave progress:                0%
+Objective:                    defeat 1 waves of enemies (0/1)
+Reward:                       a fulgent eddy
+Denizen levels increased by:  280
+Denizen speed increased by:   7
+--------------------------------------------------------------------------------
+
+09:48:15:578 [21066] [75] |(Penwize)|[] (paused)Target: Burns 0 [scald]
+Boon                           Echoes     Rarity
+-------------------------------------------------------------------------------
+Heavy Carapace                 1          common
+     | Your horkval carapace grants an additional 25% physical resistance.
+Thirst for Power               1          uncommon
+     | You deal 10% more damage when above 90% mana.
+Pinpoint                       1          uncommon
+     | Your attacks ignore 10% of a denizen's resistances.
+Evocation of Earth             1          rare
+(MNEM): Boon Evocation of Earth -- mnemEvocationEarth armed.
+     | Your elementalism quake ability now deals blunt damage to all denizens in your location and stuns them for 3
+seconds when cast. This can only occur once every 30 seconds.
+Physical Mastery               1          common
+     | Your physical damage is increased by 15% and you gain 10% physical resistance.
+Social Anxiety                 1          common
+     | You are immune to shyness and loneliness.
+Legacy of Giacinto             1          uncommon
+     | You are always under the effects of an Alchemist petrifying compound, transforming your body to iron that resists
+an additional 5% damage.
+Death's Demise                 2          common
+(MNEM): Boon Death's Demise -- mnemDeathsDemise armed.
+     | Your health is increased to 133% of its normal maximum, but you can no longer benefit from the life-stealing
+effect of a death cape. x2
+Evocation of Water             1          rare
+(MNEM): Boon Evocation of Water -- mnemEvocationWater armed.
+     | Your elementalism flood ability now deals cold damage to all denizens in your location and afflicts them with
+clumsiness for 5 seconds. This can only occur once every 30 seconds.
+Onyx Scales                    1          rare
+     | Gain 15% resistance to all damage.
+Resourceful                    1          uncommon
+     | Your endurance and willpower costs are reduced by 10% and defeating a denizen restores 10% of your class
+resources.
+Strength of Lessers            1          common
+     | While you are in lesserform (not a Dragon or Elemental Lord) your constitution is increased by 5.
+Ogre's Speed                   1          uncommon
+     | You lose 3% critical strike chance, but your balance and equilibrium recover 10% faster.
+Hardened                       1          legendary
+     | You are immune to the sensitivity affliction.
+Hidden Gem                     1          common
+     | You deal 1% bonus damage.
+Antidexterous                  1          uncommon
+     | There is a 5% chance you make the denizen you are attacking clumsy for 5 seconds.
+Energetic                      1          common
+     | You are immune to lethargy and weariness.
+Nightwalker                    1          common
+     | You are immune to the darkshade affliction.
+Plasmatic                      1          uncommon
+     | You are immune to the haemophilia affliction.
+Indomitable                    1          common
+     | Gain 1 points of constitution.
+Acrobat                        1          common
+     | Tumbling completes instantly but incurs a 50% increased balance cost.
+Hot Springs                    1          common
+     | Casting bloodboil heals you for 25% of your maximum health and restore 5% of your willpower. This effect has a 30
+seconds cooldown before it can trigger again.
+Oracle                         1          rare
+     | The Moon grants you the gift of foresight: attacks against you have a 3% chance to fully miss.
+Mana Powered                   1          legendary
+     | You gain 4% bonus damage for every 1000 maximum mana you have.
+Passionate                     1          legendary
+     | You are immune to the indifference affliction.
+Providence                     1          legendary
+     | Your strength, dexterity, constitution, and intelligence are each increased by 4.
+Vigorous                       1          rare
+     | You deal 20% bonus damage while above 90% health.
+Sharp Mind                     1          common
+(MNEM): Boon Sharp Mind -- mnemSharpMind armed.
+     | Critical strikes restore 5% of your mana.
+Resilience of Lessers          1          common
+     | While you are in lesserform (not a Dragon or Elemental Lord) gain an additional 20% resistance to all damage.
+Lady Luck's Legacy             1          rare
+     | The memory of Luckbinder grants you 3% increased critical strike chance.
+Argent Scales                  1          common
+     | Gain 25% resistance to electric damage.
+Maklak's Promise               1          rare
+(MNEM): Boon Maklak's Promise -- mnemMaklaksPromise armed.
+     | Non-boss denizens can now be impeded by icewalls.
+Elder Wisdom                   1          common
+     | The Jade Empress increases your intelligence by 1.
+Dulled Senses                  1          uncommon
+     | Ignore the first instance of damage in a ripple that would deal more than 25% of your health.
+Rage-Fuelled                   1          rare
+     | When slaying a denizen, your next battlerage attack will cost no resource.
+Verdant Scales                 1          common
+     | Gain 25% resistance to poison damage.
+Obligate Carnivore             1          common
+     | You can EAT corpses, restoring hunger and small amounts of endurance and willpower.
+Evocation of Air               1          rare
+(MNEM): Boon Evocation of Air -- mnemEvocationAir armed.
+     | Your elementalism gust ability now deals cutting damage to all denizens in your location and afflicts them with
+sensitivity for 5 seconds. This can only occur once every 30 seconds.
+Battle Frenzy                  1          common
+     | Your battlerage abilities recover 10% faster.
+Evocation of Fire              1          rare
+(MNEM): Boon Evocation of Fire -- mnemEvocationFire armed.
+     | Your elementalism hellfumes ability now deals fire damage to all denizens in your location and afflicts them with
+inhibit for 5 seconds. This can only occur once every 30 seconds.
+Elementalist                   1          legendary
+     | As a master of the Elements, you deal 50% bonus elemental and physical damage.
+-------------------------------------------------------------------------------
+[...]
+(MNEM): Boon options -- defence first, magi:
+  1. Ogre's Strike  Offence uncommon combo  score 52
+      1/3 toward It All Ogre Now, +25% damage, -1% critical strike chance
+      locks out: nothing
+  2. Hyperfixate  Utility common combo  score 35
+      1/3 toward Psychic Soul, immune: confusion
+      locks out: nothing
+  3. Might of Minia  Utility uncommon echo x5  score 25
+      5% weakness on hit
+      locks out: nothing
+  4. Demagogue  Utility common  score 20
+      immune: disloyalty
+      locks out: nothing
+  5. Cavalry  Offence common echo x3  score 18
+      +10% damage When you are mounted
+      locks out: nothing
+  6. Restoration  common  score 8
+      restores your resources
+(MNEM): RECOMMEND Ogre's Strike -- +25% damage; Offence; 1/3 toward It All Ogre Now (ahead of Hyperfixate by 17).
+(MNEM): Claimed Hyperfixate (common) -- now 1 echo(es)
+A fulgent eddy falls still.
+Claim another boon.
+09:48:24:303 [21066] [83] |(Penwize)|[] Target: Burns 0 [scald]
+
+(MNEM): Claimed Ogre's Strike -- now 1 echo(es)
+A fulgent eddy falls still.
+09:48:28:142 [21066] [93] |(Penwize)|[] Target: Burns 0 [scald]

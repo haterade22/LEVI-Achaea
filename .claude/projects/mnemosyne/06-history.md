@@ -164,6 +164,20 @@ ataxia_saveSettings(false)
 
 Recording is honest about its coverage: it only happens at parser hooks that are gated on `M._inRun()` (`onEffectsHeader`, `onBoonClaim`, and — upstream of the offer recorders — `onBoonsOffered`), and the run counter is bumped from `startRun` (which requires a token) or the `onRipple` bootstrap (which requires `_auto()` and in-Mnemosyne context). In practice that means **history is captured only during tracked runs — auto-reporting on and a token set**. Play a Mnemosyne run with reporting off and nothing is recorded locally; this store is a mirror of the tracked pipeline, not an independent observer. The remote and local sides always move together.
 
+## One climb, one run number (v4.7.564)
+
+`history.run` is the bucket for claims, offers and affixes, and everything that asks "what do we hold" reads the claims of the CURRENT bucket: `_heldBoons` (conflicts, combo progress, the advisor), `runImmunities`, `runPermanentAffs` (the class cure) and the bonuses panel. Until v4.7.564 a paused climb got a new number each time it was resumed after a restart. Live, 2026-12-03 (`kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt`): one climb was run 260 (ripples 1-18), 263 (19-35) and 264 (36), so at ripple 36 we "held" nothing while the game listed 41 boons.
+
+- **`history.climb = { run, ripple, paused }`**: the climb that the game has not ended. `_climbMark` writes it on each ripple line and on WADE STILL, `_climbEnd` removes it on the confirmed end and on `mnem end`, and `_historyNewRun` starts with none. It is in this file because `M.run` is wiped on every load (`_clearStaleRun`).
+- **Resume** (`onRunStart`): `climb.paused` counts like `M.run.paused`. The flag stays until the next ripple line, because a wade can break off (trigger 118) and the second attempt is the same resume. A ripple line with no wade before it (WADE STATUS typed outside) does not use it up.
+- **A shallower ripple after the resume** is a new climb: the old one ended where we did not see it. `onRipple` then takes a new number.
+- **A reload in the middle of a climb:** `onRipple` goes on under the same number while the ripple is not shallower than `climb.ripple`.
+- **The second copy.** The `ataxia` settings file holds this history too, and the loader merges it over ours. `_climbKeepAside` / `_climbAfterMerge` put `run` and `climb` back after that merge.
+- **The game's list is the authority (`onOwnedRow`, trigger 013).** `boon claimed` goes out once for each wade. A boon on the list that the claims do not have is added: `fromList = true`, the game's echo count, and no `ripple`, because the list does not say when we took it. It only adds. This also repairs a climb that was split before v4.7.564.
+- **Old data is still split.** To join it: the next run goes on with the last one when its first ripple is not lower than the last ripple of the one before.
+
+**The offer screen's combo lines** (`M.comboOfferLines`, 015; printed by `_echoBoonCallouts`, 004). Under each combo boon, one line for each reward it is part of, closest first: how many parts we hold, how many with this one, the names still to get, and the reward's text. A missing part that is on the same screen is yellow; one that a held boon rules out says so. A combo boon with no known recipe says that. With no run tracked the parts are named and no count is given.
+
 ---
 
 See also: [01-architecture.md](01-architecture.md) (run lifecycle, `_auto`/`_inRun` gating), [02-reporting.md](02-reporting.md) (the remote endpoints these calls sit beside), [03-parsing-triggers.md](03-parsing-triggers.md) (the block parsers that feed the recorders), [05-commands.md](05-commands.md) (the `mnem` command surface).

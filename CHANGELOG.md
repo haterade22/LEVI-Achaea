@@ -2,6 +2,40 @@
 
 ---
 
+## 2026-12-03 - v4.7.564: The boon screen says how close you are to each combo boon, and a resumed climb remembers its boons
+
+**Why.** The maintainer, at a boon screen with Ogre's Strike on it: "I would love to know on this screen how close we are to the capstone or final
+combo boon [...] How many more do I have to get. Would influence my decision making". The screen said only `COMBO boon`.
+
+**The boon screen.** Under each combo boon there is now a line for each reward that it is part of, the closest first, with what the reward does:
+
+```
+(MNEM): Ogre's Strike -- COMBO boon.
+      It All Ogre Now: you hold 1 of 3; with this one 2, then 1 more: Ogre's Defence
+         legendary: Your critical strikes deal 100% more damage.
+```
+
+- The last part says `THIS ONE COMPLETES IT`. A missing part that is on the same screen is yellow. A missing part that a boon you hold rules out says so.
+- 45 combo boons are in no recipe that we know, because the game prints a recipe only on the reward. They say `what it combines into is not known yet`.
+- With no run tracked (reporting off) the parts are named, and no count is given.
+
+**The count was wrong after a pause, and not only there.** One climb was stored as three runs (ripples 1-18, 19-35 and 36). WADE STILL set a flag, a
+restart of Mudlet deleted it, and the next wade started a new run, here and on the tracker. So at ripple 36 we "held" no boon, while the
+game listed 41, and the advisor said "1/3 toward It All Ogre Now" with Ogre's Speed in hand. The same empty list was read by the conflict warnings,
+the immunities, the bonuses panel, and the rule that a boon's permanent affliction does not count for the class cure.
+- **The pause is now stored on disk.** A resumed climb keeps its run number and its tracker id over a restart, also when the wade breaks off and is sent again. A ripple
+  that is shallower than the paused one starts a new run.
+- **The game's own list corrects ours.** `boon claimed` is sent once for each wade. A boon on it that the run's record does not have is added, with the game's echo count.
+  In the middle of a climb that was split before this version, type `boon claimed` once.
+
+**Two kinds of `Unlocked By`.** The advisor said that Negotiator "completes" Renegotiate and paid it as a free boon. Over 27,286 recorded offers, a reward with two or more parts was
+never offered: the game gives it. A reward with ONE part (Power Up, Renegotiate, Dose of Slike, Dose of Voyria) was never given: later screens only offer it. The screen, the advisor and
+`mnem combos` now say "opens", and the advisor pays it as a step (12), not as a free boon (35). The counts: `kb/mechanics/mnemosyne-boons.md`.
+
+**How.** `M.comboOfferLines` and `M.comboIsUnlock` (`mnemosyne/015`), `history.climb` and `M.onOwnedRow` (`007`), `onRunStart` / `onRunPause` / `onRipple` (`004`), triggers 013 and 118.
+21 tests in `test_combo_progress.lua`, on the rows of the maintainer's screen (`kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt`); each fix was reverted alone and a test failed.
+Not yet seen in the live game.
+
 ## 2026-12-02 - v4.7.563: The Serpent's hypnosis chain, new kill defences, and a tracker that a false salve cannot fool
 
 **Why.** The third batch from the classleads (`kb/classleads/findings.md`): 22 findings done, 9 partly, 2 dropped after a test. The maintainer gave the

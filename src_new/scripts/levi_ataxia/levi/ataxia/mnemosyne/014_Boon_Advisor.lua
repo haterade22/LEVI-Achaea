@@ -291,9 +291,12 @@ function M.scoreBoon(offerName, ctx, W)
   for _, reward in ipairs((M.comboFeeds and M.comboFeeds(name)) or {}) do
     local prog = M.comboProgress and M.comboProgress(reward, ctx.held)
     if prog and not prog.complete and not ctx.held[name] then
-      local completes = (prog.have + 1 >= prog.need)
+      -- A one-part recipe gives nothing: it only lets later screens offer the reward (v4.7.564).
+      local opens = M.comboIsUnlock and M.comboIsUnlock(reward)
+      local completes = not opens and (prog.have + 1 >= prog.need)
       local pts = completes and W.comboCompletes or W.comboStep
-      local text = completes and ("completes " .. reward)
+      local text = opens and ("opens " .. reward .. " (offered later)")
+        or completes and ("completes " .. reward)
         or ((prog.have + 1) .. "/" .. prog.need .. " toward " .. reward)
       r.effects[#r.effects + 1] = text
       if pts > bestPts then

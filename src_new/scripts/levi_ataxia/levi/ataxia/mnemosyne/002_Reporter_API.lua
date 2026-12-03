@@ -119,6 +119,9 @@ function M._clearStaleRun()
   M.run.active = false
   M.run.boss = nil
   M._resetRun()
+  -- The pause itself is NOT lost with `M.run.paused`: `history.climb` (007) carries it over a
+  -- restart, and this puts back the copy that the settings merge may have overwritten.
+  if M._climbAfterMerge then M._climbAfterMerge() end
   -- The capture slot's lock is the same shape as the HTTP client's `_busy` (v4.7.336): a boolean
   -- that is only true while something of THIS session holds it. Saved mid-capture it comes back
   -- true with no capture behind it, and `_boonFillTrickle` / the per-screen contemplate refuse
@@ -146,6 +149,13 @@ function M.startRun()
   M.run.active = true
   M._resetRun()
   if M._historyNewRun then M._historyNewRun() end -- bump the local run counter for history
+  M._postRunStart()
+end
+
+-- The server half of startRun on its own (v4.7.564): also for a climb WE know that the server no
+-- longer has, which must not get a new local run number.
+function M._postRunStart()
+  M.run.active = true
   M._enqueue("/run_start", {}, function(parsed)
     if parsed and parsed.public_id then
       M.run.publicId = parsed.public_id
@@ -164,7 +174,8 @@ end
 
 -- Resume detection: ask the server whether a run is already in progress and
 -- sync our ripple to it. Safe to call on load or when enabling mid-run.
-function M.runExists()
+-- `onGone` (optional) runs when the server has no such run.
+function M.runExists(onGone)
   if not M._hasToken() then return end
   M._enqueue("/run_exists", {}, function(parsed)
     if parsed and parsed.exists then
@@ -173,6 +184,7 @@ function M.runExists()
       M.decho("Resumed in-progress run at ripple " .. tostring(M.run.ripple))
     else
       M.run.active = false
+      if onGone then onGone() end
     end
   end)
 end
@@ -207,6 +219,7 @@ function M.endRun()
   -- Reset locally right away; the run is over regardless of the response.
   M.run.active = false
   M._resetRun()
+  if M._climbEnd then M._climbEnd() end
 end
 
 -- ---------------------------------------------------------------------------

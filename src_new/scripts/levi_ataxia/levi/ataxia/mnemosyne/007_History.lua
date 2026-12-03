@@ -116,7 +116,66 @@ end
 -- Start a new local run (called synchronously from startRun).
 function M._historyNewRun()
   M.history.run = (tonumber(M.history.run) or 0) + 1
+  M.history.climb = nil -- a new climb: nothing paused, no ripple seen yet
   M._historySave()
+end
+
+-- ---------------------------------------------------------------------------
+-- ONE CLIMB, ONE RUN NUMBER (v4.7.564)
+-- ---------------------------------------------------------------------------
+-- A climb that was paused (WADE STILL) and resumed after a Mudlet restart got a NEW run number each
+-- time. Live, 2026-12-03: one climb was run 260 (ripples 1-18), 263 (19-35) and 264 (36), so at
+-- ripple 36 "the boons we hold" was empty while `boon claimed` printed 41 rows -- and the advisor
+-- said "1/3 toward It All Ogre Now" with Ogre's Speed in hand. `M.run.paused` cannot carry the
+-- pause: `_clearStaleRun` wipes the whole of `M.run` on load, and rightly so.
+--
+-- `history.climb = { run, ripple, paused }` is the climb the game has not ended: the run number it
+-- is recorded under, the deepest ripple we have read, and whether we paused it. It is here because
+-- this file is written the moment something changes.
+
+-- The open climb, or nil. Only for the CURRENT run number: anything else is a leftover.
+function M._climbOpen()
+  local h = M.history
+  local c = h and h.climb
+  if type(c) ~= "table" or c.run ~= h.run then return nil end
+  return c
+end
+
+-- `paused`: true / false sets it, nil leaves it as it is.
+function M._climbMark(ripple, paused)
+  local h = M.history
+  if not h or (tonumber(h.run) or 0) < 1 then return nil end
+  local c = M._climbOpen() or { run = h.run, ripple = 0 }
+  c.ripple = math.max(tonumber(c.ripple) or 0, tonumber(ripple) or 0)
+  if paused ~= nil then c.paused = paused and true or nil end
+  h.climb = c
+  return c
+end
+
+-- The game ended the climb (the confirmed end line, or `mnem end`).
+function M._climbEnd()
+  if not (M.history and M.history.climb) then return end
+  M.history.climb = nil
+  M._historySave()
+end
+
+-- The `ataxia` save holds a copy of this history too, and the settings loader merges it OVER what
+-- `_historyLoad` read. After a crash that copy is the older one. So the two values that decide
+-- which run a claim belongs to are kept aside at load and put back after the merge
+-- (`_clearStaleRun`, 002).
+function M._climbKeepAside()
+  ataxiaTemp = ataxiaTemp or {}
+  local c = M._climbOpen()
+  ataxiaTemp.mnemClimbDisk = { run = tonumber(M.history.run) or 0,
+    climb = c and { run = c.run, ripple = c.ripple, paused = c.paused } or nil }
+end
+
+function M._climbAfterMerge()
+  local d = ataxiaTemp and ataxiaTemp.mnemClimbDisk
+  if not d then return end
+  ataxiaTemp.mnemClimbDisk = nil
+  M.history.run = d.run
+  M.history.climb = d.climb
 end
 
 -- Latest non-empty rarity/description we recorded for a boon name (offers carry
@@ -252,7 +311,11 @@ function M._recordClaim(name)
   local rarity, description = M._histBoonInfo(name)
   local echoes = 1
   for _, c in ipairs(M.history.claims) do
-    if c.run == M.history.run and c.name == name then echoes = echoes + 1 end
+    -- A row that came from the BOON CLAIMED list is ONE row for all its echoes (`onOwnedRow`), so
+    -- its own count is read too, not only the number of rows.
+    if c.run == M.history.run and c.name == name then
+      echoes = math.max(echoes, tonumber(c.echoes) or 1) + 1
+    end
   end
   table.insert(M.history.claims, {
     run = M.history.run, ripple = (M.run and M.run.ripple) or 0,
@@ -266,6 +329,52 @@ function M._recordClaim(name)
       .. (rarity ~= "" and (" (" .. rarity .. ")") or "")
       .. " -- now <gold>" .. echoes .. "<reset> echo(es)")
   end
+end
+
+-- A row of BOON CLAIMED (trigger mnemosyne/013): the game's own list of what we hold (v4.7.564).
+-- A boon on it that this run's claims do not have is added to them. Everything that asks "what do we
+-- hold" reads the claims -- combo progress, conflicts, immunities, permanent afflictions, the bonuses
+-- panel -- and the claims miss a boon taken while the reporter was off, or recorded under another run
+-- number. It only adds: a boon that is not on the list is left alone, because a list can be cut short.
+-- `boon claimed` is sent once for each wade (`_relatchBoons`).
+--
+-- `fromList` marks such a row, and it has no `ripple`: the list does not say when we took the boon.
+function M.onOwnedRow(name, echoes, rarity)
+  if not (M.run and M.run.active) then return false end
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return false end
+  local base = (M._baseBoonName and M._baseBoonName(name)) or name
+  if type(base) ~= "string" or base == "" then return false end
+  local h = M.history
+  if type(h.claims) ~= "table" then return false end
+  echoes = tonumber(echoes) or 1
+  local last, most = nil, 0
+  for _, c in ipairs(h.claims) do
+    if c.run == h.run and type(c.name) == "string"
+      and ((M._baseBoonName and M._baseBoonName(c.name)) or c.name) == base then
+      last, most = c, math.max(most, tonumber(c.echoes) or 1)
+    end
+  end
+  if last then
+    if echoes > most then last.echoes = echoes end -- the game counts more copies than we saw claimed
+    return false
+  end
+  local _, description = M._histBoonInfo(base)
+  table.insert(h.claims, { run = h.run, name = base, rarity = rarity or "", echoes = echoes,
+                           description = description, fromList = true })
+  -- One save, one panel refresh and one line for the whole list, not one for each row.
+  M._ownedAdded = (M._ownedAdded or 0) + 1
+  if M._ownedAdded == 1 then
+    tempTimer(0.5, function()
+      local n = M._ownedAdded or 0
+      M._ownedAdded = nil
+      M._historySave()
+      if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
+      if n > 0 and not M._quiet() then
+        M.echo("<grey>The game's list has <white>" .. n .. "<grey> boon(s) that this run's record did not have: added.")
+      end
+    end)
+  end
+  return true
 end
 
 -- list: array of { name, description } from the "Ongoing effects:" block. New to
@@ -613,5 +722,7 @@ end
 
 -- Load persisted history at startup, then merge the standalone catalogue over it.
 M._historyLoad()
+M._ownedAdded = nil -- a reload must not inherit a count whose timer is gone
+M._climbKeepAside()
 if M._boonDbLoad then pcall(M._boonDbLoad) end
 pcall(M._boonDbRepair)

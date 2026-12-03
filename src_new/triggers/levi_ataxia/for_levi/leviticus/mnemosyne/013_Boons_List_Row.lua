@@ -78,6 +78,9 @@ ataxiaTemp.boonsOwned[name] = rarity
 if mnem.latchBoonFlag and ataxiaBasher and ataxiaBasher.inMnemosyne then
   pcall(mnem.latchBoonFlag, name)
 end
+-- ...and into this run's claims when they do not have it (v4.7.564): combo progress, conflicts,
+-- immunities and permanent afflictions all read the claims, never `boonsOwned`.
+if mnem.onOwnedRow then pcall(mnem.onOwnedRow, name, echoes, rarity) end
 -- _learnBoon only mutates the in-memory table; every other _historySave caller sits behind a
 -- telemetry gate, so without this the back-filled rarity would die with the session. Debounced,
 -- because this trigger fires once per row of the list.

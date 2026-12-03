@@ -1,0 +1,42 @@
+---
+topic: mnemosyne-boons
+confidence: mixed (tagged per claim)
+sources:
+  - kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt
+  - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
+code:
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/015_Boon_Combos.lua
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua
+last_verified: 2026-12-03
+---
+
+# Mnemosyne boons: what `Unlocked By` means, and what a pause keeps
+
+The recipes are in `M.BOON_COMBO_RECIPES` (`010_Boon_Seed.lua`) and in the player's own catalogue; `mnem combos`
+lists them. This page holds what the game does with them.
+
+## `Unlocked By` prints on two kinds of boon
+
+| Parts in the recipe | What happens when we hold them | Count in our history |
+|---|---|---|
+| Two or more (25 rewards) | The game GIVES the reward at once: "With every required boon now in hand, the mist of the Mnemosyne parts and bestows upon you another: <name>." It costs no pick | 0 of 27,286 offers named one; 20 were given |
+| One (Power Up, Renegotiate, Dose of Slike, Dose of Voyria) | The reward is only OPENED: later boon screens can offer it, and it costs a pick | 742 offers; 24 claims, each one offered before |
+
+**CONFIRMED (our history)** for the split. The part must be held first: 657 of the 742 offers came in a climb that had
+claimed it, and Power Up was offered 364 times, always after Training Arc, which only 16 of 193 climbs had claimed. The
+other 85 offers (Renegotiate) are in runs 142 to 145, whose ripples were recorded as 0, so they cannot be joined to a climb.
+
+- It All Ogre Now ("Your critical strikes deal 100% more damage.", legendary) needs THREE boons: Ogre's Defence, Ogre's
+  Speed and Ogre's Strike. **CONFIRMED (contemplate block, `010_Boon_Seed.lua`; given to us once, in
+  run 156)**
+- 45 boons say `Combo Boon?: Yes` and are in no recipe we know (Indomitable, Elder Wisdom, Plasmatic and others). A recipe
+  prints only on the reward's own block, so those rewards are **UNKNOWN**, not absent.
+
+## A paused climb (WADE STILL) keeps everything
+
+- The wade resumes at the same ripple: "You silently slip beneath the water and the world is as it once was.", then the
+  boon screen at once, before any wade status. Lives, rerolls and all boons are still there: the list had 41 rows at
+  ripple 36, of claims from ripple 1 on. **CONFIRMED (live)**
+- `Stilled time remaining` was "30 hours and 24 minutes" after two pauses of a 48-hour budget. **CONFIRMED (live)** that the
+  row goes down. What happens at zero is **UNKNOWN**.
+- `BOON CLAIMED` prints the echo count in the second column: "Death's Demise   2   common". **CONFIRMED (live)**

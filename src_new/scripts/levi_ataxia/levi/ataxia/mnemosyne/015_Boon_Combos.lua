@@ -41,6 +41,8 @@ packageName: ''
       * `M.comboFeeds(name)` -- the reverse: which rewards a boon feeds. Built fresh each call
         from the catalogue, because a contemplate can add a chain at any moment.
       * `M.comboProgress(reward)` -- held / missing for THIS RUN, from the claims.
+      * `M.comboOfferLines(name, held, offered)` -- the progress lines under a combo boon on the
+        offer screen (v4.7.564), printed by `M._echoBoonCallouts` (004).
       * `M.comboGaps()` -- named components we have never contemplated. The contemplate chain asks
         about one per offer screen, so a recipe fills itself in over a few screens instead of
         needing a command.
@@ -81,6 +83,17 @@ function M.comboChains()
   return out
 end
 
+-- GIVEN, OR ONLY OFFERED? (v4.7.564) `Unlocked By` prints on two kinds of boon. Counted on
+-- 2026-12-03 over every offer and claim our history holds (27,286 offers, 6,466 claims):
+--   * TWO parts or more (25 rewards): never once on an offer screen. The game gives it when the last
+--     part is in hand ("bestows upon you another").
+--   * ONE part (Power Up, Renegotiate, Dose of Slike, Dose of Voyria): 742 offers, and every claim of
+--     one had been offered. The part only opens it: later screens can show it, and it costs a pick.
+function M.comboIsUnlock(reward)
+  local parts = M.comboChains()[reward]
+  return parts ~= nil and #parts == 1
+end
+
 -- Which rewards does this boon feed? (A boon can appear in more than one recipe.)
 function M.comboFeeds(name)
   local base = (M._baseBoonName and M._baseBoonName(name)) or name
@@ -109,6 +122,82 @@ function M.comboProgress(reward, held)
   end
   p.have, p.need = #p.held, #parts
   return p
+end
+
+-- What the OFFER SCREEN says under a combo boon (v4.7.564). The user, at a screen with Ogre's Strike
+-- on it: "how close am I to it? How many more do I have to get. Would influence my decision making".
+-- For each reward this boon is part of: how many parts we hold, how many with this one, the NAMES
+-- that are then still to get, and what the reward does.
+--
+-- `held` is this run's boons, `offered` the base names on this screen (a set). Returns lines for
+-- cecho, closest chain first. A part that a held boon (or this one) rules out is said to be so: "1
+-- more" would be wrong when that one can never be taken.
+function M.comboOfferLines(name, held, offered)
+  local base = (M._baseBoonName and M._baseBoonName(name)) or name
+  held, offered = held or {}, offered or {}
+  local tracked = (M.run and M.run.active) == true
+  local with = { [base or ""] = true }
+  for n in pairs(held) do with[n] = true end
+
+  local rows = {}
+  for _, reward in ipairs(M.comboFeeds(base)) do
+    local p = M.comboProgress(reward, held)
+    local rest = {}
+    for _, n in ipairs(p.missing) do if n ~= base then rest[#rest + 1] = n end end
+    rows[#rows + 1] = { reward = reward, p = p, rest = rest }
+  end
+  table.sort(rows, function(a, b)
+    if #a.rest ~= #b.rest then return #a.rest < #b.rest end
+    return a.reward < b.reward
+  end)
+
+  local out = {}
+  for _, r in ipairs(rows) do
+    local p, names = r.p, {}
+    for _, n in ipairs(r.rest) do
+      local by
+      for _, c in ipairs((M._conflictsFor and M._conflictsFor(n, with)) or {}) do
+        if with[c] then by = c; break end
+      end
+      if by then
+        names[#names + 1] = "<indian_red>" .. n .. "<grey> (locked out by " .. by .. ")"
+      elseif offered[n] then
+        names[#names + 1] = "<yellow>" .. n .. "<grey> (also offered)"
+      else
+        names[#names + 1] = "<white>" .. n .. "<grey>"
+      end
+    end
+    local list = table.concat(names, ", ")
+    local ln = "<gold>" .. r.reward .. "<grey>: "
+    if p.complete then
+      ln = ln .. "you have it already"
+    elseif M.comboIsUnlock(r.reward) then
+      ln = ln .. (held[base] and "open already" or "this one opens it")
+        .. ": later screens can offer it (it is not given)"
+    elseif not tracked then
+      ln = ln .. "needs " .. p.need .. " boons, this one and " .. list
+        .. " <yellow>(no run is tracked, so what you hold is not known)"
+    elseif held[base] then
+      ln = ln .. "you hold <white>" .. p.have .. " of " .. p.need .. "<grey>, this one included; "
+        .. #r.rest .. " more: " .. list
+    elseif #r.rest == 0 then
+      ln = ln .. "<green>THIS ONE COMPLETES IT<grey> (you hold " .. p.have .. " of " .. p.need .. ")"
+    else
+      ln = ln .. "you hold <white>" .. p.have .. " of " .. p.need .. "<grey>; with this one <white>"
+        .. (p.have + 1) .. "<grey>, then " .. #r.rest .. " more: " .. list
+    end
+    out[#out + 1] = ln
+    if not p.complete then
+      local rec = (M.boonInfo and M.boonInfo(r.reward)) or {}
+      local desc = type(rec.description) == "string" and rec.description:gsub("%s+", " ") or ""
+      if #desc > 150 then desc = desc:sub(1, 147) .. "..." end
+      if desc ~= "" then
+        out[#out + 1] = "   <DimGrey>" .. (type(rec.rarity) == "string" and rec.rarity ~= "" and (rec.rarity .. ": ") or "")
+          .. desc
+      end
+    end
+  end
+  return out
 end
 
 -- Components a recipe names that we have never contemplated: no description of our own, or never
@@ -172,7 +261,8 @@ function M.reportCombos(filter)
     for _, n in ipairs(p.parts) do
       parts[#parts + 1] = (held[n] and ("<green>" .. n) or ("<grey>" .. n)) .. "<reset>"
     end
-    cecho("\n      <grey>needs: " .. table.concat(parts, "<grey>, "))
+    cecho("\n      <grey>" .. (M.comboIsUnlock(p.reward) and "can be offered once you hold: " or "needs: ")
+      .. table.concat(parts, "<grey>, "))
     if rec.description and rec.description ~= "" then
       cecho("\n      <grey>" .. rec.description)
     else

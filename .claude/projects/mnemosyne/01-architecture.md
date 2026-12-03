@@ -43,7 +43,9 @@ The ripple map (`ataxia.mnemosyne.map`) uses a separate gate `MAP.inMnem()` — 
 ```
 "You begin to wade out into the depths of the Mnemosyne"   [trig 001]
   └─ onRunStart() → _auto?
-       ├─ run.paused?  → clear paused, runExists() → POST /run_exists  (RESUME)
+       ├─ run.paused, or history.climb.paused (v4.7.564: survives a restart)?
+       │                  → runExists() → POST /run_exists  (RESUME, same history.run;
+       │                    /run_start only if the server no longer has the run)
        └─ else            startRun()
                             └─ POST /run_start → run.active=true, _resetRun(), publicId set
 
@@ -132,6 +134,8 @@ The message *"You whisper to the Mnemosyne and beseech that it grow still for a 
 ## Resume-on-load
 
 `002_Reporter_API.lua` registers a `sysLoadEvent` handler that waits 6s (mirroring `ataxia.updater`) then, if `_auto()`, calls `runExists()` → `POST /run_exists`. If the server says a run is live, it restores `run.active` and syncs `run.ripple`. This is why run state need not be persisted to disk.
+
+Two things are the exception, because no server can give them back: **which local run number a climb is recorded under, and that we paused it.** They are in `history.climb` (v4.7.564, [06-history.md](06-history.md), "One climb, one run number").
 
 ### Boon notes (game text)
 
