@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-12-03 - v4.7.585: trade in an extra with two clicks
+
+**Why.** The maintainer, about `stocklog extras`: "Can I get a button or something next to each item to run the command to trade it in?"
+
+- **Each extra has `[probe]` and `[trade]`.** `[trade]` reads the inventory again, asks the game for the credits (`ARTEFACT <id> TRADEIN`) and shows `[CONFIRM]`.
+  Only `[CONFIRM]` sends `ARTEFACT <id> TRADEIN CONFIRM`: for that item, once, and for one minute.
+- **An old report cannot trade the last copy.** If the item is not an extra in what you hold now, nothing is offered.
+- **An item that you decide on has `[keep them all]` and `[one is enough]`.** After the second one, the report comes again with the trade links.
+- The item to keep never has a trade link. More than five extras of one item: five have links, and the rest are counted.
+
+**How.** `misc_scripts/045` (`ataxiaDuplicates_trade`, `_confirm`). The game's lines: `kb/raw/live/artefact_tradein_2026-12-03.txt`.
+
 ## 2026-12-03 - v4.7.584: the updater warns only about a newer version
 
 **Why.** After an import by hand, the updater said "Installed v4.7.583 but the latest version is v4.7.563". It remembers the version of its last check, and it

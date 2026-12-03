@@ -1,0 +1,5 @@
+# ARTEFACT 578658 TRADEIN, then with CONFIRM. Pasted by the user, 2026-12-03. Verbatim below this line.
+You may trade in Anake's Hood and receive 266 Bound Credits for the trade.
+To complete this trade in, enter: ARTEFACT 578658 TRADEIN CONFIRM
+13:46:46:646 [12467] [100] ||[] Target: Burns 0 
+You take and tradein Anake's Hood, receiving 266 Bound Credits in preparation for a later purchase.

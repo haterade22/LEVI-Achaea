@@ -39,8 +39,11 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 
 ## Duplicates (`stocklog extras`)
 
-The maintainer (2026-12-03) wants the extras highlighted and runs the trade commands by hand. So this only
-reports ids. How to trade: `kb/raw/help/19.10.13_artefact-tradein.txt` (`ARTEFACT <id> VALUE`, then
+The maintainer (2026-12-03) wants the extras highlighted and decides on each trade. So nothing is traded without
+two clicks. Since v4.7.585 each extra has `[probe]` and `[trade]`. `[trade]` reads the inventory again (2 s at most,
+because an old report stays on the screen after the copy to keep is gone), sends `ARTEFACT <id> TRADEIN` (without CONFIRM the game only names the credits) and shows
+`[CONFIRM]`. That one sends `ARTEFACT <id> TRADEIN CONFIRM`, for that item, once, within 60 s. An item that you decide on has
+`[keep them all]` and `[one is enough]`. The lines: `kb/raw/live/artefact_tradein_2026-12-03.txt`. How to trade: `kb/raw/help/19.10.13_artefact-tradein.txt` (`ARTEFACT <id> VALUE`, then
 `ARTEFACT <id> TRADEIN [CONFIRM]`, two thirds of the price in bound credits; `PROMO TRADEIN` for promo items).
 A renamed copy can give its look to the one we keep: `ARTEFACT <copy> DESCRIPTION MERGE INTO <keep>` trades the
 copy in for the same credits and costs 25.

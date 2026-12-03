@@ -13,6 +13,7 @@ local realSave, realLoad = table.save, table.load
 
 local MISC = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/"
 local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/204_Stocklog.lua"
+local links, now
 local sent, out, echoes, timers, handler, killed
 
 local function world()
@@ -29,6 +30,10 @@ local function world()
   table.load = function() error("no file") end
   ataxiaEcho = function(s) echoes[#echoes + 1] = s end
   cecho = function(s) out[#out + 1] = s end
+  links = {}
+  cechoLink = function(s, code) out[#out + 1] = s; links[#links + 1] = { text = s, code = code } end
+  now = 1000
+  getEpoch = function() return now end
   send = function(s) sent[#sent + 1] = s end
   sendGMCP = function(s) sent[#sent + 1] = s end
   tempTimer = function(t, f) timers[#timers + 1] = { t = t, f = f } return #timers end
@@ -286,6 +291,97 @@ describe("the length of the report", function()
     answer("inv", { it_(481216, "a luxurious black top hat", "wc") })
     expect(#sent).toBe(2)
     expect(screen():find("Not compared", 1, true)).toBeNil()
+  end)
+end)
+
+describe("the links (the user, 2026-12-03)", function()
+  local lyres = function() return { it_(138667, "a Lasallian lyre"), it_(173781, "a Lasallian lyre") } end
+  local function click(text, nth)
+    local k = 0
+    for _, l in ipairs(links) do
+      if l.text:find("[" .. text .. "]", 1, true) then
+        k = k + 1
+        if k == (nth or 1) then assert(loadstring(l.code))(); return true end
+      end
+    end
+    return false
+  end
+  local function trades()
+    local n = 0
+    for _, s in ipairs(sent) do if s:find("tradein confirm", 1, true) then n = n + 1 end end
+    return n
+  end
+  local function start() world(); alias("extras"); answer("inv", lyres()) end
+
+  it("trade on the second click only, and once", function()
+    start()
+    expect(click("trade", 2)).toBeFalse()          -- the one to keep has no link
+    click("trade")
+    answer("inv", lyres())
+    expect(sent[#sent]).toBe("artefact 173781 tradein")
+    expect(trades()).toBe(0)
+    click("CONFIRM")
+    expect(sent[#sent]).toBe("artefact 173781 tradein confirm")
+    click("CONFIRM")
+    expect(trades()).toBe(1)
+  end)
+
+  it("do not trade the last copy from an old report", function()
+    start()
+    click("trade")
+    answer("inv", { it_(173781, "a Lasallian lyre") })
+    expect(click("CONFIRM")).toBeFalse()
+    expect(echoes[#echoes]:find("not an extra", 1, true) ~= nil).toBeTrue()
+    click("trade")                        -- it is the one to keep now, and another copy is the extra
+    answer("inv", { it_(173781, "a Lasallian lyre"), it_(900000, "a Lasallian lyre") })
+    expect(click("CONFIRM")).toBeFalse()
+    expect(trades()).toBe(0)
+  end)
+
+  it("do not confirm after a minute, or for another item", function()
+    start()
+    click("trade")
+    answer("inv", lyres())
+    now = now + 61
+    click("CONFIRM")
+    expect(trades()).toBe(0)
+    click("trade")
+    answer("inv", lyres())
+    ataxiaDuplicates_confirm(138667)
+    expect(trades()).toBe(0)
+  end)
+
+  it("probe, and mark an item you decide on", function()
+    start()
+    click("probe")
+    expect(sent[#sent]).toBe("probe 173781")
+    world()
+    local two = { it_(328407, "a deep red boomerang"), it_(512819, "a reindeer wrangler's boomerang") }
+    ataxiaStockings.data.items["deep red boomerang"] = 1
+    alias("extras")
+    answer("inv", two)
+    expect(click("trade")).toBeFalse()
+    click("one is enough")
+    answer("inv", two)
+    expect(click("trade")).toBeTrue()
+    world()
+    ataxiaStockings.data.items["deep red boomerang"] = 1
+    alias("extras")
+    answer("inv", two)
+    click("keep them all")
+    local r = ataxiaDuplicates_find(two)
+    expect(#r.extra + #r.check).toBe(0)
+  end)
+
+  it("are on five copies at most, and the rest is counted", function()
+    world()
+    local items = {}
+    for i = 1, 9 do items[i] = it_(i, "a Lasallian lyre") end
+    alias("extras")
+    answer("inv", items)
+    expect(click("trade", 5)).toBeTrue()
+    expect(click("trade", 6)).toBeFalse()
+    expect(screen():find("and 3 more", 1, true) ~= nil).toBeTrue()
   end)
 end)
 

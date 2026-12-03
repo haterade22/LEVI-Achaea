@@ -16,8 +16,9 @@ packageName: ''
 --
 -- User (2026-12-03): "We get a lot of duplicated stuff we already have and we need a system to
 -- identify the items that don't stack (like artefacts, I dont need 3 lyres [...]) or highlight the
--- extras and I will run the commands normally". So this REPORTS ids. It never trades, gives or
--- drops anything.
+-- extras and I will run the commands normally". So this REPORTS ids. By itself it never trades,
+-- gives or drops anything. Since v4.7.585 (the user: "Can I get a button [...] to trade it in?") each extra
+-- has a [trade] link: one click shows the value, and a second click, on [CONFIRM], trades.
 --
 -- What we hold comes from GMCP: Char.Items.Inv, then Char.Items.Contents for each container (flag
 -- "c"; its answer is a Char.Items.List with location "rep<id>").
@@ -43,6 +44,8 @@ ataxiaDuplicates = ataxiaDuplicates or {}
 local D = ataxiaDuplicates
 
 local TIMEOUT = 5         -- seconds to wait for the lists
+local CHECK_TIMEOUT = 2   -- the same before a trade: an open container answers in about 0.1 s
+local CONFIRM_FOR = 60    -- seconds that a [CONFIRM] link is good
 local AFTER_STOCKING = 3  -- seconds after the last stocking, so a row of openings gives one report
 
 -- The game's own power names (kb/raw/artefacts, one file for each; the last three rows: the "Artefact
@@ -207,7 +210,8 @@ function ataxiaDuplicates_find(items)
 
   local groups, seen = {}, {}
   local function put(key, kind, power, it, level, need)
-    groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, list = {} }
+    local mark = key:match("^name:(.+)$")   -- the name that a keep or extra mark goes on
+    groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, mark = mark, list = {} }
     local id = tonumber(it.id)
     for _, had in ipairs(groups[key].list) do if had.id == id then return end end
     table.insert(groups[key].list, { id = id, name = it.name, orig = original(it), where = it.where, level = level,
@@ -243,7 +247,8 @@ function ataxiaDuplicates_find(items)
   local out = { extra = {}, check = {} }
   for _, g in pairs(groups) do
     table.sort(g.list, better)
-    local row = { name = g.list[1].name, keep = g.list[1], power = g.power, items = {}, kept = {} }
+    local row = { name = g.list[1].name, keep = g.list[1], power = g.power, items = {}, kept = {},
+      mark = g.mark }
     for i = 1, #g.list do
       if i <= g.need then
         row.kept[i] = g.list[i]
@@ -310,10 +315,10 @@ function ataxiaDuplicates_onList()
 end
 
 -- done(result, names of the unread containers, items read)
-function ataxiaDuplicates_scan(done)
+function ataxiaDuplicates_scan(done, timeout)
   if ataxiaTemp.dupScan then return false end
   ataxiaTemp.dupScan = { items = {}, pending = {}, asked = {}, done = done }
-  ataxiaTemp.dupScan.timer = tempTimer(TIMEOUT, finish)
+  ataxiaTemp.dupScan.timer = tempTimer(timeout or TIMEOUT, finish)
   ask("Char.Items.Inv")
   send("\n", false)
   return true
@@ -334,9 +339,22 @@ end
 
 local MANY = 5   -- more copies than this are one row with a count (124 lanterns gave 124 rows, live)
 
-local function showRows(rows, colour)
+local function link(text, code, tip) cechoLink("<cyan>[" .. text .. "]", code, tip, true) end
+
+-- `links`: each copy has [probe] and [trade] (the extras). Without it, the item has one choice (you decide).
+local function showRows(rows, colour, links)
   for _, r in ipairs(rows) do
-    if #r.items > MANY then
+    if links then
+      for i = 1, math.min(#r.items, MANY) do
+        local it = r.items[i]
+        cecho(string.format("<%s>  %-8d", colour, it.id))
+        link("probe", string.format("send('probe %d')", it.id), "PROBE " .. it.id)
+        cecho(" ")
+        link("trade", string.format("ataxiaDuplicates_trade(%d)", it.id), "Show the credits, then ask you to confirm")
+        cecho(string.format("<%s> %-38s <grey>%s\n", colour, title(it), place(it)))
+      end
+      if #r.items > MANY then cecho(string.format("<%s>  and %d more\n", colour, #r.items - MANY)) end
+    elseif #r.items > MANY then
       local some = {}
       for i = 1, MANY do some[i] = r.items[i].id end
       cecho(string.format("<%s>  %d x %s <grey>(%s, ...)\n", colour, #r.items, title(r.items[1]), table.concat(some, ", ")))
@@ -349,12 +367,19 @@ local function showRows(rows, colour)
       cecho(string.format("<green>    keep %d %s<grey>, %s%s\n", k.id, k.name, place(k),
         r.power and (" (" .. r.power .. ", level " .. k.level .. ")") or ""))
     end
+    if not links and r.mark then
+      cecho("    ")
+      link("keep them all", string.format("ataxiaDuplicates_command('keep', %q)", r.mark), "STOCKLOG KEEP " .. r.mark)
+      cecho(" ")
+      link("one is enough", string.format("ataxiaDuplicates_command('extra', %q)", r.mark), "STOCKLOG EXTRA " .. r.mark)
+      cecho("\n")
+    end
   end
 end
 
 local function report(result, unread, n)
   cecho(string.format("\n<gold>Extras: you hold the same or better (%d items read)\n", n))
-  showRows(result.extra, "orange_red")
+  showRows(result.extra, "orange_red", true)
   if #result.extra == 0 then cecho("<grey>  (none)\n") end
   if #result.check > 0 then
     cecho("<gold>Duplicates you decide on, once: STOCKLOG KEEP <item> or STOCKLOG EXTRA <item>\n")
@@ -374,6 +399,39 @@ local function report(result, unread, n)
       end
     end
   end
+end
+
+-- [trade]: is it still an extra? Then the game's offer, and a link to confirm. The trade cannot be undone, and an
+-- old report stays on the screen after the copy to keep is gone, so the inventory is read again first.
+function ataxiaDuplicates_trade(id)
+  ataxiaTemp.dupTrade = nil
+  local started = ataxiaDuplicates_scan(function(result)
+    for _, r in ipairs(result.extra) do
+      for _, it in ipairs(r.items) do
+        if it.id == id then
+          ataxiaTemp.dupTrade = { id = id, name = it.name, at = getEpoch() }
+          send("artefact " .. id .. " tradein")   -- without CONFIRM the game only names the credits (live)
+          cecho(string.format("\n<orange_red>Trade in %s (%d)? You keep %s (%d). This cannot be undone. ", title(it), id,
+            r.keep.name, r.keep.id))
+          link("CONFIRM", string.format("ataxiaDuplicates_confirm(%d)", id), "ARTEFACT " .. id .. " TRADEIN CONFIRM")
+          cecho("\n")
+          return
+        end
+      end
+    end
+    echo("Duplicates: " .. id .. " is not an extra in what you hold now, so it is not traded. Run STOCKLOG EXTRAS again.")
+  end, CHECK_TIMEOUT)
+  if not started then echo("Duplicates: a scan is running. Click again in a moment.") end
+end
+
+function ataxiaDuplicates_confirm(id)
+  local t = ataxiaTemp.dupTrade
+  ataxiaTemp.dupTrade = nil
+  if not t or t.id ~= id or getEpoch() - t.at > CONFIRM_FOR then
+    echo("Duplicates: this confirmation is old or used. Nothing is sent. Click [trade] again.")
+    return
+  end
+  send("artefact " .. id .. " tradein confirm")
 end
 
 -- After a stocking: one report about what the stockings gave, and silence when all of it is of use.
@@ -425,6 +483,7 @@ function ataxiaDuplicates_command(verb, name)
   echo(verb == "keep" and ("'" .. n .. "': more than one is fine. Not reported again.")
     or verb == "extra" and ("'" .. n .. "': one is enough. Each other copy is an extra.")
     or ("'" .. n .. "': your mark is removed."))
+  if verb == "extra" then ataxiaDuplicates_scan(report) end   -- now with a [trade] link for each
 end
 
 -- Reload-safe: one handler, however often the package is imported.
