@@ -166,6 +166,7 @@ whose 60-char cap drops a recipe over 60 characters -- the real 3-name one is 46
 -- with the conflicts line's wrapped-tail handling. `comboChains` (reward -> parts, rebuilt per
 call), `comboFeeds(name)`, `comboProgress(reward, held)` (this run's claims), `comboOfferLines`
 (v4.7.564: the lines under each combo boon on the OFFER screen, see `06-history.md`),
+`comboGoals` / `echoComboGoals` (v4.7.565: all started chains with the final boon's effect, on the offer screen and in `mnem goals`),
 `comboIsUnlock(reward)` (a ONE-part recipe is only opened, never given: `kb/mechanics/mnemosyne-boons.md`), `comboGaps()` (named
 components never contemplated; the offer chain takes ONE per screen). The advisor scores
 `comboStep` / `comboCompletes`. The reward is GRANTED, never offered or claimed, so trigger 095

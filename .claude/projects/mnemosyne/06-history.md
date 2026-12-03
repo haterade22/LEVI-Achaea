@@ -178,6 +178,8 @@ Recording is honest about its coverage: it only happens at parser hooks that are
 
 **The offer screen's combo lines** (`M.comboOfferLines`, 015; printed by `_echoBoonCallouts`, 004). Under each combo boon, one line for each reward it is part of, closest first: how many parts we hold, how many with this one, the names still to get, and the reward's text. A missing part that is on the same screen is yellow; one that a held boon rules out says so. A combo boon with no known recipe says that. With no run tracked the parts are named and no count is given.
 
+**The goals of the climb** (`M.comboGoals(held)`, `M.echoComboGoals(held, offered)`, 015; v4.7.565). The lines above show only the chains of the boons on the screen. The user decides what to aim for from all started chains, with the final boon's effect beside the missing names. `M.offerSummary` (014) prints them between the options and RECOMMEND, in a `pcall`, so a failure cannot cost the recommendation. Order: held/needed, then fewest missing. On the screen a chain with half of its parts or more gets two lines (the effect is never cut), the others share one; a chain that a held boon rules out is left out. `mnem goals` passes no `offered` and prints all of them in full, the ruled-out ones last.
+
 ---
 
 See also: [01-architecture.md](01-architecture.md) (run lifecycle, `_auto`/`_inRun` gating), [02-reporting.md](02-reporting.md) (the remote endpoints these calls sit beside), [03-parsing-triggers.md](03-parsing-triggers.md) (the block parsers that feed the recorders), [05-commands.md](05-commands.md) (the `mnem` command surface).

@@ -43,6 +43,9 @@ packageName: ''
       * `M.comboProgress(reward)` -- held / missing for THIS RUN, from the claims.
       * `M.comboOfferLines(name, held, offered)` -- the progress lines under a combo boon on the
         offer screen (v4.7.564), printed by `M._echoBoonCallouts` (004).
+      * `M.comboGoals(held)` / `M.echoComboGoals(held, offered)` -- the chains this climb has
+        started: final boon, parts still to get, effect (v4.7.565). Printed by the advisor's summary
+        (014) on each offer screen, and by `mnem goals`.
       * `M.comboGaps()` -- named components we have never contemplated. The contemplate chain asks
         about one per offer screen, so a recipe fills itself in over a few screens instead of
         needing a command.
@@ -198,6 +201,89 @@ function M.comboOfferLines(name, held, offered)
     end
   end
   return out
+end
+
+-- THE GOALS OF THIS CLIMB (v4.7.565). The user wants one list to decide what to aim for: the final
+-- boon, what it does, how many parts we hold, and the NAMES of the parts still to get. The lines of
+-- `comboOfferLines` cannot give it: they show only the chains of the boons on the screen.
+--
+-- Returns the started chains (one part or more held, one or more missing), the nearest to its end
+-- first. A reward we have is left out, also when the record lacks one of its parts. A one-part recipe
+-- is never in the list: its part is missing (not started) or held (nothing missing). `lockedBy` is set
+-- when a boon we hold rules out a missing part, so the chain cannot be completed in this climb.
+function M.comboGoals(held)
+  held = held or (M._heldBoons and M._heldBoons()) or {}
+  local rows = {}
+  for reward in pairs(M.comboChains()) do
+    local p = M.comboProgress(reward, held)
+    if not p.complete and p.have > 0 and #p.missing > 0 then
+      for _, n in ipairs(p.missing) do
+        for _, c in ipairs((M._conflictsFor and M._conflictsFor(n, held)) or {}) do
+          if held[c] and not p.lockedBy then p.lockedPart, p.lockedBy = n, c end
+        end
+      end
+      rows[#rows + 1] = p
+    end
+  end
+  table.sort(rows, function(a, b)
+    if (a.lockedBy ~= nil) ~= (b.lockedBy ~= nil) then return b.lockedBy ~= nil end
+    local x, y = a.have * b.need, b.have * a.need -- a.have/a.need against b.have/b.need
+    if x ~= y then return x > y end
+    if #a.missing ~= #b.missing then return #a.missing < #b.missing end
+    return a.reward < b.reward
+  end)
+  return rows
+end
+
+-- Print them. On an offer screen (`offered` is the set of names on it) the list stays short: the
+-- chains with half of their parts or more get the full two lines, the others one shared line.
+-- `mnem goals` passes no `offered` and prints every one in full. Returns how many it named.
+function M.echoComboGoals(held, offered)
+  local full, brief = {}, {}
+  for _, p in ipairs(M.comboGoals(held)) do
+    if not offered or (p.have * 2 >= p.need and not p.lockedBy) then
+      full[#full + 1] = p
+    elseif not p.lockedBy then
+      brief[#brief + 1] = "<gold>" .. p.reward .. " <white>" .. p.have .. "/" .. p.need .. "<grey>"
+    end
+  end
+  if #full > 0 then
+    M.echo("<gold>Combo goals<reset> <grey>-- the final boon, what you still need for it, and what it does:")
+  end
+  for _, p in ipairs(full) do
+    local rec = (M.boonInfo and M.boonInfo(p.reward)) or {}
+    local names = {}
+    for _, n in ipairs(p.missing) do
+      names[#names + 1] = (offered and offered[n]) and ("<yellow>" .. n .. " (on this screen)<grey>")
+        or ("<white>" .. n .. "<grey>")
+    end
+    cecho("\n  <white>" .. p.have .. "/" .. p.need .. "  <gold>" .. p.reward .. "<reset>"
+      .. ((type(rec.rarity) == "string" and rec.rarity ~= "")
+        and ("  <" .. M.rarityColour(rec.rarity) .. ">" .. rec.rarity) or "")
+      .. "<grey>  still to get: " .. table.concat(names, ", ") .. "<reset>")
+    if p.lockedBy then
+      cecho("\n       <indian_red>cannot be completed: " .. p.lockedBy .. " locks out " .. p.lockedPart .. "<reset>")
+    end
+    -- The whole text, never cut: what the final boon does is what the choice is about.
+    local desc = type(rec.description) == "string" and rec.description:gsub("%s+", " ") or ""
+    cecho("\n       <grey>" .. (desc ~= "" and desc
+      or "(what it does is not known yet -- <cyan>mnem boonfill<grey> will ask)") .. "<reset>")
+  end
+  if #brief > 0 then
+    M.echo("<grey>" .. (#full > 0 and "Also started: " or "Combos started: ") .. table.concat(brief, ", ")
+      .. ". <cyan>mnem goals<grey> shows what they do.")
+  end
+  return #full + #brief
+end
+
+-- `mnem goals`
+function M.reportGoals()
+  local more = " <cyan>mnem combos<grey> lists every final boon, what it does and its parts."
+  if not (M.run and M.run.active) then
+    M.echo("<grey>No climb is tracked now, so nothing counts as held." .. more)
+  elseif M.echoComboGoals() == 0 then
+    M.echo("<grey>You hold no part of an unfinished combo in this climb." .. more)
+  end
 end
 
 -- Components a recipe names that we have never contemplated: no description of our own, or never

@@ -2,6 +2,34 @@
 
 ---
 
+## 2026-12-03 - v4.7.565: Combo goals: the final boon, what it does, and the boons still to get
+
+**Why.** v4.7.564 put the progress under each combo boon on the screen, so a combo with no part on that screen was not shown. The maintainer then saw a
+table of all started combos: "this is perfect because it shows me what boon I need to get to do it", and "I also need to know the captone and what it
+does to weigh what I should aim for".
+
+**The boon screen.** The advisor's summary now has that table, between the options and the recommendation:
+
+```
+(MNEM): Combo goals -- the final boon, what you still need for it, and what it does:
+  2/3  It All Ogre Now  legendary  still to get: Ogre's Defence
+       Your critical strikes deal 100% more damage.
+  2/4  Ragestrike  legendary  still to get: Rage Within, Reckless Rage
+       You can now use the RAGESTRIKE battlerage attack which consumes your entire reserves of battlerage [...]
+(MNEM): Also started: Frost Soul 1/3, Lifebloom 1/3. mnem goals shows what they do.
+```
+
+- The nearest to its end is first. A combo with half of its parts or more gets the two lines; the others share one line, so that the screen stays short.
+- A missing part that is on the same screen is yellow. The text of the final boon is never cut.
+- A combo with a part that a boon you hold rules out is not a goal on the screen. `mnem goals` puts it last and names the boon that rules it out.
+
+**`mnem goals`** prints each started combo in full at any time. With none started, or with no climb tracked, it says so and names `mnem combos`,
+which lists every final boon with its effect and its parts.
+
+**How.** `M.comboGoals`, `M.echoComboGoals` and `M.reportGoals` in `mnemosyne/015_Boon_Combos.lua`; `M.offerSummary` (014) calls the second one. Tests:
+`test_combo_progress.lua` ("the combo goals"), with the game's own list of the climb. `kb/mechanics/mnemosyne-boons.md` now has how often each
+part was offered in our deep climbs. Not yet seen in the live game.
+
 ## 2026-12-03 - v4.7.564: The boon screen says how close you are to each combo boon, and a resumed climb remembers its boons
 
 **Why.** The maintainer, at a boon screen with Ogre's Strike on it: "I would love to know on this screen how close we are to the capstone or final

@@ -110,6 +110,7 @@ function M.help()
     { "mnem library", "All-time affix catalogue" },
     { "mnem boondb [filter|export|import]", "All-time BOON catalogue (own file; filter matches name, effect or category)" },
     { "mnem advise", "Score the last boon offer against what you hold (defence first) and recommend one" },
+    { "mnem goals", "Combos this climb has started: the final boon, what it does, and the boons still to get" },
     { "mnem combos [filter]", "Boon COMBO recipes: which boons unlock which, and how far along this run is" },
     { "mnem boonweights", "Show the advisor's weights for your class" },
     { "mnem boonfill [gaps|all|<n>|unknown|retry <name>|recheck]", "Keep the boon catalogue current via BOON CONTEMPLATE: text, combo status, quote, category (offered boons are contemplated automatically); `unknown` lists names the game refused; `recheck` restarts the cycle" },
@@ -201,6 +202,8 @@ function M.command(rest)
     end
   elseif cmd == "combos" or cmd == "combo" then
     M.reportCombos(arg)
+  elseif cmd == "goals" or cmd == "goal" then
+    M.reportGoals()
   elseif cmd == "advise" or cmd == "recommend" then
     -- The offer summary on demand (v4.7.327): it also prints by itself after every offer screen.
     local list = (M._lastAdvice and M._lastAdvice.list) or (M.run and M.run.lastOffered)

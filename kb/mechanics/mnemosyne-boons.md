@@ -32,6 +32,37 @@ other 85 offers (Renegotiate) are in runs 142 to 145, whose ripples were recorde
 - 45 boons say `Combo Boon?: Yes` and are in no recipe we know (Indomitable, Elder Wisdom, Plasmatic and others). A recipe
   prints only on the reward's own block, so those rewards are **UNKNOWN**, not absent.
 
+## How often each part is offered
+
+The number of our 145 climb records that reached ripple 20 in which the part was on a boon screen at least once. A part with a
+low number is the one that decides if the combo can be finished. **COUNTED (our history, 2026-12-03)**, with two limits: the
+record has no class, and a climb that was split by a pause (before v4.7.564) counts as two or more records, so the true
+share for a whole climb is higher.
+
+| Final boon | Parts, and the records (of 145) that offered them |
+|---|---|
+| Flame Soul | Crimson Scales 82, Fire Mastery 44, Flameheart 78 |
+| Lightning Soul | Argent Scales 82, Electric Mastery 45, Energetic 87 |
+| Frost Soul | Azure Scales 87, Cold Mastery 43, Nightwalker 75 |
+| Psychic Soul | Aurum Scales 84, Hyperfixate 71, Psychic Mastery 39 |
+| Vapour Soul | Asphyxiation Mastery 48, Iron Throat 90, Oxygenated 53 |
+| Ivory Scales | Argent 82, Aurum 84, Azure 87, Crimson 82, Onyx 65, Verdant 86 |
+| Mirror Calm | Ashaxei's Mirror 74, Crystal Blue Protection 80, Shattered Glass 75 |
+| Mental Stimulant | Expansive Mind 71, Sharp Mind 85, Thirst for Power 67 |
+| Luck of Spades | Hidden Gem 88, Lady Luck's Legacy 56, Prodigy 68 |
+| Alacrity of the Genesis | Alacritous 57, Temporal Anomaly 68, Timeless Speed 80 |
+| Lifebloom | Abundance 73, Font of Life 58, Vigorous 33 |
+| Ancient Will | Arcane Will 39, Earthen Will 70 |
+| Murderous | Conqueror 63, Revel in Slaughter 76, Violent Impulse 37 |
+| Trainwreck | Meathead 81, Poindexter 58, Snowflake 65, Sprightly 37 |
+| Ragestrike | Battle Frenzy 50, Rage Within 39, Rage-Fuelled 56, Reckless Rage 71 |
+| Bloodsworn Gods | Candour 52, Wrath and Righteousness 24 |
+| It All Ogre Now | Ogre's Defence 30, Ogre's Speed 38, Ogre's Strike 39 |
+| Sea and Sky | Furious Speed 23, Impetuous 18 |
+
+The combos of class boons (Elementalist, Coda, Graveborn, Roth, Roaring Laughter, Spiritborn, Chiliad) are not in the table: only
+some of the records are of that class, so a count over all of them says nothing.
+
 ## A paused climb (WADE STILL) keeps everything
 
 - The wade resumes at the same ripple: "You silently slip beneath the water and the world is as it once was.", then the

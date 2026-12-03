@@ -555,6 +555,9 @@ function M.offerSummary(list)
       cecho("\n      <indian_red>" .. table.concat(r.flags, "; ") .. "<reset>")
     end
   end
+  -- What to aim for (v4.7.565): between the options and the recommendation, so both are in view. Its
+  -- failure must not cost the recommendation below.
+  if M.echoComboGoals then pcall(M.echoComboGoals, ctx.held, offered) end
   -- A BOON WE CANNOT USE NEVER TAKES THE RECOMMENDATION (review, v4.7.328). A conflict with a boon
   -- we hold, or a spirit we are not attuned to, is a fact no score should be able to outvote --
   -- and combo credit could: the old arithmetic recommended a boon we could not hold. Rank still

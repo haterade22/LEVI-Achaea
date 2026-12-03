@@ -6,7 +6,7 @@
 --- we held, and our wrong "1/3" are in kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt; the
 --- game rows below are read out of that file.
 ---
---- The real modules (mnemosyne/001, 002, 004, 007, 010, 014, 015) and the real triggers (013, 016's
+--- The real modules (mnemosyne/001-004, 007, 010, 014, 015) and the real triggers (013, 016's
 --- handler, 118) run here. The settings loader's merge is played by the test: it is tested in
 --- test_settings.lua.
 
@@ -42,7 +42,7 @@ setGlobal("line", nil)
 local realSave, realLoad = table.save, table.load
 table.save, table.load = nil, nil
 
-for _, f in ipairs({ "001_HTTP_Client.lua", "002_Reporter_API.lua", "004_Parsers.lua", "007_History.lua",
+for _, f in ipairs({ "001_HTTP_Client.lua", "002_Reporter_API.lua", "003_Commands.lua", "004_Parsers.lua", "007_History.lua",
                      "010_Boon_Seed.lua", "014_Boon_Advisor.lua", "015_Boon_Combos.lua" }) do
   dofile(DIR .. f)
 end
@@ -233,6 +233,104 @@ describe("the offer screen says how close a combo boon brings us", function()
     local last = table.concat(M.scoreBoon("Ogre's Defence", { held = { ["Ogre's Speed"] = true, ["Ogre's Strike"] = true },
       cats = {}, immune = {}, resists = {} }).effects, "|")
     expect(has(last, "completes It All Ogre Now")).toBeTrue()
+  end)
+end)
+
+-- ─── the goals of this climb ────────────────────────────────────────────────
+
+-- The user, 2026-12-03, about a table with the count and the missing boons: "this is perfect because
+-- it shows me what boon I need to get to do it", and then "I also need to know the captone and what it
+-- does to weigh what I should aim for".
+describe("the combo goals: what to aim for", function()
+  local function printed(fn)
+    mock.echoed_lines = {}
+    fn()
+    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+  end
+  -- The user's climb at ripple 40: the game's own list, and what was claimed after it.
+  local function ripple40()
+    reset({ "Hyperfixate", "Ogre's Strike", "Academician", "Hawk Eyes", "Alacritous", "Adroit" }, 264)
+    claimedList()
+    mock.echoed_lines = {}
+  end
+  local function at(text, want)
+    local i = text:find(want, 1, true)
+    if not i then error("not printed: " .. want .. "\n--- in ---\n" .. text, 2) end
+    return i
+  end
+
+  it("mnem goals: each started combo with its final boon, the missing boons and the effect", function()
+    ripple40()
+    local out = printed(function() M.command("goals") end)
+    local ogre = at(out, "2/3  It All Ogre Now  legendary  still to get: Ogre's Defence")
+    at(out, "Your critical strikes deal 100% more damage.")
+    at(out, "2/3  Lightning Soul  rare  still to get: Electric Mastery")
+    at(out, "2/3  Luck of Spades  rare  still to get: Prodigy")
+    at(out, "2/3  Mental Stimulant  rare  still to get: Expansive Mind")
+    local rage = at(out, "2/4  Ragestrike  legendary  still to get: Rage Within, Reckless Rage")
+    local ivory = at(out, "3/6  Ivory Scales  legendary  still to get: Aurum Scales, Azure Scales, Crimson Scales")
+    local frost = at(out, "1/3  Frost Soul  rare  still to get: Azure Scales, Cold Mastery")
+    expect(ogre < rage and rage < ivory and ivory < frost).toBeTrue() -- the nearest to its end first
+    expect(has(out, "Elementalist")).toBeFalse()                      -- in hand
+    expect(has(out, "Trainwreck")).toBeFalse()                        -- not started
+  end)
+
+  it("an effect is printed whole, however long it is", function()
+    ripple40()
+    local out = printed(function() M.command("goals") end)
+    at(out, "It requires at least 15 battlerage and does more damage the more rage is consumed.")
+  end)
+
+  it("the offer screen prints it above the recommendation, and the far ones on one line", function()
+    ripple40()
+    local out = printed(function() M.offerSummary({ "Arcane Will", "Inflammable", "Expansive Mind", "Restoration" }) end)
+    local ogre = at(out, "2/3  It All Ogre Now  legendary  still to get: Ogre's Defence")
+    at(out, "still to get: Expansive Mind (on this screen)")
+    at(out, "When sipping mana, you will cure yourself of a random mental affliction.")
+    at(out, "Also started: Alacrity of the Genesis 1/3, Frost Soul 1/3, Lifebloom 1/3, Psychic Soul 1/3. mnem goals shows what they do.")
+    expect(has(out, "1/3  Frost Soul")).toBeFalse()
+    expect(ogre < at(out, "RECOMMEND")).toBeTrue()
+  end)
+
+  it("early in a climb the offer screen names what is started, on one line", function()
+    reset({ "Ogre's Speed" })
+    local out = printed(function() M.offerSummary({ "Cavalry", "Restoration" }) end)
+    at(out, "Combos started: It All Ogre Now 1/3.")
+    expect(has(out, "Combo goals")).toBeFalse()
+  end)
+
+  it("with nothing started the offer screen says nothing, and the command says why", function()
+    reset({ "Cavalry" })
+    expect(has(printed(function() M.offerSummary({ "Cavalry", "Restoration" }) end), "ombo")).toBeFalse()
+    at(printed(function() M.command("goals") end), "You hold no part of an unfinished combo in this climb.")
+    M.run.active = false
+    at(printed(function() M.command("goals") end), "No climb is tracked now")
+  end)
+
+  it("a chain with a part that we can no longer take is last, and never a goal on the screen", function()
+    reset({ "Ogre's Speed", "Ogre's Strike", "Glass Jaw", "Energetic" })
+    M.history.boonLibrary["Ogre's Defence"].conflictsWith = { "Glass Jaw" }
+    local out = printed(function() M.command("goals") end)
+    at(out, "cannot be completed: Glass Jaw locks out Ogre's Defence")
+    expect(at(out, "1/3  Lightning Soul") < at(out, "2/3  It All Ogre Now")).toBeTrue()
+    expect(has(printed(function() M.offerSummary({ "Cavalry" }) end), "It All Ogre Now")).toBeFalse()
+  end)
+
+  it("a reward in hand is no goal when the record lacks a part, and neither is one with every part", function()
+    reset({ "It All Ogre Now", "Ogre's Speed", "Argent Scales", "Electric Mastery", "Energetic" })
+    local out = printed(function() M.command("goals") end)
+    at(out, "1/6  Ivory Scales")
+    expect(has(out, "It All Ogre Now")).toBeFalse()
+    expect(has(out, "Lightning Soul")).toBeFalse()
+  end)
+
+  it("a reward that the game only opens is no goal, and an unknown effect says so", function()
+    reset({ "Negotiator", "Ogre's Speed", "Ogre's Strike" })
+    M._learnBoon("Renegotiate", "Gain 1 additional rerolls.", "common", 0, { unlocksFrom = { "Negotiator" } })
+    M.history.boonLibrary["It All Ogre Now"].description = nil
+    local out = printed(function() M.command("goals") end)
+    expect(has(out, "Renegotiate")).toBeFalse()
+    at(out, "what it does is not known yet")
   end)
 end)
 
