@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-03 - v4.7.587: a Magi attacks a fast denizen instead of casting reflections
+
+**Why.** Two deaths in one wade, both to firestorm elementals (`kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt`). In the second we were alone with one, it had 4% health left and we had 10,650. In the last 10 s one
+staffcast went out. The rest of the equilibrium went into a reflection, a second reflection that was refused, and a last stand shield that broke at once. It killed us at 2%.
+
+- **The reflection stand checks the pace** (`basher/017`, `ataxiaBasher_magiReflectTooFast`). This denizen attacks about every 1.0 s, and a reflection costs 2.34 s and stops one attack. When the median gap between
+  attacks is under half of the cast, no stand starts, a running one ends, and the reason is said. The round is then the normal one, with the Hot Springs heal. Slower denizens get the stand as before.
+- **The last stand knows that firestorm elementals break shields** (`basher/001`, trigger 029). Both break lines have the name of the denizen inside the line, so nothing was learned from them. They are read now, the
+  two elementals are built in, and the reason for "no last stand" is printed.
+- **The death analysis runs again** (`tools/wade_db.py`). A reimport in the middle of a ripple and then a death gave two rows with no ripple number, and the tool crashed each time after that.
+
+Tests: `test_magi_reflection.lua` (the attacks of that fight, and slower ones that must still get the stand), `test_wade_analysis.py`. Not seen in a fight yet.
+
 ## 2026-12-03 - v4.7.586: the package is called Book_of_Leviticus
 
 **What.** Stage 2, step 2 of the rename (`docs/plans/system-rename.md`). The package in Mudlet was `Levi_Ataxia`. It is `Book_of_Leviticus` now, and so is its folder in the script, trigger and alias editors.

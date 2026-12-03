@@ -1,0 +1,1054 @@
+Source: the maintainer's own client (Leviticus, Magi), 2026-12-03, Mnemosyne tower, ripple 18 (run 265; affixes include Prey, Blazing, Last Word, Endless Wrath, Necromantic, Steel Skin). Verbatim, cut to the named times; lines of other players' chat are left out.
+
+=== DEATH 1, 13:08, an unbound and an errant firestorm elemental (window buffer, v4.7.577)
+
+(LEVI): The ashbeast is not here. Calling it.
+13:08:01:588 [12467] [100] |(299965|100%)|[] Target: Burns 0 
+
+(LEVI): [reflect] no stand: 2 denizens here: one reflection per cast cannot outpace 2 attackers (bash reflect max 1).
+(MNEM): [explore] [swarm] DYING FAST -- 66% and ~5.9s to live at this rate -- NOT leaving: Prey -- every denizen tracks 
+a retreat, so we fight here.
+Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+Health lost: 1337 (fire).
+With a sudden twist, an errant firestorm elemental envelops you in a swirl of suffocating heat.
+Health lost: 1666 (asphyxiation).
+Health lost: 1186 (fire).
+13:08:01:670 [8278] [100] |(299965|100%)|[ [ burns(1) ]] Target: Burns 0 
+You eat a potash crystal.
+You feel your health and mana replenished.
+13:08:01:676 [11998] [100] |(299965|100%)|[] Target: Burns 0 
+
+(MNEM): [explore] clearing this room (2 denizen(s)) -- basher on it.
+(LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+denizen tracks a step out.
+A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+Health lost: 1324 (fire).
+You chant a mantra to the elemental powers, and your servants return to attend you.
+13:08:02:666 [10674] [100] |(299965|100%)|[ [ burns(1) ]] Target: Burns 0 
+A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe.
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of 
+Elemental Fire.
+The coalescence of power suffusing you empowers your blow.
+Damage dealt: 19593 (fire).
+A surge of blistering wind rushes past, and your skin erupts in sudden, agonising heat.
+Damage dealt: 49 (poison).
+An errant firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+memory.
+Damage dealt: 5216 (fire).
+Damage dealt: 51 (poison).
+Equilibrium used: 2.81s.
+
+(LEVI): DANGER: Extreme incoming damage in no-flee area -- not leaving (Prey -- every denizen tracks a retreat, so we 
+fight here), fighting on.
+Time wreaks ruin upon an errant firestorm elemental, deteriorating before your eyes.
+Damage dealt: 289 (psychic).
+Damage dealt: 11 (poison).
+13:08:03:146 [10674] [100] |(299965|90%)|[ [ scald ]] Target: Burns 0 
+Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+Health lost: 1296 (fire).
+13:08:03:194 [9378] [100] |(299965|90%)|[ [ scald burns(1) ]] Target: Burns 0 
+You touch the tree of life tattoo.
+An errant firestorm elemental erupts skyward then crashes down upon you, flame cascading over your body.
+Health lost: 2410 (fire).
+13:08:03:662 [6968] [100] |(299965|90%)|[ [ scald burns(1) ]] Target: Burns 0 
+Time wreaks ruin upon an errant firestorm elemental, deteriorating before your eyes.
+Damage dealt: 289 (psychic).
+Damage dealt: 11 (poison).
+A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+Health lost: 1207 (fire).
+Your left arm breaks with a loud crack.
+13:08:04:248 [5761] [100] |(299965|90%)|[ [ la1 scald ]] Target: Burns 0 
+
+(LEVI): LAST STAND: 46% and no way out -- shielding, attacks held until 70%.
+You can use Windlash again.
+Time wreaks ruin upon an errant firestorm elemental, deteriorating before your eyes.
+Damage dealt: 289 (psychic).
+Damage dealt: 11 (poison).
+13:08:05:149 [5761] [100] |(299965|89%)|[ [ la1 scald ]] Target: Burns 0 
+Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+Health lost: 1214 (fire).
+13:08:05:194 [4547] [100] |(299965|89%)|[ [ la1 scald burns(1) ]] Target: Burns 0 
+(((((((((((((((((((( EQUILIBRIUM:2.613 ))))))))))))))))))))
+You touch the tattoo and a nearly invisible magical shield forms around you.
+Equilibrium used: 3.12s.
+13:08:05:288 [4547] [100] |(299965|89%)|[ [ la1 scald burns(1) ]] Target: Burns 0 
+Time wreaks ruin upon an errant firestorm elemental, deteriorating before your eyes.
+Damage dealt: 289 (psychic).
+Damage dealt: 88 (poison).
+13:08:06:139 [4547] [100] |(299965|89%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:08:06:142 [7472] [100] |(299965|89%)|[ [ scald burns(1) ]] Target: Burns 0 
+A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+Health lost: 1433 (fire).
+13:08:06:221 [6039] [100] |(299965|89%)|[ [ scald burns(1) ]] Target: Burns 0 
+Spinning violently, an errant firestorm elemental crashes into you, exploding your magical shield in a burst of 
+translucent shards.
+Health lost: 1323 (fire).
+13:08:06:225 [4716] [100] |(299965|89%)|[ [ scald burns(1) ]] Target: Burns 0 
+
+(LEVI): [reflect] no stand: 2 denizens here: one reflection per cast cannot outpace 2 attackers (bash reflect max 1).
+(LEVI): LAST STAND over (the shield is down) -- attacking.
+A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+Health lost: 681 (physical blunt).
+Your right arm breaks with a loud crack.
+13:08:07:206 [4035] [100] |(299965|89%)|[ [ ra1 scald burns(1) ]] Target: Burns 0 
+You draw upon the power of air to summon sharp gusts of wind which begin to whip across an errant firestorm elemental's 
+exposed flesh.
+Damage dealt: 216 (unblockable).
+Your vicious attack cleaves to a nearby enemy.
+An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+memory.
+Damage dealt: 650 (unblockable).
+Damage dealt: 24 (poison).
+Damage dealt: 14 (poison).
+13:08:07:355 [4035] [100] |(299965|88%)|[ [ scald burns(1) ]] Target: Burns 0 
+You may eat another bit of irid moss or potash.
+13:08:07:489 [4035] [100] |(299965|88%)|[ [ scald burns(1) ]] Target: Burns 0 
+
+(LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+denizen tracks a step out.
+You eat a potash crystal.
+You feel your health and mana replenished.
+13:08:07:702 [5032] [100] |(299965|88%)|[ [ scald burns(1) ]] Target: Burns 0 
+
+(MNEM): [explore] [swarm] LOW HP -- 40% -- NOT leaving: Prey -- every denizen tracks a retreat, so we fight here.
+You may call your elemental servants to your side once more.
+13:08:08:074 [5032] [100] |(299965|88%)|[ [ scald burns(1) ]] Target: Burns 0 
+Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+Damage dealt: 36 (psychic).
+Damage dealt: 1 (poison).
+13:08:08:087 [5032] [100] |(299965|88%)|[ [ scald burns(1) ]] Target: Burns 0 
+Sharp gusts of wind whip across an errant firestorm elemental's exposed flesh.
+Damage dealt: 1824 (unblockable).
+Damage dealt: 1 (poison).
+13:08:08:136 [5655] [100] |(299965|85%)|[ [ scald burns(1) ]] Target: Burns 0 
+Flames lick around you - you are on fire!
+Health lost: 114 (fire).
+13:08:08:306 [5541] [100] |(299965|85%)|[ [ scald burns(1) ]] Target: Burns 0 
+A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+Health lost: 1268 (fire).
+A terrible urge to itch yourself bloody comes over you.
+13:08:08:312 [4273] [100] |(299965|85%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+
+(LEVI): DANGER: Extreme incoming damage in no-flee area -- not leaving (Prey -- every denizen tracks a retreat, so we 
+fight here), fighting on.
+(((((((((((((((((((( EQUILIBRIUM:2.859 ))))))))))))))))))))
+A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe.
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of 
+Elemental Fire.
+Damage dealt: 2608 (fire).
+Damage dealt: 102 (poison).
+Damage dealt: 2608 (fire).
+Damage dealt: 49 (poison).
+Equilibrium used: 2.81s.
+An errant firestorm elemental erupts skyward then crashes down upon you, flame cascading over your body.
+Health lost: 2162 (fire).
+The fires consuming your flesh begin to crackle with greater intensity.
+13:08:08:768 [2111] [100] |(299965|81%)|[ [ itching scald burns(2) ]] Target: Burns 0 
+Thankfully, the itching subsides.
+Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+Damage dealt: 35 (psychic).
+Damage dealt: 1 (poison).
+Sharp gusts of wind whip across an errant firestorm elemental's exposed flesh.
+Damage dealt: 114 (unblockable).
+Damage dealt: 2 (poison).
+13:08:09:133 [2111] [100] |(299965|80%)|[ [ scald burns(2) ]] Target: Burns 0 
+Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+Health lost: 1487 (fire).
+Your vision begins to fade with the all-consuming agony of the fires that are consuming you.
+13:08:09:282 [624] [100] |(299965|80%)|[ [ scald burns(3) ]] Target: Burns 0 
+Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+Damage dealt: 35 (psychic).
+Damage dealt: 1 (poison).
+Sharp gusts of wind whip across an errant firestorm elemental's exposed flesh.
+Damage dealt: 55 (unblockable).
+Damage dealt: 2 (poison).
+13:08:10:198 [624] [100] |(299965|80%)|[ [ scald burns(3) ]] Target: Burns 0 
+A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+Health lost: 624 (fire).
+You were afflicted with blindness, burning, deafness, and scalded when you died.
+You have been slain by an unbound firestorm elemental.
+(mapper): Speedwalking paused.
+
+(LEVI): Bashing finished. Started at (133 (40.16%) / 2606792g) and bashed for 52.03 minutes. 
+[Armour]: Basher disabled -- swapping to 'pvp'
+[Armour]: Basher disabled -- swapping to 'pvp'
+[Armour]: Already swapping. Please wait.
+(LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.
+(LEVI): DEATH DETECTED! Basher disabled. Queues cleared. Auto-rotation OFF.
+(MNEM): [explore] slain by an unbound firestorm elemental -- stopping the sweep.
+(MNEM): [explore] off (slain).
+You have lost 1750 experience.
+[RIFT]: +1 Magnesium. Total: 9393.
+[RIFT]: +1 Charcoal. Total: 9.
+A phantom grizzly bear falls out of your inventory.
+The corpse of an errant fog elemental falls out of your inventory.
+The corpse of an errant fog elemental falls out of your inventory.
+The corpse of an errant fog elemental falls out of your inventory.
+The corpse of an errant fog elemental falls out of your inventory.
+The corpse of a mindless thrall falls out of your inventory.
+The corpse of an errant fog elemental falls out of your inventory.
+The corpse of a mindless thrall falls out of your inventory.
+
+=== DEATH 2, 13:59, one unbound firestorm elemental (death log, v4.7.584)
+
+13:59:05.932 (LEVI): [V3] States reset
+13:59:05.932 (LEVI): [V3] States reset
+13:59:05.932 (LEVI): [V3] States reset
+13:59:05.932 (LEVI): [V3] States reset
+13:59:05.932 (LEVI): [V3] States resetTarget: Burns 0 
+13:59:05.939 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:05.940 Health lost: 1245 (fire).
+13:59:05.940 13:59:05:941 [11222] [100] |(220549|80%)|[ [ burns(1) ]] Target: Burns 0 
+13:59:06.094 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:06.094 Damage dealt: 561 (cold).
+13:59:06.100 Your vicious attack cleaves to a nearby enemy.
+13:59:06.101 A surge of blistering wind rushes past, and your skin erupts in sudden, agonising heat.
+13:59:06.101 Damage dealt: 15 (poison).
+13:59:06.106 Equilibrium used: 1.56s.
+ 
+13:59:06.447 (MNEM): [explore] clearing this room (1 denizen(s)) -- basher on it.
+13:59:06.890 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:06.892 Health lost: 1245 (fire).
+13:59:06.892 13:59:06:892 [9977] [98] |(220549|100%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:06.892 (((((((((((((((((((( EQUILIBRIUM:1.507 ))))))))))))))))))))
+13:59:07.606 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:07.607 Damage dealt: 588 (cold).
+13:59:07.612 Your vicious attack cleaves to a nearby enemy.
+13:59:07.612 Damage dealt: 60 (poison).
+13:59:07.612 Equilibrium used: 1.56s.
+13:59:07.865 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:07.866 Health lost: 1138 (fire).
+13:59:07.866 A terrible urge to itch yourself bloody comes over you.
+13:59:07.866 13:59:07:867 [8839] [97] |(220549|99%)|[ [ itching scald ]] Target: Burns 0 
+13:59:07.947 You touch the tree of life tattoo.
+13:59:07.947 Thankfully, the itching subsides.
+13:59:07.949 13:59:07:949 [11284] [97] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:08.873 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:08.874 Health lost: 1251 (fire).
+13:59:08.874 Your left leg breaks with a loud crack.
+13:59:08.874 13:59:08:874 [10033] [97] |(220549|99%)|[ [ ll1 scald ]] Target: Burns 0 
+13:59:08.874 (((((((((((((((((((( EQUILIBRIUM:1.538 ))))))))))))))))))))
+13:59:09.200 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:09.200 Damage dealt: 588 (cold).
+13:59:09.207 Your vicious attack cleaves to a nearby enemy.
+13:59:09.207 Damage dealt: 15 (poison).
+13:59:09.214 Equilibrium used: 1.56s.
+13:59:09.933 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:09.933 Health lost: 1075 (fire).
+13:59:09.935 13:59:09:935 [8958] [96] |(220549|99%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:10.493 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:10.670 You eat a plumbum flake.
+13:59:10.670 You are patient once again.
+13:59:11.097 With a not-so-merry swing of his axe, Flintbeard, the Malignant chops Wyverex down like a flimsy Logosmas tree.
+13:59:11.097 13:59:11:097 [8958] [96] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.101 With a not-so-merry swing of his axe, Flintbeard, the Malignant chops Tukio down like a flimsy Logosmas tree.
+13:59:11.101 13:59:11:101 [8958] [96] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.104 With a not-so-merry swing of his axe, Flintbeard, the Malignant chops Zargoth down like a flimsy Logosmas tree.
+13:59:11.105 13:59:11:105 [8958] [96] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.107 With a not-so-merry swing of his axe, Flintbeard, the Malignant chops Grounde down like a flimsy Logosmas tree.
+13:59:11.108 13:59:11:108 [8958] [96] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.112 With a not-so-merry swing of his axe, Flintbeard, the Malignant chops Kresslack down like a flimsy Logosmas tree.
+13:59:11.112 13:59:11:112 [8958] [96] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.112 (((((((((((((((((((( EQUILIBRIUM:1.852 ))))))))))))))))))))
+13:59:11.120 You summon spirits of fire to burn off that which afflicts you.
+13:59:11.121 Warmth floods your veins, lifting the pain that plagues you in body and mind.
+13:59:11.121 Equilibrium used: 3.12s.
+13:59:11.121 13:59:11:121 [12074] [95] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:11.124 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:11.125 Health lost: 1346 (fire).
+13:59:11.125 A terrible urge to itch yourself bloody comes over you.
+13:59:11.126 13:59:11:126 [10728] [95] |(220549|99%)|[ [ itching scald ]] Target: Burns 0 
+13:59:11.270 You have not recovered enough to boil your blood again as of yet.
+13:59:11.271 13:59:11:271 [10728] [95] |(220549|99%)|[ [ itching scald ]] Target: Burns 0 
+13:59:12.096 You may eat another plant or mineral.
+13:59:12.097 13:59:12:097 [10728] [95] |(220549|99%)|[ [ itching scald ]] Target: Burns 0 
+13:59:12.179 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:12.180 Health lost: 1239 (fire).
+13:59:12.180 A terrible urge to itch yourself bloody comes over you.
+13:59:12.180 13:59:12:181 [9489] [95] |(220549|99%)|[ [ itching scald ]] Target: Burns 0 
+13:59:12.184 Thankfully, the itching subsides.
+13:59:12.185 13:59:12:185 [9489] [95] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:12.321 13:59:12:321 [12186] [95] |(220549|99%)|[ [ scald ]] Target: Burns 0 
+13:59:13.122 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:13.123 Health lost: 1289 (fire).
+13:59:13.123 13:59:13:123 [10897] [95] |(220549|99%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:13.561 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:13.562 13:59:13:562 [10897] [95] |(220549|99%)|[ [ IMP scald burns(1) ]] Target: Burns 0 
+13:59:13.718 You eat a plumbum flake.
+13:59:13.718 You are patient once again.
+13:59:13.718 (((((((((((((((((((( EQUILIBRIUM:3.001 ))))))))))))))))))))
+13:59:14.131 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:14.131 Damage dealt: 561 (cold).
+13:59:14.137 Your vicious attack cleaves to a nearby enemy.
+13:59:14.137 Damage dealt: 15 (poison).
+13:59:14.142 Equilibrium used: 1.56s.
+13:59:14.147 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:14.148 Health lost: 555 (physical blunt).
+13:59:14.149 Your right arm breaks with a loud crack.
+13:59:14.149 13:59:14:149 [10965] [94] |(220549|98%)|[ [ ra1 scald ]] Target: Burns 0 
+13:59:15.123 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:15.124 Health lost: 1094 (fire).
+13:59:15.124 A terrible urge to itch yourself bloody comes over you.
+13:59:15.125 13:59:15:125 [9871] [94] |(220549|98%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:15.344 You may eat another plant or mineral.
+13:59:15.344 (((((((((((((((((((( EQUILIBRIUM:1.578 ))))))))))))))))))))
+13:59:15.732 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:15.733 Damage dealt: 588 (cold).
+13:59:15.738 Your vicious attack cleaves to a nearby enemy.
+13:59:15.739 Damage dealt: 120 (poison).
+13:59:15.739 Equilibrium used: 1.56s.
+13:59:16.146 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:16.147 Your shield completely absorbs the damage.
+13:59:16.148 Your right arm breaks with a loud crack.
+13:59:16.148 13:59:16:148 [11293] [98] |(220549|98%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:17.120 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:17.120 Health lost: 1409 (fire).
+13:59:17.122 Your right arm breaks with a loud crack.
+13:59:17.122 13:59:17:122 [9884] [98] |(220549|98%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:17.215 13:59:17:215 [12467] [98] |(220549|98%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:17.215 (((((((((((((((((((( EQUILIBRIUM:1.135 ))))))))))))))))))))
+13:59:17.287 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:17.287 An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+------------ memory.
+13:59:17.289 Damage dealt: 37677 (cold).
+13:59:17.289 Your vicious attack cleaves to a nearby enemy.
+13:59:17.289 Damage dealt: 60 (poison).
+13:59:17.290 Equilibrium used: 1.56s.
+13:59:17.603 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:17.604 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:17.605 Damage dealt: 1796 (psychic).
+13:59:17.611 Damage dealt: 67 (poison).
+13:59:17.618 13:59:17:618 [12467] [97] |(220549|69%)|[ [ itching IMP ra1 scald ]] Target: Burns 0 
+13:59:17.622 You eat a plumbum flake.
+13:59:17.622 You are patient once again.
+13:59:17.622 13:59:17:622 [12467] [97] |(220549|69%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:18.127 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:18.128 Health lost: 1113 (fire).
+13:59:18.128 A terrible urge to itch yourself bloody comes over you.
+13:59:18.129 13:59:18:130 [11354] [97] |(220549|69%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:18.368 Health lost: 12 (raw).
+13:59:18.368 [[ BLEED 12 ]]
+13:59:18.369 Vesperyn has bled to death.
+13:59:18.369 13:59:18:369 [11342] [97] |(220549|69%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:18.543 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:18.544 Damage dealt: 1711 (psychic).
+13:59:18.549 Damage dealt: 70 (poison).
+13:59:18.555 13:59:18:555 [11342] [97] |(220549|68%)|[ [ itching ra1 scald ]] Target: Burns 0 
+13:59:18.555 (((((((((((((((((((( EQUILIBRIUM:1.607 ))))))))))))))))))))
+13:59:18.978 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:18.979 Damage dealt: 9418 (cold).
+13:59:18.979 Your vicious attack cleaves to a nearby enemy.
+13:59:18.979 Damage dealt: 120 (poison).
+13:59:18.979 Equilibrium used: 1.56s.
+13:59:19.150 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:19.150 Health lost: 1440 (fire).
+13:59:19.150 13:59:19:150 [9902] [96] |(220549|61%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:19.229 You may eat another plant or mineral.
+13:59:19.229 13:59:19:229 [9902] [96] |(220549|61%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:19.496 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:19.496 Damage dealt: 1796 (psychic).
+13:59:19.502 Damage dealt: 67 (poison).
+13:59:19.509 13:59:19:509 [9902] [96] |(220549|60%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:20.162 Thankfully, the itching subsides.
+13:59:20.162 13:59:20:162 [9902] [96] |(220549|60%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:20.235 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:20.237 Health lost: 615 (physical blunt).
+13:59:20.237 Your right arm breaks with a loud crack.
+13:59:20.238 13:59:20:238 [9287] [96] |(220549|60%)|[ [ ra1 scald burns(1) ]] Target: Burns 0 
+13:59:20.487 You may boil your blood once again.
+13:59:20.488 13:59:20:489 [9287] [96] |(220549|60%)|[ [ ra1 scald burns(1) ]] Target: Burns 0 
+13:59:20.545 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:20.547 Damage dealt: 1711 (psychic).
+13:59:20.555 Damage dealt: 67 (poison).
+13:59:20.562 13:59:20:562 [9287] [96] |(220549|59%)|[ [ ra1 scald burns(1) ]] Target: Burns 0 
+13:59:20.562 (((((((((((((((((((( EQUILIBRIUM:1.593 ))))))))))))))))))))
+13:59:20.739 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:20.740 Damage dealt: 561 (cold).
+13:59:20.753 Your vicious attack cleaves to a nearby enemy.
+13:59:20.754 Damage dealt: 15 (poison).
+13:59:20.762 Equilibrium used: 1.56s.
+ 
+13:59:21.359 (LEVI): [reflect] STAND: health 63% with 1 denizen here -- reflection at me, hold until it takes a blow, one attack, 
+------------ again; to 80% (floor 15%).
+13:59:21.359 (MNEM): [explore] [swarm] DYING FAST -- 63% and ~5.7s to live at this rate -- NOT leaving: stand started.
+13:59:21.360 (LEVI): [reflect] casting reflection at me.
+13:59:21.361 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:21.361 Health lost: 1358 (fire).
+13:59:21.363 A terrible urge to itch yourself bloody comes over you.
+13:59:21.363 13:59:21:363 [7929] [94] |(220549|58%)|[ [ itching ra1 scald burns(1) ]] Target: Burns 0 
+13:59:21.367 Flames lick around you - you are on fire!
+13:59:21.369 Health lost: 111 (fire).
+13:59:21.369 13:59:21:369 [7818] [94] |(220549|58%)|[ [ itching ra1 scald burns(1) ]] Target: Burns 0 
+13:59:21.374 You eat a potash crystal.
+13:59:21.374 You feel your health and mana replenished.
+13:59:21.374 13:59:21:374 [8815] [100] |(220549|58%)|[ [ itching ra1 scald burns(1) ]] Target: Burns 0 
+ 
+13:59:21.796 (LEVI): [reflect] stand over: health back to 92% (heal line 80%), normal bashing.
+13:59:21.797 (MNEM): [explore] [swarm] DYING FAST -- 92% (the watchdog fired 0.4s ago; one heal does not end it) -- NOT leaving: Prey
+------------ -- every denizen tracks a retreat, so we fight here.
+13:59:21.799 13:59:21:800 [11512] [100] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:21.984 You may utilise the tree tattoo again.
+13:59:21.985 13:59:21:985 [11512] [100] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:21.989 You touch the tree of life tattoo.
+ 
+13:59:22.189 (LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+------------ denizen tracks a step out.
+13:59:22.190 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:22.190 Health lost: 1088 (fire).
+13:59:22.191 13:59:22:191 [10424] [100] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:22.191 (((((((((((((((((((( EQUILIBRIUM:1.456 ))))))))))))))))))))
+13:59:22.201 You cast a spell of reflection over yourself.
+13:59:22.201 Equilibrium used: 2.34s.
+13:59:22.201 13:59:22:201 [10424] [99] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:23.210 Thankfully, the itching subsides.
+13:59:23.210 13:59:23:210 [10424] [99] |(220549|58%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:23.214 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:23.214 Health lost: 1101 (fire).
+13:59:23.214 A terrible urge to itch yourself bloody comes over you.
+13:59:23.214 13:59:23:215 [9323] [99] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:23.745 Health lost: 13 (raw).
+13:59:23.745 [[ BLEED 13 ]]
+13:59:24.193 One of your reflections has been destroyed! You have 0 left.
+13:59:24.194 An unbound firestorm elemental rages, seeing its attack fall on your reflection.
+13:59:24.194 13:59:24:194 [9933] [99] |(220549|58%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:24.194 (((((((((((((((((((( EQUILIBRIUM:2.331 ))))))))))))))))))))
+13:59:24.594 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:24.594 An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+------------ memory.
+13:59:24.595 Damage dealt: 2354 (cold).
+13:59:24.595 Your vicious attack cleaves to a nearby enemy.
+13:59:24.595 Damage dealt: 60 (poison).
+13:59:24.595 Equilibrium used: 1.56s.
+13:59:24.603 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:24.603 Damage dealt: 106 (psychic).
+13:59:24.610 Damage dealt: 64 (poison).
+13:59:24.610 13:59:24:610 [9933] [98] |(220549|56%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:24.831 Thankfully, the itching subsides.
+13:59:24.831 13:59:24:831 [9933] [98] |(220549|56%)|[ [ scald burns(1) ]] Target: Burns 0 
+13:59:25.186 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:25.186 Health lost: 1377 (fire).
+13:59:25.187 A terrible urge to itch yourself bloody comes over you.
+13:59:25.187 13:59:25:188 [8556] [98] |(220549|56%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:25.598 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:25.599 Damage dealt: 111 (psychic).
+13:59:25.605 Damage dealt: 32 (poison).
+13:59:25.605 13:59:25:605 [9978] [100] |(220549|56%)|[ [ itching scald burns(1) ]] Target: Burns 0 
+13:59:25.608 The terrible burning of your skin fades.
+13:59:25.609 13:59:25:609 [9978] [100] |(220549|56%)|[ [ itching burns(1) ]] Target: Burns 0 
+13:59:25.609 (((((((((((((((((((( EQUILIBRIUM:1.547 ))))))))))))))))))))
+13:59:26.159 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:26.159 Damage dealt: 561 (cold).
+13:59:26.166 Your vicious attack cleaves to a nearby enemy.
+13:59:26.167 A surge of blistering wind rushes past, and your skin erupts in sudden, agonising heat.
+13:59:26.168 Damage dealt: 15 (poison).
+13:59:26.175 Equilibrium used: 1.56s.
+13:59:26.220 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:26.221 Health lost: 1353 (fire).
+13:59:26.222 The fires consuming your flesh begin to crackle with greater intensity.
+13:59:26.222 13:59:26:222 [8625] [98] |(220549|56%)|[ [ itching scald burns(2) ]] Target: Burns 0 
+13:59:26.402 Thankfully, the itching subsides.
+13:59:26.403 13:59:26:403 [11474] [98] |(220549|56%)|[ [ scald burns(2) ]] Target: Burns 0 
+13:59:26.570 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:26.571 Damage dealt: 111 (psychic).
+13:59:26.577 Damage dealt: 4 (poison).
+13:59:26.584 13:59:26:584 [11474] [98] |(220549|56%)|[ [ scald burns(2) ]] Target: Burns 0 
+ 
+13:59:27.202 (LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+------------ denizen tracks a step out.
+13:59:27.203 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:27.204 Health lost: 1327 (fire).
+13:59:27.204 A terrible urge to itch yourself bloody comes over you.
+13:59:27.206 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:27.207 13:59:27:208 [10147] [98] |(220549|56%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:27.212 You may eat another bit of irid moss or potash.
+13:59:27.213 13:59:27:213 [10147] [98] |(220549|56%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:27.553 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:27.553 Damage dealt: 106 (psychic).
+13:59:27.561 Damage dealt: 32 (poison).
+13:59:27.561 13:59:27:561 [10147] [98] |(220549|56%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:27.561 (((((((((((((((((((( EQUILIBRIUM:1.551 ))))))))))))))))))))
+13:59:27.778 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:27.778 Damage dealt: 2354 (cold).
+13:59:27.778 Your vicious attack cleaves to a nearby enemy.
+13:59:27.779 Damage dealt: 15 (poison).
+13:59:27.785 Equilibrium used: 1.56s.
+13:59:27.865 Thankfully, the itching subsides.
+13:59:27.865 13:59:27:865 [10147] [97] |(220549|54%)|[ [ conflagration scald burns(2) ]] Target: Burns 0 
+ 
+13:59:28.190 (MNEM): [explore] [swarm] DYING FAST -- 77% (the watchdog fired 6.8s ago; one heal does not end it) -- NOT leaving: Prey
+------------ -- every denizen tracks a retreat, so we fight here.
+13:59:28.191 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:28.191 Health lost: 543 (physical blunt).
+13:59:28.193 Your right arm breaks with a loud crack.
+13:59:28.194 13:59:28:194 [9604] [97] |(220549|54%)|[ [ conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:29.236 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:29.237 Health lost: 1101 (fire).
+13:59:29.238 A terrible urge to itch yourself bloody comes over you.
+13:59:29.238 13:59:29:238 [8503] [97] |(220549|54%)|[ [ itching conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:29.285 Health lost: 13 (raw).
+13:59:29.285 [[ BLEED 13 ]]
+13:59:29.376 You eat a potash crystal.
+13:59:29.376 You feel your health and mana replenished.
+13:59:29.376 (((((((((((((((((((( EQUILIBRIUM:1.536 ))))))))))))))))))))
+13:59:29.406 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:29.406 Damage dealt: 561 (cold).
+13:59:29.412 Your vicious attack cleaves to a nearby enemy.
+13:59:29.413 Damage dealt: 240 (poison).
+13:59:29.414 Equilibrium used: 1.56s.
+13:59:30.242 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:30.244 Health lost: 565 (physical blunt).
+13:59:30.245 Your right arm breaks with a loud crack.
+13:59:30.245 13:59:30:245 [8922] [98] |(220549|53%)|[ [ itching conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:30.641 The conflagration raging about you sputters and dies.
+13:59:30.641 13:59:30:641 [8922] [98] |(220549|53%)|[ [ itching ra1 scald burns(2) ]] Target: Burns 0 
+13:59:30.873 13:59:30:873 [11670] [98] |(220549|53%)|[ [ itching ra1 scald burns(2) ]] Target: Burns 0 
+13:59:30.873 (((((((((((((((((((( EQUILIBRIUM:1.485 ))))))))))))))))))))
+13:59:30.976 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:30.977 An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+------------ memory.
+13:59:30.977 Damage dealt: 4709 (cold).
+13:59:30.978 Your vicious attack cleaves to a nearby enemy.
+13:59:30.978 Damage dealt: 240 (poison).
+13:59:30.978 Equilibrium used: 1.56s.
+13:59:31.238 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:31.238 Health lost: 1107 (fire).
+13:59:31.239 A terrible urge to itch yourself bloody comes over you.
+13:59:31.240 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:31.241 13:59:31:241 [10563] [97] |(220549|50%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:31.413 Flames lick around you - you are on fire!
+13:59:31.414 Health lost: 120 (fire).
+13:59:31.415 13:59:31:415 [10443] [97] |(220549|50%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:31.666 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:31.667 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:31.667 Damage dealt: 261 (psychic).
+13:59:31.674 Damage dealt: 9 (poison).
+13:59:31.680 13:59:31:680 [10443] [97] |(220549|50%)|[ [ itching IMP conflagration scald burns(2) ]] Target: Burns 0 
+13:59:31.808 You eat a plumbum flake.
+13:59:31.808 You are patient once again.
+13:59:31.809 13:59:31:809 [10443] [97] |(220549|50%)|[ [ itching conflagration scald burns(2) ]] Target: Burns 0 
+13:59:32.359 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:32.361 Health lost: 1069 (fire).
+13:59:32.361 Your vision begins to fade with the all-consuming agony of the fires that are consuming you.
+13:59:32.362 13:59:32:362 [9374] [97] |(220549|50%)|[ [ itching conflagration scald burns(3) ]] Target: Burns 0 
+13:59:32.362 (((((((((((((((((((( EQUILIBRIUM:1.456 ))))))))))))))))))))
+13:59:32.582 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:32.582 Damage dealt: 725 (cold).
+13:59:32.591 Your vicious attack cleaves to a nearby enemy.
+13:59:32.592 Damage dealt: 36 (poison).
+13:59:32.592 Equilibrium used: 1.56s.
+13:59:32.684 Thankfully, the itching subsides.
+13:59:32.684 13:59:32:684 [9374] [96] |(220549|49%)|[ [ conflagration scald burns(3) ]] Target: Burns 0 
+13:59:32.696 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:32.697 Damage dealt: 261 (psychic).
+13:59:32.704 Damage dealt: 9 (poison).
+13:59:32.710 13:59:32:711 [9374] [96] |(220549|49%)|[ [ conflagration scald burns(3) ]] Target: Burns 0 
+13:59:33.358 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:33.359 Health lost: 1390 (fire).
+13:59:33.359 Your left leg breaks with a loud crack.
+13:59:33.359 13:59:33:359 [7984] [96] |(220549|49%)|[ [ ll1 conflagration scald burns(3) ]] Target: Burns 0 
+13:59:33.416 You may eat another plant or mineral.
+13:59:33.416 13:59:33:417 [7984] [96] |(220549|49%)|[ [ ll1 conflagration scald burns(3) ]] Target: Burns 0 
+13:59:33.637 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:33.637 Damage dealt: 261 (psychic).
+13:59:33.644 Damage dealt: 72 (poison).
+13:59:33.644 13:59:33:644 [8607] [96] |(220549|49%)|[ [ ll1 conflagration scald burns(3) ]] Target: Burns 0 
+13:59:33.644 (((((((((((((((((((( EQUILIBRIUM:1.527 ))))))))))))))))))))
+13:59:34.117 Both of your legs must be free and unhindered to do that.
+13:59:34.124 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:34.125 Damage dealt: 5801 (cold).
+13:59:34.125 Your vicious attack cleaves to a nearby enemy.
+13:59:34.125 Damage dealt: 18 (poison).
+13:59:34.131 Equilibrium used: 1.56s.
+ 
+13:59:34.371 (LEVI): [reflect] STAND: health 59% with 1 denizen here -- reflection at me, hold until it takes a blow, one attack, 
+------------ again; to 80% (floor 15%).
+13:59:34.371 (MNEM): [explore] [swarm] DYING FAST -- 59% and ~5.5s to live at this rate -- NOT leaving: stand started.
+13:59:34.372 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:34.372 Health lost: 1251 (fire).
+13:59:34.373 Your skin begins to char from the bones as the fires feast upon you.
+13:59:34.374 13:59:34:374 [7356] [94] |(220549|44%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+ 
+13:59:34.644 (LEVI): [reflect] casting reflection at me.
+13:59:34.645 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:34.646 Damage dealt: 261 (psychic).
+13:59:34.652 Damage dealt: 576 (poison).
+13:59:34.652 The conflagration raging about you sputters and dies.
+13:59:34.653 13:59:34:653 [7356] [94] |(220549|44%)|[ [ scald burns(4) ]] Target: Burns 0 
+13:59:34.796 Health lost: 17 (raw).
+13:59:34.796 [[ BLEED 17 ]]
+13:59:35.161 You may eat another bit of irid moss or potash.
+13:59:35.162 13:59:35:162 [7339] [94] |(220549|44%)|[ [ scald burns(4) ]] Target: Burns 0 
+13:59:35.210 You eat a potash crystal.
+13:59:35.210 You feel your health and mana replenished.
+13:59:35.210 13:59:35:210 [8336] [100] |(220549|44%)|[ [ scald burns(4) ]] Target: Burns 0 
+13:59:35.381 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:35.383 Health lost: 1150 (fire).
+13:59:35.383 Your skin runs like wax as it melts from your bones.
+13:59:35.383 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:35.383 13:59:35:384 [7186] [100] |(220549|44%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+13:59:35.475 13:59:35:475 [9909] [100] |(220549|44%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+13:59:35.475 (((((((((((((((((((( EQUILIBRIUM:1.528 ))))))))))))))))))))
+13:59:35.725 You cast a spell of reflection over yourself.
+13:59:35.725 Equilibrium used: 2.34s.
+13:59:35.725 13:59:35:725 [9909] [99] |(220549|44%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+13:59:35.813 The fires consuming you diminish somewhat.
+13:59:35.813 13:59:35:813 [9909] [99] |(220549|44%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+ 
+13:59:35.918 (LEVI): [reflect] stand over: health back to 90% (heal line 80%), normal bashing.
+13:59:35.918 (MNEM): [explore] [swarm] DYING FAST -- 90% (the watchdog fired 0.5s ago; one heal does not end it) -- NOT leaving: Prey
+------------ -- every denizen tracks a retreat, so we fight here.
+13:59:35.918 You may utilise the tree tattoo again.
+13:59:35.918 13:59:35:918 [11331] [100] |(220549|44%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+ 
+13:59:35.947 (MNEM): [explore] no progress for 30s -- QL to refresh (basher may be mid-fight; mnem explore off if stuck).
+13:59:35.989 You touch the tree of life tattoo.
+13:59:35.989 The fires consuming you diminish somewhat.
+13:59:35.989 13:59:35:989 [11331] [100] |(220549|44%)|[ [ conflagration scald burns(3) ]] Target: Burns 0 
+13:59:36.080 Fields of crimson. (indoors)
+13:59:36.081 Scalding wind and sand whirls around the cyclonic vortex of an unbound firestorm elemental. Smoke and fire churns 
+------------ heavily upon the hulking frame of an ashbeast. With her back leg locked in the resting position, Bramble, a phantom 
+------------ donkey dozes here.
+13:59:36.081 You see exits leading southeast and southwest.
+13:59:36.082 13:59:36:082 [11331] [100] |(220549|44%)|[ [ conflagration scald burns(3) ]] Target: Burns 0 
+ 
+13:59:36.439 (LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+------------ denizen tracks a step out.
+13:59:36.440 One of your reflections has been destroyed! You have 0 left.
+13:59:36.440 An unbound firestorm elemental rages, seeing its attack fall on your reflection.
+13:59:36.441 13:59:36:441 [11331] [100] |(220549|44%)|[ [ conflagration scald burns(3) ]] Target: Burns 0 
+13:59:37.391 The fires consuming you diminish somewhat.
+13:59:37.392 13:59:37:392 [11331] [100] |(220549|44%)|[ [ conflagration scald burns(2) ]] Target: Burns 0 
+13:59:37.471 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:37.472 Health lost: 1384 (fire).
+13:59:37.473 Your left leg breaks with a loud crack.
+13:59:37.473 13:59:37:473 [9947] [100] |(220549|44%)|[ [ ll1 conflagration scald burns(2) ]] Target: Burns 0 
+13:59:37.473 (((((((((((((((((((( EQUILIBRIUM:2.264 ))))))))))))))))))))
+13:59:38.079 Both of your legs must be free and unhindered to do that.
+13:59:38.079 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:38.079 Damage dealt: 690 (cold).
+13:59:38.085 Your vicious attack cleaves to a nearby enemy.
+13:59:38.086 Damage dealt: 36 (poison).
+13:59:38.086 Equilibrium used: 1.56s.
+13:59:38.406 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:38.407 Health lost: 536 (physical blunt).
+13:59:38.407 Your left arm breaks with a loud crack.
+13:59:38.407 13:59:38:407 [9411] [98] |(220549|43%)|[ [ la1 conflagration ll1 scald burns(2) ]] Target: Burns 0 
+13:59:38.632 The conflagration raging about you sputters and dies.
+13:59:38.633 13:59:38:633 [9411] [98] |(220549|43%)|[ [ la1 ll1 scald burns(2) ]] Target: Burns 0 
+13:59:39.447 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:39.449 Health lost: 1340 (fire).
+13:59:39.449 Your right arm breaks with a loud crack.
+13:59:39.450 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:39.450 13:59:39:450 [8071] [98] |(220549|43%)|[ [ ll1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:39.450 (((((((((((((((((((( EQUILIBRIUM:1.552 ))))))))))))))))))))
+13:59:39.688 Both of your legs must be free and unhindered to do that.
+13:59:39.690 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:39.690 Damage dealt: 725 (cold).
+13:59:39.696 Your vicious attack cleaves to a nearby enemy.
+13:59:39.698 Damage dealt: 144 (poison).
+13:59:39.698 Equilibrium used: 1.56s.
+13:59:40.008 You draw upon the power of air to summon sharp gusts of wind which begin to whip across an unbound firestorm elemental's
+------------ exposed flesh.
+13:59:40.008 Damage dealt: 216 (unblockable).
+13:59:40.014 Your vicious attack cleaves to a nearby enemy.
+13:59:40.014 Damage dealt: 7 (poison).
+13:59:40.019 13:59:40:019 [8071] [97] |(220549|42%)|[ [ ll1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:40.090 13:59:40:090 [10794] [97] |(220549|42%)|[ [ ll1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:40.244 Health lost: 20 (raw).
+13:59:40.244 [[ BLEED 20 ]]
+13:59:40.582 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:40.582 Health lost: 577 (physical blunt).
+13:59:40.583 Your left arm breaks with a loud crack.
+13:59:40.584 13:59:40:584 [10197] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:40.689 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:40.690 Damage dealt: 55 (unblockable).
+13:59:40.696 Damage dealt: 1 (poison).
+13:59:40.703 13:59:40:703 [10197] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:40.860 13:59:40:860 [10197] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.259 You may eat another bit of irid moss or potash.
+13:59:41.259 13:59:41:260 [10197] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.376 Flames lick around you - you are on fire!
+13:59:41.377 Health lost: 83 (fire).
+13:59:41.377 13:59:41:377 [10114] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.377 (((((((((((((((((((( EQUILIBRIUM:1.522 ))))))))))))))))))))
+13:59:41.386 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.386 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.387 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.387 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.387 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.387 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.387 13:59:41:387 [10114] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.467 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.467 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.468 13:59:41:468 [10114] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.470 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.470 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.471 13:59:41:471 [10114] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+13:59:41.474 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.474 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.474 13:59:41:474 [10114] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(2) ]] Target: Burns 0 
+ 
+13:59:41.580 (LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+------------ denizen tracks a step out.
+13:59:41.581 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:41.581 Health lost: 1119 (fire).
+13:59:41.582 Your vision begins to fade with the all-consuming agony of the fires that are consuming you.
+13:59:41.582 13:59:41:582 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:41.749 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:41.749 Damage dealt: 57 (unblockable).
+13:59:41.755 Damage dealt: 64 (poison).
+13:59:41.755 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.755 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.755 13:59:41:755 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:41.757 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.757 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.757 13:59:41:757 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:41.761 You cannot do that because both of your arms must be whole and unbound.
+13:59:41.761 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:41.761 13:59:41:761 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:42.022 You cannot do that because both of your arms must be whole and unbound.
+13:59:42.022 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:42.023 13:59:42:023 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:42.026 You cannot do that because both of your arms must be whole and unbound.
+13:59:42.026 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:42.026 13:59:42:027 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:42.030 You cannot do that because both of your arms must be whole and unbound.
+13:59:42.030 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:42.031 13:59:42:031 [8995] [97] |(220549|42%)|[ [ la1 conflagration ra1 scald burns(3) ]] Target: Burns 0 
+ 
+13:59:42.681 (MNEM): [explore] [swarm] DYING FAST -- 62% (the watchdog fired 7.3s ago; one heal does not end it) -- NOT leaving: Prey
+------------ -- every denizen tracks a retreat, so we fight here.
+13:59:42.682 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:42.683 Health lost: 1245 (fire).
+13:59:42.683 Your skin begins to char from the bones as the fires feast upon you.
+13:59:42.684 13:59:42:684 [7750] [97] |(220549|42%)|[ [ conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:42.735 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:42.735 Damage dealt: 57 (unblockable).
+13:59:42.743 Damage dealt: 1 (poison).
+13:59:42.749 The conflagration raging about you sputters and dies.
+13:59:42.749 13:59:42:749 [7750] [97] |(220549|42%)|[ [ ra1 scald burns(4) ]] Target: Burns 0 
+13:59:42.813 You eat a potash crystal.
+13:59:42.813 You feel your health and mana replenished.
+13:59:42.822 You summon spirits of fire to burn off that which afflicts you.
+13:59:42.823 The fires consuming you diminish somewhat.
+13:59:42.823 Warmth floods your veins, lifting the pain that plagues you in body and mind.
+13:59:42.823 Equilibrium used: 3.12s.
+13:59:42.823 13:59:42:824 [11863] [99] |(220549|42%)|[ [ ra1 scald burns(3) ]] Target: Burns 0 
+13:59:43.812 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:43.813 Health lost: 1421 (fire).
+13:59:43.813 Your right arm breaks with a loud crack.
+13:59:43.815 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:43.815 13:59:43:815 [10442] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:43.822 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:43.823 Damage dealt: 55 (unblockable).
+13:59:43.830 Damage dealt: 32 (poison).
+13:59:43.830 13:59:43:830 [11065] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:44.717 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:44.718 Damage dealt: 57 (unblockable).
+13:59:44.724 Damage dealt: 1 (poison).
+13:59:44.730 13:59:44:730 [11065] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:45.020 Flintbeard, the Malignant engulfs Wyverex in flame, roasting his corpse like a burnt chestnut.
+13:59:45.021 13:59:45:021 [11065] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:45.025 Flintbeard, the Malignant engulfs Eiselle in flame, roasting her corpse like a burnt chestnut.
+13:59:45.026 13:59:45:026 [11065] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:45.029 Flintbeard, the Malignant engulfs Ysindrolir in flame, roasting his corpse like a burnt chestnut.
+13:59:45.030 13:59:45:030 [11065] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(3) ]] Target: Burns 0 
+13:59:45.034 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:45.034 Health lost: 1390 (fire).
+13:59:45.035 Your skin begins to char from the bones as the fires feast upon you.
+13:59:45.035 13:59:45:035 [9675] [99] |(220549|42%)|[ [ conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:45.042 13:59:45:042 [11843] [99] |(220549|42%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:45.214 13:59:45:214 [11843] [99] |(220549|42%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:45.686 The terrible burning of your skin fades.
+13:59:45.687 13:59:45:687 [11843] [99] |(220549|42%)|[ [ conflagration burns(4) ]] Target: Burns 0 
+13:59:45.697 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:45.698 An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+------------ memory.
+13:59:45.698 Damage dealt: 912 (unblockable).
+13:59:45.698 A surge of blistering wind rushes past, and your skin erupts in sudden, agonising heat.
+13:59:45.698 Damage dealt: 1 (poison).
+13:59:45.707 13:59:45:707 [11843] [100] |(220549|42%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:45.707 (((((((((((((((((((( EQUILIBRIUM:3.026 ))))))))))))))))))))
+13:59:45.853 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:45.854 Damage dealt: 46414 (cold).
+13:59:45.854 Your vicious attack cleaves to a nearby enemy.
+13:59:45.855 An unbound firestorm elemental grows visibly enraged and begins to fight with increased desperation.
+13:59:45.855 Damage dealt: 144 (poison).
+13:59:45.855 Equilibrium used: 1.56s.
+13:59:45.994 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:45.995 Health lost: 1370 (fire).
+13:59:45.995 Your left leg breaks with a loud crack.
+13:59:45.996 13:59:45:996 [10473] [98] |(220549|8%)|[ [ conflagration ll1 scald burns(4) ]] Target: Burns 0 
+13:59:46.720 Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.
+13:59:46.721 Damage dealt: 55 (unblockable).
+13:59:46.727 Damage dealt: 1 (poison).
+13:59:46.731 The conflagration raging about you sputters and dies.
+13:59:46.733 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:46.733 Damage dealt: 50 (psychic).
+13:59:46.739 Damage dealt: 8 (poison).
+13:59:46.739 13:59:46:740 [11895] [100] |(220549|8%)|[ [ scald burns(4) ]] Target: Burns 0 
+13:59:47.143 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:47.144 Health lost: 1245 (fire).
+13:59:47.145 A terrible urge to itch yourself bloody comes over you.
+13:59:47.145 13:59:47:145 [10650] [100] |(220549|8%)|[ [ itching scald burns(4) ]] Target: Burns 0 
+13:59:47.145 (((((((((((((((((((( EQUILIBRIUM:1.394 ))))))))))))))))))))
+13:59:47.392 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:47.392 Damage dealt: 5801 (cold).
+13:59:47.393 Your vicious attack cleaves to a nearby enemy.
+13:59:47.393 An unbound firestorm elemental hesitates for a moment as a look of confusion flickers across their face.
+13:59:47.393 Damage dealt: 18 (poison).
+13:59:47.399 Equilibrium used: 1.56s.
+13:59:47.679 The sharp winds tormenting an unbound firestorm elemental finally abate.
+13:59:47.679 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:47.680 Damage dealt: 52 (psychic).
+13:59:47.686 Damage dealt: 1 (poison).
+13:59:47.691 13:59:47:692 [10650] [98] |(220549|4%)|[ [ itching scald burns(4) ]] Target: Burns 0 
+13:59:48.093 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:48.095 Health lost: 1150 (fire).
+13:59:48.095 A terrible urge to itch yourself bloody comes over you.
+13:59:48.096 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:48.096 13:59:48:096 [9500] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+ 
+13:59:48.100 (LEVI): [reflect] STAND: health 71% with 1 denizen here -- reflection at me, hold until it takes a blow, one attack, 
+------------ again; to 80% (floor 15%).
+13:59:48.100 (MNEM): [explore] [swarm] DYING FAST -- 71% and ~5.4s to live at this rate -- NOT leaving: stand started.
+13:59:48.100 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:48.101 Health lost: 549 (physical blunt).
+13:59:48.101 Your left arm breaks with a loud crack.
+13:59:48.102 An unbound firestorm elemental blinks its eyes as it forgets what it was doing.
+13:59:48.102 13:59:48:103 [8951] [98] |(220549|4%)|[ [ itching conflagration la1 scald burns(4) ]] Target: Burns 0 
+ 
+13:59:48.722 (LEVI): [reflect] casting reflection at me.
+13:59:48.722 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:48.722 Damage dealt: 50 (psychic).
+13:59:48.729 Damage dealt: 1 (poison).
+13:59:48.734 13:59:48:735 [8951] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:48.738 You may eat another bit of irid moss or potash.
+13:59:48.739 13:59:48:739 [8951] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:48.739 (((((((((((((((((((( EQUILIBRIUM:1.346 ))))))))))))))))))))
+13:59:49.031 You cast a spell of reflection over yourself.
+13:59:49.031 Equilibrium used: 2.34s.
+13:59:49.032 13:59:49:032 [8951] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+ 
+13:59:49.115 (LEVI): [reflect] reflection gone -- one attack, then another reflection.
+13:59:49.115 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:49.115 Health lost: 1207 (fire).
+13:59:49.116 One of your reflections has been destroyed! You have 0 left.
+13:59:49.116 13:59:49:116 [7744] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.120 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:49.120 Health lost: 1447 (fire).
+13:59:49.121 A terrible urge to itch yourself bloody comes over you.
+13:59:49.121 An unbound firestorm elemental eyes snap back into focus as clarity returns.
+13:59:49.122 13:59:49:122 [6297] [98] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.200 You eat a potash crystal.
+13:59:49.200 You feel your health and mana replenished.
+13:59:49.200 13:59:49:200 [7294] [100] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.419 13:59:49:420 [7294] [100] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.572 13:59:49:572 [9411] [100] |(220549|4%)|[ [ itching conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.680 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:49.680 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:49.680 Damage dealt: 50 (psychic).
+13:59:49.687 Damage dealt: 16 (poison).
+13:59:49.687 13:59:49:687 [9411] [100] |(220549|4%)|[ [ itching IMP conflagration scald burns(4) ]] Target: Burns 0 
+13:59:49.774 You eat a plumbum flake.
+13:59:49.775 You are patient once again.
+13:59:49.775 Thankfully, the itching subsides.
+13:59:49.775 13:59:49:775 [9411] [100] |(220549|4%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:50.017 You may utilise the tree tattoo again.
+13:59:50.019 13:59:50:019 [9411] [100] |(220549|4%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:50.111 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:50.112 Health lost: 1069 (fire).
+13:59:50.112 Your skin runs like wax as it melts from your bones.
+13:59:50.112 13:59:50:113 [8342] [100] |(220549|4%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+13:59:50.116 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:50.117 Health lost: 1251 (fire).
+13:59:50.117 Your skin runs like wax as it melts from your bones.
+13:59:50.118 13:59:50:118 [7091] [100] |(220549|4%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+13:59:50.164 You touch the tree of life tattoo.
+13:59:50.164 The fires consuming you diminish somewhat.
+13:59:50.165 13:59:50:165 [7091] [100] |(220549|4%)|[ [ conflagration scald burns(4) ]] Target: Burns 0 
+13:59:51.084 A scorching wind sweeps over you, bringing with it a roar of hungry flame.
+13:59:51.085 Health lost: 1264 (fire).
+13:59:51.085 Your skin runs like wax as it melts from your bones.
+13:59:51.085 13:59:51:086 [5827] [100] |(220549|4%)|[ [ conflagration scald burns(5) ]] Target: Burns 0 
+ 
+13:59:51.090 (LEVI): [reflect] RECAST, NO ATTACK: one attack here took 2654 (2s ago) and we have 4358: one more blow leaves the next 
+------------ one lethal.
+13:59:51.092 White-hot sparks whip out from an unbound firestorm elemental's vortex, scraping hot against your skin like burning 
+------------ grit.
+13:59:51.092 Health lost: 1150 (fire).
+13:59:51.092 The earth heaves, violently launching you skyward where your head collides painfully with the ceiling.
+13:59:51.093 Health lost: 319 (physical blunt).
+13:59:51.093 The massive trauma to your head has damaged your skull and brain considerably.
+13:59:51.093 A terrible urge to itch yourself bloody comes over you.
+13:59:51.094 13:59:51:094 [4358] [100] |(220549|4%)|[ [ itching H2 conflagration scald burns(5) ]] Target: Burns 0 
+13:59:51.304 Health lost: 11 (raw).
+13:59:51.304 [[ BLEED 11 ]]
+ 
+13:59:51.447 (LEVI): [reflect] casting reflection at me.
+13:59:51.448 Flames lick around you - you are on fire!
+13:59:51.448 Health lost: 133 (fire).
+13:59:51.448 13:59:51:449 [4214] [100] |(220549|4%)|[ [ itching H2 conflagration scald burns(5) ]] Target: Burns 0 
+13:59:51.448 (((((((((((((((((((( EQUILIBRIUM:2.341 ))))))))))))))))))))
+13:59:51.463 You point a primordial staff at an unbound firestorm elemental and it screams in pain as its skin begins to freeze and 
+------------ crack.
+13:59:51.463 An unbound firestorm elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only 
+------------ memory.
+13:59:51.463 Damage dealt: 1450 (cold).
+13:59:51.463 Your vicious attack cleaves to a nearby enemy.
+13:59:51.464 Damage dealt: 144 (poison).
+13:59:51.464 Equilibrium used: 1.56s.
+13:59:51.464 You may eat another plant or mineral.
+13:59:51.464 13:59:51:464 [4214] [98] |(220549|3%)|[ [ itching H2 conflagration scald burns(5) ]] Target: Burns 0 
+13:59:51.469 The fires consuming you diminish somewhat.
+13:59:51.469 13:59:51:469 [4214] [98] |(220549|3%)|[ [ itching H2 conflagration scald burns(4) ]] Target: Burns 0 
+13:59:51.696 The conflagration raging about you sputters and dies.
+13:59:51.696 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:51.697 Damage dealt: 79 (psychic).
+13:59:51.704 Damage dealt: 8 (poison).
+13:59:51.704 13:59:51:704 [4214] [98] |(220549|2%)|[ [ itching H2 scald burns(4) ]] Target: Burns 0 
+13:59:52.110 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:52.110 Health lost: 1119 (fire).
+13:59:52.111 Your right arm breaks with a loud crack.
+13:59:52.111 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:52.111 13:59:52:111 [3095] [98] |(220549|2%)|[ [ itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:52.156 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:52.157 Your shield completely absorbs the damage.
+13:59:52.157 Your left arm breaks with a loud crack.
+13:59:52.157 13:59:52:158 [3095] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:52.699 You may boil your blood once again.
+13:59:52.700 13:59:52:700 [3095] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:52.749 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:52.749 Damage dealt: 82 (psychic).
+13:59:52.755 Damage dealt: 2 (poison).
+13:59:52.762 13:59:52:762 [3095] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:52.842 13:59:52:844 [3095] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:52.842 (((((((((((((((((((( EQUILIBRIUM:1.605 ))))))))))))))))))))
+13:59:53.076 Your right arm is too severely damaged to permit that.
+13:59:53.076 Both your arms must be free and functioning to do that.
+13:59:53.076 13:59:53:078 [3095] [98] |(220549|2%)|[ [ itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+ 
+13:59:53.162 (MNEM): [explore] [swarm] LOW HP -- 24% -- NOT leaving: casting reflection, healing to 80%.
+13:59:53.175 Your right arm is too severely damaged to permit that.
+13:59:53.175 Both your arms must be free and functioning to do that.
+13:59:53.175 13:59:53:175 [3095] [98] |(220549|2%)|[ [ itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+ 
+13:59:53.177 (LEVI): [reflect] STAND ENDED: health fell to 14% (floor 15%): the reflection is not outpacing it. The last stand 
+------------ decides now.
+13:59:53.178 (MNEM): [explore] [swarm] LOW HP -- 14% -- NOT leaving: Prey -- every denizen tracks a retreat, so we fight here.
+13:59:53.178 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:53.180 Health lost: 1232 (fire).
+13:59:53.180 Your left arm breaks with a loud crack.
+13:59:53.180 13:59:53:180 [1863] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:53.184 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:53.185 Your shield completely absorbs the damage.
+13:59:53.185 13:59:53:185 [1863] [98] |(220549|2%)|[ [ la1 itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+ 
+13:59:54.553 (LEVI): DANGER: cannot leave this room -- Prey -- every denizen tracks a retreat, so we fight here; no kite: Prey: every
+------------ denizen tracks a step out.
+13:59:54.553 (LEVI): LAST STAND: 14% and no way out -- shielding, attacks held until 70%.
+13:59:54.560 13:59:54:560 [4157] [98] |(220549|2%)|[ [ itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:54.562 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:54.562 Health lost: 1201 (fire).
+13:59:54.563 A terrible urge to itch yourself bloody comes over you.
+13:59:54.563 13:59:54:564 [2956] [98] |(220549|2%)|[ [ itching H2 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:54.569 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:54.570 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:54.570 Damage dealt: 82 (psychic).
+13:59:54.576 Damage dealt: 128 (poison).
+13:59:54.576 13:59:54:576 [3579] [98] |(220549|2%)|[ [ H2 itching IMP conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:54.719 You touch the tattoo and a nearly invisible magical shield forms around you.
+13:59:54.719 Equilibrium used: 3.12s.
+13:59:54.719 13:59:54:719 [3579] [98] |(220549|2%)|[ [ H2 itching IMP conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:54.825 You eat a plumbum flake.
+13:59:54.826 You are patient once again.
+13:59:54.826 13:59:54:826 [3579] [98] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(4) ]] Target: Burns 0 
+ 
+13:59:54.914 (LEVI): DANGER: cannot leave this room -- a last stand's shield is queued and not up: the shield owns this moment; no 
+------------ kite: a last stand holds.
+13:59:54.914 Your shield breaks into shimmering shards as a scorching-hot gale blows out of an unbound firestorm elemental.
+13:59:54.914 Your skin runs like wax as it melts from your bones.
+13:59:54.914 13:59:54:915 [3579] [98] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:55.080 You may eat another bit of irid moss or potash.
+13:59:55.080 13:59:55:081 [3579] [98] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:55.248 You eat a potash crystal.
+13:59:55.248 You feel your health and mana replenished.
+13:59:55.249 13:59:55:249 [4576] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:55.495 Time wreaks ruin upon an unbound firestorm elemental, deteriorating before your eyes.
+13:59:55.495 Damage dealt: 79 (psychic).
+13:59:55.503 Damage dealt: 16 (poison).
+13:59:55.503 13:59:55:503 [4576] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:55.653 13:59:55:653 [4576] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:55.938 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:55.939 Health lost: 1333 (fire).
+13:59:55.940 Your skin runs like wax as it melts from your bones.
+13:59:55.940 13:59:55:941 [3243] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(5) ]] Target: Burns 0 
+13:59:56.243 The fires consuming you diminish somewhat.
+13:59:56.243 13:59:56:243 [3243] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:56.344 You may eat another plant or mineral.
+13:59:56.344 13:59:56:344 [3243] [100] |(220549|2%)|[ [ H2 itching conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:56.433 The conflagration raging about you sputters and dies.
+13:59:56.433 You can use Windlash again.
+13:59:56.433 13:59:56:433 [3243] [100] |(220549|2%)|[ [ H2 itching ra1 scald burns(4) ]] Target: Burns 0 
+13:59:56.910 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:56.911 Health lost: 1271 (fire).
+13:59:56.911 Your left arm breaks with a loud crack.
+13:59:56.911 The flames plaguing you suddenly begin to rage with terrible intensity.
+13:59:56.911 13:59:56:911 [3394] [100] |(220549|2%)|[ [ H2 itching la1 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:56.992 A blast of scorching-hot air from an unbound firestorm elemental hammers your arm backward at an unnatural angle.
+13:59:56.994 Health lost: 571 (physical blunt).
+13:59:56.995 13:59:56:995 [2823] [100] |(220549|2%)|[ [ H2 itching la1 conflagration ra1 scald burns(4) ]] Target: Burns 0 
+13:59:57.433 A sudden itch drives you half-mad, and you scratch it furiously.
+13:59:57.434 13:59:57:434 [2823] [100] |(220549|2%)|[ [ itching conflagration ra1 scald IMP la1 H2 burns(4) ]] Target: Burns 0 
+13:59:57.610 You cannot do that because both of your arms must be whole and unbound.
+13:59:57.610 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:57.611 13:59:57:612 [2823] [100] |(220549|2%)|[ [ itching conflagration ra1 scald IMP la1 H2 burns(4) ]] Target: Burns 0 
+13:59:57.611 (((((((((((((((((((( EQUILIBRIUM:2.97 ))))))))))))))))))))
+13:59:57.923 You cannot do that because both of your arms must be whole and unbound.
+13:59:57.923 (LEVI): Both arms broken -- weapon attack refused; battlerage and pet still ride.
+13:59:57.923 13:59:57:923 [2823] [100] |(220549|2%)|[ [ itching conflagration ra1 scald IMP la1 H2 burns(4) ]] Target: Burns 0 
+13:59:58.010 A scorching wind sweeps over you, throwing you back and forth like a brittle rag-doll.
+13:59:58.011 Health lost: 1276 (fire).
+13:59:58.012 Your right leg breaks with a loud crack.
+13:59:58.012 13:59:58:012 [1547] [100] |(220549|2%)|[ [ rl1 itching conflagration ra1 scald IMP la1 H2 burns(4) ]] Target: Burns 0 
+13:59:58.015 Jets of flame spiral out of an unbound firestorm elemental, engulfing you in a blaze of searing heat.
+13:59:58.017 Health lost: 1169 (fire).
+13:59:58.017 Your skin runs like wax as it melts from your bones.
+13:59:58.017 13:59:58:018 [378] [100] |(220549|2%)|[ [ rl1 itching conflagration ra1 scald IMP la1 H2 burns(5) ]] Target: Burns 0 
+13:59:59.002 A scorching wind sweeps over you, scraping hot against your skin like razors of sand.
+13:59:59.003 Health lost: 378 (fire).
+13:59:59.003 You were afflicted with blindness, brokenleftarm, brokenrightarm, burning, concussion, conflagration, deafness, 
+------------ impatience, itching, and scalded when you died.
+13:59:59.003 The conflagration raging about you sputters and dies.
+13:59:59.003 You have been slain by an unbound firestorm elemental.
+13:59:59.003 (mapper): Speedwalking paused.
+14:00:00.179 
+13:59:59.003 (LEVI): Bashing finished. Started at (133 (40.35%) / 2616041g) and bashed for 49.89 minutes. 
+13:59:59.003 [Armour]: Basher disabled -- swapping to 'pvp'
+13:59:59.003 [Armour]: Basher disabled -- swapping to 'pvp'
+13:59:59.003 [Armour]: Already swapping. Please wait.
+13:59:59.003 (LEVI): Still in Mnemosyne -- holding the bash curing set through the basher stop.

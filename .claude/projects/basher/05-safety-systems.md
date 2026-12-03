@@ -27,7 +27,9 @@ Returns one of: `"attack"`, `"shield"`, `"flee"`, `"wait"`
      reflection stand yields only to a path that can act" below)
      to the steps below. A greater elemental here (name `greater %a+
      elemental`, table REFLECT_PASSERS) means no stand and no hold, and a
-     running stand ends: its attacks pass a reflection (UNCONFIRMED why). See ../../classes/magi.md, "The reflection stand"
+     running stand ends: its attacks pass a reflection (UNCONFIRMED why). A denizen that attacks faster
+     than every 1.17 s (half of our cast) means the same (v4.7.587, ataxiaBasher_magiReflectTooFast).
+     See ../../classes/magi.md, "The reflection stand"
 4. No-flee area (World Tree/Mnemosyne)?
      ├─ MAGI KITE (v4.7.530): a Magi in the tower below escapeAt
      │    → "attack" (the round is the kite's hit; its steps, and outdoors
@@ -84,7 +86,8 @@ false, so from 28% to 15% health the only action was another attack. Sips and po
 - no shield up yet, and no cooldown (`ataxiaTemp.lastStandCoolUntil`, 10 s after a stand that gave up or whose shield broke);
 - critical health: HP% at or below the swarm's `escapeAt` (35), or raw HP at or below its `panicHp`
   (3000) -- the two lines the escape ladder uses (`ataxiaBasher_lastStandCritical`, 001:733);
-- no denizen in the room on `ataxiaBasher.shieldBreakers`;
+- no denizen in the room that breaks shields (`ataxiaBasher_breaksShields`): on the saved
+  `ataxiaBasher.shieldBreakers`, or built in (`SHIELD_BREAKERS`: the firestorm elementals, v4.7.587). The reason is printed;
 - the swarm cannot take us out: it is off, or `S._escapeRouteReady()` is false, and no recovery or
   tumble is under way;
 - not prone on a bad leg (v4.7.521, `ataxiaBasher_proneNoShield`, 001:296): checked last, and its
@@ -93,11 +96,15 @@ false, so from 28% to 15% health the only action was another attack. Sips and po
 
 **It ignores `canShield()` on purpose.** That function assumes every target-list denizen breaks
 shields; the last stand finds out. Trigger "Shield Broken By Denizen"
-(`denizen_attacks_misc_lines/029`, substring `your magical shield`) calls
+(`denizen_attacks_misc_lines/029`, `your magical shield` and `Your shield breaks into shimmering shards`) calls
 `ataxiaBasher_onShieldLine` (001:906): a line that starts with the name of a denizen in the room
 adds that name, lowercased, to the saved `ataxiaBasher.shieldBreakers`. Our own lines (`You...`),
-rebounds and players are ignored. One sample line exists: "A small brown lemming rips apart your
-magical shield defence with its claws." A tash'la raze line is not yet known.
+rebounds and players are ignored. Samples: "A small brown lemming rips apart your magical shield
+defence with its claws.", and since v4.7.587 two lines with the name inside them, read only when the line
+also says that the shield broke: "Your shield breaks into shimmering shards as a scorching-hot gale blows
+out of an unbound firestorm elemental." and "Spinning violently, an errant firestorm elemental crashes
+into you, exploding your magical shield in a burst of translucent shards."
+(`kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt`). A tash'la raze line is not yet known.
 
 **The hold starts at the first send (v4.7.490).** From a death (2026-11-11, two errant frost
 elementals, `kb/raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt`): v4.7.486 sent

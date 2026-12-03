@@ -74,6 +74,11 @@ packageName: ''
              reflection_greater_elemental_2026-11-29.txt; user: "Also doesnt work against greater
              elementals"). WHY is UNCONFIRMED (the attack type or the denizen); the list is the user's word.
 
+      never  a denizen that attacks faster than a reflection pays (v4.7.587, ataxiaBasher_magiReflectTooFast
+             below): the median gap between its attacks is under half of our cast. An unbound firestorm
+             elemental struck about every 1.0 s; the stands spent our equilibrium and it killed us with
+             2% of its own health left (kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt).
+
     Session state on ataxiaTemp (never saved). Tests: src_new/tests/test_magi_reflection.lua.
     ============================================================================
 ]]--
@@ -86,6 +91,9 @@ local REFLECT_HOLD_MAX = 8  -- seconds up with no blow on it: attack anyway (the
 local REFLECT_HIT_MAX = 5   -- seconds in the one-attack phase before we cast again regardless
 local REFLECT_COOL = 10     -- after a yield, the flee / ladder / kite has the room this long
 local REFLECT_MANA = 50     -- the AB's cost
+local REFLECT_CAST = 2.34   -- OURS: the cast's equilibrium (BASE 3.00 s)
+local PACE_WINDOW = 10      -- seconds of attacks in this room that the pace is read from
+local PACE_MIN_HITS = 5     -- fewer attacks than this say nothing about the pace
 local LETHAL_MEMORY = 30    -- the lethal-hit window (the swarm's S.LETHAL_HIT_MEMORY)
 
 -- Denizen names whose attacks pass a reflection (Lua patterns on the lower-cased name; add more here).
@@ -284,6 +292,50 @@ function ataxiaBasher_magiReflectPhase()
   return st and st.phase or nil
 end
 
+-- DOES IT ATTACK TOO FAST FOR A REFLECTION? (v4.7.587.) One reflection stops one attack and costs
+-- REFLECT_CAST s of equilibrium. With a gap under half of that it stops fewer than one attack in two,
+-- and we deal no damage meanwhile. The gap is the MEDIAN of the gaps between the recorded attacks in
+-- this room (ataxiaTemp.attackHits, basher/001), so one reflected or absorbed attack does not move it.
+-- Damage that is not an attack of the denizen does not count: anything under a fifth of the biggest
+-- (bleeding, burning), and the Blazing affix, the same amount every 5 s (OURS: 1351 at 14.89 and 9.92 s;
+-- it made an attack every 1.5 s read as one every 1.1 s). Returns why, or nil.
+local function isTick(list, h)
+  for _, o in ipairs(list) do
+    local apart = math.abs((tonumber(o.at) or 0) - (tonumber(h.at) or 0))
+    if o.sum == h.sum and apart > 4.5 and apart < 5.5 then return true end
+  end
+  return false
+end
+
+function ataxiaBasher_magiReflectTooFast()
+  local list = ataxiaTemp and ataxiaTemp.attackHits
+  if type(list) ~= "table" then return nil end
+  local room = gmcp and gmcp.Room and gmcp.Room.Info and gmcp.Room.Info.num
+  local t, here, big = now(), {}, 0
+  for _, h in ipairs(list) do
+    local at = tonumber(h.at) or 0
+    if h.room == room and at <= t and (t - at) <= PACE_WINDOW then
+      here[#here + 1] = h
+      big = math.max(big, tonumber(h.sum) or 0)
+    end
+  end
+  local gaps, last, n = {}, nil, 0
+  for _, h in ipairs(here) do
+    if (tonumber(h.sum) or 0) * 5 >= big and not isTick(list, h) then
+      n = n + 1
+      if last then gaps[#gaps + 1] = h.at - last end
+      last = h.at
+    end
+  end
+  if n < PACE_MIN_HITS then return nil end
+  table.sort(gaps)
+  local mid = math.floor(#gaps / 2)
+  local gap = (#gaps % 2 == 1) and gaps[mid + 1] or (gaps[mid] + gaps[mid + 1]) / 2
+  if gap >= REFLECT_CAST / 2 then return nil end
+  return string.format("it attacks every %.1fs and a reflection costs %.1fs: one cast stops fewer than half of the attacks",
+    gap, REFLECT_CAST)
+end
+
 -- End the stand. opts.cool: a yield, the room is the flee's / ladder's / kite's for REFLECT_COOL.
 function ataxiaBasher_magiReflectStop(why, opts)
   if not ataxiaTemp.magiReflect then return false end
@@ -345,6 +397,21 @@ function ataxiaBasher_magiReflectHolds(hpp)
     if st then ataxiaBasher_magiReflectStop(why, { cool = true })
     elseif low then sayOnce("max", "no stand: " .. why .. "."); decide("hold", "no stand: " .. why) end
     return false, why
+  end
+  -- Too fast for a reflection: no stand. The kite is still offered the room where the stand would have
+  -- offered it (one more blow is too many, or the floor). No cool-down: a slower denizen may stand at once.
+  local fast = (st or low) and ataxiaBasher_magiReflectTooFast() or nil
+  if fast and not kiteActive() then
+    if (m or hp <= c.floor) and not standsUp(st) then
+      local took = handOff(hp, mwhy or ("health " .. hp .. "%"))
+      if took then
+        if st then ataxiaBasher_magiReflectStop(fast .. "; the kite takes the room") end
+        return false, "the kite takes the room: " .. fast
+      end
+    end
+    if st then ataxiaBasher_magiReflectStop(fast)
+    else sayOnce("fast", "no stand: " .. fast .. " -- attacking."); decide("hold", "no stand: " .. fast) end
+    return false, fast
   end
   if kiteActive() then
     if st then ataxiaBasher_magiReflectStop("the kite owns the fight") end

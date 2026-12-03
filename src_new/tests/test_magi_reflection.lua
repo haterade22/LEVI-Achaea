@@ -388,6 +388,111 @@ describe("a greater elemental: the stand does not start and does not hold", func
   end)
 end)
 
+-- 2026-12-03 (v4.7.587), kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt: the attacks of one unbound
+-- firestorm elemental in the 10 s before the last stand of the fight, from the death log (seconds before
+-- our death, health). Three stands spent the equilibrium; it had 2% left when it killed us.
+describe("a denizen that attacks faster than a reflection pays (v4.7.587)", function()
+  local FIRE = { { 20.60, 536 }, { 19.55, 1340 }, { 18.76, 20 }, { 18.42, 577 }, { 17.63, 1202 }, { 16.32, 1245 },
+    { 15.19, 1421 }, { 13.97, 1390 }, { 13.01, 1370 }, { 11.86, 1245 }, { 10.91, 1150 } }
+  -- The nightmare of 10:24 (same day): an attack every 1.5 s, and the Blazing tick (1351) every 5 s.
+  local MARE = { { 15.31, 1828 }, { 14.89, 1351 }, { 13.83, 1179 }, { 12.25, 2550 }, { 10.72, 1959 }, { 9.92, 1351 },
+    { 9.23, 2264 }, { 7.71, 2594 } }
+  local function replay(list, hp, tail)
+    world(1, hp)
+    local t0 = clock
+    for _, h in ipairs(list) do ataxiaBasher_noteAttackHit(h[2], t0 + 60 - h[1]) end
+    clock = t0 + 60 - tail
+  end
+
+  it("the firestorm elemental: no stand, the round is the attack, and the reason is said", function()
+    replay(FIRE, 45, 10.9)
+    local holds, why = ataxiaBasher_magiReflectHolds()
+    expect(holds).toBe(false)
+    expect(has(why, "one cast stops fewer than half of the attacks")).toBe(true)
+    expect(echoed("no stand: it attacks every 1.1s")).toBe(true)
+    expect(ataxiaTemp.magiReflectCoolUntil).toBeNil()
+    expect(has(round(), "staff cast horripilation at 101")).toBe(true)
+  end)
+  it("one blow from death changes nothing: still the attack", function()
+    replay(FIRE, 12, 10.9)
+    expect((ataxiaBasher_magiReflectHolds())).toBe(false)
+    expect(has(round(), "cast reflection at me")).toBe(false)
+  end)
+  it("a stand that is running ends", function()
+    world(1, 40)
+    expect((ataxiaBasher_magiReflectHolds())).toBe(true)
+    for i = 1, 5 do clock = clock + 1; ataxiaBasher_noteAttackHit(1200, clock) end
+    expect((ataxiaBasher_magiReflectHolds())).toBe(false)
+    expect(echoed("stand over: it attacks every 1.0s")).toBe(true)
+  end)
+  it("an attack every 1.5 s with a Blazing tick: the stand starts as before", function()
+    replay(MARE, 45, 7.6)
+    expect((ataxiaBasher_magiReflectHolds())).toBe(true)
+  end)
+  it("an attack every 2.5 s with ticks every second between: the small ticks do not count", function()
+    world(1, 45)
+    for i = 1, 4 do
+      ataxiaBasher_noteAttackHit(2500, clock + i * 2.5)
+      ataxiaBasher_noteAttackHit(60, clock + i * 2.5 + 0.8)
+      ataxiaBasher_noteAttackHit(60, clock + i * 2.5 + 1.6)
+    end
+    clock = clock + 12
+    expect(ataxiaBasher_magiReflectTooFast()).toBeNil()
+    expect((ataxiaBasher_magiReflectHolds())).toBe(true)
+  end)
+  it("four attacks, another room, or 10 s ago: no pace, the stand starts", function()
+    world(1, 45)
+    for i = 1, 4 do ataxiaBasher_noteAttackHit(1200, clock + i) end
+    clock = clock + 5
+    expect(ataxiaBasher_magiReflectTooFast()).toBeNil()
+    ataxiaBasher_noteAttackHit(1200, clock)
+    expect(ataxiaBasher_magiReflectTooFast() ~= nil).toBe(true)
+    gmcp.Room.Info.num = 7299
+    expect(ataxiaBasher_magiReflectTooFast()).toBeNil()
+    gmcp.Room.Info.num = 7200
+    clock = clock + 11
+    expect(ataxiaBasher_magiReflectTooFast()).toBeNil()
+  end)
+end)
+
+-- Both elementals broke the shield of the last stand about 1 s after it rose, and nothing was learned:
+-- their name is inside the line. The lines go through the REAL trigger, wrapped as the server wraps.
+describe("the firestorm elementals break shields (v4.7.587)", function()
+  local BREAK = "src_new/triggers/levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/029_Shield_Broken_By_Denizen.lua"
+  local UNBOUND = "Your shield breaks into shimmering shards as a scorching-hot gale blows out of an unbound firestorm elemental."
+  local ERRANT = "Spinning violently, an errant firestorm elemental crashes into you, exploding your magical shield in a burst of translucent shards."
+  local function learn(name, text)
+    world(1, 40)
+    ataxia.denizensHere = { ["101"] = name }
+    local was = line
+    for _, row in ipairs(TL.wrap(text, 119)) do
+      if TL.anyMatches(TL.patterns(BREAK), row) then _G.line = row; body(BREAK)() end
+    end
+    _G.line = was
+    return (ataxiaBasher.shieldBreakers or {})[name] ~= nil
+  end
+  it("both lines teach the denizen's name", function()
+    expect(learn("an unbound firestorm elemental", UNBOUND)).toBe(true)
+    expect(learn("an errant firestorm elemental", ERRANT)).toBe(true)
+  end)
+  it("a name inside a line with no break, and our own line, teach nothing", function()
+    expect(learn("a witch", "Your movement causes your magical shield to dissipate.")).toBe(false)
+    expect(learn("a witch", "Laughing, a witch points at your magical shield.")).toBe(false)
+    expect(learn("a witch", "The attack of a witch rebounds off your magical shield, which breaks nothing.")).toBe(false)
+  end)
+  it("with nothing learned: no last stand against one, and the attack goes on at 14%", function()
+    world(1, 14)
+    M.explore.on = false
+    ataxia.denizensHere = { ["101"] = "a witch" }
+    expect((ataxiaBasher_lastStandWanted(14))).toBe(true)
+    ataxia.denizensHere = { ["101"] = "an unbound firestorm elemental" }
+    local wanted, why = ataxiaBasher_lastStandWanted(14)
+    expect(wanted).toBe(false)
+    expect(why).toBe("an unbound firestorm elemental breaks shields")
+    expect((ataxiaBasher_shieldSafe("an errant firestorm elemental"))).toBe(false)
+  end)
+end)
+
 -- The decision log (misc_scripts/034, plan docs/plans/decision-log.md Stage 1). The REAL basher
 -- round (ataxiaBasher_attack -> assembleAttack -> the Magi ladder) through the REAL send wrapper
 -- (misc_scripts/031): the `basher` record names the pick, the rungs passed over with their reasons,

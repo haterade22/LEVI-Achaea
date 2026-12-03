@@ -211,6 +211,10 @@ class Journal(unittest.TestCase):
         self.assertEqual((w["ripples"][7]["sec"], w["ripples"][7].get("hidden"), w["ripples"][13]["hidden"]), (100, None, 2))
         w = self.one([status(1, 7), rip(5, 7, **empty), status(9, 8)])       # it was beaten, and we did not see the fight
         self.assertEqual((w["ripples"][7]["done"], w["ripples"][7].get("sec"), w["ripples"][7].get("hidden")), (1, None, None))
+        # live, 13:59: a reimport in the middle of a ripple, then a death before the next status row. Neither row has a number
+        w = self.one([status(1, 17), {"t": 2, "e": "open", "ver": "9.9"}, {"t": 3, "e": "held", "b": [["Late", 1, "rare"]]},
+                      {"t": 4, "e": "death", "by": "an unbound firestorm elemental"}])
+        self.assertEqual((w["boons"], [d["n"] for d in w["deaths"]]), ([(17, "Late", "list")], [17]))
         # a session that began with a pick and no ripple gives it to no later session
         rows = [{"t": 1, "e": "claim", "b": "A", "ok": True}, {"t": 2, "e": "open", "ver": "9.9"}, status(4, 6), rip(9, 6)]
         self.assertEqual(self.one(rows)["boons"], [])

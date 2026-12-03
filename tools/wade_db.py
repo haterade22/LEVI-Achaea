@@ -385,7 +385,8 @@ def journal_wades(rows):
         elif fresh:
             cur["pieces"] += 1
         for x in wait:
-            apply_row(cur, dict({"at": n - 1}, **x, n=n))        # that screen came before ripple n
+            at = n or cur["seen"]        # a reimport in a ripple, then a death: no status row came, so no number (2026-12-03, 13:59)
+            apply_row(cur, dict({"at": at - 1}, **x, n=at))      # that screen came before ripple n
         start, wait = None, []
         cur["version"] = version or cur["version"]
         apply_row(cur, r)

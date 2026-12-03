@@ -948,12 +948,27 @@ function ataxiaBasher_lastStandCritical(hpp)
   return floor > 0 and raw ~= nil and raw > 0 and raw <= floor
 end
 
--- A denizen in the room that has broken our shield before.
-function ataxiaBasher_shieldBreakerHere()
+-- Denizens that every player's copy knows as shield breakers (part of the lower-case name). Both
+-- firestorm elementals broke the last stand's shield about 1 s after it rose (v4.7.587,
+-- kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt); each cost 3.12 s of equilibrium.
+local SHIELD_BREAKERS = { "firestorm elemental" }
+
+-- Does this denizen break shields: built in, or learned (saved)?
+function ataxiaBasher_breaksShields(name)
+  if type(name) ~= "string" then return false end
+  local low = name:lower()
+  for _, part in ipairs(SHIELD_BREAKERS) do
+    if low:find(part, 1, true) then return true end
+  end
   local known = ataxiaBasher.shieldBreakers
-  if type(known) ~= "table" or type(ataxia.denizensHere) ~= "table" then return nil end
+  return type(known) == "table" and known[low] ~= nil
+end
+
+-- A denizen in the room that breaks our shield.
+function ataxiaBasher_shieldBreakerHere()
+  if type(ataxia.denizensHere) ~= "table" then return nil end
   for _, name in pairs(ataxia.denizensHere) do
-    if type(name) == "string" and known[name:lower()] then return name end
+    if ataxiaBasher_breaksShields(name) then return name end
   end
   return nil
 end
@@ -974,7 +989,8 @@ function ataxiaBasher_lastStandWanted(hpp)
   if ataxiaBasher_bravado() or ataxiaBasher_tattoosDead() then return false end
   if ataxia.defences and ataxia.defences.shield then return false end
   if not ataxiaBasher_lastStandCritical(hpp) then return false end
-  if ataxiaBasher_shieldBreakerHere() then return false end
+  local breaker = ataxiaBasher_shieldBreakerHere()
+  if breaker then return false, breaker .. " breaks shields" end
   if ataxiaBasher_shieldPassHere() then return false end -- 2026-11-20: hits came through it here
   if lastStandRetreatOpen() then return false end
   local cool = tonumber(ataxiaTemp and ataxiaTemp.lastStandCoolUntil)
@@ -1171,16 +1187,24 @@ end
 -- denizen broke it: remember the name. Our own actions ("Your movement causes...", "Your action
 -- causes..."), a hit that rebounds off it, and players (not in denizensHere) are ignored.
 -- Sample: "A small brown lemming rips apart your magical shield defence with its claws."
+-- The name can also stand inside the line (v4.7.587), then only with a word that says it broke:
+--   "Your shield breaks into shimmering shards as a scorching-hot gale blows out of an unbound firestorm elemental."
+--   "Spinning violently, an errant firestorm elemental crashes into you, exploding your magical shield in a burst of"
+local SHIELD_BROKE_WORDS = { "explod", "shatter", "shards", "breaks" }
 function ataxiaBasher_onShieldLine(text)
   if type(text) ~= "string" or text == "" then return end
-  if text:find("^You") or text:find("rebounds off", 1, true) then return end
+  if text:find("rebounds off", 1, true) then return end
+  if text:find("^You") and not text:find("^Your shield breaks") then return end
   if type(ataxia.denizensHere) ~= "table" then return end
   local low = text:lower()
+  local broke = false
+  for _, w in ipairs(SHIELD_BROKE_WORDS) do broke = broke or low:find(w, 1, true) ~= nil end
   local best
   for _, name in pairs(ataxia.denizensHere) do
     if type(name) == "string" and name ~= "" then
       local n = name:lower()
-      if low:sub(1, #n) == n and (not best or #n > #best) then best = n end
+      local named = low:sub(1, #n) == n or (broke and low:find(n, 1, true) ~= nil)
+      if named and (not best or #n > #best) then best = n end
     end
   end
   if not best then return end
@@ -1361,6 +1385,7 @@ end
 function ataxiaBasher_shieldSafe(name)
   local key = ataxiaBasher_mobKey(name)
   if not key then return false, "a denizen with no name" end
+  if ataxiaBasher_breaksShields(name) then return false, key .. " breaks shields" end
   for b in pairs(type(ataxiaBasher.shieldBreakers) == "table" and ataxiaBasher.shieldBreakers or {}) do
     if ataxiaBasher_mobKey(b) == key then return false, key .. " broke the shield before" end
   end
