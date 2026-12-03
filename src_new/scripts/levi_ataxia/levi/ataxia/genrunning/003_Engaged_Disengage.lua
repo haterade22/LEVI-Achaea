@@ -102,7 +102,8 @@ function basher_disengaged()
 	autoHarvesting = false
   autoExtracting = false
   
-if gmcp.Room.Info.area == "Annwyn" then
+-- The maintainer's way out of Annwyn. Nobody else asked to be walked there (v4.7.568).
+if gmcp.Room.Info.area == "Annwyn" and ataxia_isMaintainer() then
 expandAlias("goto 17435")
 end
 
@@ -266,7 +267,14 @@ function basher_engaged()
   elseif gmcp.Char.Status.class == "Shaman" then
     send("unwield left;unwield right;wield right shield")
   elseif gmcp.Char.Status.class == "Magi" then
-    send("unwield left;unwield right;wield left "..ataxia.getWeapon("staff")..";wield right shield")
+    -- The same two items as in every round (misc_scripts/038); a hand set to "none" stays as it is.
+    local staff, shield = ataxia_magiHands()
+    local hands = {}
+    if staff then hands[#hands + 1] = "unwield left" end
+    if shield then hands[#hands + 1] = "unwield right" end
+    if staff then hands[#hands + 1] = "wield left " .. staff end
+    if shield then hands[#hands + 1] = "wield right " .. shield end
+    if #hands > 0 then send(table.concat(hands, ";")) end
   elseif gmcp.Char.Status.class == "Infernal" then
     send("queue add hyena recall;queue add order hyena follow me")
   elseif gmcp.Char.Status.class == "Psion" then

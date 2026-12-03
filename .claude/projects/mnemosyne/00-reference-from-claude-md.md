@@ -576,8 +576,7 @@ releases the in-flight replay, so a send the server ate RETRIES after 8s instead
 ripple -- bounded at 3 tries so a missed line cannot cost an eq spend every few seconds all
 ripple. The replay is bound to the TARGET it was sent for (a retarget mid-hold stops it rather than
 considering a second mob). **The ripple key is the MAP's** (`MAP._ripple`, stamped by `M.onRipple`
-unconditionally), not telemetry's `M.run.ripple`, which sits behind the `_auto()` gate and never
-moves with reporting off. Never on the boss (`ataxiaBasher_targetIsBoss`, the legend deck's
+unconditionally), not `M.run.ripple`, which until v4.7.568 never moved with reporting off. Never on the boss (`ataxiaBasher_targetIsBoss`, the legend deck's
 first-word rule hoisted to a global) and never on a shielded target.
 
 **THE DENIZEN RESISTANCE DATABASE, AND CONSIDER AS RECON (v4.7.306, user: "I also didnt know

@@ -36,9 +36,11 @@ function ataxiaBasher_scanRoom()
   end
   for _, player in pairs(ataxia.playersHere) do
     local playerData = ataxiaNDB and ataxiaNDB.players and ataxiaNDB.players[player]
-    if playerData and playerData.city == "Mhaldor" then
-      ataxiaBasher_skipRoom = false
-    elseif not table.contains(ataxiaBasher.ignore, player) and ataxiaBasher.enabled then
+    local home = ataxia_homeCity()
+    -- A citizen of our own city is no reason to leave the room, and no reason to stay either: until v4.7.568 this
+    -- branch set skipRoom to false, which undid the skip for a stranger or for an ignored denizen.
+    local citizen = home and playerData and playerData.city == home
+    if not citizen and not table.contains(ataxiaBasher.ignore, player) and ataxiaBasher.enabled then
       ataxiaBasher_skipRoom = true
       ataxiaEcho("Someone is here! --- "..player)
       ataxiaBasher_alert("Normal")
@@ -99,9 +101,17 @@ function ataxiaBasher_generatePath()
 	else
 		ataxiaEcho("Current area not tracked. Grabbing information from mapper instead.")
     ataxiaTemp.mapperPath = true
-		collectRooms, result = getAreaRooms(getRoomArea(mmp.currentroom)), {}
+		local areaId = mmp and mmp.currentroom and getRoomArea(mmp.currentroom)
+		collectRooms, result = areaId and getAreaRooms(areaId) or {}, {}
 		ataxiaBasher_path = deepcopy(collectRooms)
 		table.sort(ataxiaBasher_path)
+	end
+	-- No room to walk to (v4.7.568): the next line but two joined a nil into a text and the basher stayed
+	-- on with no path. The callers read the false.
+	if #ataxiaBasher_path == 0 then
+		stopStopWatch(bashWatcher)
+		ataxiaEcho("Your map has no rooms for <white>"..tostring(gmcp.Room.Info.area).."<NavajoWhite>. Record a path: press <green>F12<NavajoWhite>, walk the area, press <green>F11<NavajoWhite>.")
+		return false
 	end
 	ataxiaTemp.basherRooms = #ataxiaBasher_path
 	ataxiaEcho("Coordinates and path have been acquired. Total rooms: "..#ataxiaBasher_path.." | Process took: "..stopStopWatch(bashWatcher).."s to complete.")
@@ -221,11 +231,14 @@ function ataxiaBasher_startStuckTimer()
   end)
 end
 
--- PvP attack detected while bashing: disable basher and flee to Mhaldor
+-- PvP attack detected while bashing: turn the basher off and walk to our own city (v4.7.568: it was
+-- Mhaldor for everybody). A character with no city stays where they are and is told so.
 function ataxiaBasher_onAttacked(_, attackerName, attackerClass)
   if not ataxiaBasher or not ataxiaBasher.enabled then return end
 
-  ataxiaEcho("<red>ATTACKED by <white>" .. (attackerName or "unknown") .. " <red>(" .. (attackerClass or "?") .. ") while bashing! Fleeing to Mhaldor.")
+  local home = ataxia_homeCity()
+  ataxiaEcho("<red>ATTACKED by <white>" .. (attackerName or "unknown") .. " <red>(" .. (attackerClass or "?") .. ") while bashing! "
+    .. (home and ("Fleeing to " .. home .. ".") or "The basher is off. You have no city to flee to: walk away or fight."))
 
   -- Stop everything
   send("cq all")
@@ -239,9 +252,8 @@ function ataxiaBasher_onAttacked(_, attackerName, attackerClass)
   if ataxiaTemp.fleeReturnTimer then killTimer(ataxiaTemp.fleeReturnTimer); ataxiaTemp.fleeReturnTimer = nil end
   raiseEvent("basher disabled")
 
-  -- Navigate to Mhaldor
   if mmp and mmp.pause then mmp.pause("off") end
-  expandAlias("goto Mhaldor")
+  if home then expandAlias("goto " .. home) end
 end
 
 -- Kill-before-register so a SYSUPDATE reload doesn't stack duplicate handlers (this file

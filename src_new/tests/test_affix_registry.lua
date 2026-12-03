@@ -105,6 +105,22 @@ describe("the run's affixes are read with telemetry OFF", function()
     expect(posted).toBe(0)
   end)
 
+  it("on a tracked run they join `mnem library` as well; with no run they join no old one (v4.7.568)", function()
+    reset()
+    local savedLib, savedActive = M.history.library, M.run.active
+    M.history.library, M.run.active = {}, true
+    local posted = effectsBlock(ROWS)
+    local onRun, inLibrary = #M.history.affixes, next(M.history.library) ~= nil
+    M.history.affixes, M.history.library, M.run.active = {}, {}, false
+    effectsBlock(ROWS)
+    local noRun = #M.history.affixes
+    M.history.library, M.run.active = savedLib, savedActive
+    expect(onRun).toBe(3)
+    expect(inLibrary).toBeTrue()
+    expect(noRun).toBe(0)
+    expect(posted).toBe(0)
+  end)
+
   it("outside the tower, with telemetry off, the block is not read", function()
     reset()
     ataxiaBasher.inMnemosyne = false

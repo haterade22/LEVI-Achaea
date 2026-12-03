@@ -5,6 +5,7 @@
 -- 020 proc line), never at build time. The REAL trigger bodies are run through their REAL patterns
 -- (trigger_lib). The real 002 is loaded; the battlerage assembler, storm prep and bloodboil gate
 -- (other files) are stubbed with markers. One shared Lua state: every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 require("mock_mudlet")
 

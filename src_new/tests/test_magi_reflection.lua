@@ -7,6 +7,7 @@
 -- The REAL code runs: basher/001 (danger level, round), basher/002, basher/017, mnemosyne/009 (swarm),
 -- mnemosyne/018 (kite), deffing/001 (gmcp defences), and the two game lines go through the REAL trigger
 -- patterns (magi_offense_tracking/025 and 026). One shared Lua state: every global is restored.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 

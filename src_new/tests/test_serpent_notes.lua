@@ -595,7 +595,7 @@ describe("S6: the defence against a Serpent", function()
     local fh = assert(io.open("src_new/scripts/levi_ataxia/levi/ataxia/login/001_Login_Function.lua", "r"))
     local src = fh:read("*a")
     fh:close()
-    local block = assert(src:match('\n(ataxia_resetTargetBals%(%).-)\nexpandAlias%("t Penwize"%)'))
+    local block = assert(src:match('\n(ataxia_resetTargetBals%(%).-)\nataxia_loginTarget%(%)'))
     local savedReset = ataxia_resetTargetBals
     ataxia_resetTargetBals = function() end
     approachingLock(function()

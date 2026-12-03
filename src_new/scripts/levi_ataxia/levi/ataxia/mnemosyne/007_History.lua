@@ -409,8 +409,8 @@ end
 function M.hasAffix(name)
   if type(name) ~= "string" or name == "" then return false end
   local want = name:lower()
-  -- The registry's run set (017, v4.7.511) is written with telemetry on or off; the history
-  -- below only with telemetry on.
+  -- The registry's run set (017, v4.7.511) is written in the tower at any time; the history
+  -- below only while a run is tracked (with reporting on or off since v4.7.568).
   for n in pairs((ataxiaTemp and ataxiaTemp.mnemAffixes) or {}) do
     if type(n) == "string" and n:lower():find(want, 1, true) then return true end
   end

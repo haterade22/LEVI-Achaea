@@ -35,7 +35,7 @@ patterns:
 
 --systemDefup("none")
 
-send("get 50 ink from palette;inr all")
+send((ataxia_isMaintainer() and "get 50 ink from palette;" or "") .. "inr all") -- the palette is the maintainer's
 
 if ataxia_isClass("runewarden") or ataxia_isClass("infernal") or ataxia_isClass("paladin") then
 	send("falcon sanctuary")

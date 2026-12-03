@@ -105,7 +105,8 @@ local function stubs(overrides)
   bmd, bmdq, bmbs = spy("bmd"), spy("bmdq"), spy("bmbs")
   apostate = { setMode = function() end, dispatch = spy("apostate.dispatch") }
   serp_setmode_lock, serp_setmode_darkshade, serp_setmode_group = function() end, function() end, function() end
-  serp_setmode_hypnolock, serp_setmode_scytherus = function() end, function() end
+  -- The real hypnolock setter ends with the round itself (serpent/002).
+  serp_setmode_hypnolock, serp_setmode_scytherus = function() serp_ekanelia_offense() end, function() end
   serp_ekanelia_offense = spy("serp_ekanelia_offense")
   shamanOffense = { setMode = function() end, dispatch = spy("shamanOffense.dispatch") }
   magi = { offense = { setMode = function() end, dispatch = m.magi or spy("magi.offense.dispatch") },
@@ -153,6 +154,7 @@ describe("stage 4a: each alias opens a pvp frame and names its dispatcher", func
     { "zz", "Infernal", "Dual Cutting", nil, "infernalDWCVivisect" },
     { "xx", "Blademaster", nil, nil, "bmdq" },
     { "xx", "Apostate", nil, nil, "apostate.dispatch", "mode mental" },
+    { "xx", "Serpent", nil, nil, "serp_ekanelia_offense", "mode hypnolock" },
     { "xx", "Runewarden", "Dual Blunt", nil, "dwbRunie.dispatch", "mode pulp" },
     { "cc", "Magi", nil, nil, "magi.offense.dispatch", "mode lock" },
     { "cc", "Depthswalker", nil, nil, "depthswalker.dispatch" },
@@ -209,13 +211,10 @@ describe("stage 4a: each alias opens a pvp frame and names its dispatcher", func
     expect(has(rec().hold, "cc has no route for class Runewarden (knight Two Handed)")).toBeTrue()
   end)
 
-  it("an alias refusal gives its own reason: sr on a Monk with no Shikudo form; xx on a Serpent", function()
+  it("an alias refusal gives its own reason: sr on a Monk with no Shikudo form", function()
     fresh("Monk")
     press("sr")
     expect(has(rec().hold, "no Shikudo form read")).toBeTrue()
-    fresh("Serpent")
-    press("xx")
-    expect(has(rec().hold, "only sets the hypnolock mode")).toBeTrue()
   end)
 
   it("a wrapper drop inside the pvp frame is recorded (Stage 1 deviation 10 is closed for PvP)", function()

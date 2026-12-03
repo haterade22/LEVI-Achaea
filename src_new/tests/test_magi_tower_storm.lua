@@ -3,6 +3,7 @@
 -- ataxia.denizensHere, not from the saved target list, and the `abshuse` toggle is not needed there.
 -- Order (v4.7.530, user 2026-11-27): erode > the 30 s procs > deepfreeze > elemental surge > tower
 -- stormhammer > the rest. One shared Lua state: every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 require("mock_mudlet")
 

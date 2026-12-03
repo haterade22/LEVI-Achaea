@@ -78,6 +78,8 @@ function leviSetup.dispatch(args)
   elseif cmd == "install"    then leviSetup.setupInstall(rest)
   elseif cmd == "guide"      then leviSetup.setupGuide(rest)
   elseif cmd == "reporting" or cmd == "report" then leviSetup.setupReporting(rest)
+  elseif cmd == "save"       then save(); ataxiaEcho("Settings saved.")
+  elseif cmd == "tutorial"   then ataxiaTutorial.dispatch(rest)
   else
     ataxiaEcho("Unknown setup command: " .. W .. cmd)
     cecho("\n  " .. V .. "Type " .. HL .. "ataxia setup" .. V .. " for a list of commands.")
@@ -89,24 +91,27 @@ end
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.showMenu()
   header("Ataxia Setup Wizard")
+  cecho("\n  " .. V .. "New here? " .. HL .. "ataxia tutorial" .. V .. " teaches the package one short lesson at a time:")
+  cecho("\n  " .. V .. "setup, hunting, the Mnemosyne, duels and group fights.\n")
   cecho("\n  " .. V .. "Configure your system with these commands:\n")
 
   local cmds = {
     {"ataxia setup class",     "Set your class (auto-detects from GMCP)"},
-    {"ataxia setup separator", "Set command separator (currently: " .. (ataxia.settings.separator or ";") .. ")"},
-    {"ataxia setup weapons",   "Configure weapon IDs (scan, set, confirm)"},
+    {"ataxia setup separator", "Command separator (now: " .. (ataxia.settings.separator or ";") .. ")"},
+    {"ataxia setup weapons",   "Weapon, staff and shield IDs (scan, set, confirm)"},
     {"ataxia setup mount",     "Set your mount/companion name"},
     {"ataxia setup artefacts", "Configure artefact IDs (pendant, belt, etc.)"},
     {"ataxia setup earrings",  "Configure travel earring locations"},
     {"ataxia setup basher",    "Basher settings (flee, gold pack, etc.)"},
     {"ataxia setup sipping",   "Health/mana sip thresholds"},
-    {"ataxia setup tracking",  "Affliction tracking system (V1/V2)"},
+    {"ataxia setup tracking",  "Affliction tracking (display)"},
     {"ataxia setup combat",    "Combat toggles (partyrelay, looting, etc.)"},
     {"ataxia setup slc",       "Self Limb Counter (parry, shield, alerts, etc.)"},
     {"ataxia setup gui",       "Toggle the GUI on/off"},
     {"ataxia setup ndb",       "Name Database highlighting colours"},
     {"ataxia setup install",   "First-time install (atinstall, abinstall, aninstall)"},
-    {"ataxia setup guide",     "Post-install config guide (ataxia, basher, ndb)"},
+    {"ataxia setup guide",     "List of settings to change (ataxia, basher, ndb)"},
+    {"ataxia setup save",      "Save your settings now"},
     {"ataxia setup reporting", "Mnemosyne run tracker (token, auto on/off)"},
     {"ataxia setup status",    "Show all current settings at a glance"},
   }
@@ -117,7 +122,7 @@ function leviSetup.showMenu()
     cecho(pad .. D .. c[2])
   end
 
-  hint("\n  Settings auto-save on disconnect. Manual save: ataxia setup save")
+  hint("\n  Settings save when you change them here, and when you disconnect.")
   cecho("\n")
 end
 
@@ -315,7 +320,7 @@ function leviSetup.setupWeapons(rest)
   header("Weapon Configuration")
 
   local weapons = ataxia.settings.weapons or {}
-  local allSlots = {"weapon1", "weapon2", "mstar1", "mstar2", "staff", "staff2",
+  local allSlots = {"weapon1", "weapon2", "mstar1", "mstar2", "staff", "staff2", "shield",
     "battleaxe", "longsword", "warhammer", "bastard", "lash", "fang", "scythe",
     "dagger", "rapier", "bow", "daegger", "flail1", "flail2",
     "axe", "blackjack", "stiletto", "stiletto2", "stiletto3"}
@@ -338,11 +343,13 @@ function leviSetup.setupWeapons(rest)
   cecho("\n  " .. HL .. "ataxia setup weapons swap <s1> <s2>" .. D .. "  Swap two slots")
   cecho("\n  " .. HL .. "ataxia setup weapons confirm" .. D .. "         Save scan results")
   cecho("\n")
-  cecho("\n  " .. D .. "Slots: weapon1, weapon2, mstar1, mstar2, staff, staff2,")
+  cecho("\n  " .. D .. "Slots: weapon1, weapon2, mstar1, mstar2, staff, staff2, shield,")
   cecho("\n  " .. D .. "       battleaxe, longsword, warhammer, bastard, lash, fang,")
   cecho("\n  " .. D .. "       scythe, dagger, rapier, bow, daegger, flail1, flail2,")
   cecho("\n  " .. D .. "       axe, blackjack, stiletto, stiletto2, stiletto3")
   hint("  e.g.: ataxia setup weapons set weapon1 scimitar405403")
+  hint("  A Magi sets staff and shield. The scan does not list shields, so set that one by hand.")
+  hint("  No shield? ataxia setup weapons set shield none")
   hint("  Recommended: ataxia setup weapons scan")
   cecho("\n")
 end
@@ -689,9 +696,9 @@ function leviSetup.setupBasher(rest)
       ataxiaEcho("Gold pack set to: " .. W .. val)
       return
     elseif key == "flee" then
-      ataxiaBasher.fleeThreshold = tonumber(val)
+      local pct = ataxiaBasher_setFleeHp(val)
       save()
-      ataxiaEcho("Flee threshold set to: " .. W .. val .. " HP")
+      ataxiaEcho("Flee at " .. W .. val .. " health" .. V .. (pct and (" (" .. pct .. "% of your maximum)") or ""))
       return
     elseif key == "shieldpct" then
       ataxiaBasher.shieldThresholdPct = tonumber(val)
@@ -734,13 +741,13 @@ function leviSetup.setupBasher(rest)
 
   cecho("\n\n  " .. V .. "Set values:")
   cecho("\n  " .. HL .. "ataxia setup basher goldpack <packID>")
-  cecho("\n  " .. HL .. "ataxia setup basher flee <hp>")
-  cecho("\n  " .. HL .. "ataxia setup basher fleepct <percent>")
+  cecho("\n  " .. HL .. "ataxia setup basher fleepct <percent>" .. D .. "   leave the room at this health")
+  cecho("\n  " .. HL .. "ataxia setup basher flee <hp>" .. D .. "           the same, as a health number")
   cecho("\n  " .. HL .. "ataxia setup basher shieldpct <percent>")
   cecho("\n  " .. HL .. "ataxia setup basher shieldtimer <seconds>")
   cecho("\n  " .. HL .. "ataxia setup basher swap <on|off>")
   cecho("\n  " .. HL .. "ataxia setup basher autolearn <on|off>")
-  hint("  e.g.: ataxia setup basher goldpack pack436363")
+  hint("  e.g.: ataxia setup basher goldpack pack12345")
   hint("  e.g.: ataxia setup basher flee 2500")
   cecho("\n")
 end
@@ -839,7 +846,7 @@ function leviSetup.setupCombat(rest)
   row("Party relay", boolStr(partyrelay), "callouts to party")
   row("Auto-loot", boolStr(ataxia.settings.looting))
   row("Gag clot", boolStr(ataxia.settings.gagclot), "hide clot messages")
-  row("Gold command", ataxia.settings.goldcommand or "get gold::put gold in pack")
+  row("Gold command", ataxia.settings.goldcommand or "get gold;put gold in pack")
   row("Auto-gallop", boolStr(ataxia.settings.autogallop))
   row("Screen width", tostring(ataxia.settings.screenwidth), "0 = no line splitting (sent at login)")
   row("See balances", boolStr(ataxia.settings.seebalances), "game prints each cost (off by default; sent at login when on)")
@@ -948,9 +955,9 @@ end
 -- ═══════════════════════════════════════════════════════════════════════
 function leviSetup.setupInstall(rest)
   if rest == "ataxia" or rest == "at" then
-    ataxiaEcho("Running " .. W .. "atinstall" .. V .. " -- this will reset Ataxia system settings.")
-    ataxiaEcho("Configures server-side curing, prompt, screen width, and loads defaults.")
-    ataxiaEcho("Type " .. HL .. "atinstall" .. V .. " again within 5 seconds to confirm.")
+    ataxiaEcho(W .. "atinstall" .. V .. " sets server-side curing, the prompt and the screen width, and loads the default settings.")
+    ataxiaEcho("It erases the settings you have: defence profiles, weapons, artefacts, sipping.")
+    ataxiaEcho("Type " .. HL .. "atinstall" .. V .. " twice within 5 seconds.")
     return
   elseif rest == "basher" or rest == "ab" then
     ataxiaEcho("Running " .. W .. "abinstall" .. V .. " -- initialising basher system...")
@@ -982,6 +989,15 @@ function leviSetup.setupInstall(rest)
     save()
     return
   elseif rest == "ndb" or rest == "an" then
+    -- The database makes itself on the first load, and ataxiaNDB_Install starts an empty one (v4.7.568:
+    -- this page, and `all`, erased a full database with no question).
+    local known = 0
+    for _ in pairs((ataxiaNDB and ataxiaNDB.players) or {}) do known = known + 1 end
+    if known > 0 then
+      ataxiaEcho("The name database is there already, with " .. W .. known .. V .. " players. Nothing to do.")
+      cecho("\n  " .. D .. "To erase it and start again, type " .. HL .. "aninstall" .. D .. " yourself.")
+      return
+    end
     ataxiaEcho("Running " .. W .. "aninstall" .. V .. " -- initialising Name Database...")
     if ataxiaNDB_Install then
       ataxiaNDB_Install()
@@ -1013,13 +1029,13 @@ function leviSetup.setupInstall(rest)
 
   cecho("\n\n  " .. HL .. "Step 2: " .. W .. "Basher (Hunting System)")
   cecho("\n  " .. V .. "  Command: " .. G .. "abinstall")
-  cecho("\n  " .. D .. "  Initialises the automated bashing tables (target lists, flee,")
-  cecho("\n  " .. D .. "  shield timers). Supports 30 classes out of the box.")
+  cecho("\n  " .. D .. "  Makes the tables of the basher (target lists, flee line, danger list).")
+  cecho("\n  " .. D .. "  It fills in what is missing. Your own values stay.")
 
   cecho("\n\n  " .. HL .. "Step 3: " .. W .. "Name Database (NDB)")
   cecho("\n  " .. V .. "  Command: " .. G .. "aninstall")
-  cecho("\n  " .. D .. "  Sets up player tracking via the Achaea API. Enables city-based")
-  cecho("\n  " .. D .. "  name highlighting, enemy tracking, and player notes.")
+  cecho("\n  " .. D .. "  Player records from the Achaea API: city colours, enemies, notes.")
+  cecho("\n  " .. D .. "  It is made on the first load. " .. W .. "aninstall erases it" .. D .. " and starts an empty one.")
 
   cecho("\n\n  " .. V .. "Or run them from here:")
   cecho("\n  " .. HL .. "ataxia setup install all" .. V .. "     -- Install basher + NDB (Ataxia still needs manual confirm)")
@@ -1066,27 +1082,29 @@ function leviSetup.guideAtaxia()
   cecho("\n  " .. HL .. "ESSENTIAL (do these first)" .. "\n")
 
   cecho("\n  " .. W .. "1. Command Separator")
-  cecho("\n  " .. D .. "   Joins multiple commands into one line. Achaea default is ;; but most use ;")
+  cecho("\n  " .. D .. "   Joins commands into one line. Keep the ; that atinstall set: this setting does not")
+  cecho("\n  " .. D .. "   tell the game, so a change also needs CONFIG COMMANDSEPARATOR <sep>.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig separator <sep>")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup separator <sep>")
 
-  cecho("\n\n  " .. W .. "2. Toggle System On/Off")
-  cecho("\n  " .. D .. "   Master toggle to pause all Ataxia processing.")
+  cecho("\n\n  " .. W .. "2. Pause Curing")
+  cecho("\n  " .. D .. "   Turns server-side curing off and on. The basher has its own pause: bash pause.")
   cecho("\n  " .. V .. "   Command:  " .. G .. "pp")
   cecho("\n  " .. D .. "   (pp again to re-enable)")
 
   cecho("\n\n  " .. W .. "3. Custom Prompt")
-  cecho("\n  " .. D .. "   Enable/disable the custom prompt overlay.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig customprompt <on|off>")
+  cecho("\n  " .. D .. "   Your own prompt text, or none.")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig customprompt show" .. V .. " / " .. G .. "none" .. V .. " / " .. G .. "<text>")
 
   cecho("\n\n  " .. HL .. "DEFENCES" .. "\n")
 
   cecho("\n  " .. W .. "4. Defence Profiles (defup/keep)")
   cecho("\n  " .. D .. "   Set which defences to automatically maintain.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "defup" .. V .. "          -- Raise all kept defences")
-  cecho("\n  " .. V .. "             " .. G .. "defadd <def>" .. V .. "   -- Add defence to keep list")
-  cecho("\n  " .. V .. "             " .. G .. "defremove <def>" .. V .. " -- Remove from keep list")
-  cecho("\n  " .. V .. "             " .. G .. "deflist" .. V .. "        -- Show current keep list")
+  cecho("\n  " .. V .. "   Commands: " .. G .. "aconfig profile create <name>" .. V .. " -- Make a profile")
+  cecho("\n  " .. V .. "             " .. G .. "defswitch <name>" .. V .. " -- Work on that profile")
+  cecho("\n  " .. V .. "             " .. G .. "defs valid" .. V .. "       -- Your defences, with [D]efup and [K]eepup to click")
+  cecho("\n  " .. V .. "             " .. G .. "defup <name>" .. V .. "     -- Raise every defence of the profile")
+  cecho("\n  " .. V .. "             " .. G .. "ashow defup" .. V .. "      -- Show the profile")
 
   cecho("\n\n  " .. W .. "5. Curing Priorities")
   cecho("\n  " .. D .. "   Reorder which afflictions get cured first.")
@@ -1095,27 +1113,25 @@ function leviSetup.guideAtaxia()
   cecho("\n\n  " .. HL .. "DISPLAY & QUALITY OF LIFE" .. "\n")
 
   cecho("\n  " .. W .. "6. Item Highlighting")
-  cecho("\n  " .. D .. "   Highlight specific items in room descriptions (like a fang).")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig highlight <item>")
-  cecho("\n  " .. V .. "   Example:  " .. D .. "aconfig highlight fang")
+  cecho("\n  " .. D .. "   Highlight guards, sigils, totems, runes, balances or limbs in the text.")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig highlight <guards|sigils|totems|runes|bals|limbs>")
 
   cecho("\n\n  " .. W .. "7. Sipping Thresholds")
   cecho("\n  " .. D .. "   Control when health/mana potions are sipped.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "hh <percent>" .. V .. "  -- Set health sip %")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "hh" .. V .. "  -- Sip health first, or mana first")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup sipping")
 
   cecho("\n\n  " .. W .. "8. Room Shortening")
   cecho("\n  " .. D .. "   Shorten long room descriptions for a cleaner display.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig roomshorten <on|off>")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig roomshorten <off|normal|notmanual>")
 
   cecho("\n\n  " .. W .. "9. GUI Toggle")
   cecho("\n  " .. D .. "   Enable/disable the Ataxia GUI (map, gauges, chat tabs).")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig gui <on|off>")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup gui <on|off>")
 
   cecho("\n\n  " .. W .. "10. Raid Mode")
-  cecho("\n  " .. D .. "    Toggles raid-specific behaviour (group curing, priority shifts).")
-  cecho("\n  " .. V .. "    Command:  " .. G .. "aconfig raid <on|off>")
+  cecho("\n  " .. D .. "    Calls for a raid: what we see of the enemy goes to the party.")
+  cecho("\n  " .. V .. "    Command:  " .. G .. "raid help" .. V .. " / " .. G .. "raid on" .. V .. " / " .. G .. "raid off")
 
   cecho("\n\n  " .. W .. "11. Auto-Gallop")
   cecho("\n  " .. D .. "    Automatically gallop when moving with a mount.")
@@ -1156,53 +1172,51 @@ function leviSetup.guideBasher()
 
   cecho("\n  " .. HL .. "GETTING STARTED" .. "\n")
 
-  cecho("\n  " .. W .. "1. Enable the Basher")
-  cecho("\n  " .. D .. "   Toggle bashing on/off.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "bash on" .. V .. " / " .. G .. "bash off")
-  cecho("\n  " .. D .. "   Or use: " .. G .. "bash auto" .. V .. " for full auto-pathing (areabash)")
+  cecho("\n  " .. W .. "1. The keys (full lessons: " .. G .. "ataxia tutorial hunt" .. W .. ")")
+  cecho("\n  " .. V .. "   " .. G .. "F3" .. V .. "  Manual hunt on/off: you walk, it fights")
+  cecho("\n  " .. V .. "   " .. G .. "F1" .. V .. "  Area hunt on/off: it walks and fights")
+  cecho("\n  " .. V .. "   " .. G .. "F2" .. V .. "  One attack")
+  cecho("\n  " .. V .. "   " .. G .. "F12" .. V .. " Start to record a path, " .. G .. "F11" .. V .. " save it")
+  cecho("\n  " .. V .. "   " .. G .. "bash pause" .. V .. "  Hold and go on")
 
   cecho("\n\n  " .. W .. "2. Add Targets for an Area")
-  cecho("\n  " .. D .. "   Tell the basher what to attack in the current area.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "bash room" .. V .. "          -- Add everything in this room")
-  cecho("\n  " .. V .. "             " .. G .. "bash add <mob>" .. V .. "     -- Add a specific mob")
-  cecho("\n  " .. V .. "             " .. G .. "bash remove <mob>" .. V .. "  -- Remove a mob")
-  cecho("\n  " .. V .. "             " .. G .. "bash list" .. V .. "          -- Show target list for this area")
+  cecho("\n  " .. D .. "   F3 does it while you walk: each denizen you meet joins the area's list.")
+  cecho("\n  " .. V .. "   Commands: " .. G .. "bash room" .. V .. "  -- The area's list: [E] moves a target up, [R] removes it")
+  cecho("\n  " .. V .. "             " .. G .. "bash add" .. V .. "   -- Denizens here that are not on the list: click to add")
 
   cecho("\n\n  " .. HL .. "SAFETY & FLEE" .. "\n")
 
   cecho("\n  " .. W .. "3. Flee Threshold")
-  cecho("\n  " .. D .. "   HP percentage to trigger automatic flee.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "bash threshold <hp>")
-  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher flee <hp>")
-  cecho("\n  " .. D .. "   Default: ~25% HP to flee, ~40% HP to shield")
+  cecho("\n  " .. D .. "   The health at which it leaves the room. It goes back in at 100%.")
+  cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher fleepct <percent>")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "bash threshold <hp>" .. V .. "  -- the same, as a health number")
+  cecho("\n  " .. V .. "   Shield:   " .. G .. "ataxia setup basher shieldpct <percent>" .. D .. " (40)")
 
   cecho("\n\n  " .. W .. "4. Danger Mobs")
-  cecho("\n  " .. D .. "   Mark mobs as dangerous -- basher flees if too many are present.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "bash danger <mob>" .. V .. "   -- Mark as dangerous")
-  cecho("\n  " .. V .. "             " .. G .. "bash undanger <mob>" .. V .. " -- Unmark")
-  cecho("\n  " .. V .. "             " .. G .. "bash dangercount <n>" .. V .. " -- Max dangerous mobs before flee")
+  cecho("\n  " .. D .. "   A room with too many denizens from this list is skipped.")
+  cecho("\n  " .. V .. "   Commands: " .. G .. "bash danger" .. V .. "      -- The area's targets: [A] marks one, [R] unmarks it")
+  cecho("\n  " .. V .. "             " .. G .. "bash dangerc" .. V .. "     -- Mark every target of this area")
+  cecho("\n  " .. V .. "             " .. G .. "bash count <n>" .. V .. "   -- Skip a room with more than n of them (5)")
 
   cecho("\n\n  " .. W .. "5. Ignore List")
-  cecho("\n  " .. D .. "   NPCs the basher should never attack.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "bash ignore <mob>" .. V .. "   -- Add to ignore list")
-  cecho("\n  " .. V .. "             " .. G .. "bash unignore <mob>" .. V .. " -- Remove from ignore list")
+  cecho("\n  " .. D .. "   A room with one of these denizens is skipped.")
+  cecho("\n  " .. V .. "   Commands: " .. G .. "bash ignore" .. V .. "   -- Denizens here: click to add")
+  cecho("\n  " .. V .. "             " .. G .. "bash unignore" .. V .. " -- The list: click to remove")
 
   cecho("\n\n  " .. HL .. "QUALITY OF LIFE" .. "\n")
 
   cecho("\n  " .. W .. "6. Gold Pack")
   cecho("\n  " .. D .. "   Container for automatic gold pickup.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "bash goldpack <packID>")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher goldpack <packID>")
-  cecho("\n  " .. D .. "   Find your pack ID with: " .. G .. "IH" .. D .. " (inventory highlights)")
+  cecho("\n  " .. D .. "   Your pack's ID is in " .. G .. "II PACK" .. D .. ". With none set it is the word pack.")
 
   cecho("\n\n  " .. W .. "7. Shield Swap")
   cecho("\n  " .. D .. "   Retarget to a different mob when current target shields.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig shieldswap <on|off>")
+  cecho("\n  " .. V .. "   Command:  " .. G .. "aconfig shieldswap" .. D .. " (toggles)")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher swap <on|off>")
 
   cecho("\n\n  " .. W .. "8. Shield Timer")
   cecho("\n  " .. D .. "   How long to wait before re-engaging a shielded mob.")
-  cecho("\n  " .. V .. "   Command:  " .. G .. "bash shieldtimer <seconds>")
   cecho("\n  " .. V .. "   Wizard:   " .. G .. "ataxia setup basher shieldtimer <seconds>")
 
   cecho("\n\n  " .. W .. "9. Rageraze (Battlerage)")
@@ -1269,13 +1283,13 @@ function leviSetup.guideNdb()
   cecho("\n  " .. W .. "5. Player Notes")
   cecho("\n  " .. D .. "   Attach notes to specific players for reference.")
   cecho("\n  " .. V .. "   Commands: " .. G .. "an noteadd <name> <text>")
-  cecho("\n  " .. V .. "             " .. G .. "an noteremove <name>")
+  cecho("\n  " .. V .. "             " .. G .. "an noteremove <name> <number>")
   cecho("\n  " .. V .. "             " .. G .. "an noteshow <name>")
 
   cecho("\n\n  " .. W .. "6. Whois / Honours Lookup")
   cecho("\n  " .. D .. "   Quickly check a player's info from the database.")
-  cecho("\n  " .. V .. "   Commands: " .. G .. "an <name>" .. V .. "      -- Show stored player data")
-  cecho("\n  " .. V .. "             " .. G .. "anw <name>" .. V .. "     -- Whois lookup")
+  cecho("\n  " .. V .. "   Commands: " .. G .. "whois <name>" .. V .. "   -- The player's record")
+  cecho("\n  " .. V .. "             " .. G .. "qwp" .. V .. "            -- Who is online, by city")
 
   cecho("\n\n  " .. W .. "7. Settings Display")
   cecho("\n  " .. D .. "   View all NDB settings at once.")
@@ -1318,7 +1332,7 @@ function leviSetup.showStatus()
   -- Weapons
   local weapons = ataxia.settings.weapons or {}
   cecho("\n\n  " .. HL .. "WEAPONS")
-  local wSlots = {"weapon1", "weapon2", "mstar1", "mstar2", "staff", "staff2",
+  local wSlots = {"weapon1", "weapon2", "mstar1", "mstar2", "staff", "staff2", "shield",
     "battleaxe", "longsword", "warhammer", "bastard", "lash", "fang"}
   for _, s in ipairs(wSlots) do
     if weapons[s] then row(s, weapons[s]) end

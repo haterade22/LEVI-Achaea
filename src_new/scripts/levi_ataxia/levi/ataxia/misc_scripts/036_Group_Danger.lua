@@ -179,7 +179,7 @@ end
 
 local function wayOut()
   if ataxia.afflictions and ataxia.afflictions.impaled then return "IMPALED - WRITHE" end
-  return "LEAVE: sd (wings)"
+  return ataxia_wings() and "LEAVE: sd (wings)" or "LEAVE THE ROOM"
 end
 
 local function warn(who, hp)

@@ -183,6 +183,11 @@ function S._cfg()
   if s.enabled == nil then s.enabled = true end
   s.threshold = tonumber(s.threshold) or 3
   if s.icewall == nil then s.icewall = true end -- indoors: wall the door + leap it
+  -- LEAP is Survival (18,999 lessons) or chitin greaves, FLY is wings or a ring. A player without one of them
+  -- (v4.7.568): `mnem swarm leap off`, and each jump is a tumble; `mnem swarm fly off`, and no escape waits at
+  -- critical health for a takeoff that the game refused.
+  if s.leap == nil then s.leap = true end
+  if s.fly == nil then s.fly = true end
   if s.kite == nil then s.kite = true end       -- outdoors swarm-followed: fly/land/hit
   if s.panic == nil then s.panic = true end     -- Roll Hide boon: tumble out at low HP
   -- 35%, not 40 (user, 2026-08-06: "we should set to do this around 35 percent health").
@@ -225,6 +230,20 @@ function S._cfg()
   s.bracersId = s.bracersId or "bracers417868"  -- Bracers of Frost (ICEWALL)
   s.meltId = s.meltId or "bracers151113"        -- Bracers of Flame (melt own wall)
   return s
+end
+
+-- THE BRACERS ARE THE PLAYER'S OWN (v4.7.568). `bracersId` and `meltId` above are the maintainer's, and
+-- every other player's pull sent "point bracers417868 <dir>", a refused command that took the place of the
+-- wall. No bracers, or no LEAP to cross the wall with: no wall, and the plain pull.
+function S._bracers(kind)
+  local s = S._cfg()
+  if not ataxia_bracers then return kind == "frost" and s.bracersId or s.meltId end
+  return ataxia_bracers(kind, kind == "frost" and s.bracersId or s.meltId)
+end
+
+function S._icewallOn()
+  local s = S._cfg()
+  return s.icewall ~= false and s.leap ~= false and S._bracers("frost") ~= nil
 end
 
 -- The room brief's "(indoors)" flag, via gmcp Room.Info.details.
@@ -1081,7 +1100,7 @@ function S._maybeHitRun(hp, opts)
   -- impedes non-boss denizens, so the step out sheds the followers (S._maklakWalls).
   local icy = cur and S.icyRooms and S.icyRooms[cur]
   local walled = cur and S.wallRaised and S.wallRaised[cur]
-  local crowdWall = (not outFirst) and S._crowded(n) and S._indoors() and S._cfg().icewall
+  local crowdWall = (not outFirst) and S._crowded(n) and S._indoors() and S._icewallOn()
     and not S._shedsPursuers() and not icy
   local maklakWall = (not outFirst) and S._maklakWallable()
   local mode = (walled or crowdWall or maklakWall) and "wall" or "pull"
@@ -1652,8 +1671,8 @@ function S.moveVerb(dirShort)
   if S._oneLegOut() then return "tumble" end
   if mounted then return "mountjump" end
   local class = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class
-  if class == "Bard" then return "backflip" end
-  return "leap"
+  if class == "Bard" then return "backflip" end -- the Bard's own jump: it needs no LEAP
+  return S._cfg().leap == false and "tumble" or "leap"
 end
 
 function S._tacticalGo(dirShort, why)
@@ -1753,7 +1772,7 @@ function S._escapeCmds()
     end
     local verb = ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap") or "leap" -- v4.7.345
     if ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(S.backShort, verb) end
-    return { "point " .. s.bracersId .. " " .. S.backLong, verb .. " " .. S.backShort }
+    return { "point " .. tostring(S._bracers("frost")) .. " " .. S.backLong, verb .. " " .. S.backShort }
   end
   -- ROLL HIDE: tumble instead of stepping (v4.7.223). A plain step-out is what lets the swarm
   -- follow us into the funnel room -- the whole reason the funnel branch and the fly-kite
@@ -2391,7 +2410,7 @@ end
 -- (the jump slips on ice, v4.7.370). Roll Hide and Terror of the Skies shed them without a wall.
 function S._maklakWallable()
   if not S._maklakWalls() or S._shedsPursuers() then return false end
-  if S._cfg().icewall == false then return false end
+  if not S._icewallOn() then return false end
   local cur = M.map and M.map.current
   return not (cur and S.icyRooms and S.icyRooms[cur])
 end
@@ -3123,7 +3142,7 @@ function S._bound()
   for _, k in ipairs(FLY_BLOCKERS) do if a[k] then return true, k end end
   return false
 end
-function S._canFly() return not mnemDeluge and not S.grounded and not S._bound() end
+function S._canFly() return S._cfg().fly ~= false and not mnemDeluge and not S.grounded and not S._bound() end
 
 -- THE GAME'S OWN WORD ON WHETHER WE ARE AIRBORNE (v4.7.321). Flying renames the gmcp room to
 -- "Flying above <room>"; the prompt trigger (318) has echoed "YOU ARE FLYING" off exactly this for
@@ -3976,17 +3995,18 @@ function S.onTick()
     if cur and S.wallRaised and S.wallRaised[cur] then
       S._meltTries = (S._meltRoom == cur) and ((S._meltTries or 0) + 1) or 1
       S._meltRoom = cur
-      if S._meltTries > 4 then
+      local flame = S._bracers("flame")
+      if S._meltTries > 4 or not flame then
         S.wallRaised[cur] = nil
         S._meltRoom, S._meltTries = nil, nil
-        S._decide("leave the wall", "<grey>wall didn't melt after 4 tries -- leaving it (walks will leap it).")
+        S._decide("leave the wall", "<grey>" .. (flame and "wall didn't melt after 4 tries" or "no Bracers of Flame to melt the wall")
+          .. " -- leaving it (walks will leap it).")
         return false
       end
       ataxiaTemp.swarmHold = true
       if S._holdT then pcall(killTimer, S._holdT) end
       S._holdT = tempTimer(4, function() S._holdT = nil; ataxiaTemp.swarmHold = nil end)
-      local s = S._cfg()
-      send("queue addclear free point " .. s.meltId .. " at icewall")
+      send("queue addclear free point " .. flame .. " at icewall")
       if M._scheduleTick then M._scheduleTick(2) end
       if S._meltTries == 1 then
         S._decide("melt the wall", "room done -- melting our wall so the sweep can walk that edge again.")
@@ -4055,7 +4075,7 @@ function S.onTick()
   -- crossed by a jump, and the jump is what slips; the plain pull's step-out tumbles instead.
   local icy = cur and S.icyRooms and S.icyRooms[cur]
   -- Terror of the Skies sheds them on a plain step (v4.7.447): the same reason, the same pull.
-  local mode = (S._indoors() and S._cfg().icewall and not S._shedsPursuers() and not icy) and "wall" or "pull"
+  local mode = (S._indoors() and S._icewallOn() and not S._shedsPursuers() and not icy) and "wall" or "pull"
   return S._beginPull(shortBack, longBack, shortFwd, n, mode)
 end
 
@@ -4808,7 +4828,8 @@ function S.status()
     .. (S.flying and " <cyan>FLYING<reset>" or "")
     .. " threshold=" .. tostring(thr)
     .. (s.deepAt and (" (deep: >=r" .. tostring(s.deepAt) .. " -> " .. tostring(s.deepThreshold) .. ")") or "")
-    .. " icewall=" .. tostring(s.icewall) .. " kite=" .. tostring(s.kite)
+    .. " icewall=" .. tostring(s.icewall) .. ((s.icewall and not S._icewallOn()) and (s.leap == false and "(needs leap)" or "(no Bracers of Frost)") or "")
+    .. (s.leap == false and " leap=off(tumble)" or "") .. (s.fly == false and " fly=off" or "") .. " kite=" .. tostring(s.kite)
     .. " panic=" .. tostring(s.panic) .. "@" .. tostring(s.panicAt) .. "%"
     .. ((tonumber(s.panicHp) or 0) > 0 and ("/" .. tostring(s.panicHp) .. "hp") or "")
     .. " escape=" .. tostring(s.escape) .. "@" .. tostring(s.escapeAt) .. "%->" .. tostring(s.recoverAt) .. "%"

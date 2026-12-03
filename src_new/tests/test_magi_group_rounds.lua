@@ -4,6 +4,7 @@
 -- 2026-12-02_105932_Aegoth.log): when a press sends, what the party hears, what the party tells us, the typed
 -- target, and a shield that an ally breaks. The REAL scripts, aliases, trigger patterns and bodies run here.
 -- Every global this file changes is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 local TL = dofile("src_new/tests/trigger_lib.lua")

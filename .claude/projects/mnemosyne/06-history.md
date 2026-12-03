@@ -160,11 +160,11 @@ ataxia_saveSettings(false)
 
 `M._quiet()` reads `M._cfg().quiet == true` — i.e. `ataxia.settings.reporting.quiet`, persisted in the same reporting settings block as `enabled`/`token`. When it's on, both recorders skip their `M.echo` but still `table.insert` + save, so history keeps accruing silently. The manual reports (`mnem boons` / `affixes` / `library`) are never affected by quiet.
 
-## Caveat: recording rides the `_inRun` hooks
+## Recording needs a tracked run, not a token (v4.7.568)
 
 (The wade log, [10-wade-log.md](10-wade-log.md), needs no tracker and also has class, stats, times, hits and deaths. Analyse wades there, not here.)
 
-Recording is honest about its coverage: it only happens at parser hooks that are gated on `M._inRun()` (`onEffectsHeader`, `onBoonClaim`, and — upstream of the offer recorders — `onBoonsOffered`), and the run counter is bumped from `startRun` (which requires a token) or the `onRipple` bootstrap (which requires `_auto()` and in-Mnemosyne context). In practice that means **history is captured only during tracked runs — auto-reporting on and a token set**. Play a Mnemosyne run with reporting off and nothing is recorded locally; this store is a mirror of the tracked pipeline, not an independent observer. The remote and local sides always move together.
+Offers, claims and affixes are written while `M.run.active` is set, and that is a run the game let us see start (or a ripple line inside the tower). Reporting can be off: only the POSTs need `_auto()` / `_inRun()`. Before v4.7.568 this store was a mirror of the tracker, so a player with no token had an empty history, and everything that asks "what do we hold" answered "nothing". With no run (`active` false) nothing is written, because it would land in the last run's bucket.
 
 ## One climb, one run number (v4.7.564)
 

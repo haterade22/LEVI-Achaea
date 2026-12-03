@@ -90,6 +90,10 @@ Conventions the suite relies on (each learned from a real bug):
   ideally under `pcall` so a failing assertion cannot skip the restore. Do not depend on a flag an
   earlier file left set -- one row-latch test passed only because an earlier test left
   `inMnemosyne` true.
+- **A test profile is a stranger, not the maintainer.** A file that needs Leviticus's own items (the Magi's
+  staff and shield, the bracers, the wings, the gold pack) sets `ataxia_isMaintainer = function() return true end`
+  at its top. `test_runner.lua` loads `misc_scripts/038_Own_Items.lua` again before each file, so it does
+  not leak. Why: `.claude/projects/tutorial/README.md`.
 - **Break-back every fix**: revert it alone and confirm a test fails. A test that still passes
   against the reverted code defends nothing (sorted-pair assertions and hand-copied logic both
   survived mutation runs here).

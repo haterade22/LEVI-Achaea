@@ -143,12 +143,29 @@ end
 -- Lifecycle
 -- ---------------------------------------------------------------------------
 
-function M.startRun()
-  if not M._hasToken() then return M.decho("startRun skipped (no token)") end
-  -- Optimistic, synchronous local reset (don't wait for the async response).
+-- THE LOCAL HALF OF A RUN (v4.7.568): the number, the depth and the boons we hold, on our own disk. It
+-- needs no token and sends nothing. Before this a player who reports to nobody (the shipped default)
+-- had no run at all, so the advisor, the conflict warnings and the combo counts judged every boon as
+-- if none was held. `run.active` says "a run is tracked"; `_inRun()` says "and it is reported".
+function M._startLocal()
   M.run.active = true
   M._resetRun()
   if M._historyNewRun then M._historyNewRun() end -- bump the local run counter for history
+end
+
+function M._endLocal()
+  M.run.active = false
+  M._resetRun()
+  if M._climbEnd then M._climbEnd() end
+end
+
+function M.startRun()
+  if not M._hasToken() then
+    M._startLocal() -- `mnem start` without a token: our own record only
+    return M.decho("run started on our own disk (no token: nothing is sent)")
+  end
+  -- Optimistic, synchronous local reset (don't wait for the async response).
+  M._startLocal()
   M._postRunStart()
 end
 
@@ -170,6 +187,19 @@ function M._postRunStart()
     M.run.active = false
     M.echo("<indian_red>Run start failed<reset> (" .. tostring(err) .. "); reporting paused until the next run.")
   end)
+end
+
+-- The server has no run, but we are in one: `mnem on` in the middle of a climb, or a climb that the server
+-- dropped while it was paused. Start it there and tell it the depth. setRipple says nothing about a depth that
+-- we know already, so without this the tracker heard of the climb at the NEXT ripple (v4.7.568).
+function M._reportLocalRun()
+  local deep = tonumber(M.run.ripple) or 0
+  M._postRunStart()
+  if deep > 0 then
+    M.run.ripple = 0
+    M.setRipple(deep)
+    M.run.ripple = deep -- our own reading of the game; the answer to the POST sets the same number
+  end
 end
 
 -- Resume detection: ask the server whether a run is already in progress and
@@ -210,16 +240,17 @@ function M.reportRunPause()
 end
 
 function M.endRun()
-  if not M._hasToken() then return M.decho("endRun skipped (no token)") end
+  if not M._hasToken() then
+    M._endLocal() -- `mnem end` without a token: the way out of a run that we did not see end
+    return M.decho("run ended on our own disk (no token: nothing is sent)")
+  end
   -- Flush any final-wave monsters before closing the run.
   M._flushMonsters()
   M._enqueue("/run_end", {}, function()
     M.echo("<green>Run ended.")
   end)
   -- Reset locally right away; the run is over regardless of the response.
-  M.run.active = false
-  M._resetRun()
-  if M._climbEnd then M._climbEnd() end
+  M._endLocal()
 end
 
 -- ---------------------------------------------------------------------------

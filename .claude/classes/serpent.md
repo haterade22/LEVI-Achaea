@@ -45,7 +45,7 @@ text dates a change, not a line number. Nothing from the 2026-11-08 review has r
 shared_aliases:
   # Since v4.7.563 zz and vv also carry a hypnosis chain (section "The chain that rides"); `srhypno off` stops it
   zz:  "serp_setmode_lock(); serp_ekanelia_offense()       # 152_First_Attack_(All_Classes).lua:49-51"
-  xx:  "serp_setmode_hypnolock() only; it sends no attack  # 155_Second_Attack_(All_Classes).lua:44-46"
+  xx:  "serp_setmode_hypnolock()  # 155_Second_Attack_(All_Classes).lua; the mode function ends with the round itself, so xx attacks too (read in the code, v4.7.568)"
   vv:  "serp_setmode_darkshade(); serp_ekanelia_offense()  # 153_Fourth_Attack_(All_Classes).lua:19-21"
   sr:  "serp_setmode_group(); serp_ekanelia_offense(true)  # 154_Group_(All_Classes).lua:33-36; true = a group press (see Group presses below)"
   srr: "serp_setmode_scytherus(); serp_ekanelia_offense()  # 157_Scytherus_(All_Classes).lua:14-16"

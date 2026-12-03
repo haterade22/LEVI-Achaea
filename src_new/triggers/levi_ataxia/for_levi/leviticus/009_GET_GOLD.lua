@@ -37,4 +37,4 @@ patterns:
   type: 1
 ]]--
 
-send("get gold;put gold in tophat")
+send(ataxia_goldGrab())

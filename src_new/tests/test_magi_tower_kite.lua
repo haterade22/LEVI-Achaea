@@ -8,6 +8,7 @@
 -- (the one-entry move), mnemosyne/009 (the swarm) and 018 (the kite), and the cast lines go through
 -- the REAL trigger patterns (magi_offense_tracking/022 and 023). One shared Lua state: every global
 -- is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 
@@ -546,6 +547,16 @@ describe("the fly refused, and the stops while flying", function()
     expect(ataxiaTemp.magiKite.phase).toBe("out")
     expect(echoed("no fly: Deluge")).toBe(true)
     mnemDeluge = nil
+  end)
+  it("a player who cannot fly: the step out, and the echo names the switch", function()
+    world(3, 30); outdoors()
+    local c = S._cfg()
+    c.fly = false
+    S.onVitals()
+    deliver(STORM_FILE, STORM_LINE)
+    c.fly = nil
+    expect(ataxiaTemp.magiKite.phase).toBe("out")
+    expect(echoed("no fly: `mnem swarm fly` is off")).toBe(true)
   end)
   it("a swarm reset while up lands us", function()
     world(3, 30); outdoors(); S.onVitals()

@@ -3128,17 +3128,16 @@ end
 -- these two things / Wielded: Left hand: staff569815 a primordial staff / Right hand: shield45368 a
 -- Shield of Absorption / For every attack too!" Returns `wield left <staff><sp>wield right <shield><sp>`,
 -- which magiBashing puts in front of EVERY round it returns, inside the same queued line as the spell
--- (never a separate send: the next `queue addclearfull` would delete it). The ids are magi.staff and
--- magi.shield (defaults staff569815 / shield45368, the PvP ones). The text is magi.wieldPrefix
+-- (never a separate send: the next `queue addclearfull` would delete it). The items are the player's
+-- own, from ataxia_magiHands (misc_scripts/038), the same ones as in PvP. The text is magi.wieldPrefix
 -- (levi_scripts/mage/004_Magi_Offense); the fallback below covers a load order where it is not defined
 -- yet, and `magi` being nil (this file loads for every class). INFERRED SYNTAX: `WIELD LEFT|RIGHT
 -- <item>`; no help file is captured, only `wield left lyre` in our own code and memory.
 function ataxiaBasher_magiWield(sp)
   sp = sp or (ataxia and ataxia.settings and ataxia.settings.separator) or ";"
   if type(magi) == "table" and type(magi.wieldPrefix) == "function" then return magi.wieldPrefix(sp) end
-  local staff = (type(magi) == "table" and magi.staff) or "staff569815"
-  local shield = (type(magi) == "table" and magi.shield) or "shield45368"
-  return "wield left " .. staff .. sp .. "wield right " .. shield .. sp
+  local staff, shield = ataxia_magiHands()
+  return (staff and ("wield left " .. staff .. sp) or "") .. (shield and ("wield right " .. shield .. sp) or "")
 end
 
 -- THE MAGI KITE'S HIT (v4.7.530, mnemosyne/018). While the kite is in its cast phase in the fight

@@ -37,6 +37,6 @@ if ataxiaBasher.enabled and not ataxiaBasher.manual and not autoHarvesting then
 end
 
 
-if ataxiaTemp.goldInRoom then command = command.."get gold"..ataxia.settings.separator.."put gold in tophat"..ataxia.settings.separator end
+if ataxiaTemp.goldInRoom then command = command..ataxia_goldGrab()..ataxia.settings.separator end
 if not jumping then command = command..(gliding == true and "glide " or "").."d" end
 send(command)

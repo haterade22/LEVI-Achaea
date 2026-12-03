@@ -15,8 +15,8 @@ packageName: ''
 
 magi = magi or {}
 
-magi.staff = magi.staff or "staff569815"
-magi.shield = magi.shield or "shield45368"
+-- magi.staff and magi.shield stay nil here. They are an override: what we wield is the player's own
+-- setting, asked for in ataxia_magiHands (misc_scripts/038).
 
 magi.keep_firestorm = (magi.keep_firestorm == nil) and true or magi.keep_firestorm
 magi.immolation_windup = magi.immolation_windup or false

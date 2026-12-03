@@ -1606,9 +1606,15 @@ end
 function M.onWallBlocked()
   if not (M.explore.on and M.explore.moving and M.explore.fromDir) then return end
   if M.swarm and M.swarm.moveLocked and M.swarm.moveLocked() then return end -- v4.7.243
+  -- MOUNTJUMP while mounted (v4.7.345): the leap is refused from the saddle, and a refused
+  -- wall-crossing here spends an ice-slip and then condemns a REAL exit. basher/013 owns which.
+  local verb = (ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap"
+  -- `mnem swarm leap off` (v4.7.568): this player crosses no wall, so 15 refused leaps change nothing. Take another way.
+  local noLeap = verb == "leap" and M.swarm and M.swarm._cfg and M.swarm._cfg().leap == false
   M.explore.iceSlips = (M.explore.iceSlips or 0) + 1
-  if M.explore.iceSlips > MAX_ICE_SLIPS then
-    M._exploreEcho("<indian_red>wall would not yield<reset> after " .. MAX_ICE_SLIPS .. " leaps -- giving up on this exit.")
+  if noLeap or M.explore.iceSlips > MAX_ICE_SLIPS then
+    M._exploreEcho("<indian_red>wall would not yield<reset> " .. (noLeap and "(`mnem swarm leap` is off)" or ("after " .. MAX_ICE_SLIPS .. " leaps"))
+      .. " -- giving up on this exit.")
     if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
     local nd = MAP.normDir and MAP.normDir(M.explore.fromDir)
     if nd and M.explore.fromRoom and not M.explore.tacticalMove then -- never condemn a walked tactical edge
@@ -1624,9 +1630,6 @@ function M.onWallBlocked()
   end
   local nd = (MAP.normDir and MAP.normDir(M.explore.fromDir)) or M.explore.fromDir
   local short = (MAP.shortDir and MAP.shortDir(nd)) or M.explore.fromDir
-  -- MOUNTJUMP while mounted (v4.7.345): the leap is refused from the saddle, and a refused
-  -- wall-crossing here spends an ice-slip and then condemns a REAL exit. basher/013 owns which.
-  local verb = (ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap"
   M._queueMove({ "stand", verb .. " " .. short }) -- one entry (v4.7.515)
   if ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(short, verb) end
   M._exploreEcho("<grey>a wall blocks the way -- <cyan>" ..

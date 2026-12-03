@@ -51,8 +51,9 @@ if gmcp.Char.Status.class == "Apostate" then
 end
 
 if gmcp.Char.Status.class == "Serpent" then
+  -- serp_setmode_hypnolock ends with the round itself (serp_ekanelia_offense), so the route comes first.
+  if ataxia_pvpRoute then ataxia_pvpRoute("serp_ekanelia_offense", "mode hypnolock") end
   serp_setmode_hypnolock()
-  if ataxia_pvpRefuse then ataxia_pvpRefuse("xx on a Serpent only sets the hypnolock mode; it sends no round") end
 end
 
 if gmcp.Char.Status.class == "Magi" then

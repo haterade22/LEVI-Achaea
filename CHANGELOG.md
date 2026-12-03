@@ -2,6 +2,65 @@
 
 ---
 
+## 2026-12-03 - v4.7.568: A tutorial in the game (`atut`), and the package works for a player who is not Leviticus
+
+**Why.** The maintainer: "There are quite a few people who also use this system from out github. [...] We should incorporate a walk through tutorial of all of the main
+features and key aliases during PvE, PvP and Utility." And: "players can opt into the tutorial when they install or on a timer every 20 to 30 days, because we do update quite often."
+
+**Type `atut`.** 51 short lessons in 6 chapters, taught with one class, the Magi:
+
+| Chapter | What it teaches |
+|---|---|
+| `atut setup` | The two install commands, weapons and gold, defence profiles, curing, the keys of every day |
+| `atut hunt` | The basher: the first hunt by hand (F3), the target list, a whole area (F1), when it shields and leaves, other players, the Magi's round, "it does nothing: what now" |
+| `atut wade` | The Mnemosyne: before the first run, the way in, the boon screen, the explorer, crowds, staying alive, affixes, breaks and the end |
+| `atut duel` | Single combat: what a Magi builds, the fire route (`xx`), the water route (`ww`), `zz` and `cc`, when the kill is ready, staying alive, the log of the fight |
+| `atut group` | Group combat: before you go, the kill list, your round (`sr`), stormhammer, when they choose you, one fight from start to end, the same with another class |
+| `atut tools` | Names and colours, windows, supplies, gear, travel, updates, when something is wrong |
+
+- **It sends nothing.** A click on a command writes it on your command line, and you press Enter. A lesson shows what is done and what is still to do in your own profile.
+- **It asks, it does not push.** Three rows after the install, and then every 25 days, only while a lesson is unread or its commands changed. Never on a hunt, in the tower or in a
+  fight. `atut remind <20-30>` sets the days, `atut never` ends it. A lesson whose commands changed in an update has a `!` in the menu.
+- **The same lessons are a page:** [docs/tutorial.md](docs/tutorial.md), made from the lessons by `tools/tutorial_pages.py`. CI now fails when a lesson, or the setup wizard, names a command or a key that does not exist.
+
+**What the tutorial found.** Each command was followed through the code as a new player would use it: no tracker token, no artefacts, no city, no target list, no mapper. These were wrong for
+everybody but the maintainer, and are corrected. For Leviticus the items and words stay as they were.
+
+*The Mnemosyne with reporting off (the default).*
+- **A run was not tracked at all.** The depth stayed 0, so hit and run "from wade 30" never started and the crowd limit never changed with the depth. No boon was ever "held", so the combo lines of
+  v4.7.564, the conflict warnings and the advisor counted from nothing, and the advisor's block at the boon screen never came. Now the run, its depth, the offers, your claims and the affixes are kept on
+  your own disk, and nothing is sent. `mnem boons`, `mnem advise`, `mnem library`, `mnem start` and `mnem end` work without a token. `mnem on` in the middle of a climb reports it from your depth on.
+- **The icewall used the maintainer's bracers.** Each indoor pull sent `point bracers417868 <dir>`, a refused command. Now your own Bracers of Frost are read from your artefact list, and without them the pull goes without a wall.
+- **`mnem swarm leap off`** for a player with neither LEAP nor chitin greaves (it tumbles; a Bard still backflips; a wall in the way means another exit, not 15 refused leaps), and **`mnem swarm fly off`** for one
+  without wings (no escape waits at critical health for a takeoff that the game refuses).
+- **For everybody: the boon Tantrum.** A second WADE STATUS in one ripple banked another free battlerage, which the game had not given.
+
+*The hunt.*
+- **F1 in a new area did nothing and said nothing.** It now says that the area has no target list, or that your map has no rooms for it, and what to press.
+- **`bash threshold <hp>` and `ataxia setup basher flee <hp>` did nothing after the first load.** They set a number, and the basher reads a percentage. They now set both.
+- **An attack by a player on a hunt walked everybody to Mhaldor.** It is your own city now. With no city the basher goes off and says so. The rule "a citizen in the room is no reason to leave" uses your city too.
+- **For everybody: a citizen in the room undid the skip** for a stranger or for an ignored denizen in the same room. Now a citizen changes nothing.
+- **Without the mapper package F3 stopped with a Lua error.** It works now. F1 and the walks still need the mapper.
+- **Gold went into the maintainer's pack or hat.** It goes into yours (`ataxia setup basher goldpack <id>`; with none set, `pack`), in a round and outside of one.
+- The glass lilies are tried once an hour after three misses, not every five minutes for ever (Leviticus, who has them, keeps the five minutes). The walk out of Annwyn is the maintainer's only.
+- The maintainer's scythe, flails, palette, kitbag and monolith commands no longer go out for anybody else. A Depthswalker's scythe is `dwscythe <id>` or the weapon slot, and a Dual Blunt Runewarden's weapons are the slots `mstar1`, `mstar2`, `flail1` and `flail2`.
+
+*Magi.* The staff and the shield come from your own settings: `ataxia setup weapons set staff <id>` and `... set shield <id>` (`none` leaves that hand alone). With none set, the words `staff` and `shield`. Before, each spell carried two wields of the maintainer's items. The start of a hunt wields the same two.
+
+*Login and setup.*
+- Without the mapper package the login function stopped in the middle. It now says what is missing and goes on.
+- Each login called the maintainer's standing target to your party. For you the target is only set, and nothing is called.
+- **`atinstall` asks each time.** The first "yes" stayed for the whole session, and a second `atinstall` erased your settings with no question. `ataxia setup install ndb` and `... all` no longer erase a full name database.
+- **`ataxia setup guide` named about twenty commands that no alias takes** (`bash on`, `bash danger <mob>`, `defadd`, `an <name>`). Corrected, and checked by CI from now on. New: `ataxia setup save`, `ataxia setup tutorial`.
+- `sd` uses your own wings (`mconfig duanathar on` or `mconfig duanatharan on`). The group danger box says LEAVE THE ROOM when it knows of no wings.
+
+*Serpent.* The decision log said that `xx` "sends no round". It does: the mode ends with one. The press is now logged with its route.
+
+**How.** The engine is `misc_scripts/037_Tutorial.lua`, the lessons are 039 to 044, and "whose item is this?" is `misc_scripts/038_Own_Items.lua`. How to write a lesson, and the rule for items:
+`.claude/projects/tutorial/README.md`, with the item ids that are still in the PvP code of other classes (Dual Blunt and two-handed Infernal, two old Shikudo scripts). New tests: `test_tutorial.lua`,
+`test_other_players.lua`, `tools/test_tutorial_pages.py`, and new blocks in `test_combo_progress.lua`, `test_swarm_tactics.lua`, `test_mnemosyne.lua`, `test_magi_tower_kite.lua` and `test_affix_registry.lua`.
+The fixes were reverted one by one, and a test failed each time. Two fresh readers checked the lessons against the code, and what they found is corrected. Nothing of this has run in the live game yet, and no second character has tried it.
+
 ## 2026-12-03 - v4.7.567: The Magi summons the ashbeast in a wade with Aspect of Kkractle
 
 **Why.** The maintainer, after "Elemental surge refused: no ashbeast here": "We need to elemental summon ashbeast [...] For wades with the boon". The

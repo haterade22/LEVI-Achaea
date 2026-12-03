@@ -3,6 +3,7 @@
 -- (trigger magi_offense_tracking/028, basher/002 ataxiaBasher_magiBashing; user 2026-11-28).
 -- Real line: kb/raw/live/elemental_surge_refused_2026-11-28.txt. One shared Lua state: every
 -- global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 require("mock_mudlet")
 

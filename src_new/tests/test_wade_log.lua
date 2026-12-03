@@ -304,7 +304,7 @@ describe("wade log: a wade from the first line to the last", function()
   it("needs no telemetry and sends only STAT", function()
     local M = world()
     feed(status(5)); feed("GO!"); feed(status(5)); wait(3)
-    expect(M.run.active and true or false).toBe(false)
+    expect(M._inRun() and true or false).toBe(false) -- nothing is reported (our own record of the run goes on, v4.7.568)
     expect(table.concat(sent, "|")).toBe("stat")
     local function nextRipple(n) feed(screen("A boon", "B boon")); wait(4); feed(status(n)); feed("GO!"); feed(status(n)); wait(3) end
     nextRipple(6); nextRipple(14)

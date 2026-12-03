@@ -37,4 +37,5 @@ patterns:
   type: 3
 ]]--
 
-send("wield left staff569815;wield right shield")
+local staff, shield = ataxia_magiHands()
+if staff then send("wield left " .. staff .. (shield and (";wield right " .. shield) or "")) end

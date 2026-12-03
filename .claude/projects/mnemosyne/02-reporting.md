@@ -379,7 +379,7 @@ wins** over the freshly-initialised one. `active`, `ripple`, `publicId`, `lastOf
 
 **This was never only a telemetry problem, which is what made it worth fixing.** The only thing
 that clears run state is `_resetRun`, reached through `startRun`/`endRun` — both *below* the
-`_auto()` gate. So with reporting off (the shipped default) nothing ever cleared it, while several
+`_auto()` gate (until v4.7.568). So with reporting off (the shipped default) nothing ever cleared it, while several
 consumers that are **not** gated on reporting read it:
 
 | Reader | Field | Effect of a stale value |

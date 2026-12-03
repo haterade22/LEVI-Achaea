@@ -15,6 +15,7 @@
 --   * the compact echoes (`You: <Spell> -> X`, `<Plane>: <Stage> -> X`) and the prompt's stage word.
 -- The dehydrate double burn is in test_magi_tracking.lua, the assess error in test_monk_kai_kata.lua.
 -- One shared Lua state: every global, and table.contains, is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local before = {}
 for k, v in pairs(_G) do before[k] = v end

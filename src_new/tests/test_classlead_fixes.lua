@@ -1039,7 +1039,7 @@ describe("depthswalker-curare-refused-with-depression-madness", function()
     for _, scythe in ipairs({ "Agith'maal's ire", "Adchachel's lament", "an ancient shadowed scythe" }) do
       mock.reset()
       expect(row("dw/003_Wipe_Scythe.lua", "The depression instillation cannot take hold of " .. scythe .. " while the venom curare remains upon the blade.")).toBeTrue()
-      expect(mock.was_sent("wipe " .. depthswalker.config.scytheId)).toBeTrue()
+      expect(mock.was_sent("wipe scythe")).toBeTrue()
     end
   end)
 end)

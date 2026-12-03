@@ -195,11 +195,11 @@ Read the **`kb/afflictions/`** (cure channels, catalog with our SSC priorities, 
 
 | System | Namespace | Dispatch | Key File(s) |
 |--------|-----------|----------|-------------|
-| **Serpent** | `serp_*` globals | `ek` → `serp_ekanelia_offense()` | `serpent/002_Serpent_Offense.lua` |
+| **Serpent** | `serp_*` globals | `zz`/`xx`/`vv`/`sr`/`srd` set a mode and attack; `ek` → `serp_ekanelia_offense()` | `serpent/002_Serpent_Offense.lua` |
 | **Shaman** | `shamanOffense` | `zz`/`sr` → `shamanOffense.dispatch()` | `shaman/028_Shaman_Offense.lua` |
 | **DWC Infernal** | `infernalDWC` | `zz` → `infernalDWCVivisect()` | `dwc/001_Infernal_DWC_Vivisect.lua` |
 | **Blademaster** | `blademaster` | `bmd`/`bmdq`/`bmbs` → `blademaster.run()` | `blademaster/005_CC_BM_Ice.lua` |
-| **Apostate** | `apostate` | `ll`/`corr` → `apostate.dispatch()` | `apostate/015_CC_Apostate.lua` |
+| **Apostate** | `apostate` | `zz`/`xx`/`vv`/`sr` → `apostate.dispatch()` (`ll` and `corr` are no aliases: checked 2026-12-03 against the active ones) | `apostate/015_CC_Apostate.lua` |
 | **Psion** | `psion` | `zz` → `psion.dispatch()` | `psion/001_Levi_Psion_Logic.lua` |
 | **Shikudo Dispatch** | `shikudo` | `sk`, and `zz`/`xx`/`vv` with no Tekura stance → `shikudo.dispatch()` | `shikudo/006_CC_Shikudo_Dispatch.lua` (008 and 009 GodMode are switched off) |
 | **Shikudo Lock** | `shikudoLock` | `sr` → `shikudoLock.dispatch()` (`shikudolock()` only wraps it) | `shikudo/007_CC_Shikudo_Lock.lua` |
@@ -1681,3 +1681,17 @@ reader of the name in scripts, triggers and aliases before the change, and use `
 Three commands of this job (two from subagents) gave `python -` an empty or a nested heredoc. Python then waited or looped without end, the tool call returned at its time limit, and
 the process kept one processor core for 2 to 3 hours and kept three worktrees locked. The maintainer had to report it. **Rule:** `CLAUDE.md`, Rule C: write Python to a file and run it with
 `</dev/null` and `timeout`, look for what still runs after a time limit, and end a job with a look at your own processes, temp folders and worktrees.
+
+### The default install is a different program from ours (v4.7.568)
+
+The tutorial had to be true for a player who is not Leviticus, so each command it teaches was followed through the code with that
+player's state: no tracker token, no artefacts, no city, an empty target list, no mapper. That reading found about twenty faults, and
+no test or fight of ours could show one. With no token a run was never tracked, so the depth was 0 for the whole climb, hit and run
+never started and the boon advisor judged each boon as if none was held. Each indoor pull sent `point bracers417868 <dir>`, a refused command.
+F1 in a new area did nothing and gave no reason. `bash threshold` set a number that nobody read. `ataxia setup guide` named
+commands that did not exist. The flee from a player walked everybody to Mhaldor. Then two fresh readers checked the finished lessons against the
+code and found about thirty wrong statements under a green gate. **Rules:** (1) a player's item, city or name is a
+question in `misc_scripts/038_Own_Items.lua`, never a constant. (2) Read a new gate with the shipped defaults: reporting off, no
+list, no artefact. (3) A text that tells a player what to type is checked by a machine (`tools/tutorial_pages.py --check`). That proves that the
+command exists, not that it does what the sentence says: a reader who did not write it checks each sentence. (4) A test profile is a
+stranger, and a file that needs the maintainer's items says so.

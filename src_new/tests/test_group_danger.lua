@@ -10,6 +10,7 @@ local TL = dofile("src_new/tests/trigger_lib.lua")
 
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
+ataxia_isMaintainer = function() return true end -- the maintainer's wings (misc_scripts/038); the runner puts it back
 local tableSave, tableLoad, ioExists, tableContains = table.save, table.load, io.exists, table.contains
 
 local LEVI = "src_new/scripts/levi_ataxia/levi/"

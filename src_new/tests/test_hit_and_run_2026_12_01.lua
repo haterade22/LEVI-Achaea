@@ -16,6 +16,7 @@
 -- lines through the REAL trigger 351, the sip line through the REAL trigger balances/002 ("The elixir
 -- heals and soothes you.", ours: kb/raw/logs/ours/2026-11-03_081009_Froedine.log:3517). One shared
 -- Lua state: every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 

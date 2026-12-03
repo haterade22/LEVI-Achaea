@@ -54,10 +54,9 @@ dwbRunie = dwbRunie or {}
 -------------------------------------------------------------------------------
 
 dwbRunie.config = dwbRunie.config or {
-  weapons = {
-    morningstar = { left = "morningstar511732", right = "morningstar511735" },
-    flail       = { left = "flail343168",       right = "flail408566"      },
-  },
+  -- { morningstar = { left = <item>, right = <item> }, flail = ... } overrides the two weapons. With none here they
+  -- are the player's own (ataxia_bluntWeapons, misc_scripts/038; `ataxia setup weapons set mstar1 <id>`).
+  weapons = {},
   empower = {
     morningstar = "isaz wunjo sowulu",
     flail       = "isaz wunjo sowulu",
@@ -326,9 +325,11 @@ end
 -------------------------------------------------------------------------------
 
 function dwbRunie.wield(weaponType)
+  if weaponType ~= "morningstar" and weaponType ~= "flail" then return "" end
   local w = dwbRunie.config.weapons[weaponType]
-  if not w then return "" end
-  return "wield left " .. w.left .. ";wield right " .. w.right
+  local left, right = ataxia_bluntWeapons(weaponType)
+  if w then left, right = w.left, w.right end
+  return "wield left " .. left .. ";wield right " .. right
 end
 
 function dwbRunie.empower(weaponType)

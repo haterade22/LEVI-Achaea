@@ -17,7 +17,8 @@ All config stored in the global `ataxiaBasher` table. Persisted to `getMudletHom
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
-| `fleeThresholdPct` | number | 25 | HP % to trigger flee |
+| `fleeThresholdPct` | number | 25 | HP % to trigger flee. **The only one the code reads** |
+| `fleeThreshold` | number | nil | The same line as a health number (`bash threshold <hp>`, `ataxia setup basher flee <hp>`). `ataxiaBasher_setFleeHp` sets both; until v4.7.568 the number alone was set, and the basher never read it again |
 | `shieldThresholdPct` | number | 40 | HP % to auto-shield |
 | `fleeRecoveryPct` | number | 70 | Legacy (now hardcoded 100% for return) |
 | `fleeTimeout` | number | 20 | Circuit breaker timeout (seconds) |
@@ -92,7 +93,7 @@ Paths stored in `ataxiaBasherPaths[areaName] = {room1, room2, ...}`. Persisted t
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
-| `goldPack` | string | "pack436363" | Container for gold auto-pickup |
+| `goldPack` | string | nil | Container for gold auto-pickup: `ataxia setup basher goldpack <id>`. Read it through `ataxia_goldPack()` (misc_scripts/038): with none set it is `pack`, and Leviticus's own pack for Leviticus (v4.7.568) |
 | `cullingBlade` | bool | false | Enable reap finisher |
 | `jabBash` | bool | false | Dragon: jab instead of gut |
 | `wotBash` | bool | false | Dragon: whip instead |
@@ -196,10 +197,11 @@ gate. Narrow it by editing the table if a charge ever feels wasted.
 
 | Command | Purpose |
 |---------|---------|
-| `bash` | Toggle manual basher |
-| `abr` | Toggle auto-bash rotation |
+| **F3** (key) | Manual hunt on/off (`ataxiaBasher_manual`): you walk, it fights, and each denizen you meet joins the area's list. `bash` alone is no alias |
+| **F1** (key) | Area hunt on/off (`ataxiaBasher_areabash`). With no target list, or no mapped rooms for the area, it says so and stays off (v4.7.568) |
+| **F2**, **F11**, **F12** (keys) | One attack; save the recorded path; start to record a path |
 | `bash pause` | Pause/unpause |
-| `bash threshold <hp>` | Set flee HP threshold |
+| `bash threshold <hp>` | Set the flee line as a health number |
 | `bash add` | Show room denizens not in the target list; click to add |
 | `bash ignore` / `bash unignore` | Manage `mobIgnore` (mobs that cause room skip) |
 | `bash mine` | List own denizens (pets/allies); click to remove |
@@ -216,8 +218,8 @@ gate. Narrow it by editing the table if a charge ever feels wasted.
 | `ataxia setup basher` | Setup wizard |
 | `ataxia setup basher autolearn <on\|off>` | Toggle auto-learning denizens |
 | `ataxiadmg [filter]` | Mob damage database query |
-| `resetbashstats` | Reset session kill stats |
-| `showbashstats` | Display session stats |
+| `rsbs` | Reset session kill stats |
+| `shbs` | Display session stats |
 
 
 ## Class-resource budgets (v4.7.264-271)

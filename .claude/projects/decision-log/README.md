@@ -149,7 +149,7 @@ Every PvP key press and every `combatQueue()` round is one `pvp` record. No clas
   before each dispatcher call and `ataxia_pvpEnd(key)` at the bottom (all three in `ataxia/003_Queueing_Related.lua`, nil-safe, in `pcall`).
   The pick is the dispatcher; `ataxia_pvpEnd` restates it with what the send wrapper filled in: `pressed zz, class Magi, mode salve -> sent <round>`,
   `-> dropped by <filter>`, or `-> nothing was sent and no reason was given` (plus the silent hold the importer counts). A press no branch routed
-  is a hold `zz has no route for class X (knight Y)`; an alias refusal (`sr` on a Monk with no form, `xx` on a Serpent) is a hold with its reason.
+  is a hold `zz has no route for class X (knight Y)`; an alias refusal (`sr` on a Monk with no form) is a hold with its reason.
   A pick or hold a dispatcher made itself (Stage 4b) is left alone by `ataxia_pvpEnd`.
 - `combatQueue()` opens a `pvp` frame (`press=other`: a prompt, a timer, a rend key) only when NO frame is open. Its four choices (Deliverance, the
   cheese shield, parry, the chase step; also the Jester bomb and the Psion tree) are the pick when the frame has none, else a `TAKEN:` skip; a

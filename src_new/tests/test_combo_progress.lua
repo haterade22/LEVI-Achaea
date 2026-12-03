@@ -480,5 +480,202 @@ describe("a paused climb keeps its run number over a restart", function()
   end)
 end)
 
+-- ─── reporting off: the shipped default (v4.7.568) ──────────────────────────
+-- A player with no token had no run at all: no boon was ever held, the depth stayed 0 and the advisor's
+-- block was never printed. The run is now tracked on their own disk, and nothing is sent.
+
+describe("with reporting off the climb is tracked on our own disk, and nothing is sent", function()
+  local function off(settings)
+    reset({})
+    ataxia.settings.reporting = settings or { enabled = false }
+    M.run.active = false
+    M.history.climb = nil
+  end
+
+  -- The real offer screen (RAW rows 17 to 32) through the real capture.
+  local function offerScreen()
+    local rows = rawRows()
+    M.onBoonsOffered()
+    for i = 17, 32 do
+      line = rows[i]
+      for _, t in pairs(mock.active_triggers) do
+        if t.regex and t.pattern == "^.*$" and type(t.callback) == "function" then t.callback() end
+      end
+    end
+    line = nil
+    mock.active_triggers = {}
+  end
+
+  local function climb()
+    M.onRunStart()
+    M.onRipple("36")
+    offerScreen()
+    M.onBoonClaim("ogre's strike")
+  end
+
+  it("a wade starts a run with its own number, and the game's ripple line is the depth", function()
+    off()
+    M.onRunStart()
+    expect(M.run.active).toBeTrue()
+    expect(M.history.run).toBe(261)
+    M.onRipple("31")
+    expect(M.run.ripple).toBe(31)
+    expect(#posts).toBe(0)
+  end)
+
+  it("a claimed boon is held, so the next screen counts it", function()
+    off()
+    climb()
+    expect(M.history.claims[1].name).toBe("Ogre's Strike")
+    expect(M.history.claims[1].run).toBe(261)
+    expect(has(screen({ "Ogre's Speed" }), "you hold 1 of 3")).toBeTrue()
+    expect(#posts).toBe(0)
+  end)
+
+  it("the offer goes into the local history, once for a screen that is printed twice", function()
+    off()
+    M.onRunStart()
+    M.onRipple("36")
+    offerScreen()
+    local n = #M.history.offers
+    expect(n > 0).toBeTrue()
+    offerScreen()
+    expect(#M.history.offers).toBe(n)
+  end)
+
+  it("the advisor's block is printed for the screen", function()
+    off()
+    M.onRunStart()
+    M.onRipple("36")
+    local judged
+    local realSummary, realContemplate = M.offerSummary, M._boonScreenContemplate
+    M.offerSummary = function(list) judged = list end
+    M._boonScreenContemplate = function() return false end
+    offerScreen()
+    fireTimers()
+    M.offerSummary, M._boonScreenContemplate = realSummary, realContemplate
+    expect(judged ~= nil and judged[1].name).toBe("Cavalry")
+  end)
+
+  it("a token with reporting switched off sends nothing either", function()
+    off({ enabled = false, token = "T" })
+    climb()
+    M.onRunPause()
+    M.onRunStart()
+    M.onRipple("36")
+    M.onRunEnd()
+    fireTimers()
+    expect(#posts).toBe(0)
+  end)
+
+  it("a pause and a restart keep the number and the boons; outside of the tower no run is active", function()
+    off()
+    climb()
+    M.onRunPause()
+    expect(M.run.active).toBeFalse()
+    fireTimers()
+    restart()
+    ataxia.settings.reporting = { enabled = false }
+    M.onRunStart()
+    expect(M.run.active).toBeTrue()
+    expect(M.history.run).toBe(261)
+    expect(heldNames()).toBe(1)
+    M.onRipple("36")
+    expect(M.history.climb.paused).toBeNil()
+    expect(#posts).toBe(0)
+  end)
+
+  it("a pause of a climb that we did not see start is put on no old climb", function()
+    off()
+    M.onRunPause()
+    expect(M.history.climb).toBeNil()
+  end)
+
+  it("the confirmed end closes it: the next wade is a new climb at depth 0", function()
+    off()
+    climb()
+    M.onRunEnd()
+    expect(M.run.active).toBeFalse()
+    expect(M.run.ripple).toBe(0)
+    expect(M.history.climb).toBeNil()
+    M.onRunStart()
+    expect(M.history.run).toBe(262)
+    expect(heldNames()).toBe(0)
+  end)
+
+  it("a ripple line that is read again outside of the tower starts nothing", function()
+    off()
+    ataxiaBasher.inMnemosyne = false
+    M.onRipple("31")
+    expect(M.run.active).toBeFalse()
+    expect(M.run.ripple).toBe(0)
+  end)
+
+  it("WADE STATUS outside of the tower leaves a stilled climb still", function()
+    off()
+    climb()
+    M.onRunPause()
+    M.onRipple("36") -- the tower flag can be late: it is still true in this test
+    expect(M.run.active).toBeFalse()
+    expect(M.history.climb.paused).toBeTrue()
+  end)
+
+  it("a wade that broke off is no run", function()
+    off()
+    M.onRunStart()
+    expect(M.run.active).toBeTrue()
+    dofile(TRIG .. "118_Wade_Ceased.lua")
+    expect(M.run.active).toBeFalse()
+  end)
+
+  it("a boon screen opens the climb again when we took ourselves for outside", function()
+    off()
+    climb()
+    M.run.active = false
+    offerScreen()
+    expect(M.run.active).toBeTrue()
+    expect(M.history.run).toBe(261)
+  end)
+
+  it("a boon that the game once did not know is asked again when the screen names it", function()
+    off()
+    M.onRunStart()
+    M.onRipple("36")
+    M.history.boonUnknown = { ["Cavalry"] = 3 }
+    offerScreen()
+    expect(M.history.boonUnknown["Cavalry"]).toBeNil()
+  end)
+
+  it("`mnem end` and `mnem start` work on our own record", function()
+    off()
+    climb()
+    M.endRun()
+    expect(M.run.active).toBeFalse()
+    expect(M.history.climb).toBeNil()
+    M.startRun()
+    expect(M.run.active).toBeTrue()
+    expect(M.history.run).toBe(262)
+    expect(#posts).toBe(0)
+  end)
+
+  it("`mnem on` in a climb starts it on the server at our depth, and our boons stay", function()
+    off({ enabled = false, token = "T" })
+    climb()
+    local realSettings = ataxia_saveSettings
+    setGlobal("ataxia_saveSettings", function() end)
+    dofile(DIR .. "003_Commands.lua")
+    serverHas = false
+    M.command("on")
+    answerAll()
+    ataxia_saveSettings = realSettings
+    expect(posted("/run_start")).toBe(1)
+    expect(posted("/ripple_level")).toBe(1)
+    expect(M.run.active).toBeTrue()
+    expect(M.run.ripple).toBe(36)
+    expect(M.history.run).toBe(261)
+    expect(heldNames()).toBe(1)
+  end)
+end)
+
 table.save, table.load = realSave, realLoad
 for name, s in pairs(SAVED) do _G[name] = s.v end

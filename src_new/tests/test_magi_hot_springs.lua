@@ -10,6 +10,7 @@
 -- line goes through the REAL trigger (curing_bals/006, 007, 008), the heal line through magi_offense_tracking/033,
 -- as do the reflection lines
 -- (025, 026) and SSC's sip (balances/002). One shared Lua state: every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 

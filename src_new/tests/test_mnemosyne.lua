@@ -74,6 +74,7 @@ local function reset(active)
   M._capturing = false
   M.run = { active = active and true or false, publicId = nil, ripple = 0,
             pendingMonsters = {}, lastOffered = {} }
+  if M.history then M.history.climb = nil end -- a pause of an earlier test is nobody's pause here
   M._mobCandidate = nil
   M._mobTrig = nil
   -- The deferred-offer slot is process-wide and survives a run; a leftover from an earlier test
@@ -2868,6 +2869,7 @@ describe("Tantrum -- a free battlerage once per ripple", function()
     ataxiaTemp = {}
     mnemTantrum = true
     M.run.ripple = ripple or 1
+    M.map._ripple = M.run.ripple -- the key of the charge: it is right with telemetry off too
   end
 
   it("banks the charge on a fresh ripple", function()
@@ -2896,10 +2898,22 @@ describe("Tantrum -- a free battlerage once per ripple", function()
     expect(ataxiaTemp.brFreeCharge).toBe(nil)
   end)
 
+  -- The map knows the new ripple before `run.ripple` does: with reporting on the tracker's answer writes it.
+  it("the second WADE STATUS of a ripple banks nothing, also when run.ripple came late", function()
+    arm(3)
+    M.run.ripple = 2
+    M.tantrumArm()
+    expect(ataxiaTemp.brFreeCharge).toBeTrue()
+    ataxiaTemp.brFreeCharge = nil
+    M.run.ripple = 3
+    M.tantrumArm()
+    expect(ataxiaTemp.brFreeCharge).toBe(nil)
+  end)
+
   it("banks again on the NEXT ripple", function()
     arm(3); M.tantrumArm()
     ataxiaTemp.brFreeCharge = nil
-    M.run.ripple = 4
+    M.run.ripple, M.map._ripple = 4, 4
     M.tantrumArm()
     expect(ataxiaTemp.brFreeCharge).toBeTrue()
   end)
@@ -4291,6 +4305,26 @@ describe("ice-slip recovery during a tactical retreat (v4.7.243)", function()
     expect((out[1] or ""):find("mountjump s", 1, true) ~= nil).toBeTrue()
     expect((out[2] or ""):find("leap s", 1, true) ~= nil).toBeTrue()
     expect(recorded).toBe("leap") -- and it recorded what it sent, for the refusal to recover
+  end)
+
+  it("with `mnem swarm leap` off a wall gives the exit up at once: no leap goes out", function()
+    local realTick = M._exploreTick
+    local out, ticks = {}, 0
+    local ok, err = pcall(function()
+      slipping(false)
+      M.explore.failed = {}
+      send = function(c) out[#out + 1] = c end
+      M.swarm = { moveLocked = function() return false end, _cfg = function() return { leap = false } end }
+      M._exploreTick = function() ticks = ticks + 1 end
+      M.onWallBlocked()
+    end)
+    M._exploreTick = realTick
+    restore()
+    if not ok then error(err, 0) end
+    expect(#out).toBe(0)
+    expect(M.explore.failed[200].south).toBeTrue()
+    expect(M.explore.moving).toBeFalse()
+    expect(ticks).toBe(1)
   end)
 
   -- v4.7.368, user: "With ice in the room, and riding mount, we need to keep trying it doesnt cost

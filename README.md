@@ -20,6 +20,7 @@ Also in this repo: **[Dementia Mapper](#dementia-mapper-standalone-package)** �
 2. In Mudlet, go to **Package Manager** (toolbox icon)
 3. Click **Install** and select the downloaded `.mpackage` file
 4. Connect to Achaea — the system will load automatically
+5. Type **`atut`** — the in-game tutorial: setup, hunting, the Mnemosyne, duels and group fights, one short lesson at a time. The same lessons as a page: **[docs/tutorial.md](docs/tutorial.md)**
 
 ### Auto-Update
 
@@ -47,12 +48,12 @@ The GUI system (zGUI Redux) was originally created by **Zulah**. It has been enh
 
 | Class | Command | Kill Route |
 |-------|---------|------------|
-| Serpent | `ek` | Ekanelia lock, darkshade, scytherus, hypnosis. No recklessness before the target is locked; EXECUTE only on a prone, truelocked target, with the whip; the death adder is ordered only when it is out; `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
+| Serpent | `zz`/`vv`/`xx`, `sr` in a group | Ekanelia lock, darkshade, scytherus, hypnosis. No recklessness before the target is locked; EXECUTE only on a prone, truelocked target, with the whip; the death adder is ordered only when it is out; `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
 | Shaman | `zz` | Tzantza, affliction locks, bleed, relapse jinx |
 | Blademaster | `bmd`/`bmbs` | Limb prep, brokenstar, lightning/ice |
 | Infernal DWC | `zz` | Vivisect (4-limb / 2-limb), damage kill, riftlock |
-| Apostate | `ll`/`corr` | Lock, corrupt, vivisect, sleep |
-| Monk (Shikudo) | varies | Limb prep, spinkick, telepathy lock |
+| Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect, sleep |
+| Monk (Shikudo) | `zz`/`xx`/`vv`, `sr`/`srd` in a group | Limb prep, spinkick, telepathy lock |
 | Psion | `zz`/`psmind`/`psflurry` | Mana kill (Psi Excise), unweave execute (Deconstruct), damage burst (Flurry) |
 | Magi | `zz`/`xx`/`vv`/`cc`/`sr`/`ww`, `mm` | Elementalism: salve push, fire burns, lock, group stormhammer, Tabethys's water route (`ww`); `mm echo` for compact echoes |
 | Snipe | `snt` | Class-agnostic snipe with auto-scan |
@@ -275,8 +276,9 @@ Defaults: health, mana, and cape enabled; willpower and endurance off. Drag bars
 
 | Feature | Description |
 |---------|-------------|
+| **Tutorial** | `atut` — 6 chapters of short lessons (setup, hunting, the Mnemosyne, duels, group fights, tools), taught with the Magi. It keeps your place, marks the lessons whose commands changed in an update, and asks once every 20 to 30 days only while something is unread (`atut remind <days>`, `atut never`). It never sends a command for you |
 | **Setup Wizard** | `ataxia setup` — guided configuration for all subsystems |
-| **Per-System Install** | `atinstall`, `abinstall`, `aninstall` for targeted setup |
+| **Per-System Install** | `atinstall` and `abinstall` for targeted setup (`aninstall` empties the name database) |
 | **Config Guides** | `ataxia setup guide ataxia/basher/ndb` for comprehensive option walkthrough |
 | **Your Artefacts** | The package reads your own `ARTEFACT POWER LIST OWNED` at the first login and counts what you own (an Aldar Diadem's faster equilibrium, spiked knuckles for the Tekura punch, a skull pendant's extra swiftcurse curses). `aconfig artefact` shows each one and what it changes; `aconfig artefact scan` reads the list again; `aconfig artefact <power> off\|on [level]\|auto` overrides one |
 | **Settings Persistence** | Fault-isolated resilient loader (cycle-safe, GUI-safe); per-file `.bak` rotation + `_ataxia_backup` profile-backup fallback; `table.save`/`table.load` |
@@ -548,7 +550,7 @@ The Mnemosyne is an unmapped instance — Mudlet's own mapper draws nothing ther
 
 ### Run History & Reports
 
-A local, persisted record of everything each run surfaces — no server required:
+A local, persisted record of everything each run surfaces — no server, no token required. The run itself is tracked on your own disk too: its number, its depth and the boons you hold, so the boon advisor, the conflict warnings and the combo counts work with reporting off:
 
 | Command | Shows |
 |---------|-------|
@@ -598,7 +600,7 @@ explorer fights on chosen ground:
   non-chasing packs get whittled down one free swing at a time until the room is cleared or
   below threshold — only truly stalled cycles (mobs healing back up between visits) spend
   the 3-pull budget and fall back to fighting in place.
-- **Indoors**: the escape also raises an **icewall** on the door (Bracers of Frost) and
+- **Indoors**: if you own Bracers of Frost, the escape also raises an **icewall** on the door and
   **leaps** it (chitin greaves). The wall then STAYS — re-entry just leaps back over it,
   and later escapes skip the re-cast entirely (faster exits); it's only melted (Bracers of
   Flame) once the room is cleared. Without the Maklak's Promise boon denizens walk through
@@ -665,6 +667,7 @@ crosses the threshold. The standalone Dementia Mapper mirrors the pull/funnel co
 | `mnem swarm` | Swarm-tactics status (state, thresholds, branch toggles, recon) |
 | `mnem swarm assess <n>` / `deep <r> <n>` | Pull threshold (default 3) / depth-scaled threshold |
 | `mnem swarm icewall\|kite\|panic\|escape on\|off` | Per-branch toggles |
+| `mnem swarm leap\|fly on\|off` | Tell it what you lack: `leap off` if you have neither the LEAP skill nor chitin greaves (it tumbles), `fly off` if you have no wings or ring (no escape into the air). The icewall needs your own Bracers of Frost, read from your artefact list |
 | `mnem swarm panicat\|escapeat\|recoverat <hp%>` | Panic (35) / escape (35) / recovery-land (95) thresholds |
 | `mnem sense` | Manual fullsense recon (Sleuth boon reveals all denizens) |
 | `mnem contemplate` | Toggle boon-description enrichment (`BOON CONTEMPLATE`) |
@@ -779,7 +782,13 @@ Output: `muddler_project/build/Levi_Ataxia.mpackage`
 
 ## Getting Started In-Game
 
-After installing the package and connecting to Achaea, use the built-in setup wizard to configure everything:
+After installing the package and connecting to Achaea, start the tutorial. It takes you through the install, your first hunt and the rest, and you can stop and go on at any time:
+
+```
+atut
+```
+
+The setup wizard has every setting in one place:
 
 ```
 ataxia setup
@@ -787,13 +796,12 @@ ataxia setup
 
 ### First-Time Install
 
-Run these three commands to initialise the subsystems:
+Two commands initialise the subsystems. The player database makes itself on the first load.
 
 | Step | Command | What it does |
 |------|---------|-------------|
-| 1 | `atinstall` | Configures server-side curing (priorities, sipping, batching), prompt, and loads defaults. Type it twice within 5s to confirm. |
-| 2 | `abinstall` | Initialises the basher (target lists, flee thresholds, shield timers) |
-| 3 | `aninstall` | Sets up the player database (API integration, city-based name highlighting) |
+| 1 | `atinstall` | Configures server-side curing (priorities, sipping, batching), prompt, and loads defaults. Type it twice within 5s to confirm. Run it once: it resets settings you made |
+| 2 | `abinstall` | Initialises the basher (target lists, flee thresholds, shield timers). It keeps your own values |
 
 Or use `ataxia setup install` for a guided walkthrough.
 
@@ -822,6 +830,8 @@ After installing, `ataxia setup guide` shows every configurable option across al
 | `ataxia setup gui` | Toggle the GUI |
 | `ataxia setup ndb` | NDB highlighting colours |
 | `ataxia setup status` | Overview of all current settings |
+| `ataxia setup save` | Write your settings to disk now |
+| `ataxia setup tutorial` | The tutorial, the same as `atut` |
 
 ---
 
@@ -831,7 +841,7 @@ The ataxiaNDB system tracks player information from the Achaea API and provides 
 
 ### Installation
 
-Run `aninstall` in-game (or `ataxia setup install ndb`) to initialise the database. This fetches the online player list from the Achaea API and begins populating player records.
+Nothing to do: the database is made on the first load. Type `qwp` to fill it with everybody who is online. `aninstall` erases the records and starts an empty database.
 
 ### How It Works
 
@@ -1075,6 +1085,7 @@ Build tasks are in `.vs/tasks.vs.json`. Right-click the root folder in Solution 
 | [kb/afflictions/database.md](kb/afflictions/database.md) | The game's own record of all 203 afflictions |
 | [kb/classes/](kb/classes/) | Every class's skills and abilities |
 | [kb/CONFLICTS.md](kb/CONFLICTS.md) | Source and code disagreements, and their resolutions |
+| [docs/tutorial.md](docs/tutorial.md) | **The tutorial**: the in-game lessons (`atut`) as a page — setup, hunting, the Mnemosyne, duels, group fights, tools |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | Setup guide, system overview, common tasks |
 | [CLAUDE.md](CLAUDE.md) | Rules for every change (build, test, release, conventions) and the index ("Where Things Are") to the system, class and game documents |
 | [CHANGELOG.md](CHANGELOG.md) | Change history with dates and details |

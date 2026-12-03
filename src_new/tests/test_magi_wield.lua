@@ -6,6 +6,7 @@
 -- delete it). The syntax WIELD LEFT|RIGHT <item> is INFERRED (no help file is captured).
 -- The REAL code runs: basher/001 (the Hot Springs cast), basher/002 (the ladder and the helper),
 -- levi_scripts/mage/004 (the PvP round). One shared Lua state: every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 require("mock_mudlet")
 

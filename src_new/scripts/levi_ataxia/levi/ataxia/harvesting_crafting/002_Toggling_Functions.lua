@@ -27,7 +27,7 @@ end
 
 function enable_harvester()
 	mmp.pause("off")
-	ataxiaBasher_generatePath()
+	if ataxiaBasher_generatePath() == false then return end   -- it said why: the map has no rooms here
 	autoHarvesting = true
 	ataxiaBasher.enabled = true
 	harvest_goto = ataxiaBasher_path[1]
@@ -63,7 +63,7 @@ end
 
 function enable_extractor()
 	mmp.pause("off")
-	ataxiaBasher_generatePath()
+	if ataxiaBasher_generatePath() == false then return end   -- it said why: the map has no rooms here
 	autoExtracting = true
 	ataxiaBasher.enabled = true
 	harvest_goto = ataxiaBasher_path[1]

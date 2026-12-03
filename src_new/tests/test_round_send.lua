@@ -657,7 +657,7 @@ describe("reload", function()
 
   -- The real reset lines of levilogin(). The whole function needs the full client.
   local function loginResets()
-    local block = assert(read(LOGIN):match('\n(ataxia_resetTargetBals%(%).-)\nexpandAlias%("t Penwize"%)'))
+    local block = assert(read(LOGIN):match('\n(ataxia_resetTargetBals%(%).-)\nataxia_loginTarget%(%)'))
     local saved = ataxia_resetTargetBals
     ataxia_resetTargetBals = function() end
     local ok, err = pcall(assert((loadstring or load)(block)))

@@ -172,6 +172,13 @@ jobs:
       - name: Test the Muddler converter
         run: python3 -B tools/test_convert_to_muddler.py
 
+      # After the two installs above: it reads the lessons with lupa and the aliases with the converter.
+      - name: Check the tutorial names only commands and keys that work
+        run: python3 -B tools/tutorial_pages.py --check
+
+      - name: Test the tutorial gate
+        run: python3 -B tools/test_tutorial_pages.py
+
       # Last: it needs lupa and pyyaml, and it fails when a step here has no row in
       # tools/ci_steps.json (the list that tools/ci_local.py runs before a push).
       - name: Test the local runner against this workflow

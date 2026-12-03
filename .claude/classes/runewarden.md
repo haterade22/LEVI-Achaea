@@ -189,7 +189,7 @@ empower:
 ### Rune / weapon setup
 ```yaml
 # dwb_runie:36-44,56-69,254-281 — runes here are weapon empowerment, NOT ground sketches / touch effects
-loadout: "Dual morningstar + dual flail (per-weapon wield IDs in dwbRunie.config.weapons)"
+loadout: "Dual morningstar + dual flail (the player's slots mstar1, mstar2, flail1, flail2 through ataxia_bluntWeapons, misc_scripts/038; dwbRunie.config.weapons overrides)"
 per_weapon: "sketch nairat on each weapon; sketch configuration wielded isaz wunjo sowulu"
 empower:    "'empower priority set isaz wunjo sowulu' sent once on weapon-type switch (anti-spam)"
 switching:  "morningstar for prep/breaks/head; flail for torso assault"

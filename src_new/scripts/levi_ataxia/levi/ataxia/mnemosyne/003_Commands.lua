@@ -98,7 +98,7 @@ function M.help()
     { "mnem explore [on|off|status]", "Auto-sweep the 4x4, clear rooms, stop at the boon screen" },
     { "mnem explore why", "Why is the sweep not moving? Per-exit refusal reasons" },
     { "mnem explore glance [on|off]", "Look before stepping into a never-walked room (lava pass-through)" },
-    { "mnem swarm [on|off|assess <n>|deep <r> <n>|icewall|kite|panic|escape|panicat|escapeat|recoverat]", "Multi-mob tactics + low-HP escape (fly/retreat instead of shield-in-place)" },
+    { "mnem swarm [on|off|assess <n>|deep <r> <n>|icewall|leap|fly|kite|panic|escape|panicat|escapeat|recoverat]", "Multi-mob tactics + low-HP escape (fly/retreat instead of shield-in-place)" },
     { "mnem swarm magikite [on|off]", "Magi in danger: cast (stormhammer at 3+, staffcast at 1-2), step out, come back" },
     { "mnem swarm hitrun [on|off|from <wade>|hit <health>]", "Hard hitters (wade 30+, one attack of 4000+): hit, step out, one heal, back in" },
     { "mnem swarm greater [on|off|list|add <name>|remove <name>]", "Fight one greater elemental at a time (isolate 2+; glance skips their room)" },
@@ -157,7 +157,9 @@ function M.command(rest)
     c.enabled = true
     ataxia_saveSettings(false)
     M.echo("<green>Automatic reporting ON.")
-    M.runExists() -- resync run state in case we enabled mid-run
+    -- Resync in case we enabled mid-run. In a climb that we tracked alone the server has no run yet: it gets
+    -- one, and ours goes on (v4.7.568; before, the answer "no run" switched our own record off).
+    M.runExists(M.run.active and M._reportLocalRun or nil)
   elseif cmd == "off" then
     c.enabled = false
     ataxia_saveSettings(false)
@@ -355,7 +357,7 @@ function M.command(rest)
         else
           M.echo("Usage: mnem swarm greater [on|off|list|add <name>|remove <name>]")
         end
-      elseif sub == "icewall" or sub == "kite" or sub == "panic" or sub == "escape" then
+      elseif sub == "icewall" or sub == "leap" or sub == "fly" or sub == "kite" or sub == "panic" or sub == "escape" then
         sc[sub] = M._toggleState(rest2, sc[sub])
         ataxia_saveSettings(false)
         M.echo(sub .. " " .. (sc[sub] and "<green>ON" or "<grey>off") .. ".")
@@ -511,7 +513,7 @@ function M.command(rest)
       M.boonFill(arg ~= "" and arg or nil)
     end
   elseif cmd == "affixes" then
-    -- v4.7.511: each affix with our response (registry 017); the history list needs telemetry.
+    -- v4.7.511: each affix with our response (registry 017).
     if M.reportAffixRegistry then M.reportAffixRegistry() else M.reportAffixes() end
   elseif cmd == "library" then
     M.reportLibrary()

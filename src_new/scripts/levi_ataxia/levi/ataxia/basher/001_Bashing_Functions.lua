@@ -699,6 +699,19 @@ function ataxiaBasher_initThresholds()
   end
 end
 
+-- `bash threshold <hp>` and `ataxia setup basher flee <hp>`. The code reads the PERCENTAGE. The health
+-- number was read once, to make the first percentage, so a later change of the number did nothing at all
+-- (v4.7.568). Both commands come here now and set the two together. Returns the percentage, or nil when
+-- our maximum health is not known yet (then the number waits for ataxiaBasher_initThresholds).
+function ataxiaBasher_setFleeHp(hp)
+  hp = tonumber(hp)
+  if not hp or hp <= 0 then return nil end
+  ataxiaBasher.fleeThreshold = hp
+  local max = tonumber(ataxia.vitals and ataxia.vitals.maxhp) or 0
+  ataxiaBasher.fleeThresholdPct = max > 0 and math.max(1, math.min(95, math.floor(hp / max * 100))) or nil
+  return ataxiaBasher.fleeThresholdPct
+end
+
 -- Returns: "attack", "shield", "flee", or "wait", and the reason (Stage 2 of the decision log,
 -- docs/plans/decision-log.md). A QUERY: it records nothing; its consumer (attackRound) records the
 -- reason. The reason is formatted only while a decision-log frame is open (whyText). Lua drops a
@@ -1787,6 +1800,11 @@ function ataxiaBasher_mnemLeft(why)
   ataxiaTemp.mnemSurveyTries = nil
   if not ataxiaBasher.inMnemosyne then return end
   ataxiaBasher.inMnemosyne = false
+  -- A run that only we track is not active outside: the ripple map and the boons we "hold" read it, and the end
+  -- of the run can have passed unseen. With reporting on the tracker owns the flag. The next ripple line or
+  -- boon screen inside sets it again (v4.7.568).
+  local M = ataxia.mnemosyne
+  if M and M.run and M._auto and not M._auto() then M.run.active = false end
   ataxiaEcho("Left Mnemosyne (" .. tostring(why) .. ") -- no-flee mode OFF.")
   raiseEvent("mnemosyne left")
 end
@@ -2540,7 +2558,7 @@ function ataxiaBasher_assembleAttack()
 	local command = ""
   local class = gmcp.Char.Status.class:title():gsub(" Lady", ""):gsub(" Lord", "")
 	local sp = ataxia.settings.separator
-	local goldPack = ataxiaBasher.goldPack or "pack436363"
+	local goldPack = ataxia_goldPack()
 	if ataxiaTemp.goldInRoom then
     command = command.."get gold"..sp.."open "..goldPack..sp.."put gold in "..goldPack..sp.."close "..goldPack..sp
   elseif ataxiaTemp.goldinhand then

@@ -356,7 +356,10 @@ this tick). Stage 1 = the **pull & funnel** loop:
   **re-enter** and re-assess. `MAX_PULLS` (3) per room counts only UNPRODUCTIVE cycles —
   progress refunds the budget (hit-and-run continuation, v4.7.117 below) — then the room
   is fought in place.
-- **Indoors route** (`swarm.icewall`, default on): the first escape suffix is
+- **Indoors route** (`swarm.icewall`, default on). It needs the player's OWN Bracers of Frost (`S._bracers("frost")`:
+  the maintainer's setting, else the artefact list) and LEAP (`mnem swarm leap`); without one of them
+  `S._icewallOn()` is false and the plain pull is used (v4.7.568; before, every other player's pull sent the
+  maintainer's id). No Bracers of Flame: the wall is left standing. The first escape suffix is
   `point <bracersId> <LONG back>`, `leap <back>` — swing, WALL the door we came through, LEAP
   over our own wall. **Since v4.7.515 that is truly one queue entry:** `S.decorate` sets
   `lvmove` = `stand/point .../leap <back>` and appends one raw `queue addclear free lvmove` to the

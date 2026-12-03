@@ -37,4 +37,5 @@ patterns:
   type: 3
 ]]--
 
-send("unwield right;unwield left;wield left flail343168;wield right flail408566")
+local left, right = ataxia_bluntWeapons()
+send("unwield right;unwield left;wield left " .. left .. ";wield right " .. right)

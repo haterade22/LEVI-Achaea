@@ -12,4 +12,5 @@ command: ''
 packageName: ''
 ]]--
 
-send("say *mhaldorian Duanatharan.")
+-- The player's own wings (misc_scripts/038). Unknown wings: the word of the eagle wings, the common pair.
+send(ataxia_wings() or "say duanathar")

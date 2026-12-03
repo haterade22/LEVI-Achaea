@@ -266,6 +266,7 @@ function K.flyWhyNot(k)
   if sw._indoors and sw._indoors() then return "indoors" end
   if k and k.noFly then return "a fly was refused earlier in this kite" end
   if sw._canFly and not sw._canFly() then
+    if sw._cfg and sw._cfg().fly == false then return "`mnem swarm fly` is off" end
     if mnemDeluge then return "Deluge: every room is underwater" end
     if sw.grounded then return "something on this ripple takes flyers out of the sky" end
     return "bound"

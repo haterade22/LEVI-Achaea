@@ -74,7 +74,7 @@ depthswalker.state = {
 
 depthswalker.config = {
     highConfidence = 0.7,           -- V3 threshold for high-confidence decisions
-    scytheId = "scythe20431",       -- configurable weapon ID
+    scytheId = nil,                 -- `dwscythe <id>`; with none set ataxia_scythe() answers (misc_scripts/038)
     cullHealthThreshold = 35,       -- hp% below which to cull
     mutilateHealthThreshold = 40,   -- hp% at or below which a held shadow is mutilated (our choice, not a game number)
     debugEcho = false,              -- echo debug info per attack
@@ -1117,7 +1117,7 @@ function depthswalker.buildAttack()
     local sp = ataxia.settings.separator
     local atk = depthswalkerQueue()
     local sel = depthswalker.selections
-    local scythe = depthswalker.config.scytheId
+    local scythe = ataxia_scythe()
 
     -- 1. Dictate (mana kill) - highest priority
     if depthswalker.needDictate() then
@@ -1286,14 +1286,14 @@ function depthswalker.dispatch()
     -- Shield check: strip shield instead of attacking
     if depthswalker.needShieldStrip() then
         local cmd = depthswalker.handleShield()
-        send("wield left " .. depthswalker.config.scytheId .. ";wield right dagger;wipe " .. depthswalker.config.scytheId .. ";queue addclear free " .. cmd)
+        send("wield left " .. ataxia_scythe() .. ";wield right dagger;wipe " .. ataxia_scythe() .. ";queue addclear free " .. cmd)
         if whyLive() then pcall(pickBody, "shadow strike") end
         return
     end
 
     -- Build and send attack
     local atk = depthswalker.buildAttack()
-    send("wield left " .. depthswalker.config.scytheId .. ";wield right shield;wipe " .. depthswalker.config.scytheId .. ";queue addclear free " .. atk)
+    send("wield left " .. ataxia_scythe() .. ";wield right shield;wipe " .. ataxia_scythe() .. ";queue addclear free " .. atk)
     -- The decision log: the pick, with the finishers, phases, Instills and venoms it looked at.
     if whyLive() then pcall(pickBody, why.act or "reap") end
 end
@@ -1402,7 +1402,7 @@ function depthswalker.status()
     echo("  Softlock: " .. string.format("%.0f%%", locks.softlock * 100) .. "\n")
     echo("  Hardlock: " .. string.format("%.0f%%", locks.hardlock * 100) .. "\n")
     echo("  Truelock: " .. string.format("%.0f%%", locks.truelock * 100) .. "\n")
-    echo("  Scythe ID: " .. depthswalker.config.scytheId .. "\n")
+    echo("  Scythe ID: " .. ataxia_scythe() .. "\n")
     echo("  Can Timeloop: " .. tostring(depthswalker.canTimeloop()) .. "\n")
 
     -- DW afflictions on target

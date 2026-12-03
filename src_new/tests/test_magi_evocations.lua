@@ -3,6 +3,7 @@
 -- Clocks are stamped on the game's cast lines: 012_Fortify (simultaneity) and
 -- magi_offense_tracking/021 (quake), run through their REAL patterns. One shared Lua state:
 -- every global is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 require("mock_mudlet")
 

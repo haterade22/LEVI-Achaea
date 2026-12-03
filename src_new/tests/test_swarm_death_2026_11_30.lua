@@ -23,6 +23,7 @@
 -- REAL code: ataxia/003, basher/001, 002, 017, can(x)/003, mnemosyne/009, 018, deffing/001, and,
 -- in its own world at the end, misc_scripts/034. One shared Lua state: every global is restored.
 
+ataxia_isMaintainer = function() return true end -- the maintainer's bracers raise the wall in room 200 (misc_scripts/038); the runner puts it back
 local mock = require("mock_mudlet")
 
 local before = {}

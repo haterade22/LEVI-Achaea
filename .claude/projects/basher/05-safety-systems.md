@@ -548,7 +548,9 @@ Function: `ataxiaBasher_onAttacked()` in `genrunning/001_Bashing_API.lua`
 Triggered by `"attacker class detected"` event:
 1. Immediately disables basher
 2. Clears all queues and flee state
-3. Navigates to Mhaldor (`expandAlias("goto Mhaldor")`)
+3. Navigates to our own city (`expandAlias("goto " .. ataxia_homeCity())`, from `gmcp.Char.Status.city`; v4.7.568, it was
+   Mhaldor for everybody). A character with no city stays and is told so. The rule "a citizen in the room is no reason to
+   leave" reads the same city
 
 ### Player Flee (Per-Area)
 

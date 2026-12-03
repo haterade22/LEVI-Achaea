@@ -86,6 +86,9 @@ function ataxia_installSystem()
 			expandAlias("ataxia setup earrings auto")
 		end
 	end)
+
+	-- The walkthrough (misc_scripts/037_Tutorial): offered when the two scans above are done.
+	if ataxiaTutorial and ataxiaTutorial.installed then ataxiaTutorial.installed() end
 end
 
 function ataxia_updateApplied(_, name)

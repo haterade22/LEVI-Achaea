@@ -918,8 +918,10 @@ Left hand: staff569815 a primordial staff / Right hand: shield45368 a Shield of 
 attack too!" Every Magi attack carries `wield left <staff>;wield right <shield>;` BEFORE the spell, in
 the same send (never a separate one). One exception since v4.7.559: a PvP round that is queued ahead of the
 equilibrium leaves them out, and it goes out only when GMCP shows both in hand (`ataxiaTemp.wieldedItems`). Ids:
-`magi.staff` (default `staff569815`) and `magi.shield` (default `shield45368`), set in
-`levi_scripts/mage/001_Resonance.lua`. The PvP round before 2026-11-30 sent `wield <staff> shield`
+`ataxia_magiHands()` (`ataxia/misc_scripts/038_Own_Items.lua`, v4.7.568): `magi.staff` / `magi.shield` if somebody set them. Then for
+Leviticus the two items above, before the weapon slots (the scan fills the slot `staff` with the staff that does the most damage).
+For everybody else the weapon slots `ataxia setup weapons set staff|shield <id>` (`none` = leave that hand alone), then the words
+`staff` and `shield`. The PvP round before 2026-11-30 sent `wield <staff> shield`
 (the item word "shield", no hand).
 
 - **Syntax is INFERRED**: `WIELD LEFT|RIGHT <item>`. No help file is captured; our own trigger

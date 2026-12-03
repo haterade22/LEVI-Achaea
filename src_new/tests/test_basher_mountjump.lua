@@ -12,6 +12,7 @@
 -- prints, the ladder waits on an arrival that never comes, and the room keeps hitting. So these
 -- tests pin two things -- the verb follows the belief at every jump site, and the refusal both
 -- teaches the belief AND recovers the move that was lost to it.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local mock = require("mock_mudlet")
 

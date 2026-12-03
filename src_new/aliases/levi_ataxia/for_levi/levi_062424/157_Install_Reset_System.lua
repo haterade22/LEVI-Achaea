@@ -18,10 +18,11 @@ if not installSystem then
 		ataxiaEcho("System installation aborted.")
 		installSystem = nil
 	]])
-	ataxiaEcho("This will reset the system, if you wish to do so, please use atinstall again.")
+	ataxiaEcho("This resets your settings to the defaults: defence profiles, weapons, artefacts, sipping. If you want that, type atinstall again within 5 seconds.")
 else
-	ataxia_installSystem()
 	killTimer(installSystem)
+	installSystem = nil -- or the next `atinstall` runs with no question (v4.7.568)
+	ataxia_installSystem()
 end
 
 ataxia_saveSettings(false)

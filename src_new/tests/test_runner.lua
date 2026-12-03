@@ -93,6 +93,14 @@ mmp = mmp or {}
 target = ""
 pariah = ""
 
+-- "Whose item is this?" (misc_scripts/038): every profile has these functions, and scripts in every folder
+-- call them. They are loaded again before each file, so a file that says "this is the maintainer's profile"
+-- (ataxia_isMaintainer = function() return true end) does not say it for the next one.
+local OWN_ITEMS = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/038_Own_Items.lua"
+local ownItems = io.open(OWN_ITEMS, "r") -- tools/test_ci_local.py runs this runner in a tree that has nothing else
+local hasOwnItems = ownItems ~= nil
+if ownItems then ownItems:close() end
+
 print("=== LEVI-Achaea Test Suite ===")
 print("Mock Mudlet environment loaded")
 
@@ -152,6 +160,7 @@ else
   for _, file in ipairs(test_files) do
     print("\n--- Loading: " .. file .. " ---")
     mock.reset()
+    if hasOwnItems then dofile(OWN_ITEMS) end
     local before = watched_now()
     local ok, err = pcall(dofile, file)
     if not ok then

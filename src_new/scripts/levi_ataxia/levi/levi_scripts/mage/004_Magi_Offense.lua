@@ -1166,21 +1166,29 @@ end
 -- these two things / Wielded: Left hand: staff569815 a primordial staff / Right hand: shield45368 a
 -- Shield of Absorption / For every attack too!"
 -- Returns the text that goes before every Magi attack in the same queued line:
--- `wield left <staff><sep>wield right <shield><sep>`. The ids are magi.staff / magi.shield.
+-- `wield left <staff><sep>wield right <shield><sep>`. The items are the player's own: ataxia_magiHands
+-- (misc_scripts/038). For Leviticus they are the two above; for a player who set none, the words
+-- "staff" and "shield". A hand set to "none" gets no wield (v4.7.568).
 -- INFERRED SYNTAX: `WIELD LEFT|RIGHT <item>` (memory and code use `wield left lyre`); no help file is
 -- captured. The basher's helper is ataxiaBasher_magiWield (basher/002), which calls this one.
--- The ids default in 001_Resonance (magi.staff, magi.shield).
 function magi.wieldPrefix(sep)
   sep = sep or (ataxia and ataxia.settings and ataxia.settings.separator) or ";"
-  local staff = magi.staff or "staff569815"
-  local shield = magi.shield or "shield45368"
-  return "wield left " .. staff .. sep .. "wield right " .. shield .. sep
+  local staff, shield = ataxia_magiHands()
+  return (staff and ("wield left " .. staff .. sep) or "") .. (shield and ("wield right " .. shield .. sep) or "")
 end
 
--- Is the thing with this item name ("staff569815") in hand, by the GMCP inventory feed (basher/015)?
+-- Is the thing with this item name in hand, by the GMCP inventory feed (basher/015)? A name with a
+-- number ("staff569815") is that one item. A bare word ("staff") is any held item with that word in its
+-- name: a player who set no item wields by the word too. No item (nil) is a hand that we leave alone.
 local function inHand(item)
+  if item == nil then return true end
   local id, held = tostring(item):match("(%d+)$"), ataxiaTemp and ataxiaTemp.wieldedItems
-  return id ~= nil and type(held) == "table" and held[id] ~= nil
+  if type(held) ~= "table" then return false end
+  if id then return held[id] ~= nil end
+  for _, name in pairs(held) do
+    if tostring(name):lower():find(tostring(item):lower(), 1, true) then return true end
+  end
+  return false
 end
 
 -- The whole round around one spell, ready to send. sendAttack and the stormhammer (005 magi.storm.fire) both
@@ -1256,7 +1264,8 @@ function magi.offense.dispatch()
   if gmcp and gmcp.Char and gmcp.Char.Vitals then
     if gmcp.Char.Vitals.bal ~= "1" or gmcp.Char.Vitals.eq ~= "1" then
       local left = ataxia_recoveryLeft and ataxia_recoveryLeft()
-      local hands = inHand(magi.staff or "staff569815") and inHand(magi.shield or "shield45368")
+      local staff, shield = ataxia_magiHands()
+      local hands = inHand(staff) and inHand(shield)
       if not left or left > (magi.offense.config.queueAhead or 0.8) or not hands then
         wHold("magi.offense.dispatch: balance %s, equilibrium %s (both must be 1)", gmcp.Char.Vitals.bal, gmcp.Char.Vitals.eq)
         return

@@ -24,11 +24,11 @@ packageName: ''
     wrapped continuation lines back onto their entry.
 
     Gating:
-      * onRunStart / onRipple / onGo gate on M._auto() -- they establish or
-        bootstrap the run (onRunStart and onRipple both set M.run.active).
-      * onMonsters / onEffectsHeader / onBoonsOffered / onBoonClaim gate on
-        M._inRun() so the generic-sounding game phrases can't report outside a
-        tracked run.
+      * The run itself is tracked for everybody, on our own disk: onRunStart,
+        onRunPause, onRipple, onBoonsOffered, onBoonClaim and onRunEnd work with
+        reporting off too (v4.7.568). M.run.active says "a run is tracked".
+      * Only the POSTs need more: M._auto() (reporting on, and a token), and for
+        the generic-sounding game phrases M._inRun() (that, and an active run).
 
     Depends on 001-003.
     ============================================================================
@@ -130,12 +130,16 @@ end
 -- PAUSE: this suspends the current run WITHOUT ending it server-side -- the next wade re-enters
 -- the SAME wade. Mark it so onRunStart RESUMES (via /run_exists) instead of minting a brand-new
 -- run (which would orphan all the paused run's progress under a fresh public_id). Set the flag
--- unconditionally (like the boon flags); onRunStart consumes it under the _auto() gate.
+-- unconditionally (like the boon flags); onRunStart consumes it.
 function M.onRunPause()
   M.run.paused = true
-  -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). Only with
-  -- reporting on: with it off no run number is ours, and the mark would sit on an old climb.
-  if M._auto() and M._climbMark and M._climbMark(M.run.ripple, true) then M._historySave() end
+  -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). With reporting
+  -- off only on a climb that we saw start: else the mark would sit on an old one.
+  if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()))
+    and M._climbMark(M.run.ripple, true) then M._historySave() end
+  -- Nobody but us tracks this run, and we are about to stand outside of the tower: `MAP.inMnem` and the
+  -- boons we "hold" read `active`. onRunStart sets it again when the climb goes on.
+  if not M._auto() then M.run.active = false end
   M.decho("Run paused (beseeched still) -- next wade resumes the same run.")
   -- ...and TELL the server (v4.7.298). `/run_pause` has been on the API the whole time and we
   -- had never called it: the flag above is what makes OUR next wade resume rather than start
@@ -166,7 +170,7 @@ function M.onRunStart()
   -- as if they were the starting point.
   --
   -- `climb` is the same pause, read from disk (v4.7.564): after a restart `M.run.paused` is gone.
-  local climb = M._auto() and M._climbOpen and M._climbOpen() or nil
+  local climb = M._climbOpen and M._climbOpen() or nil
   if climb and not climb.paused then climb = nil end
   local resuming = (M.run and M.run.paused) or climb ~= nil
   if M.audit and not resuming then
@@ -185,7 +189,6 @@ function M.onRunStart()
   -- resume is not evidence either way, so a stale TRUE would be actively wrong -- session stats
   -- carry no such correctness requirement, so keeping them across a resume is strictly better.
   if not resuming and resetBashingStats then resetBashingStats(true) end
-  if not M._auto() then return end
   if resuming then
     -- Re-entering a run we PAUSED: it's the same wade, so resume the existing server run rather
     -- than starting a new one. /run_exists re-syncs active + ripple. If the server no longer has the
@@ -197,9 +200,11 @@ function M.onRunStart()
     M.run.paused = nil
     M.run.active = true
     ataxiaTemp.mnemResumedAt = climb and climb.ripple or nil
-    M.runExists(M._postRunStart)
-  else
+    if M._auto() then M.runExists(M._reportLocalRun) end
+  elseif M._auto() then
     M.startRun()
+  else
+    M._startLocal() -- reporting off: the run is ours alone (v4.7.568)
   end
 end
 
@@ -390,7 +395,7 @@ function M.onRunEnd()
   M.restoreTreeCuring() -- Splinterbark over -> tattoo untainted, turn game tree curing back on
   M.restoreTattooKeepup() -- Rimewrought over -> tattoos work again, keep them up again (v4.7.334)
   if M.affixReset then M.affixReset() end -- the run's affixes end with it (017, v4.7.511)
-  if M._inRun() then M.endRun() end
+  if M._inRun() then M.endRun() else M._endLocal() end
 end
 
 -- REAPER / REAPED / REAVER WERE DELETED FROM THE GAME (2026-09-01, v4.7.288).
@@ -457,7 +462,10 @@ function M.tantrumArm()
   if not mnemTantrum then return end
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   ataxiaTemp = ataxiaTemp or {}
-  local r = tonumber(M.run and M.run.ripple) or 0
+  -- The MAP's ripple: M.onRipple stamps it before it calls us. `run.ripple` is written after us (and, with
+  -- reporting on, only by the tracker's answer), so the second WADE STATUS of a ripple banked a charge that the
+  -- game had not given (v4.7.568).
+  local r = tonumber((M.map and M.map._ripple) or (M.run and M.run.ripple)) or 0
   if ataxiaTemp.tantrumRipple == r then return end
   ataxiaTemp.tantrumRipple = r
   ataxiaTemp.brFreeCharge = true
@@ -904,7 +912,6 @@ function M.onRipple(n)
   -- screen we just left, so this is the natural place to notice a claim that was never
   -- confirmed. Polled rather than timered so it is reload-safe (never serialize a tempTimer id).
   if M.checkClaimVerify then M.checkClaimVerify() end
-  if not M._auto() then return end
   -- Context guard: a stray/re-read "You wade N deep" seen outside a dive must not
   -- BOOTSTRAP a phantom run. Require in-Mnemosyne context to first assert active;
   -- once a run is genuinely active, later ripples advance normally (robust to the
@@ -916,6 +923,8 @@ function M.onRipple(n)
   local resumedAt = ataxiaTemp.mnemResumedAt
   ataxiaTemp.mnemResumedAt = nil
   local climb = M._climbOpen and M._climbOpen()
+  -- WADE STATUS outside the tower, while the climb is stilled: no run goes on (reporting off, see onRunPause).
+  if not M._auto() and not M.run.active and climb and climb.paused and not resumedAt then return end
   if resumedAt and deep < resumedAt then
     -- We resumed a paused climb, and the game shows a shallower one: the old climb ended where we
     -- did not see it (its stilled time ran out). A climb never goes back up, so this is a new one.
@@ -923,7 +932,7 @@ function M.onRipple(n)
     M.run.ripple, M.run.publicId = 0, nil
     if M.audit then M.audit.baseline, M.audit.baselineRun, M.audit.current = nil, nil, nil end
     if resetBashingStats then resetBashingStats(true) end
-    M._postRunStart()
+    if M._auto() then M._postRunStart() end
   elseif not M.run.active and M._historyNewRun and not (climb and deep >= (tonumber(climb.ripple) or 0)) then
     M._historyNewRun() -- bootstrapped run (start line missed) gets its own history bucket
   end
@@ -934,6 +943,14 @@ function M.onRipple(n)
     local c = M._climbMark(deep)
     if c and resumedAt then c.paused = nil end
     M._historySaveSoon()
+  end
+  -- THE DEPTH IS NOT TELEMETRY (v4.7.568). Hit and run "from wade 30", the swarm threshold that falls
+  -- with depth and the Bard's dance all read `run.ripple`, and only the reply to our report wrote it. A
+  -- player who reports to nobody (the shipped default) stood at wade 0 for the whole climb, and hit and
+  -- run never started. The game has just said the number, so with reporting off it is written here.
+  if not M._auto() then
+    if deep > 0 then M.run.ripple = deep end
+    return
   end
   M.setRipple(n)
   -- AFTER setRipple, never before: the queue is serial, so /ripple_level must be enqueued
@@ -1416,7 +1433,8 @@ end
 function M.onEffectsHeader()
   -- v4.7.511: read in the tower with telemetry OFF too. The affix registry (017) needs this
   -- run's affixes, and before this a player without a tracker token never had them, so
-  -- `M.hasAffix` was always false. History and the POST stay telemetry-only.
+  -- `M.hasAffix` was always false. Since v4.7.568 the local history (`mnem affixes`, `mnem library`) is
+  -- written for every tracked run too; only the POST needs a token.
   local tracked = M._inRun()
   if not tracked and not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   local skippedDash = false
@@ -1438,10 +1456,8 @@ function M.onEffectsHeader()
       if #list > 0 then
         if M.onAffixesSeen then M.onAffixesSeen(list) end -- the affix registry (017)
         if ataxiaWades then ataxiaWades.onAffixes(list) end -- the wade log (020)
-        if tracked then
-          if M._recordAffixes then M._recordAffixes(list) end -- local history (#6)
-          M.reportEffects(list)
-        end
+        if M.run.active and M._recordAffixes then M._recordAffixes(list) end -- local history (#6)
+        if tracked then M.reportEffects(list) end
       end
     end,
   })
@@ -2545,8 +2561,30 @@ function M.onBoonsOffered()
       if M._echoAttuneGated then pcall(M._echoAttuneGated, list) end
       if M._echoBoonCallouts then pcall(M._echoBoonCallouts, list) end -- v4.7.325/326: conflicts, combo, echo
 
-      -- Everything below is telemetry.
-      if not M._inRun() then return end
+      -- Everything below is telemetry, but for two things (v4.7.568). The advisor's block, "Boon
+      -- options ... defence first", was printed from the end of the report's chain, so a player with
+      -- reporting off never saw a recommendation and `mnem advise` had no offer to judge. And the local
+      -- history (`mnem boons`) is ours, not the tracker's.
+      if not M._inRun() then
+        if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
+        -- A re-print of one screen is not a second offer: the same chain test as below.
+        ataxiaTemp = ataxiaTemp or {}
+        local same = (ataxiaTemp.mnemOfferChain == true) and M._sameOffer(M.run.lastOffered, list)
+        -- A boon screen is inside the tower. A lost SURVEY answer can have closed the run (ataxiaBasher_mnemLeft).
+        local climb = not M._auto() and M._climbOpen and M._climbOpen()
+        if climb and not climb.paused then M.run.active = true end
+        for _, b in ipairs(list) do -- the screen names it, so the game knows it: as in the reporting branch
+          if M.boonUnknownRetry then pcall(M.boonUnknownRetry, (M._baseBoonName and M._baseBoonName(b.name)) or b.name) end
+        end
+        M._rerollBump(list)
+        M.run.lastOffered = {}
+        for _, b in ipairs(list) do M.run.lastOffered[#M.run.lastOffered + 1] = b.name end
+        if not same then
+          if M.run.active and M._recordOffers then M._recordOffers(list) end
+          M._offerAdvice(list)
+        end
+        return
+      end
       -- BEFORE lastOffered is overwritten: the comparison against the previous screen's names is
       -- the entire reroll test, and this line is what would destroy it.
       --
@@ -2592,12 +2630,14 @@ function M.onMonsters(str)
   table.insert(M.run.pendingMonsters, str)
 end
 
--- Fires from the BOON CLAIM alias. Only report a selection that matches one of
--- the boons we saw offered (resolving the game's exact spelling); a typo or
--- stale claim reports nothing rather than a bogus selection.
+-- Fires from the BOON CLAIM alias. Only a selection that matches one of the boons
+-- we saw offered counts (resolving the game's exact spelling); a typo or stale claim
+-- records and reports nothing rather than a bogus selection. With reporting off (v4.7.568)
+-- all of it happens but the report.
 function M.onBoonClaim(name)
   if ataxiaWades and type(name) == "string" then ataxiaWades.onClaim(name) end -- the wade log (020)
-  if not M._inRun() then return end
+  local reporting = M._inRun()
+  if not reporting and not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   if type(name) ~= "string" then return end
   name = name:gsub("^%s+", ""):gsub("%s+$", "")
   if name == "" then return end
@@ -2612,12 +2652,13 @@ function M.onBoonClaim(name)
   -- The other options are gone the moment we claim, so the contemplate chain must stop asking
   -- for them (v4.7.328): this is what keeps the refusal from happening at all.
   if M.offerScreenGone then M.offerScreenGone("claim") end
-  if M._recordClaim then M._recordClaim(canonical) end -- local history (#6)
+  -- Local history (#6). It needs a run to belong to, or the claim lands in the last one's bucket.
+  if M.run.active and M._recordClaim then M._recordClaim(canonical) end
   if M.latchBoonFlag then M.latchBoonFlag(canonical) end -- generic flags (v4.7.241)
   -- The bonuses panel is derived from the claim history, so it is stale the instant a claim
   -- lands. pcall'd: a display refresh must never break the claim path it hangs off.
   if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
-  M.reportBoonsSelected(canonical)
+  if reporting then M.reportBoonsSelected(canonical) end
   -- ...and arm the VERIFICATION. Everything above happens because we SENT the command
   -- (see the alias): the flag latches, the history records, the telemetry posts. Nothing
   -- yet knows whether the game accepted it. See M.onBoonClaimConfirmed below.
@@ -2828,19 +2869,23 @@ function M._flushPendingOffer(why)
   M.decho("posting /boons_offered (" .. tostring(why) .. ") at ripple "
     .. tostring(M.run and M.run.ripple))
   M._reportBoonsOfferedEnriched(list, rerolls)
-  -- The offer is off our hands, so the capture slot is free and the boon screen is the quietest
-  -- stretch of a run. After a pause, CONTEMPLATE THE OFFERED BOONS WE HAVE NO TEXT FOR (v4.7.391;
-  -- v4.7.324 did every one) plus one catalogue gap -- see `M._boonScreenContemplate`, which
-  -- refuses if anything has taken the slot in the meantime and stops at GO!.
-  if tempTimer and M.BOON_FILL_IDLE then
-    tempTimer(M.BOON_FILL_IDLE, function()
-      local ok, started = false, false
-      if M._boonScreenContemplate then ok, started = pcall(M._boonScreenContemplate, list) end
-      -- No chain means no chain END to print the summary at (v4.7.327): print it now.
-      if not (ok and started) and M.offerSummary then pcall(M.offerSummary, list) end
-    end)
-  end
+  M._offerAdvice(list)
   return true
+end
+
+-- The offer is off our hands, so the capture slot is free and the boon screen is the quietest
+-- stretch of a run. After a pause, CONTEMPLATE THE OFFERED BOONS WE HAVE NO TEXT FOR (v4.7.391;
+-- v4.7.324 did every one) plus one catalogue gap -- see `M._boonScreenContemplate`, which
+-- refuses if anything has taken the slot in the meantime and stops at GO!. Then the advisor's block.
+-- Called with reporting on (after the post) and off (from onBoonsOffered, v4.7.568).
+function M._offerAdvice(list)
+  if not (tempTimer and M.BOON_FILL_IDLE) then return end
+  tempTimer(M.BOON_FILL_IDLE, function()
+    local ok, started = false, false
+    if M._boonScreenContemplate then ok, started = pcall(M._boonScreenContemplate, list) end
+    -- No chain means no chain END to print the summary at (v4.7.327): print it now.
+    if not (ok and started) and M.offerSummary then pcall(M.offerSummary, list) end
+  end)
 end
 
 function M._reportBoonsOfferedEnriched(list, rerolls)

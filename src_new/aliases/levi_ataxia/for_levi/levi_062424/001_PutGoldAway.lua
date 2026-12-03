@@ -12,4 +12,4 @@ command: ''
 packageName: ''
 ]]--
 
-send("put gold in tophat")
+send("put gold in " .. (ataxia_isMaintainer() and "tophat" or ataxia_goldPack()))

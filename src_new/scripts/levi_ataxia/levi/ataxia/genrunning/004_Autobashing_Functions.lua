@@ -396,8 +396,14 @@ function ataxiaBasher_areabash()
 		ataxiaBasher.paused = false
 		ataxiaBasher.manual = false
 		ataxiaBasher.areabash = true
-		ataxiaBasher_generatePath()
+		if ataxiaBasher_generatePath() == false then
+			ataxiaBasher_areaoff()
+			return
+		end
 		raiseEvent("basher enabled")
+	else
+		-- This was a silent return (v4.7.568): F1 in a new area did nothing and gave no reason.
+		ataxiaEcho("No target list for <white>"..tostring(curArea).."<NavajoWhite> yet, so there is nothing to hunt. Press <green>F3<NavajoWhite> and walk: each denizen you meet joins the list. Then press <green>F3<NavajoWhite> and <green>F1<NavajoWhite>.")
 	end
 end
 

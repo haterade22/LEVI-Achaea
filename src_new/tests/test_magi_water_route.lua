@@ -13,6 +13,7 @@
 -- the target's afflictions are V3 branches written straight into the tracker, so haveAff,
 -- getAffProbabilityV3 and getStateProbabilityV3 are the real functions. One shared Lua state:
 -- every global, and table.contains, is restored at the end.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
 
 local before = {}
 for k, v in pairs(_G) do before[k] = v end

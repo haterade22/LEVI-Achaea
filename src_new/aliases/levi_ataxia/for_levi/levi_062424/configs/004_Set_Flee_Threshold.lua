@@ -14,5 +14,5 @@ command: ''
 packageName: ''
 ]]--
 
-ataxiaBasher.fleeThreshold = tonumber(matches[2])
-ataxiaEcho("Threshold for fleeing has been set to <a_green>"..ataxiaBasher.fleeThreshold.."hp. <NavajoWhite>We'll re-enter room while autobashing when above this amount.")
+local pct = ataxiaBasher_setFleeHp(matches[2])
+ataxiaEcho("The basher flees at <a_green>"..matches[2].." health<NavajoWhite>"..(pct and (" ("..pct.."% of your maximum)") or "").." and goes back in at 100%.")

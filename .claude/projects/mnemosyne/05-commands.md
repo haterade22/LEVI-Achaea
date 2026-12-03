@@ -167,6 +167,8 @@ capture is contending for at the same instant.
 | `mnem swarm assess <n>` | Pull threshold (default 3) |
 | `mnem swarm deep <ripple> <n>` / `deep off` | Depth-scaled threshold at/past a ripple |
 | `mnem swarm icewall on\|off` / `kite on\|off` / `panic on\|off` / `escape on\|off` | Per-branch toggles (all branches LIVE) |
+| `mnem swarm leap on\|off` | v4.7.568. `off` for a player with neither the LEAP skill (Survival) nor chitin greaves: each jump becomes a tumble, and no icewall is raised, because nothing could cross it |
+| `mnem swarm fly on\|off` | v4.7.568. `off` for a player with no wings and no flying ring: no escape waits at critical health for a takeoff that the game refuses (`S._canFly`) |
 | `mnem swarm panicat <hp%>` | Roll Hide panic threshold (default **35** since v4.7.218; also fires on the absolute `panicHp` floor, 3000, whichever is crossed first). Refused at any HP once a retreat has landed, except one retreat in the 6 s after recklessness is cured at critical health (v4.7.482, v4.7.506; see 07-explorer, "One retreat, then we fight") |
 | `mnem swarm magikite [on\|off]` | The Magi kite (v4.7.530, default on): below `escapeat` a Magi casts (stormhammer at 3+ denizens, the staffcast at 1-2), steps out on the cast line (outdoors: flies, then lands after one sip and one eat, v4.7.531) and comes back until 85% and cured. Without an argument: its state and the last reason it did not start or stopped ([08-magi-kite.md](08-magi-kite.md)) |
 | `mnem swarm escapeat <hp%>` | Low-HP escape threshold (default 35). A ground escape is refused once a retreat has landed (v4.7.482); the outdoor hover is not |

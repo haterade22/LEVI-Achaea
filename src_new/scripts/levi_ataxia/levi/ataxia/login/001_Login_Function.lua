@@ -28,6 +28,14 @@ function ataxia_loginCuringsetNormal()
   if ataxia_reapplyDefencePriorities then ataxia_reapplyDefencePriorities() end
 end
 
+-- A target from the first second, so that no code joins a nil into a text. The maintainer's is a name,
+-- and the `t` alias also calls it to the party. For everybody else that was a stranger's name on their
+-- party channel at each login, so they get a word and no call (v4.7.568).
+function ataxia_loginTarget()
+  if ataxia_isMaintainer() then return expandAlias("t Penwize") end
+  if target == nil or target == "" then target = "Nobody" end
+end
+
 function levilogin()
 -- First, so nothing below can stop it: the link is back, and which set the server is on is not known.
 if ataxia_prioLoginStart then ataxia_prioLoginStart() end
@@ -54,7 +62,12 @@ end
 ataxiaTemp.class = gmcp.Char.Status.class
 ataxiaTemp.me = gmcp.Char.Status.name
 battleRage_Timers = {}
-mmp.startup()
+-- The mapper is a package of its own. Without it this line stopped the whole login function (v4.7.568).
+if not ataxia_mapperStub() then
+  mmp.startup()
+else
+  ataxiaEcho("The Mudlet mapper is not installed. The area hunt (F1), <green>goto<NavajoWhite> and the escapes that walk need it: Toolbox > Package manager > mudlet-mapper.")
+end
 resetBashingStats()
 load_Combat_Tables()
 ataxia_createParry()
@@ -78,7 +91,7 @@ if parrying == nil then parrying = "auto" end
 ataxia.settings.use.parry = true
 ataxia.parry = "auto"
 if ataxiaTemp.parriedLimb == nil then ataxiaTemp.parriedLimb = "none" end
-tempTimer(10, [[send("queue add free get 50 ink from palette")]])
+if ataxia_isMaintainer() then tempTimer(10, [[send("queue add free get 50 ink from palette")]]) end
 tempTimer(12, [[send("queue add free inr all")]])
 
 tempTimer(30, [[setafflictionstackslevi()]])
@@ -141,7 +154,7 @@ ataxiaTemp.usedTree = nil
 -- A round sent while the link was down recorded alias text the server never got (ataxia/003). The
 -- next round sets the alias again.
 ataxiaTemp.roundSend = nil
-expandAlias("t Penwize")
+ataxia_loginTarget()
 tempTimer(14, [[send("queue add freestand wear armour")]])
 
 
@@ -294,7 +307,7 @@ end
 sendGMCP("IRE.Rift.Request")
 sendGMCP("Char.Skills.Get {}") -- request Char.Skills.Groups -> ataxiaGmcpConsumers caches ataxia.skills
 
-if ataxia.settings.autogallop then
+if ataxia.settings.autogallop and mmp.settings and mmp.settings.setOption then
 	mmp.settings:setOption("gallop", false)
 end
 

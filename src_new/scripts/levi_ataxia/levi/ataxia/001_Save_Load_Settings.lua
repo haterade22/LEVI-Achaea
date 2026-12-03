@@ -517,6 +517,7 @@ function ataxia_loadSettings()
   -- ataxiaNDB nil, which is what made qwp wrongly report the NDB as not loaded.)
   ataxia.loaded = true
 
+  if ataxia_mapperStub then ataxia_mapperStub() end
   raiseEvent("ataxia system loaded")
 	ataxia_saveSettings(false)
 end

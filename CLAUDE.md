@@ -244,6 +244,7 @@ Read the document of a system before you change that system. The left column kee
 | GUI System (ataxiagui) | `.claude/projects/gui/README.md` |
 | Player Database (ataxiaNDB) | `.claude/projects/ndb/README.md` |
 | Setup Wizard (leviSetup) | `.claude/projects/setup-wizard/README.md` |
+| The tutorial (`atut`), and what is the maintainer's own item and what every player gets | `.claude/projects/tutorial/README.md`. A release that adds or renames a player's command also changes its lesson; then run `tools/tutorial_pages.py` |
 | Mudlet Mapper (mmp) | `.claude/projects/mapper/README.md` (a separate package; never ship mapper items in Levi_Ataxia) |
 | Lessons Learned; Common Pitfalls & Solutions | `.claude/AGENTS.md` (grep the headings and the bold bullet openings; do not read it whole) |
 | Repository Structure; Build System (Muddler); VS Code; Combat Systems Index | `docs/reference/repository-and-build.md` |
@@ -257,7 +258,7 @@ Read the document of a system before you change that system. The left column kee
 
 ---
 
-**Last Updated**: 2026-11-13
+**Last Updated**: 2026-12-03
 **Project Lead**: Michael
 **Development Environment**: VS Code + Mudlet + Claude Code
 **Reference Systems**: Orion, Ataxia

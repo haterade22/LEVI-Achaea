@@ -32,7 +32,11 @@ The system relies heavily on GMCP for real-time game data. In Mudlet:
 
 ### 3. First-Time Setup (In-Game)
 
-After connecting to Achaea, run the setup wizard:
+> **The quick way: type `atut`.** The tutorial walks you through the install, your first hunt, the
+> Mnemosyne, duels and group fights, one short lesson at a time. It asks you once by itself after the
+> install. The same lessons are a page: [docs/tutorial.md](docs/tutorial.md).
+
+The setup wizard has every setting:
 
 ```
 ataxia setup
@@ -40,13 +44,13 @@ ataxia setup
 
 #### Step 1: Install the subsystems
 
-Run these three commands to initialise everything:
+```
+atinstall          -- Core system (type twice within 5s to confirm). Run it ONCE: it resets your settings
+abinstall          -- Basher (hunting system). It fills in what is missing and keeps your own values
+```
 
-```
-atinstall          -- Core system (type twice within 5s to confirm)
-abinstall          -- Basher (hunting system)
-aninstall          -- Name Database (player tracking)
-```
+The name database makes itself on the first load. `aninstall` **erases** it and starts an empty one, so
+you need that command only if you want to throw the names away.
 
 Or use `ataxia setup install` for a guided walkthrough that explains each step.
 
@@ -141,12 +145,13 @@ Automated combat for 18+ classes. Each class has its own subdirectory under `src
 
 | Class | Command | Kill Route |
 |-------|---------|------------|
-| Serpent | `ek` | Ekanelia lock, darkshade, scytherus. `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
+| Serpent | `zz`/`vv`/`xx`, `sr` in a group | Ekanelia lock, darkshade, scytherus. `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
 | Shaman | `zz` | Tzantza, affliction locks, bleed |
 | Blademaster | `bmd`/`bmbs` | Limb prep, brokenstar |
 | Infernal DWC | `zz` | Vivisect, damage kill |
-| Apostate | `ll`/`corr` | Lock, corrupt, vivisect |
-| Monk (Shikudo) | varies | Limb prep, spinkick |
+| Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect |
+| Monk (Shikudo) | `zz`/`xx`, `sr`/`srd` in a group | Limb prep, spinkick |
+| Magi | `xx`/`ww`/`zz`/`cc`, `sr` in a group | Fire burns, water freeze, salve push, lock. The tutorial teaches this class: `atut duel`, `atut group` |
 
 ### Automated Basher
 
@@ -154,14 +159,23 @@ PvE hunting system with 20+ class support, area pathing, and safety features.
 
 **Location**: `src_new/scripts/levi_ataxia/levi/ataxia/basher/` and `genrunning/`
 
+| Key or command | What it does |
+|---|---|
+| **F3** | Manual hunt on or off: you walk, it fights, and each denizen you meet joins the area's target list |
+| **F1** | Area hunt on or off: it walks the area and fights. It needs a target list and the mapper (below) |
+| `bash pause` | Hold, and go on |
+| `why` | What it chose last, and why it waits |
+
+The area hunt, `goto` and the walks away from danger use the Mudlet **mapper**, which is a package of its
+own (Package Manager > mudlet-mapper). The lessons of `atut hunt` go through all of it.
+
 ```lua
-ataxiaBasher.paused = false   -- Enable basher
-ataxiaBasher.paused = true    -- Pause basher
-ataxiaBasher_manual()         -- Single-room manual mode
-ataxiaBasher_areabash()       -- Full area automation
+-- The same from Lua, for your own scripts
+ataxiaBasher_manual()         -- F3
+ataxiaBasher_areabash()       -- F1
 
 -- Configure
-ataxiaBasher.goldPack = "pack436363"
+ataxiaBasher.goldPack = "pack12345"
 ataxiaBasher.shieldTimers = { ["a mhun knight"] = 4.7 }
 ataxiaBasher.ldeckRules = {
   { mob = "an elite mhun keeper", count = 3, cards = {"maran", "matic"} },
@@ -409,4 +423,5 @@ Eight hook scripts live in `.claude/hooks/` and are registered in `.claude/setti
 | [README.md](README.md) | Project overview, build instructions, repo structure |
 | [CLAUDE.md](CLAUDE.md) | Rules for every change (build, test, release, conventions) and the index ("Where Things Are") to the system, class and game documents |
 | [CHANGELOG.md](CHANGELOG.md) | Detailed change history |
+| [docs/tutorial.md](docs/tutorial.md) | The in-game tutorial (`atut`) as a page: setup, hunting, the Mnemosyne, duels, group fights, tools |
 | [docs/legend-deck.md](docs/legend-deck.md) | Legend Deck card effects and PVE guide |

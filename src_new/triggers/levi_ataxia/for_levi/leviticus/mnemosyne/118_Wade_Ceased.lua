@@ -36,4 +36,6 @@ patterns:
 -- (mnemosyne/019). Seen twice on 2026-12-02: kb/raw/live/gowade_session_2026-12-02.txt.
 if ataxiaGoWade_onWadeCeased then ataxiaGoWade_onWadeCeased() end
 -- The wade did not land, so the next ripple line is not the answer to it (v4.7.564, M.onRipple).
+local M = ataxia and ataxia.mnemosyne
+if M and M.run and M._auto and not M._auto() then M.run.active = false end -- we are still outside (v4.7.568)
 if ataxiaTemp then ataxiaTemp.mnemResumedAt = nil end

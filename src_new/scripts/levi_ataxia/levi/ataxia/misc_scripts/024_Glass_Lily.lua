@@ -50,6 +50,7 @@ ataxiaTemp = ataxiaTemp or {}
 
 local LILY_EVERY = 3600   -- seconds from one confirmed drop to the next
 local LILY_RETRY = 300    -- an attempt with no drop line: try again after this long
+local LILY_MISSES = 3     -- after this many attempts in a row with no drop line, try once an hour only
 
 local function now() return (getEpoch and getEpoch()) or os.time() end
 
@@ -67,7 +68,10 @@ function ataxia_lilyWait(t)
   t = t or now()
   local sinceDrop = t - (tonumber(ataxiaTemp.lilyDroppedAt) or -1e9)
   local sinceTry = t - (tonumber(ataxiaTemp.lilyTriedAt) or -1e9)
-  return math.max(0, LILY_EVERY - sinceDrop, LILY_RETRY - sinceTry)
+  -- Not for the maintainer, who owns them: after a restart the drop can fail until the hour of the last one
+  -- is over, and then the next try must come soon.
+  local none = (tonumber(ataxiaTemp.lilyMisses) or 0) >= LILY_MISSES and not ataxia_isMaintainer()
+  return math.max(0, LILY_EVERY - sinceDrop, (none and LILY_EVERY or LILY_RETRY) - sinceTry)
 end
 
 -- Drop every lily we carry if one is due. `force` (the `lily now` command) skips both the
@@ -78,6 +82,9 @@ function ataxia_lilyDrop(reason, force)
     if ataxia_lilyWait() > 0 then return false end
   end
   ataxiaTemp.lilyTriedAt = now()
+  -- Counted up here and cleared by the drop line. A player who owns no lilies got three refusals every
+  -- five minutes, for ever (v4.7.568).
+  ataxiaTemp.lilyMisses = (tonumber(ataxiaTemp.lilyMisses) or 0) + 1
   local sp = (ataxia.settings and ataxia.settings.separator) or ";"
   local cmds = {}
   for i = 1, ataxia_lilyCount() do cmds[i] = "drop lily" end
@@ -85,6 +92,9 @@ function ataxia_lilyDrop(reason, force)
   if ataxiaEcho then
     ataxiaEcho("Glass lily: dropping <cyan>" .. #cmds .. "<reset>"
       .. (reason and (" (" .. reason .. ")") or "") .. ".")
+    if ataxiaTemp.lilyMisses == LILY_MISSES and not ataxia_isMaintainer() then
+      ataxiaEcho("No lily fell the last times. I now try once an hour. If you have none: <green>lily off<reset>.")
+    end
   end
   return true
 end
@@ -93,7 +103,7 @@ end
 -- Several lines arrive together for one batch; each re-stamps the same moment, which is harmless.
 function ataxia_lilyDropped()
   ataxiaTemp.lilyDroppedAt = now()
-  ataxiaTemp.lilyTriedAt = nil
+  ataxiaTemp.lilyTriedAt, ataxiaTemp.lilyMisses = nil, nil
 end
 
 -- Every prompt. Cheap: two subtractions unless a drop is due.

@@ -35,4 +35,6 @@ patterns:
   type: 1
 ]]--
 
-send("put sovereigns in tophat")
+-- Leviticus only (v4.7.568): gold that leaves a container goes into the top hat at once. Anybody else who
+-- takes gold out of a pack wants it in hand.
+if ataxia_isMaintainer() then send("put sovereigns in tophat") end

@@ -15,18 +15,27 @@ In-game configuration wizard accessed via `ataxia setup`.
 | `ataxia setup` | Main menu |
 | `ataxia setup class` | Set/auto-detect class |
 | `ataxia setup separator` | Command separator |
-| `ataxia setup weapons` | Weapon IDs |
-| `ataxia setup basher` | Basher settings (flee, gold pack, shield swap) |
+| `ataxia setup weapons` | Weapon IDs. Slots `staff` and `shield` are also what a Magi holds (`ataxia_magiHands`); `none` leaves that hand alone. The scan does not list shields |
+| `ataxia setup basher` | Basher settings (flee, gold pack, shield swap). `flee <hp>` and `bash threshold <hp>` set the percentage that the basher reads (`ataxiaBasher_setFleeHp`, v4.7.568: before, the number did nothing after the first load) |
 | `ataxia setup sipping` | Health/mana sip thresholds |
 | `ataxia setup tracking` | Affliction tracking status (V3 is always on) |
 | `ataxia setup combat` | Party relay, auto-loot, gag clot |
 | `ataxia setup gui` | Toggle GUI on/off |
 | `ataxia setup ndb` | NDB highlight colours |
-| `ataxia setup install` | Guided install walkthrough (atinstall/abinstall/aninstall) |
+| `ataxia setup install` | Guided install walkthrough (atinstall/abinstall). The page `ndb` and `all` do not run `aninstall` while the database holds names (v4.7.568: both erased a full one with no question) |
+| `ataxia setup save` | Save now |
+| `ataxia setup tutorial` | The tutorial, the same as `atut` ([../tutorial/README.md](../tutorial/README.md)) |
 | `ataxia setup status` | One-page settings overview |
 | `ataxia setup guide` | Configuration guides (ataxia/basher/ndb) |
 | `ataxia setup reporting` | Mnemosyne run tracker (token, auto on/off, test) |
 | `ataxia setup earrings [auto]` | Travel earrings: `auto` sends EARRINGS and saves every partner |
+
+**The guides are checked.** Until v4.7.568 `ataxia setup guide` told new players to type commands that no alias takes
+(`bash on`, `bash danger <mob>`, `defadd`, `an <name>`). `tools/tutorial_pages.py --check` now tries each command that this
+file prints in its command colours against the active aliases, so a new row must name a real one.
+
+**`atinstall` asks each time.** The alias keeps the question open for 5 seconds and then forgets it. Before v4.7.568 the
+first "yes" stayed for the session, and a second `atinstall` erased the settings with no question.
 
 **Earrings are paired with PLAYERS, and pairings change (v4.7.488).** `ataxia setup earrings auto`
 saves every `Earring#N ... is paired with <Name>.` row (with or without `(M)`) as

@@ -4,6 +4,7 @@
 -- hold hygiene, and resets. Timer-fired paths (fallback/hold timeouts) are
 -- validated in-game; everything here is deterministic.
 
+ataxia_isMaintainer = function() return true end -- the maintainer's bracers (misc_scripts/038); the runner puts it back
 require("mock_mudlet")
 
 -- Controllable clock (009 prefers getEpoch when present).
@@ -482,6 +483,75 @@ describe("swarm stage 2 — icewall (indoors)", function()
     M.run.ripple = 2
     S.onRipple()                              -- genuine boundary: fresh layout
     expect(S.wallRaised[200]).toBe(nil)
+  end)
+
+  -- A PLAYER WHO IS NOT THE MAINTAINER (v4.7.568). Every pull indoors sent the maintainer's bracers id, a refused
+  -- command in the place of the wall, and every jump was a LEAP, which takes 18,999 lessons of Survival.
+  local function another(own, fn)
+    local real, realOwn = ataxia_isMaintainer, ataxia_artefact
+    ataxia_isMaintainer = function() return false end
+    ataxia_artefact = function(power) return own[power] and { id = own[power] } or nil end
+    local ok, err = pcall(fn)
+    ataxia_isMaintainer, ataxia_artefact = real, realOwn
+    local s = S._cfg()
+    s.leap, s.fly = true, true
+    if not ok then error(err, 0) end
+  end
+
+  it("another player without Bracers of Frost pulls without a wall, and no id of ours is sent", function()
+    fixture(3)
+    gmcp.Room.Info.details = { "indoors" }
+    another({}, function()
+      expect(S.onTick()).toBeTrue()
+      expect(S.mode).toBe("pull")
+      expect(withAlias(S.decorate("attack", ";")):find("bracers", 1, true)).toBeNil()
+      local said, realEcho = "", M.echo
+      M.echo = function(m) said = said .. m end
+      S.status()
+      M.echo = realEcho
+      expect(said:find("no Bracers of Frost", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("...and with them points their own", function()
+    fixture(3)
+    gmcp.Room.Info.details = { "indoors" }
+    another({ frost_mastery = "777" }, function()
+      S.onTick()
+      expect(withAlias(S.decorate("attack", ";"))).toBe("attack;lvmove <stand/point bracers777 south/leap s>")
+    end)
+  end)
+
+  it("with no Bracers of Flame the wall is left standing at once, with no melt command", function()
+    fixture(0)
+    S.wallRaised[200] = "south"
+    MAP.current = 200
+    another({ frost_mastery = "777" }, function()
+      expect(S.onTick()).toBeFalse()
+      expect(S.wallRaised[200]).toBe(nil)
+      for _, c in ipairs(sent) do expect(c:find("at icewall", 1, true)).toBeNil() end
+    end)
+  end)
+
+  it("`mnem swarm leap off`: no wall that only a leap can cross, and each jump is a tumble", function()
+    fixture(3)
+    gmcp.Room.Info.details = { "indoors" }
+    S._cfg().leap = false
+    expect(S._icewallOn()).toBeFalse()
+    expect(S.moveVerb("s")).toBe("tumble")
+    S.onTick()
+    expect(S.mode).toBe("pull")
+    S._cfg().leap = true
+    expect(S._icewallOn()).toBeTrue()
+    expect(S.moveVerb("s")).toBe("leap")
+  end)
+
+  it("`mnem swarm fly off`: no escape waits for a takeoff", function()
+    fixture(1)
+    expect(S._canFly()).toBeTrue()
+    S._cfg().fly = false
+    expect(S._canFly()).toBeFalse()
+    S._cfg().fly = true
   end)
 
   it("panic tumble avoids the walled edge in a fight-in-place room", function()
@@ -1547,6 +1617,15 @@ describe("which jump -- Bard backflips, everyone leaps", function()
     gmcp.Char = { Status = { class = "Runewarden" } }
     S._tacticalGo("s", nil)
     expect(lastJump()).toBe("queue addclear free lvmove <stand/leap s>")
+  end)
+
+  it("`mnem swarm leap off` leaves the backflip alone: it is the Bard's own jump", function()
+    fixture(1); ataxiaBasher.inMnemosyne = true
+    asBard()
+    S._cfg().leap = false
+    local verb = S.moveVerb("s")
+    S._cfg().leap = true
+    expect(verb).toBe("backflip")
   end)
 
   -- The safeguard. Several of this module's jumps exist to clear our OWN icewall, and
