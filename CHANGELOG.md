@@ -2,6 +2,15 @@
 
 ---
 
+## 2026-12-03 - v4.7.584: the updater warns only about a newer version
+
+**Why.** After an import by hand, the updater said "Installed v4.7.583 but the latest version is v4.7.563". It remembers the version of its last check, and it
+warned when the two numbers were different, also when ours was the newer one.
+
+- **After an install**, the warning comes only when the installed version is older than the known latest version.
+- **The version check** has the same rule. It said "New version available" also for an older published version.
+- The versions are compared number by number (`ataxia.updater.isNewer`). An answer that is not a version number is still shown.
+
 ## 2026-12-03 - v4.7.583: stocklog extras knows an artefact under its other name
 
 **Why.** The first live report missed six extras. A stocking gives the Logosmas version of an artefact, and that has its own name: two `Ironbeard's armband`

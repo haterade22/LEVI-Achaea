@@ -33,6 +33,21 @@ local function installed(name)
   return false
 end
 
+-- Is version `a` newer than version `b`? Number by number: 4.7.1000 is newer than 4.7.583. A text that is
+-- not a version number counts as newer when it differs, so a bad answer is shown and not hidden.
+function ataxia.updater.isNewer(a, b)
+  a, b = tostring(a or ""), tostring(b or "")
+  if not (a:match("^%d[%d%.]*$") and b:match("^%d[%d%.]*$")) then return a ~= b end
+  local x, y = {}, {}
+  for n in a:gmatch("%d+") do x[#x + 1] = tonumber(n) end
+  for n in b:gmatch("%d+") do y[#y + 1] = tonumber(n) end
+  for i = 1, math.max(#x, #y) do
+    local p, q = x[i] or 0, y[i] or 0
+    if p ~= q then return p > q end
+  end
+  return false
+end
+
 -- Is this one of our packages? Loose, as it always was: a copy from the loose XML has the name of that file.
 function ataxia.updater.isOurs(name)
   local n = tostring(name or ""):lower()
@@ -130,7 +145,7 @@ function ataxia.updater.onDownloadDone(_, filename)
       f:close()
       os.remove(filename)
       ataxia.updater.latestKnown = latest
-      if latest ~= ataxiaVersion then
+      if ataxia.updater.isNewer(latest, ataxiaVersion) then
         cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <orange>The Book of Leviticus v" .. ataxiaVersion .. " loaded.\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>New version available: " .. latest .. "\n")
         cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Type SYSUPDATE to update.\n")
@@ -209,7 +224,9 @@ function ataxia.updater.onInstalled(_, name)
   ataxia.updater._installOk = true
   tempTimer(1, string.format("ataxia.updater.removeOther(%q)", name))
   local latest = ataxia.updater.latestKnown
-  if latest and ataxiaVersion and ataxiaVersion ~= latest then
+  -- Only when ours is OLDER: `latestKnown` is from the last check, so after an import by hand of a newer
+  -- package it is the old number (the maintainer saw "Installed v4.7.583 but the latest version is v4.7.563").
+  if latest and ataxiaVersion and ataxia.updater.isNewer(latest, ataxiaVersion) then
     -- GitHub's releases/latest/download redirect is CDN-cached for a few
     -- minutes after a release publishes, and version.txt can run ahead of
     -- the pushed tags -- either way an old asset installs as "success".

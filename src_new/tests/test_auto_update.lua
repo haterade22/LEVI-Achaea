@@ -382,6 +382,46 @@ describe("SYSUPDATE with both names of the package", function()
   ataxia_Echo, getPackages = realEcho, nil
 end)
 
+describe("the version messages warn only when the published version is newer (v4.7.584)", function()
+  local function installedWith(ours, latest)
+    reset()
+    local was = ataxiaVersion
+    ataxiaVersion, ataxia.updater.latestKnown = ours, latest
+    ataxia.updater.onInstalled("sysInstallPackage", "Levi_Ataxia")
+    ataxiaVersion = was
+    return echoed("but the latest version is")
+  end
+  local function checkedWith(ours, latest)
+    reset()
+    local was = ataxiaVersion
+    ataxiaVersion = ours
+    ataxia.updater.versionFile = TMP .. "/levi_version_check.txt"
+    write(ataxia.updater.versionFile, latest)
+    ataxia.updater.onDownloadDone(nil, ataxia.updater.versionFile)
+    ataxiaVersion = was
+    return echoed("New version available"), echoed("is up to date")
+  end
+
+  it("after an install: an older package warns, the same and a newer one do not", function()
+    expect(installedWith("4.7.563", "4.7.583")).toBe(true)
+    expect(installedWith("4.7.583", "4.7.583")).toBe(false)
+    expect(installedWith("4.7.583", "4.7.563")).toBe(false)
+    expect(installedWith("4.7.1000", "4.7.583")).toBe(false) -- numbers, not text
+    expect(installedWith("4.7.583", "4.7.1000")).toBe(true)
+  end)
+
+  it("the version check: the same rule", function()
+    local new, same = checkedWith("4.7.563", "4.7.583")
+    expect(new).toBe(true); expect(same).toBe(false)
+    new, same = checkedWith("4.7.583", "4.7.563")
+    expect(new).toBe(false); expect(same).toBe(true)
+  end)
+
+  it("an answer that is not a version number is shown", function()
+    expect((checkedWith("4.7.583", "404:NotFound"))).toBe(true)
+  end)
+end)
+
 -- Restore what other test files share.
 getMudletHomeDir, cecho, tempTimer = realHome, realCecho, realTimer
 saveProfile, uninstallPackage, installPackage, ataxia_saveSettings = nil, nil, nil, nil
