@@ -102,7 +102,10 @@ we dont have in the database").** This REVERSES the offer-screen half of v4.7.32
 chain now contemplates an offered boon only when `M._boonDescribed(name)` is false -- no description
 in the boon library or in the seed -- and the two one-per-screen extras (a description gap, a combo
 component) obey the same test. A screen of known boons sends nothing and prints nothing; the offer
-summary still prints. Re-reading KNOWN boons for changed text is now `mnem boonfill`'s job alone.
+summary still prints. **Since v4.7.589 a boon that was never contemplated (no `contemplatedAt`, no legacy `comboChecked`) is
+asked too, once, whatever text we hold** (user: "They should boon contemplate if they are missing boon data"): the offer
+screen gives the text, and only a contemplate gives the conflicts, the category and the echo limit. Live, 194 of 462 boons
+had none, and the summary said "locks out: unknown (not contemplated)". The two extras still go by the text alone. Re-reading KNOWN boons for changed text is now `mnem boonfill`'s job alone.
 
 **CONTEMPLATE EVERY BOON, EVERY TIME (v4.7.324, user: "we should boon contemplate all boons no
 matter what as they constantly change these"; offer-screen half REVERSED in v4.7.391, above).** A boon

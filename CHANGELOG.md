@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-03 - v4.7.589: a boon screen contemplates each boon that we miss data of
+
+**Why.** The maintainer, with an offer summary that said "locks out: unknown (not contemplated)" for two boons: "They should boon contemplate if they are missing boon data". Since v4.7.391 the screen asked only about a boon
+with no description. The offer screen prints the description, so nearly every boon counted as known, and its conflicts, category and echo limit were never read. In the live catalogue 194 of 462 boons had no contemplate.
+
+- **`M._boonScreenContemplate` (`mnemosyne/004`) also asks about an offered boon that was never contemplated**, once. The summary and the recommendation print after the answers, so they use the conflicts and the category.
+  A boon that was contemplated before is not asked again, as v4.7.391 wants.
+- `mnem boonfill all` reads the rest of the catalogue in one go, in a quiet moment.
+
+Tests: `test_mnemosyne.lua`, "only the offered boons we miss data of are contemplated". Not seen on a live screen yet.
+
 ## 2026-12-03 - v4.7.588: an extra is the same power at the same level, and packs do not count
 
 **Why.** The maintainer, about `stocklog extras`: "Backpacks dont count in this. Additionally, the artefacts have to be an exactly match according to artefact

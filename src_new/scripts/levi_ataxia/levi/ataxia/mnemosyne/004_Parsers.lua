@@ -2875,7 +2875,7 @@ function M._flushPendingOffer(why)
 end
 
 -- The offer is off our hands, so the capture slot is free and the boon screen is the quietest
--- stretch of a run. After a pause, CONTEMPLATE THE OFFERED BOONS WE HAVE NO TEXT FOR (v4.7.391;
+-- stretch of a run. After a pause, CONTEMPLATE THE OFFERED BOONS WE MISS DATA OF (v4.7.589;
 -- v4.7.324 did every one) plus one catalogue gap -- see `M._boonScreenContemplate`, which
 -- refuses if anything has taken the slot in the meantime and stops at GO!. Then the advisor's block.
 -- Called with reporting on (after the post) and off (from onBoonsOffered, v4.7.568).
@@ -2972,8 +2972,8 @@ end
 -- and its old quote, category and combo status for good.
 --
 -- So contemplation is now a CYCLE, and nothing leaves it:
---   * an offered boon is contemplated once that offer has posted -- since v4.7.391 only when we have
---     no description of it (`_boonScreenContemplate`; user: "only ... new boons");
+--   * an offered boon is contemplated once that offer has posted -- only when it was never contemplated
+--     or we have no description of it (`_boonScreenContemplate`, v4.7.391 and v4.7.589);
 --   * `mnem boonfill` works through the WHOLE catalogue, never-contemplated first (seeded combo boons
 --     first among those), then oldest `contemplatedAt` -- so a full cycle simply starts over;
 --   * a complete, validated contemplate UPDATES the text as well as the rest, and says when it changed.
@@ -3101,9 +3101,15 @@ end
 -- contemplate new boons that we dont have in the database." That REVERSES v4.7.324 ("contemplate
 -- all boons no matter what as they constantly change these"), which spent four commands and four
 -- "contemplating ..." lines on every screen to re-read text we already had. So an offered boon is
--- contemplated only when we hold no description of it, and so are the two one-per-screen extras
--- (a description gap, a combo component). Re-reading KNOWN boons for changes is now what
--- `mnem boonfill` is for: it still walks the whole catalogue, stalest first.
+-- contemplated only when its data is missing, and the two one-per-screen extras (a description gap,
+-- a combo component) only when we hold no description. Re-reading KNOWN boons for changes is now
+-- what `mnem boonfill` is for: it still walks the whole catalogue, stalest first.
+--
+-- MISSING DATA IS MORE THAN A MISSING TEXT (v4.7.589). User, with a screen that said "locks out:
+-- unknown (not contemplated)" twice: "They should boon contemplate if they are missing boon data".
+-- The offer screen prints the text, so the description alone made a boon "known" for good, while its
+-- conflicts, category and echo limit come only from a CONTEMPLATE: 194 of 462 boons in the live
+-- catalogue had never had one. Once contemplated, a boon is not asked again here.
 --
 -- Never starts while another capture holds the slot, and stops at GO!.
 function M._boonScreenContemplate(list)
@@ -3113,10 +3119,15 @@ function M._boonScreenContemplate(list)
   local function want(name)
     return name and not queued[name] and not M.boonUnknown(name) and not M._boonDescribed(name)
   end
+  local meta = {} -- text known, the rest missing: not counted as "learned"
   for _, b in ipairs(type(list) == "table" and list or {}) do
     local name = baseName(type(b) == "table" and b.name or b)
     if want(name) then
       queued[name] = true
+      todo[#todo + 1] = name
+    elseif name and not queued[name] and not M.boonUnknown(name)
+        and contemplatedAt(M.boonInfo and M.boonInfo(name)) == nil then
+      queued[name], meta[name] = true, true
       todo[#todo + 1] = name
     end
   end
@@ -3130,7 +3141,7 @@ function M._boonScreenContemplate(list)
     if want(gap) then queued[gap] = true; todo[#todo + 1] = gap; break end
   end
   if #todo == 0 then return false end
-  local ctx = M._fillCtx({}, true)
+  local ctx = M._fillCtx(meta, true)
   ctx.offered = list -- the advisor's summary prints when this chain ends (v4.7.327)
   M._boonFillNext(todo, 1, 0, ctx)
   return true

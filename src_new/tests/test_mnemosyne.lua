@@ -7685,7 +7685,9 @@ end)
 
 -- v4.7.391 reversed v4.7.324's "every boon, every screen". User: "We should only need to contemplate
 -- new boons that we dont have in the database."
-describe("only the offered boons we have no text for are contemplated (v4.7.391)", function()
+-- v4.7.589, user: "They should boon contemplate if they are missing boon data": a boon that was never
+-- contemplated misses its conflicts, category and echo limit, whatever text the offer screen gave us.
+describe("only the offered boons we miss data of are contemplated (v4.7.391, v4.7.589)", function()
   -- Records the contemplates a run sends; each capture answers with a whole block. Timers are
   -- QUEUED and run in order after the call returns, as Mudlet runs them -- firing them inline would
   -- reverse the order of the sends and hide the wait-for-the-slot path.
@@ -7722,10 +7724,10 @@ describe("only the offered boons we have no text for are contemplated (v4.7.391)
     M.boonGaps = function() return { "Hole" } end
     local asked
     local ok, err = pcall(function()
-      asked = run({ ["Desperation"] = { description = "d" }, ["Restoration"] = { description = "d" } }, function()
+      asked = run({ ["Desperation"] = { description = "d", contemplatedAt = 5 },
+                    ["Restoration"] = { description = "d", comboChecked = true } }, function()
         M._capturing = false
         M._boonScreenContemplate({ { name = "Desperation" }, { name = "(ECHO) Restoration" },
-          { name = "Berkana Surround" }, -- seeded: its text is in the seed
           { name = "(ECHO) Novel Boon" }, { name = "Novel Boon" } })
       end)
     end)
@@ -7742,8 +7744,9 @@ describe("only the offered boons we have no text for are contemplated (v4.7.391)
     M.boonGaps = function() return {} end
     local ok, err = pcall(function()
       local started
-      local asked, _, said = run({ ["Pinpoint"] = { description = "d" }, ["Training Arc"] = { description = "d" },
-                                   ["Child of Chaos"] = { description = "d" }, ["Restoration"] = { description = "d" } },
+      local function known() return { description = "d", contemplatedAt = 5 } end
+      local asked, _, said = run({ ["Pinpoint"] = known(), ["Training Arc"] = known(),
+                                   ["Child of Chaos"] = known(), ["Restoration"] = known() },
         function()
           M._capturing = false
           started = M._boonScreenContemplate({ { name = "Pinpoint" }, { name = "Training Arc" },
@@ -7754,6 +7757,30 @@ describe("only the offered boons we have no text for are contemplated (v4.7.391)
       expect(table.concat(said, "\n")).toBe("")
     end)
     M.boonGaps = realGaps
+    if not ok then error(err, 0) end
+  end)
+
+  -- The live screen of 2026-12-03, 14:53: the summary said "locks out: unknown (not contemplated)" twice.
+  it("text but never contemplated: asked once, its conflicts are learned, and the next screen asks nothing", function()
+    local realGaps, realCombo = M.boonGaps, M.comboGaps
+    M.boonGaps, M.comboGaps = function() return {} end, function() return {} end
+    local ok, err = pcall(function()
+      local lib = { ["Evocation of Earth"] = { description = "Some text.", rarity = "rare" },
+                    ["Restoration"] = { description = "d", contemplatedAt = 5 } }
+      local offer = { { name = "Evocation of Earth" }, { name = "Restoration" } }
+      local started
+      local asked, _, said = run(lib, function()
+        M._capturing = false
+        started = M._boonScreenContemplate(offer)
+      end)
+      expect(started).toBe(true)
+      expect(table.concat(asked, ",")).toBe("Evocation of Earth")
+      expect(lib["Evocation of Earth"].contemplatedAt ~= nil).toBeTrue()
+      expect(table.concat(said, "\n"):find("Boon catalogue updated", 1, true)).toBeNil()
+      local again = run(lib, function() M._boonScreenContemplate(offer) end)
+      expect(#again).toBe(0)
+    end)
+    M.boonGaps, M.comboGaps = realGaps, realCombo
     if not ok then error(err, 0) end
   end)
 

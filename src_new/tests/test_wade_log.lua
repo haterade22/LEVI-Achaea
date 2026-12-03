@@ -307,10 +307,16 @@ describe("wade log: a wade from the first line to the last", function()
     expect(M._inRun() and true or false).toBe(false) -- nothing is reported (our own record of the run goes on, v4.7.568)
     expect(table.concat(sent, "|")).toBe("stat")
     local function nextRipple(n) feed(screen("A boon", "B boon")); wait(4); feed(status(n)); feed("GO!"); feed(status(n)); wait(3) end
+    -- The boon screen asks about a boon that was never contemplated (mnemosyne/004, v4.7.589): not the recorder.
+    local function own()
+      local out = {}
+      for _, c in ipairs(sent) do if not c:find("^boon contemplate [AB] boon$") then out[#out + 1] = c end end
+      return table.concat(out, "|")
+    end
     nextRipple(6); nextRipple(14)
-    expect(#sent).toBe(1)
+    expect(own()).toBe("stat")
     nextRipple(15)
-    expect(#sent).toBe(2) -- once in ten ripples
+    expect(own()).toBe("stat|stat") -- once in ten ripples
   end)
 
   it("a re-read of the old reward message ends nothing", function()
