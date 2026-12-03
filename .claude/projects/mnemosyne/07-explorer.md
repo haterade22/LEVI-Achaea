@@ -550,9 +550,10 @@ Three consequences of the same reasoning error, all fixed together:
   nothing to backflip on. `_tacticalGo` now sends `cq all` first. **A hold stops the NEXT round
   being queued; it cannot retract one the server already holds.** Skipped in LAVA (that queued
   escape is keeping us alive) and never reached by the PULL path (whose escape rides the attack).
-- **No route did not mean no exit.** `_backDir` returns nil whenever
+- **No route did not mean no exit.** `_backDir` returned nil whenever
   `explore.fromRoom == MAP.current` or the anchor is stale -- both normal after a pull, a tumble
-  or a forced move -- and the room had an east exit throughout. `S._escapeLastResort()` takes any
+  or a forced move (since v4.7.594 the first case asks the map: "The way back while a pull waits",
+  below) -- and the room had an east exit throughout. `S._escapeLastResort()` takes any
   planar non-lava exit when `S._dyingFast()` (the time-to-death watchdog, or the absolute
   `panicHp` floor -- **not** `_panicHpHit`, whose `panicAt` defaults to the same 35 as `escapeAt`
   and would make it fire always). Reuses `S._panicDir` as the scanner; echoes the downgrade
@@ -808,6 +809,21 @@ Pure logic (threshold, `_backDir`, the state machine, decorator, resets) is unit
 
 See also: [04-ripple-map.md](04-ripple-map.md) (the `MAP` graph API this reuses), [05-commands.md](05-commands.md) (`mnem` dispatch), [01-architecture.md](01-architecture.md) (run lifecycle / gating).
 
+
+### The way back while a pull waits (v4.7.594)
+
+Each move of ours writes `explore.fromRoom` = the room we stand in, at the moment when it is SENT (`M._tacticalArm`). So while a pull or an
+escape waited for balance, `fromRoom` was the current room and `S._backDir` said "no way back". In seven sessions of decision logs, 24
+emergencies said `NO VALIDATED ROUTE`. In 21 of them a pull was under way, and 4 of those 21 took an unexplored door. Health low but not dying fast:
+the same gap said "no route out" and we stayed.
+
+- **`S._backDir` asks `M._inbound()` then** (008, v4.7.262; it reads `MAP._lastArrival`, the arrival that the game confirmed). The other checks do
+  not change: the edge must be proven, and not lava. It has a fourth return value, the room behind that door, for `S.funnelRoom`.
+- **Our own icewall in that door** is no way back while a leg is out: the game refuses the jump, and a tumble does not cross a wall. With good legs `S.moveVerb` jumps.
+- **No new wall with a leg out** (`S._escapeCmds`, `S._tacticalGo`): the pull becomes a plain walk, and an escape becomes the tumble. The reason is in the decision log
+  ("a leg is out: no wall"). A wall costs 2.45 s of equilibrium before the jump (`kb/mechanics/walls-and-jumps.md`).
+- **Not proven:** that this saves a life. In the death that showed it (2026-12-03 10:24, a nascent vampire, ripple 41) the leg broke again after the pull was sent,
+  and that denizen follows through a door. Tests: `test_way_back_in_a_pull.lua`. Not yet seen in a fight.
 
 ### A lost escape move is found in a second; its refusals show (v4.7.515)
 

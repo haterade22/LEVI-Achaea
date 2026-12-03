@@ -1770,3 +1770,17 @@ question in `misc_scripts/038_Own_Items.lua`, never a constant. (2) Read a new g
 list, no artefact. (3) A text that tells a player what to type is checked by a machine (`tools/tutorial_pages.py --check`). That proves that the
 command exists, not that it does what the sentence says: a reader who did not write it checks each sentence. (4) A test profile is a
 stranger, and a file that needs the maintainer's items says so.
+
+### A fact with two sources: one consumer moved to the good one, the others stayed (v4.7.594)
+
+`explore.fromRoom` is written when a move is SENT. The lava code found out in v4.7.262 that this is wrong while a move waits, and it got `M._inbound()`, which reads the
+arrival that the game confirmed. `S._backDir`, the way back of every retreat, kept the old field for 330 releases. A pull writes the field itself, so 21 of 24 emergencies in seven sessions
+said "NO VALIDATED ROUTE" with a cleared room behind us. A comment in the code called this "NORMAL after a pull", and the last resort was built on top of it. The test fixture replaced
+`_tacticalArm` with an empty function, so no test could see it. **Rules:** (1) when you write a better source for a fact, list each reader of the old one and move it, or write why not.
+(2) A comment that explains why a fallback fires often is a fault report: count how often, and ask why. (3) A fixture that empties a function must not empty the one that writes the state under test.
+
+### An analysis that has no record must say "not known", never "we had none" (v4.7.594)
+
+The death analysis (a model that reads our facts) wrote that a build had no boon against followers. The wade held Maklak's Promise since ripple 28; the
+death had no row in the database, so the list of boons was empty. An empty list reads like an answer. **Rule:** a tool that gives facts to a model names each fact
+that it does NOT have (`not_recorded` in `tools/wade_death.py`), and the question says that what is not in the facts is not known.

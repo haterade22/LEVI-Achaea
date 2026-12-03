@@ -1,0 +1,193 @@
+Source: the maintainer's own client (Leviticus, Magi, v4.7.564), 2026-12-03, Mnemosyne tower, ripple 41. Main window text with the clock time of each line, written by the death log of `mnemosyne/020_Wade_Log.lua`. Verbatim, cut to the named times. A pull with a wall: the icewall goes up at 10:24:12.582 and costs 2.45 s of equilibrium, the jump over it is refused (a leg), and the way back that the pull had is gone ("NO VALIDATED ROUTE").
+
+10:24:10.268 Dark ascent. (indoors)
+10:24:10.268 The area is ablaze! The opaque form of a phantom harp seal drifts here. The nebulous form of a phantom grizzly bear 
+------------ lumbers here. There are 2 corpses of a swarm of shards here. There are 2 corpses of a lithic cave bat here. There are 3 
+------------ corpses of an earth wyrm here. There are 7 corpses of a wyrm whelp here. There are 13 corpses of a fire wyrm here. There
+------------ are 4 corpses of a crimson pyrapede here. Twitching reflexively as he ebbs out its lifeblood onto the charred ground, 
+------------ the corpse of the Wyrm Lord is sprawled here. Standing utterly still, the pitiless black eyes of a vampire guard of Cor 
+------------ Triphyn glimmer in the dim light. Caught in the throes of a painful paroxysm, a nascent vampire clutches his throat as 
+------------ he abides here.
+10:24:10.269 You see exits leading south and west.
+10:24:10.269 10:24:10:270 [20931] [99] |(545021)|[ [ ???? ]] 
+10:24:10.269 (LEVI): Now targeting: 545043
+10:24:10.269 (LEVI): [V3] States reset
+10:24:10.269 (LEVI): [V3] States reset
+10:24:10.269 (LEVI): [V3] States resetTarget: Burns 0 
+10:24:10.379 You easily vault onto the back of a phantom harp seal.
+10:24:10.379 (LEVI): Mounted (vaulted on) -- jumps use mountjump.
+10:24:10.379 (LEVI): Vaulted onto a phantom harp seal, but no id is known for it -- list your mounts in game once and it becomes your
+------------ mount automatically (bash mounts).
+10:24:10.380 A phantom harp seal feels slick, cold, and only mostly solid beneath you, his head bobs once in response to your weight.
+10:24:10.380 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+------------ teeth into the side of your neck, draining you of your lifeblood.
+10:24:10.381 Health lost: 862 (physical cutting).
+10:24:10.381 Your blood seethes as deadly venom infects your system.
+10:24:10.382 You are confused as to the effects of the venom.
+10:24:10.382 You are confused as to the effects of the venom.
+10:24:10.382 Your insomnia has cleared up.
+10:24:10.382 Health lost: 1029 (unblockable).
+10:24:10.383 Your blood seethes as deadly venom infects your system.
+10:24:10.383 You are confused as to the effects of the venom.
+10:24:10.383 Doubling over with frame-wracking spasms, the light of reason abruptly vanishes from a nascent vampire's eyes. A moment 
+------------ later, he madly charges you, headbutting you with such force as to knock the breath off your chest and your feet off the
+------------ ground before desperately sinking his fangs into you and feeding on your blood.
+10:24:10.383 Health lost: 682 (physical blunt).
+10:24:10.383 Your blood seethes as deadly venom infects your system.
+10:24:10.385 You are confused as to the effects of the venom.
+10:24:10.385 Your immunity shields you from clumsiness.
+10:24:10.385 You are confused as to the effects of the venom.
+10:24:10.386 Your immunity shields you from haemophilia.
+10:24:10.386 Health lost: 924 (unblockable).
+10:24:10.386 Your blood seethes as deadly venom infects your system.
+10:24:10.387 You are confused as to the effects of the venom.
+10:24:10.387 10:24:10:387 [17434] [99] |(545043)|[ [ bld(133) ???? ]] Target: Burns 0 
+10:24:10.390 You may eat another plant or mineral.
+10:24:10.390 10:24:10:390 [17434] [99] |(545043)|[ [ bld(133) ???? ]] Target: Burns 0 
+10:24:10.667 You are no longer stunned.
+10:24:10.668 10:24:10:668 [17434] [99] |(545043|100%)|[ [ bld(133) ???? ]] Target: Burns 0 
+10:24:10.727 You are:
+10:24:10.727 deaf.
+10:24:10.727 violently ill.
+10:24:10.728 afflicted by a crippled left leg.
+10:24:10.728 bleeding for 133 health.
+10:24:10.728 Equilibrium used: 0.70s.
+10:24:10.728 10:24:10:728 [17434] [99] |(545043|100%)|[ [ bld(133) ll1 nau ]] Target: Burns 0 
+10:24:10.819 You eat a ferrum flake.
+10:24:10.819 Your stomach becalms itself.
+10:24:10.820 You clot your wounds 7 times.
+10:24:10.831 The surge of terrible rage leaves you.
+10:24:10.831 You summon a polar vortex in a tight field around a vampire guard of Cor Triphyn, chilling the small pocket so intensely
+------------ that time itself begins to slow.
+10:24:10.832 10:24:10:832 [17434] [95] |(545043|100%)|[] Target: Burns 0 
+
+10:24:10.905 (MNEM): [explore] [swarm] 2 denizens (>= 2) -- hit once, WALL the door and leap it (1/3).
+10:24:11.388 (MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (pull).
+10:24:11.388 (((((((((((((((((((( EQUILIBRIUM:0.663 ))))))))))))))))))))
+10:24:11.397 Your pitiful magic is powerless to halt the flames.
+10:24:11.397 10:24:11:397 [19823] [98] |(545043|100%)|[] Target: Burns 0 
+10:24:11.456 Scythe and dagger coalesce in a nascent vampire's hands as he hurls himself forward, your every motion and manoeuvre 
+------------ utterly preempted by an unnatural swiftness as his cuts and slashes send spasms of agony through your body.
+10:24:11.458 Health lost: 3737 (psychic).
+10:24:11.459 Your blood seethes as deadly venom infects your system.
+10:24:11.460 You are confused as to the effects of the venom.
+10:24:11.460 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+------------ teeth into the side of your neck, draining you of your lifeblood.
+10:24:11.460 Health lost: 692 (physical cutting).
+10:24:11.461 Your blood seethes as deadly venom infects your system.
+10:24:11.461 You are confused as to the effects of the venom.
+10:24:11.461 Health lost: 1319 (unblockable).
+10:24:11.463 Your blood seethes as deadly venom infects your system.
+10:24:11.463 You are confused as to the effects of the venom.
+10:24:11.464 You are confused as to the effects of the venom.
+10:24:11.464 10:24:11:464 [14075] [98] |(545043|100%)|[ [ ??? PAR ]] Target: Burns 0 
+10:24:11.594 10:24:11:594 [14075] [98] |(545043|100%)|[ [ ???? PAR ]] Target: Burns 0 
+
+10:24:11.676 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+10:24:11.676 (MNEM): [explore] [swarm] move s held -- stunned; re-sending the moment we can move.
+10:24:11.735 (LEVI): [reflect] no stand: 2 denizens here: one reflection per cast cannot outpace 2 attackers (bash reflect max 1).
+10:24:11.736 (MNEM): [explore] [swarm] DYING FAST -- 67% and ~5.8s to live at this rate, but bound -- leaving the moment we are free.
+10:24:12.227 Health lost: 58 (raw).
+10:24:12.227 [[ BLEED 58 ]]
+10:24:12.316 You may eat another plant or mineral.
+10:24:12.317 10:24:12:317 [14017] [98] |(545043|100%)|[ [ ???? PAR stun ]] Target: Burns 0 
+10:24:12.398 The roaring inferno engulfs you as you fight to find a way out.
+10:24:12.400 Health lost: 1351 (fire).
+10:24:12.400 10:24:12:400 [12666] [98] |(545043|100%)|[ [ ???? PAR stun ]] Target: Burns 0 
+10:24:12.486 You are no longer stunned.
+10:24:12.487 10:24:12:487 [12666] [98] |(545043|100%)|[ [ ???? PAR ]] Target: Burns 0 
+
+10:24:12.577 (MNEM): [explore] [swarm] reset (low-hp escape).
+10:24:12.578 (MNEM): [explore] [swarm] ESCAPE MODE -- attacks held until we are out (DYING FAST (88%) -- retreating to recover).
+10:24:12.578 (MNEM): [explore] [swarm] DYING FAST (88%) -- retreating to recover [NO VALIDATED ROUTE -- dying fast, taking the best 
+------------ exit: unexplored] -> w.
+10:24:12.578 (MNEM): [explore] [swarm] DYING FAST -- 88% and ~5.2s to live at this rate; leaving.
+10:24:12.579 You eat a magnesium chip.
+10:24:12.579 Your muscles unlock; you are no longer paralysed.
+10:24:12.581 You eat a potash crystal.
+10:24:12.581 You feel your health and mana replenished.
+10:24:12.582 Both of your legs must be free and unhindered to do that.
+10:24:12.582 Both of your legs must be free and unhindered to do that.
+10:24:12.582 You raise your hands dramatically and summon an icewall to the south.
+10:24:12.582 Equilibrium used: 2.45s.
+
+10:24:12.588 (MNEM): [explore] [swarm] escape move fired from the free queue.
+10:24:12.588 (MNEM): [explore] [swarm] escape move refused: must regain equilibrium -- re-sending the moment we can move.
+10:24:12.740 10:24:12:740 [18511] [99] |(545043|100%)|[ [ ???? ]] Target: Burns 0 
+
+10:24:12.748 (MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+10:24:13.091 Shadow and blood entwine about the hand of a nascent vampire, giving shape to a fearsome ethereal scythe moments before 
+------------ its wicked blade descends upon you, rending your mind and setting fire to your skull even as it passes harmlessly 
+------------ through the rest of your body.
+10:24:13.092 Health lost: 2162 (psychic).
+10:24:13.092 Your blood seethes as deadly venom infects your system.
+10:24:13.092 You are confused as to the effects of the venom.
+10:24:13.094 Your immunity shields you from haemophilia.
+10:24:13.094 You are confused as to the effects of the venom.
+10:24:13.095 Your immunity shields you from stupidity.
+10:24:13.095 10:24:13:096 [16349] [99] |(545043|100%)|[ [ ?????? IMP ]] Target: Burns 0 
+10:24:13.605 Grabbing your wrist with unnatural speed, a vampire guard of Cor Triphyn yanks you close before savagely sinking his 
+------------ teeth into the side of your neck, draining you of your lifeblood.
+10:24:13.606 Health lost: 684 (physical cutting).
+10:24:13.606 Your blood seethes as deadly venom infects your system.
+10:24:13.606 Your immunity shields you from that which would bring you harm.
+10:24:13.607 You are confused as to the effects of the venom.
+10:24:13.607 You are confused as to the effects of the venom.
+10:24:13.609 Health lost: 1590 (unblockable).
+10:24:13.609 Your blood seethes as deadly venom infects your system.
+10:24:13.610 Your immunity shields you from that which would bring you harm.
+10:24:13.610 You are confused as to the effects of the venom.
+10:24:13.610 Your immunity shields you from sensitivity.
+10:24:13.610 You are confused as to the effects of the venom.
+10:24:13.611 10:24:13:611 [14075] [99] |(545043|100%)|[ [ bld(100) ????????? IMP ]] Target: Burns 0 
+10:24:13.829 The quicksilver hardens into a supple metallic shell.
+10:24:13.830 10:24:13:831 [14075] [99] |(545043|100%)|[ [ bld(100) ?????????? IMP ]] Target: Burns 0 
+10:24:14.006 You may eat another plant or mineral.
+10:24:14.007 You are no longer stunned.
+10:24:14.007 10:24:14:007 [14075] [99] |(545043|100%)|[ [ bld(100) ?????????? IMP ]] Target: Burns 0 
+10:24:14.120 You eat a plumbum flake.
+10:24:14.120 You are no longer dizzy.
+10:24:14.121 10:24:14:121 [14075] [99] |(545043|100%)|[ [ bld(100) ?????????? IMP ]] Target: Burns 0 
+
+10:24:14.649 (MNEM): [explore] [swarm] DYING FAST -- 57% and ~3.0s to live at this rate -- the escape already under way has it 
+------------ (waiting: off equilibrium).
+10:24:14.649 Shadow and blood entwine about the hand of a nascent vampire, giving shape to a fearsome ethereal scythe moments before 
+------------ its wicked blade descends upon you, rending your mind and setting fire to your skull even as it passes harmlessly 
+------------ through the rest of your body.
+10:24:14.650 Health lost: 2061 (psychic).
+10:24:14.651 Your blood seethes as deadly venom infects your system.
+10:24:14.651 You are confused as to the effects of the venom.
+10:24:14.652 You are confused as to the effects of the venom.
+10:24:14.652 Your immunity shields you from stupidity.
+10:24:14.653 10:24:14:653 [12014] [99] |(545043|100%)|[ [ bld(100) ???????????? IMP ]] Target: Burns 0 
+10:24:14.653 (((((((((((((((((((( EQUILIBRIUM:2.208 ))))))))))))))))))))
+10:24:14.791 Both of your legs must be free and unhindered to do that.
+10:24:14.792 You roll from the back of a phantom harp seal, landing in a practiced crouch.
+10:24:14.792 You lose purchase on a phantom harp seal.
+10:24:14.792 (LEVI): On foot (off the mount) -- jumps use leap.
+10:24:14.793 You begin to tumble agilely to the west.
+10:24:14.793  --------------------------------------------------------------------------- 
+10:24:14.793 |     WE HAVE STARTED TO TUMBLE WEST! | WE HAVE STARTED TO TUMBLE WEST!     |
+10:24:14.793  --------------------------------------------------------------------------- 
+10:24:14.793 Balance used: 8.1s.
+10:24:14.802 You tumble out of the room.
+10:24:14.802 Ascending the spire of Cor Triphyn. (indoors)
+10:24:14.802 The area is ablaze!
+10:24:14.802 You see exits leading east and west.
+10:24:14.803 10:24:14:803 [12014] [99] |(545043|100%)|[ [ bld(100) ???????????? ll1 IMP ]] Target: Burns 0 
+
+10:24:14.804 (MNEM): [explore] [swarm] escape move fired from the free queue.
+10:24:14.804 (MNEM): [explore] [swarm] escape move refused: must regain balance -- re-sending the moment we can move.
+
+10:24:15.307 (MNEM): [explore] [swarm] no DIAGNOSE yet: DYING FAST 0.4s ago: the escape goes first.
+10:24:15.307 (MNEM): [explore] [swarm] escaped -- healing here to 85% and cured before moving on (57% now).
+10:24:15.402 Grinning maliciously as his reddening eyes fall on you, a nascent vampire drags himself from the east.
+10:24:15.403 10:24:15:403 [12014] [99] |(545043|100%)|[ [ ???????????? IMP ]] 
+10:24:15.403 (LEVI): Now targeting: 544844
+10:24:15.403 (LEVI): [V3] States reset
+10:24:15.403 (LEVI): [V3] States reset
+10:24:15.403 (LEVI): [V3] States resetTarget: Burns 0 
+10:24:15.615 You may eat another plant or mineral.
+10:24:15.618 10:24:15:618 [12014] [99] |(544844|100%)|[ [ ???????????? IMP ]] Target: Burns 0 
+10:24:15.812 You eat a plumbum flake.
+10:24:15.813 You are patient once again.

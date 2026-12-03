@@ -1614,12 +1614,24 @@ function S._resendWhenFree()
   S._tacticalGo(p.dir, "<green>free again<reset> -- re-sending the move")
 end
 
+-- OUR OWN WAITING MOVE IS NOT THE WAY WE CAME (v4.7.594, the nascent vampires, 2026-12-03). Every move
+-- of ours writes `explore.fromRoom` = the room we stand in when it is SENT (M._tacticalArm), so while a
+-- pull waited for balance the way back was gone: 21 of 24 emergencies in seven sessions said "NO
+-- VALIDATED ROUTE" with a pull under way, and four of them took an unexplored door. The map knows how we
+-- came in (M._inbound, v4.7.262; the lava code always asked it). Not a door that our own wall closes while
+-- a leg is out (no leap, and a tumble does not cross a wall): then the last resort picks, as before.
+-- Returns back (short), back (long), forward (short), the room behind that door.
 function S._backDir()
   local MAP = M.map
   local e = M.explore
   if not (MAP and e and e.fromRoom and e.fromDir and MAP.current) then return nil end
-  if e.fromRoom == MAP.current then return nil end
-  local fwd = MAP.normDir and MAP.normDir(e.fromDir)
+  local from, dir = e.fromRoom, e.fromDir
+  local waiting = from == MAP.current
+  if waiting then
+    if M._inbound then from, dir = M._inbound() else from = nil end
+    if from == nil or from == MAP.current then return nil end
+  end
+  local fwd = MAP.normDir and MAP.normDir(dir)
   local back = fwd and MAP.OPPOSITE and MAP.OPPOSITE[fwd]
   if not back then return nil end
   if not (MAP.OFFSETS and MAP.OFFSETS[back]) then return nil end
@@ -1641,17 +1653,21 @@ function S._backDir()
   -- destination: an edge is only written for a move we actually made, whereas a destination is
   -- gmcp's claim. It additionally rescues the honest-id case where the exit came from the prose
   -- backfill and carries destination 0.
-  local proven = (room.exits[back] == e.fromRoom)
-    or (room.edges and room.edges[back] == e.fromRoom)
+  local proven = (room.exits[back] == from)
+    or (room.edges and room.edges[back] == from)
   if not proven then return nil end
   -- NEVER RETREAT INTO LAVA (v4.7.256). The room we came from is normally the safest square on
   -- the grid -- we just cleared it -- but "we walked through it" is not the same fact as "it is
   -- survivable". A death log has the ladder retreating south into boiling lava at 65%, and then
   -- north into it again at 20%: 6,874 unblockable a tick, three times, and dead. Returning nil
   -- drops the escape to its shield-in-place fallback, which is a bad outcome and not a fatal one.
-  if M.roomIsLava and M.roomIsLava(e.fromRoom) then return nil end
+  if M.roomIsLava and M.roomIsLava(from) then return nil end
   if M.edgeIsLava and M.edgeIsLava(MAP.current, back) then return nil end
-  return MAP.shortDir(back), back, MAP.shortDir(fwd)
+  if waiting then
+    local walled = S.wallRaised and S.wallRaised[MAP.current]
+    if (walled == true or walled == back) and S._oneLegOut() then return nil end
+  end
+  return MAP.shortDir(back), back, MAP.shortDir(fwd), from
 end
 
 -- ---------------------------------------------------------------------------
@@ -1735,7 +1751,8 @@ function S._tacticalGo(dirShort, why)
   -- wall is sent, S.moveVerb answers the leap over it, so a re-send is the leap alone.
   local cmds
   if S._escaping and S.state == "pulling" and S.mode == "wall" and dirShort == S.backShort
-     and S.swarmRoom and M.map and M.map.current == S.swarmRoom and not (S.wallRaised and S.wallRaised[S.swarmRoom]) then
+     and S.swarmRoom and M.map and M.map.current == S.swarmRoom and not (S.wallRaised and S.wallRaised[S.swarmRoom])
+     and not S._oneLegOut() then -- a leg out: S.moveVerb's tumble (v4.7.594)
     cmds = S._escapeCmds()
     verb = cmds[#cmds]:match("^(%S+)") or verb
     if why then why = why .. " <cyan>[Maklak's Promise: the door is walled behind us]<reset>" end
@@ -1802,6 +1819,14 @@ end
 -- always: the wall memory, the jump ledger, the tumble note.
 function S._escapeCmds()
   local s = S._cfg()
+  -- NO NEW WALL WITH A LEG OUT (v4.7.594). The wall is crossed by a leap, and the game refuses a leap on one
+  -- broken leg. 2026-12-03 10:24:12.582: "Both of your legs must be free", "summon an icewall to the south",
+  -- "Equilibrium used: 2.45s": our wall closed the checked door, and we took 6.5k more before we were out (that
+  -- leg broke after the send, so this would not have saved us there). A walk goes through on one leg.
+  if S.mode == "wall" and S._oneLegOut() and not (S.swarmRoom and S.wallRaised and S.wallRaised[S.swarmRoom]) then
+    S.mode = "pull"
+    S._decide("no wall", "<grey>a leg is out: no wall (a leap over it is refused), the plain way out.")
+  end
   if S.mode == "wall" then
     S.wallRaised = S.wallRaised or {}
     if S.swarmRoom and S.wallRaised[S.swarmRoom] then
@@ -1815,9 +1840,9 @@ function S._escapeCmds()
     if S.swarmRoom then
       -- Remember WHICH edge is walled (the LONG back dir): the panic tumble
       -- avoids it, and the memory only wipes on a genuine ripple boundary.
-      -- STILL OPTIMISTIC (v4.7.515 checked): no capture holds the game's line for OUR wall going up
-      -- (`point <bracers> <dir>`; kb/raw has only a Magi's "summons an icewall"), so there is no
-      -- confirm line to wait for.
+      -- STILL OPTIMISTIC: we note the wall when we send it. The game's line for it is known since
+      -- 2026-12-03 ("You raise your hands dramatically and summon an icewall to the south.", 2.45 s of
+      -- equilibrium: kb/mechanics/walls-and-jumps.md), and nothing here reads it yet.
       S.wallRaised[S.swarmRoom] = S.backLong
       S._wallsRipple = (M.run and tonumber(M.run.ripple)) or 0
     end
@@ -2103,7 +2128,7 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
   end
   S.state = "pulling"
   S.mode = mode or "pull"
-  S.swarmRoom, S.funnelRoom = cur, M.explore.fromRoom
+  S.swarmRoom, S.funnelRoom = cur, select(4, S._backDir()) or M.explore.fromRoom
   S.backShort, S.backLong, S.fwdShort = shortBack, longBack, shortFwd
   S.peakFollowers, S.announcedFollow = 0, false
   -- Arm the one-shot decorator: the next assembled attack gains the escape suffix.
@@ -3308,9 +3333,9 @@ end
 -- of the pool); this is the same judgement for the same reason, bounded to the moments where
 -- staying is provably lethal rather than merely bad.
 --
--- The death this was written for: _backDir returned nil -- it returns nil whenever
--- `explore.fromRoom == MAP.current` or the anchor is stale, both NORMAL after a pull, a tumble
--- or a forced move -- so the ladder answered "fight in place" at ~2,000 HP/s. The room had an
+-- The death this was written for: _backDir returned nil -- it returned nil whenever
+-- `explore.fromRoom == MAP.current` (until v4.7.594) or the anchor is stale, both NORMAL after a pull,
+-- a tumble or a forced move -- so the ladder answered "fight in place" at ~2,000 HP/s. The room had an
 -- east exit the whole time, and we eventually left through it.
 --
 -- S._panicDir is the scanner rather than a new one: it already prefers the validated back edge,
@@ -3393,7 +3418,7 @@ function S._beginEscape(why)
     return true
   end
   -- Both legs broken: the move below is a TUMBLE (S.moveVerb), which needs no legs (v4.7.513).
-  local shortBack, longBack, shortFwd = S._backDir()
+  local shortBack, longBack, shortFwd, behind = S._backDir()
   local lastResort = false
   if not shortBack then
     -- No VALIDATED route. If staying is provably lethal, any door beats the floor (v4.7.314).
@@ -3433,7 +3458,7 @@ function S._beginEscape(why)
   -- (both legs broken), the next tick found us "in the funnel room" we never left, printed "the
   -- swarm followed (4) -- holding this room", and for ESCAPE_OWN 8s answered every DYING FAST with
   -- "the escape already under way has it" while nothing was under way.
-  S.swarmRoom, S.funnelRoom = (M.map and M.map.current), (not lastResort) and M.explore.fromRoom or nil
+  S.swarmRoom, S.funnelRoom = (M.map and M.map.current), (not lastResort) and behind or nil
   S.backShort, S.backLong, S.fwdShort = shortBack, longBack, shortFwd
   S.peakFollowers, S.announcedFollow = 0, false
   -- HOLD THE ATTACK (v4.7.235). This is what killed us against Seasone: the hover branch above

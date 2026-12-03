@@ -2,6 +2,34 @@
 
 ---
 
+## 2026-12-03 - v4.7.594: a retreat knows the way back while a pull waits, and each tower death is examined
+
+**Why.** The maintainer: "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" The five
+deaths of one day, all at the same two places, showed a fault that no single death showed.
+
+**A retreat takes the cleared room behind us, not an unknown door.**
+
+- Each move of ours writes "the room we came from" at the moment when it is sent. So while a pull waited for balance, the way back was gone, and an emergency said
+  `NO VALIDATED ROUTE`. In seven sessions of decision logs that line came 24 times. In 21 of them a pull was under way, and four of those took an unexplored door.
+  With low health that did not yet fall fast, the same fault said "no route out", and we stayed.
+- `S._backDir` now asks the map how we came in (`M._inbound`, which the lava code uses since v4.7.262).
+- A door that our own icewall closes is no way back while a leg is out: the game refuses the jump, and a tumble does not cross a wall.
+
+**No new icewall while a leg is out.** The wall is crossed with a jump, and the game refuses a jump on one hurt leg. The wall itself costs 2.45 s of
+equilibrium first. The pull is then a plain walk, and an escape is the tumble.
+
+**What this does not prove.** The death at 10:24 (a nascent vampire, ripple 41) showed both faults, and neither fix would surely have saved it: that leg broke again after the pull
+was sent, and a vampire follows through a door. No live wade has tested the change yet.
+
+**The death analysis (`tools/`, no reimport needed):**
+
+- Each death is examined. The old limit was 4 in 24 hours, so the fifth death of 2026-12-03 had no answer.
+- Each explanation must name one to three improvements: who makes it (our code, a boon pick, the player), and the proof or "not proven".
+- It gets the way to the fight: what the last boon screens offered and what was taken, the last ripples, and what this ripple and this killer did in our other wades.
+- The report has "Why we died, and how we improve", from the first death on. `tools/wade_report.py done <date> "<what>"` closes an entry.
+
+**Tests:** `test_way_back_in_a_pull.lua` (new, 11 cases with the real map, explorer and swarm code), and 58 in `tools/test_wade_analysis.py`.
+
 ## 2026-12-03 - v4.7.593: the gems go into the sceptre with one command, and gravehands cost one second, not five
 
 **Sceptre of Environments: `levi sceptre`.** The maintainer, with 249 gems in the inventory: "That is a lot of gems to put in one by one, I would like to

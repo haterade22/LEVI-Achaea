@@ -410,8 +410,8 @@ attack rides the STANDARD queue, and the attack takes balance first -- which is 
 landed with nothing to backflip on). That flush is skipped in LAVA, where the queued escape is
 the one command keeping us alive, and never reaches the PULL path, whose escape rides the attack.
 **The validated-route rule now has the lava exception** (`S._escapeLastResort`, user-directed):
-`_backDir` returns nil whenever `explore.fromRoom == MAP.current` or the anchor is stale -- both
-NORMAL after a pull, a tumble or a forced move -- and the room that killed us had an east exit the
+`_backDir` returned nil whenever `explore.fromRoom == MAP.current` (until v4.7.594: 07-explorer.md, "The way back while a
+pull waits") or the anchor is stale -- both NORMAL after a pull, a tumble or a forced move -- and the room that killed us had an east exit the
 whole time. When `S._dyingFast()` (the time-to-death watchdog, or the ABSOLUTE `panicHp` floor --
 **not** `_panicHpHit`, whose `panicAt` defaults to the same 35 as `escapeAt` and would make it
 fire always), any planar exit that is not known lava beats standing. It reuses `S._panicDir` as
