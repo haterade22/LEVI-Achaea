@@ -44,6 +44,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 
 ## Items
 - [mechanics/mnemosyne-entry.md](mechanics/mnemosyne-entry.md): the way to the Mnemosyne, the 5 s wade channel and what breaks it, class switches, and the astronomy and rune buffs that survive one
+- [items/environment-sceptre.md](items/environment-sceptre.md): the Sceptre of Environments: the three powers at 1, 3 and 6 gems, what a gem costs and is worth, our gems on 2026-12-03, and `levi sceptre`
 - [items/talismans-fallenelders.md](items/talismans-fallenelders.md): the 11 Fallen Elders talismans from the game's TALISMAN INFO (value, command, effect, cooldown), the 5 we hold (map, coin, horn, hourglass, diamond), and what each means for our code; no use line is captured yet
 
 ## Simulator
@@ -100,6 +101,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/help/13.7_healing-and-curing.txt, 13.9_body-part-damage.txt | HELP 13.7, 13.9 | 2026-10-10 |
 | raw/help/19.10.1, .2, .3, .4, .6 (artefacts), 19.10.13_artefact-tradein.txt | HELP: each artefact with its power and price; how to trade one in and how to merge a look | 2026-12-03 |
 | raw/live/artefact_tradein_2026-12-03.txt | ARTEFACT TRADEIN: the offer, and the line of the trade after CONFIRM | 2026-12-03 |
+| raw/help/19.25.6_environment-sceptre.txt, raw/live/sceptre_gems_2026-12-03.txt | HELP ENVIRONMENT SCEPTRE; our SCEPTRE INFO, one insert with its cost, and the 249 gems we held. Read by `test_sceptre_gems.lua` | 2026-12-03 |
 | raw/help/19.25.7_logosmas-stockings.txt, 19.25.19_promo-consumables.txt, 17.7.2_logosmas.txt, 6.11.5_portable-trading-carts.txt | HELP: what a stocking can give; consumables; the December event; carts from a wooden box of parts | 2026-12-03 |
 | raw/help/4.6_equilibrium-and-balance.txt, 4.6.1_queueing.txt | HELP 4.6, 4.6.1 | 2026-10-10 |
 | raw/ab/survival_diagnose_1380.txt | AB Diagnose | 2026-10-10 |
@@ -121,6 +123,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/live/mnemosyne-shield-safe-mobs_2026-11-24.txt | Mnemosyne, Prey room (the maintainer's paste, profile probably v4.7.513 or later): a savage boar and a fearsome lion each "hurls itself against your shield in a futile attempt to harm you." for 6 s, the last stand lets go at 72% and our attack drops the shield. Game and client lines of the paste; its header line and closing note (max HP about 11,400) left out; three prompt lines are shortened in the paste itself. The log behind the shield record and the shield-safe room (v4.7.519) | 2026-11-24 |
 | raw/live/shield-touch-prone_2026-11-24.txt | Live probe (OURS, through the Mudlet MCP): sitting, a `freestand` TOUCH SHIELD is held, a `free` one is refused "You must be standing first.", and after "You stand up." the held entry runs on the same tick (3.40 s of equilibrium = 4.00 base x 0.85). Also: `queue clear` is not valid ("Unknown queue specified.") | 2026-11-24 |
 | raw/live/mnemosyne-righteous-fire-save_2026-11-24.txt | The Wrath and Righteousness save line, unedited (the maintainer's paste). Trigger `mnemosyne/115` (v4.7.518) | 2026-11-24 |
+| raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-12-03.txt | Suffering of Abbadon: the maintainer's paste of a thornwall, and rows of the live buffer: the spawn line, grabs by the hands, the wall with a shield up. Read in `mechanics/mnemosyne-affixes.md` | 2026-12-03 |
 | raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-11-25.txt | Thornwall (975 health and bleeding to push through, no block) and gravehands (1.0 s of balance on a try to leave) lines from a Mnemosyne run, unedited (the maintainer's paste). Read in `mechanics/mnemosyne-affixes.md`, Suffering of Abbadon | 2026-11-25 |
 | raw/live/wall_mountjump_2026-12-02.txt | A wall of stone, mounted: two refused leaps, then the maintainer's own `mj n` over it. Rows of our fight log, unedited |
 | raw/live/mnemosyne-tumble-back-in_2026-11-09.txt | A Mnemosyne death, unedited: a tumble lands, and the disengage and panic decided in the landing's GMCP tumble straight back in. The log behind v4.7.483. The paste starts after the first tumble was sent | 2026-11-09 |

@@ -68,6 +68,10 @@ local MAX_TACTICAL_ICE_SLIPS = 3
 -- for it on the free queue, and a 5s timeout under it would cost a retry for nothing.
 local MAX_DIZZY_FALLS = 12
 local DIZZY_GRACE = 3
+-- GRAVEHANDS (v4.7.593): "The hands of the grave grasp at your ankles and throw you off balance." fails
+-- the move and takes 1.0 s of balance. They hold us at about 4 of 10 tries, by chance, so the exit is good.
+local MAX_GRAVE_GRABS = 12
+local GRAVE_GRACE = 1
 -- Fields rather than locals so tests can tune them (v4.7.262).
 M.LAVA_EPISODE_GAP = 6   -- seconds of silence that end one lava episode (matches M.roomLava)
 M.LAVA_STRAY_TICKS = 1   -- mismatched struggle ticks discarded before we believe them
@@ -1358,6 +1362,7 @@ function M._exploreMove(dir, isRetry)
     M.explore.tries = 0
     M.explore.iceSlips = 0
     M.explore.dizzyFalls = 0
+    M.explore.graveGrabs = 0
     M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset>.")
   end -- internal retries (timeout / ice) re-send silently
   -- Stand as part of the move: after clearing a room you're frequently prone, and
@@ -1466,6 +1471,7 @@ function M._tacticalArm(dir, timeout)
   M.explore.tries = 0
   M.explore.iceSlips = 0
   M.explore.dizzyFalls = 0
+  M.explore.graveGrabs = 0
   if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
   M.explore.clambered = false
   M._explMoveOnTimeout = function()
@@ -1561,6 +1567,40 @@ function M.onIceSlip()
   M._exploreMove(M.explore.fromDir, true) -- re-send (silent; keeps tries, re-arms timeout)
 end
 
+-- A MOVE THAT FAILED AND TOOK OUR BALANCE, through an exit that is good: a dizzy fall, or gravehands.
+-- Re-send the stand+move on the free queue, which waits for the balance, and give its timeout `t.grace`
+-- more. NEVER condemn the exit, not even at the cap: the exit did not refuse us. Each cause has its own
+-- counter in M.explore.
+local function moveTripped(t)
+  if not (M.explore.on and M.explore.moving and M.explore.fromDir) then return end
+  -- A tumble in flight owns the movement (v4.7.243).
+  if M.swarm and M.swarm.moveLocked and M.swarm.moveLocked() then return end
+  local n = (M.explore[t.counter] or 0) + 1
+  M.explore[t.counter] = n
+  if M.explore.tacticalMove then
+    -- The swarm re-sends its OWN verb (leap / backflip / mountjump / tumble), bounded by PULL_RETRIES.
+    M._exploreEcho("<grey>" .. t.what .. " mid-retreat -- <cyan>re-sending the retreat<reset>.")
+    if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
+    M.explore.moving = false
+    M.explore.tacticalMove = false
+    if M.swarm and M.swarm.onMoveFailed then pcall(M.swarm.onMoveFailed) end
+    return
+  end
+  if n > t.cap then
+    M._exploreEcho("<indian_red>" .. t.what .. "<reset> " .. t.cap .. " times -- re-deciding (exit kept).")
+    if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
+    M.explore.moving = false
+    return M._exploreTick()
+  end
+  M._exploreEcho("<grey>" .. t.what .. " -- " .. t.again .. ".")
+  M._exploreMove(M.explore.fromDir, true) -- re-send (silent; keeps tries)
+  -- The re-sent move waits for the balance that this took: give its timeout that much longer.
+  if M._explMoveT and M._explMoveOnTimeout then
+    pcall(killTimer, M._explMoveT)
+    M._explMoveT = tempTimer(MOVE_TIMEOUT + t.grace, M._explMoveOnTimeout)
+  end
+end
+
 -- "The ground seems to tilt and you fall with a thump." (trigger mnemosyne/109, v4.7.426). DIZZINESS
 -- fails the move, knocks us prone and takes balance -- and it can be uncurable (Poindexter: "permanent
 -- dizziness"), so the falls repeat all run. The exit is fine: re-send the stand+move like the ice slip,
@@ -1568,32 +1608,19 @@ end
 -- cap -- a fall is a property of us, and a condemned real door can strand the sweep. Its own counter,
 -- so a dizzy room on ice does not spend the ice budget twice.
 function M.onDizzyFall()
-  if not (M.explore.on and M.explore.moving and M.explore.fromDir) then return end
-  -- A tumble in flight owns the movement (v4.7.243).
-  if M.swarm and M.swarm.moveLocked and M.swarm.moveLocked() then return end
-  M.explore.dizzyFalls = (M.explore.dizzyFalls or 0) + 1
-  if M.explore.tacticalMove then
-    -- The swarm re-sends its OWN verb (leap / backflip / mountjump / tumble), bounded by PULL_RETRIES.
-    M._exploreEcho("<grey>fell (dizzy) mid-retreat -- <cyan>re-sending the retreat<reset>.")
-    if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
-    M.explore.moving = false
-    M.explore.tacticalMove = false
-    if M.swarm and M.swarm.onMoveFailed then pcall(M.swarm.onMoveFailed) end
-    return
-  end
-  if M.explore.dizzyFalls > MAX_DIZZY_FALLS then
-    M._exploreEcho("<indian_red>fell (dizzy)<reset> " .. MAX_DIZZY_FALLS .. " times -- re-deciding (exit kept).")
-    if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
-    M.explore.moving = false
-    return M._exploreTick()
-  end
-  M._exploreEcho("<grey>fell (dizzy) -- up and going again.")
-  M._exploreMove(M.explore.fromDir, true) -- re-send (silent; keeps tries)
-  -- The re-sent move waits for the balance the fall took: give its timeout that much longer.
-  if M._explMoveT and M._explMoveOnTimeout then
-    pcall(killTimer, M._explMoveT)
-    M._explMoveT = tempTimer(MOVE_TIMEOUT + DIZZY_GRACE, M._explMoveOnTimeout)
-  end
+  return moveTripped({ counter = "dizzyFalls", cap = MAX_DIZZY_FALLS, grace = DIZZY_GRACE,
+    what = "fell (dizzy)", again = "up and going again" })
+end
+
+-- "The hands of the grave grasp at your ankles and throw you off balance." (trigger mnemosyne/125,
+-- v4.7.593). The affix Suffering of Abbadon puts gravehands in a room on a kill. The move fails and costs
+-- 1.0 s of balance, but the explorer waited out its 5 s timeout, 32 times of 34 in the log of 2026-12-03,
+-- and then gave up a good exit (kb/mechanics/mnemosyne-affixes.md). The swarm's own move first: its watch
+-- has the verb (leap, tumble, the step back in).
+function M.onGraveGrab()
+  if M.swarm and M.swarm.onGraveGrab and M.swarm.onGraveGrab() then return end
+  return moveTripped({ counter = "graveGrabs", cap = MAX_GRAVE_GRABS, grace = GRAVE_GRACE,
+    what = "the hands of the grave held us", again = "going again when the balance is back" })
 end
 
 -- "A wall blocks your way." / "A wall bars your path." (trigger 025): an icewall --

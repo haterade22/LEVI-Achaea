@@ -4659,6 +4659,115 @@ describe("dizzy fall during explore (v4.7.426)", function()
 end)
 
 -- ============================================================================
+-- v4.7.593 -- gravehands hold a move by chance: the same move again, and the exit stays good
+-- ============================================================================
+-- OURS, 2026-12-03: 34 grabs, and after 32 of them the next move went out only at the 5 s timeout
+-- (kb/raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-12-03.txt). Two grabs in a row condemned the exit.
+describe("gravehands during explore (v4.7.593)", function()
+  local M = ataxia.mnemosyne
+  local mock = require("mock_mudlet")
+  local P = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/125_Gravehands_Grab.lua"
+  local LINE = "The hands of the grave grasp at your ankles and throw you off balance."
+
+  local function with(fn)
+    local realSend, realSwarm, realTick, realAffs = send, M.swarm, M._exploreTick, ataxia.afflictions
+    local realCur, realLine = M.map.current, line
+    local st = { sent = {}, handed = 0, ticks = 0 }
+    -- The real trigger file runs for each line.
+    st.grab = function() line = LINE; dofile(P) end
+    local ok, err = pcall(function()
+      send = function(c) st.sent[#st.sent + 1] = c end
+      M.swarm = { moveLocked = function() return st.locked == true end,
+                  onGraveGrab = function() return st.swarmHasIt == true end,
+                  onMoveFailed = function() st.handed = st.handed + 1 end }
+      M._exploreTick = function() st.ticks = st.ticks + 1 end
+      ataxia.afflictions = {}
+      M.map.current = 300
+      M.explore.on = true
+      M.explore.failed = {}
+      fn(st)
+    end)
+    if M._explMoveT then killTimer(M._explMoveT); M._explMoveT = nil end
+    M.explore.on, M.explore.moving, M.explore.tacticalMove = false, false, false
+    send, M.swarm, M._exploreTick, ataxia.afflictions = realSend, realSwarm, realTick, realAffs
+    M.map.current, line = realCur, realLine
+    if not ok then error(err, 0) end
+  end
+
+  it("the trigger matches the game's line and not the room text", function()
+    local TL = dofile("src_new/tests/trigger_lib.lua")
+    expect(TL.anyMatches(TL.patterns(P), LINE)).toBeTrue()
+    expect(TL.anyMatches(TL.patterns(P), "Hands of rotting flesh and white bone push up from the ground.")).toBeFalse()
+  end)
+
+  it("a held sweep move goes out again at once, and its timeout gets the second of balance", function()
+    with(function(st)
+      M._exploreMove("sw")
+      expect(#st.sent).toBe(1)
+      st.grab()
+      expect(#st.sent).toBe(2)
+      expect(st.sent[2]:sub(-4)).toBe("/sw>")
+      expect(mock.active_timers[M._explMoveT].delay).toBe(6)
+      expect(M.explore.moving).toBeTrue()
+      expect(M.explore.graveGrabs).toBe(1)
+      expect(M.explore.tries).toBe(0)
+    end)
+  end)
+
+  it("four grabs in a row, as in the log, condemn nothing and leave the retry unused", function()
+    with(function(st)
+      M._exploreMove("n")
+      for _ = 1, 4 do st.grab() end
+      expect(#st.sent).toBe(5)
+      expect(M.explore.tries).toBe(0)
+      expect(next(M.explore.failed)).toBeNil()
+      expect(st.ticks).toBe(0)
+    end)
+  end)
+
+  it("past the cap it decides again and keeps the exit; the next move starts a new count", function()
+    with(function(st)
+      M._exploreMove("n")
+      for _ = 1, 13 do st.grab() end
+      expect(st.ticks).toBe(1)
+      expect(M.explore.moving).toBeFalse()
+      expect(next(M.explore.failed)).toBeNil()
+      M._exploreMove("n")
+      expect(M.explore.graveGrabs).toBe(0)
+      M.explore.graveGrabs = 5
+      M._tacticalArm("e")
+      expect(M.explore.graveGrabs).toBe(0)
+    end)
+  end)
+
+  it("does nothing with no move out, in a tumble, or when the swarm has the move", function()
+    with(function(st)
+      M.explore.moving, M.explore.fromDir = false, "s"
+      st.grab()
+      expect(#st.sent).toBe(0)
+      M._exploreMove("s")
+      st.locked = true
+      st.grab()
+      expect(#st.sent).toBe(1)
+      st.locked, st.swarmHasIt = false, true
+      st.grab()
+      expect(#st.sent).toBe(1)
+      expect(M.explore.graveGrabs).toBe(0)
+    end)
+  end)
+
+  it("a swarm move with no watch goes back to the swarm", function()
+    with(function(st)
+      M._tacticalArm("e", 3)
+      st.grab()
+      expect(st.handed).toBe(1)
+      expect(#st.sent).toBe(0)
+      expect(M.explore.moving).toBeFalse()
+    end)
+  end)
+end)
+
+-- ============================================================================
 -- v4.7.385 -- Seclusion: ACTIVATE HERMIT in the holding room on the descent
 -- ============================================================================
 describe("Seclusion -- the hermit goes up with the descent", function()

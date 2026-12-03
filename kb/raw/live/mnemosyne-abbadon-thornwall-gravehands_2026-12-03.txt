@@ -1,0 +1,150 @@
+Source: OURS (Leviticus, Magi, profile on v4.7.584), 2026-12-03, Mnemosyne with the affix Suffering of Abbadon.
+The first part is the maintainer's paste. The other parts are rows of the live Mudlet buffer of the same afternoon
+(16:23 to 17:19), unedited. Rows that begin with (MNEM), (BR) or (LEVI), the prompts and the (((( rows are our own echoes.
+
+--- the maintainer's paste: a thornwall ---
+Valley of Laughter.
+The sky lightens with the onset of dawn. A large wall of thorns stands here, barring passage to the southwest.
+You see exits leading north and southwest.
+The vicious thorns rake you as you push through the thornwall.
+Health lost: 620 (physical cutting).
+
+Wade Ongoing Effects
+Suffering of Abbadon:    Slaying a denizen has a chance to evoke a memory of the Suffering God and spawn either a
+thornwall or gravehands in your location.
+
+--- the spawn line, after a kill; then a move that the hands stop ---
+You have slain a Delosian guard, retrieving the corpse.
+(BR): Rage-Fuelled: next battlerage is FREE
+You have gained 354 experience.
+A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground.
+Triumph suffuses you with incredible rage.
+Crimson miasma boils out of the recently slain and suffered, evoking a memory of Apollyon to torment and impede.
+Equilibrium used: 1.56s.
+
+(MNEM): [explore] glance ne gave nothing (no exits line within 1s) -- moving anyway.
+(MNEM): [explore] room clear -> moving ne.
+16:23:27:291 [11627] [88] |(582832)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:1.423 ))))))))))))))))))))
+You open a dragonskin pack.
+You put 202 gold sovereigns in a dragonskin pack.
+You close a dragonskin pack.
+16:23:32:376 [11627] [88] |(582832)|[] Target: Burns 0
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:23:32:473 [11627] [88] |(582832)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.864 ))))))))))))))))))))
+Your Cullingblade ability could be used again but you lack the necessary Rage.
+16:23:37:153 [11946] [97] |(582832)|[] Target: Burns 0
+Equilibrium used: 0.39s.
+Glancing to the south, you see:
+Eastern Ithmia Street.
+The sky lightens with the onset of dawn. There are 2 Delosian guards here.
+You see exits leading north and south.
+16:23:37:343 [11946] [97] |(582832)|[] Target: Burns 0
+
+(MNEM): [explore] room clear -> moving s.
+16:23:37:532 [11946] [97] |(582832)|[] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:0.389 ))))))))))))))))))))
+Eastern Ithmia Street.
+The sky lightens with the onset of dawn. There are 2 Delosian guards here.
+
+--- hands: grabbed on the way sw, the next result 5 s later; then two thornwalls in a row, the second with bleeding ---
+(MNEM): [explore] room clear -> moving nw.
+16:24:16:463 [11946] [88] |(580110)|[] Target: Burns 0
+Cobblestone street through Delos.
+The sky lightens with the onset of dawn. Hands of rotting flesh and white bone push up from the ground.
+You see exits leading southeast and southwest.
+16:24:16:562 [11946] [88] |(580110)|[] Target: Burns 0
+
+(MNEM): [explore] room clear -> moving sw.
+16:24:17:205 [11946] [89] |(580110)|[] Target: Burns 0
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:24:17:289 [11946] [89] |(580110)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.966 ))))))))))))))))))))
+The coalescence of power suffusing you flickers and dies.
+16:24:21:367 [11946] [89] |(580110)|[] Target: Burns 0
+16:24:22:133 [11946] [89] |(580110)|[] Target: Burns 0
+Ithmia Street atop a small rise.
+The sky lightens with the onset of dawn. A large wall of thorns stands here, barring passage to the north.
+You see exits leading north and northeast.
+16:24:22:237 [11946] [89] |(580110)|[] Target: Burns 0
+
+(MNEM): [explore] room clear -> moving n.
+16:24:22:800 [11946] [89] |(580110)|[] Target: Burns 0
+Eastern Ithmia Street.
+The sky lightens with the onset of dawn. A large wall of thorns stands here, barring passage to the north. A large wall
+of thorns stands here, barring passage to the south.
+You see exits leading north and south.
+The vicious thorns rake you as you push through the thornwall.
+Health lost: 624 (physical cutting).
+16:24:22:909 [11322] [89] |(580110)|[] Target: Burns 0
+
+(MNEM): [explore] room clear -> moving n.
+16:24:23:482 [11322] [89] |(580110)|[] Target: Burns 0
+A small square.
+The sky lightens with the onset of dawn. A large wall of thorns stands here, barring passage to the south. Hands of
+rotting flesh and white bone push up from the ground.
+You see exits leading north, northeast, and south.
+The vicious thorns rake you as you push through the thornwall.
+Health lost: 624 (physical cutting).
+16:24:23:577 [10698] [89] |(580110)|[ [ bld(166) ]] Target: Burns 0
+You clot your wounds 9 times.
+16:24:23:582 [10698] [84] |(580110)|[] Target: Burns 0
+
+--- hands: two grabs in one room; then the explorer takes another exit ---
+
+(MNEM): [explore] room clear -> moving n.
+16:48:43:870 [11946] [97] |(367902)|[ [ ? ]] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:0.386 ))))))))))))))))))))
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:48:44:113 [11946] [97] |(367902)|[ [ ? ]] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.878 ))))))))))))))))))))
+You can use Stormbolt again.
+16:48:47:674 [11946] [98] |(367902)|[ [ ? ]] Target: Burns 0
+16:48:48:866 [11946] [98] |(367902)|[ [ ? ]] Target: Burns 0
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:48:48:959 [11946] [98] |(367902)|[ [ ? ]] Target: Burns 0
+The coalescence of power suffusing you flickers and dies.
+16:48:49:656 [11946] [98] |(367902)|[ [ ? ]] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.949 ))))))))))))))))))))
+You can use Dilation again.
+16:48:50:679 [11946] [98] |(367902)|[ [ ? ]] Target: Burns 0
+
+(MNEM): [explore] room clear -> moving e.
+16:48:53:886 [11946] [100] |(367902)|[ [ ? ]] Target: Burns 0
+Echoes of a bloodied room. (indoors)
+An ichorous pool of blood sprawls across the ground.
+You see exits leading north and west.
+
+--- hands: two grabs and the way out in 2.1 s, with the explorer off and the moves sent at once ---
+Echoes of a shadowy chamber. (indoors)
+An ichorous pool of blood sprawls across the ground. Hands of rotting flesh and white bone push up from the ground.
+You see exits leading north and east.
+16:50:35:744 [11856] [100] |(367902)|[ [ ? ]] Target: Burns 0
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:50:37:055 [11856] [100] |(367902)|[ [ ? ]] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.904 ))))))))))))))))))))
+The hands of the grave grasp at your ankles and throw you off balance.
+Balance used: 1.0s.
+16:50:38:293 [11856] [100] |(367902)|[ [ ? ]] Target: Burns 0
+(((((((((((((((((((( BALANCE: 0.858 ))))))))))))))))))))
+Echoes of a guard room in the Ember Tower. (indoors)
+An ichorous pool of blood sprawls across the ground. A wizened imp mage stands here reciting spells from his tattered
+leather book. Straight-backed and stiff, a conniving imp guard stands at attention here.
+You see exits leading northeast and south.
+
+--- a thornwall with a shield up ---
+(MNEM): [explore] room clear -> moving ne.
+16:49:48:669 [11856] [100] |(367902)|[ [ ? ]] Target: Burns 0
+Echoes of a bloodied room. (indoors)
+An ichorous pool of blood sprawls across the ground. A large wall of thorns stands here, barring passage to the
+southwest.
+You see exits leading southeast and southwest.
+The vicious thorns rake you as you push through the thornwall.
+Your shield completely absorbs the damage.
+16:49:48:766 [11856] [100] |(367902)|[ [ ? ]] Target: Burns 0

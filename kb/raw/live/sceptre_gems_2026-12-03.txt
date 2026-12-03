@@ -1,0 +1,298 @@
+Source: OURS (Leviticus), 2026-12-03, from the live Mudlet client. Read by src_new/tests/test_sceptre_gems.lua.
+
+--- one insert by the maintainer (17:21), with its cost ---
+You insert a scintillating gem of the River into the sceptre, it snapping into place with a satisfying click.
+Balance used: 2.0s.
+
+--- SCEPTRE INFO (17:22), after that insert ---
+Environment               Level           Progress            
+-------------------------------------------------------------------------------
+Beach                     1               0/2
+Blighted                  1               0/2
+Catacombs                 3               n/a
+Constructed underground   3               n/a
+Desert                    1               0/2
+Earthen                   1               0/2
+Flames                    1               0/2
+Forest                    3               n/a
+Freshwater                3               n/a
+Garden                    1               0/2
+Grasslands                1               0/2
+Hills                     1               1/2
+Jungle                    1               0/2
+Lava Fields               1               0/2
+Magma Caves               1               0/2
+Mountains                 1               1/2
+Natural underground       1               0/2
+Ocean                     1               0/2
+Ocean floor               1               0/2
+Path                      2               2/3
+Planar Highway            1               0/2
+Polar                     1               0/2
+River                     1               1/2
+Road                      1               0/2
+Ruins                     1               1/2
+Sewer                     1               0/2
+Skies                     1               0/2
+Stars                     1               0/2
+Storm                     1               0/2
+Swamp                     1               0/2
+Trees                     1               0/2
+Tundra                    1               0/2
+Urban                     3               n/a
+Valley                    1               0/2
+Vessel                    1               0/2
+Wastelands                1               0/2
+Water                     1               0/2
+-------------------------------------------------------------------------------
+
+--- the gems in the inventory (GMCP Char.Items.Inv, 17:28): id, name ---
+240856  a scintillating gem of the Swamp
+242519  a scintillating gem of the Sewer
+249076  a scintillating gem of the Road
+296165  a scintillating gem of the Magma Caves
+306350  a scintillating gem of the Valley
+311212  a scintillating gem of the Storm
+312969  a scintillating gem of the Magma Caves
+317957  a scintillating gem of the Path
+320473  a scintillating gem of the Ruins
+327881  a scintillating gem of the Beach
+329620  a scintillating gem of the River
+332657  a scintillating gem of the Garden
+338163  a scintillating gem of the Stars
+338960  a scintillating gem of the Sewer
+350464  a scintillating gem of the Freshwater
+350766  a scintillating gem of the Forest
+362378  a scintillating gem of the Freshwater
+363536  a scintillating gem of the Ruins
+375742  a scintillating gem of the Ocean
+379186  a scintillating gem of the Forest
+389908  a scintillating gem of the Road
+410794  a scintillating gem of the Planar Highway
+454062  a scintillating gem of the Mountains
+456834  a scintillating gem of the Urban
+461913  a scintillating gem of the Freshwater
+469599  a scintillating gem of the Water
+474791  a scintillating gem of the Ruins
+478778  a scintillating gem of the Tundra
+479013  a scintillating gem of the Beach
+480157  a scintillating gem of the Stars
+487441  a scintillating gem of the Hills
+487444  a scintillating gem of the Wastelands
+494832  a scintillating gem of the Planar Highway
+495900  a scintillating gem of the Magma Caves
+496816  a scintillating gem of the Grasslands
+500581  a scintillating gem of the Ocean
+507405  a scintillating gem of the Forest
+508532  a scintillating gem of the Stars
+512033  a scintillating gem of the Blighted
+512465  a scintillating gem of the Catacombs
+552218  a scintillating gem of the Grasslands
+564558  a scintillating gem of the Garden
+564746  a scintillating gem of the Vessel
+569032  a scintillating gem of the Magma Caves
+569297  a scintillating gem of the Earthen
+586637  a scintillating gem of the Hills
+606053  a scintillating gem of the Desert
+632233  a scintillating gem of the Planar Highway
+632560  a scintillating gem of the Beach
+633831  a scintillating gem of the Water
+633910  a scintillating gem of the Blighted
+635341  a scintillating gem of the Ruins
+635759  a scintillating gem of the Catacombs
+636856  a scintillating gem of the Storm
+639832  a scintillating gem of the Trees
+640550  a scintillating gem of the Garden
+642069  a scintillating gem of the Earthen
+642522  a scintillating gem of the Road
+642619  a scintillating gem of the Flames
+642657  a scintillating gem of the Mountains
+642673  a scintillating gem of the Planar Highway
+642689  a scintillating gem of the Grasslands
+642690  a scintillating gem of the Blighted
+642693  a scintillating gem of the Tundra
+642709  a scintillating gem of the Wastelands
+642716  a scintillating gem of the Beach
+642743  a scintillating gem of the Mountains
+642746  a scintillating gem of the Desert
+642777  a scintillating gem of the Road
+642779  a scintillating gem of the Forest
+642791  a scintillating gem of the Constructed underground
+642794  a scintillating gem of the Desert
+642806  a scintillating gem of the Wastelands
+642808  a scintillating gem of the Earthen
+642811  a scintillating gem of the Beach
+642821  a scintillating gem of the Constructed underground
+642829  a scintillating gem of the Lava Fields
+642842  a scintillating gem of the Tundra
+642854  a scintillating gem of the Magma Caves
+642860  a scintillating gem of the Skies
+642863  a scintillating gem of the Urban
+642872  a scintillating gem of the Ruins
+642899  a scintillating gem of the Polar
+642901  a scintillating gem of the Flames
+642904  a scintillating gem of the Flames
+642909  a scintillating gem of the Blighted
+642913  a scintillating gem of the Sewer
+642919  a scintillating gem of the Mountains
+642921  a scintillating gem of the Skies
+642922  a scintillating gem of the Beach
+642942  a scintillating gem of the Natural underground
+642950  a scintillating gem of the Magma Caves
+642951  a scintillating gem of the Flames
+642955  a scintillating gem of the Desert
+642960  a scintillating gem of the Water
+642968  a scintillating gem of the Vessel
+642990  a scintillating gem of the Water
+642993  a scintillating gem of the Beach
+643012  a scintillating gem of the Flames
+643021  a scintillating gem of the Flames
+643029  a scintillating gem of the Desert
+643048  a scintillating gem of the Wastelands
+643052  a scintillating gem of the Forest
+643079  a scintillating gem of the Hills
+643100  a scintillating gem of the Blighted
+643107  a scintillating gem of the Earthen
+643145  a scintillating gem of the Stars
+643151  a scintillating gem of the Blighted
+643185  a scintillating gem of the Trees
+643187  a scintillating gem of the Jungle
+643196  a scintillating gem of the Water
+643200  a scintillating gem of the Planar Highway
+643203  a scintillating gem of the Ocean floor
+643209  a scintillating gem of the Skies
+643234  a scintillating gem of the Desert
+643263  a scintillating gem of the Ruins
+643267  a scintillating gem of the Lava Fields
+643286  a scintillating gem of the Skies
+643289  a scintillating gem of the Magma Caves
+643306  a scintillating gem of the Planar Highway
+643315  a scintillating gem of the Desert
+643339  a scintillating gem of the Flames
+643340  a scintillating gem of the Skies
+643352  a scintillating gem of the Sewer
+643364  a scintillating gem of the Sewer
+643365  a scintillating gem of the Stars
+643368  a scintillating gem of the River
+643388  a scintillating gem of the Water
+643394  a scintillating gem of the Sewer
+643408  a scintillating gem of the Natural underground
+643431  a scintillating gem of the Planar Highway
+643543  a scintillating gem of the Wastelands
+643557  a scintillating gem of the Storm
+643567  a scintillating gem of the Valley
+643586  a scintillating gem of the Ocean floor
+643597  a scintillating gem of the Valley
+643624  a scintillating gem of the Magma Caves
+643633  a scintillating gem of the Swamp
+643640  a scintillating gem of the Garden
+643669  a scintillating gem of the Constructed underground
+643686  a scintillating gem of the Swamp
+643697  a scintillating gem of the Grasslands
+643729  a scintillating gem of the Sewer
+643758  a scintillating gem of the Mountains
+643797  a scintillating gem of the Magma Caves
+643804  a scintillating gem of the Ocean
+643825  a scintillating gem of the Ocean floor
+643843  a scintillating gem of the Beach
+643849  a scintillating gem of the Magma Caves
+643860  a scintillating gem of the Catacombs
+643867  a scintillating gem of the Natural underground
+643873  a scintillating gem of the Wastelands
+643884  a scintillating gem of the Freshwater
+643904  a scintillating gem of the Ocean
+643938  a scintillating gem of the Blighted
+643941  a scintillating gem of the Flames
+643948  a scintillating gem of the Valley
+643999  a scintillating gem of the Path
+644008  a scintillating gem of the Lava Fields
+644012  a scintillating gem of the Freshwater
+644014  a scintillating gem of the Stars
+644032  a scintillating gem of the Urban
+644107  a scintillating gem of the Polar
+644109  a scintillating gem of the Wastelands
+644121  a scintillating gem of the Natural underground
+644135  a scintillating gem of the Trees
+644170  a scintillating gem of the Polar
+644207  a scintillating gem of the Polar
+644211  a scintillating gem of the Forest
+644234  a scintillating gem of the Blighted
+644260  a scintillating gem of the Magma Caves
+644265  a scintillating gem of the Ocean floor
+644272  a scintillating gem of the Constructed underground
+644313  a scintillating gem of the River
+644335  a scintillating gem of the Forest
+644355  a scintillating gem of the Desert
+644378  a scintillating gem of the Swamp
+644379  a scintillating gem of the Wastelands
+644402  a scintillating gem of the Sewer
+644409  a scintillating gem of the Natural underground
+644432  a scintillating gem of the Wastelands
+644467  a scintillating gem of the Ruins
+644475  a scintillating gem of the Magma Caves
+644600  a scintillating gem of the Lava Fields
+644602  a scintillating gem of the Constructed underground
+644610  a scintillating gem of the Urban
+644619  a scintillating gem of the Desert
+644658  a scintillating gem of the Lava Fields
+644717  a scintillating gem of the Magma Caves
+644718  a scintillating gem of the Urban
+644792  a scintillating gem of the Magma Caves
+644831  a scintillating gem of the Hills
+644874  a scintillating gem of the Hills
+644890  a scintillating gem of the Grasslands
+315403  a scintillating gem of the Forest
+481432  a scintillating gem of the Path
+487118  a scintillating gem of the Planar Highway
+489175  a scintillating gem of the Valley
+489214  a scintillating gem of the Freshwater
+494438  a scintillating gem of the Jungle
+497749  a scintillating gem of the Ruins
+501351  a scintillating gem of the Ocean floor
+501419  a scintillating gem of the Jungle
+501439  a scintillating gem of the Urban
+501487  a scintillating gem of the Skies
+501514  a scintillating gem of the Stars
+501697  a scintillating gem of the Desert
+501884  a scintillating gem of the Polar
+501965  a scintillating gem of the Forest
+502473  a scintillating gem of the Blighted
+502482  a scintillating gem of the Vessel
+502725  a scintillating gem of the Blighted
+503115  a scintillating gem of the Jungle
+503768  a scintillating gem of the Blighted
+504078  a scintillating gem of the Catacombs
+504093  a scintillating gem of the River
+504299  a scintillating gem of the Desert
+504772  a scintillating gem of the Planar Highway
+505173  a scintillating gem of the Wastelands
+505290  a scintillating gem of the Jungle
+505472  a scintillating gem of the Road
+506380  a scintillating gem of the Desert
+506388  a scintillating gem of the Ocean
+506553  a scintillating gem of the Stars
+506724  a scintillating gem of the Grasslands
+507006  a scintillating gem of the Sewer
+507016  a scintillating gem of the Mountains
+507515  a scintillating gem of the Swamp
+507544  a scintillating gem of the Natural underground
+507816  a scintillating gem of the Polar
+508685  a scintillating gem of the Earthen
+508829  a scintillating gem of the Tundra
+509585  a scintillating gem of the Freshwater
+509895  a scintillating gem of the Garden
+512090  a scintillating gem of the Planar Highway
+512278  a scintillating gem of the Ocean
+512296  a scintillating gem of the Constructed underground
+512566  a scintillating gem of the Desert
+512605  a scintillating gem of the Planar Highway
+512775  a scintillating gem of the Urban
+512855  a scintillating gem of the Wastelands
+512946  a scintillating gem of the River
+513024  a scintillating gem of the Desert
+513096  a scintillating gem of the Freshwater
+513110  a scintillating gem of the Natural underground
+513156  a scintillating gem of the Flames
+513170  a scintillating gem of the Urban
+513181  a scintillating gem of the Jungle
+649974  a scintillating gem of the Water

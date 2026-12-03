@@ -2,6 +2,33 @@
 
 ---
 
+## 2026-12-03 - v4.7.593: the gems go into the sceptre with one command, and gravehands cost one second, not five
+
+**Sceptre of Environments: `levi sceptre`.** The maintainer, with 249 gems in the inventory: "That is a lot of gems to put in one by one, I would like to
+automate this."
+
+- `levi sceptre` asks the game what the sceptre has and which gems you hold, and shows a table with the plan. It puts nothing in.
+- `levi sceptre insert` puts each gem into its own environment, one at a time, when your balance is back (2 seconds for each gem).
+- `levi sceptre fill` does that too. Then spare gems of other environments lose their attunement and fill the environments that are short.
+- `levi sceptre stop` stops. The same command goes on later, because each run asks the game again.
+- **No environment gets more than six gems.** The last power comes at six (HELP ENVIRONMENT SCEPTRE), an insert cannot be undone, and a gem is worth 2 bound
+  credits. The table shows how many stay over.
+- It does not work while the explorer sweeps, while the basher is on with a denizen here, or below 90% health.
+- **Not seen live yet:** the whole command, and above all the answer of the game to `SCEPTRE UNATTUNE`. So `fill` puts a gem in only after the inventory shows
+  that it lost its attunement, and stops if it does not.
+
+**Mnemosyne, the affix Suffering of Abbadon: a move that gravehands stop goes out again at once.**
+
+- The hands stop about 4 of 10 tries to leave, by chance, and take 1.0 s of balance. The explorer did not read the line. So it waited for its 5 s timeout, 32
+  times in 34 grabs of one afternoon, and a second grab made it give up a good exit. It then took a longer way or said "grid swept" with rooms left.
+- Now the same step goes back into the queue at once and waits only for the balance. The exit stays good, also after many grabs.
+- The swarm's own moves (the retreat, the pull, the step back in) go out again with their own verb, and a grab does not use up their two re-sends.
+- A thornwall needs no answer: it stops no move and costs about 5% of your health, or nothing when a shield is up.
+- `kb/mechanics/mnemosyne-affixes.md` has the lines and the counts, with the spawn line that was missing.
+- No live wade has tested it yet.
+
+**Tests:** `test_sceptre_gems.lua` (new, with our own list and our 249 gems), and new cases in `test_mnemosyne.lua` and `test_swarm_tactics.lua`.
+
 ## 2026-12-03 - v4.7.592: The boon screen shows only the combo goals that it can bring closer
 
 **Why.** The maintainer, at a boon screen with seven started combos and a missing boon of none of them: "the combo goals should only show if the still

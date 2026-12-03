@@ -85,10 +85,10 @@ M.AFFIX_REGISTRY = {
   ["Dreambound"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
   ["Dreamcursed"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
   ["Heretical"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold)" },
-  -- A thornwall bars one exit and cuts for about 975 health when you go through it; gravehands
-  -- grab you when you leave and take 1.0s of balance (kb/mechanics/mnemosyne-affixes.md). The
-  -- maintainer chose to record them only (2026-11-25), so only the pacing hold applies.
-  ["Suffering of Abbadon"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold); thornwall and gravehands are recorded, not handled" },
+  -- A thornwall stops no move and cuts for about 5% of our health; gravehands stop a move at about 4 of 10
+  -- tries and take 1.0s of balance, and the same step goes out again (trigger 125, 008 M.onGraveGrab,
+  -- v4.7.593; kb/mechanics/mnemosyne-affixes.md).
+  ["Suffering of Abbadon"] = { spawnsOnKill = true, does = "explorer waits for 90% HP after a room (017 M._spawnHold); a move that gravehands stop goes out again at once" },
 }
 
 local SPAWN_HOLD_HP = 90 -- the Last Word / Haemophiliac figure (user, 2026-08-02)

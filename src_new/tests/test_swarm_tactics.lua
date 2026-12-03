@@ -5856,6 +5856,46 @@ describe("v4.7.515 -- an escape move is one queue entry, found lost in a second,
     gmcp.Char = nil
   end)
 
+  -- GRAVEHANDS (v4.7.593): the step ran and failed by chance, so it is no lost move.
+  it("gravehands: the watched move goes out again at once and no re-send is spent", function()
+    fixture(3)
+    vitals("0", "1")
+    S._tacticalGo("ne", nil)
+    S._moveWatch.resends = 1
+    for i = 1, 6 do
+      local rows
+      local msg = said(function() rows = wire(function() expect(S.onGraveGrab()).toBeTrue() end) end)
+      expect(moves(rows)).toBe(1)
+      expect(msg:find("the hands of the grave held us", 1, true) ~= nil).toBeTrue()
+      expect(S._graveGrabs).toBe(i)
+      expect(S._moveWatch.resends).toBe(1)
+      expect(S._moveWatch.dir).toBe("ne")
+    end
+    -- The seventh is not ours: M.onGraveGrab hands it back as a failed move.
+    expect(#wire(function() expect(S.onGraveGrab()).toBeFalse() end)).toBe(0)
+    S.reset("test")
+    expect(S._graveGrabs).toBeNil()
+    gmcp.Char = nil
+  end)
+
+  it("gravehands: an old watch does not take a sweep step, another room's move or a lost one", function()
+    fixture(3)
+    vitals("0", "1")
+    S._tacticalGo("ne", nil)
+    local e, realMoving, realTactical = M.explore, M.explore.moving, M.explore.tacticalMove
+    e.moving, e.tacticalMove = true, false
+    expect(S.onGraveGrab()).toBeFalse()
+    e.moving, e.tacticalMove = realMoving, realTactical
+    local room = S._moveWatch.room
+    S._moveWatch.room = -1
+    expect(S.onGraveGrab()).toBeFalse()
+    S._moveWatch.room, S._moveWatch.lost = room, "refused"
+    expect(S.onGraveGrab()).toBeFalse()
+    S.reset("test")
+    expect(S.onGraveGrab()).toBeFalse()
+    gmcp.Char = nil
+  end)
+
   it("a held piece is waiting, not lost; the run line is said; nothing is claimed with no watch", function()
     fixture(3)
     vitals("1", "1")

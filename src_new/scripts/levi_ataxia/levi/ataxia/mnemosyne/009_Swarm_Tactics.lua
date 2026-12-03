@@ -1887,6 +1887,7 @@ S.MOVE_REFUSED_GRACE = 0.3 -- after a refusal the game did not hold, once we are
 S.MOVE_RESENDS = 2         -- re-sends per move; then the ladder may act (S._escapeMoveState)
 S.MOVE_WATCH_TICK = 0.25   -- how often the watch looks
 S.MOVE_WATCH_MAX = 12      -- a watch never outlives this many seconds from its last send
+S.GRAVE_RESENDS = 6        -- re-sends for gravehands, beside MOVE_RESENDS (S.onGraveGrab, v4.7.593)
 if S._moveWatchT then pcall(killTimer, S._moveWatchT) end
 S._moveWatch, S._moveWatchT = nil, nil -- reload-safe: no watch survives a reload
 
@@ -1932,6 +1933,7 @@ function S._stopMoveWatch(why)
   if S._moveWatchT then pcall(killTimer, S._moveWatchT); S._moveWatchT = nil end
   if S._moveWatch then S._moveWatchEnd = why or "stopped" end
   S._moveWatch = nil
+  S._graveGrabs = nil
 end
 
 -- One look. Returns the state and its reason:
@@ -1989,6 +1991,31 @@ function S._checkMoveWatch()
     w.resends, w.sentAt, w.ableAt, w.refused, w.held = n, t, nil, nil, nil
   end
   return "resent", cause
+end
+
+-- GRAVEHANDS HELD THE WATCHED MOVE (trigger mnemosyne/125 through M.onGraveGrab, v4.7.593). The step ran
+-- and failed by chance, and it took 1.0 s of balance. So the same move goes out again at once, into the
+-- free queue, which waits for that balance. It is not a lost move: S.GRAVE_RESENDS bounds it, and the two
+-- MOVE_RESENDS stay for a move that the game really lost. Returns true when it sent the move again. A
+-- sweep step is the explorer's own (M.onGraveGrab), also when an old watch is still open.
+function S.onGraveGrab()
+  local w = S._moveWatch
+  if not w or w.lost or S.moveLocked() then return false end
+  if w.room ~= (M.map and M.map.current) then return false end
+  if M.explore and M.explore.moving and not M.explore.tacticalMove then return false end
+  local n = (tonumber(S._graveGrabs) or 0) + 1
+  if n > (tonumber(S.GRAVE_RESENDS) or 6) then return false end
+  S._graveGrabs = n
+  S._decide("resend move", "<indian_red>the hands of the grave held us<reset> -- <cyan>" .. tostring(w.dir)
+    .. "<reset> again when the balance is back (" .. n .. ").", "move")
+  S._moveResendCarry = w.resends
+  local ok, err = pcall(w.resend)
+  S._moveResendCarry = nil
+  if not ok then S._echo("<grey>re-send failed: " .. tostring(err)) end
+  if S._moveWatch == w then -- the re-send did not start its own watch: this one carries on
+    w.sentAt, w.ableAt, w.refused, w.held = now(), nil, nil, nil
+  end
+  return true
 end
 
 -- Is the escape we started really under way? "moving", "waiting" or "pending" with a reason, or

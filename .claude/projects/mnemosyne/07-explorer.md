@@ -97,6 +97,16 @@ swarm's own verb. Its own counter `explore.dizzyFalls` (reset with `iceSlips`) i
 exit**, because the fall is ours, not the door's. For the same reason the timeout does not write
 `explore.failed` while `ataxia.afflictions.dizziness` is up, so a fall line we never saw costs no exit.
 
+**Gravehands (v4.7.593).** "The hands of the grave grasp at your ankles and throw you off balance." (the
+affix Suffering of Abbadon): the move fails by chance, about 4 of 10 tries, and takes 1.0 s of balance.
+Trigger `mnemosyne/125_Gravehands_Grab` calls `M.onGraveGrab()`. The swarm's own move goes first:
+`S.onGraveGrab()` sends the watched move again with the swarm's verb (the bullet "The watch", below). A sweep
+move takes the same road as a dizzy fall (`moveTripped`, one function for both): the same step again on the
+free queue, its timeout re-armed for `MOVE_TIMEOUT + GRAVE_GRACE` (6 s), its own counter
+`explore.graveGrabs` with the cap `MAX_GRAVE_GRABS` (12), the retry not spent, and the exit never
+condemned. Before this, 32 of 34 grabs cost the 5 s timeout, and the second one condemned the exit. A
+thornwall needs nothing: it stops no move. The evidence: `kb/mechanics/mnemosyne-affixes.md`.
+
 ### `Room.WrongDir` — server-authoritative wall (v4.7.99)
 
 The `MOVE_TIMEOUT` path above is the *fallback*. When the server knows the direction doesn't exist it sends `gmcp.Room.WrongDir` (body = the direction), and `M.onWrongDir(dir)` condemns it **instantly** instead of eating the ~10s timeout+retry: it marks `explore.failed[fromRoom][normDir(dir)] = true`, **prunes the exit from `MAP.rooms[fromRoom].exits`** (so `pathKnown`/relayout stop routing through a dementia-faked exit — the fragmentation behind "nowhere left to patrol"), kills `_explMoveT`, clears `moving`, and `_scheduleTick`s. It only acts on an in-flight explorer move (`explore.on and explore.moving`) and normalises the server's short-form direction (`"n"` → `"north"`). Because `WrongDir` fires *only* for a genuinely nonexistent exit, it never fires for an ice-slip/dizzy fall/prone/lag (which keep `onIceSlip`/`MOVE_TIMEOUT`), so condemning outright is safe. Handler registered reload-safe (`M._explWrongDirH`, kill-before-register).
@@ -301,6 +311,8 @@ So when `M.explore.tacticalMove` is set, `onIceSlip` does **not** call `_explore
 | `MAX_TACTICAL_ICE_SLIPS` | `3` | The same budget for a swarm retreat, where each attempt costs a second under fire (v4.7.243) |
 | `MAX_DIZZY_FALLS` | `12` | Re-sends after a dizzy fall before re-deciding the step; the exit is never condemned (v4.7.426) |
 | `DIZZY_GRACE` | `3` | Added to `MOVE_TIMEOUT` after a dizzy fall, for the balance the fall took (v4.7.426) |
+| `MAX_GRAVE_GRABS` | `12` | Re-sends after gravehands stopped a step, before re-deciding it; the exit is never condemned (v4.7.593) |
+| `GRAVE_GRACE` | `1` | Added to `MOVE_TIMEOUT` after a grab, for the 1.0 s of balance (v4.7.593) |
 
 ## Commands
 
@@ -822,6 +834,10 @@ under way, and only the explorer's 5 s move timeout noticed ("pull move lost -- 
   the swarm says them in its own words on `tempTimer(0)`: refused (the re-send then waits only
   `S.MOVE_REFUSED_GRACE`, 0.3 s, once we are able), held by the game for a recovery (waiting, not
   lost), queued, fired. With no watch it is silent.
+- **Gravehands** (v4.7.593, `S.onGraveGrab`, called first by `M.onGraveGrab`). The step ran and the hands
+  stopped it, so the move is not lost: it goes out again at once, and the two `S.MOVE_RESENDS` stay. At
+  most `S.GRAVE_RESENDS` (6) in one watch; the next grab goes to `S.onMoveFailed`. A sweep step, another
+  room and a lost watch are not its business.
 - **Not seen in game yet**: a move inside a server alias. `free` waits for balance AND equilibrium,
   so a leap that needs only equilibrium now also waits for balance.
 

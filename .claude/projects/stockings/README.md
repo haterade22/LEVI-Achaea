@@ -3,6 +3,8 @@
 A running total of what the Fallen Elders stockings give, and of the talisman pieces awarded when one
 opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
 
+`levi sceptre` is here too: the gems for the Sceptre of Environments come from the same stockings.
+
 ## Use
 
 - Open a stocking with `OPEN STOCKING<id> FALLENELDERS`. A plain `OPEN STOCKING` asks for the owner
@@ -36,6 +38,38 @@ opens. Added in v4.7.551 at the maintainer's request (2026-12-01).
   `last.talismans`.
 - The totals are saved to `<profile>/levi_stockings.lua` after each stocking and talisman, outside the
   `ataxia` save, so a reimport or a settings restore does not touch them.
+
+## Sceptre gems (`levi sceptre`, v4.7.593)
+
+The maintainer, 2026-12-03, with 249 gems: "That is a lot of gems to put in one by one, I would like to
+automate this". The rules of the game: `kb/items/environment-sceptre.md`.
+
+| Command | What it does |
+|---|---|
+| `levi sceptre` | Asks the game and shows a table: in the sceptre, held, what goes in, what is spare. Clicks for the next two. Nothing goes in |
+| `levi sceptre insert` | Puts each gem into its own environment, up to six |
+| `levi sceptre fill` | The same. Then spare gems of other environments lose their attunement and fill what is short |
+| `levi sceptre stop` | Stops |
+
+| Part | File |
+|---|---|
+| All logic | `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/046_Sceptre_Gems.lua` |
+| The rows and the end of `SCEPTRE INFO` | `src_new/triggers/levi_ataxia/for_levi/leviticus/808_Sceptre_Info.lua` |
+| The insert line | `.../leviticus/809_Sceptre_Gem_Inserted.lua` |
+| Alias | `src_new/aliases/levi_ataxia/for_levi/levi_062424/205_Sceptre_Gems.lua` |
+| Tests | `src_new/tests/test_sceptre_gems.lua` |
+
+- **No memory.** Each command makes its plan from two fresh answers: `SCEPTRE INFO` (it must end with its row
+  of dashes, or nothing is planned) and GMCP `Char.Items.Inv`. So a run that stopped goes on with the same command.
+- **An insert cannot be undone.** Never more than six for one environment, because a seventh gives nothing
+  and is worth 2 bound credits. A spare gem goes only where it reaches the next power.
+- **One gem at a time**, by its number, on the `free` queue. The game's insert line sends the next one. No
+  line in 6 s: once more, then it stops and names the gem. A gem put in by hand in between is not counted.
+- **An unattuned gem must show in the inventory** before it goes in. The answer to `SCEPTRE UNATTUNE` was never
+  seen, and an attuned gem would go into its own, full environment. Two tries, then it stops.
+- **It costs balance** (2 s for each gem, OURS), so it does not start and does not go on while the explorer
+  sweeps, while the basher is on with a denizen here, or below 90% health.
+- At the end it asks the game for the new list: that is the proof.
 
 ## Duplicates (`stocklog extras`)
 

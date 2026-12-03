@@ -23,6 +23,7 @@ Patterns are Mudlet regex (`type: 1`), quoted verbatim from each trigger file.
 | 016 | Run Pause | `^You whisper to the Mnemosyne and beseech that it grow still for a time\.$` | `onRunPause()` | none (flag set unconditionally) |
 | 118 | Wade Ceased | `^You cease wading into the depths of the Mnemosyne\.$` | `ataxiaGoWade_onWadeCeased()` ([09](09-go-wade.md)) | a `gowade` run in its wade step |
 | 119 | Go Wade Rune | `^With a flourish, you finish sketching an? (jera\|algiz\|berkana) rune\.$` | `ataxiaGoWade_onRune()` | a `gowade` run |
+| 125 | Gravehands Grab | `^The hands of the grave grasp at your ankles` | `onGraveGrab()` ([07](07-explorer.md)): the move that the hands stopped goes out again (v4.7.593) | a move of the explorer or the swarm is out |
 | 120 | Faceless Coin Flipped | `^You flip a faceless coin high into the air` | `ataxiaGoWade_onFlip()` ([09](09-go-wade.md)): stamp, side, highlight, echo | none: it also reads a flip by hand |
 | 121 | Faceless Coin Experience | `^A sense of destiny settles upon you: your deeds will teach you more` | `ataxiaGoWade_onCoinBonus()`: highlight | none |
 | 122 | Faceless Coin In Def | `^You have an? (.+) bonus from a faceless coin lasting another (\d+) (hour\|minute\|second)` | `ataxiaGoWade_onCoinDef()`: the clock of the hour | none |

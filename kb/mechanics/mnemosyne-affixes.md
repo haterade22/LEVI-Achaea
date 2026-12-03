@@ -5,6 +5,7 @@ sources:
   - kb/raw/live/mnemosyne-tashla-prey_2026-11-10.txt
   - kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt
   - kb/raw/live/vampire_death_2026-12-03.txt
+  - kb/raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-12-03.txt
   - the user's Mnemosyne history file (run 223 affix list, read live through Mudlet MCP, 2026-11-10)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua
@@ -75,26 +76,40 @@ fight we have seen in a log.
 - Sentence: "Slaying a denizen has a chance to evoke a memory of the Suffering God and spawn either a
   thornwall or gravehands in your location."
   (`raw/live/2026-11-21_wade-status_ricketts-splinterbark-abbadon.txt`)
-- **The lines, OURS** (`raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-11-25.txt`, the
-  maintainer's paste from an earlier run; the paste does not name the affix, so the link to Abbadon
-  is ASSUMED). No line that announces the spawn itself is in the paste; a search on 2026-11-23 of
-  the last 6,000 lines of the live buffer in an Abbadon run also found none.
-  - **Thornwall.** The room line: "A large wall of thorns stands here, barring passage to the
-    south." It does NOT block a move: the explorer moved north, and "The vicious thorns rake you as
-    you push through the thornwall." followed, with "Health lost: 975 (physical cutting)." and
-    bleeding (`bld(102)` on the prompt, then "You clot your wounds 6 times."). One reading: 975
-    health, about 5% of our 20,031. CONFIRMED (one log).
-  - **Gravehands takes the denizens' side: it hits us.** "The hands of the grave grasp at your
-    ankles and throw you off balance." with "Balance used: 1.0s." It fired when we tried to leave
-    (the swarm's wall leap, "leaping our wall back in -> sw"), which matches the Apostate ability:
-    hands "grab at the ankles of any who try to leave the location" (`classes/apostate.md`,
-    Gravehands; the same line in Mystor's fights, `combat/fights/2026-10-11_mystor_*`). The swarm's
-    escape move then waited on the `free` queue and fired once balance was back ("escape move fired
-    from the free queue."). CONFIRMED (one log).
-  - No code reads these lines (no match for them in `src_new`, 2026-11-25). The maintainer,
-    2026-11-25: record only, no behaviour change.
-- **Code (v4.7.511):** one of the spawn-on-kill affixes: the explorer waits for 90% HP after a
-  cleared room (`M._spawnHold`).
+- **Sources, OURS:** the maintainer's paste and the live buffer of 2026-12-03 (Magi, maximum health
+  11,946, 16:23 to 16:27 and 16:46 to 17:19, with this affix on the wade status; excerpts in
+  `raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-12-03.txt`), and the paste of 2026-11-25.
+  The numbers below are counts of that buffer.
+- **The spawn line** comes after the lines of a kill: "Crimson miasma boils out of the recently slain
+  and suffered, evoking a memory of Apollyon to torment and impede." 33 times in 77 kills. It does not
+  say which of the two came. The link to this affix is CONFIRMED.
+- **Thornwall.** Both rooms that it stands between show it: "A large wall of thorns stands here, barring
+  passage to the southwest." It does NOT stop a move. "The vicious thorns rake you as you push through
+  the thornwall." follows the text of the new room, in 34 crossings:
+  - 27 cost health: 585, 620 or 624 (physical cutting), about 5% of the maximum. So did the one of
+    2026-11-25: 975 of 20,031. The size follows the maximum health (INFERRED from the two).
+  - 7 cost nothing: "Your shield completely absorbs the damage."
+  - A second crossing soon after the first one also bleeds (`bld(107)` to `bld(166)` on the prompt),
+    and our clotting takes care of it.
+  - Our tower code needs no answer to it: one crossing is cheap, and a way around costs more time.
+- **Gravehands.** The room: "Hands of rotting flesh and white bone push up from the ground." Trying to
+  leave can fail: "The hands of the grave grasp at your ankles and throw you off balance.", "Balance
+  used: 1.0s." We stay in the room. No line shows a fall or damage.
+  - **By chance.** We left a room with hands 39 times, and 28 tries before that failed: about 4 of 10.
+    One room held us four times in a row. The exit is good, so the answer is the same step again.
+  - They hold us although we are of Mhaldor. The Necromancer's hands leave "those who serve Evil in the
+    city of Mhaldor" alone (`classes/apostate.md`, Gravehands).
+  - Not known: whether they stop a tumble or a leap less often than a step.
+- **Code:**
+  - The explorer waits for 90% HP after a cleared room (`M._spawnHold`, v4.7.511).
+  - Since v4.7.593 a move that the hands stopped goes out again at once, on the `free` queue, which
+    waits for the second of balance (trigger `mnemosyne/125`, `M.onGraveGrab` in `008_Explorer.lua`,
+    `S.onGraveGrab` in `009_Swarm_Tactics.lua`). Before, the explorer waited for its 5 s timeout in 32
+    of the 34 grabs, and after two grabs it put a good exit on its list of failed ones. It then
+    said "grid swept" with rooms left, or took a longer way. The one time that the moves went out at once (the
+    explorer was off), two grabs and the way out took 2.1 s.
+  - On 2026-11-25 the maintainer had said to record these lines only. The 34 grabs of 2026-12-03 show
+    the cost, and the fix is to our own timeout: no tactic changes.
 
 ### Permanent afflictions: Tenderised Flesh and Outcast
 - "You suffer permanent tenderskin and permanent sensitivity." / "You suffer from permanent

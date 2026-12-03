@@ -891,6 +891,7 @@ A fight that is lost for an empty vial is the worst one. Look before you go.
 | `levi setup sipping` | when the game sips health and mana, and eats moss |
 | `stocklog` | what the stockings gave you, in December |
 | `stocklog extras` | items you hold twice and need once, with their ids |
+| `levi sceptre` | the gems for your Sceptre of Environments: what it has, and a click to put them in |
 
 ### 4. Gear
 
