@@ -44,6 +44,7 @@ Guarded by `if ataxia.mnemosyne.map then`; see [04-ripple-map.md](04-ripple-map.
 | `mnem map` | `map.toggle(nil)` — flip the mini-map |
 | `mnem map on` / `mnem map off` | `map.toggle(true)` / `map.toggle(false)` — force state (persists `mapEnabled`) |
 | `mnem map status` | `map.status()` — diagnostic echo |
+| The window's ESCAPE and HIT AND RUN buttons (2026-12-04) | the same as `mnem out` and `mnem swarm hitrun now` (the auto-explorer table below) |
 
 ### Keeping the catalogue current (v4.7.295)
 
@@ -172,6 +173,9 @@ capture is contending for at the same instant.
 | `mnem swarm fly on\|off` | v4.7.568. `off` for a player with no wings and no flying ring: no escape waits at critical health for a takeoff that the game refuses (`S._canFly`) |
 | `mnem swarm panicat <hp%>` | Roll Hide panic threshold (default **35** since v4.7.218; also fires on the absolute `panicHp` floor, 3000, whichever is crossed first). Refused at any HP once a retreat has landed, except one retreat in the 6 s after recklessness is cured at critical health, or once per episode of hidden health at a critical estimate (v4.7.482, v4.7.506, 2026-12-04; see 07-explorer, "One retreat, then we fight") |
 | `mnem swarm magikite [on\|off]` | The Magi kite (v4.7.530, default on): below `escapeat` a Magi casts (stormhammer at 3+ denizens, the staffcast at 1-2), steps out on the cast line (outdoors: flies, then lands after one sip and one eat, v4.7.531) and comes back until 85% and cured. Without an argument: its state and the last reason it did not start or stopped ([08-magi-kite.md](08-magi-kite.md)) |
+| `mnem swarm hitrun [on\|off\|from <wade>\|hit <health>\|rate <pct>]` | Hit and run (2026-12-01; the room rate 2026-12-04): from wade `from` (30) a room where one attack took `hit` (4000) health, or at any wade a room whose denizens took `rate` % (30) of our maximum health in 6 s, is fought hit, step out, one heal, back in. `rate 0` turns the room rate off; `off` turns both rules off (the press below still works). Without a verb: the settings ([07-explorer.md](07-explorer.md), "Hit and run where the denizens hit hard", "The player's HIT AND RUN and the room rate") |
+| `mnem swarm hitrun now` | 2026-12-04, the map's HIT AND RUN button: `S.hitRunToggle()`, this room hit and run whatever the bar, the wade and the rate say; again ends it; leaving the room or a new ripple ends it |
+| `mnem out` (`mnem escape`) | 2026-12-04, the map's ESCAPE button: `S.playerOut()`. Attacks stop, the escape ladder takes us to the SAFE room, heal to 85% and cured, back in. Not limited by the one-retreat rule; again cancels ([07-explorer.md](07-explorer.md), "The SAFE room and the player's ESCAPE") |
 | `mnem swarm escapeat <hp%>` | Low-HP escape threshold (default 35; at least 50 while recklessness hides our health, `S.HIDDEN_ESCAPE_AT`, 2026-12-04). A ground escape is refused once a retreat has landed (v4.7.482); the outdoor hover is not |
 | `mnem swarm recoverat <hp%>` | Recovery hover lands at this HP (default 95; also requires aff-free) |
 | `mnem sense` | `M.swarm.sense()` — manual fullsense recon (Sleuth boon reveals all denizens; Bloodscent auto-recons every ripple entry unprompted — trigger 028 parses either source's `You sense <mob> (#id) at <room>.` rows into per-room counts) |

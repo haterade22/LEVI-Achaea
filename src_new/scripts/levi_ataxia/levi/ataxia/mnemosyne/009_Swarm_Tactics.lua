@@ -728,6 +728,8 @@ end
 -- reason. The one reader of the exemptions, so every escape path agrees (_spentRefuses, and through
 -- it _retreatBlock, the panic tumble and the tick's ladder gate).
 function S._spentExemption()
+  -- THE PLAYER'S ESCAPE (2026-12-04, S.playerOut): an order, not an automatic retreat. Set only while it starts.
+  if S._outLeaving then return "player", "the player pressed ESCAPE" end
   -- THE LOCK RETREAT (2026-12-01) carries its own exemption, and only while it asks (S._lockLeaving
   -- is set for the length of its one S.disengage call). First, so it does not use up a reckless one.
   local LL = S._lockLeaving
@@ -791,6 +793,9 @@ function S._spendExemption(dir)
   elseif kind == "hitrun" then
     S._decide("retreat anyway", "<indian_red>HIT AND RUN<reset> -- " .. tostring(why)
       .. "; stepping out although we already left one room (hit and run, user 2026-12-01).")
+  elseif kind == "player" then
+    S._decide("retreat anyway", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE; leaving although we already "
+      .. "left one room (a press is the player's order, not an automatic retreat).")
   else
     return false
   end
@@ -1101,10 +1106,10 @@ function S._maybeHitRun(hp, opts)
   if not S._enabled() then return false end
   if M.explore and M.explore.moving then return false end -- a move of the sweep is landing
   if M._navRefusal and M._navRefusal() then return false end -- the boon screen: start nothing
-  local applies, big, bar = S._hitRunApplies()
+  local applies, why, big, bar = S._hitRunWhy() -- 2026-12-04: the big hit, the room rate, or the player's press
   if not applies then return false end
   hp = tonumber(hp) or hpp()
-  local head = "<indian_red>HIT AND RUN<reset> -- one attack here took " .. big .. " (bar " .. bar .. "), " .. hp .. "%"
+  local head = "<indian_red>HIT AND RUN<reset> -- " .. why .. ", " .. hp .. "%"
   local function no(key, why)
     S._sayOnce("hitrun-" .. key, head .. " -- NOT stepping out: " .. why .. ".", "hold", "hit and run")
     return false
@@ -1130,7 +1135,7 @@ function S._maybeHitRun(hp, opts)
   end
   -- THE ONE-RETREAT LATCH (v4.7.482): its own exemption, said (S._spendExemption).
   if S._retreatSpent() then
-    S._hitRunLeaving = { why = "one attack here took " .. big }
+    S._hitRunLeaving = { why = why }
     local okE, carried = pcall(S._spendExemption, shortBack)
     S._hitRunLeaving = nil
     if not (okE and carried) then return no("spent", "we already left one room -- what is in this one we kill") end
@@ -1147,7 +1152,7 @@ function S._maybeHitRun(hp, opts)
     and not S._shedsPursuers() and not icy
   local maklakWall = (not outFirst) and S._maklakWallable()
   local mode = (walled or crowdWall or maklakWall) and "wall" or "pull"
-  S._hitRun = { room = cur, big = big, bar = bar, at = now(), outFirst = outFirst,
+  S._hitRun = { room = cur, big = big, bar = bar, why = why, at = now(), outFirst = outFirst,
                 shedBy = S._hitRunShedBy(outFirst ~= nil) }
   if not S._beginPull(shortBack, longBack, shortFwd, n, mode) then
     S._hitRun = nil
@@ -1402,12 +1407,8 @@ function S._hitRunGoIn()
     return old("the last hit's target (" .. tostring(tid) .. ") was not in the room when we left")
   end
   if tonumber(target) ~= tid then return old("the basher's target changed (" .. tostring(target) .. ")") end
-  local mem = tonumber(S.HIT_RUN_MEMORY) or 30
-  local bar = tonumber(S._cfg().hitRunHit) or 4000
-  local big = ataxiaBasher_biggestHitHere and tonumber((ataxiaBasher_biggestHitHere(mem, true)))
-  if not big or big < bar then
-    return old("no attack of " .. bar .. " or more in " .. mem .. " s: the hits are no longer hard")
-  end
+  local still, swhy = S._hitRunStill(sr) -- 2026-12-04: the press and the room rate keep it too
+  if not still then return old(swhy) end
   if S._pursued() and not S._hitRunShedBy(false) then return old("the swarm follows every retreat") end
   -- The budget is the pull's: MAX_PULLS cycles with no progress (S._hitRunArrived refunds on progress).
   S.pulls[sr] = (S.pulls[sr] or 0) + 1
@@ -1477,6 +1478,244 @@ function S._hitRunInLost(why)
   S._armFunnelTimer(0.5)
   S._decide("hold", "<indian_red>in, hit, out lost<reset> -- " .. tostring(why) .. " (" .. hr.inHitLost
     .. "/2); next door, the way back decides again.", "in, hit, out")
+  return true
+end
+
+-- ---------------------------------------------------------------------------
+-- THE ROOM HITS HARD ALL TOGETHER, AND THE PLAYER'S HIT AND RUN (2026-12-04)
+-- ---------------------------------------------------------------------------
+-- The maintainer, 2026-12-04, wading deep ripples as a Magi: "another button to put the basher in hit
+-- and run tactic mode." And: "Could be automatic too, like oh wow these denizens are all hitting very
+-- hard, switch to hit and run tactics for this room."
+--
+-- THE ROOM RATE. The big-hit rule above needs ONE attack of `hitRunHit` (4000) from wade `hitRunFrom`
+-- (30). A room whose denizens each hit for 1,100-1,450 never meets it, however fast they hit: the
+-- unbound firestorm elemental of ripple 17 (2026-12-03, <profile>/wades/deaths/2026-12-03_141240.txt) hit about
+-- every second and killed us twice; its biggest attack in the last 120 s was 2,486. So a second rule:
+-- the denizens' damage to us in THIS room over the last HIT_RUN_RATE_WINDOW (6) seconds, as a share of
+-- our maximum health, at `swarm.hitRunRate` (30%) or more, at ANY wade. Once met, the room counts for
+-- HIT_RUN_MEMORY (30) s from the last reading over the bar (the cycle steps out, and the 6 s next door
+-- must not end it), as the big hit counts for 30 s.
+--
+-- THE NUMBERS (our wade-death windows, `<profile>/wades/deaths/*.txt`, 6 deaths with `Health lost:`
+-- lines, 2026-12-03; OURS): 6 s, because it is the damage watchdog's horizon (basher/001 dangerTTL) and
+-- two to four denizen attacks; 30%, because at 35% the second firestorm death is seen only 3.9 s before
+-- it and at 30% 2 s after we walked into its room (93 s before it). At 30% the rule fires 53 s before
+-- the first firestorm death (39% in 6 s at 80% health), 22 s before the dream horror's first 4000 attack
+-- (2026-12-03_194152), and through the last two minutes of the manifested nightmare (2026-12-03_103733),
+-- where no attack reached 4000 in the last 120 s. The table: .claude/projects/mnemosyne/07-explorer.md, "The
+-- player's HIT AND RUN and the room rate".
+--
+-- WHOSE DAMAGE. A denizen's only: a room hazard or an affix (Blazing's "The roaring inferno engulfs
+-- you", 72,305 in ripple 44) follows us next door, so stepping out does not escape it. A hit counts when
+-- the line before it names a denizen of the room (ataxiaBasher_attackLineBefore, the shield-safe
+-- ledger's reading), or names none while exactly one denizen is here (the firestorm elemental's "A
+-- scorching wind sweeps over you" names nobody). A line seen with NO denizen in the room is a hazard
+-- from then on, for the session (S._roomHitSource).
+--
+-- THE PLAYER'S PRESS (the HIT AND RUN button, `mnem swarm hitrun now`): this room is fought hit and run
+-- whatever the big hit, the wade and the rate say (and with the automatic rules off). A second press ends
+-- it; leaving the room for good (not the cycle's own step out) or a new ripple ends it. Every other
+-- refusal of the cycle (the escape line, a lock forming, Prey, no way back...) still refuses and says why.
+-- Session state on ataxiaTemp: mnemRoomHits, mnemEnvLines, mnemRateRooms, mnemHitRunForce.
+S.HIT_RUN_RATE_WINDOW = S.HIT_RUN_RATE_WINDOW or 6
+S.ROOM_HITS_KEEP = S.ROOM_HITS_KEEP or 12 -- seconds of denizen hits kept (twice the window)
+
+local function rippleNow() return (M.run and tonumber(M.run.ripple)) or 0 end
+
+-- The hostile denizens here, as mob keys (basher/001 ataxiaBasher_mobKey), our own pets left out.
+local function hostileKeysHere()
+  local out = {}
+  for _, name in pairs((ataxia and ataxia.denizensHere) or {}) do
+    local own = ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(name)
+    local key = type(name) == "string" and not own
+      and ((ataxiaBasher_mobKey and ataxiaBasher_mobKey(name)) or name:lower()) or nil
+    if key then out[#out + 1] = key end
+  end
+  return out
+end
+
+-- Whose hit is this? "denizen" and the key (or "the only denizen"), "hazard", or nil and why not counted.
+-- `text` is the attack line before the `Health lost:` line (nil when the buffer cannot be read).
+function S._roomHitSource(text)
+  ataxiaTemp = ataxiaTemp or {}
+  local env = ataxiaTemp.mnemEnvLines
+  if type(env) ~= "table" then env = {}; ataxiaTemp.mnemEnvLines = env end
+  local masked = (type(text) == "string" and text:find("%S")) and text:gsub("%d+", "#"):sub(1, 60) or nil
+  local here = hostileKeysHere()
+  if #here == 0 then
+    if masked then env[masked] = true end
+    return "hazard", "no denizen in the room"
+  end
+  if masked then
+    local low = text:lower()
+    for _, key in ipairs(here) do
+      if low:find(key, 1, true) then return "denizen", key end
+      local tail = key:match("(%a+)$")
+      if tail and #tail >= 4 and low:find("%f[%a]" .. tail .. "%f[%A]") then return "denizen", key end
+    end
+    if env[masked] then return "hazard", "a line seen with no denizen in the room" end
+  end
+  if #here == 1 then return "denizen", here[1] end
+  return nil, #here .. " denizens here and the line before the hit names none of them"
+end
+
+-- The share of our maximum health that `pct` would be bar; 0 = the rule is off.
+function S._hitRunRateBar()
+  local s = S._cfg()
+  if s.hitRun == false then return 0 end
+  return tonumber(s.hitRunRate) or 30 -- a new key: the `or` default is the whole migration
+end
+
+-- One `Health lost:` line (trigger "Health Lost By Type"). Records a denizen's hit for this room and,
+-- when the room's last 6 s reach the bar, marks the room. Returns the window's sum and its share, or
+-- nil and why the hit was not counted. `text` and `nowT` are for tests.
+function S.noteRoomHit(amount, text, nowT)
+  amount = tonumber(amount) or 0
+  if amount <= 0 then return nil, "no damage" end
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "not in the tower" end
+  local room = M.map and M.map.current
+  if room == nil then return nil, "no room on the map" end
+  ataxiaTemp = ataxiaTemp or {}
+  nowT = tonumber(nowT) or now()
+  if text == nil and ataxiaBasher_attackLineBefore then text = ataxiaBasher_attackLineBefore() end
+  local src, who = S._roomHitSource(text)
+  if src ~= "denizen" then return nil, who end
+  local list = ataxiaTemp.mnemRoomHits
+  if type(list) ~= "table" then list = {}; ataxiaTemp.mnemRoomHits = list end
+  list[#list + 1] = { t = nowT, amount = amount, room = room }
+  local keep = tonumber(S.ROOM_HITS_KEEP) or 12
+  while #list > 0 and (nowT - list[1].t) > keep do table.remove(list, 1) end
+  local W = tonumber(S.HIT_RUN_RATE_WINDOW) or 6
+  local sum = 0
+  for _, h in ipairs(list) do
+    local age = nowT - h.t
+    if h.room == room and age >= 0 and age < W then sum = sum + h.amount end
+  end
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  local max = tonumber(v and v.maxhp) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.maxhp)
+  if not max or max <= 0 then return sum, "maximum health unknown" end
+  local pct = math.floor(sum * 100 / max)
+  local bar = S._hitRunRateBar()
+  if bar > 0 and pct >= bar then
+    local rr = ataxiaTemp.mnemRateRooms
+    if type(rr) ~= "table" then rr = {}; ataxiaTemp.mnemRateRooms = rr end
+    local was = rr[room]
+    local fresh = was and was.ripple == rippleNow() and (nowT - was.at) < (tonumber(S.HIT_RUN_MEMORY) or 30)
+    rr[room] = { at = nowT, pct = (fresh and was.pct > pct) and was.pct or pct, ripple = rippleNow() }
+  end
+  return sum, pct
+end
+
+-- Does the room rate hold for `room` (default: this room)? True and the sentence, or false and why not.
+function S._roomRateHard(room)
+  room = room or (M.map and M.map.current)
+  local bar = S._hitRunRateBar()
+  if bar <= 0 then return false, "the room-rate rule is off (mnem swarm hitrun rate <pct>)" end
+  local W = tonumber(S.HIT_RUN_RATE_WINDOW) or 6
+  local rr = ataxiaTemp and ataxiaTemp.mnemRateRooms
+  local e = type(rr) == "table" and room ~= nil and rr[room] or nil
+  if not e then return false, "no " .. W .. " s in this room took " .. bar .. "% of our health" end
+  if e.ripple ~= rippleNow() then return false, "that room was in another ripple" end
+  local age = now() - (tonumber(e.at) or 0)
+  local mem = tonumber(S.HIT_RUN_MEMORY) or 30
+  if age < 0 or age >= mem then
+    return false, "the room's hard " .. W .. " s are " .. string.format("%.0f", age) .. " s old"
+  end
+  return true, "this room took " .. tostring(e.pct) .. "% of our health in " .. W .. " s"
+end
+
+-- The player's press for `room` (default: this room), or nil. Side-effect-free.
+function S.hitRunForced(room)
+  local f = ataxiaTemp and ataxiaTemp.mnemHitRunForce
+  if type(f) ~= "table" or f.ripple ~= rippleNow() then return nil end
+  room = room or (M.map and M.map.current)
+  if room == nil or room ~= f.room then return nil end
+  return "the player pressed HIT AND RUN for this room"
+end
+
+-- Ends the press when we left its room for good or the ripple changed, and says so. Every prompt and
+-- room change. The cycle's own step out is not leaving: its swarm room is still the pressed room.
+function S._hitRunForceCheck()
+  local f = ataxiaTemp and ataxiaTemp.mnemHitRunForce
+  if type(f) ~= "table" then return end
+  local why
+  if f.ripple ~= rippleNow() then
+    why = "a new ripple"
+  else
+    local cur = M.map and M.map.current
+    local cycling = (S._hitRun and S._hitRun.room == f.room)
+      or (S.swarmRoom == f.room and (S.state == "pulling" or S.state == "funnel" or S.state == "reenter"))
+    if cur ~= nil and cur ~= f.room and not cycling then why = "we left that room" end
+  end
+  if not why then return end
+  ataxiaTemp.mnemHitRunForce = nil
+  S._decide("hold", "<grey>HIT AND RUN (the player's) ends<reset>: " .. why .. ".", "hit and run")
+end
+
+-- WHY THIS ROOM IS FOUGHT HIT AND RUN: true and the sentence (the big hit also gives its size and bar),
+-- or false and the context. The press first, then the big hit (S._hitRunApplies, unchanged: the
+-- basher's bloodshield reads it alone), then the room rate. Side-effect-free.
+function S._hitRunWhy()
+  local here = M._roomHasDenizens and M._roomHasDenizens()
+  local forced = S.hitRunForced()
+  if forced then
+    if not here then return false, "no denizen here" end
+    return true, forced
+  end
+  local ok, big, bar = S._hitRunApplies()
+  if ok then return true, "one attack here took " .. tostring(big) .. " (bar " .. tostring(bar) .. ")", big, bar end
+  if S._cfg().hitRun == false or not here then return false, big end
+  local rate, rwhy = S._roomRateHard()
+  if rate then return true, rwhy end
+  return false, big
+end
+
+-- NEXT DOOR: do the hits in `room` still call for the cycle? Read by S._hitRunGoIn.
+function S._hitRunStill(room)
+  if S.hitRunForced(room) then return true, "the player's hit and run" end
+  local rate, rwhy = S._roomRateHard(room)
+  if rate then return true, rwhy end
+  local mem = tonumber(S.HIT_RUN_MEMORY) or 30
+  local bar = tonumber(S._cfg().hitRunHit) or 4000
+  local big = ataxiaBasher_biggestHitHere and tonumber((ataxiaBasher_biggestHitHere(mem, true)))
+  if big and big >= bar then return true, "an attack of " .. big end
+  return false, "no attack of " .. bar .. " or more in " .. mem .. " s: the hits are no longer hard"
+end
+
+-- THE HIT AND RUN BUTTON (and `mnem swarm hitrun now`). True when the press is on after it.
+function S.hitRunToggle()
+  ataxiaTemp = ataxiaTemp or {}
+  if type(ataxiaTemp.mnemHitRunForce) == "table" then
+    ataxiaTemp.mnemHitRunForce = nil
+    S._decide("hold", "<grey>HIT AND RUN (the player's) OFF<reset> -- the automatic rules decide from the next step.",
+      "hit and run")
+    return false
+  end
+  local function no(why)
+    S._decide("hold", "<grey>HIT AND RUN not started<reset>: " .. tostring(why) .. ".", "hit and run")
+    return false
+  end
+  if not S._enabled() then return no(S._enabledWhyNot() or "swarm tactics are not enabled") end
+  local cur = M.map and M.map.current
+  if cur == nil then return no("no room on the map yet") end
+  if not (M._roomHasDenizens and M._roomHasDenizens()) then return no("no denizen here: nothing to hit and run") end
+  ataxiaTemp.mnemHitRunForce = { room = cur, ripple = rippleNow(), at = now() }
+  S._decide("hit and run", "<indian_red>HIT AND RUN<reset> -- the player pressed it: this room is fought hit and run "
+    .. "(hit, step out, one heal, back in) until we leave it. Press again to end it.")
+  if S.state ~= "idle" then
+    S._echo("<grey>the swarm is " .. tostring(S.state) .. ": the first cycle starts when that is over.")
+    return true
+  end
+  local hp = hpp()
+  S._said = nil -- the press gets its refusal said now, not throttled behind an older line
+  if S._maybeHitRun(hp) then return true end
+  local block = S._hitRunRefusal(hp)
+  if block then
+    S._echo("<grey>HIT AND RUN waits<reset>: " .. tostring(block) .. " -- it starts when that clears, while we stay here.")
+  elseif M.explore and M.explore.moving then
+    S._echo("<grey>HIT AND RUN waits<reset>: a move is landing -- the next prompt decides.")
+  end
   return true
 end
 
@@ -2181,8 +2420,8 @@ function S._beginPull(shortBack, longBack, shortFwd, count, mode)
   local hr = S._hitRun
   if hr and hr.room == cur then
     -- The hit and run (2026-12-01): the same pull, said as what it is.
-    S._decide("hit and run", "<indian_red>HIT AND RUN<reset> -- one attack here took " .. tostring(hr.big)
-      .. " (>= " .. tostring(hr.bar) .. ", wade " .. tostring((M.run and M.run.ripple) or "?") .. ", " .. hpp() .. "%): "
+    S._decide("hit and run", "<indian_red>HIT AND RUN<reset> -- " .. tostring(hr.why or ("one attack here took " .. tostring(hr.big)))
+      .. " (wade " .. tostring((M.run and M.run.ripple) or "?") .. ", " .. hpp() .. "%): "
       .. (hr.outFirst and ("out first, no hit (" .. hr.outFirst .. ")")
         or (S.mode == "wall" and "hit once, wall the door and leap it" or "hit once and step out"))
       .. ", one heal next door, back in (" .. S.pulls[cur] .. "/" .. MAX_PULLS .. ")"
@@ -3462,7 +3701,7 @@ function S._beginEscape(why)
     return true
   end
   -- Both legs broken: the move below is a TUMBLE (S.moveVerb), which needs no legs (v4.7.513).
-  local shortBack, longBack, shortFwd, behind = S._backDir()
+  local shortBack, longBack, shortFwd, behind = S._escapeDoor() -- 2026-12-04: the player's ESCAPE takes the SAFE door
   local lastResort = false
   if not shortBack then
     -- No VALIDATED route. If staying is provably lethal, any door beats the floor (v4.7.314).
@@ -3609,6 +3848,293 @@ function S.disengage(reason)
   return true
 end
 
+-- ---------------------------------------------------------------------------
+-- THE SAFE ROOM AND THE PLAYER'S ESCAPE (2026-12-04)
+-- ---------------------------------------------------------------------------
+-- The maintainer, 2026-12-04, wading: "if I walk into a room and see an exit n and ne the map shows like
+-- a color for a new room we have not gone into yet and another color for a room that we just left from
+-- (maybe write SAFE in the box). So when I look at it I know which room to run to. Also we need to add a
+-- button in there for when I want the basher to pause and focus on getting out of the room (fly,
+-- tumble, leap, icewall leap). SO I press the button, it stops attacking and focuses on running to the
+-- safe room and healing up."
+--
+-- THE SAFE ROOM is where the escape logic runs, read from its own state and its own choosers, never a
+-- guess of the map's (S.safeRoom, read by the ripple map, 006, and by the ESCAPE button):
+--   1. a pull, a hit and run or an escape under way in this room: the room it steps back into
+--      (S.funnelRoom through S.backShort);
+--   2. the validated way back (S._backDir), the door the escape ladder, the pull and the hit and run
+--      take, when it leads into a room we cleared (S._exitRank 1: visited, not the room we just fled,
+--      not the swarm room, never lava);
+--   3. else the panic's ranked scan (S._panicDir), the door the Roll Hide tumble, the lock retreat and a
+--      dying-fast last resort take, when it is a room we cleared.
+-- Else none: no cleared room is next to this one, and the map marks nothing SAFE.
+--
+-- THE ESCAPE BUTTON (and `mnem out`), the player's order:
+--   1. attacks stop at once (escape mode, and `cq all` with the move: our queued attack goes; curing is
+--      server-side and is not in those queues);
+--   2. out by the ladder's own move, to the SAFE door: S._beginEscape with S._outLeaving, which hands it
+--      the SAFE door (S._escapeDoor). Outdoors with flight it is the ladder's hover. The move is the
+--      ladder's choice: a leap, a backflip, a mountjump, a tumble on ice or a bad leg, the wall and leap
+--      under Prey with Maklak's Promise. Bound, or a last stand's shield queued: the order waits OUT_WAIT
+--      s with attacks held and leaves the moment it can;
+--   3. next door the funnel and the recovery heal to `returnAt` (85%) and cured, the lock retreat's bar;
+--   4. then back into the room we left (S._outGoBack, as the lock retreat's way back: the maintainer's
+--      "Heal up and then go back in", 2026-12-01).
+-- The one-retreat rule (v4.7.482) is for the AUTOMATIC retreats: a press is not limited by it (its own
+-- exemption, "player"). Pursued, Prey and a queued last-stand shield still refuse, and say why. Every
+-- refusal is said. A second press cancels: the order ends, the tactic is reset, the basher fights where
+-- we stand. Session state: ataxiaTemp.mnemOut; S._outLeaving only for the length of one call.
+S.OUT_WAIT = S.OUT_WAIT or 10 -- seconds a pressed ESCAPE waits for us to be able to leave
+S.OUT_MAX = S.OUT_MAX or 180  -- seconds an order lives: out, heal, back in
+S._outLeaving = nil           -- `S` is saved: a flag of one call never survives a reload
+
+function S.safeRoom()
+  local MAP = M.map
+  local cur = MAP and MAP.current
+  if cur == nil then return nil, "no room on the map" end
+  local function usable(room)
+    local r = room ~= nil and MAP.rooms and MAP.rooms[room]
+    return r and r.visited and not (M.roomIsLava and M.roomIsLava(room))
+  end
+  if S.state == "pulling" and cur == S.swarmRoom and S.funnelRoom ~= nil and S.funnelRoom ~= cur
+     and S.backShort and usable(S.funnelRoom) then
+    return { room = S.funnelRoom, dir = S.backShort,
+             why = "the room the running " .. (S._hitRun and "hit and run" or (S._escaping and "escape" or "pull")) .. " steps back into" }
+  end
+  local back, _, _, behind = S._backDir()
+  if back and S._exitRank(back) == 1 and usable(behind) then
+    return { room = behind, dir = back, why = "the cleared room we came from" }
+  end
+  local p = S._panicDir()
+  local dest = p and exitDest(p)
+  if p and S._exitRank(p) == 1 and usable(dest) then
+    return { room = dest, dir = p, why = "a cleared room next door (the panic's door)" }
+  end
+  return nil, "no cleared room next to this one"
+end
+
+-- The door S._beginEscape takes: the SAFE door while the player's ESCAPE starts, else the way back.
+function S._escapeDoor()
+  local L = S._outLeaving
+  if type(L) == "table" and L.dir then
+    local MAP = M.map
+    local long = MAP and MAP.normDir and MAP.normDir(L.dir)
+    local fwd = long and MAP.OPPOSITE and MAP.OPPOSITE[long]
+    return L.dir, long, fwd and MAP.shortDir and MAP.shortDir(fwd) or nil, L.room
+  end
+  return S._backDir()
+end
+
+-- The order, or nil. Ends one that is over its time or from another ripple, and says so.
+function S.outActive()
+  local o = ataxiaTemp and ataxiaTemp.mnemOut
+  if type(o) ~= "table" then return nil end
+  local age = now() - (tonumber(o.at) or 0)
+  local why = (o.ripple ~= rippleNow() and "a new ripple")
+    or ((age < 0 or age > (tonumber(S.OUT_MAX) or 180)) and (string.format("%.0f", age) .. " s old"))
+  if why then
+    ataxiaTemp.mnemOut = nil
+    S._decide("hold", "<grey>ESCAPE order ends<reset>: " .. why .. " -- the normal rules decide.", "player escape")
+    return nil
+  end
+  return o
+end
+
+local function outEnd(o, msg, colour)
+  ataxiaTemp.mnemOut = nil
+  if o and o.stage == "leaving" and S.state == "idle" then S.escapeOff() end
+  S._decide("hold", "<" .. (colour or "grey") .. ">ESCAPE<reset> -- " .. msg .. ".", "player escape")
+  return false
+end
+
+-- Try to leave now. True when we are out or a move of ours is taking us out; else nil, why, and true
+-- when the reason passes (bound, a stand's shield): the order then waits.
+function S._outLeave()
+  local o = S.outActive()
+  if not o or o.stage ~= "leaving" then return false, "no ESCAPE order" end
+  local cur = M.map and M.map.current
+  if cur ~= o.from then return true, "out" end
+  if S.moveLocked() then return true, "a tumble is already taking us out" end
+  if S._escapeOwns() then return true, "an escape is already under way" end
+  local returnAt = tonumber(S._cfg().returnAt) or 85
+  if S.flying then
+    S._convertToHover(hpp())
+    S.recoverTarget, o.hover = returnAt, true
+    return true, "airborne: holding altitude to heal"
+  end
+  local bound, aff = S._bound()
+  if bound then return nil, "bound (" .. tostring(aff) .. ")", true end
+  local stand = S._standOwnsMove()
+  if stand then return nil, stand, true end
+  local hover = not S._indoors() and S._canHover()
+  local safe, swhy = S.safeRoom()
+  if not hover then
+    if not safe then return nil, swhy .. " -- nowhere SAFE to run to", false end
+    S._outLeaving = { dir = safe.dir, room = safe.room }
+    local block = S._retreatBlock(safe.dir)
+    if block then S._outLeaving = nil; return nil, block, false end
+  else
+    S._outLeaving = { hover = true }
+  end
+  if S.state ~= "idle" then S.reset("the player pressed ESCAPE") end
+  local okCall, ok = pcall(S._beginEscape, "<indian_red>ESCAPE<reset> (the player pressed it) -- "
+    .. (hover and "flying up to heal" or ("to the SAFE room (" .. safe.why .. ")")))
+  S._outLeaving = nil
+  if not okCall then return nil, "the escape failed: " .. tostring(ok), false end
+  if not ok then return nil, tostring(S._escapeNo or "no route out"), false end
+  if S.state == "recovering" and not S.recoverGround then S.recoverTarget, o.hover = returnAt, true end
+  o.dir = (not hover) and safe.dir or nil
+  return true, hover and "flying up" or ("-> " .. safe.dir)
+end
+
+-- THE ESCAPE BUTTON (and `mnem out`). True when an order runs after the press.
+function S.playerOut()
+  ataxiaTemp = ataxiaTemp or {}
+  local o = S.outActive()
+  if o then return S._outCancel("pressed again") end
+  local function no(why)
+    S._decide("hold", "<indian_red>ESCAPE<reset> -- not leaving: " .. tostring(why) .. ".", "player escape")
+    return false
+  end
+  if not S._enabled() then return no(S._enabledWhyNot() or "swarm tactics are not enabled") end
+  local cur = M.map and M.map.current
+  if cur == nil then return no("no room on the map yet") end
+  if M.roomLava and M.roomLava() then return no("standing in lava: the lava escape owns the move") end
+  local returnAt = tonumber(S._cfg().returnAt) or 85
+  if S.state == "recovering" then
+    return no("already out and healing (" .. hpp() .. "% of " .. tostring(S.recoverTarget or S._cfg().recoverAt) .. "%)")
+  end
+  -- NOTHING HERE TO LEAVE (an empty room, or the funnel room next to the fight): heal here, then back in.
+  local funnel = S.state == "funnel" and cur == S.funnelRoom and S.swarmRoom ~= nil
+  if funnel or not (M._roomHasDenizens and M._roomHasDenizens()) then
+    ataxiaTemp.mnemOut = { from = funnel and S.swarmRoom or nil, at = now(), ripple = rippleNow(), stage = "out" }
+    S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE"
+      .. (funnel and " next to the fight" or " in a room with no denizen") .. ": healing here to " .. returnAt
+      .. "% and cured" .. (funnel and ", then back in." or "."))
+    S._recoverHere("ESCAPE (the player)")
+    return true
+  end
+  ataxiaTemp.mnemOut = { from = cur, at = now(), ripple = rippleNow(), stage = "leaving" }
+  S.escapeOn("the player pressed ESCAPE") -- attacks stop now, whatever comes next
+  local ok, why, waits = S._outLeave()
+  if ok then
+    S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE: " .. tostring(why)
+      .. "; heal to " .. returnAt .. "% and cured, then back in. Press again to cancel.")
+    return true
+  end
+  if waits then
+    ataxiaTemp.mnemOut.waitWhy = why
+    S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE, but " .. tostring(why)
+      .. ": attacks held, leaving the moment we can (up to " .. (tonumber(S.OUT_WAIT) or 10) .. " s). Press again to cancel.")
+    return true
+  end
+  outEnd(ataxiaTemp.mnemOut, "not leaving: " .. tostring(why), "indian_red")
+  S.escapeOff()
+  return false
+end
+
+function S._outCancel(why)
+  ataxiaTemp.mnemOut = nil
+  S._outLeaving = nil
+  if S.state ~= "idle" then S.reset("ESCAPE cancelled") else S.escapeOff() end
+  S._decide("hold", "<grey>ESCAPE cancelled<reset> (" .. tostring(why) .. ") -- the normal rules, where we stand.",
+    "player escape")
+  return false
+end
+
+-- Back into the room we left, once healed (the end of the recovery, or a quiet room next door when we are
+-- fit). True when the move went out. Every refusal ends the order and says why.
+function S._outGoBack()
+  local o = S.outActive()
+  if not o or o.stage == "leaving" then return false end
+  local MAP = M.map
+  local cur = MAP and MAP.current
+  if cur == nil then return false end
+  if o.from == nil then return outEnd(o, "healed (" .. hpp() .. "%), with no room to go back to", "green") end
+  if cur == o.from then return outEnd(o, "back in the room we left (" .. hpp() .. "%) -- fighting on", "green") end
+  if not S._mayReturn() then
+    return outEnd(o, "not going back in: " .. hpp() .. "%" .. (S._afflicted() and " and still afflicted" or "")
+      .. " (going back in needs " .. (tonumber(S._cfg().returnAt) or 85) .. "% and cured)")
+  end
+  local dir = S._doorTo(o.from)
+  if not dir then return outEnd(o, "not going back in: no known door from here into the room we left") end
+  if (M.edgeIsLava and M.edgeIsLava(cur, dir)) or (M.roomIsLava and M.roomIsLava(o.from)) then
+    return outEnd(o, "not going back in: the way back is lava")
+  end
+  if S.moveLocked() then return false end
+  o.tries = (o.tries or 0) + 1
+  if o.tries > 2 then return outEnd(o, "not going back in: the move back was lost twice") end
+  S.swarmRoom, S.funnelRoom, S.fwdShort = o.from, cur, dir
+  S.mode = nil
+  S.state = "reenter"
+  o.stage = "back"
+  S._restoreRetreat() -- going back in, fit, is a new engagement with its own retreat
+  S._tacticalGo(dir, "<green>healed after ESCAPE<reset> (" .. hpp() .. "%, cured) -- going back in")
+  return true
+end
+
+-- The quiet room next door (the tick's empty-room assess): hold the sweep for the order -- heal here, or
+-- go back in. True when it acted.
+function S._outHold()
+  local o = S.outActive()
+  if not o or o.stage == "leaving" then return false end
+  if M.map and M.map.current == o.from then return false end
+  if not S._mayReturn() then
+    return S._recoverHere("ESCAPE (the player): healing before going back in")
+  end
+  return S._outGoBack()
+end
+
+-- Every prompt and room change: a waiting order leaves when it can; a landing is noted; the way back
+-- ends the order.
+function S._outTick()
+  local o = S.outActive()
+  if not o then return end
+  local cur = M.map and M.map.current
+  if o.stage == "leaving" then
+    if o.hover then
+      if S.state ~= "recovering" then outEnd(o, "landed after the hover (" .. hpp() .. "%)", "green") end
+      return
+    end
+    if cur ~= nil and cur ~= o.from then o.stage, o.outAt = "out", now(); return end
+    if S.moveLocked() or S._escapeOwns() or S._retreatInFlight() then return end
+    if (now() - (tonumber(o.at) or 0)) > (tonumber(S.OUT_WAIT) or 10) then
+      outEnd(o, "could not leave in " .. (tonumber(S.OUT_WAIT) or 10) .. " s (" .. tostring(o.waitWhy or "the move never went")
+        .. ") -- fighting here", "indian_red")
+      S.escapeOff()
+      return
+    end
+    local ok, why, waits = S._outLeave()
+    if ok then return end
+    if waits then
+      o.waitWhy = why
+      S.escapeOn() -- still leaving: no attack while we wait to be able to
+      S._sayOnce("out-wait", "<indian_red>ESCAPE waits<reset>: " .. tostring(why) .. " -- leaving the moment we can.",
+        "hold", "player escape")
+      return
+    end
+    outEnd(o, "not leaving: " .. tostring(why), "indian_red")
+    S.escapeOff()
+    return
+  end
+  if cur ~= nil and cur == o.from then
+    outEnd(o, "back in the room we left (" .. hpp() .. "%) -- fighting on", "green")
+  end
+end
+
+-- Handler ids on ataxiaTemp (session state: `S` is saved, and a saved id would kill another handler).
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.mnemOutVitalsH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemOutVitalsH) end
+ataxiaTemp.mnemOutVitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", function()
+  pcall(S._outTick)
+  pcall(S._hitRunForceCheck)
+end)
+if ataxiaTemp.mnemOutRoomH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemOutRoomH) end
+ataxiaTemp.mnemOutRoomH = registerAnonymousEventHandler("gmcp.Room.Info", function()
+  pcall(S._outTick)
+  pcall(S._hitRunForceCheck)
+end)
+
 -- Explorer tick delegation. Returns true when the tick is consumed (the explorer
 -- must not navigate/announce this tick); false hands back to the normal flow.
 function S._escapeOwns()
@@ -3711,6 +4237,7 @@ function S._recoverWatch(s)
     S._decide("go back in", "<gold>afflictions not clearing<reset> (" .. names .. ") at " .. hp
       .. "% -- going back in.")
     S._lockGoBack() -- 2026-12-01: not cured, so a lock retreat's way back is dropped, and says why
+    S._outGoBack() -- 2026-12-04: so is the player's ESCAPE's, and it says why
     if M.explore then M.explore.settling = true end
     if M._scheduleTick then M._scheduleTick() end
     return true
@@ -3923,6 +4450,7 @@ function S.onTick()
       -- THE WAY BACK AFTER A LOCK RETREAT (2026-12-01, user: "Heal up and then go back in."). Healed on
       -- the ground next door: walk back into the room we left. At the cap it is dropped, with the reason.
       if S._lockGoBack() then return true end
+      if S._outGoBack() then return true end -- 2026-12-04: the player's ESCAPE goes back in too
       -- LANDING BLINDNESS (live catch 2026-07-27): while airborne, gmcp Char.Items
       -- reflects the SKY, so denizensHere is EMPTY. Handing this tick straight back
       -- made the explorer read the mob-filled ground room as "room clear" and queue
@@ -4029,7 +4557,8 @@ function S.onTick()
       -- sweep read the quiet room as cleared and walked on -- at 71%, blind and chased, into two
       -- rooms we had never seen and onto the monstrosity that killed us. Now we stay until we are
       -- fit to go on (the same bar as going back into a room we fled: returnAt and cured).
-      if S._escaping and not S._mayReturn() then return S._recoverHere("escaped") end
+      -- The player's ESCAPE heals here even when we land fit (2026-12-04): its order is "heal, then back in".
+      if S._escaping and (not S._mayReturn() or S.outActive()) then return S._recoverHere("escaped") end
       S.reset("lost mid-pull")
       -- Fit on landing after a lock retreat (the cures landed in the air): straight back in (2026-12-01).
       if S._lockGoBack() then return true end
@@ -4131,6 +4660,7 @@ function S.onTick()
       if not S._mayReturn() then return S._recoverHere("the room is clear (a lock retreat waits to go back in)") end
       if S._lockGoBack() then return true end
     end
+    if S._outHold() then return true end -- 2026-12-04: the player's ESCAPE heals here, then goes back in
     -- Room done. If our icewall from the wall tactic still stands on the funnel
     -- edge, melt it before handing the tick back -- an intact wall makes every
     -- later plain walk on that edge fail (the 008 wall-leap reflex recovers, but
@@ -4983,7 +5513,10 @@ function S.status()
     .. ((tonumber(s.panicHp) or 0) > 0 and ("/" .. tostring(s.panicHp) .. "hp") or "")
     .. " escape=" .. tostring(s.escape) .. "@" .. tostring(s.escapeAt) .. "%->" .. tostring(s.recoverAt) .. "%"
     .. " hitrun=" .. ((s.hitRun == false) and "off" or ("r" .. tostring(s.hitRunFrom) .. "+/" .. tostring(s.hitRunHit)
+      .. "|" .. S._hitRunRateBar() .. "%/" .. (tonumber(S.HIT_RUN_RATE_WINDOW) or 6) .. "s" -- 2026-12-04: the room rate
       .. (S._hitRun and " (cycling)" or "")))
+    .. ((ataxiaTemp and ataxiaTemp.mnemHitRunForce) and " <indian_red>HIT AND RUN pressed<reset>" or "")
+    .. ((ataxiaTemp and ataxiaTemp.mnemOut) and (" <indian_red>ESCAPE " .. tostring(ataxiaTemp.mnemOut.stage) .. "<reset>") or "")
     .. " greater=" .. ((s.greater == false) and "off" or ("on(" .. S._greaterCount() .. " here"
       .. ((type(s.greaterExtra) == "table" and #s.greaterExtra > 0) and (", +" .. table.concat(s.greaterExtra, "/")) or "")
       .. ")"))

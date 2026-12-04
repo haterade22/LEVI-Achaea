@@ -1243,9 +1243,9 @@ If the landing room empties and we are not fit, `S._recoverHere` heals there bef
 
 **A lethal hit, and both arms out (v4.7.514).** From the oryx death (2026-11-24, not filed in `kb/raw/`): one retreat spent, the only door a U-turn, and an ochre-necked oryx whose charge is one attack of two `Health lost:` lines (1020 + 2502 = 3522, then 1328 + 2879 = 4207 into 4207 health). For 12 s our health sat below one charge while the swarm said "what is in this one we kill", and from 10:09:11 both arms were broken, so our weapon round was refused.
 
-- **Lethal hit.** `S._lethalHit` (009:703) is true when the biggest single attack in THIS room within `S.LETHAL_HIT_MEMORY` (30 s) is at least our health (`ataxiaBasher_safeHp`, health minus the numbness debt). The record is `ataxiaBasher_biggestHitHere` (`basher/001`:921), fed by `ataxiaBasher_noteAttackHit` (001:901) from every `Health lost:` line (trigger 351): lines within 0.25 s of each other in the same gmcp room are one attack. It lifts the spent retreat AND the U-turn rule (`_retreatBlock`, 009:1588): the room we fled is not certain death, this one is.
+- **Lethal hit.** `S._lethalHit` (009:703) is true when the biggest single attack in THIS room within `S.LETHAL_HIT_MEMORY` (30 s) is at least our health (`ataxiaBasher_safeHp`, health minus the numbness debt). The record is `ataxiaBasher_biggestHitHere` (`basher/001`:921), fed by `ataxiaBasher_noteAttackHit` (001:901) from every `Health lost:` line (trigger 351): lines within 0.25 s of each other in the same gmcp room are one attack. It lifts the spent retreat AND the U-turn rule (`_retreatBlock`, 009:1827): the room we fled is not certain death, this one is.
 - **Both arms out.** `S._armsOut` (009:722) reads `ataxiaBasher_weaponRefused` (001:945): the game's refusal "You cannot do that because both of your arms must be whole and unbound." (trigger 344 stamps `ataxiaTemp.armsRefusedAt`) within 10 s, and `ataxia_selfArmsOut()` still true. It lifts the spent retreat only; the U-turn still needs 85% and cured. A class with an arm-free attack (Psion, Pariah) never gets that refusal, so it is not forced out.
-- **One reader.** `S._spentExemption` (009:730) returns `lock` (only inside the lock retreat's own disengage, 2026-12-01, below), `hitrun` (only while a hit-and-run cycle starts, 2026-12-01, "Hit and run where the denizens hit hard"), `reckless`, `hidden` (2026-12-04, above), `lethal` or `arms`; `S._spentRefuses` (009:759) is `spent and no exemption`, and `_retreatBlock`, `_maybePanic` and the `onTick` ladder gate all read it. `S._spendExemption(dir)` prints why a ground retreat starts on an exemption ("LETHAL HIT -- ...", "BOTH ARMS OUT -- ..."). Pursued and Prey still refuse every exemption.
+- **One reader.** `S._spentExemption` (009:730) returns `player` (only while the player's ESCAPE starts its move, 2026-12-04, "The SAFE room and the player's ESCAPE"), `lock` (only inside the lock retreat's own disengage, 2026-12-01, below), `hitrun` (only while a hit-and-run cycle starts, 2026-12-01, "Hit and run where the denizens hit hard"), `reckless`, `hidden` (2026-12-04, above), `lethal` or `arms`; `S._spentRefuses` (009:761) is `spent and no exemption`, and `_retreatBlock`, `_maybePanic` and the `onTick` ladder gate all read it. `S._spendExemption(dir)` prints why a ground retreat starts on an exemption ("LETHAL HIT -- ...", "BOTH ARMS OUT -- ..."). Pursued and Prey still refuse every exemption.
 - **The bound line.** While bound, `onVitals` asks `_retreatBlock()` and prints "bound -- and free we still stay: <reason>." when the free prompt would refuse, instead of promising to leave (009:2864).
 
 Tests: `test_swarm_tactics.lua`, "v4.7.514 -- a lethal hit or a refused weapon lifts the spent retreat"; `test_basher_noflee.lua`, the v4.7.514 cases.
@@ -1346,7 +1346,7 @@ Tests: `test_swarm_tactics.lua`, "the low-HP ladder asks for a shield-safe stand
 
 The screenshot behind the bar (OURS, 2026-12-01, `kb/raw/live/fire_elemental_hit_2026-12-01.txt`): "As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water." then `Health lost: 2364 (fire).` and `Health lost: 2631 (asphyxiation).`: one attack of 4995. Our maximum health is about 9-11K (OURS: the lava log of 2026-08-11 read 10,939, the Tsol'dasi death of 2026-11-30 read 9,400; not a figure the maintainer gave), so 4000 is about 35-45% of it, OURS.
 
-The code: `S._maybeHitRun` (`mnemosyne/009`:997) and its helpers (009:890-1110), settings in `S._cfg()` (009:218), the command `mnem swarm hitrun [on|off|from <wade>|hit <health>]` (`mnemosyne/003`:404).
+The code: `S._maybeHitRun` (`mnemosyne/009`:997) and its helpers (009:890-1110), settings in `S._cfg()` (009:218), the command `mnem swarm hitrun [on|off|now|from <wade>|hit <health>|rate <pct>]` (`mnemosyne/003`:420). Since 2026-12-04 a room is also hard by the room rate, at any wade, and by the player's press ("The player's HIT AND RUN and the room rate", below); `S._hitRunWhy` (009:1625) is the one reader of the three.
 
 | Question | Answer |
 |---|---|
@@ -1437,6 +1437,54 @@ The Blood Maiden cloak's one charge (`bmc` on) is also spent when the next blow 
 **Risks, not settled by a log.** With Roll Hide the Roll Hide panic still owns the health floor. If the denizens always land their blow before ours on the way back in, cycles make no progress and `MAX_PULLS` ends them. For a Magi alone with one denizen the reflection stand and the kite own the room; their "exposed" wait is stricter than one sip. Dementia room numbers are the map's keys, as in the swarm.
 
 Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua` (50 cases: the real trigger 351 and the real sip trigger, the real basher round and danger level, `S.onVitals`, the real chain alias; every guard broken back). The Maklak flag: `test_mnemosyne.lua`, "Maklak's Promise latches through the boon registry".
+
+### The player's HIT AND RUN and the room rate (2026-12-04)
+
+> "Could be automatic too..." -- the maintainer, 2026-12-04, asking for a HIT AND RUN button.
+
+**Why a room is fought hit and run** is answered by `S._hitRunWhy()` (009:1625), side-effect-free, in this order: the player's press (`S.hitRunForced`, 009:1595), the big hit (`S._hitRunApplies`, unchanged, because the basher's bloodshield reads it alone: `basher/001`:2599), the room rate (`S._roomRateHard`, 009:1577). `S._maybeHitRun` prints its answer ("HIT AND RUN -- this room took 34% of our health in 6 s, ..."), and the next door asks `S._hitRunStill` (009:1641) whether the cycle still holds.
+
+**The press** (`S.hitRunToggle`, 009:1653; the map's HIT AND RUN button; `mnem swarm hitrun now`). This room is fought hit and run at any wade, whatever the hits, also with `mnem swarm hitrun off`. Every other refusal of the cycle still refuses and is said (the escape line, a lock forming, Prey, no way back). Refused and said: swarm tactics off, no room on the map, no denizen here. A second press ends it; so does leaving the room for good (not the cycle's own step out: its swarm room is still the pressed room) and a new ripple (`S._hitRunForceCheck`, 009:1605, on every prompt and `gmcp.Room.Info`). Session state: `ataxiaTemp.mnemHitRunForce = { room, ripple, at }`.
+
+**The room rate** (`S.noteRoomHit`, 009:1539, called by trigger 351 "Health Lost By Type" for every `Health lost:` line). The hit counts when the attack line before it (`ataxiaBasher_attackLineBefore`, `basher/001`:1645) names a hostile denizen of the room (its key or the last word of it, 4+ letters), or when the room holds exactly one denizen and the line is not a known hazard (`S._roomHitSource`, 009:1506). A line seen with NO denizen in the room is a hazard for the rest of the session (`ataxiaTemp.mnemEnvLines`, digits masked): the Blazing affix's "The roaring inferno engulfs you as you fight to find a way out." (`kb/raw/live/blind_empty_room_surge_2026-12-03.txt`:21) cost us 72,305 health in ripple 44 and is not a reason to step out (stepping out does not escape it). Hits are kept 12 s (`S.ROOM_HITS_KEEP`) in `ataxiaTemp.mnemRoomHits`; when the sum of this room's last 6 s (`S.HIT_RUN_RATE_WINDOW`) reaches the bar as a share of maximum health, the room is marked in `ataxiaTemp.mnemRateRooms` for 30 s (`S.HIT_RUN_MEMORY`) in this ripple. The bar: `mnem swarm hitrun rate <pct>`, `S._cfg().hitRunRate`, default **30** through `or` (009:1533; a new key, so the `or` is the whole migration); `0` or `hitrun off` turns it off.
+
+**Why 6 s and 30% (OURS, the death windows of `wades/deaths/` in the profile, read 2026-12-04).** Six of the nine death windows have `Health lost:` lines (the three Bravado deaths of 2026-12-04 at ripple 45 have none: hidden health, which neither rule can see). Counting only the denizens' lines:
+
+| Death window | Ripple, max health | First 6 s at or above 30% | What the big-hit rule did |
+|---|---|---|---|
+| 2026-12-03_140000, firestorm elementals | 17, 12,467 | 13:59:08.87, 39% (at 80% health), 53 s before the death | nothing: no attack reached 4,000 (largest 2,877), and wade 17 is under 30 |
+| 2026-12-03_141240, firestorm elementals | 17, 12,467 | 14:11:09, 30%, 2 s after walking back in, 93 s before the death | nothing: largest attack of the last 120 s 2,486. At 35% the rule fires only 3.9 s before the death: the bar is 30 |
+| 2026-12-03_194152, a dream horror | 43, 15,053 | 19:40:24.6, 33% | fired 22 s later, at the first 4,000+ attack (19:40:46.6) |
+| 2026-12-03_103733, a manifested nightmare | 41, 21,066 | 10:33:48.6, 43% | fired about 4 s later (its only 4,000 attack); the rate fires again at 10:35:47 and 10:37:24, when no attack of the last 120 s reached 4,000 (largest 3,235) |
+| 2026-12-03_102117 and _102442, nascent vampires | | | 4,000+ attacks were already there: no change |
+
+So the rate would have changed the two firestorm deaths (no rule at all before) and started the cycle earlier in the dream horror and the nightmare. Caveat: both firestorm deaths ran under a stale Prey (fixed in v4.7.597), which refused every step out; in those logs the cycle would have been refused and said. Not measured: how often 30% in 6 s happens in fights we survive (no time-resolved record of them: `wades.db` keeps per-ripple sums), so the rate of needless cycles is UNVERIFIED.
+
+Tests: `src_new/tests/test_wade_map_escape_2026_12_04.lua` (the firestorm lines of `kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt` through the real trigger 351 with a scroll buffer; each part broken back).
+
+### The SAFE room and the player's ESCAPE (2026-12-04)
+
+> "SO I press the button, it stops attacking and focuses on running to the safe room and healing up." -- the maintainer, 2026-12-04 ("fly, tumble, leap, icewall leap").
+
+**The SAFE room** is `S.safeRoom()` (009:3857), the one source for the map's SAFE box (006) and for the ESCAPE button. It returns `{ room, dir, why }` or nil and why:
+
+1. a pull, hit and run or escape running from this room: the room it steps back into (`S.funnelRoom` through `S.backShort`), visited and not lava;
+2. else the validated way back (`S._backDir`, the door the escape ladder, the pull and the hit and run take) when it leads into a cleared room (`S._exitRank` 1: visited, not the room we just fled, not the swarm room, never lava);
+3. else the panic's ranked scan (`S._panicDir`, the Roll Hide tumble's and the lock retreat's door) when it is a cleared room.
+
+Else none ("no cleared room next to this one"), and the map marks nothing SAFE.
+
+**The ESCAPE order** (`S.playerOut`, 009:3957; the map's ESCAPE button; `mnem out`):
+
+1. **Attacks stop**: `S.escapeOn` (escape mode holds the basher's round, `basher/001`:201), and the ladder's move goes after `cq all` (our queued attack; curing is server-side and in neither queue).
+2. **Out by the ladder's own move to the SAFE door**: `S._outLeave` (009:3918) sets `S._outLeaving = { dir, room }` for one call of `S._beginEscape`, which takes that door through `S._escapeDoor` (009:3883, call site 009:3670) instead of `_backDir`. The move is the ladder's: a leap, a tumble on ice or a bad leg, a mountjump, and under Prey with Maklak's Promise the wall and the leap. Outdoors with flight it is the ladder's hover (heal in the air to `returnAt`, then the order ends). Already flying: the hover takes over. Bound, or a last stand's shield queued: the order waits up to `S.OUT_WAIT` (10 s) with attacks held and leaves the moment it can (`S._outTick`, 009:4056, on every prompt and room change), then ends, said.
+3. **The one-retreat rule does not limit it**: `S._spentExemption` returns `player` while `S._outLeaving` is set (009:711), and `S._spendExemption` records "ESCAPE -- the player pressed ESCAPE; leaving although we already left one room (a press is the player's order, not an automatic retreat)" (decision `retreat anyway`). Pursued, Prey without the wall, a queued stand shield and the U-turn rule still refuse, and say why.
+4. **Heal next door to 85% and cured** (`returnAt`, the lock retreat's bar): the landing goes into the recovery even when we land fit (the onTick landing branch, 009:4527), and the quiet-room assess holds for the order (`S._outHold`, 009:4044, call site 009:4629).
+5. **Back in** (`S._outGoBack`, 009:4013, called where the recovery ends, 009:4206 and 009:4419): through `S._doorTo(from)` as the lock retreat's way back (state `reenter`, the retreat given back). Refused and said: not healed, no known door, the way back is lava, the move lost twice. Arriving back ends the order ("back in the room we left -- fighting on").
+
+In a room with no denizen, or in the funnel room next to the fight, the press heals here and then goes back in (no move). Refused and said: swarm tactics off, no room on the map, standing in lava (the lava escape owns the move), already healing. A **second press cancels** (`S._outCancel`, 009:4002): the order ends, the tactic is reset, escape mode off, the basher fights where we stand. An order lives at most `S.OUT_MAX` (180 s) and ends on a new ripple. Session state: `ataxiaTemp.mnemOut = { from, at, ripple, stage = leaving|out|back }`; the handler ids are on `ataxiaTemp` too (`S` is saved). Every step is a decision row `player escape` (or `hold` for an end or a refusal).
+
+UNVERIFIED in the live game: the button press itself (Geyser), a press while a pull's move is in flight, the hover path of the order.
 
 ### Boiling lava - the only unconditional "leave now" (v4.7.254, hardened v4.7.256)
 

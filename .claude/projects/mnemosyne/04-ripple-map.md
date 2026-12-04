@@ -286,14 +286,35 @@ Every one of the (usually 16) cells is drawn. A **visited** room's cell uses a p
 | Cell | Style |
 |------|-------|
 | Current room (`r.num == MAP.current`) | green (`STYLE.current`) |
+| The SAFE room, a door of the current room (2026-12-04, below) | cyan, bold border, text `SAFE` (`STYLE.safe`), `006_Ripple_Map_Window.lua:316` |
 | Known lava room (`ataxia.mnemosyne.roomIsLava`), not current (v4.7.546) | orange-red (`STYLE.lava`), `006_Ripple_Map_Window.lua:165` |
 | Visited room with unexplored exits (`hasUnexplored`) | gold-bordered (`STYLE.unexplored`) |
 | Other visited room | grey (`STYLE.room`) |
+| A door of the current room into a room never entered (2026-12-04, below) | violet, text `NEW` (`STYLE.new`), `006_Ripple_Map_Window.lua:331` |
 | **Unvisited grid position** | dim (`STYLE.placeholder`) |
 
 The `"?"` marker is set **separately** — `lbl:echo(MAP.hasUnexplored(r.num) and "?" or "")` runs unconditionally for visited cells, independent of the style branch. So any room with a reported-but-unwalked exit shows `?`, **including the green current room** (the common case — you've just arrived and haven't walked its other exits yet); a fully-explored room shows nothing.
 
 **Lava marker (v4.7.546, `006_Ripple_Map_Window.lua:159-171`).** The label text is `~` for a known lava room and `~?` when it also has an unwalked door; the current lava room keeps the green `STYLE.current` but shows the same text; the tooltip ends with ` -- LAVA`. The predicate `roomIsLava` (`008_Explorer.lua:671`, backed by `lavaRooms`, cleared per ripple) is read at render time through a guard, because 008 loads after 006. Display only: the lava escape still walks forward through the room, so the lava room's own `?` usually disappears (the escape walks its door). The map redraws on every `gmcp.Room.Info` (`005_Ripple_Map.lua:812`), so the mark written by `onLava` while we stand in the room shows after we leave it.
+
+### The current room's doors: SAFE and NEW (2026-12-04)
+
+> "if I walk into a room and see an exit n and ne the map shows like a color for a new room we have not gone into yet and another color for a room that we just left from (maybe write SAFE in the box). So when I look at it I know which room to run to." -- the maintainer, 2026-12-04, wading.
+
+`MAP.exitMarks()` (`006_Ripple_Map_Window.lua:185`) marks the cells around the current room, keyed `"x,y"`:
+
+| Mark | Which cell | Source |
+|---|---|---|
+| `safe` | the grid position of the room the escape runs to (its own `x,y`; else current + the offset of its door) | **`S.safeRoom()` only** (`mnemosyne/009`:3857, read under `pcall`). The map never guesses: the SAFE box is the room the ESCAPE button, the pull and the escape ladder take. Its three tiers: [07-explorer.md](07-explorer.md), "The SAFE room and the player's ESCAPE" |
+| `new` | each planar door of the current room (`cur.exits`, `MAP.OFFSETS`) whose destination is not a visited room | the graph of 005 |
+
+`MAP.render()` paints a `safe` mark on a visited, non-current room (`STYLE.safe`, text `SAFE`, tooltip `<name> -- SAFE: the escape runs here (<dir>)`) and a `new` mark on an unvisited cell (`STYLE.new`, text `NEW`, tooltip `NEW: a room we never entered (<dir>)`). The SAFE style wins over lava (a lava room is never SAFE: `S.safeRoom` refuses it) and over the gold `?`. The current room keeps its green and its `?`. The colours are bright borders with white text, readable on the dark window (`rgba(0,0,0,235)`).
+
+**Refresh.** `render` runs on every `gmcp.Room.Info` (005), and stores `MAP.marksSignature(marks)` in `ataxiaTemp.mnemMapMarksSig`. The SAFE room also moves without a room change (a pull starts, a retreat is spent, a room turns out to be lava), so a `gmcp.Char.Vitals` handler (`ataxiaTemp.mnemMapMarksH`, 006:451) calls `MAP.refreshMarks()`: it re-renders only when the signature changed, and refreshes the buttons. Inside the tower only.
+
+### The buttons: ESCAPE and HIT AND RUN (2026-12-04)
+
+`MAP.buildButtons()` (006:100) shrinks the grid container by `BUTTON_BAR` (26 px) and puts a bar of two `Geyser.Label`s under it: **ESCAPE** (`MAP.pressEscape` -> `S.playerOut`, the same as `mnem out`) and **HIT AND RUN** (`MAP.pressHitRun` -> `S.hitRunToggle`, the same as `mnem swarm hitrun now`). The labels are GUI objects, so they live in `ataxiagui.rippleMap`, never under the saved `ataxia` (`docs/adrs/001-no-gui-objects-in-saved-state.md`). `MAP.build` calls it; so do the load line and `sysLoadEvent`, because `MAP.build` returns early when the window exists (a script reload). `MAP.buttonState()` (006:144) reads the state with no side effect: `ESCAPE: LEAVING` / `HEALING` / `GOING BACK` (red, lit) while an order runs (`ataxiaTemp.mnemOut.stage`), `HIT AND RUN: ON` (amber, lit) while the player's press holds, `HIT AND RUN (running)` while an automatic cycle runs. What the buttons do: [07-explorer.md](07-explorer.md), "The SAFE room and the player's ESCAPE" and "The player's HIT AND RUN and the room rate".
 
 A visited cell's tooltip is the room name, and its `setClickCallback(function() MAP.walkTo(r.num) end)` uses a **direct function** (not a name-string callback) so it always resolves. Placeholder cells are inert — a no-op click callback and an `"unexplored"` tooltip.
 
@@ -312,7 +333,7 @@ A visited cell's tooltip is the room name, and its `setClickCallback(function() 
 
 ## Testing
 
-The widget (006) needs `Geyser`/`main` and Adjustable containers, so it isn't unit-tested. The pure graph in 005 is covered in [`test_mnemosyne.lua`](../../../src_new/tests/test_mnemosyne.lua) under the `describe("ripple map graph")` block. Locked-in behaviours:
+The widget (006) needs `Geyser`/`main` and Adjustable containers; its tests run the real `MAP.render` with fake labels: the lava marker in `test_mnemosyne.lua` ("ripple map lava marker"), and the SAFE and NEW doors and the two buttons in `test_wade_map_escape_2026_12_04.lua` ("the ripple map: SAFE and NEW doors, and the buttons", with the real 005, 006 and 009). The pure graph in 005 is covered in [`test_mnemosyne.lua`](../../../src_new/tests/test_mnemosyne.lua) under the `describe("ripple map graph")` block. Locked-in behaviours:
 
 | Test | Locks in |
 |------|----------|

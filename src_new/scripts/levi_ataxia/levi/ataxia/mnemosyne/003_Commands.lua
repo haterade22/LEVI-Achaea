@@ -100,7 +100,9 @@ function M.help()
     { "mnem explore glance [on|off]", "Look before stepping into a never-walked room (lava pass-through)" },
     { "mnem swarm [on|off|assess <n>|deep <r> <n>|icewall|leap|fly|kite|panic|escape|panicat|escapeat|recoverat]", "Multi-mob tactics + low-HP escape (fly/retreat instead of shield-in-place)" },
     { "mnem swarm magikite [on|off]", "Magi in danger: cast (stormhammer at 3+, staffcast at 1-2), step out, come back" },
-    { "mnem swarm hitrun [on|off|from <wade>|hit <health>]", "Hard hitters (wade 30+, one attack of 4000+): hit, step out, one heal, back in" },
+    { "mnem swarm hitrun [on|off|from <wade>|hit <health>|rate <pct>]", "Hard hitters (wade 30+, one attack of 4000+; or any wade, the room's denizens took 30% of our health in 6 s): hit, step out, one heal, back in" },
+    { "mnem swarm hitrun now", "Hit and run THIS room, by hand (the map's HIT AND RUN button); again = off" },
+    { "mnem out", "ESCAPE (the map's button): stop attacking, run to the SAFE room, heal to 85% and cured, go back in; again = cancel" },
     { "mnem swarm greater [on|off|list|add <name>|remove <name>]", "Fight one greater elemental at a time (isolate 2+; glance skips their room)" },
     { "mnem sense", "Fullsense recon of the ripple (Sleuth boon reveals all denizens)" },
     { "mnem cards [on|off|maran <hp%>|seasone <hp%>|matic <n>]", "Legend deck auto-draw (maran/seasone/morimbuul/matic/covenant/xylthus)" },
@@ -258,6 +260,14 @@ function M.command(rest)
         if arg == "on" then state = true elseif arg == "off" then state = false end
         ataxia.mnemosyne.map.toggle(state)
       end
+    end
+  elseif cmd == "out" or cmd == "escape" then
+    -- 2026-12-04: the ESCAPE button of the ripple map, typed (mnemosyne/009 S.playerOut). Again = cancel.
+    if M.swarm and M.swarm.playerOut then
+      M.swarm.playerOut()
+      if M.map and M.map.refreshButtons then M.map.refreshButtons() end
+    else
+      M.echo("Swarm tactics module not loaded.")
     end
   elseif cmd == "test" or cmd == "health" then
     M.testHealth()
@@ -421,13 +431,26 @@ function M.command(rest)
         elseif verb == "hit" and n and n >= 500 then
           sc.hitRunHit = math.floor(n)
           ataxia_saveSettings(false)
+        elseif verb == "rate" and n and n >= 0 and n <= 100 then
+          -- 2026-12-04: the room rate (S.noteRoomHit): the denizens' damage here in 6 s, % of max health. 0 = off.
+          sc.hitRunRate = math.floor(n)
+          ataxia_saveSettings(false)
+        elseif verb == "now" then
+          -- 2026-12-04: the HIT AND RUN button of the ripple map, typed: this room, again = off.
+          if S.hitRunToggle then S.hitRunToggle() end
+          if M.map and M.map.refreshButtons then M.map.refreshButtons() end
+          return
         elseif verb ~= "" then
-          M.echo("Usage: mnem swarm hitrun [on|off|from <wade>|hit <health>]  (hit >= 500)")
+          M.echo("Usage: mnem swarm hitrun [on|off|now|from <wade>|hit <health>|rate <pct>]  (hit >= 500, rate 0-100, 0 = off)")
         end
         local hc = S._cfg()
+        local rate = (S._hitRunRateBar and S._hitRunRateBar()) or 0
         M.echo("Hit and run " .. ((hc.hitRun == false) and "<indian_red>OFF" or "<green>ON") .. "<reset> -- from wade <cyan>"
           .. tostring(hc.hitRunFrom) .. "<reset>, in a room where one attack took <cyan>" .. tostring(hc.hitRunHit)
-          .. "<reset> health or more: hit, step out, one heal, back in.")
+          .. "<reset> health or more; at any wade, in a room whose denizens took <cyan>"
+          .. (rate > 0 and (rate .. "%") or "(off)") .. "<reset> of our health in "
+          .. tostring(S.HIT_RUN_RATE_WINDOW or 6) .. " s: hit, step out, one heal, back in."
+          .. " <grey>mnem swarm hitrun now<reset> = this room, by hand.")
       elseif sub == "recoverat" then
         local n = tonumber(rest2)
         if n and n >= 30 and n <= 100 then

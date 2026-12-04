@@ -426,6 +426,8 @@ A reroll throws the offer away for a new one. You have a few for the whole run: 
 
 It looks into a new room before it steps in, and it goes around a room that kills (lava). You can walk between its steps, or click a room on the little map; it takes over from where you are.
 
+On the little map, the doors of the room you stand in are marked: SAFE (cyan) is the room an escape would run to now, NEW (violet) a room that you have not entered. Under the map are two buttons, ESCAPE and HIT AND RUN (the lesson "Staying alive").
+
 Stay with it. The sweep is good at rooms and bad at judgement: when the line in red says that it cannot leave a room, you are the one who must do something.
 
 **Do this now**
@@ -464,7 +466,7 @@ Four things happen by themselves:
 
 1. At 35% health, or when it falls very fast, you leave the room. You heal and cure next door, and go back in to fight. As a rule it runs only ONE time from the same fight: the denizens follow, and running costs more than it gives. A lock that comes near, or a cure that shows how low you are, allows one more.
 
-2. From wade 30 on, in a room where one attack took 4000 health, it fights as HIT AND RUN: one round, step out, one sip, back in.
+2. In a room that hits hard it fights as HIT AND RUN: one round, step out, one sip, back in. Hard is one attack of 4000 health from wade 30 on, or, at any wade, the denizens there taking 30% of your health in 6 seconds.
 
 3. When no way out is left, it makes a LAST STAND: it shields, holds every attack and heals to 70%. Do not attack by hand in that time. An attack drops the shield.
 
@@ -477,10 +479,26 @@ Each of them prints a line in red or gold that says what it does and why it cann
 | `mnem swarm escapeat [percent]` | the line for number 1 |
 | `mnem swarm recoverat [percent]` | how far to heal when you could fly out of reach |
 | `mnem swarm hitrun [on\|off]` | number 2; `mnem swarm hitrun from [n]` and `mnem swarm hitrun hit [n]` set its lines |
+| `mnem swarm hitrun rate [percent]` | the 30% of number 2; 0 turns that part off |
 | `bash laststand [on\|off]` | number 3; without a word it lists the denizens that break shields |
 | `mnem swarm panicat [percent]` | the line for number 4 |
 
-### 8. Affixes
+### 8. Your own orders: ESCAPE and HIT AND RUN
+
+Two of the things above you can order yourself, with the buttons under the little map or with a command. Press again to stop either one.
+
+ESCAPE stops the attacks and leaves for the room that the map marks SAFE (the room you came from when you cleared it, or another cleared room next door), by the move of any escape: a leap, a tumble with a broken leg or on ice, and under Prey an icewall in the door before the leap (Maklak's Promise). Outdoors with wings it flies up instead. It heals you to 85% and cured, then goes back in. The rule of one retreat does not limit it. When you are bound it holds the attacks and leaves the moment it can, for up to 10 seconds.
+
+HIT AND RUN fights the room you stand in as hit and run, at any wade and whatever hits you took, until you leave the room.
+
+When either cannot start, it prints why: no SAFE room, Prey, swarm tactics off, no denizen here.
+
+| Command | What it does |
+|---|---|
+| `mnem out` | the ESCAPE button; again cancels it |
+| `mnem swarm hitrun now` | the HIT AND RUN button: this room; again ends it |
+
+### 9. Affixes
 
 An affix is an effect on the whole ripple, or on all from here on. `wade status` lists them, and the package reads that list. Where it can answer, it does: it takes another kind of damage when yours is reduced, it does not step out of a fight when every denizen tracks you (Prey), and it heals to 90% between two rooms when a kill can call more of them.
 
@@ -493,7 +511,7 @@ An affix is an effect on the whole ripple, or on all from here on. `wade status`
 | `mnem bonuses` | what your boons give you together; `mnem bonuses on` keeps it in a window |
 | `mnem quiet [on\|off]` | fewer lines about boons and affixes |
 
-### 9. The Magi in the tower
+### 10. The Magi in the tower
 
 One or two denizens get `staff cast horripilation`. Three or more get `cast stormhammer`, when your mana allows it; you do not need `abshuse` here. Bloodboil goes out at three afflictions, and with the boon Hot Springs also to heal.
 
@@ -507,7 +525,7 @@ Boons that are worth a lot for a Magi: the four Evocations (one of your spells t
 | `bash reflect` | the reflection stand, against one denizen |
 | `why basher` | why it cast what it cast; `why swarm` is for the retreats |
 
-### 10. Breaks, lives and the end
+### 11. Breaks, lives and the end
 
 When you die with lives left, you are back in the tower and the run goes on. The sweep and the basher are off then. Put up your defences, look at `wade status`, and start them again with `mnem explore on`.
 

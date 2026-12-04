@@ -177,7 +177,10 @@ local function world(opts)
   S._lastEmergencyAt, S._lastDisengageAt, S._lastPanicAt, S._dyingFastAt, S._leftAt = nil, nil, nil, nil, nil
   S.state = "idle"
   if S._stopMoveWatch then S._stopMoveWatch("fixture") end
-  cfg.swarm = { enabled = true, threshold = 3 }
+  -- hitRunRate = 0: this file tests the big-hit rule alone. The room rate (2026-12-04: 30% of our health
+  -- in 6 s) would start the cycle on every flare here (4995 of 9400 = 53%); test_wade_map_escape_2026_12_04
+  -- tests it.
+  cfg.swarm = { enabled = true, threshold = 3, hitRunRate = 0 }
   if opts.from then cfg.swarm.hitRunFrom = opts.from end
   if opts.off then cfg.swarm.hitRun = false end
   MAP.rooms = {
