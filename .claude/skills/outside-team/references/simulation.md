@@ -10,6 +10,7 @@ any production code is written. The script is cheap to change; the product is no
 | A Serpent attack against a victim, over many seeds; a fork from a real log row | `tools/theorycraft.py` (engine `tools/sim/fight.lua`, rules `kb/sim/rules.json`) |
 | What a victim could see and do in a filed log, and whether a lock label held | `tools/kb_replay.py` |
 | A logged board run 20 s forward | `tools/kb_sim.py` (engine `tools/sim/forward.lua`) |
+| A Magi PvP route against a victim, row by row: the real `004_Magi_Offense.lua` and its triggers per picker (`tools/test_magi_sim.py` tests it) | `tools/sim/magi/magi_sim.py` (`--help`; e.g. `--preset all --efreeti-rows 6 --sustain-rows 0.6 --set eq_factor=0.779`). Every damage figure is an assumption in `tools/sim/magi/params.json` |
 | What our own code chooses in a given state | The real Lua file under `tools/run_lua_tests.py` with `src_new/tests/mock_mudlet.lua` |
 
 Use one of these when it answers the question. Each run is a model, not a log.

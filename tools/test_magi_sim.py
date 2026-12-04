@@ -10,7 +10,7 @@
    resonance bars and the order in which they fade.
 4. The plumbing: a picker from another 004 file gets its own row; the same seed gives the same table.
 5. The debate's gaps (DebateGaps): each game line reaches its live trigger file with the state before it, the assess
-   reading is one round old, S10 splits at our 35 gate, the sustain rows, kill_by. Two tests need ../lv-pharaus.
+   reading is one round old, S10 splits at our 35 gate, the sustain rows, kill_by.
 Exit 2 (NOT RUN) when lupa is missing.
 """
 import json
@@ -93,9 +93,12 @@ class RealOffensePicks(unittest.TestCase):
                          "staffcast scintilla at Victim")
 
     def test_destroy_under_35_not_at_37(self):
-        # P1 (:551): conflagrated and health under destroyThreshold 35 (:71).
+        # Plan S destroyHealth (004:1058): at or under 40 from a reading at most 2 s old, under 35 from one at most 8 s old.
         self.assertEqual(self.pick("fire", conflagrated=True, burns=2, hp=30), "cast destroy at Victim")
-        self.assertNotEqual(self.pick("fire", conflagrated=True, burns=2, hp=37), "cast destroy at Victim")
+        self.assertEqual(self.pick("fire", conflagrated=True, burns=2, hp=37), "cast destroy at Victim")      # fresh, <= 40
+        self.assertNotEqual(self.pick("fire", conflagrated=True, burns=2, hp=37, hpAt=95.0), "cast destroy at Victim")  # 5 s old, >= 35
+        self.assertEqual(self.pick("fire", conflagrated=True, burns=2, hp=30, hpAt=95.0), "cast destroy at Victim")     # 5 s old, < 35
+        self.assertNotEqual(self.pick("fire", conflagrated=True, burns=2, hp=41), "cast destroy at Victim")
 
     def test_shield_with_kill_waiting_gets_erode(self):
         # P2 (:557): shielded and destroy waits -> selectMeteorite(kill) -> erode maintain (:430).
@@ -107,9 +110,9 @@ class RealOffensePicks(unittest.TestCase):
         self.assertNotEqual(self.pick("fire", conflagrated=True, burns=2, hpKnown=False, hp=None),
                             "cast destroy at Victim")
 
-    def test_lock_opens_with_horripilation(self):
-        # selectLockSpell (:772-778): no waterbond/blistered/paralysis/anorexia, fire 0 -> horripilation.
-        self.assertEqual(self.pick("lock"), "staffcast horripilation Victim")
+    def test_lock_opens_with_magma(self):
+        # Plan S selectLockSpell phase 1 (004:1631): no asthma, fire 0 -> magma (the old picker opened with horripilation).
+        self.assertEqual(self.pick("lock"), "cast magma at Victim")
 
     def test_waterroute_frozen_unknown_health_glaciates(self):
         # waterRoutePick (:1000-1009): frozen, water 2 and air 2, health unknown -> glaciate.
@@ -242,28 +245,28 @@ class Plumbing(unittest.TestCase):
         try:
             with open(os.path.join(M.ROOT, M.OFFENSE), encoding="utf-8") as fh:
                 src = fh.read()
-            self.assertIn("destroyThreshold = 35,", src)
+            self.assertIn("destroyFreshAt = 40,", src)
             path = os.path.join(tmp, "004_copy.lua")
             with open(path, "w", encoding="utf-8") as fh:
-                fh.write(src.replace("destroyThreshold = 35,", "destroyThreshold = 41,"))
+                fh.write(src.replace("destroyFreshAt = 40,", "destroyFreshAt = 34,"))
             now = M.make_picker("now=%s:fire" % REAL)
             copy = M.make_picker("copy=004:%s:fire" % path)
             s10b = [s for s in SCEN["scenarios"] if s["id"] == "S10b"][0]
             a = M.run_cell(now, P, R, s10b, 20, 3)
             b = M.run_cell(copy, P, R, s10b, 20, 3)
-            self.assertEqual(b["first"].get("destroy", 0), 20)          # health 35-40 is always under 41
-            self.assertLess(a["first"].get("destroy", 0), 20)          # 35 misses the fights started above 35
+            self.assertEqual(a["first"].get("destroy", 0), 20)          # plan S: a fresh reading at 35-40 always destroys
+            self.assertLess(b["first"].get("destroy", 0), 20)          # the copy (fresh gate 34) misses the fights above 34
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_same_seed_same_table_and_water_runs_the_fire_tree(self):
+    def test_same_seed_same_table_and_water_runs_the_glaciate_route(self):
         fire = M.make_picker("f=%s:fire" % REAL)
         water = M.make_picker("w=%s:water" % REAL)
         a = M.run_cell(fire, P, R, S1, 5, 11)
         b = M.run_cell(fire, P, R, S1, 5, 11)
         c = M.run_cell(water, P, R, S1, 5, 11)
         self.assertEqual((a["kills"], a["median"], a["seq"]), (b["kills"], b["median"], b["seq"]))
-        self.assertEqual((a["kills"], a["median"], a["seq"]), (c["kills"], c["median"], c["seq"]))
+        self.assertNotEqual(a["seq"], c["seq"])      # plan S: water mode is the glaciate route, not the fire tree
 
     def test_lua_picker_file(self):
         pk = M.make_picker("pf=lua:tools/sim/magi/pickers/player_fire.lua")
@@ -427,9 +430,6 @@ class SpyPicker(NullPicker):
         return []
 
 
-PHARAUS = os.path.normpath(os.path.join(M.ROOT, "..", "lv-pharaus", M.OFFENSE))
-
-
 class DebateGaps(unittest.TestCase):
     """The gaps the four-model debate confirmed (2026-12-04): the live trigger events, the assess age, S10 split at our
     35 gate, the sustain rows and kill_by. Each test fails with its fix reverted (break-back)."""
@@ -510,21 +510,23 @@ class DebateGaps(unittest.TestCase):
         self.assertEqual(spy.lines[0][1]["burns"], 0)
         self.assertEqual(d.burns, 1)
 
-    @unittest.skipUnless(os.path.exists(PHARAUS), "needs the lv-pharaus worktree (plan 1's 004 and triggers)")
-    def test_plan1_burn_cures_over_a_broken_limb_reach_noteBurnCure(self):
-        pk = M.make_picker("plan1=004:%s:fire" % PHARAUS)
+    def test_planS_burn_cures_over_a_broken_limb_reach_noteBurnCure(self):
+        pk = M.make_picker("planS=004:%s:fire" % M.OFFENSE)
         d = self.lua_duel(pk)
         d.affs.add("brokenleftleg")
         d.burns = 3
-        d.do_cure("salve", "burning")
-        d.do_cure("salve", "burning")
-        off = pk.lua.globals().magi.offense
+        g = pk.lua.globals()
+        off = g.magi.offense
+        for _ in range(2):
+            # plan S counts only a MENDING: a body salve row (393) at most 0.3 s before the burn line. The engine does
+            # not say that row, so the test stamps it (the engine gap: noted in the report, not modelled).
+            off.state.salveRowAt, off.state.salveRowWho = g.getEpoch(), "Victim"
+            d.do_cure("salve", "burning")
         self.assertEqual(off.state.burnsOverLimbs, 2)
-        self.assertEqual(off.firePath(), 2)
+        self.assertEqual(off.firePath()[0], 2)
 
-    @unittest.skipUnless(os.path.exists(PHARAUS), "needs the lv-pharaus worktree (plan 1's 004 and triggers)")
-    def test_plan1_earth_emanation_reaches_noteCalcify(self):
-        pk = M.make_picker("plan1=004:%s:fire" % PHARAUS)
+    def test_planS_earth_emanation_reaches_noteCalcify(self):
+        pk = M.make_picker("planS=004:%s:fire" % M.OFFENSE)
         d = self.lua_duel(pk)
         d.res["earth"] = 3
         d.t = 20.0

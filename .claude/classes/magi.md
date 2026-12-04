@@ -555,6 +555,8 @@ while the torso stays calcified). The target's restoration to the body erases it
 `magi.offense.torsoCalcified()` (`st.calcifiedTorso` or V3): P5, P6, the meteorite pick, the salve tree, `mm`.
 kb/CONFLICTS.md #33 (4).
 
+**The simulator** (`tools/sim/magi/`, tests `tools/test_magi_sim.py`): runs this tree's real 004 and its live triggers per picker over seeded duels. Every damage figure is an assumption tagged in `params.json`, so it ranks routes, it does not predict a fight. The plan S matrix: `/c/Python314/python -B tools/sim/magi/magi_sim.py --preset all --efreeti-rows 6 --sustain-rows 0.6 --set eq_factor=0.779` (and again with `eq_factor=0.85`). The engine does not say the body salve row (393) before a burn mending, so path 2 (`burnsOverLimbs`) never builds in it.
+
 ---
 
 ## Tabethys's core rotation (players' practice, 2026-10-12)

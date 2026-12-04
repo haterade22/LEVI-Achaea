@@ -2,7 +2,7 @@
 
     /c/Python314/python -B tools/sim/magi/magi_sim.py                       # the three "now" rows, 200 seeds
     /c/Python314/python -B tools/sim/magi/magi_sim.py --preset all          # + ww and the player's routes
-    /c/Python314/python -B tools/sim/magi/magi_sim.py --picker mine=004:../lv-x/src_new/.../004_Magi_Offense.lua:fire
+    /c/Python314/python -B tools/sim/magi/magi_sim.py --picker mine=004:../lv-x/src_new/scripts/levi_ataxia/levi/levi_scripts/mage/004_Magi_Offense.lua:fire
     /c/Python314/python -B tools/sim/magi/magi_sim.py --picker plan=lua:tools/sim/magi/pickers/player_fire.lua
     /c/Python314/python -B tools/sim/magi/magi_sim.py --set eq_firelash=1.8 --sweep glaciate_dmg=20,35,60
     /c/Python314/python -B tools/sim/magi/magi_sim.py --sweep-all --seeds 40   # every ranged parameter at its edges
