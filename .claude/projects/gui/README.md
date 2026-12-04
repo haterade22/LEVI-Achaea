@@ -57,8 +57,11 @@ strings are literals of the manual. Tests: `src_new/tests/test_ui_chat.lua`, `te
 - **Bonuses** (`mnemosyne/011_Bonuses.lua`, `012_Bonuses_Window.lua`): each row is a list of coloured parts;
   `M.bonusRowMarkup(row)` and `M.bonusTitleMarkup(title)` give the cecho string to the window and to `mnem bonuses`.
 - **Map** (`zulahgui_-_saonji_edit/002_buildMap.lua`) and the Wilderness console (`wildwalker/001_WildernessCoords.lua`).
+- **Chat** (`build_windows/012_buildChat.lua`): the unread counts are the session table `ataxiagui.chatUnread` (and the last
+  painted tab states `ataxiagui.chatTabState`), never the saved `ataxia.chat`.
 - **Vital bars** (`build_windows/016_buildVitalBars.lua`): `ataxia.bars.ensure()` builds the bars once, at the
-  first `levibars on`, `off` or `<name>`; a bar is built when `bar.window` exists (the save keeps an empty table
+  first `levibars on`, `off` or `<name>`, and after the settings load when the saved `levibars on` is true (handler on
+  `ataxia system loaded`, id `ataxiaTemp.barsLoadHandler`); a bar is built when `bar.window` exists (the save keeps an empty table
   for each bar). The band of each bar is cached in `ataxiagui.barBand`. The Geyser objects sit under the saved
   `ataxia.bars`; `sanitizeForSave` (`001_Save_Load_Settings.lua`) drops a table with a metatable, so they are
   not written.

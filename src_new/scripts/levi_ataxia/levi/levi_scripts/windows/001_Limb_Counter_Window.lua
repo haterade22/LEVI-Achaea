@@ -15,23 +15,21 @@ packageName: ''
 
 -- Limb Counter Window — uses Adjustable.Container for drag/resize/position-save
 -- The look is the UI style manual (.claude/projects/gui/style-guide.md, sections 2, 4, 11, 12). The window is
--- built at load, before misc_scripts/047_Style.lua can be relied on, so its chrome strings are the literal
--- strings of section 2 (the same text as ataxiagui.style.CHROME). Everything that is DRAWN reads the module
--- at draw time (see tarc.write).
+-- built at load and takes its chrome strings from ataxiagui.style.CHROME: the style module (misc_scripts/047)
+-- loads before this script (`tools/check_load.py --order`). With no module the window gets Adjustable's own
+-- defaults. Everything that is DRAWN reads the module at draw time (see tarc.write).
 tarc = tarc or {}
+local CHROME = (ataxiagui and ataxiagui.style and ataxiagui.style.CHROME) or {}
 
 tarc.window = Adjustable.Container:new({
   name = "tarc.window",
   x = "0%", y = "-50%",
   width = "14%", height = "30.4%",
-  adjLabelstyle = "background-color:rgba(0,0,0,235); border: 1px solid #404040;",
-  buttonstyle = [[
-    QLabel{ border-radius: 4px; background-color: rgba(140,140,140,100%);}
-    QLabel::hover{ background-color: rgba(160,160,160,100%);}
-  ]],
+  adjLabelstyle = CHROME.adjLabelstyle,
+  buttonstyle = CHROME.buttonstyle,
   titleText = "Limb Counter",
-  titleStyle = "color: gray; font-size: 8pt;",
-  lockStyle = "border: 1px solid #404040;",
+  titleStyle = CHROME.titleStyle,
+  lockStyle = CHROME.lockStyle,
 }, main)
 tarc.window:changeMenuStyle("dark")
 

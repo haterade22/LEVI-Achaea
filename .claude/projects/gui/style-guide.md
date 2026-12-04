@@ -316,7 +316,7 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 | Window | Name | Place and size (live) | Built by | Today | Target |
 |---|---|---|---|---|---|
 | Chat | `ataxia.chat.window` | top right, 728 x 462 | `build_windows/012_buildChat.lua` | the target (v4.7.617). All never counts as unread (it shows every line); our own lines count. `ataxiagui_chatNoteLine(tab)` counts a line | the chrome and the title `Chat`; tabs of section 4; tabs `All City House Order Party Clans Tells Market Misc Why`; the lines keep the game's text and CONFIG COLOUR (`.claude/projects/gui/README.md`): never repaint or reorder them |
-| Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | the target (v4.7.617). The Wilderness room list is in the Wilderness console (before, each step wrote it to the main window) | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the room we are in `green`, a direction `cyan` |
+| Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | the target (v4.7.617). The Wilderness room list is in the Wilderness console (before, each step wrote it to the main window) | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the words `all around you!` (the room we stand in) `green`, a direction `cyan` |
 | Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | the target (v4.7.617); the line form is in section 4, "Bash Log line" | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
 | Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | the target (v4.7.617). Its chrome strings are literals: the window is built at load, before the module may exist. Age and Essence: section 4, "A value with its own limit" | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red` |
 | Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the target (v4.7.617); a boon value not known yet shows `?` in `gold` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12 (a boon row shows its rarity word in `grey` after the name); IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
@@ -328,7 +328,7 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 |---|---|---|
 | `ATK`, `PEW` | LANDED: our attack | `chartreuse` |
 | `DEN` | DANGER: a denizen hit us or gave us an affliction | `indian_red` |
-| `TGT` | the target's state: shielded, slain, gone | `white` |
+| `TGT` | the target's state: shielded, slain, gone, defending (`denizen_attacks_misc_lines/001`), charm ended (`012`) | `white` |
 | `CURE`, `SIP`, `MOSS`, `HERB` | GOOD: a cure or a heal | `medium_sea_green` |
 | `BRG`, `CAPE` | OURS: our own resource (battlerage, a death cape stack) | `DodgerBlue` |
 | `$$$$`, `HAR`, `MIN`, `ANT`, `FISH` | a gain: a value | `white` |
@@ -349,7 +349,8 @@ fixed in v4.7.617:
   `ataxiagui.Chat.Whycenter`, which only the old `ataxiagui` layout builds. Now `W.tabConsole()` takes the old
   console when it exists, else the new chat's Why tab (`ataxia.chat.whychat`).
 - **`levibars` could not create a bar.** `ataxia.bars.buildAll` had no caller. Now the first `levibars on`,
-  `off` or `<name>` builds the bars; `levibars` alone (the status) builds nothing. Login builds nothing.
+  `off` or `<name>` builds the bars, and a saved `levibars on` builds them after the settings load (event
+  `ataxia system loaded`); `levibars` alone (the status) builds nothing, and a player with no saved `on` gets no bar at login.
 - **The Wilderness console named four colours that our colour table does not have** (`ansiLightBlack`,
   `ansiLightRed`, `ansiWhite`, `ansiGreen`; asked through Mudlet on 2026-12-04). Our table replaces Mudlet's,
   so such a name makes the render throw. Now the file names only `grey`, `white`, `green` and `cyan`.

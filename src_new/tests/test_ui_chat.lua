@@ -33,7 +33,9 @@ end
 
 -- A chat window that is "built": the tabs of the live chat, an open tab, no unread.
 local function fakeChat(current)
-  local C = { window = true, current = current or "All", unread = {} }
+  ataxiagui.chatUnread = {}
+  ataxiagui.chatTabState = {}
+  local C = { window = true, current = current or "All" }
   C.tabs = { "All", "City", "House", "Order", "Party", "Clans", "Tells", "Market", "Misc", "Why" }
   for _, t in ipairs(C.tabs) do C[t .. "tab"] = fakeLabel() end
   ataxia.chat = C
@@ -71,7 +73,7 @@ describe("chat tabs: a line arrives", function()
     expect(a).toBe(true)
     expect(b).toBe(1)
     ataxiagui_chatNoteLine("Party")
-    expect(C.unread.Party).toBe(2)
+    expect(ataxiagui.chatUnread.Party).toBe(2)
     expect(C.Partytab.text).toBe("Party 2")
     expect(C.Partytab.sheet:find("1px solid #c080ff", 1, true) ~= nil).toBeTrue()
     expect(C.Partytab.sheet:find("rgba(30,30,30,255)", 1, true) ~= nil).toBeTrue()
@@ -81,7 +83,7 @@ describe("chat tabs: a line arrives", function()
     local a, why = ataxiagui_chatNoteLine("City")
     expect(a).toBe(false)
     expect(why).toBe("the tab is open")
-    expect(C.unread.City).toBe(nil)
+    expect(ataxiagui.chatUnread.City).toBe(nil)
   end)
   it("All takes no count, and says why", function()
     fakeChat("City")
@@ -100,11 +102,75 @@ describe("chat tabs: a line arrives", function()
     ataxiagui_chatNoteLine("Party")
     -- what ataxia.chat.click does to the counts and the paint (the click needs the real windows)
     C.current = "Party"
-    C.unread.Party = nil
+    ataxiagui.chatUnread.Party = nil
     ataxiagui_chatRefreshTab("Party")
     expect(C.Partytab.text).toBe("Party")
     expect(C.Partytab.sheet:find("border-bottom: 2px solid #33ff33", 1, true) ~= nil).toBeTrue()
     expect(C.Partytab.sheet:find("#c080ff", 1, true) == nil).toBeTrue()
+  end)
+end)
+
+describe("review fixes of v4.7.617: the chat", function()
+  it("M3: a chat built by an older version (no ataxiagui.chatUnread) says so and changes no label", function()
+    local C = fakeChat("All")
+    ataxiagui.chatUnread = nil
+    local a, why = ataxiagui_chatNoteLine("Party")
+    expect(a).toBe(false)
+    expect(why).toBe("chat built by an older version; zgui rebuilds it")
+    expect(C.Partytab.text).toBe(nil)
+    expect(C.Partytab.sheet).toBe(nil)
+    ataxiagui.chatUnread = {}
+  end)
+
+  it("M3: the count is not in the saved table ataxia.chat", function()
+    local C = fakeChat("All")
+    ataxiagui_chatNoteLine("Party")
+    expect(C.unread).toBe(nil)
+    expect(ataxiagui.chatUnread.Party).toBe(1)
+  end)
+
+  it("L5: two lines to one closed tab set the stylesheet once; the label shows 2", function()
+    local C = fakeChat("All")
+    local n = 0
+    C.Partytab.setStyleSheet = function(self, css) n = n + 1; self.sheet = css end
+    ataxiagui_chatNoteLine("Party")
+    ataxiagui_chatNoteLine("Party")
+    expect(n).toBe(1)
+    expect(C.Partytab.text).toBe("Party 2")
+  end)
+
+  it("L5: opening the tab changes its state, so the stylesheet is set again", function()
+    local C = fakeChat("All")
+    local n = 0
+    C.Partytab.setStyleSheet = function(self, css) n = n + 1; self.sheet = css end
+    ataxiagui_chatNoteLine("Party")
+    C.current = "Party"
+    ataxiagui.chatUnread.Party = nil
+    ataxiagui_chatRefreshTab("Party")
+    expect(n).toBe(2)
+  end)
+
+  it("L4: the chat window has the title Chat in the chrome's title style", function()
+    local made = {}
+    local function dummy()
+      return setmetatable({}, { __index = function(t, k) return function() return t end end })
+    end
+    local saved = { Adjustable = Adjustable, Geyser = Geyser, hideWindow = hideWindow, setFontSize = setFontSize,
+      tc = table.contains, chat = ataxia.chat }
+    Adjustable = { Container = { new = function(_, args) made[#made + 1] = args; return dummy() end } }
+    Geyser = {}
+    for _, n in ipairs({ "Container", "HBox", "Label", "MiniConsole" }) do
+      Geyser[n] = { new = function() return dummy() end }
+    end
+    hideWindow, setFontSize = function() end, function() end
+    table.contains = function() return true end
+    local r, e = pcall(ataxia.buildChat)
+    Adjustable, Geyser, hideWindow, setFontSize = saved.Adjustable, saved.Geyser, saved.hideWindow, saved.setFontSize
+    table.contains, ataxia.chat = saved.tc, saved.chat
+    if not r then error(e, 0) end
+    expect(made[1].titleText).toBe("Chat")
+    expect(made[1].titleStyle).toBe("color: gray; font-size: 8pt;")
+    expect(made[1].titleStyle).toBe(ataxiagui.style.CHROME.titleStyle)
   end)
 end)
 
@@ -127,12 +193,54 @@ describe("chat tabs: showChat marks the tab of a line", function()
     local C = fakeChat("All")
     gmcp.Comm.Channel.Text = { channel = "party", talker = "Agathon", text = "\27[0;37m(Party): hi" }
     zgui.showChat()
-    local r = { C.unread.Party, C.unread.All }
+    local r = { ataxiagui.chatUnread.Party, ataxiagui.chatUnread.All }
     decho, cecho, enableTrigger, gmcp = saved.decho, saved.cecho, saved.enableTrigger, saved.gmcp
     ataxiaNDB, ataxiaNDB_Exists, muteList = saved.ataxiaNDB, saved.ataxiaNDB_Exists, saved.muteList
     ataxiaBasher_alert, only_to_misc = saved.ataxiaBasher_alert, saved.only_to_misc
     expect(r[1]).toBe(1)
     expect(r[2]).toBe(nil)
+  end)
+
+  it("L7: our own tell does not mark the Tells tab unread (and still reaches the Tells and All consoles)", function()
+    local shown = {}
+    decho = function(win, t) shown[#shown + 1] = win end
+    cecho = function() end
+    enableTrigger = function() end
+    ataxiaNDB = { divine = {} }
+    ataxiaNDB_Exists = function() return true end
+    muteList = {}
+    ataxiaBasher_alert = function() end
+    gmcp = { Char = { Status = { name = "Levi" } }, Comm = { Channel = {} } }
+    local C = fakeChat("All")
+    gmcp.Comm.Channel.Text = { channel = "tell", talker = "Levi", text = "You tell Agathon, hi" }
+    local ok2, e2 = pcall(zgui.showChat)
+    local r = ataxiagui.chatUnread.Tells
+    decho, cecho, enableTrigger, gmcp = saved.decho, saved.cecho, saved.enableTrigger, saved.gmcp
+    ataxiaNDB, ataxiaNDB_Exists, muteList = saved.ataxiaNDB, saved.ataxiaNDB_Exists, saved.muteList
+    ataxiaBasher_alert, only_to_misc = saved.ataxiaBasher_alert, saved.only_to_misc
+    if not ok2 then error(e2, 0) end
+    expect(r).toBe(nil)
+    expect(shown[1]).toBe("Tells")
+    expect(shown[2]).toBe("All")
+  end)
+
+  it("L8: loading the chat script again kills the old event handler (id on ataxiaTemp) and leaves one", function()
+    local savedKill, savedReg, savedTemp = killAnonymousEventHandler, registerAnonymousEventHandler, ataxiaTemp
+    local kills, regs = {}, 0
+    killAnonymousEventHandler = function(id) kills[#kills + 1] = id end
+    registerAnonymousEventHandler = function() regs = regs + 1; return 100 + regs end
+    ataxiaTemp = {}
+    local ok2, e2 = pcall(function()
+      dofile(SCR .. "levi_scripts/update_windows/001_showChat.lua")
+      dofile(SCR .. "levi_scripts/update_windows/001_showChat.lua")
+    end)
+    local id = ataxiaTemp.chatTextHandler
+    killAnonymousEventHandler, registerAnonymousEventHandler, ataxiaTemp = savedKill, savedReg, savedTemp
+    if not ok2 then error(e2, 0) end
+    expect(regs).toBe(2)
+    expect(#kills).toBe(1)
+    expect(kills[1]).toBe(101)
+    expect(id).toBe(102)
   end)
 end)
 
@@ -171,7 +279,7 @@ describe("the Why tab: where a line goes", function()
     expect(#C.whychat.lines).toBe(2)
     expect(C.whychat.lines[1]).toBe("<tan>12:00 basher<reset> ")
     expect(C.whychat.lines[2]).toBe("hellfumes <- ready\n")
-    expect(C.unread.Why).toBe(1)
+    expect(ataxiagui.chatUnread.Why).toBe(1)
     expect(C.Whytab.text).toBe("Why 1")
   end)
 
@@ -188,7 +296,7 @@ describe("the Why tab: where a line goes", function()
     expect(layout).toBe("old")
     expect(#old.lines).toBe(2)
     expect(#C.whychat.lines).toBe(0)
-    expect(C.unread.Why).toBe(nil)
+    expect(ataxiagui.chatUnread.Why).toBe(nil)
   end)
 
   it("no chat at all: no console, a reason, and emit does not fail", function()

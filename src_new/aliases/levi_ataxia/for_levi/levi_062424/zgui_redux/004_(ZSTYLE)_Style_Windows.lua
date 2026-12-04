@@ -13,6 +13,11 @@ command: ''
 packageName: ''
 ]]--
 
+-- The chat and the vital bars no longer take the zgui style: they follow the LEVI style manual.
+if leviEcho then
+  leviEcho("setup", "zstyle changes the old zgui windows only; the chat and the vital bars follow the LEVI style manual.")
+end
+
 if matches[2] then
   local showThis = string.lower(matches[2])
   local foundIt = false

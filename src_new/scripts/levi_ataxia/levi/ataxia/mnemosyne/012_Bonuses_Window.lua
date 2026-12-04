@@ -54,10 +54,11 @@ function B.build()
   -- this file. With no module the window is not built, and the sysLoadEvent handler below tries again.
   local S = ataxiagui and ataxiagui.style
   if not (S and S.CHROME) then
-    B.buildSkipped = "the style module (misc_scripts/047) is not loaded yet"
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.bonusesBuildSkipped = "the style module (misc_scripts/047) is not loaded yet"
     return
   end
-  B.buildSkipped = nil
+  if ataxiaTemp then ataxiaTemp.bonusesBuildSkipped = nil end
   -- pcall'd exactly like the map: a bare/test environment has no Geyser and no `main`, and a
   -- window that cannot be built must not take the module down with it.
   local ok = pcall(function()
@@ -159,9 +160,15 @@ function B.refresh()
   if B.window and enabled() then B.render() end
 end
 
+-- Session state lives on ataxiaTemp, never under the saved `ataxia` table. A field of v4.7.617 and before
+-- (B.buildSkipped, B._buildHandler) can come back from an old save: its handler id names some other handler
+-- in this session, so it is dropped and never killed.
+B.buildSkipped = nil
+B._buildHandler = nil
+ataxiaTemp = ataxiaTemp or {}
 B.build()
-if B._buildHandler then killAnonymousEventHandler(B._buildHandler) end
-B._buildHandler = registerAnonymousEventHandler("sysLoadEvent", function()
+if ataxiaTemp.bonusesBuildHandler then killAnonymousEventHandler(ataxiaTemp.bonusesBuildHandler) end
+ataxiaTemp.bonusesBuildHandler = registerAnonymousEventHandler("sysLoadEvent", function()
   if not B.window then B.build() end
   B.autoShow()
   B.refresh()

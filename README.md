@@ -238,7 +238,7 @@ Automatically handles paginated output (MORE prompts), extracts fluid/venom name
 Individually movable, configurable gauge bars that float anywhere on screen.
 
 The first `levibars on`, `levibars off` or `levibars <name>` builds the bars (since v4.7.617; before, no bar
-was ever built). `levibars` alone shows their state and builds nothing.
+was ever built); a saved `levibars on` builds them again after a restart. `levibars` alone shows their state and builds nothing.
 
 The commands:
 

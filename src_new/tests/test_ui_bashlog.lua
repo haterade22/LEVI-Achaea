@@ -124,6 +124,17 @@ describe("the tag decides the colour", function()
   end)
 end)
 
+describe("L1: an extracted mineral is a MIN line, not a HERB (a cure) line", function()
+  it("Extracted Here prints the tag MIN in the gain colour, white", function()
+    setup()
+    local ok2, e2 = runTrigger(TRG .. "extraction/005_Extracted_Here.lua", {
+      autoExtracting = true, ataxiaExtraction = { Tarnath = "gold ore" },
+      gmcp = { Room = { Info = { area = "Tarnath" } } }, ataxiaHarvester_harvested = function() end })
+    expect(ok2).toBe(true)
+    expect(out[1].text).toBe("\n<white>MIN | <NavajoWhite>Extracted gold ore.")
+  end)
+end)
+
 describe("what the window still does", function()
   it("deleteFull runs when not manual, and not when manual", function()
     setup()

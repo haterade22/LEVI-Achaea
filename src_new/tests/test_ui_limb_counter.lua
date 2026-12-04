@@ -26,7 +26,7 @@ local function load(withStyle)
   color_table, ataxiagui, tarc = nil, nil, nil
   dofile(MISC .. "007_Custom_Colour_Table.lua")
   if withStyle then dofile(MISC .. "047_Style.lua") end
-  main = {}
+  main = nil   -- Mudlet has no global `main`
   Adjustable = { Container = { new = function(_, args) containerArgs = args
     return { show = function() end, changeMenuStyle = function() end } end } }
   Geyser = {
@@ -64,6 +64,15 @@ describe("Limb Counter window: chrome", function()
     expect(containerArgs.adjLabelstyle).toBe("background-color:rgba(0,0,0,235); border: 1px solid #404040;")
     expect(containerArgs.titleText).toBe("Limb Counter")
     expect(containerArgs.titleStyle).toBe("color: gray; font-size: 8pt;")
+  end)
+
+  it("L11: the window reads every chrome string from ataxiagui.style.CHROME", function()
+    resetCalls(); load(true)
+    local C = ataxiagui.style.CHROME
+    expect(containerArgs.adjLabelstyle).toBe(C.adjLabelstyle)
+    expect(containerArgs.buttonstyle).toBe(C.buttonstyle)
+    expect(containerArgs.titleStyle).toBe(C.titleStyle)
+    expect(containerArgs.lockStyle).toBe(C.lockStyle)
   end)
 end)
 
@@ -196,6 +205,61 @@ describe("Limb Counter window: damage types come from the one table", function()
     bashStats_incomingRanked = function() return { {"cold fire", 1600} } end
     draw()
     expect(stream("cecho")).toContain("   <firebrick>cold fire       <reset> <firebrick>   2k<reset> <grey>100%<reset>\n")
+  end)
+end)
+
+describe("Limb Counter window: the class rows keep the role words of the manual", function()
+  local function infernal(essence, maul, army, jaws)
+    resetCalls(); load(true); world()
+    gmcp.Char.Status.class = "Infernal"
+    ataxia.vitals.essence = essence
+    ataxiaBasher.hyenaMaulReady = maul
+    infArmyOfDead, infDaemonJaws = army, jaws
+    draw()
+    infArmyOfDead, infDaemonJaws = nil, nil
+    return stream("cecho")
+  end
+  local function depthswalker(age, wordBal, defs, flash)
+    resetCalls(); load(true); world()
+    gmcp.Char.Status.class = "Depthswalker"
+    ataxiaTables = { depthswalker = { age = age, wordBal = wordBal } }
+    ataxia.defences = defs
+    dwFlashforward = flash
+    draw()
+    dwFlashforward, ataxiaTables = nil, nil
+    return stream("cecho")
+  end
+
+  it("Infernal Essence under 20 percent: the word LOW is indian_red", function()
+    expect(infernal(10, false, false, false)).toContain("   <grey>Essence<reset> <white>10%<reset> <indian_red>LOW<reset>")
+  end)
+
+  it("Infernal Essence at 20 percent or more has no LOW", function()
+    expect(infernal(20, false, false, false)).toContain("   <grey>Essence<reset> <white>20%<reset>   <grey>Maul<reset>")
+  end)
+
+  it("Infernal Maul: READY is green, not ready is a grey cd", function()
+    expect(infernal(50, true, false, false)).toContain("   <grey>Maul<reset> <green>READY<reset>\n")
+    expect(infernal(50, false, false, false)).toContain("   <grey>Maul<reset> <grey>cd<reset>\n")
+  end)
+
+  it("Infernal Army of the Dead and Daemon Jaws standing: ON is green, a grey bar between", function()
+    expect(infernal(50, false, true, true)).toContain("   <green>Army of the Dead<reset> <grey>|<reset> <green>Daemon Jaws<reset>\n")
+  end)
+
+  it("Depthswalker Age over 600: HIGH is indian_red; Word READY is green", function()
+    expect(depthswalker(700, true, {}, false)).toContain(
+      "   <grey>Age<reset> <white>700<reset> <indian_red>HIGH<reset>   <grey>Word<reset> <green>READY<reset>\n")
+  end)
+
+  it("Depthswalker Age over 400: HIGH is goldenrod; a spent word is grey", function()
+    expect(depthswalker(500, false, {}, false)).toContain(
+      "   <grey>Age<reset> <white>500<reset> <goldenrod>HIGH<reset>   <grey>Word<reset> <grey>spent<reset>\n")
+  end)
+
+  it("Depthswalker chips: a standing buff is ON green, a down buff is DOWN indian_red when a boon pays for it", function()
+    expect(depthswalker(100, true, { precision = true }, true)).toContain(
+      "   <grey>Blur<reset> <indian_red>DOWN<reset> <green>Trusad<reset> <grey>Tsuura<reset> <grey>Mainaas<reset> \n")
   end)
 end)
 

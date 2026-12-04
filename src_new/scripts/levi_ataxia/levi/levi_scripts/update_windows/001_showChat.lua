@@ -223,8 +223,8 @@ function zgui.showChat()
   local coloredText = ataxiagui_chatAnsiToDecho(gmcp.Comm.Channel.Text.text)
 
   if person == gmcp.Char.Status.name or person == "You" then
+    -- our own line is never unread (no noteUnread here)
     decho(chatWindow, coloredText .. "\n")
-    noteUnread(chatWindow)
     if chatWindow ~= "All" then
       decho("All", coloredText .. "\n")
     end
@@ -254,4 +254,10 @@ end
 
 -- Register on the non-deprecated Comm.Channel.Text (carries channel+talker+text atomically);
 -- Comm.Channel.Start/End are deprecated and Start lags Text by one message (see ataxiagui_chatChannel).
-registerAnonymousEventHandler("gmcp.Comm.Channel.Text", "zgui.showChat")
+-- The id is on ataxiaTemp and is killed before it is registered again: a reimport in a running session
+-- must leave ONE handler, or each chat line is shown (and counted) twice.
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.chatTextHandler and killAnonymousEventHandler then
+  killAnonymousEventHandler(ataxiaTemp.chatTextHandler)
+end
+ataxiaTemp.chatTextHandler = registerAnonymousEventHandler("gmcp.Comm.Channel.Text", "zgui.showChat")

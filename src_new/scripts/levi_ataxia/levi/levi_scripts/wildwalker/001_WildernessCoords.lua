@@ -15,7 +15,8 @@ packageName: ''
 ]]--
 
 -- THE WILDERNESS CONSOLE (manual section 11, row Map): the frame and the labels are `grey`, the values
--- `white`, the room we are in `green` (HERE), a direction `cyan` (a command or a direction, section 5).
+-- `white`, the words `all around you!` (the room we stand in) `green`, a direction `cyan` (a command or a direction,
+-- section 5).
 -- Every name is read from the style module at CALL time and must be in 007_Custom_Colour_Table.lua: that
 -- table REPLACES Mudlet's, so a name it lacks (`ansiLightBlack`, `ansiLightRed`, `ansiWhite` and
 -- `ansiGreen` were all missing) makes the render throw. The fallback holds the same four names.
@@ -31,15 +32,14 @@ function WildernessCoords(...)
     cecho("Wilderness", "<"..grey.."> : X:<"..white..">"..posx.."<"..grey.."> Y:<"..white..">"..posy.." <"..grey..">--\n")
     for k,v in pairsByKeys(wildernessExits) do
       local dir,dash = directionsTo(k)
-      local here = (k == wildernessWhere)
-      local name = "<" .. (here and green or white) .. ">" .. v.name
+      local name = "<" .. white .. ">" .. v.name
       if dir == "enter" then
         dir = "<"..green..">all around you!"
       else
         dir = "<"..grey..">to the <"..cyan..">" .. tostring(dir)
       end
-      if here or (math.abs(posx-v.x)<displayRoomsWithin  and
-                  math.abs(posy-v.y)<displayRoomsWithin) then
+      if math.abs(posx-v.x)<displayRoomsWithin  and
+         math.abs(posy-v.y)<displayRoomsWithin then
         cecho("Wilderness", "\n" .. name .. "<"..grey.."> is " .. dir)
       end -- if
     end-- for

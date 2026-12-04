@@ -38,6 +38,6 @@ patterns:
 if not autoExtracting then return end
 deleteFull()
 
-bashConsoleEchom("HERB", "Extracted "..ataxiaExtraction[gmcp.Room.Info.area]..".")
+bashConsoleEchom("MIN", "Extracted "..ataxiaExtraction[gmcp.Room.Info.area]..".")
 
 ataxiaHarvester_harvested()

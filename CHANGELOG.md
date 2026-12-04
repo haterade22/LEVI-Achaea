@@ -30,8 +30,9 @@ at login now has one frame (`rgba(0,0,0,235)`, a 1px `#404040` border) and a gre
   (`<room> is to the <dir>`) is now in the Wilderness console, which each step clears; before, each step wrote
   it to the main window.
 - **`levibars` builds the bars.** Nothing called `ataxia.bars.buildAll`, so `levibars on` had no bar to show.
-  Now the first `levibars on`, `off` or `<name>` builds them; `levibars` alone shows the state and builds
-  nothing; login builds nothing. The bars take the frame and the HUD colours, and the four vital bars show a
+  Now the first `levibars on`, `off` or `<name>` builds them, and a saved `levibars on` builds them after the
+  settings load; `levibars` alone shows the state and builds nothing; a player who never used `levibars` gets
+  no bar at login. The bars take the frame and the HUD colours, and the four vital bars show a
   short word (`HP 900`).
 
 **Why.** The maintainer, 2026-12-04: "do this for the UI and all systems involved not just wading". One look,
@@ -43,8 +44,36 @@ the one damage-type table (`S.DAMAGE`). Bash Log lines go through `bashConsoleLi
 `tools/check_style_guide.py` checks their colours; the gate no longer reads a function name such as `_rgb(` as
 a colour. The levibars lesson of the tutorial says that the first use builds the bars.
 
-**Tests.** `test_ui_chat.lua` (15), `test_ui_bashlog.lua` (18), `test_ui_limb_counter.lua` (15),
-`test_ui_bonuses.lua` (18), `test_ui_map.lua` (8), `test_ui_bars.lua` (18); `test_bash_balance_echo.lua` reads
+**Review fixes (five reviewers, after the push).** Each has a test that fails without it.
+
+- **H1, `levibars` always failed.** `buildAll` and `resetPositions` refused unless a global `main` existed; Mudlet
+  has none, and no code assigns it. The guards are gone (the parent stays `main`, nil = the main window). The four
+  UI test files set `main = {}`, which hid it; they run with `main = nil` now.
+- **H2, the HP/MP/WP/EP bars never filled.** `ataxia.bars.update()` sat inside the `usegui` block of
+  `ataxiagui_updateVitals` (default false). It now runs on every call, inside `pcall`: the basher's flee path
+  calls that function before its escape, and a window error must never stop an escape. The first error is
+  said once (a review of the fixes found the missing `pcall`).
+- **M1, a saved `levibars on` was ignored after a restart.** A handler on `ataxia system loaded` (id on
+  `ataxiaTemp`, killed before it is registered again) builds the bars when the saved choice is on, and fills them.
+- **M2, the five bars lay on top of each other** at `y = 0`; a first build puts them at y 0, 37, 74, 111, 148.
+- **M3, chat unread counts** moved from the saved `ataxia.chat.unread` to the session table
+  `ataxiagui.chatUnread`. A chat built by v4.7.616 (an old click that never clears) says "chat built by an older
+  version; zgui rebuilds it" and changes no label.
+- **M4, Limb Counter tests** now pin the Infernal LOW, Maul READY, Army of the Dead and Daemon Jaws ON, the
+  Depthswalker Age HIGH words and the DOWN chip.
+- **L1** an extracted mineral is `MIN` (it was `HERB`, a cure). **L2** the style manual's `TGT` row names
+  `defending` and `charm ended`. **L3** `tools/check_style_guide.py` sees a colour after a Lua escape
+  (a Lua `"\nrgb(1,2,3)"`). **L4** a test for the chat title style. **L5** a closed tab's stylesheet is set only
+  when its state changes. **L6** the Bonuses window's build state and handler id are on `ataxiaTemp`; an id from
+  an old save is dropped, never killed. **L7** our own tell no longer marks the Tells tab unread. **L8** the chat
+  event handler is registered once after a reimport (it showed each line twice). **L9** `zstyle` says that it
+  changes the old zgui windows only. **L10** the dead `wildernessWhere` read is gone, and with it the green
+  room name (the words `all around you!` stay green). **L11** the Limb Counter reads
+  `ataxiagui.style.CHROME` instead of copies of its strings. Root causes of H1 and H2:
+  `docs/reviews/rca-ui-look-stage2-2026-12-04.md`.
+
+**Tests.** `test_ui_chat.lua` (22), `test_ui_bashlog.lua` (19), `test_ui_limb_counter.lua` (23),
+`test_ui_bonuses.lua` (20), `test_ui_map.lua` (8), `test_ui_bars.lua` (30); `test_bash_balance_echo.lua` reads
 the new BAL line; `test_style_module.lua` holds `S.DAMAGE`. Each change was broken back.
 
 **Not seen in Mudlet yet**: every window of this release.

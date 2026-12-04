@@ -18,6 +18,8 @@ packageName: ''
 -- equal 20 px tabs (idle, hover, open, unread). The look comes from the style module (ataxiagui.style,
 -- misc_scripts/047_Style.lua), read at call time: this script can load before 047.
 -- The lines keep the game's text and CONFIG COLOUR (update_windows/001_showChat.lua): never repainted.
+-- The unread counts are SESSION state: `ataxiagui.chatUnread` (made by ataxia.buildChat, never saved) and
+-- the last painted state of each tab, `ataxiagui.chatTabState`. `ataxia.chat` is the saved table.
 
 local TAB_HEIGHT = 20
 
@@ -44,10 +46,16 @@ function ataxiagui_chatRefreshTab(name)
   if not label then return false, "no tab named " .. tostring(name) end
   local S = ataxiagui and ataxiagui.style
   if not (S and S.tabStyle and S.TAB) then return false, "the style module is not loaded" end
-  local state = ataxiagui_chatTabState(name, C.current, C.unread and C.unread[name])
+  local unread = ataxiagui.chatUnread or {}
+  local state = ataxiagui_chatTabState(name, C.current, unread[name])
   local text = (S.TAB[state] or S.TAB.idle).text
-  label:setStyleSheet(S.tabStyle(state))
-  label:echo(ataxiagui_chatTabLabel(name, C.unread and C.unread[name]), text, "c")
+  -- The stylesheet is set only when the state of the tab changes; the label (the count) is set each time.
+  ataxiagui.chatTabState = ataxiagui.chatTabState or {}
+  if ataxiagui.chatTabState[name] ~= state then
+    label:setStyleSheet(S.tabStyle(state))
+    ataxiagui.chatTabState[name] = state
+  end
+  label:echo(ataxiagui_chatTabLabel(name, unread[name]), text, "c")
   return true, state
 end
 
@@ -59,10 +67,13 @@ function ataxiagui_chatNoteLine(name)
   if name == C.current then return false, "the tab is open" end
   if name == "All" then return false, "All shows every line and never counts as unread" end
   if not C[name .. "tab"] then return false, "no tab named " .. tostring(name) end
-  C.unread = C.unread or {}
-  C.unread[name] = (C.unread[name] or 0) + 1
+  if not (ataxiagui and ataxiagui.chatUnread) then
+    return false, "chat built by an older version; zgui rebuilds it"
+  end
+  C.unread = nil -- a count of v4.7.616 in the saved table is dead
+  ataxiagui.chatUnread[name] = (ataxiagui.chatUnread[name] or 0) + 1
   ataxiagui_chatRefreshTab(name)
-  return true, C.unread[name]
+  return true, ataxiagui.chatUnread[name]
 end
 
 function ataxia.buildChat()
@@ -77,7 +88,8 @@ function ataxia.buildChat()
   ataxia.chat.width = "100%"
   ataxia.chat.height = "100%"
   ataxia.chat.current = ataxia.chat.tabs[1]
-  ataxia.chat.unread = {}
+  ataxiagui.chatUnread = {}
+  ataxiagui.chatTabState = {}
   ataxia.chat.useCmdLine = false
 
   --Create the main container: the window chrome of the style manual, with its title.
@@ -131,7 +143,7 @@ function ataxia.buildChat()
     local old = ataxia.chat.current
     ataxia.chat[old]:hide()
     ataxia.chat.current = tab
-    ataxia.chat.unread[tab] = nil -- opening a tab clears its count
+    if ataxiagui.chatUnread then ataxiagui.chatUnread[tab] = nil end -- opening a tab clears its count
     ataxia.chat[tab]:show()
     ataxiagui_chatRefreshTab(old)
     ataxiagui_chatRefreshTab(tab)

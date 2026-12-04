@@ -35,7 +35,7 @@ Geyser = {}
 for _, n in ipairs({ "Container", "HBox", "Label", "Mapper", "MiniConsole" }) do
   Geyser[n] = { new = function() return dummy() end }
 end
-main = {}
+main = nil   -- Mudlet has no global `main`
 setBackgroundColor, showWindow, hideWindow, setFontSize = function() end, function() end, function() end, function() end
 zgui = { modules = {}, adjLabelstyle = "OLD FRAME" }
 local savedContains = table.contains
@@ -102,7 +102,6 @@ local function draw()
     Beta = { name = "Beta Keep", x = 650, y = -300 },
     Gamma = { name = "Far Gamma", x = 5000, y = -5000 },
   }
-  wildernessWhere = "Alpha"
   directionsTo = function(k) if k == "Alpha" then return "enter" end return "north" end
   local ok2, e2 = pcall(WildernessCoords)
   cecho = savedCecho
@@ -111,27 +110,19 @@ local function draw()
 end
 
 describe("the Wilderness console", function()
-  it("frame and labels grey, values white, the room we are in green, a direction cyan", function()
+  it("frame and labels grey, values white, `all around you!` green, a direction cyan", function()
     local d = draw()
     expect(#d).toBe(5)
     expect(d[1]).toBe("<grey>-----[ Wilderness Coords ]----")
     expect(d[2]).toBe("\n<grey>-- Chunk: <white>7")
     expect(d[3]).toBe("<grey> : X:<white>620<grey> Y:<white>-380 <grey>--\n")
-    expect(d[4]).toBe("\n<green>Alpha Town<grey> is <green>all around you!")
+    expect(d[4]).toBe("\n<white>Alpha Town<grey> is <green>all around you!")
     expect(d[5]).toBe("\n<white>Beta Keep<grey> is <grey>to the <cyan>north")
   end)
 
-  it("a room far away is left out, and the room we are in is always listed", function()
+  it("a room far away is left out", function()
     local d = draw()
     expect(table.concat(d):find("Far Gamma", 1, true)).toBe(nil)
-    wildernessWhere = "Gamma"
-    local saved = cecho
-    drawn = {}
-    cecho = strictCecho
-    local ok2, e2 = pcall(WildernessCoords)
-    cecho = saved
-    if not ok2 then error(e2, 0) end
-    expect(table.concat(drawn):find("<green>Far Gamma<grey> is <grey>to the <cyan>north", 1, true) ~= nil).toBeTrue()
   end)
 
   it("draws the same with no style module, and every name is in 007", function()

@@ -1910,3 +1910,28 @@ runs before it: read the reference before anything changes the value.
   and `ataxiaBasher_onConcentrateLine` (`basher/001`).
 - **Test.** Reset `mock.active_timers`, call, expect no echo, run `mock.fire_timers()`, expect the echo.
   Not seen live: whether Mudlet keeps an echo made in the pass of a deleted line.
+
+### A test that defines a global the client does not have hides a guard that always fails (2026-12-04, v4.7.617)
+
+- **Incident.** `ataxia.bars.buildAll` and `resetPositions` refused unless a global `main` existed. Mudlet has no
+  global `main` (a nil parent is the main window; the Limb Counter, Bonuses and chat already pass nil). Four test files
+  of the release set `main = {}`, so each guard passed in the suite and `levibars on/off/<name>/reset` failed in every
+  real profile. Found by a reviewer who read `type(main) == "nil"` in the live profile
+  (`docs/reviews/rca-ui-look-stage2-2026-12-04.md`).
+- **Rule.** A test sets only the globals that the client has. Before a guard such as `and main`, grep `src_new` for
+  an assignment of that global: none means the guard always fails in Mudlet. A guard on a Mudlet-owned global that the
+  client does not set is a fault, whatever the tests say. The tests of the six windows now run with `main = nil`.
+- **Test.** The same release made a second miss of this family: `ataxia.bars.update()` was tested by a direct call, and its
+  only caller sat inside `if ataxia.usegui ...`, which is false by default. Drive the real caller with the default
+  settings (`test_ui_bars.lua`, "H2").
+
+### A worktree branch made from `origin/main` tracks main: one Sync click pushes it (2026-12-04, v4.7.617)
+
+- **Incident.** `git worktree add -b ui-look-stage2 ../lv-uilook2 origin/main` set the branch's upstream to
+  `origin/main`. At 23:32:08Z the commit f75b119d reached `origin/main` (reflog: "update by push") while its review
+  was still running; the review then found two HIGH defects. No session and no agent ran a push (the four other
+  Achaea sessions replied; the agent transcripts have no push). The probable cause is the VS Code "Sync Changes"
+  button on the worktree's row in Source Control, which pushes a branch to its upstream. NOT CONFIRMED.
+- **Rule.** Make a worktree branch with `--no-track` (`git worktree add --no-track -b <name> ../lv-<name> origin/main`),
+  or run `git branch --unset-upstream <name>` at once. Then nothing but `git push origin HEAD:main` sends it to main.
+- **Check.** `git config branch.<name>.merge` prints nothing for a branch that tracks no upstream.

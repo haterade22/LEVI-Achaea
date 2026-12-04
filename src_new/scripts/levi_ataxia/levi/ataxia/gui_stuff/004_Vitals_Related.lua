@@ -212,7 +212,22 @@ function ataxiagui_updateVitals()
       ataxiaTemp.basherBarHidden = true
     end
 
-    -- Update movable vital bars if enabled
-    if ataxia.bars and ataxia.bars.update then ataxia.bars.update() end
  end
+
+  -- Update the movable vital bars (levibars). Outside the block above: that block is the old zgui panel
+  -- (usegui, default false), and the bars are a separate window that a default player can switch on.
+  -- update() returns at once when the bars are off or not built. It runs in pcall: the basher's flee path calls
+  -- this function before its escape (basher/001 ataxiaBasher_executeFlee), and a window error must never stop an
+  -- escape. The first error of a session is said once; the next ones are only kept in ataxiaTemp.barsUpdateError.
+  if ataxia.bars and ataxia.bars.update then
+    local ok, err = pcall(ataxia.bars.update)
+    if not ok then
+      ataxiaTemp = ataxiaTemp or {}
+      local first = (ataxiaTemp.barsUpdateError == nil)
+      ataxiaTemp.barsUpdateError = tostring(err)
+      if first and ataxiaEcho then
+        ataxiaEcho("Vital bars: <indian_red>FAILED<reset> -- " .. tostring(err) .. " (said once; levibars reset rebuilds them)")
+      end
+    end
+  end
 end

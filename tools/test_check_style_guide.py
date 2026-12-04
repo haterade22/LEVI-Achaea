@@ -149,6 +149,20 @@ class StyleGuideGate(unittest.TestCase):
             faults, rows = run(base(**{LUA: with_line(line)}))
             self.assertEqual(faults, 0, (line, rows))
 
+    def test_a_colour_after_a_backslash_escape_is_seen(self):
+        # The n or t of a Lua escape is a word character: the colour after it must still fail.
+        for line, token in (('local a = "\\nrgb(1,2,3)"', "rgb(1,2,3)"),
+                            ('local a = "\\trgba(0,0,0,255)"', "rgba(0,0,0,255)"),
+                            ('local a = "x\\nrgb(9,9,9)"', "rgb(9,9,9)")):
+            faults, rows = run(base(**{LUA: with_line(line)}))
+            self.assertEqual(faults, 1, (line, rows))
+            self.assertIn("uses " + token + ",", rows[0])
+
+    def test_a_name_that_ends_in_n_or_t_is_not_a_colour(self):
+        for line in ('  local c = brgb(1,2,3)', '  local c = nrgb(x)', '  local c = print_rgb(x)'):
+            faults, rows = run(base(**{LUA: with_line(line)}))
+            self.assertEqual(faults, 0, (line, rows))
+
     def test_a_colour_only_in_a_comment_line_is_not_checked(self):
         faults, rows = run(base(**{LUA: with_line("  -- the lava border was #ff5a00")}))
         self.assertEqual(faults, 0, rows)

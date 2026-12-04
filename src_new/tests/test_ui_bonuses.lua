@@ -54,7 +54,7 @@ function Adjustable.Container:new(args, parent)
 end
 Geyser = { MiniConsole = {} }
 function Geyser.MiniConsole:new(args, parent) console = newConsole(); return console end
-main = {}
+main = nil   -- Mudlet has no global `main`
 registerAnonymousEventHandler = function() return 1 end
 killAnonymousEventHandler = function() end
 
@@ -104,8 +104,42 @@ describe("the Bonuses window frame is the chrome of section 2", function()
     ataxiagui = saved
     expect(built).toBe(nil)
     expect(B.window).toBe(nil)
-    expect(B.buildSkipped).toBe("the style module (misc_scripts/047) is not loaded yet")
+    expect(ataxiaTemp.bonusesBuildSkipped).toBe("the style module (misc_scripts/047) is not loaded yet")
+    expect(B.buildSkipped).toBe(nil)
     B.window = savedWindow
+  end)
+end)
+
+describe("L6: the build state is session state, on ataxiaTemp", function()
+  it("a handler id and a skip reason from an old save are dropped and never killed", function()
+    local kills = {}
+    local savedKill = killAnonymousEventHandler
+    local savedT = ataxiaTemp
+    killAnonymousEventHandler = function(id) kills[#kills + 1] = id end
+    ataxiaTemp = {}
+    B._buildHandler, B.buildSkipped = 99, "old"
+    local ok2, e2 = pcall(dofile, MNEM .. "012_Bonuses_Window.lua")
+    local id = ataxiaTemp.bonusesBuildHandler
+    local r = { B._buildHandler, B.buildSkipped }
+    killAnonymousEventHandler = savedKill
+    ataxiaTemp = savedT
+    if not ok2 then error(e2, 0) end
+    expect(#kills).toBe(0)
+    expect(r[1]).toBe(nil)
+    expect(r[2]).toBe(nil)
+    expect(id).toBe(1)
+  end)
+
+  it("loading again kills the id on ataxiaTemp", function()
+    local kills = {}
+    local savedKill = killAnonymousEventHandler
+    killAnonymousEventHandler = function(id) kills[#kills + 1] = id end
+    ataxiaTemp.bonusesBuildHandler = 41
+    local ok2, e2 = pcall(dofile, MNEM .. "012_Bonuses_Window.lua")
+    killAnonymousEventHandler = savedKill
+    if not ok2 then error(e2, 0) end
+    expect(#kills).toBe(1)
+    expect(kills[1]).toBe(41)
   end)
 end)
 

@@ -20,8 +20,10 @@ packageName: ''
 --  Each bar is an Adjustable.Container with a
 --  Geyser.Gauge inside. Positions auto-save.
 --
---  The bars are built on FIRST USE, not at login (a login build would change every player's screen):
---  the first `levibars on`, `levibars off`, `levibars <name>` or `levibars reset` builds them.
+--  The bars are built when they are wanted, never for a player who did not ask (a build for everybody would
+--  change every screen): after the settings load, when the saved `levibars on` is true (handler on
+--  "ataxia system loaded" at the end of this file); otherwise on the first `levibars on`, `levibars off`,
+--  `levibars <name>` or `levibars reset`. A saved `off` builds nothing at the load.
 --
 --  Alias: levibars          — show status
 --         levibars on/off   — master toggle
@@ -169,7 +171,7 @@ local function buildBar(name, fresh)
 
   local opts = {
     name = "ataxia.bars." .. name .. ".window",
-    x = 0, y = 0,
+    x = 0, y = (def.order - 1) * 37,
     width = 250, height = 35,
     adjLabelstyle = chrome.adjLabelstyle,
     buttonstyle = chrome.buttonstyle,
@@ -178,6 +180,7 @@ local function buildBar(name, fresh)
     buttonsize = 10,
   }
   if fresh then opts.autoLoad = false end
+  -- `main` is nil in Mudlet (nil parent = the main window); never guard on it
   bar.window = Adjustable.Container:new(opts, main)
 
   bar.container = Geyser.Container:new({
@@ -210,8 +213,8 @@ end
 -- Build all bars. Returns the number built, or nil and the reason.
 -------------------------------------------------
 function ataxia.bars.buildAll()
-  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and Geyser.Container and main) then
-    return nil, "Geyser or the main window is not ready"
+  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and Geyser.Container) then
+    return nil, "Geyser is not ready"
   end
   ataxia.bars.loadConfig()
   for _, name in ipairs(barOrder) do
@@ -324,8 +327,8 @@ end
 -- Reset all positions
 -------------------------------------------------
 function ataxia.bars.resetPositions()
-  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and main) then
-    ataxiaEcho("Vital bars: <indian_red>FAILED<reset> -- Geyser or the main window is not ready")
+  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and Geyser.Container) then
+    ataxiaEcho("Vital bars: <indian_red>FAILED<reset> -- Geyser is not ready")
     return
   end
   ensureConfig()
@@ -450,3 +453,25 @@ function ataxia.bars.dispatch(args)
     ataxiaEcho("Unknown: " .. args .. ". Use: on, off, reset, health, mana, willpower, endurance, cape")
   end
 end
+
+-------------------------------------------------
+-- After the settings load: build the bars when the saved `levibars on` is true
+-------------------------------------------------
+-- The handler id lives on ataxiaTemp (a session value, never saved) and is killed before it is registered
+-- again, so a reimport leaves one handler.
+function ataxia.bars.onSettingsLoaded()
+  ataxia.bars.loadConfig()
+  if ataxia.bars.config.masterEnabled ~= true then return "off" end
+  local how, reason = ataxia.bars.ensure()
+  if not how then return nil, reason end
+  ataxia.bars.update()
+  return how
+end
+
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.barsLoadHandler and killAnonymousEventHandler then
+  killAnonymousEventHandler(ataxiaTemp.barsLoadHandler)
+end
+ataxiaTemp.barsLoadHandler = registerAnonymousEventHandler("ataxia system loaded", function()
+  if ataxia and ataxia.bars and ataxia.bars.onSettingsLoaded then ataxia.bars.onSettingsLoaded() end
+end)

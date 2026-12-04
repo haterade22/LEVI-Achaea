@@ -43,7 +43,7 @@ function Geyser.Gauge:new(args, parent)
   gauges[args.name] = g
   return g
 end
-main = {}
+main = nil   -- Mudlet has no global `main`; the parent is nil (the main window)
 setFontSize = function() end
 getMudletHomeDir = function() return "E:/Temp/levibars-test-no-such-folder" end
 local savedSave, savedLoad = table.save, table.load
@@ -55,6 +55,13 @@ ataxiaEcho = function(t) said[#said + 1] = t end
 
 ataxia = { vitals = { hp = 900, hpp = 90, mp = 500, mpp = 50, wp = 100, wpp = 20, ep = 100, epp = 100 } }
 _ataxia_backup = nil
+local mock = require("mock_mudlet")
+local LOADED = "ataxia system loaded"
+local savedHandlers = mock.named_handlers[LOADED]
+mock.named_handlers[LOADED] = {}              -- only our own handler runs when a test raises the event
+local savedTemp = ataxiaTemp
+local savedKill = killAnonymousEventHandler
+ataxiaTemp = {}
 dofile(LS .. "build_windows/016_buildVitalBars.lua")
 
 local function alias(text)
@@ -144,7 +151,7 @@ describe("levibars builds the bars on first use, and only once", function()
     Adjustable = saved
     if not ok2 then error(e2, 0) end
     expect(#made).toBe(0)
-    expect(said[1]).toBe("Vital bars: <indian_red>FAILED<reset> -- they could not be built (Geyser or the main window is not ready)")
+    expect(said[1]).toBe("Vital bars: <indian_red>FAILED<reset> -- they could not be built (Geyser is not ready)")
   end)
 
   it("levibars reset builds fresh windows with autoLoad off", function()
@@ -234,7 +241,153 @@ describe("the look of a bar: the chrome and the HUD ramp", function()
   end)
 end)
 
+
+describe("L9: zstyle says that the chat and the bars follow the LEVI style manual", function()
+  it("one leviEcho line with the setup tag, pure ASCII", function()
+    local savedEcho, savedZgui, savedCecho, savedMatches = leviEcho, zgui, cecho, matches
+    local lines = {}
+    leviEcho = function(tag, text) lines[#lines + 1] = { tag, text } end
+    zgui = { styles = {} }
+    cecho = function() end
+    matches = { "zstyle" }
+    local ok2, e2 = pcall(dofile, "src_new/aliases/levi_ataxia/for_levi/levi_062424/zgui_redux/004_(ZSTYLE)_Style_Windows.lua")
+    leviEcho, zgui, cecho, matches = savedEcho, savedZgui, savedCecho, savedMatches
+    if not ok2 then error(e2, 0) end
+    expect(#lines).toBe(1)
+    expect(lines[1][1]).toBe("setup")
+    expect(lines[1][2]).toBe("zstyle changes the old zgui windows only; the chat and the vital bars follow the LEVI style manual.")
+  end)
+end)
+
+describe("review fixes of v4.7.617: no global main, the real vitals caller, the saved choice, the first positions", function()
+  it("H1: the global main does not exist (as in Mudlet) and levibars on builds 5 windows", function()
+    fresh()
+    expect(main).toBe(nil)
+    alias("on")
+    expect(#made).toBe(5)
+    expect(said[1]).toBe("Vital Bars: <green>ON<reset> -- showing health, mana, cape (built just now)")
+  end)
+
+  it("H1: levibars reset works with no global main", function()
+    fresh()
+    alias("reset")
+    expect(#made).toBe(5)
+    expect(said[1]).toBe("Vital bar positions reset to defaults")
+  end)
+
+  it("M2: the five bars start under each other: y is 0, 37, 74, 111, 148", function()
+    fresh()
+    alias("on")
+    expect(made[1].args.y).toBe(0)
+    expect(made[2].args.y).toBe(37)
+    expect(made[3].args.y).toBe(74)
+    expect(made[4].args.y).toBe(111)
+    expect(made[5].args.y).toBe(148)
+  end)
+
+  it("M2: a reset puts them under each other too", function()
+    fresh()
+    alias("reset")
+    expect(made[5].args.y).toBe(148)
+  end)
+
+  it("H2: the real ataxiagui_updateVitals fills the health gauge for a default player (usegui false, no zgui panel)", function()
+    fresh()
+    alias("on")
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/gui_stuff/004_Vitals_Related.lua")
+    ataxia.usegui = false
+    ataxiagui.balIdentifier = nil
+    ataxia.vitals = { hp = 777, hpp = 77, mp = 400, mpp = 40, wp = 100, wpp = 20, ep = 100, epp = 100 }
+    ataxiagui_updateVitals()
+    local h = gauges["ataxia.bars.health.gauge"]
+    expect(h.text).toBe("<center><b>HP 777</b>")
+    expect(h.values[#h.values][1]).toBe(77)
+    expect(gauges["ataxia.bars.mana.gauge"].text).toBe("<center><b>MP 400</b>")
+    ataxia.usegui = nil
+    ataxia.vitals = { hp = 900, hpp = 90, mp = 500, mpp = 50, wp = 100, wpp = 20, ep = 100, epp = 100 }
+  end)
+
+  it("H2: with the bars off or not built the real caller changes nothing and does not throw", function()
+    fresh()
+    ataxia.usegui = false
+    ataxiagui.balIdentifier = nil
+    local ok2 = pcall(ataxiagui_updateVitals)
+    expect(ok2).toBeTrue()
+    expect(#made).toBe(0)
+  end)
+
+  it("fix review M1: an error in the bars never stops the real caller (the flee path calls it), and is said once", function()
+    fresh()
+    alias("on")
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/gui_stuff/004_Vitals_Related.lua")
+    ataxia.usegui = false
+    ataxiagui.balIdentifier = nil
+    local realUpdate = ataxia.bars.update
+    ataxia.bars.update = function() error("gauge gone", 0) end
+    ataxiaTemp.barsUpdateError = nil
+    reset()
+    local ok1 = pcall(ataxiagui_updateVitals)
+    local ok2 = pcall(ataxiagui_updateVitals)
+    ataxia.bars.update = realUpdate
+    local kept = ataxiaTemp.barsUpdateError
+    ataxiaTemp.barsUpdateError = nil
+    ataxia.usegui = nil
+    expect(ok1).toBeTrue()
+    expect(ok2).toBeTrue()
+    expect(#said).toBe(1)
+    expect(said[1]).toBe("Vital bars: <indian_red>FAILED<reset> -- gauge gone (said once; levibars reset rebuilds them)")
+    expect(kept).toBe("gauge gone")
+  end)
+
+  it("M1: a saved levibars on builds the bars after the settings load, and fills them", function()
+    fresh()
+    local se, sl = io.exists, table.load
+    io.exists = function() return true end
+    table.load = function(path, t) t.masterEnabled = true; t.enabled = {} end
+    local ok2, e2 = pcall(raiseEvent, LOADED)
+    io.exists, table.load = se, sl
+    if not ok2 then error(e2, 0) end
+    expect(ataxia.bars.isBuilt()).toBeTrue()
+    expect(#made).toBe(5)
+    expect(gauges["ataxia.bars.health.gauge"].text).toBe("<center><b>HP 900</b>")
+  end)
+
+  it("M1: a saved levibars off builds nothing at the load", function()
+    fresh()
+    local se, sl = io.exists, table.load
+    io.exists = function() return true end
+    table.load = function(path, t) t.masterEnabled = false; t.enabled = {} end
+    local ok2, e2 = pcall(raiseEvent, LOADED)
+    io.exists, table.load = se, sl
+    if not ok2 then error(e2, 0) end
+    expect(ataxia.bars.isBuilt()).toBeFalse()
+    expect(#made).toBe(0)
+  end)
+
+  it("M1: no saved file builds nothing at the load (the default is off)", function()
+    fresh()
+    local ok2, e2 = pcall(raiseEvent, LOADED)
+    if not ok2 then error(e2, 0) end
+    expect(#made).toBe(0)
+  end)
+
+  it("M1: loading the script again kills the old handler id (on ataxiaTemp) and leaves one", function()
+    local kills = {}
+    killAnonymousEventHandler = function(id) kills[#kills + 1] = id end
+    local firstId = ataxiaTemp.barsLoadHandler
+    expect(firstId).toBe(1)
+    dofile(LS .. "build_windows/016_buildVitalBars.lua")
+    killAnonymousEventHandler = savedKill
+    expect(#kills).toBe(1)
+    expect(kills[1]).toBe(1)
+    expect(ataxiaTemp.barsLoadHandler).toBe(2)
+  end)
+end)
+
 table.save, table.load = savedSave, savedLoad
+mock.named_handlers[LOADED] = savedHandlers
+ataxiaTemp = savedTemp
+killAnonymousEventHandler = savedKill
 table.contains = savedContains
 io.exists = savedExists
 end)
