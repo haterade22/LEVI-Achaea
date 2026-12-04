@@ -1048,9 +1048,18 @@ end
 S.HIT_RUN_MEMORY = S.HIT_RUN_MEMORY or 30      -- seconds an attack that big keeps the cycle going (the lethal window)
 S.HIT_RUN_SIP_CLOCK = S.HIT_RUN_SIP_CLOCK or 4.4 -- one sip clock with no sip seen: ALL LOGS median (kb/mechanics/foundations.md)
 S.HIT_RUN_WAIT_MAX = S.HIT_RUN_WAIT_MAX or 12   -- seconds next door for one heal and a safe way back; then the ordinary re-entry
+-- BRAVADO HAS NO HIT RECORD (the death of 2026-12-04, wade 45, Celepharn). Reckless, the game prints
+-- no `Health lost:` line and the prompt reads 100% (kb/afflictions/README.md), so the bar above is
+-- never met, and the dying-fast and escape-line checks are blind too. Three lives were spent fighting
+-- one boss in place, each dead 14-21 s after it went in. Under Bravado, BRAVADO_CLOCK seconds of
+-- fighting in this room (the explorer's stamp, M.explore.fightingAt) stand for the bar. While the
+-- swarm holds the room next door its tick is the swarm's and the stamp stays, so every later visit is
+-- one cycle, as a hard hitter's; the cycle ends as any other (room clear, MAX_PULLS with no progress).
+S.BRAVADO_CLOCK = S.BRAVADO_CLOCK or 10
 
--- Does the rule apply to this room? Side-effect-free. True, the biggest attack here and the bar; or
--- false and why (context, not a refusal: off, below the wade, nobody here, no hit that big).
+-- Does the rule apply to this room? Side-effect-free. True, the biggest attack here, the bar and,
+-- under Bravado with no hit that big, the reason; or false and why (context, not a refusal: off,
+-- below the wade, nobody here, no hit that big).
 function S._hitRunApplies()
   local s = S._cfg()
   if s.hitRun == false then return false, "hit and run is off (mnem swarm hitrun on)" end
@@ -1058,9 +1067,17 @@ function S._hitRunApplies()
   local from = tonumber(s.hitRunFrom) or 30
   if ripple < from then return false, "wade " .. ripple .. " is below " .. from end
   if not (M._roomHasDenizens and M._roomHasDenizens()) then return false, "no denizen here" end
-  if not ataxiaBasher_biggestHitHere then return false, "no hit record loaded" end
-  local big = tonumber((ataxiaBasher_biggestHitHere(tonumber(S.HIT_RUN_MEMORY) or 30)))
+  local big = ataxiaBasher_biggestHitHere and tonumber((ataxiaBasher_biggestHitHere(tonumber(S.HIT_RUN_MEMORY) or 30)))
   local bar = tonumber(s.hitRunHit) or 4000
+  if mnemBravado and not (big and big >= bar) then
+    local E, cur = M.explore, M.map and M.map.current
+    local since = E and cur ~= nil and E.fightingRoom == cur and tonumber(E.fightingAt)
+    local clockS = tonumber(S.BRAVADO_CLOCK) or 10
+    if since and now() - since >= clockS then
+      return true, big, bar, "Bravado: health unknown, " .. math.floor(now() - since) .. "s in the room"
+    end
+  end
+  if not ataxiaBasher_biggestHitHere then return false, "no hit record loaded" end
   if not big then return false, "no hit taken here in " .. (tonumber(S.HIT_RUN_MEMORY) or 30) .. " s" end
   if big < bar then return false, "the biggest attack here took " .. big .. " (the bar is " .. bar .. ")" end
   return true, big, bar
@@ -1741,8 +1758,9 @@ function S._hitRunWhy()
     if not here then return false, "no denizen here" end
     return true, forced
   end
-  local ok, big, bar = S._hitRunApplies()
-  if ok then return true, "one attack here took " .. tostring(big) .. " (bar " .. tostring(bar) .. ")", big, bar end
+  local ok, big, bar, bwhy = S._hitRunApplies()
+  -- Under Bravado with no hit that big, S._hitRunApplies gives its own reason (the 10 s clock in this room).
+  if ok then return true, bwhy or ("one attack here took " .. tostring(big) .. " (bar " .. tostring(bar) .. ")"), big, bar end
   if S._cfg().hitRun == false or not here then return false, big end
   local rate, rwhy = S._roomRateHard()
   if rate then return true, rwhy end
@@ -1758,6 +1776,9 @@ function S._hitRunStill(room)
   local bar = tonumber(S._cfg().hitRunHit) or 4000
   local big = ataxiaBasher_biggestHitHere and tonumber((ataxiaBasher_biggestHitHere(mem, true)))
   if big and big >= bar then return true, "an attack of " .. big end
+  -- Bravado hides every hit (no `Health lost:` line), so "no longer hard" cannot be read: the room that the explorer fought
+  -- in stays a cycle (the death of 2026-12-04, wade 45). MAX_PULLS with no progress still ends it.
+  if mnemBravado and M.explore and M.explore.fightingRoom == room then return true, "Bravado: health unknown" end
   return false, "no attack of " .. bar .. " or more in " .. mem .. " s: the hits are no longer hard"
 end
 

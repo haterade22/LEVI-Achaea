@@ -2845,8 +2845,9 @@ function ataxiaBasher_bloodshieldWanted()
   end
   local S = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.swarm
   if S and S._hitRunApplies and ataxiaBasher.inMnemosyne then
-    local ok, applies, big, bar = pcall(S._hitRunApplies)
+    local ok, applies, big, bar, bwhy = pcall(S._hitRunApplies)
     if ok and applies == true then
+      if bwhy then return tostring(bwhy) end
       return "a big blow: one attack here took " .. tostring(big) .. " (the hit-and-run bar " .. tostring(bar) .. ")"
     end
   end

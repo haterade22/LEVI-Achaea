@@ -1069,6 +1069,57 @@ describe("the bloodshield costs equilibrium: it goes alone (v4.7.550)", function
   end)
 end)
 
+-- ---------------------------------------------------------------------------------------------
+-- BRAVADO HAS NO HIT RECORD (the death of 2026-12-04, wade 45). "Perpetually reckless": the game
+-- printed no `Health lost:` line and every prompt read 100%, so the bar of 4000 was never met. One
+-- boss (Celepharn) was fought in place from 09:45:22.7 ("clearing this room (1 denizen(s))" at 23.2)
+-- to the death at 09:45:43.4. Now 10 s of fighting in the room stand for the bar.
+describe("hit and run: Bravado, blind, a lone boss", function()
+  local function bravadoRoom(stampRoom)
+    world({ ripple = 45 })
+    ataxia.denizensHere = { ["9001"] = "Celepharn, High Priest of Life" }
+    mnemBravado = true
+    M.explore.fightingRoom, M.explore.fightingAt = stampRoom or 200, clock
+  end
+  local function done()
+    mnemBravado = false
+    M.explore.fightingRoom, M.explore.fightingAt = nil, nil
+  end
+
+  it("no hit recorded, a false 100%: 9 s nothing, at 10 s the cycle starts and says why", function()
+    bravadoRoom()
+    clock = clock + 9
+    S.onVitals()
+    expect(S.state).toBe("idle")
+    clock = clock + 1
+    local applies, _, _, why = S._hitRunApplies()
+    expect(applies).toBe(true)
+    expect(has(why, "Bravado: health unknown, 10s in the room")).toBe(true)
+    S.onVitals()
+    expect(S.state).toBe("pulling")
+    expect(ataxiaTemp.swarmPullDir).toBe("s")          -- the next round carries the hit, then the step out
+    expect(row("swarm", "hit and run", "Bravado: health unknown") ~= nil).toBe(true)
+    done()
+  end)
+
+  it("without Bravado the same 10 s change nothing (the bar still decides)", function()
+    bravadoRoom()
+    mnemBravado = false
+    clock = clock + 10
+    S.onVitals()
+    expect(S.state).toBe("idle")
+    expect((S._hitRunApplies())).toBe(false)
+    done()
+  end)
+
+  it("the stamp is another room's: no clock here", function()
+    bravadoRoom(100)
+    clock = clock + 10
+    expect((S._hitRunApplies())).toBe(false)
+    done()
+  end)
+end)
+
 end)
 
 if K and K.active and K.active() then pcall(K.stop, "test end") end

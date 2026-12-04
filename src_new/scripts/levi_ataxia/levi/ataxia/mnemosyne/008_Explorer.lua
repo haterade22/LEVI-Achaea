@@ -2462,6 +2462,7 @@ function M._exploreTick()
     M._fightResetsWaits() -- a fight restarts the fracture, hidden-health and Hot Springs waits
     if M.explore.fightingRoom ~= MAP.current then
       M.explore.fightingRoom = MAP.current
+      M.explore.fightingAt = (getEpoch and getEpoch()) or os.time() -- the Bravado clock (swarm/009 S._hitRunApplies)
       M._exploreEcho("clearing this room (" .. denizenCount() .. " denizen(s)) -- basher on it.")
     end
     M._learnBrazierKey()
