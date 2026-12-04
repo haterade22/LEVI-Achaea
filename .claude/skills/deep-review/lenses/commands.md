@@ -28,5 +28,5 @@ balance it takes, what it deletes. Then judge each one.
     `ataxia_partyCallAllowed`; nothing attacks, flees or spends an item that a switch has turned off. (v4.7.485: two `srd` aliases fired.)
 11. **We say why we do nothing.** Each guard that drops or delays an action gives its reason once, not at each prompt.
 
-OUTPUT: the list of commands; then each finding as `path:line`, the quoted line, the source for the game's side (`kb/` path) or UNVERIFIED
-with the capture that would settle it, the sequence in seconds that goes wrong, severity, the smallest correction, and the test.
+OUTPUT: the list of commands; then the findings (`reviewer.md`), each with the `kb/` source for the game's side and the sequence in seconds
+that goes wrong.

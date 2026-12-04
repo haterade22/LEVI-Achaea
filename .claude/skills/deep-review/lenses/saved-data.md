@@ -23,5 +23,5 @@
    function of a `table.sort` is strict for equal rows too. (v4.7.580: one bad order function, and nine ripples without data.)
 10. **What leaves the computer:** a request to the tracker, a party line, a file that others read. Who switched it on?
 
-OUTPUT: each value as writer, file, reader, with CONNECTED or GAP; then each finding as `path:line`, the quoted line, the player or the old
-profile that meets it, severity, the smallest correction, and the test with that old profile.
+OUTPUT: each value as writer, file, reader, with CONNECTED or GAP; then the findings (`reviewer.md`), each with the player or the old
+profile that meets it; the test uses that profile.
