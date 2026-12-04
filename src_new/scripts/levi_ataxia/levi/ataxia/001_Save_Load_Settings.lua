@@ -61,7 +61,8 @@ end
 -- and the text-mode dofile of table.load stops there on Windows: the file was "damaged" at every save,
 -- the `.bak` was never brought up to date, and the next load took the old `.bak`. table.save writes
 -- every string with %q and every other token in ASCII, so a 0x1A byte can only stand inside a string
--- literal, where `\026` is the same byte (three digits: a digit after it cannot join the escape).
+-- literal, where `\026` is the same byte (three digits: a digit after it cannot join the escape). A file
+-- with a long bracket anywhere is not rewritten (an older Mudlet; see below).
 local function saveTable(path, t)
 	table.save(path, t)
 	local f = io.open(path, "rb")
@@ -69,6 +70,9 @@ local function saveTable(path, t)
 	local data = f:read("*a")
 	f:close()
 	if not data or not data:find("\26", 1, true) then return end
+	-- Mudlet 5.1.1 writes every string with %q. An older table.save wrote long brackets ([[...]]), where
+	-- `\026` is four characters: such a file is left as it was (it was damaged before this fix too).
+	if data:find("[[", 1, true) or data:find("[=", 1, true) then return end
 	local w = io.open(path, "wb")
 	if not w then return end
 	w:write((data:gsub("\26", "\\026")))

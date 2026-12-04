@@ -303,6 +303,21 @@ describe("the loader's own reader decides (2026-12-03)", function()
     expect(read("ataxia.damaged")).toBeNil()
   end)
 
+  -- An older Mudlet wrote long brackets: there `\026` would be four characters, so such a file stays as written.
+  it("a file with a long bracket is not rewritten", function()
+    clean(); dofile(SCRIPT); goodProfile()
+    local save = table.save
+    table.save = function(p, t)
+      local f = assert(realOpen(flat(p), "wb"))
+      f:write("return {{note=[[a\26b]]}}")
+      f:close()
+      return true
+    end
+    ataxia_saveSettings(false)
+    table.save = save
+    expect(read("ataxia")).toBe("return {{note=[[a\26b]]}}")
+  end)
+
   it("an EMPTY file after the save: the profile backup keeps what it had", function()
     clean(); dofile(SCRIPT); goodProfile()
     expect(_ataxia_backup.ataxia.settings.class).toBe("Magi")

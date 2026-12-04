@@ -125,7 +125,9 @@ pass). The save no longer writes such a file (2026-12-04): `saveTable` runs `tab
 each raw 0x1A as `\026`. `table.save` writes every string with `%q` and every other token in ASCII, so the
 byte can only stand inside a string literal, where `\026` is the same byte. Before, a saved 0x1A made the
 file "damaged" at every save, so the `.bak` was never brought up to date. Only the six files of
-`ataxia_saveSettings` go through it; `ldm.save` and `itemCatalog.save` do not. The `"rb"` bytes are kept only for the copies (`.bak`, `.damaged`). The profile backup asks the same
+`ataxia_saveSettings` go through it; `ldm.save` and `itemCatalog.save` do not. A file with a long bracket
+(`[[` or `[=`) anywhere is not rewritten: an older Mudlet's `table.save` may write strings in long brackets,
+where `\026` is four characters. Mudlet 5.1.1 (`mudlet-lua/lua/Other.lua`) writes `%q`. The `"rb"` bytes are kept only for the copies (`.bak`, `.damaged`). The profile backup asks the same
 check after each save (`readBack`): an EMPTY file loads with no error and set its key to `{}` before. The loader (`findFile`) takes the `.bak` when the primary fails that check and echoes
 the file and the reason; the save (`rotateBackup`) copies a file to `.bak` only when it passes, and keeps a
 file that fails as `<name>.damaged` (one copy, overwritten by the next one). `slcconfig` has a `.bak` since

@@ -1200,6 +1200,7 @@ function ataxiaBasher_lastStandLive()
 end
 
 ataxiaBasher_ESCAPE_ERROR_HOLD = 30  -- seconds an erroring escape check holds, then the sender goes
+ataxiaBasher_ESCAPE_ERROR_GAP = 5    -- seconds between two errors that still count as one run of errors
 ataxiaBasher_SHIELD_QUEUED_HOLD = 4  -- seconds a standing queued shield holds (it waits for equilibrium)
 function ataxiaBasher_queueOwnedWhy()
   ataxiaTemp = ataxiaTemp or {}
@@ -1213,7 +1214,12 @@ function ataxiaBasher_queueOwnedWhy()
       -- (2026-12-04): an escape in flight lasts seconds, but a code fault errors on every call, and
       -- the hold had no end. After ataxiaBasher_ESCAPE_ERROR_HOLD s of errors in a row, one echo,
       -- and the senders go again until the check answers.
-      T.escapeErrSince = T.escapeErrSince or nowT
+      -- In a row: the senders call rarely, so an old first error with a long gap after it is a new run
+      -- (one error at t=0 and the next at t=100, in a real escape, failed open at once).
+      if not T.escapeErrLast or nowT - T.escapeErrLast > ataxiaBasher_ESCAPE_ERROR_GAP then
+        T.escapeErrSince, T.escapeErrSaid = nowT, nil
+      end
+      T.escapeErrLast = nowT
       if nowT - T.escapeErrSince < ataxiaBasher_ESCAPE_ERROR_HOLD then
         return "the escape check failed: " .. tostring(owns)
       end
@@ -1224,7 +1230,7 @@ function ataxiaBasher_queueOwnedWhy()
       end
       owns = nil
     else
-      T.escapeErrSince, T.escapeErrSaid = nil, nil
+      T.escapeErrSince, T.escapeErrSaid, T.escapeErrLast = nil, nil, nil
     end
     -- A "stand" answer from a stand that is not live is the stale field, not a queued shield.
     if owns and not (kind == "stand" and not standLive) then

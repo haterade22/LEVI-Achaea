@@ -96,6 +96,7 @@ local function rawFind(piece)
   return false
 end
 local function nSaid() endPass(); return #said end
+local function nSaidInPass() return #said end -- before the pass ends: what an echo in the pass would show
 local function saidHas(piece)
   endPass()
   for _, m in ipairs(said) do if m:find(piece, 1, true) then return true end end
@@ -120,8 +121,24 @@ describe("v4.7.524 -- a prone shield holds the attack rounds", function()
     ataxiaBasher_attack()
     expect(swung).toBe(0)
     expect(rawFind("addclearfull")).toBe(false)
+    expect(nSaidInPass()).toBe(0) -- 2026-12-04: no echo inside the pass (trigger 348 deletes its line)
     expect(saidHas("SHIELD HOLD")).toBe(true)
     expect(saidHas("the basher's attack round held")).toBe(true)
+  end)
+
+  -- 2026-12-04: a standing shield's stamp (basher/001) goes when a sent line wipes the whole queue.
+  it("the wrapper drops the standing-shield stamp on a line that wipes the queue, not on others", function()
+    fresh()
+    ataxiaTemp.shieldQueuedAt = clock
+    send("queue addclear freestand touch shield")
+    expect(ataxiaTemp.shieldQueuedAt).toBe(clock)
+    send("queue add eqbal diagnose")
+    expect(ataxiaTemp.shieldQueuedAt).toBe(clock)
+    send("queue addclearfull freestand bite 101")
+    expect(ataxiaTemp.shieldQueuedAt).toBeNil()
+    ataxiaTemp.shieldQueuedAt = clock
+    send("cq all")
+    expect(ataxiaTemp.shieldQueuedAt).toBeNil()
   end)
 
   it("a PvP round sent straight (addclearfull, addclear freestand, addclear eqbal) is dropped by the wrapper", function()

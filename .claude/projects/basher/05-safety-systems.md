@@ -246,7 +246,9 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
 **What `ataxiaBasher_queueOwnedWhy` holds on** (001:1169, second pass of the review, 2026-12-03):
 - **The escape predicate**, and an ERROR in it holds too ("the escape check failed: ..."): it failed open in silence before.
   The error hold is BOUNDED (2026-12-04): after `ataxiaBasher_ESCAPE_ERROR_HOLD` (30 s) of errors in a row, one echo, and
-  the senders go again; an answer from the check starts the count again. An escape in flight lasts seconds; a code fault
+  the senders go again; an answer from the check starts the count again, and so does a gap of more than
+  `ataxiaBasher_ESCAPE_ERROR_GAP` (5 s) between two errors (the senders call rarely: one old error must not let a later
+  one fail open at once). An escape in flight lasts seconds; a code fault
   errors on every call, and the hold had no end.
 - **The prone-shield hold** (`ataxia_proneShieldHolding`, `ataxia/003`): prone, the SLC auto-shield or the spike guard queued
   freestand `stand` + `touch shield` with no last stand. A `cq all` deleted both, and the rounds then waited up to the hold's
@@ -263,7 +265,9 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
 - **A standing queued shield** (2026-12-04): `ataxiaBasher_queueShield` stamps `ataxiaTemp.shieldQueuedAt`, and while the
   shield is not up the senders hold for `ataxiaBasher_SHIELD_QUEUED_HOLD` (4 s): "a shield is queued". The SLC auto-shield
   and the kill alarm queue a shield while we stand, with no stand and no prone hold, and the lost auto-follow's
-  `queue addclear freestand walkto` (or any `cq all`) deleted it.
+  `queue addclear freestand walkto` (or any `cq all`) deleted it. The send wrapper (`misc_scripts/031_Traits.lua`) drops
+  the stamp when a line that wipes the whole queue goes out (`queue addclearfull`, `cq all`, `clearqueue all`, not a
+  `touch shield`): the shield is gone then, and the hold would protect nothing.
 - Then the queue holds of the round: the pull chain, the phial tree, a dissect, the kite's step, a compose.
 
 The prone hold's echoes (start, end, held) go out on a `tempTimer(0)` (2026-12-04): trigger 348 deletes its own line,

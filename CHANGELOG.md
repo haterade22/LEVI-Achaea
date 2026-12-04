@@ -27,8 +27,15 @@ each comes from reading the code, and each fix has a test that fails without it.
 - **`apostate/001_Deadeyes2`** is deleted. It was switched off since v4.7.416 (a broken copy of 002); an old
   script is deleted, not switched off.
 
+**The review of this release** (tier 1, one Opus reviewer) found no CRITICAL or HIGH defect, and four LOW ones,
+all fixed here: the 30 s of escape-check errors now must be in a row (a gap of more than 5 s starts again);
+the send wrapper drops the shield stamp when a line wipes the whole queue; a settings file with a long
+bracket is not rewritten (an older Mudlet may write strings that way, where `\026` is four characters); and
+a test now fails when the prone hold's echo goes out inside the pass.
+
 Docs: `.claude/projects/basher/05-safety-systems.md`, `.claude/projects/persistence/README.md`. Tests:
-`test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`, `test_apostate_deadeyes.lua`.
+`test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`, `test_prone_shield_hold.lua`,
+`test_apostate_deadeyes.lua`.
 
 ## 2026-12-04 - v4.7.602: Mnemosyne seasons: the fixes from the review of v4.7.599
 

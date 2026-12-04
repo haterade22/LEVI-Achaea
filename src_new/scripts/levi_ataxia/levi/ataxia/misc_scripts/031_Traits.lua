@@ -283,6 +283,16 @@ if type(send) == "function" then
       whyHook("onDropped", "round delivery", "a slowed round went out inside its gap", cmd)
       return true
     end
+    -- A line that wipes the whole queue also wipes a queued standing shield (2026-12-04): the stamp that
+    -- holds the DIAGNOSE senders for it (basher/001 ataxiaBasher_queueOwnedWhy) goes with it.
+    local T = ataxiaTemp
+    if T and T.shieldQueuedAt and type(out) == "string" then
+      local low = out:lower()
+      if (low:find("^%s*queue%s+addclearfull%s") or low:find("^%s*cq%s+all") or low:find("^%s*clearqueue%s+all"))
+        and not low:find("touch shield", 1, true) then
+        T.shieldQueuedAt = nil
+      end
+    end
     whyHook("onSent", out)
     return ataxia_rawSend(out, ...)
   end

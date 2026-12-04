@@ -283,9 +283,13 @@ local ok, err = pcall(function()
       ataxiaEcho = function(m) echoes[#echoes + 1] = m end
       ataxia_escapeOwnsEq = function() error("boom") end
       expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
-      clock = clock + 29
+      for _ = 1, 5 do                                    -- asked every 5 s: one run of errors
+        clock = clock + 5
+        expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      end
+      clock = clock + 4                                  -- 29 s after the first error: still held
       expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
-      clock = clock + 2
+      clock = clock + 2                                  -- 31 s
       expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
       expect(fire("005_FIRE_SCALD.lua")).toBe("cq all | diagnose")
       expect(#echoes).toBe(1)
@@ -295,6 +299,16 @@ local ok, err = pcall(function()
       ataxia_escapeOwnsEq = function() error("boom") end
       expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
       ataxiaEcho = function() end
+    end)
+
+    it("errors in a row only: one old error and a new one 100 s later hold again", function()
+      fresh("", 100)
+      ataxia_escapeOwnsEq = function() error("boom") end
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      clock = clock + 100                                -- nothing asked in between
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      clock = clock + 4                                  -- 4 s later: the same run, still held
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
     end)
   end)
 
