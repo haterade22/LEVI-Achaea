@@ -94,20 +94,35 @@ again and again, in a burning room whose exits were northeast and south only. No
   so they keep their old reach: the room's own pick only. The deep review of v4.7.605 found that a timeout
   mark on a walked edge, read by the routes, cut a part of the grid off for the rest of the ripple. The map
   window (006) calls `MAP.path` without `blocked`.
+- **The room's own exit list decides its doors (v4.7.606).** `MAP.pathKnown` infers a reverse link from a
+  neighbour's exit only by a direction that the room's own list has (`mayLeave`, 005): the neighbour's
+  report says where a door leads, and never makes a door. A room whose list we never read (a stub, or a
+  room crossed blind, with an empty list and no "There are no obvious exits.") keeps the old inference.
+  This is the root of the ripple 44 loop: the room's exits line read northeast and south, and its northern
+  neighbour's south gave it a north on every call.
 - `M._exploreMove` refuses a new pick of a direction that is condemned from the current room. It sends
   nothing, echoes "not moving <dir>: the server said there is no exit <dir> here; rerouting." and re-ticks.
   A retry of the move in flight is not a new pick.
 - **The backstop (the maintainer: "It should've realized that after sending the message 3 to 5 times"):**
   `ataxiaTemp.mnemWalls.streak` counts each `Room.WrongDir` and each refused pick in the SAME direction with
-  no arrival after a move between them. At `WALL_STREAK_STOP` (3) the sweep stops with its reason ("move by
-  hand, then mnem explore"). An arrival after a move, each ripple reset, each resume and `mnem explore` clear
-  the count. A look with no move in flight does not: under dead reckoning a look can give the room a new
-  number, where the refused direction is not condemned, and the count still stops the loop. The once-per-ripple
-  failed-exit rescue clears `noExit` but keeps the count.
+  no arrival after a move between them. An arrival after a move, each ripple reset, each resume and `mnem
+  explore` clear the count. A look with no move in flight does not: under dead reckoning a look can give the
+  room a new number, where the refused direction is not condemned. The once-per-ripple failed-exit rescue
+  clears `noExit` but keeps the count.
+- **No manual move (v4.7.606; the maintainer, 2026-12-04: "All you have to do is LOOK or QL, identify the room
+  exits, identify the room you already mapped and move to the room you haven't. There should be no manual
+  movement really required").** v4.7.605 stopped the sweep at the third refusal ("move by hand"). Now
+  `wallBreak` (008) runs at `WALL_STREAK_STOP` (3): it sends `ql`, so the exits line re-reads the room's real
+  doors, and re-ticks after `WALL_LOOK_SETTLE` (1 s). A third refusal within `WALL_REREAD_FOR` (60 s) of that
+  look leaves through a real door of the room (`realExitOut`: a door into a room not entered first, else a
+  door into a mapped one; the refused and the condemned doors never; lava never; the hazards of
+  `M._stepRefusal` in the first pass only). The arrival ends the count. The look is keyed on time, not on the
+  room, because under dead reckoning a look gives the room a new number. Only a room that lists no other door
+  stops the sweep: "the server refused <dir> and this room lists no other exit".
 
-Tests: `test_mnemosyne.lua`, the seven cases after "pathKnown routes over the exit graph". Each part of the
-fix, reverted, fails one of them (the patrol's `blocked`, the arrival reset, a reset on a look, a route that
-reads `explore.failed`, the `noExit` write).
+Tests: `test_mnemosyne.lua`, the cases after "pathKnown routes over the exit graph". Each part, reverted,
+fails one of them (the patrol's `blocked`, the arrival reset, a reset on a look, a route that reads
+`explore.failed`, the `noExit` write; v4.7.606: `mayLeave`, the `ql`, the step out, the last stop).
 
 **Rubble (v4.7.357).** "You begin to slowly clamber over the rubble that blocks your way." means the
 move is happening, slowly -- and the Psion's Earthquake boon now piles rubble on our own exits. Trigger

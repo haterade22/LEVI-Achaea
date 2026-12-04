@@ -2,6 +2,32 @@
 
 ---
 
+## 2026-12-04 - v4.7.606: the explorer reads the room's exits and never asks for a manual move
+
+**What the player saw.** v4.7.605 ended the wall loop, but at the third refusal of the same direction it
+stopped the sweep and said "move by hand, then mnem explore". The maintainer: "All you have to do is LOOK
+or QL, identify the room exits, identify the room you already mapped and move to the room you haven't.
+There should be no manual movement really required".
+
+**Why the explorer chose a wall at all.** `MAP.pathKnown` added a link back from every neighbour's exit:
+the room to the north reported an exit south, so our room got an exit north, although its own exits line
+said northeast and south only.
+
+**The fix.**
+- The room's own exit list decides its doors. A neighbour's exit only says where one of our doors leads;
+  it never makes a door. A room whose exits we never read (a stub, or a room crossed blind) keeps the old
+  inference.
+- At the third refusal the explorer sends `QL`, reads the room's exits again and picks from them. If the
+  same direction is refused three more times within a minute of that look, it leaves through a real exit
+  of the room: one into a room it has not entered first, else one into a mapped room. It stops only when
+  the room lists no other exit, and says so.
+
+**Tests.** Four new or changed cases in `test_mnemosyne.lua`; each part of the fix, reverted, fails one of
+them. Not yet seen in the live game.
+
+**Docs.** `.claude/projects/mnemosyne/07-explorer.md` ("A condemned exit is never routed or sent again"),
+`.claude/AGENTS.md` ("Fix every consumer").
+
 ## 2026-12-04 - v4.7.605: the explorer never sends a wall twice
 
 **What the player saw.** In a wade at ripple 44 the explorer printed "room clear -> moving n." and

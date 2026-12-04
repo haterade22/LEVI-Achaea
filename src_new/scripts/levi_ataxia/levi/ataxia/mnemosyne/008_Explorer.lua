@@ -48,7 +48,9 @@ M.explore = M.explore or { on = false, moving = false, failed = {} }
 local TICK_DELAY = 0.5 -- on ARRIVAL: let the new room's denizens (Char.Items) load before deciding, so we don't walk past a room whose mobs hadn't arrived yet
 local FAST_TICK = 0.15 -- on a DENIZEN change (a kill): denizensHere is already current, so react quickly -- snappier "killed the last mob -> move on"
 local MOVE_TIMEOUT = 5 -- a move that produces no arrival -> retry / unstick
-local WALL_STREAK_STOP = 3 -- the same refused direction this many times with no arrival -> the sweep stops (v4.7.605)
+local WALL_STREAK_STOP = 3 -- the same refused direction this many times with no arrival -> wallBreak (v4.7.605; no stop since 2026-12-04)
+local WALL_REREAD_FOR = 60 -- s after a wall's `ql` in which the next third refusal leaves through a real exit
+local WALL_LOOK_SETTLE = 1.0 -- s for the `ql` answer (the exits line) to land before the next pick
 local MOVE_RETRIES = 1 -- re-send a stalled move this many times before condemning the exit
 local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait this long, do not re-send (v4.7.357)
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
@@ -343,6 +345,33 @@ local function wallState()
 end
 M._wallState = wallState -- for the tests
 
+-- A real door out of `num`, the refused `dir` and every condemned door aside: a door into a room we
+-- have not entered first, else a door into a mapped one; the hazards of M._stepRefusal (lava, the grid
+-- edge) count in the first pass only. Short form, or nil when the room lists no other door.
+local function realExitOut(num, dir)
+  local r = MAP.rooms and MAP.rooms[num]
+  if not r then return nil end
+  local nref = (MAP.normDir and MAP.normDir(dir)) or dir
+  for pass = 1, 2 do
+    local fresh, known = {}, {}
+    for d, dest in pairs(r.exits or {}) do
+      local ok = d ~= nref and MAP.OFFSETS and MAP.OFFSETS[d] ~= nil
+        and not (wallState().noExit[num] or {})[d]
+        and (pass == 2 or not M._stepRefusal(num, d))
+        and not (M.edgeIsLava and M.edgeIsLava(num, d))
+      if ok then
+        local to = (type(dest) == "number" and dest ~= 0) and MAP.rooms[dest] or nil
+        if to and to.visited then known[#known + 1] = d else fresh[#fresh + 1] = d end
+      end
+    end
+    table.sort(fresh); table.sort(known)
+    local pick = fresh[1] or known[1]
+    if pick then return (MAP.shortDir and MAP.shortDir(pick)) or pick end
+  end
+  return nil
+end
+M._realExitOut = realExitOut -- for the tests
+
 -- A STEP THE SERVER REFUSED IS NEVER ROUTED AGAIN (v4.7.605). The current room's own pick
 -- (usableUnexplored -> M._stepRefusal) always read `explore.failed`; the backtrack and the patrol
 -- took their first step from MAP.path / MAP.pathKnown, which did not. pathKnown also infers a link
@@ -362,14 +391,49 @@ local function condemnedStep(num, dir)
 end
 M._condemnedStep = condemnedStep -- for the tests
 
--- THE SAME WALL THREE TIMES STOPS THE SWEEP (v4.7.605; the maintainer, 2026-12-04: "It should've
+-- THE SAME WALL THREE TIMES IS COUNTED (v4.7.605; the maintainer, 2026-12-04: "It should've
 -- realized that after sending the message 3 to 5 times"). Each wall the server names (Room.WrongDir)
 -- and each pick of an exit that is already condemned here counts, while the direction stays the
 -- same and no ARRIVAL AFTER A MOVE comes between them. A look does not clear the count: under dead
 -- reckoning a look can re-invent the room's number, and the refused direction is then not
 -- condemned in the "new" room, so condemnedStep alone would let the loop through. condemnedStep
--- is the fix; this count is the backstop for that and for any chooser that does not ask
--- condemnedStep. Returns the count with this one.
+-- is the fix; this count (wallStreak, below) is the backstop for that and for any chooser that does
+-- not ask condemnedStep: at WALL_STREAK_STOP the caller runs wallBreak. wallStreak returns the count
+-- with this one.
+-- NO MANUAL MOVE (the maintainer, 2026-12-04: "All you have to do is LOOK or QL, identify the room
+-- exits, identify the room you already mapped and move to the room you haven't. There should be no
+-- manual movement really required"). v4.7.605 stopped the sweep at the third refusal ("move by
+-- hand"). Now the third refusal sends `ql`: the exits line re-reads the room's real doors
+-- (MAP.onExitsLine), the count starts again, and the next tick picks from them. A third refusal
+-- within WALL_REREAD_FOR s of that look leaves through a real door of the room (realExitOut): any
+-- door but the refused one moves us on, and the arrival ends the count. The look is keyed on time,
+-- not on the room: under dead reckoning a look gives the room a new number. Only a room that lists
+-- no other door stops the sweep, with why. Returns nothing; the caller returns after it.
+local function wallBreak(dir, n, what)
+  local w = wallState()
+  w.streak = nil
+  local t = (getEpoch and getEpoch()) or 0
+  local here = MAP and MAP.current
+  local at = tonumber(w.rereadAt)
+  if not (at and t - at >= 0 and t - at <= WALL_REREAD_FOR) then
+    w.rereadAt = t
+    M._exploreEcho("<red>" .. what .. " " .. tostring(dir) .. " " .. n .. " times<reset>: reading this room's exits"
+      .. " again (<cyan>QL<reset>), then taking a real one.")
+    send("ql", false)
+    M._scheduleTick(WALL_LOOK_SETTLE)
+    return
+  end
+  local out = here and realExitOut(here, dir)
+  if out then
+    w.rereadAt = nil
+    M._exploreEcho("<red>" .. what .. " " .. tostring(dir) .. " again<reset> after a fresh look: leaving through "
+      .. out .. " (a real exit of this room) to break the loop.")
+    M._exploreMove(out)
+    return
+  end
+  M._exploreStop("the server refused " .. tostring(dir) .. " and this room lists no other exit")
+end
+
 local function wallStreak(dir)
   local nd = (MAP.normDir and MAP.normDir(dir)) or tostring(dir)
   local w = wallState()
@@ -1416,10 +1480,7 @@ function M._exploreMove(dir, isRetry)
   local here = MAP and MAP.current
   if not isRetry and not M.explore.tacticalMove and here and condemnedStep(here, dir) then
     local n = wallStreak(dir)
-    if n >= WALL_STREAK_STOP then
-      return M._exploreStop("the sweep chose the wall " .. tostring(dir) .. " " .. n
-        .. " times with no arrival; move by hand, then mnem explore")
-    end
+    if n >= WALL_STREAK_STOP then return wallBreak(dir, n, "the sweep chose the wall") end
     M._exploreEcho("<red>not moving " .. tostring(dir) .. "<reset>: the server said there is no exit "
       .. tostring(dir) .. " here; rerouting.")
     M._scheduleTick()
@@ -1766,8 +1827,7 @@ function M.onWrongDir(dir)
     local n = wallStreak(dir)
     if n >= WALL_STREAK_STOP then
       if MAP then MAP._lastMoveDir = nil end
-      return M._exploreStop("the server refused " .. tostring(dir) .. " " .. n
-        .. " times with no arrival; move by hand, then mnem explore")
+      return wallBreak(dir, n, "the server refused")
     end
     M._exploreEcho("<red>wall<reset> (" .. tostring(dir) .. ", server) -> condemned; rerouting.")
   end

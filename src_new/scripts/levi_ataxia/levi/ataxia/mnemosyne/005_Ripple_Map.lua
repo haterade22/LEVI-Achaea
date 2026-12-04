@@ -668,12 +668,25 @@ function MAP.pathKnown(fromNum, toNum, blocked)
     adj[a] = adj[a] or {}
     adj[a][#adj[a] + 1] = { dir = dir, to = b }
   end
+  -- THE ROOM'S OWN EXIT LIST DECIDES ITS DOORS (2026-12-04). A reverse link may leave room `n` by
+  -- `dir` only if `n`'s own list has `dir`: the neighbour's report says where a door LEADS, it never
+  -- makes a door. Live, ripple 44: a room whose exits line read northeast and south got a north from
+  -- its northern neighbour's south on every call, and the explorer walked into that wall without
+  -- end. A room whose list we never read (a stub, or a room crossed blind) keeps the inference.
+  local function mayLeave(n, dir)
+    local r = MAP.rooms[n]
+    if not (r and r.visited) then return true end
+    local ex = r.exits or {}
+    if next(ex) == nil and not r.exitsTextZero then return true end
+    return ex[dir] ~= nil
+  end
   for n, r in pairs(MAP.rooms) do
     for dir, dest in pairs(r.exits) do
       if type(dest) == "number" then
         add(n, dir, dest)
         local opp = MAP.OPPOSITE[dir]
-        if opp then add(dest, opp, n) end -- reverse, in case only one side reported the link
+        -- reverse, in case only one side reported the link -- by a door the other side has
+        if opp and mayLeave(dest, opp) then add(dest, opp, n) end
       end
     end
     for dir, dest in pairs(r.edges) do add(n, dir, dest) end -- keep walked connectivity too

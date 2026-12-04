@@ -4093,6 +4093,16 @@ describe("ripple map graph", function()
     expect(MAP.pathKnown(1, 2, function(num, d) return num == 1 and d == "north" end)).toBeNil()
   end)
 
+  -- 2026-12-04, the maintainer: "All you have to do is LOOK or QL, identify the room exits".
+  it("pathKnown never gives a room a door its own exit list lacks; a listed door learns where it leads", function()
+    MAP.reset()
+    MAP.onRoom(1, "A", { northeast = 0, south = 0 }, nil) -- live ripple 44: A's exits, northeast and south
+    MAP.rooms[2] = { num = 2, name = "N", exits = { south = 1 }, edges = {}, visited = true }
+    expect(MAP.pathKnown(1, 2)).toBeNil()          -- before: { "n" }, the wall walked without end
+    MAP.rooms[1].exits.north = 0                   -- a room that does list a north
+    expect(MAP.pathKnown(1, 2)[1]).toBe("n")       -- the neighbour's report says where it leads
+  end)
+
   it("the backtrack never takes a first step that the server refused here", function()
     MAP.reset()
     MAP.onRoom(2, "B", { south = 1, east = 0 }, nil) -- B keeps an unexplored east
@@ -4119,49 +4129,85 @@ describe("ripple map graph", function()
     M.explore.patrolQueue, M.explore.patrolLoops, ataxiaTemp.mnemWalls = nil, 0, nil
   end)
 
-  it("never sends a direction the server refused here; the third pick stops the sweep", function()
+  it("never sends a direction the server refused here; the third pick reads the exits (QL), three more leave by a real door", function()
     local realSend, realSwarm = send, M.swarm
-    local sent = 0
+    local sent = {}
     local ok, err = pcall(function()
-      send = function() sent = sent + 1 end
+      send = function(c) sent[#sent + 1] = c end
       M.swarm = { moveLocked = function() return false end }
       MAP.reset()
       MAP.onRoom(1, "A", { south = 0 }, nil)
       M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
       ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } } }
       M._exploreMove("n")
-      expect(sent).toBe(0)
+      expect(#sent).toBe(0)
       expect(M.explore.moving).toBeFalse()
-      expect(M.explore.on).toBeTrue()
       M._exploreMove("n")
-      expect(M.explore.on).toBeTrue()
       M._exploreMove("n")
-      expect(sent).toBe(0)
-      expect(M.explore.on).toBeFalse()                -- stopped, with its reason
+      expect(#sent).toBe(1)
+      expect(sent[1]).toBe("ql")                       -- the third: read the room's exits again
+      expect(M.explore.on).toBeTrue()                  -- v4.7.605 stopped here: "move by hand"
+      for _ = 1, 3 do M._exploreMove("n") end          -- the chooser still insists on the wall
+      expect(M.explore.on).toBeTrue()
+      expect(M.explore.moving).toBeTrue()              -- it left by the room's real door
+      expect(M.explore.fromDir).toBe("s")
     end)
-    if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
     M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
     send, M.swarm = realSend, realSwarm
     if not ok then error(err, 0) end
   end)
 
-  it("the same server wall three times with no arrival stops the sweep", function()
+  it("a room that lists no other door stops the sweep, with why", function()
+    local realSend, realSwarm = send, M.swarm
     local ok, err = pcall(function()
+      send = function() end
+      M.swarm = { moveLocked = function() return false end }
+      MAP.reset()
+      MAP.onRoom(1, "A", { north = 0 }, nil)           -- its only door is the refused one
+      M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() }
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(M.explore.on).toBeFalse()
+    end)
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
+    M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
+    send, M.swarm = realSend, realSwarm
+    if not ok then error(err, 0) end
+  end)
+
+  it("the same server wall three times sends one QL; three more leave by a real door", function()
+    local realSend, realSwarm = send, M.swarm
+    local sent = {}
+    local ok, err = pcall(function()
+      send = function(c) sent[#sent + 1] = c end
+      M.swarm = { moveLocked = function() return false end }
       MAP.reset()
       MAP.onRoom(1, "A", { south = 0 }, nil)
       M.explore.on, M.explore.failed, ataxiaTemp.mnemWalls = true, {}, nil
-      for _ = 1, 2 do
+      for i = 1, 3 do
         M.explore.moving, M.explore.tacticalMove, M.explore.fromRoom, M.explore.fromDir = true, false, 1, "n"
         M.onWrongDir("n")
         expect(M.explore.on).toBeTrue()
+        if i == 1 then expect(M._condemnedStep(1, "n")).toBeTrue() end -- the server's word: no route uses it
       end
-      expect(M._condemnedStep(1, "n")).toBeTrue()      -- Room.WrongDir is the server's word: no route uses it
-      M.explore.moving, M.explore.fromRoom, M.explore.fromDir = true, 1, "n"
-      M.onWrongDir("n")
-      expect(M.explore.on).toBeFalse()
+      expect(sent[#sent]).toBe("ql")
+      for _ = 1, 3 do
+        M.explore.moving, M.explore.tacticalMove, M.explore.fromRoom, M.explore.fromDir = true, false, 1, "n"
+        M.onWrongDir("n")
+      end
+      expect(M.explore.on).toBeTrue()
+      expect(M.explore.fromDir).toBe("s")              -- left by the room's real door
     end)
-    if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
     M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
+    send, M.swarm = realSend, realSwarm
     if not ok then error(err, 0) end
   end)
 

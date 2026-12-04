@@ -748,6 +748,9 @@ Two corollaries that cost a death between them:
   A claim that a loop ends needs a test that runs the loop twice. And route around only what the
   SERVER refused: the first fix also blocked routes on move-timeout marks, which can stand on a
   real exit; the deep review showed one timeout on a walked edge cutting off part of the grid.
+  The root was the inference itself (v4.7.606): a neighbour's report may say where a door leads, but
+  only the room's own exit list says which doors exist. And a loop guard that stops and asks the
+  player to move by hand is not a fix: read the room again (`ql`) and leave by a real door.
 - **A "first step only" check is enough for a re-decided walk.** Each arrival re-plans, so
   refusing to ENTER a hazard is equivalent to refusing to traverse it, and far cheaper than
   filtering whole paths.
