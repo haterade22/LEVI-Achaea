@@ -466,14 +466,16 @@ describe("xx fire path 2: a target that cures burns before broken limbs", functi
     bodyOf(DIMINISH)()
   end
 
-  it("one burn mending with a limb broken moves xx to path 2 (variantAfterBurnCures 1), said once", function()
+  it("one burn mending with a limb broken moves xx to path 2 (variantAfterBurnCures 1), said once on a round sent", function()
     world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
     expect(magi.offense.firePath()).toBe(1)
     diminish()
     expect(magi.offense.firePath()).toBe(2)
+    round()
     expect(said()).toContain("fire path 2")
     echoes = {}
     diminish()
+    round()
     expect(said():find("fire path 2", 1, true)).toBeNil()
     world({ scalded = true })
     expect(magi.offense.firePath()).toBe(1)          -- a reset (a new target) starts at path 1
@@ -503,6 +505,34 @@ describe("xx fire path 2: a target that cures burns before broken limbs", functi
     expect(magi.offense.planeAge("fire")).toBe(0)     -- the plane is ours whoever the target
   end)
 
+  -- The plan S review, item 4: a limb V3 holds at 30% (hasAff) is no proof that they chose the burn; and one line
+  -- must not hold path 2 for the whole fight.
+  it("a limb under 50% does not count; path 2 lapses 20 s after the last burn mending, and the return is said", function()
+    world({ scalded = true, burns = 3, affs = { "burning" } })
+    afflictionStatesV3 = { { affs = { burning = true, brokenleftleg = true }, prob = 0.4 }, { affs = { burning = true }, prob = 0.6 } }
+    simpleAffsV3 = {}
+    rebuildCacheV3()
+    expect(magi.offense.getAffProb("brokenleftleg") > 0.3 and magi.offense.getAffProb("brokenleftleg") < 0.5).toBeTrue()
+    diminish()
+    expect(magi.offense.firePath()).toBe(1)
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    diminish()
+    round()
+    expect(magi.offense.firePath()).toBe(2)
+    clock = clock + 15
+    expect(magi.offense.firePath()).toBe(2)
+    diminish()                                          -- another one: the 20 s count again from here
+    clock = clock + 15
+    expect(magi.offense.firePath()).toBe(2)
+    echoes = {}
+    clock = clock + 6
+    local path, why = magi.offense.firePath()
+    expect(path).toBe(1)
+    expect(why).toContain("lapsed")
+    round()
+    expect(said()).toContain("back to fire path 1")
+  end)
+
   it("no broken limb, or a conflagrated target: the mending does not count", function()
     world({ scalded = true, burns = 3, affs = { "burning" } })
     diminish(); diminish()
@@ -515,6 +545,7 @@ describe("xx fire path 2: a target that cures burns before broken limbs", functi
   it("the walk: mudslide, firelash, emanation earth, then conflagrate (only now: they mend burns), emanation fire", function()
     local names, at = walk("fire", 12, nil, { setup = function()
       magi.offense.state.burnsOverLimbs, magi.offense.state.burnsOverLimbsWho = 1, NAME
+      magi.offense.state.burnsOverLimbsAt = clock          -- (it lapses after 20 s; the route is past its fork by then)
     end })
     local s = seq(names)
     if s:find("magma, bombard, shalestorm, mudslide, firelash, emanation earth", 1, true) ~= 1 then error(s) end
@@ -544,7 +575,7 @@ describe("vv: Pharaus's glaciate route", function()
     if g.has.calcifiedtorso and age and not g.applied then
       g.applied = true
       clock = 1000 + g.t
-      magi.offense.noteTargetSalve(NAME)
+      magi.offense.noteTargetSalve(NAME, 4)               -- 393's row, a restoration (calcified torso)
     end
     if g.has.calcifiedtorso and age and age >= 6 then g.has.calcifiedtorso = false end
   end
@@ -586,7 +617,7 @@ describe("vv: Pharaus's glaciate route", function()
       if g.has.calcifiedtorso and not g.torsoCuredAt then
         local at = math.max(salveFree, (g.calcAt or now) + 0.3)   -- they apply 0.3 s after the emanation
         clock = 1000 + now
-        magi.offense.noteTargetSalve(NAME)                        -- 393's row
+        magi.offense.noteTargetSalve(NAME, 4 * slow)              -- 393's row, a restoration
         magi.offense.state.salveAt = 1000 + at
         salveFree = at + 4 * slow
         g.torsoCuredAt = salveFree
@@ -658,11 +689,16 @@ describe("vv: Pharaus's glaciate route", function()
     world({ mode = "water", scalded = true, affs = { "calcifiedtorso" }, reso = { earth = 0, water = 1 } })
     magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 3, NAME
     expect(round()).toBe(T("cast freeze at <T>"))
-    affs({})                                           -- they cured it: the salve balance is spent
-    expect(round()).toBe(T("cast freeze at <T>"))
+    -- The torso cured and no application seen: the emanation's branch needs the torso still calcified (the plan S
+    -- review, item 2; planS asserted a freeze here, at a cured torso).
+    affs({})
+    expect(round()).toBe(T("cast bombard at <T>"))
+    affs({ "calcifiedtorso" })
     magi.offense.state.calcifyAt = clock - 9           -- 8 s and more, nothing seen: back to the setup (planA: 12 s)
     expect(round()).toBe(T("cast bombard at <T>"))
-    -- 393's row: "<T> takes some salve from a vial and rubs it on his torso." opens it for 6.5 s on a scalded target.
+    -- 393's row: "<T> takes some salve from a vial and rubs it on his torso." with the torso calcified and scalded is a
+    -- restoration: it opens the window for its 6.5 s.
+    affs({ "calcifiedtorso", "scalded" })
     local saved = {}
     for _, k in ipairs({ "isTargeted", "target_salveBal", "ataxia_boxEcho", "tempTimer", "proveAffAbsentV3" }) do saved[k] = _G[k] end
     isTargeted = function(who) return who:lower() == target:lower() end
@@ -844,6 +880,181 @@ describe("cc: Pharaus's MagiLock", function()
   it("frozen and locked: glaciate at once (no caloric reaches them)", function()
     world({ mode = "lock", affs = { "frozen", "asthma", "slickness", "anorexia" }, reso = { water = 2, air = 2 } })
     expect(round()).toBe(T("cast glaciate at <T>"))
+  end)
+end)
+
+describe("the plan S review (Kimi, Grok): fixes", function()
+  local GLOBALS = { "isTargeted", "target_salveBal", "ataxia_boxEcho", "tempTimer", "proveAffAbsentV3", "matches", "line" }
+  -- Runs a real trigger with the stubs it needs. runTimers: 393's tempTimers run at once (the cure they schedule).
+  local function fire(path, text, m, runTimers)
+    local saved = {}
+    for _, k in ipairs(GLOBALS) do saved[k] = _G[k] end
+    isTargeted = function(who) return type(who) == "string" and who:lower() == target:lower() end
+    target_salveBal, ataxia_boxEcho, proveAffAbsentV3 = function() end, function() end, nil
+    tempTimer = runTimers and function(_, f) if type(f) == "function" then f() end; return 1 end or function() return 1 end
+    line, matches = text, m
+    local ran, why = pcall(bodyOf(path))
+    for _, k in ipairs(GLOBALS) do _G[k] = saved[k] end
+    if not ran then error(why, 0) end
+  end
+  -- Modelled on kb/raw/logs/2026-10-11_mystor_shikudo-vs-apostate_win_LcJC-rJ5.txt:1180 ("Agathon takes some salve
+  -- from a vial and rubs it on his body."), with our test name; 393's torso pattern is the same row on "torso".
+  local function applies(where, runTimers)
+    local text = NAME .. " takes some salve from a vial and rubs it on his " .. where .. "."
+    fire(TRIGGERS .. "393_Applied_Torso.lua", text, { text, NAME }, runTimers)
+  end
+
+  it("1: a body salve that cannot be a restoration (mending, epidermal) opens only the ordinary salve balance", function()
+    world({ mode = "water", scalded = true, affs = { "burning", "scalded" }, reso = { earth = 1 } })
+    applies("body")
+    local open, why = magi.offense.freezeWindow()
+    expect(open).toBeTrue()
+    expect(why).toContain("an ordinary salve")
+    clock = clock + 1.3                                -- 0.92 s x1.5 scalded = 1.38 s
+    expect((magi.offense.freezeWindow())).toBeTrue()
+    clock = clock + 0.2
+    expect((magi.offense.freezeWindow())).toBeFalse() -- planS held it 6.5 s, as if it were a restoration
+    expect(round()).toBe(T("cast bombard at <T>"))
+  end)
+
+  it("1: a restoration row opens its own balance; a second row inside it (a bluff) does not stamp it again", function()
+    world({ mode = "water", scalded = true, affs = { "calcifiedtorso", "scalded" }, reso = { earth = 1 } })
+    applies("torso")
+    local _, why = magi.offense.freezeWindow()
+    expect(why).toContain("a restoration")
+    clock = clock + 3
+    applies("torso")                                   -- the bluff: the balance counts from the FIRST
+    clock = clock + 3.4                                -- 6.4 s after the first
+    expect((magi.offense.freezeWindow())).toBeTrue()
+    clock = clock + 0.2                                -- 6.6 s: the first application's 6.5 s are over
+    affs({ "scalded" })                                -- (and the emanation branch needs a calcified torso)
+    expect((magi.offense.freezeWindow())).toBeFalse()
+  end)
+
+  it("2: 393's restoration timer clears the route's torso beliefs: no earth kill at a cured torso", function()
+    world({ mode = "water", scalded = true, affs = { "calcifiedtorso" }, reso = { earth = 3 } })
+    local st = magi.offense.state
+    st.calcifiedTorso = true                           -- 026's line
+    st.calcifyAt, st.calcifyWho = clock - 11, NAME
+    expect(magi.offense.torsoUncured()).toBeTrue()
+    applies("torso", true)                             -- the restoration's timer runs: erAff and the route's note
+    expect(st.calcifiedTorso).toBeFalse()
+    expect(magi.offense.calcifyAge()).toBeNil()
+    expect(magi.offense.torsoUncured()).toBeFalse()
+    expect(round() ~= T("cast emanation at <T> earth")).toBeTrue()
+    -- Another name's restoration changes nothing of ours.
+    st.calcifiedTorso, st.calcifyAt, st.calcifyWho = true, clock - 11, NAME
+    magi.offense.noteTorsoCured("Somebody")
+    expect(st.calcifiedTorso).toBeTrue()
+  end)
+
+  it("3: every kill decision reads a stamped reading of this target: a glance (untimed) or a bystander kills nothing", function()
+    -- Modelled on kb/raw/logs/2026-10-11_shikudo-vs-runewarden-snb_attacker.txt:35 ("You glance over Claes and see
+    -- that her health is at 4463/5460 [81%]."), with our names and a low health.
+    local function glance(who)
+      local text = "You glance over " .. who .. " and see that his health is at 1000/5000 [20%]."
+      fire(TRIGGERS .. "general/001_Assess.lua", text, { text, who, "his", "1000", "5000" })
+    end
+    for _, mode in ipairs({ "fire", "water", "lock", "salve", "group" }) do
+      world({ mode = mode, scalded = true, reso = { earth = 1 } })
+      glance(NAME)                                     -- general/001: targetHealth 20, no time, no stamp
+      expect(targetHealth).toBe(20)
+      local pick = round()
+      if pick == T("cast stormhammer at <T>") then error(mode .. ": stormhammer on an untimed glance") end
+      glance("Somebody")                               -- 001 keeps a bystander's figure off our target (v4.7.429)
+      expect(targetHealth).toBe(20)
+      world({ mode = mode, scalded = true, hp = 20, reso = { earth = 1 } })   -- 698's ASSESS of this target
+      expect(round()).toBe(T("cast stormhammer at <T>"))
+      world({ mode = mode, scalded = true, hp = 20, hpAge = 9, reso = { earth = 1 } })
+      expect(round() ~= T("cast stormhammer at <T>")).toBeTrue()            -- 9 s old: over killMaxAge
+    end
+    -- cc's earth kill [4] and the shield kill (P2) too.
+    world({ mode = "lock", reso = { earth = 3 } })
+    targetHealth = 40
+    expect(round() ~= T("cast emanation at <T> earth")).toBeTrue()
+    world({ mode = "lock", hp = 40, reso = { earth = 3 } })
+    expect(round()).toBe(T("cast emanation at <T> earth"))
+    world({ mode = "fire", affs = { "shield" }, reso = { earth = 1 } })
+    targetHealth = 20
+    expect(round() ~= T("cast erode at <T> maintain")).toBeTrue()
+    world({ mode = "fire", hp = 20, affs = { "shield" }, reso = { earth = 1 } })
+    expect(round()).toBe(T("cast erode at <T> maintain"))
+  end)
+
+  it("5: path 2 casts shalestorm at earth 3 too; a target change clears the efreeti stamps", function()
+    world({ scalded = true, reso = { earth = 3 } })
+    local st = magi.offense.state
+    st.burnsOverLimbs, st.burnsOverLimbsWho, st.burnsOverLimbsAt = 1, NAME, clock
+    expect(round()).toBe(T("cast shalestorm at <T>"))
+    magi.offense.noteEfreeti(NAME)
+    expect(magi.offense.efreetiAge()).toBe(0)
+    magi.offense.reset()
+    expect(magi.offense.efreetiAge()).toBeNil()
+  end)
+
+  it("6: two salve windows on a target never frozen: the fire route, said once; a frozen one, an open window or a new target: not", function()
+    local function stalledWorld(mode)
+      world({ mode = mode, scalded = true, shalestorm = true, reso = { earth = 2 } })
+      magi.offense.state.calcifications = 2
+    end
+    stalledWorld("water")
+    magi.offense.state.calcifications = 1
+    expect(round()).toBe(T("cast mudslide at <T>"))          -- one window: still the glaciate setup
+    stalledWorld("water")
+    local pick = round()
+    expect(pick ~= T("cast mudslide at <T>")).toBeTrue()
+    expect(said()).toContain("Glaciate stalled")
+    expect(magi.offense.state.stalledWho).toBe(NAME)
+    world({ mode = "fire", scalded = true, shalestorm = true, reso = { earth = 2 } })
+    expect(round()).toBe(pick)                               -- the same pick as xx
+    -- It stays for this target, and is said once.
+    stalledWorld("water")
+    magi.offense.state.stalledWho = NAME
+    magi.offense.state.calcifications = 0                    -- only the stamp keeps it
+    echoes = {}
+    expect(round()).toBe(pick)
+    expect(said():find("Glaciate stalled", 1, true)).toBeNil()
+    -- Frozen once at a round we sent: no stall.
+    stalledWorld("water")
+    magi.offense.state.frozenSeenWho = NAME
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    -- A window still open gets its chance first (our emanation 2 s ago, the torso calcified).
+    stalledWorld("water")
+    affs({ "calcifiedtorso" })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 2, NAME
+    expect(round()).toBe(T("cast freeze at <T>"))
+    -- The count is a setting.
+    magi.offense.config.glaciateStallWindows = 3
+    stalledWorld("water")
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    magi.offense.config.glaciateStallWindows = 2
+    -- cc chains lock -> glaciate -> fire: 12 s without the lock, and the glaciate route has stalled.
+    stalledWorld("lock")
+    magi.offense.state.lockWho, magi.offense.state.lockSince = NAME, clock - 13
+    expect(round()).toBe(pick)
+    -- A new target starts over.
+    magi.offense.reset()
+    expect(magi.offense.state.stalledWho).toBeNil()
+    expect(magi.offense.state.calcifications).toBe(0)
+  end)
+
+  it("6: the count is of fresh calcifications: a re-emanation at a torso not cured is not a new window", function()
+    world({ mode = "water", affs = { "calcifiedtorso" } })
+    magi.offense.noteCalcify(NAME)
+    expect(magi.offense.state.calcifications).toBe(1)
+    magi.offense.noteCalcify(NAME)                           -- still calcified: the torso kill, not a window
+    expect(magi.offense.state.calcifications).toBe(1)
+    magi.offense.noteTorsoCured(NAME)
+    affs({})
+    magi.offense.noteCalcify(NAME)
+    expect(magi.offense.state.calcifications).toBe(2)
+  end)
+
+  it("6: a round sent at a frozen target stamps it (the stall never comes for it)", function()
+    world({ mode = "water", affs = { "frozen" }, reso = { water = 2, air = 2 } })
+    expect(magi.offense.state.frozenSeenWho).toBeNil()
+    round()
+    expect(magi.offense.state.frozenSeenWho).toBe(NAME)
   end)
 end)
 

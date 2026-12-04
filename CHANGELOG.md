@@ -51,10 +51,22 @@ the glaciate route. **Destroy** only on a reading stamped for this target: 40% f
 from one at most 8 s old; the glaciate kill reads the same. The config defaults merge into the table on a reload
 (`freezeWindow` became `calcifyWindow`, 8). The burn and calcify counts take only our target.
 
-**Tests.** `test_magi_pharaus.lua` (39): every route through the real V3, offense, aliases and triggers, and walks of
+**The review of plan S** (Kimi, Grok; magi.md, "The review of plan S"). A body salve that cannot be a restoration
+(mending, epidermal) opens only the ordinary salve balance (0.92 s, x1.5 scalded), not 4 or 6.5 s, and a bluff row
+inside a window no longer stamps it again (393 passes the balance it gave the row). 393's restoration of the torso
+now clears the routes' torso beliefs too, so the earth kill no longer fires at a cured torso, and the emanation's
+window needs the torso still calcified. Every kill decision (stormhammer in every mode, P2's shield kill, `cc`'s earth
+kill) reads a health reading stamped for this target at most 8 s old, as destroy does: an untimed glance counted
+before. `xx`'s path 2 counts a limb only at 50% or more and lapses 20 s after the last burn mending, with an echo
+each way; path 2 casts shalestorm at earth 2 or more; a target change clears the efreeti stamps. **The fallback**:
+after two fresh calcifications on a target never frozen, `vv` (and `cc`, which reaches it after 12 s without the
+lock) switches that target to the fire route ("glaciate stalled: fire"), because the sim found the glaciate route
+stalls against a perfect server-side curer.
+
+**Tests.** `test_magi_pharaus.lua` (48): every route through the real V3, offense, aliases and triggers, and walks of
 `xx` (both paths), `vv` (torso cured, and not) and `cc` through a model of resonance and its fade; each fix was broken
 back (fire 3 held, the 004 record, the 025 count, path 2's conflagrate gate, the asthma gate, P6's torso, the freeze
-window; and plan S's 22 cases) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
+window; plan S's 22 cases and the review's 22) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
 assert the new routes. The tutorial's duel lessons and `magi help` describe the routes.
 
 ---

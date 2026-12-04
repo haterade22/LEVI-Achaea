@@ -68,6 +68,12 @@ local _sd = {
   shalestormAt = nil, shalestormWho = nil,   -- our shalestorm started (023)
   scintillaAt = nil, scintillaWho = nil,     -- our scintilla's spark took hold (magi_offense_tracking/010)
   salveAt = nil, salveWho = nil,             -- the target applied to the torso or body (393)
+  salveLasts = nil, salveRestoration = nil,  -- ... the salve balance that application holds, and whether a restoration
+  burnsOverLimbsAt = nil,                    -- xx: the last burn mending counted for path 2 (it expires)
+  firePathWas = nil, firePathWho = nil,      -- xx: the path last sent on whom, for the echo when it changes
+  calcifications = 0,                        -- vv: fresh calcifications on this target (each one a salve window)
+  frozenSeenWho = nil,                       -- vv/cc: this target was frozen at a round we sent
+  stalledWho = nil,                          -- vv/cc: the glaciate route stalled on this target: the fire route
   efreetiSeenAt = nil,                       -- an efreeti ignition line, anyone's (025)
   efreetiRemindWho = nil,                    -- the target the efreeti reminder was given for
   lockWho = nil, lockSince = nil,            -- cc: when the joint lock last held on this target (selectSpell)
@@ -107,6 +113,11 @@ local _cd = {
   planeRefreshAfter = 6.25, -- s since the last cast on a plane a kill gate needs (the earliest fade we measured: 8.4)
   setupFirelashWithin = 10, -- s: one preparatory firelash per earth setup (earthSetup)
   lockGiveUpAfter = 12,     -- cc: the joint lock has not held for this long on the target: the glaciate route
+  -- The plan S review (Kimi, Grok; v4.7.615).
+  killMaxAge = 8,           -- s: a health reading of this target older than this gives no stormhammer or earth kill
+  salveShort = 0.92,        -- s: the ordinary salve balance (median, kb/mechanics/clocks.md), x1.5 scalded
+  burnCureExpire = 20,      -- xx: s without another burn mending and path 2 ends
+  glaciateStallWindows = 2, -- vv/cc: this many fresh calcifications on a target never frozen: the fire route
   useArachnideye = false,   -- artefact toggle: arachnideye trample prefix
   useWebbomb = false,        -- artefact toggle: webbomb prefix
   -- Water route (ww, v4.7.421): glaciate a frozen target whose health is unknown or at most this
@@ -159,6 +170,10 @@ local function spellName(sp)
 end
 
 -- Record the pick, return the spell unchanged.
+-- hp at or under x, for a health that may be unknown (nil): unknown is never low enough to kill.
+local function hpAtMost(hp, x) return hp ~= nil and hp <= x end
+local function hpUnder(hp, x) return hp ~= nil and hp < x end
+
 local function wGo(rec, spell, why, ...)
   if rec and ataxiaWhy then
     local n = select("#", ...)
@@ -425,6 +440,9 @@ function magi.offense.reset()
   st.firelashAt, st.firelashWho, st.earthEmanatedAt, st.mudslideAt, st.mudslideWho = nil, nil, nil, nil, nil
   st.shalestormAt, st.shalestormWho, st.scintillaAt, st.scintillaWho = nil, nil, nil, nil
   st.salveAt, st.salveWho, st.lockWho, st.lockSince = nil, nil, nil, nil
+  st.salveLasts, st.salveRestoration, st.burnsOverLimbsAt, st.firePathWas, st.firePathWho = nil, nil, nil, nil, nil
+  st.calcifications, st.frozenSeenWho, st.stalledWho = 0, nil, nil
+  st.efreetiAt = nil        -- the efreeti stamps are per target; a target change starts clean (review item 5)
   st.shalestorm = false
   st.scintillaSpark = false
   if st.scintillaTimer then killTimer(st.scintillaTimer); st.scintillaTimer = nil end
@@ -542,7 +560,7 @@ function magi.offense.pickSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
   local mode = st.mode
-  local hp = magi.offense.getTargetHP()
+  local hp = magi.offense.killHealth()
 
   -- Pre-compute conditions (from xMagi reference)
   local freso = (r.water >= 2) and (r.air >= 2) -- freeze resonance threshold
@@ -570,8 +588,8 @@ function magi.offense.pickSpell(rec)
   local frozen = magi.offense.getAffProb("frozen") >= 0.5
   local hypothermia = magi.offense.getAffProb("hypothermia") >= 0.5
   local shielded = magi.offense.targetShielded() and true or false
-  -- Destroy reads only a health reading stamped for THIS target (plan S): getTargetHP lets a targetHealth with no
-  -- time, or one from a glance at somebody else, count.
+  -- Destroy reads only a health reading stamped for THIS target (plan S), and so does every other kill decision since
+  -- the review (killHealth): getTargetHP lets a targetHealth with no time, or one from a glance at somebody else, count.
   local killOk, khp, kage = magi.offense.destroyHealth()
   local destroy = conflagrated and killOk
 
@@ -595,10 +613,10 @@ function magi.offense.pickSpell(rec)
       -- meteorite lands 4 s after the cast, so a frozen target or the window gets the erode that breaks it at once.
       kill = kill or (frozen and "glaciate")
         or (mode == "water" and magi.offense.freezeWindow() and "a freeze in the salve window")
-        or (hp <= magi.offense.config.stormhammerThreshold and "stormhammer")
+        or (hpAtMost(hp, magi.offense.config.stormhammerThreshold) and "stormhammer")
     else
       kill = kill or (frozen and hypothermia and freso and "glaciate")
-        or (hp <= (mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and "stormhammer")
+        or (hpAtMost(hp, mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and "stormhammer")
     end
     return magi.offense.selectMeteorite(rec, kill)
   end
@@ -629,10 +647,11 @@ function magi.offense.pickSpell(rec)
   wSk(rec, "glaciate", "P3: needs frozen (%s), hypothermia (%s) and water/air 2+ (%s/%s)", frozen, hypothermia, r.water, r.air)
 
   --=== PRIORITY 4: STORMHAMMER (low HP kill) ===--
-  if hp <= magi.offense.config.stormhammerThreshold then
-    return wGo(rec, magi.offense.STORM, "P4 stormhammer kill: health %s%% is at or under %s%%", hp, magi.offense.config.stormhammerThreshold)
+  local _, hpText = magi.offense.killHealth()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
+    return wGo(rec, magi.offense.STORM, "P4 stormhammer kill: health %s is at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
   end
-  wSk(rec, "stormhammer", "P4: health %s%% is over %s%%", hp, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "P4: health %s is not at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
 
   --=== PRIORITY 5: SHALESTORM+SCINTILLA (free calcify when shalestorm active) ===--
   if magi.offense.scintillaReady(burning) then
@@ -685,7 +704,8 @@ function magi.offense.selectSpell()
   -- The two notes that only a round SENT writes (pickSpell has no side effects): cc's lock clock, and the efreeti
   -- reminder once per target when xx starts on it.
   if st.mode == "lock" then magi.offense.noteLockRound() end
-  if st.mode == "fire" then magi.offense.efreetiRemind() end
+  if st.mode == "fire" then magi.offense.efreetiRemind(); magi.offense.noteFirePath() end
+  if st.mode == "water" or st.mode == "lock" then magi.offense.noteGlaciateRound() end
   local spell = magi.offense.pickSpell(true)
   if spell == magi.offense.WATERROUTE then
     return magi.offense.selectWaterRouteSpell()
@@ -739,7 +759,20 @@ function magi.offense.noteCalcify(who)
   if not isOurs(who) then return end
   if not (magi.offense.torsoCalcified() and isOurs(st.calcifyWho) and st.calcifyAt) then
     st.calcifyAt, st.calcifyWho = getEpoch(), who
+    -- A FRESH calcification: one more salve window the glaciate route gets (glaciateStalled). A re-emanation at a
+    -- torso not cured is the torso kill, not a window.
+    st.calcifications = (st.calcifications or 0) + 1
   end
+end
+
+-- 393's restoration timers erase calcifiedtorso from V3 when the target's restoration is done; the route's own
+-- beliefs go with it (review item 2): st.calcifiedTorso (026's line) and the calcify stamp, so torsoUncured and the
+-- salve window do not read a cured torso. Only for our target.
+function magi.offense.noteTorsoCured(who)
+  local st = magi.offense.state
+  if not isOurs(who) then return end
+  st.calcifiedTorso = false
+  if isOurs(st.calcifyWho) then st.calcifyAt, st.calcifyWho = nil, nil end
 end
 
 -- THE TORSO KILL IS TIMED, NOT TRACKED. lb[<name>].hits.torso (limb/002) counts torso damage, but only the weapon
@@ -755,12 +788,22 @@ function magi.offense.torsoUncured()
   return (age ~= nil and age >= magi.offense.config.torsoUncuredAfter and magi.offense.torsoCalcified()) and true or false
 end
 
--- 393: the target rubbed a salve on the torso or body. With a calcified torso or hypothermia that is a restoration,
--- which keeps their salve balance 4 s (6.5 s scalded, 393's figures): no caloric reaches them in that time.
-function magi.offense.noteTargetSalve(who)
+-- 393: the target rubbed a salve on the torso or body. `lasts` is the salve balance 393 itself gave the row when it
+-- can be a RESTORATION (a calcified torso, hypothermia, a broken torso: 3.5 s, 6.5 s scalded or in timeflux); nil for
+-- any other salve (mending for a burn, epidermal for anorexia), which keeps only the ordinary salve balance,
+-- config.salveShort (0.92 s, the median of 203, kb/mechanics/clocks.md) x1.5 scalded (target_salveSlow). Review item 1.
+-- Never re-stamped while the window of an earlier application is open: an application inside a restoration is a
+-- bluff that cures nothing, and the balance counts from the FIRST (kb/afflictions/cure-channels.md, "A salve inside a
+-- restoration is a bluff"). 393 also stops at its own bluff test before it calls this.
+function magi.offense.noteTargetSalve(who, lasts)
   if not isOurs(who) then return end
   local st = magi.offense.state
-  st.salveAt, st.salveWho = getEpoch(), who
+  local now = getEpoch()
+  if st.salveAt and isOurs(st.salveWho) and st.salveLasts and now - st.salveAt < st.salveLasts then return end
+  local slow = (st.scalded or magi.offense.hasAff("scalded")) and 1.5 or 1
+  st.salveAt, st.salveWho = now, who
+  st.salveRestoration = type(lasts) == "number" and lasts > 0
+  st.salveLasts = st.salveRestoration and lasts or magi.offense.config.salveShort * slow
 end
 
 -- THE FREEZE PHASE (plan S): the glaciate route's freezes have begun on this target. Our earth emanation on it in the
@@ -777,20 +820,24 @@ end
 -- their SALVE channel is blocked or busy, because CALORIC is a salve: it cures shivering and frozen (AFFLICTION SHOW)
 -- and raises INSULATION again, which server-side curing keeps up as a defence (kb/curing/server-side-curing.md,
 -- "Defence upkeep"). Opened by what we SEE, never by a time alone. Returns true and the reason, or false.
---   * they applied to the torso or body (393) within 4 s, 6.5 s scalded: their salve balance is spent (busy);
---   * our earth emanation is under calcifyWindow (8) s old: the restoration it asks for comes first (busy);
+--   * they applied to the torso or body (393) and its salve balance is still spent (busy): a restoration's 3.5 to
+--     6.5 s, or an ordinary salve's 0.92 s (x1.5 scalded) (noteTargetSalve);
+--   * our earth emanation is under calcifyWindow (8) s old AND the torso is still calcified: the restoration it asks
+--     for comes first (busy). A torso 393 saw cured opens nothing (review item 2);
 --   * slickness, once the freeze phase has begun: a salve slides off (blocked). Before the phase a mudslide's
 --     slickness is the setup's, and a freeze there is a stage they caloric back before the emanation.
 -- Shivering alone opens nothing (planA did): a free salve channel cures it with one caloric.
 function magi.offense.freezeWindow()
   local st = magi.offense.state
-  if st.salveAt and isOurs(st.salveWho) then
-    local lasts = (st.scalded or magi.offense.hasAff("scalded")) and 6.5 or 4
+  if st.salveAt and isOurs(st.salveWho) and st.salveLasts then
     local since = getEpoch() - st.salveAt
-    if since < lasts then return true, string.format("they applied to the torso or body %.1f s ago (salve balance %.1f s)", since, lasts) end
+    if since < st.salveLasts then
+      return true, string.format("they applied to the torso or body %.1f s ago (%s: salve balance %.2f s)", since,
+        st.salveRestoration and "a restoration" or "an ordinary salve", st.salveLasts)
+    end
   end
   local age = magi.offense.calcifyAge()
-  if age ~= nil and age < magi.offense.config.calcifyWindow then
+  if age ~= nil and age < magi.offense.config.calcifyWindow and magi.offense.torsoCalcified() then
     return true, string.format("our earth emanation is %.1f s old (under %s s): their restoration comes first", age, magi.offense.config.calcifyWindow)
   end
   if magi.offense.getAffProb("slickness") >= 0.5 then
@@ -914,7 +961,7 @@ end
 ----------------------------------------------------------------
 -- Only a reading stamped for THIS target (698's ASSESS, or a friend's call through ataxia_targetHealthCalled in
 -- 016_Targeting_Functions: targetHPKnown), and its age. getTargetHP let a targetHealth with no time count, and
--- general/001 writes targetHealth from a glance at anyone. Stormhammer still reads getTargetHP (not plan S's item).
+-- general/001 writes targetHealth from a glance at anyone. The other kill decisions read killHealth (below).
 function magi.offense.killHP()
   if not magi.offense.targetHPKnown() then return nil end
   return ataxiaTemp.lastAssess, getEpoch() - ataxiaTemp.lastAssessAt
@@ -930,6 +977,17 @@ function magi.offense.destroyHealth()
   if age <= c.destroyFreshAge and hp <= c.destroyFreshAt then return true, hp, age end
   if age <= c.destroyMaxAge and hp < c.destroyThreshold then return true, hp, age end
   return false, hp, age
+end
+
+-- THE HEALTH EVERY OTHER KILL DECISION READS (the plan S review, item 3): stormhammer (P2's shield kill, P4, xx, vv,
+-- cc, group mode) and cc's earth kill. A reading stamped for THIS target at most killMaxAge (8) s old, else nil: no
+-- reading, no kill branch. getTargetHP let an untimed targetHealth count, which general/001 writes from a glance at
+-- anyone. Returns the health (or nil) and its text for the decision log.
+function magi.offense.killHealth()
+  local hp, age = magi.offense.killHP()
+  if hp and age <= magi.offense.config.killMaxAge then return hp, string.format("%s%% (%.1f s old)", hp, age) end
+  if hp then return nil, string.format("none: the reading of %s%% is %.1f s old (over %s s)", hp, age, magi.offense.config.killMaxAge) end
+  return nil, "none: no reading of this target"
 end
 
 ----------------------------------------------------------------
@@ -988,26 +1046,50 @@ end
 -- (noteBurnCure, 025). Every step reads the live state; nothing counts steps.
 
 -- 025's "The fires consuming <T> diminish somewhat." on our target, before the conflagration: a mending spent on a
--- burn. With a broken limb up (V3) it chose the burn over the limb.
+-- burn. With a broken limb up (V3 at 0.5 or more: the review's item 4; hasAff's 30% let one uncertain branch count)
+-- it chose the burn over the limb. The count lapses burnCureExpire (20) s after the last one it took (firePath).
 function magi.offense.noteBurnCure(who)
   local st = magi.offense.state
   if not isOurs(who) or st.conflagrated then return end
   local limb = false
   for _, l in ipairs({ "brokenleftleg", "brokenrightleg", "brokenleftarm", "brokenrightarm" }) do
-    if magi.offense.hasAff(l) then limb = true; break end
+    if magi.offense.getAffProb(l) >= 0.5 then limb = true; break end
   end
   if not limb then return end
-  if not isOurs(st.burnsOverLimbsWho) then st.burnsOverLimbs, st.burnsOverLimbsWho = 0, who end
+  local now = getEpoch()
+  local lapsed = st.burnsOverLimbsAt and now - st.burnsOverLimbsAt > magi.offense.config.burnCureExpire
+  if not isOurs(st.burnsOverLimbsWho) or lapsed then st.burnsOverLimbs, st.burnsOverLimbsWho = 0, who end
   st.burnsOverLimbs = (st.burnsOverLimbs or 0) + 1
-  if st.burnsOverLimbs == (magi.offense.config.variantAfterBurnCures or 1) and weAreMagi() then
-    magi.offense.echo("<orange_red>" .. who .. " cures burns before broken limbs: xx goes to fire path 2 (mudslide, firelash, emanation earth).")
-  end
+  st.burnsOverLimbsAt = now
 end
 
--- 1 or 2: the fire path for this target.
+-- 1 or 2: the fire path for this target, and why. Path 2 while the burn mendings over a broken limb reach
+-- variantAfterBurnCures and the last one is under burnCureExpire (20) s old.
 function magi.offense.firePath()
   local st = magi.offense.state
-  return (isOurs(st.burnsOverLimbsWho) and (st.burnsOverLimbs or 0) >= (magi.offense.config.variantAfterBurnCures or 1)) and 2 or 1
+  local c = magi.offense.config
+  if not isOurs(st.burnsOverLimbsWho) or (st.burnsOverLimbs or 0) < (c.variantAfterBurnCures or 1) then
+    return 1, "they have not cured a burn before a broken limb"
+  end
+  local since = getEpoch() - (st.burnsOverLimbsAt or 0)
+  if since > c.burnCureExpire then
+    return 1, string.format("their last burn mending over a broken limb is %.1f s old (over %s s): path 2 lapsed", since, c.burnCureExpire)
+  end
+  return 2, string.format("%s burn mending(s) over a broken limb, the last %.1f s ago", st.burnsOverLimbs, since)
+end
+
+-- The send path's echo when the fire path changes on a target (selectSpell): the switch to path 2 and the return.
+function magi.offense.noteFirePath()
+  local st = magi.offense.state
+  local path, why = magi.offense.firePath()
+  local was = isOurs(st.firePathWho) and st.firePathWas or 1
+  st.firePathWas, st.firePathWho = path, target
+  if path == was or not weAreMagi() then return end
+  if path == 2 then
+    magi.offense.echo("<orange_red>" .. target .. " cures burns before broken limbs: xx goes to fire path 2 (mudslide, firelash, emanation earth): " .. why .. ".")
+  else
+    magi.offense.echo("<orange_red>xx goes back to fire path 1 on " .. target .. ": " .. why .. ".")
+  end
 end
 
 -- 025's efreeti line, "<T> bursts into flame as a fiery efreeti spins into him.": the line names no owner, so another
@@ -1070,18 +1152,19 @@ function magi.offense.selectFireRoute(rec)
   local r = magi.resonance
   local st = magi.offense.state
   local t = target
-  local hp = magi.offense.getTargetHP()
+  local hp, hpText = magi.offense.killHealth()
   local burns = magi.offense.liveBurns()
   local conflagrated = st.conflagrated and burns > 0
-  local path = magi.offense.firePath()
+  local path, pathWhy = magi.offense.firePath()
   local scalded = st.scalded or magi.offense.hasAff("scalded")
   local route = "fire path " .. path
+  wSk(rec, "fire path " .. (3 - path), "%s: %s", route, pathWhy)
   local FIRE = { "fire" }
 
-  if hp <= magi.offense.config.stormhammerThreshold then
-    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s%% is at or under %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
   end
-  wSk(rec, "stormhammer", "%s: health %s%% is over %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "%s: health %s is not at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
 
   -- The old P3, kept: a target that is frozen AND hypothermic (an ally's work, or ours) cannot cure frozen, and a
   -- glaciate does "terrible damage upon those that are already frozen" (Elementalism.wiki:218). The fire route lays
@@ -1135,8 +1218,8 @@ function magi.offense.selectFireRoute(rec)
     if r.earth < 2 then
       return wGo(rec, "cast bombard at " .. t, "%s: earth %s is under 2", route, r.earth)
     end
-    if not st.shalestorm and r.earth == 2 then
-      return wGo(rec, "cast shalestorm at " .. t, "%s: shalestorm is down at earth 2", route)
+    if not st.shalestorm and r.earth >= 2 then
+      return wGo(rec, "cast shalestorm at " .. t, "%s: shalestorm is down at earth %s", route, r.earth)
     end
     return earthSetup(rec, route, r, burns)
   end
@@ -1168,6 +1251,35 @@ end
 -- cure emanation earth (calcified torso) they won't be off salve balance and this will not work. HOWEVER ... that is
 -- a cue for you to EZ kill them ... bombard them till i'm earth 3 emanation earth them, bombard again till earth 3
 -- and emanation earth them and they die." Every step reads the live state, so a cure or a fade re-derives it.
+-- THE FALLBACK CHAIN (the plan S review, item 6). The sim: against a perfect server-side curer the glaciate route
+-- stalls (S-water 0.779: S4 0%, S5 30%, S6 12%, below the fire tree; the lock about 0%). So a target that had
+-- glaciateStallWindows (2) fresh calcifications (each one a salve window, noteCalcify) and was never frozen at a round
+-- we sent goes to the fire route (selectFireRoute) for the rest of the fight with it. cc already goes to this route
+-- after lockGiveUpAfter s without the lock, so cc chains lock -> glaciate -> fire. A window still open gets its
+-- chance first. reset() (a target change) starts over. ww is not part of it.
+function magi.offense.glaciateStalled()
+  local st = magi.offense.state
+  if type(target) ~= "string" or target == "" then return false end
+  if isOurs(st.stalledWho) then return true, "it stalled earlier on this target" end
+  if isOurs(st.frozenSeenWho) or magi.offense.getAffProb("frozen") >= 0.5 then return false end
+  local n, need = st.calcifications or 0, magi.offense.config.glaciateStallWindows
+  if n < need then return false end
+  if magi.offense.freezeWindow() then return false end
+  return true, string.format("%s salve windows (fresh calcifications, config.glaciateStallWindows %s) and never frozen", n, need)
+end
+
+-- The send path's notes for vv and cc (selectSpell): frozen seen on this target, and the stall made to stay, with one echo.
+function magi.offense.noteGlaciateRound()
+  local st = magi.offense.state
+  if type(target) ~= "string" then return end
+  if magi.offense.getAffProb("frozen") >= 0.5 then st.frozenSeenWho = target end
+  if isOurs(st.stalledWho) then return end
+  local stalled, why = magi.offense.glaciateStalled()
+  if not stalled then return end
+  st.stalledWho = target
+  if weAreMagi() then magi.offense.echo("<orange_red>Glaciate stalled on " .. target .. ": " .. why .. ". The fire route now.") end
+end
+
 function magi.offense.selectGlaciateRoute(rec)
   local r = magi.resonance
   local st = magi.offense.state
@@ -1179,10 +1291,11 @@ function magi.offense.selectGlaciateRoute(rec)
   end
   wSk(rec, "glaciate", "%s: the target is not frozen", route)
 
-  local hp = magi.offense.getTargetHP()
-  if hp <= magi.offense.config.stormhammerThreshold then
-    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s%% is at or under %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+  local hp, hpText = magi.offense.killHealth()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
   end
+  wSk(rec, "stormhammer", "%s: health %s is not at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
 
   -- THE TORSO KILL: they did not cure the calcified torso, so they are not off salve and the freezes will not stick.
   if magi.offense.torsoUncured() then
@@ -1190,6 +1303,13 @@ function magi.offense.selectGlaciateRoute(rec)
       return wGo(rec, "cast emanation at " .. t .. " earth", "%s torso kill: the calcified torso was not cured, earth 3: emanation earth again (%s)", route, magi.offense.TORSO_UNVERIFIED)
     end
     return wGo(rec, "cast bombard at " .. t, "%s torso kill: the calcified torso was not cured: bombard to earth 3 (earth %s; %s)", route, r.earth, magi.offense.TORSO_UNVERIFIED)
+  end
+
+  -- THE FALLBACK (the plan S review, item 6): salve windows enough and never frozen: the fire route.
+  local stalled, swhy = magi.offense.glaciateStalled()
+  if stalled then
+    wSk(rec, "the glaciate route", "glaciate stalled: fire (%s, on %s)", swhy, t)
+    return magi.offense.selectFireRoute(rec)
   end
 
   -- THE FREEZES, in a salve window we can see.
@@ -1278,13 +1398,14 @@ end
 function magi.offense.selectLockSpell(rec)
   local r = magi.resonance
   local t = target
-  local hp = magi.offense.getTargetHP()
+  local hp, hpText = magi.offense.killHealth()
   local function has(a) return magi.offense.getAffProb(a) >= 0.5 end
   local function go(spell, why, ...) return wGo(rec, spell .. " at " .. t, "lock " .. why, ...) end
 
-  if hp <= magi.offense.config.stormhammerThreshold then
-    return wGo(rec, magi.offense.STORM, "lock: health %s%% is at or under %s%%", hp, magi.offense.config.stormhammerThreshold)
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
+    return wGo(rec, magi.offense.STORM, "lock: health %s is at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
   end
+  wSk(rec, "stormhammer", "lock: health %s is not at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
   -- [1] FINISHER
   if has("frozen") then return magi.offense.frozenFinisher(rec, "lock") end
   -- THE LOCK DOES NOT COME (plan S): a target that cures it as fast as we give it is frozen the other way.
@@ -1302,9 +1423,9 @@ function magi.offense.selectLockSpell(rec)
   -- [3] AIR EMANATION: paralysis, dizziness and a stun break their curing.
   if r.air == 3 then return wGo(rec, "cast emanation at " .. t .. " air", "lock [3]: air 3: emanation air (paralysis, dizziness, stun)") end
   -- [4] EARTH EMANATION at the kill threshold, or a torso they did not cure.
-  if r.earth == 3 and (hp < magi.offense.config.lockEarthBelow or magi.offense.torsoUncured()) then
-    return wGo(rec, "cast emanation at " .. t .. " earth", "lock [4]: earth 3 and health %s%% under %s%% or a torso not cured (%s; %s)",
-      hp, magi.offense.config.lockEarthBelow, magi.offense.torsoUncured(), magi.offense.TORSO_UNVERIFIED)
+  if r.earth == 3 and (hpUnder(hp, magi.offense.config.lockEarthBelow) or magi.offense.torsoUncured()) then
+    return wGo(rec, "cast emanation at " .. t .. " earth", "lock [4]: earth 3 and health %s under %s%% or a torso not cured (%s; %s)",
+      hpText, magi.offense.config.lockEarthBelow, magi.offense.torsoUncured(), magi.offense.TORSO_UNVERIFIED)
   end
   -- [5] EPILEPSY -> PARALYSIS: one fulminate away.
   if has("epilepsy") and not has("paralysis") then return go("cast fulminate", "[5]: epileptic, not paralysed: the fulminate paralyses") end
@@ -1400,13 +1521,13 @@ end
 function magi.offense.selectGroupSpell(rec)
   local r = magi.resonance
   local st = magi.offense.state
-  local hp = magi.offense.getTargetHP()
+  local hp, hpText = magi.offense.killHealth()
 
-  -- Stormhammer at higher threshold for group (50% instead of 25%)
-  if hp <= 50 then
-    return wGo(rec, magi.offense.STORM, "group mode stormhammer: health %s%% is at or under 50%%", hp)   -- selectSpell sends it (v4.7.430: this sent it itself)
+  -- Stormhammer at higher threshold for group (50% instead of 25%). A friend's call is a stamped reading too.
+  if hpAtMost(hp, 50) then
+    return wGo(rec, magi.offense.STORM, "group mode stormhammer: health %s is at or under 50%%", hpText)   -- selectSpell sends it (v4.7.430: this sent it itself)
   end
-  wSk(rec, "stormhammer", "group mode: health %s%% is over 50%%", hp)
+  wSk(rec, "stormhammer", "group mode: health %s is not at or under 50%%", hpText)
 
   -- Emanation fire at cap (damage)
   if r.fire == 3 then

@@ -39,9 +39,6 @@ patterns:
 ]]--
 
 if isTargeted(matches[2]) then
-  -- The Magi glaciate route's salve window opens on this row (mage/004 noteTargetSalve, plan S); a bluff row too:
-  -- their salve balance is spent either way.
-  if magi and magi.offense and magi.offense.noteTargetSalve then magi.offense.noteTargetSalve(matches[2]) end
   -- restore passive cures if needed
   if passiveFailsafe then restorePassiveCure() end
 
@@ -81,6 +78,10 @@ if isTargeted(matches[2]) then
   local L = lb and lb[target] and lb[target].hits
   local torso = (L and L.torso) or 0
   local who = target
+  -- The Magi routes' beliefs go with the V3 erase (mage/004 noteTorsoCured, the plan S review's item 2).
+  local function torsoCured()
+    if magi and magi.offense and magi.offense.noteTorsoCured then magi.offense.noteTorsoCured(who) end
+  end
 
   -- Hypothermia logic
   if haveAff("hypothermia") then
@@ -105,6 +106,7 @@ if isTargeted(matches[2]) then
       tempTimer(6.5, function()
           if target ~= who then return end
           erAff("calcifiedtorso")
+          torsoCured()
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
       end)
       salvetimer = 6.5
@@ -112,6 +114,7 @@ if isTargeted(matches[2]) then
       tempTimer(6.5, function()
           if target ~= who then return end
           erAff("calcifiedtorso")
+          torsoCured()
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
       end)
       salvetimer = 6.5
@@ -121,6 +124,7 @@ if isTargeted(matches[2]) then
       tempTimer(4, function()
           if target ~= who then return end
           erAff("calcifiedtorso")
+          torsoCured()
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
       end)
       salvetimer = 3.5
@@ -128,6 +132,7 @@ if isTargeted(matches[2]) then
       tempTimer(4, function()
           if target ~= who then return end
           erAff("calcifiedtorso")
+          torsoCured()
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
       end)
       salvetimer = 3.5
@@ -137,6 +142,13 @@ if isTargeted(matches[2]) then
   -- with a trauma up, and applied again 2.55 s later (ours/2026-11-02_122916_Antoninus.log:3059).
   elseif torso >= 98 and not (salveShortV3 and salveChargedAtV3 and getEpoch() - salveChargedAtV3 < 0.1) then
       salvetimer = 3.5 * (target_salveSlow and target_salveSlow() or 1)
+  end
+
+  -- The Magi glaciate route's salve window (mage/004 noteTargetSalve, plan S review item 1): the balance this row
+  -- holds, a restoration's (salvetimer) or, for any other salve, the ordinary one. A bluff row returned above, so it
+  -- never re-stamps the window of the first application.
+  if magi and magi.offense and magi.offense.noteTargetSalve then
+    magi.offense.noteTargetSalve(matches[2], salvetimer or nil)
   end
 
   -- Apply salve balance if any timer was set
