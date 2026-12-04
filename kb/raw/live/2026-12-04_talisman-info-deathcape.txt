@@ -1,0 +1,14 @@
+Source: the maintainer's own client (Leviticus, Magi, v4.7.605), 2026-12-04, in the Mnemosyne tower, answer to TALISMAN INFO DEATHCAPE, read from the Mudlet buffer. PROBE CAPE before it showed only the description, weight, mark and "It will reset to you." (no stack or reset time).
+Name: a sycophantic shoulder cape
+Keyword: deathcape
+Brief: When you kill a denizen, gain a bonus to your total max health. This increases up to 150% of your max, but will
+decrease back to normal levels if you go a time without killing a denizen. Does not work against loyals of any kind.
+Pieces:
+(1) the brocade for a sycophantic shoulder cape (capebrocade), level 1
+(1) the thread for a sycophantic shoulder cape (capethread), level 1
+(1) the enchantment for a sycophantic shoulder cape (capeenchantment), level 1
+(1) the velvet for a sycophantic shoulder cape (capevelvet), level 1
+Set: death
+Description: When you kill a denizen, gain a bonus to your total max health. This increases up to 150% of your max, but
+will decrease back to normal levels if you go a time without killing a denizen. Does not work against loyals of any
+kind.

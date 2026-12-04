@@ -9,6 +9,9 @@ require("mock_mudlet")
 
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
+-- The five Evocation lines are painted (fg, deselect: not in mock_mudlet); the restore at the end takes these away again.
+fg = function() end
+deselect = function() end
 
 local TL = dofile("src_new/tests/trigger_lib.lua")
 local LEV = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
@@ -375,6 +378,58 @@ describe("order and 012_Fortify", function()
     deliver(FORT_FILE, SIM_LINE)
     expect(sent[1]).toBe("queue add eqbal fortify all")
     expect(sent[2]).toBe("queue add eqbal bind all")
+  end)
+end)
+
+-- HIGHLIGHTED LIKE THE OTHER AOE BOON PROCS (the maintainer, 2026-12-04: "This needs to be highlighted like the rest of the AOE
+-- boons"). Each line through its REAL pattern and the REAL body of its trigger. Fire: kb/raw/live/hellfumes_evocation_2026-11-27.txt
+-- row 14. Quake cast and Earth proc: kb/raw/live/evocation_earth_proc_2026-11-28.txt rows 3-4. Water and Air: modelled on those two
+-- (no capture; WPROC_LINE and APROC_LINE above).
+describe("the Evocation lines are painted chartreuse bold, as the other AoE boon procs", function()
+  local FIRE_FILE = LEV .. "magi_offense_tracking/020_Evocation_Fire_Proc.lua"
+  local FIRE_LINE = "Elemental Fire manifests in a searing plume of Kkractle's wrath, scorching all around you in deadly smoke."
+  local CASES = { { QUAKE_FILE, QUAKE_LINE, "quakeCastAt" }, { PROC_FILE, PROC_LINE, "evocationEarthAt", "Evocation of Earth" },
+                  { FIRE_FILE, FIRE_LINE, "evocationFireAt", "Evocation of Fire" }, { WPROC_FILE, WPROC_LINE, "evocationWaterAt" },
+                  { APROC_FILE, APROC_LINE, "evocationAirAt" } }   -- Water and Air count no proc: their lines are INFERRED (020 R.PROC_UNCAPTURED)
+  local NAMES = { "line", "selectString", "setBold", "fg", "deselect", "resetFormat", "ataxiaWades" }
+  -- Deliver `text` to `file`: the formatting calls in order, the procs counted, and whether the pattern matched.
+  -- `broken` makes the selection fail, as it would on a line that is no longer in the buffer.
+  local function paint(file, text, broken)
+    local keep, calls, procs = {}, {}, {}
+    for _, n in ipairs(NAMES) do keep[n] = _G[n] end
+    line = text
+    selectString = function(s, n)
+      calls[#calls + 1] = "select " .. tostring(s == text) .. " " .. tostring(n)
+      if broken then error("no such line", 0) end
+      return 1
+    end
+    setBold = function(b) calls[#calls + 1] = "bold " .. tostring(b) end
+    fg = function(c) calls[#calls + 1] = "fg " .. tostring(c) end
+    deselect = function() calls[#calls + 1] = "deselect" end
+    resetFormat = function() calls[#calls + 1] = "reset" end
+    ataxiaWades = { onProc = function(b) procs[#procs + 1] = b end }
+    local ok, matched = pcall(deliver, file, text)
+    for _, n in ipairs(NAMES) do _G[n] = keep[n] end
+    return table.concat(calls, ", "), procs, ok and matched
+  end
+
+  it("each of the five lines: selected, bold, chartreuse, deselected, reset", function()
+    for _, c in ipairs(CASES) do
+      world(2)
+      local calls, _, matched = paint(c[1], c[2])
+      expect(matched).toBe(true)
+      expect(calls).toBe("select true 1, bold true, fg chartreuse, deselect, reset")
+    end
+  end)
+
+  it("the paint comes last: when it fails, the clock and the count are already done", function()
+    for _, c in ipairs(CASES) do
+      world(2)
+      local calls, procs = paint(c[1], c[2], true)
+      expect(calls).toBe("select true 1")
+      expect(ataxiaTemp[c[3]]).toBe(clock)
+      expect(procs[1]).toBe(c[4])                         -- nil for the cast line and for an inferred line, which count no proc
+    end
   end)
 end)
 

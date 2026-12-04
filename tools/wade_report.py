@@ -153,20 +153,24 @@ def advice(a):
 
 
 def insights(a, adv, review_top, made):
+    # THE BOON SCREEN IS SHORT (the maintainer, 2026-12-04: "We can be short and concise"): one line a fact, the name, the one
+    # number and its base in brackets. The details (how many times, past ripple 30, a health bar, the aimed hits) stay in the
+    # report's tables and, for the afflictions and the damage types, in the long texts below, which the client no longer prints.
     boons = {}
     for k in a["boon_kinds"]:
         if k["verdict"]:
             for b in k["boons"]:
-                boons[b] = plain("they end %d%% %s often for each \"%s\" boon that you hold" % (
-                    round(100 * abs(k["rr"] - 1)), "less" if k["verdict"] == "good" else "MORE", k["kind"]))
+                boons[b] = plain("wade ends: %d%% %s per \"%s\" boon held (%d wades)" % (
+                    round(100 * abs(k["rr"] - 1)), "fewer" if k["verdict"] == "good" else "MORE", k["kind"], len(a["data"]["wades"])))
     for b in a["boons"]:
         if b["verdict"]:
-            boons[b["boon"]] = plain("they end %s %s often while you hold it (held in %d wades)" % (
-                pct(abs(1 - b["rr"])), "less" if b["verdict"] == "good" else "MORE", b["wades"]))
+            boons[b["boon"]] = plain("wade ends: %s %s while held (%d wades)" % (
+                pct(abs(1 - b["rr"])), "fewer" if b["verdict"] == "good" else "MORE", b["wades"]))
     total = {k: sum(r[k] for r in a["parries"]) for k in ("ripples", "hits", "aim", "parry")}
     if total["ripples"] >= 10:
-        boons[wade_stats.PARRY_BOON] = plain("in %d ripples %d of %d hits were parried, and %d more were aimed at a limb" % (
-            total["ripples"], total["parry"], total["hits"] + total["parry"], total["aim"]))
+        seen = total["hits"] + total["parry"]
+        boons[wade_stats.PARRY_BOON] = plain("parried: %s of hits (%d hits, %d ripples)" % (
+            pct(total["parry"] / seen) if seen else "0%", seen, total["ripples"]))
     waves = {}
     for r in a["fights"]["wave"]:
         if r["deaths"]:
@@ -177,7 +181,8 @@ def insights(a, adv, review_top, made):
         if x["ripples"] or x["boons"]:
             affs[x["aff"]] = [plain("never came in %d recorded ripples" % f["n"] if not x["ripples"] else "came in %d of %d recorded ripples (%s), %d time%s%s" % (
                 x["ripples"], f["n"], pct(x["share"]), x["landed"] + x["stopped"], "" if x["landed"] + x["stopped"] == 1 else "s",
-                "; past ripple %d in %d of %d" % (wade_stats.DEEP, x["deep"], f["deep"]) if f["deep"] >= 10 else "")), round(x["rate"], 3)]
+                "; past ripple %d in %d of %d" % (wade_stats.DEEP, x["deep"], f["deep"]) if f["deep"] >= 10 else "")), round(x["rate"], 3),
+                round(x["share"], 3)]       # [the long text, the rate that scores (014), the share of ripples that the screen shows]
     n = sum(w["end_reason"] != "open" for w in a["data"]["wades"])
     top = [plain(x["head"] + ". " + x["text"]) for x in adv if x["strength"] != "note"][:3]
     top += ["review: " + plain(x) for x in review_top[:2]]
@@ -189,8 +194,83 @@ def insights(a, adv, review_top, made):
                                   pct(s), x["from"], x["n"], x["spike"][t])) for t, s in x["share"].items()}}
            for x in a.get("dmg_types") or [] if x["n"] >= 10]
     count.update({"dmg": dmg} if dmg else {})
-    return {"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
-            "top": top, "boons": boons, "waves": waves, **count}
+    count.update(hits_export(a))
+    return no_null({"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
+                    "top": top, "boons": boons, "waves": waves, **count})
+
+
+def no_null(v):
+    """The file without a JSON null: Mudlet's yajl reads a null as a userdata, and a userdata is TRUE in Lua (a boon with no boost
+    read as one with a boost, review of v4.7.610). A key whose value is None is left out; a list keeps its places."""
+    if isinstance(v, dict):
+        return {k: no_null(x) for k, x in v.items() if x is not None}
+    if isinstance(v, list):
+        return [no_null(x) for x in v]
+    return v
+
+
+def ability_text(b):
+    """One boon that changes an ability (wade_stats.abilities): how often we used that ability while we held the boon."""
+    if not b["held"]:
+        return "never held in %d recorded ripples: no count yet" % b["ripples"]
+    out = "%s %.1f times a ripple while you held it (%d ripple%s)" % (
+        "/".join(p.upper() for p in b["picks"]), b["per_ripple"], b["held"], "" if b["held"] == 1 else "s")
+    if b["per_min"] is not None:
+        out += ", %.1f a minute" % b["per_min"]
+    if b["share"] is not None:
+        out += ", %s of our damage" % pct(b["share"])
+    return out
+
+
+def proc_text(p):
+    """One proc boon (wade_stats.procs): how often its line came while we held it, against the chance that its text states."""
+    said = ", ".join(x for x in ("it says %d%%" % p["chance"] if p["chance"] is not None else "",
+                                 "once in %d s" % p["cooldown"] if p["cooldown"] else "") if x)
+    per = p["crit"] if p["gated"] else p["atk"]
+    out = "fired %d time%s in %d %s" % (p["procs"], "" if p["procs"] == 1 else "s", per, "crits" if p["gated"] else "attacks")
+    if p["rate"] is not None:
+        out += " (%.1f%%%s)" % (100 * p["rate"], "; " + said if said else "")
+    elif said:
+        out += " (%s)" % said
+    if p["per_min"] is not None:
+        out += ", %.1f a minute" % p["per_min"]
+    return out + ", while held in %d ripple%s" % (p["ripples"], "" if p["ripples"] == 1 else "s")
+
+
+def ability_line(b):
+    """The boon screen's line for a boon that changes an ability (the long text above stays in the report)."""
+    name = "/".join(p.upper() for p in b["picks"])
+    if not b["held"]:
+        return "%s: no count yet (never held in %d ripples)" % (name, b["ripples"])
+    return "%s: %.1f uses a ripple while held (%d)" % (name, b["per_ripple"], b["held"])
+
+
+def proc_line(boon, p):
+    """The boon screen's line for a proc boon: the share of our attacks (or crits) that its line came in, and their number."""
+    per, what = (p["crit"], "crits") if p["gated"] else (p["atk"], "attacks")
+    if p["rate"] is None:
+        return "%s: no count yet (no %s recorded while held)" % (boon, what[:-1])
+    rate = 100 * p["rate"]
+    return "%s: %s%% of our %s (%d)" % (boon, ("%.1f" % rate) if rate < 10 else ("%d" % round(rate)), what, per)
+
+
+def hits_export(a):
+    """OUR HITS for the boon screen (014 through 020 R.offence, R.ability, R.procLine). `off` has every row, also below the
+    minimum: the screen says "N of 10 ripples recorded with our hits" from the n of the first row."""
+    r = lambda v, d=3: None if v is None else round(v, d)
+    off = {c: [{"from": x["from"], "n": x["n"], "w": x["w"], "atk": r(x["atk"], 1), "kills": r(x["kills"], 2), "apk": r(x["apk"], 2),
+                "p": r(x["p"]), "m": r(x["m"], 2), "a": r(x["a"]), "eq": r(x["eq"]), "f": r(x["f"]),
+                "share": {t: r(s) for t, s in x["share"].items()}} for x in rows]
+           for c, rows in (a.get("offence") or {}).items()}
+    abil = {c: {b: {"text": plain(ability_line(x)), "share": r(x["share"]), "picks": x["picks"], "boost": x["boost"]}
+                for b, x in v["boons"].items()} for c, v in (a.get("abilities") or {}).items() if v["boons"]}
+    procs = {c: {b: plain(proc_line(b, x)) for b, x in v.items() if x["counted"]} for c, v in (a.get("procs") or {}).items()}
+    # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
+    # older than our hits" (no key: the screen is as before).
+    out = {"off": off}
+    out.update({"abil": abil} if abil else {})
+    out.update({"procs": {c: v for c, v in procs.items() if v}} if any(procs.values()) else {})
+    return out
 
 
 # --------------------------------------------------------------------------- the page
@@ -411,6 +491,42 @@ def decision_section(a):
                 d["rows"], d["wades"], d["echo_rows"], d["echo_wades"], held, cost, key, silent, echoes))
 
 
+def hits_section(a):
+    """"Our hits": attacks, crits, tiers, our skills and the boons that fire, from the wade log's `out` (020) and the decision log."""
+    off, ab, pr = a.get("offence") or {}, a.get("abilities") or {}, a.get("procs") or {}
+    if not off and not ab:
+        return ('<section><h2>Our hits</h2><p class="sub">No ripple with our hits yet: the wade log records them from the release that '
+                "added them (020 <code>out</code>), and the skills need the decision log.</p></section>")
+    f1 = lambda v, d=1: "" if v is None else "%.*f" % (d, v)
+    rows = [(c, x["from"], x["n"], f1(x["atk"]), f1(x["kills"]), f1(x["apk"]), pct(x["p"]), *("{:,}".format(x["tiers"][t]) for t in wade_stats.TIER_MULT),
+             f1(x["m"]), f1(x["ratio"]), pct(x["a"]), pct(x["eq"]), pct(x["f"])) for c, xs in sorted(off.items()) for x in xs]
+    hits = table(["class", "from ripple", "ripples", "attacks/ripple", "kills/ripple", "attacks/kill", "crit rate"] +
+                 ["%dx" % t for t in wade_stats.TIER_MULT] + ["mean multiplier (M)", "measured crit/plain", "attacks' share", "eq share", "fight share"], rows)
+    check = [(x["class"], x["without"], x["with"], pct(x["p0"]) if x["p0"] is not None else "", pct(x["p1"]) if x["p1"] is not None else "",
+              f1(x["c"]), pct(x["add"]) if x["add"] is not None else "", pct(x["mul"]) if x["mul"] is not None else "")
+             for x in a.get("crit_check") or [] if x["shown"]]
+    waiting = ["%s: %d without, %d with" % (x["class"], x["without"], x["with"]) for x in a.get("crit_check") or [] if not x["shown"]]
+    crit = (table(["class", "ripples without", "ripples with", "crit rate without", "crit rate with", "points held", "if it adds", "if it multiplies"], check)
+            if check else '<p class="sub">Not yet: each side needs %d recorded ripples (%s).</p>' % (
+                wade_stats.CRIT_CHECK_LEAST, "; ".join(waiting) or "no ripple yet"))
+    skills = "".join("<h3>%s: %d ripples, %.0f minutes, %d rounds that picked (a use is one decision; its repeats are rounds)</h3>%s" % (esc(c), v["ripples"], v["minutes"], v["rounds"], table(
+        ["pick", "uses", "a ripple", "a minute", "share of rounds", "attacks recorded", "share of our damage", "damage an attack"],
+        [(p, x["uses"], f1(x["per_ripple"]), f1(x["per_min"]), pct(x["rounds"]), x["atk"], pct(x["share"]) if x["share"] is not None else "",
+          "{:,.0f}".format(x["per_use"]) if x["per_use"] else "") for p, x in sorted(v["picks"].items(), key=lambda kv: -kv[1]["per_ripple"])]))
+        for c, v in sorted(ab.items()))
+    boons = table(["class", "boon", "its picks", "boost", "what our wades say"], [
+        (c, b, ", ".join(x["picks"]), "+%d%%" % x["boost"] if x["boost"] else "proc", ability_text(x))
+        for c, v in sorted(ab.items()) for b, x in sorted(v["boons"].items())], "No boon is tied to a pick yet.")
+    procs = table(["class", "boon", "counted", "what our wades say"], [
+        (c, b, "yes" if x["counted"] else "no trigger", proc_text(x) if x["counted"] else "its proc line is not captured: no count")
+        for c, v in sorted(pr.items()) for b, x in sorted(v.items())], "No proc boon held in a recorded ripple yet.")
+    return ('<section><h2>Our hits</h2><p class="sub">An attack is the damage rows up to a cost line (Equilibrium used / Balance used); '
+            "damage with no cost line is passive. The crit tiers are HELP 13.8 (2x to 32x); plane-razing at 64x is UNCONFIRMED. The "
+            "boon screen shows these numbers from %d recorded ripples on; they do not change its score.</p>%s<h3>Does +N%% crit chance add N points?"
+            "</h3>%s<h3>Boons that change one of our skills</h3>%s<h3>Boons that fire</h3>%s<details><summary>Every pick, per class</summary>%s</details></section>" % (
+                wade_stats.OFF_LEAST, hits, crit, boons, procs, skills or '<p class="sub">No decision row in a recorded ripple yet.</p>'))
+
+
 def page(a, adv, review, made, explained=None):
     wades, fit, rec = a["data"]["wades"], a["fit"], a["fights"]["recorded"]
     done = [w for w in wades if w["end_reason"] != "open"]
@@ -440,12 +556,14 @@ def page(a, adv, review, made, explained=None):
                        fit["slope"] * 10, fit["mean"], chart_classes(a["classes"])))
         eco, spd = a["economy"], a["speed"]
         out.append("<details><summary>Table, with kills and gold per hour</summary>%s</details></section>" % table(
-            ["class", "wades", "expected", "median", "best", "ended by ripple 15", "hours", "kills/h", "gold/h", "ripples/h", "damage dealt/s"],
+            ["class", "wades", "expected", "median", "best", "ended by ripple 15", "hours", "kills/h", "gold/h", "ripples/h",
+             "damage dealt/s (ripples with our hits)"],
             [(c["class"], c["n"], "%.0f" % c["fair"], "%g" % c["median"], c["best"], pct(c["early"]),
               "%.0f" % eco[c["class"]]["hours"] if c["class"] in eco else "", "%.0f" % eco[c["class"]]["kph"] if c["class"] in eco else "",
               "{:,.0f}".format(eco[c["class"]]["gph"]) if c["class"] in eco else "",
               "%.1f" % spd[c["class"]]["rph"] if c["class"] in spd else "",
-              "{:,.0f}".format(spd[c["class"]]["dps"]) if c["class"] in spd and spd[c["class"]]["dps"] else "") for c in a["classes"]]))
+              "{:,.0f} ({})".format(spd[c["class"]]["dps"], spd[c["class"]]["dps_n"]) if c["class"] in spd and spd[c["class"]]["dps"] else "")
+             for c in a["classes"]]))
     if done:
         out.append('<section><h2>Where wades end</h2><p class="sub">Of the wades that faced a ripple, the share that ended in it. Ripples that '
                    "fewer than 10 wades faced are in the table only. The old history does not say why a wade ended: a death or WADE LEAVE.</p>%s"
@@ -470,6 +588,7 @@ def page(a, adv, review, made, explained=None):
                    table(heads, rows([b for b in a["boons"] if b["wades"] >= 5]))))
     out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
     out.append(decision_section(a))
+    out.append(hits_section(a))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}
     part = lambda g: table([g, "ripples", "deaths", "close calls"], [(r["key"], r["faced"], r["deaths"], r["close"]) for r in f[g][:15]])
@@ -539,6 +658,7 @@ def facts(a, adv):
         "damage_sources": short(a["damage"][:25], "mob", "kind", "n", "total", "biggest"),
         "waves": a["fights"]["wave"][:15], "bosses": a["fights"]["boss"][:15], "affixes": a["fights"]["affix"][:25],
         "parries": a["parries"],
+        "our_hits": {c: short(rows, "from", "n", "atk", "kills", "apk", "p", "m", "ratio", "a", "eq", "f") for c, rows in (a.get("offence") or {}).items()},
         "tactics": short(sorted(d["tactics"], key=lambda t: -t["n"])[:40], "wade", "ripple", "what", "refused", "n"),
         "close_calls": short([r for r in d["ripples"] if (r["minhp"] or 100) < 20][-20:], "wade", "ripple", "minhp", "sec", "spawn", "boss", "din"),
         "deaths": [dict({k: x[k] for k in ("wade", "ripple", "killer", "boss", "lives", "sec", "auto", "room")}, at=when(x["t"]),
@@ -610,7 +730,7 @@ def publish(profile, out, a, adv, now, fresh=False):
     ins["news"] = wade_death.news(state)
     if fresh:
         ins["made"] = int(state.get("report_at", now))
-    write_file(os.path.join(target, "insights.json"), json.dumps(ins, indent=1))
+    write_file(os.path.join(target, "insights.json"), json.dumps(no_null(ins), indent=1))
     state_set(out, **{"fresh_at" if fresh else "report_at": now})
     return os.path.join(target, "report.html")
 

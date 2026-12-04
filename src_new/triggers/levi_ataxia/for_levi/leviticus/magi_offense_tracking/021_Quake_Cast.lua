@@ -41,3 +41,12 @@ patterns:
 -- and by the lapse check in mnemosyne/018_Magi_Kite.lua.
 ataxiaTemp = ataxiaTemp or {}
 ataxiaTemp.quakeCastAt = getEpoch()
+
+-- HIGHLIGHTED LIKE THE OTHER AOE BOON PROCS (the maintainer, 2026-12-04: "This needs to be highlighted like the rest of the AOE
+-- boons"): chartreuse bold, as the Cleave splash (denizen_attacks_misc_lines/026) and Timequake (highlighting/048). Last, so
+-- that a failure here cannot skip the clock above. Test: tests/test_magi_evocations.lua.
+selectString(line, 1)
+setBold(true)
+fg("chartreuse")
+deselect()
+resetFormat()

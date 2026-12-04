@@ -32,12 +32,18 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^Damage dealt: (\d+) \((\w+)\)\.$
+- pattern: ^Damage dealt: (\d+) \(([^)]+)\)\.$
   type: 1
 ]]--
 
+-- TWO-WORD TYPES (2026-12-04). The pattern was `\((\w+)\)`, and "Damage dealt: 41234 (physical blunt)." (our quake, kb/raw/logs/
+-- 2026-12-04_bravado-blazing-deaths.txt) never matched: 70 of the 626 dealt rows in kb/raw are "physical blunt" or "physical
+-- cutting", and none of them reached bashStats or the DPS. `[^)]+` as Health Lost By Type (351) reads its types.
 local amount = tonumber(matches[2])
 local dtype = matches[3]
+
+-- The wade log (mnemosyne/020): our hits per ripple. Its entries run in pcall.
+if ataxiaWades and ataxiaWades.onDealt then ataxiaWades.onDealt(amount, dtype) end
 
 -- Magi: our hits land, so the surge count starts over (basher/002).
 if ataxiaBasher_magiSurgeHit then ataxiaBasher_magiSurgeHit() end

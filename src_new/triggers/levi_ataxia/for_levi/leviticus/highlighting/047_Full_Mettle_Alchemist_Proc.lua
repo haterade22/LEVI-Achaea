@@ -34,6 +34,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Full Mettle Alchemist") end
+
 -- FULL METTLE ALCHEMIST paying off (captured live 2026-08-12): "While attuned to Aspar,
 -- critical strikes will restore 2% health and 2% mana." Same treatment as the Sharp Mind proc
 -- (highlighting/040) at the user's request -- highlight only, no boon flag, nothing reads it.

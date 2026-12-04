@@ -34,6 +34,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Sharp Mind") end
+
 -- The SHARP MIND boon paying off (captured live 2026-08-03). Highlight only -- the user's
 -- scope, explicitly: "we can just highlight that as a pale blue". No boon flag, no mechanics,
 -- nothing reads it. If it later turns out to be worth gating something on, the flag can be

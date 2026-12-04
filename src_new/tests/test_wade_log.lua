@@ -38,7 +38,7 @@ raiseEvent = function(ev) for _, h in ipairs(handlers) do if h.ev == ev and type
 getMudletHomeDir = function() return "/home/levi" end
 ataxiaEcho = function(m) echoes[#echoes + 1] = tostring(m) end
 cecho, echo, decho = function() end, function() end, function() end
-for _, name in ipairs({ "fg", "bg", "selectString", "resetFormat", "deselect", "replace", "deleteLine", "moveCursor", "insertText" }) do
+for _, name in ipairs({ "fg", "bg", "selectString", "resetFormat", "deselect", "replace", "deleteLine", "moveCursor", "insertText", "setBold" }) do
   _G[name] = function() return 0 end
 end
 send = function(c) if c ~= "wade status" then sent[#sent + 1] = c end end -- `wade status` is the explorer's and the reporter's
@@ -76,7 +76,9 @@ io = setmetatable({
 -- What the trigger bodies call in other systems: not under test here.
 for _, name in ipairs({ "ataxiaGoWade_onWadeStart", "ataxiaGoWade_onEntered", "ataxiaGoWade_onDeath", "ataxiaGoWade_coinLeft",
   "ataxiaGoWade", "ataxiaBasher_mnemHere", "bashStats_recordIncoming", "ataxiaBasher_lastStandHit", "ataxiaWhy", "resetBashingStats",
-  "ataxiaBasher_berserkersEdgeRevert", "ataxia_isClass", "systemDefup" }) do _G[name] = nil end
+  "ataxiaBasher_berserkersEdgeRevert", "ataxia_isClass", "systemDefup",
+  -- the other readers of trigger 350 (basher/002, /003, /009) and of the cost line: another test file can leave them defined
+  "bashStats_recordDamage", "ataxiaBasher_magiSurgeHit", "ataxiaBasher_rageProbeHit", "ataxiaBasher_bardBackHit", "ataxia_noteRecovery" }) do _G[name] = nil end
 
 local function world()
   clock, timers, temps, echoes, sent, files, buffer, handlers, opened, json = 1000, {}, {}, {}, {}, {}, {}, {}, {}, nil
@@ -88,7 +90,7 @@ local function world()
   ataxiaWades = nil
   target = nil
   gmcp = { Char = { Status = { class = "Magi", race = "Horkval", level = "101 (50.5%)", gold = "2000", name = "Leviticus" },
-                    Vitals = { hp = "6000", maxhp = "6000", maxmp = "5000" } }, Room = { Info = { num = 1, name = "a dune" } } }
+                    Vitals = { hp = "6000", maxhp = "6000", maxmp = "5000", eq = "1", bal = "1" } }, Room = { Info = { num = 1, name = "a dune" } } }
   for _, f in ipairs({ "001_HTTP_Client", "002_Reporter_API", "004_Parsers", "007_History", "015_Boon_Combos", "020_Wade_Log" }) do
     dofile(SCR .. "mnemosyne/" .. f .. ".lua")
   end
@@ -554,6 +556,7 @@ describe("wade log: the fight", function()
 
   it("afflictions: landed, stopped by an immunity, how long, and the venoms with no name", function()
     world()
+    local keepBold = setBold
     gotUnknownAff, setBold = function() end, function() end
     feed(status(5))
     affs("Add", { name = "clumsiness" })                       -- before GO!: a boon's own, it did not come in the ripple
@@ -577,7 +580,7 @@ describe("wade log: the fight", function()
     feed(status(6)); feed("GO!"); wait(3); leftLine(); affs("List", {}); wait(121)   -- the next ripple: what we still have, and nothing that came
     expect(rows("rip")[2]:match('"aff":(%b{})')).toBe('{"asthma":[0,0,3],"burning":[0,0,3],"clumsiness":[0,0,3],"nausea":[0,0,3]}')
     expect(has(rows("rip")[2], '"hid":0')).toBeTrue()
-    gotUnknownAff, setBold = nil, nil
+    gotUnknownAff, setBold = nil, keepBold
   end)
 
   it("a death saves the window's text from GO! on, without the talk of other players", function()
@@ -649,13 +652,13 @@ describe("wade log: the hooks in the swarm ladder, the stat box and the advisor"
     local list = { { name = "Songstep", description = "Your dances are free." }, { name = "Iron Throat", description = "Gain 25% resistance to asphyxiation damage." } }
     local okA, e1 = pcall(M.offerSummary, list)
     local plain = table.concat(out)
-    files["/home/levi/wades/insights.json"], json, out = "{}", { boons = { Songstep = "20% fewer wades end" } }, {}
+    files["/home/levi/wades/insights.json"], json, out = "{}", { boons = { Songstep = "wade ends: 20% fewer while held (12 wades)" } }, {}
     clock = clock + 1000
     local okB, e2 = pcall(M.offerSummary, list)
     local full = table.concat(out)
     cecho = keep
     if not (okA and okB) then error(tostring(e1) .. " / " .. tostring(e2), 0) end
-    local row = "\n      <cadet_blue>your wades: 20% fewer wades end<reset>"
+    local row = "\n      <cadet_blue>wade ends: 20% fewer while held (12 wades)<reset>"
     expect(has(full, row)).toBeTrue()
     expect((full:gsub(row:gsub("%p", "%%%0"), ""))).toBe(plain)
   end)
@@ -683,8 +686,10 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
     return by, table.concat(out)
   end
   local function tower(n)
-    return { affn = n, affw = 3, affs = { confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }, haemophilia = { "came in 8 of 40", 0.2 },
-                                aeon = { "never came in 40 recorded ripples", 0 }, paralysis = { "came in 30 of 40", 0.75 } } }
+    -- wade_report.insights: [the long text, the rate that scores, the share of ripples that the screen shows]. Paralysis came in 60%
+    -- of the ripples and scores by its rate past ripple 30 (75%); haemophilia is a row of a file older than the share.
+    return { affn = n, affw = 3, affs = { confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05, 0.05 }, haemophilia = { "came in 8 of 40", 0.2 },
+                                aeon = { "never came in 40 recorded ripples", 0, 0 }, paralysis = { "came in 24 of 40 recorded ripples (60%)", 0.75, 0.6 } } }
   end
 
   it("rare counts less, common counts more, and the reason is on the screen", function()
@@ -695,29 +700,35 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
     expect(by.Lithe).toBe(12)          -- 8 x 1.5, and no more
     expect(by["Mind Palace"]).toBe(8)  -- "mental" is no affliction that the analysis can count
     expect(by.Plaguewalker).toBe(8)
-    expect(has(out, "\n      <cadet_blue>your wades: confusion came in 2 of 40 recorded ripples (5%), 9 times<reset>")).toBeTrue()
-    expect(has(out, "your wades: aeon never came in 40 recorded ripples")).toBeTrue()
-    expect(has(out, "your wades: mental")).toBeFalse()
+    -- One short line a fact (the maintainer, 2026-12-04): the name, the share of ripples (never the rate), the ripples.
+    expect(has(out, "\n      <cadet_blue>confusion: 5% of ripples (40)<reset>")).toBeTrue()
+    expect(has(out, "\n      <cadet_blue>paralysis: 60% of ripples (40)<reset>")).toBeTrue()
+    expect(has(out, "\n      <cadet_blue>aeon: 0% of ripples (40)<reset>")).toBeTrue()
+    expect(has(out, "\n      <cadet_blue>haemophilia: came in 8 of 40<reset>")).toBeTrue()   -- no share in an older row: its text
+    expect(has(out, "mental:")).toBeFalse()
+    expect(has(out, "your wades")).toBeFalse()
   end)
 
   it("with few ripples the count is shown and the score waits; with none nothing changes", function()
     local by, out = score(tower(29))
     expect(by.Hyperfixate).toBe(8)
-    expect(has(out, "your wades: confusion came in 2 of 40")).toBeTrue()
+    expect(has(out, "confusion: 5% of ripples (29)")).toBeTrue()
     local two = tower(40)
     two.affw = 2                                             -- the ripples of two wades
     by, out = score(two)
     expect(by.Hyperfixate).toBe(8)
-    expect(has(out, "your wades: confusion came in 2 of 40")).toBeTrue()
+    expect(has(out, "confusion: 5% of ripples (40)")).toBeTrue()
     two.affw = nil                                           -- a file older than v4.7.600
-    by = score(two)
+    two.affs.confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }   -- and older than the share: read from the text
+    by, out = score(two)
     expect(by.Hyperfixate).toBe(8)
+    expect(has(out, "confusion: 5% of ripples (40)")).toBeTrue()
     by, out = score(nil)
     expect(by.Hyperfixate).toBe(8)
-    expect(has(out, "your wades:")).toBeFalse()
+    expect(has(out, "of ripples")).toBeFalse()
     by, out = score({ affn = "x", affs = "y" })
     expect(by.Hyperfixate).toBe(8)
-    expect(has(out, "your wades:")).toBeFalse()
+    expect(has(out, "of ripples")).toBeFalse()
   end)
 end)
 
@@ -769,7 +780,8 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     expect(by["Shin Enhanced"]["+10% Magical resistance, 1% of our damage"]).toBe(3)    -- x0.25, the least
     expect(by["Shin Enhanced"]["+10% Electric resistance"]).toBe(10)                    -- a type with no row keeps the weight
     expect(by["Rose of Pain"]["-20% Fire weakness, 16% of our damage"]).toBe(-14)        -- -20 x 1.5 x 0.48
-    expect(has(out, "\n      <cadet_blue>your wades: fire was 16% of the damage from ripple 1 on<reset>")).toBeTrue()
+    expect(has(out, "\n      <cadet_blue>fire: 16% of damage taken (46 ripples)<reset>")).toBeTrue()   -- short: the long text is not shown
+    expect(has(out, "was 16%")).toBeFalse()
     by = score({ dmg = { row(1, 46, 0.16, 3, 0.9) } }, 5)
     expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage"]).toBe(20) -- 2.7, and 2.0 is the most
   end)
@@ -781,35 +793,36 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     expect(by["Arcane Will"]["-10% Physical weakness, 43% of our damage"]).toBe(-19)   -- -10 x 1.5 x 1.29
     expect(by["Arcane Will"]["costs 10% physical resistance"]).toBeNil()              -- not a second charge
     expect(by["Arcane Will"]["+25% Magical resistance, 1% of our damage"]).toBe(6)      -- 25 x 0.25, the least
-    expect(has(out, "\n      <cadet_blue>your wades: physical was physical<reset>")).toBeTrue()
+    expect(has(out, "\n      <cadet_blue>physical: 43% of damage taken (46 ripples)<reset>")).toBeTrue()
   end)
 
   it("deep in the wade the deeper row counts, once it has enough ripples; before it, never", function()
     local by, out = score(tower(46, 40), 25)
     expect(by["Corrupted Flesh"]["+66% Fire resistance, 4% of our damage"]).toBe(17)     -- 0.04 x 3 < 0.25
-    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    expect(has(out, "fire: 4% of damage taken (40 ripples from ripple 21)")).toBeTrue()
     by = score(tower(46, 40), 5)
     expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- a boon taken at 5 pays from 5 on
     by = score({ dmg = { row(1, 46, 0.16, 3), row(21, 40, 0.04, 2) } }, 25)
     expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- the deep row has two wades: the next one counts
     by, out = score(tower(46, 23), 25)
     expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)
-    expect(has(out, "your wades: fire was 16% of the damage from ripple 1 on")).toBeTrue()
-    expect(ataxiaWades.dmgShare("Fire", 0, 30, 3)).toBe("was 16% of the damage from ripple 1 on")
+    expect(has(out, "fire: 16% of damage taken (46 ripples)")).toBeTrue()
+    expect(ataxiaWades.dmgShare("Fire", 0, 30, 3)).toBe("was 16% of the damage from ripple 1 on")   -- the long text stays in the data
+    expect(select(5, ataxiaWades.dmgShare("Fire", 25, 30, 3))).toBe(1)
   end)
 
   it("with few ripples or few wades the share is shown and the score waits; with none or a broken file nothing changes", function()
     local by, out = score(tower(29, 5), 25)
     expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
-    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    expect(has(out, "fire: 4% of damage taken (5 ripples from ripple 21)")).toBeTrue()
     by, out = score(tower(46, 40, 2), 25)                  -- the ripples of two wades: two towers, not a sample
     expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
-    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    expect(has(out, "fire: 4% of damage taken (40 ripples from ripple 21)")).toBeTrue()
     by = score({ dmg = { { from = 1, n = 46, share = { Fire = 0.16 }, text = { Fire = "x" } } } }, 25)   -- a file older than v4.7.600
     expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
     by, out = score(nil, 25)
     expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
-    expect(has(out, "your wades:")).toBeFalse()
+    expect(has(out, "of damage taken")).toBeFalse()
     for _, bad in ipairs({ { dmg = "x" }, { dmg = { { from = "a" }, 7 } }, { dmg = { { from = 1, n = 50, w = 5, share = 3, text = { Fire = "x" } } } } }) do
       by = score(bad, 25)
       expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
@@ -1011,6 +1024,450 @@ describe("wade log: the analysis comes back", function()
     files["/home/levi/wades/report.html"] = "x"
     ataxiaWades.command("report")
     expect(opened[1]).toBe("file:////home/levi/wades/report.html")
+  end)
+end)
+
+-- OUR HITS (020 `out`, 2026-12-04). The REAL triggers 350 (Damage Dealt), 334 (Crits), curing_bals/014 (Recovery Used) and the
+-- proc triggers; the hook line of the REAL prompt trigger 318 (a type-7 trigger has no pattern to feed, so its line is read
+-- from the file and run as the prompt would run it); the REAL decision log 034 for the pick.
+local HIT_FILES = { "350_Damage_Dealt", "334_Crits", "curing_bals/014_Recovery_Used", "denizen_attacks_misc_lines/021_Denizen_Stun_Boon_AoE",
+  "denizen_attacks_misc_lines/026_Cleave_Splash", "highlighting/057_Barons_Bro_Proc", "clean-up/001_Queue_Scanning" }
+local HITS = {}
+for _, f in ipairs(HIT_FILES) do HITS[#HITS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end
+local PROMPT_HOOK
+do
+  local f = realIo.open(TRG .. "318_Prompt_Trigger.lua")
+  local src = f:read("*a")
+  f:close()
+  local hook = src:match("\n(if ataxiaWades and ataxiaWades%.onPrompt then [^\n]*)")
+  PROMPT_HOOK = hook and assert(loadstring(hook))
+end
+local function prompt()
+  if not PROMPT_HOOK then error("318_Prompt_Trigger.lua has no wade-log hook line", 0) end
+  PROMPT_HOOK()
+end
+local function hit(text)
+  line = text
+  for _, tr in ipairs(HITS) do
+    local m = TL.captures(tr.pats, text)
+    if m then matches = m; dofile(tr.path) end
+  end
+end
+local function fresh()
+  world()
+  ataxiaBasher.enabled = true          -- the basher fights the tower: its line triggers (021, 024, 026) are on
+  bashStats.criticals = { ["2x"] = 0, ["4x"] = 0, ["8x"] = 0, ["16x"] = 0, ["32x"] = 0, ["64x"] = 0 }
+  bashStats.crits = 0
+  feed(status(45)); feed("GO!")
+end
+local function ours() return (rows("rip")[1] or ""):match('"out":(%b{})') end
+
+describe("wade log: our hits", function()
+  it("an attack is its damage rows up to the cost line; damage that the prompt closes is passive", function()
+    fresh()
+    -- kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt rows 79, 93 and 104 (the quake round), the clock time cut off
+    hit("Damage dealt: 41234 (physical blunt).")
+    hit("Damage dealt: 207 (physical blunt).")
+    hit("Equilibrium used: 2.49s.")
+    prompt()
+    -- DERIVED, not captured: kb/raw/logs/ours/2026-12-01_091132_Aegoth.log:6462 "Saibel has scored a CRUSHING CRITICAL hit!"
+    -- with "Saibel has" made "You have". No first-person crit row is in kb/raw: 334 deletes ours while the basher runs.
+    hit("You have scored a CRUSHING CRITICAL hit!")
+    hit("Damage dealt: 64574 (cold).")          -- raw 136
+    hit("Equilibrium used: 1.56s.")             -- raw 139
+    hit("Damage dealt: 61088 (unblockable).")   -- raw 65: the culling blade, no cost line before the prompt (raw 76)
+    prompt()
+    hit("Balance used: 1.0s.")                  -- raw 232: no damage before it, no attack
+    bashStats.combatTime = bashStats.combatTime + 7
+    left()
+    expect(ours()).toBe('{"atk":2,"bal":0,"cdmg":64574,"crit":1,"dmg":{"cold":64574,"physical blunt":41441},"eq":2,'
+      .. '"lines":{"4":"You have scored a CRUSHING CRITICAL hit!"},"pas":{"unblockable":61088},"pcrit":0,"pdmg":41441,'
+      .. '"pk":{"other":[2,106015,1]},"procs":{},"sec":7,"tier":{"4":1}}')
+    expect(bashStats.criticals["4x"]).toBe(1)                       -- 334 counts on
+    expect(bashStats.damageByType["physical blunt"]).toBe(41441)    -- a two-word type reaches the DPS (350's pattern)
+  end)
+
+  it("without cost lines (CONFIG SEEBALANCES off) a ripple with damage writes no out; with one it does", function()
+    fresh()
+    -- kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt rows 79, 93, 136 with their cost lines left out (the game prints no
+    -- "Equilibrium used" without CONFIG SEEBALANCES), each closed by the prompt
+    hit("Damage dealt: 41234 (physical blunt)."); hit("Damage dealt: 207 (physical blunt)."); prompt()
+    hit("Damage dealt: 64574 (cold)."); prompt()
+    left()
+    expect(ours()).toBeNil()
+    expect((rows("rip")[1] or ""):find('"dout":', 1, true) ~= nil).toBeTrue()       -- the ripple itself is written
+    fresh()
+    hit("Balance used: 1.0s.")                  -- raw 232: a cost line with no damage before it is no attack, but proves them on
+    hit("Damage dealt: 61088 (unblockable)."); prompt()
+    left()
+    expect(has(ours(), '"atk":0') and has(ours(), '"pas":{"unblockable":61088}')).toBeTrue()
+  end)
+
+  it("a crit takes the highest tier of its attack, and the first line of each tier is kept once a session", function()
+    fresh()
+    -- DERIVED as above: Tabethys.log:861 "Sinit has scored a CRITICAL hit!", Tabethys.log:776 "Tabethys has scored an
+    -- ANNIHILATINGLY POWERFUL CRITICAL hit!" (kb/raw/logs/ours/2026-10-28_073547_Tabethys.log)
+    hit("You have scored an ANNIHILATINGLY POWERFUL CRITICAL hit!")   -- two hits in one attack (a cleave): the higher counts
+    hit("You have scored a CRITICAL hit!")
+    hit("Damage dealt: 3844 (cold).")           -- raw 145
+    hit("Equilibrium used: 1.56s.")
+    hit("You have scored a CRITICAL hit!")
+    hit("Damage dealt: 3528 (cold).")           -- raw 214
+    hit("Equilibrium used: 1.56s.")
+    left()
+    local o = ours()
+    expect(has(o, '"tier":{"16":1,"2":1}')).toBeTrue()
+    expect(has(o, '"lines":{"16":"You have scored an ANNIHILATINGLY POWERFUL CRITICAL hit!","2":"You have scored a CRITICAL hit!"}')).toBeTrue()
+    expect(has(o, '"crit":2') and has(o, '"cdmg":7372')).toBeTrue()
+  end)
+
+  it("the pick of the last basher round that sent names the attack (the real decision log); with the log off: other", function()
+    local keep = { cecho = cecho, echo = echo, decho = decho, hecho = hecho }
+    fresh()
+    dofile(SCR .. "misc_scripts/034_Decision_Log.lua")
+    ataxiaWhy.open("basher"); ataxiaWhy.pick("quake", "test"); ataxiaWhy.onSent("queue addclearfull freestand cast quake"); ataxiaWhy.close("basher")
+    hit("Damage dealt: 41234 (physical blunt)."); hit("Equilibrium used: 2.49s.")
+    ataxiaWhy.open("basher"); ataxiaWhy.hold("no target here"); ataxiaWhy.close("basher")   -- sent nothing: the last that sent counts
+    hit("Damage dealt: 3844 (cold)."); hit("Equilibrium used: 1.56s.")
+    ataxiaWhy.open("basher"); ataxiaWhy.pick("freeze", "test"); ataxiaWhy.onSent("queue addclearfull freestand cast freeze"); ataxiaWhy.close("basher")
+    hit("Damage dealt: 64574 (cold)."); hit("Equilibrium used: 1.56s.")
+    left()
+    expect(has(ours(), '"pk":{"freeze":[1,64574,0],"quake":[2,45078,0]}')).toBeTrue()
+    fresh()
+    ataxia.settings.why = { on = false }
+    ataxiaWhy.open("basher"); ataxiaWhy.pick("quake", "test"); ataxiaWhy.onSent("cast quake"); ataxiaWhy.close("basher")
+    hit("Damage dealt: 41234 (physical blunt)."); hit("Equilibrium used: 2.49s.")
+    left()
+    expect(has(ours(), '"pk":{"other":[1,41234,0]}')).toBeTrue()
+    ataxiaWhy = nil
+    for k, v in pairs(keep) do _G[k] = v end
+  end)
+
+  it("the pick is stamped when the game runs its command, not when a round is sent; an old label is other", function()
+    local keep = { cecho = cecho, echo = echo, decho = decho, hecho = hecho, queue_Scan = queue_Scan }
+    queue_Scan = function() end                 -- clean-up/001's own reader: not under test here
+    fresh()
+    dofile(SCR .. "misc_scripts/034_Decision_Log.lua")
+    local function round(pick, sent)
+      ataxiaWhy.open("basher"); ataxiaWhy.pick(pick, "test"); ataxiaWhy.onSent(sent); ataxiaWhy.close("basher")
+    end
+    local STORM = "queue addclearfull freestand stand;wield left staff569815;wield right shield45368;;cast stormhammer at 682060"
+    local STAFF = "queue addclearfull freestand staffcast horripilation at Boulden"   -- kb/raw/logs/ours/2026-12-02_105932_Aegoth.log:344
+    local RAN = "[System]: Running queued freestand command: STAFFCAST HORRIPILATION AT BOULDEN"   -- the same log, :349, verbatim
+    -- Stormhammer is sent with equilibrium up: the game runs it at once. Its packet starts with GMCP (equilibrium down), and the
+    -- basher's next round, the staffcast, is sent before the packet's text: it waits in the queue for the next equilibrium.
+    round("stormhammer", STORM)
+    gmcp.Char.Vitals.eq = "0"
+    round("staffcast", STAFF)
+    hit("Damage dealt: 3844 (cold)."); hit("Equilibrium used: 1.56s.")              -- bravado raw 145
+    gmcp.Char.Vitals.eq = "1"
+    hit(RAN)
+    hit("Damage dealt: 3528 (cold)."); hit("Equilibrium used: 1.56s.")              -- bravado raw 214
+    -- A label holds R.PICK_TTL seconds: damage long after the last round ran is no pick's.
+    wait(6)
+    hit("Damage dealt: 64574 (cold)."); hit("Equilibrium used: 1.56s.")             -- bravado raw 136
+    left()
+    expect(has(ours(), '"pk":{"other":[1,64574,0],"staffcast":[1,3528,0],"stormhammer":[1,3844,0]}')).toBeTrue()
+    -- The run line of the round in flight comes in its packet, after the next round was sent: it names that round, not the newest.
+    fresh()
+    round("stormhammer", STORM)
+    gmcp.Char.Vitals.eq = "0"
+    round("staffcast", STAFF)
+    hit("[System]: Running queued freestand command: CAST STORMHAMMER AT 682060")   -- modelled on the same log, :349
+    hit("Damage dealt: 3844 (cold)."); hit("Equilibrium used: 1.56s.")
+    gmcp.Char.Vitals.eq = "1"
+    hit(RAN)
+    hit("Damage dealt: 3528 (cold)."); hit("Equilibrium used: 1.56s.")
+    left()
+    expect(has(ours(), '"pk":{"staffcast":[1,3528,0],"stormhammer":[1,3844,0]}')).toBeTrue()
+    expect(ataxiaWades.lastCmd("queue addclearfull freestand stand;get gold + queue addclearfull freestand stand;;STAFF  CAST x")).toBe("staff cast x")
+    expect(ataxiaWades.lastCmd("queue addclearfull freestand stand;;cast quak...")).toBeNil()   -- 034 cut it
+    ataxiaWhy = nil
+    for k, v in pairs(keep) do _G[k] = v end
+  end)
+
+  it("a proc counts once in an attack, also from two lines or after its cost line; in a passive block not at all", function()
+    fresh()
+    local BARD = "An echo of the Great Bard forms in the wake of your strike, ensnaring all presence with His stunning charisma."  -- raw 412
+    local CLEAVE = "Your vicious attack cleaves to a nearby enemy."                                                             -- raw 414
+    -- The comment of highlighting/057 (captured 2026-08-20; no copy in kb/raw): the line as it wraps, in two rows.
+    local BRO1 = "A distant rumble sets the ground to quaking as, bursting in from without, a squad of ogre goons rushes forward, their"
+    local BRO2 = 'bellowing cries of "THAT HIM!" shaking the earth as each brandish fists and clubs and mauls of all kinds to batter and  bruise the fool that would bring you harm.'
+    -- kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt rows 136-139 (an attack with its cleave line), a second cleave line in it as
+    -- rows 66 and 72 have in one block, and Baron's Bro after the cost line, before the prompt (modelled: no capture of its place)
+    hit("Damage dealt: 64574 (cold)."); hit(CLEAVE); hit(CLEAVE); hit("Damage dealt: 93 (poison)."); hit("Equilibrium used: 1.56s.")
+    hit(BRO1); hit(BRO2)
+    prompt()
+    -- Rows 411-414: the culling blade with a Great Bard line and a cleave, closed by the prompt: a passive block, no attack
+    hit("Damage dealt: 17858 (unblockable)."); hit(BARD); hit(CLEAVE)
+    prompt()
+    -- An attack with the Great Bard line (modelled on rows 145-149 and 412)
+    hit("Damage dealt: 3844 (cold)."); hit(BARD); hit("Equilibrium used: 1.56s.")
+    prompt()
+    hit(BRO1)                                  -- after the prompt, with no attack: no one's
+    left()
+    expect(has(ours(), '"atk":2') and has(ours(), '"procs":{"Baron\'s Bro":1,"Cleave/Hammer and Nail":1,"Legacy":1}')).toBeTrue()
+    expect(ataxiaWades.procCounted("Cleave")).toBeTrue()
+    expect(ataxiaWades.procCounted("Hammer and Nail")).toBeTrue()
+    expect(ataxiaWades.procCounted("Haskor's Bravado")).toBeFalse()
+  end)
+
+  it("an attack made with the basher off is counted in nb: the base of the folder-gated procs leaves it out", function()
+    fresh()
+    hit("Damage dealt: 64574 (cold)."); hit("Equilibrium used: 1.56s."); prompt()        -- bravado raw 136, 139
+    ataxiaBasher.enabled = false                                                         -- 021, 024, 026 are off now
+    hit("Damage dealt: 3844 (cold)."); hit("Equilibrium used: 1.56s."); prompt()         -- raw 145, 149
+    left()
+    expect(has(ours(), '"atk":2') and has(ours(), '"nb":1')).toBeTrue()
+  end)
+
+  it("the Timequake line is seen whole or wrapped (highlighting/048 has no end anchor)", function()
+    local pats = TL.patterns(TRG .. "highlighting/048_Aeonic_Distortion_Proc.lua")
+    -- Modelled on the comment of highlighting/048 (captured live 2026-08-12; no copy in kb/raw): the sentence whole, as a client
+    -- that does not wrap at 120 columns gets it, and its first row as the server wraps it.
+    local WHOLE = "Your surroundings crack like broken glass as your aeonic distortion shakes reality, violently wracking everything within the fracture's reach."
+    expect(#WHOLE).toBe(142)
+    expect(TL.captures(pats, WHOLE) ~= nil).toBeTrue()
+    expect(TL.captures(pats, (WHOLE:gsub(" the fracture's reach%.$", ""))) ~= nil).toBeTrue()
+  end)
+
+  it("no ripple, no count: hits between the boon screen and GO! are no one's", function()
+    world()
+    hit("Damage dealt: 41234 (physical blunt)."); hit("Equilibrium used: 2.49s."); prompt()
+    hit("An echo of the Great Bard forms in the wake of your strike, ensnaring all presence with His stunning charisma.")
+    feed(status(45)); feed("GO!"); left()
+    expect(ours()).toBe('{"atk":0,"bal":0,"cdmg":0,"crit":0,"dmg":{},"eq":0,"lines":{},"pas":{},"pcrit":0,"pdmg":0,"pk":{},"procs":{},"sec":0,"tier":{}}')
+  end)
+
+  -- kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt, rows A and C from 09:40:37 to 09:47:35, the clock time cut off, each row to
+  -- the hooked triggers (a prompt row to 318's hook). Counted on their own by a script that knows nothing of 020 (the rule of the
+  -- task: an attack is the damage rows before a cost line, the rest before a prompt is passive): 42 attacks, all of them by
+  -- equilibrium; 4 Great Bard lines (Legacy); 43 cleave lines. The culling blade (no cost line) is all of the unblockable damage.
+  -- One proc per boon per attack, none in a passive block (review of v4.7.610; counted the same way by a separate script): Legacy
+  -- in 2 attacks (its other 2 lines came with the culling blade), the cleave in 29 of the 42.
+  it("the bravado wade (kb/raw): 42 attacks, Legacy in 2 and the cleave in 29, the quake's physical blunt counted", function()
+    fresh()
+    local f = assert(realIo.open("kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt"))
+    local section
+    for raw in f:lines() do
+      raw = raw:gsub("\r$", "")
+      local s = raw:match("^== (%u)%. ")
+      if s then
+        section = s
+      elseif section == "A" or section == "C" then
+        local h, m, sec, ms, text = raw:match("^(%d%d):(%d%d):(%d%d)%.(%d%d%d) (.*)$")
+        local t = h and (h .. ":" .. m .. ":" .. sec)
+        if t and t >= "09:40:37" and t <= "09:47:35" then
+          clock = 50000 + tonumber(h) * 3600 + tonumber(m) * 60 + tonumber(sec) + tonumber(ms) / 1000
+          if text:match("^%d%d:%d%d:%d%d:%d%d%d %[") then prompt() else hit(text) end
+        end
+      end
+    end
+    f:close()
+    left()
+    expect(ours()).toBe('{"atk":42,"bal":0,"cdmg":0,"crit":0,"dmg":{"cold":380713,"fire":239692,"physical blunt":499064,"poison":15330},"eq":42,'
+      .. '"lines":{},"pas":{"poison":19540,"psychic":39324,"unblockable":448452},"pcrit":0,"pdmg":1134799,"pk":{"other":[42,1134799,0]},'
+      .. '"procs":{"Cleave/Hammer and Nail":29,"Legacy":2},"sec":0,"tier":{}}')
+  end)
+end)
+
+describe("boon advisor: what an offence boon does to our hits (shown, never scored)", function()
+  -- The real texts (mnemosyne/010_Boon_Seed.lua).
+  local TEXT = { ["Lady Luck's Legacy"] = "The memory of Luckbinder grants you 3% increased critical strike chance.",
+    ["Fulcrum's Legacy"] = "Your equilibrium recovers 20% faster.",
+    ["Boon of the Lord Dragon"] = "Your firelash deals 100% increased damage against denizens.",
+    Legacy = "Your attacks have a 5% chance to invoke the dazzling charisma of the Great Bard, stunning all denizens in the location for 2 seconds. This can only occur once every 5 seconds.",
+    ["Haskor's Bravado"] = "Your attacks have a 5% chance to afflict the target with recklessness. This may only occur every 5 seconds.",
+    ["Baron's Bro"] = "When you critically strike, there is a low chance that your attack will invoke Baron Balam Agab, summoning a squad of ogre goons to lay waste to your enemies. This may only occur once every 20 seconds.",
+    ["Iron Throat"] = "Gain 25% resistance to asphyxiation damage." }
+  -- An analysis (wade_report.hits_export) of 45 Magi ripples: 41 attacks a ripple, 3.2 a kill, a crit in 41.7% of attacks at 13x,
+  -- 69% of our damage from attacks, 95% of them by equilibrium, fights 48% of a ripple; of the damage that we dealt 20% fire and
+  -- 8% magical (`magic`, the share given or the one in the file).
+  local function file(n, magic)
+    return { off = { Magi = { { from = 1, n = n, w = 4, atk = 41, kills = 12.8, apk = 3.2, p = 0.417, m = 13, a = 0.69, eq = 0.95, f = 0.48,
+                                share = { Cold = 0.23, Fire = 0.2, Physical = 0.3, Magical = magic or 0.08 } } } },
+             abil = { Magi = { ["Boon of the Lord Dragon"] = { text = "FIRELASH: 4.2 uses a ripple while held (45)",
+                                                               share = 0.12, picks = { "firelash" }, boost = 100 } } },
+             procs = { Magi = { Legacy = "Legacy: 9.5% of our attacks (42)" } } }
+  end
+  -- The boon screen for `text` (TEXT when nil): the rows our wades print, the scores, each boon's parts { [why] = pts }, and the
+  -- grey effect rows.
+  local function offer(insights, text, class, setup)
+    local M = world()
+    if class then gmcp.Char.Status.class = class end
+    if setup then setup() end
+    dofile(SCR .. "mnemosyne/011_Bonuses.lua")
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    if insights then files["/home/levi/wades/insights.json"], json = "{}", insights end
+    M.run.ripple = 5
+    text = text or TEXT
+    M.boonInfo = function(name) return text[name] and { description = text[name] } end
+    local list = {}
+    for name in pairs(text) do list[#list + 1] = { name = name } end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    local out, keep, score, parts = {}, cecho, {}, {}
+    cecho = function(t) out[#out + 1] = tostring(t) end
+    local ok, r = pcall(M.offerSummary, list)
+    cecho = keep
+    gmcp.Char.Status.class = "Magi"
+    if not ok then error(r, 0) end
+    for _, b in ipairs(r) do
+      score[b.name], parts[b.name] = b.score, {}
+      for _, p in ipairs(b.parts) do parts[b.name][p.why] = p.pts end
+    end
+    local shown, grey = {}, {}
+    for _, t in ipairs(out) do
+      local row = t:match("^\n      <cadet_blue>(.*)<reset>$")
+      if row then shown[#shown + 1] = row end
+      local g = t:match("^\n      <grey>(.*)<reset>$")
+      if g then grey[#grey + 1] = g end
+    end
+    return shown, score, parts, grey
+  end
+  local function find(shown, row) for _, t in ipairs(shown) do if t == row then return true end end return false end
+
+  it("a crit chance, a speed and an ability boon: our numbers, the gain, and what it assumes", function()
+    local shown = offer(file(45))
+    -- One short line a fact (the maintainer, 2026-12-04): the name, the one number, its base in brackets.
+    expect(find(shown, "attacks a kill: 3.2 (45 ripples)")).toBeTrue()
+    -- +3 points on p = 0.417 at M = 13, a = 0.69: dD = 0.69 x 0.03 x 12 / 6.004 = 4.1%; fights 1 - 1/1.041 = 4.0% shorter; x 0.48 = 1.9%
+    expect(find(shown, "crits: 42% of our attacks (45 ripples)")).toBeTrue()
+    expect(find(shown, "with it: ripples 2% faster (+4.1% dps, if it adds 3 points)")).toBeTrue()
+    -- +20% equilibrium for 95% of attacks: dS = 0.69 x 0.95 x 0.20 = 13.1%; fights 11.6% shorter; x 0.48 = 5.6%
+    expect(find(shown, "equilibrium: 95% of our attacks (45 ripples)")).toBeTrue()
+    expect(find(shown, "with it: ripples 6% faster (+13% dps, if the rate is x1.20)")).toBeTrue()
+    -- +100% firelash at 12% of our damage: dD = 12%; fights 1 - 1/1.12 = 10.7% shorter; x 0.48 = 5.1%
+    expect(find(shown, "FIRELASH: 4.2 uses a ripple while held (45)")).toBeTrue()
+    expect(find(shown, "FIRELASH: 12% of our damage (45 ripples)")).toBeTrue()
+    expect(find(shown, "with it: ripples 5% faster (+12% dps: 100% of 12%)")).toBeTrue()
+    local kills = 0
+    for _, t in ipairs(shown) do
+      if #t > 60 then error("not short: " .. t, 0) end
+      if t:find("your wades", 1, true) or t:find("wades", 1, true) then error("a ripple count called wades: " .. t, 0) end
+      if t == "attacks a kill: 3.2 (45 ripples)" then kills = kills + 1 end
+    end
+    expect(kills).toBe(3)                                  -- once under each of the three boons
+  end)
+
+  it("a proc boon: its count, no count yet, or no trigger to count it", function()
+    local shown = offer(file(45))
+    expect(find(shown, "Legacy: 9.5% of our attacks (42)")).toBeTrue()
+    expect(find(shown, "Baron's Bro: no count yet (never held in a recorded ripple)")).toBeTrue()
+    expect(find(shown, "Haskor's Bravado: no count (its proc line is not captured)")).toBeTrue()
+    local n = 0
+    for _, t in ipairs(shown) do if t:find("proc line", 1, true) or t:find("no count yet", 1, true) then n = n + 1 end end
+    expect(n).toBe(2)
+  end)
+
+  it("below 10 recorded ripples: the count; no analysis of our hits: nothing; the score never moves", function()
+    local shown, score = offer(file(6))
+    expect(find(shown, "our hits: 6 ripples recorded (10 needed)")).toBeTrue()
+    local none, base = offer({ boons = {} })
+    expect(#none).toBe(0)
+    for name, s in pairs(base) do expect(score[name]).toBe(s) end
+    local _, full = offer(file(45))
+    for name, s in pairs(base) do expect(full[name]).toBe(s) end
+    expect(find(offer(file(45)), "attacks a kill: 3.2 (45 ripples)")).toBeTrue()
+  end)
+
+  it("none recorded: the screen names the setting that records them, unless it is on", function()
+    local shown = offer({ off = {}, boons = {} })               -- wade_report.hits_export with no ripple: "off": {}
+    expect(find(shown, "our hits: not recorded (aconfig seebalances on)")).toBeTrue()
+    shown = offer({ off = {}, boons = {} }, nil, nil, function() ataxia.settings.seebalances = true end)
+    expect(find(shown, "our hits: 0 ripples recorded (10 needed)")).toBeTrue()
+  end)
+
+  -- ARCANE MASTERY (the maintainer, 2026-12-04: "Pay attention to these, they also BOOST our magic damage ... these should state that
+  -- and be prioritized based on the class we currently are and the damage we do"). Arcane: kb/raw/live/2026-12-04_boon-library_arcane-
+  -- mastery.txt; Fire: the seed (010). The v4.7.606 screen read only "+10% Magical resist" (score 28): the damage half was never read.
+  local MASTERY = { ["Arcane Mastery"] = "Your magic damage is increased by 15% and you gain 10% magic resistance.",
+    ["Fire Mastery"] = "Your fire damage dealt is increased by 15% and you gain 10% fire resistance." }
+
+  it("a mastery: its damage half is read, shown and scored by our share of that type for this class", function()
+    local shown, _, parts, grey = offer(file(45), MASTERY)
+    -- +15% of 8% = 1.2% dps; fights 1 - 1/1.012 = 1.2% shorter; x 0.48 = 0.6%. Scored as 1.2% always-on damage: 1.2 x 0.8 = 1.
+    expect(find(shown, "magical: 8% of our damage (45 ripples)")).toBeTrue()
+    expect(find(shown, "with it: ripples 1% faster (+1.2% dps: 15% of 8%)")).toBeTrue()
+    expect(parts["Arcane Mastery"]["+15% Magical damage, 8% of the damage that we deal"]).toBe(1)
+    expect(parts["Arcane Mastery"]["+10% Magical resistance"]).toBe(10)          -- the resistance half, as before
+    -- +15% of 20% = 3.0% dps: 3.0 x 0.8 = 2.4 -> 2
+    expect(find(shown, "fire: 20% of our damage (45 ripples)")).toBeTrue()
+    expect(find(shown, "with it: ripples 1% faster (+3.0% dps: 15% of 20%)")).toBeTrue()
+    expect(parts["Fire Mastery"]["+15% Fire damage, 20% of the damage that we deal"]).toBe(2)
+    local said = table.concat(grey, " | ")
+    expect(said:find("+15% Magical damage", 1, true) ~= nil).toBeTrue()          -- the screen states the damage half
+  end)
+
+  it("a mastery: a class that deals none of the type keeps the resistance half; too few ripples: the flat weight, and says so", function()
+    local _, score, parts = offer(file(45, 0), MASTERY)
+    expect(parts["Arcane Mastery"]["+15% Magical damage, 0% of the damage that we deal"]).toBeNil()   -- 0 points: no part
+    local resist = 0
+    for _, pts in pairs(parts["Arcane Mastery"]) do resist = resist + pts end
+    expect(score["Arcane Mastery"]).toBe(resist)
+    local _, _, before = offer(nil, MASTERY)
+    expect(score["Arcane Mastery"] + 5).toBe((function() local t = 0; for _, p in pairs(before["Arcane Mastery"]) do t = t + p end; return t end)())
+    local shown, _, few = offer(file(6), MASTERY)
+    expect(few["Arcane Mastery"]["+15% Magical damage"]).toBe(5)                 -- 15 x 0.3 = 4.5, the weight before the data
+    expect(find(shown, "our hits: 6 ripples recorded (10 needed)")).toBeTrue()
+    local _, _, bard = offer(file(45), MASTERY, "Bard")                           -- the shares are the Magi's, not ours now
+    expect(bard["Fire Mastery"]["+15% Fire damage"]).toBe(5)
+  end)
+
+  it("a proc boon whose line is only inferred says no count, though its trigger exists", function()
+    -- kb/raw/live/evocation_water_boon_2026-11-29.txt row 3, verbatim (its text names no chance: M.procLike says no)
+    local WATER = "Your elementalism flood ability now deals cold damage to all denizens in your location and afflicts them with clumsiness for 5 seconds. This can only occur once every 30 seconds."
+    local shown = offer(file(45), { ["Evocation of Water"] = WATER })
+    expect(find(shown, "Evocation of Water: no count (its proc line is not captured)")).toBeTrue()
+    expect(ataxiaWades.procCounted("Evocation of Water")).toBeFalse()
+    expect(ataxiaWades.procCounted("Evocation of Air")).toBeFalse()
+  end)
+
+  it("an Elemental Lord's rows come from its analysis key (002 M._charInfo: Earth Lord is Earth)", function()
+    local ins = file(45)
+    ins.off = { Earth = ins.off.Magi }                                  -- the wade log writes the class as M._charInfo gives it
+    local shown = offer(ins, nil, "Earth Lord")
+    expect(find(shown, "attacks a kill: 3.2 (45 ripples)")).toBeTrue()
+  end)
+
+  it("the two offence constants are not kept in the saved table", function()
+    local M = world()
+    M.OFFENCE_LEAST, M.OFFENCE_WIDTH = 10, 118                          -- a save of the unreleased first draft
+    dofile(SCR .. "mnemosyne/011_Bonuses.lua")
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    expect(ataxia.mnemosyne.OFFENCE_LEAST).toBeNil()
+    expect(ataxia.mnemosyne.OFFENCE_WIDTH).toBeNil()
+  end)
+
+  it("a boon with no boost (a JSON null, a userdata in Mudlet) gets no with-it row", function()
+    -- The real text (010): "You take 20% reduced damage" is no boost to the ability. An analysis older than the review fix wrote
+    -- "boost": null, and Mudlet's yajl gives a userdata for it, which is TRUE.
+    local ins = file(45)
+    ins.abil.Magi = { ["Bladed Reflexes"] = { text = "SHINDO: 2.0 uses a ripple while held (12)", share = 0.1, picks = { "shindo" },
+                                              boost = newproxy(true) } }
+    local shown = offer(ins, { ["Bladed Reflexes"] = "You take 20% reduced damage while your reflexes are augmented with Shin energy via your Shindo augment ability." })
+    expect(find(shown, "SHINDO: 2.0 uses a ripple while held (12)")).toBeTrue()
+    for _, t in ipairs(shown) do
+      if t:find("^with it:") or t:find("^SHINDO: %d+%% of our damage") then error("a boost read from a null: " .. t, 0) end
+    end
+  end)
+
+  it("the readers take the deepest row with enough ripples, any case of the class, and refuse a bad file", function()
+    world()
+    files["/home/levi/wades/insights.json"] = "{}"
+    json = { off = { magi = { { from = 1, n = 45 }, { from = 21, n = 12 }, { from = 31, n = 4 } } }, abil = { Magi = { X = { text = 7 } } },
+             procs = { MAGI = { Legacy = "fired" } } }
+    local row, all = ataxiaWades.offence("Magi", 35, 10)
+    expect(row.from).toBe(21)
+    expect(all).toBe(45)
+    row, all = ataxiaWades.offence("Magi", 15, 10)
+    expect(row.from).toBe(1)
+    row, all = ataxiaWades.offence("Magi", 35, 50)
+    expect(row).toBeNil()
+    expect(all).toBe(45)
+    expect(ataxiaWades.offence("Bard", 35, 10)).toBeNil()
+    expect(ataxiaWades.ability("Magi", "X")).toBeNil()          -- a text that is no string
+    expect(ataxiaWades.procLine("magi", "Legacy")).toBe("fired")
+    expect(ataxiaWades.procLine("magi", "Sharp Mind")).toBeNil()
   end)
 end)
 

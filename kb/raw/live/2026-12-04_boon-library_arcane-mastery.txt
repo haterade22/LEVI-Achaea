@@ -1,0 +1,3 @@
+Source: the maintainer, 2026-12-04, pasted from the boon text in the game (Leviticus, Magi, Mnemosyne tower), with a screenshot of the boon screen of v4.7.606 that offered it ("3. Arcane Mastery  Utility common combo  score 28", lines "+10% Magical resist" and "locks out: nothing"). Verbatim, spacing kept.
+
+Arcane Mastery:               Your magic damage is increased by 15% and you gain 10% magic resistance.

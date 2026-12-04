@@ -148,7 +148,8 @@ per-offer chain does not start while one runs.
 every option (category, rarity, combo/echo, parsed effects, a `locks out:` line, red flags) and a RECOMMEND line; it runs
 at the END of the offer's contemplate chain (`ctx.offered`, set by `_boonScreenContemplate`) -- quiet
 chain or not -- or straight from `_flushPendingOffer` when no chain starts. **LOCK-OUTS (v4.7.468, user: "if I choose this I wont be able to choose X, Y, Z"):** `scoreBoon` sets `r.conflicts` from `M._conflictsFor` BEFORE its early returns, and `_conflictsFor` now reads the reverse side of a pair from the WHOLE catalogue, not only from held boons. Each option prints `locks out: <names>` (red held, yellow also offered, gold other); an empty list prints `nothing` only when `contemplatedAt` is set, else `unknown (not contemplated)`, because a boon with no conflicts prints no `Conflicts With:` line. RECOMMEND appends what the pick locks out. `M.scoreBoon` is a SUM OF
-NAMED PARTS (each part is a printed reason; a new immunity counts 8 times how often the tower gives us that affliction, v4.7.572; a resistance or a weakness counts by its type's share of our damage, and an immunity that ends a boon's permanent affliction of this run counts 35, both from 30 ripples of 3 wades, v4.7.600: `10-wade-log.md`) built on the existing parsers (`_resistFrom`,
+NAMED PARTS (each part is a printed reason; a new immunity counts 8 times how often the tower gives us that affliction, v4.7.572; a resistance or a weakness counts by its type's share of our damage, and an immunity that ends a boon's permanent affliction of this run counts 35, both from 30 ripples of 3 wades, v4.7.600: `10-wade-log.md`; a boost to one damage type, the masteries, counts by our share of that type in
+the damage that we deal, for the class that we play, from 10 recorded ripples: `M.typeDamageGain`, 2026-12-04) built on the existing parsers (`_resistFrom`,
 `_immunitiesFrom`, `_statFrom`, `_dmgGenericFrom`, `_dmgBoostFrom`, `_procFrom` + Fae-Lapse's "chance you
 give the denizen you are attacking X", `_boonDrawbacks`, `_conflictsFor`, `_spiritGate`), relative to
 what we hold (`bonusTotals` resists/immunities, held categories). Stat-scaling damage boons (Brute Force / Mental Prowess / Deadly Finesse via `M.BOON_STAT_DAMAGE`, or "for each point of <stat>") get `statScalingDamage` +40 (v4.7.362, user: "These should be weighted high"). **Death's Demise and Gravedigger** get `topTier` +150 via `M.BOON_TOP_TIER` (v4.7.363, user: "should be highest in score"; **Star of Winter** -- an extra life every new ripple -- joined in v4.7.371) -- except while holding the other, since Death's Demise removes the death-cape life-steal Gravedigger builds on. A boon that says "gain no health" (Elixir Addict: no healing from moss or potash) is charged `herbHealingLost` 30, and `M.BOON_SYNERGY` pairs score `synergyHeld` +40 when the partner is held (v4.7.368; the one pair, Healing Metabolism <-> Obligate Carnivore, was removed in v4.7.454 because the satiation defence needs no food). Weights: `M.BOON_WEIGHTS` (defence
@@ -186,6 +187,13 @@ still corrects them -- without them a chain is invisible until its reward is alr
 Evidence they carry: a recipe takes 2 to 6 components; `Candour and Wrath and Righteousness` is TWO
 names (`Wrath and Righteousness` is a boon), which is why `_splitBoonList` re-joins against known
 names and why seeding those names matters; `It All Ogre Now`'s category is `Unset` (a placeholder).
+**OUR HITS UNDER AN OFFENCE BOON (2026-12-04; user: "this would make a Y increase in damage ... this boon would clear the wades X
+percent faster").** `M.offenceRows` prints short rows under an option, one fact each (the maintainer, 2026-12-04: "We can be short and
+concise"): our attacks a kill, each number that the boon's effect acts on (crit rate, the share of a damage type or skill, the
+equilibrium share), what the boon's crit chance / crit damage / damage / speed does to them (`M.offenceEffect`, `M.offenceGain`; the
+`with it:` row, its assumptions in the brackets), how often we used the skill that the boon changes, and how often a proc boon fired.
+**Shown, never scored.** The recorder,
+the model and the limits: [10-wade-log.md](10-wade-log.md), "Our hits".
 **A NUMBER TRADED AWAY IS NOT A PRICE** (v4.7.332, user: "Ogre is a bit different... losing a stat
 but gaining X is a lot better"): `M._costLosses` reads "lose N% <thing>" / "lose N <stat>" (never
 "reduced by", and since v4.7.605 never "lose N% <type> resistance": `_resistFrom` reads both as a negative
@@ -803,7 +811,8 @@ entry, not a gap: it makes the boon known so `mnem boondb` shows it as an explic
 DECLARED in `M.BOON_UNDESCRIBED` rather than written inline, so the invariant got stricter -- the
 suite asserts every undescribed entry is declared (an accidental omission still fails) and every
 declaration is present (a stale one fails). Deliberately NOT extrapolated from the three Mastery
-boons that do have text: one line would have generated the other five, which is exactly the
+boons that do have text: one line would have generated the other five (four since Arcane Mastery's own text was read, 2026-12-04, with
+"magic" and no "dealt": the shape is not even the same), which is exactly the
 hand-maintained name->amount table this module exists to replace. `Cavalry` is on the "new" list
 and we already had its text, so **"new" is not strictly new** and the `or {}` in the seeding loop
 is load-bearing. **A BOON THAT CAPS HEALING BREAKS EVERY "STAND STILL UNTIL HEALTHY" GATE:**

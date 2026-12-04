@@ -33,6 +33,9 @@ patterns:
 - pattern: ^Your deadly prowess nourishes your body\.$
   type: 1
 ]]--
+
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "The Human Spirit") end
 -- THE HUMAN SPIRIT (Mnemosyne boon, uncommon) -- the heal proc, captured 2026-08-20.
 --
 --   "Critical strikes restore 2% of your health."

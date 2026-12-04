@@ -269,11 +269,23 @@ describe("the DPS ledger", function()
     hit("warhammer", 100, 0)
     expect(ataxiaBasher.twoHandDps.warhammer.dmg).toBe(100)
   end)
+
+  it("samples again from a v = 2 ledger (trigger 350 now counts more weapon hits)", function()
+    reset(); hold("warhammer")
+    ataxiaBasher.twoHandDps = {
+      warhammer = { v = 2, dmg = 120000, secs = 300, hits = 60, crits = 0 },
+      bastard = { v = 2, dmg = 150000, secs = 300, hits = 40, crits = 0 },
+    }
+    -- Read as a current ledger, the bastard leads by 25% after 300 s each and wins at once.
+    -- Read as an old one, both start at 0 s and the weapon in hand keeps sampling.
+    expect(ataxiaBasher_twoHandPick()).toBe("warhammer")
+    expect(ataxiaBasher.twoHandDps.warhammer.secs).toBe(0)
+  end)
 end)
 
 describe("the normal-round pick", function()
   local function set(h, b)
-    h.v, b.v = 2, 2
+    h.v, b.v = 3, 3
     ataxiaBasher.twoHandDps = { warhammer = h, bastard = b }
   end
 

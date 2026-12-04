@@ -38,12 +38,27 @@ packageName: ''
       rip     n, sec, done, ...   one ripple's totals, from GO! to the next boon screen. `limb` = per limb: parry (we
                                   parried), aim (a hit with limb damage), broke, and through (aim or broke on the
                                   limb that we were parrying). `aff` = per affliction { landed, stopped by an immunity, seconds that we
-                  had it }; `hid` = venoms that the game did not name
+                  had it }; `hid` = venoms that the game did not name; `out` = OUR hits (below)
       death   n, killer, ...      with the last 30 s: hits, health, denizens, afflictions, choices; `log` = the file with
                                   the main window's text of that ripple, <profile>/wades/deaths/<date>.txt
       pause / end (threads) / left
 
     The `who` block is written on every status row, so no row depends on an earlier file.
+
+    OUR HITS (`out` on a rip row, 2026-12-04; the maintainer: "understand the impact of stacking critical hit, chance"). An
+    ATTACK is the damage rows ("Damage dealt: 842 (electricity).", trigger 350) and the crit line ("You have scored a CRUSHING
+    CRITICAL hit!", trigger 334) up to the cost line that ends one action ("Equilibrium used: 1.56s.", trigger Recovery Used).
+    Damage rows that the prompt closes with no cost line are PASSIVE (burn ticks, pets, battlerage, a boon's own strike).
+      atk, eq, bal     attacks, and how many of them a cost line of equilibrium / of balance ended
+      dmg, pas         { type = damage } of the attacks / of the passive blocks
+      crit, cdmg, pdmg attacks with a crit line; the damage of those and of the others
+      tier             { "2" .. "64" = crit attacks }, by the highest tier seen in the attack
+      pcrit            crit lines in passive blocks
+      sec              fight seconds (bashStats.combatTime over the ripple, basher/003)
+      pk               { pick = { attacks, damage, crit attacks } }: the pick of the last basher round that sent (034)
+      lines            { tier = the crit line } the first one of each tier in a session, as the game wrote it
+      procs            { boon = its proc lines } (R.PROC_LINES: the boons whose line has a trigger)
+    No row of a ripple that an older version began, after a reload: its counts would start in the middle.
 
     Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
 
@@ -72,6 +87,9 @@ R.LOG_WAIT   = 3     -- seconds after the death: what the game and our code prin
 R.LEAVE_WAIT = 120   -- seconds that a wade stays open after the basher says "left the tower" with no end line
 R.MAX_FAULTS = 5     -- faults in our own code in a session before the recorder stops
 R.MAX_FAILS  = 20    -- failed writes in a row before the recorder stops (a virus scanner holds a file for a moment)
+R.MAX_PICKS  = 24    -- distinct picks kept per ripple in `out.pk`; the rest are "other"
+R.PICK_TTL   = 5     -- seconds that the label of an attack (a pick) holds after its round ran; then "other"
+R.MAX_ROUNDS = 4     -- sent rounds that wait for the game to run their command
 
 -- ---------------------------------------------------------------------------
 -- State, settings, the fault rule
@@ -205,13 +223,52 @@ end
 -- ---------------------------------------------------------------------------
 -- One ripple's totals
 -- ---------------------------------------------------------------------------
+-- Our hits in one ripple (the header: OUR HITS). `nb` (attacks made while the basher was off) is set only when one is.
+local function newOut()
+  return { atk = 0, eq = 0, bal = 0, dmg = {}, crit = 0, tier = {}, cdmg = 0, pdmg = 0, pas = {}, pcrit = 0, pk = {}, npk = 0, lines = {},
+           procs = {} }
+end
+
+-- THE PROC LINES THAT WE COUNT (2026-12-04; the maintainer: "How many times do we have for the data we got have these boons
+-- activated? In how many attacks?"). Each trigger below calls R.onProc with the boon's name. A name with "/" is a line that two
+-- boons print; the analysis gives it to the one that we held. A boon that is not here has no captured line: no count.
+-- THE FIRST THREE SEE ONLY THE BASHER'S ATTACKS (review of v4.7.610): 021, 024 and 026 sit in the folder "Denizen Attacks / Misc
+-- Lines", which is on only while the basher is (genrunning/003 basher_engaged, ataxiaBasher_syncLineTriggers). An attack made with
+-- the basher off counts in `out.nb`, and wade_stats.procs takes the base of these boons as `atk - nb` (FOLDER_GATED).
+R.PROC_LINES = {
+  ["Legacy"] = "denizen_attacks_misc_lines/021",                ["Necrotic Aura"] = "denizen_attacks_misc_lines/024",
+  ["Cleave/Hammer and Nail"] = "denizen_attacks_misc_lines/026", ["Sharp Mind"] = "highlighting/040",
+  ["Full Mettle Alchemist"] = "highlighting/047",              ["Timequake"] = "highlighting/048",
+  ["Baron's Bro"] = "highlighting/057",                        ["The Human Spirit"] = "highlighting/058",
+  ["Evocation of Fire"] = "magi_offense_tracking/020",         ["Evocation of Earth"] = "magi_offense_tracking/027",
+  ["Master of Four"] = "magi_offense_tracking/032",            ["Searing Light"] = "mnemosyne/088",
+}
+
+-- PROC BOONS WHOSE LINE IS NOT CAPTURED (review of v4.7.610). Their triggers match a wording INFERRED from the captured Fire and
+-- Earth lines and still paint it and stamp the basher's clock, but count nothing: a count from a guessed line is no data. The
+-- screen says "no count" (014 procRow). wade_stats.PROC_UNCAPTURED is the same list (test_wade_analysis checks it). A captured
+-- line moves its boon to R.PROC_LINES and its trigger calls R.onProc again.
+R.PROC_UNCAPTURED = { ["Evocation of Water"] = "magi_offense_tracking/029", ["Evocation of Air"] = "magi_offense_tracking/035" }
+
+-- Is a proc of this boon counted? (the "/" names count for each of their boons)
+function R.procCounted(boon)
+  if type(boon) ~= "string" then return false end
+  for key in pairs(R.PROC_LINES) do
+    if key == boon or ("/" .. key .. "/"):find("/" .. boon .. "/", 1, true) then return true end
+  end
+  return false
+end
+
 local function newRip(s, partial)
   s.rip = {
     n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
     hit = {}, din = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
+    out = newOut(),
   }
+  s.blk, s.lastAtk = nil, nil      -- a block that was open at the screen belongs to no ripple
+  s.pick, s.pickAt, s.rounds = nil, nil, nil
   return s.rip
 end
 
@@ -248,14 +305,21 @@ local function finish(s, done, at)
     if a[4] ~= b[4] then return a[4] > b[4] end   -- never `x ~= y and x > y or ...`: a smaller sum then falls through to the names
     return a[1] .. a[2] < b[1] .. b[2]
   end)
+  local cbt = grown(bashStats and bashStats.combatTime, r.cbt0)
+  local out = r.out
+  -- NO COST LINE, NO ATTACKS (review of v4.7.610): an attack closes on "Equilibrium used" / "Balance used", which the game prints
+  -- only with CONFIG SEEBALANCES (`aconfig seebalances on`; the package default is off). Without it every damage row reads as
+  -- passive, and the ripple would say "0 attacks" for a fight: it writes no `out`.
+  if out and not out.cost and (next(out.pas) or next(out.dmg)) then out = nil end
+  if out then out.sec, out.npk, out.cost = cbt, nil, nil end
   write(s, "rip", {
     n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
     hit = hit[1] and hit or nil, din = r.din, minhp = r.minhp, deaths = r.deaths,
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
-    cbt = grown(bashStats and bashStats.combatTime, r.cbt0),
+    cbt = cbt,
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
-    limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid,
+    limb = next(r.limb) and r.limb or nil, aff = next(r.aff) and r.aff or nil, hid = r.hid, out = out,
   })
 end
 
@@ -504,6 +568,172 @@ entry("onHit", function(s, amount, kind)
   snapshot(s)
 end)
 
+-- OUR HITS (the header). Every damage row and every prompt comes here, so each entry does a few table reads and no string work
+-- beyond the row's own type. The block of rows since the last cost line or prompt is s.blk = { sum, dmg = { type = n }, tier }.
+
+-- The multiplier of a crit line by its words (HELP 13.8; trigger 334 counts the same words). Plane-razing is not in HELP 13.8:
+-- 64 is our assumption (kb/mechanics/critical-hits.md).
+local TIERS = { { "plane", 64 }, { "shattering", 32 }, { "annihilating", 16 }, { "obliterating", 8 }, { "crushing", 4 } }
+function R.critTier(text)
+  local low = tostring(text or ""):lower()
+  for _, t in ipairs(TIERS) do if low:find(t[1], 1, true) then return t[2] end end
+  return 2
+end
+
+local function block(s)
+  local b = s.blk
+  if not b then b = { sum = 0, dmg = {} }; s.blk = b end
+  return b
+end
+
+-- "Damage dealt: 842 (electricity)." (trigger 350)
+entry("onDealt", function(s, amount, kind)
+  local r = rip(s)
+  amount = tonumber(amount) or 0
+  if not (r and r.out) or amount <= 0 then return end
+  local b = block(s)
+  kind = tostring(kind or "?"):lower()
+  b.sum = b.sum + amount
+  b.dmg[kind] = (b.dmg[kind] or 0) + amount
+end)
+
+-- "You have scored a CRUSHING CRITICAL hit!" (trigger 334): it comes before the damage rows of its attack. The first line of
+-- each tier in a session is kept as the game wrote it: our own logs lack it (334 deletes the line while the basher is on).
+entry("onCrit", function(s, text)
+  local r = rip(s)
+  if not (r and r.out) then return end
+  local tier = R.critTier(text)
+  local b = block(s)
+  if not b.tier or tier > b.tier then b.tier = tier end
+  s.critSeen = s.critSeen or {}
+  local key = tostring(tier)
+  if not s.critSeen[key] then
+    s.critSeen[key] = true
+    r.out.lines[key] = tostring(text):sub(1, 120)
+  end
+end)
+
+-- THE PICK OF AN ATTACK IS STAMPED WHEN ITS COMMAND RUNS, not when its round is sent (review of v4.7.610). GMCP comes before
+-- the text of its packet, so a round that the vitals start is sent before the rows of the attack that is landing; with
+-- equilibrium down, `queue addclearfull` runs it only at the next equilibrium. So: a round sent with equilibrium and balance up
+-- (gmcp.Char.Vitals) labels at once, as the game runs it at once; every round also waits in `s.rounds` for the game's
+-- "[System]: Running queued <kind> command: <CMD>" (clean-up/001; kb/raw/live/shield-touch-prone_2026-11-24.txt:27), which
+-- labels it when CMD is the last command of its chain (the attack). The queue runs in order: the first match wins, and the
+-- rounds before it are done. A label older than R.PICK_TTL seconds is dropped. With the decision log off no round comes: `other`.
+
+-- The command of a chain that the game runs last: "queue addclearfull freestand stand;wield left staff1;;cast quake" -> "cast
+-- quake"; "CAST QUAKE" -> "cast quake"; of several sends (034 joins them with " + ") the last. nil for a text that 034 cut.
+local function lastCmd(text)
+  if type(text) ~= "string" or text:sub(-3) == "..." then return nil end
+  local send
+  for part in (text .. " + "):gmatch("(.-) %+ ") do if part:find("%S") then send = part end end
+  local cmd
+  for part in ((send or "") .. ";"):gmatch("([^;]*);") do if part:find("%S") then cmd = part end end
+  if not cmd then return nil end
+  cmd = cmd:lower():gsub("^%s*queue%s+add%a*%s+%S+%s+", ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+  return cmd ~= "" and cmd or nil
+end
+R.lastCmd = lastCmd
+
+-- A basher round that sent (misc_scripts/034, at the close of its frame): its pick and what it sent.
+entry("onRound", function(s, pick, sent)
+  pick = tostring(pick or ""):sub(1, 40)
+  if pick == "" then return end
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if type(v) == "table" and tostring(v.eq) == "1" and tostring(v.bal) == "1" then s.pick, s.pickAt = pick, now() end
+  local cmd = lastCmd(sent)
+  if not cmd then return end
+  local rs = s.rounds or {}
+  s.rounds = rs
+  local last = rs[#rs]
+  if last and last.cmd == cmd and last.pick == pick then last.at = now(); return end   -- a repeat while it waits: one round
+  rs[#rs + 1] = { pick = pick, cmd = cmd, at = now() }
+  if #rs > R.MAX_ROUNDS then table.remove(rs, 1) end
+end)
+
+-- "[System]: Running queued freestand command: STAFFCAST HORRIPILATION AT BOULDEN" (clean-up/001, after queue_Scan).
+entry("onRan", function(s, ran)
+  local rs = s.rounds
+  if type(rs) ~= "table" or not rs[1] then return end
+  if type(ataxia_roundRan) == "function" then ran = ataxia_roundRan(ran) end   -- a round alias names its chain (ataxia/003)
+  local cmd = lastCmd(ran)
+  if not cmd then return end
+  for i = 1, #rs do
+    if rs[i].cmd == cmd then
+      s.pick, s.pickAt = rs[i].pick, now()
+      for _ = 1, i do table.remove(rs, 1) end
+      return
+    end
+  end
+end)
+
+-- "Equilibrium used: 1.56s." / "Balance used: 2.8s." (trigger Recovery Used): the block so far is one attack, if it did damage.
+entry("onUsed", function(s, which)
+  local b = s.blk
+  s.blk, s.lastAtk = nil, nil
+  local r = rip(s)
+  local o = r and r.out
+  if not o then return end
+  o.cost = true                  -- the game prints cost lines (CONFIG SEEBALANCES): finish keeps this ripple's `out`
+  if not b or b.sum <= 0 then return end
+  o.atk = o.atk + 1
+  if not (ataxiaBasher and ataxiaBasher.enabled) then o.nb = (o.nb or 0) + 1 end
+  -- Its procs, once each (onProc); a proc line after this cost line and before the prompt is this attack's too.
+  for boon in pairs(b.procs or {}) do o.procs[boon] = (o.procs[boon] or 0) + 1 end
+  s.lastAtk = b.procs or {}
+  if which == "Balance" then o.bal = o.bal + 1 else o.eq = o.eq + 1 end
+  for k, v in pairs(b.dmg) do o.dmg[k] = (o.dmg[k] or 0) + v end
+  if b.tier then
+    local key = tostring(b.tier)
+    o.crit, o.cdmg = o.crit + 1, o.cdmg + b.sum
+    o.tier[key] = (o.tier[key] or 0) + 1
+  else
+    o.pdmg = o.pdmg + b.sum
+  end
+  if s.pick and now() - (tonumber(s.pickAt) or 0) > R.PICK_TTL then s.pick = nil end   -- no round ran lately
+  local name = s.pick or "other"
+  if not o.pk[name] and o.npk >= R.MAX_PICKS then name = "other" end
+  local p = o.pk[name]
+  if not p then p = { 0, 0, 0 }; o.pk[name] = p; o.npk = o.npk + 1 end
+  p[1], p[2], p[3] = p[1] + 1, p[2] + b.sum, p[3] + (b.tier and 1 or 0)
+end)
+
+-- The prompt (trigger 318): damage with no cost line before it was passive.
+entry("closePrompt", function(s)
+  local b = s.blk
+  s.blk, s.lastAtk = nil, nil
+  if not b or b.sum <= 0 then return end
+  local r = rip(s)
+  local o = r and r.out
+  if not o then return end
+  for k, v in pairs(b.dmg) do o.pas[k] = (o.pas[k] or 0) + v end
+  if b.tier then o.pcrit = o.pcrit + 1 end
+end)
+
+-- A boon's proc line (R.PROC_LINES). ONE PROC PER BOON PER ATTACK (review of v4.7.610: Sharp Mind printed 3 lines in one
+-- stormhammer, the Cleave line 43 in 42 attacks). The line is held in the open block and counts once when a cost line closes the
+-- block as an attack (onUsed), or at once when it comes after that cost line and before the prompt (the same attack). A proc in a
+-- passive block (the culling blade, a battlerage strike) is not counted. So `procs` is the number of our attacks in which the boon
+-- fired, at most `atk`. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
+entry("onProc", function(s, boon)
+  local r = rip(s)
+  if not (r and r.out) or type(boon) ~= "string" then return end
+  local a = s.lastAtk
+  if a and not s.blk then
+    if not a[boon] then a[boon] = true; r.out.procs[boon] = (r.out.procs[boon] or 0) + 1 end
+    return
+  end
+  local b = block(s)
+  b.procs = b.procs or {}
+  b.procs[boon] = true
+end)
+
+-- Every prompt: one table read when no block is open.
+function R.onPrompt()
+  local s = ataxiaTemp and ataxiaTemp.wadeLog
+  if type(s) == "table" and (s.blk or s.lastAtk) then return R.closePrompt() end
+end
+
 -- A parry (trigger 027), a hit with limb damage (the event of self_limb_tracking/002) and a broken limb (trigger
 -- 038). A parry can stop only a hit that is aimed at a body part: aim + parry is the most that parrying can do.
 entry("onLimb", function(s, what, limb)
@@ -694,18 +924,25 @@ function R.boonLine(name)
   return type(row) == "string" and row or nil
 end
 
--- How often the tower gives us this affliction: a text, the share of the recorded ripples in which it came, their number, and the
--- number of wades that they come from (0 in a file older than v4.7.600).
+-- How often the tower gives us this affliction: a text, the rate that scores (the share of the recorded ripples in which it came,
+-- or past ripple 30, whichever is more), their number, the number of wades that they come from (0 in a file older than v4.7.600),
+-- and the share of the recorded ripples that the screen shows (read from the text in a file older than it).
 -- nil while too few ripples are recorded, and for a name that the analysis does not know (wade_report.insights decides).
 function R.affRate(aff)
   local i = R.insights()
   local n, row = tonumber(i.affn), type(i.affs) == "table" and i.affs[aff]
   if not n or type(row) ~= "table" then return nil end
-  return tostring(row[1]), tonumber(row[2]) or 0, n, tonumber(i.affw) or 0
+  local text = tostring(row[1])
+  local share = tonumber(row[3])
+  if not share then
+    local p = text:match("%((%d+)%%%)")
+    share = (p and tonumber(p) / 100) or (text:find("^never") and 0) or nil
+  end
+  return text, tonumber(row[2]) or 0, n, tonumber(i.affw) or 0, share
 end
 
 -- How much of our damage one resistance type is (011's names: "Fire", "Physical"): a text, the share, the number of recorded ripples,
--- and the number of wades that they come from. The analysis gives one row for each start ripple (1, 11, 21, 31); a boon taken now pays
+-- the number of wades that they come from, and the start ripple of the row. The analysis gives one row for each start ripple (1, 11, 21, 31); a boon taken now pays
 -- from now on, so this takes the deepest row at or below `ripple` that has `least` ripples from `leastWades` wades, else the deepest row
 -- at or below it (its text is shown, and the caller sees its small counts).
 -- nil while too few ripples are recorded (wade_report.insights decides), and for a type that the analysis does not name.
@@ -724,7 +961,53 @@ function R.dmgShare(kind, ripple, least, leastWades)
   end
   local pick = best or shown
   if not pick then return nil end
-  return tostring(pick.row.text[kind]), tonumber(pick.row.share[kind]) or 0, pick.n, pick.w
+  return tostring(pick.row.text[kind]), tonumber(pick.row.share[kind]) or 0, pick.n, pick.w, pick.from
+end
+
+-- The rows of one class in a table keyed by class (the analysis writes the class as the wade has it: "Magi").
+local function ofClass(tbl, class)
+  if type(tbl) ~= "table" or type(class) ~= "string" then return nil end
+  local want = class:lower()
+  for k, v in pairs(tbl) do
+    if type(k) == "string" and k:lower() == want then return v end
+  end
+  return nil
+end
+
+-- OUR HITS, as the analysis measured them for one class (wade_stats.offence): the row of the deepest start ripple (1, 11, 21,
+-- 31) at or below `ripple` that has `least` recorded ripples, else nil and the number of ripples recorded from ripple 1 on (the
+-- screen says "N of 10"). A row: n, w, atk (attacks a ripple), kills (a ripple), apk (attacks a kill), p (crit attacks / attacks),
+-- m (the mean multiplier of a crit, HELP 13.8), a (the attacks' share of the damage that we dealt), eq (the share of attacks that
+-- equilibrium ended), f (fight seconds / ripple seconds), share = { Fire = share of the damage that we dealt }.
+function R.offence(class, ripple, least)
+  local rows = ofClass(R.insights().off, class)
+  if type(rows) ~= "table" then return nil, 0 end
+  ripple, least = math.max(tonumber(ripple) or 1, 1), tonumber(least) or 0
+  local best, all = nil, 0
+  for _, row in ipairs(rows) do
+    local from, n = type(row) == "table" and tonumber(row.from), type(row) == "table" and tonumber(row.n)
+    if from and n then
+      if from == 1 then all = n end
+      if from <= ripple and n >= least and (not best or from > tonumber(best.from)) then best = row end
+    end
+  end
+  return best, all
+end
+
+-- What our wades say about a boon that changes one ability (wade_stats.abilities): { text, share = the share of our dealt
+-- damage that its picks did (nil when not recorded), picks = { names } }, or nil.
+function R.ability(class, boon)
+  local t = ofClass(R.insights().abil, class)
+  local row = type(t) == "table" and type(boon) == "string" and t[boon]
+  if type(row) ~= "table" or type(row.text) ~= "string" then return nil end
+  return row
+end
+
+-- How often a boon's proc line came while we held it (wade_stats.procs): a text, or nil when the analysis has nothing on it.
+function R.procLine(class, boon)
+  local t = ofClass(R.insights().procs, class)
+  local text = type(t) == "table" and type(boon) == "string" and t[boon]
+  return type(text) == "string" and text or nil
 end
 
 -- The advice, once per new report, at the start of a wade.
@@ -786,6 +1069,7 @@ do
   local s = st()
   rearm(s)
   if s.rip and not s.rip.aff then s.rip.aff, s.rip.hid = {}, 0 end   -- a ripple that an older version began
+  s.blk, s.lastAtk = nil, nil                                         -- (its `out` stays nil: its counts would start in the middle)
   for _, id in ipairs(s.handlers or {}) do if killAnonymousEventHandler then pcall(killAnonymousEventHandler, id) end end
   s.handlers = {}
   if registerAnonymousEventHandler then

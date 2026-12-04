@@ -36,6 +36,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): the tier of this attack, and the line as the game wrote it. Before the deleteFull below.
+if ataxiaWades and ataxiaWades.onCrit then ataxiaWades.onCrit(matches[1]) end
+
 local critFind = matches[1]:lower()
 local critTypes = { ["4x"] = "crushing", ["8x"] = "obliterating", ["16x"] = "annihilating", ["32x"] = "shattering", ["64x"] = "plane", }
 local critFound = false

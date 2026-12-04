@@ -788,6 +788,9 @@ local function closeF(w, sys)
   end
   w.nOpen = #w.stack
   if f == false then return end -- a refused frame: nothing to record
+  -- The wade log (mnemosyne/020) tags our attacks with the pick of the basher round whose command the game runs: it gets the
+  -- pick and what the round sent, and stamps it at the game's run line. Read only; its entry runs in pcall.
+  if sys == "basher" and f.pick and f.sent and ataxiaWades and ataxiaWades.onRound then ataxiaWades.onRound(f.pick, f.sent) end
   finish(w, f)
   if not w.pool[sys] and w.poolN < 8 then
     w.pool[sys] = f

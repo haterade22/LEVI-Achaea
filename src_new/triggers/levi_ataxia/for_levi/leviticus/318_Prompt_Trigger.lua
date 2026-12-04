@@ -33,6 +33,9 @@ patterns:
   type: 7
 ]]--
 
+-- The wade log (mnemosyne/020): damage since the last cost line was passive. First, so a fault below cannot skip it.
+if ataxiaWades and ataxiaWades.onPrompt then ataxiaWades.onPrompt() end
+
 ataxia_promptCommands()
 
 if haveDef("speed") == true then

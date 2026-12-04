@@ -143,12 +143,15 @@ M.BOON_SEED = {
   -- names all three as new neutral boons, so the second-hand call was right about WHAT exists --
   -- but it says nothing about their TEXT, so these numbers are still a community window's
   -- hand-maintained amount table and not an offer screen we captured. Replace on first sighting.
-  -- The five SIBLING masteries the same announcement names are seeded BELOW with no description
-  -- at all: extrapolating "15% damage / 10% resistance" from three unverified rows is exactly the
-  -- inventing this catalogue exists to avoid.
+  -- The four SIBLING masteries the same announcement names and we have not read (Physical, Cold,
+  -- Electric, Psychic) are seeded BELOW with no description at all: extrapolating "15% damage / 10%
+  -- resistance" from these rows is exactly the inventing this catalogue exists to avoid.
   ["Fire Mastery"] = { description = "Your fire damage dealt is increased by 15% and you gain 10% fire resistance.", rarity = "uncommon" },
   ["Venom Mastery"] = { description = "Your poison damage dealt is increased by 15% and you gain 10% poison resistance.", rarity = "uncommon" },
   ["Asphyxiation Mastery"] = { description = "Your asphyxiation damage dealt is increased by 15% and you gain 10% asphyxiation resistance.", rarity = "uncommon" },
+  -- READ IN THE GAME (the maintainer's paste of its boon text, 2026-12-04, kb/raw/live/2026-12-04_boon-library_arcane-mastery.txt;
+  -- the screen showed "Utility common combo"). No "dealt", and "magic", not "arcane": 011 `_dmgBoostFrom` reads both.
+  ["Arcane Mastery"] = { description = "Your magic damage is increased by 15% and you gain 10% magic resistance.", rarity = "common", category = "Utility" },
   ["Forgeweaver"] = { description = "You may wear any armour regardless of class, but you lose 10% magic resistance.", rarity = "rare" },
   ["Frostbite"] = { description = "Your draconic blast attack is imbued with a Blue Dragon's breath, granting it a 20% chance to afflict your foe with aeon.", rarity = "common" },
   ["Fulcrum's Legacy"] = { description = "Your equilibrium recovers 20% faster.", rarity = "legendary", echo = "Your equilibrium recovers 25% faster." },
@@ -407,12 +410,12 @@ M.BOON_SEED = {
 -- asserts BOTH DIRECTIONS but not a bijection: every undescribed entry must appear in this list
 -- (an accidental omission fails) and every name in this list must exist in the seed (a stale
 -- declaration fails). It does NOT assert that every name here is undescribed, because `Cavalry`
--- is on the announcement's "new boons" list and already had text -- so the list has 28 names and
--- 27 of them are actually holes. A comment claiming EXACTLY would invite a future reader to
+-- is on the announcement's "new boons" list and already had text -- so not every name on the list
+-- is a hole (Arcane Mastery left the list on 2026-12-04, when its text was read). A comment claiming EXACTLY would invite a future reader to
 -- "tighten" the check and delete the one entry that documents that "new" is not always new.
 --
 -- Deliberately NOT extrapolated. Fire/Venom/Asphyxiation Mastery above share one obvious sentence
--- shape and it would take a single line to generate the other five masteries from it -- which is
+-- shape (Arcane's differs: no "dealt") and it would take a single line to generate the other four masteries from it -- which is
 -- precisely the hand-maintained name->amount table this module exists to replace (v4.7.287).
 -- Numbers we invent would flow straight into the bonuses panel and be read there as measured.
 --
@@ -421,7 +424,6 @@ M.BOON_SEED = {
 -- ─────────────────────────────────────────────────────────────────────────────────────────────
 M.BOON_UNDESCRIBED = {
   "Physical Mastery",
-  "Arcane Mastery",
   "Cold Mastery",
   "Electric Mastery",
   "Psychic Mastery",

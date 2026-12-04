@@ -35,6 +35,9 @@ patterns:
 - pattern: bruise the fool that would bring you harm
   type: 0
 ]]--
+
+-- The wade log (mnemosyne/020): the line wraps into two rows, a pattern each; one attack counts one proc (020 onProc).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Baron's Bro") end
 -- BARON'S BRO (Mnemosyne boon, RARE) -- the summon proc, captured 2026-08-20.
 --
 --   "When you critically strike, there is a low chance that your attack will invoke Baron

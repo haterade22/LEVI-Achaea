@@ -36,3 +36,5 @@ patterns:
 ]]--
 
 if ataxia_noteRecovery then ataxia_noteRecovery(matches[2], matches[3]) end
+-- The wade log (mnemosyne/020): this cost line ends one of our attacks. Its entries run in pcall.
+if ataxiaWades and ataxiaWades.onUsed then ataxiaWades.onUsed(matches[2]) end

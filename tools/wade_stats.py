@@ -49,7 +49,7 @@ def load(path):
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
         "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
-    for t in ("decisions", "skips", "echoes"):       # a database from before the decision log joined has no such table
+    for t in ("decisions", "skips", "echoes", "offence", "picks"):       # a database from before the decision log / our hits has no such table
         try:
             out[t] = [dict(r) for r in db.execute("select * from " + t)]
         except sqlite3.OperationalError:
@@ -529,19 +529,301 @@ def decisions(data):
 
 
 def speed(data):
-    """Ripples per hour and health per ripple by class, recorded ripples only."""
+    """Ripples per hour and health per ripple by class, recorded ripples only. The damage dealt a fight second only from the ripples
+    of a client that records our hits (an offence row, v4.7.610 on; `dps_n` of them): before it trigger 350 read no two-word damage
+    type ("physical blunt"), so `dout` of an older ripple is short, and a sum over both kinds mixes two measures (review of v4.7.610)."""
     cls = {w["id"]: w["class"] for w in data["wades"]}
-    acc = collections.defaultdict(lambda: [0, 0.0, 0, 0, 0.0])
+    hits = {(o["wade"], o["ripple"]) for o in data.get("offence") or []}
+    acc = collections.defaultdict(lambda: [0, 0.0, 0, 0, 0.0, 0])
     for r in data["ripples"]:
         if r["sec"] and not r["partial"]:
             a = acc[cls[r["wade"]]]
             a[0] += 1
             a[1] += r["sec"]
             a[2] += r["din"] or 0
-            a[3] += r["dout"] or 0
-            a[4] += r["combat"] or 0
-    return {c: {"ripples": a[0], "rph": a[0] * 3600 / a[1], "din": a[2] / a[0], "dps": a[3] / a[4] if a[4] else None}
+            if (r["wade"], r["ripple"]) in hits:
+                a[3] += r["dout"] or 0
+                a[4] += r["combat"] or 0
+                a[5] += 1
+    return {c: {"ripples": a[0], "rph": a[0] * 3600 / a[1], "din": a[2] / a[0], "dps": a[3] / a[4] if a[4] else None, "dps_n": a[5]}
             for c, a in acc.items() if c}
+
+
+# --------------------------------------------------------------------------- our hits (020 `out`, the table offence)
+# The multiplier of each crit tier: HELP 13.8 (kb/raw/help/13.8_adventurer-vs-denizen-combat.txt) names 2x to 32x. The plane-razing
+# tier is not in it: 64 is UNCONFIRMED (Worldreaver: "Your plane-razing critical hits will now ... deal 128 x damage"). kb/mechanics/critical-hits.md
+TIER_MULT = {2: 2, 4: 4, 8: 8, 16: 16, 32: 32, 64: 64}
+# The type word of "Damage dealt: 842 (electricity)." -> the names of a boon's text (011); "unblockable" is in no type.
+DEALT_KIND = dict(RESIST_KIND, cutting="Physical", blunt="Physical")
+OFF_LEAST = 10         # recorded ripples before the client shows numbers (014, OFFENCE_LEAST)
+CRIT_CHECK_LEAST = 30  # ripples on each side before the crit-chance comparison is shown
+
+
+def recorded(data):
+    """The ripples with our hits that count: a ripple of a client that records them, not cut by a reimport, with seconds. Not a
+    ripple with damage and no attack: without CONFIG SEEBALANCES the game prints no cost line, and every damage row read as passive
+    (the first draft of v4.7.610 (never released) wrote those; the client writes no `out` for them)."""
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"] if r["sec"] and not r["partial"]}
+    return {(o["wade"], o["ripple"]): o for o in data.get("offence") or []
+            if (o["wade"], o["ripple"]) in rip and not (o["atk"] == 0 and o["passive"] > 0)}, rip
+
+
+def offence(data):
+    """OUR HITS per class and start ripple (DMG_FROM): attacks a ripple, kills a ripple (the kills table), attacks a kill, the crit
+    rate p (crit attacks / attacks), the tier counts, M (the mean multiplier of a crit, TIER_MULT), the measured ratio of a crit
+    attack's damage to a plain attack's (a check of M, the report only), a (the attacks' share of all damage dealt), our dealt share
+    per type, eq (the share of attacks that equilibrium ended) and f (fight seconds / ripple seconds)."""
+    outs, rip = recorded(data)
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    kills = collections.Counter()
+    for k in data["kills"]:
+        kills[(k["wade"], k["ripple"])] += k["n"]
+    out = collections.defaultdict(list)
+    for c in sorted({cls[k[0]] for k in outs if cls.get(k[0])}):
+        for start in DMG_FROM:
+            keys = [k for k in outs if cls.get(k[0]) == c and k[1] >= start]
+            if not keys:
+                continue
+            o = [outs[k] for k in keys]
+            n, atk, crit = len(keys), sum(x["atk"] for x in o), sum(x["crit"] for x in o)
+            tiers = {t: sum(x["t%d" % t] or 0 for x in o) for t in TIER_MULT}
+            ncrit = sum(tiers.values())
+            cdmg, pdmg, passive = sum(x["cdmg"] for x in o), sum(x["pdmg"] for x in o), sum(x["passive"] for x in o)
+            dealt = cdmg + pdmg + passive
+            types = collections.Counter()
+            for x in o:
+                for field in ("types", "ptypes"):
+                    for kind, v in json.loads(x[field] or "{}").items():
+                        types[DEALT_KIND.get(kind, "")] += v
+            k = sum(kills[key] for key in keys)
+            eq, bal = sum(x["eq"] for x in o), sum(x["bal"] for x in o)
+            sec = sum(rip[key]["sec"] for key in keys)
+            out[c].append({
+                "from": start, "n": n, "w": len({key[0] for key in keys}), "atk": atk / n, "kills": k / n, "apk": atk / k if k else None,
+                "p": crit / atk if atk else 0.0, "tiers": tiers, "m": sum(TIER_MULT[t] * v for t, v in tiers.items()) / ncrit if ncrit else None,
+                "ratio": (cdmg / crit) / (pdmg / (atk - crit)) if crit and atk > crit and pdmg else None,
+                "a": (cdmg + pdmg) / dealt if dealt else 1.0, "dealt": dealt, "passive": passive,
+                "pcrit": sum(x["pcrit"] for x in o), "eq": eq / (eq + bal) if eq + bal else 1.0,
+                "f": sum(x["fight"] or 0 for x in o) / sec if sec else 0.0,
+                "share": {t: types[t] / dealt if dealt else 0.0 for t in sorted(set(DEALT_KIND.values()))}})
+    return dict(out)
+
+
+def crit_chance(text):
+    """(points, condition) of a boon's crit chance, as M.offenceEffect (014) reads it; (None, None) when it names none.
+    "always critically strike" (Pyrrhic Victory) is (None, "always"): no number, and its ripples are in no side of the check."""
+    low = (text or "").lower()
+    if "always critically strike" in low:
+        return None, "always"
+    m = re.search(r"chance to critically strike by\s+(\d+)%", low) or re.search(r"(\d+)%\s+([a-z\s]{0,24}?)critical\s+strike\s+chance", low) \
+        or re.search(r"(\d+)%\s+([a-z\s]{0,24}?)critical\s+chance", low)
+    if not m:
+        return None, None
+    n = int(m.group(1)) * (-1 if low[max(0, m.start() - 5):m.start()] == "lose " else 1)
+    sentence = low[low.rfind(".", 0, m.start()) + 1:].split(".")[0]
+    cond = re.search(r"^\s*(while|when|for \d+ seconds)\b|\b(while|when)\b", sentence)
+    return n, (cond.group(0).strip() if cond else None)
+
+
+def crit_check(data):
+    """Does "+3% critical strike chance" add 3 points or multiply by 1.03? Per class: the crit rate in recorded ripples without a crit
+    chance boon held, and in those with one (c: the points held, by the base text); what each reading predicts for the second side.
+    `shown` from CRIT_CHECK_LEAST ripples on each side. Deeper ripples hold more boons, so the sides also differ in depth: a first look."""
+    outs, _ = recorded(data)
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    pts, skip = {}, set()
+    for b in data["library"]:
+        n, cond = crit_chance(b["description"])
+        if cond:
+            skip.add(b["boon"])
+        elif n:
+            pts[b["boon"]] = n
+    held = collections.defaultdict(list)
+    for name, cells in boon_cells(data).items():
+        for cell in cells:
+            held[cell].append(name)
+    out = []
+    for c in sorted({cls[k[0]] for k in outs if cls.get(k[0])}):
+        side = {0: [0, 0, 0, 0.0], 1: [0, 0, 0, 0.0]}     # ripples, attacks, crit attacks, points x attacks
+        for k, o in outs.items():
+            if cls.get(k[0]) != c or any(b in skip for b in held[k]):
+                continue
+            c_pts = sum(pts.get(b, 0) for b in held[k])
+            s = side[int(c_pts > 0)]
+            s[0], s[1], s[2], s[3] = s[0] + 1, s[1] + o["atk"], s[2] + o["crit"], s[3] + c_pts * o["atk"]
+        (n0, a0, k0, _), (n1, a1, k1, ca) = side[0], side[1]
+        p0, p1, cbar = (k0 / a0 if a0 else None), (k1 / a1 if a1 else None), (ca / a1 if a1 else None)
+        out.append({"class": c, "without": n0, "with": n1, "p0": p0, "p1": p1, "c": cbar,
+                    "add": p0 + cbar / 100 if p0 is not None and cbar is not None else None,
+                    "mul": p0 * (1 + cbar / 100) if p0 is not None and cbar is not None else None,
+                    "shown": n0 >= CRIT_CHECK_LEAST and n1 >= CRIT_CHECK_LEAST})
+    return out
+
+
+# --------------------------------------------------------------------------- one ability: how often we use it, and what it does
+# No parenthesis: "bloodboil: no heal (no Hot Springs boon) and no class cure due" names no boon of bloodboil.
+NO_BOON = re.compile(r"^no ([^()]+?) boon\b")
+# "Your firelash deals 100% increased damage", "Your psionics shatter ability deals 500% increased damage", "Your draconic blast
+# ability does 25% more damage": the words before the verb name the ability.
+ABILITY_BOOST = re.compile(r"\byour ([a-z][a-z ,]*?) (?:abilit(?:y|ies) )?(?:now )?(?:deals?|does) (\d+)% (?:increased |bonus |more |additional )?damage")
+ABILITY_STOP = {"your", "ability", "abilities", "and", "the", "basic", "attacks", "attack"}
+
+
+def ability_map(data):
+    """{class: {boon: {"picks": [...], "boost": pct or None}}}. A proc boon from the round's own skip reason ("gust: no Evocation of Air
+    boon", basher/002); a boon that adds damage to one ability from its text, matched to the pick names of that class, else to a command
+    word that only one pick of the class sends."""
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    out = collections.defaultdict(dict)
+    for s in data.get("skips") or []:
+        m = NO_BOON.match(s["why"] or "")
+        c = cls.get(s["wade"])
+        if m and c and s["sys"] == "basher":
+            row = out[c].setdefault(m.group(1), {"picks": [], "boost": None})
+            if s["name"] not in row["picks"]:
+                row["picks"].append(s["name"])
+    names, words = collections.defaultdict(set), collections.defaultdict(lambda: collections.defaultdict(set))
+    for d in data.get("decisions") or []:
+        c = cls.get(d["wade"])
+        if c and d["sys"] == "basher" and d["kind"] == "pick":
+            names[c].add(d["what"])
+            for word in re.findall(r"[a-z]{4,}", (d.get("sent") or "").lower()):
+                words[c][word].add(d["what"])
+    for b in data["library"]:
+        m = ABILITY_BOOST.search((b["description"] or "").lower())
+        if not m:
+            continue
+        said = [x for x in re.findall(r"[a-z]+", m.group(1)) if x not in ABILITY_STOP]
+        for c in names:
+            hit = sorted(p for p in names[c] if p and all(x in said for x in p.split()))
+            if not hit:
+                hit = sorted({next(iter(words[c][x])) for x in said if len(words[c].get(x, ())) == 1})
+            if hit:
+                out[c].setdefault(b["boon"], {"picks": hit, "boost": int(m.group(2))})
+    return {c: v for c, v in out.items()}
+
+
+def abilities(data):
+    """Per class and pick (the basher round, `decisions`): uses a ripple (all ripples with decision rows, and those where its boon was
+    held), uses a minute, its share of the rounds that picked; with our hits recorded (table picks): attacks, its share of the damage
+    that we dealt, damage an attack. And per boon of `ability_map`: the picks it changes, with the same numbers.
+    A USE is one D record that picked it. Its R repeats are rounds that decided the same again (each prompt while the queued command
+    waits for equilibrium), not new uses: they count in the share of rounds only. The attacks of `picks` are the true count once our
+    hits are recorded."""
+    _, rip = recorded(data)
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    rounds = collections.defaultdict(collections.Counter)     # (wade, ripple) -> pick -> rounds
+    uses = collections.defaultdict(collections.Counter)       # (wade, ripple) -> pick -> D records
+    seen = set()
+    for d in data.get("decisions") or []:
+        k = (d["wade"], d["ripple"])
+        if k in rip:
+            seen.add(k)
+            if d["sys"] == "basher" and d["kind"] == "pick":
+                rounds[k][d["what"]] += d["n"]
+                uses[k][d["what"]] += 1
+    outs, _ = recorded(data)
+    hits = collections.defaultdict(lambda: [0, 0, 0])          # (class, pick) -> attacks, damage, crits
+    for p in data.get("picks") or []:
+        if (p["wade"], p["ripple"]) in outs:
+            h = hits[(cls.get(p["wade"]), p["pick"])]
+            h[0], h[1], h[2] = h[0] + p["atk"], h[1] + p["dmg"], h[2] + p["crit"]
+    dealt, nout = collections.Counter(), collections.Counter()
+    for k, o in outs.items():
+        dealt[cls.get(k[0])] += o["dmg"] + o["passive"]
+        nout[cls.get(k[0])] += 1
+    cells = boon_cells(data)
+    amap = ability_map(data)
+    out = {}
+    for c in sorted({cls[k[0]] for k in seen if cls.get(k[0])}):
+        keys = [k for k in seen if cls.get(k[0]) == c]
+        total = sum(sum(rounds[k].values()) for k in keys)
+        mins = sum(rip[k]["sec"] for k in keys) / 60
+        picks = {}
+        for p in sorted({p for k in keys for p in rounds[k]} | {p for b in amap.get(c, {}).values() for p in b["picks"]}):
+            n, r = sum(uses[k][p] for k in keys), sum(rounds[k][p] for k in keys)
+            h = hits.get((c, p))
+            picks[p] = {"ripples": len(keys), "per_ripple": n / len(keys), "per_min": n / mins if mins else None,
+                        "uses": n, "rounds": r / total if total else 0.0, "atk": h[0] if h else 0, "recorded": nout[c],
+                        "share": h[1] / dealt[c] if h and dealt[c] else None, "per_use": h[1] / h[0] if h and h[0] else None}
+        boons = {}
+        for b, info in amap.get(c, {}).items():
+            held = [k for k in keys if k in cells.get(b, ())]
+            n = sum(uses[k][p] for k in held for p in info["picks"])
+            sec = sum(rip[k]["sec"] for k in held)
+            rec = [h for h in (hits.get((c, p)) for p in info["picks"]) if h]
+            share = sum(h[1] for h in rec) / dealt[c] if rec and dealt[c] else None
+            boons[b] = {"picks": info["picks"], "boost": info["boost"], "held": len(held), "ripples": len(keys), "uses": n,
+                        "per_ripple": n / len(held) if held else None, "per_min": n * 60 / sec if sec else None,
+                        "share": share, "recorded": nout[c]}
+        out[c] = {"ripples": len(keys), "minutes": mins, "rounds": total, "picks": picks, "boons": boons}
+    return out
+
+
+# --------------------------------------------------------------------------- proc boons: how often did it fire, in how many attacks
+# A boon that fires by chance on an attack, a crit or a kill. The ones whose line has a trigger are counted by the client (020
+# R.PROC_LINES, `out.procs`); a key with "/" is a line that two boons print. PROC_COUNTED is the same list (test_wade_analysis checks
+# it against 020): a counted boon with no proc in a ripple fired 0 times; any other proc boon has no count at all.
+PROC_COUNTED = ("Legacy", "Necrotic Aura", "Cleave/Hammer and Nail", "Sharp Mind", "Full Mettle Alchemist", "Timequake", "Baron's Bro",
+                "The Human Spirit", "Evocation of Fire", "Evocation of Earth", "Master of Four", "Searing Light")
+# Proc boons whose trigger matches an INFERRED line (020 R.PROC_UNCAPTURED): never counted, also not from an older record that has
+# their name, until the line is captured. Their text names no chance, so they are listed here to be shown as "no count".
+PROC_UNCAPTURED = ("Evocation of Water", "Evocation of Air")
+COUNTED = {b for key in PROC_COUNTED for b in key.split("/")}
+# The lines of these boons come from the trigger folder "Denizen Attacks / Misc Lines", which is on only while the basher is (020
+# R.PROC_LINES): their base is the attacks made with the basher on, `atk - nb`.
+FOLDER_GATED = {"Legacy", "Necrotic Aura", "Cleave", "Hammer and Nail"}
+# PROC_TEXT and NOT_PROC are also 014 M.procLike (the screen's "its proc line is not captured").
+PROC_TEXT = re.compile(r"\bchance\b|\bcleaves?\b|splash damage|another random denizen")
+NOT_PROC = re.compile(r"critical strike chance|critical chance|chance to critically strike|chance to dodge|to fully miss|reroll")
+CRIT_GATED = re.compile(r"critically strike|critical strikes")
+
+
+def proc_terms(text):
+    """(stated chance in %, or None; cooldown in seconds, or None; gated by a crit?) from a boon's text."""
+    low = (text or "").lower()
+    m = re.search(r"(\d+)% chance", low)
+    cd = re.search(r"once every (\d+) seconds|only occur every (\d+) seconds|(\d+) seconds? cooldown|(\d+) seconds cooldown", low)
+    return (int(m.group(1)) if m else None, int(next(g for g in cd.groups() if g)) if cd else None, bool(CRIT_GATED.search(low)))
+
+
+def procs(data):
+    """Per class and proc boon, over the recorded ripples in which we held it: proc lines, attacks, crit attacks, the rate per 100
+    attacks (per 100 crits for a boon that only a crit can fire), procs a minute (of ripple time), and the chance and the cooldown
+    that its text states. A cooldown caps the rate: a 5 s cooldown at 1.5 s attacks caps a 5% chance below 5%. `counted` is False for
+    a proc boon whose line has no trigger (its procs are 0 because nothing counts them)."""
+    outs, rip = recorded(data)
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    text = {b["boon"]: b["description"] or "" for b in data["library"]}
+    cells = boon_cells(data)
+    held = collections.defaultdict(set)
+    for name, cs in cells.items():
+        for cell in cs:
+            held[cell].add(name)
+    fired = collections.defaultdict(collections.Counter)      # (wade, ripple) -> boon -> procs
+    named = set()
+    for k, o in outs.items():
+        for key, n in json.loads(o.get("procs") or "{}").items():
+            names = key.split("/")
+            named.update(names)
+            who = [b for b in names if b in held[k]] or names
+            fired[k][who[0]] += n
+    out = collections.defaultdict(dict)
+    for c in sorted({cls[k[0]] for k in outs if cls.get(k[0])}):
+        boons = {b for k in outs if cls.get(k[0]) == c for b in held[k]
+                 if b in named or b in COUNTED or b in PROC_UNCAPTURED
+                 or (PROC_TEXT.search(text.get(b, "").lower()) and not NOT_PROC.search(text.get(b, "").lower()))}
+        for b in sorted(boons):
+            keys = [k for k in outs if cls.get(k[0]) == c and b in held[k]]
+            n, crit = sum(fired[k][b] for k in keys), sum(outs[k]["crit"] for k in keys)
+            atk = sum(outs[k]["atk"] - ((outs[k].get("nb") or 0) if b in FOLDER_GATED else 0) for k in keys)
+            mins = sum(rip[k]["sec"] for k in keys) / 60
+            chance, cooldown, gated = proc_terms(text.get(b))
+            per = crit if gated else atk
+            out[c][b] = {"ripples": len(keys), "procs": n, "atk": atk, "crit": crit, "gated": gated, "rate": n / per if per else None,
+                         "per_min": n / mins if mins else None, "chance": chance, "cooldown": cooldown,
+                         "counted": (b in COUNTED or b in named) and b not in PROC_UNCAPTURED}
+    return dict(out)
 
 
 MIN_SEASON_WADES = 20  # closed wades of the current season that a boon statistic needs
@@ -578,4 +860,5 @@ def analyse(path):
             "spikes": spikes(risk), "boons": boon_table(sd, rows, cells) if enough else [],
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data),
-            "decisions": decisions(data)}
+            "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
+            "procs": procs(data)}

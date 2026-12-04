@@ -131,8 +131,10 @@ local function ledger(kind)
   local l = ataxiaBasher.twoHandDps[kind]
   -- v = 2: `dmg`/`hits` are NON-CRIT only (v4.7.457). A v4.7.455 ledger counted crits in `dmg`,
   -- so it starts again rather than mixing the two.
-  if type(l) ~= "table" or l.v ~= 2 then
-    l = { v = 2, dmg = 0, secs = 0, hits = 0, crits = 0 }
+  -- v = 3 (v4.7.610): trigger 350's wider damage pattern (same release) now also feeds the weapon hits
+  -- that the old pattern missed, so a v = 2 ledger measured a different set of hits. It samples again.
+  if type(l) ~= "table" or l.v ~= 3 then
+    l = { v = 3, dmg = 0, secs = 0, hits = 0, crits = 0 }
     ataxiaBasher.twoHandDps[kind] = l
   end
   return l

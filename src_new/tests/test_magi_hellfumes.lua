@@ -11,6 +11,9 @@ require("mock_mudlet")
 
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
+-- The proc line is painted (fg, deselect: not in mock_mudlet); the restore at the end takes these away again.
+fg = function() end
+deselect = function() end
 
 local TL = dofile("src_new/tests/trigger_lib.lua")
 local TRG = "src_new/triggers/levi_ataxia/for_levi/leviticus/magi_offense_tracking/"

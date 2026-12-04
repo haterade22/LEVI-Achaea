@@ -76,7 +76,7 @@ M.BOON_WEIGHTS = {
   statPerPoint = 2,
   damagePerPct = 0.8,       -- always-on generic damage
   damageConditionalPerPct = 0.3,
-  damageTypePerPct = 0.3,   -- one damage type only
+  damageTypePerPct = 0.3,   -- one damage type only, until the wade log has our share of it (M.typeDamageGain): 0.8 x a share of 3/8
   procPerPct = 2,           -- 5% on-hit affliction = 10
   -- DAMAGE THAT SCALES WITH A STAT (v4.7.362, user: "Mental Prowess ... score 38, +4% damage. These
   -- should be weighted high. There is also another one called brute force and another one based on
@@ -173,6 +173,13 @@ function M.boonClass()
   return type(c) == "string" and c:lower() or nil
 end
 
+-- The class as the wade log records it (002 M._charInfo, as 020 writes a wade: "Earth Lord" is "Earth"), lowercased: the key of
+-- our recorded hits (020 R.offence compares lowercased). The class weights above keep the raw gmcp name (M.boonClass).
+function M.offenceClass()
+  local c = M._charInfo and M._charInfo()
+  return type(c) == "string" and c:lower() or M.boonClass()
+end
+
 function M.boonWeights(class)
   class = class or M.boonClass()
   return merged(M.BOON_WEIGHTS, class and M.BOON_CLASS_WEIGHTS[class] or nil), class
@@ -212,6 +219,7 @@ function M._advisorContext()
   end
   ctx.hp = healthPct()
   ctx.ripple = tonumber(M.run and M.run.ripple)
+  ctx.class = M.offenceClass()   -- the class that we play now: whose damage a boost to one type is weighed by (M.typeDamageGain)
   -- { [affliction] = boon } that we carry for the rest of this run, less what we are immune to (004). An affix's permanent
   -- affliction is left out: the affix ends with its ripple (v4.7.597), and the boon screen comes before the next WADE STATUS.
   local fromAffix = (M.runAffixPermanentAffs and M.runAffixPermanentAffs()) or {}
@@ -287,6 +295,7 @@ function M.scoreBoon(offerName, ctx, W)
   local r = { name = name, echo = isEcho, rec = rec, category = cat, score = 0, parts = {},
               effects = {}, flags = {}, rates = {} }
   local desc = descFor(name, isEcho)
+  r.desc = desc                -- for the rows of our hits (M.offenceRows), which change no score
   -- WHAT TAKING IT LOCKS OUT (user: "if I choose this I wont be able to choose X, Y, Z"). Read
   -- here, ahead of the early returns, so every option the summary prints carries its list.
   r.conflicts = (M._conflictsFor and M._conflictsFor(name, ctx.held)) or {}
@@ -382,10 +391,12 @@ function M.scoreBoon(offerName, ctx, W)
     for t, v in pairs((M._resistFrom and M._resistFrom(desc)) or {}) do
       -- Our share of this type's damage (above): shown from 10 recorded ripples on, scored from resistRipples on.
       local times, of = 1, ""
-      local text, s, n, w
-      if share then text, s, n, w = share(t, ctx.ripple, W.resistRipples, W.resistWades) end
+      local text, s, n, w, from
+      if share then text, s, n, w, from = share(t, ctx.ripple, W.resistRipples, W.resistWades) end
       if text then
-        r.rates[#r.rates + 1] = t:lower() .. " " .. text
+        -- Short (the maintainer, 2026-12-04): the name, the one number, its base. The long text stays in the file and the report.
+        r.rates[#r.rates + 1] = string.format("%s: %d%% of damage taken (%d ripples%s)", t:lower(), math.floor(s * 100 + 0.5), n,
+          (tonumber(from) or 1) > 1 and (" from ripple " .. from) or "")
         if n >= W.resistRipples and w >= W.resistWades then
           times = math.max(W.resistLeast, math.min(W.resistMost, s / W.resistShare))
           of = string.format(", %d%% of our damage", math.floor(s * 100 + 0.5))
@@ -421,9 +432,12 @@ function M.scoreBoon(offerName, ctx, W)
           add(r, W.immunityEndsPermanent, "ends the permanent " .. a .. " of " .. perm)
         else
           counted[#counted + 1] = a
-          local text, share, n, w = nil, nil, 0, 0
-          if rate then text, share, n, w = rate(a) end
-          if text then r.rates[#r.rates + 1] = a .. " " .. text end
+          local text, share, n, w, seen = nil, nil, 0, 0, nil
+          if rate then text, share, n, w, seen = rate(a) end
+          if text then
+            r.rates[#r.rates + 1] = seen and string.format("%s: %d%% of ripples (%d)", a, math.floor(seen * 100 + 0.5), n)
+              or (a .. ": " .. text)
+          end
           local times = 1
           if text and n >= W.immunityRipples and (tonumber(w) or 0) >= W.immunityWades then
             times = math.max(W.immunityLeast, math.min(W.immunityMost, share / W.immunityShare))
@@ -457,8 +471,17 @@ function M.scoreBoon(offerName, ctx, W)
       r.effects[#r.effects + 1] = "+" .. g.pct .. "% damage"
     end
   end
+  -- A boost to one damage type (the masteries): by our share of that type in the damage that we deal, for the class that we
+  -- play now (M.typeDamageGain, the one rule). With fewer recorded ripples of the class, the flat weight, as before.
+  local dealt = M.dealtShares and M.dealtShares(ctx.class, ctx.ripple)
   for t, n in pairs((M._dmgBoostFrom and M._dmgBoostFrom(desc)) or {}) do
-    add(r, n * W.damageTypePerPct, "+" .. n .. "% " .. t .. " damage")
+    if dealt then
+      local share = tonumber(dealt[t]) or 0
+      add(r, 100 * M.typeDamageGain(n, share) * W.damagePerPct,
+        string.format("+%d%% %s damage, %d%% of the damage that we deal", n, t, math.floor(share * 100 + 0.5)))
+    else
+      add(r, n * W.damageTypePerPct, "+" .. n .. "% " .. t .. " damage")
+    end
     r.effects[#r.effects + 1] = "+" .. n .. "% " .. t .. " damage"
   end
   -- The bonuses parser reads only "Your attacks have a N% chance to afflict the target with X";
@@ -540,6 +563,317 @@ function M.scoreBoon(offerName, ctx, W)
   return r
 end
 
+-- ============================================================================
+-- OUR HITS AND AN OFFENCE BOON (2026-12-04). The maintainer: "It would be cool to understand the impact of stacking critical
+-- hit, chance, etc. We average X number of hits, and this would make a Y increase in damage or critical hit or even this boon
+-- would clear the wades X percent faster." The wade log measures our attacks per class (020, `out`; wade_stats.offence), and
+-- these rows put a boon's effect on those numbers. THEY CHANGE NO SCORE: a score needs one scale for health saved and time
+-- saved, and that comes later, from these numbers. The one exception is a boost to one damage type (M.typeDamageGain, below):
+-- the maintainer asked for the masteries to count by the damage that we deal. Docs: .claude/projects/mnemosyne/10-wade-log.md,
+-- "Our hits".
+--
+-- THE MODEL. p = crit attacks / attacks, M = the mean multiplier of a crit (HELP 13.8), a = the attacks' share of the damage
+-- that we dealt (the rest is passive: burn ticks, pets, battlerage), f = fight seconds / ripple seconds, K = attacks a kill.
+--   crit chance +c%   ASSUMED to add c points (the game does not say): dD = a (p' - p)(M - 1) / (1 + p(M - 1)), p' = p + c/100,
+--                     at most 1. p already holds the crit boons that we had, so each further one gains less: the stacking answer.
+--   crit damage +y%   ASSUMED to multiply a crit hit: dD = a p M y / (1 + p(M - 1)).
+--   damage +x%        only when it holds always: dD = x/100. One type: x/100 times our dealt share of that type.
+--   one ability +x%   x/100 times that ability's share of our dealt damage (wade_stats.abilities).
+--   speed +x%         ASSUMED a rate of x (1 + x/100), for the resource that our attacks wait on: dS = a r x/100, r = the share of
+--                     attacks that equilibrium (or balance) ended, 1 for both or "You attack x% faster".
+--   a condition       (below 50% health, while a defence is up, mounted ...): no number; the row says what it depends on.
+--   dR = (1 + dD)(1 + dS) - 1; fights shorter by s = 1 - 1/(1 + dR); a ripple faster by f s; attacks a kill K / (1 + dD).
+-- ============================================================================
+local OFFENCE_LEAST = 10   -- recorded ripples of the class before the rows have numbers
+local OFFENCE_WIDTH = 118  -- the widest row, as the damage-share rows (the indent makes 124)
+-- Not on M: ataxia.mnemosyne is saved to disk (review of v4.7.610). Its first draft (never released) put these two there; a save of it loses them here.
+M.OFFENCE_LEAST, M.OFFENCE_WIDTH = nil, nil
+
+-- ONE RULE FOR A BOOST TO ONE DAMAGE TYPE (the maintainer, 2026-12-04, at Arcane Mastery: "they also BOOST our magic damage and
+-- some classes use these (there are a lot of masteries) so these should state that and be prioritized based on the class we
+-- currently are and the damage we do"). "+x% <type> damage" (or "+x% <skill>") adds x% of that type's (skill's) share of the damage
+-- that we DEAL: dD = x/100 x share. The screen (M.offenceGain, the `with it:` row) and the score (M.scoreBoon: dD scored as
+-- always-on damage of that size, damagePerPct) both take it from here, so a mastery of a type that our class deals counts, and one
+-- of a type that it never deals keeps only its resistance half. THIS ONE MOVES THE SCORE; the other offence rows do not.
+function M.typeDamageGain(pct, share)
+  return (tonumber(pct) or 0) / 100 * math.max(0, math.min(1, tonumber(share) or 0))
+end
+
+-- Our shares of the damage that we deal, by 011's type names ({ Fire = 0.15, Magical = 0.08 }), for `class` at `ripple`: the row
+-- of the deepest start ripple with OFFENCE_LEAST recorded ripples of that class (020 R.offence), or nil (too few, no analysis).
+function M.dealtShares(class, ripple)
+  local R = ataxiaWades
+  if not (R and R.offence and type(class) == "string") then return nil end
+  local row = R.offence(class, ripple, OFFENCE_LEAST)
+  return type(row) == "table" and type(row.share) == "table" and row.share or nil
+end
+
+local SENTENCE_COND = {
+  "^(while [^,]+),", "^(when [^,]+),", "^(for %d+ seconds [^,]+),", "%f[%a](while [^.,]+)", "%f[%a](when [^.,]+)",
+  "(under its effect)", "%f[%a](in a watery location)", "damage%s+(to enemies [^.,]+)", "damage%s+(against [^.,]+)",
+  "damage%s+(to [%a%s]-denizens)", "damage%s+(on the ground)",
+}
+
+-- The condition of the sentence that holds byte `at` of `low`, or nil. "against denizens" is none: in the tower every target is one.
+local function condAt(low, at)
+  local from = 1
+  for i = at, 1, -1 do if low:sub(i, i) == "." then from = i + 1; break end end
+  local to = low:find("%.", at) or #low
+  local sentence = low:sub(from, to):gsub("^%s+", "")
+  for _, p in ipairs(SENTENCE_COND) do
+    local c = sentence:match(p)
+    if c and c ~= "against denizens" then return (c:gsub("%s+$", "")) end
+  end
+  return nil
+end
+
+-- The first of `patterns` that matches: its number and the byte where it starts.
+local function first(low, patterns)
+  for _, p in ipairs(patterns) do
+    local at, _, n = low:find(p)
+    if at then return tonumber(n), at end
+  end
+  return nil
+end
+
+-- What a boon's text does to our offence: { crit, critDmg, all, types = { Fire = 15 }, speed = { pct, res }, conds = {..} }.
+-- A part under a condition gives no number; its condition is in `conds`. nil when the text has none of these.
+function M.offenceEffect(desc)
+  if type(desc) ~= "string" then return nil end
+  local low = desc:lower()
+  local e, any = { types = {}, conds = {} }, false
+  local function part(field, n, at)
+    if not n then return end
+    any = true
+    local c = condAt(low, at)
+    if c then e.conds[#e.conds + 1] = c else e[field] = (e[field] or 0) + n end
+  end
+  -- Crit chance. "lose 2% critical strike chance" (Ogre's Defence) is a negative one.
+  local n, at = first(low, { "chance to critically strike by%s+(%d+)%%" })
+  if not n then
+    for _, p in ipairs({ "(%d+)%%%s+([%a%s]-)critical%s+strike%s+chance", "(%d+)%%%s+([%a%s]-)critical%s+chance" }) do
+      local s, _, num, mid = low:find(p)
+      if s and #mid <= 24 then n, at = tonumber(num), s; break end
+    end
+  end
+  if n and at and low:sub(math.max(1, at - 5), at - 1) == "lose " then n = -n end
+  part("crit", n, at)
+  part("critDmg", first(low, { "(%d+)%%%s+bonus critical strike damage", "critical strikes deal%s+(%d+)%%%s+more damage" }))
+  -- All damage: the advisor's own parser (011), and "Gain 15% increased damage" (Matter Over Mind), which it does not read.
+  local g = M._dmgGenericFrom and M._dmgGenericFrom(desc)
+  local gn, gat = first(low, { "gain%s+(%d+)%%%s+increased%s+damage" })
+  if g then gn, gat = g.pct, low:find(tostring(g.pct) .. "%%") end
+  if gn then
+    any = true
+    -- The parser of 011 reads a condition after the word "damage" only; a "while" later in the sentence binds it too
+    -- (Razor Clarity: "You deal 50% bonus damage and have 2% bonus critical chance while benefitting from ...").
+    local c = (g and g.cond) or (gat and condAt(low, gat))
+    if c then e.conds[#e.conds + 1] = c:lower() else e.all = gn end
+  end
+  for t, x in pairs((M._dmgBoostFrom and M._dmgBoostFrom(desc)) or {}) do
+    any = true
+    e.types[t] = x
+  end
+  -- Speed, for the resource that it names.
+  for _, sp in ipairs({ { "you attack%s+(%d+)%%%s+faster", "both" }, { "balance and equilibrium recover%s+(%d+)%%%s+faster", "both" },
+      { "recover balance and equilibrium%s+(%d+)%%%s+faster", "both" }, { "equilibrium recovers%s+(%d+)%%%s+faster", "eq" },
+      { "balance recovers%s+(%d+)%%%s+faster", "bal" }, { "(%d+)%%%s+faster balance recovery", "bal" },
+      { "balance recovery is increased by%s+(%d+)%%", "bal" } }) do
+    local s, _, num = low:find(sp[1])
+    if s then
+      any = true
+      local c = condAt(low, s)
+      if c then e.conds[#e.conds + 1] = c else e.speed = { pct = tonumber(num), res = sp[2] } end
+      break
+    end
+  end
+  return any and e or nil
+end
+
+-- An (ECHO) offer replaces the text of the boon that we hold: its gain is the echo less the base.
+local function minus(a, b)
+  if not b then return a end
+  local out = { types = {}, conds = a.conds }
+  for _, k in ipairs({ "crit", "critDmg", "all" }) do
+    local d = (a[k] or 0) - (b[k] or 0)
+    if a[k] and d ~= 0 then out[k] = d end
+  end
+  for t, x in pairs(a.types) do
+    local d = x - (b.types[t] or 0)
+    if d ~= 0 then out.types[t] = d end
+  end
+  if a.speed then
+    local d = a.speed.pct - ((b.speed and b.speed.res == a.speed.res) and b.speed.pct or 0)
+    if d ~= 0 then out.speed = { pct = d, res = a.speed.res } end
+  end
+  return out
+end
+
+-- The gain of effect `e` on the measured row: { dD, dS, dR, s, rip, apk, said = { the effect }, assume = { ... } }.
+function M.offenceGain(e, row, ability)
+  local p, m = tonumber(row.p) or 0, tonumber(row.m) or 2
+  local a = math.max(0, math.min(1, tonumber(row.a) or 1))
+  local share = type(row.share) == "table" and row.share or {}
+  local g = { dD = 0, dS = 0, said = {}, assume = {} }
+  local base = 1 + p * (m - 1)
+  if e.crit then
+    local p2 = math.max(0, math.min(1, p + e.crit / 100))
+    g.dD = g.dD + a * (p2 - p) * (m - 1) / base
+    g.said[#g.said + 1] = string.format("%+d%% crit chance", e.crit)
+    g.assume[#g.assume + 1] = string.format("if it %s %d points", e.crit < 0 and "takes" or "adds", math.abs(e.crit))
+  end
+  if e.critDmg then
+    g.dD = g.dD + a * p * m * (e.critDmg / 100) / base
+    g.said[#g.said + 1] = string.format("+%d%% crit damage", e.critDmg)
+    g.assume[#g.assume + 1] = "if it multiplies a crit"
+  end
+  if e.all then
+    g.dD = g.dD + e.all / 100
+    g.said[#g.said + 1] = string.format("%+d%% damage", e.all)
+  end
+  local types = {}
+  for t in pairs(e.types or {}) do types[#types + 1] = t end
+  table.sort(types)
+  for _, t in ipairs(types) do
+    local sh = tonumber(share[t]) or 0
+    g.dD = g.dD + M.typeDamageGain(e.types[t], sh)
+    g.said[#g.said + 1] = string.format("+%d%% %s (%d%% of ours)", e.types[t], t:lower(), math.floor(sh * 100 + 0.5))
+    g.of = { e.types[t], sh }
+  end
+  if ability and ability.pct and ability.share then
+    g.dD = g.dD + M.typeDamageGain(ability.pct, ability.share)
+    g.said[#g.said + 1] = string.format("+%d%% %s (%d%% of ours)", ability.pct, ability.name, math.floor(ability.share * 100 + 0.5))
+    g.of = { ability.pct, ability.share }
+  end
+  if e.speed then
+    local eq = math.max(0, math.min(1, tonumber(row.eq) or 1))
+    local r = e.speed.res == "eq" and eq or e.speed.res == "bal" and (1 - eq) or 1
+    g.dS = a * r * e.speed.pct / 100
+    local what = ({ eq = "equilibrium", bal = "balance", both = "speed" })[e.speed.res]
+    g.said[#g.said + 1] = e.speed.res == "both" and string.format("+%d%% speed", e.speed.pct)
+      or string.format("+%d%% %s (%d%% of attacks)", e.speed.pct, what, math.floor(r * 100 + 0.5))
+    g.assume[#g.assume + 1] = string.format("if the rate is x%.2f", 1 + e.speed.pct / 100)
+  end
+  g.dR = (1 + g.dD) * (1 + g.dS) - 1
+  g.s = 1 - 1 / (1 + g.dR)
+  g.rip = (tonumber(row.f) or 0) * g.s
+  g.apk = (tonumber(row.apk) or 0) / (1 + g.dD)
+  return g
+end
+
+local function fit(text)
+  if #text <= OFFENCE_WIDTH then return text end
+  return text:sub(1, OFFENCE_WIDTH - 3) .. "..."
+end
+
+local function pctOf(x) return math.floor(math.abs(x) * 100 + 0.5) end
+
+-- A dps change for the `with it:` row: one decimal below 10% ("+1.2% dps"), whole above.
+local function dpsText(x)
+  local v = x * 100
+  if math.abs(v) < 10 then return string.format("%+.1f%% dps", v) end
+  return string.format("%+d%% dps", (v < 0 and -1 or 1) * math.floor(math.abs(v) + 0.5))
+end
+
+-- Does a boon fire by chance (a proc), by its text? As wade_stats.PROC_TEXT / NOT_PROC: a crit chance, a dodge or a miss is none.
+local PROC_WORDS = { "%f[%a]chance%f[%A]", "%f[%a]cleaves?%f[%A]", "splash damage", "another random denizen" }
+local NOT_PROC = { "critical strike chance", "critical chance", "chance to critically strike", "chance to dodge", "to fully miss", "reroll" }
+function M.procLike(desc)
+  if type(desc) ~= "string" then return false end
+  local low = desc:lower()
+  for _, p in ipairs(NOT_PROC) do if low:find(p, 1, true) then return false end end
+  for _, p in ipairs(PROC_WORDS) do if low:find(p) then return true end end
+  return false
+end
+
+-- The proc row of a boon: how often its line came while we held it (020 R.procLine, wade_stats.procs), or why there is no count.
+local function procRow(R, class, r)
+  if R.procCounted and R.procCounted(r.name) then
+    return (R.procLine and R.procLine(class, r.name)) or (r.name .. ": no count yet (never held in a recorded ripple)")
+  end
+  local uncaptured = type(R.PROC_UNCAPTURED) == "table" and R.PROC_UNCAPTURED[r.name]
+  if uncaptured or M.procLike(r.desc) then return r.name .. ": no count (its proc line is not captured)" end
+  return nil
+end
+
+-- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
+-- (the maintainer, 2026-12-04: "We can be short and concise"): the name, the one number, its base in brackets. The details (attacks a
+-- ripple, the mean multiplier, the stated chance) are in the wade report, "Our hits".
+-- Nothing when the analysis has no offence table yet (no file, or one older than this): then the screen is as before.
+function M.offenceRows(r, ctx, class)
+  local R = ataxiaWades
+  if not (R and R.offence and R.insights) or r.restore then return {} end
+  if type(R.insights().off) ~= "table" then return {} end
+  local desc = r.desc
+  local e = M.offenceEffect(desc)
+  if e and r.echo and ctx.held and ctx.held[r.name] then
+    e = minus(e, M.offenceEffect(descFor(r.name, false)) or nil)
+  end
+  local ab = R.ability and R.ability(class, r.name)
+  local proc = procRow(R, class, r)
+  if not (e or ab or proc or r.category == "offence") then return {} end
+  local out = {}
+  if ab then out[#out + 1] = fit(ab.text) end
+  if proc then out[#out + 1] = fit(proc) end
+  if not (e or ab or r.category == "offence") then return out end
+  local row, all = R.offence(class, ctx.ripple, OFFENCE_LEAST)
+  if not row then
+    -- None at all and no cost lines asked for: an attack closes only on "Equilibrium used" (CONFIG SEEBALANCES), so 020 records
+    -- nothing; the setting is the fix. (Off here can still be on in the game, which keeps its own setting: then ripples come.)
+    local none = (tonumber(all) or 0) == 0 and not (ataxia and ataxia.settings and ataxia.settings.seebalances == true)
+    out[#out + 1] = none and "our hits: not recorded (aconfig seebalances on)"
+      or string.format("our hits: %d ripples recorded (%d needed)", tonumber(all) or 0, OFFENCE_LEAST)
+    return out
+  end
+  local n, apk = tonumber(row.n) or 0, tonumber(row.apk)
+  local base = string.format(" (%d ripples)", n)
+  local ability
+  -- `boost` is a number only for a boon whose text adds damage to one ability (wade_stats.ability_map); a proc boon has none.
+  -- tonumber: a JSON null reaches Mudlet as a userdata that is TRUE, and "You take 20% reduced damage" (Bladed Reflexes) then
+  -- read as +20% of an ability. The offered text's number wins (an ECHO states its own), else the analysis's.
+  local boost = ab and tonumber(ab.boost)
+  if boost and tonumber(ab.share) and type(desc) == "string" then
+    local low = desc:lower()
+    local x = first(low, { "(%d+)%%%s+[%a%s]-damage", "damage is increased by%s+(%d+)%%" }) or boost
+    local pick = type(ab.picks) == "table" and type(ab.picks[1]) == "string" and ab.picks[1] or "it"
+    ability = { pct = x, share = tonumber(ab.share), name = pick }
+  end
+  local gain = (e or ability) and M.offenceGain(e or { types = {} }, row, ability)
+  -- What we measured: the attacks a kill always, then each number that this boon's effect acts on.
+  out[#out + 1] = "attacks a kill: " .. (apk and string.format("%.1f", apk) or "?") .. base
+  if e and (e.crit or e.critDmg) then
+    out[#out + 1] = string.format("crits: %d%% of our attacks%s", pctOf(tonumber(row.p) or 0), base)
+  end
+  local share = type(row.share) == "table" and row.share or {}
+  local types = {}
+  for t in pairs(e and e.types or {}) do types[#types + 1] = t end
+  table.sort(types)
+  for _, t in ipairs(types) do
+    out[#out + 1] = fit(string.format("%s: %d%% of our damage%s", t:lower(), pctOf(tonumber(share[t]) or 0), base))
+  end
+  if ability then
+    out[#out + 1] = fit(string.format("%s: %d%% of our damage%s", ability.name:upper(), pctOf(ability.share), base))
+  end
+  if e and e.speed and e.speed.res ~= "both" then
+    local eq = math.max(0, math.min(1, tonumber(row.eq) or 1))
+    out[#out + 1] = string.format("%s: %d%% of our attacks%s", e.speed.res == "eq" and "equilibrium" or "balance",
+      pctOf(e.speed.res == "eq" and eq or 1 - eq), base)
+  end
+  -- What the boon does to it, with what the line assumes (at most about 100 columns: three assumptions and the dps).
+  if gain and #gain.said > 0 then
+    local longer = gain.s < 0
+    local why = dpsText(gain.dR)
+    -- One boost to one type or skill: how the number comes ("+1.2% dps: 15% of 8%").
+    if #gain.said == 1 and gain.of then why = why .. string.format(": %d%% of %d%%", gain.of[1], pctOf(gain.of[2])) end
+    if #gain.assume > 0 then why = why .. ", " .. table.concat(gain.assume, ", ") end
+    out[#out + 1] = fit(string.format("with it: ripples %d%% %s (%s)", pctOf(gain.rip), longer and "slower" or "faster", why))
+  end
+  if e and #e.conds > 0 then
+    out[#out + 1] = fit(e.conds[1] .. ": no number (it depends on that)")
+  end
+  return out
+end
+
 -- Every offered boon, best first (ties by name, so the order never flickers).
 function M.rankOffer(list, ctx, W)
   W = W or M.boonWeights()
@@ -614,11 +948,14 @@ function M.offerSummary(list)
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
     local lock = lockoutLine(r, ctx.held, offered)
     if lock then cecho("\n      " .. lock .. "<reset>") end
-    -- What our own wades say about it (the wade log, 020). The rate of an affliction and the share of a damage type are
-    -- scored (from 30 ripples of 3 wades); the boon line is not.
-    for _, t in ipairs(r.rates) do cecho("\n      <cadet_blue>your wades: " .. t .. "<reset>") end
+    -- What our own wades say about it (the wade log, 020), in cadet blue, one short line a fact. The rate of an affliction and
+    -- the share of a damage type are scored (from 30 ripples of 3 wades); the boon line is not.
+    for _, t in ipairs(r.rates) do cecho("\n      <cadet_blue>" .. t .. "<reset>") end
     local ev = ataxiaWades and ataxiaWades.boonLine and ataxiaWades.boonLine(r.name)
-    if ev then cecho("\n      <cadet_blue>your wades: " .. ev .. "<reset>") end
+    if ev then cecho("\n      <cadet_blue>" .. ev .. "<reset>") end
+    -- Our hits and what this boon does to them (above, M.offenceRows): shown, never scored. A fault costs these rows only.
+    local okRows, hits = pcall(M.offenceRows, r, ctx, ctx.class)
+    if okRows then for _, t in ipairs(hits) do cecho("\n      <cadet_blue>" .. t .. "<reset>") end end
     if #r.flags > 0 then
       cecho("\n      <indian_red>" .. table.concat(r.flags, "; ") .. "<reset>")
     end

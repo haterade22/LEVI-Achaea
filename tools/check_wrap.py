@@ -123,7 +123,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/heartbeat_1st_person/006_Addiction.lua': 1,
     'levi_ataxia/for_levi/leviticus/heartbeat_1st_person/007_Impatience.lua': 1,
     'levi_ataxia/for_levi/leviticus/highlighting/005_Mizik_Destroying_Mushrooms.lua': 4,
-    'levi_ataxia/for_levi/leviticus/highlighting/048_Aeonic_Distortion_Proc.lua': 1,
     'levi_ataxia/for_levi/leviticus/homunculus/001_Focus_Knock.lua': 1,
     'levi_ataxia/for_levi/leviticus/kicks/006_WRENCH_HEAD.lua': 1,
     'levi_ataxia/for_levi/leviticus/leviatax/001_NO_MORE_RADIANCE.lua': 1,

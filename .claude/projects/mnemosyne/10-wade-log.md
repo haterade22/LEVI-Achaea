@@ -46,8 +46,13 @@ last one is two days old AND the log has three more finished wades. What a run d
 `020` reads `insights.json` (at most once in five minutes):
 
 - the advice, once per new report, when a wade starts;
-- `your wades: ...` under an option of the boon screen. Three kinds:
-  - `confusion came in 2 of 40 recorded ripples (5%), 9 times`: how often the tower gives us what an immunity boon stops (below). It is shown
+- short lines in cadet blue under an option of the boon screen. **One short line a fact** (the maintainer, 2026-12-04: "We can be short
+  and concise"): the name, the one number, and its base in brackets; a count of ripples is never called wades. The details (how many times,
+  past ripple 30, a whole health bar, the aimed hits) stay out of the screen: they are in the report's tables, and for the afflictions and
+  the damage types also in the long texts of `insights.json` (`affs[aff][1]`, `dmg[i].text`), which the screen no longer prints. Four kinds:
+  - `confusion: 5% of ripples (40)`: the share of the recorded ripples in which the tower gave us what an immunity boon stops (below; the
+    third value of `affs[aff]`, read from the long text in a file older than it). The score uses the rate, the second value: the higher of all
+    ripples and the ripples past 30, so the number on the screen can be lower than the one that scores. It is shown
     from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored** (the wades since v4.7.600: the ripples of one wade are one tower,
     not a sample of it): the +8 for a new immunity is multiplied by the rate / 20%, at least 0.25 and at most 1.5 (`immunityShare` and its neighbours
     in `M.BOON_WEIGHTS`, 014). An immunity to an affliction that a BOON of this run gives us for good (`M.runPermanentAffs`, 004: Outlaw after
@@ -55,7 +60,7 @@ last one is two days old AND the log has three more finished wades. What a run d
     permanent affliction (Outcast, Tenderised Flesh) is left out: the affix ends with its ripple. NOT SEEN LIVE: that an immunity claimed later ends
     a permanent affliction that we already carry. The class cure assumes it too (v4.7.495). To settle it: hold Corrupted Mind, claim Outlaw, and
     read guilt in the prompt through the next ripple;
-  - `fire was 17% of the damage that we took from ripple 1 on (46 ripples), a whole health bar in 5 of them`: how much of our damage a resistance
+  - `fire: 17% of damage taken (46 ripples)`, or `(23 ripples from ripple 21)` for a deeper row: how much of our damage a resistance
     type is (`damage_types` in `wade_stats.py`, v4.7.600). Each ripple counts in health bars of its wade, so a heavy ripple weighs more; unblockable
     and raw damage count only in the total. It is shown from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored**: the per-% weight of a
     resistance or a weakness is multiplied by the share / (1/3), at least 0.25 and at most 2.0 (`resistShare` and its neighbours). Three types of
@@ -63,8 +68,12 @@ last one is two days old AND the log has three more finished wades. What a run d
     takes the deepest one at or below its ripple that has 30 ripples of 3 wades, because a boon taken now pays from now on. The share is what came
     through our resistances: a resistance that we held makes its type look smaller, and 014 also cuts a type that we resist 30% or more
     (`resistSaturated`), so such a type counts low twice;
-  - `they end 24% MORE often for each "..." boon that you hold`, or `... while you hold it`: only with a verdict (below). It is shown and **not
-    scored**: a link in our own data is not a proof of a cause;
+  - `wade ends: 24% MORE per "..." boon held (310 wades)` (its kind; the base is the wades of the analysis), or `wade ends: 20% fewer while
+    held (12 wades)` (the boon; the base is the wades that held it): only with a verdict (below); and `parried: 9% of hits (22 hits, 31
+    ripples)` for Legacy of the Scrula. Built in `wade_report.insights`. It is shown and **not scored**: a link in our own data is not a proof
+    of a cause;
+  - our hits under an offence boon, how often we used the skill that a boon changes, and how often a proc boon fired: [Our hits](#our-hits)
+    (2026-12-04). Shown and **not scored**;
 - one line at `GO!` when the wave that comes has killed us before;
 - what killed us in the last death, what we can do, and whether a fix is ready: once, at the next boon screen or start, never in a
   fight (`news`). `wadelog advice` says it again.
@@ -202,7 +211,7 @@ The boon statistics of the report cover the current season only, from 20 finishe
   choices change, and an old effect can be gone.
 - **A boon that only does something in one situation** needs a count of that situation. Example: Legacy of the Scrula (a parry covers all
   limbs). The maintainer, 2026-12-03: *"How many times do we actually parry a mob in a wade?"* The table "Parries and broken limbs" answers it from now on; with 10
-  recorded ripples its counts are also the `your wades:` line of that boon.
+  recorded ripples its counts are also the `parried:` line of that boon on the boon screen.
 - **Afflictions** (`wade_stats.afflictions`, the table "which immunity is worth a pick"). An affliction came in a ripple when it landed or when an immunity
   stopped it, so to hold the boon does not hide the rate. The rate for the score is the higher one of two: all ripples, and the ripples past 30 (from ten
   of them on), because most wades end there. The maintainer, 2026-12-03, at a screen that recommended Hyperfixate and showed "24% MORE wades end"
@@ -253,6 +262,152 @@ score uses them only from the third (v4.7.600). Not measured: how much balance
 itching takes, how resistances add up, and what a permanent affliction costs in a wade (no recorded wade held a Corrupted boon; history: Corrupted
 Flesh offered 155 times and taken 0, Corrupted Mind 160 and 9).
 
+## Our hits
+
+The maintainer, 2026-12-04: "It would be cool to understand the impact of stacking critical hit, chance, etc. We average X number of hits,
+and this would make a Y increase in damage or critical hit or even this boon would clear the wades X percent faster." Then: "HOW many times
+do we actually use this skill in a wade? Is it worth it?", "Expand out to all skills", and "How many times ... have these boons activated?
+In how many attacks?" The path: `020` (`out` on a `rip` row) -> `wade_db.py` (tables `offence`, `picks`; `decisions.sent`) ->
+`wade_stats.py` (`offence`, `crit_check`, `abilities`, `procs`) -> `insights.json` (`off`, `abil`, `procs`, `wade_report.hits_export`) ->
+`020` (`R.offence`, `R.ability`, `R.procLine`) -> `014` (`M.offenceRows`). The crit tiers and the open crit question:
+`kb/mechanics/critical-hits.md`.
+
+**The recorder** (`020_Wade_Log.lua`, the header "OUR HITS" and the entries from `onDealt`; in the tower only, between `GO!` and the end of
+the ripple):
+
+- **An attack** is the damage rows (trigger 350, "Damage dealt: 41234 (physical blunt).") and a crit line (334) up to a cost line (trigger
+  `curing_bals/014`, "Equilibrium used: 2.49s." / "Balance used: 1.0s."). Damage that the prompt (318) closes with no cost line is
+  **passive**: burn ticks, pets, and every battlerage or boon strike, which costs no balance. A cost line with no damage before it (a
+  miss, a heal, a move) is no attack. A crit line comes before its damage rows; an attack with several crits counts its highest tier.
+- **The cost lines need CONFIG SEEBALANCES** (`aconfig seebalances on`; the package default is off, `.claude/projects/defense/README.md`).
+  Without them every damage row reads as passive: a ripple with damage and no cost line writes no `out` (`finish`;
+  `wade_stats.recorded` also drops an offence row with damage and 0 attacks), and the boon screen says `our hits: not recorded (aconfig
+  seebalances on)` while no ripple is recorded and the setting is off. The game keeps its own setting: off here can be on there.
+- **The pick** of an attack is stamped when the game RUNS the round's command, not when the round is sent (review of v4.7.610). `034` `closeF`
+  calls `R.onRound(pick, sent)`: a round sent with equilibrium and balance up (`gmcp.Char.Vitals`) labels at once, because the game runs
+  it at once; every round also waits in `s.rounds` (at most `R.MAX_ROUNDS`, 4) for the game's `[System]: Running queued <kind> command:
+  <CMD>` (trigger `clean-up/001`, after `queue_Scan`, calls `R.onRan`), which labels it when CMD is the last command of its chain (the
+  attack; the game prints one run line for each command of a chain, `kb/mechanics/balance-and-queueing.md`). The first round that matches
+  wins and the rounds before it are done. Why: GMCP comes before the text of its packet, so a round that the vitals start is sent before
+  the rows of the attack that is landing, and `queue addclearfull` runs it only at the next equilibrium: the first draft of v4.7.610 (never released) gave that attack the
+  new round's pick. A label older than `R.PICK_TTL` (5 s) is dropped, and `newRip` clears it. With the decision log off (`why off`) no
+  round comes: every attack is `other`.
+- **A proc** is one call of `R.onProc("<boon>")` from the boon's own trigger (`R.PROC_LINES`, 12 boons), and **counts once an attack**
+  (review of v4.7.610; its first draft counted each line: Sharp Mind printed 3 in one stormhammer, the cleave line came 43 times in 42 attacks). The line is
+  held in the open block and counts when a cost line closes the block as an attack, or at once when it comes after that cost line and
+  before the prompt. A proc in a passive block (the culling blade, a battlerage strike) is not counted. So `procs` is the number of attacks
+  in which the boon fired, at most `atk`. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
+- **Legacy, Necrotic Aura and the cleave see only the basher's attacks**: their triggers (`denizen_attacks_misc_lines/021`, `024`, `026`)
+  sit in the folder "Denizen Attacks / Misc Lines", which is on only while the basher is (`genrunning/003`). An attack made with the
+  basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).
+- **Evocation of Water and Air count nothing** (`R.PROC_UNCAPTURED`, v4.7.610): their triggers (`magi_offense_tracking/029`, `035`) match a
+  wording INFERRED from Fire and Earth, and still paint it and stamp the basher's 30 s clock. A count from a guessed line is no data; the
+  screen and the report say `no count (its proc line is not captured)`. A captured line moves the boon to `R.PROC_LINES`.
+- **`lines`**: the first crit line of each tier in a client session, as the game wrote it. Our logs have none: 334 deletes the line while
+  the basher runs. Read the `lines` column to capture "shattering" and "plane".
+- **Cost**: each damage row and each prompt does a few table reads; the prompt does one read when no block is open. Every entry runs in
+  `pcall` (the fault rule above).
+- **Trigger 350 read no two-word type before 2026-12-04** (`\((\w+)\)`): "physical blunt" and "physical cutting", 70 of the 626 dealt rows in
+  kb/raw, our quake among them, never reached `bashStats`, the DPS or this recorder. Now `\(([^)]+)\)`, as 351 reads its types.
+
+**The data contract** (`out`, keys as `enc` sorts them): `atk`, `eq`, `bal` (attacks, and those that a cost line of equilibrium / balance
+ended); `dmg` {type: damage of the attacks}; `crit`, `cdmg`, `pdmg` (crit attacks, their damage, the damage of the others); `tier`
+{"2".."64": crit attacks by highest tier}; `pas` {type: passive damage}; `pcrit` (crit lines in passive blocks); `sec` (fight seconds,
+the growth of `bashStats.combatTime`); `pk` {pick: [attacks, damage, crits]}, at most `R.MAX_PICKS` (24) names; `lines` {tier: line};
+`procs` {boon: attacks in which it fired}; `nb` (attacks made with the basher off; only when there is one). A ripple that an older
+version began has no `out` after a reload.
+
+**The database** (`wade_db.py`): `offence` (one row per wade and ripple: the numbers above, `t2`..`t64`, `passive`, `fight`, and JSON in
+`types`, `ptypes`, `lines`, `procs`, and `nb`; several rows of one ripple, cut by a reimport, add up) and `picks` (wade, ripple, pick, atk,
+dmg, crit).
+The database is rebuilt from its sources on each run, so a new table needs no migration.
+
+**The analysis** (`wade_stats.py`; a ripple counts when it has seconds, is not partial, and has an `out` that is not damage with 0
+attacks). `speed` takes the damage dealt a fight second only from ripples with an `out` (`dps_n` of them; the report's column says it):
+before v4.7.610 trigger 350 read no two-word damage type, so an older ripple's `dout` is short.
+
+- `offence`: per class and start ripple (1, 11, 21, 31): attacks a ripple, kills a ripple (table `kills`), attacks a kill, `p` = crit attacks /
+  attacks, the tier counts, `m` = the mean multiplier (`TIER_MULT`: HELP 13.8, plane 64 UNCONFIRMED), `ratio` = mean crit attack / mean plain
+  attack (a check of `m`, report only), `a` = the attacks' share of the damage that we dealt, `eq` = the share of attacks that equilibrium
+  ended, `f` = fight seconds / ripple seconds, `share` per resistance type of our dealt damage.
+- `crit_check`: the crit rate without and with crit-chance points held, and what +points and xfactor predict. In the report from 30 ripples
+  on each side (`CRIT_CHECK_LEAST`).
+- `ability_map` / `abilities`: a boon's skill comes from the round's own skip reason ("gust: no Evocation of Air boon"; a reason with a
+  parenthesis names no boon: "no heal (no Hot Springs boon)"), or, for "Your <skill> deals N% increased damage", from a pick of that name or
+  a command word that only one pick sends. Per pick: uses a ripple and a minute (a use is one D record; its R repeats are rounds that
+  decided the same again while the queued command waited, not new uses), share of rounds, attacks recorded, share of our damage, damage an
+  attack; per boon the same over the ripples where we held it. First numbers (2026-12-04, a database built from the profile; 59 Magi
+  ripples with decision rows): QUAKE 4.3 uses a ripple while Evocation of Earth was held (44 ripples), 1.0 a minute; FLOOD 3.8 (Evocation of
+  Water, 20 ripples), 0.8 a minute; ELEMENTAL SURGE and SUMMON ASHBEAST 22.2 (Aspect of Kkractle, 5 ripples); BLOODBOIL 8.8 (Hot Springs, 15
+  ripples); Evocation of Air, Evocation of Fire, Master of Four and Winter's Heart were never held. Counting the R repeats as uses gave QUAKE
+  5.3 and SURGE 60.0: a repeat is not a use. The one Magi boon of that kind in the library, Boon of the Lord Dragon
+  (firelash +100%), names a skill that our basher never picks or sends (2026-12-04, all decision logs), so it gets no skill row; others
+  name Psion shatter, Depthswalker degenerate and deteriorate, Jester bop, Alchemist wrack and the dragon's blast.
+- `procs`: per class and proc boon, over the ripples where we held it: procs, attacks, crit attacks, procs per 100 attacks (per 100 crits
+  when only a crit fires it: "When you critically strike"), procs a minute, and the chance and cooldown that its text states. A "/" line
+  goes to the boon that we held. `counted` is False for a proc boon with no trigger (`PROC_COUNTED`, which a test keeps equal to
+  `R.PROC_LINES`) and for one whose line is inferred (`PROC_UNCAPTURED` = `R.PROC_UNCAPTURED`), also when an older record names it.
+  The base of Legacy, Necrotic Aura and the cleave is `atk - nb` (`FOLDER_GATED`, above).
+- **The export** (`wade_report.hits_export`, `insights.json`) always has `off` (empty when nothing is recorded: the screen then tells "none
+  recorded" from "an analysis older than our hits") and **no JSON null anywhere** (`no_null`): Mudlet's yajl reads a null as a userdata,
+  which is TRUE in Lua, and the first draft of v4.7.610 (never released) read a missing `boost` as one (014 reads `tonumber(ab.boost)`).
+
+**The screen** (`014`, `M.offenceRows`, under an option; nothing when `insights.json` has no `off`; the class is the wade log's own key,
+`M.offenceClass`: 002 `M._charInfo`, so an Elemental Lord's "Earth Lord" reads the rows of "Earth"). One short line a fact, as the
+other lines of the boon screen (above, "What comes back into the game"): the attacks a kill always, then each measured number that the
+boon's effect acts on, then what the boon does, with its assumptions in the brackets. The ability and proc lines are built in
+`wade_report.ability_line` / `proc_line`; the report keeps the long `ability_text` / `proc_text` (a minute, the chance that the text
+states). The dps has one decimal below 10%; a gain from one boost to one type or skill says how it comes ("15% of 8%"). Lady Luck's
+Legacy, Fulcrum's Legacy, Boon of the Lord Dragon and Arcane Mastery on the test file of 45 Magi ripples, then the other forms:
+
+    attacks a kill: 3.2 (45 ripples)
+    crits: 42% of our attacks (45 ripples)
+    with it: ripples 2% faster (+4.1% dps, if it adds 3 points)
+    equilibrium: 95% of our attacks (45 ripples)
+    with it: ripples 6% faster (+13% dps, if the rate is x1.20)
+    FIRELASH: 4.2 uses a ripple while held (45)
+    FIRELASH: 12% of our damage (45 ripples)
+    with it: ripples 5% faster (+12% dps: 100% of 12%)
+    magical: 8% of our damage (45 ripples)
+    with it: ripples 1% faster (+1.2% dps: 15% of 8%)
+    Legacy: 9.5% of our attacks (42)
+    Baron's Bro: 0.0% of our crits (3)
+    our hits: 6 ripples recorded (10 needed)
+    our hits: not recorded (aconfig seebalances on)
+    GUST: no count yet (never held in 55 ripples)
+    Baron's Bro: no count yet (never held in a recorded ripple)
+    Haskor's Bravado: no count (its proc line is not captured)
+    Evocation of Water: no count (its proc line is not captured)
+    while you possess the chrono blur defence: no number (it depends on that)
+
+The model, from the row of the deepest start ripple at or below ours with 10 ripples (`OFFENCE_LEAST`, a local of 014): crit chance +c is **ASSUMED to add
+c points**: dD = a (p' - p)(M - 1) / (1 + p(M - 1)), p' = p + c/100 at most 1; p already holds the crit boons that we have, so each further
+one gains less. Crit damage +y% is ASSUMED to multiply a crit hit: dD = a p M y / (1 + p(M - 1)). Damage +x% counts only when it holds
+always: dD = x/100; one type: x/100 x our share of it; one skill: x/100 x that skill's share. Speed +x% is ASSUMED to be a rate of x
+(1 + x/100) for the resource that our attacks wait on: dS = a r x/100, r the share of attacks that it ends. A condition gives no number.
+dR = (1 + dD)(1 + dS) - 1; fights are shorter by s = 1 - 1/(1 + dR), a ripple by f s (the `with it:` line), and a kill takes K/(1 + dD)
+attacks (in `M.offenceGain`, `apk`; no longer on the screen). **The score does not change** (test "the score never moves"): a score needs one
+scale for health saved and time saved, and these numbers are its first half.
+
+**One exception: a boost to one damage type moves the score** (the masteries; the maintainer, 2026-12-04: "these should state that and be
+prioritized based on the class we currently are and the damage we do"). `M.typeDamageGain` (014) is the one rule: dD = x/100 x our share
+of that type in the damage that we deal, from the row of the class that we play now (`M.offenceClass`) with 10 recorded ripples (`M.dealtShares`).
+The screen shows dD on the `with it:` row and `M.scoreBoon` scores it as always-on damage of that size (`damagePerPct`, 0.8 a point:
++15% of 8% = 1.2 points). With fewer ripples of the class the old flat `damageTypePerPct` (0.3 a point: 15% = 4.5) stays, and the screen
+says `our hits: N ripples recorded (10 needed)`. A class that deals none of the type keeps only the resistance half. The mastery family and
+which boon word is which dealt type: `kb/mechanics/mnemosyne-boons.md`, "The masteries".
+
+**What it does not say.** `a` is low for a class whose battlerage or boon strikes hit hard: on 2026-12-04 the culling blade was all of our
+unblockable damage, 448,452 of 1,642,115 in rows A and C of `kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt` (42 attacks, all by
+equilibrium; 25 passive blocks by a separate count, 24 by the coordinator's). Legacy fires "in the wake of your strike", also of the
+culling blade: 2 of its 4 lines in that log came with it, and from v4.7.610 those are not counted (the cleave: 29 attacks of 42, from 43
+lines). A pick that the round chose but the game refused keeps its label until the next round runs, or `R.PICK_TTL`. Proc boons with no
+counted line: Antidexterous, Fae-Lapse, Child of Chaos, Haskor's Bravado, Might of Minia, Singed Flesh,
+Siren's Song, Temporal Anomaly, Celestial, Blade of Celestia, Echoing Hydra, the kill procs (Abundance, Paean, Crystal Blue Protection,
+Timeless Speed), the dragon blast procs, Organ Piercer, Disembowel, Pustules, Motley Bop, Scar of Creation, The Justice That Is; and
+Dulkurio-ma, whose line is captured ("Memories of the hero Matic Ridley flood your thoughts, ...", the bravado log) and has no trigger;
+and Evocation of Water and Air, whose lines are INFERRED (above).
+
 ## What the system decided: the decision log in the database
 
 `wade_db.py` reads every `<profile>/decisions/*.log` (copied to `.wades/decisions/`, like the journal) and joins each row to the wade whose
@@ -263,7 +418,8 @@ the latest start <= t (the first ripple when none has started). A row in no wade
 - **The clock.** The date is the day in the header (`started`, local time, as `getEpoch()` is on this machine). A row more than 12 hours before
   the row before it is on the next day. A small step back is not: an R row is written after the row that follows its run, so the times are
   not strictly in order (a strict "earlier = next day" put 33,000 rows in the wrong months). Part files go on from one another.
-- **`decisions`** (wade, ripple, t, sys, kind, what, why, n, sec): one row per D record. `kind` is `pick`, `hold`, or `none`. `what` is the text before the first
+- **`decisions`** (wade, ripple, t, sys, kind, what, why, n, sec, sent): one row per D record. `sent` (2026-12-04): what the round sent,
+  digits masked, at most `SENT_CUT` (200) characters; [Our hits](#our-hits) finds a skill by the command word in it. `kind` is `pick`, `hold`, or `none`. `what` is the text before the first
   ": " outside brackets (`afflicted: webbed (no action is possible)` -> `afflicted` / `webbed (...)`; `no target here (manual mode: staying)` has no
   split); swarm holds are one sentence and stay in `what`. `n` is the rounds in all (R `x14` is 14, not 15); `sec` is the span of that R row, 0 without one.
 - **`skips`** (wade, ripple, sys, name, why, n): the skip fields summed, `why` with digits masked, `n` counts R repeats.

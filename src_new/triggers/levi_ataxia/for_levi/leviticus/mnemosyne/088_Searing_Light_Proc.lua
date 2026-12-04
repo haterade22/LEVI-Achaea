@@ -36,6 +36,9 @@ patterns:
   type: 0
 ]]--
 
+-- The wade log (mnemosyne/020): the detonation (the second pattern) is the proc; the conjure line is not.
+if ataxiaWades and ataxiaWades.onProc and tostring(line):find("solar force", 1, true) then pcall(ataxiaWades.onProc, "Searing Light") end
+
 -- LIGHTWALL conjured, and the Searing Light detonation. Captured live 2026-09-16:
 --
 --   "You form a ball of light in your palm and hurl it northwards."

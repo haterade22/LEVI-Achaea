@@ -309,9 +309,15 @@ end
 -- Kept apart from the generic damage bonuses that land in STATS, because they are different
 -- facts: a Damage stat lifts everything, this lifts one type. Folding them would tell a
 -- Blademaster his void damage was up when only his fire was.
+--
+-- "dealt" is not always there (2026-12-04): Arcane Mastery says "Your magic damage is increased by 15% and you gain 10% magic
+-- resistance" (kb/raw/live/2026-12-04_boon-library_arcane-mastery.txt), and the boon screen of v4.7.606 read only its resistance
+-- half. "magic" -> Magical by RESIST_TYPES above; that this "magic damage" is the damage that the game prints as `magical`
+-- ("Damage dealt: N (magical)", the Magi staffcast) is INFERRED: kb/mechanics/mnemosyne-boons.md, "The masteries".
 function M._dmgBoostFrom(desc)
   if type(desc) ~= "string" then return nil end
   local t, n = desc:match("[Yy]our (%a+) damage dealt is increased by%s+(%d+)%%")
+  if not t then t, n = desc:match("[Yy]our (%a+) damage is increased by%s+(%d+)%%") end
   if t and n and RESIST_TYPES[t:lower()] then
     return { [RESIST_TYPES[t:lower()]] = tonumber(n) }
   end

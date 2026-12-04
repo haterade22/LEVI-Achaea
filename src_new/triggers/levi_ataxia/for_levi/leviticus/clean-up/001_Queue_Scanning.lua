@@ -36,3 +36,5 @@ patterns:
 ]]--
 
 queue_Scan(matches[2]:lower())
+-- The wade log (mnemosyne/020) stamps the pick of a basher round on the line that runs its command.
+if ataxiaWades and ataxiaWades.onRan then ataxiaWades.onRan(matches[2]) end

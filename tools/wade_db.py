@@ -90,15 +90,30 @@ create table meta(key text primary key, value text);
 -- The decision log (misc_scripts/034), joined to the wade that holds its time and to the ripple with the latest start <= t.
 -- decisions: one row per D record. kind: pick | hold | none. what: the name before the first ": " of the pick or hold; why: the rest.
 -- n: rounds in all (1 + the repeats of its R row: "x14" is 14); sec: the span of that R row (0 without one).
-create table decisions(wade int, ripple int, t real, sys text, kind text, what text, why text, n int, sec real);
+-- sent: what the round sent, digits masked, at most SENT_CUT characters (the commands that name an ability).
+create table decisions(wade int, ripple int, t real, sys text, kind text, what text, why text, n int, sec real, sent text);
 -- skips: the skip fields, summed per wade, ripple, system and name; why has its digits masked ("on its # s cooldown: # s left").
 create table skips(wade int, ripple int, sys text, name text, why text, n int);
 -- echoes: one row per E row (a line that we echoed in the main window); n and sec from its e run.
 create table echoes(wade int, ripple int, t real, text text, n int, sec real);
+-- OUR HITS (020, `out` on a rip row; the wades of a client from 2026-12-04 on). One row per wade and ripple. An attack is the damage rows
+-- and a crit line up to a cost line ("Equilibrium used: 1.56s."). atk: attacks; eq, bal: the attacks that a cost line of equilibrium /
+-- balance ended; dmg: their damage; crit: attacks with a crit line; cdmg, pdmg: the damage of those and of the others; t2 .. t64: crit
+-- attacks by their highest tier; passive: damage that the prompt closed with no cost line; pcrit: crit lines in passive blocks; fight:
+-- fight seconds (bashStats.combatTime); types, ptypes: JSON {type: damage} of the attacks / the passive blocks; lines: JSON {tier: the
+-- first crit line of that tier in a client session, as the game wrote it}; procs: JSON {boon: attacks in which its proc line came}
+-- (020 R.PROC_LINES; once an attack); nb: attacks made while the basher was off.
+create table offence(wade int, ripple int, atk int, eq int, bal int, dmg int, crit int, cdmg int, pdmg int, t2 int, t4 int, t8 int,
+  t16 int, t32 int, t64 int, passive int, pcrit int, fight real, types text, ptypes text, lines text, procs text, nb int,
+  primary key(wade, ripple));
+-- picks: per wade, ripple and pick (the basher round that sent the attack, misc_scripts/034; "other" without one): attacks, damage, crits.
+create table picks(wade int, ripple int, pick text, atk int, dmg int, crit int);
 """
 
 DAY = 86400.0
 TAIL = 30                    # seconds after a wade's last journal row that still belong to it (the death's last rows)
+SENT_CUT = 200               # characters of a decision's `sent` kept in the database
+TIERS = (2, 4, 8, 16, 32, 64)
 
 
 # --------------------------------------------------------------------------- the client's table.save file
@@ -294,7 +309,7 @@ def new_wade(source):
             "first": None, "last": None, "seen": 0, "beat_t": 0, "reason": None, "threads": None, "pieces": 1, "who": {}, "who0": {},
             "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
-            "affs": {},
+            "affs": {}, "out": {}, "picks": {},
             "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON}
 
 
@@ -453,6 +468,8 @@ def apply_row(w, r):
             rip["hidden"] = rip.get("hidden", 0) + r["hid"]
         for aff, three in (r.get("aff") or {}).items():
             w["affs"][(n, aff)] = [x + y for x, y in zip(w["affs"].get((n, aff), (0, 0, 0)), three)]
+        if isinstance(r.get("out"), dict):
+            add_out(w, n, r["out"])
         rip["partial"] = int(bool(r.get("partial") or rip.get("partial")))
         rip["boss"] = r.get("boss") or rip.get("boss")
         if r.get("spawn"):
@@ -473,6 +490,26 @@ def apply_row(w, r):
         w["threads"], w["closed"] = r.get("threads"), True
         died = w["deaths"][-1]["t"] if w["deaths"] else 0
         w["reason"] = "died" if r["t"] - died < 120 and w["beat_t"] <= died else "left"    # beaten since: that cost a life only
+
+
+def add_out(w, n, o):
+    """OUR HITS of one rip row into the wade (a ripple can have several rows: a reimport cuts it)."""
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+    a = w["out"].setdefault(n, {"atk": 0, "eq": 0, "bal": 0, "crit": 0, "cdmg": 0, "pdmg": 0, "pcrit": 0, "sec": 0.0, "nb": 0,
+                                "tier": collections.Counter(), "dmg": collections.Counter(), "pas": collections.Counter(), "lines": {},
+                                "procs": collections.Counter()})
+    for k in ("atk", "eq", "bal", "crit", "cdmg", "pdmg", "pcrit", "sec", "nb"):
+        a[k] += num(o.get(k))
+    for field in ("tier", "dmg", "pas", "procs"):
+        for k, v in (o.get(field) if isinstance(o.get(field), dict) else {}).items():
+            a[field][str(k)] += num(v)
+    for k, v in (o.get("lines") if isinstance(o.get("lines"), dict) else {}).items():
+        a["lines"].setdefault(str(k), str(v))
+    for pick, three in (o.get("pk") if isinstance(o.get("pk"), dict) else {}).items():
+        if isinstance(three, list) and len(three) == 3:
+            p = w["picks"].setdefault((n, str(pick)), [0, 0, 0])
+            for i in range(3):
+                p[i] += num(three[i])
 
 
 def journal_wades(rows):
@@ -630,7 +667,8 @@ def read_decisions(folder):
                     hold = split_reason(row["hold"]) if row["hold"] else None
                     what, why = pick or hold or ("", "")
                     rec = {"t": row["epoch"], "sys": row["sys"], "kind": "pick" if pick else "hold" if hold else "none",
-                           "what": what, "why": why, "n": 1, "sec": 0.0, "skips": row["skips"]}
+                           "what": what, "why": why, "n": 1, "sec": 0.0, "skips": row["skips"],
+                           "sent": mask(row["sent"])[:SENT_CUT] if row.get("sent") else None}
                     out["d"].append(rec)
                     by_id[row["id"]] = rec
                 elif kind == "R":
@@ -668,7 +706,7 @@ def join_decisions(wades, rows):
         p = place(d["t"])
         if not p:
             continue
-        decisions.append(p + (d["t"], d["sys"], d["kind"], d["what"], d["why"], d["n"], d["sec"]))
+        decisions.append(p + (d["t"], d["sys"], d["kind"], d["what"], d["why"], d["n"], d["sec"], d.get("sent")))
         for name, why in d["skips"]:
             skips[p + (d["sys"], name, mask(why))] += d["n"]
     for e in rows["e"]:
@@ -711,13 +749,20 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
                 json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log")})))
         db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
         db.executemany("insert into affs values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["affs"].items())])
+        for n, o in sorted(w.get("out", {}).items()):
+            db.execute("insert into offence values(%s)" % ",".join("?" * 23), (
+                i, n, o["atk"], o["eq"], o["bal"], o["cdmg"] + o["pdmg"], o["crit"], o["cdmg"], o["pdmg"])
+                + tuple(o["tier"][str(t)] for t in TIERS) + (sum(o["pas"].values()), o["pcrit"], o["sec"], json.dumps(dict(o["dmg"]), sort_keys=True),
+                json.dumps(dict(o["pas"]), sort_keys=True), json.dumps(o["lines"], sort_keys=True),
+                json.dumps(dict(o["procs"]), sort_keys=True), o["nb"]))
+        db.executemany("insert into picks values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w.get("picks", {}).items())])
     db.executemany("insert into library values(?,?,?,?,?,?)", [
         (n, r.get("rarity"), r.get("category"), r.get("description"), r.get("changedSeason"), r.get("newSeason"))
         for n, r in sorted(library.items()) if isinstance(r, dict)])
     db.executemany("insert into visits values(?,?,?,?,?,?,?,?,?,?)", visit_rows)
     if decision_rows:
         decisions, skips, echoes = join_decisions(wades, decision_rows)
-        db.executemany("insert into decisions values(?,?,?,?,?,?,?,?,?)", decisions)
+        db.executemany("insert into decisions values(?,?,?,?,?,?,?,?,?,?)", decisions)
         db.executemany("insert into skips values(?,?,?,?,?,?)", skips)
         db.executemany("insert into echoes values(?,?,?,?,?,?)", echoes)
         meta = dict(meta, decision_rows=len(decision_rows["d"]), decision_joined=len(decisions), echo_rows=len(decision_rows["e"]),

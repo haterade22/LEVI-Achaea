@@ -1,0 +1,5 @@
+Source: the maintainer, 2026-12-04, three chat messages, verbatim. They answer the question "What is the time from the last denizen we kill to when the cape resets", which the maintainer asked earlier the same day. "I am told" = another player told the maintainer; that player is not named.
+
+I am told 3 minutes
+So we may want to increase the time to 60 seconds
+it also takes 50 kills to completely charge up

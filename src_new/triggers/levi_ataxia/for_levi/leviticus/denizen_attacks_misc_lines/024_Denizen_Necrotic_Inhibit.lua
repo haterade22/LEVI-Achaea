@@ -38,6 +38,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Necrotic Aura") end
+
 -- NECROTIC AURA proc (Mnemosyne boon, live capture 2026-07-29): our attack infected the
 -- denizen, so it cannot heal. That is exactly the `inhibit` state the denizen-state layer
 -- already models (basher/008_Denizen_State, BR_AFFS.inhibit -- Monk's Ripplestrike is the

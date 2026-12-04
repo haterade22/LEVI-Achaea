@@ -37,6 +37,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Cleave/Hammer and Nail") end
+
 -- The HAMMER AND NAIL splash landing (captured live 2026-08-11). The boon reads "While a
 -- sowulu rune is present, your attacks will cause damage to another random denizen in the
 -- location", and this is that second denizen being hit -- the proof the rune is actually

@@ -315,7 +315,7 @@ class Analysis(unittest.TestCase):
         self.assertTrue(1.1 < k["rr"] < 1.6, k["rr"])
         self.assertIn('Boons of the kind "immunity to an affliction" go with more wade ends', [x["head"] for x in report.advice(a)])
         line = report.insights(a, [], [], 1)["boons"]["Im7"]
-        self.assertRegex(line, r'^they end \d+% MORE often for each "immunity to an affliction" boon that you hold$')
+        self.assertRegex(line, r'^wade ends: \d+%% MORE per "immunity to an affliction" boon held \(%d wades\)$' % len(a["data"]["wades"]))
 
     def test_the_killer_and_the_refused_escape(self):
         self.assertEqual((self.a["killers"][0]["killer"], self.a["killers"][0]["n"]), ("a wyrm", 120))
@@ -325,9 +325,10 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves", "dmg"})
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves", "dmg", "off"}, "`off` always: none recorded is an answer too")
+        self.assertEqual(out["off"], {})
         self.assertEqual(out["waves"], {"Wyrms!": "this wave killed you 120 times in 120 meetings"})
-        self.assertRegex(out["boons"]["Bad"], r"^they end \d+% MORE often while you hold it \(held in \d+ wades\)$")
+        self.assertRegex(out["boons"]["Bad"], r"^wade ends: \d+% MORE while held \(\d+ wades\)$")
         self.assertNotIn("Late", out["boons"])
         text = json.dumps(out)
         self.assertNotIn("<", text)
@@ -366,7 +367,7 @@ class Analysis(unittest.TestCase):
         self.assertIn("Parries and broken limbs", report.page(a, [], None, 1))
         self.assertNotIn(stats.PARRY_BOON, report.insights(a, [], [], 1)["boons"], "two ripples say nothing")
         a["parries"][0]["ripples"] = 30
-        self.assertEqual(report.insights(a, [], [], 1)["boons"][stats.PARRY_BOON], "in 31 ripples 2 of 22 hits were parried, and 4 more were aimed at a limb")
+        self.assertEqual(report.insights(a, [], [], 1)["boons"][stats.PARRY_BOON], "parried: 9% of hits (22 hits, 31 ripples)")
 
     def test_how_often_an_affliction_comes(self):
         rows = [status(1, 1), rip(9, 1, aff={"asthma": [9, 0, 50]})]                       # older client: no `hid`, so it says nothing about the others
@@ -399,8 +400,9 @@ class Analysis(unittest.TestCase):
         self.assertEqual(f["rows"][0]["aff"], "paralysis")
         out = report.insights(a, [], [], 1)
         self.assertEqual((out["affn"], out["affw"]), (40, 1))
-        self.assertEqual(out["affs"]["confusion"], ["came in 3 of 40 recorded ripples (8%), 6 times; past ripple 30 in 2 of 11", 0.182])
-        self.assertEqual(out["affs"]["aeon"], ["never came in 40 recorded ripples", 0])
+        # [the long text (kept: the screen no longer prints it), the rate that scores, the share of ripples that the screen shows]
+        self.assertEqual(out["affs"]["confusion"], ["came in 3 of 40 recorded ripples (8%), 6 times; past ripple 30 in 2 of 11", 0.182, 0.075])
+        self.assertEqual(out["affs"]["aeon"], ["never came in 40 recorded ripples", 0, 0])
         self.assertNotIn("clumsiness", out["affs"], "nothing to say: it never came and no boon stops it")
         adv = next(x for x in report.advice(a) if x["head"].startswith("Immunities"))
         self.assertEqual(adv["head"], "Immunities that the tower makes useful: paralysis, confusion")
@@ -1314,6 +1316,287 @@ class DecisionStats(unittest.TestCase):
             self.assertIn(text, html)
         a["decisions"] = stats.decisions({})
         self.assertIn("No decision-log row falls inside a recorded wade", report.decision_section(a))
+
+
+# --------------------------------------------------------------------------- our hits (020 `out`), our skills and the boons that fire
+# Real rows, copied verbatim (2026-12-04) from the maintainer's profile, decisions/<name>, at the line numbers given; the test
+# never reads the profile. Each row is split into pieces only to fit this file; the pieces join to the row as written.
+REAL_DECISIONS = {
+    '2026-11-29_164754_Magi.log': (  # lines 1, 6, 7
+        '# LEVI decision log | version 4.7.538 | started 2026-11-29 16:47:54 | class Magi\n'
+        '16:47:55.739 D 3 basher | pick horripilation: the default hit: no rung above it was ready | skip bloodboil: no'
+        ' heal or class cure due; erode: no denizen shield up; masteroffour: no Master of Four boon; hellfumes: no Evoc'
+        "ation of Fire boon; quake: no Evocation of Earth boon; kite: no kite; deepfreeze: no Winter's Heart boon; elem"
+        'ental surge: no Aspect of Kkractle boon; tower stormhammer: 1 denizen(s) here, the line is 3; stormhammer: abs'
+        'huse is off | sent queue addclearfull freestand stand;;staff cast horripilation at 363986 | facts hp=100 mp=10'
+        '0 eq=1 bal=1 den=1 tgt=363986 room=70941 shield=0 prone=0 class=Magi\n'
+        '16:47:57.602 R 3 x3 1.9s\n'
+    ),
+    '2026-12-01_084120_Magi.log': (  # lines 1, 7519, 7520, 7521
+        '# LEVI decision log | version 4.7.544 | started 2026-12-01 08:41:20 | class Magi\n'
+        '12:59:51.738 D 5173 basher | pick quake: the Evocation of Earth proc is ready, 2 denizens here | skip bloodboi'
+        'l: no heal (no Hot Springs boon) and no class cure due; erode: no denizen shield up; masteroffour: no Master o'
+        'f Four boon; hellfumes: no Evocation of Fire boon; bloodshield: the charge is ready, kept for 4+ target denize'
+        'ns or a boss (2 here); pull hit: not taken (no reason recorded) | sent queue addclearfull freestand stand;wiel'
+        'd left staff569815;wield right shield45368;;cast quake | facts hp=100 mp=100 eq=1 bal=1 den=2 tgt=511707 room='
+        '68009 shield=0 prone=0 class=Magi\n'
+        '12:59:52.946 D 5174 basher | pick horripilation: the default hit: no rung above it was ready | skip bloodboil:'
+        ' no heal (no Hot Springs boon) and no class cure due; erode: no denizen shield up; masteroffour: no Master of '
+        "Four boon; hellfumes: no Evocation of Fire boon; quake: the proc's 30 s clock: 29 s left; flood: no Evocation "
+        "of Water boon; gust: no Evocation of Air boon; kite: no kite; deepfreeze: no Winter's Heart boon; elemental su"
+        'rge: no Aspect of Kkractle boon; tower stormhammer: 2 denizen(s) here, the line is 3; stormhammer: abshuse is '
+        'off; bloodshield: the charge is ready, kept for 4+ target denizens or a boss (2 here); pull hit: not taken (no'
+        ' reason recorded) | sent queue addclearfull freestand stand;wield left staff569815;wield right shield45368;;st'
+        'aff cast horripilation at 511707 | facts hp=83 mp=98 eq=0 bal=1 den=2 tgt=511707 room=68009 shield=0 prone=0 c'
+        'lass=Magi\n'
+        '12:59:53.883 R 5174 x3 0.9s\n'
+    ),
+}
+TA = time.mktime((2026, 11, 29, 16, 47, 50, 0, 0, -1))       # wade 1: Evocation of Earth not held (the rows say "no Evocation of Earth boon")
+TB = time.mktime((2026, 12, 1, 12, 59, 50, 0, 0, -1))        # wade 2: held; the quake round of D 5173
+# `out` as 020 writes it (test_wade_log.lua, "wade log: our hits", has the rows that the real triggers give).
+OUT_A = {"atk": 3, "eq": 3, "bal": 0, "crit": 0, "cdmg": 0, "pdmg": 9000, "dmg": {"cold": 9000}, "pas": {}, "pcrit": 0, "sec": 40, "tier": {},
+         "lines": {}, "pk": {"horripilation": [3, 9000, 0]}, "procs": {}}
+OUT_B = {"atk": 4, "eq": 4, "bal": 0, "crit": 1, "cdmg": 2000, "pdmg": 50000, "dmg": {"physical blunt": 41441, "cold": 10559},
+         "pas": {"unblockable": 8000}, "pcrit": 0, "sec": 60, "tier": {"16": 1},
+         "lines": {"16": "You have scored an ANNIHILATINGLY POWERFUL CRITICAL hit!"},
+         "pk": {"quake": [1, 41441, 0], "horripilation": [3, 10559, 1]}, "procs": {"Legacy": 1}}
+
+
+def hit_rows():
+    return [{"t": TA, "e": "start"}, status(TA + 1, 1, go=False), rip(TA + 100, 1, sec=100, out=OUT_A), {"t": TA + 101, "e": "end", "n": 1, "threads": 1},
+            {"t": TB, "e": "start"}, {"t": TB + 0.5, "e": "offer", "at": 0, "b": ["Evocation of Earth", "Dull"]},
+            {"t": TB + 0.6, "e": "claim", "at": 0, "b": "Evocation of Earth", "ok": True}, status(TB + 1, 1, go=False),
+            rip(TB + 100, 1, sec=100, out=OUT_B), {"t": TB + 101, "e": "end", "n": 1, "threads": 1}]
+
+
+class OurHits(unittest.TestCase):
+    """The rows of `out` through the real importer, and the numbers that the boon screen gets. Every expected number is added by hand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        folder = os.path.join(cls.tmp.name, "decisions")
+        os.makedirs(folder)
+        for name, text in REAL_DECISIONS.items():
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write("".join(text))
+        cls.path = os.path.join(cls.tmp.name, "wades.db")
+        with contextlib.redirect_stdout(io.StringIO()):
+            db.write_db(cls.path, db.journal_wades(hit_rows()), {}, [], {}, db.read_decisions(folder))
+        cls.data = stats.load(cls.path)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def sql(self, query):
+        c = sqlite3.connect(self.path)
+        try:
+            return c.execute(query).fetchall()
+        finally:
+            c.close()
+
+    def test_a_rip_row_with_out_is_one_row_of_offence_and_its_picks(self):
+        self.assertEqual(self.sql("select wade, ripple, atk, eq, bal, dmg, crit, cdmg, pdmg, t2, t4, t8, t16, t32, t64, passive, pcrit, fight "
+                                  "from offence order by wade"),
+                         [(1, 1, 3, 3, 0, 9000, 0, 0, 9000, 0, 0, 0, 0, 0, 0, 0, 0, 40.0),
+                          (2, 1, 4, 4, 0, 52000, 1, 2000, 50000, 0, 0, 0, 1, 0, 0, 8000, 0, 60.0)])
+        self.assertEqual(self.sql("select types, ptypes, lines, procs from offence where wade = 2"),
+                         [('{"cold": 10559, "physical blunt": 41441}', '{"unblockable": 8000}',
+                           '{"16": "You have scored an ANNIHILATINGLY POWERFUL CRITICAL hit!"}', '{"Legacy": 1}')])
+        self.assertEqual(self.sql("select wade, ripple, pick, atk, dmg, crit from picks order by wade, pick"),
+                         [(1, 1, "horripilation", 3, 9000, 0), (2, 1, "horripilation", 3, 10559, 1), (2, 1, "quake", 1, 41441, 0)])
+
+    def test_two_rows_of_one_ripple_add_up_and_an_old_row_has_none(self):
+        half = dict(OUT_A, atk=1, pdmg=3000, dmg={"cold": 3000}, pk={"horripilation": [1, 3000, 0]}, nb=1)
+        rows = [{"t": TA, "e": "start"}, status(TA + 1, 1, go=False), rip(TA + 50, 1, sec=50, out=half), rip(TA + 100, 1, sec=50, out=OUT_A),
+                status(TA + 101, 2), rip(TA + 200, 2), {"t": TA + 201, "e": "end", "n": 2}]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "wades.db")
+            with contextlib.redirect_stdout(io.StringIO()):
+                db.write_db(p, db.journal_wades(rows), {}, [], {})
+            c = sqlite3.connect(p)
+            got = c.execute("select ripple, atk, pdmg, types, nb from offence").fetchall()
+            pk = c.execute("select ripple, pick, atk, dmg from picks").fetchall()
+            c.close()
+        self.assertEqual(got, [(1, 4, 12000, '{"cold": 12000}', 1)], "ripple 2 is a row of an older client: no out, no offence row")
+        self.assertEqual(pk, [(1, "horripilation", 4, 12000)])
+
+    def test_the_dps_comes_from_the_ripples_with_our_hits_only(self):
+        # Ripple 1 is of a client before v4.7.610 (no offence row): trigger 350 missed the two-word types, its dout is short.
+        data = {"wades": [{"id": 1, "class": "Magi"}],
+                "ripples": [{"wade": 1, "ripple": 1, "sec": 60, "partial": 0, "din": 0, "dout": 1000, "combat": 10},
+                            {"wade": 1, "ripple": 2, "sec": 60, "partial": 0, "din": 0, "dout": 9000, "combat": 10}],
+                "offence": [{"wade": 1, "ripple": 2, "atk": 3, "passive": 0}]}
+        s = stats.speed(data)["Magi"]
+        self.assertEqual((s["ripples"], s["rph"], s["dps"], s["dps_n"]), (2, 60.0, 900.0, 1))
+
+    def test_a_ripple_with_damage_and_no_attack_is_not_recorded(self):
+        # Without CONFIG SEEBALANCES the game prints no "Equilibrium used": the first draft of v4.7.610 counted every damage row as passive.
+        data = {"ripples": [{"wade": 1, "ripple": n, "sec": 60, "partial": 0} for n in (1, 2, 3)],
+                "offence": [{"wade": 1, "ripple": 1, "atk": 0, "passive": 52000}, {"wade": 1, "ripple": 2, "atk": 3, "passive": 8000},
+                            {"wade": 1, "ripple": 3, "atk": 0, "passive": 0}]}
+        self.assertEqual(sorted(stats.recorded(data)[0]), [(1, 2), (1, 3)], "a ripple with no damage at all is still 0 attacks")
+
+    def test_the_sent_command_of_a_decision_is_kept_with_its_digits_masked(self):
+        self.assertEqual(self.sql("select what, sent from decisions where what = 'quake'"),
+                         [("quake", "queue addclearfull freestand stand;wield left staff#;wield right shield#;;cast quake")])
+
+    def test_offence_measures_attacks_kills_crits_and_shares(self):
+        x = stats.offence(self.data)["Magi"][0]
+        # 2 ripples: 7 attacks, 20 kills (rip() gives 10 a ripple), 1 crit of 16x; crit 2000 / 1 against plain 59000 / 6;
+        # dealt 61000 by attacks and 8000 passive; fights 100 of 200 s.
+        self.assertEqual((x["from"], x["n"], x["w"], x["atk"], x["kills"], x["apk"], x["tiers"], x["m"]),
+                         (1, 2, 2, 3.5, 10.0, 0.35, {2: 0, 4: 0, 8: 0, 16: 1, 32: 0, 64: 0}, 16.0))
+        self.assertAlmostEqual(x["p"], 1 / 7)
+        self.assertAlmostEqual(x["ratio"], 2000 / (59000 / 6))
+        self.assertAlmostEqual(x["a"], 61000 / 69000)
+        self.assertEqual((x["eq"], x["f"], x["passive"], x["dealt"]), (1.0, 0.5, 8000, 69000))
+        self.assertAlmostEqual(x["share"]["Physical"], 41441 / 69000)
+        self.assertAlmostEqual(x["share"]["Cold"], 19559 / 69000)
+        self.assertEqual(x["share"]["Fire"], 0.0)
+        self.assertEqual([r["from"] for r in stats.offence(self.data)["Magi"]], [1], "no ripple from 11 on: no row")
+
+    def test_the_boon_of_a_pick_comes_from_the_rounds_own_skip_reason(self):
+        amap = stats.ability_map(self.data)["Magi"]
+        self.assertEqual({b: v["picks"] for b, v in amap.items()},
+                         {"Master of Four": ["masteroffour"], "Evocation of Fire": ["hellfumes"], "Evocation of Earth": ["quake"],
+                          "Winter's Heart": ["deepfreeze"], "Aspect of Kkractle": ["elemental surge"], "Evocation of Water": ["flood"],
+                          "Evocation of Air": ["gust"]}, "\"no heal (no Hot Springs boon)\" names no boon of bloodboil")
+
+    def test_a_boon_that_adds_damage_to_one_ability_finds_its_pick_by_name_or_by_the_command_it_sends(self):
+        lib = [{"boon": "Mindbreak", "description": "Your psionics shatter ability deals 500% increased damage."},     # the boon library
+               {"boon": "Boon of the Lord Dragon", "description": "Your firelash deals 100% increased damage against denizens."}]
+        # Modelled on D 5173 above (a Psion round, which our Magi logs do not have): the pick name, then a pick named otherwise.
+        for what, sent in (("shatter", "queue addclearfull freestand psi shatter #"), ("big hit", "queue addclearfull freestand psi shatter #")):
+            data = {"wades": [{"id": 1, "class": "Psion"}], "skips": [], "library": lib,
+                    "decisions": [{"wade": 1, "sys": "basher", "kind": "pick", "what": what, "sent": sent},
+                                  {"wade": 1, "sys": "basher", "kind": "pick", "what": "other", "sent": "queue addclearfull freestand psi weave #"}]}
+            self.assertEqual(stats.ability_map(data), {"Psion": {"Mindbreak": {"picks": [what], "boost": 500}}}, what)
+
+    def test_uses_a_ripple_a_minute_and_damage_share_of_each_pick_and_boon(self):
+        a = stats.abilities(self.data)["Magi"]
+        self.assertEqual((a["ripples"], a["rounds"]), (2, 7), "D 3 x3, D 5173, D 5174 x3: rounds count the repeats")
+        q, h = a["picks"]["quake"], a["picks"]["horripilation"]
+        self.assertEqual((q["per_ripple"], q["atk"], q["per_use"]), (0.5, 1, 41441.0))
+        self.assertAlmostEqual(q["per_min"], 0.3)
+        self.assertAlmostEqual(q["rounds"], 1 / 7)
+        self.assertAlmostEqual(q["share"], 41441 / 69000)
+        self.assertEqual((h["uses"], h["per_ripple"], h["atk"]), (2, 1.0, 6), "a use is one D record; D 5174's x3 are rounds, not uses")
+        self.assertAlmostEqual(h["rounds"], 6 / 7)
+        self.assertAlmostEqual(h["share"], 19559 / 69000)
+        earth, air = a["boons"]["Evocation of Earth"], a["boons"]["Evocation of Air"]
+        self.assertEqual((earth["held"], earth["ripples"], earth["per_ripple"]), (1, 2, 1.0))
+        self.assertAlmostEqual(earth["per_min"], 0.6)
+        self.assertEqual(report.ability_text(earth), "QUAKE 1.0 times a ripple while you held it (1 ripple), 0.6 a minute, 60% of our damage")
+        self.assertEqual(report.ability_text(air), "never held in 2 recorded ripples: no count yet")
+        self.assertEqual(report.ability_line(earth), "QUAKE: 1.0 uses a ripple while held (1)", "the boon screen: one short line")
+        self.assertEqual(report.ability_line(air), "GUST: no count yet (never held in 2 ripples)")
+
+    def test_the_export_for_the_boon_screen(self):
+        a = stats.analyse(self.path)
+        ins = report.insights(a, [], [], 1000)
+        self.assertEqual(ins["off"]["Magi"][0]["atk"], 3.5)
+        self.assertEqual(ins["off"]["Magi"][0]["p"], 0.143)
+        self.assertEqual(ins["abil"]["Magi"]["Evocation of Earth"],
+                         {"text": "QUAKE: 1.0 uses a ripple while held (1)", "share": 0.601, "picks": ["quake"]},
+                         "a proc boon has no boost: the key is left out, never a null")
+        nulls = []
+        walk = lambda v, at: (v is None and nulls.append(at)) or (isinstance(v, dict) and [walk(x, at + "." + str(k)) for k, x in v.items()])             or (isinstance(v, list) and [walk(x, at + "[%d]" % i) for i, x in enumerate(v)])
+        walk(ins, "insights")
+        self.assertEqual(nulls, [], "Mudlet's yajl reads a JSON null as a userdata that is TRUE (review of v4.7.610)")
+        self.assertEqual(ins["procs"], {"Magi": {"Evocation of Earth": "Evocation of Earth: 0.0% of our attacks (4)"}},
+                         "Legacy fired but was not held: nothing to say of it; Earth's line (027) is counted, and none came in this ripple")
+        html = report.hits_section(a)
+        for text in ("Our hits", "3.5", "16x", "Evocation of Earth", "never held in 2 recorded ripples", "Not yet: each side needs 30"):
+            self.assertIn(text, html)
+        a["offence"], a["abilities"] = {}, {}
+        self.assertIn("No ripple with our hits yet", report.hits_section(a))
+        self.assertEqual(report.hits_export({}), {"off": {}}, "none recorded is said too: the screen tells it from an old file")
+
+
+class CritAndProcs(unittest.TestCase):
+    # The texts: mnemosyne/010_Boon_Seed.lua, and the boon library (.wades/wades.db, `mnem boonfill`).
+    TEXT = {"Lady Luck's Legacy": "The memory of Luckbinder grants you 3% increased critical strike chance.",
+            "Ogre's Defence": "You lose 2% critical strike chance, but you gain 10% resistance to all damage.",
+            "Razor Clarity": "You deal 50% bonus damage and have 2% bonus critical chance while benefitting from the emulation clarity defence.",
+            "Rat Catcher": "Extispicy is now permanent and grants an additional 2% critical strike chance.",
+            "Legacy": "Your attacks have a 5% chance to invoke the dazzling charisma of the Great Bard, stunning all denizens in the location for 2 "
+                      "seconds. This can only occur once every 5 seconds.",
+            "Baron's Bro": "When you critically strike, there is a low chance that your attack will invoke Baron Balam Agab, summoning a squad of "
+                           "ogre goons to lay waste to your enemies. This may only occur once every 20 seconds.",
+            "Haskor's Bravado": "Your attacks have a 5% chance to afflict the target with recklessness. This may only occur every 5 seconds.",
+            # quoted in the comment of denizen_attacks_misc_lines/026
+            "Hammer and Nail": "While a sowulu rune is present, your attacks will cause damage to another random denizen in the location."}
+
+    def test_crit_chance_reads_points_a_loss_and_a_condition(self):
+        got = {b: stats.crit_chance(t) for b, t in self.TEXT.items() if b in ("Lady Luck's Legacy", "Ogre's Defence", "Razor Clarity", "Rat Catcher")}
+        self.assertEqual(got, {"Lady Luck's Legacy": (3, None), "Ogre's Defence": (-2, None), "Razor Clarity": (2, "while"), "Rat Catcher": (2, None)})
+        self.assertEqual(stats.crit_chance("You always critically strike."), (None, "always"))
+
+    def crit_data(self, n):
+        rips = [{"wade": 1, "ripple": r, "sec": 100, "partial": 0} for r in range(1, 2 * n + 1)]
+        off = [{"wade": 1, "ripple": r, "atk": 10, "crit": 3 if r <= n else 4} for r in range(1, 2 * n + 1)]
+        return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 2 * n}], "ripples": rips, "offence": off,
+                "boons": [{"wade": 1, "ripple": n + 1, "boon": "Lady Luck's Legacy"}],
+                "library": [{"boon": b, "description": t} for b, t in self.TEXT.items()]}
+
+    def test_the_crit_check_compares_both_readings_from_30_ripples_on_each_side(self):
+        x = stats.crit_check(self.crit_data(30))[0]
+        self.assertEqual((x["class"], x["without"], x["with"], x["c"], x["shown"]), ("Magi", 30, 30, 3.0, True))
+        self.assertAlmostEqual(x["p0"], 0.3)
+        self.assertAlmostEqual(x["p1"], 0.4)
+        self.assertAlmostEqual(x["add"], 0.33, msg="+3 points")
+        self.assertAlmostEqual(x["mul"], 0.309, msg="x1.03")
+        self.assertFalse(stats.crit_check(self.crit_data(29))[0]["shown"])
+
+    def proc_data(self):
+        held = ("Legacy", "Baron's Bro", "Haskor's Bravado", "Hammer and Nail", "Lady Luck's Legacy")
+        return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 1}], "ripples": [{"wade": 1, "ripple": 1, "sec": 420, "partial": 0}],
+                "offence": [{"wade": 1, "ripple": 1, "atk": 42, "crit": 3, "procs": '{"Cleave/Hammer and Nail": 43, "Legacy": 4}'}],
+                "boons": [{"wade": 1, "ripple": 1, "boon": b} for b in held],
+                "library": [{"boon": b, "description": t} for b, t in self.TEXT.items()]}
+
+    def test_procs_per_attack_per_crit_and_per_minute_against_what_the_text_says(self):
+        p = stats.procs(self.proc_data())["Magi"]
+        self.assertEqual(sorted(p), ["Baron's Bro", "Hammer and Nail", "Haskor's Bravado", "Legacy"], "a crit chance is no proc")
+        self.assertEqual(report.proc_text(p["Legacy"]), "fired 4 times in 42 attacks (9.5%; it says 5%, once in 5 s), 0.6 a minute, while held in 1 ripple")
+        self.assertEqual(report.proc_text(p["Baron's Bro"]), "fired 0 times in 3 crits (0.0%; once in 20 s), 0.0 a minute, while held in 1 ripple")
+        self.assertEqual(report.proc_text(p["Hammer and Nail"]), "fired 43 times in 42 attacks (102.4%), 6.1 a minute, while held in 1 ripple",
+                         "the line of two boons goes to the one that we held")
+        self.assertEqual((p["Haskor's Bravado"]["counted"], p["Haskor's Bravado"]["chance"], p["Haskor's Bravado"]["cooldown"]), (False, 5, 5))
+        procs = report.hits_export({"procs": stats.procs(self.proc_data())})["procs"]["Magi"]
+        self.assertEqual(sorted(procs), ["Baron's Bro", "Hammer and Nail", "Legacy"], "no trigger, no count: the screen says so itself")
+        # The boon screen: one short line, the share of our attacks (or crits) and their number; the stated chance is in the report.
+        self.assertEqual(procs, {"Legacy": "Legacy: 9.5% of our attacks (42)", "Baron's Bro": "Baron's Bro: 0.0% of our crits (3)",
+                                 "Hammer and Nail": "Hammer and Nail: 102% of our attacks (42)"})
+        none = dict(p["Legacy"], atk=0, rate=None)
+        self.assertEqual(report.proc_line("Legacy", none), "Legacy: no count yet (no attack recorded while held)")
+
+    def test_a_folder_gated_proc_counts_over_the_attacks_made_with_the_basher_on(self):
+        data = self.proc_data()
+        data["offence"][0]["nb"] = 2      # 2 of the 42 attacks made with the basher off: 021 and 026 saw none of them
+        p = stats.procs(data)["Magi"]
+        self.assertEqual((p["Legacy"]["atk"], p["Hammer and Nail"]["atk"], p["Haskor's Bravado"]["atk"]), (40, 40, 42))
+
+    def test_an_inferred_proc_line_is_never_counted(self):
+        data = self.proc_data()
+        data["boons"].append({"wade": 1, "ripple": 1, "boon": "Evocation of Water"})
+        data["offence"][0]["procs"] = '{"Evocation of Water": 1, "Legacy": 4}'     # a first-draft record of the inferred line
+        p = stats.procs(data)["Magi"]["Evocation of Water"]
+        self.assertFalse(p["counted"])
+        self.assertNotIn("Evocation of Water", report.hits_export({"procs": stats.procs(data)})["procs"]["Magi"])
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
+                               "020_Wade_Log.lua"), encoding="utf-8") as f:
+            block = re.search(r"R\.PROC_UNCAPTURED = \{(.*?)\}\n", f.read(), re.S).group(1)
+        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.PROC_UNCAPTURED))
+
+    def test_the_counted_proc_boons_are_the_list_of_the_client(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
+                               "020_Wade_Log.lua"), encoding="utf-8") as f:
+            block = re.search(r"R\.PROC_LINES = \{(.*?)\n\}", f.read(), re.S).group(1)
+        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.PROC_COUNTED))
 
 
 if __name__ == "__main__":

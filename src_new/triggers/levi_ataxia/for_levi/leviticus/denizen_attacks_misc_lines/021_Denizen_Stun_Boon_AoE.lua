@@ -37,6 +37,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Legacy") end
+
 -- Mnemosyne boon proc (fires "in the wake of your strike"): an AoE STUN on EVERY denizen
 -- in the room ("ensnaring all presence"). Any-source stun capture into the denizen-state
 -- layer -- like our Daze cast (trigger 019) but room-wide, not just the current target.

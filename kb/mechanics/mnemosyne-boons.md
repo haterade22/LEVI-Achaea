@@ -6,12 +6,16 @@ sources:
   - kb/raw/live/boon_claim_refused_2026-12-03.txt
   - kb/raw/live/vampire_death_2026-12-03.txt
   - kb/raw/live/survey_silence_death_2026-12-03.txt
+  - kb/raw/live/2026-12-04_boon-library_arcane-mastery.txt
+  - kb/raw/live/tsoldasi_mystic_death_2026-11-30.txt
   - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
   - the maintainer, 2026-12-03 (the Season 3 date)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/015_Boon_Combos.lua
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua
-last_verified: 2026-12-03
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/011_Bonuses.lua
+  - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/014_Boon_Advisor.lua
+last_verified: 2026-12-04
 ---
 
 # Mnemosyne boons: what `Unlocked By` means, and what a pause keeps
@@ -94,6 +98,41 @@ From `kb/raw/live/boon_claim_refused_2026-12-03.txt` and the wade log of that da
 Magi, 2026-12-03 (`vampire_death_2026-12-03.txt:52-103`, `survey_silence_death_2026-12-03.txt:71`). It also comes when a shield took the damage: the affliction was
 tried. One line has no name in it: `Your immunity shields you from that which would bring you harm.` What it stops is **UNKNOWN**. The wade log counts
 both (trigger `mnemosyne/124`), so we know how often each affliction comes in the tower: `.claude/projects/mnemosyne/10-wade-log.md`.
+
+## The masteries
+
+Eight boons, one for each damage type, each with two halves: more damage that WE DEAL of that type, and resistance to it.
+
+| Boon | Text | Source |
+|---|---|---|
+| Arcane Mastery | "Your magic damage is increased by 15% and you gain 10% magic resistance." Utility, common, a combo part | **CONFIRMED**, the maintainer's paste, 2026-12-04 (`raw/live/2026-12-04_boon-library_arcane-mastery.txt`) |
+| Fire Mastery | "Your fire damage dealt is increased by 15% and you gain 10% fire resistance." | **SECOND-HAND** (the seed, `010_Boon_Seed.lua`) |
+| Venom Mastery | "Your poison damage dealt is increased by 15% and you gain 10% poison resistance." | **SECOND-HAND** |
+| Asphyxiation Mastery | "Your asphyxiation damage dealt is increased by 15% and you gain 10% asphyxiation resistance." | **SECOND-HAND** |
+| Physical, Cold, Electric, Psychic Mastery | not captured (`M.BOON_UNDESCRIBED`); the same shape is **not** assumed | -- |
+
+Arcane's text differs from the others: no "dealt", and "magic" where its name says "arcane". The parser (`_dmgBoostFrom`, 011) reads both
+forms since 2026-12-04; before that the boon screen read only its resistance half (v4.7.606: "+10% Magical resist", score 28).
+
+**The words of the texts, and the types that the game prints on our hits** ("Damage dealt: N (<type>)"; every type seen in `kb/raw`:
+poison, unblockable, psychic, physical blunt, cold, electricity, fire, asphyxiation, physical cutting, magical):
+
+| Word in a boon | Our dealt type | Confidence |
+|---|---|---|
+| magic | `magical` (the Magi staffcast's acid stream: `raw/live/tsoldasi_mystic_death_2026-11-30.txt:100-101`) | **INFERRED**: the game never names the two together |
+| electric | `electricity` | **INFERRED** (the only electric type) |
+| venom, poison | `poison` | **CONFIRMED** for venom by Venom Mastery's own text ("poison damage") |
+| physical | `physical blunt` and `physical cutting` | **INFERRED** |
+| fire, cold, psychic, asphyxiation | the same name | by name |
+| arcane | none: no boon text says "arcane damage"; 011 keeps an Arcane row of its own | -- |
+
+`unblockable` has no mastery. The code maps the dealt types in `wade_stats.DEALT_KIND` and the words in 011 `RESIST_TYPES`.
+
+**How the advisor weighs the damage half (2026-12-04).** The maintainer: "they also BOOST our magic damage and some classes use these
+... these should state that and be prioritized based on the class we currently are and the damage we do." A boost of x% to one type is
+worth x% of that type's share of the damage that we deal, for the class that we play now, from 10 recorded ripples of that class (the
+wade log, `.claude/projects/mnemosyne/10-wade-log.md`, "Our hits"): one rule, `M.typeDamageGain` in `014_Boon_Advisor.lua`. A class
+that deals none of the type gets only the resistance half.
 
 ## Seasons
 

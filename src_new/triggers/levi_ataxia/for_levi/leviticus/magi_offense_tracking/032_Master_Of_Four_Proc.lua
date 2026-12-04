@@ -36,6 +36,9 @@ patterns:
   type: 1
 ]]--
 
+-- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
+if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Master of Four") end
+
 -- THE MASTER OF FOUR PROC LINE, HIGHLIGHTED (v4.7.540, user 2026-11-29: "Also highlight this").
 -- CAPTURED, OURS (kb/raw/live/master_of_four_proc_2026-11-29.txt), after SIMULTANEITY with the boon:
 --   The elements converge around you in a flawless display of arcane supremacy, annihilating all that

@@ -2,6 +2,74 @@
 
 ---
 
+## 2026-12-04 - v4.7.610: what an offence boon is worth, from our own hits; short boon lines; masteries
+
+**What the player asked.** On the boon screen: "We average X number of hits, and this would make a Y
+increase in damage ... clear the wades X percent faster"; for a skill boon, "HOW many times we actually
+used this skill in a wade? Is it worth it?"; for a proc boon, how often it fired in how many attacks; and
+"We can be short and concise". Of Arcane Mastery: "they also BOOST our magic damage ... prioritized based
+on the class we currently are and the damage we do".
+
+**Our side of each ripple is recorded.** The wade log (`mnemosyne/020`) records, in the tower only: our
+attacks (equilibrium and balance), damage by type, crits by tier and their first line, passive damage,
+the seconds in combat, the attacks, damage and crits of each pick of the round, and each boon proc whose
+line is captured (12 lines, 13 boons). `tools/wade_db.py` keeps them (tables `offence` and `picks`), `tools/wade_stats.py` analyses them
+and `tools/wade_report.py` exports them to the game, as for the damage we take.
+
+**The boon screen shows what an offence boon is worth, for the class we play.** For example:
+`attacks a kill: 3.2 (45 ripples)`, `crits: 42% of our attacks (45 ripples)`, `FIRELASH: 4.2 uses a
+ripple while held (45)`, `Legacy: 9.5% of our attacks (42)`, and the gain with what it assumes:
+`with it: ripples 2% faster (+4% dps, if it adds 3 points)`. With fewer than 10 recorded ripples of the
+class it says so (`our hits: 6 ripples recorded (10 needed)`) and gives no number. The crit model and
+its assumption: `kb/mechanics/critical-hits.md` (HELP 13.8; the 64x tier is UNCONFIRMED). These rows do
+not change the score, except the damage boosts below.
+
+**Masteries.** Arcane Mastery's damage half was not read ("magic damage is increased", with no
+"dealt"). A boost to one damage type is now shown and scored by our share of that type in the damage we
+deal, for the class we play: `magical: 8% of our damage (45 ripples)`, `with it: ripples 1% faster
+(+1.2% dps: 15% of 8%)`. A class that deals none of the type keeps only the resistance half; below 10
+recorded ripples of the class the old flat weight stays. "magic" = the `magical` type of our staffcast
+(INFERRED): `kb/mechanics/mnemosyne-boons.md`, "The masteries".
+
+**Short lines.** Each line of the boon screen is one fact with its base: `lethargy: 5% of ripples (55)`,
+`fire: 16% of damage taken (46 ripples)`. A ripple count is never called wades. The details stay in
+`insights.json` and in the report.
+
+**Two-word damage types.** Trigger 350 read `\((\w+)\)`, so "Damage dealt: 41234 (physical blunt)." (our
+quake) never matched: every physical row of ours was lost to the damage counts. It now reads any type.
+The wider pattern also feeds the other readers of that line: the Two Handed weapon ledger, the
+hidden-health combat clock (basher/018), the Hot Springs 30 s gate (basher/001), the mob damage database
+(basher/007), the rage probe (basher/009), Monk and Shikudo DPS, and the Magi surge count reset
+(`ataxiaBasher_magiSurgeHit`). They now also see our two-word hits.
+
+**AoE boon highlights.** The quake cast line and the four Evocation proc lines (fire, earth, water, air)
+are painted chartreuse like the other AoE boon procs, after their clock (and the count of fire and earth).
+
+**Review fixes (deep review of this release, 11 findings, all MEDIUM or LOW).**
+- The insights file has no JSON null any more. Mudlet read a missing boost as true, so Bladed Reflexes's
+  "20% reduced damage" became a boost.
+- An attack is known only from the game's cost line (CONFIG SEEBALANCES). A ripple with damage and no
+  cost line now records nothing, and the boon screen says `our hits: not recorded (aconfig seebalances on)`.
+- The pick of an attack is stamped when the game runs the round's command ("[System]: Running queued ...
+  command"), not when the round is sent. GMCP comes first, so the next round's pick claimed the attack in
+  flight. A label older than 5 s is "other".
+- A proc counts once per attack and never in a passive block, so its rate is a share of attacks.
+- Legacy, Necrotic Aura and the cleave count only attacks made with the basher on: their triggers are in
+  a folder that is on only then.
+- Evocation of Water and Air count nothing until their lines are captured (their wording is INFERRED);
+  the highlight and the clock stay.
+- Elemental Lords read the rows of their own class.
+- The Two Handed ledger samples again (saved version 3).
+- The Timequake line matches also when it does not wrap (no `$`).
+- The report's damage per second uses only ripples with our hits.
+
+**Knowledge.** The death cape (`kb/items/talisman-deathcape.md`, conflict #87: reset 3 minutes TOLD,
+240 s in our window), HELP 4.20, 13.8 and 19.24.2, and the plan `docs/plans/stat-impact.md` (what one
+point of a statistic is worth).
+
+**Tests.** `test_wade_log.lua` and `tools/test_wade_analysis.py`; each part, reverted, fails a test.
+Not yet seen in the live game: the first real numbers come from wades played on this version.
+
 ## 2026-12-04 - v4.7.609: the other denizen gags match their long lines
 
 **What was wrong.** v4.7.608 fixed the gag Denizen Clean-up 2. Three more gags in
