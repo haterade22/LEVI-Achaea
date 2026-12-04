@@ -1171,7 +1171,7 @@ function ataxiaBasher_blademasterBashing()
 	-- re-fire guard, and our own cast line is uncaptured (the only phoenix trigger in the tree,
 	-- passive_active/010, is the OPPONENT-side line for an enemy Blademaster).
 	if not shinSpent then
-		local hpp = tonumber(ataxia.vitals and ataxia.vitals.hpp) or 0
+		local hpp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0 -- the estimate while health is hidden (basher/018)
 		if hpp > 0 and hpp <= (tonumber(ataxiaBasher.phoenixAt) or 10)
 			 and ataxiaBasher_shinNow() >= 80 then
 			command = command.."shin phoenix"..sp
@@ -2507,7 +2507,7 @@ function ataxiaBasher_jesterJokeSafe()
 	-- key is missing would stun us at crash HP on a fresh profile.
 	local s = M and M._cfg and M._cfg()
 	local esc = (s and s.swarm and tonumber(s.swarm.escapeAt)) or 35
-	local hp = tonumber(ataxia.vitals and ataxia.vitals.hpp)
+	local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) -- the estimate while health is hidden (basher/018)
 	if hp and hp <= esc then return false end
 	return true
 end
@@ -3917,11 +3917,13 @@ function ataxiaBasher_monkBashing2()
   local maxhp, maxmp = ataxia.vitals.maxhp or 0, ataxia.vitals.maxmp or 0
   local sharpMind = mnemSharpMind and ataxiaBasher.inMnemosyne and true or false
   local xmuteAt = sharpMind and (sip.sharpmindat or 90) or (sip.transmuteat or 70)
+  -- The health the safeties read: the estimate while recklessness hides it (basher/018, 2026-12-04).
+  local xhp = (ataxiaBasher_safeHp and ataxiaBasher_safeHp()) or ataxia.vitals.hp
   if (sharpMind or ataxia.vitals.sipbal == false) and maxhp > 0
-     and (ataxia.vitals.hp / maxhp * 100) <= xmuteAt then
+     and (xhp / maxhp * 100) <= xmuteAt then
     local xmute = math.ceil(maxhp * ((sip.transmuteto or 99) / 100))
     local mpl = ataxia.vitals.mp - (maxmp * ((sip.manause or 30) / 100))
-    local hpl = xmute - ataxia.vitals.hp
+    local hpl = xmute - xhp
     if hpl > 1 then
       -- floor(): the mana floor is fractional, so the min can be too, and `transmute 1234.5`
       -- is not a valid command.
@@ -4333,8 +4335,9 @@ local UPHEAVAL_MIN_HP = 50
 function ataxiaBasher_psionUpheaval(sp, eqSpent)
   if not psionEarthquake then return wStr("upheaval", "no Earthquake boon") end
   if eqSpent then return wStr("upheaval", "the round's equilibrium is already spent") end
-  if (tonumber(ataxia.vitals and ataxia.vitals.hpp) or 100) < UPHEAVAL_MIN_HP then
-    return wStr("upheaval", "health %s%% is under %s%%: rubble on our own exits", ataxia.vitals and ataxia.vitals.hpp, UPHEAVAL_MIN_HP)
+  local upHp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
+  if upHp < UPHEAVAL_MIN_HP then
+    return wStr("upheaval", "health %s%% is under %s%%: rubble on our own exits", upHp, UPHEAVAL_MIN_HP)
   end
   local M = ataxia.mnemosyne
   local n = (M and M._denizenCount and M._denizenCount()) or 0
@@ -4502,17 +4505,19 @@ function ataxiaBasher_psionBashing()
   local eqHeld = riderHeld("enact wrath", "psi transcend", "emulation keeper", "upheaval")
   local wrathBelow = psionRoth and 75 or 50
   local wrathLockout = psionRoth and 30 or 120
+  -- The health the safeties read: the estimate while recklessness hides it (basher/018, 2026-12-04).
+  local wrathHp = (ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia.vitals.hpp) or 100
   if eqHeld then
     -- held: the skips are recorded above
-  elseif (tonumber(ataxia.vitals.hpp) or 100) < wrathBelow
+  elseif wrathHp < wrathBelow
      and (nowT - (tonumber(ataxiaTemp.psionRothAt) or 0)) >= wrathLockout then
     ataxiaTemp.psionRothAt = nowT
     rothFired = true
     command = command.."enact wrath"..sp
     if riders then riders[#riders + 1] = "enact wrath" end
   elseif W then
-    W.skip("enact wrath", "%s", (tonumber(ataxia.vitals.hpp) or 100) >= wrathBelow
-      and ("health " .. tostring(tonumber(ataxia.vitals.hpp) or 100) .. "% is not under " .. wrathBelow .. "%")
+    W.skip("enact wrath", "%s", wrathHp >= wrathBelow
+      and ("health " .. tostring(wrathHp) .. "% is not under " .. wrathBelow .. "%")
       or ("the " .. wrathLockout .. " s lockout: " .. string.format("%.0f", wrathLockout - (nowT - (tonumber(ataxiaTemp.psionRothAt) or 0))) .. " s left"))
   end
   -- ONE EQUILIBRIUM ACTION PER ROUND (v4.7.351, deep review). Roth, psi transcend and the two
@@ -5415,7 +5420,9 @@ function ataxiaBasher_shamanThriceJinx()
 end
 
 function ataxiaBasher_shamanBashing()	
-local healhealth = tonumber(math.floor((ataxia.vitals.hp/ataxia.vitals.maxhp)*100))
+-- The health the safeties read: the estimate while recklessness hides it (basher/018, 2026-12-04).
+local healAbs = (ataxiaBasher_safeHp and ataxiaBasher_safeHp()) or ataxia.vitals.hp
+local healhealth = tonumber(math.floor((healAbs/ataxia.vitals.maxhp)*100))
 
 
 	local command, sp = "", ataxia.settings.separator

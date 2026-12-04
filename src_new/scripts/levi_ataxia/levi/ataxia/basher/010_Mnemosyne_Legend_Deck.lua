@@ -130,7 +130,8 @@ local function charges(key)
 end
 
 local function hpp()
-  local v = (ataxia and ataxia.vitals and tonumber(ataxia.vitals.hpp)) or 0
+  -- The health the safeties read: the estimate while recklessness hides it (basher/018, 2026-12-04).
+  local v = (ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or (ataxia and ataxia.vitals and tonumber(ataxia.vitals.hpp)) or 0
   -- 0 is the blackout/unknown reading the rest of the basher also distrusts.
   if v <= 0 then return nil end
   return v

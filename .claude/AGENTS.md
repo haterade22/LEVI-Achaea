@@ -1615,6 +1615,29 @@ make one more ground retreat at critical health (`mnemosyne/009`, `S._recklessRe
 an HP-gated safety needs a "my health reading is not trustworthy" state. While we hold an
 affliction that hides health, cure it first. Facts: `kb/afflictions/README.md`, section 5.
 
+### An affliction that cannot be cured hides health for the whole ripple; read health through the helper (2026-12-04)
+The rule above assumed that the cure would come. In ripple 45 the affix Bravado ("You are
+**perpetually** reckless ...") kept the prompt at 100% for 307 s, and we died three times. These are
+the three failures:
+
+1. **The parser missed the word.** `M._permanentAffsFrom` matched only "permanent <aff>", so the
+   swarm held each recovery until "afflictions not clearing (recklessness)" (10 times, 114 s).
+2. **The heal read the raw reading.** The Hot Springs heal said "health 100% is above 75%" while we
+   burned.
+3. **Raw reads bypassed the helper.** 17 health reads in 7 files of `basher/` and `mnemosyne/` read
+   `ataxia.vitals.hpp` instead of `ataxiaBasher_safeHpp()`, so the numbness debt (v4.7.512) never
+   reached them either.
+
+**Rule:**
+
+- Read every health decision through `ataxiaBasher_safeHp/safeHpp`, which apply the debt and the
+  hidden-health estimate (`basher/018`). Before you add a health gate, grep
+  `vitals\.hpp\|vitals\.hp[^p]` in `basher/` and `mnemosyne/`. Every hit must be a fallback after a
+  helper.
+- Read an affix's sentence for every word that means "forever", not only "permanent".
+
+Facts: `kb/mechanics/mnemosyne-affixes.md`, "Bravado and Blazing".
+
 ---
 
 ### A record that only telemetry writes blinds the combat code (v4.7.511)

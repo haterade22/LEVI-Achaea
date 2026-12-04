@@ -699,7 +699,7 @@ function M._chaseRefusal(dir)
   -- 35 is the same escapeAt default the swarm ladder documents.
   local s = M._cfg and M._cfg()
   local esc = (s and s.swarm and tonumber(s.swarm.escapeAt)) or 35
-  local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)
+  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) -- the estimate while health is hidden (basher/018)
   if hp and hp <= esc then return "too hurt to chase" end
   if (tonumber(ataxiaTemp.bossChases) or 0) >= MAX_CHASES then return "chase budget spent" end
   return nil
@@ -1956,7 +1956,7 @@ end
 -- confirmed run end.
 function M._lastWordHold()
   if not mnemLastWord then return false end
-  local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp) or 100
+  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
   return hp < HAEMO_MOVE_HP
 end
 
@@ -2023,7 +2023,7 @@ function M._haemoHold()
   if not mnemHaemophiliac then return false end
   local v = ataxia and ataxia.vitals
   local bleed = tonumber(v and v.bleed) or 0
-  local hp = tonumber(v and v.hpp) or 100
+  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
   return bleed >= HAEMO_MOVE_BLEED or hp < HAEMO_MOVE_HP
 end
 
@@ -2151,7 +2151,7 @@ function M._exploreTick()
   if M._lastWordHold() then
     if not M.explore._lastWordWait then
       M.explore._lastWordWait = true
-      local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp) or 0
+      local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
       M._exploreEcho("<indian_red>Last Word<reset> -- denizens explode on death; healing to 90% before moving on"
         .. " (at " .. hp .. "%).")
     end
@@ -2169,7 +2169,7 @@ function M._exploreTick()
   if spawnHold then
     if not M.explore._spawnWait then
       M.explore._spawnWait = true
-      local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp) or 0
+      local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
       M._exploreEcho("<indian_red>" .. tostring(spawnAffix) .. "<reset> -- a kill can spawn an enemy; healing to 90% before moving on"
         .. " (at " .. hp .. "%).")
     end

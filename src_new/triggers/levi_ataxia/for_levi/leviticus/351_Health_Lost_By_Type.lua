@@ -50,6 +50,9 @@ patterns:
 -- `[^)]+` rather than `.+` so a trailing parenthesis in some future wording cannot swallow the
 -- close bracket, and the final period is optional because that has varied elsewhere.
 if ataxiaWades then ataxiaWades.onHit(matches[2], matches[3]) end  -- the wade log (mnemosyne/020)
+-- Hidden health (2026-12-04, basher/018): the game's number comes off the estimate while recklessness
+-- hides our health; with health visible it measures the inferno tick and the denizen rate.
+if ataxia_hiddenHpTyped then pcall(ataxia_hiddenHpTyped, tonumber(matches[2]), matches[3]) end
 if bashStats_recordIncoming then
   bashStats_recordIncoming(tonumber(matches[2]), matches[3])
 end

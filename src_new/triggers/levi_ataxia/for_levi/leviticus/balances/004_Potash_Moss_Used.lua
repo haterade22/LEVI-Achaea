@@ -51,3 +51,9 @@ if type(target) == "number" and ataxiaBasher.enabled then
 		deleteFull()
 	end
 end
+
+-- Hidden health (2026-12-04, basher/018): the potash heal (measured, OURS) goes onto the estimate,
+-- once per eat: on the heal line only, not on the eat line before it.
+if line == "You feel your health and mana replenished." and ataxia_hiddenHpPotash then
+	pcall(ataxia_hiddenHpPotash)
+end

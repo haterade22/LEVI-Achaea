@@ -110,6 +110,20 @@ describe("2026-11-20 -- recklessness is cured first while bashing", function()
     expect(why).toBe("the basher is off")
   end)
 
+  -- 2026-12-04, ripple 45: Bravado ("You are perpetually reckless ...", kb/raw/live/
+  -- 2026-11-23_mnemosyne-affix-library.txt:10) cannot be cured; putting it first only delays the
+  -- cures that can land.
+  it("sends nothing while recklessness is permanent (Bravado), and says why", function()
+    reset()
+    setGlobal("ataxia_permanentAff", function(aff) return aff == "recklessness" and "Bravado" or nil end)
+    gain("recklessness")
+    expect(count(PRIO)).toBe(0)
+    local ok, why = ataxia_prioRecklessness("test")
+    expect(ok).toBeFalse()
+    expect(why).toBe("recklessness is permanent this ripple (Bravado)")
+    _G.ataxia_permanentAff = SAVED.ataxia_permanentAff.v
+  end)
+
   it("other afflictions do not prioritise it", function()
     reset()
     gain("pacifism")

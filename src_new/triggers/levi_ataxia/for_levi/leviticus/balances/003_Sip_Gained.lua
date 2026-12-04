@@ -45,6 +45,9 @@ if type(target) == "number" and ataxiaBasher.enabled then
 	end
 end
 ataxia.vitals.sipbal = true
+-- Hidden health (basher/018, the sip floor): when sip balance came back.
+ataxiaTemp = ataxiaTemp or {}
+ataxiaTemp.sipBalAt = getEpoch and getEpoch() or os.time()
 
 -- affed, not the plain value: the brand is a count, and a count of 0 is true in Lua.
 if affed("kkractlebrand") or affed("latched") then

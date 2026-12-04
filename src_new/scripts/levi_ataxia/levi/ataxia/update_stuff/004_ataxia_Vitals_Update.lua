@@ -141,6 +141,9 @@ function ataxia_Vitals_Update()
 	ataxia.vitals.maxmp = tonumber(gmcp.Char.Vitals.maxmp)
 	ataxia.vitals.hpp = math.floor((ataxia.vitals.hp/ataxia.vitals.maxhp)*100)
 		if ataxia.vitals.hpp > 100 then ataxia.vitals.hpp = 100 end
+	-- HIDDEN HEALTH (2026-12-04, basher/018): keep the last trusted reading, open or close the
+	-- estimate while recklessness hides our health. pcall: this is the always-live path.
+	if ataxia_hiddenHpTick then pcall(ataxia_hiddenHpTick) end
 	ataxia.vitals.mpp = math.floor((ataxia.vitals.mp/ataxia.vitals.maxmp)*100)
 		if ataxia.vitals.mpp > 100 then ataxia.vitals.mpp = 100 end
 	ataxia.vitals.ep = tonumber(gmcp.Char.Vitals.ep)

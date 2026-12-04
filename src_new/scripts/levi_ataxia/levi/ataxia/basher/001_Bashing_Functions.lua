@@ -2619,6 +2619,9 @@ function ataxiaBasher_assembleAttack()
   -- serialized `ataxia` table, and both run before the first pre-existing unguarded read
   -- (`ataxiaTemp.goldInRoom`), so the guard is hoisted to the top of the round.
   ataxiaTemp = ataxiaTemp or {}
+  -- The wand and Maran read the health the safeties read (basher/016, /018): the estimate while
+  -- recklessness hides our health (2026-12-04), minus a numbness debt. 0 still means unknown.
+  local hpNow = ataxiaBasher_safeHpp() or tonumber(ataxia.vitals.hpp) or 0
   -- Wand of Reflection emergency check (requires toggle + wand ID)
   if ataxiaBasher.wandReflection then
     if not ataxia.wandReflectionThreshold then ataxia.wandReflectionThreshold = 10 end
@@ -2637,22 +2640,22 @@ function ataxiaBasher_assembleAttack()
     local wandReady = ((getEpoch and getEpoch() or 0) - (tonumber(ataxiaTemp.wandReflectAt) or -math.huge)) >= 3600
     if ataxiaTemp.wandReflectActive then
       -- Currently waiting to recover HP
-      if ataxia.vitals.hpp >= ataxia.wandReflectionRecovery then
+      if hpNow >= ataxia.wandReflectionRecovery then
         ataxiaTemp.wandReflectActive = nil
         ataxiaEcho("HP recovered to " .. ataxia.wandReflectionRecovery .. "%, resuming attacks.")
       else
         -- Keep waiting, don't attack
         return whyHold("wand of reflection: attacks held until %s%% health (now %s%%)",
-          tostring(ataxia.wandReflectionRecovery), tostring(ataxia.vitals.hpp))
+          tostring(ataxia.wandReflectionRecovery), tostring(hpNow))
       end
-    elseif ataxia.vitals.hpp < ataxia.wandReflectionThreshold
-       and ataxia.vitals.hpp ~= 0
+    elseif hpNow < ataxia.wandReflectionThreshold
+       and hpNow ~= 0
        and wandReady then
       send("cq all;point " .. wandId .. " at me")
       ataxiaTemp.wandReflectActive = true
       ataxiaTemp.wandReflectAt = (getEpoch and getEpoch()) or 0 -- 1 hour cooldown (wand is hourly)
       ataxiaEcho("EMERGENCY: HP below 10%! Using wand of reflection, pausing until 70% HP.")
-      whyPick("wand of reflection", "health %s%% under %s%%, the wand is off its hour", tostring(ataxia.vitals.hpp),
+      whyPick("wand of reflection", "health %s%% under %s%%, the wand is off its hour", tostring(hpNow),
         tostring(ataxia.wandReflectionThreshold))
       return  -- Skip attack this cycle
     end
@@ -2677,12 +2680,12 @@ function ataxiaBasher_assembleAttack()
   -- asked one. The count of the deck manager (ldm) does not grow back by the hour, so an old 0 would keep the
   -- emergency barrier off. An empty card costs one round in 65 s.
   if not mnemCards
-     and ataxia.vitals.hpp < ataxia.maranThreshold
-     and ataxia.vitals.hpp ~= 0
+     and hpNow < ataxia.maranThreshold
+     and hpNow ~= 0
      and maranReady then
     send("cq all;ldeck draw maran")
     ataxiaTemp.maranAt = (getEpoch and getEpoch()) or 0 -- 65s cooldown (barrier lasts 60s)
-    whyPick("maran", "health %s%% under %s%%: the prismatic barrier", tostring(ataxia.vitals.hpp),
+    whyPick("maran", "health %s%% under %s%%: the prismatic barrier", tostring(hpNow),
       tostring(ataxia.maranThreshold))
     return  -- Skip normal attack this cycle
   end
@@ -3837,7 +3840,22 @@ function ataxiaBasher_magiHotSpringsHeal()
     return false, string.format("the heal's 30 s clock (from the %s): %.0f s left", clockSrc, 30 - (nowT - castAt))
   end
   local c = ataxiaBasher_magiHotSpringsCfg()
-  local hp = tonumber(v.hpp) or 100
+  -- HIDDEN HEALTH (2026-12-04, basher/018). Reckless, v.hpp reads 100 (kb/afflictions/README.md,
+  -- "Recklessness hides our health", CONFIRMED): in ripple 45 the rows skipped it with "health 100% is
+  -- above 75%" (11 of them in kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt). The estimate is read
+  -- instead, and, because it is a guess, the heal is also due whenever we fought or burned in the last
+  -- 30 s (user, 2026-11-29: "we should be using this in all situations that we can"). The clock and
+  -- the cooldown above still refuse.
+  local hidden = ataxia_healthHidden and ataxia_healthHidden()
+  local hp = (ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(v.hpp) or 100
+  if hidden then
+    local T = ataxiaTemp or {}
+    local lastHit = math.max(tonumber(bashStats and bashStats.lastDamageAt) or -1e9, tonumber(T.infernoLineAt) or -1e9)
+    if nowT - lastHit <= 30 then
+      return true, "health is hidden (" .. hidden .. "; estimate " .. tostring(hp)
+        .. "%), and we fought or burned in the last 30 s: the Hot Springs heal"
+    end
+  end
   if hp < c.floor then return true, "health " .. hp .. "% is under " .. c.floor .. "%: the Hot Springs heal" end
   if hp <= c.at then
     if castAt then

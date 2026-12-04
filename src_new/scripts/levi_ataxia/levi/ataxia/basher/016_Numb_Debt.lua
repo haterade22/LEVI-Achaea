@@ -309,9 +309,17 @@ end
 -- Health minus the numbness debt: the health we have when the game collects. 0 and nil keep
 -- their meaning for every reader ("unknown": blackout, no reading), so a debt as large as our
 -- health gives 1, never 0.
+--
+-- HIDDEN HEALTH (2026-12-04, basher/018): while recklessness hides our health (Bravado, or a
+-- reckless prompt at full), the reading is not real, so both start from the estimate instead. 0 and
+-- nil from the game still mean "unknown" (blackout) and are returned as they are.
 function ataxia_effHp()
   local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hp)
   if not hp or hp <= 0 then return hp end
+  if ataxia_hiddenHp then
+    local est = ataxia_hiddenHp()
+    if est then hp = est end
+  end
   local debt = ataxia_numbDebt()
   if debt <= 0 then return hp end
   local eff = hp - debt
@@ -324,9 +332,13 @@ function ataxia_effHpp()
   local v = ataxia and ataxia.vitals
   local hpp = tonumber(v and v.hpp)
   if not hpp or hpp <= 0 then return hpp end
+  local hp, maxhp = tonumber(v.hp), tonumber(v.maxhp)
+  if ataxia_hiddenHp then
+    local est, estP = ataxia_hiddenHp()
+    if est and estP then hp, hpp = est, estP end
+  end
   local debt = ataxia_numbDebt()
   if debt <= 0 then return hpp end
-  local hp, maxhp = tonumber(v.hp), tonumber(v.maxhp)
   if not hp or not maxhp or maxhp <= 0 then return hpp end
   local eff = math.floor((hp - debt) / maxhp * 100)
   if eff < 1 then eff = 1 end

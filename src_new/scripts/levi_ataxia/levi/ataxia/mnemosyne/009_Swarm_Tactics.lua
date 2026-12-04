@@ -283,6 +283,12 @@ local function hppFresh()
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   local hp, max = tonumber(v and v.hp), tonumber(v and v.maxhp)
   if not (hp and max and max > 0) then return hpp() end
+  -- HIDDEN HEALTH (2026-12-04, basher/018): a fresh reckless reading is still full and still not
+  -- real; the estimate is the health this path decides on (it is no staler than the payload).
+  if hp > 0 and ataxia_effHpp and ataxia_healthHidden and ataxia_healthHidden() then
+    local est = ataxia_effHpp()
+    if est then return est end
+  end
   local pct = math.floor(hp / max * 100)
   local debt = (ataxia_numbDebt and ataxia_numbDebt()) or 0
   if debt <= 0 or hp <= 0 then return pct end
@@ -485,7 +491,20 @@ end
 
 -- THE health lines the escape decisions read: the escape line and the panic line (percent), and the
 -- panic floor (raw health; 0 = off).
-function S.escapeLine() return (tonumber(S._cfg().escapeAt) or 35) + boomPct() end
+-- HIDDEN HEALTH (2026-12-04, the maintainer: "we need to be more conservative because we cannot see
+-- our health"). While recklessness hides our health (basher/018) the decisions read an estimate, and
+-- an estimate can be wrong both ways, so the escape line is at least S.HIDDEN_ESCAPE_AT. In ripple 45
+-- the boss killed us 20 s after we engaged at an unknown health (death 2). Replayed (test_hidden_
+-- health_2026_12_04.lua), the estimate crosses 50% 4.1 s before that death and 35% only 2.2 s
+-- before it. Only the escape line: the panic line and the floor keep their numbers.
+S.HIDDEN_ESCAPE_AT = S.HIDDEN_ESCAPE_AT or 50
+function S.escapeLine()
+  local at = tonumber(S._cfg().escapeAt) or 35
+  if ataxia_healthHidden and ataxia_healthHidden() then
+    at = math.max(at, tonumber(S.HIDDEN_ESCAPE_AT) or 50)
+  end
+  return at + boomPct()
+end
 function S.panicLine() return (tonumber(S._cfg().panicAt) or 35) + boomPct() end
 function S.panicFloor()
   local floor = tonumber(S._cfg().panicHp) or 0
@@ -718,6 +737,17 @@ function S._spentExemption()
   local HL = S._hitRunLeaving
   if HL then return "hitrun", HL.why end
   if S._recklessReveal() then return "reckless", "recklessness hid our health" end
+  -- HIDDEN HEALTH (2026-12-04, basher/018). Under Bravado no cure line ever shows our health, so the
+  -- reveal above never comes. The maintainer: "we need to be more conservative because we cannot see
+  -- our health". An ESTIMATE at critical health lifts the spent retreat ONCE per episode of hidden
+  -- health (the v4.7.506 shape, with the estimate in place of the revealed reading). Pursued, Prey and
+  -- the U-turn rule still refuse, as for the reveal.
+  if ataxia_hiddenHpExemptionReady and ataxiaBasher_lastStandCritical then
+    local okH, est = ataxia_hiddenHpExemptionReady()
+    if okH and ataxiaBasher_lastStandCritical(hpp()) then
+      return "hidden", "health is hidden; the estimate is " .. tostring(est) .. "%"
+    end
+  end
   local lethal, lwhy = S._lethalHit()
   if lethal then return "lethal", lwhy end
   local arms = S._armsOut()
@@ -742,7 +772,11 @@ function S._spendExemption(dir)
   end
   if not S._retreatSpent() then return false end
   local kind, why = S._spentExemption()
-  if kind == "reckless" then
+  if kind == "hidden" then
+    if ataxia_hiddenHpSpendExemption then ataxia_hiddenHpSpendExemption() end
+    S._decide("retreat anyway", "<indian_red>HEALTH HIDDEN<reset> -- " .. tostring(why)
+      .. "; leaving although we already left one room (once while our health is hidden).")
+  elseif kind == "reckless" then
     ataxiaTemp.recklessCuredAt = nil
     S._decide("retreat anyway", "<indian_red>RECKLESSNESS hid our health<reset> -- " .. hpp()
       .. "% now; leaving although we already left one room.")

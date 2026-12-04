@@ -58,3 +58,5 @@ patterns:
 if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.onAblazeBurn then
 	ataxia.mnemosyne.onAblazeBurn()
 end
+-- Hidden health (2026-12-04, basher/018): while recklessness hides our health, one tick comes off the estimate.
+if ataxia_hiddenHpInferno then pcall(ataxia_hiddenHpInferno) end

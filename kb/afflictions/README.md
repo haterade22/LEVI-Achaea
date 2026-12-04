@@ -140,8 +140,15 @@ that shuts *their* extra cure.
   HP-gated safety (last stand, escape, flee) is blind until it is cured. SSC had recklessness
   predicted ("You have already predicted that you have that affliction.") but cured pacifism (bash
   set priority 3) before it (priority 6); v4.7.506 raises it with `curing prioaff recklessness`
-  (`ataxia_prioRecklessness`, `004_Aff_gains_losses.lua`:54). What our code does about it:
+  (`ataxia_prioRecklessness`, `004_Aff_gains_losses.lua`:72). What our code does about it:
   `.claude/projects/mnemosyne/07-explorer.md`, "One retreat, then we fight".
+  **The second log (OURS, 2026-12-04, CONFIRMED):** the Mnemosyne affix Bravado ("You are
+  perpetually reckless ...") kept the prompt at `[15159] [100]` for 307 s. No `Health lost:` line
+  printed in that time, and we died three times
+  (`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`; `kb/mechanics/mnemosyne-affixes.md`,
+  "Bravado and Blazing"). While our health is hidden, the safeties read an estimate:
+  `.claude/projects/basher/05-safety-systems.md`, "Hidden health". Under Bravado,
+  `ataxia_prioRecklessness` sends nothing, because the affliction cannot be cured.
 - **Lock-breaking** uses class cures and the tree when SSC would wait. See the lessons in
   CLAUDE.md ("Silent gates": fitness is blocked by weariness, and a component that defers to
   it must check it can actually run).

@@ -71,6 +71,11 @@ end
 RECKLESS_PRIO_GAP = RECKLESS_PRIO_GAP or 4
 function ataxia_prioRecklessness(why)
 	if not (ataxiaBasher and ataxiaBasher.enabled) then return false, "the basher is off" end
+	-- A PERMANENT recklessness (2026-12-04: the Bravado affix, "You are perpetually reckless ...") cannot
+	-- be cured, so putting it first only delays the cures that can land. Our health is then read from the
+	-- estimate (basher/018) instead.
+	local perm = ataxia_permanentAff and ataxia_permanentAff("recklessness")
+	if perm then return false, "recklessness is permanent this ripple (" .. tostring(perm) .. ")" end
 	ataxiaTemp = ataxiaTemp or {}
 	local nowT = getEpoch()
 	local last = tonumber(ataxiaTemp.recklessPrioAt)

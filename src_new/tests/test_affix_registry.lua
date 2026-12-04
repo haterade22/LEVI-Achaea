@@ -52,6 +52,8 @@ local ROWS = {
 -- kb/raw/live/2026-11-23_mnemosyne-affix-library.txt
 local TENDERISED = "You suffer permanent tenderskin and permanent sensitivity."
 local OUTCAST = "You suffer from permanent disloyalty."
+-- kb/raw/live/2026-11-23_mnemosyne-affix-library.txt:10 (the text after "Bravado: ").
+local BRAVADO = "You are perpetually reckless and unable to benefit from shields, prismatic barriers, or blood barriers."
 local IMPASSE = "All denizens will block your movements."
 local DEATHMARKED = "Defeating a denizen has a high chance to summon an elite Quisalis assassin to slay you."
 
@@ -256,6 +258,15 @@ describe("an affix's permanent affliction is not a reason to cure", function()
     expect(ataxia_permanentAff("paralysis")).toBeNil()
     ataxiaBasher.inMnemosyne = false
     expect(ataxia_permanentAff("tenderskin")).toBeNil()
+  end)
+
+  it("Bravado's 'perpetually reckless' makes recklessness permanent (2026-12-04, ripple 45)", function()
+    expect(table.concat(M._permanentAffsFrom(BRAVADO), ",")).toBe("recklessness")
+    -- Rimewrought (the same file, line 38) says "Perpetual" and names no affliction after it.
+    expect(#M._permanentAffsFrom("Perpetual ice coats your body, rendering tattoos ineffective, and denizens cause additional freezing on their attacks.")).toBe(0)
+    reset()
+    M.onAffixesSeen({ { name = "Bravado", description = BRAVADO } })
+    expect(ataxia_permanentAff("recklessness")).toBe("Bravado")
   end)
 
   it("an affix seen after the first read still counts (the cache follows the run set)", function()

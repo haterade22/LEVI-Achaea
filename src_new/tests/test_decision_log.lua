@@ -146,6 +146,22 @@ describe("decision log: frames and records", function()
     expect(r.sw[2]).toBe("on its 30 s cooldown: 12 s left")
     expect(r.sent).toBe("queue addclearfull freestand stand;cast hellfumes")
     expect(has(r.facts, "hp=62 mp=80 eq=1 bal=1 den=2 tgt=101 room=91234 shield=0 prone=0 class=Magi")).toBeTrue()
+    expect(has(r.facts, "reckless=")).toBeFalse()
+    expect(has(r.facts, "hidden=")).toBeFalse()
+  end)
+
+  -- 2026-12-04, ripple 45: 307 s of rows with hp=100 while Bravado hid our health
+  -- (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt, section B).
+  it("reckless, the facts say so, and while health is hidden they carry the estimate", function()
+    local w = fresh()
+    ataxia.afflictions.recklessness = true
+    ataxia_hiddenHpFacts = function() return { hidden = "Bravado", hpEst = 41 } end
+    round()
+    local r = W._records(nil, 1)[1]
+    ataxia.afflictions.recklessness = nil
+    ataxia_hiddenHpFacts = nil
+    expect(w.records).toBe(1)
+    expect(has(r.facts, "class=Magi reckless=1 hidden=Bravado hpEst=41")).toBeTrue()
   end)
 
   it("a rung above the pick with no reason shows as not taken", function()

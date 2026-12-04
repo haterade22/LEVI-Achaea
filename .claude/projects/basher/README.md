@@ -98,7 +98,7 @@ Tests: `src_new/tests/test_class_riders_2026_12_01.lua`.
 | [02-configuration.md](02-configuration.md) | All settings, thresholds, safe rooms, target lists |
 | [03-flee-heal-return.md](03-flee-heal-return.md) | Flee-heal-return loop, state vars, edge cases |
 | [04-pathfinding.md](04-pathfinding.md) | Area bash, path generation, stuck detection |
-| [05-safety-systems.md](05-safety-systems.md) | Danger levels, PvP detection, death handling, circuit breakers |
+| [05-safety-systems.md](05-safety-systems.md) | Danger levels, PvP detection, death handling, circuit breakers, the numbness debt, hidden health (the estimate while recklessness hides our health) |
 | [00-reference-from-claude-md.md](00-reference-from-claude-md.md) | The basher, `bashStats` and mob damage sections of `CLAUDE.md` until 2026-11-13, moved verbatim (44 KB). Not yet reconciled with the files here: where they disagree, check the code |
 | [battlerage-pve.md](battlerage-pve.md) | **Battlerage for PvE** — rage mechanics + global cooldown, all 10 denizen afflictions (what each does + tactical value, mitigation-first), how the rotation uses them, Blademaster's kit |
 | [denizen-lines-catalog.md](denizen-lines-catalog.md) | Better-Blademaster-basher overhaul: our-attack / battlerage / denizen-affliction line catalog + BR spec; per-denizen state model; staged rollout |

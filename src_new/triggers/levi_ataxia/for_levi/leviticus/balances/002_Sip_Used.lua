@@ -59,4 +59,6 @@ ataxia.vitals.sipbal = false
 if line == "The elixir heals and soothes you." then
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.healthSipAt = getEpoch and getEpoch() or os.time()
+  -- Hidden health (2026-12-04, basher/018): a measured sip goes onto the estimate.
+  if ataxia_hiddenHpSip then pcall(ataxia_hiddenHpSip) end
 end

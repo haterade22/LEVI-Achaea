@@ -167,7 +167,7 @@ function M._spawnHold()
   if not inTower() then return false end
   local name = M.runSpawnAffix()
   if not name then return false end
-  local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp) or 100
+  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
   return hp < SPAWN_HOLD_HP, name
 end
 

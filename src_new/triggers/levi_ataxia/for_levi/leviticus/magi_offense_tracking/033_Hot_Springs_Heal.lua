@@ -54,3 +54,5 @@ local function paintLine()
   deselect(); resetFormat()
 end
 pcall(paintLine)
+-- Hidden health (2026-12-04, basher/018): 25% of our maximum (the boon's text) goes onto the estimate.
+if ataxia_hiddenHpHotSprings then pcall(ataxia_hiddenHpHotSprings) end

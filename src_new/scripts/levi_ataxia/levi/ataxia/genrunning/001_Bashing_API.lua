@@ -157,6 +157,8 @@ function ataxiaBasher_onDeath(verified)
   -- A last stand ends with us (2026-12-04): its fields held every DIAGNOSE sender after the death until
   -- the age bound. Above the early return too: the bash key runs stands with the autobasher off.
   if ataxiaBasher_lastStandForget then ataxiaBasher_lastStandForget("we died") end
+  -- Hidden health (2026-12-04, basher/018): the estimate ends with us; a rebirth starts a new one.
+  if ataxia_hiddenHpReset then pcall(ataxia_hiddenHpReset, "we died") end
   if not ataxiaBasher.enabled then return end
 
   -- Save safe room before anything else

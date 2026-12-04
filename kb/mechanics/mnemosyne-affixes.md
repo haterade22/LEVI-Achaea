@@ -124,6 +124,35 @@ fight we have seen in a log.
   as well as the boons, so `ataxia_permanentAff` names the affix and no cure counts them.
   INFERRED that the game never cures them (the word "permanent"); not tested in a log.
 
+### Bravado and Blazing: our health hidden in a burning tower (ripple 45, 2026-12-04)
+
+- **The game's sentences** (`raw/live/2026-11-23_mnemosyne-affix-library.txt`:9-10): Blazing, "All
+  rooms are on fire."; Bravado, "You are perpetually reckless and unable to benefit from shields,
+  prismatic barriers, or blood barriers."
+- **Bravado hides our health for the whole ripple** (OURS, CONFIRMED,
+  `raw/logs/2026-12-04_bravado-blazing-deaths.txt`). The prompt read `[15159] [100]` from GO
+  (09:40:36) to death 1 (09:45:43). There was not one `Health lost:` line, and every decision row
+  read `hp=100`. Recklessness hides health this way (`kb/afflictions/README.md`, "Recklessness hides
+  our health"). We died three times. Death 1 was the inferno at 09:45:43 ("You have been slain by
+  misadventure."). Deaths 2 and 3 were Celepharn, High Priest of Life, at 09:47:36 and 09:49:19.
+  Death 3 is in the wade's death file `2026-12-04_094920.txt`, which is not filed here.
+- **"Perpetually" means it never ends.** Our parser read only "permanent", so until 2026-12-04 the
+  swarm waited for recklessness to clear before it left a recovery. Recklessness counts as
+  permanent under Bravado now (`M._permanentAffsFrom`, `004_Parsers.lua`). INFERRED from the word;
+  no cure line for it was seen in the ripple.
+- **The inferno ticks every 5.0 s in every room** under Blazing: "The roaring inferno engulfs you as
+  you fight to find a way out." (69 lines in the raw file).
+  - **A tick is about 6.5% of max health** (OURS). We measured 1351 and 1360 at about 21,000 max on
+    2026-12-03 (`raw/live/vampire_death_2026-12-03.txt`:25, "Health lost: 1360 (fire).").
+    Ripple 44 of 2026-12-04 had 72 ticks for 72,305 at 15,195 max (wade log). That is about 1004
+    each, the largest 1426.
+- **Potash heals about 7.9% of max** (OURS, prompt differences: 997 at 12,561, 1212 and 1213 at
+  15,159; INFERRED).
+- **Denizen damage per combat second, ripple 44** (OURS, wade log): (169,944 taken - 72,305
+  inferno) / 142.03 s of combat = 687 HP/s, about 4.5% of max per second.
+- **What our code does** while health is hidden: `.claude/projects/basher/05-safety-systems.md`,
+  "Hidden health".
+
 ### The tash'la pair, for scale
 - Warrior: about 2,400-2,800 per hit (physical blunt); the elbow drop breaks a limb.
 - Interceptor: about 1,200-2,400 per hit; the spear-butt hit breaks a leg, the chain throw makes us

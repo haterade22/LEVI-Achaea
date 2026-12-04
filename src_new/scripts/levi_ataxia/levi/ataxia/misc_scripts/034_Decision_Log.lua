@@ -307,6 +307,16 @@ local function snapshot(extra)
     "shield=" .. flag(a.defences and a.defences.shield), "prone=" .. flag(a.afflictions and a.afflictions.prone),
     "class=" .. className(),
   }
+  -- RECKLESS, hp=100 IS NOT REAL (2026-12-04, ripple 45: 307 s of hp=100 rows while we burned). The
+  -- reckless flag, and while health is hidden its reason and our estimate (basher/018).
+  if a.afflictions and a.afflictions.recklessness then parts[#parts + 1] = "reckless=1" end
+  if ataxia_hiddenHpFacts then
+    local okH, hf = pcall(ataxia_hiddenHpFacts)
+    if okH and type(hf) == "table" then
+      parts[#parts + 1] = "hidden=" .. tostring(hf.hidden)
+      parts[#parts + 1] = "hpEst=" .. tostring(hf.hpEst or "?")
+    end
+  end
   if type(extra) == "table" then
     local keys = {}
     for k in pairs(extra) do keys[#keys + 1] = tostring(k) end

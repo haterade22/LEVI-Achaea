@@ -1317,7 +1317,7 @@ function M._phialTreeTick()
 
   if ataxiaTemp.usedTree then return end -- on cooldown: wait for the ready line, do not spam
 
-  local hp = tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp) or 100
+  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
   local hpGate = tonumber(ataxia.mnemosyne and ataxia.mnemosyne.treeHp) or 50
   local grace = tonumber(ataxia.mnemosyne and ataxia.mnemosyne.treeGrace) or 5
   -- Banking ends the moment we decide to leave (phialSpendTree, set on the disengage burst).
@@ -2159,12 +2159,24 @@ end
 local PERM_KNOWN = {}
 for _, a in ipairs(DRAWBACK_AFFS) do PERM_KNOWN[a] = true end
 
+-- "PERPETUALLY" IS PERMANENT TOO (2026-12-04). The Bravado affix: "You are perpetually reckless and
+-- unable to benefit from shields, prismatic barriers, or blood barriers." (kb/raw/live/
+-- 2026-11-23_mnemosyne-affix-library.txt:10). Only "permanent" was read, so recklessness was never on
+-- the ripple's list: every swarm recovery waited for it to clear ("afflictions not clearing
+-- (recklessness)", 10 times and 114 s of the 307 s of ripple 45) and each GO asked SSC to cure it
+-- first. The adjective "reckless" names recklessness; the list maps an adjective to its affliction.
+local PERM_ADJ = { reckless = "recklessness" }
+
 function M._permanentAffsFrom(desc)
   local out, seen = {}, {}
   if type(desc) ~= "string" or desc == "" then return out end
   local low = desc:lower()
-  for clause in low:gmatch("permanent%s+([^%.,;:]+)") do
+  local clauses = {}
+  for clause in low:gmatch("permanent%s+([^%.,;:]+)") do clauses[#clauses + 1] = clause end
+  for clause in low:gmatch("perpetual%a*%s+([^%.,;:]+)") do clauses[#clauses + 1] = clause end
+  for _, clause in ipairs(clauses) do
     for word in clause:gmatch("%a+") do
+      word = PERM_ADJ[word] or word
       if PERM_KNOWN[word] then
         if not seen[word] then seen[word] = true; out[#out + 1] = word end
       -- "permanent tenderskin and permanent sensitivity" (the Tenderised Flesh affix, v4.7.511):

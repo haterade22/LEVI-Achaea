@@ -843,3 +843,87 @@ after the up line if the ready line never comes.
 
 **Not covered.** The debt is not shown on the prompt. `bashStats` does not count the blow as
 damage taken. The Legend Deck's numbness opens a cycle only from its first absorbed hit.
+
+## Hidden health: the estimate while recklessness hides our health (2026-12-04)
+
+> "We are dying here because the wade ongoing effect gives reckless and we need to be more
+> conservative because we cannot see our health." -- the maintainer, 2026-12-04
+
+**The fact.** While we are reckless the prompt and GMCP `Char.Vitals` read full health, and the game
+prints no `Health lost:` line (`kb/afflictions/README.md`, "Recklessness hides our health"). The
+Mnemosyne affix Bravado keeps us reckless for the whole ripple. In ripple 45 of 2026-12-04 every
+decision row read `hp=100` for 307 s and we died three times
+(`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`).
+
+**The estimate** (`basher/018_Hidden_Health.lua`). Health is hidden when Bravado is up
+(`ataxiaBasher_bravado()`), or when recklessness is up and GMCP reads health at its maximum
+(`ataxia_healthHidden()`). An episode starts from the last reading taken while our health was
+visible, if it is at most 60 s old. Otherwise, under Bravado, it starts from our maximum. Otherwise
+it starts from an older reading, or from 50%. It never goes above the maximum or below 1.
+
+| What changes it | By how much | Source |
+|---|---|---|
+| The inferno line (trigger `mnemosyne/049`) | The largest inferno hit measured this session, else 6.5% of max | OURS |
+| A `Health lost: N` line (trigger 351) | N exactly. It replaces the inferno guess when it comes within 0.5 s | the game |
+| Each second of combat (`bashStats.lastDamageAt` in the last 10 s) | The denizen damage per combat second measured while visible (at least 20 s of it), else 4.5% of max | OURS, ripple 44 |
+| A health sip (`balances/002`) | +12% of max | OURS, INFERRED, the low end |
+| Potash (`balances/004`, the replenished line) | +7.9% of max | OURS |
+| The Hot Springs heal (`magi_offense_tracking/033`) | +25% of max | BASE, the boon's text |
+| The sip floor: sip balance up 3 s and no sip (`balances/003` stamps `ataxiaTemp.sipBalAt`), no anorexia, curing not paused (`ataxia.settings.paused`) | At least 80%, or 45% while retarded | INFERRED: SSC sips as soon as health is under the line we send (`misc_scripts/004`) |
+
+A death resets it (`ataxiaBasher_onDeath`, `genrunning/001`). The vitals handler
+(`update_stuff/004`) ticks it on every prompt. State lives on `ataxiaTemp`: `hiddenHp`, `hpTrusted`,
+`hiddenRate`, `infernoHits`, `infernoLineAt` and `sipBalAt`.
+
+**One reader.** `ataxia_effHp()` / `ataxia_effHpp()` (`basher/016`) start from the estimate. The
+numbness debt then applies as before. So every reader of `ataxiaBasher_safeHp/safeHpp` and of the
+swarm's `hpp()` reads it (see "The readers" above). These raw reads were switched to the helpers on
+2026-12-04:
+
+- `basher/001`: the wand of reflection and Maran, and the Hot Springs heal.
+- `basher/002`: the Blademaster shin phoenix, the Jester stun guard, Psion upheaval and enact wrath,
+  the Monk transmute, and the Shaman heal.
+- `basher/010`: the Legend Deck `hpp()`.
+- `mnemosyne/004`: the phial tree gate.
+- `mnemosyne/008`: the boss chase, the last-word hold, the haemophilia hold, and two echoes.
+- `mnemosyne/017`: the spawn hold.
+- `mnemosyne/009`: `hppFresh()`.
+
+Every read of `ataxia.vitals.hp/hpp` left in `basher/` and `mnemosyne/` is a fallback after a
+helper, or is inside a helper.
+
+**What it changes.**
+
+- **The escape line.** `S.escapeLine()` (`mnemosyne/009`) is at least `S.HIDDEN_ESCAPE_AT` (50%)
+  while health is hidden. The Magi kite, the last-stand critical test and the swarm read it.
+  Replayed on death 2, the estimate crosses 50% 4.1 s before the death, and 35% only 2.2 s before
+  it.
+- **The Hot Springs heal.** While hidden, the heal is due whenever we dealt damage or an inferno tick
+  hit us in the last 30 s. Its 30 s clock and cooldown still apply. Before, it waited for "health
+  100% is above 75%".
+- **One more retreat.** `S._spentExemption` returns `hidden` once per episode when the estimate is
+  critical (`ataxiaBasher_lastStandCritical`). This has the shape of the reckless reveal (v4.7.506).
+- **Shields and barriers under Bravado** were already refused before this change
+  (`ataxiaBasher_bravado()` in the last stand, the safe stand, bloodshield, Maran and the Legend
+  Deck).
+- **Recklessness counts as permanent under Bravado.** `M._permanentAffsFrom` reads "perpetual(ly)",
+  so recoveries no longer wait for it to clear, and `ataxia_prioRecklessness` does not put it first.
+- **Echoes.** "HEALTH HIDDEN (why): ... Using an estimate: hp/max (pct%; source)." prints once when
+  an episode starts. A line prints at each crossing of a 25% band, and "HEALTH VISIBLE again: real
+  (the estimate was E)" prints when the episode ends.
+- **Decision rows.** The facts carry `reckless=1`, and `hidden=<why> hpEst=<pct>` while health is
+  hidden (`misc_scripts/034`).
+
+**Not covered.**
+
+- Leaving a burning room is no help under Blazing, because every room burns.
+- Our sip lines are gagged in every log (by the user's own gag, and by `balances/002` and `003`
+  while bashing). So a replay can count no sips: it is a lower bound. Death 1 replayed without sips
+  reaches 50% 17 s after GO, in a fight we lived through for five minutes.
+- The sip floor trusts that SSC sips health whenever it can. It does not know about empty vials. It
+  knows that curing is off through `ataxia.settings.paused`, which trigger `317_Paused_Unpaused` sets
+  from the game's own lines `Curing disabled.` and `Curing activated.`.
+- No live run has used any of this yet.
+
+Tests: `test_hidden_health_2026_12_04.lua`, `test_affix_registry.lua` (perpetually reckless),
+`test_reckless_prio.lua`, `test_decision_log.lua`.
