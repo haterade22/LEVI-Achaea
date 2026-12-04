@@ -31,7 +31,9 @@ see them before it walks in.
 - "A greater earth elemental breaks a large chunk away from its rocky form and hurls it at you..."
 - "As a greater earth elemental wraps a massive hand around your torso and squeezes you tightly,
   you feel it draining away your will to live."
-- **Confidence:** CONFIRMED (live). **Source:** the full lines are in `src_new/tests/test_denizen_gags.lua`;
+- **Confidence:** PROBABLE (our trigger patterns, written from live play; only the ash cloud line of the lesser
+  fire elemental has a capture: `kb/raw/live/fire_elemental_hit_2026-12-01.txt:3`). **Source:** the full lines are
+  in `src_new/tests/test_denizen_gags.lua`;
   the gag `010_Denizen_Clean-up_2.lua` matches their opening words, which name "you". No capture of them is in
   `kb/raw/`.
 - **An attack on someone else keeps the opening and names the victim later** ("... as it lunges at you ..."

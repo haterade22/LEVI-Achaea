@@ -96,7 +96,11 @@ end
 
 describe("the scald trigger (unknown_checks/005) sends cq all + DIAGNOSE only for a scald on us", function()
   local pats = TL.patterns(SCALD)
-  local mask = CASES["010_Denizen_Clean-up_2.lua"][9]
+  local mask
+  for _, c in ipairs(CASES["010_Denizen_Clean-up_2.lua"]) do
+    if c.line:find("removes its mask", 1, true) then mask = c end
+  end
+  assert(mask and mask.other, "the mask case is missing from CASES")
 
   it("our scald fires", function()
     expect(TL.anyMatches(pats, mask.line)).toBeTrue()

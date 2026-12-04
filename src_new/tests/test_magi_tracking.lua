@@ -4,7 +4,7 @@
 -- What was wrong:
 --   * 022: the moderate-earth (paralysis) and major-water (anorexia) lines -- the "par" and "ano"
 --     of the mudslide bonk -- were anchored full lines of 148 and 128 columns with a seven-letter
---     name. This user's server wraps at 119-124, so they never matched; minor water failed for a
+--     name. This user's server wrapped at 119-124 then (before v4.7.441 sent CONFIG SCREENWIDTH 0), so they never matched; minor water failed for a
 --     long name.
 --   * 002 water emanation: its pattern was folded across two YAML lines (~180 columns), out of
 --     tools/check_wrap.py's sight (kb/CONFLICTS.md #2), so the trigger never fired; and it never

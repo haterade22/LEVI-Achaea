@@ -7,7 +7,10 @@ code says that the row is not captured and what happens when it never matches.
 1. **Run the pattern on the row,** with its type: 0 a part of the row, 1 a regex, 2 the beginning, 3 the whole row exactly. Then the other
    wordings: with and without `(indoors)`, a number, `(ECHO)`, a title, a plural, him, her and it. (v4.7.562: the game sends `burning (2)`,
    we read "burning2"; the salve triggers fitted 0 of 312 rows.)
-2. **Rows, not lines.** The game breaks a line at 119 to 124 columns. `tools/check_wrap.py` finds a pattern that can never fit; it does not
+2. **Rows, not lines.** Since v4.7.441 we send `CONFIG SCREENWIDTH 0`, so the game sends each line whole: this check is defence in
+   depth for a width other than 0. Never cut a working whole-line pattern to its first words: the game names a victim late in a
+   denizen's line, and the short phrase also matches a hit on a groupmate (v4.7.611 put 10 such patterns back). With a width other
+   than 0, the game breaks a line at 119 to 124 columns. `tools/check_wrap.py` finds a pattern that can never fit; it does not
    find a short piece that the break can cut. Where does the piece begin with the longest name? (v4.7.351: a piece that began at column 88
    never matched, and each room cast its summon twice.) `src_new/tests/test_trigger_wrap.lua` wraps known lines.
 3. **Whom does the row name?** Us, our target, a bystander, our pet, a target of somebody else. The handler checks it (`isTargeted`) before

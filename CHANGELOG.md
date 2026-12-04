@@ -103,9 +103,9 @@ Not yet seen in the live game: the first real numbers come from wades played on 
 ## 2026-12-04 - v4.7.609: the other denizen gags match their long lines
 
 **Correction (v4.7.611).** The premise below is wrong: we send `CONFIG SCREENWIDTH 0` at every login since
-v4.7.441, so the game sends each line whole, and the whole-line patterns DID match. Only the patterns with
-joined words never matched. The short phrases also matched the same attack on a groupmate, so v4.7.611 puts
-the whole line back where the phrase stops before the victim.
+v4.7.441, so the game sends each line whole, and all 24 whole-line patterns DID match (none had a joined
+word), so the hits below WERE counted before. The short phrases also matched the same attack on a groupmate,
+so v4.7.611 puts the whole line back where the phrase stops before the victim.
 
 **What was wrong.** v4.7.608 fixed the gag Denizen Clean-up 2. Three more gags in
 `denizen_attacks_misc_lines` had the same fault: 24 patterns were the exact whole line (type 3) or a regex
