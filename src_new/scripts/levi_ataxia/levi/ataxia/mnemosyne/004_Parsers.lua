@@ -1991,6 +1991,13 @@ function M._echoBoonCallouts(list)
       local given = false -- part of a chain whose reward the game GIVES, not one it only opens
       for _, reward in ipairs(feeds) do if not M.comboIsUnlock(reward) then given = true end end
       if rec.comboBoon == true or given then parts[#parts + 1] = "<pale_green>COMBO boon<reset>" end
+      -- A new season's change, from the detector (007, v4.7.599). `mnem season` has the details.
+      local season = M.season and (M.season())
+      if season and rec.newSeason == season then
+        parts[#parts + 1] = "<yellow>NEW in Season " .. season .. "<reset>"
+      elseif season and rec.changedSeason == season then
+        parts[#parts + 1] = "<yellow>CHANGED in Season " .. season .. "<reset>"
+      end
       local maxE = tonumber(rec.maxEchoes)
       local seed = M.BOON_SEED and M.BOON_SEED[name]
       if maxE and maxE > 0 then
@@ -3276,6 +3283,7 @@ function M._boonFillNext(todo, i, learned, ctx)
         comboBoon = info.comboBoon, -- v4.7.322: a boolean, so `false` is passed too
         conflictsWith = info.conflictsWith,
         echoFloor = info.echoFloor, -- v4.7.326: the 1 is "can echo", not "echoes once"
+        whole = true, -- v4.7.599: the game's whole record, so no conflicts line means none
       }
       local text = (info.description and info.description ~= "") and info.description or nil
       -- The game rewrites boons (user, v4.7.324), so a whole contemplate's text replaces ours --

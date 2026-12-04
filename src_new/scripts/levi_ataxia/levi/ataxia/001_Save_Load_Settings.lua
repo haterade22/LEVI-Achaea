@@ -306,7 +306,12 @@ function ataxia_loadSettings()
 		else
 			mergeLoad(ataxia_file, ataxia)
 			-- The next save of this file drops that copy, so the history file gets it now.
-			if historyAdopted then ataxia.mnemosyne._historySave() end
+			-- Then its closed climbs go to the archive (mnemosyne/007, v4.7.599), which needs the file.
+			if historyAdopted then
+				local M = ataxia.mnemosyne
+				M._historySave()
+				if M._historyTidy then M._historyTidy() end
+			end
 		end
 	end)
 	if not ok_main then

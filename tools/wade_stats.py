@@ -415,12 +415,37 @@ def speed(data):
             for c, a in acc.items() if c}
 
 
+MIN_SEASON_WADES = 20  # closed wades of the current season that a boon statistic needs
+
+
+def season_of(w):
+    return w.get("season") or 2
+
+
+def season_data(data, season):
+    """The same data with only the wades of one season (and their rows). A boon changes between seasons, so its numbers must not mix them."""
+    ids = {w["id"] for w in data["wades"] if season_of(w) == season}
+    out = dict(data)
+    for t, rows in data.items():
+        if rows and "wade" in rows[0]:
+            out[t] = [r for r in rows if r["wade"] in ids]
+    out["wades"] = [w for w in data["wades"] if w["id"] in ids]
+    return out
+
+
 def analyse(path):
     data = load(path)
     classes, fit = class_table(data["wades"])
     risk = risk_by_ripple(data["wades"])
     dmg, kinds = damage(data)
-    rows, cells = faced_rows(data), boon_cells(data)
+    season = max([season_of(w) for w in data["wades"]] or [0])
+    sd = season_data(data, season)
+    n = sum(closed(w) for w in sd["wades"])
+    enough = n >= MIN_SEASON_WADES
+    # Boon statistics cover the current season only. With too few wades there is no statistic: no fallback to an older season.
+    rows, cells = (faced_rows(sd), boon_cells(sd)) if enough else ([], {})
     return {"data": data, "classes": classes, "fit": fit, "economy": economy(data["visits"]), "risk": risk,
-            "spikes": spikes(risk), "boons": boon_table(data, rows, cells), "boon_kinds": kind_table(data, rows, cells), "parries": parries(data), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
+            "season": {"current": season, "wades": n, "enough": enough, "min": MIN_SEASON_WADES},
+            "spikes": spikes(risk), "boons": boon_table(sd, rows, cells) if enough else [],
+            "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "speed": speed(data)}

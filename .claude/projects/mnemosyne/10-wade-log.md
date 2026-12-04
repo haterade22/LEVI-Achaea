@@ -12,7 +12,7 @@ Four parts. Nothing has to be started by hand, except the release of a fix.
 | Part | Where | What it does |
 |---|---|---|
 | The recorder | `mnemosyne/020_Wade_Log.lua` (global `ataxiaWades`), in the package | Writes facts, one JSON row per event, to `<profile>/wades/<start>.jsonl`. Concludes nothing |
-| The database | `tools/wade_db.py` | Joins the rows into wades, adds the older history, writes `<repo>/../.wades/wades.db` (SQLite, beside the worktrees, outside git). Always rebuilt from its sources |
+| The database | `tools/wade_db.py` | Joins the rows into wades, adds the older history (`mnemosyne_history.lua` and the season archives `mnemosyne_archive_s<N>.jsonl`), writes `<repo>/../.wades/wades.db` (SQLite, beside the worktrees, outside git). Always rebuilt from its sources |
 | The analysis | `tools/wade_stats.py`, `tools/wade_report.py` | The numbers, the advice, `report.html` and `insights.json` in `<profile>/wades/`, and a review by Claude |
 | The deaths | `tools/wade_death.py` | For each death: its log, the cause against our code, and, when our code can be better, a tested fix on a local branch |
 
@@ -153,8 +153,14 @@ The list of rows and fields is in the header of `020`. The points that are not v
 
 ## The old wades (before 2026-12-03)
 
-`mnemosyne_history.lua` (007) has each boon offered and claimed since July 2026. `wade_db.history_wades` makes wades of it, and
-the two sources do not overlap (`cut`). What the old data cannot say: **why a wade ended, what killed us, times and stats.**
+The run history has each boon offered and claimed since July 2026. It is in two kinds of file.
+`mnemosyne_history.lua` (007) holds the runs that are not archived yet, normally the current run.
+`mnemosyne_archive_s<N>.jsonl` holds the closed runs of season N, one block for each run, and it only grows.
+`wade_db.read_archive` and `combine_history` join them: a run with a complete archive block comes from the archive only.
+`wade_db.history_wades` makes wades of the result, and the two sources do not overlap (`cut`).
+Each wade has a season: the season of its run, or 2 when the run has no season. It is `wades.season`.
+The boon statistics of the report cover the current season only, from 20 finished wades of it on (`wade_stats.analyse`, `season`; `MIN_SEASON_WADES`). The parries use the current season without that minimum.
+`tools/boon_facts.py` lists where the code names a boon. What the old data cannot say: **why a wade ended, what killed us, times and stats.**
 
 - **Class and race are inferred** from boons that only one class or race gets. The tracker's public list
   (`/boons/export`, read once, then kept in `.wades/boons_export.json`) says which classes each boon was offered to.

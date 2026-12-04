@@ -1,7 +1,9 @@
---- test_history_file.lua -- the run history is in its own file only, and that file has a backup (v4.7.596).
+--- test_history_file.lua -- the run history is in its own file only (v4.7.596), that file has a backup,
+--- and it holds only the open climb: the closed ones go to an archive for each season (v4.7.599).
 ---
 --- The user, 2026-12-03: "aconfig artefact scan froze mudlet". The list reader saved the profile once for
 --- each row, and each save wrote the whole run history (6.5 MB) a second time, into the `ataxia` file.
+--- After that the history file itself was still 7.1 MB, written whole at each boon screen (0.42 s).
 ---
 --- The real settings save and loader (001) and the real history module (007) run here, on real files in a
 --- temporary folder. `table.save` and `table.load` do what Mudlet's do: the whole text is made first, the
@@ -18,7 +20,8 @@ end
 local realSave, realLoad, realExists = table.save, table.load, io.exists
 
 local HOME = os.tmpname():gsub("\\", "/"):gsub("%.+$", "") .. "_levi_hist"
-local FILES = { "ataxia", "ataxia.bak", "mnemosyne_history.lua", "mnemosyne_history.lua.bak", "mnemosyne_boons.lua" }
+local FILES = { "ataxia", "ataxia.bak", "mnemosyne_history.lua", "mnemosyne_history.lua.bak", "mnemosyne_boons.lua",
+  "mnemosyne_archive_s2.jsonl", "mnemosyne_archive_s3.jsonl" }
 local function path(name) return HOME .. name end -- a prefix, not a folder: Lua cannot make one
 
 local function text(v)
@@ -49,7 +52,13 @@ io.exists = function(p)
   return f ~= nil
 end
 local realOpen = io.open
-io.open = function(p, mode) return realOpen(type(p) == "string" and flat(p) or p, mode) end
+local failOpen -- a part of a path that cannot be opened for appending
+io.open = function(p, mode)
+  if failOpen and type(p) == "string" and p:find(failOpen, 1, true) and tostring(mode):sub(1, 1) == "a" then
+    return nil, p .. ": Permission denied"
+  end
+  return realOpen(type(p) == "string" and flat(p) or p, mode)
+end
 
 local function size(name)
   local f = io.open(path(name), "rb")
@@ -104,6 +113,29 @@ end
 
 local function heard(s) return table.concat(said, "\n"):find(s, 1, true) ~= nil end
 
+-- The blocks of an archive file: { run, season, rows, lines }.
+local function blocks(season)
+  local out, cur = {}, nil
+  local f = io.open(path("mnemosyne_archive_s" .. season .. ".jsonl"), "rb")
+  if not f then return out end
+  for line in f:lines() do
+    local rows, run, s = line:match('^{"at":%d+,"block":"run","rows":(%d+),"run":(%d+),"season":(%d+)}$')
+    if rows then
+      cur = { rows = tonumber(rows), run = tonumber(run), season = tonumber(s), lines = {} }
+      out[#out + 1] = cur
+    elseif cur then
+      cur.lines[#cur.lines + 1] = line
+    end
+  end
+  f:close()
+  return out
+end
+
+local function disk() return dofile(path("mnemosyne_history.lua")) end
+
+-- One row in the open climb, as the parsers record it.
+local function offer(name) M.history.offers[#M.history.offers + 1] = { run = M.history.run, ripple = 1, name = name } end
+
 local ok, err = pcall(function()
 describe("the settings save leaves the run history to its own file", function()
   it("the settings file has the other tower settings, and no history", function()
@@ -112,19 +144,104 @@ describe("the settings save leaves the run history to its own file", function()
     M._historySave()
     M.marker = "kept"
     ataxia_saveSettings(false)
-    local disk = dofile(path("ataxia"))
-    expect(disk.mnemosyne.marker).toBe("kept")
-    expect(disk.settings.class).toBe("Magi")
-    expect(disk.mnemosyne.history).toBeNil()
+    local d = dofile(path("ataxia"))
+    expect(d.mnemosyne.marker).toBe("kept")
+    expect(d.settings.class).toBe("Magi")
+    expect(d.mnemosyne.history).toBeNil()
     expect(size("ataxia") < size("mnemosyne_history.lua") / 5).toBeTrue()
     expect(#M.history.offers).toBe(50)          -- the live table is untouched
   end)
+end)
 
-  it("the history comes back at the next start", function()
+describe("the history file holds the open climb; the closed ones go to the archive", function()
+  it("the first start moves every closed climb, once, and says so", function()
+    clean(); start()
+    climbs(50)
+    M._historySave()
     start()
     expect(M.history.run).toBe(50)
-    expect(#M.history.claims).toBe(50)
-    expect(M.marker).toBe("kept")
+    expect(#M.history.offers).toBe(1)
+    expect(#M.history.claims).toBe(1)
+    expect(#disk().offers).toBe(1)
+    local b = blocks(2)
+    expect(#b).toBe(49)
+    expect(b[1].run).toBe(1)
+    expect(b[1].rows).toBe(2)
+    expect(#b[1].lines).toBe(2)
+    expect(b[1].lines[1]).toContain('"kind":"offer"')
+    expect(b[1].lines[2]).toContain('"kind":"claim"')
+    expect(heard("49")).toBeTrue()
+    start()                                     -- nothing more to move
+    expect(#blocks(2)).toBe(49)
+    expect(#said).toBe(0)
+  end)
+
+  it("a new climb moves the one before it, into the file of its season", function()
+    clean(); start()
+    M.SEASON_STARTS = { { season = 3, year = 2099, month = 1, day = 1 } }
+    M._historySave()
+    M._historyNewRun(); offer("A")              -- run 1, season 2 by the date
+    M._historyNewRun(); offer("B")              -- run 2: run 1 goes to s2
+    expect(#blocks(2)).toBe(1)
+    expect(#M.history.offers).toBe(1)
+    M.history.seasonSet = 3
+    M._historyNewRun(); offer("C")              -- run 3, season 3: run 2 (season 2) goes to s2
+    M._historyNewRun()                          -- run 4: run 3 goes to s3
+    expect(#blocks(2)).toBe(2)
+    local s3 = blocks(3)
+    expect(#s3).toBe(1)
+    expect(s3[1].run).toBe(3)
+    expect(s3[1].season).toBe(3)
+    expect(s3[1].lines[1]).toContain('"name":"C"')
+    expect(M.history.runSeasons[4]).toBe(3)
+    expect(M.history.runSeasons[3]).toBeNil()   -- archived: its season is in the block
+    expect(#M.history.offers).toBe(0)
+  end)
+
+  it("an archive that cannot be written keeps the rows here, and says so", function()
+    clean(); start()
+    M.SEASON_STARTS = { { season = 3, year = 2099, month = 1, day = 1 } }
+    M._historySave()
+    M._historyNewRun(); offer("A")
+    failOpen = "mnemosyne_archive"
+    M._historyNewRun(); offer("B")
+    failOpen = nil
+    expect(heard("were not archived")).toBeTrue()
+    expect(#M.history.offers).toBe(2)
+    expect(disk().run).toBe(2)                  -- the new run number is saved all the same
+    M._historyNewRun()
+    expect(#blocks(2)).toBe(2)
+    expect(#M.history.offers).toBe(0)
+  end)
+
+  it("a client that dies between the two writes appends the block again: a reader keeps the last", function()
+    clean(); start()
+    climbs(3)
+    M._historySave()
+    failSave = "mnemosyne_history.lua"          -- the archive is written, this file is not
+    M._historyTidy(true)
+    failSave = nil
+    expect(#blocks(2)).toBe(2)
+    start()
+    local b = blocks(2)
+    expect(#b).toBe(4)
+    expect(b[3].run).toBe(1)
+    expect(#b[3].lines).toBe(b[3].rows)
+    expect(#M.history.offers).toBe(1)
+  end)
+
+  it("a row is plain JSON with sorted keys", function()
+    start()
+    expect(M._json({ run = 7, name = 'Say "hi"\n\\ \1', echoes = 2, fromList = true, ripple = 1.5 }))
+      .toBe('{"echoes":2,"fromList":true,"name":"Say \\"hi\\"\\n\\\\ \\u0001","ripple":1.5,"run":7}')
+  end)
+
+  it("a boon offered in a closed climb still has its text, from the catalogue", function()
+    clean(); start()
+    M.history.boonLibrary["Hawk Eyes"] = { description = "See far.", rarity = "rare" }
+    local r, d = M._histBoonInfo("Hawk Eyes")
+    expect(r).toBe("rare")
+    expect(d).toBe("See far.")
   end)
 end)
 
@@ -144,14 +261,19 @@ describe("a settings file from before v4.7.596 holds an old copy of the history"
     expect(M.history.claims[1].name).toBe("Hawk Eyes")
   end)
 
-  it("with no history file the copy is taken, and written to the history file at once", function()
+  it("with no history file the copy is taken: its closed climbs to the archive, the rest to the file", function()
     clean()
     write("ataxia", "return " .. text({ settings = {}, mnemosyne = { history =
-      { run = 2, claims = { { run = 2, name = "Old" } }, offers = {}, affixes = {}, library = {}, boonLibrary = {} } } }))
+      { run = 2, claims = { { run = 1, name = "Older" }, { run = 2, name = "Old" } }, offers = {}, affixes = {},
+        library = {}, boonLibrary = {} } } }))
     start()
     expect(M.history.run).toBe(2)
+    expect(#M.history.claims).toBe(1)
     expect(M.history.claims[1].name).toBe("Old")
-    expect(dofile(path("mnemosyne_history.lua")).run).toBe(2)
+    expect(disk().run).toBe(2)
+    local b = blocks(2)
+    expect(#b).toBe(1)
+    expect(b[1].lines[1]).toContain('"name":"Older"')
   end)
 end)
 
@@ -160,12 +282,13 @@ describe("the history file has a backup", function()
     clean(); start()
     climbs(4)
     M._historySave()
+    start()                                     -- the closed climbs go; the backup is the small file
     expect(size("mnemosyne_history.lua.bak")).toBe(size("mnemosyne_history.lua"))
     for _, broken in ipairs({ "return {[\"run\"]=4,[\"offers\"]={[1]=", "", string.rep("\0", 400) }) do
       write("mnemosyne_history.lua", broken)
       start()
       expect(M.history.run).toBe(4)
-      expect(#M.history.offers).toBe(4)
+      expect(#M.history.offers).toBe(1)
       expect(heard("Its backup is in use")).toBeTrue()
     end
   end)
@@ -175,7 +298,7 @@ describe("the history file has a backup", function()
     climbs(4); M._historySave()
     start()
     expect(M.history.run).toBe(4)
-    expect(#said).toBe(0)
+    expect(heard("backup")).toBeFalse()
   end)
 
   it("the backup is at most one copy in five minutes", function()
@@ -188,15 +311,23 @@ describe("the history file has a backup", function()
     expect(size("mnemosyne_history.lua.bak")).toBe(size("mnemosyne_history.lua"))
   end)
 
-  it("a file that lost most of its runs does not replace the backup", function()
+  it("a history with no climb does not replace the backup", function()
     clean(); start()
-    climbs(40); M._historySave()
+    climbs(3); M._historySave()
     local full = size("mnemosyne_history.lua.bak")
-    M.history.offers, M.history.claims = {}, {}
+    M.history = { run = 0, offers = {}, claims = {}, affixes = {}, library = {}, boonLibrary = {}, runSeasons = {} }
     clock = clock + 400; M._historySave()
-    expect(size("mnemosyne_history.lua") < full / 2).toBeTrue()
     expect(size("mnemosyne_history.lua.bak")).toBe(full)
-    expect(heard("The backup stays")).toBeTrue()
+  end)
+
+  it("an older run number than the last backup does not replace it, and is said", function()
+    clean(); start()
+    climbs(5); M._historySave()
+    local full = size("mnemosyne_history.lua.bak")
+    M.history.run = 3
+    clock = clock + 400; M._historySave()
+    expect(size("mnemosyne_history.lua.bak")).toBe(full)
+    expect(heard("older run number")).toBeTrue()
   end)
 
   it("a save that failed is said, and the backup is not touched", function()
@@ -223,7 +354,7 @@ describe("the history file has a backup", function()
 end)
 end)
 
-failSave = nil
+failSave, failOpen = nil, nil
 clean()
 os.remove((HOME:gsub("_levi_hist$", "")))
 io.open, io.exists, table.save, table.load = realOpen, realExists, realSave, realLoad

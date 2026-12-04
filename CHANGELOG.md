@@ -2,6 +2,46 @@
 
 ---
 
+## 2026-12-03 - v4.7.599: the run history keeps only the open climb; Mnemosyne seasons and a boon change detector
+
+**Why.** Two reasons. First, the pause that stayed after v4.7.596: every boon screen, claim and affix block wrote the whole
+`mnemosyne_history.lua`, 7.1 MB after 266 climbs, 0.42 s each time (outside the game), and it grew with every climb. Second, the maintainer,
+2026-12-03: "on the 18th of December Season 3 of the Mnem is coming out so there will be new boons and boons that change". The catalogue
+followed a changed boon without a word, and the code with a Season 2 fact about it (the seed, the combo recipes, the advisor, the immunities)
+would go on as before. The wade report would also have scored a changed boon with its Season 2 numbers.
+
+**What changes in play:**
+
+- **The history file holds only the open climb.** At the start of each climb, and at load, the closed climbs move to
+  `<profile>/mnemosyne_archive_s<season>.jsonl` (one JSON object per line, appended once, never rewritten). The rows leave the history file
+  only after the append went through. The first start after this update moves all the old climbs at once: on a copy of the maintainer's
+  profile, 245 climbs in 0.79 s, with one line that says so. Then the file is 186 KB, and a save takes 0.010 s. Nothing in the client read the
+  closed climbs: each reader filters to the current run. A claim's text and rarity now fall back to the boon catalogue.
+- **Each climb records its season.** The season comes from the date (Season 3 from 2026-12-18, midnight local time), or from
+  `mnem season <n>`; `mnem season auto` goes back to the date. Every older climb is Season 2.
+- **The change detector.** In a new season, the first time we see a known boon its old text, rarity, maximum echoes, recipe and conflicts are
+  kept. A later value that differs says one line ("Season 3: X has CHANGED -- its text", with the old and the new text), once. A boon we never
+  knew says "is a NEW boon". The offer screen marks such a boon `NEW in Season 3` or `CHANGED in Season 3`. A whole CONTEMPLATE with no
+  conflicts now removes a conflict that the game removed (before, a removed conflict stayed for good); only in a new season, and never from
+  the offer screen.
+- **`mnem season [<n>|auto|unseen]`** shows the season and how it is known, each changed boon with both texts, the new ones, and how many
+  known boons are not seen yet in the season. The wade tutorial's boon lesson names it.
+
+**Tools.** `tools/wade_db.py` reads the archives with the history file (the last whole block of a run wins) and adds a `season` column; the
+database from the archive and the live file gave the same 27,632 offers, 6,543 claims, 4,755 affixes and 195 wades as the old file.
+`tools/wade_stats.py` scores boons with the current season's wades only, from 20 wades on, and the report says so. New:
+`tools/boon_facts.py` lists every code line that names a boon; `--changed --profile <profile>` lists only the boons that the detector marked,
+with what changed and their seed line (CI step `boonfacts-test`).
+
+**How.** `mnemosyne/007_History.lua`: the season block (`M.SEASON_STARTS`, `M.season`, `M.runSeason`), `_historyArchive` and `_historyTidy`,
+`_seasonCheck`, `seasonCommand` and `reportSeason`. The backup guard is now the run number (a history with a lower run number than this
+session's last backup does not replace it), because the file shrinks. `001_Save_Load_Settings.lua`: an adopted old copy is saved, then
+tidied. Tests: `test_history_file.lua` (16), the new `test_boon_season.lua` (19), two in `test_combo_progress.lua`, and
+`tools/test_boon_facts.py`.
+
+**Open, for the day:** `docs/plans/mnemosyne-season-3.md`, step 4: ask the game for the season's text, `mnem boonfill all`, then
+`tools/boon_facts.py --changed` and each hard-coded fact of a changed boon. It needs the live game on or after 2026-12-18.
+
 ## 2026-12-03 - v4.7.598: a panic tumble goes back to the cleared room
 
 **Why.** The death of 2026-12-03 19:41 (ripple 43, dream horrors). We were webbed among two horrors at 50%, and DYING FAST sent a Roll Hide

@@ -3,13 +3,22 @@
 Sources, all in the Mudlet profile (read, copied to the data folder, never changed):
 
     wades/*.jsonl            the wade log (mnemosyne/020_Wade_Log.lua), one file per client session
-    mnemosyne_history.lua    the older run history (mnemosyne/007_History.lua): boons offered and
-                             claimed per ripple. No class, no death, no time
+    mnemosyne_history.lua    the run history (mnemosyne/007_History.lua): boons offered and claimed per
+                             ripple. No class, no death, no time. Since Season 3 it holds only the runs that
+                             are not archived yet (normally the current run), plus `runSeasons` {run = season}
+    mnemosyne_archive_s<N>.jsonl  the closed runs of season N, append-only: a header line
+                             {"block":"run","rows":K,"run":R,"season":N,"at":T} and K row lines
+                             {"kind":"offer"|"claim"|"affix", ...}. A block counts only when all K rows follow it;
+                             a line that is not JSON is skipped and its block is then incomplete; of several
+                             complete blocks of one run, the last wins
     Database_expdb.db        area visits with class, stats, kills, gold and time. The tower has no area name
 
 Result: <repo>/../.wades/wades.db (beside the worktrees and outside git, like .classleads). It is
 REBUILT from the sources on every run, so a better rule here corrects old wades too. The sources are
 copied to .wades/ first: a copy there is replaced only by a source that holds at least as much.
+The one exception is mnemosyne_history.lua: it SHRINKS when the client archives, so it is copied whenever
+the source is newer. The rows of a run that has a complete archive block come from the archive only.
+THE SEASON of a wade is the season of its run (archive block, else runSeasons, else 2). `wades.season`.
 
     python tools/wade_db.py                    # copy the sources, rebuild, print the counts
     python tools/wade_db.py sql "select ..."   # ask the database
@@ -48,7 +57,7 @@ SCHEMA = """
 create table wades(id integer primary key, source text, class text, class_src text, race text, started real,
   ended real, first_ripple int, last_ripple int, end_reason text, threads int, deaths int, pieces int,
   level real, maxhp int, str int, dex int, con int, int_ int, gold int, xp real, coin text, version text, runs text,
-  last_end text);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
+  last_end text, season int);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
 create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
   boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
   auto int, hidden int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
@@ -66,7 +75,7 @@ create table deaths(wade int, ripple int, t real, killer text, boss text, lives 
 create table limbs(wade int, ripple int, what text, limb text, n int);
 -- landed: we got it (sec: how long we had it). stopped: an immunity stopped it.
 create table affs(wade int, ripple int, aff text, landed int, stopped int, sec real);
-create table library(boon text primary key, rarity text, category text, description text);
+create table library(boon text primary key, rarity text, category text, description text, changed_season int, new_season int);
 create table visits(t real, class text, str int, dex int, con int, int_ int, kills int, sec real, xp real, gold int);
 create table meta(key text primary key, value text);
 """
@@ -135,8 +144,14 @@ def copy_sources(profile, out):
     pairs = [(p, os.path.join(out, "journal", os.path.basename(p)))
              for p in glob.glob(os.path.join(profile, "wades", "*.jsonl"))]
     pairs += [(os.path.join(profile, n), os.path.join(out, n)) for n in ("mnemosyne_history.lua", "Database_expdb.db")]
+    pairs += [(p, os.path.join(out, os.path.basename(p))) for p in glob.glob(os.path.join(profile, "mnemosyne_archive_s*.jsonl"))]
     for src, dst in pairs:
         if not os.path.exists(src):
+            continue
+        if os.path.basename(src) == "mnemosyne_history.lua":
+            # it shrinks when the client archives, so the size guard would keep a stale big copy
+            if not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst):
+                shutil.copy2(src, dst)
             continue
         old, new = (os.path.getsize(dst) if os.path.exists(dst) else 0), os.path.getsize(src)
         if new >= old * 0.9 and (new != old or os.path.getmtime(src) > os.path.getmtime(dst)):
@@ -160,6 +175,78 @@ def boon_export(out, offline):
         return {b["name"].lower(): b for b in json.load(f)}
 
 
+# --------------------------------------------------------------------------- the archive and the seasons
+DEFAULT_SEASON = 2          # runs from before Season 3 carry no season
+
+
+def read_archive(paths):
+    """The closed runs in the archive files: {run: {"season", "at", "rows": [row dicts, "kind" kept]}}.
+    A block counts when all its K rows follow its header. A line that is not JSON is skipped and its block is incomplete.
+    Of several complete blocks of one run, the last (in file order, files in name order) wins."""
+    out = {}
+
+    def close(b):
+        if b and not b["bad"] and len(b["rows"]) == b["k"]:
+            out[b["run"]] = {"season": b["season"], "at": b["at"], "rows": b["rows"]}
+    for path in sorted(paths):
+        cur = None
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    r = None
+                if isinstance(r, dict) and r.get("block") == "run" and isinstance(r.get("rows"), int) and isinstance(r.get("run"), (int, float)):
+                    close(cur)
+                    cur = {"run": int(r["run"]), "season": r.get("season") or DEFAULT_SEASON, "at": r.get("at"), "k": r["rows"], "rows": [], "bad": False}
+                elif cur is None:
+                    continue                    # a row of no block
+                elif not isinstance(r, dict) or len(cur["rows"]) >= cur["k"]:
+                    cur["bad"] = True           # a line we cannot read, or more rows than the header says
+                else:
+                    cur["rows"].append(r)
+        close(cur)
+    return out
+
+
+def combine_history(live, archive):
+    """One `hist` (the shape history_wades takes) from the live file and the archive. A run with a complete archive block comes
+    from the archive only; the live rows are used for the runs that are not archived. Adds `runSeasons`."""
+    live = live or {}
+    hist = {k: v for k, v in live.items() if k not in ("claims", "offers", "affixes")}
+    seasons = {}
+    for k, v in (live.get("runSeasons") or {}).items():
+        try:
+            seasons[int(k)] = int(v)
+        except (TypeError, ValueError):
+            pass
+    lists = {"claims": [], "offers": [], "affixes": []}
+    names = {"claim": "claims", "offer": "offers", "affix": "affixes"}
+    for run in sorted(archive):
+        seasons[run] = archive[run]["season"]
+        for r in archive[run]["rows"]:
+            if r.get("kind") in names:
+                lists[names[r["kind"]]].append({k: v for k, v in r.items() if k != "kind"})
+    for key in lists:
+        for r in as_list(live.get(key)):
+            run = r.get("run") or 0
+            if int(run) not in archive:
+                lists[key].append(r)
+                seasons.setdefault(int(run), DEFAULT_SEASON)
+    for key, rows in lists.items():
+        hist[key] = {i: r for i, r in enumerate(rows, 1)}
+    hist["runSeasons"] = seasons
+    return hist
+
+
+def set_seasons(wades, seasons):
+    """The season of a wade: that of its first run with a known season, else 2."""
+    for w in wades:
+        w["season"] = next((seasons[int(r)] for r in w["runs"] if int(r) in seasons), DEFAULT_SEASON)
+
+
 # --------------------------------------------------------------------------- pieces -> climbs
 def continues(last, first, paused=False):
     """Does a piece that starts at ripple `first` continue the open climb, which reached `last`?"""
@@ -174,7 +261,7 @@ def new_wade(source):
             "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
             "affs": {},
-            "deaths": [], "held": None, "screen": 0, "closed": False}
+            "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON}
 
 
 def touch(w, n):
@@ -462,11 +549,11 @@ def write_db(path, wades, library, visit_rows, meta):
         a, b, s = w["who0"], w["who"], w["stat"]
         xp = b["lvl"] - a["lvl"] if a.get("lvl") and b.get("lvl") else None
         gold = b["gold"] - a["gold"] if a.get("gold") is not None and b.get("gold") is not None else None
-        db.execute("insert into wades values(%s)" % ",".join("?" * 25), (
+        db.execute("insert into wades values(%s)" % ",".join("?" * 26), (
             i, w["source"], w["class"], w["class_src"], w["race"], w["started"], w["ended"], w["first"], w["last"],
             w["reason"], w["threads"], len(w["deaths"]) if w["source"] == "log" else None, w["pieces"], b.get("lvl"),
             b.get("mhp"), s.get("str"), s.get("dex"), s.get("con"), s.get("int"), gold, xp, w["coin"], w["version"],
-            ",".join(str(int(x)) for x in w["runs"]), last_end(w)))
+            ",".join(str(int(x)) for x in w["runs"]), last_end(w), w.get("season", DEFAULT_SEASON)))
         for n, r in sorted(w["ripples"].items()):
             db.execute("insert into ripples values(%s)" % ",".join("?" * 20), (
                 i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),
@@ -485,8 +572,9 @@ def write_db(path, wades, library, visit_rows, meta):
                 json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log")})))
         db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
         db.executemany("insert into affs values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["affs"].items())])
-    db.executemany("insert into library values(?,?,?,?)", [
-        (n, r.get("rarity"), r.get("category"), r.get("description")) for n, r in sorted(library.items()) if isinstance(r, dict)])
+    db.executemany("insert into library values(?,?,?,?,?,?)", [
+        (n, r.get("rarity"), r.get("category"), r.get("description"), r.get("changedSeason"), r.get("newSeason"))
+        for n, r in sorted(library.items()) if isinstance(r, dict)])
     db.executemany("insert into visits values(?,?,?,?,?,?,?,?,?,?)", visit_rows)
     db.executemany("insert into meta values(?,?)", [(k, str(v)) for k, v in sorted(meta.items())])
     db.commit()
@@ -506,12 +594,14 @@ def build(profile, out=OUT, offline=False):
         copy_sources(profile, out)
     rows, bad = read_journal(os.path.join(out, "journal"))
     hist_path = os.path.join(out, "mnemosyne_history.lua")
-    hist = load_table(hist_path) if os.path.exists(hist_path) else {}
+    live = load_table(hist_path) if os.path.exists(hist_path) else {}
+    hist = combine_history(live, read_archive(glob.glob(os.path.join(out, "mnemosyne_archive_s*.jsonl"))))
     first = next((r for r in rows if r["e"] == "status" and r.get("n") and r.get("run")), None)
     old = history_wades(hist, boon_export(out, offline), (first["run"], first["n"]) if first else None)
     if old and not rows:
         old[-1]["reason"] = "open"           # the log has not started yet: nothing says that this one is over
     wades = join_history(old, journal_wades(rows))
+    set_seasons(wades, hist["runSeasons"])
     path = os.path.join(out, "wades.db")
     meta = {"rows": len(rows), "bad_rows": bad, "profile": profile or ""}
     write_db(path, wades, hist.get("boonLibrary") or {}, visits(os.path.join(out, "Database_expdb.db")), meta)

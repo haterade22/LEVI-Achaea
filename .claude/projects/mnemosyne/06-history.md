@@ -7,16 +7,19 @@ A local, persisted mirror of what each run parses — boons offered, boons claim
 Everything hangs off a single table, `M.history`, seeded on load:
 
 ```lua
-M.history = { run = 0, claims = {}, offers = {}, affixes = {}, library = {} }
+M.history = { run = 0, claims = {}, offers = {}, affixes = {}, library = {}, boonLibrary = {}, runSeasons = {} }
 ```
 
 | Key | Type | Meaning |
 |-----|------|---------|
 | `run` | number | Local run counter; bumped once per run (see below). Tags every record so reports can filter to "this run" |
-| `offers` | array | Every boon seen offered, one record per boon per offer |
-| `claims` | array | Every boon the player claimed, one record per claim |
-| `affixes` | array | Ongoing effects seen active, de-duped per run |
+| `offers` | array | Every boon seen offered, one record per boon per offer. **Only the open climb since v4.7.599**: the closed ones are in the archive (see "Persistence") |
+| `claims` | array | Every boon the player claimed, one record per claim (the open climb only) |
+| `affixes` | array | Ongoing effects seen active, de-duped per run (the open climb only) |
 | `library` | map | All-time affix catalogue: `[affixName] = description` |
+| `boonLibrary` | map | The boon catalogue: `[boonName] = record` (see "The catalogue record", below). Also written to its own file |
+| `runSeasons` | map | `[run] = season` for the runs still in this file (v4.7.599). A run without an entry is `M.SEASON_BEFORE` |
+| `seasonSet` | number or nil | The season set by `mnem season <n>`; nil = from the date (v4.7.599) |
 
 `claims`, `offers`, and `affixes` are **flat per-record lists** — not nested per run — so each record carries its own `run` field and reports scan-and-filter. The record shapes differ:
 
@@ -50,11 +53,29 @@ _historySave():                                          -- called after every m
   fn = histFile(); if not fn or table.save absent: return
   pcall(table.save, fn, M.history)                       -- a failure is said (v4.7.596)
   copy the file to fn .. ".bak"                          -- after a good save, at most once in 5 minutes
+
+_historyTidy(force, say):                                -- at load (end of the file) and in _historyNewRun
+  _historyArchive(): rows of each run below history.run -> mnemosyne_archive_s<season>.jsonl
+  a failed append is said; the rows then stay here
+  save when rows moved (or when `force`)
 ```
 
-**This file is the only copy (v4.7.596).** Until then `ataxia_saveSettings` wrote the whole history into the `ataxia` file too, because everything under `ataxia` is saved: 6.5 of its 7.4 MB after 266 climbs, with each settings change, and merged over this file at each start. `sanitizeForSave` (001) now leaves `M.history` out. `mergeLoad` drops the copy of an older settings file, unless this file and its backup gave nothing; then the copy is taken and written here at once. The `.bak` replaces what that copy did by accident. It is written after the good save, so a client that dies in the middle leaves one of the two whole, and a file of less than half its size does not replace it.
+**This file is the only copy (v4.7.596).** Until then `ataxia_saveSettings` wrote the whole history into the `ataxia` file too, because everything under `ataxia` is saved: 6.5 of its 7.4 MB after 266 climbs, with each settings change, and merged over this file at each start. `sanitizeForSave` (001) now leaves `M.history` out. `mergeLoad` drops the copy of an older settings file, unless this file and its backup gave nothing; then the copy is taken, written here at once and tidied (`ataxia_loadSettings`, 001). The `.bak` replaces what that copy did by accident. It is written after the good save, so a client that dies in the middle leaves one of the two whole.
 
-**One history save is still the whole file:** 0.42 s for 7.1 MB (outside the game, 2026-12-03), with each offer screen, claim and affix block. It grows with every climb.
+**The backup guard (v4.7.599).** The file now shrinks each time climbs go to the archive, so the old guard ("a file of less than half the size does not replace the backup") would have kept a stale backup for good. Now a history with no run (`_historyEmpty`) never replaces the backup. A history with a LOWER run number than the last backup of this session does not replace it either, and that is said. `bakAt` and `bakRun` are locals, because everything on `M` is saved.
+
+### The archive (v4.7.599)
+
+Until v4.7.599 one history save was the whole file: 0.42 s for 7.1 MB after 266 climbs (outside the game, 2026-12-03), with each offer screen, claim and affix block. Every reader in the client wants only the open climb (`c.run == h.run`: `_heldBoons`, `runImmunities` and `runPermanentAffs` in 004, `_claimedBoons` in 011), so the closed climbs left the file:
+
+- **When.** `_historyTidy` runs at load (after the catalogue merge, under `pcall`) and in `_historyNewRun`. Every run below `history.run` moves. The open climb, paused or not, is always `history.run` (`_climbOpen`).
+- **Where.** `<profile>/mnemosyne_archive_s<season>.jsonl`, one file for each season (`M.runSeason(run)`). Only when `mnemosyne_history.lua` exists: a new install and the tests have nothing to move.
+- **Format.** One JSON object per line, with sorted keys (`M._json`). A block is a header `{"at":..,"block":"run","rows":K,"run":N,"season":S}` and then its K rows, each with `kind` = `offer`, `claim` or `affix`. A block is appended (`"ab"`), never changed.
+- **Order of the writes.** The rows leave this file only AFTER the append went through. A client that dies between the two writes appends the same block again at the next start, so a reader keeps the LAST whole block of a run (`tools/wade_db.py`, `read_archive`).
+- **Who reads it.** Nothing in the client. `tools/wade_db.py` joins the archives and this file (`combine_history`); [10-wade-log.md](10-wade-log.md).
+- **Measured** on a copy of the maintainer's profile (2026-12-03, outside the game): the first start archived 245 closed climbs in 0.79 s, the file went from 7.1 MB to 186 KB, and one save then took 0.010 s. The archive and the live file gave the same 27,632 offers, 6,543 claims and 4,755 affixes as the old file, row for row, and `wade_db.build` gave the same 195 wades.
+
+`_histBoonInfo` (the rarity and text of a claim) reads the offers of this file first and the catalogue (`boonLibrary`) after them, because the offers of an earlier climb are in the archive now.
 
 Every recording function calls `M._historySave()` on its way out, so the on-disk file always reflects the latest parse. Both I/O calls are wrapped in `pcall`, so a save failure never bubbles up into the parser that triggered it. Unlike the remote run state (in-memory only, re-synced from the server), the history file is the source of truth for local review and survives reloads.
 
@@ -105,7 +126,7 @@ Wiring the calls into `_recordOffers` at **both** contemplate paths means offer 
 
 `_recordClaim(name)` does two things a raw claim line can't:
 
-- **Borrows rarity + description** from the offers already recorded this profile via `M._histBoonInfo(name)`, which scans `M.history.offers` for that name and returns the latest non-empty `rarity`/`description`. A claim line itself carries neither, so without this the claim record would be bare.
+- **Borrows rarity + description** via `M._histBoonInfo(name)`, which scans `M.history.offers` (the open climb) for that name and returns the latest non-empty `rarity`/`description`, and fills a field that is still empty from the catalogue, `boonLibrary[name]` (v4.7.599: the offers of earlier climbs are in the archive). A claim line itself carries neither, so without this the claim record would be bare.
 - **Counts echoes within the run** — it walks existing claims, and for each one matching `run == M.history.run` and the same `name`, increments `echoes` (starting at 1). So claiming the same boon a second time this run records `echoes = 2`, and so on.
 
 ```
@@ -227,3 +248,26 @@ generic put it through a loop written for strings. Two bugs came with that:
   refill it: `boonGaps` selects on a missing *description* alone.
 
 `mergeValue()` now copies list values and treats an empty list as no information at all.
+
+## Seasons and the change detector (v4.7.599)
+
+The maintainer, 2026-12-03: "on the 18th of December Season 3 of the Mnem is coming out so there will be new boons and boons that change". The date is in `kb/mechanics/mnemosyne-boons.md` ("Seasons"); the checklist for the day is `docs/plans/mnemosyne-season-3.md`.
+
+**The season** (`007_History.lua`, block "SEASONS"):
+
+- `M.SEASON_BEFORE = 2` is every climb before the first start in `M.SEASON_STARTS` (when Season 2 began is not known). `M.seasonByDate(t)` counts a start from midnight, local time.
+- `M.season()` gives the season and how it is known: `history.seasonSet` ("set by hand", by `mnem season <n>`) wins over the date ("from the date").
+- The hour of the start is not known. From midnight until the real start the date says 3 too early. The detector does not care (see below). A climb in that time is put in Season 3: `mnem season 2` moves the OPEN climb back, and `mnem season auto` returns to the date.
+- `_historyNewRun` writes `runSeasons[run]`. `mnem season <n>` and `auto` change only the open climb (`M.run.active` or `_climbOpen()`); a closed climb keeps its season. The archive file and the wade report (`tools/wade_stats.py`) go by it.
+
+**The detector** (`M._seasonCheck(name, rec, new)`, called by `_learnBoon` BEFORE it overwrites anything). The offer screen and a CONTEMPLATE always replace a boon's text and rarity, so the catalogue follows the game; what nobody saw was THAT a boon changed.
+
+- It does nothing in a season at or below `SEASON_BEFORE`, and nothing for a name that starts with `(ECHO)` (an echo offer has its own key; its boon carries the season).
+- The first call of season S on a known boon keeps its values as the boon before the season: `baseDescription`, `baseRarity`, `baseUnlockedBy`, `baseMaxEchoes` (not an echo floor), `baseConflicts`, and `baseConflictsKnown` (only when a contemplate filled the list: `contemplatedAt`). `baseSeason = S` marks that this is done.
+- A boon with no text and no rarity in the catalogue is `newSeason = S`: one line, "is a NEW boon". The seed fills the catalogue through `_boonDbMerge`, not `_learnBoon`, so a seeded boon is known, with its Season 2 text as the base.
+- Each later value is compared with the base AND with the current value. A value that differs from both sets `changedSeason = S` and gives one line: what changed, and for a text the old and the new one. So a text learned in the hours before the real start cannot hide a change later that day. A text compares without case, spaces and marks.
+- **A removed conflict.** `_learnBoon` replaces a conflict list only with a list that is not empty, so a conflict that the game removed stayed for good. In a new season, a whole CONTEMPLATE block (`extra.whole = true`, set only by the contemplate parser in 004) with no conflicts clears `conflictsWith`. The offer screen is not a whole record.
+- `seenSeason = S` when a text came in season S. `mnem season unseen` lists the known boons without it.
+- The fields are in `M.BOON_DB_FIELDS` and `FIELD_TYPE`, so they survive the catalogue file (`mnemosyne_boons.lua`).
+
+**Where it shows.** The offer screen (`_echoBoonCallouts`, 004) marks a boon `NEW in Season S` or `CHANGED in Season S`. `mnem season` prints the season and how it is known, the next start, the season of the current run, each changed boon with what changed and both texts, the new boons, and how many known boons are not seen yet. `tools/boon_facts.py --changed --profile <profile>` lists, for each changed or new boon, what changed, its seed line, and every code line that names it.

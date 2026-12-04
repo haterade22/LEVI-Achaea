@@ -58,8 +58,9 @@ LEVI-Achaea/
 │   ├── kb_classleads.py       # KB: the classlead database: kb/raw/classleads/ -> ../.classleads/classleads.db (SQLite, outside git) + kb/classleads/*.md; `find`, `show`, `sql`
 │   ├── test_kb_classleads.py  # its tests (in CI)
 │   ├── wade_report.py         # our Mnemosyne wades: the report, the advice for the client, the scheduled task and the Claude review (.claude/projects/mnemosyne/10-wade-log.md)
-│   ├── wade_db.py             #   its database: <profile>/wades/*.jsonl + mnemosyne_history.lua -> ../.wades/wades.db (SQLite, outside git); `sql "<query>"`
-│   ├── wade_stats.py          #   its statistics: classes, risk per ripple, boons, killers
+│   ├── wade_db.py             #   its database: <profile>/wades/*.jsonl + mnemosyne_history.lua + mnemosyne_archive_s<N>.jsonl (one file per season) -> ../.wades/wades.db (SQLite, outside git; `wades.season`); `sql "<query>"`
+│   ├── wade_stats.py          #   its statistics: classes, risk per ripple, boons (current season only), killers
+│   ├── boon_facts.py          # where the code names a boon (hard-coded facts to check when a season changes it); `--changed --profile DIR` (tests: test_boon_facts.py, in CI)
 │   ├── wade_death.py          #   a death: its cause against our code, and a tested fix on a local branch death/<date> (never pushed)
 │   ├── test_wade_analysis.py  # their tests (in CI)
 │   ├── fightlog_import.py     # copy in-game `fightlog` recordings into kb/raw/logs/ours/, summarise them; `--score` prints the round delivery pass bars

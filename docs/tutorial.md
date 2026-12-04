@@ -401,6 +401,8 @@ Before each ripple the game offers you some boons. The package reads them, print
 
 The last word is yours. Two things to look for. A COMBO boon is a part of a stronger one: the line under it says how many parts you hold, which are missing, and what the reward does. Below the options, "Combo goals" lists the ones that you have started and that a boon on this screen brings closer. And a boon can carry a price ("but any stupidity you labour under..."); the package says so when you are not immune.
 
+A new season of the tower can add boons and change old ones. The offer screen marks such a boon NEW or CHANGED, and `mnem season` lists them, with the old text beside the new one.
+
 A reroll throws the offer away for a new one. You have a few for the whole run: use one when nothing in the offer keeps you alive.
 
 **Do this now**
@@ -416,6 +418,7 @@ A reroll throws the offer away for a new one. You have a few for the whole run: 
 | `mnem goals` | the combos you have started: what is still to get, and what each reward does |
 | `mnem combos` | which boons open which others, and how far you are |
 | `mnem boondb [word]` | every boon that the package knows with this word in it |
+| `mnem season` | the tower's season: the boons that are new or changed in it |
 
 ### 5. The explorer
 

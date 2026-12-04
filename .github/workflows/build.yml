@@ -109,6 +109,9 @@ jobs:
       - name: Test the wade analysis
         run: python3 -B tools/test_wade_analysis.py
 
+      - name: Test the boon facts tool
+        run: python3 -B tools/test_boon_facts.py
+
       - name: Check CLAUDE.md is within its byte ceiling
         run: python3 -B tools/check_context_budget.py
 

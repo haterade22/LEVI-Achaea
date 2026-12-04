@@ -382,7 +382,7 @@ class Analysis(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = make_db(d, rows)
             con = sqlite3.connect(path)
-            con.executemany("insert into library values(?,?,?,?)", [("Hyperfixate", "common", "Utility", "You are immune to the confusion affliction."),
+            con.executemany("insert into library(boon,rarity,category,description) values(?,?,?,?)", [("Hyperfixate", "common", "Utility", "You are immune to the confusion affliction."),
                                                                     ("Lithe", "", "", "You are immune to the paralysis affliction."), ("Alacritous", "", "", "You are immune to the aeon affliction.")])
             con.execute("delete from library where boon like 'Im%'")
             con.commit()
@@ -854,6 +854,215 @@ class Death(unittest.TestCase):
         html = report.death_list({"2026-12-03_102117": dict(YES, text="<i>why</i>", fix="ready", branch="death/N")})
         for part in ("&lt;i&gt;why", "waits on the branch death/N: Shield first"):
             self.assertIn(part, html)
+
+
+def save_table(root):
+    """Python dicts to the text of Mudlet's table.save (what load_table reads): every table in a list, a child is {N}."""
+    tables = []
+
+    def put(t):
+        tables.append(t)
+        return len(tables)
+    put(root)
+    out, i = [], 0
+    while i < len(tables):
+        parts = []
+        for k, v in tables[i].items():
+            key = '["%s"]' % k if isinstance(k, str) else "[%d]" % k
+            if isinstance(v, dict):
+                val = "{%d}" % put(v)
+            elif isinstance(v, bool):
+                val = "true" if v else "false"
+            elif isinstance(v, str):
+                val = '"%s"' % v
+            else:
+                val = repr(v)
+            parts.append("%s = %s" % (key, val))
+        out.append("{\n" + ",\n".join(parts) + "\n}")
+        i += 1
+    return "return {\n" + ",\n".join(out) + "\n}\n"
+
+
+def block(run, season, rows, k=None, at=1000):
+    """The lines of one archive block: a header and its rows (k: what the header says, if it is not len(rows))."""
+    head = {"at": at, "block": "run", "rows": len(rows) if k is None else k, "run": run, "season": season}
+    return [json.dumps(head, sort_keys=True)] + [json.dumps(r, sort_keys=True) for r in rows]
+
+
+def offer(run, ripple, name):
+    return {"kind": "offer", "run": run, "ripple": ripple, "name": name, "description": "d", "rarity": "common"}
+
+
+def claim(run, ripple, name):
+    return {"kind": "claim", "run": run, "ripple": ripple, "name": name, "rarity": "common", "echoes": 1, "description": "d"}
+
+
+def write_lines(path, lines):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+class Archive(unittest.TestCase):
+    def read(self, *files):
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for i, lines in enumerate(files):
+                paths.append(os.path.join(d, "mnemosyne_archive_s%d.jsonl" % (i + 2)))
+                write_lines(paths[-1], lines)
+            return db.read_archive(paths)
+
+    def test_a_complete_block_counts(self):
+        got = self.read(block(5, 2, [offer(5, 1, "A"), claim(5, 2, "A")]))
+        self.assertEqual(list(got), [5])
+        self.assertEqual((got[5]["season"], len(got[5]["rows"])), (2, 2))
+
+    def test_an_incomplete_block_is_skipped(self):
+        got = self.read(block(5, 2, [offer(5, 1, "A")], k=2) + block(6, 2, [offer(6, 1, "B")]) + block(7, 2, [offer(7, 1, "C")], k=3))
+        self.assertEqual(list(got), [6], "run 5 lacks a row before the next header; run 7 lacks one at the end of the file")
+
+    def test_a_line_that_is_not_json_makes_its_block_incomplete(self):
+        lines = block(5, 2, [offer(5, 1, "A")])
+        lines.insert(1, '{"kind":"offer","run":5,"rip')
+        lines += block(6, 2, [offer(6, 1, "B")])
+        self.assertEqual(list(self.read(lines)), [6])
+
+    def test_the_last_complete_block_of_a_run_wins(self):
+        got = self.read(block(5, 2, [offer(5, 1, "Old")]) + block(5, 2, [offer(5, 1, "New"), offer(5, 1, "Newer")], at=2000)
+                        + block(5, 2, [offer(5, 1, "Cut")], k=4))
+        self.assertEqual([r["name"] for r in got[5]["rows"]], ["New", "Newer"], "the cut block after it does not replace it")
+        got = self.read(block(5, 2, [offer(5, 1, "Old")]), block(5, 3, [offer(5, 1, "Next")]))
+        self.assertEqual((got[5]["season"], got[5]["rows"][0]["name"]), (3, "Next"), "a later file wins over an earlier one")
+
+    def test_the_live_file_counts_only_for_runs_that_are_not_archived(self):
+        archive = self.read(block(5, 2, [offer(5, 1, "Arch"), claim(5, 2, "Arch")]))
+        live = {"run": 6, "boonLibrary": {"X": {"description": "x"}}, "runSeasons": {6: 3},
+                "offers": {1: {"run": 5, "ripple": 1, "name": "Stale"}, 2: {"run": 6, "ripple": 1, "name": "Live"}},
+                "claims": {1: {"run": 5, "ripple": 2, "name": "Stale"}}}
+        h = db.combine_history(live, archive)
+        self.assertEqual(sorted(r["name"] for r in db.as_list(h["offers"])), ["Arch", "Live"])
+        self.assertEqual([r["name"] for r in db.as_list(h["claims"])], ["Arch"])
+        self.assertEqual(h["runSeasons"], {5: 2, 6: 3})
+        self.assertNotIn("kind", db.as_list(h["offers"])[0])
+        self.assertEqual(h["boonLibrary"], live["boonLibrary"], "the other keys stay")
+
+    def test_a_live_run_without_a_season_is_season_2(self):
+        h = db.combine_history({"offers": {1: {"run": 9, "ripple": 1, "name": "A"}}}, {})
+        self.assertEqual(h["runSeasons"], {9: 2})
+
+    def test_the_copy_of_the_live_file_follows_the_source_when_it_shrinks(self):
+        with tempfile.TemporaryDirectory() as p, tempfile.TemporaryDirectory() as o:
+            src, dst = os.path.join(p, "mnemosyne_history.lua"), os.path.join(o, "mnemosyne_history.lua")
+            with open(dst, "w") as f:
+                f.write("x" * 5000)
+            os.utime(dst, (1000, 1000))
+            with open(src, "w") as f:
+                f.write("small")
+            db.copy_sources(p, o)
+            with open(dst) as f:
+                self.assertEqual(f.read(), "small", "a newer, much smaller source is copied")
+            os.utime(src, (500, 500))
+            os.utime(dst, (1000, 1000))
+            with open(src, "w") as f:
+                f.write("older")
+            os.utime(src, (500, 500))
+            db.copy_sources(p, o)
+            with open(dst) as f:
+                self.assertEqual(f.read(), "small", "an older source is not copied")
+
+    def test_the_archive_files_are_copied_and_only_grow(self):
+        with tempfile.TemporaryDirectory() as p, tempfile.TemporaryDirectory() as o:
+            src, dst = os.path.join(p, "mnemosyne_archive_s2.jsonl"), os.path.join(o, "mnemosyne_archive_s2.jsonl")
+            write_lines(src, block(5, 2, [offer(5, 1, "A")]))
+            db.copy_sources(p, o)
+            self.assertTrue(os.path.exists(dst))
+            big = os.path.getsize(dst)
+            write_lines(src, ["x"])
+            os.utime(src, (os.path.getmtime(dst) + 10,) * 2)
+            db.copy_sources(p, o)
+            self.assertEqual(os.path.getsize(dst), big, "a source below 0.9 of the copy is not taken")
+
+
+class Seasons(unittest.TestCase):
+    def profile(self, d, live, archives, rows):
+        p, o = os.path.join(d, "profile"), os.path.join(d, "out")
+        os.makedirs(os.path.join(p, "wades"))
+        with open(os.path.join(p, "mnemosyne_history.lua"), "w") as f:
+            f.write(save_table(live))
+        for name, lines in archives.items():
+            write_lines(os.path.join(p, name), lines)
+        write_lines(os.path.join(p, "wades", "a.jsonl"), [json.dumps(r) for r in rows])
+        with contextlib.redirect_stdout(io.StringIO()):
+            path, wades, _ = db.build(p, o, offline=True)
+        con = sqlite3.connect(path)
+        try:
+            return wades, con.execute("select first_ripple, source, season, runs from wades order by id").fetchall()
+        finally:
+            con.close()
+
+    def test_each_wade_has_the_season_of_its_run(self):
+        arch = {"mnemosyne_archive_s2.jsonl": block(5, 2, [offer(5, 1, "A"), offer(5, 2, "B"), claim(5, 2, "B")]),
+                "mnemosyne_archive_s3.jsonl": block(6, 3, [offer(6, 1, "C"), offer(6, 2, "D"), claim(6, 2, "D")])}
+        live = {"run": 7, "runSeasons": {7: 3}, "offers": {1: {"run": 4, "ripple": 1, "name": "Old"}, 2: {"run": 4, "ripple": 2, "name": "Old2"}},
+                "claims": {1: {"run": 4, "ripple": 2, "name": "Old2"}}}
+        rows = [{"t": 1, "e": "start"}, status(10, 1, run=7), rip(20, 1), {"t": 30, "e": "end", "n": 1},
+                {"t": 40, "e": "start"}, status(50, 1, run=99), rip(60, 1), {"t": 70, "e": "end", "n": 1}]
+        with tempfile.TemporaryDirectory() as d:
+            wades, got = self.profile(d, live, arch, rows)
+        by_run = {w[3]: w[2] for w in got}
+        self.assertEqual(by_run["4"], 2, "a live run with no runSeasons entry: season 2")
+        self.assertEqual(by_run["5"], 2)
+        self.assertEqual(by_run["6"], 3)
+        self.assertEqual(by_run["7"], 3, "a wade of the journal takes the season of its run")
+        self.assertEqual(by_run["99"], 2, "an unknown run: season 2")
+        self.assertEqual(len(got), 5)
+
+    def test_the_library_keeps_the_season_marks(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.db")
+            with contextlib.redirect_stdout(io.StringIO()):
+                db.write_db(path, [], {"A": {"description": "a", "changedSeason": 3}, "B": {"newSeason": 3}}, [], {})
+            con = sqlite3.connect(path)
+            rows = con.execute("select boon, changed_season, new_season from library order by boon").fetchall()
+            con.close()
+        self.assertEqual(rows, [("A", 3, None), ("B", None, 3)])
+
+
+
+class BoonSeasons(unittest.TestCase):
+    """The boon numbers cover the current season only."""
+
+    def analyse(self, d, old, new):
+        rows, t, runs = [], 0, {}
+        for season, count in ((2, old), (3, new)):
+            for i in range(count):
+                t += 1000
+                run = season * 1000 + i
+                runs[run] = season
+                rows += [{"t": t, "e": "start"}, status(t + 1, 1, run=run), {"t": t + 2, "e": "offer", "n": 1, "at": 1, "b": ["Seasonal", "Dull"]},
+                         {"t": t + 3, "e": "claim", "n": 2, "b": "Seasonal", "ok": True}, status(t + 4, 2, run=run), rip(t + 5, 2),
+                         {"t": t + 6, "e": "end", "n": 2}]
+        with contextlib.redirect_stdout(io.StringIO()):
+            wades = db.journal_wades(rows)
+            db.set_seasons(wades, runs)
+            path = os.path.join(d, "wades.db")
+            db.write_db(path, wades, {"Seasonal": {"description": "x"}}, [], {})
+        return stats.analyse(path)
+
+    def test_only_the_current_season_is_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = self.analyse(d, 15, stats.MIN_SEASON_WADES + 2)
+        self.assertEqual(a["season"], {"current": 3, "wades": stats.MIN_SEASON_WADES + 2, "enough": True, "min": stats.MIN_SEASON_WADES})
+        b = {x["boon"]: x for x in a["boons"]}
+        self.assertEqual(b["Seasonal"]["wades"], stats.MIN_SEASON_WADES + 2, "the 15 wades of season 2 are not in it")
+        self.assertEqual(len(a["data"]["wades"]), 15 + stats.MIN_SEASON_WADES + 2, "the rest of the report keeps all wades")
+        self.assertIn("Season 3 only", report.page(a, [], None, 1))
+
+    def test_too_few_wades_in_the_season_give_no_boon_statistic(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = self.analyse(d, 40, 3)
+        self.assertEqual((a["season"]["current"], a["season"]["enough"]), (3, False))
+        self.assertEqual((a["boons"], a["boon_kinds"]), ([], []), "no fallback to season 2")
+        self.assertIn("older seasons are not mixed in", report.page(a, [], None, 1))
 
 
 if __name__ == "__main__":

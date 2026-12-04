@@ -419,7 +419,11 @@ def page(a, adv, review, made, explained=None):
     rows = lambda bs: [(b["boon"], b["rarity"] or "", "%+d%%" % round(100 * (b["rr"] - 1)), pct(b["sure"]), b["wades"], b["offered"], b["taken"],
                         b["text"] or "") for b in bs]
     heads = ["boon", "rarity", "wade ends", "sure", "wades held", "offered", "taken", "what it does"]
-    out.append('<section><h2>Boons</h2><p class="sub">"Wade ends" compares ripples faced with the boon to ripples faced without it, at the same class '
+    se = a["season"]
+    note = ("These numbers cover Season %d only: %d finished wades. " % (se["current"], se["wades"]) if se["enough"] else
+            "Season %d has %d finished wades; the boon numbers need %d, so there are none yet (the older seasons are not mixed in). " % (
+                se["current"], se["wades"], se["min"]))
+    out.append('<section><h2>Boons</h2><p class="sub">' + note + '"Wade ends" compares ripples faced with the boon to ripples faced without it, at the same class '
                "and ripple. It is a link, not a proof: a boon is often taken for a reason that also matters. One kind of boon has more wades "
                "behind it than one boon. Of %d boons, %d have a verdict of their own at %s; expect a few of these to be wrong.</p>%s<br>%s<details><summary>All boons held in 5 or more wades</summary>%s</details></section>" % (
                    len(a["boons"]), len(flagged), pct(wade_stats.SURE), kinds, table(heads, rows(flagged), "No boon stands out yet."),

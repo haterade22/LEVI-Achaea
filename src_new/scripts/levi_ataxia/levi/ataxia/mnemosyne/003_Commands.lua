@@ -108,6 +108,7 @@ function M.help()
     { "mnem boonfill", "BOON CONTEMPLATE boons with no description, then every other boon, stalest first" },
     { "mnem affixes", "This ripple's affixes, each with our response or \"no response\"" },
     { "mnem library", "All-time affix catalogue" },
+    { "mnem season [<n>|auto|unseen]", "The tower's season: boons that are new or changed in it, and those not seen in it yet" },
     { "mnem boondb [filter|export|import]", "All-time BOON catalogue (own file; filter matches name, effect or category)" },
     { "mnem advise", "Score the last boon offer against what you hold (defence first) and recommend one" },
     { "mnem goals", "Combos this climb has started: the final boon, what it does, and the boons still to get" },
@@ -517,6 +518,8 @@ function M.command(rest)
     if M.reportAffixRegistry then M.reportAffixRegistry() else M.reportAffixes() end
   elseif cmd == "library" then
     M.reportLibrary()
+  elseif cmd == "season" then
+    M.seasonCommand(arg)
   elseif cmd == "boondb" or cmd == "db" then
     -- `mnem boondb` view / filter, `export`, `import`. The catalogue is the one thing here
     -- that cannot be rebuilt (a description is shown once, on the offer screen), so it gets

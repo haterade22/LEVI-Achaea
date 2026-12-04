@@ -55,6 +55,11 @@ settings command, each end of a hunt and each logout. `sanitizeForSave` now leav
 `mergeLoad` drops the copy of an older file. **A store that grows gets its own file, its own `.bak`, and a line beside `ownFile`.**
 **And a list that the game prints is ONE save:** each row moves a timer, and the timer saves (`misc_scripts/033`, `031`;
 `_historySaveSoon` in mnemosyne/007). One save for each of 75 artefact rows froze Mudlet for minutes.
+**And a store that grows WITHOUT END keeps only its open part in the file that is rewritten (v4.7.599).** Its own file was
+still the whole history: 7.1 MB, 0.42 s at each boon screen, claim and affix block. The closed climbs now go to
+`mnemosyne_archive_s<N>.jsonl`, appended once and never rewritten, and the live file is 186 KB (0.010 s a save). The rows
+leave the live file only after the append went through. A backup guard by size then becomes wrong, because the file
+shrinks: the guard is now the run number (`.claude/projects/mnemosyne/06-history.md`, "The archive").
 
 **THE FOURTH: THE TRACKER'S OWN HTTP QUEUE (v4.7.336).** `ataxia.mnemosyne._busy` and `_queue` sat
 on the same saved namespace, beside the run state v4.7.299 fixed, and nobody looked. One save caught
@@ -99,7 +104,8 @@ falls back primary → `.bak` → `_ataxia_backup`.
 | File | Variable | Data | Save Source |
 |------|----------|------|-------------|
 | `ataxia` | `ataxia` | Main settings, vitals, curing priorities (not the run history) | `001_Save_Load_Settings.lua` |
-| `mnemosyne_history.lua` + `.bak` | `ataxia.mnemosyne.history` | Tower runs: offers, claims, affixes (no profile backup) | `mnemosyne/007_History.lua` |
+| `mnemosyne_history.lua` + `.bak` | `ataxia.mnemosyne.history` | Tower runs: offers, claims, affixes of the open climb (no profile backup) | `mnemosyne/007_History.lua` |
+| `mnemosyne_archive_s<N>.jsonl` | none (written, never read by the client) | The closed climbs of season N, appended once each (v4.7.599); read by `tools/wade_db.py` | `mnemosyne/007_History.lua` (`_historyArchive`) |
 | `basher` | `ataxiaBasher` | Basher state, targets, shield timers | `001_Save_Load_Settings.lua` |
 | `basherpaths` | `ataxiaBasherPaths` | Hunting route paths | `001_Save_Load_Settings.lua` |
 | `andb` | `ataxiaNDB` | Player database | `001_Save_Load_Settings.lua` |

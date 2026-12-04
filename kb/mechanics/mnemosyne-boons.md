@@ -7,6 +7,7 @@ sources:
   - kb/raw/live/vampire_death_2026-12-03.txt
   - kb/raw/live/survey_silence_death_2026-12-03.txt
   - the user's Mnemosyne history file (27,286 offers and 6,466 claims, read live through Mudlet MCP, 2026-12-03)
+  - the maintainer, 2026-12-03 (the Season 3 date)
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/015_Boon_Combos.lua
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua
@@ -93,3 +94,14 @@ From `kb/raw/live/boon_claim_refused_2026-12-03.txt` and the wade log of that da
 Magi, 2026-12-03 (`vampire_death_2026-12-03.txt:52-103`, `survey_silence_death_2026-12-03.txt:71`). It also comes when a shield took the damage: the affliction was
 tried. One line has no name in it: `Your immunity shields you from that which would bring you harm.` What it stops is **UNKNOWN**. The wade log counts
 both (trigger `mnemosyne/124`), so we know how often each affliction comes in the tower: `.claude/projects/mnemosyne/10-wade-log.md`.
+
+## Seasons
+
+- **Season 3 starts on 2026-12-18**, with new boons and boons that change. **UNCONFIRMED**: the maintainer's word, 2026-12-03 ("on the 18th of
+  December Season 3 of the Mnem is coming out so there will be new boons and boons that change"). No game text of ours says it yet.
+- The hour of the start is **UNKNOWN**. Our code counts the season from midnight, local time, and lets the player set it (`mnem season`).
+- The boons we know are Season 2 boons. **INFERRED** from the same words. When Season 2 began is **UNKNOWN**, so every climb in our history is
+  counted as Season 2.
+- What changes, and whether a season keeps any boon, a recipe or a conflict as it was: **UNKNOWN** until the day. How our code finds a change,
+  and the checklist for the day: `.claude/projects/mnemosyne/06-history.md` ("Seasons and the change detector") and
+  `docs/plans/mnemosyne-season-3.md`. File the game's own text about the season in `kb/raw/` and replace this list with it.
