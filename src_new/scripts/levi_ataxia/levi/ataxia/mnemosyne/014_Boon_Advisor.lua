@@ -225,9 +225,10 @@ end
 -- WHAT A BOON TAKES BACK IN NUMBERS (v4.7.332): "You lose 2% critical strike chance", "but lose
 -- 10% magical resistance", "but lose 1 constitution". Returns a list of { pct | stat, amount, what }.
 --
--- Deliberately NOT "reduced by"/"weakness to": `_resistFrom` already reads those as negative
--- resistances and the advisor already charges them, so matching them here would bill the same
--- clause twice. This reads the word LOSE, which no benefit clause uses.
+-- Deliberately NOT "reduced by"/"weakness to", and not "lose N% <type> resistance" (v4.7.605):
+-- `_resistFrom` reads those as negative resistances and the advisor already charges them, so
+-- matching them here would bill the same clause twice. This reads the other LOSE clauses, which no
+-- benefit clause uses.
 function M._costLosses(desc)
   local out = {}
   if type(desc) ~= "string" then return out end
@@ -241,6 +242,11 @@ function M._costLosses(desc)
       if at then what = what:sub(1, at - 1) end
     end
     what = what:gsub("%s+$", "")
+    -- A RESISTANCE LOST is a negative resistance (v4.7.605): `_resistFrom` (011) reads it, and the
+    -- weakness rule charges it, weighted by how much of our damage that type is. Charging it here
+    -- too would bill the clause twice.
+    local asResist = what:match("resistance$") and M._resistFrom and M._resistFrom("lose " .. n .. "% " .. what)
+    if asResist and next(asResist) then what = "" end
     if what ~= "" then out[#out + 1] = { kind = "pct", amount = tonumber(n), what = what } end
   end
   for n, what in low:gmatch("lose%s+(%d+)%s+points?%s+of%s+(%a+)") do

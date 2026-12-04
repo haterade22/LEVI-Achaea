@@ -10822,9 +10822,12 @@ describe("boon combos", function()
     expect(pct[1].kind).toBe("pct")
     expect(pct[1].amount).toBe(2)
     expect(pct[1].what).toBe("critical strike chance") -- the whole name, not its first word
-    expect(M._costLosses("Gain 15% physical resistance, but lose 10% magical resistance.")[1].what).toBe("magical resistance")
-    -- ...and the name still ends at its clause when no comma marks the join
-    expect(M._costLosses("You lose 10% magical resistance and gain 5% fire resistance.")[1].what).toBe("magical resistance")
+    -- A resistance LOST belongs to `_resistFrom` since v4.7.605: the weakness rule charges it by our
+    -- share of that damage type. Here it would be charged twice.
+    expect(#M._costLosses("Gain 15% physical resistance, but lose 10% magical resistance.")).toBe(0)
+    expect(#M._costLosses("Gain 25% magical resistance, but lose 10% physical resistance.")).toBe(0) -- Arcane Will
+    -- ...and the name still ends at its clause when no comma marks the join (modelled on Ogre's Defence above)
+    expect(M._costLosses("You lose 2% critical strike chance and gain 5% fire resistance.")[1].what).toBe("critical strike chance")
     local stat = M._costLosses("You deal 25% more damage but lose 1 constitution.")
     expect(stat[1].kind).toBe("stat")
     expect(stat[1].what).toBe("constitution")

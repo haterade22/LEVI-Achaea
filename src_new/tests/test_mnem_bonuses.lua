@@ -108,7 +108,15 @@ describe("bonus totals", function()
     claim("Earthen Will", "Gain 15% physical resistance, but lose 10% magical resistance.")
     local r = M.bonusTotals().resists
     expect(r.Physical).toBe(15)
-    expect(r.Magical).toBe(-10)   -- the parser alone would never produce a negative
+    expect(r.Magical).toBe(-10)   -- since v4.7.605 the parser reads the LOSE clause too; they agree
+  end)
+
+  it("a boon with no exception still shows the resistance it takes away (Arcane Will)", function()
+    reset()
+    claim("Arcane Will", "Gain 25% magical resistance, but lose 10% physical resistance.")
+    local r = M.bonusTotals().resists
+    expect(r.Magical).toBe(25)
+    expect(r.Physical).toBe(-10)  -- before v4.7.605: nil, a defence the panel said we kept
   end)
 
   -- "All damage" folds into every type rather than getting its own row: at the point of use
@@ -342,6 +350,14 @@ describe("multi-type resistance sentences", function()
   it("reads a REDUCED resistance as a negative", function()
     local r = M._resistFrom("Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.")
     expect(r.Fire).toBe(-20)
+  end)
+
+  -- Arcane Will, the text of the boon library (`mnem boonfill`, .wades/wades.db, 2026-12-04): a grant
+  -- AND a loss in one sentence. Before v4.7.605 only the grant was read.
+  it("reads a grant and a LOST resistance in one sentence", function()
+    local r = M._resistFrom("Gain 25% magical resistance, but lose 10% physical resistance.")
+    expect(r.Magical).toBe(25)
+    expect(r.Physical).toBe(-10)
   end)
 end)
 

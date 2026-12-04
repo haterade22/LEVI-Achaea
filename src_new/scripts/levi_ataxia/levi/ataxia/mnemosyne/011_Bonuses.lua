@@ -215,8 +215,9 @@ local function typesIn(fragment)
   return found
 end
 
-function M._resistFrom(desc)
-  if type(desc) ~= "string" then return nil end
+-- One resistance clause of a description (the first that matches); M._resistFrom below reads the
+-- LOSE clauses first and hands this the rest.
+local function resistClause(desc)
   local out = {}
 
   -- Positive grants, three wordings, each allowing a comma list where the type sits.
@@ -256,6 +257,31 @@ function M._resistFrom(desc)
     return out
   end
   return nil
+end
+
+-- A GRANT AND A LOSS IN ONE SENTENCE (v4.7.605). Arcane Will: "Gain 25% magical resistance, but lose
+-- 10% physical resistance." (the boon library, `mnem boonfill`). resistClause returns at its first
+-- match, so the loss was never read: the panel showed a physical resistance that the boon takes
+-- away, and the advisor charged the loss only through `_costLosses` (014) as a flat 10 points --
+-- not as a weakness (1.5 points a percent) weighted by our physical share of the damage (43% in
+-- our wades). Live 2026-12-04, ripple 44: Arcane Will scored 48 against Glass Cannon's 51 with
+-- no physical charge at all. The LOSE clauses are read first and cut out, so a grant pattern
+-- cannot take a loss's number as a grant; `_costLosses` leaves a resistance loss to this function,
+-- so the advisor charges it once.
+function M._resistFrom(desc)
+  if type(desc) ~= "string" then return nil end
+  local lost = {}
+  local rest = desc:gsub("[Ll]ose%s+(%d+)%%%s+([%a,%s]-)%s*resistance", function(n, list)
+    local types = typesIn(list)
+    if #types == 0 then return nil end -- not a type list: leave the clause as it is
+    for _, t in ipairs(types) do lost[t] = (lost[t] or 0) - tonumber(n) end
+    return ""
+  end)
+  local out = resistClause(rest)
+  if next(lost) == nil then return out end
+  out = out or {}
+  for t, v in pairs(lost) do out[t] = (out[t] or 0) + v end
+  return out
 end
 
 -- Stat wordings, again all present in the seed:

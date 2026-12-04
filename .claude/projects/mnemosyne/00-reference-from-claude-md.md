@@ -188,7 +188,9 @@ names (`Wrath and Righteousness` is a boon), which is why `_splitBoonList` re-jo
 names and why seeding those names matters; `It All Ogre Now`'s category is `Unset` (a placeholder).
 **A NUMBER TRADED AWAY IS NOT A PRICE** (v4.7.332, user: "Ogre is a bit different... losing a stat
 but gaining X is a lot better"): `M._costLosses` reads "lose N% <thing>" / "lose N <stat>" (never
-"reduced by", which `_resistFrom` already charges) and subtracts it in the same currency as the gain
+"reduced by", and since v4.7.605 never "lose N% <type> resistance": `_resistFrom` reads both as a negative
+resistance, which the weakness rule charges at `weaknessPerPct` weighted by our share of that damage; Arcane Will
+scored 48 on 2026-12-04 with its physical loss charged as a flat 10) and subtracts it in the same currency as the gain
 -- `lossPerPct`, or the stat's own weight, so losing constitution costs more than losing dexterity --
 with NO haircut, and listed as an effect rather than a red flag. A cost with no number in it
 ("all mana costs now cost health") is still unpriced. **A COST IS WEIGHED AGAINST OUR IMMUNITIES** (v4.7.331, user: a boon costing an affliction we cannot

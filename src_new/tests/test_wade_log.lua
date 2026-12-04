@@ -730,7 +730,9 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
       ["Battle-Scarred"] = "The memory of the War Veil grants 10% physical resistance.",
       ["Shin Enhanced"] = "While in the Shin trance you gain an additional 10% resistance to fire, cold, electric, and magic damage.",
       ["Rose of Pain"] = "Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.",
-      Outlaw = "You are immune to the justice and guilt afflictions.", Demagogue = "You are immune to the disloyalty affliction." }
+      Outlaw = "You are immune to the justice and guilt afflictions.", Demagogue = "You are immune to the disloyalty affliction.",
+      -- the boon library (`mnem boonfill`, .wades/wades.db, 2026-12-04)
+      ["Arcane Will"] = "Gain 25% magical resistance, but lose 10% physical resistance." }
     M.boonInfo = function(name) return text[name] and { description = text[name] } end
     local list = {}
     for name in pairs(text) do list[#list + 1] = { name = name } end
@@ -762,6 +764,16 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     expect(has(out, "\n      <cadet_blue>your wades: fire was 16% of the damage from ripple 1 on<reset>")).toBeTrue()
     by = score({ dmg = { row(1, 46, 0.16, 3, 0.9) } }, 5)
     expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage"]).toBe(20) -- 2.7, and 2.0 is the most
+  end)
+
+  -- Live 2026-12-04, ripple 44: Arcane Will scored 48 with its physical loss charged as a flat 10, and
+  -- the screen named only the magical side. The loss is a weakness, by our share, charged once.
+  it("a resistance a boon takes away is a weakness by its share, shown and charged once (Arcane Will)", function()
+    local by, out = score({ dmg = { row(1, 46, 0.16, 3, 0.43) } }, 44)
+    expect(by["Arcane Will"]["-10% Physical weakness, 43% of our damage"]).toBe(-19)   -- -10 x 1.5 x 1.29
+    expect(by["Arcane Will"]["costs 10% physical resistance"]).toBeNil()              -- not a second charge
+    expect(by["Arcane Will"]["+25% Magical resistance, 1% of our damage"]).toBe(6)      -- 25 x 0.25, the least
+    expect(has(out, "\n      <cadet_blue>your wades: physical was physical<reset>")).toBeTrue()
   end)
 
   it("deep in the wade the deeper row counts, once it has enough ripples; before it, never", function()
