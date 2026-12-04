@@ -17,7 +17,7 @@ This is distinct from the basher's Mnemosyne handling: the basher treats Mnemosy
 | `mnemosyne/005_Ripple_Map.lua` | Per-ripple room graph (data model + movement/room hooks) |
 | `mnemosyne/006_Ripple_Map_Window.lua` | Draggable grid widget, render, click-to-walk |
 | `mnemosyne/007_History.lua` | Local per-run history + reports (boons/affixes/library) |
-| `mnemosyne/017_Affix_Registry.lua` | `M.AFFIX_REGISTRY` (what our code does about each affix), the run's affixes with telemetry off, the spawn-on-kill hold, affix permanent afflictions (v4.7.511) |
+| `mnemosyne/017_Affix_Registry.lua` | `M.AFFIX_REGISTRY` (what our code does about each affix), the ripple's affixes with telemetry off, the spawn-on-kill hold, affix permanent afflictions (v4.7.511) |
 | `mnemosyne/018_Magi_Kite.lua` | The Magi kite (v4.7.530): cast, step out (outdoors: fly, v4.7.531), come back below the escape line ([08-magi-kite.md](08-magi-kite.md)) |
 | `mnemosyne/019_Go_Wade.lua` | `gowade` (v4.7.556): buffs from two other classes, the faceless coin, the portal and the wade, in one command ([09-go-wade.md](09-go-wade.md)) |
 | `mnemosyne/020_Wade_Log.lua` | `wadelog` (v4.7.566): records each wade (class, stats, boons, ripples, limbs, what hit and killed us, the window's text of each death) for the analysis in `tools/wade_report.py` and `tools/wade_death.py` ([10-wade-log.md](10-wade-log.md)) |

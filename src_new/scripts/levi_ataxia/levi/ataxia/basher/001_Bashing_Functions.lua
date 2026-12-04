@@ -3468,7 +3468,7 @@ function ataxiaBasher_monkBattlerage(sp)
   if not br or type(target) ~= "number" then return "" end
   local rage = ataxia.vitals.rage or 0
 
-  -- Healing to shut down? The run-wide affix, or this specific denizen being a known healer.
+  -- Healing to shut down? The ripple's affix, or this specific denizen being a known healer.
   local healing = false
   local mnem = ataxia.mnemosyne
   if mnem and mnem.hasAffix and ataxiaBasher.inMnemosyne and mnem.hasAffix("Sanguine Restoration") then

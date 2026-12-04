@@ -146,7 +146,18 @@ Fires on `Ongoing effects:`. It captures with `timeout = 1.5`, skips the one div
 
 ### `onSplinterbarkSeen` / `restoreTreeCuring` (trigger 017) — self-harm safety
 
-The `Splinterbark` ongoing effect taints the tree tattoo: every touch by the game's curing bleeds you and inflicts a random malady. Trigger 017 matches the effect's status-screen line and calls `onSplinterbarkSeen()`, which sends `curing tree off` — **transition-guarded** by `M._treeCuringOff` so it fires only once per OFF flip, not on every status re-read, and **gated on `ataxiaBasher.inMnemosyne`** so a `mnem affixes`/library read outside a run can't toggle curing. `onRunEnd` calls `restoreTreeCuring()` (`curing tree on`, no-op unless we'd turned it off). Deliberately a plain status-screen trigger, **not** hung off the `_inRun`-gated `onEffectsHeader` affix parse, so the safety works even with telemetry off. Reload-safe: `M._treeCuringOff` resets to nil, and the next Splinterbark line re-asserts `curing tree off` idempotently.
+The `Splinterbark` ongoing effect taints the tree tattoo: every touch by the game's curing bleeds you and inflicts a random malady. Trigger 017 matches the effect's status-screen line and calls `onSplinterbarkSeen()`, which sends `curing tree off` — **transition-guarded** by `M._treeCuringOff` so it fires only once per OFF flip, not on every status re-read, and **gated on `ataxiaBasher.inMnemosyne`** so a `mnem affixes`/library read outside a run can't toggle curing. `M.affixesOver` (a new ripple number, a run start or a run end) calls `restoreTreeCuring()` (`curing tree on`, no-op unless we'd turned it off). Deliberately a plain status-screen trigger, **not** hung off the `_inRun`-gated `onEffectsHeader` affix parse, so the safety works even with telemetry off. Reload-safe: `M._treeCuringOff` resets to nil, and the next Splinterbark line re-asserts `curing tree off` idempotently.
+
+### `M.affixesOver`: an affix ends with its ripple (v4.7.597)
+
+Each ripple has its own one to three affixes (`kb/mechanics/mnemosyne-affixes.md`). `M.onRipple(n)` reads "You wade N ripples deep", the first line of each WADE STATUS. When
+`n` is not the number of the last one (`ataxiaTemp.mnemAffixRipple`), `M.affixesOver()` switches off `mnemHaemophiliac`, `mnemLastWord`, `mnemBravado`, `mnemRimewrought`,
+`mnemFamine`, `mnemDeluge` and `ataxiaTemp.mnemNulled`, gives back tree curing and the tattoo keep-up when we took them, and empties the registry's set. The rows
+below that line, in the same block, switch on what this ripple has. A second WADE STATUS in the same ripple changes nothing. A run start and a run end call it too.
+
+Until then each of them stayed on until the run ended. In the wade of 2026-12-03 (28 ripples with affixes) Prey was real in 5 ripples and wrongly on in 15 more,
+Deluge in 3 and 18, Last Word in 5 and 17. At ripple 17 an old Prey refused 123 retreats and kites in the decision log, and a firestorm elemental killed us there twice.
+**A new affix flag goes into `M.affixesOver`**, and a reader asks `M.runHasAffix(name)`, never `M.history.affixes`. Tests: `test_affix_registry.lua`.
 
 ### `onObjective` (trigger 008)
 
@@ -385,7 +396,7 @@ be captured with its own sentence the first time it appears — the value of the
 knowing what is *coming*, and at what depth, before it does.
 
 **Since v4.7.511** the affix registry (`017_Affix_Registry.lua`, `M.AFFIX_REGISTRY`) says, for each
-affix of a run, what our code does about it or that it has no response. An affix with no row prints
+affix of a ripple, what our code does about it or that it has no response. An affix with no row prints
 "no response in our code" with its sentence the first ripple it appears.
 
 ### New affixes, with the ripple they first appear at

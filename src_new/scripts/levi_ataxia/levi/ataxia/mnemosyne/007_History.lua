@@ -441,8 +441,8 @@ function M._recordAffixes(list)
   M._historySave()
 end
 
--- Is `name` one of THIS run's ongoing effects? Affixes are recorded per-run by
--- _recordAffixes above, so a match on the current run counter means it is live now.
+-- Is `name` one of THIS RIPPLE's ongoing effects? The registry's set (017) answers. The history above
+-- holds every affix of the run, and an affix ends with its ripple (M.affixesOver, v4.7.597).
 -- Case-insensitive substring, so "sanguine" finds "Sanguine Restoration".
 --
 -- Combat reads this: the "Sanguine Restoration" affix ("Pools of blood shall heal nearby
@@ -451,16 +451,8 @@ end
 function M.hasAffix(name)
   if type(name) ~= "string" or name == "" then return false end
   local want = name:lower()
-  -- The registry's run set (017, v4.7.511) is written in the tower at any time; the history
-  -- below only while a run is tracked (with reporting on or off since v4.7.568).
   for n in pairs((ataxiaTemp and ataxiaTemp.mnemAffixes) or {}) do
     if type(n) == "string" and n:lower():find(want, 1, true) then return true end
-  end
-  local run = M.history and M.history.run
-  for _, a in ipairs((M.history and M.history.affixes) or {}) do
-    if a.run == run and type(a.name) == "string" and a.name:lower():find(want, 1, true) then
-      return true
-    end
   end
   return false
 end

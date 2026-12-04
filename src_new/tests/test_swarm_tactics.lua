@@ -5168,13 +5168,24 @@ end)
 -- (2026-11-10, run 223): both tash'la followed our leap inside 0.6s, into a room whose blood pool
 -- healed them. Under Prey a ground retreat shakes no one, so it does not start.
 describe("v4.7.486 -- Prey: a ground retreat cannot shake a tracker", function()
-  local savedHistory
-  local function prey(name, run)
-    savedHistory = M.history
-    M.history = { run = 7, affixes = { { run = run or 7, name = name or "Prey",
-      description = "All denizens are trackers and will chase should you flee." } } }
+  -- The real registry (017), in a table of its own. `old`: the run has seen it, and this ripple does not have it.
+  local REG, real = {}, ataxia.mnemosyne
+  ataxia.mnemosyne = REG
+  local okR, errR = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/017_Affix_Registry.lua")
+  ataxia.mnemosyne = real
+  if not okR then error(errR, 0) end
+  local savedHistory, savedHas
+  local function prey(name, old)
+    savedHistory, savedHas = M.history, M.runHasAffix
+    local row = { run = 7, name = name or "Prey",
+      description = "All denizens are trackers and will chase should you flee." }
+    M.history = { run = 7, affixes = { row } }
+    M.runHasAffix = function(n) -- fixture() makes a new ataxiaTemp
+      ataxiaTemp.mnemAffixes = old and {} or { [row.name] = row.description }
+      return REG.runHasAffix(n)
+    end
   end
-  local function restore() M.history = savedHistory; mnemRollHide = false; mnemTerrorSkies = false
+  local function restore() M.history, M.runHasAffix = savedHistory, savedHas; mnemRollHide = false; mnemTerrorSkies = false
     mnemMaklaksPromise = nil end
   local function dyingIndoors()
     fixture(3)
@@ -5211,11 +5222,11 @@ describe("v4.7.486 -- Prey: a ground retreat cannot shake a tracker", function()
     if not ok then error(err, 0) end
   end)
 
-  it("matches the affix name whole, and only this run's", function()
+  it("matches the affix name whole, and only this ripple's", function()
     prey("Preyed Upon")
     expect(S._preyTracks()).toBeFalse()
     restore()
-    prey("Prey", 6)
+    prey("Prey", true)
     expect(S._preyTracks()).toBeFalse()
     restore()
     prey("PREY")

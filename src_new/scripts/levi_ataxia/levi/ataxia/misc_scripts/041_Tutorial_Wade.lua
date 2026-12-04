@@ -205,7 +205,7 @@ ataxiaTutorial.addChapter({
           .. "ones are yours. Read them before you go on.",
       },
       cmds = {
-        { "mnem affixes", "this run's affixes and what the package does about each" },
+        { "mnem affixes", "this ripple's affixes and what the package does about each" },
         { "mnem library", "every affix that the package has seen" },
         { "mnem bonuses", "what your boons give you together; {mnem bonuses on} keeps it in a window" },
         { "mnem quiet <on|off>", "fewer lines about boons and affixes" },

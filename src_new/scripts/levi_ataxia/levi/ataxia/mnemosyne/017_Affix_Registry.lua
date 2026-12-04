@@ -26,17 +26,19 @@ packageName: ''
     player without a tracker token -- the Prey and Sanguine Restoration checks never ran.
 
     This file holds:
-      * `ataxiaTemp.mnemAffixes` -- this run's affixes, { [name] = description }, written from
-        the "Ongoing effects:" block with telemetry on or off, cleared at run start and run end.
+      * `ataxiaTemp.mnemAffixes` -- this RIPPLE's affixes, { [name] = description }, written from
+        the "Ongoing effects:" block with telemetry on or off. Each ripple has its own one to three, so
+        `M.affixesOver` (004) clears them when the ripple number changes, and at run start and run end
+        (until v4.7.597 only the run cleared them: an old Prey refused every retreat of the wade).
       * `M.AFFIX_REGISTRY` -- one row per affix: what our code does about it (`does`), and the
         flags other code reads (`spawnsOnKill`). A row's text is a claim about OUR code, so each
         names the file that does it.
-      * `M.onAffixesSeen(list)` -- records the run's affixes and says ONE line per new affix:
+      * `M.onAffixesSeen(list)` -- records the ripple's affixes and says ONE line per affix and run:
         what we do about it, or "no response" with the game's sentence. An affix with no row is
         visible the first ripple it appears, not after the death it causes.
-      * `M.runHasAffix(name)` -- exact name, this run, telemetry-independent.
+      * `M.runHasAffix(name)` -- exact name, this ripple, telemetry-independent.
       * `M._spawnHold()` -- the explorer's post-clear hold for the spawn-on-kill affixes.
-      * `M.runAffixPermanentAffs()` -- "permanent <affliction>" in this run's affix sentences
+      * `M.runAffixPermanentAffs()` -- "permanent <affliction>" in this ripple's affix sentences
         (Tenderised Flesh, Outcast), read by `M.runPermanentAffs` (004).
 ]]--
 
@@ -49,7 +51,7 @@ local M = ataxia.mnemosyne
 -- Keep a row honest: if a handler is removed, remove or change its row.
 -- ---------------------------------------------------------------------------
 M.AFFIX_REGISTRY = {
-  ["Splinterbark"] = { does = "curing tree off for the run (004 onSplinterbarkSeen, trigger 017)" },
+  ["Splinterbark"] = { does = "curing tree off for the ripple (004 onSplinterbarkSeen, trigger 017)" },
   ["Rimewrought"] = { does = "tattoos treated as dead, tree curing and tattoo keep-up off (004, trigger 096)" },
   ["Famine"] = { does = "horn top-up on each room's last kill (004 onFamineSeen, trigger 097)" },
   ["Haemophiliac"] = { does = "explorer waits for the bleed to clot and 90% HP after a room (008, trigger 029)" },
@@ -103,10 +105,12 @@ local function runSet()
   return ataxiaTemp.mnemAffixes
 end
 
--- Run start and the confirmed run end. A resume clears too: the next WADE STATUS re-reads them.
-function M.affixReset()
+-- A new ripple, run start and the confirmed run end (M.affixesOver, 004). A resume clears too: the next WADE
+-- STATUS re-reads them. `runOver` also forgets which affixes were announced (one line for each in a run).
+function M.affixReset(runOver)
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.mnemAffixes = {}
+  if runOver or not ataxiaTemp.mnemAffixSaid then ataxiaTemp.mnemAffixSaid = {} end
   ataxiaTemp.mnemAffixGen = (tonumber(ataxiaTemp.mnemAffixGen) or 0) + 1
   if M.explore then M.explore._spawnWait = nil end
 end
@@ -120,7 +124,9 @@ function M.onAffixesSeen(list)
     if type(name) == "string" and name ~= "" and set[name] == nil then
       set[name] = a.description or ""
       ataxiaTemp.mnemAffixGen = (tonumber(ataxiaTemp.mnemAffixGen) or 0) + 1
-      if not (M._quiet and M._quiet()) and M.echo then
+      ataxiaTemp.mnemAffixSaid = ataxiaTemp.mnemAffixSaid or {}
+      if not ataxiaTemp.mnemAffixSaid[name] and not (M._quiet and M._quiet()) and M.echo then
+        ataxiaTemp.mnemAffixSaid[name] = true
         local row = M.AFFIX_REGISTRY[name]
         if row and row.does then
           M.echo("Affix <cyan>" .. name .. "<reset>: " .. row.does)
@@ -131,24 +137,22 @@ function M.onAffixesSeen(list)
       end
     end
   end
+  if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end -- its first section is this list
 end
 
--- Is `name` (exact, any case) one of this run's affixes? Reads the telemetry-independent set,
--- then the history (a reload mid-run empties ataxiaTemp until the next WADE STATUS).
+-- Is `name` (exact, any case) one of this RIPPLE's affixes? Only the set: the history holds every affix of the
+-- run and no ripple number. After a restart of Mudlet the set is empty until the next WADE STATUS, and "not
+-- known" is the better answer there: an affix of an old ripple is wrong in most ripples.
 function M.runHasAffix(name)
   if type(name) ~= "string" or name == "" then return false end
   local want = name:lower()
   for n in pairs(runSet()) do
     if n:lower() == want then return true end
   end
-  local h = M.history
-  for _, a in ipairs((h and h.affixes) or {}) do
-    if a.run == h.run and type(a.name) == "string" and a.name:lower() == want then return true end
-  end
   return false
 end
 
--- The spawn-on-kill affix of this run, or nil.
+-- The spawn-on-kill affix of this ripple, or nil.
 function M.runSpawnAffix()
   for n in pairs(runSet()) do
     local row = M.AFFIX_REGISTRY[n]
@@ -167,7 +171,7 @@ function M._spawnHold()
   return hp < SPAWN_HOLD_HP, name
 end
 
--- { [affliction] = <affix> } for "permanent <affliction>" in this run's affix sentences.
+-- { [affliction] = <affix> } for "permanent <affliction>" in this ripple's affix sentences.
 function M.runAffixPermanentAffs()
   local out = {}
   if not M._permanentAffsFrom then return out end
@@ -180,13 +184,13 @@ function M.runAffixPermanentAffs()
   return out
 end
 
--- `mnem affixes`: this run's affixes, each with our response or "no response".
+-- `mnem affixes`: this ripple's affixes, each with our response or "no response".
 function M.reportAffixRegistry()
   local set = runSet()
   local names = {}
   for n in pairs(set) do names[#names + 1] = n end
   table.sort(names)
-  M.echo("<gold>This run's affixes (" .. #names .. "):")
+  M.echo("<gold>This ripple's affixes (" .. #names .. "):")
   if #names == 0 then
     return cecho("\n  <grey>(none seen yet -- they are read from WADE STATUS after each GO!)")
   end

@@ -5,6 +5,7 @@ sources:
   - kb/raw/live/mnemosyne-tashla-prey_2026-11-10.txt
   - kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt
   - kb/raw/live/vampire_death_2026-12-03.txt
+  - kb/raw/live/affixes_each_ripple_2026-12-03.txt
   - kb/raw/live/mnemosyne-abbadon-thornwall-gravehands_2026-12-03.txt
   - the user's Mnemosyne history file (run 223 affix list, read live through Mudlet MCP, 2026-11-10)
 code:
@@ -16,9 +17,14 @@ last_verified: 2026-12-03
 
 # Mnemosyne affixes that change a fight
 
-A wade's affixes are recorded in `ataxiaTemp.mnemAffixes` with telemetry on or off (the affix
-registry, `mnemosyne/017_Affix_Registry.lua`, v4.7.511), and with telemetry on also in the history
-file (`M.history.affixes`). `M.runHasAffix(name)` matches a whole name; `M.hasAffix(name)`
+**An affix belongs to ONE ripple, not to the wade** (CONFIRMED, OURS: 34 ripples of two wades, 2026-12-03,
+`kb/raw/live/affixes_each_ripple_2026-12-03.txt`). Each ripple draws its own list: one affix at the ripples 5 to 9, two at 10 to 14, three from
+15 on. In one wade Prey came at 13, 20, 21, 24 and 28, and at none between them. WADE STATUS after `GO!` shows the whole list of the
+ripple. At the boon screen before it, the list is empty.
+
+This ripple's affixes are in `ataxiaTemp.mnemAffixes` with telemetry on or off (the affix
+registry, `mnemosyne/017_Affix_Registry.lua`, v4.7.511). `M.affixesOver` (004) ends them all when the ripple number changes
+(v4.7.597). The history file (`M.history.affixes`) holds every affix that the run has seen, with no ripple number, so no decision reads it. `M.runHasAffix(name)` matches a whole name; `M.hasAffix(name)`
 (`007_History.lua`) matches a SUBSTRING. What our code does about each affix is in
 `M.AFFIX_REGISTRY`; the game's sentence for each of the 46 affixes we have seen is in
 `raw/live/2026-11-23_mnemosyne-affix-library.txt`. This page holds the affixes whose effect on a
@@ -35,7 +41,7 @@ fight we have seen in a log.
 - **Boons that cancel it (the maintainer, 2026-12-03: "Prey is canceled out by specific boons like roll hide,
   maklak's promise, etc."):** Roll Hide (only when we TUMBLE out), Terror of the Skies (any move, not the boss) and
   Maklak's Promise (only behind our own icewall, not the boss). Not yet seen in a log of ours.
-- **Code (v4.7.486):** `S._preyTracks()` (009:574) matches the affix name WHOLE, for this run only,
+- **Code (v4.7.486):** `S._preyTracks()` (009:574) matches the affix name WHOLE, for this ripple only (until v4.7.597: for the run),
   and returns false with Roll Hide or Terror of the Skies. `S._retreatBlock` then refuses
   every ground retreat, unless Maklak's Promise can wall the door (`S._escapeWall`, v4.7.581). The recovery hover is not a ground retreat and still flies.
 
@@ -114,7 +120,7 @@ fight we have seen in a log.
 ### Permanent afflictions: Tenderised Flesh and Outcast
 - "You suffer permanent tenderskin and permanent sensitivity." / "You suffer from permanent
   disloyalty." (`raw/live/2026-11-23_mnemosyne-affix-library.txt`)
-- **Code (v4.7.511):** `M.runPermanentAffs` (`004_Parsers.lua`) reads this run's affix sentences
+- **Code (v4.7.511):** `M.runPermanentAffs` (`004_Parsers.lua`) reads this ripple's affix sentences
   as well as the boons, so `ataxia_permanentAff` names the affix and no cure counts them.
   INFERRED that the game never cures them (the word "permanent"); not tested in a log.
 

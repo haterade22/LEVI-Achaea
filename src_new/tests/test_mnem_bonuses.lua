@@ -425,11 +425,18 @@ describe("bonus sections", function()
     expect(#rows > 1).toBeTrue()   -- Physical nets to 0 and the rest are +10: a real comparison
   end)
 
-  it("lists this run's affixes first", function()
+  it("lists this ripple's affixes first, and not one of an older ripple", function()
     reset()
-    table.insert(M.history.affixes, { run = 1, name = "Haemophiliac" })
+    table.insert(M.history.affixes, { run = 1, name = "Prey" })
     claim("Heroic Strength", "The Patron of Heroes increases your strength by 1.")
-    expect(M.bonusSections()[1].title).toBe("AFFIXES")
+    local saved = ataxiaTemp
+    ataxiaTemp = { mnemAffixes = { Haemophiliac = "x" } }
+    local ok, sections = pcall(M.bonusSections)
+    ataxiaTemp = saved
+    if not ok then error(sections, 0) end
+    expect(sections[1].title).toBe("AFFIXES")
+    expect(#sections[1].rows).toBe(1)
+    expect(sections[1].rows[1].text).toBe("Haemophiliac")
   end)
 end)
 

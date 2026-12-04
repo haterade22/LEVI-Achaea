@@ -149,7 +149,7 @@ Three read-only `mnem` subcommands print the store. They are dispatched by `M.co
 | Command | Function | Shows |
 |---------|----------|-------|
 | `mnem boons` | `M.reportBoons()` | This run's claimed boons — each with rarity, echo count (`xN`), the ripple it was claimed at, and its borrowed description |
-| `mnem affixes` | `M.reportAffixes()` | This run's active affixes — name + description, filtered to `run == M.history.run` |
+| `mnem affixes` | `M.reportAffixRegistry()` (017) | This RIPPLE's affixes, each with what our code does. `M.reportAffixes()` (every affix that the run has seen) runs only when 017 is missing |
 | `mnem library` | `M.reportLibrary()` | The all-time affix catalogue — every `library` name sorted alphabetically, with its description and a total count |
 
 `reportBoons` and `reportAffixes` both filter the flat lists to the current `M.history.run`; `reportLibrary` ignores runs entirely and sorts `library`'s keys. Each prints a `(none recorded yet)` / `(empty)` placeholder when there's nothing to show.

@@ -1805,3 +1805,12 @@ said "NO VALIDATED ROUTE" with a cleared room behind us. A comment in the code c
 The death analysis (a model that reads our facts) wrote that a build had no boon against followers. The wade held Maklak's Promise since ripple 28; the
 death had no row in the database, so the list of boons was empty. An empty list reads like an answer. **Rule:** a tool that gives facts to a model names each fact
 that it does NOT have (`not_recorded` in `tools/wade_death.py`), and the question says that what is not in the facts is not known.
+
+### A state that the game sends again and again needs an OFF as well as an ON (v4.7.597)
+
+WADE STATUS prints the affixes of the ripple after each `GO!`. Six triggers and one table switched an affix ON from its row, and only the end of the run switched it off, because
+the first of them was written as "run-wide" and each next one copied its shape. Nobody had compared two lists. The damage-suppression affixes were the one
+exception: their game text says "this ripple", so that handler did reset. So at ripple 32 the code believed in 24 affixes when three were up. No flight, no shield, no tree,
+no retreat and a wait for 90% health after each room were all possible answers to an affix that was gone for ten ripples, and each one had its own correct reason in the log.
+**Rules:** (1) when a block of the game is a full list, what is NOT in it is also a fact: take the old state away at the first line of the block. (2) Before you write how long a state lasts,
+compare two captures. (3) When one member of a family is reset at another moment than the others, one of the two is wrong. (4) The recorder showed it in one query: one list for each ripple.

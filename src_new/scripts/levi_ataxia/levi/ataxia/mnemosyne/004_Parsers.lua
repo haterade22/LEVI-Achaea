@@ -321,11 +321,6 @@ function M.onRunEnd()
     ataxiaTemp.infFuryOn = nil
     send("fury off", false)
   end
-  mnemHaemophiliac = false -- affixes gone on a confirmed run-end (pacing back to normal)
-  mnemLastWord = false -- affixes gone on a confirmed run-end (pacing back to normal)
-  mnemBravado = false -- affixes gone on a confirmed run-end (barriers work again)
-  mnemRimewrought = false -- ...and tattoos work again (v4.7.333)
-  mnemFamine = false -- ...and food is worth what it says again (v4.7.333)
   mnemTantrum = false -- boons gone on a confirmed run-end
   if ataxiaTemp then
     ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom = nil, nil
@@ -336,7 +331,6 @@ function M.onRunEnd()
     ataxiaTemp.tantrumRipple = nil
     ataxiaTemp.phialBursts = nil -- the boss phial tally dies with the run
   end
-  mnemDeluge = false -- affixes gone on a confirmed run-end (flight available again)
   ataxiaTemp.mnemAblazeAt = nil   -- per-room burn state cannot outlive the run
   if ataxiaTemp then
     ataxiaTemp.kaiUnleashedAt = nil -- the burst cooldown stamp dies with it
@@ -392,9 +386,7 @@ function M.onRunEnd()
   M.releaseTreeReserve() -- a boss tree-reserve must not outlive the run
   M.run.boss = nil
   if ataxiaBasher_mnemLdeckReset then ataxiaBasher_mnemLdeckReset() end
-  M.restoreTreeCuring() -- Splinterbark over -> tattoo untainted, turn game tree curing back on
-  M.restoreTattooKeepup() -- Rimewrought over -> tattoos work again, keep them up again (v4.7.334)
-  if M.affixReset then M.affixReset() end -- the run's affixes end with it (017, v4.7.511)
+  M.affixesOver(true) -- the last ripple's affixes end with the run: tree curing and tattoo keep-up come back
   if M._inRun() then M.endRun() else M._endLocal() end
 end
 
@@ -410,10 +402,27 @@ end
 -- match on every line, and reads as working code to the next person. The boon is not nerfed, it
 -- is REMOVED -- so there is no state to preserve and nothing to re-enable.
 
+-- AN AFFIX BELONGS TO ONE RIPPLE, NOT TO THE RUN (v4.7.597, from two deaths on 2026-12-03). Each ripple
+-- from 5 on draws its own one to three affixes, and WADE STATUS lists exactly those. In run 266 the recorder saw
+-- Prey at the ripples 13, 20, 21, 24 and 28, and at none between them. Until now each affix that we had seen once
+-- stayed "on" until the run ended: at ripple 17, with no Prey, "Prey: every denizen tracks a retreat" refused
+-- 123 retreats and kites and we died there twice. The same was true of Deluge (no flight), Bravado and Rimewrought
+-- (no shield), Splinterbark (no tree), Last Word, Haemophiliac and the spawn affixes (a wait for 90% health).
+-- So the first "You wade N ripples deep" with a NEW number ends them all (M.onRipple), and the rows below that
+-- line, in the same block, switch on what this ripple has. `runOver`: a run starts or ends.
+function M.affixesOver(runOver)
+  mnemHaemophiliac, mnemLastWord, mnemBravado = false, false, false
+  mnemRimewrought, mnemFamine, mnemDeluge = false, false, false
+  if ataxiaTemp then ataxiaTemp.mnemNulled = nil end
+  M.restoreTreeCuring()   -- only when Splinterbark or Rimewrought switched it off
+  M.restoreTattooKeepup() -- only what Rimewrought took off the keep-up list
+  if M.affixReset then M.affixReset(runOver) end -- the registry's set (017)
+end
+
 -- Splinterbark ongoing-effect safety (telemetry-INDEPENDENT: driven by a plain status-screen
 -- trigger, not the _inRun()-gated affix parse). The "Splinterbark" affix taints our tree tattoo
 -- so every touch by the game's curing bleeds us and inflicts a random malady. While it is active
--- we keep the game's tree curing OFF; onRunEnd restores it. Called by the Splinterbark trigger
+-- we keep the game's tree curing OFF; M.affixesOver restores it. Called by the Splinterbark trigger
 -- each time the status screen shows the effect; the M._treeCuringOff guard means we send the
 -- command only on the OFF transition, not on every status re-read. Gated on inMnemosyne so a
 -- `mnem affixes`/library read outside a run cannot toggle curing.
@@ -433,7 +442,7 @@ end
 -- after every kill (live report 2026-07-26). While the flag is set the explorer wades
 -- slower: after a room clears, navigation holds until HP recovers (008 _haemoHold).
 -- Transition-guarded echo; gated on inMnemosyne so a `mnem affixes` read outside a run
--- cannot arm it. Cleared on run start (trigger 001) + the confirmed run end.
+-- cannot arm it. Cleared with the ripple (M.affixesOver).
 function M.onHaemophiliacSeen()
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   if mnemHaemophiliac then return end
@@ -492,11 +501,11 @@ end
 -- returning nothing, and the basher goes on believing it shielded. Every tattoo we SEND is gated
 -- on `ataxiaBasher_tattoosDead()`; the game's own tree curing is turned off here, because SSC
 -- would otherwise spend the tattoo on every burst for no cure (the Splinterbark machinery, reused
--- wholesale -- `restoreTreeCuring` on run end already puts it back).
+-- wholesale -- `restoreTreeCuring` puts it back when the ripple is over).
 --
 -- Not covered, and deliberately: tattoo DEFENCES kept up by SSC (`keepadd` moss/boar/cloak). They
 -- are raised server-side, we never send them, and stripping the keep-up list would have to be
--- undone exactly on run end -- worth doing only with a live sample of what the game actually
+-- undone exactly when the ripple ends -- worth doing only with a live sample of what the game actually
 -- refuses.
 -- FAMINE affix (v4.7.333, user: "When we have this we need to eat to full every room"):
 --
@@ -543,7 +552,7 @@ end
 -- (anything else that is a tattoo) because it will just spam"). A defence in the profile sits at
 -- `curing priority defence <def> 25`, which is what makes SSC re-raise it the moment it lapses --
 -- so under Rimewrought it retries a tattoo that cannot work, forever. Reset exactly the tattoos
--- the CURRENT profile asks for, remember which, and put those back on run end.
+-- the CURRENT profile asks for, remember which, and put those back when the ripple is over.
 --
 -- The profile itself is never edited. `ataxia.settings.defences` is saved to disk, and a config
 -- edited by an affix is a config that stays edited when a session ends the wrong way -- the user
@@ -568,7 +577,7 @@ function M.stripTattooKeepup()
 end
 
 -- Put back exactly what `stripTattooKeepup` took off -- never a tattoo the profile did not ask
--- for. Called from onRunEnd beside `restoreTreeCuring`.
+-- for. Called from `affixesOver` beside `restoreTreeCuring`.
 function M.restoreTattooKeepup()
   local off = M._rimeTattoosOff
   M._rimeTattoosOff = nil
@@ -619,8 +628,8 @@ end
 -- Note the difference from Haemophiliac despite the shared threshold: haemophiliac damage is
 -- a BLEED that SSC clots down, so that hold also waits on `ataxia.vitals.bleed`. An explosion
 -- is instantaneous -- there is nothing to clot, only HP to regain. Same telemetry-independent
--- shape as the others: status-row trigger, inMnemosyne gate, transition guard; reset on run
--- start and cleared on the confirmed run end.
+-- shape as the others: status-row trigger, inMnemosyne gate, transition guard; it ends with the
+-- ripple (M.affixesOver).
 function M.onLastWordSeen()
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   if mnemLastWord then return end
@@ -634,7 +643,7 @@ end
 -- swarm module's escape ladder and fly-kite must take their GROUNDED branches
 -- (retreat / shield) instead of wedging on a rejected fly (user report 2026-07-28).
 -- Same telemetry-independent shape as Haemophiliac: status-row trigger, inMnemosyne
--- gate, transition guard; reset on run start, cleared on the confirmed run end.
+-- gate, transition guard; it ends with the ripple (M.affixesOver).
 function M.onDelugeSeen()
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end
   if mnemDeluge then return end
@@ -648,7 +657,7 @@ end
 -- ablaze!" and the ground then burns us for ~800 every few seconds ("The roaring
 -- inferno engulfs you as you fight to find a way out.") for as long as we stand in it.
 --
--- Unlike Splinterbark/Deluge this is a per-ROOM state, not a run-wide affix, so it is
+-- Unlike Splinterbark/Deluge this is a per-ROOM state, not an affix of the whole ripple, so it is
 -- latched by the burn line itself rather than a status row and it EXPIRES: if no burn
 -- has landed for a while we have either left or it has gone out. Kept telemetry-
 -- independent for the same reason as the other three -- the safety must work with
@@ -717,13 +726,13 @@ function M.damageNulled(dtype)
   return t[dtype:lower()]
 end
 
--- Restore game tree curing iff Splinterbark had forced it off. Called from onRunEnd (run over ->
--- untainted). No-op unless we turned it off, so it never spuriously re-enables curing.
+-- Restore game tree curing iff Splinterbark or Rimewrought had forced it off. Called from affixesOver (a new
+-- ripple, or the run is over). No-op unless we turned it off, so it never spuriously re-enables curing.
 function M.restoreTreeCuring()
   if not M._treeCuringOff then return end
   M._treeCuringOff = nil
   send("curing tree on")
-  if not M._quiet() then M.echo("Splinterbark cleared -- <green>curing tree on<reset>") end
+  if not M._quiet() then M.echo("The affix on our tattoos is over -- <green>curing tree on<reset>") end
 end
 
 -- ---------------------------------------------------------------------------
@@ -892,12 +901,16 @@ function M.onRipple(n)
   -- users -- a manual-mode basher would otherwise never get the re-latch at all (review
   -- finding, v4.7.192). The once-per-run guard on ataxiaTemp keeps it to a single send.
   if M._relatchBoons then M._relatchBoons() end
-  -- New ripple, new affixes -- the panel's first section changes even when no boon does.
+  -- NEW RIPPLE, NEW AFFIXES (M.affixesOver). Only when the NUMBER changes: a second WADE STATUS in the same ripple must
+  -- not switch them off and on. The rows of this ripple come below this line and switch on what it has.
+  if tonumber(n) and ataxiaTemp.mnemAffixRipple ~= tonumber(n) then
+    ataxiaTemp.mnemAffixRipple = tonumber(n)
+    M.affixesOver()
+  end
+  -- The panel's first section changes even when no boon does.
   if M.bonuses and M.bonuses.refresh then pcall(M.bonuses.refresh) end
-  -- Ongoing effects are re-read from each ripple's WADE STATUS, so damage-suppression
-  -- affixes re-latch per ripple rather than being assumed to persist.
   if ataxiaTemp then
-    ataxiaTemp.mnemNulled = nil
+    ataxiaTemp.mnemNulled = nil -- damage-suppression rows re-latch from each WADE STATUS
     -- Her phial bursts are counted PER RIPPLE: a new ripple is a new fight, so the
     -- disengage threshold must not be pre-armed by the last boss.
     ataxiaTemp.phialBursts = nil
@@ -1430,7 +1443,7 @@ end
 -- divider, collect effect lines, stop on a blank line or the closing divider.
 function M.onEffectsHeader()
   -- v4.7.511: read in the tower with telemetry OFF too. The affix registry (017) needs this
-  -- run's affixes, and before this a player without a tracker token never had them, so
+  -- ripple's affixes, and before this a player without a tracker token never had them, so
   -- `M.hasAffix` was always false. Since v4.7.568 the local history (`mnem affixes`, `mnem library`) is
   -- written for every tracked run too; only the POST needs a token.
   local tracked = M._inRun()

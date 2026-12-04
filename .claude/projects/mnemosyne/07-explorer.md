@@ -704,7 +704,7 @@ branch and the fly-kite both go UP, so both need to know when up is a trap. `S._
 `S._canHover()` is `_canFly()` plus `M.roomAblaze()` — "and even if we could, hanging there is no
 safer than the ground". Four things now feed them:
 
-- **Deluge** (affix, trigger 037, run-wide): all rooms are underwater, so FLY is simply
+- **Deluge** (affix, trigger 037, the whole ripple): all rooms are underwater, so FLY is simply
   rejected — the ladder and the kite take their grounded branches.
 - **Dragged out of the air** (v4.7.168): *"A tentacle shoots up from the ground, wraps itself
   around you, and drags you back to earth."* A DENIZEN can pull us down. This is the third way
@@ -1222,7 +1222,7 @@ the DYING FAST leap at 70% went into a room with a blood pool. Under **Prey** bo
 refused the way back, and the only action left at 28% and 15% health was another attack. Facts and
 lines: `kb/mechanics/mnemosyne-affixes.md`.
 
-- **Prey.** `S._preyTracks()` (009:574) is true when this run's affix list holds `Prey` (the whole
+- **Prey.** `S._preyTracks()` (009:574) is true when this RIPPLE's affix list holds `Prey` (the whole
   name, case-blind) and neither Roll Hide nor Terror of the Skies is held. `S._retreatBlock` (009:589)
   then answers "Prey -- every denizen tracks a retreat, so we fight here", so the ground escape, the
   disengage and both low-HP ladders stay in the room, with nothing torn down (the v4.7.314 rule).

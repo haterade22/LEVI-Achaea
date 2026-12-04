@@ -151,6 +151,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/players/shaman-breach-soulrend-2026-11-14.txt | ANOTHER PLAYER's tip: CURSE <t> BREACH INVOKE SOULREND as a fast fashion burst with manaleech + asthma; unconfirmed by our logs | 2026-11-14 |
 | raw/players/dizziness-fall-2026-10-15.txt | The dizzy fall line ("The ground seems to tilt and you fall with a thump."): it takes balance and cancels the move; dizziness can be uncurable | 2026-10-15 |
 | raw/live/vampire_death_2026-12-03.txt | Mnemosyne ripple 41, v4.7.564: 6 seconds with two nascent vampires, with clock times. Our DIAGNOSE takes the equilibrium 0.1 s before the escape asks for it | 2026-12-03 |
+| raw/live/affixes_each_ripple_2026-12-03.txt | Mnemosyne: the affix list of 34 ripples in two wades. Each ripple has its own one to three | 2026-12-03 |
 | raw/live/icewall_pull_death_2026-12-03.txt | Mnemosyne ripple 41, v4.7.564: our icewall goes up (line and cost), the jump over it is refused on a hurt leg, and a nascent vampire hits on | 2026-12-03 |
 | raw/live/survey_silence_death_2026-12-03.txt | Mnemosyne ripple 41, v4.7.564: a SURVEY that we sent while stunned has no answer, our code thinks that we left the tower, and a manifested nightmare kills us 45 s later | 2026-12-03 |
 | raw/live/mnemosyne_resume_boons_list_2026-12-03.txt | Mnemosyne, profile on v4.7.563: a paused climb resumed at ripple 36 after a restart. The boon screen, the wade status, the whole BOON CLAIMED list (41 boons) and our wrong "1/3 toward It All Ogre Now" | 2026-12-03 |

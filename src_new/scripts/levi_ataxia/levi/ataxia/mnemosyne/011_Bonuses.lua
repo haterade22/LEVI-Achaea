@@ -689,12 +689,10 @@ function M.bonusSections()
   end
 
   -- AFFIXES -- what the ripple is doing TO us, first because it is the thing that kills.
+  -- This ripple's (017), not every affix that the run has seen (v4.7.597).
   local affixes = {}
-  local h = M.history
-  for _, a in ipairs((h and h.affixes) or {}) do
-    if a.run == (h and h.run) then
-      affixes[#affixes + 1] = { text = a.name, colour = "indian_red" }
-    end
+  for _, name in ipairs(sortedKeys(ataxiaTemp and ataxiaTemp.mnemAffixes)) do
+    affixes[#affixes + 1] = { text = name, colour = "indian_red" }
   end
   section("AFFIXES", affixes)
 

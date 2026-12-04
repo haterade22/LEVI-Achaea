@@ -95,14 +95,8 @@ mnemResourceful = false  -- boons reset each run
 mnemFalconersTactics = false  -- boons reset each run
 mnemHomebound = false  -- boons reset each run
 mnemHammerAndNail = false  -- boons reset each run
-mnemHaemophiliac = false  -- affixes reset each run (re-latches from the next WADE STATUS row)
-mnemLastWord = false  -- affixes reset each run (re-latches from the next WADE STATUS row)
--- The affix registry's run set (017, v4.7.511): re-read from the next WADE STATUS.
-if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.affixReset then ataxia.mnemosyne.affixReset() end
-mnemBravado = false  -- affixes reset each run (re-latches from the next WADE STATUS row)
-mnemRimewrought = false -- ...and so does Rimewrought (v4.7.333: tattoos work again)
-mnemFamine = false   -- ...and Famine (v4.7.333: hunger goes back to its own slow clock)
-mnemDeluge = false  -- affixes reset each run (re-latches from the next WADE STATUS row)
+-- No affix of an older ripple is up: the next WADE STATUS switches on what this one has (004, v4.7.597).
+if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.affixesOver then ataxia.mnemosyne.affixesOver(true) end
 mnemRageFuelled = false -- boons reset each run (re-latches from the BOONS row / claim)
 mnemThunderclap = false -- boons reset each run (re-latches from the BOONS row / claim)
 mnemStormcleaver = false
@@ -113,7 +107,6 @@ mnemIcyHeart = false -- boons reset each run (re-latches from the BOONS row / cl
 mnemSongstep = false -- boons reset each run (re-latches from the BOONS row / claim)
 mnemTantrum = false -- boons reset each run (re-latches from the BOONS row / claim)
 mnemBorrowedPower = false -- boons reset each run (re-latches from the BOONS row / claim)
-if ataxiaTemp then ataxiaTemp.mnemNulled = nil end -- damage-suppression affixes re-latch per ripple
 if ataxiaTemp then ataxiaTemp.mnemBoonsRelatched = nil end -- re-latch boons this run
 if ataxiaTemp then ataxiaTemp.brFreeCharge = nil end
 if ataxiaTemp then ataxiaTemp.tantrumRipple = nil end -- Tantrum re-banks on the first ripple

@@ -2,6 +2,37 @@
 
 ---
 
+## 2026-12-03 - v4.7.597: an affix ends with its ripple
+
+**Why.** The death analysis looked at the two deaths of one afternoon (ripple 17, an unbound firestorm elemental). The log said "NOT leaving: Prey" again and again, and
+ripple 17 had no Prey. The wade log confirms it: each ripple has its OWN one to three affixes (34 ripples of two wades, `kb/raw/live/affixes_each_ripple_2026-12-03.txt`). Our
+code kept each affix that it had seen once until the wade ended.
+
+In today's wade, Prey was real in 5 ripples and wrongly on in 15 more. Deluge: 3 and 18. Last Word: 5 and 17. At ripple 17 the old Prey refused 123 retreats and kites.
+
+**What changes in play:** an affix is on only in the ripple that has it.
+
+| Affix | What stayed for the rest of the wade until now |
+|---|---|
+| Prey | no retreat on the ground, no Magi kite, no hit and run (unless a boon cancels Prey) |
+| Deluge | no flight: not to heal, not to kite |
+| Bravado | no shield, no prismatic barrier, hit and run at 2 denizens |
+| Rimewrought | no tattoo (shield, tree), tree curing off, tattoo defences off keep-up |
+| Splinterbark | tree curing off |
+| Last Word, Haemophiliac, and the affixes that spawn on a kill | a wait for 90% health after each room |
+| Famine | food after each room |
+| Sanguine Restoration | a Monk spends rage on Inhibit |
+| Tenderised Flesh, Outcast | their afflictions are not counted for a class cure |
+
+- `M.affixesOver` (new, 004) ends them all when the number in "You wade N ripples deep" changes, and at a run start and a run end. The rows of the same WADE STATUS switch on
+  what the new ripple has. Tree curing and the tattoo keep-up come back at the same moment.
+- `mnem affixes` and the first section of the bonuses window show this ripple's affixes, not all of the wade.
+- After a restart of Mudlet in the middle of a ripple, no affix is known until the next WADE STATUS. Until now the code took all affixes of the run.
+
+**What this does not prove:** that we would have lived. The second fight lasted 92 s. Without the old Prey, the first retreat and the first kite were possible at 95% health (14:11:10). No live wade has tested it.
+
+**Tests:** 4 new cases in `test_affix_registry.lua` with the real `M.onRipple`. `test_swarm_tactics.lua` and `test_mnem_bonuses.lua` use the registry now, not the run's history.
+
 ## 2026-12-03 - v4.7.596: `aconfig artefact scan` does not freeze Mudlet, and each save is much shorter
 
 **Why.** The maintainer: "aconfig artefact scan froze mudlet...". Mudlet did not answer for minutes and then went on. Two faults multiplied:

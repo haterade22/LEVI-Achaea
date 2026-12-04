@@ -1498,17 +1498,10 @@ function S._preyTracks()
   return S._preyAffix()
 end
 
--- Does this run have the affix, whatever boons we hold?
+-- Does this RIPPLE have the affix, whatever boons we hold? The registry (017) knows, with telemetry on or off. An
+-- affix ends with its ripple (M.affixesOver, v4.7.597), so the run's history is no answer here.
 function S._preyAffix()
-  -- v4.7.511: through the registry (017), which also sees the affix with telemetry off. The
-  -- history scan stays as the fallback, so a missing 017 does not switch Prey off in silence.
-  if M.runHasAffix then return M.runHasAffix("Prey") end
-  local h = M.history
-  local run = h and h.run
-  for _, a in ipairs((h and h.affixes) or {}) do
-    if a.run == run and type(a.name) == "string" and a.name:lower() == "prey" then return true end
-  end
-  return false
+  return M.runHasAffix ~= nil and M.runHasAffix("Prey")
 end
 
 -- MAY THIS ESCAPE PUT A MAKLAK WALL BEHIND IT (v4.7.581)? Only through the validated way back: the wall
@@ -3226,7 +3219,7 @@ end
 -- rejected fly (queued fly fails silently; the "recovering" state would then hover
 -- on the ground, attack-gated, until the 60s cap).
 -- Two things make flight unavailable in the tower:
---   * the DELUGE affix ("All rooms are underwater") -- run-wide;
+--   * the DELUGE affix ("All rooms are underwater") -- the whole ripple;
 --   * a denizen that DRAGS US BACK DOWN ("A tentacle shoots up from the ground,
 --     wraps itself around you, and drags you back to earth.") -- per-ripple, because
 --     the thing that yanked us lives on this ripple and will do it again.

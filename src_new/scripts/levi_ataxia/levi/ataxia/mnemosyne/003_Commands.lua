@@ -106,7 +106,7 @@ function M.help()
     { "mnem cards [on|off|maran <hp%>|seasone <hp%>|matic <n>]", "Legend deck auto-draw (maran/seasone/morimbuul/matic/covenant/xylthus)" },
     { "mnem boons", "This run's claimed boons (local history)" },
     { "mnem boonfill", "BOON CONTEMPLATE boons with no description, then every other boon, stalest first" },
-    { "mnem affixes", "This run's affixes, each with our response or \"no response\"" },
+    { "mnem affixes", "This ripple's affixes, each with our response or \"no response\"" },
     { "mnem library", "All-time affix catalogue" },
     { "mnem boondb [filter|export|import]", "All-time BOON catalogue (own file; filter matches name, effect or category)" },
     { "mnem advise", "Score the last boon offer against what you hold (defence first) and recommend one" },

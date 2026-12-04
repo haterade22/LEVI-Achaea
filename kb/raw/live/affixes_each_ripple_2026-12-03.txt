@@ -1,0 +1,37 @@
+Source: the maintainer's own client (Leviticus, Magi), 2026-12-03, two Mnemosyne wades. The affix list of each ripple as the wade log (`mnemosyne/020_Wade_Log.lua`) read it from the game's
+WADE STATUS ("Ongoing effects:"), in the order of the ripples. Run 265 has gaps, because the recorder stopped there (fixed in v4.7.580). One line for each ripple: run, ripple, affixes.
+
+run 265 ripple 6: Airborne
+run 265 ripple 7: Steel Skin
+run 265 ripple 13: Endless Wrath, Snakeblood
+run 265 ripple 15: Blazing, Necromantic, Snakeblood
+run 265 ripple 16: Endless Wrath, Last Word, Prey
+run 265 ripple 17: Meldscorned, Necromantic, Steel Skin
+run 266 ripple 5: Airborne
+run 266 ripple 6: Claustrophobic
+run 266 ripple 7: Fireproof
+run 266 ripple 8: Airborne
+run 266 ripple 9: Terraforming
+run 266 ripple 10: Agoraphobic, Null Magic
+run 266 ripple 11: Last Word, Mysterious
+run 266 ripple 12: Deluge, Impasse
+run 266 ripple 13: Prey, Steel Skin
+run 266 ripple 14: Mysterious, Terraforming
+run 266 ripple 15: Blazing, Grounded, Last Word
+run 266 ripple 16: Airborne, Necromantic, Snakeblood
+run 266 ripple 17: Deluge, Null Magic, Terraforming
+run 266 ripple 18: Blazing, Iceproof, Sanguine Restoration
+run 266 ripple 19: Airborne, Grounded, Sanguine Restoration
+run 266 ripple 20: Prey, Suffering of Abbadon, Terraforming
+run 266 ripple 21: Fireproof, Iceblood, Prey
+run 266 ripple 22: Endless Wrath, Fireproof, Necromantic
+run 266 ripple 23: Iceblood, Steel Skin, Suffering of Abbadon
+run 266 ripple 24: Prey, Sanguine Restoration, Suffering of Abbadon
+run 266 ripple 25: Agoraphobic, Last Word, Suffering of Abbadon
+run 266 ripple 26: Grounded, Khentimen's Enmity, Terraforming
+run 266 ripple 27: Last Word, Sanguine Restoration, Suffering of Abbadon
+run 266 ripple 28: Deluge, Iceblood, Prey
+run 266 ripple 29: Khentimen's Enmity, Snakeblood, Tundral
+run 266 ripple 30: Iceproof, Last Word, Necromantic
+run 266 ripple 31: Claustrophobic, Iceproof, Khentimen's Enmity
+run 266 ripple 32: Blank Mind, Iceblood, Tundral
