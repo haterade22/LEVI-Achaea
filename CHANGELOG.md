@@ -2,6 +2,84 @@
 
 ---
 
+## 2026-12-04 - v4.7.607: wade fixes: health under Bravado, SAFE doors and two buttons, a DIAGNOSE that runs
+
+**Health under Bravado.** The Bravado affix makes us "perpetually reckless", so the prompt and GMCP read
+full health from GO to the end. On 2026-12-04 we died three times in ripple 45 (Blazing, Bravado) with
+every decision row at `hp=100`: Hot Springs waited for 75%, the escape line never came, and each recovery
+waited for recklessness to clear although it never can (10 recoveries, 114 s of 307 s).
+- A health estimate (new `basher/018_Hidden_Health.lua`) runs while recklessness hides our health. It
+  starts from the last real reading, takes off inferno ticks, `Health lost:` lines and the denizen rate
+  measured while health was visible, and adds the heals we see (sip, potash, Hot Springs). It is never
+  below the sip line (80%, 45% while retarded) once sip balance has been up 3 s with no sip, no anorexia
+  and curing on: the server sips whenever health is below that line. Every health read of the basher and
+  the tower uses it.
+- While health is hidden: Hot Springs heals after any hit or burn in the last 30 s; the escape line is at
+  least 50%; a critical estimate gives one more retreat; a heal bar above the proven sip line is that
+  line, so a recovery no longer waits out its 60 s cap for proof that cannot come.
+- "Perpetually reckless" counts as a permanent affliction: recoveries do not wait for it and the cure
+  order does not put it first.
+- Echoes: "HEALTH HIDDEN (...)" once, a line per 25% band, "HEALTH VISIBLE again". Decision rows carry
+  `reckless=1` and `hidden=<why> hpEst=<pct>`.
+
+**The ripple map: SAFE and NEW doors, ESCAPE and HIT AND RUN.** The maintainer asked for a map that shows
+where to run, a button to stop and run to safety, a button for hit and run, and hit and run that starts by
+itself when a room hits very hard.
+- The door to the SAFE room is cyan with "SAFE"; a door into a room never entered is violet with "NEW".
+  `S.safeRoom()` picks it: the room a pull or a hit and run steps back into, else the checked way back
+  into a cleared room, else the panic's ranked door into a cleared room.
+- ESCAPE (button, or `mnem out`): attacks stop, the escape ladder's own move takes the SAFE door (leap,
+  tumble, the icewall and leap, or a flight up outdoors), we heal to 85% and cured next door, then go back
+  in. A second press cancels. The one-retreat rule does not limit it.
+- HIT AND RUN (button, or `mnem swarm hitrun now`) forces hit and run in this room until we leave it or
+  the ripple ends. It also starts by itself when the room's denizens took 30% of our maximum health in
+  6 s, at any wade (`mnem swarm hitrun rate <pct>`, 0 = off); hazard lines do not count. In our logs it
+  would have started 53 s and 93 s before the two firestorm elemental deaths, where the 4000+ rule never
+  fired.
+
+**A DIAGNOSE that runs, and only when it matters.**
+On 2026-12-03 the Magi's round picked DIAGNOSE 294 times; only 17 were followed by a class cure. Why: The DIAGNOSE was queued while equilibrium was down, and the next attack round (about half a second
+later) sent `queue addclearfull`, which deletes everything in the queue. So in most cases the DIAGNOSE never
+ran, no answer came, the hidden count was never reset, and the round asked again 3 seconds later: 284 of
+the 294 picks had such a round within 3 seconds, and in that day's death records 22 of 37 picks got no
+"You are:" answer. Server-side curing also cures hidden afflictions without telling us, so the count only
+went up. And it asked even when the answer could not change anything we do.
+
+The fix: The bashing DIAGNOSE (the round's, and the one sent at the second hidden affliction) now goes
+only when its answer can change a decision:
+- the class cure: it can be used now, fewer than 3 known afflictions a random cure can take, and known plus
+  hidden reach 3; or
+- the lock: one or two of asthma, slickness and anorexia are known, so a hidden venom can be the next step
+  towards a lock (the lock retreat and the lock break read that).
+At most one DIAGNOSE every 8 seconds. After it goes, the attack rounds wait for the answer (the game's full
+affliction list) or 4 seconds, so they can no longer delete it. When prone, the round does not queue it
+(it would wait for us to stand). Every time it is not sent, the decision log says why ("skip diagnose" /
+"diagnose hold"), and the DIAGNOSE at the second hidden affliction is now recorded when it is sent. This
+applies to every class. The swarm recovery's own DIAGNOSE, the "already concentrating" trigger and the fire
+elemental triggers keep their own rules.
+
+**The decision log records every echo.** Each line the system prints in the main window is a row of the
+decision log (`E` rows, `e xN` for a repeat run; `why echoes on|off`), so a wade analysis reads what the
+player saw next to what the system chose. The Magi's pull hit now says why it was not sent.
+
+**Wade analysis.** `tools/wade_db.py` joins the decision log rows, skips and echoes to each wade and
+ripple; `tools/wade_report.py` has a section "What the system decided, and what held us".
+
+**Arcane Will and other "lose N% resistance" boons.** "Gain 25% magical resistance, but lose 10% physical
+resistance" was read as a gain only. A lost resistance is now a weakness, and the boon advisor weights it
+by that damage type's measured share of our damage, as it does a resistance.
+
+**Tests.** `test_hidden_health_2026_12_04.lua` (18), `test_wade_map_escape_2026_12_04.lua` (29),
+`test_basher_diagnose_gate.lua` (13), `test_decision_log_echoes.lua` (23); additions to the affix,
+reckless-priority, decision-log, hit-and-run, DIAGNOSE-shield, bonuses, wade-log and Mnemosyne tests.
+Each part, reverted, fails a test. Not yet seen in the live game.
+
+**Docs.** `.claude/projects/basher/05-safety-systems.md` ("Hidden health"), `basher/README.md` ("The
+bashing DIAGNOSE"), `curing/README.md`, `mnemosyne/04-ripple-map.md`, `05-commands.md`, `07-explorer.md`,
+`decision-log/README.md`, `kb/mechanics/mnemosyne-affixes.md` ("Bravado and Blazing"),
+`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`, the tutorial lesson `wade.orders`, `.claude/AGENTS.md`,
+`docs/plans/magi-decision-review-2026-12-04.md`.
+
 ## 2026-12-04 - v4.7.606: the explorer reads the room's exits and never asks for a manual move
 
 **What the player saw.** v4.7.605 ended the wall loop, but at the third refusal of the same direction it
