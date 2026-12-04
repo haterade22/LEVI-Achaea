@@ -85,6 +85,14 @@ class TheRule(unittest.TestCase):
     def test_the_rule_names_each_checklist_file_and_no_other(self):
         self.assertEqual({lens["file"] for lens in self.rule["lens"]}, {p.name for p in (SKILL / "lenses").glob("*.md")})
 
+    def test_each_folder_with_lua_is_in_the_rule_or_does_not_ship(self):
+        """dmap_src, the second package, owed no review in the first version of the rule."""
+        does_not_ship = {".claude": "templates and old code of the documents", "muddler_project": "generated from src_new"}
+        files = [f for f in rs.git(rs.ROOT, "ls-files", "--cached", "--others", "--exclude-standard", "*.lua").splitlines() if "/" in f]
+        named = {g.split("/")[0] for g in self.rule["shipped"] + [g for lens in self.rule["lens"] for g in lens["paths"]]}
+        self.assertEqual({f.split("/")[0] for f in files} - named - set(does_not_ship), set())
+        self.assertIn("src_new", {f.split("/")[0] for f in files})
+
     def test_each_path_of_the_rule_matches_a_file_of_the_repository(self):
         files = rs.git(rs.ROOT, "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
         globs = self.rule["shipped"] + self.rule["combat"] + self.rule["no_combat"] + [g for row in self.rule["tier1"] + self.rule["lens"] for g in row["paths"]]

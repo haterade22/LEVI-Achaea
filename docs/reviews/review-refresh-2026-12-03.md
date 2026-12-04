@@ -9,13 +9,13 @@ The skill `deep-review` existed from 2026-04-10. In 59 sessions with a transcrip
 Sonnet, whatever the change was. The lists named neither the Trap Sheet nor `.claude/AGENTS.md` nor `kb/`, and some of their checks were
 false or belonged to a gate.
 
-The review has five checklists now, and each check names the release that paid for it. They come from all changelog entries from v4.7.318
+The review has five checklists now, and 38 of the 56 checks name the release that paid for them. They come from all changelog entries from v4.7.318
 to v4.7.597 and from all lessons. A rule (`scope.toml`) picks the checklists and the model from the changed files and lines, and
 `tools/ci_local.py` ends each run with the review that the branch owes. What a machine can decide went into three gates. They list 19
 places in active code, see below.
 
 Seven known defects are replay cases. With the same model and the same question, the old lists found six of the seven, and the new
-checklists found all seven. So the main fault of the old review was that nothing started it. Its text was the smaller one.
+checklists found all seven, one of them not in each answer (below). So the main fault of the old review was that nothing started it. Its text was the smaller one.
 
 A Windows task looks once a day if enough new records exist. Then a program corrects the checklists, proves them and opens a pull request.
 The maintainer merges it.
@@ -43,7 +43,9 @@ The maintainer merges it.
 | `claim-counts-before-the-answer` | v4.7.595 | found | found | not asked |
 | `a-count-in-brackets` | v4.7.562 | found | found | not asked |
 
-One answer is one sample. Only the first case was asked more than once. Each question named two to four files and one system; a review
+One answer is one sample. Only the first case was asked more than once. Later the same evening the program asked it five times more, with this
+checklist and with the one of its own first run: two answers found it and three did not. So the new text finds that defect in 5 of 8 answers, and the old
+one in 0 of 6. Each question named two to four files and one system; a review
 of a whole release is harder than that, and no replay measures it.
 
 ## Classes

@@ -18,13 +18,13 @@ HEADER = "--[[mudlet\ntype: trigger\nname: x\nattributes:\n  isActive: '%s'\npat
 
 
 class CheckWrap(unittest.TestCase):
-    def run_main(self, triggers, regex_as_text=None):
+    def run_main(self, triggers, regex_as_text=None, allowlist=None):
         """(exit status, what it said) for {file name: (isActive, [(pattern as YAML, type)])}."""
         with tempfile.TemporaryDirectory() as root:
             for name, (active, rows) in triggers.items():
                 text = HEADER % (active, "".join("- pattern: %s\n  type: %d\n" % row for row in rows))
                 (Path(root) / name).write_text(text, encoding="utf-8")
-            with mock.patch.object(cw, "TRIGGERS", Path(root)), mock.patch.object(cw, "ALLOWLIST", set()), \
+            with mock.patch.object(cw, "TRIGGERS", Path(root)), mock.patch.object(cw, "ALLOWLIST", allowlist or {}), \
                     mock.patch.object(cw, "REGEX_AS_TEXT", regex_as_text or {}), contextlib.redirect_stdout(io.StringIO()) as out:
                 return cw.main(), out.getvalue()
 
@@ -55,6 +55,11 @@ class CheckWrap(unittest.TestCase):
     def test_a_pattern_wider_than_a_row_fails(self):
         self.assertEqual(self.run_main({"1.lua": ("yes", [("x" * 119, 0)])})[0], 1)
         self.assertEqual(self.run_main({"1.lua": ("yes", [("x" * 118, 0)])})[0], 0)
+
+    def test_a_known_wide_file_does_not_excuse_one_more_and_its_row_goes_with_the_fault(self):
+        wide, more = ("x" * 119, 0), ("y" * 119, 0)
+        for rows, status in (([wide], 0), ([wide, more], 1), ([("x", 0)], 1)):
+            self.assertEqual(self.run_main({"1.lua": ("yes", rows)}, allowlist={"1.lua": 1})[0], status, rows)
 
     def test_an_empty_walk_is_not_a_pass(self):
         self.assertEqual(self.run_main({})[0], 2)

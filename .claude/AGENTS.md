@@ -8,8 +8,8 @@ of v4.7.543), and the maintainer found most defects in a log or a death. Two rul
 
 - **A duty needs a place where each session passes.** `tools/ci_local.py` runs before each push, so its last rows name the review that the
   branch owes (`tools/review_scope.py`). When you add a duty, name the command that says it. A skill alone is an offer.
-- **A checklist is fed by our own defects, or it goes stale.** Each check in `.claude/skills/deep-review/lenses/` names the release that paid
-  for it. `docs/ai-includes/review-refresh.md` says how they stay up to date.
+- **A checklist is fed by our own defects, or it goes stale.** A check in `.claude/skills/deep-review/lenses/` names the release that paid
+  for it; a check without one is the first that a refresh cuts. `docs/ai-includes/review-refresh.md` says how they stay up to date.
 
 ## Pitfalls learned 2026-09-19 -- 2026-09-25 (v4.7.326 -- v4.7.356)
 

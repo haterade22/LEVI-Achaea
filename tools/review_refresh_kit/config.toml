@@ -15,7 +15,7 @@ first_since = "2026-09-18"                 # used until the first record exists
 
 [due]
 # The changelog is our record of each defect: every fix is a version with its "why" (CLAUDE.md, "Documentation-First"). So each new
-# changelog entry counts as a record, beside the root cause records of reviews. 117 versions were released from 2026-11-13 to 2026-12-03.
+# changelog entry counts as a record, beside the root cause records of reviews. 117 entries came from 2026-11-13 to 2026-12-03.
 entry_files = ["CHANGELOG.md"]
 records = 120                # this many new records make a refresh due: about three weeks at that rate ...
 days = 45                    # ... or this many days ...
