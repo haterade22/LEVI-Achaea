@@ -33,24 +33,20 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: Placing a hand upon each of your shoulders, a burly troll dweller shakes you furiously, sending you flailing backwards.
-  type: 3
-- pattern: Cackling evilly, a blood-spattered jester incants a brief charm spell, when suddenly numerous scathing blisters
-    break out upon your skin.
-  type: 3
-- pattern: An axe-wielding dwarven patient brings the sharp point of his weapon down upon your skull, causing your vision
-    to blur as your eyes water.
-  type: 3
-- pattern: Raising his sword high above his head, a cyclops guard lets out a roar of impotent rage before bringing the blade
-    down in a misjudged swing just short of your neck.
-  type: 3
+- pattern: Placing a hand upon each of your shoulders, a burly troll dweller shakes you furiously
+  type: 2
+- pattern: Cackling evilly, a blood-spattered jester incants a brief charm spell
+  type: 2
+- pattern: An axe-wielding dwarven patient brings the sharp point of his weapon down upon your skull
+  type: 2
+- pattern: Raising his sword high above his head, a cyclops guard lets out a roar of impotent rage
+  type: 2
 - pattern: A rockhide basilisk turns his sightless gaze upon you as you feel your muscles tighten and freeze painfully.
   type: 3
 - pattern: A deafening howl fills the air, causing you to stumble backwards in great pain and cover your bleeding ears.
   type: 3
-- pattern: Screams and cries rise all around you and you are drawn into their suffering as you feel the life being sucked
-    from within you.
-  type: 3
+- pattern: Screams and cries rise all around you and you are drawn into their suffering
+  type: 2
 - pattern: A vicious ghast looms over you as an icy gust of wind chills your bones.
   type: 3
 - pattern: Joints clattering as he lunges forward, an accursed skeleton pierces your stomach with two rust-eaten rapiers.
@@ -62,9 +58,8 @@ patterns:
   type: 3
 - pattern: With a disgusting squelch, a flesh-eating slug unleashes a massive wave of boiling acid, searing your flesh.
   type: 3
-- pattern: A flesh-eating slug lets out a high-pitched shriek and begins to boil madly. He releases noxious fumes, causing
-    you to gag and vomit uncontrollably.
-  type: 3
+- pattern: A flesh-eating slug lets out a high-pitched shriek and begins to boil madly.
+  type: 2
 - pattern: A flesh-eating slug rushes forward and bodily slams his bulk into you, knocking you to the ground.
   type: 3
 - pattern: Underlord Seroth conjures a magical ball of energy and with a single motion, sends it flying into your body.
@@ -111,9 +106,8 @@ patterns:
 - pattern: Gripping his staff in both hands, a mhun conjuror rears back and swings down, knocking your legs out from under
     you.
   type: 3
-- pattern: Commander Kalesh roars, enraged, and charges headlong at you, his considerable bulk giving him enough momentum
-    to send you sprawling to the floor.
-  type: 3
+- pattern: Commander Kalesh roars, enraged, and charges headlong at you
+  type: 2
 - pattern: Bellowing in rage, Commander Kalesh sweeps his axe in a wide arc, knocking down all who are in its way.
   type: 3
 - pattern: Commander Kalesh roars with adrenaline as he swings his keen battleaxe at you.
@@ -134,14 +128,12 @@ patterns:
   type: 3
 - pattern: An accursed skeleton slashes brutally with his weapon, sending pain and horror along it toward you.
   type: 3
-- pattern: A sudden, excruciating pain overcomes your body as a pair of glowing, red eyes stares intently at you from within
-    a thick hood.
-  type: 3
+- pattern: A sudden, excruciating pain overcomes your body as a pair of glowing, red eyes stares intently
+  type: 2
 - pattern: A decaying lich reaches out to touch you with a bony finger, a wicked gleam in his eyes.
   type: 3
-- pattern: With eyes closed, Malvoc, the Unholy chants dark prayers as he gestures through the air, and with a sudden motion
-    he flings his eyes open.
-  type: 3
+- pattern: With eyes closed, Malvoc, the Unholy chants dark prayers as he gestures through the air
+  type: 2
 - pattern: A shambling zombie's clenched fist comes crashing towards you and slams directly into your solar plexus.
   type: 3
 ]]--

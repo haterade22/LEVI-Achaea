@@ -51,36 +51,29 @@ patterns:
   type: 3
 - pattern: Bloodshot eyes glowering, a jester throws his head back, uttering a shrill cackle.
   type: 3
-- pattern: Torn scabs around her eyelids leak blood as a blind woman furrows her brow in rage, breathing heavily between bared
-    teeth.
-  type: 3
+- pattern: Torn scabs around her eyelids leak blood as a blind woman furrows her brow in rage
+  type: 2
 - pattern: 'The blow is too much for the weakened form '
   type: 2
 - pattern: Closing his eyes and shaking his head, Ulthor looks up gradually as silent, unnerving madness plays upon his features.
   type: 3
 - pattern: A wicked, insane screech escapes a crawling Tsol'aa's lips as his neck bends backwards, his body shaking with fury.
   type: 3
-- pattern: Stroking guardedly at her wings, a maniacal atavian glowers with rage, spitting upon the ground below her hovering
-    feet.
-  type: 3
-- pattern: A shady dealer quickly removes a small packet, shoving the contents up his nose. Breathing deeply, he opens his
-    eye and stares at you, livid with heightened energy and anger.
-  type: 3
+- pattern: Stroking guardedly at her wings, a maniacal atavian glowers with rage
+  type: 2
+- pattern: A shady dealer quickly removes a small packet, shoving the contents up his nose.
+  type: 2
 - pattern: Seething with insanity and anger, a dwarven patient tilts his head back, uttering a deep battle cry.
   type: 3
 - pattern: The floor shakes slightly as a troll dweller topples over, landing upon the ground with a resounding thud.
   type: 3
-- pattern: Lifeless hands release the hilt of a heavy axe as a dwarven patient drops to the ground, falling beside his clanking
-    weapon.
-  type: 3
-- pattern: The sadistic grin painted upon this jester's face droops slightly as he frowns and falls to his feet, quivering
-    in pain.
-  type: 3
-- pattern: Raising a blow dart to his mouth, a Qurnok warrior exhales a blast of air which quickly sends two darts into your
-    chest.
-  type: 3
-- pattern: ^Unable to maintain cohesion, (.+)'s mutated and warped flesh sloughs off from \w+ bones as \w+ collapses to the
-    ground in a twisted heap.$
+- pattern: Lifeless hands release the hilt of a heavy axe as a dwarven patient drops to the ground
+  type: 2
+- pattern: The sadistic grin painted upon this jester's face droops slightly as he frowns
+  type: 2
+- pattern: Raising a blow dart to his mouth, a Qurnok warrior exhales a blast of air
+  type: 2
+- pattern: ^Unable to maintain cohesion, .{1,60}'s mutated and warped flesh
   type: 1
 - pattern: ^(.+) is tormented by horrific visions from the Plane of Chaos.$
   type: 1
@@ -92,8 +85,7 @@ patterns:
   type: 1
 - pattern: 'Sharp gusts of wind whip across '
   type: 2
-- pattern: ^The lightning arcs about \w+ body, bursting \w+ heart and roasting \w+ own organs inside \w+ body as \w+ quickly
-    perishes.$
+- pattern: ^The lightning arcs about \w+ body, bursting \w+ heart and roasting \w+ own organs
   type: 1
 - pattern: The sharp winds tormenting
   type: 2
@@ -103,9 +95,8 @@ patterns:
   type: 3
 - pattern: A striped regasco panics, darting back and forth wildly.
   type: 3
-- pattern: In an attempt to thwart its attackers, a subtle snatcher swims downward and kicks up a cloud of sand, making it
-    impossible to see through the murky waters.
-  type: 3
+- pattern: In an attempt to thwart its attackers, a subtle snatcher swims downward
+  type: 2
 - pattern: ^Blood continues to spurt out of (.+)'s eyes, ears, nose, and mouth.$
   type: 1
 - pattern: ^The blood spurting from (.+) slows to a trickle.$
@@ -122,9 +113,8 @@ patterns:
   type: 3
 - pattern: The body of an armoured boalisk shudders and strains in the final throes of death.
   type: 3
-- pattern: The deadly arachnid releases an annoyed, unearthly screech as the ocelli mounted atop its head shiver bristly in
-    agitation.
-  type: 3
+- pattern: The deadly arachnid releases an annoyed, unearthly screech as the ocelli mounted atop its head
+  type: 2
 - pattern: A ghost bat screeches angrily at you, forcing you to clamp your hands over your ears in agony.
   type: 3
 - pattern: ^.+ clutches \w+ sides and howls in pain.$
@@ -135,9 +125,8 @@ patterns:
   type: 1
 - pattern: ^(.+) arches \w+ back in agony as a desolating rite constricts \w+ body.$
   type: 1
-- pattern: Lifting its head and letting loose one final howl, a plated fernbeast's feet collapse beneath it as it falls to
-    the ground in a motionless heap.
-  type: 3
+- pattern: Lifting its head and letting loose one final howl, a plated fernbeast's feet collapse
+  type: 2
 - pattern: ^The white-hot flames searing .+'s flesh flare in intensity.$
   type: 1
 - pattern: 'As the icy flames claw at '

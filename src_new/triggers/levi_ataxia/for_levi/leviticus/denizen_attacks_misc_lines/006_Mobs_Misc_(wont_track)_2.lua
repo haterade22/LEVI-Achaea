@@ -37,18 +37,16 @@ patterns:
   type: 3
 - pattern: A shambling zombie clutches his sides and howls in pain.
   type: 3
-- pattern: A massive outstretched arm comes crashing towards you as a shambling zombie slams it into you, snapping your bones
-    with a crunching sound.
-  type: 3
+- pattern: A massive outstretched arm comes crashing towards you as a shambling zombie slams it into you
+  type: 2
 - pattern: With a disgusting squelch, a flesh-eating slug unleashes a massive wave of boiling acid, searing your flesh.
   type: 3
 - pattern: A decaying lich conjures a magical ball of energy and with a single motion, sends it flying into your body.
   type: 3
 - pattern: A fairy Lady of Sidhe pulls a sharp crystal shard from her hair and punctures you with it.
   type: 3
-- pattern: A fairy Lady of Sidhe crafts a globe of flame within her palm and throws it at you. As it explodes on you, serpentine
-    ropes of fire snake from it, wrapping around you tightly.
-  type: 3
+- pattern: A fairy Lady of Sidhe crafts a globe of flame within her palm and throws it at you.
+  type: 2
 - pattern: A charging Cyclops lopes towards you, ramming into you with enough force to shatter bones.
   type: 3
 - pattern: An annoyed look flashes over Rhoswen, a fairy merchant's face as she throws a cloud of iridescent powder over you.
@@ -63,20 +61,17 @@ patterns:
   type: 3
 - pattern: The conch shell around a lake fairy's throat begins to glow, striking you with a blinding and painful light.
   type: 3
-- pattern: A fairy Knight of Sidhe whirls his weapon expertly, almost slicing you in half before impaling you upon its razor-sharp
-    edge.
-  type: 3
+- pattern: A fairy Knight of Sidhe whirls his weapon expertly, almost slicing you in half
+  type: 2
 - pattern: A Fomori of Unsidhe utters a guttural word, causing gangrenous sores to burst over your flesh.
   type: 3
 - pattern: A Fomori of Unsidhe balls a meaty fist up and slams it into your jaw, making your head spin.
   type: 3
 - pattern: A Fomori of Unsidhe sinks his rotting teeth into your arm, poisoning you as blood drips from his mouth.
   type: 3
-- pattern: The ground swirls around you as Gwyllion, the Swamp Crone calls upon the sprites of the bog. Thick muddy arms wrap
-    around you, crushing you tightly.
-  type: 3
-- pattern: ^A cunning black wolf springs at you with his claws spread, his body slams into you and sends you crashing to the
-    ground in a flurry of fur and flashing fangs\.$
+- pattern: The ground swirls around you as Gwyllion, the Swamp Crone calls upon the sprites of the bog.
+  type: 2
+- pattern: ^A cunning black wolf springs at you with his claws spread, his body slams into you
   type: 1
 - pattern: A crazed kelpie's hooves canter in the air as he sends them crashing into you painfully.
   type: 3
