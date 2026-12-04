@@ -70,6 +70,8 @@ automate this". The rules of the game: `kb/items/environment-sceptre.md`.
 - **It costs balance** (2 s for each gem, OURS), so it does not start and does not go on while the explorer
   sweeps, while the basher is on with a denizen here, or below 90% health.
 - At the end it asks the game for the new list: that is the proof.
+- **Live, 2026-12-03:** `levi sceptre insert` put 145 of 145 gems in, in 289 s, with no retry (`kb/raw/live/sceptre_insert_run_2026-12-03.txt`).
+  `levi sceptre fill` has not run in the game yet.
 
 ## Duplicates (`stocklog extras`)
 

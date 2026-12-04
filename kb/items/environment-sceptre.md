@@ -4,6 +4,7 @@ confidence: mixed (tagged per claim)
 sources:
   - kb/raw/help/19.25.6_environment-sceptre.txt
   - kb/raw/live/sceptre_gems_2026-12-03.txt
+  - kb/raw/live/sceptre_insert_run_2026-12-03.txt
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/046_Sceptre_Gems.lua
 last_verified: 2026-12-03
@@ -28,19 +29,25 @@ gems come from stockings.
 | `SCEPTRE INSERT <gem> [env]` | Puts a gem in. It cannot be undone. An attuned gem goes to its own environment; an unattuned one needs the environment in the command |
 | `SCEPTRE UNATTUNE <gem>` | Takes the attunement away. After the first gem, an environment also takes unattuned ones |
 | `SCEPTRE INFO` | A table: environment, level, progress to the next level. `1  1/2` = 2 gems in, `2  2/3` = 5 in, `3  n/a` = full |
-| Cost of an insert | **2.0 s of balance** (OURS, one reading: "Balance used: 2.0s."). It ran while equilibrium was not back |
+| Cost of an insert | **2.0 s of balance** (OURS, 146 of 146 readings: "Balance used: 2.0s."). It ran while equilibrium was not back |
 | The insert line | "You insert a scintillating gem of the River into the sceptre, it snapping into place with a satisfying click." (OURS) |
+| The line of a new power | "A lavishly bejewelled sceptre grows warm in your hands as it blazes with light.", right after the insert line of the third and the sixth gem (OURS: 59 times in 145 inserts, and 59 powers were reached) |
 | Trade | A gem is worth 2 bound credits. The sceptre itself cannot be traded in |
 
 **Not known:** the answer to `SCEPTRE UNATTUNE`, its cost, the name of an unattuned gem, and whether
 `SCEPTRE INFO` lists an environment with no gem. Ours had at least one in each of the 37.
 
-## Ours, 2026-12-03 (17:22 to 17:28)
+## Ours, 2026-12-03
+
+Before (17:22 to 17:28):
 
 Five environments were full (Catacombs, Constructed underground, Forest, Freshwater, Urban), Path was at
 level 2, and the other 31 at level 1. We held 249 gems. 145 of them fit into their own environments. Then 7
 are missing: Storm 2, Trees 2, Vessel 2 and Tundra 1. Seven spare gems can fill them, and 97 stay over,
 worth 194 bound credits.
+
+After `levi sceptre insert` (18:00): 33 environments are full. Storm, Trees and Vessel have 4 gems and Tundra has 5.
+We hold 104 gems, all of them spare.
 
 ## For our code
 

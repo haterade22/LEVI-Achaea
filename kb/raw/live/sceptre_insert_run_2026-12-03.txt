@@ -1,0 +1,88 @@
+Source: OURS (Leviticus, profile on v4.7.593), 2026-12-03, 17:55 to 18:00, rows of the live Mudlet buffer, unedited.
+The first live run of `levi sceptre insert`: 145 gems in 289 s. Rows that begin with (LEVI), the prompts and the (((( rows are
+our own echoes. The buffer of the run has 145 insert lines, each with "Balance used: 2.0s.", and 59 "grows warm" lines.
+
+--- the first gems: Beach had 1, so the second one brings it to 3 and the fifth one to 6 ---
+(LEVI): Sceptre: 145 gems, about 5 minutes. `levi sceptre stop` stops it.
+17:55:25:260 [11946] [83] |(399967)|[] Target: Burns 0
+You insert a scintillating gem of the Beach into the sceptre, it snapping into place with a satisfying click.
+Balance used: 2.0s.
+17:55:25:317 [11946] [83] |(399967)|[] Target: Burns 0
+You are dismayed as the corpse of an accursed skeleton turns to dust in your hands.
+17:55:27:000 [11946] [84] |(399967)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 1.983 ))))))))))))))))))))
+You insert a scintillating gem of the Beach into the sceptre, it snapping into place with a satisfying click.
+A lavishly bejewelled sceptre grows warm in your hands as it blazes with light.
+Balance used: 2.0s.
+17:55:27:304 [11946] [84] |(399967)|[] Target: Burns 0
+You can use Stormbolt again.
+You can use Squeeze again.
+17:55:27:434 [11946] [84] |(399967)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 1.96 ))))))))))))))))))))
+You insert a scintillating gem of the Beach into the sceptre, it snapping into place with a satisfying click.
+Balance used: 2.0s.
+17:55:29:311 [11946] [84] |(399967)|[] Target: Burns 0
+The coalescence of power suffusing you flickers and dies.
+17:55:29:437 [11946] [84] |(399967)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 1.856 ))))))))))))))))))))
+You insert a scintillating gem of the Beach into the sceptre, it snapping into place with a satisfying click.
+Balance used: 2.0s.
+17:55:31:297 [11946] [84] |(399967)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 1.921 ))))))))))))))))))))
+You insert a scintillating gem of the Beach into the sceptre, it snapping into place with a satisfying click.
+(LEVI): Sceptre: Beach done, 5 of 145 gems are in.
+A lavishly bejewelled sceptre grows warm in your hands as it blazes with light.
+Balance used: 2.0s.
+17:55:33:283 [11946] [92] |(399967)|[] Target: Burns 0
+
+--- the last gem, and SCEPTRE INFO after it ---
+You insert a scintillating gem of the Water into the sceptre, it snapping into place with a satisfying click.
+Balance used: 2.0s.
+18:00:12:528 [11946] [100] |(399967)|[] Target: Burns 0
+(((((((((((((((((((( BALANCE: 1.948 ))))))))))))))))))))
+You insert a scintillating gem of the Water into the sceptre, it snapping into place with a satisfying click.
+(LEVI): Sceptre: 145 gems are in. I ask the game for the new list.
+A lavishly bejewelled sceptre grows warm in your hands as it blazes with light.
+Balance used: 2.0s.
+18:00:14:529 [11946] [100] |(399967)|[] Target: Burns 0
+Environment               Level           Progress
+-------------------------------------------------------------------------------
+Beach                     3               n/a
+Blighted                  3               n/a
+Catacombs                 3               n/a
+Constructed underground   3               n/a
+Desert                    3               n/a
+Earthen                   3               n/a
+Flames                    3               n/a
+Forest                    3               n/a
+Freshwater                3               n/a
+Garden                    3               n/a
+Grasslands                3               n/a
+Hills                     3               n/a
+Jungle                    3               n/a
+Lava Fields               3               n/a
+Magma Caves               3               n/a
+Mountains                 3               n/a
+Natural underground       3               n/a
+Ocean                     3               n/a
+Ocean floor               3               n/a
+Path                      3               n/a
+Planar Highway            3               n/a
+Polar                     3               n/a
+River                     3               n/a
+Road                      3               n/a
+Ruins                     3               n/a
+Sewer                     3               n/a
+Skies                     3               n/a
+Stars                     3               n/a
+Storm                     2               1/3
+Swamp                     3               n/a
+Trees                     2               1/3
+Tundra                    2               2/3
+Urban                     3               n/a
+Valley                    3               n/a
+Vessel                    2               1/3
+Wastelands                3               n/a
+Water                     3               n/a
+-------------------------------------------------------------------------------
+

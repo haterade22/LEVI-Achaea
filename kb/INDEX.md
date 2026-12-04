@@ -102,6 +102,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/help/13.7_healing-and-curing.txt, 13.9_body-part-damage.txt | HELP 13.7, 13.9 | 2026-10-10 |
 | raw/help/19.10.1, .2, .3, .4, .6 (artefacts), 19.10.13_artefact-tradein.txt | HELP: each artefact with its power and price; how to trade one in and how to merge a look | 2026-12-03 |
 | raw/live/artefact_tradein_2026-12-03.txt | ARTEFACT TRADEIN: the offer, and the line of the trade after CONFIRM | 2026-12-03 |
+| raw/live/sceptre_insert_run_2026-12-03.txt | The first live run of `levi sceptre insert`: 145 gems in 289 s, the line of a new power, and SCEPTRE INFO after it | 2026-12-03 |
 | raw/help/19.25.6_environment-sceptre.txt, raw/live/sceptre_gems_2026-12-03.txt | HELP ENVIRONMENT SCEPTRE; our SCEPTRE INFO, one insert with its cost, and the 249 gems we held. Read by `test_sceptre_gems.lua` | 2026-12-03 |
 | raw/help/19.25.7_logosmas-stockings.txt, 19.25.19_promo-consumables.txt, 17.7.2_logosmas.txt, 6.11.5_portable-trading-carts.txt | HELP: what a stocking can give; consumables; the December event; carts from a wooden box of parts | 2026-12-03 |
 | raw/help/4.6_equilibrium-and-balance.txt, 4.6.1_queueing.txt | HELP 4.6, 4.6.1 | 2026-10-10 |
