@@ -110,7 +110,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/002_Denizen_Clean-up.lua': 10,
     'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/005_Mobs_Misc_(wont_track).lua': 9,
     'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/006_Mobs_Misc_(wont_track)_2.lua': 5,
-    'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/010_Denizen_Clean-up_2.lua': 8,
     'levi_ataxia/for_levi/leviticus/determine_class/001_Airlord_Class_Grab.lua': 1,
     'levi_ataxia/for_levi/leviticus/devastate/002_Legs.lua': 1,
     'levi_ataxia/for_levi/leviticus/domination_stuff/007_Bubonis.lua': 1,

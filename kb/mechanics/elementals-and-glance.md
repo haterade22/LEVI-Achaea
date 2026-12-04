@@ -7,7 +7,7 @@ code:
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua
   - src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/008_Explorer.lua
   - src_new/triggers/levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/010_Denizen_Clean-up_2.lua
-last_verified: 2026-10-21
+last_verified: 2026-12-04
 ---
 
 # Elemental denizens, and what GLANCE shows of a room's denizens
@@ -31,7 +31,10 @@ see them before it walks in.
 - "A greater earth elemental breaks a large chunk away from its rocky form and hurls it at you..."
 - "As a greater earth elemental wraps a massive hand around your torso and squeezes you tightly,
   you feel it draining away your will to live."
-- **Confidence:** CONFIRMED (live). **Source:** `010_Denizen_Clean-up_2.lua:72-80`.
+- **Confidence:** CONFIRMED (live). **Source:** the full lines are in
+  `src_new/tests/test_denizen_cleanup2_wrap.lua`; the gag `010_Denizen_Clean-up_2.lua:72-77` keeps only
+  the phrase of the first row. These lines are longer than one row (119 to 124 columns), so a
+  whole-line pattern of them never matched (fixed in v4.7.608). No capture of them is in `kb/raw/`.
 
 ### Room prose for several denizens of one kind
 - Two or more of the same denizen print as ONE sentence in the room prose, mid-paragraph:

@@ -2,6 +2,25 @@
 
 ---
 
+## 2026-12-04 - v4.7.608: the denizen gag matches the long elemental lines
+
+**What was wrong.** The gag "Denizen Clean-up 2" (`denizen_attacks_misc_lines/010`) hides denizen attack
+lines while the basher runs. Nine of its patterns were type 3, the EXACT WHOLE LINE, of a text longer than
+one row: the server wraps at 119 to 124 columns, so these patterns never matched. Four of them also had
+two words joined ("yourface", "andsmoke", "andmagma", "withinreach"), copied from a wrapped paste. The
+lines are the attacks of the greater water, earth and fire elementals, the lesser fire elemental, and
+Balorr's stare.
+
+**What changed.** Each of the nine is now type 2 (a substring) with an early phrase of the first row. The
+row of `check_wrap.py`'s allowlist for this file is removed: the file has no long pattern now. The second
+row of a wrapped line is not hidden, as before for every gagged line that wraps.
+
+**Test.** `test_denizen_cleanup2_wrap.lua` runs the real patterns against each line wrapped at 100, 119 and
+124 columns. With the old patterns, 10 of its 11 tests fail. The lines are modelled on the old patterns;
+`kb/raw/` has no capture of them.
+
+---
+
 ## 2026-12-04 - v4.7.607: wade fixes: health under Bravado, SAFE doors and two buttons, a DIAGNOSE that runs
 
 **Health under Bravado.** The Bravado affix makes us "perpetually reckless", so the prompt and GMCP read
