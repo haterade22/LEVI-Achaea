@@ -7,6 +7,8 @@ its size cap). The row kinds are in the header comment of 034 and in each file's
     # LEVI decision log | version 4.7.540 | started 2026-11-28 14:02:00 | class Magi [| part 2]
     14:02:11.204 D 412 basher | pick hellfumes: <why> | skip erode: <why>; quake: <why> | sent <text> | facts hp=62 ...
     14:02:20.410 R 412 x14 9.2s          (record 412 repeated: x14 rounds in all, 9.2 s from first to last)
+    14:02:21.000 E (MNEM): [swarm] hit and run       (one line that we echoed in the main window; "|" may be in it)
+    14:02:30.000 e x3 4.1s                           (the last E row repeated: x3 in all, 4.1 s from first to last)
     14:03:00.000 # reloaded, version 4.7.540
 
     python tools/decision_import.py                    # copy new logs, print a summary of each
@@ -32,6 +34,7 @@ PROFILES = os.path.join(os.path.expanduser("~"), ".config", "mudlet", "profiles"
 ROW = re.compile(r"^(\d\d):(\d\d):(\d\d)\.(\d\d\d) (\S+) ?(.*)$")
 HEADER = re.compile(r"^# LEVI decision log \| version (\S+) \| started (\S+ \S+) \| class (.+?)(?: \| part (\d+))?$")
 REPEAT = re.compile(r"^(\d+) x(\d+) ([\d.]+)s$")
+ECHO_REPEAT = re.compile(r"^x(\d+) ([\d.]+)s$")
 SILENT = "nothing was sent and no reason was given"
 STOPPED = "the round stopped before it finished"
 LABELS = ("pick", "hold", "skip", "sent", "dropped", "facts")
@@ -76,7 +79,7 @@ def parse_d(text):
 
 def parse(path):
     """One log file -> {"header": dict or None, "records": [...], "repeats": [...], "notes": [...]}."""
-    out = {"header": None, "records": [], "repeats": [], "notes": [], "rows": 0}
+    out = {"header": None, "records": [], "repeats": [], "notes": [], "rows": 0, "echoes": [], "echo_repeats": [], "seq": []}
     with open(path, encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             line = raw.rstrip("\n")
@@ -100,10 +103,23 @@ def parse(path):
                 rec = parse_d(text)
                 rec["t"], rec["stamp"], rec["text"] = t, stamp, text
                 out["records"].append(rec)
+                out["seq"].append(("D", rec))
             elif kind == "R":
                 r = REPEAT.match(text)
                 if r:
-                    out["repeats"].append({"t": t, "id": r.group(1), "n": int(r.group(2)), "dur": float(r.group(3))})
+                    rep = {"t": t, "id": r.group(1), "n": int(r.group(2)), "dur": float(r.group(3))}
+                    out["repeats"].append(rep)
+                    out["seq"].append(("R", rep))
+            elif kind == "E":
+                echo = {"t": t, "stamp": stamp, "text": text, "n": 1, "dur": 0.0}
+                out["echoes"].append(echo)
+                out["seq"].append(("E", echo))
+            elif kind == "e":
+                r = ECHO_REPEAT.match(text)
+                if r:
+                    rep = {"t": t, "n": int(r.group(1)), "dur": float(r.group(2))}
+                    out["echo_repeats"].append(rep)
+                    out["seq"].append(("e", rep))
             elif kind == "#":
                 out["notes"].append(text)
     return out
@@ -154,6 +170,24 @@ def summarise(paths):
     return systems, notes
 
 
+def echo_summary(paths):
+    """The E rows of a session: {"lines": E rows, "rounds": lines counting each e run in full, "top": Counter of masked texts}.
+    An e row belongs to the E row before it (in file order, also across the part files of a session)."""
+    out = {"lines": 0, "rounds": 0, "top": collections.Counter()}
+    last = None
+    for path in paths:
+        for kind, row in parse(path)["seq"]:
+            if kind == "E":
+                last = row
+                out["lines"] += 1
+                out["rounds"] += 1
+                out["top"][mask(row["text"])] += 1
+            elif kind == "e" and last is not None:
+                out["rounds"] += row["n"] - 1
+                out["top"][mask(last["text"])] += row["n"] - 1
+    return out
+
+
 def report(path_group):
     first = parse(path_group[0])
     h = first["header"] or {}
@@ -173,6 +207,10 @@ def report(path_group):
             print("    skips by reason: " + "; ".join(f"{k} x{n}" for k, n in s["skips"].most_common(8)))
         print(f"    \"{SILENT}\": {s['silent']}; round stopped early: {s['stopped']}; "
               f"dropped by a filter: {s['dropped']}; sent: {s['sent']}")
+    echoes = echo_summary(path_group)
+    if echoes["lines"]:
+        print(f"  echoes: {echoes['lines']} lines, {echoes['rounds']} with repeats counted; most often: "
+              + "; ".join(f"{k} x{n}" for k, n in echoes["top"].most_common(5)))
     cut = [n for n in notes if "dropped" in n or "cap" in n or "reloaded" in n]
     for n in cut[:5]:
         print(f"  note: {n}")

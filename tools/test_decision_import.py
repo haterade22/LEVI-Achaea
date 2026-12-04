@@ -90,6 +90,55 @@ class Parse(unittest.TestCase):
                          ["2026-11-28_140200_Magi.log", "2026-11-28_140200_Magi_part2.log"])
 
 
+ECHO_LOG = """# LEVI decision log | version 4.7.603 | started 2026-11-28 14:02:00 | class Magi
+# rows: D record, R repeat run, E echo, e echo repeat run, # note
+14:02:11.204 D 1 basher | pick hellfumes: the proc is ready | facts hp=62
+14:02:12.000 E (MNEM): [swarm] hit and run | one sip, 81%
+14:02:13.000 e x3 4.5s
+14:02:14.000 E [CURE]: you eat bloodroot.
+14:02:15.000 e garbage
+"""
+
+
+class EchoRows(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = self.tmp.name
+        self.path = write(self.dir, "2026-11-28_140200_Magi.log", ECHO_LOG)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_e_rows_keep_their_text_with_a_bar_in_it(self):
+        data = di.parse(self.path)
+        self.assertEqual([e["text"] for e in data["echoes"]], ["(MNEM): [swarm] hit and run | one sip, 81%", "[CURE]: you eat bloodroot."])
+        self.assertEqual(len(data["records"]), 1)
+
+    def test_an_e_row_is_a_repeat_run_and_a_bad_one_is_skipped(self):
+        data = di.parse(self.path)
+        self.assertEqual(data["echo_repeats"], [{"t": 14 * 3600 + 2 * 60 + 13.0, "n": 3, "dur": 4.5}])
+        self.assertEqual([k for k, _ in data["seq"]], ["D", "E", "e", "E"])
+
+    def test_the_summary_counts_the_repeats_of_an_echo(self):
+        s = di.echo_summary([self.path])
+        self.assertEqual((s["lines"], s["rounds"]), (2, 4))
+        self.assertEqual(s["top"]["(MNEM): [swarm] hit and run | one sip, #%"], 3)
+
+    def test_an_old_file_without_e_rows_still_parses(self):
+        old = write(self.dir, "old.log", LOG)
+        data = di.parse(old)
+        self.assertEqual((data["echoes"], data["echo_repeats"], len(data["records"])), ([], [], 5))
+        self.assertEqual(di.echo_summary([old])["lines"], 0)
+
+    def test_fight_output_holds_the_echo_rows_in_time_order(self):
+        fight = write(self.dir, "2026-11-28_140200_Bob.log", "# LEVI fight log\n14:02:12.500 < you hit\n14:02:20.000 < end\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            di.main([self.path, "--fight", fight])
+        rows = [r for r in buf.getvalue().splitlines() if r.startswith("[")]
+        self.assertEqual([r.split()[0] + " " + r.split()[2] for r in rows], ["[fight] <", "[why] e", "[why] E", "[why] e", "[fight] <"])
+
+
 class Main(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

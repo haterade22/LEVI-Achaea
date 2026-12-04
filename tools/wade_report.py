@@ -199,7 +199,7 @@ CSS = """
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111111;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2e2e2e;--s1:#338ced;--mute:#5a5a5a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
 main{max-width:1060px;margin:0 auto;padding:28px 20px 60px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 4px}
-p{margin:4px 0 12px}.sub{color:var(--ink2)}section{background:var(--card);border-radius:10px;padding:18px 20px;margin-top:16px}
+h3{font-size:15px;margin:14px 0 2px}p{margin:4px 0 12px}.sub{color:var(--ink2)}section{background:var(--card);border-radius:10px;padding:18px 20px;margin-top:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.tiles b{display:block;font-size:26px;font-weight:600}
 .adv{margin:0;padding:0;list-style:none}.adv li{padding:10px 0;border-top:1px solid var(--grid)}.adv li:first-child{border:0}
 .tag{font-size:12px;color:var(--ink2);border:1px solid var(--grid);border-radius:20px;padding:1px 8px;margin-left:8px;white-space:nowrap}
@@ -378,6 +378,39 @@ def aff_table(f):
                 (x["aff"], x["ripples"], pct(x["share"]), x["deep"], x["landed"], x["stopped"], pct(x["sec"] / f["sec"]) if f["sec"] else "", ", ".join(x["boons"])) for x in f["rows"]]))
 
 
+def decision_section(a):
+    """"What the system decided, and what held us": the decision log (misc_scripts/034) joined to the wades. Every row is shown."""
+    d = a["decisions"]
+    if not d["rows"] and not d["echo_rows"]:
+        return ("<section><h2>What the system decided, and what held us</h2><p class=\"sub\">No decision-log row falls inside a recorded wade yet. "
+                "The log is on with <code>why file on</code>; each wade needs its decision file from the same minutes.</p></section>")
+    bands = d["bands"]
+    names = {w["id"]: w for w in a["data"]["wades"]}
+    held = table(["system", "what held us", "why", "rounds", "seconds"] + ["from ripple %d: rounds" % b for b in bands], [
+        (r["sys"], r["what"], r["why"], "{:,}".format(r["rounds"]), "%.0f" % r["sec"]) + tuple(
+            "{:,}".format(r["bands"][b][0]) if b in r["bands"] else "" for b in bands) for r in d["held"]], "No hold in a wade yet.")
+    cost = table(["affliction", "held rounds", "seconds", "rounds the danger level waited on it", "wades", "times it landed (same wades)", "held rounds per landing"], [
+        (r["aff"], "{:,}".format(r["rounds"]), "%.0f" % r["sec"], "{:,}".format(r["waited"]), r["wades"], r["landed"],
+         "%.1f" % r["per_landing"] if r["per_landing"] is not None else "never counted as landed" if r["rounds"] else "") for r in d["aff_cost"]], "No affliction hold in a wade yet.")
+    keys = d["key_names"]
+    shown = [(w, c) for w, c in d["key"].items()]
+    key = table(["wade", "class", "started"] + keys, [
+        (w, names[w]["class"] or "", time.strftime("%m-%d %H:%M", time.localtime(names[w]["started"])) if names[w]["started"] else "") + tuple(
+            c.get(k, "") for k in keys) for w, c in shown], "No swarm or basher pick in a wade yet.")
+    silent = table(["system", "skipped", "reason", "rounds"], [(r["sys"], r["name"], r["why"], "{:,}".format(r["n"])) for r in d["silent"]],
+                   "Every skip has a reason.")
+    echo = d["echoes"]
+    echoes = ("<p class=\"sub\">No echo row in a wade yet (the log writes E rows since the release that added them).</p>" if not d["echo_rows"] else
+              table(["prefix", "echoes"], [(k, "{:,}".format(n)) for k, n in echo["prefixes"]]) + "<br>" +
+              table(["the 20 most frequent texts (digits masked)", "times"], [(k, "{:,}".format(n)) for k, n in echo["top"]]))
+    return ('<section><h2>What the system decided, and what held us</h2><p class="sub">%d decision records in %d wades, %d echoed lines in %d wades '
+            "(only rows whose time lies in a recorded wade). A record counts the rounds it repeated: x14 is 14 rounds. Seconds are the span of the "
+            "repeat runs, so a round that did not repeat adds none.</p>"
+            "<h3>What held us</h3>%s<h3>What each affliction cost</h3>%s<details><summary>Key decisions in each wade (rounds)</summary>%s</details>"
+            "<h3>Skips with no reason (a gap in our callouts)</h3>%s<h3>What we echoed</h3>%s</section>" % (
+                d["rows"], d["wades"], d["echo_rows"], d["echo_wades"], held, cost, key, silent, echoes))
+
+
 def page(a, adv, review, made, explained=None):
     wades, fit, rec = a["data"]["wades"], a["fit"], a["fights"]["recorded"]
     done = [w for w in wades if w["end_reason"] != "open"]
@@ -436,6 +469,7 @@ def page(a, adv, review, made, explained=None):
                    len(a["boons"]), len(flagged), pct(wade_stats.SURE), kinds, table(heads, rows(flagged), "No boon stands out yet."),
                    table(heads, rows([b for b in a["boons"] if b["wades"] >= 5]))))
     out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
+    out.append(decision_section(a))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}
     part = lambda g: table([g, "ripples", "deaths", "close calls"], [(r["key"], r["faced"], r["deaths"], r["close"]) for r in f[g][:15]])

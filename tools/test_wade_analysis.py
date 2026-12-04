@@ -1123,5 +1123,173 @@ class BoonSeasons(unittest.TestCase):
         self.assertIn("older seasons are not mixed in", report.page(a, [], None, 1))
 
 
+# --------------------------------------------------------------------------- the decision log joined to the wades
+T0 = time.mktime((2026, 12, 3, 23, 58, 0, 0, 0, -1))        # a wade that runs over midnight; the rows are in local time
+LOG_HEAD = "# LEVI decision log | version 4.7.603 | started 2026-12-03 23:57:30 | class Magi\n"
+LOG_ROWS = """23:57:40.000 D 1 swarm | pick back in: x | facts hp=1
+23:58:10.000 D 2 swarm | pick back in: HIT AND RUN -- one health sip (81%) | skip heal: not taken (no reason recorded); out: on its 30 s cooldown, 12 s left | facts hp=81
+23:58:20.000 D 3 basher | hold afflicted: webbed (no action is possible) | skip quake: on its 30 s cooldown, 9 s left | facts hp=70
+23:58:30.000 R 3 x14 9.2s
+23:59:55.000 D 4 basher | hold afflicted: stun (no action is possible) | facts hp=60
+00:00:05.000 D 5 basher | hold no target here (manual mode: staying) | facts hp=60
+00:00:06.000 R 5 x2 1.5s
+00:00:10.000 E (MNEM): [swarm] hit and run | one sip, 81%
+00:00:11.000 e x3 2.0s
+00:03:20.000 D 6 basher | pick horripilation: the proc is ready | skip quake: on its 30 s cooldown, 3 s left | facts hp=50
+00:04:00.000 D 7 basher | hold escape mode: leaving | facts hp=50
+"""
+
+
+def decision_wades():
+    """One wade: ripple 1 from T0 to T0+100, ripple 2 from T0+110 to T0+300, ended at T0+301 (00:03:01 on the next day)."""
+    rows = [{"t": T0, "e": "start"}, status(T0 + 1, 1, go=False), rip(T0 + 100, 1, sec=100), status(T0 + 101, 2),
+            rip(T0 + 300, 2, sec=190, done=False), {"t": T0 + 301, "e": "end", "n": 2, "threads": 1}]
+    return db.journal_wades(rows)
+
+
+class DecisionJoin(unittest.TestCase):
+    def build(self, d, text=LOG_HEAD + LOG_ROWS):
+        folder = os.path.join(d, "decisions")
+        os.makedirs(folder)
+        if text:
+            with open(os.path.join(folder, "2026-12-03_235730_Magi.log"), "w", encoding="utf-8") as f:
+                f.write(text)
+        path = os.path.join(d, "wades.db")
+        with contextlib.redirect_stdout(io.StringIO()):
+            db.write_db(path, decision_wades(), {}, [], {}, db.read_decisions(folder))
+        return path
+
+    def sql(self, path, query):
+        c = sqlite3.connect(path)
+        try:
+            return c.execute(query).fetchall()
+        finally:
+            c.close()
+
+    def test_a_row_joins_to_its_wade_and_ripple_and_the_next_day_rolls_over(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.build(d)
+            got = self.sql(p, "select ripple, round(t - %r, 3), sys, kind, what, why, n, sec from decisions order by t" % T0)
+        self.assertEqual(got, [
+            (1, 10.0, "swarm", "pick", "back in", "HIT AND RUN -- one health sip (81%)", 1, 0.0),
+            (1, 20.0, "basher", "hold", "afflicted", "webbed (no action is possible)", 14, 9.2),
+            (2, 115.0, "basher", "hold", "afflicted", "stun (no action is possible)", 1, 0.0),
+            (2, 125.0, "basher", "hold", "no target here (manual mode: staying)", "", 2, 1.5),
+            (2, 320.0, "basher", "pick", "horripilation", "the proc is ready", 1, 0.0)])
+
+    def test_rows_outside_every_wade_are_dropped(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.build(d)
+            self.assertEqual(self.sql(p, "select count(*) from decisions where t < %r or t > %r" % (T0, T0 + 301 + db.TAIL)), [(0,)])
+            self.assertEqual(self.sql(p, "select value from meta where key='decision_rows'"), [("7",)])
+            self.assertEqual(self.sql(p, "select value from meta where key='decision_joined'"), [("5",)])
+
+    def test_skips_are_summed_with_their_digits_masked_and_repeats_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = self.sql(self.build(d), "select ripple, sys, name, why, n from skips order by ripple, sys, name")
+        self.assertEqual(got, [(1, "basher", "quake", "on its # s cooldown, # s left", 14), (1, "swarm", "heal", "not taken (no reason recorded)", 1),
+                               (1, "swarm", "out", "on its # s cooldown, # s left", 1), (2, "basher", "quake", "on its # s cooldown, # s left", 1)])
+
+    def test_an_echo_row_has_its_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = self.sql(self.build(d), "select ripple, round(t - %r, 3), text, n, sec from echoes" % T0)
+        self.assertEqual(got, [(2, 130.0, "(MNEM): [swarm] hit and run | one sip, 81%", 3, 2.0)])
+
+    def test_no_decision_files_give_empty_tables(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.build(d, text="")
+            for t in ("decisions", "skips", "echoes"):
+                self.assertEqual(self.sql(p, "select count(*) from " + t), [(0,)], t)
+            a = stats.decisions(stats.load(p))
+        self.assertEqual((a["rows"], a["held"], a["aff_cost"], a["silent"], a["echoes"]), (0, [], [], [], {"prefixes": [], "top": []}))
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            db.write_db(os.path.join(d, "wades.db"), decision_wades(), {}, [], {})     # an old caller: no decision argument
+            self.assertEqual(self.sql(os.path.join(d, "wades.db"), "select count(*) from decisions"), [(0,)])
+        self.assertEqual(db.read_decisions(os.path.join(tempfile.gettempdir(), "no-such-decision-folder-lv")), {"d": [], "e": []})
+
+    def test_a_small_step_back_is_no_new_day_and_a_big_one_is(self):
+        text = LOG_HEAD.replace("23:57:30", "10:00:00") + "10:00:05.000 D 1 a | hold h: w\n10:00:04.000 D 2 a | hold h: w\n20:00:00.000 D 3 a | hold h: w\n01:00:00.000 D 4 a | hold h: w\n"
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "2026-12-03_100000_Magi.log"), "w", encoding="utf-8") as f:
+                f.write(text)
+            got = [round(r["t"] - time.mktime((2026, 12, 3, 10, 0, 0, 0, 0, -1))) for r in db.read_decisions(d)["d"]]
+        self.assertEqual(got, [5, 4, 36000, 54000], "10:00:05 then 10:00:04 is the order of the writes; 20:00 then 01:00 is the next day")
+
+    def test_part_files_go_on_from_one_another(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("2026-12-03_235730_Magi.log", LOG_HEAD + "23:59:00.000 D 1 a | hold h: w\n23:59:30.000 D 2 a | hold h: w\n"),
+                               ("2026-12-03_235730_Magi_part2.log", LOG_HEAD.rstrip() + " | part 2\n00:00:10.000 R 2 x5 4.0s\n00:00:20.000 D 3 a | hold h: w\n")):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            got = db.read_decisions(d)["d"]
+        self.assertEqual([(round(r["t"] - T0), r["n"], r["sec"]) for r in got], [(60, 1, 0.0), (90, 5, 4.0), (140, 1, 0.0)])
+
+
+class DecisionStats(unittest.TestCase):
+    """stats.decisions over literal rows: every number below is added by hand."""
+    ROWS = [
+        {"wade": 1, "ripple": 3, "t": 1, "sys": "basher", "kind": "hold", "what": "afflicted", "why": "webbed (no action is possible)", "n": 10, "sec": 4.0},
+        {"wade": 1, "ripple": 12, "t": 2, "sys": "basher", "kind": "hold", "what": "afflicted", "why": "webbed (no action is possible)", "n": 5, "sec": 1.5},
+        {"wade": 2, "ripple": 35, "t": 3, "sys": "basher", "kind": "hold", "what": "afflicted", "why": "stun (no action is possible)", "n": 3, "sec": 0.0},
+        {"wade": 1, "ripple": 3, "t": 4, "sys": "swarm", "kind": "hold", "what": "DYING FAST at 80%, but an emergency started 0.0s ago", "why": "", "n": 2, "sec": 0.5},
+        {"wade": 1, "ripple": 3, "t": 5, "sys": "swarm", "kind": "hold", "what": "DYING FAST at 95%, but an emergency started 1.5s ago", "why": "", "n": 1, "sec": 0.0},
+        {"wade": 1, "ripple": 3, "t": 6, "sys": "basher", "kind": "hold", "what": "the danger level says wait", "why": "afflicted: webbed", "n": 4, "sec": 2.0},
+        {"wade": 1, "ripple": 3, "t": 7, "sys": "swarm", "kind": "pick", "what": "back in", "why": "x", "n": 1, "sec": 0.0},
+        {"wade": 1, "ripple": 3, "t": 8, "sys": "swarm", "kind": "pick", "what": "hit-and-run continues", "why": "x", "n": 6, "sec": 2.0},
+        {"wade": 2, "ripple": 3, "t": 9, "sys": "swarm", "kind": "pick", "what": "hit and run", "why": "x", "n": 1, "sec": 0.0},
+        {"wade": 2, "ripple": 3, "t": 10, "sys": "pvp", "kind": "pick", "what": "bloodboil", "why": "x", "n": 9, "sec": 0.0},
+        {"wade": 2, "ripple": 3, "t": 11, "sys": "swarm", "kind": "none", "what": "", "why": "", "n": 1, "sec": 0.0}]
+    SKIPS = [{"wade": 1, "ripple": 3, "sys": "basher", "name": "pull hit", "why": "not taken (no reason recorded)", "n": 7},
+             {"wade": 2, "ripple": 3, "sys": "basher", "name": "pull hit", "why": "not taken (no reason recorded)", "n": 5},
+             {"wade": 2, "ripple": 3, "sys": "swarm", "name": "escape", "why": "not taken", "n": 2},
+             {"wade": 2, "ripple": 3, "sys": "swarm", "name": "out", "why": "on its # s cooldown", "n": 9}]
+    ECHOES = [{"wade": 1, "ripple": 3, "t": 1, "text": "[CURE]: you eat bloodroot 3", "n": 1, "sec": 0.0},
+              {"wade": 1, "ripple": 3, "t": 2, "text": "(MNEM): [swarm] hit and run now", "n": 4, "sec": 3.0},
+              {"wade": 1, "ripple": 3, "t": 3, "text": "(MNEM): [explore] 5 rooms", "n": 1, "sec": 0.0},
+              {"wade": 2, "ripple": 3, "t": 4, "text": "[CURE]: you eat bloodroot 7", "n": 2, "sec": 1.0},
+              {"wade": 2, "ripple": 3, "t": 5, "text": "You are no longer webbed.", "n": 1, "sec": 0.0}]
+    AFFS = [{"wade": 1, "aff": "webbed", "landed": 2}, {"wade": 2, "aff": "webbed", "landed": 3}, {"wade": 3, "aff": "webbed", "landed": 40}]
+
+    def result(self):
+        return stats.decisions({"decisions": self.ROWS, "skips": self.SKIPS, "echoes": self.ECHOES, "affs": self.AFFS})
+
+    def test_held_rounds_and_seconds_in_all_and_per_band(self):
+        held = {(r["sys"], r["what"], r["why"]): r for r in self.result()["held"]}
+        web = held[("basher", "afflicted", "webbed (no action is possible)")]
+        self.assertEqual((web["rounds"], web["sec"], web["bands"]), (15, 5.5, {1: (10, 4.0), 11: (5, 1.5)}))
+        self.assertEqual(held[("basher", "afflicted", "stun (no action is possible)")]["bands"], {31: (3, 0.0)})
+        dying = held[("swarm", "DYING FAST at #%, but an emergency started #s ago", "")]
+        self.assertEqual((dying["rounds"], dying["sec"]), (3, 0.5), "two digits-only differences are one reason")
+        self.assertEqual(self.result()["held"][0]["rounds"], 15, "the biggest first")
+
+    def test_the_cost_of_an_affliction_counts_only_the_wades_with_decisions(self):
+        cost = {r["aff"]: r for r in self.result()["aff_cost"]}
+        self.assertEqual((cost["webbed"]["rounds"], cost["webbed"]["waited"], cost["webbed"]["sec"], cost["webbed"]["wades"], cost["webbed"]["landed"]),
+                         (15, 4, 7.5, 1, 5), "wade 3 has no decision row: its 40 landings are not in it")
+        self.assertEqual(cost["webbed"]["per_landing"], 3.0)
+        self.assertEqual((cost["stun"]["rounds"], cost["stun"]["landed"], cost["stun"]["per_landing"]), (3, 0, None))
+
+    def test_key_picks_are_counted_per_wade_in_swarm_and_basher_only(self):
+        k = self.result()["key"]
+        self.assertEqual(k, {1: {"back in": 1, "hit and run": 6}, 2: {"hit and run": 1}}, "pvp bloodboil and a pick with no key are not in it")
+
+    def test_silent_skips_are_listed_with_their_count(self):
+        self.assertEqual(self.result()["silent"], [{"sys": "basher", "name": "pull hit", "why": "not taken (no reason recorded)", "n": 12},
+                                                   {"sys": "swarm", "name": "escape", "why": "not taken", "n": 2}])
+
+    def test_echoes_by_prefix_and_the_most_frequent_texts(self):
+        e = self.result()["echoes"]
+        self.assertEqual(e["prefixes"], [("(MNEM): [swarm]", 4), ("[CURE]", 3), ("(MNEM): [explore]", 1), ("(none)", 1)])
+        self.assertEqual(e["top"][:2], [("(MNEM): [swarm] hit and run now", 4), ("[CURE]: you eat bloodroot #", 3)])
+
+    def test_the_report_section_shows_each_row_and_says_when_there_is_nothing(self):
+        a = {"decisions": self.result(), "data": {"wades": [{"id": 1, "class": "Magi", "started": T0}, {"id": 2, "class": "Magi", "started": None}]}}
+        html = report.decision_section(a)
+        for text in ("webbed (no action is possible)", "3.0", "pull hit", "(MNEM): [swarm]", "Key decisions", "11 decision records in 2 wades, 5 echoed lines in 2 wades"):
+            self.assertIn(text, html)
+        a["decisions"] = stats.decisions({})
+        self.assertIn("No decision-log row falls inside a recorded wade", report.decision_section(a))
+
+
 if __name__ == "__main__":
     unittest.main()

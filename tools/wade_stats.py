@@ -18,6 +18,8 @@ import math
 import re
 import sqlite3
 
+from decision_import import mask
+
 SURE = 0.90            # how sure a verdict must be
 MIN_EXPECTED = 3.0     # wade ends that the group must have had by chance alone before it gets a verdict
 
@@ -47,6 +49,11 @@ def load(path):
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
         "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
+    for t in ("decisions", "skips", "echoes"):       # a database from before the decision log joined has no such table
+        try:
+            out[t] = [dict(r) for r in db.execute("select * from " + t)]
+        except sqlite3.OperationalError:
+            out[t] = []
     db.close()
     return out
 
@@ -431,6 +438,96 @@ def damage_types(data):
     return out
 
 
+# --------------------------------------------------------------------------- what the system decided (the decision log)
+# The picks that matter, by the name the file has (swarm and basher). A rung that has no pick in the files has a count of 0.
+KEY_PICKS = [("hit and run", r"hit.and.run"), ("back in", r"^(go )?back in$"), ("in, hit, out", r"^in, hit, out$"),
+             ("last stand", r"last.stand"), ("lock retreat", r"^lock retreat"), ("retreat anyway", r"^retreat anyway"), ("panic", r"^panic"),
+             ("escape mode", r"^escape (mode|plain)"), ("funnel", r"^funnel"), ("reenter", r"^reenter"), ("land and resume", r"^land and resume"),
+             ("diagnose", r"^diagnose"), ("bloodboil", r"bloodboil"), ("reflection", r"reflect"), ("pull", r"^pull"), ("recover here", r"^recover here")]
+KEY_SYS = ("swarm", "basher")
+ECHO_TAG = re.compile(r"^(?:\([^)]*\):? ?)?(?:\[[^\]]*\] ?)*")
+AFF_ALIAS = {"transfixation": "transfixed"}      # the hold says the cure name, the affliction table the game's
+
+
+def ripple_band(n):
+    return max([b for b in DMG_FROM if b <= (n or 1)] or [DMG_FROM[0]])
+
+
+def split_afflicted(why):
+    """"webbed (no action is possible)" -> "webbed"."""
+    return re.sub(r" \(.*$", "", why or "").strip()
+
+
+def decisions(data):
+    """What the system decided, from the decision-log rows that joined to a wade (the tables decisions, skips, echoes).
+    held: each hold reason (system, what, why with digits masked): rounds (a record counts n rounds), seconds (the span of its
+    repeat run: a round that did not repeat has none), and both per band of DMG_FROM.
+    aff_cost: for each affliction named by an "afflicted" hold: the rounds and seconds held, the rounds of the danger hold that
+    waits on it, and how many times it landed in the same wades (table affs): the cost of one landing.
+    key: per wade, the rounds of each pick in KEY_PICKS. silent: the skips with no reason, with their count.
+    echoes: counts by prefix, and the most frequent texts."""
+    rows, skips, echoes = data.get("decisions") or [], data.get("skips") or [], data.get("echoes") or []
+    held = collections.OrderedDict()
+    for d in rows:
+        if d["kind"] != "hold":
+            continue
+        h = held.setdefault((d["sys"], mask(d["what"]), mask(d["why"])), {"rounds": 0, "sec": 0.0, "bands": collections.defaultdict(lambda: [0, 0.0])})
+        b = h["bands"][ripple_band(d["ripple"])]
+        h["rounds"] += d["n"]
+        h["sec"] += d["sec"]
+        b[0] += d["n"]
+        b[1] += d["sec"]
+    held_rows = sorted(({"sys": k[0], "what": k[1], "why": k[2], "rounds": v["rounds"], "sec": v["sec"],
+                         "bands": {b: tuple(x) for b, x in sorted(v["bands"].items())}} for k, v in held.items()),
+                       key=lambda r: (-r["rounds"], r["sys"], r["what"], r["why"]))
+    cost = {}
+    for d in rows:
+        if d["kind"] != "hold":
+            continue
+        if d["what"] == "afflicted":
+            aff, field = split_afflicted(d["why"]), "rounds"
+        elif d["why"].startswith("afflicted: "):
+            aff, field = split_afflicted(d["why"][len("afflicted: "):]), "waited"
+        else:
+            continue
+        c = cost.setdefault(aff, {"aff": aff, "rounds": 0, "waited": 0, "sec": 0.0, "wades": set()})
+        c[field] += d["n"]
+        c["sec"] += d["sec"]
+        c["wades"].add(d["wade"])
+    joined = {d["wade"] for d in rows}
+    landed = collections.Counter()
+    for a in data.get("affs") or []:
+        if a["wade"] in joined:
+            landed[a["aff"]] += a["landed"] or 0
+    aff_rows = []
+    for c in cost.values():
+        n = landed[AFF_ALIAS.get(c["aff"], c["aff"])]
+        aff_rows.append({"aff": c["aff"], "rounds": c["rounds"], "waited": c["waited"], "sec": c["sec"], "wades": len(c["wades"]), "landed": n,
+                         "per_landing": c["rounds"] / n if n and c["rounds"] else None})
+    aff_rows.sort(key=lambda r: (-r["rounds"], r["aff"]))
+    key = collections.defaultdict(collections.Counter)
+    for d in rows:
+        if d["kind"] == "pick" and d["sys"] in KEY_SYS:
+            for label, pat in KEY_PICKS:
+                if re.search(pat, d["what"], re.I):
+                    key[d["wade"]][label] += d["n"]
+                    break
+    silent = collections.Counter()
+    for s in skips:
+        if s["why"].startswith("not taken"):
+            silent[(s["sys"], s["name"], s["why"])] += s["n"]
+    silent_rows = [{"sys": k[0], "name": k[1], "why": k[2], "n": n} for k, n in sorted(silent.items(), key=lambda x: (-x[1], x[0]))]
+    prefixes, texts = collections.Counter(), collections.Counter()
+    for e in echoes:
+        m = ECHO_TAG.match(e["text"])
+        prefixes[m.group(0).strip() or "(none)"] += e["n"]
+        texts[mask(e["text"])] += e["n"]
+    return {"rows": len(rows), "wades": len(joined), "echo_rows": len(echoes), "echo_wades": len({e["wade"] for e in echoes}),
+            "bands": DMG_FROM, "held": held_rows, "aff_cost": aff_rows,
+            "key": {w: dict(c) for w, c in sorted(key.items())}, "key_names": [k[0] for k in KEY_PICKS],
+            "silent": silent_rows, "echoes": {"prefixes": prefixes.most_common(), "top": texts.most_common(20)}}
+
+
 def speed(data):
     """Ripples per hour and health per ripple by class, recorded ripples only."""
     cls = {w["id"]: w["class"] for w in data["wades"]}
@@ -480,4 +577,5 @@ def analyse(path):
             "season": {"current": season, "wades": n, "enough": enough, "min": MIN_SEASON_WADES},
             "spikes": spikes(risk), "boons": boon_table(sd, rows, cells) if enough else [],
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
-            "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data)}
+            "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data),
+            "decisions": decisions(data)}

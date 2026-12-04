@@ -253,6 +253,30 @@ score uses them only from the third (v4.7.600). Not measured: how much balance
 itching takes, how resistances add up, and what a permanent affliction costs in a wade (no recorded wade held a Corrupted boon; history: Corrupted
 Flesh offered 155 times and taken 0, Corrupted Mind 160 and 9).
 
+## What the system decided: the decision log in the database
+
+`wade_db.py` reads every `<profile>/decisions/*.log` (copied to `.wades/decisions/`, like the journal) and joins each row to the wade whose
+time holds it: from the wade's first row to its last row + `TAIL` (30 s, for the death's last rows). Inside the wade a row goes to the ripple with
+the latest start <= t (the first ripple when none has started). A row in no wade is dropped; `meta` keeps `decision_rows`/`decision_joined` and
+`echo_rows`/`echo_joined`. The parser is `decision_import.parse` (D, R, E, e and # rows; `seq` has them in file order).
+
+- **The clock.** The date is the day in the header (`started`, local time, as `getEpoch()` is on this machine). A row more than 12 hours before
+  the row before it is on the next day. A small step back is not: an R row is written after the row that follows its run, so the times are
+  not strictly in order (a strict "earlier = next day" put 33,000 rows in the wrong months). Part files go on from one another.
+- **`decisions`** (wade, ripple, t, sys, kind, what, why, n, sec): one row per D record. `kind` is `pick`, `hold`, or `none`. `what` is the text before the first
+  ": " outside brackets (`afflicted: webbed (no action is possible)` -> `afflicted` / `webbed (...)`; `no target here (manual mode: staying)` has no
+  split); swarm holds are one sentence and stay in `what`. `n` is the rounds in all (R `x14` is 14, not 15); `sec` is the span of that R row, 0 without one.
+- **`skips`** (wade, ripple, sys, name, why, n): the skip fields summed, `why` with digits masked, `n` counts R repeats.
+- **`echoes`** (wade, ripple, t, text, n, sec): one row per E row, with its `e` run. Empty until a client of the release that writes E rows has run.
+- **`wade_stats.decisions`** (`analyse()["decisions"]`): `held` (system, what, why masked: rounds, sec, per band of `DMG_FROM`), `aff_cost` (rounds and seconds
+  held by `afflicted`, rounds that the danger hold waited on it, times landed in the same wades from `affs`, rounds per landing; stun, impaled and
+  transfixation are not in `affs`, so they have no landing count), `key` (per wade, the swarm and basher picks of `KEY_PICKS`), `silent` (skips whose reason starts "not taken": the
+  gaps in our callouts), `echoes` (counts by prefix and the 20 top texts). Seconds are only the repeat runs, so they undercount.
+- **The report section** "What the system decided, and what held us" (`wade_report.decision_section`) shows every row and says how many records and wades
+  it comes from. Without decision rows in a wade it says so.
+- First numbers (2026-12-03 and -04, 2 recorded wades): the biggest holds were "no target here (manual mode)", "swarm hold: a pull chain is queued",
+  and "DYING FAST but an emergency started 0.0 s ago"; webbed held 958 rounds (102 s) for 46 landings.
+
 ## The review by Claude
 
 `claude -p --restricted --strict-mcp-config --tools Read,Grep,Glob --permission-prompts none` (`wade_death.ask`), in the main checkout, with a

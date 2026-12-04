@@ -11,6 +11,10 @@ Sources, all in the Mudlet profile (read, copied to the data folder, never chang
                              {"kind":"offer"|"claim"|"affix", ...}. A block counts only when all K rows follow it;
                              a line that is not JSON is skipped and its block is then incomplete; of several
                              complete blocks of one run, the one with the most rows wins (the first on a tie)
+    decisions/*.log          the decision log (misc_scripts/034, `why`): what each system chose and why (D rows, R repeats) and
+                             every line that we echoed (E rows, e repeats). Each row is joined to the wade that holds its time
+                             (to its last row + TAIL s) and to the ripple with the latest start <= t: tables decisions, skips, echoes.
+                             Rows outside every wade are dropped. Without decision files these tables are empty.
     Database_expdb.db        area visits with class, stats, kills, gold and time. The tower has no area name
 
 Result: <repo>/../.wades/wades.db (beside the worktrees and outside git, like .classleads). It is
@@ -33,6 +37,7 @@ THE CLASS OF AN OLD WADE is inferred: some boons are offered to one class only. 
 nothing of ours is sent. `wades.class_src` says `log` (recorded) or `boons` (inferred).
 """
 import argparse
+import bisect
 import collections
 import glob
 import json
@@ -41,7 +46,11 @@ import re
 import shutil
 import sqlite3
 import sys
+import time
 import urllib.request
+
+import decision_import as di
+from decision_import import mask
 
 # The line before a hit that nobody claims, when it is our own text: the prompt, an echo ("(MNEM): ", "[RIFT]: ", "(((( EQUILIBRIUM", "- ( def")
 # or the time of our last action. It names no cause.
@@ -78,7 +87,18 @@ create table affs(wade int, ripple int, aff text, landed int, stopped int, sec r
 create table library(boon text primary key, rarity text, category text, description text, changed_season int, new_season int);
 create table visits(t real, class text, str int, dex int, con int, int_ int, kills int, sec real, xp real, gold int);
 create table meta(key text primary key, value text);
+-- The decision log (misc_scripts/034), joined to the wade that holds its time and to the ripple with the latest start <= t.
+-- decisions: one row per D record. kind: pick | hold | none. what: the name before the first ": " of the pick or hold; why: the rest.
+-- n: rounds in all (1 + the repeats of its R row: "x14" is 14); sec: the span of that R row (0 without one).
+create table decisions(wade int, ripple int, t real, sys text, kind text, what text, why text, n int, sec real);
+-- skips: the skip fields, summed per wade, ripple, system and name; why has its digits masked ("on its # s cooldown: # s left").
+create table skips(wade int, ripple int, sys text, name text, why text, n int);
+-- echoes: one row per E row (a line that we echoed in the main window); n and sec from its e run.
+create table echoes(wade int, ripple int, t real, text text, n int, sec real);
 """
+
+DAY = 86400.0
+TAIL = 30                    # seconds after a wade's last journal row that still belong to it (the death's last rows)
 
 
 # --------------------------------------------------------------------------- the client's table.save file
@@ -141,8 +161,10 @@ def base_boon(name):
 # --------------------------------------------------------------------------- copy the sources
 def copy_sources(profile, out):
     os.makedirs(os.path.join(out, "journal"), exist_ok=True)
+    os.makedirs(os.path.join(out, "decisions"), exist_ok=True)
     pairs = [(p, os.path.join(out, "journal", os.path.basename(p)))
              for p in glob.glob(os.path.join(profile, "wades", "*.jsonl"))]
+    pairs += [(p, os.path.join(out, "decisions", os.path.basename(p))) for p in glob.glob(os.path.join(profile, "decisions", "*.log"))]
     pairs += [(os.path.join(profile, n), os.path.join(out, n)) for n in ("mnemosyne_history.lua", "Database_expdb.db")]
     pairs += [(p, os.path.join(out, os.path.basename(p))) for p in glob.glob(os.path.join(profile, "mnemosyne_archive_s*.jsonl"))]
     for src, dst in pairs:
@@ -551,7 +573,101 @@ def visits(path):
     return out
 
 
-def write_db(path, wades, library, visit_rows, meta):
+# --------------------------------------------------------------------------- the decision log
+def split_reason(field):
+    """"afflicted: stun (no action is possible)" -> ("afflicted", "stun (no action is possible)")."""
+    text, depth = field or "", 0
+    for i, ch in enumerate(text):
+        depth += (ch == "(") - (ch == ")")
+        if ch == ":" and depth <= 0 and text[i + 1:i + 2] == " ":      # "no target here (manual mode: staying)" has none
+            return text[:i], text[i + 2:]
+    return text.rstrip(":"), ""
+
+
+def read_decisions(folder):
+    """Every decision file in `folder` -> {"d": [D rows], "e": [E rows]}, each with an epoch time `t`.
+    The date is the day in the header ("started YYYY-MM-DD HH:MM:SS", local time, as getEpoch() is on this machine); a row
+    whose time of day is more than 12 hours earlier than the row before it is on the next day. The part files of one session go on from one another.
+    A D row: sys, kind, what, why, n, sec, skips [(name, why)]. An E row: text, n, sec."""
+    out = {"d": [], "e": []}
+    for group in di.group_sessions(glob.glob(os.path.join(folder, "*.log"))):
+        base, prev, days = None, None, 0
+        by_id, last_echo = {}, None
+        for path in group:
+            data = di.parse(path)
+            head = data["header"]
+            if head:
+                try:
+                    st = time.strptime(head["started"], "%Y-%m-%d %H:%M:%S")
+                except ValueError:
+                    st = None
+                if st and base is None:
+                    base = st
+                    prev = st.tm_hour * 3600 + st.tm_min * 60 + st.tm_sec - 120
+            if base is None:
+                continue                                  # no header and no date: the rows cannot be placed
+            for kind, row in data["seq"]:
+                if row["t"] < prev - DAY / 2:        # a small step back is the order of the writes (an R row comes late), not a new day
+                    days += 1
+                prev = row["t"]
+                if kind in ("D", "E"):
+                    whole = int(row["t"])
+                    row["epoch"] = time.mktime((base.tm_year, base.tm_mon, base.tm_mday + days, whole // 3600, whole % 3600 // 60,
+                                                whole % 60, 0, 0, -1)) + (row["t"] - whole)
+                if kind == "D":
+                    pick = (row["pick"], row["pickWhy"]) if row["pick"] else None
+                    hold = split_reason(row["hold"]) if row["hold"] else None
+                    what, why = pick or hold or ("", "")
+                    rec = {"t": row["epoch"], "sys": row["sys"], "kind": "pick" if pick else "hold" if hold else "none",
+                           "what": what, "why": why, "n": 1, "sec": 0.0, "skips": row["skips"]}
+                    out["d"].append(rec)
+                    by_id[row["id"]] = rec
+                elif kind == "R":
+                    rec = by_id.get(row["id"])
+                    if rec:
+                        rec["n"], rec["sec"] = row["n"], row["dur"]
+                elif kind == "E":
+                    last_echo = {"t": row["epoch"], "text": row["text"], "n": 1, "sec": 0.0}
+                    out["e"].append(last_echo)
+                elif kind == "e" and last_echo:
+                    last_echo["n"], last_echo["sec"] = row["n"], row["dur"]
+    return out
+
+
+def join_decisions(wades, rows):
+    """Rows of the decision tables: the wade that holds each time (the one with the latest start at or before it, and not more
+    than TAIL seconds after its last row), and in it the ripple with the latest start at or before it (the first ripple when
+    none has started). A row in no wade is dropped. Wade ids are the positions in `wades`, from 1, as write_db writes them."""
+    spans = sorted((w["started"], i) for i, w in enumerate(wades, 1) if w.get("started"))
+    starts = [s[0] for s in spans]
+
+    def place(t):
+        k = bisect.bisect_right(starts, t) - 1
+        if k < 0:
+            return None
+        i = spans[k][1]
+        w = wades[i - 1]
+        if t > w["ended"] + TAIL:
+            return None
+        ripples = sorted((r["started"], n) for n, r in w["ripples"].items() if r.get("started"))
+        at = bisect.bisect_right([r[0] for r in ripples], t) - 1
+        return i, ripples[at][1] if at >= 0 else w["first"]
+    decisions, skips, echoes = [], collections.Counter(), []
+    for d in rows["d"]:
+        p = place(d["t"])
+        if not p:
+            continue
+        decisions.append(p + (d["t"], d["sys"], d["kind"], d["what"], d["why"], d["n"], d["sec"]))
+        for name, why in d["skips"]:
+            skips[p + (d["sys"], name, mask(why))] += d["n"]
+    for e in rows["e"]:
+        p = place(e["t"])
+        if p:
+            echoes.append(p + (e["t"], e["text"], e["n"], e["sec"]))
+    return decisions, [k + (n,) for k, n in sorted(skips.items())], echoes
+
+
+def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
     tmp = path + ".new"
     if os.path.exists(tmp):
         os.remove(tmp)
@@ -588,6 +704,13 @@ def write_db(path, wades, library, visit_rows, meta):
         (n, r.get("rarity"), r.get("category"), r.get("description"), r.get("changedSeason"), r.get("newSeason"))
         for n, r in sorted(library.items()) if isinstance(r, dict)])
     db.executemany("insert into visits values(?,?,?,?,?,?,?,?,?,?)", visit_rows)
+    if decision_rows:
+        decisions, skips, echoes = join_decisions(wades, decision_rows)
+        db.executemany("insert into decisions values(?,?,?,?,?,?,?,?,?)", decisions)
+        db.executemany("insert into skips values(?,?,?,?,?,?)", skips)
+        db.executemany("insert into echoes values(?,?,?,?,?,?)", echoes)
+        meta = dict(meta, decision_rows=len(decision_rows["d"]), decision_joined=len(decisions), echo_rows=len(decision_rows["e"]),
+                    echo_joined=len(echoes))
     db.executemany("insert into meta values(?,?)", [(k, str(v)) for k, v in sorted(meta.items())])
     db.commit()
     db.close()
@@ -619,7 +742,8 @@ def build(profile, out=OUT, offline=False):
     set_seasons(wades, hist["runSeasons"])
     path = os.path.join(out, "wades.db")
     meta = {"rows": len(rows), "bad_rows": bad, "profile": profile or "", "archive_notes": len(notes)}
-    write_db(path, wades, hist.get("boonLibrary") or {}, visits(os.path.join(out, "Database_expdb.db")), meta)
+    write_db(path, wades, hist.get("boonLibrary") or {}, visits(os.path.join(out, "Database_expdb.db")), meta,
+             read_decisions(os.path.join(out, "decisions")))
     return path, wades, meta
 
 
