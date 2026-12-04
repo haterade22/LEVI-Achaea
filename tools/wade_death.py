@@ -19,6 +19,7 @@ a wade. A person says "release the wade fixes" in a normal session; the steps ar
 
 A fix needs the machine for about ten minutes, so it waits until the wade log was quiet for IDLE seconds.
 """
+import collections
 import glob
 import json
 import os
@@ -135,6 +136,8 @@ Work in this order:
 4. The smallest change that makes the better choice, and in which other situations it would make the play worse.
 5. How we improve: one to three changes, the best one first. Look at all three places: the system (our Lua code: a tactic, the curing, the target,
    the boon advisor, a warning), the boons (a pick or a reroll on the screens below, or a kind of boon to look for), the player (what only a person does).
+   The damage types are separate (the game's AUDIT has a row for each): a boon for magical resistance does nothing against fire, cold or psychic damage.
+   The facts name the boons against the types of this ripple, each with its price and how often the player was offered it and took it.
    Our advisor scores each boon screen (mnemosyne/014_Boon_Advisor.lua). When it would not put the boon that you ask for at the top, its score is the change.
    Each one has a proof from this log or these facts: a time, a number. Write "not proven: " and what we must measure, when you have none.
    No general advice such as "be careful" or "heal more". A change that an earlier death below asks for and that would have helped here too: use
@@ -227,6 +230,24 @@ def every(profile, state, now):
     return out
 
 
+def types(data, w, ripple):
+    """The damage types of this ripple, the worst first: the share of each in all recorded damage, and the boons against it."""
+    here, seen = collections.Counter(), collections.Counter()
+    for h in data["hits"]:
+        if h["wade"] == w["id"] and h["ripple"] == ripple:
+            here[h["kind"]] += h["total"]
+    for o in data["offers"]:
+        seen[o["boon"], bool(o["taken"])] += 1
+    share, out = {k["kind"]: k["share"] for k in wade_stats.damage(data)[1]}, []
+    for kind, total in here.most_common(3):
+        word = {"electricity": "electric", "magical": "magic"}.get(kind, kind.split()[0])       # "physical cutting": a boon says "physical"
+        fit = [b for b in data["library"] if re.search(r"\b%s[^.]*\bresistance" % word, b["description"] or "", re.I)]
+        out.append({"type": kind, "in_this_ripple": total, "percent_of_all_recorded_damage": round(100 * share[kind], 1),
+                    "boons_that_name_it": [{"boon": b["boon"], "text": b["description"], "taken": seen[b["boon"], True],
+                                            "offered": seen[b["boon"], True] + seen[b["boon"], False]} for b in fit[:12]]})
+    return out
+
+
 def way(data, w, row):
     """The way to this fight, and what our other wades say: a death is often older than its last minute."""
     n, killer = row["ripple"] or 0, row["killer"]
@@ -246,6 +267,7 @@ def way(data, w, row):
             "last_ripples": [{k: r[k] for k in ("ripple", "sec", "boss", "spawn", "minhp", "din", "dout", "deaths")} for r in mine("ripples", 8)],
             "affixes_before": [[a["ripple"], a["affix"]] for a in mine("affixes", 8)],
             "hits_in_this_ripple": [{k: h[k] for k in ("mob", "kind", "n", "total", "biggest")} for h in sorted(mine("hits", 1), key=lambda h: -h["total"])[:12]],
+            "damage_types_and_the_boons_against_them": types(data, w, n),
             "this_ripple_in_all_wades": risk(data["wades"]), "this_ripple_as_" + str(w["class"]): risk(alike),
             "this_killer": {"ripples_met": len(met), "deaths": sum(d["killer"] == killer for d in data["deaths"]),
                             "lowest_health_in_them": sorted(low[k] for k in met if low.get(k) is not None)[:20]}}

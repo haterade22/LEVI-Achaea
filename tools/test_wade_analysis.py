@@ -744,6 +744,13 @@ class Death(unittest.TestCase):
         self.assertEqual(got["boon_screens"], [{"after_ripple": 2, "offered": ["Good"], "taken": ["Bad"]}])
         data["library"] = [{"boon": "Good", "description": "it heals"}, {"boon": "Bad", "description": "it hurts"}, {"boon": "Other", "description": "x"}]
         self.assertEqual(death.way(data, data["wades"][-1], dead)["what_these_boons_do"], {"Good": "it heals", "Bad": "it hurts"})
+        # the boons against the damage of this ripple: only those that name its type, with how often we were offered them and took them
+        data["library"] = [{"boon": "Good", "description": "You gain 10% magical resistance."}, {"boon": "None", "description": None},
+                           {"boon": "Bad", "description": "Your Fire resistance is increased by 66% but you suffer permanent itching."},
+                           {"boon": "Fire", "description": "Your fire damage is increased by 15%."}]
+        t, = death.way(data, data["wades"][-1], dead)["damage_types_and_the_boons_against_them"]
+        self.assertEqual((t["type"], t["in_this_ripple"], t["percent_of_all_recorded_damage"]), ("fire", 900, 100.0))
+        self.assertEqual([(b["boon"], b["offered"], b["taken"]) for b in t["boons_that_name_it"]], [("Bad", 3, 3)])
         self.assertEqual([r["ripple"] for r in got["last_ripples"]], [2, 3])
         self.assertEqual(got["hits_in_this_ripple"][0]["total"], 900)
         self.assertEqual(got["this_killer"]["deaths"], 2)

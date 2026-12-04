@@ -64,7 +64,8 @@ last one is two days old AND the log has three more finished wades. What a run d
 2. **The cause, for every death.** "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" (the
    maintainer, 2026-12-03). So there is no number for each day (until then 4 in 24 hours, and the fifth death of that day was not examined).
    `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log, the way to this fight (`way` in `wade_death.py`: the last
-   boon screens with what was offered and taken, the last ripples, what this ripple and this killer did in our other wades), and the verdicts of the earlier
+   boon screens with what was offered and taken, the last ripples, the damage types of this ripple with the boons against them, what this ripple and this
+   killer did in our other wades), and the verdicts of the earlier
    deaths. It can read our code and do nothing else. It writes the time line, the first moment where another choice would have
    saved the wade, the code that made the choice (`path:line`), and one `VERDICT` line: the cause, its kind (`code`, `tactic`, `boon`, `player`,
    `chance`), whether a change of our code would help, and `improve`.
