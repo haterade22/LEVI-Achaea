@@ -21,6 +21,7 @@ This is distinct from the basher's Mnemosyne handling: the basher treats Mnemosy
 | `mnemosyne/018_Magi_Kite.lua` | The Magi kite (v4.7.530): cast, step out (outdoors: fly, v4.7.531), come back below the escape line ([08-magi-kite.md](08-magi-kite.md)) |
 | `mnemosyne/019_Go_Wade.lua` | `gowade` (v4.7.556): buffs from two other classes, the faceless coin, the portal and the wade, in one command ([09-go-wade.md](09-go-wade.md)) |
 | `mnemosyne/020_Wade_Log.lua` | `wadelog` (v4.7.566): records each wade (class, stats, boons, ripples, limbs, what hit and killed us, the window's text of each death) for the analysis in `tools/wade_report.py` and `tools/wade_death.py` ([10-wade-log.md](10-wade-log.md)) |
+| `mnemosyne/021_Death_Cape.lua` | `ataxiaCape` (2026-12-04): the death cape's last kill, count, stack (from GMCP `maxhp`) and reset time (180 s told, or measured); the `cape:` line on the boon screen; the pick that claims the RECOMMEND 60 s before the reset (`mnem capepick`). Rules and evidence: [kb/items/talisman-deathcape.md](../../../kb/items/talisman-deathcape.md) |
 | `mnemosyne/008_Explorer.lua` | Auto-sweep the 4×4 (drives the basher in manual mode); pauses at the boon screen with the basher left on, auto-resumes on `GO!` |
 
 Script paths relative to `src_new/scripts/levi_ataxia/levi/ataxia/`. Triggers live in `src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/` (`001`–`016`, incl. `011_Ice_Slip` and `016_Run_Pause`); aliases in `src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/` (`001`–`002`).

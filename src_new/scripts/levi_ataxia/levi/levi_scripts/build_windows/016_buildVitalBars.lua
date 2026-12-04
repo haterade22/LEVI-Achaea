@@ -396,21 +396,17 @@ function ataxia.bars.updateCape()
   if not ataxia.bars.config.masterEnabled then return end
   if not ataxia.bars.cape or not ataxia.bars.cape.gauge then return end
   if not ataxia.bars.config.enabled.cape then return end
-  if not zgui.cape then return end
 
-  local watch = zgui.cape.watch or 0
-  local count = zgui.cape.count or 0
-
-  if watch < 240 then
-    local remaining = 240 - watch
-    ataxia.bars.cape.gauge:setValue(remaining, 240)
-    if count > 49 then
-      ataxia.bars.cape.gauge:echo("<center><b>FULL - " .. remaining .. " seconds</b>")
-    else
-      ataxia.bars.cape.gauge:echo("<center><b>" .. count .. "/50 - " .. remaining .. " seconds</b>")
-    end
+  -- The owner of the cape is ataxiaCape (mnemosyne/021), read through zgui.capeView (update_windows/007):
+  -- the reset time is 180 s told or the measured one, never a fixed 240. Until 2026-12-04 this read
+  -- zgui.cape, which only the cape WINDOW makes, so with the window closed the bar never moved.
+  local v = zgui and zgui.capeView and zgui.capeView()
+  local text = v and zgui.capeText and zgui.capeText(v)
+  if text then
+    ataxia.bars.cape.gauge:setValue(v.left, v.reset)
+    ataxia.bars.cape.gauge:echo("<center><b>" .. text .. "</b>")
   else
-    ataxia.bars.cape.gauge:setValue(0, 240)
+    ataxia.bars.cape.gauge:setValue(0, (v and v.reset) or 180)
     ataxia.bars.cape.gauge:echo("")
   end
 end

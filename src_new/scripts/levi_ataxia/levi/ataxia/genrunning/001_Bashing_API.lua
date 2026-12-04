@@ -166,6 +166,10 @@ function ataxiaBasher_onDeath(verified)
   local SWd = ataxia.mnemosyne and ataxia.mnemosyne.swarm
   if SWd and SWd.outForget then pcall(SWd.outForget, "we died") end
   if ataxiaBasher_diagnoseEnd then pcall(ataxiaBasher_diagnoseEnd, "we died") end
+  -- The death cape (mnemosyne/021): its count ends with us, and the drop of maxhp that the death's GMCP
+  -- brought before the slain line is no reset sample. Here, below the Wrath and Righteousness hold (a save
+  -- is no death) and above the early return (the cape counts kills with the basher off).
+  if ataxiaCape and ataxiaCape.onDeath then pcall(ataxiaCape.onDeath) end
   if not ataxiaBasher.enabled then return end
 
   -- Save safe room before anything else

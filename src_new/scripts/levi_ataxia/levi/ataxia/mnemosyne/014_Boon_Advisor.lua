@@ -36,8 +36,8 @@ packageName: ''
     immunity we already have counts for nothing, and a category we are short of this run gets a
     bonus -- so the same offer can be read differently at ripple 2 and ripple 12.
 
-    It never claims. An auto-picker is a separate, opt-in step once these recommendations have
-    earned trust.
+    It never claims by itself. One caller does (2026-12-04): the death cape's pick (021, `mnem capepick`)
+    claims the option marked RECOMMEND (`M.recommendOf`) when the cape's stack would lapse on the screen.
 ]]--
 
 local M = ataxia.mnemosyne
@@ -874,6 +874,24 @@ function M.offenceRows(r, ctx, class)
   return out
 end
 
+-- THE RECOMMENDATION of a ranked offer: the best option that nothing blocks, and the next one.
+-- A BOON WE CANNOT USE NEVER TAKES THE RECOMMENDATION (review, v4.7.328). A conflict with a boon
+-- we hold, or a spirit we are not attuned to, is a fact no score should be able to outvote --
+-- and combo credit could: the old arithmetic recommended a boon we could not hold. Rank still
+-- decides among the usable ones; when every option is blocked, `allBlocked` says so, and the best
+-- of them is returned for the summary to name. One function for the summary and the cape pick (021).
+function M.recommendOf(ranked)
+  local best, second
+  for _, r in ipairs(type(ranked) == "table" and ranked or {}) do
+    if not r.blocked then
+      if not best then best = r elseif not second then second = r; break end
+    end
+  end
+  local allBlocked = best == nil
+  if allBlocked and type(ranked) == "table" then best, second = ranked[1], ranked[2] end
+  return best, second, allBlocked
+end
+
 -- Every offered boon, best first (ties by name, so the order never flickers).
 function M.rankOffer(list, ctx, W)
   W = W or M.boonWeights()
@@ -963,18 +981,13 @@ function M.offerSummary(list)
   -- The started combos that a boon on this screen brings closer (v4.7.565, v4.7.592): between the options
   -- and the recommendation, so both are in view. Its failure must not cost the recommendation below.
   if M.echoComboGoals then pcall(M.echoComboGoals, ctx.held, offered) end
-  -- A BOON WE CANNOT USE NEVER TAKES THE RECOMMENDATION (review, v4.7.328). A conflict with a boon
-  -- we hold, or a spirit we are not attuned to, is a fact no score should be able to outvote --
-  -- and combo credit could: the old arithmetic recommended a boon we could not hold. Rank still
-  -- decides among the usable ones; when every option is blocked, we say so rather than pretend.
-  local best, second
-  for _, r in ipairs(ranked) do
-    if not r.blocked then
-      if not best then best = r elseif not second then second = r; break end
-    end
+  -- The death cape (021): its stack and the seconds left, one short line. None without a stack, or with
+  -- Death's Demise held. Its failure must not cost the recommendation below.
+  if ataxiaCape and ataxiaCape.screenLine then
+    local okCape, capeLine = pcall(ataxiaCape.screenLine)
+    if okCape and capeLine then M.echo("<cadet_blue>" .. capeLine .. "<reset>") end
   end
-  local allBlocked = best == nil
-  if allBlocked then best, second = ranked[1], ranked[2] end
+  local best, second, allBlocked = M.recommendOf(ranked) -- a blocked boon never takes it (above)
   local margin = second and (best.score - second.score) or best.score
   M.echo("<green>RECOMMEND<reset> <gold>" .. best.name .. "<reset> -- " .. reasons(best, 3)
     .. (best.blocked and ("<grey>, but <indian_red>" .. best.blocked) or "")
@@ -988,6 +1001,9 @@ function M.offerSummary(list)
     M.echo("<yellow>Every option is weak<reset> -- consider <white>BOON REROLL<reset> ("
       .. M._rerollsLeft .. " left).")
   end
-  M._lastAdvice = { list = list, ranked = ranked, at = os.time() }
+  -- `recommend` is the name the cape pick (021) claims; false when every option has a problem.
+  M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
+                    recommend = (not allBlocked) and best.name or false,
+                    blockedWhy = allBlocked and best.blocked or nil }
   return ranked
 end

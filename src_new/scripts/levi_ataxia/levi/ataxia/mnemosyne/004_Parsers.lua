@@ -133,6 +133,8 @@ end
 -- unconditionally (like the boon flags); onRunStart consumes it.
 function M.onRunPause()
   M.run.paused = true
+  -- The death cape (021): the pick's timer ends with the run, and the drop of maxhp as the boons go is no sample.
+  if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run paused", 0) end
   -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). With reporting
   -- off only on a climb that we saw start: else the mark would sit on an old one.
   if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()))
@@ -161,6 +163,8 @@ end
 -- "You begin to wade out into the depths of the Mnemosyne..."
 function M.onRunStart()
   ataxiaTemp = ataxiaTemp or {}
+  -- The death cape (021): the screen closes, and with no stack known its standard maximum is taken again.
+  if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "a new run", 0.25) end
   ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom, ataxiaTemp.mnemBrazierAt = nil, nil, nil
   ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt = nil, nil
   -- Cleared on the way IN as well as on the confirmed way out, and deliberately ABOVE the
@@ -238,6 +242,8 @@ end
 -- if one is active. A normal life-loss death (the /death trigger) keeps it going.
 function M.onRunEnd()
   if ataxiaWades then ataxiaWades.onEnd() end -- the wade log (020)
+  -- The death cape (021): the pick's timer ends with the run, and the drop of maxhp as the boons go is no sample.
+  if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run ended", 2.5) end
   bardWarmarch = false -- boons gone on a confirmed run-end
   mnemSongstep = false -- boons gone on a confirmed run-end
   -- Borrowed Power is per-RUN, and it swapped a paragon out of the armour. Putting it back is
@@ -1100,6 +1106,8 @@ function M.onGo()
   -- offer screens of the same chain. Keying the chain on it would miss exactly the reroll it
   -- exists to count.
   M._rerollReset()
+  -- The boon screen is over for the death cape's pick, and a ripple's affix can change maxhp (021).
+  if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the wave began", 0.25) end
   -- ...and any contemplate run still going stops at its next step (v4.7.324): this wave's captures
   -- own the single slot now, and `_captureLines` would force-finish whichever came first.
   M._fillGen = (M._fillGen or 0) + 1
@@ -2583,6 +2591,8 @@ function M.onBoonsOffered()
       end
 
       if ataxiaWades then ataxiaWades.onOffer(list) end -- the wade log (020): needs no telemetry
+      -- The death cape's pick (021): the screen is open, and the stack runs out while we read it.
+      if ataxiaCape and ataxiaCape.onScreen then pcall(ataxiaCape.onScreen, list) end
 
       -- Immunity annotation (v4.7.224). Above the telemetry gate on purpose: this is decision
       -- support shown while the offer screen is up, and it must not depend on `mnem` reporting
@@ -2707,6 +2717,7 @@ function M.onBoonClaim(name, arm)
   if type(name) ~= "string" then return end
   name = name:gsub("^%s+", ""):gsub("%s+$", "")
   if name == "" then return end
+  if ataxiaCape and ataxiaCape.onClaimSent then pcall(ataxiaCape.onClaimSent, name) end -- the cape pick (021)
   ataxiaTemp = ataxiaTemp or {}
   local p = { text = name, arm = arm, at = (getEpoch and getEpoch()) or os.time() }
   if M._inRun() or (ataxiaBasher and ataxiaBasher.inMnemosyne) then
@@ -2716,12 +2727,14 @@ function M.onBoonClaim(name, arm)
   if p.name then
     p.rerolls, p.chain = ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain
     p.goneAt, p.goneWhy = M._offerGoneAt, M._offerGoneWhy
-    -- A CLAIM ENDS THE CHAIN, which is what keeps Prospero's Fortune from being miscounted:
-    -- Negotiator's every-fifth-claim second pick opens another offer screen, but a claim
-    -- intervened, so the screen that follows starts a fresh chain rather than reading as a reroll.
+    -- A CLAIM ENDS THE CHAIN, so a screen that follows a claim starts a fresh chain rather than
+    -- reading as a reroll. A second pick (Negotiator's Prospero's Fortune) opens NO new screen: the
+    -- game answers the claim with `Claim another boon.`, and another option of the same screen is
+    -- then claimed with no screen in between (kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt,
+    -- lines 170-176; the cape's pick, 021 C.onAnotherPick, trigger mnemosyne/130).
     M._rerollReset()
-    -- The other options are gone the moment we claim, so the contemplate chain must stop asking
-    -- for them (v4.7.328): this is what keeps the refusal from happening at all.
+    -- The contemplate chain must stop asking about the options once we claim (v4.7.328): this is
+    -- what keeps the refusal from happening at all.
     if M.offerScreenGone then M.offerScreenGone("claim") end
   end
   table.insert(claimQueue(), p)
@@ -2747,6 +2760,7 @@ end
 -- `A fulgent eddy falls still.` (trigger 077)
 function M.onBoonClaimConfirmed()
   if ataxiaWades then ataxiaWades.onClaimed() end -- the wade log (020): the game line makes it a claim
+  if ataxiaCape and ataxiaCape.onClaimed then pcall(ataxiaCape.onClaimed) end -- the screen is gone (021)
   local p = table.remove(claimQueue(), 1)
   -- Nothing waits: a claim that did not go through our alias.
   if p then claimCounts(p) end
@@ -2757,6 +2771,7 @@ end
 function M.onBoonClaimRefused()
   local p = table.remove(claimQueue(), 1)
   if not p then return false end
+  if ataxiaCape and ataxiaCape.onClaimRefused then pcall(ataxiaCape.onClaimRefused, p.text) end -- (021)
   if p.name then
     ataxiaTemp.mnemRerolls, ataxiaTemp.mnemOfferChain = p.rerolls, p.chain
     M._offerGoneAt, M._offerGoneWhy = p.goneAt, p.goneWhy
@@ -2778,6 +2793,7 @@ function M.checkClaimVerify()
       last = p.name or p.text
       M.echo("<indian_red>BOON CLAIM UNCONFIRMED<reset> -- the game did not answer the claim of <white>" .. last
         .. "<reset>. It counts as held; <cyan>boon claimed<reset> shows what you hold.")
+      if ataxiaCape and ataxiaCape.onClaimed then pcall(ataxiaCape.onClaimed) end -- (021)
       claimCounts(p)
     end
   end

@@ -226,7 +226,7 @@ Automatically handles paginated output (MORE prompts), extracts fluid/venom name
 | **Movable Vital Bars** | Configurable floating gauges for Health, Mana, Willpower, Endurance, Cape (`levibars`) |
 | **Health/Mana Gauges** | Gradient-styled gauges with clear overlays in the bottom panel |
 | **XP Progress Bar** | Purple gauge showing progress to next level |
-| **Deathcape Tracker** | Kill counter (0-50) with 240-second timer bar |
+| **Deathcape Tracker** | Kill counter (0-50) with a bar of the seconds to the stack's reset (180 s told, or measured); on a Mnemosyne boon screen the RECOMMEND is claimed 60 s before the reset (`mnem capepick`) |
 | **Balance Indicators** | Visual bal/eq icons in the bottom panel |
 | **Map Display** | Integrated Mudlet mapper window |
 | **Pop-Out Windows** | Double-click any window to pop into a separate OS window |

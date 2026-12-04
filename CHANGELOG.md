@@ -2,6 +2,67 @@
 
 ---
 
+## 2026-12-04 - v4.7.612: the boon screen keeps the death cape; the cape's kills are counted
+
+**What the player asked.** "We tend to lose our cape stack when we go to the boon options menu ...
+Automatically pick boons based on your recommendations just to not lose the cape ... when we dont have
+death's demise boon!" Then: "I am told 3 minutes", "So we may want to increase the time to 60 seconds",
+"it also takes 50 kills to completely charge up".
+
+**What was wrong.** The cape's kill line is 127 columns, so it reaches Mudlet in two rows ("...feeds upon
+the lifeforce of your " and "fallen foe."). Both triggers that read it anchored on the whole line, so no
+kill was ever counted, and the cape window and the vital bar never showed a stack. The window also
+used 240 s for the reset; the told time is 180 s (conflict #87).
+
+**What changed.**
+- Trigger 343 matches the first row ("...feeds upon the lifeforce") and is the one owner of a kill
+  (`ataxiaCape.onKill`). `deathcape/001_Death_Cape_Growing` is deleted. The cape window, its timer and the
+  vital bar read `ataxiaCape.view()`; none of them counts.
+- New `mnemosyne/021_Death_Cape.lua` (`ataxiaCape`) measures the stack from GMCP `maxhp` against our
+  standard maximum. A boon claim and a wave's start change `maxhp` for another reason, so for 8 s after
+  one the standard moves with it.
+- It learns the reset time from the first drop of `maxhp` after the last kill (the smallest of the last
+  10, saved). Until one is measured it uses the told 180 s, and every echo says which one it uses.
+- The boon screen prints `cape: +N% health, N s left`.
+- With a stack and without Death's Demise, the option that the advisor marks RECOMMEND is claimed through
+  the BOON CLAIM alias 60 s before the reset: the same path and the same confirmation as a claim by hand.
+  One claim per pick at most. With no RECOMMEND, or after a refusal, it warns with the reason and the
+  seconds left, and it does not guess.
+- Each decision is a row in the decision log (`why`, system `cape`) and one echo.
+
+**Command.** `mnem capepick [on|off|at <s>|reset <s>|forget]`, default on. `at` sets the margin, `reset`
+the told time, `forget` drops the measured resets. The tutorial's wade lesson names it.
+
+**Evidence.** The split rows: `kb/raw/live/2026-12-04_deathcape-kill-line-two-rows.txt` (79 kill lines in
+the live buffer, each split). The facts and their tags: `kb/items/talisman-deathcape.md`.
+
+**Review fixes (deep review before release: 15 findings, 2 of them HIGH, all fixed).**
+- A death never reached the cape: its handlers listened for events that nothing raises. Triggers 407 and
+  406 now reach it through `ataxiaBasher_onDeath`, below the Wrath and Righteousness hold.
+- GMCP comes before the text, so a run end, a death or leaving the tower could save a false short reset,
+  and every later screen would claim within seconds. A new reset sample now waits 3 s and is dropped when
+  a run end, a pause (WADE STILL, now hooked), leaving the tower or a death follows.
+- A sample counts only when the reading before the drop is at most 5 s old, and when the reset leaves
+  30 s to read the screen.
+- GO! undoes its own maxhp reading before its window opens. The first kill in a window keeps its rise in
+  the stack. Inside a claim's window, a fall onto the standard maximum 60 s or more after the last kill
+  counts as the cape's reset (this assumes the reset is all at once: UNKNOWN in the kb).
+- A second pick (`Claim another boon.`, new trigger mnemosyne/130) opens the screen again, and the cape
+  claims the advisor's RECOMMEND among the options left.
+- After a Mudlet restart in a wade, the kill count decides until the stack is seen to end.
+- No pick with no kill since the stack ended, and no `cape:` line with no cape kill this session.
+- `capepick at` and `reset` name the 0-3600 limit. The defaults are no longer written into the save.
+- A reset sample also waits while a SURVEY ask may still find that we left the tower, and a run edge
+  takes back a sample saved within its lookback + 3 s. A death ends an open window and takes the
+  standard again. Bodybuilder's maximum health per kill (+3, from its boon text) moves the standard
+  with it.
+- Root causes: `docs/reviews/rca-cape-pick-2026-12-04.md`.
+
+**Tests.** `test_death_cape_pick.lua` (39 tests). Not yet seen in the live game: the first measured
+reset, the first automatic claim, a second pick, and maxhp at a reset and at a death.
+
+---
+
 ## 2026-12-04 - v4.7.611: the denizen gags and the scald trigger match a hit on us, not on a groupmate
 
 **What was wrong.** v4.7.603, v4.7.608 and v4.7.609 cut long whole-line patterns to their first words, on the

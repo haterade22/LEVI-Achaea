@@ -1,0 +1,8 @@
+Source: the live Mudlet main console of the maintainer's profile (Leviticus, Magi, Mnemosyne tower), read through the Mudlet MCP on 2026-12-04 with getLines(). Read-only. Package then: v4.7.606. 79 cape kill lines in the last 20,000 rows of the buffer; each one is two rows, split by the server at column 120. Three neighbouring rows of one kill, verbatim (the quotes and the trailing space of row 2 are part of the record: row 2 ends in "your ").
+
+Buffer rows 55982-55984 (the first of the 79):
+"A large pile of sovereigns spills from the corpse, flying into your hands before they can reach the ground."
+"You feel a surge of energy course through your body as a sycophantic shoulder cape feeds upon the lifeforce of your "
+"fallen foe."
+
+The next five kills (rows 56031, 56151, 56276, 56369, 56543) show the same three rows, character for character.

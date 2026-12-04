@@ -113,6 +113,7 @@ function M.help()
     { "mnem season [<n>|auto|unseen]", "The tower's season: boons that are new or changed in it, and those not seen in it yet" },
     { "mnem boondb [filter|export|import]", "All-time BOON catalogue (own file; filter matches name, effect or category)" },
     { "mnem advise", "Score the last boon offer against what you hold (defence first) and recommend one" },
+    { "mnem capepick [on|off|at <s>|reset <s>|forget]", "Death cape: claim the RECOMMEND <s> s (60) before the stack's reset (180 s told, or measured); bare = status" },
     { "mnem goals", "Combos this climb has started: the final boon, what it does, and the boons still to get" },
     { "mnem combos [filter]", "Boon COMBO recipes: which boons unlock which, and how far along this run is" },
     { "mnem boonweights", "Show the advisor's weights for your class" },
@@ -217,6 +218,10 @@ function M.command(rest)
     elseif not M.offerSummary(list) then
       M.echo("Nothing to score in the last offer.")
     end
+  elseif cmd == "capepick" then
+    -- The death cape's pick at the boon screen (021).
+    if ataxiaCape and ataxiaCape.command then ataxiaCape.command(arg)
+    else M.echo("The death cape module (mnemosyne/021) is not loaded.") end
   elseif cmd == "boonweights" or cmd == "weights" then
     local W, class = M.boonWeights()
     local keys = {}

@@ -105,7 +105,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/dangerous_things/005_Unnameable.lua': 1,
     'levi_ataxia/for_levi/leviticus/dangerous_things/007_Sylvan_Burst.lua': 1,
     'levi_ataxia/for_levi/leviticus/dangerous_things/009_Displace_3rd_Person.lua': 1,
-    'levi_ataxia/for_levi/leviticus/deathcape/001_Death_Cape_Growing.lua': 1,
     'levi_ataxia/for_levi/leviticus/deliverance/004_Deliverance_kill.lua': 1,
     'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/002_Denizen_Clean-up.lua': 2,
     'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/005_Mobs_Misc_(wont_track).lua': 3,

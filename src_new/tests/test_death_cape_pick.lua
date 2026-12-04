@@ -1,0 +1,962 @@
+--- test_death_cape_pick.lua -- the death cape: its kill line, its stack from GMCP maxhp, its reset time
+--- (told 180 s, or measured), and the boon screen's pick that claims the RECOMMEND 60 s before the reset.
+---
+--- The maintainer, 2026-12-04: "we tend to lose our cape stack when we go to the boon options menu ...
+--- Automatically pick boons based on your recommendations just to not lose the cape." The facts:
+--- kb/items/talisman-deathcape.md (conflict #87).
+---
+--- Real code here: mnemosyne/001-004, 007, 010, 014, 015 and 021; the real kill trigger 343 on the row the
+--- server sends (tests/trigger_lib.lua wraps the line); the real BOON CLAIM alias (002) and the real answer
+--- triggers 077, 126 and 130 (a second pick); the real offer screen capture; the real death path (trigger 407
+--- and genrunning/001 ataxiaBasher_onDeath); the real pause trigger (mnemosyne/016); the cape window
+--- (update_windows/007) and the vital bar (build_windows/016).
+---
+--- THE GAME'S ORDER. GMCP comes before the text: every event here gets its Char.Vitals first and its line
+--- after, as the game sends them (the deep review of 2026-12-04 found the opposite order in this file, and a
+--- death raised as an event that nothing in the package raises).
+
+local mock = require("mock_mudlet")
+local L = dofile("src_new/tests/trigger_lib.lua")
+
+local DIR = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/"
+local TRIG = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
+local CAPE_TRIG = TRIG .. "343_Cape_Stack.lua"
+local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/002_Boon_Claim.lua"
+-- The kill line, verbatim: kb/raw/live/master_of_four_proc_2026-11-29.txt:18 (a paste: unwrapped).
+local KILL_LINE = "You feel a surge of energy course through your body as a sycophantic shoulder cape feeds upon the lifeforce of your fallen foe."
+-- The two rows of the same line in the live buffer, 2026-12-04, read with the Mudlet MCP (getLines, read-only):
+-- kb/raw/live/2026-12-04_deathcape-kill-line-two-rows.txt. The server wraps the line.
+local LIVE_ROW1 = "You feel a surge of energy course through your body as a sycophantic shoulder cape feeds upon the lifeforce of your "
+local LIVE_ROW2 = "fallen foe."
+-- The game's answers to BOON CLAIM, verbatim: kb/raw/live/boon_claim_refused_2026-12-03.txt.
+local YES, NO = "A fulgent eddy falls still.", "No such echo of power lingers for you to claim."
+-- A second pick, verbatim: kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt:171 (after the YES line).
+local ANOTHER = "Claim another boon."
+local ANOTHER_TRIG = TRIG .. "mnemosyne/130_Claim_Another_Boon.lua"
+-- The slain line, verbatim: kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt:169.
+local SLAIN_ROW = "You have been slain by an unbound firestorm elemental."
+local SLAIN_TRIG = TRIG .. "407_Player_Slain.lua"
+-- WADE STILL's answer, as trigger 016 matches it (no capture in kb/raw: grep "grow still" there is empty).
+local PAUSE_ROW = "You whisper to the Mnemosyne and beseech that it grow still for a time."
+local PAUSE_TRIG = TRIG .. "mnemosyne/016_Run_Pause.lua"
+
+local SAVED = {}
+local function setGlobal(name, value)
+  if SAVED[name] == nil then SAVED[name] = { v = _G[name] } end
+  _G[name] = value
+end
+
+local clock = 10000
+local rows = {}
+setGlobal("getEpoch", function() return clock end)
+setGlobal("yajl", { to_string = function() return "JSON" end, to_value = function() return {} end })
+setGlobal("postHTTP", function() end)
+setGlobal("getHTTP", function() end)
+setGlobal("ataxia", { settings = { separator = ";", reporting = { enabled = false } } })
+setGlobal("ataxiaBasher", { inMnemosyne = true })
+setGlobal("ataxiaTemp", {})
+setGlobal("ataxiaWades", nil)
+setGlobal("ataxiaCape", nil)
+setGlobal("resetBashingStats", nil)
+setGlobal("ataxiaEcho", function() end)
+setGlobal("ataxia_saveSettings", function() end)
+setGlobal("ataxia_decision", function(sys, action, why) rows[#rows + 1] = { sys = sys, action = action, why = why } end)
+setGlobal("ataxiaGoWade_onWadeCeased", nil)
+setGlobal("mnemDeathsDemise", false)
+setGlobal("zgui", {})
+setGlobal("gmcp", { Char = { Vitals = {}, Status = { class = "Magi" } } })
+setGlobal("matches", nil)
+setGlobal("line", nil)
+for _, f in ipairs({ "selectString", "setBold", "fg", "deselect", "resetFormat", "enableTimer", "disableTimer" }) do
+  setGlobal(f, function() end)
+end
+-- Mudlet's expandAlias runs the alias that takes the line: here, the real BOON CLAIM alias.
+setGlobal("expandAlias", function(cmd)
+  local arg = cmd:match("^[Bb][Oo][Oo][Nn] [Cc][Ll][Aa][Ii][Mm] (.+)$")
+  if not arg then return send(cmd) end
+  matches = { cmd, arg }
+  dofile(ALIAS)
+  matches = nil
+end)
+local realSave, realLoad = table.save, table.load
+table.save, table.load = nil, nil
+
+for _, f in ipairs({ "001_HTTP_Client.lua", "002_Reporter_API.lua", "003_Commands.lua", "004_Parsers.lua", "007_History.lua",
+                     "010_Boon_Seed.lua", "014_Boon_Advisor.lua", "015_Boon_Combos.lua", "021_Death_Cape.lua" }) do
+  dofile(DIR .. f)
+end
+dofile("src_new/scripts/levi_ataxia/levi/levi_scripts/update_windows/007_showCape.lua")
+dofile("src_new/scripts/levi_ataxia/levi/levi_scripts/build_windows/016_buildVitalBars.lua")
+-- The real death path: trigger 407 calls ataxiaBasher_onDeath (genrunning/001). Its other callees are not
+-- this test's: pinned to nil, whatever an earlier file left. Every global the file defines goes back at the end.
+for _, f in ipairs({ "ataxiaBasher_mountForget", "ataxiaBasher_lastStandForget", "ataxia_hiddenHpReset",
+                     "ataxiaBasher_diagnoseEnd", "ataxiaBasher_mnemLeft", "ataxiaBasher_mnemStillHere" }) do
+  setGlobal(f, nil)
+end
+do
+  local before = {}
+  for k, v in pairs(_G) do before[k] = v end
+  dofile("src_new/scripts/levi_ataxia/levi/ataxia/genrunning/001_Bashing_API.lua")
+  for k, v in pairs(_G) do
+    if before[k] ~= v and SAVED[k] == nil then SAVED[k] = { v = before[k] } end
+  end
+end
+local M = ataxia.mnemosyne
+local C = ataxiaCape
+M._historySave = function() end
+
+local function copy(v)
+  if type(v) ~= "table" then return v end
+  local o = {}
+  for k, x in pairs(v) do o[k] = copy(x) end
+  return o
+end
+local LIB = copy(M.history.boonLibrary)
+
+local function reset(claims)
+  mock.sent_commands, mock.echoed_lines, mock.active_timers, mock.active_triggers = {}, {}, {}, {}
+  rows = {}
+  clock = 10000
+  ataxiaTemp = {}
+  ataxia.settings.cape = nil
+  ataxiaBasher.inMnemosyne = true
+  mnemDeathsDemise = false
+  gmcp.Char.Vitals = {}
+  M._capturing, M._captureForceFinish, M._lastAdvice = false, nil, nil
+  M.history = { run = 260, claims = {}, offers = {}, affixes = {}, library = {}, boonLibrary = copy(LIB) }
+  for _, n in ipairs(claims or {}) do
+    table.insert(M.history.claims, { run = 260, ripple = 4, name = n, rarity = "", echoes = 1 })
+  end
+  M.run = { active = true, ripple = 5, pendingMonsters = {}, lastOffered = {} }
+  M._boonLibGen = (M._boonLibGen or 0) + 1
+end
+
+-- GMCP Char.Vitals, through the event the module registered.
+local function vitals(maxhp)
+  gmcp.Char.Vitals = { hp = tostring(maxhp), maxhp = tostring(maxhp) }
+  raiseEvent("gmcp.Char.Vitals")
+end
+
+-- A kill: the prompt's GMCP first (it comes before the text), then the first row of the wrapped line
+-- through the real trigger 343.
+local function kill(maxhp)
+  if maxhp then vitals(maxhp) end
+  local row = L.wrap(KILL_LINE, 120)[1]
+  local caps = L.captures(L.patterns(CAPE_TRIG), row)
+  if not caps then error("the kill row did not match trigger 343") end
+  matches, line = caps, row
+  dofile(CAPE_TRIG)
+  matches, line = nil, nil
+end
+
+-- `n` kills, 2 s apart, from the standard `std`, one percent of it each.
+local function kills(n, std)
+  for i = 1, n do
+    clock = clock + 2
+    kill(std + i * std / 100)
+  end
+end
+
+-- The real offer screen: the capture, fed the screen's rows. Modelled on the rows in
+-- kb/raw/live/boon_claim_refused_2026-12-03.txt ("Name:   description"), with the seed's descriptions.
+local function screen(names)
+  M.onBoonsOffered()
+  local feed = { "----------------------------------------" }
+  for _, n in ipairs(names) do feed[#feed + 1] = n .. ":   " .. (M.BOON_SEED[n] and M.BOON_SEED[n].description or "A boon.") end
+  feed[#feed + 1] = "Type BOON CLAIM <name> to choose."
+  for _, ln in ipairs(feed) do
+    line = ln
+    for _, t in pairs(mock.active_triggers) do
+      if t.regex and t.pattern == "^.*$" and type(t.callback) == "function" then t.callback() end
+    end
+  end
+  line = nil
+end
+
+-- The game's answer through the real trigger 077 or 126. 077's pattern is an unanchored regex of plain
+-- words, which trigger_lib does not take: a plain find is the same test for it.
+local function game(text)
+  local fired = 0
+  for _, f in ipairs({ "077_Boon_Claim_Confirmed.lua", "126_Boon_Claim_Refused.lua" }) do
+    local p = L.patterns(TRIG .. "mnemosyne/" .. f)[1]
+    local hit
+    if p.pat:sub(1, 1) == "^" then hit = L.matches(p.pat, p.type, text)
+    else hit = text:find(p.pat, 1, true) ~= nil end
+    if hit then
+      fired = fired + 1
+      matches, line = { text }, text
+      dofile(TRIG .. "mnemosyne/" .. f)
+      matches, line = nil, nil
+    end
+  end
+  if fired ~= 1 then error("the answer '" .. text .. "' fired " .. fired .. " triggers") end
+end
+
+local function claimByHand(text)
+  matches = { "boon claim " .. text, text }
+  dofile(ALIAS)
+  matches = nil
+end
+
+local function capeTimer()
+  local id = ataxiaTemp.cape and ataxiaTemp.cape.timer
+  return id and mock.active_timers[id] or nil, id
+end
+
+local function fireCapeTimer()
+  local t, id = capeTimer()
+  if not t then error("no cape timer is armed") end
+  mock.active_timers[id] = nil
+  t.callback()
+end
+
+-- A new reset sample waits C.PENDING s for an edge: the clock moves past it and its timer fires.
+local function pendingDone()
+  clock = clock + C.PENDING + 1
+  local id = ataxiaTemp.cape and ataxiaTemp.cape.pendTimer
+  local t = id and mock.active_timers[id]
+  if t then
+    mock.active_timers[id] = nil
+    t.callback()
+  end
+end
+
+-- A row through its real trigger, as Mudlet runs it: the trigger's own pattern builds `matches`.
+local function fireRow(path, row)
+  local caps = L.captures(L.patterns(path), row)
+  if not caps then error("the row did not match " .. path .. ": " .. row) end
+  matches, line = caps, row
+  dofile(path)
+  matches, line = nil, nil
+end
+local function slain() fireRow(SLAIN_TRIG, SLAIN_ROW) end
+local function another() fireRow(ANOTHER_TRIG, ANOTHER) end
+
+-- Run `fn`, then put back every global that it created or changed (the run's end resets the boon flags).
+local function keepGlobals(fn)
+  local before = {}
+  for k, v in pairs(_G) do before[k] = v end
+  local ok, err = pcall(fn)
+  for k in pairs(_G) do if before[k] == nil then _G[k] = nil end end
+  for k, v in pairs(before) do if _G[k] ~= v then _G[k] = v end end
+  if not ok then error(err, 0) end
+end
+
+local function pct(p, scale) return p and math.floor(p * (scale or 100) + 0.5) or nil end
+local function samples() return #C.cfg().samples end
+
+local function claimsSent()
+  local out = {}
+  for _, c in ipairs(mock.sent_commands) do
+    if type(c) == "string" and c:lower():find("^boon claim ") then out[#out + 1] = c end
+  end
+  return out
+end
+
+local function printed()
+  return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+end
+
+local function rowWith(text)
+  for _, r in ipairs(rows) do
+    if r.sys == "cape" and (tostring(r.action) .. " " .. tostring(r.why)):find(text, 1, true) then return r end
+  end
+  return nil
+end
+
+local OFFER = { "Argent Scales", "Adroit", "Acrobat", "Restoration" }
+
+-- =====================================================================================
+describe("the kill line reaches the cape: one owner of the stamp and the count", function()
+  it("the pattern matches the first row of the wrapped line, as the live buffer shows it", function()
+    local pats = L.patterns(CAPE_TRIG)
+    expect(#KILL_LINE).toBe(127)      -- past the server's 119-124 columns: it never comes in one row
+    expect(L.wrap(KILL_LINE, 120)[2]).toBe(LIVE_ROW2)
+    expect(L.anyMatches(pats, LIVE_ROW1)).toBeTrue()
+    expect(L.anyMatches(pats, L.wrap(KILL_LINE, 119)[1])).toBeTrue()
+    expect(L.anyMatches(pats, L.wrap(KILL_LINE, 124)[1])).toBeTrue()
+    expect(L.anyMatches(pats, LIVE_ROW2)).toBeFalse()
+  end)
+
+  it("stamps the last kill on ataxiaTemp and counts, at most 50", function()
+    reset()
+    vitals(10000)
+    clock = 10050
+    kill(10100)
+    expect(ataxiaTemp.cape.lastKill).toBe(10050)
+    expect(ataxiaTemp.cape.count).toBe(1)
+    kills(60, 10000)
+    expect(ataxiaTemp.cape.count).toBe(50)
+    expect(ataxia.settings.cape.samples[1]).toBeNil() -- nothing about the cape is saved but the settings
+  end)
+end)
+
+describe("the stack is measured from GMCP maxhp", function()
+  it("the standard is maxhp with no stack; the stack is maxhp / standard - 1", function()
+    reset()
+    expect(C.stackPct()).toBeNil()
+    vitals(10000)
+    expect(ataxiaTemp.cape.standard).toBe(10000)
+    kills(38, 10000)
+    expect(math.floor(C.stackPct() * 100 + 0.5)).toBe(38)
+    clock = clock + 139
+    expect(C.screenLine()).toBe("cape: +38% health, 41 s left")
+  end)
+
+  it("says so when it has no standard yet", function()
+    reset()
+    C.command("")
+    expect(printed():find("cape stack: not measured yet", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("a boon claim moves the standard with maxhp (a constitution boon is not a stack)", function()
+    reset()
+    vitals(10000)
+    kills(38, 10000)                 -- 13800
+    screen(OFFER)
+    claimByHand("adroit")
+    vitals(14490)                    -- the boon: +5% of everything
+    expect(ataxiaTemp.cape.standard).toBe(10500)
+    expect(math.floor(C.stackPct() * 100 + 0.5)).toBe(38)
+  end)
+end)
+
+describe("the pick claims the RECOMMEND 60 s before the reset", function()
+  it("arms one timer at reset - 60 from the last kill, and claims the advisor's RECOMMEND through BOON CLAIM", function()
+    reset()
+    vitals(10000)
+    kills(38, 10000)
+    local last = clock
+    clock = last + 10
+    screen(OFFER)
+    local t = capeTimer()
+    expect(t ~= nil).toBeTrue()
+    expect(t.delay).toBe(110)        -- 180 - 60 - 10
+    expect(rowWith("pick armed") ~= nil).toBeTrue()
+    M.offerSummary(M.run.lastOffered) -- the advisor's block, as its timer prints it
+    expect(printed():find("RECOMMEND Argent Scales", 1, true) ~= nil).toBeTrue()
+    expect(printed():find("cape: +38% health, 170 s left", 1, true) ~= nil).toBeTrue()
+    expect(#claimsSent()).toBe(0)
+    clock = last + 120
+    fireCapeTimer()
+    expect(#claimsSent()).toBe(1)
+    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
+    expect(rowWith("boon claim Argent Scales") ~= nil).toBeTrue()
+    expect(printed():find("CAPE PICK: claims Argent Scales (the RECOMMEND) -- +38% health, 60 s left (reset 180 s, told, margin 60 s).", 1, true) ~= nil).toBeTrue()
+    game(YES)                         -- the claim counts as a claim by hand would
+    expect(M.history.claims[1].name).toBe("Argent Scales")
+    expect(ataxiaTemp.cape.screen.open).toBeFalse()
+  end)
+
+  it("the margin and the told reset come from the saved settings", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)
+    local last = clock
+    M.command("capepick at 45")
+    M.command("capepick reset 200")
+    expect(ataxia.settings.cape.margin).toBe(45)
+    expect(C.resetText()).toBe("reset 200 s, told")
+    clock = last + 5
+    screen(OFFER)
+    expect(capeTimer().delay).toBe(150) -- 200 - 45 - 5
+  end)
+end)
+
+describe("the one timer dies when the screen's reason to wait ends", function()
+  it("a claim by hand kills it, and nothing is claimed later", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    clock = clock + 10
+    screen(OFFER)
+    local _, id = capeTimer()
+    expect(id ~= nil).toBeTrue()
+    claimByHand("adroit")
+    expect(mock.active_timers[id]).toBeNil()
+    expect(ataxiaTemp.cape.timer).toBeNil()
+    game(YES)
+    expect(#claimsSent()).toBe(1)    -- ours, by hand
+  end)
+
+  it("a kill kills it and arms one from the new stamp", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    clock = clock + 10
+    screen(OFFER)
+    local _, id = capeTimer()
+    clock = clock + 20
+    kill(12100)
+    expect(mock.active_timers[id]).toBeNil()
+    local t, id2 = capeTimer()
+    expect(id2 ~= id).toBeTrue()
+    expect(t.delay).toBe(120)
+  end)
+
+  it("the screen closing (GO!) kills it", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    clock = clock + 10
+    screen(OFFER)
+    local _, id = capeTimer()
+    M.onGo()
+    expect(mock.active_timers[id]).toBeNil()
+    expect(ataxiaTemp.cape.timer).toBeNil()
+    expect(ataxiaTemp.cape.screen.open).toBeFalse()
+  end)
+
+  it("capepick off kills it", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    clock = clock + 10
+    screen(OFFER)
+    local _, id = capeTimer()
+    M.command("capepick off")
+    expect(mock.active_timers[id]).toBeNil()
+    expect(ataxia.settings.cape.pick).toBeFalse()
+  end)
+end)
+
+describe("no claim, and the reason, when the cape has nothing to keep or no clean pick", function()
+  it("not with Death's Demise", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    mnemDeathsDemise = true
+    clock = clock + 10
+    screen(OFFER)
+    expect(capeTimer()).toBeNil()
+    expect(rowWith("Death's Demise is held") ~= nil).toBeTrue()
+    expect(C.screenLine()).toBeNil()
+  end)
+
+  it("not with a stack of 0", function()
+    reset()
+    vitals(10500)
+    vitals(10000)                     -- a stack seen to end: the standard is known
+    for _ = 1, 5 do clock = clock + 2; kill(10000) end -- maxhp never rose
+    clock = clock + 10
+    screen(OFFER)
+    expect(capeTimer()).toBeNil()
+    expect(rowWith("the cape has no stack") ~= nil).toBeTrue()
+    expect(C.screenLine()).toBeNil()
+  end)
+
+  it("not with no clean RECOMMEND: a warning with the reason and the seconds left", function()
+    reset({ "Argent Scales" })
+    M.history.boonLibrary["Bad One"] = { description = "d", category = "Defence", contemplatedAt = 1, conflictsWith = { "Argent Scales" } }
+    M.history.boonLibrary["Bad Two"] = { description = "d", category = "Utility", contemplatedAt = 1, conflictsWith = { "Argent Scales" } }
+    vitals(10000)
+    kills(20, 10000)
+    local last = clock
+    clock = last + 10
+    screen({ "Bad One", "Bad Two" })
+    M.history.boonLibrary["Bad One"].conflictsWith = { "Argent Scales" } -- the screen re-learnt the text
+    M.history.boonLibrary["Bad Two"].conflictsWith = { "Argent Scales" }
+    clock = last + 120
+    fireCapeTimer()
+    expect(#claimsSent()).toBe(0)
+    expect(printed():find("CAPE PICK: no claim -- no clean RECOMMEND: conflicts with Argent Scales. 60 s left", 1, true) ~= nil).toBeTrue()
+    expect(rowWith("no clean RECOMMEND") ~= nil).toBeTrue()
+  end)
+
+  it("never two claims for one screen: a refused pick is a warning, not a second try", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)
+    local last = clock
+    clock = last + 10
+    screen(OFFER)
+    clock = last + 120
+    fireCapeTimer()
+    expect(#claimsSent()).toBe(1)
+    game(NO)
+    expect(printed():find("CAPE PICK: the game refused the claim of", 1, true) ~= nil).toBeTrue()
+    expect(rowWith("the game refused") ~= nil).toBeTrue()
+    clock = clock + 5
+    kill(12100)                       -- a kill re-plans the open screen
+    if capeTimer() then clock = clock + 200; fireCapeTimer() end
+    expect(#claimsSent()).toBe(1)
+    expect(rowWith("claimed once") ~= nil).toBeTrue()
+  end)
+end)
+
+describe("the reset time is learnt from maxhp", function()
+  -- From the last kill: the first drop of maxhp (a prompt 2 s before it), then the return to the standard,
+  -- and no edge for C.PENDING s.
+  local function measure(dropAt)
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    local last = clock
+    clock = last + dropAt - 2
+    vitals(11000)
+    clock = last + dropAt
+    vitals(10500)
+    clock = last + dropAt + 2
+    vitals(10000)
+    pendingDone()
+    return last
+  end
+
+  it("the measured first drop replaces the told 180 s, and the pick uses it", function()
+    reset()
+    measure(150)
+    local secs, src, n = C.resetSecs()
+    expect(secs).toBe(150)
+    expect(src).toBe("measured")
+    expect(n).toBe(1)
+    expect(C.resetText()).toBe("reset 150 s, measured, 1 sample")
+    expect(ataxia.settings.cape.samples[1].back).toBe(152)
+    expect(ataxiaTemp.cape.count).toBe(0) -- back at the standard: no stack
+    kills(10, 10000)
+    local last = clock
+    clock = last + 10
+    screen(OFFER)
+    expect(capeTimer().delay).toBe(80)   -- 150 - 60 - 10
+  end)
+
+  it("the smallest drop of the samples is the one used", function()
+    reset()
+    measure(170)
+    measure(160)
+    measure(175)
+    expect(C.resetSecs()).toBe(160)
+    expect(C.resetText()).toBe("reset 160 s, measured, 3 samples")
+  end)
+
+  it("a drop sooner than 60 s after a kill is not taken as the cape's", function()
+    reset()
+    measure(50)
+    expect(C.resetText()).toBe("reset 180 s, told")
+  end)
+
+  it("a wave's start moves the standard with maxhp (an affix), and is no sample: its GMCP comes before GO!", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)                     -- a prompt
+    clock = clock + 2
+    vitals(9900)                      -- the affix's GMCP first: 10% less max health, the stack kept
+    M.onGo()                          -- then the GO! line
+    pendingDone()
+    expect(ataxiaTemp.cape.standard).toBe(9000)
+    expect(samples()).toBe(0)
+    expect(pct(C.stackPct())).toBe(10)
+    expect(ataxiaTemp.cape.count).toBe(10)
+  end)
+
+  it("a death clears the count and is no sample: the death's GMCP, then the slain row through trigger 407", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)
+    clock = clock + 2
+    vitals(10000)                     -- the death's GMCP: the stack gone
+    slain()                           -- then the line (trigger 407 -> genrunning/001 ataxiaBasher_onDeath)
+    pendingDone()
+    expect(ataxiaTemp.cape.count).toBe(0)
+    expect(samples()).toBe(0)
+    expect(rowWith("but a death came") ~= nil).toBeTrue()
+  end)
+
+  it("leaving the tower ends the measurement: the boons' drop of maxhp is no sample", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)
+    clock = clock + 2
+    vitals(9000)                      -- GMCP first: the run's boons are gone
+    raiseEvent("mnemosyne left")      -- then the leave (basher/001 ataxiaBasher_mnemLeft raises it)
+    pendingDone()
+    vitals(9000)
+    expect(samples()).toBe(0)
+    expect(ataxiaTemp.cape.standard).toBe(9000)
+  end)
+
+  it("the run's end: the boons' drop of maxhp comes before the run-end line, and is no sample", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)
+    clock = clock + 2
+    vitals(9000)                      -- GMCP first: the run's boons are gone
+    keepGlobals(function() M.onRunEnd() end) -- then the confirmed end (004)
+    pendingDone()
+    expect(samples()).toBe(0)
+    expect(rowWith("but the run ended came") ~= nil).toBeTrue()
+  end)
+
+  it("a pause (WADE STILL, trigger mnemosyne/016) closes the screen and drops a pending sample", function()
+    reset()
+    vitals(10000)
+    kills(20, 10000)                  -- 12000
+    clock = clock + 10
+    screen(OFFER)
+    local _, id = capeTimer()
+    clock = clock + 88
+    vitals(12000)
+    clock = clock + 2
+    vitals(10000)                     -- the pause's GMCP: the boons are gone
+    fireRow(PAUSE_TRIG, PAUSE_ROW)
+    pendingDone()
+    expect(mock.active_timers[id]).toBeNil()
+    expect(ataxiaTemp.cape.screen.open).toBeFalse()
+    expect(samples()).toBe(0)
+  end)
+
+  it("a true reset: the fall, and no edge for more than 3 s, is one sample", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 148
+    vitals(11000)
+    clock = clock + 2
+    vitals(10000)
+    expect(samples()).toBe(0)         -- held: an edge's line may still come
+    pendingDone()
+    expect(samples()).toBe(1)
+    expect(ataxia.settings.cape.samples[1].drop).toBe(150)
+    expect(C.resetText()).toBe("reset 150 s, measured, 1 sample")
+  end)
+
+  it("a drop read late (the first reading after a long quiet) is no sample: its time is not known", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 900
+    vitals(10000)
+    pendingDone()
+    expect(samples()).toBe(0)
+    expect(C.resetText()).toBe("reset 180 s, told")
+    expect(rowWith("the time of the drop is not known") ~= nil).toBeTrue()
+    expect(ataxiaTemp.cape.count).toBe(0) -- the stack is gone all the same
+  end)
+
+  it("a measured reset that leaves under 30 s to read the screen (margin + 30) is not used", function()
+    reset()
+    measure(75)                       -- 60 <= 75 < 90: no sample
+    expect(samples()).toBe(0)
+    expect(C.resetText()).toBe("reset 180 s, told")
+    measure(100)
+    expect(C.resetText()).toBe("reset 100 s, measured, 1 sample")
+    M.command("capepick at 80")       -- a larger margin: 100 s leaves 20 s to read
+    expect(C.resetText()).toBe("reset 180 s, told")
+  end)
+
+  it("the cape window and the vital bar read the same reset and count", function()
+    reset()
+    measure(150)
+    kills(11, 10000)
+    clock = clock + 10
+    local set, said = {}, {}
+    local bar = { setValue = function(_, a, b) set = { a, b } end, echo = function(_, s) said[#said + 1] = s end,
+                  back = { setStyleSheet = function() end } }
+    zgui.cape = { capebar = bar }
+    local gset, gsaid = {}, nil
+    ataxia.bars.config = { masterEnabled = true, enabled = { cape = true } }
+    ataxia.bars.cape = { gauge = { setValue = function(_, a, b) gset = { a, b } end, echo = function(_, s) gsaid = s end } }
+    zgui.showCape()
+    expect(set[1]).toBe(140)
+    expect(set[2]).toBe(150)
+    expect(said[#said]).toBe("<center>11/50 - 140 seconds")
+    expect(gset[1]).toBe(140)
+    expect(gset[2]).toBe(150)
+    expect(gsaid).toBe("<center><b>11/50 - 140 seconds</b>")
+    zgui.cape, ataxia.bars.cape = nil, nil
+  end)
+end)
+
+describe("the window after a claim or GO!: what is the cape's in it", function()
+  it("a kill 2 s after GO!: its GMCP comes before its line, and its rise is the stack's", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 30
+    M.onGo()                          -- no maxhp change at this wave
+    clock = clock + 2
+    kill(11100)                       -- GMCP first, then the row through trigger 343
+    clock = clock + 10
+    vitals(11100)
+    expect(pct(C.stackPct(), 1000)).toBe(110)
+  end)
+
+  it("a claim by hand 5 s before the reset: the cape's reset inside the claim's window is the reset", function()
+    reset()
+    vitals(10000)
+    kills(50, 10000)                  -- 15000: full
+    screen(OFFER)
+    clock = clock + 175
+    claimByHand("adroit")             -- the alias -> 004 onBoonClaim -> the claim's window
+    game(YES)
+    clock = clock + 5
+    vitals(10000)                     -- the cape resets at 180 s, inside the window
+    clock = clock + 10
+    vitals(10000)
+    clock = clock + 300
+    vitals(10000)
+    expect(pct(C.stackPct())).toBe(0)
+    expect(ataxiaTemp.cape.count).toBe(0)
+  end)
+end)
+
+describe("a death is the real death path's, after the Wrath and Righteousness hold", function()
+  it("a save holds the slain line: the cape keeps its count until the death is real", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)
+    local held = {}
+    local realSwarm = M.swarm
+    M.swarm = { deathHold = function(key, fn) held[key] = fn; return true end } -- 009 S.deathHold, holding
+    local ok, err = pcall(function()
+      slain()
+      expect(ataxiaTemp.cape.count).toBe(10)
+      held.basher()                   -- the hold found a death (009 S.deathIsReal)
+      expect(ataxiaTemp.cape.count).toBe(0)
+    end)
+    M.swarm = realSwarm
+    if not ok then error(err, 0) end
+  end)
+
+  it("no pick after a death until a kill: the stamp of the last kill is old", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 5
+    slain()                           -- maxhp still shows the stack
+    clock = clock + 10
+    screen(OFFER)
+    expect(capeTimer()).toBeNil()
+    expect(rowWith("no cape kill since the stack ended") ~= nil).toBeTrue()
+    expect(#claimsSent()).toBe(0)
+  end)
+end)
+
+describe("a second pick (Claim another boon.) keeps the stack too", function()
+  it("the screen opens again with the options left, and the cape claims the advisor's RECOMMEND of those", function()
+    reset()
+    vitals(10000)
+    kills(38, 10000)
+    local last = clock
+    clock = last + 10
+    screen(OFFER)
+    M.offerSummary(M.run.lastOffered)
+    clock = last + 120
+    fireCapeTimer()
+    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
+    game(YES)
+    another()                         -- the real trigger 130 on the game's row
+    expect(ataxiaTemp.cape.screen.open).toBeTrue()
+    expect(#ataxiaTemp.cape.screen.names).toBe(3)
+    local rest = M.recommendOf(M.rankOffer({ "Adroit", "Acrobat", "Restoration" }))
+    fireCapeTimer()                   -- the settle second
+    expect(#claimsSent()).toBe(2)
+    expect(claimsSent()[2]).toBe("boon claim " .. rest.name)
+    expect(printed():find("claims " .. rest.name .. " (the RECOMMEND of the options left)", 1, true) ~= nil).toBeTrue()
+    game(YES)
+    expect(M.history.claims[2].name).toBe(rest.name)
+  end)
+
+  it("no clean RECOMMEND among the options left: a warning, and no guess", function()
+    reset()
+    M.history.boonLibrary["Bad One"] = { description = "d", category = "Defence", contemplatedAt = 1, conflictsWith = { "Adroit" } }
+    M.history.boonLibrary["Bad Two"] = { description = "d", category = "Utility", contemplatedAt = 1, conflictsWith = { "Adroit" } }
+    vitals(10000)
+    kills(20, 10000)
+    local last = clock
+    clock = last + 10
+    screen({ "Adroit", "Bad One", "Bad Two" })
+    M.history.boonLibrary["Bad One"].conflictsWith = { "Adroit" } -- the screen re-learnt the text
+    M.history.boonLibrary["Bad Two"].conflictsWith = { "Adroit" }
+    clock = last + 125
+    claimByHand("adroit")
+    game(YES)
+    another()
+    fireCapeTimer()
+    expect(#claimsSent()).toBe(1)     -- ours, by hand
+    expect(printed():find("CAPE PICK: no claim -- no clean RECOMMEND: conflicts with Adroit", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("'Claim another boon.' with no claimed screen of ours: a row, nothing claimed", function()
+    reset()
+    vitals(10000)
+    another()
+    expect(#claimsSent()).toBe(0)
+    expect(rowWith("no second pick") ~= nil).toBeTrue()
+  end)
+end)
+
+describe("a late edge, a death in a window, and Bodybuilder (the review of the fixes)", function()
+  it("a leave whose line comes after the sample was saved takes the sample back", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)
+    clock = clock + 2
+    vitals(9000)                      -- the boons go (GMCP first)
+    pendingDone()                     -- 4 s: saved, and the leave has not come yet
+    expect(samples()).toBe(1)
+    raiseEvent("mnemosyne left")      -- then the leave (basher/001 ataxiaBasher_mnemLeft)
+    expect(samples()).toBe(0)
+    expect(rowWith("reset sample taken back") ~= nil).toBeTrue()
+    expect(C.resetText()).toBe("reset 180 s, told")
+  end)
+
+  it("while a SURVEY ask is open the sample waits; the leave it finds drops it", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 98
+    vitals(11000)
+    clock = clock + 2
+    vitals(9000)                      -- the boons go; the area change opens a SURVEY ask
+    ataxiaTemp.mnemLeftTimer = tempTimer(2, function() end) -- as basher/001:2144 (ataxiaBasher_mnemLeftMaybe)
+    for _ = 1, 3 do pendingDone() end -- 12 s: three silent windows
+    vitals(9000)
+    expect(samples()).toBe(0)
+    ataxiaTemp.mnemLeftTimer = nil    -- as basher/001:2185; then ataxiaBasher_mnemLeft raises the leave
+    raiseEvent("mnemosyne left")
+    pendingDone()
+    expect(samples()).toBe(0)
+  end)
+
+  it("a SURVEY ask that finds the tower lets a real reset be saved", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 148
+    vitals(11000)
+    clock = clock + 2
+    vitals(10000)                     -- the cape resets
+    ataxiaTemp.mnemLeftTimer = tempTimer(2, function() end)
+    pendingDone()
+    expect(samples()).toBe(0)
+    ataxiaTemp.mnemLeftTimer = nil    -- the answer names the tower (basher/001:2259, ataxiaBasher_mnemStillHere)
+    pendingDone()
+    expect(samples()).toBe(1)
+  end)
+
+  it("a death 3 s into GO!'s window leaves no stack behind it", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)                  -- 11000
+    clock = clock + 40
+    vitals(11000)
+    M.onGo()
+    clock = clock + 3
+    vitals(10000)                     -- the death's GMCP: the stack gone
+    slain()
+    clock = clock + 20
+    vitals(10000)
+    expect(ataxiaTemp.cape.count).toBe(0)
+    expect(ataxiaTemp.cape.standard).toBe(10000)
+    expect(pct(C.stackPct())).toBe(0)
+    expect(C.screenLine()).toBeNil()
+  end)
+
+  it("Bodybuilder's maximum health per kill moves the standard: the reset still falls onto it", function()
+    reset({ "Bodybuilder" })
+    vitals(10000)
+    for i = 1, 30 do                  -- +3 a kill (Bodybuilder) and +1% of that standard (the cape)
+      clock = clock + 2
+      kill((10000 + 3 * i) * (1 + i / 100))
+    end
+    expect(ataxiaTemp.cape.standard).toBe(10090)
+    expect(pct(C.stackPct())).toBe(30)
+    local last = clock
+    clock = last + 148
+    vitals(13117)
+    clock = last + 150
+    vitals(10090)                     -- the cape resets; Bodybuilder's 90 stay
+    pendingDone()
+    expect(ataxiaTemp.cape.count).toBe(0)
+    expect(samples()).toBe(1)
+    expect(pct(C.stackPct())).toBe(0)
+  end)
+end)
+
+describe("what the screen and the pick say with no kill, or after a restart", function()
+  it("no cape line on the boon screen with no cape kill this session", function()
+    reset()
+    vitals(10000)
+    vitals(11000)                     -- maxhp rose, but no kill line came: not the cape's
+    expect(C.screenLine()).toBeNil()
+  end)
+
+  it("Mudlet restarted in a wade with a full stack: the first reading is no 'no stack', the kills decide", function()
+    reset()
+    vitals(15000)                     -- the first GMCP after the restart; ataxiaTemp.cape is new
+    for _ = 1, 5 do clock = clock + 2; kill(15000) end -- full: maxhp stays
+    clock = clock + 70
+    vitals(15000)                     -- still full, 70 s after the last kill
+    expect(ataxiaTemp.cape.count).toBe(5)
+    screen(OFFER)
+    expect(rowWith("the cape has no stack")).toBeNil()
+    expect(capeTimer() ~= nil).toBeTrue()
+    expect(C.screenLine()).toBe("cape: 5 kills, stack not measured yet, 110 s left")
+    clock = clock + 110
+    vitals(10000)                     -- the reset: below the standard, which is known from here
+    expect(ataxiaTemp.cape.standard).toBe(10000)
+    expect(pct(C.stackPct())).toBe(0)
+    expect(ataxiaTemp.cape.count).toBe(0)
+  end)
+end)
+
+describe("mnem capepick settings", function()
+  it("a value out of range names the limit", function()
+    reset()
+    M.command("capepick at 4000")
+    expect(printed():find("the margin is 0 to 3600 s, not '4000'", 1, true) ~= nil).toBeTrue()
+    M.command("capepick reset 0")
+    expect(printed():find("the told reset is more than 0 and at most 3600 s, not '0'", 1, true) ~= nil).toBeTrue()
+    expect(ataxia.settings.cape.margin).toBeNil()
+    expect(ataxia.settings.cape.reset).toBeNil()
+  end)
+
+  it("the defaults are not written into the save: a later change of the told value reaches every profile", function()
+    reset()
+    vitals(10000)
+    kills(10, 10000)
+    screen(OFFER)
+    M.command("capepick")
+    expect(ataxia.settings.cape.margin).toBeNil()
+    expect(ataxia.settings.cape.reset).toBeNil()
+    expect(ataxia.settings.cape.pick).toBeNil()
+    local realTold = C.TOLD_RESET
+    C.TOLD_RESET = 200
+    local told = C.resetText()
+    C.TOLD_RESET = realTold
+    expect(told).toBe("reset 200 s, told")
+    M.command("capepick at 45")
+    expect(ataxia.settings.cape.margin).toBe(45)
+  end)
+end)
+
+describe("mnem capepick", function()
+  it("is listed in mnem help and reports its state", function()
+    reset()
+    M.help()
+    expect(printed():find("mnem capepick", 1, true) ~= nil).toBeTrue()
+    vitals(10000)
+    kills(12, 10000)
+    mock.echoed_lines = {}
+    M.command("capepick")
+    local out = printed()
+    expect(out:find("cape pick: on, claims 60 s before the reset.", 1, true) ~= nil).toBeTrue()
+    expect(out:find("reset 180 s, told", 1, true) ~= nil).toBeTrue()
+    expect(out:find("cape: +12% health (standard 10000), 12/50 kills, 180 s left", 1, true) ~= nil).toBeTrue()
+  end)
+end)
+
+-- Teardown: every replaced global back, whatever failed above.
+pcall(function()
+  table.save, table.load = realSave, realLoad
+  for name, s in pairs(SAVED) do _G[name] = s.v end
+end)

@@ -20,6 +20,6 @@ command: ''
 packageName: ''
 ]]--
 
-zgui.cape.watch = zgui.cape.watch or 0
-zgui.cape.watch = zgui.cape.watch + 1
-zgui.showCape()
+-- One tick a second while the cape has time left (zgui.renewCape enables it, zgui.clearCape disables it).
+-- The time comes from the owner, ataxiaCape (mnemosyne/021): getEpoch since the last kill, not a count of ticks.
+if zgui and zgui.showCape then zgui.showCape() end

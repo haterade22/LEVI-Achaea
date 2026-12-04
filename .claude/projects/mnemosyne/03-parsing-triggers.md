@@ -209,9 +209,10 @@ Called from the alias when the command is sent. `name` is resolved against `M.ru
 |---|---|---|
 | `A fulgent eddy falls still.` (077) | `M.onBoonClaimConfirmed` | `_recordClaim` and the flags with the plain name, `bonuses.refresh`, `reportBoonsSelected` with the offered spelling (its `(ECHO)` too), `arm(name)` of the alias |
 | `No such echo of power lingers for you to claim.` (126) | `M.onBoonClaimRefused` | Nothing is claimed. The reroll count and the open screen are as before the command. One line with the names on the screen |
+| `Claim another boon.` (130), after 077's line | `ataxiaCape.onAnotherPick` | A second pick (Negotiator's Prospero's Fortune): the same screen stays open and no new screen is printed (`kb/raw/live/mnemosyne_resume_boons_list_2026-12-03.txt:170-176`). 004 needs nothing: the alias still resolves against `M.run.lastOffered`. The cape's pick opens again on the options left |
 | nothing for 4 s | `M.checkClaimVerify`, from a timer and from the ripple line | It counts, with a warning. Outside of the tower it is dropped |
 
-Two things happen at the send, because they are about the screen: the reroll chain ends and the contemplates of that screen stop. A typed text that is no option (or an ambiguous beginning) is never recorded or reported, and only its `arm` runs when the game takes it.
+Two things happen at the send, because they are about the screen: the reroll chain ends and the contemplates of that screen stop. The death cape's pick hears the same four moments (2026-12-04, each call under `pcall`): the screen's capture (`ataxiaCape.onScreen`), the send (`onClaimSent`: its timer dies, the standard health may move for 8 s), the confirmation and the counted silence (`onClaimed`: the screen is gone, until trigger 130 opens it again for a second pick) and the refusal (`onClaimRefused`: a refused pick of its own is a warning). Its own pick goes through this alias, so it waits for the same answers ([kb/items/talisman-deathcape.md](../../../kb/items/talisman-deathcape.md)). A typed text that is no option (or an ambiguous beginning) is never recorded or reported, and only its `arm` runs when the game takes it.
 
 ## Deterministic monster capture
 
@@ -371,6 +372,7 @@ blocks **we were already parsing and then discarding**.
 | `mnemosyne/076` | `Remaining lives:  <n>` | `M.onLivesLeft` |
 | `mnemosyne/077` | `A fulgent eddy falls still.` | `M.onBoonClaimConfirmed` |
 | `mnemosyne/126` | `No such echo of power lingers for you to claim.` | `M.onBoonClaimRefused` |
+| `mnemosyne/130` | `Claim another boon.` (2026-12-04) | `ataxiaCape.onAnotherPick` (021) |
 | `mnemosyne/116` | `Stilled time remaining:  <duration>` (2026-11-30) | `M.onStilledTime` |
 
 **075 and 076 are anchorless on purpose.** Both fields sit inside an indented status block, so `^`

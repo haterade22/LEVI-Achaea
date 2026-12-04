@@ -126,6 +126,7 @@ ataxiaTutorial.addChapter({
         { "mnem combos", "which boons open which others, and how far you are" },
         { "mnem boondb <word>", "every boon that the package knows with this word in it" },
         { "mnem season", "the tower's season: the boons that are new or changed in it" },
+        { "mnem capepick", "with a death cape: its pick is claimed 60 s before the cape's stack runs out; on, off, and when" },
       },
     },
     {

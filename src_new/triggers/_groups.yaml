@@ -417,18 +417,6 @@ groups:
             isColorTriggerFg: 'no'
             isColorTriggerBg: 'no'
           directory: levi_ataxia/for_levi/leviticus/who_here
-        - name: DeathCape
-          attributes:
-            isTempTrigger: 'no'
-            isMultiline: 'no'
-            isPerlSlashGOption: 'no'
-            isColorizerTrigger: 'no'
-            isFilterTrigger: 'no'
-            isSoundTrigger: 'no'
-            isColorTrigger: 'no'
-            isColorTriggerFg: 'no'
-            isColorTriggerBg: 'no'
-          directory: levi_ataxia/for_levi/leviticus/deathcape
         - name: Allies
           attributes:
             isTempTrigger: 'no'

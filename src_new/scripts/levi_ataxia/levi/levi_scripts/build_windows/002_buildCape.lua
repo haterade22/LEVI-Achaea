@@ -15,8 +15,7 @@ packageName: ''
 ]]--
 
 function zgui.buildCape()
-  zgui.cape = {}
-  zgui.cape.count = 0
+  zgui.cape = {} -- the window only; the count and the clock are ataxiaCape's (mnemosyne/021)
   --Create the cape Adjustable
   zgui.cape.window = Adjustable.Container:new({
     name = "zgui.cape.window",
