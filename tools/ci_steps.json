@@ -23,6 +23,7 @@
     {"id": "events", "what": "kb/sim/events.* match the logs", "argv": ["tools/kb_events.py", "--check"]},
     {"id": "events-test", "what": "the census and the race table", "argv": ["tools/test_kb_events.py"]},
     {"id": "theorycraft-test", "what": "the theorycraft CLI and the whole-fight engine", "argv": ["tools/test_theorycraft.py"], "needs": ["lupa"]},
+    {"id": "magi-sim-test", "what": "the Magi duel simulator: the real 004 picks, its rounds and the log replays", "argv": ["tools/test_magi_sim.py"], "needs": ["lupa"]},
     {"id": "capture-test", "what": "the kbcapture importer", "argv": ["tools/test_kb_capture_import.py"]},
     {"id": "abadmin", "what": "the ABADMIN pages match kb/raw/abadmin", "argv": ["tools/kb_abadmin.py", "--check"]},
     {"id": "abadmin-test", "what": "the ABADMIN generator", "argv": ["tools/test_kb_abadmin.py"]},

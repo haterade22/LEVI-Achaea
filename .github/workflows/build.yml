@@ -85,6 +85,9 @@ jobs:
       - name: Test the theorycraft CLI and the whole-fight engine
         run: python3 -B tools/test_theorycraft.py
 
+      - name: Test the Magi duel simulator (the real 004 picks, its rounds, the log replays)
+        run: python3 -B tools/test_magi_sim.py
+
       - name: Test the kbcapture importer (ABADMIN and artefact routes)
         run: python3 -B tools/test_kb_capture_import.py
 

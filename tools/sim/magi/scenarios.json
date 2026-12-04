@@ -1,0 +1,21 @@
+{
+  "_doc": "The ten scenarios of .tmp/debate/magi/facts.md ('Scenarios'), as victim profiles. Fields the engine reads: prio (SSC priority overrides, lower first), never_cure (afflictions the victim leaves), shield (raises a shield at a drawn time and again after each strip), insulation (insulation up at the start and kept up), lag {p, lo, hi, refuse_p} (our rounds), instant_cure (cured 0.1 s after landing, no channel used), lock_aware (focus takes anorexia first, the tree takes a lock piece first), hp_known false (no reading of the target's health), start (the state at t=0). check: kill = kill rate >= pass_kill_rate; destroy_first = the first cast is destroy in >= 90% of fights; safe = no destroy refused above 40% and kill rate >= pass_kill_rate.",
+  "pass_kill_rate": 0.5,
+  "scenarios": [
+    {"id": "S1", "name": "default SSC", "source": "assumption", "check": "kill"},
+    {"id": "S2", "name": "burns before limbs", "source": "PLAYER", "check": "kill",
+     "prio": {"burning": 1, "burning4": 1, "burning5": 1}},
+    {"id": "S3", "name": "never cures calcified torso", "source": "PLAYER", "check": "kill",
+     "never_cure": ["calcifiedtorso"]},
+    {"id": "S4", "name": "shield mid-route", "source": "PLAYER", "check": "kill", "shield": true},
+    {"id": "S5", "name": "insulation up", "source": "WIKI", "check": "kill", "insulation": true},
+    {"id": "S6", "name": "late rounds / refusals", "source": "OURS fade", "check": "kill",
+     "lag": {"p": 0.25, "lo": 1.0, "hi": 3.0, "refuse_p": 0.1}},
+    {"id": "S7", "name": "instant stutter/asthma cure", "source": "assumption", "check": "kill",
+     "instant_cure": ["stuttering", "asthma"]},
+    {"id": "S8", "name": "tree/focus off lock", "source": "assumption", "check": "kill", "lock_aware": true},
+    {"id": "S9", "name": "health unknown", "source": "OURS routeTargetHP", "check": "safe", "hp_known": false},
+    {"id": "S10", "name": "low health, conflagrated", "source": "WIKI 40, ours 35", "check": "destroy_first",
+     "start": {"hp": [30, 40], "burns": 2, "conflagrated": true}}
+  ]
+}

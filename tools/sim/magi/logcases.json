@@ -1,0 +1,54 @@
+{
+  "_doc": "Filed logs the simulator's resonance model must reproduce (tools/test_magi_sim.py). A cast is replayed at its SEND time ('> cast ...' row; the fade clocks of these rows run from the send: 8.40-8.68 s send-to-line). 'expect' rows are the game's 'You are now ... resonant' / 'no longer resonant' lines. A row with fade=true is checked on both sides: the old level `window` seconds before the line, the new one `window` seconds after. Each case runs at fade 8.4, 8.55 and 8.7 (OURS range, params.json fade_lo/fade_hi).",
+  "window": 0.35,
+  "cases": [
+    {
+      "name": "Boulden: magma, bombard, five scintillas, three fades",
+      "source": "kb/raw/logs/ours/2026-12-01_091132_Aegoth.log",
+      "tag": "OURS",
+      "events": [
+        {"t": "09:11:33.652", "cast": "magma", "line": 36},
+        {"t": "09:11:33.802", "expect": {"earth": 1, "fire": 1, "air": 0, "water": 0}, "line": 53},
+        {"t": "09:11:35.442", "cast": "bombard", "line": 117},
+        {"t": "09:11:35.583", "expect": {"air": 1, "earth": 2, "fire": 1}, "line": 136},
+        {"t": "09:11:37.434", "cast": "scintilla", "line": 195},
+        {"t": "09:11:39.020", "cast": "scintilla", "line": 311},
+        {"t": "09:11:40.923", "cast": "scintilla", "line": 385},
+        {"t": "09:11:42.170", "expect": {"fire": 0}, "fade": true, "line": 425},
+        {"t": "09:11:42.820", "cast": "scintilla", "line": 454},
+        {"t": "09:11:43.027", "cast": "scintilla", "line": 471},
+        {"t": "09:11:43.986", "expect": {"air": 0, "earth": 1}, "fade": true, "line": 483},
+        {"t": "09:11:52.534", "expect": {"earth": 0}, "fade": true, "line": 537}
+      ]
+    },
+    {
+      "name": "Kushy: magma, dehydrate, two meteorites, emanation fire, then fades",
+      "source": "kb/raw/logs/ours/2026-12-01_091132_Aegoth.log",
+      "tag": "OURS",
+      "events": [
+        {"t": "09:13:01.386", "cast": "magma", "line": 890},
+        {"t": "09:13:01.524", "expect": {"earth": 1, "fire": 1}, "line": 908},
+        {"t": "09:13:03.359", "cast": "dehydrate", "line": 1008},
+        {"t": "09:13:03.494", "expect": {"water": 1, "fire": 2}, "line": 1030},
+        {"t": "09:13:05.244", "cast": "meteorite", "arg": "flaming", "line": 1128},
+        {"t": "09:13:05.375", "expect": {"air": 1, "fire": 3}, "line": 1146},
+        {"t": "09:13:07.133", "cast": "meteorite", "arg": "pure", "line": 1245},
+        {"t": "09:13:07.258", "expect": {"air": 2, "earth": 2}, "line": 1263},
+        {"t": "09:13:09.210", "cast": "emanation", "arg": "fire", "line": 1464},
+        {"t": "09:13:11.947", "expect": {"water": 0}, "fade": true, "line": 1672},
+        {"t": "09:13:15.279", "cast": "scintilla", "line": 1928},
+        {"t": "09:13:15.817", "expect": {"air": 1}, "fade": true, "line": 1958}
+      ]
+    }
+  ],
+  "bars": {
+    "name": "Tabethys: magma, dehydrate, dehydrate; the prompt's resonance bars (levels without plane names)",
+    "source": "kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt",
+    "tag": "PLAYER",
+    "casts": [["magma", 0.0, 243], ["dehydrate", 2.0, 335], ["dehydrate", 4.0, 420]],
+    "after_each_cast": [[1, 1], [1, 1, 2], [1, 2, 3]],
+    "after_cast_lines": [247, 342, 430],
+    "then": [[2, 3], [1, 2]],
+    "then_lines": [534, 628]
+  }
+}
