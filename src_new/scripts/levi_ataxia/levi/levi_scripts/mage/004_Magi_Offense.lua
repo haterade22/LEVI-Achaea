@@ -24,7 +24,7 @@ packageName: ''
   Dispatch: zz alias → magi.offense.dispatch()
   Keys: zz salve, xx fire, cc lock, vv water, sr group, ww waterroute (v4.7.421)
 
-  Based on xMagi reference (Aegoth/Tabethys) + our V3 affliction tracking. Since v4.7.615 xx, vv and cc run
+  Based on xMagi reference (Aegoth/Tabethys) + our V3 affliction tracking. Since v4.7.616 xx, vv and cc run
   Pharaus's routes (kb/raw/players/magi-pharaus-*-2026-12-04.txt; magi.md "Pharaus's routes").
   Resonance system: 4 elements (air/fire/water/earth) at levels 0-3.
   Each cast builds resonance. At level 3, use emanation to spend it.
@@ -61,7 +61,7 @@ local _sd = {
   calcifyWho = nil,
   burnsOverLimbs = 0,       -- burn mendings while a limb was broken (025): variantAfterBurnCures moves xx to path 2
   burnsOverLimbsWho = nil,
-  -- Stamped on game lines (plan S, v4.7.615), read by the routes; reset() clears the per-target ones.
+  -- Stamped on game lines (plan S, v4.7.616), read by the routes; reset() clears the per-target ones.
   firelashAt = nil, firelashWho = nil,       -- our firelash landed (021_Spell_Outcomes)
   mudslideAt = nil, mudslideWho = nil,       -- our mudslide landed (021_Spell_Outcomes)
   earthEmanatedAt = nil, earthEmanatedWho = nil, -- our earth emanation on the target (enamation/004)
@@ -107,7 +107,7 @@ local _cd = {
   destroyFreshAge = 2,      -- round): the 40% that the wiki and Pharaus give
   stormhammerThreshold = 25,
   scaldedDuration = 20,
-  -- Pharaus's routes (v4.7.615, .claude/classes/magi.md "Pharaus's routes"). PLAYER figures, not saved.
+  -- Pharaus's routes (v4.7.616, .claude/classes/magi.md "Pharaus's routes"). PLAYER figures, not saved.
   glaciateBelow = 60,       -- vv and cc: glaciate a frozen target under this health without hypothermia first
   lockEarthBelow = 55,      -- cc: emanation earth at earth 3 only under this health (his "kill threshold")
   torsoUncuredAfter = 10,   -- s after our earth emanation: a calcified torso still believed = not cured (UNVERIFIED)
@@ -119,13 +119,13 @@ local _cd = {
   planeRefreshAfter = 6.25, -- s since the last cast on a plane a kill gate needs (the earliest fade we measured: 8.4)
   setupFirelashWithin = 10, -- s: one preparatory firelash per earth setup (earthSetup)
   lockGiveUpAfter = 12,     -- cc: the joint lock has not held for this long on the target: the glaciate route
-  -- The plan S review (Kimi, Grok; v4.7.615).
+  -- The plan S review (Kimi, Grok; v4.7.616).
   killMaxAge = 8,           -- s: a health reading of this target older than this gives no stormhammer or earth kill
   salveShort = 0.92,        -- s: the ordinary salve balance (median, kb/mechanics/clocks.md), x1.5 scalded
   burnCureExpire = 20,      -- xx: s without another burn mending and path 2 ends
   glaciateStallWindows = 2, -- vv/cc: this many fresh calcifications on a target never frozen: the fire route
   stormhammerRetryAfter = 10, -- s: a stormhammer that did not lower the reading is tried again after this (stormOk)
-  -- The second review (v4.7.615).
+  -- The second review (v4.7.616).
   lockIdleRestart = 20,     -- cc: no cc round for this long on the target: the lock clock starts again
   torsoKillMax = 2,         -- earth emanations at a torso not cured, per calcification: then the route goes on
   mendingPairWithin = 0.3,  -- s: a burn diminishing this soon after their body salve row = that salve was a mending
@@ -595,7 +595,7 @@ function magi.offense.pickSpell(rec)
     burning = 0
   end
 
-  -- P6's two reasons (v4.7.615): the old one (earth 3 with no calcification and the target cold or burning), and
+  -- P6's two reasons (v4.7.616): the old one (earth 3 with no calcification and the target cold or burning), and
   -- Pharaus's torso kill: a calcified torso the target did not cure is a cue to emanate earth again (torsoUncured).
   local uncured = magi.offense.torsoKillOk()   -- torsoKillMax emanations per calcification (the second review, item E)
   local emearth = (r.earth == 3) and ((not calcified
@@ -644,7 +644,7 @@ function magi.offense.pickSpell(rec)
   -- emanation earth, P8 the mudslide), so each route runs them itself, in its own order. dispatch's guards (class,
   -- balance and equilibrium, aeon, a target) ran before selectSpell.
   --   ww (waterroute, v4.7.421): Tabethys's rotation, selectWaterRouteSpell.
-  --   xx (fire), vv (water), cc (lock), v4.7.615: Pharaus's routes, kb/raw/players/magi-pharaus-*-2026-12-04.txt.
+  --   xx (fire), vv (water), cc (lock), v4.7.616: Pharaus's routes, kb/raw/players/magi-pharaus-*-2026-12-04.txt.
   if mode == "waterroute" then
     return magi.offense.WATERROUTE
   end
@@ -740,7 +740,7 @@ function magi.offense.selectSpell()
 end
 
 ----------------------------------------------------------------
--- The calcified torso (v4.7.615): what Pharaus's routes read
+-- The calcified torso (v4.7.616): what Pharaus's routes read
 ----------------------------------------------------------------
 -- EMANATION earth: "your target's torso will become calcified. Additionally, if cast against someone with serious
 -- internal trauma, your foe shall be slain outright." (Elementalism.wiki:242). The game's record: cured only by
@@ -1147,7 +1147,7 @@ function magi.offense.stormOk()
 end
 
 ----------------------------------------------------------------
--- The frozen finisher (vv and cc, v4.7.615): Pharaus's [1]
+-- The frozen finisher (vv and cc, v4.7.616): Pharaus's [1]
 ----------------------------------------------------------------
 -- kb/raw/players/magi-pharaus-lock-2026-12-04.txt, "[1] FINISHER": frozen with water and air at 2 -> glaciate if
 -- hypothermic, fully locked or under 60%, else hypothermia. His written path: "Freeze 3x > Hypothermia > Glaciatex2".
@@ -1184,7 +1184,7 @@ function magi.offense.frozenFinisher(rec, route)
 end
 
 ----------------------------------------------------------------
--- xx: Pharaus's fire path (v4.7.615; plan S)
+-- xx: Pharaus's fire path (v4.7.616; plan S)
 ----------------------------------------------------------------
 -- kb/raw/players/magi-pharaus-paths-2026-12-04.txt, "Fire Path":
 --   1: magma > bombard > shalestorm > scintilla (with immolation) > dehydrate > firelash > conflagrate > emanation
@@ -1408,7 +1408,7 @@ function magi.offense.selectFireRoute(rec)
 end
 
 ----------------------------------------------------------------
--- vv: Pharaus's glaciate path (v4.7.615; plan S)
+-- vv: Pharaus's glaciate path (v4.7.616; plan S)
 ----------------------------------------------------------------
 -- kb/raw/players/magi-pharaus-paths-2026-12-04.txt, "Glaciate Path":
 --   magma > bombard > shalestorm > mudslide > firelash > emanation earth > freeze 3x > hypothermia > glaciate x2
@@ -1528,7 +1528,7 @@ function magi.offense.selectGlaciateRoute(rec)
 end
 
 ----------------------------------------------------------------
--- cc: Pharaus's MagiLock (v4.7.615; plan S)
+-- cc: Pharaus's MagiLock (v4.7.616; plan S)
 ----------------------------------------------------------------
 -- kb/raw/players/magi-pharaus-lock-2026-12-04.txt, translated to our reads: V3 probabilities at 0.5 for his
 -- tAffs (hasAff's 30% for nothing here), the joint probability for his lockReady, our resonance. His queue and send
@@ -1909,7 +1909,7 @@ function magi.offense.waterRoutePick()
   if r.water < 2 then
     return "cast dehydrate at " .. t, "opener", "water " .. r.water .. " of 2"
   end
-  -- FULMINATE at ANY fire level. The old fire tree refused it at fire 3 (until v4.7.615); Tabethys casts it
+  -- FULMINATE at ANY fire level. The old fire tree refused it at fire 3 (until v4.7.616); Tabethys casts it
   -- there on purpose, for fulminated and the asthma that
   -- minor air gives (Elementalism.wiki:62, :340), not for fire.
   if r.air == 0 then
@@ -2149,7 +2149,7 @@ end
 ----------------------------------------------------------------
 
 function magi.offense.setMode(mode)
-  -- waterroute (v4.7.421): Tabethys's rotation, run by ww. "water" (vv) is Pharaus's glaciate route since v4.7.615.
+  -- waterroute (v4.7.421): Tabethys's rotation, run by ww. "water" (vv) is Pharaus's glaciate route since v4.7.616.
   local valid = {fire = true, water = true, lock = true, salve = true, group = true, waterroute = true}
   if valid[mode] then
     if magi.offense.state.mode ~= mode then
@@ -2191,7 +2191,7 @@ function magi.offense.status()
     cecho("\n <cornflower_blue>Overload: " .. (ataxia.settings and ataxia.settings.magiOverload
       and "<green>ON" or "<dim_grey>off (mm overload on, when you have learned it)"))
   end
-  -- Pharaus's routes (v4.7.615): the fire path, and the torso emanation the glaciate route and the earth kill read.
+  -- Pharaus's routes (v4.7.616): the fire path, and the torso emanation the glaciate route and the earth kill read.
   if st.mode == "fire" then
     cecho("\n <cornflower_blue>Fire path: <white>" .. magi.offense.firePath()
       .. (magi.offense.firePath() == 2 and " <dim_grey>(they cure burns before broken limbs)" or " <dim_grey>(scintilla, dehydrate, firelash)"))

@@ -6,8 +6,8 @@
 - **Difficulty**: Hard
 - **Lock Affliction**: Haemophilia (prevents clotting, disrupts cure system)
 - **Offense System**: `magi.offense` namespace (`004_Magi_Offense.lua`)
-- **Dispatch**: `zz` (salve), `xx` (fire), `vv` (water: Pharaus's glaciate route since v4.7.615), `cc` (lock) and `sr` (group) each set a mode and call `magi.offense.dispatch()`; `mm <mode>` sets the mode without attacking
-- **Players' practice**: Tabethys's core rotation (opener, mudslide, focus lock, water finisher) is curated in its own section below. Since v4.7.421 the `ww` key runs it (mode `waterroute`; see "The water route (ww, v4.7.421)"). Pharaus's fire, glaciate and lock routes run `xx`, `vv` and `cc` since v4.7.615 ("Pharaus's routes").
+- **Dispatch**: `zz` (salve), `xx` (fire), `vv` (water: Pharaus's glaciate route since v4.7.616), `cc` (lock) and `sr` (group) each set a mode and call `magi.offense.dispatch()`; `mm <mode>` sets the mode without attacking
+- **Players' practice**: Tabethys's core rotation (opener, mudslide, focus lock, water finisher) is curated in its own section below. Since v4.7.421 the `ww` key runs it (mode `waterroute`; see "The water route (ww, v4.7.421)"). Pharaus's fire, glaciate and lock routes run `xx`, `vv` and `cc` since v4.7.616 ("Pharaus's routes").
 
 **Confidence tags** on text corrected or added on 2026-10-12: **WIKI** = `kb/raw/wiki/*.wiki` (in-game `AB` wins where they differ); **CONFIRMED** = the game's own record (`AFFLICTION SHOW` in `kb/raw/live/affliction_show/`, HELP in `kb/raw/help/`) or a logged line; **PLAYER** = Tabethys (`kb/raw/players/magi-tabethys-2026-10-12.txt`) or Pharaus (`kb/raw/players/magi-pharaus-*-2026-12-04.txt`); **UNVERIFIED** = nothing in `kb/` backs it yet. Untagged rows in the older reference tables were not re-checked, and not all of them come from the wiki: on 2026-10-12 the Firelash, Shalestorm, Stormhammer, Magmasphere, Scintilla and Horripilation rows were found to give figures or effects that `kb/raw/wiki` does not (corrected below). Treat any other untagged row as UNVERIFIED.
 
@@ -75,7 +75,7 @@ water:
 
 ### Resonance Budgeting
 - EMANATION needs major resonance and **clears** that plane (WIKI :242): the way to spend a capped plane on purpose.
-- **A cast at a capped plane is not always waste.** Pharaus casts FIRELASH at fire 3 before the conflagration on purpose: it adds a burn and holds fire 3 for the emanation after the conflagration. `xx` does it only while an efreeti ignited the target in the last 10 s (his "Have efreeti summoned"); without one it emanates fire for two burns at once (plan S, v4.7.615). Tabethys casts FULMINATE at fire 3 on purpose, for the fulminated and the asthma (minor air) it brings (PLAYER, see the rotation section); `cc` (Pharaus's MagiLock) fulminates at any fire level too. P2's meteorite is flaming only at fire 1-2. What a cast at major does to that plane (nothing, the major effect again, or only holding off the fade) is not stated anywhere in `kb/` (UNVERIFIED); our logs show that it restarts the fade clock ("How fast it fades"). The rule this page used to state ("Never waste capped resonance" — "if fire==3, emanate fire before casting more fire spells") was the old fire tree's choice (until v4.7.615), not a game rule.
+- **A cast at a capped plane is not always waste.** Pharaus casts FIRELASH at fire 3 before the conflagration on purpose: it adds a burn and holds fire 3 for the emanation after the conflagration. `xx` does it only while an efreeti ignited the target in the last 10 s (his "Have efreeti summoned"); without one it emanates fire for two burns at once (plan S, v4.7.616). Tabethys casts FULMINATE at fire 3 on purpose, for the fulminated and the asthma (minor air) it brings (PLAYER, see the rotation section); `cc` (Pharaus's MagiLock) fulminates at any fire level too. P2's meteorite is flaming only at fire 1-2. What a cast at major does to that plane (nothing, the major effect again, or only holding off the fade) is not stated anywhere in `kb/` (UNVERIFIED); our logs show that it restarts the fade clock ("How fast it fades"). The rule this page used to state ("Never waste capped resonance" — "if fire==3, emanate fire before casting more fire spells") was the old fire tree's choice (until v4.7.616), not a game rule.
 - A spell builds every plane it channels (magma = earth + fire, mudslide = earth + water, dehydrate = fire + water, fulminate = air + fire, freeze = air + water; channels WIKI). Each cast raises each plane it channels by one level: Tabethys's log of a kill (2026-10-19, `kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`) shows it from no resonance, magma then dehydrate twice (PLAYER; see "In play" below).
 - ERODE without MAINTAIN drops ALL resonance a level on a successful strip (WIKI :74); our meteorite fallback sends `cast erode at <t> maintain`.
 
@@ -91,8 +91,8 @@ water:
 
 | Spell | Elements | EQ | Afflictions / Effects | Notes |
 |-------|----------|----|-----------------------|-------|
-| **Firelash** | Fire | eq (the wiki gives no figure) | Sets the target ablaze when cast in the room (WIKI :292); our trigger adds a burn on its line (`021_Spell_Outcomes`) | Damage from the room or an adjacent one; melts icewalls. Only the in-room cast builds resonance (WIKI :62). `xx` and `vv` cast it since v4.7.615 (Pharaus's routes); before, the offense never did. Its equilibrium is not given anywhere (ABADMIN 704: "Equilibrium"); log one to know it |
-| **Freeze** | Air/Water | 3.0s (targeted; ABADMIN 710's Extra info says so, but its Cooldown line says 2.20 s: which one the game spends is open) | Strips insulation if it is up, then shivering, then frozen: one stage per cast (WIKI :304) | Damage when it lands; a heat vibration can stop it. **No limb requirement** in the wiki or from Tabethys: the "requires shivering + 1 broken limb for frozen" this row used to give was our P10 gate (`countMendingAffs() >= 1`, deleted in v4.7.615), not a game rule. Hypothermia is a separate spell |
+| **Firelash** | Fire | eq (the wiki gives no figure) | Sets the target ablaze when cast in the room (WIKI :292); our trigger adds a burn on its line (`021_Spell_Outcomes`) | Damage from the room or an adjacent one; melts icewalls. Only the in-room cast builds resonance (WIKI :62). `xx` and `vv` cast it since v4.7.616 (Pharaus's routes); before, the offense never did. Its equilibrium is not given anywhere (ABADMIN 704: "Equilibrium"); log one to know it |
+| **Freeze** | Air/Water | 3.0s (targeted; ABADMIN 710's Extra info says so, but its Cooldown line says 2.20 s: which one the game spends is open) | Strips insulation if it is up, then shivering, then frozen: one stage per cast (WIKI :304) | Damage when it lands; a heat vibration can stop it. **No limb requirement** in the wiki or from Tabethys: the "requires shivering + 1 broken limb for frozen" this row used to give was our P10 gate (`countMendingAffs() >= 1`, deleted in v4.7.616), not a game rule. Hypothermia is a separate spell |
 | **Dehydrate** | Fire/Water | 2.3s | Nausea + weariness + dehydrated (45 s, lowers fire resistance, CONFIRMED). Already weary: a stack of burning. Already nauseous: a stack of freeze. Both: burning only (WIKI :328) | `015_Dehydrate.lua` follows this; until v4.7.419 it also recorded frozen on a weary target |
 | **Fulminate** | Air/Fire | 2.4s | fulminated; epilepsy if already fulminated; paralysis if both (WIKI :340) | Lightning bolt; damage. **No burning** (our trigger added a burn per hit until v4.7.419) |
 | **Bombard** | Air/Earth | 2.4s | clumsiness | Rock barrage. The wiki's syntax is `CAST BOMBARD <target>` with no AT; we send `cast bombard at <target>` (whether the game accepts both is UNVERIFIED) |
@@ -275,7 +275,7 @@ dissonance, energise, creeps, palpitation, tremors, disorientation, plague, lull
 ```yaml
 type: damage
 summary: Stack burns → conflagrate → stormhammer/destroy finisher
-mode: "fire" (xx, or mm fire): Pharaus's fire path since v4.7.615, path 2 for a target that cures burns before broken limbs (see "Pharaus's routes")
+mode: "fire" (xx, or mm fire): Pharaus's fire path since v4.7.616, path 2 for a target that cures burns before broken limbs (see "Pharaus's routes")
 
 pipeline:
   1: "Magma → scalded (20 s, CONFIRMED). Our tree mostly skips magma while scalded (two builders do not: see the Magma row); that the game refuses it is UNVERIFIED"
@@ -294,7 +294,7 @@ pipeline:
     Zeroed by a failed conflagrate (020, no target check), a target change, a reset (`mm reset`,
     the `res` alias, login), and whenever V3 shows no burning (selectSpell). Fulminate adds none
     (v4.7.419)
-  3: "At burns >= 2 + fire >= 2 → CONFLAGRATE (the wiki needs only two ablaze stacks; fire >= 2 is our gate). Fire 3 before it with burns under 2: FIRELASH while an efreeti ignited them in the last 10 s, else EMANATION fire; after it, EMANATION fire at fire 3 (two burns), else firelash (Pharaus, v4.7.615; plan S)"
+  3: "At burns >= 2 + fire >= 2 → CONFLAGRATE (the wiki needs only two ablaze stacks; fire >= 2 is our gate). Fire 3 before it with burns under 2: FIRELASH while an efreeti ignited them in the last 10 s, else EMANATION fire; after it, EMANATION fire at fire 3 (two burns), else firelash (Pharaus, v4.7.616; plan S)"
   4: "Conflagrated + a health reading of THIS target: 40% or less from one at most 2 s old, under 35% from one at most 8 s old → DESTROY (the wiki: a conflagration and 40% or less). No stamped reading: no destroy (destroyHealth, plan S)"
   5: "HP <= 25% → STORMHAMMER (up to 3 targets)"
 
@@ -309,15 +309,15 @@ key_spells:
   stormhammer: "High damage, up to 3 targets; ours picks them from the target's city by default (magi.storm.mode)"
 ```
 
-### Alternative Kill: Water/Glaciate (vv since v4.7.615)
+### Alternative Kill: Water/Glaciate (vv since v4.7.616)
 ```yaml
 type: damage
 summary: "A frozen target → GLACIATE. The wiki asks only that the target is already frozen (Elementalism.wiki:218)"
 mode: >-
-  "water" (vv, or mm water): Pharaus's glaciate path since v4.7.615 (selectGlaciateRoute; see "Pharaus's routes").
+  "water" (vv, or mm water): Pharaus's glaciate path since v4.7.616 (selectGlaciateRoute; see "Pharaus's routes").
   Until then water mode had no branch and ran the fire tree. ww (waterroute) is Tabethys's water route.
 
-what_the_code_does:   # 004_Magi_Offense.lua, v4.7.615
+what_the_code_does:   # 004_Magi_Offense.lua, v4.7.616
   setup: "magma if not scalded, bombard under earth 2, shalestorm at earth 2 when down, mudslide at earth 2, ONE firelash at earth 3 with no burn (setupFirelashSpent), emanation earth at earth 3; earth last cast on 6.25 s ago gives a mudslide in place of that firelash (the plane refresh)"
   freeze: "In the salve window (freezeWindow, plan S), opened by what we see: their torso or body application (393) while its salve balance runs (a restoration 3.5 to 6.5 s; any other salve 0.92 s, x1.5 scalded; never re-stamped inside a window), our earth emanation under 8 s old with the torso still calcified (config.calcifyWindow), or slickness once the freeze phase began (freezePhase). Shivering alone opens nothing. Insulation up at water 3: EMANATION water (strip or a freeze level, disrupted); else FREEZE (freezeStep)"
   stall: "two fresh calcifications (config.glaciateStallWindows) on a target never frozen at a round we sent, no window open: the fire route for the rest of the fight with it (glaciateStalled; the review, item 6)"
@@ -337,7 +337,7 @@ what_the_sources_say:
 ### Alternative Kill: Affliction Lock
 ```yaml
 type: affliction
-summary: "Pharaus's MagiLock (v4.7.615): asthma stuck, then slickness + anorexia, then mentals for their FOCUS, freeze, glaciate"
+summary: "Pharaus's MagiLock (v4.7.616): asthma stuck, then slickness + anorexia, then mentals for their FOCUS, freeze, glaciate"
 mode: "lock" (cc, or mm lock); selectLockSpell, translated from kb/raw/players/magi-pharaus-lock-2026-12-04.txt
 
 priorities:   # before the phases, every round
@@ -412,7 +412,7 @@ strategy:
 `kb/raw/players/magi-pharaus-paths-2026-12-04.txt` (his written glaciate and fire paths),
 `kb/raw/players/magi-pharaus-lock-2026-12-04.txt` (his Lua `MagiLock`) and
 `kb/raw/players/magi-pharaus-lockret-2026-12-04.txt` (`MagiLockRet`, the retardation/overload variant). Since
-v4.7.615 `xx`, `vv` and `cc` run his routes (`mage/004_Magi_Offense.lua`: `selectFireRoute`,
+v4.7.616 `xx`, `vv` and `cc` run his routes (`mage/004_Magi_Offense.lua`: `selectFireRoute`,
 `selectGlaciateRoute`, `selectLockSpell`). `ww` (Tabethys), `zz` (salve) and `sr` (group) are unchanged. Every pick
 reads the live state (resonance, V3, the offense's own lines), never a step counter, so a cure or a fade re-derives
 the step; every pick and refusal goes to the decision log (`why`). Tests: `src_new/tests/test_magi_pharaus.lua`, which
@@ -420,12 +420,12 @@ also walks each route through a model of the game (below).
 
 ### What he says, and what we do now
 
-| His claim | Confidence | What we do (v4.7.615) |
+| His claim | Confidence | What we do (v4.7.616) |
 |---|---|---|
 | Fire path 1: magma > bombard > shalestorm > scintilla (with immolation) > dehydrate > firelash > conflagrate > emanation fire > firelash > destroy under 40% | PLAYER | `xx`, path 1. One scintilla per shalestorm (the spark line, `scintillaThisStorm`; plan S: "while no burn is up" cast it twice, as a scalded target mends the spark's burn). Conflagrate as soon as burns 2 and fire 2 hold (`burns >= 2 and fire >= 2`), which in our model is often one firelash early: the dehydrate's moderate fire on a scalded target already gives the second burn. Destroy at his 40% from a reading of the target at most 2 s old (every round ends in ASSESS), under 35% from one at most 8 s old, never without one (plan S) |
 | Hold fire 3: "em fire gives 2 stacks of burning if you conflagrate then give emanation fire you're at 4 burning, then you just keep pounding on firelash" | PLAYER; two stacks is WIKI :242 | Before the conflagration, fire 3 with burns under 2 casts FIRELASH only while an efreeti ignited the target in the last 10 s (`efreetiAge`, 025's line; his "Have efreeti summoned" is what makes the hold pay); without one EMANATION fire gives the two burns now and the route builds fire back to 2 (plan S: the old tree's move, which won scenarios S2, S4 and S6 in the debate's sim). After it: emanation fire at fire 3, else firelash |
 | Fire path 2 (mudslide > firelash > emanation earth > firelash > conflagrate > emanation fire), for a target that "prio[s] burns over broken limbs" | PLAYER | `xx` moves to path 2 after **`config.variantAfterBurnCures` (1; the sim compares 1 and 2) burn mendings (025's "The fires consuming <T> diminish somewhat.") while V3 holds a broken limb, before the conflagration** (`noteBurnCure`; `mm` shows the path; one echo when it switches; a new target starts at path 1). Path 2 conflagrates only once the torso emanation is in (their salve is busy), since this target mends burns and the conflagration ends with the last burn (WIKI :230) |
-| Glaciate path: magma > bombard > (shalestorm >) mudslide > firelash > emanation earth > freeze 3x > hypothermia > glaciate x2; the shalestorm variant is his preferred one, because "shalestorm can destroy shield if they shield after emanation earth" | PLAYER | `vv` (mode `water`). Until v4.7.615 water mode had no branch and ran the fire tree. Setup: magma if not scalded, bombard under earth 2, shalestorm at earth 2 when it is down, mudslide at earth 2, ONE firelash at earth 3 with no burn (a target that mended each burn kept planA firelashing for good), emanation earth at earth 3. Then freeze in the salve window, then the frozen finisher |
+| Glaciate path: magma > bombard > (shalestorm >) mudslide > firelash > emanation earth > freeze 3x > hypothermia > glaciate x2; the shalestorm variant is his preferred one, because "shalestorm can destroy shield if they shield after emanation earth" | PLAYER | `vv` (mode `water`). Until v4.7.616 water mode had no branch and ran the fire tree. Setup: magma if not scalded, bombard under earth 2, shalestorm at earth 2 when it is down, mudslide at earth 2, ONE firelash at earth 3 with no burn (a target that mended each burn kept planA firelashing for good), emanation earth at earth 3. Then freeze in the salve window, then the frozen finisher |
 | "they need to be scalded and need them off salve with emanation earth to get the freeze to stack" | PLAYER. Calcified torso is cured only by restoration to the body (CONFIRMED, AFFLICTION SHOW); scalded slows salves (CONFIRMED) | **The salve window** (`freezeWindow`), opened by what we SEE (plan S): their application to the torso or body (393's row, `noteTargetSalve`) while the salve balance it took runs: 393's restoration balance when the row can be one (a calcified torso, hypothermia, a broken torso: 3.5 s, 6.5 s scalded), else the ordinary 0.92 s (x1.5 scalded), and never stamped again inside an open window, since a second row there is a bluff and the balance counts from the first (`kb/afflictions/cure-channels.md`; the review, item 1); our earth emanation under 8 s old while the torso is still calcified (`config.calcifyWindow`; 393's cure clears it, item 2); or slickness once the freeze phase has begun (`freezePhase`: our emanation in the last 20 s, insulation stripped, or shivering). Shivering alone opens nothing: a free salve cures it with one caloric. Freeze until frozen inside it; insulation up at water 3 gets EMANATION water first. After it, back to the setup (the sim's stall and its fix: "Plan S" below) |
 | "Hypothermia requires air2/water2 to do so does glaciate" | PLAYER (a second player; kb/CONFLICTS.md #31) | His script tests `== 2`; we keep `>= 2`, and under 2 we FREEZE (it grows both), as `ww` does |
 | "one shield will put you out of time to get freeze to stick so if you have to erode you will fail this" | PLAYER | A shield in the salve window, or on a frozen target, gets ERODE (it breaks the shield at once; a meteorite lands 4 s later). Elsewhere P2's meteorite |
@@ -481,7 +481,7 @@ as a mental: the walk still ends in glaciate (`test_magi_pharaus.lua`), its exac
 ### Plan S (the debate's review, 2026-12-04)
 
 A review of the routes above (several models, and a sim of the Magi matrix) asked for seven changes. All are in
-v4.7.615. Each pick logs its reason in the decision log.
+v4.7.616. Each pick logs its reason in the decision log.
 
 | Item | What the code does now | Where |
 |---|---|---|
@@ -545,7 +545,7 @@ timed: `lb[<name>].hits.torso` is fed only by the weapon classes.
 
 Not changed: the 021 fulminate pattern (no first-person capture) and the double party relay of the earth emanation (026 and `enamation/004` both match it).
 
-### The calcified torso is recorded on the emanation's line (v4.7.615)
+### The calcified torso is recorded on the emanation's line (v4.7.616)
 
 Our one logged earth emanation that hit (`kb/raw/logs/ours/2026-12-02_104923_Harkon.log`, 10:50:33.904, "... an
 intangible wave of power strikes forth to smite her.") is followed by no "You sense calcification setting in across the
@@ -604,7 +604,7 @@ Fire at 3 from row 5 on is only what the model gives: it has had several casts t
 - **Hypothermia instead:** on a frozen target it removes "their ability to heal their frozen state" (WIKI :182). The game's record: "Prevents curing the freezing affliction.", cured by "Apply Restoration To Body", NoRandomCure (CONFIRMED). Slickness blocks that salve too, so under the lock it holds them frozen until glaciate is in range.
 
 ### Where our offense differs (v4.7.419)
-This describes `zz`/`xx`/`vv`/`cc`/`sr`, which v4.7.421 left as they were; `ww` runs the route itself (next section). **Since v4.7.615 `xx`, `vv` and `cc` run Pharaus's routes**, so items 1, 2, 4 and 5 below describe their code before then ("Pharaus's routes"); `zz` and `sr` are as described.
+This describes `zz`/`xx`/`vv`/`cc`/`sr`, which v4.7.421 left as they were; `ww` runs the route itself (next section). **Since v4.7.616 `xx`, `vv` and `cc` run Pharaus's routes**, so items 1, 2, 4 and 5 below describe their code before then ("Pharaus's routes"); `zz` and `sr` are as described.
 
 1. **No mode runs the opener.** `zz` (salve) casts magma, bombard, then staffcast scintilla while earth is 2+ and the torso is not calcified. `xx` (fire) and `vv` (water) cast magma, then bombard (`selectFallback`, since burns are 0 and earth is under 2), then shalestorm, then scintilla (P5). `cc` (lock) opens with staffcast horripilation, then (once `staffcast/002` records the water bonds, which it cannot on this user's wrap) magma, bombard, fulminate up to air 3, and emanation air. `sr` (group) comes closest: magma, dehydrate, dehydrate, then **emanation fire at fire 3**, exactly where Tabethys fulminates. In fire and water mode the fire tree refuses fulminate at fire 3 (`fireWillBurn` in `selectBurningSpell`; Resonance Budgeting above).
 2. **`vv`'s water mode runs the fire tree.** `setMode` accepts "water" and `vv` sets it, but `selectSpell` branches only for lock, salve and group.
@@ -618,14 +618,14 @@ This describes `zz`/`xx`/`vv`/`cc`/`sr`, which v4.7.421 left as they were; `ww` 
 **Tracking for this route at v4.7.420.** The mudslide's paralysis and anorexia lines (`general/022`) and the water emanation (`enamation/002`) survive this user's 119-124-column wrap since v4.7.419, and the water emanation records stuttering. Since v4.7.420 the fire, air and earth emanations (`enamation/001`, `003`, `004`), which this route does not cast, fire on the wrap too (Trigger Architecture). The mudslide's own line (slickness + prone, `021_Spell_Outcomes`) is still an anchored full line, which fits a 119-column row only for names of up to 13 letters, and no test delivers it. Not tracked: the moderate-earth stun, the target's dehydrated, and any glaciate hit. Fulminated's focus-paralysis trigger (`magi_offense_tracking/007`) matches a wording no capture in `kb/` shows (UNVERIFIED); the only captured line like it is the Shikudo nervestrike's, "Horror overcomes the face of <T> as his body locks in paralysis." (kb/raw/logs, Mystor's logs), which 007 does not match.
 
 ### The water route (ww, v4.7.421)
-`ww` sets mode `waterroute` and dispatches (`magi_things/007_Water_Route.lua`); `mm waterroute` (or `mm route`) sets the mode without attacking, and bare `mm` then shows the route step, the joint lock and the glaciate setting. `selectSpell` (`mage/004_Magi_Offense.lua`) branches to `selectWaterRouteSpell` after P1 (destroy) and P2 (the meteorite shield strip) and BEFORE P3-P8, because P3, P7 and P8 are steps of this route under other gates and P4-P6 would cast in its place. `vv`'s `water` mode runs Pharaus's glaciate route since v4.7.615 (before, the fire tree).
+`ww` sets mode `waterroute` and dispatches (`magi_things/007_Water_Route.lua`); `mm waterroute` (or `mm route`) sets the mode without attacking, and bare `mm` then shows the route step, the joint lock and the glaciate setting. `selectSpell` (`mage/004_Magi_Offense.lua`) branches to `selectWaterRouteSpell` after P1 (destroy) and P2 (the meteorite shield strip) and BEFORE P3-P8, because P3, P7 and P8 are steps of this route under other gates and P4-P6 would cast in its place. `vv`'s `water` mode runs Pharaus's glaciate route since v4.7.616 (before, the fire tree).
 
 Every pick is read from live resonance and the target as V3 holds it (`waterRoutePick`), never from a step counter, so a cure or a second press re-derives the step:
 1. **Frozen:** glaciate if the target's health is unknown or at most `magi.offense.config.glaciateKillAt` (default 100, i.e. glaciate first, Tabethys's usual finisher); otherwise hypothermia first, then glaciate. Hypothermia is not required. **With water or air under 2 it casts FREEZE first** (it grows both): if the player's report is right, a glaciate under 2 is refused round after round; if it is wrong, the freeze costs one round (two from 0 and 0) and still gives damage and the resonance afflictions (#31). The normal order has both at 2 by then. `mm glaciate N|off` sets it (not saved); `off` always lays hypothermia first. Health is trigger 698's stamp for THIS target, at most 30 s old (`targetHPKnown`/`routeTargetHP`), never `getTargetHP`, because `general/001_Assess` writes `targetHealth` from anyone's glance.
 2. **Exactly one of paralysis, slickness and anorexia is missing, and `mm overload on`:** `vibe destabilise <vibe> <t> <missing>`, with alarm, reverberation, lullaby or tremors (the ones whose destabilising neither hurts us nor heals them, record 2060). One try per bonk: no row is captured, so V3 does not learn that it landed (#39). The overload uses up its vibration, and no row of ours says so: the next bonk takes it out of `vibes_inRoom` and tries another one. Off by default, saved (`ataxia.settings.magiOverload`), because OVERLOAD must be learned.
    **Slick, not frozen (after the bonk):** one re-fulminate per bonk while fulminated is down (`haveAff`) and the lock is not on; emanation water at water 3; else freeze.
 3. **Water 3 before any bonk:** emanation water (the opener rebuilds water to 2).
-4. **Opener:** magma if not scalded, dehydrate while water < 2, fulminate at air 0 (at any fire level, unlike the fire tree before v4.7.615).
+4. **Opener:** magma if not scalded, dehydrate while water < 2, fulminate at air 0 (at any fire level, unlike the fire tree before v4.7.616).
 5. **Earth 0: bombard first** (it makes earth 1 and air +1, with a broken limb and clumsiness). The magma's earth lasts 8.4 to 8.7 s and the four rounds before the mudslide take 7.2 s of equilibrium and the key presses, so one late round loses it, and a bonk at earth 0 brings no paralysis.
 6. **Bonk:** mudslide at water 2. At earth 2 or 3 it is cast anyway and echoes once that it brings no paralysis.
 
@@ -693,7 +693,7 @@ Found on the same path and fixed in v4.7.429:
 
 **Key insight from Tabethys (xMagi author)** (this dossier's attribution; who wrote xMagi is recorded three ways, see Tabethys's core rotation. The claim is in neither `kb/raw/players/magi-tabethys-2026-10-12.txt` nor the wiki, so it is UNVERIFIED: see the Scintilla row): Scintilla creates a spark that only ignites when the target takes OTHER damage. Shalestorm provides constant automatic damage → guarantees spark ignition. This makes scintilla essentially "free" calcify pressure whenever shalestorm is running.
 
-**Implementation**: When shalestorm is active, salve and group mode auto-cast `staffcast scintilla` at priority 5 (`scintillaReady`), after the shield strip and before the emanations. `xx` path 1 casts it once per shalestorm: the spark line (`magi_offense_tracking/010`) after the storm's start line (023) is that one (Pharaus: "scintilla (with immolation)"; plan S). `vv`, `cc`, `ww` and `xx` path 2 do not (v4.7.615).
+**Implementation**: When shalestorm is active, salve and group mode auto-cast `staffcast scintilla` at priority 5 (`scintillaReady`), after the shield strip and before the emanations. `xx` path 1 casts it once per shalestorm: the spark line (`magi_offense_tracking/010`) after the storm's start line (023) is that one (Pharaus: "scintilla (with immolation)"; plan S). `vv`, `cc`, `ww` and `xx` path 2 do not (v4.7.616).
 
 **Conditions**:
 - `st.shalestorm` — shalestorm must be running (guarantees ignition)
@@ -707,7 +707,7 @@ Found on the same path and fixed in v4.7.429:
 - Phase 2: If target takes ANY damage during spark window → ignition → burning + burns++
 - Shalestorm's periodic earth damage auto-triggers phase 2
 
-Salve mode's scintilla branch (earth>=2) fires even WITHOUT shalestorm. Lock mode casts no scintilla since v4.7.615 (Pharaus's MagiLock has none).
+Salve mode's scintilla branch (earth>=2) fires even WITHOUT shalestorm. Lock mode casts no scintilla since v4.7.616 (Pharaus's MagiLock has none).
 
 ---
 
@@ -788,18 +788,18 @@ magi.offense = {
     erode also for a frozen target and in vv's salve window
     THE ROUTES WITH A SELECTOR OF THEIR OWN (they run their own versions of P3-P8, in their own order):
       ww → selectWaterRouteSpell (Tabethys)
-      xx → selectFireRoute, vv → selectGlaciateRoute, cc → selectLockSpell (Pharaus, v4.7.615; "Pharaus's routes")
+      xx → selectFireRoute, vv → selectGlaciateRoute, cc → selectLockSpell (Pharaus, v4.7.616; "Pharaus's routes")
     Salve and group mode only, from here:
 3.  GLACIATE — frozen + hypothermia (both V3 >= 0.5) + water>=2 + air>=2
 4.  STORMHAMMER — HP <= 25% (stormhammerThreshold)
 5.  SHALESTORM+SCINTILLA — scintillaReady: shalestorm up + earth>=2 + no calcified torso + no spark + burns<5 + not (burns>=2 and fire>=2)
-6.  EMANATION EARTH — earth==3 + (no calcified torso + (frostbite OR burns>1 OR shivering OR insulation down)), or a torso not cured (torsoUncured, v4.7.615)
+6.  EMANATION EARTH — earth==3 + (no calcified torso + (frostbite OR burns>1 OR shivering OR insulation down)), or a torso not cured (torsoUncured, v4.7.616)
 7.  HYPOTHERMIA — frozen + not hypothermic (both V3) + water>=2 + air>=2
 8.  MUDSLIDE — asthma>=50% + water==2 (no earth test)
     salve / group sub-trees
 ```
 P9-P13 (magma, the P10 freeze, the calcified path, the burning sub-tree, shalestorm and the fallback) ran only in fire
-and water mode, and were deleted in v4.7.615 with `selectBurningSpell`, `selectFallback` and `countMendingAffs`.
+and water mode, and were deleted in v4.7.616 with `selectBurningSpell`, `selectFallback` and `countMendingAffs`.
 
 **Artefacts and the kill numbers (2026-11-13).** DESTROY is a game execute (a conflagration and 40% health or less, WIKI), so no artefact moves it; our 35 is a margin for an old ASSESS. STORMHAMMER's 25% (P4) and the group's 50% are damage finishers. The 25% came with the first script (31595ff4, 2026-03-10) with no log; the 50% matches Tabethys's group kill (ANOTHER PLAYER). Our Collar of Agatheis (+20% magical, reference size) and Stygian pendant can move both, but neither number counts them. Change them only from our own measured kill hits: `docs/my-artefacts.md`, "The damage-kill thresholds".
 
@@ -824,7 +824,7 @@ their own section and in Kill Routes above.
 5. Magma (if not scalded)
 6. Fallback: dehydrate
 
-**The burning sub-tree** (`selectBurningSpell`) was deleted in v4.7.615: `xx` runs Pharaus's fire path.
+**The burning sub-tree** (`selectBurningSpell`) was deleted in v4.7.616: `xx` runs Pharaus's fire path.
 
 ### Key Files
 | File | Purpose |
@@ -844,7 +844,7 @@ their own section and in Kill Routes above.
 | `triggers/.../magi_offense_tracking/001, 005-016` | Staffcast lightning/stupidity/freeze, hypothermia (005), plague both legs, fulminated paralysis (007), transfix, scintilla, deepfreeze, erode, party target priority |
 | `aliases/.../magi_things/006_Magi_Mode.lua` | `mm` mode-switch + utility toggle alias |
 | `tests/test_magi_tabethys.lua` | 26 tests (v4.7.429-430): the stormhammer slot-1 and alone rules, the full round, the name checks, one mending = one burn, the room list, the echoes and the stage word |
-| `tests/test_magi_pharaus.lua` | 64 tests (v4.7.615, plan S and its two reviews): Pharaus's routes through the real V3, offense, aliases, `enamation/004`, `general/021`, `023`, `025`, `magi_offense_tracking/010`, `393` and `mage/001`, with a model of the game that walks `xx` (both paths, with and without an efreeti), `vv` (the torso cured, and not; and a target that keeps insulation up by SSC and calorics between freezes) and `cc` (Pharaus's routes, the theorycraft table) |
+| `tests/test_magi_pharaus.lua` | 64 tests (v4.7.616, plan S and its two reviews): Pharaus's routes through the real V3, offense, aliases, `enamation/004`, `general/021`, `023`, `025`, `magi_offense_tracking/010`, `393` and `mage/001`, with a model of the game that walks `xx` (both paths, with and without an efreeti), `vv` (the torso cured, and not; and a target that keeps insulation up by SSC and calorics between freezes) and `cc` (Pharaus's routes, the theorycraft table) |
 | `tests/test_magi_tracking.lua` | 25 tests (v4.7.419, +2 in v4.7.429: dehydrate + fan line = one burn), through the triggers' real patterns. 022's twelve lines and the water emanation (002) are delivered whole and wrapped at 100/119/124 columns, for a 7- and a 12-letter name; 021_Freeze, 015 and the Fire Lord's 493 on one 100-column row (their lines fit); in 021_Spell_Outcomes only fulminate (every width) and firelash (whole). Its magma, bombard, mudslide and dehydrate-cast patterns are untested. Also covered: the P3/P7 order, `mm` status, `get_resonance` |
 | `tests/test_magi_emanations.lua` | 13 tests (v4.7.420), through the triggers' real patterns. The fire, air and earth emanation lines, rebuilt from the old patterns (no capture exists), with two staff wordings and a 7- and a 12-letter name, are delivered whole and wrapped at 100/119/124 columns: each fragment matches its own emanation only, on row 1 only; the body records on the closing row, for our target only; a sentence that closes without the name leaves no reader armed; and the old folded patterns match no wrapped row (the bug). Also: what each records, 005's four afflictions without the latch, and a last test through the real V3 (007, 008), 017 and the salve trigger 391, where no burning may outlive two body mendings after a fire emanation. That test fails if 001 gives V3 two burnings |
 
@@ -855,9 +855,9 @@ their own section and in Kill Routes above.
   - **Water (002):** the freeze stage (insulation strip `nocaloric`, shivering, or frozen), disrupted and stuttering.
   - **Fire (001):** two burns on the offense's counter (capped at 5, mirrored to `tburns`), ONE `tarAffed("burning")`, the relay and the `[n/5]` echo. The wiki's two ablaze stacks go to the counter, and V3 is given one, on purpose (next bullet).
   - **Air (003):** paralysis and dizziness, and since v4.7.420 asthma as well when V3 already believed the target dizzy before this cast (`haveAff("dizziness")`, V3 >= 30%), from the wiki's "If they already have dizziness, they will be given asthma instead" (WIKI :242). The relay then reads `(Paralysis + Asthma)`. Dizziness is recorded either way, since a dizzy target keeps it, and a false dizziness belief gives a phantom asthma (002's freeze ladder has the same exposure). The wiki's short stun is not recorded: no duration is given, stun is not in the game's AFFLICTION LIST, and nothing reads a target's stun.
-  - **Earth (004):** `magi.calcifying_head = true`, the relay `<target>: Emanation Earth (calcifying)`, and since v4.7.615 `calcifiedtorso` in V3 with the time the calcification started (`magi.offense.noteCalcify`; Pharaus's routes read it). Our log shows no `026_Calcify` torso line after an earth emanation that hit (2026-12-02 Harkon.log 10:50:33.904), so this line is the record; the target's restoration to the body erases it (393). The flag says head where the wiki says TORSO (WIKI :242), and nothing reads it (the skull line clears it, in 026 and `002_Calcify_Head_Finish`).
+  - **Earth (004):** `magi.calcifying_head = true`, the relay `<target>: Emanation Earth (calcifying)`, and since v4.7.616 `calcifiedtorso` in V3 with the time the calcification started (`magi.offense.noteCalcify`; Pharaus's routes read it). Our log shows no `026_Calcify` torso line after an earth emanation that hit (2026-12-02 Harkon.log 10:50:33.904), so this line is the record; the target's restoration to the body erases it (393). The flag says head where the wiki says TORSO (WIKI :242), and nothing reads it (the skull line clears it, in 026 and `002_Calcify_Head_Finish`).
 - **Why V3 holds one of the fire emanation's two stacks** (a known gap since v4.7.420, handed to the V3 core). V3 raises its burning level by one per application (`applyAffV3`, `affliction_tracking_core/007`, capped at 5). A body mending cures burning only while that level is 1 or less (`onSalveCureV3`), and sets the level back to 0 only when burning was the one body-salve affliction it could cure; when it cures something else, or cures burning in one branch of several, the level stays. Nothing lowers a higher level: `erAff` leaves it (025's erase when its counter reaches 0 among them), and only a full reset of the tracker (`resetStatesV3`: a target change, the target's death, a disconnect, among others) clears it. A second application would therefore leave a burning that outlives every mending. The price of one: after a single body mending (391) on a target whose only body-salve affliction was the emanation's burning, V3 reads no burning and `selectSpell`'s stale-state check zeroes `st.burns`, while a stack may remain. The rule bites burns from every spell: any two burning applications on one target leave V3 a burning that no mending clears, unless in between a body mending cured the first as the only body-salve affliction it could cure. So a burn already on the target when the emanation lands has the same result. The game's records describe ablaze as cured stack by stack: conflagration ends by "curing all stacks of the ablaze affliction present upon you", and "ablaze may not be cured below the intensity of the pyre's own stacks" (AFFLICTION SHOW conflagration and pyre, CONFIRMED); how many stacks one mending removes is not stated (UNVERIFIED). Recording both stacks waits on V3 counting a mending down one level; `test_magi_emanations.lua`'s last test guards it (kb/CONFLICTS.md, "Ablaze stacks in the tracker").
-- **`staffcast/`**: 001 water bonds off; 002 water bonds on, recording `waterbond` for 15-45 s by how cold the target is (the Glacial crystal's durations, WIKI Artificing.wiki:82), though it tests `tAffs.shiving`, a misspelling, so the 35 s shivering case never applies; 005 "Immolation Staff", whose pattern is a scintilla staffcast line, sets `timmolation`, which nothing reads. **002 and 005 are folded full-line patterns, 134 and 127 columns with one-letter names, so on this user's 119-124 wrap they cannot match** (kb/CONFLICTS.md #2). Until v4.7.615 lock mode's first branch cast horripilation until V3 showed waterbond, blistered, paralysis or anorexia, so on a wrapping screen `cc` kept casting it; Pharaus's lock casts no horripilation.
+- **`staffcast/`**: 001 water bonds off; 002 water bonds on, recording `waterbond` for 15-45 s by how cold the target is (the Glacial crystal's durations, WIKI Artificing.wiki:82), though it tests `tAffs.shiving`, a misspelling, so the 35 s shivering case never applies; 005 "Immolation Staff", whose pattern is a scintilla staffcast line, sets `timmolation`, which nothing reads. **002 and 005 are folded full-line patterns, 134 and 127 columns with one-letter names, so on this user's 119-124 wrap they cannot match** (kb/CONFLICTS.md #2). Until v4.7.616 lock mode's first branch cast horripilation until V3 showed waterbond, blistered, paralysis or anorexia, so on a wrapping screen `cc` kept casting it; Pharaus's lock casts no horripilation.
 - **`vibes/`**: vibration listing and the `evibe` embedding chain
 - **Uncaptured lines with open questions.** Apart from the two cast lines in `kb/raw/live/` (2026-11-28: stormhammer, horripilation), no Magi trigger line of OURS is captured in `kb/raw`; Tabethys's log (`kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`) holds some game lines (the dehydrate, fan, temperance, stormhammer and diminish lines) and gags the resonance ones. Two matter: (1) `021_Freeze`'s `^You rip the heat from (\w+)\.$` is called FREEZE, but the file was "Dehydrate - Frozen" until b48b6603 and `021_Spell_Outcomes`' comment still lists it as a dehydrate outcome; if it is dehydrate's freeze stack, one dehydrate on a nauseous target advances the freeze ladder twice (015 + 021). (2) the fan line: settled for a weary dehydrate in v4.7.429 (one stack, one line, counted once), open for the other sources (#37). Settle (1) by logging one FREEZE and one DEHYDRATE on a nauseous target (kb/CONFLICTS.md #30). Three more since v4.7.420: (3) the fire, air and earth emanation triggers read tails taken from their old patterns (air's, `picking up (%w+) and dashing them violently about before casting them back to the ground%.`, is the longest), which only a capture of each emanation, wrapped, can confirm; (4) whether the earth emanation prints `026_Calcify`'s torso line; (5) 025's fires-diminish line DOES print after a body mending (Tabethys's log :412-413), so since v4.7.430 391 no longer lowers the counter. (3) and (4): kb/CONFLICTS.md, "What the fire, air and earth emanations print"; (5): "Ablaze stacks in the tracker".
 
@@ -878,8 +878,8 @@ their own section and in Kill Routes above.
 |-------|--------|
 | `zz` | `magi.offense.setMode("salve"); magi.offense.dispatch()` (`152_First_Attack`) |
 | `xx` | `magi.offense.setMode("fire"); magi.offense.dispatch()` |
-| `vv` | `magi.offense.setMode("water"); magi.offense.dispatch()`. Pharaus's glaciate route since v4.7.615 (before, the fire tree) |
-| `cc` | `magi.offense.setMode("lock"); magi.offense.dispatch()`. Pharaus's MagiLock since v4.7.615 |
+| `vv` | `magi.offense.setMode("water"); magi.offense.dispatch()`. Pharaus's glaciate route since v4.7.616 (before, the fire tree) |
+| `cc` | `magi.offense.setMode("lock"); magi.offense.dispatch()`. Pharaus's MagiLock since v4.7.616 |
 | `sr` | `magi.offense.setMode("group"); magi.offense.dispatch()` |
 | `srr` | Stormhammer direct fire: `magi.storm.selectTargets()` + `magi.storm.fire()`, or a plain `cast stormhammer at <target>` if the storm module is missing (`157_Scytherus`) |
 | `mm` | Show full status (mode, resonance, burns, scalded, calcify, shalestorm, hypothermia, frozen, arach, web). Hypothermia and frozen are read from V3, as P3 and P7 read them (v4.7.419; hypothermia used to include the `st.hypothermia` latch, which outlives a cure) |
@@ -927,7 +927,7 @@ cast is stamped on the cast line (the water route's one re-fulminate, `general/0
 Old function names still work via wrappers:
 - `MagiMain()` → fire mode dispatch
 - `MagiLock()` → lock mode dispatch
-- `MagiWaterFocus()` → water mode dispatch (Pharaus's glaciate route since v4.7.615)
+- `MagiWaterFocus()` → water mode dispatch (Pharaus's glaciate route since v4.7.616)
 - `MagiFireNew()` → fire mode dispatch
 - `MagiSalveFocus()` → salve mode dispatch
 
@@ -942,7 +942,7 @@ Legacy globals: `tburns`, `tfirelash`, `timmolation`
 | `magi.offense.targetShielded()` | V1 fallback for shield only |
 
 ### Target Change Reset
-Registered via `registerAnonymousEventHandler("changed target", ...)` (the old ID is killed first, so a reload does not stack handlers). It calls `magi.offense.reset()`: burns, conflagrated, scalded, calcify (and since v4.7.615 the torso stamp and `xx`'s burns-over-limbs count), shalestorm, scintilla spark, the hypothermia latch (which nothing sets since v4.7.420), frozen and shivering. `mm reset` calls the same function.
+Registered via `registerAnonymousEventHandler("changed target", ...)` (the old ID is killed first, so a reload does not stack handlers). It calls `magi.offense.reset()`: burns, conflagrated, scalded, calcify (and since v4.7.616 the torso stamp and `xx`'s burns-over-limbs count), shalestorm, scintilla spark, the hypothermia latch (which nothing sets since v4.7.420), frozen and shivering. `mm reset` calls the same function.
 
 ---
 

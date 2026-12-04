@@ -42,7 +42,7 @@ magi.resonance = magi.resonance or {
 local RESONANCE_PLANES = { "air", "fire", "earth", "water" }
 local RESONANCE_LEVELS = { minor = 1, moderate = 2, major = 3 }
 
--- WHEN EACH PLANE WAS LAST CAST ON (plan S, v4.7.615): magi.resonanceAt[plane], read by the routes' plane refresh
+-- WHEN EACH PLANE WAS LAST CAST ON (plan S, v4.7.616): magi.resonanceAt[plane], read by the routes' plane refresh
 -- (mage/004 planeAge). Our cast lines stamp it (magi.offense.noteCast); a plane seen here to GROW is stamped too,
 -- which catches the spells no line of ours names. A plane at 0 has no clock. Session state, not saved.
 magi.resonanceAt = magi.resonanceAt or {}

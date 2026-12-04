@@ -4,7 +4,7 @@
 -- The route (kb/raw/players/magi-tabethys-2026-10-12.txt; .claude/classes/magi.md, "Tabethys's
 -- core rotation"): magma, dehydrate, dehydrate, fulminate; the mudslide "bonk" at water 2; then
 -- emanate water, freeze until frozen, and glaciate (hypothermia first only when glaciate would not
--- kill). Before v4.7.421 no mode ran it: vv's "water" mode ran the fire tree (Pharaus's glaciate route since v4.7.615), and P3/P7/P8 sit
+-- kill). Before v4.7.421 no mode ran it: vv's "water" mode ran the fire tree (Pharaus's glaciate route since v4.7.616), and P3/P7/P8 sit
 -- above every mode branch with gates of their own.
 --
 -- What this file loads is REAL: the affliction API (017), the V3 tracker (007, 008), 001_Resonance,
@@ -209,7 +209,7 @@ describe("ww is not pre-empted by the shared priorities; the guards still apply"
   it("P8's asthma + water 2 mudslide does not jump the fulminate", function()
     world({ scalded = true, affs = { "asthma" }, reso = { earth = 1, fire = 3, water = 2 } })
     expect(round()).toBe(T("cast fulminate at <T>"))
-    -- The same state in salve mode is P8's mudslide: the route really is ahead of it. (Since v4.7.615 xx, vv
+    -- The same state in salve mode is P8's mudslide: the route really is ahead of it. (Since v4.7.616 xx, vv
     -- and cc run Pharaus's routes, which branch before P3-P8 too; salve and group still run them.)
     world({ mode = "salve", scalded = true, affs = { "asthma" }, reso = { earth = 1, fire = 3, water = 2 } })
     expect(round()).toBe(T("cast mudslide at <T>"))
@@ -579,9 +579,9 @@ describe("ww: sets waterroute and dispatches; a Magi only", function()
   end)
 end)
 
-describe("vv: water mode, Pharaus's glaciate route since v4.7.615 (test_magi_pharaus.lua has the route)", function()
+describe("vv: water mode, Pharaus's glaciate route since v4.7.616 (test_magi_pharaus.lua has the route)", function()
   -- Water 2, fire 3, earth 1, air 0 on a scalded target: the glaciate route bombards to earth 2 (it was the fire
-  -- tree's bombard before v4.7.615), while ww fulminates. A ww press does not change what vv does.
+  -- tree's bombard before v4.7.616), while ww fulminates. A ww press does not change what vv does.
   local A = "wield left staff569815::wield right shield45368::queue addclearfull freestand cast bombard at Xarthus::assess Xarthus"
 
   it("the pinned round, before and after a ww press", function()

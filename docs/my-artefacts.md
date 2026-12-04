@@ -234,7 +234,7 @@ multiply the number by a reference size.
 
 | Threshold | Code | Kind | Where the number came from | Our artefacts that can move it |
 |---|---|---|---|---|
-| Magi DESTROY: conflagrated and health 40% or less from a reading of the target at most 2 s old, under 35% from one at most 8 s old (plan S, v4.7.615) | `mage/004_Magi_Offense.lua`:98-101, :973 (`destroyHealth`) | game execute: a conflagration and 40% health or less (WIKI, and Pharaus); 35 leaves a margin for an older ASSESS | the wiki | none |
+| Magi DESTROY: conflagrated and health 40% or less from a reading of the target at most 2 s old, under 35% from one at most 8 s old (plan S, v4.7.616) | `mage/004_Magi_Offense.lua`:98-101, :973 (`destroyHealth`) | game execute: a conflagration and 40% health or less (WIKI, and Pharaus); 35 leaves a margin for an older ASSESS | the wiki | none |
 | Magi STORMHAMMER: health 25% or less (solo), from a reading of the target at most 8 s old (`killHealth`, since the plan S review) | `mage/004_Magi_Offense.lua`:102, :649, :986 | damage finisher (lightning) | commit 31595ff4 (2026-03-10), no log | Collar of Agatheis, Stygian pendant |
 | Magi STORMHAMMER: health 50% or less (group) | `mage/004_Magi_Offense.lua`:1527 | damage finisher; allies hit too | Tabethys's group log (ANOTHER PLAYER, 2026-10-19): a stormhammer at 51%, then the kill (`.claude/classes/magi.md`, "In play") | the same two; the allies' damage counts for more than ours |
 | Apostate CATHARSIS: mana under 50% | `apostate/015_CC_Apostate.lua`:111, :536 | game execute (mana) | `.claude/classes/apostate.md` | none |

@@ -52,7 +52,7 @@ patterns:
 local tgt = matches[2]
 local line = matches[1]
 
--- Every one of these lines is a cast of ours (plan S, v4.7.615): the planes it drew on get a fresh clock, at any
+-- Every one of these lines is a cast of ours (plan S, v4.7.616): the planes it drew on get a fresh clock, at any
 -- target, and the routes' counts (one setup firelash) for our target (mage/004 noteCast).
 if magi and magi.offense and magi.offense.noteCast then
   for _, c in ipairs({ { "bubbling magma", "magma" }, { "rip the excess water", "dehydrate" },

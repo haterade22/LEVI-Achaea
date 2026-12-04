@@ -1,4 +1,4 @@
---- test_magi_pharaus.lua -- Pharaus's Magi routes (v4.7.615): xx fire path 1 and 2, vv glaciate path, cc MagiLock
+--- test_magi_pharaus.lua -- Pharaus's Magi routes (v4.7.616): xx fire path 1 and 2, vv glaciate path, cc MagiLock
 --
 -- Sources (PLAYER): kb/raw/players/magi-pharaus-paths-2026-12-04.txt (the glaciate and fire paths),
 -- kb/raw/players/magi-pharaus-lock-2026-12-04.txt (MagiLock); curated in .claude/classes/magi.md, "Pharaus's routes".
@@ -1264,7 +1264,7 @@ describe("the stormhammer's exit (the sim's trace: vv at eq 0.779, S1 seed 10000
   end)
 end)
 
-describe("the second review (v4.7.615): fixes A to I", function()
+describe("the second review (v4.7.616): fixes A to I", function()
   local TL = dofile("src_new/tests/trigger_lib.lua")
   -- A real trigger, with the `matches` its own pattern builds from the line (trigger_lib): the pattern must match.
   local function fireLine(path, text, timers)

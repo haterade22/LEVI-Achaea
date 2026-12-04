@@ -71,7 +71,7 @@ elseif line:find("conflagration about") then
 elseif line:find("fires consuming") then
   local tgt = matches[2]
   if tgt == target then
-    -- Pharaus's fire path 2 (mage/004, v4.7.615): a mending on a burn while a limb is broken, before the
+    -- Pharaus's fire path 2 (mage/004, v4.7.616): a mending on a burn while a limb is broken, before the
     -- conflagration, is a target that cures burns before limbs. Read before this line clears `conflagrated`.
     -- Only a mending counts: their body salve row just before this one (noteBurnCure).
     if magi.offense.noteBurnCure then magi.offense.noteBurnCure(tgt) end

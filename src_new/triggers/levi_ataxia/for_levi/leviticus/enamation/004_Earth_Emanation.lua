@@ -38,7 +38,7 @@ patterns:
 
 -- EARTH EMANATION: "your target's torso will become calcified. Additionally, if cast against
 -- someone with serious internal trauma, your foe shall be slain outright." (Elementalism.wiki:242)
--- What this trigger records: the calcified torso in V3 and the time it started (v4.7.615), the
+-- What this trigger records: the calcified torso in V3 and the time it started (v4.7.616), the
 -- magi.calcifying_head flag and the party relay. Our log of an earth emanation that hit shows no
 -- "You sense calcification setting in across the torso of <target>." (general/026_Calcify) after it
 -- (kb/raw/logs/ours/2026-12-02_104923_Harkon.log, 10:50:33.904), so this line is where the torso is

@@ -471,7 +471,7 @@ end)
 describe("004 P3: glaciate needs a frozen target, and reads hypothermia from V3", function()
   local function pick(affs, latch, water)
     world(affs)
-    -- P3 and P7 are salve and group mode's since v4.7.615: xx, vv and cc run Pharaus's routes, with the frozen
+    -- P3 and P7 are salve and group mode's since v4.7.616: xx, vv and cc run Pharaus's routes, with the frozen
     -- finisher of their own (test_magi_pharaus.lua).
     magi.offense.state.mode = "salve"
     magi.offense.state.hypothermia = latch

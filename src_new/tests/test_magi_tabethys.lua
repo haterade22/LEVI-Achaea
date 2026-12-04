@@ -265,7 +265,7 @@ describe("the stage word follows selectSpell's order", function()
     world({ hp = 50 }); expect(W()).toBe("scald")
     world({ affs = { "frozen", "hypothermia" }, reso = { water = 2, air = 2 } }); expect(W()).toBe("glaciate")
     world({ offMode = "salve", affs = { "frozen" }, reso = { water = 2, air = 2 } }); expect(W()).toBe("hypothermia")  -- P7: salve and group
-    world({ offMode = "lock" }); expect(W()).toBe("scald")              -- Pharaus's MagiLock opens with magma (v4.7.615)
+    world({ offMode = "lock" }); expect(W()).toBe("scald")              -- Pharaus's MagiLock opens with magma (v4.7.616)
   end)
 
   -- v4.7.429 re-implemented the tests and said "storm" here: group mode reaches its stormhammer only
@@ -278,7 +278,7 @@ describe("the stage word follows selectSpell's order", function()
 
   it("the word always names what selectSpell sends", function()
     local cases = {
-      -- P6 and P8 are salve and group mode's since v4.7.615 (xx, vv and cc run Pharaus's routes).
+      -- P6 and P8 are salve and group mode's since v4.7.616 (xx, vv and cc run Pharaus's routes).
       { offMode = "salve", scalded = true, reso = { earth = 3 }, burns = 2, affs = { "burning", "frostbite" } },  -- P6
       { offMode = "salve", reso = { water = 2 }, affs = { "asthma" } },                                           -- P8
       -- vv's freeze (was P10). Plan S: shivering alone opens no window (a free salve cures it); with slickness in
