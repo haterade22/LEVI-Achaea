@@ -533,6 +533,8 @@ function ataxia_roundTargetChanged()
   if not rs or ataxia_roundMode() ~= "alias" then return end
   if rs.heldAt and getEpoch() - rs.heldAt < ROUND_HELD_SECS then
     ataxia_rawSend("clearqueue all", false)
+    -- Past the send wrapper, so its drop of a queued standing shield's stamp (misc_scripts/031) is done here.
+    if ataxiaTemp then ataxiaTemp.shieldQueuedAt = nil end
   else
     for q in pairs(rs.queued) do ataxia_rawSend("clearqueue " .. q, false) end
   end

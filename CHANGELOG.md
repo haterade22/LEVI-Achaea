@@ -28,10 +28,13 @@ each comes from reading the code, and each fix has a test that fails without it.
   script is deleted, not switched off.
 
 **The review of this release** (tier 1, one Opus reviewer) found no CRITICAL or HIGH defect, and four LOW ones,
-all fixed here: the 30 s of escape-check errors now must be in a row (a gap of more than 5 s starts again);
-the send wrapper drops the shield stamp when a line wipes the whole queue; a settings file with a long
+all fixed here: the 30 s of escape-check errors now must be in a row (a gap of more than 30 s starts again,
+and once the bound has passed the senders go until the check answers); the send wrapper, and the round's
+`clearqueue all` on a target change, drop the shield stamp when a line wipes the whole queue; a settings file with a long
 bracket is not rewritten (an older Mudlet may write strings that way, where `\026` is four characters); and
-a test now fails when the prone hold's echo goes out inside the pass.
+a test now fails when the prone hold's echo goes out inside the pass. A second reviewer (Sonnet) of those
+fixes found one MEDIUM defect: the first gap was 5 s, so a fault with calls 6 s apart started a new run each
+time and the hold had no end again. The gap is now as long as the bound, with a test that asks every 10 s.
 
 Docs: `.claude/projects/basher/05-safety-systems.md`, `.claude/projects/persistence/README.md`. Tests:
 `test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`, `test_prone_shield_hold.lua`,

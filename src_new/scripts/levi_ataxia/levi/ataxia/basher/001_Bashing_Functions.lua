@@ -1200,7 +1200,7 @@ function ataxiaBasher_lastStandLive()
 end
 
 ataxiaBasher_ESCAPE_ERROR_HOLD = 30  -- seconds an erroring escape check holds, then the sender goes
-ataxiaBasher_ESCAPE_ERROR_GAP = 5    -- seconds between two errors that still count as one run of errors
+ataxiaBasher_ESCAPE_ERROR_GAP = 30   -- seconds between two errors that still count as one run of errors
 ataxiaBasher_SHIELD_QUEUED_HOLD = 4  -- seconds a standing queued shield holds (it waits for equilibrium)
 function ataxiaBasher_queueOwnedWhy()
   ataxiaTemp = ataxiaTemp or {}
@@ -1214,9 +1214,12 @@ function ataxiaBasher_queueOwnedWhy()
       -- (2026-12-04): an escape in flight lasts seconds, but a code fault errors on every call, and
       -- the hold had no end. After ataxiaBasher_ESCAPE_ERROR_HOLD s of errors in a row, one echo,
       -- and the senders go again until the check answers.
-      -- In a row: the senders call rarely, so an old first error with a long gap after it is a new run
-      -- (one error at t=0 and the next at t=100, in a real escape, failed open at once).
-      if not T.escapeErrLast or nowT - T.escapeErrLast > ataxiaBasher_ESCAPE_ERROR_GAP then
+      -- In a row: an old first error with a long gap after it is a new run (one error at t=0 and the next
+      -- at t=100, in a real escape, failed open at once). The gap is as long as the bound: with a shorter
+      -- one, a fault that errors on every call and calls 6 s apart started a new run each time, and the
+      -- hold had no end again (second review, 2026-12-04). Once the bound has passed (said), the run
+      -- stays over until the check answers.
+      if not T.escapeErrSaid and (not T.escapeErrLast or nowT - T.escapeErrLast > ataxiaBasher_ESCAPE_ERROR_GAP) then
         T.escapeErrSince, T.escapeErrSaid = nowT, nil
       end
       T.escapeErrLast = nowT

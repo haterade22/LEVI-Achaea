@@ -310,6 +310,21 @@ local ok, err = pcall(function()
       clock = clock + 4                                  -- 4 s later: the same run, still held
       expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
     end)
+
+    -- Second review, 2026-12-04: with a 5 s gap, calls 10 s apart started a new run each time (no end).
+    it("a fault that errors on every call, asked every 10 s: the bound still ends the hold", function()
+      fresh("", 100)
+      ataxia_escapeOwnsEq = function() error("boom") end
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()  -- t = 0
+      clock = clock + 10
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()  -- 10
+      clock = clock + 10
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()  -- 20
+      clock = clock + 10
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()           -- 30: over
+      clock = clock + 60
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()           -- stays over until the check answers
+    end)
   end)
 
   -- 2026-12-04: a STANDING shield (no stand, no prone) also waits in the freestand queue.
