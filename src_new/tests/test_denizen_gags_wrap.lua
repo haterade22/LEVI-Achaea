@@ -1,7 +1,7 @@
 --- test_denizen_gags_wrap.lua -- the gags 002, 005 and 006 in denizen_attacks_misc_lines must match their long
 --- lines as the server delivers them: wrapped at 119 to 124 columns (v4.7.609).
 --
--- Before v4.7.609, 24 of their patterns were the exact whole line (type 3) or a regex anchored at both ends
+-- Before v4.7.609, 23 of their patterns were the exact whole line (type 3) or a regex anchored at both ends
 -- (type 1, `^...$`) of a text longer than one row, so they never matched. 005 and 006 also count each
 -- match as a denizen hit (bashStats.mobhits), so these hits were not counted. Each pattern is now an early
 -- phrase of the first row. 010 had the same fault: test_denizen_cleanup2_wrap.lua (v4.7.608).
@@ -21,7 +21,6 @@ local CASES = {
     "The sadistic grin painted upon this jester's face droops slightly as he frowns and falls to his feet, quivering in pain.",
     "Raising a blow dart to his mouth, a Qurnok warrior exhales a blast of air which quickly sends two darts into your chest.",
     "Unable to maintain cohesion, a grotesquely mutated aberration's mutated and warped flesh sloughs off from its bones as it collapses to the ground in a twisted heap.",
-    "The lightning arcs about his body, bursting his heart and roasting his own organs inside his body as he quickly perishes.",
     "In an attempt to thwart its attackers, a subtle snatcher swims downward and kicks up a cloud of sand, making it impossible to see through the murky waters.",
     "The deadly arachnid releases an annoyed, unearthly screech as the ocelli mounted atop its head shiver bristly in agitation.",
     "Lifting its head and letting loose one final howl, a plated fernbeast's feet collapse beneath it as it falls to the ground in a motionless heap.",
@@ -64,3 +63,18 @@ for file, lines in pairs(CASES) do
     end
   end)
 end
+
+-- A player's death, not a denizen's: 002 had a dead pattern for it, removed in v4.7.609 so that the gag
+-- does not hide a groupmate's or an enemy's death while the basher runs.
+-- Real line: kb/raw/logs/ours/2026-11-06_120238_Aegoth.log:1521.
+describe("gag 002 does not hide a player's death", function()
+  it("the lightning death line does not fire 002 at 100, 119 and 124 columns", function()
+    local pats = TL.patterns(D .. "002_Denizen_Clean-up.lua")
+    local line = "The lightning arcs about his body, bursting his heart and roasting his own organs inside his body as he quickly perishes."
+    for _, w in ipairs({ 100, 119, 124 }) do
+      for _, row in ipairs(TL.wrap(line, w)) do
+        expect(TL.anyMatches(pats, row)).toBeFalse()
+      end
+    end
+  end)
+end)

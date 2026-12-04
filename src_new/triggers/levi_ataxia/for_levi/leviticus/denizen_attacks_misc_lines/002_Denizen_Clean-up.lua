@@ -85,8 +85,6 @@ patterns:
   type: 1
 - pattern: 'Sharp gusts of wind whip across '
   type: 2
-- pattern: ^The lightning arcs about \w+ body, bursting \w+ heart and roasting \w+ own organs
-  type: 1
 - pattern: The sharp winds tormenting
   type: 2
 - pattern: A striped regasco drops low in the water, seeking a safe haven amidst the rocks.

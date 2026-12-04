@@ -8,22 +8,27 @@
 `denizen_attacks_misc_lines` had the same fault: 24 patterns were the exact whole line (type 3) or a regex
 anchored at both ends (type 1, `^...$`) of a text longer than one row (the server wraps at 119 to 124
 columns), so they never matched.
-- `002_Denizen_Clean-up` (11 patterns) hides denizen lines while the basher runs: blind woman, atavian,
-  shady dealer, dwarven patient, jester, Qurnok warrior, the mutated denizen's death, the lightning death,
-  subtle snatcher, arachnid, plated fernbeast.
+- `002_Denizen_Clean-up` (11 patterns, 10 fixed) hides denizen lines while the basher runs: blind woman, atavian,
+  shady dealer, dwarven patient, jester, Qurnok warrior, the mutated denizen's death, subtle snatcher,
+  arachnid, plated fernbeast. The 11th, "The lightning arcs about ...", is a PLAYER's death (our log
+  `kb/raw/logs/ours/2026-11-06_120238_Aegoth.log:1521`), so it is removed, not fixed: the gag must not hide
+  a groupmate's or an enemy's death.
 - `005_Mobs_Misc_(wont_track)` (9) and `006_Mobs_Misc_(wont_track)_2` (5) also count each match as a
   denizen hit (`bashStats.mobhits`) and print "Denizen attacked us!" on the basher console: troll dweller,
   jester, dwarven patient, cyclops guard, the screams, flesh-eating slug, Commander Kalesh, the hooded eyes,
   Malvoc, shambling zombie, the Lady and the Knight of Sidhe, Gwyllion, the black wolf's spring. These hits
   were not counted before.
 
-**What changed.** Each of the 24 is now an early phrase of the first row: type 2 (a substring), or type 1
-without the `$` for the 3 regex lines. The 3 rows of `check_wrap.py`'s allowlist for these files are removed.
+**What changed.** Each of the other 23 is now an early phrase of the first row: type 2 (a substring), or type 1
+without the `$` for the 2 regex lines. The 3 rows of `check_wrap.py`'s allowlist for these files are removed.
 No other trigger in `src_new/triggers` or `src_new/scripts` has these phrases, so no hit is counted twice.
-As for every gag, the second row of a wrapped line stays on screen.
+As for every gag, the second row of a wrapped line stays on screen. Four phrases of 005 do not name "you"
+on row 1 (jester, cyclops guard, slug, Malvoc): if the game sends the same row 1 for a hit on a groupmate,
+it is hidden and counted as a hit on us (no such line is captured; the count steers nothing).
 
 **Test.** `test_denizen_gags_wrap.lua` runs the real patterns against each line wrapped at 100, 119 and 124
-columns. With the old patterns, all 25 line tests fail. The lines are modelled on the old patterns;
+columns. With the old patterns, all 24 line tests fail. A test with the real lightning line checks that
+002 does not hide it. The lines are modelled on the old patterns;
 `kb/raw/` has no capture of them.
 
 ---
