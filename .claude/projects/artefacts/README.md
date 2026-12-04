@@ -8,8 +8,9 @@ A player's report: our docs and logic did not count the artefacts we own (the Al
 equilibrium, worn at all times). `misc_scripts/033_Artefacts.lua` reads the PLAYER'S OWN list, so the
 package is right for anyone who installs it; never a fixed list.
 - **Source:** the game's `ARTEFACT POWER LIST OWNED` (`Item ID | Item Name | Power | Level`). Trigger 802
-  (the header) opens a 10 s window and trigger 803 reads each row; the list REPLACES the saved one in
-  `ataxia.settings.artefacts.powers` (saved with `ataxia`). Rows are parsed from their END: the name
+  (the header) opens a 10 s window and trigger 803 reads each row; the list REPLACES the old one in
+  `ataxia.settings.artefacts.powers` (in memory with each row, on disk ONCE, 1 s after the last row: one
+  save for each row froze Mudlet for minutes, v4.7.596). Rows are parsed from their END: the name
   column is cut at 35 characters and can run into the power with one space, the power column at 20
   (`class_switch_reducti`, matched by prefix against the known powers), level `-` = no levels. The first
   login with nothing saved asks once (`ataxia_artefactLogin`, 19 s after login). Never scanned, the item

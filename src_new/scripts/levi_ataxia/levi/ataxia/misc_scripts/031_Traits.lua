@@ -36,7 +36,8 @@ ataxia = ataxia or {}
 ataxia.settings = ataxia.settings or {}
 ataxiaTemp = ataxiaTemp or {}
 
-local WINDOW = 3 -- seconds after the Racial row in which Level rows are read
+local WINDOW = 3  -- seconds after the Racial row in which Level rows are read
+local QUIET = 0.5 -- seconds without a row: the list is complete
 
 local function norm(s)
   return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower())
@@ -61,10 +62,10 @@ function ataxia_contemplateFree() return ataxia_hasTrait("mind warden") end
 
 -- Trigger 792: "Racial:   Child of Ceylon".
 function ataxia_traitRacial(name)
+  local old = ataxiaTemp.traitRead
+  if type(old) == "table" and old.timer and killTimer then killTimer(old.timer) end
   ataxiaTemp.traitRead = { at = (getEpoch and getEpoch()) or 0, list = {} }
   ataxiaTemp.traitRead.list[norm(name)] = true
-  -- Saved now, and again with each Level row: the rows arrive in one burst with no end marker
-  -- we can rely on (the closing dashes are the same as the opening ones).
   ataxia_traitCommit()
 end
 
@@ -77,22 +78,27 @@ function ataxia_traitLevel(name)
   ataxia_traitCommit()
 end
 
+-- The rows read so far count at once. The disk gets the list ONCE, QUIET seconds after the last row,
+-- and one line then says what the offenses will do. The rows arrive in one burst with no end marker we
+-- can rely on (the closing dashes are the same as the opening ones), so each row moves the timer. Until
+-- v4.7.596 each row saved the whole profile (misc_scripts/033 has the incident).
+local function listDone()
+  if ataxia_saveSettings then ataxia_saveSettings(false) end
+  ataxia_traitReport()
+end
+
 function ataxia_traitCommit()
   local r = ataxiaTemp.traitRead
   if type(r) ~= "table" then return end
-  local had = ataxia_assessFree() and "y" or "n"
   local list = {}
   for k, v in pairs(r.list) do list[k] = v end
   ataxia.settings.traits = { list = list, at = r.at }
-  if ataxia_saveSettings then ataxia_saveSettings(false) end
-  -- One line when the answer for ASSESS changes, so the user sees what the offenses will do.
-  local now = ataxia_assessFree() and "y" or "n"
-  if now ~= had or not r.said then
-    r.said = true
-    if tempTimer then
-      tempTimer(0.5, function() ataxia_traitReport() end)
-    end
-  end
+  if not tempTimer then return listDone() end
+  if r.timer and killTimer then killTimer(r.timer) end
+  r.timer = tempTimer(QUIET, function()
+    r.timer = nil
+    listDone()
+  end)
 end
 
 -- What the offenses do with the traits we have.

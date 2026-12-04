@@ -119,9 +119,7 @@ function M._clearStaleRun()
   M.run.active = false
   M.run.boss = nil
   M._resetRun()
-  -- The pause itself is NOT lost with `M.run.paused`: `history.climb` (007) carries it over a
-  -- restart, and this puts back the copy that the settings merge may have overwritten.
-  if M._climbAfterMerge then M._climbAfterMerge() end
+  -- The pause itself is NOT lost with `M.run.paused`: `history.climb` (007) carries it over a restart.
   -- The capture slot's lock is the same shape as the HTTP client's `_busy` (v4.7.336): a boolean
   -- that is only true while something of THIS session holds it. Saved mid-capture it comes back
   -- true with no capture behind it, and `_boonFillTrickle` / the per-screen contemplate refuse

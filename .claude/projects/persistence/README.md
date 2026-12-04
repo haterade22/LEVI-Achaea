@@ -48,6 +48,14 @@ test pins that so a future tidy-up cannot merge them. **Before parking any trans
 `ataxia`, decide whether it should be on `ataxiaTemp` instead** -- that is the same v4.7.192-194
 rule, and this is the third system caught by it.
 
+**A BIG TABLE UNDER `ataxia` MAKES EVERY SAVE LONG (v4.7.596).** The same wholesale save took `ataxia.mnemosyne.history`,
+which has its own file: 6.5 of the 7.4 MB of `ataxia`. One `ataxia_saveSettings` took 1.04 s on the maintainer's data
+(outside the game, with Mudlet's own `table.save`), and 0.18 s without that copy. It blocks the client, and it runs with each
+settings command, each end of a hunt and each logout. `sanitizeForSave` now leaves the history out (`ownFile`), and
+`mergeLoad` drops the copy of an older file. **A store that grows gets its own file, its own `.bak`, and a line beside `ownFile`.**
+**And a list that the game prints is ONE save:** each row moves a timer, and the timer saves (`misc_scripts/033`, `031`;
+`_historySaveSoon` in mnemosyne/007). One save for each of 75 artefact rows froze Mudlet for minutes.
+
 **THE FOURTH: THE TRACKER'S OWN HTTP QUEUE (v4.7.336).** `ataxia.mnemosyne._busy` and `_queue` sat
 on the same saved namespace, beside the run state v4.7.299 fixed, and nobody looked. One save caught
 a POST in flight; the next start restored `_busy = true` with no request on the wire and no watchdog
@@ -90,7 +98,8 @@ falls back primary → `.bak` → `_ataxia_backup`.
 
 | File | Variable | Data | Save Source |
 |------|----------|------|-------------|
-| `ataxia` | `ataxia` | Main settings, vitals, curing priorities | `001_Save_Load_Settings.lua` |
+| `ataxia` | `ataxia` | Main settings, vitals, curing priorities (not the run history) | `001_Save_Load_Settings.lua` |
+| `mnemosyne_history.lua` + `.bak` | `ataxia.mnemosyne.history` | Tower runs: offers, claims, affixes (no profile backup) | `mnemosyne/007_History.lua` |
 | `basher` | `ataxiaBasher` | Basher state, targets, shield timers | `001_Save_Load_Settings.lua` |
 | `basherpaths` | `ataxiaBasherPaths` | Hunting route paths | `001_Save_Load_Settings.lua` |
 | `andb` | `ataxiaNDB` | Player database | `001_Save_Load_Settings.lua` |

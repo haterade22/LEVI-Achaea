@@ -58,10 +58,54 @@ local function histFile()
   return getMudletHomeDir() .. "/mnemosyne_history.lua"
 end
 
+-- No run is recorded: a new install, or a file that could not be read. (The catalogue does not count:
+-- the seed fills it on a new install.)
+function M._historyEmpty()
+  local h = M.history or {}
+  return (tonumber(h.run) or 0) == 0 and #(h.offers or {}) == 0 and #(h.claims or {}) == 0
+end
+
+-- THE HISTORY HAS ONE COPY IN THE PROFILE, AND ONE BACKUP (v4.7.596). Until then `ataxia_saveSettings`
+-- wrote the whole history into the `ataxia` file too: 6.5 of its 7.4 MB, with every settings change.
+-- That copy was also the only backup this file had, so the file has its own now.
+--
+-- The backup is written AFTER a save that went through, never before it: a client that dies while it
+-- writes the first file leaves the second one whole. At most one copy in five minutes. A file of less
+-- than half the size does not replace it: this history only grows, so that file lost something.
+local BAK_EVERY = 300
+local bakAt -- a local on purpose: everything on M is saved to disk
+
+local function fileText(path)
+  local f = io.open(path, "rb")
+  if not f then return nil end
+  local s = f:read("*a")
+  f:close()
+  return s
+end
+
+local function backupHistory(fn)
+  local now = (getEpoch and getEpoch()) or os.time()
+  if bakAt and now - bakAt < BAK_EVERY then return end
+  bakAt = now
+  local new, old = fileText(fn), fileText(fn .. ".bak")
+  if type(new) ~= "string" or #new == 0 then return end
+  if type(old) == "string" and #new < #old / 2 then
+    M.echo("<red>The run history file is much smaller than its backup. The backup stays: <white>" .. fn .. ".bak")
+    return
+  end
+  local f = io.open(fn .. ".bak", "wb")
+  if not f then return end
+  f:write(new)
+  f:close()
+end
+
 function M._historyLoad()
   local fn = histFile()
   if not fn or type(table.load) ~= "function" then return end
   pcall(table.load, fn, M.history)
+  if M._historyEmpty() and pcall(table.load, fn .. ".bak", M.history) and not M._historyEmpty() then
+    M.echo("<yellow>The run history file could not be read. Its backup is in use.")
+  end
   M.history.run = tonumber(M.history.run) or 0
   M.history.claims = M.history.claims or {}
   M.history.offers = M.history.offers or {}
@@ -85,7 +129,13 @@ end
 function M._historySave()
   local fn = histFile()
   if not fn or type(table.save) ~= "function" then return end
-  pcall(table.save, fn, M.history)
+  -- Mudlet's table.save answers nil and a reason when the write failed (older ones answer nothing).
+  local ok, saved, why = pcall(table.save, fn, M.history)
+  if ok and (saved or why == nil) then
+    pcall(backupHistory, fn)
+  else
+    M.echo("<red>The run history was not saved: <white>" .. tostring(ok and why or saved))
+  end
   -- ...and the catalogue to its own file, so a bad history write cannot take the one part
   -- that cannot be rebuilt. Both writes are already debounced by the caller.
   if M._boonDbSave then M._boonDbSave() end
@@ -157,25 +207,6 @@ function M._climbEnd()
   if not (M.history and M.history.climb) then return end
   M.history.climb = nil
   M._historySave()
-end
-
--- The `ataxia` save holds a copy of this history too, and the settings loader merges it OVER what
--- `_historyLoad` read. After a crash that copy is the older one. So the two values that decide
--- which run a claim belongs to are kept aside at load and put back after the merge
--- (`_clearStaleRun`, 002).
-function M._climbKeepAside()
-  ataxiaTemp = ataxiaTemp or {}
-  local c = M._climbOpen()
-  ataxiaTemp.mnemClimbDisk = { run = tonumber(M.history.run) or 0,
-    climb = c and { run = c.run, ripple = c.ripple, paused = c.paused } or nil }
-end
-
-function M._climbAfterMerge()
-  local d = ataxiaTemp and ataxiaTemp.mnemClimbDisk
-  if not d then return end
-  ataxiaTemp.mnemClimbDisk = nil
-  M.history.run = d.run
-  M.history.climb = d.climb
 end
 
 -- Latest non-empty rarity/description we recorded for a boon name (offers carry
@@ -734,6 +765,5 @@ end
 -- Load persisted history at startup, then merge the standalone catalogue over it.
 M._historyLoad()
 M._ownedAdded = nil -- a reload must not inherit a count whose timer is gone
-M._climbKeepAside()
 if M._boonDbLoad then pcall(M._boonDbLoad) end
 pcall(M._boonDbRepair)

@@ -47,6 +47,7 @@ ataxiaArtefacts = ataxiaArtefacts or {}
 local A = ataxiaArtefacts
 
 local WINDOW = 10 -- seconds after the header, or the last row, in which rows are read
+local QUIET = 1   -- seconds without a row: the list is complete
 
 -- What each power changes, per level, and who reads it. Sizes are from docs/artefacts-reference.md
 -- (the game's ARTEFACT POWER SHOW text replaces them once `kbcapture artefacts` has run). `ours`
@@ -131,30 +132,39 @@ function ataxia_parseArtefactPowerRow(line)
   return tonumber(id), name, ataxia_artefactPowerKey(power), tonumber(level)
 end
 
--- Every row in a block of lines -> { [power] = { id, name, level } }, and how many rows. A power on
--- two items (Suremekh'neina has health_regen and mana_regen; one power can sit on two items) keeps
--- the highest level.
+-- One row into `out` ({ [power] = { id, name, level } }); true when the line is a row. A power on two
+-- items (Suremekh'neina has health_regen and mana_regen; one power can sit on two items) keeps the
+-- highest level.
+local function addRow(out, line)
+  local id, name, power, level = ataxia_parseArtefactPowerRow(line)
+  if not id then return false end
+  local had = out[power]
+  if not had or (level or 0) > (had.level or 0) then
+    out[power] = { id = id, name = name, level = level }
+  end
+  return true
+end
+
+-- Every row in a block of lines -> { [power] = { id, name, level } }, and how many rows.
 function ataxia_artefactsFromLines(lines)
   local out, n = {}, 0
   for _, l in ipairs(lines or {}) do
-    local id, name, power, level = ataxia_parseArtefactPowerRow(l)
-    if id then
-      n = n + 1
-      local had = out[power]
-      if not had or (level or 0) > (had.level or 0) then
-        out[power] = { id = id, name = name, level = level }
-      end
-    end
+    if addRow(out, l) then n = n + 1 end
   end
   return out, n
 end
 
--- Save a full list (it REPLACES the old one: an artefact sold or moved is gone).
-function ataxia_artefactsStore(powers, n)
+-- Take a full list (it REPLACES the old one: an artefact sold or moved is gone). Nothing is written to
+-- disk here: ataxia_artefactsStore does that.
+local function take(powers, n)
   local s = store()
   s.powers = powers or {}
   s.at = os.time()
   s.count = n
+end
+
+function ataxia_artefactsStore(powers, n)
+  take(powers, n)
   if ataxia_saveSettings then ataxia_saveSettings(false) end
 end
 
@@ -255,24 +265,37 @@ end
 
 -- Trigger 802: the header row "Item ID   Item Name   Power   Level".
 function ataxia_artefactHeader()
-  ataxiaTemp.artefactRead = { at = (getEpoch and getEpoch()) or 0, lines = {} }
+  local old = ataxiaTemp.artefactRead
+  if type(old) == "table" and old.timer and killTimer then killTimer(old.timer) end
+  ataxiaTemp.artefactRead = { at = (getEpoch and getEpoch()) or 0, powers = {}, n = 0 }
 end
 
--- Trigger 803: a row, read only inside the window. Saved with every row: the list has no end
--- marker we can rely on (the closing dashes are the same as the opening ones).
+-- The rows stopped: write the list to disk ONCE, and say what it changed.
+local function listDone()
+  if ataxia_saveSettings then ataxia_saveSettings(false) end
+  ataxia_artefactReport(true)
+end
+
+-- Trigger 803: a row, read only inside the window. Every reader has the row at once; the disk gets the
+-- whole list, QUIET seconds after the last row. The list has no end marker we can rely on (the closing
+-- dashes are the same as the opening ones), so each row moves the timer.
+--
+-- Until v4.7.596 each ROW saved the whole profile: 75 rows, 75 saves of about 8 MB, and Mudlet did not
+-- answer for minutes (the user, 2026-12-03: "aconfig artefact scan froze mudlet").
 function ataxia_artefactRow(line)
   local r = ataxiaTemp.artefactRead
   local nowT = (getEpoch and getEpoch()) or 0
-  if type(r) ~= "table" or nowT - (r.at or 0) > WINDOW then return end
-  if not ataxia_parseArtefactPowerRow(line) then return end
+  if type(r) ~= "table" or type(r.powers) ~= "table" or nowT - (r.at or 0) > WINDOW then return end
+  if not addRow(r.powers, line) then return end
   r.at = nowT
-  r.lines[#r.lines + 1] = line
-  local powers, n = ataxia_artefactsFromLines(r.lines)
-  ataxia_artefactsStore(powers, n)
-  if not r.said and tempTimer then
-    r.said = true
-    tempTimer(1, function() ataxia_artefactReport(true) end)
-  end
+  r.n = r.n + 1
+  take(r.powers, r.n)
+  if not tempTimer then return listDone() end
+  if r.timer and killTimer then killTimer(r.timer) end
+  r.timer = tempTimer(QUIET, function()
+    r.timer = nil
+    listDone()
+  end)
 end
 
 function ataxia_artefactScan()

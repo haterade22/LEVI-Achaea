@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-03 - v4.7.596: `aconfig artefact scan` does not freeze Mudlet, and each save is much shorter
+
+**Why.** The maintainer: "aconfig artefact scan froze mudlet...". Mudlet did not answer for minutes and then went on. Two faults multiplied:
+
+- **The reader of the list saved the whole profile once for each row.** The maintainer's list has 75 rows.
+- **Each save was long, and it grew with every climb.** The run history of the tower has its own file, and `ataxia_saveSettings` wrote it a second time,
+  into the `ataxia` file: 6.5 of 7.4 MB after 266 climbs.
+
+**What changes:**
+
+- **The artefact list is one save,** 1 second after its last row. The trait list (`traits`) had the same fault and is one save too.
+- **The settings file has no copy of the run history.** One save on the maintainer's data: 1.04 s before, 0.18 s now (measured outside the game, with
+  Mudlet's own `table.save`). Each settings command, each end of a hunt and each logout makes a save.
+- **The history file has a backup,** `mnemosyne_history.lua.bak`, because that second copy was its only one. It is at most 5 minutes old while you play, it is
+  read when the file is damaged (a power failure), and a file that lost half of its size does not replace it. A save that fails is said.
+- **An old copy cannot take the run number back.** At each start the copy in the settings file was merged over the history file.
+
+**How.** `misc_scripts/033_Artefacts.lua` and `031_Traits.lua` (a timer that each row moves), `sanitizeForSave` and `mergeLoad` in
+`001_Save_Load_Settings.lua`, `_historyLoad`, `_historySave` and `_historyEmpty` in `mnemosyne/007_History.lua`. `_climbKeepAside` and `_climbAfterMerge`
+(v4.7.564) worked around the second copy and are deleted. A settings file from an older version is read as before; its copy counts only when the history file
+gives nothing. Tests: `test_history_file.lua` (real files), `test_artefacts.lua`, `test_shikudo_group_damage.lua`.
+
 ## 2026-12-03 - v4.7.595: A boon claim counts when the game says so, and an echo counts too
 
 **Why.** A live look at a climb. The maintainer claimed Physical Mastery, the game answered `No such echo of power lingers for you to claim.`, and the package

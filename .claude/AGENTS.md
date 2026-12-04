@@ -894,6 +894,21 @@ Make what you read first (`X = X or {}`), or put the code into a function that r
 **A handler id in a saved table is a number of another handler after a restart.** For a function NAME as a string,
 `registerAnonymousEventHandler` returns the handler that it has, so nothing needs the id or the kill.
 
+## A save in a row trigger freezes the client (v4.7.596)
+
+`ataxia_saveSettings` writes every file of the profile, and Mudlet does nothing else until it returns. The maintainer, 2026-12-03:
+"aconfig artefact scan froze mudlet". The row trigger of that list called it 75 times. The comment beside the call said why: the list has no
+end marker, so "saved with every row". In November, when it was written, a save was short. The run history grew, and nobody measured it again.
+
+**No end marker does not mean a save for each row.** Each row kills the timer and starts it again, and the timer saves (`misc_scripts/033`).
+Memory gets the row at once, so a reader waits for nothing. The sister was found by its comment: `misc_scripts/031` (traits) had the same words.
+
+**A freeze with a busy processor is not always an endless loop.** Look at the write times of the profile files before you stop Mudlet: they moved during
+the freeze, so it was work that ends. A client that is stopped in the middle of a save leaves a cut file.
+
+**Size the store, not only the call.** The save was long because a table that has its own file also sits under `ataxia`
+(`.claude/projects/persistence/README.md`, "A BIG TABLE UNDER").
+
 ## A prefix event is not the event you registered for (v4.7.263)
 
 `gmcp.Room` fires for `Room.Players`, `Room.AddPlayer`, `Room.RemovePlayer` and `Room.WrongDir` too.

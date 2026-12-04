@@ -40,15 +40,21 @@ histFile():
   if getMudletHomeDir is not a function: return nil     -- bare/test env
   return getMudletHomeDir() .. "/mnemosyne_history.lua"
 
-_historyLoad():                                          -- runs once at module load (last line of the file)
+_historyLoad():                                          -- runs once at module load (end of the file)
   fn = histFile(); if not fn or table.load absent: return
   pcall(table.load, fn, M.history)
+  if _historyEmpty(): read fn .. ".bak" and say so       -- v4.7.596
   coerce M.history.run -> number; default claims/offers/affixes/library to {}
 
 _historySave():                                          -- called after every mutation
   fn = histFile(); if not fn or table.save absent: return
-  pcall(table.save, fn, M.history)
+  pcall(table.save, fn, M.history)                       -- a failure is said (v4.7.596)
+  copy the file to fn .. ".bak"                          -- after a good save, at most once in 5 minutes
 ```
+
+**This file is the only copy (v4.7.596).** Until then `ataxia_saveSettings` wrote the whole history into the `ataxia` file too, because everything under `ataxia` is saved: 6.5 of its 7.4 MB after 266 climbs, with each settings change, and merged over this file at each start. `sanitizeForSave` (001) now leaves `M.history` out. `mergeLoad` drops the copy of an older settings file, unless this file and its backup gave nothing; then the copy is taken and written here at once. The `.bak` replaces what that copy did by accident. It is written after the good save, so a client that dies in the middle leaves one of the two whole, and a file of less than half its size does not replace it.
+
+**One history save is still the whole file:** 0.42 s for 7.1 MB (outside the game, 2026-12-03), with each offer screen, claim and affix block. It grows with every climb.
 
 Every recording function calls `M._historySave()` on its way out, so the on-disk file always reflects the latest parse. Both I/O calls are wrapped in `pcall`, so a save failure never bubbles up into the parser that triggered it. Unlike the remote run state (in-memory only, re-synced from the server), the history file is the source of truth for local review and survives reloads.
 
@@ -174,7 +180,7 @@ Offers, claims and affixes are written while `M.run.active` is set, and that is 
 - **Resume** (`onRunStart`): `climb.paused` counts like `M.run.paused`. The flag stays until the next ripple line, because a wade can break off (trigger 118) and the second attempt is the same resume. A ripple line with no wade before it (WADE STATUS typed outside) does not use it up.
 - **A shallower ripple after the resume** is a new climb: the old one ended where we did not see it. `onRipple` then takes a new number.
 - **A reload in the middle of a climb:** `onRipple` goes on under the same number while the ripple is not shallower than `climb.ripple`.
-- **The second copy.** The `ataxia` settings file holds this history too, and the loader merges it over ours. `_climbKeepAside` / `_climbAfterMerge` put `run` and `climb` back after that merge.
+- **No second copy (v4.7.596).** The `ataxia` settings file held this history too, and the loader merged it over ours, so an older copy could take `run` and `climb` back. See "Persistence" above.
 - **The game's list is the authority (`onOwnedRow`, trigger 013).** `boon claimed` goes out once for each wade. A boon on the list that the claims do not have is added: `fromList = true`, the game's echo count, and no `ripple`, because the list does not say when we took it. The echo count of a boon on the list is the game's, up and down; down since v4.7.595, because a refused claim had been counted. A boon that is not on the list stays. This also repairs a climb that was split before v4.7.564.
 - **Old data is still split.** To join it: the next run goes on with the last one when its first ripple is not lower than the last ripple of the one before.
 

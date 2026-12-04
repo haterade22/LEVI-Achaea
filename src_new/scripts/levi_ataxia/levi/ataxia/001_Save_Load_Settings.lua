@@ -49,10 +49,17 @@ function ataxia_saveSettings(disp)
 	-- carry circular refs and, if reloaded, deserialize into methodless tables that
 	-- crash Geyser (container:hide/show, label:hide). Detected reliably here because
 	-- these are LIVE objects whose hide/show are functions.
+	--
+	-- THE RUN HISTORY IS LEFT OUT (v4.7.596). mnemosyne/007 writes it to its own file at each change.
+	-- Here it was a second copy: 6.5 of the 7.4 MB of this file after 266 climbs, so each save took a
+	-- second and more, and it grew with every climb. Measured on that profile with Mudlet's own
+	-- table.save: 0.44 s with it, 0.01 s without it, and the same again for the read-back below.
+	local ownFile = type(ataxia.mnemosyne) == "table" and ataxia.mnemosyne.history or nil
 	local function sanitizeForSave(v, seen)
 		if type(v) ~= "table" then
 			return (type(v) == "function") and nil or v
 		end
+		if rawequal(v, ownFile) then return nil end
 		-- getmetatable/rawget ONLY -- never index v.hide/v.show: for a Mudlet `db`
 		-- proxy stored under ataxia that fires __index -> "access sheet 'hide'".
 		-- Live GUI/db/runtime objects carry metatables; methodless GUI snapshots are
@@ -169,9 +176,18 @@ function ataxia_loadSettings()
 	-- recurse into sub-tables that ALREADY exist in the destination.
 	-- Saved table values with no dst counterpart are skipped (stale
 	-- serialized GUI objects like ataxia.data.hunter.window).
+	local historyAdopted = false
 	local function mergeLoad(path, target)
 		local loaded = {}
 		table.load(path, loaded)
+		-- A save from before v4.7.596 holds a copy of the run history. Its own file is as new or newer
+		-- (mnemosyne/007 has read it by now), and merged over it the copy put back an older run number.
+		-- It counts only when that file gave nothing.
+		local M = target == ataxia and type(ataxia.mnemosyne) == "table" and ataxia.mnemosyne
+		local old = M and type(loaded.mnemosyne) == "table" and loaded.mnemosyne
+		if old and old.history and M._historyEmpty then
+			if M._historyEmpty() then historyAdopted = true else old.history = nil end
+		end
 		-- A live Geyser/Adjustable GUI object (window, container, label, etc.) carries
 		-- methods and a metatable; a serialized snapshot from table.save never does.
 		-- GUI objects get serialized because some live in the saved `ataxia` namespace
@@ -289,6 +305,8 @@ function ataxia_loadSettings()
 			end
 		else
 			mergeLoad(ataxia_file, ataxia)
+			-- The next save of this file drops that copy, so the history file gets it now.
+			if historyAdopted then ataxia.mnemosyne._historySave() end
 		end
 	end)
 	if not ok_main then

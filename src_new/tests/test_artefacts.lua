@@ -8,7 +8,7 @@
 require("mock_mudlet")
 
 local saved = {}
-local NAMES = { "ataxia_saveSettings", "ataxiaEcho", "tempTimer", "getEpoch", "send", "itemCatalog",
+local NAMES = { "ataxia_saveSettings", "ataxiaEcho", "tempTimer", "killTimer", "getEpoch", "send", "itemCatalog",
   "ataxia_hasTrait", "ataxiaBasher", "curseCharge", "swiftcursing" }
 for _, k in ipairs(NAMES) do
   saved[k] = _G[k]
@@ -20,7 +20,22 @@ local clock, saves, sent, echoes = 1000, 0, {}, {}
 getEpoch = function() return clock end
 ataxia_saveSettings = function() saves = saves + 1 end
 ataxiaEcho = function(m) echoes[#echoes + 1] = m end
-tempTimer = function() return 1 end
+-- Timers fire in the order of their time, when the test moves the clock (`wait`).
+local timers, timerId = {}, 0
+tempTimer = function(s, f) timerId = timerId + 1; timers[timerId] = { at = clock + s, f = f }; return timerId end
+killTimer = function(id) timers[id] = nil end
+local function wait(s)
+  local stop = clock + s
+  while true do
+    local id
+    for k, t in pairs(timers) do if t.at <= stop and (not id or t.at < timers[id].at) then id = k end end
+    if not id then break end
+    local t = timers[id]
+    timers[id], clock = nil, t.at
+    t.f()
+  end
+  clock = stop
+end
 send = function(c) sent[#sent + 1] = c end
 itemCatalog = nil
 ataxia_hasTrait = nil
@@ -44,7 +59,7 @@ local function reset()
   itemCatalog = nil
   ataxia_hasTrait = nil
   ataxiaTemp.artefactRead = nil
-  saves, sent, echoes = 0, {}, {}
+  saves, sent, echoes, timers = 0, {}, {}, {}
 end
 
 local ok, err = pcall(function()
@@ -88,6 +103,41 @@ describe("artefacts: reading ARTEFACT POWER LIST OWNED", function()
 end)
 
 describe("artefacts: the header opens a window, rows inside it are saved", function()
+  -- The user, 2026-12-03: "aconfig artefact scan froze mudlet". Each row saved the whole profile.
+  it("the whole list is ONE save and one report, after its last row", function()
+    reset()
+    ataxia_artefactHeader()
+    for _, row in ipairs(rawRows()) do
+      ataxia_artefactRow(row)
+      wait(0.05)                                -- the list arrives over 3.7 s: longer than the quiet time
+    end
+    expect(saves).toBe(0)
+    expect(#echoes).toBe(0)
+    expect(ataxia.settings.artefacts.count).toBe(74)
+    expect(ataxia_artefact("faster_eq").level).toBe(2) -- every reader has it before the save
+    local atSave
+    ataxia_saveSettings = function() saves = saves + 1; atSave = ataxia.settings.artefacts.count end
+    wait(5)
+    expect(saves).toBe(1)
+    expect(atSave).toBe(74)
+    local n = 0
+    for _, e in ipairs(echoes) do if e:find("Artefact powers saved: <white>74", 1, true) then n = n + 1 end end
+    expect(n).toBe(1)
+  end)
+
+  it("a second list before the first was saved is still one save", function()
+    reset()
+    ataxia_artefactHeader()
+    ataxia_artefactRow("385702        an Aldar Diadem                     faster_eq              2")
+    wait(0.5)
+    ataxia_artefactHeader()
+    ataxia_artefactRow("630835        a sapphire skull pendant            swiftcurse             3")
+    wait(5)
+    expect(saves).toBe(1)
+    expect(ataxia_artefact("faster_eq")).toBeNil()
+    expect(ataxia_artefactLevel("swiftcurse")).toBe(3)
+  end)
+
   it("saves the rows that follow the header", function()
     reset()
     ataxia_artefactHeader()
@@ -97,7 +147,8 @@ describe("artefacts: the header opens a window, rows inside it are saved", funct
     expect(ataxia_artefactsKnown()).toBeTrue()
     expect(ataxia.settings.artefacts.powers.faster_eq.level).toBe(2)
     expect(ataxia.settings.artefacts.count).toBe(2)
-    expect(saves > 0).toBeTrue()
+    wait(1)
+    expect(saves).toBe(1)
   end)
 
   it("ignores a row with no header before it, or after the window", function()

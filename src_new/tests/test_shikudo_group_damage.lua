@@ -136,6 +136,28 @@ describe("ASSESS only with Health Inspector (the user, 2026-10-27)", function()
     expect(sent[#sent]:find("assess", 1, true)).toBeNil()
   end)
 
+  -- v4.7.596: each row saved the whole profile, as in the artefact list (test_artefacts.lua).
+  it("the whole trait list is ONE save and one report, after its last row", function()
+    setup("Oak")
+    local realTimer, realKill, realSave, realEcho = tempTimer, killTimer, ataxia_saveSettings, ataxiaEcho
+    local due, id, saves, said = {}, 0, 0, {}
+    tempTimer = function(_, fn) id = id + 1; due[id] = fn; return id end
+    killTimer = function(i) due[i] = nil end
+    ataxia_saveSettings = function() saves = saves + 1 end
+    ataxiaEcho = function(m) said[#said + 1] = m end
+    local ok, err = pcall(function()
+      ataxia_traitRacial("Child of Ceylon")
+      for _, t in ipairs({ "Nimble", "Health inspector", "Mind warden", "Clean freak" }) do ataxia_traitLevel(t) end
+      expect(saves).toBe(0)
+      expect(ataxia_assessFree()).toBeTrue()
+      for _, fn in pairs(due) do fn() end
+      expect(saves).toBe(1)
+      expect(#said).toBe(1)
+    end)
+    tempTimer, killTimer, ataxia_saveSettings, ataxiaEcho = realTimer, realKill, realSave, realEcho
+    if not ok then error(err, 0) end
+  end)
+
   it("Health inspector in the list turns ASSESS on", function()
     setup("Oak")
     ataxia_traitRacial("Child of Ceylon")

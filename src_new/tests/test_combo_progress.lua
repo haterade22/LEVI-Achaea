@@ -100,14 +100,12 @@ local function fireTimers()
 end
 
 -- Mudlet closes and starts again: only what was saved is left, and the settings loader runs the real
--- `_clearStaleRun`. `merged` is an older copy of the history that the settings merge puts on top.
-local function restart(merged)
+-- `_clearStaleRun`. (An old copy of the history in the settings save: test_history_file.lua.)
+local function restart()
   local saved = copy(disk)
   ataxiaTemp = {}
   M._queue, M._busy = {}, false
   M.history = saved
-  M._climbKeepAside()                       -- 007, at load
-  for k, v in pairs(merged or {}) do M.history[k] = v end
   M.run = { active = true, ripple = 36, paused = true, pendingMonsters = {}, lastOffered = {} }
   M._clearStaleRun()                        -- 002, from ataxia_loadSettings
 end
@@ -571,12 +569,12 @@ end)
 
 describe("a paused climb keeps its run number over a restart", function()
   -- Ripple 36, WADE STILL, Mudlet closed and started.
-  local function pausedAndRestarted(merged)
+  local function pausedAndRestarted()
     reset({ "Ogre's Speed" })
     M.onRipple("36")
     M.onRunPause()
     fireTimers()
-    restart(merged)
+    restart()
     posts = {}
   end
 
@@ -624,14 +622,6 @@ describe("a paused climb keeps its run number over a restart", function()
     expect(heldNames()).toBe(0)
     answerAll()
     expect(posted("/run_start")).toBe(1)
-  end)
-
-  it("an older copy of the history in the settings save does not take the number back", function()
-    pausedAndRestarted({ run = 259, climb = { run = 259, ripple = 3 } })
-    expect(M.history.run).toBe(260)
-    M.onRunStart()
-    expect(M.history.run).toBe(260)
-    expect(heldNames()).toBe(1)
   end)
 
   it("after the confirmed end the next wade is a new climb", function()
