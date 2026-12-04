@@ -901,6 +901,12 @@ helper, or is inside a helper.
 - **The Hot Springs heal.** While hidden, the heal is due whenever we dealt damage or an inferno tick
   hit us in the last 30 s. Its 30 s clock and cooldown still apply. Before, it waited for "health
   100% is above 75%".
+- **The heal bars.** With no heal line the estimate rests at the sip floor (80%), so a return bar of 85%
+  (`S._mayReturn`) or a recovery bar of 95% (`S._recoverHealed`) could never be met, and the recovery
+  landed at its 60 s cap (`RECOVER_MAX`) with no proof at all. While the floor holds now
+  (`ataxia_hiddenHpProvenPct()`), `healBar` (`mnemosyne/009`) lowers a bar above the floor's line to
+  that line. A line under 80 (45 while retarded) is too low to go back in on: the bar stays, and the
+  old wait and cap apply. ESCAPE's way back in reads the same two checks.
 - **One more retreat.** `S._spentExemption` returns `hidden` once per episode when the estimate is
   critical (`ataxiaBasher_lastStandCritical`). This has the shape of the reckless reveal (v4.7.506).
 - **Shields and barriers under Bravado** were already refused before this change

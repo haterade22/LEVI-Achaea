@@ -217,16 +217,21 @@ end
 -- that line (INFERRED from how SSC works, not a measured heal). The line is what this system sends:
 -- 80, or 45 while retarded (misc_scripts/004_Retardation_Management.lua, setNormalSip /
 -- setRetardationSip). Anorexia stops every sip, so it proves nothing then.
-local function sipFloor(st, t)
+local function floorLine(t)
   local v = ataxia and ataxia.vitals
-  if not (v and v.sipbal == true) then return end
+  if not (v and v.sipbal == true) then return nil end
   local at = tonumber(temp().sipBalAt)
-  if not at or (t - at) < SIP_IDLE then return end
+  if not at or (t - at) < SIP_IDLE then return nil end
   local a = ataxia.afflictions
-  if a and a.anorexia then return end
+  if a and a.anorexia then return nil end
   -- Curing off ("Curing disabled.", trigger 317): the server sips nothing, so an idle balance proves nothing.
-  if ataxia.settings and ataxia.settings.paused then return end
-  local line = (ataxia.retardation and 45) or 80
+  if ataxia.settings and ataxia.settings.paused then return nil end
+  return (ataxia.retardation and 45) or 80
+end
+
+local function sipFloor(st, t)
+  local line = floorLine(t)
+  if not line then return end
   local p = pctOf(st)
   if p and p < line then
     st.hp = st.max * line / 100
@@ -277,6 +282,14 @@ function ataxia_hiddenHpTick()
   step(st, t)
   sipFloor(st, t)
   return st
+end
+
+-- The share of our health that the sip floor proves NOW (80, or 45 while retarded), or nil when our
+-- health is not hidden or the floor does not hold. The tower's heal bars read it (mnemosyne/009,
+-- healBar): no wait can prove more than this while no heal line comes.
+function ataxia_hiddenHpProvenPct()
+  if not ataxia_healthHidden() then return nil end
+  return floorLine(now())
 end
 
 -- The estimate (health, percent), or nil when our health is not hidden.

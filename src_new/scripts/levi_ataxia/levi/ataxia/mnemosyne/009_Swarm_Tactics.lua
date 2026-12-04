@@ -1752,9 +1752,30 @@ end
 -- retreat landed, went straight back through the door we had come in by -- the swarm followed
 -- both ways and two groups became one. The user's rule for going back: "if we are cured and
 -- roughly 85 percent health we should return" -- and not otherwise.
+-- A HEAL BAR THAT HIDDEN HEALTH CANNOT PROVE (2026-12-04). While recklessness hides our health
+-- (basher/018), the estimate rests at the sip floor (80%) when no heal line comes: the server is not
+-- sipping, so real health is at least its sip line, and no wait can prove more. A bar of 85% or 95%
+-- then waited out RECOVER_MAX (60 s) and landed anyway, with no proof at all. While the floor holds,
+-- a bar above its line is that line. A line under 80 (45 while retarded) is too low to go back in on,
+-- so the bar stays and the old wait and cap apply.
+local HEAL_BAR_PROOF_MIN = 80
+local function healBar(bar)
+  local line = ataxia_hiddenHpProvenPct and ataxia_hiddenHpProvenPct()
+  if line and line >= HEAL_BAR_PROOF_MIN and line < bar then return line end
+  return bar
+end
+S._healBar = healBar -- for the tests
+
 function S._mayReturn()
   local s = S._cfg()
-  return hpp() >= (tonumber(s.returnAt) or 85) and not S._afflicted()
+  return hpp() >= healBar(tonumber(s.returnAt) or 85) and not S._afflicted()
+end
+
+-- Healed enough to end a recovery: its target (the return bar for a lock retreat or an ESCAPE, else
+-- recoverAt), through healBar, and cured by our own tracking.
+function S._recoverHealed()
+  local s = S._cfg()
+  return hpp() >= healBar(tonumber(S.recoverTarget) or tonumber(s.recoverAt) or 95) and not S._afflicted()
 end
 
 function S._isUTurn(dirShort)
@@ -4415,7 +4436,7 @@ function S.onTick()
     -- are clean, send one DIAGNOSE and require the NEXT tick to still agree; the existing
     -- affliction triggers fold its output back into ataxia.afflictions. One extra tick, once
     -- per recovery, and it is the difference between "we think we are clean" and "we are".
-    local healed = hpp() >= (tonumber(S.recoverTarget) or s.recoverAt) and not S._afflicted()
+    local healed = S._recoverHealed()
     if healed and not S.recoverDiagnosed then
       -- The confirming DIAGNOSE spends equilibrium too (2026-11-30): it waits while an escape does.
       local owns, ownWhy = ataxia_escapeOwnsEq()

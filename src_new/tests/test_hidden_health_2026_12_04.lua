@@ -288,6 +288,34 @@ describe("hidden health: the safeties read the estimate", function()
     expect(ataxiaBasher_lastStandCritical(ataxiaBasher_safeHpp())).toBeTrue()
   end)
 
+  -- A heal bar that hidden health cannot prove (mnemosyne/009 healBar): with no heal line the estimate
+  -- rests at the sip floor, so a bar of 85 or 95 waited out the 60 s cap and landed without proof.
+  it("while the sip floor holds, a heal bar above 80 is 80; at the retarded line (45) the bar stands", function()
+    fresh()
+    expect(S._healBar(85)).toBe(85)                -- health visible: the bar stands
+    reading(4000)
+    ataxia_hiddenHpTick()
+    bravado()
+    ataxia.afflictions.recklessness = nil          -- Bravado alone hides it; nothing left to cure
+    expect(S._healBar(85)).toBe(85)                -- hidden, but no idle sip balance yet
+    expect(S._mayReturn()).toBeFalse()
+    fire("src_new/triggers/levi_ataxia/for_levi/leviticus/balances/003_Sip_Gained.lua",
+      "You may drink another health or mana elixir.")
+    clock = clock + 3.5
+    expect(ataxia_hiddenHpp()).toBe(80)            -- the floor
+    expect(S._healBar(85)).toBe(80)
+    expect(S._healBar(95)).toBe(80)
+    expect(S._healBar(70)).toBe(70)                -- a bar under the line stands
+    S.recoverTarget = nil
+    expect(S._mayReturn()).toBeTrue()              -- returnAt 85, proven 80
+    expect(S._recoverHealed()).toBeTrue()          -- recoverAt 95, proven 80
+    ataxia.retardation = true
+    local back, healed = S._mayReturn(), S._recoverHealed()
+    ataxia.retardation = nil
+    expect(back).toBeFalse()                       -- 45 is too low to go back in on
+    expect(healed).toBeFalse()
+  end)
+
   it("the Hot Springs heal: due under hidden health after a hit of ours, not at a visible 100%", function()
     fresh()
     magiHotSprings = true
