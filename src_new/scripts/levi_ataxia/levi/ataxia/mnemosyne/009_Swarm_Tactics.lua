@@ -2566,8 +2566,9 @@ function S._panicDir()
   -- FWDSHORT IS A DOOR OF THE FUNNEL ROOM (2026-12-03, from a death). A re-entry that lands goes idle
   -- without S.reset, so a hit and run's "se" outlived it; three rooms later the panic shut out "se",
   -- the cleared room behind us, and tumbled w into two more horrors. Honour it only in that room.
-  local fwdShort = (S.state ~= "idle" and MAP and MAP.current ~= nil and MAP.current == S.funnelRoom)
-    and S.fwdShort or nil
+  -- In that room it holds in EVERY state (review, v4.7.598): a lost re-entry goes idle there with
+  -- the swarm next door, and without the exclusion the swarm door (rank 2) beat an unseen one.
+  local fwdShort = (MAP and MAP.current ~= nil and MAP.current == S.funnelRoom) and S.fwdShort or nil
   -- "BACK" CAN BE THE FIGHT ROOM (v4.7.444, from a death). `_backDir` reverses the LAST move. When
   -- the panic fires just after a retreat has landed, the last move WAS the retreat, so "back" is
   -- the room we fled: a 43% escape leapt north, the panic fired at 22% in the north room, and the

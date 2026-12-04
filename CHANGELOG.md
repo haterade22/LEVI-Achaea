@@ -13,12 +13,18 @@ re-entry landed and went idle without `S.reset`, so the value stayed. Three room
 
 **What changes in play:** the panic tumble ignores the hit and run's forward door outside the funnel room.
 
-- `S._panicDir` (009) reads `S.fwdShort` only while a tactic runs (`S.state ~= "idle"`) and we stand in `S.funnelRoom`. This holds for the
-  choice of the door back and for the ranked scan.
-- In the funnel room while a tactic runs, nothing changes. In the swarm room during a pull, the forward door is no longer shut out: there it
-  points away from the funnel room. A last resort sets no forward door, so it does not change.
-- Test: `test_swarm_tactics.lua`, "a hit and run's forward door does not follow us out of its funnel room". It runs the real pull, funnel,
-  re-entry and landing, walks two rooms on, and expects the cleared door. Without the check it gets the unexplored one.
+- `S._panicDir` (009) reads `S.fwdShort` only while we stand in `S.funnelRoom`, in every state. This holds for the choice of the door back
+  and for the ranked scan.
+- In the funnel room nothing changes. In the swarm room during a pull, the forward door is no longer shut out: there it points away from the
+  funnel room. A last resort sets no forward door, so it does not change.
+- Tests in `test_swarm_tactics.lua`: "a hit and run's forward door does not follow us out of its funnel room" runs the real pull, funnel,
+  re-entry and landing, walks two rooms on, and expects the cleared door (without the check: the unexplored one). "the forward door stays
+  the last choice in its funnel room, also after a lost re-entry" expects the unseen door, not the swarm.
+
+**The review** (tier 1, one Opus reviewer) found that the first version of the fix also read the state: after a lost re-entry (idle, still
+in the funnel room, the swarm next door) the swarm door then beat a room that we had never seen. Corrected, with the second test. Open, a
+LOW finding of the same review: `S.swarmRoom` also outlives the landing, so for the rest of the ripple a panic ranks that cleared room as
+"a room we just left". It costs a preference, never a worse door.
 
 The death analysis (`tools/wade_death.py`) wrote the fix and its test. A session read it against the code and the log before this release.
 Not in this release: the last stand gave its equilibrium to DIAGNOSE and not to the Hot Springs bloodboil. Another session works on that.

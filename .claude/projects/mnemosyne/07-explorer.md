@@ -966,7 +966,7 @@ said "LOW HP (100%)" for a damage-rate escape.
 - **Best door.** `S._exitRank(dir)`: 1 visited and not just fled, 2 just fled / the swarm room, 3
   unexplored (`exitDest` -> `MAP.rooms[dest].visited`). `_panicDir` takes the lowest rank, sorted
   order breaking ties; `S._exitRankLabel` names it in the escape line. It shuts out the hit and
-  run's forward door (`S.fwdShort`) only while a tactic runs and we stand in `S.funnelRoom`
+  run's forward door (`S.fwdShort`) only while we stand in `S.funnelRoom`, in every state
   (v4.7.598). That value is a door of the funnel room, and a re-entry that lands goes idle without
   `S.reset`, so it outlived its room: on 2026-12-03 at ripple 43 it shut out the cleared room
   behind us, and the tumble went into an unexplored room with two more dream horrors.

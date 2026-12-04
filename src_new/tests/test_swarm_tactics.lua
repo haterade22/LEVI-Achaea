@@ -719,6 +719,24 @@ describe("Roll Hide panic -- tumble back into the cleared room", function()
     expect(select(1, S._backDir())).toBe("n")
     expect(S._panicDir()).toBe("n")         -- the cleared room, not the unexplored w
   end)
+
+  -- Review of v4.7.598: in the funnel room the forward door is the way into the swarm, in every
+  -- state. A lost re-entry goes idle there (S.onMoveFailed) with the swarm still next door.
+  it("the forward door stays the last choice in its funnel room, also after a lost re-entry", function()
+    fixture(3)
+    S.onTick(); S.decorate("attack", ";")   -- the pull out of 200
+    MAP.current = 100; mobs = 0; S.onTick() -- the funnel room
+    MAP.rooms[100].exits.east = 50          -- 50: never seen
+    expect(S.funnelRoom).toBe(100)          -- the preconditions
+    expect(S.fwdShort).toBe("n")
+    expect(S._panicDir()).toBe("e")         -- a tactic runs: not back into the swarm
+    clock = clock + 10; S.onTick()          -- the re-entry
+    expect(S.state).toBe("reenter")
+    S.onMoveFailed()                        -- its move is lost: idle, and still in 100
+    expect(S.state).toBe("idle")
+    expect(MAP.current).toBe(100)
+    expect(S._panicDir()).toBe("e")
+  end)
 end)
 
 -- BRAVADO affix (v4.7.206): "perpetually reckless and unable to benefit from shields,
