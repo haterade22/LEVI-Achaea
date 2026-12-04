@@ -4074,6 +4074,82 @@ describe("ripple map graph", function()
     expect(steps and steps[1]).toBe("e")      -- ...but the known-exit graph routes east to B
   end)
 
+  -- A REFUSED STEP IS NEVER ROUTED AGAIN (v4.7.603). Live 2026-12-04, ripple 44: "room clear ->
+  -- moving n." / "wall (n, server) -> condemned; rerouting." without end, in a room whose exits
+  -- were northeast and south only. The north came back from pathKnown's reverse link.
+  it("MAP.path skips a step that `blocked` refuses", function()
+    MAP.reset()
+    MAP.onRoom(1, "A", { north = 2 }, nil)
+    MAP.onRoom(2, "B", { south = 1 }, "north")
+    expect(MAP.path(1, 2)[1]).toBe("n")
+    expect(MAP.path(1, 2, function(num, d) return num == 1 and d == "north" end)).toBeNil()
+  end)
+
+  it("MAP.pathKnown skips a refused step, also one that only the reverse link made", function()
+    MAP.reset()
+    MAP.onRoom(1, "A", {}, nil)                 -- A never reported a north
+    MAP.rooms[2] = { num = 2, name = "B", exits = { south = 1 }, edges = {}, visited = true }
+    expect(MAP.pathKnown(1, 2)[1]).toBe("n")    -- inferred from B's south
+    expect(MAP.pathKnown(1, 2, function(num, d) return num == 1 and d == "north" end)).toBeNil()
+  end)
+
+  it("the backtrack never takes a first step that the server refused here", function()
+    MAP.reset()
+    MAP.onRoom(2, "B", { south = 1, east = 0 }, nil) -- B keeps an unexplored east
+    MAP.onRoom(1, "A", {}, nil)                      -- standing in A; nothing unexplored here
+    M.explore.failed = {}
+    expect(M._nextExploreStep()).toBe("n")           -- the inferred north, as live
+    M.explore.failed = { [1] = { north = true } }    -- Room.WrongDir condemned it
+    expect(M._nextExploreStep()).toBeNil()           -- before v4.7.603: "n" again, without end
+    M.explore.failed = {}
+  end)
+
+  it("never sends a direction the server refused here; the third pick stops the sweep", function()
+    local realSend, realSwarm = send, M.swarm
+    local sent = 0
+    local ok, err = pcall(function()
+      send = function() sent = sent + 1 end
+      M.swarm = { moveLocked = function() return false end }
+      MAP.reset()
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
+      M.explore.wallStreak = nil
+      M.explore.failed = { [1] = { north = true } }
+      M._exploreMove("n")
+      expect(sent).toBe(0)
+      expect(M.explore.moving).toBeFalse()
+      expect(M.explore.on).toBeTrue()
+      M._exploreMove("n")
+      expect(M.explore.on).toBeTrue()
+      M._exploreMove("n")
+      expect(sent).toBe(0)
+      expect(M.explore.on).toBeFalse()                -- stopped, with its reason
+    end)
+    if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
+    M.explore.on, M.explore.moving, M.explore.failed, M.explore.wallStreak = false, false, {}, nil
+    send, M.swarm = realSend, realSwarm
+    if not ok then error(err, 0) end
+  end)
+
+  it("the same server wall three times with no arrival stops the sweep", function()
+    local ok, err = pcall(function()
+      MAP.reset()
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      M.explore.on, M.explore.failed, M.explore.wallStreak = true, {}, nil
+      for _ = 1, 2 do
+        M.explore.moving, M.explore.tacticalMove, M.explore.fromRoom, M.explore.fromDir = true, false, 1, "n"
+        M.onWrongDir("n")
+        expect(M.explore.on).toBeTrue()
+      end
+      M.explore.moving, M.explore.fromRoom, M.explore.fromDir = true, 1, "n"
+      M.onWrongDir("n")
+      expect(M.explore.on).toBeFalse()
+    end)
+    if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
+    M.explore.on, M.explore.moving, M.explore.failed, M.explore.wallStreak = false, false, {}, nil
+    if not ok then error(err, 0) end
+  end)
+
   it("resets the graph only when the ripple number changes", function()
     MAP.reset()
     MAP._ripple = 5

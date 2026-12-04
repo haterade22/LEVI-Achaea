@@ -76,7 +76,29 @@ after MOVE_TIMEOUT:
   moving = false; _exploreTick()
 ```
 
-A condemned exit is recorded per-room in `explore.failed` (keyed by canonical `MAP.normDir`) so the sweep never retries a wall forever and never re-picks it.
+A condemned exit is recorded per-room in `explore.failed` (keyed by canonical `MAP.normDir`). Every way a move
+can fail writes it: `Room.WrongDir` (`M.onWrongDir`), the wall line, the move timeout.
+
+**A condemned exit is never routed or sent again (v4.7.603).** Until v4.7.602 only the current room's own pick
+read `explore.failed` (`usableUnexplored` -> `M._stepRefusal`). The backtrack (`M._backtrackStep`) and the
+patrol (`M._nextPatrolStep`) took their first step from `MAP.path` / `MAP.pathKnown`, which did not read it, and
+`MAP.pathKnown` infers a link from a neighbour's reported opposite exit, so the refused exit came back on every
+call. Live, 2026-12-04, ripple 44: "room clear -> moving n." and "wall (n, server) -> condemned; rerouting."
+again and again, in a burning room whose exits were northeast and south only. Now:
+
+- `MAP.path(from, to, blocked)` and `MAP.pathKnown(from, to, blocked)` (005) skip each step for which
+  `blocked(room, longDir)` is true, also a link that only the reverse inference made. The explorer passes
+  `condemnedStep` (008), which reads `explore.failed`. The map window (006) calls `MAP.path` without it.
+- `M._exploreMove` refuses a new pick of a direction that is condemned from the current room. It sends
+  nothing, echoes "not moving <dir>: the server said there is no exit <dir> here; rerouting." and re-ticks.
+  A retry of the move in flight is not a new pick.
+- **The backstop (the maintainer: "It should've realized that after sending the message 3 to 5 times"):**
+  `explore.wallStreak` counts each `Room.WrongDir` and each refused pick in the SAME direction with no arrival
+  between them. At `WALL_STREAK_STOP` (3) the sweep stops with its reason ("move by hand, then mnem
+  explore"). An arrival and each ripple reset clear the count. It covers a room that changes its number
+  (dead reckoning) and any chooser that does not ask `condemnedStep`.
+
+Tests: `test_mnemosyne.lua`, the five cases after "pathKnown routes over the exit graph".
 
 **Rubble (v4.7.357).** "You begin to slowly clamber over the rubble that blocks your way." means the
 move is happening, slowly -- and the Psion's Earthquake boon now piles rubble on our own exits. Trigger

@@ -612,7 +612,9 @@ end
 
 -- BFS over walked edges from `fromNum` to `toNum`; returns a list of SHORT
 -- direction steps to send, or nil if unreachable.
-function MAP.path(fromNum, toNum)
+-- `blocked(num, dir)` (optional, v4.7.603): a step from room `num` in the long direction `dir` for
+-- which it returns true is never part of a route. The explorer passes the exits the server refused.
+function MAP.path(fromNum, toNum, blocked)
   fromNum = tonumber(fromNum) or fromNum
   toNum = tonumber(toNum) or toNum
   if not (MAP.rooms and MAP.rooms[fromNum] and MAP.rooms[toNum]) then return nil end
@@ -622,7 +624,7 @@ function MAP.path(fromNum, toNum)
   while head <= #queue do
     local cur = queue[head]; head = head + 1
     for dir, nb in pairs(MAP.rooms[cur].edges) do
-      if not prev[nb] then
+      if not prev[nb] and not (blocked and blocked(cur, dir)) then
         prev[nb] = true
         from_of[nb] = { room = cur, dir = dir }
         if nb == toNum then
@@ -647,9 +649,15 @@ end
 -- the grid (and show `?`) while the WALKED graph doesn't reach it -- dementia (Creville's
 -- Legacy) fakes gmcp exits, so a move's direction can't always be determined and its walked
 -- edge is dropped, fragmenting MAP.path's graph. Routing over the known graph still reaches
--- it; a wrong (faked) exit just fails the move, which marks it failed and self-corrects.
+-- it. A wrong (faked) exit fails the move and the explorer marks it failed; that mark ends
+-- the error ONLY because the explorer passes it back here as `blocked` (v4.7.603). Before
+-- that, nothing on this path read the mark, and the reverse link below rebuilt the refused
+-- exit on every call: the explorer sent the same wall ("wall (n, server) -> condemned;
+-- rerouting", then "moving n" again) without end, 2026-12-04, ripple 44.
+-- `blocked(num, dir)` (optional): as MAP.path; it is tested on the step taken, so it also
+-- removes a link that only the reverse inference made.
 -- Returns a list of SHORT direction steps, or nil if unreachable.
-function MAP.pathKnown(fromNum, toNum)
+function MAP.pathKnown(fromNum, toNum, blocked)
   fromNum = tonumber(fromNum) or fromNum
   toNum = tonumber(toNum) or toNum
   if not (MAP.rooms and MAP.rooms[fromNum] and MAP.rooms[toNum]) then return nil end
@@ -675,7 +683,7 @@ function MAP.pathKnown(fromNum, toNum)
   while head <= #queue do
     local cur = queue[head]; head = head + 1
     for _, e in ipairs(adj[cur] or {}) do
-      if not seen[e.to] then
+      if not seen[e.to] and not (blocked and blocked(cur, e.dir)) then
         seen[e.to] = true
         from_of[e.to] = { room = cur, dir = e.dir }
         if e.to == toNum then
