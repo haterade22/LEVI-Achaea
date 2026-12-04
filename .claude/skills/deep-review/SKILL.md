@@ -17,7 +17,7 @@ syntax, dead callees, load order, width and versions, so no checklist asks for t
 ## 2. Scope: what runs, and why
 
 `C:/Python314/python.exe -B tools/review_scope.py` names the tier, the checklists, their files and the number of reviewers. For an audit:
-`--files "<glob>" ...`. The rule is in `scope.toml`, beside this file. It is the only copy:
+`--files "<glob>" ...`. The rule is `scope.toml`, beside this file:
 
 - **Tier 1**: the shared core (escape, curing, queue, tracking, login, updater) or a large change. Opus reads, because combat logic needs it.
 - **Tier 2**: other shipped files, tests, tools, CI. One reviewer reads every checklist that applies: Opus for a script with combat logic,

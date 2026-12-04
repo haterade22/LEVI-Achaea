@@ -30,5 +30,5 @@ empty cells are the findings.
 10. **The change wakes code.** When an input that was dead now works, each consumer runs for the first time: read them all. (v4.7.562: the
     stack decoder; the rules behind it needed three corrections.)
 
-OUTPUT: the table; then each finding as `path:line`, the quoted line, the case (what the game prints, what we then believe, what we do),
-severity, the smallest correction, and the test that fails without it. Name the checks that the change does not reach.
+OUTPUT: the table; then the findings (`reviewer.md`), each case as what the game prints, what we then believe, what we do. Name the checks
+that the change does not reach.
