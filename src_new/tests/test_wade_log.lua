@@ -675,7 +675,7 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
     return by, table.concat(out)
   end
   local function tower(n)
-    return { affn = n, affs = { confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }, haemophilia = { "came in 8 of 40", 0.2 },
+    return { affn = n, affw = 3, affs = { confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }, haemophilia = { "came in 8 of 40", 0.2 },
                                 aeon = { "never came in 40 recorded ripples", 0 }, paralysis = { "came in 30 of 40", 0.75 } } }
   end
 
@@ -696,12 +696,120 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
     local by, out = score(tower(29))
     expect(by.Hyperfixate).toBe(8)
     expect(has(out, "your wades: confusion came in 2 of 40")).toBeTrue()
+    local two = tower(40)
+    two.affw = 2                                             -- the ripples of two wades
+    by, out = score(two)
+    expect(by.Hyperfixate).toBe(8)
+    expect(has(out, "your wades: confusion came in 2 of 40")).toBeTrue()
+    two.affw = nil                                           -- a file older than v4.7.600
+    by = score(two)
+    expect(by.Hyperfixate).toBe(8)
     by, out = score(nil)
     expect(by.Hyperfixate).toBe(8)
     expect(has(out, "your wades:")).toBeFalse()
     by, out = score({ affn = "x", affs = "y" })
     expect(by.Hyperfixate).toBe(8)
     expect(has(out, "your wades:")).toBeFalse()
+  end)
+end)
+
+describe("boon advisor: a resistance counts as much as its type hurts us", function()
+  -- The parts of each offered boon, by boon name: { [why] = pts }, and what the screen printed.
+  local function score(insights, ripple, setup)
+    local M = world()
+    dofile(SCR .. "mnemosyne/011_Bonuses.lua")
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    dofile(SCR .. "mnemosyne/017_Affix_Registry.lua")
+    if insights then files["/home/levi/wades/insights.json"], json = "{}", insights end
+    M.run.ripple = ripple
+    if setup then setup(M) end
+    local out, keep, by = {}, cecho, {}
+    cecho = function(t) out[#out + 1] = tostring(t) end
+    -- The real texts (mnemosyne/010_Boon_Seed.lua).
+    local text = { ["Corrupted Flesh"] = "Your fire resistance is increased by 66% but you suffer permanent itching.",
+      ["Battle-Scarred"] = "The memory of the War Veil grants 10% physical resistance.",
+      ["Shin Enhanced"] = "While in the Shin trance you gain an additional 10% resistance to fire, cold, electric, and magic damage.",
+      ["Rose of Pain"] = "Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.",
+      Outlaw = "You are immune to the justice and guilt afflictions.", Demagogue = "You are immune to the disloyalty affliction." }
+    M.boonInfo = function(name) return text[name] and { description = text[name] } end
+    local list = {}
+    for name in pairs(text) do list[#list + 1] = { name = name } end
+    local ok, r = pcall(M.offerSummary, list)
+    cecho = keep
+    if not ok then error(r, 0) end
+    for _, b in ipairs(r) do
+      by[b.name] = {}
+      for _, p in ipairs(b.parts) do by[b.name][p.why] = p.pts end
+    end
+    return by, table.concat(out)
+  end
+  local function row(from, n, fire, w, physical)
+    return { from = from, n = n, w = w, share = { Fire = fire, Physical = physical or 0.5, Magical = 0.01, Cold = 0.09 },
+             text = { Fire = "was " .. math.floor(fire * 100 + 0.5) .. "% of the damage from ripple " .. from .. " on",
+                      Physical = "was physical", Magical = "was 1%", Cold = "was 9%" } }
+  end
+  local function tower(n, deep, w) return { dmg = { row(1, n, 0.16, w or 3), row(21, deep or 23, 0.04, w or 3) } } end
+
+  it("each type by its share, inside the bounds, with the reason on the screen", function()
+    local by, out = score(tower(46), 5)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- 66 x 0.16 / (1/3)
+    expect(by["Battle-Scarred"]["+10% Physical resistance, 50% of our damage"]).toBe(15) -- x1.5
+    expect(by["Shin Enhanced"]["+10% Fire resistance, 16% of our damage"]).toBe(5)
+    expect(by["Shin Enhanced"]["+10% Cold resistance, 9% of our damage"]).toBe(3)       -- x0.27
+    expect(by["Shin Enhanced"]["+10% Magical resistance, 1% of our damage"]).toBe(3)    -- x0.25, the least
+    expect(by["Shin Enhanced"]["+10% Electric resistance"]).toBe(10)                    -- a type with no row keeps the weight
+    expect(by["Rose of Pain"]["-20% Fire weakness, 16% of our damage"]).toBe(-14)        -- -20 x 1.5 x 0.48
+    expect(has(out, "\n      <cadet_blue>your wades: fire was 16% of the damage from ripple 1 on<reset>")).toBeTrue()
+    by = score({ dmg = { row(1, 46, 0.16, 3, 0.9) } }, 5)
+    expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage"]).toBe(20) -- 2.7, and 2.0 is the most
+  end)
+
+  it("deep in the wade the deeper row counts, once it has enough ripples; before it, never", function()
+    local by, out = score(tower(46, 40), 25)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 4% of our damage"]).toBe(17)     -- 0.04 x 3 < 0.25
+    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    by = score(tower(46, 40), 5)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- a boon taken at 5 pays from 5 on
+    by = score({ dmg = { row(1, 46, 0.16, 3), row(21, 40, 0.04, 2) } }, 25)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- the deep row has two wades: the next one counts
+    by, out = score(tower(46, 23), 25)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)
+    expect(has(out, "your wades: fire was 16% of the damage from ripple 1 on")).toBeTrue()
+    expect(ataxiaWades.dmgShare("Fire", 0, 30, 3)).toBe("was 16% of the damage from ripple 1 on")
+  end)
+
+  it("with few ripples or few wades the share is shown and the score waits; with none or a broken file nothing changes", function()
+    local by, out = score(tower(29, 5), 25)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
+    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    by, out = score(tower(46, 40, 2), 25)                  -- the ripples of two wades: two towers, not a sample
+    expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
+    expect(has(out, "your wades: fire was 4% of the damage from ripple 21 on")).toBeTrue()
+    by = score({ dmg = { { from = 1, n = 46, share = { Fire = 0.16 }, text = { Fire = "x" } } } }, 25)   -- a file older than v4.7.600
+    expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
+    by, out = score(nil, 25)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
+    expect(has(out, "your wades:")).toBeFalse()
+    for _, bad in ipairs({ { dmg = "x" }, { dmg = { { from = "a" }, 7 } }, { dmg = { { from = 1, n = 50, w = 5, share = 3, text = { Fire = "x" } } } } }) do
+      by = score(bad, 25)
+      expect(by["Corrupted Flesh"]["+66% Fire resistance"]).toBe(66)
+    end
+    by = score({ dmg = { { from = 1, n = 50, w = 5, share = { Fire = "x" }, text = { Fire = {} } } } }, 25)   -- a share that is no number is 0
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 0% of our damage"]).toBe(17)
+  end)
+
+  it("an immunity that ends a boon's permanent affliction counts in full; an affix's ends with its ripple", function()
+    local by = score(nil, 25, function(M)
+      M.history.run, M.history.claims = 7, { { run = 7, name = "Corrupted Mind",
+        description = "Your psychic resistance is increased by 66% but you suffer permanent guilt." } }
+      M.onAffixesSeen({ { name = "Outcast", description = "You suffer from permanent disloyalty." } })   -- kb/raw/live/2026-11-23_mnemosyne-affix-library.txt
+    end)
+    expect(by.Outlaw["ends the permanent guilt of Corrupted Mind"]).toBe(35)
+    expect(by.Outlaw["immune to justice"]).toBe(8)
+    expect(by.Demagogue["immune to disloyalty"]).toBe(8)
+    expect(by.Demagogue["ends the permanent disloyalty of Outcast"]).toBe(nil)
+    by = score(nil, 25)
+    expect(by.Outlaw["immune to justice, guilt"]).toBe(16)
   end)
 end)
 

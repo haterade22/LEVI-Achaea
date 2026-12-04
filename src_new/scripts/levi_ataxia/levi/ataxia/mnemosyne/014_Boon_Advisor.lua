@@ -52,12 +52,26 @@ M.BOON_WEIGHTS = {
   resistSaturatedAt = 30,   -- "already resist" means this much or more
   resistAllPerPct = 3.0,    -- resistance to ALL damage covers every type
   weaknessPerPct = 1.5,     -- a weakness costs more than the same resistance earns
+  -- HOW MUCH OF OUR DAMAGE IS THAT TYPE (user, 2026-12-03: "is it worth the permanent affliction, that is the analysis we
+  -- have to do. Do we receive more specific damage type ..."). The wade log (020) measures each type's share of the damage that
+  -- we took from this ripple on; the two per-% weights above are multiplied by share / resistShare, inside the two bounds.
+  -- In 46 recorded ripples physical was about half of it, magical 1%, and fire, cold and psychic came in spikes from one denizen kind.
+  resistRipples = 30,       -- the wade log must have this many ripples with damage before a share changes a score...
+  resistWades = 3,          -- ...from this many wades (as immunityWades)
+  resistShare = 1 / 3,      -- a type with this share keeps the weight; three such types make resistAllPerPct
+  resistLeast = 0.25,       -- a type that never hits us
+  resistMost = 2.0,         -- the type that is most of it (physical)
   immunityNew = 8,          -- per affliction we are not already immune to, times how often it comes (next four)
-  immunityRipples = 30,     -- the wade log (020) must have this many ripples before its count changes a score
+  immunityRipples = 30,     -- the wade log (020) must have this many ripples before its count changes a score...
+  immunityWades = 3,        -- ...from this many wades: the ripples of one wade are one tower, not a sample of it (review, v4.7.600)
   immunityShare = 0.2,      -- an affliction that comes in this share of the ripples counts once
   immunityLeast = 0.25,     -- one that never comes
   immunityMost = 1.5,       -- one that comes all the time
   immunityAllRedundant = -20, -- an immunity boon that grants only what we already have
+  -- An immunity to an affliction that a BOON of this run gives us for good (Outlaw after Corrupted Mind). The tower's rate says
+  -- nothing here: we carry it in every ripple. The same size as the charge for taking it (drawbackAffFlat). It assumes, as the
+  -- class cure does since v4.7.495, that the immunity ends the affliction that we already carry: not yet seen live.
+  immunityEndsPermanent = 35,
   constitutionPerPoint = 5, -- health is survival
   statPerPoint = 2,
   damagePerPct = 0.8,       -- always-on generic damage
@@ -197,6 +211,14 @@ function M._advisorContext()
     if c then ctx.cats[c] = (ctx.cats[c] or 0) + 1 end
   end
   ctx.hp = healthPct()
+  ctx.ripple = tonumber(M.run and M.run.ripple)
+  -- { [affliction] = boon } that we carry for the rest of this run, less what we are immune to (004). An affix's permanent
+  -- affliction is left out: the affix ends with its ripple (v4.7.597), and the boon screen comes before the next WADE STATUS.
+  local fromAffix = (M.runAffixPermanentAffs and M.runAffixPermanentAffs()) or {}
+  ctx.permanent = {}
+  for aff, src in pairs((M.runPermanentAffs and M.runPermanentAffs()) or {}) do
+    if fromAffix[aff] ~= src then ctx.permanent[aff] = src end
+  end
   return ctx
 end
 
@@ -350,15 +372,27 @@ function M.scoreBoon(offerName, ctx, W)
     add(r, tonumber(all) * W.resistAllPerPct, "+" .. all .. "% resistance to all damage")
     r.effects[#r.effects + 1] = "+" .. all .. "% all resistance"
   else
+    local share = ataxiaWades and ataxiaWades.dmgShare
     for t, v in pairs((M._resistFrom and M._resistFrom(desc)) or {}) do
+      -- Our share of this type's damage (above): shown from 10 recorded ripples on, scored from resistRipples on.
+      local times, of = 1, ""
+      local text, s, n, w
+      if share then text, s, n, w = share(t, ctx.ripple, W.resistRipples, W.resistWades) end
+      if text then
+        r.rates[#r.rates + 1] = t:lower() .. " " .. text
+        if n >= W.resistRipples and w >= W.resistWades then
+          times = math.max(W.resistLeast, math.min(W.resistMost, s / W.resistShare))
+          of = string.format(", %d%% of our damage", math.floor(s * 100 + 0.5))
+        end
+      end
       if v > 0 then
         local have = ctx.resists[t] or 0
         local per = have >= W.resistSaturatedAt and W.resistPerPct * W.resistSaturated or W.resistPerPct
-        add(r, v * per, "+" .. v .. "% " .. t .. " resistance" .. (have >= W.resistSaturatedAt
-          and (" (you have " .. have .. "%)") or ""))
+        add(r, v * per * times, "+" .. v .. "% " .. t .. " resistance" .. (have >= W.resistSaturatedAt
+          and (" (you have " .. have .. "%)") or "") .. of)
         r.effects[#r.effects + 1] = "+" .. v .. "% " .. t .. " resist"
       else
-        add(r, v * W.weaknessPerPct, v .. "% " .. t .. " weakness")
+        add(r, v * W.weaknessPerPct * times, v .. "% " .. t .. " weakness" .. of)
         r.effects[#r.effects + 1] = v .. "% " .. t .. " resist"
       end
     end
@@ -374,18 +408,24 @@ function M.scoreBoon(offerName, ctx, W)
     if #fresh > 0 then
       -- HOW OFTEN DOES IT COME (user, 2026-12-03: "how many times did we actually get delivered confusion or
       -- haemophilia. Maybe it was 2 percent out of all of our wades and we need to pick a better boon?").
-      local pts, rate = 0, ataxiaWades and ataxiaWades.affRate
+      local pts, rate, counted = 0, ataxiaWades and ataxiaWades.affRate, {}
       for _, a in ipairs(fresh) do
-        local text, share, n = nil, nil, 0
-        if rate then text, share, n = rate(a) end
-        if text then r.rates[#r.rates + 1] = a .. " " .. text end
-        local times = 1
-        if text and n >= W.immunityRipples then
-          times = math.max(W.immunityLeast, math.min(W.immunityMost, share / W.immunityShare))
+        local perm = ctx.permanent and ctx.permanent[a]
+        if perm then
+          add(r, W.immunityEndsPermanent, "ends the permanent " .. a .. " of " .. perm)
+        else
+          counted[#counted + 1] = a
+          local text, share, n, w = nil, nil, 0, 0
+          if rate then text, share, n, w = rate(a) end
+          if text then r.rates[#r.rates + 1] = a .. " " .. text end
+          local times = 1
+          if text and n >= W.immunityRipples and (tonumber(w) or 0) >= W.immunityWades then
+            times = math.max(W.immunityLeast, math.min(W.immunityMost, share / W.immunityShare))
+          end
+          pts = pts + W.immunityNew * times
         end
-        pts = pts + W.immunityNew * times
       end
-      add(r, pts, "immune to " .. table.concat(fresh, ", "))
+      if #counted > 0 then add(r, pts, "immune to " .. table.concat(counted, ", ")) end
       r.effects[#r.effects + 1] = "immune: " .. table.concat(fresh, ", ")
     end
     if #dup > 0 then
@@ -568,7 +608,8 @@ function M.offerSummary(list)
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
     local lock = lockoutLine(r, ctx.held, offered)
     if lock then cecho("\n      " .. lock .. "<reset>") end
-    -- What our own wades say about it (the wade log, 020). Only the rate of an affliction is scored.
+    -- What our own wades say about it (the wade log, 020). The rate of an affliction and the share of a damage type are
+    -- scored (from 30 ripples of 3 wades); the boon line is not.
     for _, t in ipairs(r.rates) do cecho("\n      <cadet_blue>your wades: " .. t .. "<reset>") end
     local ev = ataxiaWades and ataxiaWades.boonLine and ataxiaWades.boonLine(r.name)
     if ev then cecho("\n      <cadet_blue>your wades: " .. ev .. "<reset>") end

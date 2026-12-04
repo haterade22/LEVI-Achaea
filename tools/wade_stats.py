@@ -328,7 +328,7 @@ def afflictions(data):
     for a in out.values():
         a["share"] = a["ripples"] / n if n else 0.0
         a["rate"] = max(a["share"], a["deep"] / deep if deep >= 10 else 0.0)      # it must matter where wades end
-    return {"n": n, "deep": deep, "sec": sum(r["sec"] or 0 for r in rip.values()), "hidden": sum(r["hidden"] for r in rip.values()),
+    return {"n": n, "wades": len({k[0] for k in rip}), "deep": deep, "sec": sum(r["sec"] or 0 for r in rip.values()), "hidden": sum(r["hidden"] for r in rip.values()),
             "rows": sorted(out.values(), key=lambda a: (-a["rate"], -a["landed"] - a["stopped"], a["aff"]))}
 
 
@@ -399,6 +399,38 @@ def damage(data):
     return rows, [{"kind": k, "total": v, "share": v / total} for k, v in kinds.most_common()]
 
 
+# The resistance type of each word in "Health lost: N (<kind>).", by the names that a boon's text gives (`RESIST_TYPES` in
+# mnemosyne/011_Bonuses.lua). Unblockable and raw damage are in the total and in no type: no resistance stops them.
+RESIST_KIND = {"physical cutting": "Physical", "physical blunt": "Physical", "physical": "Physical", "fire": "Fire", "cold": "Cold",
+               "psychic": "Psychic", "magical": "Magical", "magic": "Magical", "poison": "Poison", "asphyxiation": "Asphyxiation",
+               "electricity": "Electric", "electric": "Electric", "arcane": "Arcane"}
+DMG_FROM = (1, 11, 21, 31)      # a boon taken at ripple R pays for the damage from R on
+
+
+def damage_types(data):
+    """For each start ripple in DMG_FROM: the share of each resistance type in the damage that we took from that ripple on,
+    and in how many ripples the type took a whole health bar. A ripple counts in health bars of its wade, so a wade with more
+    health weighs the same. A heavy ripple weighs more than a light one, and that is correct: one denizen kind fills a heavy
+    ripple with one type (the firestorm elementals of ripple 17: 89% fire), and there a resistance stops a death.
+    The damage is what came through: a resistance that we held makes its type look smaller."""
+    known = [w["maxhp"] for w in data["wades"] if w["maxhp"]]
+    bar = {w["id"]: w["maxhp"] or (median(known) if known else 1) for w in data["wades"]}
+    per = collections.defaultdict(collections.Counter)
+    for h in data["hits"]:
+        per[(h["wade"], h["ripple"])][RESIST_KIND.get(h["kind"], "")] += h["total"] / (bar.get(h["wade"]) or 1)
+    types = sorted(set(RESIST_KIND.values()))
+    out = []
+    for start in DMG_FROM:
+        keys = [k for k, c in per.items() if k[1] >= start and sum(c.values()) > 0]
+        rows = [per[k] for k in keys]
+        total = sum(sum(c.values()) for c in rows)
+        if rows:
+            out.append({"from": start, "n": len(rows), "w": len({k[0] for k in keys}), "bars": total,
+                        "share": {t: sum(c[t] for c in rows) / total for t in types},
+                        "spike": {t: sum(c[t] >= 1 for c in rows) for t in types}})
+    return out
+
+
 def speed(data):
     """Ripples per hour and health per ripple by class, recorded ripples only."""
     cls = {w["id"]: w["class"] for w in data["wades"]}
@@ -448,4 +480,4 @@ def analyse(path):
             "season": {"current": season, "wades": n, "enough": enough, "min": MIN_SEASON_WADES},
             "spikes": spikes(risk), "boons": boon_table(sd, rows, cells) if enough else [],
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
-            "damage": dmg, "kinds": kinds, "speed": speed(data)}
+            "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data)}

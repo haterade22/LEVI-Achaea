@@ -694,13 +694,37 @@ function R.boonLine(name)
   return type(row) == "string" and row or nil
 end
 
--- How often the tower gives us this affliction: a text, the share of the recorded ripples in which it came, and their number.
+-- How often the tower gives us this affliction: a text, the share of the recorded ripples in which it came, their number, and the
+-- number of wades that they come from (0 in a file older than v4.7.600).
 -- nil while too few ripples are recorded, and for a name that the analysis does not know (wade_report.insights decides).
 function R.affRate(aff)
   local i = R.insights()
   local n, row = tonumber(i.affn), type(i.affs) == "table" and i.affs[aff]
   if not n or type(row) ~= "table" then return nil end
-  return tostring(row[1]), tonumber(row[2]) or 0, n
+  return tostring(row[1]), tonumber(row[2]) or 0, n, tonumber(i.affw) or 0
+end
+
+-- How much of our damage one resistance type is (011's names: "Fire", "Physical"): a text, the share, the number of recorded ripples,
+-- and the number of wades that they come from. The analysis gives one row for each start ripple (1, 11, 21, 31); a boon taken now pays
+-- from now on, so this takes the deepest row at or below `ripple` that has `least` ripples from `leastWades` wades, else the deepest row
+-- at or below it (its text is shown, and the caller sees its small counts).
+-- nil while too few ripples are recorded (wade_report.insights decides), and for a type that the analysis does not name.
+function R.dmgShare(kind, ripple, least, leastWades)
+  local rows = R.insights().dmg
+  if type(rows) ~= "table" or type(kind) ~= "string" then return nil end
+  ripple, least, leastWades = math.max(tonumber(ripple) or 1, 1), tonumber(least) or 0, tonumber(leastWades) or 0
+  local best, shown
+  for _, row in ipairs(rows) do
+    local from = type(row) == "table" and tonumber(row.from)
+    if from and from <= ripple and type(row.share) == "table" and type(row.text) == "table" and row.text[kind] ~= nil then
+      local here = { from = from, row = row, n = tonumber(row.n) or 0, w = tonumber(row.w) or 0 }
+      if not shown or from > shown.from then shown = here end
+      if here.n >= least and here.w >= leastWades and (not best or from > best.from) then best = here end
+    end
+  end
+  local pick = best or shown
+  if not pick then return nil end
+  return tostring(pick.row.text[kind]), tonumber(pick.row.share[kind]) or 0, pick.n, pick.w
 end
 
 -- The advice, once per new report, at the start of a wade.

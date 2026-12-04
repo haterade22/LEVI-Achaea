@@ -325,7 +325,7 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves"})
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves", "dmg"})
         self.assertEqual(out["waves"], {"Wyrms!": "this wave killed you 120 times in 120 meetings"})
         self.assertRegex(out["boons"]["Bad"], r"^they end \d+% MORE often while you hold it \(held in \d+ wades\)$")
         self.assertNotIn("Late", out["boons"])
@@ -398,7 +398,7 @@ class Analysis(unittest.TestCase):
                          [(3, 6, 0), (3, 0, 9), (0, 0, 0), (0, 0, 0)])
         self.assertEqual(f["rows"][0]["aff"], "paralysis")
         out = report.insights(a, [], [], 1)
-        self.assertEqual(out["affn"], 40)
+        self.assertEqual((out["affn"], out["affw"]), (40, 1))
         self.assertEqual(out["affs"]["confusion"], ["came in 3 of 40 recorded ripples (8%), 6 times; past ripple 30 in 2 of 11", 0.182])
         self.assertEqual(out["affs"]["aeon"], ["never came in 40 recorded ripples", 0])
         self.assertNotIn("clumsiness", out["affs"], "nothing to say: it never came and no boon stops it")
@@ -408,6 +408,37 @@ class Analysis(unittest.TestCase):
         self.assertIn("40 recorded ripples, 11 of them past ripple 30", report.page(a, [], None, 1))
         f["n"] = 9
         self.assertNotIn("affs", report.insights(a, [], [], 1), "nine ripples say nothing")
+
+    def test_the_share_of_each_damage_type(self):
+        rows = []
+        for n in range(1, 41):
+            hit = [["a rat", "physical blunt", 2, 4500, 3000]]                              # half a health bar (WHO: 9,000) in each ripple
+            if n == 17:
+                hit.append(["a firestorm elemental", "fire", 10, 18000, 1500])               # one spike of two bars
+            if n > 30:
+                hit += [["a horror", "psychic", 1, 900, 900], ["a horror", "unblockable", 1, 900, 900]]
+            rows += [status(n * 100, n), rip(n * 100 + 50, n, hit=hit)]
+        with tempfile.TemporaryDirectory() as d:
+            a = stats.analyse(make_db(d, rows))
+        t = {x["from"]: x for x in a["dmg_types"]}
+        self.assertEqual([(x["from"], x["n"], x["w"]) for x in a["dmg_types"]], [(1, 40, 1), (11, 30, 1), (21, 20, 1), (31, 10, 1)])
+        self.assertAlmostEqual(t[1]["bars"], 24)
+        self.assertAlmostEqual(t[1]["share"]["Physical"], 20 / 24)
+        self.assertAlmostEqual(t[1]["share"]["Fire"], 2 / 24, msg="the spike counts by its size")
+        self.assertEqual((t[1]["share"]["Magical"], t[1]["share"]["Arcane"]), (0, 0))
+        self.assertAlmostEqual(sum(t[31]["share"].values()), 6 / 7, msg="unblockable is in the total and in no type")
+        self.assertEqual((t[1]["spike"]["Fire"], t[1]["spike"]["Physical"]), (1, 0))
+        self.assertEqual((t[21]["share"]["Fire"], round(t[31]["share"]["Psychic"], 4)), (0, round(1 / 7, 4)))
+        out = report.insights(a, [], [], 1)["dmg"]
+        self.assertEqual([x["from"] for x in out], [1, 11, 21, 31])
+        self.assertEqual((out[0]["share"]["Fire"], out[0]["w"]), (0.083, 1))
+        self.assertEqual(out[0]["text"]["Fire"], "was 8% of the damage that we took from ripple 1 on (40 ripples), a whole health bar in 1 of them")
+        self.assertEqual(out[3]["text"]["Fire"], "never hit us in 10 recorded ripples from ripple 31 on")
+        a["dmg_types"] = [dict(a["dmg_types"][0], n=9)]
+        self.assertNotIn("dmg", report.insights(a, [], [], 1), "nine ripples say nothing")
+        two = [{"t": 1, "e": "start"}, status(2, 5), rip(9, 5), {"t": 10, "e": "end", "n": 5}, {"t": 20, "e": "start"}, status(21, 5), rip(29, 5)]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual([(x["from"], x["n"], x["w"]) for x in stats.analyse(make_db(d, two))["dmg_types"]], [(1, 2, 2)], "two wades")
 
     def test_the_afflictions_that_a_boon_stops(self):
         for text, want in (

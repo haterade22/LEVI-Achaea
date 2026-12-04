@@ -2,6 +2,42 @@
 
 ---
 
+## 2026-12-03 - v4.7.600: a resistance counts as much as its damage type hurts us
+
+**Why.** The maintainer asked whether a Corrupted boon is worth its permanent affliction: "itching SUCKs as a PERMANENT affliction and there is
+no boon which means us immune, so is it worth the permanent affliction, that is the analysis we have to do. Do we receive more specific damage type
+or get more impacted by affliction over the course of a wade?" The boon advisor gave each resistance type the same 1 point per percent. In our 46
+recorded ripples physical was 43% of the damage that we took, fire 17%, cold 10%, psychic 9%, poison 4%, asphyxiation 3%, electric 2% and magical 1%.
+So +66% fire scored as much as +66% physical would, and +66% magical scored 66 points for a type that is 1% of our damage.
+
+**What changed.**
+- The analysis (`tools/wade_stats.py`, `damage_types`) counts the share of each resistance type in the damage from ripple 1, 11, 21 and 31 on, in
+  health bars, so a heavy ripple weighs more. `insights.json` has these rows (`dmg`) from 10 recorded ripples on, each with its number of wades.
+- `ataxiaWades.dmgShare(type, ripple, least, leastWades)` (020) gives the share of the deepest row at or below the ripple of the screen that has
+  enough ripples and wades.
+- The advisor (014) multiplies the per-% weight of a resistance and of a weakness by the share / (1/3), at least 0.25 and at most 2.0. The reason
+  shows the share ("+66% Fire resistance, 17% of our damage"), and a `your wades:` line says what it counts.
+- An immunity to an affliction that a boon of this run gives us for good (Outlaw after Corrupted Mind) counts 35, the same as the charge for taking
+  that cost. Before, it counted only by how often the tower gives that affliction. An affix's permanent affliction (Outcast) does not count here:
+  the affix ends with its ripple.
+- **A measured count changes a score only from 30 ripples of 3 wades.** The review found that 33 of the 35 ripples behind the fire share come from
+  one wade: the ripples of one wade are one tower, not a sample of it. The same gate now holds for the immunity rate of v4.7.572 (`affw` in
+  `insights.json`; `ataxiaWades.affRate` gives the number of wades). Today the counts come from 2 wades, so both are shown and not scored until the
+  next recorded wade.
+
+**What it means for the Corrupted boons, with today's numbers.** Without the immunity each one scores below zero, as before. Corrupted Mind with
+Outlaw held falls from about 94 to about 45, because psychic is 9% of our damage. Itching, tenderskin, manaleech and fulmination have no immunity
+boon. The full reading: `.claude/projects/mnemosyne/10-wade-log.md`, "Afflictions grow faster than damage".
+
+**Not measured.** How much balance itching takes, how resistances add up, and what a permanent affliction costs in a wade: no recorded wade held
+a Corrupted boon. NOT SEEN LIVE: that an immunity claimed later ends a permanent affliction that we already carry (the class cure assumes it
+too, since v4.7.495). The share is what came through our resistances, and 014 also cuts a type that we resist 30% or more, so such a type counts
+low twice.
+
+**Review.** Tier 1, one Opus reviewer (state and tests-and-tools). It found: an affix's affliction scored as permanent for the run (fixed), the
+one-wade sample (fixed, above), three guards that no test checked (now tested), and an old comment and two docs that cited v4.7.598 (corrected).
+Tests: `test_wade_log.lua` 48 of 48, `tools/test_wade_analysis.py` 60 OK; each of 17 changes was broken back, and a test failed.
+
 ## 2026-12-03 - v4.7.599: the run history keeps only the open climb; Mnemosyne seasons and a boon change detector
 
 **Why.** Two reasons. First, the pause that stayed after v4.7.596: every boon screen, claim and affix block wrote the whole

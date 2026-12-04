@@ -46,10 +46,23 @@ last one is two days old AND the log has three more finished wades. What a run d
 `020` reads `insights.json` (at most once in five minutes):
 
 - the advice, once per new report, when a wade starts;
-- `your wades: ...` under an option of the boon screen. Two kinds:
+- `your wades: ...` under an option of the boon screen. Three kinds:
   - `confusion came in 2 of 40 recorded ripples (5%), 9 times`: how often the tower gives us what an immunity boon stops (below). It is shown
-    from 10 recorded ripples on, and **from 30 on it is scored**: the +8 for a new immunity is multiplied by the rate / 20%, at least 0.25 and at
-    most 1.5 (`immunityShare` and its neighbours in `M.BOON_WEIGHTS`, 014);
+    from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored** (the wades since v4.7.600: the ripples of one wade are one tower,
+    not a sample of it): the +8 for a new immunity is multiplied by the rate / 20%, at least 0.25 and at most 1.5 (`immunityShare` and its neighbours
+    in `M.BOON_WEIGHTS`, 014). An immunity to an affliction that a BOON of this run gives us for good (`M.runPermanentAffs`, 004: Outlaw after
+    Corrupted Mind) does not use the rate: it gets `immunityEndsPermanent`, 35, the same as the charge for taking that cost (v4.7.600). An affix's
+    permanent affliction (Outcast, Tenderised Flesh) is left out: the affix ends with its ripple. NOT SEEN LIVE: that an immunity claimed later ends
+    a permanent affliction that we already carry. The class cure assumes it too (v4.7.495). To settle it: hold Corrupted Mind, claim Outlaw, and
+    read guilt in the prompt through the next ripple;
+  - `fire was 17% of the damage that we took from ripple 1 on (46 ripples), a whole health bar in 5 of them`: how much of our damage a resistance
+    type is (`damage_types` in `wade_stats.py`, v4.7.600). Each ripple counts in health bars of its wade, so a heavy ripple weighs more; unblockable
+    and raw damage count only in the total. It is shown from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored**: the per-% weight of a
+    resistance or a weakness is multiplied by the share / (1/3), at least 0.25 and at most 2.0 (`resistShare` and its neighbours). Three types of
+    a third each make all damage, so the scale stays that of `resistAllPerPct` (3). There is one row for each start ripple (1, 11, 21, 31); the screen
+    takes the deepest one at or below its ripple that has 30 ripples of 3 wades, because a boon taken now pays from now on. The share is what came
+    through our resistances: a resistance that we held makes its type look smaller, and 014 also cuts a type that we resist 30% or more
+    (`resistSaturated`), so such a type counts low twice;
   - `they end 24% MORE often for each "..." boon that you hold`, or `... while you hold it`: only with a verdict (below). It is shown and **not
     scored**: a link in our own data is not a proof of a cause;
 - one line at `GO!` when the wave that comes has killed us before;
@@ -221,6 +234,24 @@ next; the recorder did not count yet, so these numbers are not in the database).
 in 4 (28 stopped). Others: paralysis 4, anorexia 3, asthma 3, stupidity 5 (33 landed, 40 stopped), sensitivity 3 (21 stopped), darkshade 2,
 clumsiness 2 (26 stopped). Prone came in each ripple. Of 448 venoms with no name, 396 came in ripple 41 alone: the tower gives most of its
 afflictions in a few deep waves.
+
+**Afflictions grow faster than damage, and the elemental types come in spikes** (2026-12-03, 46 recorded ripples of two Magi wades; the
+maintainer: "Do we receive more specific damage type or get more impacted by affliction over the course of a wade?"). Afflictions landed for each
+ripple of wade 195: 29 at ripples 1 to 10, 29 at 11 to 20, 63 at 21 to 30, 97 at 31 to 43 (x3.3). Damage for each ripple, in health bars: 2.1, 6.6,
+4.4, 5.5 (x2.7, and not steady). Physical is the steady base: 43% of all damage, and 40% to 44% from each start ripple on. The other types come
+from one denizen kind at a time: at ripple 17 the firestorm elementals did 89% fire and the frost elementals 82% cold, at ripple 40 a ripple was 49%
+psychic. In the hardest quarter of the ripples fire was 20% and cold 14%; in the mean ripple 7% to 8%. Two of the three recorded deaths were fire.
+From ripple 21 on, psychic is 12% to 14%, poison 7% to 10%, and fire and cold 4% to 6% (13 to 23 ripples: not yet scored).
+
+**The Corrupted boons** (+66% to one type, and a permanent affliction; texts in `010_Boon_Seed.lua`). Only three of their costs have an immunity
+boon: guilt (Outlaw), nausea (Plaguewalker, Mhun only) and dehydration (Fluid Form). Itching, tenderskin, manaleech and fulmination have none.
+SSC seems not to cure a permanent affliction ([class-cures.md](../../../kb/afflictions/class-cures.md), INFERRED), so the price is the effect:
+itching takes balance at random, guilt makes FOCUS give a mental affliction, tenderskin makes each salve cost mana, manaleech drains mana
+([database.md](../../../kb/afflictions/database.md)). With the shares above, +66% fire is worth 33 points (not 66), psychic 17, cold 20, the others
+16: without the immunity each Corrupted boon scores below zero, and Corrupted Mind with Outlaw held about 45. These counts come from 2 wades, so the
+score uses them only from the third (v4.7.600). Not measured: how much balance
+itching takes, how resistances add up, and what a permanent affliction costs in a wade (no recorded wade held a Corrupted boon; history: Corrupted
+Flesh offered 155 times and taken 0, Corrupted Mind 160 and 9).
 
 ## The review by Claude
 

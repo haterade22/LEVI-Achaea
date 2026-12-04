@@ -181,7 +181,14 @@ def insights(a, adv, review_top, made):
     n = sum(w["end_reason"] != "open" for w in a["data"]["wades"])
     top = [plain(x["head"] + ". " + x["text"]) for x in adv if x["strength"] != "note"][:3]
     top += ["review: " + plain(x) for x in review_top[:2]]
-    count = {"affn": f["n"], "affs": affs} if f["n"] >= 10 else {}       # fewer say nothing
+    count = {"affn": f["n"], "affw": f["wades"], "affs": affs} if f["n"] >= 10 else {}       # fewer say nothing
+    # How much of our damage each resistance type is, from ripple R on (the advisor, 014, scores a resistance by it from 30 ripples on).
+    dmg = [{"from": x["from"], "n": x["n"], "w": x["w"], "share": {t: round(s, 3) for t, s in x["share"].items()},
+            "text": {t: plain(("never hit us in %d recorded ripples from ripple %d on" % (x["n"], x["from"])) if not s else
+                              "was %s of the damage that we took from ripple %d on (%d ripples), a whole health bar in %d of them" % (
+                                  pct(s), x["from"], x["n"], x["spike"][t])) for t, s in x["share"].items()}}
+           for x in a.get("dmg_types") or [] if x["n"] >= 10]
+    count.update({"dmg": dmg} if dmg else {})
     return {"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
             "top": top, "boons": boons, "waves": waves, **count}
 
