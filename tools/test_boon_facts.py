@@ -106,6 +106,22 @@ BOONS_PLAIN = """return {
 """
 
 
+# A boon first seen on the eve of the season, not known then (007, v4.7.602).
+BOONS_EARLY = """return {
+{
+["boons"] = {2},
+},
+{
+["Tidal Shift"] = {3},
+},
+{
+["description"] = "Waves obey you.",
+["unknownSeason"] = 3,
+},
+}
+"""
+
+
 def run(*argv):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
@@ -177,6 +193,14 @@ class BoonFacts(unittest.TestCase):
     def test_changed_for_another_season(self):
         _, out = run("--root", self.root, "--changed", "--profile", self.profile, "--season", "2")
         self.assertEqual(out.splitlines()[:3], ["Season 2: 1 boons changed or new", "Troll Hide (1)", '  description: was "was", now "t"'])
+
+    def test_a_boon_seen_before_the_season_is_listed(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, {"mnemosyne_boons.lua": BOONS_EARLY})
+            code, out = run("--root", self.root, "--changed", "--profile", d)
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines()[:2], ["Season 3: 1 boons changed or new",
+                                                "Tidal Shift (0) NEW? (not known, seen before the season came)"])
 
     def test_nothing_changed(self):
         with tempfile.TemporaryDirectory() as d:

@@ -487,6 +487,27 @@ M.BOON_RETCONNED = {
 -- is a name that can never be offered again, so it would sit in the library forever.
 M.BOON_DELETED = { "Reaper", "Reaped", "Reaver", "Trenchfoot" }
 
+-- SEASON 2 BOONS THAT THE SEED DOES NOT HAVE (review of v4.7.599). The season's change detector (007) calls
+-- a boon NEW when the catalogue does not know it; a new install knows only the seed, so these 59 names,
+-- offered to the maintainer in Season 2 (his catalogue, 2026-12-03), would all have come up as NEW in
+-- Season 3. Names only: their text comes from the game. A file local behind a function: a table on M is
+-- saved with the settings and merged back over the code at login (001), so a name taken out here would stay.
+local SEASON2_NAMES = {}
+function M.boonOfSeason2(name) return SEASON2_NAMES[name] == true end
+for _, n in ipairs({
+  "Ankh's Blessing", "Antimagic Shell", "Arcane Mastery", "Arcane Will", "Azmodian Frenzy", "Battle Frenzy",
+  "Blood Omen", "Bloodquell", "Brute Force", "Cold Mastery", "Cruelty", "Daemon Jaws", "Daemonform",
+  "Dead Breath", "Deadly Finesse", "Desperation", "Dose of Prefarar", "Dose of Slike", "Dose of Vernalius",
+  "Dose of Voyria", "Electric Mastery", "Elementalist", "Evocation of Air", "Evocation of Earth",
+  "Evocation of Fire", "Evocation of Water", "Fired Up", "Flayer", "Glass Cannon", "Heavy Carapace",
+  "Heelbreaker", "Iniquitous", "Kai Unleashed", "Mental Prowess", "Momentum", "Necrotic Aura",
+  "Ogre's Speed", "Ogre's Strike", "Passionate", "Patience of Mind", "Phaestian Fortitude",
+  "Physical Mastery", "Psychic Mastery", "Rage Within", "Renegotiate", "Slow And Steady", "Spirit and Soul",
+  "Spiritguard", "Stoneform", "Symbol of the Moon", "Third Skin", "Thunderspark", "Training Arc",
+  "Unholy Despair", "Vigorous", "Wallop", "Way of The Empty Hand", "Way of The Long Staff",
+  "Yggdrasian Reserves",
+}) do SEASON2_NAMES[n] = true end
+
 function M._boonSeedRetcon()
   local h = M.history
   if type(h) ~= "table" then return 0, 0 end

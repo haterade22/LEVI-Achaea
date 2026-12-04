@@ -10045,6 +10045,48 @@ describe("boon combos", function()
     expect(info.category).toBe("Defence")
   end)
 
+  -- REVIEW OF v4.7.599: on a new season's first day each new name is unknown, and a wrap can fall at a
+  -- space, not after a comma or an "and". The tail then became the boon's text, and the season's
+  -- detector called that a change. Modelled on the layout of the test above.
+  it("takes a tail with unknown names that cannot start a sentence, or that ends the meta block", function()
+    local a, b, c
+    withLibrary({ Alpha = { description = "d" }, Beta = { description = "d" } }, function()
+      -- a tail that starts with "and": a meta line follows, so only that rule can take it
+      a = M._parseContemplate({ "Rarity: rare", "Unlocked By:        Alpha, Beta", "and Gamma Ray",
+        "Conflicts With:     None", "", "Your blows land harder.", "", '"Q."' })
+      -- a wrap inside a name: the last line before the blank line, with no sentence end
+      b = M._parseContemplate({ "Rarity: rare", "Unlocked By:        Alpha, Beta, Gamma", "Ray",
+        "", "Your blows land harder.", "", '"Q."' })
+      -- the same wrap before another meta label (review of v4.7.602): a text line never stands there
+      c = M._parseContemplate({ "Rarity: rare", "Unlocked By:        Alpha, Beta, Gamma", "Ray",
+        "Conflicts With:     None", "", "Your blows land harder.", "", '"Q."' })
+    end)
+    expect(#c.unlocksFrom).toBe(3)
+    expect(c.unlocksFrom[3]).toBe("Gamma Ray")
+    expect(c.description).toBe("Your blows land harder.")
+    expect(#a.unlocksFrom).toBe(3)
+    expect(a.unlocksFrom[3]).toBe("Gamma Ray")
+    expect(a.description).toBe("Your blows land harder.")
+    expect(#b.unlocksFrom).toBe(3)
+    expect(b.unlocksFrom[3]).toBe("Gamma Ray")
+    expect(b.description).toBe("Your blows land harder.")
+  end)
+
+  -- The second review of v4.7.602: in the older layout (no blank line before the text) a text line can read
+  -- "Outer Cold: its touch ...". It is no meta label (one space after the colon), so the text line before it
+  -- is no tail of the list. Modelled on the layout of the tests above.
+  it("keeps a text line that stands before a colon in the text (older layout)", function()
+    local d
+    withLibrary({ Alpha = { description = "d" }, Beta = { description = "d" } }, function()
+      d = M._parseContemplate({ "Rarity:                 rare", "Conflicts With:     Alpha and Beta",
+        "You always walk with a zealous warding against the", "Outer Cold: its touch cannot harm you.",
+        "", '"Q."' })
+    end)
+    expect(#d.conflictsWith).toBe(2)
+    expect(d.conflictsWith[2]).toBe("Beta")
+    expect(d.description).toBe("You always walk with a zealous warding against the Outer Cold: its touch cannot harm you.")
+  end)
+
   it("a list ending in a bare 'and' never yields a boon called 'and'", function()
     local names = M._splitBoonList("Argent Scales, Electric Mastery, and", {})
     expect(#names).toBe(2)

@@ -60,7 +60,12 @@ settings command, each end of a hunt and each logout. `sanitizeForSave` now leav
 still the whole history: 7.1 MB, 0.42 s at each boon screen, claim and affix block. The closed climbs now go to
 `mnemosyne_archive_s<N>.jsonl`, appended once and never rewritten, and the live file is 186 KB (0.010 s a save). The rows
 leave the live file only after the append went through. A backup guard by size then becomes wrong, because the file
-shrinks: the guard is now the run number (`.claude/projects/mnemosyne/06-history.md`, "The archive").
+shrinks: the guard is now the run number and a count of saves (a lower run, or the same run with fewer saves, is older;
+a file from before the count compares the offers of its open climb). The load reads both from the `.bak`, and a file older than its `.bak` (a sync put an older file
+back) gives way to the `.bak`, BEFORE anything else moves the run; the file is then written at once, and a closed climb
+of the older file that the archive lacks is carried to the archive. And a history that is not
+above the archive's highest run goes on above it, so that no run number is used twice
+(`.claude/projects/mnemosyne/06-history.md`, "The archive").
 
 **THE FOURTH: THE TRACKER'S OWN HTTP QUEUE (v4.7.336).** `ataxia.mnemosyne._busy` and `_queue` sat
 on the same saved namespace, beside the run state v4.7.299 fixed, and nobody looked. One save caught

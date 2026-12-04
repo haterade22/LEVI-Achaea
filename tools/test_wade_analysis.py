@@ -957,12 +957,39 @@ class Archive(unittest.TestCase):
         lines += block(6, 2, [offer(6, 1, "B")])
         self.assertEqual(list(self.read(lines)), [6])
 
-    def test_the_last_complete_block_of_a_run_wins(self):
+    def test_the_complete_block_with_the_most_rows_wins(self):
         got = self.read(block(5, 2, [offer(5, 1, "Old")]) + block(5, 2, [offer(5, 1, "New"), offer(5, 1, "Newer")], at=2000)
                         + block(5, 2, [offer(5, 1, "Cut")], k=4))
         self.assertEqual([r["name"] for r in got[5]["rows"]], ["New", "Newer"], "the cut block after it does not replace it")
         got = self.read(block(5, 2, [offer(5, 1, "Old")]), block(5, 3, [offer(5, 1, "Next")]))
-        self.assertEqual((got[5]["season"], got[5]["rows"][0]["name"]), (3, "Next"), "a later file wins over an earlier one")
+        self.assertEqual((got[5]["season"], got[5]["rows"][0]["name"]), (2, "Old"), "on a tie the first block stays")
+
+    def test_an_older_state_of_a_run_does_not_replace_it(self):
+        # Review of v4.7.599: a history restored from its backup (up to 5 minutes old) archives a closed climb again,
+        # with fewer rows. Until then the LAST block won, and 20 rows became 10.
+        whole = [offer(7, n, "R%d" % n) for n in range(1, 6)]
+        notes = []
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "mnemosyne_archive_s2.jsonl")
+            write_lines(path, block(7, 2, whole) + block(7, 2, whole[:3], at=2000))
+            got = db.read_archive([path], notes)
+        self.assertEqual([r["name"] for r in got[7]["rows"]], ["R1", "R2", "R3", "R4", "R5"])
+        self.assertEqual(notes, ["archive: run 7 has two complete blocks that differ (5 and 3 rows); the larger is used"])
+
+    def test_a_cut_line_after_a_complete_block_spoils_nothing(self):
+        # Review of v4.7.599: an append that stopped in the middle of a header left a line that is not JSON after a
+        # whole block, and the reader threw the whole block away.
+        got = self.read(block(5, 2, [offer(5, 1, "A")]) + ['{"at":1,"block":"run","ro'] + block(6, 2, [offer(6, 1, "B")]))
+        self.assertEqual(sorted(got), [5, 6])
+
+    def test_a_climb_written_again_after_a_cut_append_counts(self):
+        # The writer (007) starts an append with a line end when the file ends in a cut line, so the next header is
+        # not glued onto it. This is the file that it leaves: run 7 cut in a row, then run 7 again, whole.
+        cut = block(7, 2, [offer(7, 1, "A"), offer(7, 2, "B")])
+        lines = block(6, 2, [offer(6, 1, "Z")]) + cut[:2] + [cut[2][:15]] + cut
+        got = self.read(lines)
+        self.assertEqual(sorted(got), [6, 7])
+        self.assertEqual([r["name"] for r in got[7]["rows"]], ["A", "B"])
 
     def test_the_live_file_counts_only_for_runs_that_are_not_archived(self):
         archive = self.read(block(5, 2, [offer(5, 1, "Arch"), claim(5, 2, "Arch")]))

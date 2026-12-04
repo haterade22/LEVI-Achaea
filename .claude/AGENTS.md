@@ -1835,3 +1835,13 @@ logs agree. A cure balance comes back at a fixed time, so a small delay is worth
 **Rules:** (1) Judge a delay by the cures and the attacks that it lets in, and give the distribution (median, p90), never only the mean. (2) Ask which JOB a move does before you call it the
 less valuable one: the second curse never fails, so the move that must land belongs there. (3) Count the order in the data before you write "they all do it". I said it of three
 Apostates, and one of them did the opposite (10 of 14 rounds). The measurement: `kb/mechanics/foundations.md`, "Tempo".
+
+### Two fixes of one release can cancel each other: test them in the state the client makes (2026-12-04, v4.7.602)
+
+The review of v4.7.599 asked for two guards of the tower's run history: a floor (a history older than its archive goes on above the archive's highest run) and a backup guard (an older history
+does not replace a newer `.bak`). Both were written in one sitting, each with its own passing test. Together they lost the open climb after a file sync: the floor raised the older file to the
+run of the backup, and the guard then saw no older run. The guard's test built its history with a helper that never starts a climb, so its archive was empty and the floor never ran.
+Two reviewers found it with a probe (`docs/reviews/rca-mnemosyne-history-2026-12-04.md`).
+**Rules:** (1) When one change adds two guards on the same value, ask what the second does to the state that the first reads, and test them in one run. (2) Build a test's state through
+the calls that the client makes (`_historyNewRun`, not a helper that writes the fields), or say why not. (3) A guard that reads its reference value late can be cancelled by any code that
+runs before it: read the reference before anything changes the value.

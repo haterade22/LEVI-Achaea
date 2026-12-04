@@ -6,6 +6,9 @@ any case, as a whole phrase (not inside a longer word) on a line whose code part
 a `--[[ ... ]]` comment is skipped; the `--[[mudlet` header of a file is not, so a trigger `pattern:` line counts.
 A short or common name gives noise: the count is printed so that the reader can judge. With --changed, each boon also
 gets the line of its seed entry, because a new install starts with the seed's (old) text.
+Not found (review of v4.7.599): a name split over two strings, a name in a regex with `\\s+` or `.` between its words,
+a name after a `--` inside a string on the same line, a name in a `--[=[ ... ]=]` comment or in an inline script of
+`_groups.yaml` (none holds a boon name on 2026-12-03). For such a boon, `git grep -n` its last word as well.
 
     python tools/boon_facts.py                          # every boon with a hit
     python tools/boon_facts.py --names                  # only "Name (N)", most hits first
@@ -122,14 +125,20 @@ def short(v):
 def season_mark(rec, season):
     if rec.get("newSeason") == season:
         return "NEW"
-    return "CHANGED" if rec.get("changedSeason") == season else None
+    if rec.get("changedSeason") == season:
+        return "CHANGED"
+    # Seen before the climb's season came, and not known then (007, v4.7.602): NEW at its first sighting in it.
+    return "EARLY" if rec.get("unknownSeason") == season else None
+
+
+MARK_TEXT = {"NEW": " NEW", "EARLY": " NEW? (not known, seen before the season came)"}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="List where the code names a boon (hard-coded facts to check when a season changes a boon).")
     ap.add_argument("--profile", metavar="DIR", help="Mudlet profile folder: adds the names of its mnemosyne_boons.lua")
     ap.add_argument("--changed", action="store_true", help="only the boons that a season changed or added (needs --profile)")
-    ap.add_argument("--season", type=int, help="the season for --changed (default: the highest changedSeason or newSeason in the catalogue)")
+    ap.add_argument("--season", type=int, help="the season for --changed (default: the highest changedSeason, newSeason or unknownSeason in the catalogue)")
     ap.add_argument("--names", action="store_true", help="only the 'Name (N)' lines, most hits first")
     ap.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -143,7 +152,7 @@ def main(argv=None):
         if cat is None:
             print("--changed needs --profile DIR with a mnemosyne_boons.lua")
             return 0
-        seasons = [r[k] for r in cat.values() if isinstance(r, dict) for k in ("changedSeason", "newSeason") if isinstance(r.get(k), (int, float))]
+        seasons = [r[k] for r in cat.values() if isinstance(r, dict) for k in ("changedSeason", "newSeason", "unknownSeason") if isinstance(r.get(k), (int, float))]
         season = a.season if a.season is not None else (max(seasons) if seasons else None)
         marked = {n: r for n, r in cat.items() if isinstance(r, dict) and season is not None and season_mark(r, season)}
         if not marked:
@@ -165,7 +174,7 @@ def main(argv=None):
     for n in order:
         h = hits.get(n, [])
         if a.changed:
-            print("%s (%d)%s" % (n, len(h), " NEW" if season_mark(marked[n], season) == "NEW" else ""))
+            print("%s (%d)%s" % (n, len(h), MARK_TEXT.get(season_mark(marked[n], season), "")))
             for field, before, now in changes(marked[n]):
                 print("  %s: was %s, now %s" % (field, short(before), short(now)))
             # The seed is not scanned above (it names every boon), but a new install starts with its text.

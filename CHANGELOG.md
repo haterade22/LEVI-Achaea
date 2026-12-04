@@ -2,6 +2,106 @@
 
 ---
 
+## 2026-12-04 - v4.7.602: Mnemosyne seasons: the fixes from the review of v4.7.599
+
+**Why.** The review of v4.7.599 (the run history archive, the seasons and the boon change detector; four reviewers,
+2026-12-03) found no CRITICAL or HIGH defect, and a set of MEDIUM and LOW ones. Each was read again at its line before
+this fix. Season 3 starts on 2026-12-18, and most of them would have shown on that day. The review of this release
+(four more reviewers, 2026-12-04) then found that two of its own archive fixes together lost the open climb after a
+file sync (HIGH; `docs/reviews/rca-mnemosyne-history-2026-12-04.md`), and five more MEDIUM and LOW defects. Three
+reviewers then read those fixes: a sync within ONE climb still lost its newest offers (HIGH, there since v4.7.596; the
+same RCA file), and six MEDIUM and LOW defects. One more reviewer read the fixes of those: no CRITICAL or HIGH, one
+MEDIUM (the offers alone missed a claim or the pause mark) and six LOW. All are fixed below, except one LOW (see "Not
+changed"). Docs: `.claude/projects/mnemosyne/06-history.md` ("The archive", "Seasons and the change detector"), the
+plan `docs/plans/mnemosyne-season-3.md`.
+
+**The season dates were saved.** v4.7.599 kept `SEASON_STARTS` and `SEASON_BEFORE` on `ataxia.mnemosyne`, and
+everything on `ataxia` is saved: at each login `deepMerge` put the first release's dates back over the code, so a
+corrected date in a later release would never have taken effect. They are file locals now (`M.seasonStarts()`,
+`M.seasonBefore()`), and the next climb deletes the saved copies.
+
+**The detector could miss the day, or invent a change.**
+- It started at our midnight. The game can change a boon before that (a player west of the launch). It now compares
+  from a day before the start (`M.detectSeason()`). `mnem season 2`, which the plan tells the player to use on the
+  morning of the day, switched it off; it no longer moves the detector. A hand season above the date raises it only
+  to the highest season whose start the code knows: `mnem season 4` in Season 3 took the changed values as the new
+  base, so that after `auto` the CHANGED mark went and the old text was lost; and `mnem season 3` stays a lever for a
+  game that starts the season days before its date.
+- A base that a later season took (a hand season, then `auto`) is the changed values, and the check "every value as
+  before the season" then took the CHANGED mark away with nothing changed back. The mark goes only against the base of
+  its own season.
+- Before the season came, a boon it did not know was marked NEW, and a sighting counted as "seen in the season". Both
+  wait for the climb's season now; the change itself is still caught. Such a boon is marked unknown (`unknownSeason`, a
+  new field of the catalogue file), one line says that it is a boon we do not know and how to set the season, and it
+  is NEW at its first sighting in the season. `mnem season` lists it, and `tools/boon_facts.py --changed` shows it.
+  When a release names such a boon as an old one, its first sighting in the season clears the mark; before, `mnem
+  season` listed it as "seen before the climb's season came" for good.
+- A new install knows only the seed. 59 boons of Season 2 that the seed does not have (the maintainer's catalogue,
+  2026-12-03) would all have come up as NEW. They are a list of names now (`M.boonOfSeason2`, 010).
+- A release that moves a start date later made the changed values the base. The base moves only when the season
+  rises.
+- A recipe longer than 60 characters has no `unlockedBy` string, so a changed long recipe was not seen. The recipe is
+  kept as a list (`baseUnlocksFrom`, a new field of the catalogue file) and compared as one.
+- A CHANGED mark stayed when the game went back to the old values. It goes now.
+- The offer screen's NEW and CHANGED marks go by the detector's season.
+
+**`mnem season`.** `<n>` took any number: a typo put the open climb in season 33, with an archive file of its own. It
+now takes 1 to the highest known season + 1. `auto` moved the open climb to the date's season, so a Season 2 climb open
+at the start went to the Season 3 archive. `auto` now only clears the hand setting: the open climb keeps its season. A
+hand setting stayed for good, and a forgotten `mnem season 2` put every later climb in Season 2: it now ends at a climb
+start when the date has reached it, and while it differs from the date each climb start says so.
+
+**A wrapped recipe with a new boon in it.** The contemplate parser took a wrapped tail of a recipe or a conflict list
+only after a comma or an `and`, or when every name was known. On the day each new name is unknown, and a wrap at a
+space left the tail as the boon's text, which the detector then called a change. A line that cannot start a sentence,
+and the last line before the blank line or before the next meta label when it has no sentence end, are now the tail
+too (`.claude/projects/mnemosyne/03-parsing-triggers.md`). A meta label here has the game's padding after its colon: in
+the older layout a text line can read "Outer Cold: its touch cannot harm you.", and a first cut took the text line
+before it into the list.
+
+**The archive.**
+- A client that died in the middle of an append left a last line with no line end, and the next block's header was
+  glued to it: a reader could not see that block. The next append now starts with a line end.
+- A history file that was lost, or put back by a sync or from its backup, started its run numbers again below the
+  archive's highest run, and the reader would keep only one of two climbs with one number. The history now goes on
+  above the highest run in the archive, and says so. That run is read once a session from every archive file in full
+  (0.035 s for 7.56 MB, outside the game), from the files a listing of the profile folder shows and each season the
+  history names; a first cut read only the last 256 KB of seasons 1 to 4.
+- A failed append was tried again at each new climb, and each try encodes every closed climb. It is tried once in a
+  session; the line that says so names the next start of Mudlet.
+- The backup guard compared the run number only with a backup of the same session, so a history that a sync put back
+  while Mudlet was closed replaced a newer backup. The load now reads the `.bak`: a file with a lower run than its
+  backup gives way to it, one line says so, and the older file is kept as `mnemosyne_history.lua.older`. This must
+  happen before the floor above, which in a first cut raised the older file to the backup's run, so that the guard
+  passed and the open climb was in no file.
+- "Older" is now the run AND a count of saves (`history.saves`), at the load and in the guard. A sync within one
+  climb puts back the same run, and the run alone let that file replace the backup: the newest offers, claims and
+  affixes of the open climb, and its pause mark, were in no file. A file from before the count compares the offers of
+  its open climb, which only grow.
+- After the swap the file is written at once, and a file that could not be read is kept as `.older` too. Before, the
+  older file stayed on the disk until the next save.
+- A sync can put back the archive too. A closed climb of the older file that the archive and the backup both lack now
+  goes with the backup, and the tidy archives it; before, it was dropped.
+- A backup with no run number and rows with no run could stop the load with an error, and the rest of the script did
+  not run. It is not newer now, and the line that names it cannot fail.
+
+**Tools.** `tools/wade_db.py` kept the LAST complete block of a run that the archive holds twice; a second block that
+comes from an older file has fewer rows. It keeps the block with the most rows now and notes two that differ
+(`archive_notes`). `tools/boon_facts.py` says what its scan does not find, and lists a boon seen before the season.
+
+**Not changed, by decision.** A changed label of a boon clears its conflicts: that is loud, and a contemplate fills the
+list again. A seed text that is older than the game's text would be the base of a boon that only the seed describes:
+the plan contemplates every boon on or before 2026-12-16 (step 3b), because the detector starts on 2026-12-17. A recipe
+that the game drops stays (whether the game ever drops one is not known): the plan checks each combo boon on the day.
+After a crash between the archive append and the save, the next start says "older than its archive" and skips one run
+number; nothing is lost. Without `lfs`, an archive file of a season that only an older, synced-back file names (above
+the highest known season + 1, which `mnem season` refuses) is not read, and its run can be archived twice; the reader
+keeps the larger block.
+
+**Tests.** `test_boon_season.lua` (37), `test_history_file.lua` (29), `test_combo_progress.lua`, `test_mnemosyne.lua`
+(the wrap, and the older layout), `tools/test_wade_analysis.py` and `tools/test_boon_facts.py`. Each fix was broken
+back, and each break-back failed a test (32 for the fixes of the reviews of this release).
+
 ## 2026-12-03 - v4.7.601: the defects that the review refresh found
 
 **Why.** The first refresh of the review (2026-12-03, `docs/reviews/review-refresh-2026-12-03.md`) listed defects in

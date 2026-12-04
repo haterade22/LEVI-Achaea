@@ -568,34 +568,41 @@ end)
 -- ─── a new season (v4.7.599) ───────────────────────────────────────────────
 
 describe("in a new season the offer screen marks a changed or new boon", function()
-  local realStarts = M.SEASON_STARTS
-  local function season3() M.SEASON_STARTS = { { season = 3, year = 2000, month = 1, day = 1 } } end
+  local FUTURE = { { season = 3, year = 2099, month = 1, day = 1 } }
+  local PAST = { { season = 3, year = 2000, month = 1, day = 1 } }
+  -- Runs `f` with these season starts, and restores the real ones also when `f` fails: all test files
+  -- share one Lua state (review of v4.7.599).
+  local function withStarts(starts, f)
+    local real = M._setSeasonStarts(starts)
+    local ok, err = pcall(f)
+    M._setSeasonStarts(real)
+    if not ok then error(err, 0) end
+  end
 
   it("CHANGED and NEW in Season 3, and nothing before it", function()
     reset({})
-    M.SEASON_STARTS = { { season = 3, year = 2099, month = 1, day = 1 } }
     M.history.boonLibrary["Ogre's Strike"].changedSeason = 3
-    expect(has(screen({ "Ogre's Strike" }), "Season 3")).toBeFalse()
-    season3()
-    expect(has(screen({ "Ogre's Strike" }), "CHANGED in Season 3")).toBeTrue()
-    M.history.boonLibrary["Ogre's Strike"].changedSeason = nil
-    M.history.boonLibrary["Ogre's Strike"].newSeason = 3
-    expect(has(screen({ "Ogre's Strike" }), "NEW in Season 3")).toBeTrue()
-    M.SEASON_STARTS = realStarts
+    withStarts(FUTURE, function()
+      expect(has(screen({ "Ogre's Strike" }), "Season 3")).toBeFalse()
+    end)
+    withStarts(PAST, function()
+      expect(has(screen({ "Ogre's Strike" }), "CHANGED in Season 3")).toBeTrue()
+      M.history.boonLibrary["Ogre's Strike"].changedSeason = nil
+      M.history.boonLibrary["Ogre's Strike"].newSeason = 3
+      expect(has(screen({ "Ogre's Strike" }), "NEW in Season 3")).toBeTrue()
+    end)
   end)
 
   it("a whole CONTEMPLATE with no conflicts removes the conflict that the game took away", function()
     reset({})
-    season3()
     local rec = M.history.boonLibrary["Ogre's Strike"]
     rec.conflictsWith, rec.contemplatedAt = { "Hawk Eyes" }, 1
     local realCap = M._captureContemplate
     M._captureContemplate = function(cb)
       cb({ complete = true, rarity = "legendary", description = rec.description })
     end
-    local ok, err = pcall(M._boonFillNext, { "Ogre's Strike" }, 1, 0)
+    local ok, err = pcall(withStarts, PAST, function() M._boonFillNext({ "Ogre's Strike" }, 1, 0) end)
     M._captureContemplate = realCap
-    M.SEASON_STARTS = realStarts
     if not ok then error(err, 0) end
     expect(M.history.boonLibrary["Ogre's Strike"].conflictsWith).toBeNil()
   end)

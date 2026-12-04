@@ -486,6 +486,25 @@ description line never does), and `_splitBoonList` re-joins fragments into known
 sit at column 21, exactly like the glued lines in the tracker's data. The v4.7.298 reasoning follows,
 unchanged, because the hazard it names is real and is what the tail rule guards against.
 
+**Two more tails (review of v4.7.599).** On the first day of a new season each new name is unknown, and
+a wrap can fall at a space ("Alpha, Beta" / "and Gamma Ray", or "... Gamma" / "Ray"). The tail then
+became the boon's text, and the season's change detector (007) called that a change. So a following
+line is also the tail when it cannot start a sentence (it starts with `and`, a comma or a lower-case
+letter), or when it is the last line before the blank line or before the next meta label, and has no
+sentence end (`.`, `!`, `?` or `"`). A description line never stands directly before a meta label. The
+meta label there is a PADDED one (`META_KEY_PADDED`: two or more spaces after the colon, as the game prints
+it): in the older layout a text line can read "Outer Cold: its touch cannot harm you.", and the first cut of
+v4.7.602 took the text line before it into the list (its second review; `test_mnemosyne.lua`, "keeps a text
+line that stands before a colon in the text"). Seed texts with such a colon in them: Primordial Will ("Fire
+Lords: fire, ..."), Songstep ("Hawkstep: Gain 25% ...") and others in `010_Boon_Seed.lua`; a wrap can put one at
+the start of a line.
+The risk: in the older layout, with no blank line before the text, a text with no sentence end (or one
+that starts in lower case) joins the list, and the quote after it then becomes the boon's text. That
+layout is not captured: all four captured blocks in `test_mnemosyne.lua` have the blank line. 3 of the
+461 texts in the maintainer's catalogue (2026-12-03) have no sentence end (Epidemic, Stoneform, Coda),
+and none starts in lower case. Test: `test_mnemosyne.lua`, "takes a tail with unknown names that cannot start a
+sentence, or that ends the meta block".
+
 #### Why `Conflicts with` was NOT promoted (deep review, v4.7.298)
 
 It was, in the first cut of this change, on the strength of the schema having the field. That was

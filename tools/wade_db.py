@@ -10,7 +10,7 @@ Sources, all in the Mudlet profile (read, copied to the data folder, never chang
                              {"block":"run","rows":K,"run":R,"season":N,"at":T} and K row lines
                              {"kind":"offer"|"claim"|"affix", ...}. A block counts only when all K rows follow it;
                              a line that is not JSON is skipped and its block is then incomplete; of several
-                             complete blocks of one run, the last wins
+                             complete blocks of one run, the one with the most rows wins (the first on a tie)
     Database_expdb.db        area visits with class, stats, kills, gold and time. The tower has no area name
 
 Result: <repo>/../.wades/wades.db (beside the worktrees and outside git, like .classleads). It is
@@ -179,14 +179,23 @@ def boon_export(out, offline):
 DEFAULT_SEASON = 2          # runs from before Season 3 carry no season
 
 
-def read_archive(paths):
+def read_archive(paths, notes=None):
     """The closed runs in the archive files: {run: {"season", "at", "rows": [row dicts, "kind" kept]}}.
-    A block counts when all its K rows follow its header. A line that is not JSON is skipped and its block is incomplete.
-    Of several complete blocks of one run, the last (in file order, files in name order) wins."""
+    A block counts when all its K rows follow its header. A line that is not JSON inside a block makes the block
+    incomplete; after a complete block it is a cut line between blocks and spoils nothing (review of v4.7.599).
+    Of several complete blocks of one run, the one with the most rows wins, the first on a tie: a block written again
+    after a crash is the same, and an older state (a history restored from its backup) has fewer rows. When two
+    complete blocks of a run differ, one line goes to `notes` (a list), if one is given."""
     out = {}
 
     def close(b):
-        if b and not b["bad"] and len(b["rows"]) == b["k"]:
+        if not (b and not b["bad"] and len(b["rows"]) == b["k"]):
+            return
+        old = out.get(b["run"])
+        if old is not None and old["rows"] != b["rows"] and notes is not None:
+            notes.append("archive: run %d has two complete blocks that differ (%d and %d rows); the larger is used"
+                         % (b["run"], len(old["rows"]), len(b["rows"])))
+        if old is None or len(b["rows"]) > len(old["rows"]):
             out[b["run"]] = {"season": b["season"], "at": b["at"], "rows": b["rows"]}
     for path in sorted(paths):
         cur = None
@@ -203,8 +212,11 @@ def read_archive(paths):
                     cur = {"run": int(r["run"]), "season": r.get("season") or DEFAULT_SEASON, "at": r.get("at"), "k": r["rows"], "rows": [], "bad": False}
                 elif cur is None:
                     continue                    # a row of no block
+                elif not isinstance(r, dict) and len(cur["rows"]) >= cur["k"]:
+                    close(cur)                  # a cut line after a complete block: the block counts, the line does not
+                    cur = None
                 elif not isinstance(r, dict) or len(cur["rows"]) >= cur["k"]:
-                    cur["bad"] = True           # a line we cannot read, or more rows than the header says
+                    cur["bad"] = True           # a line we cannot read inside a block, or more rows than the header says
                 else:
                     cur["rows"].append(r)
         close(cur)
@@ -595,7 +607,10 @@ def build(profile, out=OUT, offline=False):
     rows, bad = read_journal(os.path.join(out, "journal"))
     hist_path = os.path.join(out, "mnemosyne_history.lua")
     live = load_table(hist_path) if os.path.exists(hist_path) else {}
-    hist = combine_history(live, read_archive(glob.glob(os.path.join(out, "mnemosyne_archive_s*.jsonl"))))
+    notes = []
+    hist = combine_history(live, read_archive(glob.glob(os.path.join(out, "mnemosyne_archive_s*.jsonl")), notes))
+    for line in notes:
+        print(line)
     first = next((r for r in rows if r["e"] == "status" and r.get("n") and r.get("run")), None)
     old = history_wades(hist, boon_export(out, offline), (first["run"], first["n"]) if first else None)
     if old and not rows:
@@ -603,7 +618,7 @@ def build(profile, out=OUT, offline=False):
     wades = join_history(old, journal_wades(rows))
     set_seasons(wades, hist["runSeasons"])
     path = os.path.join(out, "wades.db")
-    meta = {"rows": len(rows), "bad_rows": bad, "profile": profile or ""}
+    meta = {"rows": len(rows), "bad_rows": bad, "profile": profile or "", "archive_notes": len(notes)}
     write_db(path, wades, hist.get("boonLibrary") or {}, visits(os.path.join(out, "Database_expdb.db")), meta)
     return path, wades, meta
 

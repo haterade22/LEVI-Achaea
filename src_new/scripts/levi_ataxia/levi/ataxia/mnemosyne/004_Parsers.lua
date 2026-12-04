@@ -1992,7 +1992,7 @@ function M._echoBoonCallouts(list)
       for _, reward in ipairs(feeds) do if not M.comboIsUnlock(reward) then given = true end end
       if rec.comboBoon == true or given then parts[#parts + 1] = "<pale_green>COMBO boon<reset>" end
       -- A new season's change, from the detector (007, v4.7.599). `mnem season` has the details.
-      local season = M.season and (M.season())
+      local season = M.detectSeason and M.detectSeason()
       if season and rec.newSeason == season then
         parts[#parts + 1] = "<yellow>NEW in Season " .. season .. "<reset>"
       elseif season and rec.changedSeason == season then
@@ -3683,7 +3683,23 @@ function M._parseContemplate(lines)
           -- punctuation -- no list ends that way -- so the next line belongs to it whether or not
           -- we recognise the name.
           local dangling = v:match(",%s*$") ~= nil or v:match("%s+and%s*$") ~= nil or v:match(",%s*and%s*$") ~= nil
-          if not (dangling or M._allKnownBoons(cand)) then break end
+          -- A NEW SEASON'S NAME IN THE TAIL (review of v4.7.599). On the day every new boon is unknown, and
+          -- a wrap at a space ("Alpha, Beta" / "and Gamma Ray", or "... Gamma" / "Ray") left the tail as
+          -- the boon's text, which the season's detector then called a change. Two more tails that no
+          -- description line is: a line that cannot start a sentence (`and`, a comma, a lower-case word),
+          -- and the last line before the blank line that ends the meta block, or before the next meta label
+          -- (review of v4.7.602), when it has no sentence end. In the layout we capture (Careless Whisperer,
+          -- test_mnemosyne.lua) a blank line comes BEFORE the text, so a text line never stands there, and a
+          -- text line never stands before a meta label; 458 of the 461 texts in the maintainer's catalogue
+          -- (2026-12-03) end with a full stop, for the older layout with no blank line. A meta label here is
+          -- a PADDED one (`META_KEY_PADDED`): a text line of the older layout can read "Outer Cold: its touch
+          -- ...", and the text line before it is no tail (the second review of v4.7.602).
+          local tail = lines[j]:gsub("^%s+", ""):gsub("%s+$", "")
+          local joined = tail:match("^and%s") ~= nil or tail:match("^,") ~= nil or tail:match("^%l") ~= nil
+          local nextLine = lines[j + 1]
+          local lastMeta = nextLine ~= nil and (nextLine:match("^%s*$") ~= nil or nextLine:match(META_KEY_PADDED) ~= nil)
+            and not tail:match('[%.!?"]$')
+          if not (dangling or joined or lastMeta or M._allKnownBoons(cand)) then break end
           v, consumed[j], j = cand, true, j + 1
         end
       end
