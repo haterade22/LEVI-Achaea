@@ -77,8 +77,8 @@ patterns:
   type: 2
 - pattern: As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
   type: 3
-- pattern: Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and magma to sear your flesh.
-  type: 3
+- pattern: ^Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and ?magma to sear your flesh\.$
+  type: 1
 - pattern: A lesser fire elemental swipes at you viciously, burning and cutting deep gashes across your torso.
   type: 3
 - pattern: A greater fire elemental flares brightly as it emits a pulse of flame

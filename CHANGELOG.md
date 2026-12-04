@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-12-04 - v4.7.614: the roar gag takes both spellings of "and magma"
+
+**The lesser fire elemental's roar** (`denizen_attacks_misc_lines/010`). Its old pattern had "andmagma", copied
+from a wrapped paste, and v4.7.611 split it to "and magma". The other three joined words have support elsewhere
+(the scald trigger had "your face", the ablaze trigger has "within reach", a capture has "ash and smoke"); this
+one has none, and no capture of the line exists. The pattern is now a regex that accepts both ("and ?magma") and
+still names "your flesh", so a groupmate's roar does not match.
+
+**"Sharp gusts of wind whip across ..."** (`denizen_attacks_misc_lines/002`): checked, no change. The line is our
+own Windlash damage (a `Damage dealt` line follows it: `kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:2934`),
+and Windlash targets denizens only (`kb/classes/battlerage.md`). So the gag's opening words cannot hide a hit on a
+player or on us. A narrower pattern would only stop it for a named denizen.
+
+**Test.** `test_denizen_gags.lua`: the roar fires with both spellings and not on a groupmate (with the v4.7.613
+pattern, the "andmagma" test fails); the two captured gusts lines fire.
+
+---
+
 ## 2026-12-04 - v4.7.613: the Magi kite casts once per visit in a room that hits hard, then heals up outside
 
 **What the player asked.** After a death to three lesser fire elementals and an ashbeast: "Right here we

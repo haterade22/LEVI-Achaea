@@ -120,3 +120,32 @@ describe("gag 002 does not hide a player's death", function()
     expect(TL.anyMatches(pats, "The lightning arcs about his body, bursting his heart and roasting his own organs inside his body as he quickly perishes.")).toBeFalse()
   end)
 end)
+
+-- v4.7.613: the roar line was copied from a wrapped paste as "andmagma". "and magma" is the probable text (the
+-- other three joined words have support), but no capture of this line exists, so the pattern accepts both.
+describe("gag 010 matches the lesser fire elemental's roar with either spelling", function()
+  local pats = TL.patterns(D .. "010_Denizen_Clean-up_2.lua")
+  it("'and magma' fires", function()
+    expect(TL.anyMatches(pats, "Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and magma to sear your flesh.")).toBeTrue()
+  end)
+  it("'andmagma' fires", function()
+    expect(TL.anyMatches(pats, "Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire andmagma to sear your flesh.")).toBeTrue()
+  end)
+  -- Modelled on the line above, with the groupmate Sjeng as the victim.
+  it("a groupmate's roar does not fire", function()
+    expect(TL.anyMatches(pats, "Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and magma to sear Sjeng's flesh.")).toBeFalse()
+  end)
+end)
+
+-- "Sharp gusts of wind" is our own Windlash damage on a denizen (a "Damage dealt" line follows it). Windlash
+-- targets denizens only (kb/classes/battlerage.md, Windlash), so the line is never about a player or us, and the
+-- opening words are enough. Checked in v4.7.613; no change.
+-- Real lines: kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:2934,
+-- kb/raw/live/firestorm_elemental_deaths_2026-12-03.txt:670.
+describe("gag 002 hides our Windlash gusts on a denizen", function()
+  local pats = TL.patterns(D .. "002_Denizen_Clean-up.lua")
+  it("the captured lines fire", function()
+    expect(TL.anyMatches(pats, "Sharp gusts of wind whip across an acolyte of Life's exposed flesh.")).toBeTrue()
+    expect(TL.anyMatches(pats, "Sharp gusts of wind whip across an unbound firestorm elemental's exposed flesh.")).toBeTrue()
+  end)
+end)
