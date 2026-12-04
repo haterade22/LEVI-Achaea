@@ -224,9 +224,12 @@ function magi.storm.fire()
   else
     send("queue addclearfull freestand " .. cmd)
   end
-  -- The routes' stormhammer exit (mage/004 stormOk): when and on what reading this one went at our target.
-  if magi.offense and magi.offense.noteStorm then
-    for _, name in ipairs(magi.storm.targets) do magi.offense.noteStorm(name) end
+  -- The routes' stormhammer exit (mage/004 stormOk): the names wait for the cast line (trigger
+  -- magi_offense_tracking/022), which stamps when and on what reading this one went at our target.
+  if magi.offense and magi.offense.stormSent then
+    local names = {}
+    for i, name in ipairs(magi.storm.targets) do names[i] = name end
+    magi.offense.stormSent(names)
   end
   if magi.offense and magi.offense.castEcho and magi.offense.compactOn() then
     magi.offense.castEcho("Stormhammer", table.concat(magi.storm.targets, ", "))

@@ -108,7 +108,9 @@ local function world(opts)
   if opts.hp then
     ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = opts.hp, NAME, clock - (opts.hpAge or 0)
   end
-  st.efreetiAt, st.efreetiSeenAt, st.efreetiRemindWho = nil, nil, nil
+  st.efreetiAt, st.efreetiReminded = nil, false
+  -- Our target is in the room (gmcp lists it): the stormhammer needs it (magi.offense.targetHere).
+  ataxia.playersHere, targetIshere = { NAME }, nil
   magi.resonanceAt = {}
   magi.resonance.air, magi.resonance.earth, magi.resonance.fire, magi.resonance.water = 0, 0, 0, 0
   affs(opts.affs or {})
@@ -257,6 +259,53 @@ local function walk(mode, n, cure, opts)
 end
 
 local function seq(names) return table.concat(names, ", ") end
+
+-- Runs a REAL trigger body with the stubs it needs, and puts every global back (also on an error).
+-- `timers`: nil = tempTimer does nothing, "now" = it runs at once, a table = it collects { secs, fn } to run later.
+local STUBBED = { "isTargeted", "target_salveBal", "ataxia_boxEcho", "tempTimer", "proveAffAbsentV3", "target_salveBluff",
+  "target_restorationStarted", "matches", "line", "selectCurrentLine", "fg", "bg", "raiseEvent", "checkTargetLocks",
+  "selectString", "tempLineTrigger", "deselect", "resetFormat", "setBold", "killTimer", "passiveFailsafe" }
+local function runTrigger(path, text, m, timers)
+  local saved = {}
+  for _, k in ipairs(STUBBED) do saved[k] = _G[k] end
+  isTargeted = function(who) return type(who) == "string" and who:lower() == target:lower() end
+  target_salveBal, ataxia_boxEcho, proveAffAbsentV3, target_salveBluff = function() end, function() end, nil, nil
+  target_restorationStarted, passiveFailsafe = nil, nil
+  selectCurrentLine, fg, bg, raiseEvent, checkTargetLocks = function() end, function() end, function() end, function() end, function() end
+  selectString, tempLineTrigger, deselect, resetFormat, setBold = nil, function() end, function() end, function() end, function() end
+  killTimer = function() end
+  if timers == "now" then
+    tempTimer = function(_, f) if type(f) == "function" then f() end; return 1 end
+  elseif type(timers) == "table" then
+    tempTimer = function(secs, f) timers[#timers + 1] = { secs, f }; return #timers end
+  else
+    tempTimer = function() return 1 end
+  end
+  line, matches = text, m
+  local ran, why = pcall(bodyOf(path))
+  for _, k in ipairs(STUBBED) do _G[k] = saved[k] end
+  if not ran then error(why, 0) end
+end
+
+-- 393's body row on our target. Verbatim: kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt:412
+-- ("Kalys takes some salve from a vial and rubs it on his body."), with our test name.
+local function bodyRow(timers, who)
+  local text = (who or NAME) .. " takes some salve from a vial and rubs it on his body."
+  runTrigger(TRIGGERS .. "393_Applied_Torso.lua", text, { text, who or NAME }, timers)
+end
+
+-- 025's burn row. Verbatim: the same log, :413 ("The fires consuming Kalys diminish somewhat."), with our test name.
+local function diminishRow(who)
+  local text = "The fires consuming " .. (who or NAME) .. " diminish somewhat."
+  runTrigger(TRIGGERS .. "general/025_Burns_Tracking.lua", text, { text, who or NAME })
+end
+
+-- 022's stormhammer cast line, verbatim from kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt:547 (its
+-- first sentence; the pattern matches that).
+local function stormCastRow()
+  local text = "The sky above grows dark as you call upon powerful magics. Raising your hands balefully, you cause"
+  runTrigger(TRIGGERS .. "magi_offense_tracking/022_Stormhammer_Cast.lua", text, { text })
+end
 
 local ok, err = pcall(function()
 if loadErr then error(loadErr, 0) end
@@ -439,16 +488,31 @@ describe("xx fire path 1: magma, bombard, shalestorm, scintilla, dehydrate, (fir
     expect(magi.offense.planeAge("earth")).toBeNil()
   end)
 
-  it("the efreeti reminder: once per target when xx starts on it and no efreeti line in 30 s", function()
+  -- The second review, item F: once per SESSION (it was once per target), and only an ignition of OUR target counts.
+  it("the efreeti reminder: once per session on an xx round with no efreeti on OUR target in 30 s", function()
     world({ scalded = true, reso = { fire = 1 } })
     round()
     expect(said()).toContain("No efreeti seen: ELEMENTAL SUMMON efreeti")
     echoes = {}
     clock = clock + 3
     round()
-    expect(said():find("No efreeti seen", 1, true)).toBeNil()   -- once per target
+    expect(said():find("No efreeti seen", 1, true)).toBeNil()   -- once
+    -- A new target (reset) in the same session: no second reminder (planS said it once per target).
+    magi.offense.reset()
+    target = "Othername"
+    echoes = {}
+    round()
+    expect(said():find("No efreeti seen", 1, true)).toBeNil()
+    -- An efreeti on another name (an enemy's efreeti igniting our ally) does not hide it (planS: any name did).
     world({ scalded = true, reso = { fire = 1 } })
-    magi.offense.noteEfreeti("Somebody")                          -- an efreeti line in the room
+    efreeti("Somebody")
+    clock = clock + 10
+    round()
+    expect(said()).toContain("No efreeti seen")
+    -- One on our target in the last 30 s does.
+    world({ scalded = true, reso = { fire = 1 } })
+    efreeti()
+    affs({ "burning" })
     clock = clock + 10
     round()
     expect(said():find("No efreeti seen", 1, true)).toBeNil()
@@ -459,11 +523,11 @@ describe("xx fire path 1: magma, bombard, shalestorm, scintilla, dehydrate, (fir
 end)
 
 describe("xx fire path 2: a target that cures burns before broken limbs", function()
-  local DIMINISH = TRIGGERS .. "general/025_Burns_Tracking.lua"
+  -- A MENDING: their body salve row, then the burn row at once (kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_
+  -- o6UKnyyy.txt:412-413). Only that counts since the second review (item C).
   local function diminish()
-    line = "The fires consuming " .. NAME .. " diminish somewhat."
-    matches = { line, NAME }
-    bodyOf(DIMINISH)()
+    bodyRow()
+    diminishRow()
   end
 
   it("one burn mending with a limb broken moves xx to path 2 (variantAfterBurnCures 1), said once on a round sent", function()
@@ -491,6 +555,7 @@ describe("xx fire path 2: a target that cures burns before broken limbs", functi
 
   it("only OUR target's lines count: another name, or our target in another case", function()
     world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    magi.offense.noteTargetSalve(NAME)                -- (their body salve row: only a mending counts)
     magi.offense.noteBurnCure("Somebody")
     expect(magi.offense.firePath()).toBe(1)
     magi.offense.noteBurnCure(NAME:lower())
@@ -531,6 +596,25 @@ describe("xx fire path 2: a target that cures burns before broken limbs", functi
     expect(why).toContain("lapsed")
     round()
     expect(said()).toContain("back to fire path 1")
+  end)
+
+  -- The second review, item C: the burn row also follows a tree or a class cure, which is no choice of burns over limbs.
+  it("a burn row with no body salve row just before it (a tree, a class cure) does not count; 0.3 s is the pair", function()
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    diminishRow()
+    expect(magi.offense.firePath()).toBe(1)            -- planS: path 2 here
+    bodyRow()
+    clock = clock + 0.4                                -- the burn row 0.4 s after the salve row: not its mending
+    diminishRow()
+    expect(magi.offense.firePath()).toBe(1)
+    bodyRow()
+    clock = clock + 0.2
+    diminishRow()
+    expect(magi.offense.firePath()).toBe(2)
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    bodyRow(nil, "Somebody")                           -- another name's salve row pairs with nothing of ours
+    diminishRow()
+    expect(magi.offense.firePath()).toBe(1)
   end)
 
   it("no broken limb, or a conflagrated target: the mending does not count", function()
@@ -864,6 +948,7 @@ describe("cc: Pharaus's MagiLock", function()
   end)
 
   it("[2] the full lock and two mentals: freeze; [5] epileptic: fulminate; [4] earth 3 under 55%", function()
+    -- FULMINATED counts as a mental on purpose, as the top player's script counts it (MENTALS, mage/004).
     world({ mode = "lock", affs = { "asthma", "slickness", "anorexia", "stuttering", "fulminated" }, reso = { water = 2, air = 2 } })
     expect(round()).toBe(T("cast freeze at <T>"))
     -- SENSITIVITY is not a mental (kelp or aurum cure it, not focus): stuttering and sensitivity are one.
@@ -995,7 +1080,7 @@ describe("the plan S review (Kimi, Grok): fixes", function()
   it("6: two salve windows on a target never frozen: the fire route, said once; a frozen one, an open window or a new target: not", function()
     local function stalledWorld(mode)
       world({ mode = mode, scalded = true, shalestorm = true, reso = { earth = 2 } })
-      magi.offense.state.calcifications = 2
+      magi.offense.state.calcifications, magi.offense.state.calcificationsWho = 2, NAME
     end
     stalledWorld("water")
     magi.offense.state.calcifications = 1
@@ -1062,40 +1147,84 @@ describe("the stormhammer's exit (the sim's trace: vv at eq 0.779, S1 seed 10000
   local STORM = T("cast stormhammer at <T>")
   -- Our ASSESS of the target, stamped now (698).
   local function assess(hp) ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = hp, NAME, clock end
+  -- A round; a stormhammer round is followed by its cast line (022), which stamps it (the second review, item D).
+  local function hammer()
+    local pick = round()
+    if pick == STORM then stormCastRow() end
+    return pick
+  end
+
+  it("the stamp is on 022's cast line: a stormhammer the queue replaced (no line) blocks nothing", function()
+    world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
+    expect(round()).toBe(STORM)
+    expect(magi.offense.state.stormWho).toBeNil()            -- sent, not cast: planS stamped it here
+    clock = clock + 1
+    expect(round()).toBe(STORM)                              -- no line came: the next press casts it again
+    clock = clock + 0.5
+    stormCastRow()
+    expect(magi.offense.state.stormWho).toBe(NAME)
+    expect(magi.offense.state.stormHpBefore).toBe(20)
+    clock = clock + 2
+    expect(round() ~= STORM).toBeTrue()                      -- no reading after it: the route goes on
+    -- A cast line long after the send (over stormPendingFor, 5 s) stamps nothing: it is not that send's.
+    world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
+    round()
+    clock = clock + 6
+    stormCastRow()
+    expect(magi.offense.state.stormWho).toBeNil()
+  end)
+
+  it("our target not in the room: no stormhammer pick at any kill site, said; a line of theirs puts it back", function()
+    for _, mode in ipairs({ "fire", "water", "lock", "salve", "group" }) do
+      world({ mode = mode, scalded = true, hp = 20, reso = { earth = 1 } })
+      ataxia.playersHere, targetIshere = { "Somebody" }, false   -- 001_ataxia_Players_Update: they left
+      local pick = round()
+      if pick == STORM then error(mode .. ": a stormhammer with our target out of the room") end
+      local ok, why = magi.offense.stormOk()
+      expect(ok).toBeFalse()
+      expect(why).toContain("not in the room")
+      targetIshere = true                                     -- a cure line of theirs (393 and others set it)
+      expect(round()).toBe(STORM)
+    end
+    -- P2's shield kill too: no erode for a stormhammer that cannot go.
+    world({ mode = "fire", hp = 20, affs = { "shield" }, reso = { earth = 1 } })
+    ataxia.playersHere, targetIshere = {}, false
+    expect(round() ~= T("cast erode at <T> maintain")).toBeTrue()
+  end)
 
   it("again only when the reading after it fell; else the route goes on, and a retry after 10 s", function()
     for _, mode in ipairs({ "fire", "water", "lock", "salve", "group" }) do
       world({ mode = mode, scalded = true, hp = 25, reso = { earth = 1 } })
-      expect(round()).toBe(STORM)                      -- the first one
+      expect(hammer()).toBe(STORM)                      -- the first one
       clock = clock + 2; assess(19)                    -- the reading after it: lower
       local ok, why = magi.offense.stormOk()
       expect(ok).toBeTrue()
       expect(why).toContain("25% before it, 19% after")
-      expect(round()).toBe(STORM)
+      expect(hammer()).toBe(STORM)
       clock = clock + 2; assess(27)                    -- they sipped: higher
       ok, why = magi.offense.stormOk()
       expect(ok).toBeFalse()
       expect(why).toContain("19% before it, 27% after")
-      local pick = round()
+      local pick = hammer()
       if pick == STORM then error(mode .. ": a stormhammer that did not lower the reading went again") end
       clock = clock + 4; assess(25)                    -- 6 s after it, still not lower than 19: the route
-      expect(round() ~= STORM).toBeTrue()
+      expect(hammer() ~= STORM).toBeTrue()
       clock = clock + 4; assess(25)                    -- 10 s after it: the retry
       ok, why = magi.offense.stormOk()
       expect(ok).toBeTrue()
       expect(why).toContain("a retry")
       expect(why).toContain("19% before it, 25% after")
-      expect(round()).toBe(STORM)
+      expect(hammer()).toBe(STORM)
     end
   end)
 
   it("no reading after it yet counts as not lower; the retry setting is merged; a new target starts over", function()
     world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
-    expect(round()).toBe(STORM)
+    expect(hammer()).toBe(STORM)
     clock = clock + 2                                  -- the reading is still the one before it
-    expect(round() ~= STORM).toBeTrue()
+    expect(hammer() ~= STORM).toBeTrue()
     magi.offense.config.stormhammerRetryAfter = 2
-    expect(round()).toBe(STORM)
+    expect(hammer()).toBe(STORM)
     magi.offense.config.stormhammerRetryAfter = 10
     magi.offense.reset()
     expect((magi.offense.stormOk())).toBeTrue()
@@ -1103,12 +1232,12 @@ describe("the stormhammer's exit (the sim's trace: vv at eq 0.779, S1 seed 10000
 
   it("P2: the shield kill waits for the same exit (no erode for a stormhammer that will not go)", function()
     world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
-    expect(round()).toBe(STORM)
+    expect(hammer()).toBe(STORM)
     clock = clock + 2; assess(24)
     affs({ "shield" })
-    expect(round() ~= T("cast erode at <T> maintain")).toBeTrue()
+    expect(hammer() ~= T("cast erode at <T> maintain")).toBeTrue()
     clock = clock + 9; assess(24)
-    expect(round()).toBe(T("cast erode at <T> maintain"))
+    expect(hammer()).toBe(T("cast erode at <T> maintain"))
   end)
 
   it("a stormhammer sent through magi.storm (005) is stamped too, for our target only", function()
@@ -1120,15 +1249,209 @@ describe("the stormhammer's exit (the sim's trace: vv at eq 0.779, S1 seed 10000
     magi.storm.selectTargets = function() magi.storm.targets = { "Somebody", NAME } end
     magi.offense.dispatch()
     local st = magi.offense.state
+    expect(st.stormWho).toBeNil()                      -- sent: the names wait for the cast line
+    stormCastRow()
     expect(st.stormWho).toBe(NAME)
     expect(st.stormHpBefore).toBe(20)
     expect(sent[#sent]:find("cast stormhammer at Somebody and " .. NAME, 1, true) ~= nil).toBeTrue()
     magi.storm.selectTargets = function() magi.storm.targets = { "Somebody" } end
     magi.offense.reset()
     magi.offense.dispatch()
+    stormCastRow()
     expect(st.stormWho).toBeNil()
     magi.storm.selectTargets = savedSelect
     magi.storm = savedStorm
+  end)
+end)
+
+describe("the second review (v4.7.615): fixes A to I", function()
+  local TL = dofile("src_new/tests/trigger_lib.lua")
+  -- A real trigger, with the `matches` its own pattern builds from the line (trigger_lib): the pattern must match.
+  local function fireLine(path, text, timers)
+    local m = TL.captures(TL.patterns(path), text)
+    if not m then error("no pattern of " .. path .. " matches: " .. text, 0) end
+    runTrigger(path, text, m, timers)
+  end
+  local function runAll(timers)
+    local box = ataxia_boxEcho
+    ataxia_boxEcho = function() end
+    local ran, why = pcall(function() for _, t in ipairs(timers) do t[2]() end end)
+    ataxia_boxEcho = box
+    if not ran then error(why, 0) end
+  end
+
+  -- A: 401 with the stubs its other branches need, all put back.
+  local DIED = TRIGGERS .. "401_Target_Has_Died.lua"
+  local DIED_STUBS = { "resetStatesV3", "ataxia_resetTargetBals", "twohanded_resetFractures", "expandAlias", "shikudo",
+    "ataxia_paused", "ataxiaToggle", "ataxia_isClass", "tAffs", "php", "targetHealth" }
+  local function died(text)
+    local saved = {}
+    for _, k in ipairs(DIED_STUBS) do saved[k] = _G[k] end
+    resetStatesV3, ataxia_resetTargetBals, twohanded_resetFractures = function() end, function() end, function() end
+    expandAlias, shikudo, ataxiaToggle = function() end, nil, function() end
+    ataxia_paused, ataxia_isClass = function() return false end, function() return false end
+    local ran, why = pcall(fireLine, DIED, text)
+    for _, k in ipairs(DIED_STUBS) do _G[k] = saved[k] end
+    if not ran then error(why, 0) end
+  end
+  local function routeState()
+    local st = magi.offense.state
+    st.lockWho, st.lockSince, st.stalledWho = NAME, clock - 13, NAME
+    st.calcifications, st.calcificationsWho = 2, NAME
+    return st
+  end
+
+  it("A: our target's slain line (401) clears the route state; an ally's death does not", function()
+    world({ mode = "lock", reso = { fire = 1, water = 1, earth = 2, air = 1 } })
+    local st = routeState()
+    died("Antoninus has been slain by Grounde.")        -- (test_magi_group_rounds' ally death line)
+    expect(st.lockWho).toBe(NAME)
+    expect(st.stalledWho).toBe(NAME)
+    -- kb/raw/logs/2026-10-11_mystor_shikudo-vs-apostate_win_LcJC-rJ5.txt: "You have slain Agathon.", with our name.
+    died("You have slain " .. NAME .. ".")
+    expect(st.lockWho).toBeNil()
+    expect(st.stalledWho).toBeNil()
+    expect(st.calcifications).toBe(0)
+    -- The rematch: the same name typed again (no "changed target"), cc starts on the lock, not the glaciate route.
+    affs({ "asthma" })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+  end)
+
+  it("A: no cc round for over 20 s on the target (lockIdleRestart): the lock clock starts again", function()
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 1, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    clock = clock + 11.9
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    clock = clock + 25                                   -- they left and came back
+    expect(round()).toBe(T("cast dehydrate at <T>"))    -- planS: 36.9 s on one clock, the glaciate route (magma)
+    clock = clock + 12.1                                  -- with rounds: the clock runs again
+    expect(round()).toBe(T("cast magma at <T>"))
+  end)
+
+  it("H: the lock clock counts from the last round its pieces ROSE: one cure does not abandon it", function()
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 2, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    clock = clock + 8
+    affs({ "asthma", "slickness" })                      -- 1 -> 2 pieces: the clock starts again
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    clock = clock + 6
+    affs({ "asthma" })                                   -- they cured the slickness, 14 s after the first press
+    expect(round()).toBe(T("cast mudslide at <T>"))     -- planS: 14 s from the first press, the glaciate route
+    clock = clock + 6.1                                  -- 12.1 s since the pieces last rose
+    expect(round()).toBe(T("cast magma at <T>"))
+  end)
+
+  it("B: a body row that the burn row proves a MENDING: the torso stays calcified, no restoration window", function()
+    world({ mode = "water", affs = { "calcifiedtorso", "burning" }, burns = 2, reso = { earth = 1 } })
+    magi.offense.noteCalcify(NAME)
+    local timers = {}
+    bodyRow(timers)                                      -- 393 reads a restoration (calcifiedtorso in V3)
+    local _, why = magi.offense.freezeWindow()
+    expect(why).toContain("a restoration")
+    diminishRow()                                        -- 0 s later: it was a mending
+    _, why = magi.offense.freezeWindow()
+    expect(why).toContain("an ordinary salve")
+    clock = clock + 1                                    -- past 0.92 s: no salve window of theirs
+    _, why = magi.offense.freezeWindow()
+    expect(tostring(why):find("applied", 1, true)).toBeNil()
+    runAll(timers)                                       -- 393's restoration timer
+    expect(haveAff("calcifiedtorso")).toBeTrue()          -- planS erased it here
+    expect(magi.offense.calcifyAge() ~= nil).toBeTrue()
+    -- The same row with no burn row after it: the restoration's timer erases it, as before.
+    world({ mode = "water", affs = { "calcifiedtorso" }, reso = { earth = 1 } })
+    magi.offense.noteCalcify(NAME)
+    timers = {}
+    bodyRow(timers)
+    clock = clock + 0.5
+    diminishRow()                                        -- 0.5 s later: not that row's (a tree's burn cure)
+    runAll(timers)
+    expect(haveAff("calcifiedtorso")).toBeFalse()
+    expect(magi.offense.calcifyAge()).toBeNil()
+  end)
+
+  it("E: vv's torso kill stops after torsoKillMax (2) earth emanations at one calcification", function()
+    world({ mode = "water", scalded = true, affs = { "calcifiedtorso" }, reso = { earth = 3, fire = 1 } })
+    magi.offense.noteCalcify(NAME)
+    clock = clock + 11
+    magi.resonanceAt.earth = clock
+    expect(round()).toBe(T("cast emanation at <T> earth"))
+    magi.offense.noteCalcify(NAME)                       -- enamation/004's line: one torso kill spent
+    clock = clock + 2
+    expect(round()).toBe(T("cast emanation at <T> earth"))
+    magi.offense.noteCalcify(NAME)
+    clock = clock + 2
+    local ok, why = magi.offense.torsoKillOk()
+    expect(ok).toBeFalse()
+    expect(why).toContain("torsoKillMax 2")
+    expect(round()).toBe(T("cast firelash at <T>"))      -- the setup goes on (planS emanated earth for good)
+  end)
+
+  it("E: a stalled target goes to the fire route before the torso kill", function()
+    world({ mode = "water", affs = { "calcifiedtorso" }, reso = { earth = 3 } })
+    local st = magi.offense.state
+    st.calcifyAt, st.calcifyWho = clock - 11, NAME
+    st.calcifications, st.calcificationsWho = 2, NAME
+    expect(round()).toBe(T("cast magma at <T>"))         -- the fire route (not scalded); planS: emanation earth
+    expect(st.stalledWho).toBe(NAME)
+  end)
+
+  it("G: the earth emanation and the calcification count belong to one target (a switch that skipped reset)", function()
+    world({ mode = "water", scalded = true, reso = { earth = 1 } })
+    local st = magi.offense.state
+    magi.offense.noteCast("emanation earth", NAME)
+    st.calcifications, st.calcificationsWho = 2, NAME
+    expect((magi.offense.freezePhase())).toBeTrue()
+    target = "Othername"                                 -- the basher switched; no "changed target" reset
+    expect((magi.offense.freezePhase())).toBeFalse()     -- planS: the old target's emanation opened this one's phase
+    expect((magi.offense.glaciateStalled())).toBeFalse() -- planS: the old target's two windows stalled this one
+    magi.offense.noteCalcify("Othername")
+    expect(st.calcifications).toBe(1)
+    target = NAME
+  end)
+
+  it("I: 026's torso line runs noteCalcify; 021's six rows stamp the planes, the counts only for our target", function()
+    world({ mode = "water" })
+    -- Modelled on 026's pattern (no capture of this row in kb/raw).
+    fireLine(TRIGGERS .. "general/026_Calcify.lua", "You sense calcification setting in across the torso of " .. NAME .. ".")
+    expect(magi.offense.calcifyAge()).toBe(0)
+    expect(magi.offense.state.calcifications).toBe(1)
+    expect(magi.offense.torsoCalcified()).toBeTrue()
+    -- Each row built from its pattern in 021 (no first-person capture in kb/raw), at a bystander, then at our target.
+    local ROWS = {
+      { "You weave fire and earth and bubbling magma boils into existence to wash over %s in a skin-melting tide.", { "earth", "fire" } },
+      { "Weaving the elements of fire and water, you attempt to rip the excess water from the body of %s.", { "fire", "water" } },
+      { "You click your fingers and lightning strikes from the air to smite %s.", { "air", "fire" } },
+      { "You tap the Elemental Plane of Earth, summoning up a flurry of rocks to bombard %s.", { "air", "earth" } },
+      { "You form a lash of fire, and send it to scorch the flesh of %s.", { "fire" }, "firelashAt" },
+      { "You weave earth and water and a torrent of thick mud thunders forth to roll over %s, knocking him sprawling.", { "earth", "water" }, "mudslideAt" },
+    }
+    local tt = tempTimer
+    for _, row in ipairs(ROWS) do
+      for _, who in ipairs({ "Somebody", NAME }) do
+        world({ mode = "water" })
+        clock = clock + 1
+        fireLine(TRIGGERS .. "general/021_Spell_Outcomes.lua", string.format(row[1], who))
+        for _, p in ipairs(row[2]) do
+          if magi.resonanceAt[p] ~= clock then error(row[1] .. " at " .. who .. ": plane " .. p .. " not stamped", 0) end
+        end
+        if row[3] then expect(magi.offense.state[row[3]] ~= nil).toBe(who == NAME) end
+      end
+    end
+    tempTimer = tt
+  end)
+
+  it("I: enamation/004's line stamps the emanation (noteCast): the freeze phase opens, the setup firelash counts again", function()
+    world({ mode = "water", scalded = true, reso = { earth = 1 } })
+    magi.offense.noteCast("firelash", NAME)
+    expect(magi.offense.setupFirelashSpent()).toBeTrue()
+    expect((magi.offense.freezePhase())).toBeFalse()
+    clock = clock + 1
+    fireLine(TRIGGERS .. "enamation/004_Earth_Emanation.lua", "The might of elemental Earth thrumming within your bones, you point a primordial staff at "
+      .. NAME .. " and an intangible wave of power strikes forth to smite him.")
+    local phase, why = magi.offense.freezePhase()
+    expect(phase).toBeTrue()
+    expect(why).toBe("the torso emanation is in")
+    expect(magi.offense.setupFirelashSpent()).toBeFalse()
   end)
 end)
 

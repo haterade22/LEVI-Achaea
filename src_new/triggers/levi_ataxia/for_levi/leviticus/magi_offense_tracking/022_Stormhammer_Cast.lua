@@ -49,6 +49,12 @@ if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyn
   pcall(ataxia.mnemosyne.magiKite.onCast, "stormhammer")
 end
 
+-- The Magi routes' stormhammer exit (mage/004 noteStormCast): the names the send recorded are stamped on THIS line,
+-- not at the send, so a round the queue replaced blocks nothing.
+if magi and magi.offense and magi.offense.noteStormCast then
+  pcall(magi.offense.noteStormCast)
+end
+
 -- HIGHLIGHT AND ECHO (v4.7.532, user 2026-11-28: "highlight and echo stormhammer so it is noticeable").
 -- The whole cast is ~196 characters, so the server wraps it and THIS row ends before the target's
 -- name. The rows that follow are read by a line trigger (the next 6 rows): a row is taken when it

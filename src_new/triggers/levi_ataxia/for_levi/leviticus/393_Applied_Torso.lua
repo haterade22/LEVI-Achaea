@@ -82,12 +82,19 @@ if isTargeted(matches[2]) then
   local function torsoCured()
     if magi and magi.offense and magi.offense.noteTorsoCured then magi.offense.noteTorsoCured(who) end
   end
+  -- This application's token (mage/004 noteTargetSalve, set below; the timers read it when they run). When 025's
+  -- "The fires consuming <T> diminish somewhat." follows this row, it was a MENDING, and the restoration these timers
+  -- assume never happened (mage/004 noteMendingRow, the second review's item B): they then erase nothing.
+  local salveToken
+  local function mending()
+    return magi and magi.offense and magi.offense.salveVoided and magi.offense.salveVoided(salveToken) or false
+  end
 
   -- Hypothermia logic
   if haveAff("hypothermia") then
       if haveAff("timeflux") then
           tempTimer(6.5, function()
-              if target ~= who then return end
+              if target ~= who or mending() then return end
               erAff("hypothermia")
               ataxia_boxEcho("they cured hypothermia", "DodgerBlue")
           end)
@@ -95,7 +102,7 @@ if isTargeted(matches[2]) then
       else
           salvetimer = 3.5 * (target_salveSlow and target_salveSlow() or 1)
           tempTimer(salvetimer, function()
-              if target ~= who then return end
+              if target ~= who or mending() then return end
               erAff("hypothermia")
               ataxia_boxEcho("they cured hypothermia", "DodgerBlue")
           end)
@@ -104,7 +111,7 @@ if isTargeted(matches[2]) then
   -- Scalded + Calcified Torso
   elseif haveAff("scalded") and haveAff("calcifiedtorso") and torso <= 199 then
       tempTimer(6.5, function()
-          if target ~= who then return end
+          if target ~= who or mending() then return end
           erAff("calcifiedtorso")
           torsoCured()
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
@@ -112,7 +119,7 @@ if isTargeted(matches[2]) then
       salvetimer = 6.5
   elseif haveAff("scalded") and haveAff("calcifiedtorso") and torso >= 200 then
       tempTimer(6.5, function()
-          if target ~= who then return end
+          if target ~= who or mending() then return end
           erAff("calcifiedtorso")
           torsoCured()
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
@@ -122,7 +129,7 @@ if isTargeted(matches[2]) then
   -- Calcified torso only (no scald)
   elseif haveAff("calcifiedtorso") and not haveAff("scalded") and torso <= 199 then
       tempTimer(4, function()
-          if target ~= who then return end
+          if target ~= who or mending() then return end
           erAff("calcifiedtorso")
           torsoCured()
           ataxia_boxEcho("they cured Torso Damage", "DodgerBlue")
@@ -130,7 +137,7 @@ if isTargeted(matches[2]) then
       salvetimer = 3.5
   elseif haveAff("calcifiedtorso") and not haveAff("scalded") and torso >= 200 then
       tempTimer(4, function()
-          if target ~= who then return end
+          if target ~= who or mending() then return end
           erAff("calcifiedtorso")
           torsoCured()
           ataxia_boxEcho("they cured ******* Lvl 2 Torso *****", "DodgerBlue")
@@ -148,7 +155,7 @@ if isTargeted(matches[2]) then
   -- holds, a restoration's (salvetimer) or, for any other salve, the ordinary one. A bluff row returned above, so it
   -- never re-stamps the window of the first application.
   if magi and magi.offense and magi.offense.noteTargetSalve then
-    magi.offense.noteTargetSalve(matches[2], salvetimer or nil)
+    salveToken = magi.offense.noteTargetSalve(matches[2], salvetimer or nil)
   end
 
   -- Apply salve balance if any timer was set

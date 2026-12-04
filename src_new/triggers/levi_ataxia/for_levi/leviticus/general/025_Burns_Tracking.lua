@@ -73,7 +73,10 @@ elseif line:find("fires consuming") then
   if tgt == target then
     -- Pharaus's fire path 2 (mage/004, v4.7.615): a mending on a burn while a limb is broken, before the
     -- conflagration, is a target that cures burns before limbs. Read before this line clears `conflagrated`.
+    -- Only a mending counts: their body salve row just before this one (noteBurnCure).
     if magi.offense.noteBurnCure then magi.offense.noteBurnCure(tgt) end
+    -- That body salve row was a mending, not a restoration: 393's torso cure for it is void (noteMendingRow).
+    if magi.offense.noteMendingRow then magi.offense.noteMendingRow(tgt) end
     magi.offense.state.burns = math.max((magi.offense.state.burns or 0) - 1, 0)
     tburns = magi.offense.state.burns
     if magi.offense.state.burns == 0 then

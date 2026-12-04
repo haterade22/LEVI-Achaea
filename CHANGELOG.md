@@ -66,10 +66,25 @@ stalls against a perfect server-side curer. **The stormhammer's exit**: the sim 
 one is lower than the one before it (or it is the first); otherwise the route goes on, and it is tried again after
 10 s (`stormhammerRetryAfter`). Every kill site, and a send through `magi.storm`, takes part.
 
-**Tests.** `test_magi_pharaus.lua` (52): every route through the real V3, offense, aliases and triggers, and walks of
+**The second review** (magi.md, "The second review of plan S"). **Our target's death (401) resets the routes**: a
+rematch with the same name raised no target change, so `cc` began on the glaciate route and `vv` on the fire route;
+and 20 s without a `cc` round starts the lock clock again. **A body mending is no restoration**: the earth emanation
+puts the calcified torso in V3, so 393 read every body salve as a restoration and its timer erased the torso. When
+"The fires consuming <T> diminish somewhat." comes within 0.3 s of that row, the window is an ordinary salve's and the
+timer erases nothing. **Path 2 counts only a mending** (that body row just before the burn row), not a tree or a class
+cure. **The stormhammer**: no pick while our target is out of the room (gmcp does not list it and no line of theirs
+since), as 005 then cast at the others and nothing ever stopped it; and the stamp moved from the send to 022's cast
+line, so a round the queue replaced no longer blocks it for 10 s. **The torso kill** stops after 2 earth emanations per
+calcification (`torsoKillMax`; `vv`, `xx`, `cc`, P6), and `vv` tests the stall first. **The efreeti reminder** is
+once per session and reads only our target's efreeti. **The emanation and the calcification count have an owner**, for a
+switch that skipped the reset. **`cc`'s 12 s** count from the last round its lock pieces rose, so one cure does not
+abandon a lock that is coming.
+
+**Tests.** `test_magi_pharaus.lua` (64): every route through the real V3, offense, aliases and triggers, and walks of
 `xx` (both paths), `vv` (torso cured, and not) and `cc` through a model of resonance and its fade; each fix was broken
 back (fire 3 held, the 004 record, the 025 count, path 2's conflagrate gate, the asthma gate, P6's torso, the freeze
-window; plan S's 22 cases, the review's 22 and the stormhammer's 12) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
+window; plan S's 22 cases, the review's 22, the stormhammer's 12 and the second review's 15) and a test failed. The
+second review's tests run the real 401, 393, 025, 022, 026, 021 (all six rows) and `enamation/004` triggers. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
 assert the new routes. The tutorial's duel lessons and `magi help` describe the routes.
 
 ---

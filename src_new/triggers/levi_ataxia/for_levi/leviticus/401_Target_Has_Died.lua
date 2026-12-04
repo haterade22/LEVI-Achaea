@@ -70,6 +70,10 @@ if type(target) == "string" then
 		ataxia_resetTargetBals()
     if ataxiaTemp.lastAssess then ataxiaTemp.lastAssess = 100 end
     twohanded_resetFractures()
+    -- The Magi routes' per-target state (mage/004 reset: the cc lock clock, the glaciate stall, the calcifications):
+    -- a rematch with the same name gets no "changed target" event (016 switchTarget returns at "Same target"), so
+    -- without this it started cc on the glaciate route and vv on the fire route (the second review, item A).
+    if magi and magi.offense and magi.offense.reset then magi.offense.reset() end
     expandAlias("res")
 	end
 end
