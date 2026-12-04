@@ -104,21 +104,32 @@ again and again, in a burning room whose exits were northeast and south only. No
   nothing, echoes "not moving <dir>: the server said there is no exit <dir> here; rerouting." and re-ticks.
   A retry of the move in flight is not a new pick.
 - **The backstop (the maintainer: "It should've realized that after sending the message 3 to 5 times"):**
-  `ataxiaTemp.mnemWalls.streak` counts each `Room.WrongDir` and each refused pick in the SAME direction with
-  no arrival after a move between them. An arrival after a move, each ripple reset, each resume and `mnem
+  `ataxiaTemp.mnemWalls.streak` counts each `Room.WrongDir` and each refused pick in the SAME ROOM, whatever the
+  direction (v4.7.606; two condemned doors in turn used to never reach 3), with no arrival after a move between them. An arrival after a move, each ripple reset, each resume and `mnem
   explore` clear the count. A look with no move in flight does not: under dead reckoning a look can give the
   room a new number, where the refused direction is not condemned. The once-per-ripple failed-exit rescue
   clears `noExit` but keeps the count.
 - **No manual move (v4.7.606; the maintainer, 2026-12-04: "All you have to do is LOOK or QL, identify the room
   exits, identify the room you already mapped and move to the room you haven't. There should be no manual
   movement really required").** v4.7.605 stopped the sweep at the third refusal ("move by hand"). Now
-  `wallBreak` (008) runs at `WALL_STREAK_STOP` (3): it sends `ql`, so the exits line re-reads the room's real
-  doors, and re-ticks after `WALL_LOOK_SETTLE` (1 s). A third refusal within `WALL_REREAD_FOR` (60 s) of that
+  `wallBreak` (008) runs at `WALL_STREAK_STOP` (3): it sends `ql`, so the exits line adds the doors the room
+  lists (outside dementia `MAP.onExitsLine` only ADDS: a phantom door that gmcp pushes again stays, and only
+  `noExit` keeps the step out from it), and re-ticks after `WALL_LOOK_SETTLE` (1 s). A third refusal within `WALL_REREAD_FOR` (60 s) of that
   look leaves through a real door of the room (`realExitOut`: a door into a room not entered first, else a
-  door into a mapped one; the refused and the condemned doors never; lava never; the hazards of
-  `M._stepRefusal` in the first pass only). The arrival ends the count. The look is keyed on time, not on the
-  room, because under dead reckoning a look gives the room a new number. Only a room that lists no other door
-  stops the sweep: "the server refused <dir> and this room lists no other exit".
+  door into a mapped one; the refused and the condemned doors never; lava never; a door a glance showed 2+
+  greater elementals behind never (`M._greaterHeld`, v4.7.606: if only held doors are left the sweep waits
+  `WALL_HELD_WAIT` 5 s with an echo, it does not stop); the hazards of `M._stepRefusal` in the first pass
+  only). That step runs the tick's gates first (`M._navRefusal`, `M._roomHasDenizens`): a refusal or a
+  denizen schedules a tick and keeps the phase. The arrival ends the count AND the look time (`rereadAt`, v4.7.606:
+  a `ql` in room A must not make room B skip its own look). The look is keyed on time, not on the room, because
+  under dead reckoning a look gives the room a new number. Only a room that lists no other door stops the sweep:
+  "the server refused <dir> and this room lists no other exit", or "... no exits were read for this room" when
+  the list is empty and no "no obvious exits" line came (no data is not no exits, v4.7.260).
+- **Dead reckoning is disarmed at each give-up (v4.7.606).** `MAP.drArm` is set when a sweep move is sent and
+  the first room event after it is credited as the step. A refused move left it armed, so wallBreak's `ql`
+  moved the map one cell into the wall. `disarmReckoning()` (008) runs in `onWrongDir`, the move timeout (the
+  give-up and the numb-wait branch), the ice and the wall caps and the fall/gravehands cap. A retry re-arms
+  through `_exploreMove`. `M._disarmMove` (the swarm taking over) does not: its move may still land.
 
 Tests: `test_mnemosyne.lua`, the cases after "pathKnown routes over the exit graph". Each part, reverted,
 fails one of them (the patrol's `blocked`, the arrival reset, a reset on a look, a route that reads

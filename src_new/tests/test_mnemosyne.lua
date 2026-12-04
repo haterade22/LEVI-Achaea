@@ -4237,6 +4237,167 @@ describe("ripple map graph", function()
     if not ok then error(err, 0) end
   end)
 
+  -- v4.7.606: the safety filters of realExitOut and the wall count, each with its own break-back.
+  local function wallRig(fn)
+    local realSend, realSwarm, realNav, realHas = send, M.swarm, M._navRefusal, M._roomHasDenizens
+    local sent = {}
+    local ok, err = pcall(function()
+      send = function(c) sent[#sent + 1] = c end
+      M.swarm = { moveLocked = function() return false end }
+      M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
+      M.explore.failed, M.explore.lavaRooms, M.explore.lavaEdges = {}, {}, {}
+      M.explore.greaterEdges = {}
+      ataxiaTemp.mnemWalls = nil
+      MAP.reset()
+      fn(sent)
+    end)
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
+    M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
+    M.explore.lavaRooms, M.explore.lavaEdges, M.explore.greaterEdges = {}, {}, {}
+    send, M.swarm, M._navRefusal, M._roomHasDenizens = realSend, realSwarm, realNav, realHas
+    if not ok then error(err, 0) end
+  end
+
+  it("realExitOut never takes a lava door", function()
+    wallRig(function()
+      MAP.onRoom(1, "A", { northeast = 0, south = 0 }, nil)
+      M.explore.lavaEdges = { [1] = { northeast = { at = 1 } } }
+      expect(M._realExitOut(1, "north")).toBe("s")
+      -- the second pass drops the grid/step hazards but never a lava door
+      MAP.rooms[1].exits = { north = 0, northeast = 0 }
+      expect(M._realExitOut(1, "north")).toBeNil()
+    end)
+  end)
+
+  it("realExitOut never takes a door in noExit, nor the refused door itself", function()
+    wallRig(function()
+      MAP.onRoom(1, "A", { north = 0, northeast = 0, south = 0 }, nil)
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { northeast = true } } }
+      expect(M._realExitOut(1, "north")).toBe("s")     -- not ne (condemned), not n (refused)
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { northeast = true, south = true } } }
+      expect(M._realExitOut(1, "north")).toBeNil()     -- only the refused one is left
+    end)
+  end)
+
+  it("realExitOut never takes a direction with no grid offset", function()
+    wallRig(function()
+      MAP.onRoom(1, "A", { north = 0, up = 0 }, nil)
+      expect(M._realExitOut(1, "north")).toBeNil()
+    end)
+  end)
+
+  it("realExitOut prefers a door into an unentered room to one into a visited room", function()
+    wallRig(function()
+      MAP.onRoom(1, "A", { north = 0, east = 2, south = 0 }, nil)
+      MAP.rooms[2] = { num = 2, name = "B", exits = { west = 1 }, edges = {}, visited = true }
+      expect(M._realExitOut(1, "north")).toBe("s")     -- s is unentered, e is visited
+    end)
+  end)
+
+  it("realExitOut never takes a door that a glance showed holds greater elementals; the wall waits", function()
+    wallRig(function(sent)
+      MAP.onRoom(1, "A", { northeast = 0, south = 2 }, nil)
+      MAP.rooms[2] = { num = 2, name = "B", exits = { north = 1 }, edges = {}, visited = true }
+      M.explore.greaterEdges = { [1] = { northeast = { n = 2, at = getEpoch() } } }
+      expect(M._realExitOut(1, "north")).toBe("s")     -- the visited south, not the held unentered ne
+      -- only a held door left: wait, never stop and never walk into it
+      MAP.rooms[1].exits = { northeast = 0 }
+      local out, why = M._realExitOut(1, "north")
+      expect(out).toBeNil()
+      expect(why).toBe("held")
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() }
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(M.explore.on).toBeTrue()
+      expect(M.explore.moving).toBeFalse()
+      expect(#sent).toBe(0)
+    end)
+  end)
+
+  it("a second wall after the 60 s window looks again; inside it, it leaves", function()
+    wallRig(function(sent)
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() - 61 }
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(sent[#sent]).toBe("ql")                   -- 61 s: a look again, no step out
+      expect(M.explore.moving).toBeFalse()
+      for _ = 1, 3 do M._exploreMove("n") end          -- inside the window now
+      expect(M.explore.moving).toBeTrue()
+      expect(M.explore.fromDir).toBe("s")
+    end)
+  end)
+
+  it("the step out runs the tick's gates: a refusal or a denizen holds it and keeps the phase", function()
+    wallRig(function(sent)
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() }
+      M._roomHasDenizens = function() return true end
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(M.explore.moving).toBeFalse()
+      expect(ataxiaTemp.mnemWalls.rereadAt ~= nil).toBeTrue()
+      M._roomHasDenizens = function() return false end
+      M._navRefusal = function() return "paused at the boon screen" end
+      M._exploreMove("n")
+      expect(M.explore.moving).toBeFalse()
+      M._navRefusal = function() return nil end
+      M._exploreMove("n")                              -- the gates are open: it leaves
+      expect(M.explore.moving).toBeTrue()
+      expect(M.explore.fromDir).toBe("s")
+    end)
+  end)
+
+  it("an arrival after a move clears the count and the look time; a look does not", function()
+    wallRig(function()
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      ataxiaTemp.mnemWalls = { noExit = {}, streak = { room = 1, dir = "north", n = 2 }, rereadAt = getEpoch() }
+      M._onExploreRoom()                               -- a look
+      expect(ataxiaTemp.mnemWalls.rereadAt ~= nil).toBeTrue()
+      M.explore.moving, M.explore.fromRoom = true, 1
+      MAP.onRoom(2, "B", { north = 1 }, "south")
+      M._onExploreRoom()                               -- the arrival
+      expect(ataxiaTemp.mnemWalls.rereadAt).toBeNil()
+      expect(ataxiaTemp.mnemWalls.streak).toBeNil()
+    end)
+  end)
+
+  it("two condemned doors picked in turn reach the third pick and the QL", function()
+    wallRig(function(sent)
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true, west = true } } }
+      M._exploreMove("n"); M._exploreMove("w")
+      expect(#sent).toBe(0)
+      M._exploreMove("n")
+      expect(sent[1]).toBe("ql")
+    end)
+  end)
+
+  it("the stop reason tells no exits read from no other exit", function()
+    wallRig(function()
+      local why
+      local realStop = M._exploreStop
+      M._exploreStop = function(w) why = w end
+      MAP.onRoom(1, "A", {}, nil)                      -- nothing was read
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() }
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(why:find("no exits were read", 1, true) ~= nil).toBeTrue()
+      MAP.rooms[1].exitsTextZero = true                -- "There are no obvious exits." was read
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } }, rereadAt = getEpoch() }
+      for _ = 1, 3 do M._exploreMove("n") end
+      expect(why:find("lists no other exit", 1, true) ~= nil).toBeTrue()
+      M._exploreStop = realStop
+    end)
+  end)
+
+  it("pathKnown keeps the inference for a room whose list was never read, and none for 'no obvious exits'", function()
+    MAP.reset()
+    MAP.rooms[1] = { num = 1, name = "A", exits = {}, edges = {}, visited = true }
+    MAP.rooms[2] = { num = 2, name = "B", exits = { south = 1 }, edges = {}, visited = true }
+    expect(MAP.pathKnown(1, 2)[1]).toBe("n")          -- never read: the neighbour's south stands
+    MAP.rooms[1].exitsTextZero = true
+    expect(MAP.pathKnown(1, 2)).toBeNil()             -- read as zero exits: no door out
+  end)
+
   it("resets the graph only when the ripple number changes", function()
     MAP.reset()
     MAP._ripple = 5
@@ -5324,6 +5485,40 @@ describe("dead reckoning under dementia", function()
     MAP.drMoved("down")
     expect(MAP.dr.x).toBe(0)
     expect(MAP.dr.y).toBe(0)
+  end)
+
+  -- v4.7.606 (S1): a refused move left the reckoning armed, so the `ql` that wallBreak sends was
+  -- credited as one cell INTO the wall ("before dr:0,0 after dr:0,1"), and every later cell was off.
+  it("a refused move disarms the reckoning: wallBreak's QL is a look, not a step", function()
+    local realSend, realSwarm, realBasher = send, M.swarm, ataxiaBasher
+    local sent = {}
+    local ok, err = pcall(function()
+      send = function(c) sent[#sent + 1] = c end
+      M.swarm = { moveLocked = function() return false end }
+      ataxiaBasher = ataxiaBasher or {}
+      ataxiaBasher.inMnemosyne = true
+      fresh()
+      ataxiaTemp.mnemWalls = nil
+      look({ northeast = 0, south = 0 })
+      expect(MAP.current).toBe("dr:0,0")
+      M.explore.on, M.explore.tacticalMove = true, false
+      M._exploreMove("n")                              -- armed
+      expect(MAP._drArmed ~= nil).toBeTrue()
+      M.onWrongDir("north")                            -- the server refused it
+      expect(MAP._drArmed).toBeNil()
+      for _ = 1, 2 do M._exploreMove("n") end          -- two more refused picks
+      expect(sent[#sent]).toBe("ql")
+      MAP.drArrive({ northeast = 0, south = 0 })       -- the ql's Room.Info
+      expect(MAP.current).toBe("dr:0,0")
+    end)
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
+    M.explore.on, M.explore.moving, ataxiaTemp.mnemWalls = false, false, nil
+    ataxiaBasher.inMnemosyne = realBasher and realBasher.inMnemosyne or nil
+    MAP.drForce = nil
+    send, M.swarm = realSend, realSwarm
+    if not ok then error(err, 0) end
   end)
 
   MAP.drForce = nil -- restore for anything after us

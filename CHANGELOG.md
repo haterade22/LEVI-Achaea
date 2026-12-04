@@ -22,8 +22,21 @@ said northeast and south only.
   of the room: one into a room it has not entered first, else one into a mapped room. It stops only when
   the room lists no other exit, and says so.
 
-**Tests.** Four new or changed cases in `test_mnemosyne.lua`; each part of the fix, reverted, fails one of
-them. Not yet seen in the live game.
+**Review fixes (same version, before release).**
+- Under dementia a refused move left the dead reckoning armed, so the `ql` was credited as a step into the
+  wall and every later cell was off by one. It is now disarmed at each give-up (WrongDir, the move timeout,
+  the ice and wall caps, the fall and gravehands cap).
+- The step out of a wall loop skips a door a glance showed greater elementals behind (the v4.7.431 rule); if
+  only such doors are left it waits 5 s with a reason instead of stopping.
+- The step out runs the tick's gates (paused at the boon screen, denizens here) and keeps its phase when one holds.
+- The look time is cleared with the count at the arrival after a move, so room B does not skip its own look.
+- Two stop reasons: "lists no other exit" and "no exits were read for this room".
+- The wall count is per room, whatever the direction, so two condemned doors picked in turn reach 3.
+- Words: the exits line only ADDS doors outside dementia; `noExit` is what keeps the step out of a phantom door.
+
+**Tests.** Four new or changed cases in `test_mnemosyne.lua` for the first fix, and twelve for the review
+fixes (each safety filter of the step out, the 60 s window, the arrival reset, `mayLeave`'s no-obvious-exits
+branch); each part, reverted, fails one of them. Not yet seen in the live game.
 
 **Docs.** `.claude/projects/mnemosyne/07-explorer.md` ("A condemned exit is never routed or sent again"),
 `.claude/AGENTS.md` ("Fix every consumer").

@@ -50,6 +50,7 @@ local FAST_TICK = 0.15 -- on a DENIZEN change (a kill): denizensHere is already 
 local MOVE_TIMEOUT = 5 -- a move that produces no arrival -> retry / unstick
 local WALL_STREAK_STOP = 3 -- the same refused direction this many times with no arrival -> wallBreak (v4.7.605; no stop since 2026-12-04)
 local WALL_REREAD_FOR = 60 -- s after a wall's `ql` in which the next third refusal leaves through a real exit
+local WALL_HELD_WAIT = 5 -- s to wait when the only other doors hold greater elementals (v4.7.606)
 local WALL_LOOK_SETTLE = 1.0 -- s for the `ql` answer (the exits line) to land before the next pick
 local MOVE_RETRIES = 1 -- re-send a stalled move this many times before condemning the exit
 local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait this long, do not re-send (v4.7.357)
@@ -345,13 +346,26 @@ local function wallState()
 end
 M._wallState = wallState -- for the tests
 
+-- A SENT MOVE THAT FAILED OR WAS GIVEN UP LEAVES THE DEAD RECKONING UNARMED (v4.7.606). drArm is set
+-- when a sweep move is sent and the first room event after it is credited as the step; a refused move
+-- then a `ql` (wallBreak, the exits ask) would be credited as one cell INTO the wall, and every later
+-- cell is off by one. Called at each give-up: WrongDir, the move timeout, the ice/wall caps, a cap of
+-- falls or gravehands. A retry re-sends through _exploreMove, which arms again.
+local function disarmReckoning()
+  if MAP and MAP.drDisarm then MAP.drDisarm() end
+end
+M._disarmReckoning = disarmReckoning
+
 -- A real door out of `num`, the refused `dir` and every condemned door aside: a door into a room we
 -- have not entered first, else a door into a mapped one; the hazards of M._stepRefusal (lava, the grid
--- edge) count in the first pass only. Short form, or nil when the room lists no other door.
+-- edge) count in the first pass only. A door a glance showed 2+ greater elementals behind
+-- (M._greaterHeld, v4.7.431) is never taken, in either pass. Short form, or nil when the room lists no
+-- other door; the second value is "held" when the only doors left are held ones (v4.7.606).
 local function realExitOut(num, dir)
   local r = MAP.rooms and MAP.rooms[num]
   if not r then return nil end
   local nref = (MAP.normDir and MAP.normDir(dir)) or dir
+  local heldSeen = false
   for pass = 1, 2 do
     local fresh, known = {}, {}
     for d, dest in pairs(r.exits or {}) do
@@ -359,6 +373,7 @@ local function realExitOut(num, dir)
         and not (wallState().noExit[num] or {})[d]
         and (pass == 2 or not M._stepRefusal(num, d))
         and not (M.edgeIsLava and M.edgeIsLava(num, d))
+      if ok and M._greaterHeld(num, d) then ok = false; heldSeen = true end
       if ok then
         local to = (type(dest) == "number" and dest ~= 0) and MAP.rooms[dest] or nil
         if to and to.visited then known[#known + 1] = d else fresh[#fresh + 1] = d end
@@ -368,7 +383,7 @@ local function realExitOut(num, dir)
     local pick = fresh[1] or known[1]
     if pick then return (MAP.shortDir and MAP.shortDir(pick)) or pick end
   end
-  return nil
+  return nil, heldSeen and "held" or nil
 end
 M._realExitOut = realExitOut -- for the tests
 
@@ -403,19 +418,23 @@ M._condemnedStep = condemnedStep -- for the tests
 -- NO MANUAL MOVE (the maintainer, 2026-12-04: "All you have to do is LOOK or QL, identify the room
 -- exits, identify the room you already mapped and move to the room you haven't. There should be no
 -- manual movement really required"). v4.7.605 stopped the sweep at the third refusal ("move by
--- hand"). Now the third refusal sends `ql`: the exits line re-reads the room's real doors
--- (MAP.onExitsLine), the count starts again, and the next tick picks from them. A third refusal
+-- hand"). Now the third refusal sends `ql`: the exits line adds the doors the room lists
+-- (MAP.onExitsLine only ADDS outside dementia, so a phantom door that gmcp pushes again stays; only
+-- noExit keeps the step out from it), the count starts again, and the next tick picks. A third refusal
 -- within WALL_REREAD_FOR s of that look leaves through a real door of the room (realExitOut): any
 -- door but the refused one moves us on, and the arrival ends the count. The look is keyed on time,
--- not on the room: under dead reckoning a look gives the room a new number. Only a room that lists
--- no other door stops the sweep, with why. Returns nothing; the caller returns after it.
+-- not on the room: under dead reckoning a look gives the room a new number, but an ARRIVAL after a move
+-- clears it (v4.7.606, so a look in room A never makes room B skip its own). Only a room that lists
+-- no other door stops the sweep, with why; a door held for greater elementals waits instead.
+-- The phase-2 step runs the tick's gates first (navRefusal, denizens) and keeps the phase when one holds.
+-- Returns nothing; the caller returns after it.
 local function wallBreak(dir, n, what)
   local w = wallState()
-  w.streak = nil
   local t = (getEpoch and getEpoch()) or 0
   local here = MAP and MAP.current
   local at = tonumber(w.rereadAt)
   if not (at and t - at >= 0 and t - at <= WALL_REREAD_FOR) then
+    w.streak = nil
     w.rereadAt = t
     M._exploreEcho("<red>" .. what .. " " .. tostring(dir) .. " " .. n .. " times<reset>: reading this room's exits"
       .. " again (<cyan>QL<reset>), then taking a real one.")
@@ -423,25 +442,51 @@ local function wallBreak(dir, n, what)
     M._scheduleTick(WALL_LOOK_SETTLE)
     return
   end
-  local out = here and realExitOut(here, dir)
+  local out, why
+  if here then out, why = realExitOut(here, dir) end
   if out then
+    -- The sweep's own gates first: this step skipped them (v4.7.606). Keep the phase and the count.
+    local nav = M._navRefusal()
+    local busy = (not nav) and M._roomHasDenizens()
+    if nav or busy then
+      M._exploreEcho("<yellow>" .. what .. " " .. tostring(dir) .. " again<reset>: not leaving by " .. out .. " yet ("
+        .. (nav or "denizens here") .. ").")
+      M._scheduleTick()
+      return
+    end
+    w.streak = nil
     w.rereadAt = nil
     M._exploreEcho("<red>" .. what .. " " .. tostring(dir) .. " again<reset> after a fresh look: leaving through "
       .. out .. " (a real exit of this room) to break the loop.")
     M._exploreMove(out)
     return
   end
-  M._exploreStop("the server refused " .. tostring(dir) .. " and this room lists no other exit")
+  if why == "held" then
+    M._exploreEcho("<yellow>" .. what .. " " .. tostring(dir) .. " again<reset>: the only other doors hold greater"
+      .. " elementals (glance) -- waiting, not stopping.")
+    M._scheduleTick(WALL_HELD_WAIT)
+    return
+  end
+  w.streak, w.rereadAt = nil, nil
+  local r = here and MAP.rooms and MAP.rooms[here]
+  local read = r and (next(r.exits or {}) ~= nil or r.exitsTextZero)
+  -- No data is not the same answer as no exits (v4.7.260).
+  M._exploreStop("the server refused " .. tostring(dir) .. (read and " and this room lists no other exit"
+    or " and no exits were read for this room"))
 end
 
 local function wallStreak(dir)
+  -- Consecutive refused picks in the SAME ROOM, whatever the direction (v4.7.606): two condemned doors
+  -- picked in turn never reached 3 when the count was per direction. The last direction is kept.
   local nd = (MAP.normDir and MAP.normDir(dir)) or tostring(dir)
   local w = wallState()
   local s = w.streak
-  if s and s.dir == nd then
+  local room = MAP and MAP.current
+  if s and s.room == room and s.n then
     s.n = s.n + 1
+    s.dir = nd
   else
-    s = { dir = nd, n = 1 }
+    s = { room = room, dir = nd, n = 1 }
     w.streak = s
   end
   return s.n
@@ -1556,6 +1601,7 @@ function M._exploreMove(dir, isRetry)
     -- away from the fight, so the room is decided again instead: the tick sees the denizen.
     if numbFirst and MAP and MAP.current == M.explore.fromRoom
        and M._roomHasDenizens and M._roomHasDenizens() then
+      disarmReckoning()
       M.explore.moving = false
       M._exploreEcho("<yellow>a denizen came in while the move waited for the numb<reset> -- fighting here.")
       return M._exploreTick()
@@ -1577,6 +1623,7 @@ function M._exploreMove(dir, isRetry)
         M.explore.failed[M.explore.fromRoom][nd] = true
       end
     end
+    disarmReckoning()
     M.explore.moving = false
     if M.explore.tacticalMove then
       M.explore.tacticalMove = false
@@ -1669,6 +1716,7 @@ function M.onIceSlip()
       M.explore.failed[M.explore.fromRoom] = M.explore.failed[M.explore.fromRoom] or {}
       M.explore.failed[M.explore.fromRoom][nd] = true
     end
+    disarmReckoning()
     M.explore.moving = false
     if M.explore.tacticalMove then
       M.explore.tacticalMove = false
@@ -1720,6 +1768,7 @@ local function moveTripped(t)
   if n > t.cap then
     M._exploreEcho("<indian_red>" .. t.what .. "<reset> " .. t.cap .. " times -- re-deciding (exit kept).")
     if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
+    disarmReckoning()
     M.explore.moving = false
     return M._exploreTick()
   end
@@ -1779,6 +1828,7 @@ function M.onWallBlocked()
       M.explore.failed[M.explore.fromRoom] = M.explore.failed[M.explore.fromRoom] or {}
       M.explore.failed[M.explore.fromRoom][nd] = true
     end
+    disarmReckoning()
     M.explore.moving = false
     if M.explore.tacticalMove then
       M.explore.tacticalMove = false
@@ -1819,6 +1869,7 @@ function M.onWrongDir(dir)
   end
   if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
   M.explore.moving = false
+  disarmReckoning() -- the step was refused: a later look must not be credited as one (v4.7.606)
   if M.explore.tacticalMove then
     M.explore.tacticalMove = false
     if M.swarm and M.swarm.onMoveFailed then pcall(M.swarm.onMoveFailed) end
@@ -2691,7 +2742,10 @@ function M._onExploreRoom()
   end
   if not sameRoom then -- a genuine arrival (or we weren't moving): end the move
     -- An arrival after a move ends a wall count; a look (not moving) does not (v4.7.605).
-    if M.explore.moving then wallState().streak = nil end
+    if M.explore.moving then
+      local w = wallState()
+      w.streak, w.rereadAt = nil, nil -- the look belongs to the room it was asked in (v4.7.606)
+    end
     M.explore.moving = false
     M.explore.tacticalMove = false
     if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
