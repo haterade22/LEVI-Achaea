@@ -24,14 +24,23 @@ then checks them against the manual.
   `(LEVI): ` line. `ataxia_Echo` now calls `ataxiaEcho` (it was a second copy). A nil text prints "nil" and no
   longer stops the caller with an error.
 - `tools/check_style_guide.py` checks the module against the manual: the module is in the follows list, each
-  role's colours and echo tag, the state words, the literal tag of each `leviEcho`, `leviDebug` and
-  `leviStatusHeader` call (section 5) and the literal family of each `leviHighlight` call (section 6).
+  role's colours and echo tag, the state words, the eight highlight families (colour and bold), the Bash Log
+  tags, the literal tag of each `leviEcho`, `leviDebug` and `leviStatusHeader` call (section 5) and the literal
+  family of each `leviHighlight` call (section 6). A tag passed as a variable is not checked.
+- A debug line with no tag shows `[debug]`. `leviHighlight` returns `false` and a reason when its text is not
+  in the line, and then sets no colour.
 
-**Tests.** `test_style_module.lua` (26): the prefix; the root script's two echo functions, cut from
+**Tests.** `test_style_module.lua` (28): the prefix; the root script's two echo functions, cut from
 `_groups.yaml` and run; each colour name is in our colour table and none is of the orange family; the builders;
 and each cell and button string is equal to the wade map's own (`006`). With the hazard border changed by one
-digit in 047, that last test fails. `tools/test_check_style_guide.py` (31): each new check fails on a broken
+digit in 047, that last test fails. `tools/test_check_style_guide.py` (39): each new check fails on a broken
 fixture and passes on the real manual and code.
+
+**Review** (tier 2, one reviewer, four checklists): no CRITICAL or HIGH. One MEDIUM: the gate did not compare
+the highlight families and the Bash Log tags with the manual; fixed. Seven LOW, fixed: a state word in lower case
+in a status row, the `[levi:debug]` tag, a highlight on text that is not in the line, a nil description in
+`leviStatusHeader`, a space before the bracket of a call, an empty tag, a role entry over two lines. Open: a tag
+passed as a variable is not checked.
 
 **Not seen in Mudlet yet**: the new prefix colours.
 

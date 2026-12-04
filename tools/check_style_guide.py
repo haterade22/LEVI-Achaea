@@ -18,14 +18,21 @@ The manual is the one home of the LEVI look (the maintainer, 2026-12-04). This g
      carries the role's border colour: a role and its code cannot drift apart.
 
   5. The style module (`misc_scripts/047_Style.lua`) is in the follows list, so check 3 holds its colours.
-  6. For each role row of the palette table the module's `S.ROLE` has a line `<role> = {` that carries every
-     colour of the row's Fill, Border, Text and Hover / On cells and the row's echo tag as a quoted string.
+  6. For each role row of the palette table the module's `S.ROLE` has an entry `<role> = { ... }` (it may span
+     lines; a repeated field keeps its LAST value, as in Lua) whose values hold every colour of the row's Fill,
+     Border, Text and Hover / On cells, and whose `echo` is the row's echo tag.
   7. The state-word table of section 5 (header `Word`, `Echo tag`) and the module's `S.STATE` block hold
      exactly the same words with the same tags.
   8. Every literal first argument of `leviEcho(`, `leviDebug(` and `leviStatusHeader(` in `src_new` (not
      `src_new/tests`) is a subsystem tag of the tag table of section 5 (header `Area`, `Tags`).
   9. Every literal first argument of `leviHighlight(` in `src_new` (not `src_new/tests`) is a family of the
      highlight table of section 6 (header `Family`).
+ 10. The module's `S.HL` and the highlight table of section 6 hold the same families, each with the same
+     colour and the same bold.
+ 11. The module's `S.BASHTAG` and the Bash Log tag table of section 11 (header `Tags`, `Family`, `Colour`)
+     hold the same tags with the same colours.
+
+A literal tag or family is checked; a tag passed as a variable is not. An empty literal tag fails (it prints `[]`).
 
 It reads stylesheet strings only: a colour set through `setBackgroundColor(r, g, b)` is not seen.
 
@@ -39,8 +46,8 @@ import sys
 GUIDE = ".claude/projects/gui/style-guide.md"
 TABLE = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/007_Custom_Colour_Table.lua"
 MODULE = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/047_Style.lua"
-ECHO_CALL = re.compile(r"(?<![\w.])(leviEcho|leviDebug|leviStatusHeader)\(\s*\\?[\"']([^\"'\\]*)")
-HL_CALL = re.compile(r"(?<![\w.])(leviHighlight)\(\s*\\?[\"']([^\"'\\]*)")
+ECHO_CALL = re.compile(r"(?<![\w.])(leviEcho|leviDebug|leviStatusHeader)\s*\(\s*\\?[\"']([^\"'\\]*)")
+HL_CALL = re.compile(r"(?<![\w.])(leviHighlight)\s*\(\s*\\?[\"']([^\"'\\]*)")
 
 # Everywhere: a 6- or 8-digit hex (a 3-digit one would also match a Lua length such as `#add`), and an
 # rgb()/rgba() of any spelling.
@@ -117,6 +124,23 @@ def lua_block(lines, opener):
         if not line.lstrip().startswith("--"):
             out.append(line)
     return out if inside else None
+
+
+def lua_entries(lines):
+    """name -> body of each `name = { ... }` entry (it may span lines; no nested braces) of a block's lines.
+    A name that appears twice keeps its last entry."""
+    out = {}
+    for m in re.finditer(r"^\s*([A-Za-z_]\w*)\s*=\s*\{([^{}]*)\}", "".join(lines), re.M):
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+def lua_fields(body):
+    """key -> value of the `key = "text"`, `key = true` and `key = false` pairs of an entry; the LAST one wins."""
+    out = {}
+    for m in re.finditer(r'([A-Za-z_]\w*)\s*=\s*(?:"([^"]*)"|(true|false)\b)', body):
+        out[m.group(1)] = m.group(2) if m.group(2) is not None else m.group(3)
+    return out
 
 
 def calls(root, pattern):
@@ -251,28 +275,31 @@ def check(root, say):
         fail("%s is not in the follows list: add it, so that check 3 holds its colours" % MODULE)
     if MODULE in lines_of:
         mod = lines_of[MODULE]
-        # 6: one `<role> = {` line in S.ROLE for each role row, with its colours and its echo tag.
+        # 6: one `<role> = {` entry in S.ROLE for each role row, with its colours and its echo tag.
         role_lines = lua_block(mod, "S.ROLE")
         if role_lines is None:
             fail("%s has no S.ROLE table" % MODULE)
         else:
+            entries = lua_entries(role_lines)
             cols = {c: header.index(c) for c in ("Fill", "Border", "Text", "Hover / On fill") if c in header}
             for cells in table[1:]:
                 if len(cells) != len(header):
                     continue
                 role = cells[ri]
-                hit = [ln for ln in role_lines if re.match(r"\s*%s\s*=\s*\{" % re.escape(role.lower()), ln)]
-                if not hit:
-                    fail("S.ROLE has no line `%s = {` for the role %s" % (role.lower(), role))
+                if role.lower() not in entries:
+                    fail("S.ROLE has no entry `%s = {` for the role %s" % (role.lower(), role))
                     continue
+                fields = lua_fields(entries[role.lower()])
+                have_cols = {norm(v) for v in fields.values()}
                 want = set()
                 for c, i in cols.items():
                     want |= colours(cells[i])
-                for c in sorted(want - colours(hit[0])):
-                    fail("S.ROLE line of %s lacks the colour %s of the manual" % (role, c))
+                for c in sorted(want - have_cols):
+                    fail("S.ROLE entry of %s lacks the colour %s of the manual" % (role, c))
                 for tag in TICK.findall(cells[ei]):
-                    if '"%s"' % tag.strip() not in hit[0]:
-                        fail("S.ROLE line of %s lacks the echo tag \"%s\" of the manual" % (role, tag.strip()))
+                    if fields.get("echo") != tag.strip():
+                        fail("S.ROLE entry of %s has echo \"%s\", the manual says \"%s\""
+                             % (role, fields.get("echo"), tag.strip()))
         # 7: the state words.
         want_state = None
         for t in tables(text):
@@ -300,6 +327,61 @@ def check(root, say):
                 if have[w] != want_state[w]:
                     fail("S.STATE: %s is %s, the manual says %s" % (w, have[w], want_state[w]))
 
+        # 10: the highlight families. 11: the Bash Log tags.
+        want_hl, want_bash = None, None
+        for t in tables(text):
+            if t and "Family" in t[0] and "Highlight" in t[0]:
+                fi, hi = t[0].index("Family"), t[0].index("Highlight")
+                want_hl = {}
+                for cells in t[1:]:
+                    tick = TICK.findall(cells[hi])
+                    fam = cells[fi].strip("` ").lower()
+                    if fam and tick:
+                        want_hl[fam] = (tick[0].strip(), "bold" in cells[hi].lower())
+            if t and "Tags" in t[0] and "Family" in t[0] and "Colour" in t[0]:
+                ti, ci2 = t[0].index("Tags"), t[0].index("Colour")
+                want_bash = {}
+                for cells in t[1:]:
+                    tick = TICK.findall(cells[ci2])
+                    for tag in TICK.findall(cells[ti]):
+                        if tick:
+                            want_bash[tag.strip()] = tick[0].strip()
+        hl_lines = lua_block(mod, "S.HL")
+        if want_hl is None:
+            fail("%s has no highlight family table (header Family, Highlight)" % GUIDE)
+        elif hl_lines is None:
+            fail("%s has no S.HL table" % MODULE)
+        else:
+            have_hl = {}
+            for fam, body in lua_entries(hl_lines).items():
+                f = lua_fields(body)
+                have_hl[fam] = (f.get("colour"), f.get("bold") == "true")
+            for fam in sorted(set(want_hl) - set(have_hl)):
+                fail("S.HL lacks the family %s of the manual (%s, bold %s)" % ((fam,) + want_hl[fam]))
+            for fam in sorted(set(have_hl) - set(want_hl)):
+                fail("S.HL has the family %s, which the manual does not list" % fam)
+            for fam in sorted(set(have_hl) & set(want_hl)):
+                if have_hl[fam][0] != want_hl[fam][0]:
+                    fail("S.HL: %s is %s, the manual says %s" % (fam, have_hl[fam][0], want_hl[fam][0]))
+                if have_hl[fam][1] != want_hl[fam][1]:
+                    fail("S.HL: %s has bold %s, the manual says bold %s" % (fam, have_hl[fam][1], want_hl[fam][1]))
+        bash_lines = lua_block(mod, "S.BASHTAG")
+        if want_bash is None:
+            fail("%s has no Bash Log tag table (header Tags, Family, Colour)" % GUIDE)
+        elif bash_lines is None:
+            fail("%s has no S.BASHTAG table" % MODULE)
+        else:
+            have_bash = {}
+            for m in re.finditer(r'(?:\[\s*"([^"]+)"\s*\]|([A-Za-z_]\w*))\s*=\s*"([^"]*)"', "".join(bash_lines)):
+                have_bash[m.group(1) or m.group(2)] = m.group(3)
+            for tag in sorted(set(want_bash) - set(have_bash)):
+                fail("S.BASHTAG lacks the tag %s of the manual (%s)" % (tag, want_bash[tag]))
+            for tag in sorted(set(have_bash) - set(want_bash)):
+                fail("S.BASHTAG has the tag %s, which the manual does not list" % tag)
+            for tag in sorted(set(have_bash) & set(want_bash)):
+                if have_bash[tag] != want_bash[tag]:
+                    fail("S.BASHTAG: %s is %s, the manual says %s" % (tag, have_bash[tag], want_bash[tag]))
+
     # 8: the tags of leviEcho, leviDebug and leviStatusHeader calls.
     tags_ok, fams_ok = None, None
     for t in tables(text):
@@ -318,7 +400,9 @@ def check(root, say):
         fail("%s has no subsystem tag table (header Area, Tags)" % GUIDE)
     else:
         for rel, n, fn, arg in calls(root, ECHO_CALL):
-            if arg and arg not in tags_ok:
+            if arg == "":
+                fail("%s:%d %s(\"\") has an empty tag, which prints []" % (rel, n, fn))
+            elif arg not in tags_ok:
                 fail("%s:%d %s(\"%s\") uses a tag that is not in the manual (add it to the tag table first)"
                      % (rel, n, fn, arg))
     # 9: the families of leviHighlight calls.

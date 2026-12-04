@@ -57,7 +57,9 @@ describe("the prefix and the echo", function()
     expect(strip(out[2])).toBe("\n(LEVI): [swarm:debug] t")
     expect(out[2]:sub(-#"<grey>t")).toBe("<grey>t")
     leviDebug(nil, "u")
-    expect(strip(out[3])).toBe("\n(LEVI): [levi:debug] u")
+    expect(strip(out[3])).toBe("\n(LEVI): [debug] u")
+    leviDebug("x", "v")
+    expect(strip(out[4])).toBe("\n(LEVI): [x:debug] v")
   end)
 
   it("leviStatusHeader prints the prefix, STATUS and a grey rule", function()
@@ -66,6 +68,14 @@ describe("the prefix and the echo", function()
     expect(#out).toBe(2)
     expect(strip(out[1])).toBe("\n(LEVI): [setup] STATUS -- The Book")
     expect(out[2]).toBe("\n<grey>----------<reset>")
+  end)
+
+  it("leviStatusHeader with no description prints no ' -- ' part", function()
+    reset()
+    leviStatusHeader("setup", nil, 10)
+    expect(strip(out[1])).toBe("\n(LEVI): [setup] STATUS")
+    leviStatusHeader("setup", 5, 10)
+    expect(strip(out[3])).toBe("\n(LEVI): [setup] STATUS -- 5")
   end)
 
   it("ataxiaEcho and ataxia_Echo of the root script delegate to leviEcho, with no tag", function()
@@ -146,6 +156,7 @@ describe("text builders", function()
       "  <grey>curingset        <indian_red>MISSING<reset> <grey>(<cyan>aconfig curingset magi<grey>)<reset>")
     expect(S.row("offense", true)).toBe("  <grey>offense          <green>ON<reset>")
     expect(S.row("class", "Magi")).toBe("  <grey>class            <white>Magi<reset>")
+    expect(S.row("offense", "on")).toBe("  <grey>offense          <green>ON<reset>")
     expect(S.row("x", 4, "a hint")).toBe("  <grey>x                <white>4<reset> <grey>(a hint)<reset>")
     expect(S.row("a very long label here", "OFF")).toBe("  <grey>a very long label here <grey>OFF<reset>")
     expect(S.row("ab", "Magi", nil, nil, 5)).toBe("  <grey>ab   <white>Magi<reset>")
@@ -281,7 +292,7 @@ describe("leviHighlight", function()
   local function mock()
     calls = {}
     selectCurrentLine = function() calls[#calls + 1] = "line" end
-    selectString = function(t, n) calls[#calls + 1] = "str:" .. t .. ":" .. n end
+    selectString = function(t, n) calls[#calls + 1] = "str:" .. t .. ":" .. n; return 0 end
     fg = function(c) calls[#calls + 1] = "fg:" .. c end
     setBold = function(b) calls[#calls + 1] = "bold:" .. tostring(b) end
     deselect = function() calls[#calls + 1] = "deselect" end
@@ -310,6 +321,20 @@ describe("leviHighlight", function()
     end)
     restore()
     assert(r)
+  end)
+
+  it("text that is not in the line returns false and a reason, and sets no format", function()
+    mock()
+    selectString = function(t, n) calls[#calls + 1] = "str:" .. t .. ":" .. n; return -1 end
+    local ok2, why
+    local r = pcall(function()
+      ok2, why = leviHighlight("danger", "Firestorm")
+      expect(table.concat(calls, ",")).toBe("str:Firestorm:1")
+    end)
+    restore()
+    assert(r)
+    expect(ok2).toBe(false)
+    expect(why).toBe("text not in the line: Firestorm")
   end)
 
   it("an unknown family returns false and a reason, and touches nothing", function()

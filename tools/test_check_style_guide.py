@@ -20,12 +20,12 @@ TABLE = ("color_table = {\n"
          "        orange_red1 = {255, 69, 0},\n"
          "}\n")
 
-HEADER = ("| Role | Means | Fill | Border | Text | Echo tag | In the code |\n"
-          "|---|---|---|---|---|---|---|\n")
-SAFE = "| SAFE | go here | `rgba(0,90,110,255)` | `#00e5ff` | `#ffffff` | `green` | `STYLE.safe` |\n"
-DANGER = ("| DANGER | leave | `rgba(110,20,20,255)` | `#ff6060` | `#ffffff` | `indian_red` "
-          "| `BUTTON.escape`, `BUTTON.escapeOn` |\n")
-NOROW = "| NONE | outside | `rgba(0,0,0,0)` | none | - | - | `STYLE.empty` |\n"
+HEADER = ("| Role | Means | Fill | Border | Text | Hover / On fill | Echo tag | In the code |\n"
+          "|---|---|---|---|---|---|---|---|\n")
+SAFE = "| SAFE | go here | `rgba(0,90,110,255)` | `#00e5ff` | `#ffffff` | - | `green` | `STYLE.safe` |\n"
+DANGER = ("| DANGER | leave | `rgba(110,20,20,255)` | `#ff6060` | `#ffffff` "
+          "| `rgba(150,30,30,255)` / `rgba(220,40,40,255)` | `indian_red` | `BUTTON.escape`, `BUTTON.escapeOn` |\n")
+NOROW = "| NONE | outside | `rgba(0,0,0,0)` | none | - | - | - | `STYLE.empty` |\n"
 CHROME = ("\n**Window chrome**\n\n| Part | Value |\n|---|---|\n"
           "| Frame | `rgba(0,0,0,235)`, `#404040`, `rgba(140,140,140,100%)` |\n| Title | `gray`, 8pt |\n")
 
@@ -46,19 +46,33 @@ MOD = sg.MODULE
 
 GOOD_MODULE = ('S.ROLE = {\n'
                '  safe = {fill = "rgba(0,90,110,255)", border = "#00e5ff", text = "#ffffff", echo = "green"},\n'
-               '  danger = {fill = "rgba(110,20,20,255)", border = "#ff6060", text = "#ffffff", echo = "indian_red"},\n'
+               '  danger = {fill = "rgba(110,20,20,255)", border = "#ff6060", text = "#ffffff", hover = "rgba(150,30,30,255)", on = "rgba(220,40,40,255)", echo = "indian_red"},\n'
                '  none = {fill = "rgba(0,0,0,0)"},\n'
                '}\n'
                'S.STATE = {\n'
                '  ON = "green", YES = "green",\n'
                '  OFF = "grey",\n'
+               '}\n'
+               'S.HL = {\n'
+               '  landed = {colour = "chartreuse", bold = true},\n'
+               '  ours = {colour = "DodgerBlue"},\n'
+               '  alert = {colour = "magenta", bold = true},\n'
+               '  info = {colour = "NavajoWhite"},\n'
+               '}\n'
+               'S.BASHTAG = {\n'
+               '  ATK = "chartreuse", PEW = "chartreuse",\n'
+               '  DEN = "indian_red",\n'
+               '  ["$$$$"] = "white",\n'
                '}\n')
 
 OTHER_TABLES = ("\n| Word | Echo tag | Role |\n|---|---|---|\n"
                 "| `ON`, `YES` | `green` | HERE |\n| `OFF` | `grey` | PLAIN |\n| `?` after a value | `gold` | OPEN |\n"
                 "\n| Area | Tags |\n|---|---|\n| Tower | `[mnem]`, `[kite]` |\n| Own | `[gear]` |\n"
                 "\n| Family | Highlight | Means |\n|---|---|---|\n| LANDED | `chartreuse`, bold | hit |\n"
-                "| INFO | `NavajoWhite` | read |\n\n")
+                "| OURS | `DodgerBlue` | our own |\n| ALERT | `magenta`, bold | react |\n"
+                "| INFO | `NavajoWhite` | read |\n"
+                "\n| Tags | Family | Colour |\n|---|---|---|\n| `ATK`, `PEW` | LANDED | `chartreuse` |\n"
+                "| `DEN` | DANGER | `indian_red` |\n| `$$$$` | a gain | `white` |\n\n")
 
 
 def guide(roles=SAFE + DANGER + NOROW, follows="- `%s`\n- `%s`\n" % (LUA, MOD), palette=True, header=HEADER,
@@ -218,7 +232,7 @@ class StyleGuideGate(unittest.TestCase):
     def test_a_role_without_a_module_line_fails(self):
         mod = GOOD_MODULE.replace("  danger = {", "  dangerous = {")
         faults, rows = run(base(**{MOD: mod}))
-        self.assertTrue(any("no line `danger = {`" in r for r in rows), rows)
+        self.assertTrue(any("no entry `danger = {`" in r for r in rows), rows)
 
     def test_a_role_line_that_lost_a_colour_fails(self):
         mod = GOOD_MODULE.replace('border = "#ff6060"', 'border = "#ff6061"')
@@ -228,12 +242,67 @@ class StyleGuideGate(unittest.TestCase):
     def test_a_role_line_that_lost_its_echo_tag_fails(self):
         mod = GOOD_MODULE.replace('echo = "indian_red"', 'echo = "red"')
         faults, rows = run(base(**{MOD: mod}))
-        self.assertTrue(any('DANGER lacks the echo tag "indian_red"' in r for r in rows), rows)
+        self.assertTrue(any('DANGER has echo "red", the manual says "indian_red"' in r for r in rows), rows)
 
     def test_a_role_line_outside_the_role_table_does_not_count(self):
         mod = GOOD_MODULE.replace("  danger = {", "  dangerx = {") + 'danger = {border = "#ff6060"}\n'
         faults, rows = run(base(**{MOD: mod}))
-        self.assertTrue(any("no line `danger = {`" in r for r in rows), rows)
+        self.assertTrue(any("no entry `danger = {`" in r for r in rows), rows)
+
+    def test_a_role_entry_over_two_lines_passes(self):
+        mod = GOOD_MODULE.replace('border = "#00e5ff", text', 'border = "#00e5ff",\n       text')
+        self.assertIn("border = \"#00e5ff\",\n       text", mod)
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertEqual(faults, 0, rows)
+
+    def test_a_duplicate_echo_field_keeps_its_last_value(self):
+        mod = GOOD_MODULE.replace('echo = "green"}', 'echo = "green", echo = "red"}')
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any('SAFE has echo "red", the manual says "green"' in r for r in rows), rows)
+
+    def test_a_duplicate_colour_field_keeps_its_last_value(self):
+        mod = GOOD_MODULE.replace('border = "#00e5ff",', 'border = "#00e5ff", border = "#111111",')
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any("SAFE lacks the colour #00e5ff" in r for r in rows), rows)
+
+    def test_a_role_without_its_hover_colour_fails(self):
+        mod = GOOD_MODULE.replace('hover = "rgba(150,30,30,255)", ', "")
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("DANGER lacks the colour rgba(150,30,30,255)", rows[0])
+        mod = GOOD_MODULE.replace('on = "rgba(220,40,40,255)", ', "")
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("DANGER lacks the colour rgba(220,40,40,255)", rows[0])
+
+    # Check 10: the highlight families. Check 11: the Bash Log tags.
+    def test_a_highlight_family_that_differs_fails(self):
+        for mod, want in ((GOOD_MODULE.replace('  ours = {colour = "DodgerBlue"},\n', ""), "S.HL lacks the family ours"),
+                          (GOOD_MODULE.replace('  info = ', '  mystery = {colour = "grey"},\n  info = '),
+                           "S.HL has the family mystery"),
+                          (GOOD_MODULE.replace('colour = "magenta"', 'colour = "red"'), "S.HL: alert is red, the manual says magenta"),
+                          (GOOD_MODULE.replace('{colour = "chartreuse", bold = true}', '{colour = "chartreuse"}'),
+                           "S.HL: landed has bold False, the manual says bold True"),
+                          (GOOD_MODULE.replace('{colour = "NavajoWhite"}', '{colour = "NavajoWhite", bold = true}'),
+                           "S.HL: info has bold True, the manual says bold False")):
+            faults, rows = run(base(**{MOD: mod}))
+            self.assertEqual(faults, 1, (want, rows))
+            self.assertIn(want, rows[0])
+
+    def test_a_bash_tag_that_differs_fails(self):
+        for mod, want in ((GOOD_MODULE.replace('DEN = "indian_red"', 'DEN = "white"'), "S.BASHTAG: DEN is white, the manual says indian_red"),
+                          (GOOD_MODULE.replace('  DEN = "indian_red",\n', ""), "S.BASHTAG lacks the tag DEN"),
+                          (GOOD_MODULE.replace('DEN = "indian_red",', 'DEN = "indian_red", XYZ = "grey",'), "S.BASHTAG has the tag XYZ"),
+                          (GOOD_MODULE.replace('["$$$$"] = "white"', '["$$$$"] = "grey"'), "S.BASHTAG: $$$$ is grey, the manual says white"),
+                          (GOOD_MODULE.replace('["$$$$"] = "white",\n', ""), "S.BASHTAG lacks the tag $$$$")):
+            faults, rows = run(base(**{MOD: mod}))
+            self.assertEqual(faults, 1, (want, rows))
+            self.assertIn(want, rows[0])
+
+    def test_a_manual_without_the_bash_table_fails(self):
+        other = OTHER_TABLES.replace("| Tags | Family | Colour |", "| Tags | Group | Colour |")
+        faults, rows = run(base(**{sg.GUIDE: guide(other=other)}))
+        self.assertTrue(any("no Bash Log tag table" in r for r in rows), rows)
 
     # Check 7: the state words.
     def test_a_missing_extra_or_changed_state_word_fails(self):
@@ -260,6 +329,17 @@ class StyleGuideGate(unittest.TestCase):
             self.assertEqual(faults, 1, (fn, rows))
             self.assertIn('use.lua:1 %s("bogus")' % fn, rows[0])
             self.assertIn("add it to the tag table first", rows[0])
+
+    def test_a_space_before_the_bracket_and_an_empty_tag_are_seen(self):
+        faults, rows = run(base(**{"src_new/x/use.lua": 'leviEcho ("bogus", "x")\n'}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn('use.lua:1 leviEcho("bogus")', rows[0])
+        faults, rows = run(base(**{"src_new/x/use.lua": 'leviHighlight\t("rainbow")\n'}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn('leviHighlight("rainbow")', rows[0])
+        faults, rows = run(base(**{"src_new/x/use.lua": 'leviEcho("", "x")\n'}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("has an empty tag", rows[0])
 
     def test_a_tag_in_a_yaml_script_is_read_with_its_escaped_quotes(self):
         yaml = '  script: "leviEcho(\\"bogus\\", 1)\\n"\n'

@@ -135,7 +135,7 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   | Things we own | `[gear]`, `[armour]`, `[rune]`, `[vials]`, `[catalog]`, `[stock]`, `[sceptre]`, `[art]`, `[ldm]` |
   | The system | `[setup]`, `[tut]`, `[update]`, `[ndb]`, `[kb]`, `[class]`, `[locate]` |
 
-  A debug line has the same prefix, the tag `[<tag>:debug]`, and its whole text in `grey`.
+  A debug line has the same prefix, the tag `[<tag>:debug]` (with no tag, `[debug]`), and its whole text in `grey`.
 - **Text roles** (in addition to the role colours of section 2):
 
   | Text | Echo tag |
@@ -271,8 +271,9 @@ each `#hex` of 6 or 8 digits and each `rgb(...)` / `rgba(...)`, and in a colour 
 and a colour name (a name only when the Window chrome table names it, as `gray`). It also checks that the
 first code name of each role (`STYLE.safe`) still carries the role's border. It reads stylesheet strings only:
 a colour set with `setBackgroundColor(r, g, b)` is not seen. The gate also checks the style module (`047_Style.lua`, section 10):
-its `S.ROLE` line of each role, its `S.STATE` words, the tags of each `leviEcho`, `leviDebug` and `leviStatusHeader` call
-(the tag table of section 5) and the families of each `leviHighlight` call (section 6).
+its `S.ROLE` entry of each role, its `S.STATE` words, its `S.HL` families (section 6: colour and bold), its `S.BASHTAG` tags
+(section 11: colour), the literal tag of each `leviEcho`, `leviDebug` and `leviStatusHeader` call (the tag table of
+section 5) and the literal family of each `leviHighlight` call (section 6). A tag passed as a variable is not checked.
 
 <!-- follows:start -->
 - `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/006_Ripple_Map_Window.lua`

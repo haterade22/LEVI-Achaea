@@ -103,12 +103,14 @@ S.BASHTAG = {
 -- Echo
 -- ---------------------------------------------------------------------------
 
--- "(LEVI): " and, with a tag, "[tag] " (or "[tag:debug] ").
+-- "(LEVI): " and, with a tag, "[tag] "; a debug line has "[tag:debug] ", or "[debug] " with no tag.
 function S.prefix(tag, debug)
   local T = S.TEXT
   local out = "<" .. T.prefixBracket .. ">(<" .. T.prefixName .. ">LEVI<" .. T.prefixBracket .. ">):<reset> "
-  if tag then
-    out = out .. "<" .. T.tag .. ">[" .. tag .. (debug and ":debug" or "") .. "]<reset> "
+  local label = tag
+  if debug then label = tag and (tag .. ":debug") or "debug" end
+  if label then
+    out = out .. "<" .. T.tag .. ">[" .. label .. "]<reset> "
   end
   return out
 end
@@ -118,7 +120,7 @@ function leviEcho(tag, text)
 end
 
 function leviDebug(tag, text)
-  cecho("\n" .. S.prefix(tag or "levi", true) .. "<" .. S.TEXT.plain .. ">" .. tostring(text))
+  cecho("\n" .. S.prefix(tag, true) .. "<" .. S.TEXT.plain .. ">" .. tostring(text))
 end
 
 -- ---------------------------------------------------------------------------
@@ -157,7 +159,7 @@ function S.row(label, value, hint, cmd, width)
   local shown
   if type(value) == "boolean" then
     shown = S.bool(value)
-  elseif type(value) == "string" and S.STATE[value] then
+  elseif type(value) == "string" and S.STATE[value:upper()] then
     shown = S.stateWord(value)
   else
     shown = S.value(value)
@@ -171,7 +173,7 @@ function S.row(label, value, hint, cmd, width)
 end
 
 function leviStatusHeader(tag, what, width)
-  cecho("\n" .. S.prefix(tag) .. "<" .. S.TEXT.plain .. ">STATUS<reset><" .. S.TEXT.body .. "> -- " .. what)
+  cecho("\n" .. S.prefix(tag) .. "<" .. S.TEXT.plain .. ">STATUS<reset><" .. S.TEXT.body .. ">" .. (what ~= nil and (" -- " .. tostring(what)) or ""))
   cecho("\n" .. S.rule(width))
 end
 
@@ -279,7 +281,12 @@ end
 function leviHighlight(family, text)
   local f = S.HL[family]
   if not f then return false, "unknown highlight family " .. tostring(family) end
-  if text then selectString(text, 1) else selectCurrentLine() end
+  if text then
+    local pos = selectString(text, 1)
+    if not pos or pos < 0 then return false, "text not in the line: " .. tostring(text) end
+  else
+    selectCurrentLine()
+  end
   fg(f.colour)
   if f.bold then setBold(true) end
   deselect()
