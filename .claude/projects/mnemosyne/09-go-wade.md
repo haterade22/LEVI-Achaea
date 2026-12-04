@@ -8,22 +8,23 @@ The game facts behind it: `kb/mechanics/mnemosyne-entry.md`.
 | `gowade` (or `go wade`) | Starts. After a stop, start it again: each step reads what is already true |
 | `gowade go` | Continues after the run stopped to ask |
 | `gowade stop` | Ends the run, stops the mapper, turns curing on |
-| `gowade status` | The step, the coin's hour and its 24 h cooldown |
+| `gowade status` | The step, the coin's hour and its 24 h cooldown, and the two 2 h holds below (v4.7.604) |
 
 ## The steps
 
 | Stage | Done when |
 |---|---|
-| `check` | `LOOK ME` was read: which of jera, algiz, berkana we have. Astronomy is `ataxia.defences.astronomy` |
+| `check` | `LOOK ME` was read: which of jera, algiz, berkana we have. Astronomy is `ataxia.defences.astronomy`. After a refusal of the orrery in the last 2 h, astronomy is skipped |
 | `buff` | Nothing is missing and the GMCP class is the one we started with. The class we are in does its own work first, so a Runewarden or Alchemist saves a switch |
 | `defup` | `systemDefup(profile)` ran, if the profile is empty (a switch empties it) |
-| `coin`, `tavern`, `flip` | The coin was flipped, or it is on its 24 h cooldown |
+| `coin`, `tavern`, `flip` | The coin was flipped, or it is on its 24 h cooldown, or the game said "too soon" in the last 2 h |
 | `portal`, `touch`, `wings`, `west` | Rooms 21722, 1226, 51188, 68155. `west` goes WEST from the clouds (the maintainer, 2026-12-02) |
 | `wade` | The boon screen (trigger 004), or `GO!` (006) as a backstop |
 
 A 0.5 s tick (`ataxiaGoWade_tick`) runs the stage function. A stage is finished by the game's STATE (class,
-defence, room number). Only three facts come from a line: a sketched rune (trigger 119), the coin (120, 122), and
-the wade (001 start, 118 broken off, 004 and 006 in).
+defence, room number). These facts come from a line: a sketched rune (trigger 119) or one that is on us already
+(128), the orrery's refusal (127), the coin (120, 122, 129), and the wade (001 start,
+118 broken off, 004 and 006 in).
 
 ## The maintainer's decisions (2026-12-02)
 
@@ -33,6 +34,25 @@ the wade (001 start, 118 broken off, 004 and 006 in).
 
 Ours, with the same idea: a buff that does not land also stops and asks, but only after we are back in our
 own class with the defences going up.
+
+## The maintainer's decisions (2026-12-04)
+
+- "Your city is not focusing upon an astronomical body." means that no empower is possible: skip it and move on. So
+  it is no failure, and the run does not stop to ask (trigger 127, `ataxiaGoWade_onNoFocus`).
+- "Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm." means that the coin is on its
+  cooldown: the run goes on to the portal.
+
+Ours, with the same idea: a refusal that names its cause is no failure. A rune that is on us already ("There is no need
+to duplicate runes.", trigger 128) counts as on. The two refusals that do not end by themselves are remembered for 2 h,
+because a switch to Alchemist and back, or a walk to a tavern, would only hear them again: no run switches to
+Alchemist only for astronomy (`G.NO_FOCUS_HOLD`, also after an empower by hand), and no run walks to a tavern
+(`G.COIN_RECHECK`, only when our clock said the coin was ready). Trigger 129 starts the coin's hold, also for a flip
+by hand, and a flip ends it. GMCP's `Char.Defences.Add` of astronomy ends the orrery's hold (`ataxiaGoWade_onDefAdd`),
+and a run that starts as Alchemist always tries, because it needs no switch.
+
+Known limit (review of v4.7.604, LOW, not fixed): the rune line names no rune. A sketch that the player types during
+the run's Runewarden step can mark the run's own rune as on. Only the player can cause it; the next LOOK ME shows
+the truth.
 
 ## Why it waits before the wade
 
@@ -49,7 +69,8 @@ between the pause and the boon screen is covered by the login: `levilogin` (`log
 ## State
 
 - `ataxiaTemp.goWade` is the run (session only). `ataxiaTemp.goWadeCoinTimers` are the two coin reminders.
-- `<profile>/levi_gowade.lua` holds `coin` (`flippedAt`, `result`, `room`, the raw `reply`, and `endsAt` when DEF set the
+- `<profile>/levi_gowade.lua` holds `noFocusAt` (the orrery's last refusal), `coin` (`flippedAt`, `result`, `room`, the raw
+  `reply`, `coolSeenAt` (the game's "too soon" to a coin that our clock called ready), and `endsAt` when DEF set the
   clock) and `profiles`, the last
   defence profile of each class. A Monk or a Runewarden has more than one profile, so it needs that memory; with
   none, the run asks.
@@ -67,8 +88,10 @@ to no tavern.
 
 The side comes from a name: Crown of Yggdrasil is experience, Root of the Underworld is critical hits, "edge" is both.
 Only heads is captured. If the words name no side, the script sends `DEF` and trigger 122 decides. A reply WITHOUT the
-flip line is the refusal (the next tavern), a guess at the cooldown line (words such as "again" or "already": go on to
-the portal), or anything else (stop and ask). **The tails line, the edge line and the cooldown line are UNCAPTURED.** The
+flip line is the refusal (the next tavern), the cooldown line (go on to the portal), or anything else (stop and ask).
+The cooldown line is captured (2026-12-04): "Fate will not be tempted twice so soon, and a faceless coin lies inert in
+your palm." The older guess at it (words such as "again") is gone: it also read a bystander's say. The line names no time
+left. **The tails line and the edge line are UNCAPTURED.** The
 `reply` field keeps the flip line.
 
 ## The clouds

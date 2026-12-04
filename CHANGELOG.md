@@ -2,6 +2,42 @@
 
 ---
 
+## 2026-12-04 - v4.7.604: gowade goes on after a refusal that names its cause
+
+**Why.** The maintainer, 2026-12-04, on two game lines: "Your city is not focusing upon an astronomical body. This means
+that there is no way to astronomy empower me, so skip and move on", and "Fate will not be tempted twice so soon, and a
+faceless coin lies inert in your palm. Also means the coin is not off cooldown." `gowade` knew neither line. On the
+first, it sent ASTRONOMY EMPOWER four times, 6 s apart, and then stopped to ask ("this did not go up: astronomy ...
+Type gowade go"). On the second, it said "the coin flip did not work" and stopped to ask: its guess at the cooldown line
+looked for words such as "again" and "too soon". A rune that is on us already had the same fault: SKETCH answers "There
+is no need to duplicate runes.", and the run sent the sketch four times for a line that does not come.
+
+**What.**
+- No focus on the city's orrery (new trigger `mnemosyne/127`): astronomy is skipped at once. It is no failure, so the
+  run switches on and does not stop to ask. The time is saved in `<profile>/levi_gowade.lua`, also for an empower by
+  hand. For 2 hours no run switches to Alchemist only for astronomy: three alchemists of the city must focus the orrery
+  (AB Alchemy 16), and our own focus did not change the answer. The hold ends when GMCP gives us astronomy, and a run
+  that starts as Alchemist always tries, because it needs no switch.
+- The coin's cooldown line (new trigger `mnemosyne/129`, also for a flip by hand): a run goes on to the portal. When
+  our clock said that the coin was ready, we did not see the flip, so for 2 hours no run walks to a tavern for it; a
+  flip ends that. The old guess words are gone: they also read a bystander's say in the tavern.
+- A rune that is on us already (new trigger `mnemosyne/128`) counts as on.
+- `gowade status` shows the two holds.
+
+**Review.** One Opus reviewer (tier 1, five checklists) found one MEDIUM: the astronomy hold had no end but time, so a
+run could skip a buff that the game would give. It found five LOW: the hold also stopped an Alchemist's empower; the
+guess words could start the coin hold; a coin refusal by hand was not remembered; two guards of the rune handler had
+no test; and the rune line names no rune. The MEDIUM and the first four LOW are fixed and tested. The last is not fixed: a sketch that
+the player types during the run's Runewarden step can mark the run's rune as on. Only the player can cause it, and the
+next LOOK ME shows the truth.
+
+**How.** `ataxiaGoWade_onNoFocus`, `ataxiaGoWade_noFocusLeft`, `ataxiaGoWade_onDefAdd`, `ataxiaGoWade_onTooSoon`,
+`ataxiaGoWade_coinRecheckLeft` and `ataxiaGoWade_onRuneThere` in `mnemosyne/019_Go_Wade.lua`. The lines are in
+`kb/raw/live/gowade_refusals_2026-12-04.txt`. The tests in `test_go_wade.lua` play them through the real triggers,
+and each test fails when its fix is taken out.
+
+---
+
 ## 2026-12-04 - v4.7.603: the low findings left open by the review of v4.7.601
 
 The review of v4.7.601 left seven LOW findings open. All of them are fixed here. None was seen in a fight;

@@ -61,7 +61,11 @@ each other one is **UNCAPTURED** until a use is pasted.
 - **Heads, captured** (`kb/raw/live/coin_flip_2026-12-02.txt`), 2.0 s of balance: "You flip a faceless coin high into the
   air, its blank faces winking as it spins and lands showing the Crown of Yggdrasil." Then: "A sense of destiny settles
   upon you: your deeds will teach you more than they otherwise might." DEF shows the time that is left
-  (`kb/mechanics/mnemosyne-entry.md`). The lines of tails, the edge and the cooldown are **UNCAPTURED**.
+  (`kb/mechanics/mnemosyne-entry.md`). The lines of tails and the edge are **UNCAPTURED**.
+- **The cooldown, captured** (`kb/raw/live/gowade_refusals_2026-12-04.txt`): "Fate will not be tempted twice so soon, and a
+  faceless coin lies inert in your palm." It came three times in the bar of the Brass Lantern Inn, 18.6 h after our last
+  flip (2026-12-03 14:52:22 by our clock), with no "Balance used" row. So the cooldown is longer than 18.6 h, which fits
+  24 h. The line names no time left. **CONFIRMED (live)**, 2026-12-04.
 - **`gowade` flips the coin** on the way to a wade (the maintainer, 2026-12-02): it tries taverns in order,
   reads the side from the flip line (also of a flip by hand), and keeps that line in `<profile>/levi_gowade.lua`.
 - **The horn needs a group that we lead,** and a denizen of the named type in the room. The valid type

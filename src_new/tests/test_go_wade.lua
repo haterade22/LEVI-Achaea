@@ -78,7 +78,8 @@ end
 
 -- One game row: our permanent triggers first, then the temporary ones.
 local HOOKED = { "001_Run_Start", "004_Boons_Offered", "006_Go", "007_Death", "118_Wade_Ceased", "119_Rune_Sketched",
-  "120_Coin_Flipped", "121_Coin_Experience", "122_Coin_In_Def" }
+  "120_Coin_Flipped", "121_Coin_Experience", "122_Coin_In_Def", "127_Astronomy_No_Focus", "128_Rune_Already_On",
+  "129_Coin_Too_Soon" }
 local function row(text)
   line = text
   local waiting = W.next            -- a line trigger armed by this row waits for the next one
@@ -109,11 +110,16 @@ local function setClass(c)
   end)
 end
 
+-- Verbatim, kb/raw/live/gowade_refusals_2026-12-04.txt. Neither uses equilibrium or balance there.
+local NO_FOCUS = "Your city is not focusing upon an astronomical body."
+local NO_DUPLICATE = "There is no need to duplicate runes."
+local TOO_SOON = "Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm."
+
 local PHRASE = { jera = "shaped like a mighty oak", algiz = "resembling an elk", berkana = "like a lion" }
 local function lookMe()
   local text = "He is an insectoid horkval. " .. string.rep("Broad shoulders, armored and imposing. ", W.pad)
   for _, r in ipairs({ "jera", "algiz", "berkana" }) do
-    if W.runes[r] then text = text .. "A rune " .. PHRASE[r] .. " has been sketched onto him. " end
+    if W.runes[r] and not (W.hidden or {})[r] then text = text .. "A rune " .. PHRASE[r] .. " has been sketched onto him. " end
   end
   row(RULE)
   for _, l in ipairs(TL.wrap(text .. "Vivid crimson warpaint is brushed over his cheek.", 119)) do row(l) end
@@ -130,11 +136,13 @@ send = function(cmd)
     local c = cmd:match("^class switch (%w+)")
     setClass(c:sub(1, 1):upper() .. c:sub(2))
   elseif cmd == "astronomy empower me" then
+    if W.noFocus and gmcp.Char.Status.class == "Alchemist" then return after(0.1, function() row(NO_FOCUS) end) end
     use("eq", 3.1)
     if W.orrery and gmcp.Char.Status.class == "Alchemist" then ataxia.defences.astronomy = true end
   elseif cmd:find("^sketch ") then
     if gmcp.Char.Status.class ~= "Runewarden" then return end
     local r = cmd:match("^sketch (%w+) on me$")
+    if W.runes[r] then return after(0.2, function() row(NO_DUPLICATE) end) end
     use("bal", 1.8)
     after(0.2, function()
       W.runes[r] = true
@@ -253,7 +261,7 @@ describe("gowade, the whole trip", function()
     expect(W.busyAtWade).toBe(false)
     expect(ataxia.settings.paused).toBe(false)
     expect(has(echoes, "curing is on again")).toBe(true)
-    expect(next(handlers)).toBe(nil)
+    for _, h in pairs(handlers) do expect(h.ev).toBe("gmcp.Char.Defences.Add") end   -- the script's own, not the run's
     expect(next(W.trigs)).toBe(nil)
   end)
 
@@ -303,6 +311,148 @@ describe("gowade, the whole trip", function()
       advance(1)
       expect(has(echoes, "runes up")).toBe(true)
     end
+  end)
+end)
+
+describe("gowade, a refusal that names its cause (v4.7.604)", function()
+  it("no focus on the city's orrery: one empower, no stop, and on into the tower", function()
+    reset({ noFocus = true })
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "astronomy empower me")).toBe(1)
+    expect(has(echoes, "astronomy skipped: our city's orrery has no focus")).toBe(true)
+    expect(has(echoes, "this did not go up")).toBe(false)
+    for _, r in ipairs({ "jera", "algiz", "berkana" }) do expect(W.runes[r]).toBe(true) end
+    expect(gmcp.Char.Status.class).toBe("Magi")
+    expect(W.defup).toBe("magi")
+    expect(W.wades).toBe(1)
+    expect(ataxiaTemp.goWade).toBe(nil)
+  end)
+
+  it("for 2 hours after a refusal, also one by hand, no run switches to Alchemist for it", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true }, noFocus = true })
+    row(NO_FOCUS)
+    expect(has(echoes, "gowade does not switch to Alchemist for astronomy for 2 h")).toBe(true)
+    now = now + 2 * 3600 - 60
+    ataxiaGoWade_status()
+    expect(has(echoes, "no switch to Alchemist for it for 1 min more")).toBe(true)
+    ataxiaGoWade_start()
+    advance(120)
+    expect(has(sent, "class switch")).toBe(false)
+    expect(has(sent, "astronomy empower me")).toBe(false)
+    expect(has(echoes, "had no focus 119 min ago")).toBe(true)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("after 2 hours the next run tries again", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true } })
+    row(NO_FOCUS)
+    now = now + 2 * 3600 + 1
+    ataxiaGoWade_start()
+    advance(120)
+    expect(count(sent, "astronomy empower me")).toBe(1)
+    expect(ataxia.defences.astronomy).toBe(true)
+  end)
+
+  it("the coin on a cooldown that our clock did not know: on to the portal, and no tavern for 2 hours", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true }, flip = { TOO_SOON } })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "flip coin")).toBe(1)
+    expect(has(echoes, "the coin is on its cooldown, from a flip that we did not see")).toBe(true)
+    expect(has(echoes, "did not work")).toBe(false)
+    expect(W.wades).toBe(1)
+    now = now + 3600
+    ataxiaGoWade_status()
+    expect(has(echoes, "gowade tries a tavern again in")).toBe(true)
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "flip coin")).toBe(1)
+    expect(W.wades).toBe(2)
+    now = now + 3600
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "flip coin")).toBe(2)
+  end)
+
+  it("a rune that LOOK ME missed: the game's refusal counts it, one sketch, no stop", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true }, hidden = { algiz = true } })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(120)
+    expect(count(sent, "sketch algiz on me")).toBe(1)
+    expect(has(echoes, "the algiz rune is on us already")).toBe(true)
+    expect(has(echoes, "this did not go up")).toBe(false)
+    expect(gmcp.Char.Status.class).toBe("Magi")
+    expect(W.wades).toBe(1)
+  end)
+
+  it("the game gives us astronomy: the orrery's hold ends, and a later run tries again", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true }, noFocus = true })
+    row(NO_FOCUS)                                  -- refused, by hand
+    now = now + 600
+    W.noFocus = false                              -- three alchemists focused the orrery since
+    gmcp.Char.Defences = { Add = { name = "astronomy" } }
+    raiseEvent("gmcp.Char.Defences.Add")           -- an empower by hand worked
+    now = now + 2400                               -- and astronomy is gone again
+    ataxiaGoWade_start()
+    advance(120)
+    expect(count(sent, "astronomy empower me")).toBe(1)
+    expect(ataxia.defences.astronomy).toBe(true)
+  end)
+
+  it("an Alchemist needs no switch: the orrery's hold does not stop its empower", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true } })
+    gmcp.Char.Status.class = "Alchemist"; ataxiaTemp.class = "Alchemist"
+    ataxia.settings.defences.current = "alchemist"; ataxia.settings.defences.defup.alchemist = {}
+    row(NO_FOCUS)
+    now = now + 600
+    ataxiaGoWade_start()
+    advance(120)
+    expect(count(sent, "astronomy empower me")).toBe(1)
+    expect(ataxia.defences.astronomy).toBe(true)
+  end)
+
+  it("a say with the word 'again' is no cooldown: an unknown answer stops and asks", function()
+    -- An invented bystander row. The old guess read "again" in any row of the 2 s window.
+    reset({ runes = { jera = true, algiz = true, berkana = true }, flip = { 'Saria says, "Let us go again."' } })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(200)
+    expect(has(echoes, "from a flip that we did not see")).toBe(false)
+    expect(has(echoes, "the coin flip did not work")).toBe(true)
+    expect(ataxiaTemp.goWade.stage).toBe("held")
+  end)
+
+  it("a coin refusal by hand is remembered: the next run walks to no tavern", function()
+    reset({ runes = { jera = true, algiz = true, berkana = true }, flip = { TOO_SOON } })
+    ataxia.defences.astronomy = true
+    setRoom(30417, "Bar at the Brass Lantern Inn. (indoors)")
+    send("flip coin")                              -- by hand
+    advance(1)
+    expect(has(echoes, "noted: the coin is on its cooldown")).toBe(true)
+    setRoom(9559, "Before a carved tunnel")
+    ataxiaGoWade_start()
+    advance(200)
+    expect(count(sent, "flip coin")).toBe(1)
+    expect(has(echoes, "the game said the coin is on its cooldown: no tavern for")).toBe(true)
+    expect(W.wades).toBe(1)
+  end)
+
+  it("the rune line with no run, or while the run switches class, changes nothing", function()
+    reset()
+    row(NO_DUPLICATE)                              -- the runeblade job, or a sketch by hand
+    expect(#echoes).toBe(0)
+    local n = 0
+    reset({ noSwitch = function(cmd) if cmd == "class switch runewarden" then n = n + 1; return n <= 1 end end })
+    ataxia.defences.astronomy = true
+    ataxiaGoWade_start()
+    advance(5)                                     -- the first switch is refused
+    row(NO_DUPLICATE)
+    advance(120)
+    expect(has(echoes, "rune is on us already")).toBe(false)
+    for _, r in ipairs({ "jera", "algiz", "berkana" }) do expect(count(sent, "sketch " .. r .. " on me")).toBe(1) end
   end)
 end)
 
@@ -506,13 +656,14 @@ describe("gowade, the coin", function()
   end)
 
   -- The cooldown reply is INVENTED: the game's line is not captured (2026-12-02). It pins our choice.
-  it("a reply without the flip line: a cooldown word goes on, anything else asks", function()
-    buffed({ flip = { "You must wait before you flip it again." } })
+  it("a reply without the flip line: the captured cooldown goes on, anything else asks", function()
+    buffed({ flip = { TOO_SOON } })
     ataxiaGoWade_start()
     advance(80)
     expect(W.wades).toBe(1)
     expect(has(echoes, "the coin is on its cooldown")).toBe(true)
-    for _, f in ipairs({ { "I cannot fathom the meaning of \"flip\"." }, {} }) do
+    -- Invented answers. The first was this test's guess at the cooldown line before it was captured (v4.7.604).
+    for _, f in ipairs({ { "You must wait before you flip it again." }, { "I cannot fathom the meaning of \"flip\"." }, {} }) do
       buffed({ flip = f })
       ataxiaGoWade_start()
       advance(80)
@@ -683,6 +834,26 @@ describe("gowade reads the captured session", function()
     reset()
     local rows = section("FLIP COIN at the casino entrance")
     expect(ataxiaGoWade_readNoFlip(rows[1] .. " " .. rows[2])).toBe("refused")
+  end)
+
+  it("the refusals of 2026-12-04: the lines of the modelled game are the captured ones", function()
+    reset()
+    local f = assert(io.open("kb/raw/live/gowade_refusals_2026-12-04.txt"))
+    local text = f:read("*a")
+    f:close()
+    for _, l in ipairs({ NO_FOCUS, NO_DUPLICATE, TOO_SOON }) do expect(text:find(l, 1, true) ~= nil).toBe(true) end
+  end)
+
+  it("FLIP COIN in the bar on its cooldown: each of the three answers reads as the cooldown", function()
+    reset()
+    local n = 0
+    for _, l in ipairs(section("FLIP COIN in the bar", "gowade_refusals_2026-12-04")) do
+      if l:find("faceless coin", 1, true) then
+        n = n + 1
+        expect(ataxiaGoWade_readNoFlip(l)).toBe("cooldown")
+      end
+    end
+    expect(n).toBe(3)
   end)
 
   it("FLIP COIN in the bar and the DEF after it: heads, 59 minutes", function()

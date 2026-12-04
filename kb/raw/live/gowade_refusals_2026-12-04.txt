@@ -1,0 +1,72 @@
+Source: the maintainer's own client (Leviticus, Magi of Mhaldor, v4.7.598), 2026-12-04, read from the Mudlet buffer with the Mudlet MCP.
+No `gowade` run was active (the buffer has no "Go wade:" row): the maintainer did each step by hand.
+The rows are as the client printed them, without trailing spaces; [...] stands where rows are left out. A row with a clock time is our
+prompt (Penwize was our target). Rows with (LEVI) are ours. The typed commands are not on the screen: each title names the command that
+the answer fits.
+The maintainer's words (2026-12-04): "Your city is not focusing upon an astronomical body. This means that there is no way to astronomy
+empower me, so skip and move on" and "Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm. Also means the
+coin is not off cooldown."
+Our coin clock (<profile>/levi_gowade.lua, read live): the last flip was at epoch 1796331142.898 = 2026-12-03 14:52:22 CST, 18.6 h
+before the first coin refusal below.
+
+##### Runewarden: three SKETCH answers, the runes on us already (buffer rows 510-523)
+- ( def stoneskin ) -
+- ( def diamondskin ) -
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the runewarden class.
+09:21:45:309 [15195] [100] |(Penwize)|[]
+All your defence priorities have been reset to defaults.
+09:21:45:358 [15195] [100] |(Penwize)|[]
+(((((((((((((((((((( BALANCE: 4.044 ))))))))))))))))))))
+There is no need to duplicate runes.
+There is no need to duplicate runes.
+There is no need to duplicate runes.
+09:21:49:355 [15195] [100] |(Penwize)|[]
+
+##### Alchemist: ASTRONOMY EMPOWER ME without the city's focus (rows 525-532)
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the alchemist class.
+09:21:52:964 [15195] [100] |(Penwize)|[]
+Your city is not focusing upon an astronomical body.
+09:21:56:099 [15195] [100] |(Penwize)|[]
+(((((((((((((((((((( BALANCE: 3.954 ))))))))))))))))))))
+
+##### ASTRONOMY FOCUS ETHIAN at the orrery, then the empower again (rows 769-778)
+(LEVI): [V3] States reset
+Equilibrium used: 6.25s.
+You place your hands on the rim of a grand orrery of black iron, manipulating the controls to focus it on Ethian. A
+mechanical chime echoes faintly from deep within the orrery.
+09:22:19:541 [15195] [97] |(Penwize)|[]
+(Mhaldor): You say, "Focused Ethian."
+09:22:23:644 [15195] [100] |(Penwize)|[]
+(((((((((((((((((((( EQUILIBRIUM:6.338 ))))))))))))))))))))
+Your city is not focusing upon an astronomical body.
+09:22:29:302 [15195] [100] |(Penwize)|[]
+
+##### The third empower, then the switch back to Magi (rows 944-951)
+(LEVI): [V3] States reset
+Your city is not focusing upon an astronomical body.
+09:22:49:463 [15195] [100] |(Penwize)|[]
+(LEVI): Switching to empty defence profile.
+(LEVI): Combat vars not yet setup for this class. This won't actually affect anything, though.
+Balance used: 4.0s.
+You are now a member of the magi class.
+[...]
+(Mhaldor): Antoninus says, "Focused."
+
+##### FLIP COIN in the bar of the Brass Lantern Inn (room 30417), 18.6 h after our last flip (rows 1467-1490)
+Bar at the Brass Lantern Inn. (indoors)
+[...]
+You see exits leading north, east, and west.
+09:28:36:962 [15195] [100] |(Penwize)|[] Target: Burns 0 [scald]
+(LEVI): [V3] States reset
+Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm.
+09:28:39:872 [15195] [100] |(Penwize)|[] Target: Burns 0 [scald]
+Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm.
+09:28:46:461 [15195] [100] |(Penwize)|[] Target: Burns 0 [scald]
+Fate will not be tempted twice so soon, and a faceless coin lies inert in your palm.
+09:28:47:375 [15195] [100] |(Penwize)|[] Target: Burns 0 [scald]

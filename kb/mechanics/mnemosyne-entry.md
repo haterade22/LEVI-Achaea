@@ -49,6 +49,13 @@ All timings are OURS (class Magi, the Aldar Diadem worn). "Session" is
   (Runewarden, `SKETCH <rune> ON ME`) stay on us after the switch back. The GMCP defence is `astronomy`.
   Astronomy needs the city's orrery: three alchemists must focus it, and it resets each Sarapin.
   **CONFIRMED (live)** that they stay; the orrery rule is AB text.
+- **No focus, no empower.** Without the focus, `ASTRONOMY EMPOWER ME` answers "Your city is not focusing upon an
+  astronomical body.", and no "Equilibrium used" row follows. Our own `ASTRONOMY FOCUS ETHIAN` at Mhaldor's orrery (OURS:
+  "Equilibrium used: 6.25s.") did not change the answer less than 10 s later, which fits the AB rule of three
+  alchemists. **CONFIRMED (live)**, 2026-12-04 (`kb/raw/live/gowade_refusals_2026-12-04.txt`). `gowade` skips astronomy
+  on that line (v4.7.604).
+- **A rune that is on us already:** `SKETCH` answers "There is no need to duplicate runes.", and no "Balance used" row
+  follows. **CONFIRMED (live)**, same file. The runeblade job (`gear_system/003`) reads the same line as "already there".
 - **The runes are no GMCP defence.** Only `LOOK ME` shows them: "A rune shaped like a mighty oak" (jera),
   "A rune resembling an elk" (algiz), "A rune like a lion" (berkana), each "has been sketched onto him."
   The server wraps that text anywhere. Balance: jera 1.8 s, algiz and berkana 0.9 s. **CONFIRMED (live)**

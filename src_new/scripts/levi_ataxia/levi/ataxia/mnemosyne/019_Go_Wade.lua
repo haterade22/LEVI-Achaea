@@ -18,7 +18,8 @@ packageName: ''
     `gowade` (or `go wade`), `gowade stop`, `gowade go`, `gowade status`.
 
     check    astronomy (GMCP defence) and the three runes (LOOK ME)
-    buff     class switch to Alchemist / Runewarden for what is missing, then back
+    buff     class switch to Alchemist / Runewarden for what is missing, then back. A refusal that names
+             its cause is no failure: no focus on the city's orrery, or a rune that is on us (v4.7.604)
     defup    raise the class defences again: a switch drops them
     coin     walk to a tavern, FLIP COIN (24 h cooldown, the bonus lasts 1 h)
     portal   walk to 21722, TOUCH PORTAL -> 1226, duanathar, west -> 68155
@@ -53,6 +54,7 @@ G.TAVERNS = {
 }
 G.COIN_COOLDOWN = 24 * 3600
 G.COIN_BONUS    = 3600
+G.COIN_RECHECK  = 2 * 3600 -- the game said "too soon" to a coin that our clock called ready
 G.SWITCH_RETRY, G.SWITCH_LIMIT = 8, 100   -- the switch cooldown with our lorewarden stone is at most 1 min
 G.ACT_RETRY, G.ACT_TRIES       = 6, 4
 G.WALK_LIMIT    = 150
@@ -60,6 +62,7 @@ G.QUIET         = 4         -- eq and balance up for this long: nothing of ours 
 G.QUIET_LIMIT   = 60
 G.WADE_LIMIT    = 20        -- from the start line; the channel takes 5 s
 G.WADE_TRIES    = 3
+G.NO_FOCUS_HOLD = 2 * 3600 -- after the orrery's refusal: no switch to Alchemist only for astronomy
 
 G.RUNES = {
   { "jera",    "rune shaped like a mighty oak" },
@@ -112,6 +115,13 @@ function ataxiaGoWade_coinLeft()
   return math.max(0, ends - now), at and math.max(0, at + G.COIN_COOLDOWN - now) or 0
 end
 
+-- Seconds until a tavern is worth a try again, after the game said "too soon" to a coin that our clock called ready
+-- (a flip that we did not see). The game's line names no time left (kb/raw/live/gowade_refusals_2026-12-04.txt).
+function ataxiaGoWade_coinRecheckLeft()
+  local at = tonumber(G.data.coin.coolSeenAt)
+  return at and math.max(0, at + G.COIN_RECHECK - getEpoch()) or 0
+end
+
 -- Two reminders. Armed at the flip and again when this file loads, so a reload keeps them.
 function ataxiaGoWade_armCoin()
   ataxiaTemp = ataxiaTemp or {}
@@ -147,6 +157,7 @@ end
 function ataxiaGoWade_onFlip()
   local c = G.data.coin
   c.flippedAt, c.endsAt, c.result, c.reply = getEpoch(), nil, "unknown", nil
+  c.coolSeenAt = nil
   c.room = room() or c.room
   save()
   local text, rows = "", 0
@@ -280,6 +291,48 @@ end
 local function joined(rows) return (table.concat(rows, " "):gsub("%s+", " ")) end
 
 ---------------------------------------------------------------------------
+-- The city's orrery (v4.7.604)
+---------------------------------------------------------------------------
+-- ASTRONOMY EMPOWER works only after three alchemists of our city focused its orrery (AB Alchemy 16,
+-- kb/raw/abadmin/alchemy_astronomy_16.txt). Until then the game answers "Your city is not focusing upon an
+-- astronomical body." (kb/raw/live/gowade_refusals_2026-12-04.txt). No retry changes that. The maintainer's
+-- rule (2026-12-04): skip it and move on. So it is no failure, and the run does not stop to ask. The time is
+-- saved: for G.NO_FOCUS_HOLD no run switches to Alchemist and back only to hear the same answer.
+local function hours(s) return string.format("%g h", s / 3600) end
+
+function ataxiaGoWade_noFocusLeft()
+  local at = tonumber(G.data.noFocusAt)
+  return at and math.max(0, at + G.NO_FOCUS_HOLD - getEpoch()) or 0
+end
+
+-- Trigger mnemosyne/127. An empower by hand counts too.
+function ataxiaGoWade_onNoFocus()
+  G.data.noFocusAt = getEpoch()
+  save()
+  local r = run()
+  if not (r and r.job == "astronomy") then
+    return say("noted: our city's orrery has no focus. gowade does not switch to Alchemist for astronomy for "
+      .. hours(G.NO_FOCUS_HOLD) .. ".")
+  end
+  r.skip.astronomy = true
+  say("astronomy skipped: our city's orrery has no focus. For " .. hours(G.NO_FOCUS_HOLD)
+    .. " no run switches to Alchemist for it.")
+end
+
+-- GMCP gave us astronomy: the orrery is focused again, so the hold ends. An empower by hand counts too. Without this,
+-- a run in the 2 h after a refusal skipped a buff that the game would give (review of v4.7.604, F1).
+function ataxiaGoWade_onDefAdd()
+  local add = gmcp and gmcp.Char and gmcp.Char.Defences and gmcp.Char.Defences.Add
+  if add and tostring(add.name or ""):lower() == "astronomy" and G.data.noFocusAt then
+    G.data.noFocusAt = nil
+    save()
+  end
+end
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.goWadeDefAdd then killAnonymousEventHandler(ataxiaTemp.goWadeDefAdd) end
+ataxiaTemp.goWadeDefAdd = registerAnonymousEventHandler("gmcp.Char.Defences.Add", "ataxiaGoWade_onDefAdd")
+
+---------------------------------------------------------------------------
 -- check: LOOK ME
 ---------------------------------------------------------------------------
 -- The description ends at "He is wearing:", or at the second ruled row when we wear nothing.
@@ -317,8 +370,16 @@ function S.check(r)
   collect(r, 4, function(rows)
     r.runes = ataxiaGoWade_readRunes(rows)
     if not r.runes then return end            -- the next tick looks again
-    local need = missingRunes(r)
-    say("astronomy " .. ((ataxia.defences or {}).astronomy and "up" or "missing") .. ", runes "
+    local need, astro = missingRunes(r), (ataxia.defences or {}).astronomy and "up" or "missing"
+    -- The hold saves a switch. An Alchemist needs none, so it tries (review of v4.7.604, F2).
+    local wait = (astro == "missing" and not isClass("Alchemist")) and ataxiaGoWade_noFocusLeft() or 0
+    if wait > 0 then
+      r.skip.astronomy = true
+      astro = "missing (our city's orrery had no focus "
+        .. string.format("%d min", math.floor((getEpoch() - G.data.noFocusAt) / 60))
+        .. " ago: not tried for " .. mins(wait) .. " more)"
+    end
+    say("astronomy " .. astro .. ", runes "
       .. (#need == 0 and "up" or "missing: " .. table.concat(need, ", ")) .. ".")
     stage("buff")
   end, lookDone)
@@ -375,6 +436,17 @@ end
 function ataxiaGoWade_onRune(name)
   local r = run()
   if r and r.runes then r.runes[name:lower()] = true end
+end
+
+-- Trigger mnemosyne/128: "There is no need to duplicate runes." (kb/raw/live/gowade_refusals_2026-12-04.txt).
+-- The rune that this run sketches is on us already, and LOOK ME did not show it: it counts as on. Without
+-- this the run sent the sketch four times and then stopped to ask. Outside a run the game's line says it all.
+function ataxiaGoWade_onRuneThere()
+  local r = run()
+  if r and r.runes and r.job and r.runes[r.job] == false then
+    r.runes[r.job] = true
+    say("the " .. r.job .. " rune is on us already.")
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -444,6 +516,11 @@ function S.coin(r)
     say("the coin is ready again in " .. string.format("%.1f h", cooldown / 3600) .. ": no tavern.")
     return stage("portal")
   end
+  local recheck = ataxiaGoWade_coinRecheckLeft()
+  if recheck > 0 then
+    say("the game said the coin is on its cooldown: no tavern for " .. mins(recheck) .. " more.")
+    return stage("portal")
+  end
   r.taverns = r.taverns or taverns()
   r.tavern = (r.tavern or 0) + 1
   local t = r.taverns[r.tavern]
@@ -464,15 +541,29 @@ function S.tavern(r)
   end
 end
 
--- What a reply without the flip line means. The refusal is captured; the cooldown line is NOT
--- (2026-12-02), so its words are a guess, and anything else stops and asks.
+-- What a reply without the flip line means. The refusal and the cooldown are captured; anything else stops and asks.
+-- The cooldown, 2026-12-04 (kb/raw/live/gowade_refusals_2026-12-04.txt): "Fate will not be tempted twice so soon, and
+-- a faceless coin lies inert in your palm." The older guess at it (words such as "again") is gone: it also read a
+-- bystander's say in the 2 s window, and since v4.7.604 the cooldown starts a 2 h hold (review of v4.7.604, F3).
 function ataxiaGoWade_readNoFlip(reply)
   if reply:find("whose fortunes are worth the gamble", 1, true) then return "refused" end
-  local low = reply:lower()
-  for _, w in ipairs({ "again", "already", "until", "recently", "too soon" }) do
-    if low:find("%f[%a]" .. w .. "%f[%A]") then return "cooldown" end
-  end
+  if reply:find("tempted twice so soon", 1, true) or reply:find("lies inert", 1, true) then return "cooldown" end
   return "failed"
+end
+
+-- Trigger mnemosyne/129, the cooldown line, with or without a run (a flip by hand too, review of v4.7.604, F4). When
+-- our clock says that the coin is ready, we did not see the flip: for G.COIN_RECHECK no run walks to a tavern. When
+-- our clock agrees, the line tells us nothing new, and the game's row says it all.
+function ataxiaGoWade_onTooSoon()
+  local _, cooldown = ataxiaGoWade_coinLeft()
+  if cooldown > 0 then return end
+  local fresh = ataxiaGoWade_coinRecheckLeft() == 0
+  G.data.coin.coolSeenAt = getEpoch()
+  save()
+  if fresh and not run() then
+    say("noted: the coin is on its cooldown, from a flip that we did not see. gowade walks to no tavern for "
+      .. hours(G.COIN_RECHECK) .. ".")
+  end
 end
 
 -- The flip line itself is read by ataxiaGoWade_onFlip, which stamps flippedAt.
@@ -496,7 +587,8 @@ function S.flip(r)
     end
     if reply ~= "" then say("the coin's answer: " .. reply) end
     if result == "cooldown" then
-      say("the coin is on its cooldown.")
+      -- S.coin sent us here because our clock said the coin was ready, so trigger 129 started the hold.
+      say("the coin is on its cooldown, from a flip that we did not see. No tavern for " .. hours(G.COIN_RECHECK) .. ".")
       return stage("portal")
     end
     hold("the coin flip did not work.", "portal")
@@ -661,8 +753,15 @@ function ataxiaGoWade_status()
   say(r and ("at '" .. r.stage .. "'.") or "not running.")
   local bonus, cooldown = ataxiaGoWade_coinLeft()
   if bonus > 0 then say("coin: " .. (RESULT[G.data.coin.result] or RESULT.unknown) .. ", " .. mins(bonus) .. " left.") end
+  local recheck = ataxiaGoWade_coinRecheckLeft()
   say(cooldown > 0 and ("the coin can be flipped again in " .. string.format("%.1f h", cooldown / 3600) .. ".")
+    or recheck > 0 and ("the game said the coin is on its cooldown, from a flip that we did not see; gowade tries a "
+      .. "tavern again in " .. mins(recheck) .. ".")
     or "the coin is ready, as far as we know.")
+  local wait = ataxiaGoWade_noFocusLeft()
+  if wait > 0 then
+    say("astronomy: our city's orrery had no focus; no switch to Alchemist for it for " .. mins(wait) .. " more.")
+  end
 end
 
 -- Alias mnemosyne: ^go ?wade(?: (stop|go|status))?$

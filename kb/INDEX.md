@@ -83,6 +83,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/help/conditional-afflictions-for-the-achaean-forms.txt | HELP: class active/passive cures and blockers (old skill names) | 2026-10-10 |
 | raw/live/gowade_session_2026-12-02.txt | Our session before a wade, from the Mudlet buffer: class switches, runes, astronomy, LOOK ME, three refused coin flips, the portal, three wades | 2026-12-02 |
 | raw/live/coin_flip_2026-12-02.txt | The first live run of `gowade`: the faceless coin lands heads, the DEF rows before and after, the portal and the clouds (room 51188) | 2026-12-02 |
+| raw/live/gowade_refusals_2026-12-04.txt | Three refusals that end a `gowade` step: SKETCH on a rune that is on us, ASTRONOMY EMPOWER without the focus of the city's orrery (also after our own ASTRONOMY FOCUS), and FLIP COIN on its cooldown, 18.6 h after our flip | 2026-12-04 |
 | raw/live/boon_claim_refused_2026-12-03.txt | BOON CLAIM in one climb: three refusals ("No such echo of power lingers for you to claim."), the confirmation, and the claim of an `(ECHO)` option by its plain name | 2026-12-03 |
 | raw/live/firestorm_elemental_deaths_2026-12-03.txt | Two tower deaths to firestorm elementals (ripple 18): an attack about every 1.0 s, 92% fire, and the two lines with which they break a magical shield | 2026-12-03 |
 | raw/live/whatcures.txt | Live WHATCURES output, one line per affliction (read by `tools/kb_catalog.py`) | 2026-10-10 (hypochondria) |
