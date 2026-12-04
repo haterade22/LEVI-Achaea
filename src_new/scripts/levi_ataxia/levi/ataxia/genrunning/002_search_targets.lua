@@ -206,7 +206,7 @@ function ataxiaBasher_retargetShielded()
   ataxiaTemp.retarget = nil
   ataxiaTemp.retargetsecond = nil
   raiseEvent("changed target")
-  bashConsoleEcho("denizen", "Retargeting previous target")
+  bashConsoleEcho("target", "Retargeting previous target")
   if ataxiaTemp.mobshieldtimer then killTimer(ataxiaTemp.mobshieldtimer); ataxiaTemp.mobshieldtimer = nil end
   if ataxiaBasher.manual then
     ataxiaEcho("Unshielded, changing back to: "..target)

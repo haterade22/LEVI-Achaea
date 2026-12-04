@@ -35,11 +35,7 @@ patterns:
 ]]--
 
 if type(target) == "number" and ataxiaBasher.enabled then
-  if zgui then
-    cecho("bashDisplay", "\n<violet>SIP| <purple>Gained sip balance!")
-  else
-    ataxiagui.bashConsole:cecho("\n<violet>SIP| <purple>Gained sip balance!")		
-  end
+  bashConsoleLine("SIP", "Gained sip balance!")
 	if not ataxiaBasher.manual then
 		deleteFull()
 	end

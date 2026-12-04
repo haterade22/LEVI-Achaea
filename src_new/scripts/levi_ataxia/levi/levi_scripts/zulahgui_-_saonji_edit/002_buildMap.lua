@@ -17,25 +17,26 @@ function zgui.buildMap()
   zgui.mapSize = zgui.mapSize or 9
   zgui.map = {}
   zgui.map.tabs = {"Wilderness","Ocean","Mapper"}
-  zgui.map.color1 = "rgb(218,218,218)"
-  zgui.map.color2 = "rgb(0,0,0)"
-  zgui.map.color3 = "rgb(150,150,150)"
   zgui.map.width = "100%"
   zgui.map.height = "100%"
   zgui.map.current = zgui.map.tabs[3]
 
   --Create the Adjustable container
-  --Our tabbed window will need a container. This will be the bottom layer. Containers are invisible so no need to set a stylesheet. 
+  --Our tabbed window will need a container. This will be the bottom layer.
+  -- The window chrome and the title are the style module's (manual section 2 and 4), read here at CALL
+  -- time: 047 can load after this file. With no module the old frame and title are kept.
+  local S = ataxiagui and ataxiagui.style
+  local chrome = S and S.CHROME or {}
   zgui.map.window = Adjustable.Container:new({
     name = "zgui.map.window",
     x = 0, y = 0,
     width = "50%",
     height = "50%",  
-    adjLabelstyle = zgui.adjLabelstyle,
-    buttonstyle=[[
-      QLabel{ border-radius: 5px; background-color: rgba(140,140,140,100%);}
-      QLabel::hover{ background-color: rgba(160,160,160,50%);}
-    ]],
+    adjLabelstyle = chrome.adjLabelstyle or zgui.adjLabelstyle,
+    buttonstyle = chrome.buttonstyle,
+    titleText = "Map",
+    titleStyle = chrome.titleStyle,
+    lockStyle = chrome.lockStyle,
     buttonFontSize = 10,
     buttonsize = 15,          
   },main)
@@ -149,7 +150,7 @@ function zgui.buildMap()
 
   setFontSize("Ocean", zgui.mapSize)
   setFontSize("Wilderness", zgui.mapSize)
-  zgui.map.window:setTitle("Map","gray")
+  if not S then zgui.map.window:setTitle("Map","gray") end -- no style module: the old title
   zgui.map.window:show()  
   
   if not table.contains(zgui.modules, "Map") then

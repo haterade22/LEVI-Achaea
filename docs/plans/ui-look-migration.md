@@ -16,7 +16,7 @@ note `ui-style.md` has the link). When a stage changes the look, update that pag
 | # | Stage | Files (about) | Tier | State |
 |---|---|---|---|---|
 | 1 | **The style module.** One unsaved table (`ataxiagui.style`) with the roles, the chrome strings, the tab and HUD helpers, ONE echo helper `leviEcho(tag, text)` with the prefix of section 5, and the status screen helpers (`rule`, `section`, `row`, `stateWord`). `ataxiaEcho` calls `leviEcho` with no tag. The gate learns the module, so a window that uses it is checked. | 1 new script, `_groups.yaml`, the gate | Sonnet, with an Opus review of the API | done, v4.7.615 |
-| 2 | **The six live windows.** Chrome and titles on Chat, Map, Bash Log, Limb Counter; Chat tabs (open, unread, the Why tab); the Bash Log tag families; the Limb Counter HUD (bars, sections, certainty, values `white`); the Bonuses colours. Each file joins the follows list. | `012_buildChat.lua`, `001_showChat.lua`, `002_buildMap.lua`, `001_WildernessCoords.lua`, `001_buildBashWindow.lua`, `bashConsoleEcho`, the balance and sip triggers, `001_Limb_Counter_Window.lua`, `011_Bonuses.lua`, `012_Bonuses_Window.lua`, `034_Decision_Log.lua` | Sonnet | not started |
+| 2 | **The six live windows.** Chrome and titles on Chat, Map, Bash Log, Limb Counter; Chat tabs (open, unread, the Why tab); the Bash Log tag families; the Limb Counter HUD (bars, sections, certainty, values `white`); the Bonuses colours. Each file joins the follows list. | `012_buildChat.lua`, `001_showChat.lua`, `002_buildMap.lua`, `001_WildernessCoords.lua`, `001_buildBashWindow.lua`, `bashConsoleEcho`, the balance and sip triggers, `001_Limb_Counter_Window.lua`, `011_Bonuses.lua`, `012_Bonuses_Window.lua`, `034_Decision_Log.lua` | Sonnet | done, v4.7.617 |
 | 3 | **One prefix.** About 30 echo helpers route through `leviEcho` with their tag (section 5): `M.echo`, `ataxiaBasher_dsAlert`, the probe echo, `ataxia_raidEcho`, the purple family, the `light_cyan` family, `bard.echo`, `psion.echo`, `magi.offense.echo`, both Shaman helpers, `tekura.dispatch.echo`, `snipe.echo`, `totemChecker.echo`, `Algedonic.Echo`, `lb.echo`, `pariah.echo`, `ldm.echo`, the updater, and the raw `[TAG]` lines of the class files | about 60 files | Haiku for the helpers, Sonnet for the raw `[TAG]` lines | not started |
 | 4 | **Status screens.** One layout (section 5): `levi setup` and its status, `mnem status`, `mnem goals`, history, the boon advisor, the explorer status, `curingsets`, the bash curing profile, the prio list, the NDB card and settings, `shbs`, the mob damage report, the gear audit table, the item catalog, the armour plan, the vial summary, `stocklog`, the sceptre and duplicate screens, the Serpent and Tekura boxes, the Blademaster state line | about 30 files | Sonnet | not started |
 | 5 | **Highlights.** 281 trigger files to the eight families of section 6, by a mapping table per folder (decided first, then applied) | 281 files | Sonnet for the mapping, Haiku to apply | not started |
@@ -25,11 +25,11 @@ note `ui-style.md` has the link). When a stage changes the look, update that pag
 **Order.** Stage 1 first: every later stage uses its helpers, and the gate then holds each file that is done.
 Stages 2 to 6 can follow in any order; stage 2 is the one the player sees most.
 
-**Three faults found by the survey** (manual, section 11), fixed in the stage that touches their file:
+**Three faults found by the survey** (manual, section 11): all three fixed in stage 2 (v4.7.617): the Why tab in
+the live chat, `levibars` that could not build a bar, and the four `ansi*` colour names of the Wilderness console.
 
-- The Why tab does not exist in the live chat (stage 2).
-- `levibars` cannot create a bar: `ataxia.bars.buildAll` has no caller (stage 2, or a fix of its own).
-- The Wilderness console names four `ansi*` colours that our colour table does not have (stage 2).
+**Stage 2 also did two parts of stage 6**: the one damage-type table (`S.DAMAGE`, read by the boon window and the
+Limb Counter) and the Why tab's basher in `tan`. Stage 6 keeps the one rarity table.
 
 ## Rules for each stage
 

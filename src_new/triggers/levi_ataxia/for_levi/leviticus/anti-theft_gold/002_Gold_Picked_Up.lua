@@ -37,7 +37,7 @@ patterns:
 
 ataxiaTemp.goldInRoom = false
 if type(target) == "number" and ataxiaBasher.enabled then
-	bashConsoleEchom("$$$", "Picked up "..matches[2].." gold.", "goldenrod", "yellow")
+	bashConsoleEchom("$$$$", "Picked up "..matches[2].." gold.")
     if not ataxiaBasher.manual then
 			deleteFull()
 		end

@@ -18,19 +18,30 @@ function zgui.buildBashWindow()
   zgui.bashWindowSize = zgui.bashWindowSize or 7
   zgui.bwindow = {}
 
+  -- The window chrome of section 2 of the UI style manual. Read the style module here, at call time
+  -- (misc_scripts/047 may not have loaded when this file does); the fallback is the same text.
+  local S = ataxiagui and ataxiagui.style
+  local C = S and S.CHROME or {
+    adjLabelstyle = "background-color:rgba(0,0,0,235); border: 1px solid #404040;",
+    lockStyle = "border: 1px solid #404040;",
+    titleStyle = "color: gray; font-size: 8pt;",
+    buttonstyle = [[QLabel{ border-radius: 4px; background-color: rgba(140,140,140,100%);}
+                      QLabel::hover{ background-color: rgba(160,160,160,100%);}]],
+  }
+
   --Create the enemy Adjustable
   zgui.bwindow.window = Adjustable.Container:new({
     name = "zgui.bwindow.window",
     x = 0, y = 0,
     width = "50%",
-    height = "50%",  
-    adjLabelstyle = zgui.adjLabelstyle,
-    buttonstyle=[[
-      QLabel{ border-radius: 5px; background-color: rgba(140,140,140,100%);}
-      QLabel::hover{ background-color: rgba(160,160,160,50%);}
-    ]],
+    height = "50%",
+    adjLabelstyle = C.adjLabelstyle,
+    buttonstyle = C.buttonstyle,
+    titleText = "Bash Log",
+    titleStyle = C.titleStyle,
+    lockStyle = C.lockStyle,
     buttonFontSize = 10,
-    buttonsize = 15,          
+    buttonsize = 15,
   },main)
   zgui.bwindow.window:changeMenuStyle("dark")
 

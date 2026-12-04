@@ -41,7 +41,7 @@ patterns:
 if ataxiaWades then ataxiaWades.onKill(matches[2]) end  -- the wade log (mnemosyne/020)
 
 if type(target) == "number" and ataxiaBasher.enabled then
-	bashConsoleEcho("denizen", target.." slain!")
+	bashConsoleEcho("target", target.." slain!")
 	if not ataxiaBasher.manual then
 		deleteFull()
 	end

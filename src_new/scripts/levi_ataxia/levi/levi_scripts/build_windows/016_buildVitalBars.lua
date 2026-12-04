@@ -20,97 +20,34 @@ packageName: ''
 --  Each bar is an Adjustable.Container with a
 --  Geyser.Gauge inside. Positions auto-save.
 --
+--  The bars are built on FIRST USE, not at login (a login build would change every player's screen):
+--  the first `levibars on`, `levibars off`, `levibars <name>` or `levibars reset` builds them.
+--
 --  Alias: levibars          — show status
 --         levibars on/off   — master toggle
 --         levibars <name>   — toggle individual bar
 --         levibars reset    — reset all positions
+--
+--  THE LOOK (UI manual sections 2 and 4, style module ataxiagui.style, read at CALL time): the window
+--  frame is the chrome; the filled part follows the HUD ramp by percent (66 and up green, 33 to 65
+--  goldenrod, under 33 indian_red) in the Qt colours of those roles; the empty part is #303030. A bar
+--  has no title (it is 35 px high); its 4-letter label is on the gauge.
+--
+--  `ataxia.bars.<name>` holds Geyser objects under the SAVED `ataxia` table. The save drops each object
+--  (001_Save_Load_Settings.lua, sanitizeForSave: a table with a metatable is not written), but leaves an
+--  empty `ataxia.bars.<name>` table, so "built" is `bar.window ~= nil`, never `bar ~= nil`.
 -------------------------------------------------
 
 ataxia.bars = ataxia.bars or {}
 ataxia.bars.config = ataxia.bars.config or {}
 
--- Default bar definitions: order, colors, data source
+-- Bar definitions: order, label, and the 4-letter word on the gauge (a colour is never the only signal)
 local barDefs = {
-  health = {
-    order = 1,
-    label = "Health",
-    frontStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #00cc00, stop:0.1 #88ff88, stop:0.49 #00cc00, stop:0.5 #009900, stop:1 #006600);
-      border-top: 1px black solid; border-left: 1px black solid;
-      border-bottom: 1px black solid; border-radius: 7; padding: 3px;
-    ]],
-    backStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #555555, stop:0.1 #333333, stop:0.49 #222222, stop:0.5 #111111, stop:1 #333333);
-      border-width: 1px; border-color: DimGrey; border-style: solid;
-      border-radius: 7; padding: 3px;
-    ]],
-  },
-  mana = {
-    order = 2,
-    label = "Mana",
-    frontStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #0044cc, stop:0.1 #6699ff, stop:0.49 #0055ff, stop:0.5 #0044cc, stop:1 #002299);
-      border-top: 1px black solid; border-left: 1px black solid;
-      border-bottom: 1px black solid; border-radius: 7; padding: 3px;
-    ]],
-    backStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #555555, stop:0.1 #333333, stop:0.49 #222222, stop:0.5 #111111, stop:1 #333333);
-      border-width: 1px; border-color: DimGrey; border-style: solid;
-      border-radius: 7; padding: 3px;
-    ]],
-  },
-  willpower = {
-    order = 3,
-    label = "Willpower",
-    frontStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #cc8800, stop:0.1 #ffcc44, stop:0.49 #cc8800, stop:0.5 #aa6600, stop:1 #664400);
-      border-top: 1px black solid; border-left: 1px black solid;
-      border-bottom: 1px black solid; border-radius: 7; padding: 3px;
-    ]],
-    backStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #555555, stop:0.1 #333333, stop:0.49 #222222, stop:0.5 #111111, stop:1 #333333);
-      border-width: 1px; border-color: DimGrey; border-style: solid;
-      border-radius: 7; padding: 3px;
-    ]],
-  },
-  endurance = {
-    order = 4,
-    label = "Endurance",
-    frontStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #888800, stop:0.1 #cccc44, stop:0.49 #888800, stop:0.5 #666600, stop:1 #444400);
-      border-top: 1px black solid; border-left: 1px black solid;
-      border-bottom: 1px black solid; border-radius: 7; padding: 3px;
-    ]],
-    backStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #555555, stop:0.1 #333333, stop:0.49 #222222, stop:0.5 #111111, stop:1 #333333);
-      border-width: 1px; border-color: DimGrey; border-style: solid;
-      border-radius: 7; padding: 3px;
-    ]],
-  },
-  cape = {
-    order = 5,
-    label = "Cape",
-    frontStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #621616, stop:0.1 #640a0a, stop:0.49 #8a0000, stop:0.5 #560000, stop:1 #260000);
-      border-top: 1px DimGrey solid; border-left: 1px DimGrey solid;
-      border-bottom: 1px DimGrey solid; border-radius: 7; padding: 3px;
-    ]],
-    backStyle = [[
-      background-color: QLinearGradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 #555555, stop:0.1 #555555, stop:0.49 #333333, stop:0.5 #333333, stop:1 #555555);
-      border-width: 1px; border-color: DimGrey; border-style: solid;
-      border-radius: 7; padding: 3px;
-    ]],
-  },
+  health = { order = 1, label = "Health", short = "HP" },
+  mana = { order = 2, label = "Mana", short = "MP" },
+  willpower = { order = 3, label = "Willpower", short = "WP" },
+  endurance = { order = 4, label = "Endurance", short = "EP" },
+  cape = { order = 5, label = "Cape", short = "CAPE" },
 }
 
 -- Ordered list of bar names
@@ -165,27 +102,83 @@ function ataxia.bars.loadConfig()
 end
 
 -------------------------------------------------
--- Build a single bar
+-- The look: the HUD ramp by percent, from the style module
 -------------------------------------------------
-local function buildBar(name)
+-- The band of a percent, the same limits as the HUD bar of the style module (S.hudBar).
+function ataxia.bars.band(pct)
+  pct = tonumber(pct) or 0
+  if pct >= 66 then return "high" end
+  if pct >= 33 then return "mid" end
+  return "low"
+end
+
+-- Each band is the role of the manual whose border hue is the ramp colour: green is HERE, goldenrod is
+-- CAUTION, indian_red is DANGER. The Qt strings come from the module; there is none in this file.
+local BAND_ROLE = { high = "here", mid = "caution", low = "danger" }
+
+local function chromeOf()
+  local S = ataxiagui and ataxiagui.style
+  return S and S.CHROME or {}
+end
+
+local function frontStyle(band)
+  local S = ataxiagui and ataxiagui.style
+  local role = S and S.ROLE and S.ROLE[BAND_ROLE[band]]
+  if not role then return nil end
+  return "background-color: " .. role.border .. "; border: 1px solid " .. role.border .. "; border-radius: 3px;"
+end
+
+local function backStyle()
+  local S = ataxiagui and ataxiagui.style
+  local role = S and S.ROLE and S.ROLE.plain
+  if not role then return nil end
+  return "background-color: " .. role.border .. "; border: 1px solid " .. role.border .. "; border-radius: 3px;"
+end
+
+-- Set the colour of a bar's filled part for a percent. The band of each bar is kept in `ataxiagui.barBand`
+-- (not saved), so the stylesheet is set only when the band changes. Returns true, or false and the reason.
+local function applyBand(name, pct)
+  local bar = ataxia.bars[name]
+  if not (bar and bar.gauge and bar.gauge.front and bar.gauge.front.setStyleSheet) then
+    return false, "no gauge for the " .. tostring(name) .. " bar"
+  end
+  local band = ataxia.bars.band(pct)
+  ataxiagui = ataxiagui or {}
+  ataxiagui.barBand = ataxiagui.barBand or {}
+  if ataxiagui.barBand[name] == band then return true end
+  local css = frontStyle(band)
+  if not css then return false, "the style module is not loaded" end
+  bar.gauge.front:setStyleSheet(css)
+  ataxiagui.barBand[name] = band
+  return true
+end
+
+-------------------------------------------------
+-- Build a single bar (fresh = true: the default position, not the saved one)
+-------------------------------------------------
+local function buildBar(name, fresh)
   local def = barDefs[name]
   if not def then return end
+  local chrome = chromeOf()
 
   local bar = {}
   ataxia.bars[name] = bar
+  ataxiagui = ataxiagui or {}
+  ataxiagui.barBand = ataxiagui.barBand or {}
+  ataxiagui.barBand[name] = nil
 
-  bar.window = Adjustable.Container:new({
+  local opts = {
     name = "ataxia.bars." .. name .. ".window",
     x = 0, y = 0,
     width = 250, height = 35,
-    adjLabelstyle = "background-color:rgba(0,0,0,0%);",
-    buttonstyle = [[
-      QLabel{ border-radius: 3px; background-color: rgba(140,140,140,100%);}
-      QLabel::hover{ background-color: rgba(160,160,160,50%);}
-    ]],
+    adjLabelstyle = chrome.adjLabelstyle,
+    buttonstyle = chrome.buttonstyle,
+    lockStyle = chrome.lockStyle,
     buttonFontSize = 5,
     buttonsize = 10,
-  }, main)
+  }
+  if fresh then opts.autoLoad = false end
+  bar.window = Adjustable.Container:new(opts, main)
 
   bar.container = Geyser.Container:new({
     name = "ataxia.bars." .. name .. ".back",
@@ -199,8 +192,9 @@ local function buildBar(name)
     width = "96%", height = "96%",
   }, bar.container)
 
-  bar.gauge.front:setStyleSheet(def.frontStyle)
-  bar.gauge.back:setStyleSheet(def.backStyle)
+  local back = backStyle()
+  if back then bar.gauge.back:setStyleSheet(back) end
+  applyBand(name, 0)
   bar.gauge:setValue(0, 100)
 
   setFontSize("ataxia.bars." .. name .. ".gauge", 9)
@@ -213,13 +207,49 @@ local function buildBar(name)
 end
 
 -------------------------------------------------
--- Build all bars
+-- Build all bars. Returns the number built, or nil and the reason.
 -------------------------------------------------
 function ataxia.bars.buildAll()
+  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and Geyser.Container and main) then
+    return nil, "Geyser or the main window is not ready"
+  end
   ataxia.bars.loadConfig()
   for _, name in ipairs(barOrder) do
     buildBar(name)
   end
+  return #barOrder
+end
+
+-- Is any bar built? `bar.window`, not `bar`: a loaded save leaves an empty table for each name.
+function ataxia.bars.isBuilt()
+  for _, name in ipairs(barOrder) do
+    local bar = ataxia.bars[name]
+    if type(bar) == "table" and bar.window then return true end
+  end
+  return false
+end
+
+-- Build the bars on first use. Returns "built" (just now), "present" (already there), or nil and the reason.
+function ataxia.bars.ensure()
+  if ataxia.bars.isBuilt() then return "present" end
+  local n, reason = ataxia.bars.buildAll()
+  if not n then return nil, reason end
+  return "built"
+end
+
+-- The saved choices, read once: toggles and the status line index `config.enabled`.
+local function ensureConfig()
+  if not ataxia.bars.config.enabled then ataxia.bars.loadConfig() end
+end
+
+-- "health, mana, cape" or "none": the bars that are switched on.
+local function enabledList()
+  ensureConfig()
+  local on = {}
+  for _, name in ipairs(barOrder) do
+    if ataxia.bars.config.enabled[name] then on[#on + 1] = name end
+  end
+  return #on > 0 and table.concat(on, ", ") or "none"
 end
 
 -------------------------------------------------
@@ -247,6 +277,7 @@ end
 -- Toggle master on/off
 -------------------------------------------------
 function ataxia.bars.toggle(state)
+  ensureConfig()
   if state == "on" then
     ataxia.bars.config.masterEnabled = true
     ataxia.bars.showAll()
@@ -267,11 +298,12 @@ end
 -------------------------------------------------
 -- Toggle individual bar
 -------------------------------------------------
-function ataxia.bars.toggleBar(name)
+function ataxia.bars.toggleBar(name, built)
   if not barDefs[name] then
     ataxiaEcho("Unknown bar: " .. tostring(name) .. ". Valid: health, mana, willpower, endurance, cape")
     return
   end
+  ensureConfig()
   ataxia.bars.config.enabled[name] = not ataxia.bars.config.enabled[name]
   if ataxia.bars[name] and ataxia.bars[name].window then
     if ataxia.bars.config.masterEnabled and ataxia.bars.config.enabled[name] then
@@ -280,8 +312,11 @@ function ataxia.bars.toggleBar(name)
       ataxia.bars[name].window:hide()
     end
   end
-  local status = ataxia.bars.config.enabled[name] and "<green>ON" or "<red>OFF"
-  ataxiaEcho(barDefs[name].label .. " bar: " .. status)
+  local status = ataxia.bars.config.enabled[name] and "<green>ON" or "<grey>OFF"
+  local note = ""
+  if built then note = note .. " -- built the bars" end
+  if not ataxia.bars.config.masterEnabled then note = note .. " -- hidden until levibars on" end
+  ataxiaEcho(barDefs[name].label .. " bar: " .. status .. "<reset>" .. note)
   ataxia.bars.saveConfig()
 end
 
@@ -289,54 +324,20 @@ end
 -- Reset all positions
 -------------------------------------------------
 function ataxia.bars.resetPositions()
+  if not (Adjustable and Adjustable.Container and Geyser and Geyser.Gauge and main) then
+    ataxiaEcho("Vital bars: <indian_red>FAILED<reset> -- Geyser or the main window is not ready")
+    return
+  end
+  ensureConfig()
   for _, name in ipairs(barOrder) do
     if ataxia.bars[name] and ataxia.bars[name].window then
       ataxia.bars[name].window:hide()
       ataxia.bars[name].window = nil
     end
   end
-  -- Rebuild with default positions
+  -- Rebuild with default positions (autoLoad = false)
   for _, name in ipairs(barOrder) do
-    -- Clear saved position by recreating with autoLoad=false temporarily
-    local bar = {}
-    ataxia.bars[name] = bar
-    bar.window = Adjustable.Container:new({
-      name = "ataxia.bars." .. name .. ".window",
-      x = 0, y = 0,
-      width = 250, height = 35,
-      autoLoad = false,
-      adjLabelstyle = "background-color:rgba(0,0,0,0%);",
-      buttonstyle = [[
-        QLabel{ border-radius: 3px; background-color: rgba(140,140,140,100%);}
-        QLabel::hover{ background-color: rgba(160,160,160,50%);}
-      ]],
-      buttonFontSize = 5,
-      buttonsize = 10,
-    }, main)
-
-    bar.container = Geyser.Container:new({
-      name = "ataxia.bars." .. name .. ".back",
-      x = 0, y = 0,
-      width = "100%", height = "100%",
-    }, bar.window)
-
-    bar.gauge = Geyser.Gauge:new({
-      name = "ataxia.bars." .. name .. ".gauge",
-      x = "2%", y = "2%",
-      width = "96%", height = "96%",
-    }, bar.container)
-
-    local def = barDefs[name]
-    bar.gauge.front:setStyleSheet(def.frontStyle)
-    bar.gauge.back:setStyleSheet(def.backStyle)
-    bar.gauge:setValue(0, 100)
-    setFontSize("ataxia.bars." .. name .. ".gauge", 9)
-
-    if ataxia.bars.config.masterEnabled and ataxia.bars.config.enabled[name] then
-      bar.window:show()
-    else
-      bar.window:hide()
-    end
+    buildBar(name, true)
   end
   ataxiaEcho("Vital bar positions reset to defaults")
 end
@@ -345,14 +346,16 @@ end
 -- Status display
 -------------------------------------------------
 function ataxia.bars.status()
-  local master = ataxia.bars.config.masterEnabled and "<green>ON" or "<red>OFF"
-  ataxiaEcho("Vital Bars: " .. master)
+  ensureConfig()
+  local master = ataxia.bars.config.masterEnabled and "<green>ON" or "<grey>OFF"
+  local built = ataxia.bars.isBuilt() and "built" or "not built yet: levibars on builds them"
+  ataxiaEcho("Vital Bars: " .. master .. "<reset> (" .. built .. ")")
   for _, name in ipairs(barOrder) do
     local enabled = ataxia.bars.config.enabled[name]
-    local status = enabled and "<green>ON" or "<red>OFF"
+    local status = enabled and "<green>ON" or "<grey>OFF"
     ataxiaEcho("  " .. barDefs[name].label .. ": " .. status)
   end
-  ataxiaEcho("Commands: <white>levibars on/off<reset> | <white>levibars <name><reset> | <white>levibars reset")
+  ataxiaEcho("Commands: <cyan>levibars on/off<reset> | <cyan>levibars <name><reset> | <cyan>levibars reset")
 end
 
 -------------------------------------------------
@@ -365,25 +368,29 @@ function ataxia.bars.update()
   -- Health
   if ataxia.bars.health and ataxia.bars.health.gauge and ataxia.bars.config.enabled.health then
     ataxia.bars.health.gauge:setValue(ataxia.vitals.hpp, 100)
-    ataxia.bars.health.gauge:echo("<center><b>" .. ataxia.vitals.hp .. "</b>")
+    applyBand("health", ataxia.vitals.hpp)
+    ataxia.bars.health.gauge:echo("<center><b>" .. barDefs.health.short .. " " .. ataxia.vitals.hp .. "</b>")
   end
 
   -- Mana
   if ataxia.bars.mana and ataxia.bars.mana.gauge and ataxia.bars.config.enabled.mana then
     ataxia.bars.mana.gauge:setValue(ataxia.vitals.mpp, 100)
-    ataxia.bars.mana.gauge:echo("<center><b>" .. ataxia.vitals.mp .. "</b>")
+    applyBand("mana", ataxia.vitals.mpp)
+    ataxia.bars.mana.gauge:echo("<center><b>" .. barDefs.mana.short .. " " .. ataxia.vitals.mp .. "</b>")
   end
 
   -- Willpower
   if ataxia.bars.willpower and ataxia.bars.willpower.gauge and ataxia.bars.config.enabled.willpower then
     ataxia.bars.willpower.gauge:setValue(ataxia.vitals.wpp, 100)
-    ataxia.bars.willpower.gauge:echo("<center><b>" .. ataxia.vitals.wp .. "</b>")
+    applyBand("willpower", ataxia.vitals.wpp)
+    ataxia.bars.willpower.gauge:echo("<center><b>" .. barDefs.willpower.short .. " " .. ataxia.vitals.wp .. "</b>")
   end
 
   -- Endurance
   if ataxia.bars.endurance and ataxia.bars.endurance.gauge and ataxia.bars.config.enabled.endurance then
     ataxia.bars.endurance.gauge:setValue(ataxia.vitals.epp, 100)
-    ataxia.bars.endurance.gauge:echo("<center><b>" .. ataxia.vitals.ep .. "</b>")
+    applyBand("endurance", ataxia.vitals.epp)
+    ataxia.bars.endurance.gauge:echo("<center><b>" .. barDefs.endurance.short .. " " .. ataxia.vitals.ep .. "</b>")
   end
 
   -- Cape is updated by zgui.showCape/zgui.renewCape, not here
@@ -404,6 +411,7 @@ function ataxia.bars.updateCape()
   local text = v and zgui.capeText and zgui.capeText(v)
   if text then
     ataxia.bars.cape.gauge:setValue(v.left, v.reset)
+    applyBand("cape", (tonumber(v.reset) or 0) > 0 and (v.left / v.reset * 100) or 0)
     ataxia.bars.cape.gauge:echo("<center><b>" .. text .. "</b>")
   else
     ataxia.bars.cape.gauge:setValue(0, (v and v.reset) or 180)
@@ -415,18 +423,29 @@ end
 -- Dispatch for alias
 -------------------------------------------------
 function ataxia.bars.dispatch(args)
+  args = type(args) == "string" and args:match("^%s*(.-)%s*$") or args
   if not args or args == "" then
     ataxia.bars.status()
-  elseif args == "on" then
-    ataxia.bars.toggle("on")
-    ataxiaEcho("Vital Bars: <green>ON")
-  elseif args == "off" then
-    ataxia.bars.toggle("off")
-    ataxiaEcho("Vital Bars: <red>OFF")
   elseif args == "reset" then
     ataxia.bars.resetPositions()
-  elseif barDefs[args] then
-    ataxia.bars.toggleBar(args)
+  elseif args == "on" or args == "off" or barDefs[args] then
+    -- First use builds the bars; every later use finds them and builds nothing.
+    local how, reason = ataxia.bars.ensure()
+    if not how then
+      ataxiaEcho("Vital bars: <indian_red>FAILED<reset> -- they could not be built (" .. tostring(reason) .. ")")
+      return
+    end
+    local built = (how == "built")
+    if args == "on" then
+      ataxia.bars.toggle("on")
+      ataxiaEcho("Vital Bars: <green>ON<reset> -- showing " .. enabledList() .. (built and " (built just now)" or ""))
+    elseif args == "off" then
+      ataxia.bars.toggle("off")
+      ataxiaEcho("Vital Bars: <grey>OFF<reset> -- hidden" .. (built and " (built just now)" or "")
+        .. "; levibars on shows them")
+    else
+      ataxia.bars.toggleBar(args, built)
+    end
   else
     ataxiaEcho("Unknown: " .. args .. ". Use: on, off, reset, health, mana, willpower, endurance, cape")
   end

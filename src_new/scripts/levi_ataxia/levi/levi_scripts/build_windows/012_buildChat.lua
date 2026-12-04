@@ -14,108 +14,133 @@ attributes:
 packageName: ''
 ]]--
 
+-- The Chat window (style manual sections 2, 4 and 11): the window chrome, the title "Chat", one row of
+-- equal 20 px tabs (idle, hover, open, unread). The look comes from the style module (ataxiagui.style,
+-- misc_scripts/047_Style.lua), read at call time: this script can load before 047.
+-- The lines keep the game's text and CONFIG COLOUR (update_windows/001_showChat.lua): never repainted.
+
+local TAB_HEIGHT = 20
+
+-- The tab label: the name, and the unread count after it ("Party 3"). Pure.
+function ataxiagui_chatTabLabel(name, count)
+  count = tonumber(count) or 0
+  if count > 0 then return name .. " " .. math.floor(count) end
+  return name
+end
+
+-- The state of one tab: "open" (the tab we are in), "unread" (lines we did not read) or "idle". Pure.
+-- All shows every line, so it never counts as unread (a count there would only repeat the others).
+function ataxiagui_chatTabState(name, current, count)
+  if name == current then return "open" end
+  if name ~= "All" and (tonumber(count) or 0) > 0 then return "unread" end
+  return "idle"
+end
+
+-- Paint one tab from its state and count. Returns true, or false and the reason.
+function ataxiagui_chatRefreshTab(name)
+  local C = ataxia and ataxia.chat
+  if not (C and C.window) then return false, "the chat window is not built" end
+  local label = C[name .. "tab"]
+  if not label then return false, "no tab named " .. tostring(name) end
+  local S = ataxiagui and ataxiagui.style
+  if not (S and S.tabStyle and S.TAB) then return false, "the style module is not loaded" end
+  local state = ataxiagui_chatTabState(name, C.current, C.unread and C.unread[name])
+  local text = (S.TAB[state] or S.TAB.idle).text
+  label:setStyleSheet(S.tabStyle(state))
+  label:echo(ataxiagui_chatTabLabel(name, C.unread and C.unread[name]), text, "c")
+  return true, state
+end
+
+-- A line went to tab `name`. A tab that is not open gets one more unread line. Returns true when the tab
+-- shows a new count, or false and the reason.
+function ataxiagui_chatNoteLine(name)
+  local C = ataxia and ataxia.chat
+  if not (C and C.window) then return false, "the chat window is not built" end
+  if name == C.current then return false, "the tab is open" end
+  if name == "All" then return false, "All shows every line and never counts as unread" end
+  if not C[name .. "tab"] then return false, "no tab named " .. tostring(name) end
+  C.unread = C.unread or {}
+  C.unread[name] = (C.unread[name] or 0) + 1
+  ataxiagui_chatRefreshTab(name)
+  return true, C.unread[name]
+end
+
 function ataxia.buildChat()
+  local S = ataxiagui and ataxiagui.style
+  if not (S and S.CHROME and S.tabStyle) then
+    if ataxiaEcho then ataxiaEcho("The chat window is not built: the style module is not loaded.") end
+    return false, "the style module is not loaded"
+  end
   ataxia.chatSize = ataxia.chatSize or 9
   ataxia.chat = {}
-  ataxia.chat.tabs = {"All","City","House","Order","Party","Clans","Tells","Market","Misc"}
-  ataxia.chat.color1 = "rgb(15,15,15)"
-  ataxia.chat.color2 = "rgb(0,0,0)"
-  ataxia.chat.color3 = "rgb(25,25,25)"
+  ataxia.chat.tabs = {"All","City","House","Order","Party","Clans","Tells","Market","Misc","Why"}
   ataxia.chat.width = "100%"
   ataxia.chat.height = "100%"
   ataxia.chat.current = ataxia.chat.tabs[1]
+  ataxia.chat.unread = {}
   ataxia.chat.useCmdLine = false
 
-  --Create the main container
-  --Our tabbed window will need a container. This will be the bottom layer. Containers are invisible so no need to set a stylesheet. 
+  --Create the main container: the window chrome of the style manual, with its title.
   ataxia.chat.window = Adjustable.Container:new({
     name = "ataxia.chat.window",
     x = 0, y = 0,
     width = "50%",
-    height = "50%",  
-    adjLabelstyle = zgui.adjLabelstyle,
-    buttonstyle=[[
-      QLabel{ border-radius: 5px; background-color: rgba(140,140,140,100%);}
-      QLabel::hover{ background-color: rgba(160,160,160,50%);}
-    ]],
+    height = "50%",
+    adjLabelstyle = S.CHROME.adjLabelstyle,
+    buttonstyle = S.CHROME.buttonstyle,
+    titleText = "Chat",
+    titleStyle = S.CHROME.titleStyle,
+    lockStyle = S.CHROME.lockStyle,
     buttonFontSize = 10,
-    buttonsize = 15,          
+    buttonsize = 15,
   },main)
   ataxia.chat.window:changeMenuStyle("dark")
 
-  --Create the main container
-  --Our tabbed window will need a container. This will be the bottom layer. Containers are invisible so no need to set a stylesheet. 
   ataxia.chat.container = Geyser.Container:new({
     name = "ataxia.chat.back",
-    x = 0, y = 0,
-    width = "100%",
-    height = "100%",        
+    x = 2, y = 2,
+    width = "100%-4",
+    height = "100%-4",
   },ataxia.chat.window)
-  
- --Create an HBox
- --All of our tabs will be evenly spaced. So we'll create an HBox to sit at the top of our container. 
- ataxia.chat.header = Geyser.HBox:new({
+
+  --An HBox at the top of the container: the tabs are equal and TAB_HEIGHT high.
+  ataxia.chat.header = Geyser.HBox:new({
     name = "ataxia.chat.header",
     x = 0, y = 0,
     width = "100%",
-    height = "8%",
-  },ataxia.chat.container)  
-  
-  --Create a label
-  --This label will serve as a container for each window. It sits right underneath the HBox we just created for the tabs. 
+    height = TAB_HEIGHT,
+  },ataxia.chat.container)
+
+  --This label holds the console of each tab. It sits right underneath the tabs.
   ataxia.chat.footer = Geyser.Label:new({
     name = "ataxia.chat.footer",
-    x = 0, y = "8%",
+    x = 0, y = TAB_HEIGHT,
     width = "100%",
-    height = "92%",
+    height = "100%-" .. TAB_HEIGHT,
   },ataxia.chat.container)
-  
-  --Each window actually has two labels.
+
+  --Each tab actually has two labels.
   ataxia.chat.center = Geyser.Label:new({
     name = "ataxia.chat.center",
     x = 0, y = 0,
     width = "100%",
     height = "100%",
   },ataxia.chat.footer)
-  --ataxia.chat.center:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
 
   ataxia.chat.click = function(tab)
-    ataxia.chat[ataxia.chat.current.."tab"]:setStyleSheet([[
-      background-color: ]]..ataxia.chat.color1..[[;
-      color: DimGrey;
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
-      margin-right: 1px;
-      margin-left: 1px;
-    ]])
-    ataxia.chat[ataxia.chat.current]:hide()
+    local old = ataxia.chat.current
+    ataxia.chat[old]:hide()
     ataxia.chat.current = tab
-    ataxia.chat[ataxia.chat.current]:show()
-    ataxia.chat[ataxia.chat.current.."tab"]:setStyleSheet([[
-      background-color: ]]..ataxia.chat.color3..[[;
-      color: NavajoWhite;
-      border-top-left-radius: 15px;
-      border-top-right-radius: 15px;
-      margin-right: 2px;
-      margin-left: 2px;
-    ]])  
+    ataxia.chat.unread[tab] = nil -- opening a tab clears its count
+    ataxia.chat[tab]:show()
+    ataxiagui_chatRefreshTab(old)
+    ataxiagui_chatRefreshTab(tab)
   end
-  
-  for k,v in pairs(ataxia.chat.tabs) do
+
+  for _, v in ipairs(ataxia.chat.tabs) do
     ataxia.chat[v.."tab"] = Geyser.Label:new({
       name = "ataxia.chat."..v.."tab",
-      fgColor = "white",
     },ataxia.chat.header)
-    
-    ataxia.chat[v.."tab"]:setStyleSheet([[
-      background-color: ]]..ataxia.chat.color1..[[;
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
-      margin-right: 1px;
-      margin-left: 1px;
-    ]])
-    
-    ataxia.chat[v.."tab"]:echo("<center>"..v)
     ataxia.chat[v.."tab"]:setClickCallback("ataxia.chat.click",v)
 
     ataxia.chat[v] = Geyser.Label:new({
@@ -131,132 +156,34 @@ function ataxia.buildChat()
       width = "100%",
       height = "100%",
     },ataxia.chat[v])
-  
+
+    -- One console for each channel; its Mudlet name is the tab's name (decho("City", ...)).
+    -- The Why tab's console is the one the decision log writes to (034_Decision_Log.lua, W.tabConsole).
+    ataxia.chat[v:lower().."chat"] = Geyser.MiniConsole:new({
+      name = v,
+      x = 0, y = 0,
+      autoWrap = true,
+      width = "100%",
+      height = "100%",
+      color="black",
+    },ataxia.chat[v.."center"])
+    hideWindow(v)
+    setFontSize(v, ataxia.chatSize)
+
     ataxia.chat[v]:hide()
+    ataxiagui_chatRefreshTab(v)
   end
-  
---  -- Setup a command line prompt for the chat windows
---  ataxia.chat.cmd = Geyser.CommandLine:new({
---    name = "ataxia.chat.cmd", 
---    x = 0, y = "100%-40px", 
---    width = "100%", height = 40,
---    stylesheet = "border: 1px solid silver;"
---  },ataxia.chat.footer)
-  
-  -- Create each channel window
-  ataxia.chat.allchat = Geyser.MiniConsole:new({
-    name = "All",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Allcenter)     
-  hideWindow("All")
-  --ataxia.chat.allchat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
 
-  ataxia.chat.citychat = Geyser.MiniConsole:new({
-    name = "City",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Citycenter)     
-  hideWindow("City")
-  --ataxia.chat.citychat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  ataxia.chat.housechat = Geyser.MiniConsole:new({
-    name = "House",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Housecenter)       
-  hideWindow("House")
-  --ataxia.chat.housechat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  ataxia.chat.orderchat = Geyser.MiniConsole:new({
-    name = "Order",
-    x = 0, y = 0,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Ordercenter)       
-  hideWindow("Order")
-  --ataxia.chat.orderchat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
+  -- The first tab is open.
+  ataxia.chat[ataxia.chat.current]:show()
+  ataxiagui_chatRefreshTab(ataxia.chat.current)
 
-  ataxia.chat.partychat = Geyser.MiniConsole:new({
-    name = "Party",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Partycenter)       
-  hideWindow("Party")
-  --ataxia.chat.partychat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-
-  ataxia.chat.clanschat = Geyser.MiniConsole:new({
-    name = "Clans",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Clanscenter)       
-  hideWindow("Clans")
-  --ataxia.chat.clanschat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  ataxia.chat.tellschat = Geyser.MiniConsole:new({
-    name = "Tells",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Tellscenter)         
-  hideWindow("Tells")
-  --ataxia.chat.tellschat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  ataxia.chat.marketchat = Geyser.MiniConsole:new({
-    name = "Market",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Marketcenter)     
-  hideWindow("Market")
-  --ataxia.chat.marketchat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  ataxia.chat.miscchat = Geyser.MiniConsole:new({
-    name = "Misc",
-    x = 0, y = 0,
-    autoWrap = true,
-    width = "100%",
-    height = "100%",
-    color="black",
-  },ataxia.chat.Misccenter)     
-  hideWindow("Misc")
-  --ataxia.chat.miscchat:setBackgroundImage(getMudletHomeDir()..[[\Zulah GUI 3.2\Artwork\Wallpapers\slate.jpg]], "center")
-  
-  setFontSize("All", ataxia.chatSize)
-  setFontSize("City", ataxia.chatSize)
-  setFontSize("House", ataxia.chatSize)
-  setFontSize("Order", ataxia.chatSize)
-  setFontSize("Party", ataxia.chatSize)
-  setFontSize("Clans", ataxia.chatSize)
-  setFontSize("Tells", ataxia.chatSize)
-  setFontSize("Market", ataxia.chatSize)
-  setFontSize("Misc", ataxia.chatSize)
-  --ataxia.chat.window:setTitle("Chat","gray")
   ataxia.chat.window:show()
-  
+
   if not table.contains(zgui.modules, "buildChat") then
     table.insert(zgui.modules, "buildChat")
   end
+  return true
 end
 
 -- Shim so zgui.modules dispatch (zgui["buildChat"]()) still finds this function

@@ -52,7 +52,7 @@ ataxiaTemp.bladeCooldown = tempTimer(ataxiaBasher_brCd(24), [[ataxiaTemp.bladeCo
 
 if type(target) == "number" and ataxiaBasher.enabled then
 	if line ~= "You swing the culling blade in a great arc, black energy leaping from the blade." then
-		bashConsoleEchom("PEW", "CULLED "..matches[2], "red", "a_darkred")
+		bashConsoleEchom("PEW", "CULLED "..matches[2])
 	end
 
 	if not ataxiaBasher.manual then

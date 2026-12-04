@@ -41,6 +41,6 @@ patterns:
 
 if not autoExtracting then return end
 deleteFull()	
-bashConsoleEchom("MIN", "Already extracted.", "DimGrey", "DarkSlateBlue")
+bashConsoleEchom("MIN", "Already extracted.")
 
 ataxiaHarvester_harvested()

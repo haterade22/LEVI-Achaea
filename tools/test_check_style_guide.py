@@ -144,6 +144,11 @@ class StyleGuideGate(unittest.TestCase):
         faults, rows = run(base())
         self.assertEqual(faults, 0, rows)
 
+    def test_a_function_named_rgb_is_not_a_colour(self):
+        for line in ('  local r, g, b = _rgb(S.HUD.label)', '  local c = toRGB(name)'):
+            faults, rows = run(base(**{LUA: with_line(line)}))
+            self.assertEqual(faults, 0, (line, rows))
+
     def test_a_colour_only_in_a_comment_line_is_not_checked(self):
         faults, rows = run(base(**{LUA: with_line("  -- the lava border was #ff5a00")}))
         self.assertEqual(faults, 0, rows)

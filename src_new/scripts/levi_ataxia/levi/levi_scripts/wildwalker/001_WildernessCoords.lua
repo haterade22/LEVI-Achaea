@@ -14,24 +14,33 @@ attributes:
 packageName: ''
 ]]--
 
+-- THE WILDERNESS CONSOLE (manual section 11, row Map): the frame and the labels are `grey`, the values
+-- `white`, the room we are in `green` (HERE), a direction `cyan` (a command or a direction, section 5).
+-- Every name is read from the style module at CALL time and must be in 007_Custom_Colour_Table.lua: that
+-- table REPLACES Mudlet's, so a name it lacks (`ansiLightBlack`, `ansiLightRed`, `ansiWhite` and
+-- `ansiGreen` were all missing) makes the render throw. The fallback holds the same four names.
 function WildernessCoords(...)
  local displayRoomsWithin = 100
  if gmcp.Room.Info.ohmap and gmcp.Room.Info.environment ~= "Vessel" then
+    local S = ataxiagui and ataxiagui.style
+    local T = S and S.TEXT or {}
+    local grey, white, green, cyan = T.plain or "grey", T.value or "white", T.here or "green", T.command or "cyan"
     local posx,posy,chunkx,chunky,x,y = translateWilderness()
-    cecho("Wilderness", "<gray>-----[ Wilderness Coords ]----")
-    cecho("Wilderness", "\n<gray>-- <ansiLightBlack>Chunk: <ansiLightRed>"..chunk)
---    cehco("\n<ansiLightBlack>Cx:<ansiLightRed>" .. chunkx .. " <ansiLightBlack>Cy:<ansiLightRed>".. chunky)
---    cecho("\n<ansiLightBlack>X:<ansiLightRed>"..x .. "<ansiLightBlack> Y:<ansiLightRed>"..y)
-    cecho("Wilderness", " : <ansiLightBlack>X:<ansiLightRed>".. posx .. "<ansiLightBlack> Y:<ansiLightRed>"..posy.." <gray>--".."\n")
-    --cecho("\n<ansiGreen>------------------------")
+    cecho("Wilderness", "<"..grey..">-----[ Wilderness Coords ]----")
+    cecho("Wilderness", "\n<"..grey..">-- Chunk: <"..white..">"..chunk)
+    cecho("Wilderness", "<"..grey.."> : X:<"..white..">"..posx.."<"..grey.."> Y:<"..white..">"..posy.." <"..grey..">--\n")
     for k,v in pairsByKeys(wildernessExits) do
-    local dir,dash = directionsTo(k)
-    local color = "<ansiWhite>"
-      if dir == "enter" then dir = "<ansiGreen>all around you!" else dir = "to the " .. dir end
-      if k == wildernessWhere then color = "<ansiLightRed>" end
-      if k == wildernessWhere or (math.abs(posx-v.x)<displayRoomsWithin  and 
-                                  math.abs(posy-v.y)<displayRoomsWithin) then
-        cecho("\n".. color.. v.name .. " is " .. dir .. "")
+      local dir,dash = directionsTo(k)
+      local here = (k == wildernessWhere)
+      local name = "<" .. (here and green or white) .. ">" .. v.name
+      if dir == "enter" then
+        dir = "<"..green..">all around you!"
+      else
+        dir = "<"..grey..">to the <"..cyan..">" .. tostring(dir)
+      end
+      if here or (math.abs(posx-v.x)<displayRoomsWithin  and
+                  math.abs(posy-v.y)<displayRoomsWithin) then
+        cecho("Wilderness", "\n" .. name .. "<"..grey.."> is " .. dir)
       end -- if
     end-- for
   end-- if

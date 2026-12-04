@@ -142,6 +142,15 @@ local function detectChannelFromText(text)
   return nil
 end
 
+-- A line went to a tab that is not open: the tab is unread (violet border, the count in its label).
+-- ataxiagui_chatNoteLine is in build_windows/012_buildChat.lua, read at call time (load order).
+-- It returns false and a reason when nothing changes (the tab is open, All, no chat window); a
+-- missing function means the chat is not built, and the line was shown as before.
+local function noteUnread(tab)
+  if type(ataxiagui_chatNoteLine) ~= "function" then return false, "the chat tabs are not loaded" end
+  return ataxiagui_chatNoteLine(tab)
+end
+
 function zgui.showChat()
   local chatWindow = false
   local channel = ataxiagui_chatChannel()
@@ -215,6 +224,7 @@ function zgui.showChat()
 
   if person == gmcp.Char.Status.name or person == "You" then
     decho(chatWindow, coloredText .. "\n")
+    noteUnread(chatWindow)
     if chatWindow ~= "All" then
       decho("All", coloredText .. "\n")
     end
@@ -223,6 +233,7 @@ function zgui.showChat()
       cecho(chatWindow, "<cyan> " .. person .. "<red>: ")
     end
     decho(chatWindow, coloredText .. "\n")
+    noteUnread(chatWindow)
 
     if not only_to_misc and chatWindow ~= "All" then
       if channel == "shout" then

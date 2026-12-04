@@ -14,13 +14,17 @@ packageName: ''
 ]]--
 
 -- Limb Counter Window — uses Adjustable.Container for drag/resize/position-save
+-- The look is the UI style manual (.claude/projects/gui/style-guide.md, sections 2, 4, 11, 12). The window is
+-- built at load, before misc_scripts/047_Style.lua can be relied on, so its chrome strings are the literal
+-- strings of section 2 (the same text as ataxiagui.style.CHROME). Everything that is DRAWN reads the module
+-- at draw time (see tarc.write).
 tarc = tarc or {}
 
 tarc.window = Adjustable.Container:new({
   name = "tarc.window",
   x = "0%", y = "-50%",
   width = "14%", height = "30.4%",
-  adjLabelstyle = "background-color:rgba(0,0,0,100%); border: 1px solid #404040;",
+  adjLabelstyle = "background-color:rgba(0,0,0,235); border: 1px solid #404040;",
   buttonstyle = [[
     QLabel{ border-radius: 4px; background-color: rgba(140,140,140,100%);}
     QLabel::hover{ background-color: rgba(160,160,160,100%);}
@@ -62,6 +66,11 @@ function tarc:cecho(text)
   tarc._lines = (tarc._lines or 0) + select(2, tostring(text):gsub("\n", ""))
   tarc.console:cecho(text)
 end
+-- The same for decho: the HUD bars and the bold target line are decho strings.
+function tarc:decho(text)
+  tarc._lines = (tarc._lines or 0) + select(2, tostring(text):gsub("\n", ""))
+  tarc.console:decho(text)
+end
 function tarc:clear()
   tarc._lines = 0
   tarc.console:clear()
@@ -82,15 +91,25 @@ function tarc:padToTop()
   if pad > 0 then tarc.console:cecho(string.rep("\n", pad)) end
 end
 
--- ── HUD helpers: coloured text bars for vitals ─────────────────────────────
+-- ── HUD helpers (manual section 4: HUD bar, HUD section, Certainty) ─────────
+-- `S` is the style module (ataxiagui.style). It is read at the start of EACH DRAW (tarc.write) and never at
+-- load: this script sits under levi_scripts and can load before misc_scripts/047_Style.lua.
+local S
 local BAR_W = 10
+local _noStyleSaid = false
+
+-- The module, when it is there with the parts this window uses; nil otherwise.
+local function _style()
+  local s = ataxiagui and ataxiagui.style
+  if type(s) == "table" and s.hudBar and s.belief and s.TEXT and s.HUD and s.STATE and s.DAMAGE then
+    return s
+  end
+  return nil
+end
+
 local function _clampPct(p)
   p = tonumber(p) or 0
   if p < 0 then return 0 elseif p > 100 then return 100 else return p end
-end
--- health-style colour: green high, yellow mid, red low
-local function _pctColour(p)
-  if p >= 66 then return "green" elseif p >= 33 then return "yellow" else return "red" end
 end
 -- % from cur/max, nil-safe (nil when it can't be computed -> caller skips the row)
 local function _pct(cur, max)
@@ -98,20 +117,31 @@ local function _pct(cur, max)
   if not (cur and max and max > 0) then return nil end
   return math.floor(cur / max * 100)
 end
--- a coloured bar: filled portion in `colr` (default = health colour), rest dim
-local function _bar(p, colr)
-  p = _clampPct(p)
-  local f = math.floor(p / 100 * BAR_W + 0.5)
-  colr = colr or _pctColour(p)
-  return "<" .. colr .. ">" .. string.rep("█", f) .. "<gray>" .. string.rep("░", BAR_W - f) .. "<reset>"
+local function _rgb(name)
+  local c = color_table and color_table[name]
+  if not c then return 255, 255, 255 end
+  return c[1], c[2], c[3]
 end
--- one labelled vital row: "HP  ██████░░░░  63%" (nil pct -> nil so the caller can skip)
-local function _vitalRow(label, pct, colr)
+-- cecho pieces: a grey label, a white value, a grey unit (section 4, "HUD section")
+local function _lbl(text) return "<" .. S.HUD.label .. ">" .. text .. "<reset>" end
+local function _val(text) return "<" .. S.HUD.value .. ">" .. tostring(text) .. "<reset>" end
+-- a heading line "-- DPS ------------" in grey: 19 columns, at least three dashes
+local function _heading(name)
+  local dashes = math.max(3, 19 - #name - 4)
+  return "<" .. S.HUD.label .. ">-- " .. name .. " " .. string.rep("-", dashes) .. "<reset>"
+end
+-- one labelled vital bar (decho): "   HP   [ten cells] 63%" (nil pct -> nil so the caller can skip)
+local function _vitalRow(label, pct, opts)
   if pct == nil then return nil end
-  pct = _clampPct(pct)
-  colr = colr or _pctColour(pct)
-  return string.format("   <white>%-4s<reset> ", label) .. _bar(pct, colr)
-    .. string.format(" <%s>%3d%%<reset>", colr, pct)
+  return "   " .. S.hudBar(label, _clampPct(pct), opts)
+end
+-- the Mob row when the server gives no live reading: an empty bar and "??", never a hidden row
+local function _unknownBar(label)
+  local lr, lg, lb = _rgb(S.HUD.label)
+  local er, eg, eb = S.HUD.empty[1], S.HUD.empty[2], S.HUD.empty[3]
+  local out = string.format("   <%d,%d,%d>%-4s<r> ", lr, lg, lb, label)
+  for _ = 1, BAR_W do out = out .. string.format("<0,0,0:%d,%d,%d> ", er, eg, eb) end
+  return out .. string.format("<r> <%d,%d,%d>??<r>", lr, lg, lb)
 end
 -- integer with thousand separators: 9737013 -> "9,737,013"
 local function _fmtNum(n)
@@ -138,42 +168,41 @@ local function _fmtShort(n)
   return tostring(n)
 end
 
--- Damage type -> colour for the Taken table. Ordered, and matched as a SUBSTRING, because the
--- game names a category and a subtype together: "physical cutting" has to hit `cutting`
--- before `physical`, and "magical" has to hit `magic`. First match wins, so the specific
--- entries come first.
---
--- Every name here was checked against misc_scripts/007_Custom_Colour_Table, which WHOLESALE
--- REPLACES Mudlet's table -- a plausible-but-absent name (`crimson`, `silver`) makes fg()
--- throw, and in a per-prompt render that means the whole HUD dies. Deliberately no orange
--- family: reserved for the user, so fire is `red` rather than the obvious choice.
-local TAKEN_COLOUR = {
-  { "cutting",     "light_slate_grey" }, -- steel
-  { "blunt",       "rosy_brown"       },
-  { "fire",        "red"              },
-  { "burn",        "red"              },
-  { "cold",        "deep_sky_blue"    }, -- user: "Cold blue"
-  { "ice",         "deep_sky_blue"    },
-  { "frost",       "deep_sky_blue"    },
-  { "electric",    "yellow"           },
-  { "lightning",   "yellow"           },
-  { "psychic",     "plum"             },
-  { "magic",       "medium_orchid"    }, -- also matches "magical"
-  { "poison",      "lime_green"       },
-  { "venom",       "lime_green"       },
-  { "asphyx",      "slate_grey"       },
-  { "unblockable", "white"            },
-  { "shifting",    "cyan"             },
-  { "excorable",   "khaki"            },
-  { "raw",         "light_grey"       },
+-- Damage type -> the key of ataxiagui.style.DAMAGE (manual section 12: ONE table of damage-type colours;
+-- the colours themselves live in the module). Ordered, and matched as a SUBSTRING, because the game names a
+-- category and a subtype together: "physical cutting" has to hit `cutting` before `physical`, and
+-- "magical" has to hit `magic`. First match wins, so the specific entries come first. `physical` is last:
+-- a bare category word, after every subtype.
+local TAKEN_KEY = {
+  { "cutting",     "cutting"      },
+  { "blunt",       "blunt"        },
+  { "fire",        "fire"         },
+  { "burn",        "fire"         },
+  { "cold",        "cold"         },
+  { "ice",         "cold"         },
+  { "frost",       "cold"         },
+  { "electric",    "electric"     },
+  { "lightning",   "electric"     },
+  { "psychic",     "psychic"      },
+  { "magic",       "magical"      }, -- also matches "magical"
+  { "poison",      "poison"       },
+  { "venom",       "poison"       },
+  { "asphyx",      "asphyxiation" },
+  { "unblockable", "unblockable"  },
+  { "shifting",    "shifting"     },
+  { "excorable",   "excorable"    },
+  { "raw",         "raw"          },
+  { "physical",    "physical"     },
 }
 
--- Unknown types keep the old `indian_red`: it still reads as damage, and being the one row
--- without a distinctive colour is itself the signal that we have not seen this type before.
+-- Unknown types keep `indian_red`: it still reads as damage, and being the one row without a distinctive
+-- colour is itself the signal that we have not seen this type before. Every colour comes from S.DAMAGE,
+-- and its names exist in misc_scripts/007_Custom_Colour_Table, which WHOLESALE REPLACES Mudlet's table -- a
+-- name that is absent makes the render throw, and in a per-prompt render that means the whole HUD dies.
 local function _takenColour(dtype)
   dtype = tostring(dtype or ""):lower()
-  for _, row in ipairs(TAKEN_COLOUR) do
-    if dtype:find(row[1], 1, true) then return row[2] end
+  for _, row in ipairs(TAKEN_KEY) do
+    if dtype:find(row[1], 1, true) then return S.DAMAGE[row[2]] or "indian_red" end
   end
   return "indian_red"
 end
@@ -189,19 +218,30 @@ end
 
 function tarc.write()
   tarc:clear()
-  
+  -- The style module is read HERE, at draw time. Without it nothing is drawn, and that is said once.
+  S = _style()
+  if not S then
+    if not _noStyleSaid then
+      _noStyleSaid = true
+      cecho("\n(LEVI): Limb Counter -- not drawn: the style module (ataxiagui.style) is not loaded.\n")
+    end
+    return
+  end
+  _noStyleSaid = false
+
   --if target and target ~= "" and target ~= "None" and target ~= "none" and lb[target] then
   if target and target ~= "" and target ~= "None" and target ~= "none" then
    local _dz = ataxia.denizensHere
    local _tname = (type(target) == "number" and type(_dz) == "table" and _dz[target]) or nil
    if _tname then
-     tarc:cecho("   <white>" .. _tname .. "<reset> <gray>#" .. target .. "<reset>\n")
+     tarc:cecho("   " .. _val(_tname) .. " " .. _lbl("#" .. target) .. "\n")
    else
-     tarc:cecho("   Target: " .. target .. "\n")
+     tarc:cecho("   " .. _lbl("Target:") .. " " .. _val(target) .. "\n")
    end
 
     -- V3 Affliction Display (probability-based) -- PvP targets only; a denizen (numeric id) gets
     -- the clean bashing panel below instead of the lock/aff readout.
+    -- Certainty (manual section 4): sure (90%+) green, likely gold with a "?", under the line not shown.
     if type(target) ~= "number" and affConfigV3 and affConfigV3.enabled then
       local lockAffs = {"anorexia", "slickness", "asthma", "paralysis"}
       local shortNames = {
@@ -214,14 +254,11 @@ function tarc.write()
         shyness = "SHY", lethargy = "LET", darkshade = "DAR",
       }
 
-      -- Show lock probability
+      -- Show lock probability (under 30% it is not shown)
       local lockProb = getStateProbabilityV3(lockAffs)
       local affStr = "   "
-      if lockProb >= 0.9 then
-        affStr = affStr .. "<green>[LOCK:" .. math.floor(lockProb * 100) .. "%]<reset> "
-      elseif lockProb >= 0.3 then
-        affStr = affStr .. "<yellow>[LOCK:" .. math.floor(lockProb * 100) .. "%]<reset> "
-      end
+      local lockBelief = S.belief("LOCK " .. math.floor(lockProb * 100) .. "%", lockProb, 0.3)
+      if lockBelief ~= "" then affStr = affStr .. lockBelief .. " " end
 
       -- Show individual affs with probabilities
       local allProbs = getAllAffProbabilitiesV3()
@@ -238,22 +275,16 @@ function tarc.write()
         local aff, prob = entry.aff, entry.prob
         local shortName = shortNames[aff] or string.sub(aff, 1, 3):upper()
 
-        -- Color based on probability (same for all afflictions including lock affs)
-        local color = "orange"
-        if prob >= 0.9 then color = "green"       -- 90%+ = stuck
-        elseif prob >= 0.6 then color = "yellow"  -- 60-89% = likely
-        end                                       -- 50-59% = orange (default)
-
-        -- Format: "AST:67" or "AST" for 100%
+        -- Format: "AST:67" or "AST" for 100%; S.belief colours it (green sure, gold + "?" likely)
         local display = shortName
         if prob < 1.0 then
           display = shortName .. ":" .. math.floor(prob * 100)
         end
-        affStr = affStr .. "<" .. color .. ">" .. display .. "<reset> "
+        affStr = affStr .. S.belief(display, prob, 0.5) .. " "
       end
 
       tarc:cecho(affStr .. "\n")
-      tarc:cecho("   <gray>[V3: " .. #afflictionStatesV3 .. " branches]<reset>\n")
+      tarc:cecho("   " .. _lbl("[V3: " .. #afflictionStatesV3 .. " branches]") .. "\n")
 
     -- V2 Affliction Display (binary system - fallback)
     elseif type(target) ~= "number" and tAffsV2 then
@@ -275,31 +306,22 @@ function tarc.write()
 
       local affStr = "   "
       if lockCount >= 5 then
-        affStr = affStr .. "<green>[LOCK]<reset> "
+        affStr = affStr .. S.belief("LOCK", 1) .. " "
       elseif lockCount >= 1 then
-        affStr = affStr .. "<yellow>[" .. lockCount .. "/5]<reset> "
+        affStr = affStr .. _val("[" .. lockCount .. "/5]") .. " "
       end
 
       local ignoreAffs = {curseward = true, blindness = true, deafness = true}
       for aff, present in pairs(tAffsV2) do
         if present and not ignoreAffs[aff] then
-          -- Color: cyan=stacked, red=lock, white=other
-          local color = "white"
+          -- The binary system knows the aff is there: sure, so green. A stack shows as xN.
           local stackCount = getStackCountV2 and getStackCountV2(aff) or 0
-          if stackCount >= 2 then
-            color = "cyan"
-          else
-            for _, la in ipairs(lockAffs) do
-              if aff == la then color = "red" break end
-            end
-          end
-          -- Display: add xN for stacked afflictions
           local shortName = shortNames[aff] or string.sub(aff, 1, 3)
           local display = shortName
           if stackCount >= 2 then
             display = shortName .. "x" .. stackCount
           end
-          affStr = affStr .. "<" .. color .. ">" .. display .. "<reset> "
+          affStr = affStr .. S.belief(display, 1) .. " "
         end
       end
 
@@ -321,52 +343,55 @@ function tarc.write()
       local rowMP = _vitalRow("MP", _pct(gv.mp, gv.maxmp))
       local rowWP = _vitalRow("WP", _pct(gv.wp, gv.maxwp))
       local rowEP = _vitalRow("EP", _pct(gv.ep, gv.maxep))
-      if rowHP then tarc:cecho(rowHP .. "\n") end
-      if rowMP then tarc:cecho(rowMP .. "\n") end
-      if rowWP then tarc:cecho(rowWP .. "\n") end
-      if rowEP then tarc:cecho(rowEP .. "\n") end
-      -- Rage (charstats-parsed into ataxia.vitals) + XP-to-level (GMCP nl), one compact line
-      tarc:cecho(string.format("   <white>Rage<reset> <orange>%s<reset>", tostring(v.rage or 0)))
-      if gv.nl then tarc:cecho(string.format("    <white>XP<reset> <cyan>%s%%<reset>", tostring(gv.nl))) end
+      if rowHP then tarc:decho(rowHP .. "\n") end
+      if rowMP then tarc:decho(rowMP .. "\n") end
+      if rowWP then tarc:decho(rowWP .. "\n") end
+      if rowEP then tarc:decho(rowEP .. "\n") end
+      -- Rage (charstats-parsed into ataxia.vitals) + XP-to-level (GMCP nl), one compact line.
+      -- Rage is a value: white (it was orange).
+      tarc:cecho("   " .. _lbl("Rage") .. " " .. _val(tostring(v.rage or 0)))
+      if gv.nl then tarc:cecho("    " .. _lbl("XP") .. " " .. _val(tostring(gv.nl) .. "%")) end
       tarc:cecho("\n")
       -- Class-specific resource (willpower is already the WP bar above)
       if gmcp.Char.Status.class == "Shaman" then
-        tarc:cecho("   <white>SwiftC<reset> <cyan>" .. tostring(curseCharge or 0) .. "<reset>\n")
+        tarc:cecho("   " .. _lbl("SwiftC") .. " " .. _val(tostring(curseCharge or 0)) .. "\n")
       elseif gmcp.Char.Status.class == "Pariah" then
-        tarc:cecho("   <white>Epitaph<reset> <cyan>" .. tostring(v.epitaph or 0) .. "<reset>\n")
+        tarc:cecho("   " .. _lbl("Epitaph") .. " " .. _val(tostring(v.epitaph or 0)) .. "\n")
       elseif gmcp.Char.Status.class == "Infernal" then
         -- Life essence is the Necromancy resource TYRANNY spends (3% a summon), so it
         -- belongs on the panel where the cost is visible before it is paid. Hyena maul
         -- readiness sits beside it -- it is a free hit we otherwise only learn about by
-        -- watching the combat spam.
+        -- watching the combat spam. The value is white; under 20% the word LOW (indian_red) warns,
+        -- as the HUD bar does under 33%.
         local ess = tonumber(v.essence)
         if ess then
-          local eCol = (ess < 20 and "red") or (ess < 50 and "yellow") or "green"
-          tarc:cecho(string.format("   <white>Essence<reset> <%s>%d%%<reset>", eCol, ess))
+          local low = (ess < 20) and (" <" .. S.TEXT.danger .. ">LOW<reset>") or ""
+          tarc:cecho("   " .. _lbl("Essence") .. " " .. _val(string.format("%d%%", ess)) .. low)
         else
-          tarc:cecho("   <white>Essence<reset> <DimGrey>??<reset>")
+          tarc:cecho("   " .. _lbl("Essence") .. " " .. _lbl("??"))
         end
-        tarc:cecho(string.format("   <white>Maul<reset> %s\n",
-          ataxiaBasher.hyenaMaulReady and "<green>ready<reset>" or "<DimGrey>cd<reset>"))
+        tarc:cecho("   " .. _lbl("Maul") .. " " ..
+          (ataxiaBasher.hyenaMaulReady and ("<" .. S.STATE.READY .. ">READY<reset>") or _lbl("cd")) .. "\n")
         if infArmyOfDead or infDaemonJaws then
+          -- a buff that stands is ON: green
           local bits = {}
-          if infArmyOfDead then bits[#bits + 1] = "<cyan>Army of the Dead<reset>" end
-          if infDaemonJaws then bits[#bits + 1] = "<cyan>Daemon Jaws<reset>" end
-          tarc:cecho("   " .. table.concat(bits, " <gray>|<reset> ") .. "\n")
+          if infArmyOfDead then bits[#bits + 1] = "<" .. S.STATE.ON .. ">Army of the Dead<reset>" end
+          if infDaemonJaws then bits[#bits + 1] = "<" .. S.STATE.ON .. ">Daemon Jaws<reset>" end
+          tarc:cecho("   " .. table.concat(bits, " " .. _lbl("|") .. " ") .. "\n")
         end
       elseif gmcp.Char.Status.class == "Depthswalker" then
         -- Age + word balance are the two DW resources the basher actually spends, and
         -- the buff chips answer "am I getting my damage?" at a glance: green = standing,
-        -- grey = down, RED = down while a boon is paying us to have it up.
+        -- grey = down, DOWN in indian_red = down while a boon is paying us to have it up.
         local dw = (ataxiaTables and ataxiaTables.depthswalker) or {}
         local age = tonumber(dw.age) or 0
-        local ageCol = "DimGrey"
-        if age > 600 then ageCol = "red"
-        elseif age > 400 then ageCol = "orange"
-        elseif age > 250 then ageCol = "yellow" end
-        tarc:cecho(string.format("   <white>Age<reset> <%s>%d<reset>   <white>Word<reset> %s\n",
-          ageCol, age,
-          (dw.wordBal == false) and "<DimGrey>spent<reset>" or "<green>ready<reset>"))
+        -- the value is white; the old colour ramp is now a word: HIGH goldenrod over 400, indian_red over 600
+        local ageWord = ""
+        if age > 600 then ageWord = " <" .. S.TEXT.danger .. ">HIGH<reset>"
+        elseif age > 400 then ageWord = " <" .. S.TEXT.caution .. ">HIGH<reset>" end
+        tarc:cecho("   " .. _lbl("Age") .. " " .. _val(string.format("%d", age)) .. ageWord ..
+          "   " .. _lbl("Word") .. " " ..
+          ((dw.wordBal == false) and _lbl("spent") or ("<" .. S.STATE.READY .. ">READY<reset>")) .. "\n")
 
         local defs = ataxia.defences or {}
         -- Blur is ordinary upkeep normally, but Flashforward pays +20% damage for it --
@@ -379,12 +404,17 @@ function tarc.write()
         }
         local line = "   "
         for _, c in ipairs(chips) do
-          local col = defs[c.def] and "green" or (c.boon and "red" or "DimGrey")
-          line = line .. "<" .. col .. ">" .. c.label .. "<reset> "
+          if defs[c.def] then
+            line = line .. "<" .. S.STATE.ON .. ">" .. c.label .. "<reset> "
+          elseif c.boon then
+            line = line .. _lbl(c.label) .. " <" .. S.STATE.DOWN .. ">DOWN<reset> "
+          else
+            line = line .. _lbl(c.label) .. " "
+          end
         end
         tarc:cecho(line .. "\n")
         if dwFlashforward then
-          tarc:cecho("   <cyan>Flashforward<reset> <gray>+20% dmg while Blur<reset>\n")
+          tarc:cecho("   " .. _lbl("Flashforward") .. " " .. _val("+20%") .. " " .. _lbl("dmg while Blur") .. "\n")
         end
       end
       if bashStats and bashStats_getDPS then
@@ -395,14 +425,14 @@ function tarc.write()
         if not bashStats.lastBalanceDamage then bashStats.lastBalanceDamage = 0 end
         if not bashStats.currentBalanceDamage then bashStats.currentBalanceDamage = 0 end
         local sDPS, bDPS = bashStats_getDPS()
-        tarc:cecho("\n   <cyan>── DPS ──────────<reset>\n")
+        tarc:cecho("\n   " .. _heading("DPS") .. "\n")
         -- "Now" is a rolling 10s window and "Avg" is per ACTIVE combat second (v4.7.207) --
         -- not one balance sample and not wall-clock. The labels say which, because the two
         -- numbers now mean something different from what they used to, and a stale reading of
         -- either is worse than no reading.
-        tarc:cecho(string.format("   <white>Now  <reset> <cyan>%s<reset>/s <gray>10s<reset>\n", tostring(bDPS)))
-        tarc:cecho(string.format("   <white>Avg  <reset> <yellow>%s<reset>/s <gray>fighting<reset>\n", tostring(sDPS)))
-        tarc:cecho(string.format("   <white>Total<reset> <green>%s<reset>\n", _fmtNum(bashStats.totalDamage)))
+        tarc:cecho("   " .. _lbl("Now  ") .. " " .. _val(tostring(bDPS)) .. _lbl("/s 10s") .. "\n")
+        tarc:cecho("   " .. _lbl("Avg  ") .. " " .. _val(tostring(sDPS)) .. _lbl("/s fighting") .. "\n")
+        tarc:cecho("   " .. _lbl("Total") .. " " .. _val(_fmtNum(bashStats.totalDamage)) .. "\n")
 
         -- What is actually hurting us this session. The most useful part is WHICH TYPE, not
         -- how much: it is what picks the resistance paragon, the Blademaster infuse to keep
@@ -426,9 +456,9 @@ function tarc.write()
             -- `takenTop` survives as a cap for anyone who wants one; 0 (the default) is all.
             local top = tonumber(ataxiaBasher and ataxiaBasher.takenTop) or 0
             if top <= 0 then top = #ranked end
-            tarc:cecho("\n   <cyan>── Taken ────────<reset>\n")
-            tarc:cecho(string.format("   <gray>total<reset> <indian_red>%s<reset>  <gray>%s hits<reset>\n",
-              _fmtNum(total), _fmtNum(bashStats.incomingHits or 0)))
+            tarc:cecho("\n   " .. _heading("Taken") .. "\n")
+            tarc:cecho("   " .. _lbl("total") .. " " .. _val(_fmtNum(total)) .. "  " ..
+              _lbl(_fmtNum(bashStats.incomingHits or 0) .. " hits") .. "\n")
             -- Only rows that exist: early in a session this is one or two lines, not ten blanks.
             for i = 1, math.min(top, #ranked) do
               local dtype, amt = ranked[i][1], ranked[i][2]
@@ -436,16 +466,17 @@ function tarc.write()
               -- Names run to ~16 chars ("physical cutting"); clip rather than wrap, since a
               -- wrapped row would break the column alignment the table exists for.
               if #dtype > 16 then dtype = dtype:sub(1, 15) .. "." end
-              -- Colour the row by DAMAGE TYPE (user request 2026-08-04). Name and amount share
-              -- the colour so a row reads as one unit and the table can be scanned by colour
-              -- alone -- which is the point: you are usually looking for "is the blue one
-              -- growing", not reading numbers. The percentage stays grey so it never competes.
+              -- Colour the row by DAMAGE TYPE (user request 2026-08-04; the colours are the one table
+              -- of manual section 12). Name and amount share the colour so a row reads as one unit
+              -- and the table can be scanned by colour alone -- which is the point: you are usually
+              -- looking for "is the blue one growing", not reading numbers. The name is the legend
+              -- word. The percentage stays grey so it never competes.
               local col = _takenColour(ranked[i][1])
-              tarc:cecho(string.format("   <%s>%-16s<reset> <%s>%5s<reset> <gray>%2d%%<reset>\n",
+              tarc:cecho(string.format("   <%s>%-16s<reset> <%s>%5s<reset> <" .. S.HUD.label .. ">%2d%%<reset>\n",
                 col, dtype, col, _fmtShort(amt), pct))
             end
             if #ranked > top then
-              tarc:cecho(string.format("   <gray>+%d more<reset>\n", #ranked - top))
+              tarc:cecho("   " .. _lbl(string.format("+%d more", #ranked - top)) .. "\n")
             end
           end
         end
@@ -453,11 +484,11 @@ function tarc.write()
         -- Session summary (kills / crits / gold / time + kills-per-hour)
         local elapsed = getEpoch() - (bashStats.dpsSessionStart or getEpoch())
         local kph = (elapsed > 60) and math.floor((bashStats.slain or 0) / elapsed * 3600) or 0
-        tarc:cecho("\n   <cyan>── Session ──────<reset>\n")
-        tarc:cecho(string.format("   <white>Kills<reset> <green>%s<reset>   <white>Crits<reset> <yellow>%s<reset>\n",
-          _fmtNum(bashStats.slain or 0), _fmtNum(bashStats.crits or 0)))
-        tarc:cecho(string.format("   <white>Gold <reset> <yellow>%s<reset>\n", _fmtNum(bashStats.gainedGold or 0)))
-        tarc:cecho(string.format("   <white>Time <reset> <cyan>%s<reset>  <gray>%s/h<reset>\n", _fmtTime(elapsed), tostring(kph)))
+        tarc:cecho("\n   " .. _heading("Session") .. "\n")
+        tarc:cecho("   " .. _lbl("Kills") .. " " .. _val(_fmtNum(bashStats.slain or 0)) ..
+          "   " .. _lbl("Crits") .. " " .. _val(_fmtNum(bashStats.crits or 0)) .. "\n")
+        tarc:cecho("   " .. _lbl("Gold ") .. " " .. _val(_fmtNum(bashStats.gainedGold or 0)) .. "\n")
+        tarc:cecho("   " .. _lbl("Time ") .. " " .. _val(_fmtTime(elapsed)) .. "  " .. _lbl(tostring(kph) .. "/h") .. "\n")
       end
       -- Mob damage records for current target
       if secondTarget and secondTarget ~= "" and ataxia.data and ataxia.data.db and ataxia.data.db.mobdmgdb then
@@ -473,45 +504,45 @@ function tarc.write()
         )
         if rows and #rows > 0 then
           local row = rows[1]
-          tarc:cecho("\n   <cyan>── Mob Dmg ──────<reset>\n")
-          tarc:cecho("   <white>Min:  <yellow>" .. row.min_damage .. "<reset>\n")
-          tarc:cecho("   <white>Max:  <green>" .. row.max_damage .. "<reset>\n")
-          tarc:cecho("   <white>Hits: <purple>" .. row.hit_count .. "<reset>\n")
+          tarc:cecho("\n   " .. _heading("Mob Dmg") .. "\n")
+          tarc:cecho("   " .. _lbl("Min: ") .. " " .. _val(row.min_damage) .. "\n")
+          tarc:cecho("   " .. _lbl("Max: ") .. " " .. _val(row.max_damage) .. "\n")
+          tarc:cecho("   " .. _lbl("Hits:") .. " " .. _val(row.hit_count) .. "\n")
         end
       end
     end
-  
-   else 
-    tarc:cecho("   Target: Sartan\n\n")
+
+   else
+    tarc:cecho("   " .. _lbl("Target:") .. " " .. _val("Sartan") .. "\n\n")
    end
    if ataxiaNDB.players[target] and lb and lb[target] and lb[target].hits then
-    tarc:cecho("   Limb Counter\n")
+    tarc:cecho("   " .. _heading("Limb Counter") .. "\n")
     for _, ln in ipairs({"head", "torso", "left arm", "right arm", "left leg", "right leg"}) do
-      tarc:cecho(string.format("%11s", ln) .. ": " .. (lb[target].hits[ln] or 0) .. "\n")
+      tarc:cecho(_lbl(string.format("%11s", ln)) .. ": " .. _val(lb[target].hits[ln] or 0) .. "\n")
     end
     end
     if gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class == "Monk" then
-    tarc:cecho(string.format("\n   <white>Kai<reset> <cyan>%s<reset>   <white>Kata<reset> <cyan>%s<reset>\n",
-      tostring(ataxia.vitals.class or 0), tostring(katachain or 0)))
+    tarc:cecho("\n   " .. _lbl("Kai") .. " " .. _val(tostring(ataxia.vitals.class or 0)) ..
+      "   " .. _lbl("Kata") .. " " .. _val(tostring(katachain or 0)) .. "\n")
     local flabel = ataxia.vitals.form and "Form" or "Stance"
     local fval = ataxia.vitals.form or ataxia.vitals.stance or "unknown"
-    tarc:cecho(string.format("   <white>%s<reset> <cyan>%s<reset>\n", flabel, tostring(fval)))
+    tarc:cecho("   " .. _lbl(flabel) .. " " .. _val(tostring(fval)) .. "\n")
     end
     if gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class == "Blademaster" then
     local shin = blademaster and blademaster.getShin and blademaster.getShin() or (ataxia.vitals.class or 0)
-    tarc:cecho(string.format("\n   <white>Shin<reset> <cyan>%s<reset>", tostring(shin)))
+    tarc:cecho("\n   " .. _lbl("Shin") .. " " .. _val(tostring(shin)))
     if ataxia.vitals.stance then
-      tarc:cecho(string.format("   <white>Stance<reset> <cyan>%s<reset>", tostring(ataxia.vitals.stance)))
+      tarc:cecho("   " .. _lbl("Stance") .. " " .. _val(tostring(ataxia.vitals.stance)))
     end
     tarc:cecho("\n")
     end
     if gmcp.Char and gmcp.Char.Status and (gmcp.Char.Status.class == "Runewarden" or gmcp.Char.Status.class == "Infernal") and ataxia.vitals and ataxia.vitals.knight == "Dual Blunt" then
-    tarc:cecho(string.format("\n   <white>Momentum<reset> <cyan>%s<reset>\n", tostring(mymomentum or 0)))
+    tarc:cecho("\n   " .. _lbl("Momentum") .. " " .. _val(tostring(mymomentum or 0)) .. "\n")
     end
 
     -- Players in Room
     if ataxia.playersHere and #ataxia.playersHere > 0 then
-      tarc:cecho("\n   <cyan>Players Here:<reset>\n")
+      tarc:cecho("\n   " .. _heading("Players Here") .. "\n")
       for _, player in ipairs(ataxia.playersHere) do
         tarc:cecho("     " .. player .. "\n")
       end
@@ -528,12 +559,17 @@ function tarc.write()
         end
       end
       if count > 0 then
-        tarc:cecho("\n   <yellow>Denizens (" .. count .. ")<reset>\n")
+        tarc:cecho("\n   " .. _heading("Denizens (" .. count .. ")") .. "\n")
         for id, name in pairs(shown) do
           if id == target then
-            tarc:cecho("   <green>> " .. name .. "<reset>\n")   -- current target
+            -- the current target: bold white (decho, which has a bold tag), the others grey
+            local wr, wg, wb = _rgb(S.HUD.value)
+            -- built apart from the call: check_colours reads a decho tag as a cecho name, and `<r>`
+            -- (the decho reset) is not one
+            local bold = string.format("   <b><%d,%d,%d>> %s<r>\n", wr, wg, wb, name)
+            tarc:decho(bold)
           else
-            tarc:cecho("     <gray>" .. name .. "<reset>\n")
+            tarc:cecho("     " .. _lbl(name) .. "\n")
           end
         end
       end
@@ -541,8 +577,9 @@ function tarc.write()
 
     -- Players in Area (mindnet)
     if ataxia.playersInArea and #ataxia.playersInArea > 0 then
-      tarc:cecho("\n   <magenta>Players in Area:<reset>\n")
+      tarc:cecho("\n   " .. _heading("Players in Area") .. "\n")
       for _, player in ipairs(ataxia.playersInArea) do
+        -- the player's own NDB highlight colour (manual section 12: the player's choice)
         local color = "white"
         if ataxiaNDB_getColour then color = ataxiaNDB_getColour(player) or "white" end
         tarc:cecho("     <" .. color .. ">" .. player .. "<reset>\n")
@@ -555,6 +592,7 @@ function tarc.write()
     -- negative hpp means "no live reading" (dead or no server target), not 0% -- render
     -- the row as "??" then, never hide it: an always-?? bar is the visible symptom that
     -- the server target isn't set (settarget) and hp data isn't streaming.
+    -- The target's health is the white form with no LOW (manual section 4): a low value is good news.
     if ataxiaBasher and ataxiaBasher.enabled and type(target) == "number" then
       local mobPct
       if ataxiaBasher_dsGet then
@@ -568,9 +606,9 @@ function tarc.write()
       end
       tarc:cecho("\n")
       if mobPct then
-        tarc:cecho(_vitalRow("Mob", _clampPct(mobPct)) .. "\n")
+        tarc:decho(_vitalRow("Mob", _clampPct(mobPct), {target = true}) .. "\n")
       else
-        tarc:cecho("   <white>Mob <reset> <gray>" .. string.rep("░", BAR_W) .. "  ??<reset>\n")
+        tarc:decho(_unknownBar("Mob") .. "\n")
       end
     end
 

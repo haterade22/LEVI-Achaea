@@ -37,7 +37,7 @@ patterns:
 if not autoHarvesting then return end
 deleteFull()
 
-bashConsoleEchom("HERB", harvest_in_room[1]:gsub("harvest", "Harvested")..".", "SeaGreen", "a_darkgreen")
+bashConsoleEchom("HERB", harvest_in_room[1]:gsub("harvest", "Harvested")..".")
 table.remove(harvest_in_room, 1)
 if harvest_in_room[1] then
 	send("queue addclear free "..harvest_in_room[1])
@@ -48,10 +48,6 @@ else
   end
 
   if ataxiaHarvester_manual_harvesting then
-    if zgui then
-      cecho("bashDisplay", " <green>"..string.char(8))
-    else
-      ataxiagui.bashConsole:cecho(" <green>"..string.char(8))
-    end
+    bashConsoleAppend(string.char(8))
   end
 end

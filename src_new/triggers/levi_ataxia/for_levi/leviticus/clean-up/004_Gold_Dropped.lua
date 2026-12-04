@@ -46,7 +46,7 @@ if not ataxia_paused() then
 end
 
 if type(target) == "number" and ataxiaBasher.enabled then
-	bashConsoleEcho("denizen", "Nicely dropped gold for us!")
+	bashConsoleEcho("gold", "Nicely dropped gold for us!")
     if not ataxiaBasher.manual then
 			deleteFull()
 		end

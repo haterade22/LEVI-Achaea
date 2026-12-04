@@ -47,7 +47,7 @@ local tar = matches[2]:lower()
 -- Hammer and Anvil (Mnemosyne boon): our attacks bypass denizen shields entirely, so a
 -- shielding mob needs NO reaction — no raze path (ataxiaBasher.shielded), no shield-swap.
 if type(target) == "number" and ataxiaBasher.enabled and not mnemHammerAnvil and tar == secondTarget:lower() then
-  bashConsoleEcho("denizen", "Coward shielded!")
+  bashConsoleEcho("target", "Coward shielded!")
   local argFound = false
   
   if not ataxiaBasher.shieldswap or ataxiaBasher_validTargets() <= 1 or ataxiaTemp.mobshieldtimer then

@@ -41,4 +41,4 @@ ataxiaTemp.symphTimer = tempTimer(600, [[ataxiaTemp.symphTimer = nil;
 	ataxiaTemp.needSymphony = true
 ]])
 
-bashConsoleEchom("HAR", "Symphony used.", "goldenrod", "green")
+bashConsoleEchom("HAR", "Symphony used.")

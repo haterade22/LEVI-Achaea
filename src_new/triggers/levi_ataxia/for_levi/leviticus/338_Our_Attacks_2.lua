@@ -85,20 +85,12 @@ end
 
 if type(target) == "number" and ataxiaBasher.enabled then
 	if not bashAttackSub then
-    if zgui then
-      cecho("bashDisplay","\n<red>ATK| <NavajoWhite>We smacked "..target.."!")
-    else 
-		  ataxiagui.bashConsole:cecho("\n<red>ATK| <NavajoWhite>We smacked "..target.."!")
-    end
-		if gmcp.IRE.Target and gmcp.IRE.Target.Info and gmcp.IRE.Target.Info.hpperc and tostring(gmcp.IRE.Target.Info.hpperc) ~= "-1" then
-			if ataxiaTemp.mobhealth ~= 0 then
-        if zgui then
-          cecho("bashDisplay", " <green>(<tomato>"..gmcp.IRE.Target.Info.hpperc.."<green>)")
-        else
-				  ataxiagui.bashConsole:cecho(" <green>(<tomato>"..gmcp.IRE.Target.Info.hpperc.."<green>)")
-        end
-			end
-		end			
+    -- the hp percent is the detail (white); the tag and message colours come from the style module
+		local hp
+		if gmcp.IRE.Target and gmcp.IRE.Target.Info and gmcp.IRE.Target.Info.hpperc and tostring(gmcp.IRE.Target.Info.hpperc) ~= "-1" and ataxiaTemp.mobhealth ~= 0 then
+			hp = gmcp.IRE.Target.Info.hpperc
+		end
+		bashConsoleLine("ATK", "We smacked "..target.."!", hp)			
 		bashAttackSub = tempTimer(1, [[ bashAttackSub = nil ]])
 	end
 	if not ataxiaBasher.manual then

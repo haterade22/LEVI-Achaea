@@ -115,6 +115,7 @@ describe("every colour name exists in the colour table and none is orange", func
   for k, v in pairs(S.HL) do add("HL." .. k, v.colour) end
   for k, v in pairs(S.BASHTAG) do add("BASHTAG." .. k, v) end
   for k, v in pairs(S.ROLE) do if v.echo then add("ROLE." .. k, v.echo) end end
+  for k, v in pairs(S.DAMAGE) do add("DAMAGE." .. k, v) end
 
   it("each name is in color_table", function()
     expect(#names > 40).toBeTrue()
@@ -127,6 +128,20 @@ describe("every colour name exists in the colour table and none is orange", func
     for _, n in ipairs(names) do
       if n.name:lower():find("orange", 1, true) then error(n.where .. " uses " .. n.name) end
     end
+  end)
+end)
+
+describe("the damage-type table of section 12", function()
+  load047()
+  local S = ataxiagui.style
+  it("holds the boon window's eight types and the Limb Counter's extra types", function()
+    local want = { physical = "light_grey", magical = "medium_orchid", fire = "firebrick", cold = "light_blue",
+      poison = "lime_green", asphyxiation = "dim_grey", electric = "yellow", psychic = "medium_purple",
+      cutting = "light_grey", blunt = "light_grey", unblockable = "white", shifting = "aquamarine",
+      excorable = "khaki", raw = "rosy_brown" }
+    local n = 0
+    for k, v in pairs(S.DAMAGE) do n = n + 1; expect(want[k]).toBe(v) end
+    expect(n).toBe(14)
   end)
 end)
 

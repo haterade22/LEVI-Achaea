@@ -237,8 +237,8 @@ Automatically handles paginated output (MORE prompts), extracts fluid/venom name
 
 Individually movable, configurable gauge bars that float anywhere on screen.
 
-> **Known fault (2026-12-04):** no bar is built today. The code that builds the bars (`ataxia.bars.buildAll`)
-> has no caller, so `levibars on` has nothing to show. The fix is planned in `docs/plans/ui-look-migration.md`.
+The first `levibars on`, `levibars off` or `levibars <name>` builds the bars (since v4.7.617; before, no bar
+was ever built). `levibars` alone shows their state and builds nothing.
 
 The commands:
 

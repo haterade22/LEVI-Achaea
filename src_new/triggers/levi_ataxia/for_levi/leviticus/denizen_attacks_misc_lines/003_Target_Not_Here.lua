@@ -53,7 +53,7 @@ end
 
 if ataxiaBasher and ataxiaBasher.enabled then
 	if type(target) == "number" then
-		bashConsoleEcho("denizen", "Target is gone!")
+		bashConsoleEcho("target", "Target is gone!")
 		if not ataxiaBasher.manual then
 			deleteFull()
 		end

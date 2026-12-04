@@ -85,7 +85,7 @@ packageName: ''
     mapper's proxyTable.disp), insertText/cinsertText/echoLink/print, and any echo to another window.
 
     THE LIVE VIEW: ataxiaWhy.emit(head, body, colour) writes one line to the "Why" chat tab
-    (ataxiagui.Chat.Whycenter, when it exists) and, with `why main on`, to the main window on one
+    (ataxiagui.Chat.Whycenter of the old layout, else ataxia.chat.whychat of the new chat; W.tabConsole) and, with `why main on`, to the main window on one
     tempTimer(0) per pass (an echo inside a trigger pass that also sends printed as one row since
     Mudlet 5.1.0).
 
@@ -124,7 +124,7 @@ TAP.orig = TAP.orig or {}
 TAP.wrappers = TAP.wrappers or setmetatable({}, { __mode = "k" })
 TAP.depth = 0
 
-W.COLOURS = { basher = "orange", danger = "red", swarm = "cyan", kite = "orchid", reflect = "light_sky_blue",
+W.COLOURS = { basher = "tan", danger = "red", swarm = "cyan", kite = "orchid", reflect = "light_sky_blue",
   explore = "green", cure = "yellow", pvp = "magenta" }
 
 local HOLD_SILENT = "nothing was sent and no reason was given"
@@ -601,9 +601,17 @@ end
 -- ---------------------------------------------------------------------------
 -- The live view
 -- ---------------------------------------------------------------------------
+-- The Why tab's console: the old ataxiagui layout's when it exists (ataxiagui.Chat.Whycenter), else the
+-- new chat's (ataxia.chat.whychat, build_windows/012_buildChat.lua; the live profile has
+-- ataxia.usegui = false). The second result names the layout, "old" or "new"; with no console it is nil
+-- and the reason.
 function W.tabConsole()
   local chat = ataxiagui and ataxiagui.Chat
-  return chat and chat[W.TAB .. "center"] or nil
+  local old = chat and chat[W.TAB .. "center"]
+  if old then return old, "old" end
+  local new = ataxia and ataxia.chat and ataxia.chat[W.TAB:lower() .. "chat"]
+  if new then return new, "new" end
+  return nil, "no Why tab: neither the old ataxiagui chat nor the new chat is built"
 end
 
 local function flushMain()
@@ -623,12 +631,16 @@ function W.emit(head, body, colour)
   if W.TAB_WIDTH and W.TAB_WIDTH > 0 and #head + 1 + #body > W.TAB_WIDTH then
     body = body:sub(1, math.max(0, W.TAB_WIDTH - #head - 4)) .. "..."
   end
-  local con = W.tabConsole()
+  local con, layout = W.tabConsole()
   if con then
-    pcall(function()
+    local ok = pcall(function()
       con:cecho("<" .. colour .. ">" .. noTags(head) .. "<reset> ")
       con:echo(body .. "\n")
     end)
+    -- The new chat marks a tab that is not open as unread (violet border, the count in its label).
+    if ok and layout == "new" and type(ataxiagui_chatNoteLine) == "function" then
+      pcall(ataxiagui_chatNoteLine, W.TAB)
+    end
   end
   if cfg().main then
     if #w.mainQ < W.MAX_MAIN then w.mainQ[#w.mainQ + 1] = { head, body, colour } end

@@ -35,5 +35,5 @@ patterns:
   type: 1
 ]]--
 
-bashConsoleEchom("ANT", matches[2]:title().." protection.", "goldenrod", "green")
+bashConsoleEchom("ANT", matches[2]:title().." protection.")
 ataxiaEcho("Anthem has shifted to " ..matches[2].. " protection")

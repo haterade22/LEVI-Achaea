@@ -903,7 +903,7 @@ Chat, the map, the hunt and your limbs always have a window. The full set puts m
 | `zshow` | the list of windows; with a name it opens that one again |
 | `zfix [name]` | a window that you cannot find: back to its first place |
 | `zgui` | build all of them again |
-| `levibars [on\|off]` | the bars for health, mana, willpower and endurance |
+| `levibars [on\|off]` | the bars for health, mana, willpower, endurance and the cape; the first use builds them |
 | `aconfig roomshorten [off\|normal\|notmanual]` | shorter room text while the basher is on |
 
 ### 3. Supplies

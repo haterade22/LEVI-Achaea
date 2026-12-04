@@ -52,7 +52,8 @@ HL_CALL = re.compile(r"(?<![\w.])(leviHighlight)\s*\(\s*\\?[\"']([^\"'\\]*)")
 # Everywhere: a 6- or 8-digit hex (a 3-digit one would also match a Lua length such as `#add`), and an
 # rgb()/rgba() of any spelling.
 HEX = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?(?![0-9a-zA-Z_])")
-RGB = re.compile(r"rgba?\([^)]*\)", re.I)
+# A word character before it makes a name, not a colour: `_rgb(name)`, `toRGB(x)`.
+RGB = re.compile(r"(?<![\w])rgba?\([^)]*\)", re.I)
 # Inside the value of a colour property only: the short hex and the colour names.
 PROP = re.compile(r"(?<![\w-])(color|background-color|background|border-color|border|"
                   r"border-(?:top|bottom|left|right)(?:-color)?)\s*:\s*([^;\"'}\]]+)", re.I)

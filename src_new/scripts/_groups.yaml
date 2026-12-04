@@ -477,21 +477,7 @@ groups:
         \ \n\tend\n\t\n\tataxiaTemp.playedAlarm = tempTimer(3, [[ ataxiaTemp.playedAlarm = nil ]])\nend"
       children:
       - name: genRunning
-        script: "item_Pickup = {\n  --Creville Quests\n  \"a dirty scalpel\", \"a sewing needle\", \"soiled bandages\", \"\
-          a spool of yellowed thread\", \"a foul syringe\", \"a stained sheet\",\"a small blood ruby shard\",\n}\n\nfunction\
-          \ bashConsoleEcho(type, msg)\n\tlocal colours = {\n\t\tattack = {\"red\", \"NavajoWhite\", \"atk\"},\n\t\tdenizen\
-          \ = {\"a_darkcyan\", \"a_darkmagenta\", \"den\"},\n\t\tcuring = {\"green\", \"SeaGreen\", \"cure\"},\n\t\tbattlerage\
-          \ = {\"orange\", \"DimGrey\", \"brg\"},\n\t\tfishing = {\"violet\", \"purple\", \"fish\"},\n    hellforge = {\"\
-          red\", \"green\", \"hell\"},\n\t}\n\tif not ataxiaBasher.manual then\n\t\tdeleteFull()\n\tend\n  if not zgui or\
-          \ ataxia.usegui then\n    ataxiagui.bashConsole:setFontSize(7)\n    ataxiagui.bashConsole:cecho(\"\\n<\"..colours[type][1]..\"\
-          >\"..colours[type][3]:upper()..\"| <\"..colours[type][2]..\">\"..msg)\n  else\n    cecho(\"bashDisplay\",\"\\n<\"\
-          ..colours[type][1]..\">\"..colours[type][3]:upper()..\"| <\"..colours[type][2]..\">\"..msg)\n  end\nend\n\nfunction\
-          \ bashConsoleEchom(type, msg, colone, coltwo)\n\tif not ataxiaBasher.manual then\n\t\tdeleteFull()\n\tend\n  \n\
-          \  if not zgui or ataxia.usegui then\n    ataxiagui.bashConsole:setFontSize(7)\n    ataxiagui.bashConsole:cecho(\"\
-          \\n<\"..colone..\">\"..type..\"| <\"..coltwo..\">\"..msg)\n  else\n    cecho(\"bashDisplay\",\"\\n<\"..colone..\"\
-          >\"..type..\"| <\"..coltwo..\">\"..msg)\n  end\nend\n\nfunction fishParse(what, pound, ounce)\n\tlocal message =\
-          \ what:title()\n\tmessage = message..\" - \"..(pound and pound..\"lb \" or \"\")..(ounce and ounce..\"oz\" or \"\
-          \")\n\tbashConsoleEchom(\"$$$$\", message, \"gold\", \"sienna\")\nend"
+        script: "item_Pickup = {\n  --Creville Quests\n  \"a dirty scalpel\", \"a sewing needle\", \"soiled bandages\", \"a spool of yellowed thread\", \"a foul syringe\", \"a stained sheet\",\"a small blood ruby shard\",\n}\n\n-- The Bash Log line (section 11 of the UI style manual): a tag column in its family colour (ataxiagui.style.BASHTAG),\n-- the message in NavajoWhite, a detail in grey with its number in white. The caller never picks the tag colour.\n-- The style module is read here, at call time: misc_scripts/047 may not have loaded yet, and then the tag is grey.\n-- The old type names stay (a call site may use either); a name that is neither goes out as its own first four\n-- letters in grey, never an error.\nbashConsoleTags = {\n  attack = \"ATK\", denizen = \"DEN\", curing = \"CURE\", battlerage = \"BRG\", fishing = \"FISH\", hellforge = \"HELL\",\n  target = \"TGT\", gold = \"$$$$\", cape = \"CAPE\", balance = \"BAL\",\n}\n\nlocal function bashConsoleOut(text)\n  if not zgui or ataxia.usegui then\n    if not (ataxiagui and ataxiagui.bashConsole) then return false, \"no bash console is built\" end\n    ataxiagui.bashConsole:setFontSize(7)\n    ataxiagui.bashConsole:cecho(text)\n  else\n    cecho(\"bashDisplay\", text)\n  end\n  return true\nend\n\nfunction bashConsoleLine(tag, msg, detail)\n  local S = ataxiagui and ataxiagui.style\n  local families = S and S.BASHTAG or {}\n  local T = S and S.TEXT or {}\n  local key = tostring(tag == nil and \"BASH\" or tag)\n  key = bashConsoleTags[key] or key:upper()\n  local colour = families[key] or T.tag or \"grey\"\n  local text = \"\\n<\" .. colour .. \">\" .. string.format(\"%-4s\", key:sub(1, 4)) .. \"| <\" .. (T.body or \"NavajoWhite\") .. \">\" .. tostring(msg)\n  if detail ~= nil and detail ~= \"\" then\n    text = text .. \" <grey>(<white>\" .. tostring(detail) .. \"<grey>)\"\n  end\n  return bashConsoleOut(text)\nend\n\n-- Text on the end of the last Bash Log line (no new line), in the body colour.\nfunction bashConsoleAppend(text, colour)\n  local S = ataxiagui and ataxiagui.style\n  return bashConsoleOut(\" <\" .. (colour or (S and S.TEXT and S.TEXT.body) or \"NavajoWhite\") .. \">\" .. tostring(text))\nend\n\nfunction bashConsoleEcho(type, msg)\n  if not ataxiaBasher.manual then\n    deleteFull()\n  end\n  return bashConsoleLine(type, msg)\nend\n\n-- The colour arguments are old and ignored: the tag decides the colour.\nfunction bashConsoleEchom(type, msg, colone, coltwo)\n  if not ataxiaBasher.manual then\n    deleteFull()\n  end\n  return bashConsoleLine(type, msg)\nend\n\nfunction fishParse(what, pound, ounce)\n  local message = what:title()\n  message = message..\" - \"..(pound and pound..\"lb \" or \"\")..(ounce and ounce..\"oz\" or \"\")\n  bashConsoleEchom(\"FISH\", message)\nend"
         directory: levi_ataxia/levi/ataxia/genrunning
     - name: zData
       packageName: zData
@@ -697,7 +683,7 @@ groups:
       - name: Limb
         directory: levi_ataxia/levi/levi_scripts/limb
   script: "ataxia = ataxia or {}\nataxiaTables = ataxiaTables or {}\nataxiaTemp = ataxiaTemp or {}\nataxiaTemp.addedHerbID\
-    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.616\"\t\t\t\t\t\t--last was 4.3\n\
+    \ = 1\nataxiaTemp.removedHerbID = 2\nataxiagui = ataxiagui or {}\nataxiaVersion = \"4.7.617\"\t\t\t\t\t\t--last was 4.3\n\
     muteList = muteList or {}\n\nataxiaTables.limbData = ataxiaTables.limbData or {}\nataxiaTables.limbTimers = ataxiaTables.limbTimers or {}\nataxiaTables.fractureTimers = ataxiaTables.fractureTimers\
     \ or {}\n\nataxia.defences = ataxia.defences or {}\nataxia.afflictions = ataxia.afflictions or\
     \ {}\nataxia.vitals = ataxia.vitals or {}\n\nataxia.bals = ataxia.bals or {}\nataxia.bals.get = {\"bal\", \"eq\"}\nataxia.bals.used = ataxia.bals.used or\

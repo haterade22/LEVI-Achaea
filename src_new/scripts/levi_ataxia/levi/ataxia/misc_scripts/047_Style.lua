@@ -99,6 +99,15 @@ S.BASHTAG = {
   BAL = "grey", HELL = "grey",
 }
 
+-- Section 12: the one damage-type table. The keys are lower case: the boon window's eight types, then
+-- the Limb Counter's extra types (cutting and blunt are Physical; the word says which).
+S.DAMAGE = {
+  physical = "light_grey", magical = "medium_orchid", fire = "firebrick", cold = "light_blue",
+  poison = "lime_green", asphyxiation = "dim_grey", electric = "yellow", psychic = "medium_purple",
+  cutting = "light_grey", blunt = "light_grey", unblockable = "white", shifting = "aquamarine",
+  excorable = "khaki", raw = "rosy_brown",
+}
+
 -- ---------------------------------------------------------------------------
 -- Echo
 -- ---------------------------------------------------------------------------

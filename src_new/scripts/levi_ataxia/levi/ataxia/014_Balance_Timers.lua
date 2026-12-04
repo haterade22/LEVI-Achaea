@@ -37,12 +37,9 @@ end
 
 function ataxia_bashBalEcho(msg, which)
   local t = ataxia_balWatchText and ataxia_balWatchText(which) or ""
-  local text = "\n<yellow>BAL| <goldenrod>" .. msg .. (t ~= "" and (" <white>(" .. t .. ")") or "")
-  if zgui then
-    cecho("bashDisplay", text)
-  elseif ataxiagui and ataxiagui.bashConsole then
-    ataxiagui.bashConsole:cecho(text)
-  end
+  -- The line, its tag colour (BAL) and its time in white are drawn by bashConsoleLine (genRunning, style module).
+  if not bashConsoleLine then return false, "bashConsoleLine is not loaded" end
+  return bashConsoleLine("BAL", msg, t ~= "" and t or nil)
 end
 
 -- WHEN WE CAN ACT AGAIN, by the game's own cost lines: "Equilibrium used: 1.56s.", "Balance used: 2.8s."

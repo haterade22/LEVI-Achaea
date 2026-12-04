@@ -682,7 +682,7 @@ function M._bonusInert(name)
 end
 
 -- ---------------------------------------------------------------------------
--- Sections -- the render contract: { title, rows = { {text, colour} } }
+-- Sections -- the render contract: { title, rows = { {text, colour, parts} } }, parts = { {text, colour}, ... }
 -- ---------------------------------------------------------------------------
 
 local RARITY_COLOUR = {
@@ -691,15 +691,64 @@ local RARITY_COLOUR = {
   epic = "gold", legendary = "yellow", mythic = "red",
 }
 
--- Thematic per damage type so the type is recognised by colour rather than read. NOTE the
--- community file uses `silver` for Physical and `silver` IS NOT IN our colour table -- that table
+-- DAMAGE-TYPE COLOURS are the ONE table of the UI manual, section 12: `ataxiagui.style.DAMAGE`
+-- (misc_scripts/047_Style.lua; keys in lower case). `silver` IS NOT IN our colour table -- that table
 -- wholesale replaces Mudlet's, so it would throw on every render (CHANGELOG v4.7.136 names it
--- specifically). `light_grey` is the substitute; every name here is verified present.
-local RESIST_COLOUR = {
-  Physical = "light_grey", Magical = "medium_orchid", Fire = "firebrick",
-  Cold = "light_blue", Poison = "lime_green", Asphyxiation = "dim_grey",
-  Electric = "yellow", Psychic = "medium_purple",
-}
+-- specifically); every name in S.DAMAGE is in 007. The module is read at CALL time, never at load:
+-- 047 can load after this file.
+--
+-- TONES (manual sections 4, 5 and 6): a label is `grey`, a value is `white`, a value we do not know
+-- is OPEN `gold` with a `?`, a fault is DANGER `indian_red`, a good effect on us is GOOD, and our own
+-- proc is OURS. The fallback table holds the same names for a bare environment (a test without 047).
+local TONE_FALLBACK = { label = "grey", value = "white", open = "gold", danger = "indian_red",
+                        good = "medium_sea_green", ours = "DodgerBlue" }
+
+local function tone(role)
+  local S = ataxiagui and ataxiagui.style
+  if S and S.TEXT and S.HL then
+    if role == "label" then return S.TEXT.plain end
+    if role == "value" then return S.TEXT.value end
+    if role == "open" then return S.TEXT.open end
+    if role == "danger" then return S.TEXT.danger end
+    if role == "good" then return S.HL.good.colour end
+    if role == "ours" then return S.HL.ours.colour end
+  end
+  return TONE_FALLBACK[role]
+end
+M._bonusTone = tone
+
+local function typeColour(name)
+  local S = ataxiagui and ataxiagui.style
+  local c = S and S.DAMAGE and S.DAMAGE[tostring(name):lower()]
+  return c or tone("value")
+end
+
+-- A row is a list of parts { text, colour }. `row.text` is the plain text (the tests and the console
+-- report read it) and `row.colour` is the colour of the first part. A part with no text is left out.
+local function row(...)
+  local parts, text = {}, {}
+  for _, p in ipairs({...}) do
+    if p[1] and p[1] ~= "" then
+      parts[#parts + 1] = p
+      text[#text + 1] = p[1]
+    end
+  end
+  return { text = table.concat(text), colour = parts[1] and parts[1][2] or tone("value"), parts = parts }
+end
+
+-- The cecho markup of one row and of one section title (manual section 11, Bonuses: titles `grey`,
+-- upper case). Pure strings; 012 and the console report both use them.
+function M.bonusRowMarkup(r)
+  local out = {}
+  for _, p in ipairs(r.parts or { { r.text, r.colour } }) do
+    out[#out + 1] = "<" .. (p[2] or tone("value")) .. ">" .. p[1]
+  end
+  return table.concat(out) .. "<reset>"
+end
+
+function M.bonusTitleMarkup(title)
+  return "<" .. tone("label") .. ">" .. tostring(title):upper() .. "<reset>"
+end
 
 local function sortedKeys(t)
   local k = {}
@@ -715,62 +764,67 @@ end
 function M.bonusSections()
   local T = M.bonusTotals()
   local out = {}
+  local label, value = tone("label"), tone("value")
 
   local function section(title, rows)
     if #rows > 0 then out[#out + 1] = { title = title, rows = rows } end
   end
 
   -- AFFIXES -- what the ripple is doing TO us, first because it is the thing that kills.
-  -- This ripple's (017), not every affix that the run has seen (v4.7.597).
+  -- This ripple's (017), not every affix that the run has seen (v4.7.597). DANGER.
   local affixes = {}
   for _, name in ipairs(sortedKeys(ataxiaTemp and ataxiaTemp.mnemAffixes)) do
-    affixes[#affixes + 1] = { text = name, colour = "indian_red" }
+    affixes[#affixes + 1] = row({ name, tone("danger") })
   end
   section("AFFIXES", affixes)
 
-  -- BOONS -- rarity-coloured, with INERT called out. A boon we hold but cannot use is the one
-  -- most worth seeing, which is why it is marked rather than hidden.
+  -- BOONS -- rarity-coloured, with INERT called out, and the rarity WORD in grey after the name
+  -- (colour is never the only signal). A boon we hold but cannot use is the one most worth seeing,
+  -- which is why it is marked rather than hidden.
   local boons = {}
   for _, b in ipairs(M._claimedBoons()) do
     local inert = M._bonusInert(b.name)
     local text = b.name .. (b.echoes > 1 and (" x" .. b.echoes) or "")
     if inert then text = text .. "  INERT (" .. inert .. ")" end
-    boons[#boons + 1] = {
-      text = text,
-      colour = inert and "dim_grey" or (RARITY_COLOUR[(b.rarity or ""):lower()] or "white"),
-    }
+    local rarity = b.rarity
+    if type(rarity) ~= "string" or rarity == "" then
+      rarity = M._histBoonInfo and (M._histBoonInfo(b.name))
+    end
+    boons[#boons + 1] = row(
+      { text, inert and "dim_grey" or (RARITY_COLOUR[tostring(rarity or ""):lower()] or "white") },
+      { (type(rarity) == "string" and rarity ~= "") and ("  " .. rarity:lower()) or nil, label })
   end
   section("BOONS", boons)
 
   local stats = {}
   for _, k in ipairs(sortedKeys(T.stats)) do
-    stats[#stats + 1] = { text = k .. "  " .. signed(T.stats[k]), colour = "gold" }
+    stats[#stats + 1] = row({ k .. "  ", label }, { signed(T.stats[k]), value })
   end
   section("STATS", stats)
 
   -- OFFENSE, above the defensive blocks: it is the number you are usually reading the panel for.
   -- TOTAL first, then the boons that make it up, so the figure is auditable rather than asserted.
+  -- Label grey, value white; a value we do not know yet is gold with a `?`.
   local off = {}
   local O = T.offense or { total = 0, rows = {}, conditional = {}, unknown = {} }
   if O.total ~= 0 then
-    off[#off + 1] = { text = "TOTAL  " .. signed(O.total) .. "% damage", colour = "gold" }
+    off[#off + 1] = row({ "TOTAL  ", label }, { signed(O.total) .. "%", value }, { " damage", label })
   end
   for _, r in ipairs(O.rows) do
-    off[#off + 1] = { text = "  " .. signed(r.pct) .. "%  " .. r.name
-      .. (r.how and ("  <dim_grey>" .. r.how) or ""), colour = "yellow" }
+    off[#off + 1] = row({ "  ", label }, { signed(r.pct) .. "%", value }, { "  " .. r.name, label },
+      { r.how and ("  " .. r.how) or nil, label })
   end
   -- A per-unit boon whose number we do not have yet: listed, not summed (v4.7.427).
   for _, r in ipairs(O.unknown or {}) do
     local unit = r.step > 1 and ("per " .. r.step .. " max " .. table.concat(r.missing, "/"))
       or ("per point of " .. table.concat(r.missing, "/"))
-    off[#off + 1] = { text = "  " .. r.per .. "% " .. unit .. "  " .. r.name
-      .. "  <dim_grey>-- value unknown, type STAT", colour = "dark_khaki" }
+    off[#off + 1] = row({ "  ", label }, { "?", tone("open") },
+      { "  " .. r.per .. "% " .. unit .. "  " .. r.name .. "  -- value unknown, type STAT", label })
   end
   -- Conditional bonuses are shown but NOT summed. A headline that is right only while some
   -- defence happens to be up is worse than no headline, and the clause is what makes it usable.
   for _, r in ipairs(O.conditional) do
-    off[#off + 1] = { text = "  " .. signed(r.pct) .. "%  " .. r.name .. "  <dim_grey>" .. r.cond,
-                      colour = "dark_khaki" }
+    off[#off + 1] = row({ "  ", label }, { signed(r.pct) .. "%", value }, { "  " .. r.name .. "  " .. r.cond, label })
   end
   section("OFFENSE", off)
 
@@ -786,14 +840,11 @@ function M.bonusSections()
     if first == nil then first = T.resists[k] elseif T.resists[k] ~= first then same = false end
   end
   if same and first and first ~= 0 and #rkeys == #RESIST_ROWS then
-    resists[1] = { text = "All types  " .. signed(first) .. "%", colour = "white" }
+    resists[1] = row({ "All types  ", label }, { signed(first) .. "%", value })
   else
     for _, k in ipairs(rkeys) do
       if T.resists[k] ~= 0 then
-        resists[#resists + 1] = {
-          text = k .. "  " .. signed(T.resists[k]) .. "%",
-          colour = RESIST_COLOUR[k] or "white",
-        }
+        resists[#resists + 1] = row({ k .. "  ", typeColour(k) }, { signed(T.resists[k]) .. "%", value })
       end
     end
   end
@@ -801,10 +852,7 @@ function M.bonusSections()
 
   local dmg = {}
   for _, k in ipairs(sortedKeys(T.dmg)) do
-    dmg[#dmg + 1] = {
-      text = k .. "  " .. signed(T.dmg[k]) .. "%",
-      colour = RESIST_COLOUR[k] or "white",
-    }
+    dmg[#dmg + 1] = row({ k .. "  ", typeColour(k) }, { signed(T.dmg[k]) .. "%", value })
   end
   section("DMG BOOSTS", dmg)
 
@@ -816,38 +864,33 @@ function M.bonusSections()
   local A = M.audit or {}
   if A.current then
     local d = M._auditDelta and M._auditDelta() or nil
-    local function scal(label, key, suffix)
+    local function scal(name, key, suffix)
       if type(A.current[key]) ~= "number" then return end
       local delta = d and d[key]
-      aud[#aud + 1] = {
-        text = label .. "  " .. A.current[key] .. (suffix or "")
-          .. (delta and ("  (" .. signed(delta) .. " this run)") or ""),
-        colour = "cyan",
-      }
+      aud[#aud + 1] = row({ name .. "  ", label }, { A.current[key] .. (suffix or ""), value },
+        { delta and ("  (" .. signed(delta) .. " this run)") or nil, label })
     end
     scal("Crit rate", "critRate", "%")
     scal("Crit bonus", "critBonus", "")
     scal("Celerity", "celerity", "")
     for _, k in ipairs(sortedKeys(A.current.resists)) do
       local delta = d and d.resists[k]
-      aud[#aud + 1] = {
-        text = "  " .. k .. "  " .. A.current.resists[k] .. "%"
-          .. (delta and ("  (" .. signed(delta) .. ")") or ""),
-        colour = RESIST_COLOUR[k] or "light_grey",
-      }
+      aud[#aud + 1] = row({ "  " .. k .. "  ", typeColour(k) }, { A.current.resists[k] .. "%", value },
+        { delta and ("  (" .. signed(delta) .. ")") or nil, label })
     end
   end
   section("AUDIT (measured)", aud)
 
+  -- IMMUNE TO is GOOD (a good effect on us); ON-HIT PROCS is OURS (our own proc).
   local immune = {}
   for _, aff in ipairs(sortedKeys(T.immune)) do
-    immune[#immune + 1] = { text = aff .. "  (" .. tostring(T.immune[aff]) .. ")", colour = "spring_green" }
+    immune[#immune + 1] = row({ aff .. "  (" .. tostring(T.immune[aff]) .. ")", tone("good") })
   end
   section("IMMUNE TO", immune)
 
   local procs = {}
   for _, aff in ipairs(sortedKeys(T.procs)) do
-    procs[#procs + 1] = { text = aff .. "  " .. T.procs[aff] .. "% per hit", colour = "medium_sea_green" }
+    procs[#procs + 1] = row({ aff .. "  ", tone("ours") }, { T.procs[aff] .. "%", value }, { " per hit", label })
   end
   section("ON-HIT PROCS", procs)
 
@@ -855,7 +898,7 @@ function M.bonusSections()
   -- upside is a panel that lies by arrangement (v4.7.238 -- a grant can also carry a price).
   local costs = {}
   for _, c in ipairs(T.costs) do
-    costs[#costs + 1] = { text = c.cost .. "  (" .. c.from .. ")", colour = "indian_red" }
+    costs[#costs + 1] = row({ c.cost .. "  (" .. c.from .. ")", tone("danger") })
   end
   section("COSTS", costs)
 

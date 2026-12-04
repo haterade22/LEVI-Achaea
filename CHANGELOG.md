@@ -2,6 +2,55 @@
 
 ---
 
+## 2026-12-04 - v4.7.617: the six live windows take the LEVI look
+
+**What the player sees.** Stage 2 of `docs/plans/ui-look-migration.md`: every window that the profile builds
+at login now has one frame (`rgba(0,0,0,235)`, a 1px `#404040` border) and a grey 8pt title, as the wade map has.
+
+- **Chat.** The title `Chat`; ten equal tabs `All City House Order Party Clans Tells Market Misc Why`. The open
+  tab has a green bottom border. A tab that gets lines while it is closed shows a violet border and the count
+  (`Party 3`); a click clears both. All never counts (it shows every line). The lines keep the game's text and
+  colours, as before.
+- **The Why tab now exists in the live chat.** The decision log wrote its lines only to the old layout's
+  console, which the default profile (`ataxia.usegui = false`) never builds, so the lines went nowhere unless
+  `why main on`. Now they go to the new chat's Why tab. The basher's Why colour is `tan` (`orange` is reserved).
+- **Bash Log.** The title `Bash Log`; each line is `TAG | message`, the tag in its family colour: `ATK`/`PEW`
+  chartreuse (our hit landed; it was red), `DEN` indian_red, `TGT` white, `CURE`/`SIP`/`MOSS`/`HERB`
+  medium_sea_green, `BRG`/`CAPE` DodgerBlue, `$$$$`/`HAR`/`MIN`/`ANT`/`FISH` white, `BAL`/`HELL` grey. A kill,
+  a shield, a target that left and a charm that ended were `DEN`, the tag of a hit on us; they are now `TGT`.
+  Gold is `$$$$`, a caught fish `FISH`. The hp after `We smacked` is a white number in grey brackets.
+- **Limb Counter.** HUD bars of ten cells (green, goldenrod, indian_red, with `LOW` under 33%); the target's bar
+  in white with no `LOW`; grey `-- DPS ----` sections; values white (rage was orange, many values cyan); a sure
+  belief green, a likely one gold with `?`; the target line `> name` bold white, the others grey; damage types
+  in the colours of the boon window.
+- **Bonuses.** Section titles grey and upper case; values white; a value not known yet is a gold `?`; the rarity
+  word in grey after each boon; IMMUNE TO medium_sea_green, ON-HIT PROCS DodgerBlue, AFFIXES and COSTS indian_red.
+- **Map.** The title `Map` in the title style. The Wilderness console names only colours that our colour table
+  has: it named four `ansi*` colours that the table lacks, and such a name makes the line throw. Its room list
+  (`<room> is to the <dir>`) is now in the Wilderness console, which each step clears; before, each step wrote
+  it to the main window.
+- **`levibars` builds the bars.** Nothing called `ataxia.bars.buildAll`, so `levibars on` had no bar to show.
+  Now the first `levibars on`, `off` or `<name>` builds them; `levibars` alone shows the state and builds
+  nothing; login builds nothing. The bars take the frame and the HUD colours, and the four vital bars show a
+  short word (`HP 900`).
+
+**Why.** The maintainer, 2026-12-04: "do this for the UI and all systems involved not just wading". One look,
+one colour for one meaning, so a glance in a fight is enough.
+
+**How.** Each window reads the style module (`ataxiagui.style`, v4.7.615) when it builds or draws. The module has
+the one damage-type table (`S.DAMAGE`). Bash Log lines go through `bashConsoleLine(tag, msg, detail)`; the old
+`bashConsoleEcho` and `bashConsoleEchom` call it. Ten files join the follows list of the style manual, so
+`tools/check_style_guide.py` checks their colours; the gate no longer reads a function name such as `_rgb(` as
+a colour. The levibars lesson of the tutorial says that the first use builds the bars.
+
+**Tests.** `test_ui_chat.lua` (15), `test_ui_bashlog.lua` (18), `test_ui_limb_counter.lua` (15),
+`test_ui_bonuses.lua` (18), `test_ui_map.lua` (8), `test_ui_bars.lua` (18); `test_bash_balance_echo.lua` reads
+the new BAL line; `test_style_module.lua` holds `S.DAMAGE`. Each change was broken back.
+
+**Not seen in Mudlet yet**: every window of this release.
+
+---
+
 ## 2026-12-04 - v4.7.616: Pharaus's Magi routes on xx, vv and cc; the earth emanation records the calcified torso
 
 **What the player asked.** Adopt the PvP routes of Pharaus, one of the best Magi in the game, where we have no reason

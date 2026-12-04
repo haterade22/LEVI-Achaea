@@ -7,6 +7,10 @@
 
 require("mock_mudlet")
 
+-- Every global this file adds is removed again at the end (files share ONE Lua state).
+local _before = {}
+for k, v in pairs(_G) do _before[k] = v end
+
 local _saved = {
   cecho = cecho, getStopWatchTime = getStopWatchTime, zgui = zgui, ataxiagui = ataxiagui,
   target = target, ataxiaBasher = ataxiaBasher, ataxia = ataxia, bashBalSub = bashBalSub,
@@ -19,6 +23,23 @@ local shown, watchTime = {}, 2.314
 cecho = function(win, text) shown[#shown + 1] = { win = win, text = text } end
 getStopWatchTime = function() return watchTime end
 zgui = true
+ataxia = { usegui = false }
+ataxiaBasher = { manual = true }
+
+-- The Bash Log line is drawn by bashConsoleLine in the genRunning inline script of _groups.yaml, with the tag colour
+-- of the style module (v4.7.617, stage 2 of docs/plans/ui-look-migration.md): both are loaded for real.
+local function _genRunningSource()
+  local f = assert(io.open("src_new/scripts/_groups.yaml", "r")); local y = f:read("*a"); f:close()
+  local from = select(2, y:find("- name: genRunning\n        script: \"", 1, true))
+  local to = y:find("\"\n        directory: levi_ataxia/levi/ataxia/genrunning", from, true)
+  local raw = y:sub(from + 1, to - 1):gsub("\\\r?\n%s*\\ ", " "):gsub("\\\r?\n%s*", "")
+  return (raw:gsub("\\(.)", function(c) if c == "n" then return "\n" elseif c == "t" then return "\t" end return c end))
+end
+color_table = nil
+ataxiagui = nil
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/007_Custom_Colour_Table.lua")
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/047_Style.lua")
+assert((loadstring or load)(_genRunningSource()))()
 
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/014_Balance_Timers.lua")
 
@@ -57,10 +78,10 @@ describe("bash console recovery time", function()
     reset()
     ataxia_bashBalEcho("Got equilibrium!", "eq")
     expect(shown[1].win).toBe("bashDisplay")
-    expect(shown[1].text).toBe("\n<yellow>BAL| <goldenrod>Got equilibrium! <white>(2.31s)")
+    expect(shown[1].text).toBe("\n<grey>BAL | <NavajoWhite>Got equilibrium! <grey>(<white>2.31s<grey>)")
     ataxiaEQStopwatchStarted = false
     ataxia_bashBalEcho("Got equilibrium!", "eq")
-    expect(shown[2].text).toBe("\n<yellow>BAL| <goldenrod>Got equilibrium!")
+    expect(shown[2].text).toBe("\n<grey>BAL | <NavajoWhite>Got equilibrium!")
   end)
 
   it("the EQ trigger prints the time while bashing, even right after a balance line", function()
@@ -73,7 +94,7 @@ describe("bash console recovery time", function()
       deleteFull = function() end, ataxia_gotbal = function() end,
     })
     expect(#shown).toBe(1)
-    expect(shown[1].text).toBe("\n<yellow>BAL| <goldenrod>Got equilibrium! <white>(2.31s)")
+    expect(shown[1].text).toBe("\n<grey>BAL | <NavajoWhite>Got equilibrium! <grey>(<white>2.31s<grey>)")
   end)
 end)
 
@@ -81,3 +102,5 @@ cecho, getStopWatchTime, zgui, ataxiagui = _saved.cecho, _saved.getStopWatchTime
 target, ataxiaBasher, ataxia, bashBalSub = _saved.target, _saved.ataxiaBasher, _saved.ataxia, _saved.bashBalSub
 ataxiaEQStopwatchStarted, ataxiaEQStopwatch = _saved.eqStarted, _saved.eqId
 ataxiaBalStopwatchStarted, ataxiaBalStopwatch = _saved.balStarted, _saved.balId
+for k in pairs(_G) do if _before[k] == nil then _G[k] = nil end end
+for k, v in pairs(_before) do _G[k] = v end

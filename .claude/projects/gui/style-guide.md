@@ -109,7 +109,16 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   under 33%. The empty cells are `#303030`. The value follows in `white`, and under 33% the word `LOW` follows
   in `indian_red`. Write the cells as spaces with a background colour (`decho`), so the line stays ASCII. A
   bar of the target's health (the Limb Counter's `Mob` row) has its filled cells in `white` and no `LOW`: a low
-  value there is good news for us, so it takes no warning colour.
+  value there is good news for us, so it takes no warning colour. A bar that is a Geyser gauge (`levibars`) has
+  no cells: its filled part takes the border hue of the same band (HERE `#33ff33`, CAUTION `#ffb000`, DANGER
+  `#ff6060`), the empty part `#303030`, and a short word on the gauge (`HP 900`) so that the colour is not the
+  only mark.
+- **A value with its own limit.** A resource that is bad when it is HIGH (Depthswalker Age) shows the value in
+  `white` and the word `HIGH` after it: `goldenrod` over the first limit, `indian_red` over the second. A
+  resource with a game limit other than 33% (Infernal Essence, under 20%) shows `LOW` at that limit.
+- **Bash Log line.** `TAG | message`: the tag padded to four letters, then `| `, both in the tag's family colour
+  (section 11), the message in `NavajoWhite`, and a number after it as ` (n)` with grey brackets and a white
+  number. Every line goes through `bashConsoleLine(tag, msg, detail)`.
 - **HUD section.** A heading line `-- DPS ------------` in `grey`; rows of a `grey` label and a `white` value; a
   unit or a rate in `grey` after the value.
 - **Certainty.** A belief that is sure (90% or more) is HERE `green`. A belief that is likely but not sure is
@@ -238,17 +247,11 @@ The surveys of every window and every system (2026-12-04, second pass) found the
   label `grey`, value `white`.
 - **A command is `light_slate_blue`** in the setup wizard and the tutorial, and `white` in the artefacts
   screen; its text role is `cyan`.
-- **Window frames differ.** The chat, map and bash windows use `zgui.adjLabelstyle` (`rgba(5,5,5,100%)`, a 2px
-  groove), a 5px menu radius, a 50% hover and no title; the Limb Counter frame is `rgba(0,0,0,100%)`. The
-  chrome of section 2 is the one frame.
-- **The bash window** colours its tags `ATK` red (our attack landed is `chartreuse`), `BRG` orange (reserved),
-  `BAL` yellow and goldenrod (a balance return is not a risk).
-- **The Limb Counter** uses `yellow` in its health ramp, `orange` for rage and likely afflictions, and `cyan`
-  for headings, class values and DPS. Its damage-type colours differ from the boon window's: fire `red` against
-  `firebrick`, cold `deep_sky_blue` against `light_blue`, psychic `plum` against `medium_purple`.
 - **Two rarity tables disagree**: `M.RARITY_COLOUR` (`007_History.lua`) has legendary `orange` and no epic;
   the boon window (`011_Bonuses.lua`) has legendary `yellow` and epic `gold`.
-- **The Why tab's system colours** include `orange` (basher), which is reserved.
+
+Stage 2 (v4.7.617) removed four conflicts of this list: the different window frames, the bash window's tag
+colours, the Limb Counter's colours and its own damage-type table, and the `orange` basher of the Why tab.
 
 Closed tables keep their own colours, and each always shows its legend word: section 12 lists them. Do not
 use their colours for other meanings.
@@ -278,6 +281,14 @@ section 5) and the literal family of each `leviHighlight` call (section 6). A ta
 <!-- follows:start -->
 - `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/006_Ripple_Map_Window.lua`
 - `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/047_Style.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/build_windows/012_buildChat.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/build_windows/001_buildBashWindow.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/build_windows/016_buildVitalBars.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/windows/001_Limb_Counter_Window.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/zulahgui_-_saonji_edit/002_buildMap.lua`
+- `src_new/scripts/levi_ataxia/levi/levi_scripts/wildwalker/001_WildernessCoords.lua`
+- `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/011_Bonuses.lua`
+- `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/012_Bonuses_Window.lua`
 <!-- follows:end -->
 
 ## 9. What drew praise
@@ -292,7 +303,8 @@ section 5) and the literal family of each `leviHighlight` call (section 6). A ta
 - **The style module is built** (stage 1, `misc_scripts/047_Style.lua`, table `ataxiagui.style`; the API is in
   `.claude/projects/gui/README.md`). It holds the tables of this manual (`ROLE`, `CHROME`, `TAB`, `TEXT`, `STATE`, `HUD`,
   `HL`, `BASHTAG`) and the builders (`prefix`, `row`, `hudBar`, `cellStyle`, `buttonStyle`, `tabStyle`, `leviHighlight`).
-  The windows and the echo helpers still copy their strings until stages 2 to 4.
+  Since stage 2 (v4.7.617) the six live windows use it, and it holds the one damage-type table (`DAMAGE`,
+  section 12). The echo helpers and the status screens move in stages 3 and 4.
 - The echo roles are not checked by a machine: a cecho tag cannot be told from placeholder text such as
   `<name>` (`tools/check_colours.py`, "NOT CI-ENFORCED").
 
@@ -303,11 +315,11 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 
 | Window | Name | Place and size (live) | Built by | Today | Target |
 |---|---|---|---|---|---|
-| Chat | `ataxia.chat.window` | top right, 728 x 462 | `build_windows/012_buildChat.lua` | `zgui.adjLabelstyle` frame, no title; tabs with 10-15px radius in `rgb(15,15,15)`/`rgb(25,25,25)`, text `DimGrey`/`NavajoWhite`; no unread mark; no Why tab | the chrome and the title `Chat`; tabs of section 4; tabs `All City House Order Party Clans Tells Market Misc Why`; the lines keep the game's text and CONFIG COLOUR (`.claude/projects/gui/README.md`): never repaint or reorder them |
-| Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | `zgui.adjLabelstyle` frame, title `Map` in `gray` without the 8pt style | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the room we are in `green`, a direction `cyan` |
-| Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | `zgui.adjLabelstyle` frame, no title; tag colours per type (section 7) | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
-| Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | frame alpha 100%; box-drawing bars and headings; ramp `green`/`yellow`/`red`; `cyan` headings and values; `orange` for rage | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red` |
-| Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the chrome already; section titles `gold`, OFFENSE rows `yellow`, AUDIT `cyan`, IMMUNE `spring_green` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12 (a boon row shows its rarity word in `grey` after the name); IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
+| Chat | `ataxia.chat.window` | top right, 728 x 462 | `build_windows/012_buildChat.lua` | the target (v4.7.617). All never counts as unread (it shows every line); our own lines count. `ataxiagui_chatNoteLine(tab)` counts a line | the chrome and the title `Chat`; tabs of section 4; tabs `All City House Order Party Clans Tells Market Misc Why`; the lines keep the game's text and CONFIG COLOUR (`.claude/projects/gui/README.md`): never repaint or reorder them |
+| Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | the target (v4.7.617). The Wilderness room list is in the Wilderness console (before, each step wrote it to the main window) | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the room we are in `green`, a direction `cyan` |
+| Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | the target (v4.7.617); the line form is in section 4, "Bash Log line" | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
+| Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | the target (v4.7.617). Its chrome strings are literals: the window is built at load, before the module may exist. Age and Essence: section 4, "A value with its own limit" | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red` |
+| Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the target (v4.7.617); a boon value not known yet shows `?` in `gold` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12 (a boon row shows its rarity word in `grey` after the name); IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
 | Ripple Map | `ataxia.mnemosyne.map.window` | over the map, 496 x 294 | `mnemosyne/006_Ripple_Map_Window.lua` | the model | the model |
 
 **Bash Log tags.** One family per tag, from the highlight families of section 6:
@@ -322,25 +334,25 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 | `$$$$`, `HAR`, `MIN`, `ANT`, `FISH` | a gain: a value | `white` |
 | `BAL`, `HELL` | quiet status | `grey` |
 
-Today `DEN` also tags the target's state (`Coward shielded!`, `<id> slain!`, `Target is gone!`), the gold
-(`Yoinked their gold!`) and the cape (`Deathcape Stack Gained`), seen live on 2026-12-04. Stage 2 moves them to
-`TGT`, `$$$$` and `CAPE`: a kill must not look like a hit on us.
+Until v4.7.617 `DEN` also tagged the target's state (`Coward shielded!`, `<id> slain!`, `Target is gone!`) and
+the gold (`Yoinked their gold!`). They are now `TGT` and `$$$$`: a kill must not look like a hit on us. The live
+line `Deathcape Stack Gained` (2026-12-04) has no writer in `src_new`: it may come from the player's own items.
+A caught fish is `FISH`.
 
 **Windows that are not built at login** (a player can build them with `zshow <name>`, `zbash` or `slc gui`):
 cape gauge, room players, room denizens, affliction lock, afflictions, enemy, ally, prompt, stats, room info,
 log, room items, defences, the hunter database, the self limb window, and the old `ataxiagui` layout. When one
-is built again or changed, it takes the chrome and the rules above. Two faults that the survey found:
+is built again or changed, it takes the chrome and the rules above. Three faults that the survey found, all
+fixed in v4.7.617:
 
-- **The Why tab does not exist in the live chat.** `034_Decision_Log.lua` writes to `ataxiagui.Chat.Whycenter`,
-  which only the old `ataxiagui` layout builds; the live profile has `ataxia.usegui = false`, so the tab
-  lines go nowhere unless `why main on`. The target chat has a Why tab.
-- **`levibars` cannot create a bar.** `ataxia.bars.buildAll` (`016_buildVitalBars.lua:218`) has no caller in
-  `src_new` (tests excluded); the alias only shows, hides or toggles bars that do not exist.
-- **The Wilderness console names four colours that our colour table does not have.**
-  `wildwalker/001_WildernessCoords.lua` writes `ansiLightBlack`, `ansiLightRed`, `ansiWhite` and `ansiGreen`;
-  the live `color_table` has none of them (asked through Mudlet on 2026-12-04). Our table replaces Mudlet's,
-  and a name that is not in it makes the render throw (`011_Bonuses.lua`, the note on `silver`). Not seen
-  live: the console draws only in the wilderness. Stage 2 writes the target colours of the Map row above.
+- **The Why tab did not exist in the live chat.** `034_Decision_Log.lua` wrote only to
+  `ataxiagui.Chat.Whycenter`, which only the old `ataxiagui` layout builds. Now `W.tabConsole()` takes the old
+  console when it exists, else the new chat's Why tab (`ataxia.chat.whychat`).
+- **`levibars` could not create a bar.** `ataxia.bars.buildAll` had no caller. Now the first `levibars on`,
+  `off` or `<name>` builds the bars; `levibars` alone (the status) builds nothing. Login builds nothing.
+- **The Wilderness console named four colours that our colour table does not have** (`ansiLightBlack`,
+  `ansiLightRed`, `ansiWhite`, `ansiGreen`; asked through Mudlet on 2026-12-04). Our table replaces Mudlet's,
+  so such a name makes the render throw. Now the file names only `grey`, `white`, `green` and `cyan`.
 
 ## 12. Closed tables and the migration
 
@@ -350,8 +362,8 @@ for other meanings.
 | Table | Home | Rule |
 |---|---|---|
 | Rarity | `011_Bonuses.lua` (`common` green, `uncommon` deep_sky_blue, `rare` dark_violet, `epic` gold, `legendary` yellow, `mythic` red) | ONE table: `M.RARITY_COLOUR` in `007_History.lua` takes it (today legendary is `orange` there) |
-| Damage types | `011_Bonuses.lua` (Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple) | ONE table: the Limb Counter's `TAKEN_COLOUR` takes it. Its extra types get these rows: cutting and blunt are Physical `light_grey` (the word says which); unblockable `white`; shifting `aquamarine`; excorable `khaki`; raw `rosy_brown` |
-| Why tab systems | `034_Decision_Log.lua` `W.COLOURS` | `basher` loses `orange` (reserved) and takes `tan` (`#d2b48c`, in our colour table, asked 2026-12-04) |
+| Damage types | `S.DAMAGE` in the style module (v4.7.617): Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple; cutting and blunt are Physical `light_grey` (the word says which); unblockable `white`; shifting `aquamarine`; excorable `khaki`; raw `rosy_brown` | ONE table: the boon window and the Limb Counter read it; an unknown type in the Limb Counter stays `indian_red` |
+| Why tab systems | `034_Decision_Log.lua` `W.COLOURS` | `basher` is `tan` (`#d2b48c`) since v4.7.617; `orange` is reserved |
 | Player names | the player's NDB highlight colours (`ataxiaNDB.highlighting`) | the player's own choice |
 | Chat lines | the game's CONFIG COLOUR | the player's own choice |
 | Legend deck categories | `001_Legend_Deck_Init.lua` `ldm.cols` | as it is |

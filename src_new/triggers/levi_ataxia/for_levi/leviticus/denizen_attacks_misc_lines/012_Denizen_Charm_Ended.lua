@@ -46,7 +46,7 @@ if ataxiaBasher and ataxiaBasher.enabled and ataxiaBasher_dsResolveNameToId then
   if id then
     ataxiaBasher_dsClearAff(id, "charm")
     if bashConsoleEcho then
-      bashConsoleEcho("denizen", "Charm ended on " .. tostring(matches[2]) .. ".")
+      bashConsoleEcho("target", "Charm ended on " .. tostring(matches[2]) .. ".")
     end
   end
 end
