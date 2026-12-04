@@ -172,8 +172,11 @@ colours of the boon window (`011_Bonuses.lua`:682-692), and the system tags of t
    screenshot when the change is large.
 7. When the maintainer praises a look, write what worked into section 9.
 
-**Files that follow this manual.** The gate checks that every Qt colour (`#rrggbb`, `rgba(...)`) in each file is
-a colour of section 2.
+**Files that follow this manual.** The gate checks that every Qt colour in each file is a colour of section 2:
+each `#hex` of 6 or 8 digits and each `rgb(...)` / `rgba(...)`, and in a colour property also a 3-digit `#hex`
+and a colour name (a name only when the Window chrome table names it, as `gray`). It also checks that the
+first code name of each role (`STYLE.safe`) still carries the role's border. It reads stylesheet strings only:
+a colour set with `setBackgroundColor(r, g, b)` is not seen.
 
 <!-- follows:start -->
 - `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/006_Ripple_Map_Window.lua`

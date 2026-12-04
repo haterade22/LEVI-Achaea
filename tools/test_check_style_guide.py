@@ -17,44 +17,50 @@ TABLE = ("color_table = {\n"
          "        green = {0, 255, 0},\n"
          "        indian_red = {205, 92, 92},\n"
          "        orange = {255, 165, 0},\n"
+         "        orange_red1 = {255, 69, 0},\n"
          "}\n")
 
-HEADER = "| Role | Means | Fill | Border | Text | Echo tag | In the code |\n|---|---|---|---|---|---|---|\n"
+HEADER = ("| Role | Means | Fill | Border | Text | Echo tag | In the code |\n"
+          "|---|---|---|---|---|---|---|\n")
 SAFE = "| SAFE | go here | `rgba(0,90,110,255)` | `#00e5ff` | `#ffffff` | `green` | `STYLE.safe` |\n"
-DANGER = "| DANGER | leave | `rgba(110,20,20,255)` | `#ff6060` | `#ffffff` | `indian_red` | `BUTTON.escape` |\n"
-CHROME = "\n**Window chrome**\n\n| Part | Value |\n|---|---|\n| Frame | `rgba(0,0,0,235)`, `#404040`, `rgba(140,140,140,100%)` |\n"
+DANGER = ("| DANGER | leave | `rgba(110,20,20,255)` | `#ff6060` | `#ffffff` | `indian_red` "
+          "| `BUTTON.escape`, `BUTTON.escapeOn` |\n")
+NOROW = "| NONE | outside | `rgba(0,0,0,0)` | none | - | - | `STYLE.empty` |\n"
+CHROME = ("\n**Window chrome**\n\n| Part | Value |\n|---|---|\n"
+          "| Frame | `rgba(0,0,0,235)`, `#404040`, `rgba(140,140,140,100%)` |\n| Title | `gray`, 8pt |\n")
 
 GOOD_LUA = ('local STYLE = {\n'
+            '  empty = "background-color: rgba(0,0,0,0); border: 0px;",\n'
             '  safe = "background-color: rgba(0,90,110,255); border: 2px solid #00e5ff; color: #ffffff;",\n'
-            '  -- a comment may name #123456 without a row\n'
-            '  frame = "background-color: rgba( 0, 0, 0, 235 ); border: 1px solid #404040;",\n'
-            '  menu = "background-color: rgba(140,140,140,100%);",\n'
-            '}\n')
+            '}\n'
+            'local BUTTON = {\n'
+            '  escape = "QLabel{ background-color: rgba(110,20,20,255); border: 1px solid #ff6060; }",\n'
+            '  escapeOn = "QLabel{ background-color: rgba( 110, 20, 20, 255 ); border: 2px solid #FFFFFF; }",\n'
+            '}\n'
+            'local frame = "background-color: rgba(0,0,0,235); border:1px solid #404040;"\n'
+            'local menu = "background-color: rgba(140,140,140,100%);"\n'
+            'local title = "color: gray; font-size: 8pt;"\n'
+            'local n = #add + #cafe\n')
 LUA = "src_new/x/006_Map.lua"
 
 
-def guide(roles=SAFE + DANGER, follows="- `%s`\n" % LUA, palette=True):
+def guide(roles=SAFE + DANGER + NOROW, follows="- `%s`\n" % LUA, palette=True, header=HEADER):
     text = "# Manual\n\n"
     if palette:
-        text += "<!-- palette:start -->\n" + HEADER + roles + CHROME + "<!-- palette:end -->\n\n"
+        text += "<!-- palette:start -->\n" + header + roles + CHROME + "<!-- palette:end -->\n\n"
     text += "<!-- follows:start -->\n" + follows + "<!-- follows:end -->\n"
     return text
 
 
-def tree(files):
-    temp = tempfile.TemporaryDirectory()
-    for rel, data in files.items():
-        path = os.path.join(temp.name, *rel.split("/"))
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(data)
-    return temp
-
-
 def run(files):
     rows = []
-    temp = tree(files)
+    temp = tempfile.TemporaryDirectory()
     try:
+        for rel, data in files.items():
+            path = os.path.join(temp.name, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(data)
         faults = sg.check(temp.name, rows.append)
     finally:
         temp.cleanup()
@@ -67,68 +73,125 @@ def base(**over):
     return files
 
 
+def with_line(line):
+    return GOOD_LUA + line + "\n"
+
+
 class StyleGuideGate(unittest.TestCase):
     def test_a_file_that_follows_passes(self):
         faults, rows = run(base())
         self.assertEqual(faults, 0, rows)
-        self.assertIn("OK -- 2 roles", rows[-1])
+        self.assertIn("OK -- 3 roles", rows[-1])
+        self.assertIn("2 code names match", rows[-1])
 
-    def test_a_new_colour_in_a_following_file_fails_with_its_line(self):
-        lua = GOOD_LUA.replace("menu =", 'lava = "border: 2px solid #ff5a00;",\n  menu =')
-        faults, rows = run(base(**{LUA: lua}))
-        self.assertEqual(faults, 1)
-        self.assertIn("006_Map.lua:5 uses #ff5a00", rows[0])
+    def test_upper_case_and_spaces_are_the_same_colour(self):
+        # #FFFFFF and rgba( 110, 20, 20, 255 ) in GOOD_LUA: reverting norm()'s lower() or space strip fails here.
+        faults, rows = run(base())
+        self.assertEqual(faults, 0, rows)
 
-    def test_an_rgba_with_a_percent_is_checked(self):
-        lua = GOOD_LUA.replace("rgba(140,140,140,100%)", "rgba(160,160,160,100%)")
-        faults, rows = run(base(**{LUA: lua}))
-        self.assertEqual(faults, 1)
-        self.assertIn("rgba(160,160,160,100%)", rows[0])
+    def test_a_new_hex_in_a_following_file_fails_with_its_line(self):
+        faults, rows = run(base(**{LUA: with_line('local lava = "border: 2px solid #ff5a00;"')}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("006_Map.lua:13 uses #ff5a00", rows[0])
 
-    def test_a_comment_line_is_not_checked(self):
-        faults, _ = run(base())
-        self.assertEqual(faults, 0)
+    def test_other_colour_forms_are_seen(self):
+        for line, token in (('local a = "color: #f00;"', "#f00"),
+                            ('local a = "border: 1px solid #ff5a00aa;"', "#ff5a00aa"),
+                            ('local a = "background-color: RGBA(1,2,3,4);"', "rgba(1,2,3,4)"),
+                            ('local a = "background-color: rgba(0,0,0,0.5);"', "rgba(0,0,0,0.5)"),
+                            ('local a = "color: rgb(255,0,0);"', "rgb(255,0,0)"),
+                            ('local a = "border: 1px solid red;"', "red"),
+                            ('local a = "background: transparent;"', "transparent")):
+            faults, rows = run(base(**{LUA: with_line(line)}))
+            self.assertEqual(faults, 1, (line, rows))
+            self.assertIn("uses " + token + ",", rows[0])
+
+    def test_a_lua_length_is_not_a_colour(self):
+        # `#add + #cafe` in GOOD_LUA: a 3- or 4-digit hex outside a colour property is not read.
+        faults, rows = run(base())
+        self.assertEqual(faults, 0, rows)
+
+    def test_a_colour_only_in_a_comment_line_is_not_checked(self):
+        faults, rows = run(base(**{LUA: with_line("  -- the lava border was #ff5a00")}))
+        self.assertEqual(faults, 0, rows)
+
+    def test_a_named_colour_needs_the_chrome_table(self):
+        chrome_less = guide().replace("| Title | `gray`, 8pt |\n", "")
+        faults, rows = run(base(**{sg.GUIDE: chrome_less}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("uses gray,", rows[0])
 
     def test_one_border_for_two_meanings_fails(self):
         twin = DANGER.replace("#ff6060", "#00e5ff")
-        faults, rows = run(base(**{sg.GUIDE: guide(roles=SAFE + twin)}))
-        self.assertEqual(faults, 1)
+        faults, rows = run(base(**{sg.GUIDE: guide(roles=SAFE + twin + NOROW)}))
         self.assertIn("#00e5ff means two things: SAFE and DANGER", rows[0])
 
+    def test_a_border_that_does_not_parse_fails(self):
+        bad = SAFE.replace("`#00e5ff`", "`#00e5f`")
+        faults, rows = run(base(**{sg.GUIDE: guide(roles=bad + DANGER + NOROW)}))
+        self.assertTrue(any("is not one colour" in r for r in rows), rows)
+
     def test_an_echo_tag_missing_from_our_palette_fails(self):
-        roles = SAFE.replace("`green`", "`silver`") + DANGER
+        roles = SAFE.replace("`green`", "`silver`") + DANGER + NOROW
         faults, rows = run(base(**{sg.GUIDE: guide(roles=roles)}))
-        self.assertEqual(faults, 1)
+        self.assertEqual(faults, 1, rows)
         self.assertIn("echo tag silver", rows[0])
 
-    def test_an_orange_echo_tag_fails(self):
-        roles = SAFE.replace("`green`", "`orange`") + DANGER
-        faults, rows = run(base(**{sg.GUIDE: guide(roles=roles)}))
-        self.assertEqual(faults, 1)
-        self.assertIn("orange family is reserved", rows[0])
+    def test_any_orange_echo_tag_fails(self):
+        for tag in ("orange", "orange_red1"):
+            roles = SAFE.replace("`green`", "`%s`" % tag) + DANGER + NOROW
+            faults, rows = run(base(**{sg.GUIDE: guide(roles=roles)}))
+            self.assertEqual(faults, 1, (tag, rows))
+            self.assertIn("orange family is reserved", rows[0])
+
+    def test_a_role_whose_code_lost_its_border_fails(self):
+        lua = GOOD_LUA.replace("border: 2px solid #00e5ff", "border: 2px solid #ff6060")
+        faults, rows = run(base(**{LUA: lua}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("SAFE: STYLE.safe", rows[0])
+
+    def test_a_role_whose_code_name_is_gone_fails(self):
+        lua = GOOD_LUA.replace("  safe = ", "  safest = ")
+        faults, rows = run(base(**{LUA: lua}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("which no file of the follows list defines", rows[0])
 
     def test_a_missing_follows_file_fails(self):
         files = base()
         del files[LUA]
         faults, rows = run(files)
-        self.assertEqual(faults, 1)
-        self.assertIn("does not exist", rows[0])
+        self.assertTrue(any("does not exist" in r for r in rows), rows)
+
+    def test_an_empty_follows_block_fails(self):
+        faults, rows = run(base(**{sg.GUIDE: guide(follows="nothing yet\n")}))
+        self.assertTrue(any("names no file" in r for r in rows), rows)
 
     def test_a_missing_block_fails(self):
         faults, rows = run(base(**{sg.GUIDE: guide(palette=False)}))
         self.assertEqual(faults, 1)
         self.assertIn("palette:start", rows[0])
 
+    def test_a_missing_column_fails(self):
+        header = HEADER.replace("| In the code |", "| Code |")
+        faults, rows = run(base(**{sg.GUIDE: guide(header=header)}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("no column In the code", rows[0])
+
+    def test_a_missing_guide_fails(self):
+        files = base()
+        del files[sg.GUIDE]
+        faults, rows = run(files)
+        self.assertEqual(faults, 1)
+        self.assertIn("is missing", rows[0])
+
     def test_a_row_with_a_missing_cell_fails(self):
         short = "| NEW | never seen | `rgba(80,30,110,255)` | `#c080ff` | `#ffffff` |\n"
-        faults, rows = run(base(**{sg.GUIDE: guide(roles=SAFE + short)}))
-        self.assertEqual(faults, 1)
-        self.assertIn("has 5 cells", rows[0])
+        faults, rows = run(base(**{sg.GUIDE: guide(roles=SAFE + DANGER + NOROW + short)}))
+        self.assertTrue(any("has 5 cells" in r for r in rows), rows)
 
     def test_the_real_manual_and_code_agree(self):
-        root = os.path.dirname(HERE)
         rows = []
-        self.assertEqual(sg.check(root, rows.append), 0, rows)
+        self.assertEqual(sg.check(os.path.dirname(HERE), rows.append), 0, rows)
 
 
 if __name__ == "__main__":
