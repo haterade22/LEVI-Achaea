@@ -113,6 +113,7 @@ The package records what it chose and why (the Magi bashing round, the reflectio
 | `why <n>` / `why <system>` | The last n records / the last records of one system |
 | `why on` / `why off` | Switch the log (saved) |
 | `why main on|off` / `why file on|off` | Also print to the main window / write the file |
+| `why echoes on|off` | Also write every line our system prints in the main window into the file (default on) |
 | `why status` | Counters, the file, the last fault |
 
 ### Gear & Equipment

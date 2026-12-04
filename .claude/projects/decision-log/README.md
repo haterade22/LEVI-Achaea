@@ -104,8 +104,12 @@ the danger check), and a `W.skip` there would land in the basher's record.
 # LEVI decision log | version 4.7.535 | started 2026-11-28 14:02:00 | class Magi [| part 2]
 14:02:11.204 D 412 basher | pick hellfumes: <why> | skip erode: <why>; quake: <why> | sent <text> | facts hp=62 mp=80 ...
 14:02:20.410 R 412 x14 9.2s
+14:02:21.300 E (LEVI): [CURE] 3 afflictions: cast bloodboil
+14:02:29.800 e x6 8.5s
 14:03:00.000 # reloaded, version 4.7.535
 ```
+
+The second header row names the kinds: `# rows: D record, R repeat run, E echo, e echo repeat run, # note. ...`.
 
 `D <id> <sys>`, then labelled fields split on " | ": `pick <name>: <why>` or `hold <why>`, `skip <name>: <why>; ...`,
 `sent`, `dropped <filter>: <why> (<line>)`, `facts` (hp, mp, eq, bal, den, tgt, room, shield, prone, class, plus the
@@ -114,11 +118,59 @@ caller's). An empty field is left out. In a reason `|` becomes `/`, `;` becomes 
 fight log (`fightlog`, `026_Fight_Log.lua`, records the game; this records our choices). The reader is
 `tools/decision_import.py` (`parse_d`, `parse`).
 
+### The echo rows (`E`, `e`, since 2026-12-04)
+
+The maintainer, 2026-12-04: "implement all of those callouts/echos" into the analysis. Every line our code prints in
+the MAIN window (`[CURE] 3 afflictions: cast bloodboil`, `(MNEM): [explore] [swarm] HIT AND RUN -- ...`) is a row of
+the file with its time, so the wade analysis can join it to a wade and a ripple. There are about 3,400 echo call sites,
+so the capture is one wrapper (the echo tap, `034`: `W.installEchoTap`, `makeWrapper`, `recordEcho`), not a change at
+each site.
+
+- `E <text>`: one echo line. `text` is the echo with its colour tags removed, by function: `cecho` `<name>`,
+  `<r,g,b>`, `<:r,g,b>`, `</b>`; `decho` `<r,g,b:r,g,b>`, `<r>`, `<b>`; `hecho` `#RRGGBB`, `#RRGGBB,RRGGBB`,
+  `#,RRGGBB`, `|cRRGGBB`, `|r`, `#r`, `#b`/`#/b`...; `echo` reads no tags, so its text stays as written. Each
+  non-ASCII byte is `?`, white space at both ends is trimmed, `|` stays. Each non-empty line of one call is its own E
+  row; at most `ECHO_ROWS` (20) from one call, then one row `E (<n> more lines)`. A text over `ECHO_WIDTH` (240)
+  characters is cut to 237 and ends in `...`. An empty echo (only line breaks, blanks or tags) writes nothing.
+- `e x<n> <sec>s`: an echo repeat run. An E text equal to the LAST written E text, within `repeatGap` seconds (the
+  setting the D rows use, default 10) of its last occurrence, is not written; it is counted. The run ends at a
+  different E text, at a flush after the run is older than `repeatGap`, at `why off`, `why file off`, `why echoes off`,
+  a connect or a disconnect, and when a new file starts (its e row goes into the old file's buffer, before the new
+  header). Then one e row, stamped at the last occurrence: n counts every occurrence, the written one included; sec is
+  last minus first, one decimal (the R row's shape). A run of 1 writes no e row. A D row between two equal echoes
+  does not end the run.
+
+**The wrapper.** The globals `cecho`, `decho`, `hecho` and `echo` are wrapped at load (`W.ECHO_FUNCS`).
+
+- Only the main window: a call with one argument, or a first argument `nil` or `"main"`. Another window (the Why tab,
+  a GUI console: `Geyser.MiniConsole:cecho` passes its name) is not recorded.
+- One call is recorded once: a depth counter (`ataxiaWhyEchoTap.depth`) records only at depth 1, so Mudlet's own
+  `cecho`, which can be Lua that calls `echo`, gives one row. The depth comes back down on every exit, also when the
+  original raises (the original runs in `pcall` and its error is raised again unchanged).
+- The decision log's own main-window lines (`mainLine`: the `why main on` copy of a D record, which is already a D
+  row, and the `why` command's output) run one level deep (`quiet`), so they are never E rows.
+- The record runs in `pcall` BEFORE the original; the original gets the same arguments and returns all its values. A
+  fault in the record follows the fault rule (the log goes off for the session with one echo) and the echo still prints.
+- Reload: the global `ataxiaWhyEchoTap` (outside `ataxia`/`ataxiaBasher`, which are saved, and outside `ataxiaTemp`)
+  keeps `orig` (the true originals) and `wrappers` (weak keys: each wrapper -> the function it wraps). A reload builds
+  new wrappers around the function the current wrapper wraps and never wraps a wrapper; a function someone else put in
+  the global after us is wrapped as the original.
+- Records only while the log is on (and not dead), the file is on and not stopped, and `ataxia.settings.why.echoes` is
+  not false (default on; an existing save needs no migration). Bounds: the file buffer (`MAX_BUF`, flushed every
+  `FLUSH` s), `FILE_CAP` and `DAY_CAP`, so an echo storm cannot grow memory without bound.
+
+**Not covered.** A script that copied an echo function into a local before 034 loads keeps the true original: at
+2026-12-04 no `local cecho = cecho` (or the same for decho, hecho, echo) in `src_new` outside the tests; one table
+field, the mapper's `proxyTable.disp = echo` (`mudlet-mapper/002_Create_Option_Table.lua:64`). After a reload a script
+before 034 would copy the old wrapper, which still records. Not wrapped: `insertText`, `cinsertText`, `echoLink`,
+`cechoLink`, `print`, `display`, and any echo to another window. Tests: `src_new/tests/test_decision_log_echoes.lua`.
+
 ## The `why` command
 
 `why` (the newest record of each system active in the last 60 s, with its skips), `why <n>`, `why <system>`,
 `why on|off` (saved), `why main on|off` (also print to the main window, one `tempTimer(0)` per pass: an echo inside a
-trigger pass that also sends printed as one row since Mudlet 5.1.0), `why file on|off`, `why status`. The main window
+trigger pass that also sends printed as one row since Mudlet 5.1.0), `why file on|off`, `why echoes on|off` (the E and e
+rows, saved, default on), `why status` (it shows the echoes setting and the counts of echo rows and repeats). The main window
 prints a coloured head through `cecho` and the body through `echo`: `ataxiaEcho` reads `<...>` as colour tags and ate
 the `<-` of a line. Whether the game has its own `WHY` command is UNVERIFIED (`HELP WHY` in game; no hit in `kb/`).
 
@@ -133,7 +185,9 @@ its time span, merged in time order (`[fight]` and `[why]` prefixes), and copies
 ## How to wire a new system
 
 1. Pick the system's name (`"basher"`, `"kite"`, `"swarm"` ...; a colour in `W.COLOURS`, `034:84`, or white).
-2. At the top of the decision code: `W.open(sys)` (a ladder: `useLadder`); at every refusal a `skip(name, reason)`; at the
+2. At the top of the decision code: `W.open(sys)` (a ladder: `useLadder`; every rung it lists needs its skip on every
+   round it is not taken: the Magi `pull hit` had none and gave 4,634 rows "not taken (no reason recorded)" on
+   2026-12-03, now `ataxiaBasher_magiPullHitWhyNot`, `basher/002`); at every refusal a `skip(name, reason)`; at the
    choice a `pick`; at a guard return that sends nothing a `hold(reason)`. The reason says WHY (the number, the state),
    not the name again.
 3. Record a reason at the return that makes it, not later: a later reader should not have to re-derive it.

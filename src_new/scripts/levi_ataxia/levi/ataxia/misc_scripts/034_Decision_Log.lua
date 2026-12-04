@@ -57,6 +57,32 @@ packageName: ''
     D fields after "<id> <sys>" are split on " | " and each starts with its label (pick, hold, skip,
     sent, dropped, facts); an empty field is left out. Inside a reason "|" becomes "/", ";" becomes
     "," in the skip field, a line break becomes a space and a non-ASCII byte becomes "?".
+      14:02:11.300 E (LEVI): [CURE] 3 afflictions: cast bloodboil
+      14:02:19.800 e x6 8.5s
+    E <text>: one line that our code printed in the MAIN window (2026-12-04, the maintainer: "implement
+    all of those callouts/echos" into the analysis). `text` is the echo with its colour tags removed
+    (cecho <name>, <r,g,b>, <:r,g,b>, </b>; decho <r,g,b:r,g,b>, <r>, <b>; hecho #RRGGBB, #,RRGGBB,
+    |cRRGGBB, |r, #r, #b/#i/...; echo has none), each non-ASCII byte "?", trimmed. Each non-empty line
+    of one call is its own E row; at most ECHO_ROWS (20) rows from one call, then one row
+    "E (<n> more lines)"; a text over ECHO_WIDTH (240) characters is cut to 237 and ends in "...". An
+    empty echo writes nothing. "|" stays as it is (an E row has no fields).
+    e x<n> <sec>s: an echo repeat run. An E text equal to the LAST written E text, within `repeatGap` s
+    of its last occurrence, is not written but counted. When the run ends (a different E text; a flush
+    after the run is older than `repeatGap`; `why off`, `file off`, `echoes off`; a connect or a
+    disconnect; a new file) one e row is written, stamped at the last occurrence: n counts every
+    occurrence (the written one included), sec = last minus first. A run of 1 writes no e row.
+
+    THE ECHO TAP: the globals cecho, decho, hecho and echo are wrapped once (ECHO_FUNCS). A call to the
+    main window (one argument, or a first argument nil or "main") is recorded; another window (the Why
+    tab, a GUI console) is not. A depth counter records one call once (Mudlet's cecho can call echo);
+    the decision log's own main-window lines (mainLine: `why main on`, the `why` command) run one level
+    deep, so they are never E rows. The record runs in pcall BEFORE the original, which gets the same
+    arguments and returns all its values; a fault in the record follows the fault rule and the echo
+    still prints. The true originals live in the global ataxiaWhyEchoTap (not saved, not ataxiaTemp):
+    a reload builds new wrappers around them and never wraps a wrapper. Records only while the log is
+    on, the file is on and `why echoes` is on (ataxia.settings.why.echoes, default on). NOT covered: a
+    script that copied an echo function before 034 loaded (none in src_new at 2026-12-04 outside the
+    mapper's proxyTable.disp), insertText/cinsertText/echoLink/print, and any echo to another window.
 
     THE LIVE VIEW: ataxiaWhy.emit(head, body, colour) writes one line to the "Why" chat tab
     (ataxiagui.Chat.Whycenter, when it exists) and, with `why main on`, to the main window on one
@@ -82,6 +108,18 @@ W.MAX_SENT = 400        -- characters of `sent` kept per frame
 W.MAX_MAIN = 50         -- main-window lines waiting for their pass
 W.TAB = "Why"           -- the chat tab; its console is ataxiagui.Chat[W.TAB .. "center"]
 W.TAB_WIDTH = 0         -- cut a tab line to this many characters (0: no cut; the console wraps)
+W.ECHO_ROWS = 20        -- E rows from one echo call, then "(<n> more lines)"
+W.ECHO_WIDTH = 240      -- characters of one E text, then cut with "..."
+W.ECHO_FUNCS = { "cecho", "decho", "hecho", "echo" }
+
+-- The echo tap's shared state: the true originals, our wrappers (weak keys) and the depth counter.
+-- A global outside the saved tables (`ataxia`, `ataxiaBasher`) and outside ataxiaTemp, so a reload
+-- finds the originals and never wraps a wrapper.
+ataxiaWhyEchoTap = type(ataxiaWhyEchoTap) == "table" and ataxiaWhyEchoTap or {}
+local TAP = ataxiaWhyEchoTap
+TAP.orig = TAP.orig or {}
+TAP.wrappers = TAP.wrappers or setmetatable({}, { __mode = "k" })
+TAP.depth = 0
 
 W.COLOURS = { basher = "orange", danger = "red", swarm = "cyan", kite = "orchid", reflect = "light_sky_blue",
   explore = "green", cure = "yellow", pvp = "magenta" }
@@ -100,6 +138,7 @@ local function cfg()
   if c.on == nil then c.on = true end
   if c.main == nil then c.main = false end
   if c.file == nil then c.file = true end
+  if c.echoes == nil then c.echoes = true end
   return c
 end
 W.cfg = cfg
@@ -136,6 +175,9 @@ local SHAPE = {
   mainQ = {},
   mainT = false,
   handlers = {},
+  eRun = false,       -- the echo repeat run: { text, first, last, n } of the last written E row
+  echoRows = 0,       -- E rows written this session
+  echoRepeats = 0,    -- echo lines counted into a run instead of written
 }
 
 local function st()
@@ -179,14 +221,23 @@ local function ascii(s)
   return s
 end
 
+-- One call one level deep in the echo tap: the decision log's own main-window lines are never E rows
+-- (a D record's copy is already a D row). pcall, so the depth always comes back down.
+local function quiet(fn, ...)
+  TAP.depth = (tonumber(TAP.depth) or 0) + 1
+  local ok = pcall(fn, ...)
+  TAP.depth = TAP.depth - 1
+  return ok
+end
+
 -- The main window: a coloured head through cecho, the body through echo, which reads no tags, so a
 -- reason prints exactly as written ("<-" included).
 local function mainLine(head, body, colour)
   if cecho and echo then
-    pcall(cecho, "\n<" .. (colour or "white") .. ">" .. noTags(head) .. "<reset> ")
-    pcall(echo, ascii(body))
+    quiet(cecho, "\n<" .. (colour or "white") .. ">" .. noTags(head) .. "<reset> ")
+    quiet(echo, ascii(body))
   elseif ataxiaEcho then
-    pcall(ataxiaEcho, noTags(head .. " " .. ascii(body)))
+    quiet(ataxiaEcho, noTags(head .. " " .. ascii(body)))
   end
 end
 
@@ -275,7 +326,7 @@ local function headerRows(w, t)
     "# LEVI decision log | version " .. tostring(ataxiaVersion) .. " | started "
       .. os.date("%Y-%m-%d %H:%M:%S", math.floor(t)) .. " | class " .. clean(w.fileClass)
       .. (w.part > 1 and (" | part " .. w.part) or ""),
-    "# rows: D record, R repeat run, # note. D: <id> <sys>, then labelled fields split on \" | \":"
+    "# rows: D record, R repeat run, E echo, e echo repeat run, # note. D: <id> <sys>, then labelled fields split on \" | \":"
       .. " pick|hold, skip, sent, dropped, facts (an empty field is left out)",
   }
 end
@@ -290,10 +341,22 @@ local function armFlush(w)
   end)
 end
 
+-- The e row of an echo repeat run (nil for a run of 1).
+local function runRow(r)
+  if not r or (tonumber(r.n) or 0) < 2 then return nil end
+  return stampOf(r.last, true) .. " e x" .. r.n .. " " .. string.format("%.1f", r.last - r.first) .. "s"
+end
+
 -- A new file at the first row of a session, a new day or a new class.
 local function ensureFile(w, t)
   local day, class = os.date("%Y-%m-%d", math.floor(t)), className()
   if w.path and w.fileDay == day and w.fileClass == class then return end
+  -- The echo run ends with the old file: its e row goes before the new header, beside its E row.
+  if w.eRun then
+    local e = runRow(w.eRun)
+    w.eRun = false
+    if e then w.buf[#w.buf + 1] = e end
+  end
   if w.fileDay ~= day then
     w.dayBytes = 0
     if w.fileStop and w.fileStopWhy == "day" then w.fileStop, w.fileStopWhy = false, false end
@@ -320,7 +383,20 @@ local function row(w, text, t)
 end
 W._row = row
 
-local function flushNow(w)
+-- End the echo repeat run: its e row (a run of 1 writes none).
+local function endEchoRun(w)
+  local r = w.eRun
+  if not r then return end
+  w.eRun = false
+  local e = runRow(r)
+  if e then row(w, e, r.last) end
+end
+
+-- `final` (a connect, a disconnect, `why off`, `file off`, `echoes off`) ends the echo run; the flush
+-- clock ends it only when it is older than `repeatGap`, so a run that can still grow stays one run.
+local function flushNow(w, final)
+  local r = w.eRun
+  if r and (final or (now() - (tonumber(r.last) or 0)) > (tonumber(cfg().repeatGap) or 10)) then endEchoRun(w) end
   if #w.buf == 0 and w.bufLost == 0 then return end
   if not w.path or w.fileStop then
     w.buf, w.bufLost = {}, 0
@@ -354,10 +430,114 @@ local function flushNow(w)
   w.dayBytes = w.dayBytes + #data
 end
 
-function W.flush()
+function W.flush(final)
   local w = st()
-  local ok, err = pcall(flushNow, w)
+  local ok, err = pcall(flushNow, w, final)
   if not ok then fault(w, err) end
+end
+
+-- ---------------------------------------------------------------------------
+-- The echoes: E and e rows (the echo tap)
+-- ---------------------------------------------------------------------------
+-- What Mudlet reads as a colour or style tag, by function (echo reads none).
+local function stripTags(kind, s)
+  if kind == "cecho" then
+    s = s:gsub("<[%w_,:]*>", ""):gsub("</[biuso]>", "")
+  elseif kind == "decho" then
+    s = s:gsub("<[%d,:]+>", ""):gsub("<r>", ""):gsub("</?[biuso]>", "")
+  elseif kind == "hecho" then
+    s = s:gsub("|c%x%x%x%x%x%x,%x%x%x%x%x%x", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    s = s:gsub("#%x%x%x%x%x%x,%x%x%x%x%x%x%x%x", ""):gsub("#%x%x%x%x%x%x,%x%x%x%x%x%x", "")
+    s = s:gsub("#,%x%x%x%x%x%x%x%x", ""):gsub("#,%x%x%x%x%x%x", ""):gsub("#%x%x%x%x%x%x", "")
+    s = s:gsub("#r", ""):gsub("#/?[biuso]", "")
+  end
+  return s
+end
+W._stripTags = stripTags
+
+-- One E text: written, or counted into the run of the last written E text.
+local function echoRow(w, text, t)
+  local r = w.eRun
+  if r and r.text == text and (t - r.last) <= (tonumber(cfg().repeatGap) or 10) then
+    r.n = r.n + 1
+    r.last = t
+    w.echoRepeats = (tonumber(w.echoRepeats) or 0) + 1
+    return
+  end
+  endEchoRun(w)
+  w.echoRows = (tonumber(w.echoRows) or 0) + 1
+  row(w, stampOf(t, true) .. " E " .. text, t)
+  w.eRun = { text = text, first = t, last = t, n = 1 }
+end
+
+-- One echo call: `kind` is the function's name, `n` its argument count.
+local function recordEcho(kind, n, a1, a2)
+  local w = (ataxiaTemp and ataxiaTemp.why) or st()
+  if w.dead or w.fileStop then return end
+  local c = cfg()
+  if not (c.on and c.file and c.echoes ~= false) then return end
+  local text
+  if n <= 1 then text = a1
+  elseif a1 == nil or a1 == "main" then text = a2
+  else return end -- another window: the Why tab, a GUI console
+  if text == nil then return end
+  text = stripTags(kind, tostring(text)):gsub("[\128-\255]", "?"):gsub("\r", "\n")
+  local t = now()
+  local count = 0
+  for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+    line = line:match("^%s*(.-)%s*$")
+    if line ~= "" then
+      count = count + 1
+      if count <= W.ECHO_ROWS then
+        if #line > W.ECHO_WIDTH then line = line:sub(1, W.ECHO_WIDTH - 3) .. "..." end
+        echoRow(w, line, t)
+      end
+    end
+  end
+  if count > W.ECHO_ROWS then echoRow(w, "(" .. (count - W.ECHO_ROWS) .. " more lines)", t) end
+end
+W._recordEcho = recordEcho
+
+local function finishEcho(ok, ...)
+  TAP.depth = (tonumber(TAP.depth) or 1) - 1
+  if TAP.depth < 0 then TAP.depth = 0 end
+  if not ok then error((...), 0) end
+  return ...
+end
+
+-- A wrapper around one true original. The record first (in pcall: a fault there follows the fault
+-- rule and never stops the echo), then the original with the same arguments and all its returns.
+local function makeWrapper(kind, orig)
+  local wrapper
+  wrapper = function(...)
+    TAP.depth = (tonumber(TAP.depth) or 0) + 1
+    if TAP.depth == 1 then
+      local w = ataxiaTemp and ataxiaTemp.why
+      if not (w and w.dead) then
+        local ok, err = pcall(recordEcho, kind, select("#", ...), ...)
+        if not ok then
+          local s = ataxiaTemp and ataxiaTemp.why
+          if s then fault(s, err) end
+        end
+      end
+    end
+    return finishEcho(pcall(orig, ...))
+  end
+  TAP.wrappers[wrapper] = orig -- the function it wraps: a reload unwraps exactly this one
+  return wrapper
+end
+
+-- Wrap each echo function once. A global that is one of our wrappers (an earlier load) is rebuilt
+-- around the function IT wraps; any other function is the original now (a later replacement included).
+function W.installEchoTap()
+  for _, kind in ipairs(W.ECHO_FUNCS) do
+    local cur = _G[kind]
+    if type(cur) == "function" then
+      local inner = TAP.wrappers[cur] or cur
+      TAP.orig[kind] = inner
+      _G[kind] = makeWrapper(kind, inner)
+    end
+  end
 end
 
 -- ---------------------------------------------------------------------------
@@ -803,9 +983,11 @@ function W.status()
   out("Decision log: " .. (w.dead and "OFF (a fault)" or (c.on and "on" or "off"))
     .. " | main window " .. (c.main and "on" or "off") .. " | file " .. (c.file and "on" or "off")
     .. (w.fileStop and (" (stopped: " .. tostring(w.fileStopWhy) .. ")") or "")
+    .. " | echoes " .. (c.echoes ~= false and "on" or "off")
     .. " | tab " .. (W.tabConsole() and "present" or "absent"))
   out("  records " .. w.records .. ", repeats " .. w.repeats .. ", frames refused " .. w.refused
-    .. ", faults " .. w.faults .. ", frames open " .. w.nOpen)
+    .. ", faults " .. w.faults .. ", frames open " .. w.nOpen
+    .. ", echo rows " .. tostring(w.echoRows) .. ", echo repeats " .. tostring(w.echoRepeats))
   out("  file: " .. (w.path and (tostring(w.path) .. " (" .. w.fileBytes .. " bytes, " .. w.dayBytes .. " today)")
     or ("none yet; folder " .. W.dir())))
 end
@@ -843,15 +1025,16 @@ function W.command(arg)
   if arg == "off" then
     setFlag("on", false)
     w.frames, w.stack, w.nOpen = {}, {}, 0
-    W.flush()
+    W.flush(true)
     return out("Decision log: off.")
   end
   local part, onoff = arg:match("^(%a+)%s+(%a+)$")
-  if (part == "main" or part == "file") and (onoff == "on" or onoff == "off") then
+  if (part == "main" or part == "file" or part == "echoes") and (onoff == "on" or onoff == "off") then
+    -- Off: the echo run's e row and the waiting rows go out first, while the file still takes rows.
+    if (part == "file" or part == "echoes") and onoff == "off" then W.flush(true) end
     setFlag(part, onoff == "on")
     if part == "file" and onoff == "on" and w.fileStopWhy == "write" then w.fileStop, w.fileStopWhy = false, false end
-    if part == "file" and onoff == "off" then W.flush() end
-    return out("Decision log: " .. (part == "main" and "main window " or "file ") .. onoff .. ".")
+    return out("Decision log: " .. (part == "main" and "main window " or (part == "file" and "file " or "echoes in the file ")) .. onoff .. ".")
   end
   if arg == "status" then return W.status() end
   if arg:match("^%a+$") then
@@ -860,7 +1043,7 @@ function W.command(arg)
     for i = #list, 1, -1 do full(list[i]) end
     return
   end
-  out("Usage: why | why <n> | why <system> | why on|off | why main on|off | why file on|off | why status")
+  out("Usage: why | why <n> | why <system> | why on|off | why main on|off | why file on|off | why echoes on|off | why status")
 end
 
 -- ---------------------------------------------------------------------------
@@ -887,10 +1070,13 @@ do
   if registerAnonymousEventHandler then
     -- A new login starts a new file; a disconnect writes what waits.
     w.handlers[#w.handlers + 1] = registerAnonymousEventHandler("sysConnectionEvent", function()
-      W.flush()
+      W.flush(true)
       local s = st()
       s.path = false
     end)
-    w.handlers[#w.handlers + 1] = registerAnonymousEventHandler("sysDisconnectionEvent", function() W.flush() end)
+    w.handlers[#w.handlers + 1] = registerAnonymousEventHandler("sysDisconnectionEvent", function() W.flush(true) end)
   end
+  -- The echo tap: wrapped once; a reload rebuilds the wrappers around the stored originals.
+  local okTap, errTap = pcall(W.installEchoTap)
+  if not okTap then say("decision log: the echo tap failed: " .. noTags(clean(errTap))) end
 end

@@ -196,6 +196,8 @@ The basher re-builds and re-sends `queue addclearfull` on each prompt and every 
   14:02:20.410 R 412 x14 9.2s
   ```
   Fields are split on ` | `; a `|` inside a reason becomes `/`, a line break becomes a space.
+  Since 2026-12-04 the file also has `E` (one main-window echo line) and `e` (an echo repeat run) rows, and the
+  second header row names them; their format's home is `.claude/projects/decision-log/README.md`, "The echo rows".
 - Rows are buffered and appended every 2 s by one re-armed timer, armed only while the buffer is not empty (a guarded
   start with its guarded stop: "A guarded start with an unguarded stop is not a pair", `.claude/AGENTS.md`).
 - **Caps.** 5 MB per file, then a new part (`..._part2.log`); 20 MB per day in all, then the file stops with a `#`

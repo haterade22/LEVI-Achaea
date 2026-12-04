@@ -3204,6 +3204,31 @@ function ataxiaBasher_magiPullHit()
   return "staff cast horripilation at " .. tostring(at), "staffcast"
 end
 
+-- WHY THE PULL HIT IS NOT TAKEN (the decision log, 2026-12-04). The 2026-12-03 decision files said
+-- "pull hit: not taken (no reason recorded)" in 4,634 Magi rows: the rung is first on MAGI_LADDER and
+-- nothing recorded why ataxiaBasher_magiPullHit returned nil. This names the first condition of
+-- S.pullHitPending (mnemosyne/009) that fails, in its own order, or the staffcast's missing target.
+-- Read-only, and called only while a frame records (no string is built with the log off).
+function ataxiaBasher_magiPullHitWhyNot()
+  local M = ataxia.mnemosyne
+  local S = M and M.swarm
+  if not (S and S.pullHitPending) then return "no swarm tactics loaded (ataxia.mnemosyne.swarm)" end
+  local inRun = M.run and M.run.active
+  local armed = ataxiaTemp and ataxiaTemp.swarmPullDir ~= nil
+  local state = tostring(S.state or "?")
+  if not armed then
+    if S.state == "pulling" then return "the swarm pull's one hit is spent: its step out rode an earlier round" end
+    return "no swarm pull armed (swarm " .. state .. (inRun and "" or ", not in a Mnemosyne run") .. ")"
+  end
+  if S.state ~= "pulling" then return "a pull step is armed but the swarm is " .. state .. ", not pulling" end
+  local cur = M.map and M.map.current
+  if cur == nil or cur ~= S.swarmRoom then
+    return "not in the swarm room (the pull began in " .. tostring(S.swarmRoom) .. ", we are in " .. tostring(cur) .. ")"
+  end
+  if S.pullHitPending() then return "the pull is due, but no denizen and no target is here for the staffcast" end
+  return "no pull hit pending"
+end
+
 local function magiCount()
   local M = ataxia.mnemosyne
   return (M and M._denizenCount and M._denizenCount()) or 0
@@ -3378,6 +3403,7 @@ function ataxiaBasher_magiBashing()
       end
       return ataxiaBasher_magiWield(sp)..brage..sp..pullHit
    end
+   if W then W.skip("pull hit", "%s", ataxiaBasher_magiPullHitWhyNot()) end
 
    -- Bloodboil takes the equilibrium slot for the Hot Springs heal (ataxiaBasher_magiHotSpringsHeal:
    -- health, the heal's 30 s clock from the run line) or the class cure (3+ afflictions a random cure

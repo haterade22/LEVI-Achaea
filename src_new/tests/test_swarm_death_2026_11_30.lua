@@ -393,6 +393,59 @@ describe("(b) the Magi's pull hit: stormhammer at 3+ denizens, else the staffcas
     expect(sentHas("bloodboil")).toBeFalse()
   end)
 
+  -- THE DECISION LOG NAMES WHY (2026-12-04). The decision files of 2026-12-03 said "pull hit: not
+  -- taken (no reason recorded)" in 4,634 Magi rows. A recorder stands in for ataxiaWhy (034 is loaded
+  -- only in (f)): every round the pull hit is not taken records the first failing condition.
+  it("not taken: the Magi round records why, in each case of S.pullHitPending; taken: no skip", function()
+    local skips, picks = {}, {}
+    local noop = function() end
+    ataxiaWhy = setmetatable({
+      live = function() return true end,
+      skip = function(name, why, ...)
+        local okF, s = pcall(string.format, tostring(why), ...)
+        skips[name] = okF and s or tostring(why)
+      end,
+      pick = function(name) picks[#picks + 1] = name end,
+    }, { __index = function() return noop end })
+    local okT, errT = pcall(function()
+      world(5, 90)
+      validTargets = 5
+      ataxiaBasher_magiBashing()
+      expect(skips["pull hit"]).toBe("no swarm pull armed (swarm idle, not in a Mnemosyne run)")
+      M.run.active = true
+      skips = {}
+      ataxiaBasher_magiBashing()
+      expect(skips["pull hit"]).toBe("no swarm pull armed (swarm idle)")
+      pulling()
+      ataxiaTemp.swarmPullDir = nil
+      skips = {}
+      ataxiaBasher_magiBashing()
+      expect(skips["pull hit"]).toBe("the swarm pull's one hit is spent: its step out rode an earlier round")
+      pulling()
+      MAP.current = 100
+      skips = {}
+      ataxiaBasher_magiBashing()
+      expect(skips["pull hit"]).toBe("not in the swarm room (the pull began in 200, we are in 100)")
+      pulling()
+      S.state = "funnel"
+      expect(ataxiaBasher_magiPullHitWhyNot()).toBe("a pull step is armed but the swarm is funnel, not pulling")
+      pulling()
+      ataxia.denizensHere = {}
+      target = nil
+      expect(ataxiaBasher_magiPullHit()).toBeNil()
+      expect(ataxiaBasher_magiPullHitWhyNot()).toBe("the pull is due, but no denizen and no target is here for the staffcast")
+      pulling()
+      skips, picks = {}, {}
+      ataxiaBasher_magiBashing()
+      expect(picks[#picks]).toBe("pull hit")
+      expect(skips["pull hit"]).toBeNil()
+    end)
+    ataxiaWhy = nil
+    M.run.active = nil
+    target = 101
+    if not okT then error(errT, 0) end
+  end)
+
   it("no pull pending: no pull hit, and the ladder is as before (the tower stormhammer)", function()
     world(5, 90)
     validTargets = 5
