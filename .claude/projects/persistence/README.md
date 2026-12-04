@@ -121,7 +121,11 @@ wants a table back, and (third pass) that `table.load` would take it: `t[1]` is 
 opens the file in TEXT mode, and on Windows a 0x1A byte ends a text-mode read there, while `table.save`'s
 `%q` leaves a raw 0x1A in a string. The first version compiled the bytes read `"rb"`, so such a file
 passed the check, failed the load, and was again copied over the `.bak` (review of 2026-12-03, second
-pass). The `"rb"` bytes are kept only for the copies (`.bak`, `.damaged`). The profile backup asks the same
+pass). The save no longer writes such a file (2026-12-04): `saveTable` runs `table.save` and then rewrites
+each raw 0x1A as `\026`. `table.save` writes every string with `%q` and every other token in ASCII, so the
+byte can only stand inside a string literal, where `\026` is the same byte. Before, a saved 0x1A made the
+file "damaged" at every save, so the `.bak` was never brought up to date. Only the six files of
+`ataxia_saveSettings` go through it; `ldm.save` and `itemCatalog.save` do not. The `"rb"` bytes are kept only for the copies (`.bak`, `.damaged`). The profile backup asks the same
 check after each save (`readBack`): an EMPTY file loads with no error and set its key to `{}` before. The loader (`findFile`) takes the `.bak` when the primary fails that check and echoes
 the file and the reason; the save (`rotateBackup`) copies a file to `.bak` only when it passes, and keeps a
 file that fails as `<name>.damaged` (one copy, overwritten by the next one). `slcconfig` has a `.bak` since

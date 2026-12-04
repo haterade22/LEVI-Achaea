@@ -36,7 +36,18 @@ local clock, raw, said, swung = 1000, {}, {}, 0
 getEpoch = function() return clock end
 ataxiaEcho = function(m) said[#said + 1] = tostring(m) end
 cecho = function() end
-tempTimer = function() return 1 end
+-- A 0 s timer runs after the trigger pass in Mudlet. The hold's echoes use one (2026-12-04), and so does the
+-- decision log's frame closer: kept here and run when a test reads the echoes (the pass is over then).
+local pending = {}
+tempTimer = function(d, f)
+  if d == 0 and type(f) == "function" then pending[#pending + 1] = f end
+  return 1
+end
+local function endPass()
+  local fs = pending
+  pending = {}
+  for _, f in ipairs(fs) do f() end
+end
 get_Battlerage = function() end
 ataxiaBasher_canShield = function() return false end
 registerAnonymousEventHandler = function() return 1 end
@@ -52,6 +63,7 @@ local shieldedBody = body(SHIELDED)
 
 local function fresh()
   clock, raw, said, swung = 1000, {}, {}, 0
+  pending = {}
   for k in pairs(ataxiaTemp) do ataxiaTemp[k] = nil end
   ataxia.settings = { separator = ";" }
   ataxia.vitals = { hpp = 100, hp = 11400, maxhp = 11400 }
@@ -83,7 +95,9 @@ local function rawFind(piece)
   for _, c in ipairs(raw) do if c:find(piece, 1, true) then return true end end
   return false
 end
+local function nSaid() endPass(); return #said end
 local function saidHas(piece)
+  endPass()
   for _, m in ipairs(said) do if m:find(piece, 1, true) then return true end end
   return false
 end
@@ -95,6 +109,7 @@ local function proneShield()
   expect(ok).toBe(true)
   expect(rawHas("queue addclear freestand touch shield")).toBe(true)
   expect(rawHas("queue prepend eqbal stand")).toBe(true)
+  endPass()
   raw, said = {}, {}
 end
 
@@ -124,10 +139,10 @@ describe("v4.7.524 -- a prone shield holds the attack rounds", function()
     proneShield()
     send("queue addclearfull freestand garrote Sadey")
     send("queue addclearfull freestand garrote Sadey")
-    expect(#said).toBe(1)
+    expect(nSaid()).toBe(1)
     clock = clock + 2.1
     send("queue addclearfull freestand garrote Sadey")
-    expect(#said).toBe(2)
+    expect(nSaid()).toBe(2)
   end)
 
   it("what does not clear our entries still goes: addclear free, cq all, our own entries, plain lines", function()
@@ -210,7 +225,7 @@ describe("v4.7.524 -- every end of the hold, with its reason", function()
     proneShield()
     expect(ataxia_proneShieldHoldEnd("manual")).toBe(true)
     expect(ataxia_proneShieldHoldEnd("manual")).toBe(false)
-    expect(#said).toBe(1)
+    expect(nSaid()).toBe(1)
   end)
 end)
 

@@ -245,6 +245,9 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
 
 **What `ataxiaBasher_queueOwnedWhy` holds on** (001:1169, second pass of the review, 2026-12-03):
 - **The escape predicate**, and an ERROR in it holds too ("the escape check failed: ..."): it failed open in silence before.
+  The error hold is BOUNDED (2026-12-04): after `ataxiaBasher_ESCAPE_ERROR_HOLD` (30 s) of errors in a row, one echo, and
+  the senders go again; an answer from the check starts the count again. An escape in flight lasts seconds; a code fault
+  errors on every call, and the hold had no end.
 - **The prone-shield hold** (`ataxia_proneShieldHolding`, `ataxia/003`): prone, the SLC auto-shield or the spike guard queued
   freestand `stand` + `touch shield` with no last stand. A `cq all` deleted both, and the rounds then waited up to the hold's
   9 s prone with no shield. The call ends a hold that is over (its bound, the shield up, standing), with its reason.
@@ -255,7 +258,16 @@ with the swarm off. Every equilibrium sender found, and how it is gated (2026-11
   DIAGNOSE) and every move of the swarm. `S._standOwnsMove` (`mnemosyne/009`:1534) and `S._hitRunRefusal`, and with them the predicate's
   `stand` kind, read the same rule. The rule does not ask whether the autobasher is on: the bash key (F2) runs the round with
   it off, and that stand keeps its hold. A stale stand holds at most 30 s after the round that would have ended it.
+  A death ends the stand (2026-12-04): `ataxiaBasher_onDeath` (`genrunning/001`) calls `ataxiaBasher_lastStandForget`,
+  above its early return (the bash key's stands run with the autobasher off). No "attacking" echo; a decision row.
+- **A standing queued shield** (2026-12-04): `ataxiaBasher_queueShield` stamps `ataxiaTemp.shieldQueuedAt`, and while the
+  shield is not up the senders hold for `ataxiaBasher_SHIELD_QUEUED_HOLD` (4 s): "a shield is queued". The SLC auto-shield
+  and the kill alarm queue a shield while we stand, with no stand and no prone hold, and the lost auto-follow's
+  `queue addclear freestand walkto` (or any `cq all`) deleted it.
 - Then the queue holds of the round: the pull chain, the phial tree, a dissect, the kite's step, a compose.
+
+The prone hold's echoes (start, end, held) go out on a `tempTimer(0)` (2026-12-04): trigger 348 deletes its own line,
+and the hold can end inside that pass (`queueOwnedWhy` asks `ataxia_proneShieldHolding`), so the end echo went with the line.
 
 Test: `src_new/tests/test_basher_diagnose_shield.lua` (the real `ataxia/003` and `mnemosyne/009` are loaded for the last two).
 

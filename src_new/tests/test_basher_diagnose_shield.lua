@@ -274,6 +274,61 @@ local ok, err = pcall(function()
       local why = ataxiaBasher_queueOwnedWhy()
       expect(why ~= nil and why:find("the escape check failed", 1, true) ~= nil).toBeTrue()
     end)
+
+    -- 2026-12-04: the hold had no end; a code fault errors on every call.
+    it("errors for 30 s in a row: one echo, and then the senders go", function()
+      fresh("", 100)
+      ataxia_sendCuringPriority, ataxia_treeOnlyPermanent = function() end, nil
+      local echoes = {}
+      ataxiaEcho = function(m) echoes[#echoes + 1] = m end
+      ataxia_escapeOwnsEq = function() error("boom") end
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      clock = clock + 29
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      clock = clock + 2
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
+      expect(fire("005_FIRE_SCALD.lua")).toBe("cq all | diagnose")
+      expect(#echoes).toBe(1)
+      -- The check answers again: a new error holds again from its start.
+      ataxia_escapeOwnsEq = escapeStub
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
+      ataxia_escapeOwnsEq = function() error("boom") end
+      expect(ataxiaBasher_queueOwnedWhy() ~= nil).toBeTrue()
+      ataxiaEcho = function() end
+    end)
+  end)
+
+  -- 2026-12-04: a STANDING shield (no stand, no prone) also waits in the freestand queue.
+  describe("a standing queued shield holds the DIAGNOSE senders for 4 s", function()
+    it("the SLC or kill-alarm shield, standing: no cq all until it is up or 4 s pass", function()
+      fresh("", 100)
+      ataxia_sendCuringPriority, ataxia_treeOnlyPermanent = function() end, nil
+      mock.sent_commands = {}
+      expect((ataxiaBasher_queueShield(false))).toBeTrue()
+      expect(ataxiaBasher_queueOwnedWhy()).toBe("a shield is queued")
+      expect(fire("005_FIRE_SCALD.lua")).toBe("")
+      ataxia.defences.shield = true                      -- it went up
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
+      ataxia.defences.shield = nil
+      clock = clock + 4                                  -- it never went up (refused, deleted)
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
+    end)
+  end)
+
+  -- 2026-12-04: a death ends the stand; before, only a basher round did, and the death turns the basher off.
+  describe("a death ends the last stand", function()
+    it("ataxiaBasher_onDeath clears lastStandAt, also with the autobasher off", function()
+      fresh("", 100)
+      local okA, errA = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/genrunning/001_Bashing_API.lua")
+      if not okA then error(errA, 0) end
+      ataxiaTemp.lastStandAt, ataxiaTemp.lastStandSentAt = clock - 1, clock - 1
+      ataxiaTemp.shieldQueuedAt = clock - 1
+      ataxiaBasher.enabled = false
+      ataxiaBasher_onDeath(true)
+      expect(ataxiaTemp.lastStandAt).toBeNil()
+      expect(ataxiaTemp.shieldQueuedAt).toBeNil()
+      expect(ataxiaBasher_queueOwnedWhy()).toBeNil()
+    end)
   end)
 
   describe("one scald, one DIAGNOSE; the echo throttle keys on the hold", function()
@@ -325,6 +380,20 @@ local ok, err = pcall(function()
       ataxiaTemp.proneShieldHold.at = clock - (ataxia_PRONE_SHIELD_HOLD_SECS + 1)
       expect(fire("005_FIRE_SCALD.lua")).toBe("cq all | diagnose")
       expect(ataxiaTemp.proneShieldHold).toBeNil()
+    end)
+
+    -- 2026-12-04: trigger 348 deletes its line, and an echo in that pass goes with it.
+    it("the hold's end echo comes after the trigger pass (a tempTimer(0)), not inside it", function()
+      prone()
+      ataxiaTemp.proneShieldHold.at = clock - (ataxia_PRONE_SHIELD_HOLD_SECS + 1)
+      local echoes = {}
+      ataxiaEcho = function(m) echoes[#echoes + 1] = m end
+      mock.active_timers = {}
+      ataxiaBasher_queueOwnedWhy()
+      expect(#echoes).toBe(0)
+      mock.fire_timers()
+      ataxiaEcho = function() end
+      expect(#echoes >= 1 and echoes[1]:find("SHIELD HOLD ends", 1, true) ~= nil).toBeTrue()
     end)
   end)
 

@@ -714,8 +714,16 @@ local PRONE_HOLD_SAY_GAP = 2 -- seconds between two "round held" lines
 
 local function proneHoldNow() return (getEpoch and getEpoch()) or os.time() end
 
+-- After the trigger pass (2026-12-04): the hold can end inside a trigger that deletes its own line
+-- (348, "already concentrating", asks ataxia_proneShieldHolding through ataxiaBasher_queueOwnedWhy), and an
+-- echo in that pass is deleted with the line (.claude/AGENTS.md, the "echo in a deleted line's pass").
 local function proneHoldSay(text)
-  if ataxiaEcho then ataxiaEcho(text) end
+  if not ataxiaEcho then return end
+  if tempTimer then
+    tempTimer(0, function() ataxiaEcho(text) end)
+  else
+    ataxiaEcho(text)
+  end
 end
 
 -- Start (or keep) the hold. A hold already running keeps its start, so repeated shield sends (the last

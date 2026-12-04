@@ -57,6 +57,24 @@ local function checkSaveFile(path)
 	return "ok", nil, data
 end
 
+-- table.save, and then the raw 0x1A bytes escaped (2026-12-04). %q leaves a 0x1A in a string as it is,
+-- and the text-mode dofile of table.load stops there on Windows: the file was "damaged" at every save,
+-- the `.bak` was never brought up to date, and the next load took the old `.bak`. table.save writes
+-- every string with %q and every other token in ASCII, so a 0x1A byte can only stand inside a string
+-- literal, where `\026` is the same byte (three digits: a digit after it cannot join the escape).
+local function saveTable(path, t)
+	table.save(path, t)
+	local f = io.open(path, "rb")
+	if not f then return end
+	local data = f:read("*a")
+	f:close()
+	if not data or not data:find("\26", 1, true) then return end
+	local w = io.open(path, "wb")
+	if not w then return end
+	w:write((data:gsub("\26", "\\026")))
+	w:close()
+end
+
 -- The bad file is kept beside the good ones, so nothing is lost.
 local function keepDamaged(path, why, data)
 	local f = io.open(path .. ".damaged", "wb")
@@ -167,25 +185,25 @@ function ataxia_saveSettings(disp)
 	end
 
 	rotateBackup(file_loc)
-	table.save(file_loc, sanitizeForSave(ataxia))
+	saveTable(file_loc, sanitizeForSave(ataxia))
 
 	if ataxiaBasher then
 		rotateBackup(bash_loc)
-		table.save(bash_loc, ataxiaBasher)
+		saveTable(bash_loc, ataxiaBasher)
 		if ataxiaBasherPaths then
 			rotateBackup(paths_loc)
-			table.save(paths_loc, ataxiaBasherPaths)
+			saveTable(paths_loc, ataxiaBasherPaths)
 		end
 	end
 
 	if ataxiaNDB then
 		rotateBackup(ndb_loc)
-		table.save(ndb_loc, ataxiaNDB)
+		saveTable(ndb_loc, ataxiaNDB)
 	end
 
   if ataxiaExtraction then
     rotateBackup(ext_loc)
-    table.save(ext_loc, ataxiaExtraction)
+    saveTable(ext_loc, ataxiaExtraction)
   end
 
   -- Save Legend Deck Manager state
@@ -197,7 +215,7 @@ function ataxia_saveSettings(disp)
   if selfLimbDamage and selfLimbDamage.config then
     local slc_loc = getMudletHomeDir() .. separator .. "slcconfig"
     rotateBackup(slc_loc)
-    table.save(slc_loc, selfLimbDamage.config)
+    saveTable(slc_loc, selfLimbDamage.config)
   end
 
   -- Save Item Catalog state

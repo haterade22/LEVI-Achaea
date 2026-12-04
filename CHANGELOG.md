@@ -2,6 +2,34 @@
 
 ---
 
+## 2026-12-04 - v4.7.603: the low findings left open by the review of v4.7.601
+
+The review of v4.7.601 left seven LOW findings open. All of them are fixed here. None was seen in a fight;
+each comes from reading the code, and each fix has a test that fails without it.
+
+- **A standing queued shield.** The SLC auto-shield and the kill alarm queue `touch shield` while we stand
+  (no stand, no prone hold). A sender's `cq all`, or the lost auto-follow's `queue addclear freestand walkto`,
+  deleted it. `ataxiaBasher_queueShield` now stamps the send, and `ataxiaBasher_queueOwnedWhy` holds the
+  DIAGNOSE senders for 4 s while the shield is not up ("a shield is queued").
+- **A death ends the last stand.** Only a basher round ended a stand, and a death turns the basher off, so the
+  stand held every DIAGNOSE sender for up to 30 s (120 s in a shield-safe room) after the death.
+  `ataxiaBasher_onDeath` calls the new `ataxiaBasher_lastStandForget`, also with the autobasher off.
+- **An escape check that raises an error** held the senders with no end. It holds for 30 s of errors in a row,
+  then says so once and lets them go. An answer from the check starts the count again.
+- **The prone-shield hold's echoes** go out after the trigger pass. Trigger 348 deletes its own line, and the
+  hold could end inside that pass, so the "SHIELD HOLD ends" echo was deleted with the line.
+- **A 0x1A byte in a saved string.** `table.save` writes it raw, and the text-mode load stops there on Windows:
+  the file was "damaged" at every save, and the `.bak` stayed old. The save now writes the byte as `\026` in
+  the string (the same byte). Only the six settings files of `ataxia_saveSettings`.
+- **The greater fire elemental's mask line** (`unknown_checks/005_FIRE_SCALD`): its first pattern was the whole
+  line, 137 columns, wider than one server row, so it could never match. It is now the opening phrase (type 2),
+  and its row in `tools/check_wrap.py`'s ALLOWLIST is gone. No captured log has this line yet.
+- **`apostate/001_Deadeyes2`** is deleted. It was switched off since v4.7.416 (a broken copy of 002); an old
+  script is deleted, not switched off.
+
+Docs: `.claude/projects/basher/05-safety-systems.md`, `.claude/projects/persistence/README.md`. Tests:
+`test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`, `test_apostate_deadeyes.lua`.
+
 ## 2026-12-04 - v4.7.602: Mnemosyne seasons: the fixes from the review of v4.7.599
 
 **Why.** The review of v4.7.599 (the run history archive, the seasons and the boon change detector; four reviewers,

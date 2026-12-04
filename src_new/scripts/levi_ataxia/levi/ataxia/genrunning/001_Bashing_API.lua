@@ -154,6 +154,9 @@ function ataxiaBasher_onDeath(verified)
   -- The mount belief is session scratch and survives death; afterwards we honestly do not know
   -- (v4.7.351, deep review). ABOVE the early return: that is true whether or not we were bashing.
   if ataxiaBasher_mountForget then ataxiaBasher_mountForget("died") end
+  -- A last stand ends with us (2026-12-04): its fields held every DIAGNOSE sender after the death until
+  -- the age bound. Above the early return too: the bash key runs stands with the autobasher off.
+  if ataxiaBasher_lastStandForget then ataxiaBasher_lastStandForget("we died") end
   if not ataxiaBasher.enabled then return end
 
   -- Save safe room before anything else

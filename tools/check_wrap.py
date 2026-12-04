@@ -153,7 +153,6 @@ ALLOWLIST = {
     'levi_ataxia/for_levi/leviticus/tattoo_stuff/006_Tattoo_Inked.lua': 1,
     'levi_ataxia/for_levi/leviticus/telepathy/001_NO_MORE_RADIANCE.lua': 1,
     'levi_ataxia/for_levi/leviticus/unknown_checks/004_Pinchaura.lua': 1,
-    'levi_ataxia/for_levi/leviticus/unknown_checks/005_FIRE_SCALD.lua': 1,
     'levi_ataxia/for_levi/leviticus/unnamable/001_Horror.lua': 1,
     'levi_ataxia/for_levi/leviticus/unnamable/002_Addiction.lua': 1,
     'levi_ataxia/for_levi/leviticus/unnamable/003_Nausea.lua': 1,

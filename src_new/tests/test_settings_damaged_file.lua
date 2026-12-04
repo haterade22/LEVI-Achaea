@@ -288,6 +288,21 @@ describe("the loader's own reader decides (2026-12-03)", function()
     expect(disk("ataxia.bak").settings.class).toBe("Magi") -- rotateBackup left the .bak alone
   end)
 
+  -- 2026-12-04: the save itself no longer writes such a file. %q (Lua 5.1, and the fake table.save above)
+  -- leaves the 0x1A raw; the save escapes it to \026, the same byte inside the string literal.
+  it("a saved string with a 0x1A: written as \\026, it loads whole, and the .bak follows the save", function()
+    clean(); dofile(SCRIPT); goodProfile()
+    ataxia.settings.note = "a\26b"
+    ataxia_saveSettings(false)
+    ataxia_saveSettings(false)
+    for _, n in ipairs({ "ataxia", "ataxia.bak" }) do
+      expect(read(n):find("\26", 1, true)).toBeNil()     -- no raw byte on disk
+      local chunk = assert(loadfile(path(n)))          -- the text-mode read of table.load
+      expect(chunk()[1].settings.note).toBe("a\26b")   -- the byte comes back
+    end
+    expect(read("ataxia.damaged")).toBeNil()
+  end)
+
   it("an EMPTY file after the save: the profile backup keeps what it had", function()
     clean(); dofile(SCRIPT); goodProfile()
     expect(_ataxia_backup.ataxia.settings.class).toBe("Magi")

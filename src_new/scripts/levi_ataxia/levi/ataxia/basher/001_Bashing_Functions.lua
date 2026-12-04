@@ -426,6 +426,11 @@ function ataxiaBasher_queueShield(flush)
     if not (mnem and mnem.roomLava and mnem.roomLava()) then send("cq all") end
   end
   send("queue addclear freestand touch shield")
+  -- Stamped for ataxiaBasher_queueOwnedWhy (2026-12-04): a STANDING shield waits in the freestand queue
+  -- for the equilibrium too, and a `cq all` or a `queue addclear freestand` from a DIAGNOSE sender
+  -- deleted it. The prone case has its own hold just below; the stamp covers both.
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.shieldQueuedAt = (getEpoch and getEpoch()) or os.time()
   if shieldAffOn("prone") then
     send("queue prepend eqbal stand")
     -- v4.7.524: the next attack round's `queue addclearfull` would delete both entries, so hold the
@@ -1015,16 +1020,34 @@ function ataxiaBasher_lastStandWanted(hpp)
   return true
 end
 
-local function lastStandEnd(why, cool)
+local function lastStandClear()
   ataxiaTemp.lastStandAt, ataxiaTemp.lastStandSentAt = nil, nil
   ataxiaTemp.lastStandSends, ataxiaTemp.lastStandUp = nil, nil
   ataxiaTemp.lastStandUpAt, ataxiaTemp.lastStandPassHits = nil, nil
   ataxiaTemp.lastStandBlockedAt, ataxiaTemp.lastStandBlockedRoom = nil, nil -- v4.7.514
   ataxiaTemp.lastStandBlockedBy, ataxiaTemp.lastStandBlockSaid = nil, nil
   ataxiaTemp.lastStandSafe, ataxiaTemp.lastStandSafeSaid = nil, nil -- v4.7.519
+end
+
+local function lastStandEnd(why, cool)
+  lastStandClear()
   ataxiaTemp.lastStandCoolUntil = cool and (lastStandNow() + LAST_STAND_COOLDOWN) or nil
   ataxiaEcho("LAST STAND over (" .. why .. ") -- attacking.")
   whyDecide("danger", "last stand over", "%s%s", tostring(why), cool and ("; no new stand for " .. LAST_STAND_COOLDOWN .. " s") or "")
+end
+
+-- A DEATH ENDS THE STAND (2026-12-04). Only a basher round called lastStandEnd, and the death path turns
+-- the basher off, so the fields stayed until the age bound (30 s, 120 s in a shield-safe room) and every
+-- DIAGNOSE sender held for a stand that was over. Called by ataxiaBasher_onDeath (genrunning/001) on a
+-- real death. No "attacking" echo: we are dead. Returns true when a stand was on.
+function ataxiaBasher_lastStandForget(why)
+  ataxiaTemp = ataxiaTemp or {}
+  local was = ataxiaTemp.lastStandAt ~= nil
+  lastStandClear()
+  ataxiaTemp.shieldQueuedAt = nil
+  ataxiaTemp.lastStandCoolUntil = nil
+  if was then whyDecide("danger", "last stand over", "%s", tostring(why or "forgotten")) end
+  return was
 end
 
 -- Is a last stand still on? Ends it at the release health, at LAST_STAND_MAX, or when a shield we
@@ -1176,14 +1199,32 @@ function ataxiaBasher_lastStandLive()
   return age >= 0 and age < cap
 end
 
+ataxiaBasher_ESCAPE_ERROR_HOLD = 30  -- seconds an erroring escape check holds, then the sender goes
+ataxiaBasher_SHIELD_QUEUED_HOLD = 4  -- seconds a standing queued shield holds (it waits for equilibrium)
 function ataxiaBasher_queueOwnedWhy()
-  local T = ataxiaTemp or {}
+  ataxiaTemp = ataxiaTemp or {}
+  local T = ataxiaTemp
+  local nowT = (getEpoch and getEpoch()) or os.time()
   local standLive = ataxiaBasher_lastStandLive()
   if ataxia_escapeOwnsEq then
     local okE, owns, ownWhy, kind = pcall(ataxia_escapeOwnsEq)
     if not okE then
-      -- An error is no answer: hold, and say why (a silent fail-open sent the `cq all`).
-      return "the escape check failed: " .. tostring(owns)
+      -- An error is no answer: hold, and say why (a silent fail-open sent the `cq all`). BOUNDED
+      -- (2026-12-04): an escape in flight lasts seconds, but a code fault errors on every call, and
+      -- the hold had no end. After ataxiaBasher_ESCAPE_ERROR_HOLD s of errors in a row, one echo,
+      -- and the senders go again until the check answers.
+      T.escapeErrSince = T.escapeErrSince or nowT
+      if nowT - T.escapeErrSince < ataxiaBasher_ESCAPE_ERROR_HOLD then
+        return "the escape check failed: " .. tostring(owns)
+      end
+      if not T.escapeErrSaid then
+        T.escapeErrSaid = true
+        ataxiaEcho("The escape check fails for " .. ataxiaBasher_ESCAPE_ERROR_HOLD
+          .. " s (" .. tostring(owns) .. "): DIAGNOSE and cq all are no longer held by it.")
+      end
+      owns = nil
+    else
+      T.escapeErrSince, T.escapeErrSaid = nil, nil
     end
     -- A "stand" answer from a stand that is not live is the stale field, not a queued shield.
     if owns and not (kind == "stand" and not standLive) then
@@ -1195,9 +1236,15 @@ function ataxiaBasher_queueOwnedWhy()
   if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
     return "a stand and a shield wait in the queue (prone-shield hold)"
   end
-  if standLive and not (ataxia.defences and ataxia.defences.shield) then
+  local shielded = ataxia.defences and ataxia.defences.shield
+  if standLive and not shielded then
     return "a last stand's shield is queued" -- the same as the predicate's "stand", without the swarm
-  elseif T.swarmHold then return "a pull chain is queued"
+  end
+  local qAt = tonumber(T.shieldQueuedAt)
+  if qAt and not shielded and nowT - qAt >= 0 and nowT - qAt < ataxiaBasher_SHIELD_QUEUED_HOLD then
+    return "a shield is queued"
+  end
+  if T.swarmHold then return "a pull chain is queued"
   elseif T.phialHold then return "the phial tree and shield are queued"
   elseif T.dissectHold then return "a dissect is queued"
   elseif T.magiKiteHold then return "the Magi kite's step is queued"
