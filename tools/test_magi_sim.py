@@ -268,6 +268,146 @@ class Plumbing(unittest.TestCase):
         pk.start()
         self.assertEqual(pk.pick(snap()), "cast magma at Victim")
 
+    def test_per_picker_overrides_and_efreeti_rows(self):
+        # Review fault 5: each fire picker runs with the efreeti off and every 6 s, as two rows.
+        pk = M.make_picker("pf=lua:tools/sim/magi/pickers/player_fire.lua")
+        self.assertEqual(M.picker_params(pk, P)["efreeti_every"], 0)
+        rows = M.efreeti_rows([pk, M.make_picker("l=%s:lock" % REAL)], 6)
+        self.assertEqual([r.label for r in rows], ["pf", "pf+efreeti6", "l"])
+        self.assertEqual(M.picker_params(rows[1], P)["efreeti_every"], 6)
+        self.assertEqual(M.picker_params(rows[0], P)["efreeti_every"], 0)
+
+
+class ReviewFaults(unittest.TestCase):
+    """The faults a blind fidelity check found (2026-12-04). Each test failed before its fix."""
+
+    def test_tree_pool_holds_affliction_names(self):
+        # rules.json random_cure.pool.value is the text "NoRandomCure off"; its alt[0] is the 77 names.
+        self.assertIn("paralysis", R.pool)
+        self.assertEqual(len(R.pool), 77)
+
+    def test_tree_cures_when_eating_is_blocked(self):
+        d = duel(dict(S1, never_cure=["anorexia"]))
+        d.affs.update({"anorexia", "clumsiness"})          # clumsiness: kelp/aurum only, eating blocked
+        d.try_cures(False)
+        d.advance(1.0)
+        self.assertNotIn("clumsiness", d.affs)              # the tree took it (the only affliction it can)
+
+    def test_tree_leaves_frozen_under_hypothermia(self):
+        d = duel(dict(S1, never_cure=["hypothermia"]))
+        d.affs.update({"frozen", "hypothermia"})
+        d.try_cures(False)
+        d.advance(40.0)                                     # three tree touches
+        self.assertIn("frozen", d.affs)                     # 'Prevents curing the freezing affliction.'
+
+    def test_shalestorm_cast_is_blocked_by_a_shield(self):
+        # record 3142: 'aggressive (blocked by shield/prismatic)'
+        d = duel()
+        d.res["earth"] = 2
+        d.shield = True
+        d.cast("shalestorm", None)
+        self.assertEqual((d.storm, d.blocked), (False, 1))
+
+    def test_running_storm_breaks_a_later_shield(self):
+        d = duel()
+        d.res["earth"] = 2
+        d.cast("shalestorm", None)
+        d.shield = True
+        d.advance(P["shalestorm_interval"] + 0.01)
+        self.assertFalse(d.shield)
+
+    def test_insulation_upkeep_in_every_scenario(self):
+        # SSC defence upkeep holds insulation (kb/curing/server-side-curing.md, 'Defence upkeep').
+        d = duel()
+        self.assertFalse(d.insulation)
+        d.start()
+        d.advance(2.0)
+        self.assertTrue(d.insulation)
+        self.assertTrue(duel(SCEN["scenarios"][4]).insulation)   # S5 starts with it up
+
+    def test_started_restoration_not_cancelled_by_stun_or_slickness(self):
+        d = duel(dict(S1, never_cure=["slickness"]))      # the slickness stays to the end of the restoration
+        d.affs.add("calcifiedtorso")
+        d.try_cures(False)
+        d.advance(1.0)
+        d.give("slickness")
+        d.stun()
+        d.advance(8.0)
+        self.assertNotIn("calcifiedtorso", d.affs)
+
+
+def lua_picker(name):
+    pk = M.make_picker("p=lua:tools/sim/magi/pickers/%s.lua" % name)
+    pk.start()
+    return pk
+
+
+class PlayerRoutes(unittest.TestCase):
+    """The player's routes (facts.md 'A top player's routes'), the faults the blind check found in them."""
+
+    def test_glaciate_emanates_again_until_the_torso_is_on(self):
+        pk = lua_picker("player_glaciate")
+        st = dict(scalded=True, earth=3, fire=2)
+        self.assertEqual(pk.pick(snap(**st)), "cast emanation at Victim earth")
+        self.assertEqual(pk.pick(snap(**st)), "cast emanation at Victim earth")   # it did not land: again
+
+    def test_glaciate_magma_again_when_scalded_ends(self):
+        pk = lua_picker("player_glaciate")
+        self.assertEqual(pk.pick(snap()), "cast magma at Victim")
+        self.assertEqual(pk.pick(snap()), "cast magma at Victim")
+
+    def test_glaciate_restarts_after_three_freezes_without_frozen(self):
+        pk = lua_picker("player_glaciate")
+        self.assertEqual(pk.pick(snap(calcifiedTorso=True, scalded=True, affs={"calcifiedtorso": 1})), "cast freeze at Victim")
+        self.assertEqual(pk.pick(snap(scalded=True)), "cast freeze at Victim")
+        self.assertEqual(pk.pick(snap(scalded=True)), "cast freeze at Victim")
+        self.assertNotEqual(pk.pick(snap(scalded=True)), "cast freeze at Victim")
+
+    def test_fire_magma_once(self):
+        pk = lua_picker("player_fire")
+        self.assertEqual(pk.pick(snap()), "cast magma at Victim")
+        self.assertNotEqual(pk.pick(snap(earth=1, fire=1)), "cast magma at Victim")
+
+    def test_fire_firelash_after_the_one_dehydrate(self):
+        pk = lua_picker("player_fire")
+        base = dict(scalded=True, earth=2, fire=1, shalestorm=True)
+        pk.pick(snap())                                                  # magma
+        self.assertEqual(pk.pick(snap(**base)), "staffcast scintilla at Victim")
+        self.assertEqual(pk.pick(snap(**base)), "cast dehydrate at Victim")
+        self.assertEqual(pk.pick(snap(affs={"weariness": 1, "nausea": 1}, **base)), "cast firelash at Victim")
+
+    def test_fire_variant_when_burns_go_before_limbs(self):
+        pk = lua_picker("player_fire")
+        pk.pick(snap())                                                  # magma
+        limb = {"brokenleftleg": 1}
+        pk.pick(snap(scalded=True, earth=2, fire=1, shalestorm=True, burns=2, affs=limb))
+        # The next round: the burns went, the limb stayed. The variant mudslides (facts.md).
+        self.assertEqual(pk.pick(snap(scalded=True, earth=2, fire=1, shalestorm=True, burns=1, affs=limb)),
+                         "cast mudslide at Victim")
+
+    def test_lock_no_dehydrate_while_water_is_3(self):
+        pk = lua_picker("player_lock")
+        for _ in range(5):
+            pk.pick(snap())                                              # the opener
+        for _ in range(8):
+            cmd = pk.pick(snap(water=3, air=1, affs={"asthma": 1, "slickness": 1}))
+            self.assertNotEqual(cmd, "cast dehydrate at Victim")
+
+    def test_lock_stuttering_is_not_a_mental(self):
+        pk = lua_picker("player_lock")
+        for _ in range(5):
+            pk.pick(snap())
+        affs = {"asthma": 1, "slickness": 1, "anorexia": 1, "epilepsy": 1, "paralysis": 1, "stuttering": 1}
+        self.assertNotEqual(pk.pick(snap(water=2, air=1, affs=affs)), "cast freeze at Victim")
+
+    def test_lock_puts_asthma_back(self):
+        pk = lua_picker("player_lock")
+        for _ in range(5):
+            pk.pick(snap())
+        pk.pick(snap(water=1, air=1, fire=3, affs={"asthma": 1, "slickness": 1}))   # a flood round
+        # Asthma cured, air 1: raise air to emanate it (and then air grows from 0 into asthma).
+        self.assertEqual(pk.pick(snap(water=1, air=1, fire=3, affs={"slickness": 1})), "cast fulminate at Victim")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

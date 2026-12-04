@@ -55,8 +55,10 @@ CHANNELS = {
 # A meteorite grows air and the plane of its variant at the CAST, through a shield too (OURS, magi.md "Meteorite").
 METEOR_PLANE = {"flaming": "fire", "frozen": "water", "pure": "earth"}
 LIMBS = ("brokenleftarm", "brokenrightarm", "brokenleftleg", "brokenrightleg")
-# Spells that reach a shielded target: the meteorite and erode break it, shalestorm's pummel breaks it.
-THROUGH_SHIELD = {"meteorite", "erode", "shalestorm"}
+# Spells that reach a shielded target: the meteorite and erode break it. SHALESTORM is "aggressive (blocked by
+# shield/prismatic)" (kb/raw/abadmin/elementalism_shalestorm_3142.txt:17); a storm already running breaks a shield
+# with its pummel (WIKI :194).
+THROUGH_SHIELD = {"meteorite", "erode"}
 LOCK_PIECES = ("slickness", "anorexia", "asthma", "paralysis")
 
 
@@ -94,7 +96,8 @@ class Rules:
                 if v["value"].get("no_random_cure"):
                     self.norandom.add(aff)
         self.prio = {k[5:]: v["value"] for k, v in r.items() if k.startswith("prio.")}
-        self.pool = set(r["random_cure.pool"]["value"])
+        pool = r["random_cure.pool"]
+        self.pool = set(pool["value"] if isinstance(pool["value"], list) else pool["alt"][0])
         self.blocked_by = {ch: set(r["channel.%s.blocked_by" % ch]["value"]) for ch in ("eat", "smoke", "salve", "tree", "focus")}
 
         def clock(name):
@@ -141,6 +144,7 @@ class LuaPicker:
         self.kind = kind
         self.path = path
         self.mode = mode
+        self.overrides = {}       # params.json values this picker's row runs with (--picker-set, --efreeti-rows)
         self.lua = lupa.LuaRuntime(unpack_returned_tuples=True)
         cwd = os.getcwd()
         os.chdir(ROOT)
@@ -182,6 +186,34 @@ class LuaPicker:
     def after(self, name, slick):
         if self.kind == "004":
             self._after(name, slick)
+
+
+def picker_params(pk, p):
+    """The parameters one picker's row runs with: the run's, then the picker's own overrides."""
+    q = dict(p)
+    q.update(getattr(pk, "overrides", {}) or {})
+    return q
+
+
+def is_fire_picker(pk):
+    """A picker that runs the fire tree: 004 in fire or water mode (water runs the fire tree), or a Lua file whose
+    name says fire. The player's fire route summons an efreeti first (PLAYER, facts.md)."""
+    if pk.kind == "004":
+        return pk.mode in ("fire", "water")
+    return "fire" in os.path.basename(pk.path)
+
+
+def efreeti_rows(pickers, every):
+    """Each fire picker twice: as given (efreeti off unless set), and a second row '<label>+efreeti<N>' with an efreeti
+    every N seconds. A second runtime, so the two rows share nothing."""
+    out = []
+    for pk in pickers:
+        out.append(pk)
+        if is_fire_picker(pk):
+            twin = LuaPicker("%s+efreeti%g" % (pk.label, every), pk.kind, pk.path, pk.mode)
+            twin.overrides = dict(pk.overrides, efreeti_every=every)
+            out.append(twin)
+    return out
 
 
 def lua_str(path):
@@ -354,7 +386,8 @@ class Duel:
                 continue
             if ch == "tree":
                 cands = [a for a in affs if a in self.R.pool and a not in self.R.norandom
-                         and a not in self.sc.get("never_cure", ())]
+                         and a not in self.sc.get("never_cure", ())
+                         and not (a == "frozen" and "hypothermia" in self.affs)]   # hypothermia record
                 if lock_aware:
                     pieces = [a for a in cands if a in LOCK_PIECES]
                     cands = pieces or cands
@@ -366,7 +399,8 @@ class Duel:
                 else:
                     pick = min(cands, key=lambda a: (self.prio(a), a)) if cands else None
             if pick is None:
-                if ch == "salve" and self.sc.get("insulation") and not self.insulation and not self.cold():
+                if (ch == "salve" and (self.p["insulation_upkeep"] or self.sc.get("insulation"))
+                        and not self.insulation and not self.cold()):
                     self.start_cure(ch, "insulation", returning)
                 continue
             affs.discard(pick)
@@ -391,13 +425,19 @@ class Duel:
 
     def do_cure(self, ch, aff):
         self.pending.discard(aff)
-        if self.t < self.stunned_until or self.dead:
+        if self.dead:
+            return
+        # cure_commits_at_start (UNSOURCED-ASSUMED): the blockers were tested when the cure started (try_cures); a
+        # stun or a slickness that lands during the SSC delay or a 4-6 s restoration does not cancel it. 0 = the
+        # old model, which re-tested them when the cure lands.
+        late = not self.p["cure_commits_at_start"]
+        if late and self.t < self.stunned_until:
             return
         if aff == "insulation":
             self.insulation = True
             return
-        if ch != "tree" and self.blocked_ch(ch):
-            return                       # the blocker landed between the decision and the cure
+        if late and ch != "tree" and self.blocked_ch(ch):
+            return
         if aff == "burning":
             if self.burns > 0:
                 self.burns -= 1
@@ -406,7 +446,7 @@ class Duel:
             return
         if aff not in self.affs:
             return
-        if ch != "tree" and not self.curable(aff, ch):
+        if late and ch != "tree" and not self.curable(aff, ch):
             return
         self.take(aff)
         if aff == "calcifiedtorso":
@@ -690,6 +730,17 @@ class Duel:
 
     # -- the run -----------------------------------------------------------------------------------------------
     def run(self):
+        self.start()
+        cap = self.p["duel_cap"]
+        while self.q and not self.dead:
+            t, _, kind, args = heapq.heappop(self.q)
+            if t > cap:
+                break
+            self.t = t
+            self.handle(kind, args)
+        return self.dead, (self.t if self.dead else None)
+
+    def start(self):
         p = self.p
         self.at(0.0, "round")
         self.at(1.0, "tick")
@@ -698,14 +749,7 @@ class Duel:
             self.at(self.rnd.uniform(p["shield_at_lo"], p["shield_at_hi"]), "shield")
         if p["efreeti_every"] > 0:
             self.at(p["efreeti_every"], "efreeti")
-        cap = p["duel_cap"]
-        while self.q and not self.dead:
-            t, _, kind, args = heapq.heappop(self.q)
-            if t > cap:
-                break
-            self.t = t
-            self.handle(kind, args)
-        return self.dead, (self.t if self.dead else None)
+        self.try_cures(False)                 # defence upkeep (insulation) and any starting affliction
 
     def advance(self, until):
         """Process every event up to `until` (no rounds of ours: a replay casts by hand). For the log replays."""
@@ -861,7 +905,7 @@ def run_table(pickers, p, rules, scen_doc, seeds, base_seed, only=None):
             if only and sc["id"] not in only:
                 continue
             # The same seeds for every picker: a row-by-row comparison.
-            cell = run_cell(pk, p, rules, sc, seeds, base_seed + si)
+            cell = run_cell(pk, picker_params(pk, p), rules, sc, seeds, base_seed + si)
             cell["verdict"] = verdict(sc, cell, scen_doc["pass_kill_rate"])
             out[(pk.label, sc["id"])] = cell
     return out
@@ -941,6 +985,9 @@ def main(argv=None):
     ap.add_argument("--set", action="append", default=[], help="NAME=VALUE (a params.json value)")
     ap.add_argument("--sweep", help="NAME=v1,v2,... one table per value")
     ap.add_argument("--sweep-all", action="store_true", help="every parameter with a range, at its two edges")
+    ap.add_argument("--picker-set", action="append", default=[], help="LABEL:NAME=VALUE: a parameter for one picker's row")
+    ap.add_argument("--efreeti-rows", type=float, default=None, metavar="N",
+                    help="each fire picker gets a second row with an efreeti every N s (efreeti_every)")
     ap.add_argument("--trace", help="SCENARIO[:SEED]: print every round of one fight per picker, then stop")
     ap.add_argument("--csv", default=None, help="write the table as CSV to this path (long format: one row per picker and scenario)")
     args = ap.parse_args(argv)
@@ -959,10 +1006,22 @@ def main(argv=None):
     if args.preset or not specs:
         specs = PRESETS[args.preset or "default"] + specs
     pickers = [make_picker(s) for s in specs]
+    for kv in args.picker_set:
+        lab, _, nv = kv.partition(":")
+        k, _, v = nv.partition("=")
+        if k not in p:
+            ap.error("no parameter %s" % k)
+        hit = [pk for pk in pickers if pk.label == lab]
+        if not hit:
+            ap.error("no picker %s" % lab)
+        hit[0].overrides[k] = parse_value(v)
+    if args.efreeti_rows:
+        pickers = efreeti_rows(pickers, args.efreeti_rows)
     print("magi_sim: seed %d, %d seeds per cell, %d pickers, eq_factor %s, firelash eq %s (BASE), csv %s"
           % (args.seed, args.seeds, len(pickers), p["eq_factor"], p["eq_firelash"], args.csv or "-"))
     for pk in pickers:
-        print("  picker %-16s %s %s%s" % (pk.label, pk.kind, os.path.relpath(pk.path, ROOT), (" mode " + pk.mode) if pk.mode else ""))
+        print("  picker %-24s %s %s%s%s" % (pk.label, pk.kind, os.path.relpath(pk.path, ROOT), (" mode " + pk.mode) if pk.mode else "",
+                                             ("  " + " ".join("%s=%s" % kv for kv in sorted(pk.overrides.items()))) if pk.overrides else ""))
 
     if args.trace:
         sid, _, sd = args.trace.partition(":")
@@ -971,7 +1030,7 @@ def main(argv=None):
         for pk in pickers:
             pk.start()
             seed = (args.seed + si) * 1000003 + int(sd or 0)
-            d = Duel(pk, p, rules, sc, seed)
+            d = Duel(pk, picker_params(pk, p), rules, sc, seed)
             d.trace = []
             dead, t = d.run()
             print()

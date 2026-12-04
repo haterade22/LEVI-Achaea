@@ -5,8 +5,12 @@
 -- mentals, then hypothermia/glaciate; emanation air at air 3 always; emanation earth at earth 3 under 55% health;
 -- fulminate whenever epilepsy without paralysis. The retardation/overload variant is not modelled. S: see
 -- player_fire.lua.
+--
+-- Asthma is put back when it is cured: an air spell grows air into it from 0, so at air 1-2 air is raised to 3 and
+-- emanated (that clears it), and the next fulminate gives asthma. While water is 3 the flood leaves dehydrate out, so
+-- water decays to 2 for the next mudslide. Mentals are the goldenseal/focus afflictions; stuttering is not one.
 local OPENER = { "magma", "dehydrate", "bombard", "dehydrate", "fulminate" }
-local MENTALS = { "epilepsy", "dizziness", "stuttering", "confusion", "stupidity", "shyness" }
+local MENTALS = { "epilepsy", "dizziness", "confusion", "stupidity", "shyness" }
 local FLOOD = { "fulminate", "dehydrate", "bombard", "magma" }
 
 return function(S)
@@ -31,10 +35,14 @@ return function(S)
     m.i = m.i + 1
     return c(OPENER[m.i])
   end
+  if not a.asthma then return c("fulminate") end
   local mentals = 0
   for _, x in ipairs(MENTALS) do if a[x] then mentals = mentals + 1 end end
-  if a.asthma and a.slickness and a.anorexia and mentals >= 2 then return c("freeze") end
+  if a.slickness and a.anorexia and mentals >= 2 then return c("freeze") end
   if not a.slickness and S.water == 2 then return c("mudslide") end
-  m.f = ((m.f or 0) % #FLOOD) + 1
-  return c(FLOOD[m.f])
+  for _ = 1, #FLOOD do
+    m.f = ((m.f or 0) % #FLOOD) + 1
+    local spell = FLOOD[m.f]
+    if not (spell == "dehydrate" and S.water == 3) then return c(spell) end
+  end
 end

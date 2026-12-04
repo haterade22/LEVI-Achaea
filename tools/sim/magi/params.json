@@ -29,6 +29,8 @@
   "burns_cap": {"value": 5, "tag": "ASSUMPTION", "source": "our burn counter's cap (magi.md 'Burn counter (0-5)'); the game's cap is not recorded"},
   "stand": {"value": 1.0, "range": [0.5, 2.0], "tag": "ASSUMPTION", "source": "prone: cured by standing (kb/raw/live/affliction_show/prone.txt); the time to stand is not recorded"},
   "efreeti_every": {"value": 0, "range": [0, 8], "tag": "ASSUMPTION", "source": "the efreeti's 'Periodic enemy ignition' (.claude/classes/magi.md Treaties row, untagged; trigger general/025_Burns_Tracking +1 burn); interval not recorded. 0 = no efreeti. The player's fire route summons one first (PLAYER)"},
+  "insulation_upkeep": {"value": 1, "range": [0, 1], "tag": "BASE", "source": "SSC defence upkeep ('normal') holds insulation among its 27 defences (kb/curing/server-side-curing.md:237-239): the victim applies caloric for it whenever the salve balance has no affliction to cure. Scenario S5 also starts with it up"},
+  "cure_commits_at_start": {"value": 1, "range": [0, 1], "tag": "UNSOURCED-ASSUMED", "source": "no source: a cure's blockers (stun, slickness, anorexia...) are tested when SSC starts it; one that lands during the SSC delay or a 4-6 s restoration does not cancel it. 0 = re-test them when the cure lands"},
   "concentrate": {"value": 4.0, "range": [2.0, 8.0], "tag": "ASSUMPTION", "source": "disrupted: cured by Concentrate (record), time not recorded; disrupted only blocks the victim's equilibrium (its shield)"},
 
   "dmg_scale": {"value": 1.0, "range": [0.5, 1.5], "tag": "ASSUMPTION", "source": "multiplies every damage figure below (none is in kb/: kb/CONFLICTS.md #27)"},
