@@ -13,8 +13,19 @@ The manual is the one home of the LEVI look (the maintainer, 2026-12-04). This g
      `rgb(...)` / `rgba(...)` in any case, and, in the value of a colour property (`color`,
      `background-color`, `background`, `border`, `border-color`, `border-<side>`), a 3-digit `#hex` and a
      colour NAME (`gray`). A name is allowed only when the Window chrome table names it.
-  4. The first code name of each role (`STYLE.safe`) is a key in a file of the follows list, and that line
+  4. The first code name of each role (`STYLE.safe`) is a key in a file of the follows list (the module is
+     checked by 6 instead), and that line
      carries the role's border colour: a role and its code cannot drift apart.
+
+  5. The style module (`misc_scripts/047_Style.lua`) is in the follows list, so check 3 holds its colours.
+  6. For each role row of the palette table the module's `S.ROLE` has a line `<role> = {` that carries every
+     colour of the row's Fill, Border, Text and Hover / On cells and the row's echo tag as a quoted string.
+  7. The state-word table of section 5 (header `Word`, `Echo tag`) and the module's `S.STATE` block hold
+     exactly the same words with the same tags.
+  8. Every literal first argument of `leviEcho(`, `leviDebug(` and `leviStatusHeader(` in `src_new` (not
+     `src_new/tests`) is a subsystem tag of the tag table of section 5 (header `Area`, `Tags`).
+  9. Every literal first argument of `leviHighlight(` in `src_new` (not `src_new/tests`) is a family of the
+     highlight table of section 6 (header `Family`).
 
 It reads stylesheet strings only: a colour set through `setBackgroundColor(r, g, b)` is not seen.
 
@@ -27,6 +38,9 @@ import sys
 
 GUIDE = ".claude/projects/gui/style-guide.md"
 TABLE = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/007_Custom_Colour_Table.lua"
+MODULE = "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/047_Style.lua"
+ECHO_CALL = re.compile(r"(?<![\w.])(leviEcho|leviDebug|leviStatusHeader)\(\s*\\?[\"']([^\"'\\]*)")
+HL_CALL = re.compile(r"(?<![\w.])(leviHighlight)\(\s*\\?[\"']([^\"'\\]*)")
 
 # Everywhere: a 6- or 8-digit hex (a 3-digit one would also match a Lua length such as `#add`), and an
 # rgb()/rgba() of any spelling.
@@ -73,6 +87,58 @@ def rows(table_text):
             continue
         out.append([c.strip() for c in line.strip("|").split("|")])
     return out
+
+
+def tables(text):
+    """Each markdown table of a text: a list of row-cell lists (the header first, rules dropped)."""
+    out, cur = [], []
+    for line in text.splitlines():
+        if line.strip().startswith("|"):
+            cur.append(line)
+        else:
+            if cur:
+                out.append(rows("\n".join(cur)))
+            cur = []
+    if cur:
+        out.append(rows("\n".join(cur)))
+    return out
+
+
+def lua_block(lines, opener):
+    """The lines of `opener = {` up to the closing `}` at the start of a line (comment lines dropped)."""
+    out, inside = [], False
+    for line in lines:
+        if not inside:
+            if re.match(r"\s*%s\s*=\s*\{" % re.escape(opener), line):
+                inside = True
+            continue
+        if line.startswith("}"):
+            break
+        if not line.lstrip().startswith("--"):
+            out.append(line)
+    return out if inside else None
+
+
+def calls(root, pattern):
+    """(file, line number, function, first argument) of each literal call of a pattern in src_new."""
+    found = []
+    base = os.path.join(root, "src_new")
+    for dirpath, dirnames, filenames in os.walk(base):
+        rel_dir = os.path.relpath(dirpath, base).replace(os.sep, "/")
+        if rel_dir == "tests" or rel_dir.startswith("tests/"):
+            dirnames[:] = []
+            continue
+        for name in sorted(filenames):
+            if not name.endswith((".lua", ".yaml")):
+                continue
+            fp = os.path.join(dirpath, name)
+            rel = os.path.relpath(fp, root).replace(os.sep, "/")
+            for n, line in enumerate(read_lines(fp), 1):
+                if line.lstrip().startswith("--"):
+                    continue
+                for m in pattern.finditer(line):
+                    found.append((rel, n, m.group(1), m.group(2)))
+    return found
 
 
 def palette_names(root):
@@ -172,13 +238,96 @@ def check(root, say):
     for role, name, border in code_checks:
         key = name.split(".")[-1]
         pat = re.compile(r"(?<![\w.])%s\s*=\s*" % re.escape(key))
-        hits = [(rel, n, line) for rel, ls in lines_of.items() for n, line in enumerate(ls, 1)
+        hits = [(rel, n, line) for rel, ls in lines_of.items() if rel != MODULE for n, line in enumerate(ls, 1)
                 if pat.search(line) and not line.lstrip().startswith("--")]
         if not hits:
             fail("%s names %s, which no file of the follows list defines" % (role, name))
         elif not any(border in colours(line) for _, _, line in hits):
             rel, n, _ = hits[0]
             fail("%s: %s (%s:%d) does not carry the role's border %s" % (role, name, rel, n, border))
+
+    # 5: the style module follows the manual.
+    if MODULE not in files:
+        fail("%s is not in the follows list: add it, so that check 3 holds its colours" % MODULE)
+    if MODULE in lines_of:
+        mod = lines_of[MODULE]
+        # 6: one `<role> = {` line in S.ROLE for each role row, with its colours and its echo tag.
+        role_lines = lua_block(mod, "S.ROLE")
+        if role_lines is None:
+            fail("%s has no S.ROLE table" % MODULE)
+        else:
+            cols = {c: header.index(c) for c in ("Fill", "Border", "Text", "Hover / On fill") if c in header}
+            for cells in table[1:]:
+                if len(cells) != len(header):
+                    continue
+                role = cells[ri]
+                hit = [ln for ln in role_lines if re.match(r"\s*%s\s*=\s*\{" % re.escape(role.lower()), ln)]
+                if not hit:
+                    fail("S.ROLE has no line `%s = {` for the role %s" % (role.lower(), role))
+                    continue
+                want = set()
+                for c, i in cols.items():
+                    want |= colours(cells[i])
+                for c in sorted(want - colours(hit[0])):
+                    fail("S.ROLE line of %s lacks the colour %s of the manual" % (role, c))
+                for tag in TICK.findall(cells[ei]):
+                    if '"%s"' % tag.strip() not in hit[0]:
+                        fail("S.ROLE line of %s lacks the echo tag \"%s\" of the manual" % (role, tag.strip()))
+        # 7: the state words.
+        want_state = None
+        for t in tables(text):
+            if t and "Word" in t[0] and "Echo tag" in t[0]:
+                wi, ti = t[0].index("Word"), t[0].index("Echo tag")
+                want_state = {}
+                for cells in t[1:]:
+                    tags = [x.strip() for x in TICK.findall(cells[ti])]
+                    for w in TICK.findall(cells[wi]):
+                        if re.match(r"^[A-Z]+$", w.strip()) and tags:
+                            want_state[w.strip()] = tags[0]
+                break
+        state_lines = lua_block(mod, "S.STATE")
+        if want_state is None:
+            fail("%s has no state-word table (header Word, Echo tag)" % GUIDE)
+        elif state_lines is None:
+            fail("%s has no S.STATE table" % MODULE)
+        else:
+            have = dict(re.findall(r"([A-Za-z_]+)\s*=\s*\"([^\"]+)\"", "\n".join(state_lines)))
+            for w in sorted(set(want_state) - set(have)):
+                fail("S.STATE lacks the state word %s of the manual" % w)
+            for w in sorted(set(have) - set(want_state)):
+                fail("S.STATE has the word %s, which the manual does not list" % w)
+            for w in sorted(set(have) & set(want_state)):
+                if have[w] != want_state[w]:
+                    fail("S.STATE: %s is %s, the manual says %s" % (w, have[w], want_state[w]))
+
+    # 8: the tags of leviEcho, leviDebug and leviStatusHeader calls.
+    tags_ok, fams_ok = None, None
+    for t in tables(text):
+        if t and "Area" in t[0] and "Tags" in t[0]:
+            ti = t[0].index("Tags")
+            tags_ok = set()
+            for cells in t[1:]:
+                for x in TICK.findall(cells[ti]):
+                    m = re.match(r"^\[([A-Za-z0-9_]+)\]$", x.strip())
+                    if m:
+                        tags_ok.add(m.group(1))
+        if t and "Family" in t[0] and "Highlight" in t[0]:
+            fi = t[0].index("Family")
+            fams_ok = {cells[fi].strip("` ").lower() for cells in t[1:] if cells[fi].strip("` ")}
+    if tags_ok is None:
+        fail("%s has no subsystem tag table (header Area, Tags)" % GUIDE)
+    else:
+        for rel, n, fn, arg in calls(root, ECHO_CALL):
+            if arg and arg not in tags_ok:
+                fail("%s:%d %s(\"%s\") uses a tag that is not in the manual (add it to the tag table first)"
+                     % (rel, n, fn, arg))
+    # 9: the families of leviHighlight calls.
+    if fams_ok is None:
+        fail("%s has no highlight family table (header Family)" % GUIDE)
+    else:
+        for rel, n, fn, arg in calls(root, HL_CALL):
+            if arg not in fams_ok:
+                fail("%s:%d leviHighlight(\"%s\") is not a family of the manual (section 6)" % (rel, n, arg))
 
     if not faults:
         say("check_style_guide: OK -- %d roles, %d colours, %d file(s) follow the manual, %d code names match"

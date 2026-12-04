@@ -2,6 +2,41 @@
 
 ---
 
+## 2026-12-04 - v4.7.615: the style module: one echo helper and the LEVI look in one table
+
+**What the player sees.** Each line of `ataxiaEcho` starts with the one prefix of the style manual: `(LEVI):`
+in cadet_blue and orchid, then the text in NavajoWhite. On black these have a contrast of 6.88:1 and 7.27:1; the
+old a_darkcyan and a_darkmagenta had 4.40:1 and 2.23:1, so the name was hard to read. The visible text of the line
+does not change, so `wadelog`, `tools/wade_report.py` and the decision log read it as before (034 strips each
+`<name>` tag before it records a line).
+
+**Why.** Stage 1 of `docs/plans/ui-look-migration.md`. The maintainer, 2026-12-04: "do this for the UI and all
+systems involved not just wading". Each later stage moves its windows and echoes onto this module, and the gate
+then checks them against the manual.
+
+**How.**
+- `misc_scripts/047_Style.lua` (new): one unsaved table, `ataxiagui.style`. It holds the tables of the manual
+  (roles, window chrome, tabs, text colours, state words, HUD, the eight highlight families, the Bash Log tags)
+  and the builders: `leviEcho(tag, text)`, `leviDebug(tag, text)`, `leviStatusHeader`, `rule`, `section`, `row`,
+  `stateWord`, `hudBar`, `cellStyle`, `buttonStyle`, `tabStyle` and `leviHighlight`. No window uses it yet;
+  stages 2 to 6 move them.
+- The root script: `ataxiaEcho(text)` calls `leviEcho(nil, text)`. Before 047 loads, it prints a plain
+  `(LEVI): ` line. `ataxia_Echo` now calls `ataxiaEcho` (it was a second copy). A nil text prints "nil" and no
+  longer stops the caller with an error.
+- `tools/check_style_guide.py` checks the module against the manual: the module is in the follows list, each
+  role's colours and echo tag, the state words, the literal tag of each `leviEcho`, `leviDebug` and
+  `leviStatusHeader` call (section 5) and the literal family of each `leviHighlight` call (section 6).
+
+**Tests.** `test_style_module.lua` (26): the prefix; the root script's two echo functions, cut from
+`_groups.yaml` and run; each colour name is in our colour table and none is of the orange family; the builders;
+and each cell and button string is equal to the wade map's own (`006`). With the hazard border changed by one
+digit in 047, that last test fails. `tools/test_check_style_guide.py` (31): each new check fails on a broken
+fixture and passes on the real manual and code.
+
+**Not seen in Mudlet yet**: the new prefix colours.
+
+---
+
 ## 2026-12-04 - v4.7.614: the roar gag takes both spellings of "and magma"
 
 **The lesser fire elemental's roar** (`denizen_attacks_misc_lines/010`). Its old pattern had "andmagma", copied

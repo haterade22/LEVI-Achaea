@@ -104,7 +104,15 @@ ataxiaEcho("<gold>SHIN AUGMENT<reset> -- measured duration by spend")
 send(command, false)
 ```
 
-Module-scoped alternatives that DO exist, where a subsystem wants its own prefix: `shecho`
+**Since v4.7.615 `ataxiaEcho(text)` is `leviEcho(nil, text)`** of the style module
+(`misc_scripts/047_Style.lua`). New code that belongs to one system names its tag:
+`leviEcho("mnem", "Ripple map ON.")` renders `(LEVI): [mnem] Ripple map ON.`; `leviDebug(tag, text)`
+gives `[tag:debug]` and a grey body. The tag is a row of the tag table in
+`.claude/projects/gui/style-guide.md`, section 5 (the gate `tools/check_style_guide.py` checks each
+literal tag). The whole API: `.claude/projects/gui/README.md`, "The style module".
+
+Module-scoped alternatives that DO exist, where a subsystem wants its own prefix (stage 3 of
+`docs/plans/ui-look-migration.md` routes them through `leviEcho`): `shecho`
 (Shaman), `ataxia.mnemosyne.echo` / `.decho` (Mnemosyne, `M.echo` internally), and
 `ataxiaBasher_dsAlert` (basher denizen-state alerts, gated on `ataxiaBasher.brAlerts`).
 

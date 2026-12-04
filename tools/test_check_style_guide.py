@@ -42,12 +42,31 @@ GOOD_LUA = ('local STYLE = {\n'
             'local title = "color: gray; font-size: 8pt;"\n'
             'local n = #add + #cafe\n')
 LUA = "src_new/x/006_Map.lua"
+MOD = sg.MODULE
+
+GOOD_MODULE = ('S.ROLE = {\n'
+               '  safe = {fill = "rgba(0,90,110,255)", border = "#00e5ff", text = "#ffffff", echo = "green"},\n'
+               '  danger = {fill = "rgba(110,20,20,255)", border = "#ff6060", text = "#ffffff", echo = "indian_red"},\n'
+               '  none = {fill = "rgba(0,0,0,0)"},\n'
+               '}\n'
+               'S.STATE = {\n'
+               '  ON = "green", YES = "green",\n'
+               '  OFF = "grey",\n'
+               '}\n')
+
+OTHER_TABLES = ("\n| Word | Echo tag | Role |\n|---|---|---|\n"
+                "| `ON`, `YES` | `green` | HERE |\n| `OFF` | `grey` | PLAIN |\n| `?` after a value | `gold` | OPEN |\n"
+                "\n| Area | Tags |\n|---|---|\n| Tower | `[mnem]`, `[kite]` |\n| Own | `[gear]` |\n"
+                "\n| Family | Highlight | Means |\n|---|---|---|\n| LANDED | `chartreuse`, bold | hit |\n"
+                "| INFO | `NavajoWhite` | read |\n\n")
 
 
-def guide(roles=SAFE + DANGER + NOROW, follows="- `%s`\n" % LUA, palette=True, header=HEADER):
+def guide(roles=SAFE + DANGER + NOROW, follows="- `%s`\n- `%s`\n" % (LUA, MOD), palette=True, header=HEADER,
+          other=OTHER_TABLES):
     text = "# Manual\n\n"
     if palette:
         text += "<!-- palette:start -->\n" + header + roles + CHROME + "<!-- palette:end -->\n\n"
+    text += other
     text += "<!-- follows:start -->\n" + follows + "<!-- follows:end -->\n"
     return text
 
@@ -68,7 +87,7 @@ def run(files):
 
 
 def base(**over):
-    files = {sg.GUIDE: guide(), sg.TABLE: TABLE, LUA: GOOD_LUA}
+    files = {sg.GUIDE: guide(), sg.TABLE: TABLE, LUA: GOOD_LUA, MOD: GOOD_MODULE}
     files.update(over)
     return files
 
@@ -134,14 +153,14 @@ class StyleGuideGate(unittest.TestCase):
     def test_an_echo_tag_missing_from_our_palette_fails(self):
         roles = SAFE.replace("`green`", "`silver`") + DANGER + NOROW
         faults, rows = run(base(**{sg.GUIDE: guide(roles=roles)}))
-        self.assertEqual(faults, 1, rows)
+        self.assertGreaterEqual(faults, 1, rows)  # the module line lacks the tag too (check 6)
         self.assertIn("echo tag silver", rows[0])
 
     def test_any_orange_echo_tag_fails(self):
         for tag in ("orange", "orange_red1"):
             roles = SAFE.replace("`green`", "`%s`" % tag) + DANGER + NOROW
             faults, rows = run(base(**{sg.GUIDE: guide(roles=roles)}))
-            self.assertEqual(faults, 1, (tag, rows))
+            self.assertGreaterEqual(faults, 1, (tag, rows))  # the module line lacks the tag too (check 6)
             self.assertIn("orange family is reserved", rows[0])
 
     def test_a_role_whose_code_lost_its_border_fails(self):
@@ -188,6 +207,78 @@ class StyleGuideGate(unittest.TestCase):
         short = "| NEW | never seen | `rgba(80,30,110,255)` | `#c080ff` | `#ffffff` |\n"
         faults, rows = run(base(**{sg.GUIDE: guide(roles=SAFE + DANGER + NOROW + short)}))
         self.assertTrue(any("has 5 cells" in r for r in rows), rows)
+
+    # Check 5: the module is in the follows list.
+    def test_a_follows_list_without_the_module_fails(self):
+        faults, rows = run(base(**{sg.GUIDE: guide(follows="- `%s`\n" % LUA)}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn("047_Style.lua is not in the follows list", rows[0])
+
+    # Check 6: one S.ROLE line for each role, with its colours and its echo tag.
+    def test_a_role_without_a_module_line_fails(self):
+        mod = GOOD_MODULE.replace("  danger = {", "  dangerous = {")
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any("no line `danger = {`" in r for r in rows), rows)
+
+    def test_a_role_line_that_lost_a_colour_fails(self):
+        mod = GOOD_MODULE.replace('border = "#ff6060"', 'border = "#ff6061"')
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any("DANGER lacks the colour #ff6060" in r for r in rows), rows)
+
+    def test_a_role_line_that_lost_its_echo_tag_fails(self):
+        mod = GOOD_MODULE.replace('echo = "indian_red"', 'echo = "red"')
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any('DANGER lacks the echo tag "indian_red"' in r for r in rows), rows)
+
+    def test_a_role_line_outside_the_role_table_does_not_count(self):
+        mod = GOOD_MODULE.replace("  danger = {", "  dangerx = {") + 'danger = {border = "#ff6060"}\n'
+        faults, rows = run(base(**{MOD: mod}))
+        self.assertTrue(any("no line `danger = {`" in r for r in rows), rows)
+
+    # Check 7: the state words.
+    def test_a_missing_extra_or_changed_state_word_fails(self):
+        for mod, want in ((GOOD_MODULE.replace('  OFF = "grey",\n', ""), "lacks the state word OFF"),
+                          (GOOD_MODULE.replace('  OFF = "grey",', '  OFF = "grey", MAYBE = "grey",'), "has the word MAYBE"),
+                          (GOOD_MODULE.replace('OFF = "grey"', 'OFF = "indian_red"'), "OFF is indian_red, the manual says grey")):
+            faults, rows = run(base(**{MOD: mod}))
+            self.assertEqual(faults, 1, (want, rows))
+            self.assertIn(want, rows[0])
+
+    def test_a_manual_without_the_state_table_fails(self):
+        other = OTHER_TABLES.replace("| Word | Echo tag | Role |", "| Term | Colour | Role |")
+        faults, rows = run(base(**{sg.GUIDE: guide(other=other)}))
+        self.assertTrue(any("no state-word table" in r for r in rows), rows)
+
+    # Check 8: the tags of leviEcho, leviDebug and leviStatusHeader.
+    def test_a_known_tag_passes_and_an_unknown_tag_fails(self):
+        good = ('leviEcho("mnem", "x")\nleviDebug("kite", "y")\nleviStatusHeader("gear", "z")\n'
+                'leviEcho(nil, "no tag")\nleviEcho(tag, "variable")\n')
+        faults, rows = run(base(**{"src_new/x/use.lua": good}))
+        self.assertEqual(faults, 0, rows)
+        for fn in ("leviEcho", "leviDebug", "leviStatusHeader"):
+            faults, rows = run(base(**{"src_new/x/use.lua": '%s("bogus", "x")\n' % fn}))
+            self.assertEqual(faults, 1, (fn, rows))
+            self.assertIn('use.lua:1 %s("bogus")' % fn, rows[0])
+            self.assertIn("add it to the tag table first", rows[0])
+
+    def test_a_tag_in_a_yaml_script_is_read_with_its_escaped_quotes(self):
+        yaml = '  script: "leviEcho(\\"bogus\\", 1)\\n"\n'
+        faults, rows = run(base(**{"src_new/x/_groups.yaml": yaml}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn('_groups.yaml:1 leviEcho("bogus")', rows[0])
+
+    def test_tests_and_comment_lines_are_not_scanned_for_tags(self):
+        faults, rows = run(base(**{"src_new/tests/test_x.lua": 'leviEcho("bogus", "x")\n',
+                                   "src_new/x/use.lua": '-- leviEcho("bogus", "x")\n'}))
+        self.assertEqual(faults, 0, rows)
+
+    # Check 9: the families of leviHighlight.
+    def test_a_known_family_passes_and_an_unknown_family_fails(self):
+        faults, rows = run(base(**{"src_new/x/t.lua": 'leviHighlight("landed")\nleviHighlight("info", "text")\n'}))
+        self.assertEqual(faults, 0, rows)
+        faults, rows = run(base(**{"src_new/x/t.lua": 'leviHighlight("rainbow")\n'}))
+        self.assertEqual(faults, 1, rows)
+        self.assertIn('t.lua:1 leviHighlight("rainbow")', rows[0])
 
     def test_the_real_manual_and_code_agree(self):
         rows = []

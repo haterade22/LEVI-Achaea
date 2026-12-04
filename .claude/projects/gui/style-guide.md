@@ -121,7 +121,7 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
 - **One line = prefix, headline, reason.** The headline is one or two upper-case words in the role colour;
   `--` separates it from the reason; the reason is in the body colour.
   `[kite] MAGI KITE -- 67% (one cast per visit: ...): one cast, step out, heal up, come back.`
-- **One prefix for the whole system** (decided 2026-12-04; not built yet, section 12): `(LEVI):` with the
+- **One prefix for the whole system** (decided 2026-12-04; the style module builds it, stage 1 of section 12: `leviEcho(tag, text)` and `leviDebug(tag, text)`, `ataxiaEcho` now calls `leviEcho` with no tag, and the other echo helpers move in stage 3): `(LEVI):` with the
   brackets in `cadet_blue` and the name in `orchid`, then the subsystem tag in `grey` (`[mnem]`, `[gear]`), then
   the headline. Today the code has six prefix families (section 7); the old `(LEVI):` colours `a_darkcyan` and
   `a_darkmagenta` are 4.40:1 and 2.23:1 on black, under 4.5:1. A new subsystem gets its tag in the list below
@@ -270,10 +270,13 @@ use their colours for other meanings.
 each `#hex` of 6 or 8 digits and each `rgb(...)` / `rgba(...)`, and in a colour property also a 3-digit `#hex`
 and a colour name (a name only when the Window chrome table names it, as `gray`). It also checks that the
 first code name of each role (`STYLE.safe`) still carries the role's border. It reads stylesheet strings only:
-a colour set with `setBackgroundColor(r, g, b)` is not seen.
+a colour set with `setBackgroundColor(r, g, b)` is not seen. The gate also checks the style module (`047_Style.lua`, section 10):
+its `S.ROLE` line of each role, its `S.STATE` words, the tags of each `leviEcho`, `leviDebug` and `leviStatusHeader` call
+(the tag table of section 5) and the families of each `leviHighlight` call (section 6).
 
 <!-- follows:start -->
 - `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/006_Ripple_Map_Window.lua`
+- `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/047_Style.lua`
 <!-- follows:end -->
 
 ## 9. What drew praise
@@ -285,10 +288,10 @@ a colour set with `setBackgroundColor(r, g, b)` is not seen.
 
 ## 10. Not built yet
 
-- **One shared style module.** Today each window copies the style strings (006 and `012_Bonuses_Window.lua`
-  hold the same chrome). A module with the roles, a stylesheet builder, the one echo helper and the status
-  screen helpers would let the gate check every window, not only the files in the list. It is stage 1 of the
-  plan in section 12.
+- **The style module is built** (stage 1, `misc_scripts/047_Style.lua`, table `ataxiagui.style`; the API is in
+  `.claude/projects/gui/README.md`). It holds the tables of this manual (`ROLE`, `CHROME`, `TAB`, `TEXT`, `STATE`, `HUD`,
+  `HL`, `BASHTAG`) and the builders (`prefix`, `row`, `hudBar`, `cellStyle`, `buttonStyle`, `tabStyle`, `leviHighlight`).
+  The windows and the echo helpers still copy their strings until stages 2 to 4.
 - The echo roles are not checked by a machine: a cecho tag cannot be told from placeholder text such as
   `<name>` (`tools/check_colours.py`, "NOT CI-ENFORCED").
 

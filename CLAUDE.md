@@ -194,7 +194,7 @@ Before each delegation, write one line naming the model, the effort and the reas
 - **Public functions** are the namespace prefix, one underscore, then camelCase: `ataxia_saveSettings`, `ataxiaBasher_assembleAttack`, `ataxiaNDB_getClass`, `ataxiagui_createMap` (not `ataxia_save_settings`, not `ataxiaCheckForMissing`); the mapper is `mmp.*`. **Module tables** are camelCase (`ataxia`, `ataxiaBasher`, `ataxiaNDB`, `ataxiaTables`). **Helpers inside a module** are `local`. Legacy names are migrated only when a file is changed much.
 - **Files** are `NNN_Descriptive_Name.lua` (the number is the load order); **folders** are `snake_case`.
 - **Initialise with `X = X or {}`**, and give anything a prompt path reads its full shape at load time (a reload must not crash the live path).
-- **Echo to the player with the global `ataxiaEcho(...)`.** `ataxia.echo` and `ataxia.decho` do not exist; 17 call sites were once written against `ataxia.echo` and died silently. Guard an optional helper or use a real one.
+- **Echo to the player with `leviEcho(tag, text)`** (v4.7.615; the tag is a row of the style manual, section 5) or `ataxiaEcho(text)`, which is `leviEcho` with no tag. `ataxia.echo` and `ataxia.decho` do not exist; 17 call sites were once written against `ataxia.echo` and died silently. Guard an optional helper or use a real one.
 - **Pure ASCII in anything that becomes an echo string.**
 - **The UI look is `.claude/projects/gui/style-guide.md`** (the maintainer, 2026-12-04): one colour, one meaning; the wade map is the model. Read it before any window, button, echo colour or highlight; a new meaning gets a row there first. Gate: `tools/check_style_guide.py`.
 - **Game time is `getEpoch()`**, never `os.clock()` (that is CPU time).
