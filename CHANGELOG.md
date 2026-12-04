@@ -2,6 +2,36 @@
 
 ---
 
+## 2026-12-04 - v4.7.611: the denizen gags and the scald trigger match a hit on us, not on a groupmate
+
+**What was wrong.** v4.7.603, v4.7.608 and v4.7.609 cut long whole-line patterns to their first words, on the
+premise that the game splits a line longer than 119 to 124 columns. It does not: we send `CONFIG SCREENWIDTH 0`
+at every login since v4.7.441 (`.claude/projects/defense/README.md`), and the live profile has
+`ataxia.settings.screenwidth = 0`. So the whole-line patterns matched, except the four with joined words
+("yourface", "andsmoke", "andmagma", "withinreach"). The short phrases did harm: the game keeps the opening
+of a denizen's attack and names the victim later ("... as it lunges at you, sinking its teeth into your flesh."
+and "... as she lunges at Sjeng, sinking her fangs into his flesh.", in `kb/raw/logs/ours/2026-11-08_150356_Proficy.log:84`
+and `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:1076`). Where the phrase stops before the victim, it also
+matched the attack on a groupmate:
+- `unknown_checks/005_FIRE_SCALD` (since v4.7.603): a groupmate's scald sent `cq all` + DIAGNOSE (and
+  `touch tree` in blackout), as if the scald was ours.
+- `005_Mobs_Misc_(wont_track)`: the jester, the cyclops guard and the slug counted a groupmate's hit as ours.
+- `002_Denizen_Clean-up` (the shady dealer, the Qurnok warrior) and `010_Denizen_Clean-up_2` (the piranhas,
+  the ash cloud, the lesser fire elemental's roar, the mask) hid a groupmate's hit while the basher ran.
+
+**What changed.** These 10 patterns are the exact whole line again (type 3), with the joined words split. The
+ash cloud line is confirmed by a capture (`kb/raw/live/fire_elemental_hit_2026-12-01.txt:3`). The phrases that
+name "you" in their first words stay short; they cannot match an attack on someone else. `tools/check_wrap.py`
+has the allowlist rows for the 10 long patterns again: the one-row rule stays as defence in depth for a screen
+width other than 0. The v4.7.609 removal of the lightning death line in 002 stays: it is a player's death, and
+the whole-line pattern did hide it.
+
+**Test.** `test_denizen_gags.lua` replaces `test_denizen_cleanup2_wrap.lua` and `test_denizen_gags_wrap.lua`,
+which tested the wrong premise. Each line fires as one whole line, and each restored line does NOT fire when
+the victim is a groupmate (modelled on the hyena pair). With the v4.7.610 patterns, the 10 groupmate tests fail.
+
+---
+
 ## 2026-12-04 - v4.7.610: what an offence boon is worth, from our own hits; short boon lines; masteries
 
 **What the player asked.** On the boon screen: "We average X number of hits, and this would make a Y
@@ -72,6 +102,11 @@ Not yet seen in the live game: the first real numbers come from wades played on 
 
 ## 2026-12-04 - v4.7.609: the other denizen gags match their long lines
 
+**Correction (v4.7.611).** The premise below is wrong: we send `CONFIG SCREENWIDTH 0` at every login since
+v4.7.441, so the game sends each line whole, and the whole-line patterns DID match. Only the patterns with
+joined words never matched. The short phrases also matched the same attack on a groupmate, so v4.7.611 puts
+the whole line back where the phrase stops before the victim.
+
 **What was wrong.** v4.7.608 fixed the gag Denizen Clean-up 2. Three more gags in
 `denizen_attacks_misc_lines` had the same fault: 24 patterns were the exact whole line (type 3) or a regex
 anchored at both ends (type 1, `^...$`) of a text longer than one row (the server wraps at 119 to 124
@@ -102,6 +137,11 @@ columns. With the old patterns, all 24 line tests fail. A test with the real lig
 ---
 
 ## 2026-12-04 - v4.7.608: the denizen gag matches the long elemental lines
+
+**Correction (v4.7.611).** The premise below is wrong: we send `CONFIG SCREENWIDTH 0` at every login since
+v4.7.441, so the game sends each line whole, and the whole-line patterns DID match. Only the patterns with
+joined words never matched. The short phrases also matched the same attack on a groupmate, so v4.7.611 puts
+the whole line back where the phrase stops before the victim.
 
 **What was wrong.** The gag "Denizen Clean-up 2" (`denizen_attacks_misc_lines/010`) hides denizen attack
 lines while the basher runs. Nine of its patterns were type 3, the EXACT WHOLE LINE, of a text longer than
@@ -361,6 +401,8 @@ each comes from reading the code, and each fix has a test that fails without it.
 - **The greater fire elemental's mask line** (`unknown_checks/005_FIRE_SCALD`): its first pattern was the whole
   line, 137 columns, wider than one server row, so it could never match. It is now the opening phrase (type 2),
   and its row in `tools/check_wrap.py`'s ALLOWLIST is gone. No captured log has this line yet.
+  **Correction (v4.7.611):** wrong. With screen width 0 the whole line did match, and the phrase also matched
+  a groupmate's scald. v4.7.611 puts the whole line back.
 - **`apostate/001_Deadeyes2`** is deleted. It was switched off since v4.7.416 (a broken copy of 002); an old
   script is deleted, not switched off.
 

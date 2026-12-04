@@ -31,8 +31,8 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: A greater fire elemental reaches up and removes its mask, the pure brightness
-  type: 2
+- pattern: A greater fire elemental reaches up and removes its mask, the pure brightness and heat causing your face to burn and your vision to fade.
+  type: 3
 - pattern: The elemental rotates its mask, the permanent rictus now a fanged frown, making its displeasure known.
   type: 3
 ]]--

@@ -19,6 +19,10 @@ of v4.7.543), and the maintainer found most defects in a log or a death. Two rul
   did it (the gravehands confirmation cast every Apostate room's summon twice). **Chat pastes arrive
   UNWRAPPED**, so a paste is not evidence of a line's length. Match an early phrase;
   `tools/check_wrap.py` (CI) and `tests/test_trigger_wrap.lua` now guard it.
+  **Since v4.7.441 the game does not split lines (`CONFIG SCREENWIDTH 0` at login), so the one-row rule is
+  defence in depth. Do not cut a working whole-line pattern to its first words:** the game names a victim
+  late in a denizen's line, and a phrase that stops before it also matches a hit on a groupmate (v4.7.603 to
+  v4.7.609 did this to 10 patterns; v4.7.611 put them back).
 - **Assert on the pattern, not the file.** A test that searches a trigger FILE for a phrase passes on
   the comment -- the gravehands test kept passing on the comment that explained its own fix.
 - **A helper named for one class, whose body is not, is gated by its CALL SITE.**

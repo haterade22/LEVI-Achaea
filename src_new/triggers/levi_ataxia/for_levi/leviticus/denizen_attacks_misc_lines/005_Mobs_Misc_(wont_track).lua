@@ -35,12 +35,12 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: Placing a hand upon each of your shoulders, a burly troll dweller shakes you furiously
   type: 2
-- pattern: Cackling evilly, a blood-spattered jester incants a brief charm spell
-  type: 2
+- pattern: Cackling evilly, a blood-spattered jester incants a brief charm spell, when suddenly numerous scathing blisters break out upon your skin.
+  type: 3
 - pattern: An axe-wielding dwarven patient brings the sharp point of his weapon down upon your skull
   type: 2
-- pattern: Raising his sword high above his head, a cyclops guard lets out a roar of impotent rage
-  type: 2
+- pattern: Raising his sword high above his head, a cyclops guard lets out a roar of impotent rage before bringing the blade down in a misjudged swing just short of your neck.
+  type: 3
 - pattern: A rockhide basilisk turns his sightless gaze upon you as you feel your muscles tighten and freeze painfully.
   type: 3
 - pattern: A deafening howl fills the air, causing you to stumble backwards in great pain and cover your bleeding ears.
@@ -58,8 +58,8 @@ patterns:
   type: 3
 - pattern: With a disgusting squelch, a flesh-eating slug unleashes a massive wave of boiling acid, searing your flesh.
   type: 3
-- pattern: A flesh-eating slug lets out a high-pitched shriek and begins to boil madly.
-  type: 2
+- pattern: A flesh-eating slug lets out a high-pitched shriek and begins to boil madly. He releases noxious fumes, causing you to gag and vomit uncontrollably.
+  type: 3
 - pattern: A flesh-eating slug rushes forward and bodily slams his bulk into you, knocking you to the ground.
   type: 3
 - pattern: Underlord Seroth conjures a magical ball of energy and with a single motion, sends it flying into your body.

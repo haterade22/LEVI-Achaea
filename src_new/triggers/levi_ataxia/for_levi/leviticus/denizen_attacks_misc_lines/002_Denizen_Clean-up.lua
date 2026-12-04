@@ -61,8 +61,8 @@ patterns:
   type: 3
 - pattern: Stroking guardedly at her wings, a maniacal atavian glowers with rage
   type: 2
-- pattern: A shady dealer quickly removes a small packet, shoving the contents up his nose.
-  type: 2
+- pattern: A shady dealer quickly removes a small packet, shoving the contents up his nose. Breathing deeply, he opens his eye and stares at you, livid with heightened energy and anger.
+  type: 3
 - pattern: Seething with insanity and anger, a dwarven patient tilts his head back, uttering a deep battle cry.
   type: 3
 - pattern: The floor shakes slightly as a troll dweller topples over, landing upon the ground with a resounding thud.
@@ -71,8 +71,8 @@ patterns:
   type: 2
 - pattern: The sadistic grin painted upon this jester's face droops slightly as he frowns
   type: 2
-- pattern: Raising a blow dart to his mouth, a Qurnok warrior exhales a blast of air
-  type: 2
+- pattern: Raising a blow dart to his mouth, a Qurnok warrior exhales a blast of air which quickly sends two darts into your chest.
+  type: 3
 - pattern: ^Unable to maintain cohesion, .{1,60}'s mutated and warped flesh
   type: 1
 - pattern: ^(.+) is tormented by horrific visions from the Plane of Chaos.$

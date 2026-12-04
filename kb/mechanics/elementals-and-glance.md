@@ -31,10 +31,13 @@ see them before it walks in.
 - "A greater earth elemental breaks a large chunk away from its rocky form and hurls it at you..."
 - "As a greater earth elemental wraps a massive hand around your torso and squeezes you tightly,
   you feel it draining away your will to live."
-- **Confidence:** CONFIRMED (live). **Source:** the full lines are in
-  `src_new/tests/test_denizen_cleanup2_wrap.lua`; the gag `010_Denizen_Clean-up_2.lua:72-77` keeps only
-  the phrase of the first row. These lines are longer than one row (119 to 124 columns), so a
-  whole-line pattern of them never matched (fixed in v4.7.608). No capture of them is in `kb/raw/`.
+- **Confidence:** CONFIRMED (live). **Source:** the full lines are in `src_new/tests/test_denizen_gags.lua`;
+  the gag `010_Denizen_Clean-up_2.lua` matches their opening words, which name "you". No capture of them is in
+  `kb/raw/`.
+- **An attack on someone else keeps the opening and names the victim later** ("... as it lunges at you ..."
+  and "... as she lunges at Sjeng ..."). So a pattern that stops before the victim also matches a
+  groupmate's hit. **Confidence:** CONFIRMED (our logs: `kb/raw/logs/ours/2026-11-08_150356_Proficy.log:84`,
+  `kb/raw/logs/ours/2026-11-23_083421_Xylarys.log:1076`).
 
 ### Room prose for several denizens of one kind
 - Two or more of the same denizen print as ONE sentence in the room prose, mid-paragraph:
