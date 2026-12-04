@@ -331,16 +331,31 @@ local function planarStep(shortD)
   return nd ~= nil and MAP.OFFSETS ~= nil and MAP.OFFSETS[nd] ~= nil
 end
 
--- A STEP THE SERVER REFUSED IS NEVER ROUTED AGAIN (v4.7.605). `explore.failed[num][longDir]` is
--- set by Room.WrongDir, the wall line and the move timeout. The current room's own pick
--- (usableUnexplored -> M._stepRefusal) always read it; the backtrack and the patrol took their
--- first step from MAP.path / MAP.pathKnown, which did not. pathKnown also infers a link from a
--- neighbour's reported opposite exit, so the refused exit came back on every call. Live,
+-- THE WALLS THE SERVER NAMED, a session belief (never on the saved `ataxia` table): `noExit[room]
+-- [longDir]` from Room.WrongDir only, and the wall count `streak`. Cleared at each ripple reset,
+-- resume and `mnem explore`; `noExit` also by the once-per-ripple failed-exit rescue.
+local function wallState()
+  ataxiaTemp = ataxiaTemp or {}
+  local w = ataxiaTemp.mnemWalls
+  if type(w) ~= "table" then w = {}; ataxiaTemp.mnemWalls = w end
+  if type(w.noExit) ~= "table" then w.noExit = {} end
+  return w
+end
+M._wallState = wallState -- for the tests
+
+-- A STEP THE SERVER REFUSED IS NEVER ROUTED AGAIN (v4.7.605). The current room's own pick
+-- (usableUnexplored -> M._stepRefusal) always read `explore.failed`; the backtrack and the patrol
+-- took their first step from MAP.path / MAP.pathKnown, which did not. pathKnown also infers a link
+-- from a neighbour's reported opposite exit, so the refused exit came back on every call. Live,
 -- 2026-12-04, ripple 44: "room clear -> moving n." / "wall (n, server) -> condemned;
 -- rerouting." again and again in a room with exits northeast and south only, in fire.
--- Both route functions take this test as `blocked`.
+-- Both route functions take this test as `blocked`. It reads ONLY what Room.WrongDir wrote: the
+-- server's own word that the exit does not exist. The other marks in `explore.failed` (the move
+-- timeout, the wall line, the ice-slip cap) can stand on a real exit -- a queue wipe or lag times
+-- a walked edge out -- so they keep their old reach, the room's own pick (deep review of v4.7.605:
+-- a timeout on a walked edge cut a part of the grid off for the rest of the ripple).
 local function condemnedStep(num, dir)
-  local f = M.explore.failed and M.explore.failed[num]
+  local f = wallState().noExit[num]
   if not f then return false end
   local nd = (MAP.normDir and MAP.normDir(dir)) or dir
   return f[nd] == true
@@ -350,17 +365,20 @@ M._condemnedStep = condemnedStep -- for the tests
 -- THE SAME WALL THREE TIMES STOPS THE SWEEP (v4.7.605; the maintainer, 2026-12-04: "It should've
 -- realized that after sending the message 3 to 5 times"). Each wall the server names (Room.WrongDir)
 -- and each pick of an exit that is already condemned here counts, while the direction stays the
--- same and no arrival comes between them (the arrival clears the count). condemnedStep is the fix;
--- this count is the backstop for a room that changes its number (dead reckoning) and for any
--- chooser that does not ask condemnedStep. Returns the count with this one.
+-- same and no ARRIVAL AFTER A MOVE comes between them. A look does not clear the count: under dead
+-- reckoning a look can re-invent the room's number, and the refused direction is then not
+-- condemned in the "new" room, so condemnedStep alone would let the loop through. condemnedStep
+-- is the fix; this count is the backstop for that and for any chooser that does not ask
+-- condemnedStep. Returns the count with this one.
 local function wallStreak(dir)
   local nd = (MAP.normDir and MAP.normDir(dir)) or tostring(dir)
-  local s = M.explore.wallStreak
+  local w = wallState()
+  local s = w.streak
   if s and s.dir == nd then
     s.n = s.n + 1
   else
     s = { dir = nd, n = 1 }
-    M.explore.wallStreak = s
+    w.streak = s
   end
   return s.n
 end
@@ -692,7 +710,7 @@ function M.onRippleReset()
   M.explore._noExitLooks = nil
   M.explore._noExitHolds = nil
   M.explore._retriedFailed = nil
-  M.explore.wallStreak = nil
+  if ataxiaTemp then ataxiaTemp.mnemWalls = nil end -- the server's walls and the wall count
   ataxiaTemp = ataxiaTemp or {}
   -- MAX_CHASES is documented "per ripple" and was only ever reset on reload.
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt = nil, nil
@@ -1731,6 +1749,9 @@ function M.onWrongDir(dir)
   if from and not M.explore.tacticalMove then -- a tactical move walks a KNOWN edge; never condemn it
     M.explore.failed[from] = M.explore.failed[from] or {}
     M.explore.failed[from][nd] = true
+    local noExit = wallState().noExit -- the server's word: no route uses it again (v4.7.605)
+    noExit[from] = noExit[from] or {}
+    noExit[from][nd] = true
     if MAP.rooms and MAP.rooms[from] and MAP.rooms[from].exits then
       MAP.rooms[from].exits[nd] = nil -- drop the non-existent exit from the known graph
     end
@@ -2143,6 +2164,7 @@ function M._exploreTick()
     if hasFailed and not M.explore._retriedFailed then
       M.explore._retriedFailed = true
       M.explore.failed = {}
+      wallState().noExit = {} -- one more try for the server's walls too; the wall count stays
       M._exploreEcho("<grey>clearing failed exits and retrying before giving up.")
       return M._exploreTick()
     end
@@ -2372,7 +2394,7 @@ function M._exploreResume(reason)
   M.explore.fromRoom, M.explore.fromDir = nil, nil
   M.explore.failed = {}
   M.explore._retriedFailed = nil -- fresh one-shot failed-exit retry for this ripple
-  M.explore.wallStreak = nil
+  if ataxiaTemp then ataxiaTemp.mnemWalls = nil end -- the server's walls and the wall count
   M.explore.hunting = false
   M.explore.patrolQueue = nil
   M.explore.patrolLoops = 0
@@ -2436,7 +2458,7 @@ function M.exploreOn()
   M.explore.fromRoom, M.explore.fromDir = nil, nil
   M.explore.failed = {}
   M.explore._retriedFailed = nil
-  M.explore.wallStreak = nil
+  if ataxiaTemp then ataxiaTemp.mnemWalls = nil end -- the server's walls and the wall count
   M.explore.hunting = false
   M.explore.patrolQueue = nil
   M.explore.patrolLoops = 0
@@ -2608,7 +2630,8 @@ function M._onExploreRoom()
       and MAP.current == M.explore.fromRoom
   end
   if not sameRoom then -- a genuine arrival (or we weren't moving): end the move
-    M.explore.wallStreak = nil -- an arrival ends a wall streak (v4.7.605)
+    -- An arrival after a move ends a wall count; a look (not moving) does not (v4.7.605).
+    if M.explore.moving then wallState().streak = nil end
     M.explore.moving = false
     M.explore.tacticalMove = false
     if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end

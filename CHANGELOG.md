@@ -17,14 +17,17 @@ exit "self-corrects"; no code made that true.
 
 **The fix.**
 - `MAP.path` and `MAP.pathKnown` (005) take an optional `blocked(room, dir)` test. The explorer passes
-  its failed marks, so no route crosses a refused exit, also one that only the inference made.
+  the walls that the server named (`Room.WrongDir`), so no route crosses them, also a link that only the
+  inference made. A move timeout or a wall line does not block a route: those marks can stand on a real
+  exit after a queue wipe or lag, and they keep their old effect on the room's own pick.
 - `M._exploreMove` (008) refuses a new pick of a direction that the server refused from this room. It
   sends nothing and says "not moving <dir>: the server said there is no exit <dir> here; rerouting."
-- The backstop: three walls or refused picks in the same direction with no arrival between them stop
-  the explorer with the reason "move by hand, then mnem explore". This also covers a room that changes
-  its number.
+- The backstop: three walls or refused picks in the same direction with no arrival after a move between
+  them stop the explorer with the reason "move by hand, then mnem explore". A look does not clear the
+  count, so a room that a look gives a new number (dead reckoning) is also covered. The walls and the
+  count are session state (`ataxiaTemp.mnemWalls`), cleared at each ripple, resume and `mnem explore`.
 
-Tests: five cases in `test_mnemosyne.lua`; each fix, reverted, fails its test. Docs:
+Tests: seven cases in `test_mnemosyne.lua`; each part of the fix, reverted, fails one of them. Docs:
 `.claude/projects/mnemosyne/07-explorer.md`, `.claude/AGENTS.md` ("Fix every consumer").
 
 ## 2026-12-04 - v4.7.604: gowade goes on after a refusal that names its cause

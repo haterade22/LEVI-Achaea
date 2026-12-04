@@ -745,7 +745,9 @@ Two corollaries that cost a death between them:
   The same fault came back for walls (v4.7.605): `explore.failed` was read by the room's own pick
   only, and `MAP.pathKnown` rebuilt the refused exit from a neighbour's opposite exit, so the
   explorer sent one wall without end. A comment said the mark "self-corrects"; no code read it.
-  A claim that a loop ends needs a test that runs the loop twice.
+  A claim that a loop ends needs a test that runs the loop twice. And route around only what the
+  SERVER refused: the first fix also blocked routes on move-timeout marks, which can stand on a
+  real exit; the deep review showed one timeout on a walked edge cutting off part of the grid.
 - **A "first step only" check is enough for a re-decided walk.** Each arrival re-plans, so
   refusing to ENTER a hazard is equivalent to refusing to traverse it, and far cheaper than
   filtering whole paths.

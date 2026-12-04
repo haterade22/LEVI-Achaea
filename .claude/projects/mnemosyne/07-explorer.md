@@ -88,17 +88,26 @@ again and again, in a burning room whose exits were northeast and south only. No
 
 - `MAP.path(from, to, blocked)` and `MAP.pathKnown(from, to, blocked)` (005) skip each step for which
   `blocked(room, longDir)` is true, also a link that only the reverse inference made. The explorer passes
-  `condemnedStep` (008), which reads `explore.failed`. The map window (006) calls `MAP.path` without it.
+  `condemnedStep` (008). It reads only `ataxiaTemp.mnemWalls.noExit`, which `M.onWrongDir` writes: the
+  server's own word that the exit does not exist. The other marks in `explore.failed` (the move timeout,
+  the wall line, the ice-slip cap) can stand on a real exit (a queue wipe or lag times a walked edge out),
+  so they keep their old reach: the room's own pick only. The deep review of v4.7.605 found that a timeout
+  mark on a walked edge, read by the routes, cut a part of the grid off for the rest of the ripple. The map
+  window (006) calls `MAP.path` without `blocked`.
 - `M._exploreMove` refuses a new pick of a direction that is condemned from the current room. It sends
   nothing, echoes "not moving <dir>: the server said there is no exit <dir> here; rerouting." and re-ticks.
   A retry of the move in flight is not a new pick.
 - **The backstop (the maintainer: "It should've realized that after sending the message 3 to 5 times"):**
-  `explore.wallStreak` counts each `Room.WrongDir` and each refused pick in the SAME direction with no arrival
-  between them. At `WALL_STREAK_STOP` (3) the sweep stops with its reason ("move by hand, then mnem
-  explore"). An arrival and each ripple reset clear the count. It covers a room that changes its number
-  (dead reckoning) and any chooser that does not ask `condemnedStep`.
+  `ataxiaTemp.mnemWalls.streak` counts each `Room.WrongDir` and each refused pick in the SAME direction with
+  no arrival after a move between them. At `WALL_STREAK_STOP` (3) the sweep stops with its reason ("move by
+  hand, then mnem explore"). An arrival after a move, each ripple reset, each resume and `mnem explore` clear
+  the count. A look with no move in flight does not: under dead reckoning a look can give the room a new
+  number, where the refused direction is not condemned, and the count still stops the loop. The once-per-ripple
+  failed-exit rescue clears `noExit` but keeps the count.
 
-Tests: `test_mnemosyne.lua`, the five cases after "pathKnown routes over the exit graph".
+Tests: `test_mnemosyne.lua`, the seven cases after "pathKnown routes over the exit graph". Each part of the
+fix, reverted, fails one of them (the patrol's `blocked`, the arrival reset, a reset on a look, a route that
+reads `explore.failed`, the `noExit` write).
 
 **Rubble (v4.7.357).** "You begin to slowly clamber over the rubble that blocks your way." means the
 move is happening, slowly -- and the Psion's Earthquake boon now piles rubble on our own exits. Trigger

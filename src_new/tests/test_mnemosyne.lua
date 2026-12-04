@@ -4097,11 +4097,26 @@ describe("ripple map graph", function()
     MAP.reset()
     MAP.onRoom(2, "B", { south = 1, east = 0 }, nil) -- B keeps an unexplored east
     MAP.onRoom(1, "A", {}, nil)                      -- standing in A; nothing unexplored here
-    M.explore.failed = {}
+    M.explore.failed, ataxiaTemp.mnemWalls = {}, nil
     expect(M._nextExploreStep()).toBe("n")           -- the inferred north, as live
-    M.explore.failed = { [1] = { north = true } }    -- Room.WrongDir condemned it
+    M.explore.failed = { [1] = { north = true } }    -- a move TIMEOUT mark alone (deep review, R1)...
+    expect(M._nextExploreStep()).toBe("n")           -- ...keeps its old reach: it may stand on a real exit
+    ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } } } -- Room.WrongDir: the server's word
     expect(M._nextExploreStep()).toBeNil()           -- before v4.7.605: "n" again, without end
-    M.explore.failed = {}
+    M.explore.failed, ataxiaTemp.mnemWalls = {}, nil
+  end)
+
+  it("the patrol never takes a first step that the server refused here", function()
+    MAP.reset()
+    MAP.onRoom(1, "A", { east = 2 }, nil)
+    MAP.onRoom(2, "B", { west = 1, east = 3 }, "east")
+    MAP.onRoom(3, "C", { west = 2 }, "east")         -- standing in 3; the grid is swept
+    M.explore.patrolQueue, M.explore.patrolLoops, ataxiaTemp.mnemWalls = nil, 0, nil
+    expect(M._nextPatrolStep()).toBe("w")
+    M.explore.patrolQueue = nil
+    ataxiaTemp.mnemWalls = { noExit = { [3] = { west = true } } }
+    expect(M._nextPatrolStep()).toBeNil()            -- every route starts with the refused west
+    M.explore.patrolQueue, M.explore.patrolLoops, ataxiaTemp.mnemWalls = nil, 0, nil
   end)
 
   it("never sends a direction the server refused here; the third pick stops the sweep", function()
@@ -4113,8 +4128,7 @@ describe("ripple map graph", function()
       MAP.reset()
       MAP.onRoom(1, "A", { south = 0 }, nil)
       M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
-      M.explore.wallStreak = nil
-      M.explore.failed = { [1] = { north = true } }
+      ataxiaTemp.mnemWalls = { noExit = { [1] = { north = true } } }
       M._exploreMove("n")
       expect(sent).toBe(0)
       expect(M.explore.moving).toBeFalse()
@@ -4126,7 +4140,7 @@ describe("ripple map graph", function()
       expect(M.explore.on).toBeFalse()                -- stopped, with its reason
     end)
     if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
-    M.explore.on, M.explore.moving, M.explore.failed, M.explore.wallStreak = false, false, {}, nil
+    M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
     send, M.swarm = realSend, realSwarm
     if not ok then error(err, 0) end
   end)
@@ -4135,18 +4149,45 @@ describe("ripple map graph", function()
     local ok, err = pcall(function()
       MAP.reset()
       MAP.onRoom(1, "A", { south = 0 }, nil)
-      M.explore.on, M.explore.failed, M.explore.wallStreak = true, {}, nil
+      M.explore.on, M.explore.failed, ataxiaTemp.mnemWalls = true, {}, nil
       for _ = 1, 2 do
         M.explore.moving, M.explore.tacticalMove, M.explore.fromRoom, M.explore.fromDir = true, false, 1, "n"
         M.onWrongDir("n")
         expect(M.explore.on).toBeTrue()
       end
+      expect(M._condemnedStep(1, "n")).toBeTrue()      -- Room.WrongDir is the server's word: no route uses it
       M.explore.moving, M.explore.fromRoom, M.explore.fromDir = true, 1, "n"
       M.onWrongDir("n")
       expect(M.explore.on).toBeFalse()
     end)
     if M._explTickT then killTimer(M._explTickT); M._explTickT = nil end
-    M.explore.on, M.explore.moving, M.explore.failed, M.explore.wallStreak = false, false, {}, nil
+    M.explore.on, M.explore.moving, M.explore.failed, ataxiaTemp.mnemWalls = false, false, {}, nil
+    if not ok then error(err, 0) end
+  end)
+
+  -- Deep review of v4.7.605: an arrival after a move ends the count; a look (not moving) must not,
+  -- or a look that re-invents the room's number under dead reckoning resets it every time.
+  it("a look does not end a wall count; an arrival after a move does", function()
+    local realSend, realSwarm = send, M.swarm
+    local ok, err = pcall(function()
+      send = function() end
+      M.swarm = {}
+      MAP.reset()
+      MAP.onRoom(1, "A", { south = 0 }, nil)
+      M.explore.on, M.explore.moving, M.explore.tacticalMove = true, false, false
+      ataxiaTemp.mnemWalls = { noExit = {}, streak = { dir = "north", n = 2 } }
+      M._onExploreRoom()                               -- a look in the same room, not moving
+      expect(ataxiaTemp.mnemWalls.streak.n).toBe(2)
+      M.explore.moving, M.explore.fromRoom = true, 1
+      MAP.onRoom(2, "B", { north = 1 }, "south")       -- we walked south into B
+      M._onExploreRoom()                               -- the arrival
+      expect(ataxiaTemp.mnemWalls.streak).toBeNil()
+    end)
+    for _, k in ipairs({ "_explTickT", "_explMoveT", "_explWatchT", "_glanceT" }) do
+      if M[k] then killTimer(M[k]); M[k] = nil end
+    end
+    M.explore.on, M.explore.moving, M.explore.settling, ataxiaTemp.mnemWalls = false, false, false, nil
+    send, M.swarm = realSend, realSwarm
     if not ok then error(err, 0) end
   end)
 
