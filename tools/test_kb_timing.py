@@ -1169,8 +1169,12 @@ class RealLogs(unittest.TestCase):
     def test_every_log_parses_except_the_one_with_no_stamps(self):
         skipped = [log.name for log in self.logs if log.family is None]
         # Zax's log (filed 2026-11-14) stamps its own target lines, not its prompts.
+        # The Bravado deaths (filed 2026-12-04) are a death-screen excerpt (wades/deaths): the recorder
+        # puts its own time before every line, so no prompt family matches; its prompts all read full
+        # health under Bravado, so they hold no timing to measure anyway.
         self.assertEqual(skipped, ["2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt",
-                                   "2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt"])
+                                   "2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt",
+                                   "2026-12-04_bravado-blazing-deaths.txt"])
 
     def test_the_stamps_never_go_back(self):
         for log in self.logs:
