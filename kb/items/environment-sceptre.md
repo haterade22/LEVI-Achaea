@@ -35,7 +35,12 @@ gems come from stockings.
 | Trade | A gem is worth 2 bound credits. The sceptre itself cannot be traded in |
 
 **Not known:** the answer to `SCEPTRE UNATTUNE`, its cost, the name of an unattuned gem, and whether
-`SCEPTRE INFO` lists an environment with no gem. Ours had at least one in each of the 37.
+`SCEPTRE INFO` lists an environment with no gem. Ours had at least one in each of the 37. The first
+`levi sceptre fill` (2026-12-03 or 04) saw the answer, but Mudlet started again before we read its rows.
+
+**Known from that run (OURS):** a gem of another environment, after `SCEPTRE UNATTUNE`, goes into an
+environment that is short. Seven did: Storm, Trees, Vessel and Tundra became full, and no unattuned gem stayed
+in the inventory (`kb/raw/live/sceptre_after_fill_2026-12-04.txt`).
 
 ## Ours, 2026-12-03
 
@@ -48,6 +53,10 @@ worth 194 bound credits.
 
 After `levi sceptre insert` (18:00): 33 environments are full. Storm, Trees and Vessel have 4 gems and Tundra has 5.
 We hold 104 gems, all of them spare.
+
+After `levi sceptre fill` (2026-12-04, 09:21 to 09:23): all 37 environments are full (`3  n/a`), and we
+hold 97 gems: 104 - 7. All of them are spare, worth 194 bound credits. A second `levi sceptre fill` sends
+nothing ("Sceptre: no gem to insert."): `kb/raw/live/sceptre_after_fill_2026-12-04.txt`.
 
 ## For our code
 

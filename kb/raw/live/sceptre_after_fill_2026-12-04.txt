@@ -1,0 +1,54 @@
+Source: OURS (Leviticus, profile on v4.7.598), 2026-12-04, 09:21, rows 402 to 445 of the live Mudlet buffer, unedited.
+`levi sceptre fill` ran first, in an earlier Mudlet session: its rows (and the game's answer to SCEPTRE UNATTUNE) were
+lost when Mudlet started again. This is the next run of `levi sceptre fill`, after that restart: it read SCEPTRE INFO,
+found no environment short, and sent nothing. The row that begins with (LEVI) is our own echo.
+
+Environment               Level           Progress
+-------------------------------------------------------------------------------
+Beach                     3               n/a
+Blighted                  3               n/a
+Catacombs                 3               n/a
+Constructed underground   3               n/a
+Desert                    3               n/a
+Earthen                   3               n/a
+Flames                    3               n/a
+Forest                    3               n/a
+Freshwater                3               n/a
+Garden                    3               n/a
+Grasslands                3               n/a
+Hills                     3               n/a
+Jungle                    3               n/a
+Lava Fields               3               n/a
+Magma Caves               3               n/a
+Mountains                 3               n/a
+Natural underground       3               n/a
+Ocean                     3               n/a
+Ocean floor               3               n/a
+Path                      3               n/a
+Planar Highway            3               n/a
+Polar                     3               n/a
+River                     3               n/a
+Road                      3               n/a
+Ruins                     3               n/a
+Sewer                     3               n/a
+Skies                     3               n/a
+Stars                     3               n/a
+Storm                     3               n/a
+Swamp                     3               n/a
+Trees                     3               n/a
+Tundra                    3               n/a
+Urban                     3               n/a
+Valley                    3               n/a
+Vessel                    3               n/a
+Wastelands                3               n/a
+Water                     3               n/a
+-------------------------------------------------------------------------------
+
+(LEVI): Sceptre: no gem to insert.
+
+--- GMCP Char.Items.List (location inv), asked with Char.Items.Inv at 09:23: 685 items. Of them, 97 are
+--- named "... gem of the <environment>", and no name says unattuned. The other two names with "gem of" are a gem
+--- of cloaking and "haematite with elemental facets". Counted by environment:
+Beach=3, Blighted=6, Catacombs=4, Constructed underground=6, Desert=2, Flames=4, Forest=9, Freshwater=8, Grasslands=1,
+Hills=1, Jungle=1, Magma Caves=9, Mountains=2, Natural underground=2, Ocean=1, Path=2, Planar Highway=6, Polar=1, River=1,
+Ruins=4, Sewer=4, Skies=1, Stars=3, Urban=8, Wastelands=6, Water=2

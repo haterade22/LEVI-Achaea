@@ -71,7 +71,9 @@ automate this". The rules of the game: `kb/items/environment-sceptre.md`.
   sweeps, while the basher is on with a denizen here, or below 90% health.
 - At the end it asks the game for the new list: that is the proof.
 - **Live, 2026-12-03:** `levi sceptre insert` put 145 of 145 gems in, in 289 s, with no retry (`kb/raw/live/sceptre_insert_run_2026-12-03.txt`).
-  `levi sceptre fill` has not run in the game yet.
+  `levi sceptre fill` put the last 7 in (Storm 2, Trees 2, Vessel 2, Tundra 1): all 37 environments are full, and 97 gems
+  stay, none of them unattuned (`kb/raw/live/sceptre_after_fill_2026-12-04.txt`). Mudlet started again before we read
+  that run's rows, so the answer to `SCEPTRE UNATTUNE` is still not captured; the code does not need it.
 
 ## Duplicates (`stocklog extras`)
 
