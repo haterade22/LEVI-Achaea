@@ -389,10 +389,28 @@ local ok, err = pcall(function()
       local echoes = 0
       ataxiaEcho = function() echoes = echoes + 1 end
       ataxiaTemp.swarmHold = true
+      mock.active_timers = {}
       ataxiaBasher_cqDiagnose("a greater fire elemental's scald")
       ataxiaBasher_cqDiagnose("a greater fire elemental's burn, blackout")
+      mock.fire_timers()
       ataxiaEcho = function() end
       expect(echoes).toBe(1)
+    end)
+
+    -- v4.7.608: the gag Denizen Clean-up 2 now deletes the scald line, and an echo made in that
+    -- trigger pass goes with the line.
+    it("the 'DIAGNOSE held' echo comes after the trigger pass (a tempTimer(0)), not inside it", function()
+      fresh("", 100)
+      local echoes = {}
+      ataxiaEcho = function(m) echoes[#echoes + 1] = m end
+      ataxiaTemp.swarmHold = true
+      mock.active_timers = {}
+      ataxiaBasher_cqDiagnose("a greater fire elemental's scald")
+      expect(#echoes).toBe(0)
+      mock.fire_timers()
+      ataxiaEcho = function() end
+      expect(#echoes).toBe(1)
+      expect(echoes[1]:find("DIAGNOSE held", 1, true) ~= nil).toBeTrue()
     end)
   end)
 

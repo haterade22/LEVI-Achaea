@@ -1501,7 +1501,15 @@ function ataxiaBasher_cqDiagnose(source)
   -- differently, and one hold is one echo per CQ_DIAGNOSE_SAY_GAP whichever line asked.
   if T.cqDiagnoseSaid ~= held or (nowT - (tonumber(T.cqDiagnoseSaidAt) or 0)) >= CQ_DIAGNOSE_SAY_GAP then
     T.cqDiagnoseSaid, T.cqDiagnoseSaidAt = held, nowT
-    ataxiaEcho("DIAGNOSE held -- " .. why .. ".")
+    -- After the trigger pass: the asking line can be deleted in the same pass (trigger 348 deletes its
+    -- own line, and the gag Denizen Clean-up 2 deletes the scald and ablaze lines since v4.7.608), and
+    -- an echo made during the pass goes with it. Same reason as proneHoldSay (003).
+    local text = "DIAGNOSE held -- " .. why .. "."
+    if tempTimer then
+      tempTimer(0, function() if ataxiaEcho then ataxiaEcho(text) end end)
+    elseif ataxiaEcho then
+      ataxiaEcho(text)
+    end
   end
   return false, held
 end

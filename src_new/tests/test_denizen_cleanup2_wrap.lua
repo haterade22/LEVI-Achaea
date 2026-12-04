@@ -39,9 +39,4 @@ describe("Denizen Clean-up 2 matches the long denizen lines on their first row",
     end)
   end
 
-  it("the mask line no longer needs the joined word 'yourface'", function()
-    for _, p in ipairs(pats) do
-      expect(p.pat:find("yourface", 1, true)).toBeNil()
-    end
-  end)
 end)

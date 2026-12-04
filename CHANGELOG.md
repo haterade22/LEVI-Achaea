@@ -14,9 +14,16 @@ Balorr's stare.
 **What changed.** Each of the nine is now type 2 (a substring) with an early phrase of the first row. The
 row of `check_wrap.py`'s allowlist for this file is removed: the file has no long pattern now. The second
 row of a wrapped line is not hidden, as before for every gagged line that wraps.
+Four of the phrases do not name "you". If the game sends the same attack against a groupmate, the gag
+now hides that line too while the basher runs (no such line is captured).
+
+**The "DIAGNOSE held" echo.** The scald and ablaze triggers (`unknown_checks/005`, `006`) can print
+"DIAGNOSE held" on the line that the gag now deletes, and an echo made in that trigger pass goes with the
+line. `ataxiaBasher_cqDiagnose` now prints it after the pass (a `tempTimer(0)`), as `proneHoldSay` does
+since v4.7.603. A new test in `test_basher_diagnose_shield.lua` fails without the change.
 
 **Test.** `test_denizen_cleanup2_wrap.lua` runs the real patterns against each line wrapped at 100, 119 and
-124 columns. With the old patterns, 10 of its 11 tests fail. The lines are modelled on the old patterns;
+124 columns. With the old patterns, all 9 line tests fail. The lines are modelled on the old patterns;
 `kb/raw/` has no capture of them.
 
 ---
