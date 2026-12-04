@@ -612,7 +612,7 @@ end
 
 -- BFS over walked edges from `fromNum` to `toNum`; returns a list of SHORT
 -- direction steps to send, or nil if unreachable.
--- `blocked(num, dir)` (optional, v4.7.603): a step from room `num` in the long direction `dir` for
+-- `blocked(num, dir)` (optional, v4.7.605): a step from room `num` in the long direction `dir` for
 -- which it returns true is never part of a route. The explorer passes the exits the server refused.
 function MAP.path(fromNum, toNum, blocked)
   fromNum = tonumber(fromNum) or fromNum
@@ -650,7 +650,7 @@ end
 -- Legacy) fakes gmcp exits, so a move's direction can't always be determined and its walked
 -- edge is dropped, fragmenting MAP.path's graph. Routing over the known graph still reaches
 -- it. A wrong (faked) exit fails the move and the explorer marks it failed; that mark ends
--- the error ONLY because the explorer passes it back here as `blocked` (v4.7.603). Before
+-- the error ONLY because the explorer passes it back here as `blocked` (v4.7.605). Before
 -- that, nothing on this path read the mark, and the reverse link below rebuilt the refused
 -- exit on every call: the explorer sent the same wall ("wall (n, server) -> condemned;
 -- rerouting", then "moving n" again) without end, 2026-12-04, ripple 44.

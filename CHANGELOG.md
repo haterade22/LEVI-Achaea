@@ -2,6 +2,31 @@
 
 ---
 
+## 2026-12-04 - v4.7.605: the explorer never sends a wall twice
+
+**What the player saw.** In a wade at ripple 44 the explorer printed "room clear -> moving n." and
+"wall (n, server) -> condemned; rerouting." again and again. The room had exits northeast and south
+only, and it was on fire, so each pass cost health. The maintainer: "It should've realized that after
+sending the message 3 to 5 times".
+
+**Why.** `M.onWrongDir` marked north as failed for the room, but only the room's own pick read that mark.
+The backtrack and the patrol took their first step from `MAP.path` / `MAP.pathKnown`, which did not.
+`MAP.pathKnown` also infers a link from a neighbour's opposite exit: the room to the north reported an
+exit south, so the map gave our room an exit north again on every call. A comment said that a faked
+exit "self-corrects"; no code made that true.
+
+**The fix.**
+- `MAP.path` and `MAP.pathKnown` (005) take an optional `blocked(room, dir)` test. The explorer passes
+  its failed marks, so no route crosses a refused exit, also one that only the inference made.
+- `M._exploreMove` (008) refuses a new pick of a direction that the server refused from this room. It
+  sends nothing and says "not moving <dir>: the server said there is no exit <dir> here; rerouting."
+- The backstop: three walls or refused picks in the same direction with no arrival between them stop
+  the explorer with the reason "move by hand, then mnem explore". This also covers a room that changes
+  its number.
+
+Tests: five cases in `test_mnemosyne.lua`; each fix, reverted, fails its test. Docs:
+`.claude/projects/mnemosyne/07-explorer.md`, `.claude/AGENTS.md` ("Fix every consumer").
+
 ## 2026-12-04 - v4.7.604: gowade goes on after a refusal that names its cause
 
 **Why.** The maintainer, 2026-12-04, on two game lines: "Your city is not focusing upon an astronomical body. This means

@@ -4074,7 +4074,7 @@ describe("ripple map graph", function()
     expect(steps and steps[1]).toBe("e")      -- ...but the known-exit graph routes east to B
   end)
 
-  -- A REFUSED STEP IS NEVER ROUTED AGAIN (v4.7.603). Live 2026-12-04, ripple 44: "room clear ->
+  -- A REFUSED STEP IS NEVER ROUTED AGAIN (v4.7.605). Live 2026-12-04, ripple 44: "room clear ->
   -- moving n." / "wall (n, server) -> condemned; rerouting." without end, in a room whose exits
   -- were northeast and south only. The north came back from pathKnown's reverse link.
   it("MAP.path skips a step that `blocked` refuses", function()
@@ -4100,7 +4100,7 @@ describe("ripple map graph", function()
     M.explore.failed = {}
     expect(M._nextExploreStep()).toBe("n")           -- the inferred north, as live
     M.explore.failed = { [1] = { north = true } }    -- Room.WrongDir condemned it
-    expect(M._nextExploreStep()).toBeNil()           -- before v4.7.603: "n" again, without end
+    expect(M._nextExploreStep()).toBeNil()           -- before v4.7.605: "n" again, without end
     M.explore.failed = {}
   end)
 

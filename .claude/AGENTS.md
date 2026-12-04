@@ -742,7 +742,7 @@ Two corollaries that cost a death between them:
 - **Fix every consumer, not the one you were looking at.** The first pass filtered the
   unexplored-exit chooser; the PATHFINDER, the escape ladder and the panic tumble all still
   routed in. Grep for every place that picks a destination.
-  The same fault came back for walls (v4.7.603): `explore.failed` was read by the room's own pick
+  The same fault came back for walls (v4.7.605): `explore.failed` was read by the room's own pick
   only, and `MAP.pathKnown` rebuilt the refused exit from a neighbour's opposite exit, so the
   explorer sent one wall without end. A comment said the mark "self-corrects"; no code read it.
   A claim that a loop ends needs a test that runs the loop twice.

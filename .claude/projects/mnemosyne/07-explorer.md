@@ -79,7 +79,7 @@ after MOVE_TIMEOUT:
 A condemned exit is recorded per-room in `explore.failed` (keyed by canonical `MAP.normDir`). Every way a move
 can fail writes it: `Room.WrongDir` (`M.onWrongDir`), the wall line, the move timeout.
 
-**A condemned exit is never routed or sent again (v4.7.603).** Until v4.7.602 only the current room's own pick
+**A condemned exit is never routed or sent again (v4.7.605).** Until v4.7.602 only the current room's own pick
 read `explore.failed` (`usableUnexplored` -> `M._stepRefusal`). The backtrack (`M._backtrackStep`) and the
 patrol (`M._nextPatrolStep`) took their first step from `MAP.path` / `MAP.pathKnown`, which did not read it, and
 `MAP.pathKnown` infers a link from a neighbour's reported opposite exit, so the refused exit came back on every

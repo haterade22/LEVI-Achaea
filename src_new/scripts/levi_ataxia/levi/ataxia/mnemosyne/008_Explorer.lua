@@ -48,7 +48,7 @@ M.explore = M.explore or { on = false, moving = false, failed = {} }
 local TICK_DELAY = 0.5 -- on ARRIVAL: let the new room's denizens (Char.Items) load before deciding, so we don't walk past a room whose mobs hadn't arrived yet
 local FAST_TICK = 0.15 -- on a DENIZEN change (a kill): denizensHere is already current, so react quickly -- snappier "killed the last mob -> move on"
 local MOVE_TIMEOUT = 5 -- a move that produces no arrival -> retry / unstick
-local WALL_STREAK_STOP = 3 -- the same refused direction this many times with no arrival -> the sweep stops (v4.7.603)
+local WALL_STREAK_STOP = 3 -- the same refused direction this many times with no arrival -> the sweep stops (v4.7.605)
 local MOVE_RETRIES = 1 -- re-send a stalled move this many times before condemning the exit
 local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait this long, do not re-send (v4.7.357)
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
@@ -331,7 +331,7 @@ local function planarStep(shortD)
   return nd ~= nil and MAP.OFFSETS ~= nil and MAP.OFFSETS[nd] ~= nil
 end
 
--- A STEP THE SERVER REFUSED IS NEVER ROUTED AGAIN (v4.7.603). `explore.failed[num][longDir]` is
+-- A STEP THE SERVER REFUSED IS NEVER ROUTED AGAIN (v4.7.605). `explore.failed[num][longDir]` is
 -- set by Room.WrongDir, the wall line and the move timeout. The current room's own pick
 -- (usableUnexplored -> M._stepRefusal) always read it; the backtrack and the patrol took their
 -- first step from MAP.path / MAP.pathKnown, which did not. pathKnown also infers a link from a
@@ -347,7 +347,7 @@ local function condemnedStep(num, dir)
 end
 M._condemnedStep = condemnedStep -- for the tests
 
--- THE SAME WALL THREE TIMES STOPS THE SWEEP (v4.7.603; the maintainer, 2026-12-04: "It should've
+-- THE SAME WALL THREE TIMES STOPS THE SWEEP (v4.7.605; the maintainer, 2026-12-04: "It should've
 -- realized that after sending the message 3 to 5 times"). Each wall the server names (Room.WrongDir)
 -- and each pick of an exit that is already condemned here counts, while the direction stays the
 -- same and no arrival comes between them (the arrival clears the count). condemnedStep is the fix;
@@ -1393,7 +1393,7 @@ function M._exploreMove(dir, isRetry)
   -- and "You tumble out of the room." cancels it. The swarm's own machinery re-decides once
   -- the tumble resolves (S.onTumbleDone), so dropping the step here loses nothing.
   if M.swarm and M.swarm.moveLocked and M.swarm.moveLocked() then return end
-  -- NEVER SEND A DIRECTION THE SERVER REFUSED FROM THIS ROOM (v4.7.603): see condemnedStep. A
+  -- NEVER SEND A DIRECTION THE SERVER REFUSED FROM THIS ROOM (v4.7.605): see condemnedStep. A
   -- retry re-sends the move in flight and is not a new pick.
   local here = MAP and MAP.current
   if not isRetry and not M.explore.tacticalMove and here and condemnedStep(here, dir) then
@@ -2608,7 +2608,7 @@ function M._onExploreRoom()
       and MAP.current == M.explore.fromRoom
   end
   if not sameRoom then -- a genuine arrival (or we weren't moving): end the move
-    M.explore.wallStreak = nil -- an arrival ends a wall streak (v4.7.603)
+    M.explore.wallStreak = nil -- an arrival ends a wall streak (v4.7.605)
     M.explore.moving = false
     M.explore.tacticalMove = false
     if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
