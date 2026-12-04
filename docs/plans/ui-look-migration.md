@@ -25,10 +25,11 @@ note `ui-style.md` has the link). When a stage changes the look, update that pag
 **Order.** Stage 1 first: every later stage uses its helpers, and the gate then holds each file that is done.
 Stages 2 to 6 can follow in any order; stage 2 is the one the player sees most.
 
-**Two faults found by the survey** (manual, section 11), fixed in the stage that touches their file:
+**Three faults found by the survey** (manual, section 11), fixed in the stage that touches their file:
 
 - The Why tab does not exist in the live chat (stage 2).
 - `levibars` cannot create a bar: `ataxia.bars.buildAll` has no caller (stage 2, or a fix of its own).
+- The Wilderness console names four `ansi*` colours that our colour table does not have (stage 2).
 
 ## Rules for each stage
 

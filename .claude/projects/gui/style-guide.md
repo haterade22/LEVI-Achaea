@@ -107,7 +107,9 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
 - **HUD bar** (a value in a text window). Ten cells after a 4-letter label. The filled cells are a background
   colour of the ramp: `green` at 66% or more, `goldenrod` (CAUTION) from 33% to 65%, `indian_red` (DANGER)
   under 33%. The empty cells are `#303030`. The value follows in `white`, and under 33% the word `LOW` follows
-  in `indian_red`. Write the cells as spaces with a background colour (`decho`), so the line stays ASCII.
+  in `indian_red`. Write the cells as spaces with a background colour (`decho`), so the line stays ASCII. A
+  bar of the target's health (the Limb Counter's `Mob` row) has its filled cells in `white` and no `LOW`: a low
+  value there is good news for us, so it takes no warning colour.
 - **HUD section.** A heading line `-- DPS ------------` in `grey`; rows of a `grey` label and a `white` value; a
   unit or a rate in `grey` after the value.
 - **Certainty.** A belief that is sure (90% or more) is HERE `green`. A belief that is likely but not sure is
@@ -150,7 +152,7 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   | `ON`, `YES`, `DONE`, `READY`, `SET` | `green` | HERE: done, on |
   | `OFF`, `NO`, `NONE` | `grey` | PLAIN: nothing to do. OFF is not an error, so it is not red |
   | `MISSING`, `FAILED`, `ERROR`, `FULL`, `REFUSED`, `DOWN` | `indian_red` | DANGER: it needs a fix |
-  | `WAIT`, `HOLD`, `QUEUED` | `goldenrod` | CAUTION: a hold |
+  | `WAIT`, `HOLD`, `QUEUED`, `PAUSED` | `goldenrod` | CAUTION: a hold |
   | `NEW` (a new version, a boon never seen) | `medium_purple` | NEW |
   | `?` after a value | `gold` | OPEN: not sure |
 
@@ -301,7 +303,7 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 | Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | `zgui.adjLabelstyle` frame, title `Map` in `gray` without the 8pt style | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the room we are in `green`, a direction `cyan` |
 | Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | `zgui.adjLabelstyle` frame, no title; tag colours per type (section 7) | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
 | Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | frame alpha 100%; box-drawing bars and headings; ramp `green`/`yellow`/`red`; `cyan` headings and values; `orange` for rage | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red` |
-| Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the chrome already; section titles `gold`, OFFENSE rows `yellow`, AUDIT `cyan`, IMMUNE `spring_green` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12; IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
+| Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the chrome already; section titles `gold`, OFFENSE rows `yellow`, AUDIT `cyan`, IMMUNE `spring_green` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12 (a boon row shows its rarity word in `grey` after the name); IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
 | Ripple Map | `ataxia.mnemosyne.map.window` | over the map, 496 x 294 | `mnemosyne/006_Ripple_Map_Window.lua` | the model | the model |
 
 **Bash Log tags.** One family per tag, from the highlight families of section 6:
@@ -309,11 +311,16 @@ font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buil
 | Tags | Family | Colour |
 |---|---|---|
 | `ATK`, `PEW` | LANDED: our attack | `chartreuse` |
-| `DEN` | DANGER: a denizen did something to us | `indian_red` |
+| `DEN` | DANGER: a denizen hit us or gave us an affliction | `indian_red` |
+| `TGT` | the target's state: shielded, slain, gone | `white` |
 | `CURE`, `SIP`, `MOSS`, `HERB` | GOOD: a cure or a heal | `medium_sea_green` |
-| `BRG` | OURS: our own resource | `DodgerBlue` |
+| `BRG`, `CAPE` | OURS: our own resource (battlerage, a death cape stack) | `DodgerBlue` |
 | `$$$$`, `HAR`, `MIN`, `ANT`, `FISH` | a gain: a value | `white` |
 | `BAL`, `HELL` | quiet status | `grey` |
+
+Today `DEN` also tags the target's state (`Coward shielded!`, `<id> slain!`, `Target is gone!`), the gold
+(`Yoinked their gold!`) and the cape (`Deathcape Stack Gained`), seen live on 2026-12-04. Stage 2 moves them to
+`TGT`, `$$$$` and `CAPE`: a kill must not look like a hit on us.
 
 **Windows that are not built at login** (a player can build them with `zshow <name>`, `zbash` or `slc gui`):
 cape gauge, room players, room denizens, affliction lock, afflictions, enemy, ally, prompt, stats, room info,
@@ -325,6 +332,11 @@ is built again or changed, it takes the chrome and the rules above. Two faults t
   lines go nowhere unless `why main on`. The target chat has a Why tab.
 - **`levibars` cannot create a bar.** `ataxia.bars.buildAll` (`016_buildVitalBars.lua:218`) has no caller in
   `src_new` (tests excluded); the alias only shows, hides or toggles bars that do not exist.
+- **The Wilderness console names four colours that our colour table does not have.**
+  `wildwalker/001_WildernessCoords.lua` writes `ansiLightBlack`, `ansiLightRed`, `ansiWhite` and `ansiGreen`;
+  the live `color_table` has none of them (asked through Mudlet on 2026-12-04). Our table replaces Mudlet's,
+  and a name that is not in it makes the render throw (`011_Bonuses.lua`, the note on `silver`). Not seen
+  live: the console draws only in the wilderness. Stage 2 writes the target colours of the Map row above.
 
 ## 12. Closed tables and the migration
 
@@ -334,7 +346,7 @@ for other meanings.
 | Table | Home | Rule |
 |---|---|---|
 | Rarity | `011_Bonuses.lua` (`common` green, `uncommon` deep_sky_blue, `rare` dark_violet, `epic` gold, `legendary` yellow, `mythic` red) | ONE table: `M.RARITY_COLOUR` in `007_History.lua` takes it (today legendary is `orange` there) |
-| Damage types | `011_Bonuses.lua` (Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple) | ONE table: the Limb Counter's `TAKEN_COLOUR` takes it, and its extra types (cutting and blunt as Physical; unblockable, shifting, excorable, raw) get rows in it |
+| Damage types | `011_Bonuses.lua` (Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple) | ONE table: the Limb Counter's `TAKEN_COLOUR` takes it. Its extra types get these rows: cutting and blunt are Physical `light_grey` (the word says which); unblockable `white`; shifting `aquamarine`; excorable `khaki`; raw `rosy_brown` |
 | Why tab systems | `034_Decision_Log.lua` `W.COLOURS` | `basher` loses `orange` (reserved) |
 | Player names | the player's NDB highlight colours (`ataxiaNDB.highlighting`) | the player's own choice |
 | Chat lines | the game's CONFIG COLOUR | the player's own choice |
