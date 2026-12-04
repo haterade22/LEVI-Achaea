@@ -697,6 +697,28 @@ function ataxia_loadCureHeartbeat()
 		end
 	end
 
+	-- THE MAGI KITE (review 2026-12-04): in its cast phase the round is the one cast, and this raw
+	-- `cast bloodboil` would take that equilibrium first; while its move is queued (K.movePending: out,
+	-- back, up, down) the move waits for the same equilibrium. Not in the waits next door and in the air
+	-- (fix review 2026-12-04): there the heal-up needs us cured. One row per prompt that wanted a cure.
+	local K = ataxia.mnemosyne and ataxia.mnemosyne.magiKite
+	if K and K.active and K.active() then
+		local okK, castNow = pcall(K.castReady)
+		castNow = okK and castNow
+		local okM, moving = false, false
+		if K.movePending then okM, moving = pcall(K.movePending) end
+		moving = okM and moving
+		if castNow or moving then
+			local want = ataxia_loadCureCommand()
+			if want and ataxia_decision then
+				ataxia_decision("cure", "hold", want .. " waits: " .. (castNow
+					and "the Magi kite's one cast goes first in the fight room"
+					or "the Magi kite's move waits for the equilibrium"))
+			end
+			return
+		end
+	end
+
 	local cmd = ataxia_loadCureReady()
 	if not cmd then return end
 	attemptedLockBreak = tempTimer(1.5, [[ attemptedLockBreak = nil ]])

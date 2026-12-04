@@ -36,6 +36,12 @@ patterns:
   type: 1
 ]]--
 
+-- THE MAGI KITE'S ONE CAST (2026-12-04, review): the proc's damage line is the AoE, so it steps us out
+-- (mnemosyne/018 K.onCast). Not the SIMULTANEITY line (general/012): that one also comes for a channel
+-- re-open and the defence set-up.
+if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyne.magiKite.onCast then
+  pcall(ataxia.mnemosyne.magiKite.onCast, "master of four")
+end
 -- The wade log (mnemosyne/020): one proc of the boon, counted per ripple (`out.procs`).
 if ataxiaWades and ataxiaWades.onProc then pcall(ataxiaWades.onProc, "Master of Four") end
 

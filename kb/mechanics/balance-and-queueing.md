@@ -341,7 +341,8 @@ show); `001` and `007` delete "... was added to your balance/equilibrium queue."
 **Not seen yet (UNVERIFIED).** No capture holds a move inside a server alias. Two things follow from the documented alias
 behaviour and are not measured: that a refused move piece inside the alias is HELD like a refused attack (rows 2685 and 428-433
 above show it for `mind crush` and `wield`/`combo`), and that the move costs the same. `free` waits for balance too, so a leap
-that needs only equilibrium now also waits for balance; whether LEAP needs balance is not captured.
+that needs only equilibrium now also waits for balance. LEAP itself costs 1.0 s of balance (OURS, "What a move costs" below);
+whether it is refused off balance is not captured.
 
 ## Retardation: only the last command happens
 
@@ -389,6 +390,7 @@ on these lines, and must not treat the exit as a wall.
 | Line | Cause | Balance | Source |
 |---|---|---|---|
 | `The ground seems to tilt and you fall with a thump.` | dizziness (we fall prone) | the fall TAKES balance; how long is not measured | CONFIRMED (user, 2026-10-15, `kb/raw/players/dizziness-fall-2026-10-15.txt`) |
+| `The world spins dizzyingly around you and you sway upon <mount>, before tumbling in a sprawl from your mount's back.` | dizziness, mounted: a queued MOUNTJUMP ran and failed; then `You lose purchase on <mount>.`, prone, on foot | `Balance used: 2.1s.` (one sample, OURS) | CONFIRMED OURS (`kb/raw/live/fire_elementals_kite_death_2026-12-04.txt`, 13:14:57.67). Two other mountjumps of the same dizzy minute went through: the throw is a chance, its rate is not measured |
 | `You slip and fall on the ice as you try to leave.` | an icy room | moving needs balance, but a slip does not take it | CONFIRMED (user, 2026-09-30) |
 
 Dizziness can be uncurable (the Mnemosyne boon Poindexter gives "permanent dizziness"), so the fall
@@ -396,6 +398,23 @@ can happen on any step of a run. The explorer handles it in `M.onDizzyFall()`
 (`src_new/scripts/.../mnemosyne/008_Explorer.lua`, trigger `mnemosyne/109`, v4.7.426): it re-sends
 the move and never condemns the exit. Since v4.7.515 the re-send is the one entry `lvmove` = `stand/<dir>`, so the
 step waits for the balance. Before, it was `stand;<dir>`: only the stand was queued, and the step went out raw at once.
+Since 2026-12-04 trigger 109 also reads the mounted throw, and a WATCHED swarm or kite move takes both lines first
+(`S.onDizzyFall` -> `S.onMoveTripped`, `mnemosyne/009`, the same path as gravehands): the same move again into the free
+queue, not the tumble that a lost move gets (`.claude/projects/mnemosyne/08-magi-kite.md`, "One cast per visit").
+
+## What a move costs: walk, leap, mountjump, tumble (OURS)
+
+| Move | Its line | Balance | Source |
+|---|---|---|---|
+| WALK (`<dir>`) | the new room only | no `Balance used:` line; the explorer walked again 0.67 s after a walk | OURS, `kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`:367-394 (the explorer's walks); no walk in that log shows the line |
+| LEAP (`leap <dir>`) | `You bunch your powerful muscles and launch yourself in a majestic leap ...` | `Balance used: 1.0s.` | OURS, the same log :2189 (one sample) |
+| MOUNTJUMP (`mountjump <dir>`) | `You pull back the reins on your mount and jump off to the <dir>.` | `Balance used: 1.0s.` | OURS, five samples: `raw/live/fire_elementals_kite_death_2026-12-04.txt` (two), `raw/live/dyissan_swarm_death_2026-11-30.txt`, `raw/live/vampire_death_2026-12-03.txt`, `raw/live/wall_mountjump_2026-12-02.txt` |
+| TUMBLE (`tumble <dir>`) | `You begin to tumble agilely to the <dir>.` ... `You tumble out of the room.` about 4 s later | 5.0 s, 6.3 s, 9.0 s (three samples) | OURS: the tumble section below; `raw/live/fire_elementals_kite_death_2026-12-04.txt`; `raw/logs/2026-12-04_bravado-blazing-deaths.txt`:503 |
+
+Every move needs equilibrium ("You are recovering equilibrium and cannot move yet.", above). A cast needs balance and
+equilibrium, so a jump INTO a fight room holds the first cast for its 1.0 s, and a walk does not. The Magi kite walks back
+into its fight room for that reason (2026-12-04, `.claude/projects/mnemosyne/08-magi-kite.md`). Whether a walk is refused off
+balance is not captured.
 
 ## A tumble's landing: the GMCP came before the text (2026-11-09)
 

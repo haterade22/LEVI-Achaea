@@ -1642,6 +1642,9 @@ function S.noteRoomHit(amount, dtype, text, nowT)
   if text == nil and ataxiaBasher_attackLineBefore then text = ataxiaBasher_attackLineBefore() end
   local src, who = S._roomHitSource(text, nowT)
   if src ~= "denizen" then return nil, who end
+  -- The Magi kite's record of each denizen's biggest attack (2026-12-04, mnemosyne/018 K.noteBlow): what
+  -- these denizens hit for is known before the first cast in their next room.
+  if M.magiKite and M.magiKite.noteBlow then pcall(M.magiKite.noteBlow, who, amount, dtype, nowT, text) end
   local list = ataxiaTemp.mnemRoomHits
   if type(list) ~= "table" then list = {}; ataxiaTemp.mnemRoomHits = list end
   list[#list + 1] = { t = nowT, amount = amount, room = room }
@@ -2398,18 +2401,31 @@ end
 -- free queue, which waits for that balance. It is not a lost move: S.GRAVE_RESENDS bounds it, and the two
 -- MOVE_RESENDS stay for a move that the game really lost. Returns true when it sent the move again. A
 -- sweep step is the explorer's own (M.onGraveGrab), also when an old watch is still open.
-function S.onGraveGrab()
+-- DIZZINESS THREW US (2026-12-04, the fire elementals death; triggers mnemosyne/109 through M.onDizzyFall).
+-- The same shape: the move ran and failed by chance ("The ground seems to tilt and you fall with a thump."
+-- on foot; "The world spins dizzyingly around you and you sway upon <mount>, before tumbling in a sprawl
+-- from your mount's back." mounted, "Balance used: 2.1s."), so it goes out again into the free queue,
+-- which waits for that balance, with the same bound. `w.resend` gets "tripped": a sender that has a
+-- cheaper answer to a lost move than to a trip (the Magi kite re-picks its verb instead of the tumble) uses it.
+function S.onGraveGrab() return S.onMoveTripped("the hands of the grave held us") end
+function S.onDizzyFall() return S.onMoveTripped("dizziness threw us") end
+
+function S.onMoveTripped(what)
   local w = S._moveWatch
   if not w or w.lost or S.moveLocked() then return false end
+  -- A watch restored from the saved swarm table has no resend function, and an old one is not this
+  -- move's (review 2026-12-04): the explorer's own handler takes the fall then.
+  if type(w.resend) ~= "function" then return false end
+  if (now() - (tonumber(w.sentAt) or 0)) > (tonumber(S.MOVE_WATCH_MAX) or 12) then return false end
   if w.room ~= (M.map and M.map.current) then return false end
   if M.explore and M.explore.moving and not M.explore.tacticalMove then return false end
   local n = (tonumber(S._graveGrabs) or 0) + 1
   if n > (tonumber(S.GRAVE_RESENDS) or 6) then return false end
   S._graveGrabs = n
-  S._decide("resend move", "<indian_red>the hands of the grave held us<reset> -- <cyan>" .. tostring(w.dir)
+  S._decide("resend move", "<indian_red>" .. tostring(what) .. "<reset> -- <cyan>" .. tostring(w.dir)
     .. "<reset> again when the balance is back (" .. n .. ").", "move")
   S._moveResendCarry = w.resends
-  local ok, err = pcall(w.resend)
+  local ok, err = pcall(w.resend, "tripped")
   S._moveResendCarry = nil
   if not ok then S._echo("<grey>re-send failed: " .. tostring(err)) end
   if S._moveWatch == w then -- the re-send did not start its own watch: this one carries on
@@ -4299,8 +4315,20 @@ ataxiaTemp.mnemOutVitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", fu
   pcall(S._hitRunForceCheck)
 end)
 if ataxiaTemp.mnemOutRoomH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemOutRoomH) end
+-- Every gmcp.Room.Info stamps mnemRoomInfoAt (a hit this soon teaches no hazard: S._roomHitSource,
+-- HAZARD_SETTLE). A NEW room also stamps mnemRoomEnteredAt (2026-12-04 review): a re-push of the same
+-- room (a QL) is no new visit, and the Magi kite's one cast per visit (018 castThisVisit) counts from it.
+function S.onRoomInfo()
+  local t = now()
+  ataxiaTemp.mnemRoomInfoAt = t
+  local info = gmcp and gmcp.Room and gmcp.Room.Info
+  local num = info and info.num
+  if num ~= nil and num ~= ataxiaTemp.mnemRoomNum then
+    ataxiaTemp.mnemRoomNum, ataxiaTemp.mnemRoomEnteredAt = num, t
+  end
+end
 ataxiaTemp.mnemOutRoomH = registerAnonymousEventHandler("gmcp.Room.Info", function()
-  ataxiaTemp.mnemRoomInfoAt = now() -- a hit this soon teaches no hazard (S._roomHitSource, HAZARD_SETTLE)
+  pcall(S.onRoomInfo)
   pcall(S._outTick)
   pcall(S._hitRunForceCheck)
 end)

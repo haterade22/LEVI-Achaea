@@ -1788,7 +1788,11 @@ end
 -- on the free queue, which waits for the balance the fall took (one `lvmove` entry since v4.7.515). NEVER condemn the exit, not even at the
 -- cap -- a fall is a property of us, and a condemned real door can strand the sweep. Its own counter,
 -- so a dizzy room on ice does not spend the ice budget twice.
+-- The swarm's own move first (2026-12-04, as M.onGraveGrab): the Magi kite's step out of a fight room was
+-- thrown from the saddle and answered with a 6.3 s tumble (kb/raw/live/fire_elementals_kite_death_2026-12-04.txt).
+-- Trigger 109 also reads the mounted throw since then.
 function M.onDizzyFall()
+  if M.swarm and M.swarm.onDizzyFall and M.swarm.onDizzyFall() then return end
   return moveTripped({ counter = "dizzyFalls", cap = MAX_DIZZY_FALLS, grace = DIZZY_GRACE,
     what = "fell (dizzy)", again = "up and going again" })
 end

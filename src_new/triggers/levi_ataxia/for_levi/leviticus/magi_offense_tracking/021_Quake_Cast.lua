@@ -41,6 +41,10 @@ patterns:
 -- and by the lapse check in mnemosyne/018_Magi_Kite.lua.
 ataxiaTemp = ataxiaTemp or {}
 ataxiaTemp.quakeCastAt = getEpoch()
+-- THE MAGI KITE'S ONE CAST (2026-12-04): any AoE in the kite's cast phase steps us out (mnemosyne/018 K.onCast).
+if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyne.magiKite.onCast then
+  pcall(ataxia.mnemosyne.magiKite.onCast, "quake")
+end
 
 -- HIGHLIGHTED LIKE THE OTHER AOE BOON PROCS (the maintainer, 2026-12-04: "This needs to be highlighted like the rest of the AOE
 -- boons"): chartreuse bold, as the Cleave splash (denizen_attacks_misc_lines/026) and Timequake (highlighting/048). Last, so

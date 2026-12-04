@@ -3161,7 +3161,21 @@ function ataxiaBasher_magiKiteHit(sp)
   -- the basher's `target` can still name a denizen of the room we left.
   local tid, here = tonumber(target), false
   for _, id in ipairs(ids) do if id == tid then here = true end end
-  return "staff cast horripilation at "..tostring(here and tid or ids[1])..sp, "staffcast"
+  local pick = here and tid or ids[1]
+  -- A SHIELD ON OUR TARGET (fix review 2026-12-04): the round skips the erode while the kite's hit is
+  -- due, and a staffcast into the shield rebounds ("A dizzying beam of energy strikes you", trigger 336):
+  -- dizziness threw us from the saddle in the fire elementals death. Hit another denizen here; with
+  -- none, no kite hit this round, so the erode goes first.
+  if here and ataxiaBasher.shielded then
+    local other
+    for _, id in ipairs(ids) do if id ~= tid then other = id; break end end
+    if not other then
+      local why = "our target's shield is up and no other denizen is here: the erode goes first"
+      return refuse("kite", why), why
+    end
+    pick = other
+  end
+  return "staff cast horripilation at "..tostring(pick)..sp, "staffcast"
 end
 
 -- The Magi round's rungs in the order of the if/elseif ladder below (the decision log's
@@ -3410,7 +3424,15 @@ function ataxiaBasher_magiBashing()
    -- can take). It is a main skill, not a battlerage, so it replaces the eq staff-bash for this cycle;
    -- battlerage (rage) still fires alongside. addclearfull-queued, so it self-dedups and just waits
    -- for eq. See ataxiaBasher_magiShouldBloodboil (basher/001).
-   local boil, boilKind, boilWhy = ataxiaBasher_magiShouldBloodboil()
+   -- THE KITE'S ONE CAST GOES FIRST IN THE FIGHT ROOM (2026-12-04, the fire elementals death: D 3611
+   -- queued the kite's surge, and 0.6 s later D 3612's bloodboil at 39% replaced it with `queue
+   -- addclearfull`; no cast went out, so no step out was queued). The maintainer: "1 AOE, run, and then
+   -- return". In the kite's cast phase the round is the cast (a ready 30 s proc or the kite's hit, the
+   -- rungs below) and its line steps us out; the heal belongs next door, where the kite casts it
+   -- (mnemosyne/018 boilOnce). A lethal hit here makes the kite leave with no cast (018 K.step).
+   local kiteCast = ataxiaBasher_magiKiteHit("") ~= ""
+   local boil, boilKind, boilWhy = false, nil, "the kite's one cast in the fight room goes first; the heal is next door"
+   if not kiteCast then boil, boilKind, boilWhy = ataxiaBasher_magiShouldBloodboil() end
    if boil then
       if W then
          W.pick("bloodboil", "%s: %s", boilKind == "heal" and "the Hot Springs heal" or "the class cure", tostring(boilWhy))
@@ -3419,7 +3441,12 @@ function ataxiaBasher_magiBashing()
    end
    if W then W.skip("bloodboil", "%s", tostring(boilWhy or "no heal or class cure due")) end
 
-   if ataxiaBasher.shielded then
+   -- Not the erode either while the kite's one cast is due (review 2026-12-04): it is a second
+   -- equilibrium in a one-cast room. The kite's AoE goes; a shield on one denizen is the next visit's.
+   if ataxiaBasher.shielded and kiteCast and W then
+      W.skip("erode", "a denizen shield is up, but the kite's one cast in the fight room goes first")
+   end
+   if ataxiaBasher.shielded and not kiteCast then
       -- erode is Magi's free shield strip (why Disintegrate is never fired -- see magiBattlerage).
       -- Strip FIRST, then battlerage -- a still-up denizen shield absorbs the BR otherwise
       -- (matches blademasterBashing's raze..sp..brage order).

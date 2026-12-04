@@ -5109,6 +5109,50 @@ describe("gravehands during explore (v4.7.593)", function()
 end)
 
 -- ============================================================================
+-- 2026-12-04 -- dizziness throws us from the saddle: the swarm's watched move takes it first
+-- ============================================================================
+-- OURS (kb/raw/live/fire_elementals_kite_death_2026-12-04.txt): the Magi kite's queued mountjump ran and
+-- "The world spins dizzyingly around you and you sway upon a phantom donkey, before tumbling in a sprawl
+-- from your mount's back." with "Balance used: 2.1s."; nothing read the line, and the lost move became a
+-- 6.3 s tumble. Trigger 109 reads it now, and M.onDizzyFall asks the swarm first (as M.onGraveGrab).
+describe("a dizzy fall: the mounted line, and the swarm's move first (2026-12-04)", function()
+  local M = ataxia.mnemosyne
+  local P = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/109_Dizzy_Fall.lua"
+  local MOUNTED = "The world spins dizzyingly around you and you sway upon a phantom donkey, before tumbling in a sprawl from your mount's back."
+  local WALKING = "The ground seems to tilt and you fall with a thump."
+
+  it("the trigger reads both falls, on the first row of the wrapped mounted line", function()
+    local TL = dofile("src_new/tests/trigger_lib.lua")
+    expect(TL.anyMatches(TL.patterns(P), WALKING)).toBeTrue()
+    expect(TL.anyMatches(TL.patterns(P), TL.wrap(MOUNTED, 119)[1])).toBeTrue()
+    expect(TL.anyMatches(TL.patterns(P), "The world spins dizzyingly around you.")).toBeFalse()
+  end)
+
+  it("a watched swarm move takes the fall; the explorer's sweep is not re-sent", function()
+    local realSend, realSwarm, realLine, realSet = send, M.swarm, line, ataxiaBasher_mountedSet
+    local E = M.explore
+    local was = { on = E.on, moving = E.moving, fromDir = E.fromDir, tacticalMove = E.tacticalMove }
+    local sent, asked, footed = {}, 0, nil
+    local ok, err = pcall(function()
+      send = function(c) sent[#sent + 1] = c end
+      ataxiaBasher_mountedSet = function(on, why) footed = { on = on, why = why } end
+      M.swarm = { moveLocked = function() return false end,
+                  onDizzyFall = function() asked = asked + 1; return true end }
+      E.on, E.moving, E.fromDir = true, true, "n"
+      line = MOUNTED
+      dofile(P)
+    end)
+    E.on, E.moving, E.fromDir, E.tacticalMove = was.on, was.moving, was.fromDir, was.tacticalMove
+    send, M.swarm, line, ataxiaBasher_mountedSet = realSend, realSwarm, realLine, realSet
+    if not ok then error(err, 0) end
+    expect(asked).toBe(1)
+    expect(#sent).toBe(0)
+    -- the saddle row puts us on foot before the re-send is picked (review 2026-12-04)
+    expect(footed and footed.on).toBe(false)
+  end)
+end)
+
+-- ============================================================================
 -- v4.7.385 -- Seclusion: ACTIVATE HERMIT in the holding room on the descent
 -- ============================================================================
 describe("Seclusion -- the hermit goes up with the descent", function()

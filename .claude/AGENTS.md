@@ -57,6 +57,14 @@ of v4.7.543), and the maintainer found most defects in a log or a death. Two rul
   round's equilibrium spent; harmless until shatter came after it.
 - **If one refusal recovers the lost move, its mirror must too.** The mounted refusal re-sent the jump;
   the "no mount" refusal did not, so a stale mounted belief lost an escape.
+- **A move that failed by chance is not a lost move.** A dizzy throw (or the hands of the grave) ran the
+  move and spent its balance; the kite treated it as lost and re-sent it as a 6.3 s tumble, and died in
+  the room (2026-12-04, the fire elementals death). Re-send the SAME move (`S.onMoveTripped`,
+  `mnemosyne/009`); keep the costly fallback for a move the game really lost.
+- **A plan's next step must sit above the ladder's opportunistic rungs.** The kite's one cast came back
+  in on a round whose Hot Springs bloodboil rung sat above it, so the heal replaced the cast, no cast
+  line came, and the kite never stepped out (2026-12-04). When a multi-round plan owns the round, the
+  rungs above its step skip with a reason (`kiteCast`, `basher/002`).
 - **Mudlet's global `command` is the last line the player TYPED, not the last line we SENT.** The wall
   handler used it as the walked direction and sent `leap t Kushy`, `leap follow Tabethys` and `leap l`,
   each with an `addclearfull`. A step of the mapper, a trigger or a script never sets it. Take what went

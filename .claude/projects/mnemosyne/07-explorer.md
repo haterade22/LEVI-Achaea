@@ -149,7 +149,10 @@ knocks us prone and TAKES balance (user, 2026-10-15), and the dizziness can be u
 `mnemosyne/109_Dizzy_Fall` calls `M.onDizzyFall()`, the ice-slip shape: a sweep move is re-sent
 (`stand/<dir>` as the `lvmove` entry on the free queue, which waits for the balance; before v4.7.515 only the stand waited) and its timeout is re-armed for
 `MOVE_TIMEOUT + DIZZY_GRACE` (8s); a tactical move is handed to `S.onMoveFailed()`, which re-sends the
-swarm's own verb. Its own counter `explore.dizzyFalls` (reset with `iceSlips`) is capped at
+swarm's own verb. Since 2026-12-04 a WATCHED swarm or kite move is taken first by `S.onDizzyFall` ->
+`S.onMoveTripped` (`mnemosyne/009`, the gravehands path): the same move again, bounded by `S.GRAVE_RESENDS`; the
+mounted throw ("The world spins dizzyingly around you and you sway upon <mount>, ...", `Balance used: 2.1s.`, OURS,
+`kb/raw/live/fire_elementals_kite_death_2026-12-04.txt`) is 109's second pattern. Its own counter `explore.dizzyFalls` (reset with `iceSlips`) is capped at
 `MAX_DIZZY_FALLS` (12), and the cap only re-decides the step: **a dizzy fall never condemns the
 exit**, because the fall is ours, not the door's. For the same reason the timeout does not write
 `explore.failed` while `ataxia.afflictions.dizziness` is up, so a fall line we never saw costs no exit.

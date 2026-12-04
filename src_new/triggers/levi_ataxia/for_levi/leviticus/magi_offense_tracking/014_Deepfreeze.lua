@@ -36,6 +36,12 @@ patterns:
   type: 3
 ]]--
 
+-- THE MAGI KITE'S ONE CAST (fix review 2026-12-04): deepfreeze is an AoE too (mnemosyne/018 K.onCast). Without
+-- this, a room that turns one-cast after a Winter's Heart deepfreeze got a second area cast from the kite.
+if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyne.magiKite.onCast then
+  pcall(ataxia.mnemosyne.magiKite.onCast, "deepfreeze")
+end
+
 -- Deepfreeze is AoE — applies frozen to current target if in same room.
 --
 -- PvP ONLY. Since the Winter's Heart boon (v4.7.158) the basher casts deepfreeze at

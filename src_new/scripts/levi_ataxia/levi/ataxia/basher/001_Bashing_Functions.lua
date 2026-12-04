@@ -1294,6 +1294,13 @@ function ataxiaBasher_queueOwnedWhy()
   elseif T.magiKiteHold then return "the Magi kite's step is queued"
   elseif T.bardComposeHold then return "a compose is in flight"
   end
+  -- The Magi kite's cast phase (review 2026-12-04): its one cast waits in the queue for the equilibrium,
+  -- and a `cq all` (a DIAGNOSE from the scald trigger, unknown_checks/005) deletes it.
+  local K = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite
+  if K and K.castReady then
+    local okK, ready = pcall(K.castReady)
+    if okK and ready then return "the Magi kite's one cast is due in the fight room" end
+  end
   return nil
 end
 

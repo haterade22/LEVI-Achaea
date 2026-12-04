@@ -2,6 +2,70 @@
 
 ---
 
+## 2026-12-04 - v4.7.613: the Magi kite casts once per visit in a room that hits hard, then heals up outside
+
+**What the player asked.** After a death to three lesser fire elementals and an ashbeast: "Right here we
+have to code in to make a decision. We know we can use a skill, and the balance and the incoming damage (to
+a point) and there are 3 denizens. So, the correct decision should've been use the aoe one time, and then
+run to safe room. Heal up. Use skill again as hit and run. The problem here is we used two aoe skills and
+didnt get balance back before taking too much damage. 1 AOE, run, and then return, 1 aoe, would've worked
+here."
+
+**What was wrong.** We cast quake at 100%, and the ladder queued a surge that ran when equilibrium came back.
+The kite started only at 67%, on the danger level's cause. Next door at 79% it went back in on equilibrium
+alone. The mountjump back cost 1.0 s of balance, so the kite's cast waited, and a bloodboil took its place.
+A queued mountjump then threw us from the saddle (permanent dizziness), the re-send was a 6.3 s tumble, and
+the next cloud killed us (`kb/raw/live/fire_elementals_kite_death_2026-12-04.txt`).
+
+**What changed.**
+- The kite records the biggest attack of each denizen kind per ripple, from the "Health lost" rows of one
+  attack line (`K.noteBlow`). A room is "one-cast" when the known attacks of its denizens, doubled, reach
+  our safe health: two rounds of everyone hitting is too many (`K.roomHot`).
+- In a one-cast room the kite starts at any health, before the first round. It casts ONE AoE, then steps
+  out (or flies up outdoors). If this visit's cast already went, it leaves first.
+- While the kite's cast is due, no bloodboil, erode, class-cure heartbeat or `cq all` sender takes its
+  equilibrium. Quake, Hellfumes, Flood, Gust and the Master of Four count as the visit's cast.
+- Next door, and in the air, the kite goes back only when healed up (`K.healedUp`): health at the re-entry
+  bar (85%), cured, and above 1.5 rounds of the room's known blows. After 60 s, above one round is enough.
+- The way back is a plain walk: a walk prints no balance cost, a leap or a mountjump costs 1.0 s (OURS,
+  `kb/mechanics/balance-and-queueing.md`, "What a move costs"). It walks on one leg and with `leap off`;
+  it tumbles only on ice, with both legs out, or prone with a leg out.
+- A dizzy throw from the saddle or a trip on foot (trigger 109) re-sends the SAME move, not a tumble. The
+  saddle row sets us on foot first, so the re-send is a leap.
+
+**Review fixes (deep review before release: 18 findings, 1 of them HIGH, all fixed).** Above a one-cast room
+the kite now also waits to be healed before it lands (the HIGH). "Healed up" is one rule next door and in
+the air. The blow record reads the most recent ripple where a denizen kind was seen, files nothing at
+ripple 0, and splits two attackers of one kind by their attack lines. The visit's one cast counts only a
+cast line in this room since gmcp named a new room, so a QL re-push or a DIAGNOSE no longer lets a second
+AoE out. The Master of Four steps us out on its damage line, not the Simultaneity line, which also comes for
+a channel re-open. In the cast phase no erode, class-cure heartbeat or `cq all` sender (the scald's
+DIAGNOSE) takes the cast's equilibrium. A walk back that did not start is walked again. Each re-send
+restarts the step's clock, so repeated throws no longer end the kite. The room's own later refusals are
+quiet, the two limits are no longer saved fields, and the step back writes its decision row and names the
+text it sent.
+
+**Fix review (the review of those fixes: 6 findings, 1 of them HIGH, all fixed).** The heal-up wait had no
+end when one round of the room's known blows reached our maximum health (five lesser fire elementals at 3031
+against 14909): the basher stayed held until the player acted (the HIGH,
+`docs/reviews/rca-magi-kite-one-cast-2026-12-04.md`). Now that case, and any wait past 120 s, stops the kite
+and the recovery heals; the next visit is again one cast and out. The class cure is held only while a kite
+move is queued, not while we wait to heal, because the heal-up needs us cured. The kite's staffcast hits a
+denizen without a shield, or lets the erode go first, and the erode's line is no missed cast. The blow record
+starts again with each run, a hazard line no longer splits one denizen's cloud, a Deepfreeze counts as the
+visit's cast, and the room's blow sum is known from the kite's first look.
+
+**Known limit.** A NEW kite that starts in the same room after a hover landing can leave once without a
+cast: a landing does not stamp a new room entry. That costs one trip, not a round of blows.
+
+**Docs.** `.claude/projects/mnemosyne/08-magi-kite.md` ("One cast per visit"), `.claude/classes/magi.md`
+item 2e, `kb/mechanics/balance-and-queueing.md` ("What a move costs"), two lessons in `.claude/AGENTS.md`.
+
+**Tests.** `test_magi_kite_fire_elementals_2026_12_04.lua` (39 tests, each fix broken back). Not yet seen in
+the live game: none of these paths has run in a wade.
+
+---
+
 ## 2026-12-04 - v4.7.612: the boon screen keeps the death cape; the cape's kills are counted
 
 **What the player asked.** "We tend to lose our cape stack when we go to the boon options menu ...

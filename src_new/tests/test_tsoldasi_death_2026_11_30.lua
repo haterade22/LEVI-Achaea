@@ -405,7 +405,8 @@ describe("(d) the explorer off in the tower: the kite runs, and leaves before it
     setRaw(8000) -- 2 x 3865 = 7730 < 8000
     K.step()
     expect(ataxiaTemp.magiKite.phase).toBe("back")
-    expect(sentHas("setalias lvmove stand/leap n")).toBe(true)
+    -- the way back in is a walk since 2026-12-04 (018 K.backVerb: no balance spent before the cast)
+    expect(sentHas("setalias lvmove stand/n")).toBe(true)
   end)
   it("two mystics (no stand), 20%: the danger level starts the kite, no 'explorer is off' refusal", function()
     world({ two = true, hp = 1880 })

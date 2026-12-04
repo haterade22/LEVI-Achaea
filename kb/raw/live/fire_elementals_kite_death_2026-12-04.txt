@@ -1,0 +1,205 @@
+Source: the maintainer, 2026-12-04, pasted from the game (Leviticus, Magi, Mnemosyne tower, package v4.7.606, explorer off, manual mode), with the analysis below it. Verbatim, spacing kept. The decision log of the same seconds: <profile>/decisions/2026-12-04_093150_Magi.log rows 5262-5286 (D 3597 to D 3617).
+
+The maintainer's analysis, verbatim:
+"Right here we have to code in to make a decision. We know we can use a skill, and the balance and the incoming damage (to a point) and there are 3 denizens. So, the correct decision should've been use the aoe one time, and then run to safe room. Heal up. Use skill again as hit and run.
+
+The problem here is we used two aoe skills and didnt get balance back before taking too much damage. 1 AOE, run, and then return, 1 aoe, would've worked here"
+
+The game text:
+13:14:49:087 [14909] [100] |(327594)|[ [ diz ]]
+(LEVI): Now targeting: 333268
+(LEVI): [V3] States reset
+(LEVI): [V3] States reset
+(LEVI): [V3] States reset
+(LEVI): [V3] States resetTarget: Burns 0
+Calling upon Garash, you summon a quake to sunder the ground beneath your feet.
+Elemental Earth manifests in a seismic wave of Garash's wrath, stunning all around you.
+Damage dealt: 1680 (physical blunt).
+A phantom grizzly bear dissolves into a shimmering puddle of plasma.
+You have slain a phantom grizzly bear, retrieving the corpse.
+The corpse of a phantom grizzly bear erupts in a violent explosion!
+Health lost: 1839 (unblockable).
+A lesser fire elemental's form begins to atrophy as your attack kindles ethereal mist to consign it to only memory.
+Damage dealt: 14004 (physical blunt).
+A lesser fire elemental roars fiercely as its flame blaze brilliantly bright, spitting white-hot embers all around.
+Damage dealt: 110 (poison).
+Damage dealt: 3501 (physical blunt).
+The flames surrounding a lesser fire elemental sputter and waver momentarily, before roaring and crackling with renewed vigour.
+Damage dealt: 440 (poison).
+Damage dealt: 28009 (physical blunt).
+The flames surrounding a lesser fire elemental sputter and waver momentarily, before roaring and crackling with renewed vigour.
+Damage dealt: 440 (poison).
+The flames surrounding a lesser fire elemental sputter and waver momentarily, before roaring and crackling with renewed vigour.
+A lesser fire elemental roars fiercely as its flame blaze brilliantly bright, spitting white-hot embers all around.
+Equilibrium used: 2.61s.
+Time wreaks ruin upon a lesser fire elemental, deteriorating before your eyes.
+Damage dealt: 1169 (psychic).
+A lesser fire elemental roars fiercely as its flame blaze brilliantly bright, spitting white-hot embers all around.
+Damage dealt: 42 (poison).
+13:14:49:635 [13070] [98] |(333268)|[ [ diz ]] Target: Burns 0
+Time wreaks ruin upon a lesser fire elemental, deteriorating before your eyes.
+Damage dealt: 1169 (psychic).
+Damage dealt: 176 (poison).
+13:14:50:629 [13070] [98] |(333268)|[ [ diz ]] Target: Burns 0
+Time wreaks ruin upon a lesser fire elemental, deteriorating before your eyes.
+Damage dealt: 1227 (psychic).
+Damage dealt: 44 (poison).
+A lesser fire elemental is no longer stunned.
+A lesser fire elemental is no longer stunned.
+A lesser fire elemental is no longer stunned.
+(((((((((((((((((((( EQUILIBRIUM:2.423 ))))))))))))))))))))
+You easily vault onto the back of a phantom donkey.
+(LEVI): Mounted (vaulted on) -- jumps use mountjump.
+(LEVI): Vaulted onto a phantom donkey, but no id is known for it -- list your mounts in game once and it becomes your mount automatically (bash mounts).
+A phantom donkey's long ears flick back towards you as you settle on her back.
+13:14:51:651 [13070] [98] |(333268)|[ [ diz ]] Target: Burns 0
+A blazing ashbeast lets out a terrible howl as a wave of consuming flame surges outward from it to devour the hated foe.
+Kkractle's flames roar with violent abandon, ravaging the surroundings without mercy in a holocaustic inferno of Elemental Fire.
+Damage dealt: 1949 (fire).
+Damage dealt: 4736 (poison).
+Damage dealt: 6236 (fire).
+The flames surrounding a lesser fire elemental sputter and waver momentarily, before roaring and crackling with renewed vigour.
+Damage dealt: 71 (poison).
+Damage dealt: 1485 (fire).
+Damage dealt: 592 (poison).
+Equilibrium used: 2.95s.
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 894 (fire).
+Health lost: 2137 (asphyxiation).
+13:14:52:116 [10039] [98] |(333268)|[ [ AST diz burns(1) ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+You eat a potash crystal.
+You feel your health and mana replenished.
+Time wreaks ruin upon a lesser fire elemental, deteriorating before your eyes.
+Damage dealt: 1169 (psychic).
+Damage dealt: 352 (poison).
+13:14:52:657 [13688] [100] |(333268)|[ [ diz ]] Target: Burns 0
+Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and magma to sear your flesh.
+Health lost: 732 (fire).
+The fires consuming your flesh begin to crackle with greater intensity.
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 889 (fire).
+Health lost: 2059 (asphyxiation).
+13:14:53:172 [10008] [100] |(333268)|[ [ AST diz burns(2) ]] Target: Burns 0
+You touch the tree of life tattoo.
+The fires consuming you diminish somewhat.
+
+(LEVI): [reflect] no stand: 3 denizens here: one reflection per cast cannot outpace 3 attackers (bash reflect max 1).
+(MNEM): [explore] [swarm] [kite] MAGI KITE -- 67% (incoming damage, and the swarm cannot leave (the explorer is off)): cast, step out, come back. Surge at 2+ with Kkractle, stormhammer at 3+, else the staffcast. Ends at 85% and cured.
+(MNEM): [explore] [swarm] [kite] leaving first: incoming damage, and the swarm cannot leave (the explorer is off) -- stepping out -> mountjump e.
+You may eat another plant or mineral.
+13:14:53:681 [10008] [100] |(333268)|[ [ AST diz ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+13:14:53:725 [10008] [100] |(333268)|[ [ diz ]] Target: Burns 0
+13:14:53:819 [10008] [100] |(333268)|[ [ diz ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+Maw agape, a lesser fire elemental lets out a fierce roar, sending a scorching gout of fire and magma to sear your flesh.
+Health lost: 881 (fire).
+The fires consuming your flesh begin to crackle with greater intensity.
+13:14:54:243 [9127] [100] |(333268)|[ [ diz burns(2) ]] Target: Burns 0
+The fires consuming you diminish somewhat.
+13:14:54:332 [9127] [100] |(333268)|[ [ diz burns(1) ]] Target: Burns 0
+(((((((((((((((((((( EQUILIBRIUM:3.023 ))))))))))))))))))))
+You pull back the reins on your mount and jump off to the east.
+Raging lava rapids. (indoors)
+You see exits leading northeast and west.
+Balance used: 1.0s.
+13:14:54:679 [9127] [100] |(333268)|[ [ diz burns(1) ]] Target: Burns 0
+You may eat another plant or mineral.
+(((((((((((((((((((( BALANCE: 0.909 ))))))))))))))))))))
+
+(MNEM): [explore] [swarm] [kite] waiting here -- going back in is not safe: dying fast (damage rate or the panic floor).
+
+(MNEM): [explore] [swarm] [kite] equilibrium up, back in -> mountjump w.
+13:14:56:643 [11794] [100] |(333268)|[ [ diz ]] Target: Burns 0
+13:14:56:782 [11794] [100] |(333268)|[ [ diz ]] Target: Burns 0
+You pull back the reins on your mount and jump off to the west.
+Centre of the ash lands. (indoors)
+Smoke and fire churns heavily upon the hulking frame of an ashbeast. There are 3 lesser fire elementals here.
+You see exits leading east, west, and northwest.
+Balance used: 1.0s.
+13:14:56:788 [11794] [100] |(333268)|[ [ diz ]] Target: Burns 0
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 770 (fire).
+Health lost: 2108 (asphyxiation).
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 830 (fire).
+Health lost: 2214 (asphyxiation).
+13:14:57:393 [5872] [100] |(333268)|[ [ AST diz burns(1) ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] [kite] LETHAL: one attack here took 5922 (0s ago) and we have 5872 -- no cast, leaving now -- stepping out -> mountjump e.
+
+(MNEM): [explore] [swarm] escape move refused: must regain balance -- re-sending the moment we can move.
+13:14:57:576 [5872] [100] |(333268)|[ [ AST diz burns(1) ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+(((((((((((((((((((( BALANCE: 0.882 ))))))))))))))))))))
+The world spins dizzyingly around you and you sway upon a phantom donkey, before tumbling in a sprawl from your mount's back.
+You lose purchase on a phantom donkey.
+(LEVI): On foot (off the mount) -- jumps use leap.
+Balance used: 2.1s.
+13:14:57:672 [7573] [100] |(333268)|[ [ prone diz ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move fired from the free queue.
+You may eat another bit of irid moss or potash.
+13:14:58:047 [7573] [100] |(333268)|[ [ prone diz ]] Target: Burns 0
+You eat a potash crystal.
+You feel your health and mana replenished.
+13:14:58:149 [8765] [100] |(333268)|[ [ prone diz ]] Target: Burns 0
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 808 (fire).
+The earth heaves, violently launching you skyward where your head collides painfully with the ceiling.
+Health lost: 265 (physical blunt).
+The massive trauma to your head has damaged your skull and brain considerably.
+Health lost: 1771 (asphyxiation).
+13:14:58:466 [5921] [100] |(333268)|[ [ prone H2 AST diz burns(1) ]] Target: Burns 0
+You may eat another plant or mineral.
+13:14:59:084 [6666] [100] |(333268)|[ [ prone H2 AST diz ]] Target: Burns 0
+You eat an aurum flake.
+Your bronchial tubes open up and your asthma is cured.
+13:14:59:177 [6666] [100] |(333268)|[ [ prone H2 diz ]] Target: Burns 0
+Your lungs have recovered enough to smoke another mineral or plant.
+13:14:59:259 [6666] [100] |(333268)|[ [ prone H2 diz ]] Target: Burns 0
+A lesser fire elemental swipes at you viciously, burning and cutting deep gashes across your torso.
+Health lost: 648 (physical cutting).
+The earth heaves, violently launching you skyward where your head collides painfully with the ceiling.
+Health lost: 265 (physical blunt).
+The massive trauma to your head has damaged your skull and brain considerably.
+Health lost: 856 (fire).
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 932 (fire).
+Health lost: 1887 (asphyxiation).
+13:14:59:523 [2078] [100] |(333268)|[ [ prone H2 AST diz burns(1) ]] Target: Burns 0
+(((((((((((((((((((( BALANCE: 2.026 ))))))))))))))))))))
+You easily vault onto the back of a phantom donkey.
+(LEVI): Mounted (vaulted on) -- jumps use mountjump.
+(LEVI): Vaulted onto a phantom donkey, but no id is known for it -- list your mounts in game once and it becomes your mount automatically (bash mounts).
+A phantom donkey's long ears flick back towards you as you settle on her back.
+13:14:59:747 [2078] [100] |(333268)|[ [ H2 AST diz ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move lost -- refused: must regain balance; re-sending 1/2 e.
+(MNEM): [explore] [swarm] [kite] the mountjump did not start -- tumble e instead.
+13:15:00:232 [2078] [100] |(333268)|[ [ H2 AST diz ]] Target: Burns 0
+You roll from the back of a phantom donkey, landing in a practiced crouch.
+You lose purchase on a phantom donkey.
+(LEVI): On foot (off the mount) -- jumps use leap.
+You begin to tumble agilely to the east.
+ ---------------------------------------------------------------------------
+|     WE HAVE STARTED TO TUMBLE EAST! | WE HAVE STARTED TO TUMBLE EAST!     |
+ ---------------------------------------------------------------------------
+Balance used: 6.3s.
+13:15:00:318 [2078] [100] |(333268)|[ [ H2 AST diz ]] Target: Burns 0
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+(MNEM): [explore] [swarm] escape move fired from the free queue.
+As a lesser fire elemental flares brightly, the area is blanketed with a thick cloud of ash and smoke, making it hard to breathe and causing your eyes to water.
+Health lost: 813 (fire).
+Health lost: 1265 (asphyxiation).
+You were afflicted with asthma, blindness, concussion, deafness, and dizziness when you died.
+You have been slain by a lesser fire elemental.
+(mapper): Speedwalking paused.

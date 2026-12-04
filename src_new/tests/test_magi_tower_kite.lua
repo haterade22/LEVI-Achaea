@@ -330,7 +330,8 @@ describe("the cycle: the step out goes on the cast line", function()
     gmcp.Char.Vitals.eq = "1"
     K.step()
     expect(ataxiaTemp.magiKite.phase).toBe("back")
-    expect(sentHas("setalias lvmove stand/leap n")).toBe(true)
+    -- the way back in is a walk since 2026-12-04 (K.backVerb): the cast needs the balance a leap spends
+    expect(sentHas("setalias lvmove stand/n")).toBe(true)
     land(200, 3)
     K.step()
     expect(ataxiaTemp.magiKite.phase).toBe("cast")

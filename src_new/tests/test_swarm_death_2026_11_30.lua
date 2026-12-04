@@ -530,6 +530,38 @@ describe("(d) while an escape waits: no bloodboil from any sender", function()
     expect(sentHas("bloodboil")).toBeTrue()
   end)
 
+  -- The Magi kite (review 2026-12-04): in its cast phase the round is its one cast, and while its move is
+  -- queued the move waits for the same equilibrium. The heartbeat's raw bloodboil took it first.
+  it("the Magi kite's cast phase and its queued move: no heartbeat bloodboil, and the hold is said", function()
+    due()
+    S.state = "recovering"; ataxiaTemp.swarmHold = true
+    ataxiaTemp.magiKite = { phase = "cast", fight = MAP.current, at = clock, phaseAt = clock, cycles = 0,
+                            follows = 0, misses = 0 }
+    ataxia_loadCureHeartbeat()
+    expect(sentHas("bloodboil")).toBeFalse()
+    expect(rowHas("cure", "the Magi kite's one cast goes first in the fight room")).toBeTrue()
+    ataxiaTemp.magiKite.phase = "back"; ataxiaTemp.magiKiteHold = clock
+    ataxia_loadCureHeartbeat()
+    expect(sentHas("bloodboil")).toBeFalse()
+    expect(rowHas("cure", "the Magi kite's move waits for the equilibrium")).toBeTrue()
+    ataxiaTemp.magiKite, ataxiaTemp.magiKiteHold = nil, nil
+  end)
+
+  -- Fix review 2026-12-04: the waits next door (away) and in the air are not moves. magiKiteHold stands
+  -- there too, but the heal-up needs us cured, so the class cure must go.
+  it("the Magi kite's waits next door and in the air: the heartbeat's class cure goes", function()
+    for _, phase in ipairs({ "away", "air" }) do
+      due()
+      S.state = "recovering"; ataxiaTemp.swarmHold = true
+      ataxiaTemp.magiKite = { phase = phase, fight = MAP.current, at = clock, phaseAt = clock, cycles = 1,
+                              follows = 0, misses = 0 }
+      ataxiaTemp.magiKiteHold = clock
+      ataxia_loadCureHeartbeat()
+      expect(sentHas("cast bloodboil")).toBeTrue()
+      ataxiaTemp.magiKite, ataxiaTemp.magiKiteHold = nil, nil
+    end
+  end)
+
   for _, c in ipairs(cases) do
     local name, kind, arm = c[1], c[2], c[3]
     it(name .. ": the predicate owns the equilibrium (" .. kind .. ")", function()

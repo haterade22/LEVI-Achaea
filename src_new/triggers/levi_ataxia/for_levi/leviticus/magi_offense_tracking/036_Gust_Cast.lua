@@ -44,3 +44,7 @@ patterns:
 -- basher/002 ataxiaBasher_magiGust and the lapse check in mnemosyne/018_Magi_Kite.lua.
 ataxiaTemp = ataxiaTemp or {}
 ataxiaTemp.gustCastAt = getEpoch()
+-- THE MAGI KITE'S ONE CAST (2026-12-04): any AoE in the kite's cast phase steps us out (mnemosyne/018 K.onCast).
+if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite and ataxia.mnemosyne.magiKite.onCast then
+  pcall(ataxia.mnemosyne.magiKite.onCast, "gust")
+end

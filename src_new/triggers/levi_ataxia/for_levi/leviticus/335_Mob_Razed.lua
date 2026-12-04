@@ -140,6 +140,10 @@ patterns:
   type: 1
 ]]--
 
+-- The Magi kite (mnemosyne/018 watchLapse, fix review 2026-12-04): our erode's equilibrium in the cast
+-- phase is a known spend, not a missed cast line (two misses stop the kite).
+if line:find("^You cast a spell of erosion at ") then ataxiaTemp.erodeCastAt = getEpoch() end
+
 ataxiaBasher.shielded = false
 ataxiaTemp.ignoreCrits = true
 

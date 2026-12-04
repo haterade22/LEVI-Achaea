@@ -167,6 +167,9 @@ function M.onRunStart()
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "a new run", 0.25) end
   ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom, ataxiaTemp.mnemBrazierAt = nil, nil, nil
   ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt = nil, nil
+  -- The Magi kite's blow record (018 K.noteBlow) is keyed by ripple number: one wade's affix ripple must not
+  -- speak for that ripple of the next wade (fix review 2026-12-04).
+  ataxiaTemp.magiKiteBlows, ataxiaTemp.magiKiteBlowNow = nil, nil
   -- Cleared on the way IN as well as on the confirmed way out, and deliberately ABOVE the
   -- `_auto()` gate: telemetry is off by default, so anything below it never runs for most users
   -- and a run-scoped fact would carry over between dives. A RESUME keeps the baseline -- it is
