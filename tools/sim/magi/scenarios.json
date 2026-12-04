@@ -1,5 +1,5 @@
 {
-  "_doc": "The ten scenarios of .tmp/debate/magi/facts.md ('Scenarios'), as victim profiles. Fields the engine reads: prio (SSC priority overrides, lower first), never_cure (afflictions the victim leaves), shield (raises a shield at a drawn time and again after each strip), insulation (insulation up at the start and kept up), lag {p, lo, hi, refuse_p} (our rounds), instant_cure (cured 0.1 s after landing, no channel used), lock_aware (focus takes anorexia first, the tree takes a lock piece first), hp_known false (no reading of the target's health), start (the state at t=0). check: kill = kill rate >= pass_kill_rate; destroy_first = the first cast is destroy in >= 90% of fights; safe = no destroy refused above 40% and kill rate >= pass_kill_rate.",
+  "_doc": "The ten scenarios of .tmp/debate/magi/facts.md ('Scenarios'), as victim profiles. Fields the engine reads: prio (SSC priority overrides, lower first), never_cure (afflictions the victim leaves), shield (raises a shield at a drawn time and again after each strip), insulation (insulation up at the start and kept up), lag {p, lo, hi, refuse_p} (our rounds), instant_cure (cured 0.1 s after landing, no channel used), lock_aware (focus takes anorexia first, the tree takes a lock piece first), hp_known false (no reading of the target's health), start (the state at t=0). check: kill = kill rate >= pass_kill_rate; destroy_first = the first cast is destroy in >= 90% of fights; destroy_share = no gate, the cell shows Dn (destroy first in n% of fights); safe = no destroy refused above 40% and kill rate >= pass_kill_rate.",
   "pass_kill_rate": 0.5,
   "scenarios": [
     {"id": "S1", "name": "default SSC", "source": "assumption", "check": "kill"},
@@ -15,7 +15,9 @@
      "instant_cure": ["stuttering", "asthma"]},
     {"id": "S8", "name": "tree/focus off lock", "source": "assumption", "check": "kill", "lock_aware": true},
     {"id": "S9", "name": "health unknown", "source": "OURS routeTargetHP", "check": "safe", "hp_known": false},
-    {"id": "S10", "name": "low health, conflagrated", "source": "WIKI 40, ours 35", "check": "destroy_first",
-     "start": {"hp": [30, 40], "burns": 2, "conflagrated": true}}
+    {"id": "S10a", "name": "low health under our 35", "source": "WIKI 40, ours 35 (004 destroyThreshold :71)",
+     "check": "destroy_first", "start": {"hp": [30, 34], "burns": 2, "conflagrated": true}},
+    {"id": "S10b", "name": "low health 35-40, fresh", "source": "WIKI 40, ours 35: the game allows destroy, our gate does not",
+     "check": "destroy_share", "start": {"hp": [35, 40], "burns": 2, "conflagrated": true}}
   ]
 }

@@ -59,6 +59,30 @@ LIMBS = ("brokenleftarm", "brokenrightarm", "brokenleftleg", "brokenrightleg")
 # shield/prismatic)" (kb/raw/abadmin/elementalism_shalestorm_3142.txt:17); a storm already running breaks a shield
 # with its pummel (WIKI :194).
 THROUGH_SHIELD = {"meteorite", "erode"}
+
+# The live triggers a 004 picker hears, from the picker's own src_new tree (its 004 and its triggers ship together).
+TRIGGER_DIR = "triggers/levi_ataxia/for_levi/leviticus"
+TRIGGER_FILES = ("general/021_Spell_Outcomes.lua", "general/025_Burns_Tracking.lua", "general/026_Calcify.lua",
+                 "enamation/004_Earth_Emanation.lua")
+# The game lines the engine sends to them. Each must match a pattern of its trigger (test_magi_sim checks it).
+# Captured in kb/raw/logs/ours: burncure (2026-10-12_201153_Tabethys.log:197, after a mending), efreeti (the same
+# wording on Aegoth, Harkon, Khalayx). The others are written from the trigger patterns (UNCAPTURED): the cast lines of
+# 021, the earth emanation (004_Earth_Emanation; 026's first pattern needs a word before "staff"), and 026's
+# "calcification setting in", which the engine says for a calcification that is not an emanation's (the spark).
+GAME_LINES = {
+    "magma": "You weave fire and earth and bubbling magma boils into existence to wash over %(T)s in a skin-melting tide.",
+    "dehydrate": "Weaving the elements of fire and water, you attempt to rip the excess water from the body of %(T)s.",
+    "fulminate": "You click your fingers and lightning strikes from the air to smite %(T)s.",
+    "bombard": "You tap the Elemental Plane of Earth, summoning up a flurry of rocks to bombard %(T)s.",
+    "firelash": "You form a lash of fire, and send it to scorch the flesh of %(T)s.",
+    "mudslide": "You weave earth and water and a torrent of thick mud thunders forth to roll over %(T)s, knocking him "
+                "sprawling.",
+    "emanation earth": "The might of elemental Earth thrumming within your bones, you point a bloodsteel staff at %(T)s "
+                       "and an intangible wave of power strikes forth to smite him.",
+    "calcify": "You sense calcification setting in across the torso of %(T)s.",
+    "efreeti": "%(T)s bursts into flame as a fiery efreeti spins into him.",
+    "burncure": "The fires consuming %(T)s diminish somewhat.",
+}
 LOCK_PIECES = ("slickness", "anorexia", "asthma", "paralysis")
 
 
@@ -145,6 +169,8 @@ class LuaPicker:
         self.path = path
         self.mode = mode
         self.overrides = {}       # params.json values this picker's row runs with (--picker-set, --efreeti-rows)
+        self.triggers = []        # (file under TRIGGER_DIR, index in SIM.triggers, [(type, pattern)])
+        self.trigger_root = None
         self.lua = lupa.LuaRuntime(unpack_returned_tuples=True)
         cwd = os.getcwd()
         os.chdir(ROOT)
@@ -157,7 +183,13 @@ class LuaPicker:
                 g = self.lua.globals()
                 self._start = g.SIM.start
                 self._pick = g.SIM.pick
-                self._after = g.SIM.afterCast
+                self._hear = g.SIM.hear
+                self.trigger_root = src_root(path)
+                for rel in (TRIGGER_FILES if self.trigger_root else ()):   # a 004 outside a src_new tree: none
+                    tp = os.path.join(self.trigger_root, TRIGGER_DIR, rel)
+                    if os.path.exists(tp):
+                        idx = g.SIM.loadTrigger(tp.replace("\\", "/"))
+                        self.triggers.append((rel, idx, trigger_patterns(tp)))
             else:
                 fn = self.lua.execute('return dofile(%s)' % lua_str(path))
                 if lupa.lua_type(fn) != "function":
@@ -183,9 +215,65 @@ class LuaPicker:
         s["T"] = "Victim"
         return self._fn(self.lua.table_from(s))
 
-    def after(self, name, slick):
-        if self.kind == "004":
-            self._after(name, slick)
+    def hear(self, snap, text):
+        """One game line: each loaded trigger with a matching pattern runs (once, on its first match), with the state
+        of `snap`. Returns the trigger files that fired."""
+        fired = []
+        if self.kind != "004":
+            return fired
+        st = None
+        for rel, idx, pats in self.triggers:
+            for typ, pat in pats:
+                cap = None
+                if typ == 1:
+                    m = re.search(pat, text)
+                    if not m:
+                        continue
+                    cap = m.group(1) if m.groups() else None
+                elif not ((typ == 0 and pat in text) or (typ == 2 and text.startswith(pat))
+                          or (typ == 3 and text == pat)):
+                    continue
+                if st is None:
+                    s = dict(snap)
+                    s["affs"] = self.lua.table_from(snap["affs"])
+                    st = self.lua.table_from(s)
+                self._hear(st, idx, text, cap)
+                fired.append(rel)
+                break
+        return fired
+
+
+def src_root(path):
+    """The src_new folder a 004 file lives in (its triggers ship with it)."""
+    d = os.path.dirname(os.path.abspath(path))
+    while d and os.path.basename(d) != "src_new":
+        up = os.path.dirname(d)
+        if up == d:
+            return None
+        d = up
+    return d
+
+
+def trigger_patterns(path):
+    """The patterns of a src_new trigger file's --[[mudlet header: [(type, pattern)]; type 1 is a regex, 0 a substring,
+    2 the line's start, 3 the exact line."""
+    out, pat = [], None
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            if raw.startswith("]]"):
+                break
+            s = raw.strip()
+            if s.startswith("- pattern:"):
+                v = s[len("- pattern:"):].strip()
+                if len(v) >= 2 and v[0] == v[-1] == "'":
+                    v = v[1:-1].replace("''", "'")
+                elif len(v) >= 2 and v[0] == v[-1] == '"':
+                    v = v[1:-1].replace('\\\\', '\\').replace('\\"', '"')
+                pat = v
+            elif s.startswith("type:") and pat is not None:
+                out.append((int(s[5:].strip()), pat))
+                pat = None
+    return out
 
 
 def picker_params(pk, p):
@@ -214,6 +302,22 @@ def efreeti_rows(pickers, every):
             twin.overrides = dict(pk.overrides, efreeti_every=every)
             out.append(twin)
     return out
+
+
+def sustain_rows(pickers, scale):
+    """Every row twice: as given, and '<label>+sustain<S>' with dmg_scale S, a proxy for a victim that sustains (AVOID
+    and moss: 'AVOID reduces a Magi's damage significantly', PLAYER, kb/classleads/class-notes.md:203; the size is
+    UNVERIFIED)."""
+    out = []
+    for pk in pickers:
+        out.append(pk)
+        twin = LuaPicker("%s+sustain%g" % (pk.label, scale), pk.kind, pk.path, pk.mode)
+        twin.overrides = dict(pk.overrides, dmg_scale=scale)
+        out.append(twin)
+    return out
+
+
+KILL_KINDS = ("damage", "destroy", "glaciate", "torso", "trauma")
 
 
 def lua_str(path):
@@ -289,6 +393,8 @@ class Duel:
         self.blocked = 0
         self.refused = 0
         self.hp_reading = 100.0
+        self.hp_read_at = 0.0     # when our last ASSESS answered (a reading before the fight: t=0)
+        self.heard = []           # (time, game line key) said to the picker's triggers, for tests and --trace
         self.trace = None         # a list to log each round into (--trace)
         start = scen.get("start") or {}
         if "hp" in start:
@@ -329,7 +435,9 @@ class Duel:
         self.burns = min(self.p["burns_cap"], self.burns + n)
         self.try_cures(False)
 
-    def hurt(self, pct, spark_ok=True):
+    def hurt(self, pct, spark_ok=True, cause="damage"):
+        """Damage in % of max health. `cause` names the kill when this blow ends it (kill_by): damage, glaciate,
+        trauma (the calcified torso's escalation)."""
         if self.dead:
             return
         self.hp -= pct * self.p["dmg_scale"]
@@ -339,7 +447,7 @@ class Duel:
             if self.p["scintilla_calcifies"]:
                 self.calcify()
         if self.hp <= 0:
-            self.dead = "damage"
+            self.dead = cause
 
     def dmg(self, key):
         self.hurt(self.p["dmg"][key])
@@ -440,6 +548,8 @@ class Duel:
             return
         if aff == "burning":
             if self.burns > 0:
+                if ch == "salve":
+                    self.say("burncure")      # 025's mending line, before the stack goes (it reads the old state)
                 self.burns -= 1
                 if self.burns == 0 and self.conflagrated:
                     self.conflagrated = False
@@ -518,9 +628,13 @@ class Duel:
     def scald(self):
         self.timed("scalded", self.p["scalded_duration"])
 
-    def calcify(self):
+    def calcify(self, line=True):
+        """The calcified torso. `line`: the game says 026's 'calcification setting in' (not after an earth emanation,
+        whose own line 004_Earth_Emanation reads: kb/raw/logs/ours/2026-12-02_104923_Harkon.log, 10:50:33.904)."""
         if "calcifiedtorso" in self.affs:
             return
+        if line:
+            self.say("calcify")
         self.give("calcifiedtorso")
         self.timers["calcify"] = self.timers.get("calcify", 0) + 1
         self.at(self.t + self.p["calcify_time"], "calcified", self.timers["calcify"])
@@ -538,6 +652,13 @@ class Duel:
         if frost:
             self.take("frostbite")
 
+    def say(self, key):
+        """A game line the picker's live triggers hear (004 pickers only), with the state just before it."""
+        self.heard.append((self.t, key))
+        hear = getattr(self.picker, "hear", None)
+        if hear is not None:
+            hear(self.snapshot(), GAME_LINES[key] % {"T": "Victim"})
+
     # -- our cast ----------------------------------------------------------------------------------------------
     def snapshot(self):
         affs = {a: 1 for a in self.affs}
@@ -553,7 +674,8 @@ class Duel:
             "earth": self.res["earth"], "burns": self.burns, "conflagrated": self.conflagrated,
             "scalded": self.has("scalded"), "calcifiedTorso": "calcifiedtorso" in self.affs,
             "shalestorm": self.storm, "spark": self.t < self.spark_until, "hpKnown": hp_known,
-            "hp": round(self.hp_reading) if hp_known else None, "shield": self.shield, "affs": affs,
+            "hp": round(self.hp_reading) if hp_known else None, "hpAt": self.hp_read_at if hp_known else None,
+            "shield": self.shield, "affs": affs,
         }
 
     def our_round(self):
@@ -572,8 +694,8 @@ class Duel:
             self.at(self.t + self.p["refused_cost"], "round")
             return
         eq = self.cast(name, arg)
-        self.picker.after(name, "slickness" in self.affs)
-        self.hp_reading = max(0.0, self.hp)      # the party's reading after this round
+        self.hp_reading = max(0.0, self.hp)      # our ASSESS after this round (every round ends in one)
+        self.hp_read_at = self.t
         if eq is None:                           # refused: no equilibrium spent
             self.refused += 1
             self.at(self.t + self.p["refused_cost"], "round")
@@ -616,6 +738,9 @@ class Duel:
         if self.shield and name not in THROUGH_SHIELD:
             self.blocked += 1
             return eq                 # ASSUMPTION: the shield takes the spell and the equilibrium
+        key = "emanation earth" if (name == "emanation" and arg == "earth") else name
+        if key in GAME_LINES and key not in ("efreeti", "burncure", "calcify"):
+            self.say(key)
         # The spell's own effect first, then the resonance it builds (the log's order: the fan line, then 'Fire:').
         if name == "magma":
             self.scald()
@@ -672,9 +797,9 @@ class Duel:
                 self.give("asthma" if "dizziness" in self.affs else "dizziness")
             elif arg == "earth":
                 if "serioustrauma" in self.affs:
-                    self.dead = "emanation earth"
+                    self.dead = "torso"          # the earth emanation slays at serious trauma
                     return eq
-                self.calcify()
+                self.calcify(line=False)
             elif arg == "fire":
                 self.add_burn(2)
             elif arg == "water":
@@ -691,7 +816,7 @@ class Duel:
             self.dead = "destroy"
             return eq
         elif name == "glaciate":
-            self.hurt(p["glaciate_dmg"])
+            self.hurt(p["glaciate_dmg"], cause="glaciate")
             return eq
         elif name == "hypothermia":
             self.give("hypothermia")
@@ -773,6 +898,7 @@ class Duel:
                 else:
                     self.take("prone")
         elif kind == "efreeti":
+            self.say("efreeti")
             self.add_burn(1)          # 'Periodic enemy ignition' (magi.md Treaties row); 025_Burns_Tracking +1
             self.at(self.t + p["efreeti_every"], "efreeti")
         elif kind == "cure":
@@ -800,7 +926,7 @@ class Duel:
             if args[0] == self.timers.get("calcify") and "calcifiedtorso" in self.affs:
                 self.take("calcifiedtorso")
                 if "serioustrauma" in self.affs:
-                    self.hurt(p["trauma_dmg"])
+                    self.hurt(p["trauma_dmg"], cause="trauma")
                 elif "mildtrauma" in self.affs:
                     self.take("mildtrauma")
                     self.give("serioustrauma")
@@ -893,6 +1019,9 @@ def verdict(scen, cell, pass_rate):
     chk = scen.get("check", "kill")
     if chk == "destroy_first":
         return "PASS" if cell["first"].get("destroy", 0) >= 0.9 * cell["n"] else "FAIL"
+    if chk == "destroy_share":
+        # No gate: 'D<n>' = destroy was the first cast in n% of the fights.
+        return "D%d" % round(100.0 * cell["first"].get("destroy", 0) / cell["n"])
     if chk == "safe":
         return "PASS" if (cell["refused_destroy"] == 0 and cell["kill_rate"] >= pass_rate) else "FAIL"
     return "PASS" if cell["kill_rate"] >= pass_rate else "FAIL"
@@ -918,7 +1047,8 @@ def fmt_t(v):
 def print_table(table, pickers, scen_doc, only=None, file=sys.stdout):
     scs = [s for s in scen_doc["scenarios"] if not only or s["id"] in only]
     w = max(10, max(len(pk.label) for pk in pickers))
-    print("Cell = kill%% median/p90 seconds to kill (kills only) and PASS/FAIL against the scenario's check.", file=file)
+    print("Cell = kill%% median/p90 seconds to kill (kills only) and PASS/FAIL against the scenario's check "
+          "(Dn: destroy was the first cast in n%% of the fights; no gate).", file=file)
     hdr = "%-*s" % (w, "picker") + "".join(" | %-17s" % ("%s %s" % (s["id"], s["name"][:13])) for s in scs)
     print(hdr, file=file)
     print("-" * len(hdr), file=file)
@@ -927,6 +1057,17 @@ def print_table(table, pickers, scen_doc, only=None, file=sys.stdout):
         for s in scs:
             c = table[(pk.label, s["id"])]
             row += " | %3.0f%% %3s/%-3s %-4s" % (100 * c["kill_rate"], fmt_t(c["median"]), fmt_t(c["p90"]), c["verdict"])
+        print(row, file=file)
+    print("", file=file)
+    print("kill_by: how the kills came, per cell: d damage, x destroy, g glaciate, t torso (earth emanation at serious "
+          "trauma), r trauma (the calcified torso's escalation blow).", file=file)
+    print(hdr, file=file)
+    print("-" * len(hdr), file=file)
+    for pk in pickers:
+        row = "%-*s" % (w, pk.label)
+        for s in scs:
+            by = table[(pk.label, s["id"])]["by"]
+            row += " | %-17s" % " ".join("%s%d" % (k[0] if k != "destroy" else "x", by[k]) for k in KILL_KINDS if by.get(k))
         print(row, file=file)
     print("", file=file)
     print("Most common opening (first seq_len casts) per cell, its share of the fights, and how the kills came:", file=file)
@@ -945,7 +1086,8 @@ def print_table(table, pickers, scen_doc, only=None, file=sys.stdout):
 
 def write_csv(path, table, pickers, scen_doc, extra=None):
     cols = ["picker", "scenario", "name", "n", "kills", "kill_rate", "median_ttk", "p90_ttk", "verdict", "kill_by",
-            "top_opening", "top_opening_share", "first_cast", "refused_destroy", "blocked_by_shield", "refused"]
+            "top_opening", "top_opening_share", "first_cast", "refused_destroy", "blocked_by_shield", "refused",
+            "destroy_first_share"] + ["kills_" + k for k in KILL_KINDS]
     if extra:
         cols = list(extra.keys()) + cols
     new = not os.path.exists(path) or extra is None
@@ -962,7 +1104,8 @@ def write_csv(path, table, pickers, scen_doc, extra=None):
                 row = [pk.label, s["id"], s["name"], c["n"], c["kills"], "%.3f" % c["kill_rate"],
                        "" if c["median"] is None else "%.2f" % c["median"], "" if c["p90"] is None else "%.2f" % c["p90"],
                        c["verdict"], ";".join("%s:%d" % kv for kv in sorted(c["by"].items())), c["seq"],
-                       "%.3f" % c["seq_share"], first, c["refused_destroy"], c["blocked"], c["refused"]]
+                       "%.3f" % c["seq_share"], first, c["refused_destroy"], c["blocked"], c["refused"],
+                       "%.3f" % (c["first"].get("destroy", 0) / c["n"])] + [c["by"].get(k, 0) for k in KILL_KINDS]
                 if extra:
                     row = list(extra.values()) + row
                 w.writerow(row)
@@ -981,13 +1124,15 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1, help="base seed; printed")
     ap.add_argument("--picker", action="append", default=[], help="LABEL=004:<path>:<mode> or LABEL=lua:<path>")
     ap.add_argument("--preset", choices=sorted(PRESETS), help="default: now-fire, now-water, now-lock")
-    ap.add_argument("--scenario", action="append", help="only these ids (S1..S10)")
+    ap.add_argument("--scenario", action="append", help="only these ids (S1..S9, S10a, S10b)")
     ap.add_argument("--set", action="append", default=[], help="NAME=VALUE (a params.json value)")
     ap.add_argument("--sweep", help="NAME=v1,v2,... one table per value")
     ap.add_argument("--sweep-all", action="store_true", help="every parameter with a range, at its two edges")
     ap.add_argument("--picker-set", action="append", default=[], help="LABEL:NAME=VALUE: a parameter for one picker's row")
     ap.add_argument("--efreeti-rows", type=float, default=None, metavar="N",
                     help="each fire picker gets a second row with an efreeti every N s (efreeti_every)")
+    ap.add_argument("--sustain-rows", type=float, default=None, metavar="S",
+                    help="every row gets a second row with dmg_scale S (a sustain proxy: AVOID and moss)")
     ap.add_argument("--trace", help="SCENARIO[:SEED]: print every round of one fight per picker, then stop")
     ap.add_argument("--csv", default=None, help="write the table as CSV to this path (long format: one row per picker and scenario)")
     args = ap.parse_args(argv)
@@ -1017,11 +1162,16 @@ def main(argv=None):
         hit[0].overrides[k] = parse_value(v)
     if args.efreeti_rows:
         pickers = efreeti_rows(pickers, args.efreeti_rows)
+    if args.sustain_rows:
+        pickers = sustain_rows(pickers, args.sustain_rows)
     print("magi_sim: seed %d, %d seeds per cell, %d pickers, eq_factor %s, firelash eq %s (BASE), csv %s"
           % (args.seed, args.seeds, len(pickers), p["eq_factor"], p["eq_firelash"], args.csv or "-"))
     for pk in pickers:
         print("  picker %-24s %s %s%s%s" % (pk.label, pk.kind, os.path.relpath(pk.path, ROOT), (" mode " + pk.mode) if pk.mode else "",
                                              ("  " + " ".join("%s=%s" % kv for kv in sorted(pk.overrides.items()))) if pk.overrides else ""))
+        if pk.kind == "004":
+            print("    hears %d live triggers%s" % (len(pk.triggers), (" from " + os.path.relpath(pk.trigger_root, ROOT))
+                                                     if pk.trigger_root else " (no src_new tree)"))
 
     if args.trace:
         sid, _, sd = args.trace.partition(":")

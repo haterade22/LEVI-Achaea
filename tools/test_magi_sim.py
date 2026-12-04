@@ -9,6 +9,8 @@
    every 'You are now ... resonant' line, at both ends of the fade range; Tabethys's three casts must give the prompt's
    resonance bars and the order in which they fade.
 4. The plumbing: a picker from another 004 file gets its own row; the same seed gives the same table.
+5. The debate's gaps (DebateGaps): each game line reaches its live trigger file with the state before it, the assess
+   reading is one round old, S10 splits at our 35 gate, the sustain rows, kill_by. Two tests need ../lv-pharaus.
 Exit 2 (NOT RUN) when lupa is missing.
 """
 import json
@@ -37,7 +39,7 @@ def snap(**kw):
     """A snapshot as the engine hands it to a picker: a fresh target, no insulation, health known at 100."""
     s = {"now": 100.0, "air": 0, "fire": 0, "water": 0, "earth": 0, "burns": 0, "conflagrated": False,
          "scalded": False, "calcifiedTorso": False, "shalestorm": False, "spark": False, "hpKnown": True,
-         "hp": 100, "shield": False, "affs": {"nocaloric": 1}}
+         "hp": 100, "hpAt": 100.0, "shield": False, "affs": {"nocaloric": 1}}
     affs = kw.pop("affs", {})
     s.update(kw)
     s["affs"] = dict(s["affs"], **affs)
@@ -167,7 +169,7 @@ class EngineRounds(unittest.TestCase):
         d.res["earth"] = 3
         d.affs.add("serioustrauma")
         d.cast("emanation", "earth")
-        self.assertEqual(d.dead, "emanation earth")
+        self.assertEqual(d.dead, "torso")
 
     def test_shield_takes_a_spell_but_not_a_meteorite(self):
         d = duel()
@@ -246,11 +248,11 @@ class Plumbing(unittest.TestCase):
                 fh.write(src.replace("destroyThreshold = 35,", "destroyThreshold = 41,"))
             now = M.make_picker("now=%s:fire" % REAL)
             copy = M.make_picker("copy=004:%s:fire" % path)
-            s10 = SCEN["scenarios"][9]
-            a = M.run_cell(now, P, R, s10, 20, 3)
-            b = M.run_cell(copy, P, R, s10, 20, 3)
-            self.assertEqual(b["first"].get("destroy", 0), 20)          # health 30-40 is always under 41
-            self.assertLess(a["first"].get("destroy", 0), 20)          # 35 misses the fights started at 35-40
+            s10b = [s for s in SCEN["scenarios"] if s["id"] == "S10b"][0]
+            a = M.run_cell(now, P, R, s10b, 20, 3)
+            b = M.run_cell(copy, P, R, s10b, 20, 3)
+            self.assertEqual(b["first"].get("destroy", 0), 20)          # health 35-40 is always under 41
+            self.assertLess(a["first"].get("destroy", 0), 20)          # 35 misses the fights started above 35
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -407,6 +409,176 @@ class PlayerRoutes(unittest.TestCase):
         pk.pick(snap(water=1, air=1, fire=3, affs={"asthma": 1, "slickness": 1}))   # a flood round
         # Asthma cured, air 1: raise air to emanate it (and then air grows from 0 into asthma).
         self.assertEqual(pk.pick(snap(water=1, air=1, fire=3, affs={"slickness": 1})), "cast fulminate at Victim")
+
+
+class SpyPicker(NullPicker):
+    """Records each game line the engine says, with the state handed with it."""
+
+    def __init__(self):
+        self.lines = []
+        self.snaps = []
+
+    def pick(self, s):
+        self.snaps.append(s)
+        return "cast magma at Victim"
+
+    def hear(self, s, text):
+        self.lines.append((text, s))
+        return []
+
+
+PHARAUS = os.path.normpath(os.path.join(M.ROOT, "..", "lv-pharaus", M.OFFENSE))
+
+
+class DebateGaps(unittest.TestCase):
+    """The gaps the four-model debate confirmed (2026-12-04): the live trigger events, the assess age, S10 split at our
+    35 gate, the sustain rows and kill_by. Each test fails with its fix reverted (break-back)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ww = M.make_picker("now-ww=%s:waterroute" % REAL)
+
+    def lua_duel(self, pk, scen=None, **params):
+        pk.start()
+        p = dict(P)
+        p.update(params)
+        return M.Duel(pk, p, R, scen or S1, 7)
+
+    def test_each_game_line_matches_its_live_trigger(self):
+        want = {"magma": ["general/021_Spell_Outcomes.lua"], "dehydrate": ["general/021_Spell_Outcomes.lua"],
+                "fulminate": ["general/021_Spell_Outcomes.lua"], "bombard": ["general/021_Spell_Outcomes.lua"],
+                "firelash": ["general/021_Spell_Outcomes.lua"], "mudslide": ["general/021_Spell_Outcomes.lua"],
+                "efreeti": ["general/025_Burns_Tracking.lua"], "burncure": ["general/025_Burns_Tracking.lua"],
+                "calcify": ["general/026_Calcify.lua"],
+                "emanation earth": ["general/026_Calcify.lua", "enamation/004_Earth_Emanation.lua"]}
+        self.assertEqual(sorted(want), sorted(M.GAME_LINES))
+        self.assertEqual(len(self.ww.triggers), 4)
+        self.ww.start()
+        for key, files in want.items():
+            self.assertEqual(self.ww.hear(snap(), M.GAME_LINES[key] % {"T": "Victim"}), files, key)
+
+    def test_fulminate_line_spends_the_refulminate_through_021(self):
+        d = self.lua_duel(self.ww)
+        d.affs.add("slickness")
+        d.cast("fulminate", None)
+        self.assertEqual(self.ww.lua.globals().magi.offense.state.routeRefulminated, "Victim")
+
+    def test_dehydrate_line_stamps_the_time_through_021(self):
+        d = self.lua_duel(self.ww)
+        d.t = 12.5
+        d.cast("dehydrate", None)
+        self.assertEqual(self.ww.lua.globals().ataxiaTemp.ourDehydrateAt, 12.5)
+
+    def test_a_shielded_cast_says_no_line(self):
+        spy = SpyPicker()
+        d = M.Duel(spy, dict(P), R, S1, 7)
+        d.shield = True
+        d.cast("dehydrate", None)
+        self.assertEqual(spy.lines, [])
+
+    def test_earth_emanation_runs_its_trigger_and_no_setting_in_line(self):
+        d = self.lua_duel(self.ww)
+        d.res["earth"] = 3
+        d.cast("emanation", "earth")
+        self.assertTrue(self.ww.lua.globals().magi.calcifying_head)     # enamation/004 record() ran
+        self.assertEqual([k for _, k in d.heard], ["emanation earth"])
+
+    def test_spark_calcification_says_the_setting_in_line(self):
+        spy = SpyPicker()
+        p = dict(P, scintilla_calcifies=1)
+        d = M.Duel(spy, p, R, S1, 7)
+        d.spark_until = 5.0
+        d.hurt(1)
+        self.assertIn("calcify", [k for _, k in d.heard])
+        self.assertFalse(spy.lines[0][1]["calcifiedTorso"])              # said before the torso is set
+
+    def test_burn_mending_line_comes_before_the_stack_goes(self):
+        spy = SpyPicker()
+        d = M.Duel(spy, dict(P), R, S1, 7)
+        d.burns, d.conflagrated = 2, True
+        d.do_cure("salve", "burning")
+        self.assertEqual(len(spy.lines), 1)
+        self.assertEqual(spy.lines[0][0], "The fires consuming Victim diminish somewhat.")
+        self.assertEqual((spy.lines[0][1]["burns"], spy.lines[0][1]["conflagrated"]), (2, True))
+        self.assertEqual(d.burns, 1)
+
+    def test_efreeti_line_comes_before_its_burn(self):
+        spy = SpyPicker()
+        d = M.Duel(spy, dict(P, efreeti_every=6), R, S1, 7)
+        d.handle("efreeti", ())
+        self.assertEqual(spy.lines[0][0], "Victim bursts into flame as a fiery efreeti spins into him.")
+        self.assertEqual(spy.lines[0][1]["burns"], 0)
+        self.assertEqual(d.burns, 1)
+
+    @unittest.skipUnless(os.path.exists(PHARAUS), "needs the lv-pharaus worktree (plan 1's 004 and triggers)")
+    def test_plan1_burn_cures_over_a_broken_limb_reach_noteBurnCure(self):
+        pk = M.make_picker("plan1=004:%s:fire" % PHARAUS)
+        d = self.lua_duel(pk)
+        d.affs.add("brokenleftleg")
+        d.burns = 3
+        d.do_cure("salve", "burning")
+        d.do_cure("salve", "burning")
+        off = pk.lua.globals().magi.offense
+        self.assertEqual(off.state.burnsOverLimbs, 2)
+        self.assertEqual(off.firePath(), 2)
+
+    @unittest.skipUnless(os.path.exists(PHARAUS), "needs the lv-pharaus worktree (plan 1's 004 and triggers)")
+    def test_plan1_earth_emanation_reaches_noteCalcify(self):
+        pk = M.make_picker("plan1=004:%s:fire" % PHARAUS)
+        d = self.lua_duel(pk)
+        d.res["earth"] = 3
+        d.t = 20.0
+        d.cast("emanation", "earth")
+        st = pk.lua.globals().magi.offense.state
+        self.assertEqual((st.calcifyAt, st.calcifyWho), (20.0, "Victim"))
+
+    def test_the_assess_reading_is_one_round_old(self):
+        spy = SpyPicker()
+        d = M.Duel(spy, dict(P), R, S1, 7)
+        for t in (0.0, 2.0, 4.0):
+            d.t = t
+            d.our_round()
+        self.assertEqual([s["hpAt"] for s in spy.snaps], [0.0, 0.0, 2.0])   # each: read after the round before
+        s9 = [s for s in SCEN["scenarios"] if s["id"] == "S9"][0]
+        self.assertIsNone(M.Duel(spy, dict(P), R, s9, 7).snapshot()["hpAt"])
+
+    def test_the_harness_stamps_the_assess_with_its_own_time(self):
+        self.ww.start()
+        self.ww.pick(snap(now=5.0, hpAt=3.0, hp=60))
+        t = self.ww.lua.globals().ataxiaTemp
+        self.assertEqual((t.lastAssessAt, t.lastAssess, t.lastAssessWho), (3.0, 60, "Victim"))
+
+    def test_s10_splits_at_our_35_gate(self):
+        by = {s["id"]: s for s in SCEN["scenarios"]}
+        self.assertNotIn("S10", by)
+        self.assertEqual((by["S10a"]["start"]["hp"], by["S10a"]["check"]), ([30, 34], "destroy_first"))
+        self.assertEqual((by["S10b"]["start"]["hp"], by["S10b"]["check"]), ([35, 40], "destroy_share"))
+        cell = {"n": 20, "first": {"destroy": 5}, "kill_rate": 1.0, "refused_destroy": 0}
+        self.assertEqual(M.verdict(by["S10b"], cell, 0.5), "D25")
+
+    def test_sustain_rows_twin_every_row_at_the_scale(self):
+        rows = M.sustain_rows([self.ww], 0.6)
+        self.assertEqual([r.label for r in rows], ["now-ww", "now-ww+sustain0.6"])
+        self.assertEqual(M.picker_params(rows[1], P)["dmg_scale"], 0.6)
+        self.assertEqual(M.picker_params(rows[0], P)["dmg_scale"], P["dmg_scale"])
+
+    def test_kill_by_counts_glaciate_and_torso_apart_from_damage(self):
+        d = duel()
+        d.hp = 10
+        d.affs.add("frozen")
+        d.res["water"] = d.res["air"] = 2
+        d.cast("glaciate", None)
+        self.assertEqual(d.dead, "glaciate")
+        d = duel()
+        d.hp = 5
+        d.affs |= {"calcifiedtorso", "serioustrauma"}
+        d.timers["calcify"] = 1
+        d.handle("calcified", (1,))
+        self.assertEqual(d.dead, "trauma")
+        d = duel()
+        d.hp = 1
+        d.dmg("magma")
+        self.assertEqual(d.dead, "damage")
 
 
 if __name__ == "__main__":

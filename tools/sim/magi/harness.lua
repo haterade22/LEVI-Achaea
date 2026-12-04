@@ -51,8 +51,35 @@ function SIM.start(mode)
   magi.offense.state.routeEarthNoted = nil
 end
 
--- snap: a Lua table built by the simulator. Returns the command the offense would send.
-function SIM.pick(snap)
+-- The live trigger files of the picker's own tree (general/021, 025, 026, enamation/004), loaded by the simulator
+-- (magi_sim.TRIGGERS). Each runs as Mudlet runs it: `matches` and `line` set, `target` our target. They call 004's
+-- hooks (noteBurnCure, noteCalcify, setScalded ...) only where that tree's code calls them, and write their stamps
+-- (routeRefulminated, calcifyAt, burnsOverLimbs, ...) into magi.offense.state, which SIM.sync does not overwrite.
+SIM.triggers = {}
+-- Mudlet and core calls the trigger bodies make; stand-ins where the mock and 004 have none (no display, no V3).
+ataxia_tarAffTimed = ataxia_tarAffTimed or function() end
+selectCurrentLine = selectCurrentLine or function() end
+fg = fg or function() end
+bg = bg or function() end
+tempLineTrigger = function() return 0 end   -- 004_Earth_Emanation reads a wrapped row; we pass the whole line
+
+function SIM.loadTrigger(path)
+  local f = assert(loadfile(path))
+  SIM.triggers[#SIM.triggers + 1] = f
+  return #SIM.triggers
+end
+
+-- One game line: the state as the engine holds it just before the line, then the trigger body.
+function SIM.hear(snap, idx, text, cap)
+  SIM.sync(snap)
+  matches = { text, cap }
+  multimatches = nil
+  line = text
+  SIM.triggers[idx]()
+end
+
+-- snap: a Lua table built by the simulator. Writes the state the offense reads.
+function SIM.sync(snap)
   SIM.now = snap.now
   SIM.affs = snap.affs
   local r = magi.resonance
@@ -64,10 +91,11 @@ function SIM.pick(snap)
   st.calcifiedTorso = snap.calcifiedTorso
   st.shalestorm = snap.shalestorm
   st.scintillaSpark = snap.spark
-  -- Health: a reading as the party gives it (stamped now), or none at all.
+  -- Health: our ASSESS after each round (every round ends in `assess <target>`, 004 :1146), so the reading is about
+  -- one round old (snap.hpAt), or none at all (S9).
   if snap.hpKnown then
     targetHealth = snap.hp
-    ataxiaTemp.lastAssessAt = SIM.now
+    ataxiaTemp.lastAssessAt = snap.hpAt
     ataxiaTemp.lastAssess = snap.hp
     ataxiaTemp.lastAssessWho = SIM.TARGET
   else
@@ -77,12 +105,11 @@ function SIM.pick(snap)
     ataxiaTemp.lastAssess = nil
     ataxiaTemp.lastAssessWho = nil
   end
-  local spell = magi.offense.selectSpell()
-  return spell or "cast stormhammer at " .. SIM.TARGET
 end
 
--- What the game lines would tell the triggers after a cast (021_Spell_Outcomes :78-81: a fulminate at a slick target
--- spends the water route's one re-fulminate).
-function SIM.afterCast(name, slick)
-  if name == "fulminate" and slick then magi.offense.state.routeRefulminated = SIM.TARGET end
+-- Returns the command the offense would send.
+function SIM.pick(snap)
+  SIM.sync(snap)
+  local spell = magi.offense.selectSpell()
+  return spell or "cast stormhammer at " .. SIM.TARGET
 end
