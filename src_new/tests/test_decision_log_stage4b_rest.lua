@@ -200,6 +200,7 @@ describe("stage 4b: Magi", function()
     magi.offense.state.scalded, magi.offense.state.conflagrated, magi.offense.state.calcifiedTorso = true, false, false
     magi.offense.state.shalestorm, magi.offense.state.burns = false, 0
     targetHealth = hp or 100
+    magi.offense.state.lockWho, magi.offense.state.lockSince = nil, nil   -- cc's lock clock: each world is a new press
   end
   local function press() keyRound("magi.offense.dispatch", "mode salve", magi.offense.dispatch) end
 
@@ -213,7 +214,7 @@ describe("stage 4b: Magi", function()
     expect(has(r.pickWhy, "salve mode: earth is at its cap, 3")).toBeTrue()
     expect(has(r.pickWhy, "resonance air 0 fire 0 water 0 earth 3")).toBeTrue()
     expect(r.sn[1]).toBe("destroy")
-    expect(has(r.sw[1], "P1: needs conflagrated (false) and health 100% under 35%")).toBeTrue()
+    expect(has(r.sw[1], "P1: needs conflagrated (false), a reading of this target low enough for its age")).toBeTrue()
     expect(skipNamed(r, "stormhammer") ~= nil).toBeTrue()
     expect(has(r.sent, "cast emanation at Bob earth")).toBeTrue()
     print("TAB LINE Magi: " .. W._liveBody(r))

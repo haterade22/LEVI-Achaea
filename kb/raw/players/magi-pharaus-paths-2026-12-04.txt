@@ -1,0 +1,33 @@
+# Pharaus on Magi: the glaciate and fire paths, in their own words (2026-12-04)
+
+Verbatim, as the user relayed it. Pharaus is one of the best Magi in the game (the user). PLAYER
+confidence. Curated in .claude/classes/magi.md, "Pharaus's routes". His two Lua scripts are filed
+beside this file: magi-pharaus-lock-2026-12-04.txt and magi-pharaus-lockret-2026-12-04.txt.
+
+## Pharaus (relayed by the user, 2026-12-04)
+
+Glaciate Path:
+
+Magma > Bombard > Mudslide > Firelash > Emanation Earth > Freeze 3x > Hypothermia > Glaciatex2
+
+Magma > Bombard > Shalestorm > Mudslide > Firelash > Emanation Earth > Freeze 3x > Hypothermia > glaciatex2
+
+You can also glaciate off flock and jus freeze then glaciate which is what the FLOCK script i shared above does.
+
+There are more ways to pull this off then just what i have listed above but the general theme to do it is they need to be scalded and need them off salve with emanation earth to get the freeze to stack. Hypothermia requires air2/water2 to do so does glaciate, so this mix lines everything up perfect for you. I like doing the shalestorm one mostly because shalestorm can destroy shield if they shield after emanation earth allowing me to get freeze to stick.
+
+One thing to note here, is that one shield will put you out of time to get freeze to stick so if you hvae to erode you will fail this. Also if they don't cure emanation earth(calcified torso) they won't be off salve balance and this will not work.
+
+HOWEVER if they do not cure emanation earth that is a que for you to EZ kill them, because emanation earth does torso damage and if you EM EARTH THEM with t2 torso damage it instant kills them, anytime I see someone not curing emanation earth, I just bombard them till i'm earth 3 emanation earth them, bombard again till earth 3 and emanation earth them and they die.
+
+----
+
+Fire Path: Have efreeti summoned
+
+Magma > Bombard > Shalestorm > Scintilla(with immolation > dehydrate > firelash > conflagrate > emanation fire > firelash > destroy if they're below 40% hp.
+
+Magma > Bombard > Shalestorm > Mudslide > Firelash > emanation earth > firelash > conflagrate > emanation fire > firelash or destroy if they're low enough.
+
+Again you're just playing salve here to get burns to 2 and conflagrate which requires fire 2, as you notice i'm not burning fire3 early, i'm holding it to use to bury conflagrate, because em fire gives 2 stacks of burning if you conflagrate then give emanation fire you're at 4 burning, then you just keep pounding on firelash to keep burns up while conflagrate basically kills them or puts them down to destroy range.
+
+The first one is nice because its less telegraphed and doesn't require emanation earth but it can also fail depending on how they cure burns/broken limbs. If they prio burns over broken limbs then path 1 there won't work at all but its still nice cause they are sitting there with crushed limbs and not hitting you.

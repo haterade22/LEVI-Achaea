@@ -24,16 +24,20 @@ packageName: ''
   Dispatch: zz alias → magi.offense.dispatch()
   Keys: zz salve, xx fire, cc lock, vv water, sr group, ww waterroute (v4.7.421)
 
-  Based on xMagi reference (Aegoth/Tabethys) + our V3 affliction tracking.
+  Based on xMagi reference (Aegoth/Tabethys) + our V3 affliction tracking. Since v4.7.615 xx, vv and cc run
+  Pharaus's routes (kb/raw/players/magi-pharaus-*-2026-12-04.txt; magi.md "Pharaus's routes").
   Resonance system: 4 elements (air/fire/water/earth) at levels 0-3.
   Each cast builds resonance. At level 3, use emanation to spend it.
 
   Kill routes:
-    fire  → burns → conflagrate → destroy/stormhammer
-    water -> no branch of its own: it runs the fire tree (the water route is waterroute)
-    lock  → kelp stack → truelock via resonance affs
-    salve → salve-pressure via earth/fire resonance
-    group → stormhammer multi-target + damage
+    fire  -> Pharaus's fire path: magma, bombard, shalestorm, scintilla, dehydrate, firelash, conflagrate,
+             emanation fire, firelash, destroy (path 2 with mudslide and emanation earth when they cure burns
+             before limbs) (selectFireRoute)
+    water -> Pharaus's glaciate path: magma, bombard, shalestorm, mudslide, firelash, emanation earth, freeze
+             until frozen, hypothermia, glaciate; a torso they did not cure is the earth kill (selectGlaciateRoute)
+    lock  -> Pharaus's MagiLock: asthma, then slickness + anorexia, then mentals, freeze, glaciate (selectLockSpell)
+    salve -> salve-pressure via earth/fire resonance
+    group -> stormhammer multi-target + damage
     waterroute -> Tabethys: magma, dehydrate x2, fulminate, the mudslide bonk; then emanate
                   water, freeze until frozen, glaciate (selectWaterRouteSpell)
 ]]--
@@ -51,8 +55,22 @@ local _sd = {
   conflagrated = false,
   scalded = false,
   scaldedTimer = nil,
-  calcifiedTorso = false,
+  calcifiedTorso = false,   -- 026's torso line only; read through magi.offense.torsoCalcified()
   calcifiedSkull = false,
+  calcifyAt = nil,          -- when our earth emanation started the calcification it is in (enamation/004)
+  calcifyWho = nil,
+  burnsOverLimbs = 0,       -- burn mendings while a limb was broken (025): variantAfterBurnCures moves xx to path 2
+  burnsOverLimbsWho = nil,
+  -- Stamped on game lines (plan S, v4.7.615), read by the routes; reset() clears the per-target ones.
+  firelashAt = nil, firelashWho = nil,       -- our firelash landed (021_Spell_Outcomes)
+  mudslideAt = nil, mudslideWho = nil,       -- our mudslide landed (021_Spell_Outcomes)
+  earthEmanatedAt = nil,                     -- our earth emanation on the target (enamation/004)
+  shalestormAt = nil, shalestormWho = nil,   -- our shalestorm started (023)
+  scintillaAt = nil, scintillaWho = nil,     -- our scintilla's spark took hold (magi_offense_tracking/010)
+  salveAt = nil, salveWho = nil,             -- the target applied to the torso or body (393)
+  efreetiSeenAt = nil,                       -- an efreeti ignition line, anyone's (025)
+  efreetiRemindWho = nil,                    -- the target the efreeti reminder was given for
+  lockWho = nil, lockSince = nil,            -- cc: when the joint lock last held on this target (selectSpell)
   shalestorm = false,
   scintillaSpark = false,
   scintillaTimer = nil,
@@ -67,10 +85,28 @@ for k, v in pairs(_sd) do
   if magi.offense.state[k] == nil then magi.offense.state[k] = v end
 end
 
-magi.offense.config = {
-  destroyThreshold = 35,
+-- THE DEFAULTS ARE MERGED INTO THE TABLE THAT IS THERE (plan S): a reload of this script used to replace the whole
+-- table, and so dropped every value set since (`mm glaciate 40`, queueAhead). A changed default reaches a running
+-- session only under a new key name.
+local _cd = {
+  destroyThreshold = 35,    -- P1: destroy under this with a reading of this target at most destroyMaxAge s old
+  destroyMaxAge = 8,
+  destroyFreshAt = 40,      -- ... and at or under this with a reading at most destroyFreshAge s old (we assess every
+  destroyFreshAge = 2,      -- round): the 40% that the wiki and Pharaus give
   stormhammerThreshold = 25,
   scaldedDuration = 20,
+  -- Pharaus's routes (v4.7.615, .claude/classes/magi.md "Pharaus's routes"). PLAYER figures, not saved.
+  glaciateBelow = 60,       -- vv and cc: glaciate a frozen target under this health without hypothermia first
+  lockEarthBelow = 55,      -- cc: emanation earth at earth 3 only under this health (his "kill threshold")
+  torsoUncuredAfter = 10,   -- s after our earth emanation: a calcified torso still believed = not cured (UNVERIFIED)
+  calcifyWindow = 8,        -- s after our earth emanation: one way the salve window opens (freezeWindow)
+  freezePhaseFor = 20,      -- s after our earth emanation: vv's freeze phase (slickness opens the window, mudslide refresh)
+  variantAfterBurnCures = 1, -- xx: this many burn mendings while a limb stays broken moves to fire path 2
+  efreetiHoldFor = 10,      -- xx: an efreeti ignition on the target this recent holds fire 3 for firelash
+  efreetiRemindAfter = 30,  -- xx: no efreeti line in this many s when fire mode starts on a target: remind once
+  planeRefreshAfter = 6.25, -- s since the last cast on a plane a kill gate needs (the earliest fade we measured: 8.4)
+  setupFirelashWithin = 10, -- s: one preparatory firelash per earth setup (earthSetup)
+  lockGiveUpAfter = 12,     -- cc: the joint lock has not held for this long on the target: the glaciate route
   useArachnideye = false,   -- artefact toggle: arachnideye trample prefix
   useWebbomb = false,        -- artefact toggle: webbomb prefix
   -- Water route (ww, v4.7.421): glaciate a frozen target whose health is unknown or at most this
@@ -84,6 +120,10 @@ magi.offense.config = {
   -- three. Not saved, like the toggles above.
   compactEcho = true,
 }
+magi.offense.config = magi.offense.config or {}
+for k, v in pairs(_cd) do
+  if magi.offense.config[k] == nil then magi.offense.config[k] = v end
+end
 
 
 ----------------------------------------------------------------
@@ -335,24 +375,6 @@ function magi.offense.promptEcho()
   cecho(line)
 end
 
--- Count afflictions consuming target's mending/salve balance
--- Magi is a salve pressure class: freeze is stronger when mending is occupied
-function magi.offense.countMendingAffs()
-  local count = 0
-  local st = magi.offense.state
-  -- Broken limbs (each consumes a mending application)
-  local limbs = {"brokenleftleg", "brokenrightleg", "brokenleftarm", "brokenrightarm"}
-  for _, limb in ipairs(limbs) do
-    if magi.offense.hasAff(limb) then count = count + 1 end
-  end
-  -- Burns (each burn level needs mending to cure)
-  count = count + (st.burns or 0)
-  -- Calcified (needs mending to cure)
-  if st.calcifiedTorso then count = count + 1 end
-  if st.calcifiedSkull then count = count + 1 end
-  return count
-end
-
 -- Target health percentage (from assess or GMCP)
 -- A reading older than 8 s is no reading (2026-12-02): the target has sipped twice since, and destroy or a
 -- stormhammer at a target that is back at 80% costs the round. `lastAssessAt` is the time of our ASSESS or of
@@ -398,6 +420,11 @@ function magi.offense.reset()
   st.scalded = false
   st.calcifiedTorso = false
   st.calcifiedSkull = false
+  st.calcifyAt, st.calcifyWho = nil, nil
+  st.burnsOverLimbs, st.burnsOverLimbsWho = 0, nil
+  st.firelashAt, st.firelashWho, st.earthEmanatedAt, st.mudslideAt, st.mudslideWho = nil, nil, nil, nil, nil
+  st.shalestormAt, st.shalestormWho, st.scintillaAt, st.scintillaWho = nil, nil, nil, nil
+  st.salveAt, st.salveWho, st.lockWho, st.lockSince = nil, nil, nil, nil
   st.shalestorm = false
   st.scintillaSpark = false
   if st.scintillaTimer then killTimer(st.scintillaTimer); st.scintillaTimer = nil end
@@ -446,8 +473,8 @@ function magi.offense.selectMeteorite(rec, kill)
   end
   if fireWillBurn then
     return wGo(rec, "cast meteorite at " .. target .. " flaming 4", "P2 shield strip: fire resonance %s is above 0 and under 3", r.fire)
-  elseif r.earth < 3 or (st.calcifiedTorso and r.air < 3) then
-    return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip: earth resonance %s is under 3 or the torso is calcified (%s)", r.earth, st.calcifiedTorso)
+  elseif r.earth < 3 or (magi.offense.torsoCalcified() and r.air < 3) then
+    return wGo(rec, "cast meteorite at " .. target .. " pure 4", "P2 shield strip: earth resonance %s is under 3 or the torso is calcified (%s)", r.earth, magi.offense.torsoCalcified())
   elseif r.water < 3 then
     return wGo(rec, "cast meteorite at " .. target .. " frozen 4", "P2 shield strip: water resonance %s is under 3", r.water)
   else
@@ -518,17 +545,13 @@ function magi.offense.pickSpell(rec)
   local hp = magi.offense.getTargetHP()
 
   -- Pre-compute conditions (from xMagi reference)
-  local fireWillBurn = (r.fire > 0) and (r.fire < 3)
   local freso = (r.water >= 2) and (r.air >= 2) -- freeze resonance threshold
   local asthma = magi.offense.getAffProb("asthma")
-  local scalded = st.scalded
   local burning = st.burns
   local caloric = not magi.offense.hasAff("nocaloric") -- direct: nocaloric aff = caloric defense is down
   local frostbite = magi.offense.getAffProb("frostbite")
   local shivering = magi.offense.getAffProb("shivering")
-  local weariness = magi.offense.getAffProb("weariness")
-  local nausea = magi.offense.getAffProb("nausea")
-  local dehydrateWillFreeze = (nausea >= 0.5) and (weariness < 0.5)
+  local calcified = magi.offense.torsoCalcified()
 
   -- Stale state paranoia (from xMagi reference): no burning in V3 means no burns and no
   -- conflagration, whatever the counters say. selectSpell writes the counters back.
@@ -538,26 +561,41 @@ function magi.offense.pickSpell(rec)
     burning = 0
   end
 
-  local emearth = (not st.calcifiedTorso) and (r.earth == 3)
-    and (frostbite >= 0.5 or burning > 1 or shivering >= 0.5 or not caloric)
+  -- P6's two reasons (v4.7.615): the old one (earth 3 with no calcification and the target cold or burning), and
+  -- Pharaus's torso kill: a calcified torso the target did not cure is a cue to emanate earth again (torsoUncured).
+  local uncured = magi.offense.torsoUncured()
+  local emearth = (r.earth == 3) and ((not calcified
+    and (frostbite >= 0.5 or burning > 1 or shivering >= 0.5 or not caloric)) or uncured)
 
   local frozen = magi.offense.getAffProb("frozen") >= 0.5
   local hypothermia = magi.offense.getAffProb("hypothermia") >= 0.5
   local shielded = magi.offense.targetShielded() and true or false
-  local destroy = conflagrated and hp < magi.offense.config.destroyThreshold
+  -- Destroy reads only a health reading stamped for THIS target (plan S): getTargetHP lets a targetHealth with no
+  -- time, or one from a glance at somebody else, count.
+  local killOk, khp, kage = magi.offense.destroyHealth()
+  local destroy = conflagrated and killOk
 
   --=== PRIORITY 1: DESTROY (conflagrated + low HP) ===--
   -- Not at a shield: "aggressive (blocked by shield/prismatic)" (kb/raw/abadmin/elementalism_destroy_3257.txt).
   if destroy and not shielded then
-    return wGo(rec, "cast destroy at " .. target, "P1 destroy: conflagrated and health %s%% is under %s%%", hp, magi.offense.config.destroyThreshold)
+    return wGo(rec, "cast destroy at " .. target, "P1 destroy: conflagrated and health %s%% from a reading %s s old (%s%% or under at %s s or less, under %s%% at %s s or less)",
+      khp, string.format("%.1f", kage), magi.offense.config.destroyFreshAt, magi.offense.config.destroyFreshAge,
+      magi.offense.config.destroyThreshold, magi.offense.config.destroyMaxAge)
   end
-  wSk(rec, "destroy", "P1: needs conflagrated (%s) and health %s%% under %s%%, and no shield (%s)", conflagrated, hp, magi.offense.config.destroyThreshold, shielded)
+  wSk(rec, "destroy", "P1: needs conflagrated (%s), a reading of this target low enough for its age (health %s, %s s old) and no shield (%s)",
+    conflagrated, tostring(khp), kage and string.format("%.1f", kage) or "none", shielded)
 
   --=== PRIORITY 2: SHIELD STRIP (a meteorite, or erode when a kill waits behind the shield) ===--
   if shielded then
     local kill = destroy and "destroy"
     if mode == "waterroute" then
       kill = kill or (frozen and "glaciate") or (magi.offense.getAffProb("slickness") >= 0.5 and "a freeze on a slick target")
+    elseif mode == "water" or mode == "lock" then
+      -- Pharaus: "one shield will put you out of time to get freeze to stick". The salve window is seconds long, and a
+      -- meteorite lands 4 s after the cast, so a frozen target or the window gets the erode that breaks it at once.
+      kill = kill or (frozen and "glaciate")
+        or (mode == "water" and magi.offense.freezeWindow() and "a freeze in the salve window")
+        or (hp <= magi.offense.config.stormhammerThreshold and "stormhammer")
     else
       kill = kill or (frozen and hypothermia and freso and "glaciate")
         or (hp <= (mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and "stormhammer")
@@ -566,27 +604,25 @@ function magi.offense.pickSpell(rec)
   end
   wSk(rec, "meteorite", "P2: the target has no shield up")
 
-  --=== WATER ROUTE (ww, v4.7.421) ===--
-  -- Tabethys's rotation has its own selector, and it branches here because P3-P8 below would
-  -- otherwise cast first: P3 glaciates only with hypothermia and water/air at 2+, P7 lays
-  -- hypothermia first, and P8 mudslides on asthma at water 2 -- each a step of the route under a
-  -- different gate -- while P4-P6 (stormhammer, scintilla, emanation earth) cast in its place.
-  -- What still applies is above this line: the stale-burn reset (bookkeeping only), P1 DESTROY (it
-  -- slays a conflagrated target at 40% health or less, Elementalism.wiki:144, and P1 casts it under
-  -- destroyThreshold; the route never conflagrates, but a fire-mode round before ww can leave one)
-  -- and P2's shield strip (a shield blocks the route's spells). dispatch's guards (class, balance
-  -- and equilibrium, aeon, a target) ran before selectSpell.
+  --=== THE ROUTES WITH A SELECTOR OF THEIR OWN ===--
+  -- What still applies to them is above this line: the stale-burn reset (bookkeeping only), P1 DESTROY and P2's
+  -- shield strip. P3-P8 below are steps of these routes under other gates (P3/P7 the frozen finisher, P6 the
+  -- emanation earth, P8 the mudslide), so each route runs them itself, in its own order. dispatch's guards (class,
+  -- balance and equilibrium, aeon, a target) ran before selectSpell.
+  --   ww (waterroute, v4.7.421): Tabethys's rotation, selectWaterRouteSpell.
+  --   xx (fire), vv (water), cc (lock), v4.7.615: Pharaus's routes, kb/raw/players/magi-pharaus-*-2026-12-04.txt.
   if mode == "waterroute" then
     return magi.offense.WATERROUTE
   end
+  if mode == "fire" then return magi.offense.selectFireRoute(rec) end
+  if mode == "water" then return magi.offense.selectGlaciateRoute(rec) end
+  if mode == "lock" then return magi.offense.selectLockSpell(rec) end
+
+  -- Salve and group mode only, from here.
 
   --=== PRIORITY 3: GLACIATE (frozen + hypothermia + dual resonance) ===--
   -- Glaciate does "terrible damage upon those that are already frozen" (Elementalism.wiki:218),
-  -- so frozen is required; it was computed here and never tested. Hypothermia is read from V3,
-  -- not the st.hypothermia LATCH: our hypothermia line sets the latch
-  -- (magi_offense_tracking/005) and only a target change or `mm reset` clears it, so after the
-  -- target applied caloric (frozen) and restoration (hypothermia) P3 kept casting glaciate at a
-  -- target it does not hurt. The same V3 read lets P7 lay hypothermia again once it is cured.
+  -- so frozen is required. Hypothermia is read from V3, not the st.hypothermia latch, which outlived a cure.
   if frozen and hypothermia and freso then
     return wGo(rec, "cast glaciate at " .. target, "P3 glaciate: frozen, hypothermic and water %s / air %s are both 2 or more", r.water, r.air)
   end
@@ -599,22 +635,20 @@ function magi.offense.pickSpell(rec)
   wSk(rec, "stormhammer", "P4: health %s%% is over %s%%", hp, magi.offense.config.stormhammerThreshold)
 
   --=== PRIORITY 5: SHALESTORM+SCINTILLA (free calcify when shalestorm active) ===--
-  -- Gates: skip when burns maxed (5), skip when conflagrate ready (burns>=2 + fire>=2)
-  -- so the burning path at Priority 12 can fire conflagrate instead
-  if st.shalestorm and not st.calcifiedTorso and not st.scintillaSpark
-     and r.earth >= 2
-     and burning < 5
-     and not (burning >= 2 and r.fire >= 2) then
+  if magi.offense.scintillaReady(burning) then
     return wGo(rec, "staffcast scintilla at " .. target, "P5 scintilla: shalestorm is up, the torso is not calcified, earth %s, burns %s", r.earth, burning)
   end
   wSk(rec, "scintilla", "P5: needs shalestorm (%s), no calcified torso (%s), no spark (%s), earth 2+ (%s), burns under 5 (%s)",
-    st.shalestorm, st.calcifiedTorso, st.scintillaSpark, r.earth, burning)
+    st.shalestorm, calcified, st.scintillaSpark, r.earth, burning)
 
-  --=== PRIORITY 6: EMANATION EARTH (earth capped + conditions met) ===--
+  --=== PRIORITY 6: EMANATION EARTH (earth capped + conditions met, or a torso they did not cure) ===--
   if emearth then
+    if uncured then
+      return wGo(rec, "cast emanation at " .. target .. " earth", "P6 emanation earth: earth is 3 and the target did not cure the calcified torso (Pharaus's torso kill; %s)", magi.offense.TORSO_UNVERIFIED)
+    end
     return wGo(rec, "cast emanation at " .. target .. " earth", "P6 emanation earth: earth is 3 and frostbite %s, burns %s, shivering %s, caloric %s", frostbite, burning, shivering, caloric)
   end
-  wSk(rec, "emanation earth", "P6: needs earth 3 (%s) with no calcified torso (%s) and frostbite, burns over 1, shivering or no caloric", r.earth, st.calcifiedTorso)
+  wSk(rec, "emanation earth", "P6: needs earth 3 (%s) with no calcified torso (%s) and frostbite, burns over 1, shivering or no caloric; or a torso not cured (%s)", r.earth, calcified, uncured)
 
   --=== PRIORITY 7: HYPOTHERMIA (frozen + dual resonance) ===--
   if frozen and not hypothermia and freso then
@@ -629,52 +663,14 @@ function magi.offense.pickSpell(rec)
   wSk(rec, "mudslide", "P8: needs asthma 0.5 or more (%s) and water 2 (%s)", asthma, r.water)
 
   --=== MODE-SPECIFIC BRANCHES ===--
-  if mode == "lock" then
-    return magi.offense.selectLockSpell(rec)
-  end
   if mode == "salve" then
     return magi.offense.selectSalveSpell(rec)
   end
   if mode == "group" then
     return magi.offense.selectGroupSpell(rec)
   end
-
-  --=== PRIORITY 9: MAGMA (not scalded) ===--
-  if not scalded then
-    return wGo(rec, "cast magma at " .. target, "P9 magma: the target is not scalded")
-  end
-  wSk(rec, "magma", "P9: the target is scalded")
-
-  --=== PRIORITY 10: FREEZE (shivering + broken limb) ===--
-  if shivering >= 0.5 and magi.offense.countMendingAffs() >= 1 then
-    return wGo(rec, "cast freeze at " .. target, "P10 freeze: shivering %s and mending is occupied", shivering)
-  end
-  wSk(rec, "freeze", "P10: needs shivering (%s) and a mending aff", shivering)
-
-  --=== PRIORITY 11: CALCIFIED PATH ===--
-  if st.calcifiedTorso and (frostbite >= 0.5 or not caloric) then
-    if dehydrateWillFreeze and fireWillBurn then
-      return wGo(rec, "cast dehydrate at " .. target, "P11 calcified torso with frostbite or no caloric, nausea without weariness, fire %s", r.fire)
-    else
-      return wGo(rec, "cast freeze at " .. target, "P11 calcified torso with frostbite %s or no caloric (%s)", frostbite, caloric)
-    end
-  end
-  wSk(rec, "calcified path", "P11: needs a calcified torso (%s) and frostbite or no caloric", st.calcifiedTorso)
-
-  --=== PRIORITY 12: BURNING PATH (burns management) ===--
-  if burning > 0 then
-    return magi.offense.selectBurningSpell(rec)
-  end
-  wSk(rec, "burning path", "P12: no burns (%s)", burning)
-
-  --=== PRIORITY 13: SHALESTORM (earth >= 2, not active) ===--
-  if not st.shalestorm and r.earth >= 2 then
-    return wGo(rec, "cast shalestorm at " .. target, "P13 shalestorm: not up and earth %s", r.earth)
-  end
-  wSk(rec, "shalestorm", "P13: needs it down (%s) and earth 2+ (%s)", st.shalestorm, r.earth)
-
-  --=== FALLBACK ===--
-  return magi.offense.selectFallback(rec)
+  -- A mode no key sets (an old saved value): the fire route.
+  return magi.offense.selectFireRoute(rec)
 end
 
 -- The round's spell. Writes the stale-burn reset pickSpell only reads, then sends the two
@@ -686,6 +682,10 @@ function magi.offense.selectSpell()
     st.conflagrated = false
     tburns = 0
   end
+  -- The two notes that only a round SENT writes (pickSpell has no side effects): cc's lock clock, and the efreeti
+  -- reminder once per target when xx starts on it.
+  if st.mode == "lock" then magi.offense.noteLockRound() end
+  if st.mode == "fire" then magi.offense.efreetiRemind() end
   local spell = magi.offense.pickSpell(true)
   if spell == magi.offense.WATERROUTE then
     return magi.offense.selectWaterRouteSpell()
@@ -702,119 +702,657 @@ function magi.offense.selectSpell()
 end
 
 ----------------------------------------------------------------
--- Burning sub-tree (from xMagi reference)
+-- The calcified torso (v4.7.615): what Pharaus's routes read
 ----------------------------------------------------------------
+-- EMANATION earth: "your target's torso will become calcified. Additionally, if cast against someone with serious
+-- internal trauma, your foe shall be slain outright." (Elementalism.wiki:242). The game's record: cured only by
+-- "Apply Restoration To Body"; not cured in time, the torso takes the next level of damage
+-- (kb/raw/live/affliction_show/calcifiedtorso.txt). So the emanation either takes the target's salve balance (they
+-- cure it: the freezes stick) or climbs their torso damage to serious trauma, where the next one slays (Pharaus).
+--
+-- enamation/004 records it in V3 on the emanation's own line, since our log shows no other line after one
+-- (kb/raw/logs/ours/2026-12-02_104923_Harkon.log, 10:50:33.904: no "calcification setting in" row). The target's
+-- restoration erases it (393, 4 s after the application, 6.5 s when scalded). st.calcifiedTorso is 026's torso
+-- line, which no capture shows; either one counts.
+function magi.offense.torsoCalcified()
+  return (magi.offense.state.calcifiedTorso or magi.offense.hasAff("calcifiedtorso")) and true or false
+end
 
-function magi.offense.selectBurningSpell(rec)
-  local r = magi.resonance
+-- A name on a line is our target's, in any case (as isTargeted compares). Every note below counts only our target:
+-- an ally's lines, or a line about somebody else in the room, change nothing (plan S, item 7).
+local function isOurs(who)
+  return type(who) == "string" and type(target) == "string" and target ~= "" and who:lower() == target:lower()
+end
+magi.offense.isOurs = isOurs
+
+-- Seconds since the emanation that started the calcification now believed; nil without one on our target.
+function magi.offense.calcifyAge()
   local st = magi.offense.state
-  local burning = st.burns
-  local fireWillBurn = (r.fire > 0) and (r.fire < 3)
-  local frostbite = magi.offense.getAffProb("frostbite")
-  local weariness = magi.offense.getAffProb("weariness")
-  local nausea = magi.offense.getAffProb("nausea")
-  local caloric = not magi.offense.hasAff("nocaloric")
-  local dehydrateWillFreeze = (nausea >= 0.5) and (weariness < 0.5)
+  if not st.calcifyAt or not isOurs(st.calcifyWho) then return nil end
+  return getEpoch() - st.calcifyAt
+end
 
-  -- Conflagrate when ready (requires burns >= 2, fire >= 2)
-  if burning >= 2 and r.fire >= 2 and not st.conflagrated then
-    return wGo(rec, "cast conflagrate at " .. target, "burning path: burns %s and fire %s are both 2 or more, not conflagrated", burning, r.fire)
+-- The emanation line on our target (enamation/004; 026's torso line too). A torso already believed calcified keeps
+-- the stamp of the emanation that started it, so "not cured" counts from the first one.
+function magi.offense.noteCalcify(who)
+  local st = magi.offense.state
+  if not isOurs(who) then return end
+  if not (magi.offense.torsoCalcified() and isOurs(st.calcifyWho) and st.calcifyAt) then
+    st.calcifyAt, st.calcifyWho = getEpoch(), who
   end
-  wSk(rec, "conflagrate", "burning path: needs burns 2+ (%s), fire 2+ (%s) and not conflagrated (%s)", burning, r.fire, st.conflagrated)
+end
 
-  -- Dehydrate for freeze + burn combo
-  if (not caloric or frostbite >= 0.5) and dehydrateWillFreeze and fireWillBurn then
-    return wGo(rec, "cast dehydrate at " .. target, "burning path: no caloric or frostbite, nausea without weariness, fire %s will burn", r.fire)
+-- THE TORSO KILL IS TIMED, NOT TRACKED. lb[<name>].hits.torso (limb/002) counts torso damage, but only the weapon
+-- classes' lines feed it (no mage/ file and no Magi trigger writes it), and no line for a completed calcification is
+-- captured. So "not cured" is the 10 s rule below, and every pick that rests on it says so.
+magi.offense.TORSO_UNVERIFIED = "UNVERIFIED: no line shows their torso damage; the torso is still believed calcified 10 s after the emanation"
+
+-- Pharaus: "if they don't cure emanation earth (calcified torso) ... that is a cue for you to EZ kill them". A
+-- restoration ends it 4 to 6.5 s after the application (393), so one still believed torsoUncuredAfter (10) s
+-- after the emanation was not applied for.
+function magi.offense.torsoUncured()
+  local age = magi.offense.calcifyAge()
+  return (age ~= nil and age >= magi.offense.config.torsoUncuredAfter and magi.offense.torsoCalcified()) and true or false
+end
+
+-- 393: the target rubbed a salve on the torso or body. With a calcified torso or hypothermia that is a restoration,
+-- which keeps their salve balance 4 s (6.5 s scalded, 393's figures): no caloric reaches them in that time.
+function magi.offense.noteTargetSalve(who)
+  if not isOurs(who) then return end
+  local st = magi.offense.state
+  st.salveAt, st.salveWho = getEpoch(), who
+end
+
+-- THE FREEZE PHASE (plan S): the glaciate route's freezes have begun on this target. Our earth emanation on it in the
+-- last freezePhaseFor (20) s (the setup is done), or a freeze stage already held (insulation stripped, shivering).
+function magi.offense.freezePhase()
+  local st = magi.offense.state
+  if st.earthEmanatedAt and getEpoch() - st.earthEmanatedAt < magi.offense.config.freezePhaseFor then return true, "the torso emanation is in" end
+  if magi.offense.getAffProb("nocaloric") >= 0.5 then return true, "their insulation is stripped" end
+  if magi.offense.getAffProb("shivering") >= 0.5 then return true, "they shiver" end
+  return false
+end
+
+-- THE SALVE WINDOW the glaciate route freezes in (plan S, items 3 and the sim's finding): the freezes stick only while
+-- their SALVE channel is blocked or busy, because CALORIC is a salve: it cures shivering and frozen (AFFLICTION SHOW)
+-- and raises INSULATION again, which server-side curing keeps up as a defence (kb/curing/server-side-curing.md,
+-- "Defence upkeep"). Opened by what we SEE, never by a time alone. Returns true and the reason, or false.
+--   * they applied to the torso or body (393) within 4 s, 6.5 s scalded: their salve balance is spent (busy);
+--   * our earth emanation is under calcifyWindow (8) s old: the restoration it asks for comes first (busy);
+--   * slickness, once the freeze phase has begun: a salve slides off (blocked). Before the phase a mudslide's
+--     slickness is the setup's, and a freeze there is a stage they caloric back before the emanation.
+-- Shivering alone opens nothing (planA did): a free salve channel cures it with one caloric.
+function magi.offense.freezeWindow()
+  local st = magi.offense.state
+  if st.salveAt and isOurs(st.salveWho) then
+    local lasts = (st.scalded or magi.offense.hasAff("scalded")) and 6.5 or 4
+    local since = getEpoch() - st.salveAt
+    if since < lasts then return true, string.format("they applied to the torso or body %.1f s ago (salve balance %.1f s)", since, lasts) end
   end
-
-  -- Fulminate to build air+fire
-  if r.air == 0 and r.water == 2 and fireWillBurn then
-    return wGo(rec, "cast fulminate at " .. target, "burning path: air 0, water 2, fire %s will burn", r.fire)
+  local age = magi.offense.calcifyAge()
+  if age ~= nil and age < magi.offense.config.calcifyWindow then
+    return true, string.format("our earth emanation is %.1f s old (under %s s): their restoration comes first", age, magi.offense.config.calcifyWindow)
   end
-
-  -- Dehydrate if weariness is present (stacks burns)
-  if fireWillBurn and weariness >= 0.5 then
-    return wGo(rec, "cast dehydrate at " .. target, "burning path: weariness %s and fire %s will burn", weariness, r.fire)
+  if magi.offense.getAffProb("slickness") >= 0.5 then
+    local phase, why = magi.offense.freezePhase()
+    if phase then return true, "slickness: a caloric slides off (" .. why .. ")" end
   end
+  return false
+end
 
-  -- Emanation fire at cap
-  if r.fire == 3 then
-    return wGo(rec, "cast emanation at " .. target .. " fire", "burning path: fire is at its cap, 3")
+-- vv's one slickness refresh per freeze phase is spent: a mudslide of ours on this target since our last earth
+-- emanation (or in the last freezePhaseFor s, without one).
+function magi.offense.refreshSpent()
+  local st = magi.offense.state
+  if not (st.mudslideAt and isOurs(st.mudslideWho)) then return false end
+  if st.earthEmanatedAt then return st.mudslideAt > st.earthEmanatedAt end
+  return getEpoch() - st.mudslideAt < magi.offense.config.freezePhaseFor
+end
+
+-- One freeze stage in the window. INSULATION first: at water 3 EMANATION water strips it or adds a freeze level, and
+-- disrupts (WIKI :242), where a freeze at the capped water grows only air; else FREEZE (its first stage is the strip,
+-- WIKI :304). ERODE also strips insulation, but which defence it takes when several are up is not captured, so it is
+-- not used for this.
+function magi.offense.freezeStep(rec, route, why)
+  local r = magi.resonance
+  local t = target
+  local insulated = magi.offense.getAffProb("nocaloric") < 0.5
+  if insulated and r.water == 3 then
+    return wGo(rec, "cast emanation at " .. t .. " water", "%s: the salve window (%s), insulation up and water 3: emanation water strips it (or adds a freeze level) and disrupts", route, why)
   end
+  return wGo(rec, "cast freeze at " .. t, "%s: freeze, in the salve window (%s); insulation %s, shivering %s", route, why,
+    insulated and "up" or "stripped", magi.offense.getAffProb("shivering"))
+end
 
-  -- Earth building
-  if r.earth == 1 then
-    if fireWillBurn then
-      return wGo(rec, "cast magma at " .. target, "burning path: earth 1 and fire %s will burn", r.fire)
-    else
-      return wGo(rec, "cast bombard at " .. target, "burning path: earth 1 and fire %s will not burn", r.fire)
-    end
-  end
+-- P5's free scintilla under a shalestorm (shared by salve and group mode and xx's path 1).
+function magi.offense.scintillaReady(burns)
+  local st, r = magi.offense.state, magi.resonance
+  burns = burns or magi.offense.liveBurns()
+  return (st.shalestorm and not magi.offense.torsoCalcified() and not st.scintillaSpark
+    and r.earth >= 2 and burns < 5 and not (burns >= 2 and r.fire >= 2)) and true or false
+end
 
-  -- Emanation water at cap
-  if r.water == 3 then
-    return wGo(rec, "cast emanation at " .. target .. " water", "burning path: water is at its cap, 3")
-  end
-
-  -- Default: dehydrate (builds burns + water)
-  return wGo(rec, "cast dehydrate at " .. target, "burning path default: builds burns and water")
+-- xx casts ONE scintilla per shalestorm (plan S): the spark line of a scintilla on our target since the storm began.
+-- "while no burn is up" (planA) cast it twice, as a scalded target mends the spark's burn before the next round.
+function magi.offense.scintillaThisStorm()
+  local st = magi.offense.state
+  if not (st.scintillaAt and isOurs(st.scintillaWho)) then return false end
+  return (not st.shalestormAt) or st.scintillaAt >= st.shalestormAt
 end
 
 ----------------------------------------------------------------
--- Lock sub-tree
+-- Our casts, stamped on their lines (plan S): the planes they draw on, and what the routes count
 ----------------------------------------------------------------
+-- The planes each spell draws on (magi.md, "Elementalism Spells"; channels WIKI). A cast raises each by one level and
+-- restarts its fade clock, also at a capped plane (OURS, magi.md "How fast it fades").
+local CHANNELS = {
+  magma = { "earth", "fire" }, bombard = { "air", "earth" }, mudslide = { "earth", "water" },
+  dehydrate = { "fire", "water" }, firelash = { "fire" }, fulminate = { "air", "fire" }, freeze = { "air", "water" },
+  hypothermia = { "air", "water" }, glaciate = { "air", "water" }, shalestorm = { "earth" },
+}
+magi.offense.CHANNELS = CHANNELS
+
+-- One of our casts landed (021_Spell_Outcomes, 023, magi_offense_tracking/010, enamation/004). `name` is the spell
+-- ("emanation earth" for an emanation). The plane stamps are ours whoever the target is; the rest only for our target.
+-- 001_Resonance also stamps a plane whenever charstats shows it grow, which catches the spells no line here names.
+function magi.offense.noteCast(name, who)
+  local now = getEpoch()
+  magi.resonanceAt = magi.resonanceAt or {}
+  for _, p in ipairs(CHANNELS[name] or {}) do magi.resonanceAt[p] = now end
+  if not isOurs(who) then return end
+  local st = magi.offense.state
+  if name == "firelash" then st.firelashAt, st.firelashWho = now, who
+  elseif name == "mudslide" then st.mudslideAt, st.mudslideWho = now, who
+  elseif name == "shalestorm" then st.shalestormAt, st.shalestormWho = now, who
+  elseif name == "scintilla" then st.scintillaAt, st.scintillaWho = now, who
+  elseif name == "emanation earth" then st.earthEmanatedAt = now
+  end
+end
+
+-- Seconds since the last cast that drew on `plane`; nil when we saw none (no evidence: no refresh).
+function magi.offense.planeAge(plane)
+  local at = magi.resonanceAt and magi.resonanceAt[plane]
+  return at and (getEpoch() - at) or nil
+end
+
+-- THE PLANE REFRESH (plan S, item 2; Kimi). A kill gate that waits on a plane at 2 or 3 loses it 8.4 s at the
+-- earliest after the last cast on it. When that cast is planeRefreshAfter (6.25) s old and the round's spell does not
+-- draw on the plane, the route's cheapest spell that does goes instead: FIRELASH for fire (the only fire-only spell;
+-- its burn is what the conflagration also wants) and MUDSLIDE for earth (2.3 s base; magma is the other 2.3 s earth
+-- spell, and the routes do not recast it on a scalded target). cc has none: its phase 2 lets water fade from 3 to 2
+-- on purpose, and its finisher's spells draw on air and water themselves.
+local REFRESHER = { fire = "firelash", earth = "mudslide" }
+
+local function staleNeed(spell, needs)
+  local r = magi.resonance
+  local name = spellName(spell)
+  local own = {}
+  for _, p in ipairs(CHANNELS[name] or {}) do own[p] = true end
+  local em = name:match("^emanation (%a+)$")
+  if em then own[em] = true end
+  for _, p in ipairs(needs) do
+    local age = magi.offense.planeAge(p)
+    if REFRESHER[p] and (r[p] or 0) >= 2 and age and age >= magi.offense.config.planeRefreshAfter and not own[p] then
+      return p, age
+    end
+  end
+end
+
+-- A build pick that keeps the planes in `needs` alive: the refresher when one is going stale, else `spell`.
+local function goBuild(rec, route, needs, spell, why, ...)
+  local p, age = staleNeed(spell, needs)
+  if p then
+    wSk(rec, spellName(spell), "%s: it does not draw on %s, which the kill gate needs", route, p)
+    return wGo(rec, "cast " .. REFRESHER[p] .. " at " .. target, "%s plane refresh: %s %s was last cast on %s s ago (it fades 8.4 s at the earliest after one); %s draws on it, %s does not",
+      route, p, magi.resonance[p], string.format("%.1f", age), REFRESHER[p], spellName(spell))
+  end
+  return wGo(rec, spell, why, ...)
+end
+
+----------------------------------------------------------------
+-- The health the kill decisions read (plan S, item 5)
+----------------------------------------------------------------
+-- Only a reading stamped for THIS target (698's ASSESS, or a friend's call through ataxia_targetHealthCalled in
+-- 016_Targeting_Functions: targetHPKnown), and its age. getTargetHP let a targetHealth with no time count, and
+-- general/001 writes targetHealth from a glance at anyone. Stormhammer still reads getTargetHP (not plan S's item).
+function magi.offense.killHP()
+  if not magi.offense.targetHPKnown() then return nil end
+  return ataxiaTemp.lastAssess, getEpoch() - ataxiaTemp.lastAssessAt
+end
+
+-- Destroy: at or under destroyFreshAt (40, the wiki's and Pharaus's figure) from a reading at most destroyFreshAge (2)
+-- s old, which every round's ASSESS gives; under destroyThreshold (35) from one at most destroyMaxAge (8) s old (the
+-- target may have sipped since); else not at all. Returns ok, health, age.
+function magi.offense.destroyHealth()
+  local c = magi.offense.config
+  local hp, age = magi.offense.killHP()
+  if not hp then return false, nil, nil end
+  if age <= c.destroyFreshAge and hp <= c.destroyFreshAt then return true, hp, age end
+  if age <= c.destroyMaxAge and hp < c.destroyThreshold then return true, hp, age end
+  return false, hp, age
+end
+
+----------------------------------------------------------------
+-- The frozen finisher (vv and cc, v4.7.615): Pharaus's [1]
+----------------------------------------------------------------
+-- kb/raw/players/magi-pharaus-lock-2026-12-04.txt, "[1] FINISHER": frozen with water and air at 2 -> glaciate if
+-- hypothermic, fully locked or under 60%, else hypothermia. His written path: "Freeze 3x > Hypothermia > Glaciatex2".
+-- "Hypothermia requires air2/water2 to do so does glaciate" (PLAYER, kb/CONFLICTS.md #31): he tests == 2, we >= 2,
+-- and under 2 we freeze, which grows both (as ww does). The health is killHP: a reading of this target at most 30 s
+-- old (targetHPKnown); without one, hypothermia first.
+local LOCK3 = { "asthma", "slickness", "anorexia" }
+
+function magi.offense.lockReadyProb()
+  if getStateProbabilityV3 then return getStateProbabilityV3(LOCK3) end
+  local p = 1
+  for _, aff in ipairs(LOCK3) do p = p * magi.offense.getAffProb(aff) end
+  return p
+end
+
+function magi.offense.frozenFinisher(rec, route)
+  local r = magi.resonance
+  local t = target
+  if r.water < 2 or r.air < 2 then
+    return wGo(rec, "cast freeze at " .. t, "%s finisher: frozen, but water %s and air %s: hypothermia and glaciate need 2 and 2", route, r.water, r.air)
+  end
+  if magi.offense.getAffProb("hypothermia") >= 0.5 then
+    return wGo(rec, "cast glaciate at " .. t, "%s finisher: frozen and hypothermic", route)
+  end
+  if magi.offense.lockReadyProb() >= 0.5 then
+    return wGo(rec, "cast glaciate at " .. t, "%s finisher: frozen, and asthma, slickness and anorexia hold together: no caloric reaches them", route)
+  end
+  local hp, age = magi.offense.killHP()
+  if hp and hp < magi.offense.config.glaciateBelow then
+    return wGo(rec, "cast glaciate at " .. t, "%s finisher: frozen and health %s%% (a reading %s s old) is under %s%%", route, hp, string.format("%.1f", age), magi.offense.config.glaciateBelow)
+  end
+  return wGo(rec, "cast hypothermia at " .. t, "%s finisher: frozen, health %s (%s%% or more, or no reading of this target): hypothermia first, so they cannot cure frozen",
+    route, hp and (hp .. "%") or "unknown", magi.offense.config.glaciateBelow)
+end
+
+----------------------------------------------------------------
+-- xx: Pharaus's fire path (v4.7.615; plan S)
+----------------------------------------------------------------
+-- kb/raw/players/magi-pharaus-paths-2026-12-04.txt, "Fire Path":
+--   1: magma > bombard > shalestorm > scintilla (with immolation) > dehydrate > firelash > conflagrate > emanation
+--      fire > firelash > destroy below 40%.
+--   2: magma > bombard > shalestorm > mudslide > firelash > emanation earth > firelash > conflagrate > emanation fire
+--      > firelash or destroy.
+-- "i'm not burning fire3 early, i'm holding it to use to bury conflagrate, because em fire gives 2 stacks of burning
+-- if you conflagrate then give emanation fire you're at 4 burning, then you just keep pounding on firelash". He also
+-- says "Have efreeti summoned": the efreeti's ignitions are what make holding fire 3 pay. So fire 3 before the
+-- conflagration with burns under 2 is held (FIRELASH) only while an efreeti ignited the target in the last
+-- efreetiHoldFor (10) s; without one, EMANATION FIRE gives the two burns at once (the old tree's move, which won
+-- scenarios S2, S4 and S6 in the debate's sim), and the route builds fire back to 2 and conflagrates.
+-- Path 1 "can fail depending on how they cure burns/broken limbs. If they prio burns over broken limbs then path 1
+-- there won't work at all": path 2 starts after variantAfterBurnCures (1) burn mendings while a limb stays broken
+-- (noteBurnCure, 025). Every step reads the live state; nothing counts steps.
+
+-- 025's "The fires consuming <T> diminish somewhat." on our target, before the conflagration: a mending spent on a
+-- burn. With a broken limb up (V3) it chose the burn over the limb.
+function magi.offense.noteBurnCure(who)
+  local st = magi.offense.state
+  if not isOurs(who) or st.conflagrated then return end
+  local limb = false
+  for _, l in ipairs({ "brokenleftleg", "brokenrightleg", "brokenleftarm", "brokenrightarm" }) do
+    if magi.offense.hasAff(l) then limb = true; break end
+  end
+  if not limb then return end
+  if not isOurs(st.burnsOverLimbsWho) then st.burnsOverLimbs, st.burnsOverLimbsWho = 0, who end
+  st.burnsOverLimbs = (st.burnsOverLimbs or 0) + 1
+  if st.burnsOverLimbs == (magi.offense.config.variantAfterBurnCures or 1) and weAreMagi() then
+    magi.offense.echo("<orange_red>" .. who .. " cures burns before broken limbs: xx goes to fire path 2 (mudslide, firelash, emanation earth).")
+  end
+end
+
+-- 1 or 2: the fire path for this target.
+function magi.offense.firePath()
+  local st = magi.offense.state
+  return (isOurs(st.burnsOverLimbsWho) and (st.burnsOverLimbs or 0) >= (magi.offense.config.variantAfterBurnCures or 1)) and 2 or 1
+end
+
+-- 025's efreeti line, "<T> bursts into flame as a fiery efreeti spins into him.": the line names no owner, so another
+-- Magi's efreeti counts too. Stamped per target (for the fire 3 hold) and for anyone (for the reminder).
+function magi.offense.noteEfreeti(who)
+  local st = magi.offense.state
+  local now = getEpoch()
+  st.efreetiSeenAt = now
+  if type(who) == "string" then
+    st.efreetiAt = type(st.efreetiAt) == "table" and st.efreetiAt or {}
+    st.efreetiAt[who:lower()] = now
+  end
+end
+
+-- Seconds since an efreeti ignited our target; nil when none was seen.
+function magi.offense.efreetiAge()
+  local st = magi.offense.state
+  if type(st.efreetiAt) ~= "table" or type(target) ~= "string" then return nil end
+  local at = st.efreetiAt[target:lower()]
+  return at and (getEpoch() - at) or nil
+end
+
+-- Once per target, on the first xx round sent at it: no efreeti line in efreetiRemindAfter (30) s. No summon is sent:
+-- the summon and its syntax are the player's (UNVERIFIED: AB gives the efreeti "Syntax: None").
+function magi.offense.efreetiRemind()
+  local st = magi.offense.state
+  if type(target) ~= "string" or isOurs(st.efreetiRemindWho) then return end
+  st.efreetiRemindWho = target
+  if st.efreetiSeenAt and getEpoch() - st.efreetiSeenAt < magi.offense.config.efreetiRemindAfter then return end
+  magi.offense.echo("<orange_red>No efreeti seen: ELEMENTAL SUMMON efreeti (the ashbeast instead lets DESTROY pass a starburst)")
+end
+
+-- One preparatory firelash per earth setup (plan S, item 3; Codex): at earth 3 with no burn the setup firelashes
+-- first, and a target that mends each burn at once kept it firelashing for good. One firelash of ours on this target
+-- in the last setupFirelashWithin (10) s and since our last earth emanation is the one; then the emanation goes.
+function magi.offense.setupFirelashSpent()
+  local st = magi.offense.state
+  if not (st.firelashAt and isOurs(st.firelashWho)) then return false end
+  if getEpoch() - st.firelashAt > magi.offense.config.setupFirelashWithin then return false end
+  return (not st.earthEmanatedAt) or st.firelashAt > st.earthEmanatedAt
+end
+
+-- Path 2's earth steps, shared with vv's setup: mudslide at earth 2 (earth 3, slickness, prone), one firelash at
+-- earth 3 while no burn is up, then emanation earth. The firelash keeps earth alive (goBuild).
+local function earthSetup(rec, route, r, burns)
+  local t = target
+  if r.earth == 2 then
+    return wGo(rec, "cast mudslide at " .. t, "%s: earth 2, the mudslide makes it 3 (slickness, prone, cracked ribs)", route)
+  end
+  if burns == 0 and not magi.offense.setupFirelashSpent() then
+    return goBuild(rec, route, { "earth" }, "cast firelash at " .. t, "%s: earth 3 and no burn yet: one firelash first (ablaze, fire), then the emanation", route)
+  end
+  if burns == 0 then
+    return wGo(rec, "cast emanation at " .. t .. " earth", "%s: earth 3; the setup's one firelash went and its burn is cured: emanation earth now", route)
+  end
+  return wGo(rec, "cast emanation at " .. t .. " earth", "%s: earth 3 with a burn up: emanation earth calcifies the torso and takes their salve balance", route)
+end
+
+function magi.offense.selectFireRoute(rec)
+  local r = magi.resonance
+  local st = magi.offense.state
+  local t = target
+  local hp = magi.offense.getTargetHP()
+  local burns = magi.offense.liveBurns()
+  local conflagrated = st.conflagrated and burns > 0
+  local path = magi.offense.firePath()
+  local scalded = st.scalded or magi.offense.hasAff("scalded")
+  local route = "fire path " .. path
+  local FIRE = { "fire" }
+
+  if hp <= magi.offense.config.stormhammerThreshold then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s%% is at or under %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+  end
+  wSk(rec, "stormhammer", "%s: health %s%% is over %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+
+  -- The old P3, kept: a target that is frozen AND hypothermic (an ally's work, or ours) cannot cure frozen, and a
+  -- glaciate does "terrible damage upon those that are already frozen" (Elementalism.wiki:218). The fire route lays
+  -- neither itself.
+  if magi.offense.getAffProb("frozen") >= 0.5 and magi.offense.getAffProb("hypothermia") >= 0.5 and r.water >= 2 and r.air >= 2 then
+    return wGo(rec, "cast glaciate at " .. t, "%s: frozen, hypothermic and water %s / air %s are 2 or more: a free glaciate", route, r.water, r.air)
+  end
+
+  -- AFTER THE CONFLAGRATION: bury it. Emanation fire at fire 3 (two burns), else firelash (a burn, a fire level).
+  if conflagrated then
+    if r.fire == 3 then
+      return wGo(rec, "cast emanation at " .. t .. " fire", "%s: conflagrated and fire 3: emanation fire adds two burns (%s now)", route, burns)
+    end
+    return wGo(rec, "cast firelash at " .. t, "%s: conflagrated, fire %s: firelash keeps the burns up (%s) and builds fire toward the emanation", route, r.fire, burns)
+  end
+
+  if not scalded then
+    return wGo(rec, "cast magma at " .. t, "%s: the target is not scalded", route)
+  end
+  -- Path 2 conflagrates only once the torso emanation has their salve: this target mends burns first, and the
+  -- conflagration lasts only while a burn does ("until every ablaze stack is gone", WIKI :230).
+  local age = magi.offense.calcifyAge()
+  local emanated = magi.offense.torsoCalcified() or (age ~= nil and age < magi.offense.config.calcifyWindow)
+  if burns >= 2 and r.fire >= 2 and (path == 1 or emanated) then
+    return wGo(rec, "cast conflagrate at " .. t, "%s: burns %s and fire %s are both 2 or more", route, burns, r.fire)
+  end
+  wSk(rec, "conflagrate", "%s: needs burns 2+ (%s) and fire 2+ (%s)%s", route, burns, r.fire,
+    path == 2 and (", and on path 2 the torso emanation first (" .. tostring(emanated) .. ")") or "")
+
+  -- A torso they did not cure: the earth kill comes first (Pharaus: "they die").
+  if r.earth == 3 and magi.offense.torsoUncured() then
+    return wGo(rec, "cast emanation at " .. t .. " earth", "%s: earth 3 and the calcified torso was not cured: emanation earth again (torso kill; %s)", route, magi.offense.TORSO_UNVERIFIED)
+  end
+
+  -- FIRE 3 BEFORE THE CONFLAGRATION, burns under 2 (they would conflagrate above otherwise).
+  if r.fire == 3 and burns < 2 then
+    local eAge = magi.offense.efreetiAge()
+    if eAge and eAge < magi.offense.config.efreetiHoldFor then
+      return wGo(rec, "cast firelash at " .. t, "%s: fire 3 before the conflagration, and an efreeti ignited them %s s ago: hold fire 3 for after it, firelash adds a burn (%s)",
+        route, string.format("%.1f", eAge), burns)
+    end
+    return wGo(rec, "cast emanation at " .. t .. " fire", "%s: fire 3, burns %s, no efreeti ignition on them in %s s: emanation fire gives two burns now; fire is built back to 2 for the conflagration",
+      route, burns, magi.offense.config.efreetiHoldFor)
+  end
+
+  if path == 2 then
+    -- After the emanation earth (calcified, or cured within the window): firelash builds the burns and the fire.
+    if emanated then
+      return wGo(rec, "cast firelash at " .. t, "%s: the torso emanation is in: firelash to burns 2 and fire 2 for the conflagration (burns %s, fire %s)", route, burns, r.fire)
+    end
+    if r.earth < 2 then
+      return wGo(rec, "cast bombard at " .. t, "%s: earth %s is under 2", route, r.earth)
+    end
+    if not st.shalestorm and r.earth == 2 then
+      return wGo(rec, "cast shalestorm at " .. t, "%s: shalestorm is down at earth 2", route)
+    end
+    return earthSetup(rec, route, r, burns)
+  end
+
+  -- PATH 1. Every build pick keeps fire alive for the conflagration (goBuild).
+  if r.earth < 2 and not st.shalestorm then
+    return goBuild(rec, route, FIRE, "cast bombard at " .. t, "%s: earth %s is under 2 and shalestorm is down", route, r.earth)
+  end
+  if not st.shalestorm and r.earth >= 2 then
+    return goBuild(rec, route, FIRE, "cast shalestorm at " .. t, "%s: shalestorm is down and earth %s", route, r.earth)
+  end
+  -- ONE scintilla per shalestorm, as Pharaus casts it.
+  if not magi.offense.scintillaThisStorm() and magi.offense.scintillaReady(burns) then
+    return goBuild(rec, route, FIRE, "staffcast scintilla at " .. t, "%s: shalestorm is up, earth %s, no scintilla in this storm yet: the spark ignites on its damage", route, r.earth)
+  end
+  if magi.offense.getAffProb("weariness") < 0.5 then
+    return wGo(rec, "cast dehydrate at " .. t, "%s: not weary: dehydrate (nausea, weariness; a weary target burns on the next one)", route)
+  end
+  return wGo(rec, "cast firelash at " .. t, "%s: firelash to burns 2 and fire 2 (burns %s, fire %s)", route, burns, r.fire)
+end
+
+----------------------------------------------------------------
+-- vv: Pharaus's glaciate path (v4.7.615; plan S)
+----------------------------------------------------------------
+-- kb/raw/players/magi-pharaus-paths-2026-12-04.txt, "Glaciate Path":
+--   magma > bombard > shalestorm > mudslide > firelash > emanation earth > freeze 3x > hypothermia > glaciate x2
+--   (his preferred variant: "shalestorm can destroy shield if they shield after emanation earth").
+-- "they need to be scalded and need them off salve with emanation earth to get the freeze to stack". "if they don't
+-- cure emanation earth (calcified torso) they won't be off salve balance and this will not work. HOWEVER ... that is
+-- a cue for you to EZ kill them ... bombard them till i'm earth 3 emanation earth them, bombard again till earth 3
+-- and emanation earth them and they die." Every step reads the live state, so a cure or a fade re-derives it.
+function magi.offense.selectGlaciateRoute(rec)
+  local r = magi.resonance
+  local st = magi.offense.state
+  local t = target
+  local route = "glaciate route"
+
+  if magi.offense.getAffProb("frozen") >= 0.5 then
+    return magi.offense.frozenFinisher(rec, route)
+  end
+  wSk(rec, "glaciate", "%s: the target is not frozen", route)
+
+  local hp = magi.offense.getTargetHP()
+  if hp <= magi.offense.config.stormhammerThreshold then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s%% is at or under %s%%", route, hp, magi.offense.config.stormhammerThreshold)
+  end
+
+  -- THE TORSO KILL: they did not cure the calcified torso, so they are not off salve and the freezes will not stick.
+  if magi.offense.torsoUncured() then
+    if r.earth == 3 then
+      return wGo(rec, "cast emanation at " .. t .. " earth", "%s torso kill: the calcified torso was not cured, earth 3: emanation earth again (%s)", route, magi.offense.TORSO_UNVERIFIED)
+    end
+    return wGo(rec, "cast bombard at " .. t, "%s torso kill: the calcified torso was not cured: bombard to earth 3 (earth %s; %s)", route, r.earth, magi.offense.TORSO_UNVERIFIED)
+  end
+
+  -- THE FREEZES, in a salve window we can see.
+  local open, why = magi.offense.freezeWindow()
+  if open then
+    return magi.offense.freezeStep(rec, route, why)
+  end
+  wSk(rec, "freeze", "%s: no salve window: no application seen, no fresh torso emanation, no slickness in the freeze phase", route)
+
+  -- OUT OF THE WINDOW. Air 3 before frozen: EMANATION air (paralysis, dizziness and a short stun, WIKI :242; a stunned
+  -- target cures nothing while it lasts). It spends air that nothing before the finisher needs, and the freezes grow
+  -- it back (the finisher needs 2). planA left air at 3 unspent while the route stalled.
+  if r.air == 3 then
+    return wGo(rec, "cast emanation at " .. t .. " air", "%s: no salve window and air 3, not frozen: emanation air (paralysis, a stun) spends it; the freezes grow it back", route)
+  end
+  -- The freeze phase has begun and their salve is free: block it. One restoration (6.5 s scalded) does not hold the
+  -- strip, the shiver, the freeze and the hypothermia (about 9 s of our casts); a caloric between them undoes a stage.
+  -- So MUDSLIDE for slickness, best at WATER 2: water growing into 3 is anorexia (WIKI :62), and with asthma that is
+  -- the lock no caloric passes (kb/afflictions/catalog.md: slickness is cured by eating bloodroot, which anorexia
+  -- stops, or smoking valerian, which asthma stops; anorexia by the epidermal salve, which slickness stops). Under
+  -- water 2 a dehydrate builds it (fire, water); at water 3 the mudslide gives slickness alone.
+  -- ONE try per emanation (refreshSpent): a target that smokes or eats the slickness off at once had planA's route
+  -- mudsliding for good while nothing hurt them (the sim's stall). Water 3 gives no anorexia, and slickness alone is
+  -- smoked off, so then no try: the setup's damage and the next emanation earth (a new window) go on.
+  local phase, pwhy = magi.offense.freezePhase()
+  if phase and magi.offense.getAffProb("slickness") < 0.5 and r.water < 3 and not magi.offense.refreshSpent() then
+    if r.water < 2 then
+      return wGo(rec, "cast dehydrate at " .. t, "%s: the freeze phase (%s) and their salve is free: dehydrate to water 2 (now %s), so the mudslide gives anorexia with the slickness", route, pwhy, r.water)
+    end
+    return wGo(rec, "cast mudslide at " .. t, "%s: the freeze phase (%s) and their salve is free: mudslide for slickness%s (asthma %s)",
+      route, pwhy, r.water == 2 and " and anorexia (water 2 -> 3)" or "", magi.offense.getAffProb("asthma"))
+  end
+
+  -- THE SETUP: scalded, earth to 3, a burn, then the emanation.
+  if not (st.scalded or magi.offense.hasAff("scalded")) then
+    return wGo(rec, "cast magma at " .. t, "%s: not scalded (the freezes need them scalded and off salve)", route)
+  end
+  if r.earth < 2 then
+    return wGo(rec, "cast bombard at " .. t, "%s: earth %s is under 2", route, r.earth)
+  end
+  if not st.shalestorm and r.earth == 2 then
+    return wGo(rec, "cast shalestorm at " .. t, "%s: shalestorm is down at earth 2 (it breaks a shield raised after the emanation)", route)
+  end
+  return earthSetup(rec, route, r, magi.offense.liveBurns())
+end
+
+----------------------------------------------------------------
+-- cc: Pharaus's MagiLock (v4.7.615; plan S)
+----------------------------------------------------------------
+-- kb/raw/players/magi-pharaus-lock-2026-12-04.txt, translated to our reads: V3 probabilities at 0.5 for his
+-- tAffs (hasAff's 30% for nothing here), the joint probability for his lockReady, our resonance. His queue and send
+-- are ours (buildRound). Not translated: [0] CONVERGENCE (we track no dissonance stacks) and his erode-every-round
+-- (P2 strips a shield). His stormhammer at 35% is our stormhammerThreshold (25).
+--   Phase 1: asthma STUCK first (it blocks smoking, so the slickness to come cannot be smoked off).
+--   Phase 2: slickness, then anorexia: a mudslide at water 2 gives both (water 2 -> 3 is major water's anorexia).
+--   Phase 3: the full lock; mentals until FOCUS is overwhelmed, then freeze, then the frozen finisher.
+-- His list has SENSITIVITY; we leave it out (plan S): it is cured by kelp or aurum (kb/afflictions/catalog.md), not by
+-- FOCUS, so it does not feed the focus that [2] wants overwhelmed. STUTTERING is focus-curable and stays.
+local MENTALS = { "fulminated", "epilepsy", "stupidity", "vertigo", "recklessness", "paranoia", "masochism",
+  "stuttering" }
+
+function magi.offense.mentalCount()
+  local n = 0
+  for _, m in ipairs(MENTALS) do
+    if magi.offense.getAffProb(m) >= 0.5 then n = n + 1 end
+  end
+  return n
+end
+
+-- cc's lock clock, written by selectSpell on each round SENT in lock mode: the target, and when the joint lock last
+-- held on it (or when cc started on it). setMode clears it, so a new cc press starts a new clock.
+function magi.offense.noteLockRound()
+  local st = magi.offense.state
+  local now = getEpoch()
+  if not isOurs(st.lockWho) then st.lockWho, st.lockSince = target, now end
+  if magi.offense.lockReadyProb() >= 0.5 then st.lockSince = now end
+end
+
+-- Seconds the joint lock has NOT held on our target in cc; nil without a clock.
+function magi.offense.lockUnheldFor()
+  local st = magi.offense.state
+  if not (st.lockSince and isOurs(st.lockWho)) then return nil end
+  return getEpoch() - st.lockSince
+end
 
 function magi.offense.selectLockSpell(rec)
   local r = magi.resonance
-  local st = magi.offense.state
+  local t = target
+  local hp = magi.offense.getTargetHP()
+  local function has(a) return magi.offense.getAffProb(a) >= 0.5 end
+  local function go(spell, why, ...) return wGo(rec, spell .. " at " .. t, "lock " .. why, ...) end
 
-  -- Horripilation for waterbond/blistered if not present
-  if not magi.offense.hasAff("waterbond") and not magi.offense.hasAff("blistered")
-     and not st.calcifiedTorso and not magi.offense.hasAff("paralysis")
-     and not magi.offense.hasAff("anorexia") then
-    if r.fire == 2 then
-      return wGo(rec, "cast fulminate at " .. target, "lock mode: no waterbond, blistered, paralysis or anorexia yet, fire is 2")
-    else
-      return wGo(rec, "staffcast horripilation " .. target, "lock mode: no waterbond, blistered, paralysis or anorexia yet, fire %s", r.fire)
-    end
+  if hp <= magi.offense.config.stormhammerThreshold then
+    return wGo(rec, magi.offense.STORM, "lock: health %s%% is at or under %s%%", hp, magi.offense.config.stormhammerThreshold)
   end
-  wSk(rec, "horripilation", "lock mode: the target already has waterbond, blistered, paralysis or anorexia, or a calcified torso (%s)", st.calcifiedTorso)
+  -- [1] FINISHER
+  if has("frozen") then return magi.offense.frozenFinisher(rec, "lock") end
+  -- THE LOCK DOES NOT COME (plan S): a target that cures it as fast as we give it is frozen the other way.
+  local unheld = magi.offense.lockUnheldFor()
+  if unheld and unheld >= magi.offense.config.lockGiveUpAfter and magi.offense.lockReadyProb() < 0.5 then
+    wSk(rec, "the lock", "lock: asthma, slickness and anorexia have not held together on %s for %s s (%s s or more): the glaciate route",
+      t, string.format("%.1f", unheld), magi.offense.config.lockGiveUpAfter)
+    return magi.offense.selectGlaciateRoute(rec)
+  end
+  -- [2] FREEZE INIT: the full lock and two mentals for their FOCUS.
+  local ready = magi.offense.lockReadyProb() >= 0.5
+  if ready and magi.offense.mentalCount() >= 2 then
+    return go("cast freeze", "[2]: asthma, slickness and anorexia hold together and %s mentals feed their focus", magi.offense.mentalCount())
+  end
+  -- [3] AIR EMANATION: paralysis, dizziness and a stun break their curing.
+  if r.air == 3 then return wGo(rec, "cast emanation at " .. t .. " air", "lock [3]: air 3: emanation air (paralysis, dizziness, stun)") end
+  -- [4] EARTH EMANATION at the kill threshold, or a torso they did not cure.
+  if r.earth == 3 and (hp < magi.offense.config.lockEarthBelow or magi.offense.torsoUncured()) then
+    return wGo(rec, "cast emanation at " .. t .. " earth", "lock [4]: earth 3 and health %s%% under %s%% or a torso not cured (%s; %s)",
+      hp, magi.offense.config.lockEarthBelow, magi.offense.torsoUncured(), magi.offense.TORSO_UNVERIFIED)
+  end
+  -- [5] EPILEPSY -> PARALYSIS: one fulminate away.
+  if has("epilepsy") and not has("paralysis") then return go("cast fulminate", "[5]: epileptic, not paralysed: the fulminate paralyses") end
 
-  -- Scalded path for calcify
-  if not st.scalded then
-    return wGo(rec, "cast magma at " .. target, "lock mode: not scalded, magma first for the calcify")
+  -- Water at 3 gives nothing more: major water's anorexia lands only as it GROWS into 3, and a mudslide at a capped
+  -- plane only holds it there (planA mudslid at water 3 for good). Build mentals and air while it fades to 2.
+  local function whileWaterFades(phase)
+    if has("fulminated") and not has("epilepsy") then return go("cast fulminate", "%s: water 3, fulminated: epilepsy next", phase) end
+    if r.air < 3 then return go("cast fulminate", "%s: water 3, air %s: fulminate", phase, r.air) end
+    if r.earth < 2 then return go("cast bombard", "%s: water 3, earth %s: bombard", phase, r.earth) end
+    return go("cast fulminate", "%s: water 3: fulminate while it fades to 2", phase)
   end
 
-  -- Scintilla for calcify at earth major
-  if r.earth == 3 and not st.calcifiedTorso then
-    return wGo(rec, "staffcast scintilla at " .. target, "lock mode: earth is 3 and the torso is not calcified")
+  -- PHASE 1: asthma stuck.
+  if not has("asthma") then
+    if r.fire == 0 then return go("cast magma", "phase 1 (asthma): fire 0: magma (scalded, fire, earth)") end
+    if r.water == 0 then return go("cast dehydrate", "phase 1 (asthma): water 0: dehydrate (nausea, weariness, frostbite)") end
+    if r.earth < 2 then return go("cast bombard", "phase 1 (asthma): earth %s: bombard (air 1 asthma, earth 2 stun and paralysis)", r.earth) end
+    if r.water < 2 then return go("cast dehydrate", "phase 1 (asthma): water %s: dehydrate (stuttering at 2)", r.water) end
+    if r.air < 3 then return go("cast fulminate", "phase 1 (asthma): air %s: fulminate", r.air) end
+    if r.earth < 3 then return go("cast bombard", "phase 1 (asthma): earth %s: bombard (cracked ribs at 3, air)", r.earth) end
+    return go("cast dehydrate", "phase 1 (asthma): every plane is up: dehydrate")
   end
-
-  -- Emanation earth at cap (if calcified)
-  if r.earth == 3 and st.calcifiedTorso then
-    return wGo(rec, "cast emanation at " .. target .. " earth", "lock mode: earth is 3 and the torso is calcified")
+  -- PHASE 2: slickness, then anorexia.
+  if not has("slickness") then
+    if r.water == 3 then return whileWaterFades("phase 2 (slickness)") end
+    if r.water < 2 then return go("cast dehydrate", "phase 2 (slickness): water %s: dehydrate to 2", r.water) end
+    return go("cast mudslide", "phase 2 (slickness): water 2: mudslide (slickness; water 2 -> 3 anorexia)")
   end
-
-  -- Build earth
-  if r.earth < 2 then
-    if not magi.offense.hasAff("clumsiness") then
-      return wGo(rec, "cast bombard at " .. target, "lock mode: earth %s is under 2, no clumsiness yet", r.earth)
-    else
-      return wGo(rec, "cast mudslide at " .. target, "lock mode: earth %s is under 2, clumsiness is on", r.earth)
-    end
+  if not has("anorexia") then
+    if r.water == 3 then return whileWaterFades("phase 2 (anorexia)") end
+    if r.water < 2 then return go("cast dehydrate", "phase 2 (anorexia): water %s: dehydrate to 2", r.water) end
+    return go("cast mudslide", "phase 2 (anorexia): water 2: mudslide, water 2 -> 3 gives anorexia")
   end
-
-  -- Build air
+  -- PHASE 3: the lock is on; pile what they cannot cure.
+  if has("fulminated") and not has("epilepsy") then return go("cast fulminate", "phase 3: fulminated: epilepsy next") end
   if r.air < 3 then
-    return wGo(rec, "cast fulminate at " .. target, "lock mode: air %s is under 3", r.air)
+    if r.water < 2 then return go("cast dehydrate", "phase 3: air %s, water %s: dehydrate", r.air, r.water) end
+    return go("cast fulminate", "phase 3: air %s: fulminate", r.air)
   end
-
-  -- Emanation air at cap
-  if r.air == 3 then
-    return wGo(rec, "cast emanation at " .. target .. " air", "lock mode: air is at its cap, 3")
+  if r.earth < 2 then
+    if r.fire == 0 then return go("cast magma", "phase 3: earth %s, fire 0: magma", r.earth) end
+    return go("cast bombard", "phase 3: earth %s: bombard", r.earth)
   end
-
-  return wGo(rec, "cast dehydrate at " .. target, "lock mode default")
+  if r.earth < 3 then return go("cast bombard", "phase 3: earth 2: bombard") end
+  if r.water < 2 then return go("cast dehydrate", "phase 3: water %s: dehydrate", r.water) end
+  if r.fire == 0 then return go("cast magma", "phase 3: fire 0: magma") end
+  return go("cast fulminate", "phase 3: fulminate")
 end
 
 ----------------------------------------------------------------
@@ -837,7 +1375,7 @@ function magi.offense.selectSalveSpell(rec)
   end
 
   -- Scintilla for calcified torso (blocks restoration salve)
-  if r.earth >= 2 and not st.calcifiedTorso then
+  if r.earth >= 2 and not magi.offense.torsoCalcified() then
     return wGo(rec, "staffcast scintilla at " .. target, "salve mode: earth %s is 2 or more and the torso is not calcified", r.earth)
   end
 
@@ -1059,8 +1597,8 @@ function magi.offense.waterRoutePick()
   if r.water < 2 then
     return "cast dehydrate at " .. t, "opener", "water " .. r.water .. " of 2"
   end
-  -- FULMINATE at ANY fire level. The fire tree refuses it at fire 3 (fireWillBurn in
-  -- selectBurningSpell); Tabethys casts it there on purpose, for fulminated and the asthma that
+  -- FULMINATE at ANY fire level. The old fire tree refused it at fire 3 (until v4.7.615); Tabethys casts it
+  -- there on purpose, for fulminated and the asthma that
   -- minor air gives (Elementalism.wiki:62, :340), not for fire.
   if r.air == 0 then
     return "cast fulminate at " .. t, "opener", "air 0: fulminated + asthma"
@@ -1126,36 +1664,6 @@ function magi.offense.selectWaterRouteSpell()
     st.routeEarthNoted = nil
   end
   return spell
-end
-
-----------------------------------------------------------------
--- Fallback sub-tree
-----------------------------------------------------------------
-
-function magi.offense.selectFallback(rec)
-  local r = magi.resonance
-  local st = magi.offense.state
-
-  -- Shalestorm if earth allows
-  if not st.shalestorm then
-    if r.earth >= 2 then
-      return wGo(rec, "cast shalestorm at " .. target, "fallback: shalestorm is down and earth %s", r.earth)
-    else
-      return wGo(rec, "cast bombard at " .. target, "fallback: shalestorm is down and earth %s is under 2", r.earth)
-    end
-  end
-
-  -- Emanation fire at cap
-  if r.fire == 3 then
-    return wGo(rec, "cast emanation at " .. target .. " fire", "fallback: fire is at its cap, 3")
-  end
-
-  -- Build resonance
-  if r.earth < 3 and r.fire < 3 then
-    return wGo(rec, "cast magma at " .. target, "fallback: earth %s and fire %s are both under 3", r.earth, r.fire)
-  end
-
-  return wGo(rec, "cast dehydrate at " .. target, "fallback default")
 end
 
 ----------------------------------------------------------------
@@ -1329,11 +1837,12 @@ end
 ----------------------------------------------------------------
 
 function magi.offense.setMode(mode)
-  -- waterroute (v4.7.421): Tabethys's rotation, run by ww. "water" stays what vv has always run.
+  -- waterroute (v4.7.421): Tabethys's rotation, run by ww. "water" (vv) is Pharaus's glaciate route since v4.7.615.
   local valid = {fire = true, water = true, lock = true, salve = true, group = true, waterroute = true}
   if valid[mode] then
     if magi.offense.state.mode ~= mode then
       magi.offense.echo("<gold>Mode set to: <white>" .. mode)
+      magi.offense.state.lockWho, magi.offense.state.lockSince = nil, nil   -- a new cc starts a new lock clock
     end
     magi.offense.state.mode = mode
   else
@@ -1369,9 +1878,29 @@ function magi.offense.status()
     cecho("\n <cornflower_blue>Overload: " .. (ataxia.settings and ataxia.settings.magiOverload
       and "<green>ON" or "<dim_grey>off (mm overload on, when you have learned it)"))
   end
+  -- Pharaus's routes (v4.7.615): the fire path, and the torso emanation the glaciate route and the earth kill read.
+  if st.mode == "fire" then
+    cecho("\n <cornflower_blue>Fire path: <white>" .. magi.offense.firePath()
+      .. (magi.offense.firePath() == 2 and " <dim_grey>(they cure burns before broken limbs)" or " <dim_grey>(scintilla, dehydrate, firelash)"))
+    local eAge = magi.offense.efreetiAge()
+    cecho("\n <cornflower_blue>Efreeti on target: " .. (eAge and ("<white>" .. string.format("%.0f", eAge) .. " s ago"
+      .. (eAge < magi.offense.config.efreetiHoldFor and " <dim_grey>(fire 3 is held for firelash)" or ""))
+      or "<dim_grey>none seen (fire 3 casts emanation fire)"))
+  end
+  if st.mode == "lock" then
+    local unheld = magi.offense.lockUnheldFor()
+    cecho("\n <cornflower_blue>Lock: " .. (magi.offense.lockReadyProb() >= 0.5 and "<green>HELD" or "<dim_grey>not held")
+      .. (unheld and (" <dim_grey>(last held or cc started " .. string.format("%.0f", unheld) .. " s ago; the glaciate route at "
+      .. magi.offense.config.lockGiveUpAfter .. " s)") or ""))
+  end
+  local age = magi.offense.calcifyAge()
+  if age and magi.offense.torsoCalcified() then
+    cecho("\n <cornflower_blue>Torso: <white>calcified " .. string.format("%.0f", age) .. " s ago"
+      .. (magi.offense.torsoUncured() and " <red>NOT CURED (the earth kill)" or ""))
+  end
   cecho("\n <cornflower_blue>Burns: <orange_red>" .. st.burns .. (st.conflagrated and " <red>[CONFLAGRATED]" or ""))
   cecho("\n <cornflower_blue>Scalded: " .. (st.scalded and "<orange_red>YES" or "<dim_grey>no"))
-  cecho("\n <cornflower_blue>Calcify: " .. (st.calcifiedTorso and "<red>TORSO" or "<dim_grey>-") .. " " .. (st.calcifiedSkull and "<red>SKULL" or "<dim_grey>-"))
+  cecho("\n <cornflower_blue>Calcify: " .. (magi.offense.torsoCalcified() and "<red>TORSO" or "<dim_grey>-") .. " " .. (st.calcifiedSkull and "<red>SKULL" or "<dim_grey>-"))
   cecho("\n <cornflower_blue>Shalestorm: " .. (st.shalestorm and "<green>ACTIVE" or "<dim_grey>no"))
   -- Hypothermia as P3 and P7 read it, from V3. The st.hypothermia latch outlives a cure (only a
   -- target change or `mm reset` clears it), so showing it printed "Hypothermia: YES" beside a P7

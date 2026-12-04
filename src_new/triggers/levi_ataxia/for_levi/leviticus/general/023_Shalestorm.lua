@@ -47,6 +47,8 @@ local line = matches[1]
 -- Shalestorm start
 if line:find("call upon the might of Elemental Earth to grind down") then
   local tgt = matches[2]
+  -- The storm's start: the plane clock, and the storm xx allows one scintilla in (mage/004 noteCast, plan S).
+  if magi.offense.noteCast then magi.offense.noteCast("shalestorm", tgt) end
   if tgt == target then
     magi.offense.state.shalestorm = true
     magi.offense.ptRelay(target .. ": Shalestorm started")

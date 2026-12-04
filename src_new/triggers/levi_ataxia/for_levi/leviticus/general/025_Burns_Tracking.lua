@@ -45,6 +45,8 @@ local line = matches[1]
 -- Efreeti burning
 if line:find("fiery efreeti spins into") then
   local tgt = matches[2]
+  -- xx's fire 3 hold and the efreeti reminder (mage/004 noteEfreeti, plan S). The line names no owner.
+  if magi.offense.noteEfreeti then magi.offense.noteEfreeti(tgt) end
   if tgt == target then
     magi.offense.state.burns = math.min((magi.offense.state.burns or 0) + 1, 5)
     magi.offense.debugEcho("Efreeti burn -> burns:" .. magi.offense.state.burns)
@@ -69,6 +71,9 @@ elseif line:find("conflagration about") then
 elseif line:find("fires consuming") then
   local tgt = matches[2]
   if tgt == target then
+    -- Pharaus's fire path 2 (mage/004, v4.7.615): a mending on a burn while a limb is broken, before the
+    -- conflagration, is a target that cures burns before limbs. Read before this line clears `conflagrated`.
+    if magi.offense.noteBurnCure then magi.offense.noteBurnCure(tgt) end
     magi.offense.state.burns = math.max((magi.offense.state.burns or 0) - 1, 0)
     tburns = magi.offense.state.burns
     if magi.offense.state.burns == 0 then

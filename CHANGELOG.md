@@ -2,6 +2,63 @@
 
 ---
 
+## 2026-12-04 - v4.7.616: Pharaus's Magi routes on xx, vv and cc; the earth emanation records the calcified torso
+
+**What the player asked.** Adopt the PvP routes of Pharaus, one of the best Magi in the game, where we have no reason
+to differ. His words and his two scripts are filed verbatim (PLAYER): `kb/raw/players/magi-pharaus-paths-2026-12-04.txt`,
+`magi-pharaus-lock-2026-12-04.txt`, `magi-pharaus-lockret-2026-12-04.txt`. Each claim, what we do with it and why:
+`.claude/classes/magi.md`, "Pharaus's routes".
+
+**`xx`: his fire path** (`selectFireRoute`, `mage/004_Magi_Offense.lua`). Magma, bombard, shalestorm, one scintilla,
+dehydrate, firelash, conflagrate at burns 2 and fire 2. Fire 3 before the conflagration now casts FIRELASH: the old
+tree emanated fire at fire 3 at any time, and never cast firelash. After the conflagration: emanation fire at fire 3
+(two burns), else firelash. **Path 2** (mudslide, firelash, emanation earth, then the conflagration) for a target
+that cures burns before broken limbs: one burn mending (025's diminish line, `config.variantAfterBurnCures`) while V3
+holds a broken limb, before the conflagration (`noteBurnCure`); `mm` shows the path.
+
+**`vv`: his glaciate path** (`selectGlaciateRoute`). Water mode had no branch and ran the fire tree. Now: magma,
+bombard, shalestorm at earth 2, mudslide, firelash, emanation earth (the restoration it costs takes their salve), then
+freeze in the salve window, then the frozen finisher: freeze under water or air 2,
+glaciate when hypothermic, locked or under 60%, else hypothermia. **The torso kill**: a torso still calcified 10 s
+after the emanation was not cured, so bombard to earth 3 and emanate earth again ("slain outright if the target has
+serious internal trauma", WIKI). A shield in the salve window, or on a frozen target, gets ERODE.
+
+**`cc`: his MagiLock** (`selectLockSpell`), translated to our V3 reads: asthma first, slickness and anorexia by the
+mudslide at water 2, mentals, then freeze and the same finisher. The old lock (horripilation for an UNVERIFIED
+waterbond/blistered, scintilla for an UNVERIFIED calcify) is deleted.
+
+**Shared.** `zz` and `sr` keep P3-P8; P6 also emanates earth at earth 3 when the torso was not cured. P9-P13,
+`selectBurningSpell`, `selectFallback` and `countMendingAffs` ran only in fire and water mode and are deleted. Not built
+(magi.md says why): convergence, the retardation/overload variant (#39), an efreeti summon (a reminder only), his 35%
+stormhammer.
+
+**The calcified torso is recorded on the earth emanation's line** (`enamation/004`). Our log of one that hit shows no
+"calcification setting in" row after it (2026-12-02 Harkon.log 10:50:33.904), so the torso was never recorded. It goes
+into V3 with the time it started (`noteCalcify`); the target's restoration erases it (393). Every reader goes through
+`magi.offense.torsoCalcified()`.
+
+**Plan S: the debate's review** (magi.md, "Plan S"). `xx`: fire 3 before the conflagration holds for firelash only
+while an efreeti ignited the target in the last 10 s (025 stamps it), else emanation fire; one scintilla per
+shalestorm; `xx` reminds once to summon an efreeti. **A plane refresh**: our cast lines stamp each plane
+(`magi.resonanceAt`, also `mage/001` on a rise); a plane the gate needs, 6.25 s old, gets the cheapest spell that
+channels it. **`vv`**: the salve window opens on what we SEE (their torso or body application on 393, our
+emanation under 8 s, slickness in the freeze phase), not 12 s or a shiver; insulation at water 3 gets emanation
+water; out of the window air 3 gets emanation air and the freeze phase ONE mudslide refresh. The sim found `vv`
+at 0 of 60 against a target that keeps insulation by SSC and calorics between freezes: three freezes left only
+shivering and the route started again. One setup firelash per emanation; the torso kill says UNVERIFIED. **`cc`**:
+no mudslide at water 3 without slickness, sensitivity is no mental, and after 12 s without the lock on this target
+the glaciate route. **Destroy** only on a reading stamped for this target: 40% from one at most 2 s old, under 35%
+from one at most 8 s old; the glaciate kill reads the same. The config defaults merge into the table on a reload
+(`freezeWindow` became `calcifyWindow`, 8). The burn and calcify counts take only our target.
+
+**Tests.** `test_magi_pharaus.lua` (39): every route through the real V3, offense, aliases and triggers, and walks of
+`xx` (both paths), `vv` (torso cured, and not) and `cc` through a model of resonance and its fade; each fix was broken
+back (fire 3 held, the 004 record, the 025 count, path 2's conflagrate gate, the asthma gate, P6's torso, the freeze
+window; and plan S's 22 cases) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
+assert the new routes. The tutorial's duel lessons and `magi help` describe the routes.
+
+---
+
 ## 2026-12-04 - v4.7.615: the style module: one echo helper and the LEVI look in one table
 
 **What the player sees.** Each line of `ataxiaEcho` starts with the one prefix of the style manual: `(LEVI):`

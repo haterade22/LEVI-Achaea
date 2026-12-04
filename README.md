@@ -63,7 +63,7 @@ It stands on earlier works:
 | Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect, sleep |
 | Monk (Shikudo) | `zz`/`xx`/`vv`, `sr`/`srd` in a group | Limb prep, spinkick, telepathy lock |
 | Psion | `zz`/`psmind`/`psflurry` | Mana kill (Psi Excise), unweave execute (Deconstruct), damage burst (Flurry) |
-| Magi | `zz`/`xx`/`vv`/`cc`/`sr`/`ww`, `mm` | Elementalism: salve push, fire burns, lock, group stormhammer, Tabethys's water route (`ww`); `mm echo` for compact echoes |
+| Magi | `zz`/`xx`/`vv`/`cc`/`sr`/`ww`, `mm` | Elementalism: salve push, Pharaus's fire (`xx`), glaciate (`vv`) and lock (`cc`) routes, group stormhammer, Tabethys's water route (`ww`); `mm echo` for compact echoes |
 | Snipe | `snt` | Class-agnostic snipe with auto-scan |
 | *+ 10 more* | | Bard, Depthswalker, Pariah, Earth Lord, etc. |
 

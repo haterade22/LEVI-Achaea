@@ -81,6 +81,8 @@ local function world(opts)
   now = now + 100   -- past any cast-echo window
   target = NAME
   targetHealth, php = opts.hp or 100, nil
+  -- Destroy reads only a reading stamped for this target (plan S): an hp given is our ASSESS of it, just now.
+  ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = opts.hp, opts.hp and NAME, opts.hp and now
   ataxia.playersHere = opts.here or { NAME }
   ataxiaTemp.enemies = opts.enemies or {}
   cities = opts.cities or {}
@@ -262,8 +264,8 @@ describe("the stage word follows selectSpell's order", function()
     world({ hp = 50, offMode = "group" }); expect(W()).toBe("storm")
     world({ hp = 50 }); expect(W()).toBe("scald")
     world({ affs = { "frozen", "hypothermia" }, reso = { water = 2, air = 2 } }); expect(W()).toBe("glaciate")
-    world({ affs = { "frozen" }, reso = { water = 2, air = 2 } }); expect(W()).toBe("hypothermia")
-    world({ offMode = "lock" }); expect(W()).toBe("build")              -- horripilation
+    world({ offMode = "salve", affs = { "frozen" }, reso = { water = 2, air = 2 } }); expect(W()).toBe("hypothermia")  -- P7: salve and group
+    world({ offMode = "lock" }); expect(W()).toBe("scald")              -- Pharaus's MagiLock opens with magma (v4.7.615)
   end)
 
   -- v4.7.429 re-implemented the tests and said "storm" here: group mode reaches its stormhammer only
@@ -276,9 +278,12 @@ describe("the stage word follows selectSpell's order", function()
 
   it("the word always names what selectSpell sends", function()
     local cases = {
-      { scalded = true, reso = { earth = 3 }, burns = 2, affs = { "burning", "frostbite" } },  -- P6
-      { reso = { water = 2 }, affs = { "asthma" } },                                           -- P8
-      { scalded = true, affs = { "shivering", "brokenleftleg" } },                             -- P10
+      -- P6 and P8 are salve and group mode's since v4.7.615 (xx, vv and cc run Pharaus's routes).
+      { offMode = "salve", scalded = true, reso = { earth = 3 }, burns = 2, affs = { "burning", "frostbite" } },  -- P6
+      { offMode = "salve", reso = { water = 2 }, affs = { "asthma" } },                                           -- P8
+      -- vv's freeze (was P10). Plan S: shivering alone opens no window (a free salve cures it); with slickness in
+      -- the freeze phase (which the shiver shows) the window is open.
+      { offMode = "water", scalded = true, affs = { "shivering", "slickness" } },
     }
     local want = { "emanate earth", "bonk", "freeze" }
     for i, c in ipairs(cases) do
@@ -294,9 +299,9 @@ describe("the stage word follows selectSpell's order", function()
     world({ hp = 30, affs = { "burning" } })
     magi.offense.state.conflagrated = true
     expect(W()).toBe("destroy")
-    world({ hp = 40, affs = { "burning" } })
+    world({ hp = 41, affs = { "burning" } })
     magi.offense.state.conflagrated = true
-    expect(W()).toBe("scald")          -- P9 magma: P1 waits for the destroy range
+    expect(W()).toBe("scald")          -- magma: P1 waits for the destroy range (40 on a fresh reading, plan S)
   end)
 
   it("the water route names its own step, and the stage word sends nothing", function()

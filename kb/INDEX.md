@@ -155,6 +155,9 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/players/shikudo-2026-10-11.txt | Players in their own words: the user and Mystor on Shikudo, Telepathy, the mind lock and blackout | 2026-10-11 |
 | raw/players/serpent-2026-10-12.txt | Serpent notes relayed by the user: DSTAB, hypochondria's delayed impatience, IMPULSE MASOCHISM MONKSHOOD, fratricide's 2.25 s relapse | 2026-10-12 |
 | raw/players/magi-tabethys-2026-10-12.txt | Tabethys on Magi: the core rotation (magma, dehydrate, dehydrate, fulminate), CAST MUDSLIDE, the focus lock and the freeze-to-glaciate finisher | 2026-10-12 |
+| raw/players/magi-pharaus-paths-2026-12-04.txt | Pharaus on Magi: the glaciate path (emanation earth takes their salve, freeze 3x, hypothermia, glaciate), the torso kill, fire paths 1 and 2 (hold fire 3 for after conflagrate) | 2026-12-04 |
+| raw/players/magi-pharaus-lock-2026-12-04.txt | Pharaus's MagiLock script: asthma first, slickness + anorexia by mudslide, mentals, freeze, glaciate | 2026-12-04 |
+| raw/players/magi-pharaus-lockret-2026-12-04.txt | Pharaus's MagiLockRet script: the retardation/overload variant of MagiLock (not built) | 2026-12-04 |
 | raw/players/shikudo-2026-11-02.txt | The user on Shikudo: `srd` is mind crush then kai choke with no combos, impatience needs afflictions stuck, batter sticks something, and mind crush passes a shield | 2026-11-02 |
 | raw/players/kai-choke-2026-11-02.txt | The user: KAI CHOKE needs balance and equilibrium, as MIND CRUSH does, so neither can share a flush with a combo (CONFLICTS #56) | 2026-11-02 |
 | raw/players/strike-feet-2026-11-04.txt | The user: Blademaster's STRIKE FEET is removed, and STRIKE KNEES does its job | 2026-11-04 |

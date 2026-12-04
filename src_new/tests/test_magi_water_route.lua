@@ -4,7 +4,7 @@
 -- The route (kb/raw/players/magi-tabethys-2026-10-12.txt; .claude/classes/magi.md, "Tabethys's
 -- core rotation"): magma, dehydrate, dehydrate, fulminate; the mudslide "bonk" at water 2; then
 -- emanate water, freeze until frozen, and glaciate (hypothermia first only when glaciate would not
--- kill). Before v4.7.421 no mode ran it: vv's "water" mode runs the fire tree, and P3/P7/P8 sit
+-- kill). Before v4.7.421 no mode ran it: vv's "water" mode ran the fire tree (Pharaus's glaciate route since v4.7.615), and P3/P7/P8 sit
 -- above every mode branch with gates of their own.
 --
 -- What this file loads is REAL: the affliction API (017), the V3 tracker (007, 008), 001_Resonance,
@@ -209,8 +209,9 @@ describe("ww is not pre-empted by the shared priorities; the guards still apply"
   it("P8's asthma + water 2 mudslide does not jump the fulminate", function()
     world({ scalded = true, affs = { "asthma" }, reso = { earth = 1, fire = 3, water = 2 } })
     expect(round()).toBe(T("cast fulminate at <T>"))
-    -- The same state in fire mode is P8's mudslide: the route really is ahead of it.
-    world({ mode = "fire", scalded = true, affs = { "asthma" }, reso = { earth = 1, fire = 3, water = 2 } })
+    -- The same state in salve mode is P8's mudslide: the route really is ahead of it. (Since v4.7.615 xx, vv
+    -- and cc run Pharaus's routes, which branch before P3-P8 too; salve and group still run them.)
+    world({ mode = "salve", scalded = true, affs = { "asthma" }, reso = { earth = 1, fire = 3, water = 2 } })
     expect(round()).toBe(T("cast mudslide at <T>"))
   end)
 
@@ -235,7 +236,7 @@ describe("ww is not pre-empted by the shared priorities; the guards still apply"
     local affs6 = { "slickness", "paralysis", "anorexia", "fulminated", "shivering" }
     world({ affs = affs6, reso = { earth = 3, water = 1, air = 2 } })
     expect(round()).toBe(T("cast freeze at <T>"))
-    world({ mode = "fire", affs = affs6, reso = { earth = 3, water = 1, air = 2 } })
+    world({ mode = "salve", affs = affs6, reso = { earth = 3, water = 1, air = 2 } })
     expect(round()).toBe(T("cast emanation at <T> earth"))
   end)
 
@@ -351,7 +352,7 @@ describe("ww kill: glaciate a frozen target, hypothermia first only out of range
   it("P7's hypothermia-first does not pre-empt a glaciate in range", function()
     world({ affs = FROZEN, hp = 30, reso = { air = 2, water = 2 } })
     expect(round()).toBe(T("cast glaciate at <T>"))
-    world({ mode = "fire", affs = FROZEN, hp = 30, reso = { air = 2, water = 2 } })
+    world({ mode = "salve", affs = FROZEN, hp = 30, reso = { air = 2, water = 2 } })
     expect(round()).toBe(T("cast hypothermia at <T>"))
   end)
 
@@ -578,9 +579,9 @@ describe("ww: sets waterroute and dispatches; a Magi only", function()
   end)
 end)
 
-describe("vv is unchanged: water mode, the fire tree", function()
-  -- Pinned from the code before v4.7.421 (the same states run through the same vv body): water 2,
-  -- fire 3, earth 1, air 0 on a scalded target was a bombard, and still is, while ww fulminates.
+describe("vv: water mode, Pharaus's glaciate route since v4.7.615 (test_magi_pharaus.lua has the route)", function()
+  -- Water 2, fire 3, earth 1, air 0 on a scalded target: the glaciate route bombards to earth 2 (it was the fire
+  -- tree's bombard before v4.7.615), while ww fulminates. A ww press does not change what vv does.
   local A = "wield left staff569815::wield right shield45368::queue addclearfull freestand cast bombard at Xarthus::assess Xarthus"
 
   it("the pinned round, before and after a ww press", function()
@@ -597,9 +598,9 @@ describe("vv is unchanged: water mode, the fire tree", function()
     expect(magi.offense.state.mode).toBe("water")
   end)
 
-  it("the other pinned rounds: P8's mudslide, P3's glaciate, magma", function()
+  it("the other rounds: no P8 mudslide at earth 1 (bombard), the frozen finisher's glaciate, magma", function()
     world({ scalded = true, affs = { "asthma" }, reso = { water = 2, air = 1, earth = 1, fire = 3 } })
-    expect(press(VV)).toBe(T("cast mudslide at <T>"))
+    expect(press(VV)).toBe(T("cast bombard at <T>"))
     world({ scalded = true, affs = { "frozen", "hypothermia" }, reso = { water = 2, air = 2 } })
     expect(press(VV)).toBe(T("cast glaciate at <T>"))
     world()

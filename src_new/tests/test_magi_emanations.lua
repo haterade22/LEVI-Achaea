@@ -222,7 +222,8 @@ local OLD = {
 local RECORDS = {
   [FIRE] = { affs = { "burning" }, relay = "Xarthus: Emanation Fire (burns 2/5)" },
   [AIR] = { affs = { "paralysis", "dizziness" }, relay = "Xarthus: Emanation Air (Paralysis + Dizziness)" },
-  [EARTH] = { affs = {}, relay = "Xarthus: Emanation Earth (calcifying)" },
+  -- The calcified torso since v4.7.615: no other line follows the emanation in our log (enamation/004).
+  [EARTH] = { affs = { "calcifiedtorso" }, relay = "Xarthus: Emanation Earth (calcifying)" },
 }
 local THREE = { FIRE, AIR, EARTH }
 
@@ -371,13 +372,16 @@ describe("what each emanation records (Elementalism.wiki:242)", function()
     end
   end)
 
-  it("earth: the calcifying flag and the relay, as before, and no affliction", function()
+  it("earth: the calcifying flag, the relay, and the calcified torso with the time it started (v4.7.615)", function()
     for _, w in ipairs(WIDTHS) do
       world()
+      magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = nil, nil
       deliver(EARTH, L(EARTH, NAME), w)
       expect(magi.calcifying_head).toBeTrue()
-      expectList(affsAdded(), {})
+      expectList(affsAdded(), { "calcifiedtorso" })
       expect(#logged("relay")).toBe(1)
+      expect(magi.offense.state.calcifyWho).toBe(NAME)
+      expect(type(magi.offense.state.calcifyAt)).toBe("number")
     end
   end)
 end)

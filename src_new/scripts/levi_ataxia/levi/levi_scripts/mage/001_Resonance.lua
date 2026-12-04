@@ -42,19 +42,31 @@ magi.resonance = magi.resonance or {
 local RESONANCE_PLANES = { "air", "fire", "earth", "water" }
 local RESONANCE_LEVELS = { minor = 1, moderate = 2, major = 3 }
 
+-- WHEN EACH PLANE WAS LAST CAST ON (plan S, v4.7.615): magi.resonanceAt[plane], read by the routes' plane refresh
+-- (mage/004 planeAge). Our cast lines stamp it (magi.offense.noteCast); a plane seen here to GROW is stamped too,
+-- which catches the spells no line of ours names. A plane at 0 has no clock. Session state, not saved.
+magi.resonanceAt = magi.resonanceAt or {}
+
 function get_resonance()
   local r = magi.resonance
-  for _, plane in ipairs(RESONANCE_PLANES) do r[plane] = 0 end
+  local was = {}
+  for _, plane in ipairs(RESONANCE_PLANES) do was[plane] = r[plane] or 0; r[plane] = 0 end
   local stats = gmcp and gmcp.Char and gmcp.Char.Vitals and gmcp.Char.Vitals.charstats
-  if type(stats) ~= "table" then return end
-  for _, v in pairs(stats) do
-    local entry = tostring(v):lower()
-    for _, plane in ipairs(RESONANCE_PLANES) do
-      if entry:find("r" .. plane, 1, true) then
-        local level = (entry:match("^[^:]*:([^:]*)") or ""):trim()
-        r[plane] = RESONANCE_LEVELS[level] or 0
+  if type(stats) == "table" then
+    for _, v in pairs(stats) do
+      local entry = tostring(v):lower()
+      for _, plane in ipairs(RESONANCE_PLANES) do
+        if entry:find("r" .. plane, 1, true) then
+          local level = (entry:match("^[^:]*:([^:]*)") or ""):trim()
+          r[plane] = RESONANCE_LEVELS[level] or 0
+        end
       end
     end
+  end
+  local at = magi.resonanceAt
+  for _, plane in ipairs(RESONANCE_PLANES) do
+    if r[plane] == 0 then at[plane] = nil
+    elseif r[plane] > was[plane] and getEpoch then at[plane] = getEpoch() end
   end
 end
 

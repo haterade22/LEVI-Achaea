@@ -38,10 +38,13 @@ patterns:
 
 -- EARTH EMANATION: "your target's torso will become calcified. Additionally, if cast against
 -- someone with serious internal trauma, your foe shall be slain outright." (Elementalism.wiki:242)
--- What this trigger records is unchanged: the magi.calcifying_head flag and the party relay. A
--- calcified torso is recorded by general/026_Calcify.lua, from "You sense calcification setting in
--- across the torso of <target>." (no capture shows whether this emanation prints that line). The
--- flag says HEAD where the wiki says TORSO, and nothing reads it.
+-- What this trigger records: the calcified torso in V3 and the time it started (v4.7.615), the
+-- magi.calcifying_head flag and the party relay. Our log of an earth emanation that hit shows no
+-- "You sense calcification setting in across the torso of <target>." (general/026_Calcify) after it
+-- (kb/raw/logs/ours/2026-12-02_104923_Harkon.log, 10:50:33.904), so this line is where the torso is
+-- recorded; the target's restoration erases it (393). Pharaus's routes read both (mage/004,
+-- torsoCalcified, torsoUncured, freezeWindow). The flag says HEAD where the wiki says TORSO, and nothing
+-- reads it.
 --
 -- THE LINE IS ABOUT 157 COLUMNS, and this user's server wraps at 119-124 (CLAUDE.md, v4.7.351).
 -- The old pattern was the whole line, folded across two YAML lines where tools/check_wrap.py could
@@ -53,6 +56,11 @@ local function record()
   -- Emanation earth STARTS calcification process, not completes it
   -- Actual calcify success tracked in 026_Calcify.lua
   magi.calcifying_head = true
+  -- The stamp first: it reads whether the torso was already believed calcified (the first emanation's time stays).
+  if magi.offense.noteCalcify then magi.offense.noteCalcify(target) end
+  -- The earth setup's one firelash counts from here (mage/004 setupFirelashSpent, plan S).
+  if magi.offense.noteCast then magi.offense.noteCast("emanation earth", target) end
+  tarAffed("calcifiedtorso")
   magi.offense.ptRelay(target .. ": Emanation Earth (calcifying)")
 end
 

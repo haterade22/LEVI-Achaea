@@ -81,7 +81,7 @@ ataxiaTutorial.addChapter({
       title = "Your round: sr",
       text = {
         "{sr} is the group route, one spell for each press, like in a duel. It looks for damage, in this order:",
-        "1. A conflagrated target under 35% gets {!destroy}.",
+        "1. A conflagrated target at 40% or less gets {!destroy} (35% when the number is older than 2 seconds).",
         "2. A shield gets a meteorite, or {!cast erode} when the target is at 50% or less. When a friend breaks it first, the "
           .. "package sees that and casts a real spell.",
         "3. At 50% or less it is {!stormhammer}, on your target and two others.",

@@ -1,0 +1,909 @@
+--- test_magi_pharaus.lua -- Pharaus's Magi routes (v4.7.615): xx fire path 1 and 2, vv glaciate path, cc MagiLock
+--
+-- Sources (PLAYER): kb/raw/players/magi-pharaus-paths-2026-12-04.txt (the glaciate and fire paths),
+-- kb/raw/players/magi-pharaus-lock-2026-12-04.txt (MagiLock); curated in .claude/classes/magi.md, "Pharaus's routes".
+--
+-- What this file loads is REAL: the affliction API (017), the V3 tracker (007, 008), 001_Resonance, 004_Magi_Offense,
+-- the bodies of the vv, mm and help aliases, and the triggers enamation/004 and general/025. Resonance reaches the
+-- offense through gmcp charstats and get_resonance, as in the game.
+--
+-- THE WALKS. No Magi model exists in tools/sim (it is Serpent only), so each route is also walked here through a
+-- small model of the game: every cast raises each plane it draws on by one level (our logs, magi.md "Resonance
+-- System"), a plane loses one level 8.5 s after the last cast on it (OURS: 8.4 to 8.7 s, 47 fades), and our
+-- equilibrium is the BASE x0.85 (the Aldar Diadem; kb/mechanics/balance-and-queueing.md). The resonance effects are
+-- the wiki's (Elementalism.wiki:62). Firelash's base is not given (ABADMIN 704: "Equilibrium"); 2.4 s is assumed.
+-- Each walk asserts the order the route casts in and that every gate holds when the spell goes out.
+ataxia_isMaintainer = function() return true end -- the maintainer's items (misc_scripts/038); the runner puts it back
+
+local before = {}
+for k, v in pairs(_G) do before[k] = v end
+local savedContains = table.contains
+local savedEpoch = getEpoch
+
+local MAGE = "src_new/scripts/levi_ataxia/levi/levi_scripts/mage/"
+local ALIASES = "src_new/aliases/levi_ataxia/for_levi/levi_062424/"
+local TRIGGERS = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
+local NAME = "Xarthus"
+
+magi = nil
+for _, k in ipairs({ "afflictionStatesV3", "affConfigV3", "simpleAffsV3", "affCacheV3", "targetBurningLevelV3",
+  "affLastConfirmedV3", "targetDefensesV3", "cureBalancesV3", "cureBalanceTimerIDsV3", "passiveCooldownsV3",
+  "negativeConfirmTimersV3", "tAffsV2", "tAffStacksV2" }) do
+  _G[k] = nil
+end
+ataxia = { afflictions = {}, settings = {} }
+ataxiaTemp, tAffs, affTimers = {}, {}, {}
+target = NAME
+partyrelay = false
+targetHealth, php = nil, nil
+gmcp = { Char = { Status = { class = "Magi" }, Vitals = { bal = "1", eq = "1", charstats = {} } } }
+
+-- The clock the routes read (calcifyAge), moved by the walks.
+local clock = 1000
+getEpoch = function() return clock end
+
+local loadErr
+for _, f in ipairs({
+  "src_new/scripts/levi_ataxia/levi/ataxia/017_Affliction_Management.lua",
+  "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/007_Branching_State_Tracker.lua",
+  "src_new/scripts/levi_ataxia/levi/ataxia/affliction_tracking_core/008_V3_Integration.lua",
+  MAGE .. "001_Resonance.lua",
+  MAGE .. "004_Magi_Offense.lua",
+}) do
+  local okLoad, errLoad = pcall(dofile, f)
+  if not okLoad then loadErr = "Failed to load " .. f .. ": " .. tostring(errLoad); break end
+end
+table.contains = table.contains or function(t, v)
+  for _, x in pairs(t) do if x == v then return true end end
+  return false
+end
+
+local function bodyOf(path)
+  local fh = assert(io.open(path, "r"))
+  local src = fh:read("*a"); fh:close()
+  return assert((loadstring or load)(assert(src:match("%]%]%-%-\r?\n(.*)$"), "no header: " .. path), "=" .. path))
+end
+
+local sent, echoes = {}, {}
+send = function(cmd) sent[#sent + 1] = cmd end
+cecho = function(s) echoes[#echoes + 1] = s end
+echo = function(s) echoes[#echoes + 1] = s end
+ataxiaEcho = function(s) echoes[#echoes + 1] = s end
+local function said() return table.concat(echoes, "\n") end
+
+local LEVEL = { "Minor", "Moderate", "Major" }
+local function reso(r)
+  local stats = {}
+  for _, plane in ipairs({ "air", "earth", "fire", "water" }) do
+    local n = r[plane] or 0
+    if n > 0 then stats[#stats + 1] = "R" .. plane .. ": " .. LEVEL[n] end
+  end
+  gmcp.Char.Vitals.charstats = stats
+  get_resonance()
+end
+
+local function affs(list)
+  local s = {}
+  for _, a in ipairs(list) do s[a] = true end
+  afflictionStatesV3 = { { affs = s, prob = 1.0 } }
+  simpleAffsV3 = {}
+  rebuildCacheV3()
+end
+
+local function world(opts)
+  opts = opts or {}
+  target = NAME
+  sent, echoes = {}, {}
+  local st = magi.offense.state
+  magi.offense.reset()
+  st.sentAt = nil
+  st.mode = opts.mode or "fire"
+  st.scalded = opts.scalded or false
+  st.conflagrated = opts.conflagrated or false
+  st.shalestorm = opts.shalestorm or false
+  st.burns = opts.burns or 0
+  targetHealth, php = opts.hp, nil
+  ataxiaTemp = {}
+  -- An hp given is our ASSESS of this target (698's stamp), `hpAge` s ago: the kill decisions read only that.
+  if opts.hp then
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = opts.hp, NAME, clock - (opts.hpAge or 0)
+  end
+  st.efreetiAt, st.efreetiSeenAt, st.efreetiRemindWho = nil, nil, nil
+  magi.resonanceAt = {}
+  magi.resonance.air, magi.resonance.earth, magi.resonance.fire, magi.resonance.water = 0, 0, 0, 0
+  affs(opts.affs or {})
+  reso(opts.reso or {})
+end
+
+local function round()
+  sent = {}
+  magi.offense.state.sentAt = nil
+  magi.offense.dispatch()
+  local cmd = sent[#sent]
+  return cmd and cmd:match("queue addclearfull freestand (.-)::assess") or cmd
+end
+local function T(spell) return (spell:gsub("<T>", NAME)) end
+
+----------------------------------------------------------------
+-- The game model for the walks
+----------------------------------------------------------------
+local FACTOR = 0.85
+local FADE = 8.5
+local BASE = { magma = 2.3, bombard = 2.4, shalestorm = 2.4, mudslide = 2.3, dehydrate = 2.3, firelash = 2.4,
+  conflagrate = 2.35, emanation = 2.4, freeze = 3.0, hypothermia = 2.6, glaciate = 3.0, fulminate = 2.4,
+  scintilla = 1.84, destroy = 3.6, stormhammer = 6.0 }
+local PLANES = { magma = { "earth", "fire" }, bombard = { "air", "earth" }, mudslide = { "earth", "water" },
+  dehydrate = { "fire", "water" }, firelash = { "fire" }, fulminate = { "air", "fire" }, freeze = { "air", "water" } }
+-- What a plane gives as it grows into a level (Elementalism.wiki:62), as afflictions on the target.
+local GROW = {
+  air = { "asthma", "sensitivity", "healthleech" },
+  earth = { "brokenleftleg", "paralysis", "crackedribs" },
+  water = { "frostbite", "stuttering", "anorexia" },
+}
+
+local function newGame()
+  return { t = 0, lvl = { air = 0, earth = 0, fire = 0, water = 0 }, last = {}, has = { insulation = true }, cast = {} }
+end
+
+-- The level of a plane now: one level lost per FADE since the last cast on it.
+local function level(g, plane)
+  local l, at = g.lvl[plane], g.last[plane]
+  if not at or l == 0 then return l end
+  return math.max(0, l - math.floor((g.t - at) / FADE))
+end
+
+local function give(g, a) g.has[a] = true end
+
+local function grow(g, plane)
+  local now = level(g, plane)
+  if now < 3 then
+    now = now + 1
+    local fx = GROW[plane] and GROW[plane][now]
+    if fx then give(g, fx) end
+    if plane == "fire" and now == 2 then
+      if g.has.scalded then g.burns = (g.burns or 0) + 1 else give(g, "scalded") end
+    end
+  end
+  g.lvl[plane], g.last[plane] = now, g.t
+end
+
+-- Show the model to the offense: resonance through charstats, the target through V3, the offense's own state.
+local function show(g)
+  clock = 1000 + g.t
+  local r = {}
+  for _, p in ipairs({ "air", "earth", "fire", "water" }) do r[p] = level(g, p) end
+  reso(r)
+  local list = {}
+  for a, on in pairs(g.has) do
+    if on and a ~= "insulation" then list[#list + 1] = a end
+  end
+  if not g.has.insulation then list[#list + 1] = "nocaloric" end
+  if (g.burns or 0) > 0 then list[#list + 1] = "burning" end
+  affs(list)
+  local st = magi.offense.state
+  st.burns = g.burns or 0
+  st.scalded = g.has.scalded or false
+  st.shalestorm = g.shalestorm or false
+  st.conflagrated = g.conflagrated or false
+  return r
+end
+
+-- One cast lands in the model.
+local function land(g, spell)
+  local name, rest = spell:match("^%a+ (%a+) at %S+%s*(.*)$")
+  for _, p in ipairs(PLANES[name] or {}) do grow(g, p) end
+  clock = 1000 + g.t
+  if PLANES[name] or name == "shalestorm" or name == "scintilla" then magi.offense.noteCast(name, NAME) end
+  if name == "magma" then give(g, "scalded")
+  elseif name == "bombard" then give(g, "clumsiness")
+  elseif name == "mudslide" then give(g, "slickness"); give(g, "prone")
+  elseif name == "dehydrate" then
+    if g.has.weariness then g.burns = (g.burns or 0) + 1 end
+    give(g, "nausea"); give(g, "weariness")
+  elseif name == "firelash" then g.burns = (g.burns or 0) + 1
+  elseif name == "fulminate" then
+    if g.has.fulminated and g.has.epilepsy then give(g, "paralysis")
+    elseif g.has.fulminated then give(g, "epilepsy") else give(g, "fulminated") end
+  elseif name == "shalestorm" then g.shalestorm = true
+  elseif name == "scintilla" then g.burns = (g.burns or 0) + 1      -- the spark ignites on the storm's damage
+  elseif name == "conflagrate" then g.conflagrated = true
+  elseif name == "freeze" then
+    if g.has.insulation and g.has.frostbite then g.has.insulation, g.has.frostbite = false, false; give(g, "shivering")
+    elseif g.has.insulation then g.has.insulation = false
+    elseif g.has.shivering then give(g, "frozen") else give(g, "shivering") end
+  elseif name == "hypothermia" then give(g, "hypothermia")
+  elseif name == "emanation" then
+    g.lvl[rest], g.last[rest] = 0, g.t
+    if rest == "fire" then g.burns = (g.burns or 0) + 2
+    elseif rest == "water" then                -- a level of freeze (or insulation stripped), disrupted, stuttering
+      if g.has.insulation then g.has.insulation = false
+      elseif g.has.shivering then give(g, "frozen") else give(g, "shivering") end
+      give(g, "disrupted"); give(g, "stuttering")
+    elseif rest == "air" then give(g, "paralysis")   -- and dizziness and a short stun (not modelled)
+    elseif rest == "earth" then
+      magi.offense.noteCalcify(NAME)   -- enamation/004's order: the stamps, then the record
+      magi.offense.noteCast("emanation earth", NAME)
+      give(g, "calcifiedtorso")
+      g.calcAt = g.t
+    end
+  end
+  if (g.burns or 0) > 5 then g.burns = 5 end
+  -- The prompt after the cast: charstats at the cast's time (001_Resonance stamps a plane that grew).
+  local r = {}
+  for _, p in ipairs({ "air", "earth", "fire", "water" }) do r[p] = level(g, p) end
+  reso(r)
+  g.t = g.t + (BASE[name] or 2.4) * FACTOR
+end
+
+-- Walk a route: `n` rounds, `cure(g)` runs before each round (what the target does). Returns the spell names
+-- ("emanation fire" for an emanation) and the resonance each was cast at.
+local function walk(mode, n, cure, opts)
+  world({ mode = mode })
+  local g = newGame()
+  if opts and opts.setup then opts.setup(g) end
+  local names, at = {}, {}
+  for i = 1, n do
+    if cure then cure(g) end
+    local r = show(g)
+    local spell = round()
+    if not spell then break end
+    local name, rest = spell:match("^%a+ (%a+) at %S+%s*(.*)$")
+    names[i] = (name == "emanation") and ("emanation " .. rest) or name
+    at[i] = r
+    land(g, spell)
+    if opts and opts.stop and opts.stop(names[i]) then break end
+  end
+  return names, at, g
+end
+
+local function seq(names) return table.concat(names, ", ") end
+
+local ok, err = pcall(function()
+if loadErr then error(loadErr, 0) end
+
+describe("xx fire path 1: magma, bombard, shalestorm, scintilla, dehydrate, (firelash), conflagrate, then bury it", function()
+  it("the walk: every step in Pharaus's order, conflagrate at burns 2 and fire 2, emanation fire only after it", function()
+    local names, at = walk("fire", 11)
+    expect(seq({ unpack(names, 1, 5) })).toBe("magma, bombard, shalestorm, scintilla, dehydrate")
+    local conf, emFire
+    for i, n in ipairs(names) do
+      if n == "conflagrate" and not conf then conf = i end
+      if n == "emanation fire" and not emFire then emFire = i end
+    end
+    expect(conf ~= nil).toBeTrue()
+    expect(emFire ~= nil and emFire > conf).toBeTrue()
+    expect(at[conf].fire >= 2).toBeTrue()
+    expect(at[emFire].fire).toBe(3)
+    -- After the conflagration only emanation fire and firelash.
+    for i = conf + 1, #names do
+      expect(names[i] == "emanation fire" or names[i] == "firelash").toBeTrue()
+    end
+  end)
+
+  local EFREETI = TRIGGERS .. "general/025_Burns_Tracking.lua"
+  local function efreeti(who)
+    line = (who or NAME) .. " bursts into flame as a fiery efreeti spins into him."
+    matches = { line, who or NAME }
+    bodyOf(EFREETI)()
+  end
+
+  it("fire 3 before the conflagration: held for firelash only after an efreeti ignition in the last 10 s", function()
+    local function fire3() world({ scalded = true, shalestorm = true, affs = { "weariness", "nausea" }, reso = { fire = 3, earth = 1 } }) end
+    fire3()
+    expect(round()).toBe(T("cast emanation at <T> fire"))     -- no efreeti: two burns now (plan S)
+    fire3()
+    efreeti()                                                  -- 025's line, our target: one burn and the stamp
+    affs({ "weariness", "nausea", "burning" })
+    expect(round()).toBe(T("cast firelash at <T>"))           -- hold fire 3 for after the conflagration
+    fire3()
+    efreeti()
+    affs({ "weariness", "nausea", "burning" })
+    clock = clock + 11
+    expect(round()).toBe(T("cast emanation at <T> fire"))     -- the ignition is 11 s old
+    fire3()
+    efreeti("Somebody")                                        -- another name in the room: no hold
+    expect(round()).toBe(T("cast emanation at <T> fire"))
+  end)
+
+  it("a target that mends a burn every round: emanation fire at fire 3 without an efreeti, firelash with one", function()
+    -- They mend a burn before each of our rounds (no limb counted: path 1 throughout).
+    local function mends(g) if (g.burns or 0) > 0 then g.burns = g.burns - 1 end end
+    local names = walk("fire", 12, mends)
+    local s = seq(names)
+    local em = s:find("emanation fire", 1, true)
+    local conf = s:find("conflagrate", 1, true)
+    if not (em and (not conf or em < conf)) then error("no efreeti: " .. s) end
+    -- An efreeti ignites them every 5 s: fire 3 is held for firelash until the conflagration.
+    local lastIgnite = -5
+    local function ignites(g)
+      mends(g)
+      if g.t - lastIgnite >= 5 then
+        lastIgnite = g.t
+        clock = 1000 + g.t
+        magi.offense.noteEfreeti(NAME)
+        g.burns = math.min((g.burns or 0) + 1, 5)
+      end
+    end
+    names = walk("fire", 14, ignites)
+    s = seq(names)
+    conf = s:find("conflagrate", 1, true)
+    local cut = conf and s:sub(1, conf) or s
+    if cut:find("emanation fire", 1, true) then error("efreeti: " .. s) end
+    if not s:find("firelash", 1, true) then error("efreeti: " .. s) end
+  end)
+
+  it("one scintilla per shalestorm: a mended spark burn does not bring a second one; a new storm does", function()
+    local SPARK = bodyOf(TRIGGERS .. "magi_offense_tracking/010_Scintilla_Spark.lua")
+    local STORM = bodyOf(TRIGGERS .. "general/023_Shalestorm.lua")
+    local tt = tempTimer
+    tempTimer = function() return 1 end
+    world({ scalded = true, reso = { earth = 2, fire = 1 } })
+    line = "You call upon the might of Elemental Earth to grind down " .. NAME .. "."
+    matches = { line, NAME }
+    STORM()
+    expect(round()).toBe(T("staffcast scintilla at <T>"))
+    clock = clock + 2
+    line = "You sense a combustive spark take hold of " .. NAME .. "."
+    matches = { line, NAME }
+    SPARK()
+    magi.offense.state.scintillaSpark = false                -- the spark ignited, and its burn was mended at once
+    clock = clock + 2
+    expect(round()).toBe(T("cast dehydrate at <T>"))          -- planA cast a second scintilla here (burns 0)
+    clock = clock + 20
+    line = "You call upon the might of Elemental Earth to grind down " .. NAME .. "."
+    matches = { line, NAME }
+    STORM()                                                  -- a new storm
+    expect(round()).toBe(T("staffcast scintilla at <T>"))
+    tempTimer = tt
+  end)
+
+  it("conflagrated: emanation fire at fire 3, firelash below it", function()
+    world({ scalded = true, shalestorm = true, conflagrated = true, burns = 2, affs = { "burning" }, reso = { fire = 3 } })
+    expect(round()).toBe(T("cast emanation at <T> fire"))
+    world({ scalded = true, shalestorm = true, conflagrated = true, burns = 4, affs = { "burning" }, reso = { fire = 1 } })
+    expect(round()).toBe(T("cast firelash at <T>"))
+  end)
+
+  it("not weary: dehydrate; weary: firelash; ready: conflagrate", function()
+    world({ scalded = true, shalestorm = true, reso = { fire = 1, earth = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    world({ scalded = true, shalestorm = true, affs = { "weariness" }, reso = { fire = 1, earth = 1 } })
+    expect(round()).toBe(T("cast firelash at <T>"))
+    world({ scalded = true, shalestorm = true, burns = 2, affs = { "burning" }, reso = { fire = 2, earth = 1 } })
+    expect(round()).toBe(T("cast conflagrate at <T>"))
+  end)
+
+  it("destroy and the stormhammer still finish: P1 under 35% conflagrated, the hammer at 25%", function()
+    world({ hp = 30, scalded = true, conflagrated = true, burns = 3, affs = { "burning" }, reso = { fire = 1 } })
+    expect(round()).toBe(T("cast destroy at <T>"))
+    world({ hp = 20, scalded = true, reso = { fire = 1 } })
+    expect(round()).toBe(T("cast stormhammer at <T>"))
+  end)
+
+  it("destroy reads only a reading of THIS target: 40 at 2 s or less, under 35 at 8 s or less, else never", function()
+    local function at(hp, age)
+      world({ hp = hp, hpAge = age, scalded = true, conflagrated = true, burns = 3, affs = { "burning" }, reso = { fire = 1 } })
+      return round()
+    end
+    expect(at(40, 0)).toBe(T("cast destroy at <T>"))
+    expect(at(40, 2)).toBe(T("cast destroy at <T>"))
+    expect(at(40, 3)).toBe(T("cast firelash at <T>"))
+    expect(at(34, 8)).toBe(T("cast destroy at <T>"))
+    expect(at(34, 9)).toBe(T("cast firelash at <T>"))
+    -- planA: getTargetHP let a targetHealth with no stamp count, or one from a glance at somebody else.
+    world({ scalded = true, conflagrated = true, burns = 3, affs = { "burning" }, reso = { fire = 1 } })
+    targetHealth = 30
+    expect(round()).toBe(T("cast firelash at <T>"))
+    world({ hp = 30, scalded = true, conflagrated = true, burns = 3, affs = { "burning" }, reso = { fire = 1 } })
+    ataxiaTemp.lastAssessWho = "Somebody"
+    expect(round()).toBe(T("cast firelash at <T>"))
+  end)
+
+  it("the plane refresh: fire 2 last cast on 6.25 s ago and a spell that does not draw on it: firelash", function()
+    local function stale(age)
+      world({ scalded = true, affs = { "weariness" }, reso = { earth = 2, fire = 2 } })
+      magi.resonanceAt.fire = clock - age
+      return round()
+    end
+    expect(stale(6.0)).toBe(T("cast shalestorm at <T>"))
+    expect(stale(6.3)).toBe(T("cast firelash at <T>"))
+    -- No stamp, no evidence: no refresh.
+    world({ scalded = true, affs = { "weariness" }, reso = { earth = 2, fire = 2 } })
+    magi.resonanceAt.fire = nil
+    expect(round()).toBe(T("cast shalestorm at <T>"))
+    -- A cast line stamps the plane (021_Spell_Outcomes): a firelash just landed, so the shalestorm goes.
+    world({ scalded = true, affs = { "weariness" }, reso = { earth = 2, fire = 2 } })
+    magi.resonanceAt.fire = clock - 7
+    line = "You form a lash of fire, and send it to scorch the flesh of " .. NAME .. "."
+    matches = { line, NAME }
+    local savedFg, savedScl, savedRaise, savedLocks = fg, selectCurrentLine, raiseEvent, checkTargetLocks
+    fg, selectCurrentLine = function() end, function() end
+    raiseEvent, checkTargetLocks = function() end, function() end
+    local ran, why = pcall(bodyOf(TRIGGERS .. "general/021_Spell_Outcomes.lua"))
+    fg, selectCurrentLine, raiseEvent, checkTargetLocks = savedFg, savedScl, savedRaise, savedLocks
+    if not ran then error(why, 0) end
+    expect(magi.offense.planeAge("fire")).toBe(0)
+    affs({ "weariness" })                                      -- (the firelash's burn mended)
+    expect(round()).toBe(T("cast shalestorm at <T>"))
+  end)
+
+  it("001_Resonance stamps a plane that grows and clears one at 0", function()
+    world({ reso = { earth = 1 } })
+    expect(magi.offense.planeAge("earth")).toBe(0)
+    clock = clock + 3
+    reso({ earth = 1 })
+    expect(magi.offense.planeAge("earth")).toBe(3)             -- the same level: no new cast seen
+    reso({ earth = 2 })
+    expect(magi.offense.planeAge("earth")).toBe(0)
+    reso({})
+    expect(magi.offense.planeAge("earth")).toBeNil()
+  end)
+
+  it("the efreeti reminder: once per target when xx starts on it and no efreeti line in 30 s", function()
+    world({ scalded = true, reso = { fire = 1 } })
+    round()
+    expect(said()).toContain("No efreeti seen: ELEMENTAL SUMMON efreeti")
+    echoes = {}
+    clock = clock + 3
+    round()
+    expect(said():find("No efreeti seen", 1, true)).toBeNil()   -- once per target
+    world({ scalded = true, reso = { fire = 1 } })
+    magi.offense.noteEfreeti("Somebody")                          -- an efreeti line in the room
+    clock = clock + 10
+    round()
+    expect(said():find("No efreeti seen", 1, true)).toBeNil()
+    world({ mode = "water", scalded = true, reso = { fire = 1 } })
+    round()
+    expect(said():find("No efreeti seen", 1, true)).toBeNil()   -- xx only
+  end)
+end)
+
+describe("xx fire path 2: a target that cures burns before broken limbs", function()
+  local DIMINISH = TRIGGERS .. "general/025_Burns_Tracking.lua"
+  local function diminish()
+    line = "The fires consuming " .. NAME .. " diminish somewhat."
+    matches = { line, NAME }
+    bodyOf(DIMINISH)()
+  end
+
+  it("one burn mending with a limb broken moves xx to path 2 (variantAfterBurnCures 1), said once", function()
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    expect(magi.offense.firePath()).toBe(1)
+    diminish()
+    expect(magi.offense.firePath()).toBe(2)
+    expect(said()).toContain("fire path 2")
+    echoes = {}
+    diminish()
+    expect(said():find("fire path 2", 1, true)).toBeNil()
+    world({ scalded = true })
+    expect(magi.offense.firePath()).toBe(1)          -- a reset (a new target) starts at path 1
+    -- The number is a setting (the sim compares 1 and 2).
+    magi.offense.config.variantAfterBurnCures = 2
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    diminish()
+    expect(magi.offense.firePath()).toBe(1)
+    diminish()
+    expect(magi.offense.firePath()).toBe(2)
+    magi.offense.config.variantAfterBurnCures = 1
+  end)
+
+  it("only OUR target's lines count: another name, or our target in another case", function()
+    world({ scalded = true, burns = 3, affs = { "burning", "brokenleftleg" } })
+    magi.offense.noteBurnCure("Somebody")
+    expect(magi.offense.firePath()).toBe(1)
+    magi.offense.noteBurnCure(NAME:lower())
+    expect(magi.offense.firePath()).toBe(2)
+    world({ mode = "water" })
+    magi.offense.noteCalcify("Somebody")
+    expect(magi.offense.calcifyAge()).toBeNil()
+    magi.offense.noteTargetSalve("Somebody")
+    expect(magi.offense.state.salveAt).toBeNil()
+    magi.offense.noteCast("firelash", "Somebody")
+    expect(magi.offense.state.firelashAt).toBeNil()
+    expect(magi.offense.planeAge("fire")).toBe(0)     -- the plane is ours whoever the target
+  end)
+
+  it("no broken limb, or a conflagrated target: the mending does not count", function()
+    world({ scalded = true, burns = 3, affs = { "burning" } })
+    diminish(); diminish()
+    expect(magi.offense.firePath()).toBe(1)
+    world({ scalded = true, burns = 3, conflagrated = true, affs = { "burning", "brokenrightarm" } })
+    diminish(); diminish()
+    expect(magi.offense.firePath()).toBe(1)
+  end)
+
+  it("the walk: mudslide, firelash, emanation earth, then conflagrate (only now: they mend burns), emanation fire", function()
+    local names, at = walk("fire", 12, nil, { setup = function()
+      magi.offense.state.burnsOverLimbs, magi.offense.state.burnsOverLimbsWho = 1, NAME
+    end })
+    local s = seq(names)
+    if s:find("magma, bombard, shalestorm, mudslide, firelash, emanation earth", 1, true) ~= 1 then error(s) end
+    local em, conf, emFire
+    for i, n in ipairs(names) do
+      if n == "emanation earth" and not em then em = i end
+      if n == "conflagrate" and not conf then conf = i end
+      if n == "emanation fire" and not emFire then emFire = i end
+    end
+    expect(conf ~= nil and conf > em).toBeTrue()       -- at the 5th cast burns 2 and fire 2 were already there
+    expect(emFire ~= nil and emFire > conf).toBeTrue()
+    expect(at[em].earth).toBe(3)
+    expect(s:find("scintilla", 1, true)).toBeNil()
+  end)
+end)
+
+describe("vv: Pharaus's glaciate route", function()
+  -- The target cures the calcified torso at once (a restoration, 393 erases it about 6 s on) and so is off salve:
+  -- the freezes stick.
+  -- They also smoke off asthma each round, so the lock (asthma, slickness, anorexia) is not on and the finisher
+  -- lays hypothermia first, as his written path does.
+  -- They eat off slickness at once (a slick target cannot apply, so the freezes would stick at once: below), and they
+  -- apply restoration for the torso on the round after the emanation (393's row, which opens the salve window).
+  local function curesTorso(g)
+    g.has.asthma, g.has.slickness = false, false
+    local age = magi.offense.calcifyAge()
+    if g.has.calcifiedtorso and age and not g.applied then
+      g.applied = true
+      clock = 1000 + g.t
+      magi.offense.noteTargetSalve(NAME)
+    end
+    if g.has.calcifiedtorso and age and age >= 6 then g.has.calcifiedtorso = false end
+  end
+
+  it("the walk: magma, bombard, shalestorm, mudslide, firelash, emanation earth, freeze x2, hypothermia, glaciate x2", function()
+    -- His "freeze 3x" is two here: the mudslide grew water 0 -> 1, frostbite, and "the next time you are frozen if
+    -- you possess the insulation defence it will be stripped and you will be struck with the freezing attack
+    -- directly" (AFFLICTION SHOW frostbite): the first freeze strips AND shivers.
+    local names, at = walk("water", 11, curesTorso)
+    expect(seq(names)).toBe("magma, bombard, shalestorm, mudslide, firelash, emanation earth, freeze, freeze, "
+      .. "hypothermia, glaciate, glaciate")
+    -- The gates held when the spell went out: emanation earth at earth 3, hypothermia and glaciate at water and air 2+.
+    expect(at[6].earth).toBe(3)
+    for i = 9, 11 do
+      expect(at[i].water >= 2 and at[i].air >= 2).toBeTrue()
+    end
+    -- The air the bombard gave was gone by the first freeze (about 8 s on): the freezes grew it back.
+    expect(at[7].air).toBe(0)
+  end)
+
+  -- A target whose server-side curing does what the game's does (the sim's stalling victim). The channels and what
+  -- blocks them (kb/afflictions/catalog.md): HERBS (eat; anorexia blocks): kelp for asthma, else bloodroot for
+  -- slickness; SMOKE (asthma blocks): valerian for slickness; SALVES (slickness blocks), one at a time: restoration of
+  -- the torso the moment it is calcified (4 s, 6.5 s scalded: 393), then epidermal for anorexia, then CALORIC for
+  -- frostbite, frozen (unless hypothermic) or shivering, and caloric again to raise INSULATION when nothing else waits
+  -- (defence upkeep, kb/curing/server-side-curing.md). Each balance takes 1.5 s, the salve's x1.5 when scalded.
+  local function sscVictim()
+    local salveFree, herbFree, smokeFree = -1, -1, -1
+    return function(g)
+      local now = g.t
+      if g.torsoCuredAt and now >= g.torsoCuredAt then g.has.calcifiedtorso, g.torsoCuredAt = false, nil end
+      if not g.has.anorexia and now >= herbFree then
+        if g.has.asthma then g.has.asthma, herbFree = false, now + 1.5
+        elseif g.has.slickness then g.has.slickness, herbFree = false, now + 1.5 end
+      end
+      if not g.has.asthma and g.has.slickness and now >= smokeFree then g.has.slickness, smokeFree = false, now + 1.5 end
+      if g.has.slickness then return end
+      local slow = g.has.scalded and 1.5 or 1
+      if g.has.calcifiedtorso and not g.torsoCuredAt then
+        local at = math.max(salveFree, (g.calcAt or now) + 0.3)   -- they apply 0.3 s after the emanation
+        clock = 1000 + now
+        magi.offense.noteTargetSalve(NAME)                        -- 393's row
+        magi.offense.state.salveAt = 1000 + at
+        salveFree = at + 4 * slow
+        g.torsoCuredAt = salveFree
+        return
+      end
+      if now < salveFree then return end
+      local cure
+      if g.has.anorexia then cure = "anorexia"
+      elseif g.has.frostbite then cure = "frostbite"
+      elseif g.has.frozen and not g.has.hypothermia then cure = "frozen"
+      elseif g.has.shivering then cure = "shivering" end
+      if cure then g.has[cure] = false; salveFree = now + 1.5 * slow
+      elseif not g.has.insulation then g.has.insulation, salveFree = true, now + 1.5 * slow end
+    end
+  end
+
+  it("a target that keeps INSULATION up and calorics between freezes: no stall, and the second torso window glaciates", function()
+    local names, at, g = walk("water", 30, sscVictim(), { stop = function(n) return n == "glaciate" end })
+    local s = seq(names)
+    if names[#names] ~= "glaciate" then error("no glaciate: " .. s) end
+    -- The first window (one restoration) does not hold strip, shiver, freeze and hypothermia; the route does not stall
+    -- there (planA froze and mudslid for good): air 3 is spent on emanation air, then the setup's damage and a second
+    -- emanation earth, whose window the frostbite of the fresh water makes short enough.
+    expect(s:find("emanation air", 1, true) ~= nil).toBeTrue()
+    local ems, i = 0, 0
+    for _, n in ipairs(names) do if n == "emanation earth" then ems = ems + 1 end end
+    expect(ems >= 2).toBeTrue()
+    for _ in s:gmatch("mudslide") do i = i + 1 end
+    expect(i <= 3).toBeTrue()
+  end)
+
+  it("a target that does not cure the torso: the earth kill, bombard to earth 3 and emanation earth again", function()
+    -- They apply caloric for every freeze stage (not off salve), and never restoration.
+    local function curesCold(g)
+      g.has.insulation, g.has.shivering, g.has.slickness = true, false, false
+    end
+    local names = walk("water", 14, curesCold)
+    local s = seq(names)
+    expect(s:find("emanation earth, freeze", 1, true) ~= nil).toBeTrue()
+    expect(s:find("bombard, bombard, bombard, emanation earth", 1, true) ~= nil).toBeTrue()
+    expect(s:find("glaciate", 1, true)).toBeNil()
+  end)
+
+  it("frozen under water or air 2: freeze first; hypothermic: glaciate; under 60%: glaciate; else hypothermia", function()
+    world({ mode = "water", affs = { "frozen" }, reso = { water = 1, air = 2 } })
+    expect(round()).toBe(T("cast freeze at <T>"))
+    world({ mode = "water", affs = { "frozen", "hypothermia" }, reso = { water = 2, air = 2 } })
+    expect(round()).toBe(T("cast glaciate at <T>"))
+    world({ mode = "water", hp = 50, affs = { "frozen" }, reso = { water = 3, air = 2 } })
+    expect(round()).toBe(T("cast glaciate at <T>"))
+    world({ mode = "water", hp = 70, affs = { "frozen" }, reso = { water = 3, air = 2 } })
+    expect(round()).toBe(T("cast hypothermia at <T>"))
+    world({ mode = "water", affs = { "frozen" }, reso = { water = 2, air = 2 } })   -- no reading: 100
+    expect(round()).toBe(T("cast hypothermia at <T>"))
+    -- A health with no stamp of this target is no reading (plan S): planA glaciated on it.
+    world({ mode = "water", affs = { "frozen" }, reso = { water = 2, air = 2 } })
+    targetHealth = 50
+    expect(round()).toBe(T("cast hypothermia at <T>"))
+  end)
+
+  it("a shield in the salve window gets the erode that breaks it at once", function()
+    world({ mode = "water", scalded = true, affs = { "shield", "shivering", "slickness" }, reso = { water = 2, air = 1 } })
+    expect(round()).toBe(T("cast erode at <T> maintain"))
+    world({ mode = "water", scalded = true, affs = { "shield" }, reso = { earth = 1 } })
+    expect(round():find("meteorite", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("the freeze window opens on what we see: our emanation under 8 s, their torso application, slickness, shivering", function()
+    world({ mode = "water", scalded = true, affs = { "calcifiedtorso" }, reso = { earth = 0, water = 1 } })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 3, NAME
+    expect(round()).toBe(T("cast freeze at <T>"))
+    affs({})                                           -- they cured it: the salve balance is spent
+    expect(round()).toBe(T("cast freeze at <T>"))
+    magi.offense.state.calcifyAt = clock - 9           -- 8 s and more, nothing seen: back to the setup (planA: 12 s)
+    expect(round()).toBe(T("cast bombard at <T>"))
+    -- 393's row: "<T> takes some salve from a vial and rubs it on his torso." opens it for 6.5 s on a scalded target.
+    local saved = {}
+    for _, k in ipairs({ "isTargeted", "target_salveBal", "ataxia_boxEcho", "tempTimer", "proveAffAbsentV3" }) do saved[k] = _G[k] end
+    isTargeted = function(who) return who:lower() == target:lower() end
+    target_salveBal, ataxia_boxEcho, proveAffAbsentV3 = function() end, function() end, nil
+    tempTimer = function() return 1 end
+    line = NAME .. " takes some salve from a vial and rubs it on his torso."
+    matches = { line, NAME }
+    local ran, why = pcall(bodyOf(TRIGGERS .. "393_Applied_Torso.lua"))
+    for _, k in ipairs({ "isTargeted", "target_salveBal", "ataxia_boxEcho", "tempTimer", "proveAffAbsentV3" }) do _G[k] = saved[k] end
+    if not ran then error(why, 0) end
+    affs({})
+    expect(round()).toBe(T("cast freeze at <T>"))
+    clock = clock + 6
+    expect(round()).toBe(T("cast freeze at <T>"))
+    clock = clock + 1                                  -- 7 s: their salve balance is back
+    expect(round()).toBe(T("cast bombard at <T>"))
+    affs({ "shivering" })                              -- shivering alone: one caloric cures it (planA froze here)
+    expect(round()).toBe(T("cast dehydrate at <T>"))  -- the freeze phase: water to 2, then the mudslide
+    affs({ "slickness" })                              -- slickness before the phase is the setup's: no freeze yet
+    expect(round()).toBe(T("cast bombard at <T>"))
+    affs({ "slickness", "shivering" })                 -- slick in the freeze phase: a caloric slides off
+    expect(round()).toBe(T("cast freeze at <T>"))
+  end)
+
+  it("in the window, insulation up at water 3: emanation water strips it; out of it, air 3: emanation air", function()
+    world({ mode = "water", scalded = true, affs = { "slickness", "shivering" }, reso = { water = 3, air = 1, earth = 1 } })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 2, NAME
+    expect(round()).toBe(T("cast emanation at <T> water"))
+    affs({ "nocaloric", "slickness" })
+    expect(round()).toBe(T("cast freeze at <T>"))
+    world({ mode = "water", scalded = true, reso = { air = 3, earth = 1 } })
+    expect(round()).toBe(T("cast emanation at <T> air"))
+  end)
+
+  it("one slickness try per freeze phase: a target that smokes it off at once gets the setup, not mudslides", function()
+    world({ mode = "water", scalded = true, affs = { "nocaloric" }, reso = { water = 2, earth = 1 } })
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    magi.offense.noteCast("mudslide", NAME)           -- 021's line; they smoke it off before the next round
+    clock = clock + 2
+    expect(round()).toBe(T("cast bombard at <T>"))    -- planA mudslid again, for good
+    world({ mode = "water", scalded = true, affs = { "nocaloric" }, reso = { water = 1, earth = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))  -- to water 2 first, so the mudslide gives anorexia too
+    world({ mode = "water", scalded = true, affs = { "nocaloric" }, reso = { water = 3, earth = 1 } })
+    expect(round()).toBe(T("cast bombard at <T>"))    -- water 3: slickness alone, no try
+  end)
+
+  it("the earth setup casts ONE firelash: a target that mends each burn at once still gets the emanation", function()
+    world({ mode = "water", scalded = true, shalestorm = true, reso = { earth = 3, fire = 1 } })
+    expect(round()).toBe(T("cast firelash at <T>"))
+    magi.offense.noteCast("firelash", NAME)            -- 021's line; the burn is mended before the next round
+    clock = clock + 2
+    expect(round()).toBe(T("cast emanation at <T> earth"))   -- planA firelashed here for good
+    magi.offense.noteCast("emanation earth", NAME)
+    clock = clock + 3
+    expect(magi.offense.setupFirelashSpent()).toBeFalse()   -- the next setup has its own firelash
+    world({ mode = "water", scalded = true, shalestorm = true, reso = { earth = 3, fire = 1 } })
+    magi.offense.noteCast("firelash", NAME)
+    clock = clock + 11                                 -- a firelash from an earlier setup does not count
+    magi.resonanceAt.earth = clock                     -- (earth fresh: no plane refresh)
+    expect(round()).toBe(T("cast firelash at <T>"))
+  end)
+
+  it("the earth setup keeps earth alive: earth 3 last cast on 6.25 s ago, the firelash gives way to a mudslide", function()
+    world({ mode = "water", scalded = true, shalestorm = true, reso = { earth = 3, fire = 1 } })
+    magi.resonanceAt.earth = clock - 6.5
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    magi.resonanceAt.earth = clock - 1
+    expect(round()).toBe(T("cast firelash at <T>"))
+  end)
+
+  it("the torso kill says it is timed, not tracked (UNVERIFIED)", function()
+    expect(magi.offense.TORSO_UNVERIFIED).toContain("UNVERIFIED")
+  end)
+end)
+
+describe("C: emanation earth again at earth 3 when the torso was not cured", function()
+  it("torsoUncured: 10 s or more since the emanation, still believed; the first emanation's stamp is kept", function()
+    world({ mode = "salve" })
+    magi.offense.noteCalcify(NAME)
+    affs({ "calcifiedtorso" })
+    expect(magi.offense.torsoUncured()).toBeFalse()
+    clock = clock + 5
+    magi.offense.noteCalcify(NAME)                   -- a second emanation while still calcified: the stamp stays
+    clock = clock + 5
+    expect(magi.offense.torsoUncured()).toBeTrue()
+    affs({})                                           -- 393: they applied restoration
+    expect(magi.offense.torsoUncured()).toBeFalse()
+    magi.offense.noteCalcify("Someoneelse")
+    expect(magi.offense.state.calcifyWho).toBe(NAME)   -- only our target
+  end)
+
+  it("P6 in salve mode: earth 3 with an uncured torso emanates earth before P8's mudslide; a fresh one does not", function()
+    world({ mode = "salve", scalded = true, affs = { "calcifiedtorso", "asthma" }, reso = { earth = 3, water = 2 } })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 11, NAME
+    expect(round()).toBe(T("cast emanation at <T> earth"))
+    world({ mode = "salve", scalded = true, affs = { "calcifiedtorso", "asthma" }, reso = { earth = 3, water = 2 } })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 2, NAME
+    expect(round()).toBe(T("cast mudslide at <T>"))
+  end)
+
+  it("the earth emanation's own line records the torso and the stamp (enamation/004)", function()
+    world({ mode = "water" })
+    local EARTH = bodyOf(TRIGGERS .. "enamation/004_Earth_Emanation.lua")
+    selectCurrentLine, bg = function() end, function() end
+    tempLineTrigger = function() end
+    local raise, locks = raiseEvent, checkTargetLocks
+    raiseEvent, checkTargetLocks = function() end, function() end
+    line = "The might of elemental Earth thrumming within your bones, you point a primordial staff at " .. NAME
+      .. " and an intangible wave of power strikes forth to smite him."
+    local ran, why = pcall(EARTH)
+    raiseEvent, checkTargetLocks = raise, locks
+    if not ran then error(why, 0) end
+    expect(haveAff("calcifiedtorso")).toBeTrue()
+    expect(magi.offense.calcifyAge()).toBe(0)
+  end)
+end)
+
+describe("cc: Pharaus's MagiLock", function()
+  it("the walk with a target that cures nothing: asthma, then slickness and anorexia, mentals, freeze, glaciate", function()
+    local names = walk("lock", 16, nil, { stop = function(n) return n == "glaciate" end })
+    local s = seq(names)
+    expect(seq({ unpack(names, 1, 3) })).toBe("magma, dehydrate, bombard")   -- the bombard's air 1 is the asthma
+    local mud = s:find("mudslide", 1, true)
+    local frz = s:find("freeze", 1, true)
+    expect(mud ~= nil and frz ~= nil and mud < frz).toBeTrue()
+    expect(names[#names]).toBe("glaciate")
+  end)
+
+  it("phase 1 holds everything behind asthma", function()
+    world({ mode = "lock", reso = { fire = 1, water = 1, earth = 2, air = 3 } })
+    expect(round()).toBe(T("cast emanation at <T> air"))        -- [3] comes first
+    world({ mode = "lock", affs = { "slickness" }, reso = { fire = 1, water = 2, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))            -- no asthma: E, air under 3
+  end)
+
+  it("phase 2: dehydrate to water 2, mudslide; anorexia waits for water 3 to fade", function()
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 1, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 2, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    world({ mode = "lock", affs = { "asthma", "slickness" }, reso = { fire = 1, water = 3, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))
+    world({ mode = "lock", affs = { "asthma", "slickness" }, reso = { fire = 1, water = 2, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast mudslide at <T>"))
+    -- No slickness at water 3: planA mudslid at the capped plane for good. Fulminate while it fades to 2.
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 3, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))
+  end)
+
+  it("the lock does not come in 12 s on this target: the glaciate route, logged; back to cc when it holds", function()
+    world({ mode = "lock", affs = { "asthma" }, reso = { fire = 1, water = 1, earth = 2, air = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    clock = clock + 11.9
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+    clock = clock + 0.2
+    expect(round()).toBe(T("cast magma at <T>"))              -- the glaciate route's setup: not scalded
+    affs({ "asthma", "slickness", "anorexia" })               -- the lock holds: cc again (the glaciate route would
+    expect(round()).toBe(T("cast dehydrate at <T>"))          -- freeze a slick target)
+    affs({ "asthma" })
+    clock = clock + 13
+    magi.offense.setMode("water"); magi.offense.setMode("lock") -- a new cc press: a new clock
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+  end)
+
+  it("[2] the full lock and two mentals: freeze; [5] epileptic: fulminate; [4] earth 3 under 55%", function()
+    world({ mode = "lock", affs = { "asthma", "slickness", "anorexia", "stuttering", "fulminated" }, reso = { water = 2, air = 2 } })
+    expect(round()).toBe(T("cast freeze at <T>"))
+    -- SENSITIVITY is not a mental (kelp or aurum cure it, not focus): stuttering and sensitivity are one.
+    world({ mode = "lock", affs = { "asthma", "slickness", "anorexia", "stuttering", "sensitivity" }, reso = { water = 2, air = 2 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))
+    world({ mode = "lock", affs = { "asthma", "epilepsy" }, reso = { water = 1, air = 1 } })
+    expect(round()).toBe(T("cast fulminate at <T>"))
+    world({ mode = "lock", hp = 50, affs = { "asthma" }, reso = { earth = 3 } })
+    expect(round()).toBe(T("cast emanation at <T> earth"))
+    world({ mode = "lock", hp = 70, affs = { "asthma" }, reso = { earth = 3, water = 1 } })
+    expect(round()).toBe(T("cast dehydrate at <T>"))
+  end)
+
+  it("frozen and locked: glaciate at once (no caloric reaches them)", function()
+    world({ mode = "lock", affs = { "frozen", "asthma", "slickness", "anorexia" }, reso = { water = 2, air = 2 } })
+    expect(round()).toBe(T("cast glaciate at <T>"))
+  end)
+end)
+
+describe("the settings survive a reload", function()
+  it("a reload of 004 keeps a value set since, and adds a key it did not have", function()
+    magi.offense.config.glaciateBelow = 45
+    magi.offense.config.calcifyWindow = nil
+    local ok2, e2 = pcall(dofile, MAGE .. "004_Magi_Offense.lua")
+    if not ok2 then error(e2, 0) end
+    expect(magi.offense.config.glaciateBelow).toBe(45)
+    expect(magi.offense.config.calcifyWindow).toBe(8)
+    magi.offense.config.glaciateBelow = 60
+  end)
+end)
+
+describe("the player's side: mm status, help, vv", function()
+  local MM = bodyOf(ALIASES .. "magi_things/006_Magi_Mode.lua")
+  local HELP = bodyOf(ALIASES .. "magi_things/001_Magi_Help.lua")
+  local VV = bodyOf(ALIASES .. "153_Fourth_Attack_(All_Classes).lua")
+
+  it("mm in fire mode names the fire path; a calcified torso shows its age", function()
+    world({ mode = "fire" })
+    echoes = {}
+    matches = { "mm", "" }
+    MM()
+    expect(said()).toContain("Fire path: <white>1")
+    world({ mode = "water", affs = { "calcifiedtorso" } })
+    magi.offense.state.calcifyAt, magi.offense.state.calcifyWho = clock - 11, NAME
+    echoes = {}
+    MM()
+    expect(said()).toContain("NOT CURED")
+    expect(said():find("[\128-\255]")).toBeNil()
+  end)
+
+  it("vv sets water mode and casts the glaciate route", function()
+    world({ mode = "fire" })
+    sent = {}
+    VV()
+    expect(magi.offense.state.mode).toBe("water")
+    expect(sent[#sent]:find("cast magma at " .. NAME, 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("magi help names Pharaus's three routes", function()
+    echoes = {}
+    HELP()
+    local s = said()
+    expect(s).toContain("XX")
+    expect(s).toContain("VV")
+    expect(s).toContain("CC")
+    expect(s).toContain("Pharaus")
+    expect(s:find("[\128-\255]")).toBeNil()
+  end)
+end)
+
+end)
+
+getEpoch = savedEpoch
+for k in pairs(_G) do
+  if before[k] == nil then _G[k] = nil end
+end
+for k, v in pairs(before) do _G[k] = v end
+table.contains = savedContains
+if not ok then error(err, 0) end

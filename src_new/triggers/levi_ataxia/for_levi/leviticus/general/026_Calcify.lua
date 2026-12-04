@@ -70,6 +70,7 @@ elseif line:find("bones seem to shift beneath the skin stretched across") then
 elseif line:find("calcification setting in across the torso") then
   local tgt = matches[2]
   if tgt == target then
+    if magi.offense.noteCalcify then magi.offense.noteCalcify(tgt) end   -- before the record: it reads the old belief
     magi.offense.state.calcifiedTorso = true
     tarAffed("calcifiedtorso")
     magi.offense.ptRelay(target .. ": Calcified Torso!")

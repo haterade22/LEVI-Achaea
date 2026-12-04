@@ -81,6 +81,8 @@ local function world(o)
   st.calcifiedTorso, st.lastCall, st.partyrelay = o.calcified or false, nil, true
   ataxiaTemp = {}
   targetHealth, php = o.hp, nil
+  -- Destroy reads only a reading stamped for this target (plan S): an hp given is our ASSESS of it, just now.
+  if o.hp then ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = o.hp, NAME, now end
   gmcp.Char.Vitals.eq = "1"
   magi.resonance = { air = 0, earth = 0, fire = 0, water = 0 }
   for k, v in pairs(o.reso or {}) do magi.resonance[k] = v end

@@ -151,7 +151,7 @@ Automated combat for 18+ classes. Each class has its own subdirectory under `src
 | Infernal DWC | `zz` | Vivisect, damage kill |
 | Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect |
 | Monk (Shikudo) | `zz`/`xx`, `sr`/`srd` in a group | Limb prep, spinkick |
-| Magi | `xx`/`ww`/`zz`/`cc`, `sr` in a group | Fire burns, water freeze, salve push, lock. The tutorial teaches this class: `atut duel`, `atut group` |
+| Magi | `xx`/`vv`/`ww`/`zz`/`cc`, `sr` in a group | Fire burns, glaciate, water freeze, salve push, lock. The tutorial teaches this class: `atut duel`, `atut group` |
 
 ### Automated Basher
 

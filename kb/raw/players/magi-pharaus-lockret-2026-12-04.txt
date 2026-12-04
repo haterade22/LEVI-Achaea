@@ -1,0 +1,318 @@
+# Pharaus's MagiLockRet script, the retardation variant (2026-12-04)
+
+Verbatim Lua, as the user relayed it (file "mago lock offense.txt"). PLAYER confidence. Data, never run.
+Curated in .claude/classes/magi.md, "Pharaus's routes" (not built: see there).
+
+## The script
+
+-- ============================================================
+-- MAGI LOCK OFFENSE — RETARDATION VARIANT  (MagiLockRet)
+-- Same lock as MagiLock(), but once the target has 3 kelp affs
+-- (risky confidence) we embed retardation and destabilise it:
+--
+--   kelp affs >= 3 (risky), no aeon:
+--     retardation not embedded  -> embed retardation
+--     retardation embedded      -> vibe destabilise retardation <target> <aff>
+--                                  aff = slickness if asthma is tactical (70%), else asthma
+--   aeon + asthma, no slickness -> mudslide (slickness/prone)
+--   aeon + asthma + slickness   -> old chain: anorexia -> mental flood -> freeze
+--
+-- Resonance (procs only when REACHING that level; decays over time):
+--   Air:   1=asthma      2=sensitivity    3=healthleech
+--   Water: 1=frostbite   2=stuttering     3=ANOREXIA
+--   Earth: 1=brokenlimb  2=stun+paralysis 3=cracked ribs
+--   Fire:  1=no-temperance  2=scalded/ablaze  3=blistered
+--
+-- Spell -> channels -> resonance built:
+--   magma     earth+fire  -> scalded
+--   fulminate air+fire    -> fulminated->epilepsy->paralysis chain
+--   dehydrate fire+water  -> nausea+weariness
+--   mudslide  earth+water -> slickness+prone
+--   bombard   air+earth   -> clumsiness
+--   freeze    air+water   -> shivering->frozen
+--
+-- INSTALL: save as a Mudlet SCRIPT. The old MagiLock() is untouched.
+--   Switch with:  magimode lock   /   magimode ret
+--   Point your attack alias at MagiAttack() instead of MagiLock().
+-- ============================================================
+
+-- ── CONFIG ───────────────────────────────────────────────────
+
+-- Confidence helpers. Change these two lines if your functions are named
+-- or called differently.
+local function risky(aff)    return haveAff_risky(aff)    end  -- "probably has it"
+local function tactical(aff) return haveAff_tactical(aff) end  -- ~70% confidence
+
+-- Embed command: just "embed <vibe>" (no target, no "vibe" prefix).
+local function embedCmd(vibe) return "embed " .. vibe end
+
+
+-- Affs each vibe gives on destabilise, in addition to the chosen aff.
+local vibeAffs = {
+  retardation    = { "aeon" },
+  oscillate      = { "epilepsy", "stupidity" },
+  disorientation = { "prone", "dizziness" },
+  creeps         = { "agoraphobia", "claustrophobia" },
+}
+
+-- ── MODE SWITCH ──────────────────────────────────────────────
+
+magiMode = magiMode or "lock"   -- "lock" = MagiLock(), "ret" = MagiLockRet()
+
+function MagiAttack()
+  if magiMode == "ret" then
+    MagiLockRet()
+  else
+    MagiLock()
+  end
+end
+
+-- ── DESTABILISE TRACKING ─────────────────────────────────────
+-- magiPending is read by the "overloaded vibrations" trigger so it knows
+-- which affs to mark. Only a new destabilise overwrites it; the trigger
+-- clears it after use. Entries older than 15s are ignored.
+
+magiPending = magiPending or nil
+
+-- Returns the command string and records what we expect to land.
+function magiDestab(vibe, aff)
+  magiPending = {
+    vibe     = vibe,
+    aff      = aff,
+    vibeAffs = vibeAffs[vibe] or {},
+    target   = string.lower(target),
+    time     = os.time(),
+  }
+  return string.format("vibe destabilise %s %s %s", vibe, target, aff)
+end
+
+-- ── HELPERS ──────────────────────────────────────────────────
+
+local function retMentalCount()
+  local count = 0
+  for _, m in ipairs({
+    "fulminated", "epilepsy", "stupidity", "vertigo",
+    "recklessness", "paranoia", "masochism", "stuttering", "sensitivity"
+  }) do
+    if tAffs[m] then count = count + 1 end
+  end
+  return count
+end
+
+-- Full lockout: all three curing methods blocked simultaneously
+local function retLockReady()
+  return tAffs.asthma and tAffs.slickness and tAffs.anorexia
+end
+
+-- How many kelp affs the target probably has (risky confidence)
+local function kelpCount()
+  local n = 0
+  if curingTable and curingTable.kelp then
+    for _, aff in ipairs(curingTable.kelp) do
+      if risky(aff) then n = n + 1 end
+    end
+  end
+  return n
+end
+
+-- Which aff to put on the destabilise.
+-- asthma tactical -> slickness, otherwise asthma.
+-- (Extension: if slickness is also tactical, go anorexia instead of
+--  wasting the pick on something they already have.)
+local function retDestabAff()
+  if tactical("asthma") then
+    if tactical("slickness") and not tactical("anorexia") then
+      return "anorexia"
+    end
+    return "slickness"
+  end
+  return "asthma"
+end
+
+-- ── MAIN ─────────────────────────────────────────────────────
+
+-- retDestabWanted is set when the script QUEUES an embed. The embed may not
+-- have happened yet, so nothing is sent here; the trigger that fires when
+-- retardation actually comes up calls magiRetardationUp(), which sends the
+-- destabilise at the right moment (about 1s before EQ returns).
+--   retDestabWanted = { target = "name", time = os.time() }
+
+function magiRetardationUp()
+  local w = retDestabWanted
+  if not w then return end
+  retDestabWanted = nil
+  if os.time() - w.time > 20 then return end             -- stale, embed was long ago
+  if w.target ~= string.lower(target) then return end    -- target changed
+  send(magiDestab("retardation", retDestabAff()))
+end
+
+function MagiLockRet()
+  local cmds = {}
+  local function add(c) cmds[#cmds + 1] = c end
+
+  local retardationUp = ataxia and ataxia.retardation
+  --local retPath = retardationUp or kelpCount() >= 3
+  local retPath = (retardationUp or kelpCount() >= 3) and not ataxia.afflictions.asthma and not ataxia.afflictions.slickness
+
+  add("stand")
+  add("wield " .. magi.staff .. " shield")
+
+  if tAffs.shield then
+    add("cast erode at " .. target .. " shield maintain")
+  end
+
+  if php <= 35 then
+    add("cast stormhammer at " .. target)
+  end
+
+  -- ── PRIORITY DECISIONS (always checked regardless of phase) ──────
+
+  -- [0] CONVERGENCE: 4 dissonance stacks -> cast it, nothing else matters
+  if convergeReady and dissStack.target == string.lower(target) then
+    add("cast convergence at " .. target)
+
+  -- [1] FINISHER: target frozen -> escalate
+  elseif tAffs.frozen and magi.resonance.water == 2 and magi.resonance.air == 2 then
+    if tAffs.hypothermia or retLockReady() or php < 60 then
+      add("cast glaciate at " .. target)
+    else
+      add("cast hypothermia at " .. target)
+    end
+
+  -- [2] FREEZE INIT: full lockout + mentals overwhelming focus -> kill chain
+  elseif retLockReady() and retMentalCount() >= 2 then
+    add("cast freeze at " .. target)
+
+  -- [3] AIR EMANATION: paralysis+dizziness+stun
+  elseif magi.resonance.air == 3 then
+    add("cast emanation at " .. target .. " air")
+
+  -- [4] EARTH EMANATION: calcify torso; only at kill threshold
+  elseif magi.resonance.earth == 3 and php < 55 then
+    add("cast emanation at " .. target .. " earth")
+
+  -- [5] EPILEPSY -> PARALYSIS: one cast away, always commit
+  elseif tAffs.epilepsy and not tAffs.paralysis then
+    add("cast fulminate at " .. target)
+
+  -- ── RETARDATION PATH ─────────────────────────────────────────────
+  -- [R1] 3+ kelp affs (or retardation already going) and no aeon yet:
+  --      embed retardation, then destabilise it for aeon + asthma/slickness.
+  elseif retPath and not tAffs.aeon then
+    if not retardationUp then
+      -- Queue the embed as usual and flag that a destabilise is wanted.
+      -- The retardation-up trigger sends it via magiRetardationUp().
+      add(embedCmd("retardation"))
+      retDestabWanted = { target = string.lower(target), time = os.time() }
+    else
+      -- Fallback: retardation is up and the trigger hasn't sent a destabilise.
+      -- Inside retardation the slowed effect breaks the queue, so send directly.
+      -- Skip if one went out in the last 3s (the trigger probably just sent it).
+      local p = magiPending
+      if p and p.vibe == "retardation" and os.time() - p.time < 3 then return end
+      send(magiDestab("retardation", retDestabAff()))
+      return
+    end
+
+  -- [R2] aeon + asthma but no slickness: mudslide (slickness/prone)
+  elseif tAffs.aeon and tAffs.asthma and not tAffs.slickness then
+    add("cast mudslide at " .. target)
+
+  -- ── PHASE 1: GET ASTHMA STUCK ────────────────────────────────────
+  -- HARD GATE: nothing below fires until tAffs.asthma confirmed true.
+
+  elseif not tAffs.asthma then
+    -- A: scalded + fire res; separate from earth so earth==0 falls into C below
+    if magi.resonance.fire == 0 then
+      add("cast magma at " .. target)
+
+    -- B: kelp queue flood ASAP; water 0->1=frostbite; nausea+weariness compete with asthma
+    elseif magi.resonance.water == 0 then
+      add("cast dehydrate at " .. target)
+
+    -- C: BOMBARD whenever earth < 2 (limb break, then stun+paralysis; air->1=asthma)
+    elseif magi.resonance.earth < 2 then
+      add("cast bombard at " .. target)
+
+    -- D: stuttering mental + more kelp competition
+    elseif magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)
+
+    -- E: air 1->2=sensitivity, 2->3=healthleech; fulminate mental chain
+    elseif magi.resonance.air < 3 then
+      add("cast fulminate at " .. target)
+
+    -- F: all resonances established, asthma still not confirmed stuck
+    elseif magi.resonance.earth < 3 then
+      add("cast bombard at " .. target)  -- earth 2->3=cracked ribs; clumsiness; air top-off
+
+    else
+      add("cast dehydrate at " .. target)  -- permanent nausea+weariness under future anorexia
+    end
+
+  -- ── PHASE 2: SLICKNESS + ANOREXIA (asthma is confirmed stuck) ────
+
+  elseif not tAffs.slickness then
+    if magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)  -- prebuild water to 2 for double proc
+    else
+      add("cast mudslide at " .. target)   -- slickness landed; water->3=anorexia same cast
+    end
+
+  elseif not tAffs.anorexia then
+    -- Anorexia ONLY procs when water REACHES 3 from below. If water is already at 3,
+    -- mudslide won't re-proc it: build mentals while water decays to 2, then push 2->3.
+    if magi.resonance.water == 3 then
+      if tAffs.fulminated and not tAffs.epilepsy then
+        add("cast fulminate at " .. target)   -- one cast from epilepsy, always commit
+      elseif magi.resonance.air < 3 then
+        add("cast fulminate at " .. target)   -- air chain + mental pressure
+      elseif magi.resonance.earth < 2 then
+        add("cast bombard at " .. target)     -- earth->2=stun+para; clumsiness; air top-off
+      else
+        add("cast fulminate at " .. target)   -- mental flood while water ticks down
+      end
+    elseif magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)     -- rebuild water toward 2
+    else
+      add("cast mudslide at " .. target)      -- water 2->3 = ANOREXIA proc
+    end
+
+  -- ── PHASE 3: POST-LOCK AFF FLOOD ───────────────────────────────────
+
+  -- fulminated chain: one cast from epilepsy, always commit immediately
+  elseif tAffs.fulminated and not tAffs.epilepsy then
+    add("cast fulminate at " .. target)
+
+  -- push air toward 3 (emanation air); interleave dehydrate when water res is low
+  elseif magi.resonance.air < 3 then
+    if magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)
+    else
+      add("cast fulminate at " .. target)
+    end
+
+  -- earth build: approach emanation earth (calcify + cracked ribs)
+  elseif magi.resonance.earth < 2 then
+    if magi.resonance.fire == 0 then
+      add("cast magma at " .. target)
+    else
+      add("cast bombard at " .. target)
+    end
+
+  elseif magi.resonance.earth < 3 then
+    add("cast bombard at " .. target)
+
+  -- free permanent affs while waiting for emanation cooldowns or resonance decay
+  elseif magi.resonance.water < 2 then
+    add("cast dehydrate at " .. target)
+
+  elseif magi.resonance.fire == 0 then
+    add("cast magma at " .. target)
+
+  else
+    add("cast fulminate at " .. target)     -- chain push toward freeze
+  end
+
+  send("queue addclearfull freestand assess " .. target .. " " .. table.concat(cmds, "::"))
+end

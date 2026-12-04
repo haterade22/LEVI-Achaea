@@ -1,0 +1,224 @@
+# Pharaus's MagiLock script (2026-12-04)
+
+Verbatim Lua, as the user relayed it (file "magi lock offense 2.txt"). PLAYER confidence. Data, never run.
+Curated in .claude/classes/magi.md, "Pharaus's routes".
+
+## The script
+
+-- ============================================================
+-- MAGI LOCK OFFENSE
+-- Goal: scalded → asthma STUCK → slickness+anorexia double proc → mental flood → freeze
+--
+-- Curing lockout chain (order matters):
+--   asthma    blocks SMOKING  → slickness can't be smoked (MUST be stuck FIRST)
+--   slickness blocks SALVES   → scalded/burns/frostbite pile up
+--   anorexia  blocks EATING   → kelp affs (asthma, paralysis, weariness) pile up
+--
+-- Resonance (procs only when REACHING that level; decays over time):
+--   Air:   1=asthma      2=sensitivity    3=healthleech
+--   Water: 1=frostbite   2=stuttering     3=ANOREXIA
+--   Earth: 1=brokenlimb  2=stun+paralysis 3=cracked ribs
+--   Fire:  1=no-temperance  2=scalded/ablaze  3=blistered
+--
+-- Spell → channels → resonance built:
+--   magma     earth+fire  → scalded
+--   fulminate air+fire    → fulminated→epilepsy→paralysis chain
+--   dehydrate fire+water  → nausea+weariness
+--   mudslide  earth+water → slickness+prone
+--   bombard   air+earth   → clumsiness
+--   freeze    air+water   → shivering→frozen
+--
+-- Phase 1 ASTHMA (not tAffs.asthma — gate everything else behind this):
+--   magma:    scalded (salve queue), fire→1=no-temp, earth→1=limb break
+--   dehydrate: nausea+weariness, water→1=frostbite; floods kelp queue immediately
+--   bombard:  AIR→1=ASTHMA + earth→2=stun+paralysis + clumsiness in one cast
+--   dehydrate: water→2=stuttering (mental); kelp queue stays flooded under asthma
+--   fulminate: air→2=sensitivity, air→3=healthleech; mental chain begins
+-- Phase 2 SLICKNESS+ANOREXIA (tAffs.asthma confirmed stuck):
+--   dehydrate until water=2, then mudslide → slickness + water 2→3=ANOREXIA same cast
+-- Phase 3 POST-LOCK (full lockout):
+--   fulminate toward air res 3 + chain push → mental flood until focuslocked → freeze
+-- ============================================================
+
+local function magiMentalCount()
+  local count = 0
+  for _, m in ipairs({
+    "fulminated", "epilepsy", "stupidity", "vertigo",
+    "recklessness", "paranoia", "masochism", "stuttering", "sensitivity"
+  }) do
+    if tAffs[m] then count = count + 1 end
+  end
+  return count
+end
+
+-- Full lockout: all three curing methods blocked simultaneously
+local function magiLockReady()
+  return tAffs.asthma and tAffs.slickness and tAffs.anorexia
+end
+
+function MagiLock()
+  local cmds = {}
+  local function add(c) cmds[#cmds + 1] = c end
+
+  add("stand")
+  add("wield " .. magi.staff .. " shield")
+
+  if tAffs.shield then
+    add("cast erode at " .. target .. " shield maintain")
+  end
+
+  if php <= 35 then
+    add("cast stormhammer at " .. target)
+  end
+
+  -- ── PRIORITY DECISIONS (always checked regardless of phase) ──────
+  
+   -- [0] CONVERGENCE: 4 dissonance stacks → cast it, nothing else matters
+  if convergeReady and dissStack.target == string.lower(target) then
+    add("cast convergence at " .. target)
+
+  -- [1] FINISHER: target frozen → escalate
+  elseif tAffs.frozen and magi.resonance.water == 2 and magi.resonance.air == 2 then
+    if tAffs.hypothermia or magiLockReady() or php < 60 then
+      add("cast glaciate at " .. target)
+    else
+      add("cast hypothermia at " .. target)
+    end
+
+  -- [2] FREEZE INIT: full lockout + mentals overwhelming focus → kill chain
+  elseif magiLockReady() and magiMentalCount() >= 2 then
+    add("cast freeze at " .. target)
+
+  -- [3] AIR EMANATION: paralysis+dizziness+stun; fire at A3 with no gate.
+  --     Stun+paralysis directly disrupts curing — this is what makes asthma/slickness stick.
+  --     Resets air to 0, but the curing disruption window is always worth it.
+  elseif magi.resonance.air == 3 then
+    add("cast emanation at " .. target .. " air")
+
+  -- [4] EARTH EMANATION: calcify torso; only at kill threshold
+  elseif magi.resonance.earth == 3 and php < 55 then
+    add("cast emanation at " .. target .. " earth")
+
+  -- [5] EPILEPSY → PARALYSIS: one cast away, always commit
+  elseif tAffs.epilepsy and not tAffs.paralysis then
+    add("cast fulminate at " .. target)
+
+  -- ── PHASE 1: GET ASTHMA STUCK ────────────────────────────────────
+  -- HARD GATE: nothing below fires until tAffs.asthma confirmed true.
+  -- Opener hits all 4 elements for cross-queue aff pressure:
+  --   magma → dehydrate → bombard → dehydrate → fulminate
+  -- Critical: bombard (not fulminate) for the asthma proc — air→1=ASTHMA comes packaged
+  -- with earth→2=stun+paralysis, forcing focus cures that compete with asthma curing.
+
+  elseif not tAffs.asthma then
+    -- A: scalded + fire res; separate from earth so earth==0 falls into C below
+    if magi.resonance.fire == 0 then
+      add("cast magma at " .. target)
+
+    -- B: kelp queue flood ASAP; water 0→1=frostbite; nausea+weariness compete with asthma
+    elseif magi.resonance.water == 0 then
+      add("cast dehydrate at " .. target)
+
+    -- C: BOMBARD whenever earth < 2, not just when air == 0.
+    --    earth 0→1=limb break, earth 1→2=STUN+PARALYSIS (forces focus/kelp cures off asthma).
+    --    Also gives air 0→1=ASTHMA when air is low. Clumsiness stacks regardless.
+    --    Stun+paralysis proc is the primary mechanism that lets asthma actually stick.
+    elseif magi.resonance.earth < 2 then
+      add("cast bombard at " .. target)
+
+    -- D: stuttering mental + more kelp competition
+    elseif magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)
+
+    -- E: air 1→2=sensitivity, 2→3=healthleech; fulminate mental chain
+    elseif magi.resonance.air < 3 then
+      add("cast fulminate at " .. target)
+
+    -- F: all resonances established, asthma still not confirmed stuck.
+    --    Push earth toward 3 (cracked ribs), then dehydrate to pile permanent affs.
+    --    Never loop pure fulminate here — target already has full res and we need variety.
+    elseif magi.resonance.earth < 3 then
+      add("cast bombard at " .. target)  -- earth 2→3=cracked ribs; clumsiness; air top-off
+
+    else
+      add("cast dehydrate at " .. target)  -- permanent nausea+weariness under future anorexia
+    end
+
+  -- ── PHASE 2: SLICKNESS + ANOREXIA (asthma is confirmed stuck) ────
+  -- Asthma blocks smoking → slickness will stick once applied.
+  -- mudslide at water=2 gives slickness AND triggers water 2→3=ANOREXIA on the same cast.
+
+  elseif not tAffs.slickness then
+    if magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)  -- prebuild water to 2 for double proc
+    else
+      add("cast mudslide at " .. target)   -- slickness landed; water→3=anorexia same cast
+    end
+
+  elseif not tAffs.anorexia then
+    -- Anorexia ONLY procs when water REACHES 3 from below.
+    -- If water is already at 3 (e.g. focus-cured anorexia after the proc), mudslide is USELESS
+    -- for anorexia — it won't re-proc. Must build mentals while waiting for water to decay to 2,
+    -- then push 2→3 again. This was the mudslide-loop bug: water==3 → infinite SLI, no ANO.
+    if magi.resonance.water == 3 then
+      -- Can't proc anorexia yet. Build mental chain + air res while waiting for water to decay.
+      if tAffs.fulminated and not tAffs.epilepsy then
+        add("cast fulminate at " .. target)   -- one cast from epilepsy, always commit
+      elseif magi.resonance.air < 3 then
+        add("cast fulminate at " .. target)   -- air chain + mental pressure
+      elseif magi.resonance.earth < 2 then
+        add("cast bombard at " .. target)     -- earth→2=stun+para; clumsiness; air top-off
+      else
+        add("cast fulminate at " .. target)   -- mental flood while water ticks down
+      end
+    elseif magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)     -- rebuild water toward 2
+    else
+      -- water == 2: anorexia proc window; mudslide also refreshes slickness
+      add("cast mudslide at " .. target)      -- water 2→3 = ANOREXIA proc
+    end
+
+  -- ── PHASE 3: POST-LOCK AFF FLOOD ───────────────────────────────────
+  -- Full lockout active. anorexia = ALL kelp affs pile up permanently.
+  --                       slickness = ALL salve affs pile up permanently.
+  -- Rotate fulminate / dehydrate / bombard / magma to maximize permanent stacks.
+  -- Don't just spam fulminate — dehydrate (nausea+weariness+stuttering) and magma (scalded)
+  -- are now FREE, piling pressure that will never be cured until the kill.
+
+  -- fulminated chain: one cast from epilepsy, always commit immediately
+  elseif tAffs.fulminated and not tAffs.epilepsy then
+    add("cast fulminate at " .. target)
+
+  -- push air toward 3 (emanation air) — interleave dehydrate when water res is low
+  -- (nausea+weariness+stuttering pile up permanently under anorexia)
+  elseif magi.resonance.air < 3 then
+    if magi.resonance.water < 2 then
+      add("cast dehydrate at " .. target)   -- permanent: nausea, weariness, stuttering@2
+    else
+      add("cast fulminate at " .. target)   -- air push + mental chain
+    end
+
+  -- earth build: approach emanation earth (calcify + cracked ribs instakill threshold)
+  elseif magi.resonance.earth < 2 then
+    if magi.resonance.fire == 0 then
+      add("cast magma at " .. target)       -- scalded rebuild (permanent) + earth/fire
+    else
+      add("cast bombard at " .. target)     -- clumsiness + air top-off + earth→2=stun+para
+    end
+
+  elseif magi.resonance.earth < 3 then
+    add("cast bombard at " .. target)       -- earth 2→3=cracked ribs; clumsiness; air res
+
+  -- free permanent affs while waiting for emanation cooldowns or resonance decay
+  elseif magi.resonance.water < 2 then
+    add("cast dehydrate at " .. target)     -- top up stuttering/nausea/weariness stack
+
+  elseif magi.resonance.fire == 0 then
+    add("cast magma at " .. target)         -- scalded stays (slickness); ablaze; fire res
+
+  else
+    add("cast fulminate at " .. target)     -- chain push toward freeze
+  end
+
+  send("queue addclearfull freestand assess " .. target .. " " .. table.concat(cmds, "::"))
+end

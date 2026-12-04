@@ -42,6 +42,8 @@ if not tgt or tgt ~= target then return end
 magi.offense = magi.offense or {}
 magi.offense.state = magi.offense.state or {}
 magi.offense.state.scintillaSpark = true
+-- xx casts one scintilla per shalestorm (mage/004 scintillaThisStorm, plan S): this spark is it.
+if magi.offense.noteCast then magi.offense.noteCast("scintilla", tgt) end
 
 -- Scintilla spark lasts ~4s before igniting or fading
 if magi.offense.state.scintillaTimer then

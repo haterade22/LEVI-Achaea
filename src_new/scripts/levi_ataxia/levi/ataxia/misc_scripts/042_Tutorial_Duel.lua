@@ -73,10 +73,11 @@ ataxiaTutorial.addChapter({
         "Each spell raises your RESONANCE with one or two of the four planes: earth, air, fire, water, from 0 to 3. At each "
           .. "level the plane does something to the target by itself, and the strong spells need two levels or three. So a "
           .. "Magi's fight is: cheap spells that build, then the strong one that the levels pay for.",
-        "The five routes differ in the planes they build and in the kill at the end:",
+        "The routes differ in the planes they build and in the kill at the end:",
         "{xx} FIRE burns the target and slays it when it is low. {zz} SALVE gives more for the salve than one salve balance "
-          .. "can cure. {ww} WATER freezes the target for one very big hit. {cc} LOCK goes for afflictions that "
-          .. "stop the cures. {vv} is the fire route under another name, for habit.",
+          .. "can cure. {vv} GLACIATE takes their salve with a calcified torso and freezes them while it is gone. {ww} "
+          .. "WATER freezes the target for one very big hit after a lock. {cc} LOCK goes for afflictions that stop the "
+          .. "cures. {xx}, {vv} and {cc} follow Pharaus, one of the best Magi in the game.",
       },
       cmds = {
         { "mm", "route, resonance, burns, and what the target has" },
@@ -89,9 +90,15 @@ ataxiaTutorial.addChapter({
       text = {
         "Start with this one. It has the simplest plan and it works in a duel and in a group.",
         "1. {!cast magma} makes the target scalded for 20 seconds. Salves take longer for it now.",
-        "2. {!cast dehydrate} and {!cast fulminate} put more fire on it and build the planes. The burns count up to 5.",
-        "3. At two burns and fire 2: {!cast conflagrate}. That is the mark.",
-        "4. A conflagrated target under 35% health, without a shield: {!cast destroy}. That kills at once.",
+        "2. {!cast bombard} and {!cast shalestorm} break limbs, a {!staffcast scintilla} and {!cast dehydrate} start the "
+          .. "burns, and {!cast firelash} adds one burn and one fire. The burns count up to 5.",
+        "3. At two burns and fire 2: {!cast conflagrate}. That is the mark. Before it, fire 3 waits for the mark only "
+          .. "while your efreeti sets them alight; else {!emanation fire} gives two burns at once. After it, emanation "
+          .. "fire and firelash keep them up. With no efreeti seen, {xx} reminds you once to summon one.",
+        "4. A conflagrated target at 40% health or less by an assess under 2 seconds old (under 35% by one under 8), "
+          .. "without a shield: {!cast destroy}. That kills at once.",
+        "A target that cures burns before broken limbs gets the second path: mudslide, firelash, {!emanation earth}, "
+          .. "then the conflagration. {mm} says which path.",
         "On the way it takes what is offered: a full plane becomes an {!emanation}, a target at 25% or less gets a "
           .. "{!stormhammer}.",
         "A shield gets a meteorite, which grows your planes and lands 4 seconds later. When a kill waits behind the shield, it "
@@ -125,18 +132,22 @@ ataxiaTutorial.addChapter({
     },
     {
       id = "duel.pressure",
-      title = "The other two: zz and cc",
+      title = "The other three: zz, vv and cc",
       text = {
         "{zz} SALVE builds earth. Broken limbs, cracked ribs, burns and a calcified torso are all cured by salves, and there "
           .. "is one salve balance. Use it against a target that cures the fire route too well, or when your group already "
           .. "has enough fire. It finishes with a stormhammer at 25%. It does not conflagrate, so for {!cast destroy} go to "
           .. "{xx}.",
-        "{cc} LOCK goes for asthma, slickness, anorexia and paralysis. A Magi has no sure way to give impatience, so a good "
-          .. "opponent can often focus out of it. Use it to slow a target down, or together with a friend who gives what "
-          .. "you cannot.",
+        "{vv} GLACIATE: magma, bombard, shalestorm, mudslide, firelash, then {!emanation earth}. It calcifies the torso, "
+          .. "and the cure of that takes their salve. In that moment {!cast freeze} until frozen, hypothermia, glaciate. "
+          .. "A target that does not cure the torso takes more torso damage: then it bombards to earth 3 and emanates "
+          .. "earth again, which slays at serious torso damage.",
+        "{cc} LOCK gets asthma first, then slickness and anorexia with one mudslide, then mental afflictions, then the "
+          .. "freeze and glaciate. A Magi has no sure way to give impatience, so a good opponent can often focus out of it.",
       },
       cmds = {
         { "zz", "one round of the salve route" },
+        { "vv", "one round of the glaciate route" },
         { "cc", "one round of the lock route" },
         { "tr", "{!cast transfix}: the target cannot act. A blind one only gets its sight back, so cast again" },
         { "stc", "the fast staffcast, when a little damage is all you need" },
@@ -146,7 +157,7 @@ ataxiaTutorial.addChapter({
       id = "duel.kill",
       title = "The kill needs a number",
       text = {
-        "Destroy waits for 35% and stormhammer for 25%. So the package must know the target's health. The game tells it only "
+        "Destroy waits for 40% (35% when the number is older than 2 seconds) and stormhammer for 25%. So the package must know the target's health. The game tells it only "
           .. "when you ASSESS, and without the trait Health Inspector an assess costs balance.",
         "With the trait, each round ends with an assess by itself and you do nothing. Without it, the package does not "
           .. "assess for you: look at the target, and when it is bruised type {assess} once. A number is good for 8 seconds. "

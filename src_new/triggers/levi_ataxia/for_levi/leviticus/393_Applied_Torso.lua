@@ -39,6 +39,9 @@ patterns:
 ]]--
 
 if isTargeted(matches[2]) then
+  -- The Magi glaciate route's salve window opens on this row (mage/004 noteTargetSalve, plan S); a bluff row too:
+  -- their salve balance is spent either way.
+  if magi and magi.offense and magi.offense.noteTargetSalve then magi.offense.noteTargetSalve(matches[2]) end
   -- restore passive cures if needed
   if passiveFailsafe then restorePassiveCure() end
 

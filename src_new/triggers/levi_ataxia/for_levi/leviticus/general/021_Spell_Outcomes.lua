@@ -50,9 +50,19 @@ patterns:
 -- Supersedes: 011_Mudslide, 013_Fulminate, 016_Bombard, 017_Magma, 018_Firelash
 
 local tgt = matches[2]
-if not tgt or tgt ~= target then return end
-
 local line = matches[1]
+
+-- Every one of these lines is a cast of ours (plan S, v4.7.615): the planes it drew on get a fresh clock, at any
+-- target, and the routes' counts (one setup firelash) for our target (mage/004 noteCast).
+if magi and magi.offense and magi.offense.noteCast then
+  for _, c in ipairs({ { "bubbling magma", "magma" }, { "rip the excess water", "dehydrate" },
+    { "lightning strikes from the air", "fulminate" }, { "flurry of rocks to bombard", "bombard" },
+    { "lash of fire", "firelash" }, { "torrent of thick mud", "mudslide" } }) do
+    if line:find(c[1], 1, true) then magi.offense.noteCast(c[2], tgt); break end
+  end
+end
+
+if not tgt or tgt ~= target then return end
 magi.offense = magi.offense or {}
 magi.offense.state = magi.offense.state or {}
 
