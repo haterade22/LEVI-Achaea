@@ -57,6 +57,10 @@ for the same meaning in text; it must exist in `misc_scripts/007_Custom_Colour_T
 | Menu button | `rgba(140,140,140,100%)`, hover `rgba(160,160,160,100%)`, radius 4px | `buttonstyle` (006:79-80) |
 | "On" border | 2px solid `#ffffff` | `BUTTON.escapeOn`, `BUTTON.hitrunOn` |
 | Dark text on a bright fill | `#000000` | `BUTTON.hitrunOn` |
+| Tab, idle | fill `rgba(30,30,30,255)`, 1px solid `#303030`, text `#bbbbbb` 8pt, radius 3px on the top corners | not built yet (section 11, Chat) |
+| Tab, hover | fill `rgba(50,50,50,255)` | not built yet |
+| Tab, open | fill `rgba(70,70,70,255)`, a 2px `#33ff33` bottom border (HERE: the tab we are in), text `#ffffff` bold | not built yet |
+| Tab, unread | the idle tab with a 1px `#c080ff` border (NEW: lines we did not read) and the count in the label (`Party 3`) | not built yet |
 <!-- palette:end -->
 
 ## 3. What the colours cannot do alone (measured)
@@ -95,6 +99,19 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
 - **Window.** An `Adjustable.Container` with the window chrome above, `changeMenuStyle("dark")`, consoles with
   `color = "black"` at 8 or 9 pt. A GUI object lives in an unsaved table such as `ataxiagui.*`, never under
   `ataxia` (`docs/adrs/001-no-gui-objects-in-saved-state.md`).
+- **Every window has a title** that names what it shows (`Chat`, `Map`, `Bash Log`, `Limb Counter`,
+  `Bonuses`, `Ripple Map`), set with `titleText` and the chrome's `titleStyle`.
+- **Tab.** A row of equal tabs, 20 px high, at the top of the window. Idle, hover, open and unread are rows of
+  the Window chrome table. The open tab is HERE (where you are), so it has the green bottom border. A tab with
+  lines you did not read is NEW: violet border and the count in its label (`Party 3`). Opening it clears both.
+- **HUD bar** (a value in a text window). Ten cells after a 4-letter label. The filled cells are a background
+  colour of the ramp: `green` at 66% or more, `goldenrod` (CAUTION) from 33% to 65%, `indian_red` (DANGER)
+  under 33%. The empty cells are `#303030`. The value follows in `white`, and under 33% the word `LOW` follows
+  in `indian_red`. Write the cells as spaces with a background colour (`decho`), so the line stays ASCII.
+- **HUD section.** A heading line `-- DPS ------------` in `grey`; rows of a `grey` label and a `white` value; a
+  unit or a rate in `grey` after the value.
+- **Certainty.** A belief that is sure (90% or more) is HERE `green`. A belief that is likely but not sure is
+  OPEN `gold` with a `?` after it (`LOCK 60%?`, `para?`). Under the line of interest it is not shown.
 
 ## 5. Echo text
 
@@ -102,16 +119,55 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
 - **One line = prefix, headline, reason.** The headline is one or two upper-case words in the role colour;
   `--` separates it from the reason; the reason is in the body colour.
   `[kite] MAGI KITE -- 67% (one cast per visit: ...): one cast, step out, heal up, come back.`
-- **Prefixes.** `(LEVI):` through `ataxiaEcho` for the whole system. A tower subsystem adds its bracket after
-  the `(MNEM):` prefix: `[explore]`, `[swarm]`, `[kite]`. A new subsystem gets its prefix written here first.
+- **One prefix for the whole system** (decided 2026-12-04; not built yet, section 12): `(LEVI):` with the
+  brackets in `cadet_blue` and the name in `orchid`, then the subsystem tag in `grey` (`[mnem]`, `[gear]`), then
+  the headline. Today the code has six prefix families (section 7); the old `(LEVI):` colours `a_darkcyan` and
+  `a_darkmagenta` are 4.40:1 and 2.23:1 on black, under 4.5:1. A new subsystem gets its tag in the list below
+  first.
+
+  | Area | Tags |
+  |---|---|
+  | Tower | `[mnem]`, `[explore]`, `[swarm]`, `[kite]`, `[cape]`, `[wade]` |
+  | Hunting and fighting | `[bash]`, `[cure]`, `[def]`, `[slc]`, `[lock]`, `[raid]`, `[why]`, `[fight]` |
+  | A class offense | the class name in lower case: `[magi]`, `[serpent]`, `[shaman]`, `[bard]`, `[psion]`, `[tekura]`, `[bm]`, `[dwc]`, `[shikudo]`, `[apostate]`, `[depths]`, `[pariah]`, `[runie]`, `[snipe]`, `[totem]`, `[limb]` |
+  | Things we own | `[gear]`, `[armour]`, `[rune]`, `[vials]`, `[catalog]`, `[stock]`, `[sceptre]`, `[art]`, `[ldm]` |
+  | The system | `[setup]`, `[tut]`, `[update]`, `[ndb]`, `[kb]`, `[class]`, `[locate]` |
+
+  A debug line has the same prefix, the tag `[<tag>:debug]`, and its whole text in `grey`.
 - **Text roles** (in addition to the role colours of section 2):
 
   | Text | Echo tag |
   |---|---|
   | a command the player can type, a direction, an object | `cyan` |
-  | a value: a number, a percent, a count | `white` |
-  | plain status, a quiet reason | `grey` |
+  | a value: a number, a percent, a count, a name | `white` |
+  | plain status, a quiet reason, a label, a hint | `grey` |
   | the body of an `ataxiaEcho` line | `NavajoWhite` (set by `ataxiaEcho`) |
+
+- **State words.** Each state is a word in its role colour, never a colour alone:
+
+  | Word | Echo tag | Role |
+  |---|---|---|
+  | `ON`, `YES`, `DONE`, `READY`, `SET` | `green` | HERE: done, on |
+  | `OFF`, `NO`, `NONE` | `grey` | PLAIN: nothing to do. OFF is not an error, so it is not red |
+  | `MISSING`, `FAILED`, `ERROR`, `FULL`, `REFUSED`, `DOWN` | `indian_red` | DANGER: it needs a fix |
+  | `WAIT`, `HOLD`, `QUEUED` | `goldenrod` | CAUTION: a hold |
+  | `NEW` (a new version, a boon never seen) | `medium_purple` | NEW |
+  | `?` after a value | `gold` | OPEN: not sure |
+
+- **Status screen** (`levi setup status`, `mnem status`, `curingsets`, the gear audit, every report). One
+  layout for all:
+
+  ```
+  (LEVI): [setup] STATUS -- The Book of Leviticus v4.7.614
+  --------------------------------------------------------   grey rule, as wide as the screen's rows
+  CLASS                                                      section title: grey, upper case
+    class            Magi                                    label grey, padded; value white
+    offense          ON                                      a state word (table above)
+    curingset        MISSING (aconfig curingset magi)        fault word; hint grey; command cyan
+  ```
+
+  A table has a header row in `grey`, rows in `white`, and no colour per column: a column is told by its
+  header, not by its colour. A heat scale (the crits table of `shbs`) is a closed table (section 12).
 
 - **Decision screens show our own numbers** (the maintainer, 2026-12-04): one fact per line, in the form
   `lethargy: 5% of ripples (55)` -- the name, a colon, the value in `white`, the base in parentheses.
@@ -123,15 +179,25 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
 
 ## 6. Highlights of game lines
 
-These meanings are in use and stay. A new highlight takes one of them, or a new row here first.
+Eight families, one meaning each (decided 2026-12-04). Today 281 trigger files use about 100 colour names
+(the survey of 2026-12-04; section 7); each moves to its family when its file changes (section 12). A new
+highlight takes one of these families, or a new row here first.
 
-| Highlight | Means | Examples |
-|---|---|---|
-| `chartreuse`, bold | our attack LANDED on the target | Bisect, Flourish, Spirit Rend (`highlighting/035`:46-56) |
-| `DodgerBlue` | our defence is up, or our own proc | shield, paragon, transcendence |
-| `medium_sea_green` | a good effect landed on us (restoration) | `058_Human_Spirit_Proc.lua`:47 |
-| `goldenrod`, bold | loud but not alarming: a boon rider fired | `064_Belch_Highlight.lua`:48-52 (the same meaning as CAUTION) |
-| `red` | damage to us, danger | |
+| Family | Highlight | Means | Examples |
+|---|---|---|---|
+| LANDED | `chartreuse`, bold | our attack or ability LANDED on the target | Bisect, Flourish, Spirit Rend (`highlighting/035`), a staffcast hit |
+| OURS | `DodgerBlue` | our defence is up, our own proc, our own stance or form | shield, paragon, transcendence, Rain form |
+| GOOD | `medium_sea_green` | a good effect landed on us: a cure, a heal, restoration | `058_Human_Spirit_Proc.lua`, herbs |
+| LOUD | `goldenrod`, bold | loud but not alarming: a boon rider fired (the same meaning as CAUTION) | `064_Belch_Highlight.lua` |
+| DANGER | `red` | damage or danger to us | Spin Spear, Firestorm |
+| ALERT | `magenta`, bold | the target or the group needs a reaction from us now: a shield went up, the target tumbles or flees, a group call | `misc_alerts/002_Target_Shielded.lua`, the `calls` folder |
+| INFO | `NavajoWhite` | a line worth reading that asks for nothing | passives, illusions |
+| QUIET | `slate_grey` | a line that matters little | a failure that changes nothing |
+
+Measured (dataviz validator, dark mode, surface `#000000`, all pairs of the six hues, 2026-12-04): the worst pair
+for normal vision is `goldenrod` and `medium_sea_green` at dE 18.2; the worst for a protan reader is the same
+pair at 7.3. That is legal only with a second signal: the words of the game line are that signal. `magenta`
+replaced the first choice `deep_pink`, which was dE 14.7 from `red`.
 
 **The orange family is reserved by the maintainer.** Do not use the names `orange`, `dark_orange`, `DarkOrange`,
 `orange_red` or `OrangeRed` in new code (`tools/check_colours.py`). The HAZARD border `#ff5a00` (v4.7.546) and
@@ -155,9 +221,35 @@ to their role in this manual.
 - "Attack landed" is also `royal_blue`, `a_yellow` and `orange_red` in older trigger families.
 - `DimGrey` and `dim_grey`, `grey` and `gray`: two spellings each. Write `grey` and `dim_grey`.
 
-Two closed tables keep their own colours, and each always shows its legend word: the damage-type and rarity
-colours of the boon window (`011_Bonuses.lua`:682-692), and the system tags of the Why tab
-(`034_Decision_Log.lua`:127). Do not use their colours for other meanings.
+The surveys of every window and every system (2026-12-04, second pass) found these too:
+
+- **Six prefix families.** `(LEVI):`/`(MNEM):`/`(BR):`/`(PROBE):` in `a_darkcyan` and `a_darkmagenta`; a
+  second `(LEVI):` in `a_cyan`, `a_magenta` and a `DodgerBlue` body (`ataxia_raidEcho`, `013_Raid_Mode_Things`);
+  the purple family `[GearAudit]`, `[Armour]`, `[Runeblade]`, `[Vials]`, `[ClassDetect]`, `[Catalog]` in
+  `dark_orchid`, `light_slate_blue`, `lavender` and `plum`; `[Snipe]`, `[TotemCheck]`, `[Levi]` in `light_cyan`;
+  `[Bard]` and `[Psion]` in `medium_purple` (the NEW tag); and raw `[TAG]` lines whose colour changes with each
+  message (`[BM]`, `[INF DWC]`, `[SK]`, `[TKD]`, `[LOCK]`). The one prefix of section 5 replaces them all.
+- **`[LOCK]` has five colours**: red in curing, green in the limb window, magenta, cyan and yellow in Shikudo.
+- **OFF is red** in the setup wizard, NDB and many screens; the state words of section 5 make it `grey`.
+- **Labels and values swap.** Mnemosyne screens write the label in `NavajoWhite` and the value in `grey`; the
+  setup wizard writes the label in `NavajoWhite` and the value in `white`. The status screen of section 5 sets
+  label `grey`, value `white`.
+- **A command is `light_slate_blue`** in the setup wizard and the tutorial, and `white` in the artefacts
+  screen; its text role is `cyan`.
+- **Window frames differ.** The chat, map and bash windows use `zgui.adjLabelstyle` (`rgba(5,5,5,100%)`, a 2px
+  groove), a 5px menu radius, a 50% hover and no title; the Limb Counter frame is `rgba(0,0,0,100%)`. The
+  chrome of section 2 is the one frame.
+- **The bash window** colours its tags `ATK` red (our attack landed is `chartreuse`), `BRG` orange (reserved),
+  `BAL` yellow and goldenrod (a balance return is not a risk).
+- **The Limb Counter** uses `yellow` in its health ramp, `orange` for rage and likely afflictions, and `cyan`
+  for headings, class values and DPS. Its damage-type colours differ from the boon window's: fire `red` against
+  `firebrick`, cold `deep_sky_blue` against `light_blue`, psychic `plum` against `medium_purple`.
+- **Two rarity tables disagree**: `M.RARITY_COLOUR` (`007_History.lua`) has legendary `orange` and no epic;
+  the boon window (`011_Bonuses.lua`) has legendary `yellow` and epic `gold`.
+- **The Why tab's system colours** include `orange` (basher), which is reserved.
+
+Closed tables keep their own colours, and each always shows its legend word: section 12 lists them. Do not
+use their colours for other meanings.
 
 ## 8. The procedure for a UI change
 
@@ -192,7 +284,62 @@ a colour set with `setBackgroundColor(r, g, b)` is not seen.
 ## 10. Not built yet
 
 - **One shared style module.** Today each window copies the style strings (006 and `012_Bonuses_Window.lua`
-  hold the same chrome). A module with the roles and a stylesheet builder would let the gate check every
-  window, not only the files in the list. It ships Lua, so it is a release of its own.
+  hold the same chrome). A module with the roles, a stylesheet builder, the one echo helper and the status
+  screen helpers would let the gate check every window, not only the files in the list. It is stage 1 of the
+  plan in section 12.
 - The echo roles are not checked by a machine: a cecho tag cannot be told from placeholder text such as
   `<name>` (`tools/check_colours.py`, "NOT CI-ENFORCED").
+
+## 11. Every window
+
+The live profile builds six windows (asked through Mudlet on 2026-12-04, v4.7.610, screen 2560 x 1258, main
+font Bitstream Vera Sans Mono 14). `zgui.modules` at login is `buildChat`, `buildMap`, `buildBashWindow`.
+
+| Window | Name | Place and size (live) | Built by | Today | Target |
+|---|---|---|---|---|---|
+| Chat | `ataxia.chat.window` | top right, 728 x 462 | `build_windows/012_buildChat.lua` | `zgui.adjLabelstyle` frame, no title; tabs with 10-15px radius in `rgb(15,15,15)`/`rgb(25,25,25)`, text `DimGrey`/`NavajoWhite`; no unread mark; no Why tab | the chrome and the title `Chat`; tabs of section 4; tabs `All City House Order Party Clans Tells Market Misc Why`; the lines keep the game's CONFIG COLOUR (`.claude/projects/gui/README.md`); a speaker name `white`, its colon `grey` |
+| Map | `zgui.map.window` | bottom right, 663 x 506 | `zulahgui_-_saonji_edit/002_buildMap.lua` | `zgui.adjLabelstyle` frame, title `Map` in `gray` without the 8pt style | the chrome and the title `Map`; the Mudlet mapper keeps its own room colours; the Wilderness console: frame and labels `grey`, values `white` (not `ansiLightRed`), the room we are in `green`, a direction `cyan` |
+| Bash Log | `zgui.bwindow.window` | top left, 303 x 157 | `build_windows/001_buildBashWindow.lua`, `bashConsoleEcho` in `_groups.yaml` | `zgui.adjLabelstyle` frame, no title; tag colours per type (section 7) | the chrome and the title `Bash Log`; a 4-letter tag column in its family colour (table below), the message in `NavajoWhite`, a number `white`, a detail `grey` |
+| Limb Counter | `tarc.window` | left, 300 x 1097 | `windows/001_Limb_Counter_Window.lua` | frame alpha 100%; box-drawing bars and headings; ramp `green`/`yellow`/`red`; `cyan` headings and values; `orange` for rage | the chrome; HUD bars, HUD sections and certainty of section 4; values `white`; damage types from the one table of section 12; the target line `> name` in bold `white`, the others `grey`; ready `green`, cd `grey`, a boon-paid buff that is down `DOWN` in `indian_red` |
+| Bonuses | `ataxia.mnemosyne.bonuses.window` | 207 x 1258, left of the chat; shown only after `mnem bonuses on` | `mnemosyne/012_Bonuses_Window.lua` | the chrome already; section titles `gold`, OFFENSE rows `yellow`, AUDIT `cyan`, IMMUNE `spring_green` | section titles `grey` upper case; values `white`; a value not known `gold` with `?`; rarity and damage types from section 12; IMMUNE TO is GOOD `medium_sea_green`; ON-HIT PROCS is OURS `DodgerBlue`; AFFIXES and COSTS `indian_red` |
+| Ripple Map | `ataxia.mnemosyne.map.window` | over the map, 496 x 294 | `mnemosyne/006_Ripple_Map_Window.lua` | the model | the model |
+
+**Bash Log tags.** One family per tag, from the highlight families of section 6:
+
+| Tags | Family | Colour |
+|---|---|---|
+| `ATK`, `PEW` | LANDED: our attack | `chartreuse` |
+| `DEN` | DANGER: a denizen did something to us | `indian_red` |
+| `CURE`, `SIP`, `MOSS`, `HERB` | GOOD: a cure or a heal | `medium_sea_green` |
+| `BRG` | OURS: our own resource | `DodgerBlue` |
+| `$$$$`, `HAR`, `MIN`, `ANT`, `FISH` | a gain: a value | `white` |
+| `BAL`, `HELL` | quiet status | `grey` |
+
+**Windows that are not built at login** (a player can build them with `zshow <name>`, `zbash` or `slc gui`):
+cape gauge, room players, room denizens, affliction lock, afflictions, enemy, ally, prompt, stats, room info,
+log, room items, defences, the hunter database, the self limb window, and the old `ataxiagui` layout. When one
+is built again or changed, it takes the chrome and the rules above. Two faults that the survey found:
+
+- **The Why tab does not exist in the live chat.** `034_Decision_Log.lua` writes to `ataxiagui.Chat.Whycenter`,
+  which only the old `ataxiagui` layout builds; the live profile has `ataxia.usegui = false`, so the tab
+  lines go nowhere unless `why main on`. The target chat has a Why tab.
+- **`levibars` cannot create a bar.** `ataxia.bars.buildAll` (`016_buildVitalBars.lua:218`) has no caller in
+  `src_new` (tests excluded); the alias only shows, hides or toggles bars that do not exist.
+
+## 12. Closed tables and the migration
+
+**Closed tables** keep their own colours, each with its legend word always shown. Their colours are not used
+for other meanings.
+
+| Table | Home | Rule |
+|---|---|---|
+| Rarity | `011_Bonuses.lua` (`common` green, `uncommon` deep_sky_blue, `rare` dark_violet, `epic` gold, `legendary` yellow, `mythic` red) | ONE table: `M.RARITY_COLOUR` in `007_History.lua` takes it (today legendary is `orange` there) |
+| Damage types | `011_Bonuses.lua` (Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple) | ONE table: the Limb Counter's `TAKEN_COLOUR` takes it, and its extra types (cutting and blunt as Physical; unblockable, shifting, excorable, raw) get rows in it |
+| Why tab systems | `034_Decision_Log.lua` `W.COLOURS` | `basher` loses `orange` (reserved) |
+| Player names | the player's NDB highlight colours (`ataxiaNDB.highlighting`) | the player's own choice |
+| Chat lines | the game's CONFIG COLOUR | the player's own choice |
+| Legend deck categories | `001_Legend_Deck_Init.lua` `ldm.cols` | as it is |
+| Heat scale of criticals | `shbs` (`003_Show_Bashing_Stats.lua`) | as it is, without `orange` |
+
+**The migration** goes in stages, one release each: `docs/plans/ui-look-migration.md`. A file that is done
+joins the follows list of section 8, so the gate holds it.

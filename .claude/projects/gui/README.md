@@ -4,7 +4,7 @@
 
 ### GUI System (ataxiagui)
 
-**The style manual: [style-guide.md](style-guide.md).** Every window, button, map cell, bar, echo colour and highlight follows it (the maintainer, 2026-12-04). Gate: `tools/check_style_guide.py`.
+**The style manual: [style-guide.md](style-guide.md).** Every window, button, map cell, bar, echo colour and highlight follows it (the maintainer, 2026-12-04). Gate: `tools/check_style_guide.py`. Every live window, its place and its target look: section 11 of the manual. The work to bring every system to the look, in stages: `docs/plans/ui-look-migration.md`.
 
 ~20 windows using `Adjustable.Container`. Tabbed chat, map, bash stats, afflictions, vital bars, SLC, and more.
 
