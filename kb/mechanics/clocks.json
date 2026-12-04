@@ -4527,7 +4527,7 @@
   }
  },
  "generated_by": "tools/kb_timing.py",
- "latest_filed": "2026-12-02",
+ "latest_filed": "2026-12-04",
  "logs": [
   {
    "family": "sentinel",
@@ -5029,6 +5029,20 @@
    "in_pools": true,
    "logger": "Ours, client log",
    "prompts": 83,
+   "unstamped_prompts": 0,
+   "version": null,
+   "wrapped": 0
+  },
+  {
+   "family": null,
+   "file": "2026-12-04_bravado-blazing-deaths.txt",
+   "filed": "2026-12-04",
+   "fixed_stamps": 0,
+   "held_stamps": 0,
+   "id": "bravado-blazing-deaths",
+   "in_pools": false,
+   "logger": null,
+   "prompts": 0,
    "unstamped_prompts": 0,
    "version": null,
    "wrapped": 0
