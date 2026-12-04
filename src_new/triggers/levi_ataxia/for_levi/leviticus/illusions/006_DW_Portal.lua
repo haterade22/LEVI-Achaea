@@ -31,8 +31,8 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^The vague outline of a doorway begins to coalesce in the air before you.$
-  type: 0
+- pattern: The vague outline of a doorway begins to coalesce in the air before you.
+  type: 2
 ]]--
 
 cecho("\n<red>[<white>Levi<red>]: DW PORTAL")

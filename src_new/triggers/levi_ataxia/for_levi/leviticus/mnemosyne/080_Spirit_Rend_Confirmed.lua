@@ -30,8 +30,8 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^You violently propel your kai energy at
-  type: 0
+- pattern: You violently propel your kai energy at
+  type: 2
 - pattern: ', enfeebling'
   type: 0
 ]]--

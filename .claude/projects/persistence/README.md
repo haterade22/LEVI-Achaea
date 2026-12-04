@@ -6,7 +6,8 @@
 
 All system state is saved to disk files in `getMudletHomeDir()` via `table.save()`/`table.load()`. A profile backup system provides redundancy by also storing data in the `_ataxia_backup` global (Mudlet saved variable).
 
-**Save flow**: Every save rotates a `.bak`, writes to disk, AND copies into `_ataxia_backup`. `ataxia` is
+**Save flow**: Every save rotates a `.bak` (only from a file that loads: see "A FILE THAT EXISTS BUT DOES NOT LOAD"
+below), writes to disk, AND copies into `_ataxia_backup` (a file that does not load back leaves its key as it was). `ataxia` is
 passed through `sanitizeForSave()` first — it strips **live GUI/runtime objects** (Geyser windows, Mudlet
 `db` proxies) so they never hit disk. Detection is `getmetatable`/`rawget` only — **never index
 `.hide`/`.show`** (a `db` proxy's `__index` errors "access sheet 'hide'"). This matters because GUI objects
@@ -71,7 +72,11 @@ reaches the same loader). Two general rules come out of it: **a busy flag restor
 that clears it is a permanent livelock** -- a flag only a live timer can clear must never be
 trusted after a reload -- and **never serialize a timer or event-handler id** (the v4.7.192 rule
 again: `_watchdog` came back naming a stranger's timer, and the restored handler ids made the next
-reinstall kill the wrong handlers and leave ours registered twice). `M._resumeQueue` (end of 001 AND
+reinstall kill the wrong handlers and leave ours registered twice; the same holds for any saved id:
+`deepMerge` writes the saved id over the live one, so after the first start the field names an id of an
+EARLIER session). v4.7.598 moved `ataxia.bals.handler` and `ataxiaBasher.swarmDevourTimerId` to `ataxiaTemp`;
+an old save still holds them, so the load (after the merge) and the scripts' own load CLEAR them and never
+kill them. `M._resumeQueue` (end of 001 AND
 `ataxia_loadSettings` after the merge) clears the flag and REPLAYS the queue in order --
 at-least-once, the user's choice over dropping it; the ids moved to `ataxiaTemp.mnemHttp`; `_pump`
 refuses a busy flag with no send stamp from this session; and `mnem status` shows the queue, because
@@ -90,14 +95,38 @@ path FAILED -- the reset was unreachable, because the function it calls no longe
 The fix is to give that branch the file branch's merge semantics (hoist `deepMerge`/`stripGui` out
 of `mergeLoad`); it changes disaster recovery for EVERY namespace under `ataxia`, so it wants its
 own change and its own testing. **Until then a profile-backup restore needs a reload**, and the
-`KNOWN DEFECT` comment at the site says so.
+`KNOWN DEFECT` comment at the site says so; since 2026-12-03 its echo tells the player to reload.
 
 **Load flow** (`ataxia_loadSettings`, on `sysLoadEvent` **and** `sysInstallPackage`): fault-isolated — the
 main-settings load and each sub-load (basher/paths/extraction/NDB/SLC/itemCatalog/ldm) are `pcall`-wrapped
 so one corrupt file can't strand the rest; `ataxia.loaded` is set only at the end (an interrupted load
 retries); and `deepMerge` is **cycle-safe** (`seen` set) and **GUI-safe** (`stripGui(loaded)` recursively
 drops serialized GUI snapshots before merge, and it never merges into a live runtime object). Each file
-falls back primary → `.bak` → `_ataxia_backup`.
+of `001_Save_Load_Settings.lua` (`ataxia`, `basher`, `basherpaths`, `andb`, `extractLocations`, `slcconfig`)
+falls back primary → `.bak` → `_ataxia_backup` when the primary is missing OR does not load.
+
+**A FILE THAT EXISTS BUT DOES NOT LOAD (2026-12-03).** Mudlet's `table.load` (mudlet-lua `Other.lua`) is
+`local tables = dofile(sfile); if tables then table.unpickle(tables[1], ...) end`: a cut or garbled file
+RAISES, and an empty file loads NOTHING without an error. A client stopped during a save leaves a cut file
+(`.claude/AGENTS.md`, "A save in a row trigger"). Until then `findFile` took the primary because it existed,
+the session ran on defaults, and the next save copied the bad file over the good `.bak` (and, for an empty
+file, the save after that copied the defaults over it): one bad file cost both copies. Now `checkSaveFile`
+(top of `001_Save_Load_Settings.lua`) compiles the file with `loadfile`, runs it with no globals, and
+wants a table back, and (third pass) that `table.load` would take it: `t[1]` is a table and `table.unpickle(t[1], t, {})` does not raise (an outer `[1]` that is no table, a `{N}` reference to nothing). `loadfile` is the reader of `dofile`, so the check reads as `table.load` does: Lua 5.1
+opens the file in TEXT mode, and on Windows a 0x1A byte ends a text-mode read there, while `table.save`'s
+`%q` leaves a raw 0x1A in a string. The first version compiled the bytes read `"rb"`, so such a file
+passed the check, failed the load, and was again copied over the `.bak` (review of 2026-12-03, second
+pass). The `"rb"` bytes are kept only for the copies (`.bak`, `.damaged`). The profile backup asks the same
+check after each save (`readBack`): an EMPTY file loads with no error and set its key to `{}` before. The loader (`findFile`) takes the `.bak` when the primary fails that check and echoes
+the file and the reason; the save (`rotateBackup`) copies a file to `.bak` only when it passes, and keeps a
+file that fails as `<name>.damaged` (one copy, overwritten by the next one). `slcconfig` has a `.bak` since
+then. Not covered: a load that raises in our own merge code (it still gives defaults).
+The check costs one parse of each file per save (about 50 ms for 2.3 MB under Lua 5.1, measured outside
+Mudlet). Test: `src_new/tests/test_settings_damaged_file.lua`. The OneDrive conflict copies are a different
+case: there the file is MISSING (renamed), and the old fallback already applied. When neither the file nor
+its `.bak` gives the main settings, the profile-backup restore (issue #177, below) says which it was:
+"Disk save found, but neither it nor its .bak loads" or "Disk save not found", each with "Reload Mudlet
+after this restore".
 
 **Disk Files** (all relative to `getMudletHomeDir()`):
 

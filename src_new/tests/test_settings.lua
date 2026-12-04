@@ -32,13 +32,22 @@ io.exists = function(path) return _saved[path] ~= nil end
 -- source file -- a trigger-pattern test in test_swarm_tactics found it (v4.7.321).
 local _realOpen = io.open
 io.open = function(path, mode)
-  if mode == "r" then
+  if mode == "r" or mode == "rb" then
     if not _saved[path] then return nil end
-    -- Return a minimal file handle whose read() returns a non-trivial string
-    return { read = function() return '{"__version":1}' end, close = function() end }
+    -- A minimal handle whose read() returns a file that loads: the loader and the save check the
+    -- bytes before they use a file (test_settings_damaged_file.lua).
+    return { read = function() return 'return {{["__version"]=1}}' end, close = function() end }
   end
   -- Write mode — no-op handle
   return { write = function() end, close = function() end }
+end
+
+-- The loader's verdict compiles with loadfile, the reader of dofile (checkSaveFile): on this in-memory
+-- disk a saved path gives a chunk that returns a saved table. The real one is restored at the end.
+local _realLoadfile = loadfile
+loadfile = function(path)
+  if not _saved[path] then return nil, "cannot open " .. tostring(path) end
+  return function() return { { __version = 1 } } end
 end
 
 ataxia_Echo = function() end   -- silence UI output during tests
@@ -472,5 +481,6 @@ describe("ataxia_loadSettings()", function()
   end)
 end)
 
--- Restore the real io.open for whoever runs after us (see the note on the mock).
+-- Restore the real io.open and loadfile for whoever runs after us (see the note on the mock).
 io.open = _realOpen
+loadfile = _realLoadfile

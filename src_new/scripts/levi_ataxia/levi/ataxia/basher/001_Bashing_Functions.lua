@@ -256,14 +256,6 @@ local function attackRound()
     end
   end
 
-  -- Diagnose if too many unknown afflictions
-  if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
-    whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)
-    send("queue addclear freestand diagnose", false)
-    sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
-    return
-  end
-
   -- Under BRAVADO a shield does nothing (v4.7.206), so spending the action on one is strictly
   -- worse than swinging: it costs a round AND leaves us believing we are covered. Fall
   -- through to the attack -- clearing the room is the only mitigation the affix leaves us.
@@ -292,6 +284,28 @@ local function attackRound()
   if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
     if ataxia_proneShieldHeldSay then ataxia_proneShieldHeldSay("the basher's attack round") end
     return whyHold("prone-shield hold: a stand and a shield wait in the queue")
+  end
+
+  -- THE ROUND'S DIAGNOSE, at two or more hidden afflictions. BELOW THE SHIELD (2026-12-03, the review
+  -- record docs/reviews/review-refresh-2026-12-03.md): it stood above it, so on the first round of a
+  -- last stand it went out instead of `touch shield`; the stand then waited LAST_STAND_RESEND (3 s)
+  -- with no shield queued, and a later `queue addclear freestand diagnose` replaces a queued freestand
+  -- `touch shield` (ADDCLEAR empties its own queue, kb/mechanics/balance-and-queueing.md). It also
+  -- asks the FULL predicate, as every other DIAGNOSE does (004 confirmedUnknownAff, trigger 348,
+  -- S._diagnose), through trigger 348's rule (ataxiaBasher_queueOwnedWhy): the escape check above is
+  -- `activeOnly`, which lets a pull's hit and DYING FAST or the panic floor through to the round, but a
+  -- DIAGNOSE is optional and spends the equilibrium the escape needs. Held, it is skipped with its
+  -- reason and the round goes on; the count stays, so it asks on the first round after the escape.
+  if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
+    local diagHeld = ataxiaBasher_queueOwnedWhy()
+    if diagHeld then
+      whySkip("diagnose", "%s unknown afflictions, but %s", tostring(ataxia.afflictions.unknown), diagHeld)
+    else
+      whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)
+      send("queue addclear freestand diagnose", false)
+      sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
+      return
+    end
   end
 
   -- danger == "attack"
@@ -1128,6 +1142,98 @@ function ataxiaBasher_lastStand(hpp)
   return "shield"
 end
 
+-- WHY NO `cq all` AND NO DIAGNOSE MAY GO OUT NOW, or nil. The one rule of every automatic DIAGNOSE the
+-- basher owns (trigger 348, ataxiaBasher_onConcentrateLine below; the round's DIAGNOSE in attackRound, ataxiaBasher_cqDiagnose for the
+-- fire elemental triggers): the full escape predicate (ataxia_escapeOwnsEq, mnemosyne/009: a DIAGNOSE
+-- spends the equilibrium the escape waits for), then the queued commands a `cq all` or an ADDCLEAR of
+-- their queue would delete. Side-effect-free, except that the prone-shield check ends a hold that is
+-- over (ataxia_proneShieldHolding, ataxia/003: that is how its deadline works, with its reason).
+--
+-- A STAND IS A HOLD ONLY WHILE IT IS LIVE (2026-12-03): only lastStandEnd clears `lastStandAt`, and it
+-- runs only in a basher round. After a death or with the basher off the field stays, and the callers
+-- that are not basher rounds (the fire triggers, the auto-follow, 004's DIAGNOSE, which now asks
+-- ataxiaBasher_queueOwnedWhy and so this reader) held for nothing.
+-- ataxiaBasher_lastStandLive asks the round's own bounds without ending anything.
+function ataxiaBasher_lastStandLive()
+  local T = ataxiaTemp
+  local at = T and tonumber(T.lastStandAt)
+  if not at then return false end
+  -- No test of ataxiaBasher.enabled: the bash key (keys/.../001_Bash.lua) runs the round with the autobasher
+  -- off, and its stand must keep the hold. The age alone bounds a stand that no round ended (a death).
+  local cap = LAST_STAND_MAX
+  -- A stand in a shield-safe room has its own cap (lastStandHolding takes it from the flag or from
+  -- ataxiaBasher_standSafeHold: an ordinary stand in a room where every denizen is shield-safe). The
+  -- reader only reads (its one write drops a stale shieldPassRoom marker, which the round does too).
+  local safeStand = T.lastStandSafe
+  if not safeStand and ataxiaBasher_standSafeHold then
+    local okS, s = pcall(ataxiaBasher_standSafeHold)
+    safeStand = okS and s == true
+  end
+  if safeStand then
+    cap = tonumber(ataxiaBasher_SHIELD_SAFE and ataxiaBasher_SHIELD_SAFE.STAND_MAX) or LAST_STAND_MAX
+  end
+  local age = lastStandNow() - at
+  return age >= 0 and age < cap
+end
+
+function ataxiaBasher_queueOwnedWhy()
+  local T = ataxiaTemp or {}
+  local standLive = ataxiaBasher_lastStandLive()
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy, kind = pcall(ataxia_escapeOwnsEq)
+    if not okE then
+      -- An error is no answer: hold, and say why (a silent fail-open sent the `cq all`).
+      return "the escape check failed: " .. tostring(owns)
+    end
+    -- A "stand" answer from a stand that is not live is the stale field, not a queued shield.
+    if owns and not (kind == "stand" and not standLive) then
+      return "the escape owns the equilibrium: " .. tostring(ownWhy)
+    end
+  end
+  -- PRONE: a freestand `stand` and `touch shield` wait in the queue (ataxia/003, the SLC auto-shield or
+  -- the spike guard). A `cq all` deletes both, and the rounds then wait up to the hold's 9 s with no shield.
+  if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
+    return "a stand and a shield wait in the queue (prone-shield hold)"
+  end
+  if standLive and not (ataxia.defences and ataxia.defences.shield) then
+    return "a last stand's shield is queued" -- the same as the predicate's "stand", without the swarm
+  elseif T.swarmHold then return "a pull chain is queued"
+  elseif T.phialHold then return "the phial tree and shield are queued"
+  elseif T.dissectHold then return "a dissect is queued"
+  elseif T.magiKiteHold then return "the Magi kite's step is queued"
+  elseif T.bardComposeHold then return "a compose is in flight"
+  end
+  return nil
+end
+
+-- `cq all` + DIAGNOSE from a trigger (the greater fire elemental's scald and ablaze lines, unknown_checks
+-- 005 and 006). They sent the `diag` alias (`cq all;diagnose`) with no look at the queue: in the tower a
+-- scald deleted a queued last-stand shield or escape exactly as trigger 348 did in the Tsol'dasi death.
+-- Held by ataxiaBasher_queueOwnedWhy, with a decision row and a throttled echo. Returns true when it sent,
+-- else false and the reason.
+local CQ_DIAGNOSE_SAY_GAP = 5 -- seconds between two echoes of the same hold
+function ataxiaBasher_cqDiagnose(source)
+  ataxiaTemp = ataxiaTemp or {}
+  local T = ataxiaTemp
+  local held = ataxiaBasher_queueOwnedWhy()
+  if not held then
+    send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)
+    send("diagnose")
+    if ataxia_decision then ataxia_decision("diagnose", "sent", tostring(source) .. ": cq all, then DIAGNOSE") end
+    return true
+  end
+  local why = tostring(source) .. ": no cq all and no DIAGNOSE: " .. held
+  if ataxia_decision then ataxia_decision("diagnose", "hold", why) end
+  local nowT = (getEpoch and getEpoch()) or os.time()
+  -- Throttled on the held REASON, not the source: the scald and the ablaze line name themselves
+  -- differently, and one hold is one echo per CQ_DIAGNOSE_SAY_GAP whichever line asked.
+  if T.cqDiagnoseSaid ~= held or (nowT - (tonumber(T.cqDiagnoseSaidAt) or 0)) >= CQ_DIAGNOSE_SAY_GAP then
+    T.cqDiagnoseSaid, T.cqDiagnoseSaidAt = held, nowT
+    ataxiaEcho("DIAGNOSE held -- " .. why .. ".")
+  end
+  return false, held
+end
+
 -- "You are already concentrating on regaining equilibrium." (trigger 348, Basher Lines). The game's
 -- answer when SSC sends CONCENTRATE (the cure of disrupted) while we already are concentrating: SSC
 -- believes we are disrupted. The trigger hides the line and, while bashing, sent `cq all;diagnose`
@@ -1150,21 +1256,7 @@ function ataxiaBasher_onConcentrateLine()
   if not (ataxiaBasher and ataxiaBasher.enabled) then return nil, "the basher is off" end
   ataxiaTemp = ataxiaTemp or {}
   local T = ataxiaTemp
-  local held
-  if ataxia_escapeOwnsEq then
-    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq)
-    if okE and owns then held = "the escape owns the equilibrium: " .. tostring(ownWhy) end
-  end
-  if not held then
-    if T.lastStandAt and not (ataxia.defences and ataxia.defences.shield) then
-      held = "a last stand's shield is queued" -- the same as the predicate's "stand", without the swarm
-    elseif T.swarmHold then held = "a pull chain is queued"
-    elseif T.phialHold then held = "the phial tree and shield are queued"
-    elseif T.dissectHold then held = "a dissect is queued"
-    elseif T.magiKiteHold then held = "the Magi kite's step is queued"
-    elseif T.bardComposeHold then held = "a compose is in flight"
-    end
-  end
+  local held = ataxiaBasher_queueOwnedWhy()
   local outcome = held and "held" or "sent"
   if not held then
     send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)

@@ -38,4 +38,8 @@ patterns:
 
 send("clan mmc tell Started prospect for - General "..gmcp.Room.Info.name.." in "..gmcp.Room.Info.area)
 
-tempTimer(3600, [[ataxiaEcho("PROSPECT AVAILABLE");ataxiaEcho("PROSPECT AVAILABLE");ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE"]])
+-- The reminder an hour later, nine lines as in 003_Prospect_Specific. It was a string with a missing ")" in each of
+-- seven calls, so it never compiled and no reminder ever came (found 2026-12-03).
+tempTimer(3600, function()
+  for _ = 1, 9 do ataxiaEcho("PROSPECT AVAILABLE") end
+end)

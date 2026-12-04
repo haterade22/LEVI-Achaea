@@ -39,7 +39,9 @@ patterns:
   type: 3
 ]]--
 
-if ataxia.afflictions.blackout then		expandAlias("diag") end
+-- `cq all` + DIAGNOSE ask the queue first (ataxiaBasher_cqDiagnose, basher/001; 2026-12-03): the `diag`
+-- alias deleted a queued last-stand shield or escape in the tower.
+if ataxia.afflictions.blackout then		ataxiaBasher_cqDiagnose("a greater fire elemental's burn, blackout") end
 -- Was `defense blind reset`: wrong on both halves. Every other site in the tree spells it
 -- `defence`, and the defence is named `blindness` (deffing/004_Defence_Sorting) -- `blind`
 -- is not a defence, so this was silently rejected. A rejected curing command prints

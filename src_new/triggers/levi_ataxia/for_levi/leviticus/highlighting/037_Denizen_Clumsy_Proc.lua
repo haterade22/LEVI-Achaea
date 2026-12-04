@@ -64,7 +64,9 @@ deselect()
 resetFormat()
 ataxiaTemp = ataxiaTemp or {}
 local nowT = (getEpoch and getEpoch()) or 0
-if nowT ~= ataxiaTemp.clumsyEchoAt then
+-- Once in 3 s. The test was `nowT ~= clumsyEchoAt` on getEpoch(), which has milliseconds and so held on every line.
+local lastEcho = ataxiaTemp.clumsyEchoAt
+if not lastEcho or nowT - lastEcho >= 3 or nowT < lastEcho then
   ataxiaTemp.clumsyEchoAt = nowT
   if ataxiaBasher_dsAlert then
     ataxiaBasher_dsAlert("CLUMSY paying off -- " .. tostring(matches[2]) .. " wasted an attack", "light_cyan")

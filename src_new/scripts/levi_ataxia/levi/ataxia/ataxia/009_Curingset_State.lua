@@ -127,10 +127,11 @@ local function hideQuietLine(text)
   end
 end
 
+ataxiaTemp = ataxiaTemp or {} -- the three ids below are session state, not saved with `ataxia`
 local function teardown()
-  if ataxia._csCollectT then pcall(killTrigger, ataxia._csCollectT); ataxia._csCollectT = nil end
-  if ataxia._csEndT then pcall(killTrigger, ataxia._csEndT); ataxia._csEndT = nil end
-  if ataxia._csTimer then pcall(killTimer, ataxia._csTimer); ataxia._csTimer = nil end
+  if ataxiaTemp._csCollectT then pcall(killTrigger, ataxiaTemp._csCollectT); ataxiaTemp._csCollectT = nil end
+  if ataxiaTemp._csEndT then pcall(killTrigger, ataxiaTemp._csEndT); ataxiaTemp._csEndT = nil end
+  if ataxiaTemp._csTimer then pcall(killTimer, ataxiaTemp._csTimer); ataxiaTemp._csTimer = nil end
 end
 
 local function finish(ok)
@@ -168,18 +169,18 @@ function ataxia_curingsetRefresh(cb, quiet)
   teardown()
   quietCapture, quietBlock = quiet == true, false
   ataxia._csLines = {}
-  ataxia._csCollectT = tempRegexTrigger("^(.*)$", function()
+  ataxiaTemp._csCollectT = tempRegexTrigger("^(.*)$", function()
     local text = matches[2] or line or ""
     if ataxia._csLines then table.insert(ataxia._csLines, text) end
     hideQuietLine(text)
   end)
-  ataxia._csEndT = tempRegexTrigger("^You are using a total of \\d+ of your allowed \\d+ curing sets\\.$", function()
+  ataxiaTemp._csEndT = tempRegexTrigger("^You are using a total of \\d+ of your allowed \\d+ curing sets\\.$", function()
     -- The collector above already recorded this line; parse on the next tick so ordering
     -- between the two temp triggers cannot matter.
     tempTimer(0, function() finish(true) end)
   end)
-  ataxia._csTimer = tempTimer(CAPTURE_TIMEOUT, function()
-    ataxia._csTimer = nil
+  ataxiaTemp._csTimer = tempTimer(CAPTURE_TIMEOUT, function()
+    ataxiaTemp._csTimer = nil
     finish(false)
   end)
   send("curingset list", false)

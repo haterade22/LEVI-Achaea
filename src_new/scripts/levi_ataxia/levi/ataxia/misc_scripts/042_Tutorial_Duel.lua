@@ -63,7 +63,6 @@ ataxiaTutorial.addChapter({
       },
       cmds = {
         { "raffs", "forget every affliction of the target" },
-        { "mreset", "a fresh record of the target" },
         { "vibe <name>", "put one vibration on your list, or take it off" },
       },
     },

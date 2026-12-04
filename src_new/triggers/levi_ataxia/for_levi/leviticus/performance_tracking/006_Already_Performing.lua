@@ -30,7 +30,7 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^You are already performing
+- pattern: You are already performing
   type: 2
 ]]--
 

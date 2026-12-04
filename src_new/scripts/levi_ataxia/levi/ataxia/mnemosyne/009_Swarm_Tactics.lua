@@ -1034,7 +1034,14 @@ function S._hitRunRefusal(hp, outFirst)
   end
   local stand = S._standOwnsMove()
   if stand then return stand end
-  if tonumber(ataxiaTemp and ataxiaTemp.lastStandAt) then return "a last stand holds" end
+  -- Only a live stand (the same reader as S._standOwnsMove): the field outlives a death.
+  local standOn
+  if ataxiaBasher_lastStandLive then
+    standOn = ataxiaBasher_lastStandLive()
+  else
+    standOn = tonumber(ataxiaTemp and ataxiaTemp.lastStandAt)
+  end
+  if standOn then return "a last stand holds" end
   if S.moveLocked() or S._retreatInFlight() then return "a tumble or a retreat is already on its way", true end
   if S._bound() then return "bound: a step out is refused (the next free prompt decides)" end
   -- FOLLOWERS DO NOT END IT WITH A BOON THAT SHEDS OR BLOCKS THEM (user, 2026-12-01: "Denizens can
@@ -1528,11 +1535,15 @@ end
 -- has queued `touch shield` (basher/001 ataxiaBasher_lastStand, after `cq all`) and the shield is not
 -- up yet, no move of ours may start: every one opens with `cq all` (S.reset, the panic, the hover) and
 -- deletes the shield, as the panic tumble did at 10:08:28.75. The panic refuses on the same flags
--- (S.panicTumbleReady). Read from the flags only (no call into the basher: lastStandHolding asks
--- S._escapeRouteReady back); the basher's round ends a stand that is over. Returns the reason or nil.
+-- (S.panicTumbleReady). Read from the flags only (no call into lastStandHolding: it asks
+-- S._escapeRouteReady back, and it ends stands; ataxiaBasher_lastStandLive only reads the flags and
+-- the clock); the basher's round ends a stand that is over. Returns the reason or nil.
 function S._standOwnsMove()
   local T = ataxiaTemp
   if not (T and T.lastStandAt) then return nil end
+  -- Only a live stand (basher/001 ataxiaBasher_lastStandLive, 2026-12-03): the field outlives a death
+  -- and a basher switched off, and a stale one held every DIAGNOSE and blocked every retreat.
+  if ataxiaBasher_lastStandLive and not ataxiaBasher_lastStandLive() then return nil end
   if ataxia and ataxia.defences and ataxia.defences.shield then return nil end
   return "a last stand's shield is queued and not up: the shield owns this moment"
 end

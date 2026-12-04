@@ -33,8 +33,6 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: ^You spit a thick gob of slime at (.+), coating (\w+) and inhibiting (\w+) ability to heal\.$
   type: 1
-- pattern: ^You spit a thick gob of slime at the (.+), coating (\w+) and inhibiting (\w+) ability to heal.\$
-  type: 0
 ]]--
 
 if ataxia_partyCallAllowed(matches[2]) then send("pt Inhibt delivered to the fat slut " ..matches[2]..  " It will not heal!") end

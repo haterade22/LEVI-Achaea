@@ -90,6 +90,10 @@ From the old lists:
 
 ## Not done, and why
 
+**Fixed since, in v4.7.601:** every defect in this section, after a second check at its line. The
+haemophilia trigger was deleted, not repaired (its line proves bleeding, CHANGELOG v4.7.601). The two gates under "Not built" are
+still not built.
+
 **No shipped Lua changed here.** The three gates list what they found. Each list fails when its site is gone, and when one more appears:
 
 - `tools/check_wrap.py`, `REGEX_AS_TEXT`: seven patterns that can never match. Four cost something: the refusal of a second

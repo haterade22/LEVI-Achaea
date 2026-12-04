@@ -43,7 +43,9 @@ patterns:
 --    deafness instead) is reachable; it was dead code.
 --  * SICKEN gives manaleech first, then slickness once manaleech is up (never paralysis), and the
 --    party relay now says which.
-tarInsomnia = tarInsomnia or true
+-- tarInsomnia: true = no sleep stare on a hypersomniac target in the last 10 s; a timer id = there was one.
+-- `X = X or true` hid a timer that ended in false; the timer now ends in true (one such stare in 10 s, as in play).
+if tarInsomnia == nil then tarInsomnia = true end
 deadaff = matches[2]
 
 local eye, who = matches[2], matches[3]
@@ -86,7 +88,7 @@ elseif eye == "bleed" then
 end
 erAff("curseward")
 
-if eye == "sleep" and tAffs.hypersomnia and tarInsomnia == true then tarInsomnia = tempTimer(10, [[tarInsomnia = true; tarInsomnia = false]]) end
+if eye == "sleep" and tAffs.hypersomnia and tarInsomnia == true then tarInsomnia = tempTimer(10, [[tarInsomnia = true]]) end
 
 if partyrelay then
   deadeye_buffer = deadeye_buffer or {}

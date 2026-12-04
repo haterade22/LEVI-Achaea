@@ -21,7 +21,7 @@ local realSave, realLoad, realExists = table.save, table.load, io.exists
 
 local HOME = os.tmpname():gsub("\\", "/"):gsub("%.+$", "") .. "_levi_hist"
 local FILES = { "ataxia", "ataxia.bak", "mnemosyne_history.lua", "mnemosyne_history.lua.bak", "mnemosyne_boons.lua",
-  "mnemosyne_archive_s2.jsonl", "mnemosyne_archive_s3.jsonl" }
+  "mnemosyne_archive_s2.jsonl", "mnemosyne_archive_s3.jsonl", "andb", "andb.bak", "andb.damaged", "ataxia.damaged" }
 local function path(name) return HOME .. name end -- a prefix, not a folder: Lua cannot make one
 
 local function text(v)
@@ -37,14 +37,17 @@ local function flat(p) return (p:gsub("^" .. HOME:gsub("%p", "%%%0") .. "[/\\]",
 local failSave
 table.save = function(p, t)
   if failSave and p:find(failSave, 1, true) then return nil, "No space left on device" end
-  local s = "return " .. text(t)
+  -- The settings files (ataxia, ataxia.bak) are Mudlet's list of tables: the loader wants [1] a table.
+  local s = (p:match("ataxia$") or p:match("ataxia%.bak$")) and ("return {" .. text(t) .. "}") or ("return " .. text(t))
   local f = assert(io.open(flat(p), "w"))
   f:write(s)
   f:close()
   return true
 end
 table.load = function(p, into)
-  for k, v in pairs(dofile(flat(p)) or {}) do into[k] = v end
+  local d = dofile(flat(p)) or {}
+  if p:match("ataxia$") or p:match("ataxia%.bak$") then d = d[1] or {} end
+  for k, v in pairs(d) do into[k] = v end
 end
 io.exists = function(p)
   local f = io.open(flat(p), "r")
@@ -59,6 +62,9 @@ io.open = function(p, mode)
   end
   return realOpen(type(p) == "string" and flat(p) or p, mode)
 end
+-- The loader's verdict reads as dofile does (loadfile, 001_Save_Load_Settings checkSaveFile): the same files.
+local realLoadfile = loadfile
+setGlobal("loadfile", function(p) return realLoadfile(type(p) == "string" and flat(p) or p) end)
 
 local function size(name)
   local f = io.open(path(name), "rb")
@@ -144,7 +150,7 @@ describe("the settings save leaves the run history to its own file", function()
     M._historySave()
     M.marker = "kept"
     ataxia_saveSettings(false)
-    local d = dofile(path("ataxia"))
+    local d = dofile(path("ataxia"))[1]
     expect(d.mnemosyne.marker).toBe("kept")
     expect(d.settings.class).toBe("Magi")
     expect(d.mnemosyne.history).toBeNil()
@@ -251,8 +257,8 @@ describe("a settings file from before v4.7.596 holds an old copy of the history"
     climbs(3)
     M.history.climb = { run = 3, ripple = 36, paused = true }
     M._historySave()
-    write("ataxia", "return " .. text({ settings = { class = "Bard" }, mnemosyne = { history =
-      { run = 2, climb = { run = 2, ripple = 5 }, claims = { { run = 2, name = "Old" } }, offers = {} } } }))
+    write("ataxia", "return {" .. text({ settings = { class = "Bard" }, mnemosyne = { history =
+      { run = 2, climb = { run = 2, ripple = 5 }, claims = { { run = 2, name = "Old" } }, offers = {} } } }) .. "}")
     start()
     expect(ataxia.settings.class).toBe("Bard")  -- the file was read
     expect(M.history.run).toBe(3)
@@ -263,9 +269,9 @@ describe("a settings file from before v4.7.596 holds an old copy of the history"
 
   it("with no history file the copy is taken: its closed climbs to the archive, the rest to the file", function()
     clean()
-    write("ataxia", "return " .. text({ settings = {}, mnemosyne = { history =
+    write("ataxia", "return {" .. text({ settings = {}, mnemosyne = { history =
       { run = 2, claims = { { run = 1, name = "Older" }, { run = 2, name = "Old" } }, offers = {}, affixes = {},
-        library = {}, boonLibrary = {} } } }))
+        library = {}, boonLibrary = {} } } }) .. "}")
     start()
     expect(M.history.run).toBe(2)
     expect(#M.history.claims).toBe(1)

@@ -15,6 +15,102 @@ packageName: ''
 
 -- unnamed > For Levi > Levi_062424 > leviticus > LeviAtaxia > Ataxia-DownloadThis > Ataxia > System-related > Save/Load Settings
 
+-- A SAVE FILE THAT EXISTS BUT DOES NOT LOAD (2026-12-03). Mudlet's table.load is a dofile: a cut or
+-- garbled file raises, and an empty one loads nothing without a word. Before this, the loader took
+-- such a file because it existed, ran on defaults, and the next save copied the bad file over the
+-- good `.bak` and wrote the defaults over the file: one bad file cost both copies. A client stopped
+-- in the middle of a save leaves a cut file (.claude/AGENTS.md, "A save in a row trigger").
+-- So the loader and the save ask the same question of the bytes on disk, here. Returns
+-- "ok" | "missing" | "unreadable" | "damaged", the reason, and the bytes.
+--
+-- THE VERDICT USES THE LOADER'S OWN READER (2026-12-03). table.load is a dofile, and Lua 5.1 opens the
+-- file in TEXT mode ("r"); on Windows a 0x1A byte ends a text-mode read there. table.save writes a string
+-- with %q, which leaves a raw 0x1A as it is. Compiled from the "rb" bytes, such a file passed this check
+-- and then failed the dofile, so the bad file was again copied over the good `.bak`. loadfile reads as
+-- dofile does; the "rb" bytes are kept only for the copies (keepDamaged, rotateBackup).
+local function saveFileReason(why)
+	return (tostring(why):gsub("[^\32-\126]", "?"))
+end
+
+local function checkSaveFile(path)
+	if not io.exists(path) then return "missing" end
+	local f = io.open(path, "rb")
+	if not f then return "unreadable", "it cannot be opened" end
+	local data = f:read("*a")
+	f:close()
+	if not data or data == "" then return "damaged", "it is empty", data end
+	local chunk, err = loadfile(path)
+	if not chunk then return "damaged", saveFileReason(err), data end
+	-- A table.save file is data only; it gets no globals to touch.
+	setfenv(chunk, {})
+	local ok, t = pcall(chunk)
+	if not ok then return "damaged", saveFileReason(t), data end
+	if type(t) ~= "table" then return "damaged", "it holds no saved table", data end
+	-- Valid Lua is not yet a file that table.load takes (Mudlet 5.1.1 Other.lua): it reads tables[1] and
+	-- unpickles it. An outer [1] that is no table, or a {N} reference to a table that is not there, fails
+	-- there, so ask the same question here with the same call (into a throwaway table).
+	if type(t[1]) ~= "table" then return "damaged", "its first entry is no table", data end
+	if table.unpickle then
+		local okU, errU = pcall(table.unpickle, t[1], t, {})
+		if not okU then return "damaged", "its references do not load: " .. saveFileReason(errU), data end
+	end
+	return "ok", nil, data
+end
+
+-- The bad file is kept beside the good ones, so nothing is lost.
+local function keepDamaged(path, why, data)
+	local f = io.open(path .. ".damaged", "wb")
+	if not f then
+		ataxia_Echo("Save file " .. path .. " does not load (" .. why .. "), and it could not be copied to " .. path .. ".damaged.")
+		return false
+	end
+	f:write(data or "")
+	f:close()
+	ataxia_Echo("Save file " .. path .. " does not load (" .. why .. "). It is kept as " .. path .. ".damaged.")
+	return true
+end
+
+-- Load: the primary file if it loads, else its `.bak` if that loads, else nil (the caller then takes the
+-- profile backup or its defaults) and true when a file was there but did not load.
+local function findFile(path)
+	local state, why = checkSaveFile(path)
+	if state == "ok" then return path end
+	if state == "damaged" then
+		ataxia_Echo("Save file " .. path .. " does not load (" .. why .. ").")
+	elseif state == "unreadable" then
+		ataxia_Echo("Save file " .. path .. " exists but " .. why .. ".")
+	end
+	local bstate, bwhy = checkSaveFile(path .. ".bak")
+	if bstate == "ok" then
+		ataxia_Echo((state == "missing" and "Primary save missing" or "Primary save not usable") .. ", using backup: " .. path .. ".bak")
+		return path .. ".bak"
+	end
+	if bstate ~= "missing" then
+		ataxia_Echo("Backup " .. path .. ".bak is not usable either (" .. (bwhy or bstate) .. ").")
+	end
+	return nil, (state ~= "missing" or bstate ~= "missing")
+end
+
+-- Save: copy the file on disk to `.bak` before it is overwritten, ONLY when it loads. A file that does not
+-- load is kept as `.damaged`, and the `.bak` stays as it was.
+local function rotateBackup(path)
+	local state, why, data = checkSaveFile(path)
+	if state == "ok" then
+		local dst = io.open(path .. ".bak", "wb")
+		if not dst then
+			ataxia_Echo("Could not write the backup " .. path .. ".bak; the old one stays.")
+			return
+		end
+		dst:write(data)
+		dst:close()
+	elseif state == "damaged" then
+		keepDamaged(path, why, data)
+	elseif state == "unreadable" then
+		ataxia_Echo("Save file " .. path .. " " .. why .. "; its backup " .. path .. ".bak is left as it was.")
+	end
+	-- "missing": the first save of this file, nothing to copy.
+end
+
 function ataxia_saveSettings(disp)
 	if not ataxia.settings then
 		ataxia_Echo("System settings not found; won't save anything.")
@@ -28,20 +124,8 @@ function ataxia_saveSettings(disp)
 	local ndb_loc = getMudletHomeDir()..separator.."andb"
   local ext_loc = getMudletHomeDir()..separator.."extractLocations"
 
-	-- Rotate backups: copy current disk file to .bak before overwriting
-	local function rotateBackup(path)
-		if io.exists(path) then
-			local src = io.open(path, "r")
-			if src then
-				local data = src:read("*a")
-				src:close()
-				if data and #data > 10 then
-					local dst = io.open(path .. ".bak", "w")
-					if dst then dst:write(data); dst:close() end
-				end
-			end
-		end
-	end
+	-- Rotate backups: rotateBackup (top of this file) copies the disk file to .bak before it is
+	-- overwritten, only when that file loads.
 
 	-- Strip live GUI objects (Geyser/Adjustable windows, labels, ...) from the data
 	-- before serializing. Some live in the saved `ataxia` namespace
@@ -112,6 +196,7 @@ function ataxia_saveSettings(disp)
   -- Save SLC config
   if selfLimbDamage and selfLimbDamage.config then
     local slc_loc = getMudletHomeDir() .. separator .. "slcconfig"
+    rotateBackup(slc_loc)
     table.save(slc_loc, selfLimbDamage.config)
   end
 
@@ -123,29 +208,32 @@ function ataxia_saveSettings(disp)
   -- Profile backup (persists via Mudlet saved variables)
   -- Re-read from just-saved files to get clean serialized data (avoids
   -- deepcopy stack overflow on tables with circular refs like GUI objects)
+  -- A file that does not load back (a write cut short) leaves its key as it was: a raise here used to
+  -- leave that key empty and stop the save.
   _ataxia_backup = _ataxia_backup or {}
-  _ataxia_backup.ataxia = {}
-  table.load(file_loc, _ataxia_backup.ataxia)
-  if ataxiaBasher then
-    _ataxia_backup.basher = {}
-    table.load(bash_loc, _ataxia_backup.basher)
+  local function readBack(key, path)
+    -- The same verdict as the loader (checkSaveFile): an EMPTY file loads with no error, and the key
+    -- was then set to {} -- the profile backup lost what it had.
+    local state, why = checkSaveFile(path)
+    if state ~= "ok" then
+      ataxia_Echo("Profile backup '" .. key .. "' not updated: " .. path .. " does not load after the save (" .. tostring(why or state) .. ").")
+      return
+    end
+    local into = {}
+    local ok, err = pcall(table.load, path, into)
+    if ok then
+      _ataxia_backup[key] = into
+    else
+      ataxia_Echo("Profile backup '" .. key .. "' not updated: " .. path .. " does not load after the save (" .. saveFileReason(err) .. ").")
+    end
   end
-  if ataxiaBasherPaths then
-    _ataxia_backup.basherpaths = {}
-    table.load(paths_loc, _ataxia_backup.basherpaths)
-  end
-  if ataxiaNDB then
-    _ataxia_backup.ndb = {}
-    table.load(ndb_loc, _ataxia_backup.ndb)
-  end
-  if ataxiaExtraction then
-    _ataxia_backup.extraction = {}
-    table.load(ext_loc, _ataxia_backup.extraction)
-  end
+  readBack("ataxia", file_loc)
+  if ataxiaBasher then readBack("basher", bash_loc) end
+  if ataxiaBasherPaths then readBack("basherpaths", paths_loc) end
+  if ataxiaNDB then readBack("ndb", ndb_loc) end
+  if ataxiaExtraction then readBack("extraction", ext_loc) end
   if selfLimbDamage and selfLimbDamage.config then
-    local slc_loc2 = getMudletHomeDir() .. separator .. "slcconfig"
-    _ataxia_backup.slcconfig = {}
-    table.load(slc_loc2, _ataxia_backup.slcconfig)
+    readBack("slcconfig", getMudletHomeDir() .. separator .. "slcconfig")
   end
 
 	if disp then
@@ -260,15 +348,7 @@ function ataxia_loadSettings()
 		deepMerge(loaded, target)
 	end
 
-	-- Try primary file, then .bak, then profile backup
-	local function findFile(path)
-		if io.exists(path) then return path end
-		if io.exists(path .. ".bak") then
-			ataxia_Echo("Primary save missing, using backup: " .. path .. ".bak")
-			return path .. ".bak"
-		end
-		return nil
-	end
+	-- Try primary file, then .bak (findFile, top of this file: each only if it loads), then profile backup
 
 	-- Isolate the main-settings load: a failure here (e.g. a stack overflow from a
 	-- cyclic save merged by deepMerge) must NOT abort the whole loader, or every
@@ -276,10 +356,17 @@ function ataxia_loadSettings()
 	-- assigns ataxiaNDB -- never runs. On failure we warn and fall through to the
 	-- self-healing defaults below and the remaining sub-loads.
 	local ok_main, err_main = pcall(function()
-		local ataxia_file = findFile(file_loc)
+		local ataxia_file, diskBad = findFile(file_loc)
 		if not ataxia_file then
 			if _ataxia_backup and _ataxia_backup.ataxia then
-				ataxia_Echo("Disk save not found -- restoring from profile backup.")
+				-- Say which it was (2026-12-03): since findFile, a save that is there but does not load comes here
+				-- too, and "not found" sent the player looking for a file that exists. The restore below loses
+				-- functions until a reload (issue #177, .claude/projects/persistence/README.md), so say that too.
+				if diskBad then
+					ataxia_Echo("Disk save found, but neither it nor its .bak loads -- restoring from profile backup. Reload Mudlet after this restore (issue #177: until a reload, parts of the system have no functions).")
+				else
+					ataxia_Echo("Disk save not found -- restoring from profile backup. Reload Mudlet after this restore (issue #177: until a reload, parts of the system have no functions).")
+				end
 				-- KNOWN DEFECT, FOUND 2026-09-09, DELIBERATELY NOT FIXED HERE.
 				--
 				-- This is a RAW WHOLESALE REPLACE, and it bypasses every protection `mergeLoad`
@@ -364,6 +451,11 @@ function ataxia_loadSettings()
   -- ataxia_curingsetRefresh (009) takes for a capture in flight, for good. After the merge, which is
   -- what brings it back.
   ataxia._csCallbacks, ataxia._csLines, ataxia._csCollectT, ataxia._csEndT, ataxia._csTimer = nil, nil, nil, nil, nil
+  -- Two more ids that v4.7.598 moved to ataxiaTemp (005_Balance_Tracking, 006_Pariah_Cooldown). An old save
+  -- still holds them, and the merge brings them back. They are CLEARED, never killed: deepMerge writes every
+  -- saved scalar over the live one, so the field held an id of an EARLIER session (never this session's
+  -- handler or timer), and killing it could kill an unrelated handler or timer that has that number now.
+  if type(ataxia.bals) == "table" then ataxia.bals.handler = nil end
 
 	ataxia_Echo("I suppose I can lend you my aid. Go and annihilate our foes.")
 
@@ -389,6 +481,8 @@ function ataxia_loadSettings()
 	if not ok_bash then
 		ataxia_Echo("Warning: bashing systems failed to load ("..tostring(err_bash)..").")
 	end
+  -- The old saved Pariah timer id (now ataxiaTemp.swarmDevourTimerId): cleared, never killed (see ataxia.bals.handler above).
+  if type(ataxiaBasher) == "table" then ataxiaBasher.swarmDevourTimerId = nil end
   -- Initialize hyena maul cooldown for Infernal PVE (30s cooldown, starts ready)
   if ataxiaBasher and ataxiaBasher.hyenaMaulReady == nil then
     ataxiaBasher.hyenaMaulReady = true
@@ -503,10 +597,10 @@ function ataxia_loadSettings()
 
   -- Load SLC config
   local ok_slc, err_slc = pcall(function()
-  local slc_loc = getMudletHomeDir() .. separator .. "slcconfig"
-  if io.exists(slc_loc) then
+  local slc_file = findFile(getMudletHomeDir() .. separator .. "slcconfig")
+  if slc_file then
     local saved = {}
-    table.load(slc_loc, saved)
+    table.load(slc_file, saved)
     selfLimbDamage = selfLimbDamage or {}
     selfLimbDamage.config = selfLimbDamage.config or {}
     for k, v in pairs(saved) do

@@ -564,15 +564,8 @@ INCIDENT_KNOWN = {
     (_LEVI + "mnemosyne/005_Ripple_Map.lua", 'a handler on bare "gmcp.Room"'): (1, "shows or hides a window; any Room event may do that"),
     (_LEVI + "mnemosyne/009_Swarm_Tactics.lua", 'a handler on bare "gmcp.Room"'): (
         1, "each of its three functions compares the room or the state itself"),
-    (_LEVI + "ataxia/009_Curingset_State.lua", "an id on a saved namespace"): (3, "open: move the ids when the file changes next"),
-    (_LEVI + "basher/006_Pariah_Cooldown.lua", "an id on a saved namespace"): (1, "open: move the id when the file changes next"),
-    (_LEVI + "update_stuff/005_Balance_Tracking.lua", "an id on a saved namespace"): (1, "open: move the id when the file changes next"),
     ("triggers/levi_ataxia/for_levi/leviticus/718_Save_Priorities.lua", "a profile save in a trigger"): (
         1, "the last row of a list that the player typed: one save for each list"),
-    ("triggers/levi_ataxia/for_levi/leviticus/highlighting/037_Denizen_Clumsy_Proc.lua", "getEpoch() with =="): (
-        1, "open: the echo for each clumsy denizen has no limit, and its comment says once in 3 s"),
-    ("triggers/levi_ataxia/for_levi/leviticus/462_NEW_DEADEYES.lua", "X = X or true"): (
-        1, "open: the `false` that its own timer sets is lost at the next stare"),
 }
 
 

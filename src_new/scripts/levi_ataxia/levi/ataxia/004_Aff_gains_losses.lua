@@ -41,10 +41,18 @@ function confirmedUnknownAff()
 			-- rule of 2026-11-30 missed this sender. The vampire death (kb/raw/live/vampire_death_2026-12-03.txt, 10:21:14): DYING FAST,
 			-- this DIAGNOSE landed at .098 (0.52 s OURS), and the game refused the escape at .214 ("must regain
 			-- equilibrium"). The count stays, so the round's own DIAGNOSE (basher/001) asks when we are out.
-			local ok, owns, why
-			if ataxia_escapeOwnsEq then ok, owns, why = pcall(ataxia_escapeOwnsEq) end
-			if ok and owns then
-				if ataxia_decision then ataxia_decision("diagnose", "hold", "the escape owns the equilibrium: " .. tostring(why)) end
+			-- The basher's one rule (ataxiaBasher_queueOwnedWhy, basher/001): the escape check first, then the
+			-- prone-shield hold, a live stand and the queue holds. Without it, the escape check alone.
+			local held
+			if ataxiaBasher_queueOwnedWhy then
+				held = ataxiaBasher_queueOwnedWhy()
+			else
+				local ok, owns, why
+				if ataxia_escapeOwnsEq then ok, owns, why = pcall(ataxia_escapeOwnsEq) end
+				if ok and owns then held = "the escape owns the equilibrium: " .. tostring(why) end
+			end
+			if held then
+				if ataxia_decision then ataxia_decision("diagnose", "hold", tostring(held)) end
 				return
 			end
 			send("queue add free diagnose", false)
@@ -317,8 +325,9 @@ function gotAff()
     send("tumble " ..random_direction)
     
   -- This is to prepare for DISEMBOWEL from /BM
+  -- (A timer here once inserted "restoration to legs" 2 s later. Its text never compiled, so it never ran, and the
+  -- pre-restore of levi_scripts/defence/001_Pre_Apply.lua holds on internalbleeding on purpose. Deleted 2026-12-03.)
 	elseif aff == "internalbleeding" then
-    tempTimer(2, [[send("curing queue insert 1 restoration to legs"), ataxia_boxEcho("WE ARE PREAPPLYING", "yellow")]])
     ataxia_boxEcho("PREPARE THINE ANUS FOR ENTRY", "a_darkred")
   -- Handle Blackout
 	elseif aff == "blackout" then

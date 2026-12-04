@@ -37,20 +37,24 @@ if ataxiaBasher and ataxiaBasher.swarmDevourReady == nil then
 	ataxiaBasher.swarmDevourReady = true
 end
 
--- Timer ID storage for cancellation on kill reset
-ataxiaBasher.swarmDevourTimerId = nil
+-- Timer ID storage for cancellation on kill reset (session state: ataxiaTemp, not the saved ataxiaBasher)
+ataxiaTemp = ataxiaTemp or {}
+ataxiaTemp.swarmDevourTimerId = nil
+-- The saved field of before v4.7.598 is cleared, never killed: a saved id names a timer of an EARLIER
+-- session, and an id of this session is a running cooldown whose end (ataxiaBasher_swarmDevourReady) is due.
+if type(ataxiaBasher) == "table" then ataxiaBasher.swarmDevourTimerId = nil end
 
 -- Function to handle swarm devour cooldown (40 seconds)
 function ataxiaBasher_swarmDevourCooldown()
 	ataxiaBasher.swarmDevourReady = false
 
 	-- Cancel any existing timer
-	if ataxiaBasher.swarmDevourTimerId then
-		killTimer(ataxiaBasher.swarmDevourTimerId)
+	if ataxiaTemp.swarmDevourTimerId then
+		killTimer(ataxiaTemp.swarmDevourTimerId)
 	end
 
 	-- Start 40 second cooldown timer
-	ataxiaBasher.swarmDevourTimerId = tempTimer(40, [[ataxiaBasher_swarmDevourReady()]])
+	ataxiaTemp.swarmDevourTimerId = tempTimer(40, [[ataxiaBasher_swarmDevourReady()]])
 end
 
 -- Function to handle swarm devour cooldown reset (kill or timer expiry)
@@ -58,9 +62,9 @@ function ataxiaBasher_swarmDevourReady()
 	ataxiaBasher.swarmDevourReady = true
 
 	-- Cancel any pending timer since we're ready now
-	if ataxiaBasher.swarmDevourTimerId then
-		killTimer(ataxiaBasher.swarmDevourTimerId)
-		ataxiaBasher.swarmDevourTimerId = nil
+	if ataxiaTemp.swarmDevourTimerId then
+		killTimer(ataxiaTemp.swarmDevourTimerId)
+		ataxiaTemp.swarmDevourTimerId = nil
 	end
 end
 

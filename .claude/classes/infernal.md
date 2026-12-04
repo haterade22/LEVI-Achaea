@@ -152,7 +152,7 @@ See [Venoms & Hellforge Investments](#venoms--hellforge-investments) section for
 
 | Investment | Affliction | Best Use |
 |------------|------------|----------|
-| **INVEST TORTURE** | Haemophilia | Enable Agony healing |
+| **INVEST TORTURE** | Haemophilia | Builds bleeding; Agony heals at 100+ bleeding (it does not ask for haemophilia itself; the line "... feeds upon the blood of X" proves the bleeding, not the affliction) |
 | **INVEST EXPLOIT** | Paranoia + Weariness | Softlock pressure, block Fitness |
 | **INVEST TORMENT** | Healthleech (confusion when he already has it) | Each drain buys US a cure (AGONY), once in 12 s |
 | **INVEST PUNISHMENT** | Scaling damage | Finish low-health targets |
@@ -760,7 +760,7 @@ Investments **replace venoms** on weapons with Oppression effects. Only the main
 
 | Investment | Affliction | Cure | Notes |
 |------------|------------|------|-------|
-| **INVEST TORTURE** | haemophilia | **ginseng** | Enables Agony passive healing |
+| **INVEST TORTURE** | haemophilia | **ginseng** | Builds bleeding for the Agony heal (100+ bleeding, kb/classes/infernal.md) |
 | **INVEST EXPLOIT** | weariness + paranoia | **kelp + ash** | Two affs at once, blocks Fitness |
 | **INVEST TORMENT** | healthleech | **kelp** | Sustained damage, confusion if already has healthleech; its drain cures US (Agony, above) |
 | **INVEST PUNISHMENT** | scaling damage | n/a | More damage on wounded targets |

@@ -2,6 +2,74 @@
 
 ---
 
+## 2026-12-03 - v4.7.601: the defects that the review refresh found
+
+**Why.** The first refresh of the review (2026-12-03, `docs/reviews/review-refresh-2026-12-03.md`) listed defects in
+shipped code and changed none of them. Each was checked again at its line before this fix; all were real except where
+noted. The three gates no longer list a known open site: `REGEX_AS_TEXT` and `KNOWN_TIMERS` are empty, and
+`INCIDENT_KNOWN` keeps only the three sites that are right by design.
+
+**The basher's DIAGNOSE went out before the last stand's shield.** With two or more hidden afflictions the round sent
+`queue addclear freestand diagnose` above the shield arm: on the first round of a last stand the DIAGNOSE went instead
+of `touch shield`, and the stand then waited 3 s with no shield queued. It also spent equilibrium on a pull's hit, on
+DYING FAST and at the panic floor. The round's DIAGNOSE now stands below the shield and asks the same rule as trigger
+348, which is one helper now (`ataxiaBasher_queueOwnedWhy`); when held it is skipped with its reason. Three more
+automatic senders broke that rule and obey it now: the greater fire elemental's scald and ablaze lines
+(`unknown_checks/005`, `006`; they sent `cq all;diagnose` and could delete a queued shield or escape, now
+`ataxiaBasher_cqDiagnose`) and the lost auto-follow (`update_stuff/001`). Doc: `.claude/projects/basher/05-safety-systems.md`.
+
+**A damaged settings file cost both copies.** A save file that exists but does not load (a cut write, an empty file)
+was taken because it existed; the session ran on defaults, and the next save copied the bad file over the good `.bak`
+and wrote the defaults over the file. Now the loader and the save ask the bytes the same question: a file that does not
+load is kept as `<name>.damaged`, the loader takes the `.bak`, and the `.bak` is never overwritten by a bad file. All
+six files of `001_Save_Load_Settings.lua` (ataxia, basher, basher paths, andb, extraction, slcconfig) go this way; slcconfig
+had no `.bak` before. Issue #177 (the profile backup restore) is unchanged. Doc: `.claude/projects/persistence/README.md`.
+
+**Trigger patterns that never matched** (regex text in a plain-text type):
+- The Bard's "You are already performing" refusal and the Depthswalker portal warning match now.
+- `025_Burns_Tracking`: its firestorm pattern is deleted; `004_Firestorm_tick` already reads that line.
+- `143_Haemophilia_Confirmed` is deleted. Its line ("... feeds upon the blood of X, suffusing you with strength") is
+  the Infernal's AGONY, which feeds when the victim bleeds 100 or more: it proves bleeding, not haemophilia, and our
+  own log shows it on a blow that gave anorexia. Made to match, it would have marked a false affliction.
+- `080_Spirit_Rend_Confirmed`: the opening fragment matches again (type 2), so a wrapped line still confirms.
+- `008_Green_Inhitbit`, `002_Denizen_Clean-up`: a dead duplicate pattern is deleted; the regex beside it holds the line.
+
+**Smaller fixes.**
+- The prospect reminder (one hour after a prospect) never came: its timer text did not compile. It is a function now.
+- The timer that sent restoration to the legs 2 s after internal bleeding never compiled either. It is deleted: the
+  pre-restore (`defence/001_Pre_Apply.lua`) holds on internal bleeding on purpose.
+- Five timer, trigger and handler ids moved from saved tables to `ataxiaTemp` (`009_Curingset_State`, `006_Pariah_Cooldown`,
+  `005_Balance_Tracking`). Old saves still hold the curingset fields; the load clears them as before.
+- `037_Denizen_Clumsy_Proc`: the echo shows once in 3 s, as its comment said; the `==` on `getEpoch()` never held.
+- DEADEYES (`462`, `018_SLEEP`): `tarInsomnia = tarInsomnia or true` hid a 10 s timer that ended in `false`. The timer
+  ends in `true` now and the flag is defaulted only when unset, so the rule is what ran in fights: one sleep stare on a
+  hypersomniac target in 10 s.
+- The alias `mreset` called `tget`, which no file defines, and raised an error. It is deleted with its tutorial row.
+
+**The second pass of the review** (five reviewers on this release) found these, fixed here:
+- The queue rule (`ataxiaBasher_queueOwnedWhy`) did not know the prone-shield hold: prone, with `stand` + `touch shield`
+  queued by the SLC auto-shield or the spike guard, a scald's `cq all` deleted both. It holds on it now.
+- A last stand holds only while it is live (younger than its 30 s cap; 120 s in a shield-safe room; also a stand from the bash key):
+  `lastStandAt` stayed after a death and held every DIAGNOSE that is not a round, and every
+  swarm move (`S._standOwnsMove` reads the same rule). An error in the escape check now holds, with its reason.
+- The lost auto-follow asks again on a 3 s timer while held (one timer, one echo for each hold); it waited for a
+  `gmcp.Room.Players` event that a quiet room never sends.
+- One scald line in blackout sent `cq all` + DIAGNOSE twice; once now. The hold's echo is throttled on the reason.
+- The save check compiles with `loadfile`, the reader of `dofile`: in text mode a 0x1A byte ends the read on Windows,
+  and a `%q` string can hold one, so a file passed the old check (bytes read "rb") and failed the load. The profile
+  backup's read-back asks the same check (an empty file set its key to `{}`). The profile-backup restore says whether
+  the save was missing or did not load, and tells the player to reload Mudlet (issue #177, not fixed).
+- The old saved ids (`ataxia.bals.handler`, `ataxiaBasher.swarmDevourTimerId`) are cleared after a load and at the
+  scripts' load. They are not killed: the merge-load wrote an id of an earlier session over the field, so it never
+  named this session's handler or timer, and a kill could hit an unrelated one. An update inside a running session
+  can leave the old Vitals handler registered until a restart; `ataxia_checkBalances` gives the same result when it
+  runs twice, so that costs only time.
+
+**Tests.** `test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`, `test_dead_patterns_fixed.lua`,
+`test_open_defects_small.lua`; each fails with its fix reverted. Not seen in the live game.
+
+**Third pass of the review.** `S._hitRunRefusal` (`mnemosyne/009`) reads the live stand (`ataxiaBasher_lastStandLive`), not the raw `lastStandAt`; `ataxiaBasher_lastStandLive` takes the 120 s cap also for an ordinary stand in a shield-safe room (`ataxiaBasher_standSafeHold`), as the round does; 004's DIAGNOSE for a second hidden affliction asks `ataxiaBasher_queueOwnedWhy` (prone-shield hold, live stand, queue holds), with its reason in the hold row; one scald in blackout sends one `cq all` (the tree sends `touch tree` alone after the DIAGNOSE); the lost auto-follow's 3 s retry stops after 20 tries with one echo (the next `gmcp.Room.Players` asks again); `checkSaveFile` also calls a file damaged when `table.load` would reject it (an outer `[1]` that is no table, a dangling `{N}` reference), so the `.bak` is taken; `test_history_file.lua` cleans its `andb` file. Tests: `test_basher_diagnose_shield.lua`, `test_settings_damaged_file.lua`; each fails with its fix reverted.
+
 ## 2026-12-03 - v4.7.600: a resistance counts as much as its damage type hurts us
 
 **Why.** The maintainer asked whether a Corrupted boon is worth its permanent affliction: "itching SUCKs as a PERMANENT affliction and there is

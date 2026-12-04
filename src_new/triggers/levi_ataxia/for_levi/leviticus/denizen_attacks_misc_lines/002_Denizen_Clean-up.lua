@@ -133,8 +133,6 @@ patterns:
   type: 3
 - pattern: ^(.+) continues to bleed from \w+ open wounds.$
   type: 1
-- pattern: ^(.+) clutches \w+ sides and howls in pain.$
-  type: 3
 - pattern: ^(.+) arches \w+ back in agony as a desolating rite constricts \w+ body.$
   type: 1
 - pattern: Lifting its head and letting loose one final howl, a plated fernbeast's feet collapse beneath it as it falls to

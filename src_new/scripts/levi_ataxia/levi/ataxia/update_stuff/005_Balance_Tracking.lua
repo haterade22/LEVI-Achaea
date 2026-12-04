@@ -48,7 +48,11 @@ function ataxia_checkBalances()
   end
 end
 
-if ataxia.bals.handler then
-  killAnonymousEventHandler(ataxia.bals.handler)
+ataxiaTemp = ataxiaTemp or {}
+-- The saved field of before v4.7.598 is cleared, never killed: the merge-load wrote the id of an EARLIER
+-- session over it, so it never named this session's handler (001_Save_Load_Settings clears it after a load).
+if type(ataxia) == "table" and type(ataxia.bals) == "table" then ataxia.bals.handler = nil end
+if ataxiaTemp.balsHandler then
+  killAnonymousEventHandler(ataxiaTemp.balsHandler)
 end
-ataxia.bals.handler = registerAnonymousEventHandler("gmcp.Char.Vitals", "ataxia_checkBalances")
+ataxiaTemp.balsHandler = registerAnonymousEventHandler("gmcp.Char.Vitals", "ataxia_checkBalances")

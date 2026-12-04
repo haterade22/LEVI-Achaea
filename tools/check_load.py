@@ -164,8 +164,6 @@ TIMER = re.compile(r"""\btempTimer\s*\((?:[^"'\[\]()\n]|\([^()"'\n]*\))*,\s*(\[(
 
 # Timers whose text did not compile when the check was written: file below src_new -> (how many, what does not happen). One more fails.
 KNOWN_TIMERS = {
-    "scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua": (1, "open: no restoration to the legs 2 s after internal bleeding (the box shows)"),
-    "triggers/levi_ataxia/for_levi/leviticus/mining/004_Prospect_General.lua": (1, "open: no reminder an hour after a prospect"),
 }
 COMMENT = re.compile(r"--\[(=*)\[.*?\]\1\]", re.S)
 

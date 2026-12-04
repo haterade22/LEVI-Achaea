@@ -44,8 +44,7 @@ function ataxia_Players_Update(event)
 		if ataxiaTemp.autoFollow then
 			if not table.contains(ataxia.playersHere, ataxiaTemp.autoFollow) then
 				ataxiaTemp.following = false
-				ataxiaEcho("We've been lost! Checking diag then going back!")
-				sendAll("diagnose", "queue addclear freestand walkto "..ataxiaTemp.autoFollow)
+				ataxia_autoFollowLost()
 			elseif table.contains(ataxia.playersHere, ataxiaTemp.autoFollow) and not ataxiaTemp.following then
 				send("follow "..ataxiaTemp.autoFollow)
 			end
@@ -85,6 +84,72 @@ function ataxia_Players_Update(event)
 
 	--Update the gui with new information.
 	ataxia_Update_Players()
+end
+
+-- THE LOST AUTO-FOLLOW: DIAGNOSE, then walk back to the leader. The DIAGNOSE spends equilibrium and the
+-- walkto's ADDCLEAR empties the freestand queue, where a last stand's `touch shield` waits: both ask the
+-- basher's queue rule first (ataxiaBasher_queueOwnedWhy, 2026-12-03). A held check came back only with
+-- the next gmcp.Room.Players, which a quiet room never sends, so a hold arms ONE retry timer (its id on
+-- ataxiaTemp; killed and armed again, never stacked) that asks again while the auto-follow is set, we
+-- do not follow, and the leader is still not here. One echo for each hold, not one for each retry.
+-- Returns what it did and why.
+ataxia_AUTO_FOLLOW_RETRY = 3 -- seconds between two checks of a held walk back
+
+local function autoFollowStopRetry()
+	local id = ataxiaTemp and ataxiaTemp.autoFollowRetryT
+	if id then
+		ataxiaTemp.autoFollowRetryT = nil
+		if killTimer then pcall(killTimer, id) end
+	end
+end
+
+ataxia_AUTO_FOLLOW_TRIES = 20 -- retries of one hold (60 s); the next gmcp.Room.Players starts it again
+
+-- `fromRetry` is true only for the retry timer; a call from the Players event starts the count again.
+function ataxia_autoFollowLost(fromRetry)
+	ataxiaTemp = ataxiaTemp or {}
+	local T = ataxiaTemp
+	local leader = T.autoFollow
+	if not fromRetry then T.autoFollowTries = 0 end
+	local function over(why)
+		autoFollowStopRetry()
+		T.autoFollowHeldSaid = nil
+		T.autoFollowTries = nil
+		return "over", why
+	end
+	if not leader then return over("no auto-follow is set") end
+	if T.following then return over("we follow " .. tostring(leader)) end
+	if type(ataxia.playersHere) == "table" and table.contains(ataxia.playersHere, leader) then
+		return over(tostring(leader) .. " is here")
+	end
+	local held = ataxiaBasher_queueOwnedWhy and ataxiaBasher_queueOwnedWhy()
+	if held then
+		if not T.autoFollowHeldSaid then
+			T.autoFollowHeldSaid = true
+			ataxiaEcho("We've been lost! No DIAGNOSE and no walkto yet: " .. held .. ". Asking again every "
+				.. ataxia_AUTO_FOLLOW_RETRY .. " s.")
+		end
+		autoFollowStopRetry()
+		T.autoFollowTries = (tonumber(T.autoFollowTries) or 0) + 1
+		if fromRetry and T.autoFollowTries > ataxia_AUTO_FOLLOW_TRIES then
+			T.autoFollowHeldSaid = nil
+			T.autoFollowTries = nil
+			ataxiaEcho("Auto-follow gave up asking after " .. (ataxia_AUTO_FOLLOW_TRIES * ataxia_AUTO_FOLLOW_RETRY)
+				.. " s: still held (" .. held .. "). The next player list of the room asks again.")
+			return "gave up", held
+		end
+		T.autoFollowRetryT = tempTimer(ataxia_AUTO_FOLLOW_RETRY, function()
+			ataxiaTemp.autoFollowRetryT = nil -- this timer has fired
+			ataxia_autoFollowLost(true)
+		end)
+		return "held", held
+	end
+	autoFollowStopRetry()
+	T.autoFollowHeldSaid = nil
+	T.autoFollowTries = nil
+	ataxiaEcho("We've been lost! Checking diag then going back!")
+	sendAll("diagnose", "queue addclear freestand walkto " .. leader)
+	return "sent", "nothing owns the queue"
 end
 
 function ataxia_Update_Players()

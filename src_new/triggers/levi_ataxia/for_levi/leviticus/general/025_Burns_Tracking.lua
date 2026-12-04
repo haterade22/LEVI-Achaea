@@ -36,8 +36,6 @@ patterns:
   type: 1
 - pattern: ^The conflagration about (\w+) continues to rage, searing flesh from bone\.$
   type: 1
-- pattern: ^The firestorm roars all about you, searing your flesh\.$
-  type: 0
 - pattern: ^The fires consuming (\w+) diminish somewhat\.$
   type: 1
 ]]--
@@ -62,11 +60,8 @@ elseif line:find("conflagration about") then
     magi.offense.debugEcho("Conflagrate ticking on " .. target)
   end
 
--- Firestorm (AoE) - this is SELF-DAMAGE, not target burns
--- Firestorm AoE hits everyone in the room including the caster
--- Target burns from firestorm are tracked in 004_Firestorm_tick.lua
-elseif line:find("firestorm roars") then
-  magi.offense.debugEcho("Firestorm tick (self-damage, not tracking target burns here)")
+-- The firestorm that burns US ("The firestorm roars all about you...") is read by 004_Firestorm_tick.lua
+-- (type 3, exact line). A third pattern here (type 0 with ^ and $) never matched, and its branch only echoed.
 
 -- Burns diminishing (fires dying down on target)
 -- The ONLY place a mending lowers the counter (v4.7.430): 391 used to lower it on the application

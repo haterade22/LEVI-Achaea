@@ -179,14 +179,6 @@ ALLOWLIST = {
 
 # Active triggers with regex text in a plain-text pattern: how many such patterns, and what that costs.
 REGEX_AS_TEXT = {
-    'levi_ataxia/for_levi/leviticus/143_Haemophilia_Confirmed.lua': (1, 'its only pattern: the haemophilia of the Infernal is never confirmed here'),
-    'levi_ataxia/for_levi/leviticus/general/025_Burns_Tracking.lua': (1, 'one of four patterns: the firestorm that burns US'),
-    'levi_ataxia/for_levi/leviticus/illusions/006_DW_Portal.lua': (1, 'its only pattern: the warning never shows'),
-    'levi_ataxia/for_levi/leviticus/illusions/008_Green_Inhitbit.lua': (1, 'no loss: the first pattern is a regex and fits the same line'),
-    'levi_ataxia/for_levi/leviticus/mnemosyne/080_Spirit_Rend_Confirmed.lua': (1, "no loss while the row holds ', enfeebling': the second pattern fits it"),
-    'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/002_Denizen_Clean-up.lua': (1, 'no loss: the same text stands there as a regex too'),
-    'levi_ataxia/for_levi/leviticus/performance_tracking/006_Already_Performing.lua': (
-        1, 'its only pattern: the refusal of a second performance is never read'),
 }
 REGEX_TEXT = re.compile(r'^\^|\$$|\\[wdsbWDSB.()+*?|\[\]]|\(\?|\.[+*]|\([^()]*\|[^()]*\)')
 

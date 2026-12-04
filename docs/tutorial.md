@@ -567,7 +567,6 @@ When you meet again and that record is old, say the name twice within 3 seconds:
 | Command | What it does |
 |---|---|
 | `raffs` | forget every affliction of the target |
-| `mreset` | a fresh record of the target |
 | `vibe [name]` | put one vibration on your list, or take it off |
 
 ### 3. What a Magi builds
