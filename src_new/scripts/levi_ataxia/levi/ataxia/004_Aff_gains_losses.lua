@@ -33,7 +33,7 @@ function confirmedUnknownAff()
 	else
 		if ataxia.afflictions.unknown == nil then ataxia.afflictions.unknown = 0 end
 		ataxia.afflictions.unknown = ataxia.afflictions.unknown + 1
-		if ataxiaBasher and ataxiaBasher.enabled and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
+		if ataxiaBasher and ataxiaBasher.enabled and ataxia.afflictions.unknown >= 2 then
 			-- `add`, never `addclear` (v4.7.448, from a death): addclear EMPTIES the free queue,
 			-- and the swarm's escape waits there (`queue addclear free lvmove`, v4.7.515). A second
 			-- hidden affliction 0.4s after a low-HP escape deleted the leap, and the next web held us.
@@ -41,22 +41,29 @@ function confirmedUnknownAff()
 			-- rule of 2026-11-30 missed this sender. The vampire death (kb/raw/live/vampire_death_2026-12-03.txt, 10:21:14): DYING FAST,
 			-- this DIAGNOSE landed at .098 (0.52 s OURS), and the game refused the escape at .214 ("must regain
 			-- equilibrium"). The count stays, so the round's own DIAGNOSE (basher/001) asks when we are out.
-			-- The basher's one rule (ataxiaBasher_queueOwnedWhy, basher/001): the escape check first, then the
-			-- prone-shield hold, a live stand and the queue holds. Without it, the escape check alone.
-			local held
-			if ataxiaBasher_queueOwnedWhy then
-				held = ataxiaBasher_queueOwnedWhy()
+			-- The basher's one rule (ataxiaBasher_diagnoseAsk, basher/001, 2026-12-04): the queue rule
+			-- (ataxiaBasher_queueOwnedWhy: the escape check first, then the prone-shield hold, a live stand and the
+			-- queue holds), one DIAGNOSE per ataxiaBasher_DIAG_GAP s, and only when the answer can change a decision.
+			-- The round shares the gap, and holds for this DIAGNOSE's answer too. Without basher/001, the escape
+			-- check alone.
+			local why, held
+			if ataxiaBasher_diagnoseAsk then
+				why, held = ataxiaBasher_diagnoseAsk("free")
 			else
-				local ok, owns, why
-				if ataxia_escapeOwnsEq then ok, owns, why = pcall(ataxia_escapeOwnsEq) end
-				if ok and owns then held = "the escape owns the equilibrium: " .. tostring(why) end
+				local ok, owns, ownWhy
+				if ataxia_escapeOwnsEq then ok, owns, ownWhy = pcall(ataxia_escapeOwnsEq) end
+				if ok and owns then held = "the escape owns the equilibrium: " .. tostring(ownWhy) else why = "no basher rule loaded" end
 			end
-			if held then
+			if not why then
 				if ataxia_decision then ataxia_decision("diagnose", "hold", tostring(held)) end
 				return
 			end
 			send("queue add free diagnose", false)
-			sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
+			if ataxiaBasher_diagnoseSent then ataxiaBasher_diagnoseSent() end
+			-- Recorded (2026-12-04): until now only its holds were, so its sends could not be counted.
+			if ataxia_decision then
+				ataxia_decision("diagnose", "sent queue add free diagnose", ataxia.afflictions.unknown .. " hidden afflictions: " .. tostring(why))
+			end
 		end
 	end
 end
@@ -214,7 +221,8 @@ function afflictionList()
 	
  
 	ataxia.afflictions = {}
-	sent_diagnose = nil
+	-- The answer to a DIAGNOSE is this full list: it ends the round's wait for it (basher/001).
+	if ataxiaBasher_diagnoseAnswered then ataxiaBasher_diagnoseAnswered() end
 	ataxiaTemp = ataxiaTemp or {}
 	ataxiaTemp.aeonGiven = nil
 

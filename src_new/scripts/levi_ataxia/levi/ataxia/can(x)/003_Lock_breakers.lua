@@ -514,6 +514,9 @@ end
 --      It needs balance AND equilibrium up on the prompt, and then anything queued has already run.
 --------------------------------------------------------------------------------
 local LOAD_CURE_MIN = 3
+-- Read by the basher's DIAGNOSE gate (basher/001 ataxiaBasher_diagnoseWorth): can a hidden affliction
+-- bring the count to this number?
+function ataxia_loadCureMin() return LOAD_CURE_MIN end
 -- With no use line for this long, the cure was refused. It covers a full equilibrium recovery.
 local LOAD_CURE_WAIT = 6
 -- A longer silence between two offers means a gate held us, so the wait starts again.

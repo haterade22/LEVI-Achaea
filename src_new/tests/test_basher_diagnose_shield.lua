@@ -18,6 +18,7 @@ local NAMES = {
   "ataxia_escapeOwnsEq", "ataxiaBasher_assembleAttack", "ataxiaBasher_bashingFuncs", "ataxiaBasher_canShield",
   "ataxiaBasher_dmgSamples", "ataxiaWhy", "ataxia_mindseyeRound", "ataxia_proneShieldHolding",
   "ataxia_proneShieldHeldSay", "ataxia_proneShieldHoldStart", "sent_diagnose", "mnemBravado", "mnemRimewrought",
+  "ataxia_lockComponents",
   "get_Battlerage", "ataxiaBasher_magiReflectHolds", "ataxia_numbDebtNote", "ataxia_decision",
   "ataxia_Players_Update", "target", "targetIshere", "ataxia_sendCuringPriority", "ataxia_treeOnlyPermanent",
 }
@@ -80,6 +81,9 @@ local function fresh(area, hpp)
   escapeKind, rounds = nil, 0
   sent_diagnose = nil
   ataxia.afflictions = { unknown = 2 }
+  -- One lock affliction known (2026-12-04): a hidden venom can be the next, so the DIAGNOSE is wanted
+  -- (ataxiaBasher_diagnoseWorth). The gate's own tests are in test_basher_diagnose_gate.lua.
+  ataxia_lockComponents = function() return { "ast" } end
   ataxia.defences = {}
   ataxia.vitals = { hpp = hpp, maxhp = 5000, rage = 0, bal = true, eq = true }
   ataxiaTemp = {}
@@ -136,7 +140,7 @@ local ok, err = pcall(function()
       escapeKind = "dying"
       expect(round()).toBe("")
       expect(rounds).toBe(1)
-      expect(sent_diagnose).toBeNil()
+      expect(ataxiaTemp.diagAskedAt).toBeNil()
     end)
 
     it("a pull's hit: no DIAGNOSE, the hit goes", function()
@@ -146,11 +150,15 @@ local ok, err = pcall(function()
       expect(rounds).toBe(1)
     end)
 
-    it("nothing owns the equilibrium: the DIAGNOSE goes as before, and not again within 3 s", function()
+    it("nothing owns the equilibrium: the DIAGNOSE goes, the round waits for its answer, then attacks", function()
       fresh("Test Bashing Area", 100)
       expect(round()).toBe("queue addclear freestand diagnose")
       expect(rounds).toBe(0)
-      expect(round()).toBe("") -- sent_diagnose holds it; the round attacks
+      expect(round()).toBe("") -- the answer has not come: no round may delete the queued DIAGNOSE
+      expect(rounds).toBe(0)
+      ataxiaBasher_diagnoseAnswered() -- 004 afflictionList: the game's full list
+      ataxia.afflictions.unknown = 2 -- two new hidden ones at once: the gap still holds the next DIAGNOSE
+      expect(round()).toBe("")
       expect(rounds).toBe(1)
     end)
   end)
@@ -556,12 +564,12 @@ local ok, err = pcall(function()
       mock.sent_commands = {}
       confirmedUnknownAff()
       expect(table.concat(mock.sent_commands, " | ")).toBe("")
-      expect(sent_diagnose).toBeNil()
+      expect(ataxiaTemp.diagAskedAt).toBeNil()
       ataxiaTemp.proneShieldHold = nil -- the hold is over: the diagnose goes
       ataxia.afflictions.prone = nil
       confirmedUnknownAff()
       expect(table.concat(mock.sent_commands, " | ")).toBe("queue add free diagnose")
-      sent_diagnose = nil
+      ataxiaTemp.diagAskedAt, ataxiaTemp.diagWaitUntil = nil, nil
     end)
   end)
 

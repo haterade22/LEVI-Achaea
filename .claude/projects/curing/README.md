@@ -19,8 +19,9 @@
 **TRUTHSEEKER makes the `?` markers phantoms (v4.7.257).** The boon (uncommon) reads "The God
 of Darkness allows your eyes to perceive the truth of all hidden afflictions that may befall
 you" -- so while it is held there are no hidden afflictions and every `?` in the prompt is
-false. **The prompt is the least of it**: `ataxia.afflictions.unknown` is a counter that only
-ever goes UP in `gotUnknownAff` (nothing decrements it), and the Mnemosyne recovery gate reads
+false. **The prompt is the least of it**: `ataxia.afflictions.unknown` is a counter that goes UP in
+`gotUnknownAff`; only a full `Char.Afflictions.List` (the game's answer to DIAGNOSE, `afflictionList`)
+resets it, and `unknown_checks/001` and `003` take one off (a cure of a hidden affliction does not), and the Mnemosyne recovery gate reads
 `unknown > 0` as a real affliction -- so a phantom count makes `S._afflicted()` permanently
 true, `S._reenterReady()` can never pass, and every hover burns its full 60s cap. A live
 screenshot showed ~20 banked. It also spammed `diagnose` via the `>= 2` branch. Refused at the

@@ -296,16 +296,20 @@ local function attackRound()
   -- `activeOnly`, which lets a pull's hit and DYING FAST or the panic floor through to the round, but a
   -- DIAGNOSE is optional and spends the equilibrium the escape needs. Held, it is skipped with its
   -- reason and the round goes on; the count stays, so it asks on the first round after the escape.
-  if ataxia.afflictions.unknown and ataxia.afflictions.unknown >= 2 and not sent_diagnose then
-    local diagHeld = ataxiaBasher_queueOwnedWhy()
-    if diagHeld then
-      whySkip("diagnose", "%s unknown afflictions, but %s", tostring(ataxia.afflictions.unknown), diagHeld)
-    else
-      whyPick("diagnose", "%s unknown afflictions", ataxia.afflictions.unknown)
+  -- 2026-12-04: it also asks only when its answer can change a decision, at most once per
+  -- ataxiaBasher_DIAG_GAP s, and the rounds after it HOLD until the answer, so that their
+  -- `queue addclearfull` does not delete it (ataxiaBasher_diagnoseAsk and the facts above it).
+  local diagWait = ataxiaBasher_diagnoseWaiting()
+  if diagWait then return whyHold("%s", diagWait) end
+  if (tonumber(ataxia.afflictions.unknown) or 0) >= 2 then
+    local diagWhy, diagNot = ataxiaBasher_diagnoseAsk("freestand")
+    if diagWhy then
+      whyPick("diagnose", "%s hidden afflictions: %s", tostring(ataxia.afflictions.unknown), diagWhy)
       send("queue addclear freestand diagnose", false)
-      sent_diagnose = tempTimer(3, [[sent_diagnose = nil]])
+      ataxiaBasher_diagnoseSent()
       return
     end
+    whySkip("diagnose", "%s", tostring(diagNot))
   end
 
   -- danger == "attack"
@@ -1259,6 +1263,131 @@ function ataxiaBasher_queueOwnedWhy()
   elseif T.magiKiteHold then return "the Magi kite's step is queued"
   elseif T.bardComposeHold then return "a compose is in flight"
   end
+  return nil
+end
+
+-- THE BASHING DIAGNOSE AT TWO OR MORE HIDDEN AFFLICTIONS (2026-12-04): the round's (attackRound) and 004's
+-- (confirmedUnknownAff). Facts, from the Magi's decision logs and death records of 2026-12-03:
+--   * 294 round DIAGNOSE picks that day, a median 3.46 s apart; only 17 (6%) were followed by a class cure
+--     within 6 s. 190 picks came with equilibrium down and 19 prone, and 284 had a round with
+--     `queue addclearfull` within 3 s (median 0.54 s). That round deleted the queued DIAGNOSE before it could
+--     run (a `freestand` entry waits for balance, equilibrium and standing, kb/mechanics/balance-and-queueing.md),
+--     so no answer came, `ataxia.afflictions.unknown` was never reset (only afflictionList, 004, resets it:
+--     the game answers a DIAGNOSE with a full Char.Afflictions.List), and the round asked again after 3 s.
+--     Of 205 picks within 15 s of the one before, the hidden count rose in 110, stayed in 76, fell in 19.
+--     In the death records of that day, 22 of 37 picks had no "You are:" answer within 3.5 s.
+--   * Server-side curing cures a hidden affliction without naming it to us, so the count only goes up
+--     until an answer comes.
+-- So: (1) ask only when the answer can change a decision (ataxiaBasher_diagnoseWorth); (2) at most one
+-- DIAGNOSE per ataxiaBasher_DIAG_GAP s; (3) after a send, the round HOLDS (ataxiaBasher_diagnoseWaiting) until
+-- the answer or ataxiaBasher_DIAG_WAIT_MAX s, so its own `queue addclearfull` cannot delete the DIAGNOSE (the
+-- dispatcher-hold rule, .claude/AGENTS.md "Anything queued that is NOT an attack must hold the dispatcher").
+-- The gap: one DIAGNOSE costs 0.70 to 0.85 s of equilibrium (OURS), a Magi cast 2.1 to 2.8 s (OURS, the same
+-- records). At one per 8 s it takes at most about a tenth of our equilibrium, not the quarter it took at
+-- 3.46 s; 8 s is also the swarm recovery's own re-ask (mnemosyne/009 S.RECOVER_DIAG). The wait: a queued
+-- DIAGNOSE runs when equilibrium is back (at most 2.8 s, OURS) and the answer came 0.14 to 0.71 s after the
+-- run in those records; 4 s covers both.
+ataxiaBasher_DIAG_GAP = 8
+ataxiaBasher_DIAG_WAIT_MAX = 4
+
+local function diagNow() return (getEpoch and getEpoch()) or os.time() end
+local function diagAff(k)
+  local a = ataxia and ataxia.afflictions
+  local v = a and a[k]
+  if v == nil or v == false then return false end
+  if type(v) == "number" then return v > 0 end
+  return true
+end
+
+-- The decision that a DIAGNOSE answer can change, or nil and why none can. `hidden` is the hidden count.
+-- Two decisions read afflictions that a hidden venom can be:
+--   1. THE CLASS CURE (can(x)/003 ataxia_loadCureCommand, bashing only, v4.7.484): it fires at
+--      ataxia_loadCureMin() afflictions a random cure can take, counted from the KNOWN ones. A DIAGNOSE helps
+--      only when the cure can be used now, the known count is under the line, and known + hidden reaches it.
+--   2. THE LOCK (can(x)/003 ataxia_lockStage / ataxia_lockComponents): asthma, slickness and anorexia are
+--      venoms. With one or two known, one hidden venom can raise the stage: stage 1 (PRE-LOCK 2/3) starts the
+--      lock retreat (mnemosyne/009 S._maybeLockRetreat) and the pre-lock cure order (ataxia_preLockEscalate),
+--      stage 2 the lock break. With none known, two hidden would both have to be lock venoms.
+-- Not here, and why: the recovery's wait (009 S._blockingAffs reads the hidden count) runs only while the
+-- swarm recovers, and S._diagnose asks for itself then; the escapes (009 S._legsOut, S._bound, S._armsOut)
+-- read limb breaks, webs and binds, which come with their own lines, or the game's refusal line.
+function ataxiaBasher_diagnoseWorth(hidden)
+  hidden = tonumber(hidden) or tonumber(ataxia and ataxia.afflictions and ataxia.afflictions.unknown) or 0
+  local cureWhy
+  local min = (ataxia_loadCureMin and ataxia_loadCureMin()) or 3
+  local known = (ataxia_randomCurableCount and ataxia_randomCurableCount()) or 0
+  local okA, can = false, false
+  if ataxia_canActive then okA, can = pcall(ataxia_canActive) end
+  if not (okA and can) then
+    cureWhy = "no class cure can be used now"
+  elseif known >= min then
+    cureWhy = string.format("the class cure is due on %d known afflictions already", known)
+  elseif known + hidden < min then
+    cureWhy = string.format("%d known + %d hidden stay under the class cure's %d", known, hidden, min)
+  else
+    return string.format("the class cure: %d known + %d hidden can reach %d", known, hidden, min)
+  end
+  local comps = 0
+  if ataxia_lockComponents then
+    local okL, c = pcall(ataxia_lockComponents)
+    if okL and type(c) == "table" then comps = #c end
+  end
+  if comps >= 1 and comps <= 2 then
+    return string.format("the lock: %d of asthma, slickness and anorexia known, and a hidden venom can be the next", comps)
+  end
+  local lockWhy = comps == 0 and "no lock affliction known" or "all three lock afflictions are known"
+  return nil, cureWhy .. "; " .. lockWhy
+end
+
+-- Why a bashing DIAGNOSE may go now (the decision it serves), or nil and why not (nil, nil below two hidden:
+-- nothing is wanted). `queueType` is the queue it goes into: a `freestand` one waits while we are prone, and
+-- the round that would stand us is held behind it.
+function ataxiaBasher_diagnoseAsk(queueType)
+  local hidden = tonumber(ataxia and ataxia.afflictions and ataxia.afflictions.unknown) or 0
+  if hidden < 2 then return nil, nil end
+  ataxiaTemp = ataxiaTemp or {}
+  local held = ataxiaBasher_queueOwnedWhy()
+  if held then return nil, string.format("%d hidden afflictions, but %s", hidden, held) end
+  local nowT = diagNow()
+  local at = tonumber(ataxiaTemp.diagAskedAt)
+  if at and nowT - at >= 0 and nowT - at < ataxiaBasher_DIAG_GAP then
+    return nil, string.format("%d hidden afflictions, but a DIAGNOSE went out %.1f s ago (one per %d s)",
+      hidden, nowT - at, ataxiaBasher_DIAG_GAP)
+  end
+  local worth, whyNot = ataxiaBasher_diagnoseWorth(hidden)
+  if not worth then
+    return nil, string.format("%d hidden afflictions, but no answer can change a decision: %s", hidden, tostring(whyNot))
+  end
+  if queueType == "freestand" and diagAff("prone") then
+    return nil, string.format("%d hidden afflictions, but prone: a freestand DIAGNOSE waits until we stand (the round stands us first)", hidden)
+  end
+  return worth
+end
+
+-- A bashing DIAGNOSE went into the queue: stamp the gap and hold the round for its answer.
+function ataxiaBasher_diagnoseSent()
+  ataxiaTemp = ataxiaTemp or {}
+  local nowT = diagNow()
+  ataxiaTemp.diagAskedAt = nowT
+  ataxiaTemp.diagWaitUntil = nowT + ataxiaBasher_DIAG_WAIT_MAX
+end
+
+-- The answer came (004 afflictionList: the game's full Char.Afflictions.List): the round goes on.
+function ataxiaBasher_diagnoseAnswered()
+  if ataxiaTemp then ataxiaTemp.diagWaitUntil = nil end
+end
+
+-- Why the round waits for a queued DIAGNOSE, or nil. At the bound the wait ends with one record.
+function ataxiaBasher_diagnoseWaiting()
+  local T = ataxiaTemp
+  local u = tonumber(T and T.diagWaitUntil)
+  if not u then return nil end
+  local nowT = diagNow()
+  if nowT < u and nowT >= u - ataxiaBasher_DIAG_WAIT_MAX then
+    return string.format("a queued DIAGNOSE waits for its answer (%.1f s left): a round's addclearfull would delete it", u - nowT)
+  end
+  T.diagWaitUntil = nil
+  whyDecide("diagnose", "hold", "no answer to the DIAGNOSE in %d s: the rounds go on", ataxiaBasher_DIAG_WAIT_MAX)
   return nil
 end
 

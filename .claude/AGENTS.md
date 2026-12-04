@@ -533,6 +533,10 @@ the one place every line passes: v4.7.524's prone shield (a `freestand` shield +
 eqbal stand`) was deleted by the next press of any class, and `ataxia_proneShieldFilter` now drops
 rounds that clear those queues until the shield forms or 9 s pass (`queue addclear freestand|eqbal`
 clears them as surely as `addclearfull`).
+The basher's own DIAGNOSE had the same fault (2026-12-04): a 3 s re-send timer and no hold, so the next
+round deleted it while it waited for equilibrium, no answer came, the hidden count never fell, and it was
+picked 294 times in one day. A re-send timer is not a hold: `ataxiaBasher_diagnoseWaiting` (basher/001) holds
+the round until the answer (.claude/projects/basher/README.md, "The bashing DIAGNOSE").
 
 ### "Nothing followed" is not "we are ready" (v4.7.242)
 

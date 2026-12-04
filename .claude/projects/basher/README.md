@@ -114,3 +114,44 @@ cleave splash 026, the clean-up gags) was dead while bashing. `ataxiaBasher_sync
 basher is on: it asks Mudlet `isActive(...)` (never a cached flag, which survives the reimport) at
 most once per 2 s and re-enables the folder and "Gold Dropped". A new trigger added to this folder
 fires only while the basher is on.
+
+## The bashing DIAGNOSE (2026-12-04)
+
+Two senders ask DIAGNOSE while bashing, at two or more hidden afflictions (`ataxia.afflictions.unknown`, raised
+by trigger 715 "You are confused as to the effects of the venom." through `confirmedUnknownAff`): the round
+(`attackRound`, `basher/001`) and `confirmedUnknownAff` itself (`004_Aff_gains_losses`). Both ask one rule,
+`ataxiaBasher_diagnoseAsk` (`basher/001`), in this order:
+
+1. The queue rule `ataxiaBasher_queueOwnedWhy`: the escape owns the equilibrium, a stand or a shield is queued.
+2. One DIAGNOSE per `ataxiaBasher_DIAG_GAP` (8 s), stamped on `ataxiaTemp.diagAskedAt` by either sender.
+3. `ataxiaBasher_diagnoseWorth`: the answer can change a decision. Either the class cure (can(x)/003
+   `ataxia_loadCureCommand`: it can be used now, fewer than `ataxia_loadCureMin()` (3) known afflictions a
+   random cure can take, and known + hidden reach 3), or the lock (one or two of asthma, slickness and
+   anorexia known: a hidden venom can raise `ataxia_lockStage`, which starts the lock retreat at PRE-LOCK and
+   the lock break at soft lock).
+4. The round only: not prone. Its `freestand` entry waits while we are down, and the round that stands us
+   would be held behind it. 004's `free` entry does not wait for standing.
+
+After either sends, the round HOLDS (`ataxiaBasher_diagnoseWaiting`) until the answer or
+`ataxiaBasher_DIAG_WAIT_MAX` (4 s). The answer is the game's full `Char.Afflictions.List`: `afflictionList`
+rebuilds our afflictions (the hidden count goes) and calls `ataxiaBasher_diagnoseAnswered`. Every hold is a
+`skip diagnose` (round) or `diagnose hold` (004) row with its reason; 004's sends are recorded too.
+
+**Why.** The Magi's decision logs of 2026-12-03 had 294 round DIAGNOSE picks, a median 3.46 s apart, and only
+17 (6%) were followed by a class cure within 6 s. 190 came with equilibrium down, and 284 had a round with
+`queue addclearfull` within 3 s (median 0.54 s), which deleted the queued DIAGNOSE before it could run. So
+no answer came, the hidden count was never reset, and the round asked again 3 s later: of 205 picks within
+15 s of the one before, the count rose in 110, stayed in 76 and fell in 19. In that day's death records, 22
+of 37 picks had no `You are:` answer within 3.5 s. When one did run, the prompt's `??` went at the answer
+(`wades/deaths/2026-12-03_194152.txt`, 19:40:37.254). Server-side curing also cures a hidden affliction
+without naming it, so the count only goes up until an answer comes.
+
+**Not in the rule, and why.** The recovery's wait (`mnemosyne/009` `S._blockingAffs` reads the hidden count)
+runs only while the swarm recovers, and `S._diagnose` asks for itself then (every `S.RECOVER_DIAG` s). The
+escapes (`S._legsOut`, `S._bound`, `S._armsOut`) read limb breaks, webs and binds, which come with their own
+lines, or the game's refusal line. Trigger 348 (`ataxiaBasher_onConcentrateLine`), `ataxiaBasher_cqDiagnose`
+(the fire elemental triggers) and `S._diagnose` keep their own rules. No class offense reads the round's
+DIAGNOSE or its stamp (grep of `src_new/` for `sent_diagnose`, now gone, and `diagAskedAt`).
+
+Tests: `src_new/tests/test_basher_diagnose_gate.lua`; the shield and escape order in
+`src_new/tests/test_basher_diagnose_shield.lua`.
