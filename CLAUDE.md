@@ -48,6 +48,7 @@ Sessions start in the parent folder, not in this repository. That decides what y
 | How one class is played or fought: kill routes, ability lists, cast syntax, rotations | `.claude/classes/<class>.md`. If a section is a stub or is now wrong, rewrite it |
 | How one of our systems works: architecture, state, commands, design reasons | `.claude/projects/<system>/` (a new system gets a folder with a `README.md`). **Never a section of this file** |
 | A lesson or pitfall, with its incident | One titled entry in `.claude/AGENTS.md`. If a machine can check it, write the gate and name it in the entry |
+| What a review found or missed, when it was CRITICAL or HIGH | `docs/reviews/rca-<topic>-<date>.md` (the skill `deep-review`, step 5) |
 | What a release changed, and why | `CHANGELOG.md` only: newest first, heading `## YYYY-MM-DD - vX.Y.Z: <title>` (CI checks the heading), then what changed, why, and how. Version history does not go into this file or into a system doc |
 | The maintainer's own rules and preferences; the state of this machine | Memory (`memory/<topic>.md` + the `MEMORY.md` index), which is outside git. A fact about the code or the game never lives only there |
 
@@ -127,9 +128,9 @@ Up to five sessions work on this repository at the same time. `C` below is `C:/P
 
 1. Work in your own sibling worktree (`lv-<name>`) on your own branch. Never switch the branch of a tree that another session can be using. **Stage by path; never `git add -A` or `git commit -a`.** `ListAgents` shows the other sessions.
 2. `git fetch --tags`. If origin has a tag above `version.txt`, rebase before you bump. Check again before the bump, before the push and before the tag: another session can take your number.
-3. Run the full `tools/ci_local.py`. Push only on `Ready to push: YES`. `NOT YET` means files are not committed.
+3. Run the full `tools/ci_local.py`. Push only on `Ready to push: YES`. `NOT YET` means files are not committed. Its row `Review: ...` names the review that the branch owes: run the skill `deep-review` before the push, and say in your report what it found.
 4. `git fetch origin && git rebase origin/main`; run the check again if the rebase brought changes.
-5. `git push origin HEAD:main`. No pull request (the maintainer, 2026-11-11). `main` has no branch protection.
+5. `git push origin HEAD:main`. No pull request (the maintainer, 2026-11-11). The one exception: the scheduled review refresh opens one, and only the maintainer merges it. `main` has no branch protection.
 6. Watch the `Build & Validate` run for that commit, selected by workflow name (a push also starts "Dementia Mapper"). `python -B tools/release.py tag-ready X.Y.Z` does this: it prints the tag command, with the commit spelled out, only when that run passed.
 7. Only after that run passes: tag that commit and `git push origin vX.Y.Z`. **Push the ONE tag by name. NEVER `git push --tags`**: each stale local tag builds an old release, and the newest build becomes "Latest".
 8. When the tag's run has built the release, refresh `muddler_project/build/` in the main checkout: download `Book_of_Leviticus.mpackage` from the release into that folder, and unzip `Book_of_Leviticus.xml` from it into the same folder (the release ships only the mpackage; the maintainer imports from that folder, and the xml was left old twice). `python -B tools/release.py post` says whether both files are the release and prints the commands. Then remove the worktree and delete the branch.
@@ -210,10 +211,10 @@ One line for each invariant. The full text, with the incident, is in `.claude/AG
 | Three separate facts | A confirmation, a lapse and a refusal each get their own handler. A belief about the world (an affliction given, the round history) is stamped on the game's line, not when the round is built or the key is pressed | "Stamp on the confirmation line", "Round history moves" |
 | `queue addclearfull` | It wipes the whole queue. A queued command that is not an attack needs one line and a bounded hold of the dispatcher | "must hold the dispatcher", "HOLD and a REPLAY" |
 | A `;` chain | Mudlet splits `;` before it sends: only the first command is queued | "chain is NOT one queue entry" |
-| Saved and session state | `ataxia` and `ataxiaBasher` are saved to disk. Session beliefs and trigger, timer and handler ids go on `ataxiaTemp`. A GUI object goes in an unsaved table such as `ataxiagui.*`, never under `ataxia` (`docs/adrs/001-no-gui-objects-in-saved-state.md`). Report: `tools/check_orphans.py`, check 3 | "ataxiaTemp" |
+| Saved and session state | `ataxia` and `ataxiaBasher` are saved to disk. Session beliefs and trigger, timer and handler ids go on `ataxiaTemp`. A GUI object goes in an unsaved table such as `ataxiagui.*`, never under `ataxia` (`docs/adrs/001-no-gui-objects-in-saved-state.md`). Gate: `tools/check_orphans.py`, check 3, for an id on a name that starts with `ataxia` (not behind `M.` or `S.`) | "ataxiaTemp" |
 | Reload | A global that only login sets crashes the always-live path after a reload | "login-only globals" |
 | A changed default | It reaches new installs only. Existing saves need a one-shot migration | "one-shot migration" |
-| Trigger patterns | A pattern must fit one server-wrapped row (119 to 124 columns): match an early phrase. `type: 3` is the exact whole line. Gate: `tools/check_wrap.py` | "Count a game line", "EXACT WHOLE LINE" |
+| Trigger patterns | A pattern must fit one server-wrapped row (119 to 124 columns): match an early phrase. `type: 3` is the exact whole line, and types 0, 2 and 3 are plain text: a `^` in them never matches. Gate: `tools/check_wrap.py` | "Count a game line", "EXACT WHOLE LINE" |
 | Load order | A script runs once, at each start of Mudlet, before a login and before the scripts after it: an error there skips the REST of it. Gate: `tools/check_load.py` | "Nine scripts stopped at load" |
 | An old script | Delete it; do not switch it off (the maintainer, 2026-12-03). Mudlet still runs the code of a script with `isActive: 'no'`, and the LAST definition of a function wins: one function, one script. Gate: `tools/check_load.py` | "A switched-off script still runs", "One function, one script" |
 | A callee that does not exist | Grep the DEFINITION before you call a helper. When you delete a script, delete its callers. Gate: `tools/check_orphans.py` | "nil callee has four shapes" |
@@ -258,6 +259,7 @@ Read the document of a system before you change that system. The left column kee
 | Versioning & Auto-Update; the merge rules and their incidents | `docs/ai-includes/git-and-release.md` |
 | Development Guidelines; Testing Approach; Important Considerations; Technical Context; Key Concepts; GMCP Data Reference; Resources & References; Questions to Ask When Developing | `docs/reference/development-notes.md`; test rules in `CONTRIBUTING.md` and `.claude/rules/tests.md` |
 | Agent Teams; porting foreign combat scripts | `docs/ai-includes/agent-teams.md`; the brief every subagent reads first: `docs/ai-includes/agent-brief.md` |
+| The deep review, its checklists, and the scheduled program that keeps them up to date from our own defects | `.claude/skills/deep-review/SKILL.md`, `docs/ai-includes/review-refresh.md` |
 | Outside models (Gemini, Kimi, Codex, Grok): `/outside-team`, only when the user asks for them | `docs/outside-models.md` |
 | What loads in a session, hooks, this machine | `docs/reference/harness-facts.md` |
 | Decisions | `docs/adrs/` |

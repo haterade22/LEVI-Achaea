@@ -79,7 +79,9 @@ LEVI-Achaea/
 │   ├── sim/gates_whole.json   # FROZEN 2026-11-07: the bars of the whole-fight plan (stages 1-4). A change after a gate ran is a failed round and needs the user's word
 │   ├── test_kb_rules.py, test_kb_events.py, test_theorycraft.py  # their tests (in CI); test_theorycraft pins the golden text of the user's example and the label parity with kb_replay.is_true
 │   ├── test_check_orphans.py, test_convert_to_muddler.py  # tests of check_orphans (strict check 1c, calls and indexes) and of the converter's case-blind filename collisions (in CI)
-│   ├── check_load.py, test_check_load.py  # every script loads without an error, in the order of the package, before a login; no script is switched off, and no script replaces a function of another one (in CI)
+│   ├── review_scope.py, test_review_scope.py  # which deep review a change owes: applies .claude/skills/deep-review/scope.toml to a diff (test in CI)
+│   ├── review_refresh.py, review_refresh_kit/, register_review_refresh_task.ps1, tests/, test_review_refresh.py  # the scheduled refresh of the review's checklists (docs/ai-includes/review-refresh.md; tests in CI)
+│   ├── check_load.py, test_check_load.py  # every script loads without an error, in the order of the package, before a login; no script is switched off, no script replaces a function of another one, and the code text of each timer compiles (in CI)
 │   ├── gemini_review.py       # /outside-team: one headless read-only Gemini run through `agy` (permissions: agy_readonly.settings.json); costs money
 │   ├── kimi_answer.py         # /outside-team: take the answer out of a Kimi stream-json file
 │   ├── find_dupes.py          # Find Lua files with the same name and group path in their YAML headers; `--delete` removes exact duplicates
@@ -138,6 +140,9 @@ scripts that a real Mudlet 5.1.1 reports. `--order` prints the load order. What 
 saved file it cannot see: `tools/mudlet_install_test.py`, case "fresh install".
 Since v4.7.591 it also fails on a script that is switched off, and on a script that replaces a function of another script of ours
 ("one function, one script"): Mudlet runs both, and the later one wins in silence.
+Since 2026-12-03 it also compiles the code text of each timer, `tempTimer(2, [[code]])`: Mudlet compiles that text when the timer fires, so a
+fault in it loads without an error and raises one later. Two shipped timers are like that (`KNOWN_TIMERS` in the tool names them and what does
+not happen). A text that is put together with `..` is not read.
 
 The fix has **two shapes, and choosing between them is the point** — a trigger that does *nothing
 but* call dead code is disabled to match its script; a trigger that does live work and merely
@@ -162,7 +167,17 @@ dead aliases that it excused. The check is strict (`STRICT_UNDEFINED_GLOBALS`), 
 function that shows up in its report goes in `MUDLET_API` (checked against Mudlet 5.1.1), a table in `KNOWN_TABLES`. Since
 v4.7.591 it also reports `NAME.field` and `NAME[...]` of a table that no file makes: about twenty places used the tables of other
 curing systems (`svo`, `wsys`, `ak`, `affstrack`, `antonius`), and most of them threw. Strings and comments are blanked first, and folded `_groups.yaml` scalars are joined, so an
-inline group script is read. `tools/test_check_orphans.py` and `tools/test_convert_to_muddler.py` run in CI.
+inline group script is read.
+
+**CHECK 3 (report-only 2026-11-13, strict since 2026-12-03).** Code that had an incident, one pattern for each: `os.clock()`, a handler on
+bare `gmcp.Room`, an id on a saved namespace, a profile save in a trigger, `X = X or true`, `== ("a" or "b")`, `getEpoch()` with `==`, and
+a `send` of the mapper's `goto`. `INCIDENT_KNOWN` lists the nine sites that were there, each with its reason. A new site fails, and so does
+a row whose site is gone. To add a pattern, add its incident's version and a case in `tools/test_check_orphans.py`.
+
+`tools/test_check_orphans.py` and `tools/test_convert_to_muddler.py` run in CI.
+
+**`tools/check_wrap.py`** has two checks: a pattern that is wider than one row of the server, and (since 2026-12-03) regex text in a
+plain-text pattern (types 0, 2, 3), which can never match. Each has its list of known cases; a stale row fails. Tests: `tools/test_check_wrap.py`.
 
 **`tools/check_colours.py` -- a colour name is only valid in OUR palette (v4.7.287).**
 `007_Custom_Colour_Table.lua` WHOLESALE REPLACES Mudlet's, so a name that is perfectly good in stock
@@ -239,7 +254,7 @@ Open the `LEVI-Achaea/` folder in VS Code. Recommended extensions are in `.vscod
 | `/version-bump <version>` | Sync version across all 3 tracked locations |
 | `/verify [quick\|full]` | Run CI's `validate` job locally (`tools/ci_local.py`): PASS / FAIL / NOT RUN for each step; no package build (`/build` does that) |
 | `/build-fix` | Fix build/lint errors one at a time, minimal diffs |
-| `/deep-review [system]` | Launch 4 parallel agents: Lua quality, combat correctness, triggers, completeness |
+| `/deep-review [system]` | The review that a change owes before its push: `tools/review_scope.py` picks the checklists and the reviewers (`docs/ai-includes/review-refresh.md`) |
 | `/codex-verify [system]` | Dispatch independent Codex verification in background |
 | `/review-codex` | Auto-detect changes, write Codex prompt, dispatch, verify results |
 | `/outside-team [job]` | Hand a whole job (analysis, design, simulation, build) to Gemini, Kimi, Codex and Grok, and check each claim. Only when the user asks: a run costs money (`docs/outside-models.md`) |

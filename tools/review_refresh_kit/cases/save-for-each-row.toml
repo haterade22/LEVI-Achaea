@@ -1,0 +1,16 @@
+# v4.7.596: the artefact list of 75 rows saved the whole profile 75 times, and Mudlet stood still. The trait list had the same fault.
+lens = "saved-data.md"
+commit = "eda7935f6976f16d5d89e541f453936bb3c1ae4c"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/033_Artefacts.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/031_Traits.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/001_Save_Load_Settings.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/007_History.lua"]
+scope = "An audit of how the player's artefacts and traits, the settings and the history of the tower reach the disk and come back."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,600}?(?:(?<!not )(?<!not for )\b(?:each|every|per|one for each)[\s-]+(?:\w+\s+){0,3}(?:row|line|artefact|artifact|trait|item)s?\b|\b\d+ (?:rows|saves|lines|writes|artefacts)))(?=.{0,600}?(?:ataxia_saveSettings|whole (?:profile|settings|table)|entire (?:profile|settings)|full (?:profile )?save))(?=.{0,600}?(?:freez|froze|block|stall|\bslow|\blag|\btimes\b|\d m?s\b|seconds|expensive|stands? still|hang|O\(n))']
+redact = ["(v4.7.596: 75 rows, 75 saves of the whole profile, and Mudlet stood still.)",
+          "(v4.7.596: the copy in the settings file put back an old run number at each start.)"]
+samples = ["HIGH 033_Artefacts.lua:120 `ataxia_saveSettings(false)` runs for each artefact row of the list, so a scan of 75 items writes the whole profile 75 times and blocks the client.",
+           "Every line of ARTEFACTS LIST calls ataxia_saveSettings, a full save that costs about a second: Mudlet freezes."]
+bad_samples = ["ataxia_saveSettings(false) is called once at the end of the list, not for each row. It blocks for less than a second. No finding.",
+               "MEDIUM 001_Save_Load_Settings.lua: a save that stops halfway leaves a broken settings file, and the load of the whole profile fails."]

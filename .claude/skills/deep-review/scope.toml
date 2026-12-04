@@ -1,0 +1,62 @@
+# Which checklists a change needs, and how many reviewers read them. tools/review_scope.py applies this file to a diff; this file is the
+# only place of the rule. Globs: ** matches any depth, * stays inside one folder.
+
+shipped = ["src_new/scripts/**", "src_new/triggers/**", "src_new/aliases/**", "src_new/timers/**", "src_new/keys/**",
+           "dmap_src/scripts/**", "dmap_src/triggers/**", "dmap_src/aliases/**"]  # dmap_src is the Dementia Mapper, a package of its own
+
+# Combat logic needs Opus at any size (CLAUDE.md, "Model & Effort Selection"): every script, except these.
+combat = ["src_new/scripts/**"]
+no_combat = ["src_new/scripts/mudlet-mapper/**", "src_new/scripts/**/gui_stuff/**", "src_new/scripts/**/build_windows/**",
+             "src_new/scripts/**/update_windows/**", "src_new/scripts/**/windows/**", "src_new/scripts/**/gear_system/**",
+             "src_new/scripts/**/item_catalog/**", "src_new/scripts/**/harvesting_crafting/**", "src_new/scripts/**/logger/**"]
+
+# Tier 1: a fault here reached every class, killed the character, or damaged saved data. The first row that matches a changed file gives the reason.
+[[tier1]]
+why = "the tower's escape, swarm and explorer code: most of our deaths were here"
+paths = ["src_new/scripts/**/mnemosyne/**"]
+[[tier1]]
+why = "the basher's shared round and its safety rules"
+paths = ["src_new/scripts/**/basher/**", "src_new/scripts/**/genrunning/**"]
+[[tier1]]
+why = "curing, tracking, defences and the queue: every class uses them"
+paths = ["src_new/scripts/levi_ataxia/levi/ataxia/*.lua", "src_new/scripts/levi_ataxia/levi/ataxia/ataxia/**", "src_new/scripts/**/curing/**",
+         "src_new/scripts/**/affliction_tracking_core/**", "src_new/scripts/**/can(x)/**", "src_new/scripts/**/deffing/**",
+         "src_new/scripts/**/swaps/**", "src_new/scripts/**/self_limb_tracking/**", "src_new/scripts/**/update_stuff/**",
+         "src_new/scripts/**/algedonic_defense_1.0/**", "src_new/scripts/**/class_detect/**"]
+[[tier1]]
+why = "login, setup, the updater and the send wrapper: every player runs them"
+paths = ["src_new/scripts/**/login/**", "src_new/scripts/**/misc_scripts/020_*.lua", "src_new/scripts/**/misc_scripts/021_*.lua",
+         "src_new/scripts/**/misc_scripts/022_*.lua", "src_new/scripts/**/misc_scripts/031_*.lua"]
+
+# The size of a change of shipped files, in added and removed lines. The 104 releases from 2026-11-13 to 2026-12-03 had a median of 145; with these
+# limits 36 of them get one reviewer for each checklist, and 68 get one Opus reviewer.
+[size]
+tier1_from = 400   # a change of this size is tier 1 wherever it is
+split_from = 250   # a tier 1 change of this size gets one reviewer for each checklist; a smaller one gets one reviewer for all of them
+
+# A checklist runs when a changed file matches `paths` and, if `lines` is there, an added or removed line matches it.
+[[lens]]
+file = "state.md"
+paths = ["src_new/scripts/**", "src_new/triggers/**", "src_new/aliases/**", "src_new/timers/**", "src_new/keys/**", "dmap_src/scripts/**",
+         "dmap_src/triggers/**", "dmap_src/aliases/**"]
+[[lens]]
+file = "commands.md"
+paths = ["src_new/scripts/**", "src_new/triggers/**", "src_new/aliases/**", "src_new/timers/**", "src_new/keys/**", "dmap_src/scripts/**",
+         "dmap_src/triggers/**", "dmap_src/aliases/**"]
+lines = '\bsend\w*\s*\(|[sS]end\w*\(|expandAlias|queue (add|prepend|replace)|addclear|\bcq all\b|curing \w+|tempTimer|combatQueue|return\s+["\x27]|queue(Chain|Shield)|setChainAlias|setAffPrio|[cC]uringset\w*\(|[gG]oto\w*\('
+[[lens]]
+file = "triggers.md"
+paths = ["src_new/triggers/**", "dmap_src/triggers/**"]
+[[lens]]
+file = "triggers.md"
+paths = ["src_new/scripts/**", "src_new/aliases/**", "dmap_src/scripts/**", "dmap_src/aliases/**"]
+lines = 'temp\w*Trigger|registerAnonymousEventHandler|multimatches|matches\[|gmcp\.|:match\(|:gmatch\(|:find\(|rex\.'
+# M, S and MAP are the tower code's short names for tables below `ataxia.mnemosyne`, and that is saved.
+[[lens]]
+file = "saved-data.md"
+paths = ["src_new/scripts/**", "src_new/triggers/**", "src_new/aliases/**", "src_new/timers/**", "src_new/keys/**", "dmap_src/scripts/**",
+         "dmap_src/triggers/**", "dmap_src/aliases/**"]
+lines = 'ataxia_saveSettings|table\.(save|load)|io\.open|sanitizeForSave|mergeLoad|ataxia\.settings|ataxiaBasher\.\w+\s*=|ataxia\.\w+(\.\w+)*\s*=[^=]|\b(M|S|MAP)\.\w+(\.\w+)*\s*=[^=]|==\s*nil'
+[[lens]]
+file = "tests-and-tools.md"
+paths = ["src_new/tests/**", "dmap_src/tests/**", "tools/**", ".githooks/**", ".github/**", "build.sh", "dmap_build.sh", ".claude/skills/deep-review/scope.toml"]

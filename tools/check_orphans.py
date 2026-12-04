@@ -87,7 +87,7 @@ SCRIPT_CALLER_DIRS = ("scripts",)
 STRICT_SCRIPT_CALLERS = True    # check 1b
 STRICT_INACTIVE_FIELDS = True   # check 2b
 STRICT_UNDEFINED_GLOBALS = True   # check 1c (2026-11-08: clean after the triage below)
-STRICT_INCIDENT_PATTERNS = False  # check 3 (2026-11-13: report-only; strict once each site is fixed or excused)
+STRICT_INCIDENT_PATTERNS = True   # check 3 (2026-12-03: each site of that day is a row in INCIDENT_KNOWN)
 
 # --- CHECK 1c: a global that NO file defines (2026-11-08) -------------------------------------
 #
@@ -540,7 +540,40 @@ INCIDENT_PATTERNS = (
         r"tempBeginOfLineTrigger|registerAnonymousEventHandler)\s*\("),
      "`ataxia` and `ataxiaBasher` are saved to disk; a timer, trigger or handler id is session state and belongs on "
      "`ataxiaTemp` (docs/adrs/001-no-gui-objects-in-saved-state.md)"),
+    ("a profile save in a trigger", re.compile(r"\bataxia_saveSettings\s*\("),
+     "a trigger runs once for each row of a list, and each save writes the whole profile to disk. Mark the data as changed and "
+     "save once (v4.7.596 of CHANGELOG.md: an artefact list froze Mudlet. There the trigger called a script that saved: this check "
+     "does not see that form, the review checklist saved-data.md asks for it)"),
+    ("X = X or true", re.compile(r"^\s*([\w.]+)\s*=\s*\1\s+or\s+true\b"),
+     "`false or true` is true, so each reload switches the player's `false` on again: `if X == nil then X = true end` (v4.7.456)"),
+    ('a comparison with ("a" or "b")', re.compile(r"""[=~]=\s*\(\s*["'][^"']*["']\s+or\b"""),
+     '("a" or "b") is always "a": compare with each value (v4.7.481)'),
+    ("getEpoch() with ==", re.compile(r"[=~]=\s*(?:getEpoch\s*\(|nowT\b)|(?:getEpoch\s*\(\s*\)|\bnowT)\s*[=~]=(?!\s*nil\b)"),
+     "it has milliseconds, so two calls almost never give the same number and a limit with == stops nothing: compare a difference. "
+     "`nowT` is our usual name for its value (v4.7.469)"),
+    ("send of the mapper's goto", re.compile(r"""\bsend\s*\(\s*["'](?:[^"';]*;\s*)*goto\b"""),
+     "send() runs no alias, so the game gets the word: expandAlias, or the mapper's own function (v4.7.560)"),
 )
+# The pattern that is a fault in triggers only. A script may save: it decides when.
+INCIDENT_DIRS = {"a profile save in a trigger": ("triggers",)}
+
+# The sites that were there when check 3 became strict (2026-12-03): (file below src_new, label) -> (how many, why it may stay). A new
+# site fails. So does a row whose sites are gone, so the list only gets shorter.
+_LEVI = "scripts/levi_ataxia/levi/ataxia/"
+INCIDENT_KNOWN = {
+    (_LEVI + "mnemosyne/005_Ripple_Map.lua", 'a handler on bare "gmcp.Room"'): (1, "shows or hides a window; any Room event may do that"),
+    (_LEVI + "mnemosyne/009_Swarm_Tactics.lua", 'a handler on bare "gmcp.Room"'): (
+        1, "each of its three functions compares the room or the state itself"),
+    (_LEVI + "ataxia/009_Curingset_State.lua", "an id on a saved namespace"): (3, "open: move the ids when the file changes next"),
+    (_LEVI + "basher/006_Pariah_Cooldown.lua", "an id on a saved namespace"): (1, "open: move the id when the file changes next"),
+    (_LEVI + "update_stuff/005_Balance_Tracking.lua", "an id on a saved namespace"): (1, "open: move the id when the file changes next"),
+    ("triggers/levi_ataxia/for_levi/leviticus/718_Save_Priorities.lua", "a profile save in a trigger"): (
+        1, "the last row of a list that the player typed: one save for each list"),
+    ("triggers/levi_ataxia/for_levi/leviticus/highlighting/037_Denizen_Clumsy_Proc.lua", "getEpoch() with =="): (
+        1, "open: the echo for each clumsy denizen has no limit, and its comment says once in 3 s"),
+    ("triggers/levi_ataxia/for_levi/leviticus/462_NEW_DEADEYES.lua", "X = X or true"): (
+        1, "open: the `false` that its own timer sets is lost at the next stare"),
+}
 
 
 def incident_sites():
@@ -552,18 +585,30 @@ def incident_sites():
             continue
         text = read_text(path)
         header_lines = text[:len(text) - len(body)].count("\n")
+        kind = os.path.relpath(path, SRC).replace(os.sep, "/").split("/")[0]
         for i, line in enumerate(strip_comments(body).splitlines()):
             for label, pattern, _ in INCIDENT_PATTERNS:
-                if pattern.search(line):
+                if kind in INCIDENT_DIRS.get(label, (kind,)) and pattern.search(line):
                     findings.append((rel(path), header_lines + i + 1, label))
     return findings
 
 
+def incident_changes(findings):
+    """(new sites, stale rows) of these findings against INCIDENT_KNOWN. A file with one more site than its row lists them all."""
+    by_key = {}
+    for caller, line, label in findings:
+        by_key.setdefault((caller.split("src_new/", 1)[-1], label), []).append((caller, line, label))
+    new = [site for key, sites in by_key.items() if len(sites) > INCIDENT_KNOWN.get(key, (0, ""))[0] for site in sites]
+    stale = [key for key, (count, _) in INCIDENT_KNOWN.items() if len(by_key.get(key, [])) < count]
+    return new, stale
+
+
 def report_incident_patterns():
-    """CHECK 3's report. Fails (returns 1) only once STRICT_INCIDENT_PATTERNS is set."""
-    findings = incident_sites()
-    if not findings:
-        print("check_orphans: OK -- no active code holds a pattern with a recorded incident.")
+    """CHECK 3's report. With STRICT_INCIDENT_PATTERNS, a new site or a stale row returns 1."""
+    findings, stale = incident_changes(incident_sites())
+    if not findings and not stale:
+        print("check_orphans: OK -- no active code holds a new pattern with a recorded incident (%d known sites)."
+              % sum(count for count, _ in INCIDENT_KNOWN.values()))
         return 0
     label = "" if STRICT_INCIDENT_PATTERNS else " (report-only)"
     print("\n=== PATTERNS WITH A RECORDED INCIDENT%s: %d site(s) in active code ===" % (label, len(findings)))
@@ -574,9 +619,9 @@ def report_incident_patterns():
         print("\n%s: %s" % (name, why))
         for caller, line in sites:
             print("  %s:%d" % (caller, line))
-    if not STRICT_INCIDENT_PATTERNS:
-        print("\nReport-only: each site is a place to look, not a proven defect. When every site is corrected or")
-        print("excused with its reason, set STRICT_INCIDENT_PATTERNS and a new site fails CI.")
+    for path, name in stale:
+        print("\nINCIDENT_KNOWN lists more sites than there are: %s in %s. Correct its count or remove the row." % (name, path))
+    print("\nCorrect each site. When one is right as it stands, add it to INCIDENT_KNOWN with the reason.")
     return 1 if STRICT_INCIDENT_PATTERNS else 0
 
 

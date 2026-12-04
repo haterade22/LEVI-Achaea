@@ -33,20 +33,20 @@ attributes:
 
 
 @contextlib.contextmanager
-def tree(files):
-    """A throwaway src_new with these {relative path: text} files; check_orphans reads it."""
-    saved = co.ROOT, co.SRC
+def tree(files, known=None):
+    """A throwaway src_new with these {relative path: text} files; check_orphans reads it. `known`: check 3's list, empty by default."""
+    saved = co.ROOT, co.SRC, co.INCIDENT_KNOWN
     with tempfile.TemporaryDirectory() as root:
         for rel, text in files.items():
             path = os.path.join(root, "src_new", *rel.split("/"))
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
-        co.ROOT, co.SRC = root, os.path.join(root, "src_new")
+        co.ROOT, co.SRC, co.INCIDENT_KNOWN = root, os.path.join(root, "src_new"), known or {}
         try:
             yield
         finally:
-            co.ROOT, co.SRC = saved
+            co.ROOT, co.SRC, co.INCIDENT_KNOWN = saved
 
 
 class BlankCode(unittest.TestCase):
@@ -169,7 +169,7 @@ class EmptyWalk(unittest.TestCase):
 
 
 class IncidentPatterns(unittest.TestCase):
-    """CHECK 3 (report-only): os.clock(), a handler on bare gmcp.Room, an id stored on a saved namespace."""
+    """CHECK 3: code that had an incident, and the list of the sites that were there when the check became strict."""
 
     FILES = {
         "scripts/a/001_Live.lua": HEADER % ("script", "yes") + "\n".join([
@@ -197,16 +197,40 @@ class IncidentPatterns(unittest.TestCase):
             ("001_Live.lua", 13, "an id on a saved namespace"),
         ])
 
-    def test_report_only_leaves_the_exit_status_alone_and_strict_fails(self):
-        self.assertFalse(co.STRICT_INCIDENT_PATTERNS, "check 3 is report-only until its real list is dealt with")
-        with tree(self.FILES), contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertEqual(co.report_incident_patterns(), 0)
-        self.assertIn("(report-only)", out.getvalue())
-        self.assertIn("001_Live.lua:13", out.getvalue())
-        with mock.patch.object(co, "STRICT_INCIDENT_PATTERNS", True), tree(self.FILES), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertEqual(co.report_incident_patterns(), 1)
-        self.assertNotIn("(report-only)", out.getvalue())
+    def report(self, files, known=None, strict=True):
+        """(the status, what check 3 said) for these files and this list of known sites."""
+        with tree(files, known), mock.patch.object(co, "STRICT_INCIDENT_PATTERNS", strict), contextlib.redirect_stdout(io.StringIO()) as out:
+            return co.report_incident_patterns(), out.getvalue()
+
+    def test_a_new_site_fails_and_report_only_does_not(self):
+        status, said = self.report(self.FILES)
+        self.assertEqual((status, "001_Live.lua:13" in said, "(report-only)" in said), (1, True, False))
+        status, said = self.report(self.FILES, strict=False)
+        self.assertEqual((status, "(report-only)" in said), (0, True))
+
+    def test_a_known_site_passes_one_more_in_its_file_fails_and_so_does_a_row_without_its_site(self):
+        call, known = "local t = os.clock()\n", {("scripts/a/001_Live.lua", "os.clock()"): (1, "a reason")}
+        for body, status in ((call, 0), (call + call, 1), ("", 1)):
+            self.assertEqual(self.report({"scripts/a/001_Live.lua": HEADER % ("script", "yes") + body}, known)[0], status, body)
+
+    def test_each_pattern_of_2026_12_03_catches_the_bad_form_and_leaves_the_right_one(self):
+        # Where a release removed the line, it stands here as it was (v4.7.456, .481, .469, .560). The save of v4.7.596 was in a script.
+        for label, kind, bad, good in (
+                ("a profile save in a trigger", "triggers", "ataxia_saveSettings(false)", "ataxiaTemp.artefactsDirty = true"),
+                ("X = X or true", "scripts", "partyrelay = partyrelay or true", "if partyrelay == nil then partyrelay = true end"),
+                ('a comparison with ("a" or "b")', "scripts", 'elseif type(target) == "string" and ataxiaNDB_getClass(target) == ("Runewarden" or "Infernal" or "Paladin") then',
+                 'if x == "Runewarden" or x == "Infernal" then return end'),
+                ("getEpoch() with ==", "scripts", "if ataxiaTemp.shieldRaiseAt == nowT then return end", "if nowT - ataxiaTemp.shieldRaiseAt < 1 then return end"),
+                ("getEpoch() with ==", "scripts", "if lastAt == getEpoch() then return end", "if nowT ~= nil then return end"),
+                ("getEpoch() with ==", "triggers", "if nowT ~= ataxiaTemp.clumsyEchoAt then", "if nowT == nil then return end"),
+                ("send of the mapper's goto", "scripts", 'send("cq all;goto 11090")', 'expandAlias("goto 11090")'),
+                ("send of the mapper's goto", "scripts", 'send("goto 11090")', 'send("say I will goto the shop")')):
+            with tree({kind + "/a/001_Live.lua": HEADER % (kind[:-1], "yes") + bad + "\n" + good + "\n"}):
+                self.assertEqual([(line, found) for _, line, found in co.incident_sites()], [(7, label)])
+
+    def test_a_script_may_save_the_profile(self):
+        with tree({"scripts/a/001_Live.lua": HEADER % ("script", "yes") + "ataxia_saveSettings(false)\n"}):
+            self.assertEqual(co.incident_sites(), [])
 
     def test_a_clean_tree_is_ok(self):
         with tree({"scripts/a/001_Live.lua": HEADER % ("script", "yes") + "local t = getEpoch()\n"}), \
@@ -214,9 +238,9 @@ class IncidentPatterns(unittest.TestCase):
             self.assertEqual(co.report_incident_patterns(), 0)
         self.assertIn("OK", out.getvalue())
 
-    def test_the_real_tree_has_no_os_clock_call(self):
-        # The one pattern that is already clean stays clean, also while the check is report-only.
-        self.assertEqual([site for site in co.incident_sites() if site[2] == "os.clock()"], [])
+    def test_the_real_tree_holds_only_the_known_sites(self):
+        self.assertTrue(co.STRICT_INCIDENT_PATTERNS)
+        self.assertEqual(co.incident_changes(co.incident_sites()), ([], []))
 
 
 if __name__ == "__main__":

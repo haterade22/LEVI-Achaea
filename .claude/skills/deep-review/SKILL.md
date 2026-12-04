@@ -1,94 +1,68 @@
 ---
 name: deep-review
-description: Launch parallel deep-dive agents to review completed work for quality, standards, and completeness
-argument-hint: "[system-name or class-name]"
+description: Use before you push a change of shipped Lua, tests, tools or CI, and to audit one system or class. Picks the checklists by the risk of the change, starts independent reviewers, refutes severe findings before a fix, and records what was missed.
+argument-hint: "[nothing for this branch, or a system or class to audit]"
 ---
 
-# Deep Review
+# Deep review
 
-Launch 4 parallel review agents to audit the specified system or class: `$ARGUMENTS`
+Run it when the change is complete and before the push. The reviewers only read. You, the session that started them, change code.
+`tools/ci_local.py` ends each run with the review that this branch owes.
 
-## Step 0: Identify Target Files
+## 1. Gates first
 
-Find all files related to `$ARGUMENTS`:
-- `src_new/scripts/` — core logic and class offenses
-- `src_new/triggers/` — game text pattern matching
-- `src_new/aliases/` — user command shortcuts
-- `src_new/tests/` — unit tests
-- `.claude/classes/` — class documentation
+Run `C:/Python314/python.exe -B tools/ci_local.py` on this exact change. Correct a red step before a reviewer starts: a machine is better at
+syntax, dead callees, load order, width and versions, so no checklist asks for them.
 
-List all relevant files and their line counts.
+## 2. Scope: what runs, and why
 
-## Step 1: Launch 4 Parallel Review Agents (Sonnet)
+`C:/Python314/python.exe -B tools/review_scope.py` names the tier, the checklists, their files and the number of reviewers. For an audit:
+`--files "<glob>" ...`. The rule is in `scope.toml`, beside this file. It is the only copy:
 
-### Agent 1 — Lua Standards & Quality
+- **Tier 1**: the shared core (escape, curing, queue, tracking, login, updater) or a large change. Opus reads, because combat logic needs it.
+- **Tier 2**: other shipped files, tests, tools, CI. One reviewer reads every checklist that applies: Opus for a script with combat logic,
+  Sonnet for the rest.
+- **Tier 3**: documents and `kb/` only. No reviewer.
 
-Review all target files for:
-- **Lua 5.1 compatibility** — no Lua 5.2+ features (goto, bitwise ops, string.format %a)
-- **Variable scoping** — `local` declarations, no accidental globals (check luacheck would pass)
-- **Naming conventions** — as `CLAUDE.md` "Code Conventions" (full standard: `docs/reference/development-notes.md`, "Naming Conventions"): a public function is the namespace prefix, an underscore, then camelCase (`ataxia_saveSettings`, `ataxiaBasher_assembleAttack`); module-internal helpers are `local`; legacy names are migrated only when a file is touched significantly
-- **Dead code** — unreachable branches, unused locals, commented-out blocks
-- **Error handling** — pcall/xpcall around GMCP parsing, nil checks on table lookups
-- **Performance** — avoid string concatenation in hot loops, prefer table.concat
-- **YAML header correctness** — valid frontmatter, matching group hierarchy
+| Checklist | Its question |
+|---|---|
+| `state.md` | Which line of the game says that this is true, and what ends it? |
+| `commands.md` | What does this send, what does it cost and delete, who answers, who else sends it? |
+| `triggers.md` | Does the pattern fit the captured row, once, for the right person? |
+| `saved-data.md` | What happens to an old profile, another player, a reload, the client's speed? |
+| `tests-and-tools.md` | Can this test fail, and can this gate pass a broken state? |
 
-Rate each finding: CRITICAL / HIGH / MEDIUM / LOW
+You may add a checklist that the tool left out. Leave one out only with a reason in your report.
 
-### Agent 2 — Combat System Correctness
+## 3. Launch
 
-Review target files for combat logic errors:
-- **Affliction IDs** — verify all affliction names match Achaea's canonical set
-- **Balance/equilibrium gating** — commands sent only when on balance
-- **Lock progression** — affliction combinations follow valid lock routes (reference `.claude/classes/lock_types.md`)
-- **Illusion detection** — proper GMCP cross-referencing to reject fake afflictions
-- **Curing priority** — affliction priorities don't conflict with server-side curing
-- **State machine correctness** — state transitions are complete (no missing cases)
-- **GMCP data trust** — using `gmcp.Char.Vitals`, `gmcp.Char.Afflictions` correctly
-- **Class-specific mechanics** — verify ability names, skill costs, cooldowns match game data
-
-### Agent 3 — Trigger & Pattern Correctness
-
-Review trigger files for:
-- **Regex correctness** — patterns match intended game text, no catastrophic backtracking
-- **Trigger ordering** — numbered prefixes maintain correct fire order
-- **False positive risk** — patterns too broad that match unintended text
-- **Capture group usage** — captured values used correctly in trigger scripts
-- **Multi-line trigger coverage** — multi-line game output handled properly
-- **Duplicate patterns** — two triggers matching the same text
-- **Missing patterns** — known game output not covered by any trigger
-
-### Agent 4 — Completeness & Documentation
-
-Check that the work is complete:
-- **Test coverage** — do unit tests exist for new/modified logic?
-- **CHANGELOG updated** — does CHANGELOG.md reflect the changes?
-- **Class doc updated** — if class offense changed, is `.claude/classes/<class>.md` current?
-- **AGENTS.md updated** — if new patterns/conventions introduced, is AGENTS.md current?
-- **Build passes** — `./build.sh` succeeds
-- **Version consistency** — 3-point version sync intact
-- **Missing files** — any triggers referenced in code but not created?
-
-## Step 2: Compile Report
-
-Merge findings from all 4 agents:
+Start built-in agents (`general-purpose`, with `model` as the tool says), at most four at a time, with this brief and nothing else:
 
 ```
-DEEP REVIEW: [target]
-=====================
-
-CRITICAL: N findings
-HIGH: N findings
-MEDIUM: N findings
-LOW: N findings
-
-[Grouped findings by agent, with file:line references]
-
-VERDICT: CLEAN / NEEDS FIXES / BLOCKED
+Read <tree>/docs/ai-includes/agent-brief.md first, then <tree>/.claude/skills/deep-review/reviewer.md.
+Checklist: <tree>/.claude/skills/deep-review/lenses/<file>. It is your whole task and your output format.
+TREE: <absolute path>    DIFF: git -C <tree> diff <merge base with origin/main> (for an audit: the files as they are; a file of the
+      list that is not in the diff is new: read it whole)
+FILES: <the list of the tool for this checklist>
+NOTES: <the purpose in two sentences; the maintainer's decisions with their dates; your doubts as questions, never as facts>
 ```
 
-## Step 3: Fix Issues (if requested)
+Do not change a file while a reviewer reads it. A reviewer that returns nothing is UNVERIFIED: start it again, one model higher.
 
-For each CRITICAL or HIGH finding:
-1. Make the fix
-2. Run `/c/Python314/python -B tools/ci_local.py --quick` (the Lua suite alone: `/c/Python314/python tools/run_lua_tests.py`)
-3. Run `./build.sh`
+## 4. Refute before you fix
+
+A finding is a claim. For each CRITICAL or HIGH, start one more reviewer with only the finding, and ask it to refute it with a quoted line
+or a captured row. Read each other finding at its line yourself. A refuted finding is named in your report with the line that refutes it.
+When a CRITICAL or HIGH is confirmed, run the checklists that the tier left out on the files involved.
+
+## 5. Fix, prove, record
+
+1. Correct every route to the harm, not only the example, and every place that reads or writes the same thing.
+2. Each fix has a test. Take the fix out again and see the test fail. Then run the gates, and review the fix of a severe finding like new code.
+3. A confirmed CRITICAL or HIGH, and a defect that reached the player although a review read that code, gets a row in
+   `docs/reviews/rca-<topic>-<date>.md`: a table (number, severity, what was wrong, why it was missed, what prevents it) and a section "Why
+   each checklist missed this". The changelog tells the fix; a lesson that can come back goes to `.claude/AGENTS.md`.
+4. The scheduled refresh reads those three, and it changes these checklists (`docs/ai-includes/review-refresh.md`). Do not add a check by
+   hand because of one finding.
+
+Report to the user: the tier and why, the findings with their result (fixed, refuted, open), and what nobody reviewed.

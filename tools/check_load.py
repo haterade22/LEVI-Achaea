@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every script of the package loads without an error, in the order of the package, in an empty profile, and each
-function has one owner.
+function has one owner. The code in the text of a timer compiles.
 
     python tools/check_load.py            # CI
     python tools/check_load.py --order    # print the scripts in the order in which Mudlet runs them
@@ -24,6 +24,9 @@ How. The scripts come from the converter's own tree (tools/convert_to_muddler.py
 in one Lua 5.1 state with the mock of the test suite. A Mudlet function that the mock does not have does nothing. A name of
 OURS that is not there yet is nil, as in Mudlet.
 
+The text of a timer (2026-12-03). Mudlet compiles `tempTimer(2, [[code]])` when the timer fires, so a fault in that text loads without an
+error and does nothing but raise one later. Two shipped timers were like that; KNOWN_TIMERS names them.
+
 It cannot see an error that needs a real window, a saved file or a value that Mudlet returns. For those:
 tools/mudlet_install_test.py, by hand.
 
@@ -32,6 +35,7 @@ Exit status: 0 = clean, 1 = an error, a switched-off script or a replaced functi
 import contextlib
 import io
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -154,6 +158,59 @@ def load(rows):
     return bad, replaced
 
 
+# A timer whose code is one literal: the delay, then the text, then the end of the arguments. Not read: a text that is put together with `..` or that
+# stands in another long string, a delay with an index or with a call inside a call, `permTimer`, and the inline scripts of `_groups.yaml`.
+TIMER = re.compile(r"""\btempTimer\s*\((?:[^"'\[\]()\n]|\([^()"'\n]*\))*,\s*(\[(=*)\[(?:(?!\]=*\]).)*\]\2\]|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')\s*[,)]""", re.S)
+
+# Timers whose text did not compile when the check was written: file below src_new -> (how many, what does not happen). One more fails.
+KNOWN_TIMERS = {
+    "scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua": (1, "open: no restoration to the legs 2 s after internal bleeding (the box shows)"),
+    "triggers/levi_ataxia/for_levi/leviticus/mining/004_Prospect_General.lua": (1, "open: no reminder an hour after a prospect"),
+}
+COMMENT = re.compile(r"--\[(=*)\[.*?\]\1\]", re.S)
+
+
+def timer_texts(src=os.path.join(ROOT, "src_new")):
+    """[(file below src_new, line, the text as Lua reads it)] of each timer with a literal text. A switched-off item counts too: code can switch it on."""
+    from lupa import lua51
+    literal = lua51.LuaRuntime().eval
+    found = []
+    for folder, _, files in os.walk(src):
+        for name in sorted(files):
+            path = os.path.join(folder, name)
+            rel = os.path.relpath(path, src).replace(os.sep, "/")
+            if not name.endswith(".lua") or rel.startswith("tests/"):
+                continue
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), fh.read())
+            for m in TIMER.finditer(text):
+                if "--" not in text[text.rfind("\n", 0, m.start()) + 1:m.start()]:
+                    found.append((rel, text.count("\n", 0, m.start()) + 1, literal(m.group(1))))
+    return found
+
+
+def broken_timers(texts):
+    """[(file, line, Lua's message)] for each text that does not compile."""
+    from lupa import lua51
+    compile_text = lua51.LuaRuntime(unpack_returned_tuples=True).eval("function(s) local f, e = loadstring(s, '=timer') return e end")
+    return [(rel, line, err) for rel, line, text in texts for err in [compile_text(text)] if err]
+
+
+def report_timers(texts):
+    """Prints the new broken timers and the stale rows of KNOWN_TIMERS. Returns 1 for any of them."""
+    broken = broken_timers(texts)
+    count = {}
+    for rel, _, _ in broken:
+        count[rel] = count.get(rel, 0) + 1
+    new = [row for row in broken if count[row[0]] > KNOWN_TIMERS.get(row[0], (0, ""))[0]]
+    stale = sorted(rel for rel, (known, _) in KNOWN_TIMERS.items() if count.get(rel, 0) < known)
+    for rel, line, err in new:
+        print("src_new/%s:%d\n    the text of this timer is no Lua code: %s" % (rel, line, err))
+    for rel in stale:
+        print("KNOWN_TIMERS in tools/check_load.py lists more faults in %s than there are: correct the number or remove the row." % rel)
+    return 1 if new or stale else 0
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     rows = scripts()
@@ -184,10 +241,14 @@ def main(argv=None):
     if replaced:
         print("\ncheck_load: %d function(s) have two owners, and the later script wins. Delete the old one, or rename one."
               % len(replaced))
-    if bad or off or replaced:
+    texts = timer_texts()
+    if not texts:
+        not_run("no timer with a literal text found below src_new")
+    if report_timers(texts) or bad or off or replaced:
         return 1
-    print("check_load: OK -- %d scripts load in the order of the package; none is switched off, and each function has one owner"
-          % len(rows))
+    known = sum(count for count, _ in KNOWN_TIMERS.values())
+    print("check_load: OK -- %d scripts load in the order of the package; none is switched off, and each function has one owner; "
+          "the text of %d timers compiles (%d known faults)" % (len(rows), len(texts) - known, known))
     return 0
 
 

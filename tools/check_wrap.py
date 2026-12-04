@@ -22,8 +22,12 @@ pattern today without silently changing old ones in the same release. Remove an 
 fixed -- the check fails on a stale entry, so the list cannot rot.
 v4.7.436: until then a pattern folded onto a second YAML line was skipped entirely; reading it
 added the 139 files that were hidden that way (the Rampage proc, 033, was the one fixed).
+
+THE SECOND CHECK (2026-12-03): regex text in a pattern that is not a regex. Types 0, 2 and 3 are plain
+text, so a `^` or a `.+` in them must stand in the game's line itself, and the pattern never
+matches. v4.7.372 and v4.7.451 each repaired such triggers by hand. REGEX_AS_TEXT holds the ones that were there when
+the check was written, with their number and what they cost; one more in the same file fails, and so does a row that is fixed.
 """
-import io
 import re
 import sys
 from pathlib import Path
@@ -173,6 +177,19 @@ ALLOWLIST = {
     'mudlet-mapper/mudlet_mapper/lusternia/rifts_and_paths/003_Successful_pathfind.lua',
 }
 
+# Active triggers with regex text in a plain-text pattern: how many such patterns, and what that costs.
+REGEX_AS_TEXT = {
+    'levi_ataxia/for_levi/leviticus/143_Haemophilia_Confirmed.lua': (1, 'its only pattern: the haemophilia of the Infernal is never confirmed here'),
+    'levi_ataxia/for_levi/leviticus/general/025_Burns_Tracking.lua': (1, 'one of four patterns: the firestorm that burns US'),
+    'levi_ataxia/for_levi/leviticus/illusions/006_DW_Portal.lua': (1, 'its only pattern: the warning never shows'),
+    'levi_ataxia/for_levi/leviticus/illusions/008_Green_Inhitbit.lua': (1, 'no loss: the first pattern is a regex and fits the same line'),
+    'levi_ataxia/for_levi/leviticus/mnemosyne/080_Spirit_Rend_Confirmed.lua': (1, "no loss while the row holds ', enfeebling': the second pattern fits it"),
+    'levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/002_Denizen_Clean-up.lua': (1, 'no loss: the same text stands there as a regex too'),
+    'levi_ataxia/for_levi/leviticus/performance_tracking/006_Already_Performing.lua': (
+        1, 'its only pattern: the refusal of a second performance is never read'),
+}
+REGEX_TEXT = re.compile(r'^\^|\$$|\\[wdsbWDSB.()+*?|\[\]]|\(\?|\.[+*]|\([^()]*\|[^()]*\)')
+
 
 def min_len(p):
     """Shortest text a (simple) regex can match, as a character count. Deliberately generous --
@@ -208,7 +225,7 @@ def patterns(text):
 
 
 def offenders(path):
-    text = io.open(path, encoding='utf-8', errors='replace').read()
+    text = Path(path).read_text(encoding='utf-8', errors='replace')
     out = []
     for raw, typ in patterns(text):
         if typ == '1':
@@ -219,9 +236,50 @@ def offenders(path):
     return out
 
 
-def main():
-    new, seen = [], set()
+def regex_as_text(path):
+    """The plain-text patterns of an ACTIVE trigger that hold regex text: they can never match."""
+    text = Path(path).read_text(encoding='utf-8', errors='replace')
+    if re.search(r"isActive: '?no\b", text.split(']]--')[0]):
+        return []
+    return [raw for raw, typ in patterns(text) if typ in ('0', '2', '3') and REGEX_TEXT.search(raw)]
+
+
+def check_regex_text():
+    """The second check. Returns 1 for a new site or a stale row."""
+    found = {}
     for path in sorted(TRIGGERS.rglob('*.lua')):
+        bad = regex_as_text(path)
+        if bad:
+            found[path.relative_to(TRIGGERS).as_posix()] = bad
+    known = {rel: count for rel, (count, _) in REGEX_AS_TEXT.items()}
+    new = sorted(rel for rel, bad in found.items() if len(bad) > known.get(rel, 0))
+    stale = sorted(rel for rel, count in known.items() if len(found.get(rel, [])) < count)
+    if new:
+        print('check_wrap: FAIL -- regex text in a plain-text pattern: it can never match. Use type 1, or write plain text:')
+        for rel in new:
+            for raw in found[rel]:
+                print('  %s  %s' % (rel, raw[:90]))
+    if stale:
+        print('check_wrap: FAIL -- REGEX_AS_TEXT lists more than there are (correct the number or remove the row):')
+        for rel in stale:
+            print('  ' + rel)
+    if new or stale:
+        return 1
+    print('check_wrap: OK -- no new regex text in a plain-text pattern (%d known).' % sum(known.values()))
+    return 0
+
+
+def main():
+    files = sorted(TRIGGERS.rglob('*.lua'))
+    if not files:
+        print('check_wrap: NOT RUN -- no trigger file under %s. Nothing was checked.' % TRIGGERS)
+        return 2
+    return check_width(files) | check_regex_text()
+
+
+def check_width(files):
+    new, seen = [], set()
+    for path in files:
         rel = path.relative_to(TRIGGERS).as_posix()
         found = offenders(path)
         if not found:

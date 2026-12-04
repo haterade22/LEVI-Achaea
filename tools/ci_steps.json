@@ -8,9 +8,10 @@
   ],
   "steps": [
     {"id": "syntax", "what": "Lua 5.1 syntax of every src_new/**/*.lua", "builtin": "lua_syntax", "needs": ["lupa"], "quick": true, "ci_marker": "luac5.1 -p"},
-    {"id": "orphans", "what": "no active item calls a global or field that nothing live defines; report-only: patterns with a recorded incident", "argv": ["tools/check_orphans.py"], "quick": true},
+    {"id": "orphans", "what": "no active item calls a global or field that nothing live defines, and no new site of a pattern with a recorded incident", "argv": ["tools/check_orphans.py"], "quick": true},
     {"id": "orphans-test", "what": "the orphan checker's own tests", "argv": ["tools/test_check_orphans.py"]},
-    {"id": "wrap", "what": "every trigger pattern fits one server-wrapped row", "argv": ["tools/check_wrap.py"], "quick": true},
+    {"id": "wrap", "what": "every trigger pattern fits one server-wrapped row, and no plain-text pattern holds regex text", "argv": ["tools/check_wrap.py"], "quick": true},
+    {"id": "wrap-test", "what": "the pattern gate fails on a wide pattern, on regex text in plain text and on a stale row", "argv": ["tools/test_check_wrap.py"]},
     {"id": "timing", "what": "kb/mechanics clocks and scoreboard match the logs", "argv": ["tools/kb_timing.py", "--check"]},
     {"id": "timing-test", "what": "the log parser and the clocks", "argv": ["tools/test_kb_timing.py"]},
     {"id": "replay", "what": "kb/mechanics/replay.md matches the logs", "argv": ["tools/kb_replay.py", "--check"]},
@@ -40,9 +41,11 @@
     {"id": "yaml", "what": "every src_new/**/_groups.yaml parses", "builtin": "yaml", "needs": ["yaml"], "quick": true, "ci_marker": "yaml.safe_load"},
     {"id": "convert-test", "what": "the Muddler converter", "argv": ["tools/test_convert_to_muddler.py"], "needs": ["yaml"], "quick": true},
     {"id": "tutorial", "what": "docs/tutorial.md is what the lessons give; each command and key that the tutorial or the setup wizard names is active; no text for a player has the old name of the system", "argv": ["tools/tutorial_pages.py", "--check"], "needs": ["lupa", "yaml"], "quick": true},
-    {"id": "load", "what": "every script loads without an error in the order of the package, before a login", "argv": ["tools/check_load.py"], "needs": ["lupa", "yaml"], "quick": true},
+    {"id": "load", "what": "every script loads without an error in the order of the package, before a login, and the literal code text of a timer compiles", "argv": ["tools/check_load.py"], "needs": ["lupa", "yaml"], "quick": true},
     {"id": "load-test", "what": "the load check fails on a script that reads what is not there yet", "argv": ["tools/test_check_load.py"], "needs": ["lupa", "yaml"]},
     {"id": "tutorial-test", "what": "the tutorial gate fails on a wrong command, word, key or page", "argv": ["tools/test_tutorial_pages.py"], "needs": ["lupa", "yaml"]},
+    {"id": "review-scope-test", "what": "the rule that picks the review's checklists, on one real kind of change for each row", "argv": ["tools/test_review_scope.py"]},
+    {"id": "review-refresh-test", "what": "the review's files name only what exists; the scheduled refresh of them keeps its limits (its long tests run in CI and when it changed)", "argv": ["tools/test_review_refresh.py"]},
     {"id": "ci-local-test", "what": "this table against build.yml, and the runner's verdicts", "argv": ["tools/test_ci_local.py"], "needs": ["lupa", "yaml"]}
   ],
   "not_in_ci": {

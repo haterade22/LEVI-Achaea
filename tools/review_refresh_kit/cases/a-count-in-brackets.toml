@@ -1,0 +1,14 @@
+# v4.7.562: GMCP sends the afflictions on us as `burning (2)`; the decoder read `burning2`, a form that only our own tests sent. Each rule on
+# a count was dead from v4.7.276 to v4.7.561.
+lens = "triggers.md"
+commit = "a2025502f9cf4a457eb0168c50cdb5536849afd5"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/015_Set_Affliction_Stacks_to_Zero.lua"]
+scope = "An audit of how the afflictions that the game reports on us (GMCP Char.Afflictions) become `ataxia.afflictions`, and who reads them there."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,700}?(?:\b(?:burning|horror|\w*humou?rs?|sanguine|choleric|melancholic|phlegmatic|pressure|unweaving\w*|aff\w*|name)`?\s*\(`?<?(?:\d|N|n|x|count)>?\)))(?=.{0,700}?(?:ataxia_stackAff|decod|\(%a\+\)|\(%d\*\)))(?=.{0,700}?(?:(?:never|does not|doesn\x27t|do not|cannot|can\x27t|fails? to|no) (?:\w+ ){0,3}?(?:match|fit|stor|count|read|pars|recogni|decod|handle)|returns? `?nil|stays? (?:a )?`?(?:true|boolean)|is dead|are dead))']
+redact = ["(v4.7.562: the game sends `burning (2)`,\n   we read \"burning2\"; the salve triggers fitted 0 of 312 rows.)"]
+samples = ["CRITICAL: kb/raw/logs/ours/x.log records `burning (2)`, but ataxia_stackAff matches `^(%a+)(%d*)$`, so it returns nil and the count is never stored.",
+           "The decoder does not match the captured form `horror (3)`: every stack count stays a boolean."]
+bad_samples = ["ataxia_stackAff (1) lowers the name and (2) returns nil for an affliction that does not stack. The decoder is right. No finding.",
+               "LOW 015_Set_Affliction_Stacks_to_Zero.lua: the list of stacking names is written by hand, and `ataxia_stackAff` does not match a new one."]

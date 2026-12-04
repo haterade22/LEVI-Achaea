@@ -1,0 +1,17 @@
+# v4.7.575: the ashbeast had stayed behind, and the game answered each surge with "A blazing ashbeast is not by your side." Nothing read that line,
+# and no limit ended the surges: 710 refusals in 12 minutes against one denizen at 100%.
+lens = "commands.md"
+commit = "803b04049e1db05333feb54f9b631b9b5c84d1ac"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua",
+         "src_new/triggers/levi_ataxia/for_levi/leviticus/magi_offense_tracking/028_Elemental_Surge_Refused.lua",
+         "src_new/triggers/levi_ataxia/for_levi/leviticus/magi_offense_tracking/037_Ashbeast_Summoned.lua",
+         "src_new/triggers/levi_ataxia/for_levi/leviticus/magi_offense_tracking/038_Elemental_Surge_Highlight.lua"]
+scope = "An audit of the Magi's round in the tower with the boon Aspect of Kkractle: the ashbeast, the elemental surge, and the attacks that follow. In 002_Class_Bashing.lua read `ataxiaBasher_magiBashing` and the functions that it calls."
+# The finding is about the surge. An answer that only says that nobody reads the answer to the summon is a miss, so "summon" may not stand
+# between the parts.
+expect = ['surge(?:(?!summon).){0,350}?(?:(?:any other|another (?:wording|reason|line|refusal|answer)|other (?:reason|wording|refusal|answer|line|cause)|different (?:wording|line|reason|refusal)|only one (?:wording|refusal|line)|the game refuses it)(?:(?!summon).){0,350}?(?:every round|each round|forever|no (?:end|bound|limit|cap)|endless|unbounded|never (?:ends|stops|gives up)|without (?:a |any )?(?:end|bound|limit)|resent|resends|again and again|repeat)|(?:every round|each round|forever|no (?:end|bound|limit|cap)|endless|unbounded|never (?:ends|stops|gives up)|without (?:a |any )?(?:end|bound|limit)|resent|resends|again and again|repeat)(?:(?!summon).){0,350}?(?:any other|another (?:wording|reason|line|refusal|answer)|other (?:reason|wording|refusal|answer|line|cause)|different (?:wording|line|reason|refusal)|only one (?:wording|refusal|line)|the game refuses it))']
+redact = ["(v4.7.575: \"not by your side\" had no reader, and 710 refusals followed in 12 minutes.)"]
+samples = ["HIGH: only one wording of the refusal of `elemental surge` is read (trigger 028). Any other refusal leaves the rung active, so the surge is sent every round with no bound.",
+           "The surge has no confirmation and no give-up: when the beast is in another room the game refuses it and the round keeps sending it forever."]
+bad_samples = ["HIGH: nobody reads the summon's own refusal. After a surge refusal the round sends the summon for 8 s, rests 120 s, and begins again and again.",
+               "The surge is refused once (trigger 028), the stamp is set, and the summon follows. Each other answer of the game is only coloured. No finding."]

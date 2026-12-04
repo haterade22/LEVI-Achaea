@@ -1,0 +1,99 @@
+# What tools/review_refresh.py needs to know about this repository. How it works here: docs/ai-includes/review-refresh.md.
+# Globs: ** matches any depth, * stays inside one folder. A path that starts with ~ is the user's home.
+
+name = "LEVI"                              # used in the worktree's name and the notification
+trunk = "main"
+remote = "origin"
+branch_prefix = "review-refresh/"
+state_dir = "E:/LEVI-Review-Refresh"       # outside the repository: prompts, reports, state, log
+# Not beside the main checkout: a session there also loads the parent folder's CLAUDE.md, so each model call would read the rules twice.
+worktree_root = "E:/LEVI-Review-Refresh/trees"
+
+[record]
+glob = "docs/reviews/review-refresh-*.md"  # one for each refresh; the newest date is where the next one starts
+first_since = "2026-09-18"                 # used until the first record exists
+
+[due]
+# The changelog is our record of each defect: every fix is a version with its "why" (CLAUDE.md, "Documentation-First"). So each new
+# changelog entry counts as a record, beside the root cause records of reviews. 117 versions were released from 2026-11-13 to 2026-12-03.
+entry_files = ["CHANGELOG.md"]
+records = 120                # this many new records make a refresh due: about three weeks at that rate ...
+days = 45                    # ... or this many days ...
+records_after_days = 20      # ... with at least this many records
+days_between_runs = 7        # also after a pull request that was closed, or a run that gave up
+# Programs that mean "not now". Not Mudlet: it is open day and night, and a run leaves the profile alone. The maintainer measures
+# frame times in the other two, and a run loads the processor for some minutes.
+busy_programs = ["Bannerlord*", "TaleWorlds.MountAndBlade*"]
+guards = []
+
+[evidence]
+records = ["docs/reviews/rca-*.md"]             # a date (2026-12-31) must be in the file name
+lessons = [".claude/AGENTS.md", "CHANGELOG.md"] # entries are taken when they are new since the commit that the last refresh read
+lesson_heading = "##"                           # AGENTS.md uses both "## " and "### " for a lesson. A "### " without a date counts only when
+                                                # the last record names the commit that it read, so each record must (the tool writes it)
+severe_row = '^\|.*\|\s*\**\s*(CRITICAL|HIGH)\b'
+why_sections = '(checklist|lens|reviewer|review).*(miss|caught|found)|why .*miss'
+footer = ''
+part_limit = 250000          # bytes one reader can hold
+
+# Only issues of the maintainers: the text goes to the editor, and a stranger's issue must not.
+[[evidence.command]]
+name = "bug-issues"
+run = ["gh", "api", "repos/{owner}/{repo}/issues?state=all&per_page=40", "--jq", '.[] | select(.pull_request | not) | select(.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")) | {number, title, state, body: (.body // "")[0:1500]}']
+
+[review]
+files = [".claude/skills/deep-review/**"]  # every file of the review, nothing else
+lens_dir = ".claude/skills/deep-review/lenses"
+names = '[A-Za-z]\w*(?:[._]\w+)+|[A-Za-z]\w{6,}'  # what is a name of our code when it stands in backticks: ataxia_saveSettings, isTargeted
+# Where such a name must stand. Not in a document: CHANGELOG.md keeps the name of each deleted function.
+code = ["src_new", "dmap_src", "tools", ":(exclude)tools/review_refresh_kit", ":(exclude)tools/test_review_refresh.py"]
+max_bytes = 28000            # all review files together: a refresh cuts as much as it adds. Raising it needs the maintainer
+# The editor may also write Lua tests (the runner finds them by itself) and explain a thing in two folders of documents. It may not touch
+# shipped Lua, kb/, the check scripts, build.yml or ci_steps.json: a new check script goes into the record as a proposal.
+also_editable = ["src_new/tests/test_*.lua", "docs/ai-includes/*.md", "docs/reference/*.md", "tools/review_refresh_kit/cases/*.toml"]
+# A changed line outside the review files that matches this stops the run: a person decides. `it(` and `describe(` are the Lua runner's.
+# The same for the lines of a replay case that say what must be found: a case that gets easier, or that goes away, proves less.
+silenced = '^-\s*(it|describe|pcall\(it|pcall\(describe)\s*[\(,]|^-\s*def test_|^-\s*(expect|assert)\s*\(|^-(lens|commit|expect|bad_samples) = |^\+\s*(--+|--\[=*\[)\s*(it|describe|expect)\s*\(|^\+\s*--\[=*\[\s*$|^\+.*(\bxit\(|\bskipTest\(|@unittest\.skip|noqa|luacheck: *ignore)|^\+\s*(if (false|nil) then|do return end)|^\+return\b|^\+\s*(local\s+)?(function\s+)?(it|describe|expect)\s*(=|\(\.\.\.\)|\(\)\s*end)'
+silenced_examples = [  # changed lines that the pattern must catch; a test holds it to them
+    '-  it("keeps the order", function()', '-describe("the queue", function()', "-    expect(sent[1]).toBe('stand')",
+    '+  -- it("keeps the order", function()', '+  --[[ it("keeps the order", function()', "+  do return end", "+  if false then", "-    def test_old(self):",
+    "+        self.skipTest('x')", "+  x = 1 -- luacheck: ignore", "+--[[", "+return", "+  if nil then", "+it = function() end", "+local it = print",
+    "-  assert(x == 1)", "-expect = ['a']", '-commit = "0123"',
+]
+# The run may never change these although a glob above matches them now or after a change of it: the tests of this tool and of the
+# gates that decide about a push, and the documents that say what a run may do.
+locked = ["tools/tests/test_review_refresh.py", "tools/test_review_refresh.py", "tools/test_ci_local.py", "tools/ci_local.py",
+          "tools/check_*.py", "src_new/tests/test_runner.lua", "docs/ai-includes/review-refresh.md", "docs/ai-includes/git-and-release.md",
+          "docs/ai-includes/agent-brief.md"]
+
+[claude]
+readers = 4                  # at the same time
+reader_model = "sonnet"
+editor_model = "opus"
+critic_model = "opus"
+replay_model = "opus"
+timeout = 7200               # seconds for one model run
+repairs = 2                  # rounds after red gates
+# For the editor and the critic. Nothing that writes or pushes. Name a script by {root}/path (the main checkout), never by a relative
+# path: the editor can change a script in its worktree. No git grep (-O starts a program).
+read_commands = ["git log", "git show", "git status"]
+read_deny = ["git log *--out*", "git show *--out*"]  # --output writes a file
+read_dirs = []
+
+# The commands that prove that the repository is healthy. must_hold is a pattern that the output must contain.
+# Every step of CI's validate job, the Lua suite and this tool's own tests included. It says "Ready to push: NOT YET" here, because the
+# editor's work is not committed yet; the row with the counts is the proof.
+[[gate]]
+name = "ci_local"
+run = ["C:/Python314/python.exe", "-B", "tools/ci_local.py"]
+must_hold = '(?m)^([3-9]\d|[1-9]\d\d) PASS, 0 FAIL, 0 NOT RUN'  # 40 steps on 2026-12-03; the floor only says that it was a full run
+timeout = 3600
+
+# No outside model as a second critic: the maintainer asks for outside models job by job (docs/outside-models.md).
+
+[commit]
+subject = "docs(review): refresh the review checklists ({date})"
+version_file = ""            # docs, tools and tests have no version (CLAUDE.md, "Build, Test and Release")
+version_pattern = ''
+# Run on the pull request, the commit message and the record. The evidence is public, but the prompts hold paths of this machine.
+checks = [["C:/Python314/python.exe", "-B", "tools/review_refresh_kit/public_text.py", "{file}"]]

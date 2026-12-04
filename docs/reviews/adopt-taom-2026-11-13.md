@@ -111,7 +111,7 @@ place to look; issue #177.
 | `build.yml` calls `tools/ci_local.py` as its only step list | ci-chain design | 20 runs on `main` where the local verdict matched CI. |
 | Investigation skill (ranked hypotheses with predictions, "name the one check that goes red", three-strike stop) | investigate#3 to #8, #15 | The next defect that takes two releases to correct. |
 | Codex dispatch contract, prompt skeleton, "known suspects", reviewer track record | multi-ai#3, #5, #13; review-skills#1, #2, #3, #16 | The next Codex review request (two in seven months). |
-| Review lens files and the verify-table protocol | review-skills#5, #6, #7, #10, #11, #15 | The next deep review of a system. |
+| Review lens files and the verify-table protocol | review-skills#5, #6, #7, #10, #11, #15 | Done 2026-12-03 (`docs/reviews/review-refresh-2026-12-03.md`). |
 | Merge of the lesson stores (`.claude/AGENTS.md`, memory `bug-patterns.md`) into one ledger with four-part entries | knowledge-tiers#9, lessons#2, #6 | After phase 5. `.claude/AGENTS.md` stays the ledger until then. |
 | The other 12 proposed path rules and full trap sheets | rules#1, lessons#1, knowledge-tiers#5 | The phase 2 canary passes; then one rule when a task touches its area. |
 | Citation check for `file:line` references in docs; ledger check for `kb/CONFLICTS.md` numbering | knowledge-tiers#15, docs-system#14 | After phase 5 (the first report on a 450 KB file is too long to act on). |

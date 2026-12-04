@@ -138,13 +138,17 @@ fails when a step of the `validate` job has no row there or a row has no step, a
 tests the files on disk, and a push carries only what is committed. The run does not cover Linux
 path behaviour, CI's own Python and Lua binaries, the live game, or the CI run on `main` itself.
 
+The row `Review: ...` at the end names the review that the change owes before its push. An AI session runs it with the skill
+`deep-review`; a person can read the same checklists in `.claude/skills/deep-review/lenses/`.
+
 ### Adding a gate
 
 - **Three results, by exit status.** 0 = pass, 1 = a finding, 2 = NOT RUN (the gate could not run or
   had nothing to check). NOT RUN is never a pass. Empty input is NOT RUN: a walk that finds no file
   must not print OK.
 - **Report-only first.** Land a new check behind a `STRICT_*` flag, as `tools/check_orphans.py` did,
-  and make it strict when its report is clean. A gate with false positives gets switched off.
+  and make it strict when its report is clean, or when each site that stays is a row with its reason
+  (`INCIDENT_KNOWN`; a stale row fails too). A gate with false positives gets switched off.
 - **Prove it where it runs.** A gate is done when it has refused one real bad input: break the thing it
   guards, see the gate fail, restore it. Try the states it will meet: a run from the wrong folder, a
   worktree, a missing tool, a wrong interpreter.

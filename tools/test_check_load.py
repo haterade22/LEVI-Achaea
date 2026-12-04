@@ -27,6 +27,46 @@ def replaced(*codes):
     return cl.load([("a/%d.lua" % i, code, False) for i, code in enumerate(codes)])[1]
 
 
+class Timers(unittest.TestCase):
+    """The code text of a timer, which Mudlet compiles only when the timer fires."""
+
+    def read(self, code):
+        with tempfile.TemporaryDirectory() as src:
+            os.makedirs(os.path.join(src, "triggers"))
+            with open(os.path.join(src, "triggers", "1.lua"), "w", encoding="utf-8") as f:
+                f.write(code)
+            return cl.timer_texts(src)
+
+    def report(self, texts, known):
+        with mock.patch.object(cl, "KNOWN_TIMERS", known), contextlib.redirect_stdout(io.StringIO()):
+            return cl.report_timers(texts)
+
+    def test_each_form_of_a_literal_is_read_and_the_others_are_left(self):
+        code = "\n".join(["tempTimer(2, [[a(1)]])", r'tempTimer((x or 1) * 2, "b(\"q\")", true)', "tempTimer(delay(), 'c()')",
+                          "tempTimer(3, [=[d()]=])", "tempTimer(1, [[e(']] .. who .. [[')]])", "tempTimer(1, f)", "-- tempTimer(1, [[g(]])"])
+        self.assertEqual(self.read(code), [("triggers/1.lua", 1, "a(1)"), ("triggers/1.lua", 2, 'b("q")'), ("triggers/1.lua", 3, "c()"),
+                                           ("triggers/1.lua", 4, "d()")])
+
+    def test_the_two_shipped_faults_are_found(self):
+        # 004_Aff_gains_losses.lua and mining/004_Prospect_General.lua, as they were on 2026-12-03.
+        texts = self.read('tempTimer(2, [[send("curing queue insert 1 restoration to legs"), ataxia_boxEcho("WE ARE PREAPPLYING", "yellow")]])\n'
+                          'tempTimer(3600, [[ataxiaEcho("PROSPECT AVAILABLE";ataxiaEcho("PROSPECT AVAILABLE")]])\ntempTimer(1, [[fine()]])\n')
+        self.assertEqual([(rel, line) for rel, line, _ in cl.broken_timers(texts)], [("triggers/1.lua", 1), ("triggers/1.lua", 2)])
+        self.assertEqual(self.report(texts, {}), 1)
+        self.assertEqual(self.report(texts, {"triggers/1.lua": (2, "open")}), 0)
+        self.assertEqual(self.report(texts, {"triggers/1.lua": (1, "open")}), 1)  # one more in a known file
+
+    def test_a_known_row_fails_when_its_timer_compiles(self):
+        self.assertEqual(self.report(self.read("tempTimer(1, [[fine()]])\n"), {"triggers/1.lua": (1, "open")}), 1)
+
+    def test_old_code_in_a_block_comment_is_not_read(self):
+        self.assertEqual(self.read("--[[ tempTimer(1, [[a(]])\n  old ]]\ntempTimer(1, [[b()]])"), [("triggers/1.lua", 3, "b()")])
+        self.assertEqual(self.read("--[==[\ntempTimer(1, [[a(]])\n]==]\ntempTimer(1, [[b()]])"), [("triggers/1.lua", 4, "b()")])
+
+    def test_most_timers_of_the_package_are_read(self):
+        self.assertGreater(len(cl.timer_texts()), 200)
+
+
 class Order(unittest.TestCase):
     def test_the_script_of_a_group_runs_before_its_children_and_after_the_group_above(self):
         names = [name for name, _, _ in ROWS]
@@ -118,6 +158,10 @@ class Main(unittest.TestCase):
         status, text = self.run_main(ROWS + [("x/008_Old.lua", "function shikudo.dispatch() end", False)])
         self.assertEqual(status, 1)
         self.assertRegex(text, r"x/008_Old\.lua\n +replaces shikudo\.dispatch of .*006_CC_Shikudo_Dispatch\.lua")
+
+    def test_no_timer_at_all_is_not_a_pass(self):
+        with mock.patch.object(cl, "timer_texts", lambda: []):
+            self.assertEqual(self.run_main(ROWS)[0], 2)
 
     def test_no_scripts_is_not_a_pass(self):
         self.assertEqual(self.run_main([])[0], 2)

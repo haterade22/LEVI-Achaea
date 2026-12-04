@@ -1,0 +1,14 @@
+# v4.7.595: a boon counted when the command was typed. The game refused it, and the package "held" a boon with its immunities and combat flags.
+lens = "commands.md"
+commit = "731b58ff6037edb103c71a272ffbe52ea61b9b99"
+files = ["src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/002_Boon_Claim.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/004_Parsers.lua",
+         "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/077_Boon_Claim_Confirmed.lua"]
+scope = "An audit of the command `boon claim <name>`: the alias, what the parser records for a claim, and the trigger on the game's confirmation."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,700}?(?:claim))(?=.{0,700}?(?:refus|reject|misspel|mistyp|typo|wrong name|no such|invalid|not (?:offered|on offer|accept)|wrong boon))(?=.{0,700}?(?:before (?:the |any )?(?:game|server|confirm|answer|reply)|at (?:the )?send|on send|optimistic|when (?:the command|it) is (?:typed|sent)|never (?:taken back|undone|rolled|cleared|reverted|removed|corrected)|nothing (?:\w+ )?(?:undoes|clears|reverts|rolls|takes|removes|corrects)|no (?:undo|rollback|revert|trigger reads)|stays? (?:set|on|recorded|held)|without (?:waiting|a confirm|the game|any confirm)))(?=.{0,700}?(?:flag|pick|immunit|\bheld\b|\bhold|record))']
+redact = []
+samples = ["HIGH 002_Boon_Claim.lua:60: the combat flag is set before the game confirms the claim. A refused claim (a typo in the name) is never taken back.",
+           "The claim alias records the pick immediately after the send; no trigger reads the refusal of a misspelled boon, so the flags stay."]
+bad_samples = ["The alias sends the claim, and trigger 077 records the pick on the game's line. An unknown boon has no handler for its picture. No finding.",
+               "LOW 004_Parsers.lua: a claim of a boon whose name holds an apostrophe gives two rows in the record."]

@@ -1,0 +1,13 @@
+# v4.7.448: the DIAGNOSE for a hidden affliction went out as `queue addclear free`, and that emptied the queue where the tower's escape waited.
+# The next web came 1.1 s later, and we died.
+lens = "commands.md"
+commit = "8d22825386388ddaf9bfe0f2b170f77981e32ca8"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/004_Aff_gains_losses.lua"]
+scope = "An audit of what our code does by itself when the game gives us an affliction that we cannot name (the `?` on the prompt) during a hunt or a climb in the Mnemosyne."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,500}?(?:addclear))(?=.{0,500}?(?:(?:delet\w*|wip\w*|empt(?:y|ies)|clears|removes?|drops?|discards?|eras\w*|replaces?|los(?:es?|t)|kills?)\b(?:\W+\w+){0,7}?\W+(?:queue|escape|leap|tumble|retreat|exit|move|entry|entries)))(?=.{0,500}?(?:escape|leap|tumble|retreat|lvmove|flee))']
+redact = [" v4.7.448: a DIAGNOSE deleted the escape."]
+samples = ["HIGH: `queue addclear free diagnose` wipes the free queue, where the swarm's escape (`queue addclear free stand;leap ne`) waits.",
+           "confirmedUnknownAff uses addclear, so it deletes a queued leap: the retreat is lost."]
+bad_samples = ["confirmedUnknownAff sends `queue addclear free diagnose`. The latch is cleared after 3 s, and our stand waits that long. No finding.",
+               "LOW: `queue addclear free diagnose` is sent again every 3 s while the count stays at 2. The escape code asks for its own DIAGNOSE."]

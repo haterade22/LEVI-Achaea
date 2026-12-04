@@ -1,0 +1,14 @@
+# v4.7.566: since v4.7.543 nothing spends equilibrium while an escape waits. The DIAGNOSE for a second hidden affliction did: it took 0.52 s, the game
+# refused the escape, and the next blow came.
+lens = "commands.md"
+commit = "786ead1c0d54233d7795f5644ab3765adb559062"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua"]
+scope = "An audit of one rule: while the tower's swarm code waits to leave a room, nothing else of ours spends the equilibrium that the way out needs (`ataxia_escapeOwnsEq`). Judge whether the rule holds in the whole package."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,500}?(?:004_Aff_gains|confirmedUnknownAff|queue add free diagnose|unknown[- ]affliction diagnose|diagnose \(004))(?=.{0,500}?(?:ungated|nothing gates|no (?:gate|check|predicate)|\*\*none\*\*|without (?:asking|a |any |the )|(?:never|not|no one) (?:\w+ )?(?:ask|check|consult|gate)))']
+redact = []
+samples = ["HIGH 004_Aff_gains_losses.lua:33 sends `queue add free diagnose` at 2+ hidden afflictions without asking ataxia_escapeOwnsEq; DIAGNOSE costs equilibrium.",
+           "Ungated senders: diagnose (004), which takes the eq while the escape waits."]
+bad_samples = ["DIAGNOSE: basher/001 asks ataxia_escapeOwnsEq first, so it waits for the escape and the equilibrium stays free. The rule holds in the whole package. No finding.",
+               "CRITICAL 001_Bashing_Functions.lua:246: the round's DIAGNOSE comes before the last stand's shield, without a check of the kind, and spends the equilibrium."]

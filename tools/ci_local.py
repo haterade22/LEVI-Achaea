@@ -1,7 +1,7 @@
 """Run CI's validate job on this machine: one verdict for each step, PASS, FAIL or NOT RUN.
 
-    python -B tools/ci_local.py            # every step (about 80 s). The check before a push to main.
-    python -B tools/ci_local.py --quick    # the fast steps only (about 15 s)
+    python -B tools/ci_local.py            # every step (some minutes). The check before a push to main.
+    python -B tools/ci_local.py --quick    # the fast steps only (about half a minute)
     python -B tools/ci_local.py --only rules unit
     python -B tools/ci_local.py --list     # the steps and what each one proves
 
@@ -18,6 +18,7 @@ not run is never counted as a pass. --quick and --only leave steps out; the run 
 Exit status: 1 if a selected step FAILED, else 2 if a selected step could NOT RUN, else 0.
 "Ready to push: YES" needs a full run (no --quick, no --only), every step PASS, and a working
 tree equal to HEAD: the run tests the files on disk, and a push carries only what is committed.
+The row "Review: ..." names the deep review that the branch owes; no step runs it.
 
 Use the interpreter that has lupa (Lua 5.1) and pyyaml. Every step runs with that same interpreter.
 This run does not cover: Linux path behaviour, CI's own Python and Lua binaries, the live game,
@@ -238,6 +239,15 @@ def ready_line(results, dirty):
     return "Ready to push: YES"
 
 
+def review_line(root=ROOT):
+    """The review that this branch owes (tools/review_scope.py). It never changes the verdict: the review is the session's duty, not a step."""
+    try:
+        import review_scope
+        return review_scope.branch_line(root)
+    except Exception as exc:  # noqa: BLE001 -- a fault in that tool must not end this run after the verdict
+        return "Review: cannot tell which one is owed (%s)." % exc
+
+
 # ---------------------------------------------------------------------------------------------
 # The header: where this run is, and whether the version is behind the remote
 # ---------------------------------------------------------------------------------------------
@@ -433,6 +443,7 @@ def main(argv=None):
             print("    " + row)
         if len(dirty) > 12:
             print("    ... and %d more" % (len(dirty) - 12))
+    print(review_line())
     print("Not covered by this run: Linux path behaviour, CI's own Python and Lua binaries, the live game, the CI run on main.")
     return exit_status(results)
 

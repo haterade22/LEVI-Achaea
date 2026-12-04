@@ -1,5 +1,16 @@
 # Agent Instructions for LEVI-Achaea Combat System
 
+## A review that nothing starts does not run (2026-12-03)
+
+The skill `deep-review` existed from 2026-04-10. In 59 sessions with a transcript it ran zero times, and it always asked the same four lists,
+which named neither this file nor `kb/`. In the same time a new sender broke a rule that an older release had made (v4.7.566, the rule
+of v4.7.543), and the maintainer found most defects in a log or a death. Two rules follow:
+
+- **A duty needs a place where each session passes.** `tools/ci_local.py` runs before each push, so its last rows name the review that the
+  branch owes (`tools/review_scope.py`). When you add a duty, name the command that says it. A skill alone is an offer.
+- **A checklist is fed by our own defects, or it goes stale.** Each check in `.claude/skills/deep-review/lenses/` names the release that paid
+  for it. `docs/ai-includes/review-refresh.md` says how they stay up to date.
+
 ## Pitfalls learned 2026-09-19 -- 2026-09-25 (v4.7.326 -- v4.7.356)
 
 - **Count a game line before you anchor on it.** The author's server wraps at 119-124 columns;

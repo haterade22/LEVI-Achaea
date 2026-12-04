@@ -18,7 +18,7 @@ Use the interpreter that has `lupa` (Lua 5.1) and `pyyaml`. On the maintainer's 
 is `/c/Python314/python`. The `python3` on PATH has neither.
 
 ```bash
-/c/Python314/python -B tools/ci_local.py            # full: every step, about 60-80 s
+/c/Python314/python -B tools/ci_local.py            # full: every step, some minutes; four more when the review refresh program changed
 /c/Python314/python -B tools/ci_local.py --quick    # quick: syntax, orphans, wrap, version, Lua suite, yaml, converter
 /c/Python314/python -B tools/ci_local.py --only rules unit
 /c/Python314/python -B tools/ci_local.py --list     # what each step proves

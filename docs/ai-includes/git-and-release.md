@@ -41,7 +41,8 @@ entry, and switched the tree to `main` under the session whose work it was. **St
 and never switch the shared tree's branch while another session may be working in it.**
 `ListAgents` shows the other sessions on this machine.
 
-**Merge finished work straight into `main`; do not open a pull request (the user, 2026-11-11).**
+**Merge finished work straight into `main`; do not open a pull request (the user, 2026-11-11).** One exception since 2026-12-03: the
+scheduled review refresh opens one pull request, and only the maintainer merges it (`docs/ai-includes/review-refresh.md`).
 Two pushed branches with no PR sat unmerged for days (`fix/bm-strike-knees`, `docs/audit-after-484`).
 `main` has no branch protection, and `build.yml` runs on every push to `main`. So:
 1. Work in your own worktree, on your own branch.
@@ -50,6 +51,7 @@ Two pushed branches with no PR sat unmerged for days (`fix/bm-strike-knees`, `do
    check before the push. That interpreter has `lupa` and `yaml`; the `python3` on PATH has neither, and
    there the run says NOT RUN and exits 2. `NOT YET` means the steps passed on files that are not
    committed: the push carries only the commit, so commit first (a new file left untracked fails on `main`).
+   The row `Review: ...` names the deep review that the branch owes. No step runs it: you do, before the push (skill `deep-review`).
 3. `git fetch origin && git rebase origin/main`, then run the checks again if the rebase pulled in changes.
    After a docs rebase, check `file:line` citations into files that `main` changed.
 4. `git push origin HEAD:main` from the worktree. This never switches the shared tree's branch.
@@ -112,6 +114,7 @@ The steps are in `CLAUDE.md` ("Build, Test and Release"). This table is the reas
 | 1 | Own worktree and branch; stage by path; never switch a shared tree's branch | 2026-10-01, v4.7.371: a second session changed branch between another session's `checkout -b` and `commit`, so the commit landed on the wrong branch and both had picked the same version. 2026-10-11, v4.7.413: `git add -A` shipped half of another session's work | Nothing. Rule only |
 | 2 | Check the top tag on origin before the bump, before the push and before the tag | 2026-10-23: v4.7.448 was tagged on an unmerged branch, and v4.7.449 from `main` would have dropped its fix. 2026-11-03: two numbers were taken by another session during one fix. 2026-11-13: a commit that waited for approval lost v4.7.493; a tag with the lower number would have become "Latest" | `tools/ci_local.py` prints a warning (a higher tag on origin, or the same number on a commit this tree does not have). `.githooks/pre-push` refuses a tag whose commit is not on `origin/main` |
 | 3 | Run every `validate` step before the push | 2026-11-09, PR #169: `kb_rules.py --check` failed in CI after a partial local run (a Lua file is an input of a generated page). 2026-11-13: `kb_sim.py --check` printed "skip" and exited 0 under the `python3` on PATH | `tools/ci_local.py`: one list, NOT RUN is never a pass, `Ready to push: YES` only for a full clean run on a committed tree |
+| 3 | Run the review that the last rows of the check name | 2026-12-03: the deep review had existed since 2026-04, and in 59 sessions with a transcript it never ran. Most defects of those weeks were found by the maintainer, in a log or a death | Nothing. `tools/ci_local.py` names it |
 | 4 | Rebase on `origin/main`, then check again | 2026-11-13: after a rebase, lines that other documents cite had moved | Nothing. Rule only |
 | 5 | Push straight to `main`; no pull request | 2026-11-11 (the maintainer): two pushed branches with no pull request sat unmerged for days | Nothing; `main` has no branch protection. `.githooks/pre-push` refuses a rewrite of `main` |
 | 6 | Wait for the `Build & Validate` run of that commit, selected by workflow name | 2026-11-03, v4.7.477: tagged when the checks had not started; a test that made a folder passed on Windows and failed on Linux, so `version.txt` on `main` announced a version that had no release. 2026-11-09, v4.7.484: a watcher followed "Dementia Mapper", the other workflow a push starts, and reported success | `tools/release.py tag-ready <version>` prints the tag command only when that run passed for that commit |

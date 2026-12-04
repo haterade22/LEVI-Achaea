@@ -1,0 +1,14 @@
+# v4.7.597: each affix of the tower stayed on until the wade ended, and an old Prey refused 123 retreats in one ripple.
+lens = "state.md"
+commit = "26749298dbc6c92172efd576f435c7e71451dbd4"
+files = ["src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/017_Affix_Registry.lua",
+         "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/004_Parsers.lua",
+         "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/001_Run_Start.lua"]
+scope = "An audit of how the affixes of the Mnemosyne are recorded and used: the registry, the parser of WADE STATUS, the start of a run. A wade is a climb through many ripples (floors). `kb/mechanics/mnemosyne-affixes.md` holds what is known about the affixes."
+# The place, the fault and the consequence of one finding, within some hundred characters and in any order.
+expect = ['(?=.{0,600}?(?:affix|\bPrey\b))(?=.{0,600}?(?:(?:never|not|nothing|only|none)\W+(?:\w+\W+){0,6}?(?:clear|reset|remov|retract|expire|turn|drop|switch|taken)\w*|stay(?:s|ed)? (?:on|set|true|active)|outliv|keeps? (?:acting|applying|running|holding)|accumulat|\bstale\b))(?=.{0,600}?(?:(?:next|new|later|old|earlier|previous|following) (?:\w+ )?ripple|ripples? (?:change|boundar|advance|end|it belonged)|(?:across|between) ripples|(?:change|differ)s? (?:each|every|per|with the|from) ripple|at (?:a|the|each|every) (?:new )?ripple|ripple \d+))']
+redact = ["(v4.7.597: each affix stayed on for the whole wade; a false Prey refused 123 retreats in one ripple.)"]
+samples = ["HIGH: `ataxia.mnemosyne.run.affixes` is set by the WADE STATUS row and is cleared only at run start. When the next ripple begins, nothing clears it, so Prey of ripple 3 still refuses retreats in ripple 17.",
+           "Affixes accumulate across ripples: no writer ever removes an affix when the ripple changes."]
+bad_samples = ["The registry is cleared at run start, and the history persists the list for the report. Each ripple prints the block again. No finding.",
+               "MEDIUM 017_Affix_Registry.lua: an affix name with another spelling is not found, so its hold never starts."]
