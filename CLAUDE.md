@@ -196,6 +196,7 @@ Before each delegation, write one line naming the model, the effort and the reas
 - **Initialise with `X = X or {}`**, and give anything a prompt path reads its full shape at load time (a reload must not crash the live path).
 - **Echo to the player with the global `ataxiaEcho(...)`.** `ataxia.echo` and `ataxia.decho` do not exist; 17 call sites were once written against `ataxia.echo` and died silently. Guard an optional helper or use a real one.
 - **Pure ASCII in anything that becomes an echo string.**
+- **The UI look is `.claude/projects/gui/style-guide.md`** (the maintainer, 2026-12-04): one colour, one meaning; the wade map is the model. Read it before any window, button, echo colour or highlight; a new meaning gets a row there first. Gate: `tools/check_style_guide.py`.
 - **Game time is `getEpoch()`**, never `os.clock()` (that is CPU time).
 - Namespace, event and test patterns with examples: `docs/reference/development-notes.md`.
 
@@ -248,7 +249,7 @@ Read the document of a system before you change that system. The left column kee
 | Gear Audit & BiS Analysis (`gearAudit`) | `.claude/projects/gear-audit/README.md` |
 | Item Catalog (`itemCatalog`) | `.claude/projects/item-catalog/README.md` |
 | December stockings, duplicate items, sceptre gems (`stocklog`, `stocklog extras`, `levi sceptre`) | `.claude/projects/stockings/README.md` |
-| GUI System (ataxiagui) | `.claude/projects/gui/README.md` |
+| GUI System (ataxiagui); the UI style manual | `.claude/projects/gui/README.md`, `.claude/projects/gui/style-guide.md` |
 | Player Database (ataxiaNDB) | `.claude/projects/ndb/README.md` |
 | The name of the system and its rename in stages | `docs/plans/system-rename.md` |
 | Setup Wizard (leviSetup) | `.claude/projects/setup-wizard/README.md` |

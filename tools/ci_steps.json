@@ -34,6 +34,8 @@
     {"id": "boonfacts-test", "what": "tools/boon_facts.py: where the code names a boon (code and trigger lines, not comments, tests or the seed), and its --changed view", "argv": ["tools/test_boon_facts.py"]},
     {"id": "budget", "what": "CLAUDE.md is within its byte ceiling (docs/adrs/002): new detail goes to its one home, not into that file", "argv": ["tools/check_context_budget.py"], "quick": true},
     {"id": "budget-test", "what": "the budget and the moves check", "argv": ["tools/test_check_context_budget.py"]},
+    {"id": "style", "what": "the UI style manual and the code agree: one border per meaning, echo tags in our palette, no colour outside the manual in a file that follows it", "argv": ["tools/check_style_guide.py"], "quick": true},
+    {"id": "style-test", "what": "the style gate's own tests", "argv": ["tools/test_check_style_guide.py"]},
     {"id": "release-test", "what": "the decisions of tools/release.py (tag-ready, post)", "argv": ["tools/test_release.py"]},
     {"id": "claim-test", "what": "tools/claim.py: one winner of two parallel takes and of two takeovers, the red-main decisions, the NEXT line of each refusal", "argv": ["tools/test_claim.py"]},
     {"id": "githooks-test", "what": ".githooks/pre-push refuses the bad release pushes and lets the good ones go", "argv": ["tools/test_githooks.py"]},

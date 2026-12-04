@@ -314,6 +314,8 @@ The `"?"` marker is set **separately** — `lbl:echo(MAP.hasUnexplored(r.num) an
 
 ### The buttons: ESCAPE and HIT AND RUN (2026-12-04)
 
+The map's cell and button colours are the model of the UI style manual (`.claude/projects/gui/style-guide.md`): change a colour there first, then here (gate `tools/check_style_guide.py`).
+
 `MAP.buildButtons()` (006:100) shrinks the grid container by `BUTTON_BAR` (26 px) and puts a bar of two `Geyser.Label`s under it: **ESCAPE** (`MAP.pressEscape` -> `S.playerOut`, the same as `mnem out`) and **HIT AND RUN** (`MAP.pressHitRun` -> `S.hitRunToggle`, the same as `mnem swarm hitrun now`). The labels are GUI objects, so they live in `ataxiagui.rippleMap`, never under the saved `ataxia` (`docs/adrs/001-no-gui-objects-in-saved-state.md`). `MAP.build` calls it; so do the load line and `sysLoadEvent`, because `MAP.build` returns early when the window exists (a script reload). `MAP.buttonState()` (006:144) reads the state with no side effect: `ESCAPE: LEAVING` / `HEALING` / `GOING BACK` (red, lit) while an order runs (`ataxiaTemp.mnemOut.stage`), `HIT AND RUN: ON` (amber, lit) while the player's press holds, `HIT AND RUN (running)` while an automatic cycle runs. What the buttons do: [07-explorer.md](07-explorer.md), "The SAFE room and the player's ESCAPE" and "The player's HIT AND RUN and the room rate".
 
 A visited cell's tooltip is the room name, and its `setClickCallback(function() MAP.walkTo(r.num) end)` uses a **direct function** (not a name-string callback) so it always resolves. Placeholder cells are inert — a no-op click callback and an `"unexplored"` tooltip.
