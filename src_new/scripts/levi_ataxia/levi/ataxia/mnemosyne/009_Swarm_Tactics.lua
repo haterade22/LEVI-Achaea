@@ -2563,18 +2563,23 @@ function S._panicDir()
   local walledShort = (type(walledLong) == "string" and MAP and MAP.shortDir
     and MAP.normDir and MAP.shortDir(MAP.normDir(walledLong))) or nil
   local back = S._backDir and select(1, S._backDir())
+  -- FWDSHORT IS A DOOR OF THE FUNNEL ROOM (2026-12-03, from a death). A re-entry that lands goes idle
+  -- without S.reset, so a hit and run's "se" outlived it; three rooms later the panic shut out "se",
+  -- the cleared room behind us, and tumbled w into two more horrors. Honour it only in that room.
+  local fwdShort = (S.state ~= "idle" and MAP and MAP.current ~= nil and MAP.current == S.funnelRoom)
+    and S.fwdShort or nil
   -- "BACK" CAN BE THE FIGHT ROOM (v4.7.444, from a death). `_backDir` reverses the LAST move. When
   -- the panic fires just after a retreat has landed, the last move WAS the retreat, so "back" is
   -- the room we fled: a 43% escape leapt north, the panic fired at 22% in the north room, and the
   -- tumble went south into the unbound fog elemental that killed us. The ranked scan below skips
   -- that door; this preference returned before it. Take "back" only when it leads to a CLEARED room
   -- (rank 1: visited, not just fled, not the swarm room) and is not the way into the swarm.
-  if back and back ~= walledShort and back ~= S.fwdShort and S._exitRank(back) == 1 then
+  if back and back ~= walledShort and back ~= fwdShort and S._exitRank(back) == 1 then
     return back
   end
   local room = MAP and MAP.rooms and MAP.current and MAP.rooms[MAP.current]
   if not (room and room.exits) then return nil end
-  local fwd = S.fwdShort and MAP.normDir and MAP.normDir(S.fwdShort)
+  local fwd = fwdShort and MAP.normDir and MAP.normDir(fwdShort)
   -- Also avoid tumbling INTO our own standing icewall (fight-in-place panic in a
   -- walled room): wallRaised stores the walled edge's LONG dir for this room.
   local walled = S.wallRaised and MAP.current and S.wallRaised[MAP.current]

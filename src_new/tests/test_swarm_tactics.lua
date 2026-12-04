@@ -697,6 +697,28 @@ describe("Roll Hide panic -- tumble back into the cleared room", function()
     S.swarmRoom, S.fwdShort = 100, "s"
     expect(S._panicDir()).toBe("s")
   end)
+
+  -- 2026-12-03 death (ripple 43): a hit and run re-entered "se"; the landing went idle with
+  -- fwdShort still "se". Three rooms on, DYING FAST shut out "se" -- the cleared room behind us --
+  -- and tumbled w into an unexplored room with two more dream horrors.
+  it("a hit and run's forward door does not follow us out of its funnel room", function()
+    fixture(3)
+    S.onTick(); S.decorate("attack", ";")   -- the pull out of 200
+    MAP.current = 100; mobs = 0; S.onTick() -- the funnel room
+    clock = clock + 10; S.onTick()          -- the re-entry
+    MAP.current = 200; mobs = 0
+    S.onTick()                              -- it lands: idle, no reset
+    expect(S.state).toBe("idle")
+    expect(S.fwdShort).toBe("n")            -- the precondition: the leftover door
+    -- The sweep goes on: 200 -e-> 300 (cleared) -s-> 400, which holds the horrors.
+    MAP.rooms[200].exits.east = 300
+    MAP.rooms[300] = { visited = true, exits = { west = 200, south = 400 } }
+    MAP.rooms[400] = { visited = true, exits = { north = 300, west = 500 } } -- 500: never seen
+    MAP.current, mobs = 400, 2
+    M.explore.fromRoom, M.explore.fromDir = 300, "s"
+    expect(select(1, S._backDir())).toBe("n")
+    expect(S._panicDir()).toBe("n")         -- the cleared room, not the unexplored w
+  end)
 end)
 
 -- BRAVADO affix (v4.7.206): "perpetually reckless and unable to benefit from shields,
