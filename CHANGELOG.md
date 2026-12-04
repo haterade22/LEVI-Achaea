@@ -2,6 +2,27 @@
 
 ---
 
+## 2026-12-03 - v4.7.598: a panic tumble goes back to the cleared room
+
+**Why.** The death of 2026-12-03 19:41 (ripple 43, dream horrors). We were webbed among two horrors at 50%, and DYING FAST sent a Roll Hide
+tumble. The room had two doors: se, the room that we had cleared 5 s before, and w, a room that we had never seen. The tumble went w into two
+more horrors, and Acrobat's 9 s of balance held us there until the last stand failed.
+
+The code refused se because of an old value. 20 s before, a hit and run went back in "se" from its funnel room and set `S.fwdShort`. The
+re-entry landed and went idle without `S.reset`, so the value stayed. Three rooms later the panic shut out se as "the way into the swarm".
+
+**What changes in play:** the panic tumble ignores the hit and run's forward door outside the funnel room.
+
+- `S._panicDir` (009) reads `S.fwdShort` only while a tactic runs (`S.state ~= "idle"`) and we stand in `S.funnelRoom`. This holds for the
+  choice of the door back and for the ranked scan.
+- In the funnel room while a tactic runs, nothing changes. In the swarm room during a pull, the forward door is no longer shut out: there it
+  points away from the funnel room. A last resort sets no forward door, so it does not change.
+- Test: `test_swarm_tactics.lua`, "a hit and run's forward door does not follow us out of its funnel room". It runs the real pull, funnel,
+  re-entry and landing, walks two rooms on, and expects the cleared door. Without the check it gets the unexplored one.
+
+The death analysis (`tools/wade_death.py`) wrote the fix and its test. A session read it against the code and the log before this release.
+Not in this release: the last stand gave its equilibrium to DIAGNOSE and not to the Hot Springs bloodboil. Another session works on that.
+
 ## 2026-12-03 - v4.7.597: an affix ends with its ripple
 
 **Why.** The death analysis looked at the two deaths of one afternoon (ripple 17, an unbound firestorm elemental). The log said "NOT leaving: Prey" again and again, and
