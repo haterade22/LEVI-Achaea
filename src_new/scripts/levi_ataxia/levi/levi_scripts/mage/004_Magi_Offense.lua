@@ -74,6 +74,8 @@ local _sd = {
   calcifications = 0,                        -- vv: fresh calcifications on this target (each one a salve window)
   frozenSeenWho = nil,                       -- vv/cc: this target was frozen at a round we sent
   stalledWho = nil,                          -- vv/cc: the glaciate route stalled on this target: the fire route
+  stormAt = nil, stormWho = nil,             -- our last stormhammer at the target (sent), and the reading before it
+  stormHpBefore = nil,
   efreetiSeenAt = nil,                       -- an efreeti ignition line, anyone's (025)
   efreetiRemindWho = nil,                    -- the target the efreeti reminder was given for
   lockWho = nil, lockSince = nil,            -- cc: when the joint lock last held on this target (selectSpell)
@@ -118,6 +120,7 @@ local _cd = {
   salveShort = 0.92,        -- s: the ordinary salve balance (median, kb/mechanics/clocks.md), x1.5 scalded
   burnCureExpire = 20,      -- xx: s without another burn mending and path 2 ends
   glaciateStallWindows = 2, -- vv/cc: this many fresh calcifications on a target never frozen: the fire route
+  stormhammerRetryAfter = 10, -- s: a stormhammer that did not lower the reading is tried again after this (stormOk)
   useArachnideye = false,   -- artefact toggle: arachnideye trample prefix
   useWebbomb = false,        -- artefact toggle: webbomb prefix
   -- Water route (ww, v4.7.421): glaciate a frozen target whose health is unknown or at most this
@@ -442,6 +445,7 @@ function magi.offense.reset()
   st.salveAt, st.salveWho, st.lockWho, st.lockSince = nil, nil, nil, nil
   st.salveLasts, st.salveRestoration, st.burnsOverLimbsAt, st.firePathWas, st.firePathWho = nil, nil, nil, nil, nil
   st.calcifications, st.frozenSeenWho, st.stalledWho = 0, nil, nil
+  st.stormAt, st.stormWho, st.stormHpBefore = nil, nil, nil
   st.efreetiAt = nil        -- the efreeti stamps are per target; a target change starts clean (review item 5)
   st.shalestorm = false
   st.scintillaSpark = false
@@ -613,10 +617,10 @@ function magi.offense.pickSpell(rec)
       -- meteorite lands 4 s after the cast, so a frozen target or the window gets the erode that breaks it at once.
       kill = kill or (frozen and "glaciate")
         or (mode == "water" and magi.offense.freezeWindow() and "a freeze in the salve window")
-        or (hpAtMost(hp, magi.offense.config.stormhammerThreshold) and "stormhammer")
+        or (hpAtMost(hp, magi.offense.config.stormhammerThreshold) and magi.offense.stormOk() and "stormhammer")
     else
       kill = kill or (frozen and hypothermia and freso and "glaciate")
-        or (hpAtMost(hp, mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and "stormhammer")
+        or (hpAtMost(hp, mode == "group" and 50 or magi.offense.config.stormhammerThreshold) and magi.offense.stormOk() and "stormhammer")
     end
     return magi.offense.selectMeteorite(rec, kill)
   end
@@ -648,10 +652,11 @@ function magi.offense.pickSpell(rec)
 
   --=== PRIORITY 4: STORMHAMMER (low HP kill) ===--
   local _, hpText = magi.offense.killHealth()
-  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
-    return wGo(rec, magi.offense.STORM, "P4 stormhammer kill: health %s is at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
+  local stormGo, stormWhy = magi.offense.stormOk()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) and stormGo then
+    return wGo(rec, magi.offense.STORM, "P4 stormhammer kill: health %s is at or under %s%%; %s", hpText, magi.offense.config.stormhammerThreshold, stormWhy)
   end
-  wSk(rec, "stormhammer", "P4: health %s is not at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "P4: health %s (at or under %s%% needed); %s", hpText, magi.offense.config.stormhammerThreshold, stormWhy)
 
   --=== PRIORITY 5: SHALESTORM+SCINTILLA (free calcify when shalestorm active) ===--
   if magi.offense.scintillaReady(burning) then
@@ -713,9 +718,10 @@ function magi.offense.selectSpell()
   if spell == magi.offense.STORM then
     if magi.storm and magi.storm.fire then
       magi.storm.selectTargets()
-      magi.storm.fire()
+      magi.storm.fire()   -- it stamps the stormhammer itself (noteStorm), as the aliases' sends through it do
       return nil -- storm.fire sends directly
     end
+    magi.offense.noteStorm(target)
     return "cast stormhammer at " .. target
   end
   return spell
@@ -990,6 +996,41 @@ function magi.offense.killHealth()
   return nil, "none: no reading of this target"
 end
 
+-- THE STORMHAMMER'S EXIT (the sim's trace, vv at eq 0.779, S1 seed 1000005: from 25% every round was a stormhammer,
+-- about 4.7 s of equilibrium each, for 38 s, and the target's sips kept pace: 25 -> 19 -> 27 -> 25 -> 23 -> 21 -> 19
+-- -> 17, no kill, and no route went on). A stormhammer is cast again only when it is the first at this target, or the
+-- stamped reading taken AFTER our last one is lower than the one before it. Otherwise the route goes on (its own
+-- setup, conflagrate, destroy, glaciate), and the stormhammer is tried again stormhammerRetryAfter (10) s after the
+-- last. Every kill site asks this (P2's shield kill, P4, xx, vv, cc, group mode). Returns ok and the reason with the
+-- two readings, for the decision log.
+function magi.offense.noteStorm(who)
+  if not isOurs(who) then return end
+  local st = magi.offense.state
+  st.stormAt, st.stormWho = getEpoch(), who
+  st.stormHpBefore = (magi.offense.killHealth())
+end
+
+function magi.offense.stormOk()
+  local st = magi.offense.state
+  if not (st.stormAt and isOurs(st.stormWho)) then return true, "the first stormhammer at this target" end
+  local hp = magi.offense.killHealth()
+  local at = ataxiaTemp and ataxiaTemp.lastAssessAt
+  local after = (hp and type(at) == "number" and at > st.stormAt) and hp or nil
+  local before = st.stormHpBefore
+  local function pct(v) return v and (v .. "%") or "none" end
+  if after and before and after < before then
+    return true, string.format("the last stormhammer lowered the reading: %s before it, %s after", pct(before), pct(after))
+  end
+  local since = getEpoch() - st.stormAt
+  local retry = magi.offense.config.stormhammerRetryAfter
+  if since >= retry then
+    return true, string.format("a retry: the last stormhammer (%.1f s ago, %s s or more) did not lower the reading: %s before it, %s after",
+      since, retry, pct(before), pct(after))
+  end
+  return false, string.format("the last stormhammer (%.1f s ago) did not lower the reading: %s before it, %s after; the route goes on, a retry %s s after it",
+    since, pct(before), pct(after), retry)
+end
+
 ----------------------------------------------------------------
 -- The frozen finisher (vv and cc, v4.7.615): Pharaus's [1]
 ----------------------------------------------------------------
@@ -1161,10 +1202,11 @@ function magi.offense.selectFireRoute(rec)
   wSk(rec, "fire path " .. (3 - path), "%s: %s", route, pathWhy)
   local FIRE = { "fire" }
 
-  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
-    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
+  local stormGo, stormWhy = magi.offense.stormOk()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) and stormGo then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%; %s", route, hpText, magi.offense.config.stormhammerThreshold, stormWhy)
   end
-  wSk(rec, "stormhammer", "%s: health %s is not at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "%s: health %s (at or under %s%% needed); %s", route, hpText, magi.offense.config.stormhammerThreshold, stormWhy)
 
   -- The old P3, kept: a target that is frozen AND hypothermic (an ally's work, or ours) cannot cure frozen, and a
   -- glaciate does "terrible damage upon those that are already frozen" (Elementalism.wiki:218). The fire route lays
@@ -1292,10 +1334,11 @@ function magi.offense.selectGlaciateRoute(rec)
   wSk(rec, "glaciate", "%s: the target is not frozen", route)
 
   local hp, hpText = magi.offense.killHealth()
-  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
-    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
+  local stormGo, stormWhy = magi.offense.stormOk()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) and stormGo then
+    return wGo(rec, magi.offense.STORM, "%s stormhammer kill: health %s is at or under %s%%; %s", route, hpText, magi.offense.config.stormhammerThreshold, stormWhy)
   end
-  wSk(rec, "stormhammer", "%s: health %s is not at or under %s%%", route, hpText, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "%s: health %s (at or under %s%% needed); %s", route, hpText, magi.offense.config.stormhammerThreshold, stormWhy)
 
   -- THE TORSO KILL: they did not cure the calcified torso, so they are not off salve and the freezes will not stick.
   if magi.offense.torsoUncured() then
@@ -1402,10 +1445,11 @@ function magi.offense.selectLockSpell(rec)
   local function has(a) return magi.offense.getAffProb(a) >= 0.5 end
   local function go(spell, why, ...) return wGo(rec, spell .. " at " .. t, "lock " .. why, ...) end
 
-  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) then
-    return wGo(rec, magi.offense.STORM, "lock: health %s is at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
+  local stormGo, stormWhy = magi.offense.stormOk()
+  if hpAtMost(hp, magi.offense.config.stormhammerThreshold) and stormGo then
+    return wGo(rec, magi.offense.STORM, "lock: health %s is at or under %s%%; %s", hpText, magi.offense.config.stormhammerThreshold, stormWhy)
   end
-  wSk(rec, "stormhammer", "lock: health %s is not at or under %s%%", hpText, magi.offense.config.stormhammerThreshold)
+  wSk(rec, "stormhammer", "lock: health %s (at or under %s%% needed); %s", hpText, magi.offense.config.stormhammerThreshold, stormWhy)
   -- [1] FINISHER
   if has("frozen") then return magi.offense.frozenFinisher(rec, "lock") end
   -- THE LOCK DOES NOT COME (plan S): a target that cures it as fast as we give it is frozen the other way.
@@ -1524,10 +1568,11 @@ function magi.offense.selectGroupSpell(rec)
   local hp, hpText = magi.offense.killHealth()
 
   -- Stormhammer at higher threshold for group (50% instead of 25%). A friend's call is a stamped reading too.
-  if hpAtMost(hp, 50) then
-    return wGo(rec, magi.offense.STORM, "group mode stormhammer: health %s is at or under 50%%", hpText)   -- selectSpell sends it (v4.7.430: this sent it itself)
+  local stormGo, stormWhy = magi.offense.stormOk()
+  if hpAtMost(hp, 50) and stormGo then
+    return wGo(rec, magi.offense.STORM, "group mode stormhammer: health %s is at or under 50%%; %s", hpText, stormWhy)   -- selectSpell sends it (v4.7.430: this sent it itself)
   end
-  wSk(rec, "stormhammer", "group mode: health %s is not at or under 50%%", hpText)
+  wSk(rec, "stormhammer", "group mode: health %s (at or under 50%% needed); %s", hpText, stormWhy)
 
   -- Emanation fire at cap (damage)
   if r.fire == 3 then

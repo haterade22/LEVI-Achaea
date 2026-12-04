@@ -1058,6 +1058,80 @@ describe("the plan S review (Kimi, Grok): fixes", function()
   end)
 end)
 
+describe("the stormhammer's exit (the sim's trace: vv at eq 0.779, S1 seed 1000005, 38 s of stormhammers, no kill)", function()
+  local STORM = T("cast stormhammer at <T>")
+  -- Our ASSESS of the target, stamped now (698).
+  local function assess(hp) ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = hp, NAME, clock end
+
+  it("again only when the reading after it fell; else the route goes on, and a retry after 10 s", function()
+    for _, mode in ipairs({ "fire", "water", "lock", "salve", "group" }) do
+      world({ mode = mode, scalded = true, hp = 25, reso = { earth = 1 } })
+      expect(round()).toBe(STORM)                      -- the first one
+      clock = clock + 2; assess(19)                    -- the reading after it: lower
+      local ok, why = magi.offense.stormOk()
+      expect(ok).toBeTrue()
+      expect(why).toContain("25% before it, 19% after")
+      expect(round()).toBe(STORM)
+      clock = clock + 2; assess(27)                    -- they sipped: higher
+      ok, why = magi.offense.stormOk()
+      expect(ok).toBeFalse()
+      expect(why).toContain("19% before it, 27% after")
+      local pick = round()
+      if pick == STORM then error(mode .. ": a stormhammer that did not lower the reading went again") end
+      clock = clock + 4; assess(25)                    -- 6 s after it, still not lower than 19: the route
+      expect(round() ~= STORM).toBeTrue()
+      clock = clock + 4; assess(25)                    -- 10 s after it: the retry
+      ok, why = magi.offense.stormOk()
+      expect(ok).toBeTrue()
+      expect(why).toContain("a retry")
+      expect(why).toContain("19% before it, 25% after")
+      expect(round()).toBe(STORM)
+    end
+  end)
+
+  it("no reading after it yet counts as not lower; the retry setting is merged; a new target starts over", function()
+    world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
+    expect(round()).toBe(STORM)
+    clock = clock + 2                                  -- the reading is still the one before it
+    expect(round() ~= STORM).toBeTrue()
+    magi.offense.config.stormhammerRetryAfter = 2
+    expect(round()).toBe(STORM)
+    magi.offense.config.stormhammerRetryAfter = 10
+    magi.offense.reset()
+    expect((magi.offense.stormOk())).toBeTrue()
+  end)
+
+  it("P2: the shield kill waits for the same exit (no erode for a stormhammer that will not go)", function()
+    world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
+    expect(round()).toBe(STORM)
+    clock = clock + 2; assess(24)
+    affs({ "shield" })
+    expect(round() ~= T("cast erode at <T> maintain")).toBeTrue()
+    clock = clock + 9; assess(24)
+    expect(round()).toBe(T("cast erode at <T> maintain"))
+  end)
+
+  it("a stormhammer sent through magi.storm (005) is stamped too, for our target only", function()
+    local savedStorm = magi.storm
+    local ran, why = pcall(dofile, MAGE .. "005_Stormhammer_Targeting.lua")
+    if not ran then magi.storm = savedStorm; error(why, 0) end
+    local savedSelect = magi.storm.selectTargets
+    world({ mode = "fire", scalded = true, hp = 20, reso = { earth = 1 } })
+    magi.storm.selectTargets = function() magi.storm.targets = { "Somebody", NAME } end
+    magi.offense.dispatch()
+    local st = magi.offense.state
+    expect(st.stormWho).toBe(NAME)
+    expect(st.stormHpBefore).toBe(20)
+    expect(sent[#sent]:find("cast stormhammer at Somebody and " .. NAME, 1, true) ~= nil).toBeTrue()
+    magi.storm.selectTargets = function() magi.storm.targets = { "Somebody" } end
+    magi.offense.reset()
+    magi.offense.dispatch()
+    expect(st.stormWho).toBeNil()
+    magi.storm.selectTargets = savedSelect
+    magi.storm = savedStorm
+  end)
+end)
+
 describe("the settings survive a reload", function()
   it("a reload of 004 keeps a value set since, and adds a key it did not have", function()
     magi.offense.config.glaciateBelow = 45

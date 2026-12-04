@@ -61,12 +61,15 @@ before. `xx`'s path 2 counts a limb only at 50% or more and lapses 20 s after th
 each way; path 2 casts shalestorm at earth 2 or more; a target change clears the efreeti stamps. **The fallback**:
 after two fresh calcifications on a target never frozen, `vv` (and `cc`, which reaches it after 12 s without the
 lock) switches that target to the fire route ("glaciate stalled: fire"), because the sim found the glaciate route
-stalls against a perfect server-side curer.
+stalls against a perfect server-side curer. **The stormhammer's exit**: the sim then showed 38 s of stormhammers at
+25% with no kill, as the target's sips kept pace. A stormhammer now goes again only when the reading after our last
+one is lower than the one before it (or it is the first); otherwise the route goes on, and it is tried again after
+10 s (`stormhammerRetryAfter`). Every kill site, and a send through `magi.storm`, takes part.
 
-**Tests.** `test_magi_pharaus.lua` (48): every route through the real V3, offense, aliases and triggers, and walks of
+**Tests.** `test_magi_pharaus.lua` (52): every route through the real V3, offense, aliases and triggers, and walks of
 `xx` (both paths), `vv` (torso cured, and not) and `cc` through a model of resonance and its fade; each fix was broken
 back (fire 3 held, the 004 record, the 025 count, path 2's conflagrate gate, the asthma gate, P6's torso, the freeze
-window; plan S's 22 cases and the review's 22) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
+window; plan S's 22 cases, the review's 22 and the stormhammer's 12) and a test failed. Tests that pinned the old fire, water and lock behaviour now use salve mode for P3-P8, or
 assert the new routes. The tutorial's duel lessons and `magi help` describe the routes.
 
 ---
