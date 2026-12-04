@@ -2786,11 +2786,16 @@ describe("Rimewrought affix -- the tattoos that stop working", function()
 
   it("the basher stops spending actions on a shield that cannot work", function()
     local saved = mnemRimewrought
+    ataxiaBasher = ataxiaBasher or {}
+    local savedIn = ataxiaBasher.inMnemosyne
+    ataxiaBasher.inMnemosyne = true -- an affix flag counts only in the tower (basher/001 affixInTower)
     mnemRimewrought = false
-    expect(ataxiaBasher_tattoosDead()).toBeFalse()
+    local off = ataxiaBasher_tattoosDead()
     mnemRimewrought = true
-    expect(ataxiaBasher_tattoosDead()).toBeTrue()
-    mnemRimewrought = saved
+    local on = ataxiaBasher_tattoosDead()
+    mnemRimewrought, ataxiaBasher.inMnemosyne = saved, savedIn
+    expect(off).toBeFalse()
+    expect(on).toBeTrue()
   end)
 
   it("the lock-breaker drops the shield half, and the tree with it", function()

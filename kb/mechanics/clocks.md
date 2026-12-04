@@ -431,7 +431,7 @@ A sample counts as "with" when any prompt during that clock shows the affliction
 | ours | 26 | 32185 | 0 | 0 | 0 |
 | sentinel | 6 | 7030 | 49 | 0 | 0 |
 
-A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKnyyy` has prompts with no time in them, so it is skipped.
+A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log is skipped when no prompt family reads its lines: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its own target lines and not its prompts, and `bravado-blazing-deaths` has a time before every line, so the `^` of each family never matches.
 
 | Id | File | Family | Logger | Filed | Version | Prompts | Wrapped | .00 fixed | Note |
 |---|---|---|---|---|---|---|---|---|---|
@@ -444,7 +444,7 @@ A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKn
 | t54WWU6b | 2026-10-11_mystor_shikudo-vs-shaman_loss_t54WWU6b.txt | mystor | Mystor | 2026-10-11 | - | 781 | 0 | 0 |  |
 | defender | 2026-10-11_runewarden-snb-vs-shikudo_defender.txt | claes | Claes | 2026-10-11 | - | 327 | 11 | 0 |  |
 | attacker | 2026-10-11_shikudo-vs-runewarden-snb_attacker.txt | earth | Shikudo attacker (unnamed) | 2026-10-11 | - | 376 | 0 | 1 |  |
-| o6UKnyyy | 2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt | none | - | 2026-10-19 | - | 0 | 0 | 0 | skipped: 222 prompts with no time in them |
+| o6UKnyyy | 2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt | none | - | 2026-10-19 | - | 0 | 0 | 0 | skipped: no prompt family reads it (222 prompts with no time in them) |
 | shikudo-group-mhaldor | 2026-10-27_shikudo-group-mhaldor.txt | sentinel | Ours, client log | 2026-10-27 | - | 643 | 0 | 0 | same fight as ours/2026-10-27_112717_Tabethys, out of the pools |
 | s98kPGv6 | 2026-11-01_claes_runewarden-vs-airlord_loss_s98kPGv6.txt | claes | Claes | 2026-11-01 | - | 314 | 16 | 0 |  |
 | claes/LcJC-rJ5 | 2026-11-01_claes_runewarden-vs-apostate_loss_LcJC-rJ5.txt | claes | Claes | 2026-11-01 | - | 193 | 56 | 0 |  |
@@ -469,9 +469,9 @@ A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKn
 | shikudo-group-alias-2 | 2026-11-03_shikudo-group-alias-2.txt | sentinel | Ours, client log | 2026-11-03 | - | 1880 | 0 | 0 | same fight as ours/2026-11-03_102138_Tabethys, out of the pools |
 | shikudo-group-alias | 2026-11-03_shikudo-group-alias.txt | sentinel | Ours, client log | 2026-11-03 | - | 3739 | 0 | 0 | same fight as ours/2026-11-03_081009_Froedine, out of the pools |
 | serpent-spar-saibel | 2026-11-07_serpent-spar-saibel.txt | sentinel | Ours, client log | 2026-11-07 | - | 174 | 0 | 0 | same fight as ours/2026-11-07_164635_Saibel, out of the pools |
-| mtfwoA4F | 2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt | none | - | 2026-11-14 | - | 0 | 0 | 0 | skipped: 0 prompts with no time in them |
+| mtfwoA4F | 2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt | none | - | 2026-11-14 | - | 0 | 0 | 0 | skipped: no prompt family reads it (0 prompts with no time in them) |
 | mnemosyne-nightmare-death | 2026-11-20_mnemosyne-nightmare-death.txt | sentinel | Ours, client log | 2026-11-20 | - | 83 | 0 | 0 |  |
-| bravado-blazing-deaths | 2026-12-04_bravado-blazing-deaths.txt | none | - | 2026-12-04 | - | 0 | 0 | 0 | skipped: 0 prompts with no time in them |
+| bravado-blazing-deaths | 2026-12-04_bravado-blazing-deaths.txt | none | - | 2026-12-04 | - | 0 | 0 | 0 | skipped: no prompt family reads it (0 prompts with no time in them) |
 | ours/201153_Tabethys | 2026-10-12_201153_Tabethys.log | ours | Ours, recorder (Alchemist) | 2026-10-12 | 4.7.418 | 90 | 0 | 0 |  |
 | ours/112717_Tabethys | 2026-10-27_112717_Tabethys.log | ours | Ours, recorder (Monk) | 2026-10-27 | 4.7.450 | 3311 | 0 | 0 |  |
 | ours/135412_Tabethys | 2026-10-27_135412_Tabethys.log | ours | Ours, recorder (Infernal) | 2026-10-27 | 4.7.450 | 3930 | 0 | 0 |  |

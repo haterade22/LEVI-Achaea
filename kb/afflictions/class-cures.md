@@ -100,7 +100,8 @@ affliction." (`mnemosyne/010_Boon_Seed.lua`). It needs no code. The game cures t
 and GMCP reports it. Whether FITNESS counts as that ability is not known.
 CAPTURED (OURS, `kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt`, a Magi's bloodboil with the
 Miracle and Hot Springs boons): after the first cure line ("Your shyness has been cured. You can now face
-the world boldly.") comes "As if by miracle, you lift another affliction from yourself." The line is
+the world boldly.") comes "As if by miracle, you lift another affliction from yourself." The Hot Springs
+heal line "Warmth floods your veins, lifting the pain that plagues you in body and mind." is CONFIRMED (OURS, kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt): Warmth rows 180, 1199, 1676, 2227, 3402 and 4409 are 40-115 s apart; the bloodboil casts at rows 3532-3534 (09:45:36.628) and 4535-4537 (09:47:31.687) came 10.6 s and 10.2 s after the Warmth rows 3402 (09:45:26.071) and 4409 (09:47:21.530), and printed no Warmth line. The line follows the boon's 30 s cooldown. The line is
 class-agnostic and is highlighted (`magi_offense_tracking/034_Miracle_Cure.lua`). Bloodboil has its own
 cooldown: "You have not recovered enough to boil your blood again as of yet." is the refusal
 (`kb/raw/live/reflection_greater_elemental_2026-11-29.txt`); the cast line, the ready line and the refusal

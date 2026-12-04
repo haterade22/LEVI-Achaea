@@ -159,6 +159,13 @@ function ataxiaBasher_onDeath(verified)
   if ataxiaBasher_lastStandForget then ataxiaBasher_lastStandForget("we died") end
   -- Hidden health (2026-12-04, basher/018): the estimate ends with us; a rebirth starts a new one.
   if ataxia_hiddenHpReset then pcall(ataxia_hiddenHpReset, "we died") end
+  -- The player's ESCAPE order and the DIAGNOSE wait end with us too (2026-12-04 review): the order
+  -- (mnemosyne/009 S.outForget) lived OUT_MAX s and walked a rebirth back toward a dead fight, and the
+  -- wait (basher/001 ataxiaBasher_diagnoseEnd) held the first rounds after it for an answer that the
+  -- death's `cq all` had deleted. Above the early return: the ESCAPE button works with the basher off.
+  local SWd = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  if SWd and SWd.outForget then pcall(SWd.outForget, "we died") end
+  if ataxiaBasher_diagnoseEnd then pcall(ataxiaBasher_diagnoseEnd, "we died") end
   if not ataxiaBasher.enabled then return end
 
   -- Save safe room before anything else

@@ -582,6 +582,7 @@ describe("Shadow Tempo -- keep the back position while it is doubled", function(
     -- 2+-target only). Stubbed to 2 so charm/trill are eligible and the ONLY thing deciding
     -- them is the boon -- which is what these tests are about.
     ataxiaBasher_validTargets = function() return 2 end
+    ataxiaBasher.inMnemosyne = true -- a boon exists only in the tower (basher/001 affixInTower)
     gmcp.Char.Status.class = "Bard"
     mnemShadowTempo = boon
     bardtempo = tempo
@@ -631,8 +632,13 @@ describe("Shadow Tempo -- keep the back position while it is doubled", function(
   it("reads the position feed the tempo triggers already maintain", function()
     mnemShadowTempo = true
     bardtempo = "back"
+    ataxiaBasher.inMnemosyne = true
     expect(ataxiaBasher_bardDoubledBack()).toBeTrue()
     bardtempo = "side"
+    expect(ataxiaBasher_bardDoubledBack()).toBeFalse()
+    -- 2026-12-04: a boon flag left over from the tower counts for nothing outside it.
+    bardtempo = "back"
+    ataxiaBasher.inMnemosyne = false
     expect(ataxiaBasher_bardDoubledBack()).toBeFalse()
     mnemShadowTempo = false
     bardtempo = nil

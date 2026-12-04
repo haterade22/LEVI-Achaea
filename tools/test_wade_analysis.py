@@ -1205,7 +1205,7 @@ class DecisionJoin(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             db.write_db(os.path.join(d, "wades.db"), decision_wades(), {}, [], {})     # an old caller: no decision argument
             self.assertEqual(self.sql(os.path.join(d, "wades.db"), "select count(*) from decisions"), [(0,)])
-        self.assertEqual(db.read_decisions(os.path.join(tempfile.gettempdir(), "no-such-decision-folder-lv")), {"d": [], "e": []})
+        self.assertEqual(db.read_decisions(os.path.join(tempfile.gettempdir(), "no-such-decision-folder-lv")), {"d": [], "e": [], "unplaced": 0})
 
     def test_a_small_step_back_is_no_new_day_and_a_big_one_is(self):
         text = LOG_HEAD.replace("23:57:30", "10:00:00") + "10:00:05.000 D 1 a | hold h: w\n10:00:04.000 D 2 a | hold h: w\n20:00:00.000 D 3 a | hold h: w\n01:00:00.000 D 4 a | hold h: w\n"
@@ -1214,6 +1214,31 @@ class DecisionJoin(unittest.TestCase):
                 f.write(text)
             got = [round(r["t"] - time.mktime((2026, 12, 3, 10, 0, 0, 0, 0, -1))) for r in db.read_decisions(d)["d"]]
         self.assertEqual(got, [5, 4, 36000, 54000], "10:00:05 then 10:00:04 is the order of the writes; 20:00 then 01:00 is the next day")
+
+    def test_the_real_shape_across_midnight_the_old_days_rows_come_before_the_new_header(self):
+        # What 034 writes (a probe of the real script): the new file's first lines are the OLD day's rows, then its header.
+        text = ("23:59:59.700 D 2 swarm | hold h: w\n"
+                "# LEVI decision log | version 4.7.603 | started 2026-12-04 00:00:00 | class Magi\n"
+                "00:00:00.300 D 3 kite | hold h: w\n00:00:01.000 E (MNEM): later\n")
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "2026-12-04_000000_Magi.log"), "w", encoding="utf-8") as f:
+                f.write(text)
+            out = db.read_decisions(d)
+        mid = time.mktime((2026, 12, 4, 0, 0, 0, 0, 0, -1))
+        self.assertEqual([round(r["t"] - mid, 3) for r in out["d"]], [-0.3, 0.3])
+        self.assertEqual([round(r["t"] - mid, 3) for r in out["e"]], [1.0])
+        self.assertEqual(out["unplaced"], 0)
+
+    def test_a_file_with_no_header_is_counted_not_dropped_silently(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "2026-12-04_000000_Magi.log"), "w", encoding="utf-8") as f:
+                f.write("00:00:00.300 D 3 kite | hold h: w\n00:00:01.000 E (MNEM): x\n")
+            out = db.read_decisions(d)
+            path = os.path.join(d, "wades.db")
+            with contextlib.redirect_stdout(io.StringIO()):
+                db.write_db(path, decision_wades(), {}, [], {}, out)
+            self.assertEqual((out["d"], out["e"], out["unplaced"]), ([], [], 2))
+            self.assertEqual(self.sql(path, "select value from meta where key='decision_unplaced'"), [("2",)])
 
     def test_part_files_go_on_from_one_another(self):
         with tempfile.TemporaryDirectory() as d:

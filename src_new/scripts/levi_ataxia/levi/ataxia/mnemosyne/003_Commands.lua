@@ -449,7 +449,7 @@ function M.command(rest)
           .. tostring(hc.hitRunFrom) .. "<reset>, in a room where one attack took <cyan>" .. tostring(hc.hitRunHit)
           .. "<reset> health or more; at any wade, in a room whose denizens took <cyan>"
           .. (rate > 0 and (rate .. "%") or "(off)") .. "<reset> of our health in "
-          .. tostring(S.HIT_RUN_RATE_WINDOW or 6) .. " s: hit, step out, one heal, back in."
+          .. tostring((S.hitRunRateWindow and S.hitRunRateWindow()) or 6) .. " s: hit, step out, one heal, back in."
           .. " <grey>mnem swarm hitrun now<reset> = this room, by hand.")
       elseif sub == "recoverat" then
         local n = tonumber(rest2)

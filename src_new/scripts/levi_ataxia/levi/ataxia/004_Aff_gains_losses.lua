@@ -123,8 +123,16 @@ function gotUnknownAff()
 		ataxia.afflictions.unknown = nil
 		return
 	end
-	if ataxia.vitals.hp == ataxia.vitals.maxhp and ataxia.vitals.mp == ataxia.vitals.maxmp then
+	-- UNDER BRAVADO THE VITALS ALWAYS READ FULL (2026-12-04 review): the affix keeps us reckless for the
+	-- whole ripple, so full vitals say nothing about this affliction, and reading each one as recklessness
+	-- left every hidden affliction uncounted. Count it as the branch below does.
+	local bravado = ataxiaBasher_bravado and ataxiaBasher_bravado()
+	if not bravado and ataxia.vitals.hp == ataxia.vitals.maxhp and ataxia.vitals.mp == ataxia.vitals.maxmp then
 		send("curing predict recklessness")
+		-- The prediction is hidden health (basher/018 ataxia_healthHidden): no flag comes for it, so it is
+		-- stamped here, on the game's hidden-affliction line (trigger 715) that called us.
+		ataxiaTemp = ataxiaTemp or {}
+		ataxiaTemp.recklessPredictedAt = getEpoch()
 		ataxia_prioRecklessness("predicted from full vitals")
 	elseif not ataxiaTemp.lokiCheck then
 		tempLineTrigger(1, 1, [[confirmedUnknownAff()]])

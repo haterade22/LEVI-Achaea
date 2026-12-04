@@ -59,6 +59,7 @@ local WATCHDOG = 30 -- seconds of no progress (no arrival / no denizen change) b
 local HAEMO_MOVE_HP = 90 -- Haemophiliac affix: hold navigation below this HP% (kills bleed thousands)
 local HAEMO_MOVE_BLEED = 50 -- ...and while bleeding above this (SSC clots it down; we stand still meanwhile)
 local FRACTURE_STALL = 20 -- Death's Demise fracture hold: release after this many seconds with no stack cured
+local HIDDEN_HOLD_STALL = 20 -- a 90% hold while health is hidden: release after this many seconds with no rise of the estimate
 local MAX_PATROL_LOOPS = 3 -- fruitless full patrol loops (hunting the boss) before giving up
 local MAX_ICE_SLIPS = 15 -- re-send a move this many times after slipping on ice before giving up on the exit
 -- A TACTICAL move gets a far smaller budget (v4.7.243). 15 re-sends is defensible for an idle
@@ -1956,8 +1957,58 @@ end
 -- confirmed run end.
 function M._lastWordHold()
   if not mnemLastWord then return false end
+  return (M._hpHoldWaits(HAEMO_MOVE_HP))
+end
+
+-- THE HEALTH CLAUSE OF A SWEEP HOLD (the Haemophiliac, Last Word and spawn-on-kill holds; 2026-12-04
+-- review). TRUE while health (the estimate while it is hidden, basher/018) is under `bar`.
+--
+-- While health is hidden, these holds waited without end: out of combat the estimate rises only on a
+-- heal line, and the sip floor holds it at the sip line (80), under the 90 bar, so the 1.5 s re-tick
+-- of M._exploreTick ran forever. Two rules now:
+--   1. The bar goes through ataxia_hiddenHealBar (018), the one rule the swarm's heal bars read too:
+--      while the sip floor proves its line (80 or more), a bar above that line is the line.
+--   2. A hold must always end, so it STALLS OUT, as the fracture hold does (FRACTURE_STALL): while
+--      health is hidden, HIDDEN_HOLD_STALL s with no rise of the estimate (no heal line, no floor:
+--      anorexia, curing paused, sipping off, a sip line under 80 or not known) release it for this room,
+--      with the reason echoed. Any rise restarts the clock. The release is kept for the room
+--      (`released`); a fight here or a room change starts a new wait.
+-- While health is visible nothing changes: regeneration and every sip show on the prompt.
+-- Second return when it lets go: "stalled".
+-- The bar the 90% holds wait for, as their echo says it: 90, or the sip line that hidden health
+-- proves (ataxia_hiddenHealBar, basher/018), which is what M._hpHoldWaits waits for.
+function M._hpHoldBar()
+  local need = ataxia_hiddenHealBar and ataxia_hiddenHealBar(HAEMO_MOVE_HP)
+  return tonumber(need) or HAEMO_MOVE_HP
+end
+
+function M._hpHoldWaits(bar)
   local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
-  return hp < HAEMO_MOVE_HP
+  local need, barWhy = bar, nil
+  if ataxia_hiddenHealBar then need, barWhy = ataxia_hiddenHealBar(bar) end
+  need = tonumber(need) or bar
+  if hp >= need then return false end
+  local why = ataxia_healthHidden and ataxia_healthHidden()
+  if not why then
+    M.explore._hiddenWait = nil
+    return true
+  end
+  local now = (getEpoch and getEpoch()) or os.time()
+  local room = MAP and MAP.current
+  local w = M.explore._hiddenWait
+  if not w or w.room ~= room then
+    w = { room = room, at = now, best = hp }
+    M.explore._hiddenWait = w
+  end
+  if w.released then return false, "stalled" end
+  if hp > w.best then w.best, w.at = hp, now end
+  if now - w.at < HIDDEN_HOLD_STALL then return true end
+  w.released = true
+  local msg = "health is hidden (" .. tostring(why) .. "): no line raised the estimate (" .. hp .. "%) toward "
+    .. need .. "% in " .. HIDDEN_HOLD_STALL .. "s" .. (barWhy and (" (" .. tostring(barWhy) .. ")") or "")
+  M._exploreEcho("<indian_red>Hidden health<reset> -- " .. msg .. "; moving on.")
+  if ataxia_decision then ataxia_decision("explore", "move on", msg) end
+  return false, "stalled"
 end
 
 -- Death's Demise fracture hold (v4.7.449, user: "If we have death's demise, we should wait until
@@ -2023,8 +2074,8 @@ function M._haemoHold()
   if not mnemHaemophiliac then return false end
   local v = ataxia and ataxia.vitals
   local bleed = tonumber(v and v.bleed) or 0
-  local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
-  return bleed >= HAEMO_MOVE_BLEED or hp < HAEMO_MOVE_HP
+  if bleed >= HAEMO_MOVE_BLEED then return true end
+  return (M._hpHoldWaits(HAEMO_MOVE_HP)) -- the estimate while health is hidden, with its bound
 end
 
 -- THE HOT SPRINGS HEAL BEFORE THE SWEEP WALKS ON (2026-11-29; user: "we should be using this in all
@@ -2113,6 +2164,7 @@ function M._exploreTick()
     -- boss-hunt counter. Announce once per room, not every tick.
     M.explore.patrolLoops = 0
     M.explore._fracWait = nil -- a fight restarts the fracture wait (and its stall clock)
+    M.explore._hiddenWait = nil -- and the hidden-health wait of the 90% holds (M._hpHoldWaits)
     M.explore._boil = nil -- and the Hot Springs cast of this room (one per clear)
     if M.explore.fightingRoom ~= MAP.current then
       M.explore.fightingRoom = MAP.current
@@ -2152,7 +2204,7 @@ function M._exploreTick()
     if not M.explore._lastWordWait then
       M.explore._lastWordWait = true
       local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
-      M._exploreEcho("<indian_red>Last Word<reset> -- denizens explode on death; healing to 90% before moving on"
+      M._exploreEcho("<indian_red>Last Word<reset> -- denizens explode on death; healing to " .. M._hpHoldBar() .. "% before moving on"
         .. " (at " .. hp .. "%).")
     end
     M._scheduleTick(1.5)
@@ -2170,7 +2222,7 @@ function M._exploreTick()
     if not M.explore._spawnWait then
       M.explore._spawnWait = true
       local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
-      M._exploreEcho("<indian_red>" .. tostring(spawnAffix) .. "<reset> -- a kill can spawn an enemy; healing to 90% before moving on"
+      M._exploreEcho("<indian_red>" .. tostring(spawnAffix) .. "<reset> -- a kill can spawn an enemy; healing to " .. M._hpHoldBar() .. "% before moving on"
         .. " (at " .. hp .. "%).")
     end
     M._scheduleTick(1.5)

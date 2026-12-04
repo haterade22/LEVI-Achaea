@@ -249,7 +249,9 @@ local function attackRound()
     if see == "send" then
       local sepM = (ataxia.settings and ataxia.settings.separator) or ";"
       whyPick("mindseye", "blind with no mindseye: we cannot see the room")
-      send("queue addclearfull freestand stand" .. sepM .. "touch mindseye" .. sepM .. "ql", false)
+      local seeLine = "queue addclearfull freestand stand" .. sepM .. "touch mindseye" .. sepM .. "ql"
+      send(seeLine, false)
+      ataxiaBasher_diagnoseNoteSent(seeLine, "the mindseye round")
       return
     elseif see == "hold" then
       return whyHold("the mindseye touch waits for equilibrium")
@@ -286,6 +288,17 @@ local function attackRound()
     return whyHold("prone-shield hold: a stand and a shield wait in the queue")
   end
 
+  -- THE PLAYER'S ESCAPE WAITS TO LEAVE (2026-12-04 review; mnemosyne/009 ataxia_playerOutWaits): pressed
+  -- while bound, a last stand's shield queued, a Seclusion fling in flight or the phial tree queued. It
+  -- holds the ATTACKS only, here: below the danger level's flee, its shield and the last stand's re-send,
+  -- which go on. It used escape mode (the hold at the top), which held those too -- a stand's shield sent
+  -- once and never again for the order's 10 s -- and stamped the dying-fast memory (S._leftAt) for an
+  -- escape that had not started.
+  if ataxia_playerOutWaits then
+    local okW, outWait = pcall(ataxia_playerOutWaits)
+    if okW and outWait then return whyHold("the player's ESCAPE waits to leave: %s", tostring(outWait)) end
+  end
+
   -- THE ROUND'S DIAGNOSE, at two or more hidden afflictions. BELOW THE SHIELD (2026-12-03, the review
   -- record docs/reviews/review-refresh-2026-12-03.md): it stood above it, so on the first round of a
   -- last stand it went out instead of `touch shield`; the stand then waited LAST_STAND_RESEND (3 s)
@@ -297,16 +310,16 @@ local function attackRound()
   -- DIAGNOSE is optional and spends the equilibrium the escape needs. Held, it is skipped with its
   -- reason and the round goes on; the count stays, so it asks on the first round after the escape.
   -- 2026-12-04: it also asks only when its answer can change a decision, at most once per
-  -- ataxiaBasher_DIAG_GAP s, and the rounds after it HOLD until the answer, so that their
-  -- `queue addclearfull` does not delete it (ataxiaBasher_diagnoseAsk and the facts above it).
-  local diagWait = ataxiaBasher_diagnoseWaiting()
-  if diagWait then return whyHold("%s", diagWait) end
+  -- ataxiaBasher_DIAG_GAP s, and the ordinary rounds after it HOLD until the answer, so that their
+  -- `queue addclearfull` does not delete it (ataxiaBasher_diagnoseAsk and the facts above it). The hold
+  -- is in ataxiaBasher_assembleAttack, below the rescues, and a pull's hit is never held
+  -- (ataxiaBasher_diagnoseRoundHold, review 2026-12-04): it stood here and held both.
   if (tonumber(ataxia.afflictions.unknown) or 0) >= 2 then
     local diagWhy, diagNot = ataxiaBasher_diagnoseAsk("freestand")
     if diagWhy then
       whyPick("diagnose", "%s hidden afflictions: %s", tostring(ataxia.afflictions.unknown), diagWhy)
       send("queue addclear freestand diagnose", false)
-      ataxiaBasher_diagnoseSent()
+      ataxiaBasher_diagnoseSent("freestand")
       return
     end
     whySkip("diagnose", "%s", tostring(diagNot))
@@ -361,15 +374,22 @@ end
 -- every mitigation off, the number on the prompt is all there is -- no shield to absorb the
 -- spike, no barrier to eat the burst. Hence their rule to hit-and-run a ripple earlier
 -- (2 denizens, not 3): the swarm tactics become the ONLY mitigation left.
+-- An affix flag lives until the next ripple number or run start (mnemosyne/004 affixesOver), so it
+-- outlives a pause, a SURVEY leave or a death outside. Each reader below that can act outside the
+-- tower asks it first; the flag still holds when the climb resumes (v4.7.607 review finding).
+local function affixInTower(flag)
+  return flag == true and ataxiaBasher ~= nil and ataxiaBasher.inMnemosyne == true
+end
+
 function ataxiaBasher_bravado()
-  return mnemBravado == true
+  return affixInTower(mnemBravado)
 end
 
 -- RIMEWROUGHT (v4.7.333): "Perpetual ice coats your body, rendering tattoos ineffective". Same
 -- reading as `ataxiaBasher_bravado` above -- a `touch shield` that cannot work is worse than
 -- doing nothing, because it costs the action AND leaves us believing we are covered.
 function ataxiaBasher_tattoosDead()
-  return mnemRimewrought == true
+  return affixInTower(mnemRimewrought)
 end
 
 -- ============================================================================
@@ -427,9 +447,14 @@ function ataxiaBasher_queueShield(flush)
   if why then return false, why end
   if flush then
     local mnem = ataxia.mnemosyne
-    if not (mnem and mnem.roomLava and mnem.roomLava()) then send("cq all") end
+    if not (mnem and mnem.roomLava and mnem.roomLava()) then
+      send("cq all")
+      ataxiaBasher_diagnoseNoteSent("cq all", "the shield's flush")
+    end
   end
   send("queue addclear freestand touch shield")
+  -- It replaces the freestand queue, a round's queued DIAGNOSE with it (2026-12-04 review).
+  ataxiaBasher_diagnoseNoteSent("queue addclear freestand touch shield", "the shield")
   -- Stamped for ataxiaBasher_queueOwnedWhy (2026-12-04): a STANDING shield waits in the freestand queue
   -- for the equilibrium too, and a `cq all` or a `queue addclear freestand` from a DIAGNOSE sender
   -- deleted it. The prone case has its own hold just below; the stamp covers both.
@@ -1364,17 +1389,55 @@ function ataxiaBasher_diagnoseAsk(queueType)
   return worth
 end
 
--- A bashing DIAGNOSE went into the queue: stamp the gap and hold the round for its answer.
-function ataxiaBasher_diagnoseSent()
+-- A bashing DIAGNOSE went into the queue: stamp the gap and hold the round for its answer. `queueType` is
+-- the queue it went into: "freestand" from the round; nil is 004 confirmedUnknownAff's `queue add free
+-- diagnose`, so nil means "free". The queue decides which ADDCLEAR deletes it (ataxiaBasher_diagnoseNoteSent).
+function ataxiaBasher_diagnoseSent(queueType)
   ataxiaTemp = ataxiaTemp or {}
   local nowT = diagNow()
   ataxiaTemp.diagAskedAt = nowT
   ataxiaTemp.diagWaitUntil = nowT + ataxiaBasher_DIAG_WAIT_MAX
+  ataxiaTemp.diagQueue = queueType or "free"
 end
 
 -- The answer came (004 afflictionList: the game's full Char.Afflictions.List): the round goes on.
 function ataxiaBasher_diagnoseAnswered()
-  if ataxiaTemp then ataxiaTemp.diagWaitUntil = nil end
+  if ataxiaTemp then ataxiaTemp.diagWaitUntil, ataxiaTemp.diagQueue = nil, nil end
+end
+
+-- THE WAIT ENDS WHEN ITS DIAGNOSE IS DELETED (2026-12-04 review). A queued DIAGNOSE that a later line
+-- deletes never answers, and the rounds waited the whole ataxiaBasher_DIAG_WAIT_MAX for nothing. A line
+-- deletes it when it is `cq all` / `clearqueue all`, a `queue addclearfull`, or a `queue addclear <q>` of
+-- the DIAGNOSE's own queue (ADDCLEAR empties only its own queue, kb/mechanics/balance-and-queueing.md;
+-- `queue addclear eq ...` leaves a `free` or `freestand` DIAGNOSE alone). Pure.
+function ataxiaBasher_diagnoseLineDeletes(line, q)
+  if type(line) ~= "string" then return false end
+  local low = line:lower()
+  if low:find("^%s*cq%s+all") or low:find("^%s*clearqueue%s+all") then return true end
+  local full = low:match("^%s*queue%s+addclearfull(.?)")
+  if full and (full == "" or full:find("%s")) then return true end
+  local aq = low:match("^%s*queue%s+addclear%s+(%a+)")
+  return aq ~= nil and aq == (q or "free")
+end
+
+-- Ends the wait, with one record (who deleted it, or why it is over). True when a wait was on.
+function ataxiaBasher_diagnoseEnd(why)
+  local T = ataxiaTemp
+  if not (T and T.diagWaitUntil) then return false end
+  T.diagWaitUntil, T.diagQueue = nil, nil
+  whyDecide("diagnose", "hold", "the DIAGNOSE wait ends: %s -- the rounds go on", tostring(why))
+  return true
+end
+
+-- Every sender of a line that can delete a queued DIAGNOSE calls this after its send (basher/001 and
+-- mnemosyne/009: the round, the shield, the mindseye, the rescues, the flee, the swarm's moves, its
+-- reset and its escapes). The senders in other files that do not, and the bound that covers them, are
+-- in .claude/projects/basher/README.md, "The bashing DIAGNOSE". True when it ended the wait.
+function ataxiaBasher_diagnoseNoteSent(line, who)
+  local T = ataxiaTemp
+  if not (T and T.diagWaitUntil) then return false end
+  if not ataxiaBasher_diagnoseLineDeletes(line, T.diagQueue) then return false end
+  return ataxiaBasher_diagnoseEnd(string.format("%s deleted the queued DIAGNOSE (%s)", tostring(who or "a send"), line))
 end
 
 -- Why the round waits for a queued DIAGNOSE, or nil. At the bound the wait ends with one record.
@@ -1386,9 +1449,26 @@ function ataxiaBasher_diagnoseWaiting()
   if nowT < u and nowT >= u - ataxiaBasher_DIAG_WAIT_MAX then
     return string.format("a queued DIAGNOSE waits for its answer (%.1f s left): a round's addclearfull would delete it", u - nowT)
   end
-  T.diagWaitUntil = nil
+  T.diagWaitUntil, T.diagQueue = nil, nil
   whyDecide("diagnose", "hold", "no answer to the DIAGNOSE in %d s: the rounds go on", ataxiaBasher_DIAG_WAIT_MAX)
   return nil
+end
+
+-- THE WAIT HOLDS ONLY AN ORDINARY ROUND (2026-12-04 review). Asked by ataxiaBasher_assembleAttack BELOW its
+-- rescues (the wand of reflection, Maran, the Magi reflection stand), which go whatever the wait says, and
+-- never for a round that carries a pull's hit (mnemosyne/009 S.pullHitPending): that round is the pull's,
+-- the hit and run's first hit, and its step out rides it. The pull's arm gives up after 2.5 s
+-- (PULL_ARM_TIMEOUT, 009) and steps out with no hit, so a 4 s hold turned every pull started inside the
+-- wait into a plain step out. Those rounds delete the DIAGNOSE, and their send ends the wait
+-- (ataxiaBasher_diagnoseNoteSent). The escapes are not rounds: the swarm sends them, and a DIAGNOSE wait
+-- never holds them. The reason an ordinary round waits, or nil.
+function ataxiaBasher_diagnoseRoundHold()
+  local SW = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  if SW and SW.pullHitPending then
+    local okP, pull = pcall(SW.pullHitPending)
+    if okP and pull then return nil end
+  end
+  return ataxiaBasher_diagnoseWaiting()
 end
 
 -- `cq all` + DIAGNOSE from a trigger (the greater fire elemental's scald and ablaze lines, unknown_checks
@@ -1403,6 +1483,7 @@ function ataxiaBasher_cqDiagnose(source)
   local held = ataxiaBasher_queueOwnedWhy()
   if not held then
     send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)
+    ataxiaBasher_diagnoseNoteSent("cq all", tostring(source))
     send("diagnose")
     if ataxia_decision then ataxia_decision("diagnose", "sent", tostring(source) .. ": cq all, then DIAGNOSE") end
     return true
@@ -1445,6 +1526,7 @@ function ataxiaBasher_onConcentrateLine()
   local outcome = held and "held" or "sent"
   if not held then
     send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)
+    ataxiaBasher_diagnoseNoteSent("cq all", "the concentrate line (trigger 348)")
     send("diagnose")
   end
   local why = held and ("no cq all and no DIAGNOSE: " .. held)
@@ -2340,6 +2422,7 @@ function ataxiaBasher_executeFlee()
   ataxiaTemp.fleeOriginRoom = tonumber(gmcp.Room.Info.num)
   ataxiaBasher_startFleeTimer()
   send("cq all")
+  ataxiaBasher_diagnoseNoteSent("cq all", "the flee")
   ataxiagui_updateVitals()
 
   local cantMove = ataxia.afflictions.paralysis
@@ -2474,6 +2557,7 @@ function ataxiaBasher_checkPlayerFlee()
       ataxiaBasher.paused = true
       expandAlias("mstop")
       send("cq all")
+      ataxiaBasher_diagnoseNoteSent("cq all", "the player flee")
       -- inert under Rimewrought; v4.7.521: the helper stands us first when prone
       if not ataxiaBasher_tattoosDead() then
         local okShield, whyShield = ataxiaBasher_queueShield(false)
@@ -2598,6 +2682,7 @@ function ataxiaBasher_bloodshieldRound(why)
     if okE and owns then return false, "the escape owns the equilibrium: " .. tostring(ownWhy) end
   end
   send(BLOODSHIELD_ROUND)
+  ataxiaBasher_diagnoseNoteSent(BLOODSHIELD_ROUND, "the bloodshield round")
   ataxiaBasher_bloodshieldSent()
   whyPick("bloodshield", "alone: it costs equilibrium, 0.78 s OURS, and the attack waits for it: %s", tostring(why))
   return true
@@ -2690,6 +2775,7 @@ function ataxiaBasher_riderRound(name, cmd, cost, why)
   local ok, no = ataxiaBasher_riderGate()
   if not ok then return false, no end
   send(RIDER_ROUND .. bare)
+  ataxiaBasher_diagnoseNoteSent(RIDER_ROUND .. bare, "the " .. tostring(name) .. " round")
   whyPick(name, "its own round, at %s; the swing waits for it: %s", tostring(cost), tostring(why))
   return true
 end
@@ -2781,6 +2867,7 @@ function ataxiaBasher_assembleAttack()
        and hpNow ~= 0
        and wandReady then
       send("cq all;point " .. wandId .. " at me")
+      ataxiaBasher_diagnoseNoteSent("cq all", "the wand of reflection")
       ataxiaTemp.wandReflectActive = true
       ataxiaTemp.wandReflectAt = (getEpoch and getEpoch()) or 0 -- 1 hour cooldown (wand is hourly)
       ataxiaEcho("EMERGENCY: HP below 10%! Using wand of reflection, pausing until 70% HP.")
@@ -2813,6 +2900,7 @@ function ataxiaBasher_assembleAttack()
      and hpNow ~= 0
      and maranReady then
     send("cq all;ldeck draw maran")
+    ataxiaBasher_diagnoseNoteSent("cq all", "the Maran barrier")
     ataxiaTemp.maranAt = (getEpoch and getEpoch()) or 0 -- 65s cooldown (barrier lasts 60s)
     whyPick("maran", "health %s%% under %s%%: the prismatic barrier", tostring(hpNow),
       tostring(ataxia.maranThreshold))
@@ -2868,10 +2956,21 @@ function ataxiaBasher_assembleAttack()
         if outWhy then whySkip("bloodshield", "%s: the reflection goes first, the shield in its hold", tostring(outWhy)) end
       end
       ataxiaBasher_bloodshieldNotSent()
-      send("queue addclearfull freestand stand" .. ataxia.settings.separator .. wieldC .. what)
+      local castLine = "queue addclearfull freestand stand" .. ataxia.settings.separator .. wieldC .. what
+      send(castLine)
+      ataxiaBasher_diagnoseNoteSent(castLine, "the Magi reflection cast")
       return
     end
   end
+
+  -- THE DIAGNOSE WAIT HOLDS ONLY AN ORDINARY ATTACK (2026-12-04). It stood in ataxiaBasher_attack above
+  -- every arm of the round, so a 4 s wait held the escapes, the last stand, a pull's hit (its arm lives
+  -- 2.5 s: mnemosyne/009 PULL_ARM_TIMEOUT, so a pull begun in the wait stepped out without a swing), and
+  -- the rescues above (wand, Maran, the reflection). Now it sits here, below every rescue, and
+  -- ataxiaBasher_diagnoseRoundHold lets a pull's hit through. Each rescue that deletes the queued
+  -- DIAGNOSE ends the wait (ataxiaBasher_diagnoseNoteSent), so the wait never outlives its DIAGNOSE.
+  local diagHold = ataxiaBasher_diagnoseRoundHold()
+  if diagHold then return whyHold("%s", diagHold) end
 
 	get_Battlerage()
 	local command = ""
@@ -2994,6 +3093,7 @@ function ataxiaBasher_assembleAttack()
         whyPick("class cure", "%s curable afflictions: %s takes the round",
           tostring(ataxia_randomCurableCount and ataxia_randomCurableCount() or "?"), cureCmd)
         send("queue addclearfull freestand stand"..sp..command..cureCmd)
+        ataxiaBasher_diagnoseNoteSent("queue addclearfull freestand stand", "the class cure round")
         return
       end
       if okCure and cureWhy then whySkip("class cure", "%s", tostring(cureWhy)) end
@@ -3064,6 +3164,7 @@ function ataxiaBasher_assembleAttack()
       end
     end
     send("queue addclearfull freestand stand"..sp..command)
+    ataxiaBasher_diagnoseNoteSent("queue addclearfull freestand stand", "the attack round")
 
   elseif ldeckCmd ~= "" and ataxiaBasher_mnemLdeckFree then
     -- Gated (webbed/entangled/aeon/...): no attack goes out, but a card draw is
@@ -3577,7 +3678,7 @@ end
 -- Not `ataxiaBasher_bardBackBonus`: that is the SIZE of the bonus (002), a number and so always true.
 -- Both had that name from v4.7.562 to v4.7.590, and the bard used neither charm nor trill.
 function ataxiaBasher_bardDoubledBack()
-  return mnemShadowTempo == true and bardtempo == "back"
+  return affixInTower(mnemShadowTempo) and bardtempo == "back"
 end
 
 function ataxiaBasher_bardBattlerage(sp)

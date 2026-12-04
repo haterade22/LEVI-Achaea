@@ -79,13 +79,15 @@ def parse_d(text):
 
 def parse(path):
     """One log file -> {"header": dict or None, "records": [...], "repeats": [...], "notes": [...]}."""
-    out = {"header": None, "records": [], "repeats": [], "notes": [], "rows": 0, "echoes": [], "echo_repeats": [], "seq": []}
+    out = {"header": None, "records": [], "repeats": [], "notes": [], "rows": 0, "echoes": [], "echo_repeats": [], "seq": [], "pre": 0, "malformed": 0}
     with open(path, encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             line = raw.rstrip("\n")
             if line.startswith("# LEVI decision log"):
                 m = HEADER.match(line)
                 if m:
+                    if out["header"] is None:
+                        out["pre"] = len(out["seq"])     # rows before the header: 034 writes the old day's rows there (a new day, a new class)
                     out["header"] = {"version": m.group(1), "started": m.group(2), "class": m.group(3),
                                      "part": int(m.group(4) or 1)}
                 continue
@@ -110,6 +112,8 @@ def parse(path):
                     rep = {"t": t, "id": r.group(1), "n": int(r.group(2)), "dur": float(r.group(3))}
                     out["repeats"].append(rep)
                     out["seq"].append(("R", rep))
+                else:
+                    out["malformed"] += 1
             elif kind == "E":
                 echo = {"t": t, "stamp": stamp, "text": text, "n": 1, "dur": 0.0}
                 out["echoes"].append(echo)
@@ -120,6 +124,8 @@ def parse(path):
                     rep = {"t": t, "n": int(r.group(1)), "dur": float(r.group(2))}
                     out["echo_repeats"].append(rep)
                     out["seq"].append(("e", rep))
+                else:
+                    out["malformed"] += 1
             elif kind == "#":
                 out["notes"].append(text)
     return out
@@ -229,8 +235,11 @@ def fight_day(path):
     return m.group(1) if m else None
 
 
-def merged(fight, decision_logs):
-    """(fight rows, decision rows) of the fight's time span, in time order: a list of (t, tag, row)."""
+def merged(fight, decision_logs, bad=None):
+    """(fight rows, decision rows) of the fight's time span, in time order: a list of (t, tag, row).
+    A repeat row (R, e) is shown only when the row it repeats is shown too: a run whose first row is outside the span
+    is a count of rows that are not on the screen. A repeat row that does not read as one is malformed: it is not a
+    row, and `bad` (a list) gets its text, so the caller can count it."""
     rows = []
     first = last = None
     with open(fight, encoding="utf-8", errors="replace") as fh:
@@ -250,20 +259,35 @@ def merged(fight, decision_logs):
     if first is None:
         return []
     day = fight_day(fight)
+    shown_ids = set()
     for path in decision_logs:
         if day and fight_day(path) not in (None, day):
             continue
+        echo_shown = False
         with open(path, encoding="utf-8", errors="replace") as fh:
             for raw in fh:
                 line = raw.rstrip("\n")
                 m = ROW.match(line)
                 if not m:
                     continue
-                h, mi, s, ms = m.groups()[:4]
+                h, mi, s, ms, kind, text = m.groups()
                 t = seconds(h, mi, s, ms)
                 if t < first - DAY / 2:
                     t += DAY
-                if first <= t <= last:
+                inside = first <= t <= last
+                if kind == "E":
+                    echo_shown = inside
+                if kind == "D" and inside:
+                    shown_ids.add(text.split(" ", 1)[0])
+                if kind in ("R", "e"):
+                    r = (REPEAT if kind == "R" else ECHO_REPEAT).match(text)
+                    if not r:
+                        if inside and bad is not None:
+                            bad.append(line)
+                        continue
+                    if not (r.group(1) in shown_ids if kind == "R" else echo_shown):
+                        continue
+                if inside:
                     rows.append((t, "why", line))
     rows.sort(key=lambda r: (r[0], 0 if r[1] == "fight" else 1))
     return rows
@@ -291,11 +315,13 @@ def main(argv=None):
     if not logs:
         sys.exit(f"No decision logs under {args.profiles}. In Mudlet: `why` shows the log; `why file on` turns the file on.")
     if args.fight:
-        rows = merged(args.fight, logs)
+        bad = []
+        rows = merged(args.fight, logs, bad)
         if not rows:
             sys.exit(f"No rows in {args.fight}.")
         n = sum(1 for r in rows if r[1] == "why")
-        print(f"{os.path.basename(args.fight)}: {len(rows) - n} fight row(s), {n} decision row(s)")
+        print(f"{os.path.basename(args.fight)}: {len(rows) - n} fight row(s), {n} decision row(s)"
+              + (f", {len(bad)} malformed repeat row(s) not shown" if bad else ""))
         for _, tag, line in rows:
             print(("[why]   " if tag == "why" else "[fight] ") + line)
         return 0

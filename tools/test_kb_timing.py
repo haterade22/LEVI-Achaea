@@ -1166,12 +1166,12 @@ class RealLogs(unittest.TestCase):
         cls.logs = kb.load_all()
         cls.data = kb.build_data(cls.logs)
 
-    def test_every_log_parses_except_the_one_with_no_stamps(self):
+    def test_every_log_parses_except_the_ones_no_prompt_family_reads(self):
         skipped = [log.name for log in self.logs if log.family is None]
         # Zax's log (filed 2026-11-14) stamps its own target lines, not its prompts.
-        # The Bravado deaths (filed 2026-12-04) are a death-screen excerpt (wades/deaths): the recorder
-        # puts its own time before every line, so no prompt family matches; its prompts all read full
-        # health under Bravado, so they hold no timing to measure anyway.
+        # The Bravado deaths (filed 2026-12-04) are a death-screen excerpt (wades/deaths): the recorder puts its own
+        # time before every line, so the `^` of each FAMILIES regex never matches. It is not for a lack of prompts:
+        # the log holds 973 prompts and 117 "Equilibrium used:" rows, all behind that prefix.
         self.assertEqual(skipped, ["2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt",
                                    "2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt",
                                    "2026-12-04_bravado-blazing-deaths.txt"])

@@ -130,13 +130,29 @@ class EchoRows(unittest.TestCase):
         self.assertEqual((data["echoes"], data["echo_repeats"], len(data["records"])), ([], [], 5))
         self.assertEqual(di.echo_summary([old])["lines"], 0)
 
-    def test_fight_output_holds_the_echo_rows_in_time_order(self):
-        fight = write(self.dir, "2026-11-28_140200_Bob.log", "# LEVI fight log\n14:02:12.500 < you hit\n14:02:20.000 < end\n")
+    def fight_rows(self, start):
+        fight = write(self.dir, "2026-11-28_140200_Bob.log", "# LEVI fight log\n14:02:%s < you hit\n14:02:20.000 < end\n" % start)
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             di.main([self.path, "--fight", fight])
-        rows = [r for r in buf.getvalue().splitlines() if r.startswith("[")]
-        self.assertEqual([r.split()[0] + " " + r.split()[2] for r in rows], ["[fight] <", "[why] e", "[why] E", "[why] e", "[fight] <"])
+        out = buf.getvalue().splitlines()
+        return out[0], [r for r in out if r.startswith("[")]
+
+    def test_fight_output_holds_the_echo_rows_in_time_order(self):
+        # The span starts at 12.500: the E row at 12.000 is outside it, so the run that repeats it (e x3 at 13.000) is not shown;
+        # the malformed row (e garbage) is no data row: it is counted in the head line.
+        head, rows = self.fight_rows("12.500")
+        self.assertEqual([r.split()[0] + " " + r.split()[2] for r in rows], ["[fight] <", "[why] E", "[fight] <"])
+        self.assertIn("1 decision row(s), 1 malformed repeat row(s) not shown", head)
+        self.assertFalse(any("garbage" in r or " e x3" in r for r in rows))
+
+    def test_fight_output_shows_a_run_when_its_echo_row_is_inside_the_span(self):
+        head, rows = self.fight_rows("11.500")
+        self.assertEqual([r.split()[0] + " " + r.split()[2] for r in rows], ["[fight] <", "[why] E", "[why] e", "[why] E", "[fight] <"])
+        self.assertIn("1 malformed", head)
+
+    def test_parse_counts_the_malformed_repeat_row(self):
+        self.assertEqual(di.parse(self.path)["malformed"], 1)
 
 
 class Main(unittest.TestCase):

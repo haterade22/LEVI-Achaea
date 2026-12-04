@@ -14,6 +14,16 @@ ataxia = ataxia or {}
 ataxia.mnemosyne = ataxia.mnemosyne or {}
 local M = ataxia.mnemosyne
 
+-- The boon text of Arcane Will, as the game gave it (kb/raw/live/2026-12-04_boon-library_arcane-will.txt).
+local function arcaneWillText()
+  local f = assert(io.open("kb/raw/live/2026-12-04_boon-library_arcane-will.txt", "r"))
+  local text
+  for l in f:lines() do text = text or l:gsub("\r$", ""):match("^Arcane Will: (.+)$") end
+  f:close()
+  return assert(text, "no Arcane Will row")
+end
+
+
 -- Minimal stand-ins for the collaborators 011 reads. Each is the real contract, not a shortcut:
 -- _histBoonInfo returns (rarity, description); boonInfo returns a record; BOON_SEED is a map.
 M.history = { run = 1, claims = {}, affixes = {}, boonLibrary = {} }
@@ -113,7 +123,7 @@ describe("bonus totals", function()
 
   it("a boon with no exception still shows the resistance it takes away (Arcane Will)", function()
     reset()
-    claim("Arcane Will", "Gain 25% magical resistance, but lose 10% physical resistance.")
+    claim("Arcane Will", arcaneWillText())
     local r = M.bonusTotals().resists
     expect(r.Magical).toBe(25)
     expect(r.Physical).toBe(-10)  -- before v4.7.605: nil, a defence the panel said we kept
@@ -352,10 +362,10 @@ describe("multi-type resistance sentences", function()
     expect(r.Fire).toBe(-20)
   end)
 
-  -- Arcane Will, the text of the boon library (`mnem boonfill`, .wades/wades.db, 2026-12-04): a grant
+  -- Arcane Will, the text of the boon library (`mnem boonfill`, 2026-12-04; kb/raw/live/2026-12-04_boon-library_arcane-will.txt): a grant
   -- AND a loss in one sentence. Before v4.7.605 only the grant was read.
   it("reads a grant and a LOST resistance in one sentence", function()
-    local r = M._resistFrom("Gain 25% magical resistance, but lose 10% physical resistance.")
+    local r = M._resistFrom(arcaneWillText())
     expect(r.Magical).toBe(25)
     expect(r.Physical).toBe(-10)
   end)

@@ -10,6 +10,14 @@ local mock = require("mock_mudlet")
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
 local realIo = io
+-- The boon text of Arcane Will, as the game gave it (kb/raw/live/2026-12-04_boon-library_arcane-will.txt).
+local function arcaneWillText()
+  local f = assert(realIo.open("kb/raw/live/2026-12-04_boon-library_arcane-will.txt", "r"))
+  local text
+  for l in f:lines() do text = text or l:gsub("\r$", ""):match("^Arcane Will: (.+)$") end
+  f:close()
+  return assert(text, "no Arcane Will row")
+end
 
 local ok, err = pcall(function()
 
@@ -731,8 +739,8 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
       ["Shin Enhanced"] = "While in the Shin trance you gain an additional 10% resistance to fire, cold, electric, and magic damage.",
       ["Rose of Pain"] = "Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.",
       Outlaw = "You are immune to the justice and guilt afflictions.", Demagogue = "You are immune to the disloyalty affliction.",
-      -- the boon library (`mnem boonfill`, .wades/wades.db, 2026-12-04)
-      ["Arcane Will"] = "Gain 25% magical resistance, but lose 10% physical resistance." }
+      -- the boon library (`mnem boonfill`, 2026-12-04): kb/raw/live/2026-12-04_boon-library_arcane-will.txt
+      ["Arcane Will"] = arcaneWillText() }
     M.boonInfo = function(name) return text[name] and { description = text[name] } end
     local list = {}
     for name in pairs(text) do list[#list + 1] = { name = name } end

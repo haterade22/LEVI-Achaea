@@ -163,12 +163,18 @@ end
 
 -- TRUE while the explorer should wait after a cleared room: a spawn-on-kill affix is up and HP
 -- is below SPAWN_HOLD_HP. Second return: the affix name, for the echo.
+-- The health clause is the explorer's (008 M._hpHoldWaits): the hidden-health bar
+-- (ataxia_hiddenHealBar, 018) and its time bound, so this hold cannot wait without end while our
+-- health is hidden (2026-12-04 review). The explorer is the only caller and loads first; without it
+-- (a unit test of this file alone) the bar alone applies.
 function M._spawnHold()
   if not inTower() then return false end
   local name = M.runSpawnAffix()
   if not name then return false end
+  if M._hpHoldWaits then return (M._hpHoldWaits(SPAWN_HOLD_HP)), name end
   local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 100 -- the estimate while health is hidden (basher/018)
-  return hp < SPAWN_HOLD_HP, name
+  local need = (ataxia_hiddenHealBar and ataxia_hiddenHealBar(SPAWN_HOLD_HP)) or SPAWN_HOLD_HP
+  return hp < need, name
 end
 
 -- { [affliction] = <affix> } for "permanent <affliction>" in this ripple's affix sentences.

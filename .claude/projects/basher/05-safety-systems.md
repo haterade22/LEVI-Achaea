@@ -855,25 +855,76 @@ Mnemosyne affix Bravado keeps us reckless for the whole ripple. In ripple 45 of 
 decision row read `hp=100` for 307 s and we died three times
 (`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`).
 
-**The estimate** (`basher/018_Hidden_Health.lua`). Health is hidden when Bravado is up
-(`ataxiaBasher_bravado()`), or when recklessness is up and GMCP reads health at its maximum
-(`ataxia_healthHidden()`). An episode starts from the last reading taken while our health was
-visible, if it is at most 60 s old. Otherwise, under Bravado, it starts from our maximum. Otherwise
-it starts from an older reading, or from 50%. It never goes above the maximum or below 1.
+**The estimate** (`basher/018_Hidden_Health.lua`). Health is hidden (`ataxia_healthHidden()`,
+`018:138`) when Bravado is up (`ataxiaBasher_bravado()`, which needs `ataxiaBasher.inMnemosyne`), or
+when recklessness is up, confirmed or PREDICTED, and GMCP reads health at its maximum. An episode
+(`startEpisode`, `018:211`) starts from the last reading taken while our health was visible, if it is
+at most 60 s old (`TRUST_AGE`). Otherwise, under Bravado, it starts from our maximum. Otherwise it
+starts from an older reading, or from 50%. It never goes above the maximum or below 1.
+
+**A predicted recklessness is hidden health (2026-12-04 review).** A hidden affliction at full vitals
+makes `gotUnknownAff` (`004_Aff_gains_losses.lua:130`) send `curing predict recklessness`, and no flag
+comes back: in the nightmare death the prompt read 15696/100 while real health was about 2743
+(`kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt`). So the prediction stamps
+`ataxiaTemp.recklessPredictedAt` on the game's hidden-affliction line (`004:135`), and the stamp
+counts as recklessness while the reading is full, with the same "why" (`recklessness`), so an episode
+that a prediction started goes on when the flag arrives. The stamp ends at the first reading below the
+maximum (`018:147`), at a death (`ataxia_hiddenHpReset`, `018:521`), and `PREDICT_KEEP` = 10 s after
+the last stamp (`predictLive`, `018:123`). Why 10 s: SSC cures it at the next herb or focus balance,
+and `ataxia_prioRecklessness` puts it first; our herb balance came back about every 2 s in the
+nightmare log (13:08:41.856 and 13:08:43.900, the cure at 13:08:43.721). A reading still full 10 s
+later means the prediction was wrong or the cure is blocked, and each new hidden affliction at full
+vitals stamps it again. A full reading while the stamp holds is never stored as trusted: the episode
+starts from the last reading below the maximum (`ataxiaTemp.hpBelowMax`, `018:217`, `018:337`).
+
+**Under Bravado a hidden affliction is counted, not predicted (`004:129`).** Bravado keeps the prompt
+full for the whole ripple, so "full vitals" says nothing; `gotUnknownAff` takes its normal branch
+(the confirming line trigger) instead of predicting recklessness.
+
+**A change of reason keeps the estimate (`018:362`).** At a Bravado ripple start the reason goes from
+recklessness to Bravado. Before the review that ended the episode and started a new one: a false
+"HEALTH VISIBLE again", and, with no trusted reading (a reconnect), a new start at the maximum, a heal
+no line had shown. Now `st.why` changes, `st.hp` stays, and the echo says
+`HEALTH HIDDEN (Bravado, was recklessness): the estimate stays at hp/max (p%).`
 
 | What changes it | By how much | Source |
 |---|---|---|
 | The inferno line (trigger `mnemosyne/049`) | The largest inferno hit measured this session, else 6.5% of max | OURS |
-| A `Health lost: N` line (trigger 351) | N exactly. It replaces the inferno guess when it comes within 0.5 s | the game |
-| Each second of combat (`bashStats.lastDamageAt` in the last 10 s) | The denizen damage per combat second measured while visible (at least 20 s of it), else 4.5% of max | OURS, ripple 44 |
-| A health sip (`balances/002`) | +12% of max | OURS, INFERRED, the low end |
-| Potash (`balances/004`, the replenished line) | +7.9% of max | OURS |
-| The Hot Springs heal (`magi_offense_tracking/033`) | +25% of max | BASE, the boon's text |
-| The sip floor: sip balance up 3 s and no sip (`balances/003` stamps `ataxiaTemp.sipBalAt`), no anorexia, curing not paused (`ataxia.settings.paused`) | At least 80%, or 45% while retarded | INFERRED: SSC sips as soon as health is under the line we send (`misc_scripts/004`) |
+| A `Health lost: N` line (trigger 351) | N exactly. Only the FIRST fire row within 0.5 s of an inferno line replaces the inferno guess and is an inferno reading (`ataxiaTemp.infernoLinkAt`, `018:452`, `018:469`); a second fire row (a fire denizen's hit) set the inferno's size until the review. `infernoLineAt` stays for the room rate in `basher/001` | the game |
+| Each second of combat (`bashStats.lastDamageAt` in the last 10 s) | The denizen damage per combat second measured while visible (at least 20 s of it, `RATE_MIN_SEC`), else 4.5% of max. A visible hit counts toward the rate only in combat and not as `raw` (`018:489`): the seconds are combat seconds, so a hit out of combat (a trap, a fall) would inflate it | OURS, ripple 44 |
+| A health sip (`balances/002`) | +12% of max; x0.8 under Famine in the tower | OURS, INFERRED, the low end |
+| Potash (`balances/004`, the replenished line) | +7.9% of max; x0.8 under Famine in the tower | OURS |
+| The Hot Springs heal (`magi_offense_tracking/033`) | +25% of max (Famine does not touch it: a boon, not an elixir, moss or potash) | BASE, the boon's text |
+| The sip floor: sip balance up 3 s and no sip (`balances/003` stamps `ataxiaTemp.sipBalAt`), sipping on, no anorexia, curing not paused (`ataxia.settings.paused`) | At least the game's sip line (`floorLine`, `018:290`); no line known, no floor | INFERRED: SSC sips as soon as health is under CURING SIPHEALTH |
 
-A death resets it (`ataxiaBasher_onDeath`, `genrunning/001`). The vitals handler
-(`update_stuff/004`) ticks it on every prompt. State lives on `ataxiaTemp`: `hiddenHp`, `hpTrusted`,
-`hiddenRate`, `infernoHits`, `infernoLineAt` and `sipBalAt`.
+**Famine (`018:500`).** "your healing received from elixirs, moss, and potash is reduced by 20%"
+(`kb/raw/live/2026-11-23_mnemosyne-affix-library.txt:20`). The flag `mnemFamine` counts only while
+`ataxiaBasher.inMnemosyne` is true, because an affix flag outlives a pause.
+
+**The sip line is the game's (2026-12-04 review).** Until then the floor was 80, or 45 while retarded.
+But the `rage` alias sends `curing siphealth 30`, install sends 80, the retardation code 45 and 80, and
+a player can type any value. Two sources now, the newer wins (on `ataxiaTemp.sipLine` and
+`ataxiaTemp.sipping`, this session only):
+
+- the game's `CURING STATUS` rows `Sip health at: 80%` and `Sipping: Yes` (trigger
+  `curing/003_Curing_Status_Sip_Line.lua` calls `ataxia_curingStatusRow`, `018:545`; the block:
+  `kb/raw/live/2026-12-04_curing-status.txt`, the command: `kb/curing/server-side-curing.md`);
+- every `curing siphealth N` and `curing sipping on|off` sent, by any sender or typed (a
+  `sysDataSendRequest` handler, `018:602`, calls `ataxia_hiddenHpSent`, `018:529`; its id is on
+  `ataxiaTemp.sipLineSendHandler`, replaced at a reload).
+
+With no line known there is no floor. An episode's start asks `curing status` ONCE per session
+(`018:238`, `ataxiaTemp.curingStatusAskedAt`) and says so in its echo. Only the answer to that ask
+is gagged: the block's title within 5 s of it (`ASK_GAG`), once; the gag deletes each row up to the
+block's second rule of dashes, a prompt, or 40 rows (`ataxia_curingStatusGagLine`, `018:581`). A
+`CURING STATUS` the player types is shown. `Sipping: No` means no floor.
+
+A death resets the estimate, the trusted readings and the prediction (`ataxiaBasher_onDeath`,
+`genrunning/001`, calls `ataxia_hiddenHpReset`); the sip line and the one ask stay. The vitals
+handler (`update_stuff/004`) ticks it on every prompt. State lives on `ataxiaTemp`: `hiddenHp`,
+`hpTrusted`, `hpBelowMax`, `recklessPredictedAt`, `hiddenRate`, `infernoHits`, `infernoLineAt`,
+`infernoLinkAt`, `sipBalAt`, `sipLine`, `sipping`, `curingStatusAskedAt`, `curingStatusGag*` and
+`sipLineSendHandler`.
 
 **One reader.** `ataxia_effHp()` / `ataxia_effHpp()` (`basher/016`) start from the estimate. The
 numbness debt then applies as before. So every reader of `ataxiaBasher_safeHp/safeHpp` and of the
@@ -894,29 +945,50 @@ helper, or is inside a helper.
 
 **What it changes.**
 
-- **The escape line.** `S.escapeLine()` (`mnemosyne/009`) is at least `S.HIDDEN_ESCAPE_AT` (50%)
-  while health is hidden. The Magi kite, the last-stand critical test and the swarm read it.
+- **The escape line.** `S.escapeLine()` (`mnemosyne/009`:513) is at least `HIDDEN_ESCAPE_AT` (50%, a file
+  local since the review of 2026-12-04: `S` is saved, and `S.X = S.X or 50` froze the first value on
+  the profile) while health is hidden. The Magi kite, the last-stand critical test and the swarm read it.
   Replayed on death 2, the estimate crosses 50% 4.1 s before the death, and 35% only 2.2 s before
   it.
 - **The Hot Springs heal.** While hidden, the heal is due whenever we dealt damage or an inferno tick
   hit us in the last 30 s. Its 30 s clock and cooldown still apply. Before, it waited for "health
   100% is above 75%".
-- **The heal bars.** With no heal line the estimate rests at the sip floor (80%), so a return bar of 85%
-  (`S._mayReturn`) or a recovery bar of 95% (`S._recoverHealed`) could never be met, and the recovery
-  landed at its 60 s cap (`RECOVER_MAX`) with no proof at all. While the floor holds now
-  (`ataxia_hiddenHpProvenPct()`), `healBar` (`mnemosyne/009`) lowers a bar above the floor's line to
-  that line. A line under 80 (45 while retarded) is too low to go back in on: the bar stays, and the
-  old wait and cap apply. ESCAPE's way back in reads the same two checks.
+- **The heal bars.** With no heal line the estimate rests at the sip floor (the sip line, 80% by
+  default), so a return bar of 85% (`S._mayReturn`) or a recovery bar of 95% (`S._recoverHealed`)
+  could never be met, and the recovery landed at its 60 s cap (`RECOVER_MAX`) with no proof at all.
+  While the floor holds now (`ataxia_hiddenHpProvenPct()`, `018:380`), `healBar` (`mnemosyne/009`)
+  lowers a bar above the floor's line to that line. A line under 80 (`HEAL_BAR_PROOF_MIN`; a player's
+  45 or the `rage` alias's 30) is too low to go back in on: the bar stays, and the old wait and cap
+  apply. ESCAPE's way back in reads the same two checks. The one public form of this rule is
+  `ataxia_hiddenHealBar(bar)` (`018:393`): a bar in, the bar to use and why out.
+- **The sweep's 90% holds (2026-12-04 review).** The Last Word, Haemophiliac and spawn-on-kill holds
+  waited without end while health was hidden: out of combat the estimate rises only on a heal line,
+  and the floor holds it at 80, under the 90 bar, so the 1.5 s re-tick ran forever. Their health
+  clause is now one function, `M._hpHoldWaits(bar)` (`mnemosyne/008:1867`; `M._lastWordHold` at
+  `:1847`, `M._haemoHold` at `:1955`, `M._spawnHold` at `mnemosyne/017:170`). It reads the bar
+  through `ataxia_hiddenHealBar`, and, as the fracture hold does (`FRACTURE_STALL`), it stalls out:
+  while health is hidden, `HIDDEN_HOLD_STALL` = 20 s (`008:59`, the fracture hold's figure) with no
+  rise of the estimate release the hold for this room, with the echo `Hidden health -- health is
+  hidden (why): no line raised the estimate (hp%) toward need% in 20s (barWhy); moving on.` and a
+  decision row. Any rise restarts the clock; denizens in the room clear the wait (`008:2049`).
+- **No Monk transmute while health is hidden** (`basher/002:3925`). Its amount would come from the
+  estimate and from a mana reading that is the fake full one, and no line shows the heal, so the
+  estimate never rises with it: each round would transmute again. The round says why through
+  `W.skip("transmute", "health is hidden (why): ...")`.
 - **One more retreat.** `S._spentExemption` returns `hidden` once per episode when the estimate is
   critical (`ataxiaBasher_lastStandCritical`). This has the shape of the reckless reveal (v4.7.506).
+  It is asked LAST, after `lethal` and `arms`, which are never used up (`mnemosyne/009`:765; the
+  reason is in `.claude/projects/mnemosyne/07-explorer.md`, "One reader").
 - **Shields and barriers under Bravado** were already refused before this change
   (`ataxiaBasher_bravado()` in the last stand, the safe stand, bloodshield, Maran and the Legend
   Deck).
 - **Recklessness counts as permanent under Bravado.** `M._permanentAffsFrom` reads "perpetual(ly)",
   so recoveries no longer wait for it to clear, and `ataxia_prioRecklessness` does not put it first.
-- **Echoes.** "HEALTH HIDDEN (why): ... Using an estimate: hp/max (pct%; source)." prints once when
-  an episode starts. A line prints at each crossing of a 25% band, and "HEALTH VISIBLE again: real
-  (the estimate was E)" prints when the episode ends.
+- **Echoes.** "HEALTH HIDDEN (why): ... Using an estimate: hp/max (pct%; source; sip line N% (src))."
+  prints once when an episode starts (with ", asking CURING STATUS once" on the one ask). A line
+  prints at each crossing of a 25% band and none inside a band (`sayBand`, `018:193`), one on a
+  change of reason, and "HEALTH VISIBLE again: real (the estimate was E)" prints when the episode
+  ends.
 - **Decision rows.** The facts carry `reckless=1`, and `hidden=<why> hpEst=<pct>` while health is
   hidden (`misc_scripts/034`).
 
@@ -928,8 +1000,18 @@ helper, or is inside a helper.
   reaches 50% 17 s after GO, in a fight we lived through for five minutes.
 - The sip floor trusts that SSC sips health whenever it can. It does not know about empty vials. It
   knows that curing is off through `ataxia.settings.paused`, which trigger `317_Paused_Unpaused` sets
-  from the game's own lines `Curing disabled.` and `Curing activated.`.
+  from the game's own lines `Curing disabled.` and `Curing activated.`, and that sipping is off from
+  `Sipping: No` or a sent `curing sipping off`.
+- The sip line is read from `CURING STATUS` and from our sends only. A `curing siphealth` the server
+  takes from somewhere else (another client, a curingset switch that carries its own value) is not
+  seen until the next `CURING STATUS`; the one ask per session is at the first episode.
+- Under Bravado with no trusted reading (a reconnect in the middle of a ripple) an episode still
+  starts at the maximum: there is no other number to start from.
+- The `CURING STATUS` gag has not met the live block yet: the test feeds the filed block row by row.
 - No live run has used any of this yet.
 
-Tests: `test_hidden_health_2026_12_04.lua`, `test_affix_registry.lua` (perpetually reckless),
-`test_reckless_prio.lua`, `test_decision_log.lua`.
+Tests: `test_hidden_health_2026_12_04.lua` (52 tests: each rule above, the three sweep holds, the
+consumers that read the estimate (the wand, the phial tree), the guards `TRUST_AGE`, `STEP_MAX`,
+`RATE_MIN_SEC`, the band echo, the inferno window, the `raw` exclusion and the Hot Springs 30 s
+check, with the real triggers' patterns), `test_affix_registry.lua` (perpetually reckless, the spawn
+hold), `test_reckless_prio.lua` (the prediction stamp), `test_decision_log.lua`.

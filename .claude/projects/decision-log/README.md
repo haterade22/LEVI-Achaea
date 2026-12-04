@@ -158,6 +158,23 @@ each site.
 - Records only while the log is on (and not dead), the file is on and not stopped, and `ataxia.settings.why.echoes` is
   not false (default on; an existing save needs no migration). Bounds: the file buffer (`MAX_BUF`, flushed every
   `FLUSH` s), `FILE_CAP` and `DAY_CAP`, so an echo storm cannot grow memory without bound.
+- **What is NOT an E row: the prompt (2026-12-04).** The prompt line is painted by `ataxiaPromptSub`
+  (`ataxia/012_Prompt_Substitution.lua`, one `cecho` for each colour segment, 12 for the test prompt, about 16 for the
+  example prompt) and, for a Magi, `magi.offense.promptEcho` (`mage/004`, "Target: Burns N"). Recorded, they were about
+  16 E rows and 300 bytes for each prompt: about 2.5 MB an hour at 2.3 prompts a second. `recordEcho` skips a call that
+  has no line break when `paintsPrompt` finds one of those two functions on the call stack
+  (`misc_scripts/034_Decision_Log.lua:506`, used at `:534`; `debug.getinfo` up to 8 levels). Why the stack and not a
+  wrapper: no edit of 012, any load order, any reload. The window still gets every piece. A line break in the text (a
+  `
+` in front or behind) makes it a real line and it is recorded. `w.echoPromptSkips` counts the skips. Not covered:
+  the fallback `cecho("Target: Burns ...")` in trigger 318 (the Magi branch when `magi.offense.promptEcho` is absent).
+- **E rows have their own day budget (2026-12-04).** `W.ECHO_DAY_CAP` (4 MB of E rows a day, `:116`; `w.echoBytes`,
+  reset when the day changes, `:485`) is checked in `echoRow` (`:487`). When it is full, one `#` note row is written, the
+  later E rows are counted in `w.echoDropped` and not written, and the D rows go on: they have the rest of the shared
+  `DAY_CAP` (20 MB), which an E storm can no longer fill. Tests: `test_decision_log_echoes.lua`, the describe "the
+  prompt is not an E row, and E rows have their own budget".
+- The ripple map's buttons (`mnemosyne/006` `MAP.refreshButtons`) redraw only when their shown state changes
+  (`G.shown`); `src_new/tests/test_ripple_button_cache.lua`.
 
 **Not covered.** A script that copied an echo function into a local before 034 loads keeps the true original: at
 2026-12-04 no `local cecho = cecho` (or the same for decho, hecho, echo) in `src_new` outside the tests; one table

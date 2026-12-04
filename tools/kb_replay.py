@@ -1922,7 +1922,7 @@ def render_page(a, logs):
     out += render_g5(a)
     out += render_first_run(a)
     out += ["## Logs read", "",
-            "%d logs. Skipped: %s (prompts with no time in them, so no warning can be measured). `2026-10-27_shikudo-group-mhaldor` is the same fight as "
+            "%d logs. Skipped: %s (no prompt family reads their lines, so no warning can be measured: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its target lines and not its prompts, the Bravado deaths have a time before every line). `2026-10-27_shikudo-group-mhaldor` is the same fight as "
             "`ours/112717_Tabethys`, the two `2026-11-03_shikudo-group-alias` logs hold the recordings of 2026-11-03, and `2026-11-07_serpent-spar-saibel` is the same fight as "
             "`ours/164635_Saibel` (`kb_timing.SAME_FIGHT`), so they stay out of every count. The ids are the ones [clocks.md](clocks.md) uses." % (
                 len(logs), ", ".join("`%s`" % log.name for log in skipped) or "none"), ""]

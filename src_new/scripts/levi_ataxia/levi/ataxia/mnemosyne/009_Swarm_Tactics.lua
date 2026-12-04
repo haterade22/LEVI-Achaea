@@ -71,6 +71,14 @@ S.SENSE_MAX_TIME = 4      -- ...and a hard time limit, in seconds
 local SENSE_DELAY = 3.0     -- on GO: wait out the wade-status/look burst (their captures
                             -- would force-finish ours and recon would store the wrong block)
 local PANIC_COOLDOWN = 10   -- min seconds between Roll Hide panic tumbles
+-- A send that can delete a queued DIAGNOSE (`cq all`, `queue addclear free ...`) ends the basher's wait
+-- for its answer (basher/001 ataxiaBasher_diagnoseNoteSent, 2026-12-04 review): the rounds held for an
+-- answer that the deleted DIAGNOSE never gives, up to ataxiaBasher_DIAG_WAIT_MAX s. Every such send
+-- of this file goes through here.
+local function sendNoted(line, who)
+  send(line)
+  if ataxiaBasher_diagnoseNoteSent then pcall(ataxiaBasher_diagnoseNoteSent, line, who) end
+end
 local RECOVER_TICK = 2      -- while hovering to recover, re-check HP this often
 local RECOVER_MAX = 60      -- hard cap on a recovery hover (then land and hand back)
 -- A RECOVERY MUST NEVER SIT SILENT (v4.7.389, user: "We should never be 30 seconds and not doing
@@ -493,15 +501,19 @@ end
 -- panic floor (raw health; 0 = off).
 -- HIDDEN HEALTH (2026-12-04, the maintainer: "we need to be more conservative because we cannot see
 -- our health"). While recklessness hides our health (basher/018) the decisions read an estimate, and
--- an estimate can be wrong both ways, so the escape line is at least S.HIDDEN_ESCAPE_AT. In ripple 45
+-- an estimate can be wrong both ways, so the escape line is at least HIDDEN_ESCAPE_AT. In ripple 45
 -- the boss killed us 20 s after we engaged at an unknown health (death 2). Replayed (test_hidden_
 -- health_2026_12_04.lua), the estimate crosses 50% 4.1 s before that death and 35% only 2.2 s
 -- before it. Only the escape line: the panic line and the floor keep their numbers.
-S.HIDDEN_ESCAPE_AT = S.HIDDEN_ESCAPE_AT or 50
+-- A FILE LOCAL, NOT `S.X = S.X or ...` (2026-12-04 review): `S` is saved, so the first save froze the
+-- number on the profile and a later change of it in the code never reached that player. The nil
+-- below drops a value an earlier save carried.
+local HIDDEN_ESCAPE_AT = 50
+S.HIDDEN_ESCAPE_AT = nil
 function S.escapeLine()
   local at = tonumber(S._cfg().escapeAt) or 35
   if ataxia_healthHidden and ataxia_healthHidden() then
-    at = math.max(at, tonumber(S.HIDDEN_ESCAPE_AT) or 50)
+    at = math.max(at, HIDDEN_ESCAPE_AT)
   end
   return at + boomPct()
 end
@@ -724,12 +736,18 @@ function S._armsOut()
   return ataxiaBasher_weaponRefused()
 end
 
+-- THE PLAYER'S ESCAPE WHILE IT STARTS (S._outLeave): the SAFE door, or { hover = true }. A FILE LOCAL
+-- (2026-12-04 review): it lived on `S`, which is saved, and a call that died between its set and its
+-- clear left it set -- an exemption from the one-retreat rule and a door of an old room for every later
+-- escape. S._outLeave sets it, starts the escape inside one pcall, and clears it on every path.
+local outLeaving = nil
+
 -- Why the spent retreat does not refuse right now, or nil: "reckless", "lethal" or "arms", and a
 -- reason. The one reader of the exemptions, so every escape path agrees (_spentRefuses, and through
 -- it _retreatBlock, the panic tumble and the tick's ladder gate).
 function S._spentExemption()
   -- THE PLAYER'S ESCAPE (2026-12-04, S.playerOut): an order, not an automatic retreat. Set only while it starts.
-  if S._outLeaving then return "player", "the player pressed ESCAPE" end
+  if outLeaving then return "player", "the player pressed ESCAPE" end
   -- THE LOCK RETREAT (2026-12-01) carries its own exemption, and only while it asks (S._lockLeaving
   -- is set for the length of its one S.disengage call). First, so it does not use up a reckless one.
   local LL = S._lockLeaving
@@ -739,6 +757,15 @@ function S._spentExemption()
   local HL = S._hitRunLeaving
   if HL then return "hitrun", HL.why end
   if S._recklessReveal() then return "reckless", "recklessness hid our health" end
+  -- THE EXEMPTIONS THAT ARE NEVER USED UP GO BEFORE THE ONE THAT IS (2026-12-04 review). "lethal" and
+  -- "arms" hold as long as their cause does; "hidden" is good ONCE per episode of hidden health and
+  -- S._spendExemption spends it. Asked after them, a lethal hit or both arms out under hidden health
+  -- spent the one hidden exemption on a retreat the others carried anyway, and the next retreat, with
+  -- the hidden one gone, had nothing left when the lethal hit had aged out.
+  local lethal, lwhy = S._lethalHit()
+  if lethal then return "lethal", lwhy end
+  local arms = S._armsOut()
+  if arms then return "arms", "both arms out -- the weapon attack is refused" end
   -- HIDDEN HEALTH (2026-12-04, basher/018). Under Bravado no cure line ever shows our health, so the
   -- reveal above never comes. The maintainer: "we need to be more conservative because we cannot see
   -- our health". An ESTIMATE at critical health lifts the spent retreat ONCE per episode of hidden
@@ -750,10 +777,6 @@ function S._spentExemption()
       return "hidden", "health is hidden; the estimate is " .. tostring(est) .. "%"
     end
   end
-  local lethal, lwhy = S._lethalHit()
-  if lethal then return "lethal", lwhy end
-  local arms = S._armsOut()
-  if arms then return "arms", "both arms out -- the weapon attack is refused" end
   return nil
 end
 
@@ -1357,14 +1380,14 @@ function S._hitRunSendInHit(jump)
   local text, a, inCmd, outs = S._hitRunEntry(jump)
   if not text then return false, a end
   if not ataxia_setChainAlias then return false, "no chain alias helper loaded (ataxia/003)" end
-  if not (M.roomLava and M.roomLava()) then send("cq all") end
+  if not (M.roomLava and M.roomLava()) then sendNoted("cq all", "the hit and run's way in") end
   local set, why = ataxia_setChainAlias("lvmove", text)
   if not set then return false, "the entry cannot be one alias (" .. tostring(why) .. ")" end
   if a then
     send("activate bloodshield")
     if ataxiaBasher_bloodshieldSent then ataxiaBasher_bloodshieldSent() end
   end
-  send("queue addclear free lvmove")
+  sendNoted("queue addclear free lvmove", "the hit and run's way in")
   local hr = S._hitRun
   hr.entry = set
   S.escapeOn("hit and run: in, hit, out")
@@ -1518,8 +1541,23 @@ end
 -- it; leaving the room for good (not the cycle's own step out) or a new ripple ends it. Every other
 -- refusal of the cycle (the escape line, a lock forming, Prey, no way back...) still refuses and says why.
 -- Session state on ataxiaTemp: mnemRoomHits, mnemEnvLines, mnemRateRooms, mnemHitRunForce.
-S.HIT_RUN_RATE_WINDOW = S.HIT_RUN_RATE_WINDOW or 6
-S.ROOM_HITS_KEEP = S.ROOM_HITS_KEEP or 12 -- seconds of denizen hits kept (twice the window)
+-- File locals, not `S.X = S.X or ...` (2026-12-04 review: `S` is saved, so the first save froze them on
+-- the profile); the nils drop a value an earlier save carried. Read in another file: S.hitRunRateWindow().
+local HIT_RUN_RATE_WINDOW = 6
+local ROOM_HITS_KEEP = 12 -- seconds of denizen hits kept (twice the window)
+S.HIT_RUN_RATE_WINDOW, S.ROOM_HITS_KEEP = nil, nil
+function S.hitRunRateWindow() return HIT_RUN_RATE_WINDOW end
+-- THE BLAZING INFERNO'S OWN NUMBER (2026-12-04 review). "The roaring inferno engulfs you as you fight to
+-- find a way out." (trigger 049; basher/018 ataxia_hiddenHpInferno stamps ataxiaTemp.infernoLineAt) is
+-- followed by "Health lost: N (fire)." with nothing between them (kb/raw/live/blind_empty_room_surge_
+-- 2026-12-03.txt rows 21-22; kb/raw/live/vampire_death_2026-12-03.txt rows 23 and 25, our own echo
+-- between). The line before that row is the inferno's or our echo, and with one denizen here the hit was
+-- laid on that denizen: an affix that follows us next door counted toward the room's hit and run. The
+-- first fire row within INFERNO_LINK s of the inferno line is the inferno's (basher/018's same rule).
+local INFERNO_LINK = 0.5
+-- A hit this soon after a gmcp.Room.Info (our move, or a look) teaches no hazard: the room's denizens
+-- are not listed yet, so "no denizen here" is not known (2026-12-04 review).
+local HAZARD_SETTLE = 1
 
 local function rippleNow() return (M.run and tonumber(M.run.ripple)) or 0 end
 
@@ -1535,15 +1573,32 @@ local function hostileKeysHere()
   return out
 end
 
+-- The hazard lines learned in THIS ripple (2026-12-04 review): a line learned in one ripple was a hazard
+-- for the session, so a denizen of a later ripple whose attack line matched it never counted.
+local function envLines()
+  ataxiaTemp = ataxiaTemp or {}
+  local e = ataxiaTemp.mnemEnvLines
+  local r = rippleNow()
+  if type(e) ~= "table" or e.ripple ~= r or type(e.lines) ~= "table" then
+    e = { ripple = r, lines = {} }
+    ataxiaTemp.mnemEnvLines = e
+  end
+  return e.lines
+end
+
 -- Whose hit is this? "denizen" and the key (or "the only denizen"), "hazard", or nil and why not counted.
 -- `text` is the attack line before the `Health lost:` line (nil when the buffer cannot be read).
-function S._roomHitSource(text)
+function S._roomHitSource(text, nowT)
   ataxiaTemp = ataxiaTemp or {}
-  local env = ataxiaTemp.mnemEnvLines
-  if type(env) ~= "table" then env = {}; ataxiaTemp.mnemEnvLines = env end
+  local env = envLines()
   local masked = (type(text) == "string" and text:find("%S")) and text:gsub("%d+", "#"):sub(1, 60) or nil
   local here = hostileKeysHere()
   if #here == 0 then
+    local seen = tonumber(ataxiaTemp.mnemRoomInfoAt)
+    local since = seen and ((tonumber(nowT) or now()) - seen)
+    if since and since >= 0 and since <= HAZARD_SETTLE then
+      return nil, string.format("no denizen listed %.1f s after the room's gmcp.Room.Info: the list may not be in yet, so no hazard is learned", since)
+    end
     if masked then env[masked] = true end
     return "hazard", "no denizen in the room"
   end
@@ -1567,10 +1622,10 @@ function S._hitRunRateBar()
   return tonumber(s.hitRunRate) or 30 -- a new key: the `or` default is the whole migration
 end
 
--- One `Health lost:` line (trigger "Health Lost By Type"). Records a denizen's hit for this room and,
--- when the room's last 6 s reach the bar, marks the room. Returns the window's sum and its share, or
--- nil and why the hit was not counted. `text` and `nowT` are for tests.
-function S.noteRoomHit(amount, text, nowT)
+-- One `Health lost:` line (trigger "Health Lost By Type": the amount and the damage type). Records a
+-- denizen's hit for this room and, when the room's last 6 s reach the bar, marks the room. Returns the
+-- window's sum and its share, or nil and why the hit was not counted. `text` and `nowT` are for tests.
+function S.noteRoomHit(amount, dtype, text, nowT)
   amount = tonumber(amount) or 0
   if amount <= 0 then return nil, "no damage" end
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return nil, "not in the tower" end
@@ -1578,15 +1633,21 @@ function S.noteRoomHit(amount, text, nowT)
   if room == nil then return nil, "no room on the map" end
   ataxiaTemp = ataxiaTemp or {}
   nowT = tonumber(nowT) or now()
+  local il = tonumber(ataxiaTemp.infernoLineAt)
+  if il and (dtype == nil or dtype == "fire") and (nowT - il) >= 0 and (nowT - il) <= INFERNO_LINK
+     and ataxiaTemp.mnemInfernoTaken ~= il then
+    ataxiaTemp.mnemInfernoTaken = il -- one inferno line, one number: a second fire row is a denizen's
+    return nil, string.format("the Blazing inferno's tick (its line %.1f s ago): an affix that follows us next door", nowT - il)
+  end
   if text == nil and ataxiaBasher_attackLineBefore then text = ataxiaBasher_attackLineBefore() end
-  local src, who = S._roomHitSource(text)
+  local src, who = S._roomHitSource(text, nowT)
   if src ~= "denizen" then return nil, who end
   local list = ataxiaTemp.mnemRoomHits
   if type(list) ~= "table" then list = {}; ataxiaTemp.mnemRoomHits = list end
   list[#list + 1] = { t = nowT, amount = amount, room = room }
-  local keep = tonumber(S.ROOM_HITS_KEEP) or 12
+  local keep = ROOM_HITS_KEEP
   while #list > 0 and (nowT - list[1].t) > keep do table.remove(list, 1) end
-  local W = tonumber(S.HIT_RUN_RATE_WINDOW) or 6
+  local W = HIT_RUN_RATE_WINDOW
   local sum = 0
   for _, h in ipairs(list) do
     local age = nowT - h.t
@@ -1612,17 +1673,31 @@ function S._roomRateHard(room)
   room = room or (M.map and M.map.current)
   local bar = S._hitRunRateBar()
   if bar <= 0 then return false, "the room-rate rule is off (mnem swarm hitrun rate <pct>)" end
-  local W = tonumber(S.HIT_RUN_RATE_WINDOW) or 6
+  local W = HIT_RUN_RATE_WINDOW
   local rr = ataxiaTemp and ataxiaTemp.mnemRateRooms
   local e = type(rr) == "table" and room ~= nil and rr[room] or nil
-  if not e then return false, "no " .. W .. " s in this room took " .. bar .. "% of our health" end
-  if e.ripple ~= rippleNow() then return false, "that room was in another ripple" end
-  local age = now() - (tonumber(e.at) or 0)
-  local mem = tonumber(S.HIT_RUN_MEMORY) or 30
-  if age < 0 or age >= mem then
-    return false, "the room's hard " .. W .. " s are " .. string.format("%.0f", age) .. " s old"
+  local why
+  if not e then
+    why = "no " .. W .. " s in this room took " .. bar .. "% of our health"
+  elseif e.ripple ~= rippleNow() then
+    why = "that room was in another ripple"
+  else
+    local age = now() - (tonumber(e.at) or 0)
+    local mem = tonumber(S.HIT_RUN_MEMORY) or 30
+    if age >= 0 and age < mem then
+      return true, "this room took " .. tostring(e.pct) .. "% of our health in " .. W .. " s"
+    end
+    why = "the room's hard " .. W .. " s are " .. string.format("%.0f", age) .. " s old"
   end
-  return true, "this room took " .. tostring(e.pct) .. "% of our health in " .. W .. " s"
+  -- HIDDEN HEALTH SAYS SO (2026-12-04 review). Under Bravado the game prints no `Health lost:` line
+  -- (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt: none in the whole log), so this rule reads
+  -- nothing, and "no 6 s in this room took 30%" said the room was soft when it could not be measured.
+  -- A reading taken before the health was hidden still counts (above).
+  if ataxia_healthHidden then
+    local okH, hidden = pcall(ataxia_healthHidden)
+    if okH and hidden then return false, "health is hidden: the game prints no Health lost lines" end
+  end
+  return false, why
 end
 
 -- The player's press for `room` (default: this room), or nil. Side-effect-free.
@@ -1756,13 +1831,11 @@ end
 -- (basher/018), the estimate rests at the sip floor (80%) when no heal line comes: the server is not
 -- sipping, so real health is at least its sip line, and no wait can prove more. A bar of 85% or 95%
 -- then waited out RECOVER_MAX (60 s) and landed anyway, with no proof at all. While the floor holds,
--- a bar above its line is that line. A line under 80 (45 while retarded) is too low to go back in on,
--- so the bar stays and the old wait and cap apply.
-local HEAL_BAR_PROOF_MIN = 80
+-- a bar above its line is that line; a line too low to go back in on leaves the bar, and the old wait
+-- and cap apply. One owner for that rule: ataxia_hiddenHealBar (basher/018), which 008 also reads.
 local function healBar(bar)
-  local line = ataxia_hiddenHpProvenPct and ataxia_hiddenHpProvenPct()
-  if line and line >= HEAL_BAR_PROOF_MIN and line < bar then return line end
-  return bar
+  if not ataxia_hiddenHealBar then return bar end
+  return tonumber((ataxia_hiddenHealBar(bar))) or bar
 end
 S._healBar = healBar -- for the tests
 
@@ -2083,7 +2156,7 @@ function S._tacticalGo(dirShort, why)
   -- three sends, no answer on screen, slain at 2.35 s into the tumble that finally went). Now the
   -- move is the alias `lvmove` (ataxia_queueChain, ataxia/003), and the watch below re-sends it if
   -- it has not started a second after we could move.
-  if not (M.roomLava and M.roomLava()) then send("cq all") end
+  if not (M.roomLava and M.roomLava()) then sendNoted("cq all", "the tactical move") end
   S._queueMove({ "stand", unpack(cmds or { verb .. " " .. dirShort }) })
   S._noteTumbleSent(verb .. " " .. dirShort)
   S._watchMove(dirShort, function() S._tacticalGo(dirShort) end)
@@ -2179,10 +2252,14 @@ function S._queueMove(cmds)
   if ataxia_queueChain then
     local ok, why = ataxia_queueChain("free", "lvmove", cmds)
     if not ok and why then S._echo("<grey>move sent raw (" .. tostring(why) .. ").") end
+    -- Both of its ways send `queue addclear free ...` (ataxia/003), which deletes a `free` DIAGNOSE.
+    if (ok or why ~= "no commands") and ataxiaBasher_diagnoseNoteSent then
+      pcall(ataxiaBasher_diagnoseNoteSent, "queue addclear free lvmove", "the swarm's move")
+    end
     return ok
   end
   local sep = (ataxia.settings and ataxia.settings.separator) or ";"
-  send("queue addclear free " .. table.concat(cmds, sep))
+  sendNoted("queue addclear free " .. table.concat(cmds, sep), "the swarm's move")
   S._echo("<grey>move sent raw (ataxia_queueChain is not loaded).")
   return false
 end
@@ -2475,7 +2552,7 @@ function S._pullNoSwing(why, flush)
   if S.moveLocked() then return false end -- v4.7.243: never cancel a live tumble
   if M._tacticalArm then M._tacticalArm(S.backShort) end
   S.escapeOn(why and "hit and run, no hit" or "pull, no swing") -- v4.7.243: this branch armed nothing at all before
-  if flush and not (M.roomLava and M.roomLava()) then send("cq all") end
+  if flush and not (M.roomLava and M.roomLava()) then sendNoted("cq all", "the pull with no swing") end
   local cmds = S._escapeCmds()
   table.insert(cmds, 1, "stand")
   S._queueMove(cmds)
@@ -3043,7 +3120,7 @@ function S._maybePanic(hpNow, dyingFast)
     return false
   end
   S._lastPanicAt = now()
-  send("cq all")
+  sendNoted("cq all", "the panic tumble")
   local cmd = S._shedCmd(dir)
   local tumbling = cmd:sub(1, 7) == "tumble "
   -- Land for the Terror step too: the recovery that follows is a GROUND recovery (recoverGround),
@@ -3135,14 +3212,16 @@ end
 --   "tumble"  a tumble is in flight (the move lock)
 --   "retreat" a retreat is queued and has not landed
 --   "stand"   a last-stand shield waits for the equilibrium (its own resend is allowed)
+--   "player"  the player's ESCAPE waits to leave (ataxia_playerOutWaits, at most OUT_WAIT s)
 --   "dying"   DYING FAST within the memory (S.dyingFastRecent), whether or not a retreat is left:
 --             the last stand's shield or the next escape (a reckless reveal, a lethal hit) needs it
 --   "panic"   at the panic floor with the shed ready (S.panicTumbleReady)
 -- `activeOnly` asks only the first five, the ones where the escape is already under way. The basher's
 -- round uses that: for "dying" and "panic" the danger level ACTS (S.panicFirst, S.disengage) instead
--- of waiting, so a round is never held for an escape that never starts (Silent gates rule 3). The
--- optional spenders (the class cure, the Hot Springs heal, a DIAGNOSE) honour all seven: holding them
--- costs a cure or a heal for at most `dyingFastMemory` seconds, never a move.
+-- of waiting, so a round is never held for an escape that never starts (Silent gates rule 3); for
+-- "player" the round holds its attacks below the danger level (basher/001). The optional spenders (the
+-- class cure, the Hot Springs heal, a DIAGNOSE) honour all eight: holding them costs a cure or a heal
+-- for at most `dyingFastMemory` seconds, never a move.
 -- Side-effect-free. Nil-safe for a caller in another file (`if ataxia_escapeOwnsEq then`).
 function ataxia_escapeOwnsEq(activeOnly)
   local T = ataxiaTemp or {}
@@ -3165,6 +3244,11 @@ function ataxia_escapeOwnsEq(activeOnly)
   end
   if activeOnly then return false end
   if not S._enabled() then return false end
+  -- THE PLAYER'S ESCAPE WAITS TO LEAVE (2026-12-04 review): the optional spenders wait with it. Not in
+  -- `activeOnly`: the round asks that ABOVE the danger level's shield, and the wait must not hold the
+  -- shield; the round holds its attacks for the wait itself, below it (basher/001 attackRound).
+  local outWait = ataxia_playerOutWaits and ataxia_playerOutWaits()
+  if outWait then return true, "the player's ESCAPE waits to leave: " .. outWait, "player" end
   -- The Magi kite owns its own moves and casts (mnemosyne/018); it never runs while dying fast.
   local K = M.magiKite
   if K and K.active and K.active() then return false end
@@ -3223,7 +3307,7 @@ function S._maybeSeclusion(hpNow)
   ataxiaTemp.seclusionSentAt = now()
   ataxiaTemp.seclusionFrom = MAP and MAP.current
   S._lastEmergencyAt = now()
-  send("cq all")
+  sendNoted("cq all", "the Seclusion fling")
   if S.flying then send("land"); S.flying = nil end
   S.reset("seclusion")
   -- Hold the dispatcher (the panic tumble's reasoning): the next attack's addclearfull would
@@ -3712,7 +3796,7 @@ function S._beginEscape(why)
     -- TAKE THE BALANCE WITH US -- the v4.7.314 rule for `_tacticalGo`, never applied here. FLY needs
     -- balance, and an attack already committed on the standard queue takes it first, delaying the
     -- takeoff by a whole balance. Skipped in lava (the queued lava escape must survive).
-    if not (M.roomLava and M.roomLava()) then send("cq all") end
+    if not (M.roomLava and M.roomLava()) then sendNoted("cq all", "the escape's hover") end
     S._queueMove({ "stand", "fly" }) -- one entry (v4.7.515): a raw `fly` was the same split
     S._armRecoverHold()
     -- The hover loop is SELF-ticking; without this kick the next evaluation would
@@ -3891,23 +3975,32 @@ end
 -- Else none: no cleared room is next to this one, and the map marks nothing SAFE.
 --
 -- THE ESCAPE BUTTON (and `mnem out`), the player's order:
---   1. attacks stop at once (escape mode, and `cq all` with the move: our queued attack goes; curing is
---      server-side and is not in those queues);
---   2. out by the ladder's own move, to the SAFE door: S._beginEscape with S._outLeaving, which hands it
---      the SAFE door (S._escapeDoor). Outdoors with flight it is the ladder's hover. The move is the
---      ladder's choice: a leap, a backflip, a mountjump, a tumble on ice or a bad leg, the wall and leap
---      under Prey with Maklak's Promise. Bound, or a last stand's shield queued: the order waits OUT_WAIT
---      s with attacks held and leaves the moment it can;
+--   1. out by the ladder's own move, to the SAFE door: S._beginEscape with `outLeaving` (a file local),
+--      which hands it the SAFE door (S._escapeDoor). The escape arms escape mode and sends `cq all` with
+--      the move (our queued attack goes; curing is server-side and is not in those queues). Outdoors with
+--      flight it is the ladder's hover. The move is the ladder's choice: a leap, a backflip, a mountjump,
+--      a tumble on ice or a bad leg, the wall and leap under Prey with Maklak's Promise;
+--   2. THE ORDER WAITS, at most OUT_WAIT s, while bound, a last stand's shield is queued, a Seclusion
+--      fling is in flight or the phial tree is queued, and leaves the moment it can. While it waits the
+--      basher's ATTACKS are held (ataxia_playerOutWaits, read by basher/001 below the danger level), and
+--      nothing else: not escape mode (2026-12-04 review), which also held the danger level's flee and
+--      shield and the last stand's re-send, and stamped the dying-fast memory for an escape not started;
 --   3. next door the funnel and the recovery heal to `returnAt` (85%) and cured, the lock retreat's bar;
 --   4. then back into the room we left (S._outGoBack, as the lock retreat's way back: the maintainer's
 --      "Heal up and then go back in", 2026-12-01).
 -- The one-retreat rule (v4.7.482) is for the AUTOMATIC retreats: a press is not limited by it (its own
 -- exemption, "player"). Pursued, Prey and a queued last-stand shield still refuse, and say why. Every
 -- refusal is said. A second press cancels: the order ends, the tactic is reset, the basher fights where
--- we stand. Session state: ataxiaTemp.mnemOut; S._outLeaving only for the length of one call.
-S.OUT_WAIT = S.OUT_WAIT or 10 -- seconds a pressed ESCAPE waits for us to be able to leave
-S.OUT_MAX = S.OUT_MAX or 180  -- seconds an order lives: out, heal, back in
-S._outLeaving = nil           -- `S` is saved: a flag of one call never survives a reload
+-- we stand. A swarm reset other than the order's own (S.reset: a death, the boon screen, a new ripple,
+-- the basher off, another escape) and a death (basher onDeath, S.outForget) end the order and say why.
+-- Session state: ataxiaTemp.mnemOut; `outLeaving` only for the length of one call.
+-- File locals, not `S.X = S.X or ...` (2026-12-04 review: `S` is saved, so the first save froze them on
+-- the profile); the nils drop a value an earlier save carried.
+local OUT_WAIT = 10  -- seconds a pressed ESCAPE waits for us to be able to leave
+local OUT_MAX = 180  -- seconds an order lives: out, heal, back in
+S.OUT_WAIT, S.OUT_MAX = nil, nil
+S._outLeaving = nil  -- the old saved flag (now the file local `outLeaving`)
+local outOwnReset = false -- true while S._outLeave resets the swarm itself: that reset keeps the order
 
 function S.safeRoom()
   local MAP = M.map
@@ -3936,7 +4029,7 @@ end
 
 -- The door S._beginEscape takes: the SAFE door while the player's ESCAPE starts, else the way back.
 function S._escapeDoor()
-  local L = S._outLeaving
+  local L = outLeaving
   if type(L) == "table" and L.dir then
     local MAP = M.map
     local long = MAP and MAP.normDir and MAP.normDir(L.dir)
@@ -3952,7 +4045,7 @@ function S.outActive()
   if type(o) ~= "table" then return nil end
   local age = now() - (tonumber(o.at) or 0)
   local why = (o.ripple ~= rippleNow() and "a new ripple")
-    or ((age < 0 or age > (tonumber(S.OUT_MAX) or 180)) and (string.format("%.0f", age) .. " s old"))
+    or ((age < 0 or age > OUT_MAX) and (string.format("%.0f", age) .. " s old"))
   if why then
     ataxiaTemp.mnemOut = nil
     S._decide("hold", "<grey>ESCAPE order ends<reset>: " .. why .. " -- the normal rules decide.", "player escape")
@@ -3961,15 +4054,43 @@ function S.outActive()
   return o
 end
 
+-- Ends the order, if one is on, and says why (a death: genrunning/001 ataxiaBasher_onDeath; a swarm reset
+-- that is not the order's own: S.reset). True when one was on.
+function S.outForget(why)
+  local o = ataxiaTemp and ataxiaTemp.mnemOut
+  outLeaving = nil
+  if type(o) ~= "table" then return false end
+  ataxiaTemp.mnemOut = nil
+  S._decide("hold", "<grey>ESCAPE order ends<reset>: " .. tostring(why) .. " -- the normal rules decide.", "player escape")
+  return true
+end
+
+-- WHY THE PLAYER'S ESCAPE HOLDS THE ATTACKS NOW, or nil (2026-12-04 review). True only while a pressed
+-- ESCAPE waits to leave (bound, a stand's shield queued, a Seclusion fling or the phial tree in flight):
+-- the order is "leaving", it said why it waits, we are still in the room it leaves, and it is younger
+-- than OUT_WAIT. Read by the basher's round (basher/001 attackRound) BELOW the danger level's flee and
+-- shield and the last stand's re-send, which go on; and by ataxia_escapeOwnsEq for the optional
+-- spenders. Side-effect-free: the order ends in S._outTick, which says so.
+function ataxia_playerOutWaits()
+  local o = ataxiaTemp and ataxiaTemp.mnemOut
+  if type(o) ~= "table" or o.stage ~= "leaving" or not o.waitWhy then return nil end
+  if o.ripple ~= rippleNow() then return nil end
+  local age = now() - (tonumber(o.at) or 0)
+  if age < 0 or age > OUT_WAIT then return nil end
+  local cur = M.map and M.map.current
+  if cur == nil or cur ~= o.from then return nil end
+  return string.format("%s (%.0f of %d s)", tostring(o.waitWhy), age, OUT_WAIT)
+end
+
 local function outEnd(o, msg, colour)
   ataxiaTemp.mnemOut = nil
-  if o and o.stage == "leaving" and S.state == "idle" then S.escapeOff() end
   S._decide("hold", "<" .. (colour or "grey") .. ">ESCAPE<reset> -- " .. msg .. ".", "player escape")
   return false
 end
 
 -- Try to leave now. True when we are out or a move of ours is taking us out; else nil, why, and true
--- when the reason passes (bound, a stand's shield): the order then waits.
+-- when the reason passes (bound, a stand's shield, a Seclusion fling or the phial tree in flight): the
+-- order then waits.
 function S._outLeave()
   local o = S.outActive()
   if not o or o.stage ~= "leaving" then return false, "no ESCAPE order" end
@@ -3977,11 +4098,22 @@ function S._outLeave()
   if cur ~= o.from then return true, "out" end
   if S.moveLocked() then return true, "a tumble is already taking us out" end
   if S._escapeOwns() then return true, "an escape is already under way" end
+  if S._retreatInFlight() then return true, "a retreat is already taking us out" end
   local returnAt = tonumber(S._cfg().returnAt) or 85
   if S.flying then
     S._convertToHover(hpp())
     S.recoverTarget, o.hover = returnAt, true
     return true, "airborne: holding altitude to heal"
+  end
+  -- A MOVE OF OURS IS ALREADY IN THE QUEUE (2026-12-04 review). Our escape's `cq all` would delete it:
+  -- a Seclusion fling (S._maybeSeclusion: home, cured, 200% health) or the phial tree and its shield
+  -- (mnemosyne/004 M._phialLockResponse, the lock answer). Wait for it, within OUT_WAIT.
+  local sAt = tonumber(ataxiaTemp and ataxiaTemp.seclusionSentAt)
+  if sAt and (now() - sAt) >= 0 and (now() - sAt) <= S.SECLUSION_WAIT then
+    return nil, "a Seclusion fling is in flight (it takes us home and heals)", true
+  end
+  if ataxiaTemp and ataxiaTemp.phialHold then
+    return nil, "the phial tree and its shield are queued (the lock answer)", true
   end
   local bound, aff = S._bound()
   if bound then return nil, "bound (" .. tostring(aff) .. ")", true end
@@ -3989,20 +4121,32 @@ function S._outLeave()
   if stand then return nil, stand, true end
   local hover = not S._indoors() and S._canHover()
   local safe, swhy = S.safeRoom()
-  if not hover then
-    if not safe then return nil, swhy .. " -- nowhere SAFE to run to", false end
-    S._outLeaving = { dir = safe.dir, room = safe.room }
-    local block = S._retreatBlock(safe.dir)
-    if block then S._outLeaving = nil; return nil, block, false end
-  else
-    S._outLeaving = { hover = true }
-  end
-  if S.state ~= "idle" then S.reset("the player pressed ESCAPE") end
-  local okCall, ok = pcall(S._beginEscape, "<indian_red>ESCAPE<reset> (the player pressed it) -- "
-    .. (hover and "flying up to heal" or ("to the SAFE room (" .. safe.why .. ")")))
-  S._outLeaving = nil
+  -- `outLeaving` lives for this call only. Everything between its set and its clear runs in ONE pcall,
+  -- so an error there cannot leave it set: it is the "player" exemption from the one-retreat rule and
+  -- the door of this room for every later escape (2026-12-04 review: it lived on `S`, saved).
+  local okCall, ok, no = pcall(function()
+    if not hover then
+      if not safe then return nil, swhy .. " -- nowhere SAFE to run to" end
+      outLeaving = { dir = safe.dir, room = safe.room }
+      local block = S._retreatBlock(safe.dir)
+      if block then return nil, block end
+    else
+      outLeaving = { hover = true }
+    end
+    if S.state ~= "idle" then
+      outOwnReset = true
+      S.reset("the player pressed ESCAPE")
+      outOwnReset = false
+    end
+    local went = S._beginEscape("<indian_red>ESCAPE<reset> (the player pressed it) -- "
+      .. (hover and "flying up to heal" or ("to the SAFE room (" .. safe.why .. ")")))
+    if not went then return nil, tostring(S._escapeNo or "no route out") end
+    return true
+  end)
+  outLeaving, outOwnReset = nil, false
   if not okCall then return nil, "the escape failed: " .. tostring(ok), false end
-  if not ok then return nil, tostring(S._escapeNo or "no route out"), false end
+  if not ok then return nil, tostring(no), false end
+  o.waitWhy = nil -- leaving now: the attacks are the escape's (escape mode), not the wait's
   if S.state == "recovering" and not S.recoverGround then S.recoverTarget, o.hover = returnAt, true end
   o.dir = (not hover) and safe.dir or nil
   return true, hover and "flying up" or ("-> " .. safe.dir)
@@ -4026,8 +4170,11 @@ function S.playerOut()
     return no("already out and healing (" .. hpp() .. "% of " .. tostring(S.recoverTarget or S._cfg().recoverAt) .. "%)")
   end
   -- NOTHING HERE TO LEAVE (an empty room, or the funnel room next to the fight): heal here, then back in.
+  -- The funnel room only while no denizen is here (2026-12-04 review): followers in it are a fight, and
+  -- "heal here" there stood still among them; with denizens here the press leaves, as anywhere.
+  local denizens = M._roomHasDenizens and M._roomHasDenizens()
   local funnel = S.state == "funnel" and cur == S.funnelRoom and S.swarmRoom ~= nil
-  if funnel or not (M._roomHasDenizens and M._roomHasDenizens()) then
+  if not denizens then
     ataxiaTemp.mnemOut = { from = funnel and S.swarmRoom or nil, at = now(), ripple = rippleNow(), stage = "out" }
     S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE"
       .. (funnel and " next to the fight" or " in a room with no denizen") .. ": healing here to " .. returnAt
@@ -4035,8 +4182,12 @@ function S.playerOut()
     S._recoverHere("ESCAPE (the player)")
     return true
   end
+  -- NO ESCAPE MODE FOR THE PRESS (2026-12-04 review). It armed escape mode here, before it knew it could
+  -- leave: that hold sits above the danger level, so a wait (bound, a stand's shield) also held the
+  -- flee, the shield and the last stand's re-send for OUT_WAIT s, broke "BOUND IS NOT AN ESCAPE"
+  -- (S._beginEscape) and stamped S._leftAt, the dying-fast memory's "an escape started". The escape
+  -- arms it when it goes (S._beginEscape); a wait holds the attacks only (ataxia_playerOutWaits).
   ataxiaTemp.mnemOut = { from = cur, at = now(), ripple = rippleNow(), stage = "leaving" }
-  S.escapeOn("the player pressed ESCAPE") -- attacks stop now, whatever comes next
   local ok, why, waits = S._outLeave()
   if ok then
     S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE: " .. tostring(why)
@@ -4046,18 +4197,17 @@ function S.playerOut()
   if waits then
     ataxiaTemp.mnemOut.waitWhy = why
     S._decide("player escape", "<indian_red>ESCAPE<reset> -- the player pressed ESCAPE, but " .. tostring(why)
-      .. ": attacks held, leaving the moment we can (up to " .. (tonumber(S.OUT_WAIT) or 10) .. " s). Press again to cancel.")
+      .. ": attacks held, leaving the moment we can (up to " .. OUT_WAIT .. " s). Press again to cancel.")
     return true
   end
   outEnd(ataxiaTemp.mnemOut, "not leaving: " .. tostring(why), "indian_red")
-  S.escapeOff()
   return false
 end
 
 function S._outCancel(why)
   ataxiaTemp.mnemOut = nil
-  S._outLeaving = nil
-  if S.state ~= "idle" then S.reset("ESCAPE cancelled") else S.escapeOff() end
+  outLeaving = nil
+  if S.state ~= "idle" then S.reset("ESCAPE cancelled") end
   S._decide("hold", "<grey>ESCAPE cancelled<reset> (" .. tostring(why) .. ") -- the normal rules, where we stand.",
     "player escape")
   return false
@@ -4119,23 +4269,21 @@ function S._outTick()
     end
     if cur ~= nil and cur ~= o.from then o.stage, o.outAt = "out", now(); return end
     if S.moveLocked() or S._escapeOwns() or S._retreatInFlight() then return end
-    if (now() - (tonumber(o.at) or 0)) > (tonumber(S.OUT_WAIT) or 10) then
-      outEnd(o, "could not leave in " .. (tonumber(S.OUT_WAIT) or 10) .. " s (" .. tostring(o.waitWhy or "the move never went")
+    if (now() - (tonumber(o.at) or 0)) > OUT_WAIT then
+      outEnd(o, "could not leave in " .. OUT_WAIT .. " s (" .. tostring(o.waitWhy or "the move never went")
         .. ") -- fighting here", "indian_red")
-      S.escapeOff()
       return
     end
     local ok, why, waits = S._outLeave()
-    if ok then return end
+    if ok then o.waitWhy = nil; return end
     if waits then
+      -- Still waiting: the attacks stay held by the wait (ataxia_playerOutWaits), not by escape mode.
       o.waitWhy = why
-      S.escapeOn() -- still leaving: no attack while we wait to be able to
       S._sayOnce("out-wait", "<indian_red>ESCAPE waits<reset>: " .. tostring(why) .. " -- leaving the moment we can.",
         "hold", "player escape")
       return
     end
     outEnd(o, "not leaving: " .. tostring(why), "indian_red")
-    S.escapeOff()
     return
   end
   if cur ~= nil and cur == o.from then
@@ -4152,6 +4300,7 @@ ataxiaTemp.mnemOutVitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", fu
 end)
 if ataxiaTemp.mnemOutRoomH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemOutRoomH) end
 ataxiaTemp.mnemOutRoomH = registerAnonymousEventHandler("gmcp.Room.Info", function()
+  ataxiaTemp.mnemRoomInfoAt = now() -- a hit this soon teaches no hazard (S._roomHitSource, HAZARD_SETTLE)
   pcall(S._outTick)
   pcall(S._hitRunForceCheck)
 end)
@@ -4706,7 +4855,7 @@ function S.onTick()
       ataxiaTemp.swarmHold = true
       if S._holdT then pcall(killTimer, S._holdT) end
       S._holdT = tempTimer(4, function() S._holdT = nil; ataxiaTemp.swarmHold = nil end)
-      send("queue addclear free point " .. flame .. " at icewall")
+      sendNoted("queue addclear free point " .. flame .. " at icewall", "the icewall melt")
       if M._scheduleTick then M._scheduleTick(2) end
       if S._meltTries == 1 then
         S._decide("melt the wall", "room done -- melting our wall so the sweep can walk that edge again.")
@@ -5214,7 +5363,7 @@ function S._hoverCompromised(why, latch)
   elseif not (M.roomLava and M.roomLava()) then
     -- No evidence we ever left the ground: the fly may still be QUEUED behind balance. Kill it, or
     -- it lifts us after we have stopped tracking flight (deep review) -- and nothing would land us.
-    send("cq all")
+    sendNoted("cq all", "the compromised hover")
   end
   S.flying, S.flightConfirmed, S.flightUpAt, S.hoverSeenUpAt = nil, nil, nil, nil
   S.state = "idle"
@@ -5336,6 +5485,11 @@ end
 -- sysLoadEvent; manual `bash` toggle via the "basher disabled" event.
 function S.reset(reason)
   local wasActive = S.state ~= "idle"
+  -- THE PLAYER'S ESCAPE ENDS WITH THE TACTIC (2026-12-04 review). A death, the boon screen, the tower
+  -- left, a new ripple, the basher off, another escape (a panic tumble, Seclusion, the low-HP ladder):
+  -- the order lived on for OUT_MAX (180) s, and its "heal, then back in" walked into a room of a fight
+  -- that was over. Its own reset (S._outLeave, outOwnReset) keeps it.
+  if not outOwnReset then S.outForget("the swarm reset (" .. tostring(reason or "no reason given") .. ")") end
   -- The Magi kite (v4.7.530) ends with every swarm teardown: a ripple, the boon screen, a death,
   -- the tower left, the basher off. Not the kite's own reset at its start: no kite runs yet then.
   if M.magiKite and M.magiKite.active and M.magiKite.active() then
@@ -5368,7 +5522,7 @@ function S.reset(reason)
       S._echo("<indian_red>reset held<reset> -- standing in lava, not flushing the queue"
         .. (reason and (" (" .. reason .. ")") or "") .. ".")
     else
-      send("cq all")
+      sendNoted("cq all", "the swarm reset")
       S._echo("<grey>reset" .. (reason and (" (" .. reason .. ")") or "") .. ".")
     end
   end
@@ -5534,7 +5688,7 @@ function S.status()
     .. ((tonumber(s.panicHp) or 0) > 0 and ("/" .. tostring(s.panicHp) .. "hp") or "")
     .. " escape=" .. tostring(s.escape) .. "@" .. tostring(s.escapeAt) .. "%->" .. tostring(s.recoverAt) .. "%"
     .. " hitrun=" .. ((s.hitRun == false) and "off" or ("r" .. tostring(s.hitRunFrom) .. "+/" .. tostring(s.hitRunHit)
-      .. "|" .. S._hitRunRateBar() .. "%/" .. (tonumber(S.HIT_RUN_RATE_WINDOW) or 6) .. "s" -- 2026-12-04: the room rate
+      .. "|" .. S._hitRunRateBar() .. "%/" .. HIT_RUN_RATE_WINDOW .. "s" -- 2026-12-04: the room rate
       .. (S._hitRun and " (cycling)" or "")))
     .. ((ataxiaTemp and ataxiaTemp.mnemHitRunForce) and " <indian_red>HIT AND RUN pressed<reset>" or "")
     .. ((ataxiaTemp and ataxiaTemp.mnemOut) and (" <indian_red>ESCAPE " .. tostring(ataxiaTemp.mnemOut.stage) .. "<reset>") or "")

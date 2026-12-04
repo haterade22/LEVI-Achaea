@@ -155,16 +155,25 @@ function MAP.buttonState()
   }
 end
 
+-- Called on every prompt (gmcp.Char.Vitals), so it draws only when the shown state changed: the cache
+-- (`G.shown`) lives on the GUI table with the labels, so a rebuilt window starts with none. The cache
+-- is set only after the draw worked: a failed draw is tried again at the next prompt.
 function MAP.refreshButtons()
   local G = ataxiagui and ataxiagui.rippleMap
   if type(G) ~= "table" or not G.escape then return end
   local st = MAP.buttonState()
-  pcall(function()
+  local c = G.shown
+  if type(c) == "table" and c.escape == st.escape and c.escapeOn == st.escapeOn
+    and c.hitrun == st.hitrun and c.hitrunOn == st.hitrunOn then return end
+  local ok = pcall(function()
     G.escape:setStyleSheet(st.escapeOn and BUTTON.escapeOn or BUTTON.escape)
     G.escape:echo(st.escape)
     G.hitrun:setStyleSheet(st.hitrunOn and BUTTON.hitrunOn or BUTTON.hitrun)
     G.hitrun:echo(st.hitrun)
   end)
+  if ok then
+    G.shown = { escape = st.escape, escapeOn = st.escapeOn, hitrun = st.hitrun, hitrunOn = st.hitrunOn }
+  end
 end
 
 function MAP._cell(id)

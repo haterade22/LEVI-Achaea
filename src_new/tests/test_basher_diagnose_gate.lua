@@ -92,7 +92,16 @@ local ok, err = pcall(function()
     ataxia_escapeOwnsEq = function() return false end
     ataxiaBasher_canShield = function() return true end
     ataxiaBasher_bashingFuncs = { Serpent = "tAttack" }
-    ataxiaBasher_assembleAttack = function() rounds = rounds + 1 end
+    -- MODELLED ON ataxiaBasher_assembleAttack (basher/001): its DIAGNOSE hold, asked with the real
+    -- ataxiaBasher_diagnoseRoundHold, then the class round counted. The real one builds the class's
+    -- whole round (tAttack, battlerage, riders, the class cure), which this file does not load; its
+    -- subject is the ask and the wait. The real round, with the wand and Maran it runs before the hold,
+    -- is in test_wade_map_escape_2026_12_04.lua ("the DIAGNOSE wait holds an ordinary attack only").
+    ataxiaBasher_assembleAttack = function()
+      local hold = ataxiaBasher_diagnoseRoundHold()
+      if hold then return ataxiaWhy.hold("%s", hold) end
+      rounds = rounds + 1
+    end
   end
 
   local function round()
@@ -185,6 +194,32 @@ local ok, err = pcall(function()
       local found = false
       for _, r in ipairs(rows) do if r:find("no answer to the DIAGNOSE in 4 s", 1, true) then found = true end end
       expect(found).toBeTrue()
+    end)
+  end)
+
+  -- 2026-12-04 review, item 8: a send that deletes the queued DIAGNOSE ends the wait at once; it
+  -- waited the whole ataxiaBasher_DIAG_WAIT_MAX for an answer that could not come.
+  describe("the wait ends when a send deletes its DIAGNOSE (ataxiaBasher_diagnoseNoteSent)", function()
+    it("an ADDCLEAR of another queue leaves it; one of its own queue ends it, with the record", function()
+      fresh({ unknown = 2, slickness = true })
+      expect(round()).toBe("queue addclear freestand diagnose")
+      expect(ataxiaBasher_diagnoseNoteSent("queue addclear eq cast bloodboil", "test")).toBeFalse()
+      expect(ataxiaBasher_diagnoseNoteSent("queue addclear free lvmove", "test")).toBeFalse()
+      expect(ataxiaBasher_diagnoseNoteSent("queue addclear freestand touch shield", "the shield")).toBeTrue()
+      expect(rows[#rows]).toBe("diagnose hold: the DIAGNOSE wait ends: the shield deleted the queued DIAGNOSE "
+        .. "(queue addclear freestand touch shield) -- the rounds go on")
+      expect(round()).toBe("")
+      expect(rounds).toBe(1)
+    end)
+
+    it("`cq all` and a `queue addclearfull` round end a `free` wait; `queue addclearfully` is no such line", function()
+      fresh({ slickness = true })
+      hidden(2)                                         -- 004's `queue add free diagnose`
+      expect(ataxiaBasher_diagnoseNoteSent("queue addclearfully x", "test")).toBeFalse()
+      expect(ataxiaBasher_diagnoseNoteSent("queue addclearfull freestand stand;kill rat", "the round")).toBeTrue()
+      ataxiaBasher_diagnoseSent()
+      expect(ataxiaBasher_diagnoseNoteSent("cq all", "the flee")).toBeTrue()
+      expect(ataxiaTemp.diagWaitUntil).toBeNil()
     end)
   end)
 

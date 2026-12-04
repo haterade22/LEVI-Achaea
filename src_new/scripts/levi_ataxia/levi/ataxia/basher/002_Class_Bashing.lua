@@ -3919,7 +3919,13 @@ function ataxiaBasher_monkBashing2()
   local xmuteAt = sharpMind and (sip.sharpmindat or 90) or (sip.transmuteat or 70)
   -- The health the safeties read: the estimate while recklessness hides it (basher/018, 2026-12-04).
   local xhp = (ataxiaBasher_safeHp and ataxiaBasher_safeHp()) or ataxia.vitals.hp
-  if (sharpMind or ataxia.vitals.sipbal == false) and maxhp > 0
+  -- NO TRANSMUTE WHILE HEALTH IS HIDDEN (2026-12-04 review). The amount would come from the estimate and
+  -- from a mana reading that is the fake full one (recklessness and Bravado read both full), and no line
+  -- shows the heal, so the estimate never rises with it: each round would transmute again.
+  local hiddenWhy = ataxia_healthHidden and ataxia_healthHidden()
+  if hiddenWhy then
+    if W then W.skip("transmute", "health is hidden (%s): mana reads full and no line shows the heal", hiddenWhy) end
+  elseif (sharpMind or ataxia.vitals.sipbal == false) and maxhp > 0
      and (xhp / maxhp * 100) <= xmuteAt then
     local xmute = math.ceil(maxhp * ((sip.transmuteto or 99) / 100))
     local mpl = ataxia.vitals.mp - (maxmp * ((sip.manause or 30) / 100))

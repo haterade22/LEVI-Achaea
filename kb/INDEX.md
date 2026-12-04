@@ -98,6 +98,8 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/live/defence-batch-test_2026-10-10.txt | Test: one bad defence name in a batch only rejects that name | 2026-10-10 |
 | raw/live/curing-priority-defence-list_bash_2026-10-10.txt | Defence priorities, bash set | 2026-10-10 |
 | raw/live/curing-priority-list_normal_2026-10-10.txt (+ defence list, curingset list, curing status) | Your live SSC state | 2026-10-10 |
+| raw/live/2026-12-04_curing-status.txt | CURING STATUS in the tower: the same values as 2026-10-10 (Sip health at 80%, Sipping Yes). Trigger `curing/003` reads its `Sipping:` and `Sip health at:` rows for the hidden-health sip floor (`basher/018`). Read by `test_hidden_health_2026_12_04.lua` | 2026-12-04 |
+| raw/live/2026-12-04_boon-library_arcane-will.txt | The boon text of Arcane Will (a grant AND a lost resistance in one sentence), from the boon library. Read by `test_wade_log.lua` and `test_mnem_bonuses.lua` | 2026-12-04 |
 | raw/live/def_all-defences_2026-10-10.txt | The game's defence names | 2026-10-10 |
 | raw/live/kaido-numbness-cycles_2026-11-23.txt | Two whole NUMB cycles (up, absorbed hits, fade, ready) and one fade with the refusal line, from the live buffer | 2026-11-23 |
 | raw/help/13.7_healing-and-curing.txt, 13.9_body-part-damage.txt | HELP 13.7, 13.9 | 2026-10-10 |

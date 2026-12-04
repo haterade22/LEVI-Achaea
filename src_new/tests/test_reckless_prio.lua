@@ -94,6 +94,8 @@ describe("2026-11-20 -- recklessness is cured first while bashing", function()
     gotUnknownAff()
     expect(count("curing predict recklessness")).toBe(1)
     expect(count(PRIO)).toBe(1)
+    -- Stamped for basher/018: a predicted recklessness hides health while the reading is full.
+    expect(ataxiaTemp.recklessPredictedAt).toBe(clock)
     clock = clock + 0.5
     gotUnknownAff()                                       -- the next hidden affliction
     expect(count("curing predict recklessness")).toBe(2)

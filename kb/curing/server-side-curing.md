@@ -38,6 +38,7 @@ our code.
 | `CURING KAIDOTRANSMUTE` | Monk TRANSMUTE; skipped while you know you have recklessness |
 | `CURING BATCH ON/OFF` | Send several cures at once. We turn it **off under aeon/retardation**, one action at a time (`misc_scripts/004_Retardation_Management.lua` `retardationOn`). |
 | `CURING HEALTHAFFSABOVE <n>` | Health threshold above which the health elixir is used for curing |
+| `CURING STATUS` | Shows every setting above as one block, the title `Curing Status:` and 30 rows (26 settings, 4 empty) between two rules of dashes, with the rows `Sipping:                   Yes` and `Sip health at:             80%` (CONFIRMED live: `kb/raw/live/curing-status_2026-10-10.txt`, `kb/raw/live/2026-12-04_curing-status.txt`). It is the game's word on the sip line: the hidden-health sip floor (`basher/018` `floorLine`) reads those two rows through trigger `curing/003`, and asks CURING STATUS itself once per session when no line is known (`.claude/projects/basher/05-safety-systems.md`, "Hidden health") |
 
 ## Priorities (the main lever)
 

@@ -588,31 +588,42 @@ def read_decisions(folder):
     """Every decision file in `folder` -> {"d": [D rows], "e": [E rows]}, each with an epoch time `t`.
     The date is the day in the header ("started YYYY-MM-DD HH:MM:SS", local time, as getEpoch() is on this machine); a row
     whose time of day is more than 12 hours earlier than the row before it is on the next day. The part files of one session go on from one another.
+    A row BEFORE the header is a row of the previous day (an old file: 034 wrote the old day's buffer into the new file, before its header):
+    its time of day is later than the header's, so it goes on the day before the file's date. `unplaced` counts the D and E rows of a file
+    with no header (no date): they are in no table.
     A D row: sys, kind, what, why, n, sec, skips [(name, why)]. An E row: text, n, sec."""
-    out = {"d": [], "e": []}
+    out = {"d": [], "e": [], "unplaced": 0}
     for group in di.group_sessions(glob.glob(os.path.join(folder, "*.log"))):
         base, prev, days = None, None, 0
         by_id, last_echo = {}, None
         for path in group:
             data = di.parse(path)
             head = data["header"]
+            hod = None
             if head:
                 try:
                     st = time.strptime(head["started"], "%Y-%m-%d %H:%M:%S")
                 except ValueError:
                     st = None
+                if st:
+                    hod = st.tm_hour * 3600 + st.tm_min * 60 + st.tm_sec
                 if st and base is None:
                     base = st
                     prev = st.tm_hour * 3600 + st.tm_min * 60 + st.tm_sec - 120
             if base is None:
+                out["unplaced"] += sum(1 for kind, _ in data["seq"] if kind in ("D", "E"))
                 continue                                  # no header and no date: the rows cannot be placed
-            for kind, row in data["seq"]:
-                if row["t"] < prev - DAY / 2:        # a small step back is the order of the writes (an R row comes late), not a new day
+            for at, (kind, row) in enumerate(data["seq"]):
+                early = at < data["pre"] and hod is not None
+                if early:
+                    back = 1 if row["t"] > hod else 0        # the old day's row, or a row of the new class on the same day
+                elif row["t"] < prev - DAY / 2:        # a small step back is the order of the writes (an R row comes late), not a new day
                     days += 1
-                prev = row["t"]
+                if not early:
+                    prev = row["t"]
                 if kind in ("D", "E"):
                     whole = int(row["t"])
-                    row["epoch"] = time.mktime((base.tm_year, base.tm_mon, base.tm_mday + days, whole // 3600, whole % 3600 // 60,
+                    row["epoch"] = time.mktime((base.tm_year, base.tm_mon, base.tm_mday + days - (back if early else 0), whole // 3600, whole % 3600 // 60,
                                                 whole % 60, 0, 0, -1)) + (row["t"] - whole)
                 if kind == "D":
                     pick = (row["pick"], row["pickWhy"]) if row["pick"] else None
@@ -710,7 +721,7 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
         db.executemany("insert into skips values(?,?,?,?,?,?)", skips)
         db.executemany("insert into echoes values(?,?,?,?,?,?)", echoes)
         meta = dict(meta, decision_rows=len(decision_rows["d"]), decision_joined=len(decisions), echo_rows=len(decision_rows["e"]),
-                    echo_joined=len(echoes))
+                    echo_joined=len(echoes), decision_unplaced=decision_rows.get("unplaced", 0))
     db.executemany("insert into meta values(?,?)", [(k, str(v)) for k, v in sorted(meta.items())])
     db.commit()
     db.close()

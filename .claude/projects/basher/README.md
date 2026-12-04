@@ -132,10 +132,44 @@ by trigger 715 "You are confused as to the effects of the venom." through `confi
 4. The round only: not prone. Its `freestand` entry waits while we are down, and the round that stands us
    would be held behind it. 004's `free` entry does not wait for standing.
 
-After either sends, the round HOLDS (`ataxiaBasher_diagnoseWaiting`) until the answer or
+After either sends (`ataxiaBasher_diagnoseSent`, `basher/001`:1395, which stores the queue: `freestand` for the
+round, `free` for 004), an ORDINARY round HOLDS until the answer, until a send deletes the DIAGNOSE, or until
 `ataxiaBasher_DIAG_WAIT_MAX` (4 s). The answer is the game's full `Char.Afflictions.List`: `afflictionList`
 rebuilds our afflictions (the hidden count goes) and calls `ataxiaBasher_diagnoseAnswered`. Every hold is a
 `skip diagnose` (round) or `diagnose hold` (004) row with its reason; 004's sends are recorded too.
+
+**What the wait holds (the review of 2026-12-04).** The hold is `ataxiaBasher_diagnoseRoundHold` (001:1465),
+asked by `ataxiaBasher_assembleAttack` (001:2972) BELOW its rescues. Until then `attackRound` asked it first,
+so a 4 s wait held the wand of reflection, the Maran barrier and the Magi reflection stand, and every pull:
+the pull's arm gives up after 2.5 s (`PULL_ARM_TIMEOUT`, `mnemosyne/009`) and steps out with no hit. Now:
+
+- The wand, Maran and the reflection stand go whatever the wait says.
+- A round that carries a pull's hit (`S.pullHitPending`) is never held.
+- The escapes are not rounds: the swarm sends them, and the wait never holds them.
+
+**A send that deletes the DIAGNOSE ends the wait.** A deleted DIAGNOSE never answers, and the rounds waited
+the whole 4 s for nothing. `ataxiaBasher_diagnoseLineDeletes` (001:1413) says whether a line deletes it:
+`cq all`, `clearqueue all`, `queue addclearfull`, or `queue addclear <q>` of the DIAGNOSE's own queue (ADDCLEAR
+empties only its own queue: `queue addclear eq ...` leaves it). Each sender in `basher/001` and `mnemosyne/009`
+calls `ataxiaBasher_diagnoseNoteSent(line, who)` (001:1436) after its send, and the wait ends with the record
+"the DIAGNOSE wait ends: <who> deleted the queued DIAGNOSE (<line>)". At death `ataxiaBasher_onDeath`
+(`genrunning/001`) ends it too.
+
+- In 001: the shield (flush and send), `ataxiaBasher_cqDiagnose`, trigger 348's `cq all`, the flee, the
+  player flee, the wand, Maran, the Magi reflection cast, the bloodshield and rider rounds, the mindseye
+  round, the class cure round and the class round.
+- In 009 (through the file's `sendNoted`): the hit and run's way in, the tactical move, `S._queueMove`
+  (its raw path, and its `ataxia_queueChain` path), the pull with no swing, the panic tumble, the Seclusion
+  fling, the escape's hover, the compromised hover, the icewall melt and `S.reset`.
+
+**Senders that do not note it.** A grep of `src_new/scripts` (2026-12-04) for `send(` lines with `cq all`,
+`addclearfull`, `addclear freestand` or `clearqueue all` found 48. The 11 in 001 are noted. The other 37
+are not: `ataxia/003` (6), `mnemosyne/018` (5), blademaster/005, bard/001 and algedonic/001 (3 each),
+rw_2h, pariah, dwc, dwb_runie and `genrunning/001` (2 each), and one each in `mnemosyne/004`,
+misc_scripts/020, mage/005, apostate/015, algedonic/003, `basher/013` and 010_Prompt_Running. Also not noted:
+`ataxia_queueChain` (`ataxia/003`, `queue addclear free ...`), called from `mnemosyne/008` and 013, and
+about 108 sending lines in 97 trigger, alias and key files. For these the 4 s bound ends the wait.
+The one place that would cover them all is the send wrapper (misc_scripts/031).
 
 **Why.** The Magi's decision logs of 2026-12-03 had 294 round DIAGNOSE picks, a median 3.46 s apart, and only
 17 (6%) were followed by a class cure within 6 s. 190 came with equilibrium down, and 284 had a round with
@@ -153,5 +187,7 @@ lines, or the game's refusal line. Trigger 348 (`ataxiaBasher_onConcentrateLine`
 (the fire elemental triggers) and `S._diagnose` keep their own rules. No class offense reads the round's
 DIAGNOSE or its stamp (grep of `src_new/` for `sent_diagnose`, now gone, and `diagAskedAt`).
 
-Tests: `src_new/tests/test_basher_diagnose_gate.lua`; the shield and escape order in
-`src_new/tests/test_basher_diagnose_shield.lua`.
+Tests: `src_new/tests/test_basher_diagnose_gate.lua` (with "the wait ends when a send deletes its
+DIAGNOSE"); the shield and escape order in `src_new/tests/test_basher_diagnose_shield.lua`. The wand and
+Maran through the real `ataxiaBasher_assembleAttack`, and the pull's hit, in
+`src_new/tests/test_wade_map_escape_2026_12_04.lua` ("items 7, 8 and C").

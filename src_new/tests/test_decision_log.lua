@@ -154,14 +154,29 @@ describe("decision log: frames and records", function()
   -- (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt, section B).
   it("reckless, the facts say so, and while health is hidden they carry the estimate", function()
     local w = fresh()
+    -- The REAL 001 (the tower test of the affix) and the REAL 018 (the facts): no stub of the facts.
+    local saved = {}
+    for _, k in ipairs({ "ataxia_hiddenHpFacts", "ataxia_hiddenHpTick", "ataxia_healthHidden", "ataxiaBasher_bravado",
+                         "ataxiaBasher", "mnemBravado", "bashStats", "gmcp", "send" }) do saved[k] = _G[k] end
+    ataxiaBasher = { inMnemosyne = true }
+    dofile(SCR .. "basher/001_Bashing_Functions.lua")
+    dofile(SCR .. "basher/018_Hidden_Health.lua")
+    ataxiaBasher.inMnemosyne = true
+    mnemBravado = true
+    bashStats = {}
+    send = function() end
+    gmcp = { Char = { Status = { class = "Magi" }, Vitals = { eq = "1", bal = "1", hp = "5000", maxhp = "5000" } },
+             Room = { Info = { num = 91234 } } }
+    ataxia.vitals.hp, ataxia.vitals.maxhp = 5000, 5000
     ataxia.afflictions.recklessness = true
-    ataxia_hiddenHpFacts = function() return { hidden = "Bravado", hpEst = 41 } end
+    ataxia_hiddenHpTick()
     round()
     local r = W._records(nil, 1)[1]
     ataxia.afflictions.recklessness = nil
-    ataxia_hiddenHpFacts = nil
+    for k, v in pairs(saved) do _G[k] = v end
+    ataxia.vitals.hp, ataxia.vitals.maxhp = nil, nil
     expect(w.records).toBe(1)
-    expect(has(r.facts, "class=Magi reckless=1 hidden=Bravado hpEst=41")).toBeTrue()
+    expect(has(r.facts, "class=Magi reckless=1 hidden=Bravado hpEst=100")).toBeTrue()
   end)
 
   it("a rung above the pick with no reason shows as not taken", function()
@@ -386,6 +401,24 @@ describe("decision log: the file", function()
     armed = 0
     for _, t in ipairs(timers) do if t.live and t.d == W.FLUSH then armed = armed + 1 end end
     expect(armed).toBe(0)
+  end)
+
+  it("across midnight the old day's rows go to the OLD file; the new file starts with its header", function()
+    local w = fresh()
+    local midnight = os.time({ year = 2026, month = 12, day = 4, hour = 0, min = 0, sec = 0 })
+    clock = midnight - 0.3
+    ataxia_decision("swarm", "hold", "last row of the day")
+    local old = w.path
+    clock = midnight + 0.3
+    ataxia_decision("kite", "hold", "first row of the day")
+    local new = w.path
+    fire(W.FLUSH)
+    expect(old ~= new).toBeTrue()
+    expect(has(new, "2026-12-04_000000_Magi.log")).toBeTrue()
+    expect(has(files[old], "last row of the day")).toBeTrue()
+    expect(has(files[new], "last row of the day")).toBeFalse()
+    expect(files[new]:sub(1, 22)).toBe("# LEVI decision log | ")
+    expect(has(files[new], "first row of the day")).toBeTrue()
   end)
 
   it("the file cap opens a part 2; the day cap writes the # row, stops the file, echoes once", function()

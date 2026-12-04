@@ -1247,6 +1247,11 @@ change cleared our own counts, the handlers on a count took the priority slot fr
 count fell, and the Alchemist's first warning had hidden the rest of that handler. The second reader found the last two.
 **One flag for two facts.** A guard "not under aeon" read `ataxia.afflictions.aeon`, which a slowing room sets too, so in that room it stopped every new rule. Before
 you guard on a flag, grep every place that SETS it, not only its readers. The third reader found this, in corrections that had tests for each line.
+**A test that loads part of the package takes the fallback paths (v4.7.607).** `ataxiaBasher_safeHpp` (basher/001) reads `ataxia_effHpp`
+(basher/016) when it exists, and the raw prompt percentage when not. A test that loaded 001 and 018 but not 016 passed alone with the raw 12%,
+and failed in the suite, after `test_numb_debt.lua` had loaded 016: the live path (the estimate) read 100%, because the fixture skipped the
+prompt's tick. Load each script whose function a guarded call (`if f then f() end`) can reach, and give the fixture the ticks the prompt gives.
+To find the file that changes the state, `tools/run_lua_tests.py` takes several files in one argument, one per line.
 
 ## Round history moves when the GAME RUNS the round, not on the press (v4.7.420)
 

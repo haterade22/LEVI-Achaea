@@ -1648,12 +1648,13 @@ def render_clocks(data):
     out += ["", "## Logs read", ""]
     out += table(["Family", "Logs", "Prompts", "Wrapped", ".00 stamps fixed", "Stamps held"],
                  [[k, v["logs"], v["prompts"], v["wrapped"], v["fixed"], v["held"]] for k, v in data["families"].items()])
-    out += ["", "A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. `o6UKnyyy` has prompts with no time "
-            "in them, so it is skipped.", ""]
+    out += ["", "A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log is skipped when no prompt family "
+            "reads its lines: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its own target lines and not its prompts, and "
+            "`bravado-blazing-deaths` has a time before every line, so the `^` of each family never matches.", ""]
     out += table(["Id", "File", "Family", "Logger", "Filed", "Version", "Prompts", "Wrapped", ".00 fixed", "Note"],
                  [[r["id"], r["file"], r["family"] or "none", r["logger"] or "-", r["filed"] or "-", r["version"] or "-",
                    r["prompts"], r["wrapped"], r["fixed_stamps"],
-                   ("skipped: %d prompts with no time in them" % r["unstamped_prompts"]) if not r["family"]
+                   ("skipped: no prompt family reads it (%d prompts with no time in them)" % r["unstamped_prompts"]) if not r["family"]
                    else ("" if r["in_pools"] else "same fight as ours/%s, out of the pools" % SAME_FIGHT[r["file"]][:-len(".log")])]
                   for r in data["logs"]])
     out += [""]
@@ -1788,7 +1789,7 @@ def print_counts(logs):
         sum(t["wrapped"] for t in totals.values())))
     for log in logs:
         if log.family is None:
-            print("skipped: %s (%d prompts with no time in them)" % (log.name, log.unstamped))
+            print("skipped: %s (no prompt family reads it; %d prompts with no time in them)" % (log.name, log.unstamped))
 
 
 def main():

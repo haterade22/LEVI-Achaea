@@ -1,0 +1,2 @@
+# Source: the maintainer's boon library (table `library` of .wades/wades.db, filled by `mnem boonfill`), read 2026-12-04, row Arcane Will (uncommon, Defence). The game's own boon sentence, verbatim.
+Arcane Will: Gain 25% magical resistance, but lose 10% physical resistance.

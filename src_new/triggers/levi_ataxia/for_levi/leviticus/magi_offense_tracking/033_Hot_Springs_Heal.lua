@@ -38,7 +38,11 @@ patterns:
 
 -- THE HOT SPRINGS HEAL LINE (Mnemosyne boon: "Casting bloodboil heals you for 25% of your maximum health and
 -- restore 5% of your willpower. This effect has a 30 seconds cooldown before it can trigger again.").
--- INFERRED, not confirmed by the game: by its position and wording this is the heal line. CAPTURED, OURS
+-- CONFIRMED (OURS, kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt): bloodboil casts at rows 3532-3534
+-- (09:45:36.628) and 4535-4537 (09:47:31.687) came 10.6 s and 10.2 s after the Warmth rows 3402 (09:45:26.071)
+-- and 4409 (09:47:21.530) and printed no Warmth line; the six Warmth rows (180, 1199, 1676, 2227, 3402, 4409)
+-- are 40-115 s apart. So the line follows the boon's 30 s cooldown: it is the Hot Springs heal.
+-- First CAPTURED, OURS
 -- (kb/raw/live/bloodboil_miracle_hot_springs_2026-11-29.txt), the line comes after the cure lines of a
 -- bloodboil with the Miracle and Hot Springs boons and before "Equilibrium used: 3.12s.":
 --   Warmth floods your veins, lifting the pain that plagues you in body and mind.

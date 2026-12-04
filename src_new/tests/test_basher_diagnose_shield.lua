@@ -102,7 +102,13 @@ local function fresh(area, hpp)
   ataxia_escapeOwnsEq = escapeStub
   ataxiaBasher_canShield = function() return area ~= "" end -- the tower: denizens on the list
   ataxiaBasher_bashingFuncs = { Serpent = "tAttack" }
-  ataxiaBasher_assembleAttack = function() rounds = rounds + 1 end
+  -- MODELLED ON ataxiaBasher_assembleAttack (basher/001): its DIAGNOSE hold (the real
+  -- ataxiaBasher_diagnoseRoundHold), then the class round counted. The real round runs in
+  -- test_wade_map_escape_2026_12_04.lua ("the DIAGNOSE wait holds an ordinary attack only").
+  ataxiaBasher_assembleAttack = function()
+    if ataxiaBasher_diagnoseRoundHold() then return end
+    rounds = rounds + 1
+  end
   gmcp.Room.Info.area = area
 end
 

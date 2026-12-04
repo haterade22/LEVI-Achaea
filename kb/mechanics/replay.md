@@ -331,7 +331,7 @@ The first run put Elmer out on a literal reading of his echo. If the literal rea
 
 ## Logs read
 
-63 logs. Skipped: `2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`, `2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt`, `2026-12-04_bravado-blazing-deaths.txt` (prompts with no time in them, so no warning can be measured). `2026-10-27_shikudo-group-mhaldor` is the same fight as `ours/112717_Tabethys`, the two `2026-11-03_shikudo-group-alias` logs hold the recordings of 2026-11-03, and `2026-11-07_serpent-spar-saibel` is the same fight as `ours/164635_Saibel` (`kb_timing.SAME_FIGHT`), so they stay out of every count. The ids are the ones [clocks.md](clocks.md) uses.
+63 logs. Skipped: `2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt`, `2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt`, `2026-12-04_bravado-blazing-deaths.txt` (no prompt family reads their lines, so no warning can be measured: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its target lines and not its prompts, the Bravado deaths have a time before every line). `2026-10-27_shikudo-group-mhaldor` is the same fight as `ours/112717_Tabethys`, the two `2026-11-03_shikudo-group-alias` logs hold the recordings of 2026-11-03, and `2026-11-07_serpent-spar-saibel` is the same fight as `ours/164635_Saibel` (`kb_timing.SAME_FIGHT`), so they stay out of every count. The ids are the ones [clocks.md](clocks.md) uses.
 
 | Id | File | Family | Client | Prompts | Result |
 |---|---|---|---|---|---|

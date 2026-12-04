@@ -69,8 +69,35 @@ ripple; `tools/wade_report.py` has a section "What the system decided, and what 
 resistance" was read as a gain only. A lost resistance is now a weakness, and the boon advisor weights it
 by that damage type's measured share of our damage, as it does a resistance.
 
-**Tests.** `test_hidden_health_2026_12_04.lua` (18), `test_wade_map_escape_2026_12_04.lua` (29),
-`test_basher_diagnose_gate.lua` (13), `test_decision_log_echoes.lua` (23); additions to the affix,
+**Review fixes.** Five reviewers read the branch before the push; three HIGH findings, each confirmed by a
+refuter, and the MEDIUM ones are fixed. The three HIGH are in `docs/reviews/rca-wade-decisions-2026-12-04.md`.
+- A tower affix flag counts only in the tower (HIGH). Bravado, Rimewrought and Shadow Tempo live until the next
+  ripple number, so after a pause, a SURVEY leave or a death outside they said our health was hidden and
+  skipped the shield and the tattoos outside the tower.
+- The 90% sweep holds end (HIGH). Under hidden health the Haemophiliac, Last Word and spawn holds waited on an
+  estimate that the sip line holds at 80. Their bar now goes through the proven sip line, and a hold with no
+  rise of the estimate for 20 s lets go for the room and says why.
+- A predicted recklessness hides our health too (HIGH): `curing predict recklessness` at full vitals sets no
+  affliction flag, as in the nightmare death of 2026-11-20. It counts for at most 10 s after its last stamp.
+- The sip line is the game's: a quiet `CURING STATUS` once a session (its block is gagged), and each
+  `curing siphealth N` we send. Under Famine a heal counts 0.8. The denizen rate counts combat seconds only.
+  When the reason changes from recklessness to Bravado, the estimate stays.
+- ESCAPE: a press no longer turns on escape mode; the funnel room heals in place only with no denizen; the
+  order waits for a Seclusion fling and the phial tree; it ends, with its reason, at a death and at each
+  swarm reset that is not its own. Lethal and arms are asked before the one hidden-health retreat, so they
+  do not spend it.
+- DIAGNOSE: the hold is asked when the round is built, below the rescues, so a pull's hit is never held. A
+  send that deletes the queue ends the wait.
+- The room rate: the first fire row within 0.5 s of an inferno line is not a room hit; no hazard is learned
+  within 1 s of a room change; under hidden health it says why it reads nothing.
+- The decision log: prompt pieces are not echo rows; at most 4 MB of echo rows a day; the rows of a day
+  change go to that day's file. The ripple map redraws its buttons only when they change.
+- `tools/wade_db.py` reads the decision files across midnight; `tools/decision_import.py` has `--fight` and
+  skips broken rows.
+
+**Tests.** `test_hidden_health_2026_12_04.lua` (52), `test_wade_map_escape_2026_12_04.lua` (54),
+`test_basher_diagnose_gate.lua` (15), `test_decision_log_echoes.lua` (28), `test_ripple_button_cache.lua`
+(4); additions to the affix,
 reckless-priority, decision-log, hit-and-run, DIAGNOSE-shield, bonuses, wade-log and Mnemosyne tests.
 Each part, reverted, fails a test. Not yet seen in the live game.
 
@@ -78,7 +105,7 @@ Each part, reverted, fails a test. Not yet seen in the live game.
 bashing DIAGNOSE"), `curing/README.md`, `mnemosyne/04-ripple-map.md`, `05-commands.md`, `07-explorer.md`,
 `decision-log/README.md`, `kb/mechanics/mnemosyne-affixes.md` ("Bravado and Blazing"),
 `kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`, the tutorial lesson `wade.orders`, `.claude/AGENTS.md`,
-`docs/plans/magi-decision-review-2026-12-04.md`.
+`docs/plans/magi-decision-review-2026-12-04.md`, `docs/reviews/rca-wade-decisions-2026-12-04.md`.
 
 ## 2026-12-04 - v4.7.606: the explorer reads the room's exits and never asks for a manual move
 

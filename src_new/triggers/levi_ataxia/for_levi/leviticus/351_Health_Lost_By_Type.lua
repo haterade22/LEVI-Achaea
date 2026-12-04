@@ -56,7 +56,8 @@ if ataxia_hiddenHpTyped then pcall(ataxia_hiddenHpTyped, tonumber(matches[2]), m
 -- 2026-12-04: the denizens' damage in this room over 6 s, for the hit and run's room rate (mnemosyne/009).
 do
   local SW = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.swarm
-  if SW and SW.noteRoomHit then pcall(SW.noteRoomHit, tonumber(matches[2])) end
+  -- The type too: the first fire row after the Blazing inferno line is the inferno's, not a denizen's.
+  if SW and SW.noteRoomHit then pcall(SW.noteRoomHit, tonumber(matches[2]), matches[3]) end
 end
 if bashStats_recordIncoming then
   bashStats_recordIncoming(tonumber(matches[2]), matches[3])

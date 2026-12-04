@@ -147,7 +147,9 @@ that shuts *their* extra cure.
   printed in that time, and we died three times
   (`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`; `kb/mechanics/mnemosyne-affixes.md`,
   "Bravado and Blazing"). While our health is hidden, the safeties read an estimate:
-  `.claude/projects/basher/05-safety-systems.md`, "Hidden health". Under Bravado,
+  `.claude/projects/basher/05-safety-systems.md`, "Hidden health". A PREDICTED recklessness (the
+  nightmare case above: no flag, only "already predicted") counts as hidden health too while the
+  reading is full; the same section has the rule and its 10 s bound. Under Bravado,
   `ataxia_prioRecklessness` sends nothing, because the affliction cannot be cured.
 - **Lock-breaking** uses class cures and the tree when SSC would wait. See the lessons in
   CLAUDE.md ("Silent gates": fitness is blocked by weariness, and a component that defers to

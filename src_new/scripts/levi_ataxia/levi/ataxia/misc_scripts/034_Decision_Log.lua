@@ -111,6 +111,9 @@ W.TAB_WIDTH = 0         -- cut a tab line to this many characters (0: no cut; th
 W.ECHO_ROWS = 20        -- E rows from one echo call, then "(<n> more lines)"
 W.ECHO_WIDTH = 240      -- characters of one E text, then cut with "..."
 W.ECHO_FUNCS = { "cecho", "decho", "hecho", "echo" }
+-- E rows have their own day budget (bytes), so a chatty echo can never fill DAY_CAP and stop the D
+-- rows. A prompt painted 2.3 times a second wrote about 2.5 MB an hour of E rows (review probe).
+W.ECHO_DAY_CAP = 4 * 1024 * 1024
 
 -- The echo tap's shared state: the true originals, our wrappers (weak keys) and the depth counter.
 -- A global outside the saved tables (`ataxia`, `ataxiaBasher`) and outside ataxiaTemp, so a reload
@@ -177,6 +180,8 @@ local SHAPE = {
   handlers = {},
   eRun = false,       -- the echo repeat run: { text, first, last, n } of the last written E row
   echoRows = 0,       -- E rows written this session
+  echoBytes = 0,      -- E bytes written today (own budget, W.ECHO_DAY_CAP)
+  echoDropped = 0,    -- E rows refused today: the E budget was full
   echoRepeats = 0,    -- echo lines counted into a run instead of written
 }
 
@@ -357,6 +362,8 @@ local function runRow(r)
   return stampOf(r.last, true) .. " e x" .. r.n .. " " .. string.format("%.1f", r.last - r.first) .. "s"
 end
 
+local flushNow  -- defined below; ensureFile writes the old file's rows first
+
 -- A new file at the first row of a session, a new day or a new class.
 local function ensureFile(w, t)
   local day, class = os.date("%Y-%m-%d", math.floor(t)), className()
@@ -367,6 +374,9 @@ local function ensureFile(w, t)
     w.eRun = false
     if e then w.buf[#w.buf + 1] = e end
   end
+  -- The rows of the old file go to the OLD path before the path changes: a file never starts with the
+  -- previous day's rows (tools/wade_db.py read_decisions places a row by its file's header).
+  if w.path and #w.buf > 0 then flushNow(w) end
   if w.fileDay ~= day then
     w.dayBytes = 0
     if w.fileStop and w.fileStopWhy == "day" then w.fileStop, w.fileStopWhy = false, false end
@@ -404,7 +414,7 @@ end
 
 -- `final` (a connect, a disconnect, `why off`, `file off`, `echoes off`) ends the echo run; the flush
 -- clock ends it only when it is older than `repeatGap`, so a run that can still grow stays one run.
-local function flushNow(w, final)
+function flushNow(w, final)
   local r = w.eRun
   if r and (final or (now() - (tonumber(r.last) or 0)) > (tonumber(cfg().repeatGap) or 10)) then endEchoRun(w) end
   if #w.buf == 0 and w.bufLost == 0 then return end
@@ -475,9 +485,41 @@ local function echoRow(w, text, t)
     return
   end
   endEchoRun(w)
+  local line = stampOf(t, true) .. " E " .. text
+  local day = os.date("%Y-%m-%d", math.floor(t))
+  if w.echoDay ~= day then w.echoDay, w.echoBytes, w.echoDropped = day, 0, 0 end -- the budget is for one day
+  local used = tonumber(w.echoBytes) or 0
+  if used + #line + 1 > W.ECHO_DAY_CAP then
+    -- The E budget is full: no E row; D rows still go (they have the rest of DAY_CAP).
+    if (tonumber(w.echoDropped) or 0) == 0 then
+      row(w, "# the echo budget (" .. W.ECHO_DAY_CAP .. " bytes of E rows a day) is reached: no more E rows today; D rows go on", t)
+    end
+    w.echoDropped = (tonumber(w.echoDropped) or 0) + 1
+    return
+  end
+  w.echoBytes = used + #line + 1
   w.echoRows = (tonumber(w.echoRows) or 0) + 1
-  row(w, stampOf(t, true) .. " E " .. text, t)
+  row(w, line, t)
   w.eRun = { text = text, first = t, last = t, n = 1 }
+end
+
+-- True when the call comes from a function that only paints the prompt row: the prompt line
+-- (ataxiaPromptSub: one cecho for each colour segment, about 16 for each prompt) or the Magi's
+-- "Target: Burns" piece. Read from the call stack, so it needs no wrapper and no edit of those files and
+-- holds in any load order and after a reload. Stack: here(1) <- recordEcho(2) <- pcall(3) <- wrapper(4)
+-- <- the caller(5); the scan goes a little deeper for a helper between.
+local function paintsPrompt()
+  if not (debug and debug.getinfo) then return false end
+  local a = type(ataxiaPromptSub) == "function" and ataxiaPromptSub or nil
+  local b = type(magi) == "table" and type(magi.offense) == "table" and type(magi.offense.promptEcho) == "function"
+    and magi.offense.promptEcho or nil
+  if not (a or b) then return false end
+  for lvl = 3, 8 do
+    local info = debug.getinfo(lvl, "f")
+    if not info then return false end
+    if info.func == a or info.func == b then return true end
+  end
+  return false
 end
 
 -- One echo call: `kind` is the function's name, `n` its argument count.
@@ -492,6 +534,12 @@ local function recordEcho(kind, n, a1, a2)
   else return end -- another window: the Why tab, a GUI console
   if text == nil then return end
   text = stripTags(kind, tostring(text)):gsub("[\128-\255]", "?"):gsub("\r", "\n")
+  -- A prompt piece with no line break only paints the prompt row: not recorded (the prompt is not a
+  -- decision, and 16 rows a prompt filled the file).
+  if not text:find("\n", 1, true) and paintsPrompt() then
+    w.echoPromptSkips = (tonumber(w.echoPromptSkips) or 0) + 1
+    return
+  end
   local t = now()
   local count = 0
   for line in (text .. "\n"):gmatch("([^\n]*)\n") do

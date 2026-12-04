@@ -349,6 +349,94 @@ describe("echo tap: the wrapper", function()
   end)
 end)
 
+describe("echo tap: the prompt is not an E row, and E rows have their own budget", function()
+  local PROMPT = "src_new/scripts/levi_ataxia/levi/ataxia/012_Prompt_Substitution.lua"
+  local saved = {}
+  local names = { "selectCurrentLine", "replace", "affed", "color_table", "ataxia_paused", "ataxiaPromptSub",
+    "ataxiaPromptTags", "ataxiaPromptColours", "ataxiaPrompt_getColour", "ataxiaPrompt_getTag", "alertnessDisplay",
+    "ataxiaNDB_getColour" }
+  local function stash()
+    for _, k in ipairs(names) do saved[k] = _G[k] end
+    saved.starts, saved.contains = string.starts, table.contains
+  end
+  local function unstash()
+    for _, k in ipairs(names) do _G[k] = saved[k] end
+    string.starts, table.contains = saved.starts, saved.contains
+    ataxia.vitals = {}
+  end
+  local function loadPrompt()
+    selectCurrentLine = function() end
+    replace = function() end
+    affed = function() return false end
+    ataxia_paused = function() return false end
+    string.starts = string.starts or function(s, p) return s:sub(1, #p) == p end
+    table.contains = table.contains or function(t, v) for _, x in pairs(t) do if x == v then return true end end return false end
+    color_table = { red = true, white = true, green = true, grey = true, gold = true, cyan = true }
+    ataxiaPromptColours = ataxiaPromptColours or {}
+    dofile(PROMPT)
+    ataxia.vitals = { hp = 4000, mp = 3000, hpp = 100, mpp = 100 }
+    ataxia.settings.customprompt = "<grey>12:00 <white>[<green>@health<white>] <white>[<cyan>@percentmana<white>] <gold>|<red>x<white>|<green>y"
+  end
+
+  it("the real ataxiaPromptSub paints the prompt in several cechos and none is an E row", function()
+    fresh()
+    stash()
+    loadPrompt()
+    local okRun, errRun = pcall(function()
+      for _ = 1, 10 do ataxiaPromptSub() end
+    end)
+    unstash()
+    if not okRun then error("prompt run: " .. tostring(errRun), 0) end
+    expect(#shown >= 10 * 4).toBeTrue() -- the window got every piece (12 for each prompt)
+    expect(#rows("E")).toBe(0)
+    expect(W.state().echoPromptSkips).toBe(#shown)
+  end)
+
+  it("the same cecho from another function is still an E row", function()
+    fresh()
+    cecho("<red>not a prompt piece")
+    expect(#rows("E")).toBe(1)
+  end)
+
+  it("the Magi's 'Target: Burns' piece (magi.offense.promptEcho) is not an E row", function()
+    fresh()
+    local savedMagi = magi
+    magi = { offense = {} }
+    magi.offense.promptEcho = function() cecho("Target: Burns 2") end
+    magi.offense.promptEcho()
+    magi = savedMagi
+    expect(#rows("E")).toBe(0)
+  end)
+
+  it("a full E budget stops E rows only: a D row still reaches the file", function()
+    local w = fresh()
+    w.echoDay, w.echoBytes = os.date("%Y-%m-%d", math.floor(clock)), W.ECHO_DAY_CAP - 10
+    cecho("<red>this E row does not fit in the budget")
+    cecho("<red>and this one neither")
+    expect(#rows("E")).toBe(0)
+    expect(w.echoDropped).toBe(2)
+    local txt = fileText()
+    expect(select(2, txt:gsub("the echo budget", ""))).toBe(1) -- the note, once
+    -- a D row: a frame that records a decision
+    local before = #txt
+    W._row(w, "00:00:01.000 D test decision row", clock)
+    W.flush()
+    local after = fileText()
+    expect(after:find("D test decision row", 1, true) ~= nil).toBeTrue()
+    expect(w.fileStop).toBeFalse()
+  end)
+
+  it("E bytes count against the E budget; a new day resets it", function()
+    local w = fresh()
+    cecho("<red>one row")
+    expect(w.echoBytes > 0).toBeTrue()
+    w.echoDay, w.echoBytes = os.date("%Y-%m-%d", math.floor(clock)), W.ECHO_DAY_CAP
+    clock = clock + 86400 * 2
+    cecho("<red>next day")
+    expect(#rows("E") >= 2).toBeTrue()
+  end)
+end)
+
 end)
 if not ok then
   it("decision log echo suite loads", function() error(err, 0) end)
