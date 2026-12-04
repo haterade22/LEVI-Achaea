@@ -3173,6 +3173,8 @@ function S._maybePanic(hpNow, dyingFast)
   S.reset("panic tumble")
   S._spendExemption(dir) -- 2026-11-20 / v4.7.514: a tumble on an exemption says why (reckless: used up)
   S._noteRetreat(M.map and M.map.current) -- v4.7.482: its landing spends the one retreat too
+  -- 2026-12-04: count the panics out of this room; from the second, the sweep holds its door (008 M._panicHeld).
+  if M._notePanicRoom then M._notePanicRoom(M.map and M.map.current) end
   -- Free-queued, not raw: at panic HP the balance is usually spent mid-round, and a raw
   -- tumble would be rejected. The free queue fires it the instant we're able -- and the
   -- hold is re-armed so the next attack dispatch's `queue addclearfull` (sub-second via

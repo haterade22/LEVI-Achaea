@@ -721,29 +721,48 @@ function M._nextExploreStep()
   -- the first pass found nothing, those doors too -- so the rule delays a room and never strands
   -- the sweep (the v4.7.319 lesson: a soft filter must have a way out). Greaters roam, so by the
   -- time we come back the room may hold one; the record expires and the door is glanced again.
+  -- A door into a room that panicked us twice this ripple waits the same way (M._panicHeld, 2026-12-04).
   local un = usableUnexplored(cur)
   local free = {}
   for _, d in ipairs(un) do
-    if not M._greaterHeld(cur, d) then free[#free + 1] = d end
+    if not M._doorHeld(cur, d) then free[#free + 1] = d end
   end
   if #free > 0 then return MAP.shortDir(free[1]) end
 
   local step = M._backtrackStep(cur, true)
   if step then return step end
-  -- Second value "greater": the caller (the tick) says why; `mnem explore status` also calls this,
-  -- so the function itself stays silent.
-  if #un > 0 then return MAP.shortDir(un[1]), "greater" end
+  -- Second value "greater" or "panic": the caller (the tick) says why; `mnem explore status` also
+  -- calls this, so the function itself stays silent.
+  if #un > 0 then
+    return MAP.shortDir(un[1]), (M._greaterHeld(cur, un[1]) and "greater" or "panic")
+  end
   return M._backtrackStep(cur, false)
+end
+
+-- Does this route enter a room that panicked us twice, at any hop we can resolve? Pure.
+local function pathAvoidsPanic(fromNum, steps)
+  local node = fromNum
+  for _, s in ipairs(steps) do
+    local r = MAP.rooms and MAP.rooms[node]
+    local nd = MAP.normDir and MAP.normDir(s)
+    local nxt = r and nd and ((r.edges and r.edges[nd]) or M._exitTarget(node, nd))
+    if not nxt then return true end
+    if M._panicHeldRoom(nxt) then return false end
+    node = nxt
+  end
+  return true
 end
 
 -- Backtrack: BFS (over walked edges) to the nearest room that still has a usable unexplored
 -- exit; take the first step of that path -- but never a non-planar step (that would climb `up`
 -- out of the grid to the holding room). `skipHeld`: a room whose only unexplored doors are
--- greater-held does not count as a target.
+-- greater-held does not count as a target, nor does a room that panicked us twice this ripple, nor
+-- a route through one (M._panicHeld, 2026-12-04).
 function M._backtrackStep(cur, skipHeld)
   local function hasTarget(num)
+    if skipHeld and M._panicHeldRoom(num) then return false end
     for _, d in ipairs(usableUnexplored(num)) do
-      if not (skipHeld and M._greaterHeld(num, d)) then return true end
+      if not (skipHeld and M._doorHeld(num, d)) then return true end
     end
     return false
   end
@@ -769,6 +788,7 @@ function M._backtrackStep(cur, skipHeld)
       -- one hop further away. Walk the path over the walked edges; a hop that cannot be
       -- resolved is accepted (unknown is not lava), exactly as the old rule accepted it.
       if steps and #steps > 0 and planarStep(steps[1]) and M._pathIsLavaFree(cur, steps)
+         and not (skipHeld and not pathAvoidsPanic(cur, steps))
          and (not best or #steps < #best) then best = steps end
     end
   end
@@ -1037,6 +1057,7 @@ function M.onRippleReset()
   M.explore._noExitHolds = nil
   M.explore._retriedFailed = nil
   if ataxiaTemp then ataxiaTemp.mnemWalls = nil end -- the server's walls and the wall count
+  if ataxiaTemp then ataxiaTemp.mnemPanicRooms = nil end -- the panics per room (M._panicHeld)
   ataxiaTemp = ataxiaTemp or {}
   -- MAX_CHASES is documented "per ripple" and was only ever reset on reload.
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt = nil, nil
@@ -1559,6 +1580,39 @@ function M._greaterHeld(num, d)
   if not rec then return false end
   local age = ((getEpoch and getEpoch()) or 0) - (tonumber(rec.at) or 0)
   return age >= 0 and age < GREATER_SKIP
+end
+
+-- A ROOM THAT PANICKED US TWICE WAITS LIKE A GREATER-HELD DOOR (2026-12-04, ripple 29: six walks
+-- into 64329, five panic tumbles out, death on the sixth). S._maybePanic counts each panic out of
+-- a room here (ataxiaTemp.mnemPanicRooms, a session belief that dies with the ripple). From the
+-- second one on, the sweep takes every other door and backtrack target first, and goes back in
+-- only when nothing else is left: "heal up and then go back in" (user, 2026-08-06) still holds.
+local PANIC_HOLD = 2
+function M._notePanicRoom(num)
+  if num == nil then return 0 end
+  ataxiaTemp = ataxiaTemp or {}
+  local t = ataxiaTemp.mnemPanicRooms
+  if type(t) ~= "table" then t = {}; ataxiaTemp.mnemPanicRooms = t end
+  t[num] = (tonumber(t[num]) or 0) + 1
+  return t[num]
+end
+
+function M._panicHeldRoom(num)
+  local t = ataxiaTemp and ataxiaTemp.mnemPanicRooms
+  return num ~= nil and type(t) == "table" and (tonumber(t[num]) or 0) >= PANIC_HOLD
+end
+
+-- Does the door `d` out of `num` lead into such a room? The walked edge first, else the listed exit.
+function M._panicHeld(num, d)
+  local nd = (MAP.normDir and MAP.normDir(d)) or d
+  local r = MAP.rooms and MAP.rooms[num]
+  local to = (r and r.edges and r.edges[nd]) or M._exitTarget(num, nd)
+  return M._panicHeldRoom(to)
+end
+
+-- The two holds together: the door waits for greaters, or it leads into a room that panicked us.
+function M._doorHeld(num, d)
+  return M._greaterHeld(num, d) or M._panicHeld(num, d)
 end
 
 -- Count greaters named in glanced prose. Pure; unit-tested.
@@ -2584,6 +2638,9 @@ function M._exploreTick()
     if why == "greater" then
       M._exploreEcho("<yellow>only greater-elemental doors are left<reset> -- going " .. tostring(dir)
         .. " to isolate them.")
+    elseif why == "panic" then
+      M._exploreEcho("<yellow>only doors into a room that panicked us twice are left<reset> -- going "
+        .. tostring(dir) .. ".")
     end
     return M._exploreMove(dir)
   end
