@@ -534,7 +534,7 @@ KB column: **NEW** = on no curated kb page; **(raw)** = only in kb/raw evidence;
 
 **For our defence against an Apostate**
 - **Fix the CLAUDE.md note on `getLockingAffliction`** ("Apostate has no PARALYSE … stare (it gives paralysis with SICKEN)"). It is contradicted here: DEADEYES has a paralysis eye, and SICKEN gave manaleech every time.
-- **Expect paralysis about every 2.3 s.** Paralysis must stay the top cure. Expect manaleech + CONTEMPLATE (Catharsis): keep mana high.
+- **Expect paralysis about every 2 s** (2.3 s is the BASE cost; two other Apostates measured 1.95 and 2.04 s between rounds). Paralysis must stay the top cure: it also moves our next attack by about 0.9 s ([foundations, Tempo](../../mechanics/foundations.md#tempo-what-a-delay-buys)). Expect manaleech + CONTEMPLATE (Catharsis): keep mana high.
 - **The deafness window.** The sensitivity eye strips deafness and the bloodworms land masochism within 1 s (254→278). Re-raising deafness takes 6-7 s.
 - **The nightmare chain** (about every 8 s): curing hypersomnia stops it. Hellsight needs the pipe; FITNESS cleared asthma even while paralysed (3816).
 - **Daegger:**
@@ -549,7 +549,7 @@ KB column: **NEW** = on no curated kb page; **(raw)** = only in kb/raw evidence;
 - **Vials are per player.** `394_Sipped_Something.lua:35` and `target_health/003` fire on every "takes a drink from", so his mana sips count as health.
 - **Potash has its own balance.** He ate plumbum and potash in the same second (1387/1389). This contradicts CLAUDE.md's "potash/moss shares the EATING balance".
 - **A paralysed Apostate's DEADEYES and SUMMON DAEGGER fail with no line.** Eating, sipping and salving still worked. A missing deadeyes is evidence he is still paralysed.
-- **The frown** ("A frustrated frown crosses the face of <T>.") means his first eye failed while he was clumsy.
+- **The frown** ("A frustrated frown crosses the face of <T>.") means his first eye failed while he was clumsy. Two more Apostates show the same, 25 of 25 with this log: [two Apostates](2026-11-01_claes_two-apostates_LcJC-rJ5_WO7tC3kL.md).
 
 ## Unclear or unverified
 

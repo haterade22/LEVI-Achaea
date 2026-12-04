@@ -74,7 +74,9 @@ NOTES = {
     ("Monk", "Shikudo"): "alternative to Tekura (requires transcendent Tekura)",
     ("Apostate", "Evileye"): "Live (Mystor's log, 2026-10-11): DEADEYES takes affliction words, paralysis among them, "
                              "and SICKEN gives MANALEECH first, then slickness once manaleech is up. The paralysis-first "
-                             "text below is outdated. See kb/CONFLICTS.md",
+                             "text below is outdated. See kb/CONFLICTS.md. While the caster is clumsy the FIRST curse of a "
+                             "DEADEYES can fail, never the second (25 of 25 failures in three logs): "
+                             "kb/mechanics/foundations.md, Clumsiness",
     ("Monk", "Telepathy"): "Players (the user and Mystor, 2026-10-11): a mind lock is needed only to reach a target "
                            "OUTSIDE your room and for certain skills such as Radiance (which cannot be used on a "
                            "target in your room) and Sapience (which watches a locked target). The 15 abilities the "

@@ -13,6 +13,9 @@ Necromancy: Death magic, corpse manipulation, and Daegger Hunt
 Apostasy: Demon summoning (Baalzadeen) and unholy powers
 ```
 
+Costs on this page are BASE (the game's records, `kb/raw/abadmin/`) unless a line names a player. Ours in equilibrium: base x `ataxia_eqFactor` (the Aldar
+Diadem x0.85): FEED 5.00 -> 4.25 s, BELCH 4.00 -> 3.40 s, DISFIGURE 3.00 -> 2.55 s.
+
 ## Core Combat Mechanics
 ```yaml
 combat_style: "Affliction-heavy momentum-based class"
@@ -20,7 +23,11 @@ combat_style: "Affliction-heavy momentum-based class"
 evileye_afflictions:
   description: "Can deliver ALL lock afflictions via Evileye alone"
   lock_affs: [asthma, anorexia, paralysis, impatience]
-  slickness_note: "Requires manaleech to be present to deliver slickness"
+  slickness_note: "Only SICKEN gives it, and only with manaleech up: manaleech first, then slickness, then damage (record 102)"
+  kelp_curses: [asthma, clumsy, weariness, sensitivity]   # only an eaten kelp or aurum cures these; focus does not
+  goldenseal_curses: [impatience, stupid, dizzy, epilepsy]  # focus also cures all but impatience, and impatience blocks focus
+  balance: "BALANCE, not equilibrium: STARE 1.90 s, DEADEYES 2.30 s for two. It needs equilibrium UP, so an equilibrium spend delays it"
+  shields: "TRUESTARE: a magical shield does not stop an evileye (record 113). CURSEWARD does, until BREACH"
 
 instakill:
   name: "Catharsis"
@@ -29,7 +36,7 @@ instakill:
 
 passive_cure:
   name: "Demon Syphon"
-  tick: "Every 10 seconds"
+  tick: "Every 12 seconds (Mystor's log, 2026-10-11)"
   priority: "Always cures voyria FIRST if present"
   counter: "Time voyria application to land right after syphon tick"
 ```
@@ -41,7 +48,7 @@ baalzadeen:
   abilities:
     syphon: "Passive cure every 12 seconds (exactly 12 in Mystor's log, 2026-10-11; passive_syphon = 12.0)"
     restore: "Heal Apostate's health and mana (uses balance)"
-    apathy: "Apostate takes no damage, then 60% of total when ends"
+    apathy: "Apostate takes no damage for 10 s, then 60% of the total in one blow (record 190)"
     trace: "Track target's movements (useful vs serpents)"
     strip: "Remove defenses"
     sear: "Fire damage"
@@ -113,7 +120,7 @@ steps:
   1: "Apply asthma via Evileye (blocks smoking)"
   2: "Apply anorexia via Evileye (blocks eating)"
   3: "Apply manaleech (required for slickness delivery)"
-  4: "Apply slickness via Evileye (blocks applying)"
+  4: "SICKEN again: slickness (blocks applying). With anorexia in the same round, as Pharaus did"
   5: "Apply paralysis via Evileye (blocks tree)"
   6: "Apply impatience via Evileye (blocks focus)"
   7: "Apply voyria for class-specific lock"
@@ -127,6 +134,9 @@ required_afflictions:
   - impatience: "blocks focus"
   - voyria: "blocks immunity, but cured first by Syphon"
 ```
+
+The order behind asthma that killed (Pharaus, ANOTHER PLAYER): impatience, manaleech, then anorexia with SICKEN, 7.1 s from asthma to the softlock. See
+"Tempo" below.
 
 ### Alternative Kill: Corrupt Burst
 ```yaml
@@ -167,73 +177,127 @@ steps:
 notes: "Synergy between Fiend and Daegger Hunt is very effective"
 ```
 
+## Tempo
+
+**The maintainer's rule (2026-12-03, PLAYER, `kb/raw/players/apostate-tempo-user-2026-12-03.txt`): paralysis is the SECOND curse,** "so it slows down their
+offense to cure, everything in Achaea is timing and correct decision making, if I can slow you down just .01 I may throw off your kill path". Our engine does
+so (`apostate.selectSecondaryCurse`), and it stays so.
+
+What the logs show (three Apostates, no log of ours; the numbers and their rows are in
+[the two Apostates](../../kb/combat/fights/2026-11-01_claes_two-apostates_LcJC-rJ5_WO7tC3kL.md) and
+[foundations, "Tempo"](../../kb/mechanics/foundations.md#tempo-what-a-delay-buys)):
+
+- **Paralysis is a tempo piece, not a filler.** It costs the target a herb and moves the target's next attack by about 0.9 s (median, nine logs of one Runewarden).
+- **The second place is the safe one.** While WE are clumsy, the first curse of a DEADEYES fails and the second never does (25 of 25). With paralysis second, a
+  clumsy round still slows the target, and the lock piece is what we lose. Agathon and Proficy played it so. Pharaus, who won, mostly put paralysis FIRST and the lock piece
+  in the safe place. That fight had one failed curse in 20 rounds, so it does not prove that order.
+- **Cure your own clumsiness before the lock window.** Clumsiness took the first curse in 6 of the 21 rounds that Proficy began with asthma on the target.
+- **Asthma opens a short window: send only lock pieces in it.** On Claes it lasted a median of 2.7 s (Proficy, 17 times), so about one round. Pharaus went impatience,
+  manaleech, anorexia + slickness and had the softlock in 7.1 s. Proficy sent impatience, weariness and stupidity again, never slickness or anorexia, and lost.
+- **Your own delay is worth a herb to the target.** When Proficy's gap to the next DEADEYES was over 2.6 s, Claes ate two or more herbs in 67% of the rounds. At 2.15 s or less
+  it was 23%. So each equilibrium rider has a price:
+
+| Command | Equilibrium, BASE / ours | What it does to the next DEADEYES |
+|---|---|---|
+| DISFIGURE (disloyalty, a smoke cure like manaleech and slickness) | 3.00 / 2.55 s | to 2.65 and 2.83 s in the log (n=2, ANOTHER PLAYER), against about 2.0 s. Worth it with asthma on, once for each asthma. Our engine sends it once, with the asthma |
+| DEMON STRIP | 1.80 / 1.53 s | fits inside the 2.30 s |
+| BELCH | 4.00 / 3.40 s | costs more than a round. Not in a duel |
+| FEED | 5.00 / 4.25 s | costs about two rounds |
+
+**Speed against others.** An Apostate's round is about 10% slower than a Serpent's (DEADEYES 1.95-2.04 s, DSTAB 1.83 s, both ANOTHER PLAYER's medians, [clocks](../../kb/mechanics/clocks.md)), and
+paralysis uses one of the two places in most rounds (109 of 130 for Proficy). In return a shield does not stop it (TRUESTARE, record 113), rebounding should not stop it (a gaze is no weapon; inferred, not tested), and most of its other
+pressure is passive (nightmare, bloodworms, daegger).
+
+**Against a class that prepares limbs.** Afflictions are gone seconds after the target leaves, and limb damage stays, so the target can hit, leave and come back. It is
+no lost matchup: the same sword-and-board Runewarden lost to Pharaus in 49 s and beat Proficy in 403 s. What we have against the walk: DEMON BECKON (next room only) and the hands of the grave.
+Finish inside the first asthma window that holds, because a long fight is the other side's plan.
+
+**Open in our engine (seen 2026-12-03, not changed):**
+- **Our round is lost while we are paralysed.** `apostate.dispatch` builds it and does not send it, so it waits for the next key press after the cure. Do not only delete that
+  guard: the round is a `;` chain, Mudlet splits it, and only its first command is a queue entry. The bare DEADEYES behind it would be refused, without a line. The correction
+  is to send the attack as ONE queue entry, as the Magi does since v4.7.559 ([balance-and-queueing](../../kb/mechanics/balance-and-queueing.md), "A spell that waits in the
+  queue loses no time"): `freestand` waits for paralysis by itself, and the entry fires 0 to 2 ms after the recovery, where a key press took 0.13 to 0.28 s. No log of ours
+  shows an Apostate round, so it needs a spar first. `depthswalker.dispatch` has the same guard and the same kind of chain.
+- Our trigger 462 records each curse on our own stare line. The line can also come before a clumsy failure, so the tracker can believe in a lock piece that did not land
+  ([CONFLICTS](../../kb/CONFLICTS.md) #86).
+
+## What the developers say
+- "apostate just doesn't really have a thing its missing that doesn't also tip it over the edge into crazy territory" (classlead #34, rejected; the same text agrees that the
+  daemonite "just isn't very good").
+- The nightmare "is very strong" (#240), and DISFIGURE "is very strong against certain classes" and stays (#284).
+- So a report that says "Apostate is too slow" has little chance. A narrow one, for example on the daemonite, has more. Three of the four filed reports on its attack
+  abilities ask for less (#114, #240, #284), and one asks for more (#34). Look them up with `tools/kb_classleads.py show <number>`.
+
 ## Offensive Abilities
 ```yaml
 # Evileye
 evileye:
   skill: Evileye
-  balance: eq
+  balance: "balance, 1.90 s (STARE) or 2.30 s (DEADEYES, two curses). Paralysis stops it without a line"
   effect: "Apply affliction via gaze"
-  syntax: "EVILEYE <target> <affliction>"
-  afflictions:
-    - asthma: "EVILEYE ASTHMA"
-    - anorexia: "EVILEYE ANOREXIA"
-    - slickness: "EVILEYE SLICKNESS (needs manaleech)"
-    - paralysis: "EVILEYE PARALYSE"
-    - impatience: "EVILEYE IMPATIENCE"
-    - manaleech: "EVILEYE MANALEECH"
-    - many_more: "Various mental/physical afflictions"
+  syntax: "STARE <target> <curse> / DEADEYES <target> <curse> <curse>"
+  curses:   # the word to type, where it is not the affliction's name
+    - asthma, anorexia, paralysis, impatience, manaleech, weariness, sensitivity, vertigo, dementia, epilepsy
+    - clumsy: clumsiness
+    - stupid: stupidity
+    - dizzy: dizziness
+    - reckless: recklessness
+    - vomiting: nausea
+    - plague: voyria
+    - sicken: "manaleech, then slickness"
+    - sleep: "strips insomnia, then puts the target to sleep"
+    - breach: "breaks a curseward"
+    - bleed: "bleeding (record 85 names no haemophilia)"
 
 # Necromancy
 daegger_hunt:
   skill: Necromancy
-  balance: eq
+  balance: "eq, 4.00 s"
   effect: "Causes bleeding, synergizes with Fiend"
-  syntax: "DAEGGER HUNT <target>"
-  notes: "Rebounding hinders this slightly"
+  syntax: "DAEGGER LEVITATE, then DAEGGER HUNT <target>"
+  notes: "A pass each 3 s, 12 passes, many miss (Agathon 18 hits of 43). Rebounding hinders this slightly"
 
 soulspear:
   skill: Necromancy
-  balance: eq
-  effect: "Drain life from target"
-  damage_type: magic
-  syntax: "SOULSPEAR <target>"
+  balance: "balance, 6.00 s"
+  effect: "A spear made from an adventurer's corpse, thrown in a direction"
+  syntax: "EVOKE SOULSPEAR FROM <target corpse> / THROW SOULSPEAR AT <target> <direction>"
 
 # Apostasy
 summon:
   skill: Apostasy
-  balance: eq
+  balance: "eq, 4.00 s each"
   effect: "Summon daemonic entity"
   syntax: "SUMMON <entity>"
   entities: [baalzadeen, bloodworms, fiend, nightmare, daemonite]
 
 catharsis:
   skill: Apostasy
-  balance: eq
-  effect: "Instant kill at 50% mana"
-  syntax: "CATHARSIS <target>"
+  balance: "eq, 4.40 s, and 1000 Baalzadeen health"
+  effect: "Instant kill below 50% mana"
+  syntax: "DEMON CATHARSIS <target>"
   notes: "Main execute - watch target mana!"
 
 corrupt:
   skill: Apostasy
-  balance: eq
+  balance: "eq, 3.00 s, and 200 Baalzadeen health"
   effect: "Massive damage based on affliction count"
-  syntax: "CORRUPT <target>"
+  syntax: "DEMON CORRUPT <target> [affliction]"
   notes: "Removes Evileye affs, damage scales on ALL affs"
 
 beckon:
   skill: Apostasy
-  balance: eq
+  balance: "eq, 4.00 s, and 300 Baalzadeen health"
   effect: "Pull targets from adjacent rooms"
-  syntax: "BECKON" or "BECKON <target>"
+  syntax: "DEMON BECKON [<target>]"
   blocked_by: [offbalance, prone, being_blocked]
   notes: "Can beckon everyone or specific target"
 
 gravehands:
-  skill: Apostasy
-  balance: eq
+  skill: Necromancy
+  balance: "BALANCE in the game (the maintainer, 2026-09-25), although the record says 3.00 s of equilibrium"
   effect: "Strong movement hinder"
-  syntax: "GRAVEHANDS"
+  syntax: "SUMMON HANDS OF THE GRAVE"
   counters: [evade, swing, aerial, "move 2 rooms away"]
 ```
 
@@ -241,14 +305,14 @@ gravehands:
 ```yaml
 demon_syphon:
   skill: Apostasy
-  effect: "Passive cure every 10 seconds"
+  effect: "Passive cure every 12 seconds"
   priority: "Always cures voyria FIRST"
   notes: "Time voyria to land right after syphon"
 
 apathy:
   skill: Apostasy
-  effect: "Take no damage, then 60% of total when ends"
-  syntax: "ORDER BAALZADEEN APATHY"
+  effect: "Take no damage for 10 s, then 60% of the total when it ends"
+  syntax: "DEMON APATHY"
   notes: "Trades immediate damage for reduced total"
 ```
 
@@ -256,7 +320,7 @@ apathy:
 ```yaml
 demon_syphon:
   cures: [various, voyria_first]
-  tick: "Every 10 seconds"
+  tick: "Every 12 seconds"
   notes: "Always prioritizes curing voyria first"
 ```
 
@@ -315,7 +379,7 @@ the backfill until v4.7.348, and it inflated the swarm count. Tests: `test_bashe
 ## Fighting Against This Class
 ```yaml
 priority_cures:
-  - paralysis: "Cure first to maintain offensive pressure"
+  - paralysis: "Cure first to maintain offensive pressure: it moves our next attack by about 0.9 s, and it lands in most rounds"
   - asthma: "Critical for smoking ability"
   - manaleech: "Prevents slickness delivery + drains mana"
   - slickness: "Restore salve application"
@@ -336,8 +400,13 @@ avoid:
   - "Standing in gravehands when you can escape"
   - "Having too many mental afflictions vs Int spec Apostate"
 
+slow_them_down: |
+  Paralysis stops DEADEYES completely, and the Apostate sees no line for it. Agathon was silent for 2 to 9 s after a nervestrike.
+  Clumsiness takes the first curse of the pair, and that is usually the lock piece. Proficy lost 19 of 130 rounds' first curses to it.
+  Each extra second between two rounds gives us one more herb: spend it on asthma while asthma is on.
+
 use_instead_of_shield: |
-  CURSEWARD is better than shield when close to lock.
+  CURSEWARD is better than shield when close to lock: the evileye goes through a magical shield (TRUESTARE, record 113).
   Shield is not useless but well-timed curseward hinders more.
   Lower paralysis priority when curseward is up.
 
@@ -362,16 +431,18 @@ recommended_strategy: |
   Curseward when close to lock instead of shield.
   If bleeding builds with haemophilia active, curseward or flee.
   Move 2 rooms away when escaping gravehands to avoid beckon.
-  Time voyria application right after Demon Syphon tick (10s).
+  Time voyria application right after Demon Syphon tick (12 s).
 ```
 
 ## Implementation Notes
 ```
 Triggers to watch for:
-- "Summoning up the curse of X" - Deadeyes curse (439_NEW_DEADEYES.lua)
-- "fixes you with an icy stare" - Evileye affliction incoming
+- "Summoning up the curse of X, you stare at T" - our own curse (462_NEW_DEADEYES.lua)
+- "X stares at you, giving you the evil eye." - Evileye affliction incoming (the line in three logs)
+- "A frustrated frown crosses the face of X." - X is clumsy, and the first curse failed (425_Clumsiness_-_Missed_Attacks.lua)
+- "X curses you with the visage of a rotting corpse." - DISFIGURE
 - "A fiendish * appears" - demon summoned
-- "Baalzadeen syphons" - passive cure tick (10s cycle)
+- "A demonic crimson glow emanates from X." - Syphon, the passive cure tick (12 s cycle)
 - "Gravehands burst from the ground" - movement hinder
 - "beckons" - being pulled from adjacent room
 - "corrupts you" - massive damage incoming
@@ -380,7 +451,7 @@ Triggers to watch for:
 - Fiend bleeding messages
 - Daegger Hunt bleeding messages
 
-Deadeyes Curse Mappings (439_NEW_DEADEYES.lua):
+Deadeyes Curse Mappings (462_NEW_DEADEYES.lua):
 - clumsy → clumsiness
 - stupid → stupidity
 - dizzy → dizziness
@@ -390,7 +461,7 @@ Deadeyes Curse Mappings (439_NEW_DEADEYES.lua):
 - reckless → recklessness
 - paralysis → paralysis
 - sleep → hypersomnia
-- bleed → haemophilia
+- bleed → haemophilia (what the trigger records; the game's record says only bleeding, not confirmed)
 
 GMCP considerations:
 - Track gmcp.Char.Afflictions for current affs
@@ -399,14 +470,14 @@ GMCP considerations:
 - Bleeding amount tracking important
 
 Edge cases:
-- Evileye is eq-based, entity orders vary
-- Demon Syphon ALWAYS cures voyria first (10s tick)
+- Evileye spends balance and needs equilibrium; entity orders vary
+- Demon Syphon ALWAYS cures voyria first (12 s tick)
 - Slickness requires manaleech to be present first
 - Corrupt removes only Evileye afflictions but damage scales on ALL
 - Beckon blocked by offbalance, prone, or being blocked
 - Beckon only works on adjacent rooms - move 2 away to escape
 - Curseward > Shield when near lock
-- Apathy: No damage during, then 60% of total at end
+- Apathy: No damage for 10 s, then 60% of total at end
 - Fiend/Nightmare/Daemonite mutually exclusive (only one in room)
 - Bloodworms only trigger when undeaf
 
@@ -427,7 +498,7 @@ The Apostate offensive system was consolidated into a single `apostate` namespac
 ### File Map
 | File | Purpose |
 |------|---------|
-| `015_CC_Apostate.lua` | Complete unified system — namespace, state, V3 routing, curse engine, attack builder, dispatch, backward-compat wrappers (`015:860-946`), daemon utilities (`015:948-1045`). The only file in the dir. |
+| `015_CC_Apostate.lua` | Complete unified system — namespace, state, V3 routing, curse engine, attack builder, dispatch, backward-compat wrappers (from `leviclumsapo` on), daemon utilities (from `bloodworm` on). The only file in the dir. This page names functions, not lines: the line anchors of 2026-01 were all wrong by 2026-12. |
 
 ### Entry Point
 ```lua
@@ -477,11 +548,11 @@ apostate.config = {
 | Mode | Command | Description |
 |------|---------|-------------|
 | **lock** | `apostate.setMode("lock")` | DEADEYES curse delivery with kelp stack + asthma-conditional branching toward truelock |
-| **mental** | `apostate.setMode("mental")` | Flood goldenseal/lobelia mentals: impatience → stupid → dizzy → vertigo (all 25% deliver-once), paralysis-first on curse 2; transitions to lock selectors once `mentalReady()` (impatience 100% + 2 of stupidity/dizziness/vertigo at 25%). `015:410-464`, routed in `selectCurses` `015:501-505` |
+| **mental** | `apostate.setMode("mental")` | Flood goldenseal/lobelia mentals: impatience → stupid → dizzy → vertigo (all 25% deliver-once), paralysis-first on curse 2; transitions to lock selectors once `mentalReady()` (impatience 100% + 2 of stupidity/dizziness/vertigo at 25%). `selectPrimaryCurseMental` and `selectSecondaryCurseMental`, routed in `selectCurses` |
 | **group** | `apostate.setMode("group")` | Pure lock pieces only — no hinder (clumsiness/weariness), no probability gates |
 | **corrupt** | `apostate.setMode("corrupt")` | Stack afflictions → `demon corrupt` for damage / catharsis setup |
 | **vivisect** | `apostate.setMode("vivisect")` | Truelock → prone → shrivel 4 limbs → vivisect |
-| **sleep** | `apostate.setMode("sleep")` | Wrapper-only mode (`levisleepapo()`); `selectCurses()` has **no** sleep branch, so it falls through to the lock curse selectors (no hypersomnia/sleep-specific curse logic — `015:468-511`) |
+| **sleep** | `apostate.setMode("sleep")` | Wrapper-only mode (`levisleepapo()`); `selectCurses()` has **no** sleep branch, so it falls through to the lock curse selectors (no hypersomnia/sleep-specific curse logic) |
 
 ### Dual-Slot Curse Priority Engine
 DEADEYES delivers 2 curses per action (2.3s balance). Each slot has an independent priority chain.
@@ -528,18 +599,18 @@ No probability gates, no hinder afflictions — pure lock pieces for coordinated
 - Curseward detected → breach + secondary (all modes)
 - Truelock >= 70% → class lock aff + secondary (all modes)
 - Group mode → group curse selectors (no hinder)
-- Mental mode → mental curse selectors (goldenseal/lobelia flood, then transition to lock: `apostate.mentalReady`, 015:425, wants impatience certain by `isAffCertainV3` and 2 of stupidity, dizziness, vertigo at 25%+)
+- Mental mode → mental curse selectors (goldenseal/lobelia flood, then transition to lock: `apostate.mentalReady` wants impatience certain by `isAffCertainV3` and 2 of stupidity, dizziness, vertigo at 25%+)
 - Lock mode → lock curse selectors (asthma-conditional branching)
 - No `sleep` branch — sleep mode uses the default lock selectors.
 
-**Class-lock curse mapping:** at every class-lock selection point the class affliction from `getLockingAffliction()` is passed through `toEvileyeCurse()` / `EVILEYE_CURSE_MAP` (`015:225-231`), which translates `paralyse` → `paralysis` (Jester/Occultist/Shaman) to match the Evileye curse name.
+**Class-lock curse mapping:** at every class-lock selection point the class affliction from `getLockingAffliction()` is passed through `toEvileyeCurse()` / `EVILEYE_CURSE_MAP`, which translates `paralyse` → `paralysis` (Jester/Occultist/Shaman) to match the Evileye curse name.
 
 ### Disfigure Integration
-Disfigure is **NOT** inlined with `;`. The code deliberately avoids `;` (a server-side `;` would consume EQ before deadeyes fires — see inline comment `015:664-673`). Instead, on an asthma round `buildAttack` sets `pendingDisfigure`, and after the queued DEADEYES is sent, `dispatch()` arms a **one-shot `tempTrigger`** on the literal game text `"curse of asthma"` (`015:759`) that then sends `disfigure <target>` and self-kills:
+Disfigure is **NOT** inlined with `;`. The code deliberately avoids `;` (a server-side `;` would consume EQ before deadeyes fires: see the comment in `apostate.buildAttack`). Instead, on an asthma round `buildAttack` sets `pendingDisfigure`, and after the queued DEADEYES is sent, `dispatch()` arms a **one-shot `tempTrigger`** on the literal game text `"curse of asthma"` that then sends `disfigure <target>` and self-kills:
 - Only in lock (or mental) mode, once per asthma round (`disfigureSent` flag)
 - Acts as an **asthma probe**: if target smokes before next balance, asthma was cured → skip manaleech
 - If they don't smoke → asthma confirmed → safe to push manaleech next round
-- Flag resets and the stale trigger is killed when asthma is no longer selected as a curse (`015:712-719`); trigger is also killed on mode change (`015:846-849`)
+- Flag resets and the stale trigger is killed when asthma is no longer selected as a curse (`apostate.dispatch`); trigger is also killed on mode change (`apostate.setMode`)
 
 ### Asthma Confirmation Timer (V3)
 When manaleech is delivered and asthma probability is between 0 and 1.0:
@@ -566,9 +637,9 @@ Kill condition checks in order:
 7. `needShrivel()` — Vivisect mode, truelocked, prone, limbs remaining → shrivel next limb
 8. Default: DEADEYES dual-curse delivery (arms `pendingDisfigure` on asthma rounds — fired later via one-shot trigger, not inline — + contemplate)
 
-**Note:** `needSap()` / `sapThreshold` (60%) are defined (`015:570-572`) but **never consumed** by `buildAttack` (`015:636-681`) — a dead gate.
+**Note:** `needSap()` / `sapThreshold` (60%) are defined but **never consumed** by `buildAttack` — a dead gate.
 
-**Artefacts and the kill numbers (2026-11-13).** CATHARSIS at 50% mana is a game execute, so no artefact moves it. The CORRUPT estimate (`apostate.corruptDmg`, 015:161-184: 7 per physical, 8 per mental, 9 per smoke affliction, each times its V3 probability) has no source, and no doc says what CORRUPT's damage scales with. So no artefact is counted in it. Change it only from our own measured CORRUPT hits: `docs/my-artefacts.md`, "The damage-kill thresholds".
+**Artefacts and the kill numbers (2026-11-13).** CATHARSIS at 50% mana is a game execute, so no artefact moves it. The CORRUPT estimate (`apostate.corruptDmg`: 7 per physical, 8 per mental, 9 per smoke affliction, each times its V3 probability) has no source, and no doc says what CORRUPT's damage scales with. So no artefact is counted in it. Change it only from our own measured CORRUPT hits: `docs/my-artefacts.md`, "The damage-kill thresholds".
 
 ### Corrupt Damage Calculator
 ```lua
@@ -589,8 +660,14 @@ Same routing pattern as Blademaster:
 | `apostate.getLocks()` | Returns `{softlock, hardlock, truelock}` probabilities |
 
 ### Commands
+The maintainer's keys are the all-class keys `zz`, `xx`, `vv` and `sr`. As Apostate each one sets the mode and then calls `apostate.dispatch()`. The other aliases are older entries to the same engine.
+
 | Alias | Regex | Action |
 |-------|-------|--------|
+| First Attack (All Classes) | `^zz$` | `setMode("lock")`, then `apostate.dispatch()` |
+| Second Attack (All Classes) | `^xx$` | `setMode("mental")`, then `apostate.dispatch()` |
+| Fourth Attack (All Classes) | `^vv$` | `setMode("group")`, then `apostate.dispatch()` |
+| Group (All Classes) | `^sr$` | `setMode("group")`, then `apostate.dispatch()` |
 | `cath` | `^cath$` | `apostate_lock()` → lock mode |
 | `KELP STACK` | `^kel$` | class-conditional: `apostate_weari()` vs `apostate_kelp()` (Occultist/Pariah/Priest targets get weari branch) — lock mode |
 | `apo` | `^apo$` | class-conditional: `apostate_weari()` vs `apostate_clumsy()` (Occultist/Pariah/Priest → weari) — lock mode |
@@ -601,7 +678,7 @@ Same routing pattern as Blademaster:
 
 > Note: `^ll$` is the **Monk LEFT LEG** alias (sets `targetlimb` + `dwcprep()`), not an Apostate lock command. No `^slee$` or `^corr$` aliases exist — sleep mode is reachable only via `levisleepapo()`, corrupt mode only via `corruptKill()` / `cathCorrupt()`.
 
-### Backward Compatibility (in 015, `015:860-946`)
+### Backward Compatibility (in 015)
 | Legacy Function | Mode Set |
 |-----------------|----------|
 | `leviclumsapo()` | lock |
@@ -614,14 +691,14 @@ Same routing pattern as Blademaster:
 | `apostate_clumsy()` | lock |
 | `apostate_vivisect()` | vivisect |
 | `apostate_weari()` | lock |
-| `apostate_mental()` | mental (`setMode("mental")`, `015:909-912`) |
+| `apostate_mental()` | mental (`setMode("mental")`) |
 | `apostate_kelp()` | lock |
 | `apostate_group()` | group |
 | `apostate_clumsyillusion()` | lock |
 
 Legacy global wrappers kept: `corruptDmg()`, `corruptKill()`, `cathCorrupt()`
 
-### Daemon Utilities (in 015, `015:953-1053`)
+### Daemon Utilities (in 015)
 **Presence-check predicates and a predictor**, not summoners. Global functions called by dispatch, the attack builder, and triggers:
 
 | Function | Purpose |
@@ -632,7 +709,7 @@ Legacy global wrappers kept: `corruptDmg()`, `corruptKill()`, `cathCorrupt()`
 | `demon()` | Returns the **current** lesser-daemon type string ("daemonite"/"nightmare"/"fiend", else "") |
 | `daemonite()` | Presence check: true if a daemonite is present |
 | `fiend()` | Presence check: true if a razor fiend is present |
-| `nightmare()` | Timer-based hellsight/dementia affliction **prediction** (not a summon) — `015:1034-1045` |
+| `nightmare()` | Timer-based hellsight/dementia affliction **prediction** (not a summon) |
 
 ### Pre/Post Attack Actions
 **Pre-attack:**
@@ -647,7 +724,7 @@ Legacy global wrappers kept: `corruptDmg()`, `corruptKill()`, `cathCorrupt()`
 - Disfigure for disloyalty (when asthma is held and `wantDisloyalty` enabled)
 
 **Disfigure (one-shot trigger, NOT inline):**
-- On asthma rounds, `buildAttack` sets `pendingDisfigure`; after the queued DEADEYES is sent, `dispatch()` arms a one-shot `tempTrigger("curse of asthma", ...)` that sends `disfigure <target>` (`015:759`). A `;` separator is deliberately avoided (it would consume EQ before deadeyes fires).
+- On asthma rounds, `buildAttack` sets `pendingDisfigure`; after the queued DEADEYES is sent, `dispatch()` arms a one-shot `tempTrigger("curse of asthma", ...)` that sends `disfigure <target>` (`apostate.dispatch`). A `;` separator is deliberately avoided (it would consume EQ before deadeyes fires).
 
 **Design decision:** Daegger hunt was intentionally removed from commands — it slows offense when seconds matter.
 
@@ -683,7 +760,7 @@ apostate.status()
 - Dual-slot curse engine with sicken cascade
 - Removed daegger hunt from attack commands
 - Added corrupt damage calculator with V3 weighting
-- Backward-compat wrappers (in 015, `015:860-946`) for all legacy function names
+- Backward-compat wrappers (in 015) for all legacy function names
 - **v1.1** (Mar 2025): Kelp stack + asthma-conditional branching
 - Curse 1 rewritten: clumsy+weariness before asthma (kelp stack), skip clumsy once asthma lands
 - Anorexia gated behind slickness (no point blocking eating if they can still apply)

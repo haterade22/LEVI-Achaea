@@ -25,7 +25,7 @@
     ".claude/classes/apostate.md",
     ".claude/classes/alchemist.md"
    ],
-   "action": "The curing half is done in v4.7.563: as Alchemist or Apostate against a person, disloyalty is at 4 until it is cured, with the kelp first when asthma is up and no other cure is asked for. Open, the offence half: in apostate.dispatch set wantDisloyalty from the class of the target (Alchemist, Apostate and other classes with loyals), and give the Serpent one monkshood against them once asthma is certain. Valerian cures it, so it sticks only behind asthma. No log of ours has disloyalty on us."
+   "action": "The curing half is done in v4.7.563: as Alchemist or Apostate against a person, disloyalty is at 4 until it is cured, with the kelp first when asthma is up and no other cure is asked for. Open, the offence half: in apostate.dispatch set wantDisloyalty from the class of the target (Alchemist, Apostate and other classes with loyals), and give the Serpent one monkshood against them once asthma is certain. Valerian cures it, so it sticks only behind asthma. DISFIGURE also costs tempo: the next DEADEYES came 2.65 and 2.83 s after the one before it, against about 2.0 s (log WO7tC3kL, two cases, another player's Apostate). So send it only with asthma on the target, and once for each asthma. No log of ours has disloyalty on us."
   },
   {
    "key": "apostate-shadowstrike-stops-an-execute",
@@ -42,11 +42,11 @@
    "value": "medium",
    "state": "open",
    "claim": "A player says (#383, no decision yet) that shadowstrike can be used \"to completely stall out a fight\" and \"pre-empting an execute to entirely shut it down\", and that its user stays free because \"the apostate has recovered eq by the time the impale strikes\". \"The prevention is shield/reflection\". He asks to let curseward stop it, so curseward does not stop it now.",
-   "evidence": "The record SHADOWSTRIKE 192 agrees on the effect (\"the same effect as if the daegger had impaled the target\"), costs 4.50 s of equilibrium, needs a levitated daegger and names no condition on the target. Our alias `dss` sends the three commands, but it is switched off (isActive no), and the offense script never uses the ability. Our dossier tells us to prefer curseward to a shield against an Apostate.",
+   "evidence": "The record SHADOWSTRIKE 192 agrees on the effect (\"the same effect as if the daegger had impaled the target\"), costs 4.50 s of equilibrium, needs a levitated daegger and names no condition on the target. Our alias `dss` sends the three commands, but it is switched off (isActive no), and the offense script never uses the ability. Our dossier tells us to prefer curseward to a shield against an Apostate (its block use_instead_of_shield).",
    "code": [
     "src_new/aliases/levi_ataxia/for_levi/levi_062424/apostate/007_SHADOWSTRIKE.lua",
     "src_new/scripts/levi_ataxia/levi/levi_scripts/apostate/015_CC_Apostate.lua:785-813",
-    ".claude/classes/apostate.md:339-342"
+    ".claude/classes/apostate.md"
    ],
    "action": "Switch the alias on, send it through the queue, and keep the daegger levitated between uses. Use it by hand when the enemy is about to execute. Do not build the rotation on it: the report asks for a cooldown and a condition, and no decision exists. In the dossier add that a shield or a reflection stops the impale and curseward does not (a player's statement). A spar gives the delay from the order to the impale."
   },

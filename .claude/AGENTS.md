@@ -1825,3 +1825,13 @@ exception: their game text says "this ripple", so that handler did reset. So at 
 no retreat and a wait for 90% health after each room were all possible answers to an affix that was gone for ten ripples, and each one had its own correct reason in the log.
 **Rules:** (1) when a block of the game is a full list, what is NOT in it is also a fact: take the old state away at the first line of the block. (2) Before you write how long a state lasts,
 compare two captures. (3) When one member of a family is reset at another moment than the others, one of the two is wrong. (4) The recorder showed it in one query: one list for each ripple.
+
+### An average hides a delay that crosses a clock (2026-12-03, Apostate)
+
+A clumsy Apostate can lose the first curse of a DEADEYES. I advised the maintainer to put paralysis there, because I took it for the less valuable of the two, and I called the delay from
+a paralysis "only about 0.3 s". The maintainer: "They put paralysis second so it slows down their offense to cure", and "if I can slow you down just .01 I may throw off your kill path". The
+logs agree. A cure balance comes back at a fixed time, so a small delay is worth nothing in most rounds and a whole cure in some: the target ate two or more herbs in 23% of the rounds of
+2.15 s or less, and in 67% of the rounds over 2.6 s. The median hid it (2.06 s in the rounds where the attacker cured a paralysis, 2.00 s in the others); the p90 did not (3.15 against 2.24 s).
+**Rules:** (1) Judge a delay by the cures and the attacks that it lets in, and give the distribution (median, p90), never only the mean. (2) Ask which JOB a move does before you call it the
+less valuable one: the second curse never fails, so the move that must land belongs there. (3) Count the order in the data before you write "they all do it". I said it of three
+Apostates, and one of them did the opposite (10 of 14 rounds). The measurement: `kb/mechanics/foundations.md`, "Tempo".

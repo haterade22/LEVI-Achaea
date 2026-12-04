@@ -5,11 +5,11 @@ sources:
   - kb/raw/logs/          # 31 text logs and 4 of our own recordings
   - kb/classes/abilities.json
   - kb/afflictions/cure-channels.md
-  - kb/afflictions/class-cures.md
+  - kb/afflictions/class-cures.md   # and kb/raw/players/apostate-tempo-user-2026-12-03.txt
 code:
   - src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua
   - src_new/scripts/levi_ataxia/levi/levi_scripts/algedonic_defense_1.0/001_Anti_Priorities.lua
-last_verified: 2026-11-01
+last_verified: 2026-11-01   # Tempo, item 13 and the DEADEYES note under Clumsiness: 2026-12-03
 ---
 
 # Foundations: how a fight works
@@ -67,7 +67,7 @@ Nothing here was run as a live test unless it says so. Every "last exit" below i
 12. **Leaving the room resets the race.** Latency came 10.3 s later when the victim left first (WK against Vr).
     Nikita made 8 re-engagements in one fight (X). MEASURED. A failed leave costs 0.85-0.98 s of balance (MK).
 13. **Milliseconds are not the prize.** The server queue fires within 2 ms of recovery (median, n=57). Round trip is
-    about 0.11 s. Margins under 0.5 s are unresolved in these logs. The value is in WHICH decision. MEASURED.
+    about 0.11 s. Margins under 0.5 s are unresolved in these logs. The value is in WHICH decision. MEASURED. **One exception (2026-12-03): a delay that crosses a cure clock is worth a whole cure**, see [Tempo](#tempo-what-a-delay-buys).
 14. **The round that fires is often not the round we chose.** See
     [balance-and-queueing](balance-and-queueing.md). Fixing delivery comes before any new decision.
 
@@ -206,6 +206,46 @@ death log. So it corroborates nothing, and it sits oddly beside the Blademaster 
 Immune, also PLAYER: "Tekura Monk, Sylvan, Magi, Blademaster, and Elemental Lords are all immune to clumsiness." The code follows the user (`ataxia_wantClumsiness`,
 `ataxia/ataxia/007_Pariah_things.lua`:93-111). The words do not say whether immune means no miss or no affliction, and the logs do not settle it: a Blademaster and an
 Earth Lord both take the affliction and spend a cure on it, and three rows show an Earth Lord's clumsy miss ([CONFLICTS](../CONFLICTS.md) #81).
+
+**A clumsy DEADEYES loses the first curse, and never the second: 25 of 25** (2026-12-03; Proficy 19, Agathon 5, Pharaus 1; three Apostates, two victims).
+The victim sees "X stares at you, giving you the evil eye.", "A frustrated frown crosses the face of X.", and then the second stare with its affliction. So
+the second place of a DEADEYES is safe from clumsiness. It cost Proficy a curse in 19 of 130 rounds. How often Proficy was clumsy is not known, so this is no
+measure of the 33 percent. MEASURED. What the Apostate reads is open ([CONFLICTS](../CONFLICTS.md) #86).
+
+## Tempo: what a delay buys
+
+PLAYER (the maintainer, 2026-12-03, `kb/raw/players/apostate-tempo-user-2026-12-03.txt`): "everything in Achaea is timing and correct decision making, if I
+can slow you down just .01 I may throw off your kill path". The logs support the mechanism. They cannot show a step as small as 0.01 s.
+
+**Paralysis does two jobs.** It takes one herb, and it moves the victim's next attack. Claes's nine logs (one Runewarden, ANOTHER PLAYER), the time from
+"You have recovered balance on all limbs." to the next weapon attack:
+
+| State at recovery | n | Median | Mean | p90 |
+|---|---|---|---|---|
+| not paralysed | 224 | 0.00 s | 0.26 s | 0.22 s |
+| paralysed | 57 | 0.91 s | 1.13 s | 1.65 s |
+
+By fight, the paralysed median is 1.09 s against Proficy (n=35), 1.12 s against a Serpent (n=6), 0.51-0.78 s in five others (n=1-6) and 0.00 s in one (n=1). MEASURED.
+
+**A delay is a step, not a slope.** The victim eats each 1.5 s. A gap of 2.0 s holds one herb, or two when the clock is lucky. A gap of 3 s holds two. So
+the same 0.3 s is worth nothing in one round and a whole herb in the next. One Apostate's rounds (Proficy, WO) and the herbs that Claes ate in the gap:
+
+| Gap to the next DEADEYES | Rounds | Two or more herbs |
+|---|---|---|
+| 2.15 s or less | 84 | 19 (23%) |
+| 2.15-2.6 s | 14 | 4 (29%) |
+| over 2.6 s | 27 | 18 (67%) |
+
+**An average hides it.** Gaps in which Proficy ate a magnesium have a median of 2.06 s, against 2.00 s without one. The slow end is 3.15 s against 2.24 s
+(p90). Judge a delay by the cures that it lets in.
+
+**What to do with it** (READ from the numbers above, no live test):
+- Keep paralysis on the other player while you build a lock, also when it looks like a "wasted" slot.
+- Cure your own paralysis first while you hold the initiative: each paralysed round gives the target a chance at one more herb.
+- Count the tempo of an extra command. DISFIGURE moved Proficy's next DEADEYES to 2.65 and 2.83 s (n=2), which is in the range that lets the second herb in.
+
+Limits: one victim, one attacker in the second table, and no proof that the second herb was the one that broke the plan. Row numbers and method:
+[the two Apostates](../combat/fights/2026-11-01_claes_two-apostates_LcJC-rJ5_WO7tC3kL.md).
 
 ## Limits
 
