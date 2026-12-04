@@ -26,7 +26,7 @@ local saved = {
 target = 7
 ataxia = { settings = { separator = ";" }, vitals = { rage = 0 }, defences = {},
            bardStuff = { bashPunctuate = false } }
-ataxiaBasher = { shielded = false, rageraze = false, battlerage = {} }
+ataxiaBasher = { shielded = false, rageraze = false, battlerage = {}, inMnemosyne = true } -- the boons are tower boons
 ataxiaTemp = {}
 gmcp = { Char = { Status = { class = "Bard" } } }
 function ataxiaEcho() end
@@ -34,6 +34,9 @@ function ataxiaEcho() end
 -- that the rage rider still rides a flourish round (the same shape test_bm_infuse.lua uses).
 function ataxiaBasher_assembleBattlerage() return "BRAGE;" end
 
+-- basher/001 holds ataxiaBasher_shadowTempo, which 002 reads (a tower boon counts only in the tower).
+local ok1, err1 = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua")
+if not ok1 then error("Failed to load basher/001: " .. tostring(err1)) end
 local ok, err = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua")
 if not ok then error("Failed to load class-bashing file: " .. tostring(err)) end
 function ataxiaBasher_assembleBattlerage() return "BRAGE;" end -- re-assert after the load

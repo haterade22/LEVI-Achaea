@@ -375,14 +375,20 @@ end
 -- spike, no barrier to eat the burst. Hence their rule to hit-and-run a ripple earlier
 -- (2 denizens, not 3): the swarm tactics become the ONLY mitigation left.
 -- An affix flag lives until the next ripple number or run start (mnemosyne/004 affixesOver), so it
--- outlives a pause, a SURVEY leave or a death outside. Each reader below that can act outside the
--- tower asks it first; the flag still holds when the climb resumes (v4.7.607 review finding).
+-- outlives a pause, a SURVEY leave or a death outside. Code outside the tower reads these flags only
+-- through the helpers below, which ask it first; the flag still holds when the climb resumes (v4.7.607
+-- review findings). Raw reads are allowed only in tower code: test_hidden_health_2026_12_04.lua scans.
 local function affixInTower(flag)
   return flag == true and ataxiaBasher ~= nil and ataxiaBasher.inMnemosyne == true
 end
 
 function ataxiaBasher_bravado()
   return affixInTower(mnemBravado)
+end
+
+-- SHADOW TEMPO (Mnemosyne boon): the back position's bonus is doubled. The flag alone, in the tower.
+function ataxiaBasher_shadowTempo()
+  return affixInTower(mnemShadowTempo)
 end
 
 -- RIMEWROUGHT (v4.7.333): "Perpetual ice coats your body, rendering tattoos ineffective". Same
@@ -3678,7 +3684,7 @@ end
 -- Not `ataxiaBasher_bardBackBonus`: that is the SIZE of the bonus (002), a number and so always true.
 -- Both had that name from v4.7.562 to v4.7.590, and the bard used neither charm nor trill.
 function ataxiaBasher_bardDoubledBack()
-  return affixInTower(mnemShadowTempo) and bardtempo == "back"
+  return ataxiaBasher_shadowTempo() and bardtempo == "back"
 end
 
 function ataxiaBasher_bardBattlerage(sp)

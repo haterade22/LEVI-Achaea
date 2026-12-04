@@ -168,7 +168,7 @@ function combatQueue()
       ataxiaEcho("CLASS CHEESE INCOMMING")
       if gmcp.Char.Status.class == "Magi" then
         send("cq all;cast reflection at me")
-      elseif mnemRimewrought then
+      elseif (ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead()) then
         send("cq all") -- v4.7.333: the shield tattoo is inert under Rimewrought
       else
         send("cq all;touch shield")
@@ -184,7 +184,7 @@ function combatQueue()
  if gmcp.Char.Status.class == "Psion" then 
  if affed("asthma") and (affed("slickness") or affed("bloodfire")) and affed("anorexia") and affed("paralysis") and affed("impatience") or affed("sandfever") then
   queueWhy("psiTree", true, "the Psion lock shows: cq all, then touch tree")
-  send(mnemRimewrought and "cq all" or "cq all;psi manipulate touch tree") -- tattoo inert: v4.7.333
+  send((ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead()) and "cq all" or "cq all;psi manipulate touch tree") -- tattoo inert: v4.7.333
  end
  end
    

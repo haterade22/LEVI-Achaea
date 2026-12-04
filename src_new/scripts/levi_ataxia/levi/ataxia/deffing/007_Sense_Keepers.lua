@@ -110,7 +110,7 @@ ataxia_SENSE_KEEPERS = {
   { def = "blindness", cmd = "blind", stamp = "blindAttemptAt" },
   { def = "mindseye",  cmd = "touch mindseye", stamp = "mindseyeAttemptAt", anyClass = true, hold = 4,
     when = function()
-      return ataxia.defences and ataxia.defences.blindness and not mnemRimewrought
+      return ataxia.defences and ataxia.defences.blindness and not (ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead())
     end },
 }
 

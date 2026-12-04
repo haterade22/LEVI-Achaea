@@ -220,6 +220,19 @@ describe("the kite starts below the escape line, Magi in the tower only", functi
     S.onVitals()
     expect(K.active()).toBe(false)
   end)
+  -- 2026-12-04 review of v4.7.607: a kite start resets the swarm, and the reset ended the player's
+  -- ESCAPE order while it still waited in the room it must leave.
+  it("30% while the player's ESCAPE order is on: no kite, and it says why", function()
+    world(3, 30)
+    ataxiaTemp.mnemOut = { at = 0, state = "leaving" }
+    local okW, why = K.wanted(30)
+    S.onVitals()
+    local active = K.active()
+    ataxiaTemp.mnemOut = nil
+    expect(okW).toBe(false)
+    expect(why).toBe("the ESCAPE order owns the move")
+    expect(active).toBe(false)
+  end)
   it("another class at 30% gets the ladder's retreat, as before", function()
     world(3, 30)
     gmcp.Char.Status.class = "Runewarden"

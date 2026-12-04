@@ -207,7 +207,7 @@ local function fresh()
   ataxia.retardation = nil
   ataxia.vitals.sipbal = nil
   ataxia.vitals.mp, ataxia.vitals.maxmp = 10000, 10000
-  M.explore._hiddenWait = nil
+  if ataxiaTemp then ataxiaTemp.mnemHiddenWait = nil end
   M.map.current = 200
   ataxiaBasher_dmgSamples, ataxiaBasher_incSamples = {}, {}
   reading(MAX)
@@ -786,6 +786,50 @@ describe("hidden health: the affix flags count only in the tower", function()
     ataxiaBasher.inMnemosyne = true
     expect(p).toBe(50)
   end)
+
+  -- The review of the fixes found six readers outside the tower code that read the raw flags (the PvP
+  -- shield and tree answers, the blackout tree, the mindseye keeper, the Bard back-hit bonus). Code
+  -- outside the tower reads them only through the basher/001 helpers, which ask ataxiaBasher.inMnemosyne.
+  it("no code outside the tower reads a raw affix flag (Bravado, Rimewrought, Shadow Tempo)", function()
+    local allowed = { "/mnemosyne/", "/basher/001_Bashing_Functions.lua", "/basher/010_Mnemosyne_Legend_Deck.lua" }
+    local h = assert(io.popen('find src_new/scripts src_new/triggers src_new/aliases src_new/keys src_new/timers -name "*.lua" 2>/dev/null'
+      .. ' || dir /b /s src_new\\scripts\\*.lua src_new\\triggers\\*.lua src_new\\aliases\\*.lua src_new\\keys\\*.lua src_new\\timers\\*.lua 2>nul'))
+    local bad, files = {}, 0
+    for p in h:lines() do
+      p = p:gsub("\r$", ""):gsub("\\", "/")
+      local ok = false
+      for _, a in ipairs(allowed) do if p:find(a, 1, true) then ok = true end end
+      local f = io.open(p, "r")
+      if f then
+        files = files + 1
+        local n = 0
+        for l in f:lines() do
+          n = n + 1
+          local code = l:gsub("%-%-.*$", "")
+          if not ok and (code:find("mnemBravado", 1, true) or code:find("mnemRimewrought", 1, true)
+              or code:find("mnemShadowTempo", 1, true)) then
+            bad[#bad + 1] = p:match("src_new/.*$") .. ":" .. n
+          end
+        end
+        f:close()
+      end
+    end
+    h:close()
+    expect(files > 300).toBeTrue()                 -- the scan read the package, not an empty list
+    expect(table.concat(bad, ", ")).toBe("")
+  end)
+
+  it("Shadow Tempo outside the tower: no doubled back bonus", function()
+    fresh()
+    mnemShadowTempo = true
+    ataxiaBasher.inMnemosyne = false
+    local outside = ataxiaBasher_shadowTempo()
+    ataxiaBasher.inMnemosyne = true
+    local inside = ataxiaBasher_shadowTempo()
+    mnemShadowTempo = nil
+    expect(outside).toBe(false)
+    expect(inside).toBe(true)
+  end)
 end)
 
 -- FAMINE: "your healing received from elixirs, moss, and potash is reduced by 20%"
@@ -967,6 +1011,8 @@ describe("hidden health: the sweep's holds", function()
     mnemLastWord = true
     sipLine80()
     expect(M._lastWordHold()).toBeTrue()                    -- 26%, no floor yet
+    expect(type(ataxiaTemp.mnemHiddenWait)).toBe("table")  -- the wait is a session belief ...
+    expect(M.explore._hiddenWait).toBeNil()                 -- ... never on the saved ataxia.mnemosyne
     expect(M._hpHoldBar()).toBe(90)                         -- the echo's bar: nothing proven yet
     sipBalance()
     clock = clock + 3.5

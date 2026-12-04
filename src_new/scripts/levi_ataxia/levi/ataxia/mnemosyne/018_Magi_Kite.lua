@@ -323,6 +323,10 @@ function K.wanted(hp, cause)
   local sw = S()
   if not isMagi() then return false, "not a Magi" end
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return false, "not in the tower" end
+  -- The player's ESCAPE order owns the move while it is on (2026-12-04 review): a kite start resets the
+  -- swarm, and that reset ended the order while it still waited (bound) in the room it must leave. The
+  -- order ends by itself (OUT_WAIT, mnemosyne/009), and the kite can start after it.
+  if ataxiaTemp and type(ataxiaTemp.mnemOut) == "table" then return false, "the ESCAPE order owns the move" end
   if not sw then return false, "the swarm module is not loaded" end
   if not K.enabled() then return false, "the kite is off (mnem swarm magikite on)" end
   local s = sw._cfg()

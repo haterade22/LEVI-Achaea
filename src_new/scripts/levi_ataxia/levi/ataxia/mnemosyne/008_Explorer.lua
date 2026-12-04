@@ -1989,16 +1989,17 @@ function M._hpHoldWaits(bar)
   need = tonumber(need) or bar
   if hp >= need then return false end
   local why = ataxia_healthHidden and ataxia_healthHidden()
+  ataxiaTemp = ataxiaTemp or {} -- the wait is a session belief: on ataxiaTemp, never on the saved ataxia.mnemosyne
   if not why then
-    M.explore._hiddenWait = nil
+    ataxiaTemp.mnemHiddenWait = nil
     return true
   end
   local now = (getEpoch and getEpoch()) or os.time()
   local room = MAP and MAP.current
-  local w = M.explore._hiddenWait
+  local w = ataxiaTemp.mnemHiddenWait
   if not w or w.room ~= room then
     w = { room = room, at = now, best = hp }
-    M.explore._hiddenWait = w
+    ataxiaTemp.mnemHiddenWait = w
   end
   if w.released then return false, "stalled" end
   if hp > w.best then w.best, w.at = hp, now end
@@ -2164,7 +2165,7 @@ function M._exploreTick()
     -- boss-hunt counter. Announce once per room, not every tick.
     M.explore.patrolLoops = 0
     M.explore._fracWait = nil -- a fight restarts the fracture wait (and its stall clock)
-    M.explore._hiddenWait = nil -- and the hidden-health wait of the 90% holds (M._hpHoldWaits)
+    if ataxiaTemp then ataxiaTemp.mnemHiddenWait = nil end -- and the hidden-health wait of the 90% holds (M._hpHoldWaits)
     M.explore._boil = nil -- and the Hot Springs cast of this room (one per clear)
     if M.explore.fightingRoom ~= MAP.current then
       M.explore.fightingRoom = MAP.current

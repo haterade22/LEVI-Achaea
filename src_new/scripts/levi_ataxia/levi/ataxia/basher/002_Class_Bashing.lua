@@ -923,7 +923,7 @@ local BACK_GUESS, BACK_PAIRS, BACK_KEEP = 0.5, 20, 200
 
 -- The bonus of a back hit over a front or side hit (1 = twice the damage), and where the number is from.
 function ataxiaBasher_bardBackBonus()
-  if mnemShadowTempo == true then return 1, "Shadow Tempo" end
+  if (ataxiaBasher_shadowTempo and ataxiaBasher_shadowTempo()) then return 1, "Shadow Tempo" end
   local m = ataxia.bardStuff and ataxia.bardStuff.backBonus
   if m and (m.n or 0) >= BACK_PAIRS then return m.sum / m.n, "measured, " .. m.n .. " back hits" end
   return BACK_GUESS, "a guess: " .. (m and m.n or 0) .. " of " .. BACK_PAIRS .. " back hits measured"
@@ -941,7 +941,7 @@ end
 -- the front and side hits on the SAME denizen with the same damage type. Critical hits, Shadow Tempo and the first
 -- 0.5 s after the dance moved us are left out: we do not know if the move prints before or after its own hit.
 function ataxiaBasher_bardBackHit(amount, dtype, crit)
-  if crit or mnemShadowTempo == true or type(target) ~= "number" then return end
+  if crit or (ataxiaBasher_shadowTempo and ataxiaBasher_shadowTempo()) or type(target) ~= "number" then return end
   if not (ataxia_isClass and ataxia_isClass("bard")) then return end
   if bardtempo ~= "front" and bardtempo ~= "side" and bardtempo ~= "back" then return end
   amount = tonumber(amount)

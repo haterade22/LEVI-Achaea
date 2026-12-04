@@ -357,7 +357,7 @@ function gotAff()
 		-- command; fall through to whatever else the chain offers.
 		-- v4.7.495: so is a touch when the only other afflictions are a boon's permanent ones
 		-- (Sprightly's clumsiness: "...leaving you unchanged." three times, 2026-11-13).
-		if ataxiaBasher.enabled and ataxiaBasher.treeblackout and not mnemRimewrought
+		if ataxiaBasher.enabled and ataxiaBasher.treeblackout and not (ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead())
 			and not (ataxia_treeOnlyPermanent and ataxia_treeOnlyPermanent()) then
 			send("touch tree")
 		elseif IMPALE_CLASSES[ataxia_facingClass() or ""] then

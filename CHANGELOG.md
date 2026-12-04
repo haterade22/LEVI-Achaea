@@ -73,7 +73,9 @@ by that damage type's measured share of our damage, as it does a resistance.
 refuter, and the MEDIUM ones are fixed. The three HIGH are in `docs/reviews/rca-wade-decisions-2026-12-04.md`.
 - A tower affix flag counts only in the tower (HIGH). Bravado, Rimewrought and Shadow Tempo live until the next
   ripple number, so after a pause, a SURVEY leave or a death outside they said our health was hidden and
-  skipped the shield and the tattoos outside the tower.
+  skipped the shield and the tattoos outside the tower: also the PvP shield and tree answers, the blackout
+  tree, the mindseye keeper and the Bard back-hit bonus. Code outside the tower reads them only through
+  helpers that ask whether we are in the tower, and a test scans the package for a raw read.
 - The 90% sweep holds end (HIGH). Under hidden health the Haemophiliac, Last Word and spawn holds waited on an
   estimate that the sip line holds at 80. Their bar now goes through the proven sip line, and a hold with no
   rise of the estimate for 20 s lets go for the room and says why.
@@ -82,7 +84,8 @@ refuter, and the MEDIUM ones are fixed. The three HIGH are in `docs/reviews/rca-
 - The sip line is the game's: a quiet `CURING STATUS` once a session (its block is gagged), and each
   `curing siphealth N` we send. Under Famine a heal counts 0.8. The denizen rate counts combat seconds only.
   When the reason changes from recklessness to Bravado, the estimate stays.
-- ESCAPE: a press no longer turns on escape mode; the funnel room heals in place only with no denizen; the
+- ESCAPE: the Magi kite does not start while the order is on (its swarm reset ended the order while we were
+  still webbed in the room); a press no longer turns on escape mode; the funnel room heals in place only with no denizen; the
   order waits for a Seclusion fling and the phial tree; it ends, with its reason, at a death and at each
   swarm reset that is not its own. Lethal and arms are asked before the one hidden-health retreat, so they
   do not spend it.
@@ -91,7 +94,8 @@ refuter, and the MEDIUM ones are fixed. The three HIGH are in `docs/reviews/rca-
 - The room rate: the first fire row within 0.5 s of an inferno line is not a room hit; no hazard is learned
   within 1 s of a room change; under hidden health it says why it reads nothing.
 - The decision log: prompt pieces are not echo rows; at most 4 MB of echo rows a day; the rows of a day
-  change go to that day's file. The ripple map redraws its buttons only when they change.
+  change go to that day's file. The ripple map redraws its buttons only when they change. The 90% holds keep
+  their wait in the session table, not in the saved tower table.
 - `tools/wade_db.py` reads the decision files across midnight; `tools/decision_import.py` has `--fight` and
   skips broken rows.
 

@@ -38,6 +38,10 @@ ataxiaTemp = {}
 gmcp = gmcp or {}
 gmcp.Char = { Status = { class = "Monk" } }
 
+-- basher/001 holds ataxiaBasher_tattoosDead, which 007 reads (Rimewrought counts only in the tower).
+local _realBasher = ataxiaBasher
+ataxiaBasher = { inMnemosyne = false }
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua")
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/deffing/007_Sense_Keepers.lua")
 
 local function reset(class)
@@ -94,9 +98,17 @@ describe("mindseye keeper (v4.7.378)", function()
     reset("Runewarden")
     ataxia.defences.blindness = true
     mnemRimewrought = true
+    ataxiaBasher.inMnemosyne = true
     ataxia_senseKeepTick()
+    local inTower = countOf("touch mindseye")
+    reset("Runewarden")
+    ataxia.defences.blindness = true
+    ataxiaBasher.inMnemosyne = false               -- a flag left over from the tower (v4.7.607)
+    ataxia_senseKeepTick()
+    local outside = countOf("touch mindseye")
     mnemRimewrought = nil
-    expect(countOf("touch mindseye")).toBe(0)
+    expect(inTower).toBe(0)
+    expect(outside).toBe(1)
   end)
 
   it("can be switched off like the others", function()
@@ -309,3 +321,4 @@ end)
 
 -- Hand the globals back (see the note at the top): every later test_*.lua shares this state.
 send, getEpoch, ataxiaEcho = _realSend, _realEpoch, _realEcho
+ataxiaBasher = _realBasher
