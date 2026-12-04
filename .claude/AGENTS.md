@@ -1886,3 +1886,15 @@ Two reviewers found it with a probe (`docs/reviews/rca-mnemosyne-history-2026-12
 **Rules:** (1) When one change adds two guards on the same value, ask what the second does to the state that the first reads, and test them in one run. (2) Build a test's state through
 the calls that the client makes (`_historyNewRun`, not a helper that writes the fields), or say why not. (3) A guard that reads its reference value late can be cancelled by any code that
 runs before it: read the reference before anything changes the value.
+
+### An echo in a deleted line's pass (2026-12-04, v4.7.603 and v4.7.608)
+
+- **Incident.** Trigger 348 deletes its own line, and the "SHIELD HOLD ends" echo made in that trigger pass
+  never showed (v4.7.603). Then the gag Denizen Clean-up 2 began to delete the fire elemental's scald and
+  ablaze lines, whose triggers can print "DIAGNOSE held" in the same pass (v4.7.608).
+- **Rule.** An echo that can be made in the pass of a game line that some trigger deletes (`deleteLine`,
+  `deleteFull`) is printed after the pass: `tempTimer(0, function() ataxiaEcho(text) end)`. Build the text
+  and set any throttle state before the timer. Examples: `proneHoldSay` (`ataxia/003`), `ataxiaBasher_cqDiagnose`
+  and `ataxiaBasher_onConcentrateLine` (`basher/001`).
+- **Test.** Reset `mock.active_timers`, call, expect no echo, run `mock.fire_timers()`, expect the echo.
+  Not seen live: whether Mudlet keeps an echo made in the pass of a deleted line.
