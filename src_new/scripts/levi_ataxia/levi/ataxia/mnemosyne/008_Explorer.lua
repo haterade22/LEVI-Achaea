@@ -227,6 +227,69 @@ function M._learnBrazierKey()
   end
 end
 
+-- WHY A PULL WOULD NOT BE SAFE NOW, or nil (2026-12-04). A pull brings a denizen into our room, so it
+-- starts a fight: never while we heal, kite, escape, retreat, hold a last stand or wait to go back in
+-- after a lock retreat, and never at a health where the hit and run or the Magi kite would not go back
+-- into a fight. Every answer is its owner's own predicate; no number here is ours. Nil-safe: 009 and
+-- 018 load after this file, and a test may load without them. Side-effect-free, except that
+-- S.outActive ends an ESCAPE order that is over (its own bound, with its own record).
+function M._brazierUnsafe()
+  local sw, K = M.swarm, M.magiKite
+  -- An escape leaving, a pull's hit due, a tumble or a retreat in flight, a queued last-stand shield,
+  -- the player's ESCAPE waiting, DYING FAST, the panic floor with the shed ready: the one predicate that
+  -- every optional equilibrium spender asks (009 ataxia_escapeOwnsEq). A touch costs equilibrium (0.85 s
+  -- OURS when refused, kb/mechanics/mnemosyne-affixes.md, "Boon: Convocation").
+  if ataxia_escapeOwnsEq then
+    local okE, owns, why = pcall(ataxia_escapeOwnsEq)
+    if okE and owns then return "the escape owns the equilibrium: " .. tostring(why) end
+  end
+  -- The Magi kite in any phase: the cast, the step out, the wait and heal next door, the way back in,
+  -- the fly out (018). It runs with the explorer off.
+  if K and K.active and K.active() then
+    local k = ataxiaTemp and ataxiaTemp.magiKite
+    return "the Magi kite is running (" .. tostring(type(k) == "table" and k.phase or "?") .. ")"
+  end
+  -- A last stand holds the attacks until health is back (basher/001; the live reader, not the field).
+  if ataxiaBasher_lastStandLive and ataxiaBasher_lastStandLive() then return "a last stand holds" end
+  if sw then
+    -- The player's ESCAPE: leave, heal next door to 85% and cured, go back in (009).
+    if sw.outActive and sw.outActive() then return "the player's ESCAPE is under way" end
+    -- A lock retreat waits to go back into the room it left, for at most S.LOCK_RETURN_MAX (009).
+    local lr = sw._lockReturn
+    if type(lr) == "table" then
+      local age = getEpoch() - (tonumber(lr.at) or 0)
+      if age >= 0 and age <= (tonumber(sw.LOCK_RETURN_MAX) or 120) then
+        return "a lock retreat waits to go back in"
+      end
+    end
+    -- The player pressed HIT AND RUN for this room (009).
+    if sw.hitRunForced then
+      local forced = sw.hitRunForced()
+      if forced then return forced end
+    end
+    -- The escape line or the panic floor: the hit and run never goes back in there, and the basher's
+    -- last stand shields there (009 S._hitRunLadderWhy: the lines of ataxiaBasher_lastStandCritical).
+    if sw._hitRunLadderWhy then
+      local low = sw._hitRunLadderWhy()
+      if low then return "too hurt to pull: " .. tostring(low) end
+    end
+  end
+  -- The Magi kite's gate for going back in (018), read for every class: not dying fast, no attack of
+  -- the last K.HIT_MEMORY s as big as our health, and not two of them (ataxiaBasher_blowMargin).
+  if K and K.healthPermits then
+    local okH, why = K.healthPermits()
+    if not okH then return "the kite would not go back in: " .. tostring(why) end
+    if ataxiaBasher_blowMargin then
+      local kind, big, hp = ataxiaBasher_blowMargin(tonumber(K.HIT_MEMORY) or 30, true)
+      if kind == "exposed" then
+        return "the kite would not go back in: one hit took " .. tostring(big) .. " and we have "
+          .. tostring(hp) .. " (two would kill)"
+      end
+    end
+  end
+  return nil
+end
+
 -- The command to send, or nil plus the reason (every refusal names itself; shown by
 -- `mnem explore why`). A success stamps the room as tried: without the refusal lines (not yet
 -- captured) it is the only stop for a resend loop when no such denizen is near.
@@ -234,7 +297,14 @@ function M._brazierPick()
   if mnemConvocation ~= true then return nil, "no Convocation boon" end
   -- Rimewrought makes every tattoo inert (v4.7.333): a touch would cost a send for nothing.
   if mnemRimewrought == true then return nil, "Rimewrought: tattoos inert" end
-  if not M.explore.on then return nil, "explorer off" end
+  -- WHO FIGHTS WHAT WE PULL (2026-12-04): the explorer, or the basher in the tower with the explorer
+  -- off (the maintainer often wades that way; the kite and the hit and run run without the explorer).
+  -- The basher's own flag (genrunning/004 ataxiaBasher_manual). Both off: we move and fight by hand.
+  if not M.explore.on then
+    local b = ataxiaBasher
+    if not (b and b.enabled == true) then return nil, "explorer and basher off: you move by hand" end
+    if b.paused then return nil, "explorer off and the basher paused: nothing would fight the pull" end
+  end
   if not inMnem() then return nil, "not in Mnemosyne" end
   local nav = M._navRefusal()
   if nav then return nil, nav end
@@ -242,6 +312,8 @@ function M._brazierPick()
     return nil, "swarm " .. tostring(M.swarm.state)
   end
   if M._roomHasDenizens() then return nil, "denizens here" end
+  local unsafe = M._brazierUnsafe()
+  if unsafe then return nil, unsafe end
   ataxiaTemp = ataxiaTemp or {}
   local key = ataxiaTemp.mnemBrazierKey
   if not key then return nil, "no denizen fought yet this ripple (no keyword)" end
@@ -253,10 +325,81 @@ function M._brazierPick()
   if ataxiaTemp.mnemBrazierTriedRoom == MAP.current then return nil, "already tried in this room" end
   local v = ataxia.vitals
   if not (v and v.bal and v.eq) then return nil, "no balance/equilibrium" end
+  -- THE HOLDS BEFORE THE NEXT FIGHT, with the explorer off (2026-12-04: a pull is an engagement). The
+  -- tick asks the same list (M._engageHold) before it calls; here it comes last, so the Hot Springs cast
+  -- and the holds' stall clocks start only when a pull would otherwise go.
+  if not M.explore.on then
+    local hold, holdWhy = M._engageHold("in a cleared room before the brazier pull")
+    if hold then return nil, holdWhy end
+  end
   ataxiaTemp.mnemBrazierTriedRoom = MAP.current
   -- The send stamp lets the shared refusal trigger tell OUR brazier from any other command.
   ataxiaTemp.mnemBrazierSentAt, ataxiaTemp.mnemBrazierSentKey = getEpoch(), key
   return "touch brazier " .. key
+end
+
+-- ONE SEND PATH FOR THE BRAZIER (2026-12-04). Three callers ask: the explorer's tick ("explore", after
+-- its holds), the ready line ("ready", trigger 113 through M.onBrazierReady, 004) and the basher's
+-- room-clear point ("room clear", M.onBrazierRoomClear below). The send is the one the explorer has
+-- always made: a plain `send`, no queue. The pick has checked balance and equilibrium and an empty
+-- room, so the command runs at once and the basher has no round queued whose `addclearfull` could
+-- delete it. Returns the command, or nil and the reason. Every answer goes to `mnem explore why`
+-- (M.explore._brazierWhy) and, while we hold the boon, to the decision log as a `brazier` record (no
+-- boon is context, not a refusal: it would fill the log of every player with the explorer on).
+local BRAZIER_SOURCES = { explore = "the explorer's tick", ready = "the ready line", ["room clear"] = "the room is clear" }
+function M.tryBrazier(source)
+  source = tostring(source or "?")
+  local label = BRAZIER_SOURCES[source] or source
+  local cmd, why
+  if source ~= "explore" and M.explore.on then
+    -- While the explorer runs, its tick decides: it asks after its holds (the Hot Springs heal,
+    -- Haemophiliac, Last Word, the spawn-on-kill affixes, Death's Demise) and never while a move of the
+    -- sweep is landing or the room's denizens are still loading. A send from here would skip them.
+    why = "the explorer is on: its tick decides, after its holds"
+  else
+    cmd, why = M._brazierPick()
+  end
+  M.explore._brazierWhy = why
+  if not cmd then
+    if mnemConvocation == true and ataxia_decision then
+      ataxia_decision("brazier", "hold", label .. ": " .. tostring(why))
+    end
+    return nil, why
+  end
+  local key = ataxiaTemp.mnemBrazierKey
+  if source == "explore" then
+    M._exploreEcho("<cyan>Convocation<reset> -- summoning " .. tostring(key))
+  else
+    M.echo("<cyan>Convocation<reset> -- summoning " .. tostring(key) .. " (" .. label .. ")")
+  end
+  send(cmd, false)
+  if ataxia_decision then
+    ataxia_decision("brazier", cmd, label .. ": the tattoo is ready and the room is empty")
+  end
+  return cmd
+end
+
+-- THE BASHER'S ROOM-CLEAR POINT (2026-12-04): genrunning/004 ataxiaBasher_tryAttack, its "no target
+-- here" branch in manual movement. The basher reaches it on every prompt and gmcp.Char.Vitals in an
+-- empty room, below its own holds (a flee, a pause, escape mode, a queued pull, the phial and dissect
+-- holds). With the explorer off that is the moment the room is clear, and the prompt that brings back
+-- the balance and equilibrium of the killing blow asks again. Quiet (no record) without the boon, with
+-- the explorer on (its tick asks, after its holds) and outside the tower.
+function M.onBrazierRoomClear()
+  if mnemConvocation ~= true or M.explore.on or not inMnem() then return nil end
+  return M.tryBrazier("room clear")
+end
+
+-- THE KEYWORD WITH THE EXPLORER OFF (2026-12-04). The explorer's tick learns it in a room with
+-- denizens (M._learnBrazierKey); with the explorer off no tick runs, so the "targets updated" event
+-- (the room's denizen list changed; its handler is at the end of this file) learns it instead. A fight
+-- here also starts the holds' clear-room waits again, as the tick does (M._fightResetsWaits).
+function M.onBrazierTargets()
+  if mnemConvocation ~= true or M.explore.on or not inMnem() then return end
+  if M._roomHasDenizens() then
+    M._fightResetsWaits()
+    M._learnBrazierKey()
+  end
 end
 
 -- Does the room have any planar (grid) exit? A room with NONE is the ripple's entry
@@ -2092,8 +2235,10 @@ end
 -- lifts health (no boon effect, a pattern that never matches) cannot hold the sweep. Off balance or
 -- equilibrium with the heal due, it waits for them up to BOIL_WAIT from its first look here. TRUE while
 -- it holds the tick. No boon, another class, or the heal not due: false at once, and nothing changes.
+-- `site` names the caller for the cast's decision record (default: the sweep's step; M._engageHold passes
+-- the brazier pull's). Second return while it holds: what it waits for, for the brazier's refusal.
 local BOIL_WAIT = 6 -- seconds: our bloodboil is about 3.4 s of equilibrium, with room for lag
-function M._hotSpringsBeforeStep()
+function M._hotSpringsBeforeStep(site)
   if not (magiHotSprings and ataxiaBasher_magiHotSpringsCast and ataxiaBasher_magiHotSpringsHeal) then return false end
   local room = MAP and MAP.current
   local nowT = (getEpoch and getEpoch()) or os.time()
@@ -2109,26 +2254,80 @@ function M._hotSpringsBeforeStep()
       or (type(gv) == "table" and tostring(gv.eq) ~= "1")
     if busy and (nowT - w.at) < BOIL_WAIT then
       M._scheduleTick(0.5)
-      return true
+      return true, "the bloodboil's equilibrium comes back first"
     end
     return false
   end
-  local okB, cast, why = pcall(ataxiaBasher_magiHotSpringsCast, "in a cleared room before the sweep walks on")
+  local okB, cast, why = pcall(ataxiaBasher_magiHotSpringsCast, site or "in a cleared room before the sweep walks on")
   if okB and cast then
     w.at = nowT
     M._exploreEcho("<cyan>bloodboil<reset> -- the Hot Springs heal before moving on (" .. tostring(why) .. ").")
     M._scheduleTick(0.5)
-    return true
+    return true, "bloodboil cast (" .. tostring(why) .. ")"
   end
   local due = ataxiaBasher_magiHotSpringsHeal()
   if okB and due and (why == "off equilibrium" or why == "off balance") and (nowT - w.first) < BOIL_WAIT then
     M._scheduleTick(0.5)
-    return true
+    return true, "the heal is due; bloodboil waits, " .. tostring(why)
   end
   if ataxia_decision and due then
     ataxia_decision("explore", "hold", "no bloodboil before the step: " .. tostring(okB and why or cast))
   end
   return false
+end
+
+-- Health as the 90% holds say it: the estimate while it is hidden (basher/018), else the prompt's.
+local function holdHp()
+  return ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
+end
+
+-- A FIGHT IN THIS ROOM STARTS THE CLEAR-ROOM WAITS AGAIN: the fracture wait and its stall clock, the
+-- hidden-health wait of the 90% holds (M._hpHoldWaits) and the Hot Springs cast of this room (one per
+-- clear). The tick calls it in a room with denizens; with the explorer off, the "targets updated"
+-- handler does (M.onBrazierTargets).
+function M._fightResetsWaits()
+  M.explore._fracWait = nil
+  if ataxiaTemp then ataxiaTemp.mnemHiddenWait = nil end
+  M.explore._boil = nil
+end
+
+-- THE HOLDS BEFORE THE NEXT FIGHT (2026-12-04), in the tick's order: the Hot Springs heal, Haemophiliac,
+-- Last Word, the spawn-on-kill affixes (017 M._spawnHold), Death's Demise. Each keeps the next fight from
+-- starting on a draining pool, a pool a corpse bit into, or fractures that spoil the elixirs. ONE list
+-- for the two things that start a fight from a clear room: the sweep's step (M._exploreTick) and, with
+-- the explorer off, the brazier pull (M._brazierPick; a pull is an engagement). Returns the hold that
+-- applies and its reason, or nil: "hotsprings", "haemo", "lastword", "spawn" (third return: the affix)
+-- or "fracture". The echoes and the re-check timers stay the tick's; the Death's Demise stall announces
+-- itself here, once, as the hidden-health stall does (M._hpHoldWaits). `site`: the Hot Springs cast's.
+function M._engageHold(site)
+  local boil, boilWhy = M._hotSpringsBeforeStep(site)
+  if boil then return "hotsprings", "the Hot Springs heal comes first: " .. tostring(boilWhy) end
+  if M._haemoHold() then
+    local bleed = tonumber(ataxia and ataxia.vitals and ataxia.vitals.bleed) or 0
+    return "haemo", "Haemophiliac: clot the bleed and heal to " .. M._hpHoldBar() .. "% first (bleeding "
+      .. bleed .. ", health " .. holdHp() .. "%)"
+  end
+  if M._lastWordHold() then
+    return "lastword", "Last Word: denizens explode on death; heal to " .. M._hpHoldBar()
+      .. "% first (health " .. holdHp() .. "%)"
+  end
+  local spawnHold, spawnAffix = false, nil
+  if M._spawnHold then spawnHold, spawnAffix = M._spawnHold() end
+  if spawnHold then
+    return "spawn", tostring(spawnAffix) .. ": a kill can spawn an enemy; heal to " .. M._hpHoldBar()
+      .. "% first (health " .. holdHp() .. "%)", spawnAffix
+  end
+  local fracHold, fracWhy = M._fractureHold()
+  if fracHold then
+    local _, list = M._fractureStacks()
+    return "fracture", "Death's Demise: cure the fractures first (" .. list .. ")"
+  end
+  if fracWhy == "stalled" then
+    local _, list = M._fractureStacks()
+    M._exploreEcho("<indian_red>Death's Demise<reset> -- no fracture cured in " .. FRACTURE_STALL
+      .. "s; moving on with " .. list .. " (SSC applies health only above 70% HP).")
+  end
+  return nil
 end
 
 function M._exploreTick()
@@ -2168,9 +2367,7 @@ function M._exploreTick()
     -- basher is clearing this room; wait. Finding denizens is progress, so reset the
     -- boss-hunt counter. Announce once per room, not every tick.
     M.explore.patrolLoops = 0
-    M.explore._fracWait = nil -- a fight restarts the fracture wait (and its stall clock)
-    if ataxiaTemp then ataxiaTemp.mnemHiddenWait = nil end -- and the hidden-health wait of the 90% holds (M._hpHoldWaits)
-    M.explore._boil = nil -- and the Hot Springs cast of this room (one per clear)
+    M._fightResetsWaits() -- a fight restarts the fracture, hidden-health and Hot Springs waits
     if M.explore.fightingRoom ~= MAP.current then
       M.explore.fightingRoom = MAP.current
       M._exploreEcho("clearing this room (" .. denizenCount() .. " denizen(s)) -- basher on it.")
@@ -2180,15 +2377,20 @@ function M._exploreTick()
   end
   M.explore.fightingRoom = nil
 
+  -- THE HOLDS BEFORE THE NEXT FIGHT come from one list (M._engageHold), which the brazier pull also
+  -- asks with the explorer off. Here each hold keeps its echo (once per wait) and its re-check timer.
+  local hold, _, spawnAffix = M._engageHold()
+
   -- The Hot Springs heal before anything else in a cleared room (M._hotSpringsBeforeStep): the holds
-  -- below wait for health too, and the step needs the equilibrium the cast takes.
-  if M._hotSpringsBeforeStep() then return end
+  -- below wait for health too, and the step needs the equilibrium the cast takes. It schedules its own
+  -- re-check.
+  if hold == "hotsprings" then return end
 
   -- Haemophiliac affix pacing (user-directed: "wade significantly slower"): the room
   -- is clear but the kill's bleed is still draining -- thousands of HP per kill.
   -- Charging into the next room mid-bleed stacks the next fight onto a draining
   -- pool, so hold navigation until HP recovers, re-checking on a short timer.
-  if M._haemoHold() then
+  if hold == "haemo" then
     if not M.explore._haemoWait then
       M.explore._haemoWait = true
       local bleed = tonumber(ataxia and ataxia.vitals and ataxia.vitals.bleed) or 0
@@ -2205,12 +2407,11 @@ function M._exploreTick()
   -- walk. Hold until 90% HP so the next room's fight does not open on a bitten-into pool.
   -- Checked AFTER the haemophiliac hold purely so its echo wins when both affixes are up;
   -- either one holding is sufficient, and both use the same 1.5s re-check.
-  if M._lastWordHold() then
+  if hold == "lastword" then
     if not M.explore._lastWordWait then
       M.explore._lastWordWait = true
-      local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
       M._exploreEcho("<indian_red>Last Word<reset> -- denizens explode on death; healing to " .. M._hpHoldBar() .. "% before moving on"
-        .. " (at " .. hp .. "%).")
+        .. " (at " .. holdHp() .. "%).")
     end
     M._scheduleTick(1.5)
     return
@@ -2221,14 +2422,11 @@ function M._exploreTick()
   -- Dreamcursed, Heretical, Suffering of Abbadon. A kill can bring an elite assassin, a
   -- nightmare spirit or a priest into this room, so the room going quiet is the wrong moment to
   -- walk at half health. Same 90% and 1.5s re-check as the Last Word hold.
-  local spawnHold, spawnAffix = false, nil
-  if M._spawnHold then spawnHold, spawnAffix = M._spawnHold() end
-  if spawnHold then
+  if hold == "spawn" then
     if not M.explore._spawnWait then
       M.explore._spawnWait = true
-      local hp = ((ataxiaBasher_safeHpp and ataxiaBasher_safeHpp()) or tonumber(ataxia and ataxia.vitals and ataxia.vitals.hpp)) or 0
       M._exploreEcho("<indian_red>" .. tostring(spawnAffix) .. "<reset> -- a kill can spawn an enemy; healing to " .. M._hpHoldBar() .. "% before moving on"
-        .. " (at " .. hp .. "%).")
+        .. " (at " .. holdHp() .. "%).")
     end
     M._scheduleTick(1.5)
     return
@@ -2236,9 +2434,9 @@ function M._exploreTick()
   M.explore._spawnWait = nil
 
   -- Death's Demise (v4.7.449): cure every fracture before the next fight. Same shape and 1.5s
-  -- re-check as the two affix holds above; it stalls out on its own (see M._fractureHold).
-  local fracHold, fracWhy = M._fractureHold()
-  if fracHold then
+  -- re-check as the two affix holds above; it stalls out on its own (see M._fractureHold), and
+  -- M._engageHold announces the stall.
+  if hold == "fracture" then
     local w = M.explore._fracWait
     if w and not w.announced then
       w.announced = true
@@ -2247,19 +2445,11 @@ function M._exploreTick()
     end
     M._scheduleTick(1.5)
     return
-  elseif fracWhy == "stalled" then
-    local _, list = M._fractureStacks()
-    M._exploreEcho("<indian_red>Death's Demise<reset> -- no fracture cured in " .. FRACTURE_STALL
-      .. "s; moving on with " .. list .. " (SSC applies health only above 70% HP).")
   end
 
   -- Convocation: after every hold (a hold means "do not start a fight"), before choosing an exit.
-  -- Plain send: the basher is idle in an empty room, so no addclearfull wipes it.
-  local brazierCmd, brazierWhy = M._brazierPick()
-  M.explore._brazierWhy = brazierWhy
-  if brazierCmd then
-    M._exploreEcho("<cyan>Convocation<reset> -- summoning " .. tostring(ataxiaTemp.mnemBrazierKey))
-    send(brazierCmd, false)
+  -- Plain send: the basher is idle in an empty room, so no addclearfull wipes it (M.tryBrazier).
+  if M.tryBrazier("explore") then
     M._scheduleTick(2)
     return
   end
@@ -2862,7 +3052,8 @@ M._explRoomH = registerAnonymousEventHandler("gmcp.Room.Info", function() M._onE
 -- so the tick only fires after the contents have been quiet for the settle window.
 if M._explTgtH then killAnonymousEventHandler(M._explTgtH) end
 M._explTgtH = registerAnonymousEventHandler("targets updated", function()
-  if not M.explore.on then return end
+  -- The explorer off: learn the Convocation keyword here instead of in the tick (2026-12-04).
+  if not M.explore.on then return M.onBrazierTargets() end
   -- Same split as the arrival handler: a denizen change is exactly what a ground recovery must
   -- react to, so the tick still fires; the watchdog is navigation and does not re-arm.
   M._scheduleTick(M.explore.settling and TICK_DELAY or FAST_TICK)

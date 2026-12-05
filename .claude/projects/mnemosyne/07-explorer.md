@@ -1876,10 +1876,20 @@ first only so its echo wins when both are up.
 | Last Word | `M._lastWordHold()` | HP >= 90 only |
 | Spawn on kill (v4.7.511): Deathmarked, Deathbound, Dreambound, Dreamcursed, Heretical, Suffering of Abbadon | `M._spawnHold()` (017) | HP >= 90 only |
 
-The HP clause of all three is one function, `M._hpHoldWaits(bar)` (`008:1867`, 2026-12-04 review).
+**One list (2026-12-04).** These three holds, the Hot Springs cast and the Death's Demise hold (both
+below) come from one function, `M._engageHold(site)` (`008:2302`), in this order: the Hot Springs cast,
+Haemophiliac, Last Word, spawn on kill, Death's Demise. It returns the first hold that applies and its
+reason. The tick (`008:2382`) keeps each hold's echo (once per wait) and its 1.5 s re-check. With the
+explorer off, the brazier pull asks the same list ("The Convocation brazier step"). A fight in the
+room starts the waits again (the fracture wait, the hidden-health wait, the Hot Springs cast of the
+room): `M._fightResetsWaits()` (`008:2288`), called by the tick in a room with denizens and, with the
+explorer off, by the "targets updated" handler (`M.onBrazierTargets`). The Death's Demise stall is
+announced inside `M._engageHold`, as the hidden-health stall announces itself in `M._hpHoldWaits`.
+
+The HP clause of all three is one function, `M._hpHoldWaits(bar)` (`008:2132`, 2026-12-04 review).
 While health is hidden it reads the estimate, lowers the 90 bar to the sip line that the sip floor
 proves (`ataxia_hiddenHealBar`, `basher/018`), and lets go after 20 s with no rise of the estimate
-(`HIDDEN_HOLD_STALL`, `008:59`), with the reason echoed: before, these holds waited without end. The
+(`HIDDEN_HOLD_STALL`, `008:62`), with the reason echoed: before, these holds waited without end. The
 rule and its reasons: [the basher's safety doc](../basher/05-safety-systems.md), "Hidden health",
 "The sweep's 90% holds". While health is visible nothing changed.
 
@@ -1941,15 +1951,91 @@ elixir balance and gives periodic nausea).
 
 ### The Convocation brazier step
 
-After the three holds above and before the sweep picks an exit, `_exploreTick` calls
-`M._brazierPick()`. Boon `mnemConvocation` (via `M.BOON_FLAGS`): "use brazier tattoos on non-boss
-denizens, 1 minute cooldown". User rule (2026-11-20): touch brazier whenever it is off cooldown and
-the room has no denizen. The pick returns `touch brazier <key>` or nil plus a reason (shown by
-`mnem explore why` and `mnem explore`). Gates, in order: flag; not Rimewrought (tattoos inert); explorer on; in Mnemosyne; no
-`_navRefusal`; swarm idle; no denizen here; a keyword known; 60 s since `ataxiaTemp.mnemBrazierAt`;
-not already tried in this room (`mnemBrazierTriedRoom`, the stop for a resend loop while the refusal
-lines are uncaptured); balance and equilibrium. A send is plain `send` (no queue: the basher is
-idle in an empty room) and re-ticks after 2 s.
+Boon `mnemConvocation` (via `M.BOON_FLAGS`): "use brazier tattoos on non-boss denizens, 1 minute
+cooldown". User rule (2026-11-20): touch brazier whenever it is off cooldown and the room has no
+denizen. `M._brazierPick()` (008:296) returns `touch brazier <key>` or nil plus a reason (shown by
+`mnem explore why` and `mnem explore`).
+
+**Three callers, one send path (2026-12-04).** Live, 2026-12-04 (v4.7.614, ripple 33): the boon held,
+the explorer off, so the pick answered "explorer off"; its only caller was the explorer's tick, and
+the tattoo was never touched. The maintainer often wades with the explorer off and the basher on (the
+kite and the hit and run run that way, v4.7.543). Now every caller goes through `M.tryBrazier(source)`
+(008:350):
+
+| Caller | Where | Why that moment |
+|---|---|---|
+| `"explore"` | `_exploreTick` (008:2452), after the holds before the next fight (`M._engageHold`: the Hot Springs cast, Haemophiliac, Last Word, spawn on kill, Death's Demise), before the sweep picks an exit; re-ticks after 2 s on a send | a hold means "do not start a fight", and a pull starts one |
+| `"ready"` | `M.onBrazierReady` (004_Parsers.lua:1630), trigger 113 `Power returns to your brazier tattoo in a muted flash.` | the game says the tattoo is ready; with the explorer off nothing else would ask |
+| `"room clear"` | `M.onBrazierRoomClear` (008:388), called by the basher's "no target here" branch in manual movement (`genrunning/004` `ataxiaBasher_tryAttack`, 004:221), after that gate's decision frame closes | the basher reaches it on every prompt and `gmcp.Char.Vitals` in an empty room, below its own holds (flee, pause, system pause, the hard afflictions, skip room, swarm hold, escape mode, the compose, phial and dissect holds). So the prompt that brings back the balance and equilibrium of the killing blow asks again; the "targets updated" event alone came while we were still off balance. No new timer |
+
+- **The explorer decides while it runs.** With the explorer on, `"ready"` and `"room clear"` do not
+  send: "the explorer is on: its tick decides, after its holds". A send from there would skip the holds
+  above and could go while a move of the sweep lands or a room's denizens still load (the arrival
+  settle). The room-clear entry says nothing then (no record); the ready line records it.
+- **The send** is the explorer's own: `send(cmd, false)`, no queue. The pick has checked balance,
+  equilibrium and an empty room, so the command runs at once and no queued round can delete it. It
+  echoes "Convocation -- summoning <key>" (with the caller, outside the tick).
+- **The decision log**: a `brazier` record (`.claude/projects/decision-log/README.md`): the command
+  with "<caller>: the tattoo is ready and the room is empty", or `hold` with "<caller>: <reason>".
+  Without the boon nothing is recorded (context, not a refusal).
+- **The keyword with the explorer off**: the "targets updated" handler (008:3056) calls
+  `M.onBrazierTargets` (008:397), which learns it from a room with denizens as the tick does, and
+  starts the holds' clear-room waits again (`M._fightResetsWaits`).
+
+**Gates of the pick, in order** (each refusal names itself): the flag; not Rimewrought (tattoos inert);
+**the explorer on, or the basher on** (`ataxiaBasher.enabled`, the autobash flag of
+`ataxiaBasher_manual`; 008:303). Both off: "explorer and basher off: you move by hand"; the basher
+paused: "explorer off and the basher paused: nothing would fight the pull". Then: in Mnemosyne; no
+`_navRefusal`; swarm idle ("swarm <state>": a pull, the funnel and the hit and run's heal next door, a
+recovery, a re-entry); no denizen here; **not unsafe** (`M._brazierUnsafe`, below); a keyword known;
+60 s since `ataxiaTemp.mnemBrazierAt`; not already tried in this room (`mnemBrazierTriedRoom`, the stop
+for a resend loop while the refusal lines are uncaptured); balance and equilibrium; **with the
+explorer off, no hold before the next fight** (`M._engageHold`, 008:332, below).
+
+**Never pull while unsafe** (`M._brazierUnsafe`, 008:236, 2026-12-04). A pull brings a denizen into our
+room: a new fight. Each refusal is its owner's own predicate; no number in it is ours. In order:
+
+| Refusal (the reason text) | Owner |
+|---|---|
+| "the escape owns the equilibrium: <why>" | `ataxia_escapeOwnsEq()` (009), the predicate every optional equilibrium spender asks: escape mode, a pull's hit due, a tumble or a retreat in flight, a queued last-stand shield, the player's ESCAPE waiting, DYING FAST, the panic floor with the shed ready |
+| "the Magi kite is running (<phase>)" | `K.active()` (018): cast, out, away (healing next door), back, up, air, down |
+| "a last stand holds" | `ataxiaBasher_lastStandLive()` (basher/001): the stand with its shield up |
+| "the player's ESCAPE is under way" | `S.outActive()` (009) |
+| "a lock retreat waits to go back in" | `S._lockReturn` (009), for at most `S.LOCK_RETURN_MAX` (120 s) |
+| "the player pressed HIT AND RUN for this room" | `S.hitRunForced()` (009) |
+| "too hurt to pull: <why>" | `S._hitRunLadderWhy()` (009): the escape line or the panic floor, where the hit and run never goes back in and the basher's last stand shields (the lines of `ataxiaBasher_lastStandCritical`) |
+| "the kite would not go back in: <why>" | `K.healthPermits()` (018: dying fast, or one attack of the last 30 s as big as our health), then `ataxiaBasher_blowMargin(K.HIT_MEMORY, true) == "exposed"` (two such attacks would kill): the Magi kite's own gate before it steps back in, read for every class |
+
+**The holds before the next fight, with the explorer off** (2026-12-04: a pull is an engagement). The
+pick asks the explorer's own list, `M._engageHold("in a cleared room before the brazier pull")`, last,
+after every gate above, so a Hot Springs cast and the holds' stall clocks start only when a pull would
+otherwise go. With the explorer on the tick has asked the same list before it calls, and the pick does
+not ask again. Each refusal is recorded like the others (`brazier` `hold`, "<caller>: <reason>"):
+
+| Hold (the reason text) | Predicate |
+|---|---|
+| "the Hot Springs heal comes first: bloodboil cast (<why>)", then "...: the bloodboil's equilibrium comes back first" or "...: the heal is due; bloodboil waits, off equilibrium" | `M._hotSpringsBeforeStep(site)` (008:2241): a Magi with the boon casts bloodboil when `ataxiaBasher_magiHotSpringsHeal` says the heal is worth it, once per clear of a room, and waits at most 6 s for its equilibrium. The cast's decision record names the site "in a cleared room before the brazier pull" |
+| "Haemophiliac: clot the bleed and heal to <bar>% first (bleeding <n>, health <hp>%)" | `M._haemoHold()`: bleed 50 or more, or health under the bar |
+| "Last Word: denizens explode on death; heal to <bar>% first (health <hp>%)" | `M._lastWordHold()` |
+| "<affix>: a kill can spawn an enemy; heal to <bar>% first (health <hp>%)" | `M._spawnHold()` (017) |
+| "Death's Demise: cure the fractures first (<stacks>)" | `M._fractureHold()`: stalls out after 20 s with no stack cured, with its echo, and the pull goes |
+
+The bar is 90, or the sip line that hidden health proves (`M._hpHoldBar`); the 90% holds stall out
+after 20 s while health is hidden (`M._hpHoldWaits`). Left out of the list, because only the explorer
+has them: a move of the sweep in flight (`explore.moving`) and the arrival settle (`explore.settling`);
+the swarm's tick (it runs only with the explorer on, and the pick already refuses a swarm that is not
+idle).
+
+Not covered: the two stall echoes (Death's Demise, hidden health) carry the `[explore]` tag and say
+"moving on" also when the pull is what goes on; the boon screen with the explorer off (`pausedAtBoon`
+is the explorer's); with the explorer off no arrival settle exists, so the pull trusts the room's
+denizen list as the basher does; the one try per room also holds with the explorer off, so a player
+who stays in one room gets one pull there until a room change. Not yet seen in a wade.
+
+Tests: `src_new/tests/test_mnem_brazier.lua` (68 cases; the 2026-12-04 blocks run the real trigger 113,
+the real `ataxiaBasher_tryAttack`, the real 009, 018 and basher/001 predicates, and the real 008 and
+017 holds; each of 22 changes, and each of 13 changes for the holds, was broken back and a case
+failed).
 
 - **Keyword** (`ataxiaTemp.mnemBrazierKey`): the head noun, lower case, of the first non-own denizen
   seen in a room with denizens (`M._learnBrazierKey`): the name is cut at its first comma and first

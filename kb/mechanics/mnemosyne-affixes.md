@@ -249,8 +249,13 @@ The colour is leeched from your brazier tattoo as it is greatly taxed.
 - The head-noun keyword worked for five more names in the same captures: `archer` (an Arcadian
   archer), `sentry`, `minstrel` (a fairy Minstrel of Sidhe), `knight`, `lady`.
 - UNCONFIRMED (no capture): the refusal while on cooldown.
-- Our use: the explorer sends it in an empty room (`M._brazierPick`, 008_Explorer.lua), see
-  `.claude/projects/mnemosyne/07-explorer.md`.
+- Our use (since 2026-12-04): sent in an empty room with the explorer on, or with the explorer off and
+  the basher on, by the explorer's tick, the ready line or the basher's room-clear point
+  (`M.tryBrazier` and `M._brazierPick`, 008_Explorer.lua); never while we heal, kite, escape, retreat
+  or hold a last stand, or at a health where the hit and run or the Magi kite would not go back in,
+  and, with the explorer off too, never while one of the explorer's holds before the next fight
+  applies (the Hot Springs heal, Haemophiliac, Last Word, the spawn-on-kill affixes, Death's Demise).
+  See `.claude/projects/mnemosyne/07-explorer.md`, "The Convocation brazier step".
 
 ## What the death taught
 

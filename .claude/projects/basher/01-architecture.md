@@ -128,6 +128,11 @@ All attack requests flow through `tryAttack()`. This is the ONLY function that c
 8. throttleCheck()         → max 5 attacks/sec safety valve
 ```
 
+Step 7 in manual movement is also the room-clear point of the Convocation brazier (2026-12-04): after
+its "no target here" hold it calls `ataxia.mnemosyne.onBrazierRoomClear` (004:221), which asks for a
+pull only in the tower with the boon held and the explorer off.
+`.claude/projects/mnemosyne/07-explorer.md`, "The Convocation brazier step".
+
 ## Room Arrival Flow
 
 ```

@@ -214,6 +214,17 @@ function ataxiaBasher_tryAttack()
       end
     end
     gateClose(opened)
+    -- THE ROOM IS CLEAR (2026-12-04): the Convocation brazier with the explorer off (mnemosyne/008
+    -- M.onBrazierRoomClear, which says nothing without the boon, with the explorer on or outside the
+    -- tower). After the gate's frame closes, so its send is not read as this hold's. Below every hold.
+    -- An error is said once per message: it runs on every prompt.
+    if ataxiaBasher.manual and ataxia.mnemosyne and ataxia.mnemosyne.onBrazierRoomClear then
+      local okB, errB = pcall(ataxia.mnemosyne.onBrazierRoomClear)
+      if not okB and ataxiaTemp.brazierRoomClearErr ~= tostring(errB) then
+        ataxiaTemp.brazierRoomClearErr = tostring(errB)
+        ataxiaEcho("Convocation: the room-clear check failed: " .. tostring(errB))
+      end
+    end
     return false
   end
 

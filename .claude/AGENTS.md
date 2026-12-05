@@ -1722,6 +1722,10 @@ whether the receiver can act NOW (`liveEscape` in `basher/017`; `K.movable`, `K.
 keeps the room and says why ("nothing else can act"); a stand that stops must name who decides next.
 Check each receiver's own gates, not its name: a step that "exists" can still need the explorer.
 Gate: `src_new/tests/test_tsoldasi_death_2026_11_30.lua`.
+The same shape, 2026-12-04 (v4.7.614, ripple 33, live profile): the Convocation brazier had one caller,
+the explorer's tick, and the maintainer waded with the explorer off, so the boon was never used. A
+feature the player expects in every mode needs a caller in every mode (`mnemosyne/008` `M.tryBrazier`:
+the tick, the ready line, the basher's room-clear point). Gate: `src_new/tests/test_mnem_brazier.lua`.
 
 ### The server has one `prioaff` slot, and the newest send wins (v4.7.559)
 
