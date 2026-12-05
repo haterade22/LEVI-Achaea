@@ -43,16 +43,26 @@ class TagReady(unittest.TestCase):
         self.assertEqual(rel.runs_of_commit([other, mine], "aaa"), [mine])
         self.assertEqual(rel.runs_of_commit([other], "aaa"), [])
 
-    def test_pick_commit_takes_the_newest_commit_whose_run_passed(self):
+    def test_pick_commit_takes_the_newest_commit_when_its_run_passed(self):
+        states = {"c3": "passed", "c2": "passed", "c1": "passed"}
+        sha, seen = rel.pick_commit(["c3", "c2", "c1"], states.get)
+        self.assertEqual(sha, "c3")
+        self.assertEqual(seen, [("c3", "passed")])
+
+    def test_pick_commit_never_offers_an_older_commit_while_the_newest_runs(self):
+        # 2026-12-04: v4.7.617's newest commit held two HIGH fixes; the older commit had passed.
         states = {"c3": "running", "c2": "passed", "c1": "passed"}
         sha, seen = rel.pick_commit(["c3", "c2", "c1"], states.get)
-        self.assertEqual(sha, "c2")
-        self.assertEqual(seen, [("c3", "running"), ("c2", "passed")], "it stops at the first passed commit")
-
-    def test_pick_commit_finds_nothing_when_no_run_passed(self):
-        sha, seen = rel.pick_commit(["c3", "c2"], {"c3": "failed", "c2": None}.get)
         self.assertIsNone(sha)
-        self.assertEqual(seen, [("c3", "failed"), ("c2", None)])
+        self.assertEqual(seen, [("c3", "running")])
+
+    def test_pick_commit_never_offers_an_older_commit_when_the_newest_failed(self):
+        sha, seen = rel.pick_commit(["c3", "c2"], {"c3": "failed", "c2": "passed"}.get)
+        self.assertIsNone(sha)
+        self.assertEqual(seen, [("c3", "failed")])
+
+    def test_pick_commit_with_no_candidate(self):
+        self.assertEqual(rel.pick_commit([], {}.get), (None, []))
 
     def test_a_word_that_is_not_a_version_is_not_run(self):
         rows = []

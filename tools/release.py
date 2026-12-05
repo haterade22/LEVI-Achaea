@@ -94,14 +94,15 @@ def runs_of_commit(runs, sha):
 
 
 def pick_commit(candidates, state_of):
-    """(sha or None, [(sha, state)]): the newest candidate whose run passed. state_of(sha) -> judge_runs word or None."""
-    seen = []
-    for sha in candidates:
-        state = state_of(sha)
-        seen.append((sha, state))
-        if state == "passed":
-            return sha, seen
-    return None, seen
+    """(sha or None, [(sha, state)]): the NEWEST candidate, only when its run passed. state_of(sha) -> judge_runs
+    word or None. An older commit at the same version is never offered: the newest one can hold code that the
+    older one lacks, and a tag never moves. On 2026-12-04 the newest v4.7.617 commit held the fixes of two HIGH
+    findings; while its run was still going, this offered the older commit without them."""
+    if not candidates:
+        return None, []
+    sha = candidates[0]
+    state = state_of(sha)
+    return (sha if state == "passed" else None), [(sha, state)]
 
 
 def tag_ready(version, out=print, root=ROOT):
