@@ -25,10 +25,13 @@ room's try; the prompt that follows it reaches the room-clear point.
 - The cooldown: set by the taxed line, ended by the ready line. Our count is only a backstop, now 62 s: in five
   readings (OURS, `kb/raw/live/2026-11-21_convocation_brazier_ready.txt`) the ready line came up to 60.9 s after the
   taxed line, so a 60 s count pulled early, the game refused, and the room was spent.
-- One try per room per cooldown: the taxed line (the pull worked) and the ready line end it. Before, nothing ended
-  it but a new ripple, so a player who fights in one room got one pull per ripple.
+- One try per room per cooldown: the taxed line (the pull worked), the ready line, our refusal line (the bad
+  keyword is dropped) and, with the explorer off, a new fight in the room end it. Before, nothing ended it but a
+  new ripple, so a player who fights in one room got one pull per ripple.
 - The room cleared around us (explorer off): denizens were seen in this room since we arrived, and none are left. A
   room we only walk through, or one whose denizen list has not come yet, never counts. Every room change drops it.
+  Under the Dementia boon with the explorer off the room key never changes (every room is `dr:0,0`), so every
+  room-info message drops it: a look after the clear stops the pull until the next fight (fail closed).
 - A touch with no answer yet: no second touch within 3 s (`M.BRAZIER_REFUSE_WINDOW`).
 
 **The gate.** With the explorer off the pick needs the basher on and not paused ("explorer and basher off: you move
@@ -56,17 +59,18 @@ whatever timer reuses that number.
 
 **Review fixes (tier 1 review: four Opus and one Sonnet reviewer; 1 HIGH, all fixed).** The one-pull-per-room HIGH,
 the ready line that skipped the basher's holds, the early 60 s count, a pull on arrival or while walking, the class
-cure, the queued commands, the in-flight touch, the saved timer id and the echoes. Root cause of the HIGH:
-`docs/reviews/rca-brazier-2026-12-04.md`.
+cure, the queued commands, the in-flight touch, the saved timer id and the echoes. A second review of those fixes
+found two MEDIUM faults under the Dementia boon (one refused touch blocked the ripple; the fought-room rule did not
+hold), both fixed. Root cause of the HIGH: `docs/reviews/rca-brazier-2026-12-04.md`.
 
-**Tests.** `test_mnem_brazier.lua`: 86, through the real trigger 113, the real `genrunning/004` room-clear point
+**Tests.** `test_mnem_brazier.lua`: 91, through the real trigger 113, the real `genrunning/004` room-clear point
 and the owners' real code (basher/001, mnemosyne/009, 018); two pulls in one room; area bashing and outside the
 tower stay quiet. Each change was broken back.
 
 **Not seen in a wade yet.** How quickly the pull comes after the killing blow; how the Hot Springs cast times
-against a pull with the explorer off; whether a touch that works costs balance or equilibrium. Under dementia each
-look gives a new room number, so the room's "cleared around us" stamp drops and no pull goes until the next fight
-there.
+against a pull with the explorer off; whether a touch that works costs balance or equilibrium; Dementia with the
+explorer off. UNVERIFIED: a late item event of the old room in the same read as the new room's info could mark the
+new room as fought; a GMCP capture of a move would settle it.
 
 ---
 

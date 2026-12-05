@@ -1204,8 +1204,11 @@ end
 -- basher owns (trigger 348, ataxiaBasher_onConcentrateLine below; the round's DIAGNOSE in attackRound, ataxiaBasher_cqDiagnose for the
 -- fire elemental triggers): the full escape predicate (ataxia_escapeOwnsEq, mnemosyne/009: a DIAGNOSE
 -- spends the equilibrium the escape waits for), then the queued commands a `cq all` or an ADDCLEAR of
--- their queue would delete. Side-effect-free, except that the prone-shield check ends a hold that is
--- over (ataxia_proneShieldHolding, ataxia/003: that is how its deadline works, with its reason).
+-- their queue would delete. NOT side-effect-free; each write is an owner's own bound: the prone-shield
+-- check ends a hold that is over (ataxia_proneShieldHolding, ataxia/003: that is how its deadline works,
+-- with its reason), ataxiaBasher_lastStandLive drops a stale shield-pass marker, and an erroring escape
+-- check writes its run counters (`escapeErrSince`, `escapeErrLast`, `escapeErrSaid`; one echo when the
+-- bound has passed).
 --
 -- A STAND IS A HOLD ONLY WHILE IT IS LIVE (2026-12-03): only lastStandEnd clears `lastStandAt`, and it
 -- runs only in a basher round. After a death or with the basher off the field stays, and the callers

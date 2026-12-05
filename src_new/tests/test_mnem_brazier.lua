@@ -556,7 +556,7 @@ describe("Convocation with the explorer off (2026-12-04)", function()
     end)
   end)
 
-  it("a touch with no answer stops a repeat in this room until the next ready line", function()
+  it("a touch with no answer, and no fight after it, stops a repeat in this room until the next ready line", function()
     scenarioOff(function()
       prompt()
       now = 1004 -- past the in-flight window: no taxed line, no refusal
@@ -694,6 +694,142 @@ describe("Convocation with the explorer off (2026-12-04)", function()
       M._explTickT = 7
       mock.named_handlers["sysLoadEvent"][M._explLoadH]("sysLoadEvent")
       expect(M._explTickT).toBeNil()
+    end)
+  end)
+end)
+
+-- =====================================================================================
+-- Second review 2026-12-04: WHAT ENDS THE ROOM'S ONE TRY, AND DEMENTIA WITH THE EXPLORER OFF. Under the
+-- Dementia boon (Creville's Legacy) MAP.current is the dead-reckoning key, and only the explorer arms a
+-- step (008 MAP.drArm), so with the explorer off every room is "dr:0,0". The tried-room stamp now ends on
+-- our refusal line (004 M.onBrazierRefused) and, with the explorer off, on a new fight (M.onBrazierTargets);
+-- under dementia with the explorer off every gmcp.Room.Info drops the fought-room stamp (fail closed).
+-- The Room.Info handlers are the REAL ones: 005 MAP._roomHandler first, then 008 M._explRoomH.
+describe("Convocation: what ends the room's try, and dementia with the explorer off (second review 2026-12-04)", function()
+  local T003 = "src_new/triggers/levi_ataxia/for_levi/leviticus/denizen_attacks_misc_lines/003_Target_Not_Here.lua"
+
+  -- Dementia, through the real predicate (MAP.drActive: in the tower, the affliction tracked).
+  local function withDementia(fn)
+    local keep = {
+      drForce = MAP.drForce, was = MAP._wasInMnem, armed = MAP._drArmed, lastDir = MAP._lastMoveDir,
+      x = MAP.dr.x, y = MAP.dr.y, rooms = MAP.rooms, order = MAP.order, affs = ataxia.afflictions, gmcp = gmcp,
+    }
+    MAP.drForce, MAP._drArmed, MAP._lastMoveDir = nil, nil, nil
+    MAP._wasInMnem = true -- already in the tower: the handler must not reset the ripple's map
+    MAP.dr.x, MAP.dr.y = 0, 0
+    MAP.rooms, MAP.order = {}, {}
+    ataxia.afflictions = { dementia = true }
+    local ok, err = pcall(fn)
+    MAP.drForce, MAP._wasInMnem, MAP._drArmed, MAP._lastMoveDir = keep.drForce, keep.was, keep.armed, keep.lastDir
+    MAP.dr.x, MAP.dr.y, MAP.rooms, MAP.order = keep.x, keep.y, keep.rooms, keep.order
+    ataxia.afflictions, gmcp = keep.affs, keep.gmcp
+    if not ok then error(err, 0) end
+  end
+
+  -- One gmcp.Room.Info through both real handlers. The game's number is `num`; under dementia 005 keys
+  -- the room by our own reckoning instead.
+  local function roomInfo(num)
+    gmcp = { Room = { Info = { num = num, name = "a twisting corridor", exits = { e = num + 1 } } } }
+    mock.named_handlers["gmcp.Room.Info"][MAP._roomHandler]("gmcp.Room.Info")
+    mock.named_handlers["gmcp.Room.Info"][M._explRoomH]("gmcp.Room.Info")
+  end
+
+  it("the explorer on, no dementia: refused in this room, a new denizen fought here, the pull goes", function()
+    scenario(function()
+      ataxiaTemp.mnemBrazierKey = "life"
+      tick()
+      expect(sent[1]).toBe("touch brazier life")
+      expect(ataxiaTemp.mnemBrazierTriedRoom).toBe(5)
+      now = 1001
+      dofile(T003) -- "I do not recognise anything called that here."
+      expect(ataxiaTemp.mnemBrazierKey).toBeNil()
+      expect(ataxiaTemp.mnemBrazierTriedRoom).toBeNil()
+      ataxia.denizensHere = { [12] = "a fairy Minstrel of Sidhe" } -- kb/raw/live/2026-11-21_convocation_brazier_ready.txt
+      tick()
+      ataxia.denizensHere = {}
+      tick()
+      expect(MAP.current).toBe(5)
+      expect(sent[#sent]).toBe("touch brazier minstrel")
+    end)
+  end)
+
+  it("the explorer off: a touch with no answer, then a fight here, the pull goes", function()
+    scenarioOff(function()
+      prompt() -- at 1000
+      expect(sent[1]).toBe("touch brazier acolyte")
+      now = 1004 -- past the in-flight window, no answer came
+      targets({ [23] = "an acolyte of Life" })
+      expect(ataxiaTemp.mnemBrazierTriedRoom).toBeNil()
+      targets({})
+      prompt()
+      expect(#sent).toBe(2)
+      expect(sent[2]).toBe("touch brazier acolyte")
+      expect(MAP.current).toBe(5)
+    end)
+  end)
+
+  it("dementia, the explorer off: a refused touch, then a new key learned in the next room, the pull goes", function()
+    scenarioOff(function()
+      withDementia(function()
+        roomInfo(101)
+        expect(MAP.current).toBe("dr:0,0")
+        targets({ [31] = "an acolyte of Life" })
+        targets({})
+        prompt() -- at 1000
+        expect(sent[1]).toBe("touch brazier acolyte")
+        now = 1001
+        expect(M.onBrazierRefused()).toBeTrue()
+        expect(ataxiaTemp.mnemBrazierKey).toBeNil()
+        now = 1010
+        roomInfo(202)
+        expect(MAP.current).toBe("dr:0,0") -- the same key: only the explorer arms a step
+        targets({ [32] = "a fairy Minstrel of Sidhe" })
+        targets({})
+        prompt()
+        expect(#sent).toBe(2)
+        expect(sent[2]).toBe("touch brazier minstrel")
+      end)
+    end)
+  end)
+
+  it("dementia, the explorer off: fight in 101, walk into 202 (no denizen), no pull; fight in 202, the pull goes", function()
+    scenarioOff(function()
+      withDementia(function()
+        roomInfo(101)
+        targets({ [31] = "an acolyte of Life" })
+        targets({})
+        expect(ataxiaTemp.mnemBrazierFoughtRoom).toBe("dr:0,0")
+        roomInfo(202)
+        targets({}) -- the new room's list: no denizen
+        expect(MAP.current).toBe("dr:0,0")
+        prompt()
+        expect(#sent).toBe(0)
+        expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
+        expect(rows[#rows]).toBe(REC .. NOT_CLEARED)
+        targets({ [33] = "an acolyte of Life" })
+        targets({})
+        prompt()
+        expect(#sent).toBe(1)
+        expect(sent[1]).toBe("touch brazier acolyte")
+      end)
+    end)
+  end)
+
+  it("a look in the fought room: kept without dementia, dropped under it (fail closed)", function()
+    scenarioOff(function()
+      MAP.current = 5
+      gmcp = { Room = { Info = { num = 5, name = "a twisting corridor", exits = { e = 6 } } } }
+      mock.named_handlers["gmcp.Room.Info"][M._explRoomH]("gmcp.Room.Info") -- no dementia: room 5 again
+      expect(ataxiaTemp.mnemBrazierFoughtRoom).toBe(5)
+      withDementia(function()
+        roomInfo(101)
+        targets({ [31] = "an acolyte of Life" })
+        targets({})
+        roomInfo(101) -- a look (`ql`) after the room cleared
+        prompt()
+        expect(#sent).toBe(0)
+        expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
+      end)
     end)
   end)
 end)

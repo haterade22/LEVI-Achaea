@@ -235,8 +235,11 @@ end
 -- starts a fight: never while we heal, kite, escape, retreat, hold a last stand or wait to go back in
 -- after a lock retreat, and never at a health where the hit and run or the Magi kite would not go back
 -- into a fight. Every answer is its owner's own predicate; no number here is ours. Nil-safe: 009 and
--- 018 load after this file, and a test may load without them. Side-effect-free, except that
--- S.outActive ends an ESCAPE order that is over (its own bound, with its own record).
+-- 018 load after this file, and a test may load without them. NOT side-effect-free: the owners' readers
+-- apply their own bounds when asked. S.outActive ends an ESCAPE order that is over (with its own
+-- record); ataxiaBasher_queueOwnedWhy ends a prone-shield hold past its end (ataxia_proneShieldHolding,
+-- with its echo), drops a stale shield-pass marker (through ataxiaBasher_lastStandLive) and writes the
+-- escape-check error counters (`escapeErrSince`, `escapeErrLast`, `escapeErrSaid`).
 function M._brazierUnsafe()
   local sw, K = M.swarm, M.magiKite
   -- An escape leaving, a pull's hit due, a tumble or a retreat in flight, a queued last-stand shield,
@@ -315,8 +318,9 @@ end
 -- ONE TRY PER ROOM PER COOLDOWN (review 2026-12-04): the game's taxed line (the pull worked) and its
 -- ready line (the cooldown is over) clear the stamp (004 M.onBrazierTaxed, M.onBrazierReady). Before,
 -- nothing cleared it, so a room gave one pull per ripple: right for the explorer, which always moves on,
--- wrong for the basher with the explorer off, which stays in its room. A silent refusal still stops a
--- repeat in this room until the next ready line.
+-- wrong for the basher with the explorer off, which stays in its room. Our refusal line ends it too
+-- (004 M.onBrazierRefused: the bad key is dropped), and with the explorer off so does a new fight
+-- (M.onBrazierTargets). A touch with no answer stops a repeat in this room until one of those.
 function M._brazierPick()
   if mnemConvocation ~= true then return nil, "no Convocation boon" end
   -- Rimewrought makes every tattoo inert (v4.7.333): a touch would cost a send for nothing.
@@ -436,10 +440,17 @@ end
 
 -- A ROOM CHANGE DROPS THE FOUGHT-ROOM STAMP (review 2026-12-04): denizens seen in a room we have left
 -- say nothing about the one we are in, also when we walk back into it. Called on every gmcp.Room.Info
--- (M._onExploreRoom, after 005 has set MAP.current) and on every "targets updated".
-function M._brazierNoteRoom()
+-- (M._onExploreRoom, after 005 has set MAP.current; `roomInfo` true) and on every "targets updated".
+-- UNDER DEMENTIA WITH THE EXPLORER OFF (second review 2026-12-04): MAP.current is the dead-reckoning
+-- key, and only the explorer arms a step (MAP.drArm), so the key never changes ("dr:0,0" in every room)
+-- and a room change cannot be seen. Then every gmcp.Room.Info drops the stamp: fail closed. A look after
+-- the room cleared also stops the pull until the next fight there.
+function M._brazierNoteRoom(roomInfo)
   local T = ataxiaTemp
-  if T and T.mnemBrazierFoughtRoom ~= nil and T.mnemBrazierFoughtRoom ~= MAP.current then
+  if not (T and T.mnemBrazierFoughtRoom ~= nil) then return end
+  if T.mnemBrazierFoughtRoom ~= MAP.current then
+    T.mnemBrazierFoughtRoom = nil
+  elseif roomInfo and not M.explore.on and MAP.drActive and MAP.drActive() then
     T.mnemBrazierFoughtRoom = nil
   end
 end
@@ -449,13 +460,16 @@ end
 -- (the room's denizen list changed, raised on every Char.Items list, add and remove; its handler is at
 -- the end of this file) learns it instead. A fight here also starts the holds' clear-room waits again,
 -- as the tick does (M._fightResetsWaits), and stamps the room as one that cleared around us (the pick's
--- fought-room rule).
+-- fought-room rule). A new fight also ends the room's one try (second review 2026-12-04): a touch with
+-- no answer, or under dementia (one key for every room) any touch, must not block the pulls of the rooms
+-- that clear after it. At most one touch per fight comes of it.
 function M.onBrazierTargets()
   M._brazierNoteRoom()
   if mnemConvocation ~= true or M.explore.on or not inMnem() then return end
   if M._roomHasDenizens() then
     ataxiaTemp = ataxiaTemp or {}
     ataxiaTemp.mnemBrazierFoughtRoom = MAP.current
+    ataxiaTemp.mnemBrazierTriedRoom = nil
     M._fightResetsWaits()
     M._learnBrazierKey()
   end
@@ -3035,7 +3049,7 @@ end
 -- "not arrived yet" and leave the move/ice machinery alone.
 function M._onExploreRoom()
   -- Every room change, explorer on or off: the brazier's fought-room stamp belongs to one room.
-  M._brazierNoteRoom()
+  M._brazierNoteRoom(true)
   -- The Seclusion hermit landing (009, v4.7.385) owns this event: it walks us back down.
   if M.swarm and M.swarm.onSeclusionRoom and M.swarm.onSeclusionRoom() then return end
   if not M.explore.on then return end

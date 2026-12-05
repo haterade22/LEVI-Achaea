@@ -1602,6 +1602,10 @@ end
 -- every room for 0.85 s of equilibrium each (OURS, 2026-11-20: `touch brazier life` in every room).
 -- The line is shared with every targeted command (trigger denizen_attacks_misc_lines/003), so the
 -- send stamp is the gate. Returns true when it was ours.
+-- The refusal also ends the room's one try (`mnemBrazierTriedRoom`, second review 2026-12-04): the bad
+-- key is dropped, so it cannot repeat, and a key learned later may pull here. Before, under dementia
+-- (every room one key with the explorer off) one refusal blocked every pull for the ripple, and without
+-- it a refused room stayed blocked even for a new keyword.
 local BRAZIER_REFUSE_WINDOW = 3
 M.BRAZIER_REFUSE_WINDOW = BRAZIER_REFUSE_WINDOW -- the pick's in-flight refusal reads the same window (008)
 function M.onBrazierRefused()
@@ -1610,6 +1614,7 @@ function M.onBrazierRefused()
   if not at or (getEpoch() - at) > BRAZIER_REFUSE_WINDOW then return false end
   local key = t.mnemBrazierSentKey
   t.mnemBrazierSentAt, t.mnemBrazierSentKey = nil, nil
+  t.mnemBrazierTriedRoom = nil
   if key then
     t.mnemBrazierBadKeys = t.mnemBrazierBadKeys or {}
     t.mnemBrazierBadKeys[key] = true

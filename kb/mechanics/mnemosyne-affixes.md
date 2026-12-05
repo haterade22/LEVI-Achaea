@@ -254,8 +254,11 @@ The colour is leeched from your brazier tattoo as it is greatly taxed.
 - Our use (since 2026-12-04): sent in an empty room with the explorer on, or with the explorer off and
   the basher on, by the explorer's tick or the basher's room-clear point (the next prompt in an empty
   room); the ready line only ends the cooldown and the room's one try (`M.tryBrazier` and
-  `M._brazierPick`, 008_Explorer.lua). One try per room per cooldown. With the explorer off, only in a
-  room that cleared around us (denizens seen there since we arrived, none now). Never while we heal,
+  `M._brazierPick`, 008_Explorer.lua). One try per room: the taxed line, the ready line, the refusal
+  ("I do not recognise anything called that here.", which drops the keyword) and, with the explorer off,
+  a new fight end it. With the explorer off, only in a room that cleared around us (denizens seen there
+  since we arrived, none now); under the Dementia boon the room key does not change with the explorer off,
+  so every room-info message (a look too) ends that until the next fight. Never while we heal,
   kite, escape, retreat or hold a last stand, while a command of ours waits in the queue, while the
   class cure is wanted, within 3 s of a touch with no answer yet, or at a health where the hit and run
   or the Magi kite would not go back in; and, with the explorer off too, never while one of the

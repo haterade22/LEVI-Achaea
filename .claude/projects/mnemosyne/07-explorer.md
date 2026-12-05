@@ -1953,22 +1953,22 @@ elixir balance and gives periodic nausea).
 
 Boon `mnemConvocation` (via `M.BOON_FLAGS`): "use brazier tattoos on non-boss denizens, 1 minute
 cooldown". User rule (2026-11-20): touch brazier whenever it is off cooldown and the room has no
-denizen. `M._brazierPick()` (008:320) returns `touch brazier <key>` or nil plus a reason (shown by
+denizen. `M._brazierPick()` (008:324) returns `touch brazier <key>` or nil plus a reason (shown by
 `mnem explore why` and `mnem explore`).
 
 **Two callers, one send path (2026-12-04).** Live, 2026-12-04 (v4.7.614, ripple 33): the boon held,
 the explorer off, so the pick answered "explorer off"; its only caller was the explorer's tick, and
 the tattoo was never touched. The maintainer often wades with the explorer off and the basher on (the
 kite and the hit and run run that way, v4.7.543). Now every caller goes through `M.tryBrazier(source)`
-(008:394):
+(008:398):
 
 | Caller | Where | Why that moment |
 |---|---|---|
-| `"explore"` | `_exploreTick` (008:2530), after the holds before the next fight (`M._engageHold`: the Hot Springs cast, Haemophiliac, Last Word, spawn on kill, Death's Demise), before the sweep picks an exit; re-ticks after 2 s on a send | a hold means "do not start a fight", and a pull starts one |
-| `"room clear"` | `M.onBrazierRoomClear` (008:432), called by the basher's "no target here" branch in manual movement (`genrunning/004` `ataxiaBasher_tryAttack`, 004:221), after that gate's decision frame closes | the basher reaches it on every prompt and `gmcp.Char.Vitals` in an empty room, below its own holds (flee, pause, flee return, system pause, the hard afflictions, skip room, swarm hold, escape mode, the compose, phial and dissect holds). So the prompt that brings back the balance and equilibrium of the killing blow asks again; the "targets updated" event alone came while we were still off balance. No new timer. Not in area bashing (`ataxiaBasher.manual` false: the basher walks on), not outside the tower, not without the boon: quiet, no record |
+| `"explore"` | `_exploreTick` (008:2544), after the holds before the next fight (`M._engageHold`: the Hot Springs cast, Haemophiliac, Last Word, spawn on kill, Death's Demise), before the sweep picks an exit; re-ticks after 2 s on a send | a hold means "do not start a fight", and a pull starts one |
+| `"room clear"` | `M.onBrazierRoomClear` (008:436), called by the basher's "no target here" branch in manual movement (`genrunning/004` `ataxiaBasher_tryAttack`, 004:221), after that gate's decision frame closes | the basher reaches it on every prompt and `gmcp.Char.Vitals` in an empty room, below its own holds (flee, pause, flee return, system pause, the hard afflictions, skip room, swarm hold, escape mode, the compose, phial and dissect holds). So the prompt that brings back the balance and equilibrium of the killing blow asks again; the "targets updated" event alone came while we were still off balance. No new timer. Not in area bashing (`ataxiaBasher.manual` false: the basher walks on), not outside the tower, not without the boon: quiet, no record |
 
 - **The ready line sends nothing** (review 2026-12-04). Trigger 113 (`Power returns to your brazier
-  tattoo in a muted flash.`) calls `M.onBrazierReady` (004_Parsers.lua:1633), which only clears the
+  tattoo in a muted flash.`) calls `M.onBrazierReady` (004_Parsers.lua:1638), which only clears the
   stamps (below). A send from the trigger skipped every basher hold above the room-clear point; the
   prompt right after the line reaches that point, below all of them. With the explorer on, the tick
   decides as before.
@@ -1982,34 +1982,35 @@ kite and the hit and run run that way, v4.7.543). Now every caller goes through 
 - **The decision log**: a `brazier` record (`.claude/projects/decision-log/README.md`): the command
   with "<caller>: the tattoo is ready and the room is empty", or `hold` with "<caller>: <reason>".
   Without the boon nothing is recorded (context, not a refusal).
-- **The keyword with the explorer off**: the "targets updated" handler (008:3136) calls
-  `M.onBrazierTargets` (008:453), which learns it from a room with denizens as the tick does, stamps
-  the room as one that cleared around us, and starts the holds' clear-room waits again
-  (`M._fightResetsWaits`).
+- **The keyword with the explorer off**: the "targets updated" handler (008:3148) calls
+  `M.onBrazierTargets` (008:466), which learns it from a room with denizens as the tick does, stamps
+  the room as one that cleared around us, starts the holds' clear-room waits again
+  (`M._fightResetsWaits`), and ends the room's one try (`mnemBrazierTriedRoom`, second review
+  2026-12-04).
 
 **The stamps, and what ends each** (all on `ataxiaTemp`, session state):
 
 | Stamp | Set by | Cleared by | What it gates |
 |---|---|---|---|
 | `mnemBrazierAt` (the cooldown) | the taxed line, trigger 112 (`M.onBrazierTaxed`), not the send | the ready line (`M.onBrazierReady`); run start. Never on a ripple change: the tattoo cooldown is game state | "tattoo on cooldown (<n>s left)" for at most `BRAZIER_COOLDOWN` = **62 s** (008:184), the backstop. The game's own cooldown is about 60 s: the ready line came 58.6 to 60.9 s after the taxed line in five readings (OURS, prompt brackets, `kb/raw/live/2026-11-21_convocation_brazier_ready.txt`), so a 60 s count could end before the tattoo was ready (review 2026-12-04) |
-| `mnemBrazierTriedRoom` (one try) | the pick's send | **the taxed line and the ready line** (review 2026-12-04); run start, run end, ripple change | "already tried in this room": ONE TRY PER ROOM PER COOLDOWN. A touch with no answer (no taxed line, no refusal) stops a repeat in that room until the next ready line. Before the review nothing cleared it, so a room gave one pull per ripple: right for the explorer, which always moves on, wrong for the basher, which stays (`docs/reviews/rca-brazier-2026-12-04.md`) |
-| `mnemBrazierSentAt` (in flight) | the pick's send | the taxed line; our refusal (`M.onBrazierRefused`); run start, run end, ripple change | "the last touch has no answer yet" for `M.BRAZIER_REFUSE_WINDOW` = 3 s (004_Parsers.lua:1606, the window the refusal trigger reads), in any room |
-| `mnemBrazierFoughtRoom` (explorer off) | `M.onBrazierTargets`: denizens in the current room | a room change (`M._brazierNoteRoom`, 008:440, on every `gmcp.Room.Info` and every "targets updated"); run start, run end, ripple change | "the room did not clear around us (no denizen seen here since we arrived)" |
+| `mnemBrazierTriedRoom` (one try) | the pick's send | **the taxed line and the ready line** (review 2026-12-04); **our refusal** (`M.onBrazierRefused`: the bad key is dropped, so it cannot repeat) and, **with the explorer off, a new fight** (`M.onBrazierTargets` seeing denizens; second review 2026-12-04); run start, run end, ripple change | "already tried in this room": one try per room until one of those. A touch with no answer (no taxed line, no refusal) stops a repeat in that room until the next ready line or, with the explorer off, the next fight there; at most one touch per fight comes of it. Before the second review a refusal ended nothing: a refused room stayed blocked even for a new keyword, and under dementia (every room one key, below) one refused or unanswered touch blocked every pull of the ripple. Before the review nothing cleared it, so a room gave one pull per ripple: right for the explorer, which always moves on, wrong for the basher, which stays (`docs/reviews/rca-brazier-2026-12-04.md`) |
+| `mnemBrazierSentAt` (in flight) | the pick's send | the taxed line; our refusal (`M.onBrazierRefused`); run start, run end, ripple change | "the last touch has no answer yet" for `M.BRAZIER_REFUSE_WINDOW` = 3 s (004_Parsers.lua:1609, the window the refusal trigger reads), in any room |
+| `mnemBrazierFoughtRoom` (explorer off) | `M.onBrazierTargets`: denizens in the current room | a room change (`M._brazierNoteRoom`, 008:448, on every `gmcp.Room.Info` and every "targets updated"); **under dementia with the explorer off, every `gmcp.Room.Info`** (second review 2026-12-04: the room key does not change then, see below); run start, run end, ripple change | "the room did not clear around us (no denizen seen here since we arrived)" |
 
-**Gates of the pick, in order** (each refusal names itself; `M._brazierPick`, 008:320): the flag; not
+**Gates of the pick, in order** (each refusal names itself; `M._brazierPick`, 008:324): the flag; not
 Rimewrought (tattoos inert); **the explorer on, or the basher on** (`ataxiaBasher.enabled`, the
-autobash flag of `ataxiaBasher_manual`; 008:329). Both off: "explorer and basher off: you move by
+autobash flag of `ataxiaBasher_manual`; 008:331). Both off: "explorer and basher off: you move by
 hand"; the basher paused: "explorer off and the basher paused: nothing would fight the pull". Then: in
 Mnemosyne; no `_navRefusal`; swarm idle ("swarm <state>": a pull, the funnel and the hit and run's
 heal next door, a recovery, a re-entry); no denizen here; **with the explorer off, the room cleared
-around us** (008:347, review 2026-12-04: by hand a prompt can come before the room's denizen list loads,
+around us** (008:349, review 2026-12-04: by hand a prompt can come before the room's denizen list loads,
 or in a room a map-click walk only passes through; the explorer has its arrival settle instead); **not
-unsafe** (`M._brazierUnsafe`, below); a keyword known; the cooldown; not in flight (008:365); not
+unsafe** (`M._brazierUnsafe`, below); a keyword known; the cooldown; not in flight (008:369); not
 already tried in this room (the stop for a resend loop while the refusal lines are uncaptured); balance
-and equilibrium; **with the explorer off, no hold before the next fight** (`M._engageHold`, 008:374,
+and equilibrium; **with the explorer off, no hold before the next fight** (`M._engageHold`, 008:377,
 below).
 
-**Never pull while unsafe** (`M._brazierUnsafe`, 008:240, 2026-12-04). A pull brings a denizen into our
+**Never pull while unsafe** (`M._brazierUnsafe`, 008:243, 2026-12-04). A pull brings a denizen into our
 room: a new fight. Each refusal is its owner's own predicate; no number in it is ours. In order:
 
 | Refusal (the reason text) | Owner |
@@ -2033,7 +2034,7 @@ not ask again. Each refusal is recorded like the others (`brazier` `hold`, "<cal
 
 | Hold (the reason text) | Predicate |
 |---|---|
-| "the Hot Springs heal comes first: bloodboil cast (<why>)", then "...: the bloodboil's equilibrium comes back first" or "...: the heal is due; bloodboil waits, off equilibrium" | `M._hotSpringsBeforeStep(site)` (008:2318): a Magi with the boon casts bloodboil when `ataxiaBasher_magiHotSpringsHeal` says the heal is worth it, once per clear of a room, and waits at most 6 s for its equilibrium. The cast's decision record names the site "in a cleared room before the brazier pull" |
+| "the Hot Springs heal comes first: bloodboil cast (<why>)", then "...: the bloodboil's equilibrium comes back first" or "...: the heal is due; bloodboil waits, off equilibrium" | `M._hotSpringsBeforeStep(site)` (008:2332): a Magi with the boon casts bloodboil when `ataxiaBasher_magiHotSpringsHeal` says the heal is worth it, once per clear of a room, and waits at most 6 s for its equilibrium. The cast's decision record names the site "in a cleared room before the brazier pull" |
 | "Haemophiliac: clot the bleed and heal to <bar>% first (bleeding <n>, health <hp>%)" | `M._haemoHold()`: bleed 50 or more, or health under the bar |
 | "Last Word: denizens explode on death; heal to <bar>% first (health <hp>%)" | `M._lastWordHold()` |
 | "<affix>: a kill can spawn an enemy; heal to <bar>% first (health <hp>%)" | `M._spawnHold()` (017) |
@@ -2045,27 +2046,37 @@ has them: a move of the sweep in flight (`explore.moving`) and the arrival settl
 with the explorer off the fought-room rule stands in for it); the swarm's tick (it runs only with the
 explorer on, and the pick already refuses a swarm that is not idle).
 
-**Who the holds speak for** (`M._holdVoice`, `M._holdEcho`, 008:2174, review 2026-12-04). The Hot
+**Who the holds speak for** (`M._holdVoice`, `M._holdEcho`, 008:2188, review 2026-12-04). The Hot
 Springs cast echo and the two stall releases (Death's Demise, hidden health) say `[explore] ... moving
 on` with the explorer on, as before, and `[brazier] ... the brazier pull` / `the brazier pull goes` with
 it off. The hidden-health release is a `brazier` `release` record then (an `explore` `move on` record
 with the explorer on), and a Hot Springs heal that is due but not cast is a `brazier` `hold` "no
 bloodboil before the brazier pull".
 
-Not covered: the boon screen with the explorer off (`pausedAtBoon` is the explorer's); under dementia
-every look is a new room number, so the fought-room stamp drops on each look and no pull goes until the
-next fight there; a silent touch (no taxed line, no refusal) waits for the next ready line in that
-room. Not yet seen in a wade.
+**Under dementia with the explorer off** (the Dementia boon, Creville's Legacy; second review
+2026-12-04). `MAP.current` is the dead-reckoning key, and only the explorer arms a step (`MAP.drArm`,
+008:1809; 005's `MAP.drArrive` moves the reckoning only when armed), so every room is `dr:0,0` and a
+room change cannot be seen. So every `gmcp.Room.Info` drops the fought-room stamp (`M._brazierNoteRoom`
+with `MAP.drActive()`, 008:448). This fails closed: a look (`ql`) after the room cleared stops the pull
+until the next fight there. A new fight ends the tried-room stamp, so one touch does not block the rooms
+after it.
+
+Not covered: the boon screen with the explorer off (`pausedAtBoon` is the explorer's). UNVERIFIED: a
+stale `Char.Items` event of the old room and the new room's `gmcp.Room.Info` handled in one read could
+stamp the new room with the old list; a GMCP capture of a move would settle it. Not yet seen in a wade.
 
 Not fixed, reported by the 2026-12-04 review: the `BRAZIER` alias sends `clearqueue all;touch brazier`
 (a `cq all` deletes a queued shield or move); the `M._expl*H` handler ids sit on the saved
 `ataxia.mnemosyne`.
 
-Tests: `src_new/tests/test_mnem_brazier.lua` (86 cases; the 2026-12-04 blocks run the real trigger 113,
+Tests: `src_new/tests/test_mnem_brazier.lua` (91 cases; the 2026-12-04 blocks run the real trigger 113,
 the real `ataxiaBasher_tryAttack`, the real 009, 018 and basher/001 predicates, the real 008 and 017
-holds, and the explorer's real `gmcp.Room.Info`, "targets updated" and `sysLoadEvent` handlers; each of
-22 changes, 13 changes for the holds and 18 changes of the review fixes was broken back and a case
-failed).
+holds, the explorer's real `gmcp.Room.Info`, "targets updated" and `sysLoadEvent` handlers, and under
+dementia 005's real `gmcp.Room.Info` handler before 008's; each of 22 changes, 13 changes for the holds,
+18 changes of the review fixes and 6 changes of the second review was broken back and a case failed.
+The dementia case "a refused touch, then a new key learned in the next room" fails only when both the
+refusal's and the fight's end of the tried room are taken out: with the explorer off every new key comes
+from a fight).
 
 - **Keyword** (`ataxiaTemp.mnemBrazierKey`): the head noun, lower case, of the first non-own denizen
   seen in a room with denizens (`M._learnBrazierKey`): the name is cut at its first comma and first
