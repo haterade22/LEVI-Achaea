@@ -34,7 +34,7 @@ patterns:
   type: 3
 ]]--
 
--- Convocation boon: the tattoo is ready again. The game line ends the cooldown, not our 60 s count.
+-- Convocation boon: the tattoo is ready again. The game line ends the cooldown, not our 62 s backstop.
 if ataxia.mnemosyne and ataxia.mnemosyne.onBrazierReady then
   ataxia.mnemosyne.onBrazierReady()
 end

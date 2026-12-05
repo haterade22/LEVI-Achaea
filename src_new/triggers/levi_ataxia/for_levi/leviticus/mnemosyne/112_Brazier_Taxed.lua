@@ -34,7 +34,7 @@ patterns:
   type: 3
 ]]--
 
--- Convocation boon: the tattoo is on its 60 s cooldown from this line.
+-- Convocation boon: the tattoo is on its cooldown (about 60 s; our backstop 62 s, mnemosyne/008) from this line.
 if ataxia.mnemosyne and ataxia.mnemosyne.onBrazierTaxed then
   ataxia.mnemosyne.onBrazierTaxed()
 end

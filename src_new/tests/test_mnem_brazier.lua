@@ -22,6 +22,8 @@ local saved = {
   boilCast = ataxiaBasher_magiHotSpringsCast, boilHeal = ataxiaBasher_magiHotSpringsHeal,
   boilPending = ataxiaBasher_magiBloodboilPending, safeHpp = ataxiaBasher_safeHpp,
   hiddenBar = ataxia_hiddenHealBar, hidden = ataxia_healthHidden, gmcp = gmcp,
+  -- review 2026-12-04: the queued-command owner (basher/001) and the class cure's query (can(x)/003).
+  queueOwned = ataxiaBasher_queueOwnedWhy, loadCure = ataxia_loadCureCommand,
 }
 
 yajl = yajl or { to_string = function() return "JSON" end, to_value = function() return nil end }
@@ -62,6 +64,7 @@ local function setup()
   -- No hold before the next fight unless a scenario sets one (other files leave these over their state).
   mnemHaemophiliac, mnemLastWord, mnemDeathsDemise, magiHotSprings = nil, nil, nil, nil
   ataxiaBasher_safeHpp, ataxia_hiddenHealBar, ataxia_healthHidden = nil, nil, nil
+  ataxiaBasher_queueOwnedWhy, ataxia_loadCureCommand = nil, nil
   M.explore._boil, M.explore._fracWait = nil, nil
   M.explore._haemoWait, M.explore._lastWordWait, M.explore._spawnWait = nil, nil, nil
 end
@@ -196,26 +199,28 @@ describe("Convocation pick on the tick", function()
     end)
   end)
 
-  it("holds 60 s after the taxed line, then sends again", function()
+  it("holds 62 s after the taxed line (the backstop), then sends again", function()
     scenario(function()
       fought()
       M.onBrazierTaxed()
       expect(ataxiaTemp.mnemBrazierAt).toBe(1000)
-      now = 1059
+      now = 1061
       tick()
       expect(#sent).toBe(0)
-      now = 1060
+      now = 1062
       tick()
       expect(sent[1]).toBe("touch brazier constable")
     end)
   end)
 
-  it("tries once per room, and again in the next room", function()
+  it("a touch with no answer: once in this room, and again in the next room", function()
     scenario(function()
       fought()
       tick()
+      now = 1004 -- past the in-flight window; no taxed line, no refusal
       tick()
       expect(#sent).toBe(1)
+      expect(M.explore._brazierWhy).toBe("already tried in this room")
       MAP.current = 6
       tick()
       expect(#sent).toBe(2)
@@ -409,7 +414,7 @@ describe("Convocation ready line (v4.7.510)", function()
     expect(TL.anyMatches(pats, "Power returns to your tree tattoo in a muted flash.")).toBeFalse()
   end)
 
-  it("ends the cooldown before 60 s, and the next empty room sends", function()
+  it("ends the cooldown before 62 s, and the next empty room sends", function()
     scenario(function()
       ataxiaTemp.mnemBrazierKey = "archer"
       M.onBrazierTaxed()
@@ -423,21 +428,38 @@ describe("Convocation ready line (v4.7.510)", function()
       expect(sent[1]).toBe("touch brazier archer")
     end)
   end)
+
+  it("a pull that worked ends the room's try: after the ready line the same room pulls again", function()
+    scenario(function()
+      fought()
+      tick()
+      expect(#sent).toBe(1)
+      M.onBrazierTaxed() -- at 1000
+      fought() -- the pulled denizen, fought here
+      now = 1061
+      dofile(F)
+      tick()
+      expect(sent[1]).toBe("touch brazier constable")
+      expect(MAP.current).toBe(5)
+    end)
+  end)
 end)
 
 -- =====================================================================================
 -- 2026-12-04: THE EXPLORER OFF, THE BASHER ON. Seen in the live profile (v4.7.614, ripple 33): the boon
--- held, the explorer off, so the pick answered "explorer off" and the tattoo was never touched; the
--- ready line only cleared the stamp. Now the ready line and the basher's room-clear point ask too
--- (M.tryBrazier), and each unsafe state refuses with its owner's reason.
+-- held, the explorer off, so the pick answered "explorer off" and the tattoo was never touched. Now the
+-- basher's room-clear point asks (M.onBrazierRoomClear, the next prompt in an empty room), and each unsafe
+-- state refuses with its owner's reason. The ready line only clears the stamps (review 2026-12-04).
 -- Names: "an acolyte of Life" (kb/raw/live/2026-11-21_convocation_brazier_unknown_keyword.txt).
 local DIR113 = "src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/113_Brazier_Ready.lua"
+local mock = require("mock_mudlet")
 
 local function setupOff()
   setup()
   M.explore.on = false
   ataxiaBasher = { inMnemosyne = true, enabled = true, manual = true }
-  -- The keyword, learned the way the explorer-off path learns it (the "targets updated" handler).
+  -- The keyword and the fought room, as the explorer-off path learns them (the "targets updated" handler):
+  -- denizens seen in room 5, then none.
   ataxia.denizensHere = { [11] = "an acolyte of Life" }
   M.onBrazierTargets()
   ataxia.denizensHere = {}
@@ -451,66 +473,198 @@ local function scenarioOff(fn)
 end
 
 local function ready() dofile(DIR113) end -- the REAL trigger 113 body: M.onBrazierReady
+-- The next prompt in an empty room: the basher's room-clear point (genrunning/004 calls it; the next
+-- block runs the real gate).
+local function prompt() return M.onBrazierRoomClear() end
+-- Arrive in room `num`: 005 has set MAP.current, then the explorer's gmcp.Room.Info handler runs.
+local function arrive(num)
+  MAP.current = num
+  mock.named_handlers["gmcp.Room.Info"][M._explRoomH]("gmcp.Room.Info")
+end
+-- The room's denizen list, delivered by the real "targets updated" handler.
+local function targets(list)
+  ataxia.denizensHere = list or {}
+  mock.named_handlers["targets updated"][M._explTgtH]("targets updated")
+end
+local REC = "brazier hold: the room is clear: "
+local NOT_CLEARED = "the room did not clear around us (no denizen seen here since we arrived)"
 
 describe("Convocation with the explorer off (2026-12-04)", function()
   it("the targets-updated handler learns the keyword while the explorer is off", function()
     scenarioOff(function()
       expect(ataxiaTemp.mnemBrazierKey).toBe("acolyte")
       ataxiaTemp.mnemBrazierKey = nil
-      ataxia.denizensHere = { [12] = "a fairy Minstrel of Sidhe" } -- kb/raw/live/2026-11-21_convocation_brazier_ready.txt
-      local mock = require("mock_mudlet")
-      local h = mock.named_handlers["targets updated"][M._explTgtH]
-      h("targets updated")
+      targets({ [12] = "a fairy Minstrel of Sidhe" }) -- kb/raw/live/2026-11-21_convocation_brazier_ready.txt
       expect(ataxiaTemp.mnemBrazierKey).toBe("minstrel")
+      expect(ataxiaTemp.mnemBrazierFoughtRoom).toBe(5)
     end)
   end)
 
-  it("the ready line sends touch brazier <key> once, with the basher on", function()
+  it("the next prompt in an empty room sends touch brazier <key> once, with the basher on", function()
     scenarioOff(function()
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
       expect(#sent).toBe(1)
       expect(ataxiaTemp.mnemBrazierTriedRoom).toBe(5)
-      expect(rows[#rows]).toBe("brazier touch brazier acolyte: the ready line: the tattoo is ready and the room is empty")
+      expect(rows[#rows]).toBe("brazier touch brazier acolyte: the room is clear: the tattoo is ready and the room is empty")
     end)
   end)
 
-  it("a second ready line in the same room sends nothing: already tried", function()
+  it("the ready line only clears the stamps: it sends nothing and records nothing", function()
     scenarioOff(function()
+      ataxiaTemp.mnemBrazierAt, ataxiaTemp.mnemBrazierTriedRoom = 940, 5
       ready()
-      now = now + 61
+      expect(#sent).toBe(0)
+      expect(#rows).toBe(0)
+      expect(ataxiaTemp.mnemBrazierAt).toBeNil()
+      expect(ataxiaTemp.mnemBrazierTriedRoom).toBeNil()
+      prompt()
+      expect(sent[1]).toBe("touch brazier acolyte")
+    end)
+  end)
+
+  it("two pulls in one room: send, taxed, fight, ready, next prompt (one try per room per cooldown)", function()
+    scenarioOff(function()
+      prompt()
+      expect(#sent).toBe(1)
+      M.onBrazierTaxed() -- the pull worked, at 1000
+      expect(ataxiaTemp.mnemBrazierTriedRoom).toBeNil()
+      targets({ [21] = "an acolyte of Life" }) -- the pulled denizen, fought here
+      targets({})
+      prompt()
+      expect(#sent).toBe(1)
+      expect(M.explore._brazierWhy).toBe("tattoo on cooldown (62s left)")
+      now = 1061
       ready()
+      prompt()
+      expect(#sent).toBe(2)
+      expect(sent[2]).toBe("touch brazier acolyte")
+      expect(MAP.current).toBe(5)
+    end)
+  end)
+
+  it("no ready line seen: the taxed line has ended the room's try, and the 62 s backstop the cooldown", function()
+    scenarioOff(function()
+      prompt()
+      M.onBrazierTaxed() -- at 1000
+      targets({ [24] = "an acolyte of Life" })
+      targets({})
+      now = 1062
+      prompt()
+      expect(#sent).toBe(2)
+      expect(sent[2]).toBe("touch brazier acolyte")
+    end)
+  end)
+
+  it("a touch with no answer stops a repeat in this room until the next ready line", function()
+    scenarioOff(function()
+      prompt()
+      now = 1004 -- past the in-flight window: no taxed line, no refusal
+      prompt()
       expect(#sent).toBe(1)
       expect(M.explore._brazierWhy).toBe("already tried in this room")
-      expect(rows[#rows]).toBe("brazier hold: the ready line: already tried in this room")
+      ready()
+      prompt()
+      expect(#sent).toBe(2)
+    end)
+  end)
+
+  it("in flight: within 3 s of the touch, in the next room after its fight, no second touch", function()
+    scenarioOff(function()
+      prompt() -- at 1000
+      arrive(6)
+      targets({ [22] = "an acolyte of Life" })
+      targets({})
+      now = 1002
+      prompt()
+      expect(#sent).toBe(1)
+      expect(M.explore._brazierWhy).toBe("the last touch has no answer yet")
+      expect(rows[#rows]).toBe(REC .. "the last touch has no answer yet")
+      now = 1003 -- the window (M.BRAZIER_REFUSE_WINDOW, 3 s) is over
+      prompt()
+      expect(sent[2]).toBe("touch brazier acolyte")
+    end)
+  end)
+
+  it("arrive in an empty room: no pull, the room did not clear around us", function()
+    scenarioOff(function()
+      arrive(6)
+      targets({})
+      prompt()
+      expect(#sent).toBe(0)
+      expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
+      expect(rows[#rows]).toBe(REC .. NOT_CLEARED)
+    end)
+  end)
+
+  it("denizens seen here, killed, the list empty: the pull goes; walk on to an empty room: none", function()
+    scenarioOff(function()
+      arrive(6)
+      targets({ [23] = "an acolyte of Life" })
+      targets({})
+      prompt()
+      expect(sent[1]).toBe("touch brazier acolyte")
+      M.onBrazierTaxed()
+      now = 1061
+      ready()
+      arrive(7)
+      targets({})
+      prompt()
+      expect(#sent).toBe(1)
+      expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
+    end)
+  end)
+
+  it("walking back into the room of a fight is a new arrival (gmcp.Room.Info)", function()
+    scenarioOff(function()
+      arrive(6)
+      arrive(5) -- setupOff's fight was in room 5
+      prompt()
+      expect(#sent).toBe(0)
+      expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
+    end)
+  end)
+
+  it("walking back, seen only by the denizen list of each room (targets updated)", function()
+    scenarioOff(function()
+      MAP.current = 6
+      targets({})
+      MAP.current = 5
+      targets({})
+      prompt()
+      expect(#sent).toBe(0)
+      expect(M.explore._brazierWhy).toBe(NOT_CLEARED)
     end)
   end)
 
   it("with the explorer and the basher off it sends nothing and says why", function()
     scenarioOff(function()
       ataxiaBasher.enabled = false
-      ready()
+      prompt()
       expect(#sent).toBe(0)
       expect(M.explore._brazierWhy).toBe("explorer and basher off: you move by hand")
-      expect(rows[#rows]).toBe("brazier hold: the ready line: explorer and basher off: you move by hand")
+      expect(rows[#rows]).toBe(REC .. "explorer and basher off: you move by hand")
     end)
   end)
 
   it("a paused basher would not fight the pull", function()
     scenarioOff(function()
       ataxiaBasher.paused = true
-      ready()
+      prompt()
       expect(#sent).toBe(0)
       expect(M.explore._brazierWhy).toBe("explorer off and the basher paused: nothing would fight the pull")
     end)
   end)
 
-  it("with the explorer on the ready line leaves it to the explorer's tick", function()
+  it("with the explorer on the ready line clears the stamps and the explorer's tick decides", function()
     scenario(function()
-      ataxiaTemp.mnemBrazierKey = "acolyte"
+      ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierAt = "acolyte", 990
       ready()
       expect(#sent).toBe(0)
-      expect(M.explore._brazierWhy).toBe("the explorer is on: its tick decides, after its holds")
+      expect(#rows).toBe(0)
+      expect(ataxiaTemp.mnemBrazierAt).toBeNil()
+      expect(prompt()).toBeNil() -- the room-clear point is quiet with the explorer on
+      expect(#rows).toBe(0)
       tick()
       expect(sent[1]).toBe("touch brazier acolyte")
       expect(rows[#rows]).toBe("brazier touch brazier acolyte: the explorer's tick: the tattoo is ready and the room is empty")
@@ -520,7 +674,7 @@ describe("Convocation with the explorer off (2026-12-04)", function()
   it("with the decision log off the same command goes out", function()
     scenarioOff(function()
       ataxia_decision = nil
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
       expect(#sent).toBe(1)
     end)
@@ -529,9 +683,17 @@ describe("Convocation with the explorer off (2026-12-04)", function()
   it("no boon: nothing is sent and nothing is recorded", function()
     scenarioOff(function()
       mnemConvocation = false
-      ready()
+      prompt()
       expect(#sent).toBe(0)
       expect(#rows).toBe(0)
+    end)
+  end)
+
+  it("a load forgets the tick timer's id of the last session (sysLoadEvent)", function()
+    scenarioOff(function()
+      M._explTickT = 7
+      mock.named_handlers["sysLoadEvent"][M._explLoadH]("sysLoadEvent")
+      expect(M._explTickT).toBeNil()
     end)
   end)
 end)
@@ -561,14 +723,18 @@ describe("Convocation at the basher's room-clear point (2026-12-04)", function()
     if not ok then error(err, 0) end
   end
 
-  it("sends when the tattoo is ready, not while it is on cooldown", function()
+  it("sends when the tattoo is ready, not on cooldown, and not at 60.5 s (the 62 s backstop)", function()
     withAuto(function()
       M.onBrazierTaxed() -- the last pull's taxed line, at 1000
       now = 1030
       expect(ataxiaBasher_tryAttack()).toBeFalse()
       expect(#sent).toBe(0)
-      expect(M.explore._brazierWhy).toBe("tattoo on cooldown (30s left)")
-      now = 1060
+      expect(M.explore._brazierWhy).toBe("tattoo on cooldown (32s left)")
+      now = 1060.5 -- the game's ready line came up to 60.9 s after the taxed line
+      ataxiaBasher_tryAttack()
+      expect(#sent).toBe(0)
+      expect(M.explore._brazierWhy).toBe("tattoo on cooldown (2s left)")
+      ready()
       ataxiaBasher_tryAttack()
       expect(sent[1]).toBe("touch brazier acolyte")
       expect(#sent).toBe(1)
@@ -586,7 +752,22 @@ describe("Convocation at the basher's room-clear point (2026-12-04)", function()
       ataxiaBasher_tryAttack()
       expect(sent[1]).toBe("touch brazier acolyte")
       ataxiaBasher_tryAttack()
-      expect(#sent).toBe(1) -- the next prompt: already tried in this room
+      expect(#sent).toBe(1) -- the next prompt: the touch has no answer yet
+      expect(M.explore._brazierWhy).toBe("the last touch has no answer yet")
+    end)
+  end)
+
+  it("the ready line while the system is paused, then the next prompt: nothing is sent", function()
+    withAuto(function()
+      ataxiaTemp.mnemBrazierAt = 940
+      ataxia_paused = function() return true end
+      ready()
+      ataxiaBasher_tryAttack()
+      expect(#sent).toBe(0)
+      expect(ataxiaTemp.mnemBrazierAt).toBeNil()
+      ataxia_paused = function() return false end
+      ataxiaBasher_tryAttack()
+      expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
 
@@ -607,6 +788,44 @@ describe("Convocation at the basher's room-clear point (2026-12-04)", function()
       expect(#rows).toBe(0)
     end)
   end)
+
+  it("area bashing (manual off) walks on and asks nothing", function()
+    withAuto(function()
+      ataxiaBasher.manual = false
+      local walked = 0
+      mmp = { paused = false }
+      ataxiaBasher_nextRoom = function() walked = walked + 1 end
+      ataxiaBasher_tryAttack()
+      expect(walked).toBe(1)
+      expect(#sent).toBe(0)
+      expect(#rows).toBe(0)
+    end)
+  end)
+
+  it("outside the tower the room-clear point asks nothing", function()
+    withAuto(function()
+      ataxiaBasher.inMnemosyne = false
+      ataxiaBasher_tryAttack()
+      expect(#sent).toBe(0)
+      expect(#rows).toBe(0)
+    end)
+  end)
+
+  it("an error in the room-clear check is said once, not on every prompt", function()
+    withAuto(function()
+      local said, real = {}, M.onBrazierRoomClear
+      ataxiaEcho = function(s) said[#said + 1] = s end
+      M.onBrazierRoomClear = function() error("boom", 0) end
+      local ok, err = pcall(function()
+        ataxiaBasher_tryAttack()
+        ataxiaBasher_tryAttack()
+      end)
+      M.onBrazierRoomClear = real
+      if not ok then error(err, 0) end
+      expect(#said).toBe(1)
+      expect(said[1]).toBe("Convocation: the room-clear check failed: boom")
+    end)
+  end)
 end)
 
 -- Each unsafe state refuses with its owner's reason. The owners' functions are stubbed with their
@@ -615,10 +834,10 @@ end)
 -- ataxiaBasher_lastStandLive / ataxiaBasher_blowMargin); the next block runs the real ones.
 describe("Convocation never pulls while unsafe (2026-12-04)", function()
   local function refuses(why)
-    ready()
+    prompt()
     expect(#sent).toBe(0)
     expect(M.explore._brazierWhy).toBe(why)
-    expect(rows[#rows]).toBe("brazier hold: the ready line: " .. why)
+    expect(rows[#rows]).toBe(REC .. why)
   end
 
   it("an escape that owns the equilibrium", function()
@@ -664,7 +883,7 @@ describe("Convocation never pulls while unsafe (2026-12-04)", function()
       now = 1020
       refuses("a lock retreat waits to go back in")
       now = 1021
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -701,6 +920,23 @@ describe("Convocation never pulls while unsafe (2026-12-04)", function()
     end)
   end)
 
+  it("a queued command of ours (basher/001 ataxiaBasher_queueOwnedWhy)", function()
+    scenarioOff(function()
+      ataxiaBasher_queueOwnedWhy = function() return "a stand and a shield wait in the queue (prone-shield hold)" end
+      refuses("a queued command comes first: a stand and a shield wait in the queue (prone-shield hold)")
+    end)
+  end)
+
+  it("the class cure goes first (can(x)/003 ataxia_loadCureCommand)", function()
+    scenarioOff(function()
+      ataxia_loadCureCommand = function() return "fitness" end
+      refuses("the class cure goes first")
+      ataxia_loadCureCommand = function() return nil, "the class cure cannot be used now (used, or blocked)" end
+      prompt()
+      expect(sent[1]).toBe("touch brazier acolyte")
+    end)
+  end)
+
   it("the explorer's tick obeys the same refusals", function()
     scenario(function()
       ataxiaTemp.mnemBrazierKey = "acolyte"
@@ -718,17 +954,22 @@ end)
 -- Haemophiliac, Last Word, the spawn-on-kill affixes (017), Death's Demise. The predicates are the REAL
 -- ones; only basher/001's bloodboil cast is stubbed, in its real shape (true and the reason).
 describe("Convocation with the explorer off obeys the explorer's holds (2026-12-04)", function()
-  local echoes, realEcho = {}, M._exploreEcho
+  local echoes, realEcho, realMEcho = {}, M._exploreEcho, M.echo
+  local function heard(text)
+    for _, e in ipairs(echoes) do if e == text then return true end end
+    return false
+  end
 
   local function withHolds(fn, explorerOn)
     local run = explorerOn and scenario or scenarioOff
     run(function()
       echoes = {}
       M._exploreEcho = function(s) echoes[#echoes + 1] = s end
+      M.echo = function(s) echoes[#echoes + 1] = s end -- the brazier's voice with the explorer off (M._holdEcho)
       M._haemoHold = realHaemo -- setup() stubs it; the real predicate here
       ataxia.afflictions = {}
       local ok, err = pcall(fn)
-      M._exploreEcho = realEcho
+      M._exploreEcho, M.echo = realEcho, realMEcho
       if not ok then error(err, 0) end
     end)
   end
@@ -736,7 +977,7 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
   local function heldBy(why)
     expect(#sent).toBe(0)
     expect(M.explore._brazierWhy).toBe(why)
-    expect(rows[#rows]).toBe("brazier hold: the ready line: " .. why)
+    expect(rows[#rows]).toBe(REC .. why)
   end
 
   it("the Hot Springs heal: bloodboil first, the pull once its equilibrium is back", function()
@@ -750,15 +991,17 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
         return true, "health 60% is under 70%: the Hot Springs heal"
       end
       ataxiaBasher_magiBloodboilPending = function() return false end
-      ready()
+      prompt()
       heldBy("the Hot Springs heal comes first: bloodboil cast (health 60% is under 70%: the Hot Springs heal)")
       expect(sites[1]).toBe("in a cleared room before the brazier pull")
+      expect(heard("<gold>[brazier]<reset> <cyan>bloodboil<reset> -- the Hot Springs heal before the brazier pull "
+        .. "(health 60% is under 70%: the Hot Springs heal).")).toBeTrue()
       gmcp.Char.Vitals.eq = "0" -- the cast's equilibrium, spent
-      ready()
+      prompt()
       heldBy("the Hot Springs heal comes first: the bloodboil's equilibrium comes back first")
       gmcp.Char.Vitals.eq = "1"
       now = now + 4
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
       expect(#sites).toBe(1) -- one cast per clear of a room
     end)
@@ -768,10 +1011,10 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       mnemHaemophiliac = true
       ataxia.vitals.bleed, ataxia.vitals.hpp = 120, 95
-      ready()
+      prompt()
       heldBy("Haemophiliac: clot the bleed and heal to 90% first (bleeding 120, health 95%)")
       ataxia.vitals.bleed = 0
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -780,10 +1023,10 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       mnemLastWord = true
       ataxia.vitals.hpp = 60
-      ready()
+      prompt()
       heldBy("Last Word: denizens explode on death; heal to 90% first (health 60%)")
       ataxia.vitals.hpp = 90
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -792,10 +1035,10 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       ataxiaTemp.mnemAffixes = { Deathmarked = "" }
       ataxia.vitals.hpp = 50
-      ready()
+      prompt()
       heldBy("Deathmarked: a kill can spawn an enemy; heal to 90% first (health 50%)")
       ataxia.vitals.hpp = 95
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -804,10 +1047,10 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       mnemDeathsDemise = true
       ataxia.afflictions = { skullfractures = 2 }
-      ready()
+      prompt()
       heldBy("Death's Demise: cure the fractures first (skullfractures 2)")
       ataxia.afflictions = {}
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -816,13 +1059,30 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       mnemDeathsDemise = true
       ataxia.afflictions = { skullfractures = 2 }
-      ready()
+      prompt()
       heldBy("Death's Demise: cure the fractures first (skullfractures 2)")
       now = now + 20
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
-      expect(echoes[#echoes]).toBe("<indian_red>Death's Demise<reset> -- no fracture cured in 20s; moving on with "
-        .. "skullfractures 2 (SSC applies health only above 70% HP).")
+      expect(heard("<gold>[brazier]<reset> <indian_red>Death's Demise<reset> -- no fracture cured in 20s; the brazier "
+        .. "pull goes with skullfractures 2 (SSC applies health only above 70% HP).")).toBeTrue()
+    end)
+  end)
+
+  it("the hidden-health stall speaks for the brazier pull (Last Word, health hidden)", function()
+    withHolds(function()
+      mnemLastWord = true
+      ataxia.vitals.hpp = 60
+      ataxia_healthHidden = function() return "blackout" end
+      prompt()
+      heldBy("Last Word: denizens explode on death; heal to 90% first (health 60%)")
+      now = now + 20
+      prompt()
+      expect(sent[1]).toBe("touch brazier acolyte")
+      expect(heard("<gold>[brazier]<reset> <indian_red>Hidden health<reset> -- health is hidden (blackout): no line "
+        .. "raised the estimate (60%) toward 90% in 20s; the brazier pull goes.")).toBeTrue()
+      expect(rows[#rows - 1]).toBe("brazier release: health is hidden (blackout): no line raised the estimate (60%) "
+        .. "toward 90% in 20s")
     end)
   end)
 
@@ -830,13 +1090,13 @@ describe("Convocation with the explorer off obeys the explorer's holds (2026-12-
     withHolds(function()
       mnemDeathsDemise = true
       ataxia.afflictions = { skullfractures = 2 }
-      ready() -- the wait starts at 1000
+      prompt() -- the wait starts at 1000
       now = 1015
       ataxia.denizensHere = { [13] = "an acolyte of Life" }
       M.onBrazierTargets()
       ataxia.denizensHere = {}
       now = 1025 -- 25 s after the first look, 10 s after the fight
-      ready()
+      prompt()
       heldBy("Death's Demise: cure the fractures first (skullfractures 2)")
     end)
   end)
@@ -921,6 +1181,7 @@ describe("Convocation and the real owners' predicates (2026-12-04)", function()
         ataxiaEcho = function() end
         -- Other files leave these over their own state; the swarm's health reader asks them first.
         ataxia_effHp, ataxia_effHpp, ataxia_healthHidden, ataxia_hiddenHealBar = nil, nil, nil, nil
+        ataxia_proneShieldHolding = nil -- ataxia/003's, left over its own state by other files
         mnemLastWord = nil
         -- basher/001 keeps these with `or {}`: another file's samples, on its own clock, read as DYING FAST.
         ataxiaBasher_dmgSamples, ataxiaBasher_incSamples = {}, {}
@@ -940,7 +1201,7 @@ describe("Convocation and the real owners' predicates (2026-12-04)", function()
   end
 
   local function refusesWith(why)
-    ready()
+    prompt()
     expect(#sent).toBe(0)
     expect(M.explore._brazierWhy).toBe(why)
   end
@@ -949,7 +1210,20 @@ describe("Convocation and the real owners' predicates (2026-12-04)", function()
     withReal(function(S, K)
       expect(S.state).toBe("idle")
       expect(K.active()).toBeFalse()
-      ready()
+      prompt()
+      expect(sent[1]).toBe("touch brazier acolyte")
+    end)
+  end)
+
+  it("the prone-shield hold, then a queued shield's window (basher/001 ataxiaBasher_queueOwnedWhy)", function()
+    withReal(function()
+      ataxia_proneShieldHolding = function() return true end
+      refusesWith("a queued command comes first: a stand and a shield wait in the queue (prone-shield hold)")
+      ataxia_proneShieldHolding = nil
+      ataxiaTemp.shieldQueuedAt = now - 1
+      refusesWith("a queued command comes first: a shield is queued")
+      now = now + 4 -- the window (ataxiaBasher_SHIELD_QUEUED_HOLD, 4 s) is over
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -1007,7 +1281,7 @@ describe("Convocation and the real owners' predicates (2026-12-04)", function()
       ataxiaBasher_noteAttackHit(5000, now - 5)
       refusesWith("the kite would not go back in: one hit took 5000 and we have 9400 (two would kill)")
       now = now + 26 -- the hit leaves the kite's 30 s window
-      ready()
+      prompt()
       expect(sent[1]).toBe("touch brazier acolyte")
     end)
   end)
@@ -1024,3 +1298,4 @@ mnemHaemophiliac, mnemLastWord, mnemDeathsDemise, magiHotSprings = saved.haemo, 
 ataxiaBasher_magiHotSpringsCast, ataxiaBasher_magiHotSpringsHeal = saved.boilCast, saved.boilHeal
 ataxiaBasher_magiBloodboilPending, ataxiaBasher_safeHpp = saved.boilPending, saved.safeHpp
 ataxia_hiddenHealBar, ataxia_healthHidden, gmcp = saved.hiddenBar, saved.hidden, saved.gmcp
+ataxiaBasher_queueOwnedWhy, ataxia_loadCureCommand = saved.queueOwned, saved.loadCure

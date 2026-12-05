@@ -271,8 +271,9 @@ of them.
 work"*). Without the boon the ability does not exist, and sending it is a refusal that costs a
 round. Current consumers: `mnemFontOfLife` (phial disengage +1 burst), `mnemVitalisingTincture`
 (the escape-ladder heal), `mnemShadowTempo` (Bard back-position priority), `mnemConvocation`
-(the brazier summon, `M._brazierPick` through `M.tryBrazier`: the explorer's tick, the ready line and
-the basher's room-clear point; triggers 111, 112 and 113). Flags latched with
+(the brazier summon, `M._brazierPick` through `M.tryBrazier`: the explorer's tick and the basher's
+room-clear point; triggers 111, 112 and 113, where 112 (taxed) and 113 (ready) only set and clear
+stamps). Flags latched with
 consumers still to come: Revel in Slaughter, Morudai, Stormcleaver, Mutated Jaws,
 Wrath and Righteousness, Pyrrhic Victory, Razor Leaf.
 

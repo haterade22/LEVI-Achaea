@@ -1725,7 +1725,11 @@ Gate: `src_new/tests/test_tsoldasi_death_2026_11_30.lua`.
 The same shape, 2026-12-04 (v4.7.614, ripple 33, live profile): the Convocation brazier had one caller,
 the explorer's tick, and the maintainer waded with the explorer off, so the boon was never used. A
 feature the player expects in every mode needs a caller in every mode (`mnemosyne/008` `M.tryBrazier`:
-the tick, the ready line, the basher's room-clear point). Gate: `src_new/tests/test_mnem_brazier.lua`.
+the tick and the basher's room-clear point). Gate: `src_new/tests/test_mnem_brazier.lua`.
+And its sequel (review 2026-12-04, HIGH): the new caller kept the explorer's per-room stamp, which only
+a room change ended. The explorer always moves on; the basher stays, so a room gave one pull per ripple,
+and the test the brief asked for asserted it. A new caller re-reads every stamp it inherits: what ends
+it, and does that event come in the new mode? `docs/reviews/rca-brazier-2026-12-04.md`.
 
 ### The server has one `prioaff` slot, and the newest send wins (v4.7.559)
 

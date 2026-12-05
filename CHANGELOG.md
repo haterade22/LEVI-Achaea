@@ -5,45 +5,68 @@
 ## 2026-12-04 - v4.7.618: the Convocation brazier pulls also with the explorer off
 
 **What the player sees.** With the Convocation boon, `touch brazier <denizen>` now goes out each time the tattoo is
-ready and the room is empty, also when the explorer is off and the basher fights in manual mode. Before, only the
-explorer's tick asked for a pull, and its pick refused with "explorer off": a live reading on v4.7.614 (ripple 33,
-`mnemConvocation` true, explorer off) showed the tattoo was never used.
+ready and the room has just cleared around us, also when the explorer is off and the basher fights in manual mode.
+Before, only the explorer's tick asked for a pull, and its pick refused with "explorer off": a live reading on
+v4.7.614 (ripple 33, `mnemConvocation` true, explorer off) showed the tattoo was never used.
 
 **How.** One function, `M.tryBrazier(source)` (`mnemosyne/008_Explorer.lua`), asks `M._brazierPick()` and sends
-`touch brazier <key>` with the same plain `send` the explorer always used. Three callers:
+`touch brazier <key>` with the same plain `send` the explorer always used. Two callers:
 
-- **The ready line** `Power returns to your brazier tattoo in a muted flash.` (trigger 113): `M.onBrazierReady`
-  clears the cooldown stamp, then asks.
-- **The room is clear** (`genrunning/004`, the basher's no-target branch, manual mode only, in `pcall`): it runs on
-  every prompt, so the pull goes as soon as balance and equilibrium are back after the killing blow.
-- **The explorer's tick**, as before. With the explorer on, the two new callers defer to it: the tick decides after
-  its own holds and its move settle.
+- **The room is clear** (`genrunning/004`, the basher's no-target branch, manual mode only, in `pcall`, said once
+  per error). It sits below every basher hold (the system pause and curing off, the hard afflictions, skip room,
+  the flee and its walk back, the swarm, compose, phial and dissect holds), and it runs on every prompt.
+- **The explorer's tick**, as before. With the explorer on, the room-clear caller defers to it.
+
+The ready line `Power returns to your brazier tattoo in a muted flash.` (trigger 113) only ends the cooldown and the
+room's try; the prompt that follows it reaches the room-clear point.
+
+**The stamps** (all on `ataxiaTemp`):
+
+- The cooldown: set by the taxed line, ended by the ready line. Our count is only a backstop, now 62 s: in five
+  readings (OURS, `kb/raw/live/2026-11-21_convocation_brazier_ready.txt`) the ready line came up to 60.9 s after the
+  taxed line, so a 60 s count pulled early, the game refused, and the room was spent.
+- One try per room per cooldown: the taxed line (the pull worked) and the ready line end it. Before, nothing ended
+  it but a new ripple, so a player who fights in one room got one pull per ripple.
+- The room cleared around us (explorer off): denizens were seen in this room since we arrived, and none are left. A
+  room we only walk through, or one whose denizen list has not come yet, never counts. Every room change drops it.
+- A touch with no answer yet: no second touch within 3 s (`M.BRAZIER_REFUSE_WINDOW`).
 
 **The gate.** With the explorer off the pick needs the basher on and not paused ("explorer and basher off: you move
 by hand"; "explorer off and the basher paused: nothing would fight the pull"). Every old guard stays (Rimewrought,
-outside the tower, swarm not idle, denizens here, no keyword, cooldown, one try per room, balance, the boss skip,
-the bad-key list).
+outside the tower, swarm not idle, denizens here, no keyword, balance and equilibrium, the boss skip, the bad-key
+list).
 
 **Never a pull while it is unsafe** (`M._brazierUnsafe`, each test is the owner's own function, no new number): the
-escape owns equilibrium, the Magi kite runs, a last stand holds, the player's ESCAPE is under way, a lock retreat
+escape owns equilibrium, a queued command of ours comes first (`ataxiaBasher_queueOwnedWhy`: the prone shield, a
+queued shield, a pull chain, the phial tree, a dissect, the kite's step or cast, a compose), the class cure goes first
+(`ataxia_loadCureCommand`), the Magi kite runs, a last stand holds, the player's ESCAPE is under way, a lock retreat
 waits to go back in, a forced hit and run, too hurt to pull (the hit-and-run ladder), the kite would not go back in
-(`K.healthPermits`), or one hit could take more than half our health (`ataxiaBasher_blowMargin`).
+(`K.healthPermits`), or two hits like the biggest recent one would kill us (`ataxiaBasher_blowMargin`).
 
 **The explorer's affix holds apply to the pull too** (`M._engageHold`, one list that the tick and the pick both
 call): the Hot Springs heal, Haemophiliac, Last Word, the spawn-on-kill affixes and Death's Demise. A pull is an
-engagement, so it waits where the explorer waits. A fight resets those waits (`M._fightResetsWaits`), also with
-the explorer off.
+engagement, so it waits where the explorer waits. A fight resets those waits (`M._fightResetsWaits`). With the
+explorer off their echoes name the brazier pull (`[brazier] ... the brazier pull goes`).
 
-**The decision log.** Each refusal is recorded as `brazier hold: <caller>: <reason>`, each pull as
-`<caller>: the tattoo is ready and the room is empty`. A player without the boon gets no record.
+**The decision log.** Each refusal is a `brazier hold` row, each pull a `brazier` row; repeats fold. A player
+without the boon gets no row.
 
-**Tests.** `test_mnem_brazier.lua`: 68 (41 new). The ready line through the real trigger 113, the room-clear
-point through the real `genrunning/004`, each safety refusal, each affix hold through the real line, and the
-owners' real code (basher/001, 009, 018). Each change was broken back (35 mutations, each failed a test).
+**Also.** A load forgets the explorer's tick timer id (`M._explTickT`, on the saved table) instead of later killing
+whatever timer reuses that number.
+
+**Review fixes (tier 1 review: four Opus and one Sonnet reviewer; 1 HIGH, all fixed).** The one-pull-per-room HIGH,
+the ready line that skipped the basher's holds, the early 60 s count, a pull on arrival or while walking, the class
+cure, the queued commands, the in-flight touch, the saved timer id and the echoes. Root cause of the HIGH:
+`docs/reviews/rca-brazier-2026-12-04.md`.
+
+**Tests.** `test_mnem_brazier.lua`: 86, through the real trigger 113, the real `genrunning/004` room-clear point
+and the owners' real code (basher/001, mnemosyne/009, 018); two pulls in one room; area bashing and outside the
+tower stay quiet. Each change was broken back.
 
 **Not seen in a wade yet.** How quickly the pull comes after the killing blow; how the Hot Springs cast times
-against a pull with the explorer off; whether a touch that works costs balance or equilibrium. The stall echoes of
-Death's Demise and hidden health still say `[explore] ... moving on` when the pull is what goes on.
+against a pull with the explorer off; whether a touch that works costs balance or equilibrium. Under dementia each
+look gives a new room number, so the room's "cleared around us" stamp drops and no pull goes until the next fight
+there.
 
 ---
 

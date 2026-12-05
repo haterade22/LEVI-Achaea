@@ -166,7 +166,7 @@ function M.onRunStart()
   -- The death cape (021): the screen closes, and with no stack known its standard maximum is taken again.
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "a new run", 0.25) end
   ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom, ataxiaTemp.mnemBrazierAt = nil, nil, nil
-  ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt = nil, nil
+  ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt, ataxiaTemp.mnemBrazierFoughtRoom = nil, nil, nil
   -- The Magi kite's blow record (018 K.noteBlow) is keyed by ripple number: one wade's affix ripple must not
   -- speak for that ripple of the next wade (fix review 2026-12-04).
   ataxiaTemp.magiKiteBlows, ataxiaTemp.magiKiteBlowNow = nil, nil
@@ -334,6 +334,7 @@ function M.onRunEnd()
   if ataxiaTemp then
     ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom = nil, nil
     ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt = nil, nil
+    ataxiaTemp.mnemBrazierFoughtRoom = nil
   end
   if M.clearBoonFlags then M.clearBoonFlags() end -- ...and every generically-latched boon
   if ataxiaTemp then
@@ -901,10 +902,11 @@ function M.onRipple(n)
   -- A new ripple is a new boss: the chase budget and any stale panic go with it (v4.7.255).
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt, ataxiaTemp.bossPanicName = nil, nil, nil
-  -- Convocation: the keyword and the tried room are per ripple; mnemBrazierAt is real game state (the
-  -- tattoo cooldown) and is NOT cleared here.
+  -- Convocation: the keyword, the tried room and the fought room are per ripple (room numbers are made
+  -- again in each ripple); mnemBrazierAt is real game state (the tattoo cooldown) and is NOT cleared here.
   ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom = nil, nil
   ataxiaTemp.mnemBrazierBadKeys, ataxiaTemp.mnemBrazierSentAt = nil, nil
+  ataxiaTemp.mnemBrazierFoughtRoom = nil
   -- Re-latch owned boon flags. Called from HERE as well as the explorer because onRipple
   -- fires in every mode, whereas the explorer entry points only exist for `mnem explore`
   -- users -- a manual-mode basher would otherwise never get the re-latch at all (review
@@ -1601,6 +1603,7 @@ end
 -- The line is shared with every targeted command (trigger denizen_attacks_misc_lines/003), so the
 -- send stamp is the gate. Returns true when it was ours.
 local BRAZIER_REFUSE_WINDOW = 3
+M.BRAZIER_REFUSE_WINDOW = BRAZIER_REFUSE_WINDOW -- the pick's in-flight refusal reads the same window (008)
 function M.onBrazierRefused()
   local t = ataxiaTemp
   local at = t and t.mnemBrazierSentAt
@@ -1620,20 +1623,26 @@ function M.onBrazierRefused()
 end
 
 -- "Power returns to your brazier tattoo in a muted flash." (trigger 113, v4.7.510): the game says
--- the tattoo is ready, so the cooldown ends here, whatever our 60 s count says. Five readings
+-- the tattoo is ready, so the cooldown ends here, whatever our 62 s backstop says. Five readings
 -- (OURS, kb/raw/live/2026-11-21_convocation_brazier_ready.txt) put it 59-61 s after the taxed line.
--- Then it asks for a pull at once (2026-12-04): with the explorer off nothing else would (M.tryBrazier,
--- 008; with the explorer on that answers that the explorer's tick decides). Returns what it answers.
+-- It also ends the room's one try (`mnemBrazierTriedRoom`): one try per room per cooldown (review
+-- 2026-12-04). IT SENDS NOTHING (review 2026-12-04): a send from here skipped every hold of the basher
+-- above its room-clear point (a system pause, the hard afflictions, a flee, a skipped room, the queued
+-- holds). The prompt right after the line reaches that point (008 M.onBrazierRoomClear), and with the
+-- explorer on its tick decides.
 function M.onBrazierReady()
   ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.mnemBrazierAt = nil
-  if M.tryBrazier then return M.tryBrazier("ready") end
+  ataxiaTemp.mnemBrazierAt, ataxiaTemp.mnemBrazierTriedRoom = nil, nil
 end
 
+-- "The colour is leeched from your brazier tattoo as it is greatly taxed." (trigger 112): the pull
+-- worked. The cooldown runs from here; our send has its answer; and the room's one try is spent on a
+-- pull that worked, so the stamp ends (review 2026-12-04: a room gave one pull per ripple before).
 function M.onBrazierTaxed()
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.mnemBrazierAt = getEpoch()
   ataxiaTemp.mnemBrazierSentAt, ataxiaTemp.mnemBrazierSentKey = nil, nil
+  ataxiaTemp.mnemBrazierTriedRoom = nil
 end
 
 -- Clear them all. Boons are per-RUN, so this belongs with the other run-end resets.

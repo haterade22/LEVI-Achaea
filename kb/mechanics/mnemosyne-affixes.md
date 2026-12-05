@@ -245,16 +245,22 @@ The colour is leeched from your brazier tattoo as it is greatly taxed.
 - Ready line (OURS, 2026-11-21, five captures, `kb/raw/live/2026-11-21_convocation_brazier_ready.txt`):
   `Power returns to your brazier tattoo in a muted flash.` The cooldown measured 59 to 61 s from the
   taxed line each time (the error is the prompt-timestamp bracket, under 1.2 s), so the boon's
-  "1 minutes" holds for us. Our trigger 113 ends the cooldown on this line (v4.7.510).
+  "1 minutes" holds for us. Our trigger 113 ends the cooldown on this line (v4.7.510). The bracket
+  ends of the five give 58.6 to 60.9 s, so our backstop when the line is missed is 62 s, not 60
+  (review 2026-12-04: a 60 s count could end before the tattoo was ready).
 - The head-noun keyword worked for five more names in the same captures: `archer` (an Arcadian
   archer), `sentry`, `minstrel` (a fairy Minstrel of Sidhe), `knight`, `lady`.
 - UNCONFIRMED (no capture): the refusal while on cooldown.
 - Our use (since 2026-12-04): sent in an empty room with the explorer on, or with the explorer off and
-  the basher on, by the explorer's tick, the ready line or the basher's room-clear point
-  (`M.tryBrazier` and `M._brazierPick`, 008_Explorer.lua); never while we heal, kite, escape, retreat
-  or hold a last stand, or at a health where the hit and run or the Magi kite would not go back in,
-  and, with the explorer off too, never while one of the explorer's holds before the next fight
-  applies (the Hot Springs heal, Haemophiliac, Last Word, the spawn-on-kill affixes, Death's Demise).
+  the basher on, by the explorer's tick or the basher's room-clear point (the next prompt in an empty
+  room); the ready line only ends the cooldown and the room's one try (`M.tryBrazier` and
+  `M._brazierPick`, 008_Explorer.lua). One try per room per cooldown. With the explorer off, only in a
+  room that cleared around us (denizens seen there since we arrived, none now). Never while we heal,
+  kite, escape, retreat or hold a last stand, while a command of ours waits in the queue, while the
+  class cure is wanted, within 3 s of a touch with no answer yet, or at a health where the hit and run
+  or the Magi kite would not go back in; and, with the explorer off too, never while one of the
+  explorer's holds before the next fight applies (the Hot Springs heal, Haemophiliac, Last Word, the
+  spawn-on-kill affixes, Death's Demise).
   See `.claude/projects/mnemosyne/07-explorer.md`, "The Convocation brazier step".
 
 ## What the death taught

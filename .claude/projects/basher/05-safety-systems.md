@@ -964,14 +964,14 @@ helper, or is inside a helper.
 - **The sweep's 90% holds (2026-12-04 review).** The Last Word, Haemophiliac and spawn-on-kill holds
   waited without end while health was hidden: out of combat the estimate rises only on a heal line,
   and the floor holds it at 80, under the 90 bar, so the 1.5 s re-tick ran forever. Their health
-  clause is now one function, `M._hpHoldWaits(bar)` (`mnemosyne/008:2132`; `M._lastWordHold` at
-  `:2105`, `M._haemoHold` at `:2221`, `M._spawnHold` at `mnemosyne/017:170`). It reads the bar
+  clause is now one function, `M._hpHoldWaits(bar)` (`mnemosyne/008:2208`; `M._lastWordHold` at
+  `:2164`, `M._haemoHold` at `:2298`, `M._spawnHold` at `mnemosyne/017:170`). It reads the bar
   through `ataxia_hiddenHealBar`, and, as the fracture hold does (`FRACTURE_STALL`), it stalls out:
   while health is hidden, `HIDDEN_HOLD_STALL` = 20 s (`008:59`, the fracture hold's figure) with no
   rise of the estimate release the hold for this room, with the echo `Hidden health -- health is
   hidden (why): no line raised the estimate (hp%) toward need% in 20s (barWhy); moving on.` and a
   decision row. Any rise restarts the clock; denizens in the room clear the wait
-  (`M._fightResetsWaits`, `008:2288`: the tick, and with the explorer off the "targets updated"
+  (`M._fightResetsWaits`, `008:2366`: the tick, and with the explorer off the "targets updated"
   handler). The same holds gate the Convocation brazier pull with the explorer off (`M._engageHold`,
   `.claude/projects/mnemosyne/07-explorer.md`, "The Convocation brazier step").
 - **No Monk transmute while health is hidden** (`basher/002:3925`). Its amount would come from the
