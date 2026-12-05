@@ -2,6 +2,51 @@
 
 ---
 
+## 2026-12-04 - v4.7.618: the Convocation brazier pulls also with the explorer off
+
+**What the player sees.** With the Convocation boon, `touch brazier <denizen>` now goes out each time the tattoo is
+ready and the room is empty, also when the explorer is off and the basher fights in manual mode. Before, only the
+explorer's tick asked for a pull, and its pick refused with "explorer off": a live reading on v4.7.614 (ripple 33,
+`mnemConvocation` true, explorer off) showed the tattoo was never used.
+
+**How.** One function, `M.tryBrazier(source)` (`mnemosyne/008_Explorer.lua`), asks `M._brazierPick()` and sends
+`touch brazier <key>` with the same plain `send` the explorer always used. Three callers:
+
+- **The ready line** `Power returns to your brazier tattoo in a muted flash.` (trigger 113): `M.onBrazierReady`
+  clears the cooldown stamp, then asks.
+- **The room is clear** (`genrunning/004`, the basher's no-target branch, manual mode only, in `pcall`): it runs on
+  every prompt, so the pull goes as soon as balance and equilibrium are back after the killing blow.
+- **The explorer's tick**, as before. With the explorer on, the two new callers defer to it: the tick decides after
+  its own holds and its move settle.
+
+**The gate.** With the explorer off the pick needs the basher on and not paused ("explorer and basher off: you move
+by hand"; "explorer off and the basher paused: nothing would fight the pull"). Every old guard stays (Rimewrought,
+outside the tower, swarm not idle, denizens here, no keyword, cooldown, one try per room, balance, the boss skip,
+the bad-key list).
+
+**Never a pull while it is unsafe** (`M._brazierUnsafe`, each test is the owner's own function, no new number): the
+escape owns equilibrium, the Magi kite runs, a last stand holds, the player's ESCAPE is under way, a lock retreat
+waits to go back in, a forced hit and run, too hurt to pull (the hit-and-run ladder), the kite would not go back in
+(`K.healthPermits`), or one hit could take more than half our health (`ataxiaBasher_blowMargin`).
+
+**The explorer's affix holds apply to the pull too** (`M._engageHold`, one list that the tick and the pick both
+call): the Hot Springs heal, Haemophiliac, Last Word, the spawn-on-kill affixes and Death's Demise. A pull is an
+engagement, so it waits where the explorer waits. A fight resets those waits (`M._fightResetsWaits`), also with
+the explorer off.
+
+**The decision log.** Each refusal is recorded as `brazier hold: <caller>: <reason>`, each pull as
+`<caller>: the tattoo is ready and the room is empty`. A player without the boon gets no record.
+
+**Tests.** `test_mnem_brazier.lua`: 68 (41 new). The ready line through the real trigger 113, the room-clear
+point through the real `genrunning/004`, each safety refusal, each affix hold through the real line, and the
+owners' real code (basher/001, 009, 018). Each change was broken back (35 mutations, each failed a test).
+
+**Not seen in a wade yet.** How quickly the pull comes after the killing blow; how the Hot Springs cast times
+against a pull with the explorer off; whether a touch that works costs balance or equilibrium. The stall echoes of
+Death's Demise and hidden health still say `[explore] ... moving on` when the pull is what goes on.
+
+---
+
 ## 2026-12-04 - v4.7.617: the six live windows take the LEVI look
 
 **What the player sees.** Stage 2 of `docs/plans/ui-look-migration.md`: every window that the profile builds
