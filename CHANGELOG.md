@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: our "unleash a ... blow" swing is highlighted as a hit
+## 2026-12-07 - v4.7.621: our "unleash a ... blow" swing is highlighted as a hit
 
 **What changed.** The line "Drawing back <weapon>, you unleash a <word> blow at <target>." is now chartreuse and
 bold, the colour of our attacks that land (style guide, section 6, LANDED).
