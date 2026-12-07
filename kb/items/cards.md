@@ -23,7 +23,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 | 5 | a cloak of the Blood Maiden | talisman | One blocked attack per five kills, for 0.78 s of equilibrium; the charge is spent only on a dangerous room. | eq 0.78 s (OURS), 1 charges | With a charge and the cloak switched on (`bmc`), not prone, not under Bravado, no shield up: raise it as its own round when 4+ target denizens are in the room, a listed boss is here, or the next blow is big (hit-and-run room, or a Magi reflection stand the denizens outpace). | built |
 | 6 | a faceless coin | talisman | Heads +10% XP or tails +2% crit for an hour costs 2.0 s of balance and a walk to a tavern; it stacks with other bonuses. | bal 2.0 s (OURS), cd 24 h (BASE) | Before a long hunt outside the tower, flip it by hand in a tavern when it is off cooldown; our triggers read a hand flip and remind 10 minutes before the hour ends. | built |
 | 7 | Matic Ridley | legend_card | A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Built only by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). Proposed: the tower rule outside the tower (3+ denizens, mob above 25%, once per room). | proposed |
-| 8 | the Black Boar | legend_card | Level 3 health regeneration for 3-5 min to us (and followers) for one swing: refills between pulls without sips. Another player drew it with no group visible and got the defence. | bal 2.6 s (ANOTHER PLAYER), 2 charges / 1 h | Proposed: when the Blackboarlegend defence is down and health <= 60%, outside a fight round (no target, or between rooms); 300 s gap. | proposed |
+| 8 | the Black Boar | legend_card | Level 3 health regeneration for 3-5 min to us (and followers) for one swing: refills between pulls without sips. Another player drew it with no group visible and got the defence. | bal 2.6 s (ANOTHER PLAYER), 2 charges / 2 h | Proposed: when the Blackboarlegend defence is down and health <= 60%, outside a fight round (no target, or between rooms); 300 s gap. | proposed |
 | 9 | a black diamond | talisman | 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill. | bal unknown, cd unknown, 10 uses | While the basher runs outside the Mnemosyne, in a room with no target left, with HP and mana high and no aggressor: CRACK DIAMOND once; the basher then kills the elemental as a normal target. | proposed |
 | 10 | Morimbuul | legend_card | A binding stops every swing; one card frees 5 min of a webbing area. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Toggle 'aconfig morim': on 'You begin to struggle free of your entanglement.' while the basher runs, 'cq all;queue addclear free ldeck draw morimbuul'. In Annwyn (Urban) it is drawn again when it fades. | built |
 
@@ -31,25 +31,131 @@ The database of talismans and legend deck cards: what each one does, what it cos
 
 | Card | Kind | Charges now | Effect |
 |---|---|---|---|
+| a declaration of hostility | talisman |  | While carrying this declaration, you will receive a 1.5% bonus to critical hits against denizens that hold feelings of hatred towards you. |
 | a smoke-filled hourglass | talisman |  | Grants access to MEMORY commands without being at Uphimmin's Crown. |
 | a black diamond | talisman | unknown | CRACK it to summon a random elemental; defeating it gives 100 renown and significantly increased experience. Consumable: ten cracks. |
-| a tear of Ethian | talisman |  | Unphases all phased individuals in the location and adjacent ones; also illuminates nearby adventurers with the star sigil effect. |
-| the culling blade | talisman |  | While wielding it, REAP strikes the target and a second denizen of the same type in the room (three targets on Annwyn and in the Underwor... |
+| a tear of Ethian | talisman |  | THROW this tear and all in your current room and those adjacent will be unphased (including you). In addition, everyone unphased in your... |
+| a featureless battle figurine | talisman |  | TURN <figurine> <player> and this battle figurine will change to resemble the player and fight according to their abilities! |
+| a soulfire crucible | talisman |  | Lit in a room, it damages all present whenever deathsight occurs within the area where it is placed. |
+| a withered crypt worm | talisman |  | This worm can be ridden into battle. |
+| the culling blade | talisman |  | While wielding this blade you may utilise a special battlerage attack with the REAP command. This will strike your specified target and a... |
+| a talisman of custody | talisman |  | BREAK the talisman to break off a piece, which you can then hand to an adventurer with less experience than yourself. If that adventurer... |
 | a sycophantic shoulder cape | talisman |  | While worn, each denizen kill adds to our total maximum health, up to 150% of the standard maximum; the bonus depletes if some time passe... |
+| Death's Call | talisman |  | BLOW the bugle: all non-boss denizens in the current area are revived, only those that normally revive in that area. |
+| a tattered swatch of cloth | talisman |  | While carrying this cloth all of your non critical strikes against denizens not upon the prime plane have a 33% chance to gain a 5% damag... |
+| a Dragonskin pack | talisman |  | This special backpack is both lidded and will never decay. It also holds more items than a normal backpack. |
+| a mirror of fae perception | talisman |  | Possessing this mirror will allow you to perceive how many other individuals stand alongside someone who you scry via the farsee ability. |
+| a ring of finality | talisman |  | This is a signet ring artefact themed for the Black Wave. |
+| a scintillating pair of cascading wings | talisman |  | These wings are enchanted to take you to a special clouds room with exits to Shala Khulia, Polyargos, Mysia, Ulangi, Minos, Eirenwaar, Ta... |
+| a Warhorn of Heroes | talisman |  | Challenges another adventurer to a valorous duel. Simply DECLARE CHALLENGE <person> to broadcast your challenge to the world. The intende... |
 | a crumpled map | talisman |  | UNFURL creates a universe map in the location, with the same limitations as other universe methods, plus an extra exit to Tomacula. |
-| a clouded glass lily | talisman |  | DROP LILY gives a short-term boost or hindrance to critical hit severity; a boost is more likely. |
+| a clouded glass lily | talisman |  | By dropping the lily - inspired by the lilies used in the Landmarking that ended several hundred years ago, you will get a short-term boo... |
+| a dwarven lodestone | talisman |  | DROP this lodestone in a mine you own and all miners shall receive increased experience. |
 | a horn of the Hunt (INFO: a Lupine hunting horn) | talisman |  | BLOW HORN AT <type>: any group we LEAD deals 5% more damage to that denizen type for 30 minutes. A denizen of that type must be in the ro... |
-| a figurine of the suffering Maya | talisman |  | Excess damage from our greatest critical hits carries over to the next attack, if we strike swiftly. |
-| a cloak of the Blood Maiden | talisman |  | Works as a Shadowcloak, and drinks the blood of vanquished foes: once it has enough (5 deaths, player kills worth double) we may ACTIVATE... |
+| a figurine of the suffering Maya | talisman |  | This figurine of the mother of humanity shall allow excess damage from your greatest critical hits to carry over to the next attack, if y... |
+| a comet-etched barb | talisman |  | While carrying this barb, meteor arrows you fire will strike your target even if they flee indoors. They must still be outdoors when you... |
+| crystalline panpipes | talisman |  | These enchanted pipes are powerful indeed. You may PLAY PANPIPES <dream>, and all who hear the panpipes shall see that dream next time th... |
+| a finishing hammer | talisman |  | SMITE GROUND WITH HAMMER to strip all magical shields in the location, and knock any who lost their shield prone. This has a one minute c... |
+| a platinum whistle | talisman |  | This is a special whistle which will call all of your pets to you at once. |
+| a splinter of shattered psyche | talisman |  | This splinter will double your rate of corruption while within the plane of the underworld. |
+| a coiled black steel armband | talisman |  | As a devout follower of the Quisalis Mark, this armband bestows a custom deathsight message upon the owner while worn. For kills attribut... |
+| a cloak of the Blood Maiden | talisman |  | A perfect reproduction of the cloak of the storied Quisalis Assassin, Isiva, this cloak functions as a Shadowcloak, and also drinks in th... |
+| the Grandmaster's looking glass | talisman |  | Precisely calibrated, this looking glass will allow the wielder to see the members of the Ivory Mark in the realms. |
+| a Callibian medallion | talisman |  | Replicated from the one worn by the famed Quisalis recruiter, Callibius, this token will bestow an experience bonus to all denizen kills... |
 | a faceless coin | talisman |  | FLIP: heads (Crown of Yggdrasil) = +10% experience for 1 h; tails (Root of the Underworld) = +2% critical hit chance for 1 h; 2% chance t... |
-| a bottled siren's song | talisman |  | On opening the bottle, all who hear it no longer consider us a personal enemy, and cannot enemy us again for a short time; the bottle the... |
+| a skein of sanity | talisman |  | WIND the skein to add time to it while in the Underworld. PULL it to consume the time you've wound onto it, allowing you to act with norm... |
+| a bottled siren's song | talisman |  | Upon OPENing this bottled song, all that hear its enchanting sound shall no longer consider you a personal enemy. They shall also be unab... |
+| suremekh'neina | talisman |  | This legendary mantle conveys both a level 3 health and mana regeneration bonus. |
+| a Brooch of the Tempest | talisman |  | A special version of the Brooch of the Tempest which, when worn, prevents flying adventurers from being blown out of the room by wind. If... |
+| a tophat | talisman |  | With the mysterious top hat, you put items in, and you'll draw a random one out! If you've declared for Maklak, you'll receive ""a debona... |
+| an obsidian hound carving | talisman |  | This carving will reveal to you the adventurers that assist in a deathsight, if you have assists configured to be visible. |
+| a sachet of soothing herbs | talisman |  | You may SHAKE these herbs and for the next minute if someone sleeps you, they will also be slept. These herbs reset 20 minutes after bein... |
+| a vulture's talon | talisman |  | SCRATCH MYSELF WITH TALON gives the caloric defence. |
+| Robes of the wanderer. | talisman |  | These robes serve as robes of the magi and cut all mana useage, but also cut willpower useage to a similar degree as well. |
+| Bakios | legend_card | 3 | Drawing this card will confer a random flask effect upon the user. |
+| Murad | legend_card | 1 | Use your name as a forging descriptor! For example, "Makarios's venomous lash", or "Nicola's spiked platemail". Each charge represents a... |
+| Seasone, the Industrious | legend_card | 3 | DRAW this card FOR ELIXIR or FOR POISON Poison will hit everyone in the room with two doses of loki. This includes yourself. Elixir boost... |
+| Isildur | legend_card | 1 | Draw this card while specifying another player and the the first adventure they complete will be worth double renown. This does not work... |
+| Reiye | legend_card | 1 | Draw this card and be apprised of all adventurers in the land who are visible to your eye, bypassing any obscuring chameleons in the proc... |
+| Roncli | legend_card | 1 | Draw this card while specifying a denizen type, and become aware of all denizens of that type in your area. (e.g LDECK DRAW RONCLI TSOL'D... |
+| Enheduanna | legend_card | 5 | Target a corpse, destroying it and dealing massive mana damage to the originator of said corpse if they are currently a soul. |
+| Han-Silnar | legend_card | 1 | This card will restore one charge to any other legend card of the same suit. |
+| Pazuzu | legend_card | 3 | Summon a blood rain with similar effects to a stormfront, preventing magical travel into the location from more than one room away. Lasts... |
+| King Slith | legend_card | 3 | Stun all souls in room for 15 seconds. A soul stunned in this way has a short immunity after being unstunned before they may be stunned a... |
+| Ugrach | legend_card | 0 | Determine roughly where someone who has embraced death is in the death sequence. |
+| Belladona | legend_card | 2 | To use this card, simply DRAW <card> <recipient>, and if you are standing inside a postal office, you may request the return of any lette... |
+| The Unnamable Horror | legend_card | 1 | Draw this card against a target and your name will shrink from their lips and mind. For one Achaean month, the target will be unable to s... |
+| Maya | legend_card | 3 | Draw this card and the next tattoo the user receives, whether inked by themselves or another, via any means, will complete instantly. NOT... |
+| Centaur | legend_card | 3 | Draw this card targetting someone in the sky above you and pull them down like a tentacle tattoo. Instead of balance knock it can do one... |
+| Eagle | legend_card | 3 | Grants 10% lightning resistance when flying, lasts 1 minute. This will show on DEFS as eaglelegend. |
+| Leopard | legend_card | 3 | Draw this card with a given direction to freeze ground in that adjacent location. |
+| Alligator | legend_card | 3 | Draw this card to significantly reduce the effect of currents upon you while it is in play. Effect lasts 1 minute. This will show on DEF... |
+| Bear | legend_card | 5 | Draw this card to sense everyone afflicted with the stink affliction. Works across planes, but not on people in beds and similar no-farse... |
+| Morimbuul | legend_card | 3 | Shrug off denizen ropes or bindings for five minutes. |
+| Xylthus, the Outcast | legend_card | 3 | Bind a denizen in chains and afflict them with the stun affliction. |
+| Zh'risia | legend_card | 3 | Draw this card and all present will be set ablaze. |
+| Aran'kesh | legend_card | 3 | Draw this card to summon a vulture nest. The nest can hold up to 10 unique items. SHAKE nest to send it away. Nest will never decay or re... |
+| a huge boulder | legend_card | 1 | This card will restore one charge to any other legend card of the same suit. |
+| Horald | legend_card | 3 | Have a chance to reduce your next ship weapon fire balance by 20%. This fades after 3 successful firing reductions. |
+| Icosse, Mirrored Ire | legend_card | 3 | Draw this card to gain a reflection! |
+| Vulkuz, Barrow-lord | legend_card | 2 | Place a random trap in the location. Clothesline, horseshoe, or noose. This trap will target your enemies. This trap cannot be dismantled. |
+| Lordan Colse | legend_card | 3 | Draw this card while aboard a ship and your vessel shall gain a bonus to both its ability to plunder and its ability to resist the plunde... |
+| Yuthka, the daemonic serpent | legend_card | 4 | Draw this card for someone in the local area and you will turn into a meteor arrow, soaring through the sky to strike down your target. Y... |
+| Sir Davis Kephry | legend_card | 3 | DRAW this card at someone and you will come to their defence in a similar fashion to a knight. This shares identical restrictions with th... |
+| Death Knight Lord Kemnast | legend_card | 5 | DRAW this card to destroy a player corpse on the ground and regain 30% health and mana. This does not cost balance but does not work on s... |
+| Camilla | legend_card | 4 | Draw this card and all mutual allies present will immediately begin following you. |
+| Rudolpho Montagenet | legend_card | 2 | Draw this card to bring about a stuttering effect to the current location. This lasts for approximately one minute. Says, tells, and shou... |
+| Travian | legend_card | 3 | Draw this card against a target and both of you will gain the lusted status with each other. |
+| Abbadon | legend_card | 1 | Joker for Somnustra, Noxtra, Lae, Lunastra. Regenerates 1 charge every 12 hours. |
+| Lae | legend_card | 1 | Invoking Lae, the moon of Kunapi, will boost your intelligence at the expense of your constitution, until the next dawn or dusk. |
+| Lunastra | legend_card | 3 | Invoking Lunastra in a given direction will, if that adjacent room is flooded, un-flood it and bring about a tide to flood yours in its p... |
+| Noxtra | legend_card | 2 | Invoking Noxtra will prevent all flight in the room for three minutes. This includes duanathar. |
+| Somnustra | legend_card | 2 | Invoking Somnustra will bestow a restorative effect upon an outdoors location, granting enhanced willpower regen for fifteen minutes. |
+| Covenant Stormcrow | legend_card | 3 | By drawing this card, you may inflict a special battlerage attack against a target, delivering the CHARMED status half of the time and th... |
+| Maran | legend_card | 2 | When drawing this card, you will create a barrier in the location that lasts for 1 minute. This barrier has 5000 health and will absorb 2... |
+| Alcibiades | legend_card | 1 | This card will restore one charge to any other legend card of the same suit. |
+| Ashaxei | legend_card | 1 | Travel to a mutual ally (not on a ship) but on any plane. Stopped by monolith on either end. |
+| Matic Ridley | legend_card | 3 | Your next attack is guaranteed to be a high end crit. |
+| Sycaerunax, the Father of Dragons | legend_card | 3 | IN DRAGONFORM ONLY: On dying via any means, you will be fully restored and fight on for another 10 seconds. After that 10 seconds ends, y... |
+| Yudhishthira | legend_card | 4 | Melt an icewall in a direction. 1 second balance. |
+| Elma | legend_card | 1 | Use this card to reset the cooldown on that scrapper's ability to consume treats. |
+| Jovan | legend_card | 5 | DRAW this card and be informed of all infamous characters currently in the realms, including their level of infamy. |
+| Wavel | legend_card | 4 | DRAW this card against a target, and you will call upon the Chief Inspector's deductive skills to persistently locate them. This ticks ev... |
+| Yozhik | legend_card | 3 | DRAW this card in a direction to create a thornwall! The wall of thorns deals damage and some bleeding when passed through. This respects... |
+| Catarin deSangre, The Just | legend_card | 5 | Heal the health of everyone else in your location. |
+| Lord Nicator, The Chosen One | legend_card | 5 | Grants a 30% experience boost to all groups led by you. The defence lasts 30 minutes. |
+| Severian | legend_card | 5 | Gives the steelmind defence to all mutual allies that stand in your location. |
+| Urania | legend_card | 1 | Drawing this card blankets the area in fog for four minutes. This must be a valid area (no ships, no wilderness, no mines etc). |
+| Gelartha | legend_card | 3 | Draw upon the sun of Loramere, town of Lost Gods, to reveal all shrines in your local area. |
+| Tel'shaen | legend_card | 1 | Draw upon the sun of the Tash'la home world and convert an existing rare mineral into a different one at random. This can only be done on... |
+| Telar | legend_card | 2 | Draw upon the prime sun of Kunapi Island and all native, alive, non-sentient denizens in the area will be restored to their maximum long-... |
+| Agith'maal | legend_card | 2 | Teleports you to before the ruins of Seleucar from anywhere on the Prime Material Plane (not on a ship). Blocked by monolith. Not functio... |
+| Agith'tai, the Netweaver | legend_card | 3 | Grants a defence that lasts 30s which has a chance to give focus afflictions delivered to you to the attacker as well. |
+| Ama-maalier | legend_card | 3 | Make yourself immovable for 10 seconds (including by yourself). |
 
 ## Talismans
+
+### a declaration of hostility (`aegis`)
+
+- kind: talisman; set: Elder Gods; keyword: AEGIS
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:37
+- Effect: While carrying this declaration, you will receive a 1.5% bonus to critical hits against denizens that hold feelings of hatred towards you.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:6-7
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:6-7; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: auto, none. When: Passive while carried: no action; the bonus applies only to denizens that hold hatred toward us. Why: INFO: +1.5% bonus to critical hits against denizens that hold feelings of hatred towards you; how a denizen comes to hate us is not captured.
+  - **wade**: unknown, none. When: Passive while carried. Why: Whether tower denizens hold hatred toward us is not captured.
+  - **pvp**: never, none. When: Not used. Why: Denizens only.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:9-12). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:3-16.
 
 ### a smoke-filled hourglass (`aeon`)
 
 - kind: talisman; set: Fallen Elders; keyword: AEON
-- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:108
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:45
 - Effect: Grants access to MEMORY commands without being at Uphimmin's Crown.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:14-17
 - Command: MEMORY ...; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:16-17; What the MEMORY commands do is not in kb/ (no match for 'Uphimmin' outside this talisman's text).
 - Game lines:
@@ -66,7 +172,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a spool of living mana (`aeyr`)
 
 - kind: talisman; set: Fallen Elders; keyword: AEYR
-- Owned: no; READ; source: kb/items/talismans-fallenelders.md::pieces: essence, winding; Pieces held: essence, winding (the kb page; no raw capture of the piece list). Pieces needed: UNCAPTURED (TALISMAN INFO AEYR lists them).
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:160): 1/4 of 4 pieces. The keyword is in neither talisman table of the list. Earlier note: Pieces held: essence, winding (the kb page; no raw capture of the piece list). Pieces needed: UNCAPTURED (TALISMAN INFO AEYR lists them).
 - Effect: Our critical hits on denizens restore 2% of our mana.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:19-22
 - Command: passive; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:20-22
 - Game lines:
@@ -83,7 +189,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a black diamond (`agatheis`)
 
 - kind: talisman; set: Fallen Elders; keyword: AGATHEIS
-- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:109
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:46
 - Charges now: unknown; UNVERIFIED; source: none; Cracks left unknown; PROBE DIAMOND may show them.
 - Effect: CRACK it to summon a random elemental; defeating it gives 100 renown and significantly increased experience. Consumable: ten cracks.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:24-31
 - Command: CRACK DIAMOND; INFERRED; source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:26-27; INFO says 'CRACKed'; the object word is not given.
@@ -117,8 +223,8 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a tear of Ethian (`aurora`)
 
 - kind: talisman; set: Modern Gods; keyword: AURORA; item id: 344471
-- Owned: yes; CONFIRMED (live); source: kb/raw/logs/ours/2026-10-28_073547_Tabethys.log:1061; Our II list, 2026-10-28.
-- Effect: Unphases all phased individuals in the location and adjacent ones; also illuminates nearby adventurers with the star sigil effect.; WIKI; source: https://wiki.achaea.com/Tear_of_Ethian
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:38; Our II list, 2026-10-28.
+- Effect: THROW this tear and all in your current room and those adjacent will be unphased (including you). In addition, everyone unphased in your area will then be revealed as if they had been illuminated by a star sigil.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:20-21; was 'Unphases all phased individuals in the location and adjacent ones; also illuminates nearby adventurers with the star sigil effect.' from the wiki
 - Command: unknown; UNVERIFIED; source: none; The wiki names no command.
 - Cost:
   - cooldown: unknown; UNVERIFIED; source: none
@@ -136,7 +242,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a coral gauntlet (`caspian`)
 
 - kind: talisman; set: Fallen Elders; keyword: CASPIAN
-- Owned: no; READ; source: kb/items/talismans-fallenelders.md::pieces: plates, straps; Pieces held: plates, straps (the kb page). The straps came from a stocking on 2026-12-01 (kb/raw/events/2026-12-01_fallen-elders-stocking.txt:7).
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list. Earlier note: Pieces held: plates, straps (the kb page). The straps came from a stocking on 2026-12-01 (kb/raw/events/2026-12-01_fallen-elders-stocking.txt:7).
 - Effect: Ferry journeys complete instantly; BUY PASSAGE as normal.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:33-38
 - Cost:
   - cooldown: 15 min (BASE); CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:38
@@ -151,10 +257,27 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **pvp**: never, none. When: Travel only.
 - Notes: Low value for combat. 200 credits.
 
+### a featureless battle figurine (`contendersfigurine`)
+
+- kind: talisman; set: Contenders; keyword: CONTENDERSFIGURINE
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:27
+- Effect: TURN <figurine> <player> and this battle figurine will change to resemble the player and fight according to their abilities!; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:34-35
+- Command: TURN <figurine> <player>; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:34-35
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Copies a player.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: unknown, none. When: The figurine fights according to the abilities of the copied player; strength not captured.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:37-40). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:31-44.
+
 ### a soulfire crucible (`crucible`)
 
 - kind: talisman; set: Death; keyword: CRUCIBLE
-- Owned: unknown; UNVERIFIED; source: none
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:20
 - Effect: Lit in a room, it damages all present whenever deathsight occurs within the area where it is placed.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:37-40
 - Cost:
   - cooldown: 1 h (BASE); CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:41
@@ -170,11 +293,27 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **wade**: never, none. When: No tower use.
   - **pvp**: manual, none. When: In a raid or defence of a held room: light it where the fight is. Why: Area damage on each death; niche.
 
+### a withered crypt worm (`cryptworm`)
+
+- kind: talisman; set: Underworld; keyword: CRYPTWORM
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:31
+- Effect: This worm can be ridden into battle.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:48
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: unknown, none. When: Can be ridden into battle. Why: INFO says no more.
+  - **wade**: unknown, none. When: Same.
+  - **pvp**: unknown, none. When: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:50-53). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:45-56.
+
 ### the culling blade (`cullingblade`)
 
 - kind: talisman; set: Underworld; keyword: CULLINGBLADE; item id: 398949
-- Owned: yes; CONFIRMED (live); source: kb/raw/logs/ours/2026-10-28_073547_Tabethys.log:1062; Our II list (LEVI fight log, opponent Tabethys, our class Runewarden): 'blade398949 the culling blade'. Swung live 2026-11-10, 11-11 and 12-04.
-- Effect: While wielding it, REAP strikes the target and a second denizen of the same type in the room (three targets on Annwyn and in the Underworld).; WIKI; source: https://wiki.achaea.com/Culling_blade; OURS: one swing hit two tash'la for 3756 and 1878 unblockable (kb/raw/live/mnemosyne-tashla-prey_2026-11-10.txt:125-132).
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:29; Our II list (LEVI fight log, opponent Tabethys, our class Runewarden): 'blade398949 the culling blade'. Swung live 2026-11-10, 11-11 and 12-04.
+- Effect: While wielding this blade you may utilise a special battlerage attack with the REAP command. This will strike your specified target and a second creature in your location of the same type (REAP UNDEAD) for instance. On the dangerous planes of Annwyn and Underworld, reap will hit a third target as well. This consumes the same amount of rage and rage balance as a standard high damage rage attack, and also does the same damage.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:60-63; was 'While wielding it, REAP strikes the target and a second denizen of the same type in the room (three targets on Annwyn and in the Underworld).' from the wiki
 - Command: REAP <target>; CONFIRMED-in-code; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua::return "reap "..target..sp; Trigger 342 matches the game's swing line.
 - Target: target + one more denizen of the same type in the room; WIKI; source: https://wiki.achaea.com/Culling_blade
 - Cost:
@@ -207,10 +346,27 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/016_Rage_Floor.lua` `bash floor` - `bash floor culling`
 - Notes: Pieces (WIKI): hilt, edge, metal, curse. The 1505 damage named in a basher/001 comment is not sourced. Keyword CULLINGBLADE is from talismanKB (READ).
 
+### a talisman of custody (`custodytalisman`)
+
+- kind: talisman; set: Underworld; keyword: CUSTODYTALISMAN
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:32
+- Effect: BREAK the talisman to break off a piece, which you can then hand to an adventurer with less experience than yourself. If that adventurer dies while you are both in the realms, while you are wearing the talisman of custody, you will take their experience loss in their place. Each time you use the talisman each month, the experience cost will increase: at first you will only lose the same experience they would. After ten deaths, you will lose 10% of the experience they would and 90% of the experience loss you would have suffered had you died yourself in their place. The talisman will break on the tenth death, but it recharges all of its uses once a month. SHAKE the talisman to make it whole again if you change your mind, and TOUCH it to see who currently holds the piece.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:78-84
+- Command: BREAK talisman; SHAKE talisman; TOUCH talisman; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:78-84; INFO names the verb; the keyword argument is INFERRED.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Shares the experience loss of another player.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:86-89). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:75-98.
+
 ### a set of silver scales (`daedalus`)
 
 - kind: talisman; set: Fallen Elders; keyword: DAEDALUS
-- Owned: no; READ; source: kb/items/talismans-fallenelders.md::no pieces; No pieces held.
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list. Earlier note: No pieces held.
 - Effect: BALANCE the scales to set both endurance and willpower to the average of the two.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:40-44
 - Command: BALANCE SCALES; INFERRED; source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:42-43; INFO: 'BALANCE them'.
 - Cost:
@@ -229,7 +385,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a candle of cessation (`deathcandle`)
 
 - kind: talisman; set: Death; keyword: DEATHCANDLE
-- Owned: unknown; UNVERIFIED; source: none
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list.
 - Effect: With it in our possession, CONSIDER a denizen to see how long it has been alive.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:52-55
 - Game lines:
   - success: UNCAPTURED
@@ -244,7 +400,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a sycophantic shoulder cape (`deathcape`)
 
 - kind: talisman; set: Death; keyword: DEATHCAPE
-- Owned: yes; CONFIRMED (live); source: kb/raw/live/2026-12-04_deathcape-kill-line-two-rows.txt:5-6; Worn; 79 cape kill lines in our buffer on 2026-12-04.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:18; Worn; 79 cape kill lines in our buffer on 2026-12-04.
 - Effect: While worn, each denizen kill adds to our total maximum health, up to 150% of the standard maximum; the bonus depletes if some time passes without a kill. Not against loyal entities.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:18-25
 - Command: passive (worn); CONFIRMED (HELP); source: kb/raw/live/2026-12-04_talisman-info-deathcape.txt:4-5
 - Duration: 180 s from the last kill to the reset (ANOTHER PLAYER: unnamed player, through the maintainer 2026-12-04); TOLD; source: kb/raw/players/deathcape-reset-user-2026-12-04.txt:3; HELP gives no time. Conflict #87; the code measures the real reset from GMCP maxhp. Our old window used 240 s.
@@ -281,7 +437,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a cowled practice dummy (`deathdummy`)
 
 - kind: talisman; set: Death; keyword: DEATHDUMMY
-- Owned: unknown; UNVERIFIED; source: none
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4.
 - Effect: Works like a standard practice dummy but can occasionally kill the user.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:67-70
 - Game lines:
   - success: UNCAPTURED
@@ -296,7 +452,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Death's Call (`deathscall`)
 
 - kind: talisman; set: Death; keyword: DEATHSCALL
-- Owned: unknown; UNVERIFIED; source: none; No capture of it in kb/raw or use in src_new.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:17
 - Effect: BLOW the bugle: all non-boss denizens in the current area are revived, only those that normally revive in that area.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:27-35
 - Command: BLOW BUGLE; INFERRED; source: kb/raw/help/19.24.2_death-talismans.txt:29; HELP: 'When this bugle is BLOWn'.
 - Cost:
@@ -317,10 +473,78 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **wade**: never, none. When: Not in the tower. Why: Tower denizens are not an area's reviving population; UNVERIFIED.
   - **pvp**: never, none. When: No PvP use.
 
+### a tattered swatch of cloth (`deucalion`)
+
+- kind: talisman; set: Modern Gods; keyword: DEUCALION
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:39
+- Effect: While carrying this cloth all of your non critical strikes against denizens not upon the prime plane have a 33% chance to gain a 5% damage bonus.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:102-103
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:102-103; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: unknown, none. When: Passive while carried: 33% chance of +5% damage on non-critical strikes, only against denizens off the Prime plane. Why: Which of our bash areas lie off the Prime plane is UNVERIFIED.
+  - **wade**: unknown, none. When: Passive while carried. Why: Whether the tower counts as not upon the Prime plane is not captured.
+  - **pvp**: never, none. When: Not used. Why: Denizens only.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:105-108). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:99-112.
+
+### a Dragonskin pack (`dragonskinpack`)
+
+- kind: talisman; set: Wonders; keyword: DRAGONSKINPACK
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:6
+- Effect: This special backpack is both lidded and will never decay. It also holds more items than a normal backpack.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:116
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:116; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: manual, none. When: Use it as the gold or loot pack (`levi setup basher goldpack <id>`). Why: INFO: lidded, never decays, holds more than a normal backpack. Which pack the maintainer's goldpack id is, is not known.
+  - **wade**: never, none. When: Not used. Why: No loot to carry in the tower.
+  - **pvp**: never, none. When: Not used. Why: No effect.
+- Notes: 5 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:118-122). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:113-125.
+
+### a mirror of fae perception (`faemirror`)
+
+- kind: talisman; set: Planes; keyword: FAEMIRROR
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:33
+- Effect: Possessing this mirror will allow you to perceive how many other individuals stand alongside someone who you scry via the farsee ability.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:129-130
+- Command: passive (farsee); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:129-130; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Farsee only.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: manual, built. When: Farsee shows how many people stand alongside the scried player; the locate reply adds that count.
+    - hook: `src_new/triggers/levi_ataxia/for_levi/leviticus/locate/001_Locate_Logic.lua` `As you gaze into a mirror of fae perception` - tempRegexTrigger that waits for the mirror line
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:132-135). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:126-139.
+
+### a ring of finality (`finalityring`)
+
+- kind: talisman; set: Black Wave; keyword: FINALITYRING
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:21
+- Effect: This is a signet ring artefact themed for the Black Wave.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:143
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: INFO gives no effect: a themed signet ring.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:145-148). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:140-151.
+
 ### a lichen-mottled gravestone (`gravestone`)
 
 - kind: talisman; set: Death; keyword: GRAVESTONE
-- Owned: unknown; UNVERIFIED; source: none
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list.
 - Effect: PLANT it in a location; after EMBRACEing death we resurrect there. Anyone may DESPOIL it until re-planted. Works only for deaths on the continent of Sapience.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:43-50
 - Command: PLANT GRAVESTONE; INFERRED; source: kb/raw/help/19.24.2_death-talismans.txt:45
 - Limits:
@@ -335,10 +559,43 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **wade**: never, none. When: The tower is not on Sapience; UNVERIFIED.
   - **pvp**: manual, none. When: Plant it near a raid target to return faster. Why: Travel after death only.
 
+### a scintillating pair of cascading wings (`islandwings`)
+
+- kind: talisman; set: Seafaring; keyword: ISLANDWINGS
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:16
+- Effect: These wings are enchanted to take you to a special clouds room with exits to Shala Khulia, Polyargos, Mysia, Ulangi, Minos, Eirenwaar, Tasur'ke, and shipwrecks in the Tears of Sarapis.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:155-156
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: manual, none. When: Travel to the clouds room with exits to Shala Khulia, Polyargos, Mysia, Ulangi, Minos, Eirenwaar, Tasur'ke and the Tears of Sarapis shipwrecks, to reach an island hunting ground. Why: Use not captured; command not stated in INFO.
+  - **wade**: never, none. When: Not used. Why: Travel.
+  - **pvp**: never, none. When: Not used. Why: Travel.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:158-161). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:152-165.
+
+### a Warhorn of Heroes (`ivorywarhorn`)
+
+- kind: talisman; set: Marks; keyword: IVORYWARHORN
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:13
+- Effect: Challenges another adventurer to a valorous duel. Simply DECLARE CHALLENGE <person> to broadcast your challenge to the world. The intended target can then ACCEPT or DECLINE your CHALLENGE.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:169-170
+- Command: DECLARE CHALLENGE <person>; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:169-170
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: A duel challenge to a player.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: manual, none. When: Duel challenge; the target may ACCEPT or DECLINE.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:172-175). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:166-179.
+
 ### a crumpled map (`khalas`)
 
 - kind: talisman; set: Fallen Elders; keyword: KHALAS
-- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:105
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:42
 - Effect: UNFURL creates a universe map in the location, with the same limitations as other universe methods, plus an extra exit to Tomacula.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:46-54
 - Command: UNFURL MAP, then TOUCH <place>; INFERRED; source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:48-49; INFO says only 'UNFURLing this map'; the TOUCH step is inferred from the universe tarot route in our mapper (fling universe at ground, wait, touch <place>).
 - Cost:
@@ -365,8 +622,8 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a clouded glass lily (`lily`)
 
 - kind: talisman; set: Historical; keyword: LILY
-- Owned: yes; CONFIRMED (live); source: kb/raw/logs/2026-11-03_shikudo-group-alias.txt:285-290; Our screen (party led by Tabethys): '(LEVI): Glass lily: dropping 3 (hourly).' (:38) then three drop lines. The code names the maintainer as the owner (024_Glass_Lily.lua, ataxia_isMaintainer).
-- Effect: DROP LILY gives a short-term boost or hindrance to critical hit severity; a boost is more likely.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/024_Glass_Lily.lua::you will get a short-term boost or hindrance to critical hit severity; TALISMAN INFO LILY as quoted in the code comment; the raw text is not filed. WIKI (https://wiki.achaea.com/Clouded_glass_lily): boost lasts 1.5 days, hindrance half a day; more lilies extend the duration, not the strength.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:8; Our screen (party led by Tabethys): '(LEVI): Glass lily: dropping 3 (hourly).' (:38) then three drop lines. The code names the maintainer as the owner (024_Glass_Lily.lua, ataxia_isMaintainer).
+- Effect: By dropping the lily - inspired by the lilies used in the Landmarking that ended several hundred years ago, you will get a short-term boost or hinderance to critical hit bonus. Getting a boost is more likely than being hindered.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:183-184; was 'DROP LILY gives a short-term boost or hindrance to critical hit severity; a boost is more likely.' from src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/024_Glass_Lily.lua
 - Command: DROP LILY; CONFIRMED (live); source: kb/raw/logs/2026-11-03_shikudo-group-alias.txt:285
 - Duration: 36 h (boost); 12 h (hindrance) (BASE); WIKI; source: https://wiki.achaea.com/Clouded_glass_lily; Our code treats it as an hourly effect (LILY_EVERY = 3600). INFERRED (OURS): DEF on 2026-12-02 showed 'You have a critical hit bonus lasting 8 hours and 36 minutes.' and 'You have a critical hit penalty lasting 4 hours and 6 minutes.' (kb/raw/live/coin_flip_2026-12-02.txt:8-9), likely the lily's boost and hindrance running at once.
 - Cost:
@@ -402,10 +659,27 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Conflicts: #92 (kb/CONFLICTS.md)
 - Notes: Set: WIKI 'Historical talisman set' (https://wiki.achaea.com/Clouded_glass_lily); the 2014 announcement calls it the 'Historic' set, gifted with purchases of 100 cr or more (https://www.achaea.com/news/announce/4059). Pieces (WIKI): petals, stem, stamen, bulb, pistil. Key 'lily' follows the TALISMAN INFO keyword the code quotes.
 
+### a dwarven lodestone (`lodestone`)
+
+- kind: talisman; set: Races; keyword: LODESTONE
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:24
+- Effect: DROP this lodestone in a mine you own and all miners shall receive increased experience.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:198
+- Command: DROP LODESTONE (in a mine we own); CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:198; INFO names the verb; the keyword argument is INFERRED.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Mining experience only.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:200-203). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:195-206.
+
 ### a horn of the Hunt (INFO: a Lupine hunting horn) (`lupus`)
 
 - kind: talisman; set: Fallen Elders; keyword: LUPUS
-- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:107
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:44
 - Effect: BLOW HORN AT <type>: any group we LEAD deals 5% more damage to that denizen type for 30 minutes. A denizen of that type must be in the room. It counts for us only while we lead a group.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:56-64
 - Command: BLOW HORN AT <type>; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:58-59; The example type is UNDEAD; the list of valid types is UNCAPTURED.
 - Target: a denizen type present in the room; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:61
@@ -439,7 +713,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a ceremonial blade of the Magistrar (`matsuhama`)
 
 - kind: talisman; set: Fallen Elders; keyword: MATSUHAMA
-- Owned: no; READ; source: kb/items/talismans-fallenelders.md::pieces: hilt, pommel; Pieces held: hilt, pommel (the kb page).
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list. Earlier note: Pieces held: hilt, pommel (the kb page).
 - Effect: After we defeat a player in single combat, a blood spatter stays in the room for one Achaean month and names us as the victor.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:66-72
 - Command: passive; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:68-70
 - Game lines:
@@ -455,8 +729,8 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a figurine of the suffering Maya (`mayafigurine`)
 
 - kind: talisman; set: Races; keyword: MAYAFIGURINE; item id: 134080
-- Owned: yes; CONFIRMED (live); source: kb/raw/logs/ours/2026-10-28_073547_Tabethys.log:1057; Our II list: 'figurine134080 a figurine of the suffering Maya'; its line appears in our live captures.
-- Effect: Excess damage from our greatest critical hits carries over to the next attack, if we strike swiftly.; WIKI; source: https://wiki.achaea.com/Figurine_of_the_suffering_Maya; OURS: the line comes right after an overkill blow (24544 damage, then 'slain'): kb/raw/live/magi_aoe_base_2026-12-03.txt:41-43.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:25; Our II list: 'figurine134080 a figurine of the suffering Maya'; its line appears in our live captures.
+- Effect: This figurine of the mother of humanity shall allow excess damage from your greatest critical hits to carry over to the next attack, if you strike swiftly.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:210-211; was 'Excess damage from our greatest critical hits carries over to the next attack, if we strike swiftly.' from the wiki
 - Command: passive; WIKI; source: https://wiki.achaea.com/Figurine_of_the_suffering_Maya
 - Duration: unknown; UNVERIFIED; source: none; How long 'strikes swiftly' allows is unknown.
 - Game lines:
@@ -474,7 +748,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a gavel of the First Judge (`miramar`)
 
 - kind: talisman; set: Fallen Elders; keyword: MIRAMAR
-- Owned: no; CONFIRMED (live); source: kb/raw/events/2026-12-01_fallen-elders-stocking.txt:8; Pieces held: the head (stocking 2026-12-01); the kb page says 'piece: sounding block' and does not list the head. Which pieces are held is UNVERIFIED.
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list. Earlier note: Pieces held: the head (stocking 2026-12-01); the kb page says 'piece: sounding block' and does not list the head. Which pieces are held is UNVERIFIED.
 - Effect: POINT the gavel at yourself or another player to reveal all adventurers who have declared that player an enemy.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:74-78
 - Command: POINT GAVEL AT <player|me>; INFERRED; source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:76-78
 - Cost:
@@ -493,7 +767,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a spiralled loop of mortal coil (`mortalcoil`)
 
 - kind: talisman; set: Death; keyword: MORTALCOIL
-- Owned: unknown; UNVERIFIED; source: none
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Not in the pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:156-162), which lists only brainjar, golemgateway, aeyr and thoth, each 1/4. The keyword is in neither talisman table of the list.
 - Effect: BREAK the coil and we die shortly after.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:62-64
 - Cost:
   - cooldown: 30 min (BASE); CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:65
@@ -507,11 +781,114 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **wade**: never, none. When: No use.
   - **pvp**: never, none. When: No use (denies a kill at most).
 
+### a comet-etched barb (`ourania`)
+
+- kind: talisman; set: Modern Gods; keyword: OURANIA
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:40
+- Effect: While carrying this barb, meteor arrows you fire will strike your target even if they flee indoors. They must still be outdoors when you initially fire the meteors, and this only applies to arrows (not star tarot or similar).; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:224-225
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:224-225; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Only the carrier's own meteor arrows; no class of ours fires them (UNVERIFIED for every class).
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:227-230). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:221-234.
+
+### crystalline panpipes (`panpipes`)
+
+- kind: talisman; set: Races; keyword: PANPIPES
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:26
+- Effect: These enchanted pipes are powerful indeed. You may PLAY PANPIPES <dream>, and all who hear the panpipes shall see that dream next time they sleep and would normally dream. Additionally, these panpipes will induce sleep in all that hear them, stripping the insomnia defence if present and causing the hearer to fall asleep if it is not.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:238-240
+- Command: PLAY PANPIPES <dream>; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:238-240
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: unknown, none. When: Sleep for all who hear it. Why: Whether denizens hear it is not captured.
+  - **wade**: never, none. When: Not used. Why: Would sleep our own group.
+  - **pvp**: manual, none. When: Mass sleep: strips insomnia if present, else the hearers fall asleep (our own group too).
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:242-245). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:235-250.
+
+### a finishing hammer (`phaestus`)
+
+- kind: talisman; set: Elder Gods; keyword: PHAESTUS
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:36
+- Effect: SMITE GROUND WITH HAMMER to strip all magical shields in the location, and knock any who lost their shield prone. This has a one minute cooldown.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:254-255
+- Command: SMITE GROUND WITH HAMMER; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:254-255
+- Cost:
+  - cooldown: 60 s (BASE); CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:254-255; INFO: "one minute cooldown".
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: unknown, none. When: Strips all magical shields in the location and knocks those who lost a shield prone; one minute cooldown. Why: No capture of a denizen shield in our bash areas was searched for.
+  - **wade**: unknown, none. When: Same.
+  - **pvp**: manual, none. When: Mass shield strip with prone; one minute cooldown.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:257-260). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:251-264.
+
+### a platinum whistle (`platinumwhistle`)
+
+- kind: talisman; set: Wonders; keyword: PLATINUMWHISTLE
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:7
+- Effect: This is a special whistle which will call all of your pets to you at once.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:268
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Calls pets; none of our systems keeps pets.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 5 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:270-274). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:265-277.
+
+### a splinter of shattered psyche (`psychesplinter`)
+
+- kind: talisman; set: Underworld; keyword: PSYCHESPLINTER
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:30
+- Effect: This splinter will double your rate of corruption while within the plane of the underworld.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:281
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:281; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Doubles our corruption rate in the Underworld: a drawback.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:283-286). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:278-289.
+
+### a coiled black steel armband (`quisalisarmband`)
+
+- kind: talisman; set: Marks; keyword: QUISALISARMBAND
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:11
+- Effect: As a devout follower of the Quisalis Mark, this armband bestows a custom deathsight message upon the owner while worn. For kills attributed to the wearer, adventurers will see: In accordance with the traditions of the Quisalis Mark, Killer has assassinated Victim.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:293-295
+- Command: passive (worn); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:293-295; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: A deathsight message only.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: manual, none. When: Wear it for the kill message; no combat effect.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:297-300). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:290-305.
+
 ### a cloak of the Blood Maiden (`quisaliscloak`)
 
 - kind: talisman; set: Marks; keyword: QUISALISCLOAK
-- Owned: yes; CONFIRMED (live); source: kb/raw/live/bloodshield_eq_2026-12-01.txt:3-5; ACTIVATE BLOODSHIELD raised the shield in our client with our (LEVI) echo; our 2026-12-04 death log shows us drawing the cloak (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:3916). docs/my-artefacts.md lists it under 'Wishlist (To Acquire)': stale.
-- Effect: Works as a Shadowcloak, and drinks the blood of vanquished foes: once it has enough (5 deaths, player kills worth double) we may ACTIVATE BLOODSHIELD, a shield that blocks the next attack against us. With no kill for 3 minutes the blood reserves deplete.; WIKI; source: https://wiki.achaea.com/Cloak_of_the_Blood_Maiden; Same words as TALISMAN INFO QUISALISCLOAK quoted in basher/001 ('Once it has drunk in enough blood'); the raw INFO text is not filed.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:15; ACTIVATE BLOODSHIELD raised the shield in our client with our (LEVI) echo; our 2026-12-04 death log shows us drawing the cloak (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt:3916). docs/my-artefacts.md lists it under 'Wishlist (To Acquire)': stale.
+- Effect: A perfect reproduction of the cloak of the storied Quisalis Assassin, Isiva, this cloak functions as a Shadowcloak, and also drinks in the blood of vanquished foes. Once it has drunk in enough blood (5 deaths, player kills are worth double) the cloak will allow the owner to ACTIVATE BLOODSHIELD, providing a shield that will block the next attack against you. Be warned, the cloak's thirst for blood must be sated, failing to make a kill within 3 minutes will cause the blood reserves to deplete.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:309-313; was 'Works as a Shadowcloak, and drinks the blood of vanquished foes: once it has enough (5 deaths, player kills worth double) we may ACTIVATE BLOODSHIELD, a shield that blocks the next attack against us. With no kill for 3 minutes the blood reserves deplete.' from the wiki
 - Command: ACTIVATE BLOODSHIELD; CONFIRMED (live); source: kb/raw/live/bloodshield_eq_2026-12-01.txt:1-5
 - Target: self; blocks the next attack; WIKI; source: https://wiki.achaea.com/Cloak_of_the_Blood_Maiden
 - Duration: until the next attack; WIKI; source: https://wiki.achaea.com/Cloak_of_the_Blood_Maiden; How long it lasts with no attack, and whether it survives a room change, are UNCAPTURED (kb/defences/README.md).
@@ -556,10 +933,44 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/012_Blood_Maiden_Cloak.lua` `^bmc$` - on/off
 - Notes: Pieces (WIKI): cloth, embroidery, lining, hood. Full defence facts: kb/defences/README.md 'Bloodshield'; basher rules: .claude/projects/basher/05-safety-systems.md 'Blood Maiden Cloak'. Not captured: the no-charge refusal; the charge line (769) is known only from the trigger.
 
+### the Grandmaster's looking glass (`quisalislookingglass`)
+
+- kind: talisman; set: Marks; keyword: QUISALISLOOKINGGLASS
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:14
+- Effect: Precisely calibrated, this looking glass will allow the wielder to see the members of the Ivory Mark in the realms.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:329-330
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:329-330; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Shows Ivory Mark members.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: No combat effect.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:332-335). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:326-339.
+
+### a Callibian medallion (`quisalismedallion`)
+
+- kind: talisman; set: Marks; keyword: QUISALISMEDALLION
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:12
+- Effect: Replicated from the one worn by the famed Quisalis recruiter, Callibius, this token will bestow an experience bonus to all denizen kills inside the Ivory Tower.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:343-344
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:343-344; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: INFO: experience bonus for denizen kills inside the Ivory Tower only.
+  - **wade**: unknown, none. When: Passive: bonus experience for denizen kills inside the Ivory Tower. Why: Whether the Mnemosyne tower is the Ivory Tower is not captured (no match in kb/mechanics for "Ivory Tower").
+  - **pvp**: never, none. When: Not used. Why: Denizen kills only.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:346-349). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:340-353.
+
 ### a faceless coin (`raclawice`)
 
 - kind: talisman; set: Fallen Elders; keyword: RACLAWICE
-- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:106; Held list pasted 2026-12-01; flipped live 2026-12-02 (kb/raw/live/coin_flip_2026-12-02.txt:12-15).
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:43; Held list pasted 2026-12-01; flipped live 2026-12-02 (kb/raw/live/coin_flip_2026-12-02.txt:12-15).
 - Effect: FLIP: heads (Crown of Yggdrasil) = +10% experience for 1 h; tails (Root of the Underworld) = +2% critical hit chance for 1 h; 2% chance to land on its edge and give both. Stacks with similar bonuses. Needs a location suitable for gossip (a tavern or similar).; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:80-93
 - Command: FLIP COIN; CONFIRMED (live); source: kb/raw/live/coin_flip_2026-12-02.txt:11-15
 - Target: self; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:82-91
@@ -604,11 +1015,28 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/mnemosyne/129_Coin_Too_Soon.lua` `Fate will not be tempted twice so soon` - cooldown line
 - Notes: The tails and edge lines are UNCAPTURED: ataxiaGoWade_readSide reads them from the TALISMAN INFO words (Root of the Underworld, edge). No expire line is known; our own timer says when the hour is over. The DEF row (trigger 122) is the only game statement of time left.
 
+### a skein of sanity (`sanityskein`)
+
+- kind: talisman; set: Underworld; keyword: SANITYSKEIN
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:28
+- Effect: WIND the skein to add time to it while in the Underworld. PULL it to consume the time you've wound onto it, allowing you to act with normal balance while under the effects of the Underworld.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:357-358
+- Command: WIND <skein>, PULL <skein>; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:357-358; INFO names the verb; the keyword argument is INFERRED.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: unknown, none. When: Only in the Underworld: WIND adds time, PULL spends it to act with normal balance. Why: We have no capture of bashing in the Underworld.
+  - **wade**: never, none. When: Not used. Why: Underworld only.
+  - **pvp**: never, none. When: Not used. Why: Underworld only.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:360-363). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:354-367.
+
 ### a bottled siren's song (`sirensong`)
 
 - kind: talisman; set: Races; keyword: SIRENSONG; item id: 527390
-- Owned: yes; CONFIRMED (live); source: kb/raw/logs/ours/2026-10-28_073547_Tabethys.log:1065; Our II list, 2026-10-28; not seen since.
-- Effect: On opening the bottle, all who hear it no longer consider us a personal enemy, and cannot enemy us again for a short time; the bottle then needs a recovery period.; WIKI; source: https://wiki.achaea.com/Bottled_siren%27s_song
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:23; Our II list, 2026-10-28; not seen since.
+- Effect: Upon OPENing this bottled song, all that hear its enchanting sound shall no longer consider you a personal enemy. They shall also be unable to consider you an enemy again for a short time. Opening comes with a recovery period in which you may not OPEN the bottle again.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:371-373; was 'On opening the bottle, all who hear it no longer consider us a personal enemy, and cannot enemy us again for a short time; the bottle then needs a recovery period.' from the wiki
 - Command: OPEN BOTTLE; WIKI; source: https://wiki.achaea.com/Bottled_siren%27s_song; Wiki: 'Upon opening the bottle'. The exact syntax is read from that text; no capture.
 - Cost:
   - cooldown: none; WIKI; source: https://wiki.achaea.com/Bottled_siren%27s_song; 'a recovery period', length not stated.
@@ -622,10 +1050,47 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **wade**: never, none. When: No denizen effect.
   - **pvp**: manual, none. When: When hunted by players who have personally enemied us, to drop those enemy flags. Why: Only personal enemy status; it does not stop city or order enemies. UNVERIFIED in game.
 
+### suremekh'neina (`suremekh'neina`)
+
+- kind: talisman; set: Black Wave; keyword: SUREMEKH'NEINA
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:22
+- Effect: This legendary mantle conveys both a level 3 health and mana regeneration bonus.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:387
+- Command: passive (worn); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:387; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: auto, none. When: Worn mantle: level 3 health and mana regeneration. Wear it whenever we hunt. Why: INFO: conveys both a level 3 health and mana regeneration bonus.
+    - setting wearWhile = always (first setting)
+  - **wade**: auto, none. When: Same: regeneration between ripples.
+  - **pvp**: manual, none. When: Worn regeneration; wear it.
+- Code:
+  - `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/033_Artefacts.lua` `Suremekh'neina has health_regen and mana_regen` - a comment: the artefact power table counts its regeneration on two items (not a use of the talisman)
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:389-392). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:384-395.
+
+### a Brooch of the Tempest (`tempestbrooch`)
+
+- kind: talisman; set: Conclave; keyword: TEMPESTBROOCH
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:10
+- Effect: A special version of the Brooch of the Tempest which, when worn, prevents flying adventurers from being blown out of the room by wind. If you've declared for Maklak, you'll receive ""a glacial sapphire brooch"", and if you're supporting Yudhishthira, you'll receive ""a lava cameo brooch.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:399-401
+- Command: passive (worn); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:399-401; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Wind and flying only.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:403-406). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:396-411.
+
 ### a desiccated willow branch (`thoth`)
 
 - kind: talisman; set: Fallen Elders; keyword: THOTH
-- Owned: no; READ; source: kb/items/talismans-fallenelders.md::pieces: bark, silence, wood; Pieces held: bark, silence, wood (the kb page).
+- Owned: no; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:5-47; Pieces table (kb/raw/talismans/2026-12-07_talisman_list.txt:161): 1/4 of 4 pieces. The keyword is in neither talisman table of the list. Earlier note: Pieces held: bark, silence, wood (the kb page).
 - Effect: When we slay another adventurer, their soul is muted until they return to life, like telepathy isolation.; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:95-101
 - Command: passive; CONFIRMED (HELP); source: kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:97-99
 - Cost:
@@ -641,10 +1106,64 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - **pvp**: auto, none. When: Passive once complete: a player we kill cannot use telepathy until they return to life. Why: In a raid, a dead enemy cannot relay calls by telepathy. Moderate PvP value; INFERRED (what 'soul mute' blocks beyond telepathy is not stated).
 - Notes: 800 credits; three pieces held, so it may be closest to complete (pieces needed UNCAPTURED).
 
+### a tophat (`tophat`)
+
+- kind: talisman; set: Conclave; keyword: TOPHAT
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:9
+- Effect: With the mysterious top hat, you put items in, and you'll draw a random one out! If you've declared for Maklak, you'll receive ""a debonair white top hat"", and if you're supporting Yudhishthira, you'll receive ""a decadent black top hat.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:415-417
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: auto, built. When: Every gold pickup outside a round runs `get gold` then `put gold in tophat` for the maintainer (ataxia_goldGrab). Why: INFERRED that the maintainer's `tophat` is this talisman (its keyword is tophat).
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/038_Own_Items.lua` `put gold in " .. LEVITICUS.goldHat` - ataxia_goldGrab; the `pgp` alias does the same
+  - **wade**: never, none. When: Not used. Why: No gold to stash in the tower.
+  - **pvp**: never, none. When: Not used. Why: No effect.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:419-422). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:412-427.
+
+### an obsidian hound carving (`twilight`)
+
+- kind: talisman; set: Elder Gods; keyword: TWILIGHT
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:35
+- Effect: This carving will reveal to you the adventurers that assist in a deathsight, if you have assists configured to be visible.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:431-432
+- Command: passive (carried); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:431-432; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: Deathsight assist names only.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: never, none. When: Not used. Why: Same.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:434-437). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:428-441.
+
+### a sachet of soothing herbs (`valnurana`)
+
+- kind: talisman; set: Elder Gods; keyword: VALNURANA
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:34
+- Effect: You may SHAKE these herbs and for the next minute if someone sleeps you, they will also be slept. These herbs reset 20 minutes after being used and the effect is lost after it fires.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:445-446
+- Command: SHAKE herbs; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:445-446; INFO names the verb; the keyword argument is INFERRED.
+- Duration: 1 minute (BASE); CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:445-446
+- Cost:
+  - cooldown: 20 min (BASE); CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:445-446; INFO: "resets 20 minutes after use".
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: never, none. When: Not used. Why: A sleep retaliation.
+  - **wade**: never, none. When: Not used. Why: Same.
+  - **pvp**: manual, none. When: SHAKE the herbs: for the next minute anyone who sleeps us is slept too. Resets 20 minutes after use; the effect is lost after it fires. Why: A counter to a sleep lock.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:448-451). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:442-455.
+
 ### a vulture's talon (`vulturetalon`)
 
 - kind: talisman; set: Death; keyword: VULTURETALON
-- Owned: unknown; UNVERIFIED; source: src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/022_User_Config.lua::u.artefacts.talon = u.artefacts.talon or false; Our code supports it behind a setting that defaults off; no capture shows we hold it.
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:19
 - Effect: SCRATCH MYSELF WITH TALON gives the caloric defence.; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:57-60
 - Command: SCRATCH MYSELF WITH TALON; CONFIRMED (HELP); source: kb/raw/help/19.24.2_death-talismans.txt:59
 - Cost:
@@ -670,18 +1189,36 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Conflicts: #93 (kb/CONFLICTS.md)
 - Notes: The cooldown is stamped on the send (no line captured), against the maintainer's rule 'stamp cooldowns on the game's line'.
 
+### Robes of the wanderer. (`wandererrobes`)
+
+- kind: talisman; set: Wanderer; keyword: WANDERERROBES
+- Owned: yes; CONFIRMED (live); source: kb/raw/talismans/2026-12-07_talisman_list.txt:41
+- Effect: These robes serve as robes of the magi and cut all mana useage, but also cut willpower useage to a similar degree as well.; CONFIRMED (HELP); source: kb/raw/talismans/2026-12-07_talisman_info.txt:459-460
+- Command: passive (worn); INFERRED; source: kb/raw/talismans/2026-12-07_talisman_info.txt:459-460; INFO states no command; the effect works while carried or worn.
+- Game lines:
+  - success: UNCAPTURED
+  - refusal: UNCAPTURED
+  - cooldown: UNCAPTURED
+  - expire: UNCAPTURED
+- Uses:
+  - **bash**: manual, none. When: Wear instead of other robes while bashing if it frees mana and willpower; whether it stacks with the robes of the Magi is not captured. Why: INFO: works as robes of the magi, cuts all mana usage and willpower usage to a similar degree.
+    - setting wearWhile = bashing and wading (first setting)
+  - **wade**: manual, none. When: Same as bashing.
+  - **pvp**: manual, none. When: Wear it when mana or willpower is the limit.
+- Notes: 4 pieces (kb/raw/talismans/2026-12-07_talisman_info.txt:462-465). TALISMAN INFO answer: kb/raw/talismans/2026-12-07_talisman_info.txt:456-469.
+
 ## Legend deck cards (full records)
 
 ### Malvoc, the unholy (`malvoc`)
 
 - kind: legend_card
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Each soul in area will heal you 5%, every 10 souls cures an affliction.; WIKI; source: https://wiki.achaea.com/Mystical_cards; docs/legend-deck.md adds 'halve their mana'. Not in ldm.db.
-- Command: LDECK DRAW MALVOC; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and for each soul in the local area you will be healed for 5% of your hp and said souls will have their mana halved. For every ten souls present you will also be cured of an affliction.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:729-732; was 'Each soul in area will heal you 5%, every 10 souls cures an affliction.' from the wiki
+- Command: ldeck draw malvoc; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:728
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
-  - regen_hours: 2 h per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki writes '2/hrs'; docs/legend-deck.md '1/2hr'.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:733
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:733
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -704,13 +1241,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Bakios (`bakios`)
 
 - kind: legend_card; suit: Aesthetes; collection: Renowned; joker: Makesh; ldm_key: Bakios
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Drawing this card will confer a random flask effect upon the user.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bakios"] = {; Wiki: Drawing this card will confer a random flask effect upon the user.
-- Command: LDECK DRAW BAKIOS; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:14
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:14; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Drawing this card will confer a random flask effect upon the user.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:313
+- Command: ldeck draw bakios; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:312
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bakios"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bakios"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:314
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:314
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -732,14 +1270,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Makesh (`makesh`)
 
 - kind: legend_card; suit: Aesthetes; collection: Renowned; ldm_key: Makesh
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Murad, Bakios, Maim, Reinhold. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw makesh <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:332-333; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw makesh <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:331
 - Target: one card of its suit: Murad, Bakios, Maim, Reinhold; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Makesh"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Makesh"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Makesh"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Murad, Bakios, Maim, Reinhold. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:334
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:334
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -766,13 +1304,13 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Reinhold (`reinhold`)
 
 - kind: legend_card; suit: Aesthetes; collection: Renowned; joker: Makesh; ldm_key: Reinhold
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card to produce a random food item from the NDS cooking list!; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reinhold"] = {; Wiki: Draw this card to produce a random food item from the NDS cooking list.
-- Command: LDECK DRAW REINHOLD; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card to produce a random food item from the NDS cooking list!; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:308
+- Command: ldeck draw reinhold; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:307
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reinhold"] = {; The wiki agrees (4).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reinhold"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:309
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:309
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -794,15 +1332,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### the Black Boar (`blackboar`)
 
 - kind: legend_card; suit: Ancients; collection: Historical; joker: Sheep; ldm_key: BlackBoar
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card to give everyone in your group (including yourself) level 3 health regeneration! Must be the leader. Duration 3-5 minutes. Overrides other forms of levelled health regeneration.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["BlackBoar"] = {; Wiki: Give yourself and everyone following you level 3 health regeneration for 3 to 5 minutes.
-- Command: ldeck draw blackboar; INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16; Another player's command, followed by the success line at :19.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAW this card to give everyone in your group (including yourself) level 3 health regeneration! You must be the leader of the group when you draw this card. Duration of regeneration will be between 3-5 minutes. This overrides other forms of levelled health regeneration.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:212-216; was 'Draw this card to give everyone in your group (including yourself) level 3 health regeneration! Must be the leader. Duration 3-5 minutes. Overrides other forms of levelled health regeneration.' from ldm.db
+- Command: ldeck draw blackboar; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:211
 - Target: self and followers (wiki); 'everyone in your group, must be the leader' (ldm.db); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Duration: 180-300 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["BlackBoar"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); MEASURED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; 'Balance used: 2.6s.' after this card's draw; our balance (Nimble trait) not measured. The draw costs balance, not equilibrium (the prompt drops x).
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["BlackBoar"] = {; CONFLICT: the wiki (https://wiki.achaea.com/Mystical_cards) says 3 charges.
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["BlackBoar"] = {; Wiki regen column: '1/2hr'. CONFLICT: ldm rate 1 h per charge; the wiki and docs/legend-deck.md say one per 2 h.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:217
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:217; was 1 from ldm.db
 - Limits:
   - Blackboarlegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:27; The game's DEF ALL list names this defence (the list of every defence, not ours).
   - Overrides other forms of levelled health regeneration.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["BlackBoar"] = {; If we already have a higher regeneration level it may lower it; not verified.
@@ -833,19 +1371,19 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["BlackBoar"] = {` - ldm.db record
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
-- Conflicts: #89 (kb/CONFLICTS.md)
+- Conflicts: #89, #95 (kb/CONFLICTS.md)
 - Notes: ldm.matchFullName cannot resolve 'the Black Boar' (tokens the/Black/Boar; the key is BlackBoar), so our charge and refusal triggers never update this card's count.
 
 ### Rurin (`rurin`)
 
 - kind: legend_card; suit: Ancients; collection: Historical; joker: Sheep; ldm_key: Rurin
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw to restock a denizen shop to maximum capacity! Only works for shops where you use WARES (not ASK denizen WARES). Does not affect the Itinerant Bazaar or commodity shops.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rurin"] = {; Wiki: Instantly restocks a denizen shop (not their personal wares or Itinerant Bazaar) to maximum capacity.
-- Command: LDECK DRAW RURIN; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAW this card to restock a denizen shop to maximum capacity! This only works for shops where you use WARES not ASK <denizen> WARES. This card does not affect the Itinerant Bazaar or commodity shops.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:196-199; was 'Draw to restock a denizen shop to maximum capacity! Only works for shops where you use WARES (not ASK denizen WARES). Does not affect the Itinerant Bazaar or commodity shops.' from ldm.db
+- Command: ldeck draw rurin; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:195
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rurin"] = {; The wiki agrees (1).
-  - regen_hours: 2 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rurin"] = {; Wiki regen column: '1/2hr'.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:200
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:200
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -867,15 +1405,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Seasone, the Industrious (`seasone`)
 
 - kind: legend_card; suit: Ancients; collection: Historical; joker: Sheep; ldm_key: Seasone
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Code comment says our 'for elixir' draw was refused live 2026-07-31 (not a capture).
-- Effect: DRAW FOR ELIXIR or FOR POISON. Poison will hit everyone in the room with two doses of loki (includes yourself). Elixir boosts health elixir effectiveness by 10% for 5 minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Seasone"] = {; Wiki: Choosing Elixir or Poison boosts health elixir effectiveness for owner by ten percent or gives everyone in the room two hits of Loki.
-- Command: ldeck draw seasone elixir | ldeck draw seasone poison; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::ldeck draw seasone elixir; Bare variant; 'ldeck draw seasone for elixir' was refused (code comment: live 2026-07-31; no kb/raw capture).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:49
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:49; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: DRAW this card FOR ELIXIR or FOR POISON Poison will hit everyone in the room with two doses of loki. This includes yourself. Elixir boosts your health elixir's effectiveness by 10% for 5 minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:204-207; was 'DRAW FOR ELIXIR or FOR POISON. Poison will hit everyone in the room with two doses of loki (includes yourself). Elixir boosts health elixir effectiveness by 10% for 5 minutes.' from ldm.db
+- Command: ldeck draw seasone; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:203; was 'ldeck draw seasone elixir | ldeck draw seasone poison' from src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua
 - Target: ELIXIR: self; POISON: everyone in the room including self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Seasone"] = {
 - Duration: 300 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Seasone"] = {; ELIXIR variant: 5 minutes.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); MEASURED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:1-4; 'Balance used: 2.6s.' after this card's draw; our balance (Nimble trait) not measured. The draw costs balance, not equilibrium (the prompt drops x).
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Seasone"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Seasone"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:208
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:208
 - Limits:
   - Seasonelegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:218; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -915,14 +1454,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### A Sheep (`sheep`)
 
 - kind: legend_card; suit: Ancients; collection: Historical; ldm_key: Sheep
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Vellis, BlackBoar, Seasone, Rurin. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw sheep <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:221-222; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw sheep <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:220
 - Target: one card of its suit: Vellis, BlackBoar, Seasone, Rurin; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sheep"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sheep"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sheep"] = {; Wiki: 1 per 24 h. ldm.db text: 'Joker for Vellis, BlackBoar, Seasone, Rurin. Regenerates 1 charge every 12 hours.' CONFLICT: ldm rate 12 disagrees with the wiki (24 h).
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:223
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:223
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -953,14 +1492,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Vellis (`vellis`)
 
 - kind: legend_card; suit: Ancients; collection: Historical; joker: Sheep; ldm_key: Vellis
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Drawing this card will pull people down from trees or flying elevation!; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vellis"] = {; Wiki: 'Knock adventurers from trees or from flying elevation'. ldm.db short: 'Tentacle Tat effect'. A classlead report names it as a common answer to fliers: 'most teams are either going to be butterfly bombed, or vellis'd' (kb/raw/classleads/reports/280.txt:8).
-- Command: ldeck draw vellis <target>; READ; source: docs/legend-deck.md::ldeck draw vellis target; Whether it takes a target or hits all in the room is UNVERIFIED (wiki says 'adventurers', plural). General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAWing this card will pull people down from trees or flying elevation!; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:191
+- Command: ldeck draw vellis; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:190; was 'ldeck draw vellis <target>' from docs/legend-deck.md
 - Target: adventurers in the trees or flying above the room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vellis"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vellis"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vellis"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:192
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:192
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -981,14 +1520,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Isildur (`isildur`)
 
 - kind: legend_card; suit: Ancientstaff; collection: Champions; ldm_key: Isildur
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Give someone else double renown on their next adventure (doesn't stack with theme bonus).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Double renown for target.'
-- Command: ldeck draw isildur <adventurer>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Isildur"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:31
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:31; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card while specifying another player and the the first adventure they complete will be worth double renown. This does not work on yourself and does not stack with the daily theme bonus, but does not consume the daily theme bonus either.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:851-854; was "Give someone else double renown on their next adventure (doesn't stack with theme bonus)." from the wiki
+- Command: ldeck draw isildur <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:850; was 'ldeck draw isildur <adventurer>' from ldm.db
 - Target: another adventurer; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Isildur"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 24 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Isildur"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:855
+  - regen_hours: 24 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:855
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1008,14 +1548,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Jaizsur (`jaizsur`)
 
 - kind: legend_card; suit: Ancientstaff; collection: Champions; ldm_key: Jaizsur
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Lift yourself and another into the skies.; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Self and target fly.' The wiki lists it in the joker block but as a normal card of the Ancientstaff suit, which has no joker.
-- Command: ldeck draw jaizsur <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jaizsur"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a target in a suitable location and both you and they shall be lifted into the skies. Note: This will not function during Championship Worldgames.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:880-882; was 'Lift yourself and another into the skies.' from the wiki
+- Command: ldeck draw jaizsur; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:879; was 'ldeck draw jaizsur <target>' from ldm.db
 - Target: us and one other adventurer (ally or enemy UNVERIFIED); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jaizsur"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jaizsur"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:883
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:883
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1035,14 +1575,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Reiye (`reiye`)
 
 - kind: legend_card; suit: Ancientstaff; collection: Champions; ldm_key: Reiye
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: See a version of QW with all chameleons revealed.; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Chameleon bypassed quick-wits.'
-- Command: ldeck draw reiye; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reiye"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:46
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:46; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card and be apprised of all adventurers in the land who are visible to your eye, bypassing any obscuring chameleons in the process. (i.e You will see a version of QW with any chameleons revealed); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:872-875; was 'See a version of QW with all chameleons revealed.' from the wiki
+- Command: ldeck draw reiye; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:871
 - Target: none (a who-list); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reiye"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Reiye"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:876
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:876
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1062,14 +1603,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Roncli (`roncli`)
 
 - kind: legend_card; suit: Ancientstaff; collection: Champions; ldm_key: Roncli
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: See all denizens of a specified type in your area; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Learn mobtypes for area.'
-- Command: ldeck draw roncli <type>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:47
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:47; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card while specifying a denizen type, and become aware of all denizens of that type in your area. (e.g LDECK DRAW RONCLI TSOL'DASI will list all Tsol'dasi in the area); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:865-867; was 'See all denizens of a specified type in your area' from the wiki
+- Command: ldeck draw roncli; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:864; was 'ldeck draw roncli <type>' from the wiki
 - Target: a denizen type in our area; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Roncli"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Roncli"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:868
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:868
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1089,14 +1631,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Shakti (`shakti`)
 
 - kind: legend_card; suit: Ancientstaff; collection: Champions; ldm_key: Shakti
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Turn a stonewall into rubble.; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Destroy any stonewall.'
-- Command: ldeck draw shakti <direction>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Shakti"] = {; Direction UNVERIFIED. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card in a direction, and any stonewall barring that path shall be reduced to rubble in its place.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:859-860; was 'Turn a stonewall into rubble.' from the wiki
+- Command: ldeck draw shakti; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:858; was 'ldeck draw shakti <direction>' from ldm.db
 - Target: a stonewall; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Shakti"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Shakti"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Shakti"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:861
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:861
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1116,14 +1658,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Grimlath, the old snow tiger (`grimlath`)
 
 - kind: legend_card; suit: Animals; collection: Historical; joker: Penelope; ldm_key: Grimlath
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: DRAW this card and benefit from the PACING defence for two minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Grimlath"] = {; Wiki: Gives pacing defense for two minutes.
-- Command: LDECK DRAW GRIMLATH; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAW this card and benefit from the PACING defence for a period of two minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:465-466; was 'DRAW this card and benefit from the PACING defence for two minutes.' from ldm.db
+- Command: ldeck draw grimlath; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:464
 - Duration: 120 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Grimlath"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Grimlath"] = {; The wiki agrees (5).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Grimlath"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:467
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:467
 - Limits:
   - Pacing; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:184; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -1148,15 +1690,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Patches (`patches`)
 
 - kind: legend_card; suit: Animals; collection: Historical; joker: Penelope; ldm_key: Patches
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Inflicts 30 seconds of no waterwalk enchantments or water weird defences. Other methods of crossing water function as normal.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {; Wiki: 'Inflict 30 seconds of no water walking of any form.'
-- Command: ldeck draw patches <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Inflicts 30 seconds of no waterwalk enchantments or water weird defences. Other methods of crossing water function as normal.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:459-460
+- Command: ldeck draw patches <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:458
 - Target: an adventurer; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {
 - Duration: 30 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:461
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:461
 - Limits:
   - Other ways of crossing water still work.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Patches"] = {
 - Game lines:
@@ -1177,14 +1719,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Penelope (`penelope`)
 
 - kind: legend_card; suit: Animals; collection: Historical; ldm_key: Penelope
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Patches, Scorn, Grimlath, Chenubis. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw penelope <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:480-481; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw penelope <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:479
 - Target: one card of its suit: Patches, Scorn, Grimlath, Chenubis; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Penelope"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Penelope"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Penelope"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Patches, Scorn, Grimlath, Chenubis. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:482
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:482
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1211,14 +1753,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Enheduanna (`enheduanna`)
 
 - kind: legend_card; suit: Betrayed and Betrayers; collection: Nemesis; joker: Han-silnar; ldm_key: Enheduanna
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Target a corpse, destroying it and dealing massive mana damage to the originator of said corpse if they are currently a soul.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Enheduanna"] = {
-- Command: ldeck draw enheduanna <corpse>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Enheduanna"] = {; The card targets a corpse. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:25
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:25; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: Target a corpse, destroying it and dealing massive mana damage to the originator of said corpse if they are currently a soul.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:89-90
+- Command: ldeck draw enheduanna; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:88; was 'ldeck draw enheduanna <corpse>' from ldm.db
 - Target: an adventurer's corpse whose owner is a soul; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Enheduanna"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Enheduanna"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Enheduanna"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:91
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:91
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1238,14 +1781,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Han-Silnar (`han-silnar`)
 
 - kind: legend_card; suit: Betrayed and Betrayers; collection: Nemesis; ldm_key: Han-silnar
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Slith, Pazuzu, Enheduanna, Ugrach. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw han-silnar <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:27
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:27; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:101-102; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw han-silnar <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:100
 - Target: one card of its suit: Slith, Pazuzu, Enheduanna, Ugrach; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Han-silnar"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Han-silnar"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Han-silnar"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Slith, Pazuzu, Enheduanna, Ugrach. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:103
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:103
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1272,15 +1816,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Pazuzu (`pazuzu`)
 
 - kind: legend_card; suit: Betrayed and Betrayers; collection: Nemesis; joker: Han-silnar; ldm_key: Pazuzu
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Summon a blood rain with similar effects to a stormfront, preventing magical travel into the location from more than one room away.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Pazuzu"] = {; Wiki: Summons blood rain, blocking magical travel into a location for 1 minute.
-- Command: legenddeck draw pazuzu; INFERRED; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/002_Pazuzu_(Not_Magical_Travel).lua::legenddeck draw pazuzu
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:45
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:45; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Summon a blood rain with similar effects to a stormfront, preventing magical travel into the location from more than one room away. Lasts 1 minute.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:82-84; was 'Summon a blood rain with similar effects to a stormfront, preventing magical travel into the location from more than one room away.' from ldm.db
+- Command: ldeck draw pazuzu; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:81; was 'legenddeck draw pazuzu' from src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/002_Pazuzu_(Not_Magical_Travel).lua
 - Target: the room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Pazuzu"] = {
 - Duration: 60 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Pazuzu"] = {; ldm short 'Prevent FT 1 min'.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Pazuzu"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Pazuzu"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:85
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:85
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -1305,14 +1850,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### King Slith (`slith`)
 
 - kind: legend_card; suit: Betrayed and Betrayers; collection: Nemesis; joker: Han-silnar; ldm_key: Slith
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Stun all souls in room for 15 seconds. A soul stunned in this way has a short immunity after being unstunned before they may be stunned again.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Slith"] = {; Wiki: Stun all souls in the room for 15s.
-- Command: LDECK DRAW SLITH; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:51
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:51; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Stun all souls in room for 15 seconds. A soul stunned in this way has a short immunity after being unstunned before they may be stunned again.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:75-77
+- Command: ldeck draw slith; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:74
 - Duration: 15 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Slith"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Slith"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Slith"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:78
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:78
 - Limits:
   - A short immunity after the stun ends.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Slith"] = {
 - Game lines:
@@ -1336,13 +1882,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ugrach (`ugrach`)
 
 - kind: legend_card; suit: Betrayed and Betrayers; collection: Nemesis; joker: Han-silnar; ldm_key: Ugrach
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Determine roughly where someone who has embraced death is in the death sequence. Infinite charges.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ugrach"] = {
-- Command: ldeck draw ugrach <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ugrach"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:57
+- Charges now: 0 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:57; 0 of 0 as the game shows it (max 0, timer 0); ldm.db treats Ugrach as unlimited, max 99; HELP says "Infinite charges." (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:96-97)
+- Effect: Determine roughly where someone who has embraced death is in the death sequence.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:95-96; was 'Determine roughly where someone who has embraced death is in the death sequence. Infinite charges.' from ldm.db
+- Command: ldeck draw ugrach; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:94; was 'ldeck draw ugrach <target>' from ldm.db
 - Target: an adventurer who has embraced death; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ugrach"] = {
 - Cost:
-  - charges_max: 99 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ugrach"] = {; ldm.db stores 99 as a stand-in for infinite; the wiki says 'Infinite'.
-  - regen_hours: 0 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ugrach"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: infinite (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:96-97; Game text: "Infinite charges." The LDECK LIST shows Ugrach as 0 of 0 (kb/raw/legenddeck/2026-12-07_ldeck_list.txt:57); ldm.db stores 99 as a stand-in. was 99 from ldm.db
+  - regen_hours: 0 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:96-97; No regeneration is given for an infinite card; the LDECK LIST charge timer is 0 (kb/raw/legenddeck/2026-12-07_ldeck_list.txt:57).
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1358,19 +1905,20 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Code:
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Ugrach"] = {` - the ldm.db entry (text, max, rate)
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `if card == "Ugrach" then` - ldm shows infinite charges for it
+- Conflicts: #95 (kb/CONFLICTS.md)
 
 ### Dreyvos (`dreyvos`)
 
 - kind: legend_card; suit: Catacombs; collection: Damned; joker: Slug
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Next poison based attack deals zero damage. Fades after 1 minute.; WIKI; source: https://wiki.achaea.com/Mystical_cards; The defence name Dreyvoslegend is in the game's list (kb/raw/live/def_all-defences_2026-10-10.txt:83). Whether it voids a poison hit on us (most likely, a defence on us) or our own is not stated.
-- Command: ldeck draw dreyvos; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and the next poison based attack to hit you will deal zero damage. This effect fades naturally in one minute if it has not fired.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:714-716; was 'Next poison based attack deals zero damage. Fades after 1 minute.' from the wiki
+- Command: ldeck draw dreyvos; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:713
 - Target: self; INFERRED; source: kb/raw/live/def_all-defences_2026-10-10.txt:83; It is a defence of ours (Dreyvoslegend).
 - Duration: 1 minutes (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:717
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:717
 - Limits:
   - Damage only: an affliction the poison gives is not named.; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Game lines:
@@ -1390,15 +1938,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Rhuzios (`rhuzios`)
 
 - kind: legend_card; suit: Catacombs; collection: Damned; joker: Slug
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: If target true dies in room, corpse goes straight to inventory.; WIKI; source: https://wiki.achaea.com/Mystical_cards; docs/legend-deck.md row 77: 'Wrap target in bandages (3 min) - pull corpse to inv on death'. Not in ldm.db.
-- Command: ldeck draw rhuzios <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Wrap your foe in bandages for three minutes. If they true die in your room (and a corpse that can be picked up would be generated), you get the corpse straight into your inventory.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:707-709; was 'If target true dies in room, corpse goes straight to inventory.' from the wiki
+- Command: ldeck draw rhuzios <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:706
 - Target: an adventurer; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Duration: unknown; UNVERIFIED; source: none; The suit table removed from docs/legend-deck.md on 2026-12-07 said 3 min; it named no source, and the wiki row names no duration.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:710
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:710
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1417,11 +1965,12 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Slug (`slug`)
 
 - kind: legend_card; suit: Catacombs; collection: Damned
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; HELP gives this card no effect text (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:735-737).
+- Command: ldeck draw slug; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:736
 - Cost:
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
-  - regen_hours: 12 h per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:737
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:737
 - Game lines:
   - success: UNCAPTURED
   - refusal:
@@ -1439,14 +1988,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ulgase (`ulgase`)
 
 - kind: legend_card; suit: Catacombs; collection: Damned; joker: Slug
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Fast travel to random graveyard.; WIKI; source: https://wiki.achaea.com/Mystical_cards; docs/legend-deck.md row 79: 'Teleport to random graveyard'. Not in ldm.db.
-- Command: ldeck draw ulgase; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card to teleport to a random graveyard (some more unpleasant than others!). Can only be drawn on Sapience and the Prime Material Plane, and is also blocked by a monolith (and respects room hinders).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:721-724; was 'Fast travel to random graveyard.' from the wiki
+- Command: ldeck draw ulgase; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:720
 - Target: self (travel); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:725
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:725
 - Limits:
   - The destination is random; monolith behaviour is not stated.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1467,15 +2016,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### The Unnamable Horror (`horror`)
 
 - kind: legend_card; suit: Estranged; collection: Loveless; joker: Sallust; ldm_key: Horror
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw against a target and your name will shrink from their lips. For one Achaean month, the target cannot speak your name aloud. For half an Achaean day, they cannot recall your name telepathically. You need not be in the room with the target.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horror"] = {; Wiki: Causes target to be unable to speak your name, telepathically for half a day, aloud for a month.
-- Command: ldeck draw horror <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; Our alias lhor sends 'legenddeck draw horror for <target>'; the 'for' form is not verified.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:29
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:29; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card against a target and your name will shrink from their lips and mind. For one Achaean month, the target will be unable to speak your name aloud. For half an Achaean day, they will be unable to recall your name to communicate it telepathically as well. You need not be in the room with the target, though you may only affect one target at a time.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:432-437; was 'Draw against a target and your name will shrink from their lips. For one Achaean month, the target cannot speak your name aloud. For half an Achaean day, they cannot recall your name telepathically. You need not be in the room with the target.' from ldm.db
+- Command: ldeck draw horror; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:431; was 'ldeck draw horror <target>' from the wiki
 - Target: a player anywhere; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horror"] = {
 - Duration: aloud 1 Achaean month, telepathically half an Achaean day (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horror"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horror"] = {; The wiki agrees (1).
-  - regen_hours: 30 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horror"] = {; Wiki regen column: '1/30hrs'.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:438
+  - regen_hours: 30 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:438
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -1499,14 +2049,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Sallust (`sallust`)
 
 - kind: legend_card; suit: Estranged; collection: Loveless; ldm_key: Sallust
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Maya, Belladona, Zsarachnor, Horror. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw sallust <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:442-443; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw sallust <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:441
 - Target: one card of its suit: Maya, Belladona, Zsarachnor, Horror; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sallust"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sallust"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sallust"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Maya, Belladona, Zsarachnor, Horror. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:444
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:444
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1533,15 +2083,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Zsarachnor (`zsarachnor`)
 
 - kind: legend_card; suit: Estranged; collection: Loveless; joker: Sallust; ldm_key: Zsarachnor
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card against a target while specifying another adventurer. The target will consider that person as a personal enemy for 30 seconds. Target must be in the room; the person to enemy need not be.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {
-- Command: ldeck draw zsarachnor <target> <adventurer>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {; The card text needs a second name ('while specifying another adventurer'); docs/legend-deck.md shows only 'ldeck draw zsarachnor target'. Argument order UNVERIFIED.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a target while specifying the name of another adventurer, and the target will consider that person as a personal enemy for 30 seconds. e.g DRAW ZSARACHNOR NICOLA ICTINUS and Nicola will enemy Ictinus. They will betray even against a former ally, and will be unable to unenemy the adventurer for the duration, after which their allegiance will return to its previous state. The target adventurer must be in the room with you - the adventurer you wish them to enemy need not be.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:404-411; was 'Draw this card against a target while specifying another adventurer. The target will consider that person as a personal enemy for 30 seconds. Target must be in the room; the person to enemy need not be.' from ldm.db
+- Command: ldeck draw zsarachnor <target> <enemy>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:403; was 'ldeck draw zsarachnor <target> <adventurer>' from ldm.db
 - Target: an adventurer in the room; the one to enemy can be elsewhere; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {
 - Duration: 30 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 2 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zsarachnor"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:412
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:412
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1562,14 +2112,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Crixos (`crixos`)
 
 - kind: legend_card; suit: Fracturedstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card against a denizen target and afflict them with inhibit.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw crixos <denizen>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a denizen target and afflict them with inhibit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:935
+- Command: ldeck draw crixos; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:934; was 'ldeck draw crixos <denizen>' from the wiki
 - Target: a denizen; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:936
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:936
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1589,14 +2139,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Farrah (`farrah`)
 
 - kind: legend_card; suit: Fracturedstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card and bestow a probability effect upon the location, causing those who resurrect via starburst to have a chance to strip starburst from others present.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw farrah; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and bestow a probability effect upon the location, causing those who resurrect via starburst to have a chance to strip starburst from others present.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:928-930
+- Command: ldeck draw farrah; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:927
 - Target: the room; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:931
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:931
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1614,15 +2164,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Imyrr (`imyrr`)
 
 - kind: legend_card; suit: Fracturedstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card and consume 80 battlerage to fully heal all adventurers present.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw imyrr; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and consume 80 battlerage to fully heal all adventurers present.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:940-941
+- Command: ldeck draw imyrr; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:939
 - Target: all adventurers in the room (we are one, INFERRED); WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
   - battlerage: 80 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:942
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:942
 - Limits:
   - Costs 80 battlerage.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1646,14 +2196,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Tesha (`tesha`)
 
 - kind: legend_card; suit: Fracturedstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card and afflict all denizens present with aeon.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw tesha; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and afflict all denizens present with aeon.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:923
+- Command: ldeck draw tesha; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:922
 - Target: all denizens in the room; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:924
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:924
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1674,14 +2224,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Veldrin (`veldrin`)
 
 - kind: legend_card; suit: Fracturedstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card and your next cataclysm vibration will enjoy six room range instead of five.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw veldrin; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and your next cataclysm vibration will enjoy a six-room range, instead of five.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:946-947; was 'Draw this card and your next cataclysm vibration will enjoy six room range instead of five.' from the wiki
+- Command: ldeck draw veldrin; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:945
 - Target: self; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:948
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:948
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1699,14 +2249,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Centaur (`centaur`)
 
 - kind: legend_card; suit: Hunterblood; collection: Hunt; joker: Eel; ldm_key: Centaur
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw targeting someone in the sky above you and pull them down like a tentacle tattoo. Instead of balance knock it can do one of: stun/entangle/balance knock (equal chance).; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Centaur"] = {; Wiki: 'Pull a specified person from the air with chance to give them balance knock, short stun, or entanglement.'
-- Command: ldeck draw centaur <target>; READ; source: docs/legend-deck.md::ldeck draw centaur target; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:20
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:20; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card targetting someone in the sky above you and pull them down like a tentacle tattoo. Instead of balance knock it can do one of the following (same chance for each to occur): - Balance knock like tentacle. - A short stun. - Entangle (ropes).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:652-657; was 'Draw targeting someone in the sky above you and pull them down like a tentacle tattoo. Instead of balance knock it can do one of: stun/entangle/balance knock (equal chance).' from ldm.db
+- Command: ldeck draw centaur <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:651
 - Target: an adventurer in the sky above us; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Centaur"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Centaur"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Centaur"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:658
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:658
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1728,14 +2279,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Eagle (`eagle`)
 
 - kind: legend_card; suit: Hunterblood; collection: Hunt; joker: Eel; ldm_key: Eagle
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Grants 10% lightning resistance when flying, lasts 1 minute. Shows on DEFS as eaglelegend.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eagle"] = {; Wiki: 10% electric resistance when flying for 1 minute.
-- Command: LDECK DRAW EAGLE; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:23
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:23; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Grants 10% lightning resistance when flying, lasts 1 minute. This will show on DEFS as eaglelegend.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:646-647; was 'Grants 10% lightning resistance when flying, lasts 1 minute. Shows on DEFS as eaglelegend.' from ldm.db
+- Command: ldeck draw eagle; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:645
 - Duration: 60 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eagle"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eagle"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eagle"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:648
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:648
 - Limits:
   - Eaglelegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:87; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -1759,14 +2311,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Eel (`eel`)
 
 - kind: legend_card; suit: Hunterblood; collection: Hunt; ldm_key: Eel
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Eagle, Centaur, Leopard. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw eel <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Eagle, Centaur, Leopard. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card. HELP gives this card no effect text (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:660-662).
+- Command: ldeck draw eel; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:661; was 'ldeck draw eel <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one card of its suit: Eagle, Centaur, Leopard; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eel"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eel"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eel"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Eagle, Centaur, Leopard. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:662
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:662
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1793,14 +2345,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Hippo (`hippo`)
 
 - kind: legend_card; suit: Hunterblood; collection: Hunt; joker: Eel
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Throw an adventurer in the room in a specified direction. Blocked by anything that would stop beckon.; WIKI; source: https://wiki.achaea.com/Mystical_cards; docs/legend-deck.md row 69: 'Throw someone in specified direction'. Not in ldm.db.
-- Command: ldeck draw hippo <target> <direction>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. Argument order UNVERIFIED. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card to throw someone in a specified direction. This can be stopped by standard antibeckon strategies (walls, block, prone etc).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:633-635; was 'Throw an adventurer in the room in a specified direction. Blocked by anything that would stop beckon.' from the wiki
+- Command: ldeck draw hippo; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:632; was 'ldeck draw hippo <target> <direction>' from the wiki
 - Target: an adventurer in our room; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:636
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:636
 - Limits:
   - Blocked by anything that stops beckon.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1822,14 +2374,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Leopard (`leopard`)
 
 - kind: legend_card; suit: Hunterblood; collection: Hunt; joker: Eel; ldm_key: Leopard
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw with a given direction to freeze ground in that adjacent location.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Leopard"] = {; Wiki: 'Freeze ground in an adjacent location'.
-- Command: ldeck draw leopard <direction>; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Leopard"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:35
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:35; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card with a given direction to freeze ground in that adjacent location.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:640-641; was 'Draw with a given direction to freeze ground in that adjacent location.' from ldm.db
+- Command: ldeck draw leopard <direction>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:639
 - Target: the adjacent room in the given direction; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Leopard"] = {
 - Cost:
   - balance: 2.3 s (ANOTHER PLAYER: an anonymous classlead submitter, 'with diadem'); READ; source: kb/raw/classleads/reports/55.txt:8; 'Leopard takes 2.3 seconds.' The report does not say balance or equilibrium. Other draws printed 'Balance used: 2.6s.' (kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:4).
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Leopard"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Leopard"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:642
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:642
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -1851,14 +2404,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Alligator (`alligator`)
 
 - kind: legend_card; suit: Huntersoul; collection: Hunt; joker: Jarbo; ldm_key: Alligator
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw to significantly reduce the effect of currents upon you for 1 minute. Shows on DEFS as alligatorlegend.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alligator"] = {; Wiki: Reduce effect of river currents for 1 minute.
-- Command: LDECK DRAW ALLIGATOR; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:10
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:10; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card to significantly reduce the effect of currents upon you while it is in play. Effect lasts 1 minute. This will show on DEF BRIEF as alligatorlegend.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:683-685; was 'Draw to significantly reduce the effect of currents upon you for 1 minute. Shows on DEFS as alligatorlegend.' from ldm.db
+- Command: ldeck draw alligator; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:682
 - Duration: 60 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alligator"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alligator"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alligator"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:686
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:686
 - Limits:
   - Alligatorlegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:10; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -1882,14 +2436,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Bear (`bear`)
 
 - kind: legend_card; suit: Huntersoul; collection: Hunt; joker: Jarbo; ldm_key: Bear
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to sense everyone afflicted with the stink affliction. Works across planes, but not on people in beds and similar no-farsee locations.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {
-- Command: ldeck draw bear; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:15
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:15; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card to sense everyone afflicted with the stink affliction. Works across planes, but not on people in beds and similar no-farsee locations.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:669-671; was 'Draw to sense everyone afflicted with the stink affliction. Works across planes, but not on people in beds and similar no-farsee locations.' from ldm.db
+- Command: ldeck draw bear; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:668
 - Target: everyone with the stink affliction; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:672
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:672
 - Limits:
   - Not people in beds or other no-farsee places.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Bear"] = {
 - Game lines:
@@ -1910,14 +2465,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Jarbo (`jarbo`)
 
 - kind: legend_card; suit: Huntersoul; collection: Hunt; ldm_key: Jarbo
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Scorpion, Alligator, Whitewolf, Bear. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw jarbo <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:698-699; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw jarbo <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:697
 - Target: one card of its suit: Scorpion, Alligator, Whitewolf, Bear; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jarbo"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jarbo"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Jarbo"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Scorpion, Alligator, Whitewolf, Bear. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:700
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:700
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -1944,14 +2499,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Scorpion (`scorpion`)
 
 - kind: legend_card; suit: Huntersoul; collection: Hunt; joker: Jarbo; ldm_key: Scorpion
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw with a direction to put firewalls in that direction's line of sight up to 3 rooms away if a wall can be raised.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {; Wiki: 'Raise firewalls in rooms in line-of-sight up to three rooms away.'
-- Command: ldeck draw scorpion <direction>; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card with a direction and it will put firewalls in that direction's line of sight up to 3 rooms away if a wall can be raised.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:676-678; was "Draw with a direction to put firewalls in that direction's line of sight up to 3 rooms away if a wall can be raised." from ldm.db
+- Command: ldeck draw scorpion <direction>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:675
 - Target: up to 3 rooms in a straight line in the given direction; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:679
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:679
 - Limits:
   - Only where a wall can be raised.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Scorpion"] = {
 - Game lines:
@@ -1975,14 +2530,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Wolf (white wolf) (`whitewolf`)
 
 - kind: legend_card; suit: Huntersoul; collection: Hunt; joker: Jarbo; ldm_key: Whitewolf
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw to grant yourself the wolflegend defence for 40 seconds. If you strike someone's parry while you have this defence, you will passively cure an affliction. 30s CD.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Whitewolf"] = {; Wiki: For 40 seconds, striking someone's parry passively cures an affliction. 30 second cooldown.
-- Command: ldeck draw whitewolf; READ; source: docs/legend-deck.md::ldeck draw whitewolf; The wiki names the card 'Wolf'; the draw word is not verified.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAW this card to grant yourself the wolflegend defence. This defence lasts 40 seconds. If you strike someone's parry while you have this defence, you will passively cure an affliction. This cure has a 30 second cooldown.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:690-693; was "Draw to grant yourself the wolflegend defence for 40 seconds. If you strike someone's parry while you have this defence, you will passively cure an affliction. 30s CD." from ldm.db
+- Command: ldeck draw whitewolf; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:689
 - Duration: 40 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Whitewolf"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Whitewolf"] = {; The wiki agrees (1).
-  - regen_hours: 2 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Whitewolf"] = {; Wiki regen column: '1/2hrs'.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:694
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:694
 - Limits:
   - Wolflegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:302; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -2006,14 +2561,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### the wizard Hycanthus (`hycanthus`)
 
 - kind: legend_card; suit: Impudent; collection: Renowned; ldm_key: Hycanthus
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Maklak, Xylthus, Morimbuul, Zh'risia. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw hycanthus <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:361-362; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw hycanthus <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:360
 - Target: one card of its suit: Maklak, Xylthus, Morimbuul, Zh'risia; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Hycanthus"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Hycanthus"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Hycanthus"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Maklak, Xylthus, Morimbuul, Zh'risia. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:363
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:363
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -2044,14 +2599,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Maklak (`maklak`)
 
 - kind: legend_card; suit: Impudent; collection: Renowned; joker: Hycanthus; ldm_key: Maklak
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Summon an icewall in line of sight. LDECK DRAW MAKLAK NE 2 places an icewall 2 rooms to the northeast.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maklak"] = {; Wiki: 'Summon an icewall in line of sight'.
-- Command: ldeck draw maklak <direction> [rooms]; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maklak"] = {; Example in the card text: 'LDECK DRAW MAKLAK NE 2 places an icewall 2 rooms to the northeast.'
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Summon an icewall in line of sight.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:356; was 'Summon an icewall in line of sight. LDECK DRAW MAKLAK NE 2 places an icewall 2 rooms to the northeast.' from ldm.db
+- Command: ldeck draw maklak <direction> <distance>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:355; was 'ldeck draw maklak <direction> [rooms]' from ldm.db
 - Target: an exit in line of sight, the given number of rooms away; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maklak"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maklak"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maklak"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:357
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:357
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2072,15 +2627,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Morimbuul (`morimbuul`)
 
 - kind: legend_card; suit: Impudent; collection: Renowned; joker: Hycanthus; ldm_key: Morimbuul
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Drawn by our code and aliases.
-- Effect: Shrug off denizen ropes or bindings for five minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {; Wiki: Shrug off denizen ropes or bindings for five minutes.
-- Command: ldeck draw morimbuul; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw morimbuul"
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:41
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:41; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Shrug off denizen ropes or bindings for five minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:351
+- Command: ldeck draw morimbuul; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:350
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {
 - Duration: 300 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:352
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:352
 - Limits:
   - Denizen ropes or bindings only (not player webs).; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Morimbuul"] = {
   - No 'morimbuullegend' in the game's DEF ALL list: no defence shows it.; INFERRED; source: kb/raw/live/def_all-defences_2026-10-10.txt:1-303
@@ -2118,15 +2674,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Xylthus, the Outcast (`xylthus`)
 
 - kind: legend_card; suit: Impudent; collection: Renowned; joker: Hycanthus; ldm_key: Xylthus
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Code comment: our Xylthus draw was refused for no charge, live 2026-07-30 (not a capture).
-- Effect: Bind a denizen in a similar manner to a battlerage stun.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Xylthus"] = {; Wiki: Bind a denizen in a similar manner to a battlerage stun.
-- Command: ldeck draw xylthus <denizen id>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw xylthus <t>"
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:61
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:61; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Bind a denizen in chains and afflict them with the stun affliction.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:341; was 'Bind a denizen in a similar manner to a battlerage stun.' from ldm.db
+- Command: ldeck draw xylthus <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:340; was 'ldeck draw xylthus <denizen id>' from src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua
 - Target: a denizen, not a boss; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::Xylthus explicitly does not work on bosses (HELP LEGENDDECK); Our code cites HELP LEGENDDECK for the boss rule; that help is not in kb/raw. ldm.db: 'Bind a denizen in a similar manner to a battlerage stun.'
 - Duration: 4 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::stun         = { dur = 4; The generic battlerage stun duration; the card's bind duration is not captured.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Xylthus"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Xylthus"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:342
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:342
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2158,14 +2715,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Zh'risia (`zh'risia`)
 
 - kind: legend_card; suit: Impudent; collection: Renowned; joker: Hycanthus; ldm_key: Zh'risia
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card and all present will be set ablaze.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zh'risia"] = {; Wiki: Draw this card and all present will be set ablaze.
-- Command: LDECK DRAW ZH'RISIA; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:65
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:65; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card and all present will be set ablaze.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:346
+- Command: ldeck draw zh'risia; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:345
 - Target: all present; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zh'risia"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zh'risia"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Zh'risia"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:347
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:347
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2187,14 +2745,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### a huge boulder (`boulder`)
 
 - kind: legend_card; suit: Intrepid; collection: Renowned; ldm_key: Boulder
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Horald, Icosse, Aran'kesh, Vulkuz. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw boulder <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:17
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:17; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:299-300; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw boulder <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:298
 - Target: one card of its suit: Horald, Icosse, Aran'kesh, Vulkuz; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Boulder"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Boulder"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Boulder"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Horald, Icosse, Aran'kesh, Vulkuz. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:301
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:301
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -2225,13 +2784,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Horald (`horald`)
 
 - kind: legend_card; suit: Intrepid; collection: Renowned; joker: Boulder; ldm_key: Horald
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Have a chance to reduce your next ship weapon fire balance by 20%. This fades after 3 successful firing reductions.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horald"] = {; Wiki: A chance to reduce the next ship weapon fire balance by 20%. Fades after three successful firing reductions.
-- Command: LDECK DRAW HORALD; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:28
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:28; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Have a chance to reduce your next ship weapon fire balance by 20%. This fades after 3 successful firing reductions.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:280-281
+- Command: ldeck draw horald; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:279
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horald"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Horald"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:282
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:282
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2253,14 +2813,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Icosse, Mirrored Ire (`icosse`)
 
 - kind: legend_card; suit: Intrepid; collection: Renowned; joker: Boulder; ldm_key: Icosse
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card to gain a reflection!; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Icosse"] = {; Wiki: Draw this card to gain a reflection.
-- Command: LDECK DRAW ICOSSE; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:30
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:30; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card to gain a reflection!; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:294
+- Command: ldeck draw icosse; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:293
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Icosse"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Icosse"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Icosse"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:295
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:295
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2286,14 +2847,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Vulkuz, Barrow-lord (`vulkuz`)
 
 - kind: legend_card; suit: Intrepid; collection: Renowned; joker: Boulder; ldm_key: Vulkuz
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Place a random trap in the location. Clothesline, horseshoe, or noose. This trap will target your enemies. Cannot be dismantled.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vulkuz"] = {; Wiki: Place a random trap in the location to trap personal enemies. Clothesline, horseshoe, or noose. Cannot be dismantled.
-- Command: LDECK DRAW VULKUZ; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:59
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:59; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Place a random trap in the location. Clothesline, horseshoe, or noose. This trap will target your enemies. This trap cannot be dismantled.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:273-275; was 'Place a random trap in the location. Clothesline, horseshoe, or noose. This trap will target your enemies. Cannot be dismantled.' from ldm.db
+- Command: ldeck draw vulkuz; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:272
 - Target: the room; triggers on our enemies; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vulkuz"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vulkuz"] = {; The wiki agrees (2).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vulkuz"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:276
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:276
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2315,15 +2877,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Mage Regent Arsentar (`arsentar`)
 
 - kind: legend_card; suit: Islanders; collection: Nemesis; joker: Vultubus; ldm_key: Arsentar
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card for an unfortunate soul and if that person dies in the next 12 seconds, you will gain a large amount of your health back.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Arsentar"] = {; Wiki: Draw this card for an unfortunate soul, if that person dies within 12s, you get a large health boost.
-- Command: LDECK DRAW ARSENTAR <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card for an unfortunate soul and if that person dies in the next 12 seconds, you will gain a large amount of your health back.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:175-177
+- Command: ldeck draw arsentar; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:174; was 'LDECK DRAW ARSENTAR <target>' from the wiki
 - Target: a person; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Arsentar"] = {
 - Duration: 12 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Arsentar"] = {; The death window.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Arsentar"] = {; The wiki agrees (2).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Arsentar"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:178
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:178
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2345,14 +2907,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Lordan Colse (`lordan`)
 
 - kind: legend_card; suit: Islanders; collection: Nemesis; joker: Vultubus; ldm_key: Lordan
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw this card while aboard a ship and your vessel shall gain a bonus to both its ability to plunder and its ability to resist the plundering of enemy pirates for 20 minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lordan"] = {; Wiki: 20 minute bonus to plunder (and resistance to plunder from enemy pirates) for vessel it is drawn upon.
-- Command: LDECK DRAW LORDAN; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:36
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:36; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card while aboard a ship and your vessel shall gain a bonus to both its ability to plunder and its ability to resist the plundering of enemy pirates for 20 minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:156-158
+- Command: ldeck draw lordan; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:155
 - Duration: 1200 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lordan"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lordan"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lordan"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:159
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:159
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2374,14 +2937,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Vultubus (`vultubus`)
 
 - kind: legend_card; suit: Islanders; collection: Nemesis; ldm_key: Vultubus
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Lordan, Yuthka, Arsentar, Trixy. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw vultubus <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:182-183; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw vultubus <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:181
 - Target: one card of its suit: Lordan, Yuthka, Arsentar, Trixy; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vultubus"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vultubus"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Vultubus"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Lordan, Yuthka, Arsentar, Trixy. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:184
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:184
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -2408,14 +2971,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Yuthka, the daemonic serpent (`yuthka`)
 
 - kind: legend_card; suit: Islanders; collection: Nemesis; joker: Vultubus; ldm_key: Yuthka
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Turn into a meteor arrow, soaring through the sky to strike down your target. You will soar to a room in the sky before falling down onto your target, if they are outdoors and in your area. If you cannot reach your target, you will fall back to your room.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yuthka"] = {; Wiki: Turns owner into a meteor arrow, sending them flying then striking down a target in the local area.
-- Command: ldeck draw yuthka <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; Our alias lyuh sends 'legenddeck draw yu' with no target: an abbreviation and a missing target, neither verified.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:64
+- Charges now: 4 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:64; Charges column of LDECK LIST (max 4, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card for someone in the local area and you will turn into a meteor arrow, soaring through the sky to strike down your target. You will soar to a room in the sky before falling down onto your target, if they are outdoors and in your area, flying into them with all the effects of a meteor arrow! If you cannot reach your target, you will fall back to the room you left from, and you may also be pulled down from this room by use of the tentacle tattoo or similar effects.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:163-170; was 'Turn into a meteor arrow, soaring through the sky to strike down your target. You will soar to a room in the sky before falling down onto your target, if they are outdoors and in your area. If you cannot reach your target, you will fall back to your room.' from ldm.db
+- Command: ldeck draw yuthka; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:162; was 'ldeck draw yuthka <target>' from the wiki
 - Target: a player outdoors in our area; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yuthka"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yuthka"] = {; The wiki agrees (4).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yuthka"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:171
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:171
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2439,15 +3003,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Caerid (`caerid`)
 
 - kind: legend_card; suit: Knights; collection: Salvation; joker: Odysseus; ldm_key: Caerid
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw at a mutual ally and for 10 seconds, you gain numbness defence. When this ends, you take standard numb damage but the ally takes double.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {; Wiki ('Sir Caerid'): 'Draw card at an ally to gain numbness defense. After which you take standard numbness damage and ally takes double.' Numbness defers all damage, then gives it back minus 40% (kb/defences/numbness.md, BASE from Kaido NUMB).
-- Command: ldeck draw caerid <ally>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: DRAW this card at a mutual ally and for the next 10 seconds, you gain the numbness defence. When this ends, the user takes standard numb damage but the ally takes double.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:522-524; was 'Draw at a mutual ally and for 10 seconds, you gain numbness defence. When this ends, you take standard numb damage but the ally takes double.' from ldm.db
+- Command: ldeck draw caerid <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:521; was 'ldeck draw caerid <ally>' from ldm.db
 - Target: a mutual ally; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {
 - Duration: 10 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:525
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:525
 - Limits:
   - Needs a mutual ally to draw at; solo it cannot be drawn.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {
   - When it ends the ally takes double the numb damage.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Caerid"] = {
@@ -2470,14 +3034,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Sir Davis Kephry (`davis`)
 
 - kind: legend_card; suit: Knights; collection: Salvation; joker: Odysseus; ldm_key: Davis
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw at someone to come to their defence like a knight. Shares identical restrictions with the knight ability.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Davis"] = {; Wiki: Draw at a mutual ally to come to their defense similar to the DEFEND ability from the Chivalry skill.
-- Command: LDECK DRAW DAVIS <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:22
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:22; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: DRAW this card at someone and you will come to their defence in a similar fashion to a knight. This shares identical restrictions with the knight ability.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:529-531; was 'Draw at someone to come to their defence like a knight. Shares identical restrictions with the knight ability.' from ldm.db
+- Command: ldeck draw davis <target>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:528
 - Target: a mutual ally; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Davis"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Davis"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Davis"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:532
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:532
 - Limits:
   - Same restrictions as the knight's DEFEND.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Davis"] = {
 - Game lines:
@@ -2501,14 +3066,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Death Knight Lord Kemnast (`kemnast`)
 
 - kind: legend_card; suit: Knights; collection: Salvation; joker: Odysseus; ldm_key: Kemnast
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Draw to destroy a player corpse on the ground and regain 30% health and mana. No balance cost. Does not work on special corpses.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Kemnast"] = {; Wiki: Destroy an adventurer corpse to regain 30% health and mana.
-- Command: LDECK DRAW KEMNAST; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:33
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:33; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: DRAW this card to destroy a player corpse on the ground and regain 30% health and mana. This does not cost balance but does not work on special corpses (vivisect, aurify, heartseed, and so on).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:542-545; was 'Draw to destroy a player corpse on the ground and regain 30% health and mana. No balance cost. Does not work on special corpses.' from ldm.db
+- Command: ldeck draw kemnast; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:541
 - Target: a player corpse on the ground; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Kemnast"] = {
 - Cost:
-  - balance: 0 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Kemnast"] = {; ldm.db: 'No balance cost.'
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Kemnast"] = {; The wiki agrees (5).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Kemnast"] = {; Wiki regen column: '1/hr'.
+  - balance: 0 s (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:542-545; Card text: 'This does not cost balance'. Earlier note: ldm.db: 'No balance cost.'
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:546
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:546
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -2530,14 +3096,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Sir Odysseus Rani (`odysseus`)
 
 - kind: legend_card; suit: Knights; collection: Salvation; ldm_key: Odysseus
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Caerid, Kemnast, Davis, Temelin. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw odysseus <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:550-551; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw odysseus; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:549; was 'ldeck draw odysseus <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one card of its suit: Caerid, Kemnast, Davis, Temelin; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Odysseus"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Odysseus"] = {
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Odysseus"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Caerid, Kemnast, Davis, Temelin. Regenerates 1 charge every 12 hours.' CONFLICT: ldm rate 1 disagrees with the wiki (12 h) and its own text (12 h).
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:552
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:552; was 1 from ldm.db
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -2558,20 +3124,20 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Odysseus"] = {` - ldm.db record
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])`
-- Conflicts: #89, #90 (kb/CONFLICTS.md)
+- Conflicts: #89, #90, #95 (kb/CONFLICTS.md)
 - Notes: Per day this joker adds at most 2 charge(s) to one card of its suit.
 
 ### Maros (`maros`)
 
 - kind: legend_card; suit: Lovers; collection: Loveless; ldm_key: Maros
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Rudolpho, Camilla, Anna, Travian. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw maros <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:395-396; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw maros <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:394
 - Target: one card of its suit: Rudolpho, Camilla, Anna, Travian; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maros"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maros"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maros"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Rudolpho, Camilla, Anna, Travian. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:397
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:397
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -2598,15 +3164,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Rudolpho Montagenet (`rudolpho`)
 
 - kind: legend_card; suit: Lovers; collection: Loveless; joker: Maros; ldm_key: Rudolpho
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Bring about a stuttering effect to the current location for ~1 minute. Says, tells, and shouts are affected. Includes raido and wings but does NOT prevent Call for Help.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {; Wiki: Afflicts a stuttering effect on the current location for one minute.
-- Command: ldeck draw rudolpho; WIKI; source: https://wiki.achaea.com/Mystical_cards; Our alias lrud sends 'legenddeck draw rudolpho for <target>' for a room effect; the 'for' form was refused for Seasone. Not verified.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:48
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:48; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card to bring about a stuttering effect to the current location. This lasts for approximately one minute. Says, tells, and shouts are affected. This includes effects like raido and wings but does NOT prevent Call for Help.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:370-373; was 'Bring about a stuttering effect to the current location for ~1 minute. Says, tells, and shouts are affected. Includes raido and wings but does NOT prevent Call for Help.' from ldm.db
+- Command: ldeck draw rudolpho; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:369
 - Target: the room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {
 - Duration: 60 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {; ~1 minute.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {; The wiki agrees (2).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:374
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:374
 - Limits:
   - Does NOT prevent Call for Help.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rudolpho"] = {
 - Game lines:
@@ -2632,14 +3199,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Travian (`travian`)
 
 - kind: legend_card; suit: Lovers; collection: Loveless; joker: Maros; ldm_key: Travian
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card against a target and both of you will gain the lusted status with each other.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Travian"] = {
-- Command: ldeck draw travian <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Travian"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:56
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:56; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw this card against a target and both of you will gain the lusted status with each other.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:389-390
+- Command: ldeck draw travian; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:388; was 'ldeck draw travian <target>' from ldm.db
 - Target: an adventurer; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Travian"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Travian"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Travian"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:391
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:391
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2659,15 +3227,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Jarrod (`jarrod`)
 
 - kind: legend_card; suit: Modernstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Gain chargeshield defence for 5 minutes.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw jarrod; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and gain the chargeshield defence for 5 minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:915; was 'Gain chargeshield defence for 5 minutes.' from the wiki
+- Command: ldeck draw jarrod; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:914
 - Target: self; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Duration: 5 minutes (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:916
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:916
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2685,14 +3253,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Jhui (`jhui`)
 
 - kind: legend_card; suit: Modernstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Break a mindlock on someone.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw jhui <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a friendly target and break any mind locks they may currently be suffering.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:909-910; was 'Break a mindlock on someone.' from the wiki
+- Command: ldeck draw jhui; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:908; was 'ldeck draw jhui <target>' from the wiki
 - Target: an adventurer under a mindlock (us or an ally); WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:911
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:911
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2710,14 +3278,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Penwize (`penwize`)
 
 - kind: legend_card; suit: Modernstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Lets you track to target.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw penwize <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a target while you are in the sky, and an eagle will allow you to traverse to them. Identical to metamorphosis traverse with the same restrictions.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:896-898; was 'Lets you track to target.' from the wiki
+- Command: ldeck draw penwize; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:895; was 'ldeck draw penwize <target>' from the wiki
 - Target: an adventurer; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:899
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:899
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2735,14 +3303,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Rangor (`rangor`)
 
 - kind: legend_card; suit: Modernstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: See all fulcrums, pathfinders, raidos, or psionic projections target owns.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw rangor <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a target and be apprised of any fulcrums, pathfinders, raidos, or psionic projections they may hold.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:890-891; was 'See all fulcrums, pathfinders, raidos, or psionic projections target owns.' from the wiki
+- Command: ldeck draw rangor; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:889; was 'ldeck draw rangor <target>' from the wiki
 - Target: an adventurer; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:892
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:892
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2760,14 +3328,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Sothantos (`sothantos`)
 
 - kind: legend_card; suit: Modernstaff; collection: Champions
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Nerveslash all denizens in room, giving them weakness.; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw sothantos; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and carry out a nerveslash against all denizens present, afflicting them with weakness.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:903-904; was 'Nerveslash all denizens in room, giving them weakness.' from the wiki
+- Command: ldeck draw sothantos; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:902
 - Target: all denizens in the room; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:905
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:905
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2787,14 +3355,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Abbadon (`abbadon`)
 
 - kind: legend_card; suit: Moons; collection: Celestial; ldm_key: Abbadon
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Joker for Somnustra, Noxtra, Lae, Lunastra. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Abbadon"] = {; Wiki: 'Restores 1 charge to 1 card'.
-- Command: ldeck draw abbadon <card>; CONFIRMED-in-code; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our alias 'ldraw <card>' sends this; the game's form is not captured.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:6
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:6; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Joker for Somnustra, Noxtra, Lae, Lunastra. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Abbadon"] = {; Wiki: 'Restores 1 charge to 1 card'. HELP gives this card no effect text (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:804-806).
+- Command: ldeck draw abbadon; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:805; was 'ldeck draw abbadon <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one Moons card (Somnustra, Noxtra, Lae, Lunastra) below its max; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Abbadon"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 12 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Abbadon"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:806
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:806
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2818,15 +3387,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Lae (`lae`)
 
 - kind: legend_card; suit: Moons; collection: Celestial; joker: Abbadon; ldm_key: Lae
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to boost your intelligence at the expense of your constitution, until the next dawn or dusk.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {; Wiki: '+1 INT, -1 CON until next dawn or dusk'. Defence name Laelegend (kb/raw/live/def_all-defences_2026-10-10.txt:155).
-- Command: ldeck draw lae; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:34
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:34; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Invoking Lae, the moon of Kunapi, will boost your intelligence at the expense of your constitution, until the next dawn or dusk.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:793-794; was 'Draw to boost your intelligence at the expense of your constitution, until the next dawn or dusk.' from ldm.db
+- Command: ldeck draw lae; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:792
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {
 - Duration: until the next dawn or dusk (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 3 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lae"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:795
+  - regen_hours: 3 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:795
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2845,14 +3415,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Lunastra (`lunastra`)
 
 - kind: legend_card; suit: Moons; collection: Celestial; joker: Abbadon; ldm_key: Lunastra
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw in a given direction: if that adjacent room is flooded, unflood it and bring about a tide to flood yours in its place.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {; Wiki: 'Unflood adjacent and flood current location'.
-- Command: ldeck draw lunastra <direction>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:37
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:37; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Invoking Lunastra in a given direction will, if that adjacent room is flooded, un-flood it and bring about a tide to flood yours in its place.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:799-801; was 'Draw in a given direction: if that adjacent room is flooded, unflood it and bring about a tide to flood yours in its place.' from ldm.db
+- Command: ldeck draw lunastra; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:798; was 'ldeck draw lunastra <direction>' from ldm.db
 - Target: the flooded adjacent room in the given direction, and our room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:802
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:802
 - Limits:
   - Needs a flooded adjacent room.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lunastra"] = {
 - Game lines:
@@ -2876,15 +3447,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Noxtra (`noxtra`)
 
 - kind: legend_card; suit: Moons; collection: Celestial; joker: Abbadon; ldm_key: Noxtra
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to prevent all flight in the room for three minutes. This includes duanathar.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {; Wiki: 'Prevents all flight in room for 3 minutes, including duanathar'. It is a Moons card (Celestial), a room effect with no target.
-- Command: ldeck draw noxtra; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {; docs/legend-deck.md (Serpent pre-fight table) writes 'ldeck draw noxtra target'; the card text names no target ('all flight in the room'). General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:44
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:44; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Invoking Noxtra will prevent all flight in the room for three minutes. This includes duanathar.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:787-788; was 'Draw to prevent all flight in the room for three minutes. This includes duanathar.' from ldm.db
+- Command: ldeck draw noxtra; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:786
 - Target: the room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {
 - Duration: 3 minutes (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 2 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:789
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:789
 - Limits:
   - It stops our own wings in that room too (our escape 'sd' is SAY DUANATHARAN, kb/mechanics/wings-escape.md).; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Noxtra"] = {
 - Game lines:
@@ -2908,15 +3480,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Somnustra (`somnustra`)
 
 - kind: legend_card; suit: Moons; collection: Celestial; joker: Abbadon; ldm_key: Somnustra
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to bestow a restorative effect upon an outdoors location, granting enhanced willpower regen for 15 minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {
-- Command: ldeck draw somnustra; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:52
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:52; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Invoking Somnustra will bestow a restorative effect upon an outdoors location, granting enhanced willpower regen for fifteen minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:780-782; was 'Draw to bestow a restorative effect upon an outdoors location, granting enhanced willpower regen for 15 minutes.' from ldm.db
+- Command: ldeck draw somnustra; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:779
 - Target: the outdoor room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {
 - Duration: 15 minutes (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:783
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:783
 - Limits:
   - Outdoors only.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Somnustra"] = {
 - Game lines:
@@ -2937,14 +3510,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Aringar (`aringar`)
 
 - kind: legend_card; suit: Originals; collection: Historical; joker: Harlequin; ldm_key: Aringar
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw this card to strip the shield from a target in your line of sight.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aringar"] = {; Wiki: 'Strips the magical shield from a line of sight target'.
-- Command: ldeck draw aringar <target>; READ; source: docs/legend-deck.md::ldeck draw aringar target; Whether a target in another room needs a direction is UNVERIFIED. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: You may draw this card to strip the shield from a target in your line of sight.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:258-259; was 'Draw this card to strip the shield from a target in your line of sight.' from ldm.db
+- Command: ldeck draw aringar; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:257; was 'ldeck draw aringar <target>' from docs/legend-deck.md
 - Target: an adventurer in line of sight (this room or one in a straight line); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aringar"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aringar"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aringar"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:260
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:260
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -2965,15 +3538,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Covenant Stormcrow (`covenant`)
 
 - kind: legend_card; suit: Originals; collection: Historical; joker: Harlequin; ldm_key: Covenant
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Drawn by our tower code.
-- Effect: Inflict a special battlerage attack against a target, delivering the CHARMED status half of the time and the RECKLESS status the other half.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Covenant"] = {; Wiki: Inflict a special battlerage attack against a target, delivering the charmed status half of the time and the reckless status the other half.
-- Command: ldeck draw covenant <denizen id>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw covenant <t>"
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:21
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:21; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: By drawing this card, you may inflict a special battlerage attack against a target, delivering the CHARMED status half of the time and the RECKLESS status the other half.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:251-253; was 'Inflict a special battlerage attack against a target, delivering the CHARMED status half of the time and the RECKLESS status the other half.' from ldm.db
+- Command: ldeck draw covenant; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:250; was 'ldeck draw covenant <denizen id>' from src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua
 - Target: a denizen; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Covenant"] = {
 - Duration: 15 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::recklessness = { dur = 15; Recklessness on a denizen 15 s, charm 5 s (BR_AFFS, from AB ATTAINMENT); the card's own duration not captured.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Covenant"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Covenant"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:254
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:254
 - Game lines:
   - success:
     - `puffs up their chest and rushes headlong into danger` (CODE PATTERN); source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::puffs up their chest and rushes headlong into danger
@@ -3007,15 +3581,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Haidion (`haidion`)
 
 - kind: legend_card; suit: Originals; collection: Historical; joker: Harlequin; ldm_key: Haidion
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: When drawing this card against a target, their celerity will be locked to your own. However fast you move, that person also moves at that same speed.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Haidion"] = {; Wiki: 'Locks target celerity to match yours for 2-5 minutes.'
-- Command: ldeck draw haidion <target>; READ; source: docs/legend-deck.md::ldeck draw haidion target; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: When drawing this card against a target, their celerity will be locked to your own. This essentially means that however fast you move, that person also moves at that same speed. Lasts between two and five minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:230-233; was 'When drawing this card against a target, their celerity will be locked to your own. However fast you move, that person also moves at that same speed.' from ldm.db
+- Command: ldeck draw haidion; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:229; was 'ldeck draw haidion <target>' from docs/legend-deck.md
 - Target: an adventurer; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Haidion"] = {
 - Duration: 2-5 minutes (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db names no duration.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Haidion"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Haidion"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:234
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:234
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3036,14 +3610,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Harlequin (`harlequin`)
 
 - kind: legend_card; suit: Originals; collection: Historical; ldm_key: Harlequin
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Haidion, Maran, Covenant, Aringar. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw harlequin <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:264-265; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw harlequin <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:263
 - Target: one card of its suit: Haidion, Maran, Covenant, Aringar; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Harlequin"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Harlequin"] = {
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Harlequin"] = {; Wiki: 1 per 24 h. ldm.db text: 'Joker for Haidion, Maran, Covenant, Aringar. Regenerates 1 charge every 12 hours.' CONFLICT: ldm rate 1 disagrees with the wiki (24 h) and its own text (12 h).
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:266
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:266; was 1 from ldm.db
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -3068,21 +3642,22 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Harlequin"] = {` - ldm.db record
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])`
-- Conflicts: #89, #90 (kb/CONFLICTS.md)
+- Conflicts: #89, #90, #95 (kb/CONFLICTS.md)
 - Notes: Per day this joker adds at most 1 charge(s) to one card of its suit.
 
 ### Maran (`maran`)
 
 - kind: legend_card; suit: Originals; collection: Historical; joker: Harlequin; ldm_key: Maran
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Drawn by our code; the maintainer set the HP rules (basher/010 header).
-- Effect: Create a barrier in the location that lasts for 1 minute. The barrier has 5000 health and absorbs 25% of all damage on anyone in the room. When it runs out of health or the timer expires, the barrier disappears. Unblockable damage and finishers bypass the barrier.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {; Wiki: Erects room-wide partial damage absorption barrier for everyone. Barrier has 5000 health and blocks 25% of all damage dealt in the room for 1 minute or until destroyed.
-- Command: ldeck draw maran; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw maran"; Our command; the wiki form is LEGENDDECK DRAW MARAN.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:38
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:38; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: When drawing this card, you will create a barrier in the location that lasts for 1 minute. This barrier has 5000 health and will absorb 25% of all damage on anyone in the room (including your enemies). When it runs out of health or the timer expires, the barrier disappears. There is a cooldown on a room before this may be cast again. If the caster isn't alive and present the barrier will fail. Unblockable damage bypasses the barrier, as do very large damage hits (essentially, this means it will not function against finishers).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:238-246; was 'Create a barrier in the location that lasts for 1 minute. The barrier has 5000 health and absorbs 25% of all damage on anyone in the room. When it runs out of health or the timer expires, the barrier disappears. Unblockable damage and finishers bypass the barrier.' from ldm.db
+- Command: ldeck draw maran; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:237
 - Target: the room (everyone present); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {
 - Duration: 60 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {; Or until its 5000 health is used.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {; CONFLICT: the wiki (https://wiki.achaea.com/Mystical_cards) says 1 charges.
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:247
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:247
 - Limits:
   - Unblockable damage and finishers bypass the barrier.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Maran"] = {
   - Bravado (Mnemosyne affix) gives no benefit from prismatic barriers: the code skips Maran under it.; CONFIRMED-in-code; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua::BRAVADO kills prismatic barriers
@@ -3124,14 +3699,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Alcibiades (`alcibiades`)
 
 - kind: legend_card; suit: Saviours; collection: Salvation; ldm_key: Alcibiades
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Yudhishthira, Matic, Ashaxei, Sycaerunax. Regenerates 1 charge every 24 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw alcibiades <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:9
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:9; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:33-34; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw alcibiades <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:32
 - Target: one card of its suit: Yudhishthira, Matic, Ashaxei, Sycaerunax; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alcibiades"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alcibiades"] = {
-  - regen_hours: 24 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Alcibiades"] = {; Wiki: 1 per 24 h. ldm.db text: 'Joker for Yudhishthira, Matic, Ashaxei, Sycaerunax. Regenerates 1 charge every 24 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:35
+  - regen_hours: 24 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:35
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -3162,14 +3738,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ashaxei (`ashaxei`)
 
 - kind: legend_card; suit: Saviours; collection: Salvation; joker: Alcibiades; ldm_key: Ashaxei
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Travel to a mutual ally (not on a ship) but on any plane. Stopped by monolith on either end.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {
-- Command: ldeck draw ashaxei <ally>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:13
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:13; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Travel to a mutual ally (not on a ship) but on any plane. Stopped by monolith on either end.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:20-21
+- Command: ldeck draw ashaxei; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:19; was 'ldeck draw ashaxei <ally>' from ldm.db
 - Target: a mutual ally on any plane; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 8 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:22
+  - regen_hours: 8 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:22
 - Limits:
   - Not on a ship; a monolith on either end stops it.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ashaxei"] = {
 - Game lines:
@@ -3190,15 +3767,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Matic Ridley (`matic`)
 
 - kind: legend_card; suit: Saviours; collection: Salvation; joker: Alcibiades; ldm_key: Matic
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Drawn by our code and alias lmat.
-- Effect: Your next attack will be guaranteed to be a high end crit.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Matic"] = {; Wiki: Your next attack is guaranteed to be a high end critical hit.
-- Command: ldeck draw matic; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw matic"
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:39
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:39; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Your next attack is guaranteed to be a high end crit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:15; was 'Your next attack will be guaranteed to be a high end crit.' from ldm.db
+- Command: ldeck draw matic; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:14
 - Target: self (the next attack); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Matic"] = {
 - Duration: until our next attack; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Matic"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Matic"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Matic"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:16
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:16
 - Limits:
   - Maticlegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:166; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -3237,15 +3815,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Sycaerunax, the Father of Dragons (`sycaerunax`)
 
 - kind: legend_card; suit: Saviours; collection: Salvation; joker: Alcibiades; ldm_key: Sycaerunax
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: On dying via any means, you will be fully restored and fight on for another 10 seconds. After that 10 seconds ends, you will immediately die and embrace death.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sycaerunax"] = {; Wiki: Grants 10s temporary reprieve from death with full restoration when Dragonformed then embrace.
-- Command: LDECK DRAW SYCAERUNAX; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:53
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:53; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: IN DRAGONFORM ONLY: On dying via any means, you will be fully restored and fight on for another 10 seconds. After that 10 seconds ends, you will immediately die and embrace death.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:26-28; was 'On dying via any means, you will be fully restored and fight on for another 10 seconds. After that 10 seconds ends, you will immediately die and embrace death.' from ldm.db
+- Command: ldeck draw sycaerunax; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:25
 - Target: self, in dragonform (wiki); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Duration: 10 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sycaerunax"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sycaerunax"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Sycaerunax"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:29
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:29
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -3267,14 +3846,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Yudhishthira (`yudhishthira`)
 
 - kind: legend_card; suit: Saviours; collection: Salvation; joker: Alcibiades; ldm_key: Yudhishthira
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Melt an icewall in a direction. 1 second balance.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {
-- Command: ldeck draw yudhishthira <direction>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:63
+- Charges now: 4 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:63; Charges column of LDECK LIST (max 4, timer 0), 2026-12-07 11:45.
+- Effect: Melt an icewall in a direction. 1 second balance.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:10
+- Command: ldeck draw yudhishthira; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:9; was 'ldeck draw yudhishthira <direction>' from ldm.db
 - Target: the icewall in the given direction; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {
 - Cost:
-  - balance: 1 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {; Card text: '1 second balance.' (wiki the same). Other draws printed 2.6 s.
-  - charges_max: 4 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yudhishthira"] = {; ldm.db 'rate'; the wiki agrees.
+  - balance: 1 s (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:10; Card text: '1 second balance.'. Earlier note: Card text: '1 second balance.' (wiki the same). Other draws printed 2.6 s.
+  - charges_max: 4 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:11
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:11
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3294,14 +3874,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Yozhik (`yozhik`)
 
 - kind: legend_card; suit: Scrappers; collection: Loveless; ldm_key: Yozhik
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: DRAW in a direction to create a thornwall! Deals damage and some bleeding when passed through. Respects other wall types and will not stack with them.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yozhik"] = {
-- Command: ldeck draw yozhik <direction>; READ; source: docs/legend-deck.md::ldeck draw yozhik <dir>; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:62
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:62; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: DRAW this card in a direction to create a thornwall! The wall of thorns deals damage and some bleeding when passed through. This respects the presence of all other wall types and will not stack with them.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:499-502; was 'DRAW in a direction to create a thornwall! Deals damage and some bleeding when passed through. Respects other wall types and will not stack with them.' from ldm.db
+- Command: ldeck draw yozhik; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:498; was 'ldeck draw yozhik <direction>' from docs/legend-deck.md
 - Target: the exit in the given direction; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yozhik"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yozhik"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yozhik"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:503
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:503
 - Limits:
   - Does not stack with other wall types.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Yozhik"] = {
 - Game lines:
@@ -3325,15 +3906,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Catarin deSangre, The Just (`catarin`)
 
 - kind: legend_card; suit: Seleucarian; collection: Salvation; joker: Mycale; ldm_key: Catarin
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Heal the health of everyone in your location. Does not heal yourself, and has a mana cost.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Catarin"] = {; Wiki: Restores health of everyone in your location.
-- Command: legenddeck draw catarin; INFERRED; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/003_Heal.lua::legenddeck draw catarin
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:19
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:19; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: Heal the health of everyone else in your location.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:55; was 'Heal the health of everyone in your location. Does not heal yourself, and has a mana cost.' from ldm.db
+- Command: ldeck draw catarin; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:54; was 'legenddeck draw catarin' from src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/003_Heal.lua
 - Target: everyone in the room except the drawer; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Catarin"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
   - mana: a mana cost, amount not known (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Catarin"] = {
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Catarin"] = {; The wiki agrees (5).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Catarin"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:56
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:56
 - Game lines:
   - success:
     - `Antoninus draws a card from within his deck, displaying the image of Catarin deSangre, The Just.` (ANOTHER PLAYER); source: kb/raw/logs/ours/2026-12-01_091132_Aegoth.log:4505
@@ -3361,15 +3943,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Lucaine (`lucaine`)
 
 - kind: legend_card; suit: Seleucarian; collection: Salvation; joker: Mycale; ldm_key: Lucaine
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Gives you the trueblind affliction for 20 seconds. Also gives you significant bleeding on a periodic tick while under such blindness.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {; Wiki: 'Gives you trueblindness for 20s as well as significant bleeding.' The game's trueblind: 'not even the mindseye tattoo can function to counteract it' (kb/raw/live/affliction_show/trueblind.txt:8).
-- Command: ldeck draw lucaine; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {; A self card, so no target. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Gives you the trueblind affliction for 20 seconds. Also gives you significant bleeding on a periodic tick while under such blindness.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:48-50
+- Command: ldeck draw lucaine; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:47
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {
 - Duration: 20 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {; The game's trueblind record has a default of 7 s (kb/raw/live/affliction_show/trueblind.txt:15); the card sets 20 s.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:51
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:51
 - Limits:
   - We bleed on each tick while trueblind.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Lucaine"] = {
 - Game lines:
@@ -3392,14 +3974,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Mycale deSangre (`mycale`)
 
 - kind: legend_card; suit: Seleucarian; collection: Salvation; ldm_key: Mycale
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Severian, Lucaine, Catarin, Nicator. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw mycale <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:66-67; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw mycale <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:65
 - Target: one card of its suit: Severian, Lucaine, Catarin, Nicator; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mycale"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mycale"] = {
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mycale"] = {; Wiki: 1 per 24 h. ldm.db text: 'Joker for Severian, Lucaine, Catarin, Nicator. Regenerates 1 charge every 12 hours.' CONFLICT: ldm rate 1 disagrees with the wiki (24 h) and its own text (12 h).
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:68
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:68; was 1 from ldm.db
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -3424,21 +4006,22 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Mycale"] = {` - ldm.db record
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])`
-- Conflicts: #89, #90 (kb/CONFLICTS.md)
+- Conflicts: #89, #90, #95 (kb/CONFLICTS.md)
 - Notes: Per day this joker adds at most 1 charge(s) to one card of its suit.
 
 ### Lord Nicator, The Chosen One (`nicator`)
 
 - kind: legend_card; suit: Seleucarian; collection: Salvation; joker: Mycale; ldm_key: Nicator
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Trigger 357 holds the card's full name, which implies a refusal was seen once (not a capture).
-- Effect: Grants a 30% experience boost to all groups led by you. The defence lasts 30 minutes.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Nicator"] = {; Wiki: Grants 30% xp boost to all groups led by you. Lasts 30 minutes.
-- Command: legenddeck draw nicator; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua::return "legenddeck draw nicator"
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:43
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:43; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: Grants a 30% experience boost to all groups led by you. The defence lasts 30 minutes.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:60-61
+- Command: ldeck draw nicator; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:59; was 'legenddeck draw nicator' from src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua
 - Target: all groups led by us; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Nicator"] = {; Solo (no group): UNVERIFIED.
 - Duration: 1800 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Nicator"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Nicator"] = {; The wiki agrees (5).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Nicator"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:62
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:62
 - Limits:
   - Nicatorlegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:180; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -3473,14 +4056,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Severian (`severian`)
 
 - kind: legend_card; suit: Seleucarian; collection: Salvation; joker: Mycale; ldm_key: Severian
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Gives the steelmind defence to all mutual allies that stand in your location.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Severian"] = {; Wiki: Gives the steelmind defence to all in your location, blocking the next forced command.
-- Command: legenddeck draw severian; INFERRED; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/004_Severian.lua::legenddeck draw severian
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:50
+- Charges now: 5 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:50; Charges column of LDECK LIST (max 5, timer 0), 2026-12-07 11:45.
+- Effect: Gives the steelmind defence to all mutual allies that stand in your location.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:42-43
+- Command: ldeck draw severian; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:41; was 'legenddeck draw severian' from src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/004_Severian.lua
 - Target: mutual allies in the room (wiki: all in your location); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Severian"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 5 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Severian"] = {; The wiki agrees (5).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Severian"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 5 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:44
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:44
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -3505,14 +4089,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Euterpe (`euterpe`)
 
 - kind: legend_card; suit: Spiritheart; collection: Forests; joker: Melpomene; ldm_key: Euterpe
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to force anyone burrowed in your location or those adjacent to be forced back to ground level from any depth.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Euterpe"] = {; Wiki: 'Unburrows everyone in the room or adjacent rooms.'
-- Command: ldeck draw euterpe; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Euterpe"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card will cause anyone burrowed in your location or those adjacent to be forced back to ground level from any depth.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:602-603; was 'Draw to force anyone burrowed in your location or those adjacent to be forced back to ground level from any depth.' from ldm.db
+- Command: ldeck draw euterpe; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:601
 - Target: everyone burrowed here or in the adjacent rooms, any depth; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Euterpe"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Euterpe"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Euterpe"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:604
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:604
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3531,14 +4115,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Polyhymnia (`polyhymnia`)
 
 - kind: legend_card; suit: Spiritheart; collection: Forests; joker: Melpomene; ldm_key: Polyhymnia
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to force everyone in the clouds area to move in a random direction. Affects upper skies and far above the skies locations. Blocked by anti-beckon effects on a per person basis.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {
-- Command: ldeck draw polyhymnia; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card forces everyone in the clouds area to move in a random direction. This will affect the upper skies, ocean skies, and far above the skies locations. This forced movement is blocked by any effects that would prevent you being beckoned, on a per person basis.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:614-619; was 'Draw to force everyone in the clouds area to move in a random direction. Affects upper skies and far above the skies locations. Blocked by anti-beckon effects on a per person basis.' from ldm.db
+- Command: ldeck draw polyhymnia; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:613
 - Target: everyone in the clouds area (upper skies and far above); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:620
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:620
 - Limits:
   - Blocked per person by anti-beckon effects.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Polyhymnia"] = {
 - Game lines:
@@ -3560,14 +4144,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Terpsichore (`terpsichore`)
 
 - kind: legend_card; suit: Spiritheart; collection: Forests; joker: Melpomene; ldm_key: Terpsichore
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Drawing invokes fear on all mounts in the location, similar to a Bard's MARCH. Affects the user's mount too.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {; Wiki ('Terpischore'): 'Invoke fear in all mounts in a location.'
-- Command: ldeck draw terpsichore; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card invokes fear on all mounts in the location, similar to a bard's MARCH.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:608-609; was "Drawing invokes fear on all mounts in the location, similar to a Bard's MARCH. Affects the user's mount too." from ldm.db
+- Command: ldeck draw terpsichore; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:607
 - Target: all mounts in the room, ours too; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {; ldm.db max 1; the wiki row says 3 charges (1/hr). Neither is a capture: LDECK LIST settles it.
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:610
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:610
 - Limits:
   - It frightens our own mount too.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Terpsichore"] = {
 - Game lines:
@@ -3589,15 +4173,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Urania (`urania`)
 
 - kind: legend_card; suit: Spiritheart; collection: Forests; joker: Melpomene; ldm_key: Urania
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to blanket the area in fog for 4 minutes. Must be a valid area (no wilderness, ships, mines, etc).; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {
-- Command: ldeck draw urania; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:58
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:58; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Drawing this card blankets the area in fog for four minutes. This must be a valid area (no ships, no wilderness, no mines etc).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:596-597; was 'Draw to blanket the area in fog for 4 minutes. Must be a valid area (no wilderness, ships, mines, etc).' from ldm.db
+- Command: ldeck draw urania; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:595
 - Target: the area; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {
 - Duration: 4 minutes (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 2 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:598
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:598
 - Limits:
   - Only in a valid area: not wilderness, ships, mines and the like.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Urania"] = {
 - Game lines:
@@ -3618,14 +4203,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Calliope, spirit of the Aureliana (`calliope`)
 
 - kind: legend_card; suit: Spiritsoul; collection: Forests; joker: Thalia; ldm_key: Calliope
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Drawing bestows SLOTH metamorphosis upon the user. Confers use of the REST ability to regenerate endurance.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Calliope"] = {; Wiki: Bestows sloth metamorphosis on user, ability to REST for maximum endurance recovery.
-- Command: LDECK DRAW CALLIOPE; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card bestows the SLOTH metamorphosis upon the user, allowing them to REST and regain endurance. UNMORPH to release the spirit of the sloth.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:574-576; was 'Drawing bestows SLOTH metamorphosis upon the user. Confers use of the REST ability to regenerate endurance.' from ldm.db
+- Command: ldeck draw calliope; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:573
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Calliope"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Calliope"] = {; The wiki agrees (3).
-  - regen_hours: 2 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Calliope"] = {; Wiki regen column: '1/2hrs'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:577
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:577
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
@@ -3647,14 +4232,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Erato (`erato`)
 
 - kind: legend_card; suit: Spiritsoul; collection: Forests; joker: Thalia; ldm_key: Erato
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw at an adventurer and they will be thrown into the trees if there are trees present.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {
-- Command: ldeck draw erato <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card at an adventurer will throw them into the trees if there are trees present.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:581-582; was 'Draw at an adventurer and they will be thrown into the trees if there are trees present.' from ldm.db
+- Command: ldeck draw erato; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:580; was 'ldeck draw erato <target>' from ldm.db
 - Target: an adventurer in our room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:583
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:583
 - Limits:
   - Only where trees are present.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Erato"] = {
 - Game lines:
@@ -3677,14 +4262,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Eupheme, spirit of the Aerinewild (`eupheme`)
 
 - kind: legend_card; suit: Spiritsoul; collection: Forests; joker: Thalia; ldm_key: Eupheme
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Drawing this card pacifies all non-boss animal denizens in the location. Does not prevent aggressive denizens from becoming aggressive again.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eupheme"] = {; Wiki: Pacifies all non-boss animal denizens in the location.
-- Command: LDECK DRAW EUPHEME; WIKI; source: https://wiki.achaea.com/Mystical_cards; The wiki gives LEGENDDECK DRAW <card> [target]; LDECK is the short form (another player's log: 'ldeck draw blackboar', kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16).
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Drawing this card pacifies all non-boss animal denizens in the location. This does not prevent aggressive denizens from becoming aggressive again.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:567-569; was 'Drawing this card pacifies all non-boss animal denizens in the location. Does not prevent aggressive denizens from becoming aggressive again.' from ldm.db
+- Command: ldeck draw eupheme; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:566
 - Target: non-boss animal denizens in the room; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eupheme"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eupheme"] = {; The wiki agrees (3).
-  - regen_hours: 1 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eupheme"] = {; Wiki regen column: '1/hr'.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:570
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:570
 - Limits:
   - Does not prevent aggressive denizens from becoming aggressive again.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Eupheme"] = {
 - Game lines:
@@ -3708,14 +4293,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Thalia (`thalia`)
 
 - kind: legend_card; suit: Spiritsoul; collection: Forests; ldm_key: Thalia
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Clio, Erato, Eupheme, Calliope. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw thalia <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:587-588; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw thalia; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:586; was 'ldeck draw thalia <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one card of its suit: Clio, Erato, Eupheme, Calliope; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Thalia"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Thalia"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Thalia"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Clio, Erato, Eupheme, Calliope. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:589
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:589
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -3742,14 +4327,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ethian (`ethian`)
 
 - kind: legend_card; suit: Suns; collection: Celestial; ldm_key: Ethian
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Joker for Tel'shaen, Gelartha, Telar, Mother. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ethian"] = {; Wiki: 'Restores 1 charge to 1 card'.
-- Command: ldeck draw ethian <card>; CONFIRMED-in-code; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our alias 'ldraw <card>' sends this; the game's form is not captured.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Joker for Tel'shaen, Gelartha, Telar, Mother. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ethian"] = {; Wiki: 'Restores 1 charge to 1 card'. HELP gives this card no effect text (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:771-773).
+- Command: ldeck draw ethian; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:772; was 'ldeck draw ethian <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one Suns card (Gelartha, Tel'shaen, Telar, Mother) below its max; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ethian"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 12 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ethian"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:773
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:773
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3773,14 +4358,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Gelartha (`gelartha`)
 
 - kind: legend_card; suit: Suns; collection: Celestial; joker: Ethian; ldm_key: Gelartha
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to call upon the sun of Loramere to reveal all shrines in your local area.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Gelartha"] = {
-- Command: ldeck draw gelartha; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Gelartha"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:26
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:26; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Draw upon the sun of Loramere, town of Lost Gods, to reveal all shrines in your local area.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:751-752; was 'Draw to call upon the sun of Loramere to reveal all shrines in your local area.' from ldm.db
+- Command: ldeck draw gelartha; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:750
 - Target: the local area; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Gelartha"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Gelartha"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Gelartha"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:753
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:753
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3799,14 +4385,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Mother (`mother`)
 
 - kind: legend_card; suit: Suns; collection: Celestial; joker: Ethian; ldm_key: Mother
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to call upon the life-giver of Elemental Earth. When a starburst already blesses you, Mother will allow you to keep many of your defences when you next perish.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {
-- Command: ldeck draw mother; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw upon the life-giver of Elemental Earth, and, when you are already blessed by a starburst, Mother will allow you to keep many of your defences when you next perish.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:766-768; was 'Draw to call upon the life-giver of Elemental Earth. When a starburst already blesses you, Mother will allow you to keep many of your defences when you next perish.' from ldm.db
+- Command: ldeck draw mother; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:765
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 2 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:769
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:769
 - Limits:
   - Works only while a starburst already blesses us.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Mother"] = {
 - Game lines:
@@ -3827,14 +4413,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Tel'shaen (`tel'shaen`)
 
 - kind: legend_card; suit: Suns; collection: Celestial; joker: Ethian; ldm_key: Tel'shaen
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to convert an existing rare mineral into a different one at random. Can only be done once per item, and only on edible minerals.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {
-- Command: ldeck draw tel'shaen <mineral>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:54
+- Charges now: 1 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:54; Charges column of LDECK LIST (max 1, timer 0), 2026-12-07 11:45.
+- Effect: Draw upon the sun of the Tash'la home world and convert an existing rare mineral into a different one at random. This can only be done once per item, and only on edible minerals.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:744-746; was 'Draw to convert an existing rare mineral into a different one at random. Can only be done once per item, and only on edible minerals.' from ldm.db
+- Command: ldeck draw tel'shaen; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:743; was "ldeck draw tel'shaen <mineral>" from ldm.db
 - Target: an edible rare mineral we hold; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 3 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:747
+  - regen_hours: 3 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:747
 - Limits:
   - Once per item; edible minerals only.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Tel'shaen"] = {
 - Game lines:
@@ -3855,14 +4442,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Telar (`telar`)
 
 - kind: legend_card; suit: Suns; collection: Celestial; joker: Ethian; ldm_key: Telar
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to restore all native, alive, non-sentient denizens in the area to their maximum long-lived state. Does not work on spawner denizens or bosses. Provides max 'alive for a long time' XP bonus to affected denizens.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {
-- Command: ldeck draw telar; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:55
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:55; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Draw upon the prime sun of Kunapi Island and all native, alive, non-sentient denizens in the area will be restored to their maximum long-lived state. This does not work on spawner denizens or bosses. Provides max 'alive for a long time' XP bonus to affected denizens.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:757-761; was "Draw to restore all native, alive, non-sentient denizens in the area to their maximum long-lived state. Does not work on spawner denizens or bosses. Provides max 'alive for a long time' XP bonus to affected denizens." from ldm.db
+- Command: ldeck draw telar; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:756
 - Target: all native, alive, non-sentient denizens in the area; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:762
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:762
 - Limits:
   - Not spawner denizens, not bosses.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Telar"] = {
 - Game lines:
@@ -3885,14 +4473,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Aigra (`aigra`)
 
 - kind: legend_card; suit: Titans; collection: Enigma; joker: Chellen; ldm_key: Aigra
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw to learn the location of any active tanks in the world, including their percentage charge.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aigra"] = {
-- Command: ldeck draw aigra; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aigra"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and you will learn the location of any active tanks in the world, including their percentage charge.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:826-827; was 'Draw to learn the location of any active tanks in the world, including their percentage charge.' from ldm.db
+- Command: ldeck draw aigra; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:825
 - Target: none (a world report); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aigra"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aigra"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Aigra"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:828
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:828
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3911,14 +4499,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Cetan (`cetan`)
 
 - kind: legend_card; suit: Titans; collection: Enigma; joker: Chellen
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Inflicts a battlerage affliction which is determined by the season (sensitivity, charm, inhibit, stun for spring, summer, fall and winter respectively); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw cetan <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against a target and, depending on the season, one of the Cetan of Water will afflict them with a battlerage affliction: Spring: sensitivity Summer: charm Autumn: inhibit Winter: stun; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:832-839; was 'Inflicts a battlerage affliction which is determined by the season (sensitivity, charm, inhibit, stun for spring, summer, fall and winter respectively)' from the wiki
+- Command: ldeck draw cetan; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:831; was 'ldeck draw cetan <target>' from the wiki
 - Target: a denizen (battlerage afflictions are a denizen mechanic); WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:840
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:840
 - Limits:
   - The affliction depends on the Achaean season.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -3943,14 +4531,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Chellen (`chellen`)
 
 - kind: legend_card; suit: Titans; collection: Enigma; ldm_key: Chellen
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Joker for Rovalamm, Aigra. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Chellen"] = {; Wiki: 'Restores 1 charge to 1 card'.
-- Command: ldeck draw chellen <card>; CONFIRMED-in-code; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our alias 'ldraw <card>' sends this; the game's form is not captured.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Joker for Rovalamm, Aigra. Regenerates 1 charge every 12 hours.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Chellen"] = {; Wiki: 'Restores 1 charge to 1 card'. HELP gives this card no effect text (kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:842-844).
+- Command: ldeck draw chellen; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:843; was 'ldeck draw chellen <card>' from src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua
 - Target: one Titans card below its max (ldm.db: Rovalamm, Aigra; the wiki also lists Cetan and Dolodach); WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Chellen"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 12 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Chellen"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:844
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:844
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3973,14 +4561,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Dolodach (`dolodach`)
 
 - kind: legend_card; suit: Titans; collection: Enigma; joker: Chellen
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Disable implanted totem in your location; WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db or docs/legend-deck.md.
-- Command: ldeck draw dolodach; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card and any implanted totem in your location will be disabled for 10 seconds.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:820-821; was 'Disable implanted totem in your location' from the wiki
+- Command: ldeck draw dolodach; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:819
 - Target: a totem implanted in our room; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
-  - regen_hours: 1 hours per charge (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; from the wiki's Regen column.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:822
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:822
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::may be used
@@ -3998,14 +4586,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Rovalamm (`rovalamm`)
 
 - kind: legend_card; suit: Titans; collection: Enigma; joker: Chellen; ldm_key: Rovalamm
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Draw against someone on your continent in the stratosphere to be teleported to them. Stopped by monolith on your end, not theirs.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {
-- Command: ldeck draw rovalamm <target>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Draw this card against someone who is both on your continent and in the stratosphere to be teleported to them. Stopped by a monolith on your end, but not theirs.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:813-815; was 'Draw against someone on your continent in the stratosphere to be teleported to them. Stopped by monolith on your end, not theirs.' from ldm.db
+- Command: ldeck draw rovalamm; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:812; was 'ldeck draw rovalamm <target>' from ldm.db
 - Target: an adventurer in the stratosphere of our continent; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:816
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:816
 - Limits:
   - A monolith on our end stops it, not on theirs.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Rovalamm"] = {
 - Game lines:
@@ -4027,14 +4615,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Agith'maal (`agith'maal`)
 
 - kind: legend_card; suit: Tsol'teth; collection: Nemesis; joker: Ithin'urai; ldm_key: Agith'maal
-- Owned: unknown; INFERRED; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/025_MEROPIS.lua::legenddeck draw agith'maal; The maintainer has an alias for it ('mer'), which suggests he holds the card; no LDECK LIST or draw capture proves it.
-- Effect: Teleports you to before the ruins of Seleucar from anywhere on the Prime Material Plane (not on a ship). Blocked by monolith. Not functional from outer islands.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {
-- Command: legenddeck draw agith'maal; CONFIRMED-in-code; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/025_MEROPIS.lua::legenddeck draw agith'maal; Our alias 'mer' sends 'clearqueue all' then this. No game line of the draw is captured.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:7
+- Charges now: 2 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:7; Charges column of LDECK LIST (max 2, timer 0), 2026-12-07 11:45.
+- Effect: Teleports you to before the ruins of Seleucar from anywhere on the Prime Material Plane (not on a ship). Blocked by monolith. Not functional from outer islands.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:116-119
+- Command: ldeck draw agith'maal; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:115; was "legenddeck draw agith'maal" from src_new/aliases/levi_ataxia/for_levi/levi_062424/025_MEROPIS.lua
 - Target: self (travel); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 2 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 2 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:120
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:120
 - Limits:
   - Prime Material Plane only; not on a ship; not from the outer islands.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {
   - Blocked by a monolith.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'maal"] = {
@@ -4060,15 +4649,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Agith'tai, the Netweaver (`agith'tai`)
 
 - kind: legend_card; suit: Tsol'teth; collection: Nemesis; joker: Ithin'urai; ldm_key: Agith'tai
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw.
-- Effect: Grants a defence that lasts 30s which has a chance to give focus afflictions delivered to you to the attacker as well.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'tai"] = {; Wiki: Chance to reflect focus afflictions back onto an attacker for 30s.
-- Command: legenddeck draw agith'tai; INFERRED; source: src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/005_Agith'tai_(Gives_Focus_Afflictions_to_Target).lua::legenddeck draw agith'tai
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:8
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:8; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Grants a defence that lasts 30s which has a chance to give focus afflictions delivered to you to the attacker as well.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:110-111
+- Command: ldeck draw agith'tai; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:109; was "legenddeck draw agith'tai" from src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/005_Agith'tai_(Gives_Focus_Afflictions_to_Target).lua
 - Target: self (defence); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'tai"] = {
 - Duration: 30 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'tai"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'tai"] = {; The wiki agrees (3).
-  - regen_hours: 2 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Agith'tai"] = {; Wiki regen column: '2/hr'. ldm rate 2 = 2 h per charge; the wiki's '2/hr' can be read as 2 per hour or 1 per 2 h (it writes Black Boar's as '1/2hr'). docs say 1/2hr.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:112
+  - regen_hours: 2 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:112
 - Limits:
   - Agithtailegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:6; The game's DEF ALL list names this defence (the list of every defence, not ours).
 - Game lines:
@@ -4095,15 +4685,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ama-maalier (`ama-maalier`)
 
 - kind: legend_card; suit: Tsol'teth; collection: Nemesis; joker: Ithin'urai; ldm_key: Ama-maalier
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Make yourself immovable for 10 seconds (including by yourself).; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {; Wiki: 'Make yourself immovable for 10s.' The defence name Amamaalierlegend is in the game's list of all defences (kb/raw/live/def_all-defences_2026-10-10.txt:11).
-- Command: ldeck draw ama-maalier; READ; source: docs/legend-deck.md::ldeck draw ama-maalier; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: yes; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:11
+- Charges now: 3 (OURS); CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:11; Charges column of LDECK LIST (max 3, timer 0), 2026-12-07 11:45.
+- Effect: Make yourself immovable for 10 seconds (including by yourself).; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:124
+- Command: ldeck draw ama-maalier; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:123
 - Target: self; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {
 - Duration: 10 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:125
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:125
 - Limits:
   - It stops our own movement too ('including by yourself'): no walk, no retreat for 10 s.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ama-maalier"] = {
   - Defence name Amamaalierlegend; CONFIRMED (live); source: kb/raw/live/def_all-defences_2026-10-10.txt:11; Only the name is captured, not the draw.
@@ -4127,14 +4718,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Ithin'urai (`ithin'urai`)
 
 - kind: legend_card; suit: Tsol'teth; collection: Nemesis; ldm_key: Ithin'urai
-- Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. A joker is awarded when a suit is completed (wiki).
-- Effect: Restores 1 charge to 1 card of its suit (if that card is not at max).; WIKI; source: https://wiki.achaea.com/Mystical_cards; ldm.db: 'Joker for Agith'tai, Agith'maal, Ama-maalier, Parni. Regenerates 1 charge every 12 hours.' docs/legend-deck.md says 'refreshes suit charges' (A Sheep: 'boosts charges + reduces cooldowns'): CONFLICT, the wiki says one charge to one card.
-- Command: ldeck draw ithin'urai <card>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua::send("ldeck draw " .. card.joker .. " " .. found); Our ldm.useJoker form; not verified against the game.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: This card will restore one charge to any other legend card of the same suit.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:134-135; was 'Restores 1 charge to 1 card of its suit (if that card is not at max).' from the wiki
+- Command: ldeck draw ithin'urai <card>; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:133
 - Target: one card of its suit: Agith'tai, Agith'maal, Ama-maalier, Parni; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ithin'urai"] = {
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
-  - charges_max: 1 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ithin'urai"] = {
-  - regen_hours: 12 h per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Ithin'urai"] = {; Wiki: 1 per 12 h. ldm.db text: 'Joker for Agith'tai, Agith'maal, Ama-maalier, Parni. Regenerates 1 charge every 12 hours.'
+  - charges_max: 1 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:136
+  - regen_hours: 12 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:136
 - Limits:
   - When a suit is completed, the owner is awarded a fifth card, a joker.; WIKI; source: https://wiki.achaea.com/Mystical_cards
 - Game lines:
@@ -4161,15 +4752,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
 ### Parni (`parni`)
 
 - kind: legend_card; suit: Tsol'teth; collection: Nemesis; joker: Ithin'urai; ldm_key: Parni
-- Owned: unknown; UNVERIFIED; source: none; No LDECK LIST capture and no draw of this card by Leviticus in kb/raw (searched 2026-12-07).
-- Effect: Give hatred affliction lasting 20 seconds to a target. [treat everyone as enemy]; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Parni"] = {; The hatred affliction: 'You shall consider everyone an enemy.' (kb/raw/live/affliction_show/hatred.txt:7, CONFIRMED (live) record); cure: Time; NoRandomCure.
-- Command: ldeck draw parni <target>; READ; source: docs/legend-deck.md::ldeck draw parni target; General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
+- Owned: no; CONFIRMED (live); source: kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4-66; Not among the 60 rows of LDECK LIST, 2026-12-07 11:45.
+- Effect: Give hatred affliction lasting 20 seconds to a target.; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:129; was 'Give hatred affliction lasting 20 seconds to a target. [treat everyone as enemy]' from ldm.db
+- Command: ldeck draw parni; CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:128; was 'ldeck draw parni <target>' from docs/legend-deck.md
 - Target: an adventurer; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Parni"] = {
 - Duration: 20 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Parni"] = {; The hatred record names no default time (kb/raw/live/affliction_show/hatred.txt).
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
-  - charges_max: 3 (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Parni"] = {; The wiki gives the same count (https://wiki.achaea.com/Mystical_cards).
-  - regen_hours: 1 hours per charge (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Parni"] = {; ldm.db 'rate'; the wiki agrees.
+  - charges_max: 3 (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:130
+  - regen_hours: 1 h per charge (BASE); CONFIRMED (HELP); source: kb/raw/legenddeck/2026-12-07_legenddeck_help.txt:130
 - Limits:
   - The target sees: 'An all-consuming hatred for everyone and everything suffuses you.'; CONFIRMED (live); source: kb/raw/live/affliction_show/hatred.txt:4; The game's AFFLICTION SHOW record; no draw captured.
 - Game lines:
@@ -4193,19 +4784,19 @@ The database of talismans and legend deck cards: what each one does, what it cos
 
 | Card | Suit or set | Effect | Charges | Regen (h) |
 |---|---|---|---|---|
-| Maim | Aesthetes | Create a miniature sculpture of another player. LDECK DRAW MAIM <target>. Sculpture lasts 30 minutes. BREAK SCULPTURE to travel to the player depicted. Travel is prevented by monolith sigils. | 3 | 1 |
-| Murad | Aesthetes | Use your name as a forging descriptor! | 1 | 1 |
-| Chenubis | Animals | Teleport to the peak of Mount Nicator. Must be on Prime Material Plane and Continent of Sapience. Blocked by monolith, 2 second balance cost. | 2 | 1 |
-| Scorn | Animals | DRAW in a direction to be informed of all who stand in the target room's area. Shares fullsense limitations. 1 second balance loss. | 8 | 1 |
-| Belladona | Estranged | DRAW <card> <recipient> in a postal office to return any letter or parcel you sent, provided the recipient has not yet received it. | 2 | 1 |
-| Maya | Estranged | Draw this card and the next tattoo you receive will complete instantly. Does not work with starburst tattoos. Must be inked within 1 hour. | 3 | 1 |
-| Aran'kesh | Intrepid | Draw this card to summon a vulture nest. The nest can hold up to 10 unique items. SHAKE nest to send it away. Nest will never decay. | 3 | 1 |
-| Trixy | Islanders | Wager gold on red (Mysia) or black (New Thera) for teleport to roulette table. Requires full health and mana, respects hinder. No minimum wager, usual maximums apply. | 3 | 1 |
-| Temelin | Knights | Draw to sense where everyone is burrowed on your current continent. Also informs you of how deep they are. | 3 | 1 |
+| Maim | Aesthetes | Create a miniature sculpture of another player. Sculpture lasts 30 minutes. BREAK SCULPTURE to travel to the player depicted. Travel is prevented by monolith sigils. | 3 | 1 |
+| Murad | Aesthetes | Use your name as a forging descriptor! For example, "Makarios's venomous lash", or "Nicola's spiked platemail". Each charge represents a name use. | 1 | 1 |
+| Chenubis | Animals | DRAW this card and be transported to the peak of Mount Nicator. You must be on the Prime Material Plane and Continent of Sapience. Travel is blocked by monolith and has similar health and mana requirements to the Agith'maal card. Using this card incurs a 2 second balance cost. | 2 | 1 |
+| Scorn | Animals | DRAW this card in a direction, and be informed of all who stand in the target room's area, whether your own or another area. This card shares the same limitations as fullsense. Incurs a one second balance loss. | 8 | 1 |
+| Belladona | Estranged | To use this card, simply DRAW <card> <recipient>, and if you are standing inside a postal office, you may request the return of any letter or parcel that you regret having sent to them, provided the recipient has not yet received it. | 2 | 1 |
+| Maya | Estranged | Draw this card and the next tattoo the user receives, whether inked by themselves or another, via any means, will complete instantly. NOTE: This does not work with starburst tattoos. The tattoo must be inked within one hour of the card use. | 3 | 1 |
+| Aran'kesh | Intrepid | Draw this card to summon a vulture nest. The nest can hold up to 10 unique items. SHAKE nest to send it away. Nest will never decay or resets and will always be safe. Nest will not preserve any item within, commodities will decay. | 3 | 1 |
+| Trixy | Islanders | If you wager your gold on red, you will be transported to the roulette table in Mysia. If you wager your gold on black, you will be transported to the roulette table in New Thera. There is no minimum on this wager, and usual maximums apply. This will require full health and mana, and respects all normal hinder. Upon arriving at your destination, you will find yourself richer or poorer! Good luck! You do not have to be at a roulette table to use this card, but you do have to be on the same plane and not on outer islands. | 3 | 1 |
+| Temelin | Knights | DRAW this card and sense where everyone is burrowed on your current continent. Also informs you of how deep they are. | 3 | 1 |
 | Anna | Lovers | Draw this card and your current room becomes private for one minute. | 1 | 5 |
 | Camilla | Lovers | Draw this card and all mutual allies present will immediately begin following you. | 4 | 1 |
-| Elma | Scrappers | LDECK DRAW ELMA <scrapper> and reset the cooldown on that scrapper's ability to consume treats. | 1 | 24 |
-| Jovan | Scrappers | Draw and be informed of all infamous characters currently in the realms, including their level of infamy. | 5 | 1 |
-| Wavel | Scrappers | Draw against a target to persistently locate them. Ticks every 8 seconds for 72 seconds (9 times total). Passively farsees the target each tick. Same limitations as FARSEE. | 4 | 1 |
-| Melpomene | Spiritheart | Joker for Urania, Polyhymnia, Euterpe, Terpsichore. Regenerates 1 charge every 12 hours. | 1 | 12 |
-| Clio | Spiritsoul | Draw to create a map of Sapience's forests. Touch the map and specify a forest spirit name to teleport to that forest. Similar to Universe tarot. | 2 | 1 |
+| Elma | Scrappers | Use this card to reset the cooldown on that scrapper's ability to consume treats. | 1 | 24 |
+| Jovan | Scrappers | DRAW this card and be informed of all infamous characters currently in the realms, including their level of infamy. | 5 | 1 |
+| Wavel | Scrappers | DRAW this card against a target, and you will call upon the Chief Inspector's deductive skills to persistently locate them. This ticks every 8 seconds for 72 seconds (9 times in total), and will passively farsee the target in each case with unique flavour. The limitations on this card are identical to the FARSEE ability, and it respects effects that improve it. | 4 | 1 |
+| Melpomene | Spiritheart | This card will restore one charge to any other legend card of the same suit. | 1 | 12 |
+| Clio | Spiritsoul | Drawing this card creates a map of Sapience's forests. The user can touch this map while specifying the name of a forest spirit to be transported to the forest associated with that spirit, similar to the Universe Tarot. | 2 | 1 |
