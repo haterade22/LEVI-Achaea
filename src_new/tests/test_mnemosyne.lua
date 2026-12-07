@@ -10306,6 +10306,33 @@ describe("boon combos", function()
     end)
   end)
 
+  -- 2026-12-07, the maintainer: "This screen image 1, shows 133, but the real boon is now 177". The screen's row is
+  -- verbatim from kb/raw/live/2026-12-07_deaths_demise_echo_screen.txt (image 2).
+  it("an echo shows and scores the number on the offer screen, not the first copy's", function()
+    local lib = {
+      ["Death's Demise"] = { description = "Your health is increased to 133% of its normal maximum, but you can no longer benefit from the life-stealing effect of a death cape.",
+                             category = "Defence", rarity = "common" },
+    }
+    local row = "(ECHO) Death's Demise:  Your health is increased to 177% of its normal maximum, but you can no longer benefit from the life-stealing effect of a death cape."
+    local list = M._parseNamedBlock({ row })
+    expect(list[1].name).toBe("(ECHO) Death's Demise")
+    -- Without its seed row the boon's only 177 is the screen's: the test proves the screen path, not the seed's echo text.
+    local seedRow = M.BOON_SEED["Death's Demise"]
+    M.BOON_SEED["Death's Demise"] = nil
+    local okS, errS = pcall(withLibrary, lib, function()
+      local echoed = holding({ "Death's Demise" }, function() return M.rankOffer(list)[1] end)
+      local first = holding({}, function() return M.rankOffer({ "Death's Demise" })[1] end)
+      expect(table.concat(echoed.effects, " ")).toBe("max health up to 177%")
+      expect(table.concat(first.effects, " ")).toBe("max health up to 133%")
+      local echoPart
+      for _, p in ipairs(echoed.parts) do if p.why:find("^echoed") then echoPart = p end end
+      expect(echoPart.why).toBe("echoed: 177% (the first copy 133%)")
+      expect(echoPart.pts).toBe(50)                       -- 150 x 44 / 133
+    end)
+    M.BOON_SEED["Death's Demise"] = seedRow
+    if not okS then error(errS, 0) end
+  end)
+
   -- v4.7.368, the user's offer screen: Elixir Addict / Healing Metabolism / Second Wind all 36, and
   -- the advisor recommended Elixir Addict. "I would lower Elixir Addict as the downsides of not using
   -- potash is not worth it. Plus if we have the boon where we can eat corpses it makes healing

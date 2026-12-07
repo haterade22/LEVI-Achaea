@@ -1,0 +1,11 @@
+Source: the maintainer's two screenshots of 2026-12-07, their text copied exactly by the PM session (images 1 and 2 of the message).
+Image 1, our advisor:
+(MNEM): Boon options -- defence first, magi:
+1. Death's Demise  Defence common  echo x4 (ECHO)  score 185
+max health up to 133% (echoes further)
+locks out: Gravedigger
+
+Image 2, the game's boon screen (one row):
+(ECHO) Death's Demise:  Your health is increased to 177% of its normal maximum, but you can no longer benefit from the life-stealing effect of a death cape.
+Our line on the same screen:
+(MNEM): cape pick: no -- Death's Demise is held: the cape gives nothing

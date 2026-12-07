@@ -85,6 +85,14 @@ section 12 and "Framed table" in section 4 of the manual. `tarc.write` and the n
 `001_Limb_Counter_Window.lua`. The Mob bar and every other HUD bar keep the ramp. No new data, timer or handler.
 Cost per draw: the same number of lines plus 4 blank lines (one after each vital bar) and the padding spaces.
 
+### The boon screen shows and scores an echo's real number
+
+**What the player sees.** An echoed Death's Demise on the offer screen now reads "max health up to 177%", the number the game prints on that row, not the first copy's 133%. Its score has a part "echoed: 177% (the first copy 133%)" worth +50. Gravedigger reads its number the same way.
+
+**Why.** The maintainer, 2026-12-07: "This screen image 1, shows 133, but the real boon is now 177" (`kb/raw/live/2026-12-07_deaths_demise_echo_screen.txt`). The top-tier reason was a fixed string, and the scorer judged an echo by the seed's echo text, never by the screen.
+
+**How.** `M.rankOffer` (014) passes each row's screen text to `M.scoreBoon(name, ctx, W, screenDesc)`, which judges it first: every echoing boon's numbers (resistances, damage, procs) now come from the screen when the screen is there. `M.BOON_TOP_TIER` rows carry `value`, `fmt` and `base`. An echo above `base` earns `topTier x (value - base) / base` (first setting). Test: `test_mnemosyne.lua`, "an echo shows and scores the number on the offer screen, not the first copy's".
+
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 
 **What changed.** When we pass out in a climb, read a starving hunger state, or find the horn of plenty

@@ -141,9 +141,14 @@ M.BOON_CLASS_WEIGHTS = M.BOON_CLASS_WEIGHTS or {}
 -- Death's Demise ("health is increased to 133% of its normal maximum", 177% echoed) removes the death
 -- cape's life-steal, which is exactly what Gravedigger ("Your death cape can now stack up to 200% of
 -- your health") builds on -- so neither gets the bonus while we hold the other.
+-- THE NUMBER IS THE SCREEN'S (2026-12-07, the maintainer: "This screen ... shows 133, but the real boon is now 177").
+-- `value` finds the number in the text we judge (the offer screen's own row first, see M.scoreBoon), `fmt` says it,
+-- and `base` is the number of the boon's first copy: an echo that raises it earns W.topTier x (value - base) / base more.
 M.BOON_TOP_TIER = {
-  ["Death's Demise"] = { why = "max health up to 133% (echoes further)", voidedBy = "Gravedigger" },
-  ["Gravedigger"] = { why = "death cape stacks to 200% health", voidedBy = "Death's Demise" },
+  ["Death's Demise"] = { why = "max health up to 133%", voidedBy = "Gravedigger",
+                         value = "increased to (%d+)%% of its normal maximum", fmt = "max health up to %d%%", base = 133 },
+  ["Gravedigger"] = { why = "death cape stacks to 200% health", voidedBy = "Death's Demise",
+                      value = "stack up to (%d+)%% of your health", fmt = "death cape stacks to %d%% health", base = 200 },
   -- v4.7.371, user: "One of the best boons in game, should be scored as such." -- "Entering a new
   -- ripple invokes a memory of Lifegiver, granting you 1 additional life, up to the maximum."
   ["Star of Winter"] = { why = "an extra life every new ripple" },
@@ -289,7 +294,9 @@ end
 
 -- One offered boon, scored against what we hold. Returns
 -- { name, echo, rec, category, score, parts = {{pts, why}}, effects = {...}, flags = {...} }.
-function M.scoreBoon(offerName, ctx, W)
+-- `screenDesc`: the offer screen's own text for this row (M.rankOffer passes it). It is what the game says the boon does
+-- NOW, an echo's raised number included, so it outranks the catalogue and the seed (2026-12-07).
+function M.scoreBoon(offerName, ctx, W, screenDesc)
   W = W or M.boonWeights()
   ctx = ctx or M._advisorContext()
   local isEcho = type(offerName) == "string" and offerName:find("^%(ECHO%)") ~= nil
@@ -298,7 +305,7 @@ function M.scoreBoon(offerName, ctx, W)
   local cat = type(rec.category) == "string" and rec.category:lower() or nil
   local r = { name = name, echo = isEcho, rec = rec, category = cat, score = 0, parts = {},
               effects = {}, flags = {}, rates = {} }
-  local desc = descFor(name, isEcho)
+  local desc = (type(screenDesc) == "string" and screenDesc ~= "") and screenDesc or descFor(name, isEcho)
   r.desc = desc                -- for the rows of our hits (M.offenceRows), which change no score
   -- WHAT TAKING IT LOCKS OUT (user: "if I choose this I wont be able to choose X, Y, Z"). Read
   -- here, ahead of the early returns, so every option the summary prints carries its list.
@@ -357,8 +364,14 @@ function M.scoreBoon(offerName, ctx, W)
     if top.voidedBy and ctx.held[top.voidedBy] then
       r.flags[#r.flags + 1] = "pointless beside " .. top.voidedBy .. " (you have it)"
     else
-      add(r, W.topTier, "top tier: " .. top.why)
-      r.effects[#r.effects + 1] = top.why
+      local why, v = top.why, top.value and type(desc) == "string" and tonumber(desc:match(top.value))
+      if v and top.fmt then why = string.format(top.fmt, v) end
+      add(r, W.topTier, "top tier: " .. why)
+      if v and top.base and v > top.base then
+        add(r, math.floor(W.topTier * (v - top.base) / top.base + 0.5),
+          "echoed: " .. v .. "% (the first copy " .. top.base .. "%)")
+      end
+      r.effects[#r.effects + 1] = why
     end
   end
 
@@ -950,7 +963,7 @@ function M.rankOffer(list, ctx, W)
     local n = type(b) == "table" and b.name or b
     if type(n) == "string" and not seen[n] then
       seen[n] = true
-      out[#out + 1] = M.scoreBoon(n, ctx, W)
+      out[#out + 1] = M.scoreBoon(n, ctx, W, type(b) == "table" and b.description or nil)
     end
   end
   table.sort(out, function(a, b)
