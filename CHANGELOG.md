@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: LDECK LIST updates the card charges again
+## 2026-12-07 - v4.7.624: LDECK LIST updates the card charges again
 
 **What the player sees.** `LDECK LIST` (or `ldm refresh`) now updates the card charges that the system keeps. Before this fix it changed nothing: the census of 2026-12-07 found Covenant, Maran, Matic, Morimbuul, Seasone and Xylthus at 0 in `ldm.deck` while the game showed them full, and these are the six cards of the basher's Mnemosyne layer (`basher/010`). After the update, run `LDECK LIST` once.
 
