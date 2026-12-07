@@ -55,8 +55,8 @@ def problems(rows, names):
         if r.get("level") not in LEVELS:
             out.append("%s: level must be one of %s" % (where, ", ".join(LEVELS)))
         why = r.get("why") or ""
-        if not why or len(why) > 90 or not why.isascii() or '"' in why:
-            out.append("%s: the reason must be 1 to 90 ASCII characters without a double quote" % where)
+        if not why or len(why) > 90 or not why.isascii() or '"' in why or "\\" in why:
+            out.append("%s: the reason must be 1 to 90 ASCII characters without a double quote or a backslash" % where)
         if not isinstance(r.get("verified"), bool) or not r.get("evidence"):
             out.append("%s: needs evidence and verified true or false" % where)
         if (r.get("boon"), r.get("class")) in seen:

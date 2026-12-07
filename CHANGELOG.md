@@ -12,8 +12,8 @@ Crits refill mana and transmute turns mana into health` (+30), and a boon that h
 like Monk (transmute opportunities), Magi with boon that takes 5 percent of their mana and turns it into damage. This boon
 really helps those classes out and should be account for (I didnt list all classes, implied task is you find the other
 connections)". Forgeweaver goes by the armour of the class: cloth +30, leather +12, full plate -20 (the maintainer, the
-same day: full plate "is sometimes a significant damage reduction upgrade"; our numbers: 8% to 24% less damage from
-ripple 21 in the Magi wades, `10-wade-log.md`, "Forgeweaver and full plate").
+same day: full plate "is sometimes a significant damage reduction upgrade"; a model of our numbers: 8% to 22% less damage from
+ripple 21 in the Magi wades, for a cloth resistance that is not captured, `10-wade-log.md`, "Forgeweaver and full plate").
 
 **How.** `014_Boon_Advisor.lua`: `M.BOON_CLASS_SYNERGY` (boon -> class -> level and reason), `M.synergyClass` (one key for
 "Red Dragon", "Earth", "Earth Lord", "Air Elemental"), `M.forgeweaverSynergy` (from `ataxia.armour.classArmourType`) and

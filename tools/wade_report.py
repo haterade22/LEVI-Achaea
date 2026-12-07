@@ -585,7 +585,7 @@ def armour_section(a):
             "magic resistance. Full plate: %d%% physical cutting and blunt; the Shield of Absorption: %d%% (WP, 2026-12-07). A cell is the "
             "change of the damage that we take, and of the health bars in a ripple: below zero is less damage. Model: the type that came "
             "through is scaled by (1 - full plate)(1 - shield after) / ((1 - now)(1 - shield before)): layers that multiply (UNVERIFIED); "
-            "magical damage is 10%% more; unblockable and raw do not change.%s</p>%s</section>" % (
+            "magical damage is 10%% more (exact only at 0%% magic resistance); unblockable and raw do not change.%s</p>%s</section>" % (
                 round(100 * wade_stats.FULLPLATE["physical cutting"]), round(100 * wade_stats.SHIELD["physical cutting"]), guess,
                 "".join(tables)))
 

@@ -23,7 +23,7 @@ class Rows(unittest.TestCase):
     def test_each_fault_is_named(self):
         for r, said in ((row(boon="Sharp Mynd"), "no boon of that name"), (row(boon="Forgeweaver"), "scored by the class's armour"),
                         (row(**{"class": "wizard"}), "unknown class key"), (row(level="great"), "level must be"),
-                        (row(why="x" * 91), "1 to 90 ASCII"), (row(why='a "quote"'), "1 to 90 ASCII"),
+                        (row(why="x" * 91), "1 to 90 ASCII"), (row(why='a "quote"'), "1 to 90 ASCII"), (row(why='a\\'), "1 to 90 ASCII"),
                         (row(verified="yes"), "verified true or false")):
             out = bs.problems([r], NAMES | {"Forgeweaver"})
             self.assertTrue(any(said in p for p in out), (r, out))

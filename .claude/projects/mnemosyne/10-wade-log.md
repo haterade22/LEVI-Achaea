@@ -325,9 +325,9 @@ A health bar is the wade's maximum health (13,907 in the paste). The magic loss 
 of what hits us (the boon screen said 3% from ripple 21, which matches). So full plate is worth it whenever cloth stops less than
 about 50% of physical damage, and the cut grows as cloth stops less. It cuts least where we die: in the ripples of our 9 recorded deaths
 (4 of them with recorded hits) the damage was 52% fire and 17% asphyxiation, and only 16% physical, so full plate stops little there. So it lowers the steady cost of a ripple (fewer sips, longer fights
-before a retreat) more than it prevents the deaths that we have recorded. The advisor (014) does not know this: it scores Forgeweaver
-only by its lost magic resistance. **Owed:** (1) the cloth WP ARMOUR, outside a wade, into `wade_stats.ARMOUR_NOW`; (2) whether the
-maintainer changes the suit by MORPHARMOUR (the same paragons); (3) a score for the armour half in 014, once (1) gives a number.
+before a retreat) more than it prevents the deaths that we have recorded. The advisor (014) scores the armour half by the class's armour
+only (`M.forgeweaverSynergy`: cloth +30, leather +12, full plate -20, first settings), not by these numbers. **Owed:** (1) the cloth WP ARMOUR, outside a wade, into `wade_stats.ARMOUR_NOW`; (2) whether the
+maintainer changes the suit by MORPHARMOUR (the same paragons); (3) a score from the number in 014, once (1) gives it.
 
 ## Our hits
 

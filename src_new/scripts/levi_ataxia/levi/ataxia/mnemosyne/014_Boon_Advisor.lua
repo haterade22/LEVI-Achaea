@@ -295,23 +295,24 @@ M.BOON_CLASS_SYNERGY = {
 }
 -- END GENERATED
 
--- The key of M.BOON_CLASS_SYNERGY for a class name from GMCP ("Red Dragon") or the wade log ("Earth" for Earth Lord).
+-- The key of M.BOON_CLASS_SYNERGY for a class name from GMCP ("Red Dragon", "earth Elemental Lord", "air Elemental Lady")
+-- or the wade log ("Earth" for Earth Lord). A Lady is the same class as a Lord.
 function M.synergyClass(c)
   if type(c) ~= "string" or c == "" then return nil end
-  c = c:lower():gsub("%s+", "")
+  c = c:lower():gsub("%s+", ""):gsub("lady$", "lord")
   if c:match("dragon$") then return "dragon" end
-  local el = c:match("^(%a+)lord$") or c:match("^(%a+)elemental$") or c
+  local el = c:match("^(%a-)elemental") or c:match("^(%a+)lord$") or c
   if el == "earth" or el == "air" or el == "fire" or el == "water" then return el .. "lord" end
   return c
 end
 
 -- FORGEWEAVER BY THE CLASS'S ARMOUR (2026-12-07): "You may wear any armour regardless of class, but you lose 10% magic resistance".
--- Full plate stops 51% of physical cutting and blunt (kb/mechanics/armour.md); in the wades of our Magi (cloth) that is a cut of 8%
--- to 24% of all damage from ripple 21, by the resistance of the cloth (not captured). A class in cloth or leather gains the most
+-- Full plate stops 51% of physical cutting and blunt (kb/mechanics/armour.md); in the wades of our Magi (cloth) the model gives a cut of 8%
+-- to 22% of all damage from ripple 21, by the resistance of the cloth (not captured: the figures are UNVERIFIED). A class in cloth or leather gains the most
 -- (strong / some); a class in full plate gains nothing (the boon's lost magic resistance is already charged). The other armours: no row.
 -- The class's armour is ataxia.armour.classArmourType (gear_system/002), read when the boon is scored.
 local FORGEWEAVER_BY_ARMOUR = {
-  cloth = { "strong", "full plate stops 51% physical; cloth stops less (a 8-24% cut of all damage in our Magi wades)" },
+  cloth = { "strong", "full plate stops 51% physical; cloth stops less (model: 8-22% less damage in our Magi wades, cloth not measured)" },
   leather = { "some", "full plate stops 51% physical, more than leather" },
   fullplate = { "bad", "you wear full plate already: only the 10% magic resistance is lost" },
 }
