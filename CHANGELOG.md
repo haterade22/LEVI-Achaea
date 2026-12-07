@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-12-07 - vNEXT: LDECK LIST updates the card charges again
+
+**What the player sees.** `LDECK LIST` (or `ldm refresh`) now updates the card charges that the system keeps. Before this fix it changed nothing: the census of 2026-12-07 found Covenant, Maran, Matic, Morimbuul, Seasone and Xylthus at 0 in `ldm.deck` while the game showed them full, and these are the six cards of the basher's Mnemosyne layer (`basher/010`). After the update, run `LDECK LIST` once.
+
+**Why.** The game ends the header row of `LDECK LIST` with 8 spaces (`kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4`). The header trigger was an exact-line match without them, so it never fired, and the row and stop triggers, which only the header enables, never ran (PM task, found by the card census of achaea-37).
+
+**How.** `legenddeck_cards/003_LDeck_List_Start.lua` is now the regex `^Name\s+Charges\s+Max Charges\s+Charge Timer\s*$`. `004_LDeck_List_Line.lua` takes any text in the Charge Timer column (`(\S.*)`), because every captured row reads 0 and no capture shows how a running timer is printed; `ldm.deckLine` turns a timer that is not a number into 0. Doc: `docs/legend-deck.md`. Test: `src_new/tests/test_ldeck_list_sync_2026_12_07.lua`, from the census rows.
+
 ## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours; a resistance to our top damage types weighs 3 times; a wade escape cycle ends after two stalled returns
 
 **What changed.** The side panel's rows are as wide as the window's wrap width, so no row runs onto a second line. The

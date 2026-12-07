@@ -30,10 +30,13 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)$
+- pattern: ^(\S+)\s+(\d+)\s+(\d+)\s+(\S.*)$
   type: 1
 ]]--
 
+-- The last column (Charge Timer) takes any text: every row of the census reads 0, and no capture shows
+-- how a running timer is printed. A spent card is the row with one, so its charges must still be read;
+-- ldm.deckLine turns a timer that is not a number into 0.
 if ldm and ldm.deckLine then
     ldm.deckLine(matches[2], matches[3], matches[4], matches[5])
 end

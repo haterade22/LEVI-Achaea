@@ -105,7 +105,20 @@ at its max, so a deck that has never been `LDECK LIST`ed claims full charges for
 everything. The game's own rejection -- "A card depicting X currently lacks the power to
 invoke its stored potential." -- is the ground truth (trigger
 `legenddeck_cards/008_LDeck_No_Charges.lua`): it zeroes the count, drops the in-flight
-replay, and stamps nothing. Run `LDECK LIST` once to sync the real counts.
+replay, and stamps nothing. Run `LDECK LIST` (or `ldm refresh`) once to sync the real counts.
+
+**`LDECK LIST` synced nothing until the fix of 2026-12-07.** The game ends the header row
+with 8 spaces (`kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4`, the card census of
+achaea-37). The header trigger `legenddeck_cards/003_LDeck_List_Start.lua` was an exact-line
+match (type 3) without them, so `ldm.deckStart()` never ran and the row and stop triggers
+(004/005, off by default) were never enabled. The census found Covenant, Maran, Matic,
+Morimbuul, Seasone and Xylthus at 0 in `ldm.deck` while the game showed them full: the six
+cards of the basher's Mnemosyne layer (`basher/010`). Since then 003 is the regex
+`^Name\s+Charges\s+Max Charges\s+Charge Timer\s*$`, and 004 takes any text in the Charge
+Timer column (`^(\S+)\s+(\d+)\s+(\d+)\s+(\S.*)$`): every row of the census reads 0, and no
+capture shows how a running timer is printed, so a spent card must not depend on it.
+`ldm.deckLine` turns a timer that is not a number into 0. Test:
+`src_new/tests/test_ldeck_list_sync_2026_12_07.lua`.
 
 **The root cause, found by live-log audit (v4.7.167): `ldm.matchFullName` could not
 resolve a comma-suffixed card name.** It took `fullName:match("^(%S+)")`, so
@@ -127,10 +140,10 @@ is why this survived so long. `ldm.matchFullName` (`legend_deck/003_Legend_Deck_
 now scans the name's tokens, strips punctuation from each and takes the earliest hit,
 which additionally resolves past a leading honorific ("Lord Nicator, The Chosen One" ->
 `Nicator`) that the first-word rule could never reach. Apostrophes are deliberately kept —
-several keys carry them. `LDECK LIST` parsing was never affected: `004_LDeck_List_Line.lua`
-matches `^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)$` and so reads the bare key out of the first
-column rather than the flavour name, which is why a manual sync always worked while the
-live feed did not. Covered by
+several keys carry them. The name fault did not touch `LDECK LIST` parsing:
+`004_LDeck_List_Line.lua` reads the bare key out of the first column, not the flavour name.
+(The claim made here until 2026-12-07, that a manual sync therefore always worked, was
+wrong: the header trigger never fired; see above.) Covered by
 `src_new/tests/test_legend_deck_match.lua`.
 
 **Lapse is not confirmation (v4.7.167).** The pending replay window is 4s
