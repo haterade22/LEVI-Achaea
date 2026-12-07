@@ -137,7 +137,7 @@ describe("the damage-type table of section 12", function()
   it("holds the boon window's eight types and the Limb Counter's extra types", function()
     local want = { physical = "light_grey", magical = "medium_orchid", fire = "firebrick", cold = "light_blue",
       poison = "lime_green", asphyxiation = "dim_grey", electric = "yellow", psychic = "medium_purple",
-      cutting = "light_grey", blunt = "light_grey", unblockable = "white", shifting = "aquamarine",
+      cutting = "light_pink", blunt = "burlywood", unblockable = "white", shifting = "aquamarine",
       excorable = "khaki", raw = "rosy_brown" }
     local n = 0
     for k, v in pairs(S.DAMAGE) do n = n + 1; expect(want[k]).toBe(v) end
