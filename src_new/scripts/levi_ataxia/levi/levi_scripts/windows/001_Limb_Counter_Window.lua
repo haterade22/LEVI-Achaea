@@ -219,12 +219,18 @@ end
 -- Doing line. Every colour is a table of the style module (S.VITAL, S.RAGE, S.XP, S.PANEL; manual sections 4, 12).
 local DANGER_RGB = {255, 96, 96} -- the DANGER border #ff6060 (manual section 2): the percent of a low vital
 
--- Panel width in columns for the padded rows: getColumnCount("tarc") clamped to 24..40, 32 when unknown.
+-- Panel width in columns for the padded rows: getColumnCount("tarc"), or the window's wrap width when that is narrower
+-- (the maintainer's window, 2026-12-07: 33 columns, wrap 32, so a 33-column row wrapped at its last word), clamped to
+-- 24..40, 32 when unknown.
 local function _panelWidth()
   local n
   if type(getColumnCount) == "function" then
     local ok, c = pcall(getColumnCount, "tarc")
     if ok and type(c) == "number" then n = c end
+  end
+  if type(getWindowWrap) == "function" then
+    local ok, w = pcall(getWindowWrap, "tarc")
+    if ok and type(w) == "number" and w > 0 and (not n or w < n) then n = w end
   end
   return math.max(24, math.min(40, n or 32))
 end
@@ -296,7 +302,7 @@ end
 -- to the unit, so a narrow panel cuts neither (review 2026-12-07: "crits 1,234" read "crits 1,2" at 32 columns).
 local function _kvRow(label, value, unit)
   local v, u = tostring(value), "  " .. (unit or "")
-  local w = math.max(#v, math.min(12, _panelWidth() - 1 - 8 - #u))
+  local w = math.max(#v, math.min(9, _panelWidth() - 1 - 8 - #u)) -- 9: "8,982,986" (the maintainer, 2026-12-07: "too spaced out")
   return _tableRow({
     { string.format(" %-7s", label), _rgbTriple(S.HUD.label) },
     { string.format("%" .. w .. "s", v), _rgbTriple(S.HUD.value) },
@@ -471,7 +477,7 @@ function tarc.write()
       -- (the ramp stays for the Mob bar; our own four vitals are the closed table "Vitals", manual section 12)
       for _, w in ipairs({"HP", "MP", "WP", "EP"}) do
         local row = _vitalBarC(w, _pct(gv[w:lower()], gv["max" .. w:lower()]))
-        if row then tarc:decho(row .. "\n") end
+        if row then tarc:decho(row) end -- no blank line between the bars (the maintainer, 2026-12-07: "too spaced out")
       end
       -- Rage (charstats-parsed into ataxia.vitals) + XP-to-level (GMCP nl), one compact line: Rage orange, XP cyan.
       local gl, rg, xp = _rgbTriple(S.HUD.label), S.RAGE, S.XP

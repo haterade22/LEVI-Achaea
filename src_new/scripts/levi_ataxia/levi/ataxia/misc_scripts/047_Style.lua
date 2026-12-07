@@ -113,7 +113,7 @@ S.BASHTAG = {
 S.DAMAGE = {
   physical = "light_grey", magical = "medium_orchid", fire = "firebrick", cold = "light_blue",
   poison = "lime_green", asphyxiation = "dim_grey", electric = "yellow", psychic = "medium_purple",
-  cutting = "light_grey", blunt = "light_grey", unblockable = "white", shifting = "aquamarine",
+  cutting = "light_pink", blunt = "burlywood", unblockable = "white", shifting = "aquamarine",
   excorable = "khaki", raw = "rosy_brown",
 }
 

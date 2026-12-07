@@ -2,6 +2,22 @@
 
 ---
 
+## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours
+
+**What changed.** The side panel's rows are as wide as the window's wrap width, so no row runs onto a second line. The
+value column is at most 9 wide, so "Kills ... crits" and "Time ... kills/h" fit. The four vital bars have no blank line
+between them. In TAKEN, physical cutting is light pink and physical blunt is burlywood (tan); before, both were the grey
+of physical.
+
+**Why.** The maintainer, 2026-12-07, with a picture of the panel after v4.7.621: "This has to fit within that windows You
+got some information too spaced out and runs onto over lines. cutting and blunt should get a color". His window has 33
+columns and wraps at 32 (asked through Mudlet): the panel padded each row to 33, so a full row wrapped at its last word.
+
+**How.** `windows/001_Limb_Counter_Window.lua`: `_panelWidth` takes the narrower of `getColumnCount` and `getWindowWrap`;
+`_kvRow`'s value cell is at most 9; the vital rows print no extra newline. `misc_scripts/047_Style.lua`: `S.DAMAGE.cutting`
+and `.blunt`; the style guide's damage row. Tests: `test_ui_limb_counter.lua` (the wrap width and the blank line each fail
+when broken back).
+
 ## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records
 
 **What changed.** A death in the tower now records the defences we had up and our mana, next to the afflictions and

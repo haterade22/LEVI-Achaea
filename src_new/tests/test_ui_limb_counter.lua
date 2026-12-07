@@ -85,13 +85,14 @@ describe("Limb Counter window: our four vitals (choice C)", function()
     expect(consoleArgs.fontSize).toBe(12)
   end)
 
-  local GAP = "\n\n"
-  it("HP at 100%: the word in the vital red + 40, ten red cells, white 100%, a blank line after", function()
+  local GAP = "\n" -- one line each, no blank line between the bars (the maintainer, 2026-12-07: "too spaced out")
+  it("HP at 100%: the word in the vital red + 40, ten red cells, white 100%, no blank line after", function()
     resetCalls(); load(true); world()
     gmcp.Char.Vitals = { hp = 100, maxhp = 100 }
     draw()
     expect(stream("decho")).toContain("\n <240,90,90>HP <r> " .. string.rep("<0,0,0:200,50,50> ", 10)
       .. "<r> <255,255,255>100%<r>" .. GAP)
+    expect(stream("decho"):find("100%<r>\n\n", 1, true)).toBeNil() -- no blank line after the bar
   end)
 
   it("MP at 50%: blue word, five blue cells and five empty #303030 cells, white 50%", function()
@@ -166,14 +167,14 @@ describe("Limb Counter window: framed tables", function()
     expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
   end)
 
-  it("a key/value row: label 7 left, value 12 right, two spaces, a grey unit; padded to 32", function()
+  it("a key/value row: label 7 left, value 9 right, two spaces, a grey unit; padded to 32", function()
     resetCalls(); load(true); world()
     bashStats = { totalDamage = 9737, damageByType = {} }
     bashStats_getDPS = function() return 12, 34 end
     draw()
     local d = stream("decho")
-    expect(d).toContain("\n" .. EDGE .. G .. " Now    " .. V .. "        34/s" .. G .. "  10 s" .. P .. string.rep(" ", 5) .. "<r>\n")
-    expect(d).toContain("\n" .. EDGE .. G .. " Total  " .. V .. "       9,737" .. G .. "  " .. P .. string.rep(" ", 9) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Now    " .. V .. "     34/s" .. G .. "  10 s" .. P .. string.rep(" ", 8) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Total  " .. V .. "    9,737" .. G .. "  " .. P .. string.rep(" ", 12) .. "<r>\n")
   end)
 
   it("the panel width follows getColumnCount, clamped to 24..40", function()
@@ -186,7 +187,12 @@ describe("Limb Counter window: framed tables", function()
     getColumnCount = function() return 10 end
     draw()
     expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 19) .. "<r>\n")
-    getColumnCount = nil
+    -- The maintainer's window, 2026-12-07: 33 columns and a wrap of 32. A row is as wide as the narrower of the two.
+    getColumnCount = function() return 33 end
+    getWindowWrap = function() return 32 end
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
+    getColumnCount, getWindowWrap = nil, nil
   end)
 
   local function taken()
@@ -210,7 +216,7 @@ describe("Limb Counter window: framed tables", function()
     local d = stream("decho")
     expect(d).toContain("\n" .. EDGE .. "<178,34,34:16,16,22> burn            " .. "<178,34,34:16,16,22>    1k"
       .. G .. "  63%" .. P .. string.rep(" ", 3) .. "<r>\n")
-    expect(d).toContain("\n" .. EDGE .. "<211,211,211:16,16,22> physical cutting" .. "<211,211,211:16,16,22>   600"
+    expect(d).toContain("\n" .. EDGE .. "<255,182,193:16,16,22> physical cutting" .. "<255,182,193:16,16,22>   600"
       .. G .. "  38%" .. P .. string.rep(" ", 3) .. "<r>\n")
   end)
 
@@ -221,8 +227,8 @@ describe("Limb Counter window: framed tables", function()
     draw()
     local d = stream("decho")
     expect(d).toContain("\n" .. EDGE .. HEAD .. " SESSION" .. string.rep(" ", 23) .. "<r>\n")
-    expect(d).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "          39" .. G .. "  crits 457<r>\n")
-    expect(d).toContain("\n" .. EDGE .. G .. " Gold   " .. V .. "       9,628" .. G .. "  " .. P .. string.rep(" ", 9) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "       39" .. G .. "  crits 457" .. P .. string.rep(" ", 3) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Gold   " .. V .. "    9,628" .. G .. "  " .. P .. string.rep(" ", 12) .. "<r>\n")
   end)
 
   -- Review 2026-12-07: at 32 columns "crits 1,234" read "crits 1,2". The value cell gives its spare columns to the unit.
@@ -231,7 +237,7 @@ describe("Limb Counter window: framed tables", function()
     bashStats = { totalDamage = 1, damageByType = {}, slain = 39, crits = 1234, gainedGold = 9628 }
     bashStats_getDPS = function() return 0, 0 end
     draw()
-    expect(stream("decho")).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "        39" .. G .. "  crits 1,234<r>\n")
+    expect(stream("decho")).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "       39" .. G .. "  crits 1,234" .. P .. " " .. "<r>\n")
   end)
 end)
 
@@ -399,12 +405,12 @@ describe("Limb Counter window: damage types come from the one table", function()
     expect(c).toContain("\n" .. E .. "<205,92,92:16,16,22> zzzz" .. string.rep(" ", 12) .. "<205,92,92:16,16,22>   100" .. GR .. "   6%" .. PD .. "<r>\n")
   end)
 
-  it("a game type word with a subtype is matched by its subtype: physical cutting is light_grey", function()
+  it("a game type word with a subtype is matched by its subtype: physical cutting is light_pink", function()
     resetCalls(); load(true); world()
     taken()
     bashStats_incomingRanked = function() return { {"physical cutting", 1600} } end
     draw()
-    expect(stream("decho")).toContain("\n" .. E .. "<211,211,211:16,16,22> physical cutting<211,211,211:16,16,22>    2k" .. GR .. " 100%" .. PD .. "<r>\n")
+    expect(stream("decho")).toContain("\n" .. E .. "<255,182,193:16,16,22> physical cutting<255,182,193:16,16,22>    2k" .. GR .. " 100%" .. PD .. "<r>\n")
   end)
 
   -- modelled on the order of the table: a word that holds two keys takes the first in the table (fire before cold)
