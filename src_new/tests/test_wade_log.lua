@@ -1205,7 +1205,8 @@ end)
 -- proc triggers; the hook line of the REAL prompt trigger 318 (a type-7 trigger has no pattern to feed, so its line is read
 -- from the file and run as the prompt would run it); the REAL decision log 034 for the pick.
 local HIT_FILES = { "350_Damage_Dealt", "334_Crits", "curing_bals/014_Recovery_Used", "denizen_attacks_misc_lines/021_Denizen_Stun_Boon_AoE",
-  "denizen_attacks_misc_lines/026_Cleave_Splash", "highlighting/057_Barons_Bro_Proc", "clean-up/001_Queue_Scanning" }
+  "denizen_attacks_misc_lines/026_Cleave_Splash", "highlighting/057_Barons_Bro_Proc", "clean-up/001_Queue_Scanning",
+  "highlighting/078_Fae_Lapse_Proc", "highlighting/079_Oracle_Foresight", "351_Health_Lost_By_Type" }
 local HITS = {}
 for _, f in ipairs(HIT_FILES) do HITS[#HITS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end
 local PROMPT_HOOK
@@ -1386,6 +1387,54 @@ describe("wade log: our hits", function()
     expect(ataxiaWades.procCounted("Haskor's Bravado")).toBeFalse()
   end)
 
+  -- kb/raw/live/2026-12-07_fae_lapse_oracle_lines.txt: the nine Fae-Lapse rows and the four Oracle rows, verbatim
+  local FAE = { "A sleek dirangi blinks his eyes as he forgets what he was doing.", "A wild kelpie blinks his eyes as he forgets what he was doing.",
+    "A giant honey bee blinks his eyes as he forgets what he was doing.", "The wizard Hycanthus blinks his eyes as he forgets what he was doing.",
+    "A vampire blinks his eyes as he forgets what he was doing.", "A muscular angelic razer blinks his eyes as he forgets what he was doing.",
+    "An inquisitor angel blinks her eyes as she forgets what she was doing.", "A lithe angelic razer blinks her eyes as she forgets what she was doing.",
+    "Terias, the Observer blinks his eyes as he forgets what he was doing." }
+  local ORACLE = "Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is."
+  local function ripRow() return rows("rip")[1] or "" end
+
+  it("Fae-Lapse: each of the nine captured rows, in its own attack, counts once", function()
+    fresh()
+    for _, row in ipairs(FAE) do
+      hit("Damage dealt: 100 (cold)."); hit(row); hit("Equilibrium used: 1.56s."); prompt()
+    end
+    left()
+    expect(has(ours(), '"atk":9') and has(ours(), '"procs":{"Fae-Lapse":9}')).toBeTrue()
+    expect(ataxiaWades.procCounted("Fae-Lapse")).toBeTrue()
+  end)
+
+  it("Fae-Lapse: a line in a passive block counts nothing, two lines in one attack count once", function()
+    fresh()
+    hit("Damage dealt: 100 (cold)."); hit(FAE[1]); hit(FAE[2]); hit("Equilibrium used: 1.56s."); prompt()
+    hit("Damage dealt: 100 (cold)."); hit(FAE[3]); prompt()
+    left()
+    expect(has(ours(), '"atk":1') and has(ours(), '"procs":{"Fae-Lapse":1}')).toBeTrue()
+  end)
+
+  it("Oracle: the four captured lines count as `dodge` in the ripple, beside the hits that landed", function()
+    fresh()
+    for i = 1, 4 do hit(ORACLE) end
+    hit("Health lost: 2495 (physical blunt)."); hit("Health lost: 730 (physical cutting).")
+    left()
+    expect(has(ripRow(), '"dodge":4')).toBeTrue()
+    expect(has(ripRow(), '"hit":[[')).toBeTrue()
+    expect(ataxiaWades.procCounted("Oracle")).toBeTrue()
+    expect(has(ours() or "", "Oracle")).toBeFalse()      -- it is no on-attack proc
+  end)
+
+  it("Oracle: a ripple with no dodge writes 0, and a line between the boon screen and GO! counts for no ripple", function()
+    fresh()
+    left()
+    expect(has(ripRow(), '"dodge":0')).toBeTrue()
+    world()
+    hit(ORACLE)                                  -- no wade, no ripple
+    feed(status(45)); feed("GO!"); left()
+    expect(has(ripRow(), '"dodge":0')).toBeTrue()
+  end)
+
   it("an attack made with the basher off is counted in nb: the base of the folder-gated procs leaves it out", function()
     fresh()
     hit("Damage dealt: 64574 (cold)."); hit("Equilibrium used: 1.56s."); prompt()        -- bravado raw 136, 139
@@ -1499,6 +1548,21 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     return shown, score, parts, grey
   end
   local function find(shown, row) for _, t in ipairs(shown) do if t == row then return true end end return false end
+
+  it("Fae-Lapse and Oracle: each row shows its count, or says that none is recorded yet", function()
+    local text = { ["Fae-Lapse"] = "There is a 5% chance you give the denizen you are attacking amnesia. This may only occur every 5 seconds.",
+                   ["Oracle"] = "The Moon grants you the gift of foresight: attacks against you have a 3% chance to fully miss." }
+    local ins = file(45)
+    ins.procs.Magi = { ["Fae-Lapse"] = "Fae-Lapse: 4.8% of our attacks (42)", Oracle = "Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)" }
+    local shown = offer(ins, text)
+    expect(find(shown, "Fae-Lapse: 4.8% of our attacks (42)")).toBeTrue()
+    expect(find(shown, "Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)")).toBeTrue()
+    for _, t in ipairs(shown) do if #t > 60 then error("not short: " .. t, 0) end end
+    ins.procs.Magi = {}
+    shown = offer(ins, text)
+    expect(find(shown, "Fae-Lapse: no count yet (never held in a recorded ripple)")).toBeTrue()
+    expect(find(shown, "Oracle: no count yet (never held in a recorded ripple)")).toBeTrue()
+  end)
 
   it("a crit chance, a speed and an ability boon: our numbers, the gain, and what it assumes", function()
     local shown = offer(file(45))

@@ -58,6 +58,7 @@ packageName: ''
       pk               { pick = { attacks, damage, crit attacks } }: the pick of the last basher round that sent (034)
       lines            { tier = the crit line } the first one of each tier in a session, as the game wrote it
       procs            { boon = its proc lines } (R.PROC_LINES: the boons whose line has a trigger)
+    The rip row itself also has `dodge`: the attacks against us that Oracle stopped (R.DODGE_LINES; 0 when none).
     No row of a ripple that an older version began, after a reload: its counts would start in the middle.
 
     Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
@@ -244,7 +245,14 @@ R.PROC_LINES = {
   ["Baron's Bro"] = "highlighting/057",                        ["The Human Spirit"] = "highlighting/058",
   ["Evocation of Fire"] = "magi_offense_tracking/020",         ["Evocation of Earth"] = "magi_offense_tracking/027",
   ["Master of Four"] = "magi_offense_tracking/032",            ["Searing Light"] = "mnemosyne/088",
+  ["Fae-Lapse"] = "highlighting/078",
 }
+
+-- THE DODGE LINES (2026-12-07; the maintainer: "how many times we dodged a mobs attack"). A boon that stops an attack AGAINST us is
+-- no on-attack proc: its base is the hits that came at us (the ripple's `hit` rows) plus the ones it stopped, not our attacks. Each
+-- trigger calls R.onForesight; the ripple row carries `dodge` (always, 0 too: a ripple of an older client has none, and the analysis
+-- leaves it out). wade_stats.dodges is the same list (test_wade_analysis checks it).
+R.DODGE_LINES = { ["Oracle"] = "highlighting/079" }
 
 -- PROC BOONS WHOSE LINE IS NOT CAPTURED (review of v4.7.610). Their triggers match a wording INFERRED from the captured Fire and
 -- Earth lines and still paint it and stamp the basher's clock, but count nothing: a count from a guessed line is no data. The
@@ -255,6 +263,7 @@ R.PROC_UNCAPTURED = { ["Evocation of Water"] = "magi_offense_tracking/029", ["Ev
 -- Is a proc of this boon counted? (the "/" names count for each of their boons)
 function R.procCounted(boon)
   if type(boon) ~= "string" then return false end
+  if R.DODGE_LINES[boon] then return true end
   for key in pairs(R.PROC_LINES) do
     if key == boon or ("/" .. key .. "/"):find("/" .. boon .. "/", 1, true) then return true end
   end
@@ -264,7 +273,7 @@ end
 local function newRip(s, partial)
   s.rip = {
     n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
-    hit = {}, din = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
+    hit = {}, din = 0, dodge = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
     out = newOut(),
@@ -317,7 +326,7 @@ local function finish(s, done, at)
   write(s, "rip", {
     n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
-    hit = hit[1] and hit or nil, din = r.din, minhp = r.minhp, deaths = r.deaths,
+    hit = hit[1] and hit or nil, din = r.din, dodge = r.dodge, minhp = r.minhp, deaths = r.deaths,
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
     cbt = cbt,
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
@@ -770,6 +779,13 @@ entry("onProc", function(s, boon)
   local b = block(s)
   b.procs = b.procs or {}
   b.procs[boon] = true
+end)
+
+-- "Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is." (Oracle, highlighting/079): an
+-- attack against us that the boon stopped. Between the boon screen and GO! (no ripple) it is no one's.
+entry("onForesight", function(s)
+  local r = rip(s)
+  if r then r.dodge = (r.dodge or 0) + 1 end
 end)
 
 -- Every prompt: one table read when no block is open.

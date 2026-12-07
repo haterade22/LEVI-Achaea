@@ -331,11 +331,20 @@ the ripple):
   the rows of the attack that is landing, and `queue addclearfull` runs it only at the next equilibrium: the first draft of v4.7.610 (never released) gave that attack the
   new round's pick. A label older than `R.PICK_TTL` (5 s) is dropped, and `newRip` clears it. With the decision log off (`why off`) no
   round comes: every attack is `other`.
-- **A proc** is one call of `R.onProc("<boon>")` from the boon's own trigger (`R.PROC_LINES`, 12 boons), and **counts once an attack**
+- **A proc** is one call of `R.onProc("<boon>")` from the boon's own trigger (`R.PROC_LINES`, 13 boons), and **counts once an attack**
   (review of v4.7.610; its first draft counted each line: Sharp Mind printed 3 in one stormhammer, the cleave line came 43 times in 42 attacks). The line is
   held in the open block and counts when a cost line closes the block as an attack, or at once when it comes after that cost line and
   before the prompt. A proc in a passive block (the culling blade, a battlerage strike) is not counted. So `procs` is the number of attacks
   in which the boon fired, at most `atk`. Baron's Bro's line wraps into two rows, a pattern each: one block, one proc.
+- **Fae-Lapse** (`highlighting/078`): "<denizen> blinks his|her|its eyes as he|she|it forgets what he|she|it was doing." (9 rows
+  in `kb/raw/live/2026-12-07_fae_lapse_oracle_lines.txt`; "5% to give the denizen we attack amnesia, once in 5 s"). An on-attack proc, so it
+  counts in `out.procs` over our attacks like the others. UNVERIFIED: that no other denizen line prints "forgets what he was doing".
+- **Oracle** (`highlighting/079`, `R.onForesight`, `R.DODGE_LINES`): "Foresight alerts you to an imminent assault, and by the moon's will,
+  the attack no longer is." ("3% for an attack against us to fully miss"). It is NOT an on-attack proc: its base is the attacks that came at
+  us. The rip row has `dodge` (always, 0 too; the database column `ripples.dodge` is null for an older client's ripple, and
+  `wade_stats.dodges` leaves such a ripple out). The base is `dodge` plus the ripple's landed hits (the sum of its `hits` rows: every
+  "Health lost:" line with damage, a burn tick too), so the rate is a floor of the true share. The screen row (014 `procRow` through
+  `R.procLine`, the `procs` key of `insights.json`) reads `Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)`.
 - **Legacy, Necrotic Aura and the cleave see only the basher's attacks**: their triggers (`denizen_attacks_misc_lines/021`, `024`, `026`)
   sit in the folder "Denizen Attacks / Misc Lines", which is on only while the basher is (`genrunning/003`). An attack made with the
   basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).
@@ -387,6 +396,7 @@ before v4.7.610 trigger 350 read no two-word damage type, so an older ripple's `
   goes to the boon that we held. `counted` is False for a proc boon with no trigger (`PROC_COUNTED`, which a test keeps equal to
   `R.PROC_LINES`) and for one whose line is inferred (`PROC_UNCAPTURED` = `R.PROC_UNCAPTURED`), also when an older record names it.
   The base of Legacy, Necrotic Aura and the cleave is `atk - nb` (`FOLDER_GATED`, above).
+- `dodges`: per class and dodge boon (`DODGE_COUNTED` = `R.DODGE_LINES`, a test keeps them equal): dodges, landed hits, attacks against us, rate.
 - **The export** (`wade_report.hits_export`, `insights.json`) always has `off` (empty when nothing is recorded: the screen then tells "none
   recorded" from "an analysis older than our hits") and **no JSON null anywhere** (`no_null`): Mudlet's yajl reads a null as a userdata,
   which is TRUE in Lua, and the first draft of v4.7.610 (never released) read a missing `boost` as one (014 reads `tonumber(ab.boost)`).

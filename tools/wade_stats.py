@@ -765,7 +765,10 @@ def abilities(data):
 # R.PROC_LINES, `out.procs`); a key with "/" is a line that two boons print. PROC_COUNTED is the same list (test_wade_analysis checks
 # it against 020): a counted boon with no proc in a ripple fired 0 times; any other proc boon has no count at all.
 PROC_COUNTED = ("Legacy", "Necrotic Aura", "Cleave/Hammer and Nail", "Sharp Mind", "Full Mettle Alchemist", "Timequake", "Baron's Bro",
-                "The Human Spirit", "Evocation of Fire", "Evocation of Earth", "Master of Four", "Searing Light")
+                "The Human Spirit", "Evocation of Fire", "Evocation of Earth", "Master of Four", "Searing Light", "Fae-Lapse")
+# A boon that stops an attack AGAINST us (020 R.DODGE_LINES, `dodge` on the ripple): not an on-attack proc (NOT_PROC keeps "to fully
+# miss" out of procs()); see dodges(). test_wade_analysis checks this list against 020.
+DODGE_COUNTED = ("Oracle",)
 # Proc boons whose trigger matches an INFERRED line (020 R.PROC_UNCAPTURED): never counted, also not from an older record that has
 # their name, until the line is captured. Their text names no chance, so they are listed here to be shown as "no count".
 PROC_UNCAPTURED = ("Evocation of Water", "Evocation of Air")
@@ -826,6 +829,33 @@ def procs(data):
     return dict(out)
 
 
+def dodges(data):
+    """Per class and dodge boon (DODGE_COUNTED), over the ripples in which we held it that a client with the counter recorded: the
+    attacks it stopped (`dodge`), the hits that landed (the ripple's `hits` rows, every "Health lost:" line with damage), the attacks
+    against us (stopped + landed) and the share that it stopped. The base is all landed damage events, a burn tick too: the rate is a
+    floor of the true share. A ripple with no `dodge` (an older client) is left out, not counted as 0."""
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"]
+           if r["sec"] and not r["partial"] and r.get("dodge") is not None}
+    landed = collections.Counter()
+    for h in data["hits"]:
+        landed[(h["wade"], h["ripple"])] += h["n"] or 0
+    held = collections.defaultdict(set)
+    for name, cs in boon_cells(data).items():
+        for cell in cs:
+            held[cell].add(name)
+    text = {b["boon"]: b["description"] or "" for b in data["library"]}
+    out = collections.defaultdict(dict)
+    for b in DODGE_COUNTED:
+        for c in sorted({cls[k[0]] for k in rip if cls.get(k[0]) and b in held[k]}):
+            keys = [k for k in rip if cls.get(k[0]) == c and b in held[k]]
+            n, hit = sum(rip[k]["dodge"] for k in keys), sum(landed[k] for k in keys)
+            chance, _, _ = proc_terms(text.get(b))
+            out[c][b] = {"ripples": len(keys), "dodges": n, "landed": hit, "against": n + hit, "chance": chance,
+                         "rate": n / (n + hit) if n + hit else None}
+    return dict(out)
+
+
 MIN_SEASON_WADES = 20  # closed wades of the current season that a boon statistic needs
 
 
@@ -861,4 +891,4 @@ def analyse(path):
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
-            "procs": procs(data)}
+            "procs": procs(data), "dodges": dodges(data)}

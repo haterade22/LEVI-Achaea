@@ -1609,6 +1609,51 @@ class CritAndProcs(unittest.TestCase):
             block = re.search(r"R\.PROC_UNCAPTURED = \{(.*?)\}\n", f.read(), re.S).group(1)
         self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.PROC_UNCAPTURED))
 
+    def test_fae_lapse_is_a_counted_proc_over_our_attacks(self):
+        data = self.proc_data()
+        data["boons"].append({"wade": 1, "ripple": 1, "boon": "Fae-Lapse"})
+        data["library"].append({"boon": "Fae-Lapse", "description": "There is a 5% chance you give the denizen you are attacking amnesia. "
+                                "This may only occur every 5 seconds."})
+        data["offence"][0]["procs"] = '{"Fae-Lapse": 2}'
+        p = stats.procs(data)["Magi"]["Fae-Lapse"]
+        self.assertTrue(p["counted"])
+        self.assertEqual((p["procs"], p["atk"], p["chance"], p["cooldown"]), (2, 42, 5, 5))
+        self.assertEqual(report.hits_export({"procs": stats.procs(data)})["procs"]["Magi"]["Fae-Lapse"], "Fae-Lapse: 4.8% of our attacks (42)")
+
+    def dodge_data(self, dodge=3):
+        r = lambda n, d: {"wade": 1, "ripple": n, "sec": 100, "partial": 0, "dodge": d}
+        return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 3}], "ripples": [r(1, dodge), r(2, 1), dict(r(3, None))],
+                "hits": [{"wade": 1, "ripple": 1, "mob": "a wyrm", "kind": "fire", "n": 60, "total": 1, "biggest": 1},
+                         {"wade": 1, "ripple": 1, "mob": "not named", "kind": "cold", "n": 36, "total": 1, "biggest": 1},
+                         {"wade": 1, "ripple": 2, "mob": "a wyrm", "kind": "fire", "n": 100, "total": 1, "biggest": 1},
+                         {"wade": 1, "ripple": 3, "mob": "a wyrm", "kind": "fire", "n": 500, "total": 1, "biggest": 1}],
+                "boons": [{"wade": 1, "ripple": n, "boon": "Oracle"} for n in (1, 2, 3)],
+                "library": [{"boon": "Oracle", "description": "The Moon grants you the gift of foresight: attacks against you have a 3% chance "
+                                                                "to fully miss."}]}
+
+    def test_oracle_counts_dodges_against_the_attacks_that_came_at_us(self):
+        d = stats.dodges(self.dodge_data())["Magi"]["Oracle"]
+        # ripple 3 has no dodge counter (an older client): its 500 hits are not a base
+        self.assertEqual((d["ripples"], d["dodges"], d["landed"], d["against"], d["chance"]), (2, 4, 196, 200, 3))
+        self.assertAlmostEqual(d["rate"], 0.02)
+        self.assertEqual(report.dodge_line("Oracle", d), "Oracle: dodged 4 of 200 attacks (2.0%, 2 ripples)")
+        self.assertEqual(report.hits_export({"dodges": {"Magi": {"Oracle": d}}})["procs"]["Magi"]["Oracle"],
+                         "Oracle: dodged 4 of 200 attacks (2.0%, 2 ripples)")
+        self.assertNotIn("Oracle", stats.procs(self.dodge_data()).get("Magi", {}), "a dodge is not an on-attack proc")
+
+    def test_oracle_with_no_hit_and_no_dodge_says_no_count(self):
+        data = self.dodge_data(0)
+        data["hits"], data["ripples"][1]["dodge"] = [], 0
+        d = stats.dodges(data)["Magi"]["Oracle"]
+        self.assertIsNone(d["rate"])
+        self.assertEqual(report.dodge_line("Oracle", d), "Oracle: no count yet (no attack against us recorded while held)")
+
+    def test_the_dodge_boons_are_the_list_of_the_client(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
+                               "020_Wade_Log.lua"), encoding="utf-8") as f:
+            block = re.search(r"R\.DODGE_LINES = \{(.*?)\}", f.read(), re.S).group(1)
+        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.DODGE_COUNTED))
+
     def test_the_counted_proc_boons_are_the_list_of_the_client(self):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
                                "020_Wade_Log.lua"), encoding="utf-8") as f:

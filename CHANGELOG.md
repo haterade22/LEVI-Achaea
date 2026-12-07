@@ -2,6 +2,22 @@
 
 ---
 
+## 2026-12-07 - vNEXT: the boon screen counts Fae-Lapse's amnesia and Oracle's dodges
+
+**What changed.** A new trigger (`highlighting/078`) counts each Fae-Lapse amnesia line in the wade log and paints it goldenrod. A
+second (`highlighting/079`) counts each Oracle dodge line per ripple (`dodge` on the rip row) and paints it goldenrod. The boon screen
+shows `Fae-Lapse: 4.8% of our attacks (42)` and `Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)` once the analysis has them. The
+analysis (`wade_stats.dodges`, a new `ripples.dodge` column) computes the Oracle rate.
+
+**Why.** The maintainer, 2026-12-07, on a screen that offered Fae-Lapse and Oracle: "We should know how many times we deliver amnesia
+to the mob and how many times we dodged a mobs attack, that is important to show on this for decision making." The screen said "no count
+(its proc line is not captured)" for Fae-Lapse and nothing for Oracle. Both lines are captured now
+(`kb/raw/live/2026-12-07_fae_lapse_oracle_lines.txt`).
+
+**How.** Fae-Lapse is an on-attack proc: it counts once an attack, over our attacks. Oracle stops an attack against us, so its base is the
+attacks that came at us: the hits that landed plus the dodges. A burn tick is a landed hit too, so the rate is a floor. A ripple that an
+older client wrote has no `dodge` and is left out. The numbers appear after the next wade analysis and a reimport.
+
 ## 2026-12-07 - v4.7.625: the bash round as one server alias (stage A, off by default)
 
 **What the player sees.** Nothing, unless they type `aconfig bashround alias`. The default stays raw, and with the

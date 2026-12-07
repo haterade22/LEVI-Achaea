@@ -1,0 +1,21 @@
+Source: the maintainer's live Mudlet profile, 2026-12-07. Read through Mudlet's MCP (getLines of the main window, read-only)
+while he held Fae-Lapse (echoed) in a wade, and from the death log wades/deaths/2026-12-03_103733.txt (Oracle held).
+
+Fae-Lapse ("There is a 5% chance you give the denizen you are attacking amnesia. This may only occur every 5 seconds."),
+verbatim rows from the main window:
+A sleek dirangi blinks his eyes as he forgets what he was doing.
+A wild kelpie blinks his eyes as he forgets what he was doing.
+A giant honey bee blinks his eyes as he forgets what he was doing.
+The wizard Hycanthus blinks his eyes as he forgets what he was doing.
+A vampire blinks his eyes as he forgets what he was doing.
+A muscular angelic razer blinks his eyes as he forgets what he was doing.
+An inquisitor angel blinks her eyes as she forgets what she was doing.
+A lithe angelic razer blinks her eyes as she forgets what she was doing.
+Terias, the Observer blinks his eyes as he forgets what he was doing.
+
+Oracle ("The Moon grants you the gift of foresight: attacks against you have a 3% chance to fully miss."), verbatim rows of
+the death log (timestamps as the log has them):
+10:35:27.628 Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is.
+10:35:36.762 Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is.
+10:35:56.555 Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is.
+10:36:51.833 Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is.

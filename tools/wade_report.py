@@ -255,6 +255,15 @@ def proc_line(boon, p):
     return "%s: %s%% of our %s (%d)" % (boon, ("%.1f" % rate) if rate < 10 else ("%d" % round(rate)), what, per)
 
 
+def dodge_line(boon, d):
+    """The boon screen's line for a dodge boon: what it stopped, of the attacks against us (landed hits and stopped ones)."""
+    if not d["against"]:
+        return "%s: no count yet (no attack against us recorded while held)" % boon
+    rate = 100 * d["rate"]
+    return "%s: dodged %d of %d attacks (%s%%, %d ripple%s)" % (
+        boon, d["dodges"], d["against"], ("%.1f" % rate) if rate < 10 else ("%d" % round(rate)), d["ripples"], "" if d["ripples"] == 1 else "s")
+
+
 def hits_export(a):
     """OUR HITS for the boon screen (014 through 020 R.offence, R.ability, R.procLine). `off` has every row, also below the
     minimum: the screen says "N of 10 ripples recorded with our hits" from the n of the first row."""
@@ -266,6 +275,8 @@ def hits_export(a):
     abil = {c: {b: {"text": plain(ability_line(x)), "share": r(x["share"]), "picks": x["picks"], "boost": x["boost"]}
                 for b, x in v["boons"].items()} for c, v in (a.get("abilities") or {}).items() if v["boons"]}
     procs = {c: {b: plain(proc_line(b, x)) for b, x in v.items() if x["counted"]} for c, v in (a.get("procs") or {}).items()}
+    for c, v in (a.get("dodges") or {}).items():          # a dodge boon rides the same path: the client's R.procLine reads it
+        procs.setdefault(c, {}).update({b: plain(dodge_line(b, x)) for b, x in v.items()})
     # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
     # older than our hits" (no key: the screen is as before).
     out = {"off": off}
@@ -520,7 +531,9 @@ def hits_section(a):
         for c, v in sorted(ab.items()) for b, x in sorted(v["boons"].items())], "No boon is tied to a pick yet.")
     procs = table(["class", "boon", "counted", "what our wades say"], [
         (c, b, "yes" if x["counted"] else "no trigger", proc_text(x) if x["counted"] else "its proc line is not captured: no count")
-        for c, v in sorted(pr.items()) for b, x in sorted(v.items())], "No proc boon held in a recorded ripple yet.")
+        for c, v in sorted(pr.items()) for b, x in sorted(v.items())] + [
+        (c, b, "yes", dodge_line(b, x)) for c, v in sorted((a.get("dodges") or {}).items()) for b, x in sorted(v.items())],
+        "No proc boon held in a recorded ripple yet.")
     return ('<section><h2>Our hits</h2><p class="sub">An attack is the damage rows up to a cost line (Equilibrium used / Balance used); '
             "damage with no cost line is passive. The crit tiers are HELP 13.8 (2x to 32x); plane-razing at 64x is UNCONFIRMED. The "
             "boon screen shows these numbers from %d recorded ripples on; they do not change its score.</p>%s<h3>Does +N%% crit chance add N points?"

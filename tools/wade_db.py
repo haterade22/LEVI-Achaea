@@ -69,7 +69,8 @@ create table wades(id integer primary key, source text, class text, class_src te
   last_end text, season int);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
 create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
   boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
-  auto int, hidden int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
+  auto int, hidden int, dodge int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
+-- dodge: attacks against us that Oracle stopped (020 `dodge`); null = the client of that ripple did not count them
 -- offers.ripple: the ripple that was beaten before the screen (1 also for the screen at the start of a wade).
 -- boons.ripple: the first ripple faced with the boon.
 create table offers(wade int, ripple int, screen int, boon text, taken int);
@@ -466,6 +467,8 @@ def apply_row(w, r):
                 w["limbs"][(n, what, limb)] += k
         if r.get("hid") is not None:
             rip["hidden"] = rip.get("hidden", 0) + r["hid"]
+        if isinstance(r.get("dodge"), int):
+            rip["dodge"] = rip.get("dodge", 0) + r["dodge"]
         for aff, three in (r.get("aff") or {}).items():
             w["affs"][(n, aff)] = [x + y for x, y in zip(w["affs"].get((n, aff), (0, 0, 0)), three)]
         if isinstance(r.get("out"), dict):
@@ -732,10 +735,10 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
             b.get("mhp"), s.get("str"), s.get("dex"), s.get("con"), s.get("int"), gold, xp, w["coin"], w["version"],
             ",".join(str(int(x)) for x in w["runs"]), last_end(w), w.get("season", DEFAULT_SEASON)))
         for n, r in sorted(w["ripples"].items()):
-            db.execute("insert into ripples values(%s)" % ",".join("?" * 20), (
+            db.execute("insert into ripples values(%s)" % ",".join("?" * 21), (
                 i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),
                 r.get("boss"), r.get("kills"), r.get("din"), r.get("dout"), r.get("combat"), r.get("minhp"),
-                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden")))
+                r.get("deaths"), r.get("lives"), r.get("dlevel"), r.get("dspeed"), r.get("auto"), r.get("hidden"), r.get("dodge")))
         db.executemany("insert into offers values(?,?,?,?,?)", [(i,) + o for o in w["offers"]])
         db.executemany("insert into boons values(?,?,?,?)", [(i,) + x for x in w["boons"]])
         db.executemany("insert into affixes values(?,?,?)", [(i,) + x for x in sorted(w["affixes"])])
