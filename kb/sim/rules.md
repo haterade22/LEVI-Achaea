@@ -416,7 +416,7 @@ The package's default priority for a stack (`burning4`) or an affliction afflict
 | File | sha256 (16) |
 |---|---|
 | `kb/sim/rules_hand.json` | `b90733afabfbbe8a` |
-| `kb/mechanics/clocks.json` | `82577f73143151ba` |
+| `kb/mechanics/clocks.json` | `ae4edd31f425c694` |
 | `kb/afflictions/afflictions.json` | `1fe2c0394ca42b4b` |
 | `.claude/databases/venoms.yaml` | `da9f100670a46530` |
 | `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Default_Curing_Prios.lua` | `2ee013dff002e6e9` |
