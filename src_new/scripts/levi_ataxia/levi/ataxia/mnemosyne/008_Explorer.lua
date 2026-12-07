@@ -1043,6 +1043,8 @@ function M.onRippleReset()
   -- THE LOCK RETREAT IS PER RIPPLE TOO (2026-12-01). Its bound and its way back are keyed by room
   -- NUMBER, and the tower reuses numbers across ripples: same boundary, same reason as the latch.
   if M.swarm then M.swarm._lockRetreats, M.swarm._lockReturn = {}, nil end
+  -- THE ESCAPE BOUND (2026-12-07, 009 S._escapeBoundState): its stalled returns are keyed by room number too.
+  if ataxiaTemp then ataxiaTemp.escapeBound = nil end
   M.explore.lavaRooms = {}
   M.explore.lavaEdges = {}
   M.explore.greaterEdges = {} -- a room number is not a place (v4.7.260): the record dies with the ripple

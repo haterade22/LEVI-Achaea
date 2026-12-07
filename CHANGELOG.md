@@ -32,6 +32,43 @@ normal because it reduces the most damage we take (top 3 or 4) which is a lot th
 `resistTopN` 4, `resistTopLeast` 0.10, `resistTop` 3.0. The share must already count (30 ripples of 3 wades). Tests:
 `test_wade_log.lua` (broken back: 3 cases fail).
 
+### a wade escape cycle ends after two stalled returns
+
+**What changed.** In a wade, the escape ladder no longer leaves the same fight forever. The swarm now
+compares the target at each entry into a fight room with the entry before it. The same target, less
+than 5 points lower, is a stalled return: it healed while we were away. A return counts only on a target
+health reading the game sent after we came back. Until one comes, the count stays as it is. After two
+stalled returns into
+one room in a ripple, the next escape that the fight there would start is refused, and we fight in
+place: "NOT leaving: 2 stalled returns into room R this ripple: <name> is at H% ... so we fight it here".
+This holds outdoors too: the hover counts as an escape, and its landing is an entry. When the target
+dies, when we fight a different target there, or when a new ripple starts, the count goes back to 0.
+
+**Why.** Decided 2026-12-07 (the survival-first debate, v3, "The heal cap and the escape bound"). The
+ladder could leave a room, heal, and come back while the target regenerated ("tending his wounds") to
+full, again and again. The maintainer's hard limit: "we dont want a situation where we are being so
+defense that we cannot possibly kill the mob". Each way back in gives the one retreat back
+(`S._restoreRetreat`, nine callers). The pull cycle (`MAX_PULLS`) and the lock retreat
+(`LOCK_RETREAT_MAX`) had bounds. The escape cycle had none, and outdoors `S._retreatBlock` answered
+before any latch was read.
+
+**How.** `mnemosyne/009`: `S._entryStall` is the comparator. It does not reuse `S._pullProgress`,
+which needs a pull count and gives the pull budget back. `S._expectReturn` arms a room when
+`S._noteRetreat` or the hover leaves it. `S._entryWatch` (every tick and prompt) judges the return once
+we stand in the room, settled and on the ground. `S._escapeBoundWhy` is read by `S._retreatBlock`,
+`S._routeWhyNot` and `S._escapeRouteReady`, each before its outdoor hover answer, so the lock retreat
+is refused too, with the bound's reason in its own line. It keeps its own bound of 2. Progress needs
+`S.ESCAPE_PROGRESS_MIN` (5) points: any lower point counted before, so a target that healed back to
+nearly full escaped the bound. A fresh reading: `S._noteTargetInfo` (a handler on
+`gmcp.IRE.Target.Info`) and `S._noteRoomArrival` (from the `gmcp.Room` handler) stamp the times, and
+`S._readingFresh` asks for a Target.Info after the arrival. Without it, a stale prompt value (the
+health we left the target at) read as progress. The state is on `ataxiaTemp.escapeBound`, keyed by
+ripple, because `S` is saved. `S.onRipple` and
+`mnemosyne/008` `M.onRippleReset` clear it. The Roll Hide panic tumble and the last stand are not
+bounded, because they are the survival floor. The player's ESCAPE is not bounded either. Doc:
+`.claude/projects/mnemosyne/07-explorer.md`, "The escape bound". Tests:
+`test_escape_bound_2026_12_07.lua` (20 cases; each fix was broken back and a case failed).
+
 ## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records
 
 **What changed.** A death in the tower now records the defences we had up and our mana, next to the afflictions and
