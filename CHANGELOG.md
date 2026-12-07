@@ -2,6 +2,31 @@
 
 ---
 
+## 2026-12-07 - vNEXT: Two Handed SPEED and PRECISION ride the attack; no separate BATTLEFURY FOCUS
+
+**What changed.** Every Two Handed weaponmastery attack we send now carries its battlefury focus as its last word, and
+`battlefury focus <speed|precision>` is no longer sent. PvP (`rw2h`, `rw_2h/001`): `overhand Bob speed`, `underhand Bob speed`,
+`hew Bob left leg precision`, `pulverise Bob right leg precision` (also the `q<limb>`/`a<limb>` aliases), and the raze
+`carve Bob speed` / `splinter Bob speed`. The basher (`basher/002`, Infernal, Paladin, the knight fallback for Unnamable,
+Runewarden): `slaughter <t> speed` and `carve|splinter <t> speed`. Before, for example:
+`wield bastard405364;battlefury focus speed;wipe bastard405364;envenom bastard405364 with euphorbia;overhand Bob;assess Bob`;
+now `wield bastard405364;wipe bastard405364;envenom bastard405364 with euphorbia;overhand Bob speed;assess Bob`. When SPEED or
+PRECISION is chosen is unchanged. BATTLEFURY PERCEIVE, UPSET, OVERWHELM and DISTRACT are their own abilities, not a focus,
+and still go out as their own commands.
+
+**Why.** The game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack
+(OVERHAND MAKARIOS CURARE SPEED)" (`kb/raw/announcements/battlefury_inline_2026-12-07.txt`). The maintainer: "We need to
+change our two hand and bashing system to do this now without having a seperate command to send battlefury!" One command
+less per round, and per classlead #209 a focus off battlefury balance is ignored while the hit still goes.
+
+**How.** `rw2h`: `focus()` only records the choice and a new `attack()` appends it to the attack. The basher builds the
+suffix into its `raze` and `bash` strings. Trigger 695 (the focus line, which feeds `ataxiaTemp.thfocus` and the fracture
+counts) is kept: whether the inline form prints that line is not captured. Not seen live: the word order after a limb
+(HEW/PULVERISE) and the inline form's battlefury cost. Tests: `test_rw2h_offense.lua` and `test_basher_runewarden.lua` hold
+the literal strings; `test_basher_infernal.lua` was updated.
+
+---
+
 ## 2026-12-07 - v4.7.630: the boon screen scores a boon by the class that we play
 
 (Not released. The release gives this heading its number.)

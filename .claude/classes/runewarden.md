@@ -391,7 +391,7 @@ raze_path: "rebounding/shield → falcon track;falcon slay;fracture <target>"
 attack_skill: Weaponmastery
 spec_branches:
   Dual Cutting: { raze: "razeslash <target>",                    bash: "dsl <target>" }
-  Two Handed:   { raze: "battlefury focus speed;carve <target>" (splinter when a warhammer is wielded, v4.7.452, basher/015), bash: "battlefury focus speed;[wield <weapon>;]slaughter <target>" }
+  Two Handed:   { raze: "carve <target> speed" (splinter when a warhammer is wielded, v4.7.452, basher/015), bash: "[wield <weapon>;]slaughter <target> speed" }   # SPEED inline since 2026-12-07 (battlefury_focus below)
   # v4.7.455: bisect/arc rounds send "wield bastard;" first (bisect needs an edged runeblade,
   # arc a sword) unless GMCP shows the bastard in hand. Normal rounds wield the weapon with the
   # higher measured DPS (ataxiaBasher_twoHandPick, basher/015; `bash twohand`). Since v4.7.457 crits
@@ -791,7 +791,14 @@ fracture_relapses:
   wrist_fractures: lethargy     (HEW / PULVERISE arms) -- also attunes SLEIZAK
   skull_fractures: nausea       (OVERHAND)
   cracked_ribs:    sensitivity  (UNDERHAND)
-battlefury_focus:          # applies to the NEXT attack; costs battlefury balance, not balance
+battlefury_focus:          # costs battlefury balance, not balance
+  delivery: |             # since 2026-12-07; until then a separate BATTLEFURY FOCUS <f> applied to the NEXT attack
+    SPEED or PRECISION is the LAST word of the weaponmastery attack: "overhand <t> speed",
+    "hew <t> left leg precision", "slaughter <t> speed". Source: the game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)" (kb/raw/announcements/battlefury_inline_2026-12-07.txt).
+    Classlead #209 (the decision behind it): "If the warrior is off battlefury balance, the battlefury
+    focus effect is ignored" -- so the hit still goes. UNVERIFIED live: the word order after a limb
+    (HEW/PULVERISE), the battlefury cost of the inline form, and whether the focus line of trigger 695
+    still prints. We no longer send BATTLEFURY FOCUS at all (rw2h and every Two Handed basher).
   speed:     "MORE limb damage, 1 fracture (and the attack recovers faster, per AB)"
   precision: "LESS limb damage, 2 fractures"
   choose: |            # ASSUMED -- derived from the two lines above, not stated by the user
@@ -860,7 +867,7 @@ INFERNAL header 144) and 148 (parry) fill them in; the prompt after it decides. 
 decide on the last known state, with an echo.
 
 Decision order: DISEMBOWEL while impaled -> BISECT at <= 20% (no shield) -> raze (CARVE with the
-bastard, SPLINTER in overwhelm mode, both after FOCUS SPEED) -> the mode.
+bastard, SPLINTER in overwhelm mode, both with SPEED inline: `carve <t> speed`) -> the mode.
 
 - impale (all bastard): prone -> IMPALE; 6 tendons -> `devastate <t> legs;battlefury upset <t>`; a
   broken leg -> UPSET (that round's hit has no focus: upset spent battlefury balance); else stack.
@@ -892,8 +899,14 @@ bastard, SPLINTER in overwhelm mode, both after FOCUS SPEED) -> the mode.
 **One wrist fracture is for LETHARGY** (user, 2026-10-28): it slows the victim's balance, and it
 also attunes SLEIZAK. Torn tendons give the clumsiness.
 
-**Open:** battlefury balance is not tracked: a focus sent off battlefury balance fails and the
-hit goes without it.
+**Focus is inline** (2026-12-07): `focus()` records the choice and `attack()` writes it as the last word
+of the weaponmastery attack, after the venom: `wipe <id>;envenom <id> with euphorbia;overhand Bob speed`,
+`hew Bob left leg precision`, `carve Bob speed`. No `battlefury focus` is sent; UPSET and OVERWHELM stay
+their own BATTLEFURY commands (they are not a focus). Source: the game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)" (`kb/raw/announcements/battlefury_inline_2026-12-07.txt`).
+
+**Open:** battlefury balance is not tracked. Classlead #209 says a focus off battlefury balance is
+ignored and the hit still goes; not yet seen live. Trigger 695 still learns the focus from the game's
+focus line; whether the inline form prints that line is not captured.
 
 ---
 

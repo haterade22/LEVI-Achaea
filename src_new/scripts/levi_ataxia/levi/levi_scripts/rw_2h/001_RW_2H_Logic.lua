@@ -32,7 +32,8 @@ FRACTURES (limb -> fracture -> relapse):
   arms  -> wrist fractures -> lethargy              (one: slows their balance; attunes SLEIZAK)
   legs  -> torn tendons    -> clumsiness            (the finisher)
 
-FOCUS (battlefury, the NEXT attack):
+FOCUS (battlefury; since 2026-12-07 it rides at the END of the attack itself, "overhand Bob speed",
+not a separate BATTLEFURY FOCUS before it -- see focus()/attack() below):
   SPEED     more limb damage, 1 fracture
   PRECISION less limb damage, 2 fractures
   The user's plan: SPEED hits take health until the victim SIPS. A sip means they are below the
@@ -203,9 +204,19 @@ local function venom(r)
   add(r, "envenom " .. id .. " with " .. v)
 end
 
+-- BATTLEFURY FOCUS RIDES THE ATTACK (2026-12-07). The game: "Battlefury speed/precision can now be
+-- added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)"
+-- (kb/raw/announcements/battlefury_inline_2026-12-07.txt). Until then a separate
+-- `battlefury focus <f>` went before the attack. focus() only records the choice; attack() puts it
+-- at the END of the weaponmastery attack. Every attack that takes a focus here (overhand,
+-- underhand, hew, pulverise, carve, splinter) is Weaponmastery. ataxiaTemp.thfocus is still set
+-- by the game's own focus line (trigger 695), not here.
 local function focus(r, f)
-  add(r, "battlefury focus " .. f)
   r.focus = f
+end
+
+local function attack(r, cmd)
+  add(r, r.focus and (cmd .. " " .. r.focus) or cmd)
 end
 
 -- One limb hit: overhand (head), underhand (torso), hew/pulverise (arm or leg).
@@ -214,13 +225,13 @@ local function hitLimb(r, limb, f)
   if f then focus(r, f) end
   venom(r)
   if limb == "head" then
-    add(r, "overhand " .. t)
+    attack(r, "overhand " .. t)
   elseif limb == "torso" then
-    add(r, "underhand " .. t)
+    attack(r, "underhand " .. t)
   elseif r.weapon == "warhammer" then
-    add(r, "pulverise " .. t .. " " .. limb)
+    attack(r, "pulverise " .. t .. " " .. limb)
   else
-    add(r, "hew " .. t .. " " .. limb)
+    attack(r, "hew " .. t .. " " .. limb)
   end
   r.limb = limb
 end
@@ -259,9 +270,9 @@ local function decideShared(r)
   end
   if shield or reb then
     if rw2h.state.mode == "overwhelm" then
-      use(r, "warhammer"); focus(r, "speed"); add(r, "splinter " .. t)
+      use(r, "warhammer"); focus(r, "speed"); attack(r, "splinter " .. t)
     else
-      use(r, "bastard"); focus(r, "speed"); add(r, "carve " .. t)
+      use(r, "bastard"); focus(r, "speed"); attack(r, "carve " .. t)
     end
     r.reason = "raze (" .. (shield and "shield " or "") .. (reb and "rebounding" or "") .. ")"
     return true

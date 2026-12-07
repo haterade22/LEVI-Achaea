@@ -921,6 +921,7 @@ battlefury_focus:
   balance: battlefury
   effect: "Set speed or precision for next attack"
   syntax: "BATTLEFURY FOCUS <SPEED/PRECISION>"
+  inline: "since 2026-12-07 SPEED/PRECISION can be the last word of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED); kb/raw/announcements/battlefury_inline_2026-12-07.txt. Our basher sends it inline only."
   speed: "More damage, faster balance, 1 fracture"
   precision: "Less damage, slower balance, 2 fractures"
 
@@ -1220,8 +1221,8 @@ spec_bash_strings:
                                  # alone deliberately, but verify they actually fire.
     bash: "dsl <target>"          # prepend "hyena maul <target>" when hyenaMaulReady
   Two Handed:
-    raze: "battlefury focus speed;splinter <target>"   # v4.7.452: carve when a bastard sword is wielded (basher/015)
-    bash: "battlefury focus speed;[wield <weapon>;]slaughter <target>"  # hyena maul rides ahead when ready
+    raze: "splinter <target> speed"   # v4.7.452: carve when a bastard sword is wielded (basher/015); SPEED inline since 2026-12-07
+    bash: "[wield <weapon>;]slaughter <target> speed"  # hyena maul rides ahead when ready
     # v4.7.455: an Indiscriminate arc round sends "wield bastard;arc" (arc needs a sword) unless
     # GMCP shows the bastard in hand. Normal rounds wield the weapon with the higher measured DPS
     # (ataxiaBasher_twoHandPick, basher/015; `bash twohand`). Since v4.7.457 crits

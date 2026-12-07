@@ -637,7 +637,10 @@ describe("Two Handed -- arc wields the bastard sword", function()
     reset(); ataxia.vitals.knight = "Two Handed"; hammer()
     ataxiaBasher.twoHandMode = "bastard"
     local cmd = ataxiaBasher_infernalBashing()
-    expect(has(cmd, "battlefury focus speed;wield bastard;slaughter 42")).toBeTrue()
+    -- 2026-12-07: SPEED rides the end of SLAUGHTER (the game's inline battlefury); before it was
+    -- "battlefury focus speed;wield bastard;slaughter 42;".
+    expect(has(cmd, "wield bastard;slaughter 42 speed;")).toBeTrue()
+    expect(has(cmd, "battlefury")).toBeFalse()
     expect(ataxiaTemp.twoHandRound).toBe("single")
     ataxiaBasher.twoHandMode = nil
   end)

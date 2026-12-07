@@ -697,6 +697,68 @@ describe("Two Handed -- bisect and arc wield the bastard sword", function()
   end)
 end)
 
+-- 2026-12-07, the game: "Battlefury speed/precision can now be added inline at the end of a
+-- weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)". The maintainer: no separate command to
+-- send battlefury. Every Two Handed knight basher puts SPEED at the end of SLAUGHTER / CARVE /
+-- SPLINTER; BATTLEFURY FOCUS is never sent. Literal strings, before -> after:
+--   bash  "battlefury focus speed;falcon rake 7;wield bastard;slaughter 7" -> "falcon rake 7;wield bastard;slaughter 7 speed"
+--   raze  "battlefury focus speed;carve 7;"                                -> "carve 7 speed;"
+describe("Two Handed -- battlefury SPEED rides the attack inline", function()
+  local function sword() ataxiaTemp.wieldedItems = { ["2"] = "a steel bastard sword" } end
+  local function hammer() ataxiaTemp.wieldedItems = { ["1"] = "a steel warhammer" } end
+  local saveBR = ataxiaBasher.battlerage
+  local saveClass = ataxiaTemp.class
+
+  it("Runewarden: the normal round is SLAUGHTER <t> SPEED, no BATTLEFURY FOCUS", function()
+    reset(); ataxia.vitals.knight = "Two Handed"; hammer()
+    ataxiaBasher.twoHandMode = "bastard"
+    local cmd = ataxiaBasher_runewardenBashing()
+    ataxiaBasher.twoHandMode = nil
+    expect(cmd).toBe(";falcon rake 7;wield bastard;slaughter 7 speed")
+    expect(has(cmd, "battlefury")).toBeFalse()
+  end)
+
+  it("Runewarden: the shield raze is CARVE <t> SPEED (SPLINTER with the hammer)", function()
+    reset(); ataxia.vitals.knight = "Two Handed"; sword()
+    ataxiaBasher.shielded = true
+    expect(ataxiaBasher_runewardenBashing()).toBe("carve 7 speed;")
+    hammer()
+    expect(ataxiaBasher_runewardenBashing()).toBe("splinter 7 speed;")
+  end)
+
+  it("Runewarden: a rage raze rides ahead of the inline SLAUGHTER", function()
+    reset(); ataxia.vitals.knight = "Two Handed"; sword()
+    ataxiaBasher.shielded, ataxiaBasher.rageraze = true, true
+    ataxia.vitals.rage = 20
+    expect(ataxiaBasher_runewardenBashing()).toBe("shiver 7;falcon rake 7;slaughter 7 speed")
+  end)
+
+  it("Paladin and the knight fallback (Unnamable): SLAUGHTER / CARVE with SPEED inline", function()
+    -- An earlier describe in this file may load basher/001, whose real assembler needs more world.
+    local saveAsm = ataxiaBasher_assembleBattlerage
+    ataxiaBasher_assembleBattlerage = function() return "" end
+    ataxiaBasher.battlerage = { Runewarden = saveBR.Runewarden, Paladin = { raze = "x" }, Unnamable = { raze = "y" } }
+    reset(); ataxia.vitals.knight = "Two Handed"; sword(); ataxiaTemp.class = "Unnamable"
+    local pal, kn, palRaze, knRaze
+    local ok, err = pcall(function()
+      pal = ataxiaBasher_paladinBashing()
+      kn = ataxiaBasher_knightBashing()
+      ataxiaBasher.shielded = true
+      palRaze = ataxiaBasher_paladinBashing()
+      knRaze = ataxiaBasher_knightBashing()
+    end)
+    ataxiaBasher.battlerage = saveBR
+    ataxiaTemp.class = saveClass
+    ataxiaBasher_assembleBattlerage = saveAsm
+    if not ok then error(err) end
+    expect(has(pal, "slaughter 7 speed")).toBeTrue()
+    expect(has(kn, "slaughter 7 speed")).toBeTrue()
+    expect(has(palRaze, "carve 7 speed")).toBeTrue()
+    expect(has(knRaze, "carve 7 speed")).toBeTrue()
+    for _, c in ipairs({ pal, kn, palRaze, knRaze }) do expect(has(c, "battlefury")).toBeFalse() end
+  end)
+end)
+
 target = nil
 ataxiaBasher.uruzAt = nil
 

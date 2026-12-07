@@ -99,9 +99,9 @@ describe("rw2h: fracture stacking order", function()
     local atk = round()
     expect(has(atk, "wield bastard405364")).toBeTrue()
     expect(has(atk, "empower priority set sowulu isaz sleizak")).toBeTrue()
-    expect(has(atk, "battlefury focus speed")).toBeTrue()
     expect(has(atk, "envenom bastard405364 with euphorbia")).toBeTrue()
-    expect(has(atk, "overhand Bob")).toBeTrue()
+    expect(has(atk, "overhand Bob speed")).toBeTrue()
+    expect(has(atk, "battlefury focus")).toBeFalse()
     expect(has(atk, "assess Bob")).toBeTrue()
   end)
 
@@ -134,21 +134,21 @@ end)
 describe("rw2h: SPEED until they sip, PRECISION after, SPEED when they apply", function()
   it("a sip switches stacking to PRECISION; an apply switches it back to SPEED", function()
     reset()
-    expect(has(round(), "battlefury focus speed")).toBeTrue()
+    expect(has(round(), "overhand Bob speed")).toBeTrue()
     rw2h.onTargetSipped()
-    expect(has(round(), "battlefury focus precision")).toBeTrue()
-    expect(has(round(), "battlefury focus precision")).toBeTrue()   -- stays until they apply
+    expect(has(round(), "overhand Bob precision")).toBeTrue()
+    expect(has(round(), "overhand Bob precision")).toBeTrue()   -- stays until they apply
     rw2h.onTargetApplied()
-    expect(has(round(), "battlefury focus speed")).toBeTrue()
+    expect(has(round(), "overhand Bob speed")).toBeTrue()
     rw2h.onTargetSipped()
-    expect(has(round(), "battlefury focus precision")).toBeTrue()
+    expect(has(round(), "overhand Bob precision")).toBeTrue()
   end)
 
   it("a new target starts on SPEED", function()
     reset()
     rw2h.onTargetSipped()
     rw2h.state.lastTarget = "Alice"
-    expect(has(round(), "battlefury focus speed")).toBeTrue()
+    expect(has(round(), "overhand Bob speed")).toBeTrue()
   end)
 
   local function trig(name)
@@ -178,12 +178,13 @@ describe("rw2h: impale kill path", function()
     local atk = round(function() tAffs.damagedleftleg = true end)
     expect(has(atk, "battlefury upset Bob")).toBeTrue()
     expect(has(atk, "battlefury focus")).toBeFalse()
+    expect(has(atk, ";overhand Bob;")).toBeTrue()   -- the hit carries no SPEED/PRECISION either
   end)
 
   it("razes with CARVE (focus speed), and BISECTs at 20% with no shield", function()
     reset()
     local atk = round(function() tAffs.shield = true end)
-    expect(has(atk, "battlefury focus speed;carve Bob")).toBeTrue()
+    expect(has(atk, "carve Bob speed")).toBeTrue()
     tAffs.shield = nil
     ataxiaTemp.lastAssess = 18
     expect(has(round(), "bisect Bob")).toBeTrue()
@@ -247,7 +248,7 @@ describe("rw2h: manual aliases and wiring", function()
     reset()
     rw2h.onTargetSipped()
     rw2h.manual("rl", "warhammer")
-    expect(has(sent[#sent], "battlefury focus precision;pulverise Bob right leg")).toBeTrue()
+    expect(has(sent[#sent], "pulverise Bob right leg precision")).toBeTrue()
   end)
 
   local function src(p) local f = io.open(p); local s = f:read("*a"); f:close(); return s end
@@ -262,6 +263,33 @@ describe("rw2h: manual aliases and wiring", function()
   end)
   it("limb/004 records the hit damage", function()
     expect(has(src("src_new/triggers/levi_ataxia/for_levi/leviticus/limb/004_dealt_limb_damage.lua"), "rw2h.recordHit(matches.amount)")).toBeTrue()
+  end)
+end)
+
+-- 2026-12-07, the game: "Battlefury speed/precision can now be added inline at the end of a
+-- weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)". The whole send, literal. Before, each of
+-- these had a separate "battlefury focus <f>" before the venom (or before the raze).
+describe("rw2h: battlefury focus rides the end of the attack", function()
+  local Q = "queue addclearfull free "
+  it("head round, SPEED", function()
+    reset()
+    expect(round()).toBe(Q .. "wield bastard405364;empower priority set sowulu isaz sleizak;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;overhand Bob speed;assess Bob")
+  end)
+  it("stack round after a sip, PRECISION", function()
+    reset(); round(); rw2h.onTargetSipped()
+    expect(round(function() F(2, 1, 1, 0) end)).toBe(Q .. "wield bastard405364;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;hew Bob left leg precision;assess Bob")
+  end)
+  it("raze: CARVE / SPLINTER with SPEED", function()
+    reset()
+    expect(round(function() tAffs.shield = true end)).toBe(Q .. "wield bastard405364;empower priority set sowulu isaz sleizak;carve Bob speed;assess Bob")
+    reset("overwhelm")
+    expect(round(function() tAffs.shield = true end)).toBe(Q .. "wield warhammer109410;empower priority set sowulu isaz sleizak;splinter Bob speed;assess Bob")
+  end)
+  it("manual alias, PRECISION", function()
+    reset(); rw2h.onTargetSipped(); rw2h.manual("rl", "warhammer")
+    expect(sent[#sent]).toBe(Q .. "wield warhammer109410;empower priority set sowulu isaz sleizak;pulverise Bob right leg precision;assess Bob")
   end)
 end)
 

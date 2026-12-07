@@ -98,6 +98,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 | raw/live/affliction_list.txt | AFFLICTION LIST, all 203 afflictions (4 MORE pages) | 2026-10-10 |
 | raw/live/artefact_power_list_owned_2026-11-13.txt | ARTEFACT POWER LIST OWNED, pasted by the user: our 74 power rows (the Aldar Diadem among them). Read by `test_artefacts.lua`; `kbcapture artefacts` adds `artefact_power_list_owned.txt` and `raw/artefacts/<power>.txt` | 2026-11-13 |
 | raw/announcements/racial_artefacts_2026-11-24.txt | The game post on racial level-1 artefact powers, verbatim | 2026-11-24 |
+| raw/announcements/battlefury_inline_2026-12-07.txt | The game post: battlefury SPEED/PRECISION inline at the end of a weaponmastery attack (`.claude/classes/runewarden.md`, battlefury_focus) | 2026-12-07 |
 | raw/live/artefact_power_list_owned.txt | The same list from `kbcapture artefacts`: the same 74 rows as the paste | 2026-11-13 |
 | raw/artefacts/<power>.txt (74) | ARTEFACT POWER SHOW for each of our powers: levels, "Owner only", "Must be worn", the item we own, the price. No effect size (`docs/my-artefacts.md`, "The game's power records"). `falcon_self_sufficiency.txt` holds the game's refusal: the real name is not known | 2026-11-13 |
 | raw/abadmin/<skill>_<ability>_<id>.txt (3079) | ABADMIN SHOW records, ids 1-3296: 197 pointers, 4 empty slots (3293-3296, `unknown_unnamed_<id>.txt`). 217 ids have no record (id 73 among them: asked again, "No such record."). The run went to id 3596 (300 misses after 3296). Filed by `kb_capture_import.py`, read by `kb_abadmin.py` | 2026-11-13 |

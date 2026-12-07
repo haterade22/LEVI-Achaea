@@ -2398,10 +2398,12 @@ function ataxiaBasher_infernalBashing()
 		raze = "razeslash "..target
 		bash = "dsl "..target..sp
 	elseif spec == "Two Handed" then
-		raze = "battlefury focus speed"..sp..(ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "splinter") or "splinter "..target)
+		-- SPEED rides at the END of the weaponmastery attack (the game, 2026-12-07: "Battlefury speed/precision
+		-- can now be added inline at the end of a weaponmastery attack"); no separate BATTLEFURY FOCUS.
+		raze = (ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "splinter") or "splinter "..target).." speed"
 		-- The weapon with the higher measured DPS (basher/015, v4.7.455).
 		local wield = ataxiaBasher_twoHandPick and ataxiaBasher_twoHandWield(ataxiaBasher_twoHandPick(), sp) or ""
-		bash = "battlefury focus speed"..sp..wield.."slaughter "..target..sp
+		bash = wield.."slaughter "..target.." speed"..sp
 	elseif spec == "Dual Blunt" then
 		raze = "fracture "..target
 		bash = "doublewhirl "..target
@@ -4113,8 +4115,10 @@ function ataxiaBasher_paladinBashing()
 		raze = "razeslash "..target
 		bash = "dsl "..target
 	elseif spec == "Two Handed" then
-		raze = "battlefury focus speed"..sp..(ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target)
-		bash = "battlefury focus speed"..sp.."slaughter "..target
+		-- SPEED rides at the END of the weaponmastery attack (the game, 2026-12-07: "Battlefury speed/precision
+		-- can now be added inline at the end of a weaponmastery attack"); no separate BATTLEFURY FOCUS.
+		raze = (ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target).." speed"
+		bash = "slaughter "..target.." speed"
 	elseif spec == "Dual Blunt" then
 		raze = "fracture "..target
 		bash = "doublewhirl "..target
@@ -4690,8 +4694,10 @@ function ataxiaBasher_knightBashing()
 		raze = "razeslash "..target
 		bash = "dsl "..target
 	elseif spec == "Two Handed" then
-		raze = "battlefury focus speed"..sp..(ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target)
-		bash = "battlefury focus speed"..sp.."slaughter "..target
+		-- SPEED rides at the END of the weaponmastery attack (the game, 2026-12-07: "Battlefury speed/precision
+		-- can now be added inline at the end of a weaponmastery attack"); no separate BATTLEFURY FOCUS.
+		raze = (ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target).." speed"
+		bash = "slaughter "..target.." speed"
 	elseif spec == "Dual Blunt" then
 		raze = "fracture "..target
 		bash = "doublewhirl "..target
@@ -5054,10 +5060,12 @@ function ataxiaBasher_runewardenBashing()
 		raze = "razeslash "..target
 		bash = falcon.."dsl "..target
 	elseif spec == "Two Handed" then
-		raze = "battlefury focus speed"..sp..(ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target)
+		-- SPEED rides at the END of the weaponmastery attack (the game, 2026-12-07: "Battlefury speed/precision
+		-- can now be added inline at the end of a weaponmastery attack"); no separate BATTLEFURY FOCUS.
+		raze = (ataxiaBasher_twoHandRaze and ataxiaBasher_twoHandRaze(target, "carve") or "carve "..target).." speed"
 		-- The weapon with the higher measured DPS (basher/015, v4.7.455).
 		local wield = ataxiaBasher_twoHandPick and ataxiaBasher_twoHandWield(ataxiaBasher_twoHandPick(), sp) or ""
-		bash = "battlefury focus speed"..sp..falcon..wield.."slaughter "..target
+		bash = falcon..wield.."slaughter "..target.." speed"
 	elseif spec == "Dual Blunt" then
 		raze = "fracture "..target
 		bash = falcon.."doublewhirl "..target
