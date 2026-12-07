@@ -301,6 +301,28 @@ score uses them only from the third (v4.7.600). Not measured: how much balance
 itching takes, how resistances add up, and what a permanent affliction costs in a wade (no recorded wade held a Corrupted boon; history: Corrupted
 Flesh offered 155 times and taken 0, Corrupted Mind 160 and 9).
 
+**Forgeweaver and full plate** (2026-12-07; the maintainer: *"How much damage is this going to reduce compared to what we currently
+wear and put it in the boon wade analysis"*). Forgeweaver lets a Magi wear full plate and costs 10% magic resistance. Our full plate
+stops 51% of physical cutting and blunt (WP ARMOUR, [armour.md](../../../kb/mechanics/armour.md)). The resistance of the cloth that
+we wear without it is NOT CAPTURED, so each number below is for one guess of it (UNVERIFIED). The model and its assumptions are in
+armour.md; the code is `wade_stats.armour_swap`, and the report shows the table "Forgeweaver: full plate against what we wear".
+Data: 15 Magi wades with recorded hits (112 ripples, 2026-12-07; the other classes have no recorded hits yet). Change of the damage that we take:
+
+| from ripple | ripples | physical share | magical share | cloth 0% | cloth 10% | cloth 20% | cloth 30% | cloth 40% |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 112 | 48% | 3% | -24% | -21% | -18% | -14% | -9% |
+| 21 | 50 | 43% | 3% | -22% (-2.0 bars a ripple) | -19% | -16% (-1.5) | -13% | -8% (-0.7) |
+| 31 | 21 | 39% | 1% | -20% (-2.0 bars) | -18% | -15% | -11% | -7% |
+| the ripples we died in | 4 | 20% | 2% | -10% (-2.2 bars) | -9% | -8% | -6% | -4% |
+
+A health bar is the wade's maximum health (13,907 in the paste). The magic loss costs +0.1% to +0.3% of all damage: magical is 1% to 3%
+of what hits us (the boon screen said 3% from ripple 21, which matches). So full plate is worth it whenever cloth stops less than
+about 50% of physical damage, and the cut grows as cloth stops less. It cuts least where we die: in the ripples of our 9 recorded deaths
+(4 of them with recorded hits) the damage was 52% fire and 17% asphyxiation, and only 16% physical, so full plate stops little there. So it lowers the steady cost of a ripple (fewer sips, longer fights
+before a retreat) more than it prevents the deaths that we have recorded. The advisor (014) does not know this: it scores Forgeweaver
+only by its lost magic resistance. **Owed:** (1) the cloth WP ARMOUR, outside a wade, into `wade_stats.ARMOUR_NOW`; (2) whether the
+maintainer changes the suit by MORPHARMOUR (the same paragons); (3) a score for the armour half in 014, once (1) gives a number.
+
 ## Our hits
 
 The maintainer, 2026-12-04: "It would be cool to understand the impact of stacking critical hit, chance, etc. We average X number of hits,

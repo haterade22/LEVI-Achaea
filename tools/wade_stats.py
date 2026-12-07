@@ -438,6 +438,47 @@ def damage_types(data):
     return out
 
 
+# Forgeweaver (rare Defence boon): "You may wear any armour regardless of class, but you lose 10% magic resistance." With it we can
+# wear full plate. FULLPLATE is the maintainer's WP ARMOUR of 2026-12-07 (kb/raw/live/2026-12-07_forgeweaver_fullplate.txt): an
+# empowered suit with 3 paragons, so another suit can differ. ARMOUR_NOW is the armour that we wear without the boon (Magi: cloth):
+# NOT CAPTURED. While it is None, the result has a row for each value in NOW_RANGE (UNVERIFIED); put the captured numbers here.
+FULLPLATE = {"physical cutting": 0.51, "physical blunt": 0.51}
+ARMOUR_NOW = None
+NOW_RANGE = (0.0, 0.1, 0.2, 0.3, 0.4, 0.51)
+FORGEWEAVER_MAGIC = 0.10
+
+
+def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGIC):
+    """How much less damage we would take in armour `new` than in the armour that we wear (`now`, per type), with Forgeweaver's
+    loss of magic resistance, for each start ripple in DMG_FROM and for the ripples that we died in.
+    The model (each part an assumption, kb/mechanics/armour.md): a resistance r of a type lets (1 - r) of that type through, so a
+    type that came through `now` becomes x (1 - new) / (1 - now). The magic loss adds to the magical damage that came through
+    x (1 + magic_loss), which is exact only when our magic resistance is 0 now. Unblockable and raw damage do not change.
+    A ripple counts in health bars of its wade, as in damage_types. change < 0 is less damage."""
+    known = [w["maxhp"] for w in data["wades"] if w["maxhp"]]
+    bar = {w["id"]: w["maxhp"] or (median(known) if known else 1) for w in data["wades"]}
+    per = collections.defaultdict(collections.Counter)
+    for h in data["hits"]:
+        per[(h["wade"], h["ripple"])][h["kind"]] += h["total"] / (bar.get(h["wade"]) or 1)
+    nows = [now] if now else [{k: r for k in new} for r in NOW_RANGE]
+    died = {(d["wade"], d["ripple"]) for d in data["deaths"]}
+    groups = [(start, [k for k in per if k[1] >= start]) for start in DMG_FROM] + [("died", [k for k in per if k in died])]
+    out = []
+    for start, keys in groups:
+        keys = [k for k in keys if sum(per[k].values()) > 0]
+        if not keys:
+            continue
+        total = sum(sum(per[k].values()) for k in keys)
+        share = {t: sum(per[k][t] for k in keys) / total for t in list(new) + ["magical"]}
+        rows = []
+        for n in nows:
+            change = sum(share[t] * ((1 - new[t]) / (1 - n.get(t, 0)) - 1) for t in new) + share["magical"] * magic_loss
+            rows.append({"now": n, "change": change, "bars": change * total / len(keys)})
+        out.append({"from": start, "n": len(keys), "w": len({k[0] for k in keys}), "bars": total / len(keys),
+                    "physical": sum(share[t] for t in new), "magical": share["magical"], "measured": bool(now), "rows": rows})
+    return out
+
+
 # --------------------------------------------------------------------------- what the system decided (the decision log)
 # The picks that matter, by the name the file has (swarm and basher). A rung that has no pick in the files has a count of 0.
 KEY_PICKS = [("hit and run", r"hit.and.run"), ("back in", r"^(go )?back in$"), ("in, hit, out", r"^in, hit, out$"),
@@ -917,6 +958,6 @@ def analyse(path):
             "season": {"current": season, "wades": n, "enough": enough, "min": MIN_SEASON_WADES},
             "spikes": spikes(risk), "boons": boon_table(sd, rows, cells) if enough else [],
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
-            "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data),
+            "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "armour": armour_swap(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
             "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data)}

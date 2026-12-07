@@ -442,6 +442,29 @@ class Analysis(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual([(x["from"], x["n"], x["w"]) for x in stats.analyse(make_db(d, two))["dmg_types"]], [(1, 2, 2)], "two wades")
 
+    def test_full_plate_against_the_armour_that_we_wear(self):
+        # Forgeweaver: full plate (51% cutting and blunt) against the armour that we wear, with 10% less magic resistance.
+        rows = []
+        for n in range(1, 11):
+            hit = [["a rat", "physical cutting", 2, 4500, 3000], ["a mage", "magical", 1, 900, 900], ["a wraith", "unblockable", 1, 900, 900]]
+            rows += [status(n * 100, n), rip(n * 100 + 50, n, hit=hit)]
+        with tempfile.TemporaryDirectory() as d:
+            data = stats.load(make_db(d, rows))
+        g, = stats.armour_swap(data)                                     # 10 ripples: only the group "from ripple 1"; no death
+        self.assertEqual((g["from"], g["n"], g["measured"]), (1, 10, False))
+        self.assertAlmostEqual(g["bars"], 0.7)                           # 6,300 of 9,000 health in each ripple
+        self.assertAlmostEqual(g["physical"], 0.7142857)
+        by = {r["now"]["physical cutting"]: r["change"] for r in g["rows"]}
+        self.assertEqual(sorted(by), [0.0, 0.1, 0.2, 0.3, 0.4, 0.51])
+        self.assertAlmostEqual(by[0.0], -0.35, msg="cloth at 0%: 51% of the cutting goes, magic +10%")
+        self.assertAlmostEqual(by[0.51], 0.0142857, msg="the same physical resistance: only the magic loss is left")
+        g, = stats.armour_swap(data, now={"physical cutting": 0.2, "physical blunt": 0.2})
+        self.assertTrue(g["measured"])
+        self.assertAlmostEqual(g["rows"][0]["change"], -0.2625, msg="what came through at 20% is scaled")
+        self.assertAlmostEqual(g["rows"][0]["bars"], -0.18375)
+        self.assertIn("Full plate", report.armour_section({"armour": stats.armour_swap(data)}))
+        self.assertIn("UNVERIFIED", report.armour_section({"armour": stats.armour_swap(data)}))
+
     def test_the_afflictions_that_a_boon_stops(self):
         for text, want in (
                 ("You are immune to masochism, hallucinations, and paranoia, and you always walk with a zealous warding against the Outer Cold.",

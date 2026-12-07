@@ -1,0 +1,25 @@
+Source: the maintainer (Leviticus, Magi, in a Mnemosyne wade), 2026-12-07, relayed verbatim by the PM session. Two pastes.
+Paste 1 is the boon screen of our advisor (014), not game text. Paste 2 is the game's WP ARMOUR answer with one prompt line.
+The maintainer's words: "When wading this allows us to change our armour to fullplate which is sometimes a significant damage
+reduction upgrade" and "SOmething to capture and add to our analysis. How much damage is this going to reduce compared to what
+we currently wear and put it in the boon wade analysis".
+Owed: the same WP ARMOUR answer for the armour that we wear without the boon (cloth, as Magi), captured outside a wade.
+
+--- Paste 1 (the boon screen)
+Forgeweaver  Defence rare  score 42
+      -10% Magical resist
+      locks out: nothing
+      magical: 3% of damage taken (50 ripples from ripple 21)
+
+--- Paste 2 (WP Armour output)
+It offers the following defences:
+Physical cutting:        51%
+Physical blunt:          51%
+A shimmering suit of full plate armour has the following venoms or magical effects on it:
+Empowered
+This armour has 3 embrasures.
+The following paragons have been inserted:
+1: an auspicious icosagon paragon (paragon361796)     critical level increase chance
+2: a nacreous deltahedral paragon (paragon424404)     morphing (level 3)
+3: a crucious paragon (paragon514466)     critical level gambling
+08:54:53:897 [13907] [100] |(467590)|[] Target: Burns 0

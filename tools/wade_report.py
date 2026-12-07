@@ -561,6 +561,26 @@ def hits_section(a):
                 wade_stats.OFF_LEAST, hits, crit, boons, procs, skills or '<p class="sub">No decision row in a recorded ripple yet.</p>'))
 
 
+def armour_section(a):
+    """Forgeweaver: full plate against the armour that we wear (wade_stats.armour_swap). Until the armour that we wear is captured
+    (wade_stats.ARMOUR_NOW), each column is one guess of its physical resistance."""
+    groups = a.get("armour") or []
+    if not groups:
+        return '<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">No recorded hit yet.</p></section>'
+    heads = ["from ripple", "ripples", "health bars a ripple", "physical", "magical"] + [
+        ("now: measured" if g0["measured"] else "now %d%% physical" % round(100 * r["now"]["physical cutting"])) for g0 in groups[:1] for r in g0["rows"]]
+    rows = [("ripples we died in" if g["from"] == "died" else g["from"], g["n"], "%.1f" % g["bars"], pct(g["physical"]), pct(g["magical"]),
+             *("%+d%% (%+.2f bars)" % (round(100 * r["change"]), r["bars"]) for r in g["rows"])) for g in groups]
+    guess = "" if groups[0]["measured"] else (
+        " The armour that we wear now is NOT CAPTURED (UNVERIFIED): each column is one guess of its physical resistance. Capture it "
+        "with WP ARMOUR outside a wade and put it in <code>wade_stats.ARMOUR_NOW</code>.")
+    return ('<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">Forgeweaver lets us wear any armour and costs 10%% '
+            "magic resistance. Full plate: %d%% physical cutting and blunt (WP ARMOUR, 2026-12-07). A cell is the change of the damage "
+            "that we take, and of the health bars in a ripple: below zero is less damage. Model: the type that came through is scaled by "
+            "(1 - full plate) / (1 - now); magical damage is 10%% more; unblockable and raw do not change.%s</p>%s</section>" % (
+                round(100 * wade_stats.FULLPLATE["physical cutting"]), guess, table(heads, rows)))
+
+
 def page(a, adv, review, made, explained=None):
     wades, fit, rec = a["data"]["wades"], a["fit"], a["fights"]["recorded"]
     done = [w for w in wades if w["end_reason"] != "open"]
@@ -623,6 +643,7 @@ def page(a, adv, review, made, explained=None):
     out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
     out.append(decision_section(a))
     out.append(hits_section(a))
+    out.append(armour_section(a))
     f = a["fights"]
     cls = {w["id"]: w["class"] for w in wades}
     part = lambda g: table([g, "ripples", "deaths", "close calls"], [(r["key"], r["faced"], r["deaths"], r["close"]) for r in f[g][:15]])
