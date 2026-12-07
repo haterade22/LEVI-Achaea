@@ -1019,7 +1019,7 @@ end
 -- from now on, so this takes the deepest row at or below `ripple` that has `least` ripples from `leastWades` wades, else the deepest row
 -- at or below it (its text is shown, and the caller sees its small counts).
 -- nil while too few ripples are recorded (wade_report.insights decides), and for a type that the analysis does not name.
-function R.dmgShare(kind, ripple, least, leastWades)
+local function dmgPick(kind, ripple, least, leastWades)
   local rows = R.insights().dmg
   if type(rows) ~= "table" or type(kind) ~= "string" then return nil end
   ripple, least, leastWades = math.max(tonumber(ripple) or 1, 1), tonumber(least) or 0, tonumber(leastWades) or 0
@@ -1032,9 +1032,27 @@ function R.dmgShare(kind, ripple, least, leastWades)
       if here.n >= least and here.w >= leastWades and (not best or from > best.from) then best = here end
     end
   end
-  local pick = best or shown
+  return best or shown
+end
+
+function R.dmgShare(kind, ripple, least, leastWades)
+  local pick = dmgPick(kind, ripple, least, leastWades)
   if not pick then return nil end
   return tostring(pick.row.text[kind]), tonumber(pick.row.share[kind]) or 0, pick.n, pick.w, pick.from
+end
+
+-- The rank of one type among the types of the same row, by share (1 = most of our damage); a tie goes to the first name.
+-- nil when dmgShare has no row for it. (The maintainer, 2026-12-07: a resistance to a type that is in our top 3 or 4 "reduces
+-- the most damage we take", so 014 weights it higher.)
+function R.dmgRank(kind, ripple, least, leastWades)
+  local pick = dmgPick(kind, ripple, least, leastWades)
+  if not pick then return nil end
+  local mine, rank = tonumber(pick.row.share[kind]) or 0, 1
+  for k, v in pairs(pick.row.share) do
+    local s = tonumber(v) or 0
+    if type(k) == "string" and k ~= kind and (s > mine or (s == mine and k < kind)) then rank = rank + 1 end
+  end
+  return rank
 end
 
 -- The rows of one class in a table keyed by class (the analysis writes the class as the wade has it: "Magi").

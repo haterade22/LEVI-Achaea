@@ -917,24 +917,32 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
 
   it("each type by its share, inside the bounds, with the reason on the screen", function()
     local by, out = score(tower(46), 5)
-    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- 66 x 0.16 / (1/3)
-    expect(by["Battle-Scarred"]["+10% Physical resistance, 50% of our damage"]).toBe(15) -- x1.5
-    expect(by["Shin Enhanced"]["+10% Fire resistance, 16% of our damage"]).toBe(5)
-    expect(by["Shin Enhanced"]["+10% Cold resistance, 9% of our damage"]).toBe(3)       -- x0.27
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage, our no. 2 type"]).toBe(95) -- 66 x 0.16 / (1/3) x 3: top 4, 10% or more
+    expect(by["Battle-Scarred"]["+10% Physical resistance, 50% of our damage, our no. 1 type"]).toBe(45) -- x1.5 x3
+    expect(by["Shin Enhanced"]["+10% Fire resistance, 16% of our damage, our no. 2 type"]).toBe(14)
+    expect(by["Shin Enhanced"]["+10% Cold resistance, 9% of our damage"]).toBe(3)       -- x0.27; no. 3, but under 10%: no x3
     expect(by["Shin Enhanced"]["+10% Magical resistance, 1% of our damage"]).toBe(3)    -- x0.25, the least
     expect(by["Shin Enhanced"]["+10% Electric resistance"]).toBe(10)                    -- a type with no row keeps the weight
-    expect(by["Rose of Pain"]["-20% Fire weakness, 16% of our damage"]).toBe(-14)        -- -20 x 1.5 x 0.48
+    expect(by["Rose of Pain"]["-20% Fire weakness, 16% of our damage, our no. 2 type"]).toBe(-43) -- -20 x 1.5 x 0.48 x 3
     expect(has(out, "\n      <cadet_blue>fire: 16% of damage taken (46 ripples)<reset>")).toBeTrue()   -- short: the long text is not shown
     expect(has(out, "was 16%")).toBeFalse()
+    -- The rank (the maintainer, 2026-12-07: "top 3 or 4"): by share in the same row; a tie goes to the first name.
+    expect(ataxiaWades.dmgRank("Physical", 5, 30, 3)).toBe(1)
+    expect(ataxiaWades.dmgRank("Fire", 5, 30, 3)).toBe(2)
+    expect(ataxiaWades.dmgRank("Magical", 5, 30, 3)).toBe(4)
+    expect(ataxiaWades.dmgRank("Psychic", 5, 30, 3)).toBeNil()                          -- no row names it
+    score({ dmg = { row(1, 46, 0.5, 3, 0.5) } }, 5)
+    expect(ataxiaWades.dmgRank("Fire", 5, 30, 3)).toBe(1)
+    expect(ataxiaWades.dmgRank("Physical", 5, 30, 3)).toBe(2)
     by = score({ dmg = { row(1, 46, 0.16, 3, 0.9) } }, 5)
-    expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage"]).toBe(20) -- 2.7, and 2.0 is the most
+    expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage, our no. 1 type"]).toBe(60) -- 2.7, 2.0 is the most; x3
   end)
 
   -- Live 2026-12-04, ripple 44: Arcane Will scored 48 with its physical loss charged as a flat 10, and
   -- the screen named only the magical side. The loss is a weakness, by our share, charged once.
   it("a resistance a boon takes away is a weakness by its share, shown and charged once (Arcane Will)", function()
     local by, out = score({ dmg = { row(1, 46, 0.16, 3, 0.43) } }, 44)
-    expect(by["Arcane Will"]["-10% Physical weakness, 43% of our damage"]).toBe(-19)   -- -10 x 1.5 x 1.29
+    expect(by["Arcane Will"]["-10% Physical weakness, 43% of our damage, our no. 1 type"]).toBe(-58) -- -10 x 1.5 x 1.29 x 3
     expect(by["Arcane Will"]["costs 10% physical resistance"]).toBeNil()              -- not a second charge
     expect(by["Arcane Will"]["+25% Magical resistance, 1% of our damage"]).toBe(6)      -- 25 x 0.25, the least
     expect(has(out, "\n      <cadet_blue>physical: 43% of damage taken (46 ripples)<reset>")).toBeTrue()
@@ -945,11 +953,11 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     expect(by["Corrupted Flesh"]["+66% Fire resistance, 4% of our damage"]).toBe(17)     -- 0.04 x 3 < 0.25
     expect(has(out, "fire: 4% of damage taken (40 ripples from ripple 21)")).toBeTrue()
     by = score(tower(46, 40), 5)
-    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- a boon taken at 5 pays from 5 on
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage, our no. 2 type"]).toBe(95) -- a boon taken at 5 pays from 5 on
     by = score({ dmg = { row(1, 46, 0.16, 3), row(21, 40, 0.04, 2) } }, 25)
-    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)   -- the deep row has two wades: the next one counts
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage, our no. 2 type"]).toBe(95) -- the deep row has two wades: the next one counts
     by, out = score(tower(46, 23), 25)
-    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage"]).toBe(32)
+    expect(by["Corrupted Flesh"]["+66% Fire resistance, 16% of our damage, our no. 2 type"]).toBe(95)
     expect(has(out, "fire: 16% of damage taken (46 ripples)")).toBeTrue()
     expect(ataxiaWades.dmgShare("Fire", 0, 30, 3)).toBe("was 16% of the damage from ripple 1 on")   -- the long text stays in the data
     expect(select(5, ataxiaWades.dmgShare("Fire", 25, 30, 3))).toBe(1)

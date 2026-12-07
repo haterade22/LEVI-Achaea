@@ -65,7 +65,7 @@ last one is two days old AND the log has three more finished wades. What a run d
     type is (`damage_types` in `wade_stats.py`, v4.7.600). Each ripple counts in health bars of its wade, so a heavy ripple weighs more; unblockable
     and raw damage count only in the total. It is shown from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored**: the per-% weight of a
     resistance or a weakness is multiplied by the share / (1/3), at least 0.25 and at most 2.0 (`resistShare` and its neighbours). Three types of
-    a third each make all damage, so the scale stays that of `resistAllPerPct` (3). There is one row for each start ripple (1, 11, 21, 31); the screen
+    a third each make all damage, so the scale stays that of `resistAllPerPct` (3). A type that ranks in our top 4 by share in the same row (`ataxiaWades.dmgRank`) and is 10% of our damage or more counts 3 times on top (`resistTopN`, `resistTopLeast`, `resistTop`; the maintainer, 2026-12-07: a reduction to our top types "reduces the most damage we take ... a lot throughout a wade"). Battle-Scarred (10% physical, physical 40%) went from 12 points to 36. There is one row for each start ripple (1, 11, 21, 31); the screen
     takes the deepest one at or below its ripple that has 30 ripples of 3 wades, because a boon taken now pays from now on. The share is what came
     through our resistances: a resistance that we held makes its type look smaller, and 014 also cuts a type that we resist 30% or more
     (`resistSaturated`), so such a type counts low twice;

@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours
+## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours; a resistance to our top damage types weighs 3 times
 
 **What changed.** The side panel's rows are as wide as the window's wrap width, so no row runs onto a second line. The
 value column is at most 9 wide, so "Kills ... crits" and "Time ... kills/h" fit. The four vital bars have no blank line
@@ -17,6 +17,20 @@ columns and wraps at 32 (asked through Mudlet): the panel padded each row to 33,
 `_kvRow`'s value cell is at most 9; the vital rows print no extra newline. `misc_scripts/047_Style.lua`: `S.DAMAGE.cutting`
 and `.blunt`; the style guide's damage row. Tests: `test_ui_limb_counter.lua` (the wrap width and the blank line each fail
 when broken back).
+
+### A resistance to our top damage types weighs 3 times
+
+**What changed.** On the boon screen a resistance (or a weakness) to a damage type that is one of our top 4 types, and 10% of
+our damage or more, counts 3 times its old weight. The reason says so: "+10% Physical resistance, 40% of our damage, our no. 1
+type". Battle-Scarred ("10% physical resistance") gets 36 points for its resistance instead of 12 (its total: 79 instead of 55,
+asked through Mudlet on the live profile).
+
+**Why.** The maintainer, 2026-12-07: "Anything that offers damage reduction for like physical should be weighted higher than
+normal because it reduces the most damage we take (top 3 or 4) which is a lot throughout a wade."
+
+**How.** `mnemosyne/020_Wade_Log.lua`: `R.dmgRank` ranks a type in the same analysis row as `R.dmgShare`. `mnemosyne/014`:
+`resistTopN` 4, `resistTopLeast` 0.10, `resistTop` 3.0. The share must already count (30 ripples of 3 wades). Tests:
+`test_wade_log.lua` (broken back: 3 cases fail).
 
 ## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records
 

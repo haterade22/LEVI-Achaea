@@ -61,6 +61,13 @@ M.BOON_WEIGHTS = {
   resistShare = 1 / 3,      -- a type with this share keeps the weight; three such types make resistAllPerPct
   resistLeast = 0.25,       -- a type that never hits us
   resistMost = 2.0,         -- the type that is most of it (physical)
+  -- OUR TOP TYPES (the maintainer, 2026-12-07, on Battle-Scarred, "10% physical resistance", at 12 points: "Anything that
+  -- offers damage reduction for like physical should be weighted higher than normal because it reduces the most damage we
+  -- take (top 3 or 4) which is a lot throughout a wade"). A resistance or a weakness to a type that ranks in our top
+  -- resistTopN by share (ataxiaWades.dmgRank, the same row as the share) counts resistTop times, on top of the share.
+  resistTopN = 4,
+  resistTop = 3.0,
+  resistTopLeast = 0.10,    -- ...and only a type that is this share of our damage or more (a 1% type can rank 4th of 4)
   immunityNew = 8,          -- per affliction we are not already immune to, times how often it comes (next four)
   immunityRipples = 30,     -- the wade log (020) must have this many ripples before its count changes a score...
   immunityWades = 3,        -- ...from this many wades: the ripples of one wade are one tower, not a sample of it (review, v4.7.600)
@@ -427,6 +434,11 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
         if n >= W.resistRipples and w >= W.resistWades then
           times = math.max(W.resistLeast, math.min(W.resistMost, s / W.resistShare))
           of = string.format(", %d%% of our damage", math.floor(s * 100 + 0.5))
+          local rank = ataxiaWades.dmgRank and ataxiaWades.dmgRank(t, ctx.ripple, W.resistRipples, W.resistWades)
+          if rank and rank <= W.resistTopN and s >= W.resistTopLeast then
+            times = times * W.resistTop
+            of = of .. string.format(", our no. %d type", rank)
+          end
         end
       end
       if v > 0 then
