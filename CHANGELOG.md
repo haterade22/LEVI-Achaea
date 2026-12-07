@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-07 - vNEXT: our "unleash a ... blow" swing is highlighted as a hit
+
+**What changed.** The line "Drawing back <weapon>, you unleash a <word> blow at <target>." is now chartreuse and
+bold, the colour of our attacks that land (style guide, section 6, LANDED).
+
+**Why.** The maintainer, 2026-12-07: "Highlight as our attack so it can be quickly seen" (the line:
+`kb/raw/live/2026-12-07_unleash_blow_line.txt`).
+
+**How.** New trigger `highlighting/077_Unleash_Blow.lua`. Its pattern stops at "blow at", and "you unleash"
+limits it to our own swing. Test: `test_highlight_unleash_blow.lua`.
+
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 
 **What changed.** When we pass out in a climb, read a starving hunger state, or find the horn of plenty
