@@ -9,7 +9,7 @@ sources:
   - kb/classes/abilities.json
 code:
   - tools/kb_timing.py
-latest_filed: 2026-12-04
+latest_filed: 2026-12-07
 ---
 
 # Clocks: stated against observed
@@ -431,7 +431,7 @@ A sample counts as "with" when any prompt during that clock shows the affliction
 | ours | 26 | 32185 | 0 | 0 | 0 |
 | sentinel | 6 | 7030 | 49 | 0 | 0 |
 
-A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log is skipped when no prompt family reads its lines: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its own target lines and not its prompts, and `bravado-blazing-deaths` has a time before every line, so the `^` of each family never matches.
+A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log is skipped when no prompt family reads its lines: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its own target lines and not its prompts, and `bravado-blazing-deaths` and `soldier-osterrych-death` have a time before every line, so the `^` of each family never matches.
 
 | Id | File | Family | Logger | Filed | Version | Prompts | Wrapped | .00 fixed | Note |
 |---|---|---|---|---|---|---|---|---|---|
@@ -472,6 +472,7 @@ A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log 
 | mtfwoA4F | 2026-11-14_zax_shaman-vs-nikolais_breach-soulrend_mtfwoA4F.txt | none | - | 2026-11-14 | - | 0 | 0 | 0 | skipped: no prompt family reads it (0 prompts with no time in them) |
 | mnemosyne-nightmare-death | 2026-11-20_mnemosyne-nightmare-death.txt | sentinel | Ours, client log | 2026-11-20 | - | 83 | 0 | 0 |  |
 | bravado-blazing-deaths | 2026-12-04_bravado-blazing-deaths.txt | none | - | 2026-12-04 | - | 0 | 0 | 0 | skipped: no prompt family reads it (0 prompts with no time in them) |
+| soldier-osterrych-death | 2026-12-07_soldier-osterrych-death.txt | none | - | 2026-12-07 | - | 0 | 0 | 0 | skipped: no prompt family reads it (0 prompts with no time in them) |
 | ours/201153_Tabethys | 2026-10-12_201153_Tabethys.log | ours | Ours, recorder (Alchemist) | 2026-10-12 | 4.7.418 | 90 | 0 | 0 |  |
 | ours/112717_Tabethys | 2026-10-27_112717_Tabethys.log | ours | Ours, recorder (Monk) | 2026-10-27 | 4.7.450 | 3311 | 0 | 0 |  |
 | ours/135412_Tabethys | 2026-10-27_135412_Tabethys.log | ours | Ours, recorder (Infernal) | 2026-10-27 | 4.7.450 | 3930 | 0 | 0 |  |

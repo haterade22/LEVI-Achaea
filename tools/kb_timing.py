@@ -1650,7 +1650,7 @@ def render_clocks(data):
                  [[k, v["logs"], v["prompts"], v["wrapped"], v["fixed"], v["held"]] for k, v in data["families"].items()])
     out += ["", "A wrapped prompt ran onto a second row. Mystor's stamp row is not a wrap. A log is skipped when no prompt family "
             "reads its lines: `o6UKnyyy` has prompts with no time in them, `mtfwoA4F` stamps its own target lines and not its prompts, and "
-            "`bravado-blazing-deaths` has a time before every line, so the `^` of each family never matches.", ""]
+            "`bravado-blazing-deaths` and `soldier-osterrych-death` have a time before every line, so the `^` of each family never matches.", ""]
     out += table(["Id", "File", "Family", "Logger", "Filed", "Version", "Prompts", "Wrapped", ".00 fixed", "Note"],
                  [[r["id"], r["file"], r["family"] or "none", r["logger"] or "-", r["filed"] or "-", r["version"] or "-",
                    r["prompts"], r["wrapped"], r["fixed_stamps"],

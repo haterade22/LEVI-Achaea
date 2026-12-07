@@ -4527,7 +4527,7 @@
   }
  },
  "generated_by": "tools/kb_timing.py",
- "latest_filed": "2026-12-04",
+ "latest_filed": "2026-12-07",
  "logs": [
   {
    "family": "sentinel",
@@ -5040,6 +5040,20 @@
    "fixed_stamps": 0,
    "held_stamps": 0,
    "id": "bravado-blazing-deaths",
+   "in_pools": false,
+   "logger": null,
+   "prompts": 0,
+   "unstamped_prompts": 0,
+   "version": null,
+   "wrapped": 0
+  },
+  {
+   "family": null,
+   "file": "2026-12-07_soldier-osterrych-death.txt",
+   "filed": "2026-12-07",
+   "fixed_stamps": 0,
+   "held_stamps": 0,
+   "id": "soldier-osterrych-death",
    "in_pools": false,
    "logger": null,
    "prompts": 0,
