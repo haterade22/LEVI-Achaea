@@ -264,6 +264,18 @@ def dodge_line(boon, d):
         boon, d["dodges"], d["against"], ("%.1f" % rate) if rate < 10 else ("%d" % round(rate)), d["ripples"], "" if d["ripples"] == 1 else "s")
 
 
+def focus_line(boon, c):
+    """The boon screen's line for a FOCUS boon: how often we FOCUS, and what the boon gave while we held it. `c` is one class row of
+    wade_stats.focus_rates."""
+    head = "%s: we FOCUS %.1f times a ripple (%d in %d ripples)" % (boon, c["rate"], c["focus"], c["ripples"])
+    b = c["boons"].get(boon)
+    if not b or not b["ripples"]:
+        return head + "; never held in a recorded ripple"
+    if not b["focus"]:
+        return head + "; held %d ripple%s, no FOCUS in them" % (b["ripples"], "" if b["ripples"] == 1 else "s")
+    return head + "; it cured %d more in %d FOCUS while held" % (b["extra"], b["focus"])
+
+
 def hits_export(a):
     """OUR HITS for the boon screen (014 through 020 R.offence, R.ability, R.procLine). `off` has every row, also below the
     minimum: the screen says "N of 10 ripples recorded with our hits" from the n of the first row."""
@@ -277,11 +289,16 @@ def hits_export(a):
     procs = {c: {b: plain(proc_line(b, x)) for b, x in v.items() if x["counted"]} for c, v in (a.get("procs") or {}).items()}
     for c, v in (a.get("dodges") or {}).items():          # a dodge boon rides the same path: the client's R.procLine reads it
         procs.setdefault(c, {}).update({b: plain(dodge_line(b, x)) for b, x in v.items()})
+    foc = a.get("focus") or {}
+    for c, v in foc.items():                              # a FOCUS boon rides the same path (R.procLine)
+        for b in v["boons"]:
+            procs.setdefault(c, {})[b] = plain(focus_line(b, v))
     # `off` is always there, also empty: the screen tells "no ripple recorded" (and why: CONFIG SEEBALANCES) from "an analysis
     # older than our hits" (no key: the screen is as before).
     out = {"off": off}
     out.update({"abil": abil} if abil else {})
     out.update({"procs": {c: v for c, v in procs.items() if v}} if any(procs.values()) else {})
+    out.update({"focus": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"]} for c, v in foc.items()}} if foc else {})
     return out
 
 
@@ -532,7 +549,8 @@ def hits_section(a):
     procs = table(["class", "boon", "counted", "what our wades say"], [
         (c, b, "yes" if x["counted"] else "no trigger", proc_text(x) if x["counted"] else "its proc line is not captured: no count")
         for c, v in sorted(pr.items()) for b, x in sorted(v.items())] + [
-        (c, b, "yes", dodge_line(b, x)) for c, v in sorted((a.get("dodges") or {}).items()) for b, x in sorted(v.items())],
+        (c, b, "yes", dodge_line(b, x)) for c, v in sorted((a.get("dodges") or {}).items()) for b, x in sorted(v.items())] + [
+        (c, b, "yes", focus_line(b, v)) for c, v in sorted((a.get("focus") or {}).items()) for b in sorted(v["boons"])],
         "No proc boon held in a recorded ripple yet.")
     return ('<section><h2>Our hits</h2><p class="sub">An attack is the damage rows up to a cost line (Equilibrium used / Balance used); '
             "damage with no cost line is passive. The crit tiers are HELP 13.8 (2x to 32x); plane-razing at 64x is UNCONFIRMED. The "

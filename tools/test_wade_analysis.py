@@ -1648,6 +1648,50 @@ class CritAndProcs(unittest.TestCase):
         self.assertIsNone(d["rate"])
         self.assertEqual(report.dodge_line("Oracle", d), "Oracle: no count yet (no attack against us recorded while held)")
 
+    def focus_data(self):
+        r = lambda n, f, x: {"wade": 1, "ripple": n, "sec": 100, "partial": 0, "focus": f, "focusx": x}
+        return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 4}],
+                "ripples": [r(1, 3, 0), r(2, 4, 0), r(3, 2, 2), r(4, None, None)],
+                "boons": [{"wade": 1, "ripple": 3, "boon": "Sohtanate's Suffering"}], "hits": [], "library": []}
+
+    def test_focus_rates_count_our_focus_and_the_extra_cures_while_the_boon_is_held(self):
+        # ripple 4 is of an older client (focus null): left out. Ripples 1-3 hold 9 FOCUS; the boon is held from ripple 3 (2 FOCUS, 2 extra).
+        c = stats.focus_rates(self.focus_data())["Magi"]
+        self.assertEqual((c["ripples"], c["wades"], c["focus"], c["rate"]), (3, 1, 9, 3.0))
+        self.assertEqual(c["boons"]["Sohtanate's Suffering"], {"ripples": 1, "focus": 2, "extra": 2})
+        line = report.focus_line("Sohtanate's Suffering", c)
+        self.assertEqual(line, "Sohtanate's Suffering: we FOCUS 3.0 times a ripple (9 in 3 ripples); it cured 2 more in 2 FOCUS while held")
+        e = report.hits_export({"focus": {"Magi": c}})
+        self.assertEqual(e["procs"]["Magi"]["Sohtanate's Suffering"], line)
+        self.assertEqual(e["focus"], {"Magi": {"rate": 3.0, "n": 3, "w": 1}})
+
+    def test_focus_line_when_the_boon_was_never_held(self):
+        d = self.focus_data()
+        d["boons"] = []
+        c = stats.focus_rates(d)["Magi"]
+        self.assertEqual(report.focus_line("Sohtanate's Suffering", c),
+                         "Sohtanate's Suffering: we FOCUS 3.0 times a ripple (9 in 3 ripples); never held in a recorded ripple")
+        self.assertEqual(stats.focus_rates({"wades": d["wades"], "ripples": [d["ripples"][3]], "boons": [], "hits": [], "library": []}), {},
+                         "no ripple with a counter: no row")
+
+    def test_a_focus_count_goes_through_the_journal_and_the_database(self):
+        rows = [{"t": TA, "e": "start"}, status(TA + 1, 1, go=False), rip(TA + 50, 1, sec=50, focus=2, focusx=1),
+                rip(TA + 100, 1, sec=50, focus=1, focusx=0), status(TA + 101, 2), rip(TA + 200, 2), {"t": TA + 201, "e": "end", "n": 2}]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "wades.db")
+            with contextlib.redirect_stdout(io.StringIO()):
+                db.write_db(p, db.journal_wades(rows), {}, [], {})
+            c = sqlite3.connect(p)
+            got = c.execute("select ripple, focus, focusx from ripples order by ripple").fetchall()
+            c.close()
+        self.assertEqual(got, [(1, 3, 1), (2, None, None)], "two rows of one ripple add up; a row of an older client has none")
+
+    def test_the_focus_boons_are_the_list_of_the_client(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
+                               "020_Wade_Log.lua"), encoding="utf-8") as f:
+            block = re.search(r"R\.FOCUS_BOONS = \{(.*?)\}", f.read(), re.S).group(1)
+        self.assertEqual(sorted(re.findall(r'\["([^"]+)"\] =', block)), sorted(stats.FOCUS_COUNTED))
+
     def test_the_dodge_boons_are_the_list_of_the_client(self):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi", "ataxia", "mnemosyne",
                                "020_Wade_Log.lua"), encoding="utf-8") as f:

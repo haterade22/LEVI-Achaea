@@ -1206,7 +1206,8 @@ end)
 -- from the file and run as the prompt would run it); the REAL decision log 034 for the pick.
 local HIT_FILES = { "350_Damage_Dealt", "334_Crits", "curing_bals/014_Recovery_Used", "denizen_attacks_misc_lines/021_Denizen_Stun_Boon_AoE",
   "denizen_attacks_misc_lines/026_Cleave_Splash", "highlighting/057_Barons_Bro_Proc", "clean-up/001_Queue_Scanning",
-  "highlighting/078_Fae_Lapse_Proc", "highlighting/079_Oracle_Foresight", "351_Health_Lost_By_Type" }
+  "highlighting/078_Fae_Lapse_Proc", "highlighting/079_Oracle_Foresight", "351_Health_Lost_By_Type",
+  "balances/009_Focus_Balance_Lost", "highlighting/080_Focus_Extra_Cure" }
 local HITS = {}
 for _, f in ipairs(HIT_FILES) do HITS[#HITS + 1] = { path = TRG .. f .. ".lua", pats = TL.patterns(TRG .. f .. ".lua") } end
 local PROMPT_HOOK
@@ -1435,6 +1436,32 @@ describe("wade log: our hits", function()
     expect(has(ripRow(), '"dodge":0')).toBeTrue()
   end)
 
+  -- kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt:103-105 and :197-199 (that wade held Sohtanate's Suffering), verbatim
+  local FOCUS = "You focus your mind intently on curing your mental maladies."
+  local EXTRA = "Your intense focus lifts another malady from your mind."
+
+  it("Sohtanate's Suffering: each FOCUS and each extra cure of the captured lines counts in the ripple", function()
+    fresh()
+    hit(FOCUS); hit("You can handle the idea of open spaces again."); hit(EXTRA)
+    hit(FOCUS); hit("Your hallucinations cease to plague you."); hit(EXTRA)
+    hit(FOCUS)                                   -- a FOCUS with no extra cure: the boon is not held, or one affliction was left
+    left()
+    expect(has(ripRow(), '"focus":3')).toBeTrue()
+    expect(has(ripRow(), '"focusx":2')).toBeTrue()
+    expect(ataxiaWades.procCounted("Sohtanate's Suffering")).toBeTrue()
+    expect(ataxia.vitals.focusbal).toBe(false)   -- the old trigger still does its own work
+  end)
+
+  it("a ripple with no FOCUS writes 0 and 0, and a FOCUS between the boon screen and GO! counts for no ripple", function()
+    fresh()
+    left()
+    expect(has(ripRow(), '"focus":0') and has(ripRow(), '"focusx":0')).toBeTrue()
+    world()
+    hit(FOCUS); hit(EXTRA)                       -- no wade, no ripple
+    feed(status(45)); feed("GO!"); left()
+    expect(has(ripRow(), '"focus":0') and has(ripRow(), '"focusx":0')).toBeTrue()
+  end)
+
   it("an attack made with the basher off is counted in nb: the base of the folder-gated procs leaves it out", function()
     fresh()
     hit("Damage dealt: 64574 (cold)."); hit("Equilibrium used: 1.56s."); prompt()        -- bravado raw 136, 139
@@ -1562,6 +1589,52 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     shown = offer(ins, text)
     expect(find(shown, "Fae-Lapse: no count yet (never held in a recorded ripple)")).toBeTrue()
     expect(find(shown, "Oracle: no count yet (never held in a recorded ripple)")).toBeTrue()
+  end)
+
+  it("Sohtanate's Suffering: the FOCUS line, or the words that none is recorded yet", function()
+    local text = { ["Sohtanate's Suffering"] = "Focusing your mind cures an additional mental affliction, but all stupidity you labour under shall be muddled further." }
+    local ins = file(45)
+    ins.procs.Magi = { ["Sohtanate's Suffering"] = "Sohtanate's Suffering: we FOCUS 2.7 times a ripple (304 in 112 ripples); it cured 2 more in 2 FOCUS while held" }
+    local shown = offer(ins, text)
+    expect(find(shown, "Sohtanate's Suffering: we FOCUS 2.7 times a ripple (304 in 112 ripples); it cured 2 more in 2 FOCUS while held")).toBeTrue()
+    ins.procs.Magi = {}
+    shown = offer(ins, text)
+    expect(find(shown, "Sohtanate's Suffering: no FOCUS count yet (no ripple recorded with it)")).toBeTrue()
+  end)
+
+  -- THE SCORE (the maintainer, 2026-12-07: "Does that impact the weight, I think it should"). Our data: stupidity landed in 47 of 114
+  -- ripples (a share of 0.41); we FOCUS 2.7 times a ripple over 112 ripples of 5 wades. immunityShare 0.2, so stupidity counts
+  -- min(1.5, 0.41 / 0.2) = 1.5 times: cost 15 x 1.5 = 22.5. Gain 8 x 2.7 = 21.6. A part is rounded (add): +22 and -22.
+  local SOH = { ["Sohtanate's Suffering"] = "Focusing your mind cures an additional mental affliction, but all stupidity you labour under shall be muddled further." }
+  local function sohIns(rate, stupid)
+    local ins = file(45)
+    ins.focus = rate and { Magi = { rate = rate, n = 112, w = 5 } } or nil
+    ins.affn, ins.affw = 114, 5
+    ins.affs = stupid and { stupidity = { "came in 47 of 114 recorded ripples (41%), 215 times", stupid, 0.41 } } or nil
+    return ins
+  end
+
+  it("Sohtanate's Suffering with data: the gain is our FOCUS rate, the cost is how often stupidity comes", function()
+    local _, score, parts = offer(sohIns(2.7, 0.41), SOH)
+    local p = parts["Sohtanate's Suffering"]
+    expect(p["we FOCUS 2.7 times a ripple: one more cure each"]).toBe(22)
+    expect(p["stupidity is muddled further: it comes in 41% of ripples"]).toBe(-22)
+    expect(p["costs stupidity and you are not immune"]).toBeNil()     -- the flat charge is not made as well
+    expect(score["Sohtanate's Suffering"]).toBe(10 + 22 - 22)    -- categoryUnknown 10
+  end)
+
+  it("Sohtanate's Suffering with no data scores as any boon with a cost: half and a flat charge", function()
+    local _, score, parts = offer(sohIns(nil, nil), SOH)
+    local p = parts["Sohtanate's Suffering"]
+    expect(p["costs stupidity and you are not immune"]).toBe(-(5 + 35))   -- half of the 10, and 35
+    expect(score["Sohtanate's Suffering"]).toBe(10 - 40)
+    local thin = sohIns(2.7, 0.41)
+    thin.affn = 20                                                      -- stupidity has a row, but of 20 ripples: below the 30 that count
+    local _, thinScore, thinParts = offer(thin, SOH)
+    expect(thinParts["Sohtanate's Suffering"]["costs stupidity and you are not immune"]).toBe(-51)   -- half of 10 + 22 = 32 is 16, and 35
+    expect(thinParts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple: one more cure each"]).toBe(22)   -- its n is 112
+    local _, _, parts2 = offer(sohIns(2.7, nil), SOH)                  -- a FOCUS rate, no stupidity row: gain, and the flat cost
+    expect(parts2["Sohtanate's Suffering"]["costs stupidity and you are not immune"] ~= nil).toBeTrue()
   end)
 
   it("a crit chance, a speed and an ability boon: our numbers, the gain, and what it assumes", function()

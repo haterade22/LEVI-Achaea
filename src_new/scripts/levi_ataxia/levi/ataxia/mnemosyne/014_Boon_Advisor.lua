@@ -102,6 +102,15 @@ M.BOON_WEIGHTS = {
   -- defensive boon for our system to be able to put up icewalls and escape when needed"). With it our icewall stops non-boss
   -- denizens, so the swarm escape and the hit and run shed their followers (009 S._maklakWalls). Only with Bracers of Frost.
   escapeWall = 50,          -- Maklak's Promise while we do not hold it and we hold Bracers of Frost
+  -- A BOON THAT CURES MORE WHEN WE FOCUS (the maintainer, 2026-12-07, on Sohtanate's Suffering, "Defence uncommon score -14 ... cost:
+  -- stupidity -- NOT immune": "How many times have we focused overall and cured two afflictions? Whats the usuage of this boon?
+  -- Does that impact the weight, I think it should"). The wade log counts our FOCUS a ripple (020 R.focusRate); the boon cures one more
+  -- mental affliction in each. The gain is that rate times focusCure. UNVERIFIED size: one extra cure is taken as worth one affliction
+  -- that we do not have to eat a herb for, so focusCure is immunityNew. Its cost, "all stupidity ... muddled further", hurts only while
+  -- we are stupid: the flat charge for a permanent affliction does not fit, so with data the cost is focusStupidity times how often
+  -- stupidity comes (the immunity rule). Without data both are skipped and the cost is as for any boon.
+  focusCure = 8,            -- per extra cure a ripple
+  focusStupidity = 15,      -- the stupidity cost at a rate of immunityShare (it scales like an immunity, immunityLeast to immunityMost)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
   -- effective but you gain no health or mana from moss or potash" -- it tied Healing Metabolism at
@@ -586,6 +595,18 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     r.effects[#r.effects + 1] = text
   end
 
+  -- A FOCUS BOON, scored from our rates (W.focusCure). Both numbers need the immunity rule's data (ripples and wades); else nothing here.
+  local focusStupid
+  if name == "Sohtanate's Suffering" then
+    local frate, fn, fw = nil, 0, 0
+    if ataxiaWades and ataxiaWades.focusRate then frate, fn, fw = ataxiaWades.focusRate(ctx.class) end
+    if frate and fn >= W.immunityRipples and fw >= W.immunityWades then
+      add(r, frate * W.focusCure, string.format("we FOCUS %.1f times a ripple: one more cure each", frate))
+      r.effects[#r.effects + 1] = string.format("+1 mental cure a FOCUS (%.1f a ripple)", frate)
+    end
+    focusStupid = true
+  end
+
   -- THE COSTS, CLASSIFIED BY WHETHER WE CAN SHRUG THEM OFF. `_boonDrawbacks` returns the
   -- affliction names a boon inflicts on us, so each one can be checked against what this run has
   -- made us immune to. The charge itself is applied at the end, once the boon's own worth is known.
@@ -595,8 +616,21 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
       add(r, W.drawbackImmune, "cost: " .. c .. ", which you are immune to")
       r.effects[#r.effects + 1] = "cost: " .. c .. " (immune)"
     else
-      costsOpen[#costsOpen + 1] = c
-      r.flags[#r.flags + 1] = "cost: " .. c .. " -- NOT immune"
+      -- Sohtanate's Suffering: stupidity is worsened only while we have it: charged by how often it comes (W.focusStupidity).
+      local text, share, n, w, seen
+      if focusStupid and c == "stupidity" and ataxiaWades and ataxiaWades.affRate then
+        text, share, n, w, seen = ataxiaWades.affRate(c)
+      end
+      if text and n >= W.immunityRipples and (tonumber(w) or 0) >= W.immunityWades then
+        local times = math.max(W.immunityLeast, math.min(W.immunityMost, share / W.immunityShare))
+        local pct = math.floor((seen or share) * 100 + 0.5)
+        add(r, -W.focusStupidity * times, "stupidity is muddled further: it comes in " .. pct .. "% of ripples")
+        r.rates[#r.rates + 1] = string.format("%s: %d%% of ripples (%d)", c, pct, n)
+        r.flags[#r.flags + 1] = "cost: " .. c .. " -- NOT immune (charged by how often it comes)"
+      else
+        costsOpen[#costsOpen + 1] = c
+        r.flags[#r.flags + 1] = "cost: " .. c .. " -- NOT immune"
+      end
     end
   end
 
@@ -869,6 +903,9 @@ end
 -- The proc row of a boon: how often its line came while we held it (020 R.procLine, wade_stats.procs), or why there is no count.
 local function procRow(R, class, r)
   if R.procCounted and R.procCounted(r.name) then
+    if R.FOCUS_BOONS and R.FOCUS_BOONS[r.name] then
+      return (R.procLine and R.procLine(class, r.name)) or (r.name .. ": no FOCUS count yet (no ripple recorded with it)")
+    end
     return (R.procLine and R.procLine(class, r.name)) or (r.name .. ": no count yet (never held in a recorded ripple)")
   end
   local uncaptured = type(R.PROC_UNCAPTURED) == "table" and R.PROC_UNCAPTURED[r.name]

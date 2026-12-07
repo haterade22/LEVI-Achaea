@@ -35,3 +35,4 @@ patterns:
 ]]--
 
 ataxia.vitals.focusbal = false
+if ataxiaWades and ataxiaWades.onFocus then pcall(ataxiaWades.onFocus) end

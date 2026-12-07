@@ -348,6 +348,19 @@ the ripple):
   `wade_stats.dodges` leaves such a ripple out). The base is `dodge` plus the ripple's landed hits (the sum of its `hits` rows: every
   "Health lost:" line with damage, a burn tick too), so the rate is a floor of the true share. The screen row (014 `procRow` through
   `R.procLine`, the `procs` key of `insights.json`) reads `Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)`.
+- **Sohtanate's Suffering** (`R.FOCUS_BOONS`; the maintainer, 2026-12-07: "How many times have we focused overall and cured two
+  afflictions? Whats the usuage of this boon? Does that impact the weight, I think it should"; "How many times regardless of the
+  negatives did that boons conditional(s) trigger"). Two lines, both captured (`kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt:103-105`
+  and `:197-199`, a wade that held the boon): "You focus your mind intently on curing your mental maladies." is one FOCUS (the existing
+  trigger `balances/009` calls `R.onFocus`; no second trigger has this pattern), and "Your intense focus lifts another malady from your
+  mind." is the boon's extra cure (`highlighting/080`, `R.onFocusExtra`). The rip row has `focus` and `focusx` (always, 0 too; the
+  database columns `ripples.focus` and `ripples.focusx` are null for an older client's ripple, and `wade_stats.focus_rates` leaves it
+  out). Screen row: `Sohtanate's Suffering: we FOCUS 2.7 times a ripple (304 in 112 ripples); it cured 2 more in 2 FOCUS while held`
+  (the second half: the ripples in which we held it). **It scores** (014, `W.focusCure` = 8 for each extra cure a ripple, `W.focusStupidity` = 15
+  at a stupidity share of `immunityShare`): the gain is the FOCUS rate times 8; the cost "stupidity" is not the flat charge of a
+  permanent affliction but 15 times how often stupidity comes (`ataxiaWades.affRate`, the immunity rule, 0.25 to 1.5 times), both from
+  30 recorded ripples of 3 wades (`R.focusRate`, the `focus` key of `insights.json`). Without that data the score is as for any boon
+  with a cost. UNVERIFIED: the size of both weights, and what "muddled further" does to stupidity.
 - **Legacy, Necrotic Aura and the cleave see only the basher's attacks**: their triggers (`denizen_attacks_misc_lines/021`, `024`, `026`)
   sit in the folder "Denizen Attacks / Misc Lines", which is on only while the basher is (`genrunning/003`). An attack made with the
   basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).
@@ -399,6 +412,8 @@ before v4.7.610 trigger 350 read no two-word damage type, so an older ripple's `
   goes to the boon that we held. `counted` is False for a proc boon with no trigger (`PROC_COUNTED`, which a test keeps equal to
   `R.PROC_LINES`) and for one whose line is inferred (`PROC_UNCAPTURED` = `R.PROC_UNCAPTURED`), also when an older record names it.
   The base of Legacy, Necrotic Aura and the cleave is `atk - nb` (`FOLDER_GATED`, above).
+- `focus_rates`: per class the FOCUS cures a ripple, and for each `FOCUS_COUNTED` boon (= `R.FOCUS_BOONS`, a test keeps them equal) the
+  ripples that held it, their FOCUS and the extra cures.
 - `dodges`: per class and dodge boon (`DODGE_COUNTED` = `R.DODGE_LINES`, a test keeps them equal): dodges, landed hits, attacks against us, rate.
 - **The export** (`wade_report.hits_export`, `insights.json`) always has `off` (empty when nothing is recorded: the screen then tells "none
   recorded" from "an analysis older than our hits") and **no JSON null anywhere** (`no_null`): Mudlet's yajl reads a null as a userdata,

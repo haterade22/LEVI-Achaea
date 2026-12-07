@@ -2,6 +2,26 @@
 
 ---
 
+## 2026-12-07 - vNEXT: the boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them
+
+**What changed.** The wade log counts, per ripple, each FOCUS we make (`focus`; the existing trigger `balances/009` now also calls
+the log) and each extra cure of Sohtanate's Suffering (`focusx`; a new trigger `highlighting/080` on "Your intense focus lifts another
+malady from your mind."). The boon screen shows `Sohtanate's Suffering: we FOCUS 2.7 times a ripple (304 in 112 ripples); it cured 2 more
+in 2 FOCUS while held`. The score changes: the gain is our FOCUS rate times 8 (`focusCure`), and the stupidity cost is 15 times how often
+stupidity comes (`focusStupidity`), instead of half the score plus 35. Without enough data (30 ripples of 3 wades) it is scored as before.
+
+**Why.** The maintainer, 2026-12-07, on "Sohtanate's Suffering Defence uncommon score -14 ... cost: stupidity -- NOT immune": "How many
+times have we focused overall and cured two afflictions? Whats the usuage of this boon? Does that impact the weight, I think it should"
+and "How many times regardless of the negatives did that boons conditional(s) trigger". The flat cost hid the gain, and the screen had
+no count. Both lines are captured (`kb/raw/logs/2026-11-20_mnemosyne-nightmare-death.txt:103-105`, `:197-199`).
+
+**How.** `R.onFocus` and `R.onFocusExtra` (020) add to the ripple row; `wade_db` has the columns `ripples.focus` and `ripples.focusx`
+(null for an older ripple, which the analysis leaves out); `wade_stats.focus_rates` and `wade_report.focus_line` make the line and the
+`focus` key of `insights.json`, which `R.focusRate` reads for the score. The numbers appear after the next wade analysis and a reimport.
+The two weights are not measured (UNVERIFIED), and what "muddled further" does to stupidity is not captured.
+
+---
+
 ## 2026-12-07 - vNEXT: equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step
 
 **What changed.** (1) A new equilibrium watch (`ataxia_eqWatchTick`, `ataxia/014_Balance_Timers.lua`, called on

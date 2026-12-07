@@ -58,7 +58,9 @@ packageName: ''
       pk               { pick = { attacks, damage, crit attacks } }: the pick of the last basher round that sent (034)
       lines            { tier = the crit line } the first one of each tier in a session, as the game wrote it
       procs            { boon = its proc lines } (R.PROC_LINES: the boons whose line has a trigger)
-    The rip row itself also has `dodge`: the attacks against us that Oracle stopped (R.DODGE_LINES; 0 when none).
+    The rip row itself also has `dodge`: the attacks against us that Oracle stopped (R.DODGE_LINES; 0 when none), `focus`: the
+    FOCUS cures we made (balances/009 calls R.onFocus) and `focusx`: the extra cures of Sohtanate's Suffering (trigger
+    highlighting/080 calls R.onFocusExtra), both 0 when none.
     No row of a ripple that an older version began, after a reload: its counts would start in the middle.
 
     Telemetry-independent: it needs no tracker token (`mnem token`), unlike 007_History.lua.
@@ -254,6 +256,13 @@ R.PROC_LINES = {
 -- leaves it out). wade_stats.dodges is the same list (test_wade_analysis checks it).
 R.DODGE_LINES = { ["Oracle"] = "highlighting/079" }
 
+-- THE FOCUS BOONS (2026-12-07; the maintainer, on Sohtanate's Suffering: "How many times have we focused overall and cured two
+-- afflictions? Whats the usuage of this boon? Does that impact the weight, I think it should" and "How many times regardless of
+-- the negatives did that boons conditional(s) trigger"). The boon's text: "Focusing your mind cures an additional mental
+-- affliction". The ripple row carries `focus` (each "You focus your mind intently on curing your mental maladies.") and `focusx`
+-- (each "Your intense focus lifts another malady from your mind."). wade_stats.FOCUS_COUNTED is the same list (test_wade_analysis).
+R.FOCUS_BOONS = { ["Sohtanate's Suffering"] = "highlighting/080" }
+
 -- PROC BOONS WHOSE LINE IS NOT CAPTURED (review of v4.7.610). Their triggers match a wording INFERRED from the captured Fire and
 -- Earth lines and still paint it and stamp the basher's clock, but count nothing: a count from a guessed line is no data. The
 -- screen says "no count" (014 procRow). wade_stats.PROC_UNCAPTURED is the same list (test_wade_analysis checks it). A captured
@@ -263,7 +272,7 @@ R.PROC_UNCAPTURED = { ["Evocation of Water"] = "magi_offense_tracking/029", ["Ev
 -- Is a proc of this boon counted? (the "/" names count for each of their boons)
 function R.procCounted(boon)
   if type(boon) ~= "string" then return false end
-  if R.DODGE_LINES[boon] then return true end
+  if R.DODGE_LINES[boon] or R.FOCUS_BOONS[boon] then return true end
   for key in pairs(R.PROC_LINES) do
     if key == boon or ("/" .. key .. "/"):find("/" .. boon .. "/", 1, true) then return true end
   end
@@ -273,7 +282,7 @@ end
 local function newRip(s, partial)
   s.rip = {
     n = s.n, t0 = now(), partial = partial or nil, waves = 0, spawn = {}, kills = {}, nk = 0,
-    hit = {}, din = 0, dodge = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
+    hit = {}, din = 0, dodge = 0, focus = 0, focusx = 0, srcs = 0, tac = {}, refused = {}, deaths = 0, limb = {}, aff = {}, hid = 0,
     out0 = tonumber(bashStats and bashStats.totalDamage) or 0,
     cbt0 = tonumber(bashStats and bashStats.combatTime) or 0,
     out = newOut(),
@@ -326,7 +335,7 @@ local function finish(s, done, at)
   write(s, "rip", {
     n = r.n or s.n, sec = (at or now()) - r.t0, done = done, partial = r.partial, waves = r.waves,
     spawn = r.spawn[1] and r.spawn or nil, boss = r.boss, kills = next(r.kills) and r.kills or nil, nk = r.nk,
-    hit = hit[1] and hit or nil, din = r.din, dodge = r.dodge, minhp = r.minhp, deaths = r.deaths,
+    hit = hit[1] and hit or nil, din = r.din, dodge = r.dodge, focus = r.focus, focusx = r.focusx, minhp = r.minhp, deaths = r.deaths,
     dout = grown(bashStats and bashStats.totalDamage, r.out0),
     cbt = cbt,
     tac = next(r.tac) and r.tac or nil, refused = next(r.refused) and r.refused or nil,
@@ -788,6 +797,19 @@ entry("onForesight", function(s)
   if r then r.dodge = (r.dodge or 0) + 1 end
 end)
 
+-- "You focus your mind intently on curing your mental maladies." (balances/009): one FOCUS. "Your intense focus lifts another malady
+-- from your mind." (highlighting/080): the extra cure of Sohtanate's Suffering. Captured 2026-11-20 (kb/raw/logs/
+-- 2026-11-20_mnemosyne-nightmare-death.txt:103-105, :197-199). Between the boon screen and GO! they count for no ripple.
+entry("onFocus", function(s)
+  local r = rip(s)
+  if r then r.focus = (r.focus or 0) + 1 end
+end)
+
+entry("onFocusExtra", function(s)
+  local r = rip(s)
+  if r then r.focusx = (r.focusx or 0) + 1 end
+end)
+
 -- Every prompt: one table read when no block is open.
 function R.onPrompt()
   local s = ataxiaTemp and ataxiaTemp.wadeLog
@@ -1100,6 +1122,14 @@ local function ofClass(tbl, class)
     if type(k) == "string" and k:lower() == want then return v end
   end
   return nil
+end
+
+-- How often we FOCUS in a ripple, for one class (wade_stats.focus_rates through wade_report.hits_export, key `focus`): the FOCUS cures a
+-- ripple, the recorded ripples, and the wades that they come from. nil when the analysis has no row of the class.
+function R.focusRate(class)
+  local row = ofClass(R.insights().focus, class)
+  if type(row) ~= "table" or not tonumber(row.rate) then return nil end
+  return tonumber(row.rate), tonumber(row.n) or 0, tonumber(row.w) or 0
 end
 
 -- OUR HITS, as the analysis measured them for one class (wade_stats.offence): the row of the deepest start ripple (1, 11, 21,

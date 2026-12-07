@@ -769,6 +769,9 @@ PROC_COUNTED = ("Legacy", "Necrotic Aura", "Cleave/Hammer and Nail", "Sharp Mind
 # A boon that stops an attack AGAINST us (020 R.DODGE_LINES, `dodge` on the ripple): not an on-attack proc (NOT_PROC keeps "to fully
 # miss" out of procs()); see dodges(). test_wade_analysis checks this list against 020.
 DODGE_COUNTED = ("Oracle",)
+# A boon that changes what a FOCUS cures (020 R.FOCUS_BOONS, `focus` and `focusx` on the ripple); see focus_rates().
+# test_wade_analysis checks this list against 020.
+FOCUS_COUNTED = ("Sohtanate's Suffering",)
 # Proc boons whose trigger matches an INFERRED line (020 R.PROC_UNCAPTURED): never counted, also not from an older record that has
 # their name, until the line is captured. Their text names no chance, so they are listed here to be shown as "no count".
 PROC_UNCAPTURED = ("Evocation of Water", "Evocation of Air")
@@ -856,6 +859,31 @@ def dodges(data):
     return dict(out)
 
 
+def focus_rates(data):
+    """Per class: how often we FOCUS (`focus` of the ripple, 020 balances/009) and, in the ripples in which we held a FOCUS_COUNTED
+    boon, how many extra cures it gave (`focusx`, highlighting/080). Over the ripples that a client with the counter recorded: an
+    older ripple (focus null) is left out, not counted as 0. The first row is the class: ripples, wades, focus, rate (FOCUS a ripple);
+    `boons` has one row for each boon: the ripples that held it, their FOCUS, the extra cures."""
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    rip = {(r["wade"], r["ripple"]): r for r in data["ripples"]
+           if r["sec"] and not r["partial"] and r.get("focus") is not None}
+    held = collections.defaultdict(set)
+    for name, cs in boon_cells(data).items():
+        for cell in cs:
+            held[cell].add(name)
+    out = {}
+    for c in sorted({cls[k[0]] for k in rip if cls.get(k[0])}):
+        keys = [k for k in rip if cls.get(k[0]) == c]
+        n, f = len(keys), sum(rip[k]["focus"] for k in keys)
+        row = {"ripples": n, "wades": len({k[0] for k in keys}), "focus": f, "rate": f / n, "boons": {}}
+        for b in FOCUS_COUNTED:
+            hk = [k for k in keys if b in held[k]]
+            row["boons"][b] = {"ripples": len(hk), "focus": sum(rip[k]["focus"] for k in hk),
+                               "extra": sum(rip[k].get("focusx") or 0 for k in hk)}
+        out[c] = row
+    return out
+
+
 MIN_SEASON_WADES = 20  # closed wades of the current season that a boon statistic needs
 
 
@@ -891,4 +919,4 @@ def analyse(path):
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
-            "procs": procs(data), "dodges": dodges(data)}
+            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data)}
