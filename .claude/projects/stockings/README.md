@@ -98,13 +98,18 @@ copy in for the same credits and costs 25.
   proves it. `itemCatalog.items[id].originalName` has it after `catalog quick`; `D.THEMED` has the four we saw.
   The name in our hands decides first, then the original.
 - **Extra:** grouped by artefact power (`D.POWERS`, the game's 74 names in `kb/raw/artefacts/`), through the
-  item catalog's EXACT name, never its partial match. The SAME power at the SAME level is a copy (the maintainer,
-  2026-12-03, v4.7.588). **A LOWER level is an extra when we hold a HIGHER level of the same line** (the maintainer,
+  item catalog's EXACT name, never its partial match. The SAME power at the SAME level is a copy. **This REPLACES the
+  v4.7.588 rule** ("only the same level is a copy": the maintainer, 2026-12-03, "I dont want to trade in level 3 health
+  bracelets for a level 1 bracelet"). His decision of 2026-12-07, chosen answer "Lower level = extra, all": on every
+  artefact line a lower level next to a higher one is an extra, the Mayan bracelets and a second Pixie's Boots
+  included. **A LOWER level is an extra when we hold a HIGHER level of the same line** (the maintainer,
   2026-12-07: "our lupine is already level 3 bow and ranger is level 1"; "We have a level 2 staff of illusion so this
   is extra"); the higher level is never named. The row says why (`row.why`): "an elegantly appointed ranger's bow:
   level 1 of the bow line; you hold a Lupine bow (level 3), which is better". The level of a power item comes from the
-  game's power list (`misc_scripts/033`), else the catalog's `tier`; when neither is known it is level 1 and, with a
-  higher level held, the row goes under "you decide" with "level not known (PROBE it)". The one to keep holds a
+  game's power list (`misc_scripts/033`), else the catalog's `tier`; a power with no tier is level 1. An
+  upgraded artefact keeps its name, so a copy that has the holder's name, while the holder's game level differs from
+  the catalog's tier, has an UNKNOWN level: it is never named, and with a higher level held the row goes under "you
+  decide" with "level not known (PROBE it)". Ladder rows get a keep-them-all mark on the rung's name. The one to keep holds a
   power in the game's list (`misc_scripts/033`), then is worn or wielded, then is the oldest. A holder in
   that list is never an extra, whatever its name. Also an extra: a second copy of a `D.UNIQUE` item (the
   Lasallian lyre, the Explorer's Tome) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note

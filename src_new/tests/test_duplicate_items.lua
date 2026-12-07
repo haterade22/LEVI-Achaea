@@ -81,8 +81,10 @@ describe("ataxiaDuplicates_find", function()
   end)
 
   it("names a lower level of a power an extra, and never the higher one", function()
-    -- The user, 2026-12-03: "I dont want to trade in level 3 health bracelets for a level 1 bracelet".
-    -- Since 2026-12-07 the level 1 is the extra when the level 3 is held; the level 3 never is.
+    -- REPLACED (2026-12-07): the maintainer's 2026-12-03 words ("I dont want to trade in level 3 health bracelets
+    -- for a level 1 bracelet", v4.7.588: an extra is the same power at the SAME level) no longer hold. His decision
+    -- of 2026-12-07, chosen answer "Lower level = extra, all": a lower level next to a higher one is an extra on
+    -- every artefact line; the higher item is never named. So the level 1 is the extra, the level 3 never is.
     world()
     local logosian, mayan = it_(299421, "a pair of Logosian Bracelets", "w"), it_(100, "a pair of Mayan Bracelets")
     local r = ataxiaDuplicates_find({ logosian, mayan })
@@ -130,9 +132,41 @@ describe("ataxiaDuplicates_find", function()
     world()
     ataxia.settings.artefacts.powers.dexterity = { id = 472383, name = "Pixie's Boots", level = 3 }   -- sold as level 1
     local boots = it_(472383, "Pixie's Boots", "w")
-    -- level 3 held, so the copy sold as level 1 is the extra (2026-12-07); the held one never is
-    expect(ids(ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).extra)).toBe("100")
+    -- a copy with the holder's name may be at any level (an upgraded artefact keeps its name): not named, asked
+    local r = ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") })
+    expect(#r.extra).toBe(0)
+    expect(ids(r.check)).toBe("100")
+    expect(r.check[1].why).toBe("Pixie's Boots: level not known (PROBE it) of the dexterity power; you hold Pixie's Boots (level 3); an upgraded artefact keeps its name")
+    expect(r.check[1].keep.id).toBe(472383)
     expect(ids(ataxiaDuplicates_find({ boots, it_(101, "Ethereal Boots") }).extra)).toBe("101")
+    -- the holder is at the catalog's own level: the copy is level 1 as sold, so it is known
+    ataxia.settings.artefacts.powers.dexterity.level = 1
+    expect(#ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).check).toBe(0)
+    expect(ids(ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).extra)).toBe("100")
+  end)
+
+  it("never names an item whose level is not known, and asks when a higher level is held", function()
+    world()
+    ataxia.settings.artefacts.powers.dexterity = { id = 472383, name = "Pixie's Boots", level = 3 }
+    -- the holder is not in this list, so no higher level is held: the copy that may be level 3 is never the extra
+    local other = itemCatalog.kb["boots of dexterity"]   -- a second level 1 of the power, for this test only
+    local tier = other.tier
+    other.tier = 1
+    local r = ataxiaDuplicates_find({ it_(100, "Pixie's Boots"), it_(101, "boots of dexterity"), it_(102, "boots of dexterity") })
+    other.tier = tier
+    expect(ids(r.extra)).toBe("102")
+    expect(#r.check).toBe(0)
+    expect(#ataxiaDuplicates_find({ it_(100, "Pixie's Boots"), it_(101, "Pixie's Boots") }).extra).toBe(0)
+    -- the holder is here: the copy goes under "check", with the reason
+    r = ataxiaDuplicates_find({ it_(472383, "Pixie's Boots", "w"), it_(100, "Pixie's Boots"), it_(101, "Pixie's Boots") })
+    expect(#r.extra).toBe(0)
+    expect(ids(r.check)).toBe("100,101")
+  end)
+
+  it("gives a bow rung its own keep-them-all mark", function()
+    world()
+    local r = ataxiaDuplicates_find({ it_(421469, "a Lupine bow"), it_(265088, "an elegantly appointed ranger's bow") })
+    expect(r.extra[1].mark).toBe("elegantly appointed ranger's bow")
   end)
 
   it("knows the holder of a power under any name", function()

@@ -11,6 +11,13 @@ lightspire, level 2), from the power list and the catalog's tier. The row says w
 bow line; you hold a Lupine bow (level 3), which is better`. A power item whose level is not known goes under "you decide" with "PROBE it".
 Before, only the same level was a copy, so a level 1 bracelet or bow was never reported next to a level 3.
 
+**This REPLACES the v4.7.588 rule** (`## 2026-12-03 - v4.7.588`: "an extra is the same power at the same level"; the maintainer, 2026-12-03:
+"I dont want to trade in level 3 health bracelets for a level 1 bracelet"). His decision of 2026-12-07, chosen answer "Lower level = extra,
+all": on every artefact line a lower level next to a higher one is an extra, the Mayan bracelets and a second Pixie's Boots included; the
+higher item is never named. An upgraded artefact keeps its name, so a copy with the holder's name, whose holder has another level than the
+catalog's tier, has an unknown level: it goes under "you decide" with "level not known (PROBE it)" and is never named by itself. Ladder rows
+keep their "keep them all" link; the ladder names are matched in a fixed order, longest first.
+
 **Why.** The maintainer, 2026-12-07, showing "bow421469 a Lupine bow" and "bow265088 an elegantly appointed ranger's bow": "our lupine is
 already level 3 bow and ranger is level 1"; and for a staff of illusion x1 from a stocking: "We have a level 2 staff of illusion so this
 is extra. Most artefacts have level 1 to 3".

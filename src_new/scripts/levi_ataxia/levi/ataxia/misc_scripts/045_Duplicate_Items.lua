@@ -117,10 +117,16 @@ end
 
 -- line, level of a normal name, or nil
 function ataxiaDuplicates_tier(n)
+  local all = {}   -- a fixed order: the longest name first, then by name
   for line, rungs in pairs(D.LINES) do
-    for level, text in ipairs(rungs) do
-      if hasWords(n, text) then return line, level end
-    end
+    for level, text in ipairs(rungs) do all[#all + 1] = { text = text, line = line, level = level } end
+  end
+  table.sort(all, function(a, b)
+    if #a.text ~= #b.text then return #a.text > #b.text end
+    return a.text < b.text
+  end)
+  for _, r in ipairs(all) do
+    if hasWords(n, r.text) then return r.line, r.level end
   end
   return nil
 end
@@ -253,8 +259,8 @@ function ataxiaDuplicates_find(items)
   end
 
   local groups, seen = {}, {}
-  local function put(key, kind, power, it, level, need, line, label, unknown)
-    local mark = key:match("^name:(.+)$")   -- the name that a keep or extra mark goes on
+  local function put(key, kind, power, it, level, need, line, label, unknown, markName)
+    local mark = markName or key:match("^name:(.+)$")   -- the name that a keep or extra mark goes on
     groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, mark = mark, list = {},
       line = line, label = label, level = level }
     if unknown then groups[key].unknown = true end
@@ -271,12 +277,19 @@ function ataxiaDuplicates_find(items)
       local kind, e, n = ataxiaDuplicates_class(it.name, original(it))
       local line, rung = ataxiaDuplicates_tier(norm(it.name))
       if line and kind ~= "keep" then
-        put("line:" .. line .. ":" .. rung, "extra", nil, it, rung, 1, "line:" .. line, "the " .. line .. " line")
+        put("line:" .. line .. ":" .. rung, "extra", nil, it, rung, 1, "line:" .. line, "the " .. line .. " line", nil, norm(it.name))
       elseif kind == "power" then
         local have = levels[id] and levels[id][e.power]
-        local level = have or tonumber(e.tier) or 1
-        put("power:" .. e.power .. ":" .. level, "extra", e.power, it, level, 1, "power:" .. e.power,
-          "the " .. e.power .. " power", not have and not tonumber(e.tier))
+        local tier = tonumber(e.tier)
+        -- An upgraded artefact keeps its name: a copy with the holder's name, whose holder has another level
+        -- than the catalog's tier, can be at any level, so its level is not known.
+        local rec = type(owned) == "table" and owned[e.power]
+        local upgraded = not have and tier and type(rec) == "table" and tonumber(rec.id) ~= id
+          and norm(rec.name) == norm(it.name) and (tonumber(rec.level) or 1) ~= tier
+        local unknown = upgraded and "upgraded"   -- no tier at all is a power without levels: level 1
+        local level = have or tier or 1
+        put("power:" .. e.power .. ":" .. level .. (unknown and "?" or ""), "extra", e.power, it, level, 1,
+          "power:" .. e.power, "the " .. e.power .. " power", unknown or nil)
       elseif kind == "weapon" then
         put("name:" .. n, "extra", nil, it, 1, e)
       elseif kind == "extra" or kind == "check" then
@@ -296,7 +309,7 @@ function ataxiaDuplicates_find(items)
   local top = {}
   for _, g in pairs(groups) do
     table.sort(g.list, better)
-    if g.line and (not top[g.line] or g.level > top[g.line].level) then top[g.line] = g end
+    if g.line and not g.unknown and (not top[g.line] or g.level > top[g.line].level) then top[g.line] = g end
   end
   for _, g in pairs(groups) do
     local t = g.line and top[g.line]
@@ -304,6 +317,7 @@ function ataxiaDuplicates_find(items)
       g.below, g.need = t, 0
       if g.unknown then g.kind = "check" end
     end
+    if g.unknown and not g.below then g.need = #g.list end   -- its level is not known: never name it
   end
 
   local out = { extra = {}, check = {} }
@@ -315,7 +329,7 @@ function ataxiaDuplicates_find(items)
       row.keep = b
       row.why = string.format("%s: %s of %s; you hold %s (level %d)%s", g.list[1].name,
         g.unknown and "level not known (PROBE it)" or ("level " .. g.level), g.label, b.name, g.below.level,
-        g.unknown and "" or ", which is better")
+        g.unknown and "; an upgraded artefact keeps its name" or ", which is better")
     end
     for i = 1, #g.list do
       if i <= g.need then
