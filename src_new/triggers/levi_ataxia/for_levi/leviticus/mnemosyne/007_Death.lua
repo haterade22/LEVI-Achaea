@@ -34,6 +34,7 @@ patterns:
 
 local killer = matches[2]
 local rec = ataxiaWades and ataxiaWades.slainLine(killer)  -- the wade log (020): the last 30 s, read at the line
+if not rec and ataxiaWades and ataxiaWades.slainOutside then ataxiaWades.slainOutside(killer) end  -- outside the tower: a log only
 
 if ataxiaGoWade_onDeath then ataxiaGoWade_onDeath() end  -- gowade (019)
 

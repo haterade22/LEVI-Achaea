@@ -83,6 +83,7 @@ R.SNAP_GAP   = 0.5   -- at most one denizen / affliction snapshot in this many s
 R.STAT_EVERY = 10    -- ripples between two STAT readings
 R.STATUS_WAIT = 2    -- the WADE STATUS block is complete this long after its first row
 R.LOG_LINES  = 4000  -- at most this many lines of the main window are saved for a death
+R.OUT_LINES  = 600   -- lines of the main window saved for a death outside the tower (there is no GO! row to cut at)
 R.LOG_WAIT   = 3     -- seconds after the death: what the game and our code print about it belongs to the log
 R.LEAVE_WAIT = 120   -- seconds that a wade stays open after the basher says "left the tower" with no end line
 R.MAX_FAULTS = 5     -- faults in our own code in a session before the recorder stops
@@ -526,9 +527,8 @@ entry("onKill", function(s, name)
   r.nk = r.nk + 1
 end)
 
-local function snapshot(s)
-  local t = now()
-  if s.snap and t - s.snap.t < R.SNAP_GAP then return end
+-- What is in the room, what is on us and what we have up: read by a hit (snapshot) and by a death outside the tower.
+local function denAff()
   local den, aff = {}, {}
   for _, name in pairs((ataxia and ataxia.denizensHere) or {}) do
     if type(name) == "string" then den[name] = (den[name] or 0) + 1 end
@@ -537,8 +537,30 @@ local function snapshot(s)
     if v and a ~= "unknown" then aff[#aff + 1] = tostring(a) end
   end
   table.sort(aff)
+  return den, aff
+end
+
+-- The names in ataxia.defences that are up, sorted. nil when the table is absent.
+local function defsUp()
+  local d = ataxia and ataxia.defences
+  if type(d) ~= "table" then return nil end
+  local out = {}
+  for name, v in pairs(d) do if v then out[#out + 1] = tostring(name) end end
+  table.sort(out)
+  return out
+end
+
+local function vital(key)
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  return tonumber(type(v) == "table" and v[key] or nil)
+end
+
+local function snapshot(s)
+  local t = now()
+  if s.snap and t - s.snap.t < R.SNAP_GAP then return end
+  local den, aff = denAff()
   local room = gmcp and gmcp.Room and gmcp.Room.Info
-  s.snap = { t = t, den = den, aff = aff, room = room and room.name,
+  s.snap = { t = t, den = den, aff = aff, room = room and room.name, defs = defsUp(), mp = vital("mp"),
              shield = (ataxia and ataxia.defences and ataxia.defences.shield) and true or false }
 end
 
@@ -849,7 +871,7 @@ entry("slainLine", function(s, killer)
     sec = r and (t - r.t0) or nil, nk = r and r.nk or nil, boss = M.run and M.run.boss,
     hits = hits[1] and hits or nil, hp = hp[1] and hp or nil, tac = tac[1] and tac or nil,
     den = snap.den and next(snap.den) and snap.den or nil, aff = snap.aff and snap.aff[1] and snap.aff or nil,
-    room = snap.room, shield = snap.shield, auto = (M.explore and M.explore.on) and true or false, who = who(),
+    room = snap.room, shield = snap.shield, defs = snap.defs and snap.defs[1] and snap.defs or nil, mp = snap.mp, auto = (M.explore and M.explore.on) and true or false, who = who(),
   }
 end)
 
@@ -861,15 +883,19 @@ local function talk(line)
   return false
 end
 
-entry("saveLog", function(s, file, head)
-  if not (getLineCount and getLines) then return end
+-- The one line loop of both logs: the last `keep` lines of the main window, from the last GO! row on when `cutAtGo` (a death in
+-- the tower), the clock time before each. Returns the rows, or nil and the reason.
+local function windowRows(keep, cutAtGo)
+  if not (getLineCount and getLines) then return nil, "no window text API" end
   local last = getLineCount("main")
-  local first = math.max(0, last - R.LOG_LINES)
+  local first = math.max(0, last - keep)
   local lines = getLines("main", first, last)
-  if type(lines) ~= "table" then return end
+  if type(lines) ~= "table" then return nil, "the window gave no lines" end
   local from = 1
-  for i = #lines, 1, -1 do if lines[i]:find("^GO!%s*$") then from = i; break end end
-  local out, skip = { "# " .. head }, 0
+  if cutAtGo then
+    for i = #lines, 1, -1 do if lines[i]:find("^GO!%s*$") then from = i; break end end
+  end
+  local out, skip = {}, 0
   for i = from, #lines do
     local l = lines[i]
     if skip > 0 or talk(l) then
@@ -879,11 +905,48 @@ entry("saveLog", function(s, file, head)
       out[#out + 1] = (type(at) == "string" and at:gsub("%s+$", "") .. " " or "") .. l:gsub("%c", " ")
     end
   end
+  return out
+end
+
+-- Write the head rows and the window rows to <wades>/<file>. Says why when it cannot.
+local function writeLog(file, head, rows)
   if lfs and lfs.mkdir then pcall(lfs.mkdir, R.dir()); pcall(lfs.mkdir, R.dir() .. "/deaths") end
-  local f = io.open(R.dir() .. "/" .. file, "w")
-  if not f then return end
-  f:write(table.concat(out, "\n"), "\n")
+  local f, err = io.open(R.dir() .. "/" .. file, "w")
+  if not f then return say("the death log " .. file .. " was not written: " .. tostring(err)) end
+  f:write(table.concat(head, "\n"), "\n", table.concat(rows, "\n"), "\n")
   f:close()
+end
+
+entry("saveLog", function(s, file, head)
+  local rows, why = windowRows(R.LOG_LINES, true)
+  if not rows then return say("the death log " .. tostring(file) .. " was not written: " .. why) end
+  writeLog(file, { "# " .. head }, rows)
+end)
+
+-- "You have been slain by X." OUTSIDE the tower (trigger 007 calls this when slainLine gave no record). No Wrath and
+-- Righteousness hold there: it is a death at the line. No journal row (the journal is the tower's); only a log with a #json row.
+entry("saveOutside", function(s, file, rec)
+  local rows, why = windowRows(R.OUT_LINES, false)
+  if not rows then return say("the death log " .. tostring(file) .. " was not written: " .. why) end
+  writeLog(file, { string.format("# outside the tower, slain by %s, %s, v%s", rec.killer, tostring(rec.class), tostring(ataxiaVersion)),
+    "#json " .. enc(rec) }, rows)
+end)
+
+entry("slainOutside", function(s, killer)
+  if inTower() then return nil end
+  local den, aff = denAff()
+  local defs = defsUp()
+  local room = gmcp and gmcp.Room and gmcp.Room.Info
+  local rec = {
+    killer = tostring(killer or "?"), room = room and room.name, area = room and room.area, num = room and tonumber(room.num),
+    den = next(den) and den or nil, aff = aff[1] and aff or nil, defs = defs and defs[1] and defs or nil,
+    hp = vital("hp"), maxhp = vital("maxhp"), mp = vital("mp"), class = who().class,
+    version = ataxiaVersion, t = now(),
+  }
+  local file = "deaths/out_" .. os.date("%Y-%m-%d_%H%M%S") .. ".txt"
+  if not tempTimer then return say("a death outside the tower by " .. rec.killer .. " was not logged: no timer") end
+  tempTimer(R.LOG_WAIT, function() R.saveOutside(file, rec) end)
+  return rec
 end)
 
 entry("onDeath", function(s, rec)

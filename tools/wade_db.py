@@ -746,7 +746,7 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
             db.execute("insert into deaths values(%s)" % ",".join("?" * 12), (
                 i, d["n"], d.get("t"), d.get("killer"), d.get("boss"), d.get("lives"), d.get("sec"),
                 int(bool(d.get("auto"))), d.get("room"), json.dumps(d.get("den") or {}), json.dumps(d.get("aff") or []),
-                json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log")})))
+                json.dumps({k: d.get(k) for k in ("hits", "hp", "tac", "shield", "nk", "log", "defs", "mp")})))
         db.executemany("insert into limbs values(?,?,?,?,?)", [(i,) + k + (v,) for k, v in sorted(w["limbs"].items())])
         db.executemany("insert into affs values(?,?,?,?,?,?)", [(i,) + k + tuple(v) for k, v in sorted(w["affs"].items())])
         for n, o in sorted(w.get("out", {}).items()):

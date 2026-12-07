@@ -618,6 +618,102 @@ describe("wade log: the fight", function()
   end)
 end)
 
+-- Game lines: kb/raw/live/mnemosyne-tashla-prey_2026-11-10.txt:296-340 (DEATH, SLAIN above), as in the tests before.
+describe("wade log: our defences and mana at a death, and a death outside the tower", function()
+  local function deathFiles()
+    local found = {}
+    for p, t in pairs(files) do if type(p) == "string" and p:find("/wades/deaths/") then found[p] = t end end
+    return found
+  end
+
+  it("a death in the tower keeps our defences (sorted, only those up) and our mana", function()
+    world()
+    ataxia.defences = { shield = true, frostshield = true, speed = false }
+    gmcp.Char.Vitals.mp = "3100"
+    feed(status(5)); feed("GO!"); feed("Health lost: 2495 (physical blunt)."); feed(SLAIN)
+    local d = rows("death")[1]
+    expect(has(d, '"defs":["frostshield","shield"]')).toBeTrue()
+    expect(has(d, '"mp":3100')).toBeTrue()
+  end)
+
+  it("no defences up and no mana reading: the keys are left out", function()
+    world()
+    gmcp.Char.Vitals.mp = nil
+    feed(status(5)); feed("GO!"); feed("Health lost: 2495 (physical blunt)."); feed(SLAIN)
+    expect(has(rows("death")[1], '"defs"')).toBeFalse()
+    expect(has(rows("death")[1], '"mp"')).toBeFalse()
+  end)
+
+  it("a death outside the tower writes a log with a #json row, and no journal row", function()
+    world()
+    ataxiaBasher.inMnemosyne = false
+    ataxia.defences = { shield = true, rebounding = true }
+    ataxia.afflictions = { paralysis = true, unknown = true }
+    ataxia.denizensHere = { 11, "a tash'la warrior", "a tash'la warrior" }
+    gmcp.Char.Vitals.hp, gmcp.Char.Vitals.mp = "0", "2500"
+    gmcp.Room.Info.area = "the Tundra"
+    feed("Crying with outrage, a tash'la interceptor whips his crystalline hair at you.")
+    feed('(Holocaust Inc): Ysindrolir says, "Lol."')
+    feed(SLAIN)
+    expect(next(deathFiles())).toBe(nil) -- not before the game has printed its own lines about it
+    wait(4)
+    local path, log
+    for p, t in pairs(deathFiles()) do path, log = p, t end
+    expect(path ~= nil and path:find("/wades/deaths/out_%d%d%d%d%-%d%d%-%d%d_%d%d%d%d%d%d%.txt$") ~= nil).toBeTrue()
+    local rowsOut = {}
+    for l in log:gmatch("[^\n]+") do rowsOut[#rowsOut + 1] = l end
+    expect(rowsOut[1]).toBe("# outside the tower, slain by a tash'la interceptor, Magi, v9.9.9")
+    expect(rowsOut[2]:sub(1, 6)).toBe("#json ")
+    expect(has(rowsOut[2], '"killer":"a tash\'la interceptor"') and has(rowsOut[2], '"room":"a dune"')).toBeTrue()
+    expect(has(rowsOut[2], '"area":"the Tundra"') and has(rowsOut[2], '"defs":["rebounding","shield"]')).toBeTrue()
+    expect(has(rowsOut[2], '"aff":["paralysis"]') and has(rowsOut[2], '"mp":2500') and has(rowsOut[2], '"class":"Magi"')).toBeTrue()
+    expect(has(rowsOut[2], '"den":{"a tash\'la warrior":2}') and has(rowsOut[2], '"version":"9.9.9"')).toBeTrue()
+    expect(has(log, "whips his crystalline hair")).toBeTrue()   -- the window text follows
+    expect(has(log, "Ysindrolir")).toBeFalse()                                            -- the talk of others is left out
+    expect(#rows("death")).toBe(0)
+    expect(text()).toBe("")
+  end)
+
+  it("a death outside the tower takes the last R.OUT_LINES lines, with no cut at a GO! row", function()
+    world()
+    ataxiaBasher.inMnemosyne = false
+    local keep = ataxiaWades.OUT_LINES
+    ataxiaWades.OUT_LINES = 5
+    for i = 1, 3 do feed("filler " .. i) end; feed("GO!"); feed("filler 4"); feed("filler 5")
+    feed(SLAIN); wait(4)
+    ataxiaWades.OUT_LINES = keep
+    local log
+    for _, t in pairs(deathFiles()) do log = t end
+    local body = {}
+    for l in log:gmatch("[^\n]+") do body[#body + 1] = (l:gsub("^10:21:%d%d%.500 ", "")) end
+    expect(table.concat(body, "|", 3)).toBe("filler 3|GO!|filler 4|filler 5|" .. SLAIN)
+  end)
+
+  it("a death in the tower still cuts at the LAST GO! row, through the shared line loop", function()
+    world()
+    feed("before"); feed(status(7)); feed("GO!"); feed("first wave"); feed("GO!"); feed("second wave")
+    feed(SLAIN); wait(4)
+    local log
+    for _, t in pairs(deathFiles()) do log = t end
+    local body = {}
+    for l in log:gmatch("[^\n]+") do body[#body + 1] = (l:gsub("^10:21:%d%d%.500 ", "")) end
+    expect(table.concat(body, "|", 2)).toBe("GO!|second wave|" .. SLAIN)
+    expect(log:find("first wave", 1, true)).toBe(nil)
+    expect(log:find("# outside", 1, true)).toBe(nil)
+  end)
+
+  it("a log that cannot be written is said, not dropped", function()
+    world()
+    ataxiaBasher.inMnemosyne = false
+    local real = io.open
+    io.open = function(p, m) if p:find("/deaths/out_", 1, true) then return nil, "disk full" end return real(p, m) end
+    local okRun, e = pcall(function() feed(SLAIN); wait(4) end)
+    io.open = real
+    assert(okRun, e)
+    expect(echoed("was not written: disk full")).toBeTrue()
+  end)
+end)
+
 describe("wade log: the hooks in the swarm ladder, the stat box and the advisor", function()
   it("a choice of the swarm ladder is counted, also with the decision log off", function()
     local M = world()
