@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: `stocklog extras` names a lower level of an artefact line as an extra
+## 2026-12-07 - v4.7.629: `stocklog extras` names a lower level of an artefact line as an extra
 
 **What changed.** `misc_scripts/045_Duplicate_Items.lua`: a lower level of an artefact line is an extra when a higher level is held.
 Two sources of levels: (1) `D.LINES`, ladders that the game's HELP states (bow, quiver, wings; names are matched as whole words, so "an
