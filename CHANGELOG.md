@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: the boon screen scores a boon by the class that we play
+## 2026-12-07 - v4.7.630: the boon screen scores a boon by the class that we play
 
 (Not released. The release gives this heading its number.)
 
