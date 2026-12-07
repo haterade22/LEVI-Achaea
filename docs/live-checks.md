@@ -27,7 +27,10 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 10 | The bash round as one server alias (`aconfig bashround alias`, off by default): the 10 game lines in `docs/plans/alias-bash-round.md` must be captured before any class uses it | `setalias lvbash`, `queue add free lvbash` lines | v4.7.625 | achaea-22 |
 | 11 | `stocklog extras` lists a lower level of an artefact line (ranger's bow next to the Lupine bow; a staff of illusion) and never the higher one; an upgraded copy goes to "check" | the `stocklog extras` rows | v4.7.629 | PM |
 | 12 | The side panel fits its window at the maintainer's width; cutting and blunt colours | the panel | v4.7.623 | PM |
-| 13 | Battlefury inline: `AB WEAPONMASTERY` / `AB BATTLEFURY` show the inline syntax; an attack sent as `<attack> <target> <venom> SPEED` uses battlefury (its game line) and needs no separate BATTLEFURY | the game's battlefury line after the attack; no separate `battlefury` send | pending | PM (from achaea-22, closed) |
+| 13 | Battlefury inline: an attack with no limb word, sent as `overhand <t> <venom> speed` (also `slaughter`, `carve`, `splinter`), uses battlefury: its game line, the focus line of trigger 695 (it feeds the PRECISION fracture count), and the battlefury cost | the game's battlefury line after the attack; `ataxiaTemp.thfocus` set | v4.7.631 | PM (from achaea-22, closed) |
+| 14 | Before HEW and PULVERISE go inline: the word order after a limb (`hew <t> left leg precision`?) and whether a focus off battlefury balance still lets the hit go (classlead #209). Until then they send `battlefury focus` separately | `AB WEAPONMASTERY HEW` and one test hit | v4.7.631 | PM |
+| 15 | A death outside the tower writes `<profile>/wades/deaths/out_<date>.txt`, and `tools/denizen_deaths.py --show` lists it with outside=1 | the file and the tool row | v4.7.622 | achaea-37 |
+| 16 | A joker draw on a full card is read and does not stall the round | the draw echo; no stuck card replay | v4.7.627 | achaea-37 |
 
 ## Done
 

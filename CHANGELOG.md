@@ -2,9 +2,9 @@
 
 ---
 
-## 2026-12-07 - vNEXT: Two Handed SPEED and PRECISION ride the attack; no separate BATTLEFURY FOCUS
+## 2026-12-07 - v4.7.631: Two Handed SPEED and PRECISION ride the attack (HEW and PULVERISE wait)
 
-**What changed.** Every Two Handed weaponmastery attack with no limb word now carries its battlefury focus as its last
+**What changed.** Each Two Handed weaponmastery attack with no limb word now carries its battlefury focus as its last
 word, with no separate `battlefury focus <speed|precision>`. PvP (`rw2h`, `rw_2h/001`): `overhand Bob speed`, `underhand Bob
 speed`, and the raze `carve Bob speed` / `splinter Bob speed`. HEW and PULVERISE (also the `q<limb>`/`a<limb>` aliases)
 keep the old separate send in the old order: `battlefury focus precision;wipe ...;envenom ...;hew Bob left leg`. Reasons:
