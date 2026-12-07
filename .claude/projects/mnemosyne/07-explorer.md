@@ -118,7 +118,13 @@ again and again, in a burning room whose exits were northeast and south only. No
   look leaves through a real door of the room (`realExitOut`: a door into a room not entered first, else a
   door into a mapped one; the refused and the condemned doors never; lava never; a door a glance showed 2+
   greater elementals behind never (`M._greaterHeld`, v4.7.606: if only held doors are left the sweep waits
-  `WALL_HELD_WAIT` 5 s with an echo, it does not stop); the hazards of `M._stepRefusal` in the first pass
+  `WALL_HELD_WAIT` 5 s with an echo, it does not stop); a door into a room that panicked us twice this
+  ripple last (`M._panicHeld`, v4.7.619: `S._maybePanic` counts each panic out of a room in
+  `ataxiaTemp.mnemPanicRooms`, which `M.onRippleReset` clears; from the second panic the sweep and the
+  backtrack take every other door and target first, also a route through that room, and go back in
+  only when nothing else is left, with the echo "only doors into a room that panicked us twice are
+  left". The death of 2026-12-04, ripple 29: six walks into room 64329, five panic tumbles out, death
+  on the sixth); the hazards of `M._stepRefusal` in the first pass
   only). That step runs the tick's gates first (`M._navRefusal`, `M._roomHasDenizens`): a refusal or a
   denizen schedules a tick and keeps the phase. The arrival ends the count AND the look time (`rereadAt`, v4.7.606:
   a `ql` in room A must not make room B skip its own look). The look is keyed on time, not on the room, because
@@ -1459,6 +1465,8 @@ Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua` (50 cases: the real trigg
 Hits are kept 12 s (`ROOM_HITS_KEEP`) in `ataxiaTemp.mnemRoomHits`. When the sum of this room's last 6 s (`HIT_RUN_RATE_WINDOW`) reaches the bar as a share of maximum health, the room is marked in `ataxiaTemp.mnemRateRooms` for 30 s (`S.HIT_RUN_MEMORY`) in this ripple. The bar: `mnem swarm hitrun rate <pct>`, `S._cfg().hitRunRate`, default **30** through `or` (009:1622; a new key, so the `or` is the whole migration); `0` or `hitrun off` turns it off.
 
 **Hidden health says so** (`S._roomRateHard`, 009:1696). Under Bravado the game prints no `Health lost:` line (`kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt`: none in the whole log), so the rate reads nothing. A room with no reading now gives "health is hidden: the game prints no Health lost lines", not "no 6 s in this room took 30%", which called a room soft that could not be measured. A mark made before the health was hidden still holds.
+
+**Under Bravado a clock stands for the hit (v4.7.619).** Reckless, we see no `Health lost:` line and the prompt reads 100%, so the 4000 bar, the dying-fast alarm and the escape line are all blind. In wade 45 of 2026-12-04 (Celepharn) three lives went into one boss fought in place, each dead 14-21 s after it went in. Under Bravado with no hit that big, `S._hitRunApplies` (009) starts the cycle when the explorer's stamp says we fought this room for `BRAVADO_CLOCK` (10 s, a file local: `S` is saved). The stamp is `M.explore.fightingRoom` and `M.explore.fightingAt` (008 `M._exploreTick`). The reason says "Bravado: health unknown, Ns in the room". Next door, `S._hitRunStill` cannot read "the hits are no longer hard", so the fought room stays a cycle ("Bravado: health unknown"). The cycle still ends as any other: the room clear, or `MAX_PULLS` with no progress. Tests: `src_new/tests/test_hit_and_run_2026_12_01.lua`, "hit and run: Bravado, blind, a lone boss".
 
 **The numbers are file locals** (009:1546-1560): `HIT_RUN_RATE_WINDOW` (6), `ROOM_HITS_KEEP` (12), `INFERNO_LINK` (0.5), `HAZARD_SETTLE` (1). They were `S.X = S.X or ...`, and `S` is saved, so the first save froze them on the profile. The line `S.HIT_RUN_RATE_WINDOW, S.ROOM_HITS_KEEP = nil, nil` drops a value an older save carried. Another file reads the window through `S.hitRunRateWindow()` (009:1549). `mnemosyne/003_Commands.lua`:452 still reads `S.HIT_RUN_RATE_WINDOW or 6`; it prints 6, the same number, until the window changes.
 

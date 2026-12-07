@@ -1055,7 +1055,9 @@ S.HIT_RUN_WAIT_MAX = S.HIT_RUN_WAIT_MAX or 12   -- seconds next door for one hea
 -- fighting in this room (the explorer's stamp, M.explore.fightingAt) stand for the bar. While the
 -- swarm holds the room next door its tick is the swarm's and the stamp stays, so every later visit is
 -- one cycle, as a hard hitter's; the cycle ends as any other (room clear, MAX_PULLS with no progress).
-S.BRAVADO_CLOCK = S.BRAVADO_CLOCK or 10
+-- A file local, not S.BRAVADO_CLOCK: S is saved, and the first save would freeze the number on the profile (see
+-- HIT_RUN_RATE_WINDOW below).
+local BRAVADO_CLOCK = 10
 
 -- Does the rule apply to this room? Side-effect-free. True, the biggest attack here, the bar and,
 -- under Bravado with no hit that big, the reason; or false and why (context, not a refusal: off,
@@ -1072,7 +1074,7 @@ function S._hitRunApplies()
   if mnemBravado and not (big and big >= bar) then
     local E, cur = M.explore, M.map and M.map.current
     local since = E and cur ~= nil and E.fightingRoom == cur and tonumber(E.fightingAt)
-    local clockS = tonumber(S.BRAVADO_CLOCK) or 10
+    local clockS = BRAVADO_CLOCK
     if since and now() - since >= clockS then
       return true, big, bar, "Bravado: health unknown, " .. math.floor(now() - since) .. "s in the room"
     end

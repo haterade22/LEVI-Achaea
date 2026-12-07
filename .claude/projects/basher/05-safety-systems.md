@@ -862,6 +862,12 @@ when recklessness is up, confirmed or PREDICTED, and GMCP reads health at its ma
 at most 60 s old (`TRUST_AGE`). Otherwise, under Bravado, it starts from our maximum. Otherwise it
 starts from an older reading, or from 50%. It never goes above the maximum or below 1.
 
+**The hit and run does not wait for a hit under Bravado (v4.7.619).** The estimate cannot see one
+attack, so the hit and run's bar (one attack of 4000) is never met. Under Bravado, 10 s of fighting in
+one room stands for the bar, and the room stays a cycle while the swarm waits next door. The rule and
+its reason: `.claude/projects/mnemosyne/07-explorer.md`, "Under Bravado a clock stands for the hit".
+The bloodshield's refusal reason (`ataxiaBasher_bloodshieldWanted`, `basher/001`) gives that reason too.
+
 **A predicted recklessness is hidden health (2026-12-04 review).** A hidden affliction at full vitals
 makes `gotUnknownAff` (`004_Aff_gains_losses.lua:130`) send `curing predict recklessness`, and no flag
 comes back: in the nightmare death the prompt read 15696/100 while real health was about 2743

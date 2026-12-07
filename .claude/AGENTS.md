@@ -1656,6 +1656,9 @@ the three failures:
   `vitals\.hpp\|vitals\.hp[^p]` in `basher/` and `mnemosyne/`. Every hit must be a fallback after a
   helper.
 - Read an affix's sentence for every word that means "forever", not only "permanent".
+- A rule that waits for a `Health lost:` line (the hit and run's 4000 bar, the room rate) never
+  fires under Bravado. Give it a trigger that needs no hit: v4.7.619 uses 10 s in the room
+  (`S._hitRunApplies`, `mnemosyne/009`), after the third Bravado death fought one boss in place.
 
 Facts: `kb/mechanics/mnemosyne-affixes.md`, "Bravado and Blazing".
 

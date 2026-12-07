@@ -1118,6 +1118,19 @@ describe("hit and run: Bravado, blind, a lone boss", function()
     expect((S._hitRunApplies())).toBe(false)
     done()
   end)
+
+  -- Next door (S._hitRunGoIn asks S._hitRunStill): no hit is recorded under Bravado, so "the hits are no longer hard" cannot
+  -- be read. The room that the explorer fought in stays a cycle (merged into v4.7.619 on top of the room-rate rule).
+  it("next door, the fought room still calls for the cycle under Bravado, and not without it", function()
+    bravadoRoom()
+    local still, why = S._hitRunStill(200)
+    expect(still).toBe(true)
+    expect(why).toBe("Bravado: health unknown")
+    expect((S._hitRunStill(100))).toBe(false)         -- another room
+    mnemBravado = false
+    expect((S._hitRunStill(200))).toBe(false)
+    done()
+  end)
 end)
 
 end)

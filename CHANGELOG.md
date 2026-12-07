@@ -2,6 +2,25 @@
 
 ---
 
+## 2026-12-07 - v4.7.619: two wade death fixes: the hit and run under Bravado, and a room that panicked us twice
+
+**What the player sees.**
+- Under the Bravado affix, after 10 s of fighting in one room, the swarm starts the hit and run: "HIT AND RUN -- Bravado: health unknown, 10s in the room". The room stays a cycle while we heal next door.
+- In the sweep, a door into a room that panicked us twice this ripple waits until no other door is left. Then the explorer says "only doors into a room that panicked us twice are left" and goes in.
+
+**Why.**
+- The death of 2026-12-04 (wade 45, Celepharn). Bravado keeps us reckless, so the game prints no `Health lost:` line and the prompt reads 100%. The hit and run waits for one attack of 4000, which it never saw. Three lives went into one boss fought in place, each dead 14-21 s after it went in.
+- The death of 2026-12-04 (ripple 29). The sweep walked into room 64329 six times. We panicked out five times and died on the sixth.
+
+**How.**
+- `S._hitRunApplies` (`mnemosyne/009`): under Bravado with no hit that big, the explorer's stamp (`M.explore.fightingAt`, set in 008 with `fightingRoom`) stands for the bar after `BRAVADO_CLOCK` (10 s, a file local, because `S` is saved). `S._hitRunWhy` and `ataxiaBasher_bloodshieldWanted` give that reason. `S._hitRunStill` keeps the fought room a cycle under Bravado. The cycle still ends on a clear room or `MAX_PULLS` with no progress.
+- `S._maybePanic` counts the panics per room (`ataxiaTemp.mnemPanicRooms`, cleared at each ripple). `M._panicHeld` and `M._doorHeld` (008) hold such a door in the sweep step and in the backtrack, also a route through the room.
+- The third held fix (the dizzy throw from the mount, death of 2026-12-04 13:15) is not in this release: v4.7.613 already re-sends the move through trigger 109, and the second trigger sent it twice.
+- Docs: `.claude/projects/mnemosyne/07-explorer.md`, `.claude/projects/basher/05-safety-systems.md`, `.claude/AGENTS.md` ("Vitals read full under recklessness" and the entry after it).
+- Tests: `test_hit_and_run_2026_12_01.lua` ("hit and run: Bravado, blind, a lone boss", with a new case for the room next door) and `test_panic_room_hold.lua`.
+
+---
+
 ## 2026-12-04 - v4.7.618: the Convocation brazier pulls also with the explorer off
 
 **What the player sees.** With the Convocation boon, `touch brazier <denizen>` now goes out each time the tattoo is
