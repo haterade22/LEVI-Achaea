@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records
+
+**What changed.** A death in the tower now records the defences we had up and our mana, next to the afflictions and
+health it already kept. A death outside the tower (a slain line where the tower journal has no row) now writes
+`deaths/out_<date>.txt` in the profile: the last 600 lines, with a header row that names the killer, the room, the area,
+the denizens, our afflictions, defences and vitals. The client keeps the newest 50 of these logs. A cured affliction
+(a stack of 0) is no longer listed at a death. A log that cannot be written is echoed.
+
+On the analysis side (local tools, not in the package): `tools/denizen_deaths.py` reads every death and its log and
+builds `.wades/denizens.db` and `.wades/denizens.md`: each denizen that killed us, with its typical attacks, damage,
+afflictions, timing and counter-play. `tools/denizen_deaths.py --json "<name>"` gives one denizen's record.
+
+**Why.** The maintainer, 2026-12-07: a local system that stores the denizens we die to and why, with their typical
+attacks, afflictions, timing and counter-play. Our death rows had no defences or mana, and a death outside the tower
+left no log at all.
+
+**How.** `mnemosyne/020_Wade_Log.lua`: the snapshot and the death row keep `defs` and `mp`; `saveLog` and the new
+out-of-tower log share one line loop; `R.OUT_KEEP` = 50. Trigger `mnemosyne/007_Death.lua` calls it. `tools/wade_db.py`
+keeps `defs` and `mp`; `tools/wade_death.py` does not explain an `out_` log as a wade death. Evidence:
+`kb/raw/logs/2026-12-07_soldier-osterrych-death.txt`. Tests: `test_wade_log.lua`, `tools/test_denizen_deaths.py`
+(CI step `denizens-test`). Tier 1 review: 2 MEDIUM and 2 LOW findings, fixed with break-backs. Built by achaea-37.
+
 ## 2026-12-07 - v4.7.621: the side panel, the value of an echo boon, Famine checks hunger in the fight, caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
 
 ### Caravan alerts
