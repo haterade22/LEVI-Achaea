@@ -35,14 +35,19 @@ normal because it reduces the most damage we take (top 3 or 4) which is a lot th
 ### a wade escape cycle ends after two stalled returns
 
 **What changed.** In a wade, the escape ladder no longer leaves the same fight forever. The swarm now
-compares the target at each entry into a fight room with the entry before it. The same target, less
-than 5 points lower, is a stalled return: it healed while we were away. A return counts only on a target
-health reading the game sent after we came back. Until one comes, the count stays as it is. After two
-stalled returns into
-one room in a ripple, the next escape that the fight there would start is refused, and we fight in
-place: "NOT leaving: 2 stalled returns into room R this ripple: <name> is at H% ... so we fight it here".
-This holds outdoors too: the hover counts as an escape, and its landing is an entry. When the target
-dies, when we fight a different target there, or when a new ripple starts, the count goes back to 0.
+compares the target at each return from an escape into a fight room with the reading when its count
+started. The same target, less than 5 points under that reading, is a stalled return. A return counts
+only on a target health reading the game sent after we came back. Until one comes, the count stays as
+it is. After two stalled returns into one room in a ripple, the next escape that the fight there would
+start is refused, and we fight in place: "NOT leaving: 2 stalled returns into room R this ripple:
+<name> was at H% when we came back (F% when the count started) -- it healed while we were away, so we
+fight it here". This holds outdoors too: the hover counts as an escape, and its landing is an entry. The
+Magi kite reads it too. When the target dies, when we fight a different target there, when the hit and
+run makes progress, or when a new ripple starts, the count goes back to 0. The bound never keeps us in
+the room when nothing would catch us: at critical health with no Roll Hide or Terror and no possible
+last stand (Bravado, Rimewrought, a shield breaker, hits through our shield here, prone on a bad leg,
+the last stand off), dying fast, a lethal hit, or both arms out, the escape goes as before. The lock
+retreat and the Seasone phial disengage are not bounded by it.
 
 **Why.** Decided 2026-12-07 (the survival-first debate, v3, "The heal cap and the escape bound"). The
 ladder could leave a room, heal, and come back while the target regenerated ("tending his wounds") to
@@ -53,21 +58,39 @@ defense that we cannot possibly kill the mob". Each way back in gives the one re
 before any latch was read.
 
 **How.** `mnemosyne/009`: `S._entryStall` is the comparator. It does not reuse `S._pullProgress`,
-which needs a pull count and gives the pull budget back. `S._expectReturn` arms a room when
-`S._noteRetreat` or the hover leaves it. `S._entryWatch` (every tick and prompt) judges the return once
-we stand in the room, settled and on the ground. `S._escapeBoundWhy` is read by `S._retreatBlock`,
-`S._routeWhyNot` and `S._escapeRouteReady`, each before its outdoor hover answer, so the lock retreat
-is refused too, with the bound's reason in its own line. It keeps its own bound of 2. Progress needs
-`S.ESCAPE_PROGRESS_MIN` (5) points: any lower point counted before, so a target that healed back to
-nearly full escaped the bound. A fresh reading: `S._noteTargetInfo` (a handler on
-`gmcp.IRE.Target.Info`) and `S._noteRoomArrival` (from the `gmcp.Room` handler) stamp the times, and
-`S._readingFresh` asks for a Target.Info after the arrival. Without it, a stale prompt value (the
-health we left the target at) read as progress. The state is on `ataxiaTemp.escapeBound`, keyed by
-ripple, because `S` is saved. `S.onRipple` and
-`mnemosyne/008` `M.onRippleReset` clear it. The Roll Hide panic tumble and the last stand are not
-bounded, because they are the survival floor. The player's ESCAPE is not bounded either. Doc:
-`.claude/projects/mnemosyne/07-explorer.md`, "The escape bound". Tests:
-`test_escape_bound_2026_12_07.lua` (20 cases; each fix was broken back and a case failed).
+which needs a pull count and gives the pull budget back. `S._noteEscape` (the ground escape and every
+disengage through `_beginEscape`, the panic tumble) and the hover arm the room with `S._expectReturn`;
+`S._entryWatch` (every tick and prompt) judges the return once we stand in the room, settled and on
+the ground, and disarms it. `S._escapeBoundWhy` is read by `S._retreatBlock`, `S._routeWhyNot` and
+`S._escapeRouteReady`, each before its outdoor hover answer. Progress needs 5 points under the series
+reference. A fresh reading: `S._noteTargetInfo` (a handler on `gmcp.IRE.Target.Info`) and
+`S._noteRoomArrival` (from the `gmcp.Room` handler) stamp the times, and `S._readingFresh` asks for a
+Target.Info after the arrival. Without it, a stale prompt value (the health we left the target at)
+read as progress. The state is on `ataxiaTemp.escapeBound`, keyed by ripple, because `S` is saved.
+`S.onRipple` and `mnemosyne/008` `M.onRippleReset` clear it. The player's ESCAPE is not bounded.
+
+**Review fixes (2026-12-07, before release; `docs/reviews/rca-escape-bound-2026-12-07.md`).**
+- CRITICAL (S1): the bound refused the escape at critical health with no survival floor (under Bravado or
+  Rimewrought, a shield breaker, a shield pass here, prone on a bad leg, the last stand off, with no Roll
+  Hide or Terror): the basher attacked to death. `S._escapeFloorWhyNot` reads the floor's own gates, and
+  the bound stands down at or under the escape line (or the panic floor) when none can act. DYING FAST
+  and the lock retreat (it has its own bound of 2) are exempt too.
+- HIGH (S2): each entry was compared with the previous one only, so 80 -> 76 -> 72 was two stalls.
+  Now against the reference of the series; `S._pullProgress` progress starts the count again.
+- HIGH (C1): a lethal hit here and both arms out are exempt, as for the one-retreat latch.
+- HIGH (C2): the Seasone phial disengage (`S.disengagePhial`, `mnemosyne/004`) is exempt, and a refused
+  one prints the disengage's reason, not "NO ESCAPE ROUTE" for every refusal.
+- C3: the refusal text holds no live value, so the basher's "DANGER: cannot leave" line no longer prints
+  every round. C4: a pull's or a hit and run's step out is not a counted return; one judged entry per
+  escape. C5: the Magi kite reads the bound before it starts and before each step out, and its returns
+  count when it was started for health. S3: the judged value is the one in the Target.Info, not the
+  prompt's copy. S5: "it healed" only when the reading rose, else "no progress since we came back". S6:
+  the limits are file locals (a saved `S.X = S.X or 2` outranked the code), and the handler id is on
+  `ataxiaTemp`.
+
+Doc: `.claude/projects/mnemosyne/07-explorer.md`, "The escape bound". Tests:
+`test_escape_bound_2026_12_07.lua` (47 cases; the S1 and S2 fixes were broken back and their cases
+failed).
 
 ## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records
 

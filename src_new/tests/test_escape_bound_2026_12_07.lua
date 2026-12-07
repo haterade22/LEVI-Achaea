@@ -91,6 +91,7 @@ load(SCR .. "basher/008_Denizen_State.lua")
 load(SCR .. "basher/017_Magi_Reflection.lua")
 load(SCR .. "mnemosyne/009_Swarm_Tactics.lua")
 load(SCR .. "mnemosyne/018_Magi_Kite.lua")
+local loadTargetInfoH = ataxiaTemp.mnemTargetInfoH -- S6: the handler id the load left on ataxiaTemp
 local M = ataxia.mnemosyne
 local S, K = M.swarm, M.magiKite
 function ataxiaBasher_assembleBattlerage() return "" end
@@ -178,6 +179,7 @@ local function world(opts)
   ataxia.afflictions, ataxia.defences = {}, {}
   mnemRollHide, mnemTerrorSkies, mnemDeluge, magiHotSprings = false, false, nil, nil
   mnemMaklaksPromise = nil
+  mnemBravado, mnemRimewrought = nil, nil
   S.pursuedAt, S.wallRaised, S.icyRooms, M.run.boss = nil, {}, {}, nil
   S.grounded, S.flying, S.flightConfirmed, S.hoverSeenUpAt, S.recoverGround = nil, nil, nil, nil, nil
   S._fled, S._retreat, S.retreatSpentAt = nil, nil, nil
@@ -270,7 +272,7 @@ describe("the escape bound: the comparator (S._entryStall)", function()
     local stall, n = S._entryStall(200)
     expect(stall).toBe(true)
     expect(n).toBe(1)
-    expect(S.ESCAPE_PROGRESS_MIN).toBe(5)
+    expect(S.escapeBoundLimits().progressMin).toBe(5)
   end)
 
   it("(c) the pull's budget and its 'hit-and-run continues' line are not touched", function()
@@ -334,7 +336,8 @@ describe("the escape bound: indoors, through the real ladder", function()
     expect(sentHas("cq all")).toBe(false)
     expect(echoed("NOT leaving: 2 stalled returns into room 200")).toBe(true)
     expect(echoed(TROLL)).toBe(true)
-    expect(echoed("30%")).toBe(true)
+    expect(echoed("was at 100% when we came back")).toBe(true) -- the entry's reading, not the live 30% (C3)
+    expect(echoed("it healed while we were away")).toBe(true)  -- 30 -> 100: the reading rose (S5)
     expect(S._escapeRouteReady()).toBe(false)         -- the basher's disengage and last stand read this
     expect(has(S._routeWhyNot(), "stalled returns")).toBe(true)
     local okD, dwhy = S.disengage("test")
@@ -377,10 +380,10 @@ describe("the escape bound: indoors, through the real ladder", function()
     expect(rec(100).id).toBe(9100)                    -- the room next door has its own record
   end)
 
-  it("(f) a return by any path is judged: the panic's retreat record, then a walk back", function()
+  it("(f) a return by any path is judged: the panic's escape record, then a walk back", function()
     world()
     settle()
-    S._noteRetreat(200)                               -- the Roll Hide tumble records its room (009 _maybePanic)
+    S._noteEscape(200)                                -- the Roll Hide tumble records its room (009 _maybePanic)
     at(100)
     ataxia.denizensHere = {}
     settle()
@@ -497,13 +500,22 @@ describe("the escape bound: a reading must be fresh", function()
     S.onVitals()
     expect(stalls()).toBe(2)
   end)
+
+  it("(E2) a Target.Info with no id is not a fresh reading of our target", function()
+    staleReturn()
+    local id = rec().id
+    clock = clock + 1
+    gmcp.IRE.Target.Info = { id = "", hpperc = "100%" }
+    S._noteTargetInfo()
+    local fresh = S._readingFresh(id)
+    expect(fresh).toBe(false)
+    S.onVitals()
+    expect(stalls()).toBe(1)
+  end)
 end)
 
 describe("the escape bound and the lock retreat", function()
-  it("the lock retreat refused by the escape bound says the bound's reason", function()
-    world()
-    S._entryStall(200); S._entryStall(200); S._entryStall(200)
-    expect(stalls()).toBe(2)
+  local function lockPrompt()
     local oldStage, oldComps = ataxia_lockStage, ataxia_lockComponents
     ataxia_lockStage = function() return 1 end
     ataxia_lockComponents = function() return { "asthma", "slickness" } end
@@ -512,11 +524,290 @@ describe("the escape bound and the lock retreat", function()
     local okL, errL = pcall(S.onVitals)
     ataxia_lockStage, ataxia_lockComponents = oldStage, oldComps
     if not okL then error(errL, 0) end
+  end
+
+  it("(S1) the PRE-LOCK lock retreat is not refused by the escape bound: it has its own bound", function()
+    world()
+    S._entryStall(200); S._entryStall(200); S._entryStall(200)
+    expect(stalls()).toBe(2)
+    lockPrompt()
+    expect(S.state).toBe("pulling")
+    expect(sentHas("cq all")).toBe(true)
+    expect(echoed("NOT leaving: 2 stalled returns into room 200")).toBe(false)
+  end)
+
+  it("(S1) the lock retreat's own bound (LOCK_RETREAT_MAX) still refuses in a bounded room", function()
+    world()
+    S._entryStall(200); S._entryStall(200); S._entryStall(200)
+    S._lockRetreats[200] = 2
+    lockPrompt()
+    S._lockRetreats = {}
     expect(S.state).toBe("idle")
     expect(sentHas("cq all")).toBe(false)
-    expect(echoed("PRE-LOCK 2/3")).toBe(true)
-    expect(echoed("NOT leaving: 2 stalled returns into room 200")).toBe(true)
-    expect(row("swarm", "hold", "2 stalled returns into room 200") ~= nil).toBe(true)
+    expect(echoed("lock retreats out of this room this ripple")).toBe(true)
+  end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- THE REVIEW FIXES (2026-12-07 batch: C1-C6, S1-S6)
+-- ---------------------------------------------------------------------------
+-- Two stalled returns into room 200 (the troll at 100% each time): the bound is armed.
+local function bounded(opts)
+  world(opts)
+  S._entryStall(200); S._entryStall(200); S._entryStall(200)
+  expect(stalls()).toBe(2)
+end
+
+describe("the escape bound stands down when no survival floor can catch us (S1)", function()
+  -- 21% health is under the escape line (35): the last stand or the panic would be the floor.
+  local function critical() setRaw(2000) end
+
+  it("with a floor (the last stand can shield) the bound still holds at 21%", function()
+    bounded()
+    critical()
+    expect(S._escapeBoundWhy() ~= nil).toBe(true)
+    expect(S._escapeRouteReady()).toBe(false)
+  end)
+
+  it("Rimewrought: no tattoo, no shield -> the escape goes at 21% (_escapeRouteReady)", function()
+    bounded()
+    mnemRimewrought = true
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+    expect(S._escapeRouteReady()).toBe(true)
+  end)
+
+  it("Rimewrought through the real ladder: the low-HP prompt leaves", function()
+    bounded()
+    mnemRimewrought = true
+    mob(30)
+    lowHp()
+    expect(S.state).toBe("pulling")
+  end)
+
+  it("Bravado: no shield -> the escape goes at 21%", function()
+    bounded()
+    mnemBravado = true
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+    expect(S._escapeRouteReady()).toBe(true)
+  end)
+
+  it("a shield breaker here -> the escape goes at 21%", function()
+    bounded()
+    ataxia.denizensHere["9100"] = "a firestorm elemental"
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
+  it("hits passed our shield in this room -> the escape goes at 21%", function()
+    bounded()
+    ataxiaTemp.shieldPassRoom = 200
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
+  it("prone on a bad leg (the stand is refused) -> the escape goes at 21%", function()
+    bounded()
+    ataxia.afflictions = { prone = true, brokenleftleg = true }
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
+  it("`bash laststand off` -> the escape goes at 21%", function()
+    bounded()
+    ataxiaBasher.lastStand = false
+    critical()
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
+  it("Rimewrought with Roll Hide: the panic tumble is the floor, so the bound holds", function()
+    bounded()
+    mnemRimewrought = true
+    mnemRollHide = true
+    critical()
+    expect(S._escapeBoundWhy() ~= nil).toBe(true)
+  end)
+
+  it("Rimewrought above the escape line: no floor is needed yet, so the bound holds", function()
+    bounded()
+    mnemRimewrought = true
+    setRaw(8500)
+    expect(S._escapeBoundWhy() ~= nil).toBe(true)
+  end)
+
+  it("DYING FAST (the damage watchdog's memory) is not refused", function()
+    bounded()
+    S._dyingFastAt = clock
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+end)
+
+describe("the escape bound's exemptions match the latch's (C1)", function()
+  it("a lethal hit here: no refusal", function()
+    bounded()
+    local old = ataxiaBasher_biggestHitHere
+    ataxiaBasher_biggestHitHere = function() return 99999, 2 end
+    local why = S._escapeBoundWhy()
+    ataxiaBasher_biggestHitHere = old
+    expect(why).toBeNil()
+  end)
+
+  it("both arms out (the weapon refused): no refusal", function()
+    bounded()
+    local old = ataxia_selfArmsOut
+    ataxia_selfArmsOut = function() return true end
+    ataxiaTemp.armsRefusedAt = clock
+    local why = S._escapeBoundWhy()
+    ataxia_selfArmsOut = old
+    expect(why).toBeNil()
+  end)
+end)
+
+describe("the escape bound's comparator (S2, S3, S5)", function()
+  it("(S2) 80 -> 76 -> 72 with no regen is progress, not two stalls", function()
+    world({ mobHp = 80 })
+    S._entryStall(200)
+    mob(76)
+    S._entryStall(200)
+    mob(72)
+    local stall, n, why = S._entryStall(200)
+    expect(stall).toBe(false)
+    expect(why).toBe("progress")
+    expect(n).toBe(0)
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
+  it("(S2) a hit and run's progress (S._pullProgress) resets the count", function()
+    world({ mobHp = 80 })
+    S._entryStall(200); S._entryStall(200)
+    expect(stalls()).toBe(1)
+    S.pulls[200] = 1
+    S.entrySnap[200] = { n = 1, id = 9001, hp = 80, g = 0 }
+    mob(70)
+    expect(S._pullProgress(200, 1, 0)).toBe(true)
+    expect(stalls()).toBe(0)
+  end)
+
+  it("(S3) a judged return reads the Target.Info the game sent, not the prompt's copy", function()
+    world({ mobHp = 80 })
+    settle()                                          -- the baseline: 80
+    S._expectReturn(200)
+    mob(50)                                           -- we left it at 50
+    at(100)
+    ataxia.denizensHere = {}
+    settle()
+    clock = clock + 1
+    at(200)
+    troll()
+    -- the game sends 85% on our return; the denizen state still holds 50 until the next prompt copy
+    gmcp.IRE.Target.Info = { id = "9001", hpperc = "85%" }
+    S._noteTargetInfo()
+    settle()
+    expect(rec().hp).toBe(85)
+    expect(stalls()).toBe(1)
+  end)
+
+  it("(S5) a stall with no rise says no progress, not that it healed", function()
+    world({ mobHp = 60 })
+    S._entryStall(200)
+    mob(58)
+    S._entryStall(200)
+    expect(echoed("no progress since we came back")).toBe(true)
+    expect(echoed("it healed while we were away")).toBe(false)
+  end)
+end)
+
+describe("the escape bound: stable reason and counted returns (C3, C4)", function()
+  it("(C3) the refusal text does not change with the live hp, so a dedupe holds", function()
+    bounded()
+    mob(40)
+    local a = S._escapeBoundWhy()
+    mob(37, nil, true)
+    local b = S._escapeBoundWhy()
+    expect(a ~= nil).toBe(true)
+    expect(a).toBe(b)
+  end)
+
+  it("(C4) a hit and run's step out and back is not a counted return", function()
+    world()
+    settle()
+    S._noteRetreat(200)                               -- the hit and run's step out (009 _hitRunArrived)
+    at(100)
+    ataxia.denizensHere = {}
+    settle()
+    at(200)
+    troll()
+    mob(100)
+    settle()
+    expect(stalls()).toBe(0)
+  end)
+
+  it("(C4) a judged return disarms the room: a later walk back is not judged again", function()
+    world()
+    settle()
+    S._noteEscape(200)
+    at(100); ataxia.denizensHere = {}; settle()
+    at(200); troll(); mob(100); settle()
+    expect(stalls()).toBe(1)
+    at(100); ataxia.denizensHere = {}; settle()       -- a walk of the sweep, no escape
+    at(200); troll(); mob(100); settle()
+    expect(stalls()).toBe(1)
+  end)
+end)
+
+describe("the escape bound and the Magi kite (C5)", function()
+  local function magi()
+    gmcp.Char.Status.class = "Magi"
+  end
+
+  it("a bounded room starts no kite, and says the bound's reason", function()
+    bounded()
+    magi()
+    setRaw(2000)
+    local started = K.tryStart(21)
+    gmcp.Char.Status.class = "Runewarden"
+    expect(started).toBe(false)
+    expect(K.active()).toBe(false)
+    expect(has(ataxiaTemp.magiKiteWhyNot, "stalled returns")).toBe(true)
+  end)
+
+  it("the kite's step out arms the room (a counted return), and a bound reached mid-kite stops its leave", function()
+    world()
+    settle()
+    magi()
+    setRaw(2000)
+    local started = K.tryStart(21)
+    expect(started).toBe(true)
+    expect(K.active()).toBe(true)
+    local left = K.leaveNow(nil, "test: after the cast")
+    expect(left).toBe(true)
+    expect(rec().armed).toBe(true)
+    -- now the room is bounded: the next leave is refused and the kite ends
+    S._entryStall(200); S._entryStall(200)
+    expect(stalls()).toBe(2)
+    local again = K.leaveNow(nil, "test: the next cast")
+    expect(again).toBe(false)
+    expect(K.active()).toBe(false)
+    expect(echoed("NOT leaving -- the escape bound")).toBe(true)
+    expect(K.tryStart(21)).toBe(false)
+    gmcp.Char.Status.class = "Runewarden"
+  end)
+end)
+
+describe("the escape bound: saved state (S6)", function()
+  it("the handler id is on ataxiaTemp, not on the saved S", function()
+    expect(S._targetInfoH).toBeNil()
+    expect(loadTargetInfoH ~= nil).toBe(true)
+  end)
+
+  it("a saved S.ESCAPE_STALL_MAX from an old profile does not change the bound", function()
+    bounded()
+    S.ESCAPE_STALL_MAX = 9                           -- what a save of the old code brings back
+    local why = S._escapeBoundWhy()
+    S.ESCAPE_STALL_MAX = nil
+    expect(why ~= nil).toBe(true)
+    expect(S.escapeBoundLimits().stallMax).toBe(2)
   end)
 end)
 
@@ -552,6 +843,35 @@ describe("the escape bound: the real ripple boundary (mnemosyne/008 M.onRippleRe
     load(SCR .. "mnemosyne/008_Explorer.lua")
     M.onRippleReset()
     expect(ataxiaTemp.escapeBound).toBeNil()
+  end)
+end)
+
+describe("the escape bound and the Seasone phial disengage (C2)", function()
+  it("the phial's disengage is not refused by the bound", function()
+    bounded()
+    setRaw(8500)
+    load(SCR .. "mnemosyne/004_Parsers.lua")
+    M._quiet = function() return false end
+    M._treeCuringOff = true                           -- no tree watcher in this test
+    ataxiaTemp.phialBursts = 0
+    M.onSeasonePhials()                               -- tainted: leave on the first burst
+    expect(S.state).toBe("pulling")
+    expect(echoed("DISENGAGING")).toBe(true)
+    expect(echoed("NO ESCAPE ROUTE")).toBe(false)
+    M._treeCuringOff = nil
+  end)
+
+  it("a refused phial disengage prints the refusal's reason", function()
+    bounded()
+    setRaw(8500)
+    cfg.swarm.enabled = false
+    M._quiet = function() return false end
+    M._treeCuringOff = true
+    ataxiaTemp.phialBursts = 0
+    M.onSeasonePhials()
+    M._treeCuringOff = nil
+    expect(echoed("swarm tactics are off")).toBe(true)
+    expect(echoed("NO ESCAPE ROUTE")).toBe(false)
   end)
 end)
 

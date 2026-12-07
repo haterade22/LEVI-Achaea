@@ -579,7 +579,6 @@ end
 -- Record the room a retreat (or a pull) is leaving, so we can see afterwards whether it worked.
 function S._noteRetreat(from)
   if not from then return end
-  S._expectReturn(from) -- 2026-12-07: the escape bound judges the way back in (S._entryWatch)
   S._noteLanding() -- v4.7.483: a landing nobody has read yet must not be overwritten
   -- A RETREAT THAT HAS LANDED BUT NOT BEEN JUDGED IS NOT OVERWRITTEN (v4.7.378). From a death: an
   -- escape landed among four denizens, and a pull started in that room 1.2s later -- before the
@@ -743,6 +742,11 @@ end
 -- escape. S._outLeave sets it, starts the escape inside one pcall, and clears it on every path.
 local outLeaving = nil
 
+-- THE SEASONE PHIAL DISENGAGE WHILE IT STARTS (2026-12-07 review, C2): S.disengagePhial sets it for the
+-- length of its one S.disengage call. A file local for the same reason as `outLeaving`. Read only by the
+-- escape bound (S._escapeBoundWhy): a phial lock is a truelock, and the bound must not keep us in it.
+local phialLeaving = nil
+
 -- Why the spent retreat does not refuse right now, or nil: "reckless", "lethal" or "arms", and a
 -- reason. The one reader of the exemptions, so every escape path agrees (_spentRefuses, and through
 -- it _retreatBlock, the panic tumble and the tick's ladder gate).
@@ -836,28 +840,50 @@ end
 -- recovery, the cleared room, Righteous Fire), and outdoors S._retreatBlock answered nil before any
 -- latch was read. The pull cycle has MAX_PULLS and the lock retreat LOCK_RETREAT_MAX; this one had none.
 --
--- THE MEASURE (S._entryStall). At every entry into a fight room -- whatever brought us back: a pull's or
--- a hit and run's re-entry, an escape's return, a hover's landing, a walk of the sweep -- the target's id
--- and hp% are compared with the previous entry of that room. The same id and hp not lower is a STALL
--- (regen while we were away counts); hp lower, the target dead, or another target is progress, and the
--- count starts again. The first settled reading in a room is its baseline. An entry is noticed by
--- S._entryWatch (every prompt and tick): a room we left by a tactic (S._expectReturn, from
--- S._noteRetreat and the hover) is judged when we stand in it again, settled and on the ground. Its own
--- comparator: S._pullProgress needs S.pulls[cur] > 0 and refunds the pull budget, another question.
+-- THE MEASURE (S._entryStall). A room an ESCAPE left (S._noteEscape: the ladder's ground escape, the
+-- lock retreat and every disengage through S._beginEscape, the Roll Hide panic tumble; the hover in
+-- _beginEscape; the Magi kite's step out for health, mnemosyne/018) is judged at the next entry into
+-- it, whatever brought us back: the escape's return, a hover's landing, a walk of the sweep. ONE judged
+-- entry per escape: the judgement disarms the room. A pull's or a hit and run's step out is NOT an
+-- escape (2026-12-07 review, C4): those cycles hit on every visit, have their own bound (MAX_PULLS with
+-- S._pullProgress), and a counted visit armed this bound in the 4000+-hit rooms they are built for.
+-- The target's id and hp% are compared with the reading when the count last started (the SERIES
+-- REFERENCE: the baseline, or the last progress). Not lower by ESCAPE_PROGRESS_MIN is a STALL (regen
+-- while we were away counts); lower by that much, the target dead, or another target is progress, and
+-- the count starts again from that reading. Measured against the series start, not the previous entry
+-- (2026-12-07 review, S2): 80 -> 76 -> 72 is two entries of 4 points each, and a previous-entry
+-- comparison called it two stalls; it is 8 points of progress. A cycle that S._pullProgress counts as
+-- progress (the hit and run's own comparator) starts the count again too. The first settled reading
+-- in a room is its baseline. S._entryWatch (every prompt and tick) notices the entry.
 --
 -- THE BOUND. At ESCAPE_STALL_MAX (2) stalled returns into one room this ripple, the next escape its
 -- fight would start is refused (S._escapeBoundWhy): read by S._retreatBlock BEFORE its outdoor hover
--- answer, and by S._escapeRouteReady / S._routeWhyNot before theirs, so the hover is bounded as well.
--- We fight in place, as the pull bound and the lock bound do: the escape is refused with its reason,
--- and the basher keeps the room (its last stand reads S._escapeRouteReady).
+-- answer, and by S._escapeRouteReady / S._routeWhyNot before theirs, so the hover is bounded as well;
+-- the Magi kite reads it before it starts and before each step out. We fight in place, as the pull
+-- bound and the lock bound do: the escape is refused with its reason, and the basher keeps the room.
+-- The reason is STABLE (2026-12-07 review, C3): no live value in it, so the basher's DANGER line,
+-- which prints again only when the reason changes, does not print on every round.
 --
--- NOT BOUNDED: the Roll Hide panic tumble and the basher's last stand. They are the survival floor (the
--- panic sheds every pursuer at the panic floor, the stand shields at critical health); a bound on them
--- trades a regen loop for a death. Their returns still feed the count. The player's ESCAPE is an order.
+-- NOT BOUNDED (the exemptions; each is read in S._escapeBoundWhy):
+--   * the player's ESCAPE (an order); the lock retreat (S._lockLeaving: it has LOCK_RETREAT_MAX); the
+--     Seasone phial disengage (S.disengagePhial: a truelock that one tattoo cannot answer twice);
+--   * a lethal hit here or both arms out (the same causes that lift the one-retreat latch, C1);
+--   * DYING FAST: the damage watchdog or its memory (S.dyingFastRecent);
+--   * NO FLOOR (2026-12-07 review, S1). The Roll Hide panic tumble and the basher's last stand are the
+--     survival floor, and they are not bounded. But at or under the escape line (or the panic floor) a
+--     refusal is a death when neither can act: no Roll Hide / Terror (or the panic off), and no last
+--     stand (Bravado or Rimewrought, a shield breaker here, hits passed our shield here, prone on a bad
+--     leg, `bash laststand off`). Then the bound stands down and the old cycle runs: a regen loop is
+--     better than a death. Read from the floor's own gates (S._escapeFloorWhyNot), never from
+--     ataxiaBasher_lastStandWanted, which asks S._escapeRouteReady back.
+-- The returns of the exempt escapes still feed the count.
 --
 -- SESSION STATE ON ataxiaTemp, not on S: S is ataxia.mnemosyne.swarm, which is saved to disk (see
 -- S._hitRun above), and a count of stalled returns is a belief about this ripple's rooms. It is keyed
--- by the ripple too, because the tower reuses room numbers.
+-- by the ripple too, because the tower reuses room numbers. The limits are FILE LOCALS (2026-12-07
+-- review, S6): `S.X = S.X or 2` froze the number on the profile at the first save, and the load's merge
+-- puts a saved scalar over the code's, so a later change never reached that player. The nils drop the
+-- values an earlier save carried.
 --
 -- A FRESH READING ONLY (2026-12-07 review). Nothing says the game sends gmcp.IRE.Target.Info again when
 -- we come back: the prompt then still holds the hp we LEFT the target at, lower than the last entry, and
@@ -865,22 +891,30 @@ end
 -- Target.Info that came AFTER we arrived (S._noteTargetInfo stamps each one, S._noteRoomArrival each
 -- arrival and each landing). Before it the reading is unknown: no stall, no progress, the count stays.
 -- After the arrival, not after the settle: the reading the game sends on our return is the one we want,
--- and a target that is not changing sends nothing more until we hit it.
+-- and a target that is not changing sends nothing more until we hit it. The judged value is the one IN
+-- that Target.Info (S3): the denizen state is copied from gmcp only on the prompt (ataxia/010_Prompt_
+-- Running.lua:104), so on the vitals event it can still hold the value we left the target at.
 --
 -- A MARGIN (2026-12-07 review, our choice): progress is a target at least ESCAPE_PROGRESS_MIN (5) points
--- lower than at the last entry. Any lower point counted before, so a target that healed back to nearly
--- full each time escaped the bound; 5 points is about one of our blows, so a chip that one blow explains
--- (or that the first reading after a hit picks up) is still a stall.
-S.ESCAPE_STALL_MAX = S.ESCAPE_STALL_MAX or 2
-S.ESCAPE_PROGRESS_MIN = S.ESCAPE_PROGRESS_MIN or 5
-S.ENTRY_WAIT = S.ENTRY_WAIT or 10 -- seconds a return waits for a fresh reading of its target, then is not judged
+-- lower than the series reference. 5 points is about one of our blows, so a chip that one blow explains
+-- (or that the first reading after a hit picks up) is still a stall; two such chips add up to progress.
+local ESCAPE_STALL_MAX = 2
+local ESCAPE_PROGRESS_MIN = 5
+local ENTRY_WAIT = 10 -- seconds a return waits for a fresh reading of its target, then is not judged
+S.ESCAPE_STALL_MAX, S.ESCAPE_PROGRESS_MIN, S.ENTRY_WAIT = nil, nil, nil
+function S.escapeBoundLimits()
+  return { stallMax = ESCAPE_STALL_MAX, progressMin = ESCAPE_PROGRESS_MIN, entryWait = ENTRY_WAIT }
+end
 
--- Each gmcp.IRE.Target.Info the game sends (the handler at the end of this file): when, and about whom.
+-- Each gmcp.IRE.Target.Info the game sends (the handler at the end of this file): when, about whom, and
+-- the health it says (nil when it sends none, or "-1": no data).
 function S._noteTargetInfo()
   local info = gmcp and gmcp.IRE and gmcp.IRE.Target and gmcp.IRE.Target.Info
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.targetInfoAt = now()
   ataxiaTemp.targetInfoId = info and tonumber(info.id) or nil
+  local hp = info and info.hpperc ~= nil and tonumber((tostring(info.hpperc):gsub("%%", ""))) or nil
+  ataxiaTemp.targetInfoHp = (hp and hp >= 0) and hp or nil
 end
 
 -- Each arrival: a new room number, or the same room left or reached through the air (a hover's takeoff
@@ -903,8 +937,9 @@ function S._readingFresh(id)
   local at = tonumber(ataxiaTemp and ataxiaTemp.targetInfoAt)
   if not (type(A) == "table" and tonumber(A.at)) then return false, "no arrival noted" end
   if not at or at < A.at then return false, "no fresh reading of the target since we came back" end
-  if ataxiaTemp.targetInfoId ~= nil and ataxiaTemp.targetInfoId ~= id then
-    return false, "the last Target.Info since we came back is about another denizen (" .. tostring(ataxiaTemp.targetInfoId) .. ")"
+  -- The id must match (triggers review E2): a Target.Info with no id that parses is not a reading of ours.
+  if ataxiaTemp.targetInfoId ~= id then
+    return false, "the last Target.Info since we came back is not about our target (" .. tostring(ataxiaTemp.targetInfoId) .. ")"
   end
   return true
 end
@@ -941,19 +976,49 @@ function S._entryReading()
   return id, hp
 end
 
--- A tactic is leaving `room` (a ground retreat, a pull, a hit and run's step out, a hover): the next
--- time we stand in it, the entry is judged.
+-- An ESCAPE is leaving `room` (S._noteEscape, the hover, the Magi kite's step out for health): the next
+-- time we stand in it, the entry is judged, once.
 function S._expectReturn(room)
   if room == nil then return end
   local EB = S._escapeBoundState()
   local rec = EB.rooms[room] or { stalls = 0 }
   EB.rooms[room] = rec
   rec.armed = true
+  -- The target's health as we leave it (S5): a return above it is "it healed while we were away".
+  -- In a pcall: this runs inside every escape's start (S._noteEscape), and a fault in a reading for a
+  -- message must never stop the escape.
+  local okR, id, hp = pcall(S._entryReading)
+  if okR then rec.leftId, rec.leftHp = id, hp else rec.leftId, rec.leftHp = nil, nil end
+end
+
+-- An escape's retreat record: the pursuit check and the latch (S._noteRetreat), and the escape bound's
+-- judged return (S._expectReturn). A pull and a hit and run's step out call S._noteRetreat alone (C4).
+function S._noteEscape(from)
+  if not from then return end
+  S._expectReturn(from)
+  S._noteRetreat(from)
+end
+
+-- A cycle that S._pullProgress counted as progress (2026-12-07 review, S2): the escape bound's count in
+-- `cur` starts again from this reading. The hit and run's comparator is its own; its progress is ours.
+function S._escapeBoundProgress(cur, why)
+  local EB = ataxiaTemp and ataxiaTemp.escapeBound
+  local rec = cur ~= nil and type(EB) == "table" and type(EB.rooms) == "table" and EB.rooms[cur]
+  if not rec then return end
+  local had = rec.stalls or 0
+  rec.stalls = 0
+  local id, hp = S._entryReading()
+  if id then rec.id, rec.hp, rec.ref, rec.at = id, hp, hp, now() end
+  if had > 0 then
+    S._why("note", "room " .. tostring(cur) .. ": " .. tostring(why) .. " -- the escape bound counts again from 0 (it had "
+      .. had .. ")")
+  end
 end
 
 -- JUDGE AN ENTRY INTO `cur`. Returns true (a stall), false (progress, another target, or the baseline),
 -- or nil (no reading, or `needFresh` and the reading is not fresh: nothing stored, the count stays);
--- then the room's count; then the reason. S._entryWatch asks with `needFresh` for every return.
+-- then the room's count; then the reason. S._entryWatch asks with `needFresh` for every return, and
+-- then judges the health IN the fresh Target.Info (S3), not the prompt's copy of it.
 function S._entryStall(cur, needFresh)
   if cur == nil then return nil, 0, "no room" end
   local EB = S._escapeBoundState()
@@ -963,45 +1028,54 @@ function S._entryStall(cur, needFresh)
   if needFresh then
     local fresh, fwhy = S._readingFresh(id)
     if not fresh then return nil, (rec and rec.stalls) or 0, fwhy end
+    local sent = tonumber(ataxiaTemp.targetInfoHp)
+    if sent and ataxiaTemp.targetInfoId == id then hp = sent end
   end
-  local max = tonumber(S.ESCAPE_STALL_MAX) or 2
+  local max = ESCAPE_STALL_MAX
   if not rec then rec = { stalls = 0 }; EB.rooms[cur] = rec end
   local prevId, prevHp = rec.id, tonumber(rec.hp)
+  local ref = tonumber(rec.ref) or prevHp
   rec.id, rec.hp, rec.at = id, hp, now()
   if prevId == nil or prevHp == nil then
-    rec.stalls = 0
+    rec.stalls, rec.ref = 0, hp
     return false, 0, "baseline"
   end
   if prevId ~= id then
     local had = rec.stalls or 0
-    rec.stalls = 0
+    rec.stalls, rec.ref = 0, hp
     S._why("note", "room " .. tostring(cur) .. ": another target (" .. denizenName(id) .. ", was " .. tostring(prevId)
       .. ") -- no stall; the escape bound counts again from 0" .. (had > 0 and (" (it had " .. had .. ")") or ""))
     return false, 0, "another target"
   end
-  if hp <= prevHp - (tonumber(S.ESCAPE_PROGRESS_MIN) or 5) then
+  if hp <= ref - ESCAPE_PROGRESS_MIN then
     local had = rec.stalls or 0
-    rec.stalls = 0
-    S._why("note", "room " .. tostring(cur) .. ": " .. denizenName(id) .. " " .. prevHp .. "% -> " .. hp
-      .. "% since the last entry -- progress; the escape bound counts again from 0" .. (had > 0 and (" (it had " .. had .. ")") or ""))
+    rec.stalls, rec.ref = 0, hp
+    S._why("note", "room " .. tostring(cur) .. ": " .. denizenName(id) .. " " .. ref .. "% -> " .. hp
+      .. "% since the count started -- progress; the escape bound counts again from 0" .. (had > 0 and (" (it had " .. had .. ")") or ""))
     return false, 0, "progress"
   end
   rec.stalls = (rec.stalls or 0) + 1
-  local line = "room " .. tostring(cur) .. ": " .. denizenName(id) .. " is at " .. hp .. "% (" .. prevHp
-    .. "% at the last entry)"
+  -- S5: "it healed" only when the reading rose: above the health we left it at, else the last entry.
+  local left = (rec.leftId == id) and tonumber(rec.leftHp) or nil
+  rec.rose = hp > (left or prevHp)
+  rec.leftId, rec.leftHp = nil, nil
+  local trend = rec.rose and "it healed while we were away" or "no progress since we came back"
+  local line = "room " .. tostring(cur) .. ": " .. denizenName(id) .. " is at " .. hp .. "% (" .. ref
+    .. "% when the count started" .. ((prevHp ~= ref) and (", " .. prevHp .. "% at the last entry") or "") .. ")"
   if rec.stalls >= max then
     S._decide("hold", "<indian_red>ESCAPE BOUND<reset> -- back in " .. line .. ", " .. rec.stalls
-      .. " stalled returns this ripple (the limit is " .. max .. "): it heals while we are away, so the next escape "
+      .. " stalled returns this ripple (the limit is " .. max .. "): " .. trend .. ", so the next escape "
       .. "from this room fights here instead.", "escape")
   else
     S._decide("stall", "<grey>stalled return " .. rec.stalls .. "/" .. max .. "<reset> -- " .. line
-      .. "; it healed while we were away.")
+      .. "; " .. trend .. ".")
   end
   return true, rec.stalls, "stall"
 end
 
 -- EVERY PROMPT AND TICK (S.onVitals, S.onTick): note where we are, mark the rooms we are away from, and
--- judge a return once we stand in the room settled and on the ground. In the room with nothing to
+-- judge a return once we stand in the room settled and on the ground. A judged return (or one not
+-- judged for ENTRY_WAIT) disarms the room: one judgement per escape (C4). In the room with nothing to
 -- judge, it takes the baseline, and a different target there (the old one died, or the basher took
 -- another) starts a new count.
 function S._entryWatch()
@@ -1023,16 +1097,16 @@ function S._entryWatch()
     local judged
     if id then judged, _, why = S._entryStall(cur, true) end -- a fresh reading only (2026-12-07 review)
     if judged ~= nil then
-      rec.away = false
+      rec.away, rec.armed = false, false
     elseif not (M._roomHasDenizens and M._roomHasDenizens()) then
       rec.away, rec.armed = false, false
       local had = rec.stalls or 0
-      rec.id, rec.hp, rec.stalls = nil, nil, 0
+      rec.id, rec.hp, rec.ref, rec.stalls = nil, nil, nil, 0
       S._why("note", "back in room " .. tostring(cur) .. ": no denizen here -- the target is gone; the escape bound counts "
         .. "again from 0" .. (had > 0 and (" (it had " .. had .. ")") or ""))
-    elseif (t - EB.curSince) > (tonumber(S.ENTRY_WAIT) or 10) then
-      rec.away = false
-      S._why("hold", "back in room " .. tostring(cur) .. ": " .. tostring(why) .. " for " .. (tonumber(S.ENTRY_WAIT) or 10)
+    elseif (t - EB.curSince) > ENTRY_WAIT then
+      rec.away, rec.armed = false, false
+      S._why("hold", "back in room " .. tostring(cur) .. ": " .. tostring(why) .. " for " .. ENTRY_WAIT
         .. " s -- this return is not judged", "stall check")
     end
     return
@@ -1043,7 +1117,7 @@ function S._entryWatch()
     S._entryStall(cur) -- the baseline
   elseif rec.id ~= id then
     local had = rec.stalls or 0
-    rec.id, rec.hp, rec.at, rec.stalls = id, hp, t, 0
+    rec.id, rec.hp, rec.ref, rec.at, rec.stalls = id, hp, hp, t, 0
     if had > 0 then
       S._why("note", "room " .. tostring(cur) .. ": the target is now " .. denizenName(id) .. " -- the escape bound counts "
         .. "again from 0 (it had " .. had .. ")")
@@ -1051,23 +1125,58 @@ function S._entryWatch()
   end
 end
 
+-- CAN A SURVIVAL FLOOR CATCH US HERE (2026-12-07 review, S1)? Nil when one can: the Roll Hide / Terror
+-- panic tumble (the panic on), or the basher's last stand. Else the reason neither can. The floor's OWN
+-- gates, read directly: never ataxiaBasher_lastStandWanted, which asks S._escapeRouteReady, which asks
+-- the bound (a loop). Side-effect-free, except that ataxiaBasher_shieldPassHere forgets the room of an
+-- old pass when we stand elsewhere (its own rule).
+function S._escapeFloorWhyNot()
+  if S._cfg().panic ~= false and S._shedsPursuers() then return nil end
+  if not ataxiaBasher then return "no basher loaded" end
+  if ataxiaBasher.lastStand == false then return "the last stand is off (bash laststand on)" end
+  if not ataxiaBasher_lastStandCritical then return "no last stand loaded" end
+  if ataxiaBasher_bravado and ataxiaBasher_bravado() then return "Bravado: no shield" end
+  if ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead() then return "Rimewrought: no tattoos, no shield" end
+  local breaker = ataxiaBasher_shieldBreakerHere and ataxiaBasher_shieldBreakerHere()
+  if breaker then return tostring(breaker) .. " breaks shields" end
+  if ataxiaBasher_shieldPassHere and ataxiaBasher_shieldPassHere() then return "hits passed our shield in this room" end
+  local legs = ataxiaBasher_proneNoShield and ataxiaBasher_proneNoShield()
+  if legs then return legs end
+  return nil
+end
+
+-- At or under the escape line, or raw health at the panic floor: the moment a floor must act. The last
+-- stand's own definition when it is loaded (basher/001), so the bound stands down where a stand would start.
+local function boundCritical()
+  local hp = hppFresh()
+  if ataxiaBasher_lastStandCritical then return ataxiaBasher_lastStandCritical(hp) end
+  return hp <= S.escapeLine()
+end
+
 -- Why the fight in this room may not start another escape, or nil. Side-effect-free (S._retreatBlock's
--- rule). Nil, and so no refusal, when: the player's ESCAPE starts (an order); fewer than
--- ESCAPE_STALL_MAX stalled returns here this ripple; the target counted is no longer our target here.
+-- rule). Nil, and so no refusal, when: fewer than ESCAPE_STALL_MAX stalled returns here this ripple; the
+-- target counted is no longer our target here; or an exemption holds (the header above: the player's
+-- ESCAPE, the lock retreat, the phial disengage, a lethal hit, both arms out, dying fast, no floor).
+-- The text has no live value in it (C3): the same bound gives the same reason on every round.
 function S._escapeBoundWhy()
-  if outLeaving then return nil end
+  if outLeaving or phialLeaving or S._lockLeaving then return nil end
   local cur = M.map and M.map.current
   local EB = ataxiaTemp and ataxiaTemp.escapeBound
   if cur == nil or type(EB) ~= "table" or type(EB.rooms) ~= "table" then return nil end
   if EB.ripple ~= ((M.run and tonumber(M.run.ripple)) or 0) then return nil end
   local rec = EB.rooms[cur]
-  local max = tonumber(S.ESCAPE_STALL_MAX) or 2
+  local max = ESCAPE_STALL_MAX
   if not rec or (rec.stalls or 0) < max then return nil end
   if tonumber(target) ~= rec.id or not presentHere(rec.id) then return nil end
-  local _, hp = S._targetHp()
+  if S._lethalHit() then return nil end -- C1: the latch's exemptions (S._spentExemption)
+  if S._armsOut() then return nil end
+  if (ataxiaBasher_isDamageRateExtreme and ataxiaBasher_isDamageRateExtreme()) or S.dyingFastRecent() then return nil end
+  if boundCritical() and S._escapeFloorWhyNot() then return nil end -- S1: nothing would catch us
+  local ref = tonumber(rec.ref) or tonumber(rec.hp)
   return rec.stalls .. " stalled returns into room " .. tostring(cur) .. " this ripple: " .. denizenName(rec.id)
-    .. " is at " .. tostring(hp or "?") .. "% (" .. tostring(rec.hp) .. "% when we came back) -- it heals while we "
-    .. "are away, so we fight it here (the limit is " .. max .. ")"
+    .. " was at " .. tostring(rec.hp) .. "% when we came back (" .. tostring(ref) .. "% when the count started) -- "
+    .. (rec.rose and "it healed while we were away" or "no progress since we came back")
+    .. ", so we fight it here (the limit is " .. max .. ")"
 end
 
 -- ---------------------------------------------------------------------------
@@ -1576,6 +1685,7 @@ function S._pullProgress(cur, n, g)
   local fewerGreaters = snap.g and g < snap.g
   if n < snap.n or chipped or fewerGreaters then
     S.pulls[cur] = 0
+    S._escapeBoundProgress(cur, "the hit and run made progress") -- 2026-12-07 review (S2): its progress is ours
     S._decide("hit-and-run continues", "progress since last pull ("
       .. (n < snap.n and (snap.n .. "->" .. n .. " denizens")
         or (fewerGreaters and (snap.g .. "->" .. g .. " greaters"))
@@ -3427,7 +3537,7 @@ function S._maybePanic(hpNow, dyingFast)
   -- active, and that flush must never land on top of our tumble.
   S.reset("panic tumble")
   S._spendExemption(dir) -- 2026-11-20 / v4.7.514: a tumble on an exemption says why (reckless: used up)
-  S._noteRetreat(M.map and M.map.current) -- v4.7.482: its landing spends the one retreat too
+  S._noteEscape(M.map and M.map.current) -- v4.7.482: its landing spends the one retreat too; 2026-12-07: a judged return
   -- 2026-12-04: count the panics out of this room; from the second, the sweep holds its door (008 M._panicHeld).
   if M._notePanicRoom then M._notePanicRoom(M.map and M.map.current) end
   -- Free-queued, not raw: at panic HP the balance is usually spent mid-round, and a raw
@@ -4128,7 +4238,7 @@ function S._beginEscape(why)
   S._escapeNo = nil
   S._spendExemption(shortBack) -- 2026-11-20 / v4.7.514: an escape on an exemption says why
   S._fled = { room = M.map and M.map.current, at = now() }
-  S._noteRetreat(M.map and M.map.current)
+  S._noteEscape(M.map and M.map.current) -- 2026-12-07: an escape, so its return is judged (the escape bound)
   S._escaping = true -- v4.7.378: wherever this lands, we heal there before moving on
   S.escapeOn(why or "low HP")
   S._escapeStartedAt = now()
@@ -4249,6 +4359,20 @@ function S.disengage(reason)
   S._decide("disengage", "<indian_red>DISENGAGE<reset>" .. (reason and (" (" .. reason .. ")") or "")
     .. " -- breaking off rather than trading.")
   return true
+end
+
+-- THE SEASONE PHIAL DISENGAGE (mnemosyne/004 M.onSeasonePhials; 2026-12-07 review, C2). S.disengage with
+-- the escape bound lifted for this one call: a repeat phial burst is a truelock that one tree tattoo
+-- cannot answer twice, and a bound that keeps us in it trades a regen loop for a death. Every other gate
+-- of the disengage still refuses (bound by webs, a queued last-stand shield, the one-retreat latch,
+-- followed, Prey, no route). The flag is a file local, set and cleared around ONE pcall. Returns as
+-- S.disengage: true, or false and the reason.
+function S.disengagePhial(reason)
+  phialLeaving = { why = reason }
+  local okCall, ok, why = pcall(S.disengage, reason)
+  phialLeaving = nil
+  if not okCall then return false, "the disengage failed: " .. tostring(ok) end
+  return ok, why
 end
 
 -- ---------------------------------------------------------------------------
@@ -6029,13 +6153,20 @@ S._roomH = registerAnonymousEventHandler("gmcp.Room", function()
   pcall(S.escapeCheckRoom)
   pcall(S._hitRunArrived) -- 2026-12-01: in, hit, out -- after escapeCheckRoom ends the next door's escape mode
   pcall(S._noteAirborne) -- v4.7.321: a hover's takeoff, noted when it happens (see _noteAirborne)
-  pcall(S._noteRoomArrival) -- 2026-12-07: the escape bound reads a target's health only after this
+  -- 2026-12-07: the escape bound reads a target's health only after this. On the prefix event on purpose
+  -- (triggers review E1): it stamps only when the room number or the flying flag changes, so the other
+  -- gmcp.Room.* events change nothing, and a flight change need not come with a new Room.Info.
+  pcall(S._noteRoomArrival)
 end)
 
 -- 2026-12-07: when the game sends our target's health (the escape bound's fresh reading, S._readingFresh).
--- The exact event, as the limb counter window registers it (levi_scripts/windows/001).
-if S._targetInfoH then pcall(killAnonymousEventHandler, S._targetInfoH) end
-S._targetInfoH = registerAnonymousEventHandler("gmcp.IRE.Target.Info", function() pcall(S._noteTargetInfo) end)
+-- The exact event, as the limb counter window registers it (levi_scripts/windows/001). The id on
+-- ataxiaTemp (2026-12-07 review, S6): S is saved, and the load's merge would put an earlier session's id
+-- there, which a reload then killed (another script's handler). S._targetInfoH is CLEARED, never killed.
+S._targetInfoH = nil
+ataxiaTemp = ataxiaTemp or {}
+if ataxiaTemp.mnemTargetInfoH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemTargetInfoH) end
+ataxiaTemp.mnemTargetInfoH = registerAnonymousEventHandler("gmcp.IRE.Target.Info", function() pcall(S._noteTargetInfo) end)
 
 -- Manual `bash` toggle mid-tactic: the basher going away invalidates everything.
 if S._bashOffH then pcall(killAnonymousEventHandler, S._bashOffH) end

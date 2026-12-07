@@ -1426,18 +1426,23 @@ function M.onSeasonePhials()
     -- `_phialTreeStop()` branch and tear down the whole watcher. That asynchrony is exactly
     -- why the existing code arms at t+1 instead of firing at t+0.
     if not tainted then ataxiaTemp.phialSpendTree = true end
+    -- The escape bound does not refuse this disengage (S.disengagePhial, 2026-12-07 review): a phial
+    -- lock is not the regen loop the bound is for. The older S.disengage is the fallback.
     local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
-    local out = S and S.disengage and S.disengage("phial burst #" .. bursts)
+    local leave = S and (S.disengagePhial or S.disengage)
+    local out, whyNot = false, "the swarm module is not loaded"
+    if leave then out, whyNot = leave("phial burst #" .. bursts) end
     if not M._quiet() then
       if out then
         M.echo("<indian_red>PHIAL BURST #" .. bursts .. "<reset> -- <yellow>DISENGAGING<reset>"
           .. " (one tattoo cannot answer repeat locks)"
           .. (tainted and "; tree TAINTED." or "; tree unbanked."))
       else
-        -- No route out: say so plainly. This is the case that killed us, and a silent
-        -- failure here would read exactly like a successful disengage.
-        M.echo("<indian_red>PHIAL BURST #" .. bursts .. "<reset> -- <indian_red>NO ESCAPE ROUTE"
-          .. "<reset>" .. (tainted and "; tree TAINTED" or "; tree unbanked") .. ", fighting it out.")
+        -- Say the disengage's own reason (2026-12-07 review): this is the case that killed us,
+        -- and "NO ESCAPE ROUTE" was printed for every refusal, the swarm switched off included.
+        M.echo("<indian_red>PHIAL BURST #" .. bursts .. "<reset> -- <indian_red>NOT LEAVING<reset>: "
+          .. tostring(whyNot or "the disengage refused")
+          .. (tainted and "; tree TAINTED" or "; tree unbanked") .. ", fighting it out.")
       end
     end
     return

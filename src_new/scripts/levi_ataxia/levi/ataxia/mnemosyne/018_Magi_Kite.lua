@@ -95,7 +95,8 @@ packageName: ''
         K.FOLLOW_MAX.
       * it does not start (K.wanted) on Prey, pursuit (S._pursued), a boon that sheds pursuers (the
         panic tumble owns that), a lethal hit here (the ladder leaves without a cast), lava, a
-        recovery, a tumble or escape in flight, or a last stand already holding.
+        recovery, a tumble or escape in flight, or a last stand already holding; nor in a room the
+        escape bound holds (S._escapeBoundWhy, mnemosyne/009, 2026-12-07), which each step out reads too.
       * it stops (K.stop, with the reason echoed) on: no cleared room next door, a step that never
         happened, the denizens following K.FOLLOW_MAX steps in a row, a lethal hit in the cast phase,
         going back being unsafe (then the ground recovery heals here, S._recoverHere), the fight
@@ -585,6 +586,11 @@ function K.wanted(hp, cause, opts)
   if lethal and live and not cause then
     return false, "LETHAL: " .. tostring(lwhy) .. " -- no cast here, the ladder leaves now", say
   end
+  -- THE ESCAPE BOUND (mnemosyne/009 S._escapeBoundWhy; 2026-12-07 review, C5): the kite is the Magi's
+  -- escape, so a room with two stalled returns this ripple starts none. The bound's own exemptions (a
+  -- lethal hit, dying fast, no survival floor at critical health, ...) are read inside it.
+  local bound = sw._escapeBoundWhy and sw._escapeBoundWhy()
+  if bound then return false, "the escape bound: " .. tostring(bound), say end
   if denizens() == 0 then return false, "no denizen here", say end
   -- A way out: the sky (v4.7.531), else a cleared room next door.
   local nofly = K.flyWhyNot()
@@ -632,7 +638,8 @@ function K.start(hp, cause, hot)
   local escLine = (sw.escapeLine and sw.escapeLine()) or tonumber(s.escapeAt) or 35
   ataxiaTemp.magiKiteCoolUntil, ataxiaTemp.magiKiteCoolWhy = nil, nil
   ataxiaTemp.magiKite = { phase = "cast", fight = cur(), at = t, phaseAt = t, arrivedAt = t - K.SETTLE,
-                          follows = 0, cycles = 0, misses = 0, cause = cause, hot = hot }
+                          follows = 0, cycles = 0, misses = 0, cause = cause, hot = hot,
+                          byRoom = hot ~= nil } -- 2026-12-07: started by the room's blows, not by health (C5)
   -- The room's blow sum from the start (fix review 2026-12-04): a cast line before the room's denizen list
   -- would otherwise leave k.hotSum nil, and the heal-up next door would read 0 blows.
   if hot then noteHot(ataxiaTemp.magiKite) end
@@ -982,9 +989,27 @@ end
 function K.leaveNow(k, why)
   k = k or st()
   if not k then return false, "no kite" end
-  if cur() == k.fight then noteHot(k) end
+  local sw = S()
+  local inFight = cur() == k.fight
+  if inFight then
+    -- THE ESCAPE BOUND (2026-12-07 review, C5): each step out reads it as the ladder does. Reached in the
+    -- middle of a kite (the returns of this kite are counted), the kite ends and we fight here.
+    local bound = sw and sw._escapeBoundWhy and sw._escapeBoundWhy()
+    if bound then
+      K.stop("NOT leaving -- the escape bound: " .. tostring(bound))
+      return false, bound
+    end
+    noteHot(k)
+  end
+  -- A KITE STARTED FOR HEALTH IS THE MAGI'S ESCAPE: its way back in is a judged return (S._expectReturn).
+  -- A kite started by the room's blows (k.byRoom, one cast per visit) is a hit and run, and is not
+  -- counted, as the swarm's hit and run is not (C4).
+  local function counted()
+    if inFight and not k.byRoom and sw and sw._expectReturn then sw._expectReturn(k.fight) end
+  end
   local nofly = K.flyWhyNot(k)
   if not nofly then
+    counted()
     decide("fly", tostring(why) .. ": outdoors, flight is possible")
     flyUp(tostring(why) .. " -- flying up")
     return true
@@ -994,6 +1019,7 @@ function K.leaveNow(k, why)
     K.stop(tostring(dwhy or "no exit") .. noFlyNote(nofly) .. " -- cannot leave (" .. tostring(why) .. ")", { cool = true })
     return false, (dwhy or "no exit") .. noFlyNote(nofly)
   end
+  counted()
   decide("step " .. tostring(dir), tostring(why) .. ": a cleared room next door", { skip = { { "fly", nofly } } })
   go(dir, "out", tostring(why) .. " -- stepping out" .. noFlyNote(nofly))
   return true
