@@ -35,6 +35,8 @@ patterns:
   type: 1
 ]]--
 
+-- The bash alias (ataxia/003, stage A): our `lvbash` ran, so the next rebuild queues it again (never here).
+if ataxiaBasher_bashRan then ataxiaBasher_bashRan(matches[2]) end
 queue_Scan(matches[2]:lower())
 -- The wade log (mnemosyne/020) stamps the pick of a basher round on the line that runs its command.
 if ataxiaWades and ataxiaWades.onRan then ataxiaWades.onRan(matches[2]) end

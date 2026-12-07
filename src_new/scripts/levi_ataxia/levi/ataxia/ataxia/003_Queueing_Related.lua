@@ -517,6 +517,8 @@ end
 -- Triggers 001 and 007: the game held `text` for a recovery ("... was added to your balance queue.").
 -- Only a command that names the target counts, so a held `touch shield` does not cost a clear below.
 function ataxia_roundHeld(text)
+  -- The bash alias (below) keeps its own stamp; with its flag off this returns at once.
+  if ataxiaBasher_bashHeld then ataxiaBasher_bashHeld(text) end
   if ataxia_roundMode() ~= "alias" or type(text) ~= "string" then return end
   if type(target) == "string" and target ~= "" and text:lower():find(target:lower(), 1, true) then
     roundState().heldAt = getEpoch()
@@ -820,6 +822,18 @@ function ataxia_proneShieldFilter(cmd)
   local verb, qtype, payload = cmd:match("^%s*[Qq][Uu][Ee][Uu][Ee]%s+(%a+)%s+([%w!]+)%s+(.+)$")
   if not verb then return cmd end
   verb, qtype = verb:lower(), qtype:lower()
+  -- The bash alias's queue line (`queue add free lvbash`, below): a `free` entry runs while we are prone,
+  -- and its attack would take the balance the queued stand needs. It clears nothing, so it is held, not
+  -- treated as a clear. A move ends the hold as below; `lvbash` is not a move (not in ataxia_CHAIN_ALIASES).
+  if verb == "add" and payload:lower():match("^%s*" .. ataxiaBasher_BASH_ALIAS .. "%s*$") then
+    if not ataxia_proneShieldHolding() then return cmd end
+    if proneHoldIsMove(payload) then
+      ataxia_proneShieldHoldEnd("a move replaced the queue (leaving outranks the shield)")
+      return cmd
+    end
+    ataxia_proneShieldHeldSay("the bash alias's `queue add`")
+    return ""
+  end
   if not (verb == "addclearfull" or (verb == "addclear" and PRONE_HOLD_CLEARS[qtype])) then return cmd end
   local body = payload:lower():match("^%s*(.-)%s*$")
   if body == "touch shield" or body == "stand" then return cmd end -- our own two entries
@@ -830,4 +844,373 @@ function ataxia_proneShieldFilter(cmd)
   end
   ataxia_proneShieldHeldSay("`queue " .. verb .. " " .. qtype .. "`")
   return ""
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- THE BASH ROUND AS ONE SERVER ALIAS (stage A, 2026-12-07; docs/plans/alias-bash-round.md). OFF by
+-- default: `ataxia.settings.bashDelivery[<class>]` is nil (raw) until `aconfig bashround alias`.
+--
+-- THE PROBLEM. The basher rebuilds its round up to every 0.3 s and sent `queue addclearfull freestand
+-- stand;<round>` (basher/001). Mudlet splits the `;`: only `stand` was queued, the round went raw (the
+-- round shim above; CONFLICTS #53). On that path 15.8% (Monk) to 33.3% (Infernal) of the queued attacks
+-- fired outdated, and the ADDCLEARFULL deleted a queued shield, rider or DIAGNOSE
+-- (kb/mechanics/balance-and-queueing.md; .claude/AGENTS.md, "must hold the dispatcher").
+--
+-- THE FIX. One alias, `lvbash`, on the `free` queue. A `free` entry has no upright condition, so the body
+-- starts with `stand`, as the round shim's does. The game reads the body when the entry fires, so:
+--   * the body changed     -> `setalias lvbash stand/<round>`, through `send` (the decision log sees it);
+--   * no entry of ours     -> `queue add free lvbash`. One entry, queued again only after its run line
+--                             (`Running queued free command: LVBASH`, trigger clean-up/001) or after a
+--                             line that empties the queue; never inside the run-line trigger (a double swing);
+--   * a hold               -> the no-op body, once, and no queue line (ataxiaBasher_bashIdle);
+--   * the same round again -> nothing at all: a REPLAY is a body that stays byte-identical.
+-- `queue add` deletes nothing, so a queued shield, rider or DIAGNOSE survives the rebuilds.
+--
+-- Not reused from the round shim: its cadence (a queue line on every press), its `lv<type>` names, its
+-- slowed-round pick (a Monk PvP rule), and ataxia_CHAIN_ALIASES (proneHoldIsMove would read `lvbash` as a
+-- move and end the prone shield hold). Reused: its cap, its raw list and its registry (`rs.aliases`), so
+-- ataxia_roundRan maps LVBASH back to the chain for the run-line readers (queue_Scan, the wade log).
+--
+-- UNVERIFIED, none in kb/raw (the plan's "Game lines owed"): the run line's form for LVBASH, what the idle
+-- body prints, a second `queue add free lvbash` while one waits, and the order of `freestand` and `free`.
+-- State: ataxiaTemp.bashSend, never the saved ataxia or ataxiaBasher tables.
+-- ---------------------------------------------------------------------------------------------
+ataxiaBasher_BASH_ALIAS = "lvbash"
+-- The no-op body. UNVERIFIED: whether ECHO is a player command and what it prints (the plan's line 2).
+-- It runs only when an entry queued before a hold fires during it, and it spends no balance either way.
+ataxiaBasher_BASH_IDLE_BODY = "echo lvbash idle"
+-- Balance and equilibrium up this long, our entry queued, and no run line: the entry is lost.
+ataxiaBasher_BASH_WATCHDOG_SECS = 1.5
+local BASH_QUEUE_LINE = "queue add free " .. ataxiaBasher_BASH_ALIAS
+
+-- While one of these is on, a `free` entry cannot run, so the watchdog does not count the wait. The
+-- basher's own two gate lists: basher/001 ATTACK_GATE_AFFS and genrunning/004 HARD_AFFS.
+local BASH_FREE_STOPS = { "paralysis", "aeon", "peace", "transfixation", "webbed", "impaled", "constricted",
+  "deepsleep", "entangled", "unconsciousness", "snared", "sleep", "stun" }
+
+local function bashNow() return (getEpoch and getEpoch()) or os.time() end
+
+local function bashAffOn(k)
+  local v = ataxia and ataxia.afflictions and ataxia.afflictions[k]
+  if v == nil or v == false then return false end
+  if type(v) == "number" then return v > 0 end
+  return true
+end
+
+local function bashClass()
+  local class = gmcp and gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.class
+  return type(class) == "string" and class:lower() or ""
+end
+
+-- "alias", or "raw" and the reason.
+function ataxiaBasher_bashMode()
+  local flags = ataxia and ataxia.settings and ataxia.settings.bashDelivery
+  if type(flags) ~= "table" then return "raw", "bashround was never set (raw is the default)" end
+  local class = bashClass()
+  if flags[class] == "alias" then return "alias" end
+  return "raw", "bashround is raw for " .. (class ~= "" and class or "this class")
+end
+
+-- Transient, on ataxiaTemp. A restart empties it, so the next round sets the alias again.
+--   body      the alias text we last sent        queued     true while our entry may wait in the queue
+--   queuedAt  when we queued it                  pullAt     a pull's step out (`lvmove`) waits behind it
+--   idleWhy   why the body is the no-op          readySince balance, equilibrium and no free-stop since
+--   cycle     ataxiaBasher_attack's count        roundCycle the cycle that sent a round
+--   lastHold  the cycle's last hold reason       heldAt     the game held a command that names the target
+--   n         counts: setalias, add, ran, reset, watchdog, raw (for the kb_timing scoreboard)
+local function bashState()
+  ataxiaTemp = ataxiaTemp or {}
+  local bs = ataxiaTemp.bashSend
+  if not bs then
+    bs = { queued = false, cycle = 0, n = { setalias = 0, add = 0, ran = 0, reset = 0, watchdog = 0, raw = 0 } }
+    ataxiaTemp.bashSend = bs
+  end
+  return bs
+end
+
+-- One frame-free record in the decision log (misc_scripts/034), only while it is on.
+local function bashRecord(action, why)
+  local W = ataxiaWhy
+  if not (ataxia_decision and W and W.on and W.on()) then return end
+  ataxia_decision("bashround", action, why)
+end
+
+-- The body for the chain and the queue lines that go after our entry; or nil and why the round goes raw.
+local function bashPlan(chain)
+  local sep = ataxia and ataxia.settings and ataxia.settings.separator
+  if type(sep) == "string" and sep ~= "" and sep ~= ";" then
+    chain = chain:gsub((sep:gsub("%p", "%%%0")), ";")
+  end
+  local pieces, after = { "stand" }, {}
+  for piece in chain:gmatch("[^;]+") do
+    piece = piece:match("^%s*(.-)%s*$")
+    local low = piece:lower()
+    if low:find("^queue%s") then
+      -- A queue line of the round (the pull's `queue add free lvmove`, mnemosyne/009 S.decorate) goes
+      -- after our entry, never inside the body. One that clears would delete our entry.
+      if low:match("^queue%s+(%a+)") ~= "add" then
+        return nil, "the round holds `" .. piece .. "`, which would clear our entry"
+      end
+      after[#after + 1] = piece
+    elseif low ~= "" and low ~= "stand" then
+      if piece:find("[/%%{]") then return nil, "a command holds / % or {" end
+      local first, last = low:match("^(%S+)"), low:match("(%S+)$")
+      if ROUND_MOVES[last] or PRONE_HOLD_MOVERS[first] then return nil, "a move in the round (" .. piece .. ")" end
+      if ROUND_RAW[low] or ROUND_RAW[first] then return nil, "`" .. piece .. "` stays raw" end
+      pieces[#pieces + 1] = piece
+    end
+  end
+  if #pieces < 2 then return nil, "no command besides stand" end
+  local text = table.concat(pieces, "/")
+  if #text > ROUND_MAX_TEXT then return nil, "longer than " .. ROUND_MAX_TEXT .. " characters" end
+  return text, after
+end
+
+local function bashFreeStop()
+  for _, k in ipairs(BASH_FREE_STOPS) do
+    if bashAffOn(k) then return k end
+  end
+  return nil
+end
+
+local function bashReady(bs, nowT)
+  local v = (ataxia and ataxia.vitals) or {}
+  if v.bal and v.eq and not bashFreeStop() then
+    bs.readySince = bs.readySince or nowT
+  else
+    bs.readySince = nil
+  end
+end
+
+-- The basher's attack round (basher/001 ataxiaBasher_assembleAttack). `chain` is the round without the
+-- `stand` the raw line put first. Returns true and the queue line it sent ("" when our entry already
+-- waits), or false and why the caller must send the round raw (the flag, or a chain that cannot be a body).
+function ataxiaBasher_bashRound(chain, who)
+  local mode, rawWhy = ataxiaBasher_bashMode()
+  if mode ~= "alias" then return false, rawWhy end
+  if type(chain) ~= "string" then return false, "no round" end
+  who = tostring(who or "the round")
+  -- The send wrapper's filters read `;` pieces, which inside the body they could not: they run here first.
+  if ataxia_traitFilter then chain = ataxia_traitFilter(chain) end
+  if ataxia_silenceFilter and chain ~= "" then chain = ataxia_silenceFilter(chain) end
+  local bs = bashState()
+  bs.roundCycle = bs.cycle
+  local text, after = bashPlan(chain)
+  if not text then
+    bs.n.raw = bs.n.raw + 1
+    bashRecord("raw", who .. " goes raw this round: " .. tostring(after))
+    return false, after
+  end
+  local nowT = bashNow()
+  bashReady(bs, nowT)
+  if bs.queued and bs.readySince then
+    local waited = nowT - math.max(bs.readySince, bs.queuedAt or nowT)
+    if waited >= ataxiaBasher_BASH_WATCHDOG_SECS then
+      bs.queued, bs.pullAt = false, nil
+      bs.n.watchdog = bs.n.watchdog + 1
+      bashRecord("watchdog", string.format("our entry waited %.1f s with balance and equilibrium up and no "
+        .. "LVBASH run line: queued once more", waited))
+    end
+  end
+  if bs.body ~= text then
+    send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. text, false)
+    bs.body = text
+    bs.n.setalias = bs.n.setalias + 1
+  end
+  bs.idleWhy = nil
+  roundState().aliases[ataxiaBasher_BASH_ALIAS] = { text = text, raw = (text:gsub("/", ";")), queue = "free" }
+  local line = ""
+  if not bs.queued then
+    if ataxiaTemp.proneShieldHold and ataxia_proneShieldHolding() then
+      bashRecord("hold", who .. ": no queue line while the prone shield hold runs")
+    else
+      send(BASH_QUEUE_LINE)
+      bs.queued, bs.queuedAt = true, nowT
+      bs.n.add = bs.n.add + 1
+      line = BASH_QUEUE_LINE
+    end
+  end
+  for _, a in ipairs(after) do
+    send(a)
+    if bs.queued and a:lower():find("lvmove", 1, true) then bs.pullAt = nowT end
+  end
+  return true, line
+end
+
+-- A hold: the no-op body, once, and no queue line, so an entry that waits runs nothing. Not while a
+-- pull's hit waits: the hold was armed by that very round (mnemosyne/009 S._onPullSent: the swarm hold
+-- and escape mode), and the hit carries the step out queued behind it. True when it wrote the body.
+function ataxiaBasher_bashIdle(why)
+  local mode, rawWhy = ataxiaBasher_bashMode()
+  if mode ~= "alias" then return false, rawWhy end
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "no bash alias set yet" end
+  why = tostring(why or "a hold")
+  bs.readySince = nil
+  if bs.queued and bs.pullAt then
+    if bs.idleWhy ~= "frozen: " .. why then
+      bs.idleWhy = "frozen: " .. why
+      bashRecord("hold", "the body stays: a pull's hit waits in the queue and carries the step out (" .. why .. ")")
+    end
+    return false, "a pull's hit waits in the queue"
+  end
+  bs.idleWhy = why
+  if bs.body == ataxiaBasher_BASH_IDLE_BODY then return false, "the body is already the no-op" end
+  send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
+  bs.body = ataxiaBasher_BASH_IDLE_BODY
+  bs.n.setalias = bs.n.setalias + 1
+  -- A run line now names no round of ours: ataxia_roundRan gives LVBASH back unchanged.
+  roundState().aliases[ataxiaBasher_BASH_ALIAS] = { text = ataxiaBasher_BASH_IDLE_BODY, queue = "free" }
+  bashRecord("hold", "lvbash idle: " .. why)
+  return true
+end
+
+-- ataxiaBasher_attack opens a cycle and commits it: a cycle that sent no bash round is a hold. nil with
+-- the flag off, so the raw path calls nothing more.
+function ataxiaBasher_bashCycle()
+  if ataxiaBasher_bashMode() ~= "alias" then return nil end
+  local bs = bashState()
+  bs.cycle = bs.cycle + 1
+  bs.lastHold = nil
+  return bs.cycle
+end
+
+function ataxiaBasher_bashCommit(cycle)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not (cycle and bs) then return false, "no cycle open" end
+  if bs.roundCycle == cycle then return false, "a round went out this cycle" end
+  return ataxiaBasher_bashIdle(bs.lastHold or "no attack round this cycle")
+end
+
+-- Trigger clean-up/001, "[System]: Running queued <type> command: <CMD>". Ours ran: the next rebuild
+-- queues again. Never here: a queue line inside the trigger would swing twice.
+function ataxiaBasher_bashRan(cmd)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "no bash alias in use" end
+  if type(cmd) ~= "string" or not cmd:lower():match("^%s*" .. ataxiaBasher_BASH_ALIAS .. "%s*$") then
+    return false, "not our alias"
+  end
+  bs.queued, bs.queuedAt, bs.pullAt, bs.readySince = false, nil, nil, nil
+  bs.ranAt = bashNow()
+  bs.n.ran = bs.n.ran + 1
+  return true
+end
+
+-- Does this one command empty the `free` queue, and so delete our entry?
+local CLEARS_FREE = { all = true, free = true }
+local function bashClears(piece)
+  local low = piece:lower():match("^%s*(.-)%s*$")
+  local q = low:match("^cq%s+(%a+)") or low:match("^clearqueue%s+(%a+)") or low:match("^queue%s+clear%s+(%a+)")
+  if q then return CLEARS_FREE[q] == true end
+  if low:find("^queue%s+addclearfull%s") then return true end
+  local payload = low:match("^queue%s+addclear%s+free%s+(.-)$")
+  return payload ~= nil and payload ~= ataxiaBasher_BASH_ALIAS
+end
+
+-- The send wrapper (misc_scripts/031), for every line that goes out: a line that empties the queue
+-- deletes our entry, so the next rebuild queues it again. True when it reset the flag.
+function ataxiaBasher_bashSendSeen(cmd)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not (bs and bs.queued) then return false, "no entry of ours is queued" end
+  if type(cmd) ~= "string" then return false, "not a line" end
+  local sep = ataxia and ataxia.settings and ataxia.settings.separator
+  if type(sep) == "string" and sep ~= "" and sep ~= ";" then cmd = cmd:gsub((sep:gsub("%p", "%%%0")), ";") end
+  for piece in cmd:gmatch("[^;]+") do
+    if bashClears(piece) then
+      bs.queued, bs.queuedAt, bs.pullAt = false, nil, nil
+      bs.n.reset = bs.n.reset + 1
+      bashRecord("reset", "`" .. piece:match("^%s*(.-)%s*$") .. "` deleted our queued entry")
+      return true
+    end
+  end
+  return false, "the line empties no free queue"
+end
+
+-- Trigger general/003, "[System]: Your queue is full.": our last add may have failed. The trigger then
+-- clears the free queue, which the wrapper reads too; this says why. True when it reset the flag.
+function ataxiaBasher_bashQueueFull()
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not (bs and bs.queued) then return false, "no entry of ours was queued" end
+  local age = bs.queuedAt and (bashNow() - bs.queuedAt) or 0
+  bs.queued, bs.queuedAt, bs.pullAt = false, nil, nil
+  bs.n.reset = bs.n.reset + 1
+  bashRecord("reset", string.format("the queue was full %.1f s after our add", age))
+  return true
+end
+
+-- Triggers 001 and 007, through ataxia_roundHeld: the game held a command of ours for a recovery. Only one
+-- that names the target counts, so a target switch knows a held swing would hit the old one.
+function ataxiaBasher_bashHeld(text)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "no bash alias in use" end
+  if type(text) ~= "string" then return false, "no held text" end
+  local t = target ~= nil and tostring(target) or ""
+  if t == "" or not text:lower():find(t:lower(), 1, true) then return false, "the held command names no target of ours" end
+  bs.heldAt = bashNow()
+  return true
+end
+
+-- The target changed ("changed target": genrunning/002 search_targets and the shield retarget, 016
+-- switchTarget). Our body names the old target: rewrite it now (ataxiaBasher_requeueNow). A command the
+-- game HOLDS is not in the alias, and only CLEARQUEUE ALL reaches it (the round shim's
+-- ataxia_roundTargetChanged above), so it goes when a held command named the target.
+function ataxiaBasher_bashTargetChanged()
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "no bash alias in use" end
+  if ataxiaBasher_bashMode() ~= "alias" then return false, "bashround is raw" end
+  if not (ataxiaBasher and ataxiaBasher.enabled) then return false, "the basher is off" end
+  if bs.heldAt and bashNow() - bs.heldAt < ROUND_HELD_SECS then
+    send("clearqueue all", false)
+    bashRecord("reset", "the target changed while the game held a command that named it: clearqueue all")
+  end
+  bs.heldAt = nil
+  if ataxiaBasher_requeueNow then return ataxiaBasher_requeueNow("the target changed") end
+  return false, "ataxiaBasher_requeueNow is not loaded"
+end
+
+-- Basher off, or `aconfig bashround raw`: the no-op body so a waiting entry runs nothing, and no state.
+-- Guarded both ways: with nothing in use it does nothing.
+function ataxiaBasher_bashOff(why)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "the bash alias was not in use" end
+  if bs.body and bs.body ~= ataxiaBasher_BASH_IDLE_BODY then
+    send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
+  end
+  ataxiaTemp.bashSend = nil
+  local rs = ataxiaTemp.roundSend
+  if rs and rs.aliases then rs.aliases[ataxiaBasher_BASH_ALIAS] = nil end
+  bashRecord("hold", "lvbash off: " .. tostring(why or "stopped"))
+  return true
+end
+
+function ataxiaBasher_bashOnBasherOff() ataxiaBasher_bashOff("the basher is off") end
+function ataxiaBasher_bashOnTargetChanged() ataxiaBasher_bashTargetChanged() end
+
+-- Registered at file load with kill-before-register (a reload must not stack a second handler). Each
+-- handler looks its function up when it runs, so a reload's new definition is the one called.
+ataxiaTemp = ataxiaTemp or {}
+ataxiaTemp.bashSendEvents = ataxiaTemp.bashSendEvents or {}
+for _, ev in ipairs({ { "basher disabled", "ataxiaBasher_bashOnBasherOff" },
+                      { "changed target", "ataxiaBasher_bashOnTargetChanged" } }) do
+  local E, fnName = ataxiaTemp.bashSendEvents, ev[2]
+  if E[ev[1]] and killAnonymousEventHandler then pcall(killAnonymousEventHandler, E[ev[1]]) end
+  if registerAnonymousEventHandler then
+    E[ev[1]] = registerAnonymousEventHandler(ev[1], function() local f = _G[fnName]; if f then f() end end)
+  end
+end
+
+-- `aconfig bashround [alias|raw]`. Per class, saved; nil (never set) is raw. Leaving the alias path writes
+-- the no-op body and drops the state, so a raw round starts clean.
+function ataxiaBasher_bashRoundCommand(arg)
+  local class = bashClass()
+  if arg == "alias" or arg == "raw" then
+    ataxia.settings.bashDelivery = ataxia.settings.bashDelivery or {}
+    ataxia.settings.bashDelivery[class] = arg
+    if arg == "raw" then ataxiaBasher_bashOff("aconfig bashround raw") end
+    ataxia_saveSettings(false)
+  end
+  local mode = ataxiaBasher_bashMode()
+  ataxiaEcho("Bash round delivery for <white>" .. (class ~= "" and class or "this class") .. "<NavajoWhite>: "
+    .. (mode == "alias" and "<green>alias" or "<white>raw") .. "<NavajoWhite>. Change it: "
+    .. "<white>aconfig bashround alias|raw<NavajoWhite>. Alias is stage A: no fight has tested it yet.")
 end

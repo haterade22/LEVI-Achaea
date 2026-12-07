@@ -135,6 +135,13 @@ ataxiaBasher_bashingFuncs = {
 local function whyHold(reason, ...)
   local W = ataxiaWhy
   if W then W.hold(reason, ...) end
+  -- The bash alias (ataxia/003) names the cycle's hold when it writes its no-op body. Only while it is
+  -- in use: with the flag off there is no state.
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if bs then
+    local ok, s = pcall(string.format, tostring(reason), ...)
+    bs.lastHold = ok and s or tostring(reason)
+  end
 end
 local function whyPick(name, reason, ...)
   local W = ataxiaWhy
@@ -355,7 +362,11 @@ end
 function ataxiaBasher_attack()
   local W = ataxiaWhy
   if W then W.open("basher") end
+  -- The bash alias (ataxia/003, stage A): a cycle that sent no attack round writes its no-op body, so an
+  -- entry still queued runs nothing. nil with the flag off: the raw path is as before.
+  local cycle = ataxiaBasher_bashCycle and ataxiaBasher_bashCycle()
   attackRound()
+  if cycle then ataxiaBasher_bashCommit(cycle) end
   if W then W.close("basher") end
 end
 
@@ -458,6 +469,9 @@ function ataxiaBasher_queueShield(flush)
       ataxiaBasher_diagnoseNoteSent("cq all", "the shield's flush")
     end
   end
+  -- The bash alias (ataxia/003): a queued `lvbash` waits in `free`, which this line does not clear, and its
+  -- attack would drop the shield. Its no-op body goes first. With the flag off this returns at once.
+  if ataxiaBasher_bashIdle then ataxiaBasher_bashIdle("a shield is queued") end
   send("queue addclear freestand touch shield")
   -- It replaces the freestand queue, a round's queued DIAGNOSE with it (2026-12-04 review).
   ataxiaBasher_diagnoseNoteSent("queue addclear freestand touch shield", "the shield")
@@ -3188,8 +3202,17 @@ function ataxiaBasher_assembleAttack()
         command = decorated
       end
     end
-    send("queue addclearfull freestand stand"..sp..command)
-    ataxiaBasher_diagnoseNoteSent("queue addclearfull freestand stand", "the attack round")
+    -- THE BASH ALIAS (ataxia/003, stage A, off by default): `setalias lvbash` when the round changed and
+    -- `queue add free lvbash` when none waits. `queue add` deletes no queued DIAGNOSE, so the note gets
+    -- the line that went out. With the flag off, or a round that cannot be an alias, the raw line as before.
+    local viaAlias, aliasLine = false, nil
+    if ataxiaBasher_bashRound then viaAlias, aliasLine = ataxiaBasher_bashRound(command, "the attack round") end
+    if viaAlias then
+      ataxiaBasher_diagnoseNoteSent(aliasLine, "the attack round")
+    else
+      send("queue addclearfull freestand stand"..sp..command)
+      ataxiaBasher_diagnoseNoteSent("queue addclearfull freestand stand", "the attack round")
+    end
 
   elseif ldeckCmd ~= "" and ataxiaBasher_mnemLdeckFree then
     -- Gated (webbed/entangled/aeon/...): no attack goes out, but a card draw is

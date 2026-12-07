@@ -191,3 +191,27 @@ Tests: `src_new/tests/test_basher_diagnose_gate.lua` (with "the wait ends when a
 DIAGNOSE"); the shield and escape order in `src_new/tests/test_basher_diagnose_shield.lua`. The wand and
 Maran through the real `ataxiaBasher_assembleAttack`, and the pull's hit, in
 `src_new/tests/test_wade_map_escape_2026_12_04.lua` ("items 7, 8 and C").
+
+## Alias round (stage A, flag off by default)
+
+The plan, its consumer table and the game lines still owed: `docs/plans/alias-bash-round.md`. Stage A is built
+and OFF: `ataxia.settings.bashDelivery[<class>]` is nil (raw) until `aconfig bashround alias` (alias
+`configs/039_Bash_Round.lua`). With the flag nil or `raw`, every send is byte-identical to before
+(`src_new/tests/test_bash_alias_round.lua`, "flag_off_byte_identical"). No fight has run it.
+
+On the alias path the attack round (`ataxiaBasher_assembleAttack`, `basher/001`) goes through
+`ataxiaBasher_bashRound` (`ataxia/003`, the last section): `setalias lvbash stand/<round>` only when the text
+changed, and `queue add free lvbash` only when no entry of ours waits (`ataxiaTemp.bashSend.queued`). It is
+queued again after the run line (trigger `clean-up/001` -> `ataxiaBasher_bashRan`, never inside the trigger),
+after a line that empties the free queue (the send wrapper `misc_scripts/031` -> `ataxiaBasher_bashSendSeen`:
+`cq`/`clearqueue`/`queue clear` all|free, any `queue addclearfull`, `queue addclear free <not lvbash>`), after
+`[System]: Your queue is full.` (trigger `general/003`), and once per 1.5 s by the watchdog when balance and
+equilibrium are up and no run line came. A hold writes the no-op body once and queues nothing
+(`ataxiaBasher_bashIdle`): every hold return of `tryAttack` but the cooldown, a cycle of `ataxiaBasher_attack`
+that sent no attack round, and the shield (`ataxiaBasher_queueShield`). Not while a pull's hit waits: that round
+armed the swarm hold and escape mode itself (`mnemosyne/009` `S._onPullSent`), and its step out goes after it as
+`queue add free lvmove` (`S.decorate`). A round with `/ % {`, a move, a clearing queue line or over 138
+characters goes raw for that round. The basher off and `aconfig bashround raw` write the no-op body and drop the
+state. Everything else that sends `addclearfull` or `cq all` (the class cure, riders, the bloodshield, the
+reflection cast, the flee, the swarm, PvP) stays raw and is read by the wrapper. Records: the decision log,
+system `bashround`.

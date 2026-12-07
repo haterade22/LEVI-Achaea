@@ -2,6 +2,37 @@
 
 ---
 
+## 2026-12-07 - vNEXT: the bash round as one server alias (stage A, off by default)
+
+**What the player sees.** Nothing, unless they type `aconfig bashround alias`. The default stays raw, and with the
+flag unset or `raw` every send is byte-identical to before. With `alias`, the basher's attack round goes to the game
+as one server alias, `lvbash`: `setalias lvbash stand/<round>` when the round changed, and `queue add free lvbash`
+when none of ours waits. `aconfig bashround` shows the setting for the class. No fight has run it yet.
+
+**Why.** The round went out as `queue addclearfull freestand stand;<round>`, and Mudlet splits the `;`: only
+`stand` was queued. On that path 15.8% (Monk) to 33.3% (Infernal) of the queued attacks fired outdated, and the
+ADDCLEARFULL deleted a queued shield, rider or DIAGNOSE (kb/mechanics/balance-and-queueing.md). The plan:
+`docs/plans/alias-bash-round.md` (item 1 of the outside review of AchaeaBashingScript).
+
+**How.**
+- `ataxia/003` (new last section): `ataxiaBasher_bashRound`, `_bashIdle`, `_bashRan`, `_bashSendSeen`,
+  `_bashQueueFull`, `_bashHeld`, `_bashTargetChanged`, `_bashOff`, `_bashCycle`/`_bashCommit` and the command
+  `ataxiaBasher_bashRoundCommand`. State on `ataxiaTemp.bashSend`. The prone shield hold also holds
+  `queue add free lvbash`; `ataxia_roundHeld` stamps a held command for the bash alias.
+- `basher/001`: the attack round goes through `ataxiaBasher_bashRound` (raw when it says no);
+  `ataxiaBasher_attack` writes the no-op body after a cycle with no round; `ataxiaBasher_queueShield` writes it
+  before the shield. `genrunning/004`: each hold return of `tryAttack` but the cooldown writes it.
+- `misc_scripts/031` (send wrapper): a line that empties the free queue resets our queued flag.
+- `mnemosyne/009` `S.decorate`: on the alias path the step out is `queue add free lvmove`, after `lvbash`.
+- Triggers: `clean-up/001` (the run line), `general/003` (queue full), `800` (gags `lvbash`'s echo). New alias
+  `configs/039_Bash_Round.lua`. `tools/kb_timing.py` counts `lvbash` as a round alias.
+- Docs: `.claude/projects/basher/README.md`, "Alias round (stage A, flag off by default)".
+- Tests: `test_bash_alias_round.lua` (21).
+- UNVERIFIED, no game line in kb/raw: the run line `Running queued free command: LVBASH`, what the no-op body
+  (`echo lvbash idle`) prints, a second `queue add free lvbash` while one waits, the order of `freestand` and `free`.
+
+---
+
 ## 2026-12-07 - v4.7.624: LDECK LIST updates the card charges again
 
 **What the player sees.** `LDECK LIST` (or `ldm refresh`) now updates the card charges that the system keeps. Before this fix it changed nothing: the census of 2026-12-07 found Covenant, Maran, Matic, Morimbuul, Seasone and Xylthus at 0 in `ldm.deck` while the game showed them full, and these are the six cards of the basher's Mnemosyne layer (`basher/010`). After the update, run `LDECK LIST` once.

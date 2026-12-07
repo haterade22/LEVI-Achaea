@@ -1015,9 +1015,10 @@ def build_opponents(logs, table, game=None):
 # THE SCOREBOARD
 # ---------------------------------------------------------------------------------------------
 
-# The round aliases: the names in ataxia_ROUND_TYPES (ataxia/003_Queueing_Related.lua). A test alias such as lvprobe
-# does not count, in the same way as tools/fightlog_import.py.
-ROUND_ALIAS = r"lv(?:eq|bal|eqbal|class|free|freestand|full)"
+# The round aliases: the names in ataxia_ROUND_TYPES (ataxia/003_Queueing_Related.lua), and `lvbash`, the basher's round
+# (ataxiaBasher_bashRound, stage A of docs/plans/alias-bash-round.md). A test alias such as lvprobe does not count, in the
+# same way as tools/fightlog_import.py.
+ROUND_ALIAS = r"lv(?:eq|bal|eqbal|class|free|freestand|full|bash)"
 SETALIAS = re.compile(r"^setalias (" + ROUND_ALIAS + r") (.*)$", re.I)
 ALIAS_NAME = re.compile(r"^" + ROUND_ALIAS + r"$", re.I)
 QUEUE_LINE = re.compile(r"^queue (add\S*|insert|prepend) (\S+) (.*)$", re.I)

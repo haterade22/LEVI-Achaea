@@ -132,6 +132,11 @@ end
 local function gateHold(reason, ...)
   gateClose(gateOpen(reason, ...))
 end
+-- A hold return of tryAttack (every one but the cooldown gate): the bash alias (ataxia/003, stage A) writes
+-- its no-op body, so a queued `lvbash` runs nothing while we hold. With the flag off it returns at once.
+local function bashIdle(reason)
+  if ataxiaBasher_bashIdle then ataxiaBasher_bashIdle(reason) end
+end
 local HARD_AFFS = { "impaled", "transfixation", "webbed", "entangled", "sleep", "stun" }
 
 function ataxiaBasher_tryAttack()
@@ -145,20 +150,24 @@ function ataxiaBasher_tryAttack()
   -- Hard gate: fleeing, paused, or returning to flee room
   if ataxiaTemp.bashFlee then
     gateHold("a flee is under way")
+    bashIdle("a flee is under way")
     return false
   end
   if ataxiaBasher.paused then
     gateHold("the basher is paused")
+    bashIdle("the basher is paused")
     return false
   end
   if ataxiaTemp.fleeReturning then
     gateHold("walking back to the room we fled")
+    bashIdle("walking back to the room we fled")
     return false
   end
 
   -- Hard gate: system paused
   if ataxia_paused() then
     gateHold("the system is paused")
+    bashIdle("the system is paused")
     return false
   end
 
@@ -172,12 +181,14 @@ function ataxiaBasher_tryAttack()
       for _, k in ipairs(HARD_AFFS) do if affed(k) then hard = k; break end end
       gateHold("afflicted: %s (no action is possible)", hard)
     end
+    bashIdle("afflicted: no action is possible")
     return false
   end
 
   -- Hard gate: skip room
   if ataxiaBasher_skipRoom then
     gateHold("this room is skipped")
+    bashIdle("this room is skipped")
     return false
   end
 
@@ -186,6 +197,7 @@ function ataxiaBasher_tryAttack()
   -- Set/cleared by mnemosyne/009 (arrival, timeout, and a self-clearing backstop).
   if ataxiaTemp.swarmHold then
     gateHold("swarm hold: a pull chain is queued")
+    bashIdle("swarm hold: a pull chain is queued")
     return false
   end
 
@@ -197,6 +209,8 @@ function ataxiaBasher_tryAttack()
       or (ataxiaTemp.bardComposeHold and "bard compose hold: a compose is in flight")
       or (ataxiaTemp.phialHold and "phial hold: the tree and the shield are queued")
       or "dissect hold: an extispicy dissect is queued")
+    bashIdle((ataxiaTemp.escapeMode and "escape mode") or (ataxiaTemp.bardComposeHold and "bard compose hold")
+      or (ataxiaTemp.phialHold and "phial hold") or "dissect hold")
     return false
   end
 
@@ -204,6 +218,7 @@ function ataxiaBasher_tryAttack()
   if not found_target then
     local opened = gateOpen(ataxiaBasher.manual and "no target here (manual mode: staying)"
       or "no target here: on to the next room")
+    bashIdle("no target here")
     if not ataxiaBasher.manual then
       if mmp.paused then
         ataxiaBasher_roomBashed()
@@ -231,6 +246,7 @@ function ataxiaBasher_tryAttack()
   -- Safety throttle
   if not ataxiaBasher_throttleCheck() then
     gateHold("the safety throttle: too many attack rounds in 1 s")
+    bashIdle("the safety throttle")
     return false
   end
 

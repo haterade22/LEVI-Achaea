@@ -3027,7 +3027,10 @@ function S.decorate(command, sep, hit)
     local decorated
     local aliased = ataxia_setChainAlias and ataxia_setChainAlias("lvmove", { "stand", unpack(cmds) })
     if aliased then
-      decorated = command .. sep .. "queue addclear free lvmove"
+      -- On the bash alias (ataxia/003, stage A) the round is `lvbash` in the free queue, and an ADDCLEAR
+      -- there would delete it: the step out goes in after it, by `queue add`. Raw, as before.
+      local onAlias = ataxiaBasher_bashMode and ataxiaBasher_bashMode() == "alias"
+      decorated = command .. sep .. (onAlias and "queue add free lvmove" or "queue addclear free lvmove")
     else
       decorated = command .. sep .. table.concat(cmds, sep)
       S._echo("<grey>pull escape sent raw (no chain alias).")

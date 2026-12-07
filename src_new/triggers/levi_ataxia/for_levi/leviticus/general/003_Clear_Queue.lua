@@ -35,5 +35,8 @@ patterns:
   type: 3
 ]]--
 
+-- The bash alias (ataxia/003, stage A): our last `queue add free lvbash` may have failed. Says why; the
+-- clear below resets it as well (the send wrapper).
+if ataxiaBasher_bashQueueFull then ataxiaBasher_bashQueueFull() end
 send("queue clear free")
 send("queue clear freestand")
