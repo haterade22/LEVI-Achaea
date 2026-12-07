@@ -125,6 +125,16 @@ M.RARITY_COLOUR = {
 function M.rarityColour(r)
   return M.RARITY_COLOUR[tostring(r or ""):lower()] or "white"
 end
+-- The rarity as a badge: upper case, bold, on a background of its rarity colour. The offer screen puts it in front of the
+-- boon's name, so a LEGENDARY option is not missed (the maintainer, 2026-12-07: "update the rareity to be bigger and bolder? I
+-- clicked hammer and nail here instead of the providence LEGENDARY"). The main window has one font size: the badge is the
+-- "bigger". The text is white on the one dark background (purple), black on the others.
+function M.rarityBadge(r)
+  if not r or r == "" then return "" end
+  local c = M.rarityColour(r)
+  local fg = (c == "purple") and "white" or "black"
+  return "<b><" .. fg .. ":" .. c .. "> " .. tostring(r):upper() .. " </b><reset>"
+end
 
 -- ---------------------------------------------------------------------------
 -- Persistence (guarded so tests / bare environments don't error)

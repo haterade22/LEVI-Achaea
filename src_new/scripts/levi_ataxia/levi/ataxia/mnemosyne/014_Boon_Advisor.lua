@@ -1303,14 +1303,15 @@ offerSummaryBody = function(list)
   for i, r in ipairs(ranked) do
     local tags = {}
     if r.rec.category then tags[#tags + 1] = "<white>" .. r.rec.category end
-    if r.rec.rarity then tags[#tags + 1] = "<" .. M.rarityColour(r.rec.rarity) .. ">" .. r.rec.rarity end
     if r.rec.comboBoon == true then tags[#tags + 1] = "<pale_green>combo" end
     local maxE = tonumber(r.rec.maxEchoes)
     if maxE and maxE > 0 then
       tags[#tags + 1] = "<cyan>echo" .. ((r.rec.echoFloor == true and maxE == 1) and "" or (" x" .. maxE))
     end
     if r.echo then tags[#tags + 1] = "<cyan>(ECHO)" end
-    cecho("\n  <grey>" .. i .. ". <gold>" .. r.name .. "<reset>  " .. table.concat(tags, " ")
+    -- The rarity is a badge in front of the name (007 M.rarityBadge): the maintainer once picked a rare over a legendary.
+    local badge = r.rec.rarity and (M.rarityBadge(r.rec.rarity) .. " ") or ""
+    cecho("\n  <grey>" .. i .. ". " .. badge .. "<gold>" .. r.name .. "<reset>  " .. table.concat(tags, " ")
       .. "  <grey>score <white>" .. r.score .. "<reset>")
     local effects = table.concat(r.effects, ", ")
     if #effects > 160 then effects = effects:sub(1, 157) .. "..." end

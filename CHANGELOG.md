@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-12-07 - v4.7.632: the boon offer screen shows the rarity as a bold badge
+
+**What changed.** On the boon offer screen the rarity is now a badge in front of the boon's name: upper case, bold, on a
+background of the rarity colour, for example `3.  LEGENDARY  Providence  Defence  score 40`. Before, it was a small word
+after the name, in the same size as the category. `M.rarityBadge` (`mnemosyne/007_History.lua`) makes the badge from
+`M.RARITY_COLOUR`: text `white` on `purple` (rare), `black` on the others. The colours did not change.
+
+**Why.** The maintainer, 2026-12-07: "Please update the rareity to be bigger and bolder? I clicked hammer and nail here
+instead of the providence LEGENDARY. We have to show that better". The main window has one font size, so the badge (a
+background and bold capitals) is how the word becomes bigger.
+
+**How.** `offerSummaryBody` (`mnemosyne/014_Boon_Advisor.lua`) puts the badge after the option number and drops the
+rarity word from the tags. Test: `test_combo_progress.lua`, "the offer screen puts the rarity as a bold badge in front of
+the name" (literal strings; it fails with the old row). Not seen live: how Mudlet 5.1.1 draws `<b>` with a background in
+the main window (`docs/live-checks.md` row 17). Style guide: section 12, the Rarity row.
+
+---
+
 ## 2026-12-07 - v4.7.631: Two Handed SPEED and PRECISION ride the attack (HEW and PULVERISE wait)
 
 **What changed.** Each Two Handed weaponmastery attack with no limb word now carries its battlefury focus as its last

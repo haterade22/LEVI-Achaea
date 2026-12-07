@@ -279,6 +279,20 @@ describe("the combo goals: what to aim for", function()
     at(out, "It requires at least 15 battlerage and does more damage the more rage is consumed.")
   end)
 
+  -- The maintainer, 2026-12-07: "update the rareity to be bigger and bolder? I clicked hammer and nail here instead of the
+  -- providence LEGENDARY". The rarity is a bold upper-case badge on its colour, in front of the name, not a word after it.
+  it("the offer screen puts the rarity as a bold badge in front of the name", function()
+    ripple40()
+    mock.echoed_lines = {}
+    M.offerSummary({ "Arcane Will", "Inflammable", "Expansive Mind", "Restoration" })
+    local raw = table.concat(mock.echoed_lines, "\n")
+    at(raw, "<b><white:purple> RARE </b><reset> <gold>Expansive Mind") -- Expansive Mind is rare (the RECOMMEND line)
+    expect(has(raw, "<purple>rare  <grey>score")).toBeFalse() -- the old word after the name is gone
+    expect(M.rarityBadge("legendary")).toBe("<b><black:orange> LEGENDARY </b><reset>")
+    expect(M.rarityBadge("rare")).toBe("<b><white:purple> RARE </b><reset>")
+    expect(M.rarityBadge(nil)).toBe("")
+  end)
+
   it("the offer screen prints the ones that it brings closer, above the recommendation, and no other", function()
     ripple40()
     local out = printed(function() M.offerSummary({ "Arcane Will", "Inflammable", "Expansive Mind", "Restoration" }) end)

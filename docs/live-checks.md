@@ -31,6 +31,7 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 14 | Before HEW and PULVERISE go inline: the word order after a limb (`hew <t> left leg precision`?) and whether a focus off battlefury balance still lets the hit go (classlead #209). Until then they send `battlefury focus` separately | `AB WEAPONMASTERY HEW` and one test hit | v4.7.631 | PM |
 | 15 | A death outside the tower writes `<profile>/wades/deaths/out_<date>.txt`, and `tools/denizen_deaths.py --show` lists it with outside=1 | the file and the tool row | v4.7.622 | achaea-37 |
 | 16 | A joker draw on a full card is read and does not stall the round | the draw echo; no stuck card replay | v4.7.627 | achaea-37 |
+| 17 | The boon offer screen shows each rarity as a bold upper-case badge on its colour, in front of the name; LEGENDARY stands out from RARE and COMMON | the next boon screen | v4.7.632 | PM |
 
 ## Done
 
