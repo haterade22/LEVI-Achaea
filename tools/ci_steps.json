@@ -33,6 +33,7 @@
     {"id": "decision-import-test", "what": "the decision-log importer (tools/decision_import.py)", "argv": ["tools/test_decision_import.py"]},
     {"id": "wades-test", "what": "the wade database, its statistics, the report, the timer's decision, and the gates between a death and a fix", "argv": ["tools/test_wade_analysis.py"]},
     {"id": "boonfacts-test", "what": "tools/boon_facts.py: where the code names a boon (code and trigger lines, not comments, tests or the seed), and its --changed view", "argv": ["tools/test_boon_facts.py"]},
+    {"id": "processes-test", "what": "tools/check_processes.py: each judge of the process register gives the status a person expects", "argv": ["tools/test_check_processes.py"]},
     {"id": "budget", "what": "CLAUDE.md is within its byte ceiling (docs/adrs/002): new detail goes to its one home, not into that file", "argv": ["tools/check_context_budget.py"], "quick": true},
     {"id": "budget-test", "what": "the budget and the moves check", "argv": ["tools/test_check_context_budget.py"]},
     {"id": "style", "what": "the UI style manual and the code agree: one border per meaning, echo tags in our palette, no colour outside the manual in a file that follows it, each role's code carries its border", "argv": ["tools/check_style_guide.py"], "quick": true},
@@ -53,6 +54,7 @@
     {"id": "ci-local-test", "what": "this table against build.yml, and the runner's verdicts", "argv": ["tools/test_ci_local.py"], "needs": ["lupa", "yaml"]}
   ],
   "not_in_ci": {
+    "tools/check_processes.py": "It reads this machine (the task scheduler, the Mudlet profile, .wades) and GitHub: a CI runner has none of them. Its judges are tested in CI (processes-test); the check runs on the maintainer's machine (docs/processes.md).",
     "tools/check_colours.py": "By decision (see its docstring): usage strings give false positives, so it runs by hand on the files a change names.",
     "tools/kb_log_import.py": "Its --check compares each HTML export with its filed text. It reports on exports a person just added; it is not a gate on the tree."
   }

@@ -115,6 +115,9 @@ jobs:
       - name: Test the boon facts tool
         run: python3 -B tools/test_boon_facts.py
 
+      - name: Test the judges of the process register
+        run: python3 -B tools/test_check_processes.py
+
       - name: Check CLAUDE.md is within its byte ceiling
         run: python3 -B tools/check_context_budget.py
 
