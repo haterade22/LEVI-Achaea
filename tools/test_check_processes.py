@@ -48,6 +48,9 @@ class Judges(unittest.TestCase):
         self.assertEqual(cp.judge_deaths({"a": NOW - 7200, "b": NOW - 60}, {"a"}, NOW), ("OK", "2 deaths written, 1 explained"),
                          "b is a minute old: the task has an hour")
         self.assertEqual(cp.judge_deaths({"a": NOW - 7200}, set(), NOW)[0], "LATE")
+        # a death outside the tower (020 slainOutside) is never explained (tools/wade_death.py logs()): it is not late
+        self.assertEqual(cp.judge_deaths({"a": NOW - 7200, "out_2026-12-07_110001": NOW - 7200}, {"a"}, NOW),
+                         ("OK", "1 deaths written, 1 explained"))
         self.assertEqual(cp.judge_fixes(["fix 2026-12-07_090217: waits, 3 fixes are ready and not released: x"])[0], "LATE")
         self.assertEqual(cp.judge_fixes(["fix a: made death/a", "other"])[0], "OK")
         self.assertEqual(cp.judge_fixes([])[0], "UNVERIFIED")

@@ -139,6 +139,8 @@ def judge_deaths(game_deaths, explained, now):
     """Each death that the game wrote (profile wades/deaths/<id>.txt) has its explanation (.wades/deaths/<id>.md) within an hour."""
     if game_deaths is None:
         return UNVERIFIED, "the profile's death folder cannot be read"
+    # out_<date>: a death outside the tower. tools/wade_death.py does not explain it (OUT_LOG there); tools/denizen_deaths.py reads it.
+    game_deaths = {d: t for d, t in game_deaths.items() if not d.startswith("out_")}
     missing = [d for d, t in game_deaths.items() if d not in explained and now - t > HOUR]
     text = "%d deaths written, %d explained" % (len(game_deaths), sum(d in explained for d in game_deaths))
     return (LATE, text + "; not explained: " + ", ".join(sorted(missing))) if missing else (OK, text)

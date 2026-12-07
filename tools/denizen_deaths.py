@@ -219,12 +219,15 @@ def new_event(t, denizen, sig, text):
 
 def attacks(rows, names, aff_msgs):
     """The attack events of a log (up to its last slain row). See the module text."""
-    last = max((i for i, r in enumerate(rows) if r["kind"] == "slain"), default=len(rows))
+    slain = [i for i, r in enumerate(rows) if r["kind"] == "slain"]
+    last = slain[-1] if slain else len(rows)
+    # A ripple with lives has no GO! between its deaths, so a log can hold an earlier death too: its fight belongs to that death.
+    first = slain[-2] + 1 if len(slain) > 1 else 0
     rx = None
     if names:
         rx = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(names, key=lambda n: (-len(n), n))) + r")\b")
     events, cur = [], None
-    for r in rows[:last]:
+    for r in rows[first:last]:
         k = r["kind"]
         if k == "prompt":
             cur = None

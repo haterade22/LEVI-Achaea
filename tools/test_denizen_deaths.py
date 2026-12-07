@@ -133,6 +133,16 @@ class Attacks(unittest.TestCase):
                              "light shoots out, striking him with focused elemental power."])
         self.assertEqual([e for e in dd.attacks(rows, {"arcadian archer"}, MSGS) if e["denizen"]], [])
 
+    def test_a_log_with_two_deaths_keeps_only_the_last_fight(self):
+        # a ripple with lives has no GO! between its deaths, so one log can hold two (kb/raw/logs/2026-12-04_bravado-blazing-deaths.txt,
+        # section C). Modelled on kb/raw/logs/2026-12-07_soldier-osterrych-death.txt: the attack and slain rows are filed rows.
+        txt = SOLDIER_ROW[len("10:00:00.000 "):]
+        rows = dd.parse_log(["10:00:00.000 " + txt, "10:00:00.001 Health lost: 2000 (psychic).",
+                             "10:00:01.000 You have been slain by a soldier of Osterrych.",
+                             "10:01:00.000 " + txt, "10:01:00.001 Health lost: 3000 (psychic).",
+                             "10:01:01.000 You have been slain by a soldier of Osterrych."])
+        self.assertEqual([e["dmg"] for e in dd.attacks(rows, {NAME}, MSGS) if e["denizen"]], [[[3000, "psychic"]]])
+
     def test_a_prompt_ends_the_block(self):
         e = self.at(36216.734)
         self.assertEqual(len(e), 1)
