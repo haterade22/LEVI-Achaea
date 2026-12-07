@@ -355,6 +355,10 @@ function ataxiaBasher_mnemLdeckConfirm(key)
     ataxiaTemp.mnemLdeckPending = nil
   end
   ataxiaTemp.mnemLdeckAt[key] = now()
+  -- A Maran barrier stands, whoever drew it (this layer, the area card rules, a hand draw): the
+  -- emergency Maran (basher/001) waits its 65 s from here. One fact, stamped in this one place
+  -- (review of 2026-12-07, R6: the area Maran left ataxiaTemp.maranAt unset).
+  if key == "Maran" then ataxiaTemp.maranAt = now() end
 end
 
 -- LAPSE. The pending replay window ran out and no confirmation line ever arrived --

@@ -163,9 +163,12 @@ ataxiaBasher.ldeckRules = {
 
 The picks wait on `ataxiaTemp.preCombatCards`. The assembled round (`basher/001`) draws them one at a
 time, each as a rider round of its own (`queue addclearfull freestand ldeck draw <card>`), replayed until
-the card's draw line, charge line or refusal stamps `ataxiaTemp.mnemLdeckAt[<key>]`, or 4 s pass
-(`ataxiaBasher_preCombatCardPick`). Until 2026-12-07 they went out as `queue add free ldeck draw <card>`,
-which the next round's `queue addclearfull` deleted before they ran.
+the card's draw line, charge line or refusal stamps `ataxiaTemp.mnemLdeckAt[<key>]`, our balance falls
+after the draw, or 4 s pass (`ataxiaBasher_preCombatCardPick`). Until 2026-12-07 they went out as
+`queue add free ldeck draw <card>`, which the next round's `queue addclearfull` deleted before they ran.
+A card with 0 charges (or unknown to `ldm`) is skipped, and one silent 4 s hold gives it up for the
+session (`ataxiaTemp.preCombatGiveUp`). The rules are a default of every install: the details, and why,
+are in `docs/legend-deck.md` ("The area rules ride the round too").
 
 ## Mnemosyne Legend Deck (state-driven)
 

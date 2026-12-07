@@ -20,8 +20,11 @@ use and cleared only by a `tempTimer`* comes back from disk stuck ON -- the time
 clear it does not survive a relog or SYSUPDATE. The feature is then permanently disabled,
 silently. Four were built this way and are now reload-safe TIMESTAMPS on `ataxiaTemp`: the
 emergency wand of reflection (`wandReflectAt`, **1 hour** -- at that length an interrupted
-cooldown is the normal case), the Maran barrier (`maranAt`, 65s), the vulture talon
-(`vultureTalonAt`, 300s since 2026-12-07: HELP 19.24.2 says 5 minutes; it was a guess of 180s) and the darkshade auto-prioritise (`darkshadeTimer` /
+cooldown is the normal case), the Maran barrier (`maranAt`, 65s; since 2026-12-07 also stamped by every
+confirmed Maran draw, `basher/010` Confirm), the vulture talon
+(`vultureTalonAt`, 300s since 2026-12-07: HELP 19.24.2 says 5 minutes; it was a guess of 180s; the saved
+180 moves to 300 at the first read, `ataxia_vultureTalonReady`, because a script's load runs before the
+save is merged) and the darkshade auto-prioritise (`darkshadeTimer` /
 `darkshadePrioritized`). A missing stamp reads READY, so the failure direction is one early
 re-use rather than a lockout. Never serialize a `tempTimer` **id** either -- after a reload it
 names whatever timer inherited that integer, and `killTimer` cancels a stranger's. CONFIG

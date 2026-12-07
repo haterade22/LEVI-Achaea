@@ -46,9 +46,20 @@ This layer keys off state instead and rides the assembled attack round.
 balance and equilibrium, and the basher's next round sends `queue addclearfull ...`, which clears every
 queue, so the draws were deleted before they ran. Now the picks wait on `ataxiaTemp.preCombatCards`,
 and the assembled round draws them one at a time, each as its own rider round (`basher/001`, after the
-card of this layer and before the Nicator card), replayed until the card's draw line, charge line or
-refusal answers it, or 4 s pass (`ataxiaBasher_preCombatCardPick`, `genrunning/002`). A new room drops
+class cure and before Death Stare), replayed until the card's draw line, charge line or refusal answers
+it, our balance falls after the draw (it ran, with a line we do not know: the Maran and Matic draw lines
+are not captured), or 4 s pass (`ataxiaBasher_preCombatCardPick`, `genrunning/002`). A new room drops
 the list. Covered by `src_new/tests/test_basher_precombat_cards_2026_12_07.lua`.
+
+The rules are a default of every install, so they meet players without the card or without a deck
+(review of 2026-12-07, `docs/reviews/rca-card-faults-2026-12-07.md`; before, a keeper room went 8.4 s
+with no swing and no class cure). So: a card the deck manager does not know, or with 0 charges in it, is
+not drawn (`ldm.initDeck` seeds an unseen card at its max, so this does not catch "no deck"); 4 s with no
+answer and our balance up ends this room's list and gives that card up for the session
+(`ataxiaTemp.preCombatGiveUp[<key>]`, one `[bash] AREA CARD` line); the card waits behind an owed class
+cure, and its 4 s start only when it goes. A confirmed Maran, from any source, stamps
+`ataxiaTemp.maranAt` in `ataxiaBasher_mnemLdeckConfirm`, so the emergency Maran outside the tower
+(`basher/001`) waits its 65 s after it.
 
 | Card | Condition | Effect | Interval |
 |---|---|---|---|
@@ -104,7 +115,8 @@ Commands: `mnem cards` (status: charges, intervals, this class's payoff),
 `mnem cards matic <n>`. Config lives in `ataxiaBasher.mnemLdeck` and
 `ataxiaBasher.mnemLdeckBindings`. `aconfig seasone` (`ataxiaBasher.seasone`, on at install) switches
 the Seasone row alone: off, the layer never draws Seasone, and `mnem cards` says
-"off (aconfig seasone)". It was stored and never read until 2026-12-07.
+"off (aconfig seasone)". It was stored and never read until 2026-12-07. Never set counts as on, so
+the first `aconfig seasone` turns it off.
 
 **Ordering (v4.7.166): card -> CONFIRMED -> battlerage.** The affliction a card plants is
 recorded on the denizen only when the draw is confirmed, so the exploiting battlerage

@@ -50,6 +50,26 @@ function ataxiaBasher_countMobsInRoom(mobName)
   return count
 end
 
+-- The ldm key of a rule's card, and why it is not drawn now (nil: it may be drawn). The rules are a
+-- default of every install (above), so they meet players without the card or without a deck (review of
+-- 2026-12-07, R1): no deck manager or no key = unknown charges, which never authorise a draw (basher/010
+-- `charges`); 0 charges in ldm = skipped (ldm.initDeck seeds an unseen card at its max, so this alone does
+-- not catch "no deck": the give-up below does); a card given up this session = skipped.
+local function areaCardKey(card)
+  local key = ldm and ldm.matchFullName and ldm.matchFullName(card)
+  if not key then return nil, "the deck manager does not know it (unknown charges never authorise a draw)" end
+  local gave = ataxiaTemp and ataxiaTemp.preCombatGiveUp
+  if gave and gave[key] then return key, "given up for this session: no answer to its draw" end
+  local n = tonumber(ldm.getCharges and ldm.getCharges(key)) or 0
+  if n <= 0 then return key, "0 charges in the deck manager" end
+  return key, nil
+end
+
+local function areaWhySkip(card, reason)
+  local W = ataxiaWhy
+  if W and W.skip then W.skip("area card", "%s: %s", tostring(card), tostring(reason)) end
+end
+
 -- Draw ldeck cards before combat for dangerous multi-target rooms
 function ataxiaBasher_preCombatLdeck()
   if not hasRoomInfo() then return false end
@@ -79,7 +99,10 @@ function ataxiaBasher_preCombatLdeck()
   -- picks wait on ataxiaTemp and ataxiaBasher_preCombatCardPick (below) gives the assembled round
   -- (basher/001) one card at a time, as a rider round of its own. Sorted: pairs() has no order.
   local list = {}
-  for card, _ in pairs(cardsToDraw) do list[#list + 1] = card end
+  for card, _ in pairs(cardsToDraw) do
+    local _, no = areaCardKey(card)
+    if no then areaWhySkip(card, no) else list[#list + 1] = card end
+  end
   table.sort(list)
 
   if #list > 0 then
@@ -92,11 +115,28 @@ function ataxiaBasher_preCombatLdeck()
   return false
 end
 
+-- Our balance: true, false, or nil when unknown (the shape of basher/002 deepfreezeEqUp).
+local function areaBalUp()
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if v and v.bal ~= nil then return tostring(v.bal) == "1" end
+  local av = ataxia and ataxia.vitals
+  if av and av.bal ~= nil then return av.bal == true end
+  return nil
+end
+
 -- The card of the area rules that the round should draw now, as its command, or nil. Each card is
--- replayed (the same command on every rebuild) until the game answers it: the draw line or the charge
--- line (legenddeck_cards/006, /001) or the refusal (/008) all stamp ataxiaTemp.mnemLdeckAt[<key>]
--- (basher/010 Confirm and Rejected). No answer in PRECOMBAT_HOLD s: given up, the next card. A new room
--- drops the list. The key is the ldm.db key ("maran" -> "Maran").
+-- replayed (the same command on every rebuild) until one of these ends its hold:
+--   * the game answers it: the draw line or the charge line (legenddeck_cards/006, /001) or the refusal
+--     (/008) all stamp ataxiaTemp.mnemLdeckAt[<key>] (basher/010 Confirm and Rejected);
+--   * our balance falls after we saw it up during the hold: the draw ran (a card draw costs balance,
+--     2.6 s ANOTHER PLAYER) and its line is one we do not know (the Maran and Matic draw lines are not
+--     captured). Without this the replay sent a second draw when balance came back (review R4);
+--   * PRECOMBAT_HOLD s pass. Then the rest of this room's list is dropped (the round has waited once
+--     here), and when our balance was up at the end, nothing ran: the card is given up for the session
+--     (ataxiaTemp.preCombatGiveUp[<key>]), said once. That is the player without the card or without a
+--     deck (review R1: 28 draw rounds and 8.4 s with no swing in a keeper room).
+-- A new room drops the list. The key is the ldm.db key ("maran" -> "Maran"). basher/001 asks this after
+-- the class cure, so an owed cure never waits behind a card and the hold starts only when the card goes.
 local PRECOMBAT_HOLD = 4
 function ataxiaBasher_preCombatCardPick()
   local p = ataxiaTemp and ataxiaTemp.preCombatCards
@@ -107,14 +147,35 @@ function ataxiaBasher_preCombatCardPick()
     return nil
   end
   local nowT = (getEpoch and getEpoch()) or 0
+  local bal = areaBalUp()
   while p.cards[p.i] do
     local card = p.cards[p.i]
-    local key = (ldm and ldm.matchFullName and ldm.matchFullName(card)) or card:gsub("^%l", string.upper)
-    local answered = tonumber((ataxiaTemp.mnemLdeckAt or {})[key])
-    -- Answered since the rule chose it (a draw by hand counts too), or given up after the hold.
-    if (answered and answered >= (p.at or p.since or 0)) or (p.at and (nowT - p.at) >= PRECOMBAT_HOLD) then
-      p.i, p.at = p.i + 1, nil
+    local key, no = areaCardKey(card)
+    local answered = key and tonumber((ataxiaTemp.mnemLdeckAt or {})[key])
+    if answered and answered >= (p.at or p.since or 0) then
+      -- Answered since the rule chose it (a draw by hand counts too).
+      p.i, p.at, p.balSeenUp = p.i + 1, nil, nil
+    elseif p.at and p.balSeenUp and bal == false then
+      areaWhySkip(card, "our balance fell after the draw: it ran, its line is not one we know")
+      p.i, p.at, p.balSeenUp = p.i + 1, nil, nil
+    elseif p.at and (nowT - p.at) >= PRECOMBAT_HOLD then
+      if bal == true and key then
+        ataxiaTemp.preCombatGiveUp = ataxiaTemp.preCombatGiveUp or {}
+        ataxiaTemp.preCombatGiveUp[key] = true
+        local text = "AREA CARD -- " .. key .. ": no answer in " .. PRECOMBAT_HOLD
+          .. " s with our balance up; not drawn again this session."
+        if leviEcho then leviEcho("bash", text) elseif ataxiaEcho then ataxiaEcho(text) end
+        areaWhySkip(card, "no answer in " .. PRECOMBAT_HOLD .. " s with our balance up: given up for this session")
+      else
+        areaWhySkip(card, "no answer in " .. PRECOMBAT_HOLD .. " s, our balance not up: tried again in the next room")
+      end
+      ataxiaTemp.preCombatCards = nil
+      return nil
+    elseif not p.at and no then
+      areaWhySkip(card, no)
+      p.i = p.i + 1
     else
+      if bal == true then p.balSeenUp = true end
       p.at = p.at or nowT
       return "ldeck draw " .. card
     end

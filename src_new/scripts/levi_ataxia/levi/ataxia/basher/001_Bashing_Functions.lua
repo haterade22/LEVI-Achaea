@@ -2932,6 +2932,8 @@ function ataxiaBasher_assembleAttack()
   -- `ataxia.maranCooldown = true` was serialized, and the tempTimer that clears it is not,
   -- so a save inside the 65s window reloaded with the emergency barrier permanently
   -- suppressed. `ataxia.maranThreshold` is config and correctly stays where it is.
+  -- Any confirmed Maran draw stamps it too (basher/010 ataxiaBasher_mnemLdeckConfirm, 2026-12-07): the
+  -- area card rules' Maran, a hand draw.
   local maranReady = ((getEpoch and getEpoch() or 0) - (tonumber(ataxiaTemp.maranAt) or -math.huge)) >= 65
   -- BRAVADO kills prismatic barriers (v4.7.206), and Maran charges regenerate ONE PER HOUR --
   -- so drawing one under the affix spends an hour of regeneration on nothing at all.
@@ -3110,8 +3112,8 @@ function ataxiaBasher_assembleAttack()
 
   if not ataxiaTemp.bashFlee and not ataxia.afflictions.paralysis and not ataxia.afflictions.aeon and not ataxia.afflictions.peace and not ataxia.afflictions.transfixation and not ataxia.afflictions.webbed and not ataxia.afflictions.impaled and not ataxia.afflictions.constricted and not ataxia.afflictions.deepsleep and not ataxia.afflictions.entangled and not ataxia.afflictions.unconsciousness and not ataxia.afflictions.snared then
     -- THE RIDERS GO ALONE (v4.7.553; ataxiaBasher_riderRound above): one per round, in the order
-    -- card, Death Stare, belch, soulstorm, deepfreeze (2026-12-01), each its own queued command. The card goes before the
-    -- class cure, as it ran before it when it rode that round. While the rider gate is shut (prone, an
+    -- card, Nicator, (the class cure), area card, Death Stare, belch, soulstorm, deepfreeze (2026-12-01), each its own
+    -- queued command. The card goes before the class cure, as it ran before it when it rode that round. While the rider gate is shut (prone, an
     -- escape owns the equilibrium) none goes, and a pick waits in its own replay for the next round.
     local riderOk, riderNo = ataxiaBasher_riderGate()
     if ldeckCmd ~= "" then
@@ -3122,14 +3124,6 @@ function ataxiaBasher_assembleAttack()
       elseif whyLive() then
         whySkip("card", "the pick waits: %s", tostring(riderNo))
       end
-    end
-    -- THE AREA CARD RULES (genrunning/002 ataxiaBasher.ldeckRules, 2026-12-07): Maran and Matic in a room
-    -- of mhun keepers. They went out as `queue add free` and this round's addclearfull deleted them;
-    -- now each is a rider round, replayed until the card's line or 4 s (ataxiaBasher_preCombatCardPick).
-    if riderOk and ataxiaBasher_preCombatCardPick then
-      local okP, pc = pcall(ataxiaBasher_preCombatCardPick)
-      if okP and pc and ataxiaBasher_riderRound("area card", pc, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
-        "the area's card rule for this room (ataxiaBasher.ldeckRules)") then return end
     end
     if riderOk then
       local nic = ataxiaBasher_nicatorPick()
@@ -3153,6 +3147,18 @@ function ataxiaBasher_assembleAttack()
     -- Each rider below is asked only while the gate is open: asking stamps its pick (Death Stare
     -- counts a try), and a pick that cannot go would spend that for nothing.
     if riderOk then
+      -- THE AREA CARD RULES (genrunning/002 ataxiaBasher.ldeckRules, 2026-12-07): Maran and Matic in a room
+      -- of mhun keepers. They went out as `queue add free` and this round's addclearfull deleted them;
+      -- now each is a rider round, replayed until the card's line, our balance's fall or 4 s
+      -- (ataxiaBasher_preCombatCardPick). AFTER the class cure (review of 2026-12-07, R1): the pick starts
+      -- its 4 s hold when it is asked, like Death Stare's try, so it is asked only when it can go, and an
+      -- owed cure never waits behind a card the player may not have. The Mnemosyne card and Nicator above
+      -- are the player's own picks; these rules are a default of every install.
+      if ataxiaBasher_preCombatCardPick then
+        local okP, pc = pcall(ataxiaBasher_preCombatCardPick)
+        if okP and pc and ataxiaBasher_riderRound("area card", pc, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
+          "the area's card rule for this room (ataxiaBasher.ldeckRules)") then return end
+      end
       -- Death Stare (v4.7.306): a guaranteed kill of one non-boss denizen, once per ripple. Its own
       -- round, replayed for DEATH_STARE_HOLD s on the same target until the kill line.
       if ataxiaBasher_deathStare then

@@ -39,9 +39,14 @@ if ataxia.vultureTalon.cooldownDuration == nil then
 end
 -- ONE-SHOT MIGRATION (.claude/AGENTS.md, "Changing a config DEFAULT needs a one-shot migration"): a save
 -- holds the old default 180 literally. Moved once, behind a saved marker, so a value set later stays.
-if not ataxia.vultureTalon.help300 then
-  ataxia.vultureTalon.help300 = true
-  if ataxia.vultureTalon.cooldownDuration == 180 then ataxia.vultureTalon.cooldownDuration = 300 end
+-- It runs where the value is READ (ataxia_vultureTalonReady, the one reader), not here: this script runs
+-- at the start of Mudlet, BEFORE sysLoadEvent merges the save (001_Save_Load_Settings, deepMerge
+-- `dst[k] = v`), so a marker spent here let the saved 180 come back (review of 2026-12-07, R2).
+local function talonMigrate(vt)
+  if not vt.help300 then
+    vt.help300 = true
+    if vt.cooldownDuration == 180 then vt.cooldownDuration = 300 end
+  end
 end
 -- Legacy transient keys from before the split; drop them so a saved `true` cannot
 -- resurrect the permanent-cooldown state on the next load.
@@ -51,6 +56,8 @@ ataxia.vultureTalon.onCooldown, ataxia.vultureTalon.cooldownTimer = nil, nil
 -- fire-line-less cooldown in this package uses (bmHeadstrikeReadyAt, rwBrAt, ...).
 -- Worst case after a reload is one early re-use, never a permanent lockout.
 function ataxia_vultureTalonReady()
+  ataxia.vultureTalon = ataxia.vultureTalon or {}
+  talonMigrate(ataxia.vultureTalon)
   local at = tonumber(ataxiaTemp and ataxiaTemp.vultureTalonAt)
   if not at then return true end
   local dur = tonumber(ataxia.vultureTalon.cooldownDuration) or 300

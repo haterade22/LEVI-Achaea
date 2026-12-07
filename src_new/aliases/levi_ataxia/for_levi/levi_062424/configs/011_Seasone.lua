@@ -16,9 +16,10 @@ packageName: ''
 
 -- Read by the Mnemosyne card layer (basher/010 ataxiaBasher_mnemLdeckPick, the Seasone row): off = that
 -- layer never draws Seasone. Stored and never read until 2026-12-07.
+-- nil (never set) is ON, as basher/010 reads it, so the first use turns it OFF (review of 2026-12-07,
+-- R3: `if not seasone` turned nil into true and said "Will use", so turning it off took two commands).
 
-
-if not ataxiaBasher.seasone then
+if ataxiaBasher.seasone == false then
 	ataxiaBasher.seasone = true
 	ataxiaEcho("Will use LDECK Seasone for 10 percent health elixir boost (Mnemosyne card layer, at the health of mnem cards seasone).")
 else

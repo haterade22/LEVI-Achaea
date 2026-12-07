@@ -96,10 +96,15 @@ describe("1. the draw line: legenddeck_cards/006 matches the game's own words", 
     expect(ataxiaTemp.mnemLdeckAt).toBeNil()
   end)
 
-  it("the charge line after the draw line leaves the game's count (no double count)", function()
+  -- R5 of the review (2026-12-07): this test once started at 2 and read 1 at the end, which the charge
+  -- line sets outright, so it could not fail. Now our count is stale (5): the draw line counts one
+  -- down (4, asserted between the lines), and the charge line then sets the game's count (1).
+  it("the draw line counts one down; the charge line after it sets the game's count", function()
     resetDeck()
+    ldm.deck.BlackBoar.charges = 5
     row("006_LDeck_Draw_Success.lua",
       "You draw forth a card depicting the Black Boar from your deck, displaying it for all to see.")
+    expect(ldm.deck.BlackBoar.charges).toBe(4)
     -- Verbatim, ANOTHER PLAYER: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:20
     expect(row("001_Identify_Uses.lua",
       "A card depicting the Black Boar may be used 1 more times before its potential will need to be restored.")).toBeTrue()
@@ -157,6 +162,22 @@ describe("3. aconfig seasone switches the Mnemosyne Seasone draw", function()
     expect(ataxiaBasher.seasone).toBe(true)
     expect(seasoneRound()).toBe("Seasone")
   end)
+
+  -- R3 of the review (2026-12-07): nil (never set) is on, so the first use turns it OFF. It turned nil
+  -- into true and said "Will use": turning it off took two commands.
+  it("never set (nil = on): the first use turns it off", function()
+    ataxia_saveSettings = function() end
+    local said = {}
+    ataxiaEcho = function(t) said[#said + 1] = tostring(t) end
+    local body = read("src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/011_Seasone.lua"):match("%]%]%-%-\n(.*)$")
+    ataxiaBasher.seasone = nil
+    assert((loadstring or load)(body, "=011_Seasone"))()
+    ataxiaEcho = function() end
+    expect(ataxiaBasher.seasone).toBe(false)
+    expect(said[1]:find("Will NOT use", 1, true) ~= nil).toBeTrue()
+    expect(seasoneRound()).toBe(nil)
+    ataxiaBasher.seasone = nil
+  end)
 end)
 
 describe("4. the vulture's talon waits 5 minutes (HELP 19.24.2)", function()
@@ -175,13 +196,32 @@ describe("4. the vulture's talon waits 5 minutes (HELP 19.24.2)", function()
     expect(ataxia_vultureTalonReady()).toBeTrue()
   end)
 
+  -- The migration runs where the value is read (R2 of the review, 2026-12-07), so each case reads
+  -- through ataxia_vultureTalonReady.
   it("a save with the old default 180 moves to 300, once", function()
     load({ cooldownDuration = 180 })
+    ataxiaTemp.vultureTalonAt = clock - 299
+    expect(ataxia_vultureTalonReady()).toBeFalse()
     expect(ataxia.vultureTalon.cooldownDuration).toBe(300)
     -- After the move a value the player sets stays, also 180.
     ataxia.vultureTalon.cooldownDuration = 180
     dofile(LEVI .. "swaps/005_Vulture_Talon.lua")
+    expect(ataxia_vultureTalonReady()).toBeTrue()
     expect(ataxia.vultureTalon.cooldownDuration).toBe(180)
+  end)
+
+  -- R2 of the review: Mudlet runs the script at start, BEFORE sysLoadEvent merges the save
+  -- (001_Save_Load_Settings.lua: registerAnonymousEventHandler("sysLoadEvent", "ataxia_loadSettings");
+  -- its deepMerge writes each saved scalar with `dst[k] = v`). A marker spent at load let the saved
+  -- 180 come back (the maintainer's live profile held 180 on 2026-12-07).
+  it("the script loads first, then the save merges 180 in: the read moves it to 300", function()
+    load()
+    for k, v in pairs({ cooldownDuration = 180 }) do ataxia.vultureTalon[k] = v end -- the deepMerge of a save
+    ataxiaTemp.vultureTalonAt = clock - 299
+    expect(ataxia_vultureTalonReady()).toBeFalse()
+    expect(ataxia.vultureTalon.cooldownDuration).toBe(300)
+    ataxiaTemp.vultureTalonAt = clock - 300
+    expect(ataxia_vultureTalonReady()).toBeTrue()
   end)
 
   it("a save with another value keeps it", function()

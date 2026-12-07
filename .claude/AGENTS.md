@@ -512,6 +512,13 @@ An UNCONDITIONAL rewrite is wrong whenever the key is user-settable (`mnem swarm
 seconds after the user sets it. (The `recoverAt == 75` precedent had no marker only because
 that default was short-lived and never typeable.)
 
+**Run it where the value is READ, never at script load (2026-12-07).** A script's top level runs at
+the start of Mudlet, BEFORE `sysLoadEvent` merges the save (`001_Save_Load_Settings.lua`, deepMerge
+`dst[k] = v`). A migration there spends its marker on the install default, and then the merge brings
+the saved old value back, with the marker spent. The vulture talon's 180 -> 300 did that on the branch
+(the maintainer's profile still held 180); it now runs in `ataxia_vultureTalonReady`, the one reader.
+A test loads the script FIRST, then merges the save, then reads (`test_card_faults_2026_12_07.lua`).
+
 ### Read the API schema; do not infer field names from prose (v4.7.220)
 
 Told that "race and class are now optional arguments for the boons_offered endpoint", the
