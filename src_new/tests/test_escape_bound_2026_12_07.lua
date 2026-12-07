@@ -24,6 +24,7 @@ local echoes, sent, rows = {}, {}, {}
 function ataxiaEcho(m) echoes[#echoes + 1] = tostring(m) end
 cecho = function(m) echoes[#echoes + 1] = tostring(m) end
 function get_Battlerage() end
+local realTableContains = table.contains -- ET2: a stub on the shared `table`, restored at the end of the file
 function table.contains(t, v)
   if type(t) ~= "table" then return false end
   for _, x in pairs(t) do if x == v then return true end end
@@ -128,7 +129,11 @@ local function at(room)
   if S._noteRoomArrival then S._noteRoomArrival() end
 end
 -- The target's health, as the prompt feeds it (010: gmcp.IRE.Target.Info into the denizen state), and
--- the event the game raises when it sends one (009 S._noteTargetInfo). `stale`: the value stays what it
+-- the event the game raises when it sends one (009 S._noteTargetInfo). The Target.Info fixture is
+-- MODELLED ON the GMCP IRE.Target.Info shape (id a string, hpperc a string WITH the percent sign) as the
+-- other tests of this repository build it (test_basher_battlerage.lua:484 "live shape"). Neither kb/ nor
+-- kb/raw holds a captured IRE.Target.Info line (grep "hpperc", 2026-12-07), so no capture is cited.
+-- `stale`: the value stays what it
 -- was and no event comes (the game did not send it again).
 local function mob(hp, id, stale)
   id = id or 9001
@@ -629,6 +634,23 @@ describe("the escape bound stands down when no survival floor can catch us (S1)"
     expect(S._escapeBoundWhy() ~= nil).toBe(true)
   end)
 
+  it("Rimewrought with Terror of the Skies (a plain step sheds them): the panic floor catches us, the bound holds", function()
+    bounded()
+    mnemRimewrought = true
+    mnemTerrorSkies = true
+    critical()
+    expect(S._escapeBoundWhy() ~= nil).toBe(true)
+  end)
+
+  it("the edge: Rimewrought at 36% holds the bound, at 35% (the escape line) it stands down", function()
+    bounded()
+    mnemRimewrought = true
+    setRaw(3384)                                      -- 36%, raw hp above the panic floor 3000
+    expect(S._escapeBoundWhy() ~= nil).toBe(true)
+    setRaw(3290)                                      -- exactly 35%: ataxiaBasher_lastStandCritical is <=
+    expect(S._escapeBoundWhy()).toBeNil()
+  end)
+
   it("Rimewrought above the escape line: no floor is needed yet, so the bound holds", function()
     bounded()
     mnemRimewrought = true
@@ -743,6 +765,22 @@ describe("the escape bound: stable reason and counted returns (C3, C4)", functio
     expect(stalls()).toBe(0)
   end)
 
+  it("(C4, ET1) the REAL hit and run arrival (S._hitRunArrived) notes a retreat: back in at 100%, no stall", function()
+    world()
+    at(100); ataxia.denizensHere = {}                 -- we stand in the cleared room, the fight room is 200
+    S.state, S.swarmRoom, S.backShort = "pulling", 200, "s"
+    S._hitRun = { room = 200, inHit = true, inHitAt = clock }
+    at(200); troll(); mob(100)                        -- the queued entry lands in the fight room
+    expect(S._hitRunArrived()).toBe(true)             -- the real step out's record (009 _hitRunArrived)
+    settle()
+    at(100); ataxia.denizensHere = {}; settle()       -- the step out
+    at(200); troll(); mob(100); settle()              -- and back in, the target as it was
+    local n = stalls()
+    S._hitRun, S.state = nil, "idle"
+    S._stopMoveWatch("fixture")
+    expect(n).toBe(0)
+  end)
+
   it("(C4) a judged return disarms the room: a later walk back is not judged again", function()
     world()
     settle()
@@ -846,6 +884,49 @@ describe("the escape bound: the real ripple boundary (mnemosyne/008 M.onRippleRe
   end)
 end)
 
+describe("the swarm's event handler ids are on ataxiaTemp, not on the saved S (SD2)", function()
+  it("a saved foreign id on S._vitalsH is not killed, and exactly one swarm vitals handler stays live", function()
+    local realReg, realKill = registerAnonymousEventHandler, killAnonymousEventHandler
+    local live, killed, nextId = {}, {}, 5000
+    local function foreign() end
+    registerAnonymousEventHandler = function(ev, fn)
+      nextId = nextId + 1
+      live[nextId] = { ev = ev, fn = fn }
+      return nextId
+    end
+    killAnonymousEventHandler = function(id) killed[#killed + 1] = id; live[id] = nil end
+    local function liveOf(ev, ours)
+      local n = 0
+      for _, h in pairs(live) do
+        if h.ev == ev and ((h.fn == foreign) ~= ours) then n = n + 1 end
+      end
+      return n
+    end
+    -- a cold start: the save's merge brought four ids of an earlier session onto S; ataxiaTemp is empty
+    live[701], live[702], live[703], live[704] = { ev = "gmcp.Char.Vitals", fn = foreign },
+      { ev = "gmcp.Room", fn = foreign }, { ev = "basher disabled", fn = foreign }, { ev = "sysLoadEvent", fn = foreign }
+    S._vitalsH, S._roomH, S._bashOffH, S._loadH = 701, 702, 703, 704
+    ataxiaTemp = {}
+    local okL, errL = pcall(load, SCR .. "mnemosyne/009_Swarm_Tactics.lua")
+    local killedAfterFirst = #killed
+    local vitalsAfterFirst = liveOf("gmcp.Char.Vitals", true)
+    local okL2 = pcall(load, SCR .. "mnemosyne/009_Swarm_Tactics.lua") -- a re-run in the same session
+    local vitalsAfterSecond = liveOf("gmcp.Char.Vitals", true)
+    local foreignLive = liveOf("gmcp.Char.Vitals", false) + liveOf("gmcp.Room", false)
+      + liveOf("basher disabled", false) + liveOf("sysLoadEvent", false)
+    local sFields = { S._vitalsH, S._roomH, S._bashOffH, S._loadH }
+    registerAnonymousEventHandler, killAnonymousEventHandler = realReg, realKill
+    expect(okL).toBe(true)
+    expect(okL2).toBe(true)
+    expect(killedAfterFirst).toBe(0)                  -- 701..704 are not ours to kill
+    expect(foreignLive).toBe(4)
+    expect(vitalsAfterFirst).toBe(2)                 -- ours on gmcp.Char.Vitals: the swarm onVitals + the escape out-watch (009:4715)
+    expect(vitalsAfterSecond).toBe(2)                -- the re-run killed our own, not left a second copy
+    expect(#sFields).toBe(0)                          -- the four old S fields are cleared
+    expect(ataxiaTemp.mnemSwarmVitalsH ~= nil).toBe(true)
+  end)
+end)
+
 describe("the escape bound and the Seasone phial disengage (C2)", function()
   it("the phial's disengage is not refused by the bound", function()
     bounded()
@@ -878,6 +959,7 @@ end)
 end)
 
 if K and K.active and K.active() then pcall(K.stop, "test end") end
+table.contains = realTableContains
 for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end
 end

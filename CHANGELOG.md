@@ -87,9 +87,17 @@ read as progress. The state is on `ataxiaTemp.escapeBound`, keyed by ripple, bec
   prompt's copy. S5: "it healed" only when the reading rose, else "no progress since we came back". S6:
   the limits are file locals (a saved `S.X = S.X or 2` outranked the code), and the handler id is on
   `ataxiaTemp`.
+- SD2 (saved data, `mnemosyne/009`): the swarm's four event handler ids (`S._vitalsH`, `S._roomH`,
+  `S._bashOffH`, `S._loadH`) were on the saved `S`, so a cold start merged an old session's id there and
+  the script's next run killed that stale id (maybe another script's handler) and left its own live, so
+  `S.onVitals` could run twice. They are on `ataxiaTemp` now (`mnemSwarmVitalsH`, `...RoomH`,
+  `...BashOffH`, `...LoadH`); the old fields are cleared, never killed. In the session that imports this
+  version, the old code's live handlers have no stored id left to kill, so they can still run beside the
+  new ones until Mudlet restarts (the old code had the same fault); a restart after the import clears it.
+  The same fault is still in `mnemosyne/008` (`M._explRoomH` and three more), `005`, `006` and `002`.
 
 Doc: `.claude/projects/mnemosyne/07-explorer.md`, "The escape bound". Tests:
-`test_escape_bound_2026_12_07.lua` (47 cases; the S1 and S2 fixes were broken back and their cases
+`test_escape_bound_2026_12_07.lua` (52 cases; the S1 and S2 fixes were broken back and their cases
 failed).
 
 ## 2026-12-07 - v4.7.622: wade log: defences and mana at a death; a log for a death outside the tower; the denizen records

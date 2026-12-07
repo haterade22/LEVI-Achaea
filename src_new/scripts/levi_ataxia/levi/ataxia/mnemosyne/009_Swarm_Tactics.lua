@@ -882,8 +882,9 @@ end
 -- S._hitRun above), and a count of stalled returns is a belief about this ripple's rooms. It is keyed
 -- by the ripple too, because the tower reuses room numbers. The limits are FILE LOCALS (2026-12-07
 -- review, S6): `S.X = S.X or 2` froze the number on the profile at the first save, and the load's merge
--- puts a saved scalar over the code's, so a later change never reached that player. The nils drop the
--- values an earlier save carried.
+-- puts a saved scalar over the code's, so a later change never reached that player. Nothing reads the
+-- S fields any more; the nils run at script load, BEFORE the save is merged (sysLoadEvent), so a save
+-- that carried the values may still hold them. They are unread, not dropped.
 --
 -- A FRESH READING ONLY (2026-12-07 review). Nothing says the game sends gmcp.IRE.Target.Info again when
 -- we come back: the prompt then still holds the hp we LEFT the target at, lower than the last entry, and
@@ -6141,15 +6142,22 @@ end
 
 -- Every prompt: the emergency escape/panic check (see S.onVitals). Cheap fast paths
 -- out; guarded by _enabled so it is inert outside an exploring tower run.
-if S._vitalsH then pcall(killAnonymousEventHandler, S._vitalsH) end
-S._vitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", function() pcall(S.onVitals) end)
+-- 2026-12-07 review (SD2): the four handler ids below are on ataxiaTemp, not on S. S is saved, and the
+-- load's merge put an earlier session's id on S._vitalsH and the others; a re-run of this script then
+-- killed that stale id (it can be another script's handler) and left the live one, so S.onVitals ran
+-- twice. The old S fields are cleared, never killed (the ids they hold are not ours). Run here, at load,
+-- before the save is merged: a save may still carry the fields, and nothing reads them.
+ataxiaTemp = ataxiaTemp or {}
+S._vitalsH, S._roomH, S._bashOffH, S._loadH = nil, nil, nil, nil
+if ataxiaTemp.mnemSwarmVitalsH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemSwarmVitalsH) end
+ataxiaTemp.mnemSwarmVitalsH = registerAnonymousEventHandler("gmcp.Char.Vitals", function() pcall(S.onVitals) end)
 
 -- Escape mode ends when the room number CHANGES -- the only real evidence we got out. Not
 -- gated on the explorer being on, unlike 008's own gmcp.Room handler: escape mode can be armed
 -- by a manual `mnem swarm` tactic too, and a flag that mutes the basher must never depend on a
 -- second subsystem still running to be released. (S.escapeOn's timer is the other backstop.)
-if S._roomH then pcall(killAnonymousEventHandler, S._roomH) end
-S._roomH = registerAnonymousEventHandler("gmcp.Room", function()
+if ataxiaTemp.mnemSwarmRoomH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemSwarmRoomH) end
+ataxiaTemp.mnemSwarmRoomH = registerAnonymousEventHandler("gmcp.Room", function()
   pcall(S.escapeCheckRoom)
   pcall(S._hitRunArrived) -- 2026-12-01: in, hit, out -- after escapeCheckRoom ends the next door's escape mode
   pcall(S._noteAirborne) -- v4.7.321: a hover's takeoff, noted when it happens (see _noteAirborne)
@@ -6162,22 +6170,22 @@ end)
 -- 2026-12-07: when the game sends our target's health (the escape bound's fresh reading, S._readingFresh).
 -- The exact event, as the limb counter window registers it (levi_scripts/windows/001). The id on
 -- ataxiaTemp (2026-12-07 review, S6): S is saved, and the load's merge would put an earlier session's id
--- there, which a reload then killed (another script's handler). S._targetInfoH is CLEARED, never killed.
+-- there, which a reload then killed (another script's handler). S._targetInfoH is CLEARED, never killed
+-- (the clear runs at load, before the save is merged, so a save may still carry the field; nothing reads it).
 S._targetInfoH = nil
-ataxiaTemp = ataxiaTemp or {}
 if ataxiaTemp.mnemTargetInfoH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemTargetInfoH) end
 ataxiaTemp.mnemTargetInfoH = registerAnonymousEventHandler("gmcp.IRE.Target.Info", function() pcall(S._noteTargetInfo) end)
 
 -- Manual `bash` toggle mid-tactic: the basher going away invalidates everything.
-if S._bashOffH then pcall(killAnonymousEventHandler, S._bashOffH) end
-S._bashOffH = registerAnonymousEventHandler("basher disabled", function()
+if ataxiaTemp.mnemSwarmBashOffH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemSwarmBashOffH) end
+ataxiaTemp.mnemSwarmBashOffH = registerAnonymousEventHandler("basher disabled", function()
   if S.state ~= "idle" then S.reset("basher disabled") end
   S._stopMoveWatch("basher disabled") -- v4.7.515: also when the tactic was already idle
 end)
 
 -- Reload: timers are gone; state must not survive half-alive.
-if S._loadH then pcall(killAnonymousEventHandler, S._loadH) end
-S._loadH = registerAnonymousEventHandler("sysLoadEvent", function()
+if ataxiaTemp.mnemSwarmLoadH then pcall(killAnonymousEventHandler, ataxiaTemp.mnemSwarmLoadH) end
+ataxiaTemp.mnemSwarmLoadH = registerAnonymousEventHandler("sysLoadEvent", function()
   S.state = "idle"
   -- Review 2026-12-07: the saved file merges back on this event, after the clear at load (line 143), so a cycle of the last
   -- session came back and the side panel said "HIT AND RUN" for the rest of the session.

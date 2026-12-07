@@ -126,6 +126,7 @@ local file = "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactic
 local ok, err = pcall(dofile, file)
 if not ok then error("Failed to load swarm tactics file: " .. tostring(err)) end
 local S = ataxia.mnemosyne.swarm
+local swarmRoomH = ataxiaTemp.mnemSwarmRoomH -- the id the load left on ataxiaTemp (the fixture clears the table; 009 SD2)
 local M = ataxia.mnemosyne
 
 -- Grid fixture: room 100 (funnel, cleared) north of us -> we walked north INTO
@@ -2607,7 +2608,7 @@ describe("the recovery hover checks its own premise", function()
     ataxia.vitals = { hpp = 60 }
     local mock = require("mock_mudlet")
     local list = mock.named_handlers and mock.named_handlers["gmcp.Room"]
-    local handler = list and list[S._roomH]
+    local handler = list and list[swarmRoomH]
     expect(type(handler)).toBe("function")
     gmcp.Room.Info.name = "Flying above A corridor."
     handler("gmcp.Room")                        -- the takeoff, as gmcp reports it
