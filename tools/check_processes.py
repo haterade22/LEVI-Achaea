@@ -11,11 +11,15 @@ process writes) and prints one status:
   FAIL        it ran and failed, or what it wrote is wrong
   UNVERIFIED  no evidence can say (a process that leaves no trace, or a source we cannot read here)
 
-It only reads. It changes no schedule, no file of a process, and nothing in the game.
+It only reads (an issue with --issue, and the log file with --log, are the only things it writes). It changes no schedule, no file of a process, and nothing in the game.
 
     python -B tools/check_processes.py            the table
     python -B tools/check_processes.py --json     the same as JSON
     python -B tools/check_processes.py --write    also put each status and today's date into docs/processes.md
+    python -B tools/check_processes.py --issue    also open a GitHub issue for each FAIL row that has no open issue yet
+    python -B tools/check_processes.py --log F    also add the table, with the time, to the file F
+
+The Windows task "LEVI daily health check" runs `--issue --log` each day at 07:50 (docs/processes.md, row `task-check`).
 
 Exit code: 1 when a row is FAIL, else 0 (LATE and UNVERIFIED are for a person to read, not a broken check).
 Paths: LEVI_PROFILE (the Mudlet profile folder), LEVI_WADES (the .wades folder), LEVI_REFRESH_LOG (the review refresh log).
@@ -35,6 +39,8 @@ PROFILE = os.environ.get("LEVI_PROFILE", os.path.join(HOME, ".config", "mudlet",
 WADES = os.environ.get("LEVI_WADES", os.path.join(os.path.dirname(ROOT), ".wades"))
 REFRESH_LOG = os.environ.get("LEVI_REFRESH_LOG", "E:/LEVI-Review-Refresh/refresh.log")
 HOUR, DAY = 3600, 86400
+CHECK_TASK = "LEVI daily health check"
+ISSUE_TITLE = "Process check FAIL: %s"
 OK, LATE, FAIL, UNVERIFIED = "OK", "LATE", "FAIL", "UNVERIFIED"
 
 
@@ -278,6 +284,7 @@ def rows(now=None):
     add("wade-review", judge_review(log))
     add("task-refresh", judge_task(win_task("LEVI review refresh"), DAY, now))
     add("refresh-run", judge_refresh(read(REFRESH_LOG), now))
+    add("task-check", judge_task(win_task(CHECK_TASK), DAY, now))
     hp = hooks_path()
     add("git-prepush", (OK, "core.hooksPath = .githooks") if hp == ".githooks" else (FAIL, "core.hooksPath is %r" % hp))
     add("game-update", judge_update(installed_version(), latest_release()))
@@ -317,16 +324,52 @@ def write_register(results, today):
         f.write("\n".join(lines) + "\n")
 
 
+# ----------------------------------------------------------------------------- the issues
+def open_issues(results, runner=None):
+    """Open one GitHub issue for each FAIL row that has no open issue with its title. Returns one line for each FAIL row."""
+    runner = runner or run
+    fails = [r for r in results if r["status"] == FAIL]
+    if not fails:
+        return []
+    code, out = runner(["gh", "issue", "list", "--state", "open", "--limit", "200", "--json", "title"])
+    try:
+        titles = {i["title"] for i in json.loads(out)} if code == 0 else None
+    except ValueError:
+        titles = None
+    if titles is None:  # without the list a second issue for the same row is possible: open none, say why
+        return ["issue: not opened for %s: the open issues could not be read (%s)" % (r["id"], (out or "").strip()[:200]) for r in fails]
+    lines = []
+    for r in fails:
+        title = ISSUE_TITLE % r["id"]
+        if title in titles:
+            lines.append("issue: %s already has an open issue" % r["id"])
+            continue
+        body = ("The daily process check (`tools/check_processes.py`, Windows task \"%s\") found this row FAIL on %s.\n\n"
+                "Evidence: %s\n\nThe row and how to judge it: `docs/processes.md`, row `%s`. Close this issue when the row is OK again."
+                % (CHECK_TASK, time.strftime("%Y-%m-%d %H:%M"), r["evidence"], r["id"]))
+        code, out = runner(["gh", "issue", "create", "--title", title, "--body", body])
+        lines.append("issue: %s %s" % (r["id"], (out or "").strip() if code == 0 else "NOT opened (%s)" % (out or "").strip()[:200]))
+    return lines
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     results = rows()
+    counts = {s: sum(r["status"] == s for r in results) for s in (OK, LATE, FAIL, UNVERIFIED)}
+    table = ["%-11s %-15s %s" % (r["status"], r["id"], r["evidence"]) for r in results]
+    table += ["", ", ".join("%d %s" % (n, s) for s, n in counts.items())]
+    if "--issue" in argv:
+        table += open_issues(results)
     if "--json" in argv:
         print(json.dumps(results, indent=1))
     else:
-        for r in results:
-            print("%-11s %-15s %s" % (r["status"], r["id"], r["evidence"]))
-        counts = {s: sum(r["status"] == s for r in results) for s in (OK, LATE, FAIL, UNVERIFIED)}
-        print("\n" + ", ".join("%d %s" % (n, s) for s, n in counts.items()))
+        print("\n".join(table))
+    if "--log" in argv:
+        i = argv.index("--log")
+        if i + 1 >= len(argv):
+            raise SystemExit("check_processes: --log needs a file")
+        with open(argv[i + 1], "a", encoding="utf-8") as f:
+            f.write("--- %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M"), "\n".join(table)))
     if "--write" in argv:
         write_register(results, time.strftime("%Y-%m-%d"))
     return 1 if any(r["status"] == FAIL for r in results) else 0

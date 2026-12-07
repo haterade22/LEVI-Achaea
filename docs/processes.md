@@ -15,7 +15,7 @@ C:/Python314/python.exe -B tools/check_processes.py --write   # also the last tw
 **Statuses.** OK: the evidence shows that it ran when it should and did its work. LATE: it did not run in its time, or it waits for a
 person. FAIL: it ran and failed. UNVERIFIED: nothing it leaves can say. A FAIL gets a GitHub issue.
 
-**Cadence (proposed, 2026-12-07, not installed: a schedule needs the PM's word).** Run the check each day after the daily wade report
+**Cadence (installed 2026-12-07 on the maintainer's word: row `task-check`).** Run the check each day after the daily wade report
 (07:50), and once a week with `--write` and a commit, so that "last checked" moves. A new process gets a row here and a judge in the
 script in the same change.
 
@@ -37,6 +37,7 @@ command is in this repository: 2; the KAOE and TAOM tasks belong to other reposi
 | `wade-review` | the review by Claude (part of `task-wade`) | the last review is 2 days old AND 3 more wades finished | `.wades/reviews/`, and the review in the report | the last `review:` line of `.wades/auto.log` | as `task-wade` | OK 2026-12-07 | review: no (0 new finished wades in the log, 3 are needed) |
 | `task-refresh` | Windows task "LEVI review refresh" (`tools/review_refresh.py run`) | each day at 05:20 | the run below | the task's last result | the maintainer's machine (`docs/ai-includes/review-refresh.md`) | OK 2026-12-07 | last run 4.2 h ago, result 0x0 |
 | `refresh-run` | the review refresh itself | every 7 days (the daily run says "not due" between) | refreshes the review checklists from our defects; opens ONE pull request that only the maintainer merges | `E:/LEVI-Review-Refresh/refresh.log`; the pull request | as `task-refresh` | OK 2026-12-07 | last run 2026-12-07; last review 2026-12-04 |
+| `task-check` | Windows task "LEVI daily health check" (`pythonw.exe -B tools/check_processes.py --issue --log D:/LEVI-Data/process-check.log`, working folder: the main checkout). Undo: `Unregister-ScheduledTask -TaskName "LEVI daily health check" -Confirm:$false` | each day at 07:50 | runs this check; opens one GitHub issue (title `Process check FAIL: <id>`) for each FAIL row that has no open issue; writes nothing else | the task's last result; `D:/LEVI-Data/process-check.log` | the maintainer's machine (installed 2026-12-07, the maintainer's word) | OK 2026-12-07 | installed |
 | `git-prepush` | the pre-push hook (`.githooks/pre-push`) | each `git push` | refuses two `v*` tags in one push, a wrong tag, a tag off main, a rewrite of main | `core.hooksPath = .githooks` in the main checkout | each session | OK 2026-12-07 | core.hooksPath = .githooks |
 | `game-update` | the updater in the game (`misc_scripts/021_Auto_Update.lua`) | each login | compares `version.txt` on GitHub with the installed version and OFFERS the update; the maintainer reimports | `Book_of_Leviticus/config.lua` in the profile against the latest release | the maintainer (reimport) | OK 2026-12-07 | installed v4.7.618 = latest |
 | `game-decisions` | the decision log (`misc_scripts/034_Decision_Log.lua`) | each decision of a system while we play | one log file per login and class | the profile's `decisions/*.log`, written within a day of the saved settings | the package | OK 2026-12-07 | the decision log written 2026-12-07 09:29, play seen 2026-12-07 09:06 |

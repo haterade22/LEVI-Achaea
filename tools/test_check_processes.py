@@ -88,5 +88,41 @@ class Judges(unittest.TestCase):
         self.assertIn("| `other` | keep | OK 2026-12-01 | keep |", out)
 
 
+class Issues(unittest.TestCase):
+    """--issue: one open issue for each FAIL row, never a second one, and none when the open issues cannot be read."""
+
+    def fake(self, listed, code=0):
+        calls = []
+
+        def runner(argv, timeout=60):
+            calls.append(argv)
+            if argv[:3] == ["gh", "issue", "list"]:
+                return code, listed
+            return 0, "https://github.com/x/y/issues/9\n"
+        return runner, calls
+
+    def test_one_issue_per_new_fail(self):
+        rows = [{"id": "a", "status": "OK", "evidence": "e"}, {"id": "b", "status": "FAIL", "evidence": "broke"},
+                {"id": "c", "status": "FAIL", "evidence": "broke too"}]
+        runner, calls = self.fake('[{"title": "Process check FAIL: c"}]')
+        lines = cp.open_issues(rows, runner)
+        creates = [c for c in calls if c[:3] == ["gh", "issue", "create"]]
+        self.assertEqual(len(creates), 1, "c has an open issue: only b gets one")
+        self.assertIn("Process check FAIL: b", creates[0])
+        self.assertIn("broke", creates[0][-1])
+        self.assertEqual(lines, ["issue: b https://github.com/x/y/issues/9", "issue: c already has an open issue"])
+
+    def test_no_fail_asks_nothing(self):
+        runner, calls = self.fake("[]")
+        self.assertEqual(cp.open_issues([{"id": "a", "status": "LATE", "evidence": "e"}], runner), [])
+        self.assertEqual(calls, [], "LATE and UNVERIFIED open no issue")
+
+    def test_unreadable_list_opens_none(self):
+        runner, calls = self.fake("gh: not logged in", code=1)
+        lines = cp.open_issues([{"id": "b", "status": "FAIL", "evidence": "e"}], runner)
+        self.assertFalse([c for c in calls if c[:3] == ["gh", "issue", "create"]])
+        self.assertIn("could not be read", lines[0])
+
+
 if __name__ == "__main__":
     unittest.main()
