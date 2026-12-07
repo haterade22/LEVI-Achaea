@@ -1,0 +1,1298 @@
+[
+ {
+  "boon": "Lighter Than Air",
+  "class": "airlord",
+  "level": "some",
+  "why": "Tempest is an Air Lord Duress defence; no code keeps it up while bashing",
+  "evidence": "kb/raw/abadmin/duress_tempest_2610.txt:10 \"Mitigates damage.\"; no tempest keeper in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Primordial Will",
+  "class": "airlord",
+  "level": "some",
+  "why": "Lords only: immune to own asphyxiation damage, but 30% more from other lord damage types",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98 \"[\\\"Air Elemental\\\"] = \\\"ataxiaBasher_aEleBashing\\\"\" (lords bash in elemental form); src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua text",
+  "verified": true
+ },
+ {
+  "boon": "Resilience of Lessers",
+  "class": "airlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Storm Anvil",
+  "class": "airlord",
+  "level": "some",
+  "why": "Skyhammer (Duress, extreme damage, 1 min cooldown) becomes instant and room-wide",
+  "evidence": "kb/raw/abadmin/duress_skyhammer_2628.txt:13 \"Deals -extreme- damage.\"; no skyhammer in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Stormkeeper",
+  "class": "airlord",
+  "level": "strong",
+  "why": "Manifest buffet is the Air Lord default hit; each one also strikes a second enemy",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:560 \"command = command..\\\"manifest buffet \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Strength of Lessers",
+  "class": "airlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "The Frozen North",
+  "class": "airlord",
+  "level": "some",
+  "why": "Effervescence is Air Lord Duress; basher never manifests it",
+  "evidence": "kb/raw/abadmin/duress_effervescence_2624.txt:5 \"MANIFEST EFFERVESCENCE\"; none in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Fulcrum's Legacy",
+  "class": "alchemist",
+  "level": "some",
+  "why": "Educe, the attack, costs equilibrium; faster equilibrium means more educes",
+  "evidence": "kb/classes/alchemist.md:23 \"EDUCE IRON <target> | 80 mana | 4.00 seconds of equilibrium\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:630 \"command = wield..brage..sp..educe..wrack\"",
+  "verified": true
+ },
+ {
+  "boon": "Pavonian",
+  "class": "alchemist",
+  "level": "strong",
+  "why": "Wrack rides beside every educe; boon makes it unblockable and 25% stronger",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:620 \"if mnemPavonian and not riderHeld('wrack') then\"",
+  "verified": true
+ },
+ {
+  "boon": "Purifying Salt",
+  "class": "alchemist",
+  "level": "strong",
+  "why": "Educe salt becomes a room-wide magic hit; basher uses it at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:616 \"local educe = ataxiaBasher_alchemistSaltCrowd() and 'educe salt'\"",
+  "verified": true
+ },
+ {
+  "boon": "Rat Catcher",
+  "class": "alchemist",
+  "level": "some",
+  "why": "Extispicy crit defence is kept while bashing; boon makes it permanent plus 2% crit",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/class_things/005_Alchemist_Extispicy.lua:18 \"Dissecting a city rat raises our critical strike chance\"",
+  "verified": true
+ },
+ {
+  "boon": "Rust",
+  "class": "alchemist",
+  "level": "some",
+  "why": "Educe iron is the default attack; boon adds fire damage and sensitivity",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:579 \"RUST: 'Educe Iron now deals fire damage ... Iron stays the attack\"",
+  "verified": true
+ },
+ {
+  "boon": "Vitalising Tincture",
+  "class": "alchemist",
+  "level": "some",
+  "why": "Nutritional is an Alchemist formulation; boon turns it into a 33% heal",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/009_Swarm_Tactics.lua:3062 \"if not mnemVitalisingTincture then return false end\" (inert until tinctureCmd is set); kb/classes/alchemist.md:146 \"IMBIBE NUTRITIONAL\"",
+  "verified": true
+ },
+ {
+  "boon": "Army of the Dead",
+  "class": "apostate",
+  "level": "strong",
+  "why": "Gravehands become a room hit; basher summons them as the round in each room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2115 \"local cmd = isApostate and 'summon hands of the grave' or 'tyranny'\"",
+  "verified": true
+ },
+ {
+  "boon": "Deathtempest",
+  "class": "apostate",
+  "level": "some",
+  "why": "Soulstorm is a Necromancy attack the basher sends once per denizen with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/014_Dead_Breath.lua:196 \"if not mnemDeathtempest then return '' end\"; kb/classes/apostate.md:124 \"SOULSTORM <target> | 1% life essence\"",
+  "verified": true
+ },
+ {
+  "boon": "Graveborn",
+  "class": "apostate",
+  "level": "strong",
+  "why": "Gravehands become a room engine every 15 s; basher summons in every room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2093 \"or ((infArmyOfDead and (mnemResourceful or mnemGraveborn)) and 1 or 2)\"",
+  "verified": true
+ },
+ {
+  "boon": "Maliceborn",
+  "class": "apostate",
+  "level": "some",
+  "why": "Kill refund of life essence, which pays for gravehands, soulstorm and deathaura",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2100 \"local essence = tonumber(ataxia.vitals and ataxia.vitals.essence)\" (essence floor gates gravehands); kb/classes/apostate.md:125 \"1.50% life essence and 350 mana\"",
+  "verified": true
+ },
+ {
+  "boon": "Preyseeker",
+  "class": "apostate",
+  "level": "some",
+  "why": "Baalzadeen presences would list the ripple denizens; Apostate-only utility",
+  "evidence": "kb/classes/apostate.md:192 \"DEMON PRESENCES | 200 Baalzadeen health\"; no match for presences or Preyseeker in src_new/scripts",
+  "verified": false
+ },
+ {
+  "boon": "Coda",
+  "class": "bard",
+  "level": "strong",
+  "why": "Changes the bladedance tempo to front 1 side 1 back 4; more back hits per cycle",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:933 \"function ataxiaBasher_bardDanceRates(stance, bonus)\" (tempo math; no Coda entry in the code)",
+  "verified": true
+ },
+ {
+  "boon": "Deadly Flourish",
+  "class": "bard",
+  "level": "some",
+  "why": "Flourish becomes a room cutting hit every 15 s; basher flourishes at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:994 \"if mnemDeadlyFlourish then\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:905 \"local FLOURISH_CD = 15\"",
+  "verified": true
+ },
+ {
+  "boon": "Flow State",
+  "class": "bard",
+  "level": "some",
+  "why": "Acrobatics is a Bard defence; boon adds a 10% dodge of denizen attacks",
+  "evidence": "kb/classes/bard.md:31 \"ACROBATICS <ON/OFF>\"; not shown kept up while bashing",
+  "verified": false
+ },
+ {
+  "boon": "Name That Tune",
+  "class": "bard",
+  "level": "some",
+  "why": "Blade tune is a Bard defence; boon adds 10% damage resistance while it is up",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/deffing/004_Defence_Sorting_-_Cleaner.lua:86 \"tune = 'blade tune'\"; not shown kept up while bashing",
+  "verified": false
+ },
+ {
+  "boon": "Shadow Tempo",
+  "class": "bard",
+  "level": "strong",
+  "why": "Back-position hits from the bladedance tempo get 100% bonus; basher rates it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:926 \"if (ataxiaBasher_shadowTempo and ataxiaBasher_shadowTempo()) then return 1, 'Shadow Tempo'\"",
+  "verified": true
+ },
+ {
+  "boon": "Songstep",
+  "class": "bard",
+  "level": "strong",
+  "why": "Bard bashes in harrying or hawkstep dances; boon adds 50% damage or 25% resist",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:832 \"if not mnemSongstep then return wStr('dance', 'no Songstep boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Warmarch",
+  "class": "bard",
+  "level": "strong",
+  "why": "The bash swing becomes blade flick on the paean refrain, psychic damage tripled",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1085 \"atk = 'blade flick '..target..' paean'  -- Warmarch boon\"",
+  "verified": true
+ },
+ {
+  "boon": "Bladed Reflexes",
+  "class": "blademaster",
+  "level": "strong",
+  "why": "20% less damage while shin augment is up; basher keeps the augment with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1245 \"elseif not bmBladedReflexes then W.skip('shin augment', 'no Bladed Reflexes boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Blossom of Pain",
+  "class": "blademaster",
+  "level": "some",
+  "why": "Sternum strike is a Blademaster Striking skill; basher slashes at sternum instead",
+  "evidence": "kb/classes/blademaster.md:98 \"STRIKE <target> STERNUM\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1371 \"slash = slashVerb..' '..target..' sternum'\" (a slash, not a strike)",
+  "verified": false
+ },
+ {
+  "boon": "Divine Thunder Cataclysm",
+  "class": "blademaster",
+  "level": "strong",
+  "why": "Shin thunderstorm becomes a room electric hit; basher casts it in crowds",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2710 \"if not mnemDivineThunder then return wStr('thunderstorm'\"",
+  "verified": true
+ },
+ {
+  "boon": "Inner Spiritfire Detonation",
+  "class": "blademaster",
+  "level": "some",
+  "why": "Shin annihilation becomes a room fire hit; the basher has no annihilation branch",
+  "evidence": "kb/classes/blademaster.md:189 \"SHIN ANNIHILATION | 40 Shin energy and 10 mana\"; no match for annihilation in basher/002",
+  "verified": false
+ },
+ {
+  "boon": "Legend of Man and Blade",
+  "class": "blademaster",
+  "level": "some",
+  "why": "Demon stance merges Arash, Mir, Thyr and Sanya; basher sets no stance",
+  "evidence": "kb/classes/blademaster.md:43 \"ARASH / UNSTANCE\"; no stance command in basher/002 blademasterBashing",
+  "verified": false
+ },
+ {
+  "boon": "Lion's Wisdom",
+  "class": "blademaster",
+  "level": "strong",
+  "why": "Doubles shin, which pays for augment, storms and infuses in the bash round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1256 \"local shin = ataxiaBasher_shinNow()\"; kb/classes/blademaster.md:204 \"accumulating Shin energy with every strike\"",
+  "verified": true
+ },
+ {
+  "boon": "Midnight Snow's Icy Heart",
+  "class": "blademaster",
+  "level": "strong",
+  "why": "Shin blizzard becomes a room cold hit; basher casts it in crowds",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2745 \"if not mnemIcyHeart then return wStr('blizzard'\"",
+  "verified": true
+ },
+ {
+  "boon": "Shin Enhanced",
+  "class": "blademaster",
+  "level": "some",
+  "why": "Resists while in the shin trance, which a Blademaster keeps to build shin",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/deffing/004_Defence_Sorting_-_Cleaner.lua:102 \"shintrance = 'shintrance'\"; kb/classes/blademaster.md:204 \"Entering the Shin trance\"",
+  "verified": true
+ },
+ {
+  "boon": "White Heaven's Shattered Star",
+  "class": "blademaster",
+  "level": "strong",
+  "why": "Multislash strikes 3 extra times; basher swaps drawslash for multislash",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1151 \"local slashVerb = bmShatteredStar and 'multislash' or 'drawslash'\"",
+  "verified": true
+ },
+ {
+  "boon": "Alacrity of the Genesis",
+  "class": "depthswalker",
+  "level": "some",
+  "why": "Faster balance and eq while blur is up, and the DW basher keeps blur up",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1678 \"if not dwFlashforward then return wStr('chrono blur'\" (blur kept only with Flashforward)",
+  "verified": true
+ },
+ {
+  "boon": "Chiliad",
+  "class": "depthswalker",
+  "level": "some",
+  "why": "Aeonics age the caster; 1000 years gives 20% damage, but basher caps age at 400",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1682 \"if age > (tonumber(ataxiaBasher.dwAgeCap) or 400) then return\"; kb/classes/depthswalker.md:21 \"CHRONO BLUR [BOOST] | 180 age\"",
+  "verified": false
+ },
+ {
+  "boon": "Flashforward",
+  "class": "depthswalker",
+  "level": "strong",
+  "why": "20% damage while chrono blur is up; basher keeps blur with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1678 \"if not dwFlashforward then return wStr('chrono blur', 'no Flashforward boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Herald of Infirmity",
+  "class": "depthswalker",
+  "level": "strong",
+  "why": "25% more damage on degenerate and deteriorate, the aeonic cash-in",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1904 \"(dwHeraldInfirmity and ' <pale_green>(+25% Herald)<reset>' or '')\"",
+  "verified": true
+ },
+ {
+  "boon": "Legion",
+  "class": "depthswalker",
+  "level": "some",
+  "why": "Tooros is a Terminus word; boon lets it hit denizens, basher does not intone it",
+  "evidence": "kb/classes/depthswalker.md:199 \"INTONE TOOROS | 10.00 seconds of word balance\"; only PvP use at src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/015_CC_Depthswalker.lua:1147",
+  "verified": false
+ },
+ {
+  "boon": "Morudai",
+  "class": "depthswalker",
+  "level": "some",
+  "why": "Going to the fulcrum gives a full heal and cure; flag latched, nothing uses it",
+  "evidence": "kb/classes/depthswalker.md:175 \"INTONE MORUDAI / FULCRUM STATUS / GO FULCRUM\"; src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/004_Parsers.lua:1529 \"['Morudai'] = 'mnemMorudai'\" (no consumer in src_new/scripts)",
+  "verified": false
+ },
+ {
+  "boon": "Sow",
+  "class": "depthswalker",
+  "level": "strong",
+  "why": "Reap and cull are the bash swing; boon adds a strike to each",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1951 \"local primary = (ataxiaBasher.dwCull and 'shadow cull ' or 'shadow reap ')..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Timequake",
+  "class": "depthswalker",
+  "level": "strong",
+  "why": "Chrono distortion becomes a room magic hit; basher casts it once per room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:1720 \"if not dwTimequake then return wStr('chrono distortion'\"",
+  "verified": true
+ },
+ {
+  "boon": "Acidbreath",
+  "class": "dragon",
+  "level": "some",
+  "why": "Black Dragon only: blast gains 20% sensitivity, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Disembowel",
+  "class": "dragon",
+  "level": "some",
+  "why": "Gut is the default dragon swing; boon gives it 50% inhibit on the denizen",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:129 \"return 'gut ' ..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Draconic Rampage",
+  "class": "dragon",
+  "level": "strong",
+  "why": "Trample becomes a room cutting hit every 40 s; basher picks it at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:230 \"if not dragonRampage then return wNil('trample', 'no Draconic Rampage boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Draconic Sweep",
+  "class": "dragon",
+  "level": "strong",
+  "why": "Tailsweep becomes a room blunt hit every 30 s; basher picks it at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:262 \"if not dragonSweep then return wNil('tailsweep', 'no Draconic Sweep boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Dragonfire",
+  "class": "dragon",
+  "level": "some",
+  "why": "Red Dragon only: blast gains 20% inhibit, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Frostbite",
+  "class": "dragon",
+  "level": "some",
+  "why": "Blue Dragon only: blast gains 20% aeon, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Krenindalan Storm",
+  "class": "dragon",
+  "level": "strong",
+  "why": "Breathstorm ticks hit the whole room; basher breathstorms first in each room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:184 \"round = ataxia.defences.dragonbreath and 'breathstorm'\"",
+  "verified": true
+ },
+ {
+  "boon": "Might of Sycaerunax",
+  "class": "dragon",
+  "level": "strong",
+  "why": "Blast 25% stronger and breath persists; basher blasts every round with it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:149 \"local weaveable = dragonMightSycaerunax\"",
+  "verified": true
+ },
+ {
+  "boon": "Organ Piercer",
+  "class": "dragon",
+  "level": "some",
+  "why": "Rend gets a 3% vitals strike; basher swaps gut for rend with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:126 \"elseif dragonOrganPiercer then\"",
+  "verified": true
+ },
+ {
+  "boon": "Psiblast",
+  "class": "dragon",
+  "level": "some",
+  "why": "Gold Dragon only: blast gains 20% clumsiness, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Resilience of Lessers",
+  "class": "dragon",
+  "level": "bad",
+  "why": "Only works out of dragonform; a Dragon bashes as a dragon, so it gives nothing",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:107 \"['Red Dragon'] = 'ataxiaBasher_dragonBashing'\"",
+  "verified": true
+ },
+ {
+  "boon": "Spark Extant",
+  "class": "dragon",
+  "level": "strong",
+  "why": "Incantation hits every denizen for less willpower; basher opens with it in crowds",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:187 \"if not round and ataxiaBasher_dragonSparkPick() then round = 'incantation ' ..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Strength of Lessers",
+  "class": "dragon",
+  "level": "bad",
+  "why": "Only works out of dragonform; a Dragon bashes as a dragon, so it gives nothing",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:107 \"['Red Dragon'] = 'ataxiaBasher_dragonBashing'\"",
+  "verified": true
+ },
+ {
+  "boon": "Thundercry",
+  "class": "dragon",
+  "level": "some",
+  "why": "Silver Dragon only: blast gains 20% fear, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Wyrmvenom",
+  "class": "dragon",
+  "level": "some",
+  "why": "Green Dragon only: blast gains 20% weakness, only when blast is the round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:93 \"Breath element is derived from the dragon's colour\"",
+  "verified": true
+ },
+ {
+  "boon": "Sun Sacrifice",
+  "class": "druid",
+  "level": "some",
+  "why": "Kills refund sunlight, which grove abilities like snowstorm and vigour spend",
+  "evidence": "kb/classes/druid.md:56 \"EVOKE VIGOUR [target] | 300 sunlight and 150 mana\"; no Druid bash round in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Thorn of the Ithmia",
+  "class": "druid",
+  "level": "strong",
+  "why": "Thornlash is a denizen-only 2 s balance attack; boon frees it from the grove",
+  "evidence": "kb/classes/druid.md:64 \"GROVE THORNLASH <target> | 2.00 seconds of balance | Denizens\"; no Druid entry in the class table at src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:110-130",
+  "verified": false
+ },
+ {
+  "boon": "Winter Woe",
+  "class": "druid",
+  "level": "some",
+  "why": "Groves snowstorm becomes a room cold hit; no Druid bash round exists",
+  "evidence": "kb/classes/druid.md:69 \"EVOKE SNOWSTORM | 200 sunlight and 150 mana\"; no Druid entry in the class table at src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:110-130",
+  "verified": false
+ },
+ {
+  "boon": "Primordial Will",
+  "class": "earthlord",
+  "level": "some",
+  "why": "Lords only: immune to own blunt damage, but 30% more from other lord damage types",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98 \"[\\\"Air Elemental\\\"] = \\\"ataxiaBasher_aEleBashing\\\"\" (lords bash in elemental form); src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua text",
+  "verified": true
+ },
+ {
+  "boon": "Resilience of Lessers",
+  "class": "earthlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Strength of Lessers",
+  "class": "earthlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Primordial Will",
+  "class": "firelord",
+  "level": "some",
+  "why": "Lords only: immune to own fire damage, but 30% more from other lord damage types",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98 \"[\\\"Air Elemental\\\"] = \\\"ataxiaBasher_aEleBashing\\\"\" (lords bash in elemental form); src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua text",
+  "verified": true
+ },
+ {
+  "boon": "Resilience of Lessers",
+  "class": "firelord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Strength of Lessers",
+  "class": "firelord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Army of the Dead",
+  "class": "infernal",
+  "level": "strong",
+  "why": "Tyranny calls gravehands; boon makes them a room hit, cast in each room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2115 \"local cmd = isApostate and 'summon hands of the grave' or 'tyranny'\"",
+  "verified": true
+ },
+ {
+  "boon": "Fury of Ages",
+  "class": "infernal",
+  "level": "some",
+  "why": "Fury is a knight skill the Infernal basher toggles; boon adds strength and speed",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2219 \"if not infFuryOfAges then return wStr('fury', 'no Fury of Ages boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Graveborn",
+  "class": "infernal",
+  "level": "strong",
+  "why": "Gravehands become a room engine every 15 s; basher tyrannies every room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2093 \"or ((infArmyOfDead and (mnemResourceful or mnemGraveborn)) and 1 or 2)\"",
+  "verified": true
+ },
+ {
+  "boon": "Indiscriminate",
+  "class": "infernal",
+  "level": "strong",
+  "why": "Arc hits the whole room; basher swaps the swing for arc at 3+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2303 \"if not infIndiscriminate then return wStr('arc', 'no Indiscriminate boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Maliceborn",
+  "class": "infernal",
+  "level": "some",
+  "why": "Kill refund of life essence, which Tyranny and deathaura spend",
+  "evidence": "kb/classes/infernal.md:187 \"TYRANNY | 3% life essence\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2100 \"local essence = tonumber(ataxia.vitals and ataxia.vitals.essence)\"",
+  "verified": true
+ },
+ {
+  "boon": "Resourceful",
+  "class": "infernal",
+  "level": "some",
+  "why": "For an Infernal the class resource is life essence; lets Tyranny fire every room",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2076 \"for Infernal that resource is LIFE ESSENCE\"",
+  "verified": true
+ },
+ {
+  "boon": "Winter's Heart",
+  "class": "infernal",
+  "level": "some",
+  "why": "Basher sends deepfreeze as an Infernal rider at 2+ denizens with this boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2879 \"if class ~= 'Infernal' then\" (deepfreezeRider); kb/classes/infernal.md has no Deepfreeze",
+  "verified": true
+ },
+ {
+  "boon": "Apostatic",
+  "class": "jester",
+  "level": "some",
+  "why": "Priestess tarot deals magic damage; basher can fling it, off by default",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2564 \"if not mnemApostatic then return wStr('priestess', 'no Apostatic boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Elusive Foolery",
+  "class": "jester",
+  "level": "some",
+  "why": "Basher keeps slippery up with the boon for dex and entangle shrug",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2476 \"if not mnemElusiveFoolery then return wStr('slippery'\"",
+  "verified": true
+ },
+ {
+  "boon": "Flow State",
+  "class": "jester",
+  "level": "some",
+  "why": "Acrobatics is a Jester defence; boon adds a 10% dodge of denizen attacks",
+  "evidence": "kb/classes/jester.md:103 \"ACROBATICS [ON|OFF] / RELAX ACROBATICS\"; not shown kept up while bashing",
+  "verified": false
+ },
+ {
+  "boon": "Motley Bop",
+  "class": "jester",
+  "level": "some",
+  "why": "Bop may hit a second denizen; basher keeps bopping in a crowd with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2591 \"if mnemMotleyBop then\"",
+  "verified": true
+ },
+ {
+  "boon": "Roaring Laughter",
+  "class": "jester",
+  "level": "strong",
+  "why": "Badjoke hits again and stuns the room; builds on the Tough Crowd badjoke",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2536 \"if not mnemToughCrowd then return wStr('badjoke'\" (badjoke in the bash round; no Roaring Laughter code)",
+  "verified": true
+ },
+ {
+  "boon": "Seclusion",
+  "class": "jester",
+  "level": "some",
+  "why": "Hermit tarot return gives a 200% heal and full cure once per ripple",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/008_Explorer.lua:1781 \"if mnemSeclusion and dir == 'down' and not M._hermitRipple then\"",
+  "verified": true
+ },
+ {
+  "boon": "Tough Crowd",
+  "class": "jester",
+  "level": "strong",
+  "why": "Badjoke becomes a room psychic hit; basher throws it at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2536 \"if not mnemToughCrowd then return wStr('badjoke', 'no Tough Crowd boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Aspect of Kkractle",
+  "class": "magi",
+  "level": "strong",
+  "why": "Ashbeast surge becomes a room fire hit; basher summons and surges with it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3278 \"if not magiKkractle then return refuse('summon ashbeast'\"",
+  "verified": true
+ },
+ {
+  "boon": "Blood Pact",
+  "class": "magi",
+  "level": "bad",
+  "why": "Magi pays mana on every cast; the boon turns all of it into health loss",
+  "evidence": "kb/classes/magi.md:217 \"STAFFCAST: 150 mana\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3491 \"cast deepfreeze\" (500 mana, kb/classes/magi.md:26)",
+  "verified": true
+ },
+ {
+  "boon": "Boon of the Lord Dragon",
+  "class": "magi",
+  "level": "some",
+  "why": "Firelash is a Magi spell; boon doubles it on denizens, basher does not cast it",
+  "evidence": "kb/classes/magi.md:42 \"CAST FIRELASH AT <target>\"; no firelash in basher/002 magiBashing (3389-3584)",
+  "verified": false
+ },
+ {
+  "boon": "Fulcrum's Legacy",
+  "class": "magi",
+  "level": "some",
+  "why": "Staffcast and the room spells all cost equilibrium; 20% faster eq is more casts",
+  "evidence": "kb/classes/magi.md:217 \"STAFFCAST: 150 mana ... 4.00 seconds of equilibrium\"",
+  "verified": true
+ },
+ {
+  "boon": "Gift of the Child Sorceress",
+  "class": "magi",
+  "level": "strong",
+  "why": "Same deepfreeze text as Winter's Heart, but no code arms it under this name",
+  "evidence": "src_new/aliases/levi_ataxia/for_levi/levi_062424/mnemosyne/002_Boon_Claim.lua:148 \"if claimed:find('winter's heart')\" (only that name sets mnemWintersHeart)",
+  "verified": false
+ },
+ {
+  "boon": "Hot Springs",
+  "class": "magi",
+  "level": "strong",
+  "why": "Bloodboil heals 25% every 30 s; basher casts it as the Magi heal",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:4078 \"if not magiHotSprings then return false, 'no Hot Springs boon' end\"",
+  "verified": true
+ },
+ {
+  "boon": "Master of Four",
+  "class": "magi",
+  "level": "strong",
+  "why": "Simultaneity becomes four room hits every 30 s; basher casts it at 2+ denizens",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3459 \"W.pick('masteroffour', 'the 30 s cooldown is up, %s denizens here\"",
+  "verified": true
+ },
+ {
+  "boon": "Pure Mana",
+  "class": "magi",
+  "level": "strong",
+  "why": "Staffcast is the Magi bash swing; boon turns 5% mana into bonus damage per cast",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3516 \"command = brage..sp..'staff cast horripilation at '..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Wild Magic",
+  "class": "magi",
+  "level": "bad",
+  "why": "Staffcast is the Magi bash swing; boon makes its spell random",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3516 \"staff cast horripilation at '..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Winter's Heart",
+  "class": "magi",
+  "level": "strong",
+  "why": "Deepfreeze becomes a room cold hit; basher casts it as the round in crowds",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3491 \"command = brage..sp..'cast deepfreeze'\"",
+  "verified": true
+ },
+ {
+  "boon": "Blood Pact",
+  "class": "monk",
+  "level": "bad",
+  "why": "Transmute turns mana into health; if mana costs become health it may be useless",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3945 \"local sharpMind = mnemSharpMind\" (transmute block); whether transmute counts as a mana cost is not captured",
+  "verified": false
+ },
+ {
+  "boon": "Halfthought",
+  "class": "monk",
+  "level": "some",
+  "why": "Kaido split mind gives psychic resist; the basher does not split the mind",
+  "evidence": "kb/classes/monk.md:221 \"SPLIT MIND / JOIN MIND | 3.00 seconds of equilibrium\"; no split mind in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Kevadrin's Patience",
+  "class": "monk",
+  "level": "some",
+  "why": "Mind cloak is a Monk Telepathy defence; boon adds impatience immunity",
+  "evidence": "kb/classes/monk.md:311 \"MIND CLOAK [ON|OFF] | Mana drain\"; not shown kept up while bashing",
+  "verified": false
+ },
+ {
+  "boon": "Senseless Flurry",
+  "class": "monk",
+  "level": "strong",
+  "why": "Balance 30% faster under numbness; basher keeps numb up with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3761 \"if not mnemSenselessFlurry then return wNil('numb', 'no Senseless Flurry boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Sharp Mind",
+  "class": "monk",
+  "level": "strong",
+  "why": "Crits refill mana and transmute turns mana into health; basher tops up with it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3945 \"local sharpMind = mnemSharpMind and ataxiaBasher.inMnemosyne and true or false\"",
+  "verified": true
+ },
+ {
+  "boon": "Spirit Rend",
+  "class": "monk",
+  "level": "strong",
+  "why": "Kai enfeeble halves a denizen health every 60 s; basher sends it with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:3652 \"if not mnemSpiritRend then return wNil('spirit rend', 'no Spirit Rend boon')\"",
+  "verified": true
+ },
+ {
+  "boon": "Apostatic",
+  "class": "occultist",
+  "level": "some",
+  "why": "Priestess costs balance, warp costs eq, so the damage card could ride beside warp",
+  "evidence": "kb/classes/occultist.md:118 \"FLING PRIESTESS AT <target> | 3.00 seconds of balance\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4074 only warps (jesterPriestess is Jester-only)",
+  "verified": false
+ },
+ {
+  "boon": "Doom Inescapable",
+  "class": "occultist",
+  "level": "some",
+  "why": "Occultist tentacles hold denizens in the room; basher never sprouts them",
+  "evidence": "kb/classes/occultist.md:44 \"TENTACLES | 1% karma | 4.00 seconds of equilibrium\"; no tentacles in src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4069-4077",
+  "verified": false
+ },
+ {
+  "boon": "Fulcrum's Legacy",
+  "class": "occultist",
+  "level": "some",
+  "why": "Warp, the only bash attack, costs 4 s of equilibrium; faster eq is more warps",
+  "evidence": "kb/classes/occultist.md:19 \"WARP <target> | 80 mana | 4.00 seconds of equilibrium\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4074 \"command = command..'warp '..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Seclusion",
+  "class": "occultist",
+  "level": "some",
+  "why": "Occultist has the hermit tarot; the Seclusion code is not class-gated",
+  "evidence": "kb/classes/occultist.md:121 \"ACTIVATE HERMIT [tag]\"; src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/008_Explorer.lua:1781 \"if mnemSeclusion and dir == 'down'\"",
+  "verified": true
+ },
+ {
+  "boon": "Aarashi Tactics",
+  "class": "paladin",
+  "level": "some",
+  "why": "Paladin has a Valour eagle; our basher never commands it to rake",
+  "evidence": ".claude/classes/paladin.md:205 \"EAGLE ATTACK <target>\"; no eagle rake in basher/002",
+  "verified": false
+ },
+ {
+  "boon": "Crusader",
+  "class": "paladin",
+  "level": "some",
+  "why": "Fervour is a Paladin Excision defence; no code keeps it up while bashing",
+  "evidence": "kb/classes/paladin.md:198 \"PERFORM FERVOUR\"; no fervour in src_new/scripts",
+  "verified": false
+ },
+ {
+  "boon": "Fury of Ages",
+  "class": "paladin",
+  "level": "some",
+  "why": "Valour has FURY, but paladinBashing never calls the fury keeper",
+  "evidence": "kb/classes/abilities.json Valour \"FURY [ON/OFF] / RELAX FURY\"; no infFury call in src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4103-4165",
+  "verified": false
+ },
+ {
+  "boon": "Indiscriminate",
+  "class": "paladin",
+  "level": "some",
+  "why": "Arc (Weaponmastery) replaces the Paladin swing in a crowd",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4141 \"local arc = ataxiaBasher_knightArc()\"",
+  "verified": true
+ },
+ {
+  "boon": "Sword of Creation",
+  "class": "paladin",
+  "level": "some",
+  "why": "Dawnhand is a Paladin Excision defence (+1 str, +3 at dawn); not kept up by code",
+  "evidence": "kb/classes/paladin.md:214 \"Grants +1 strength. ** At dawn, grants +3 instead.\"; no dawnhand in src_new/scripts",
+  "verified": false
+ },
+ {
+  "boon": "Talons of Gold",
+  "class": "paladin",
+  "level": "some",
+  "why": "Paladin has a Valour eagle; our basher never commands it to rake",
+  "evidence": ".claude/classes/paladin.md:205 \"EAGLE ATTACK <target>\"; no eagle rake in basher/002",
+  "verified": false
+ },
+ {
+  "boon": "Deathmage",
+  "class": "pariah",
+  "level": "strong",
+  "why": "Epitaph advance is the Pariah attack in every non-shield round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4097 \"command = \\\"wield shield\\\"..sp..brage..\\\"epitaph advance \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Pustules",
+  "class": "pariah",
+  "level": "some",
+  "why": "Swarm sting is Pariah Pestilence; basher uses swarm devour, never sting",
+  "evidence": "kb/classes/pariah.md:96 \"SWARM STING <swarm> <target>\"; src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4093 uses \"swarm devour\"",
+  "verified": false
+ },
+ {
+  "boon": "Blade of Celestia",
+  "class": "priest",
+  "level": "strong",
+  "why": "Smite is the Priest swing in every basher round, so the proc rolls every round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4669 \"command = brage..sp..\\\"smite \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Disciple of Celestia",
+  "class": "priest",
+  "level": "some",
+  "why": "Basher spends mana on angel power to refill the angel; kills now refill it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4675 \"command = command..sp..\\\"angel power\\\"\" and kb/classes/priest.md:88 \"restore your spiritual companion's strength\"",
+  "verified": true
+ },
+ {
+  "boon": "Last Light",
+  "class": "priest",
+  "level": "some",
+  "why": "Recite Light is Priest Zeal; boon makes it a solo two-affliction cure; not used",
+  "evidence": "kb/classes/priest.md:212 \"RECITE LIGHT\"; no recite light in basher/ or curing/",
+  "verified": false
+ },
+ {
+  "boon": "Righteous Brand",
+  "class": "priest",
+  "level": "some",
+  "why": "Penitence is Priest Devotion; our basher never performs it",
+  "evidence": "kb/classes/priest.md:120 \"PERFORM PENITENCE <target>\"; no penitence in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Visions of Hell",
+  "class": "priest",
+  "level": "some",
+  "why": "Rite of Demons is Priest Devotion (room); basher never lays it",
+  "evidence": "kb/classes/priest.md:127 \"PERFORM RITE OF DEMONS\"; no rite in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Bloodletter's Fury",
+  "class": "psion",
+  "level": "strong",
+  "why": "Rupture keeper is a basher rider; weaves become unblockable and +50% base damage",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4326 \"psionKeep(\\\"rupturesight\\\", \\\"enact rupture\\\", sp)\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4482 \"weave deathblow\"",
+  "verified": true
+ },
+ {
+  "boon": "Borrowed Power",
+  "class": "psion",
+  "level": "bad",
+  "why": "Redundant: Psion guidedstrike already reaches plane-razing crits; does not stack",
+  "evidence": "kb/classes/psion.md:155 \"you will be able to potentially deal up to plane-razing critical strikes\"",
+  "verified": false
+ },
+ {
+  "boon": "Earthquake",
+  "class": "psion",
+  "level": "some",
+  "why": "Upheaval rides the round as a room-wide blunt hit on spare equilibrium",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4378 \"return \\\"enact upheaval\\\" .. (sp or \\\";\\\")\"",
+  "verified": true
+ },
+ {
+  "boon": "Mindbreak",
+  "class": "psion",
+  "level": "strong",
+  "why": "Free psi shatter at 100 transcendence is a fixed part of the round; +500% on it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4454 \"return \\\"psi shatter \\\" .. target .. sp\"",
+  "verified": true
+ },
+ {
+  "boon": "Panoply",
+  "class": "psion",
+  "level": "strong",
+  "why": "Weave flurry becomes the main swing of every Psion round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4482 \"local weave = psionPanoply and (\\\"weave flurry \\\"..target)\"",
+  "verified": true
+ },
+ {
+  "boon": "Prophet of Creation",
+  "class": "psion",
+  "level": "some",
+  "why": "Free psi foresight dodge goes at the front of each round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4421 \"return \\\"psi foresight \\\" .. target .. (sp or \\\";\\\")\"",
+  "verified": true
+ },
+ {
+  "boon": "Psiwave",
+  "class": "psion",
+  "level": "strong",
+  "why": "Radiate replaces the transcendence shatter as a room-wide magic hit",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4453 \"if psionPsiwave then return \\\"psi radiate\\\" .. sp end\"",
+  "verified": true
+ },
+ {
+  "boon": "Razor Clarity",
+  "class": "psion",
+  "level": "strong",
+  "why": "Basher keeps the emulation clarity defence up; +50% damage and +2% crit while it holds",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4333 \"if psionRazorClarity then return psionKeep(\\\"clarity\\\", \\\"enact clarity\\\", sp)\"",
+  "verified": true
+ },
+ {
+  "boon": "Roth",
+  "class": "psion",
+  "level": "some",
+  "why": "Enact wrath heal goes from 120 s below 50% to 30 s below 75% health",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4539 \"local wrathBelow = psionRoth and 75 or 50\"",
+  "verified": true
+ },
+ {
+  "boon": "Algiz Protect",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Algiz is a Runelore rune (10% less damage); basher never sketches it",
+  "evidence": "kb/classes/runewarden.md:182 \"SKETCH ALGIZ ON ME/<target>\"; no algiz in basher/ or mnemosyne/",
+  "verified": false
+ },
+ {
+  "boon": "Berkana Surround",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Berkana is a Runelore rune; basher never sketches it, so the cost cut needs manual use",
+  "evidence": "kb/classes/runewarden.md:199 \"SKETCH BERKANA ON ME/<target>\"; no berkana in basher/ or mnemosyne/",
+  "verified": false
+ },
+ {
+  "boon": "Falconer's Tactics",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Falcon rake rides each round; cooldown timer cut to 34% with the boon",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/005_Falcon_Cooldowns.lua:72 \"if mnemFalconersTactics then secs = secs * 0.34 end\"",
+  "verified": true
+ },
+ {
+  "boon": "Fury of Ages",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Runewarden basher runs the fury on/off keeper; strength and balance, endurance x4",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5044 \"local fury = rwHeld and \\\"\\\" or ataxiaBasher_infFury(sp)\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2219 \"no Fury of Ages boon\"",
+  "verified": true
+ },
+ {
+  "boon": "Hammer and Nail",
+  "class": "runewarden",
+  "level": "strong",
+  "why": "Basher sketches sowulu in crowded rooms so every swing splashes a second denizen",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4781 \"if not mnemHammerAndNail then return wStr(\\\"sowulu\\\"\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4790 \"sketch sowulu on ground\"",
+  "verified": true
+ },
+ {
+  "boon": "Homebound",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Explorer sketches raido in the holding room; returning gives a full heal and cure",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/008_Explorer.lua:1773 \"pre = \\\"sketch raido on ground\\\" .. sep\"",
+  "verified": true
+ },
+ {
+  "boon": "Indiscriminate",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Arc (Weaponmastery) replaces the swing in a crowd when bisect is not available",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:2303 \"if not infIndiscriminate then return wStr(\\\"arc\\\"\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5099 \"local arc = ataxiaBasher_knightArc()\"",
+  "verified": true
+ },
+ {
+  "boon": "Stormcleaver",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Basher bisects to execute a denizen at or under 20% health",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4997 \"if mnemStormcleaver then\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5000 \"return \\\"bisect \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Talons of Steel",
+  "class": "runewarden",
+  "level": "some",
+  "why": "Falcon rake is a free pet hit in every ready round; +400% damage on it",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5051 \"local falcon = (ataxiaBasher.falconRakeReady and (\\\"falcon rake \\\"..target..sp))\"",
+  "verified": true
+ },
+ {
+  "boon": "Thunderclap",
+  "class": "runewarden",
+  "level": "strong",
+  "why": "Bisect replaces the swing at 2+ denizens with a room-wide electric third strike",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5004 \"if not mnemThunderclap then return wNil(\\\"bisect\\\"\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5015 \"return \\\"bisect \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Oakskin",
+  "class": "sentinel",
+  "level": "some",
+  "why": "Barkskin is a Sentinel Woodlore defence; no code keeps it up while bashing",
+  "evidence": "kb/classes/sentinel.md:231 \"BARKSKIN\" \"200 mana\"; no barkskin keeper in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Assassin's Blade",
+  "class": "serpent",
+  "level": "strong",
+  "why": "Hidden opener: instant backstab replaces the swing",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5369 \"return \\\"wield shield dirk\\\"..sp..\\\"backstab \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Darkwalker",
+  "class": "serpent",
+  "level": "some",
+  "why": "Rehides after each kill, feeding the Assassin's Blade backstab cycle",
+  "evidence": ".claude/classes/serpent.md:1517 \"backstab once to open, kill, Darkwalker rehides us, backstab again\"",
+  "verified": true
+ },
+ {
+  "boon": "Searing Light",
+  "class": "serpent",
+  "level": "some",
+  "why": "Lightwall is Serpent Subterfuge; basher conjures it once per room as a fire hit",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5241 \"return \\\"conjure lightwall \\\"..short..sp\"",
+  "verified": true
+ },
+ {
+  "boon": "Serpent's Grace",
+  "class": "serpent",
+  "level": "some",
+  "why": "Weaving is a Serpent Subterfuge defence (mana drain); no code keeps it up in bashing",
+  "evidence": "kb/classes/serpent.md:66 \"WEAVING [ON|OFF] / RELAX WEAVING\"; no weaving keeper in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Serpent's Maw",
+  "class": "serpent",
+  "level": "strong",
+  "why": "With the boon the basher swaps garrote for purge, secrete camus, bite",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5410 \"command = command..\\\"purge\\\"..sp..\\\"secrete camus\\\"..sp..\\\"bite \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Toxicologist",
+  "class": "serpent",
+  "level": "strong",
+  "why": "Same venom bite round as Serpent's Maw; venoms relapse for a second hit",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5408 \"if mnemSerpentsMaw or mnemToxicologist then\"",
+  "verified": true
+ },
+ {
+  "boon": "Echoing Hydra",
+  "class": "shaman",
+  "level": "some",
+  "why": "Arius bash type uses invoke roar; boon needs Arius attuned, not in our combat set",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5490 \"atk = \\\"invoke roar \\\"..target\"; .claude/classes/shaman.md:155 attunes marak teraile maligus",
+  "verified": false
+ },
+ {
+  "boon": "Full Mettle Alchemist",
+  "class": "shaman",
+  "level": "some",
+  "why": "Needs Aspar attuned; Aspar is bound but not attuned in our combat profile",
+  "evidence": ".claude/classes/shaman.md:155 \"binds marak teraile aspar syvis maligus attunes marak teraile maligus\"",
+  "verified": false
+ },
+ {
+  "boon": "Hexweaver",
+  "class": "shaman",
+  "level": "strong",
+  "why": "Default bash type is swiftcurse; charges no longer run out, so no rebuy round",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5519 \"atk = \\\"stand;wield shield;swiftcurse\\\"\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5523 \"swiftcurse \\\"..target..\\\" bleed\"",
+  "verified": true
+ },
+ {
+  "boon": "Knight's Resolve",
+  "class": "shaman",
+  "level": "some",
+  "why": "Needs Garon attuned; our combat profile does not attune Garon",
+  "evidence": ".claude/classes/shaman.md:155 \"attunes marak teraile maligus\"",
+  "verified": false
+ },
+ {
+  "boon": "Spiritborn",
+  "class": "shaman",
+  "level": "some",
+  "why": "All attunement benefits at once; our combat set attunes only three spirits",
+  "evidence": ".claude/classes/shaman.md:155 \"attunes marak teraile maligus tether anthius\"",
+  "verified": true
+ },
+ {
+  "boon": "Thrice Cursed",
+  "class": "shaman",
+  "level": "strong",
+  "why": "Swiftcurse bash loop builds jinx charges that the basher spends",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5452 \"return \\\"stand;wield shield;jinx bleed bleed \\\"..target\"",
+  "verified": true
+ },
+ {
+  "boon": "Viridian Balm",
+  "class": "shaman",
+  "level": "some",
+  "why": "Needs Daina attuned; our combat profile does not attune Daina",
+  "evidence": ".claude/classes/shaman.md:155 \"attunes marak teraile maligus\"",
+  "verified": false
+ },
+ {
+  "boon": "Oakskin",
+  "class": "sylvan",
+  "level": "some",
+  "why": "Barkskin is a Sylvan Propagation defence; no code keeps it up while bashing",
+  "evidence": "kb/classes/sylvan.md:35 \"BARKSKIN\" \"200 mana\"; no barkskin keeper in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Sun Sacrifice",
+  "class": "sylvan",
+  "level": "some",
+  "why": "Sunlight powers Sylvan Groves abilities; basher spends none, so refill unused",
+  "evidence": "kb/classes/sylvan.md:73 \"Groves absorb and accumulate sunlight, which practitioners use to power the abilities\"",
+  "verified": false
+ },
+ {
+  "boon": "Thorn of the Ithmia",
+  "class": "sylvan",
+  "level": "some",
+  "why": "Thornlash works on denizens (Groves); boon frees it from the grove; basher unused",
+  "evidence": "kb/classes/sylvan.md:126 \"GROVE THORNLASH <target>\" \"Denizens\"; sylvanBashing src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:5554 sends only windwhip",
+  "verified": false
+ },
+ {
+  "boon": "Winter Woe",
+  "class": "sylvan",
+  "level": "some",
+  "why": "Groves snowstorm becomes a room cold hit; basher never evokes it",
+  "evidence": "kb/classes/sylvan.md:131 \"200 sunlight and 150 mana\"; no snowstorm in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Fury of Ages",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Dominion has FURY, but knightBashing never calls the fury keeper",
+  "evidence": "kb/classes/unnamable.md:270 \"FURY [ON/OFF] / RELAX FURY\"; no infFury call in src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4680-4730",
+  "verified": false
+ },
+ {
+  "boon": "Horror's Embrace",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Anathema tentacles: flailing becomes a room hit plus weakness; basher never flails",
+  "evidence": "kb/classes/unnamable.md:183 \"MUTATE TENTACLES / FLAIL TENTACLES\"; no tentacles in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Indiscriminate",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Unnamable bashes through the knight path, where arc replaces the swing in a crowd",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:129 \"Unnamable = \\\"ataxiaBasher_knightBashing\\\"\" and src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4717 \"local arc = ataxiaBasher_knightArc()\"",
+  "verified": true
+ },
+ {
+  "boon": "Lycanthan Frenzy",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Unnamable owns a Lycantha hound; our basher never orders a maul",
+  "evidence": "kb/classes/unnamable.md:274 \"The hungering hounds of Lycantha are a gift to each of the Unnamables\"; no maul in knightBashing",
+  "verified": false
+ },
+ {
+  "boon": "Mutated Jaws",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Unnamable owns a Lycantha hound; our basher never orders a maul",
+  "evidence": "kb/classes/unnamable.md:274 \"The hungering hounds of Lycantha are a gift to each of the Unnamables\"; no maul in knightBashing",
+  "verified": false
+ },
+ {
+  "boon": "Shimite's Blessing",
+  "class": "unnamable",
+  "level": "some",
+  "why": "Mutated tentacles add a blunt hit on a second denizen; basher never mutates them",
+  "evidence": "kb/classes/unnamable.md:183 \"MUTATE TENTACLES / FLAIL TENTACLES\"; no tentacles in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Deathstream",
+  "class": "waterlord",
+  "level": "some",
+  "why": "Lifestream is Water Lord Pervasion; boon turns it into a poison hit; basher unused",
+  "evidence": "kb/raw/abadmin/pervasion_lifestream_2583.txt:5 \"MANIFEST LIFESTREAM <target>\"; none in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Fluid Form",
+  "class": "waterlord",
+  "level": "some",
+  "why": "Cohesion is a Water Lord Pervasion defence; no code keeps it up while bashing",
+  "evidence": "kb/raw/abadmin/pervasion_cohesion_2576.txt:5 \"MANIFEST COHESION\"; .claude/classes/waterlord.md:316 \"cohesion\"",
+  "verified": false
+ },
+ {
+  "boon": "Glacial Tide",
+  "class": "waterlord",
+  "level": "some",
+  "why": "Saturation is Water Lord Pervasion; boon makes it a room cold hit; basher unused",
+  "evidence": "kb/raw/abadmin/pervasion_saturation_2578.txt:5 \"MANIFEST SATURATION\"; none in basher/",
+  "verified": false
+ },
+ {
+  "boon": "Primordial Will",
+  "class": "waterlord",
+  "level": "some",
+  "why": "Lords only: immune to own cold damage, but 30% more from other lord damage types",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98 \"[\\\"Air Elemental\\\"] = \\\"ataxiaBasher_aEleBashing\\\"\" (lords bash in elemental form); src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua text",
+  "verified": true
+ },
+ {
+  "boon": "Resilience of Lessers",
+  "class": "waterlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ },
+ {
+  "boon": "Strength of Lessers",
+  "class": "waterlord",
+  "level": "bad",
+  "why": "Works only in lesserform; our lord basher runs in elemental form, so no effect",
+  "evidence": "src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua:98-101 lord dispatch keys are the elemental forms; boon: \"not a Dragon or Elemental Lord\"",
+  "verified": true
+ }
+]

@@ -121,6 +121,12 @@ jobs:
       - name: Test the judges of the process register
         run: python3 -B tools/test_check_processes.py
 
+      - name: Check the boon-by-class table against its data
+        run: python3 -B tools/boon_synergy.py --check
+
+      - name: Test the boon-by-class tool
+        run: python3 -B tools/test_boon_synergy.py
+
       - name: Check CLAUDE.md is within its byte ceiling
         run: python3 -B tools/check_context_budget.py
 

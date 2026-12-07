@@ -42,6 +42,7 @@ Classes that wield a shield in our code or docs (a class not in this list is UNV
 | Shaman | `.claude/classes/shaman.md:187`: "wield shield;invoke regeneration" |
 | Monk (Shikudo, the telepathy round) | `.claude/classes/monk.md:1134`: "[wield <shikudo.tele.shield>;]mind" |
 | Infernal | `.claude/classes/infernal.md:989`: "our Shield of Absorption" took two hits |
+| Pariah | `src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua:4097`: `"wield shield"..sp..brage.."epitaph advance "` |
 | Runewarden, Paladin, Unnamable (Sword and Board) | `.claude/classes/runewarden.md:28` (and the same line in paladin.md, unnamable.md): "SnB (Sword and Board)"; `.claude/AGENTS.md:416`: "You must be wielding both a sword and a shield" |
 
 Two-handed and dual-wielding forms (Blademaster, Runewarden 2H and DWC, Serpent's dirk and whip) have no hand for it: INFERRED from

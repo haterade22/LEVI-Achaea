@@ -35,6 +35,8 @@
     {"id": "denizens-test", "what": "the denizen death records: log parser, attack blocks, the database and the report", "argv": ["tools/test_denizen_deaths.py"]},
     {"id": "boonfacts-test", "what": "tools/boon_facts.py: where the code names a boon (code and trigger lines, not comments, tests or the seed), and its --changed view", "argv": ["tools/test_boon_facts.py"]},
     {"id": "processes-test", "what": "tools/check_processes.py: each judge of the process register gives the status a person expects", "argv": ["tools/test_check_processes.py"]},
+    {"id": "synergy", "what": "the boon-by-class table in 014_Boon_Advisor.lua and 11-class-synergy.md match class-synergy.json, and each row names a real boon", "argv": ["tools/boon_synergy.py", "--check"], "quick": true},
+    {"id": "synergy-test", "what": "tools/boon_synergy.py: row checks, only verified rows reach the score", "argv": ["tools/test_boon_synergy.py"]},
     {"id": "budget", "what": "CLAUDE.md is within its byte ceiling (docs/adrs/002): new detail goes to its one home, not into that file", "argv": ["tools/check_context_budget.py"], "quick": true},
     {"id": "budget-test", "what": "the budget and the moves check", "argv": ["tools/test_check_context_budget.py"]},
     {"id": "style", "what": "the UI style manual and the code agree: one border per meaning, echo tags in our palette, no colour outside the manual in a file that follows it, each role's code carries its border", "argv": ["tools/check_style_guide.py"], "quick": true},
