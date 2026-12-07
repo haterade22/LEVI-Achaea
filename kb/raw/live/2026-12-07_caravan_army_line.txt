@@ -1,0 +1,11 @@
+Source: the maintainer's paste in the session, 2026-12-07 ("We need a highlight and huge echo for the caravan
+announcements as this is a new achaea system and it means PVP!"). The line, verbatim:
+
+(Army): A caravan bearing 33 rawbone, 48 obsidian, 54 silverore, and 7 goldore has departed from the Barony of Dun Valley, awaiting escort at A small winding path.
+
+Earlier captures of the same system (kb/raw/logs/2026-11-03_shikudo-group-alias-2.txt and
+kb/raw/logs/2026-11-03_shikudo-group-alias.txt):
+
+(Army): A caravan bearing 11 platinumore, 126 ironore, 29 goldore, and 38 rawgems has departed from the Halls of Blackrock, awaiting escort at A collapsed tunnel.
+(Army): Our caravan from the Halls of Blackrock has crossed into the Northern Vashnar Mountains!
+The industrious bustle of workers in Tir Murann echoes across Sapience as they prepare a caravan.

@@ -392,7 +392,7 @@ attacks (in `M.offenceGain`, `apk`; no longer on the screen). A slower speed ("r
 rate of x0.95 (v4.7.621; before, the boon's speed half was not read). **With fewer than 10 ripples of the class we play** (the
 maintainer, 2026-12-07: "calculate how much they increases our DPS", on a Runewarden screen with none), `textGain` (014) still gives
 the `with it:` dps, from the text: all damage as attacks (a = 1), a speed only when it names both resources, no type or skill share
-(those are the class's own), and a crit with the p and M of the class that has the most recorded ripples, named on the row (crits come
+(those are the class's own), and a crit with the p and M of the class that has the most ripples recorded in all (a tie: the first class name), named on the row (crits come
 with our level and gear more than with the class; an ASSUMPTION). No such class: a crit gives no number. **The score does not change** (test "the score never moves"): a score needs one
 scale for health saved and time saved, and these numbers are its first half.
 

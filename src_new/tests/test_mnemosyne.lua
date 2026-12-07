@@ -10258,6 +10258,28 @@ describe("boon combos", function()
     end)
   end)
 
+  -- The maintainer, 2026-12-07, on Obligate Carnivore at score 25: "this is a critical boon to fight those higher wades, it means
+  -- we dont need to bring in outside food, just eat corpses to stay full"; "should be weighted higher".
+  it("Obligate Carnivore: food from corpses scores high, higher while we are short of food, nothing once held", function()
+    local TEXT = "You can EAT corpses, restoring hunger and small amounts of endurance and willpower." -- 010_Boon_Seed.lua
+    local lib = { ["Obligate Carnivore"] = { description = TEXT, category = "Utility", rarity = "common" },
+                  ["Plain Utility"] = { description = TEXT:gsub("EAT corpses", "rest"), category = "Utility", rarity = "common" } }
+    local saved = ataxiaTemp.foodTrouble
+    withLibrary(lib, function()
+      ataxiaTemp.foodTrouble = nil
+      local oc = holding({}, function() return M.scoreBoon("Obligate Carnivore") end)
+      local plain = holding({}, function() return M.scoreBoon("Plain Utility") end)
+      expect(oc.score - plain.score).toBe(M.BOON_WEIGHTS.ownFood)
+      expect(table.concat(oc.effects, " "):find("food from corpses", 1, true) ~= nil).toBeTrue()
+      ataxiaTemp.foodTrouble = { passedOut = 1 }
+      local short = holding({}, function() return M.scoreBoon("Obligate Carnivore") end)
+      expect(short.score - oc.score).toBe(M.BOON_WEIGHTS.ownFoodShort)
+      local held = holding({ "Obligate Carnivore" }, function() return M.scoreBoon("Obligate Carnivore") end)
+      expect(table.concat(held.effects, " "):find("food from corpses", 1, true)).toBeNil()
+    end)
+    ataxiaTemp.foodTrouble = saved
+  end)
+
   -- v4.7.363, user: "the best boon or gravedigger should be highest in score"
   it("Death's Demise and Gravedigger top any offer -- unless we hold the other", function()
     local lib = {

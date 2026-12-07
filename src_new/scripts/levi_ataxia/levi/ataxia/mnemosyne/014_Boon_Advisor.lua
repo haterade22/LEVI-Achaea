@@ -87,6 +87,10 @@ M.BOON_WEIGHTS = {
   -- THE BEST BOONS (v4.7.363, user: "Death's Demise  Defence common echo x4 (ECHO)  score 35 --
   -- the best boon or gravedigger should be highest in score"). Big enough to top any offer.
   topTier = 150,
+  -- FOOD FROM CORPSES (the maintainer, 2026-12-07, on Obligate Carnivore at score 25: "this is a critical boon to fight those
+  -- higher wades, it means we dont need to bring in outside food, just eat corpses to stay full"; "should be weighted higher").
+  ownFood = 60,             -- Obligate Carnivore while we do not hold it
+  ownFoodShort = 60,        -- ...and more while the food banner has a sign (M.foodBannerFacts)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
   -- effective but you gain no health or mana from moss or potash" -- it tied Healing Metabolism at
@@ -356,6 +360,13 @@ function M.scoreBoon(offerName, ctx, W)
       add(r, W.topTier, "top tier: " .. top.why)
       r.effects[#r.effects + 1] = top.why
     end
+  end
+
+  -- Food from corpses (W.ownFood) -- by name. While we hold the boon, the feed eats a corpse first (misc_scripts/022).
+  if name == "Obligate Carnivore" and not ctx.held[name] then
+    add(r, W.ownFood, "food from corpses: no outside food in deep wades")
+    r.effects[#r.effects + 1] = "food from corpses"
+    if M.foodBannerFacts and M.foodBannerFacts() then add(r, W.ownFoodShort, "we are short of food now") end
   end
 
   -- A partner we already hold (v4.7.368) -- by name, before the description check.
@@ -809,14 +820,16 @@ local function textGain(e, class, ripple)
   if not e then return nil end
   local t = { types = {}, conds = {}, all = e.all }
   if e.speed and e.speed.res == "both" then t.speed = e.speed end
-  local lend, who
+  local lend, who, most
   if e.crit or e.critDmg then
     local R = ataxiaWades
     local off = R and R.insights and R.insights().off
+    -- The lender: the most ripples recorded in all (R.offence's second value); a tie goes to the first name, never to pairs order.
     for cls in pairs(type(off) == "table" and off or {}) do
       if type(cls) == "string" and cls:lower() ~= tostring(class or ""):lower() then
-        local row = R.offence(cls, ripple, OFFENCE_LEAST)
-        if row and (not lend or (tonumber(row.n) or 0) > (tonumber(lend.n) or 0)) then lend, who = row, cls end
+        local row, all = R.offence(cls, ripple, OFFENCE_LEAST)
+        all = tonumber(all) or 0
+        if row and (not lend or all > most or (all == most and cls < who)) then lend, who, most = row, cls, all end
       end
     end
     if lend then t.crit, t.critDmg = e.crit, e.critDmg end

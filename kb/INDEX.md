@@ -42,6 +42,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 - [mechanics/wings-escape.md](mechanics/wings-escape.md): SAY DUANATHARAN (`sd`): instant, no balance, and it works while we are paralysed
 - [mechanics/walls-and-jumps.md](mechanics/walls-and-jumps.md): the wall line, LEAP refused from the saddle, MOUNTJUMP over a wall of stone (1.0 s of balance), and a river current that prints the same wall line (v4.7.558)
 - [mechanics/mindnet.md](mechanics/mindnet.md): MINDNET's lines, who we call to the party and why, and what `Comm.Channel.List` says about party and city
+- [mechanics/caravans.md](mechanics/caravans.md): caravans, a new game system that means PvP: the departure, border and preparation lines, and our ALERT highlight and banner (v4.7.621)
 
 ## Items
 - [mechanics/mnemosyne-entry.md](mechanics/mnemosyne-entry.md): the way to the Mnemosyne, the 5 s wade channel and what breaks it, class switches, and the astronomy and rune buffs that survive one

@@ -2,7 +2,33 @@
 
 ---
 
-## 2026-12-07 - v4.7.621: the dps of an offence boon also with no hits of our class, and our "unleash ... blow" highlighted
+## 2026-12-07 - v4.7.621: caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
+
+### Caravan alerts
+
+**What changed.** A caravan that departs ("(Army): A caravan bearing ... has departed from <place>, awaiting escort at <room>.")
+and a city that prepares one ("The industrious bustle of workers in <city> ... as they prepare a caravan.") now print a big red
+banner and one `[caravan]` line with the place. These lines and "Our caravan from ... has crossed into ..." are highlighted magenta
+and bold (style guide, section 6, ALERT).
+
+**Why.** The maintainer, 2026-12-07: "We need a highlight and huge echo for the caravan announcements as this is a new achaea system
+and it means PVP!" (the line: `kb/raw/live/2026-12-07_caravan_army_line.txt`; the system: `kb/mechanics/caravans.md`).
+
+**How.** New trigger `misc_alerts/010_Caravan.lua`: three patterns on an early phrase, the rest read from the line; a line with the
+same opening that is not a caravan is left alone. Test: `test_caravan_alert.lua` (the guard broken back fails a case).
+
+### Obligate Carnivore weighted up
+
+**What changed.** On the boon screen Obligate Carnivore scores +60 (`ownFood`), and +60 more while the food banner has a sign
+(we passed out, starved or found the horn empty). Before, it scored as a plain common utility boon: 25 on the maintainer's screen.
+Once we hold it, it gets nothing more.
+
+**Why.** The maintainer, 2026-12-07: "this is a critical boon to fight those higher wades, it means we dont need to bring in outside
+food, just eat corpses to stay full"; "should be weighted higher". While we hold it, the feed already eats a corpse first
+(`misc_scripts/022`, since v4.7.294).
+
+**How.** `mnemosyne/014`: `M.BOON_WEIGHTS.ownFood` and `ownFoodShort`, a named part in `M.scoreBoon`. Test: `test_mnemosyne.lua`
+(broken back: it fails).
 
 ### The dps of an offence boon
 
@@ -15,7 +41,10 @@ speed loss; before, Slow And Steady counted only its +25%.
 calculate how much they increases our DPS". Runewarden had 0 recorded ripples, so the screen showed no dps.
 
 **How.** `mnemosyne/014`: `M.offenceEffect` reads "slower" as a negative speed; `textGain` builds the row when `R.offence` has
-none. Shown, never scored. Tests: `test_wade_log.lua` (3 new cases; each part broken back fails a case).
+none. Shown, never scored. The lender is the class with the most ripples recorded in all; a tie goes to the first class name.
+Tests: `test_wade_log.lua` (6 new cases; each part broken back fails a case, except the tie, which the old code passed by
+the order of `pairs`). An equilibrium-only speed (Fulcrum's Legacy) and a type mastery give no row without our ripples.
+The Slow And Steady text: `kb/raw/live/2026-12-07_boon_screen_slow_and_steady.txt`.
 
 ### Our "unleash a ... blow" swing
 

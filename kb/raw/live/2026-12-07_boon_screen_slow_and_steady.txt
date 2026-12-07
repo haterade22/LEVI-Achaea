@@ -1,0 +1,6 @@
+Source: the maintainer's screenshot of a Mnemosyne boon screen, 2026-12-07, Runewarden, with the request "We need to update
+this to caluclate how much they increases our DPS". Transcribed from the image (a screenshot, not a text paste); the four
+options were Lady Luck's Legacy, Indomitable, Slow And Steady and Restoration. The two texts the dps row reads:
+
+Slow And Steady: You deal 25% bonus damage but your balance and equilibrium recover 5% slower.
+Lady Luck's Legacy: The memory of Luckbinder grants you 3% increased critical strike chance.

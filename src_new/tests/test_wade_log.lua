@@ -1292,14 +1292,14 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
   end
   -- The boon screen for `text` (TEXT when nil): the rows our wades print, the scores, each boon's parts { [why] = pts }, and the
   -- grey effect rows.
-  local function offer(insights, text, class, setup)
+  local function offer(insights, text, class, setup, ripple)
     local M = world()
     if class then gmcp.Char.Status.class = class end
     if setup then setup() end
     dofile(SCR .. "mnemosyne/011_Bonuses.lua")
     dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
     if insights then files["/home/levi/wades/insights.json"], json = "{}", insights end
-    M.run.ripple = 5
+    M.run.ripple = ripple or 5
     text = text or TEXT
     M.boonInfo = function(name) return text[name] and { description = text[name] } end
     local list = {}
@@ -1349,7 +1349,7 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(kills).toBe(3)                                  -- once under each of the three boons
   end)
 
-  -- SLOW AND STEADY (the maintainer's screen, 2026-12-07, Runewarden; text verbatim from that screen): "+25% damage" was read,
+  -- SLOW AND STEADY (the maintainer's screen, 2026-12-07, Runewarden; text: kb/raw/live/2026-12-07_boon_screen_slow_and_steady.txt): "+25% damage" was read,
   -- the "5% slower" was not, and with no Runewarden ripples the screen had no dps at all. "calculate how much they increases our DPS"
   local SLOW = { ["Slow And Steady"] = "You deal 25% bonus damage but your balance and equilibrium recover 5% slower.",
     ["Lady Luck's Legacy"] = "The memory of Luckbinder grants you 3% increased critical strike chance." }
@@ -1367,6 +1367,36 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(find(shown, "with it: +19% dps (+25% damage, -5% speed, if the rate is x0.95; from the text)")).toBeTrue()
     -- the Magi's crits, all damage as attacks: 0.03 x 12 / (1 + 0.417 x 12) = 6.0%
     expect(find(shown, "with it: +6.0% dps (+3% crit chance, if it adds 3 points; Magi crits: 42% at x13.0, 45 ripples)")).toBeTrue()
+  end)
+
+  -- The review of 2026-12-07: what the text alone cannot give stays off the screen.
+  it("no ripples of this class: an equilibrium-only speed and a type mastery give no dps row", function()
+    local shown = offer(file(45), { ["Fulcrum's Legacy"] = TEXT["Fulcrum's Legacy"],
+      -- the real text, mnemosyne/010_Boon_Seed.lua
+      ["Fire Mastery"] = "Your fire damage dealt is increased by 15% and you gain 10% fire resistance." }, "Runewarden")
+    expect(find(shown, "our hits: not recorded (aconfig seebalances on)")).toBeTrue()
+    for _, t in ipairs(shown) do
+      if t:find("with it:", 1, true) or t:lower():find("fire", 1, true) then error("a number the text cannot give: " .. t, 0) end
+    end
+  end)
+
+  -- The lender is the class with the most ripples recorded in all, not the deepest row with the most; a tie goes to the first
+  -- name. Bard: 60 ripples, 12 of them from ripple 11 on; Magi: 45, all from ripple 1. At ripple 15 the old rule took Magi.
+  local function twoClasses(bardFrom11)
+    local f = file(45)
+    local row = function(from, n) return { from = from, n = n, w = 4, atk = 41, kills = 12, apk = 3, p = 0.5, m = 5, a = 0.7,
+                                           eq = 0.9, f = 0.5, share = {} } end
+    f.off.Bard = bardFrom11 and { row(1, 60), row(11, 12) } or { row(1, 45) }
+    return f
+  end
+  it("a crit lends from the class with the most ripples in all", function()
+    -- 0.03 x 4 / (1 + 0.5 x 4) = 4.0%
+    local shown = offer(twoClasses(true), SLOW, "Runewarden", nil, 15)
+    expect(find(shown, "with it: +4.0% dps (+3% crit chance, if it adds 3 points; Bard crits: 50% at x5.0, 12 ripples)")).toBeTrue()
+  end)
+  it("a tie of ripples lends from the first class name", function()
+    local shown = offer(twoClasses(false), SLOW, "Runewarden")
+    expect(find(shown, "with it: +4.0% dps (+3% crit chance, if it adds 3 points; Bard crits: 50% at x5.0, 45 ripples)")).toBeTrue()
   end)
 
   it("no ripples anywhere: a crit has no number, a damage still has one", function()
