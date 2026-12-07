@@ -674,7 +674,7 @@ SCORE on a KILL when the last reading is older than `ataxia.settings.satiatePoll
 `horn poll <n|off>`) -- kill-driven rather than a timer so it runs only while bashing, at the
 moment a fight is ending, with no lifecycle wiring of its own; not spent at all when Obligate
 Carnivore is also held, since the corpse top-up already keeps satiation up blind and free. **Every
-upkeep feed is VERIFIED**: SCORE again 6s later, and a row still short feeds again FORCED past the
+upkeep feed is VERIFIED**: STAT again 6s later (SCORE shows the same row), and a row still short feeds again FORCED past the
 horn's 20s cooldown -- one loaf may not climb the whole ladder -- bounded at `SATIATE_MAX_CHAIN`
 (3) per episode, an episode ending on "utterly satiated" or after 300s of silence, so an empty
 horn, a refused eat or an unparseable row can never spend charges forever. Corpses still outrank

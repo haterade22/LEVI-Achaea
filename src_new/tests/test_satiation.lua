@@ -314,13 +314,13 @@ describe("Famine upkeep -- the SCORE hunger row decides", function()
     expect(ataxia_hungerSeen("hungry")).toBe("upkeep")
   end)
 
-  it("the confirming SCORE does not fire once Famine is gone", function()
+  it("the confirming STAT does not fire once Famine is gone", function()
     reset(); mnemFamine = true
     ataxia_hungerSeen("hungry")
     sent = {}
     mnemFamine = false
     fireTimers(6)
-    expect(sentAny("score")).toBeFalse()
+    expect(sentAny("stat")).toBeFalse()
   end)
 end)
 
@@ -366,12 +366,12 @@ describe("the Famine affix feeds on the room's clock, boon or no boon", function
     expect(sentAny("probe horn")).toBeFalse()
   end)
 
-  it("still verifies with SCORE, so it can chain until full", function()
+  it("still verifies with STAT, so it can chain until full", function()
     reset()
     mnemFamine = true
     expect(ataxia_hornSatiate("famine")).toBeTrue()
     for _, t in pairs(timers) do t.fn() end
-    expect(sentAny("score")).toBeTrue()
+    expect(sentAny("stat")).toBeTrue()
   end)
 
   it("a kill under Famine takes a corpse even without Healing Metabolism", function()

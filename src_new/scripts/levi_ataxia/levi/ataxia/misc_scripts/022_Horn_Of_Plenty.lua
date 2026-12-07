@@ -265,7 +265,9 @@ end
 -- nothing at all; without it, a horn charge per room is the price of not passing out.
 function ataxia_famineTopUp()
   if not mnemFamine then return false end
-  return ataxia_hornSatiate("famine -- room cleared")
+  local fed = ataxia_hornSatiate("famine -- room cleared")
+  if fed and ataxiaTemp then ataxiaTemp.famineFeedDue = nil end
+  return fed
 end
 
 -- Called by the hunger triggers. Kept separate from the feed itself so the "are we
@@ -294,9 +296,11 @@ end
 -- since v4.7.452)
 -- ---------------------------------------------------------------------------
 --
--- The SCORE row `| Hunger : <state>` (trigger 374) is the only place the game prints the hunger
--- WORD. Below "utterly satiated" under Famine, we feed (corpse first, else the horn), then SCORE
--- again `SATIATE_VERIFY` seconds later; a row still short feeds again, FORCED past the horn's 20s
+-- The row `| Hunger : <state>` (trigger 374) is the only place the game prints the hunger WORD. SCORE
+-- and STAT both show it; we ask with STAT, because the maintainer's rule is that the package may send
+-- STAT itself but the STAT box is not gagged (kb/raw/players/mnemosyne-scaling-boons-2026-10-16.txt),
+-- and a SCORE is about 45 rows. Below "utterly satiated" under Famine, we feed (corpse first, else the horn), then STAT
+-- again (STAT, see below) `SATIATE_VERIFY` seconds later; a row still short feeds again, FORCED past the horn's 20s
 -- cooldown -- bounded at `SATIATE_MAX_CHAIN` per episode, so an empty horn, a refused eat or an
 -- unparseable row can never spend charges forever. The episode ends when the row reads "utterly
 -- satiated", or falls silent for `SATIATE_EPISODE_GAP`.
@@ -306,7 +310,9 @@ end
 
 local SATIATED = "utterly satiated"
 local EMERGENCY_HUNGER = { ["starving to death"] = true, famished = true, ravenous = true }
-local SATIATE_VERIFY = 6        -- seconds after an upkeep feed before the confirming SCORE
+local SATIATE_VERIFY = 6        -- seconds after an upkeep feed before the confirming STAT
+-- A hunger row that arrives this soon after OUR mid-fight ask (ataxiaTemp.famineCheckAt) answers it.
+local FAMINE_ASK_WINDOW = 10
 local SATIATE_MAX_CHAIN = 3     -- feeds per episode before we stop and wait for a fresh reading
 local SATIATE_EPISODE_GAP = 300 -- a chain older than this is a stale episode; start a new one
 
@@ -338,7 +344,7 @@ function ataxia_hornSatiate(state)
   satiateVerifyCleanup()
   ataxiaTemp.satiateVerifyTimer = tempTimer(SATIATE_VERIFY, function()
     ataxiaTemp.satiateVerifyTimer = nil
-    if mnemFamine then send("score", false) end
+    if mnemFamine then send("stat", false) end
   end)
   return true
 end
@@ -352,11 +358,20 @@ function ataxia_hungerSeen(state)
   ataxiaTemp.hungerState, ataxiaTemp.hungerSeenAt = state, getEpoch()
   if state == SATIATED then
     ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = nil, nil
+    ataxiaTemp.famineFeedDue = nil
     satiateVerifyCleanup()
     return "satiated"
   end
   if EMERGENCY_HUNGER[state] then
     return ataxia_hornOnHungry(state) and "emergency" or false
+  end
+  -- Our own mid-fight ask (ataxia_famineHungerCheck) must not start a feed: GET/EAT from the horn
+  -- during a fight is uncaptured in kb/. The room's last kill (ataxia_famineTopUp) feeds instead.
+  local askAt = tonumber(ataxiaTemp.famineCheckAt)
+  if askAt and (ataxiaTemp.hungerSeenAt - askAt) >= 0 and (ataxiaTemp.hungerSeenAt - askAt) <= FAMINE_ASK_WINDOW
+     and mnemFamine and ataxiaBasher and ataxiaBasher.inMnemosyne == true then
+    ataxiaTemp.famineFeedDue = true
+    return "deferred", "mid-fight reading: the feed waits for the room's last kill"
   end
   return ataxia_hornSatiate(state) and "upkeep" or false
 end
@@ -427,12 +442,14 @@ end
 -- elixirs, moss, and potash is reduced by 20%." The top-up above runs on a room's LAST kill, so a
 -- long fight or a boss never read hunger before the room was clear, and the hunger drains off the
 -- DAMAGE WE TAKE. `ataxia_famineHungerCheck` is called from the one handler that runs on each
--- "Health lost" line in the tower (basher/018 ataxia_hiddenHpTyped) and asks for the SCORE row; the
--- answer goes through ataxia_hungerSeen above (any state below "utterly satiated" feeds).
+-- "Health lost" line in the tower (basher/018 ataxia_hiddenHpTyped) and asks with STAT (SCORE shows the
+-- same row; see the section above). The answer goes through ataxia_hungerSeen above: an emergency
+-- state feeds at once, any other state below "utterly satiated" only sets ataxiaTemp.famineFeedDue,
+-- and the room's last kill (ataxia_famineTopUp) feeds.
 --
 -- FAMINE_CHECK_EVERY is OUR choice (a fight's worth of damage, not a game fact): no hunger reading
 -- is on record for how fast damage drains it. Both stamps must be older: the last reading
--- (ataxiaTemp.hungerSeenAt, any SCORE) and the last check we sent (ataxiaTemp.famineCheckAt).
+-- (ataxiaTemp.hungerSeenAt, any STAT or SCORE) and the last check we sent (ataxiaTemp.famineCheckAt).
 local FAMINE_CHECK_EVERY = 40
 
 function ataxia_famineHungerCheck(why)
@@ -445,15 +462,16 @@ function ataxia_famineHungerCheck(why)
     return false, "hunger read less than " .. FAMINE_CHECK_EVERY .. " s ago"
   end
   if (nowT - (tonumber(ataxiaTemp.famineCheckAt) or -math.huge)) < FAMINE_CHECK_EVERY then
-    return false, "SCORE asked less than " .. FAMINE_CHECK_EVERY .. " s ago"
+    return false, "STAT asked less than " .. FAMINE_CHECK_EVERY .. " s ago"
   end
   ataxiaTemp.famineCheckAt = nowT
-  send("score", false)
+  send("stat", false)
   return true, tostring(why or "damage taken")
 end
 
 -- Under Famine in the tower our elixir, moss and potash heal 20% less (basher/018 FAMINE_HEAL 0.8),
--- so a TIME wait for "one sip's worth" of healing lasts 1 / 0.8 = 1.25 times as long. Waits that
+-- so the sip clock that stands in when NO sip was seen (mnemosyne/009 S._hitRunReady, 018 K.landReady)
+-- is 1.25 times as long. A sip that WAS seen still counts as one heal. Waits that
 -- compare REAL health (returnAt, recoverAt, escapeAt, K.healedUp's HEAL_BLOWS) are not stretched:
 -- they read the health we have, which already shows the cut.
 function ataxia_famineHealStretch()

@@ -935,7 +935,8 @@ function K.landReady(k, t)
   if upFor < K.EAT_WINDOW then return false, "one eat clock not yet up" end
   local sip = tonumber(ataxiaTemp.healthSipAt)
   local sipped = sip ~= nil and sip >= (tonumber(k.upAt) or t)
-  -- Famine: our sip heals 20% less, so the sip clock is 1.25 x as long (misc_scripts/022).
+  -- Famine: our sip heals 20% less, so the sip clock used when no sip is seen is 1.25 x as long
+  -- (misc_scripts/022); a seen sip still counts as one heal.
   local sipClock = K.SIP_WINDOW * (ataxia_famineHealStretch and ataxia_famineHealStretch() or 1)
   if not sipped and upFor < sipClock then return false, "no health sip yet" end
   return true, sipped and "sipped" or "one sip clock up"

@@ -464,9 +464,21 @@ end
 function ataxia_hiddenHpTyped(amount, dtype)
   amount = tonumber(amount) or 0
   if amount <= 0 then return end
-  -- FAMINE: damage makes us hungrier; ask for the SCORE row now and then (misc_scripts/022). This
-  -- runs once per "Health lost" line, visible health or hidden.
-  if ataxia_famineHungerCheck then pcall(ataxia_famineHungerCheck, "damage taken") end
+  -- FAMINE: damage makes us hungrier; ask with STAT (it shows the hunger row) now and then
+  -- (misc_scripts/022). This runs once per "Health lost" line, visible health or hidden. With
+  -- hornAuto off the check is refused: say so once per ripple, not on each line.
+  if ataxia_famineHungerCheck then
+    local okC, sent, why = pcall(ataxia_famineHungerCheck, "damage taken")
+    if okC and sent == false and why == "hornAuto is off" then
+      ataxiaTemp = ataxiaTemp or {}
+      local M = ataxia and ataxia.mnemosyne
+      local rip = tostring(M and M.run and M.run.ripple or 0)
+      if ataxiaTemp.famineOffEchoRipple ~= rip then
+        ataxiaTemp.famineOffEchoRipple = rip
+        ataxiaEcho("Famine: hunger checks are off (hornAuto off)")
+      end
+    end
+  end
   local T = temp()
   local t = now()
   local link = tonumber(T.infernoLinkAt)

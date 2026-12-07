@@ -48,7 +48,8 @@ patterns:
 -- wall of "You are unconscious and thus incapable of action." while a puma, two
 -- cockatrices and our own hyena took ~10k health off us.
 --
--- PATTERN 1 IS THE WHOLE SCORE HUNGER ROW (widened in v4.7.303). It used to match only the
+-- PATTERN 1 IS THE WHOLE HUNGER ROW (SCORE and STAT both show it; the Famine check asks with STAT, which is
+-- not gagged: kb/raw/players/mnemosyne-scaling-boons-2026-10-16.txt) (widened in v4.7.303). It used to match only the
 -- three emergency states; it now captures WHATEVER the row says -- the text up to the column
 -- gap before "Sobriety" -- and hands it to `ataxia_hungerSeen`, which owns the decision:
 -- emergency states feed at once (corpse first with Obligate Carnivore, else the horn), any
@@ -59,7 +60,7 @@ patterns:
 --
 -- Patterns 2-4 are the standing hunger warnings -- always an emergency. If the exact wording
 -- differs in play, add it here; the mechanism is already correct. The 5s re-fire throttle
--- moved into `ataxia_hornOnHungry` in v4.7.303 so a SCORE reading is never swallowed by it.
+-- moved into `ataxia_hornOnHungry` in v4.7.303 so a SCORE or STAT reading is never swallowed by it.
 -- The boon screen's food count (misc_scripts/022) comes first: a player with the horn off starves too.
 if ataxia_foodStarvingSeen then ataxia_foodStarvingSeen(matches[2]) end
 if ataxia.settings.hornAuto == false then return end

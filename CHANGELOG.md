@@ -60,14 +60,12 @@ limits it to our own swing. Test: `test_highlight_unleash_blow.lua`.
 ### Famine checks hunger in the fight
 
 **What the player sees.**
-- Under the Famine affix in the tower, a long fight or a boss no longer waits for the room to clear before hunger is read: when we take damage and neither a hunger reading nor a check is 40 s old, the system sends `score`, and any state below "utterly satiated" feeds as before.
-- The hit and run and the Magi kite wait 1.25 x as long for "one sip's worth" of healing under Famine (a sip heals 20% less).
+- Under the Famine affix in the tower, a long fight or a boss no longer waits for the room to clear before hunger is read: when we take damage and neither a hunger reading nor a check is 40 s old, the system sends `stat` (it shows the same hunger row; STAT is not gagged, so the check adds one box, not the 45 rows of a SCORE). An emergency state (starving, famished, ravenous) feeds at once; any other state below "utterly satiated" waits for the room's last kill, because GET/EAT from the horn in a fight is not captured. With `hornAuto` off, the Famine tower says once per ripple: "Famine: hunger checks are off (hornAuto off)".
+- Under Famine (a sip heals 20% less) the sip clock that the hit and run and the Magi kite use when no sip is seen is 1.25 x as long; a seen sip still counts as one heal.
 
 **Why.** The maintainer, 2026-12-07: Famine makes damage drain hunger and cuts elixir, moss and potash healing by 20%, so we must check hunger and eat more often in those wades. The 40 s interval is our own choice, not a game fact.
 
-**How.** `ataxia_famineHungerCheck` and `ataxia_famineHealStretch` in `misc_scripts/022_Horn_Of_Plenty.lua`; the check runs from `ataxia_hiddenHpTyped` (`basher/018`, trigger 351, once per "Health lost" line). Stamps are on `ataxiaTemp` (`famineCheckAt`). The sip clocks of `S._hitRunReady` (`009`) and the kite (`018`) use the stretch; health-percent gates are unchanged because they read real health. Test: `src_new/tests/test_famine_hunger_2026_12_07.lua`.
-
----
+**How.** `ataxia_famineHungerCheck` and `ataxia_famineHealStretch` in `misc_scripts/022_Horn_Of_Plenty.lua`; the check runs from `ataxia_hiddenHpTyped` (`basher/018`, trigger 351, once per "Health lost" line). Stamps are on `ataxiaTemp` (`famineCheckAt`, `famineFeedDue`, `famineOffEchoRipple`); `ataxia_hungerSeen` returns "deferred" for a mid-fight non-emergency reading. The sip clocks of `S._hitRunReady` (`009`) and the kite (`018`) use the stretch; health-percent gates are unchanged because they read real health. Test: `src_new/tests/test_famine_hunger_2026_12_07.lua`.
 
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 

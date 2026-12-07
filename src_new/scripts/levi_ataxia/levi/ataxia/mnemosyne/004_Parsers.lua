@@ -535,7 +535,7 @@ end
 -- say we are starving. Starvation ends in unconsciousness, and unconscious in a swarm is a death.
 --
 -- The feed itself is the existing one (`ataxia_hornSatiate`): corpse first when Obligate Carnivore
--- makes corpses edible, the horn otherwise, chained and verified by a SCORE read until the row
+-- makes corpses edible, the horn otherwise, chained and verified by a STAT read (SCORE shows the same row) until the row
 -- says "utterly satiated". What this affix changes is only WHEN it is allowed to run.
 function M.onFamineSeen()
   if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return end

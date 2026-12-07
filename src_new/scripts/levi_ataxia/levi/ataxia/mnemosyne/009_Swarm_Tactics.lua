@@ -1241,8 +1241,9 @@ function S._hitRunReady()
   if ladder then return false, ladder, true end
   local sip = tonumber(ataxiaTemp and ataxiaTemp.healthSipAt)
   local spring = tonumber(ataxiaTemp and ataxiaTemp.hotSpringsHealAt)
-  -- Under Famine our sip heals 20% less, so one sip's worth of time is 1.25 x as long
-  -- (misc_scripts/022). Only this TIME wait stretches; the health gates read real health.
+  -- Under Famine our sip heals 20% less: the sip clock used when NO sip is seen is 1.25 x as long
+  -- (misc_scripts/022). A sip that was seen still counts as one heal. Only this TIME wait
+  -- stretches; the health gates read real health.
   local stretch = ataxia_famineHealStretch and ataxia_famineHealStretch() or 1
   local clockSec = (tonumber(S.HIT_RUN_SIP_CLOCK) or 4.4) * stretch
   local clockUp = (t - landed) >= clockSec

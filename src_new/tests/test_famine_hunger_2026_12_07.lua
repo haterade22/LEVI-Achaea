@@ -14,6 +14,7 @@ local before = {}
 for k, v in pairs(_G) do before[k] = v end
 
 local TRIG = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
+local T_STARVE = TRIG .. "374_Starving.lua"
 local T_LOST = TRIG .. "351_Health_Lost_By_Type.lua"
 local TL = dofile("src_new/tests/trigger_lib.lua")
 local MAX = 15159
@@ -42,6 +43,8 @@ ataxia_decision = function() end
 deleteLine = function() end
 isPrompt = function() return false end
 tempLineTrigger = function() return 1 end
+local regexArmed = 0
+tempRegexTrigger = function() regexArmed = regexArmed + 1; return 1 end
 killTrigger = function() end
 ataxiaWhy = setmetatable({ on = function() return false end, live = function() return false end },
   { __index = function() return function() end end })
@@ -115,6 +118,8 @@ local function fresh()
   bashStats = {}
   echoes, sent = {}, {}
   mnemFamine = true
+  regexArmed = 0
+  ataxia.mnemosyne.run = { ripple = 45 }
   ataxiaBasher.inMnemosyne = true
   ataxia.settings.hornAuto = true
 end
@@ -122,61 +127,61 @@ end
 local ok, err = pcall(function()
 
 describe("famine hunger check: the guards each give their reason", function()
-  it("no Famine: no SCORE, and the reason", function()
+  it("no Famine: no STAT, and the reason", function()
     fresh(); mnemFamine = false
     local r, why = ataxia_famineHungerCheck("t")
-    expect(r).toBe(false); expect(why).toBe("no Famine"); expect(count("score")).toBe(0)
+    expect(r).toBe(false); expect(why).toBe("no Famine"); expect(count("stat")).toBe(0)
   end)
-  it("outside the tower: no SCORE, and the reason", function()
+  it("outside the tower: no STAT, and the reason", function()
     fresh(); ataxiaBasher.inMnemosyne = false
     local r, why = ataxia_famineHungerCheck("t")
-    expect(r).toBe(false); expect(why).toBe("not in the tower"); expect(count("score")).toBe(0)
+    expect(r).toBe(false); expect(why).toBe("not in the tower"); expect(count("stat")).toBe(0)
   end)
-  it("hornAuto false: no SCORE, and the reason", function()
+  it("hornAuto false: no STAT, and the reason", function()
     fresh(); ataxia.settings.hornAuto = false
     local r, why = ataxia_famineHungerCheck("t")
-    expect(r).toBe(false); expect(why).toBe("hornAuto is off"); expect(count("score")).toBe(0)
+    expect(r).toBe(false); expect(why).toBe("hornAuto is off"); expect(count("stat")).toBe(0)
   end)
 end)
 
 describe("famine hunger check: the 40 s clock", function()
-  it("both stamps old: one SCORE", function()
+  it("both stamps old: one STAT", function()
     fresh()
     local r = ataxia_famineHungerCheck("t")
-    expect(r).toBe(true); expect(count("score")).toBe(1)
+    expect(r).toBe(true); expect(count("stat")).toBe(1)
     expect(ataxiaTemp.famineCheckAt).toBe(clock)
   end)
-  it("no second SCORE inside 40 s, one again after", function()
+  it("no second STAT inside 40 s, one again after", function()
     fresh()
     ataxia_famineHungerCheck("t")
     clock = clock + 39
     local r, why = ataxia_famineHungerCheck("t")
-    expect(r).toBe(false); expect(why:find("SCORE asked", 1, true) ~= nil).toBe(true)
-    expect(count("score")).toBe(1)
+    expect(r).toBe(false); expect(why:find("STAT asked", 1, true) ~= nil).toBe(true)
+    expect(count("stat")).toBe(1)
     clock = clock + 2
-    expect(ataxia_famineHungerCheck("t")).toBe(true); expect(count("score")).toBe(2)
+    expect(ataxia_famineHungerCheck("t")).toBe(true); expect(count("stat")).toBe(2)
   end)
   it("a fresh hunger reading suppresses the check", function()
     fresh()
     ataxiaTemp.hungerSeenAt = clock - 10
     local r, why = ataxia_famineHungerCheck("t")
     expect(r).toBe(false); expect(why:find("hunger read", 1, true) ~= nil).toBe(true)
-    expect(count("score")).toBe(0)
+    expect(count("stat")).toBe(0)
   end)
 end)
 
 describe("famine hunger check: the real damage-line handler calls it", function()
-  it("trigger 351 on a Health lost line sends one SCORE, the next line none", function()
+  it("trigger 351 on a Health lost line sends one STAT, the next line none", function()
     fresh()
     lost("Health lost: 1360 (fire).")
-    expect(count("score")).toBe(1)
+    expect(count("stat")).toBe(1)
     lost("Health lost: 900 (physical cutting).")
-    expect(count("score")).toBe(1)
+    expect(count("stat")).toBe(1)
   end)
   it("no Famine: the same line sends none", function()
     fresh(); mnemFamine = false
     lost("Health lost: 1360 (fire).")
-    expect(count("score")).toBe(0)
+    expect(count("stat")).toBe(0)
   end)
 end)
 
@@ -227,6 +232,116 @@ describe("famine: the sip clock is 1.25 x as long", function()
     expect(r5).toBe(false); expect(why5).toBe("no health sip yet")
     expect(r6).toBe(true)
     expect(r45).toBe(true)
+  end)
+end)
+
+describe("famine: a mid-fight reading defers the upkeep feed (review 2026-12-07)", function()
+  local realSatiate
+  local feeds
+  local function stubSatiate(ret)
+    realSatiate = ataxia_hornSatiate
+    feeds = 0
+    ataxia_hornSatiate = function() feeds = feeds + 1; return ret end
+  end
+  local function unstub() ataxia_hornSatiate = realSatiate end
+  it("an answer to our ask, state below satiated: no feed, famineFeedDue set, reason given", function()
+    fresh(); stubSatiate(true)
+    ataxiaTemp.famineCheckAt = clock - 3
+    local r, why = ataxia_hungerSeen("hungry")
+    unstub()
+    expect(r).toBe("deferred")
+    expect(why:find("room", 1, true) ~= nil).toBe(true)
+    expect(feeds).toBe(0)
+    expect(ataxiaTemp.famineFeedDue).toBe(true)
+    expect(#sent).toBe(0)
+    expect(regexArmed).toBe(0)
+  end)
+  it("an answer to our ask in an emergency state still feeds at once", function()
+    fresh()
+    ataxiaTemp.famineCheckAt = clock - 3
+    local realOn = ataxia_hornOnHungry
+    local called = 0
+    ataxia_hornOnHungry = function() called = called + 1; return true end
+    local r = ataxia_hungerSeen("famished")
+    ataxia_hornOnHungry = realOn
+    expect(r).toBe("emergency"); expect(called).toBe(1)
+  end)
+  it("a reading with no ask of ours (older than the window) feeds as before", function()
+    fresh(); stubSatiate(true)
+    ataxiaTemp.famineCheckAt = clock - 11
+    local r = ataxia_hungerSeen("hungry")
+    unstub()
+    expect(r).toBe("upkeep"); expect(feeds).toBe(1)
+    expect(ataxiaTemp.famineFeedDue).toBe(nil)
+  end)
+  it("the room's last kill feeds and clears famineFeedDue", function()
+    fresh(); stubSatiate(true)
+    ataxiaTemp.famineFeedDue = true
+    local r = ataxia_famineTopUp()
+    unstub()
+    expect(r).toBe(true); expect(feeds).toBe(1)
+    expect(ataxiaTemp.famineFeedDue).toBe(nil)
+  end)
+end)
+
+describe("famine: the hunger row of STAT goes through the real trigger 374 pattern", function()
+  local PATS = TL.patterns(T_STARVE)
+  local rows = {
+    "| Hunger  : utterly satiated                    Sobriety : completely sober      |",
+    "| Hunger : hungry                               Sobriety : completely sober      |",
+    "| Hunger  :  peckish   Sobriety : completely sober |",
+    "| Hunger : peckish",
+  }
+  local want = { "utterly satiated", "hungry", "peckish", "peckish" }
+  for i, row in ipairs(rows) do
+    it("row " .. i .. " captures its state", function()
+      -- trigger_lib cannot read the lazy `(.+?)`; the same reading in Lua patterns, after the check
+      -- that pattern 1 of the trigger is still the one the PCRE run (Python re, 2026-12-07) verified.
+      expect(PATS[1].pat).toBe([[^\|\s+Hunger\s+:\s+(.+?)(?:\s{2,}|\s*$)]])
+      expect(PATS[1].type).toBe(1)
+      local state = row:match("^|%s+Hunger%s+:%s+(.-)%s%s+") or row:match("^|%s+Hunger%s+:%s+(.-)%s*$")
+      expect(state).toBe(want[i])
+    end)
+  end
+  it("the check and the post-feed verify ask with STAT, never SCORE", function()
+    fresh()
+    ataxia_famineHungerCheck("t")
+    expect(count("stat")).toBe(1); expect(count("score")).toBe(0)
+    local fn
+    local realTimer = tempTimer
+    tempTimer = function(_, f) fn = f; return 1 end
+    local realFeed = ataxia_hornFeed
+    ataxia_hornFeed = function() return true end
+    local okS = ataxia_hornSatiate("t")
+    ataxia_hornFeed = realFeed
+    tempTimer = realTimer
+    expect(okS).toBe(true)
+    sent = {}
+    fn()
+    expect(count("stat")).toBe(1); expect(count("score")).toBe(0)
+  end)
+end)
+
+describe("famine: hornAuto off says so once per ripple (basher/018)", function()
+  local function offLines()
+    local n = 0
+    for _, e in ipairs(echoes) do if e:find("hunger checks are off", 1, true) then n = n + 1 end end
+    return n
+  end
+  it("two damage lines in one ripple: one line; a new ripple: one more", function()
+    fresh(); ataxia.settings.hornAuto = false
+    lost("Health lost: 1360 (fire).")
+    lost("Health lost: 900 (physical cutting).")
+    expect(offLines()).toBe(1)
+    expect(count("stat")).toBe(0)
+    ataxia.mnemosyne.run = { ripple = 46 }
+    lost("Health lost: 900 (physical cutting).")
+    expect(offLines()).toBe(2)
+  end)
+  it("hornAuto on: no such line", function()
+    fresh()
+    lost("Health lost: 1360 (fire).")
+    expect(offLines()).toBe(0)
   end)
 end)
 
