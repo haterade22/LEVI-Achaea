@@ -43,7 +43,8 @@ on every 0.3 s rebuild until its own line lands or its bound passes; then the sw
 
 | Order | Rider | Cost | Why it is worth the swing it delays | Replay until | Bound |
 |---|---|---|---|---|---|
-| 1 | Legend deck card (basher/010) | BALANCE, 2.6 s ANOTHER PLAYER | every pick is a user rule (Maran 20%, Seasone 35%, Morimbuul bound, Matic crowd, Covenant/Xylthus) | `ldm.onDraw` | `PENDING_WINDOW` |
+| 1 | Legend deck card (basher/010) | BALANCE, 2.6 s ANOTHER PLAYER | every pick is a user rule (Maran 20%, Seasone 35% unless `aconfig seasone` is off, Morimbuul bound, Matic crowd, Covenant/Xylthus) | the draw line (`legenddeck_cards/006`, `ldm.onDraw`) or the charge line (`/001`) | `PENDING_WINDOW` |
+| 1b | Area card (`ataxiaBasher.ldeckRules`, genrunning/002, since 2026-12-07) | BALANCE, as above | the area rule's card for this room (Maran, Matic among mhun keepers), one at a time; before, `queue add free` was deleted by the next round | the card's draw line, charge line or refusal (`ataxiaTemp.mnemLdeckAt`) | 4 s per card; a new room drops the list |
 | 2 | Nicator card (`nicator` toggle) | BALANCE, as above | the user's toggle | the `nicatorlegend` defence | 4 s, then 30 s rest |
 | -- | Class cure (3 afflictions) | the cure's | unchanged; the card no longer rides it | its use line | -- |
 | 3 | Death Stare (`consider <t>`) | 3.00 s eq BASE, 2.55 s OURS | one non-boss denizen dies outright, once per ripple | the kill line (mnemosyne/086) | 4 s on that target |

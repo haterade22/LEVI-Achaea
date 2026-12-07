@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-12-07 - vNEXT: legend deck: our draw line is read, names with an article resolve, the area cards are drawn, aconfig seasone works; the vulture's talon waits 5 minutes
+
+**What the player sees.**
+- A card we draw ("You draw forth a card depicting the Black Boar from your deck, ...") now counts one charge down in the deck manager, echoes "<card> drawn. [n/max]" and confirms the Mnemosyne card layer's pick. A groupmate's draw ("Tabethys draws forth a card depicting ...") changes nothing.
+- The Black Boar's charge line now updates its count ("the Black Boar" is the key BlackBoar), and "Han-Silnar" resolves to Han-silnar.
+- Among mhun keepers and knights the basher really draws its area cards (Maran, then Matic): each is its own round, `queue addclearfull freestand ldeck draw <card>`, until the card's line, or 4 s; then the swing.
+- `aconfig seasone` off now stops the Mnemosyne layer from drawing Seasone; `mnem cards` shows "off (aconfig seasone)".
+- With the vulture's talon on, the next SCRATCH MYSELF WITH TALON waits 300 s, not 180 s. A save that holds the old 180 moves to 300 once.
+
+**Why.** Five code faults from the card census of 2026-12-07 (CONFLICTS #91 and #93 on the card-database branch). The draw trigger waited for "You draw forth the power of X", a line that no log in `kb/raw` holds; the game's lines are "You draw forth a card depicting X from your deck, ..." and "As you draw forth a card depicting Seasone, the Industrious from your deck, ..." (ANOTHER PLAYER, `kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt`:2, :19). `ldm.matchFullName` tried one word at a time, and BlackBoar is two. The area cards went out as `queue add free`, which waits for balance, and the next round's `queue addclearfull` deleted them (.claude/AGENTS.md, "Anything queued that is NOT an attack must hold the dispatcher"). `ataxiaBasher.seasone` had no reader (the maintainer's rule: no switch that does nothing; the Seasone row of basher/010 is the one draw it names). HELP 19.24.2 says the talon "has a 5-minute cooldown" (`kb/raw/help/19.24.2_death-talismans.txt`:60); 180 s was a guess.
+
+**How.** `legenddeck_cards/006_LDeck_Draw_Success.lua`: the pattern `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck`, and the body resolves the full name with `ldm.matchFullName` before `ldm.onDraw`. `legend_deck/003`: `ldm.matchFullName` compares letters and digits only, and tries a token alone, then joined with the next one or two. `genrunning/002`: `ataxiaBasher_preCombatLdeck` stores the sorted picks on `ataxiaTemp.preCombatCards`; `ataxiaBasher_preCombatCardPick` gives one at a time, done when `ataxiaTemp.mnemLdeckAt[<key>]` (stamped by the draw line, the charge line and the refusal) is newer than the pick, or after 4 s; `basher/001` sends it through `ataxiaBasher_riderRound` after the card layer's pick and before the Nicator card. `basher/010`: the Seasone row asks `ataxiaBasher.seasone ~= false`. `swaps/005`: default 300, a one-shot migration of 180 behind `ataxia.vultureTalon.help300`; still stamped on the send, because the talon's own lines are not captured (`curing_bals/011` waits for them). Tests: `test_card_faults_2026_12_07.lua` and `test_basher_precombat_cards_2026_12_07.lua` (each fix fails its tests when broken back); `test_reload_safe_cooldowns.lua` reads 300.
+
 ## 2026-12-07 - v4.7.626: the boon screen counts Fae-Lapse's amnesia and Oracle's dodges; Maklak's Promise scores as an escape defence
 
 **What changed.** A new trigger (`highlighting/078`) counts each Fae-Lapse amnesia line in the wade log and paints it goldenrod. A

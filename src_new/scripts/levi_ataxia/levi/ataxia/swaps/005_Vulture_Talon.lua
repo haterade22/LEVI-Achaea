@@ -32,8 +32,16 @@ packageName: ''
 -- was the second half of it, since `killTimer` would then aim at whatever timer had since
 -- been handed that id.
 ataxia.vultureTalon = ataxia.vultureTalon or {}
+-- 5 minutes: HELP 19.24.2, "it has a 5-minute cooldown" (kb/raw/help/19.24.2_death-talismans.txt:60,
+-- CONFIRMED HELP). Until 2026-12-07 the default was a guess of 180 s, 2 minutes too early.
 if ataxia.vultureTalon.cooldownDuration == nil then
-  ataxia.vultureTalon.cooldownDuration = 180 -- 3 minutes; adjust after in-game testing
+  ataxia.vultureTalon.cooldownDuration = 300
+end
+-- ONE-SHOT MIGRATION (.claude/AGENTS.md, "Changing a config DEFAULT needs a one-shot migration"): a save
+-- holds the old default 180 literally. Moved once, behind a saved marker, so a value set later stays.
+if not ataxia.vultureTalon.help300 then
+  ataxia.vultureTalon.help300 = true
+  if ataxia.vultureTalon.cooldownDuration == 180 then ataxia.vultureTalon.cooldownDuration = 300 end
 end
 -- Legacy transient keys from before the split; drop them so a saved `true` cannot
 -- resurrect the permanent-cooldown state on the next load.
@@ -45,7 +53,7 @@ ataxia.vultureTalon.onCooldown, ataxia.vultureTalon.cooldownTimer = nil, nil
 function ataxia_vultureTalonReady()
   local at = tonumber(ataxiaTemp and ataxiaTemp.vultureTalonAt)
   if not at then return true end
-  local dur = tonumber(ataxia.vultureTalon.cooldownDuration) or 180
+  local dur = tonumber(ataxia.vultureTalon.cooldownDuration) or 300
   return ((getEpoch and getEpoch() or 0) - at) >= dur
 end
 
@@ -63,7 +71,8 @@ function ataxia_tryVultureTalon()
   if not ataxia_salveUsed() then return end
 
   -- Fire. Stamped on SEND, which is the same trade every fire-line-less ability in this
-  -- package makes: the talon's success and refusal lines have never been captured, so
+  -- package makes: the talon's success and refusal lines have never been captured (no match
+  -- in kb/raw, 2026-12-07; curing_bals/011 waits for them), so
   -- there is nothing to confirm against. Believing it fired when it did not costs one
   -- missed re-use that self-corrects; the reverse would spam a refused command.
   send("scratch myself with talon")

@@ -72,19 +72,55 @@ function ataxiaBasher_preCombatLdeck()
     end
   end
 
-  -- Send ldeck draws using queue system
-  local drew = false
-  for card, _ in pairs(cardsToDraw) do
-    send("queue add free ldeck draw " .. card)
-    drew = true
-  end
+  -- THE DRAWS RIDE THE ROUND (2026-12-07). They were sent here as `queue add free ldeck draw <card>`:
+  -- a free entry waits for balance and equilibrium, and the basher's next round sends
+  -- `queue addclearfull ...`, which clears every queue, so the draws were deleted before they ran
+  -- (.claude/AGENTS.md, "Anything queued that is NOT an attack must hold the dispatcher"). Now the
+  -- picks wait on ataxiaTemp and ataxiaBasher_preCombatCardPick (below) gives the assembled round
+  -- (basher/001) one card at a time, as a rider round of its own. Sorted: pairs() has no order.
+  local list = {}
+  for card, _ in pairs(cardsToDraw) do list[#list + 1] = card end
+  table.sort(list)
 
-  if drew then
+  if #list > 0 then
     ataxiaBasher.ldeckDrawnRoom = roomId
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.preCombatCards = { room = roomId, cards = list, i = 1, since = (getEpoch and getEpoch()) or 0 }
     return true
   end
 
   return false
+end
+
+-- The card of the area rules that the round should draw now, as its command, or nil. Each card is
+-- replayed (the same command on every rebuild) until the game answers it: the draw line or the charge
+-- line (legenddeck_cards/006, /001) or the refusal (/008) all stamp ataxiaTemp.mnemLdeckAt[<key>]
+-- (basher/010 Confirm and Rejected). No answer in PRECOMBAT_HOLD s: given up, the next card. A new room
+-- drops the list. The key is the ldm.db key ("maran" -> "Maran").
+local PRECOMBAT_HOLD = 4
+function ataxiaBasher_preCombatCardPick()
+  local p = ataxiaTemp and ataxiaTemp.preCombatCards
+  if not p then return nil end
+  local room = hasRoomInfo() and gmcp.Room.Info.num or nil
+  if room ~= p.room then
+    ataxiaTemp.preCombatCards = nil
+    return nil
+  end
+  local nowT = (getEpoch and getEpoch()) or 0
+  while p.cards[p.i] do
+    local card = p.cards[p.i]
+    local key = (ldm and ldm.matchFullName and ldm.matchFullName(card)) or card:gsub("^%l", string.upper)
+    local answered = tonumber((ataxiaTemp.mnemLdeckAt or {})[key])
+    -- Answered since the rule chose it (a draw by hand counts too), or given up after the hold.
+    if (answered and answered >= (p.at or p.since or 0)) or (p.at and (nowT - p.at) >= PRECOMBAT_HOLD) then
+      p.i, p.at = p.i + 1, nil
+    else
+      p.at = p.at or nowT
+      return "ldeck draw " .. card
+    end
+  end
+  ataxiaTemp.preCombatCards = nil
+  return nil
 end
 
 -- Set the SERVER-side target for a denizen. Verified live (2026-07-24): the text command

@@ -13,7 +13,7 @@
 --   ataxia.wandReflectionCooldown   1 HOUR   -- being interrupted mid-cooldown is the NORMAL
 --                                              case at that length, not an edge case
 --   ataxia.maranCooldown            65s      -- emergency 5000hp barrier at <=25% hp
---   ataxia.vultureTalon.onCooldown  180s     -- caloric defence vs Blademaster/Magi
+--   ataxia.vultureTalon.onCooldown  180s     -- caloric defence vs Blademaster/Magi (300 s since 2026-12-07, HELP 19.24.2)
 --
 -- The fix is the convention the battlerage rotations already use: a reload-safe TIMESTAMP on
 -- `ataxiaTemp`. Worst case after a reload is one early re-use; never a permanent lockout.
@@ -71,7 +71,7 @@ describe("vulture talon -- reload-safe cooldown", function()
 
   it("becomes ready again once the duration has elapsed", function()
     load()
-    ataxiaTemp.vultureTalonAt = clock - 180
+    ataxiaTemp.vultureTalonAt = clock - 300 -- the default since 2026-12-07 (HELP 19.24.2: 5 minutes)
     expect(ataxia_vultureTalonReady()).toBeTrue()
   end)
 

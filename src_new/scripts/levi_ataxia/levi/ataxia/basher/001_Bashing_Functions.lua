@@ -3123,6 +3123,14 @@ function ataxiaBasher_assembleAttack()
         whySkip("card", "the pick waits: %s", tostring(riderNo))
       end
     end
+    -- THE AREA CARD RULES (genrunning/002 ataxiaBasher.ldeckRules, 2026-12-07): Maran and Matic in a room
+    -- of mhun keepers. They went out as `queue add free` and this round's addclearfull deleted them;
+    -- now each is a rider round, replayed until the card's line or 4 s (ataxiaBasher_preCombatCardPick).
+    if riderOk and ataxiaBasher_preCombatCardPick then
+      local okP, pc = pcall(ataxiaBasher_preCombatCardPick)
+      if okP and pc and ataxiaBasher_riderRound("area card", pc, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
+        "the area's card rule for this room (ataxiaBasher.ldeckRules)") then return end
+    end
     if riderOk then
       local nic = ataxiaBasher_nicatorPick()
       if nic and ataxiaBasher_riderRound("nicator", nic, "a card draw costs balance, 2.6 s ANOTHER PLAYER",

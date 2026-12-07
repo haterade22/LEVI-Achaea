@@ -152,13 +152,20 @@ ataxiaBasher.battlerage["Infernal"] = {
 
 ## Legend Deck Rules
 
-Pre-combat card draws based on room conditions:
+Pre-combat card draws based on the denizens in the room (`genrunning/002_search_targets.lua`,
+`ataxiaBasher_preCombatLdeck`, run when a new target is chosen; once per room):
 
 ```lua
 ataxiaBasher.ldeckRules = {
-  { condition = function() ... end, cards = {"maran", "matic"} },
+  { mob = "an elite mhun keeper", count = 3, cards = {"maran", "matic"} },
 }
 ```
+
+The picks wait on `ataxiaTemp.preCombatCards`. The assembled round (`basher/001`) draws them one at a
+time, each as a rider round of its own (`queue addclearfull freestand ldeck draw <card>`), replayed until
+the card's draw line, charge line or refusal stamps `ataxiaTemp.mnemLdeckAt[<key>]`, or 4 s pass
+(`ataxiaBasher_preCombatCardPick`). Until 2026-12-07 they went out as `queue add free ldeck draw <card>`,
+which the next round's `queue addclearfull` deleted before they ran.
 
 ## Mnemosyne Legend Deck (state-driven)
 
@@ -175,6 +182,7 @@ Gated to `ataxiaBasher.inMnemosyne`; at most one card per round.
 | `mnemLdeck.maticAt` | number | 3 | Denizens in the room that draw Matic (guaranteed high-end crit) |
 | `mnemLdeck.conserveAt` | number | 25 | Mob-HP floor for the OFFENSIVE cards only (Matic/Covenant/Xylthus) |
 | `mnemLdeckBindings` | table | `{"webbed","entangled","transfixation","constricted","snared","roped"}` | Afflictions that draw Morimbuul |
+| `seasone` (on `ataxiaBasher`, not `mnemLdeck`) | bool | true | `aconfig seasone`: false = the layer never draws Seasone (read since 2026-12-07; `mnem cards` shows "off") |
 
 Morimbuul, Covenant and Xylthus have no threshold to tune: Morimbuul fires while any
 binding in `mnemLdeckBindings` is up, and Covenant/Xylthus fire when the class can

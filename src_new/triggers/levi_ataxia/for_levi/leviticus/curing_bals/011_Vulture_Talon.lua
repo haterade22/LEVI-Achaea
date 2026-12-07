@@ -48,7 +48,7 @@ patterns:
 --   2. the REFUSAL line when the talon is still on cooldown
 -- Both are needed: every timer-free ability in this package wants a fire line to confirm
 -- and a refusal line to cancel (AGENTS.md). The refusal line would also settle the real
--- cooldown, which `ataxia.vultureTalon.cooldownDuration` currently only GUESSES at 180s.
+-- cooldown: `ataxia.vultureTalon.cooldownDuration` is 300 s from HELP 19.24.2 (since 2026-12-07), not from a capture.
 --
 -- Example success handler:
 --   erAff("shivering")

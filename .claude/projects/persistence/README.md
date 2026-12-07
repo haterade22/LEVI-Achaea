@@ -21,7 +21,7 @@ clear it does not survive a relog or SYSUPDATE. The feature is then permanently 
 silently. Four were built this way and are now reload-safe TIMESTAMPS on `ataxiaTemp`: the
 emergency wand of reflection (`wandReflectAt`, **1 hour** -- at that length an interrupted
 cooldown is the normal case), the Maran barrier (`maranAt`, 65s), the vulture talon
-(`vultureTalonAt`, 180s) and the darkshade auto-prioritise (`darkshadeTimer` /
+(`vultureTalonAt`, 300s since 2026-12-07: HELP 19.24.2 says 5 minutes; it was a guess of 180s) and the darkshade auto-prioritise (`darkshadeTimer` /
 `darkshadePrioritized`). A missing stamp reads READY, so the failure direction is one early
 re-use rather than a lockout. Never serialize a `tempTimer` **id** either -- after a reload it
 names whatever timer inherited that integer, and `killTimer` cancels a stranger's. CONFIG

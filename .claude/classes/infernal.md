@@ -1246,7 +1246,7 @@ ldeck_draws:
   mhun_knights:
     count_3: "Maran only"
     count_4_plus: "Maran + Matic"
-  queue_command: "queue add free ldeck draw <card>"
+  queue_command: "queue addclearfull freestand ldeck draw <card>: one rider round per card, replayed until its line or 4 s (since 2026-12-07; the old queue add free entry was deleted by the next round)"
 
 # Recommended Oppression Config
 armor_channels:

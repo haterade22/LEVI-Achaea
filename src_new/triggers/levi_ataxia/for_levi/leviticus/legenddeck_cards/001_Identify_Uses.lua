@@ -52,11 +52,11 @@ if cardKey and ldm.deck[cardKey] then
     ldm.deck[cardKey].charges = charges
 end
 
--- Second confirmation feed for the Mnemosyne auto-draw layer (basher/010). It also
--- hooks ldm.onDraw, but that fires on "You draw forth the power of X" and the
--- draw-success wording is NOT uniform across cards (Seasone announces itself with
--- "As you draw forth a card depicting Seasone, the Industrious..."). THIS line is
--- generic and prints on every successful draw, so it is the reliable one: it stamps
+-- Second confirmation feed for the Mnemosyne auto-draw layer (basher/010). The draw
+-- line (006, via ldm.onDraw) is the first: "You draw forth a card depicting X from your
+-- deck, ..." -- but its wording is NOT uniform across cards (Seasone's starts "As you
+-- draw forth ..."), and only two forms are captured. THIS line is generic and prints
+-- after every successful draw, so it is the reliable one: it stamps
 -- the card's interval and records the card's affliction on the denizen -- card ->
 -- CONFIRMED -> battlerage, so the exploiting rage is never spent on a phantom.
 if cardKey and ataxiaBasher_mnemLdeckConfirm then

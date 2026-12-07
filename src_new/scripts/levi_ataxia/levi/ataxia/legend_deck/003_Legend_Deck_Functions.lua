@@ -577,29 +577,46 @@ end
     Strategy now: scan the name's tokens, stripping punctuation from each, and prefer
     an earlier token. Also handles a leading honorific ("Lord Nicator, The Chosen
     One" -> Nicator), which the first-word rule could never reach.
+
+    2026-12-07 (CONFLICTS #91): "the Black Boar" still returned nil, because its key is
+    ONE word, BlackBoar (kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_
+    OwkA-G99.txt:19-20). So a token is also tried joined with the next one or two, and the
+    comparison ignores case and every character that is not a letter or a digit: "Black"
+    + "Boar" is BlackBoar, and "Han-Silnar" is the key Han-silnar (the hyphen was stripped
+    from the name but not from the key). The earliest token still wins, and at one start a
+    single token before a pair.
 ]]--
+local function ldmNorm(s)
+    return (tostring(s):lower():gsub("[^%w]", ""))
+end
+
 function ldm.matchFullName(fullName)
     if not fullName then return nil end
 
     -- Try the whole string first (already-resolved keys pass straight through).
     if ldm.db[fullName] then return fullName end
 
-    -- Case-insensitive lookup of one cleaned token.
-    local function lookup(word)
-        if word == "" then return nil end
-        if ldm.db[word] then return word end
-        for key, _ in pairs(ldm.db) do
-            if key:lower() == word:lower() then return key end
-        end
-        return nil
+    -- Every key under its normalised spelling.
+    local byNorm = {}
+    for key, _ in pairs(ldm.db) do
+        local n = ldmNorm(key)
+        if n ~= "" then byNorm[n] = key end
     end
 
-    -- Token scan, earliest match wins. Apostrophes are kept -- several keys carry
-    -- them ("Maran La'Saen" style names) -- everything else non-alphanumeric goes.
+    local words = {}
     for word in fullName:gmatch("[^%s]+") do
-        local cleaned = word:gsub("[^%w']", "")
-        local key = lookup(cleaned)
-        if key then return key end
+        local n = ldmNorm(word)
+        if n ~= "" then words[#words + 1] = n end
+    end
+
+    -- Token scan, earliest start wins; at one start one token, then two, then three.
+    for i = 1, #words do
+        local joined = ""
+        for j = i, math.min(i + 2, #words) do
+            joined = joined .. words[j]
+            local key = byNorm[joined]
+            if key then return key end
+        end
     end
 
     return nil

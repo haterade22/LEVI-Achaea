@@ -41,11 +41,20 @@ The older `ataxiaBasher.ldeckRules` system (in `genrunning/002_search_targets.lu
 **mob-name driven** and so useless in the tower, where the roster changes every ripple.
 This layer keys off state instead and rides the assembled attack round.
 
+**The area rules ride the round too (2026-12-07).** `ataxiaBasher_preCombatLdeck` sent its cards
+(Maran and Matic among mhun keepers) as `queue add free ldeck draw <card>`. A free entry waits for
+balance and equilibrium, and the basher's next round sends `queue addclearfull ...`, which clears every
+queue, so the draws were deleted before they ran. Now the picks wait on `ataxiaTemp.preCombatCards`,
+and the assembled round draws them one at a time, each as its own rider round (`basher/001`, after the
+card of this layer and before the Nicator card), replayed until the card's draw line, charge line or
+refusal answers it, or 4 s pass (`ataxiaBasher_preCombatCardPick`, `genrunning/002`). A new room drops
+the list. Covered by `src_new/tests/test_basher_precombat_cards_2026_12_07.lua`.
+
 | Card | Condition | Effect | Interval |
 |---|---|---|---|
 | **Morimbuul** | while bound | Shrug off denizen ropes/bindings, 5 min | 300s |
 | **Maran** | hp <= `maranAt` (20%) | 5000hp barrier on the room, 60s | 65s |
-| **Seasone** | hp <= `seasoneAt` (35%) | elixir variant: +10% health elixir, 5 min | 300s |
+| **Seasone** | hp <= `seasoneAt` (35%), and `aconfig seasone` not off | elixir variant: +10% health elixir, 5 min | 300s |
 | **Matic** | >= `maticAt` (3) denizens, mob above `conserveAt` | Next attack is a guaranteed high-end crit | 45s + once/room |
 | **Covenant** | payoff affordable AND off cooldown, mob above `conserveAt` | Plants RECKLESSNESS | 45s |
 | **Xylthus** | payoff affordable AND off cooldown, mob above `conserveAt` | Plants STUN (never on a boss) | 45s |
@@ -72,7 +81,7 @@ so each row of the class table above carries a `ready()` predicate alongside its
 Firefall against the timestamp cooldowns `ataxiaTemp.bmHeadstrikeReadyAt` /
 `magiFirefallReadyAt` (both armed with +23s at `basher/001:859` and `001:995`), Etch
 against `ataxiaTemp.rwBrAt.etch` plus its 23s AB cooldown. When this is what is holding a
-card back, `mnem cards` says so explicitly: `(payoff on cooldown)` (`basher/010:388`).
+card back, `mnem cards` says so explicitly: `(payoff on cooldown)` (`basher/010:418`).
 
 **Offensive cards stand down on a dying mob (v4.7.167).** Matic, Covenant and Xylthus all
 skip when the target is at or below `ataxiaBasher.mnemLdeck.conserveAt` (default 25%) —
@@ -93,7 +102,9 @@ zero reading is treated as "never block".
 Commands: `mnem cards` (status: charges, intervals, this class's payoff),
 `mnem cards on|off`, `mnem cards maran <hp%>`, `mnem cards seasone <hp%>`,
 `mnem cards matic <n>`. Config lives in `ataxiaBasher.mnemLdeck` and
-`ataxiaBasher.mnemLdeckBindings`.
+`ataxiaBasher.mnemLdeckBindings`. `aconfig seasone` (`ataxiaBasher.seasone`, on at install) switches
+the Seasone row alone: off, the layer never draws Seasone, and `mnem cards` says
+"off (aconfig seasone)". It was stored and never read until 2026-12-07.
 
 **Ordering (v4.7.166): card -> CONFIRMED -> battlerage.** The affliction a card plants is
 recorded on the denizen only when the draw is confirmed, so the exploiting battlerage
@@ -148,7 +159,7 @@ halves of the charge story at once:
   was dead the same way.)
 
 Cards whose key *is* the first bare word — Maran, Matic, Covenant — resolved fine, which
-is why this survived so long. `ldm.matchFullName` (`legend_deck/003_Legend_Deck_Functions.lua:579-604`)
+is why this survived so long. `ldm.matchFullName` (`legend_deck/003_Legend_Deck_Functions.lua:587-621`)
 now scans the name's tokens, strips punctuation from each and takes the earliest hit,
 which additionally resolves past a leading honorific ("Lord Nicator, The Chosen One" ->
 `Nicator`) that the first-word rule could never reach. Apostrophes are deliberately kept —
@@ -158,15 +169,28 @@ several keys carry them. The name fault did not touch `LDECK LIST` parsing:
 wrong: the header trigger never fired; see above.) Covered by
 `src_new/tests/test_legend_deck_match.lua`.
 
+**Names with an article, and the draw line (2026-12-07).** "the Black Boar" still resolved to nothing:
+its key is one word, `BlackBoar`. Since 2026-12-07 a token is also tried joined with the next one or
+two, and the comparison ignores case and every character that is not a letter or a digit ("Black" +
+"Boar" is `BlackBoar`; "Han-Silnar" is the key `Han-silnar`). The draw trigger
+`legenddeck_cards/006` waited for "You draw forth the power of X", a line that no log in `kb/raw`
+holds, so `ldm.onDraw` never ran. It now matches `^(?:As y|Y)ou draw forth a card depicting (.+) from
+your deck`, the two captured forms (ANOTHER PLAYER,
+`kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt`:2 and :19). The subject is
+"you": a groupmate's draw reads "<name> draws forth a card depicting ..." (`kb/raw/logs/ours/2026-11-03_102828_Harkon.log`:6155)
+and does not count. A draw prints the draw line and then the charge line; `ldm.onDraw` counts one
+charge down and the charge line sets the game's count, so nothing is counted twice. Other cards may
+word the draw line differently: not captured. Covered by `src_new/tests/test_card_faults_2026_12_07.lua`.
+
 **Lapse is not confirmation (v4.7.167).** The pending replay window is 4s
-(`basher/010:121`). When it runs out with no draw-success line, the layer calls
-`ataxiaBasher_mnemLdeckLapse` (`basher/010:335-341`), which holds the card's interval — so
+(`basher/010:125`). When it runs out with no draw-success line, the layer calls
+`ataxiaBasher_mnemLdeckLapse` (`basher/010:365-371`), which holds the card's interval — so
 a silently-eaten draw cannot re-fire every round — releases the replay, and **stamps
 nothing on the denizen**. The v4.7.166 cut called `...Confirm` on that path, and Confirm
 stamps the affliction, so an *unacknowledged* draw still planted a phantom stun for Etch to
 buy at 25 rage: precisely the hole that release had been written to close. Three outcomes,
-three functions, and only one of them may touch denizen state — confirm (`:317`) stamps,
-lapse (`:335`) and rejected (`:350`) do not.
+three functions, and only one of them may touch denizen state — confirm (`:347`) stamps,
+lapse (`:365`) and rejected (`:380`) do not.
 
 **Command shape (v4.7.172):** the Seasone variant is a **bare argument** --
 `ldeck draw seasone elixir`. The card's help text reads *"DRAW FOR ELIXIR or FOR POISON"*,

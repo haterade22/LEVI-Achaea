@@ -222,7 +222,9 @@ function ataxiaBasher_mnemLdeckPick(t, stamps)
       -- single most wasteful draw the layer could make under that affix.
       want = not mnemBravado and hp ~= nil and hp <= (tonumber(cfg.maranAt) or 20)
     elseif card.key == "Seasone" then
-      want = hp ~= nil and hp <= (tonumber(cfg.seasoneAt) or 35)
+      -- `aconfig seasone` (configs/011) is the player's switch for this draw. It was stored and
+      -- never read until 2026-12-07; nil (never set) counts as on, the install default.
+      want = ataxiaBasher.seasone ~= false and hp ~= nil and hp <= (tonumber(cfg.seasoneAt) or 35)
     elseif card.key == "Matic" then
       want = mobs >= (tonumber(cfg.maticAt) or 3) and not targetNearlyDead()
     elseif card.aff then
@@ -328,9 +330,10 @@ function ataxiaBasher_mnemLdeckFree()
   return p.cmd
 end
 
--- CONFIRMATION. Fed by both draw-success lines: `ldm.onDraw` ("You draw forth the
--- power of X") and the generic charge line ("A card depicting X may be used N more
--- times..."), because the wording is not uniform across cards. Stamps the interval
+-- CONFIRMATION. Fed by both draw-success lines: `ldm.onDraw` (legenddeck_cards/006, "You
+-- draw forth a card depicting X from your deck, ...") and the generic charge line ("A card
+-- depicting X may be used N more times..."), because the wording is not uniform across cards.
+-- The area card rules (genrunning/002 ataxiaBasher_preCombatCardPick) read the stamp too. Stamps the interval
 -- from the moment the draw LANDED and releases the pending replay. Safe to call for
 -- cards this layer never asked for -- a HAND-drawn card should hold it off too.
 --
@@ -414,6 +417,9 @@ function ataxiaBasher_mnemLdeckStatus()
         and (" -- " .. card.aff .. ", " .. ex[card.aff].rage .. " rage"
              .. ((not ex[card.aff].ready or ex[card.aff].ready()) and "" or " <grey>(payoff on cooldown)<reset>"))
         or (" -- <grey>no " .. card.aff .. " payoff as " .. tostring(class) .. "<reset>")
+    end
+    if card.key == "Seasone" and ataxiaBasher.seasone == false then
+      note = " -- <grey>off (aconfig seasone)<reset>"
     end
     out("  <white>" .. card.key .. "<reset>: <cyan>" .. charges(card.key)
       .. "<reset> charge(s), every " .. card.gap .. "s" .. note)
