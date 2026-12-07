@@ -77,6 +77,12 @@ each other one is **UNCAPTURED** until a use is pasted.
 - **The diamond summons a denizen into our room.** It is a fight that we start. **UNCAPTURED**: whether
   CRACK costs balance or equilibrium, and how long a summon takes.
 
+- **Our rules (2026-12-07, `basher/019`, `bash cards`).** The diamond is cracked in a clear room of an area hunt and the basher
+  takes the first new denizen; the horn is blown while we lead (a player who began to follow us is in our room); the map is
+  only `lvmap <place>` plus a `MAP READY` echo when softlocked. Each runs without a captured use line, so a try ends on our
+  balance or equilibrium falling, or on a bound: `.claude/projects/basher/README.md`, "Card and talisman rules". The lines to
+  capture: `docs/live-checks.md` rows 18-20.
+
 ## Conflicts
 
 None yet.

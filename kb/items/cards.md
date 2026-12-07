@@ -22,9 +22,9 @@ The database of talismans and legend deck cards: what each one does, what it cos
 | 4 | Maran | legend_card | 25% of the room's damage until 5000 is absorbed (up to 20000 incoming) for 60 s, for one swing. The cheapest emergency we have; 2 charges, 1 per hour. | bal 2.6 s (ANOTHER PLAYER), 2 charges / 1 h | Out of the tower: health under ataxia.maranThreshold (25%), not 0, not under Bravado, 65 s since the last; it sends 'cq all;ldeck draw maran' and gives up that round. Also the mob-name rules ldeckRules (3 elite mhun keepers, or 3-4 mhun knights) draw it once per room on a new target. | built |
 | 5 | a cloak of the Blood Maiden | talisman | One blocked attack per five kills, for 0.78 s of equilibrium; the charge is spent only on a dangerous room. | eq 0.78 s (OURS), 1 charges | With a charge and the cloak switched on (`bmc`), not prone, not under Bravado, no shield up: raise it as its own round when 4+ target denizens are in the room, a listed boss is here, or the next blow is big (hit-and-run room, or a Magi reflection stand the denizens outpace). | built |
 | 6 | a faceless coin | talisman | Heads +10% XP or tails +2% crit for an hour costs 2.0 s of balance and a walk to a tavern; it stacks with other bonuses. | bal 2.0 s (OURS), cd 24 h (BASE) | Before a long hunt outside the tower, flip it by hand in a tavern when it is off cooldown; our triggers read a hand flip and remind 10 minutes before the hour ends. | built |
-| 7 | Matic Ridley | legend_card | A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Built only by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). Proposed: the tower rule outside the tower (3+ denizens, mob above 25%, once per room). | proposed |
+| 7 | Matic Ridley | legend_card | A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Built by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). With 'bash cards matic on': the tower rule outside the tower (3+ denizens of the area's target list, mob above 25%, once per room, 45 s). | built |
 | 8 | the Black Boar | legend_card | Level 3 health regeneration for 3-5 min to us (and followers) for one swing: refills between pulls without sips. Another player drew it with no group visible and got the defence. | bal 2.6 s (ANOTHER PLAYER), 2 charges / 2 h | Proposed: when the Blackboarlegend defence is down and health <= 60%, outside a fight round (no target, or between rooms); 300 s gap. | proposed |
-| 9 | a black diamond | talisman | 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill. | bal unknown, cd unknown, 10 uses | While the basher runs outside the Mnemosyne, in a room with no target left, with HP and mana high and no aggressor: CRACK DIAMOND once; the basher then kills the elemental as a normal target. | proposed |
+| 9 | a black diamond | talisman | 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill. | bal unknown, cd unknown, 10 uses | While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen in the room is the basher's target until it dies. Ten cracks in all. | built |
 | 10 | Morimbuul | legend_card | A binding stops every swing; one card frees 5 min of a webbing area. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Toggle 'aconfig morim': on 'You begin to struggle free of your entanglement.' while the basher runs, 'cq all;queue addclear free ldeck draw morimbuul'. In Annwyn (Urban) it is drawn again when it fades. | built |
 
 ## What we own
@@ -206,19 +206,23 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: While the basher runs outside the Mnemosyne, in a room with no target left, with HP and mana high and no aggressor: CRACK DIAMOND once; the basher then kills the elemental as a normal target. Why: 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill.
+  - **bash**: auto, built. When: While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen in the room is the basher's target until it dies. Ten cracks in all. Why: 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill.
     - bashing rank: 9
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/genrunning/004_Autobashing_Functions.lua` `THE ROOM IS CLEAR (2026-12-04)` - the basher's 'no target here' point (before ataxiaBasher_nextRoom); the elemental's name must also be in the area's target list or added as a temporary target
-    - setting hp_min_pct = 85 (first setting): a random elemental of unknown strength
-    - setting mp_min_pct = 70 (first setting)
-    - setting outside Mnemosyne = True: the maintainer's rule
-    - setting room clear (no target, no player) = True: the maintainer's rule
-    - setting max cracks per session = 1 (first setting): ten in all; measure the XP of one first
-    - user rule: Diamond (the maintainer, 2026-12-01): auto CRACK while bashing, outside Mnemosyne, room clear, HP and mana high; the basher kills the elemental. No automation until each use line is captured.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function diamondPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold); genrunning/002 search_targets takes the elemental (ataxiaBasher_diamondPreyTarget)
+    - setting bash cards diamond = on: ON at install: the maintainer's rule
+    - setting diamondHp = 85 (first setting): health %
+    - setting diamondMp = 70 (first setting): mana %
+    - setting diamondPerSession = 1 (first setting): measure the experience of one first
+    - setting cracks in all = 10: TALISMAN INFO AGATHEIS
+    - setting wait for the elemental = 10 (first setting): s; no elemental = the rule stops for the session
+    - setting no aggressor = no denizen and no player in the room (first setting): our reading of the rule
+    - user rule: Diamond (the maintainer, 2026-12-01): auto CRACK while bashing, outside Mnemosyne, room clear, HP and mana high; the basher kills the elemental. The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census".
   - **wade**: never, none. When: Not in the tower. Why: The maintainer's rule: outside Mnemosyne only.
     - user rule: Diamond (the maintainer, 2026-12-01): outside Mnemosyne.
   - **pvp**: never, none. When: No PvP use.
-- Notes: Four pieces made it (core, darkness, facet, setting), INFERRED (kb/items/talismans-fallenelders.md). INFO also says the diamond can be interacted with for ambient effects and lore (:30-31). Nothing in src_new uses it.
+- Code:
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function diamondPick()` - the clear-room rule
+- Notes: Four pieces made it (core, darkness, facet, setting), INFERRED (kb/items/talismans-fallenelders.md). INFO also says the diamond can be interacted with for ambient effects and lore (:30-31). The clear-room rule of basher/019 cracks it (2026-12-07).
 
 ### a tear of Ethian (`aurora`)
 
@@ -466,12 +470,16 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: If owned: when the basher has cleared its area path, blow it once and run the path again. Why: Doubles the yield of a good area every 2 h for one command; the strongest bashing item of the Death set after the cape.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/genrunning/004_Autobashing_Functions.lua` `function ataxiaBasher_nextRoom()` - the path walker, where the end of an area path would be known
-    - setting cooldown = 7200: HELP 19.24.2
-    - setting only in an area with a target list = True (first setting)
+  - **bash**: auto, built. When: If owned: when the basher has cleared its area path, blow it once and run the path again. Why: Doubles the yield of a good area every 2 h for one command; the strongest bashing item of the Death set after the cape.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_deathsCallAtPathEnd()` - asked by genrunning/004 ataxiaBasher_nextRoom where the path is empty
+    - setting bash cards deathscall = off: OFF at install
+    - setting cooldown = 7200: HELP 19.24.2; stamped when the try ends (saved)
+    - setting only in an area hunt with a target list = True (first setting)
+    - setting try = 4 (first setting): s; ends on our balance or equilibrium falling
   - **wade**: never, none. When: Not in the tower. Why: Tower denizens are not an area's reviving population; UNVERIFIED.
   - **pvp**: never, none. When: No PvP use.
+- Code:
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_deathsCallAtPathEnd()` - the rule
 
 ### a tattered swatch of cloth (`deucalion`)
 
@@ -612,11 +620,14 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Uses:
   - **bash**: never, none. When: No bashing use; travel only. Why: An escape in PvE has cheaper tools (the basher's flee ladder).
   - **wade**: unknown, none. When: Unknown whether a universe works inside the Mnemosyne tower. Why: Not tested; the tower blocks some travel.
-  - **pvp**: manual, proposed. When: An alias for extreme danger: UNFURL, then TOUCH a chosen place; plus an echo when danger is high and the map is off cooldown. Never automatic. Why: A universe escape takes two commands and a wait, so an automatic trigger on a false alarm would waste the 1 h cooldown or strand us mid-fight.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/can(x)/003_Lock_breakers.lua` `function ataxia_lockBreak()` - where a 'map ready' echo could join the lock warnings; the alias itself would copy the universe route in the mapper (002_Achaea.lua, 'fling universe at ground')
-    - setting echo when lock danger is high and map cooldown is over = True (first setting)
-    - setting cooldown stamp = on the game's UNFURL success line, not on the send
-    - user rule: Map (the maintainer, 2026-12-01): a manual alias for extreme danger in PvP (UNFURL, then TOUCH a place) plus an echo when danger is high and the map is ready. Never automatic. No automation until each use line is captured.
+  - **pvp**: manual, built. When: An alias for extreme danger: UNFURL, then TOUCH a chosen place; plus an echo when danger is high and the map is off cooldown. Never automatic. Why: A universe escape takes two commands and a wait, so an automatic trigger on a false alarm would waste the 1 h cooldown or strand us mid-fight.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxia_mapEscape(place)` - alias lvmap [place]: UNFURL MAP, then TOUCH <place> 4 s later; the echo ataxia_mapEscapeEcho rides the lock heartbeat (can(x)/003)
+    - setting bash cards mapecho = on for Leviticus, off for others: the map is the maintainer's item (misc_scripts/038)
+    - setting echo when = softlocked or worse (ataxia_lockStage() >= 2), the basher off, the map's hour over (first setting)
+    - setting cooldown stamp = at the send (no UNFURL line is captured) (first setting)
+    - user rule: Map (the maintainer, 2026-12-01): a manual alias for extreme danger in PvP (UNFURL, then TOUCH a place) plus an echo when danger is high and the map is ready. Never automatic.
+- Code:
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxia_mapEscape(place)` - alias lvmap
 - Notes: No use line is captured. Our mapper's universe route: src_new/scripts/mudlet-mapper/mudlet_mapper/wings_and_other_fast_travel/002_Achaea.lua.
 
 ### a clouded glass lily (`lily`)
@@ -696,19 +707,27 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: On a high-danger mob of the basher, while we lead a group and the horn is off its 1 h cooldown: BLOW HORN AT <its type>, once. Why: +5% group damage for 30 min, for one command per hour. Worthless solo, so the gate on leading is the whole rule.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua` `function ataxiaBasher_dangerLevel()` - the basher's danger check, where a high-danger mob would ask for the horn
-    - setting we lead the group = True: TALISMAN INFO
-    - setting danger level = high (first setting)
-    - setting cooldown = 3600: TALISMAN INFO; stamp on the game's line
-    - user rule: Horn (the maintainer, 2026-12-01): auto BLOW HORN AT <type> on Mnemosyne bosses and basher high-danger mobs, only while we LEAD a group, when off its 1 h cooldown. No automation until each use line is captured.
-  - **wade**: auto, proposed. When: On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>. Why: A boss fight is where 5% more damage shortens the riskiest stretch; our wades are mostly solo, so it rarely applies.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/004_Parsers.lua` `function M.onObjective(text)` - the tower's objective parser, where a boss ripple is known
-    - setting we lead the group = True
-    - setting boss present in the room = True: TALISMAN INFO: the denizen must be present
-    - user rule: Horn (the maintainer, 2026-12-01): auto BLOW HORN AT <type> on Mnemosyne bosses and basher high-danger mobs, only while we LEAD a group, when off its 1 h cooldown.
+  - **bash**: auto, built. When: While we lead a group, on a mob of the danger list or the boss list, off the horn's hour: BLOW HORN AT <its type>, the type set once per denizen with 'bash cards horntype <type>'. Why: +5% group damage for 30 min, for one command per hour. Worthless solo, so the gate on leading is the whole rule.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_hornPick()` - a rider round of basher/001 after the Nicator card; replayed until our balance or equilibrium falls, or 4 s
+    - setting bash cards horn = on: ON at install: the maintainer's rule
+    - setting we lead = a player who began to follow us (or the GROUP line names him) is in our room, and we follow nobody (first setting): triggers 810/811; no end-of-follow line is captured
+    - setting worthy target = outside: the danger list (bash danger) or ataxiaBasher.bloodMaidenBosses; tower: the ripple's boss (first setting)
+    - setting type = per denizen: bash cards horntype <type>: the valid type names are not captured
+    - setting cooldown = 3600: stamped when our balance or equilibrium falls after the send; no sign = retry in 600 s
+    - user rule: Horn (the maintainer, 2026-12-01): auto BLOW HORN AT <type> on Mnemosyne bosses and basher high-danger mobs, only while we LEAD a group, when off its 1 h cooldown. The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census".
+  - **wade**: auto, built. When: On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>. Why: A boss fight is where 5% more damage shortens the riskiest stretch; our wades are mostly solo, so it rarely applies.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_hornPick()` - a rider round of basher/001 after the Nicator card; replayed until our balance or equilibrium falls, or 4 s
+    - setting bash cards horn = on: ON at install: the maintainer's rule
+    - setting we lead = a player who began to follow us (or the GROUP line names him) is in our room, and we follow nobody (first setting): triggers 810/811; no end-of-follow line is captured
+    - setting worthy target = outside: the danger list (bash danger) or ataxiaBasher.bloodMaidenBosses; tower: the ripple's boss (first setting)
+    - setting type = per denizen: bash cards horntype <type>: the valid type names are not captured
+    - setting cooldown = 3600: stamped when our balance or equilibrium falls after the send; no sign = retry in 600 s
+    - user rule: Horn (the maintainer, 2026-12-01): auto BLOW HORN AT <type> on Mnemosyne bosses and basher high-danger mobs, only while we LEAD a group, when off its 1 h cooldown. The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census".
   - **pvp**: never, none. When: No PvP use. Why: It names a denizen type.
-- Notes: Item name in our list is 'a horn of the Hunt' (held list :107); TALISMAN INFO calls it 'A Lupine hunting horn'. Nothing in src_new uses it (no match for 'blow horn' in src_new .lua).
+- Code:
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_hornPick()` - the rule
+  - `src_new/triggers/levi_ataxia/for_levi/leviticus/810_Group_Follower.lua` `ataxiaBasher_noteFollower` - we lead: a follower
+- Notes: Item name in our list is 'a horn of the Hunt' (held list :107); TALISMAN INFO calls it 'A Lupine hunting horn'. basher/019 ataxiaBasher_hornPick blows it (2026-12-07).
 
 ### a ceremonial blade of the Magistrar (`matsuhama`)
 
@@ -1430,10 +1449,10 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Proposed: the tower rule outside the tower too: health <= 35%, 300 s gap, ELIXIR variant. Why: +10% health elixir for 5 min is a cheap sustain bump on a bad pull; the 'aconfig seasone' toggle (ataxiaBasher.seasone) is read by nothing.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `if not ataxiaBasher.inMnemosyne then return nil end` - lift the tower-only gate for the defensive cards
+  - **bash**: auto, built. When: With 'bash cards seasone on': the tower rule outside the tower: health <= 35%, 300 s gap, ELIXIR variant; 'aconfig seasone' switches it off too. Why: +10% health elixir for 5 min is a cheap sustain bump on a bad pull.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - the tower's own pick (ataxiaBasher_mnemLdeckPick) outside the tower, for the cards switched on: bash cards seasone on
+    - setting bash cards seasone = off: OFF at install
     - setting seasoneAt = 35 (first setting): copy of the tower value
-    - setting gap = 300 (first setting)
   - **wade**: auto, built. When: Health <= mnemLdeck.seasoneAt (35%), charges > 0, 300 s gap; 'ldeck draw seasone elixir' as its own rider round. Why: Raises every health elixir sip for 5 min while we are low.
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `key = "Seasone"`
     - setting mnemLdeck.seasoneAt = 35: health %
@@ -1449,6 +1468,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/configs/011_Seasone.lua` `ataxiaBasher.seasone = true` - toggle 'aconfig seasone': nothing reads ataxiaBasher.seasone
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - outside the tower
 - Notes: The captured draw (another player) shows DEF Seasonelegend before the line (:1); which variant they drew is not shown.
 
 ### A Sheep (`sheep`)
@@ -2694,8 +2714,9 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Proposed: the tower rule outside the tower (Runewarden Etch ready, 25 rage), never on a boss. Why: It plants a stun on a non-boss denizen, and the Runewarden's Etch cashes it in. A charge pays only on that class, and only when Etch is ready and affordable; on any other class it is a wasted charge.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `if not ataxiaBasher.inMnemosyne then return nil end`
+  - **bash**: auto, built. When: With 'bash cards xylthus on': the tower rule outside the tower (Runewarden, Etch ready, 25 rage), never on a mob of ataxiaBasher.bloodMaidenBosses. Why: It plants a stun on a non-boss denizen, and the Runewarden's Etch cashes it in. A charge pays only on that class, and only when Etch is ready and affordable; on any other class it is a wasted charge.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - the tower's own pick (ataxiaBasher_mnemLdeckPick) outside the tower, for the cards switched on: bash cards xylthus on
+    - setting bash cards xylthus = off: OFF at install
     - setting rage = 25 (first setting)
     - setting conserveAt = 25 (first setting)
   - **wade**: auto, built. When: Class Runewarden; 25 rage affordable; Etch 23 s off; numeric target above 25%; not stunned; not the ripple boss; 45 s gap. The stun is stamped on the confirmation line. Why: Plants the stun Etch needs, without a stun ability.
@@ -2710,6 +2731,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `Runewarden = { stun = { rage = 25`
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - outside the tower
 - Notes: The bind line is not captured (docs/legend-deck.md 'Known gap'). The code comment says the game refused a Xylthus draw live 2026-07-30 (no kb/raw capture).
 
 ### Zh'risia (`zh'risia`)
@@ -2766,18 +2788,23 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Proposed: when Icosse is refused for no charge (or its count reaches 0) and this joker holds its charge, draw the joker on it, out of a fight round. Why: A joker regenerates one charge in 12 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
-    - hook: `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal names the empty card; ldm.useJoker sends the joker draw
-    - setting target card = Icosse (first setting)
-    - setting when = the card is empty and the joker is full (first setting)
-  - **wade**: auto, proposed. When: The same rule; tower draws hit Icosse hardest.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
+  - **bash**: auto, built. When: When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager. Why: A joker regenerates one charge in 12 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+    - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
+    - setting target card = Icosse
+    - setting try = 4 (first setting): s
+  - **wade**: auto, built. When: When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+    - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
+    - setting target card = Icosse
+    - setting try = 4 (first setting): s
   - **pvp**: manual, built. When: Refill the suit's PvP card by hand: 'ldraw <card>'.
     - hook: `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])` - alias ldraw <card>
 - Code:
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Boulder"] = {` - ldm.db record
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])`
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - the joker rule
 - Conflicts: #90 (kb/CONFLICTS.md)
 - Notes: Per day this joker adds at most 2 charge(s) to one card of its suit.
 
@@ -2833,15 +2860,17 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - expire: UNCAPTURED
 - Uses:
   - **bash**: manual, none. When: An extra reflection before a known big hitter.
-  - **wade**: auto, proposed. When: Proposed: when ataxiaBasher_bloodshieldWanted() names a big blow (hit-and-run room, Magi reflection outpaced) and the bloodshield is not ready; 60 s gap. Why: One reflection eats one denizen attack; 3 charges, 1 per hour.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/001_Bashing_Functions.lua` `function ataxiaBasher_bloodshieldWanted()`
+  - **wade**: auto, built. When: Proposed: when ataxiaBasher_bloodshieldWanted() names a big blow (hit-and-run room, Magi reflection outpaced) and the bloodshield is not ready; 60 s gap. Why: One reflection eats one denizen attack; 3 charges, 1 per hour.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `elseif card.key == "Icosse" then` - a row of the tower layer
+    - setting bash cards icosse = off: OFF at install
     - setting gap = 60 (first setting): s
-    - setting when = bloodshieldWanted and no shield ready (first setting)
+    - setting when = ataxiaBasher_bloodshieldWanted() names a big blow and ataxiaBasher_bloodshieldReady() is false (first setting)
   - **pvp**: manual, none. When: An extra defence layer.
 - Code:
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Icosse"] = {` - ldm.db record
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `elseif card.key == "Icosse" then` - the tower row
 - Notes: Our attack ends our own reflection (kb/mechanics/balance-and-queueing.md cites reflection_attack_2026-11-28); whether a card reflection is the same is not known.
 
 ### Vulkuz, Barrow-lord (`vulkuz`)
@@ -3560,8 +3589,9 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Proposed: the tower rule outside the tower (Blademaster Headstrike / Magi Firefall ready and affordable). Why: It plants recklessness, and the Blademaster's Headstrike or the Magi's Firefall cashes it in. A charge pays only on those classes, and only when the payoff is ready and affordable.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `if not ataxiaBasher.inMnemosyne then return nil end`
+  - **bash**: auto, built. When: With 'bash cards covenant on': the tower rule outside the tower (Blademaster Headstrike / Magi Firefall ready and affordable). Why: It plants recklessness, and the Blademaster's Headstrike or the Magi's Firefall cashes it in. A charge pays only on those classes, and only when the payoff is ready and affordable.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - the tower's own pick (ataxiaBasher_mnemLdeckPick) outside the tower, for the cards switched on: bash cards covenant on
+    - setting bash cards covenant = off: OFF at install
     - setting rage = 25 (first setting)
     - setting conserveAt = 25 (first setting)
   - **wade**: auto, built. When: Class Blademaster or Magi; 25 rage affordable (ataxiaBasher_rageAfford); Headstrike / Firefall off cooldown; a numeric target above 25%; target not already reckless; 45 s gap. Why: Recklessness is what Headstrike and Firefall cash in. Half the draws give charm instead (a 5 s stop of that mob's attacks).
@@ -3576,6 +3606,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `Blademaster = { recklessness = { rage = 25`
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - outside the tower
 - Notes: The two success fragments are the generic denizen recklessness / charm lines of BR_AFFS; the code comment says both are captured, kb/raw has neither for this card.
 
 ### Haidion (`haidion`)
@@ -3720,18 +3751,23 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Proposed: when Matic is refused for no charge (or its count reaches 0) and this joker holds its charge, draw the joker on it, out of a fight round. Why: A joker regenerates one charge in 24 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
-    - hook: `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal names the empty card; ldm.useJoker sends the joker draw
-    - setting target card = Matic (first setting)
-    - setting when = the card is empty and the joker is full (first setting)
-  - **wade**: auto, proposed. When: The same rule; tower draws hit Matic hardest.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
+  - **bash**: auto, built. When: When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager. Why: A joker regenerates one charge in 24 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+    - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
+    - setting target card = Matic
+    - setting try = 4 (first setting): s
+  - **wade**: auto, built. When: When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+    - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
+    - setting target card = Matic
+    - setting try = 4 (first setting): s
   - **pvp**: manual, built. When: Refill the suit's PvP card by hand: 'ldraw <card>'.
     - hook: `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])` - alias ldraw <card>
 - Code:
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Alcibiades"] = {` - ldm.db record
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/003_Legend_Deck_Functions.lua` `function ldm.useJoker(cardKey)`
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/012_LDM_Joker.lua` `ldm.useJoker(matches[2])`
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - the joker rule
 - Conflicts: #90 (kb/CONFLICTS.md)
 - Notes: Per day this joker adds at most 1 charge(s) to one card of its suit.
 
@@ -3789,9 +3825,10 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, proposed. When: Built only by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). Proposed: the tower rule outside the tower (3+ denizens, mob above 25%, once per room). Why: A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies.
+  - **bash**: auto, built. When: Built by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). With 'bash cards matic on': the tower rule outside the tower (3+ denizens of the area's target list, mob above 25%, once per room, 45 s). Why: A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies.
     - bashing rank: 7
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `if not ataxiaBasher.inMnemosyne then return nil end` - lift the tower-only gate for Matic
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - the tower's own pick (ataxiaBasher_mnemLdeckPick) outside the tower, for the cards switched on: bash cards matic on
+    - setting bash cards matic = off: OFF at install
     - setting maticAt = 3 (first setting): denizens
     - setting conserveAt = 25 (first setting): mob hp % floor
     - setting perRoom = True (first setting)
@@ -3810,6 +3847,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - `src_new/aliases/levi_ataxia/for_levi/levi_062424/legenddeck/009_Matic.lua` `legenddeck draw matic`
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua` `ldm.matchFullName(fullName)` - the charge line sets the count and confirms a tower draw
   - `src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua` `ataxiaBasher_mnemLdeckRejected(cardKey)` - the refusal zeroes the count
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua` `function ataxiaBasher_mnemLdeckOutside(key)` - outside the tower
 - Notes: The crit size of 'high end' is not captured. Whether a battlerage ability counts as 'the next attack' is not known.
 
 ### Sycaerunax, the Father of Dragons (`sycaerunax`)
@@ -4462,13 +4500,15 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: manual, proposed. When: On arrival in a hunting area outside the tower: draw once, then bash; every native denizen gives the full 'alive a long time' experience bonus. The size of that bonus is not known. Why: More experience per kill for the whole area; 2 charges, 1 per hour.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/genrunning/002_search_targets.lua` `function ataxiaBasher_preCombatLdeck()` - the out-of-tower card draw on a room rule
-    - setting once per area per bash run = True (first setting): A charge refills in an hour; a second draw in the same area does nothing more (INFERRED).
+  - **bash**: auto, built. When: At the start of an area hunt (F1, outside the tower), once per area and session: draw it in the first clear room. Why: More experience per kill for the whole area; 2 charges, 1 per hour.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_telarArm()` - armed by genrunning/004 ataxiaBasher_areabash; drawn by ataxiaBasher_clearRoomHold
+    - setting bash cards telar = off: OFF at install
+    - setting once per area per session = True (first setting): A charge refills in an hour; a second draw in the same area does nothing more (INFERRED).
   - **wade**: never, none. When: Not used. Why: Tower denizens spawn with each ripple (spawners are excluded).
   - **pvp**: never, none. When: Not used. Why: No PvP effect.
 - Code:
   - `src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua` `["Telar"] = {` - the ldm.db entry (text, max, rate)
+  - `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_telarArm()` - the rule
 
 ### Aigra (`aigra`)
 

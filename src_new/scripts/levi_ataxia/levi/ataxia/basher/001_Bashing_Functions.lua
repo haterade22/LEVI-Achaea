@@ -3134,6 +3134,14 @@ function ataxiaBasher_assembleAttack()
       local nic = ataxiaBasher_nicatorPick()
       if nic and ataxiaBasher_riderRound("nicator", nic, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
         "the nicator toggle is on and the Nicator defence is down") then return end
+      -- THE HORN OF THE HUNT (basher/019, 2026-12-07, the maintainer's rule of 2026-12-01): BLOW HORN AT <type>
+      -- on a boss or a dangerous mob while we lead a group, off its hour. Replayed as its own round until our
+      -- balance or equilibrium falls (it ran; no line of it is captured) or 4 s pass.
+      if ataxiaBasher_hornPick then
+        local okH, horn = pcall(ataxiaBasher_hornPick)
+        if okH and horn and ataxiaBasher_riderRound("horn", horn, "the cost of BLOW is not captured",
+          "a boss or a dangerous mob, and we lead a group: +5% group damage to its type for 30 min") then return end
+      end
     end
     -- CLASS CURE AT 3 AFFLICTIONS (v4.7.484, can(x)/003). It takes the whole round, and the command
     -- stays the same on each re-queue until the game's use line ends it. The swarm decorator is

@@ -286,6 +286,12 @@ function ataxia_lockBreakHeartbeat()
 	if not ok3 then cecho("\n<red>[CURE] heartbeat error: " .. tostring(err3)) end
 	local ok4, err4 = pcall(ataxia_lockPartyCall)
 	if not ok4 then cecho("\n<red>[LOCK] party call error: " .. tostring(err4)) end
+	-- The crumpled map's echo (basher/019, 2026-12-07): softlocked or worse and the map off cooldown. An echo
+	-- only; the escape is the player's (lvmap), the maintainer's rule of 2026-12-01.
+	if ataxia_mapEscapeEcho then
+		local ok5, err5 = pcall(ataxia_mapEscapeEcho)
+		if not ok5 then cecho("\n<red>[LOCK] map echo error: " .. tostring(err5)) end
+	end
 end
 
 --------------------------------------------------------------------------------

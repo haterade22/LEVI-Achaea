@@ -240,6 +240,20 @@ function search_targets()
 
 	if not found_target then
 		local oldTarget = target -- for the decision log only
+		-- THE BLACK DIAMOND'S ELEMENTAL (basher/019, 2026-12-07): the denizen that came after our CRACK DIAMOND
+		-- is a target though no list names it (its name is random and not captured).
+		local preyId, preyName = nil, nil
+		if ataxiaBasher_diamondPreyTarget then preyId, preyName = ataxiaBasher_diamondPreyTarget() end
+		if preyId then
+			targetChosen(preyName, preyId, "the diamond's elemental", oldTarget)
+			target = tonumber(preyId) or preyId
+			secondTarget = preyName
+			found_target = true
+			ataxiaBasher_setServerTarget(target)
+			raiseEvent("changed target")
+			if mmp.speedWalkCounter > 0 and not mmp.paused then mmp.pause("on") end
+			return
+		end
 		for num,npc in pairs(ataxiaBasher.targetList[ataxiaBasher_areaKey()]) do
 			if num ~= "keyword" then
 				for id,mob in pairs(ataxia.denizensHere) do

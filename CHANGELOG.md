@@ -2,6 +2,47 @@
 
 ---
 
+## 2026-12-07 - vNEXT: the card and talisman rules of the census
+
+**What changed.** The hunt now uses the cards and talismans of the card census (`kb/items/cards.json`) by itself, each
+rule with its own switch (`bash cards`, which shows every rule, ON or OFF, and its state):
+- **black diamond** (ON): in an area hunt outside the tower, in a room with no denizen and no player, with health at 85%
+  and mana at 70% or more, `CRACK DIAMOND` once; the walk waits, and the first new denizen in the room becomes the
+  basher's target until it dies. One crack per session at first, ten in all.
+- **horn of the Hunt** (ON): `BLOW HORN AT <type>` on a mob of the danger list or the boss list (in the tower: the
+  ripple's boss), only while we lead a group, once an hour. The type is set per denizen: `bash cards horntype <type>`.
+- **jokers** (ON): when Icosse or Matic is at 0 charges and its joker (Boulder, Alcibiades) holds one, the joker is drawn
+  on it in a clear room, never in a fight round.
+- **crumpled map**: never by itself. `lvmap <place>` unfurls it and touches the place 4 s later; for Leviticus an echo
+  says `MAP READY` when we are softlocked or worse and the map is off its hour (`bash cards mapecho`).
+- OFF at install: the **Death's Call** (at the end of an area path, `BLOW BUGLE` once in 2 h and run the path again),
+  **Telar** (drawn once at the start of an area hunt), **Icosse** in the tower (a reflection when a big blow comes and no
+  bloodshield is ready), and **Matic, Seasone, Xylthus and Covenant outside the tower** (the tower's own rules, card by
+  card: `bash cards matic on` ...).
+
+**Why.** The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census", and "Turn
+the joker rules on by default too". His rules of 2026-12-01 decide the diamond, the horn and the map (the map only by hand),
+and of 2026-12-04 the refusals: a refusal whose cause the game names is skipped, with a reason. The diamond and the horn are
+his own rules, so they are ON; the rules that only the census proposed ship OFF, because other players install the package.
+A joker draws only when its card is empty, so it stays inert for a player without those cards.
+
+**How.** A new script, `basher/019_Card_Talisman_Rules.lua`. No use line of the diamond, the horn, the bugle or the map is
+captured, so no rule waits for one: a try ends on its answer (a card's draw, charge or refusal line; for the diamond, a new
+denizen), on our balance or equilibrium falling after we saw it up (it ran), or on a bound of 4 s (10 s for the diamond);
+a try that ends at its bound with our balance up stops that rule for the session, said once. In a clear room
+(`genrunning/004` tryAttack, where no target is left) a try is sent ONCE as `queue add freestand <cmd>`, which deletes
+nothing in the queue, and the walk waits for it. The horn is a rider round of the attack (`basher/001`, after the Nicator
+card), replayed until it ran. "We lead" comes from two new triggers on the lines "<Name> begins to follow you." (810) and
+"You are leading a group consisting of: ..." (811), both captured from another player's log; a follower counts while he is
+in our room and we follow nobody. The outside-the-tower cards and Icosse are rows of the tower layer's one pick
+(`basher/010` `ataxiaBasher_mnemLdeckPick`, `ataxiaBasher_mnemLdeckOutside`), not a copy. Cooldowns that outlive a
+session are saved epoch stamps (`ataxiaBasher.cardRuleAt`). The danger model is not changed: the horn reads the danger
+list (`ataxiaBasher.dangerList`) and the boss list, the map echo reads `ataxia_lockStage()`. Tests:
+`test_card_talisman_rules_2026_12_07.lua` (25, the real round, tryAttack, search_targets, card layer, deck manager and
+triggers); each rule was broken back and a test failed. Not seen live: `docs/live-checks.md` rows 18 to 25.
+
+---
+
 ## 2026-12-07 - v4.7.633: the rarity badge on the combo lines and the BOONS list
 
 **What changed.** The rarity badge of v4.7.632 (upper case, bold, on the rarity colour) is now also in front of the name

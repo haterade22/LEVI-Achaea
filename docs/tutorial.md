@@ -936,7 +936,23 @@ Three tools read what you own. Each asks the game about every item, so start the
 | `armour help` | profiles, and the change before a hunt |
 | `aconfig artefact scan` | the powers that the combat code counts with |
 
-### 5. Travel
+### 5. Cards and talismans
+
+The hunt can use some legend cards and talismans by itself. `bash cards` shows each rule, ON or OFF, and why one did not go. Three are ON at the start: the black diamond (it is cracked in an empty room of an area hunt, and the hunt kills what comes), the horn of the Hunt (on a boss or a mob of your danger list, only while you lead a group) and the jokers (a joker refills its card when that card is empty).
+
+A rule for an item you do not own does nothing for long: the jokers wait for an empty card, and the diamond stops for the session when nothing comes. The others start OFF.
+
+The crumpled map is never used by itself: `lvmap newthera` unfurls it and touches the place.
+
+| Command | What it does |
+|---|---|
+| `bash cards` | the rules and their state |
+| `bash cards diamond off` | a rule OFF; on turns it ON again |
+| `bash cards horntype undead` | the denizen type of your target, for the horn |
+| `bash cards matic on` | Matic also outside the tower (seasone, xylthus, covenant the same) |
+| `lvmap newthera` | the crumpled map: unfurl, then touch the place |
+
+### 6. Travel
 
 Walking is the mapper's work: `goto [room or area]`, and `mstop` to stop. Tell it once what you own, with its own settings (`mconfig`): eagle wings, atavian wings, a dash. It takes the fast way then, and `sd` knows your wings.
 
@@ -948,7 +964,7 @@ Earrings take you to a partner in one word. The package reads them and makes an 
 | `levi setup earrings` | the list, with the alias of each |
 | `sd` | your wings |
 
-### 6. Updates and your settings
+### 7. Updates and your settings
 
 The package looks for a new version five seconds after it loads, and tells you. An update replaces the code and nothing else: your settings, lists, profiles and the name book lie in your Mudlet profile, outside of the package.
 
@@ -962,7 +978,7 @@ New things come several times a week. The tutorial tells you when a page has new
 2. `levi setup save` - write your settings now, before you close Mudlet by force
 3. `atut remind [days]` - 20 to 30 days between two reminders
 
-### 7. When something is wrong
+### 8. When something is wrong
 
 1. `why`. Most of "it does nothing" is a hold with a reason.
 

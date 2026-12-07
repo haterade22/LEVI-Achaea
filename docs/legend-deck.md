@@ -69,6 +69,13 @@ cure, and its 4 s start only when it goes. A confirmed Maran, from any source, s
 | **Matic** | >= `maticAt` (3) denizens, mob above `conserveAt` | Next attack is a guaranteed high-end crit | 45s + once/room |
 | **Covenant** | payoff affordable AND off cooldown, mob above `conserveAt` | Plants RECKLESSNESS | 45s |
 | **Xylthus** | payoff affordable AND off cooldown, mob above `conserveAt` | Plants STUN (never on a boss) | 45s |
+| **Icosse** | `bash cards icosse on` (OFF at install), `ataxiaBasher_bloodshieldWanted()` names a big blow and no bloodshield is ready | One reflection | 60s |
+
+**Outside the tower (2026-12-07).** The same pick runs outside Mnemosyne for Matic, Seasone, Xylthus and Covenant, each
+switched on by `bash cards <card> on` (all OFF at install; `ataxiaBasher.mnemLdeck.outside`). There Matic counts only the
+denizens of the area's target list, and Xylthus's boss check reads `ataxiaBasher.bloodMaidenBosses`. The jokers (Boulder on
+Icosse, Alcibiades on Matic, ON at install) and Telar are clear-room rules of `basher/019`:
+`.claude/projects/basher/README.md`, "Card and talisman rules".
 
 "Enough battlerage to do a battlerage attack that benefits from this" is resolved per class
 against the rotations that actually read the affliction, via `ataxiaBasher_rageAfford` (so

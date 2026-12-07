@@ -65,6 +65,22 @@ do
   -- Mob-hp floor for the OFFENSIVE cards (Matic/Covenant/Xylthus): below this the
   -- mob dies before the card pays for itself. Defensive draws are never gated on it.
   c.conserveAt = tonumber(c.conserveAt) or 25
+  -- OUT OF THE TOWER (2026-12-07, the card census, kb/items/cards.json): the same rows of this layer, outside
+  -- Mnemosyne, card by card. All OFF at install (other players install the package): `bash cards <card> on`.
+  if type(c.outside) ~= "table" then c.outside = {} end
+  -- ICOSSE in the tower (2026-12-07): a reflection when a big blow comes and no bloodshield is ready. OFF at
+  -- install: `bash cards icosse on`.
+end
+
+-- The cards this layer may draw outside the tower, and only these (Maran and Morimbuul have their own
+-- paths there: basher/001's emergency Maran, trigger 350's Morimbuul).
+local OUTSIDE_CARDS = { Matic = "matic", Seasone = "seasone", Xylthus = "xylthus", Covenant = "covenant" }
+function ataxiaBasher_mnemLdeckOutside(key)
+  local word = OUTSIDE_CARDS[key]
+  if not word then return false end
+  local c = ataxiaBasher.mnemLdeck
+  local o = c and type(c.outside) == "table" and c.outside or {}
+  return o[word] == true
 end
 
 -- Bindings Morimbuul shrugs off. The user's rule named WEBBED; the card covers
@@ -113,6 +129,10 @@ local MNEM_CARDS = {
   -- "ldeck draw seasone for elixir" is rejected with "You must draw that card for either
   -- ELIXIR or POISON." (live 2026-07-31). ldm.draw appends arguments bare for the same reason.
   { key = "Seasone",   cmd = "ldeck draw seasone elixir",     gap = 300 },
+  -- Icosse (2026-12-07, the card census): a reflection eats one denizen attack. Only in the tower, only with
+  -- `bash cards icosse on`, when ataxiaBasher_bloodshieldWanted (basher/001) names a big blow and no
+  -- bloodshield is ready to block it.
+  { key = "Icosse",    cmd = "ldeck draw icosse",             gap = 60  },
   { key = "Matic",     cmd = "ldeck draw matic",              gap = 45, perRoom = true },
   -- `stampAff` records the affliction ON CONFIRMATION (see the confirm handler).
   -- Covenant has none: it lands charm OR recklessness 50/50 and BOTH game lines are
@@ -146,6 +166,22 @@ local function className()
 end
 
 local function denizenCount()
+  if not ataxiaBasher.inMnemosyne then
+    -- Outside the tower a room holds denizens that are no fight (a shopkeeper): count the ones on the
+    -- area's target list, as the bloodshield does (basher/001).
+    local list = ataxiaBasher.targetList and ataxiaBasher_areaKey and ataxiaBasher.targetList[ataxiaBasher_areaKey()]
+    if not list then return 0 end
+    local names = {}
+    for k, v in pairs(list) do
+      local nm = type(k) == "number" and v or k
+      if type(nm) == "string" and nm ~= "keyword" then names[nm:lower()] = true end
+    end
+    local n = 0
+    for _, name in pairs((ataxia and ataxia.denizensHere) or {}) do
+      if type(name) == "string" and names[name:lower()] then n = n + 1 end
+    end
+    return n
+  end
   local M = ataxia and ataxia.mnemosyne
   return (M and M._denizenCount and M._denizenCount()) or 0
 end
@@ -163,6 +199,11 @@ end
 -- Industrious"); the mob's short description is worded differently, so match on
 -- the boss's leading word rather than the whole string.
 local function targetIsBoss()
+  if not ataxiaBasher.inMnemosyne then
+    -- Outside the tower: the boss list of the basher (ataxiaBasher.bloodMaidenBosses).
+    local b = ataxiaBasher.bloodMaidenBosses
+    return type(secondTarget) == "string" and b ~= nil and b[secondTarget] == true
+  end
   local M = ataxia and ataxia.mnemosyne
   local boss = M and M.run and M.run.boss
   if type(boss) ~= "string" or boss == "" then return false end
@@ -199,7 +240,12 @@ end
 function ataxiaBasher_mnemLdeckPick(t, stamps)
   local cfg = ataxiaBasher.mnemLdeck or {}
   if not cfg.enabled then return nil end
-  if not ataxiaBasher.inMnemosyne then return nil end
+  local inside = ataxiaBasher.inMnemosyne and true or false
+  -- Outside the tower only the cards switched on for it (ataxiaBasher_mnemLdeckOutside); none at install.
+  if not inside and not (ataxiaBasher_mnemLdeckOutside("Matic") or ataxiaBasher_mnemLdeckOutside("Seasone")
+    or ataxiaBasher_mnemLdeckOutside("Xylthus") or ataxiaBasher_mnemLdeckOutside("Covenant")) then
+    return nil
+  end
   t = t or now()
   stamps = stamps or ataxiaTemp.mnemLdeckAt or {}
 
@@ -214,7 +260,16 @@ function ataxiaBasher_mnemLdeckPick(t, stamps)
   for _, card in ipairs(MNEM_CARDS) do
     local want = false
 
-    if card.key == "Morimbuul" then
+    if not inside and not ataxiaBasher_mnemLdeckOutside(card.key) then
+      want = false
+    elseif card.key == "Icosse" then
+      -- Tower only (OUTSIDE_CARDS has no Icosse). The big blow and the shield are basher/001's own answers.
+      if cfg.icosse == true and not mnemBravado then
+        local big = ataxiaBasher_bloodshieldWanted and ataxiaBasher_bloodshieldWanted() or nil
+        local shieldOk = ataxiaBasher_bloodshieldReady and ataxiaBasher_bloodshieldReady() or false
+        want = big ~= nil and not shieldOk
+      end
+    elseif card.key == "Morimbuul" then
       want = bound
     elseif card.key == "Maran" then
       -- BRAVADO ("unable to benefit from ... prismatic barriers", v4.7.206) makes Maran's
@@ -383,6 +438,9 @@ end
 -- landed.
 function ataxiaBasher_mnemLdeckRejected(key)
   if type(key) ~= "string" then return end
+  -- The refusal's time, for the tries of basher/019 (a joker, Telar): a refusal, not an answer.
+  ataxiaTemp.cardRejectedAt = ataxiaTemp.cardRejectedAt or {}
+  ataxiaTemp.cardRejectedAt[key] = now()
   if ldm and ldm.deck and ldm.deck[key] then
     ldm.deck[key].charges = 0
     if ldm.save then pcall(ldm.save) end
@@ -424,6 +482,12 @@ function ataxiaBasher_mnemLdeckStatus()
     end
     if card.key == "Seasone" and ataxiaBasher.seasone == false then
       note = " -- <grey>off (aconfig seasone)<reset>"
+    end
+    if card.key == "Icosse" and cfg.icosse ~= true then
+      note = " -- <grey>OFF (bash cards icosse on)<reset>"
+    end
+    if ataxiaBasher_mnemLdeckOutside(card.key) then
+      note = note .. " <grey>(also outside the tower)<reset>"
     end
     out("  <white>" .. card.key .. "<reset>: <cyan>" .. charges(card.key)
       .. "<reset> charge(s), every " .. card.gap .. "s" .. note)

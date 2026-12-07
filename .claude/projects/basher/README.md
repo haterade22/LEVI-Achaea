@@ -17,6 +17,7 @@ Automated PvE hunting system for Achaea. Handles target selection, auto-learning
 | `basher/008_Denizen_State.lua` | Per-denizen combat state (`ataxiaTemp.denizenState[id]`) + `ataxiaBasher_BR_AFFS` battlerage-affliction model; PvP-inert. Fed by `denizen_attacks_misc_lines/011-020` (charm/recklessness/aeon/weakness/stun applied+ended), the `010` HP feed / `003` sync. Drives the `ataxiaBasher_blademasterBattlerage` rotation (in `001`). Stages 1-2 of the [basher overhaul](denizen-lines-catalog.md) |
 | `basher/013_Mounts.lua` | Our mounts: learned by ID from the mounts listing and skipped as targets (never by name -- "a massive dire wolf" is also a real denizen); VAULT makes that mount active; the MOUNTED belief (`ataxiaTemp.mounted`) and the jump verb (`mountjump` vs `leap`), with both refusal recoveries (v4.7.335-351); the jump over a wall on our own walk, for trigger `766_Wall` (v4.7.558) |
 | `basher/014_Dead_Breath.lua` | The necromancy boon riders: BELCH (Dead Breath) and SOULSTORM (Deathtempest), each its own round on any class (v4.7.336-343; rounds since v4.7.553) |
+| `basher/019_Card_Talisman_Rules.lua` | The card and talisman rules of the census (2026-12-07, `bash cards`): the clear-room tries (black diamond, jokers, Telar, Death's Call), the horn's rider, `lvmap` and its lock echo. Section "Card and talisman rules" below |
 | `genrunning/001_Bashing_API.lua` | Path generation, death/PvP handlers, events; `onDeath` also forgets the mount belief (v4.7.351) |
 | `genrunning/002_search_targets.lua` | Target selection, stormhammer, legend deck |
 | `genrunning/003_Engaged_Disengage.lua` | Enable/disable handlers, auto-rotation |
@@ -45,6 +46,7 @@ on every 0.3 s rebuild until its own line lands or its bound passes; then the sw
 |---|---|---|---|---|---|
 | 1 | Legend deck card (basher/010) | BALANCE, 2.6 s ANOTHER PLAYER | every pick is a user rule (Maran 20%, Seasone 35% unless `aconfig seasone` is off, Morimbuul bound, Matic crowd, Covenant/Xylthus) | the draw line (`legenddeck_cards/006`, `ldm.onDraw`) or the charge line (`/001`) | `PENDING_WINDOW` |
 | 2 | Nicator card (`nicator` toggle) | BALANCE, as above | the user's toggle | the `nicatorlegend` defence | 4 s, then 30 s rest |
+| 2a | Horn of the Hunt (basher/019, ON) | not captured | a boss or a mob of the danger list while we lead a group: +5% group damage to its type, once an hour | our balance or equilibrium falls after the send (no line is captured) | 4 s; no sign = 10 min |
 | -- | Class cure (3 afflictions) | the cure's | unchanged; the card no longer rides it | its use line | -- |
 | 2b | Area card (`ataxiaBasher.ldeckRules`, genrunning/002, since 2026-12-07) | BALANCE, as above | the area rule's card for this room (Maran, Matic among mhun keepers), one at a time; a default of every install, so after the class cure, never at 0 charges, given up for the session after one silent hold (`docs/legend-deck.md`) | the card's draw line, charge line or refusal (`ataxiaTemp.mnemLdeckAt`), or our balance falls after the draw | 4 s; a silent hold ends the room's list; a new room drops it |
 | 3 | Death Stare (`consider <t>`) | 3.00 s eq BASE, 2.55 s OURS | one non-boss denizen dies outright, once per ripple | the kill line (mnemosyne/086) | 4 s on that target |
@@ -91,6 +93,31 @@ abilities that ARE the round (Tyranny, arc, bisect, the int monk's round, the Ma
 breakers that replace the swing). Not gated because the cost is not recorded: Shin Phoenix (and it is
 the full heal at 10% health), the Jester's slippery, the infuse in its two-command form, the monk's DRS.
 Tests: `src_new/tests/test_class_riders_2026_12_01.lua`.
+
+## Card and talisman rules (basher/019, 2026-12-07)
+
+The facts of each item, and which rule uses it, are in `kb/items/cards.json`; this is how the code runs them.
+`bash cards` (aliases `configs/040`) lists the rules; `ataxiaBasher.cardRules` holds the switches (nil = default: diamond,
+horn and jokers ON, the rest OFF), `ataxiaBasher.cardRuleAt` the saved stamps (horn, bugle, map, cracks used).
+
+- **A try has no line to wait for.** No use line of the diamond, horn, bugle or map is captured. A try ends on its answer
+  (a card's draw, charge or refusal line via basher/010 Confirm/Rejected, which stamps `ataxiaTemp.cardRejectedAt`; a new
+  denizen for the diamond), on our balance or equilibrium falling after we saw it up, or on its bound (4 s; diamond 10 s).
+  At the bound with our balance up nothing ran: that rule stops for the session, said once.
+- **The clear room** (`ataxiaBasher_clearRoomHold`, called by `genrunning/004` tryAttack where no target is left, before
+  `nextRoom`): one try at a time on `ataxiaTemp.cardIdle`, sent ONCE as `queue add freestand <cmd>` (it deletes nothing in
+  the queue; nothing is attacked here, so no `addclearfull` follows), and the walk waits. Order: joker, Telar, diamond. In
+  manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey`;
+  `search_targets` (genrunning/002) takes it before the target list.
+- **The Death's Call** is asked at the end of the path (`ataxiaBasher_nextRoom`, path empty): "hold" while its try runs,
+  then "rerun" (`ataxiaBasher_generatePath` and on), else the hunt ends as before.
+- **The horn** is a rider round (table above). "We lead" = a player from triggers 810/811 is in our room and
+  `ataxiaTemp.following` is not set; the type is `cardRules.hornTypes[<name lower>]`.
+- **The map** is never sent by a rule. `ataxia_mapEscapeEcho` rides `ataxia_lockBreakHeartbeat` (can(x)/003).
+- **The tower layer outside the tower** (`basher/010`): `mnemLdeck.outside.<card>` switches Matic, Seasone, Xylthus and
+  Covenant on outside Mnemosyne, in the same pick; outside, Matic counts only denizens of the area's target list and
+  Xylthus's boss check reads `ataxiaBasher.bloodMaidenBosses`. Icosse is a tower row behind `mnemLdeck.icosse`.
+- Test: `src_new/tests/test_card_talisman_rules_2026_12_07.lua`. Live checks: `docs/live-checks.md` rows 18-25.
 
 ## Documentation
 

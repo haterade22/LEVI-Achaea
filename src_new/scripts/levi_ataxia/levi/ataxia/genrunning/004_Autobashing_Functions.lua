@@ -240,6 +240,22 @@ function ataxiaBasher_tryAttack()
 
   -- Hard gate: no target — advance to next room if in auto mode
   if not found_target then
+    -- THE CLEAR ROOM'S CARDS AND TALISMANS (basher/019, 2026-12-07): a joker, Telar, the black diamond. A try
+    -- sends once and holds the walk on to the next room until it ends (its answer, our balance falling, or
+    -- its bound); the diamond's elemental then holds it until the basher takes it as its target.
+    if ataxiaBasher_clearRoomHold then
+      local okC, held = pcall(ataxiaBasher_clearRoomHold)
+      if not okC then
+        if ataxiaTemp.clearRoomErr ~= tostring(held) then
+          ataxiaTemp.clearRoomErr = tostring(held)
+          ataxiaEcho("The clear-room card check failed: " .. tostring(held))
+        end
+      elseif held and not ataxiaBasher.manual then
+        gateHold("a clear room: %s", tostring(held))
+        bashIdle("a clear room: " .. tostring(held))
+        return false
+      end
+    end
     local opened = gateOpen(ataxiaBasher.manual and "no target here (manual mode: staying)"
       or "no target here: on to the next room")
     bashIdle("no target here")
@@ -408,6 +424,17 @@ function ataxiaBasher_nextRoom()
     end
     ataxiaBasher_startStuckTimer()
   else
+    -- THE DEATH'S CALL (basher/019, 2026-12-07, off at install: `bash cards deathscall on`): at the end of the
+    -- path, BLOW BUGLE once (2 h), then run the path again. "hold" waits in this room for the blow's try.
+    local dc = nil
+    if ataxiaBasher_deathsCallAtPathEnd then
+      local okD, res = pcall(ataxiaBasher_deathsCallAtPathEnd)
+      if okD then dc = res end
+    end
+    if dc == "hold" then return end
+    if dc == "rerun" and ataxiaBasher_generatePath() ~= false and #ataxiaBasher_path > 0 then
+      return ataxiaBasher_nextRoom()
+    end
     ataxiaBasher_areaoff()
   end
 end
@@ -451,6 +478,9 @@ function ataxiaBasher_areabash()
 			ataxiaBasher_areaoff()
 			return
 		end
+		-- TELAR (basher/019, 2026-12-07, off at install: `bash cards telar on`): the start of an area hunt is the
+		-- arrival in a hunting area; the first clear room draws it once for this area and session.
+		if ataxiaBasher_telarArm then pcall(ataxiaBasher_telarArm) end
 		raiseEvent("basher enabled")
 	else
 		-- This was a silent return (v4.7.568): F1 in a new area did nothing and gave no reason.
