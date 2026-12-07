@@ -5516,11 +5516,10 @@
     }
    },
    "duration": {
-    "value": "3 minutes",
-    "source": "docs/legend-deck.md::Wrap target in bandages (3 min)",
-    "confidence": "READ",
-    "whose": "BASE",
-    "note": "The wiki row names no duration."
+    "value": null,
+    "source": "none",
+    "confidence": "UNVERIFIED",
+    "note": "The suit table removed from docs/legend-deck.md on 2026-12-07 said 3 min; it named no source, and the wiki row names no duration."
    },
    "limits": [],
    "lines": {
@@ -8640,9 +8639,9 @@
    },
    "target": {
     "value": "a denizen, not a boss",
-    "source": "docs/legend-deck.md::Bind denizen (battlerage stun, not bosses)",
+    "source": "src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::Xylthus explicitly does not work on bosses (HELP LEGENDDECK)",
     "confidence": "READ",
-    "note": "basher/010 cites HELP LEGENDDECK for the boss rule; that help is not in kb/raw."
+    "note": "Our code cites HELP LEGENDDECK for the boss rule; that help is not in kb/raw. ldm.db: 'Bind a denizen in a similar manner to a battlerage stun.'"
    },
    "cost": {
     "balance": {

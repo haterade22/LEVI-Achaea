@@ -1394,7 +1394,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Effect: If target true dies in room, corpse goes straight to inventory.; WIKI; source: https://wiki.achaea.com/Mystical_cards; docs/legend-deck.md row 77: 'Wrap target in bandages (3 min) - pull corpse to inv on death'. Not in ldm.db.
 - Command: ldeck draw rhuzios <target>; WIKI; source: https://wiki.achaea.com/Mystical_cards; INFERRED from the wiki text. General form LEGENDDECK DRAW <card> [target] (wiki); our code sends the short form 'ldeck draw' (ldm.draw in legend_deck/003). The card keyword for the game is UNVERIFIED for this card.
 - Target: an adventurer; WIKI; source: https://wiki.achaea.com/Mystical_cards
-- Duration: 3 minutes (BASE); READ; source: docs/legend-deck.md::Wrap target in bandages (3 min); The wiki row names no duration.
+- Duration: unknown; UNVERIFIED; source: none; The suit table removed from docs/legend-deck.md on 2026-12-07 said 3 min; it named no source, and the wiki row names no duration.
 - Cost:
   - balance: 2.6 s of balance per draw (measured on two other cards, not on this one) s (ANOTHER PLAYER: an unnamed Earthlord (kb/mechanics/balance-and-queueing.md, 'A card draw costs BALANCE')); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2-4; Seasone (lines 2-4) and Black Boar (lines 19-21) each printed 'Balance used: 2.6s.'. No draw of this card is captured.
   - charges_max: 2 (BASE); WIKI; source: https://wiki.achaea.com/Mystical_cards; Not in ldm.db; the wiki row is the only source.
@@ -2121,7 +2121,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Owned: unknown; UNVERIFIED; source: none; No capture of our LDECK LIST or of a draw by Leviticus in kb/raw. Code comment: our Xylthus draw was refused for no charge, live 2026-07-30 (not a capture).
 - Effect: Bind a denizen in a similar manner to a battlerage stun.; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/legend_deck/002_Legend_Deck_DB.lua::["Xylthus"] = {; Wiki: Bind a denizen in a similar manner to a battlerage stun.
 - Command: ldeck draw xylthus <denizen id>; INFERRED; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::cmd = "ldeck draw xylthus <t>"
-- Target: a denizen, not a boss; READ; source: docs/legend-deck.md::Bind denizen (battlerage stun, not bosses); basher/010 cites HELP LEGENDDECK for the boss rule; that help is not in kb/raw.
+- Target: a denizen, not a boss; READ; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/010_Mnemosyne_Legend_Deck.lua::Xylthus explicitly does not work on bosses (HELP LEGENDDECK); Our code cites HELP LEGENDDECK for the boss rule; that help is not in kb/raw. ldm.db: 'Bind a denizen in a similar manner to a battlerage stun.'
 - Duration: 4 s (BASE); READ; source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::stun         = { dur = 4; The generic battlerage stun duration; the card's bind duration is not captured.
 - Cost:
   - balance: 2.6 s (ANOTHER PLAYER: an unnamed Earthlord (log 2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99)); INFERRED; source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:16-21; Measured only on Black Boar (:21) and Seasone (:4); assumed the same for this card. Our own draw cost is not captured.
