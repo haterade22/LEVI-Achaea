@@ -45,10 +45,12 @@ OK, LATE, FAIL, UNVERIFIED = "OK", "LATE", "FAIL", "UNVERIFIED"
 
 
 def run(argv, timeout=60):
-    """(exit code, stdout) of a command, or (None, why) when it cannot run."""
+    """(exit code, stdout) of a command, or (None, why) when it cannot run. A failed command also gives its stderr (gh writes
+    "not logged in" there), and the text is read as UTF-8 (an issue title can hold any character)."""
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, cwd=ROOT)
-        return p.returncode, p.stdout
+        p = subprocess.run(argv, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
+                           stdin=subprocess.DEVNULL, cwd=ROOT)
+        return p.returncode, p.stdout if p.returncode == 0 else (p.stdout or "") + (p.stderr or "")
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, str(e)
 
@@ -354,6 +356,12 @@ def open_issues(results, runner=None):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    log = None
+    if "--log" in argv:
+        i = argv.index("--log")
+        if i + 1 >= len(argv):
+            raise SystemExit("check_processes: --log needs a file")
+        log = argv[i + 1]
     results = rows()
     counts = {s: sum(r["status"] == s for r in results) for s in (OK, LATE, FAIL, UNVERIFIED)}
     table = ["%-11s %-15s %s" % (r["status"], r["id"], r["evidence"]) for r in results]
@@ -364,14 +372,19 @@ def main(argv=None):
         print(json.dumps(results, indent=1))
     else:
         print("\n".join(table))
-    if "--log" in argv:
-        i = argv.index("--log")
-        if i + 1 >= len(argv):
-            raise SystemExit("check_processes: --log needs a file")
-        with open(argv[i + 1], "a", encoding="utf-8") as f:
-            f.write("--- %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M"), "\n".join(table)))
+    if log:
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(log)), exist_ok=True)
+            with open(log, "a", encoding="utf-8") as f:
+                f.write("--- %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M"), "\n".join(table)))
+        except OSError as e:
+            print("check_processes: the log %s could not be written: %s" % (log, e))
     if "--write" in argv:
         write_register(results, time.strftime("%Y-%m-%d"))
+    if "--issue" in argv:
+        # The issues are the alarm of the daily task. Its own exit code must stay 0: row task-check judges that code, and an
+        # exit 1 for another row's FAIL would keep task-check FAIL every day after (review 2026-12-07).
+        return 0
     return 1 if any(r["status"] == FAIL for r in results) else 0
 
 

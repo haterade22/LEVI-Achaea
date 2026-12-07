@@ -123,6 +123,21 @@ class Issues(unittest.TestCase):
         self.assertFalse([c for c in calls if c[:3] == ["gh", "issue", "create"]])
         self.assertIn("could not be read", lines[0])
 
+    def test_issue_run_exits_0_so_the_task_row_stays_ok(self):
+        saved = cp.rows, cp.open_issues
+        cp.rows = lambda now=None: [{"id": "b", "status": "FAIL", "evidence": "e"}]
+        cp.open_issues = lambda results, runner=None: ["issue: b opened"]
+        try:
+            self.assertEqual(cp.main(["--json"]), 1, "a plain run says FAIL by its exit code")
+            self.assertEqual(cp.main(["--json", "--issue"]), 0, "the daily task: the issue is the alarm, not the exit code")
+            with tempfile.TemporaryDirectory() as d:
+                log = os.path.join(d, "new", "check.log")
+                cp.main(["--json", "--issue", "--log", log])
+                with open(log, encoding="utf-8") as f:
+                    self.assertIn("issue: b opened", f.read(), "the folder is made and the issue line is logged")
+        finally:
+            cp.rows, cp.open_issues = saved
+
 
 if __name__ == "__main__":
     unittest.main()
