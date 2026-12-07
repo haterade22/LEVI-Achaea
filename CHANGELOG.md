@@ -2,7 +2,9 @@
 
 ---
 
-## 2026-12-07 - vNEXT: the boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them
+## 2026-12-07 - v4.7.628: equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step; the boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them
+
+### The boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them
 
 **What changed.** The wade log counts, per ripple, each FOCUS we make (`focus`; the existing trigger `balances/009` now also calls
 the log) and each extra cure of Sohtanate's Suffering (`focusx`; a new trigger `highlighting/080` on "Your intense focus lifts another
@@ -23,7 +25,7 @@ The two weights are not measured (UNVERIFIED), and what "muddled further" does t
 
 ---
 
-## 2026-12-07 - vNEXT: equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step
+### Equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step
 
 **What changed.** (1) A new equilibrium watch (`ataxia_eqWatchTick`, `ataxia/014_Balance_Timers.lua`, called on
 every GMCP `Char.Vitals`): when equilibrium stays down 3 s past the game's own cost line, or 10 s with no cost line,
