@@ -126,13 +126,14 @@ fight we have seen in a log.
     STAT show the same row; we ask with STAT (the maintainer's rule: the package may send STAT, the STAT box
     is not gagged; `raw/players/mnemosyne-scaling-boons-2026-10-16.txt`; a SCORE is about 45 rows). Any
     state below "utterly satiated" feeds (`ataxia_hornSatiate`, `misc_scripts/022_Horn_Of_Plenty.lua`).
-  - Feeds on each room's last kill (`ataxia_famineTopUp`, trigger 340), and since 2026-12-07 also during
+  - Feeds on a kill (`ataxia_famineTopUp`, trigger 340, on EVERY kill since v4.7.333; the horn's 20 s
+    cooldown and the verify chain keep a room from feeding at each kill), and since 2026-12-07 also during
     the fight: `ataxia_famineHungerCheck` (`022`) sends `stat` on a "Health lost" line (trigger 351 ->
     `ataxia_hiddenHpTyped`, `basher/018_Hidden_Health.lua`) when Famine is up, we are in the tower,
     `hornAuto` is not false, and both the last reading and the last check are 40 s old
-    (`FAMINE_CHECK_EVERY`). A reading that answers our ask (within 10 s) in a non-emergency state does NOT
-    feed (GET/EAT from the horn in a fight is uncaptured): it sets `ataxiaTemp.famineFeedDue` and the room's
-    last kill feeds. Emergency states (starving, famished, ravenous) feed at once. With `hornAuto` off,
+    (`FAMINE_CHECK_EVERY`). The first reading after our ask (within 10 s, `ataxiaTemp.famineAskOpen`) in a
+    non-emergency state does not start a feed of its own: the next kill feeds. Any later reading, such as the
+    post-feed verify STAT, feeds as before. Emergency states (starving, famished, ravenous) feed at once. With `hornAuto` off,
     `basher/018` says so once per ripple.
   - Sips and potash count 0.8 of their measure (`FAMINE_HEAL`, `basher/018`). The TIME waits for one sip
     (`S.HIT_RUN_SIP_CLOCK` 4.4 s in `S._hitRunReady`, `K.SIP_WINDOW` 4.4 s in the kite's `K.landReady`) are

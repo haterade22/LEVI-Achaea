@@ -244,17 +244,52 @@ describe("famine: a mid-fight reading defers the upkeep feed (review 2026-12-07)
     ataxia_hornSatiate = function() feeds = feeds + 1; return ret end
   end
   local function unstub() ataxia_hornSatiate = realSatiate end
-  it("an answer to our ask, state below satiated: no feed, famineFeedDue set, reason given", function()
+  it("an answer to our ask, state below satiated: no feed, reason given", function()
     fresh(); stubSatiate(true)
-    ataxiaTemp.famineCheckAt = clock - 3
+    expect(ataxia_famineHungerCheck("t")).toBe(true)
+    sent = {}
+    clock = clock + 3
     local r, why = ataxia_hungerSeen("hungry")
     unstub()
     expect(r).toBe("deferred")
-    expect(why:find("room", 1, true) ~= nil).toBe(true)
+    expect(why).toBe("mid-fight reading: the feed waits for the next kill")
     expect(feeds).toBe(0)
-    expect(ataxiaTemp.famineFeedDue).toBe(true)
     expect(#sent).toBe(0)
     expect(regexArmed).toBe(0)
+  end)
+  it("our ask is answered once: a second reading in the window is not deferred", function()
+    fresh(); stubSatiate(true)
+    ataxia_famineHungerCheck("t")
+    clock = clock + 3
+    expect(ataxia_hungerSeen("utterly satiated")).toBe("satiated")
+    clock = clock + 3
+    local r = ataxia_hungerSeen("hungry")
+    unstub()
+    expect(r).toBe("upkeep"); expect(feeds).toBe(1)
+  end)
+  it("the post-feed verify after a deferred ask feeds the chain (review of 8036a6cd)", function()
+    fresh()
+    local fn
+    local realTimer, realFeed = tempTimer, ataxia_hornFeed
+    local feedCalls = 0
+    tempTimer = function(_, f) fn = f; return 1 end
+    ataxia_hornFeed = function() feedCalls = feedCalls + 1; return true end
+    ataxia_famineHungerCheck("t")          -- T-3: our ask
+    clock = clock + 0.5
+    local r1 = ataxia_hungerSeen("hungry")  -- its answer: deferred
+    clock = clock + 2.5
+    local r2 = ataxia_famineTopUp()        -- T: the kill feeds, chain 1, verify armed
+    clock = clock + 6
+    sent = {}
+    fn()                                   -- the verify sends STAT
+    local statSent = count("stat")
+    clock = clock + 0.3
+    local r3 = ataxia_hungerSeen("hungry")  -- the verify's answer, 9.3 s after the ask
+    tempTimer, ataxia_hornFeed = realTimer, realFeed
+    expect(r1).toBe("deferred"); expect(r2).toBe(true); expect(statSent).toBe(1)
+    expect(r3).toBe("upkeep")
+    expect(ataxiaTemp.satiateChain).toBe(2)
+    expect(feedCalls).toBe(2)
   end)
   it("an answer to our ask in an emergency state still feeds at once", function()
     fresh()
@@ -272,15 +307,12 @@ describe("famine: a mid-fight reading defers the upkeep feed (review 2026-12-07)
     local r = ataxia_hungerSeen("hungry")
     unstub()
     expect(r).toBe("upkeep"); expect(feeds).toBe(1)
-    expect(ataxiaTemp.famineFeedDue).toBe(nil)
   end)
-  it("the room's last kill feeds and clears famineFeedDue", function()
+  it("a kill feeds under Famine", function()
     fresh(); stubSatiate(true)
-    ataxiaTemp.famineFeedDue = true
     local r = ataxia_famineTopUp()
     unstub()
     expect(r).toBe(true); expect(feeds).toBe(1)
-    expect(ataxiaTemp.famineFeedDue).toBe(nil)
   end)
 end)
 

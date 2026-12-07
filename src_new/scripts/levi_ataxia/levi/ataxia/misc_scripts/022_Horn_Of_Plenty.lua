@@ -256,18 +256,16 @@ function ataxia_carnivoreTopUp()
   return ataxia_carnivoreEat("famine upkeep")
 end
 
--- FAMINE's per-room top-up (v4.7.333, user: "we need to eat to full every room"). Called from the
--- kill trigger beside the two boon paths, which is the tower's own per-room clock: the last kill
--- in a room is the moment the fight is ending. Does nothing unless the affix is up; the throttles
--- inside the feed do the rest, so a five-kill room still feeds at most once.
+-- FAMINE's top-up (v4.7.333, user: "we need to eat to full every room"). Called from the kill
+-- trigger (340) on EVERY kill, beside the two boon paths. Does nothing unless the affix is up; the
+-- throttles inside the feed (the horn's 20 s cooldown, the verify chain) keep a five-kill room
+-- from feeding five times, but a feed can go out on any kill of the room, not only the last.
 --
 -- Corpse-first is inherited from `ataxia_hornSatiate`, so with Obligate Carnivore this costs
 -- nothing at all; without it, a horn charge per room is the price of not passing out.
 function ataxia_famineTopUp()
   if not mnemFamine then return false end
-  local fed = ataxia_hornSatiate("famine -- room cleared")
-  if fed and ataxiaTemp then ataxiaTemp.famineFeedDue = nil end
-  return fed
+  return ataxia_hornSatiate("famine -- kill")
 end
 
 -- Called by the hunger triggers. Kept separate from the feed itself so the "are we
@@ -356,22 +354,25 @@ function ataxia_hungerSeen(state)
   state = tostring(state or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   ataxiaTemp = ataxiaTemp or {}
   ataxiaTemp.hungerState, ataxiaTemp.hungerSeenAt = state, getEpoch()
+  -- The first reading after our mid-fight ask answers it, whatever it says; a later reading (the
+  -- post-feed verify STAT, review of 8036a6cd) is never taken for that answer.
+  local askOpen = ataxiaTemp.famineAskOpen
+  ataxiaTemp.famineAskOpen = nil
   if state == SATIATED then
     ataxiaTemp.satiateChain, ataxiaTemp.satiateChainAt = nil, nil
-    ataxiaTemp.famineFeedDue = nil
     satiateVerifyCleanup()
     return "satiated"
   end
   if EMERGENCY_HUNGER[state] then
     return ataxia_hornOnHungry(state) and "emergency" or false
   end
-  -- Our own mid-fight ask (ataxia_famineHungerCheck) must not start a feed: GET/EAT from the horn
-  -- during a fight is uncaptured in kb/. The room's last kill (ataxia_famineTopUp) feeds instead.
+  -- The answer to our own mid-fight ask (ataxia_famineHungerCheck) does not start a feed of its own:
+  -- the next kill (ataxia_famineTopUp, trigger 340) feeds. A kill feeds mid-fight too when the room
+  -- holds more denizens; that is the v4.7.333 behaviour, and this only adds no feed of its own.
   local askAt = tonumber(ataxiaTemp.famineCheckAt)
-  if askAt and (ataxiaTemp.hungerSeenAt - askAt) >= 0 and (ataxiaTemp.hungerSeenAt - askAt) <= FAMINE_ASK_WINDOW
+  if askOpen and askAt and (ataxiaTemp.hungerSeenAt - askAt) >= 0 and (ataxiaTemp.hungerSeenAt - askAt) <= FAMINE_ASK_WINDOW
      and mnemFamine and ataxiaBasher and ataxiaBasher.inMnemosyne == true then
-    ataxiaTemp.famineFeedDue = true
-    return "deferred", "mid-fight reading: the feed waits for the room's last kill"
+    return "deferred", "mid-fight reading: the feed waits for the next kill"
   end
   return ataxia_hornSatiate(state) and "upkeep" or false
 end
@@ -444,8 +445,8 @@ end
 -- DAMAGE WE TAKE. `ataxia_famineHungerCheck` is called from the one handler that runs on each
 -- "Health lost" line in the tower (basher/018 ataxia_hiddenHpTyped) and asks with STAT (SCORE shows the
 -- same row; see the section above). The answer goes through ataxia_hungerSeen above: an emergency
--- state feeds at once, any other state below "utterly satiated" only sets ataxiaTemp.famineFeedDue,
--- and the room's last kill (ataxia_famineTopUp) feeds.
+-- state feeds at once; any other state below "utterly satiated" feeds at the next kill
+-- (ataxia_famineTopUp). ataxiaTemp.famineAskOpen marks the ask as not yet answered.
 --
 -- FAMINE_CHECK_EVERY is OUR choice (a fight's worth of damage, not a game fact): no hunger reading
 -- is on record for how fast damage drains it. Both stamps must be older: the last reading
@@ -464,7 +465,7 @@ function ataxia_famineHungerCheck(why)
   if (nowT - (tonumber(ataxiaTemp.famineCheckAt) or -math.huge)) < FAMINE_CHECK_EVERY then
     return false, "STAT asked less than " .. FAMINE_CHECK_EVERY .. " s ago"
   end
-  ataxiaTemp.famineCheckAt = nowT
+  ataxiaTemp.famineCheckAt, ataxiaTemp.famineAskOpen = nowT, true
   send("stat", false)
   return true, tostring(why or "damage taken")
 end

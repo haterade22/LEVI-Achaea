@@ -37,7 +37,7 @@ patterns:
 --             elixirs, moss, and potash is reduced by 20%.
 -- Hunger normally arrives on a slow clock; this drives it off damage taken, which in a wade never
 -- stops. `onFamineSeen()` latches the affix and feeds once; from then on `ataxia_famineTopUp` runs
--- on every room's last kill (trigger 340). Idempotent and gated on being in a run.
+-- on every kill (trigger 340, throttled inside the feed). Idempotent and gated on being in a run.
 if ataxia and ataxia.mnemosyne and ataxia.mnemosyne.onFamineSeen then
   ataxia.mnemosyne.onFamineSeen()
 end
