@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: legend deck: our draw line is read, names with an article resolve, the area cards are drawn, aconfig seasone works; the vulture's talon waits 5 minutes
+## 2026-12-07 - v4.7.627: legend deck: our draw line is read, names with an article resolve, the area cards are drawn, aconfig seasone works; the vulture's talon waits 5 minutes
 
 **What the player sees.**
 - A card we draw ("You draw forth a card depicting the Black Boar from your deck, ...") now counts one charge down in the deck manager, echoes "<card> drawn. [n/max]" and confirms the Mnemosyne card layer's pick. A groupmate's draw ("Tabethys draws forth a card depicting ...") changes nothing.
