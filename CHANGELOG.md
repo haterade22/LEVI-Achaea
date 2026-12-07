@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: the bash round as one server alias (stage A, off by default)
+## 2026-12-07 - v4.7.625: the bash round as one server alias (stage A, off by default)
 
 **What the player sees.** Nothing, unless they type `aconfig bashround alias`. The default stays raw, and with the
 flag unset or `raw` every send is byte-identical to before. With `alias`, the basher's attack round goes to the game
