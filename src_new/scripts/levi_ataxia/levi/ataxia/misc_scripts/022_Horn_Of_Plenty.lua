@@ -420,6 +420,48 @@ function ataxia_foodTroubleOnAff()
 end
 
 -- ---------------------------------------------------------------------------
+-- FAMINE IN THE FIGHT: READ HUNGER DURING IT, NOT ONLY AFTER THE LAST KILL (2026-12-07)
+-- ---------------------------------------------------------------------------
+--
+-- Famine: "Taking damage has a chance to make you more hungry, and your healing received from
+-- elixirs, moss, and potash is reduced by 20%." The top-up above runs on a room's LAST kill, so a
+-- long fight or a boss never read hunger before the room was clear, and the hunger drains off the
+-- DAMAGE WE TAKE. `ataxia_famineHungerCheck` is called from the one handler that runs on each
+-- "Health lost" line in the tower (basher/018 ataxia_hiddenHpTyped) and asks for the SCORE row; the
+-- answer goes through ataxia_hungerSeen above (any state below "utterly satiated" feeds).
+--
+-- FAMINE_CHECK_EVERY is OUR choice (a fight's worth of damage, not a game fact): no hunger reading
+-- is on record for how fast damage drains it. Both stamps must be older: the last reading
+-- (ataxiaTemp.hungerSeenAt, any SCORE) and the last check we sent (ataxiaTemp.famineCheckAt).
+local FAMINE_CHECK_EVERY = 40
+
+function ataxia_famineHungerCheck(why)
+  if not mnemFamine then return false, "no Famine" end
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne == true) then return false, "not in the tower" end
+  if ataxia and ataxia.settings and ataxia.settings.hornAuto == false then return false, "hornAuto is off" end
+  ataxiaTemp = ataxiaTemp or {}
+  local nowT = getEpoch()
+  if (nowT - (tonumber(ataxiaTemp.hungerSeenAt) or -math.huge)) < FAMINE_CHECK_EVERY then
+    return false, "hunger read less than " .. FAMINE_CHECK_EVERY .. " s ago"
+  end
+  if (nowT - (tonumber(ataxiaTemp.famineCheckAt) or -math.huge)) < FAMINE_CHECK_EVERY then
+    return false, "SCORE asked less than " .. FAMINE_CHECK_EVERY .. " s ago"
+  end
+  ataxiaTemp.famineCheckAt = nowT
+  send("score", false)
+  return true, tostring(why or "damage taken")
+end
+
+-- Under Famine in the tower our elixir, moss and potash heal 20% less (basher/018 FAMINE_HEAL 0.8),
+-- so a TIME wait for "one sip's worth" of healing lasts 1 / 0.8 = 1.25 times as long. Waits that
+-- compare REAL health (returnAt, recoverAt, escapeAt, K.healedUp's HEAL_BLOWS) are not stretched:
+-- they read the health we have, which already shows the cut.
+function ataxia_famineHealStretch()
+  if mnemFamine == true and ataxiaBasher ~= nil and ataxiaBasher.inMnemosyne == true then return 1.25 end
+  return 1
+end
+
+-- ---------------------------------------------------------------------------
 -- HEALING METABOLISM: THE SATIATION SKILL, BELOW AN HP THRESHOLD (v4.7.452; no food since v4.7.454)
 -- ---------------------------------------------------------------------------
 --

@@ -117,6 +117,22 @@ fight we have seen in a log.
   - On 2026-11-25 the maintainer had said to record these lines only. The 34 grabs of 2026-12-03 show
     the cost, and the fix is to our own timeout: no tactic changes.
 
+### Famine: "Taking damage has a chance to make you more hungry, and your healing received from elixirs, moss, and potash is reduced by 20%."
+- Source: `raw/live/2026-11-23_mnemosyne-affix-library.txt:20`. How often damage drains hunger is NOT
+  measured; the 40 s check below is OUR choice, not a game fact.
+- **Code:**
+  - The latch `mnemFamine` is set by trigger `mnemosyne/097` through `M.onFamineSeen` (`004_Parsers.lua`).
+  - Hunger is read from the SCORE row `| Hunger : <state>` only (`ataxia_hungerSeen`, trigger 374). Any
+    state below "utterly satiated" feeds (`ataxia_hornSatiate`, `misc_scripts/022_Horn_Of_Plenty.lua`).
+  - Feeds on each room's last kill (`ataxia_famineTopUp`, trigger 340), and since 2026-12-07 also during
+    the fight: `ataxia_famineHungerCheck` (`022`) sends `score` on a "Health lost" line (trigger 351 ->
+    `ataxia_hiddenHpTyped`, `basher/018_Hidden_Health.lua`) when Famine is up, we are in the tower,
+    `hornAuto` is not false, and both the last reading and the last check are 40 s old
+    (`FAMINE_CHECK_EVERY`).
+  - Sips and potash count 0.8 of their measure (`FAMINE_HEAL`, `basher/018`). The TIME waits for one sip
+    (`S.HIT_RUN_SIP_CLOCK` 4.4 s in `S._hitRunReady`, `K.SIP_WINDOW` 4.4 s in the kite's `K.landReady`) are
+    stretched 1.25 x by `ataxia_famineHealStretch` (`022`). Health-% gates read real health and are not.
+
 ### Permanent afflictions: Tenderised Flesh and Outcast
 - "You suffer permanent tenderskin and permanent sensitivity." / "You suffer from permanent
   disloyalty." (`raw/live/2026-11-23_mnemosyne-affix-library.txt`)

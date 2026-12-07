@@ -464,6 +464,9 @@ end
 function ataxia_hiddenHpTyped(amount, dtype)
   amount = tonumber(amount) or 0
   if amount <= 0 then return end
+  -- FAMINE: damage makes us hungrier; ask for the SCORE row now and then (misc_scripts/022). This
+  -- runs once per "Health lost" line, visible health or hidden.
+  if ataxia_famineHungerCheck then pcall(ataxia_famineHungerCheck, "damage taken") end
   local T = temp()
   local t = now()
   local link = tonumber(T.infernoLinkAt)

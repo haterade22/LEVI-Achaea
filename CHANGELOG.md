@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - v4.7.621: caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
+## 2026-12-07 - v4.7.621: Famine checks hunger in the fight, caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
 
 ### Caravan alerts
 
@@ -56,6 +56,18 @@ bold, the colour of our attacks that land (style guide, section 6, LANDED).
 
 **How.** New trigger `highlighting/077_Unleash_Blow.lua`. Its pattern stops at "blow at", and "you unleash"
 limits it to our own swing. Test: `test_highlight_unleash_blow.lua`.
+
+### Famine checks hunger in the fight
+
+**What the player sees.**
+- Under the Famine affix in the tower, a long fight or a boss no longer waits for the room to clear before hunger is read: when we take damage and neither a hunger reading nor a check is 40 s old, the system sends `score`, and any state below "utterly satiated" feeds as before.
+- The hit and run and the Magi kite wait 1.25 x as long for "one sip's worth" of healing under Famine (a sip heals 20% less).
+
+**Why.** The maintainer, 2026-12-07: Famine makes damage drain hunger and cuts elixir, moss and potash healing by 20%, so we must check hunger and eat more often in those wades. The 40 s interval is our own choice, not a game fact.
+
+**How.** `ataxia_famineHungerCheck` and `ataxia_famineHealStretch` in `misc_scripts/022_Horn_Of_Plenty.lua`; the check runs from `ataxia_hiddenHpTyped` (`basher/018`, trigger 351, once per "Health lost" line). Stamps are on `ataxiaTemp` (`famineCheckAt`). The sip clocks of `S._hitRunReady` (`009`) and the kite (`018`) use the stretch; health-percent gates are unchanged because they read real health. Test: `src_new/tests/test_famine_hunger_2026_12_07.lua`.
+
+---
 
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 
