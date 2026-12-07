@@ -339,12 +339,15 @@ the ripple):
 - **Fae-Lapse** (`highlighting/078`): "<denizen> blinks his|her|its eyes as he|she|it forgets what he|she|it was doing." (9 rows
   in `kb/raw/live/2026-12-07_fae_lapse_oracle_lines.txt`; "5% to give the denizen we attack amnesia, once in 5 s"). An on-attack proc, so it
   counts in `out.procs` over our attacks like the others. UNVERIFIED: that no other denizen line prints "forgets what he was doing".
+  Known limit (review of v4.7.626, PLAUSIBLE, not captured): the pattern matches the line for any denizen, so a
+  groupmate's Fae-Lapse proc that arrives inside our attack block counts as ours (at most 1 per attack). The count is an
+  upper bound in a group.
 - **Oracle** (`highlighting/079`, `R.onForesight`, `R.DODGE_LINES`): "Foresight alerts you to an imminent assault, and by the moon's will,
   the attack no longer is." ("3% for an attack against us to fully miss"). It is NOT an on-attack proc: its base is the attacks that came at
   us. The rip row has `dodge` (always, 0 too; the database column `ripples.dodge` is null for an older client's ripple, and
   `wade_stats.dodges` leaves such a ripple out). The base is `dodge` plus the ripple's landed hits (the sum of its `hits` rows: every
   "Health lost:" line with damage, a burn tick too), so the rate is a floor of the true share. The screen row (014 `procRow` through
-  `R.procLine`, the `procs` key of `insights.json`) reads `Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)`.
+  `R.procLine`, the `procs` key of `insights.json`) reads `Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)`.
 - **Legacy, Necrotic Aura and the cleave see only the basher's attacks**: their triggers (`denizen_attacks_misc_lines/021`, `024`, `026`)
   sit in the folder "Denizen Attacks / Misc Lines", which is on only while the basher is (`genrunning/003`). An attack made with the
   basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).

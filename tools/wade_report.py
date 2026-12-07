@@ -260,7 +260,7 @@ def dodge_line(boon, d):
     if not d["against"]:
         return "%s: no count yet (no attack against us recorded while held)" % boon
     rate = 100 * d["rate"]
-    return "%s: dodged %d of %d attacks (%s%%, %d ripple%s)" % (
+    return "%s: dodged %d of %d hits and dodges (%s%%, %d ripple%s)" % (
         boon, d["dodges"], d["against"], ("%.1f" % rate) if rate < 10 else ("%d" % round(rate)), d["ripples"], "" if d["ripples"] == 1 else "s")
 
 

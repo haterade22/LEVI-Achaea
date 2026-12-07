@@ -398,16 +398,24 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
 
   -- An escape wall (W.escapeWall) -- by name. The game calls it Utility; for us it is a defence.
   if name == "Maklak's Promise" and not ctx.held[name] then
-    -- The swarm's own check (009 S._bracers: the configured id, else the artefact); the plain one before 009 loads.
+    -- The swarm's own checks, as S._maklakWallable uses them (009): the wall needs the bracers AND the icewall and
+    -- leap settings on, and it adds nothing while Roll Hide or Terror of the Skies already sheds the followers.
+    -- Before 009 loads, only the plain bracers check.
     local S = M.swarm
-    local frost
+    local frost, wallOn, shed
     if S and S._bracers then frost = S._bracers("frost")
     elseif ataxia_bracers then frost = ataxia_bracers("frost") end
-    if frost ~= nil then
+    if S and S._icewallOn then wallOn = S._icewallOn() else wallOn = frost ~= nil end
+    shed = S and S._shedsPursuers and S._shedsPursuers() or false
+    if frost == nil then
+      r.effects[#r.effects + 1] = "no Bracers of Frost: no icewall, so it does nothing for us"
+    elseif not wallOn then
+      r.effects[#r.effects + 1] = "icewall or leap is off (mnem swarm): no wall, so it does nothing for us"
+    elseif shed then
+      r.effects[#r.effects + 1] = "Roll Hide or Terror of the Skies already sheds the followers"
+    else
       add(r, W.escapeWall, "a defence for us: our icewall stops the followers when we escape")
       r.effects[#r.effects + 1] = "icewall escape: non-boss denizens cannot follow"
-    else
-      r.effects[#r.effects + 1] = "no Bracers of Frost: no icewall, so it does nothing for us"
     end
   end
 

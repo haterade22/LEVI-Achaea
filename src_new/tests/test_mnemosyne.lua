@@ -10286,22 +10286,44 @@ describe("boon combos", function()
     local TEXT = "Non-boss denizens can now be impeded by icewalls." -- the boon screen, 2026-12-07
     local lib = { ["Maklak's Promise"] = { description = TEXT, category = "Utility", rarity = "rare" },
                   ["Plain Utility"] = { description = "Your steps are lighter.", category = "Utility", rarity = "rare" } }
-    local savedBracers = ataxia_bracers
-    withLibrary(lib, function()
-      ataxia_bracers = function(kind, id) return kind == "frost" and "bracers417868" or nil end
-      local mk = holding({}, function() return M.scoreBoon("Maklak's Promise") end)
-      local plain = holding({}, function() return M.scoreBoon("Plain Utility") end)
-      expect(mk.score - plain.score).toBe(50)
-      expect(table.concat(mk.effects, " "):find("icewall escape", 1, true) ~= nil).toBeTrue()
-      ataxia_bracers = function() return nil end
-      local bare = holding({}, function() return M.scoreBoon("Maklak's Promise") end)
-      expect(bare.score).toBe(plain.score)
-      expect(table.concat(bare.effects, " "):find("no Bracers of Frost", 1, true) ~= nil).toBeTrue()
-      ataxia_bracers = function(kind, id) return kind == "frost" and "bracers417868" or nil end
-      local held = holding({ "Maklak's Promise" }, function() return M.scoreBoon("Maklak's Promise") end)
-      expect(table.concat(held.effects, " "):find("icewall escape", 1, true)).toBeNil()
+    -- The swarm module (009) is replaced by a stand-in whose three answers each case sets; both globals are put back
+    -- even when an expect fails (all test files share one Lua state).
+    local savedBracers, savedSwarm = ataxia_bracers, M.swarm
+    local bracers, wallOn, shed = "bracers417868", true, false
+    local ok, err = pcall(function()
+      M.swarm = { _bracers = function() return bracers end, _icewallOn = function() return wallOn end,
+                  _shedsPursuers = function() return shed end }
+      withLibrary(lib, function()
+        local function score(heldList) return holding(heldList or {}, function() return M.scoreBoon("Maklak's Promise") end) end
+        local function says(r, text) return table.concat(r.effects, " "):find(text, 1, true) ~= nil end
+        local plain = holding({}, function() return M.scoreBoon("Plain Utility") end)
+        local mk = score()
+        expect(mk.score - plain.score).toBe(50)
+        expect(says(mk, "icewall escape")).toBeTrue()
+        wallOn = false                                   -- mnem swarm leap off (or icewall off): no wall
+        local off = score()
+        expect(off.score).toBe(plain.score)
+        expect(says(off, "icewall or leap is off")).toBeTrue()
+        wallOn, shed = true, true                        -- Roll Hide or Terror of the Skies held
+        local hidden = score()
+        expect(hidden.score).toBe(plain.score)
+        expect(says(hidden, "already sheds the followers")).toBeTrue()
+        shed, bracers = false, nil                       -- no Bracers of Frost
+        local bare = score()
+        expect(bare.score).toBe(plain.score)
+        expect(says(bare, "no Bracers of Frost")).toBeTrue()
+        bracers = "bracers417868"
+        expect(says(score({ "Maklak's Promise" }), "icewall escape")).toBeFalse()
+        -- Before 009 loads: the plain bracers check alone.
+        M.swarm = nil
+        ataxia_bracers = function(kind) return kind == "frost" and "bracers417868" or nil end
+        expect(score().score - plain.score).toBe(50)
+        ataxia_bracers = function() return nil end
+        expect(score().score).toBe(plain.score)
+      end)
     end)
-    ataxia_bracers = savedBracers
+    ataxia_bracers, M.swarm = savedBracers, savedSwarm
+    if not ok then error(err, 0) end
   end)
 
   -- v4.7.363, user: "the best boon or gravedigger should be highest in score"

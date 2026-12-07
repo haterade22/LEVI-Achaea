@@ -1553,10 +1553,10 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     local text = { ["Fae-Lapse"] = "There is a 5% chance you give the denizen you are attacking amnesia. This may only occur every 5 seconds.",
                    ["Oracle"] = "The Moon grants you the gift of foresight: attacks against you have a 3% chance to fully miss." }
     local ins = file(45)
-    ins.procs.Magi = { ["Fae-Lapse"] = "Fae-Lapse: 4.8% of our attacks (42)", Oracle = "Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)" }
+    ins.procs.Magi = { ["Fae-Lapse"] = "Fae-Lapse: 4.8% of our attacks (42)", Oracle = "Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)" }
     local shown = offer(ins, text)
     expect(find(shown, "Fae-Lapse: 4.8% of our attacks (42)")).toBeTrue()
-    expect(find(shown, "Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)")).toBeTrue()
+    expect(find(shown, "Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)")).toBeTrue()
     for _, t in ipairs(shown) do if #t > 60 then error("not short: " .. t, 0) end end
     ins.procs.Magi = {}
     shown = offer(ins, text)

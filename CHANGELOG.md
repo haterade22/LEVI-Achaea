@@ -2,25 +2,11 @@
 
 ---
 
-## 2026-12-07 - vNEXT: Maklak's Promise scores as an escape defence
-
-**What changed.** On the boon screen, Maklak's Promise ("Non-boss denizens can now be impeded by icewalls.") scores 50
-more while we hold Bracers of Frost and do not hold the boon. Its row says "icewall escape: non-boss denizens cannot
-follow". Without the bracers it scores as before and says "no Bracers of Frost: no icewall, so it does nothing for us".
-
-**Why.** The maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a
-defensive boon for our system to be able to put up icewalls and escape when needed to". Our swarm escape and hit and run
-already wall the door with it (mnemosyne/009 `S._maklakWalls`); only the score treated it as plain utility.
-
-**How.** `M.BOON_WEIGHTS.escapeWall` (50) in mnemosyne/014, by name, like `ownFood`. The bracers check is the swarm's
-own (`S._bracers("frost")`), else `ataxia_bracers("frost")`. Test: test_mnemosyne.lua, "Maklak's Promise: an escape
-wall ...".
-
-## 2026-12-07 - vNEXT: the boon screen counts Fae-Lapse's amnesia and Oracle's dodges
+## 2026-12-07 - v4.7.626: the boon screen counts Fae-Lapse's amnesia and Oracle's dodges; Maklak's Promise scores as an escape defence
 
 **What changed.** A new trigger (`highlighting/078`) counts each Fae-Lapse amnesia line in the wade log and paints it goldenrod. A
 second (`highlighting/079`) counts each Oracle dodge line per ripple (`dodge` on the rip row) and paints it goldenrod. The boon screen
-shows `Fae-Lapse: 4.8% of our attacks (42)` and `Oracle: dodged 4 of 212 attacks (1.9%, 12 ripples)` once the analysis has them. The
+shows `Fae-Lapse: 4.8% of our attacks (42)` and `Oracle: dodged 4 of 212 hits and dodges (1.9%, 12 ripples)` once the analysis has them. The
 analysis (`wade_stats.dodges`, a new `ripples.dodge` column) computes the Oracle rate.
 
 **Why.** The maintainer, 2026-12-07, on a screen that offered Fae-Lapse and Oracle: "We should know how many times we deliver amnesia
@@ -31,6 +17,19 @@ to the mob and how many times we dodged a mobs attack, that is important to show
 **How.** Fae-Lapse is an on-attack proc: it counts once an attack, over our attacks. Oracle stops an attack against us, so its base is the
 attacks that came at us: the hits that landed plus the dodges. A burn tick is a landed hit too, so the rate is a floor. A ripple that an
 older client wrote has no `dodge` and is left out. The numbers appear after the next wade analysis and a reimport.
+
+**Maklak's Promise.** On the boon screen, Maklak's Promise ("Non-boss denizens can now be impeded by icewalls.") scores 50
+more while we hold Bracers of Frost, the icewall and leap settings are on, no Roll Hide or Terror of the Skies already
+sheds the followers, and we do not hold the boon. Its row says "icewall escape: non-boss denizens cannot
+follow". Otherwise it scores as before, and its row names the reason (no bracers; icewall or leap off; already shed).
+
+**Maklak's Promise, why.** The maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a
+defensive boon for our system to be able to put up icewalls and escape when needed to". Our swarm escape and hit and run
+already wall the door with it (mnemosyne/009 `S._maklakWalls`); only the score treated it as plain utility.
+
+**Maklak's Promise, how.** `M.BOON_WEIGHTS.escapeWall` (50) in mnemosyne/014, by name, like `ownFood`. The checks are the swarm's own, as
+`S._maklakWallable` uses them (`S._bracers`, `S._icewallOn`, `S._shedsPursuers`); before 009 loads, `ataxia_bracers("frost")`. Test: test_mnemosyne.lua, "Maklak's Promise: an escape
+wall ...".
 
 ## 2026-12-07 - v4.7.625: the bash round as one server alias (stage A, off by default)
 

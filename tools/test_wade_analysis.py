@@ -1636,9 +1636,9 @@ class CritAndProcs(unittest.TestCase):
         # ripple 3 has no dodge counter (an older client): its 500 hits are not a base
         self.assertEqual((d["ripples"], d["dodges"], d["landed"], d["against"], d["chance"]), (2, 4, 196, 200, 3))
         self.assertAlmostEqual(d["rate"], 0.02)
-        self.assertEqual(report.dodge_line("Oracle", d), "Oracle: dodged 4 of 200 attacks (2.0%, 2 ripples)")
+        self.assertEqual(report.dodge_line("Oracle", d), "Oracle: dodged 4 of 200 hits and dodges (2.0%, 2 ripples)")
         self.assertEqual(report.hits_export({"dodges": {"Magi": {"Oracle": d}}})["procs"]["Magi"]["Oracle"],
-                         "Oracle: dodged 4 of 200 attacks (2.0%, 2 ripples)")
+                         "Oracle: dodged 4 of 200 hits and dodges (2.0%, 2 ripples)")
         self.assertNotIn("Oracle", stats.procs(self.dodge_data()).get("Magi", {}), "a dodge is not an on-attack proc")
 
     def test_oracle_with_no_hit_and_no_dodge_says_no_count(self):
