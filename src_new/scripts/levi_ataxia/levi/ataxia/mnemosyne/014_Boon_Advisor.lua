@@ -674,16 +674,20 @@ function M.offenceEffect(desc)
     any = true
     e.types[t] = x
   end
-  -- Speed, for the resource that it names.
+  -- Speed, for the resource that it names. A "slower" is a negative pct (Slow And Steady: "You deal 25% bonus damage but your
+  -- balance and equilibrium recover 5% slower"; the v4.7.620 screen read only its +25%, 2026-12-07).
   for _, sp in ipairs({ { "you attack%s+(%d+)%%%s+faster", "both" }, { "balance and equilibrium recover%s+(%d+)%%%s+faster", "both" },
       { "recover balance and equilibrium%s+(%d+)%%%s+faster", "both" }, { "equilibrium recovers%s+(%d+)%%%s+faster", "eq" },
       { "balance recovers%s+(%d+)%%%s+faster", "bal" }, { "(%d+)%%%s+faster balance recovery", "bal" },
-      { "balance recovery is increased by%s+(%d+)%%", "bal" } }) do
+      { "balance recovery is increased by%s+(%d+)%%", "bal" },
+      { "you attack%s+(%d+)%%%s+slower", "both", -1 }, { "balance and equilibrium recover%s+(%d+)%%%s+slower", "both", -1 },
+      { "recover balance and equilibrium%s+(%d+)%%%s+slower", "both", -1 }, { "equilibrium recovers%s+(%d+)%%%s+slower", "eq", -1 },
+      { "balance recovers%s+(%d+)%%%s+slower", "bal", -1 } }) do
     local s, _, num = low:find(sp[1])
     if s then
       any = true
       local c = condAt(low, s)
-      if c then e.conds[#e.conds + 1] = c else e.speed = { pct = tonumber(num), res = sp[2] } end
+      if c then e.conds[#e.conds + 1] = c else e.speed = { pct = (sp[3] or 1) * tonumber(num), res = sp[2] } end
       break
     end
   end
@@ -750,8 +754,8 @@ function M.offenceGain(e, row, ability)
     local r = e.speed.res == "eq" and eq or e.speed.res == "bal" and (1 - eq) or 1
     g.dS = a * r * e.speed.pct / 100
     local what = ({ eq = "equilibrium", bal = "balance", both = "speed" })[e.speed.res]
-    g.said[#g.said + 1] = e.speed.res == "both" and string.format("+%d%% speed", e.speed.pct)
-      or string.format("+%d%% %s (%d%% of attacks)", e.speed.pct, what, math.floor(r * 100 + 0.5))
+    g.said[#g.said + 1] = e.speed.res == "both" and string.format("%+d%% speed", e.speed.pct)
+      or string.format("%+d%% %s (%d%% of attacks)", e.speed.pct, what, math.floor(r * 100 + 0.5))
     g.assume[#g.assume + 1] = string.format("if the rate is x%.2f", 1 + e.speed.pct / 100)
   end
   g.dR = (1 + g.dD) * (1 + g.dS) - 1
@@ -796,6 +800,36 @@ local function procRow(R, class, r)
   return nil
 end
 
+-- NO RIPPLES OF THIS CLASS YET (the maintainer, 2026-12-07: "We need to update this to calculate how much they increases our DPS",
+-- on a Runewarden boon screen with 0 recorded ripples). The dps from the boon's text alone: a damage and a speed that act on all
+-- of it need no data (all of our damage taken as attacks, both resources). A crit needs our crit rate and tiers: those come with
+-- our level and gear more than with the class, so the class with the most recorded ripples lends them, and the row names it.
+-- A type or an ability share is the class's own, so it gives no number here. Shown, never scored.
+local function textGain(e, class, ripple)
+  if not e then return nil end
+  local t = { types = {}, conds = {}, all = e.all }
+  if e.speed and e.speed.res == "both" then t.speed = e.speed end
+  local lend, who
+  if e.crit or e.critDmg then
+    local R = ataxiaWades
+    local off = R and R.insights and R.insights().off
+    for cls in pairs(type(off) == "table" and off or {}) do
+      if type(cls) == "string" and cls:lower() ~= tostring(class or ""):lower() then
+        local row = R.offence(cls, ripple, OFFENCE_LEAST)
+        if row and (not lend or (tonumber(row.n) or 0) > (tonumber(lend.n) or 0)) then lend, who = row, cls end
+      end
+    end
+    if lend then t.crit, t.critDmg = e.crit, e.critDmg end
+  end
+  if not (t.all or t.speed or t.crit or t.critDmg) then return nil end
+  local row = { p = lend and lend.p or 0, m = lend and lend.m or 2, a = 1, eq = 1, f = 0, apk = 0 }
+  local g = M.offenceGain(t, row)
+  local basis = lend and string.format("%s crits: %d%% at x%.1f, %d ripples", who, pctOf(tonumber(lend.p) or 0),
+    tonumber(lend.m) or 2, tonumber(lend.n) or 0) or "from the text"
+  local why = table.concat(g.said, ", ") .. (#g.assume > 0 and (", " .. table.concat(g.assume, ", ")) or "")
+  return "with it: " .. dpsText(g.dR) .. " (" .. why .. "; " .. basis .. ")"
+end
+
 -- The rows for one scored option (r from M.scoreBoon): what we measured, and what the boon does to it. ONE SHORT LINE A FACT
 -- (the maintainer, 2026-12-04: "We can be short and concise"): the name, the one number, its base in brackets. The details (attacks a
 -- ripple, the mean multiplier, the stated chance) are in the wade report, "Our hits".
@@ -823,6 +857,8 @@ function M.offenceRows(r, ctx, class)
     local none = (tonumber(all) or 0) == 0 and not (ataxia and ataxia.settings and ataxia.settings.seebalances == true)
     out[#out + 1] = none and "our hits: not recorded (aconfig seebalances on)"
       or string.format("our hits: %d ripples recorded (%d needed)", tonumber(all) or 0, OFFENCE_LEAST)
+    local guess = textGain(e, class, ctx.ripple)
+    if guess then out[#out + 1] = fit(guess) end
     return out
   end
   local n, apk = tonumber(row.n) or 0, tonumber(row.apk)

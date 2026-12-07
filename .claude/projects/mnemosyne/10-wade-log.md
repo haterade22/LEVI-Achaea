@@ -373,6 +373,8 @@ Legacy, Fulcrum's Legacy, Boon of the Lord Dragon and Arcane Mastery on the test
     Legacy: 9.5% of our attacks (42)
     Baron's Bro: 0.0% of our crits (3)
     our hits: 6 ripples recorded (10 needed)
+    with it: +19% dps (+25% damage, -5% speed, if the rate is x0.95; from the text)
+    with it: +6.0% dps (+3% crit chance, if it adds 3 points; Magi crits: 42% at x13.0, 45 ripples)
     our hits: not recorded (aconfig seebalances on)
     GUST: no count yet (never held in 55 ripples)
     Baron's Bro: no count yet (never held in a recorded ripple)
@@ -386,7 +388,12 @@ one gains less. Crit damage +y% is ASSUMED to multiply a crit hit: dD = a p M y 
 always: dD = x/100; one type: x/100 x our share of it; one skill: x/100 x that skill's share. Speed +x% is ASSUMED to be a rate of x
 (1 + x/100) for the resource that our attacks wait on: dS = a r x/100, r the share of attacks that it ends. A condition gives no number.
 dR = (1 + dD)(1 + dS) - 1; fights are shorter by s = 1 - 1/(1 + dR), a ripple by f s (the `with it:` line), and a kill takes K/(1 + dD)
-attacks (in `M.offenceGain`, `apk`; no longer on the screen). **The score does not change** (test "the score never moves"): a score needs one
+attacks (in `M.offenceGain`, `apk`; no longer on the screen). A slower speed ("recover 5% slower", Slow And Steady) is x = -5, a
+rate of x0.95 (v4.7.621; before, the boon's speed half was not read). **With fewer than 10 ripples of the class we play** (the
+maintainer, 2026-12-07: "calculate how much they increases our DPS", on a Runewarden screen with none), `textGain` (014) still gives
+the `with it:` dps, from the text: all damage as attacks (a = 1), a speed only when it names both resources, no type or skill share
+(those are the class's own), and a crit with the p and M of the class that has the most recorded ripples, named on the row (crits come
+with our level and gear more than with the class; an ASSUMPTION). No such class: a crit gives no number. **The score does not change** (test "the score never moves"): a score needs one
 scale for health saved and time saved, and these numbers are its first half.
 
 **One exception: a boost to one damage type moves the score** (the masteries; the maintainer, 2026-12-04: "these should state that and be

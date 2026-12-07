@@ -1349,6 +1349,34 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(kills).toBe(3)                                  -- once under each of the three boons
   end)
 
+  -- SLOW AND STEADY (the maintainer's screen, 2026-12-07, Runewarden; text verbatim from that screen): "+25% damage" was read,
+  -- the "5% slower" was not, and with no Runewarden ripples the screen had no dps at all. "calculate how much they increases our DPS"
+  local SLOW = { ["Slow And Steady"] = "You deal 25% bonus damage but your balance and equilibrium recover 5% slower.",
+    ["Lady Luck's Legacy"] = "The memory of Luckbinder grants you 3% increased critical strike chance." }
+
+  it("a slower speed is read as a loss: Slow And Steady with our numbers", function()
+    -- dD = 0.25; dS = 0.69 x 1 x -0.05 = -0.0345; dR = 1.25 x 0.9655 - 1 = 20.7%; fights 1 - 1/1.207 = 17.1% shorter; x 0.48 = 8%
+    local shown = offer(file(45), SLOW)
+    expect(find(shown, "with it: ripples 8% faster (+21% dps, if the rate is x0.95)")).toBeTrue()
+  end)
+
+  it("no ripples of this class: the dps from the text, a crit with the crits of the class that has them", function()
+    local shown = offer(file(45), SLOW, "Runewarden")
+    expect(find(shown, "our hits: not recorded (aconfig seebalances on)")).toBeTrue()
+    -- 1.25 x 0.95 - 1 = 18.75%: no data needed
+    expect(find(shown, "with it: +19% dps (+25% damage, -5% speed, if the rate is x0.95; from the text)")).toBeTrue()
+    -- the Magi's crits, all damage as attacks: 0.03 x 12 / (1 + 0.417 x 12) = 6.0%
+    expect(find(shown, "with it: +6.0% dps (+3% crit chance, if it adds 3 points; Magi crits: 42% at x13.0, 45 ripples)")).toBeTrue()
+  end)
+
+  it("no ripples anywhere: a crit has no number, a damage still has one", function()
+    local shown = offer(file(6), SLOW, "Runewarden")
+    expect(find(shown, "with it: +19% dps (+25% damage, -5% speed, if the rate is x0.95; from the text)")).toBeTrue()
+    for _, t in ipairs(shown) do
+      if t:find("crit chance", 1, true) then error("a crit number with no crits recorded: " .. t, 0) end
+    end
+  end)
+
   it("a proc boon: its count, no count yet, or no trigger to count it", function()
     local shown = offer(file(45))
     expect(find(shown, "Legacy: 9.5% of our attacks (42)")).toBeTrue()

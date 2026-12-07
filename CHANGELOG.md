@@ -2,7 +2,22 @@
 
 ---
 
-## 2026-12-07 - v4.7.621: our "unleash a ... blow" swing is highlighted as a hit
+## 2026-12-07 - v4.7.621: the dps of an offence boon also with no hits of our class, and our "unleash ... blow" highlighted
+
+### The dps of an offence boon
+
+**What changed.** Under an offence boon the advisor now prints its dps change also when the class that we play has fewer than
+10 recorded ripples: "with it: +19% dps (+25% damage, -5% speed, if the rate is x0.95; from the text)". A crit chance uses the crit
+rate and tiers of the class with the most recorded ripples, and the row names that class. "Recover 5% slower" is now read as a
+speed loss; before, Slow And Steady counted only its +25%.
+
+**Why.** The maintainer, 2026-12-07, on a Runewarden boon screen (Lady Luck's Legacy, Slow And Steady): "We need to update this to
+calculate how much they increases our DPS". Runewarden had 0 recorded ripples, so the screen showed no dps.
+
+**How.** `mnemosyne/014`: `M.offenceEffect` reads "slower" as a negative speed; `textGain` builds the row when `R.offence` has
+none. Shown, never scored. Tests: `test_wade_log.lua` (3 new cases; each part broken back fails a case).
+
+### Our "unleash a ... blow" swing
 
 **What changed.** The line "Drawing back <weapon>, you unleash a <word> blow at <target>." is now chartreuse and
 bold, the colour of our attacks that land (style guide, section 6, LANDED).
