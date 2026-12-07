@@ -1,0 +1,468 @@
+Source: the maintainer's own client (Leviticus, Magi), 2026-12-07 11:45, asked through Mudlet by session achaea-37 (claim card-database, Mike's GO via the PM). Game text, verbatim. Left out: our prompts, MORE lines, the echoes of our client, and the fight rows of the wade that came between the pages.
+
+== TALISMAN INFO AEGIS ==
+Name: a declaration of hostility
+Keyword: aegis
+Brief: While carrying this declaration, you will receive a 1.5% bonus to critical hits against denizens that hold 
+------------ feelings of hatred towards you.
+Pieces:
+(1) the paper for a declaration of hostility (declarationpaper), level 1
+(1) the text for a declaration of hostility (declarationtext), level 1
+(1) the signature for a declaration of hostility (declarationsignature), level 1
+(1) the seal for a declaration of hostility (declarationseal), level 1
+Set: eldergods
+Description: While carrying this declaration, you will receive a 1.5% bonus to critical hits against denizens that hold 
+------------ feelings of hatred towards you.
+
+== TALISMAN INFO AURORA ==
+Name: a tear of Ethian
+Keyword: aurora
+Brief: THROW this tear and all in your current room and those adjacent will be unphased (including you). In addition, 
+------------ everyone unphased in your area will then be revealed as if they had been illuminated by a star sigil.
+Pieces:
+(1) the radiance for Ethian's shining tear (ethiantearradiance), level 1
+(1) the stone for Ethian's shining tear (ethiantearstone), level 1
+(1) the light for Ethian's shining tear (ethiantearlight), level 1
+(1) the strata for Ethian's shining tear (ethiantearstrata), level 1
+Set: moderngods
+Description: THROW this tear and all in your current room and those adjacent will be unphased (including you). In 
+------------ addition, everyone unphased in your area will then be revealed as if they had been illuminated by a star sigil.
+
+== TALISMAN INFO CONTENDERSFIGURINE ==
+Name: a featureless battle figurine
+Keyword: contendersfigurine
+Brief: TURN <figurine> <player> and this battle figurine will change to resemble the player and fight according to their
+------------ abilities!
+Pieces:
+(1) The head for a featureless figurine (contenderfigurinehead), level 1
+(1) The arms for a featureless figurine (contenderfigurinearms), level 1
+(1) The legs for a featureless figurine (contenderfigurinelegs), level 1
+(1) The body for a featureless figurine (contenderfigurinebody), level 1
+Set: contenders
+Description: TURN <figurine> <player> and this battle figurine will change to resemble the player and fight according to
+------------ their abilities!
+
+== TALISMAN INFO CRYPTWORM ==
+Name: a withered crypt worm
+Keyword: cryptworm
+Brief: This worm can be ridden into battle.
+Pieces:
+(1) The head of a crypt worm (cryptwormhead), level 1
+(1) The body of a crypt worm (cryptwormbody), level 1
+(1) The fangs of a crypt worm (cryptwormfangs), level 1
+(1) The binding for a crypt worm (cryptwormbinding), level 1
+Set: underworld
+Description: This worm can be ridden into battle.
+
+== TALISMAN INFO CULLINGBLADE ==
+Name: the culling blade
+Keyword: cullingblade
+Brief: While wielding this blade you may utilise a special battlerage attack with the REAP command. This will strike 
+------------ your specified target and a second creature in your location of the same type (REAP UNDEAD) for instance. On the 
+------------ dangerous planes of Annwyn and Underworld, reap will hit a third target as well. This consumes the same amount of rage 
+------------ and rage balance as a standard high damage rage attack, and also does the same damage.
+Pieces:
+(1) The hilt for a culling blade (cullingbladehilt), level 1
+(1) The edge of a culling blade (cullingbladeedge), level 1
+(1) The metal for a culling blade (cullingblademetal), level 1
+(1) The curse for a culling blade (cullingbladecurse), level 1
+Set: underworld
+Description: While wielding this blade you may utilise a special battlerage attack with the REAP command. This will 
+------------ strike your specified target and a second creature in your location of the same type (REAP UNDEAD) for instance. On the 
+------------ dangerous planes of Annwyn and Underworld, reap will hit a third target as well. This consumes the same amount of rage 
+------------ and rage balance as a standard high damage rage attack, and also does the same damage.
+
+== TALISMAN INFO CUSTODYTALISMAN ==
+Name: a talisman of custody
+Keyword: custodytalisman
+Brief: BREAK the talisman to break off a piece, which you can then hand to an adventurer with less experience than 
+------------ yourself. If that adventurer dies while you are both in the realms, while you are wearing the talisman of custody, you 
+------------ will take their experience loss in their place. Each time you use the talisman each month, the experience cost will 
+------------ increase: at first you will only lose the same experience they would. After ten deaths, you will lose 10% of the 
+------------ experience they would and 90% of the experience loss you would have suffered had you died yourself in their place. The 
+------------ talisman will break on the tenth death, but it recharges all of its uses once a month. SHAKE the talisman to make it 
+------------ whole again if you change your mind, and TOUCH it to see who currently holds the piece.
+Pieces:
+(1) The left half of a custody talisman (custodyleft), level 1
+(1) The right half of a custody talisman (custodyright), level 1
+(1) The centre of a custody talisman (custodycentre), level 1
+(1) The binding for a custody talisman (custodybinding), level 1
+Set: underworld
+Description: BREAK the talisman to break off a piece, which you can then hand to an adventurer with less experience than
+------------ yourself. If that adventurer dies while you are both in the realms, while you are wearing the talisman of custody, you 
+------------ will take their experience loss in their place. Each time you use the talisman each month, the experience cost will 
+------------ increase: at first you will only lose the same experience they would. After ten deaths, you will lose 10% of the 
+------------ experience they would and 90% of the experience loss you would have suffered had you died yourself in their place. The 
+------------ talisman will break on the tenth death, but it recharges all of its uses once a month. SHAKE the talisman to make it 
+------------ whole again if you change your mind, and TOUCH it to see who currently holds the piece.
+
+== TALISMAN INFO DEUCALION ==
+Name: a tattered swatch of cloth
+Keyword: deucalion
+Brief: While carrying this cloth all of your non critical strikes against denizens not upon the prime plane have a 33% 
+------------ chance to gain a 5% damage bonus.
+Pieces:
+(1) the thread for a tattered swatch of cloth (deucalioncloththread), level 1
+(1) the smoke for a tattered swatch of cloth (deucalionclothsmoke), level 1
+(1) a piece of tattered cloth (deucalionclothcloth), level 1
+(1) the enchantment for a tattered swatch of cloth (deucalionclothenchantment), level 1
+Set: moderngods
+Description: While carrying this cloth all of your non critical strikes against denizens not upon the prime plane have a
+------------ 33% chance to gain a 5% damage bonus.
+
+== TALISMAN INFO DRAGONSKINPACK ==
+Name: a Dragonskin pack
+Keyword: dragonskinpack
+Brief: This special backpack is both lidded and will never decay. It also holds more items than a normal backpack.
+Pieces:
+(1) blue Dragon scales (packscales), level 1
+(1) some backpack straps (packstraps), level 1
+(1) a backpack lining (packlining), level 1
+(1) backpack thread (packthread), level 1
+(1) backpack leather (packleather), level 1
+Set: Wonders
+Description: This special backpack is both lidded and will never decay. It also holds more items than a normal backpack.
+
+== TALISMAN INFO FAEMIRROR ==
+Name: a mirror of fae perception
+Keyword: faemirror
+Brief: Possessing this mirror will allow you to perceive how many other individuals stand alongside someone who you scry
+------------ via the farsee ability.
+Pieces:
+(1) the glass for a mirror of fae perception (faemirrorglass), level 1
+(1) the crystal for a mirror of fae perception (faemirrorcrystal), level 1
+(1) the handle for a mirror of fae perception (faemirrorhandle), level 1
+(1) the script for a mirror of fae perception (faemirrorscript), level 1
+Set: planes
+Description: Possessing this mirror will allow you to perceive how many other individuals stand alongside someone who 
+------------ you scry via the farsee ability.
+
+== TALISMAN INFO FINALITYRING ==
+Name: a ring of finality
+Keyword: finalityring
+Brief: This is a signet ring artefact themed for the Black Wave.
+Pieces:
+(1) The band for a ring of finality (signetband), level 1
+(1) The bezel for a ring of finality (signetbezel), level 1
+(1) The carving for a ring of finality (signetcarving), level 1
+(1) The marks for a ring of finality (signetmarks), level 1
+Set: blackwave
+Description: This is a signet ring artefact themed for the Black Wave.
+
+== TALISMAN INFO ISLANDWINGS ==
+Name: a scintillating pair of cascading wings
+Keyword: islandwings
+Brief: These wings are enchanted to take you to a special clouds room with exits to Shala Khulia, Polyargos, Mysia, 
+------------ Ulangi, Minos, Eirenwaar, Tasur'ke, and shipwrecks in the Tears of Sarapis.
+Pieces:
+(1) the left wing of a scintillating pair of cascading wings (islandwingsleft), level 1
+(1) the right wing of a scintillating pair of cascading wings (islandwingsright), level 1
+(1) the binding thread of a scintillating pair of cascading wings (islandwingsthread), level 1
+(1) the shoulder straps of a scintillating pair of cascading wings (islandwingsstraps), level 1
+Set: Seafaring
+Description: These wings are enchanted to take you to a special clouds room with exits to Shala Khulia, Polyargos, 
+------------ Mysia, Ulangi, Minos, Eirenwaar, Tasur'ke, and shipwrecks in the Tears of Sarapis.
+
+== TALISMAN INFO IVORYWARHORN ==
+Name: a Warhorn of Heroes
+Keyword: ivorywarhorn
+Brief: Challenges another adventurer to a valorous duel. Simply DECLARE CHALLENGE <person> to broadcast your challenge 
+------------ to the world. The intended target can then ACCEPT or DECLINE your CHALLENGE.
+Pieces:
+(1) a mouthpiece of a Warhorn of Heroes (ivoryhornmouthpiece), level 1
+(1) the fittings of a Warhorn of Heroes (ivoryhornfittings), level 1
+(1) the left side of a Warhorn of Heroes (ivoryhornleft), level 1
+(1) the right side of a Warhorn of Heroes (ivoryhornright), level 1
+Set: Marks
+Description: Challenges another adventurer to a valorous duel. Simply DECLARE CHALLENGE <person> to broadcast your 
+------------ challenge to the world. The intended target can then ACCEPT or DECLINE your CHALLENGE.
+
+== TALISMAN INFO LILY ==
+Name: a clouded glass lily
+Keyword: lily
+Brief: By dropping the lily - inspired by the lilies used in the Landmarking that ended several hundred years ago, you 
+------------ will get a short-term boost or hinderance to critical hit bonus. Getting a boost is more likely than being hindered.
+Pieces:
+(1) glass lily petals (lilypetals), level 1
+(1) a glass lily stem (lilystem), level 1
+(1) a glass lily stamen (lilystamen), level 1
+(1) a glass lily bulb (lilybulb), level 1
+(1) a glass lily pistil (lilypistil), level 1
+Set: Historical
+Description: By dropping the lily - inspired by the lilies used in the Landmarking that ended several hundred years ago,
+------------ you will get a short-term boost or hinderance to critical hit bonus. Getting a boost is more likely than being hindered.
+
+== TALISMAN INFO LODESTONE ==
+Name: a dwarven lodestone
+Keyword: lodestone
+Brief: DROP this lodestone in a mine you own and all miners shall receive increased experience.
+Pieces:
+(1) The top of a dwarven lodestone (lodestonetop), level 1
+(1) The left fragment of a dwarven lodestone (lodestoneleft), level 1
+(1) The base of a dwarven lodestone (lodestonebase), level 1
+(1) The right fragment of a dwarven lodestone (lodestoneright), level 1
+Set: races
+Description: DROP this lodestone in a mine you own and all miners shall receive increased experience.
+
+== TALISMAN INFO MAYAFIGURINE ==
+Name: a figurine of the suffering Maya
+Keyword: mayafigurine
+Brief: This figurine of the mother of humanity shall allow excess damage from your greatest critical hits to carry over 
+------------ to the next attack, if you strike swiftly.
+Pieces:
+(1) The head of a figurine of the suffering Maya (figurinehead), level 1
+(1) The arms of a figurine of the suffering Maya (figurinearms), level 1
+(1) The torso of a figurine of the suffering Maya (figurinetorso), level 1
+(1) The legs of a figurine of the suffering Maya (figurinelegs), level 1
+Set: races
+Description: This figurine of the mother of humanity shall allow excess damage from your greatest critical hits to carry
+------------ over to the next attack, if you strike swiftly.
+
+== TALISMAN INFO OURANIA ==
+Name: a comet-etched barb
+Keyword: ourania
+Brief: While carrying this barb, meteor arrows you fire will strike your target even if they flee indoors. They must 
+------------ still be outdoors when you initially fire the meteors, and this only applies to arrows (not star tarot or similar).
+Pieces:
+(1) the blade for a comet-etched barb (cometbarbblade), level 1
+(1) the glyphs for a comet-etched barb (cometbarbglyphs), level 1
+(1) the darkness for a comet-etched barb (cometbarbdarkness), level 1
+(1) the sigils for a comet-etched barb (cometbarbsigils), level 1
+Set: moderngods
+Description: While carrying this barb, meteor arrows you fire will strike your target even if they flee indoors. They 
+------------ must still be outdoors when you initially fire the meteors, and this only applies to arrows (not star tarot or similar).
+
+== TALISMAN INFO PANPIPES ==
+Name: crystalline panpipes
+Keyword: panpipes
+Brief: These enchanted pipes are powerful indeed. You may PLAY PANPIPES <dream>, and all who hear the panpipes shall see
+------------ that dream next time they sleep and would normally dream. Additionally, these panpipes will induce sleep in all that 
+------------ hear them, stripping the insomnia defence if present and causing the hearer to fall asleep if it is not.
+Pieces:
+(1) The pipes for a set of crystalline panpipes (panpipepipes), level 1
+(1) the feathers for a set of crystalline panpipes (panpipefeathers), level 1
+(1) The hair for a set of crystalline panpipes (panpipehair), level 1
+(1) The flutes for a set of crystalline panpipes (panpipeflutes), level 1
+Set: races
+Description: These enchanted pipes are powerful indeed. You may PLAY PANPIPES <dream>, and all who hear the panpipes 
+------------ shall see that dream next time they sleep and would normally dream. Additionally, these panpipes will induce sleep in 
+------------ all that hear them, stripping the insomnia defence if present and causing the hearer to fall asleep if it is not.
+
+== TALISMAN INFO PHAESTUS ==
+Name: a finishing hammer
+Keyword: phaestus
+Brief: SMITE GROUND WITH HAMMER to strip all magical shields in the location, and knock any who lost their shield prone.
+------------ This has a one minute cooldown.
+Pieces:
+(1) the handle for a finishing hammer (finishinghammerhandle), level 1
+(1) the head for a finishing hammer (finishinghammerhead), level 1
+(1) the grip for a finishing hammer (finishinghammergrip), level 1
+(1) the runes for a finishing hammer (finishinghammerrunes), level 1
+Set: eldergods
+Description: SMITE GROUND WITH HAMMER to strip all magical shields in the location, and knock any who lost their shield 
+------------ prone. This has a one minute cooldown.
+
+== TALISMAN INFO PLATINUMWHISTLE ==
+Name: a platinum whistle
+Keyword: platinumwhistle
+Brief: This is a special whistle which will call all of your pets to you at once.
+Pieces:
+(1) a whistle mouthpiece (whistlemouth), level 1
+(1) a whistle's flue (whistleflue), level 1
+(1) a whistle reed (whistlereed), level 1
+(1) a whistle's top pipe (whistletoppipe), level 1
+(1) a whistle's bottom pipe (whistlelowpipe), level 1
+Set: Wonders
+Description: This is a special whistle which will call all of your pets to you at once.
+
+== TALISMAN INFO PSYCHESPLINTER ==
+Name: a splinter of shattered psyche
+Keyword: psychesplinter
+Brief: This splinter will double your rate of corruption while within the plane of the underworld.
+Pieces:
+(1) The chain for a splinter of shattered psyche (psychesplinterchain), level 1
+(1) The frame for a splinter of shattered psyche (psychesplinterframe), level 1
+(1) The length for a splinter of shattered psyche (psychesplinterlength), level 1
+(1) The curse for a splinter of shattered psyche (psychesplintercurse), level 1
+Set: underworld
+Description: This splinter will double your rate of corruption while within the plane of the underworld.
+
+== TALISMAN INFO QUISALISARMBAND ==
+Name: a coiled black steel armband
+Keyword: quisalisarmband
+Brief: As a devout follower of the Quisalis Mark, this armband bestows a custom deathsight message upon the owner while 
+------------ worn. For kills attributed to the wearer, adventurers will see: In accordance with the traditions of the Quisalis Mark, 
+------------ Killer has assassinated Victim.
+Pieces:
+(1) the serpent insignia of a steel armband (quisalisarmbandserpent), level 1
+(1) the eyes of a steel armband (quisalisarmbandeyes), level 1
+(1) the top fragment of a steel armband (quisalisarmbandtop), level 1
+(1) the bottom fragment of a steel armband (quisalisarmbandbottom), level 1
+Set: Marks
+Description: As a devout follower of the Quisalis Mark, this armband bestows a custom deathsight message upon the owner 
+------------ while worn. For kills attributed to the wearer, adventurers will see: In accordance with the traditions of the Quisalis 
+------------ Mark, Killer has assassinated Victim.
+
+== TALISMAN INFO QUISALISCLOAK ==
+Name: a cloak of the Blood Maiden
+Keyword: quisaliscloak
+Brief: A perfect reproduction of the cloak of the storied Quisalis Assassin, Isiva, this cloak functions as a 
+------------ Shadowcloak, and also drinks in the blood of vanquished foes. Once it has drunk in enough blood (5 deaths, player kills 
+------------ are worth double) the cloak will allow the owner to ACTIVATE BLOODSHIELD, providing a shield that will block the next 
+------------ attack against you. Be warned, the cloak's thirst for blood must be sated, failing to make a kill within 3 minutes will 
+------------ cause the blood reserves to deplete.
+Pieces:
+(1) the cloth of a cloak of the Blood Maiden (quisaliscloakcloth), level 1
+(1) the embroidery of a cloak of the Blood Maiden (quisaliscloakembroidery), level 1
+(1) the lining of a cloak of the Blood Maiden (quisaliscloaklining), level 1
+(1) the hood of a cloak of the Blood Maiden (quisaliscloakhood), level 1
+Set: Marks
+Description: A perfect reproduction of the cloak of the storied Quisalis Assassin, Isiva, this cloak functions as a 
+------------ Shadowcloak, and also drinks in the blood of vanquished foes. Once it has drunk in enough blood (5 deaths, player kills 
+------------ are worth double) the cloak will allow the owner to ACTIVATE BLOODSHIELD, providing a shield that will block the next 
+------------ attack against you. Be warned, the cloak's thirst for blood must be sated, failing to make a kill within 3 minutes will 
+------------ cause the blood reserves to deplete.
+
+== TALISMAN INFO QUISALISLOOKINGGLASS ==
+Name: the Grandmaster's looking glass
+Keyword: quisalislookingglass
+Brief: Precisely calibrated, this looking glass will allow the wielder to see the members of the Ivory Mark in the 
+------------ realms.
+Pieces:
+(1) the eye piece of the Grandmaster's looking glass (quisalisglasseyepiece), level 1
+(1) the iris of the Grandmaster's looking glass (quisalisglassiris), level 1
+(1) the lens of the Grandmaster's looking glass (quisalisglasslens), level 1
+(1) the case of the Grandmaster's looking glass (quisalisglasscase), level 1
+Set: Marks
+Description: Precisely calibrated, this looking glass will allow the wielder to see the members of the Ivory Mark in the
+------------ realms.
+
+== TALISMAN INFO QUISALISMEDALLION ==
+Name: a Callibian medallion
+Keyword: quisalismedallion
+Brief: Replicated from the one worn by the famed Quisalis recruiter, Callibius, this token will bestow an experience 
+------------ bonus to all denizen kills inside the Ivory Tower.
+Pieces:
+(1) the chain of a Callibian medallion (quisalismedallionchain), level 1
+(1) the top part of a Callibian medallion (quisalismedalliontop), level 1
+(1) the bottom fragment of a Callibian medallion (quisalismedallionbottom), level 1
+(1) the clasp of a Callibian medallion (quisalismedallionclasp), level 1
+Set: Marks
+Description: Replicated from the one worn by the famed Quisalis recruiter, Callibius, this token will bestow an 
+------------ experience bonus to all denizen kills inside the Ivory Tower.
+
+== TALISMAN INFO SANITYSKEIN ==
+Name: a skein of sanity
+Keyword: sanityskein
+Brief: WIND the skein to add time to it while in the Underworld. PULL it to consume the time you've wound onto it, 
+------------ allowing you to act with normal balance while under the effects of the Underworld.
+Pieces:
+(1) The thread for a skein of sanity (sanityskeinthread), level 1
+(1) The coil for a skein of sanity (sanityskeincoil), level 1
+(1) The curse for a skein of sanity (sanityskeincurse), level 1
+(1) The binding for a skein of sanity (sanityskeinbinding), level 1
+Set: underworld
+Description: WIND the skein to add time to it while in the Underworld. PULL it to consume the time you've wound onto it,
+------------ allowing you to act with normal balance while under the effects of the Underworld.
+
+== TALISMAN INFO SIRENSONG ==
+Name: a bottled siren's song
+Keyword: sirensong
+Brief: Upon OPENing this bottled song, all that hear its enchanting sound shall no longer consider you a personal enemy.
+------------ They shall also be unable to consider you an enemy again for a short time. Opening comes with a recovery period in which
+------------ you may not OPEN the bottle again.
+Pieces:
+(1) The glass for a bottled siren's song (sirenglass), level 1
+(1) The voice for a bottled siren's song (sirenvoice), level 1
+(1) The cork for a bottled siren's song (sirencork), level 1
+(1) The smoke for a bottled siren's song (sirensmoke), level 1
+Set: races
+Description: Upon OPENing this bottled song, all that hear its enchanting sound shall no longer consider you a personal 
+------------ enemy. They shall also be unable to consider you an enemy again for a short time. Opening comes with a recovery period 
+------------ in which you may not OPEN the bottle again.
+
+== TALISMAN INFO SUREMEKH'NEINA ==
+Name: suremekh'neina
+Keyword: suremekh'neina
+Brief: This legendary mantle conveys both a level 3 health and mana regeneration bonus.
+Pieces:
+(1) The enchantment for suremekh'neina (mantleenchant), level 1
+(1) The clasp for suremekh'neina (mantleclasp), level 1
+(1) The fabric for suremekh'neina (mantlefabric), level 1
+(1) The lining for suremekh'neina (mantlelining), level 1
+Set: blackwave
+Description: This legendary mantle conveys both a level 3 health and mana regeneration bonus.
+
+== TALISMAN INFO TEMPESTBROOCH ==
+Name: a Brooch of the Tempest
+Keyword: tempestbrooch
+Brief: A special version of the Brooch of the Tempest which, when worn, prevents flying adventurers from being blown out
+------------ of the room by wind. If you've declared for Maklak, you'll receive ""a glacial sapphire brooch"", and if you're 
+------------ supporting Yudhishthira, you'll receive ""a lava cameo brooch.
+Pieces:
+(1) a beautiful gem (broochgem), level 1
+(1) a brooch's clasp (broochclasp), level 1
+(1) metal for a brooch (broochmetal), level 1
+(1) a brooch's hook (broochhook), level 1
+Set: Conclave
+Description: A special version of the Brooch of the Tempest which, when worn, prevents flying adventurers from being 
+------------ blown out of the room by wind. If you've declared for Maklak, you'll receive ""a glacial sapphire brooch"", and if 
+------------ you're supporting Yudhishthira, you'll receive ""a lava cameo brooch.
+
+== TALISMAN INFO TOPHAT ==
+Name: a tophat
+Keyword: tophat
+Brief: With the mysterious top hat, you put items in, and you'll draw a random one out! If you've declared for Maklak, 
+------------ you'll receive ""a debonair white top hat"", and if you're supporting Yudhishthira, you'll receive ""a decadent black 
+------------ top hat.
+Pieces:
+(1) a tophat's lining (tophatlining), level 1
+(1) a tophat's brim (tophatbrim), level 1
+(1) some thread (tophatthread), level 1
+(1) a tophat's hatband (tophatband), level 1
+Set: Conclave
+Description: With the mysterious top hat, you put items in, and you'll draw a random one out! If you've declared for 
+------------ Maklak, you'll receive ""a debonair white top hat"", and if you're supporting Yudhishthira, you'll receive ""a decadent 
+------------ black top hat.
+
+== TALISMAN INFO TWILIGHT ==
+Name: an obsidian hound carving
+Keyword: twilight
+Brief: This carving will reveal to you the adventurers that assist in a deathsight, if you have assists configured to be
+------------ visible.
+Pieces:
+(1) the obsidian for a hound carving (houndcarvingobsidian), level 1
+(1) the eyes for an obsidian hound carving (houndcarvingeyes), level 1
+(1) the legs for an obsidian hound carving (houndcarvinglegs), level 1
+(1) the fangs for an obsidian hound carving (houndcarvingfangs), level 1
+Set: eldergods
+Description: This carving will reveal to you the adventurers that assist in a deathsight, if you have assists configured
+------------ to be visible.
+
+== TALISMAN INFO VALNURANA ==
+Name: a sachet of soothing herbs
+Keyword: valnurana
+Brief: You may SHAKE these herbs and for the next minute if someone sleeps you, they will also be slept. These herbs 
+------------ reset 20 minutes after being used and the effect is lost after it fires.
+Pieces:
+(1) the cloth for a sachet (sachetcloth), level 1
+(1) the herbs for a sachet (sachetherbs), level 1
+(1) the string for a sachet (sachetstring), level 1
+(1) the scent for a sachet (sachetscent), level 1
+Set: eldergods
+Description: You may SHAKE these herbs and for the next minute if someone sleeps you, they will also be slept. These 
+------------ herbs reset 20 minutes after being used and the effect is lost after it fires.
+
+== TALISMAN INFO WANDERERROBES ==
+Name: Robes of the wanderer.
+Keyword: wandererrobes
+Brief: These robes serve as robes of the magi and cut all mana useage, but also cut willpower useage to a similar degree
+------------ as well.
+Pieces:
+(1) the cloth for robes of the wanderer (wandererrobescloth), level 1
+(1) the thread for robes of the wanderer (wandererrobesthread), level 1
+(1) the enchantment for robes of the wanderer (wandererrobesenchantment), level 1
+(1) the runes for robes of the wanderer (wandererrobesrunes), level 1
+Set: wanderer
+Description: These robes serve as robes of the magi and cut all mana useage, but also cut willpower useage to a similar 
+------------ degree as well.

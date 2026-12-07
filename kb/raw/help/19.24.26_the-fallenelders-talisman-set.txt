@@ -1,0 +1,111 @@
+19.24.26 The Fallenelders Talisman Set
+
+       PREV |                                                   | NEXT
+   19.24.25 | Conclave Talismans              Promotional Items | 19.25
+
+The "Fallenelders" talisman set:
+----------------------------
+
+Talismans and pieces from this set can be obtained in the following
+ways:
+
+   - Stockings & other promotions. This will always be announced via the
+      relevant news when the pieces are currently available.
+   - Trading between players (pieces only)
+
+
+ A smoke-filled hourglass (TALISMAN INFO AEON)
+     - Valued at 50 credits.
+     - Themed for the God of Time, this hourglass will grant access to MEMORY
+       commands without requiring you to be at Uphimmin's Crown.
+
+ A spool of living mana (TALISMAN INFO AEYR)
+     - Valued at 400 credits.
+     - Themed for the God of Magic, this spool will cause your critical hits
+       on denizens to restore 2% of your mana.
+
+ A black diamond (TALISMAN INFO AGATHEIS)
+     - Valued at 75 credits
+     - Themed for the God of the Elements, this consumable diamond can be
+       CRACKed ten times to summon a random elemental.
+     - Defeating this elemental will award 100 renown and significantly
+       increased experience.
+     - The diamond can also be interacted with for some ambient effects and
+       lore!
+
+ A coral gauntlet (TALISMAN INFO CASPIAN)
+     - Valued at 200 credits
+     - Themed for the Elder God of the Oceans, this gauntlet will cause any
+       ferry journeys you undertake to be completed instantly.
+     - You must BUY PASSAGE as normal, but the journey will be instant.
+     - This has a 15 minute cooldown.
+
+ A set of silver scales (TALISMAN INFO DAEDALUS)
+     - Valued at 500 credits
+     - Themed for the God of Balance, these scales will allow you to BALANCE
+       them to set both your endurance and willpower to the average of the two.
+     - This has a 24 hour cooldown.
+
+ A crumpled map (TALISMAN INFO KHALAS)
+     - Valued at 1200 credits
+     - Themed for the Wanderer, UNFURLing this map will create a universe map
+       in the location.
+     - This has identical limitations and restrictions to other universe
+       methods, and any changes to universe will also apply to this item going
+       forward.
+     - Also contains an additional exit to... Tomacula, where else?
+     - This item has a 1 hour cooldown.
+
+ A Lupine hunting horn (TALISMAN INFO LUPUS)
+     - Valued at 1000 credits
+     - Themed for the Wild God of the Beasts, BLOWing this horn AT a specific
+       denizen (BLOW HORN AT UNDEAD for example) will cause any group you lead
+       to deal 5% more damage against that mob type.
+     - The denizen must be present in the location and have a valid type.
+     - This does apply to the user, but only while leading a group.
+     - Lasts 30 minutes.
+     - This item has a 1 hour cooldown.
+
+A ceremonial blade of the Magistrar (TALISMAN INFO MATSUHAMA)
+     - Valued at 250 credits
+     - Themed for the God of Combat and Eternal Warrior, when defeating
+       another player in single combat, this blade will leave behind a blood
+       spatter in the location as a mark of your supreme prowess.
+     - This will linger for one Achaean month and identify you as the victor
+       in battle against your foe.
+
+ A gavel of the First Judge (TALISMAN INFO MIRAMAR)
+     - Valued at 350 credits
+     - Themed for the Goddess of Justice, POINTing this gavel at yourself or
+       another player will reveal all adventurers who have declared you or them
+       an enemy.
+
+ A faceless coin (TALISMAN INFO RACLAWICE)
+     - Valued at 1600 credits
+     - Themed for the Goddess of Rogues and Wanderers, this coin can be
+       FLIPped to elicit two possible effects.
+     - Requires you to be in a location suitable for gossip (i.e a tavern or
+       similar).
+     - Heads will reveal the Crown of Yggdrasil and grant a 10% xp bonus for
+       1 hour.
+     - Tails will reveal the Root of the Underworld and grant a 2% critical
+       hit bonus for 1 hour.
+     - The coin has a 2% chance to land on its edge and give both effects for
+       1 hour.
+     - These bonuses DO stack with other similar effects.
+     - This item has a 24 hour cooldown.
+
+ A desiccated willow branch (TALISMAN INFO THOTH)
+     - Valued at 800 credits
+     - Themed for the Endbringer, when you slay another adventurer, the
+       solemn power of Death will render their soul mute until they return to
+       life.
+     - This functions similarly to telepathy isolation.
+     - There is a 5 minute cooldown between procs of this effect.
+
+
+NOTE: You can use TALISMANSEARCH <term> for more information.
+HELP 19 is the index for all talismans.
+
+       PREV |                                                   | NEXT
+   19.24.25 | Conclave Talismans              Promotional Items | 19.25

@@ -1,0 +1,162 @@
+Source: the maintainer's own client (Leviticus, Magi), 2026-12-07 11:45, asked through Mudlet by session achaea-37 (claim card-database, Mike's GO via the PM). Game text, verbatim. Left out: our prompts, MORE lines, the echoes of our client, and the fight rows of the wade that came between the pages.
+
+== TALISMAN LIST ==
+Name                                          Set       Keyword             
+-------------------------------------------------------------------------------
+a Dragonskin pack                             Wonders   dragonskinpack
+a platinum whistle                            Wonders   platinumwhistle
+a clouded glass lily                          Historica lily
+a tophat                                      Conclave  tophat
+a Brooch of the Tempest                       Conclave  tempestbrooch
+a coiled black steel armband                  Marks     quisalisarmband
+a Callibian medallion                         Marks     quisalismedallion
+a Warhorn of Heroes                           Marks     ivorywarhorn
+the Grandmaster's looking glass               Marks     quisalislookingglass
+a cloak of the Blood Maiden                   Marks     quisaliscloak
+a scintillating pair of cascading wings       Seafaring islandwings
+death's call                                  death     deathscall
+a sycophantic shoulder cape                   death     deathcape
+a vulture's talon                             death     vulturetalon
+a soulfire crucible                           death     crucible
+a ring of finality                            blackwave finalityring
+suremekh'neina                                blackwave suremekh'neina
+a bottled siren's song                        races     sirensong
+a dwarven lodestone                           races     lodestone
+a figurine of the suffering Maya              races     mayafigurine
+crystalline panpipes                          races     panpipes
+a featureless battle figurine                 contender contendersfigurine
+a skein of sanity                             underworl sanityskein
+the culling blade                             underworl cullingblade
+a splinter of shattered psyche                underworl psychesplinter
+a withered crypt worm                         underworl cryptworm
+a talisman of custody                         underworl custodytalisman
+a mirror of fae perception                    planes    faemirror
+a sachet of soothing herbs                    eldergods valnurana
+an obsidian hound carving                     eldergods twilight
+a finishing hammer                            eldergods phaestus
+a declaration of hostility                    eldergods aegis
+a tear of Ethian                              moderngod aurora
+a tattered swatch of cloth                    moderngod deucalion
+a comet-etched barb                           moderngod ourania
+Robes of the wanderer.                        wanderer  wandererrobes
+a crumpled map                                falleneld khalas
+a faceless coin                               falleneld raclawice
+a horn of the Hunt                            falleneld lupus
+a smoke-filled hourglass                      falleneld aeon
+a black diamond                               falleneld agatheis
+-------------------------------------------------------------------------------
+
+Name                                          Set       Keyword             
+-------------------------------------------------------------------------------
+a Black Dragon Talisman                       Dragon    blackdragon
+a Silver Dragon Talisman                      Dragon    silverdragon
+a Red Dragon Talisman                         Dragon    reddragon
+a Green Dragon Talisman                       Dragon    greendragon
+a Gold Dragon Talisman                        Dragon    golddragon
+a Blue Dragon Talisman                        Dragon    bluedragon
+an Azatlani atlatl                            Azatlan   atlatl
+a Dragonskin pack                             Wonders   dragonskinpack
+a platinum whistle                            Wonders   platinumwhistle
+a clouded glass lily                          Historica lily
+a tophat                                      Conclave  tophat
+a Brooch of the Tempest                       Conclave  tempestbrooch
+an elemental sprite                           Conclave  elementsprite
+a coiled black steel armband                  Marks     quisalisarmband
+a Callibian medallion                         Marks     quisalismedallion
+an armed Atlantia dummy                       Marks     ivoryatlantia
+a suspicious-looking Derillin dummy           Marks     quisalisderillin
+a Warhorn of Heroes                           Marks     ivorywarhorn
+the Grandmaster's looking glass               Marks     quisalislookingglass
+a cloak of the Blood Maiden                   Marks     quisaliscloak
+a scintillating pair of cascading wings       Seafaring islandwings
+death's call                                  death     deathscall
+a sycophantic shoulder cape                   death     deathcape
+a vulture's talon                             death     vulturetalon
+a cowled practice dummy                       death     deathdummy
+a soulfire crucible                           death     crucible
+a ring of finality                            blackwave finalityring
+a taper of eternity                           blackwave taper
+suremekh'neina                                blackwave suremekh'neina
+a subjectioner's spigot                       blackwave blackspigot
+a bottled siren's song                        races     sirensong
+a dwarven lodestone                           races     lodestone
+glistening arachnid eye                       races     arachnideye
+a figurine of the suffering Maya              races     mayafigurine
+a piece of horkval chitin                     races     chitin
+a blood daubed cloth of whispers              races     whispercloth
+crystalline panpipes                          races     panpipes
+a bowl of ogre's broth                        forays    ogrebroth
+a featureless battle figurine                 contender contendersfigurine
+a skein of sanity                             underworl sanityskein
+the culling blade                             underworl cullingblade
+a splinter of shattered psyche                underworl psychesplinter
+a withered crypt worm                         underworl cryptworm
+a talisman of custody                         underworl custodytalisman
+a reinforced battering ram                    invasion  batteringram
+an iron gateway                               planes    golemgateway
+a pageless book                               planes    hollowbook
+a jar of withered brains                      planes    brainjar
+a celestial coronet                           planes    celestialcoronet
+a jagged claw                                 planes    chaosclaw
+an icon statuette                             planes    iconstatuette
+a mirror of fae perception                    planes    faemirror
+a sachet of soothing herbs                    eldergods valnurana
+an obsidian hound carving                     eldergods twilight
+a double-flowered cherry blossom              eldergods gaia
+a translucent filter                          eldergods lorielan
+a finishing hammer                            eldergods phaestus
+a declaration of hostility                    eldergods aegis
+a Tritonic coin of salt-crusted silver        moderngod neraeos
+a tear of Ethian                              moderngod aurora
+a tattered swatch of cloth                    moderngod deucalion
+a comet-etched barb                           moderngod ourania
+Robes of the wanderer.                        wanderer  wandererrobes
+a crumpled map                                falleneld khalas
+a faceless coin                               falleneld raclawice
+a horn of the Hunt                            falleneld lupus
+a smoke-filled hourglass                      falleneld aeon
+a black diamond                               falleneld agatheis
+an Elder Dragon Talisman                      Miscelane elderdragon
+-------------------------------------------------------------------------------
+
+Name                                          Status    Keyword             
+-------------------------------------------------------------------------------
+Dragon                                        6/6       dragon
+Azatlan                                       1/7       azatlan
+Wonders                                       2/6       wonders
+Miscellaneous                                 0/4       misc
+Historical                                    1/12      historical
+Conclave                                      3/12      conclave
+Marks                                         7/19      marks
+Seafaring                                     1/15      seafaring
+death                                         5/8       death
+blackwave                                     4/13      blackwave
+races                                         7/16      races
+forays                                        1/6       forays
+cities                                        0/6       cities
+monks                                         0/8       monks
+elemental                                     0/12      elemental
+yggdrasil                                     0/11      yggdrasil
+contenders                                    1/8       contenders
+underworld                                    5/8       underworld
+renegades                                     0/8       renegades
+invasion                                      1/8       invasion
+war                                           0/6       war
+planes                                        7/10      planes
+eldergods                                     6/9       eldergods
+moderngods                                    4/9       moderngods
+logosmas                                      0/8       logosmas
+memory                                        0/7       memory
+wanderer                                      1/9       wanderer
+scholars                                      0/9       scholars
+empires                                       0/12      empires
+fallenelders                                  5/11      fallenelders
+-------------------------------------------------------------------------------
+
+Name                                          Pieces    Keyword             
+-------------------------------------------------------------------------------
+a jar of withered brains                      1/4       brainjar
+an iron gateway                               1/4       golemgateway
+a spool of living mana                        1/4       aeyr
+a desiccated willow branch                    1/4       thoth
+-------------------------------------------------------------------------------

@@ -1,0 +1,93 @@
+19.25.5 Legends Deck
+
+       PREV | Discontinued Shop of                              | NEXT
+    19.25.4 | Wonders                       Environment Sceptre | 19.25.6
+
+(See Also: LEGENDDECK HELP)
+
+The deck of legends is a set of playing cards boasting an array of weird and
+wonderful powers. These are obtained via giftbags and other promotional items
+and begin life as a simple decorated sleeve which, when unwrapped, reveals the
+image of a famous figure from Achaean history. Each card belongs to a specific
+suit, and each suit also has a joker card.
+
+Details on the cards, sleeves, and decks are outlined below:
+
+A deck of mystical cards
+   - These decks are awarded the first time you UNWRAP a decorated sleeve (see
+     below), and are used to store and activate the mystical cards of Achaean
+     legends!
+   - LEGENDDECK SHOW to list your deck's contents.
+   - LEGENDDECK DRAW <cardname> [target] to activate a card.
+   - LEGENDDECK ADD <card> to add a held card to the deck.
+   - LEGENDDECK REMOVE <card> to remove a card from the deck.
+                              Only when the card is fully charged.
+                              Does not apply to jokers.
+   - LEGENDDECK HELP to show the most up-to-date list of Legend Deck cards
+
+A decorated sleeve
+   - UNWRAP these sleeves to reveal one of the mystical cards of legends!
+   - The sleeves reset until unwrapped and cannot be traded.
+
+A playing card featuring <name>
+   - These are the cards obtained from the decorated sleeves.
+   - Once unwrapped, cards can be traded in (ARTEFACT <card#> TRADEIN).
+   - Alternatively, cards can be traded to players.
+   - There are four face cards in each suit, each with a unique effect.
+   - Each suit also has a joker card.
+   - These Joker cards can be drawn for another card in their suit, and they'll
+     add one charge to it (if not already at max).
+
+
+The Tsol'teth Suit (Nemesis collection):     HELP 19.25.51
+
+The Seleucarian Suit (Salvation collection): HELP 19.25.52
+
+The Saviours Suit (Salvation collection):    HELP 19.25.52
+
+The Betrayed and Betrayers Suit (Nemesis collection & Damned collection): HELP 19.25.51, HELP 19.25.53
+
+The Islanders Suit (Nemesis collection):     HELP 19.25.51
+
+The Ancients Suit (Historical collection):   HELP 19.25.54
+
+The Originals Suit (Historical Collection):  HELP 19.25.54
+
+The Impudent Suit (Renowned Collection):     HELP 19.25.55
+
+The Aesthetes Suit (Renowned collection):    HELP 19.25.55
+
+The Intrepid Suit (Renowned and Enigma collections): HELP 19.25.55, HELP 19.25.56
+
+The Lovers Suit (Loveless Collection):       HELP 19.25.57
+
+The Estranged Suit (Loveless Collection):    HELP 19.25.57
+
+The Animals Suit (Historical Collection):    HELP 19.25.54
+
+The Scrappers Suit (Loveless Collection):    HELP 19.25.57
+
+The Knights Suit (Salvation Collection):     HELP 19.25.52
+
+The Spiritsoul Suit (Forests Collection):    HELP 19.25.58
+
+The Spiritheart Suit (Forests Collection):   HELP 19.25.58
+
+The Hunterblood Suit (Hunt Collection):      HELP 19.25.59
+
+The Huntersoul Suit (Hunters Collection):    HELP 19.25.60
+
+The Catacombs Suit (Damned Collection):      HELP 19.25.53
+
+The Titans Suit (The Enigma Collection):     HELP 19.25.56
+
+The Moons Suit (Celestial Collection):       HELP 19.25.61
+
+The Suns Suit (Celestial Collection):        HELP 19.25.61
+
+The Ancientstaff Suit (Champions Collection):HELP 19.25.62
+
+The Modernstaff Suit (Champions Collection): HELP 19.25.62
+
+       PREV | Discontinued Shop of                              | NEXT
+    19.25.4 | Wonders                       Environment Sceptre | 19.25.6
