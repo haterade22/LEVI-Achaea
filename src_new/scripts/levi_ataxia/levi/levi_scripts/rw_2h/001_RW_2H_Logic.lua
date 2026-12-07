@@ -32,8 +32,8 @@ FRACTURES (limb -> fracture -> relapse):
   arms  -> wrist fractures -> lethargy              (one: slows their balance; attunes SLEIZAK)
   legs  -> torn tendons    -> clumsiness            (the finisher)
 
-FOCUS (battlefury; since 2026-12-07 it rides at the END of the attack itself, "overhand Bob speed",
-not a separate BATTLEFURY FOCUS before it -- see focus()/attack() below):
+FOCUS (battlefury; since 2026-12-07 it rides at the END of a limb-less attack, "overhand Bob speed";
+HEW/PULVERISE still get a separate BATTLEFURY FOCUS first until live-checks row 13 -- see hitLimb()):
   SPEED     more limb damage, 1 fracture
   PRECISION less limb damage, 2 fractures
   The user's plan: SPEED hits take health until the victim SIPS. A sip means they are below the
@@ -208,9 +208,10 @@ end
 -- added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)"
 -- (kb/raw/announcements/battlefury_inline_2026-12-07.txt). Until then a separate
 -- `battlefury focus <f>` went before the attack. focus() only records the choice; attack() puts it
--- at the END of the weaponmastery attack. Every attack that takes a focus here (overhand,
--- underhand, hew, pulverise, carve, splinter) is Weaponmastery. ataxiaTemp.thfocus is still set
--- by the game's own focus line (trigger 695), not here.
+-- at the END of the weaponmastery attack. Inline only for the attacks with NO limb word, which
+-- match the game's example exactly: overhand, underhand, carve, splinter. HEW and PULVERISE keep
+-- the separate send (hitLimb). ataxiaTemp.thfocus is still set by the game's own focus line
+-- (trigger 695), not here.
 local function focus(r, f)
   r.focus = f
 end
@@ -222,16 +223,28 @@ end
 -- One limb hit: overhand (head), underhand (torso), hew/pulverise (arm or leg).
 local function hitLimb(r, limb, f)
   local t = target
-  if f then focus(r, f) end
+  local limbWord = limb ~= "head" and limb ~= "torso"
+  -- HEW / PULVERISE keep the OLD separate `battlefury focus <f>` before the venom, for two reasons:
+  -- (1) the syntax is `HEW <target> <LEFT|RIGHT ARM|LEG>` and a focus word AFTER the limb is not
+  -- captured (the game's example, OVERHAND MAKARIOS CURARE SPEED, has no limb); (2) the PRECISION
+  -- fracture count (triggers 574-577, increase_fracture_count/001, rw2h.recordHit) reads
+  -- ataxiaTemp.thfocus from trigger 695's focus lines, not yet seen with the inline form.
+  -- Move them inline when docs/live-checks.md row 13 is confirmed live.
+  if f and limbWord then
+    add(r, "battlefury focus " .. f)
+    r.focus = f
+  elseif f then
+    focus(r, f)
+  end
   venom(r)
   if limb == "head" then
     attack(r, "overhand " .. t)
   elseif limb == "torso" then
     attack(r, "underhand " .. t)
   elseif r.weapon == "warhammer" then
-    attack(r, "pulverise " .. t .. " " .. limb)
+    add(r, "pulverise " .. t .. " " .. limb)
   else
-    attack(r, "hew " .. t .. " " .. limb)
+    add(r, "hew " .. t .. " " .. limb)
   end
   r.limb = limb
 end

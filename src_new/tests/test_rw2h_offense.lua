@@ -248,7 +248,7 @@ describe("rw2h: manual aliases and wiring", function()
     reset()
     rw2h.onTargetSipped()
     rw2h.manual("rl", "warhammer")
-    expect(has(sent[#sent], "pulverise Bob right leg precision")).toBeTrue()
+    expect(has(sent[#sent], "battlefury focus precision;pulverise Bob right leg;")).toBeTrue()
   end)
 
   local function src(p) local f = io.open(p); local s = f:read("*a"); f:close(); return s end
@@ -267,8 +267,9 @@ describe("rw2h: manual aliases and wiring", function()
 end)
 
 -- 2026-12-07, the game: "Battlefury speed/precision can now be added inline at the end of a
--- weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)". The whole send, literal. Before, each of
--- these had a separate "battlefury focus <f>" before the venom (or before the raze).
+-- weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)". The whole send, literal. Inline for the
+-- limb-less attacks (overhand, underhand, carve, splinter); HEW/PULVERISE keep the separate
+-- "battlefury focus <f>" first, in the old order, until docs/live-checks.md row 13 is confirmed.
 describe("rw2h: battlefury focus rides the end of the attack", function()
   local Q = "queue addclearfull free "
   it("head round, SPEED", function()
@@ -276,10 +277,15 @@ describe("rw2h: battlefury focus rides the end of the attack", function()
     expect(round()).toBe(Q .. "wield bastard405364;empower priority set sowulu isaz sleizak;wipe bastard405364;"
       .. "envenom bastard405364 with euphorbia;overhand Bob speed;assess Bob")
   end)
-  it("stack round after a sip, PRECISION", function()
+  it("underhand after a sip, PRECISION inline", function()
     reset(); round(); rw2h.onTargetSipped()
-    expect(round(function() F(2, 1, 1, 0) end)).toBe(Q .. "wield bastard405364;wipe bastard405364;"
-      .. "envenom bastard405364 with euphorbia;hew Bob left leg precision;assess Bob")
+    expect(round(function() F(2, 0, 0, 0) end)).toBe(Q .. "wield bastard405364;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;underhand Bob precision;assess Bob")
+  end)
+  it("HEW keeps the separate focus first, as before (limb syntax not confirmed)", function()
+    reset(); round(); rw2h.onTargetSipped()
+    expect(round(function() F(2, 1, 1, 0) end)).toBe(Q .. "wield bastard405364;battlefury focus precision;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;hew Bob left leg;assess Bob")
   end)
   it("raze: CARVE / SPLINTER with SPEED", function()
     reset()
@@ -287,9 +293,9 @@ describe("rw2h: battlefury focus rides the end of the attack", function()
     reset("overwhelm")
     expect(round(function() tAffs.shield = true end)).toBe(Q .. "wield warhammer109410;empower priority set sowulu isaz sleizak;splinter Bob speed;assess Bob")
   end)
-  it("manual alias, PRECISION", function()
+  it("manual alias PULVERISE keeps the separate focus first", function()
     reset(); rw2h.onTargetSipped(); rw2h.manual("rl", "warhammer")
-    expect(sent[#sent]).toBe(Q .. "wield warhammer109410;empower priority set sowulu isaz sleizak;pulverise Bob right leg precision;assess Bob")
+    expect(sent[#sent]).toBe(Q .. "wield warhammer109410;empower priority set sowulu isaz sleizak;battlefury focus precision;pulverise Bob right leg;assess Bob")
   end)
 end)
 

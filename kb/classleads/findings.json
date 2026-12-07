@@ -1126,7 +1126,7 @@
   },
   {
    "key": "runewarden-2h-inline-battlefury-focus",
-   "title": "FOCUS SPEED or PRECISION will fit inside HEW and the other two-handed attacks",
+   "title": "FOCUS SPEED or PRECISION now rides inline at the end of a two-handed attack; our limb attacks wait for a live check",
    "reports": [
     209
    ],
@@ -1136,19 +1136,20 @@
     "Runewarden",
     "Unnamable"
    ],
-   "kind": "future",
+   "kind": "offense",
    "basis": "dev",
    "verdict": "gap",
    "value": "low",
    "state": "open",
-   "claim": "Dev (#209, coming, priority 2): \"Both solutions one and two\". The solutions put SPEED or PRECISION inside the attack command, and add: \"If the warrior is off battlefury balance, the battlefury focus effect is ignored.\" It is NOT in the game yet.",
-   "evidence": "rw2h sends `battlefury focus <x>` as its own command before the hit, and battlefury balance is not tracked. Trigger 695 learns the focus from the line of that separate command.",
+   "claim": "Dev (#209, priority 2): \"Both solutions one and two\", with: \"If the warrior is off battlefury balance, the battlefury focus effect is ignored.\" The game added it on 2026-12-07: \"Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)\" (kb/raw/announcements/battlefury_inline_2026-12-07.txt).",
+   "evidence": "Since vNEXT (2026-12-07) rw2h puts SPEED/PRECISION at the end of OVERHAND, UNDERHAND, CARVE and SPLINTER, and every Two Handed basher at the end of SLAUGHTER, CARVE and SPLINTER; no separate BATTLEFURY FOCUS for those. HEW and PULVERISE still send `battlefury focus <x>` first: a focus word after the limb is not captured, and the PRECISION fracture count reads ataxiaTemp.thfocus from trigger 695, whose lines are not yet seen with the inline form.",
    "code": [
-    "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua:205-223",
+    "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua",
+    "src_new/scripts/levi_ataxia/levi/ataxia/basher/002_Class_Bashing.lua",
     "src_new/triggers/levi_ataxia/for_levi/leviticus/695_Focus_Speed.lua",
     ".claude/classes/runewarden.md"
    ],
-   "action": "Change nothing now. When a change post names #209, read the AB text of HEW and the other attacks for the final syntax, move the focus into the attack, and check which game line then confirms the focus, because the fracture count reads it."
+   "action": "Open for the limb attacks only: in the game, send `hew <t> <limb> speed` once and see that it lands and that trigger 695's focus line prints (docs/live-checks.md row 13); then move HEW/PULVERISE inline in rw2h.hitLimb."
   },
   {
    "key": "jester-liberate-silence",

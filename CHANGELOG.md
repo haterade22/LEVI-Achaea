@@ -4,10 +4,13 @@
 
 ## 2026-12-07 - vNEXT: Two Handed SPEED and PRECISION ride the attack; no separate BATTLEFURY FOCUS
 
-**What changed.** Every Two Handed weaponmastery attack we send now carries its battlefury focus as its last word, and
-`battlefury focus <speed|precision>` is no longer sent. PvP (`rw2h`, `rw_2h/001`): `overhand Bob speed`, `underhand Bob speed`,
-`hew Bob left leg precision`, `pulverise Bob right leg precision` (also the `q<limb>`/`a<limb>` aliases), and the raze
-`carve Bob speed` / `splinter Bob speed`. The basher (`basher/002`, Infernal, Paladin, the knight fallback for Unnamable,
+**What changed.** Every Two Handed weaponmastery attack with no limb word now carries its battlefury focus as its last
+word, with no separate `battlefury focus <speed|precision>`. PvP (`rw2h`, `rw_2h/001`): `overhand Bob speed`, `underhand Bob
+speed`, and the raze `carve Bob speed` / `splinter Bob speed`. HEW and PULVERISE (also the `q<limb>`/`a<limb>` aliases)
+keep the old separate send in the old order: `battlefury focus precision;wipe ...;envenom ...;hew Bob left leg`. Reasons:
+a focus word after the limb (`HEW <target> <LEFT|RIGHT ARM|LEG>`) is not captured, and the PRECISION fracture
+count (triggers 574-577, increase_fracture_count/001, `rw2h.recordHit`) reads `ataxiaTemp.thfocus` from trigger 695,
+whose lines are not yet seen with the inline form (`docs/live-checks.md` row 13). The basher (`basher/002`, Infernal, Paladin, the knight fallback for Unnamable,
 Runewarden): `slaughter <t> speed` and `carve|splinter <t> speed`. Before, for example:
 `wield bastard405364;battlefury focus speed;wipe bastard405364;envenom bastard405364 with euphorbia;overhand Bob;assess Bob`;
 now `wield bastard405364;wipe bastard405364;envenom bastard405364 with euphorbia;overhand Bob speed;assess Bob`. When SPEED or
@@ -22,7 +25,8 @@ less per round, and per classlead #209 a focus off battlefury balance is ignored
 **How.** `rw2h`: `focus()` only records the choice and a new `attack()` appends it to the attack. The basher builds the
 suffix into its `raze` and `bash` strings. Trigger 695 (the focus line, which feeds `ataxiaTemp.thfocus` and the fracture
 counts) is kept: whether the inline form prints that line is not captured. Not seen live: the word order after a limb
-(HEW/PULVERISE) and the inline form's battlefury cost. Tests: `test_rw2h_offense.lua` and `test_basher_runewarden.lua` hold
+(so HEW/PULVERISE wait) and the inline form's battlefury cost. The classlead finding
+`runewarden-2h-inline-battlefury-focus` (#209) records it, pages rebuilt. Tests: `test_rw2h_offense.lua` and `test_basher_runewarden.lua` hold
 the literal strings; `test_basher_infernal.lua` was updated.
 
 ---

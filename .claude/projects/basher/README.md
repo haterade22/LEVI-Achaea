@@ -84,8 +84,8 @@ records a skip for each rider, and the swing goes alone with the pull's step out
 | Serpent | the Searing Light lightwall (the backstab round and the garrote round) | 4.00 s eq (AB) |
 
 Not gated: pet orders (hyena maul, falcon rake), battlerage, the Two Handed SPEED (since 2026-12-07 the
-last word of SLAUGHTER / CARVE / SPLINTER, `slaughter <t> speed`, no separate `battlefury focus`; it costs
-battlefury balance only), a BOOSTED distortion (no eq), the Psion's foresight and free shatter (no eq spent), the monk's
+last word of SLAUGHTER / CARVE / SPLINTER, `slaughter <t> speed`, no separate `battlefury focus`: these have no
+limb word, like the game's example; it costs battlefury balance only), a BOOSTED distortion (no eq), the Psion's foresight and free shatter (no eq spent), the monk's
 transmute (requires balance, does not spend it), the Pariah's swarm devour (its own 40 s cooldown), and
 abilities that ARE the round (Tyranny, arc, bisect, the int monk's round, the Magi casts, the shield
 breakers that replace the swing). Not gated because the cost is not recorded: Shin Phoenix (and it is

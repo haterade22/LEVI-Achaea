@@ -793,12 +793,14 @@ fracture_relapses:
   cracked_ribs:    sensitivity  (UNDERHAND)
 battlefury_focus:          # costs battlefury balance, not balance
   delivery: |             # since 2026-12-07; until then a separate BATTLEFURY FOCUS <f> applied to the NEXT attack
-    SPEED or PRECISION is the LAST word of the weaponmastery attack: "overhand <t> speed",
-    "hew <t> left leg precision", "slaughter <t> speed". Source: the game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)" (kb/raw/announcements/battlefury_inline_2026-12-07.txt).
+    SPEED or PRECISION is the LAST word of a weaponmastery attack: "overhand <t> speed",
+    "slaughter <t> speed". Source: the game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)" (kb/raw/announcements/battlefury_inline_2026-12-07.txt).
     Classlead #209 (the decision behind it): "If the warrior is off battlefury balance, the battlefury
     focus effect is ignored" -- so the hit still goes. UNVERIFIED live: the word order after a limb
     (HEW/PULVERISE), the battlefury cost of the inline form, and whether the focus line of trigger 695
-    still prints. We no longer send BATTLEFURY FOCUS at all (rw2h and every Two Handed basher).
+    still prints. We send it inline only on attacks with no limb word (overhand, underhand, carve,
+    splinter, slaughter); HEW and PULVERISE still get a separate BATTLEFURY FOCUS first until
+    docs/live-checks.md row 13 is confirmed live.
   speed:     "MORE limb damage, 1 fracture (and the attack recovers faster, per AB)"
   precision: "LESS limb damage, 2 fractures"
   choose: |            # ASSUMED -- derived from the two lines above, not stated by the user
@@ -899,9 +901,12 @@ bastard, SPLINTER in overwhelm mode, both with SPEED inline: `carve <t> speed`) 
 **One wrist fracture is for LETHARGY** (user, 2026-10-28): it slows the victim's balance, and it
 also attunes SLEIZAK. Torn tendons give the clumsiness.
 
-**Focus is inline** (2026-12-07): `focus()` records the choice and `attack()` writes it as the last word
-of the weaponmastery attack, after the venom: `wipe <id>;envenom <id> with euphorbia;overhand Bob speed`,
-`hew Bob left leg precision`, `carve Bob speed`. No `battlefury focus` is sent; UPSET and OVERWHELM stay
+**Focus is inline for limb-less attacks** (2026-12-07): `focus()` records the choice and `attack()` writes it as
+the last word of OVERHAND, UNDERHAND, CARVE and SPLINTER, after the venom: `wipe <id>;envenom <id> with euphorbia;overhand Bob speed`,
+`carve Bob speed`. HEW and PULVERISE keep the old order, `battlefury focus precision;wipe ...;hew Bob left leg`, because
+a focus word after the limb (`HEW <target> <LEFT|RIGHT ARM|LEG>`) is not captured, and the PRECISION fracture
+count (triggers 574-577, increase_fracture_count/001, `rw2h.recordHit`) reads `ataxiaTemp.thfocus` from trigger 695,
+whose lines are not yet seen with the inline form (`docs/live-checks.md` row 13). UPSET and OVERWHELM stay
 their own BATTLEFURY commands (they are not a focus). Source: the game, 2026-12-07: "Battlefury speed/precision can now be added inline at the end of a weaponmastery attack (OVERHAND MAKARIOS CURARE SPEED)" (`kb/raw/announcements/battlefury_inline_2026-12-07.txt`).
 
 **Open:** battlefury balance is not tracked. Classlead #209 says a focus off battlefury balance is
