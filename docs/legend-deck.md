@@ -117,8 +117,20 @@ cards of the basher's Mnemosyne layer (`basher/010`). Since then 003 is the rege
 `^Name\s+Charges\s+Max Charges\s+Charge Timer\s*$`, and 004 takes any text in the Charge
 Timer column (`^(\S+)\s+(\d+)\s+(\d+)\s+(\S.*)$`): every row of the census reads 0, and no
 capture shows how a running timer is printed, so a spent card must not depend on it.
-`ldm.deckLine` turns a timer that is not a number into 0. Test:
+`ldm.deckLine` turns a timer that is not a number into 0. The game prints Ugrach as
+`0 0 0` (census line 57), so `deckLine` sets both its charges and its max to 99. Test:
 `src_new/tests/test_ldeck_list_sync_2026_12_07.lua`.
+
+Known limits of the sync (tier 2 review, 2026-12-07; none of them is new with the fix):
+- A card that the list omits keeps its old count, so `initDeck`'s "full" stays on a card we do
+  not hold. Setting every omitted card to 0 waits for the next point: if the parse ends early,
+  that would zero cards we do hold.
+- The stop trigger (005) is a prompt trigger, so the parse ends at the first prompt. Whether the
+  game prints a prompt between the pages of a long list (MORE) is not captured.
+- The header (`deckStart`) and the dashes (007) are gagged even with `ldm` off; the rows only
+  with it on.
+- While the row trigger is on (header to prompt), any line of the shape `word number number text`
+  is stored as a card.
 
 **The root cause, found by live-log audit (v4.7.167): `ldm.matchFullName` could not
 resolve a comma-suffixed card name.** It took `fullName:match("^(%S+)")`, so

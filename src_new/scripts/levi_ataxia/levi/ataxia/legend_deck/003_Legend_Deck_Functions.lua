@@ -227,9 +227,11 @@ function ldm.deckLine(card, nCharges, nMax, nTimer)
         max_charges  = tonumber(nMax) or 0,
         charge_timer = tonumber(nTimer) or 0,
     }
-    -- Special case: Ugrach has infinite charges
+    -- Special case: Ugrach has infinite charges. The game prints it as 0 / 0 / 0
+    -- (kb/raw/legenddeck/2026-12-07_ldeck_list.txt:57), so a real count of 0 here is not "spent".
     if card == "Ugrach" then
         ldm.state.parsedCards[card].max_charges = 99
+        ldm.state.parsedCards[card].charges = 99
     end
     if ldm.enabled then deleteLine() end
 end

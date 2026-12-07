@@ -8,7 +8,7 @@
 
 **Why.** The game ends the header row of `LDECK LIST` with 8 spaces (`kb/raw/legenddeck/2026-12-07_ldeck_list.txt:4`). The header trigger was an exact-line match without them, so it never fired, and the row and stop triggers, which only the header enables, never ran (PM task, found by the card census of achaea-37).
 
-**How.** `legenddeck_cards/003_LDeck_List_Start.lua` is now the regex `^Name\s+Charges\s+Max Charges\s+Charge Timer\s*$`. `004_LDeck_List_Line.lua` takes any text in the Charge Timer column (`(\S.*)`), because every captured row reads 0 and no capture shows how a running timer is printed; `ldm.deckLine` turns a timer that is not a number into 0. Doc: `docs/legend-deck.md`. Test: `src_new/tests/test_ldeck_list_sync_2026_12_07.lua`, from the census rows.
+**How.** `legenddeck_cards/003_LDeck_List_Start.lua` is now the regex `^Name\s+Charges\s+Max Charges\s+Charge Timer\s*$`. `004_LDeck_List_Line.lua` takes any text in the Charge Timer column (`(\S.*)`), because every captured row reads 0 and no capture shows how a running timer is printed; `ldm.deckLine` turns a timer that is not a number into 0. The game prints Ugrach (no charge limit) as `0 0 0`, so `deckLine` now sets its charges to 99 as well as its max; without this, the working sync would have made Ugrach read as spent (tier 2 review). Doc, with the sync's known limits: `docs/legend-deck.md`. Test: `src_new/tests/test_ldeck_list_sync_2026_12_07.lua`, from the census rows.
 
 ## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours; a resistance to our top damage types weighs 3 times; a wade escape cycle ends after two stalled returns
 
