@@ -23,6 +23,30 @@ ABADMIN calls full plate "the most protective of all the armour it is possible t
 (`raw/abadmin/armoursmithing_fullplate_1849.txt`). Our armour table (`002_Armour_Paragons.lua`, `classArmourType`) gives full plate to
 Infernal, Paladin, Runewarden and Unnamable, and cloth to Magi, Psion, Pariah, the dragons and the elemental lords.
 
+## The Shield of Absorption
+
+**CONFIRMED** (WP, the maintainer's paste, 2026-12-07, `raw/live/2026-12-07_shield_of_absorption.txt`): **11% physical cutting and
+11% physical blunt**, no other type. The maintainer: "if the class can wield a shield then they also have this shield damage
+reduction". How a shield and an armour combine is NOT DOCUMENTED: our model multiplies them as layers (UNVERIFIED), so full plate and
+the shield let 0.49 x 0.89 = 44% of a physical hit through.
+
+Classes that wield a shield in our code or docs (a class not in this list is UNVERIFIED, not "cannot"):
+
+| Class | Evidence |
+|---|---|
+| Magi | `.claude/classes/magi.md:1092`: "Right hand: shield45368 a Shield of Absorption", in every attack |
+| Alchemist | `.claude/classes/alchemist.md:350`: `lead_in: "WIELD SHIELD"`, every attack |
+| Jester | `.claude/classes/jester.md:197`: "wield blackjack;wield shield" in the round |
+| Psion | `.claude/classes/psion.md:65`: `prefix: "wield right shield"` |
+| Bard | `.claude/classes/bard.md:397`: the attack "re-wields the shield into the left" hand |
+| Shaman | `.claude/classes/shaman.md:187`: "wield shield;invoke regeneration" |
+| Monk (Shikudo, the telepathy round) | `.claude/classes/monk.md:1134`: "[wield <shikudo.tele.shield>;]mind" |
+| Infernal | `.claude/classes/infernal.md:989`: "our Shield of Absorption" took two hits |
+| Runewarden, Paladin, Unnamable (Sword and Board) | `.claude/classes/runewarden.md:28` (and the same line in paladin.md, unnamable.md): "SnB (Sword and Board)"; `.claude/AGENTS.md:416`: "You must be wielding both a sword and a shield" |
+
+Two-handed and dual-wielding forms (Blademaster, Runewarden 2H and DWC, Serpent's dirk and whip) have no hand for it: INFERRED from
+the weapon forms, not checked in the game.
+
 ## The armour that we wear without the boon
 
 **NOT CAPTURED.** As Magi we wear cloth. Its WP ARMOUR answer is owed: capture it outside a wade (WP ARMOUR does not work in a wade, the

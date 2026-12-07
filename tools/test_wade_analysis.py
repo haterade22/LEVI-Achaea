@@ -454,12 +454,14 @@ class Analysis(unittest.TestCase):
         self.assertEqual((g["from"], g["n"], g["measured"]), (1, 10, False))
         self.assertAlmostEqual(g["bars"], 0.7)                           # 6,300 of 9,000 health in each ripple
         self.assertAlmostEqual(g["physical"], 0.7142857)
-        by = {r["now"]["physical cutting"]: r["change"] for r in g["rows"]}
-        self.assertEqual(sorted(by), [0.0, 0.1, 0.2, 0.3, 0.4, 0.51])
-        self.assertAlmostEqual(by[0.0], -0.35, msg="cloth at 0%: 51% of the cutting goes, magic +10%")
-        self.assertAlmostEqual(by[0.51], 0.0142857, msg="the same physical resistance: only the magic loss is left")
+        by = {(r["shield"], r["now"]["physical cutting"]): r["change"] for r in g["rows"]}
+        self.assertEqual(sorted(k[1] for k in by if k[0] == "kept"), [0.0, 0.1, 0.2, 0.3, 0.4, 0.51])
+        self.assertAlmostEqual(by["kept", 0.0], -0.35, msg="cloth at 0%: 51% of the cutting goes, magic +10%; the shield is on both sides")
+        self.assertAlmostEqual(by["kept", 0.51], 0.0142857, msg="the same physical resistance: only the magic loss is left")
+        self.assertAlmostEqual(by["added", 0.0], -0.3885, msg="no shield now, full plate and the shield after: 1 - 0.49 x 0.89")
         g, = stats.armour_swap(data, now={"physical cutting": 0.2, "physical blunt": 0.2})
         self.assertTrue(g["measured"])
+        self.assertEqual([r["shield"] for r in g["rows"]], ["kept", "added"])
         self.assertAlmostEqual(g["rows"][0]["change"], -0.2625, msg="what came through at 20% is scaled")
         self.assertAlmostEqual(g["rows"][0]["bars"], -0.18375)
         self.assertIn("Full plate", report.armour_section({"armour": stats.armour_swap(data)}))

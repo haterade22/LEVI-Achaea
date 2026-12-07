@@ -1,0 +1,8 @@
+Source: the maintainer (Leviticus), 2026-12-07, relayed verbatim by the PM session. WP of the Shield of Absorption that our
+Magi wields in the right hand (.claude/classes/magi.md, "Right hand: shield45368 a Shield of Absorption").
+The maintainer's words: "if the class can wield a shield then they also have this shield damage reduction".
+
+  It offers the following defences:
+  Physical cutting:        11%
+  Physical blunt:          11%
+  A Shield of Absorption has no venoms or magical effects on it.

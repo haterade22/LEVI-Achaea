@@ -567,18 +567,27 @@ def armour_section(a):
     groups = a.get("armour") or []
     if not groups:
         return '<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">No recorded hit yet.</p></section>'
-    heads = ["from ripple", "ripples", "health bars a ripple", "physical", "magical"] + [
-        ("now: measured" if g0["measured"] else "now %d%% physical" % round(100 * r["now"]["physical cutting"])) for g0 in groups[:1] for r in g0["rows"]]
-    rows = [("ripples we died in" if g["from"] == "died" else g["from"], g["n"], "%.1f" % g["bars"], pct(g["physical"]), pct(g["magical"]),
-             *("%+d%% (%+.2f bars)" % (round(100 * r["change"]), r["bars"]) for r in g["rows"])) for g in groups]
+    cases = [c[0] for c in wade_stats.SHIELD_CASES]
+    title = {"kept": "The shield on both sides (as our Magi, who wields it now)",
+             "added": "No shield now; full plate and the shield after (a class that wields none now; the same damage mix)"}
+    tables = []
+    for case in cases:
+        first = [r for r in groups[0]["rows"] if r["shield"] == case]
+        heads = ["from ripple", "ripples", "health bars a ripple", "physical", "magical"] + [
+            ("now: measured" if groups[0]["measured"] else "now %d%% physical" % round(100 * r["now"]["physical cutting"])) for r in first]
+        rows = [("ripples we died in" if g["from"] == "died" else g["from"], g["n"], "%.1f" % g["bars"], pct(g["physical"]), pct(g["magical"]),
+                 *("%+d%% (%+.2f bars)" % (round(100 * r["change"]), r["bars"]) for r in g["rows"] if r["shield"] == case)) for g in groups]
+        tables.append("<h3>%s</h3>%s" % (esc(title.get(case, case)), table(heads, rows)))
     guess = "" if groups[0]["measured"] else (
         " The armour that we wear now is NOT CAPTURED (UNVERIFIED): each column is one guess of its physical resistance. Capture it "
         "with WP ARMOUR outside a wade and put it in <code>wade_stats.ARMOUR_NOW</code>.")
     return ('<section><h2>Forgeweaver: full plate against what we wear</h2><p class="sub">Forgeweaver lets us wear any armour and costs 10%% '
-            "magic resistance. Full plate: %d%% physical cutting and blunt (WP ARMOUR, 2026-12-07). A cell is the change of the damage "
-            "that we take, and of the health bars in a ripple: below zero is less damage. Model: the type that came through is scaled by "
-            "(1 - full plate) / (1 - now); magical damage is 10%% more; unblockable and raw do not change.%s</p>%s</section>" % (
-                round(100 * wade_stats.FULLPLATE["physical cutting"]), guess, table(heads, rows)))
+            "magic resistance. Full plate: %d%% physical cutting and blunt; the Shield of Absorption: %d%% (WP, 2026-12-07). A cell is the "
+            "change of the damage that we take, and of the health bars in a ripple: below zero is less damage. Model: the type that came "
+            "through is scaled by (1 - full plate)(1 - shield after) / ((1 - now)(1 - shield before)): layers that multiply (UNVERIFIED); "
+            "magical damage is 10%% more; unblockable and raw do not change.%s</p>%s</section>" % (
+                round(100 * wade_stats.FULLPLATE["physical cutting"]), round(100 * wade_stats.SHIELD["physical cutting"]), guess,
+                "".join(tables)))
 
 
 def page(a, adv, review, made, explained=None):

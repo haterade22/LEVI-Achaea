@@ -315,6 +315,12 @@ Data: 15 Magi wades with recorded hits (112 ripples, 2026-12-07; the other class
 | 31 | 21 | 39% | 1% | -20% (-2.0 bars) | -18% | -15% | -11% | -7% |
 | the ripples we died in | 4 | 20% | 2% | -10% (-2.2 bars) | -9% | -8% | -6% | -4% |
 
+**The shield** (Shield of Absorption, 11% cutting and blunt, WP 2026-12-07; the maintainer: "if the class can wield a shield then they
+also have this shield damage reduction"). Our Magi wields it in every attack, so the recorded damage already went through it. With
+layers that multiply (UNVERIFIED), a shield on both sides cancels: the table above is the Magi answer. For a class that wields no shield
+now and takes one up with full plate, on the same damage mix (from ripple 21, 52 ripples by then): cloth 0% -24%, 20% -19%, 40% -12%, and
+at 51% still -4%, the shield's own share. Which classes wield one: [armour.md](../../../kb/mechanics/armour.md), "The Shield of Absorption".
+
 A health bar is the wade's maximum health (13,907 in the paste). The magic loss costs +0.1% to +0.3% of all damage: magical is 1% to 3%
 of what hits us (the boon screen said 3% from ripple 21, which matches). So full plate is worth it whenever cloth stops less than
 about 50% of physical damage, and the cut grows as cloth stops less. It cuts least where we die: in the ripples of our 9 recorded deaths

@@ -446,14 +446,22 @@ FULLPLATE = {"physical cutting": 0.51, "physical blunt": 0.51}
 ARMOUR_NOW = None
 NOW_RANGE = (0.0, 0.1, 0.2, 0.3, 0.4, 0.51)
 FORGEWEAVER_MAGIC = 0.10
+# The Shield of Absorption (WP, the maintainer 2026-12-07, kb/raw/live/2026-12-07_shield_of_absorption.txt): 11% cutting and blunt.
+# Our Magi wields it in every attack (.claude/classes/magi.md, "Right hand: shield45368"), so the recorded damage already went
+# through it. A shield and an armour are ASSUMED to multiply as layers (UNVERIFIED: no log or document states the rule).
+# The cases: (name, shield in the recorded damage, shield after the swap). "kept": the shield on both sides, as our Magi;
+# "added": a class that wields no shield now and takes one up with full plate, on the same damage mix (our only one: Magi).
+SHIELD = {"physical cutting": 0.11, "physical blunt": 0.11}
+SHIELD_CASES = (("kept", SHIELD, SHIELD), ("added", {}, SHIELD))
 
 
-def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGIC):
+def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGIC, shields=SHIELD_CASES):
     """How much less damage we would take in armour `new` than in the armour that we wear (`now`, per type), with Forgeweaver's
     loss of magic resistance, for each start ripple in DMG_FROM and for the ripples that we died in.
     The model (each part an assumption, kb/mechanics/armour.md): a resistance r of a type lets (1 - r) of that type through, so a
     type that came through `now` becomes x (1 - new) / (1 - now). The magic loss adds to the magical damage that came through
     x (1 + magic_loss), which is exact only when our magic resistance is 0 now. Unblockable and raw damage do not change.
+    A shield is one more layer: x (1 - shield after) / (1 - shield before), one row for each case in `shields`.
     A ripple counts in health bars of its wade, as in damage_types. change < 0 is less damage."""
     known = [w["maxhp"] for w in data["wades"] if w["maxhp"]]
     bar = {w["id"]: w["maxhp"] or (median(known) if known else 1) for w in data["wades"]}
@@ -471,9 +479,11 @@ def armour_swap(data, new=FULLPLATE, now=ARMOUR_NOW, magic_loss=FORGEWEAVER_MAGI
         total = sum(sum(per[k].values()) for k in keys)
         share = {t: sum(per[k][t] for k in keys) / total for t in list(new) + ["magical"]}
         rows = []
-        for n in nows:
-            change = sum(share[t] * ((1 - new[t]) / (1 - n.get(t, 0)) - 1) for t in new) + share["magical"] * magic_loss
-            rows.append({"now": n, "change": change, "bars": change * total / len(keys)})
+        for case, before, after in shields:
+            for n in nows:
+                change = sum(share[t] * ((1 - new[t]) * (1 - after.get(t, 0)) / ((1 - n.get(t, 0)) * (1 - before.get(t, 0))) - 1)
+                             for t in new) + share["magical"] * magic_loss
+                rows.append({"now": n, "shield": case, "change": change, "bars": change * total / len(keys)})
         out.append({"from": start, "n": len(keys), "w": len({k[0] for k in keys}), "bars": total / len(keys),
                     "physical": sum(share[t] for t in new), "magical": share["magical"], "measured": bool(now), "rows": rows})
     return out
