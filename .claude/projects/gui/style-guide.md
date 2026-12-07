@@ -113,6 +113,15 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   no cells: its filled part takes the border hue of the same band (HERE `#33ff33`, CAUTION `#ffb000`, DANGER
   `#ff6060`), the empty part `#303030`, and a short word on the gauge (`HP 900`) so that the colour is not the
   only mark.
+- **Our own four vitals** (HP, MP, WP, EP in the Limb Counter) use the closed table "Vitals" of section 12, not
+  the ramp: the word (3 columns) in the vital colour + 40 per channel, a space, ten cells, the percent in `white`.
+  Under 33% the percent and the word `LOW` are DANGER text (`#ff6060`); the bar colour does not change. One blank
+  line follows each bar. The ramp above stays for every other HUD bar, and the Mob bar keeps the target form.
+- **Framed table** (a HUD section with columns: DPS, TAKEN, SESSION, MOB DAMAGE). A head line on `S.PANEL.head`
+  with a 1-column strip of `S.PANEL.edge` at the left, the title upper case in `white`, and a right-hand figure
+  when it has one. The body rows are on `S.PANEL.body` with the same strip, padded with spaces to the panel width
+  (`getColumnCount("tarc")` clamped to 24..40, 32 when unknown), never wider, so that no row wraps. A label is
+  `grey`, a value `white`, a unit `grey`; a damage-type row keeps its type colour.
 - **A value with its own limit.** A resource that is bad when it is HIGH (Depthswalker Age) shows the value in
   `white` and the word `HIGH` after it: `goldenrod` over the first limit, `indian_red` over the second. A
   resource with a game limit other than 33% (Infernal Essence, under 20%) shows `LOW` at that limit.
@@ -364,6 +373,7 @@ for other meanings.
 |---|---|---|
 | Rarity | `011_Bonuses.lua` (`common` green, `uncommon` deep_sky_blue, `rare` dark_violet, `epic` gold, `legendary` yellow, `mythic` red) | ONE table: `M.RARITY_COLOUR` in `007_History.lua` takes it (today legendary is `orange` there) |
 | Damage types | `S.DAMAGE` in the style module (v4.7.617): Physical light_grey, Magical medium_orchid, Fire firebrick, Cold light_blue, Poison lime_green, Asphyxiation dim_grey, Electric yellow, Psychic medium_purple; cutting and blunt are Physical `light_grey` (the word says which); unblockable `white`; shifting `aquamarine`; excorable `khaki`; raw `rosy_brown` | ONE table: the boon window and the Limb Counter read it; an unknown type in the Limb Counter stays `indian_red` |
+| Vitals | `S.VITAL`, `S.RAGE`, `S.XP` in the style module: HP red `{200,50,50}`, MP blue `{50,110,230}`, WP purple `{150,80,220}`, EP gold `{215,170,40}`, Rage orange `{235,125,55}`, XP cyan `{95,200,235}` | Each always beside its word (`HP`, `MP`, `WP`, `EP`, `Rage`, `XP`). The danger of a low value is the percent in DANGER text with the word `LOW` (under 33%), not the bar colour. These colours are not used for other meanings. Rage orange is an rgb triple, not a name of the reserved orange family (section 7); it is in the plan of 2026-12-07 and waits for the maintainer's look |
 | Why tab systems | `034_Decision_Log.lua` `W.COLOURS` | `basher` is `tan` (`#d2b48c`) since v4.7.617; `orange` is reserved |
 | Player names | the player's NDB highlight colours (`ataxiaNDB.highlighting`) | the player's own choice |
 | Chat lines | the game's CONFIG COLOUR | the player's own choice |

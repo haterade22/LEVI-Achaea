@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - v4.7.621: Famine checks hunger in the fight, caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
+## 2026-12-07 - v4.7.621: the side panel, the value of an echo boon, Famine checks hunger in the fight, caravan alerts, Obligate Carnivore weighted up, the dps of an offence boon with no hits of our class, and our "unleash ... blow" highlighted
 
 ### Caravan alerts
 
@@ -66,6 +66,24 @@ limits it to our own swing. Test: `test_highlight_unleash_blow.lua`.
 **Why.** The maintainer, 2026-12-07: Famine makes damage drain hunger and cuts elixir, moss and potash healing by 20%, so we must check hunger and eat more often in those wades. The 40 s interval is our own choice, not a game fact.
 
 **How.** `ataxia_famineHungerCheck` and `ataxia_famineHealStretch` in `misc_scripts/022_Horn_Of_Plenty.lua`; the check runs from `ataxia_hiddenHpTyped` (`basher/018`, trigger 351, once per "Health lost" line). Stamps are on `ataxiaTemp` (`famineCheckAt`, `famineFeedDue`, `famineOffEchoRipple`); `ataxia_hungerSeen` returns "deferred" for a mid-fight non-emergency reading. The sip clocks of `S._hitRunReady` (`009`) and the kite (`018`) use the stretch; health-percent gates are unchanged because they read real health. Test: `src_new/tests/test_famine_hunger_2026_12_07.lua`.
+
+### The side panel: four coloured vitals, framed tables, a Doing line
+
+**What the player sees.** The Limb Counter window (the side stats panel), in the look of choice C of
+`docs/design/stats-panel-2026-12-07.png`. HP, MP, WP and EP are bars in their own colours (red, blue, purple, gold),
+each with its word in a lighter shade of the same colour and one blank line after it; under 33% the percent and the
+word LOW turn red, and the bar colour stays. Rage is orange and XP cyan. DPS, TAKEN, SESSION and MOB DAMAGE are framed
+tables: a head line with a strip at the left edge, and body rows padded to the panel width (`getColumnCount`, 24 to 40
+columns, 32 when unknown). A new line `Doing:` under the target line names what the basher or the explorer does now:
+ESCAPE (with its stage), KITE (its phase), HIT AND RUN, PULL, RECOVER or FIGHT. The font is Consolas.
+
+**Why.** The maintainer's picture of 2026-12-07; the plan is `docs/design/stats-panel-plan.md`. Nothing ships before
+his look in Mudlet.
+
+**How.** `S.VITAL`, `S.RAGE`, `S.XP` and `S.PANEL` in the style module (`misc_scripts/047_Style.lua`), rows "Vitals" in
+section 12 and "Framed table" in section 4 of the manual. `tarc.write` and the new `tarc.doing` in
+`001_Limb_Counter_Window.lua`. The Mob bar and every other HUD bar keep the ramp. No new data, timer or handler.
+Cost per draw: the same number of lines plus 4 blank lines (one after each vital bar) and the padding spaces.
 
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 

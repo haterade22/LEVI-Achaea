@@ -145,6 +145,27 @@ describe("the damage-type table of section 12", function()
   end)
 end)
 
+describe("the Vitals table and the framed-table colours (sections 4 and 12)", function()
+  load047()
+  local S = ataxiagui.style
+  local function same(a, b) expect(a[1]).toBe(b[1]); expect(a[2]).toBe(b[2]); expect(a[3]).toBe(b[3]) end
+  it("HP red, MP blue, WP purple, EP gold, as rgb triples", function()
+    same(S.VITAL.HP, {200, 50, 50})
+    same(S.VITAL.MP, {50, 110, 230})
+    same(S.VITAL.WP, {150, 80, 220})
+    same(S.VITAL.EP, {215, 170, 40})
+  end)
+  it("Rage orange and XP cyan", function()
+    same(S.RAGE, {235, 125, 55})
+    same(S.XP, {95, 200, 235})
+  end)
+  it("the framed table: head, body and edge", function()
+    same(S.PANEL.head, {38, 38, 52})
+    same(S.PANEL.body, {16, 16, 22})
+    same(S.PANEL.edge, {70, 70, 95})
+  end)
+end)
+
 describe("text builders", function()
   load047()
   local S = ataxiagui.style

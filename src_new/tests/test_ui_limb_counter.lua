@@ -13,7 +13,7 @@ local WIN = "src_new/scripts/levi_ataxia/levi/levi_scripts/windows/001_Limb_Coun
 local ok, err = pcall(function()
 
 local calls   -- { {kind, text}, ... } of the console
-local containerArgs
+local containerArgs, consoleArgs
 
 local function resetCalls() calls = {} end
 local function stream(kind)
@@ -31,7 +31,8 @@ local function load(withStyle)
     return { show = function() end, changeMenuStyle = function() end } end } }
   Geyser = {
     Container = { new = function() return {} end },
-    MiniConsole = { new = function()
+    MiniConsole = { new = function(_, args)
+      consoleArgs = args
       return {
         cecho = function(_, t) calls[#calls + 1] = {"cecho", t} end,
         decho = function(_, t) calls[#calls + 1] = {"decho", t} end,
@@ -39,7 +40,7 @@ local function load(withStyle)
       }
     end },
   }
-  getRowCount = nil
+  getRowCount, getColumnCount = nil, nil
   dofile(WIN)
 end
 
@@ -54,6 +55,7 @@ local function world()
   afflictionStatesV3 = {}
   bashStats, bashStats_getDPS, bashStats_topIncoming, bashStats_incomingRanked = nil, nil, nil, nil
   ataxiaBasher_dsGet = nil
+  ataxiaTemp = {}
 end
 
 local function draw() resetCalls(); tarc.write() end
@@ -76,32 +78,56 @@ describe("Limb Counter window: chrome", function()
   end)
 end)
 
-describe("Limb Counter window: HUD bars", function()
-  it("a full bar: ten green cells, white 100%, no LOW", function()
+describe("Limb Counter window: our four vitals (choice C)", function()
+  it("the panel's font is Consolas at 12 pt", function()
+    resetCalls(); load(true)
+    expect(consoleArgs.font).toBe("Consolas")
+    expect(consoleArgs.fontSize).toBe(12)
+  end)
+
+  local GAP = "\n\n"
+  it("HP at 100%: the word in the vital red + 40, ten red cells, white 100%, a blank line after", function()
     resetCalls(); load(true); world()
     gmcp.Char.Vitals = { hp = 100, maxhp = 100 }
     draw()
-    expect(stream("decho")).toContain("\n   <190,190,190>HP  <r> " .. string.rep("<0,0,0:0,255,0> ", 10)
-      .. "<r> <255,255,255>100%<r>\n")
+    expect(stream("decho")).toContain("\n <240,90,90>HP <r> " .. string.rep("<0,0,0:200,50,50> ", 10)
+      .. "<r> <255,255,255>100%<r>" .. GAP)
   end)
 
-  it("a mid bar: five goldenrod cells and five empty #303030 cells", function()
+  it("MP at 50%: blue word, five blue cells and five empty #303030 cells, white 50%", function()
     resetCalls(); load(true); world()
     gmcp.Char.Vitals = { mp = 50, maxmp = 100 }
     draw()
-    expect(stream("decho")).toContain("\n   <190,190,190>MP  <r> " .. string.rep("<0,0,0:218,165,32> ", 5)
-      .. string.rep("<0,0,0:48,48,48> ", 5) .. "<r> <255,255,255>50%<r>\n")
+    expect(stream("decho")).toContain("\n <90,150,255>MP <r> " .. string.rep("<0,0,0:50,110,230> ", 5)
+      .. string.rep("<0,0,0:48,48,48> ", 5) .. "<r> <255,255,255> 50%<r>" .. GAP)
   end)
 
-  it("a low bar: indian_red cells and the word LOW after the value", function()
+  it("WP at 20%: the fill stays purple, and the percent turns DANGER with the word LOW", function()
     resetCalls(); load(true); world()
     gmcp.Char.Vitals = { wp = 20, maxwp = 100 }
     draw()
-    expect(stream("decho")).toContain("\n   <190,190,190>WP  <r> " .. string.rep("<0,0,0:205,92,92> ", 2)
-      .. string.rep("<0,0,0:48,48,48> ", 8) .. "<r> <255,255,255>20% <205,92,92>LOW<r>\n")
+    expect(stream("decho")).toContain("\n <190,120,255>WP <r> " .. string.rep("<0,0,0:150,80,220> ", 2)
+      .. string.rep("<0,0,0:48,48,48> ", 8) .. "<r> <255,96,96> 20% LOW<r>" .. GAP)
   end)
 
-  it("the target's health: white cells, and no LOW when it is low", function()
+  it("EP is gold, and 33% is not LOW (the line is under 33)", function()
+    resetCalls(); load(true); world()
+    gmcp.Char.Vitals = { ep = 33, maxep = 100 }
+    draw()
+    expect(stream("decho")).toContain("\n <255,210,80>EP <r> " .. string.rep("<0,0,0:215,170,40> ", 3)
+      .. string.rep("<0,0,0:48,48,48> ", 7) .. "<r> <255,255,255> 33%<r>" .. GAP)
+  end)
+
+  it("a vital the server does not give has no row", function()
+    resetCalls(); load(true); world()
+    gmcp.Char.Vitals = { hp = 100, maxhp = 100 }
+    draw()
+    local d = stream("decho")
+    expect(d:find("MP <r>", 1, true)).toBe(nil)
+    expect(d:find("WP <r>", 1, true)).toBe(nil)
+  end)
+
+  it("the target's health keeps the old white form: white cells, and no LOW when it is low", function()
     resetCalls(); load(true); world()
     target = 7
     ataxia.denizensHere = { [7] = "a rat" }
@@ -110,24 +136,183 @@ describe("Limb Counter window: HUD bars", function()
     expect(stream("decho")).toContain("\n   <190,190,190>Mob <r> " .. string.rep("<0,0,0:255,255,255> ", 3)
       .. string.rep("<0,0,0:48,48,48> ", 7) .. "<r> <255,255,255>25%<r>\n")
   end)
+
+  it("Rage is orange and XP is cyan, the labels grey, in one decho line", function()
+    resetCalls(); load(true); world()
+    gmcp.Char.Vitals = { nl = 53 }
+    draw()
+    expect(stream("decho")).toContain("\n    <190,190,190>Rage <r><235,125,55>5<r>"
+      .. "      <190,190,190>XP <r><95,200,235>53%<r>\n")
+  end)
+
+  it("Rage alone when the server gives no XP figure", function()
+    resetCalls(); load(true); world()
+    draw()
+    expect(stream("decho")).toContain("\n    <190,190,190>Rage <r><235,125,55>5<r>\n")
+  end)
 end)
 
-describe("Limb Counter window: HUD sections", function()
-  it("a section heading is a grey line, and the rows are a grey label, a white value, a grey unit", function()
+describe("Limb Counter window: framed tables", function()
+  local EDGE = "<255,255,255:70,70,95> "
+  local HEAD = "<255,255,255:38,38,52>"
+  local G, V = "<190,190,190:16,16,22>", "<255,255,255:16,16,22>"
+  local P = "<255,255,255:16,16,22>"
+
+  it("the DPS head is a violet-grey line with an edge strip, 32 columns wide", function()
     resetCalls(); load(true); world()
     bashStats = { totalDamage = 9737, damageByType = {} }
     bashStats_getDPS = function() return 12, 34 end
     draw()
-    local c = stream("cecho")
-    expect(c).toContain("\n   <grey>-- DPS ------------<reset>\n")
-    expect(c).toContain("   <grey>Now  <reset> <white>34<reset><grey>/s 10s<reset>\n")
-    expect(c).toContain("   <grey>Total<reset> <white>9,737<reset>\n")
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 27) .. "<r>\n")
   end)
 
-  it("Rage is a white value", function()
+  it("a key/value row: label 7 left, value 12 right, two spaces, a grey unit; padded to 32", function()
+    resetCalls(); load(true); world()
+    bashStats = { totalDamage = 9737, damageByType = {} }
+    bashStats_getDPS = function() return 12, 34 end
+    draw()
+    local d = stream("decho")
+    expect(d).toContain("\n" .. EDGE .. G .. " Now    " .. V .. "        34/s" .. G .. "  10 s" .. P .. string.rep(" ", 5) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Total  " .. V .. "       9,737" .. G .. "  " .. P .. string.rep(" ", 9) .. "<r>\n")
+  end)
+
+  it("the panel width follows getColumnCount, clamped to 24..40", function()
+    resetCalls(); load(true); world()
+    bashStats = { totalDamage = 9737, damageByType = {} }
+    bashStats_getDPS = function() return 12, 34 end
+    getColumnCount = function() return 99 end
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 35) .. "<r>\n")
+    getColumnCount = function() return 10 end
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " DPS" .. string.rep(" ", 19) .. "<r>\n")
+    getColumnCount = nil
+  end)
+
+  local function taken()
+    bashStats = { totalDamage = 1, damageByType = {}, incomingTotal = 1600, incomingHits = 3 }
+    bashStats_getDPS = function() return 0, 0 end
+    bashStats_topIncoming = function() end
+    bashStats_incomingRanked = function() return { {"burn", 1000}, {"physical cutting", 600} } end
+  end
+
+  it("the Taken head carries the total and the hits on its right", function()
+    resetCalls(); load(true); world()
+    taken()
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. HEAD .. " TAKEN" .. string.rep(" ", 10) .. "1,600 / 3 hits <r>\n")
+  end)
+
+  it("a Taken row: name 16 left and amount 6 right in the type colour, the percent 5 right grey", function()
+    resetCalls(); load(true); world()
+    taken()
+    draw()
+    local d = stream("decho")
+    expect(d).toContain("\n" .. EDGE .. "<178,34,34:16,16,22> burn            " .. "<178,34,34:16,16,22>    1k"
+      .. G .. "  63%" .. P .. string.rep(" ", 3) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. "<211,211,211:16,16,22> physical cutting" .. "<211,211,211:16,16,22>   600"
+      .. G .. "  38%" .. P .. string.rep(" ", 3) .. "<r>\n")
+  end)
+
+  it("the Session rows: Kills with crits, Gold, Time with kills per hour", function()
+    resetCalls(); load(true); world()
+    bashStats = { totalDamage = 1, damageByType = {}, slain = 39, crits = 457, gainedGold = 9628 }
+    bashStats_getDPS = function() return 0, 0 end
+    draw()
+    local d = stream("decho")
+    expect(d).toContain("\n" .. EDGE .. HEAD .. " SESSION" .. string.rep(" ", 23) .. "<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "          39" .. G .. "  crits 457<r>\n")
+    expect(d).toContain("\n" .. EDGE .. G .. " Gold   " .. V .. "       9,628" .. G .. "  " .. P .. string.rep(" ", 9) .. "<r>\n")
+  end)
+end)
+
+describe("Limb Counter window: the Doing line", function()
+  local DANGER, CAUTION, HERE = {255, 96, 96}, {255, 176, 0}, {51, 255, 51}
+  local function expectDoing(word, rgb, detail)
+    local w, c, d = tarc.doing()
+    expect(w).toBe(word)
+    expect(c[1]).toBe(rgb[1]); expect(c[2]).toBe(rgb[2]); expect(c[3]).toBe(rgb[3])
+    expect(d).toBe(detail)
+  end
+  local function swarm(state, hitRun)
+    ataxia.mnemosyne = { swarm = { state = state, _hitRun = hitRun } }
+  end
+
+  it("nil with nothing running: no basher target, no order, no swarm", function()
+    resetCalls(); load(true); world()
+    expect(tarc.doing()).toBe(nil)
+  end)
+
+  it("1: an ESCAPE order is ESCAPE in DANGER with its stage", function()
+    resetCalls(); load(true); world()
+    ataxiaTemp.mnemOut = { stage = "leaving" }
+    ataxiaTemp.magiKite = { phase = "cast" }
+    swarm("pulling", { room = 1 })
+    expectDoing("ESCAPE", DANGER, "leaving")
+  end)
+
+  it("1b: an order with no stage is not an order", function()
+    resetCalls(); load(true); world()
+    ataxiaTemp.mnemOut = {}
+    expect(tarc.doing()).toBe(nil)
+  end)
+
+  it("2: the Magi kite is KITE in CAUTION with its phase", function()
+    resetCalls(); load(true); world()
+    ataxiaTemp.magiKite = { phase = "heal" }
+    swarm("pulling", { room = 1 })
+    expectDoing("KITE", CAUTION, "heal")
+  end)
+
+  it("3: a hit and run cycle is HIT AND RUN in CAUTION with the swarm state", function()
+    resetCalls(); load(true); world()
+    swarm("recovering", { room = 1 })
+    expectDoing("HIT AND RUN", CAUTION, "recovering")
+  end)
+
+  it("4: pulling and funnel are PULL, recovering is RECOVER, all CAUTION", function()
+    resetCalls(); load(true); world()
+    swarm("pulling"); expectDoing("PULL", CAUTION, nil)
+    swarm("funnel"); expectDoing("PULL", CAUTION, nil)
+    swarm("recovering"); expectDoing("RECOVER", CAUTION, nil)
+  end)
+
+  it("5: the basher with a denizen target is FIGHT in HERE green; idle swarm state does not hide it", function()
+    resetCalls(); load(true); world()
+    target = 7
+    swarm("idle")
+    expectDoing("FIGHT", HERE, nil)
+  end)
+
+  it("5b: the basher off, or a player target, is not FIGHT", function()
+    resetCalls(); load(true); world()
+    target = 7
+    ataxiaBasher.enabled = false
+    expect(tarc.doing()).toBe(nil)
+    ataxiaBasher.enabled = true
+    target = "Bob"
+    expect(tarc.doing()).toBe(nil)
+  end)
+
+  it("draws under the target line: Doing: in grey, the word in its colour, the detail after a comma", function()
+    resetCalls(); load(true); world()
+    ataxiaTemp.mnemOut = { stage = "out" }
+    draw()
+    expect(stream("decho")).toContain("\n   <190,190,190>Doing:  <r><255,96,96>ESCAPE<r><190,190,190>, out<r>\n")
+  end)
+
+  it("a word with no detail has no comma", function()
+    resetCalls(); load(true); world()
+    target = 7
+    ataxia.denizensHere = { [7] = "a rat" }
+    draw()
+    expect(stream("decho")).toContain("\n   <190,190,190>Doing:  <r><51,255,51>FIGHT<r>\n")
+  end)
+
+  it("no Doing line when nothing runs", function()
     resetCalls(); load(true); world()
     draw()
-    expect(stream("cecho")).toContain("   <grey>Rage<reset> <white>5<reset>")
+    expect(stream("decho"):find("Doing:", 1, true)).toBe(nil)
   end)
 end)
 
@@ -173,6 +358,9 @@ describe("Limb Counter window: denizens", function()
 end)
 
 describe("Limb Counter window: damage types come from the one table", function()
+  local E = "<255,255,255:70,70,95>"
+  E = E .. " "
+  local GR, PD = "<190,190,190:16,16,22>", "<255,255,255:16,16,22>   "
   local function taken()
     bashStats = { totalDamage = 1, damageByType = {}, incomingTotal = 1600, incomingHits = 3 }
     bashStats_getDPS = function() return 0, 0 end
@@ -184,10 +372,10 @@ describe("Limb Counter window: damage types come from the one table", function()
     resetCalls(); load(true); world()
     taken()
     draw()
-    local c = stream("cecho")
-    expect(c).toContain("   <firebrick>burn" .. string.rep(" ", 12) .. "<reset> <firebrick>   1k<reset> <grey>63%<reset>\n")
-    expect(c).toContain("   <light_blue>frost" .. string.rep(" ", 11) .. "<reset> <light_blue>  500<reset> <grey>31%<reset>\n")
-    expect(c).toContain("   <indian_red>zzzz" .. string.rep(" ", 12) .. "<reset> <indian_red>  100<reset> <grey> 6%<reset>\n")
+    local c = stream("decho")
+    expect(c).toContain("\n" .. E .. "<178,34,34:16,16,22> burn" .. string.rep(" ", 12) .. "<178,34,34:16,16,22>    1k" .. GR .. "  63%" .. PD .. "<r>\n")
+    expect(c).toContain("\n" .. E .. "<173,216,230:16,16,22> frost" .. string.rep(" ", 11) .. "<173,216,230:16,16,22>   500" .. GR .. "  31%" .. PD .. "<r>\n")
+    expect(c).toContain("\n" .. E .. "<205,92,92:16,16,22> zzzz" .. string.rep(" ", 12) .. "<205,92,92:16,16,22>   100" .. GR .. "   6%" .. PD .. "<r>\n")
   end)
 
   it("a game type word with a subtype is matched by its subtype: physical cutting is light_grey", function()
@@ -195,7 +383,7 @@ describe("Limb Counter window: damage types come from the one table", function()
     taken()
     bashStats_incomingRanked = function() return { {"physical cutting", 1600} } end
     draw()
-    expect(stream("cecho")).toContain("   <light_grey>physical cutting<reset> <light_grey>   2k<reset> <grey>100%<reset>\n")
+    expect(stream("decho")).toContain("\n" .. E .. "<211,211,211:16,16,22> physical cutting<211,211,211:16,16,22>    2k" .. GR .. " 100%" .. PD .. "<r>\n")
   end)
 
   -- modelled on the order of the table: a word that holds two keys takes the first in the table (fire before cold)
@@ -204,7 +392,7 @@ describe("Limb Counter window: damage types come from the one table", function()
     taken()
     bashStats_incomingRanked = function() return { {"cold fire", 1600} } end
     draw()
-    expect(stream("cecho")).toContain("   <firebrick>cold fire       <reset> <firebrick>   2k<reset> <grey>100%<reset>\n")
+    expect(stream("decho")).toContain("\n" .. E .. "<178,34,34:16,16,22> cold fire       <178,34,34:16,16,22>    2k" .. GR .. " 100%" .. PD .. "<r>\n")
   end)
 end)
 

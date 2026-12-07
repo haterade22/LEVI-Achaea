@@ -46,7 +46,7 @@ tarc.console = Geyser.MiniConsole:new({
   x = '4', y = '4',
   width = '100%-8', height = '100%-8',
   fontSize = 12,
-  font = "Bitstream Vera Sans Mono",
+  font = "Consolas",
   autoWrap = true,
 }, tarc.container)
 
@@ -99,7 +99,8 @@ local _noStyleSaid = false
 -- The module, when it is there with the parts this window uses; nil otherwise.
 local function _style()
   local s = ataxiagui and ataxiagui.style
-  if type(s) == "table" and s.hudBar and s.belief and s.TEXT and s.HUD and s.STATE and s.DAMAGE then
+  if type(s) == "table" and s.hudBar and s.belief and s.TEXT and s.HUD and s.STATE and s.DAMAGE
+     and s.VITAL and s.RAGE and s.XP and s.PANEL then
     return s
   end
   return nil
@@ -214,6 +215,126 @@ local function _fmtTime(sec)
   return string.format("%dh%02dm", math.floor(m / 60), m % 60)
 end
 
+-- ── Choice C of the stats panel (docs/design/stats-panel-plan.md): four coloured vitals, framed tables, the
+-- Doing line. Every colour is a table of the style module (S.VITAL, S.RAGE, S.XP, S.PANEL; manual sections 4, 12).
+local DANGER_RGB = {255, 96, 96} -- the DANGER border #ff6060 (manual section 2): the percent of a low vital
+
+-- Panel width in columns for the padded rows: getColumnCount("tarc") clamped to 24..40, 32 when unknown.
+local function _panelWidth()
+  local n
+  if type(getColumnCount) == "function" then
+    local ok, c = pcall(getColumnCount, "tarc")
+    if ok and type(c) == "number" then n = c end
+  end
+  return math.max(24, math.min(40, n or 32))
+end
+
+-- one decho cell: text in fg on bg (rgb triples). An empty text gives no tag.
+local function _cell(text, fg, bg)
+  if text == "" then return "" end
+  return string.format("<%d,%d,%d:%d,%d,%d>%s", fg[1], fg[2], fg[3], bg[1], bg[2], bg[3], text)
+end
+local function _rgbTriple(name)
+  local r, g, b = _rgb(name)
+  return {r, g, b}
+end
+
+-- One of our four vitals (decho): " HP " in the vital colour + 40 per channel, BAR_W cells (the vital colour
+-- filled, S.HUD.empty after), the percent in white; under 33 the percent and " LOW" are DANGER text.
+-- One blank line follows (the gap). nil pct -> nil, the caller skips the row.
+local function _vitalBarC(word, pct)
+  if pct == nil then return nil end
+  local c = S.VITAL[word]
+  if not c then return nil end
+  pct = _clampPct(pct)
+  local filled = 0
+  if pct > 0 then filled = math.max(1, math.floor(pct / 10 + 0.5)) end
+  local e = S.HUD.empty
+  local out = string.format(" <%d,%d,%d>%-3s<r> ", math.min(255, c[1] + 40), math.min(255, c[2] + 40),
+    math.min(255, c[3] + 40), word)
+  for i = 1, BAR_W do
+    local f = (i <= filled) and c or e
+    out = out .. string.format("<0,0,0:%d,%d,%d> ", f[1], f[2], f[3])
+  end
+  if pct < 33 then
+    out = out .. string.format("<r> <%d,%d,%d>%3d%% LOW<r>", DANGER_RGB[1], DANGER_RGB[2], DANGER_RGB[3], pct)
+  else
+    out = out .. string.format("<r> <255,255,255>%3d%%<r>", pct)
+  end
+  return out .. "\n"
+end
+
+-- A framed head (decho): the edge strip, then " TITLE" and the right-hand figure on S.PANEL.head, PW wide.
+local function _tableHead(title, right)
+  local pw = _panelWidth()
+  local white = {255, 255, 255}
+  right = right and tostring(right) or ""
+  if right ~= "" then right = right .. " " end
+  local text = " " .. title
+  if #text + #right > pw - 1 then right = right:sub(1, math.max(0, pw - 1 - #text)) end
+  local fill = string.rep(" ", math.max(0, pw - 1 - #text - #right))
+  return _cell(" ", white, S.PANEL.edge) .. _cell(text .. fill .. right, white, S.PANEL.head) .. "<r>"
+end
+
+-- A framed body row (decho): the edge strip, the cells ({text, rgb} each, on S.PANEL.body), then spaces up to PW.
+-- A cell that would pass PW is cut, so that a row never wraps.
+local function _tableRow(cells)
+  local pw = _panelWidth()
+  local white = {255, 255, 255}
+  local left = pw - 1
+  local out = _cell(" ", white, S.PANEL.edge)
+  for _, c in ipairs(cells) do
+    local t = tostring(c[1])
+    if #t > left then t = t:sub(1, left) end
+    out = out .. _cell(t, c[2], S.PANEL.body)
+    left = left - #t
+  end
+  return out .. _cell(string.rep(" ", left), white, S.PANEL.body) .. "<r>"
+end
+
+-- a key/value row: label 7 left, value 12 right, two spaces, the unit grey
+local function _kvRow(label, value, unit)
+  return _tableRow({
+    { string.format(" %-7s", label), _rgbTriple(S.HUD.label) },
+    { string.format("%12s", tostring(value)), _rgbTriple(S.HUD.value) },
+    { "  " .. (unit or ""), _rgbTriple(S.HUD.label) },
+  })
+end
+
+local function _hex(role, fallback)
+  local r = ataxiagui and ataxiagui.style and ataxiagui.style.ROLE and ataxiagui.style.ROLE[role]
+  local h = r and r.border
+  if type(h) == "string" and #h == 7 and h:sub(1, 1) == "#" then
+    local a, b, c = tonumber(h:sub(2, 3), 16), tonumber(h:sub(4, 5), 16), tonumber(h:sub(6, 7), 16)
+    if a and b and c then return {a, b, c} end
+  end
+  return fallback
+end
+
+-- What the basher or the explorer is doing now: (word, rgb, detail) or nil. First match wins. Every read is
+-- nil-safe: the panel draws on every prompt. Sources: ataxiaTemp.mnemOut.stage (mnemosyne/009:4194,4206),
+-- ataxiaTemp.magiKite.phase (mnemosyne/018:634), ataxia.mnemosyne.swarm._hitRun and .state (009:142,1178).
+function tarc.doing()
+  local danger = _hex("danger", {255, 96, 96})
+  local caution = _hex("caution", {255, 176, 0})
+  local here = _hex("here", {51, 255, 51})
+  local T = ataxiaTemp
+  local o = type(T) == "table" and T.mnemOut or nil
+  if type(o) == "table" and o.stage then return "ESCAPE", danger, tostring(o.stage) end
+  local k = type(T) == "table" and T.magiKite or nil
+  if type(k) == "table" and k.phase then return "KITE", caution, tostring(k.phase) end
+  local sw = type(ataxia) == "table" and type(ataxia.mnemosyne) == "table" and ataxia.mnemosyne.swarm or nil
+  if type(sw) == "table" then
+    if sw._hitRun then return "HIT AND RUN", caution, sw.state ~= nil and tostring(sw.state) or nil end
+    if sw.state == "pulling" or sw.state == "funnel" then return "PULL", caution, nil end
+    if sw.state == "recovering" then return "RECOVER", caution, nil end
+  end
+  if type(ataxiaBasher) == "table" and ataxiaBasher.enabled and type(target) == "number" then
+    return "FIGHT", here, nil
+  end
+  return nil
+end
+
 function tarc.write()
   tarc:clear()
   -- The style module is read HERE, at draw time. Without it nothing is drawn, and that is said once.
@@ -235,6 +356,14 @@ function tarc.write()
      tarc:cecho("   " .. _val(_tname) .. " " .. _lbl("#" .. target) .. "\n")
    else
      tarc:cecho("   " .. _lbl("Target:") .. " " .. _val(target) .. "\n")
+   end
+   local okD, dWord, dRgb, dDetail = pcall(tarc.doing)
+   if okD and dWord then
+     local gr = _rgbTriple(S.HUD.label)
+     -- built apart from the call: check_colours reads a decho `<r>` as a cecho name
+     local doingLine = string.format("   <%d,%d,%d>Doing:  <r><%d,%d,%d>%s<r>", gr[1], gr[2], gr[3], dRgb[1], dRgb[2], dRgb[3], dWord)
+       .. (dDetail and string.format("<%d,%d,%d>, %s<r>", gr[1], gr[2], gr[3], dDetail) or "") .. "\n"
+     tarc:decho(doingLine)
    end
 
     -- V3 Affliction Display (probability-based) -- PvP targets only; a denizen (numeric id) gets
@@ -332,24 +461,20 @@ function tarc.write()
       -- Our vitals as bars, read STRAIGHT from GMCP (Char.Vitals) so they're always the live
       -- values, never the derived ataxia.vitals copy. Nil-safe: skip any bar we can't compute.
       local gv = (gmcp.Char and gmcp.Char.Vitals) or {}
-      local rowHP = _vitalRow("HP", _pct(gv.hp, gv.maxhp))
-      -- MP sits directly under HP, the conventional vitals order. It keeps the SAME
-      -- health-style colour ramp as the other rows rather than a flat mana-blue: on a
-      -- combat HUD the useful signal is "this is getting dangerous", and running out of
-      -- mana is a kill condition for us (Psion excise, the Kai Choke 250-mana floor)
-      -- just as health is. A flat colour would show the number and hide the warning.
-      local rowMP = _vitalRow("MP", _pct(gv.mp, gv.maxmp))
-      local rowWP = _vitalRow("WP", _pct(gv.wp, gv.maxwp))
-      local rowEP = _vitalRow("EP", _pct(gv.ep, gv.maxep))
-      if rowHP then tarc:decho(rowHP .. "\n") end
-      if rowMP then tarc:decho(rowMP .. "\n") end
-      if rowWP then tarc:decho(rowWP .. "\n") end
-      if rowEP then tarc:decho(rowEP .. "\n") end
-      -- Rage (charstats-parsed into ataxia.vitals) + XP-to-level (GMCP nl), one compact line.
-      -- Rage is a value: white (it was orange).
-      tarc:cecho("   " .. _lbl("Rage") .. " " .. _val(tostring(v.rage or 0)))
-      if gv.nl then tarc:cecho("    " .. _lbl("XP") .. " " .. _val(tostring(gv.nl) .. "%")) end
-      tarc:cecho("\n")
+      -- (the ramp stays for the Mob bar; our own four vitals are the closed table "Vitals", manual section 12)
+      for _, w in ipairs({"HP", "MP", "WP", "EP"}) do
+        local row = _vitalBarC(w, _pct(gv[w:lower()], gv["max" .. w:lower()]))
+        if row then tarc:decho(row .. "\n") end
+      end
+      -- Rage (charstats-parsed into ataxia.vitals) + XP-to-level (GMCP nl), one compact line: Rage orange, XP cyan.
+      local gl, rg, xp = _rgbTriple(S.HUD.label), S.RAGE, S.XP
+      local line = string.format("    <%d,%d,%d>Rage <r><%d,%d,%d>%s<r>", gl[1], gl[2], gl[3], rg[1], rg[2], rg[3],
+        tostring(v.rage or 0))
+      if gv.nl then
+        line = line .. string.format("      <%d,%d,%d>XP <r><%d,%d,%d>%s<r>", gl[1], gl[2], gl[3], xp[1], xp[2], xp[3],
+          tostring(gv.nl) .. "%")
+      end
+      tarc:decho(line .. "\n")
       -- Class-specific resource (willpower is already the WP bar above)
       if gmcp.Char.Status.class == "Shaman" then
         tarc:cecho("   " .. _lbl("SwiftC") .. " " .. _val(tostring(curseCharge or 0)) .. "\n")
@@ -423,14 +548,15 @@ function tarc.write()
         if not bashStats.lastBalanceDamage then bashStats.lastBalanceDamage = 0 end
         if not bashStats.currentBalanceDamage then bashStats.currentBalanceDamage = 0 end
         local sDPS, bDPS = bashStats_getDPS()
-        tarc:cecho("\n   " .. _heading("DPS") .. "\n")
+        tarc:cecho("\n")
+        tarc:decho(_tableHead("DPS") .. "\n")
         -- "Now" is a rolling 10s window and "Avg" is per ACTIVE combat second (v4.7.207) --
         -- not one balance sample and not wall-clock. The labels say which, because the two
         -- numbers now mean something different from what they used to, and a stale reading of
         -- either is worse than no reading.
-        tarc:cecho("   " .. _lbl("Now  ") .. " " .. _val(tostring(bDPS)) .. _lbl("/s 10s") .. "\n")
-        tarc:cecho("   " .. _lbl("Avg  ") .. " " .. _val(tostring(sDPS)) .. _lbl("/s fighting") .. "\n")
-        tarc:cecho("   " .. _lbl("Total") .. " " .. _val(_fmtNum(bashStats.totalDamage)) .. "\n")
+        tarc:decho(_kvRow("Now", tostring(bDPS) .. "/s", "10 s") .. "\n")
+        tarc:decho(_kvRow("Avg", tostring(sDPS) .. "/s", "fighting") .. "\n")
+        tarc:decho(_kvRow("Total", _fmtNum(bashStats.totalDamage)) .. "\n")
 
         -- What is actually hurting us this session. The most useful part is WHICH TYPE, not
         -- how much: it is what picks the resistance paragon, the Blademaster infuse to keep
@@ -454,9 +580,8 @@ function tarc.write()
             -- `takenTop` survives as a cap for anyone who wants one; 0 (the default) is all.
             local top = tonumber(ataxiaBasher and ataxiaBasher.takenTop) or 0
             if top <= 0 then top = #ranked end
-            tarc:cecho("\n   " .. _heading("Taken") .. "\n")
-            tarc:cecho("   " .. _lbl("total") .. " " .. _val(_fmtNum(total)) .. "  " ..
-              _lbl(_fmtNum(bashStats.incomingHits or 0) .. " hits") .. "\n")
+            tarc:cecho("\n")
+            tarc:decho(_tableHead("TAKEN", _fmtNum(total) .. " / " .. _fmtNum(bashStats.incomingHits or 0) .. " hits") .. "\n")
             -- Only rows that exist: early in a session this is one or two lines, not ten blanks.
             for i = 1, math.min(top, #ranked) do
               local dtype, amt = ranked[i][1], ranked[i][2]
@@ -470,11 +595,15 @@ function tarc.write()
               -- looking for "is the blue one growing", not reading numbers. The name is the legend
               -- word. The percentage stays grey so it never competes.
               local col = _takenColour(ranked[i][1])
-              tarc:cecho(string.format("   <%s>%-16s<reset> <%s>%5s<reset> <" .. S.HUD.label .. ">%2d%%<reset>\n",
-                col, dtype, col, _fmtShort(amt), pct))
+              local crgb = _rgbTriple(col)
+              tarc:decho(_tableRow({
+                { string.format(" %-16s", dtype), crgb },
+                { string.format("%6s", _fmtShort(amt)), crgb },
+                { string.format("%5s", pct .. "%"), _rgbTriple(S.HUD.label) },
+              }) .. "\n")
             end
             if #ranked > top then
-              tarc:cecho("   " .. _lbl(string.format("+%d more", #ranked - top)) .. "\n")
+              tarc:decho(_tableRow({ { " " .. string.format("+%d more", #ranked - top), _rgbTriple(S.HUD.label) } }) .. "\n")
             end
           end
         end
@@ -482,11 +611,11 @@ function tarc.write()
         -- Session summary (kills / crits / gold / time + kills-per-hour)
         local elapsed = getEpoch() - (bashStats.dpsSessionStart or getEpoch())
         local kph = (elapsed > 60) and math.floor((bashStats.slain or 0) / elapsed * 3600) or 0
-        tarc:cecho("\n   " .. _heading("Session") .. "\n")
-        tarc:cecho("   " .. _lbl("Kills") .. " " .. _val(_fmtNum(bashStats.slain or 0)) ..
-          "   " .. _lbl("Crits") .. " " .. _val(_fmtNum(bashStats.crits or 0)) .. "\n")
-        tarc:cecho("   " .. _lbl("Gold ") .. " " .. _val(_fmtNum(bashStats.gainedGold or 0)) .. "\n")
-        tarc:cecho("   " .. _lbl("Time ") .. " " .. _val(_fmtTime(elapsed)) .. "  " .. _lbl(tostring(kph) .. "/h") .. "\n")
+        tarc:cecho("\n")
+        tarc:decho(_tableHead("SESSION") .. "\n")
+        tarc:decho(_kvRow("Kills", _fmtNum(bashStats.slain or 0), "crits " .. _fmtNum(bashStats.crits or 0)) .. "\n")
+        tarc:decho(_kvRow("Gold", _fmtNum(bashStats.gainedGold or 0)) .. "\n")
+        tarc:decho(_kvRow("Time", _fmtTime(elapsed), tostring(kph) .. " kills/h") .. "\n")
       end
       -- Mob damage records for current target
       if secondTarget and secondTarget ~= "" and ataxia.data and ataxia.data.db and ataxia.data.db.mobdmgdb then
@@ -502,10 +631,11 @@ function tarc.write()
         )
         if rows and #rows > 0 then
           local row = rows[1]
-          tarc:cecho("\n   " .. _heading("Mob Dmg") .. "\n")
-          tarc:cecho("   " .. _lbl("Min: ") .. " " .. _val(row.min_damage) .. "\n")
-          tarc:cecho("   " .. _lbl("Max: ") .. " " .. _val(row.max_damage) .. "\n")
-          tarc:cecho("   " .. _lbl("Hits:") .. " " .. _val(row.hit_count) .. "\n")
+          tarc:cecho("\n")
+          tarc:decho(_tableHead("MOB DAMAGE") .. "\n")
+          tarc:decho(_kvRow("Min", row.min_damage) .. "\n")
+          tarc:decho(_kvRow("Max", row.max_damage) .. "\n")
+          tarc:decho(_kvRow("Hits", row.hit_count) .. "\n")
         end
       end
     end

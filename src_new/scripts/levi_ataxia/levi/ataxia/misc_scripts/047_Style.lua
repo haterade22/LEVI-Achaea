@@ -76,6 +76,15 @@ S.STATE = {
 S.HUD = {high = "green", mid = "goldenrod", low = "indian_red", target = "white", label = "grey", value = "white",
   empty = {48, 48, 48}}
 
+-- Section 12, "Vitals": our own four vitals, Rage and XP in the Limb Counter. rgb triples (decho). Each is
+-- always beside its word; the danger of a low value is the percent in DANGER text with the word LOW.
+S.VITAL = { HP = {200, 50, 50}, MP = {50, 110, 230}, WP = {150, 80, 220}, EP = {215, 170, 40} }
+S.RAGE = {235, 125, 55}
+S.XP = {95, 200, 235}
+
+-- Section 4, "Framed table": the head line, the body rows and the strip at the left edge (rgb triples).
+S.PANEL = { head = {38, 38, 52}, body = {16, 16, 22}, edge = {70, 70, 95} }
+
 -- Section 6: the eight highlight families.
 S.HL = {
   landed = {colour = "chartreuse", bold = true},
