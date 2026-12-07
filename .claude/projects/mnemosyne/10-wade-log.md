@@ -85,7 +85,7 @@ last one is two days old AND the log has three more finished wades. What a run d
    the clock time of each line, in `<profile>/wades/deaths/<date>.txt`. The death row names the file. Channels, tells and shouts
    are left out: they are other people's words. A line that a denizen says stays. The newest 200 logs of each kind (tower, outside) are kept. The death row also keeps our
    defences (`defs`, the names that were up) and our mana (`mp`) at the last hit. A death outside the tower writes only a log (`wade_death.py` does not explain it; `denizen_deaths.py` reads it),
-   `deaths/out_<date>.txt` (the last 600 lines), with a `#json` header row (killer, room, area, denizens, afflictions, defences, vitals), and no journal row.
+   `deaths/out_<date>.txt` (the last 600 lines; the client keeps the newest 50 of them, `R.OUT_KEEP`), with a `#json` header row (killer, room, area, denizens, afflictions, defences, vitals), and no journal row.
 2. **The cause, for every death.** "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" (the
    maintainer, 2026-12-03). So there is no number for each day (until then 4 in 24 hours, and the fifth death of that day was not examined).
    `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log, the way to this fight (`way` in `wade_death.py`: the last

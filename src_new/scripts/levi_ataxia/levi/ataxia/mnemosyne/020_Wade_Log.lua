@@ -84,6 +84,7 @@ R.STAT_EVERY = 10    -- ripples between two STAT readings
 R.STATUS_WAIT = 2    -- the WADE STATUS block is complete this long after its first row
 R.LOG_LINES  = 4000  -- at most this many lines of the main window are saved for a death
 R.OUT_LINES  = 600   -- lines of the main window saved for a death outside the tower (there is no GO! row to cut at)
+R.OUT_KEEP   = 50    -- out_ logs kept in deaths/ (a death outside the tower happens to every player, PvP too)
 R.LOG_WAIT   = 3     -- seconds after the death: what the game and our code print about it belongs to the log
 R.LEAVE_WAIT = 120   -- seconds that a wade stays open after the basher says "left the tower" with no end line
 R.MAX_FAULTS = 5     -- faults in our own code in a session before the recorder stops
@@ -534,7 +535,7 @@ local function denAff()
     if type(name) == "string" then den[name] = (den[name] or 0) + 1 end
   end
   for a, v in pairs((ataxia and ataxia.afflictions) or {}) do
-    if v and a ~= "unknown" then aff[#aff + 1] = tostring(a) end
+    if v and v ~= 0 and a ~= "unknown" then aff[#aff + 1] = tostring(a) end   -- 004 leaves a cured stack at 0
   end
   table.sort(aff)
   return den, aff
@@ -930,6 +931,15 @@ entry("saveOutside", function(s, file, rec)
   if not rows then return say("the death log " .. tostring(file) .. " was not written: " .. why) end
   writeLog(file, { string.format("# outside the tower, slain by %s, %s, v%s", rec.killer, tostring(rec.class), tostring(ataxiaVersion)),
     "#json " .. enc(rec) }, rows)
+  -- Keep the newest R.OUT_KEEP out_ logs: the name holds the date, so sorted = oldest first. Only out_ files, never a tower log.
+  if not (lfs and lfs.dir) then return end
+  local names = {}
+  local dir = R.dir() .. "/deaths"
+  for name in lfs.dir(dir) do
+    if type(name) == "string" and name:find("^out_.*%.txt$") then names[#names + 1] = name end
+  end
+  table.sort(names)
+  for i = 1, #names - R.OUT_KEEP do os.remove(dir .. "/" .. names[i]) end
 end)
 
 entry("slainOutside", function(s, killer)

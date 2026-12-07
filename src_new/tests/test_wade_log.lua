@@ -702,6 +702,54 @@ describe("wade log: our defences and mana at a death, and a death outside the to
     expect(log:find("# outside", 1, true)).toBe(nil)
   end)
 
+  it("a cured stack (the count 0 that 004 leaves) is not on the death record, in the tower or outside", function()
+    world()
+    ataxia.afflictions = { horror = 0, paralysis = true }
+    feed(status(5)); feed("GO!"); feed("Health lost: 2495 (physical blunt)."); feed(SLAIN)
+    expect(has(rows("death")[1], '"aff":["paralysis"]')).toBeTrue()
+    world()
+    ataxiaBasher.inMnemosyne = false
+    ataxia.afflictions = { horror = 0, paralysis = true }
+    feed(SLAIN); wait(4)
+    local log
+    for _, t in pairs(deathFiles()) do log = t end
+    expect(has(log, '"aff":["paralysis"]')).toBeTrue()
+  end)
+
+  it("a death in the tower writes no out_ log", function()
+    world()
+    local opened = {}
+    local real = io.open
+    io.open = function(p, m) opened[#opened + 1] = p; return real(p, m) end
+    local okRun, e = pcall(function() feed(status(5)); feed("GO!"); feed("Health lost: 2495 (physical blunt)."); feed(SLAIN); wait(4) end)
+    io.open = real
+    assert(okRun, e)
+    local tower, out = 0, 0
+    for _, p in ipairs(opened) do
+      if p:find("/deaths/out_", 1, true) then out = out + 1 elseif p:find("/wades/deaths/", 1, true) then tower = tower + 1 end
+    end
+    expect(tower).toBe(1)
+    expect(out).toBe(0)
+  end)
+
+  it("the client keeps the newest R.OUT_KEEP (50) out_ logs and never removes a tower log", function()
+    world()
+    ataxiaBasher.inMnemosyne = false
+    local names = {}
+    for i = 1, 52 do names[#names + 1] = ("out_2026-11-%02d_100000.txt"):format(i) end   -- sorted = oldest first
+    names[#names + 1] = "2026-11-01_100000.txt"; names[#names + 1] = "2026-11-02_100000.txt"
+    local removed = {}
+    local realLfs, realRemove = lfs, os.remove
+    lfs = { dir = function() local i = 0; return function() i = i + 1; return names[i] end end }
+    os.remove = function(p) removed[#removed + 1] = p; return true end
+    local okRun, e = pcall(function() feed(SLAIN); wait(4) end)
+    lfs, os.remove = realLfs, realRemove
+    assert(okRun, e)
+    expect(#removed).toBe(2)
+    expect(removed[1]).toBe("/home/levi/wades/deaths/out_2026-11-01_100000.txt")
+    expect(removed[2]).toBe("/home/levi/wades/deaths/out_2026-11-02_100000.txt")
+  end)
+
   it("a log that cannot be written is said, not dropped", function()
     world()
     ataxiaBasher.inMnemosyne = false
