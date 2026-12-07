@@ -224,6 +224,15 @@ describe("Limb Counter window: framed tables", function()
     expect(d).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "          39" .. G .. "  crits 457<r>\n")
     expect(d).toContain("\n" .. EDGE .. G .. " Gold   " .. V .. "       9,628" .. G .. "  " .. P .. string.rep(" ", 9) .. "<r>\n")
   end)
+
+  -- Review 2026-12-07: at 32 columns "crits 1,234" read "crits 1,2". The value cell gives its spare columns to the unit.
+  it("a long unit is not cut: the value cell gets narrower", function()
+    resetCalls(); load(true); world()
+    bashStats = { totalDamage = 1, damageByType = {}, slain = 39, crits = 1234, gainedGold = 9628 }
+    bashStats_getDPS = function() return 0, 0 end
+    draw()
+    expect(stream("decho")).toContain("\n" .. EDGE .. G .. " Kills  " .. V .. "        39" .. G .. "  crits 1,234<r>\n")
+  end)
 end)
 
 describe("Limb Counter window: the Doing line", function()
@@ -275,6 +284,18 @@ describe("Limb Counter window: the Doing line", function()
     swarm("pulling"); expectDoing("PULL", CAUTION, nil)
     swarm("funnel"); expectDoing("PULL", CAUTION, nil)
     swarm("recovering"); expectDoing("RECOVER", CAUTION, nil)
+  end)
+
+  -- Review 2026-12-07: a stopped basher left PULL, RECOVER or HIT AND RUN on the panel. The plan: only while the basher or the
+  -- explorer is on.
+  it("4b: the swarm states show only while the basher or the explorer is on", function()
+    resetCalls(); load(true); world()
+    swarm("recovering", { room = 1 })
+    ataxiaBasher.enabled = false
+    expect(tarc.doing()).toBe(nil)
+    ataxia.mnemosyne.explore = { on = true }
+    expectDoing("HIT AND RUN", CAUTION, "recovering")
+    ataxiaBasher.enabled = true
   end)
 
   it("5: the basher with a denizen target is FIGHT in HERE green; idle swarm state does not hide it", function()

@@ -295,7 +295,9 @@ end
 -- One offered boon, scored against what we hold. Returns
 -- { name, echo, rec, category, score, parts = {{pts, why}}, effects = {...}, flags = {...} }.
 -- `screenDesc`: the offer screen's own text for this row (M.rankOffer passes it). It is what the game says the boon does
--- NOW, an echo's raised number included, so it outranks the catalogue and the seed (2026-12-07).
+-- NOW, an echo's raised number included, so it outranks the catalogue and the seed (2026-12-07). Only the top-tier number
+-- reads it (review 2026-12-07): the screen shows a TOTAL, and the other scorers would count the copy we hold a second time;
+-- the death cape (021) also ranks names only, and must score as the summary does.
 function M.scoreBoon(offerName, ctx, W, screenDesc)
   W = W or M.boonWeights()
   ctx = ctx or M._advisorContext()
@@ -305,7 +307,8 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   local cat = type(rec.category) == "string" and rec.category:lower() or nil
   local r = { name = name, echo = isEcho, rec = rec, category = cat, score = 0, parts = {},
               effects = {}, flags = {}, rates = {} }
-  local desc = (type(screenDesc) == "string" and screenDesc ~= "") and screenDesc or descFor(name, isEcho)
+  local desc = descFor(name, isEcho)
+  local topDesc = (type(screenDesc) == "string" and screenDesc ~= "") and screenDesc or desc
   r.desc = desc                -- for the rows of our hits (M.offenceRows), which change no score
   -- WHAT TAKING IT LOCKS OUT (user: "if I choose this I wont be able to choose X, Y, Z"). Read
   -- here, ahead of the early returns, so every option the summary prints carries its list.
@@ -364,10 +367,10 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     if top.voidedBy and ctx.held[top.voidedBy] then
       r.flags[#r.flags + 1] = "pointless beside " .. top.voidedBy .. " (you have it)"
     else
-      local why, v = top.why, top.value and type(desc) == "string" and tonumber(desc:match(top.value))
+      local why, v = top.why, top.value and type(topDesc) == "string" and tonumber(topDesc:match(top.value))
       if v and top.fmt then why = string.format(top.fmt, v) end
       add(r, W.topTier, "top tier: " .. why)
-      if v and top.base and v > top.base then
+      if isEcho and v and top.base and v > top.base then -- a first copy is never "echoed" (review 2026-12-07)
         add(r, math.floor(W.topTier * (v - top.base) / top.base + 0.5),
           "echoed: " .. v .. "% (the first copy " .. top.base .. "%)")
       end

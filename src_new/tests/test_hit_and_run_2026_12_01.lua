@@ -1074,6 +1074,17 @@ end)
 -- printed no `Health lost:` line and every prompt read 100%, so the bar of 4000 was never met. One
 -- boss (Celepharn) was fought in place from 09:45:22.7 ("clearing this room (1 denizen(s))" at 23.2)
 -- to the death at 09:45:43.4. Now 10 s of fighting in the room stand for the bar.
+-- Review 2026-12-07: `S` is saved, and the saved file merges back on sysLoadEvent, after the clear at load. The cycle of the
+-- last session then came back, and the side panel said "HIT AND RUN" for the rest of the session.
+describe("hit and run: a load forgets the last session's cycle", function()
+  it("sysLoadEvent clears _hitRun and _hitRunLeaving", function()
+    S._hitRun, S._hitRunLeaving = { room = 1 }, { why = "x" }
+    mock.named_handlers["sysLoadEvent"][S._loadH]("sysLoadEvent")
+    expect(S._hitRun).toBeNil()
+    expect(S._hitRunLeaving).toBeNil()
+  end)
+end)
+
 describe("hit and run: Bravado, blind, a lone boss", function()
   local function bravadoRoom(stampRoom)
     world({ ripple = 45 })

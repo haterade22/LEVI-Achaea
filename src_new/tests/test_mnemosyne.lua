@@ -10328,6 +10328,18 @@ describe("boon combos", function()
       for _, p in ipairs(echoed.parts) do if p.why:find("^echoed") then echoPart = p end end
       expect(echoPart.why).toBe("echoed: 177% (the first copy 133%)")
       expect(echoPart.pts).toBe(50)                       -- 150 x 44 / 133
+      -- Review 2026-12-07: a FIRST copy above the base (a Season 3 change) is not "echoed".
+      local plain = holding({}, function()
+        return M.rankOffer({ { name = "Death's Demise", description = row:gsub("^%(ECHO%) Death's Demise:%s+", ""):gsub("177", "140") } })[1]
+      end)
+      expect(table.concat(plain.effects, " ")).toBe("max health up to 140%")
+      for _, p in ipairs(plain.parts) do if p.why:find("^echoed") then error("a first copy called echoed: " .. p.why, 0) end end
+      -- Review 2026-12-07: the screen shows a TOTAL. Only the top-tier number reads it; a resistance echo scores as before.
+      lib["Ember Hide"] = { description = "Gain 15% resistance to fire damage.", category = "Defence", rarity = "common" }
+      local screen = M._parseNamedBlock({ "(ECHO) Ember Hide:  Gain 30% resistance to fire damage." })
+      local onScreen = holding({ "Ember Hide" }, function() return M.rankOffer(screen)[1] end)
+      local byName = holding({ "Ember Hide" }, function() return M.scoreBoon("(ECHO) Ember Hide") end)
+      expect(onScreen.score).toBe(byName.score)
     end)
     M.BOON_SEED["Death's Demise"] = seedRow
     if not okS then error(errS, 0) end

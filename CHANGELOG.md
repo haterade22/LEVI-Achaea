@@ -77,13 +77,16 @@ tables: a head line with a strip at the left edge, and body rows padded to the p
 columns, 32 when unknown). A new line `Doing:` under the target line names what the basher or the explorer does now:
 ESCAPE (with its stage), KITE (its phase), HIT AND RUN, PULL, RECOVER or FIGHT. The font is Consolas.
 
-**Why.** The maintainer's picture of 2026-12-07; the plan is `docs/design/stats-panel-plan.md`. Nothing ships before
-his look in Mudlet.
+**Why.** The maintainer's picture of 2026-12-07; the plan is `docs/design/stats-panel-plan.md`. The maintainer chose
+to ship it in v4.7.621 (2026-12-07).
 
 **How.** `S.VITAL`, `S.RAGE`, `S.XP` and `S.PANEL` in the style module (`misc_scripts/047_Style.lua`), rows "Vitals" in
 section 12 and "Framed table" in section 4 of the manual. `tarc.write` and the new `tarc.doing` in
 `001_Limb_Counter_Window.lua`. The Mob bar and every other HUD bar keep the ramp. No new data, timer or handler.
 Cost per draw: the same number of lines plus 4 blank lines (one after each vital bar) and the padding spaces.
+Review fixes: the swarm's states show only while the basher or the explorer is on, and a load clears the last session's
+hit and run cycle (`009`, the `sysLoadEvent` handler); before, a stale "HIT AND RUN" could stay on the panel. A key/value
+row gives the value cell's spare columns to its unit, so "crits 1,234" is not cut to "crits 1,2" at 32 columns.
 
 ### The boon screen shows and scores an echo's real number
 
@@ -91,7 +94,7 @@ Cost per draw: the same number of lines plus 4 blank lines (one after each vital
 
 **Why.** The maintainer, 2026-12-07: "This screen image 1, shows 133, but the real boon is now 177" (`kb/raw/live/2026-12-07_deaths_demise_echo_screen.txt`). The top-tier reason was a fixed string, and the scorer judged an echo by the seed's echo text, never by the screen.
 
-**How.** `M.rankOffer` (014) passes each row's screen text to `M.scoreBoon(name, ctx, W, screenDesc)`, which judges it first: every echoing boon's numbers (resistances, damage, procs) now come from the screen when the screen is there. `M.BOON_TOP_TIER` rows carry `value`, `fmt` and `base`. An echo above `base` earns `topTier x (value - base) / base` (first setting). Test: `test_mnemosyne.lua`, "an echo shows and scores the number on the offer screen, not the first copy's".
+**How.** `M.rankOffer` (014) passes each row's screen text to `M.scoreBoon(name, ctx, W, screenDesc)`, and only the top-tier number reads it: the screen shows a total, and the other scorers would count the copy we hold a second time (review 2026-12-07; the death cape's pick ranks names only, so it scores as the summary does). An echo bonus needs an (ECHO) row: a first copy above `base` is not "echoed". `M.BOON_TOP_TIER` rows carry `value`, `fmt` and `base`. An echo above `base` earns `topTier x (value - base) / base` (first setting). Test: `test_mnemosyne.lua`, "an echo shows and scores the number on the offer screen, not the first copy's".
 
 ## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
 

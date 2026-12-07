@@ -292,12 +292,15 @@ local function _tableRow(cells)
   return out .. _cell(string.rep(" ", left), white, S.PANEL.body) .. "<r>"
 end
 
--- a key/value row: label 7 left, value 12 right, two spaces, the unit grey
+-- a key/value row: label 7 left, value up to 12 right, two spaces, the unit grey. The value cell gives up its spare columns
+-- to the unit, so a narrow panel cuts neither (review 2026-12-07: "crits 1,234" read "crits 1,2" at 32 columns).
 local function _kvRow(label, value, unit)
+  local v, u = tostring(value), "  " .. (unit or "")
+  local w = math.max(#v, math.min(12, _panelWidth() - 1 - 8 - #u))
   return _tableRow({
     { string.format(" %-7s", label), _rgbTriple(S.HUD.label) },
-    { string.format("%12s", tostring(value)), _rgbTriple(S.HUD.value) },
-    { "  " .. (unit or ""), _rgbTriple(S.HUD.label) },
+    { string.format("%" .. w .. "s", v), _rgbTriple(S.HUD.value) },
+    { u, _rgbTriple(S.HUD.label) },
   })
 end
 
@@ -323,8 +326,12 @@ function tarc.doing()
   if type(o) == "table" and o.stage then return "ESCAPE", danger, tostring(o.stage) end
   local k = type(T) == "table" and T.magiKite or nil
   if type(k) == "table" and k.phase then return "KITE", caution, tostring(k.phase) end
-  local sw = type(ataxia) == "table" and type(ataxia.mnemosyne) == "table" and ataxia.mnemosyne.swarm or nil
-  if type(sw) == "table" then
+  local mn = type(ataxia) == "table" and type(ataxia.mnemosyne) == "table" and ataxia.mnemosyne or nil
+  local sw = mn and mn.swarm or nil
+  -- The swarm's states only while the basher or the explorer is on (the plan, section 2; review 2026-12-07: a stopped basher
+  -- left PULL or RECOVER on the panel, as S.reset does not run on "basher disabled" from idle).
+  local busy = (type(ataxiaBasher) == "table" and ataxiaBasher.enabled) or (mn and type(mn.explore) == "table" and mn.explore.on)
+  if busy and type(sw) == "table" then
     if sw._hitRun then return "HIT AND RUN", caution, sw.state ~= nil and tostring(sw.state) or nil end
     if sw.state == "pulling" or sw.state == "funnel" then return "PULL", caution, nil end
     if sw.state == "recovering" then return "RECOVER", caution, nil end

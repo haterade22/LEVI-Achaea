@@ -5787,6 +5787,9 @@ end)
 if S._loadH then pcall(killAnonymousEventHandler, S._loadH) end
 S._loadH = registerAnonymousEventHandler("sysLoadEvent", function()
   S.state = "idle"
+  -- Review 2026-12-07: the saved file merges back on this event, after the clear at load (line 143), so a cycle of the last
+  -- session came back and the side panel said "HIT AND RUN" for the rest of the session.
+  S._hitRun, S._hitRunLeaving = nil, nil
   S.pulls, S.noTactics = {}, {}
   S._restoreRetreat() -- v4.7.482: `ataxia` is saved, and a stale latch would outlive the fight
   ataxiaTemp.swarmHold = nil
