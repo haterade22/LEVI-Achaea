@@ -1,0 +1,34 @@
+# Live checks: what only the live game can prove
+
+**The rule (the maintainer, 2026-12-07):** "Any leftover tasks for in game runs should flow to you to monitor and track as
+requirements so that the session can close down. That should be a standing rule."
+
+So a session that ends with work that only the live game can prove does not stay open for it. Before it closes, it adds
+one row below (or sends the row to the PM session, which adds it), and then it may close. The PM session watches the
+maintainer's wades and fights (the wade log, `tools/wade_report.py`, the live window through Mudlet's MCP, read-only),
+moves a row to **Done** with its evidence, and opens a fix when a check fails.
+
+A row says: what to see, where it shows (the game line, the echo, the screen row), the release, and who filed it.
+Evidence for a done row is a quoted game line or log path, never "it looked fine".
+
+## Open
+
+| # | Check | Where it shows | Release | Filed by |
+|---|---|---|---|---|
+| 1 | One Step Ahead stops **webbed** (the game calls webbed "Entanglement by webs"; the boon says "shrug off entanglement and ropes"). Hold the boon and get webbed. | `affs` rows for `webbed` in a ripple with the boon held; or the boon's shrug-off line | no code yet | PM, 2026-12-07 |
+| 2 | The equilibrium watch: equilibrium down past its cost + 3 s (30 s with no cost line) sends CONCENTRATE, at most 3 tries, `EQ STUCK` echo, then asks for `diagnose`; never fires in a normal fight | `[cure] EQ STUCK` echo; the game's answer to CONCENTRATE when not disrupted (not captured) | v4.7.628 | PM |
+| 3 | The explorer leaps our own icewall after a melt gave up; the room-description icewall pattern fires in Mudlet | `leap <dir>` after "wall didn't melt"; no "A wall blocks your way." | v4.7.628 | PM |
+| 4 | A step waiting for equilibrium says so once and yields when a denizen enters | `WAIT ... waits in the queue for our equilibrium` echo | v4.7.628 | PM |
+| 5 | FOCUS and Sohtanate's Suffering's extra cure are counted per ripple and shown on the boon screen | the boon row `we FOCUS ... a ripple`; `ripples.focus`/`focusx` after the analysis | v4.7.628 | PM |
+| 6 | Fae-Lapse amnesia and Oracle dodges are counted and shown | boon rows `Fae-Lapse: ...% of our attacks`, `Oracle: dodged N of M hits and dodges`; `ripples.dodge` | v4.7.626 | PM |
+| 7 | Maklak's Promise scores +50 with Bracers of Frost, icewall and leap on | boon row "icewall escape: non-boss denizens cannot follow" | v4.7.626 | PM |
+| 8 | `LDECK LIST` updates the card charges (header row with trailing spaces); Ugrach not shown as spent | `ldm` card charges after `LDECK LIST` | v4.7.624 | achaea-22 |
+| 9 | The legend deck draw line is read; names with an article resolve; area cards ride the round after the class cure | the draw echo; no stuck card replay | v4.7.627 | achaea-22 |
+| 10 | The bash round as one server alias (`aconfig bashround alias`, off by default): the 10 game lines in `docs/plans/alias-bash-round.md` must be captured before any class uses it | `setalias lvbash`, `queue add free lvbash` lines | v4.7.625 | achaea-22 |
+| 11 | `stocklog extras` lists a lower level of an artefact line (ranger's bow next to the Lupine bow; a staff of illusion) and never the higher one; an upgraded copy goes to "check" | the `stocklog extras` rows | v4.7.629 | PM |
+| 12 | The side panel fits its window at the maintainer's width; cutting and blunt colours | the panel | v4.7.623 | PM |
+
+## Done
+
+| # | Check | Evidence | Release |
+|---|---|---|---|
