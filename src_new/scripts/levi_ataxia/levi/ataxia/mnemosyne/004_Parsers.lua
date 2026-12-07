@@ -133,6 +133,8 @@ end
 -- unconditionally (like the boon flags); onRunStart consumes it.
 function M.onRunPause()
   M.run.paused = true
+  -- Food trouble (misc_scripts/022, the boon screen's banner): WADE STILL is what the banner asks for.
+  if ataxia_foodTroubleClear then ataxia_foodTroubleClear() end
   -- The death cape (021): the pick's timer ends with the run, and the drop of maxhp as the boons go is no sample.
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run paused", 0) end
   -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). With reporting
@@ -163,6 +165,8 @@ end
 -- "You begin to wade out into the depths of the Mnemosyne..."
 function M.onRunStart()
   ataxiaTemp = ataxiaTemp or {}
+  -- Food trouble (misc_scripts/022, the boon screen's banner): a new climb, or a resumed one after the trip out for food.
+  if ataxia_foodTroubleClear then ataxia_foodTroubleClear() end
   -- The death cape (021): the screen closes, and with no stack known its standard maximum is taken again.
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "a new run", 0.25) end
   ataxiaTemp.mnemBrazierKey, ataxiaTemp.mnemBrazierTriedRoom, ataxiaTemp.mnemBrazierAt = nil, nil, nil
@@ -245,6 +249,8 @@ end
 -- if one is active. A normal life-loss death (the /death trigger) keeps it going.
 function M.onRunEnd()
   if ataxiaWades then ataxiaWades.onEnd() end -- the wade log (020)
+  -- Food trouble (misc_scripts/022, the boon screen's banner): the climb is over.
+  if ataxia_foodTroubleClear then ataxia_foodTroubleClear() end
   -- The death cape (021): the pick's timer ends with the run, and the drop of maxhp as the boons go is no sample.
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run ended", 2.5) end
   bardWarmarch = false -- boons gone on a confirmed run-end

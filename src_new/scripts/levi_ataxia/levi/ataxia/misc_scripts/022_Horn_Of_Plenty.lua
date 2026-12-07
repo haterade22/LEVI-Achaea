@@ -72,8 +72,11 @@ function ataxia_hornFeed(reason, force)
   -- Backstop: no listing (horn missing, empty, or the probe was eaten) -> stop listening
   -- rather than leaving a catch-all regex armed over ordinary combat text.
   ataxiaTemp.hornTimer = tempTimer(PROBE_TIMEOUT, function()
-    if ataxiaTemp.hornTrigger and ataxiaEcho then
-      ataxiaEcho("<red>Horn of plenty: no items listed<reset> -- is the horn carried and stocked?")
+    if ataxiaTemp.hornTrigger then
+      if ataxiaEcho then
+        ataxiaEcho("<red>Horn of plenty: no items listed<reset> -- is the horn carried and stocked?")
+      end
+      ataxia_foodTrouble("hornEmpty") -- the boon screen says: still the wade and restock (below)
     end
     hornCleanup()
   end)
@@ -279,6 +282,7 @@ function ataxia_hornOnHungry(state)
   local nowT = getEpoch()
   if (nowT - (tonumber(ataxiaTemp.starvingRespondAt) or 0)) < STARVING_RETRY then return false end
   ataxiaTemp.starvingRespondAt = nowT
+  ataxia_foodTrouble("starving") -- one per 5 s episode, for the boon screen (below)
   if mnemObligateCarnivore and ataxia_carnivoreEat(state or "hungry", true) then return true end
   return ataxia_hornFeed(state or "hungry")
 end
@@ -353,6 +357,45 @@ function ataxia_hungerSeen(state)
     return ataxia_hornOnHungry(state) and "emergency" or false
   end
   return ataxia_hornSatiate(state) and "upkeep" or false
+end
+
+-- ---------------------------------------------------------------------------
+-- FOOD TROUBLE: THE BOON SCREEN SAYS "STILL THE WADE AND RESTOCK" (the maintainer, 2026-12-07)
+-- ---------------------------------------------------------------------------
+--
+-- "If we are falling unconscious in a wade, it means we need food and on the BOON options pause we
+-- need to recommend wade stilling, wade leaving to stock up on food. Make it big so I can see it while
+-- multitasking." The feeding above is automatic, but a horn has six charges and a wade can outlast them.
+-- Three signs are counted on `ataxiaTemp.foodTrouble`:
+--   passedOut  GMCP Char.Afflictions.Add "unconsciousness" while a climb is active (handler at the end)
+--   starving   a starvation state: SCORE's emergency hunger words or the standing hunger lines
+--              (ataxia_hornOnHungry, after its 5 s throttle, so one episode counts once)
+--   hornEmpty  PROBE HORN listed no item (ataxia_hornFeed's backstop)
+-- The boon screen (mnemosyne/014 M.offerSummary) prints a DANGER banner while any is counted. WADE STILL,
+-- the run's end and the next run's start clear it (mnemosyne/004): the player went out for food.
+-- Session state on ataxiaTemp: it is never saved.
+function ataxia_foodTrouble(kind)
+  ataxiaTemp = ataxiaTemp or {}
+  local t = ataxiaTemp.foodTrouble or {}
+  t[kind] = (tonumber(t[kind]) or 0) + 1
+  t.at = getEpoch()
+  ataxiaTemp.foodTrouble = t
+  return t[kind]
+end
+
+function ataxia_foodTroubleClear()
+  if ataxiaTemp then ataxiaTemp.foodTrouble = nil end
+end
+
+-- The GMCP affliction, in the tower only: a pass-out outside of a climb has no boon screen to warn.
+function ataxia_foodTroubleOnAff()
+  local add = gmcp and gmcp.Char and gmcp.Char.Afflictions and gmcp.Char.Afflictions.Add
+  local name = type(add) == "table" and tostring(add.name or ""):lower() or ""
+  if name ~= "unconsciousness" then return false end
+  local M = ataxia and ataxia.mnemosyne
+  if not (M and M.run and M.run.active) then return false end
+  ataxia_foodTrouble("passedOut")
+  return true
 end
 
 -- ---------------------------------------------------------------------------
@@ -507,7 +550,7 @@ end
 -- so the handlers cannot stack. The ids live on ataxiaTemp, which survives a reload and is never
 -- serialized (a timer or handler id on the saved namespace names a stranger after a restart).
 ataxiaTemp = ataxiaTemp or {}
-for _, key in ipairs({ "satiateDefHandler", "satiationAddHandler", "satiationVitalsHandler" }) do
+for _, key in ipairs({ "satiateDefHandler", "satiationAddHandler", "satiationVitalsHandler", "foodTroubleAffHandler" }) do
   if ataxiaTemp[key] and killAnonymousEventHandler then
     pcall(killAnonymousEventHandler, ataxiaTemp[key])
   end
@@ -521,4 +564,7 @@ ataxiaTemp.satiationAddHandler = registerAnonymousEventHandler("gmcp.Char.Defenc
 end)
 ataxiaTemp.satiationVitalsHandler = registerAnonymousEventHandler("gmcp.Char.Vitals", function()
   if ataxia_satiationTick then ataxia_satiationTick() end
+end)
+ataxiaTemp.foodTroubleAffHandler = registerAnonymousEventHandler("gmcp.Char.Afflictions.Add", function()
+  if ataxia_foodTroubleOnAff then ataxia_foodTroubleOnAff() end
 end)

@@ -939,6 +939,37 @@ local function lockoutLine(r, held, offered)
   return "<grey>locks out: unknown (not contemplated)"
 end
 
+-- FOOD TROUBLE ON THE BOON SCREEN (the maintainer, 2026-12-07): "If we are falling unconscious in a wade, it
+-- means we need food and on the BOON options pause we need to recommend wade stilling, wade leaving to stock up
+-- on food. Make it big so I can see it while multitasking." The signs are counted in misc_scripts/022
+-- (`ataxiaTemp.foodTrouble`); WADE STILL, the run's end and the next run's start clear them. The banner is
+-- `ataxia_boxEcho` in DANGER red (style guide, section 5: an alarm that needs action now).
+M.FOOD_SIGNS = {
+  { key = "passedOut", label = "passed out" },
+  { key = "starving",  label = "starving" },
+  { key = "hornEmpty", label = "horn empty" },
+}
+function M.foodBannerFacts()
+  local t = ataxiaTemp and ataxiaTemp.foodTrouble
+  if type(t) ~= "table" then return nil end
+  local facts = {}
+  for _, s in ipairs(M.FOOD_SIGNS) do
+    local n = tonumber(t[s.key]) or 0
+    if n > 0 then facts[#facts + 1] = s.label .. ": <white>" .. n .. "<reset>" end
+  end
+  return #facts > 0 and facts or nil
+end
+
+function M.foodBanner()
+  local facts = M.foodBannerFacts()
+  if not facts then return false end
+  if ataxia_boxEcho then ataxia_boxEcho("STILL THE WADE - GET FOOD", "red") end
+  M.echo("<indian_red>FOOD<reset> -- " .. table.concat(facts, "<grey>, <reset>")
+    .. " <grey>(this climb, since it started or was stilled)<reset>")
+  M.echo("Type <white>WADE STILL<reset>, leave the tower, restock food and the horn, then <white>WADE<reset> again.")
+  return true
+end
+
 -- The block printed once the offer's boons are contemplated (or at once, when no contemplate ran).
 function M.offerSummary(list)
   local W, class = M.boonWeights()
@@ -1001,6 +1032,8 @@ function M.offerSummary(list)
     M.echo("<yellow>Every option is weak<reset> -- consider <white>BOON REROLL<reset> ("
       .. M._rerollsLeft .. " left).")
   end
+  -- Food trouble (misc_scripts/022): last, so it is the block in view. Its failure costs only itself.
+  pcall(M.foodBanner)
   -- `recommend` is the name the cape pick (021) claims; false when every option has a problem.
   M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
                     recommend = (not allBlocked) and best.name or false,

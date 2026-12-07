@@ -2,6 +2,25 @@
 
 ---
 
+## 2026-12-07 - v4.7.620: the boon screen says "still the wade and get food" after we pass out or starve
+
+**What changed.** When we pass out in a climb, read a starving hunger state, or find the horn of plenty
+empty, the boon options screen now ends with a big red banner, `STILL THE WADE - GET FOOD`. Under it are
+the counts (`passed out: 2`, `starving: 1`, `horn empty: 1`) and the steps: WADE STILL, leave the tower,
+restock food and the horn, then WADE again. WADE STILL, the end of the run and the start of the next run
+clear the counts.
+
+**Why.** The maintainer, 2026-12-07, after a pass-out in a wade: "If we are falling unconscious in a wade,
+it means we need food and on the BOON options pause we need to recommend wade stilling, wade leaving to
+stock up on food. Make it big so I can see it while multitasking." The horn feeds us by itself, but it
+holds six charges, and a long wade can use them all. The boon screen is the one pause in a climb.
+
+**How.** `misc_scripts/022`: `ataxia_foodTrouble(kind)` counts on `ataxiaTemp.foodTrouble` (never saved);
+a GMCP `Char.Afflictions.Add` handler counts "unconsciousness" only while a climb is active;
+`ataxia_hornOnHungry` and the horn probe's empty backstop count the other two. `mnemosyne/014`:
+`M.foodBanner` at the end of `M.offerSummary`. `mnemosyne/004`: `onRunStart`, `onRunPause` and `onRunEnd`
+clear the counts. Tests: `test_wade_food_banner.lua` (8 cases; each part broken back fails a case).
+
 ## 2026-12-07 - v4.7.619: two wade death fixes: the hit and run under Bravado, and a room that panicked us twice
 
 **What the player sees.**

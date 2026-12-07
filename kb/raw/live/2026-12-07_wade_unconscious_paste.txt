@@ -1,0 +1,11 @@
+Source: the user's own client (Leviticus), pasted 2026-12-07, in a wade. Verbatim. The user: "If we are falling unconscious in a wade, it means we need food and on the BOON options pause we need to recommend wade stilling, wade leaving to stock up on food. Make it big so I can see it while mutlitasking".
+
+You are unconscious and thus incapable of action.
+10:01:46:192 [15779] [100] |(690062)|[ [ UNC indifference prone ]] Target: Burns 0 
+You are unconscious and thus incapable of action.
+10:01:46:319 [15779] [100] |(690062)|[ [ UNC indifference prone ]] Target: Burns 0 
+You are unconscious and thus incapable of action.
+10:01:47:597 [15779] [100] |(690062)|[ [ UNC indifference prone ]] Target: Burns 0 
+You are unconscious and thus incapable of action.
+10:01:48:806 [15779] [100] |(690062)|[ [ UNC indifference prone ]] Target: Burns 0 
+You regain consciousness with a start.
