@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours; a resistance to our top damage types weighs 3 times
+## 2026-12-07 - v4.7.623: the side panel fits its window; cutting and blunt have their own colours; a resistance to our top damage types weighs 3 times; a wade escape cycle ends after two stalled returns
 
 **What changed.** The side panel's rows are as wide as the window's wrap width, so no row runs onto a second line. The
 value column is at most 9 wide, so "Kills ... crits" and "Time ... kills/h" fit. The four vital bars have no blank line
