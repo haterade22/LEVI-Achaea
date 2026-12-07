@@ -754,6 +754,26 @@ class Scoreboard(unittest.TestCase):
         rows = [HEADER, "15:00:00.000 > setalias lvprobe say one", "15:00:00.100 P H: Full cxkdb-"]
         self.assertEqual([p["mode"] for p in self.parts(rows)], ["raw"])
 
+    def test_the_bash_alias_splits_and_its_echo_counts(self):
+        # The basher's round alias (ataxia/003 ataxiaBasher_bashRound): `setalias lvbash`, `queue add free lvbash`, its
+        # echo and its run line. No lvbash row is captured yet: modelled on the lvfree rows of
+        # kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:1951-1955.
+        rows = [HEADER,
+                "15:00:00.000 > queue addclearfull freestand stand;kill 1",
+                "15:00:00.100 P H: Full cxkdb-",
+                "15:00:01.000 > setalias lvbash stand/kill 1",
+                "15:00:01.000 > queue add free lvbash",
+                "15:00:01.060 | Alias \"lvbash\" will now execute: \"stand/kill 1\"",
+                "15:00:01.062 | [System]: Added LVBASH to your free queue.",
+                "15:00:01.064 P H: Full cxkdb-",
+                "15:00:03.000 | You have recovered balance on all limbs.",
+                "15:00:03.002 | [System]: Running queued free command: LVBASH",
+                "15:00:03.004 P H: Full cexkdb-"]
+        parts = self.parts(rows)
+        self.assertEqual([p["mode"] for p in parts], ["raw", "alias"])
+        self.assertEqual(parts[1]["first_row"], 3)
+        self.assertEqual((parts[1]["rewrites_sent"], parts[1]["rewrites_echoed"]), (1, 1))
+
     def test_a_header_that_says_alias_is_all_alias(self):
         rows = [HEADER.replace("rounds raw", "rounds alias"), "15:00:00.100 P H: Full cxkdb-"]
         self.assertEqual([p["mode"] for p in self.parts(rows)], ["alias"])

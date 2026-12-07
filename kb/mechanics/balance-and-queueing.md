@@ -224,6 +224,9 @@ target, Titonus, did not fight back: 0 afflictions gained and full health throug
   live, 25 flushes. A new press first prints `[System]: Queued free commands cleared.`
 - **`setalias` was never refused:** 22 sent, 22 echoed, 0 complaints. The rate was low, about 1 every 4 s.
 - **`clearqueue free` with nothing queued** prints `[System]: Queued free commands cleared.` (row 3148).
+- **`queue addclearfull` is answered with `[System]: All queued commands cleared.`**, then its `Added ... to your <type> queue.`
+  line, about 60 ms after the send. CONFIRMED (OURS): `ours/2026-10-27_135412_Tabethys.log` rows 7324-7328 and 7436-7440; all 8
+  such sends in that log are answered within three rows. So every clear the bash alias counts (`ataxia/003` `bashClears`) draws one line of trigger `clean-up/016`.
 - **A manual `touch tree`** prints `You touch the tree of life tattoo.` with no `[Curing]` row. Ready 14.07 s later.
 - **An off-balance spender inside an alias is refused and then HELD** (row 2685). A combo spends balance, so the `srd` rider `mind
   crush` drew `You must regain balance first.` and `mind crush Titonus was added to your balance queue.` It ran 2.06 s later, at the

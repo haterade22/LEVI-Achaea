@@ -207,20 +207,23 @@ after a line that empties the free queue (the send wrapper `misc_scripts/031` ->
 `cq`/`clearqueue`/`queue clear` all|free, any `queue addclearfull`, `queue addclear free <not lvbash>`), after
 `[System]: Your queue is full.` (trigger `general/003`), and once per 1.5 s by the watchdog when balance and
 equilibrium are up and no run line came. A hold writes the no-op body once and queues nothing
-(`ataxiaBasher_bashIdle`): every hold return of `tryAttack` but the cooldown, a cycle of `ataxiaBasher_attack`
+(`ataxiaBasher_bashIdle`): every hold return of `tryAttack`, and at its 0.3 s cooldown gate a hold already set, a cycle of `ataxiaBasher_attack`
 that sent no attack round, and the shield (`ataxiaBasher_queueShield`). Not while a pull's hit waits: that round
 armed the swarm hold and escape mode itself (`mnemosyne/009` `S._onPullSent`), and its step out goes after it as
 `queue add free lvmove` (`S.decorate`). A round with `/ % {`, a move, a clearing queue line or over 138
-characters goes raw for that round. The basher off and `aconfig bashround raw` write the no-op body and drop the
-state. Everything else that sends `addclearfull` or `cq all` (the class cure, riders, the bloodshield, the
+characters goes raw for that round. The basher off and `aconfig bashround raw` write the no-op body, send
+`clearqueue free` when our entry waits (a re-enable would queue a second one), and drop the state; `raw` on a class
+that was on alias writes the no-op body with no state too (after a restart). A login drops the state (`login/001`).
+`bound` and `daeggerimpale` stop a `free` entry, so the watchdog does not count that wait. Everything else that sends `addclearfull` or `cq all` (the class cure, riders, the bloodshield, the
 reflection cast, the flee, the swarm, PvP) stays raw and is read by the wrapper. Records: the decision log,
 system `bashround`.
 
 Review fixes (`docs/reviews/rca-alias-bash-round-2026-12-07.md`):
 - **A target change clears nothing** (`ataxiaBasher_bashTargetChanged`): riders in the body are held nearly every swing,
   so a `clearqueue all` there deleted a queued shield, prone stand, a pull's `lvmove`, a phial or a DIAGNOSE. The next
-  rebuild rewrites the body; a stale held rider that names the dead target is left to the game. No requeue is called
-  (it dispatched a swing from inside `search_targets` during a speedwalk tick, `genrunning/002:159-162`).
+  rebuild rewrites the body. A piece the game refused and HELD still runs at the next recovery, at the old target
+  (owed game line 9 of the plan). No requeue is called (it dispatched a swing from inside `search_targets` during a
+  speedwalk tick, `genrunning/002:159-162`).
 - **The run line says LVBASH**, so `ataxiaBasher_bashRan` reads the body that ran: `cast flood` or a body ending in
   `cast gust` calls `ataxiaBasher_onFloodCast` / `_onGustCast`, the same functions the Magi triggers
   (`magi_offense_tracking` 030, 036) call for a raw run line (cast clocks, the kite's one-AoE call).
@@ -228,8 +231,13 @@ Review fixes (`docs/reviews/rca-alias-bash-round-2026-12-07.md`):
   (trigger `clean-up/016` -> `ataxiaBasher_bashQueueCleared`: a `cq all` typed by hand bypasses the wrapper), and the
   watchdog runs from a 1.5 s `tempTimer` armed when `lvbash` is queued (`ataxiaTemp.bashSend.timer`; killed by the run
   line and each reset; when it fires and the entry is lost it calls `ataxiaBasher_requeueNow`). The game's reply to
-  a clear of OURS must not reset a re-queued entry: the wrapper stamps `bashSend.clearSeenAt`, and a `cleared` line
-  within 2 s of it with `queuedAt` later is ignored (why-row "reply to our own clear, already re-queued").
-- **Mode is per class, `bashSend` is global:** `bashOff`, `bashSendSeen` and the clear handler drop a leftover state and
-  send nothing when `ataxiaBasher_bashMode()` is not alias. `aconfig bashround raw` passes `leaving = true` to
-  `bashOff`, so it still writes the no-op body.
+  a clear of OURS must not reset a re-queued entry: the wrapper adds one to `bashSend.clearsOwed` for each clear the
+  game answers, and that many `cleared` lines pass, however late (why-row "reply to our own clear, already re-queued");
+  the next resets. Until the second review batch a 2 s window decided it.
+- **Mode is per class, `bashSend` is global:** `bashOff`, `bashSendSeen` and the clear handler drop a leftover state
+  when `ataxiaBasher_bashMode()` is not alias, and write the no-op body if the game's body is an attack. `aconfig
+  bashround raw` on a class that was on alias passes `leaving = true` to `bashOff`. `aconfig bashround alias|raw`
+  refuses before GMCP names the class.
+- **The wade log** (`mnemosyne/020`) maps our alias on the send side too (`setalias lv<x> <body>` is its body), so an
+  alias round gets its pick on the LVBASH run line. The second batch, with the limits that stay: the plan, "Review
+  fixes, second batch" and "Known limits of stage A".

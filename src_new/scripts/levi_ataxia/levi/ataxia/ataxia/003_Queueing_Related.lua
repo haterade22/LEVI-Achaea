@@ -517,8 +517,6 @@ end
 -- Triggers 001 and 007: the game held `text` for a recovery ("... was added to your balance queue.").
 -- Only a command that names the target counts, so a held `touch shield` does not cost a clear below.
 function ataxia_roundHeld(text)
-  -- The bash alias (below) keeps its own stamp; with its flag off this returns at once.
-  if ataxiaBasher_bashHeld then ataxiaBasher_bashHeld(text) end
   if ataxia_roundMode() ~= "alias" or type(text) ~= "string" then return end
   if type(target) == "string" and target ~= "" and text:lower():find(target:lower(), 1, true) then
     roundState().heldAt = getEpoch()
@@ -884,9 +882,13 @@ ataxiaBasher_BASH_WATCHDOG_SECS = 1.5
 local BASH_QUEUE_LINE = "queue add free " .. ataxiaBasher_BASH_ALIAS
 
 -- While one of these is on, a `free` entry cannot run, so the watchdog does not count the wait. The
--- basher's own two gate lists: basher/001 ATTACK_GATE_AFFS and genrunning/004 HARD_AFFS.
+-- basher's own two gate lists: basher/001 ATTACK_GATE_AFFS and genrunning/004 HARD_AFFS. `bound` because
+-- `free` waits for unbound (kb/mechanics/balance-and-queueing.md, "Queue types"); without it the watchdog
+-- added `lvbash` again every 1.5 s while bound, and about ten adds later the game's "queue is full" made
+-- general/003 clear `freestand`, a queued shield with it. `daeggerimpale` with it: the writhe list of
+-- mnemosyne/009 FLY_BLOCKERS ("restricts action", kb/afflictions/database.md).
 local BASH_FREE_STOPS = { "paralysis", "aeon", "peace", "transfixation", "webbed", "impaled", "constricted",
-  "deepsleep", "entangled", "unconsciousness", "snared", "sleep", "stun" }
+  "deepsleep", "entangled", "unconsciousness", "snared", "sleep", "stun", "bound", "daeggerimpale" }
 
 local function bashNow() return (getEpoch and getEpoch()) or os.time() end
 
@@ -911,12 +913,14 @@ function ataxiaBasher_bashMode()
   return "raw", "bashround is raw for " .. (class ~= "" and class or "this class")
 end
 
--- Transient, on ataxiaTemp. A restart empties it, so the next round sets the alias again.
+-- Transient, on ataxiaTemp. A restart empties it, so the next round sets the alias again; so does a login
+-- (login/001: a setalias sent while the link was down never reached the game).
 --   body      the alias text we last sent        queued     true while our entry may wait in the queue
 --   queuedAt  when we queued it                  pullAt     a pull's step out (`lvmove`) waits behind it
---   idleWhy   why the body is the no-op          readySince balance, equilibrium and no free-stop since
+--   idleWhy   why the body is the no-op (read    readySince balance, equilibrium and no free-stop since
+--             by the frozen record's dedupe)     clearsOwed clears of ours whose "cleared" reply has not come
 --   cycle     ataxiaBasher_attack's count        roundCycle the cycle that sent a round
---   lastHold  the cycle's last hold reason       heldAt     the game held a command that names the target
+--   lastHold  the cycle's last hold reason
 --   n         counts: setalias, add, ran, reset, watchdog, raw (for the kb_timing scoreboard)
 local function bashState()
   ataxiaTemp = ataxiaTemp or {}
@@ -991,14 +995,20 @@ local function bashDropQueued(bs)
   end
 end
 
--- The mode is per class, bashSend is global: after a class change the state is left over. Clears it,
--- sends nothing. Returns true when the mode is not alias (the caller returns at once).
+-- The mode is per class, bashSend is global: after a class change the state is left over. Drops it, and
+-- writes the no-op body when the game's body is an attack: an entry still queued would run the old class's
+-- attack once. The state goes first, so the send wrapper (which may be the caller) sees none. Returns true
+-- when the mode is not alias (the caller returns at once).
 local function bashStaleState(bs)
   if ataxiaBasher_bashMode() == "alias" then return false end
   bashDropQueued(bs)
   ataxiaTemp.bashSend = nil
   local rs = ataxiaTemp.roundSend
   if rs and rs.aliases then rs.aliases[ataxiaBasher_BASH_ALIAS] = nil end
+  if bs.body and bs.body ~= ataxiaBasher_BASH_IDLE_BODY then
+    send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
+    bashRecord("hold", "lvbash idle: the class is on raw now, and its state was left over")
+  end
   return true
 end
 
@@ -1156,7 +1166,6 @@ function ataxiaBasher_bashRan(cmd)
   end
   bashDropQueued(bs)
   bs.readySince = nil
-  bs.ranAt = bashNow()
   bs.n.ran = bs.n.ran + 1
   -- The run line names LVBASH, not the body, so the two Magi cast triggers (magi_offense_tracking 030,
   -- 036: `...command: .*CAST FLOOD`) never see it. Read the body that ran instead.
@@ -1166,15 +1175,21 @@ function ataxiaBasher_bashRan(cmd)
   return true
 end
 
--- Does this one command empty the `free` queue, and so delete our entry?
+-- Does this one command empty the `free` queue, and so delete our entry? And does the game answer it with
+-- one of the two lines of trigger clean-up/016? Every clear here is answered: `cq all` and `queue
+-- addclearfull` with `All queued commands cleared.` (ours/2026-10-27_135412_Tabethys.log rows 7324-7328),
+-- `clearqueue free` and `queue addclear free` with `Queued free commands cleared.`
+-- (kb/mechanics/balance-and-queueing.md, "Answered by the first alias fight"). `queue addclear free lvbash`
+-- is answered too, but puts our entry back.
 local CLEARS_FREE = { all = true, free = true }
 local function bashClears(piece)
   local low = piece:lower():match("^%s*(.-)%s*$")
   local q = low:match("^cq%s+(%a+)") or low:match("^clearqueue%s+(%a+)") or low:match("^queue%s+clear%s+(%a+)")
-  if q then return CLEARS_FREE[q] == true end
-  if low:find("^queue%s+addclearfull%s") then return true end
+  if q then return CLEARS_FREE[q] == true, CLEARS_FREE[q] == true end
+  if low:find("^queue%s+addclearfull%s") then return true, true end
   local payload = low:match("^queue%s+addclear%s+free%s+(.-)$")
-  return payload ~= nil and payload ~= ataxiaBasher_BASH_ALIAS
+  if payload then return payload ~= ataxiaBasher_BASH_ALIAS, true end
+  return false, false
 end
 
 -- The send wrapper (misc_scripts/031), for every line that goes out: a line that empties the queue
@@ -1186,24 +1201,20 @@ function ataxiaBasher_bashSendSeen(cmd)
   if type(cmd) ~= "string" then return false, "not a line" end
   local sep = ataxia and ataxia.settings and ataxia.settings.separator
   if type(sep) == "string" and sep ~= "" and sep ~= ";" then cmd = cmd:gsub((sep:gsub("%p", "%%%0")), ";") end
+  local cleared
   for piece in cmd:gmatch("[^;]+") do
-    if bashClears(piece) then
-      -- Stamped even with nothing queued: the game answers it with a "cleared" line (clean-up/016).
-      bs.clearSeenAt = bashNow()
-      if not bs.queued then return false, "a clear of ours, and no entry was queued" end
-      bashDropQueued(bs)
-      bs.n.reset = bs.n.reset + 1
-      bashRecord("reset", "`" .. piece:match("^%s*(.-)%s*$") .. "` deleted our queued entry")
-      return true
-    end
+    local clears, answered = bashClears(piece)
+    -- Counted even with nothing queued: the game answers each clear with a "cleared" line (clean-up/016).
+    if answered then bs.clearsOwed = (bs.clearsOwed or 0) + 1 end
+    if clears and not cleared then cleared = piece:match("^%s*(.-)%s*$") end
   end
-  return false, "the line empties no free queue"
+  if not cleared then return false, "the line empties no free queue" end
+  if not bs.queued then return false, "a clear of ours, and no entry was queued" end
+  bashDropQueued(bs)
+  bs.n.reset = bs.n.reset + 1
+  bashRecord("reset", "`" .. cleared .. "` deleted our queued entry")
+  return true
 end
-
--- The game's answer to a clear of ours arrives after the wrapper reset the flag, and a re-queue may have
--- come in between: that answer must not reset the new entry (a second `queue add free lvbash` while one
--- waits is UNVERIFIED in the game).
-local CLEAR_REPLY_SECS = 2
 
 -- Trigger general/003, "[System]: Your queue is full.": our last add may have failed. The trigger then
 -- clears the free queue, which the wrapper reads too; this says why. True when it reset the flag.
@@ -1219,16 +1230,28 @@ end
 
 -- Trigger clean-up/016, the game's "Queued free commands cleared." / "All queued commands cleared.": a clear
 -- that did not pass our wrapper (a `cq all` typed by hand) emptied the queue and our entry with it.
+-- THE REPLY TO A CLEAR OF OURS (2026-12-07 review, T3). The wrapper already reset the flag when it saw our
+-- clear, and a re-queue may have come since: that reply must not reset the new entry (a second `queue add
+-- free lvbash` while one waits is UNVERIFIED in the game). The game answers in order, so the next
+-- `bs.clearsOwed` lines are ours, however late they come; a line with none owed is a clear we did not send.
+-- Until this review a 2 s window decided it: a reply later than 2 s reset the new entry, a re-queue in the same
+-- millisecond as the clear too, and a hand-typed `cq all` inside the window was taken as ours.
+-- A reply that never comes (a dropped link) leaves one owed: the next hand-typed clear is then taken as
+-- ours, and the watchdog (1.5 s ready, no run line) queues the entry again. A login drops the state.
 function ataxiaBasher_bashQueueCleared()
   local bs = ataxiaTemp and ataxiaTemp.bashSend
   if not bs then return false, "no bash alias in use" end
   if bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
+  if (bs.clearsOwed or 0) > 0 then
+    bs.clearsOwed = bs.clearsOwed - 1
+    if bs.queued then
+      bashRecord("hold", "the game's cleared line is the reply to our own clear, already re-queued")
+      return false, "reply to our own clear, already re-queued"
+    end
+    return false, "reply to our own clear"
+  end
   if not bs.queued then return false, "no entry of ours was queued" end
   local nowT = bashNow()
-  if bs.clearSeenAt and nowT - bs.clearSeenAt <= CLEAR_REPLY_SECS and bs.queuedAt and bs.queuedAt > bs.clearSeenAt then
-    bashRecord("hold", "the game's cleared line is the reply to our own clear, already re-queued")
-    return false, "reply to our own clear, already re-queued"
-  end
   local age = bs.queuedAt and (nowT - bs.queuedAt) or 0
   bashDropQueued(bs)
   bs.n.reset = bs.n.reset + 1
@@ -1236,51 +1259,57 @@ function ataxiaBasher_bashQueueCleared()
   return true
 end
 
--- Triggers 001 and 007, through ataxia_roundHeld: the game held a command of ours for a recovery. Only one
--- that names the target counts, so a target switch knows a held swing would hit the old one.
-function ataxiaBasher_bashHeld(text)
-  local bs = ataxiaTemp and ataxiaTemp.bashSend
-  if not bs then return false, "no bash alias in use" end
-  if type(text) ~= "string" then return false, "no held text" end
-  local t = target ~= nil and tostring(target) or ""
-  if t == "" or not text:lower():find(t:lower(), 1, true) then return false, "the held command names no target of ours" end
-  bs.heldAt = bashNow()
-  return true
-end
-
 -- The target changed ("changed target": genrunning/002 search_targets and the shield retarget, 016
 -- switchTarget). Our body names the old target: the next rebuild rewrites it. Nothing is cleared and no
 -- swing is dispatched here. Riders in the body are held nearly every swing, so a `clearqueue all` would
 -- delete a queued shield, a prone stand, a pull's `queue add free lvmove`, a phial or a DIAGNOSE at every
--- mob's death (docs/reviews/rca-alias-bash-round-2026-12-07.md). A stale held rider that names the dead
--- target is left to the game: a refusal costs nothing we keep. requeueNow ran a swing from inside
+-- mob's death (docs/reviews/rca-alias-bash-round-2026-12-07.md). requeueNow ran a swing from inside
 -- search_targets during a speedwalk tick (genrunning/002:159-162), so it is not called either.
+-- THE COST, KNOWN AND OPEN (2026-12-07 review, CM1). A piece the game refused off balance is HELD and runs
+-- before the alias at the next recovery (kb/mechanics/balance-and-queueing.md, "Answered by the group
+-- fight"); `queue addclear` does not remove it. The raw round's addclearfull wiped it; this path clears
+-- nothing. So it is not only a dead target: a held `combo A` after a shield retarget to B runs into A's
+-- shield, and a held tentacle spent equilibrium at a target that was gone (rows 3239-3244 there). Whether
+-- CLEARQUEUE BAL / EQ removes a held command is not captured, and `clearqueue bal` would also delete
+-- Extispicy's `queue addclear bal dissect`: owed game line 9 of docs/plans/alias-bash-round.md.
 function ataxiaBasher_bashTargetChanged()
   local bs = ataxiaTemp and ataxiaTemp.bashSend
   if not bs then return false, "no bash alias in use" end
   if ataxiaBasher_bashMode() ~= "alias" then return false, "bashround is raw" end
   if not (ataxiaBasher and ataxiaBasher.enabled) then return false, "the basher is off" end
-  bs.heldAt = nil
-  return true
+  return true, "nothing to clear: the next rebuild rewrites the body (a held piece stays, owed line 9)"
 end
 
--- Basher off, or `aconfig bashround raw`: the no-op body so a waiting entry runs nothing, and no state.
--- Guarded both ways: with nothing in use it does nothing.
--- `leaving` is the command `aconfig bashround raw`: the mode is raw by then and the alias is still in the game,
--- so it writes the no-op. Without it a raw mode means a class change left the state behind: it is dropped
--- and nothing is sent.
+-- Basher off, or `aconfig bashround raw`: the no-op body so a waiting entry runs nothing, our queued entry
+-- cleared, and no state. Guarded both ways: with nothing in use it does nothing.
+-- `leaving` is the command `aconfig bashround raw` for a class that was on alias: the mode is raw by then and
+-- the alias is still in the game, so it writes the no-op, with no state too (after a Mudlet restart the game
+-- still holds the last round's body). Without it a raw mode means a class change left the state behind: it
+-- is dropped (bashStaleState).
+-- THE CLEAR (2026-12-07 review, CM2): the basher off by hand or by `areaoff` sends no `cq all`, and the state
+-- goes, so the first round after a re-enable sends `queue add free lvbash` again: with ours still waiting, two
+-- entries would run. The raw path's last addclearfull wiped every queue; this clears only `free`, and only
+-- while we believe our entry waits (a `queue addclear free` of an escape since then already reset that).
 function ataxiaBasher_bashOff(why, leaving)
   local bs = ataxiaTemp and ataxiaTemp.bashSend
-  if not bs then return false, "the bash alias was not in use" end
-  if not leaving and bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
-  if bs.body and bs.body ~= ataxiaBasher_BASH_IDLE_BODY then
+  if not bs then
+    if not leaving then return false, "the bash alias was not in use" end
     send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
+    bashRecord("hold", "lvbash off: " .. tostring(why or "stopped") .. " (no state since a restart: the no-op body anyway)")
+    return true
   end
+  if not leaving and bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
+  local body, queued = bs.body, bs.queued
+  -- The state goes first, so the send wrapper reads these two lines with none.
   bashDropQueued(bs)
   ataxiaTemp.bashSend = nil
   local rs = ataxiaTemp.roundSend
   if rs and rs.aliases then rs.aliases[ataxiaBasher_BASH_ALIAS] = nil end
-  bashRecord("hold", "lvbash off: " .. tostring(why or "stopped"))
+  if body and body ~= ataxiaBasher_BASH_IDLE_BODY then
+    send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
+  end
+  if queued then send("clearqueue free") end
+  bashRecord("hold", "lvbash off: " .. tostring(why or "stopped") .. (queued and ", our queued entry cleared" or ""))
   return true
 end
 
@@ -1305,9 +1334,17 @@ end
 function ataxiaBasher_bashRoundCommand(arg)
   local class = bashClass()
   if arg == "alias" or arg == "raw" then
+    -- Before GMCP names the class the key would be "" (2026-12-07 review, A-1): saved under no class, and said
+    -- as "this class".
+    if class == "" then
+      ataxiaEcho("Bash round delivery is set per class, and the game has not named your class yet: log in first, "
+        .. "then <white>aconfig bashround " .. arg .. "<NavajoWhite>.")
+      return
+    end
     ataxia.settings.bashDelivery = ataxia.settings.bashDelivery or {}
+    local was = ataxia.settings.bashDelivery[class]
     ataxia.settings.bashDelivery[class] = arg
-    if arg == "raw" then ataxiaBasher_bashOff("aconfig bashround raw", true) end
+    if arg == "raw" then ataxiaBasher_bashOff("aconfig bashround raw", was == "alias") end
     ataxia_saveSettings(false)
   end
   local mode = ataxiaBasher_bashMode()

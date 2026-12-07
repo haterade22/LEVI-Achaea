@@ -139,11 +139,35 @@ local function bashIdle(reason)
 end
 local HARD_AFFS = { "impaled", "transfixation", "webbed", "entangled", "sleep", "stun" }
 
+-- The hold that the gates below would name, or nil: for the cooldown gate on the bash alias path only
+-- (2026-12-07 review, CM5). Not the throttle, whose check counts rounds.
+local function bashHoldNow()
+  if ataxiaTemp.bashFlee then return "a flee is under way" end
+  if ataxiaBasher.paused then return "the basher is paused" end
+  if ataxiaTemp.fleeReturning then return "walking back to the room we fled" end
+  if ataxia_paused() then return "the system is paused" end
+  for _, k in ipairs(HARD_AFFS) do if affed(k) then return "afflicted: no action is possible" end end
+  if ataxiaBasher_skipRoom then return "this room is skipped" end
+  if ataxiaTemp.swarmHold then return "swarm hold: a pull chain is queued" end
+  if ataxiaTemp.escapeMode then return "escape mode" end
+  if ataxiaTemp.bardComposeHold then return "bard compose hold" end
+  if ataxiaTemp.phialHold then return "phial hold" end
+  if ataxiaTemp.dissectHold then return "dissect hold" end
+  if not found_target then return "no target here" end
+  return nil
+end
+
 function ataxiaBasher_tryAttack()
   -- Hard gate: cooldown active (0.3s re-queue timer). Not recorded: it closes between every two
   -- rounds, so a record would only say "between rounds". A flag with no timer is stuck, and is.
   if ataxiaBasher_atk then
     if ataxiaBasher_atkTimer == nil then gateHold("the re-queue flag is stuck (no timer to clear it)") end
+    -- A hold set inside the 0.3 s window (the basher paused, escape mode ...) left the attack body live in the
+    -- game until the next dispatch past this gate: the bash alias writes its no-op body now. Raw: nothing.
+    if ataxiaBasher_bashMode and ataxiaBasher_bashMode() == "alias" then
+      local hold = bashHoldNow()
+      if hold then bashIdle(hold) end
+    end
     return false
   end
 

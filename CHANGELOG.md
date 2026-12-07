@@ -16,9 +16,9 @@ ADDCLEARFULL deleted a queued shield, rider or DIAGNOSE (kb/mechanics/balance-an
 
 **How.**
 - `ataxia/003` (new last section): `ataxiaBasher_bashRound`, `_bashIdle`, `_bashRan`, `_bashSendSeen`,
-  `_bashQueueFull`, `_bashHeld`, `_bashTargetChanged`, `_bashOff`, `_bashCycle`/`_bashCommit` and the command
+  `_bashQueueFull`, `_bashQueueCleared`, `_bashTargetChanged`, `_bashOff`, `_bashCycle`/`_bashCommit` and the command
   `ataxiaBasher_bashRoundCommand`. State on `ataxiaTemp.bashSend`. The prone shield hold also holds
-  `queue add free lvbash`; `ataxia_roundHeld` stamps a held command for the bash alias.
+  `queue add free lvbash`.
 - `basher/001`: the attack round goes through `ataxiaBasher_bashRound` (raw when it says no);
   `ataxiaBasher_attack` writes the no-op body after a cycle with no round; `ataxiaBasher_queueShield` writes it
   before the shield. `genrunning/004`: each hold return of `tryAttack` but the cooldown writes it.
@@ -36,10 +36,26 @@ ADDCLEARFULL deleted a queued shield, rider or DIAGNOSE (kb/mechanics/balance-an
   `clean-up/016` on the game's `Queued free commands cleared.` and `All queued commands cleared.` resets the queued
   flag (a hand-typed `cq all`), and the 1.5 s watchdog also runs from a `tempTimer` armed when `lvbash` is queued
   (id `ataxiaTemp.bashSend.timer`; killed by the run line and every reset). (4) `bashOff`, `bashSendSeen` and the
-  new clear handler drop a leftover state and send nothing when the class's mode is not alias.
-  The wrapper stamps `bashSend.clearSeenAt` on a clear of ours; a game `cleared` line within 2 s of it, after we
-  already re-queued (`queuedAt` later), is the reply to our own clear and is ignored.
-- Tests: `test_bash_alias_round.lua` (26).
+  new clear handler drop a leftover state when the class's mode is not alias.
+- Review fixes, second batch (the four tier 1 reviews of 68d13d53; `docs/plans/alias-bash-round.md`, "Review fixes,
+  second batch"): (1) HIGH, the wade log gave no alias round its pick: `onRound` recorded `lvbash` or `setalias lvbash
+  ...` while `onRan` mapped LVBASH to the chain. `mnemosyne/020` now reads a `setalias lv<x>` as its body and a queue
+  line naming our alias as its text, on the send side too. (2) A login drops `ataxiaTemp.bashSend` (`login/001`), as it
+  drops `roundSend`: a setalias lost while the link was down left the game's body at the no-op. (3) `bound` and
+  `daeggerimpale` stop a `free` entry: the watchdog no longer re-adds `lvbash` every 1.5 s while bound (about ten adds
+  filled the queue, and general/003's answer cleared a queued shield). (4) The game's reply to a clear of ours is
+  counted, not timed: the wrapper adds one to `bashSend.clearsOwed` for each clear the game answers, and the next that
+  many `cleared` lines pass (a reply later than 2 s reset our new entry, a re-queue in the same millisecond too, and a
+  hand-typed `cq all` within 2 s was taken as ours). (5) A leftover state after a class change writes the no-op body.
+  (6) `aconfig bashround alias|raw` refuses before GMCP names the class; `raw` on a class that was on alias writes the
+  no-op body with no state too (after a Mudlet restart). (7) The basher off sends `clearqueue free` when our entry
+  waits, so a re-enable does not queue a second one. (8) `tryAttack`'s 0.3 s cooldown gate writes the no-op body for a
+  hold that is already set. (9) The DIAGNOSE wait's reason is true on the alias path. (10) The held-command stamp
+  (`ataxiaBasher_bashHeld`, `bs.heldAt`) and `bs.ranAt` had no reader: deleted. `tools/fightlog_import.py` counts
+  `lvbash` as a round alias, as `tools/kb_timing.py` does. Documented, not built: a held piece that survives a target
+  change (owed game line 9), the server body as a belief (the `Alias "lvbash" will now execute:` line is not captured),
+  and the holds and limits listed in the plan.
+- Tests: `test_bash_alias_round.lua` (36); `tools/test_fightlog_import.py`, `tools/test_kb_timing.py` (one each).
 - UNVERIFIED, no game line in kb/raw: the run line `Running queued free command: LVBASH`, what the no-op body
   (`echo lvbash idle`) prints, a second `queue add free lvbash` while one waits, the order of `freestand` and `free`.
 

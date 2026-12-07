@@ -32,8 +32,9 @@ def find_logs(profiles):
 
 
 QUEUE = re.compile(r"^queue (?:add\S*|insert|prepend) \S+ (.*)$", re.I)
-# The round aliases: the names in ataxia_ROUND_TYPES (ataxia/003), so a test alias still counts as sent.
-ROUND_ALIAS = r"lv(?:eq|bal|eqbal|class|free|freestand|full)"
+# The round aliases: the names in ataxia_ROUND_TYPES (ataxia/003), so a test alias still counts as sent, and `lvbash`,
+# the basher's round (ataxiaBasher_bashRound, docs/plans/alias-bash-round.md). The same list as tools/kb_timing.py.
+ROUND_ALIAS = r"lv(?:eq|bal|eqbal|class|free|freestand|full|bash)"
 SETALIAS = re.compile(r"^setalias " + ROUND_ALIAS + r" (.*)$", re.I)
 QUEUED_ALIAS = re.compile(r"^" + ROUND_ALIAS + r"$", re.I)
 

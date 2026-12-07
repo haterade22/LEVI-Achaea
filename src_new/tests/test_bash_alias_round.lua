@@ -49,6 +49,7 @@ deleteFull, deleteLine, enableTrigger, disableTrigger = function() end, function
 selectCurrentLine, fg, resetFormat = function() end, function() end, function() end
 ataxia_isClass = function(c) return type(c) == "string" and c:lower() == gmcp.Char.Status.class:lower() end
 ataxia_paused = function() return false end
+local savedContains = table.contains
 function table.contains(t, v)
   if type(t) ~= "table" then return false end
   for _, x in pairs(t) do if x == v then return true end end
@@ -206,6 +207,8 @@ local function runTrigger(path, text)
   return lines(rawCalls(function() body(path)() end))
 end
 
+-- Modelled on kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:1955 ("[System]: Running queued free command: LVFREE",
+-- kb/mechanics/balance-and-queueing.md:223); no LVBASH run line is captured yet (docs/plans/alias-bash-round.md, line 1).
 local RAN = "[System]: Running queued free command: LVBASH"
 local RAW_ROUND = "queue addclearfull freestand stand;kill 1"
 
@@ -342,13 +345,13 @@ describe("the alias path", function()
   it("disable_idles: the basher off and `aconfig bashround raw`, each guarded", function()
     fresh("alias")
     round()
-    same(lines(rawCalls(function() fireOurs("basher disabled") end)), { IDLE() })
+    same(lines(rawCalls(function() fireOurs("basher disabled") end)), { IDLE(), "clearqueue free" })
     expect(ataxiaTemp.bashSend).toBeNil()
     same(lines(rawCalls(function() fireOurs("basher disabled") end)), {})
     fresh("alias")
     round()
     matches = { "aconfig bashround raw", "raw" }
-    same(lines(rawCalls(function() body(CMD_ALIAS)() end)), { IDLE() })
+    same(lines(rawCalls(function() body(CMD_ALIAS)() end)), { IDLE(), "clearqueue free" })
     expect(ataxia.settings.bashDelivery.runewarden).toBe("raw")
     expect(saves).toBe(1)
     same(round(), { RAW_ROUND })
@@ -516,7 +519,9 @@ describe("the alias path", function()
     -- A PvP blow at a target is not the boon's room cast.
     same(casts("cast gust at 1 north"), {})
     expect(ataxiaTemp.gustCastAt).toBeNil()
-    -- The raw run line still goes through the real triggers, which call the same functions.
+    -- The raw run line still goes through the real triggers, which call the same functions. Both lines are modelled
+    -- on the run-line form of kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:1955; a whole chain in a run line is
+    -- INFERRED, not captured (trigger 030's comment).
     fresh("alias")
     runTrigger(FLOOD_TRIG, "[System]: Running queued free command: STAND;CAST FLOOD")
     expect(ataxiaTemp.floodCastAt).toBe(now)
@@ -563,12 +568,14 @@ describe("the alias path", function()
     expect(ataxiaTemp.bashSend.queued).toBeFalse()
     same(round(), { "queue add free lvbash" })
     same(round(), {})
-    -- A clear of ours long ago does not shield a later hand-typed one.
+    -- A clear of ours long ago, whose reply came, does not shield a later hand-typed one.
     fresh("alias")
     round()
     send("cq all")
     now = now + 0.1
     round()
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
     now = now + 3
     runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
     expect(ataxiaTemp.bashSend.queued).toBeFalse()
@@ -631,7 +638,7 @@ describe("the alias path", function()
     same(lines(rawCalls(function() fn() end)), {})
   end)
 
-  it("class_change_leftover_state: bashOff and the wrapper stay silent in raw mode", function()
+  it("class_change_leftover_state: bashOff and the wrapper drop it, write the no-op body, reset nothing", function()
     fresh("alias")
     round()
     ataxia.settings.bashDelivery.runewarden = "raw" -- the class changed; bashSend is global
@@ -640,7 +647,7 @@ describe("the alias path", function()
       expect(ok).toBeFalse()
       expect(type(why)).toBe("string")
     end))
-    same(sent, {})
+    same(sent, { IDLE() })
     expect(ataxiaTemp.bashSend).toBeNil()
     fresh("alias")
     round()
@@ -655,8 +662,192 @@ describe("the alias path", function()
 
   it("gag800_has_lvbash", function()
     local pats = TL.patterns(GAG_TRIG)
+    -- Modelled on kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:1951 (`Alias "lvfree" will now execute: "stand/..."`);
+    -- no lvbash echo is captured yet.
     expect(TL.anyMatches(pats, 'Alias "lvbash" will now execute: "stand/kill 1"')).toBeTrue()
     expect(TL.anyMatches(pats, 'Alias "lvbashx" will now execute: "stand"')).toBeFalse()
+  end)
+end)
+
+-- The second review batch of 2026-12-07 (docs/plans/alias-bash-round.md, "Review fixes, second batch").
+describe("review fixes, second batch", function()
+  it("wade_log_pick_on_alias_run_line (F1): the send side names the attack the run side names", function()
+    fresh("alias")
+    local keep = { ataxiaWhy = ataxiaWhy, ataxia_decision = ataxia_decision, tAttack = tAttack,
+                   ataxiaWades = ataxiaWades, queue_Scan = queue_Scan }
+    local ok, err = pcall(function()
+      dofile(SCR .. "misc_scripts/034_Decision_Log.lua")
+      dofile(SCR .. "mnemosyne/020_Wade_Log.lua")
+      tAttack = function() ataxiaWhy.pick("kill", "test"); return attackCmd end
+      gmcp.Char.Vitals.eq = "0" -- the label waits for the run line (020 onRound)
+      ataxiaBasher_attack()
+      local s = ataxiaTemp.wadeLog
+      expect(s.pick).toBeNil()
+      expect(#s.rounds).toBe(1)
+      expect(s.rounds[1].cmd).toBe("kill 1")
+      expect(ataxiaWades.lastCmd(ataxia_roundRan("LVBASH"))).toBe("kill 1")
+      runTrigger(RAN_TRIG, RAN)
+      expect(s.pick).toBe("kill")
+      expect(#s.rounds).toBe(0)
+      attackCmd = "kill 2"
+      ataxiaBasher_attack()
+      expect(s.rounds[#s.rounds].cmd).toBe("kill 2")
+      -- A rewrite while the entry waits sends only the setalias: its body is the round's command too.
+      attackCmd = "kill 3"
+      same(lines(rawCalls(function() ataxiaBasher_attack() end)), { "setalias lvbash stand/kill 3" })
+      expect(s.rounds[#s.rounds].cmd).toBe("kill 3")
+    end)
+    gmcp.Char.Vitals.eq = "1"
+    for k, v in pairs(keep) do _G[k] = v end
+    if not ok then error(err, 0) end
+  end)
+
+  it("login_drops_bash_state (F2): a setalias lost while the link was down is sent again", function()
+    fresh("alias")
+    round()
+    attackCmd = "kill 2"
+    round() -- the link is down: `setalias lvbash stand/kill 2` goes nowhere
+    local block = assert(read(ROOT .. "scripts/levi_ataxia/levi/ataxia/login/001_Login_Function.lua")
+      :match('\n(ataxia_resetTargetBals%(%).-)\nataxia_loginTarget%(%)'))
+    local saved = ataxia_resetTargetBals
+    ataxia_resetTargetBals = function() end
+    local ok, err = pcall(assert((loadstring or load)(block)))
+    ataxia_resetTargetBals = saved
+    if not ok then error(err, 0) end
+    expect(ataxiaTemp.bashSend).toBeNil()
+    same(round(), { "setalias lvbash stand/kill 2", "queue add free lvbash" })
+  end)
+
+  it("bound_stops_the_watchdog (F3): 15 s bound with balance and equilibrium up, no second add", function()
+    local function boundFor(aff)
+      fresh("alias")
+      round()
+      ataxia.afflictions[aff] = true
+      local all = {}
+      for _ = 1, 10 do
+        now = now + 1.5
+        for _, l in ipairs(lines(rawCalls(function() timerList[#timerList].fn() end))) do all[#all + 1] = l end
+      end
+      return all
+    end
+    for _, aff in ipairs({ "bound", "daeggerimpale", "paralysis" }) do
+      expect(count(boundFor(aff), "queue add free lvbash")).toBe(0)
+      expect(ataxiaTemp.bashSend.n.watchdog).toBe(0)
+      expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    end
+  end)
+
+  it("cleared_reply_counted (T3, L1): our clears owe one reply each; a late reply is ours, the next is not", function()
+    -- (a) Lag: the reply to our clear comes 3 s late, after our re-queue. It is ours: no reset, no second add.
+    fresh("alias")
+    round()
+    send("cq all")
+    now = now + 0.1
+    same(round(), { "queue add free lvbash" })
+    ataxia.vitals.bal = false -- the entry waits for the balance (else the watchdog speaks at 1.5 s)
+    now = now + 3
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    same(round(), {})
+    ataxia.vitals.bal = true
+    -- (b) Our clear and our re-queue in the same millisecond, then the reply: ours.
+    fresh("alias")
+    round()
+    send("cq all")
+    same(round(), { "queue add free lvbash" })
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    -- (c) The reply is used up: a hand-typed `cq all` 0.5 s later resets.
+    now = now + 0.5
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    same(round(), { "queue add free lvbash" })
+    -- (d) Two clears of ours in one line owe two replies.
+    fresh("alias")
+    round()
+    send("cq all;clearqueue free")
+    same(round(), { "queue add free lvbash" })
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+  end)
+
+  it("stale_state_writes_idle (L3): a class change leaves no attack body in the game", function()
+    fresh("alias")
+    round()
+    ataxia.settings.bashDelivery.runewarden = "raw" -- the class changed; bashSend is global
+    same(lines(rawCalls(function() ataxiaBasher_bashSendSeen("settarget 1") end)), { IDLE() })
+    expect(ataxiaTemp.bashSend).toBeNil()
+    -- With the body already the no-op, nothing.
+    fresh("alias")
+    round()
+    ataxiaTemp.escapeMode = true
+    ataxiaBasher_attack()
+    ataxiaTemp.escapeMode = nil
+    ataxia.settings.bashDelivery.runewarden = "raw"
+    same(lines(rawCalls(function() ataxiaBasher_bashSendSeen("settarget 1") end)), {})
+  end)
+
+  it("bashround_needs_a_class (A-1): before GMCP names the class nothing is saved", function()
+    fresh(nil)
+    gmcp.Char.Status.class = ""
+    matches = { "aconfig bashround alias", "alias" }
+    body(CMD_ALIAS)()
+    expect(ataxia.settings.bashDelivery).toBeNil()
+    expect(saves).toBe(0)
+    expect(echoed[#echoed]).toContain("log in first")
+    gmcp.Char.Status.class = "Runewarden"
+  end)
+
+  it("raw_after_restart_writes_idle (A-2): no state, the alias still holds the last round", function()
+    fresh("alias") -- a Mudlet restart: ataxiaTemp is empty, the game still has lvbash
+    matches = { "aconfig bashround raw", "raw" }
+    same(lines(rawCalls(function() body(CMD_ALIAS)() end)), { IDLE() })
+    -- A class that was never on alias sends nothing.
+    fresh("raw")
+    same(lines(rawCalls(function() body(CMD_ALIAS)() end)), {})
+    fresh(nil)
+    same(lines(rawCalls(function() body(CMD_ALIAS)() end)), {})
+  end)
+
+  it("basher_off_clears_our_entry (CM2): no second entry after a re-enable", function()
+    fresh("alias")
+    round()
+    same(lines(rawCalls(function() fireOurs("basher disabled") end)), { IDLE(), "clearqueue free" })
+    same(round(), { "setalias lvbash stand/kill 1", "queue add free lvbash" })
+    -- Nothing of ours queued: only the body.
+    fresh("alias")
+    round()
+    runTrigger(RAN_TRIG, RAN)
+    same(lines(rawCalls(function() fireOurs("basher disabled") end)), { IDLE() })
+  end)
+
+  it("diagnose_wait_reason (CM3): true on both paths", function()
+    fresh("alias")
+    ataxiaTemp.diagWaitUntil, ataxiaTemp.diagQueue = now + 4, "free"
+    local why = ataxiaBasher_diagnoseWaiting()
+    expect(why:find("addclearfull would delete it", 1, true)).toBeNil()
+    expect(why).toContain("owed")
+    fresh(nil)
+    ataxiaTemp.diagWaitUntil, ataxiaTemp.diagQueue = now + 4, "free"
+    expect(ataxiaBasher_diagnoseWaiting()).toContain("addclearfull would delete it")
+  end)
+
+  it("cooldown_gate_idles_a_hold (CM5): a hold set inside the 0.3 s window writes the no-op body", function()
+    fresh("alias")
+    round()
+    ataxiaBasher_atk, ataxiaBasher_atkTimer = true, 99
+    same(lines(rawCalls(function() ataxiaBasher_tryAttack() end)), {})
+    ataxiaBasher.paused = true
+    same(lines(rawCalls(function() ataxiaBasher_tryAttack() end)), { IDLE() })
+    -- Raw: as before.
+    fresh(nil)
+    ataxiaBasher_atk, ataxiaBasher_atkTimer = true, 99
+    ataxiaBasher.paused = true
+    same(lines(rawCalls(function() ataxiaBasher_tryAttack() end)), {})
+    ataxiaBasher_atk, ataxiaBasher_atkTimer = false, nil
   end)
 end)
 
@@ -664,4 +855,5 @@ for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end
 end
 for k, v in pairs(before) do _G[k] = v end
+table.contains = savedContains
 mock.reset()

@@ -658,13 +658,34 @@ local function lastCmd(text)
 end
 R.lastCmd = lastCmd
 
+-- THE SEND SIDE OF A ROUND ALIAS (2026-12-07 review of the bash alias, F1). On the alias path a round sends
+-- `setalias lvbash stand/<round>` and/or `queue add free lvbash` (ataxia/003), and the run line says LVBASH, which
+-- onRan maps to the chain through ataxia_roundRan. The send side must name the same chain, or no alias round ever
+-- gets its pick: a `setalias lv<x> <body>` is its body, a queue line that names our alias is its text
+-- (ataxia_roundSentText), with `/` read as `;`. Any other send is left as it is.
+local function aliasSent(sent)
+  if type(sent) ~= "string" or sent:sub(-3) == "..." then return sent end
+  local parts = {}
+  for part in (sent .. " + "):gmatch("(.-) %+ ") do
+    local body = part:match("^%s*[Ss][Ee][Tt][Aa][Ll][Ii][Aa][Ss]%s+[Ll][Vv]%a+%s+(.+)$")
+    if body then
+      part = (body:gsub("/", ";"))
+    elseif type(ataxia_roundSentText) == "function" then
+      local text = ataxia_roundSentText(part)
+      if text ~= part and type(text) == "string" then part = (text:gsub("/", ";")) end
+    end
+    parts[#parts + 1] = part
+  end
+  return table.concat(parts, " + ")
+end
+
 -- A basher round that sent (misc_scripts/034, at the close of its frame): its pick and what it sent.
 entry("onRound", function(s, pick, sent)
   pick = tostring(pick or ""):sub(1, 40)
   if pick == "" then return end
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   if type(v) == "table" and tostring(v.eq) == "1" and tostring(v.bal) == "1" then s.pick, s.pickAt = pick, now() end
-  local cmd = lastCmd(sent)
+  local cmd = lastCmd(aliasSent(sent))
   if not cmd then return end
   local rs = s.rounds or {}
   s.rounds = rs

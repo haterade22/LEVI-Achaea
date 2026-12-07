@@ -1477,7 +1477,12 @@ function ataxiaBasher_diagnoseWaiting()
   if not u then return nil end
   local nowT = diagNow()
   if nowT < u and nowT >= u - ataxiaBasher_DIAG_WAIT_MAX then
-    return string.format("a queued DIAGNOSE waits for its answer (%.1f s left): a round's addclearfull would delete it", u - nowT)
+    -- The reason is true on both paths (2026-12-07 review, CM3). The bash alias (ataxia/003) deletes nothing with
+    -- its `queue add`, but whether a `free` entry runs before the `freestand` DIAGNOSE is owed game line 4.
+    local alias = ataxiaBasher_bashMode and ataxiaBasher_bashMode() == "alias"
+    return string.format("a queued DIAGNOSE waits for its answer (%.1f s left): %s", u - nowT,
+      alias and "on the alias path whether our free entry runs before it is owed (game line 4)"
+        or "a round's addclearfull would delete it")
   end
   T.diagWaitUntil, T.diagQueue = nil, nil
   whyDecide("diagnose", "hold", "no answer to the DIAGNOSE in %d s: the rounds go on", ataxiaBasher_DIAG_WAIT_MAX)

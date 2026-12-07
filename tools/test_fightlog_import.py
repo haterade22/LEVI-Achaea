@@ -27,6 +27,14 @@ class Commands(unittest.TestCase):
         self.assertEqual(commands("queue addclear free lvfree"), [])
         self.assertEqual(commands("queue addclearfull freestand LVFREESTAND"), [])
 
+    def test_the_bash_alias_is_a_round(self):
+        # The basher's round alias (ataxia/003 ataxiaBasher_bashRound, docs/plans/alias-bash-round.md), as
+        # tools/kb_timing.py ROUND_ALIAS counts it. No lvbash row is captured yet: modelled on the lvfree rows of
+        # kb/raw/logs/ours/2026-11-02_122916_Antoninus.log:1951-1955.
+        self.assertEqual(commands("setalias lvbash stand/kill 1"), ["stand", "kill"])
+        self.assertEqual(commands("queue add free lvbash"), [])
+        self.assertEqual(commands("setalias lvbash echo lvbash idle"), ["echo"])
+
     def test_a_test_alias_is_not_a_round(self):
         self.assertEqual(commands("setalias lvprobe say one/say two"), ["setalias"])
         self.assertEqual(commands("queue addclear free lvprobe"), ["lvprobe"])

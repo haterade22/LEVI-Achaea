@@ -152,6 +152,9 @@ ataxiaTemp.usedTree = nil
 -- A round sent while the link was down recorded alias text the server never got (ataxia/003). The
 -- next round sets the alias again.
 ataxiaTemp.roundSend = nil
+-- The same for the bash alias (ataxia/003, `bashSend.body` is the text we last SENT): a lost setalias left
+-- the game's body at the no-op, and no setalias went out until the round changed (2026-12-07 review, F2).
+ataxiaTemp.bashSend = nil
 ataxia_loginTarget()
 tempTimer(14, [[send("queue add freestand wear armour")]])
 
