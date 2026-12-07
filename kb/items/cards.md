@@ -1222,7 +1222,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1252,7 +1252,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1283,7 +1283,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1314,7 +1314,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1349,7 +1349,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
     - `You draw forth a card depicting the Black Boar from your deck, displaying it for all to see.` (ANOTHER PLAYER); source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:19
     - `A card depicting the Black Boar may be used 1 more times before its potential will need to be restored.` (ANOTHER PLAYER); source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:20
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1387,7 +1387,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1422,7 +1422,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
     - `As you draw forth a card depicting Seasone, the Industrious from your deck, your heart begins to race.` (ANOTHER PLAYER); source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:2
     - `A card depicting Seasone, the Industrious may be used 2 more times before its potential will need to be restored.` (ANOTHER PLAYER); source: kb/raw/logs/2026-11-01_unknown_earthlord-vs-blademaster_loss_OwkA-G99.txt:3
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^You must draw that card for either ELIXIR or POISON\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/009_LDeck_Needs_Variant.lua::You must draw that card for either ELIXIR or POISON
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
@@ -1467,7 +1467,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1671,7 +1671,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1732,7 +1732,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1795,7 +1795,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1829,7 +1829,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -1864,7 +1864,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2029,7 +2029,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2062,7 +2062,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2293,7 +2293,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2324,7 +2324,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2418,7 +2418,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2478,7 +2478,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2543,7 +2543,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2574,7 +2574,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2643,7 +2643,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2687,7 +2687,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2727,7 +2727,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2759,7 +2759,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2795,7 +2795,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2825,7 +2825,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2859,7 +2859,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2889,7 +2889,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2919,7 +2919,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2950,7 +2950,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -2983,7 +2983,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3048,7 +3048,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3078,7 +3078,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3109,7 +3109,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3143,7 +3143,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3179,7 +3179,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3553,7 +3553,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
     - `puffs up their chest and rushes headlong into danger` (CODE PATTERN); source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::puffs up their chest and rushes headlong into danger
     - `eyes glaze over as they stay their hand` (CODE PATTERN); source: src_new/scripts/levi_ataxia/levi/ataxia/basher/008_Denizen_State.lua::eyes glaze over as they stay their hand
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3623,7 +3623,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3664,7 +3664,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3713,7 +3713,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3782,7 +3782,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3828,7 +3828,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3921,7 +3921,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
     - `Antoninus draws a card from within his deck, displaying the image of Catarin deSangre, The Just.` (ANOTHER PLAYER); source: kb/raw/logs/ours/2026-12-01_091132_Aegoth.log:4505
     - `The power of the just descends upon you, healing your wounds.` (ANOTHER PLAYER); source: kb/raw/logs/ours/2026-12-01_091132_Aegoth.log:4506
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -3987,7 +3987,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4027,7 +4027,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `A card depicting Lord Nicator, The Chosen One currently lacks the power to invoke its stored potential.` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/357_Nicator_-_Used.lua::A card depicting Lord Nicator, The Chosen One currently lacks the power
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
@@ -4068,7 +4068,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4214,7 +4214,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4275,7 +4275,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4306,7 +4306,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4664,7 +4664,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment
@@ -4731,7 +4731,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 - Game lines:
   - success:
     - `^A card depicting (.+) may be used (\d+) more times before its potential will need to be restored\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/001_Identify_Uses.lua::more times before its potential will need to be restored
-    - `^You draw forth the power of (\w+)` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of
+    - `^(?:As y|Y)ou draw forth a card depicting (.+) from your deck` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting
   - refusal:
     - `^A card depicting (.+) currently lacks the power to invoke its stored potential\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/008_LDeck_No_Charges.lua::currently lacks the power to invoke its stored potential
     - `^All of the potential for a card depicting (.+) has been expended for the moment\.$` (CODE PATTERN); source: src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/002_LDeck_Card_Out.lua::has been expended for the moment

@@ -3664,8 +3664,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -3781,8 +3781,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -3971,8 +3971,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -4161,8 +4161,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -4311,8 +4311,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -4472,8 +4472,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -4623,8 +4623,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -4821,8 +4821,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -5741,8 +5741,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -5986,8 +5986,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -6311,8 +6311,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -6451,8 +6451,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -6594,8 +6594,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -7330,8 +7330,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -7534,8 +7534,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -8505,8 +8505,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -8631,8 +8631,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -9011,8 +9011,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -9255,8 +9255,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -9514,8 +9514,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -9639,8 +9639,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -9928,8 +9928,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10126,8 +10126,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10299,8 +10299,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10501,8 +10501,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10648,8 +10648,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10771,8 +10771,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -10914,8 +10914,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11040,8 +11040,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11166,8 +11166,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11356,8 +11356,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11488,8 +11488,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11755,8 +11755,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -11878,8 +11878,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -12005,8 +12005,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -12338,8 +12338,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -12484,8 +12484,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -14054,8 +14054,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -14354,8 +14354,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -14529,8 +14529,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -14746,8 +14746,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -15031,8 +15031,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -15234,8 +15234,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -15835,8 +15835,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -16103,8 +16103,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -16274,8 +16274,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -16446,8 +16446,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -17107,8 +17107,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -17421,8 +17421,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -17547,8 +17547,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -19023,8 +19023,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
@@ -19301,8 +19301,8 @@
       "whose": "CODE PATTERN"
      },
      {
-      "text": "^You draw forth the power of (\\w+)",
-      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::You draw forth the power of",
+      "text": "^(?:As y|Y)ou draw forth a card depicting (.+) from your deck",
+      "source": "src_new/triggers/levi_ataxia/for_levi/leviticus/legenddeck_cards/006_LDeck_Draw_Success.lua::draw forth a card depicting",
       "whose": "CODE PATTERN"
      }
     ],
