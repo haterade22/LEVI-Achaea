@@ -33,6 +33,14 @@ describe("the unleash blow highlight", function()
     expect(table.concat(calls, ", ")).toBe("select, bold true, fg chartreuse")
   end)
 
+  it("is also read by 337_Our_Attacks, which counts it and deletes it in autobash", function()
+    local hit = false
+    for _, p in ipairs(L.patterns("src_new/triggers/levi_ataxia/for_levi/leviticus/337_Our_Attacks.lua")) do
+      if p.type == 1 and L.matches(p.pat, p.type, LINE) then hit = true end
+    end
+    expect(hit).toBeTrue()
+  end)
+
   it("does not match another person's swing (modelled on the line above)", function()
     expect(hits("Drawing back Apocalypse, a blackrock sword of black-hued steel, Bob unleashes a flesh-mincing blow at you.")).toBeFalse()
   end)
