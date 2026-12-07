@@ -260,9 +260,10 @@ function M.echoComboGoals(held, offered)
       names[#names + 1] = (offered and offered[n]) and ("<yellow>" .. n .. " (on this screen)<grey>")
         or ("<white>" .. n .. "<grey>")
     end
-    cecho("\n  <white>" .. p.have .. "/" .. p.need .. "  <gold>" .. p.reward .. "<reset>"
-      .. ((type(rec.rarity) == "string" and rec.rarity ~= "")
-        and ("  <" .. M.rarityColour(rec.rarity) .. ">" .. rec.rarity) or "")
+    -- The rarity is a badge in front of the name, as on the offer rows (007 M.rarityBadge, v4.7.633).
+    cecho("\n  <white>" .. p.have .. "/" .. p.need .. "  "
+      .. ((type(rec.rarity) == "string" and rec.rarity ~= "") and (M.rarityBadge(rec.rarity) .. " ") or "")
+      .. "<gold>" .. p.reward .. "<reset>"
       .. "<grey>  still to get: " .. table.concat(names, ", ") .. "<reset>")
     if p.lockedBy then
       cecho("\n       <indian_red>cannot be completed: " .. p.lockedBy .. " locks out " .. p.lockedPart .. "<reset>")
@@ -339,9 +340,10 @@ function M.reportCombos(filter)
   for _, p in ipairs(rows) do
     local rec = (M.boonInfo and M.boonInfo(p.reward)) or {}
     local mark = p.complete and "<green>HELD" or ("<white>" .. p.have .. "/" .. p.need)
-    cecho("\n  " .. mark .. "<reset> <gold>" .. p.reward .. "<reset>"
-      .. (rec.category and ("  <white>" .. rec.category) or "")
-      .. (rec.rarity and ("  <" .. M.rarityColour(rec.rarity) .. ">" .. rec.rarity) or "") .. "<reset>")
+    cecho("\n  " .. mark .. "<reset> "
+      .. ((type(rec.rarity) == "string" and rec.rarity ~= "") and (M.rarityBadge(rec.rarity) .. " ") or "")
+      .. "<gold>" .. p.reward .. "<reset>"
+      .. (rec.category and ("  <white>" .. rec.category) or "") .. "<reset>")
     local parts = {}
     for _, n in ipairs(p.parts) do
       parts[#parts + 1] = (held[n] and ("<green>" .. n) or ("<grey>" .. n)) .. "<reset>"

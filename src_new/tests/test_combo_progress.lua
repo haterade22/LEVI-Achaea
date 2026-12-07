@@ -146,7 +146,7 @@ local function screen(names)
   for _, n in ipairs(names) do list[#list + 1] = { name = n } end
   mock.echoed_lines = {}
   M._echoBoonCallouts(list)
-  return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+  return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""):gsub("</b>", ""))
 end
 
 local function has(text, want) return text:find(want, 1, true) ~= nil end
@@ -243,7 +243,7 @@ describe("the combo goals: what to aim for", function()
   local function printed(fn)
     mock.echoed_lines = {}
     fn()
-    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""):gsub("</b>", ""))
   end
   -- The user's climb at ripple 40: the game's own list, and what was claimed after it.
   local function ripple40()
@@ -260,14 +260,14 @@ describe("the combo goals: what to aim for", function()
   it("mnem goals: each started combo with its final boon, the missing boons and the effect", function()
     ripple40()
     local out = printed(function() M.command("goals") end)
-    local ogre = at(out, "2/3  It All Ogre Now  legendary  still to get: Ogre's Defence")
+    local ogre = at(out, "2/3   LEGENDARY  It All Ogre Now  still to get: Ogre's Defence")
     at(out, "Your critical strikes deal 100% more damage.")
-    at(out, "2/3  Lightning Soul  rare  still to get: Electric Mastery")
-    at(out, "2/3  Luck of Spades  rare  still to get: Prodigy")
-    at(out, "2/3  Mental Stimulant  rare  still to get: Expansive Mind")
-    local rage = at(out, "2/4  Ragestrike  legendary  still to get: Rage Within, Reckless Rage")
-    local ivory = at(out, "3/6  Ivory Scales  legendary  still to get: Aurum Scales, Azure Scales, Crimson Scales")
-    local frost = at(out, "1/3  Frost Soul  rare  still to get: Azure Scales, Cold Mastery")
+    at(out, "2/3   RARE  Lightning Soul  still to get: Electric Mastery")
+    at(out, "2/3   RARE  Luck of Spades  still to get: Prodigy")
+    at(out, "2/3   RARE  Mental Stimulant  still to get: Expansive Mind")
+    local rage = at(out, "2/4   LEGENDARY  Ragestrike  still to get: Rage Within, Reckless Rage")
+    local ivory = at(out, "3/6   LEGENDARY  Ivory Scales  still to get: Aurum Scales, Azure Scales, Crimson Scales")
+    local frost = at(out, "1/3   RARE  Frost Soul  still to get: Azure Scales, Cold Mastery")
     expect(ogre < rage and rage < ivory and ivory < frost).toBeTrue() -- the nearest to its end first
     expect(has(out, "Elementalist")).toBeFalse()                      -- in hand
     expect(has(out, "Trainwreck")).toBeFalse()                        -- not started
@@ -297,7 +297,7 @@ describe("the combo goals: what to aim for", function()
     ripple40()
     local out = printed(function() M.offerSummary({ "Arcane Will", "Inflammable", "Expansive Mind", "Restoration" }) end)
     at(out, "Combo goals on this screen")
-    local mental = at(out, "2/3  Mental Stimulant  rare  still to get: Expansive Mind (on this screen)")
+    local mental = at(out, "2/3   RARE  Mental Stimulant  still to get: Expansive Mind (on this screen)")
     at(out, "When sipping mana, you will cure yourself of a random mental affliction.")
     expect(mental < at(out, "RECOMMEND")).toBeTrue()
     expect(has(out, "It All Ogre Now")).toBeFalse() -- 2 of 3, but Ogre's Defence is not offered
@@ -325,17 +325,17 @@ describe("the combo goals: what to aim for", function()
     expect(has(out, "still to get")).toBeFalse()
     expect(has(out, "lso started")).toBeFalse()
     local all = printed(function() M.command("goals") end) -- the command still has them all
-    for _, r in ipairs({ "2/3  Flame Soul", "2/3  Frost Soul", "1/3  Psychic Soul", "1/3  Vapour Soul",
-                         "2/6  Ivory Scales", "1/4  Elementalist", "1/4  Ragestrike" }) do at(all, r) end
+    for _, r in ipairs({ "2/3   RARE  Flame Soul", "2/3   RARE  Frost Soul", "1/3   RARE  Psychic Soul", "1/3   RARE  Vapour Soul",
+                         "2/6   LEGENDARY  Ivory Scales", "1/4   LEGENDARY  Elementalist", "1/4   LEGENDARY  Ragestrike" }) do at(all, r) end
     expect(has(all, "on this screen")).toBeFalse()
   end)
 
   it("a boon that is a part of two started combos prints both, the nearest first", function()
     sevenStarted()
     local out = printed(function() M.offerSummary({ "Aurum Scales", "Cold Mastery", "Restoration" }) end)
-    local frost = at(out, "2/3  Frost Soul  rare  still to get: Cold Mastery (on this screen)")
-    local psychic = at(out, "1/3  Psychic Soul  rare  still to get: Aurum Scales (on this screen), Hyperfixate")
-    local ivory = at(out, "2/6  Ivory Scales  legendary  still to get: Argent Scales, Aurum Scales (on this screen), Onyx Scales, Verdant Scales")
+    local frost = at(out, "2/3   RARE  Frost Soul  still to get: Cold Mastery (on this screen)")
+    local psychic = at(out, "1/3   RARE  Psychic Soul  still to get: Aurum Scales (on this screen), Hyperfixate")
+    local ivory = at(out, "2/6   LEGENDARY  Ivory Scales  still to get: Argent Scales, Aurum Scales (on this screen), Onyx Scales, Verdant Scales")
     expect(frost < psychic and frost < ivory).toBeTrue()
     expect(has(out, "Flame Soul")).toBeFalse()
     expect(has(out, "Vapour Soul")).toBeFalse()
@@ -347,7 +347,7 @@ describe("the combo goals: what to aim for", function()
     reset({ "Aspect of Kkractle", "Hot Springs", "Shattered Glass", "Forgeweaver", "Energetic", "Indomitable",
             "Demagogue", "Death's Demise", "Bloodquell" }, 265)
     local out = printed(function() M.offerSummary({ "Electric Mastery", "Corrupted Current", "Plasmatic", "Restoration" }) end)
-    at(out, "1/3  Lightning Soul  rare  still to get: Argent Scales, Electric Mastery (on this screen)")
+    at(out, "1/3   RARE  Lightning Soul  still to get: Argent Scales, Electric Mastery (on this screen)")
     at(out, "Gain immunity to electric damage for 60 seconds at the start of each new ripple.")
     expect(has(out, "Mirror Calm")).toBeFalse()
   end)
@@ -365,14 +365,14 @@ describe("the combo goals: what to aim for", function()
     M.history.boonLibrary["Ogre's Defence"].conflictsWith = { "Glass Jaw" }
     local out = printed(function() M.command("goals") end)
     at(out, "cannot be completed: Glass Jaw locks out Ogre's Defence")
-    expect(at(out, "1/3  Lightning Soul") < at(out, "2/3  It All Ogre Now")).toBeTrue()
-    expect(has(printed(function() M.offerSummary({ "Ogre's Defence", "Cavalry" }) end), "2/3  It All Ogre Now")).toBeFalse()
+    expect(at(out, "1/3   RARE  Lightning Soul") < at(out, "2/3   LEGENDARY  It All Ogre Now")).toBeTrue()
+    expect(has(printed(function() M.offerSummary({ "Ogre's Defence", "Cavalry" }) end), "2/3   LEGENDARY  It All Ogre Now")).toBeFalse()
   end)
 
   it("a reward in hand is no goal when the record lacks a part, and neither is one with every part", function()
     reset({ "It All Ogre Now", "Ogre's Speed", "Argent Scales", "Electric Mastery", "Energetic" })
     local out = printed(function() M.command("goals") end)
-    at(out, "1/6  Ivory Scales")
+    at(out, "1/6   LEGENDARY  Ivory Scales")
     expect(has(out, "It All Ogre Now")).toBeFalse()
     expect(has(out, "Lightning Soul")).toBeFalse()
   end)
@@ -467,7 +467,7 @@ describe("a boon claim counts when the game says so", function()
     return table.concat(out, ", ")
   end
   local function printed()
-    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""))
+    return (table.concat(mock.echoed_lines, "\n"):gsub("<[%w_:, ]+>", ""):gsub("</b>", ""))
   end
   local function selected()
     for i = #M._queue, 1, -1 do

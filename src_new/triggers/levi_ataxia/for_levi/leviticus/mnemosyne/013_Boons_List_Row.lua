@@ -93,6 +93,16 @@ local colour = mnem.rarityColour and mnem.rarityColour(rarity) or "white"
 if selectString and fg and resetFormat and type(line) == "string" and line ~= "" then
   pcall(function() selectString(line, 1); fg(colour); resetFormat() end)
 end
+-- And the rarity as a badge at the start of the row, as on the offer screen (007 M.rarityBadge, v4.7.633; the maintainer,
+-- 2026-12-07: "badges on the combo lines and BOONS list too"). After the colouring, so selectString still finds the line.
+if moveCursor and cinsertText and getLineNumber and mnem.rarityBadge then
+  pcall(function()
+    moveCursor(0, getLineNumber())
+    -- Padded to the width of LEGENDARY (9 letters), so the game's columns stay in line under badges of each width.
+    cinsertText(mnem.rarityBadge(rarity) .. string.rep(" ", math.max(0, 9 - #rarity)) .. " ")
+    if moveCursorEnd then moveCursorEnd() end
+  end)
+end
 
 -- Then say what it does -- but ONLY if we actually know. A boon is only learned when its offer
 -- screen goes by, so early on most rows are unknown; printing a placeholder under every one of

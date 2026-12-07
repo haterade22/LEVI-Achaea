@@ -11348,6 +11348,29 @@ describe("the BOONS row arms the generic boon flags", function()
     for _, flag in pairs(M.BOON_FLAGS) do _G[flag] = nil end
   end
 
+  -- The maintainer, 2026-12-07: "badges on the combo lines and BOONS list too". The row gets the rarity badge at its start.
+  it("a BOONS list row gets the rarity badge at the start of the line", function()
+    local saved = { cinsertText = cinsertText, moveCursor = moveCursor, getLineNumber = getLineNumber,
+                    moveCursorEnd = moveCursorEnd }
+    local inserted, cursor, ends = {}, {}, 0
+    cinsertText = function(t) inserted[#inserted + 1] = t end
+    moveCursor = function(x, y) cursor[#cursor + 1] = { x, y } end
+    moveCursorEnd = function() ends = ends + 1 end
+    getLineNumber = function() return 7 end
+    local ok, err = pcall(withRows, function()
+      row("Providence", 1, "legendary")
+      row("Hammer and Nail", 1, "rare")
+    end)
+    cinsertText, moveCursor, getLineNumber = saved.cinsertText, saved.moveCursor, saved.getLineNumber
+    moveCursorEnd = saved.moveCursorEnd
+    if not ok then error(err, 0) end
+    expect(inserted[1]).toBe("<b><black:orange> LEGENDARY </b><reset> ")
+    expect(inserted[2]).toBe("<b><white:purple> RARE </b><reset>      ") -- padded to the width of LEGENDARY
+    expect(cursor[1][1]).toBe(0)
+    expect(cursor[1][2]).toBe(7)
+    expect(ends).toBe(2) -- the cursor goes back to the end of the line after each insert
+  end)
+
   it("a reload's `boon claimed` puts Dead Breath and Deathtempest back", function()
     clearFlags()
     withRows(function()

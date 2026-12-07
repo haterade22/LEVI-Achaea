@@ -2,6 +2,23 @@
 
 ---
 
+## 2026-12-07 - v4.7.633: the rarity badge on the combo lines and the BOONS list
+
+**What changed.** The rarity badge of v4.7.632 (upper case, bold, on the rarity colour) is now also in front of the name
+on the combo-goal lines (on the boon offer screen and in `mnem goals`), and at the start of each row of the game's BOONS
+list. Before, those showed the rarity as a small coloured word after the name, or (BOONS) only as the colour of the row.
+
+**Why.** The maintainer, 2026-12-07: "yes, badges on the combo lines and BOONS list too", after the v4.7.632 offer screen.
+One look for the rarity in every boon list.
+
+**How.** `mnemosyne/015_Boon_Combos.lua` puts `M.rarityBadge` after the count (`2/3   LEGENDARY  It All Ogre Now  still
+to get: ...`). The BOONS row trigger (`mnemosyne/013_Boons_List_Row.lua`) colours the row as before, then moves the cursor
+to the start of the line and inserts the badge with `cinsertText`, padded to the width of LEGENDARY so that the game's columns stay in line (review, 2026-12-07). Tests: `test_combo_progress.lua` (the goal lines, with
+the badge) and `test_mnemosyne.lua`, "a BOONS list row gets the rarity badge at the start of the line"; each fails with the
+old code. Not seen live: the inserted badge on a BOONS row (`docs/live-checks.md` row 17).
+
+---
+
 ## 2026-12-07 - v4.7.632: the boon offer screen shows the rarity as a bold badge
 
 **What changed.** On the boon offer screen the rarity is now a badge in front of the boon's name: upper case, bold, on a
