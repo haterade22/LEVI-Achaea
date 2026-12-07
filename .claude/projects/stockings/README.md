@@ -98,12 +98,22 @@ copy in for the same credits and costs 25.
   proves it. `itemCatalog.items[id].originalName` has it after `catalog quick`; `D.THEMED` has the four we saw.
   The name in our hands decides first, then the original.
 - **Extra:** grouped by artefact power (`D.POWERS`, the game's 74 names in `kb/raw/artefacts/`), through the
-  item catalog's EXACT name, never its partial match. Only the SAME power at the SAME level is a copy (the maintainer,
-  2026-12-03, v4.7.588): level 1 bracelets are no extra because we hold level 3. The one to keep holds a
+  item catalog's EXACT name, never its partial match. The SAME power at the SAME level is a copy (the maintainer,
+  2026-12-03, v4.7.588). **A LOWER level is an extra when we hold a HIGHER level of the same line** (the maintainer,
+  2026-12-07: "our lupine is already level 3 bow and ranger is level 1"; "We have a level 2 staff of illusion so this
+  is extra"); the higher level is never named. The row says why (`row.why`): "an elegantly appointed ranger's bow:
+  level 1 of the bow line; you hold a Lupine bow (level 3), which is better". The level of a power item comes from the
+  game's power list (`misc_scripts/033`), else the catalog's `tier`; when neither is known it is level 1 and, with a
+  higher level held, the row goes under "you decide" with "level not known (PROBE it)". The one to keep holds a
   power in the game's list (`misc_scripts/033`), then is worn or wielded, then is the oldest. A holder in
   that list is never an extra, whatever its name. Also an extra: a second copy of a `D.UNIQUE` item (the
   Lasallian lyre, the Explorer's Tome) or of an item marked `extra`. Source of the rule: `docs/artefacts-reference.md`, "Note
   About Stacking".
+- **Ladders by name** (`D.LINES`, `ataxiaDuplicates_tier`, vNEXT): lines the game's HELP states, matched as whole
+  words in the lower-case name, so decorated names count: bow (ranger's 7%, Velocity 14%, Lupine 22%:
+  `kb/raw/help/19.10.2_offensive-artefacts.txt:68-78`), quiver (dragonskin, Atlantian, moon-bright, :80-90), wings
+  (eagle's, atavian, :240-245). Not included: stilettos and javelins (:92-110; paired throwing weapons, a mix may be
+  wanted). Pendants, sticks, staves and collars share a power, so the power rule above covers them.
 - **Weapons** (the maintainer, 2026-12-03; `D.WEAPONS`): two of each flail, morningstar, scimitar, stiletto
   and battleaxe; one of each longsword, bastard sword, warhammer, rapier, dagger, daegger, scythe, bow, fang,
   blackjack and lash. Counted for each item NAME, so two different scimitars are never compared. `D.NAMED`

@@ -88,6 +88,43 @@ D.WEAPONS = { flail = 2, morningstar = 2, scimitar = 2, stiletto = 2, battleaxe 
 D.NAMED = { ["hellforge hammer"] = "warhammer", ["soulpiercer"] = "rapier", ["gattan'lier's hunger"] = "dagger",
   ["elentari's scourge"] = "lash" }
 
+-- Ladders of one thing (vNEXT): a LOWER rung is an extra when we hold a HIGHER rung of the same line (the
+-- user, 2026-12-07, a Lupine bow and a ranger's bow: "our lupine is already level 3 bow and ranger is level
+-- 1"). Only lines that the game's own HELP states; the level is the rung's place, lowest first. Names are
+-- matched as whole words in the lower-case name, so a decorated name ("an elegantly appointed ranger's bow")
+-- counts. Not here: stilettos and javelins (throwing weapons, wielded in pairs: a mix may be wanted).
+--   bow:    kb/raw/help/19.10.2_offensive-artefacts.txt:68-78 (7%, 14%, 22% faster than a standard bow)
+--   quiver: kb/raw/help/19.10.2_offensive-artefacts.txt:80-90 ("holds more arrows than a dragonskin quiver", ...)
+--   wings:  kb/raw/help/19.10.2_offensive-artefacts.txt:240-245 ("An enhanced version of the Eagle's Wings")
+-- Levels UNDER ONE POWER (a staff of illusion, level 1, and a Shar'ilian lightspire, level 2) come from
+-- the power list and the catalog's tier, below.
+D.LINES = {
+  bow    = { "ranger's bow", "velocity bow", "lupine bow" },
+  quiver = { "dragonskin quiver", "atlantian quiver", "moon-bright quiver" },
+  wings  = { "eagle's wings", "atavian wings" },
+}
+
+-- Does the plain text `p` stand in `n` as whole words?
+local function hasWords(n, p)
+  local from = 1
+  while true do
+    local a, b = n:find(p, from, true)
+    if not a then return false end
+    if not n:sub(a - 1, a - 1):find("[%w]") and not n:sub(b + 1, b + 1):find("[%w]") then return true end
+    from = a + 1
+  end
+end
+
+-- line, level of a normal name, or nil
+function ataxiaDuplicates_tier(n)
+  for line, rungs in pairs(D.LINES) do
+    for level, text in ipairs(rungs) do
+      if hasWords(n, text) then return line, level end
+    end
+  end
+  return nil
+end
+
 -- More than one is normal: spent, collected or used up. Lua patterns on the normal name.
 D.STACKS = {
   "^scintillating gem of ", "tickets?$", "^group of ", "^%d+ ", "mayan crown", "clay chip",
@@ -216,9 +253,11 @@ function ataxiaDuplicates_find(items)
   end
 
   local groups, seen = {}, {}
-  local function put(key, kind, power, it, level, need)
+  local function put(key, kind, power, it, level, need, line, label, unknown)
     local mark = key:match("^name:(.+)$")   -- the name that a keep or extra mark goes on
-    groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, mark = mark, list = {} }
+    groups[key] = groups[key] or { kind = kind, power = power, need = need or 1, mark = mark, list = {},
+      line = line, label = label, level = level }
+    if unknown then groups[key].unknown = true end
     local id = tonumber(it.id)
     for _, had in ipairs(groups[key].list) do if had.id == id then return end end
     table.insert(groups[key].list, { id = id, name = it.name, orig = original(it), where = it.where, level = level,
@@ -230,9 +269,14 @@ function ataxiaDuplicates_find(items)
     if id and not seen[id] then
       seen[id] = true
       local kind, e, n = ataxiaDuplicates_class(it.name, original(it))
-      if kind == "power" then
-        local level = levels[id] and levels[id][e.power] or tonumber(e.tier) or 1
-        put("power:" .. e.power .. ":" .. level, "extra", e.power, it, level)
+      local line, rung = ataxiaDuplicates_tier(norm(it.name))
+      if line and kind ~= "keep" then
+        put("line:" .. line .. ":" .. rung, "extra", nil, it, rung, 1, "line:" .. line, "the " .. line .. " line")
+      elseif kind == "power" then
+        local have = levels[id] and levels[id][e.power]
+        local level = have or tonumber(e.tier) or 1
+        put("power:" .. e.power .. ":" .. level, "extra", e.power, it, level, 1, "power:" .. e.power,
+          "the " .. e.power .. " power", not have and not tonumber(e.tier))
       elseif kind == "weapon" then
         put("name:" .. n, "extra", nil, it, 1, e)
       elseif kind == "extra" or kind == "check" then
@@ -248,11 +292,31 @@ function ataxiaDuplicates_find(items)
     end
   end
 
-  local out = { extra = {}, check = {} }
+  -- A lower level of a line is an extra when a higher level of it is held (one that the player may keep).
+  local top = {}
   for _, g in pairs(groups) do
     table.sort(g.list, better)
+    if g.line and (not top[g.line] or g.level > top[g.line].level) then top[g.line] = g end
+  end
+  for _, g in pairs(groups) do
+    local t = g.line and top[g.line]
+    if t and g.level < t.level then
+      g.below, g.need = t, 0
+      if g.unknown then g.kind = "check" end
+    end
+  end
+
+  local out = { extra = {}, check = {} }
+  for _, g in pairs(groups) do
     local row = { name = g.list[1].name, keep = g.list[1], power = g.power, items = {}, kept = {},
       mark = g.mark }
+    if g.below then
+      local b = g.below.list[1]
+      row.keep = b
+      row.why = string.format("%s: %s of %s; you hold %s (level %d)%s", g.list[1].name,
+        g.unknown and "level not known (PROBE it)" or ("level " .. g.level), g.label, b.name, g.below.level,
+        g.unknown and "" or ", which is better")
+    end
     for i = 1, #g.list do
       if i <= g.need then
         row.kept[i] = g.list[i]
@@ -368,6 +432,7 @@ local function showRows(rows, colour, links)
         cecho(string.format("<%s>  %-8d %-38s <grey>%s\n", colour, it.id, title(it), place(it)))
       end
     end
+    if r.why then cecho("<grey>    " .. r.why .. "\n") end
     for _, k in ipairs(r.kept) do
       cecho(string.format("<green>    keep %d %s<grey>, %s%s\n", k.id, k.name, place(k),
         r.power and (" (" .. r.power .. ", level " .. k.level .. ")") or ""))

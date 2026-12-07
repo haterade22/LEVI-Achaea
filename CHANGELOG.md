@@ -2,6 +2,23 @@
 
 ---
 
+## 2026-12-07 - vNEXT: `stocklog extras` names a lower level of an artefact line as an extra
+
+**What changed.** `misc_scripts/045_Duplicate_Items.lua`: a lower level of an artefact line is an extra when a higher level is held.
+Two sources of levels: (1) `D.LINES`, ladders that the game's HELP states (bow, quiver, wings; names are matched as whole words, so "an
+elegantly appointed ranger's bow" counts); (2) one power at several levels (a staff of illusion, level 1, against the Shar'ilian
+lightspire, level 2), from the power list and the catalog's tier. The row says why: `an elegantly appointed ranger's bow: level 1 of the
+bow line; you hold a Lupine bow (level 3), which is better`. A power item whose level is not known goes under "you decide" with "PROBE it".
+Before, only the same level was a copy, so a level 1 bracelet or bow was never reported next to a level 3.
+
+**Why.** The maintainer, 2026-12-07, showing "bow421469 a Lupine bow" and "bow265088 an elegantly appointed ranger's bow": "our lupine is
+already level 3 bow and ranger is level 1"; and for a staff of illusion x1 from a stocking: "We have a level 2 staff of illusion so this
+is extra. Most artefacts have level 1 to 3".
+
+**How.** Groups carry a line and a level; after grouping, a group below the top level of its line takes need 0 and names the top item as
+the one to keep. Tests in `test_duplicate_items.lua`. Three older tests changed: they expected a level 1 next to a level 3 to be left
+alone (Mayan against Logosian bracelets, two Pixie's Boots).
+
 ## 2026-12-07 - v4.7.628: equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step; the boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them
 
 ### The boon screen counts our FOCUS and Sohtanate's Suffering's extra cures, and scores it from them

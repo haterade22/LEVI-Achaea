@@ -80,24 +80,58 @@ describe("ataxiaDuplicates_find", function()
     expect(ids(r.extra)).toBe("100")
   end)
 
-  it("leaves another level of a power alone: only the same power at the same level is a copy", function()
+  it("names a lower level of a power an extra, and never the higher one", function()
     -- The user, 2026-12-03: "I dont want to trade in level 3 health bracelets for a level 1 bracelet".
+    -- Since 2026-12-07 the level 1 is the extra when the level 3 is held; the level 3 never is.
     world()
     local logosian, mayan = it_(299421, "a pair of Logosian Bracelets", "w"), it_(100, "a pair of Mayan Bracelets")
-    expect(#ataxiaDuplicates_find({ logosian, mayan }).extra).toBe(0)
-    local r = ataxiaDuplicates_find({ logosian, mayan, it_(101, "a pair of Mayan Bracelets") })
-    expect(ids(r.extra)).toBe("101")
-    expect(r.extra[1].keep.id).toBe(100)
-    r = ataxiaDuplicates_find({ logosian, mayan, it_(50, "a pair of Logosian Bracelets") })
+    local r = ataxiaDuplicates_find({ logosian, mayan })
+    expect(ids(r.extra)).toBe("100")
+    expect(r.extra[1].keep.id).toBe(299421)
+    r = ataxiaDuplicates_find({ logosian, mayan, it_(101, "a pair of Mayan Bracelets") })
+    expect(ids(r.extra)).toBe("100,101")
+    r = ataxiaDuplicates_find({ logosian, it_(50, "a pair of Logosian Bracelets") })
     expect(ids(r.extra)).toBe("50")
     expect(r.extra[1].keep.id).toBe(299421)
+    expect(#ataxiaDuplicates_find({ mayan }).extra).toBe(0)
+  end)
+
+  it("a lower bow is an extra when a higher bow is held (the maintainer's screen, 2026-12-07)", function()
+    world()
+    local lupine = it_(421469, "a Lupine bow", "w")
+    local ranger = it_(265088, "an elegantly appointed ranger's bow", "w")
+    local r = ataxiaDuplicates_find({ lupine, ranger })
+    expect(ids(r.extra)).toBe("265088")
+    expect(r.extra[1].keep.id).toBe(421469)
+    expect(r.extra[1].why).toBe("an elegantly appointed ranger's bow: level 1 of the bow line; you hold a Lupine bow (level 3), which is better")
+    expect(#r.check).toBe(0)
+    r = ataxiaDuplicates_find({ it_(7, "a Velocity Bow"), lupine })
+    expect(ids(r.extra)).toBe("7")
+    expect(r.extra[1].why).toBe("a Velocity Bow: level 2 of the bow line; you hold a Lupine bow (level 3), which is better")
+    expect(#ataxiaDuplicates_find({ ranger }).extra).toBe(0)
+    r = ataxiaDuplicates_find({ lupine, it_(421470, "a Lupine bow") })
+    expect(ids(r.extra)).toBe("421470")
+    expect(r.extra[1].why).toBeNil()
+    expect(#ataxiaDuplicates_find({ lupine, it_(5, "an elbow") }).extra).toBe(0)
+  end)
+
+  it("a staff of illusion is an extra when a higher level is held (the maintainer, 2026-12-07)", function()
+    -- id 485994 is the maintainer's own L2 Shar'ilian lightspire (docs/my-artefacts.md:132); the staff's id is modelled.
+    world()
+    ataxia.settings.artefacts.powers.illusion = { id = 485994, name = "Shar'ilian lightspire", level = 2 }
+    local r = ataxiaDuplicates_find({ it_(485994, "Shar'ilian lightspire"), it_(900001, "a staff of illusion") })
+    expect(ids(r.extra)).toBe("900001")
+    expect(r.extra[1].keep.id).toBe(485994)
+    expect(r.extra[1].why).toBe("a staff of illusion: level 1 of the illusion power; you hold Shar'ilian lightspire (level 2), which is better")
+    expect(#ataxiaDuplicates_find({ it_(900001, "a staff of illusion") }).extra).toBe(0)
   end)
 
   it("takes the level of a holder from the game, not from its name", function()
     world()
     ataxia.settings.artefacts.powers.dexterity = { id = 472383, name = "Pixie's Boots", level = 3 }   -- sold as level 1
     local boots = it_(472383, "Pixie's Boots", "w")
-    expect(#ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).extra).toBe(0)
+    -- level 3 held, so the copy sold as level 1 is the extra (2026-12-07); the held one never is
+    expect(ids(ataxiaDuplicates_find({ boots, it_(100, "Pixie's Boots") }).extra)).toBe("100")
     expect(ids(ataxiaDuplicates_find({ boots, it_(101, "Ethereal Boots") }).extra)).toBe("101")
   end)
 
@@ -227,7 +261,8 @@ describe("items that have another name in our hands (live, 2026-12-03)", functio
       it_(39885, "a shimmering multitude of silver Mayan bracelets", "W"),
       it_(502931, "a shimmering multitude of silver Mayan bracelets", "W") }
   end
-  local all = "280403,502931,503099,512656,512785"
+  -- 39885 is a Mayan (level 1) and the Logosian bracelets we wear are level 3: since 2026-12-07 every Mayan is an extra
+  local all = "39885,280403,502931,503099,512656,512785"
 
   it("are extras of the original, with or without the game's list", function()
     world()
@@ -248,7 +283,7 @@ describe("items that have another name in our hands (live, 2026-12-03)", functio
     alias("keep", "Ironbeard's armband")
     alias("keep", "Anake's Hood")
     local r = ataxiaDuplicates_find(held())
-    expect(ids(r.extra)).toBe("502931,512656")
+    expect(ids(r.extra)).toBe("39885,502931,512656")
   end)
 
   it("stay silent when the original is a thing we collect", function()
