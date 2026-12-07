@@ -186,8 +186,25 @@ def verdict(text):
     return out if out["improve"] else None
 
 
-def logs(profile):
+OUT_LOG = "out_"         # the log of a death outside the tower (020 slainOutside): no wade death, read by tools/denizen_deaths.py
+
+
+def all_logs(profile):
     return {os.path.basename(p)[:-4]: p for p in glob.glob(os.path.join(profile or "", "wades", "deaths", "*.txt"))} if profile else {}
+
+
+def logs(profile):
+    """The logs of deaths in the tower: the ones that this file explains."""
+    return {k: p for k, p in all_logs(profile).items() if not k.startswith(OUT_LOG)}
+
+
+def prune(profile):
+    """Keep the newest KEEP_LOGS of each kind, so that many deaths of one kind do not delete the other kind's logs."""
+    found = all_logs(profile)
+    for outside in (False, True):
+        names = sorted(k for k in found if k.startswith(OUT_LOG) == outside)
+        for name in names[:-KEEP_LOGS]:
+            os.remove(found[name])
 
 
 def new_logs(profile, state, now, force=False):
@@ -520,8 +537,7 @@ def explain_new(profile, out, data, now, force=False):
             row = {"at": time.time(), "fix": "none", "cause": "", "tries": (rows.get(name) or {}).get("tries", 0) + 1, "why": plain(e)}
             print("death %s: the analysis FAILED: %s" % (name, e))
         state = keep(out, name, row)
-    for _, path in sorted(logs(profile).items())[:-KEEP_LOGS]:
-        os.remove(path)
+    prune(profile)
 
 
 def fix_next(profile, out, force=False):

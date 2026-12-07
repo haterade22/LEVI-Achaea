@@ -616,6 +616,20 @@ class Death(unittest.TestCase):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
+    def test_each_kind_of_death_log_keeps_its_newest(self):
+        keep = death.KEEP_LOGS
+        death.KEEP_LOGS = 2
+        try:
+            for name in ("2026-12-01_000000", "2026-12-02_000000", "2026-12-03_000000",
+                         "out_2026-11-01_000000", "out_2026-11-02_000000", "out_2026-11-03_000000"):
+                self.log(name)
+            death.prune(self.prof)
+        finally:
+            death.KEEP_LOGS = keep
+        left = sorted(os.listdir(os.path.join(self.prof, "wades", "deaths")))
+        self.assertEqual(left, ["2026-12-03_000000.txt", "2026-12-03_102117.txt", "out_2026-11-02_000000.txt", "out_2026-11-03_000000.txt"],
+                         "the newest tower logs and the newest logs outside the tower stay; neither kind pushes out the other")
+
     def log(self, name, age=1000):
         path = os.path.join(self.prof, "wades", "deaths", name + ".txt")
         self.put(path, "# ripple 41, slain by a nascent vampire, Magi, v9\n10:21:07.257 GO!\n10:21:17.200 You have been slain by a nascent vampire.\n")
@@ -840,6 +854,9 @@ class Death(unittest.TestCase):
         self.log("2026-12-03_110000", age=5)
         self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now)], ["2026-12-03_102117"], "not an old one, not one that is still written")
         self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now, True)], ["2026-12-03_102117", "2026-11-01_000000"], "a person wants the old one too")
+        self.log("out_2026-12-03_120000")       # a death outside the tower (020 slainOutside): tools/denizen_deaths.py reads it
+        self.assertEqual([n for n, _ in death.new_logs(self.prof, {}, now, True)], ["2026-12-03_102117", "2026-11-01_000000"],
+                         "a death outside the tower is no wade death to explain")
         why = {k: r["why"] for k, r in death.every(self.prof, {}, now).items()}
         self.assertIn("is old", why["2026-11-01_000000"])
         self.assertIn("explanations are off", death.every(self.prof, {"reviews": False}, now)["2026-12-03_102117"]["why"])

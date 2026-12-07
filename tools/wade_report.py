@@ -34,6 +34,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wade_db
 import wade_death
+import denizen_deaths
 import wade_stats
 from wade_death import plain, state_load, state_set, write_file
 
@@ -739,6 +740,10 @@ def run(profile, out, review=False, auto=False, deaths=False, offline=False, fre
     now = time.time()
     wade_death.settle(out)
     path, wades, meta = wade_db.build(profile, out, offline)
+    try:
+        denizen_deaths.build(path, profile, out)
+    except Exception as e:                      # the record of the denizens must never stop the wade report
+        print("denizens: failed: %s" % e)
     a = wade_stats.analyse(path)
     adv = advice(a)
     print("%d wades, %d log rows, %d unreadable rows" % (len(wades), meta["rows"], meta["bad_rows"]))

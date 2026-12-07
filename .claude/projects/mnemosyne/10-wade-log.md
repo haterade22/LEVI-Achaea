@@ -7,7 +7,7 @@ maybe 1 to 2 days automatically conduct analysis and recommend better solutions 
 we died to this mob every time and maybe we need a different strategy."* And: *"when we die in the wade [...] automatically
 capture the log from mudlet and then analysis why we died and fix the system. Automatic as possible."*
 
-Four parts. Nothing has to be started by hand, except the release of a fix.
+Five parts. Nothing has to be started by hand, except the release of a fix.
 
 | Part | Where | What it does |
 |---|---|---|
@@ -15,6 +15,7 @@ Four parts. Nothing has to be started by hand, except the release of a fix.
 | The database | `tools/wade_db.py` | Joins the rows into wades, adds the older history (`mnemosyne_history.lua` and the season archives `mnemosyne_archive_s<N>.jsonl`), writes `<repo>/../.wades/wades.db` (SQLite, beside the worktrees, outside git). Always rebuilt from its sources |
 | The analysis | `tools/wade_stats.py`, `tools/wade_report.py` | The numbers, the advice, `report.html` and `insights.json` in `<profile>/wades/`, and a review by Claude |
 | The deaths | `tools/wade_death.py` | For each death: its log, the cause against our code, and, when our code can be better, a tested fix on a local branch |
+| The denizens | `tools/denizen_deaths.py` | One record per denizen that killed us or hurt us: its attacks, afflictions, timing, damage types and counter-play (section "The denizens that kill us") |
 
 ## Commands
 
@@ -82,7 +83,9 @@ last one is two days old AND the log has three more finished wades. What a run d
 
 1. **The log.** Three seconds after a real death, `020` saves the text of the main window from the last `GO!` (at most 4,000 lines), with
    the clock time of each line, in `<profile>/wades/deaths/<date>.txt`. The death row names the file. Channels, tells and shouts
-   are left out: they are other people's words. A line that a denizen says stays. The newest 200 logs are kept.
+   are left out: they are other people's words. A line that a denizen says stays. The newest 200 logs of each kind (tower, outside) are kept. The death row also keeps our
+   defences (`defs`, the names that were up) and our mana (`mp`) at the last hit. A death outside the tower writes only a log (`wade_death.py` does not explain it; `denizen_deaths.py` reads it),
+   `deaths/out_<date>.txt` (the last 600 lines), with a `#json` header row (killer, room, area, denizens, afflictions, defences, vitals), and no journal row.
 2. **The cause, for every death.** "The limit should be 1, we should investigate every death and understand why it happened, how do we improve?" (the
    maintainer, 2026-12-03). So there is no number for each day (until then 4 in 24 hours, and the fifth death of that day was not examined).
    `claude -p` gets the log, the recorded last 30 seconds, the boons, the affixes, the decision log, the way to this fight (`way` in `wade_death.py`: the last
@@ -130,6 +133,42 @@ For the session that gets that sentence:
 
 The first run (2026-12-03) explained the three deaths of one wade. It made one fix (one silent SURVEY is not "we left"), which is in v4.7.566
 after a review: the review corrected one comment and no code. From the third explanation came a second fix, made by hand.
+
+## The denizens that kill us
+
+The maintainer, 2026-12-07: *"Make a local system that captures and stores the denizens we die to and why so that we can analysis how to play
+against these denizens. Annotate their typicaly attacks, afflictions, given, timing, etc."* `tools/denizen_deaths.py` does this. `wade_report.py`
+calls it after `wade_db.build`, so the task of 15 minutes keeps it current. A fault in it prints `denizens: failed: ...` and the report goes on.
+
+```bash
+python tools/denizen_deaths.py                          # build .wades/denizens.db and .wades/denizens.md
+python tools/denizen_deaths.py --show "undead colonel"  # one denizen's section
+python tools/denizen_deaths.py --json "undead colonel"  # its record as JSON (for a danger model)
+```
+
+- **What it reads.** The `deaths` and `hits` rows of `wades.db`, every death log (`deaths/<date>.txt` in the tower, `deaths/out_<date>.txt`
+  outside it), the explanation of each death (`.wades/deaths/<date>.md`, its bold first line) and the game's affliction records
+  (`kb/afflictions/afflictions.json`, `afflicted_msg` and `cures`).
+- **An attack** is a game row that names a known denizen and says "you" or "your". The rows after it, up to the next attack or our prompt, belong
+  to it: damage and its type, the afflictions whose game line shows, an immunity that stopped one, a hidden venom, limb damage ("has dealt 30.0%
+  damage to your head"). Not attacks: our own actions ("As you point ...", "your attack ..."), a corpse in our inventory, a blow on our
+  reflection (counted as `reflected`). Our own pets are no denizens: the tool reads their keywords from the basher code
+  (`ataxiaBasher.ownDenizens` seed and `ataxiaBasher_CLASS_PETS`).
+- **A death** keeps the last 30 s (`--window`): each attack, our health at each prompt, what our system echoed, the worst 5 s of damage
+  (`burst5`), the damage of the last 10 s, the game's list "You were afflicted with ... when you died", and our defences (the `- ( def X ) -`
+  rows of the log, else the death row's `defs`). Our maximum health is the highest prompt of that log: boons raise it in the tower, so
+  `wades.maxhp` is only the fallback.
+- **It grows.** `denizens.db` keeps the events and deaths of a log that is gone (the client keeps the newest 200 logs of each kind); a log
+  that is there is read again. Each denizen's record (its deaths, top attacks, afflictions given, immunity stops, limb damage, median gap between
+  its attacks, damage by type over every ripple, counter-play) is made new from the stored events at each run.
+- **Counter-play** is INFERRED from our numbers, never the game's word: the share of its main damage type (no resistance cuts unblockable or
+  raw), health to keep above its worst 5 s, the cure of each affliction it gives, the immunities that held, a limb it hits 3 times or more,
+  how often it attacks, and the summary of each death it caused.
+- **Not a denizen:** "misadventure", and a player (a death outside the tower by one capitalised word). A death to a player is listed
+  under "Deaths to players" and stays out of the records.
+- **Known gaps.** The three Celepharn logs of 2026-12-04 09:45 to 09:49 have no `Health lost` rows, so those deaths have no damage per
+  attack. Deaths recorded before the release that added `defs` (claim denizen-deaths, 2026-12-07) have none in the death row; only some logs have the `def` rows. Several
+  denizens of one name in a room make its gap shorter; the record says how many were there.
 
 ## The rows
 

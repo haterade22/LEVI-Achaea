@@ -112,6 +112,9 @@ jobs:
       - name: Test the wade analysis
         run: python3 -B tools/test_wade_analysis.py
 
+      - name: Test the denizen death records
+        run: python3 -B tools/test_denizen_deaths.py
+
       - name: Test the boon facts tool
         run: python3 -B tools/test_boon_facts.py
 
