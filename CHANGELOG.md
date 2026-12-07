@@ -2,6 +2,31 @@
 
 ---
 
+## 2026-12-07 - vNEXT: equilibrium that never comes back gets a CONCENTRATE; the sweep leaps our own wall and waits for a queued step
+
+**What changed.** (1) A new equilibrium watch (`ataxia_eqWatchTick`, `ataxia/014_Balance_Timers.lua`, called on
+every GMCP `Char.Vitals`): when equilibrium stays down 3 s past the game's own cost line, or 10 s with no cost line,
+it sends `concentrate` (the only cure of disrupted), at most 3 times with a 5 and 10 s backoff, each with a
+`[cure] EQ STUCK` line and a decision row; then one line that says to `diagnose`; `EQ BACK` when it returns. (2) When
+the melt of our icewall gives up, the wall stays known (`S._meltGaveUp` stops a new melt), and the sweep's step on
+that edge is a `leap` (`mountjump` from the saddle) from the start (`mnemosyne/008` `M._exploreMove`). (3) The
+explorer's move timeout no longer re-sends or condemns a step that waits in the server queue for balance or
+equilibrium: it says so once and waits, up to 60 s.
+
+**Why.** A wade on The Margam (`kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt`): disrupted during a blackout,
+one CONCENTRATE, then three minutes with no equilibrium while the explorer printed `room clear -> moving w.` every
+10 s into the queue. When the maintainer's `diag` was followed by a CONCENTRATE, the equilibrium came back, and the
+queued step walked into our own icewall ("A wall blocks your way.") although the explorer had said "walks will leap
+it". The maintainer: "We didnt notice EQ never came back and didnt try and figure out why (we needed to concentrate
+to get it back so something took it while we had an affliction that prevented it from coming back)".
+
+**How.** The bound comes from `ataxiaTemp.recovery.eq` (the Recovery Used trigger) or, with no cost line of the
+loss, 10 s (longest cost line in our logs: 6.25 s); a long action of ours prints its own line and is never cut
+short. Docs: `.claude/projects/curing/README.md` ("The equilibrium watch"), `.claude/projects/mnemosyne/07-explorer.md`.
+Tests: `test_eq_watch_2026_12_07.lua`, the Margam block of `test_mnemosyne.lua`, two melt tests of
+`test_swarm_tactics.lua` (they asserted the erase). Not seen live: the game's answer to CONCENTRATE when we are not
+disrupted.
+
 ## 2026-12-07 - v4.7.627: legend deck: our draw line is read, names with an article resolve, the area cards are drawn, aconfig seasone works; the vulture's talon waits 5 minutes
 
 **What the player sees.**

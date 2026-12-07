@@ -5000,6 +5000,109 @@ describe("dizzy fall during explore (v4.7.426)", function()
 end)
 
 -- ============================================================================
+-- 2026-12-07 -- the Margam wade (kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt)
+-- ============================================================================
+-- "wall didn't melt after 4 tries -- leaving it (walks will leap it)." and then the walk went west into
+-- our own icewall: "A wall blocks your way." And for three minutes, with the equilibrium down, the
+-- explorer re-sent "room clear -> moving w." every 10 s into the server's queue and never said why.
+describe("the Margam wade: a walk over our own wall, a step that waits for equilibrium (2026-12-07)", function()
+  local M = ataxia.mnemosyne
+  local mock = require("mock_mudlet")
+
+  local function with(fn)
+    local realSend, realSwarm, realTick, realAffs = send, M.swarm, M._exploreTick, ataxia.afflictions
+    local realCur, realEpoch = M.map.current, getEpoch
+    local realGmcp = gmcp
+    local st = { sent = {}, ticks = 0, said = {}, now = 5000 }
+    local realEcho = M._exploreEcho
+    local ok, err = pcall(function()
+      send = function(c) st.sent[#st.sent + 1] = c end
+      getEpoch = function() return st.now end
+      gmcp = { Char = { Vitals = { eq = "1", bal = "1" } }, Room = realGmcp and realGmcp.Room }
+      st.vit = gmcp.Char.Vitals
+      M._exploreEcho = function(m) st.said[#st.said + 1] = m end
+      M.swarm = { moveLocked = function() return false end, onMoveFailed = function() end,
+                  wallRaised = {}, _cfg = function() return { leap = st.leapOff ~= true } end }
+      st.swarm = M.swarm
+      M._exploreTick = function() st.ticks = st.ticks + 1 end
+      ataxia.afflictions = {}
+      M.map.current = 300
+      M.explore.on = true
+      M.explore.failed = {}
+      fn(st)
+    end)
+    if M._explMoveT then killTimer(M._explMoveT); M._explMoveT = nil end
+    M.explore.on, M.explore.moving, M.explore.tacticalMove = false, false, false
+    M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
+    send, M.swarm, M._exploreTick, ataxia.afflictions = realSend, realSwarm, realTick, realAffs
+    M.map.current, getEpoch, gmcp, M._exploreEcho = realCur, realEpoch, realGmcp, realEcho
+    if not ok then error(err, 0) end
+  end
+
+  -- The timer fires: Mudlet drops it, then the callback runs (it may arm the next one).
+  local function fire()
+    if M._explMoveT then killTimer(M._explMoveT); M._explMoveT = nil end
+    M._explMoveOnTimeout()
+  end
+
+  local function sentHas(st, s)
+    for _, c in ipairs(st.sent) do if c:find(s, 1, true) then return true end end
+    return false
+  end
+
+  it("a walk on the edge our wall stands on is a leap from the start", function()
+    with(function(st)
+      st.swarm.wallRaised[300] = "west"   -- "An icewall is here, blocking passage to the west."
+      M._exploreMove("w")
+      expect(sentHas(st, "leap w")).toBeTrue()
+      expect(st.said[1]:find("our wall stands there", 1, true) ~= nil).toBeTrue()
+    end)
+  end)
+
+  it("...a walk on another edge stays a walk, and `mnem swarm leap off` keeps the walk", function()
+    with(function(st)
+      st.swarm.wallRaised[300] = "west"
+      M._exploreMove("n")
+      expect(sentHas(st, "leap")).toBeFalse()
+      st.sent = {}
+      st.leapOff = true
+      M._exploreMove("w")
+      expect(sentHas(st, "leap")).toBeFalse()
+    end)
+  end)
+
+  it("a step that waits for equilibrium is not re-sent and the exit is not condemned; it says why once", function()
+    with(function(st)
+      M._exploreMove("w")
+      local n = #st.sent
+      st.vit.eq = "0"                      -- the prompt has no `e` (12:35:17)
+      for _ = 1, 6 do fire() ; st.now = st.now + 5 end -- 30 s
+      expect(#st.sent).toBe(n)             -- nothing re-sent
+      expect(next(M.explore.failed)).toBeNil()
+      expect(M.explore.moving).toBeTrue()
+      local waits = 0
+      for _, m in ipairs(st.said) do if m:find("waits in the queue for our equilibrium", 1, true) then waits = waits + 1 end end
+      expect(waits).toBe(1)
+      expect(mock.active_timers[M._explMoveT] ~= nil).toBeTrue() -- still watching
+    end)
+  end)
+
+  it("...bounded: after 60 s it says so and re-decides as before", function()
+    with(function(st)
+      M._exploreMove("w")
+      st.vit.eq = "0"
+      fire()
+      st.now = st.now + 61
+      fire()
+      local said = false
+      for _, m in ipairs(st.said) do if m:find("equilibrium down", 1, true) then said = true end end
+      expect(said).toBeTrue()
+      expect(M.explore.tries).toBe(1)      -- the old retry ran
+    end)
+  end)
+end)
+
+-- ============================================================================
 -- v4.7.593 -- gravehands hold a move by chance: the same move again, and the exit stays good
 -- ============================================================================
 -- OURS, 2026-12-03: 34 grabs, and after 32 of them the next move went out only at the 5 s timeout

@@ -53,6 +53,7 @@ local WALL_REREAD_FOR = 60 -- s after a wall's `ql` in which the next third refu
 local WALL_HELD_WAIT = 5 -- s to wait when the only other doors hold greater elementals (v4.7.606)
 local WALL_LOOK_SETTLE = 1.0 -- s for the `ql` answer (the exits line) to land before the next pick
 local MOVE_RETRIES = 1 -- re-send a stalled move this many times before condemning the exit
+local MOVE_QUEUE_WAIT = 60 -- s a step may wait in the server queue for balance or equilibrium before it is re-decided (2026-12-07)
 local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait this long, do not re-send (v4.7.357)
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
 local WATCHDOG = 30 -- seconds of no progress (no arrival / no denizen change) before a soft nudge
@@ -1810,12 +1811,34 @@ function M._exploreMove(dir, isRetry)
   M.explore.moving = true
   M.explore.fromRoom = MAP and MAP.current
   M.explore.fromDir = dir
+  -- OUR OWN WALL STANDS ON THIS EDGE: LEAP IT (2026-12-07). The sweep sent a plain walk on every
+  -- edge and left the wall to the "A wall blocks your way." reflex (M.onWallBlocked). In the
+  -- Margam wade (kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt) the melt gave up and the
+  -- walk went west into our own icewall. A walk on the edge that S.wallRaised names is a leap
+  -- from the start (mountjump from the saddle; a walk when `mnem swarm leap` is off).
+  local step = dir
+  do
+    local S = M.swarm
+    local walled = S and S.wallRaised and here and S.wallRaised[here]
+    local wn = type(walled) == "string" and MAP and MAP.normDir and MAP.normDir(walled)
+    local dn = MAP and MAP.normDir and MAP.normDir(dir)
+    local leapOff = S and S._cfg and S._cfg().leap == false
+    if wn and dn and wn == dn and not leapOff then
+      local verb = (ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap"
+      step = verb .. " " .. ((MAP.shortDir and MAP.shortDir(dn)) or dir)
+    end
+  end
   if not isRetry then
     M.explore.tries = 0
     M.explore.iceSlips = 0
     M.explore.dizzyFalls = 0
     M.explore.graveGrabs = 0
-    M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset>.")
+    M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
+    if step ~= dir then
+      M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset> (our wall stands there: <cyan>" .. step .. "<reset>).")
+    else
+      M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset>.")
+    end
   end -- internal retries (timeout / ice) re-send silently
   -- Stand as part of the move: after clearing a room you're frequently prone, and
   -- a bare "free <dir>" would silently fail. Mirrors the basher's stand-first queue.
@@ -1853,14 +1876,14 @@ function M._exploreMove(dir, isRetry)
   if numbFirst then
     M._exploreEcho("<cyan>Senseless Flurry<reset> -- numb first, then <cyan>" .. dir .. "<reset>.")
     M._queueMove({ "stand", "numb" }) -- one entry (v4.7.515)
-    send("queue add free " .. dir)
+    send("queue add free " .. step)
   else
     -- ONE ENTRY (v4.7.515): `stand;<dir>` queued only the stand and sent the step raw, which the
     -- game refused off equilibrium ("You are recovering equilibrium and cannot move yet.",
     -- kb/raw/live/mnemosyne-frost-elemental-laststand_2026-11-11.txt rows 124-125).
     local cmds = { "stand" }
     for piece in pre:gmatch("[^" .. (sep:gsub("%p", "%%%0")) .. "]+") do cmds[#cmds + 1] = piece end
-    cmds[#cmds + 1] = dir
+    cmds[#cmds + 1] = step
     M._queueMove(cmds)
   end
   -- Arm the dead reckoning for exactly this one step (v4.7.251). Under dementia several room
@@ -1882,6 +1905,33 @@ function M._exploreMove(dir, isRetry)
       M._exploreEcho("<yellow>a denizen came in while the move waited for the numb<reset> -- fighting here.")
       return M._exploreTick()
     end
+    -- THE MOVE IS STILL IN THE SERVER'S QUEUE (2026-12-07). The step goes out as `queue addclear free
+    -- lvmove`, which waits for balance AND equilibrium. In the Margam wade the equilibrium stayed down
+    -- three minutes; every 5 s this timeout re-sent the same queued step (and every 10 s condemned the
+    -- real exit and picked it again: "room clear -> moving w." 18 times), and said nothing about why.
+    -- While the balance or the equilibrium is down the step has not failed: it waits. Say so once,
+    -- and wait again, up to MOVE_QUEUE_WAIT; the equilibrium watch (014_Balance_Timers) acts on the
+    -- equilibrium itself.
+    local vit = gmcp and gmcp.Char and gmcp.Char.Vitals
+    local waitsFor = vit and ((vit.eq ~= nil and vit.eq ~= "1" and "equilibrium")
+      or (vit.bal ~= nil and vit.bal ~= "1" and "balance")) or nil
+    if waitsFor and MAP and MAP.current == M.explore.fromRoom and M.explore.fromRoom then
+      local nowT = getEpoch()
+      M.explore.queueWaitAt = M.explore.queueWaitAt or nowT
+      local waited = nowT - M.explore.queueWaitAt
+      if waited < MOVE_QUEUE_WAIT then
+        if not M.explore.queueWaitSaid then
+          M.explore.queueWaitSaid = true
+          M._exploreEcho("<goldenrod>WAIT<reset> -- the step " .. tostring(dir) .. " waits in the queue for our "
+            .. waitsFor .. "; not re-sending it.")
+        end
+        M._explMoveT = tempTimer(MOVE_TIMEOUT, M._explMoveOnTimeout)
+        return
+      end
+      M._exploreEcho("<indian_red>" .. waitsFor .. " down<reset> " .. string.format("%.0f", waited)
+        .. " s while the step waited -- re-deciding.")
+    end
+    M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
     -- Still in the room we left -> the move didn't take.
     if MAP and MAP.current == M.explore.fromRoom and M.explore.fromRoom then
       if (M.explore.tries or 0) < MOVE_RETRIES then

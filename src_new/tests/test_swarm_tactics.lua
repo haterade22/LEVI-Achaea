@@ -151,6 +151,7 @@ local function fixture(count)
   S._rp = nil -- v4.7.389: the recovery watch is keyed to recoverStarted, which the clock rewind reuses
   S._diagAt = nil -- v4.7.390: same clock
   S._meltRoom, S._meltTries = nil, nil
+  S._meltGaveUp = {} -- 2026-12-07
   if S._stopMoveWatch then S._stopMoveWatch("fixture") end -- v4.7.515: the watch is per-test
   -- v4.7.321: the hover/escape clocks. A stamp left by an earlier test sits in this test's FUTURE
   -- once the clock rewinds, and reads as fresh evidence (a flightUpAt >= recoverStarted is "up").
@@ -452,8 +453,19 @@ describe("swarm stage 2 — icewall (indoors)", function()
       if c == "queue addclear free point bracers151113 at icewall" then melts = melts + 1 end
     end
     expect(melts).toBe(4)
-    expect(S.onTick()).toBeFalse()           -- budget spent: leave it to the wall-leap reflex
-    expect(S.wallRaised[200]).toBe(nil)
+    expect(S.onTick()).toBeFalse()           -- budget spent: leave the wall
+    -- 2026-12-07 (the Margam wade): the wall still stands, so it stays known -- the sweep's walk on
+    -- that edge leaps it (008 M._exploreMove) -- and the melt does not start again in this room.
+    expect(S.wallRaised[200]).toBe("south")
+    expect(S._meltGaveUp[200]).toBeTrue()
+    expect(S.onTick()).toBeFalse()
+    melts = 0
+    for _, c in ipairs(sent) do
+      if c == "queue addclear free point bracers151113 at icewall" then melts = melts + 1 end
+    end
+    expect(melts).toBe(4)
+    S.onWallMelted()                          -- a melt by hand: the give-up goes with the wall
+    expect(S._meltGaveUp[200]).toBeNil()
   end)
 
   it("never melts from a DIFFERENT room (memory retained)", function()
@@ -529,7 +541,7 @@ describe("swarm stage 2 — icewall (indoors)", function()
     MAP.current = 200
     another({ frost_mastery = "777" }, function()
       expect(S.onTick()).toBeFalse()
-      expect(S.wallRaised[200]).toBe(nil)
+      expect(S.wallRaised[200]).toBe("south") -- it still stands (2026-12-07): the walk leaps it
       for _, c in ipairs(sent) do expect(c:find("at icewall", 1, true)).toBeNil() end
     end)
   end)

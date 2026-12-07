@@ -154,6 +154,9 @@ function ataxia_Vitals_Update()
 	ataxia.vitals.wpp = math.floor((ataxia.vitals.wp/ataxia.vitals.maxwp)*100)	
 	ataxia.vitals.bal = (gmcp.Char.Vitals.bal == "1" and true or false)
 	ataxia.vitals.eq = (gmcp.Char.Vitals.eq == "1" and true or false)
+	-- THE EQUILIBRIUM WATCH (2026-12-07, 014_Balance_Timers): equilibrium down far past any cost of
+	-- ours -> CONCENTRATE, bounded. pcall: this handler is the always-live path.
+	if ataxia_eqWatchTick then pcall(ataxia_eqWatchTick) end
 	ataxia.vitals.xp = tonumber(gmcp.Char.Vitals.nl)
 
   if not ataxia.lowhpalert then ataxia.lowhpalert = 35 end

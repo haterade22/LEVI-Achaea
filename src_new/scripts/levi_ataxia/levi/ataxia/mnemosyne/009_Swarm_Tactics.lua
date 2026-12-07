@@ -5280,12 +5280,18 @@ function S.onTick()
     -- re-sends on the next empty assess -- and (c) bound the retries: after 4,
     -- leave the wall to the leap reflex. Consume the tick each attempt so the
     -- explorer's own `queue addclear free` move cannot wipe the queued melt.
-    if cur and S.wallRaised and S.wallRaised[cur] then
+    -- GIVING UP THE MELT KEEPS THE WALL (2026-12-07). Until then the give-up ERASED wallRaised[cur]:
+    -- the wall still stood, but the explorer's walk (008 M._exploreMove) no longer knew it, walked
+    -- into it ("A wall blocks your way.", kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt) and
+    -- the echo's "walks will leap it" was not true. Now the wall stays known, the walk leaps it, and
+    -- _meltGaveUp[room] stops the melt from starting again in that room.
+    if cur and S.wallRaised and S.wallRaised[cur] and not (S._meltGaveUp and S._meltGaveUp[cur]) then
       S._meltTries = (S._meltRoom == cur) and ((S._meltTries or 0) + 1) or 1
       S._meltRoom = cur
       local flame = S._bracers("flame")
       if S._meltTries > 4 or not flame then
-        S.wallRaised[cur] = nil
+        S._meltGaveUp = S._meltGaveUp or {}
+        S._meltGaveUp[cur] = true
         S._meltRoom, S._meltTries = nil, nil
         S._decide("leave the wall", "<grey>" .. (flame and "wall didn't melt after 4 tries" or "no Bracers of Flame to melt the wall")
           .. " -- leaving it (walks will leap it).")
@@ -5914,6 +5920,7 @@ function S.onFlightDown() S.flightConfirmed = nil; S.flightDownAt = now() end
 function S.onWallMelted()
   local cur = M.map and M.map.current
   if cur and S.wallRaised then S.wallRaised[cur] = nil end
+  if cur and S._meltGaveUp then S._meltGaveUp[cur] = nil end
   S._meltRoom, S._meltTries = nil, nil
   -- Release the melt hold -- but never a hold that belongs to a live tactic
   -- (a manual melt mid-pull must not expose the queued chain to a wipe).
@@ -6012,6 +6019,7 @@ function S.onRipple()
   local ripple = (M.run and tonumber(M.run.ripple)) or 0
   if S._wallsRipple ~= ripple then
     S.wallRaised = {}
+    S._meltGaveUp = {}
     S._wallsRipple = ripple
   end
   S.reset("new ripple")

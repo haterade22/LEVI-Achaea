@@ -1,0 +1,121 @@
+Source: the maintainer's live Mudlet profile (ataxiaVersion 4.7.621), 2026-12-07, a Mnemosyne wade on The Margam.
+Part A: read through Mudlet's MCP (getLines of the main window, read-only), prompt rows left out, verbatim otherwise.
+Part B: pasted by the maintainer in chat, verbatim (prompt rows kept). The maintainer: "We didnt notice EQ never came
+back and didnt try and figure out why (we needed to concentrate to get it back so something took it while we had an
+affliction that prevented it from coming back)".
+
+=== Part A: the blackout and the disruption (just before 12:35:12) ===
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+Lurching forward abruptly, a ghostly deckhand throws a wild haymaker, his bony fist impacting solidly on your jaw.
+Frost prickles along your flesh.
+ [BLACKOUT]
+Sharp pain erupts in your gut as a ghostly deckhand jabs his stiffened fingers into your stomach, doubling you over.
+Frost prickles along your flesh.
+Raising his fists, a spectral shipmate unleashes a flurry of phantom punches that overwhelms you and sends you
+sprawling.
+Frost prickles along your flesh.
+ [BLACKOUT]
+You feel your health and mana replenished.
+ [BLACKOUT]
+You have added the DISRUPTED affliction to your predicted afflictions list.
+You begin intense concentration to restore your equilibrium.
+Equilibrium used: 1.53s.
+Foresight alerts you to an imminent assault, and by the moon's will, the attack no longer is.
+Lifting a ship axe high, a spectral shipmate brings it crashing down into your shoulder, the ghostly weapon nearly
+cutting you in half.
+Health lost: 1221 (physical cutting).
+Frost prickles along your flesh.
+Your immunity shields you from frozen.
+You clot your wounds 10 times.
+(MNEM): [explore] [swarm] pull move lost -- retry 2 -> e.
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+(((((((((((((((((((( EQUILIBRIUM:22.829 ))))))))))))))))))))
+Both of your legs must be free and unhindered to do that.
+Both of your legs must be free and unhindered to do that.
+(MNEM): [explore] [swarm] escape move fired from the free queue.
+Lurching forward abruptly, a ghostly deckhand throws a wild haymaker, his bony fist impacting solidly on your jaw.
+Health lost: 1263 (physical blunt).
+Frost prickles along your flesh.
+Your immunity shields you from frozen.
+Lifting a ship axe high, a spectral shipmate brings it crashing down into your shoulder, the ghostly weapon nearly
+cutting you in half.
+Your paragon completely absorbs the damage.
+ [BLACKOUT]
+Your tree of life tattoo glows faintly for a moment then fades, leaving you unchanged.
+ [BLACKOUT]
+(MNEM): [explore] [swarm] escape move lost -- not started 1.0s after we could move; re-sending 1/2 e.
+ [BLACKOUT]
+You bunch your powerful muscles and launch yourself in a majestic leap eastwards.
+Middle stairway on The Margam. (indoors)
+An icewall is here, blocking passage to the west.
+
+=== Part B: three minutes without equilibrium (the maintainer's paste) ===
+[[ BLEED 25 ]]
+
+(MNEM): [explore] [swarm] HIT AND RUN -- one sip clock (4.4 s) with no sip (90%), one blow in there is not lethal: back in to hit again.
+(MNEM): [explore] [swarm] trickle over (peak followers: 0) -- leaping our wall back in -> w.
+12:35:12:517 [16372] [100] |(595634|51%)|[ [ vitrified ]]
+
+(MNEM): [explore] [swarm] escape move queued on free (it waits for balance, equilibrium, unbound, unstunned).
+Health lost: 12 (raw).
+[[ BLEED 12 ]]
+You may utilise the tree tattoo again.
+12:35:17:241 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+
+(MNEM): [explore] [swarm] re-entry move lost -- reassessing.
+(MNEM): [explore] [swarm] room done -- melting our wall so the sweep can walk that edge again.
+
+(MNEM): [explore] [swarm] escape mode expired -- another hold still keeps attacks off (idle).
+(MNEM): [explore] [swarm] wall didn't melt after 4 tries -- leaving it (walks will leap it).
+(MNEM): [explore] room clear -> moving w.
+12:35:26:028 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+12:35:31:017 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+
+(MNEM): [explore] room clear -> moving w.
+12:35:36:029 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+12:35:41:046 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+Middle stairway on The Margam. (indoors)
+Serving twin functions as both stairwell and operations room, this is the heart of the ship. Here, betwixt the upper and lower decks and sandwiched between the infirmary and galley, the air is a peculiar concoction of sterile fluids and rotting foodstuffs. A pair of ladders lead upwards and downwards at the north and south points of the room, while in the centre is an upturned table, its finely carved legs reduced to a quartet of shattered stumps. Surrounding the command table is a plethora of tattered maps and an ornate brass compass; its face smashed to pieces and its needle pointing perpetually south, never to again guide passage through the merciless seas. An icewall is here, blocking passage to the west. A razor-beaked falcon looms overhead, seeking prey.
+You see exits leading west and northwest.
+12:35:41:751 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+
+(MNEM): [explore] room clear -> moving w.
+[... the same two rows ("room clear -> moving w." and two prompts) repeat every 10 s from 12:35:46 to 12:38:16,
+with corpse-to-dust lines and four more room descriptions; elided here by the filer, no other kind of line ...]
+You are dismayed as the corpse of a shadowy basilisk turns to dust in your hands.
+12:38:18:835 [18190] [100] |(595634|51%)|[ [ vitrified ]]
+You must regain equilibrium first.
+diag was added to your equilibrium queue.
+H: Full, M: Full, E: Full, W: High cxkdb-
+You begin intense concentration to restore your equilibrium.
+Equilibrium used: 1.53s.
+H: Full, M: Full, E: Full, W: High cxkdb-
+You grow pale as the eerie shade of stolen life force dissipates from around you.
+H: Full, M: Full, E: Full, W: High cxkdb-
+You have recovered equilibrium.
+[System]: Running queued equilibrium command: DIAGNOSE
+You are:
+blind.
+deaf.
+vitrified.
+Equilibrium used: 0.76s.
+[System]: Running queued equilibrium command: LVMOVE
+You must regain equilibrium first.
+stand was added to your equilibrium queue.
+A wall blocks your way.
+[System]: Running queued equilibrium command: DIAG
+You must regain equilibrium first.
+diag was added to your equilibrium queue.
+H: Full, M: Full, E: Full, W: High cxkdb-
+You have recovered equilibrium.
+[System]: Running queued equilibrium command: STAND
+You are not fallen or kneeling.
+[System]: Running queued equilibrium command: DIAG
+You are:
+blind.
+deaf.
+vitrified.
+Equilibrium used: 0.76s.
+H: Full, M: Full, E: Full, W: High cxkdb-
+You have recovered equilibrium.
+H: Full, M: Full, E: Full, W: High cexkdb-

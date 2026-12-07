@@ -79,6 +79,22 @@ after MOVE_TIMEOUT:
 A condemned exit is recorded per-room in `explore.failed` (keyed by canonical `MAP.normDir`). Every way a move
 can fail writes it: `Room.WrongDir` (`M.onWrongDir`), the wall line, the move timeout.
 
+**A step that waits for balance or equilibrium has not failed (2026-12-07).** The timeout first reads GMCP
+(`gmcp.Char.Vitals.eq` / `.bal`). While one is down and we are still in `fromRoom`, the step sits in the
+server's `free` queue: the timeout says once `WAIT -- the step <dir> waits in the queue for our equilibrium; not
+re-sending it.`, re-arms itself, and neither re-sends nor condemns, up to `MOVE_QUEUE_WAIT` (60 s); then it says
+`equilibrium down N s while the step waited -- re-deciding.` and runs the old retry. In the Margam wade
+(`kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt`) the equilibrium stayed down three minutes and the
+explorer printed `room clear -> moving w.` every 10 s (one re-send, then a condemned real exit and the same pick
+again), with no word of why. The equilibrium itself is the job of the equilibrium watch
+(`.claude/projects/curing/README.md`, "The equilibrium watch").
+
+**A walk on the edge our own wall stands on is a leap (2026-12-07).** `M._exploreMove` reads
+`swarm.wallRaised[here]` (the walled edge's long direction): when the step goes through it, the step is
+`leap <dir>` (`mountjump` from the saddle, through `ataxiaBasher_mountVerb`) from the start, and the echo says
+`(our wall stands there: leap w)`. With `mnem swarm leap off` it stays a walk. Before, every sweep step was a
+walk and the wall was left to the `A wall blocks your way.` reflex (`M.onWallBlocked`).
+
 **A condemned exit is never routed or sent again (v4.7.605).** Until v4.7.602 only the current room's own pick
 read `explore.failed` (`usableUnexplored` -> `M._stepRefusal`). The backtrack (`M._backtrackStep`) and the
 patrol (`M._nextPatrolStep`) took their first step from `MAP.path` / `MAP.pathKnown`, which did not read it, and
@@ -457,7 +473,10 @@ this tick). Stage 1 = the **pull & funnel** loop:
   move can't wipe the queued melt, arms a short `swarmHold` (a roamer's `addclearfull`
   can't wipe it either), and — review HIGH — clears the memory only on the melt
   CONFIRMATION line (trigger 026 → `onWallMelted`); unconfirmed melts re-send on later
-  empty assesses, bounded at 4 tries, after which the wall is left to the leap reflex.
+  empty assesses, bounded at 4 tries, after which the wall is left standing. Since 2026-12-07 the give-up
+  keeps `wallRaised[room]` (the wall still stands; until then it was erased, and the sweep walked into it)
+  and sets `S._meltGaveUp[room]`, so the melt does not start again there; the sweep's step on that edge
+  is a leap (`M._exploreMove`). `onWallMelted` and a new ripple clear both.
   `wallRaised` stores the walled edge's LONG dir (the panic tumble avoids it) and is wiped
   only on a GENUINE ripple change (`S._wallsRipple`) — a mid-ripple `mnem explore off/on`
   restart keeps it (review MEDIUM: walls are physical). ALL tactical moves LEAP

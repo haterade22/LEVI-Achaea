@@ -69,6 +69,106 @@ function ataxia_recoveryLeft()
   return left
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- THE EQUILIBRIUM WATCH (2026-12-07). Equilibrium that stays down far longer than anything of ours
+-- explains is taken by something: in practice DISRUPTED, which "will keep you permanently off of
+-- equilibrium" and whose only cure is CONCENTRATE (kb/afflictions/database.md, `disrupted`).
+--
+-- THE INCIDENT (kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt). In a wade, during a blackout,
+-- 004_Aff_gains_losses predicted disrupted and SSC concentrated once. From 12:35:17 equilibrium
+-- stayed down for THREE MINUTES; the explorer re-sent its walk every 10 s into the server's
+-- equilibrium queue, and nothing asked why. Only the maintainer's own `diag` at 12:38:18 was
+-- followed by "You begin intense concentration to restore your equilibrium." and the equilibrium
+-- came back. The maintainer: "We didnt notice EQ never came back and didnt try and figure out why".
+--
+-- THE BOUND. The game's own cost line ("Equilibrium used: 1.53s.", CONFIG SEEBALANCES, trigger
+-- Recovery Used -> ataxia_noteRecovery) says when an action of ours gives the equilibrium back:
+-- the watch waits for that time plus EQW_GRACE (the recovery came 1.50 to 1.58 s after a 1.56 s
+-- line in the fights of 2026-12-02, so 3 s is plenty). A loss with NO cost line of its own is not
+-- an action of ours: the watch waits EQW_NO_COST, longer than the longest cost line in all our logs
+-- (6.25 s, kb/raw). So a long action of ours (a base cost of 10 or 20 s) is never cut short: its
+-- own line moves the bound.
+--
+-- WHAT IT DOES. CONCENTRATE, at most EQW_TRIES times, the next try only after EQW_BACKOFF, each with
+-- one echo and one decision row; then one echo that it stops. It does not DIAGNOSE: that needs the
+-- equilibrium and would spend it after its return, the time an escape may be waiting for.
+-- Returns what it did ("concentrate") or nil, and always the reason.
+local EQW_GRACE = 3     -- s after the game's cost line runs out
+local EQW_NO_COST = 10  -- s after the loss, when no cost line explains it
+local EQW_TRIES = 3
+local EQW_BACKOFF = { 5, 10, 20 } -- s from try N to try N+1
+
+function ataxia_eqWatchTick(nowT)
+  ataxiaTemp = ataxiaTemp or {}
+  local v = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if not (v and v.eq) then return nil, "no GMCP vitals" end
+  nowT = tonumber(nowT) or getEpoch()
+  local W = ataxiaTemp.eqWatch
+  if v.eq == "1" then
+    if W and (W.tries or 0) > 0 and leviEcho then
+      leviEcho("cure", string.format("<green>EQ BACK<reset> -- equilibrium returned after <white>%.1f s<reset>"
+        .. " (<white>%d<reset> CONCENTRATE).", nowT - W.downAt, W.tries))
+    end
+    ataxiaTemp.eqWatch = nil
+    return nil, "equilibrium is up"
+  end
+  if not W then
+    W = { downAt = nowT, tries = 0 }
+    ataxiaTemp.eqWatch = W
+  end
+  local down = nowT - W.downAt
+  local rec = ataxiaTemp.recovery and tonumber(ataxiaTemp.recovery.eq)
+  local deadline, basis
+  if rec and rec > W.downAt then
+    deadline, basis = rec + EQW_GRACE, "its cost line"
+  else
+    deadline, basis = W.downAt + EQW_NO_COST, "no cost line"
+  end
+  if nowT < deadline then
+    return nil, string.format("equilibrium down %.1f s, still inside the bound (%s, %.1f s left)", down, basis, deadline - nowT)
+  end
+  local hp = tonumber(v.hp)
+  if hp and hp <= 0 then return nil, "we are dead" end
+  if W.tries >= EQW_TRIES then
+    if not W.saidGaveUp and leviEcho then
+      W.saidGaveUp = true
+      leviEcho("cure", string.format("<indian_red>EQ STUCK<reset> -- equilibrium still down after <white>%d<reset>"
+        .. " CONCENTRATE (<white>%.0f s<reset>): type <cyan>diagnose<reset> to see what holds it.", W.tries, down))
+    end
+    return nil, "gave up after " .. W.tries .. " tries"
+  end
+  if W.nextAt and nowT < W.nextAt then
+    return nil, string.format("try %d waits its backoff (%.1f s left)", W.tries + 1, W.nextAt - nowT)
+  end
+  if ataxia_paused and ataxia_paused() then
+    if not W.saidPaused and leviEcho then
+      W.saidPaused = true
+      leviEcho("cure", string.format("<goldenrod>PAUSED<reset> -- equilibrium down <white>%.0f s<reset>, no cost of"
+        .. " ours explains it; the system is paused, so no CONCENTRATE.", down))
+    end
+    return nil, "the system is paused"
+  end
+  W.tries = W.tries + 1
+  W.nextAt = nowT + (EQW_BACKOFF[W.tries] or EQW_BACKOFF[#EQW_BACKOFF])
+  send("concentrate", false)
+  local why = string.format("equilibrium down %.1f s (%s): CONCENTRATE, the cure of disrupted (try %d/%d)",
+    down, basis, W.tries, EQW_TRIES)
+  if leviEcho then
+    leviEcho("cure", string.format("<indian_red>EQ STUCK<reset> -- equilibrium down <white>%.1f s<reset> (%s):"
+      .. " <cyan>concentrate<reset>, the cure of disrupted (try <white>%d/%d<reset>).", down, basis, W.tries, EQW_TRIES))
+  end
+  if ataxia_decision then pcall(ataxia_decision, "eq watch", "concentrate", why) end
+  return "concentrate", why
+end
+
+-- A reload or a login starts the watch fresh: a downAt from before it would read as minutes down.
+ataxiaTemp = ataxiaTemp or {}
+ataxiaTemp.eqWatch = nil
+if registerAnonymousEventHandler then
+  if ataxiaTemp.eqWatchLoginH then killAnonymousEventHandler(ataxiaTemp.eqWatchLoginH) end
+  ataxiaTemp.eqWatchLoginH = registerAnonymousEventHandler("gmcp.Char.Name", function() ataxiaTemp.eqWatch = nil end)
+end
+
 function timerOnEQUsed()
   if gmcp.Char.Vitals.eq == '0' and ataxiaEQStopwatchStarted ~= true then
     startEQTimer()

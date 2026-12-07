@@ -461,3 +461,30 @@ end
 
 registerAnonymousEventHandler("gmcp.Char.Afflictions.Add", affsAdd)
 ```
+
+#### The equilibrium watch (2026-12-07)
+
+`ataxia_eqWatchTick` (`ataxia/014_Balance_Timers.lua`), called on every GMCP `Char.Vitals`
+(`update_stuff/004_ataxia_Vitals_Update.lua`, in `pcall`), in and out of the tower.
+
+- **Why.** In a Mnemosyne wade (`kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt`) a blackout ended with
+  equilibrium down; `004_Aff_gains_losses` sent `curing predict disrupted` and SSC concentrated once. From 12:35:17
+  the equilibrium stayed down three minutes, and nothing of ours noticed. Only the maintainer's own `diag` at
+  12:38:18 was followed by "You begin intense concentration to restore your equilibrium." (the line of
+  CONCENTRATE; no trigger of ours sends it on "You must regain equilibrium first.", searched in `src_new`, so
+  that one is SSC's or the game's, UNVERIFIED which). The maintainer: "We didnt notice EQ never came back and
+  didnt try and figure out why". Disrupted "will keep you permanently off of equilibrium"; its only cure is
+  CONCENTRATE (`kb/afflictions/database.md`, `disrupted`).
+- **The bound.** A game cost line of ours ("Equilibrium used: 1.53s.", trigger Recovery Used ->
+  `ataxia_noteRecovery`) that ends after the loss began: its time + 3 s. No such line: 10 s after the loss (the
+  longest cost line in `kb/raw` is 6.25 s). A long action of ours (base costs of 10 and 20 s exist in
+  `kb/classes`) prints its own line and moves the bound.
+- **What it does.** `concentrate`, at most 3 tries, 5 and 10 s apart; each try one `[cure] EQ STUCK` line and one
+  decision row (`eq watch`); after the third, one line that says to `diagnose`; when the equilibrium returns,
+  `EQ BACK` with the time. Paused: no send, one line. Dead: nothing. Every return names its reason. It does not
+  DIAGNOSE (that spends the equilibrium an escape may be waiting for). The state is `ataxiaTemp.eqWatch`,
+  cleared at load and at each login (`gmcp.Char.Name`, handler id `ataxiaTemp.eqWatchLoginH`).
+- **Not seen live yet:** what the game answers to CONCENTRATE when we are not disrupted. If it is "You are
+  already concentrating on regaining equilibrium.", trigger 348 (`ataxiaBasher_onConcentrateLine`) answers it
+  as before.
+- Tests: `src_new/tests/test_eq_watch_2026_12_07.lua`.
