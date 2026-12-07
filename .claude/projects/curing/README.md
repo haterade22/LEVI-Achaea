@@ -475,16 +475,28 @@ registerAnonymousEventHandler("gmcp.Char.Afflictions.Add", affsAdd)
   that one is SSC's or the game's, UNVERIFIED which). The maintainer: "We didnt notice EQ never came back and
   didnt try and figure out why". Disrupted "will keep you permanently off of equilibrium"; its only cure is
   CONCENTRATE (`kb/afflictions/database.md`, `disrupted`).
+- **When it runs.** Only on a GMCP `Char.Vitals` update (every prompt). It has no timer of its own: when the
+  game sends no prompt, it does not run and nothing retries.
 - **The bound.** A game cost line of ours ("Equilibrium used: 1.53s.", trigger Recovery Used ->
-  `ataxia_noteRecovery`) that ends after the loss began: its time + 3 s. No such line: 10 s after the loss (the
-  longest cost line in `kb/raw` is 6.25 s). A long action of ours (base costs of 10 and 20 s exist in
-  `kb/classes`) prints its own line and moves the bound.
+  `ataxia_noteRecovery`) that ends after the loss began: its time + 3 s. A loss with no such line: 10 s (the
+  longest cost line in `kb/raw` is 6.25 s). No cost line seen at all this session: 30 s, because CONFIG
+  SEEBALANCES is OFF by default (`002_Check_For_Any_Missing_Variables.lua`, `ataxia.settings.seebalances = false`;
+  `login/001` sends `config seebalances yes` only when it is on). A long action of ours (base costs of 10 and
+  20 s exist in `kb/classes`) prints its own line and moves the bound.
+- **The loss ends on the game's line.** "You have recovered equilibrium." (`balances/007_EQ` ->
+  `ataxia_eqWatchRecovered`) ends it, as eq "1" in GMCP does: a queued attack runs right after that line with
+  no prompt between (the raw file, Part B), so GMCP may never show eq up between two rounds.
 - **What it does.** `concentrate`, at most 3 tries, 5 and 10 s apart; each try one `[cure] EQ STUCK` line and one
-  decision row (`eq watch`); after the third, one line that says to `diagnose`; when the equilibrium returns,
-  `EQ BACK` with the time. Paused: no send, one line. Dead: nothing. Every return names its reason. It does not
-  DIAGNOSE (that spends the equilibrium an escape may be waiting for). The state is `ataxiaTemp.eqWatch`,
-  cleared at load and at each login (`gmcp.Char.Name`, handler id `ataxiaTemp.eqWatchLoginH`).
-- **Not seen live yet:** what the game answers to CONCENTRATE when we are not disrupted. If it is "You are
-  already concentrating on regaining equilibrium.", trigger 348 (`ataxiaBasher_onConcentrateLine`) answers it
-  as before.
+  decision row (`eq watch`). The line says "the cure of disrupted" only when `ataxia.afflictions.disrupted` is
+  set; else "unexplained, in case we are disrupted". After the third, one line that says to `diagnose`; when
+  the equilibrium returns, `EQ BACK` with the time. Paused: no send, one line. Dead: nothing. Every return
+  names its reason. It does not DIAGNOSE (that spends the equilibrium an escape may be waiting for). A fault of
+  the watch is said once by the vitals handler. The state is `ataxiaTemp.eqWatch`, cleared at load and at each
+  login (`gmcp.Char.Name`, handler id `ataxiaTemp.eqWatchLoginH`).
+- **Never over a running CONCENTRATE.** "You begin intense concentration to restore your equilibrium."
+  (`curing_bals/015_Concentrate_Begun`, ours, SSC's or by hand) holds the watch 4.5 s (its cost, 1.53 s OURS in
+  the raw file, + 3). And when trigger 348 ("You are already concentrating on regaining equilibrium.") comes
+  within 3 s of the watch's own CONCENTRATE, `ataxiaBasher_onConcentrateLine` holds its `cq all` + DIAGNOSE:
+  SSC's belief is not wrong then, and the `cq all` would wipe the queued step or attack.
+- **Not seen live yet:** what the game answers to CONCENTRATE when we are not disrupted.
 - Tests: `src_new/tests/test_eq_watch_2026_12_07.lua`.

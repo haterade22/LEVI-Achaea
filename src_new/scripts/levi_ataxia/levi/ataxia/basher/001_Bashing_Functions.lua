@@ -1566,6 +1566,11 @@ function ataxiaBasher_onConcentrateLine()
   ataxiaTemp = ataxiaTemp or {}
   local T = ataxiaTemp
   local held = ataxiaBasher_queueOwnedWhy()
+  -- The equilibrium watch's own CONCENTRATE met one already running (2026-12-07, ataxia/014): SSC's belief
+  -- is not wrong then, and a `cq all` would wipe the queued step or attack for nothing.
+  if not held and ataxia_eqWatchSentRecently and ataxia_eqWatchSentRecently(3) then
+    held = "the equilibrium watch sent that CONCENTRATE, SSC has nothing to correct"
+  end
   local outcome = held and "held" or "sent"
   if not held then
     send("cq all") -- two sends: a `;` chain is split by Mudlet anyway (trap sheet)

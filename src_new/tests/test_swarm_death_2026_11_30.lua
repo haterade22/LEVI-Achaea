@@ -731,6 +731,21 @@ describe("(g) trigger 348 (already concentrating) while a last stand's shield is
     expect(rowHas("concentrate", "a pull chain is queued")).toBeTrue()
   end)
 
+  -- 2026-12-07 (review): the equilibrium watch's own CONCENTRATE that meets SSC's is not SSC's wrong belief.
+  it("the equilibrium watch sent that CONCENTRATE 0.5 s ago: no cq all, no DIAGNOSE, a hold row", function()
+    if not ataxia_eqWatchSentRecently then dofile(SCR .. "014_Balance_Timers.lua") end
+    world(1, 80)
+    ataxiaTemp.eqWatch = { downAt = clock - 12, tries = 1, sentAt = clock - 0.5 }
+    fire348()
+    expect(sentHas("cq all")).toBeFalse()
+    expect(sentHas("diagnose")).toBeFalse()
+    expect(rowHas("concentrate", "the equilibrium watch sent that CONCENTRATE")).toBeTrue()
+    world(1, 80)
+    ataxiaTemp.eqWatch = { downAt = clock - 30, tries = 1, sentAt = clock - 10 } -- long ago: as before
+    fire348()
+    expect(sentHas("cq all")).toBeTrue()
+  end)
+
   it("nothing waiting, or the shield already up: cq all and DIAGNOSE as before, and a row says so", function()
     world(1, 80)
     fire348()

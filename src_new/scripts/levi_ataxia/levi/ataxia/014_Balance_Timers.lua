@@ -43,7 +43,7 @@ function ataxia_bashBalEcho(msg, which)
 end
 
 -- WHEN WE CAN ACT AGAIN, by the game's own cost lines: "Equilibrium used: 1.56s.", "Balance used: 2.8s."
--- (CONFIG SEEBALANCES, on at login). In the fights of 2026-12-02 the recovery came 1.50 to 1.58 s after a
+-- (CONFIG SEEBALANCES: off by default, sent at login when `aconfig seebalances on`). In the fights of 2026-12-02 the recovery came 1.50 to 1.58 s after a
 -- 1.56 s line. The trigger is Recovery Used.
 function ataxia_noteRecovery(which, seconds)
   local secs = tonumber(seconds)
@@ -93,10 +93,42 @@ end
 -- one echo and one decision row; then one echo that it stops. It does not DIAGNOSE: that needs the
 -- equilibrium and would spend it after its return, the time an escape may be waiting for.
 -- Returns what it did ("concentrate") or nil, and always the reason.
+--
+-- REVIEW FIXES (2026-12-07). (1) A queued equilibrium attack runs right after "You have recovered
+-- equilibrium." with no prompt between (the raw file, Part B), so GMCP may never show eq "1" between
+-- rounds: that line also ends the watch (ataxia_eqWatchRecovered, trigger balances/007_EQ). (2) CONFIG
+-- SEEBALANCES is OFF by default (002_Check_For_Any_Missing_Variables: `ataxia.settings.seebalances =
+-- false`; sent at login only when on): with no cost line seen this session the bound is EQW_BLIND.
+-- (3) While a CONCENTRATE runs (trigger curing_bals/015 stamps its begin line) nothing is sent: a second
+-- one gets "You are already concentrating on regaining equilibrium." -> trigger 348. (4) "the cure of
+-- disrupted" is said only when disrupted is known; else the loss is "unexplained".
 local EQW_GRACE = 3     -- s after the game's cost line runs out
-local EQW_NO_COST = 10  -- s after the loss, when no cost line explains it
+local EQW_NO_COST = 10  -- s after the loss, when no cost line explains it (cost lines are on)
+local EQW_BLIND = 30    -- s after the loss, when no cost line was seen this session (SEEBALANCES off)
+local EQW_CONC_HOLD = 4.5 -- s after "You begin intense concentration": its cost is 1.53 s OURS (the raw file) + 3
 local EQW_TRIES = 3
 local EQW_BACKOFF = { 5, 10, 20 } -- s from try N to try N+1
+
+local function eqBackEcho(W, nowT)
+  if W and (W.tries or 0) > 0 and leviEcho then
+    leviEcho("cure", string.format("<green>EQ BACK<reset> -- equilibrium returned after <white>%.1f s<reset>"
+      .. " (<white>%d<reset> CONCENTRATE).", nowT - W.downAt, W.tries))
+  end
+end
+
+-- "You have recovered equilibrium." (balances/007_EQ): the game's word ends this loss.
+function ataxia_eqWatchRecovered()
+  ataxiaTemp = ataxiaTemp or {}
+  eqBackEcho(ataxiaTemp.eqWatch, getEpoch())
+  ataxiaTemp.eqWatch = nil
+  return "equilibrium recovered (the game's line)"
+end
+
+-- "You begin intense concentration to restore your equilibrium." (curing_bals/015).
+function ataxia_eqWatchConcentrating()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.concentrateBegunAt = getEpoch()
+end
 
 function ataxia_eqWatchTick(nowT)
   ataxiaTemp = ataxiaTemp or {}
@@ -105,10 +137,7 @@ function ataxia_eqWatchTick(nowT)
   nowT = tonumber(nowT) or getEpoch()
   local W = ataxiaTemp.eqWatch
   if v.eq == "1" then
-    if W and (W.tries or 0) > 0 and leviEcho then
-      leviEcho("cure", string.format("<green>EQ BACK<reset> -- equilibrium returned after <white>%.1f s<reset>"
-        .. " (<white>%d<reset> CONCENTRATE).", nowT - W.downAt, W.tries))
-    end
+    eqBackEcho(W, nowT)
     ataxiaTemp.eqWatch = nil
     return nil, "equilibrium is up"
   end
@@ -121,8 +150,10 @@ function ataxia_eqWatchTick(nowT)
   local deadline, basis
   if rec and rec > W.downAt then
     deadline, basis = rec + EQW_GRACE, "its cost line"
-  else
+  elseif rec then
     deadline, basis = W.downAt + EQW_NO_COST, "no cost line"
+  else
+    deadline, basis = W.downAt + EQW_BLIND, "no cost line seen this session"
   end
   if nowT < deadline then
     return nil, string.format("equilibrium down %.1f s, still inside the bound (%s, %.1f s left)", down, basis, deadline - nowT)
@@ -140,6 +171,10 @@ function ataxia_eqWatchTick(nowT)
   if W.nextAt and nowT < W.nextAt then
     return nil, string.format("try %d waits its backoff (%.1f s left)", W.tries + 1, W.nextAt - nowT)
   end
+  local conc = tonumber(ataxiaTemp.concentrateBegunAt)
+  if conc and nowT - conc >= 0 and nowT - conc < EQW_CONC_HOLD then
+    return nil, string.format("a CONCENTRATE began %.1f s ago", nowT - conc)
+  end
   if ataxia_paused and ataxia_paused() then
     if not W.saidPaused and leviEcho then
       W.saidPaused = true
@@ -150,23 +185,34 @@ function ataxia_eqWatchTick(nowT)
   end
   W.tries = W.tries + 1
   W.nextAt = nowT + (EQW_BACKOFF[W.tries] or EQW_BACKOFF[#EQW_BACKOFF])
+  W.sentAt = nowT
   send("concentrate", false)
-  local why = string.format("equilibrium down %.1f s (%s): CONCENTRATE, the cure of disrupted (try %d/%d)",
-    down, basis, W.tries, EQW_TRIES)
+  local known = ataxia and ataxia.afflictions and ataxia.afflictions.disrupted
+  local what = known and "the cure of disrupted" or "unexplained, in case we are disrupted"
+  local why = string.format("equilibrium down %.1f s (%s): CONCENTRATE, %s (try %d/%d)",
+    down, basis, what, W.tries, EQW_TRIES)
   if leviEcho then
     leviEcho("cure", string.format("<indian_red>EQ STUCK<reset> -- equilibrium down <white>%.1f s<reset> (%s):"
-      .. " <cyan>concentrate<reset>, the cure of disrupted (try <white>%d/%d<reset>).", down, basis, W.tries, EQW_TRIES))
+      .. " <cyan>concentrate<reset>, %s (try <white>%d/%d<reset>).", down, basis, what, W.tries, EQW_TRIES))
   end
   if ataxia_decision then pcall(ataxia_decision, "eq watch", "concentrate", why) end
   return "concentrate", why
 end
 
+-- Was the last CONCENTRATE the watch's own, within `secs`? Trigger 348's answer reads it.
+function ataxia_eqWatchSentRecently(secs)
+  local W = ataxiaTemp and ataxiaTemp.eqWatch
+  return (W and W.sentAt and (getEpoch() - W.sentAt) < (secs or 3)) and true or false
+end
+
 -- A reload or a login starts the watch fresh: a downAt from before it would read as minutes down.
 ataxiaTemp = ataxiaTemp or {}
-ataxiaTemp.eqWatch = nil
+ataxiaTemp.eqWatch, ataxiaTemp.concentrateBegunAt = nil, nil
 if registerAnonymousEventHandler then
   if ataxiaTemp.eqWatchLoginH then killAnonymousEventHandler(ataxiaTemp.eqWatchLoginH) end
-  ataxiaTemp.eqWatchLoginH = registerAnonymousEventHandler("gmcp.Char.Name", function() ataxiaTemp.eqWatch = nil end)
+  ataxiaTemp.eqWatchLoginH = registerAnonymousEventHandler("gmcp.Char.Name", function()
+    ataxiaTemp.eqWatch, ataxiaTemp.concentrateBegunAt = nil, nil
+  end)
 end
 
 function timerOnEQUsed()

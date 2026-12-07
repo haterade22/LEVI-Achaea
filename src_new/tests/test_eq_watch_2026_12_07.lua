@@ -7,15 +7,25 @@
 -- the equilibrium came back. The maintainer: "We didnt notice EQ never came back and didnt try and
 -- figure out why".
 
-require("mock_mudlet")
+local mock = require("mock_mudlet")
 local TL = dofile("src_new/tests/trigger_lib.lua")
 
 -- Every global touched here is saved and put back at the bottom (one Lua state for all test files).
 local _saved = {
   getEpoch = getEpoch, send = send, leviEcho = leviEcho, gmcp = gmcp, ataxia_paused = ataxia_paused,
-  ataxia_decision = ataxia_decision, matches = matches, ataxiaWades = ataxiaWades,
+  ataxia_decision = ataxia_decision, matches = matches, ataxiaWades = ataxiaWades, line = line,
+  target = target, ataxiaBasher = ataxiaBasher, ataxia_gotbal = ataxia_gotbal,
+  ataxiagui_updateVitals = ataxiagui_updateVitals, ataxia_hiddenHpTick = ataxia_hiddenHpTick,
+  ataxia_numbNoteDrop = ataxia_numbNoteDrop, ataxia_Vitals_Update = ataxia_Vitals_Update,
 }
-local savedWatch, savedRecovery = ataxiaTemp and ataxiaTemp.eqWatch, ataxiaTemp and ataxiaTemp.recovery
+ataxia = ataxia or {}
+local savedAtaxia = { vitals = ataxia.vitals, lowhpalert = ataxia.lowhpalert, afflictions = ataxia.afflictions }
+ataxiaTemp = ataxiaTemp or {}
+local savedTemp = {}
+for _, k in ipairs({ "eqWatch", "recovery", "concentrateBegunAt", "eqWatchLoginH", "eqWatchErrSaid", "class" }) do
+  savedTemp[k] = ataxiaTemp[k]
+end
+local loginHandlersBefore = mock.named_handlers["gmcp.Char.Name"] and #mock.named_handlers["gmcp.Char.Name"] or 0
 
 local NOW, out, said = 1000, {}, {}
 getEpoch = function() return NOW end
@@ -27,19 +37,23 @@ gmcp = { Char = { Vitals = { bal = "1", eq = "1", hp = "16372" } } }
 
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/014_Balance_Timers.lua")
 
-local RECOVERY = "src_new/triggers/levi_ataxia/for_levi/leviticus/curing_bals/014_Recovery_Used.lua"
-local function gameLine(l)
-  local caps = TL.captures(TL.patterns(RECOVERY), l)
-  assert(caps, "the Recovery Used trigger does not match: " .. l)
-  matches = caps
-  dofile(RECOVERY)
+-- Run a real trigger: its pattern on the line, then its body with `matches` / `line` set.
+local function fire(path, l)
+  local caps = TL.captures(TL.patterns(path), l)
+  assert(caps, "the trigger does not match: " .. l)
+  matches, line = caps, l
+  dofile(path)
 end
+local RECOVERY = "src_new/triggers/levi_ataxia/for_levi/leviticus/curing_bals/014_Recovery_Used.lua"
+local CONC = "src_new/triggers/levi_ataxia/for_levi/leviticus/curing_bals/015_Concentrate_Begun.lua"
+local EQLINE = "src_new/triggers/levi_ataxia/for_levi/leviticus/balances/007_EQ.lua"
 
 local function reset()
   NOW, out, said = 1000, {}, {}
-  ataxiaTemp = ataxiaTemp or {}
-  ataxiaTemp.eqWatch, ataxiaTemp.recovery = nil, nil
+  ataxiaTemp.eqWatch, ataxiaTemp.concentrateBegunAt = nil, nil
+  ataxiaTemp.recovery = { eq = 900 }        -- cost lines are on: one came earlier this session
   ataxia_paused = function() return false end
+  ataxia.afflictions = {}
   gmcp.Char.Vitals.eq, gmcp.Char.Vitals.hp = "1", "16372"
 end
 
@@ -63,7 +77,7 @@ describe("the equilibrium watch (2026-12-07, the Margam wade)", function()
     expect(did).toBe("concentrate")
     expect(concentrates()).toBe(1)
     expect(said[1]:find("EQ STUCK", 1, true) ~= nil).toBeTrue()
-    expect(said[1]:find("disrupted", 1, true) ~= nil).toBeTrue()
+    expect(said[1]:find("unexplained, in case we are disrupted", 1, true) ~= nil).toBeTrue()
     NOW = 1012
     did, why = ataxia_eqWatchTick()            -- the next prompt: no spam
     expect(did).toBeNil()
@@ -86,10 +100,31 @@ describe("the equilibrium watch (2026-12-07, the Margam wade)", function()
     expect(ataxiaTemp.eqWatch).toBeNil()
   end)
 
+  it("disrupted known: the line names the cure of disrupted", function()
+    reset()
+    ataxia.afflictions.disrupted = true
+    gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
+    NOW = 1011; ataxia_eqWatchTick()
+    expect(said[1]:find("the cure of disrupted", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("no cost line seen this session (SEEBALANCES off by default): the bound is 30 s", function()
+    reset()
+    ataxiaTemp.recovery = nil
+    gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
+    NOW = 1029; ataxia_eqWatchTick()
+    expect(concentrates()).toBe(0)
+    NOW = 1030.5
+    local did, why = ataxia_eqWatchTick()
+    expect(did).toBe("concentrate")
+    expect(why:find("no cost line seen this session", 1, true) ~= nil).toBeTrue()
+  end)
+
   it("a long action of ours is never cut short: its own cost line moves the bound", function()
     reset()
     gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
-    gameLine("Equilibrium used: 20.00s.")       -- a base cost of 20 s (kb/classes)
+    -- modelled on "Equilibrium used: 1.53s." (the raw file, Part A); 20.00 s is a base cost in kb/classes
+    fire(RECOVERY, "Equilibrium used: 20.00s.")
     NOW = 1015; ataxia_eqWatchTick()
     NOW = 1022.9; ataxia_eqWatchTick()
     expect(concentrates()).toBe(0)
@@ -102,10 +137,41 @@ describe("the equilibrium watch (2026-12-07, the Margam wade)", function()
   it("a normal round (the concentrate's own 1.53 s) never fires it", function()
     reset()
     gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
-    gameLine("Equilibrium used: 1.53s.")
+    fire(RECOVERY, "Equilibrium used: 1.53s.")   -- the raw file, Part A
     NOW = 1001.6; gmcp.Char.Vitals.eq = "1"; ataxia_eqWatchTick()
     expect(concentrates()).toBe(0)
     expect(#said).toBe(0)
+  end)
+
+  -- A queued attack runs right after "You have recovered equilibrium." with no prompt between (the raw
+  -- file, Part B rows "You have recovered equilibrium." / "[System]: Running queued equilibrium command"),
+  -- so GMCP may never show eq "1" between rounds.
+  it("the game's recovery line ends the loss even when GMCP never shows eq up", function()
+    reset()
+    ataxiaBasher, target = { enabled = false }, nil
+    ataxia_gotbal = function() end
+    gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
+    NOW = 1008
+    fire(EQLINE, "You have recovered equilibrium.")
+    NOW = 1009; ataxia_eqWatchTick()            -- the next round's eq "0"
+    NOW = 1015; ataxia_eqWatchTick()            -- 15 s since the first loss, 6 since this one
+    expect(concentrates()).toBe(0)
+    expect(ataxiaTemp.eqWatch.downAt).toBe(1009)
+  end)
+
+  it("no CONCENTRATE while one runs (its begin line), then one after the hold", function()
+    reset()
+    gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
+    NOW = 1009
+    fire(CONC, "You begin intense concentration to restore your equilibrium.") -- the raw file, Part A
+    NOW = 1011
+    local did, why = ataxia_eqWatchTick()
+    expect(did).toBeNil()
+    expect(why:find("a CONCENTRATE began", 1, true) ~= nil).toBeTrue()
+    NOW = 1013.6
+    did = ataxia_eqWatchTick()
+    expect(did).toBe("concentrate")
+    expect(ataxia_eqWatchSentRecently(3)).toBeTrue()
   end)
 
   it("paused: no CONCENTRATE, one line that says why", function()
@@ -133,19 +199,47 @@ describe("the equilibrium watch (2026-12-07, the Margam wade)", function()
     reset()
     gmcp.Char.Vitals.eq = "0"; ataxia_eqWatchTick()
     expect(ataxiaTemp.eqWatch ~= nil).toBeTrue()
-    local mock = require("mock_mudlet")
-    local hs = mock.named_handlers["gmcp.Char.Name"]
-    hs[ataxiaTemp.eqWatchLoginH]()
+    mock.named_handlers["gmcp.Char.Name"][ataxiaTemp.eqWatchLoginH]()
     expect(ataxiaTemp.eqWatch).toBeNil()
   end)
 
-  it("the GMCP vitals handler calls the watch", function()
-    local f = io.open("src_new/scripts/levi_ataxia/levi/ataxia/update_stuff/004_ataxia_Vitals_Update.lua", "r")
-    local src = f:read("*a"); f:close()
-    expect(src:find("pcall(ataxia_eqWatchTick)", 1, true) ~= nil).toBeTrue()
+  -- The real GMCP handler, driven with a vitals table: it runs the watch, and says its first error once.
+  it("the GMCP vitals handler runs the watch, and says a fault of it once", function()
+    reset()
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/update_stuff/004_ataxia_Vitals_Update.lua")
+    ataxiaBasher, ataxiagui_updateVitals = { enabled = false }, function() end
+    ataxia_hiddenHpTick, ataxia_numbNoteDrop = nil, nil
+    ataxia.vitals, ataxia.lowhpalert = nil, 35
+    ataxiaTemp.class, ataxiaTemp.eqWatchErrSaid = "Magi", nil
+    gmcp.Char.Status = { class = "Magi" }
+    local V = gmcp.Char.Vitals
+    V.maxhp, V.mp, V.maxmp, V.ep, V.maxep, V.wp, V.maxwp, V.nl = "16372", "100", "100", "100", "100", "100", "100", "1"
+    V.charstats = { "Bleed: 0" }
+    V.eq = "0"
+    ataxia_Vitals_Update()
+    expect(ataxiaTemp.eqWatch and ataxiaTemp.eqWatch.downAt).toBe(1000)
+    NOW = 1011; ataxia_Vitals_Update()
+    expect(concentrates()).toBe(1)
+    local realTick = ataxia_eqWatchTick
+    ataxia_eqWatchTick = function() error("boom") end
+    ataxia_Vitals_Update(); ataxia_Vitals_Update()
+    ataxia_eqWatchTick = realTick
+    local errs = 0
+    for _, s in ipairs(said) do if s:find("the equilibrium watch failed", 1, true) then errs = errs + 1 end end
+    expect(errs).toBe(1)
   end)
 end)
 
 getEpoch, send, leviEcho, gmcp = _saved.getEpoch, _saved.send, _saved.leviEcho, _saved.gmcp
 ataxia_paused, ataxia_decision, matches, ataxiaWades = _saved.ataxia_paused, _saved.ataxia_decision, _saved.matches, _saved.ataxiaWades
-ataxiaTemp.eqWatch, ataxiaTemp.recovery = savedWatch, savedRecovery
+line, target, ataxiaBasher, ataxia_gotbal = _saved.line, _saved.target, _saved.ataxiaBasher, _saved.ataxia_gotbal
+ataxiagui_updateVitals, ataxia_hiddenHpTick = _saved.ataxiagui_updateVitals, _saved.ataxia_hiddenHpTick
+ataxia_numbNoteDrop, ataxia_Vitals_Update = _saved.ataxia_numbNoteDrop, _saved.ataxia_Vitals_Update
+ataxia.vitals, ataxia.lowhpalert, ataxia.afflictions = savedAtaxia.vitals, savedAtaxia.lowhpalert, savedAtaxia.afflictions
+for k, v in pairs(savedTemp) do ataxiaTemp[k] = v end
+for _, k in ipairs({ "eqWatch", "recovery", "concentrateBegunAt", "eqWatchLoginH", "eqWatchErrSaid", "class" }) do
+  ataxiaTemp[k] = savedTemp[k]
+end
+-- The login handler this file's load registered goes again (the mock's kill is a no-op).
+local hs = mock.named_handlers["gmcp.Char.Name"]
+while hs and #hs > loginHandlersBefore do table.remove(hs) end

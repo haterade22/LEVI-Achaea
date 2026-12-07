@@ -34,6 +34,10 @@ patterns:
   type: 3
 ]]--
 
+-- The game's word ends an equilibrium loss for the equilibrium watch (014_Balance_Timers, 2026-12-07): a
+-- queued attack runs right after this line with no prompt between, so GMCP may never show eq "1".
+if ataxia_eqWatchRecovered then pcall(ataxia_eqWatchRecovered) end
+
 if type(target) == "number" and ataxiaBasher.enabled then
 	-- With its recovery time (v4.7.423), and NOT behind bashBalSub: that 1s throttle dedupes the two
 	-- limb-balance lines of one round, and a balance line just before this one swallowed it.

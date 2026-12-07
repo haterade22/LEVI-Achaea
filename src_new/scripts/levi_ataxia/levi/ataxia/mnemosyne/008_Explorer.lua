@@ -53,7 +53,7 @@ local WALL_REREAD_FOR = 60 -- s after a wall's `ql` in which the next third refu
 local WALL_HELD_WAIT = 5 -- s to wait when the only other doors hold greater elementals (v4.7.606)
 local WALL_LOOK_SETTLE = 1.0 -- s for the `ql` answer (the exits line) to land before the next pick
 local MOVE_RETRIES = 1 -- re-send a stalled move this many times before condemning the exit
-local MOVE_QUEUE_WAIT = 60 -- s a step may wait in the server queue for balance or equilibrium before it is re-decided (2026-12-07)
+local MOVE_QUEUE_WAIT = 30 -- s a step may wait in the server queue for equilibrium before it is re-decided, exit kept (2026-12-07)
 local CLAMBER_GRACE = 10 -- a move that started a slow clamber over rubble: wait this long, do not re-send (v4.7.357)
 local GLANCE_TIMEOUT = 1.0 -- a glance that yields no exits line (blind, darkness) -> move anyway
 local WATCHDOG = 30 -- seconds of no progress (no arrival / no denizen change) before a soft nudge
@@ -1792,6 +1792,17 @@ function M._queueMove(cmds)
   return false
 end
 
+-- END A STEP'S WAIT FOR EQUILIBRIUM (2026-12-07): the step is no longer ours to watch; the exit is kept
+-- (the door did not refuse us). The caller ticks. Says why; returns the reason.
+function M._endQueueWait(why)
+  if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
+  disarmReckoning()
+  M.explore.moving = false
+  M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
+  M._exploreEcho("<indian_red>" .. tostring(why) .. "<reset> while the step waited for equilibrium -- re-deciding (exit kept).")
+  return why
+end
+
 function M._exploreMove(dir, isRetry)
   -- Never move while a tumble is in flight (v4.7.243): a walk between "You begin to tumble"
   -- and "You tumble out of the room." cancels it. The swarm's own machinery re-decides once
@@ -1816,7 +1827,7 @@ function M._exploreMove(dir, isRetry)
   -- Margam wade (kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt) the melt gave up and the
   -- walk went west into our own icewall. A walk on the edge that S.wallRaised names is a leap
   -- from the start (mountjump from the saddle; a walk when `mnem swarm leap` is off).
-  local step = dir
+  local step, jumpVerb, jumpShort, legNote = dir, nil, nil, nil
   do
     local S = M.swarm
     local walled = S and S.wallRaised and here and S.wallRaised[here]
@@ -1825,7 +1836,14 @@ function M._exploreMove(dir, isRetry)
     local leapOff = S and S._cfg and S._cfg().leap == false
     if wn and dn and wn == dn and not leapOff then
       local verb = (ataxiaBasher_mountVerb and ataxiaBasher_mountVerb("leap")) or "leap"
-      step = verb .. " " .. ((MAP.shortDir and MAP.shortDir(dn)) or dir)
+      -- On foot the leap needs both legs ("Both of your legs must be free and unhindered to do that.",
+      -- the raw file, Part A): with one out, walk, and say why (the wall line then hands it to onWallBlocked).
+      if verb == "leap" and S._oneLegOut and S._oneLegOut() then
+        legNote = "our wall stands there, a leg is out: no leap"
+      else
+        jumpVerb, jumpShort = verb, (MAP.shortDir and MAP.shortDir(dn)) or dir
+        step = verb .. " " .. jumpShort
+      end
     end
   end
   if not isRetry then
@@ -1836,6 +1854,8 @@ function M._exploreMove(dir, isRetry)
     M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
     if step ~= dir then
       M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset> (our wall stands there: <cyan>" .. step .. "<reset>).")
+    elseif legNote then
+      M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset> (" .. legNote .. ").")
     else
       M._exploreEcho("room clear -> moving <cyan>" .. dir .. "<reset>.")
     end
@@ -1886,6 +1906,8 @@ function M._exploreMove(dir, isRetry)
     cmds[#cmds + 1] = step
     M._queueMove(cmds)
   end
+  -- What we sent, for the refusal to recover (as M.onWallBlocked and the swarm do).
+  if jumpVerb and ataxiaBasher_jumpSent then ataxiaBasher_jumpSent(jumpShort, jumpVerb) end
   -- Arm the dead reckoning for exactly this one step (v4.7.251). Under dementia several room
   -- events arrive inside one move's window; without arming, each advanced the position again.
   if MAP.drArm and MAP.drActive and MAP.drActive() then MAP.drArm(dir) end
@@ -1906,16 +1928,21 @@ function M._exploreMove(dir, isRetry)
       return M._exploreTick()
     end
     -- THE MOVE IS STILL IN THE SERVER'S QUEUE (2026-12-07). The step goes out as `queue addclear free
-    -- lvmove`, which waits for balance AND equilibrium. In the Margam wade the equilibrium stayed down
-    -- three minutes; every 5 s this timeout re-sent the same queued step (and every 10 s condemned the
-    -- real exit and picked it again: "room clear -> moving w." 18 times), and said nothing about why.
-    -- While the balance or the equilibrium is down the step has not failed: it waits. Say so once,
-    -- and wait again, up to MOVE_QUEUE_WAIT; the equilibrium watch (014_Balance_Timers) acts on the
-    -- equilibrium itself.
+    -- lvmove`, which waits for equilibrium. In the Margam wade the equilibrium stayed down three
+    -- minutes; every 5 s this timeout re-sent the same queued step (and every 10 s condemned the real
+    -- exit and picked it again: "room clear -> moving w." 18 times), and said nothing about why. While
+    -- the equilibrium is down the step has not failed: it waits. Say so once and wait again, up to
+    -- MOVE_QUEUE_WAIT (longer than the equilibrium watch's three CONCENTRATEs, 014_Balance_Timers), then
+    -- re-decide WITHOUT condemning the exit. Only the equilibrium: the basher keeps the balance down in
+    -- every fight. A denizen in the room ends the wait at once (here and in M._exploreTick): while
+    -- `moving` holds, the tick returns early and the swarm (S.onTick, hit and run) never decides.
     local vit = gmcp and gmcp.Char and gmcp.Char.Vitals
-    local waitsFor = vit and ((vit.eq ~= nil and vit.eq ~= "1" and "equilibrium")
-      or (vit.bal ~= nil and vit.bal ~= "1" and "balance")) or nil
-    if waitsFor and MAP and MAP.current == M.explore.fromRoom and M.explore.fromRoom then
+    local eqDown = vit and vit.eq ~= nil and vit.eq ~= "1"
+    if eqDown and MAP and MAP.current == M.explore.fromRoom and M.explore.fromRoom then
+      if M._roomHasDenizens and M._roomHasDenizens() then
+        M._endQueueWait("a denizen is here")
+        return M._exploreTick()
+      end
       local nowT = getEpoch()
       M.explore.queueWaitAt = M.explore.queueWaitAt or nowT
       local waited = nowT - M.explore.queueWaitAt
@@ -1923,15 +1950,14 @@ function M._exploreMove(dir, isRetry)
         if not M.explore.queueWaitSaid then
           M.explore.queueWaitSaid = true
           M._exploreEcho("<goldenrod>WAIT<reset> -- the step " .. tostring(dir) .. " waits in the queue for our "
-            .. waitsFor .. "; not re-sending it.")
+            .. "equilibrium; not re-sending it.")
         end
         M._explMoveT = tempTimer(MOVE_TIMEOUT, M._explMoveOnTimeout)
         return
       end
-      M._exploreEcho("<indian_red>" .. waitsFor .. " down<reset> " .. string.format("%.0f", waited)
-        .. " s while the step waited -- re-deciding.")
+      M._endQueueWait(string.format("equilibrium down %.0f s", waited))
+      return M._exploreTick()
     end
-    M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
     -- Still in the room we left -> the move didn't take.
     if MAP and MAP.current == M.explore.fromRoom and M.explore.fromRoom then
       if (M.explore.tries or 0) < MOVE_RETRIES then
@@ -2534,6 +2560,10 @@ end
 function M._exploreTick()
   if not M.explore.on then return end
   if not inMnem() then return M._exploreStop("left Mnemosyne") end
+  -- A step that waits for equilibrium gives way to a denizen (2026-12-07): the swarm must decide.
+  if M.explore.moving and M.explore.queueWaitAt and M._roomHasDenizens and M._roomHasDenizens() then
+    M._endQueueWait("a denizen is here")
+  end
   if M.explore.moving then return end -- awaiting arrival
   -- A tick ran in a decidable state, so the post-arrival settle window is over: the
   -- room's denizens have had the full TICK_DELAY of quiet to load (each load re-armed

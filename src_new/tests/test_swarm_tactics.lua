@@ -151,7 +151,7 @@ local function fixture(count)
   S._rp = nil -- v4.7.389: the recovery watch is keyed to recoverStarted, which the clock rewind reuses
   S._diagAt = nil -- v4.7.390: same clock
   S._meltRoom, S._meltTries = nil, nil
-  S._meltGaveUp = {} -- 2026-12-07
+  S._meltGaveUp, S.wallSeenAt, S._meltFirstAt = {}, {}, nil -- 2026-12-07
   if S._stopMoveWatch then S._stopMoveWatch("fixture") end -- v4.7.515: the watch is per-test
   -- v4.7.321: the hover/escape clocks. A stamp left by an earlier test sits in this test's FUTURE
   -- once the clock rewinds, and reads as fresh evidence (a flightUpAt >= recoverStarted is "up").
@@ -454,18 +454,70 @@ describe("swarm stage 2 — icewall (indoors)", function()
     end
     expect(melts).toBe(4)
     expect(S.onTick()).toBeFalse()           -- budget spent: leave the wall
-    -- 2026-12-07 (the Margam wade): the wall still stands, so it stays known -- the sweep's walk on
-    -- that edge leaps it (008 M._exploreMove) -- and the melt does not start again in this room.
+    -- No icewall line since the first try: the memory may be a send-time guess, so it goes (as before).
+    expect(S.wallRaised[200]).toBe(nil)
+  end)
+
+  -- 2026-12-07 (the Margam wade): the room showed the wall after the first melt try, so it still
+  -- stands: it stays known -- the sweep's walk on that edge leaps it (008 M._exploreMove) -- and the
+  -- melt does not start again in this room.
+  it("a give-up keeps a wall the room showed since the first try, and melts no more there", function()
+    fixture(0)
+    S.wallRaised[200] = "south"
+    MAP.current = 200
+    expect(S.onTick()).toBeTrue()            -- try 1 at `clock`
+    S.wallSeenAt = { [200] = clock + 1 }      -- "...An icewall is here, blocking passage to the south. ..."
+    clock = clock + 2
+    for _ = 1, 3 do expect(S.onTick()).toBeTrue() end
+    expect(S.onTick()).toBeFalse()
     expect(S.wallRaised[200]).toBe("south")
     expect(S._meltGaveUp[200]).toBeTrue()
     expect(S.onTick()).toBeFalse()
-    melts = 0
+    local melts = 0
     for _, c in ipairs(sent) do
       if c == "queue addclear free point bracers151113 at icewall" then melts = melts + 1 end
     end
     expect(melts).toBe(4)
     S.onWallMelted()                          -- a melt by hand: the give-up goes with the wall
     expect(S._meltGaveUp[200]).toBeNil()
+    expect(S.wallRaised[200]).toBe(nil)
+  end)
+
+  -- The full room description of the raw file (kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt, Part B):
+  -- the icewall sentence sits inside it, and the old ^...$ pattern never saw it.
+  it("the Icewall trigger reads the wall inside a full room description and stamps when", function()
+    fixture(0)
+    MAP.current = 200
+    local TL = dofile("src_new/tests/trigger_lib.lua")
+    local P = "src_new/triggers/levi_ataxia/for_levi/leviticus/highlighting/001_Icewall.lua"
+    local DESC = "Serving twin functions as both stairwell and operations room, this is the heart of the ship. Here, betwixt the upper and lower decks and sandwiched between the infirmary and galley, the air is a peculiar concoction of sterile fluids and rotting foodstuffs. A pair of ladders lead upwards and downwards at the north and south points of the room, while in the centre is an upturned table, its finely carved legs reduced to a quartet of shattered stumps. Surrounding the command table is a plethora of tattered maps and an ornate brass compass; its face smashed to pieces and its needle pointing perpetually south, never to again guide passage through the merciless seas. An icewall is here, blocking passage to the west. A razor-beaked falcon looms overhead, seeking prey."
+    local caps = TL.captures(TL.patterns(P), DESC)
+    expect(caps and caps[2]).toBe("west")
+    expect((TL.captures(TL.patterns(P), "An icewall is here, blocking passage to the west."))[2]).toBe("west") -- Part A
+    local realM, realL = matches, line
+    local realF = { selectString = selectString, setBold = setBold, fg = fg, deselect = deselect, resetFormat = resetFormat }
+    local selected
+    selectString = function(t) selected = t; return 1 end
+    setBold, fg, deselect, resetFormat = function() end, function() end, function() end, function() end
+    matches, line = caps, DESC
+    local okT, errT = pcall(dofile, P)
+    matches, line = realM, realL
+    selectString, setBold, fg = realF.selectString, realF.setBold, realF.fg
+    deselect, resetFormat = realF.deselect, realF.resetFormat
+    expect(selected).toBe("An icewall is here, blocking passage to the west.") -- the sentence, not the paragraph
+    if not okT then error(errT, 0) end
+    expect(S.wallRaised[200]).toBe("west")
+    expect(S.wallSeenAt[200]).toBe(clock)
+  end)
+
+  it("a wall line from BEFORE the first try keeps nothing", function()
+    fixture(0)
+    S.wallRaised[200] = "south"
+    S.wallSeenAt = { [200] = clock - 5 }
+    MAP.current = 200
+    for _ = 1, 4 do S.onTick() end
+    expect(S.onTick()).toBeFalse()
+    expect(S.wallRaised[200]).toBe(nil)
   end)
 
   it("never melts from a DIFFERENT room (memory retained)", function()
@@ -541,7 +593,7 @@ describe("swarm stage 2 — icewall (indoors)", function()
     MAP.current = 200
     another({ frost_mastery = "777" }, function()
       expect(S.onTick()).toBeFalse()
-      expect(S.wallRaised[200]).toBe("south") -- it still stands (2026-12-07): the walk leaps it
+      expect(S.wallRaised[200]).toBe(nil) -- no icewall line seen since the try (2026-12-07)
       for _, c in ipairs(sent) do expect(c:find("at icewall", 1, true)).toBeNil() end
     end)
   end)

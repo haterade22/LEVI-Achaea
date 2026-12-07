@@ -33,9 +33,13 @@ colorTriggerBgColor: '#000000'
 patterns:
 - pattern: ^An icewall is here, blocking passage to the (.+)\.$
   type: 1
+- pattern: ^.+ An icewall is here, blocking passage to the (\w+)\.
+  type: 1
 ]]--
 
- selectString(line,1)
+-- The sentence alone: the second pattern finds it inside a full room description (2026-12-07,
+-- kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt, Part B), and the whole paragraph must not go bold.
+ selectString("An icewall is here, blocking passage to the " .. tostring(matches and matches[2]) .. ".", 1)
   setBold(true)
   fg("royal_blue")
   deselect()
@@ -61,5 +65,9 @@ do
     dir = dir:lower():gsub("^%s+", ""):gsub("%s+$", "")
     S.wallRaised = S.wallRaised or {}
     S.wallRaised[cur] = dir -- LONG form, which is what wallRaised stores
+    -- WHEN we saw it (2026-12-07): a melt that gives up keeps the wall only if the game showed it since
+    -- the first melt try (009, the melt give-up).
+    S.wallSeenAt = S.wallSeenAt or {}
+    S.wallSeenAt[cur] = getEpoch()
   end
 end

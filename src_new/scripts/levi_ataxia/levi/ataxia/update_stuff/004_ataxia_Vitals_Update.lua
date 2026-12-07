@@ -156,7 +156,14 @@ function ataxia_Vitals_Update()
 	ataxia.vitals.eq = (gmcp.Char.Vitals.eq == "1" and true or false)
 	-- THE EQUILIBRIUM WATCH (2026-12-07, 014_Balance_Timers): equilibrium down far past any cost of
 	-- ours -> CONCENTRATE, bounded. pcall: this handler is the always-live path.
-	if ataxia_eqWatchTick then pcall(ataxia_eqWatchTick) end
+	-- The first error is said once (a silent pcall hid the watch's faults).
+	if ataxia_eqWatchTick then
+		local okW, errW = pcall(ataxia_eqWatchTick)
+		if not okW and not ataxiaTemp.eqWatchErrSaid then
+			ataxiaTemp.eqWatchErrSaid = true
+			if leviEcho then leviEcho("cure", "<indian_red>ERROR<reset> -- the equilibrium watch failed: " .. tostring(errW)) end
+		end
+	end
 	ataxia.vitals.xp = tonumber(gmcp.Char.Vitals.nl)
 
   if not ataxia.lowhpalert then ataxia.lowhpalert = 35 end

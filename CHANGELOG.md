@@ -8,10 +8,10 @@
 every GMCP `Char.Vitals`): when equilibrium stays down 3 s past the game's own cost line, or 10 s with no cost line,
 it sends `concentrate` (the only cure of disrupted), at most 3 times with a 5 and 10 s backoff, each with a
 `[cure] EQ STUCK` line and a decision row; then one line that says to `diagnose`; `EQ BACK` when it returns. (2) When
-the melt of our icewall gives up, the wall stays known (`S._meltGaveUp` stops a new melt), and the sweep's step on
+the melt of our icewall gives up, a wall the room showed stays known (`S._meltGaveUp` stops a new melt), and the sweep's step on
 that edge is a `leap` (`mountjump` from the saddle) from the start (`mnemosyne/008` `M._exploreMove`). (3) The
-explorer's move timeout no longer re-sends or condemns a step that waits in the server queue for balance or
-equilibrium: it says so once and waits, up to 60 s.
+explorer's move timeout no longer re-sends or condemns a step that waits in the server queue for
+equilibrium: it says so once and waits, up to 30 s.
 
 **Why.** A wade on The Margam (`kb/raw/live/2026-12-07_disrupted_eq_stuck_margam.txt`): disrupted during a blackout,
 one CONCENTRATE, then three minutes with no equilibrium while the explorer printed `room clear -> moving w.` every
@@ -21,8 +21,15 @@ it". The maintainer: "We didnt notice EQ never came back and didnt try and figur
 to get it back so something took it while we had an affliction that prevented it from coming back)".
 
 **How.** The bound comes from `ataxiaTemp.recovery.eq` (the Recovery Used trigger) or, with no cost line of the
-loss, 10 s (longest cost line in our logs: 6.25 s); a long action of ours prints its own line and is never cut
-short. Docs: `.claude/projects/curing/README.md` ("The equilibrium watch"), `.claude/projects/mnemosyne/07-explorer.md`.
+loss, 10 s (longest cost line in our logs: 6.25 s), or 30 s when no cost line came this session (CONFIG
+SEEBALANCES is off by default); a long action of ours prints its own line and is never cut short. The watch runs on
+GMCP vitals only. After review: "You have recovered equilibrium." ends a loss too (a queued attack follows it with no
+prompt); a new trigger (`curing_bals/015`) on "You begin intense concentration to restore your equilibrium." holds the
+watch while a CONCENTRATE runs, and trigger 348 holds its `cq all` + DIAGNOSE when the watch sent that CONCENTRATE;
+the echo says "the cure of disrupted" only when disrupted is known. The step wait counts the equilibrium only, ends at
+once when a denizen is in the room (the swarm and hit and run decide again), and after 30 s re-decides with the exit
+kept. The melt give-up keeps the wall only when the room showed it since the first melt try (`S.wallSeenAt`); the
+Icewall trigger also reads the sentence inside a full room description. The leap is not used on foot with a leg out. Docs: `.claude/projects/curing/README.md` ("The equilibrium watch"), `.claude/projects/mnemosyne/07-explorer.md`.
 Tests: `test_eq_watch_2026_12_07.lua`, the Margam block of `test_mnemosyne.lua`, two melt tests of
 `test_swarm_tactics.lua` (they asserted the erase). Not seen live: the game's answer to CONCENTRATE when we are not
 disrupted.

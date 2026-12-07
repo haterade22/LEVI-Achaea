@@ -5012,8 +5012,8 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
   local function with(fn)
     local realSend, realSwarm, realTick, realAffs = send, M.swarm, M._exploreTick, ataxia.afflictions
     local realCur, realEpoch = M.map.current, getEpoch
-    local realGmcp = gmcp
-    local st = { sent = {}, ticks = 0, said = {}, now = 5000 }
+    local realGmcp, realDen, realJump = gmcp, M._roomHasDenizens, ataxiaBasher_jumpSent
+    local st = { sent = {}, ticks = 0, said = {}, now = 5000, jumps = {} }
     local realEcho = M._exploreEcho
     local ok, err = pcall(function()
       send = function(c) st.sent[#st.sent + 1] = c end
@@ -5021,8 +5021,11 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
       gmcp = { Char = { Vitals = { eq = "1", bal = "1" } }, Room = realGmcp and realGmcp.Room }
       st.vit = gmcp.Char.Vitals
       M._exploreEcho = function(m) st.said[#st.said + 1] = m end
+      M._roomHasDenizens = function() return st.denizens == true end
+      ataxiaBasher_jumpSent = function(dir, verb) st.jumps[#st.jumps + 1] = verb .. " " .. dir end
       M.swarm = { moveLocked = function() return false end, onMoveFailed = function() end,
-                  wallRaised = {}, _cfg = function() return { leap = st.leapOff ~= true } end }
+                  wallRaised = {}, _cfg = function() return { leap = st.leapOff ~= true } end,
+                  _oneLegOut = function() return st.legOut == true end }
       st.swarm = M.swarm
       M._exploreTick = function() st.ticks = st.ticks + 1 end
       ataxia.afflictions = {}
@@ -5036,6 +5039,7 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
     M.explore.queueWaitAt, M.explore.queueWaitSaid = nil, nil
     send, M.swarm, M._exploreTick, ataxia.afflictions = realSend, realSwarm, realTick, realAffs
     M.map.current, getEpoch, gmcp, M._exploreEcho = realCur, realEpoch, realGmcp, realEcho
+    M._roomHasDenizens, ataxiaBasher_jumpSent = realDen, realJump
     if not ok then error(err, 0) end
   end
 
@@ -5049,13 +5053,18 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
     for _, c in ipairs(st.sent) do if c:find(s, 1, true) then return true end end
     return false
   end
+  local function saidHas(st, s)
+    for _, m in ipairs(st.said) do if m:find(s, 1, true) then return true end end
+    return false
+  end
 
-  it("a walk on the edge our wall stands on is a leap from the start", function()
+  it("a walk on the edge our wall stands on is a leap from the start, and the leap is recorded", function()
     with(function(st)
       st.swarm.wallRaised[300] = "west"   -- "An icewall is here, blocking passage to the west."
       M._exploreMove("w")
       expect(sentHas(st, "leap w")).toBeTrue()
       expect(st.said[1]:find("our wall stands there", 1, true) ~= nil).toBeTrue()
+      expect(st.jumps[1]).toBe("leap w")
     end)
   end)
 
@@ -5071,12 +5080,24 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
     end)
   end)
 
+  -- "Both of your legs must be free and unhindered to do that." (the raw file, Part A)
+  it("...with a leg out the leap would be refused: a walk, and the echo says why", function()
+    with(function(st)
+      st.swarm.wallRaised[300] = "west"
+      st.legOut = true
+      M._exploreMove("w")
+      expect(sentHas(st, "leap")).toBeFalse()
+      expect(saidHas(st, "a leg is out: no leap")).toBeTrue()
+      expect(#st.jumps).toBe(0)
+    end)
+  end)
+
   it("a step that waits for equilibrium is not re-sent and the exit is not condemned; it says why once", function()
     with(function(st)
       M._exploreMove("w")
       local n = #st.sent
       st.vit.eq = "0"                      -- the prompt has no `e` (12:35:17)
-      for _ = 1, 6 do fire() ; st.now = st.now + 5 end -- 30 s
+      for _ = 1, 5 do fire(); st.now = st.now + 5 end -- 25 s
       expect(#st.sent).toBe(n)             -- nothing re-sent
       expect(next(M.explore.failed)).toBeNil()
       expect(M.explore.moving).toBeTrue()
@@ -5087,17 +5108,63 @@ describe("the Margam wade: a walk over our own wall, a step that waits for equil
     end)
   end)
 
-  it("...bounded: after 60 s it says so and re-decides as before", function()
+  it("...bounded: after 30 s it re-decides, nothing re-sent, the exit kept", function()
+    with(function(st)
+      M._exploreMove("w")
+      local n = #st.sent
+      st.vit.eq = "0"
+      fire()
+      st.now = st.now + 31
+      fire()
+      expect(saidHas(st, "equilibrium down 31 s")).toBeTrue()
+      expect(M.explore.moving).toBeFalse()
+      expect(#st.sent).toBe(n)
+      expect(next(M.explore.failed)).toBeNil()
+      expect(st.ticks).toBe(1)
+    end)
+  end)
+
+  it("...only the equilibrium: balance down (the basher's own) is the old retry", function()
+    with(function(st)
+      M._exploreMove("w")
+      st.vit.bal = "0"
+      fire()
+      expect(M.explore.tries).toBe(1)
+      expect(saidHas(st, "waits in the queue")).toBeFalse()
+    end)
+  end)
+
+  it("...a denizen ends the wait at once, in the timeout and in the tick, so the swarm decides", function()
     with(function(st)
       M._exploreMove("w")
       st.vit.eq = "0"
       fire()
-      st.now = st.now + 61
+      st.denizens = true
       fire()
-      local said = false
-      for _, m in ipairs(st.said) do if m:find("equilibrium down", 1, true) then said = true end end
-      expect(said).toBeTrue()
-      expect(M.explore.tries).toBe(1)      -- the old retry ran
+      expect(M.explore.moving).toBeFalse()
+      expect(saidHas(st, "a denizen is here")).toBeTrue()
+      expect(st.ticks).toBe(1)
+    end)
+  end)
+
+  it("...and the real tick ends it at once (a denizen came in), so S.onTick runs", function()
+    local realTick = M._exploreTick
+    with(function(st)
+      M._exploreMove("w")
+      st.vit.eq = "0"
+      fire()                               -- the wait begins
+      st.denizens = true
+      local swarmTicks = 0
+      st.swarm.onTick = function() swarmTicks = swarmTicks + 1; return true end
+      local realIn = ataxiaBasher and ataxiaBasher.inMnemosyne
+      ataxiaBasher = ataxiaBasher or {}
+      ataxiaBasher.inMnemosyne = true
+      local okT, errT = pcall(realTick)
+      ataxiaBasher.inMnemosyne = realIn
+      if not okT then error(errT, 0) end
+      expect(M.explore.moving).toBeFalse()
+      expect(swarmTicks).toBe(1)
+      expect(saidHas(st, "a denizen is here")).toBeTrue()
     end)
   end)
 end)
