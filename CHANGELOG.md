@@ -27,7 +27,19 @@ ADDCLEARFULL deleted a queued shield, rider or DIAGNOSE (kb/mechanics/balance-an
 - Triggers: `clean-up/001` (the run line), `general/003` (queue full), `800` (gags `lvbash`'s echo). New alias
   `configs/039_Bash_Round.lua`. `tools/kb_timing.py` counts `lvbash` as a round alias.
 - Docs: `.claude/projects/basher/README.md`, "Alias round (stage A, flag off by default)".
-- Tests: `test_bash_alias_round.lua` (21).
+- Review fixes (tier 1 review of the commit, `docs/reviews/rca-alias-bash-round-2026-12-07.md`): (1) HIGH, a target
+  change no longer sends `clearqueue all` (it deleted a queued shield, prone stand, a pull's `lvmove`, a phial or a
+  DIAGNOSE at each mob's death); it only lets the next rebuild rewrite the body, and calls no requeue. (2) The Magi
+  flood and gust cast clocks and the kite's one-AoE call are stamped from `ataxiaBasher_bashRan` when the body that
+  ran has `cast flood` / ends with `cast gust` (the run line says LVBASH, so triggers `magi_offense_tracking` 030 and
+  036 never fired); both triggers now call `ataxiaBasher_onFloodCast` / `_onGustCast`. (3) New trigger
+  `clean-up/016` on the game's `Queued free commands cleared.` and `All queued commands cleared.` resets the queued
+  flag (a hand-typed `cq all`), and the 1.5 s watchdog also runs from a `tempTimer` armed when `lvbash` is queued
+  (id `ataxiaTemp.bashSend.timer`; killed by the run line and every reset). (4) `bashOff`, `bashSendSeen` and the
+  new clear handler drop a leftover state and send nothing when the class's mode is not alias.
+  The wrapper stamps `bashSend.clearSeenAt` on a clear of ours; a game `cleared` line within 2 s of it, after we
+  already re-queued (`queuedAt` later), is the reply to our own clear and is ignored.
+- Tests: `test_bash_alias_round.lua` (26).
 - UNVERIFIED, no game line in kb/raw: the run line `Running queued free command: LVBASH`, what the no-op body
   (`echo lvbash idle`) prints, a second `queue add free lvbash` while one waits, the order of `freestand` and `free`.
 

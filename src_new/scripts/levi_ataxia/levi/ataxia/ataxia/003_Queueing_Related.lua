@@ -982,6 +982,64 @@ local function bashReady(bs, nowT)
   end
 end
 
+-- Our entry is gone (or never was): the flag, the pull's step out and the watchdog timer go with it.
+local function bashDropQueued(bs)
+  bs.queued, bs.queuedAt, bs.pullAt = false, nil, nil
+  if bs.timer then
+    if killTimer then pcall(killTimer, bs.timer) end
+    bs.timer = nil
+  end
+end
+
+-- The mode is per class, bashSend is global: after a class change the state is left over. Clears it,
+-- sends nothing. Returns true when the mode is not alias (the caller returns at once).
+local function bashStaleState(bs)
+  if ataxiaBasher_bashMode() == "alias" then return false end
+  bashDropQueued(bs)
+  ataxiaTemp.bashSend = nil
+  local rs = ataxiaTemp.roundSend
+  if rs and rs.aliases then rs.aliases[ataxiaBasher_BASH_ALIAS] = nil end
+  return true
+end
+
+-- Balance and equilibrium up, our entry queued and no run line for the watchdog's 1.5 s: the entry is
+-- lost, so the flag drops and the next round queues once more. True when it dropped.
+local function bashWatchdog(bs, nowT)
+  if not (bs.queued and bs.readySince) then return false end
+  local waited = nowT - math.max(bs.readySince, bs.queuedAt or nowT)
+  if waited < ataxiaBasher_BASH_WATCHDOG_SECS then return false end
+  bashDropQueued(bs)
+  bs.n.watchdog = bs.n.watchdog + 1
+  bashRecord("watchdog", string.format("our entry waited %.1f s with balance and equilibrium up and no "
+    .. "LVBASH run line: queued once more", waited))
+  return true
+end
+
+-- The watchdog also runs on its own: a hand-typed `cq all`, or a quiet room, may leave no rebuild to run
+-- it. Armed when we queue lvbash; killed by the run line and by every reset. Not ready: it looks again.
+local bashArmTimer
+local function bashTimerFired(id)
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not (bs and bs.timer == id) then return end
+  bs.timer = nil
+  if bashStaleState(bs) then return end
+  if not bs.queued then return end
+  local nowT = bashNow()
+  bashReady(bs, nowT)
+  if bashWatchdog(bs, nowT) then
+    if ataxiaBasher_requeueNow then ataxiaBasher_requeueNow("our entry did not run") end
+  elseif bs.queued then
+    bashArmTimer(bs)
+  end
+end
+function bashArmTimer(bs)
+  if not tempTimer then return end
+  if bs.timer and killTimer then pcall(killTimer, bs.timer) end
+  local id
+  id = tempTimer(ataxiaBasher_BASH_WATCHDOG_SECS, function() bashTimerFired(id) end)
+  bs.timer = id
+end
+
 -- The basher's attack round (basher/001 ataxiaBasher_assembleAttack). `chain` is the round without the
 -- `stand` the raw line put first. Returns true and the queue line it sent ("" when our entry already
 -- waits), or false and why the caller must send the round raw (the flag, or a chain that cannot be a body).
@@ -1003,15 +1061,7 @@ function ataxiaBasher_bashRound(chain, who)
   end
   local nowT = bashNow()
   bashReady(bs, nowT)
-  if bs.queued and bs.readySince then
-    local waited = nowT - math.max(bs.readySince, bs.queuedAt or nowT)
-    if waited >= ataxiaBasher_BASH_WATCHDOG_SECS then
-      bs.queued, bs.pullAt = false, nil
-      bs.n.watchdog = bs.n.watchdog + 1
-      bashRecord("watchdog", string.format("our entry waited %.1f s with balance and equilibrium up and no "
-        .. "LVBASH run line: queued once more", waited))
-    end
-  end
+  bashWatchdog(bs, nowT)
   if bs.body ~= text then
     send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. text, false)
     bs.body = text
@@ -1026,6 +1076,7 @@ function ataxiaBasher_bashRound(chain, who)
     else
       send(BASH_QUEUE_LINE)
       bs.queued, bs.queuedAt = true, nowT
+      bashArmTimer(bs)
       bs.n.add = bs.n.add + 1
       line = BASH_QUEUE_LINE
     end
@@ -1082,6 +1133,19 @@ function ataxiaBasher_bashCommit(cycle)
   return ataxiaBasher_bashIdle(bs.lastHold or "no attack round this cycle")
 end
 
+-- The Magi room casts, one function each for the two run-line triggers (magi_offense_tracking 030 and 036)
+-- and for ataxiaBasher_bashRan. The run line proves the command RAN, not that the spell succeeded.
+-- Read by the no-proc hold in basher/002 (ataxiaBasher_magiFlood, _magiGust) and the lapse check in
+-- mnemosyne/018_Magi_Kite.lua; the kite's ONE cast (2026-12-04): any AoE in its cast phase steps us out.
+local function bashCastClock(key, which)
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp[key] = getEpoch()
+  local k = ataxia and ataxia.mnemosyne and ataxia.mnemosyne.magiKite
+  if k and k.onCast then pcall(k.onCast, which) end
+end
+function ataxiaBasher_onFloodCast() bashCastClock("floodCastAt", "flood") end
+function ataxiaBasher_onGustCast() bashCastClock("gustCastAt", "gust") end
+
 -- Trigger clean-up/001, "[System]: Running queued <type> command: <CMD>". Ours ran: the next rebuild
 -- queues again. Never here: a queue line inside the trigger would swing twice.
 function ataxiaBasher_bashRan(cmd)
@@ -1090,9 +1154,15 @@ function ataxiaBasher_bashRan(cmd)
   if type(cmd) ~= "string" or not cmd:lower():match("^%s*" .. ataxiaBasher_BASH_ALIAS .. "%s*$") then
     return false, "not our alias"
   end
-  bs.queued, bs.queuedAt, bs.pullAt, bs.readySince = false, nil, nil, nil
+  bashDropQueued(bs)
+  bs.readySince = nil
   bs.ranAt = bashNow()
   bs.n.ran = bs.n.ran + 1
+  -- The run line names LVBASH, not the body, so the two Magi cast triggers (magi_offense_tracking 030,
+  -- 036: `...command: .*CAST FLOOD`) never see it. Read the body that ran instead.
+  local low = (bs.body or ""):lower()
+  if low:find("cast flood", 1, true) then ataxiaBasher_onFloodCast() end
+  if low:gsub("[/;%s]+$", ""):find("cast gust$") then ataxiaBasher_onGustCast() end
   return true
 end
 
@@ -1111,13 +1181,17 @@ end
 -- deletes our entry, so the next rebuild queues it again. True when it reset the flag.
 function ataxiaBasher_bashSendSeen(cmd)
   local bs = ataxiaTemp and ataxiaTemp.bashSend
-  if not (bs and bs.queued) then return false, "no entry of ours is queued" end
+  if not bs then return false, "no entry of ours is queued" end
+  if bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
   if type(cmd) ~= "string" then return false, "not a line" end
   local sep = ataxia and ataxia.settings and ataxia.settings.separator
   if type(sep) == "string" and sep ~= "" and sep ~= ";" then cmd = cmd:gsub((sep:gsub("%p", "%%%0")), ";") end
   for piece in cmd:gmatch("[^;]+") do
     if bashClears(piece) then
-      bs.queued, bs.queuedAt, bs.pullAt = false, nil, nil
+      -- Stamped even with nothing queued: the game answers it with a "cleared" line (clean-up/016).
+      bs.clearSeenAt = bashNow()
+      if not bs.queued then return false, "a clear of ours, and no entry was queued" end
+      bashDropQueued(bs)
       bs.n.reset = bs.n.reset + 1
       bashRecord("reset", "`" .. piece:match("^%s*(.-)%s*$") .. "` deleted our queued entry")
       return true
@@ -1126,15 +1200,39 @@ function ataxiaBasher_bashSendSeen(cmd)
   return false, "the line empties no free queue"
 end
 
+-- The game's answer to a clear of ours arrives after the wrapper reset the flag, and a re-queue may have
+-- come in between: that answer must not reset the new entry (a second `queue add free lvbash` while one
+-- waits is UNVERIFIED in the game).
+local CLEAR_REPLY_SECS = 2
+
 -- Trigger general/003, "[System]: Your queue is full.": our last add may have failed. The trigger then
 -- clears the free queue, which the wrapper reads too; this says why. True when it reset the flag.
 function ataxiaBasher_bashQueueFull()
   local bs = ataxiaTemp and ataxiaTemp.bashSend
   if not (bs and bs.queued) then return false, "no entry of ours was queued" end
   local age = bs.queuedAt and (bashNow() - bs.queuedAt) or 0
-  bs.queued, bs.queuedAt, bs.pullAt = false, nil, nil
+  bashDropQueued(bs)
   bs.n.reset = bs.n.reset + 1
   bashRecord("reset", string.format("the queue was full %.1f s after our add", age))
+  return true
+end
+
+-- Trigger clean-up/016, the game's "Queued free commands cleared." / "All queued commands cleared.": a clear
+-- that did not pass our wrapper (a `cq all` typed by hand) emptied the queue and our entry with it.
+function ataxiaBasher_bashQueueCleared()
+  local bs = ataxiaTemp and ataxiaTemp.bashSend
+  if not bs then return false, "no bash alias in use" end
+  if bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
+  if not bs.queued then return false, "no entry of ours was queued" end
+  local nowT = bashNow()
+  if bs.clearSeenAt and nowT - bs.clearSeenAt <= CLEAR_REPLY_SECS and bs.queuedAt and bs.queuedAt > bs.clearSeenAt then
+    bashRecord("hold", "the game's cleared line is the reply to our own clear, already re-queued")
+    return false, "reply to our own clear, already re-queued"
+  end
+  local age = bs.queuedAt and (nowT - bs.queuedAt) or 0
+  bashDropQueued(bs)
+  bs.n.reset = bs.n.reset + 1
+  bashRecord("reset", string.format("the game cleared the queue %.1f s after our add", age))
   return true
 end
 
@@ -1151,31 +1249,34 @@ function ataxiaBasher_bashHeld(text)
 end
 
 -- The target changed ("changed target": genrunning/002 search_targets and the shield retarget, 016
--- switchTarget). Our body names the old target: rewrite it now (ataxiaBasher_requeueNow). A command the
--- game HOLDS is not in the alias, and only CLEARQUEUE ALL reaches it (the round shim's
--- ataxia_roundTargetChanged above), so it goes when a held command named the target.
+-- switchTarget). Our body names the old target: the next rebuild rewrites it. Nothing is cleared and no
+-- swing is dispatched here. Riders in the body are held nearly every swing, so a `clearqueue all` would
+-- delete a queued shield, a prone stand, a pull's `queue add free lvmove`, a phial or a DIAGNOSE at every
+-- mob's death (docs/reviews/rca-alias-bash-round-2026-12-07.md). A stale held rider that names the dead
+-- target is left to the game: a refusal costs nothing we keep. requeueNow ran a swing from inside
+-- search_targets during a speedwalk tick (genrunning/002:159-162), so it is not called either.
 function ataxiaBasher_bashTargetChanged()
   local bs = ataxiaTemp and ataxiaTemp.bashSend
   if not bs then return false, "no bash alias in use" end
   if ataxiaBasher_bashMode() ~= "alias" then return false, "bashround is raw" end
   if not (ataxiaBasher and ataxiaBasher.enabled) then return false, "the basher is off" end
-  if bs.heldAt and bashNow() - bs.heldAt < ROUND_HELD_SECS then
-    send("clearqueue all", false)
-    bashRecord("reset", "the target changed while the game held a command that named it: clearqueue all")
-  end
   bs.heldAt = nil
-  if ataxiaBasher_requeueNow then return ataxiaBasher_requeueNow("the target changed") end
-  return false, "ataxiaBasher_requeueNow is not loaded"
+  return true
 end
 
 -- Basher off, or `aconfig bashround raw`: the no-op body so a waiting entry runs nothing, and no state.
 -- Guarded both ways: with nothing in use it does nothing.
-function ataxiaBasher_bashOff(why)
+-- `leaving` is the command `aconfig bashround raw`: the mode is raw by then and the alias is still in the game,
+-- so it writes the no-op. Without it a raw mode means a class change left the state behind: it is dropped
+-- and nothing is sent.
+function ataxiaBasher_bashOff(why, leaving)
   local bs = ataxiaTemp and ataxiaTemp.bashSend
   if not bs then return false, "the bash alias was not in use" end
+  if not leaving and bashStaleState(bs) then return false, "bashround is raw for this class: the state was dropped" end
   if bs.body and bs.body ~= ataxiaBasher_BASH_IDLE_BODY then
     send("setalias " .. ataxiaBasher_BASH_ALIAS .. " " .. ataxiaBasher_BASH_IDLE_BODY, false)
   end
+  bashDropQueued(bs)
   ataxiaTemp.bashSend = nil
   local rs = ataxiaTemp.roundSend
   if rs and rs.aliases then rs.aliases[ataxiaBasher_BASH_ALIAS] = nil end
@@ -1206,7 +1307,7 @@ function ataxiaBasher_bashRoundCommand(arg)
   if arg == "alias" or arg == "raw" then
     ataxia.settings.bashDelivery = ataxia.settings.bashDelivery or {}
     ataxia.settings.bashDelivery[class] = arg
-    if arg == "raw" then ataxiaBasher_bashOff("aconfig bashround raw") end
+    if arg == "raw" then ataxiaBasher_bashOff("aconfig bashround raw", true) end
     ataxia_saveSettings(false)
   end
   local mode = ataxiaBasher_bashMode()

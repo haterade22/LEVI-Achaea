@@ -23,6 +23,9 @@ local TRIG = ROOT .. "triggers/levi_ataxia/for_levi/leviticus/"
 local RAN_TRIG = TRIG .. "clean-up/001_Queue_Scanning.lua"
 local FULL_TRIG = TRIG .. "general/003_Clear_Queue.lua"
 local HELD_TRIG = TRIG .. "001_QUEUE_COLOR_BALANCE.lua"
+local CLEARED_TRIG = TRIG .. "clean-up/016_Bash_Queue_Cleared.lua"
+local FLOOD_TRIG = TRIG .. "magi_offense_tracking/030_Flood_Cast.lua"
+local GUST_TRIG = TRIG .. "magi_offense_tracking/036_Gust_Cast.lua"
 local GAG_TRIG = TRIG .. "800_Gag_Round_Alias.lua"
 local CMD_ALIAS = ROOT .. "aliases/levi_ataxia/for_levi/levi_062424/configs/039_Bash_Round.lua"
 
@@ -35,8 +38,9 @@ cecho, decho = function() end, function() end
 local echoed = {}
 ataxiaEcho = function(s) echoed[#echoed + 1] = tostring(s) end
 local timers = 0
-tempTimer = function() timers = timers + 1; return timers end
-killTimer = function() end
+local timerList, killedTimers = {}, {}
+tempTimer = function(t, fn) timers = timers + 1; timerList[#timerList + 1] = { id = timers, t = t, fn = fn }; return timers end
+killTimer = function(id) killedTimers[#killedTimers + 1] = id end
 sendGMCP = function() end
 local saves = 0
 ataxia_saveSettings = function() saves = saves + 1 end
@@ -165,6 +169,7 @@ local function fresh(flag)
   MAP.current = 200
   now = 5000
   echoed, rows, saves = {}, {}, 0
+  timerList, killedTimers = {}, {}
   mock.reset()
 end
 
@@ -431,18 +436,26 @@ describe("the alias path", function()
     same(round(), { "queue add free lvbash" })
   end)
 
-  it("target_change_held_clears_all: a held piece names the old target", function()
+  it("target_change_never_clears: a held piece, a queued shield and a queued lvmove survive", function()
     fresh("alias")
-    round()
+    armPull()
+    round() -- lvbash, then the pull's `queue add free lvmove` behind it
     runTrigger(HELD_TRIG, "KILL 1 was added to your balance queue.")
     target, attackCmd = 2, "kill 2"
-    same(lines(rawCalls(function() fireOurs("changed target") end)),
-      { "clearqueue all", "setalias lvbash stand/kill 2", "queue add free lvbash" })
-    -- With nothing held, only the body is rewritten.
-    fresh("alias")
-    round()
-    target, attackCmd = 2, "kill 2"
-    same(lines(rawCalls(function() fireOurs("changed target") end)), { "setalias lvbash stand/kill 2" })
+    local sent = lines(rawCalls(function() fireOurs("changed target") end))
+    for _, l in ipairs(sent) do
+      expect(l:lower():find("clearqueue", 1, true)).toBeNil()
+      expect(l:lower():find("queue clear", 1, true)).toBeNil()
+      expect(l:lower():find("addclear", 1, true)).toBeNil()
+      expect(l:lower():find("^cq")).toBeNil()
+    end
+    -- The event sends nothing and dispatches no swing; the next rebuild rewrites the body for the new target.
+    same(sent, {})
+    same(round(), { "setalias lvbash stand/kill 2" })
+    -- Our entry and the pull's step out stay queued: nothing reset them.
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    expect(ataxiaTemp.bashSend.pullAt ~= nil).toBeTrue()
+    for _, r in ipairs(rows) do expect(r.act ~= "reset").toBeTrue() end
   end)
 
   it("roundRan_maps_LVBASH: the run line's readers see the chain", function()
@@ -477,6 +490,167 @@ describe("the alias path", function()
       now = now + 0.3
       same(lines(rawCalls(function() ataxiaBasher_attack() end)), { "queue addclearfull freestand legenddeck draw nicator" })
     end
+  end)
+
+  it("magi_aoe_on_lvbash_run_line: a flood or gust body stamps the cast clock and calls the kite", function()
+    local function casts(cmd)
+      fresh("alias")
+      local called = {}
+      ataxia.mnemosyne.magiKite = { onCast = function(w) called[#called + 1] = w end }
+      attackCmd = cmd
+      round()
+      runTrigger(RAN_TRIG, RAN)
+      ataxia.mnemosyne.magiKite = nil
+      return called
+    end
+    same(casts("cast flood"), { "flood" })
+    expect(ataxiaTemp.floodCastAt).toBe(now)
+    expect(ataxiaTemp.gustCastAt).toBeNil()
+    same(casts("cast gust"), { "gust" })
+    expect(ataxiaTemp.gustCastAt).toBe(now)
+    expect(ataxiaTemp.floodCastAt).toBeNil()
+    -- A body with neither does neither.
+    same(casts("kill 1"), {})
+    expect(ataxiaTemp.floodCastAt).toBeNil()
+    expect(ataxiaTemp.gustCastAt).toBeNil()
+    -- A PvP blow at a target is not the boon's room cast.
+    same(casts("cast gust at 1 north"), {})
+    expect(ataxiaTemp.gustCastAt).toBeNil()
+    -- The raw run line still goes through the real triggers, which call the same functions.
+    fresh("alias")
+    runTrigger(FLOOD_TRIG, "[System]: Running queued free command: STAND;CAST FLOOD")
+    expect(ataxiaTemp.floodCastAt).toBe(now)
+    runTrigger(GUST_TRIG, "[System]: Running queued free command: STAND;CAST GUST")
+    expect(ataxiaTemp.gustCastAt).toBe(now)
+  end)
+
+  it("queue_cleared_line_resets: a cq all typed by hand", function()
+    fresh("alias")
+    round()
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    same(round(), { "queue add free lvbash" })
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    same(round(), { "queue add free lvbash" })
+    -- Another queue cleared is not ours.
+    expect(TL.anyMatches(TL.patterns(CLEARED_TRIG), "[System]: Queued balance commands cleared.")).toBeFalse()
+    -- Flag off: nothing.
+    fresh(nil)
+    same(runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared."), {})
+    expect(ataxiaTemp.bashSend).toBeNil()
+  end)
+
+  it("cleared_reply_to_our_clear: no second queue add while ours waits", function()
+    -- (a) our clear, our re-queue, then the game's reply: ignored.
+    fresh("alias")
+    round()
+    send("cq all")
+    now = now + 0.1
+    same(round(), { "queue add free lvbash" })
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    same(round(), {})
+    local said = false
+    for _, r in ipairs(rows) do if r.why:find("reply to our own clear", 1, true) then said = true end end
+    expect(said).toBeTrue()
+    -- (b) no clear of ours: a hand-typed cq all resets, the next rebuild queues once.
+    fresh("alias")
+    round()
+    now = now + 5
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    same(round(), { "queue add free lvbash" })
+    same(round(), {})
+    -- A clear of ours long ago does not shield a later hand-typed one.
+    fresh("alias")
+    round()
+    send("cq all")
+    now = now + 0.1
+    round()
+    now = now + 3
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    -- (c) our clear, the reply before any re-queue: reset (already so), one add after.
+    fresh("alias")
+    round()
+    send("cq all")
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeFalse()
+    same(round(), { "queue add free lvbash" })
+    same(round(), {})
+    -- Our clear sent while nothing was queued still answers with a line, after our re-queue.
+    fresh("alias")
+    round()
+    runTrigger(RAN_TRIG, RAN)
+    send("cq all")
+    now = now + 0.1
+    same(round(), { "queue add free lvbash" })
+    runTrigger(CLEARED_TRIG, "[System]: All queued commands cleared.")
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+  end)
+
+  it("watchdog_timer: a quiet room does not stall; the run line and a reset kill it", function()
+    fresh("alias")
+    round()
+    expect(#timerList).toBe(1)
+    expect(timerList[1].t).toBe(ataxiaBasher_BASH_WATCHDOG_SECS)
+    expect(ataxiaTemp.bashSend.timer).toBe(timerList[1].id)
+    now = now + 1.6
+    local sent = lines(rawCalls(function() timerList[1].fn() end))
+    expect(count(sent, "queue add free lvbash")).toBe(1)
+    expect(ataxiaTemp.bashSend.n.watchdog).toBe(1)
+    -- Balance down: it waits, as the queue does.
+    fresh("alias")
+    round()
+    ataxia.vitals.bal = false
+    now = now + 3
+    same(lines(rawCalls(function() timerList[1].fn() end)), {})
+    expect(ataxiaTemp.bashSend.queued).toBeTrue()
+    -- The run line kills it.
+    fresh("alias")
+    round()
+    local id = ataxiaTemp.bashSend.timer
+    runTrigger(RAN_TRIG, RAN)
+    expect(killedTimers[#killedTimers]).toBe(id)
+    expect(ataxiaTemp.bashSend.timer).toBeNil()
+    -- A reset kills it.
+    fresh("alias")
+    round()
+    id = ataxiaTemp.bashSend.timer
+    runTrigger(CLEARED_TRIG, "[System]: Queued free commands cleared.")
+    expect(killedTimers[#killedTimers]).toBe(id)
+    expect(ataxiaTemp.bashSend.timer).toBeNil()
+    -- A timer that fires with nothing queued does nothing.
+    fresh("alias")
+    round()
+    local fn = timerList[1].fn
+    runTrigger(RAN_TRIG, RAN)
+    now = now + 3
+    same(lines(rawCalls(function() fn() end)), {})
+  end)
+
+  it("class_change_leftover_state: bashOff and the wrapper stay silent in raw mode", function()
+    fresh("alias")
+    round()
+    ataxia.settings.bashDelivery.runewarden = "raw" -- the class changed; bashSend is global
+    local sent = lines(rawCalls(function()
+      local ok, why = ataxiaBasher_bashOff("the basher is off")
+      expect(ok).toBeFalse()
+      expect(type(why)).toBe("string")
+    end))
+    same(sent, {})
+    expect(ataxiaTemp.bashSend).toBeNil()
+    fresh("alias")
+    round()
+    ataxia.settings.bashDelivery.runewarden = "raw"
+    rows = {}
+    local ok, why = ataxiaBasher_bashSendSeen("cq all")
+    expect(ok).toBeFalse()
+    expect(type(why)).toBe("string")
+    expect(ataxiaTemp.bashSend).toBeNil()
+    for _, r in ipairs(rows) do expect(r.act ~= "reset").toBeTrue() end
   end)
 
   it("gag800_has_lvbash", function()

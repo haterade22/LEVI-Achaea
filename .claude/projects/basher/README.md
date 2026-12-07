@@ -215,3 +215,21 @@ characters goes raw for that round. The basher off and `aconfig bashround raw` w
 state. Everything else that sends `addclearfull` or `cq all` (the class cure, riders, the bloodshield, the
 reflection cast, the flee, the swarm, PvP) stays raw and is read by the wrapper. Records: the decision log,
 system `bashround`.
+
+Review fixes (`docs/reviews/rca-alias-bash-round-2026-12-07.md`):
+- **A target change clears nothing** (`ataxiaBasher_bashTargetChanged`): riders in the body are held nearly every swing,
+  so a `clearqueue all` there deleted a queued shield, prone stand, a pull's `lvmove`, a phial or a DIAGNOSE. The next
+  rebuild rewrites the body; a stale held rider that names the dead target is left to the game. No requeue is called
+  (it dispatched a swing from inside `search_targets` during a speedwalk tick, `genrunning/002:159-162`).
+- **The run line says LVBASH**, so `ataxiaBasher_bashRan` reads the body that ran: `cast flood` or a body ending in
+  `cast gust` calls `ataxiaBasher_onFloodCast` / `_onGustCast`, the same functions the Magi triggers
+  (`magi_offense_tracking` 030, 036) call for a raw run line (cast clocks, the kite's one-AoE call).
+- **The queued flag also drops** on the game's `Queued free commands cleared.` / `All queued commands cleared.`
+  (trigger `clean-up/016` -> `ataxiaBasher_bashQueueCleared`: a `cq all` typed by hand bypasses the wrapper), and the
+  watchdog runs from a 1.5 s `tempTimer` armed when `lvbash` is queued (`ataxiaTemp.bashSend.timer`; killed by the run
+  line and each reset; when it fires and the entry is lost it calls `ataxiaBasher_requeueNow`). The game's reply to
+  a clear of OURS must not reset a re-queued entry: the wrapper stamps `bashSend.clearSeenAt`, and a `cleared` line
+  within 2 s of it with `queuedAt` later is ignored (why-row "reply to our own clear, already re-queued").
+- **Mode is per class, `bashSend` is global:** `bashOff`, `bashSendSeen` and the clear handler drop a leftover state and
+  send nothing when `ataxiaBasher_bashMode()` is not alias. `aconfig bashround raw` passes `leaving = true` to
+  `bashOff`, so it still writes the no-op body.
