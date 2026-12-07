@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-12-07 - vNEXT: Maklak's Promise scores as an escape defence
+
+**What changed.** On the boon screen, Maklak's Promise ("Non-boss denizens can now be impeded by icewalls.") scores 50
+more while we hold Bracers of Frost and do not hold the boon. Its row says "icewall escape: non-boss denizens cannot
+follow". Without the bracers it scores as before and says "no Bracers of Frost: no icewall, so it does nothing for us".
+
+**Why.** The maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a
+defensive boon for our system to be able to put up icewalls and escape when needed to". Our swarm escape and hit and run
+already wall the door with it (mnemosyne/009 `S._maklakWalls`); only the score treated it as plain utility.
+
+**How.** `M.BOON_WEIGHTS.escapeWall` (50) in mnemosyne/014, by name, like `ownFood`. The bracers check is the swarm's
+own (`S._bracers("frost")`), else `ataxia_bracers("frost")`. Test: test_mnemosyne.lua, "Maklak's Promise: an escape
+wall ...".
+
 ## 2026-12-07 - vNEXT: the boon screen counts Fae-Lapse's amnesia and Oracle's dodges
 
 **What changed.** A new trigger (`highlighting/078`) counts each Fae-Lapse amnesia line in the wade log and paints it goldenrod. A

@@ -98,6 +98,10 @@ M.BOON_WEIGHTS = {
   -- higher wades, it means we dont need to bring in outside food, just eat corpses to stay full"; "should be weighted higher").
   ownFood = 60,             -- Obligate Carnivore while we do not hold it
   ownFoodShort = 60,        -- ...and more while the food banner has a sign (M.foodBannerFacts)
+  -- AN ESCAPE WALL (the maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a
+  -- defensive boon for our system to be able to put up icewalls and escape when needed"). With it our icewall stops non-boss
+  -- denizens, so the swarm escape and the hit and run shed their followers (009 S._maklakWalls). Only with Bracers of Frost.
+  escapeWall = 50,          -- Maklak's Promise while we do not hold it and we hold Bracers of Frost
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
   -- effective but you gain no health or mana from moss or potash" -- it tied Healing Metabolism at
@@ -390,6 +394,21 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     add(r, W.ownFood, "food from corpses: no outside food in deep wades")
     r.effects[#r.effects + 1] = "food from corpses"
     if M.foodBannerFacts and M.foodBannerFacts() then add(r, W.ownFoodShort, "we are short of food now") end
+  end
+
+  -- An escape wall (W.escapeWall) -- by name. The game calls it Utility; for us it is a defence.
+  if name == "Maklak's Promise" and not ctx.held[name] then
+    -- The swarm's own check (009 S._bracers: the configured id, else the artefact); the plain one before 009 loads.
+    local S = M.swarm
+    local frost
+    if S and S._bracers then frost = S._bracers("frost")
+    elseif ataxia_bracers then frost = ataxia_bracers("frost") end
+    if frost ~= nil then
+      add(r, W.escapeWall, "a defence for us: our icewall stops the followers when we escape")
+      r.effects[#r.effects + 1] = "icewall escape: non-boss denizens cannot follow"
+    else
+      r.effects[#r.effects + 1] = "no Bracers of Frost: no icewall, so it does nothing for us"
+    end
   end
 
   -- A partner we already hold (v4.7.368) -- by name, before the description check.

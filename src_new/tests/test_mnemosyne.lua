@@ -10280,6 +10280,30 @@ describe("boon combos", function()
     ataxiaTemp.foodTrouble = saved
   end)
 
+  -- The maintainer, 2026-12-07, on Maklak's Promise at score 28: "I know this says utility but to us it is a defensive boon
+  -- for our system to be able to put up icewalls and escape when needed to".
+  it("Maklak's Promise: an escape wall scores 50 more with Bracers of Frost, nothing without them or once held", function()
+    local TEXT = "Non-boss denizens can now be impeded by icewalls." -- the boon screen, 2026-12-07
+    local lib = { ["Maklak's Promise"] = { description = TEXT, category = "Utility", rarity = "rare" },
+                  ["Plain Utility"] = { description = "Your steps are lighter.", category = "Utility", rarity = "rare" } }
+    local savedBracers = ataxia_bracers
+    withLibrary(lib, function()
+      ataxia_bracers = function(kind, id) return kind == "frost" and "bracers417868" or nil end
+      local mk = holding({}, function() return M.scoreBoon("Maklak's Promise") end)
+      local plain = holding({}, function() return M.scoreBoon("Plain Utility") end)
+      expect(mk.score - plain.score).toBe(50)
+      expect(table.concat(mk.effects, " "):find("icewall escape", 1, true) ~= nil).toBeTrue()
+      ataxia_bracers = function() return nil end
+      local bare = holding({}, function() return M.scoreBoon("Maklak's Promise") end)
+      expect(bare.score).toBe(plain.score)
+      expect(table.concat(bare.effects, " "):find("no Bracers of Frost", 1, true) ~= nil).toBeTrue()
+      ataxia_bracers = function(kind, id) return kind == "frost" and "bracers417868" or nil end
+      local held = holding({ "Maklak's Promise" }, function() return M.scoreBoon("Maklak's Promise") end)
+      expect(table.concat(held.effects, " "):find("icewall escape", 1, true)).toBeNil()
+    end)
+    ataxia_bracers = savedBracers
+  end)
+
   -- v4.7.363, user: "the best boon or gravedigger should be highest in score"
   it("Death's Demise and Gravedigger top any offer -- unless we hold the other", function()
     local lib = {
