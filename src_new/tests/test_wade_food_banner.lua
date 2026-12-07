@@ -83,6 +83,8 @@ local function reset()
   clock = 10000
   ataxiaTemp = {}
   ataxia.settings.hornAuto = nil
+  ataxia.afflictions = {}
+  ataxiaBasher.inMnemosyne = true
   gmcp.Char.Afflictions = nil
   M._capturing, M._captureForceFinish, M._lastAdvice = false, nil, nil
   M.history = M.history or {}
@@ -163,8 +165,27 @@ describe("the boon screen after we pass out in a climb", function()
   it("does not count a pass-out outside of a climb", function()
     reset()
     M.run.active = false
+    ataxiaBasher.inMnemosyne = false
     affAdd("unconsciousness")
     expect(ataxiaTemp.foodTrouble).toBeNil()
+  end)
+
+  it("counts a pass-out in the tower while the run record is off (a reload mid-ripple)", function()
+    reset()
+    M.run.active = false
+    affAdd("unconsciousness")
+    expect(ataxiaTemp.foodTrouble.passedOut).toBe(1)
+  end)
+
+  it("prints the banner also when the ranking above it fails", function()
+    reset()
+    affAdd("unconsciousness")
+    local realRank = M.rankOffer
+    M.rankOffer = function() error("ranking broke") end
+    local ok = pcall(M.offerSummary, offer())
+    M.rankOffer = realRank
+    expect(ok).toBeFalse()
+    expect(printed():find(BANNER, 1, true) ~= nil).toBeTrue()
   end)
 end)
 
@@ -177,6 +198,42 @@ describe("the other signs", function()
     hungerRow()
     M.offerSummary(offer())
     expect(printed():find("FOOD -- starving: 2", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("a starving row counts also with the horn switched off", function()
+    reset()
+    ataxia.settings.hornAuto = false
+    hungerRow()
+    expect(ataxiaTemp.foodTrouble.starving).toBe(1)
+    expect(#mock.sent_commands).toBe(0)
+  end)
+
+  it("a probe that lists an item counts nothing", function()
+    reset()
+    ataxia_hornFeed("test", true)
+    for _, t in pairs(mock.active_triggers) do
+      if type(t.callback) == "function" then
+        matches = { '"loaf545957"            a small loaf of waybread', "loaf545957", "a small loaf of waybread" }
+        t.callback()
+        matches = nil
+      end
+    end
+    for id, t in pairs(mock.active_timers) do
+      mock.active_timers[id] = nil
+      if t.callback then t.callback() end
+    end
+    expect(ataxiaTemp.foodTrouble).toBeNil()
+  end)
+
+  it("a silent probe while unconscious is no horn-empty sign (the game refuses the probe)", function()
+    reset()
+    ataxia.afflictions = { unconsciousness = true }
+    ataxia_hornFeed("test", true)
+    for id, t in pairs(mock.active_timers) do
+      mock.active_timers[id] = nil
+      if t.callback then t.callback() end
+    end
+    expect(ataxiaTemp.foodTrouble).toBeNil()
   end)
 
   it("a horn probe that lists nothing counts as horn empty", function()

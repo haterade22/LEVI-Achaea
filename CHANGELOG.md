@@ -16,10 +16,13 @@ stock up on food. Make it big so I can see it while multitasking." The horn feed
 holds six charges, and a long wade can use them all. The boon screen is the one pause in a climb.
 
 **How.** `misc_scripts/022`: `ataxia_foodTrouble(kind)` counts on `ataxiaTemp.foodTrouble` (never saved);
-a GMCP `Char.Afflictions.Add` handler counts "unconsciousness" only while a climb is active;
-`ataxia_hornOnHungry` and the horn probe's empty backstop count the other two. `mnemosyne/014`:
-`M.foodBanner` at the end of `M.offerSummary`. `mnemosyne/004`: `onRunStart`, `onRunPause` and `onRunEnd`
-clear the counts. Tests: `test_wade_food_banner.lua` (8 cases; each part broken back fails a case).
+a GMCP `Char.Afflictions.Add` handler counts "unconsciousness" only in the tower (the run record or the
+basher's place flag); trigger 374 counts a starving state before its horn switch, so a player with the
+horn off is warned too; the horn probe's empty backstop counts "horn empty", but not while we are
+unconscious or asleep. `mnemosyne/014`: `M.foodBanner` after `M.offerSummary`'s block, also when that
+block fails. `mnemosyne/004`: `onRunStart`, `onRunPause` and `onRunEnd` clear the counts.
+Tests: `test_wade_food_banner.lua` (13 cases; each part broken back fails a case). The review (one Opus
+reviewer, tier 1) found no CRITICAL or HIGH; its four LOW findings are fixed here.
 
 ## 2026-12-07 - v4.7.619: two wade death fixes: the hit and run under Bravado, and a room that panicked us twice
 

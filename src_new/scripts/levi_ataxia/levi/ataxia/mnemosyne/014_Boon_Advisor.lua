@@ -971,7 +971,16 @@ function M.foodBanner()
 end
 
 -- The block printed once the offer's boons are contemplated (or at once, when no contemplate ran).
+local offerSummaryBody
 function M.offerSummary(list)
+  -- The food banner prints also when the block above it fails (review 2026-12-07): it is the alarm.
+  local ok, ranked = pcall(offerSummaryBody, list)
+  pcall(M.foodBanner)
+  if not ok then error(ranked, 0) end
+  return ranked
+end
+
+offerSummaryBody = function(list)
   local W, class = M.boonWeights()
   local ctx = M._advisorContext()
   local ranked = M.rankOffer(list, ctx, W)
@@ -1032,8 +1041,6 @@ function M.offerSummary(list)
     M.echo("<yellow>Every option is weak<reset> -- consider <white>BOON REROLL<reset> ("
       .. M._rerollsLeft .. " left).")
   end
-  -- Food trouble (misc_scripts/022): last, so it is the block in view. Its failure costs only itself.
-  pcall(M.foodBanner)
   -- `recommend` is the name the cape pick (021) claims; false when every option has a problem.
   M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
                     recommend = (not allBlocked) and best.name or false,

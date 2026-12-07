@@ -76,7 +76,10 @@ function ataxia_hornFeed(reason, force)
       if ataxiaEcho then
         ataxiaEcho("<red>Horn of plenty: no items listed<reset> -- is the horn carried and stocked?")
       end
-      ataxia_foodTrouble("hornEmpty") -- the boon screen says: still the wade and restock (below)
+      -- The boon screen says: still the wade and restock (below). Not while we cannot act: the game
+      -- refuses the probe then, and its silence says nothing about the horn (review 2026-12-07).
+      local a = ataxia.afflictions or {}
+      if not (a.unconsciousness or a.asleep or a.sleeping) then ataxia_foodTrouble("hornEmpty") end
     end
     hornCleanup()
   end)
@@ -282,7 +285,6 @@ function ataxia_hornOnHungry(state)
   local nowT = getEpoch()
   if (nowT - (tonumber(ataxiaTemp.starvingRespondAt) or 0)) < STARVING_RETRY then return false end
   ataxiaTemp.starvingRespondAt = nowT
-  ataxia_foodTrouble("starving") -- one per 5 s episode, for the boon screen (below)
   if mnemObligateCarnivore and ataxia_carnivoreEat(state or "hungry", true) then return true end
   return ataxia_hornFeed(state or "hungry")
 end
@@ -369,8 +371,9 @@ end
 -- Three signs are counted on `ataxiaTemp.foodTrouble`:
 --   passedOut  GMCP Char.Afflictions.Add "unconsciousness" while a climb is active (handler at the end)
 --   starving   a starvation state: SCORE's emergency hunger words or the standing hunger lines
---              (ataxia_hornOnHungry, after its 5 s throttle, so one episode counts once)
---   hornEmpty  PROBE HORN listed no item (ataxia_hornFeed's backstop)
+--              (trigger 374 calls ataxia_foodStarvingSeen first, also with the horn switched off;
+--              one count per 5 s, so a burst of rows counts once)
+--   hornEmpty  PROBE HORN listed no item (ataxia_hornFeed's backstop), not while we cannot act
 -- The boon screen (mnemosyne/014 M.offerSummary) prints a DANGER banner while any is counted. WADE STILL,
 -- the run's end and the next run's start clear it (mnemosyne/004): the player went out for food.
 -- Session state on ataxiaTemp: it is never saved.
@@ -383,17 +386,35 @@ function ataxia_foodTrouble(kind)
   return t[kind]
 end
 
+-- From trigger 374, before its hornAuto gate: `state` is the SCORE word, or nil for a standing hunger line.
+local STARVING_COUNT_GAP = 5
+function ataxia_foodStarvingSeen(state)
+  if state ~= nil then
+    state = tostring(state):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if not EMERGENCY_HUNGER[state] then return false end
+  end
+  ataxiaTemp = ataxiaTemp or {}
+  local nowT = getEpoch()
+  if (nowT - (tonumber(ataxiaTemp.starvingCountAt) or 0)) < STARVING_COUNT_GAP then return false end
+  ataxiaTemp.starvingCountAt = nowT
+  ataxia_foodTrouble("starving")
+  return true
+end
+
 function ataxia_foodTroubleClear()
   if ataxiaTemp then ataxiaTemp.foodTrouble = nil end
 end
 
--- The GMCP affliction, in the tower only: a pass-out outside of a climb has no boon screen to warn.
+-- The GMCP affliction, in the tower only: a pass-out outside of a climb has no boon screen to warn. The run
+-- record can be off for a while inside (a reload mid-ripple, a failed /run_start), so the basher's own place
+-- flag also counts, as onBoonsOffered (mnemosyne/004) uses it (review 2026-12-07).
 function ataxia_foodTroubleOnAff()
   local add = gmcp and gmcp.Char and gmcp.Char.Afflictions and gmcp.Char.Afflictions.Add
   local name = type(add) == "table" and tostring(add.name or ""):lower() or ""
   if name ~= "unconsciousness" then return false end
   local M = ataxia and ataxia.mnemosyne
-  if not (M and M.run and M.run.active) then return false end
+  local inClimb = (M and M.run and M.run.active) or (ataxiaBasher and ataxiaBasher.inMnemosyne)
+  if not inClimb then return false end
   ataxia_foodTrouble("passedOut")
   return true
 end

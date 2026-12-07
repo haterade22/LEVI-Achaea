@@ -60,6 +60,8 @@ patterns:
 -- Patterns 2-4 are the standing hunger warnings -- always an emergency. If the exact wording
 -- differs in play, add it here; the mechanism is already correct. The 5s re-fire throttle
 -- moved into `ataxia_hornOnHungry` in v4.7.303 so a SCORE reading is never swallowed by it.
+-- The boon screen's food count (misc_scripts/022) comes first: a player with the horn off starves too.
+if ataxia_foodStarvingSeen then ataxia_foodStarvingSeen(matches[2]) end
 if ataxia.settings.hornAuto == false then return end
 local outcome
 if matches[2] then
