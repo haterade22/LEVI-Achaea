@@ -8,7 +8,8 @@
 the log) and each extra cure of Sohtanate's Suffering (`focusx`; a new trigger `highlighting/080` on "Your intense focus lifts another
 malady from your mind."). The boon screen shows `Sohtanate's Suffering: we FOCUS 2.7 times a ripple (304 in 112 ripples); it cured 2 more
 in 2 FOCUS while held`. The score changes: the gain is our FOCUS rate times 8 (`focusCure`), and the stupidity cost is 15 times how often
-stupidity comes (`focusStupidity`), instead of half the score plus 35. Without enough data (30 ripples of 3 wades) it is scored as before.
+stupidity comes (`focusStupidity`), instead of half the score plus 35. The gain counts only the share of FOCUS that got the extra
+cure (measured from 20 FOCUS held, else an unmeasured 0.5, marked "estimate"), and not at all for a boon already held. Without enough data (30 ripples of 3 wades) it is scored as before.
 
 **Why.** The maintainer, 2026-12-07, on "Sohtanate's Suffering Defence uncommon score -14 ... cost: stupidity -- NOT immune": "How many
 times have we focused overall and cured two afflictions? Whats the usuage of this boon? Does that impact the weight, I think it should"

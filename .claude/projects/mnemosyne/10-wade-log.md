@@ -359,8 +359,12 @@ the ripple):
   (the second half: the ripples in which we held it). **It scores** (014, `W.focusCure` = 8 for each extra cure a ripple, `W.focusStupidity` = 15
   at a stupidity share of `immunityShare`): the gain is the FOCUS rate times 8; the cost "stupidity" is not the flat charge of a
   permanent affliction but 15 times how often stupidity comes (`ataxiaWades.affRate`, the immunity rule, 0.25 to 1.5 times), both from
-  30 recorded ripples of 3 wades (`R.focusRate`, the `focus` key of `insights.json`). Without that data the score is as for any boon
-  with a cost. UNVERIFIED: the size of both weights, and what "muddled further" does to stupidity.
+  30 recorded ripples of 3 wades (`R.focusRate`, the `focus` key of `insights.json`). The gain counts only the FOCUS that got the
+  extra cure: the boon cures one more only when a second mental affliction is there. The share is `focusx / focus` of the ripples that
+  held it (`R.focusHeld`) from 20 FOCUS held (`W.focusHeldLeast`), else a fixed `W.focusShareGuess` = 0.5, UNMEASURED, and the reason
+  says "estimate". A boon already held (an echo) gets no gain. Without the data the score is as for any boon with a cost.
+  **The limit:** the count is on the FOCUS line, not on its outcome; the variants (Scrambledbrains, Fulminated) are UNVERIFIED.
+  Also UNVERIFIED: the size of both weights, and what "muddled further" does to stupidity.
 - **Legacy, Necrotic Aura and the cleave see only the basher's attacks**: their triggers (`denizen_attacks_misc_lines/021`, `024`, `026`)
   sit in the folder "Denizen Attacks / Misc Lines", which is on only while the basher is (`genrunning/003`). An attack made with the
   basher off counts in `nb`, and `wade_stats.procs` takes their base as `atk - nb` (`FOLDER_GATED`).

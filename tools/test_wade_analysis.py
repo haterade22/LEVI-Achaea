@@ -1663,7 +1663,7 @@ class CritAndProcs(unittest.TestCase):
         self.assertEqual(line, "Sohtanate's Suffering: we FOCUS 3.0 times a ripple (9 in 3 ripples); it cured 2 more in 2 FOCUS while held")
         e = report.hits_export({"focus": {"Magi": c}})
         self.assertEqual(e["procs"]["Magi"]["Sohtanate's Suffering"], line)
-        self.assertEqual(e["focus"], {"Magi": {"rate": 3.0, "n": 3, "w": 1}})
+        self.assertEqual(e["focus"], {"Magi": {"rate": 3.0, "n": 3, "w": 1, "x": {"Sohtanate's Suffering": {"focus": 2, "extra": 2}}}})
 
     def test_focus_line_when_the_boon_was_never_held(self):
         d = self.focus_data()

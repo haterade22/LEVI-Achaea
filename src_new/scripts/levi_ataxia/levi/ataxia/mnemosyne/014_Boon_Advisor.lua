@@ -110,6 +110,11 @@ M.BOON_WEIGHTS = {
   -- we are stupid: the flat charge for a permanent affliction does not fit, so with data the cost is focusStupidity times how often
   -- stupidity comes (the immunity rule). Without data both are skipped and the cost is as for any boon.
   focusCure = 8,            -- per extra cure a ripple
+  -- The boon cures one more ONLY when a second mental affliction is there, so not every FOCUS gets it. The share that did, while we
+  -- held it, is focusx / focus (020). Below focusHeldLeast FOCUS while held that share is noise (a handful of uses), so a fixed
+  -- estimate is used: focusShareGuess, UNMEASURED (the share of FOCUS with 2+ mental afflictions on us is not recorded), kept low.
+  focusHeldLeast = 20,
+  focusShareGuess = 0.5,
   focusStupidity = 15,      -- the stupidity cost at a rate of immunityShare (it scales like an immunity, immunityLeast to immunityMost)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
@@ -600,10 +605,17 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   if name == "Sohtanate's Suffering" then
     local frate, fn, fw = nil, 0, 0
     if ataxiaWades and ataxiaWades.focusRate then frate, fn, fw = ataxiaWades.focusRate(ctx.class) end
-    if frate and fn >= W.immunityRipples and fw >= W.immunityWades then
-      add(r, frate * W.focusCure, string.format("we FOCUS %.1f times a ripple: one more cure each", frate))
-      r.effects[#r.effects + 1] = string.format("+1 mental cure a FOCUS (%.1f a ripple)", frate)
+    -- Not when we hold it: an echo of a held boon must not earn the gain again (as Maklak's Promise, Obligate Carnivore).
+    if frate and fn >= W.immunityRipples and fw >= W.immunityWades and not ctx.held[name] then
+      local hf, hx = 0, 0
+      if ataxiaWades.focusHeld then hf, hx = ataxiaWades.focusHeld(ctx.class, name) end
+      local share, how = W.focusShareGuess, "estimate"
+      if hf >= W.focusHeldLeast then share, how = math.min(1, hx / hf), "measured" end
+      add(r, frate * share * W.focusCure, string.format("we FOCUS %.1f times a ripple, an extra cure in %d%% (%s)",
+        frate, math.floor(share * 100 + 0.5), how))
+      r.effects[#r.effects + 1] = string.format("+1 mental cure in %d%% of FOCUS (%s)", math.floor(share * 100 + 0.5), how)
     end
+    -- topExtra (the x3 for our top types) cannot apply here: the boon has no resistance. So the skipped costsOpen branch loses nothing.
     focusStupid = true
   end
 

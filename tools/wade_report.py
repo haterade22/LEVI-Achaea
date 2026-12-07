@@ -298,7 +298,9 @@ def hits_export(a):
     out = {"off": off}
     out.update({"abil": abil} if abil else {})
     out.update({"procs": {c: v for c, v in procs.items() if v}} if any(procs.values()) else {})
-    out.update({"focus": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"]} for c, v in foc.items()}} if foc else {})
+    out.update({"focus": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"],
+                                  "x": {b: {"focus": x["focus"], "extra": x["extra"]} for b, x in v["boons"].items()}}
+                          for c, v in foc.items()}} if foc else {})
     return out
 
 

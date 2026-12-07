@@ -1606,9 +1606,9 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
   -- ripples (a share of 0.41); we FOCUS 2.7 times a ripple over 112 ripples of 5 wades. immunityShare 0.2, so stupidity counts
   -- min(1.5, 0.41 / 0.2) = 1.5 times: cost 15 x 1.5 = 22.5. Gain 8 x 2.7 = 21.6. A part is rounded (add): +22 and -22.
   local SOH = { ["Sohtanate's Suffering"] = "Focusing your mind cures an additional mental affliction, but all stupidity you labour under shall be muddled further." }
-  local function sohIns(rate, stupid)
+  local function sohIns(rate, stupid, held)
     local ins = file(45)
-    ins.focus = rate and { Magi = { rate = rate, n = 112, w = 5 } } or nil
+    ins.focus = rate and { Magi = { rate = rate, n = 112, w = 5, x = held and { ["Sohtanate's Suffering"] = held } or nil } } or nil
     ins.affn, ins.affw = 114, 5
     ins.affs = stupid and { stupidity = { "came in 47 of 114 recorded ripples (41%), 215 times", stupid, 0.41 } } or nil
     return ins
@@ -1617,10 +1617,26 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
   it("Sohtanate's Suffering with data: the gain is our FOCUS rate, the cost is how often stupidity comes", function()
     local _, score, parts = offer(sohIns(2.7, 0.41), SOH)
     local p = parts["Sohtanate's Suffering"]
-    expect(p["we FOCUS 2.7 times a ripple: one more cure each"]).toBe(22)
+    expect(p["we FOCUS 2.7 times a ripple, an extra cure in 50% (estimate)"]).toBe(11)   -- 2.7 x 0.5 x 8 = 10.8: no FOCUS while held yet
     expect(p["stupidity is muddled further: it comes in 41% of ripples"]).toBe(-22)
     expect(p["costs stupidity and you are not immune"]).toBeNil()     -- the flat charge is not made as well
-    expect(score["Sohtanate's Suffering"]).toBe(10 + 22 - 22)    -- categoryUnknown 10
+    expect(score["Sohtanate's Suffering"]).toBe(10 + 11 - 22)    -- categoryUnknown 10
+  end)
+
+  it("Sohtanate's Suffering: the share of FOCUS that got an extra cure is measured from 20 FOCUS held, else estimated", function()
+    local _, _, parts = offer(sohIns(2.7, 0.41, { focus = 40, extra = 10 }), SOH)          -- 10 / 40 = 25%: 2.7 x 0.25 x 8 = 5.4
+    expect(parts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple, an extra cure in 25% (measured)"]).toBe(5)
+    _, _, parts = offer(sohIns(2.7, 0.41, { focus = 19, extra = 19 }), SOH)               -- 19 FOCUS held: below the floor of 20
+    expect(parts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple, an extra cure in 50% (estimate)"]).toBe(11)
+    _, _, parts = offer(sohIns(2.7, 0.41, { focus = 20, extra = 20 }), SOH)               -- exactly 20, all with an extra: 100%
+    expect(parts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple, an extra cure in 100% (measured)"]).toBe(22)
+  end)
+
+  it("Sohtanate's Suffering held already (an echo of it): no gain again", function()
+    local _, _, parts = offer(sohIns(2.7, 0.41), SOH, nil, function()
+      ataxia.mnemosyne._heldBoons = function() return { ["Sohtanate's Suffering"] = true } end
+    end)
+    for why in pairs(parts["Sohtanate's Suffering"]) do expect(why:find("we FOCUS", 1, true)).toBeNil() end
   end)
 
   it("Sohtanate's Suffering with no data scores as any boon with a cost: half and a flat charge", function()
@@ -1631,8 +1647,8 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     local thin = sohIns(2.7, 0.41)
     thin.affn = 20                                                      -- stupidity has a row, but of 20 ripples: below the 30 that count
     local _, thinScore, thinParts = offer(thin, SOH)
-    expect(thinParts["Sohtanate's Suffering"]["costs stupidity and you are not immune"]).toBe(-51)   -- half of 10 + 22 = 32 is 16, and 35
-    expect(thinParts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple: one more cure each"]).toBe(22)   -- its n is 112
+    expect(thinParts["Sohtanate's Suffering"]["costs stupidity and you are not immune"]).toBe(-46)   -- half of 10 + 11 = 21 is 11 (10.5 rounds up), and 35
+    expect(thinParts["Sohtanate's Suffering"]["we FOCUS 2.7 times a ripple, an extra cure in 50% (estimate)"]).toBe(11)   -- its n is 112
     local _, _, parts2 = offer(sohIns(2.7, nil), SOH)                  -- a FOCUS rate, no stupidity row: gain, and the flat cost
     expect(parts2["Sohtanate's Suffering"]["costs stupidity and you are not immune"] ~= nil).toBeTrue()
   end)

@@ -1132,6 +1132,14 @@ function R.focusRate(class)
   return tonumber(row.rate), tonumber(row.n) or 0, tonumber(row.w) or 0
 end
 
+-- What a FOCUS boon gave while we held it, for one class: the FOCUS in those ripples and the extra cures (0, 0 when none). The analysis's `x`.
+function R.focusHeld(class, boon)
+  local row = ofClass(R.insights().focus, class)
+  local x = type(row) == "table" and type(row.x) == "table" and row.x[boon]
+  if type(x) ~= "table" then return 0, 0 end
+  return tonumber(x.focus) or 0, tonumber(x.extra) or 0
+end
+
 -- OUR HITS, as the analysis measured them for one class (wade_stats.offence): the row of the deepest start ripple (1, 11, 21,
 -- 31) at or below `ripple` that has `least` recorded ripples, else nil and the number of ripples recorded from ripple 1 on (the
 -- screen says "N of 10"). A row: n, w, atk (attacks a ripple), kills (a ripple), apk (attacks a kill), p (crit attacks / attacks),
