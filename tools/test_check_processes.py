@@ -19,6 +19,8 @@ class Judges(unittest.TestCase):
         self.assertEqual(cp.judge_runs(list(reversed(ok)))[0], "FAIL", "the newest run failed")
         self.assertEqual(cp.judge_runs([{"status": "in_progress"}])[0], "UNVERIFIED")
         self.assertEqual(cp.judge_runs(None)[0], "UNVERIFIED")
+        cancelled = [{"status": "completed", "conclusion": "cancelled", "createdAt": "c"}] + ok
+        self.assertEqual(cp.judge_runs(cancelled), ("OK", "last b success; 1 of 2 failed"), "a cancelled run is no answer")
 
     def test_task(self):
         self.assertEqual(cp.judge_task({"found": True, "last": NOW - 600, "result": 0}, 900, NOW)[0], "OK")
@@ -28,6 +30,7 @@ class Judges(unittest.TestCase):
         self.assertEqual(cp.judge_task({"found": False}, 900, NOW)[0], "FAIL")
         self.assertEqual(cp.judge_task({"found": True, "state": "Disabled", "result": 0}, 900, NOW)[0], "LATE")
         self.assertEqual(cp.judge_task(None, 900, NOW)[0], "UNVERIFIED")
+        self.assertEqual(cp.judge_task({"found": True, "last": None, "result": 0x41303}, 900, NOW)[0], "LATE", "never ran yet")
 
     def test_refresh(self):
         log = ("--- 2026-12-04 05:20 run\nreview opened pull request 178\n"
@@ -56,6 +59,9 @@ class Judges(unittest.TestCase):
         self.assertEqual(cp.judge_update("4.7.618", "4.7.618")[0], "OK")
         self.assertEqual(cp.judge_update("4.7.99", "4.7.100")[0], "LATE", "versions compare as numbers, not text")
         self.assertEqual(cp.judge_update(None, "4.7.618")[0], "UNVERIFIED")
+        self.assertEqual(cp.judge_update("4.7.618", "dmap-v1.0.0")[0], "UNVERIFIED", "another release is no version")
+        self.assertEqual(cp.judge_written(None, NOW, "x")[0], "FAIL")
+        self.assertEqual(cp.judge_written(None, NOW, "x", home_seen=False)[0], "UNVERIFIED", "the profile is not on this machine")
         self.assertEqual(cp.judge_written(NOW - 3600, NOW, "x")[0], "OK")
         self.assertEqual(cp.judge_written(NOW - 3 * 86400, NOW, "x")[0], "LATE")
         self.assertEqual(cp.judge_written(None, NOW, "x")[0], "FAIL")

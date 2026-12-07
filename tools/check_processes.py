@@ -41,7 +41,7 @@ OK, LATE, FAIL, UNVERIFIED = "OK", "LATE", "FAIL", "UNVERIFIED"
 def run(argv, timeout=60):
     """(exit code, stdout) of a command, or (None, why) when it cannot run."""
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, cwd=ROOT)
         return p.returncode, p.stdout
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, str(e)
@@ -76,13 +76,14 @@ def judge_runs(runs):
     """GitHub runs of one workflow, newest first: [{conclusion, status, createdAt}]."""
     if runs is None:
         return UNVERIFIED, "gh could not list the runs"
-    done = [r for r in runs if r.get("status") == "completed"]
+    # A cancelled or skipped run says nothing about the code (review 2026-12-07): only a real end counts.
+    done = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") not in ("cancelled", "skipped", "neutral")]
     if not done:
         return UNVERIFIED, "no finished run in the list"
     last = done[0]
-    fails = sum(r.get("conclusion") == "failure" for r in done)
+    fails = sum(r.get("conclusion") in ("failure", "timed_out") for r in done)
     text = "last %s %s; %d of %d failed" % (last.get("createdAt", "?"), last.get("conclusion"), fails, len(done))
-    return (OK if last.get("conclusion") == "success" else FAIL), text
+    return (FAIL if last.get("conclusion") in ("failure", "timed_out") else OK), text
 
 
 def judge_task(info, every, now):
@@ -94,6 +95,8 @@ def judge_task(info, every, now):
     if info.get("state") == "Disabled":
         return LATE, "the task is disabled"
     text = "last run %s, result 0x%X" % (age(info.get("last"), now), info.get("result", 0))
+    if info.get("result") == 0x41303:                            # 0x41303: it has not run yet
+        return LATE, text
     if info.get("result", 0) not in (0, 0x41301):               # 0x41301: it runs now
         return FAIL, text
     if info.get("last") is None or now - info["last"] > 2 * every + 10 * 60:
@@ -167,16 +170,20 @@ def judge_update(installed, latest):
     """The package in the game against the newest release. The updater only offers it: the maintainer reimports."""
     if not installed or not latest:
         return UNVERIFIED, "installed %s, latest %s" % (installed or "?", latest or "?")
-    key = lambda v: [int(x) for x in v.split(".")]
-    if key(installed) >= key(latest):
+    try:
+        newer = [int(x) for x in installed.split(".")] >= [int(x) for x in latest.split(".")]
+    except ValueError:
+        return UNVERIFIED, "installed %s, latest %s: not a version number" % (installed, latest)
+    if newer:
         return OK, "installed v%s = latest" % installed
     return LATE, "installed v%s, latest release v%s: waits for a reimport" % (installed, latest)
 
 
-def judge_written(t, played, what, slack=DAY):
-    """A file that the game writes while it plays: written within `slack` of the last sign of play (the newest decision log)."""
+def judge_written(t, played, what, slack=DAY, home_seen=True):
+    """A file that the game writes while it plays: written within `slack` of the last sign of play (the newest decision log).
+    `home_seen`: the folder that holds it exists here. Without it the source cannot be read: UNVERIFIED (review 2026-12-07)."""
     if t is None:
-        return FAIL, "%s: no file" % what
+        return (FAIL, "%s: no file" % what) if home_seen else (UNVERIFIED, "%s: its folder is not on this machine" % what)
     if played is None:
         return UNVERIFIED, "%s written %s; no sign of play to compare" % (what, time.strftime("%Y-%m-%d %H:%M", time.localtime(t)))
     text = "%s written %s, play seen %s" % (what, time.strftime("%Y-%m-%d %H:%M", time.localtime(t)),
@@ -186,7 +193,7 @@ def judge_written(t, played, what, slack=DAY):
 
 # ----------------------------------------------------------------------------- the evidence
 def gh_runs(workflow):
-    code, out = run(["gh", "run", "list", "--workflow", workflow, "--limit", "20", "--json", "status,conclusion,createdAt"])
+    code, out = run(["gh", "run", "list", "--workflow", workflow, "--branch", "main", "--limit", "20", "--json", "status,conclusion,createdAt"])
     try:
         return json.loads(out) if code == 0 else None
     except ValueError:
@@ -221,8 +228,17 @@ def installed_version():
 
 
 def latest_release():
-    code, out = run(["gh", "release", "view", "--json", "tagName", "-q", ".tagName"])
-    return out.strip().lstrip("v") if code == 0 and out.strip() else None
+    # The newest package release by its tag: "latest" can be another release of the repository (dmap-v*; review 2026-12-07).
+    code, out = run(["gh", "release", "list", "--limit", "30", "--json", "tagName,createdAt"])
+    try:
+        tags = json.loads(out) if code == 0 else []
+    except ValueError:
+        return None
+    for r in sorted(tags, key=lambda r: r.get("createdAt") or "", reverse=True):
+        m = re.match(r"^v(\d+\.\d+\.\d+)$", r.get("tagName") or "")
+        if m:
+            return m.group(1)
+    return None
 
 
 def death_files(folder, ext):
@@ -249,7 +265,11 @@ def rows(now=None):
     add("task-wade", judge_task(win_task("LEVI wade analysis"), 15 * 60, now))
     log = (read(os.path.join(WADES, "auto.log")) or "").splitlines()
     state_text = read(os.path.join(WADES, "state.json"))
-    add("wade-report", judge_wade_report(json.loads(state_text) if state_text else None, now))
+    try:
+        state = json.loads(state_text) if state_text else None
+    except ValueError:  # the task writes the file every 15 min: a torn read is possible (review 2026-12-07)
+        state = None
+    add("wade-report", judge_wade_report(state, now))
     game = death_files(os.path.join(PROFILE, "wades", "deaths"), ".txt")
     add("wade-deaths", judge_deaths(game, set(death_files(os.path.join(WADES, "deaths"), ".md") or {}), now))
     add("wade-fixes", judge_fixes(log))
@@ -261,12 +281,12 @@ def rows(now=None):
     add("game-update", judge_update(installed_version(), latest_release()))
     played = newest(os.path.join(PROFILE, "decisions"), r".*\.log$")[1]
     # The decision log against the other file that play writes: the saved settings (the profile saves at each change and at quit).
-    add("game-decisions", judge_written(played, mtime(os.path.join(PROFILE, "ataxia")), "the decision log"))
-    add("game-save", judge_written(mtime(os.path.join(PROFILE, "ataxia")), played, "the saved settings (ataxia)"))
-    add("game-history", judge_written(mtime(os.path.join(PROFILE, "mnemosyne_history.lua")), played, "the Mnemosyne history"))
-    add("game-wadelog", judge_written(newest(os.path.join(PROFILE, "wades"), r".*\.jsonl$")[1], played, "the wade log", slack=7 * DAY))
+    add("game-decisions", judge_written(played, mtime(os.path.join(PROFILE, "ataxia")), "the decision log", home_seen=os.path.isdir(PROFILE)))
+    add("game-save", judge_written(mtime(os.path.join(PROFILE, "ataxia")), played, "the saved settings (ataxia)", home_seen=os.path.isdir(PROFILE)))
+    add("game-history", judge_written(mtime(os.path.join(PROFILE, "mnemosyne_history.lua")), played, "the Mnemosyne history", home_seen=os.path.isdir(PROFILE)))
+    add("game-wadelog", judge_written(newest(os.path.join(PROFILE, "wades"), r".*\.jsonl$")[1], played, "the wade log", slack=7 * DAY, home_seen=os.path.isdir(PROFILE)))
     add("wade-import", judge_written(mtime(os.path.join(WADES, "wades.db")), newest(os.path.join(PROFILE, "wades"), r".*\.jsonl$")[1],
-                                     "the wade database", slack=HOUR))
+                                     "the wade database", slack=HOUR, home_seen=os.path.isdir(WADES)))
     t = newest(os.path.join(PROFILE, "fightlogs"))[1]
     add("game-fightlog", (UNVERIFIED, "it records a PvP fight; newest %s; no source says when the last fight was" % (
         time.strftime("%Y-%m-%d", time.localtime(t)) if t else "none")))
