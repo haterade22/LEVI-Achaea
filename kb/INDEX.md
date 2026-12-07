@@ -47,6 +47,7 @@ One line per page. Kept up to date by `/kb-ingest`.
 
 ## Items
 - [mechanics/mnemosyne-entry.md](mechanics/mnemosyne-entry.md): the way to the Mnemosyne, the 5 s wade channel and what breaks it, class switches, and the astronomy and rune buffs that survive one
+- [items/cards.md](items/cards.md) (GENERATED from `items/cards.json` by `tools/kb_cards.py`): every talisman we hold or can finish and every legend deck card (154 records): effect, command, cost (balance, equilibrium, rage, charges, cooldown, each with source and whose), the game lines, and when the basher, the tower and PvP use it (built or proposed, with the code anchor). Starts with the top cards for bashing. Which cards we own waits on an `LDECK LIST` capture
 - [items/environment-sceptre.md](items/environment-sceptre.md): the Sceptre of Environments: the three powers at 1, 3 and 6 gems, what a gem costs and is worth, our gems on 2026-12-03, and `levi sceptre`
 - [items/talismans-fallenelders.md](items/talismans-fallenelders.md): the 11 Fallen Elders talismans from the game's TALISMAN INFO (value, command, effect, cooldown), the 5 we hold (map, coin, horn, hourglass, diamond), and what each means for our code; no use line is captured yet
 - [items/talisman-deathcape.md](items/talisman-deathcape.md): the death cape: up to 150% of maximum health from kills (HELP), 50 kills to full and a reset 3 minutes after the last kill (TOLD; conflict #87: the code measures it), how the stack is measured from GMCP `maxhp`, and the boon screen's automatic pick

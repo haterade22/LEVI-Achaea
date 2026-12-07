@@ -103,6 +103,18 @@ jobs:
       - name: Test the classlead database tool
         run: python3 -B tools/test_kb_classleads.py
 
+      - name: Check the card database
+        run: python3 -B tools/kb_cards.py --check
+
+      # The test compares our own schema validator against the reference one. Without it the test exits 2 (NOT RUN).
+      - name: Install jsonschema for the card database
+        run: |
+          pip install jsonschema==4.26.0 --quiet
+          python3 -c "import jsonschema"
+
+      - name: Test the card database tool
+        run: python3 -B tools/test_kb_cards.py
+
       - name: Test the fight-log importer
         run: python3 -B tools/test_fightlog_import.py
 

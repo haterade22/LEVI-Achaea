@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kb/items/cards.schema.json",
+  "title": "Talismans and legend deck cards: what each one does, what it costs, and when our systems use it",
+  "description": "Checked by tools/kb_cards.py --check (its own validator: CI has no jsonschema). Every fact names its source and a confidence tag. A code reference is a file plus an anchor text, never a line number: lines in src_new move with every edit. Only kb/raw citations carry line numbers, because kb/raw never changes.",
+  "type": "object",
+  "required": ["about", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "about": {"type": "string"},
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "confidence": {
+      "enum": ["CONFIRMED (live)", "CONFIRMED (HELP)", "CONFIRMED-in-code", "MEASURED", "READ", "INFERRED", "ASSUMED", "WIKI", "TOLD", "UNVERIFIED"]
+    },
+    "source": {
+      "description": "One of: a kb/raw path with optional :N or :N-M lines; any other repo path with optional ::<anchor text that must occur in the file>; an https URL (WIKI); 'TOLD: <who> <YYYY-MM-DD>'; 'none' (only with UNVERIFIED).",
+      "type": "string",
+      "minLength": 4
+    },
+    "fact": {
+      "type": "object",
+      "required": ["value", "source", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": ["string", "number", "boolean", "null"]},
+        "unit": {"type": "string"},
+        "source": {"$ref": "#/$defs/source"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "whose": {"description": "For a timing, duration, count or damage figure (CLAUDE.md, knowledge-base rule 5).", "enum": ["BASE", "OURS", "ANOTHER PLAYER"]},
+        "who": {"description": "The logger, when whose is ANOTHER PLAYER.", "type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "codeRef": {
+      "type": "object",
+      "required": ["file", "anchor"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"description": "Repo path under src_new/.", "type": "string", "pattern": "^src_new/"},
+        "anchor": {"description": "Text that occurs in the file; tools/kb_cards.py --where prints its line.", "type": "string", "minLength": 3},
+        "what": {"type": "string"}
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": ["text", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"description": "The game line, verbatim.", "type": "string"},
+        "source": {"$ref": "#/$defs/source"},
+        "whose": {"enum": ["OURS", "ANOTHER PLAYER", "CODE PATTERN"]}
+      }
+    },
+    "use": {
+      "type": "object",
+      "required": ["verdict", "when", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {"description": "auto: the system uses it by a rule. manual: an alias or a reminder, the player decides. never: no worth here. unknown: not settled.", "enum": ["auto", "manual", "never", "unknown"]},
+        "when": {"description": "The rule, in one or two sentences.", "type": "string"},
+        "why": {"type": "string"},
+        "status": {"description": "built: the code does it now (name it in hook). proposed: AC2 builds it. none: no use.", "enum": ["built", "proposed", "none"]},
+        "hook": {"$ref": "#/$defs/codeRef"},
+        "settings": {"description": "Thresholds of the rule. first_setting true = a first guess, to tune from our logs.", "type": "array", "items": {
+          "type": "object",
+          "required": ["name", "value", "first_setting"],
+          "additionalProperties": false,
+          "properties": {"name": {"type": "string"}, "value": {"type": ["string", "number", "boolean"]}, "first_setting": {"type": "boolean"}, "why": {"type": "string"}}
+        }},
+        "rank": {"description": "Bashing only: the place on the 'top cards for bashing' list (1 = best).", "type": "integer", "minimum": 1},
+        "user_rule": {"description": "The maintainer's own rule for this item, with its date, when there is one.", "type": "string"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["key", "kind", "name", "depth", "owned", "effect", "cost", "lines", "uses"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {"description": "Unique, lower case.", "type": "string", "pattern": "^[a-z0-9][a-z0-9_'-]*$"},
+        "kind": {"enum": ["legend_card", "talisman"]},
+        "name": {"type": "string"},
+        "ldm_key": {"description": "legend_card: the key in ldm.db (src_new/.../legend_deck/002_Legend_Deck_DB.lua).", "type": "string"},
+        "suit": {"type": "string"},
+        "collection": {"type": "string"},
+        "joker": {"description": "legend_card: the joker that refreshes this suit; empty when the card IS the joker.", "type": "string"},
+        "set": {"description": "talisman: the talisman set (Fallen Elders, Death, Marks ...).", "type": "string"},
+        "keyword": {"description": "talisman: the TALISMAN INFO keyword.", "type": "string"},
+        "item_id": {"type": ["integer", "null"]},
+        "depth": {"description": "full: researched. short: from ldm.db only, not researched.", "enum": ["full", "short"]},
+        "owned": {"$ref": "#/$defs/fact"},
+        "charges_now": {"$ref": "#/$defs/fact"},
+        "effect": {"$ref": "#/$defs/fact"},
+        "command": {"$ref": "#/$defs/fact"},
+        "target": {"$ref": "#/$defs/fact"},
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "balance": {"$ref": "#/$defs/fact"},
+            "equilibrium": {"$ref": "#/$defs/fact"},
+            "battlerage": {"$ref": "#/$defs/fact"},
+            "health": {"$ref": "#/$defs/fact"},
+            "mana": {"$ref": "#/$defs/fact"},
+            "willpower": {"$ref": "#/$defs/fact"},
+            "endurance": {"$ref": "#/$defs/fact"},
+            "charges_max": {"$ref": "#/$defs/fact"},
+            "regen_hours": {"$ref": "#/$defs/fact"},
+            "cooldown": {"$ref": "#/$defs/fact"},
+            "uses_total": {"description": "A consumable: the number of uses before it is gone.", "$ref": "#/$defs/fact"}
+          }
+        },
+        "duration": {"$ref": "#/$defs/fact"},
+        "limits": {"type": "array", "items": {"$ref": "#/$defs/fact"}},
+        "lines": {
+          "description": "An empty list = UNCAPTURED.",
+          "type": "object",
+          "required": ["success", "refusal", "cooldown", "expire"],
+          "additionalProperties": false,
+          "properties": {
+            "success": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+            "refusal": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+            "cooldown": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+            "expire": {"type": "array", "items": {"$ref": "#/$defs/line"}}
+          }
+        },
+        "uses": {
+          "type": "object",
+          "required": ["bash", "wade", "pvp"],
+          "additionalProperties": false,
+          "properties": {
+            "bash": {"$ref": "#/$defs/use"},
+            "wade": {"$ref": "#/$defs/use"},
+            "pvp": {"$ref": "#/$defs/use"}
+          }
+        },
+        "code": {"description": "Every place our code uses or parses this item.", "type": "array", "items": {"$ref": "#/$defs/codeRef"}},
+        "conflicts": {"description": "kb/CONFLICTS.md row numbers, as '#88'.", "type": "array", "items": {"type": "string", "pattern": "^#[0-9]+$"}},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

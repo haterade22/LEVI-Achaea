@@ -29,6 +29,8 @@
     {"id": "abadmin-test", "what": "the ABADMIN generator", "argv": ["tools/test_kb_abadmin.py"]},
     {"id": "classleads", "what": "the classlead pages match kb/raw/classleads, and each finding names real reports and files", "argv": ["tools/kb_classleads.py", "--check"]},
     {"id": "classleads-test", "what": "the classlead parser, the filing, the database and its gate", "argv": ["tools/test_kb_classleads.py"]},
+    {"id": "cards", "what": "the card database fits its schema, its sources and code anchors exist, it agrees with ldm.db, and its page is current", "argv": ["tools/kb_cards.py", "--check"]},
+    {"id": "cards-test", "what": "the card database tool", "argv": ["tools/test_kb_cards.py"], "needs": ["jsonschema"]},
     {"id": "fightlog-test", "what": "the fight-log importer", "argv": ["tools/test_fightlog_import.py"]},
     {"id": "decision-import-test", "what": "the decision-log importer (tools/decision_import.py)", "argv": ["tools/test_decision_import.py"]},
     {"id": "wades-test", "what": "the wade database, its statistics, the report, the timer's decision, and the gates between a death and a fix", "argv": ["tools/test_wade_analysis.py"]},

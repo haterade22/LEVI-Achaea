@@ -32,6 +32,10 @@ kb/
 ├── afflictions/       THE CORE: the model, catalog, channels, class cures, locks, limb damage
 ├── curing/            curatives, server-side curing (incl. your live state)
 ├── defences/          defence names and upkeep
+├── items/             talismans, legend deck cards, the sceptre. cards.json (+ cards.schema.json) is THE home of every
+│                      talisman and card fact: effect, cost, lines, and when our systems use it. cards.md is generated
+│                      from it, and `tools/kb_cards.py --check` (CI step `cards`) checks schema, sources, code anchors,
+│                      ldm.db and the page; `--where` prints the current line of each code anchor
 └── mechanics/         balance, equilibrium, the server queue
 ```
 

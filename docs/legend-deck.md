@@ -227,240 +227,14 @@ replaced its reset, so each login wrote a fixed list of counts over the counts o
 
 ---
 
-## Cards by Suit
+## The cards: see the card database
 
-### Tsol'teth Suit (Nemesis Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 1 | **Agith'tai** | Defence for 30s - chance to give focus afflictions back to attacker | 3 | 1/2hr |
-| 2 | **Agith'maal** | Teleport to ruins of Seleucar (blocked by monolith) | 2 | 1/hr |
-| 3 | **Ama-maalier** | Immovable for 10 seconds | 3 | 1/hr |
-| 4 | **Parni** | Give hatred affliction (20s) to target | 3 | 1/hr |
-| J | **Ithin'urai** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Seleucarian Suit (Salvation Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 5 | **Severian** | Steelmind defence to all mutual allies in room | 5 | 1/hr |
-| 6 | **Lucaine** | Trueblind for 20s + significant bleeding | 3 | 1/hr |
-| 7 | **Catarin** | Heal HP of everyone in room (not self, has mana cost) | 5 | 1/hr |
-| 8 | **Nicator** | 30% XP boost to groups you lead for 30 min | 5 | 1/hr |
-| J | **Mycale** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Saviours Suit (Salvation Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 9 | **Yudhishthira** | Melt icewall in direction (1s balance) | 4 | 1/hr |
-| 10 | **Matic** | Next attack guaranteed high-end crit | 3 | 1/hr |
-| 11 | **Ashaxei** | Travel to mutual ally on any plane (blocked by monolith) | 1 | 1/8hr |
-| 12 | **Sycaerunax** | DRAGONFORM: Restore on death, fight 10s more, then die | 3 | 1/hr |
-| J | **Alcibiades** | Joker - refreshes suit charges | 1 | 1/24hr |
-
-### Betrayed/Betrayers Suit (Nemesis/Damned Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 13 | **Slith** | Stun all souls in room for 15s (short immunity after) | 3 | 1/hr |
-| 14 | **Pazuzu** | Blood rain preventing magical travel >1 room away (1 min) | 3 | 1/hr |
-| 15 | **Enheduanna** | Destroy corpse, massive mana damage to soul | 5 | 1/hr |
-| 16 | **Ugrach** | Determine where someone in death sequence is | ∞ | - |
-| J | **Han-Silnar** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Islanders Suit (Nemesis Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 17 | **Lordan** | Ship plunder bonus + resist plundering for 20 min | 3 | 1/hr |
-| 18 | **Yuthka** | Become meteor arrow, strike outdoor target in area | 4 | 1/hr |
-| 19 | **Arsentar** | If target dies in 12s, gain large HP back | 2 | 1/hr |
-| 20 | **Trixy** | Wager gold, teleport to roulette (Mysia/New Thera) | 3 | 1/hr |
-| J | **Vultubus** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Ancients Suit (Historical Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 21 | **Vellis** | Pull people down from trees/flying | 4 | 1/hr |
-| 22 | **Black Boar** | Level 3 HP regen to group (3-5 min) | 2 | 1/2hr |
-| 23 | **Seasone** | FOR ELIXIR: +10% health elixir for 5 min / FOR POISON: 2x loki to room | 3 | 1/hr |
-| 24 | **Rurin** | Restock denizen shop to max | 1 | 1/2hr |
-| J | **A Sheep** | Joker - boosts charges + reduces cooldowns | 1 | varies |
-
-### Originals Suit (Historical Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 25 | **Haidion** | Lock target's celerity to yours (2-5 min) | 3 | 1/hr |
-| 26 | **Maran** | 5000hp barrier absorbing 25% damage for room (1 min) | 2 | 1/hr |
-| 27 | **Covenant** | Battlerage attack: charmed/reckless status | 3 | 1/hr |
-| 28 | **Aringar** | Strip shield from target in line of sight | 4 | 1/hr |
-| J | **Harlequin** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Impudent Suit (Renowned Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 29 | **Maklak** | Summon icewall in line of sight | 4 | 1/hr |
-| 30 | **Xylthus** | Bind denizen (battlerage stun, not bosses) | 3 | 1/hr |
-| 31 | **Morimbuul** | Immune to denizen ropes/bindings for 5 min | 3 | 1/hr |
-| 32 | **Zh'risia** | Set all present ablaze | 3 | 1/hr |
-| J | **Hycanthus** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Aesthetes Suit (Renowned Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 33 | **Murad** | Use your name as forging descriptor | 1 | 1/hr |
-| 34 | **Bakios** | Random flask effect | 3 | 1/hr |
-| 35 | **Maim** | Create sculpture of player, BREAK to travel to them | 3 | 1/hr |
-| 36 | **Reinhold** | Produce random NDS food item | 4 | 1/hr |
-| J | **Makesh** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Intrepid Suit (Renowned/Enigma Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 37 | **Horald** | Chance to reduce ship weapon fire balance by 20% (3 fires) | 3 | 1/hr |
-| 38 | **Icosse** | Gain a reflection | 3 | 1/hr |
-| 39 | **Aran'kesh** | Summon vulture nest (holds 10 items, never decays) | 3 | 1/hr |
-| 40 | **Vulkuz** | Place random trap (clothesline/horseshoe/noose) targeting enemies | 2 | 1/hr |
-| J | **Boulder** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Lovers Suit (Loveless Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 41 | **Rudolpho** | Stuttering effect in room for 1 min (says/tells/shouts) | 2 | 1/hr |
-| 42 | **Camilla** | All mutual allies follow you | 4 | 1/hr |
-| 43 | **Anna** | Room becomes private for 1 min | 1 | 1/5hr |
-| 44 | **Travian** | Both you and target gain lusted status | 3 | 1/hr |
-| J | **Maros** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Estranged Suit (Loveless Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 45 | **Maya** | Next tattoo completes instantly (not starburst) | 3 | 1/hr |
-| 46 | **Belladona** | Return unsent letter/parcel from postal office | 2 | 1/hr |
-| 47 | **Zsarachnor** | Target enemies another adventurer for 30s | 2 | 1/2hr |
-| 48 | **The Horror** | Target cannot speak your name for 1 Achaean month | 1 | 1/30hr |
-| J | **Sallust** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Animals Suit (Historical Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 49 | **Patches** | No waterwalk/water weird for target (30s) | 2 | 1/hr |
-| 50 | **Scorn** | Sense all in target room's area (like fullsense) | 8 | 1/hr |
-| 51 | **Grimlath** | PACING defence for 2 min | 5 | 1/hr |
-| 52 | **Chenubis** | Teleport to Mount Nicator peak (2s balance) | 2 | 1/hr |
-| J | **Penelope** | Joker - refreshes suit charges | 1 | 1/12hr |
-
-### Scrappers Suit (Loveless Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 53 | **Jovan** | See all infamous characters and their infamy level | 5 | 1/hr |
-| 54 | **Elma** | Reset scrapper's treat cooldown | 1 | 1/24hr |
-| 55 | **Wavel** | Persistent farsee on target (9 ticks over 72s) | 4 | 1/hr |
-| 56 | **Yozhik** | Create thornwall in direction | 3 | 1/hr |
-
-### Knights Suit (Salvation Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 57 | **Caerid** | Numbness for 10s, ally takes double damage when it ends | 1 | 1/hr |
-| 58 | **Kemnast** | Destroy player corpse, regain 30% HP/mana | 5 | 1/hr |
-| 59 | **Davis Kephry** | Defend ally like a knight | 3 | 1/hr |
-| 60 | **Sir Temelin** | Sense all burrowed players on continent + depth | 3 | 1/hr |
-| J | **Odysseus Rani** | Joker - refreshes suit charges | 1 | varies |
-
-### Spiritsoul Suit (Forests Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 61 | **Clio** | Create forest map, touch to travel to spirit's forest | 2 | 1/hr |
-| 62 | **Erato** | Throw adventurer into trees | 3 | 1/hr |
-| 63 | **Eupheme** | Pacify non-boss animal denizens in room | 3 | 1/hr |
-| 64 | **Calliope** | SLOTH metamorphosis (REST to regen endurance) | 3 | 1/2hr |
-| J | **Thalia** | Joker - refreshes suit charges | 1 | varies |
-
-### Spiritheart Suit (Forests Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 65 | **Urania** | Blanket area in fog for 4 min | 1 | 1/2hr |
-| 66 | **Polyhymnia** | Force everyone in clouds to move randomly | 2 | 1/hr |
-| 67 | **Euterpe** | Force burrowed players to surface | 3 | 1/hr |
-| 68 | **Terpsichore** | Fear all mounts in room (like Bard MARCH) | 1 | 1/hr |
-| J | **Melpomene** | Joker - refreshes suit charges | 1 | varies |
-
-### Hunterblood Suit (Hunt Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 69 | **Hippo** | Throw someone in specified direction | 2 | 1/hr |
-| 70 | **Leopard** | Freeze ground in adjacent room | 3 | 1/hr |
-| 71 | **Eagle** | 10% lightning resist while flying (1 min) | 3 | 1/hr |
-| 72 | **Centaur** | Pull target from sky (balance knock/stun/entangle) | 3 | 1/hr |
-| J | **Eel** | Joker - refreshes suit charges | 1 | varies |
-
-### Huntersoul Suit (Hunters Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 73 | **Bear** | Sense everyone with stink affliction (cross-plane) | 5 | 1/hr |
-| 74 | **Scorpion** | Place firewalls in line of sight (up to 3 rooms) | 2 | 1/hr |
-| 75 | **Alligator** | Reduce current effects while swimming (1 min) | 3 | 1/hr |
-| 76 | **Wolf** | Wolflegend defence (40s) - cure aff when hitting parry | 1 | 1/2hr |
-| J | **Jarbo** | Joker - refreshes suit charges | 1 | varies |
-
-### Catacombs Suit (Damned Collection)
-
-| # | Card | Effect | Charges | Regen |
-|---|------|--------|---------|-------|
-| 77 | **Rhuzios** | Wrap target in bandages (3 min) - pull corpse to inv on death | 2 | 1/hr |
-| 78 | **Dreyvos** | Next poison attack deals zero damage (fades in 1 min) | 2 | 1/hr |
-| 79 | **Ulgase** | Teleport to random graveyard | 2 | 1/hr |
-| 80 | **Malvoc** | Heal 5% HP per soul in area, halve their mana, cure per 10 souls | 1 | 1/2hr |
-
----
-
-## PVE-Relevant Cards
-
-### Direct Combat
-| Card | Effect | Charges |
-|------|--------|---------|
-| **Matic** | Guaranteed high-end crit | 3 (1/hr) |
-| **Xylthus** | Bind denizen (not bosses) | 3 (1/hr) |
-| **Covenant** | Battlerage attack | 3 (1/hr) |
-| **Vulkuz** | Random trap vs enemies | 2 (1/hr) |
-
-### Survival/Defense
-| Card | Effect | Charges |
-|------|--------|---------|
-| **Maran** | 5000hp barrier (25% absorb) | 2 (1/hr) |
-| **Seasone** (ELIXIR) | +10% health elixir (5 min) | 3 (1/hr) |
-| **Morimbuul** | Immune to denizen bindings (5 min) | 3 (1/hr) |
-| **Sycaerunax** | Dragon death save (10s) | 3 (1/hr) |
-
-### Group Hunting
-| Card | Effect | Charges |
-|------|--------|---------|
-| **Nicator** | **30% XP boost** (30 min) | 5 (1/hr) |
-| **Catarin** | Heal everyone (not self) | 5 (1/hr) |
-| **Severian** | Steelmind to allies | 5 (1/hr) |
-| **Davis** | Defend ally like knight | 3 (1/hr) |
-| **Black Boar** | L3 HP regen to group | 2 (1/2hr) |
-
-### Sailing PVE
-| Card | Effect | Charges |
-|------|--------|---------|
-| **Lordan** | Plunder bonus (20 min) | 3 (1/hr) |
-| **Horald** | Ship weapon balance reduction | 3 (1/hr) |
+Every card's facts (suit, effect, command, charges, regen, draw cost, game lines) and when our systems use it are in
+`kb/items/cards.json`, the one home since 2026-12-07; the readable page is `kb/items/cards.md`, which starts with the
+top cards for bashing. The suit tables and the "PVE-Relevant Cards" lists that stood here copied `ldm.db` and were
+wrong in places: a joker restores ONE charge to ONE card of its suit, not the whole suit (WIKI; conflict #90), and
+charges and regen differ between `ldm.db` and the wiki for several cards (conflict #89). Cards the wiki lists and
+`ldm.db` lacks: conflict #88.
 
 ---
 
@@ -513,7 +287,7 @@ Draw these BEFORE engaging the target:
 | **Pazuzu** | Blood rain — blocks magical travel >1 room (1 min) | Prevents teleport escape | `ldeck draw pazuzu` |
 | **Haidion** | Lock target's celerity to yours (2-5 min) | Prevents speed kiting | `ldeck draw haidion target` |
 | **Grimlath** | PACING defence (2 min) | Sustain during extended fight | `ldeck draw grimlath` |
-| **Noxtra** | Stop flying + duanathar (3 min) | Grounds fliers pre-engage | `ldeck draw noxtra target` |
+| **Noxtra** | No flight in the room, duanathar included (3 min); a room effect, no target | Grounds fliers pre-engage. It also blocks our own wings escape | `ldeck draw noxtra` |
 
 ### During Lock Phase
 
@@ -545,7 +319,7 @@ Use when you have the lock and are going for the kill:
 | **Icosse** | +1 Reflection | Need extra defense layer | `ldeck draw icosse` |
 | **Agith'tai** | Reflect focus affs for 30s | Under heavy mental aff pressure | `ldeck draw agith'tai` |
 | **Sycaerunax** | 2nd wind 10s on death (DRAGON only) | Emergency last stand | `ldeck draw sycaerunax` |
-| **Whitewolf** | Cure aff when hitting parry (40s) | Extended fight, aff pressure | `ldeck draw whitewolf` |
+| **Whitewolf** (the wiki's "Wolf", Huntersoul; defence `wolflegend`) | Cure aff when hitting parry (40s) | Extended fight, aff pressure | `ldeck draw whitewolf` (the `ldm.db` key; the game's keyword is not captured) |
 
 ### Group Combat (`ekgroup` mode)
 

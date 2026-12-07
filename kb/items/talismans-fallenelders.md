@@ -18,6 +18,10 @@ Eleven talismans, one for each Fallen Elder. Pieces come from Fallen Elders stoc
 before its open line. A completed talisman is an item with a passive effect or a command. Five
 affect bashing or PvP: the coin, the horn, the diamond, the spool and the map.
 
+The cost of each talisman, its game lines and when our systems use it (built or proposed) are in
+[cards.json](cards.json) (page [cards.md](cards.md)), one record per talisman by keyword. This page keeps the set,
+its pieces and the TALISMAN INFO text. The piece column below has no raw source; conflict #94.
+
 ## Facts
 
 All effects, values and cooldowns are the game's `TALISMAN INFO` text: **CONFIRMED (game text)**,

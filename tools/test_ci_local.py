@@ -32,7 +32,7 @@ STEPS = TABLE["steps"]
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "build.yml")
 TOOL_RE = re.compile(r"python3?(?:[ \t]+-B)?[ \t]+tools/([\w.]+\.py)((?:[ \t]+--[\w-]+)*)")
 CHECK_LITERAL_RE = re.compile(r"[\"']--check[\"']")
-INSTALLS = ("apt-get install -y lua5.1", "pip install lupa")   # run text of a step that only installs
+INSTALLS = ("apt-get install -y lua5.1", "pip install lupa", "pip install jsonschema")   # run text of a step that only installs
 
 
 def markers(step):
@@ -101,7 +101,7 @@ class Table(unittest.TestCase):
             else:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, step["argv"][0])), step["argv"][0])
             for need in step.get("needs", []):
-                self.assertIn(need, ("lupa", "yaml"))
+                self.assertIn(need, ("lupa", "yaml", "jsonschema"))
 
     def test_the_quick_steps_are_a_real_subset(self):
         quick = [step["id"] for step in STEPS if step.get("quick")]

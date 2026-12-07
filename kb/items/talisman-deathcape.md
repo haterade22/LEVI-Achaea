@@ -24,6 +24,8 @@ last_verified: 2026-12-04
 A Death set talisman that we wear. Each denizen we kill adds to our maximum health, up to 150% of the
 standard maximum. The bonus goes away when we kill nothing for a time. In the Mnemosyne tower a full
 stack is a third of our maximum health, and the boon screen, where we kill nothing, is where we lose it.
+Its record in the card database ([cards.json](cards.json), key `deathcape`) ranks it first among our bashing aids;
+this page stays the home of how the stack is measured.
 
 ## Facts
 

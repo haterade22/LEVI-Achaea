@@ -306,5 +306,8 @@ artefact power." No code reads this power.
 
 | Item | Type | Notes |
 |------|------|-------|
-| cloak of the Blood Maiden | Talisman (Marks set) | Shadowcloak + BLOODSHIELD (blocks 1 attack). Needs 5 kills to charge (PK=2x). Depletes if no kill in 3min. Pieces: cloth, embroidery, lining, hood |
 | Olivebranch | Talisman | |
+
+The cloak of the Blood Maiden was on this list until 2026-12-07. We hold it: our client raised BLOODSHIELD on
+2026-12-01 (`kb/raw/live/bloodshield_eq_2026-12-01.txt`) and drew the cloak on 2026-12-04. Its facts and its use are in
+`kb/items/cards.json`, record `quisaliscloak`.
