@@ -247,7 +247,7 @@ end
 
 -- One of our four vitals (decho): " HP " in the vital colour + 40 per channel, BAR_W cells (the vital colour
 -- filled, S.HUD.empty after), the percent in white; under 33 the percent and " LOW" are DANGER text.
--- One blank line follows (the gap). nil pct -> nil, the caller skips the row.
+-- No blank line follows (v4.7.623). nil pct -> nil, the caller skips the row.
 local function _vitalBarC(word, pct)
   if pct == nil then return nil end
   local c = S.VITAL[word]
@@ -374,8 +374,11 @@ function tarc.write()
    if okD and dWord then
      local gr = _rgbTriple(S.HUD.label)
      -- built apart from the call: check_colours reads a decho `<r>` as a cecho name
-     local doingLine = string.format("   <%d,%d,%d>Doing:  <r><%d,%d,%d>%s<r>", gr[1], gr[2], gr[3], dRgb[1], dRgb[2], dRgb[3], dWord)
-       .. (dDetail and string.format("<%d,%d,%d>, %s<r>", gr[1], gr[2], gr[3], dDetail) or "") .. "\n"
+     -- One row of the panel (v4.7.623): " Doing: WORD, detail", the detail cut to the width.
+     local room = _panelWidth() - 8 - #tostring(dWord) - 2
+     local detail = dDetail and room > 0 and tostring(dDetail):sub(1, room) or nil
+     local doingLine = string.format(" <%d,%d,%d>Doing: <r><%d,%d,%d>%s<r>", gr[1], gr[2], gr[3], dRgb[1], dRgb[2], dRgb[3], dWord)
+       .. (detail and string.format("<%d,%d,%d>, %s<r>", gr[1], gr[2], gr[3], detail) or "") .. "\n"
      tarc:decho(doingLine)
    end
 

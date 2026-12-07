@@ -325,7 +325,7 @@ describe("Limb Counter window: the Doing line", function()
     resetCalls(); load(true); world()
     ataxiaTemp.mnemOut = { stage = "out" }
     draw()
-    expect(stream("decho")).toContain("\n   <190,190,190>Doing:  <r><255,96,96>ESCAPE<r><190,190,190>, out<r>\n")
+    expect(stream("decho")).toContain("\n <190,190,190>Doing: <r><255,96,96>ESCAPE<r><190,190,190>, out<r>\n")
   end)
 
   it("a word with no detail has no comma", function()
@@ -333,7 +333,7 @@ describe("Limb Counter window: the Doing line", function()
     target = 7
     ataxia.denizensHere = { [7] = "a rat" }
     draw()
-    expect(stream("decho")).toContain("\n   <190,190,190>Doing:  <r><51,255,51>FIGHT<r>\n")
+    expect(stream("decho")).toContain("\n <190,190,190>Doing: <r><51,255,51>FIGHT<r>\n")
   end)
 
   it("no Doing line when nothing runs", function()

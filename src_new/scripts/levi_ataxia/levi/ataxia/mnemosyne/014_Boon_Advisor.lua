@@ -418,13 +418,16 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   -- Resistances, relative to what we already resist.
   local all = desc:match("(%d+)%%%s+resistance to all")
   if all then
-    add(r, tonumber(all) * W.resistAllPerPct, "+" .. all .. "% resistance to all damage")
+    -- It covers our top types too, so it takes the same x3 (review 2026-12-07: else 10% physical alone outscored 10% to all).
+    local base = tonumber(all) * W.resistAllPerPct
+    add(r, base * W.resistTop, "+" .. all .. "% resistance to all damage, our top types too")
+    r.topExtra = (r.topExtra or 0) + base * (W.resistTop - 1)
     r.effects[#r.effects + 1] = "+" .. all .. "% all resistance"
   else
     local share = ataxiaWades and ataxiaWades.dmgShare
     for t, v in pairs((M._resistFrom and M._resistFrom(desc)) or {}) do
       -- Our share of this type's damage (above): shown from 10 recorded ripples on, scored from resistRipples on.
-      local times, of = 1, ""
+      local times, of, top = 1, "", 0
       local text, s, n, w, from
       if share then text, s, n, w, from = share(t, ctx.ripple, W.resistRipples, W.resistWades) end
       if text then
@@ -436,6 +439,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
           of = string.format(", %d%% of our damage", math.floor(s * 100 + 0.5))
           local rank = ataxiaWades.dmgRank and ataxiaWades.dmgRank(t, ctx.ripple, W.resistRipples, W.resistWades)
           if rank and rank <= W.resistTopN and s >= W.resistTopLeast then
+            top = times * (W.resistTop - 1)
             times = times * W.resistTop
             of = of .. string.format(", our no. %d type", rank)
           end
@@ -446,6 +450,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
         local per = have >= W.resistSaturatedAt and W.resistPerPct * W.resistSaturated or W.resistPerPct
         add(r, v * per * times, "+" .. v .. "% " .. t .. " resistance" .. (have >= W.resistSaturatedAt
           and (" (you have " .. have .. "%)") or "") .. of)
+        r.topExtra = (r.topExtra or 0) + v * per * top
         r.effects[#r.effects + 1] = "+" .. v .. "% " .. t .. " resist"
       else
         add(r, v * W.weaknessPerPct * times, v .. "% " .. t .. " weakness" .. of)
@@ -588,6 +593,11 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   -- subtracting a fixed amount from it, so a big enough number could otherwise buy any price.
   -- Only ever a deduction -- a boon already scoring at or below zero is not "improved" by a cost.
   if #costsOpen > 0 then
+    -- The x3 for our top types does not buy a cost (review 2026-12-07): without it a Corrupted boon with no immunity scored above
+    -- zero again, against the rule of v4.7.600 (a Corrupted boon is worth it only with the immunity).
+    if (r.topExtra or 0) > 0 then
+      add(r, -math.floor(r.topExtra + 0.5), "no x3 for our top types: a cost you are not immune to")
+    end
     local cut = (r.score > 0) and math.floor(r.score * (1 - W.drawbackKeep) + 0.5) or 0
     add(r, -(cut + W.drawbackAffFlat * #costsOpen),
       "costs " .. table.concat(costsOpen, ", ") .. " and you are not immune")

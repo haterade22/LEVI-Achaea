@@ -1041,8 +1041,8 @@ function R.dmgShare(kind, ripple, least, leastWades)
   return tostring(pick.row.text[kind]), tonumber(pick.row.share[kind]) or 0, pick.n, pick.w, pick.from
 end
 
--- The rank of one type among the types of the same row, by share (1 = most of our damage); a tie goes to the first name.
--- nil when dmgShare has no row for it. (The maintainer, 2026-12-07: a resistance to a type that is in our top 3 or 4 "reduces
+-- The rank of one type among the types of the same row, by share (1 = most of our damage).
+-- Equal shares share a rank. nil when dmgShare has no row for it. (The maintainer, 2026-12-07: a resistance to a type that is in our top 3 or 4 "reduces
 -- the most damage we take", so 014 weights it higher.)
 function R.dmgRank(kind, ripple, least, leastWades)
   local pick = dmgPick(kind, ripple, least, leastWades)
@@ -1050,7 +1050,7 @@ function R.dmgRank(kind, ripple, least, leastWades)
   local mine, rank = tonumber(pick.row.share[kind]) or 0, 1
   for k, v in pairs(pick.row.share) do
     local s = tonumber(v) or 0
-    if type(k) == "string" and k ~= kind and (s > mine or (s == mine and k < kind)) then rank = rank + 1 end
+    if type(k) == "string" and k ~= kind and s > mine then rank = rank + 1 end -- equal shares share a rank (review 2026-12-07)
   end
   return rank
 end

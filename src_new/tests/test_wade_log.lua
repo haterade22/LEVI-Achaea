@@ -891,6 +891,8 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     -- The real texts (mnemosyne/010_Boon_Seed.lua).
     local text = { ["Corrupted Flesh"] = "Your fire resistance is increased by 66% but you suffer permanent itching.",
       ["Battle-Scarred"] = "The memory of the War Veil grants 10% physical resistance.",
+      -- not a seed boon: a resistance to all damage, the form that 014 reads ("N% resistance to all")
+      ["All Guard"] = "You gain 10% resistance to all damage.",
       ["Shin Enhanced"] = "While in the Shin trance you gain an additional 10% resistance to fire, cold, electric, and magic damage.",
       ["Rose of Pain"] = "Your intelligence is increased by 3, and your equilibrium recovers 15% faster, but you suffer from permanent hallucinations, and your fire resistance is reduced by 20%.",
       Outlaw = "You are immune to the justice and guilt afflictions.", Demagogue = "You are immune to the disloyalty affliction.",
@@ -933,9 +935,29 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
     expect(ataxiaWades.dmgRank("Psychic", 5, 30, 3)).toBeNil()                          -- no row names it
     score({ dmg = { row(1, 46, 0.5, 3, 0.5) } }, 5)
     expect(ataxiaWades.dmgRank("Fire", 5, 30, 3)).toBe(1)
-    expect(ataxiaWades.dmgRank("Physical", 5, 30, 3)).toBe(2)
+    expect(ataxiaWades.dmgRank("Physical", 5, 30, 3)).toBe(1)                          -- equal shares share a rank
     by = score({ dmg = { row(1, 46, 0.16, 3, 0.9) } }, 5)
     expect(by["Battle-Scarred"]["+10% Physical resistance, 90% of our damage, our no. 1 type"]).toBe(60) -- 2.7, 2.0 is the most; x3
+  end)
+
+  -- Review 2026-12-07 of the x3 for our top types.
+  local function total(parts) local n = 0 for _, v in pairs(parts or {}) do n = n + v end return n end
+  it("the x3 for our top types: only the top 4, never buys a cost, and a resistance to all takes it too", function()
+    -- five types at 10% or more: the 5th gets no x3
+    local five = { from = 1, n = 46, w = 3, share = { Physical = 0.3, Fire = 0.2, Cold = 0.15, Poison = 0.12, Magical = 0.11 },
+                   text = { Physical = "p", Fire = "f", Cold = "c", Poison = "po", Magical = "m" } }
+    local by = score({ dmg = { five } }, 5)
+    expect(ataxiaWades.dmgRank("Magical", 5, 30, 3)).toBe(5)
+    expect(by["Shin Enhanced"]["+10% Magical resistance, 11% of our damage"]).toBe(3)    -- no. 5: 10 x 0.33, no x3
+    expect(by["Shin Enhanced"]["+10% Cold resistance, 15% of our damage, our no. 3 type"]).toBe(14)
+    -- a cost we are not immune to: the x3 is taken back, so Corrupted Flesh stays below zero (the rule of v4.7.600)
+    by = score(tower(46), 5)
+    expect(by["Corrupted Flesh"]["no x3 for our top types: a cost you are not immune to"]).toBe(-63)
+    expect(total(by["Corrupted Flesh"]) < 0).toBeTrue()
+    -- a resistance to all covers our top types: it outscores the same percent of one of them
+    by = score({ dmg = { row(1, 46, 0.16, 3, 0.4) } }, 5)
+    expect(by["All Guard"]["+10% resistance to all damage, our top types too"]).toBe(90)
+    expect(total(by["All Guard"]) > total(by["Battle-Scarred"])).toBeTrue()
   end)
 
   -- Live 2026-12-04, ripple 44: Arcane Will scored 48 with its physical loss charged as a flat 10, and

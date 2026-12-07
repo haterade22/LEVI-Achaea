@@ -109,6 +109,7 @@ load(SCR .. "mnemosyne/009_Swarm_Tactics.lua")
 load(SCR .. "mnemosyne/018_Magi_Kite.lua")
 local M = ataxia.mnemosyne
 local S, K = M.swarm, M.magiKite
+local SWARM_LOAD_H = ataxiaTemp.mnemSwarmLoadH -- kept: world() makes a new ataxiaTemp
 function ataxiaBasher_assembleBattlerage() return "" end
 ataxiaBasher_magiStormPrep = function() end
 ataxiaBasher_magiShouldBloodboil = function() return false end
@@ -1079,7 +1080,7 @@ end)
 describe("hit and run: a load forgets the last session's cycle", function()
   it("sysLoadEvent clears _hitRun and _hitRunLeaving", function()
     S._hitRun, S._hitRunLeaving = { room = 1 }, { why = "x" }
-    mock.named_handlers["sysLoadEvent"][S._loadH]("sysLoadEvent")
+    mock.named_handlers["sysLoadEvent"][SWARM_LOAD_H]("sysLoadEvent") -- the id lives on ataxiaTemp (escape bound)
     expect(S._hitRun).toBeNil()
     expect(S._hitRunLeaving).toBeNil()
   end)
