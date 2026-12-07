@@ -74,6 +74,9 @@ def _type_ok(value, name):
     if name == "null":
         return value is None
     if name == "integer":
+        # As JSON Schema: 1.0 is an integer, 1.5 is not, and a boolean is never one.
+        if isinstance(value, float):
+            return value.is_integer()
         return isinstance(value, int) and not isinstance(value, bool)
     if name == "number":
         return isinstance(value, (int, float)) and not isinstance(value, bool)
@@ -96,11 +99,22 @@ def lint_schema(node, where="#"):
         errs += lint_schema(sub, "%s/properties/%s" % (where, k))
     for k, sub in node.get("$defs", {}).items():
         errs += lint_schema(sub, "%s/$defs/%s" % (where, k))
-    if isinstance(node.get("items"), dict):
-        errs += lint_schema(node["items"], where + "/items")
-    if isinstance(node.get("additionalProperties"), dict):
-        errs += lint_schema(node["additionalProperties"], where + "/additionalProperties")
+    # _check implements only these two forms; any other form would be ignored without a word.
+    if "items" in node:
+        if isinstance(node["items"], dict):
+            errs += lint_schema(node["items"], where + "/items")
+        else:
+            errs.append("%s/items: only a schema object is implemented" % where)
+    if "additionalProperties" in node and node["additionalProperties"] is not False:
+        errs.append("%s/additionalProperties: only false is implemented" % where)
     return errs
+
+
+def _pattern(pat):
+    """A JSON Schema pattern is ECMA 262: a final '$' ends the string. In Python it also matches before a final newline."""
+    if pat.endswith("$") and not pat.endswith("\\$"):
+        return pat[:-1] + r"\Z"
+    return pat
 
 
 def _resolve(ref, root_schema):
@@ -129,7 +143,7 @@ def _check(value, schema, root_schema, path, errs):
     if "enum" in schema and value not in schema["enum"]:
         errs.append("%s: %r is not one of %s" % (path, value, schema["enum"]))
     if isinstance(value, str):
-        if "pattern" in schema and not re.search(schema["pattern"], value):
+        if "pattern" in schema and not re.search(_pattern(schema["pattern"]), value):
             errs.append("%s: %r does not match %s" % (path, value, schema["pattern"]))
         if "minLength" in schema and len(value) < schema["minLength"]:
             errs.append("%s: shorter than %d characters" % (path, schema["minLength"]))
@@ -228,8 +242,11 @@ def card_key(ldm_key):
 
 # ---------------------------------------------------------------- sources and code anchors
 
-def check_source(src, conf, root, where):
-    """Errors for one source string. conf is the fact's confidence, or None for a game line (a `line` object)."""
+def check_source(src, conf, root, where, text=None):
+    """Errors for one source string. conf is the fact's confidence, or None for a game line (a `line` object).
+
+    text is a game line's own text: when its source is a kb/raw line range, the text must occur in that range, with
+    white space made equal (the client can wrap one game line over two rows)."""
     if not isinstance(src, str):
         return ["%s: source is not a string" % where]
     if src == "none":
@@ -257,9 +274,17 @@ def check_source(src, conf, root, where):
     if lines is not None:
         if not path.startswith("kb/raw/"):
             return ["%s: a line number on %s: lines move; name an anchor with '::'" % (where, path)]
-        n = len(read_text(full).splitlines())
+        rows = read_text(full).splitlines()
+        n = len(rows)
         if lines[0] < 1 or lines[1] < lines[0] or lines[1] > n:
             return ["%s: lines %d-%d are outside %s (%d lines)" % (where, lines[0], lines[1], path, n)]
+        if text is not None:
+            # Some captures quote each buffer row ("...of your " / "fallen foe."): drop one enclosing pair per row.
+            cut = [r.strip() for r in rows[lines[0] - 1:lines[1]]]
+            cut = [r[1:-1] if len(r) >= 2 and r[0] == r[-1] == '"' else r for r in cut]
+            got = " ".join(" ".join(cut).split())
+            if " ".join(text.split()) not in got:
+                return ["%s: the line's text does not occur in %s:%d-%d" % (where, path, lines[0], lines[1])]
     if anchor is not None and anchor not in read_text(full):
         return ["%s: anchor %r does not occur in %s" % (where, anchor, path)]
     return []
@@ -305,7 +330,7 @@ def check_sources(data, root=ROOT):
         if kind == "fact":
             errs += check_source(obj.get("source"), obj.get("confidence"), root, where)
         elif kind == "line":
-            errs += check_source(obj.get("source"), None, root, where)
+            errs += check_source(obj.get("source"), None, root, where, text=obj.get("text", ""))
         else:
             errs += check_coderef(obj, root, where)
     return errs
@@ -342,27 +367,52 @@ def _num(v):
         return None
 
 
+def _norm(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def _conflict_row(n, conflicts_text):
+    m = re.search(r"^\| *%s *\|.*$" % re.escape(n), conflicts_text, re.M)
+    return m.group(0) if m else None
+
+
+def _a_conflict_names_the_card(r, conflicts_text):
+    """True when one of the record's conflict rows names this card (by its ldm key or its key, case, space and
+    punctuation ignored). An unrelated row must not excuse a disagreement with ldm.db."""
+    names = {x for x in (_norm(r.get("ldm_key")), _norm(r.get("key"))) if x}
+    for c in r.get("conflicts") or []:
+        row = _conflict_row(c.lstrip("#"), conflicts_text)
+        if row and any(n in _norm(row) for n in names):
+            return True
+    return False
+
+
 def cross_check_ldm(data, ldm, conflicts_text):
     errs = []
     recs = data.get("records", [])
     have = {}
     for r in recs:
         if r.get("kind") == "legend_card" and r.get("ldm_key"):
-            have[r["ldm_key"]] = r
+            lk = r["ldm_key"]
+            if lk in have:
+                errs.append("%s and %s: both records have ldm_key %r" % (have[lk].get("key"), r.get("key"), lk))
+            have[lk] = r
     for r in recs:
         if r.get("kind") == "legend_card":
             lk = r.get("ldm_key")
+            named = _a_conflict_names_the_card(r, conflicts_text)
             if not lk:
-                if not r.get("conflicts"):
-                    errs.append("%s: a legend_card record needs ldm_key" % r.get("key"))
-            elif lk not in ldm and not r.get("conflicts"):
-                errs.append("%s: ldm_key %r is not in ldm.db and the record names no conflict" % (r.get("key"), lk))
+                if not named:
+                    errs.append("%s: a legend_card record needs ldm_key, or a conflict row that names the card"
+                                % r.get("key"))
+            elif lk not in ldm and not named:
+                errs.append("%s: ldm_key %r is not in ldm.db and no conflict row names the card" % (r.get("key"), lk))
             elif lk in ldm:
                 cost = r.get("cost") or {}
                 for field, src in (("charges_max", "max"), ("regen_hours", "rate")):
                     f = cost.get(field)
-                    if isinstance(f, dict) and _num(f.get("value")) != _num(ldm[lk][src]) and not r.get("conflicts"):
-                        errs.append("%s: cost.%s %r differs from ldm.db %s %r: name a conflict in 'conflicts'"
+                    if isinstance(f, dict) and _num(f.get("value")) != _num(ldm[lk][src]) and not named:
+                        errs.append("%s: cost.%s %r differs from ldm.db %s %r: name a conflict row that names the card"
                                     % (r["key"], field, f.get("value"), src, ldm[lk][src]))
         for c in r.get("conflicts") or []:
             n = c.lstrip("#")

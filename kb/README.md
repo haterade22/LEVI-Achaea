@@ -34,8 +34,9 @@ kb/
 ├── defences/          defence names and upkeep
 ├── items/             talismans, legend deck cards, the sceptre. cards.json (+ cards.schema.json) is THE home of every
 │                      talisman and card fact: effect, cost, lines, and when our systems use it. cards.md is generated
-│                      from it, and `tools/kb_cards.py --check` (CI step `cards`) checks schema, sources, code anchors,
-│                      ldm.db and the page; `--where` prints the current line of each code anchor
+│                      from it, and `tools/kb_cards.py --check` (CI step `cards`) checks schema, sources, that each
+│                      game line occurs in the kb/raw rows it cites, code anchors, ldm.db (a disagreement needs a
+│                      conflict row that names the card) and the page; `--where` prints the line of each code anchor
 └── mechanics/         balance, equilibrium, the server queue
 ```
 

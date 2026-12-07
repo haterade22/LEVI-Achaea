@@ -60,6 +60,9 @@ class Fixture(unittest.TestCase):
         os.makedirs(os.path.join(cls.root, "src_new"))
         with open(os.path.join(cls.root, "kb", "raw", "t.txt"), "w", encoding="utf-8") as f:
             f.write("one\ntwo\nthree\n")
+        # Modelled on kb/raw/live/2026-12-04_deathcape-kill-line-two-rows.txt:5-6 (one game line, two quoted rows).
+        with open(os.path.join(cls.root, "kb", "raw", "q.txt"), "w", encoding="utf-8") as f:
+            f.write('"You feel a surge of energy course through your "\n"fallen foe."\n')
         with open(os.path.join(cls.root, "src_new", "a.lua"), "w", encoding="utf-8") as f:
             f.write("-- x\nfunction hello()\nend\n")
         with open(os.path.join(cls.root, "docs.md"), "w", encoding="utf-8") as f:
@@ -114,6 +117,18 @@ class Validator(unittest.TestCase):
         r = good()
         r["uses"]["bash"]["rank"] = 1.5
         self.assertTrue(self.errs(r))
+        r["uses"]["bash"]["rank"] = 1.0   # JSON Schema: a float with no fraction is an integer
+        self.assertEqual(self.errs(r), [])
+
+    def test_a_pattern_end_is_the_end_of_the_string(self):
+        # Python's '$' also matches before a final newline; JSON Schema's does not.
+        self.assertTrue(any("does not match" in e for e in self.errs(good(key="abc\n"))))
+
+    def test_the_lint_refuses_forms_the_validator_ignores(self):
+        self.assertTrue(kc.lint_schema({"type": "array", "items": [{"type": "string"}]}))
+        self.assertTrue(kc.lint_schema({"type": "object", "additionalProperties": {"type": "string"}}))
+        self.assertTrue(kc.lint_schema({"type": "object", "additionalProperties": True}))
+        self.assertEqual(kc.lint_schema({"type": "object", "additionalProperties": False}), [])
 
     def test_bad_enum(self):
         self.assertTrue(any("is not one of" in e for e in self.errs(good(kind="ring"))))
@@ -164,6 +179,48 @@ class RealSchema(unittest.TestCase):
         for b in bads:
             self.assertFalse(self.valid(doc(b)), b)
             self.assertTrue(kc.validate(doc(b), SCHEMA), b)
+
+    def test_the_schema_itself_is_valid(self):
+        jsonschema.Draft202012Validator.check_schema(SCHEMA)
+
+    def test_both_validators_agree_at_every_level(self):
+        # Review 2026-12-07: record-level cases alone could not see a validator that skipped nested items or nested
+        # 'required'. Each case below breaks one keyword at one level; both validators must give the same answer.
+        def case(fn):
+            r = good(depth="full", command=fact("X"), limits=[fact("l")],
+                     code=[{"file": "src_new/a.lua", "anchor": "abc"}])
+            r["lines"]["success"] = [{"text": "t", "source": "kb/raw/t.txt:1"}]
+            r["uses"]["bash"].update({"settings": [{"name": "n", "value": 1, "first_setting": True}], "rank": 1,
+                                      "hook": {"file": "src_new/a.lua", "anchor": "abc"}})
+            fn(r)
+            return doc(r)
+        valid = {
+            "the base record": lambda r: None,
+            "rank 1.0": lambda r: r["uses"]["bash"].update(rank=1.0),
+        }
+        invalid = {
+            "fact without source": lambda r: r["owned"].pop("source"),
+            "fact with an extra property": lambda r: r["effect"].update(zz=1),
+            "fact with a bad confidence": lambda r: r["effect"].update(confidence="SURE"),
+            "limits element not a fact": lambda r: r["limits"].append("free text"),
+            "limits fact without value": lambda r: r["limits"][0].pop("value"),
+            "line without text": lambda r: r["lines"]["success"][0].pop("text"),
+            "line with a bad whose": lambda r: r["lines"]["success"][0].update(whose="ME"),
+            "lines without expire": lambda r: r["lines"].pop("expire"),
+            "setting without first_setting": lambda r: r["uses"]["bash"]["settings"][0].pop("first_setting"),
+            "use with a bad verdict": lambda r: r["uses"]["wade"].update(verdict="maybe"),
+            "hook outside src_new": lambda r: r["uses"]["bash"]["hook"].update(file="docs/a.md"),
+            "code ref without anchor": lambda r: r["code"][0].pop("anchor"),
+            "cost with an unknown field": lambda r: r["cost"].update(gold=fact(1)),
+            "rank zero": lambda r: r["uses"]["bash"].update(rank=0),
+            "rank 1.5": lambda r: r["uses"]["bash"].update(rank=1.5),
+            "conflict without #": lambda r: r.update(conflicts=["88"]),
+        }
+        for name, fn in list(valid.items()) + list(invalid.items()):
+            d = case(fn)
+            ours = not kc.validate(d, SCHEMA)
+            self.assertEqual(self.valid(d), ours, name)
+            self.assertEqual(ours, name in valid, name)
 
 
 class Ldm(unittest.TestCase):
@@ -219,6 +276,15 @@ ldm.suitCards = {}
 
 
 class Sources(Fixture):
+    def test_a_game_line_must_occur_in_its_raw_range(self):
+        # Review 2026-12-07: a line's text was never compared with the rows it cites.
+        line = lambda s, t: kc.check_source(s, None, self.root, "w", text=t)  # noqa: E731
+        self.assertEqual(line("kb/raw/t.txt:2-3", "two three"), [])
+        self.assertTrue(line("kb/raw/t.txt:2-3", "two four"))
+        self.assertTrue(line("kb/raw/t.txt:1", "two"))
+        self.assertEqual(line("kb/raw/q.txt:1-2", "You feel a surge of energy course through your fallen foe."), [])
+        self.assertTrue(line("kb/raw/q.txt:1-2", "You feel a surge of energy course through your fallen friend."))
+
     def test_good_forms(self):
         self.assertEqual(self.src("kb/raw/t.txt"), [])
         self.assertEqual(self.src("kb/raw/t.txt:2"), [])
@@ -285,7 +351,7 @@ class Sources(Fixture):
 
 class LdmCross(unittest.TestCase):
     LDM = {"Abc": {"max": 3, "rate": 2}}
-    CONF = "| 5 | x |\n|  88 | y |\n"
+    CONF = "| 5 | x |\n|  88 | y: cards Abc and Zzz |\n"
 
     def rec(self, **kw):
         return good(ldm_key="Abc", **kw)
@@ -305,8 +371,21 @@ class LdmCross(unittest.TestCase):
         self.assertTrue(any("not in ldm.db" in e for e in errs))
 
     def test_unknown_ldm_key_with_a_conflict_is_allowed_for_that_check(self):
-        errs = self.errs(doc(good(ldm_key="Zzz", conflicts=["#5"])), {"Zzz2": {"max": 1, "rate": 1}})
+        errs = self.errs(doc(good(ldm_key="Zzz", conflicts=["#88"])), {"Zzz2": {"max": 1, "rate": 1}})
         self.assertFalse(any("not in ldm.db" in e for e in errs))
+
+    def test_an_unrelated_conflict_row_excuses_nothing(self):
+        # Review 2026-12-07: any conflict used to excuse every disagreement of the record.
+        errs = self.errs(doc(good(ldm_key="Zzz", conflicts=["#5"])), {"Zzz2": {"max": 1, "rate": 1}})
+        self.assertTrue(any("not in ldm.db" in e for e in errs))
+        r = self.rec(cost={"charges_max": fact(9, "none", "UNVERIFIED")}, conflicts=["#5"])
+        self.assertTrue(any("charges_max" in e for e in self.errs(doc(r))))
+        errs = self.errs(doc(good("nokey", conflicts=["#5"]), self.rec()))
+        self.assertTrue(any("needs ldm_key" in e for e in errs))
+
+    def test_two_records_cannot_share_an_ldm_key(self):
+        errs = self.errs(doc(self.rec(), self.rec(key="abd")))
+        self.assertTrue(any("both records have ldm_key 'Abc'" in e for e in errs))
 
     def test_charges_mismatch_needs_a_conflict(self):
         r = self.rec(cost={"charges_max": fact(4, "none", "UNVERIFIED")})
