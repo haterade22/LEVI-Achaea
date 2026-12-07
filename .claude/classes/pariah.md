@@ -178,11 +178,14 @@ notes: "Pariah is disease/affliction-based, not limb-based"
 
 ## Bashing (PvE)
 ```yaml
-attack_command: "BATTLERAGE DRAIN <target>"
-attack_skill: Charnel
-battlerage_abilities:
-  - drain: "Life drain damage"
-  - infect: "Disease damage"
+# The round that the basher sends (ataxiaBasher_pariahBashing, basher/002_Class_Bashing.lua:4079; corrected 2026-12-07:
+# this block said "BATTLERAGE DRAIN <target>", which the code does not send). A ladder of three, battlerage first in each:
+attack_round:
+  - shielded: "trace fissure <target>"      # a denizen shield is up: fissure strips it
+  - devour_ready: "unwield shield;swarm devour flushings <target>;<battlerage>epitaph advance <target>"
+  - default: "wield shield;<battlerage>epitaph advance <target>"
+attack_skill: Charnel (epitaph advance); swarm devour; trace fissure
+battlerage: "ataxiaBasher_assembleBattlerage(); its raze is ataxiaBasher.battlerage.Pariah.raze"
 ```
 
 ## Fighting Against This Class
