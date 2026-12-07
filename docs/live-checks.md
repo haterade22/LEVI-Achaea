@@ -27,6 +27,7 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 10 | The bash round as one server alias (`aconfig bashround alias`, off by default): the 10 game lines in `docs/plans/alias-bash-round.md` must be captured before any class uses it | `setalias lvbash`, `queue add free lvbash` lines | v4.7.625 | achaea-22 |
 | 11 | `stocklog extras` lists a lower level of an artefact line (ranger's bow next to the Lupine bow; a staff of illusion) and never the higher one; an upgraded copy goes to "check" | the `stocklog extras` rows | v4.7.629 | PM |
 | 12 | The side panel fits its window at the maintainer's width; cutting and blunt colours | the panel | v4.7.623 | PM |
+| 13 | Battlefury inline: `AB WEAPONMASTERY` / `AB BATTLEFURY` show the inline syntax; an attack sent as `<attack> <target> <venom> SPEED` uses battlefury (its game line) and needs no separate BATTLEFURY | the game's battlefury line after the attack; no separate `battlefury` send | pending | PM (from achaea-22, closed) |
 
 ## Done
 
