@@ -18,6 +18,7 @@
 - The third held fix (the dizzy throw from the mount, death of 2026-12-04 13:15) is not in this release: v4.7.613 already re-sends the move through trigger 109, and the second trigger sent it twice.
 - Docs: `.claude/projects/mnemosyne/07-explorer.md`, `.claude/projects/basher/05-safety-systems.md`, `.claude/AGENTS.md` ("Vitals read full under recklessness" and the entry after it).
 - Tests: `test_hit_and_run_2026_12_01.lua` ("hit and run: Bravado, blind, a lone boss", with a new case for the room next door) and `test_panic_room_hold.lua`.
+- The review (tier 1, 2026-12-07) found that nothing cleared the fight stamp: `M.explore` is saved and the tower reuses room numbers, so a stamp from the last ripple could start a cycle on arrival. `M.onRippleReset` and `M._exploreStop` now clear `fightingRoom` and `fightingAt` (test "the fight stamp is per ripple"). Not yet covered by a test that fails on removal: the stamp's write in the explorer tick, and the free-door hold in the sweep step (the backtrack hold is covered).
 
 ---
 

@@ -93,6 +93,22 @@ local ok, err = pcall(function()
       S.panicTumbleReady = realReady
     end)
   end)
+
+  -- Review 2026-12-07: the Bravado clock (009 S._hitRunApplies) reads the explorer's fight stamp. M.explore is saved and
+  -- the tower reuses room numbers, so the stamp must die with the ripple, and with the explorer's stop.
+  describe("the fight stamp is per ripple", function()
+    it("a ripple reset and an explorer stop drop fightingRoom and fightingAt", function()
+      M.explore.fightingRoom, M.explore.fightingAt = 200, clock
+      MAP.reset()
+      expect(M.explore.fightingRoom).toBeNil()
+      expect(M.explore.fightingAt).toBeNil()
+      M.explore.on = true
+      M.explore.fightingRoom, M.explore.fightingAt = 200, clock
+      M._exploreStop("test")
+      expect(M.explore.fightingRoom).toBeNil()
+      expect(M.explore.fightingAt).toBeNil()
+    end)
+  end)
   S.panicTumbleReady = realReady
 end)
 

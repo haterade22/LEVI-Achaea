@@ -1058,6 +1058,9 @@ function M.onRippleReset()
   M.explore._retriedFailed = nil
   if ataxiaTemp then ataxiaTemp.mnemWalls = nil end -- the server's walls and the wall count
   if ataxiaTemp then ataxiaTemp.mnemPanicRooms = nil end -- the panics per room (M._panicHeld)
+  -- The Bravado clock (009 S._hitRunApplies) is per room AND per ripple: M.explore is saved and the tower reuses room
+  -- numbers, so an old stamp in a room of the same number would start a cycle on arrival (review 2026-12-07).
+  M.explore.fightingRoom, M.explore.fightingAt = nil, nil
   ataxiaTemp = ataxiaTemp or {}
   -- MAX_CHASES is documented "per ripple" and was only ever reset on reload.
   ataxiaTemp.bossChases, ataxiaTemp.bossPanicAt = nil, nil
@@ -2990,6 +2993,7 @@ function M._exploreStop(reason)
   M.explore.pausedAtBoon = false
   M.explore.moving = false
   M.explore.tacticalMove = false
+  M.explore.fightingRoom, M.explore.fightingAt = nil, nil -- a restart stamps its own fight (the Bravado clock)
   if M._explTickT then pcall(killTimer, M._explTickT); M._explTickT = nil end
   if M._explMoveT then pcall(killTimer, M._explMoveT); M._explMoveT = nil end
   if M._explWatchT then pcall(killTimer, M._explWatchT); M._explWatchT = nil end
