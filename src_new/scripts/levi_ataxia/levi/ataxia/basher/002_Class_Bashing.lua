@@ -4876,6 +4876,18 @@ function ataxiaBasher_rwBattlerage(sp)
     return "reap "..target..sp
   end
 
+  -- BULWARK BELOW THE RAGE FLOOR WHEN DYING (2026-12-07, ripple 26 death): at 33 rage with a
+  -- floor above 5, Bulwark (28) was refused for 2.2 s while two Death Knights did 5,145 to our
+  -- 5,145 health; 25% less would have left about 1,286. The floor keeps a damage bonus; it is
+  -- not worth the character. So while the swarm says DYING FAST, or health is at or under its
+  -- escape line, Bulwark pays only its own cost. Every other ability keeps the floor.
+  local S = ataxia.mnemosyne and ataxia.mnemosyne.swarm
+  local dying = false
+  if S and S._dyingFast and S._dyingFast() then dying = true
+  elseif S and S.escapeLine then
+    local hp, max = tonumber(ataxia.vitals.hp), tonumber(ataxia.vitals.maxhp)
+    if hp and max and hp > 0 and max > 0 and (hp * 100 / max) <= (tonumber(S.escapeLine()) or 35) then dying = true end
+  end
   ataxiaTemp.rwBrAt = ataxiaTemp.rwBrAt or {}
   for _, ab in ipairs(brPickOrder(RW_BR)) do
     local ready = (nowT - (tonumber(ataxiaTemp.rwBrAt[ab.key]) or 0)) >= ab.cd
@@ -4887,7 +4899,9 @@ function ataxiaBasher_rwBattlerage(sp)
       end
       if not got then gated = true end
     end
-    if ready and not gated and ataxiaBasher_rageAfford(rage, ab.rage) then
+    local afford = ataxiaBasher_rageAfford(rage, ab.rage)
+                   or (dying and ab.key == "bulwark" and rage >= ab.rage)
+    if ready and not gated and afford then
       local cmd = ab.cmd..(ab.noTarget and "" or (" "..target))..sp
       ataxiaTemp.rwBrAt[ab.key] = nowT
       ataxiaTemp.rwBrPending = { verb = ab.key, cmd = cmd, at = nowT }

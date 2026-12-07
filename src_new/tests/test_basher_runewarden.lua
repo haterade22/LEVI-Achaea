@@ -26,6 +26,9 @@ function ataxiaBasher_assembleBattlerage() return "" end
 function ataxiaBasher_rageAfford(rage, cost)
   return (tonumber(rage) or 0) >= (cost + (tonumber(ataxiaBasher.rageFloor) or 0))
 end
+-- 001_Bashing_Functions is not loaded here: stub the two rotation helpers 002 calls.
+function ataxiaBasher_brSent() end
+function ataxiaBasher_cullAfford(rage, cost) return (tonumber(rage) or 0) >= (tonumber(cost) or 36) end
 local denizenAffs = {}
 function ataxiaBasher_dsHasAff(id, aff) return denizenAffs[aff] == true end
 local _epoch = getEpoch
@@ -189,6 +192,40 @@ describe("ataxiaBasher_rwBattlerage -- the owned rotation", function()
     reset(); ataxia.vitals.rage = 36; ataxiaBasher.cullingBlade = true
     ataxiaBasher.rageFloor = 40
     expect(has(ataxiaBasher_rwBattlerage(";"), "reap 7")).toBeTrue()
+  end)
+
+  -- 2026-12-07, ripple 26: 33 rage, floor 40, Bulwark ready, DYING FAST; it swung instead and
+  -- died 2.2 s later to 5,145 damage, exactly our health. Bulwark (28) alone skips the floor.
+  it("BULWARK pays only its own 28 rage under the floor while we are dying", function()
+    local saveSwarm, saveHp, saveMax = ataxia.mnemosyne.swarm, ataxia.vitals.hp, ataxia.vitals.maxhp
+    local dyingFast = true
+    ataxia.mnemosyne.swarm = { _dyingFast = function() return dyingFast end,
+                               escapeLine = function() return 35 end }
+    local ok, err = pcall(function()
+      reset(); ataxia.vitals.rage = 33; ataxiaBasher.rageFloor = 40
+      ataxia.vitals.hp, ataxia.vitals.maxhp = 5145, 9972
+      expect(ataxiaBasher_rwBattlerage(";")).toBe("bulwark;")
+      -- only Bulwark: with it on cooldown, collide (14) still waits for 54
+      reset(); ataxia.vitals.rage = 33; ataxiaBasher.rageFloor = 40
+      ataxiaTemp.rwBrAt = { bulwark = clock }
+      expect(ataxiaBasher_rwBattlerage(";")).toBe("")
+      -- at or under the escape line counts as dying too
+      dyingFast = false
+      reset(); ataxia.vitals.rage = 33; ataxiaBasher.rageFloor = 40
+      ataxia.vitals.hp = 3000
+      expect(ataxiaBasher_rwBattlerage(";")).toBe("bulwark;")
+      -- not dying: the floor holds
+      reset(); ataxia.vitals.rage = 33; ataxiaBasher.rageFloor = 40
+      ataxia.vitals.hp = 9000
+      expect(ataxiaBasher_rwBattlerage(";")).toBe("")
+      -- dying, but under Bulwark's own cost: nothing
+      dyingFast = true
+      reset(); ataxia.vitals.rage = 27; ataxiaBasher.rageFloor = 40
+      expect(ataxiaBasher_rwBattlerage(";")).toBe("")
+    end)
+    ataxia.mnemosyne.swarm, ataxia.vitals.hp, ataxia.vitals.maxhp = saveSwarm, saveHp, saveMax
+    ataxiaBasher.rageFloor = nil
+    if not ok then error(err) end
   end)
 
   it("replays the pick across the re-queue loop", function()
