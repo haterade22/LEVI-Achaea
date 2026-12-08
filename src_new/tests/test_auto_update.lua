@@ -24,7 +24,8 @@ ataxiaVersion = "1.0.0"
 
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/021_Auto_Update.lua")
 
-local PACKAGE = TMP .. "/Levi_update.mpackage"
+-- Named after the package since vNEXT (Mike, 2026-12-08): see ataxia.updater.downloadPath.
+local PACKAGE = TMP .. "/Book_of_Leviticus.mpackage"
 
 local calls, timers, saveResult, uninstallResults, echoes
 local realCecho, realTimer = cecho, tempTimer
@@ -651,6 +652,184 @@ describe("the version messages warn only when the published version is newer (v4
 
   it("an answer that is not a version number is shown", function()
     expect((checkedWith("4.7.583", "404:NotFound"))).toBe(true)
+  end)
+end)
+
+-- Mike, 2026-12-08, the update from v4.7.639 to v4.7.640:
+--   (LEVI): Mudlet said: A folder called "Book_of_Leviticus" is already in the profile, so the package could not be put in
+--   place. Please remove or rename that folder first.
+-- Mudlet (Host::installPackage, 5.1.1) unpacks a download into the folder named after its FILE and renames that to the name
+-- in config.lua; a folder of that name refuses the rename. Its uninstallPackage returns true even when removeDir() could not
+-- delete the folder. The files are real (in TMP); lfs is a fake over them, as the test runner has no LuaFileSystem.
+describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", function()
+  local FOLDER = TMP .. "/Book_of_Leviticus"
+  local XML, CONFIG = FOLDER .. "/Book_of_Leviticus.xml", FOLDER .. "/config.lua"
+  local names, gone, rmdirRefusals, locked
+
+  local function exists(path) local f = io.open(path, "r"); if f then f:close() return true end return false end
+  local fakeLfs = {
+    attributes = function(path, what)
+      if path == FOLDER then return (not gone) and "directory" or nil end
+      return exists(path) and "file" or nil
+    end,
+    dir = function(path)
+      local list = { ".", ".." }
+      for _, n in ipairs(names) do if exists(path .. "/" .. n) then list[#list + 1] = n end end
+      local i = 0
+      return function() i = i + 1; return list[i] end
+    end,
+    rmdir = function(path)
+      for _, n in ipairs(names) do if exists(path .. "/" .. n) then return nil, "Directory not empty" end end
+      if rmdirRefusals > 0 then rmdirRefusals = rmdirRefusals - 1; return nil, "Permission denied" end
+      gone = true
+      return true
+    end,
+  }
+
+  -- `files`: name -> text. Runs `body` with the fake lfs, a capturing ataxia_Echo and an os.remove that refuses a locked
+  -- file; puts each back also when an expect fails.
+  local function withFolder(files, body)
+    reset()
+    if package.config:sub(1, 1) == "\\" then os.execute('mkdir "' .. FOLDER:gsub("/", "\\") .. '" 2>NUL')
+    else os.execute('mkdir -p "' .. FOLDER .. '"') end
+    names, gone, rmdirRefusals, locked = {}, false, 0, {}
+    for name, text in pairs(files) do names[#names + 1] = name; write(FOLDER .. "/" .. name, text) end
+    local realLfs, realEcho, realRemove = lfs, ataxia_Echo, os.remove
+    lfs = fakeLfs
+    ataxia_Echo = function(s) echoes[#echoes + 1] = s end
+    os.remove = function(path)
+      if locked[path] and locked[path] > 0 then
+        locked[path] = locked[path] - 1
+        return nil, path .. ": Permission denied"
+      end
+      return realRemove(path)
+    end
+    local ok, err = pcall(body)
+    lfs, ataxia_Echo, os.remove = realLfs, realEcho, realRemove
+    for _, n in ipairs(names) do os.remove(FOLDER .. "/" .. n) end
+    os.execute('rmdir "' .. (package.config:sub(1, 1) == "\\" and FOLDER:gsub("/", "\\") or FOLDER) .. '"')
+    os.remove(TMP .. "/Levi_update.mpackage")
+    if not ok then error(err, 0) end
+  end
+  local OURS = { ["Book_of_Leviticus.xml"] = "<MudletPackage/>", ["config.lua"] = "mpackage = [[Book_of_Leviticus]]\n" }
+  local function count(prefix)
+    local n = 0
+    for _, c in ipairs(calls) do if c:find(prefix, 1, true) == 1 then n = n + 1 end end
+    return n
+  end
+  -- Mudlet's rule, as in its source: a folder of the name in the way refuses the install.
+  local function mudletInstall(path)
+    calls[#calls + 1] = "install " .. path
+    if not gone then
+      return nil, 'A folder called "Book_of_Leviticus" is already in the profile, so the package could not be put in place.'
+    end
+    ataxia.updater.onInstalled("sysInstallPackage", "Book_of_Leviticus")
+    return true
+  end
+
+  it("names the download after the package, so Mudlet moves it into a folder in its way", function()
+    local realDownload, got = downloadFile, nil
+    downloadFile = function(path) got = path end
+    ataxia.updater._busyUntil = nil
+    local ok, err = pcall(ataxia.updater.doUpdate)
+    downloadFile, ataxia.updater._busyUntil = realDownload, nil
+    if not ok then error(err, 0) end
+    expect(got).toBe(TMP .. "/Book_of_Leviticus.mpackage")
+    expect(ataxia.updater.packageFile).toBe(got)
+  end)
+
+  it("removes a folder that holds only our files before the install, and the install goes in", function()
+    withFolder(OURS, function()
+      installPackage = mudletInstall
+      downloaded()
+      runTimers()
+      expect(gone).toBe(true)
+      expect(count("install ")).toBe(1)
+      expect(echoed("did NOT complete")).toBe(false)
+      expect(ataxia.updater._pendingInstall).toBe(nil)
+    end)
+  end)
+
+  it("waits for a file that Windows holds open, then removes the folder and installs", function()
+    withFolder(OURS, function()
+      installPackage = mudletInstall
+      locked[XML] = 3
+      rmdirRefusals = 1
+      downloaded()
+      runTimers()
+      expect(gone).toBe(true)
+      expect(count("install ")).toBe(1)
+      expect(echoed("Trying again for up to 10 seconds")).toBe(true)
+      expect(echoed("is removed now. Installing.")).toBe(true)
+      expect(echoed("did NOT complete")).toBe(false)
+    end)
+  end)
+
+  it("installs after 10 tries in any case, and when Mudlet refuses, names the folder to remove", function()
+    withFolder(OURS, function()
+      installPackage = mudletInstall
+      locked[XML] = 1000
+      downloaded()
+      runTimers()
+      expect(#timers < 60).toBe(true)
+      expect(count("install ")).toBe(1)
+      expect(echoed("is still in the profile: could not delete " .. XML)).toBe(true)
+      expect(echoed("did NOT complete")).toBe(true)
+      expect(echoed('A folder called "Book_of_Leviticus" is already in the profile')).toBe(true)
+      expect(echoed("First delete or rename the folder " .. FOLDER)).toBe(true)
+      expect(read(PACKAGE)).toBe("package")
+    end)
+  end)
+
+  it("never deletes a folder with a file of the player in it, or one whose config.lua names another package", function()
+    for _, files in ipairs({
+      { ["Book_of_Leviticus.xml"] = "<MudletPackage/>", ["config.lua"] = OURS["config.lua"], ["my_notes.txt"] = "mine" },
+      { ["Book_of_Leviticus.xml"] = "<MudletPackage/>", ["config.lua"] = "mpackage = [[Somebody_Else]]\n" },
+    }) do
+      withFolder(files, function()
+        installPackage = mudletInstall
+        downloaded()
+        runTimers()
+        expect(gone).toBe(false)
+        expect(read(XML)).toBe("<MudletPackage/>")
+        expect(count("install ")).toBe(1) -- Mudlet may still put the files in
+        expect(echoed("stayed in the profile after the uninstall, and stays")).toBe(true)
+      end)
+    end
+  end)
+
+  it("touches no folder of a package that is still installed, and says why Mudlet did not uninstall it", function()
+    withFolder(OURS, function()
+      getPackages = function() return { "Book_of_Leviticus" } end
+      uninstallPackage = function(name)
+        calls[#calls + 1] = "uninstall " .. name
+        if name == "Book_of_Leviticus" then return nil, "the package is busy" end
+        return nil, "package '" .. name .. "' is not installed"
+      end
+      installPackage = mudletInstall
+      local ok, err = pcall(function()
+        downloaded()
+        runTimers()
+      end)
+      getPackages = nil
+      if not ok then error(err, 0) end
+      expect(echoed("Mudlet did not uninstall Book_of_Leviticus: the package is busy")).toBe(true)
+      expect(echoed("Mudlet did not uninstall Levi_Ataxia")).toBe(false)
+      expect(gone).toBe(false)
+      expect(read(XML)).toBe("<MudletPackage/>")
+    end)
+  end)
+
+  it("deletes the Levi_update.mpackage that an older updater kept, after a good install", function()
+    withFolder({}, function()
+      gone = true
+      write(TMP .. "/Levi_update.mpackage", "old")
+      installPackage = mudletInstall
+      downloaded()
+      runTimers()
+      expect(read(TMP .. "/Levi_update.mpackage")).toBe(nil)
+      expect(read(PACKAGE)).toBe(nil)
+    end)
   end)
 end)
 

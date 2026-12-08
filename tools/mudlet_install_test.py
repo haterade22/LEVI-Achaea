@@ -79,9 +79,11 @@ function DRV.look(tag)
     tostring(text:find("did NOT complete") ~= nil or text:find("Update stopped") ~= nil), tostring(text:find("Removed the package") ~= nil)))
 end
 function DRV.install(path) local ok, err = installPackage(path); log("installPackage " .. tostring(ok) .. " " .. tostring(err)) end
--- What SYSUPDATE does after its download: the installed copy's own code, with a file from this disk.
-function DRV.update(path)
-  local copy = getMudletHomeDir() .. "/Levi_update.mpackage"
+-- What SYSUPDATE does after its download: the installed copy's own code, with a file from this disk. The download's name is
+-- the installed copy's own (ataxia.updater.downloadPath; Levi_update.mpackage up to v4.7.640), or `name`.
+function DRV.update(path, name)
+  local copy = name and (getMudletHomeDir() .. "/" .. name)
+    or (ataxia.updater.downloadPath and ataxia.updater.downloadPath()) or (getMudletHomeDir() .. "/Levi_update.mpackage")
   local a = assert(io.open(path, "rb")); local b = assert(io.open(copy, "wb")); b:write(a:read("*a")); a:close(); b:close()
   ataxia.updater.packageFile = copy
   ataxia.updater.onDownloadDone("sysDownloadDone", copy)
@@ -202,6 +204,16 @@ def cases(new, olds):
     # The usual update since v4.7.586: Book_of_Leviticus over Book_of_Leviticus (Mike, 2026-12-08: "the sysupdate command
     # unstills but doesnt install the latest package").
     out.append(("sysupdate with the same name", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (25, "DRV.update(%s)" % lua(new)), look]],
+                want(NEW, version(new))))
+    # Mike, 2026-12-08, the update to v4.7.640: "A folder called "Book_of_Leviticus" is already in the profile, so the package
+    # could not be put in place." An uninstall that cannot delete every file leaves the folder, and still answers true
+    # (Host::uninstallPackage, 5.1.1). A file held open in it makes that happen: Windows does not delete an open file.
+    hold = (2, "DRV.held = assert(io.open(getMudletHomeDir() .. '/%s/held.txt', 'w')); DRV.held:write('x')" % NEW)
+    out.append(("sysupdate over a folder left in the way, download named Levi_update",
+                [[(8, "DRV.install(%s)" % lua(new)), (3, mark), hold, (30, "DRV.update(%s, 'Levi_update.mpackage')" % lua(new)), look]],
+                'is already in the profile, so the package could not be put in place'))
+    out.append(("sysupdate over a folder left in the way, download named after the package",
+                [[(8, "DRV.install(%s)" % lua(new)), (3, mark), hold, (30, "DRV.update(%s, '%s.mpackage')" % (lua(new), NEW)), look]],
                 want(NEW, version(new))))
     last = olds[0]
     out.append(("back to the old name with sysupdate", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (20, "DRV.update(%s)" % lua(last)), look]],

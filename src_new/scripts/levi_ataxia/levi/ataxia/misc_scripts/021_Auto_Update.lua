@@ -29,6 +29,10 @@ local FINISH_MAX_TRIES = 30
 -- Mudlet refuses installPackage too while a profile save runs (see installDownload): 15 tries, 2 s apart.
 local INSTALL_MAX_TRIES = 15
 local INSTALL_RETRY_SECONDS = 2
+-- Seconds that clearLeftover waits for a folder that the uninstall left (a file still open on Windows).
+local LEFTOVER_MAX_TRIES = 10
+-- The file name of the download until v4.7.640. A failed update keeps it in the profile.
+local OLD_DOWNLOAD = "Levi_update.mpackage"
 
 -- Mudlet's two refusals for a running save (TLuaInterpreter, 5.1.1): "a profile save is still in progress, try again
 -- later" (install) and "a profile save is in progress, try again once it has finished" (uninstall). Not just "save":
@@ -90,6 +94,82 @@ function ataxia.updater.removeOther(keep, tries)
   end
 end
 
+-- The download is named after the package, Book_of_Leviticus.mpackage, and no longer Levi_update.mpackage (v4.7.640 and
+-- before). Mudlet (Host::installPackage, 5.1.1) takes the name of a package from its FILE first and unpacks it into the
+-- folder of that name, and only then reads the name in config.lua and renames the folder to it. A folder of that name in
+-- the profile makes the rename fail, and the install is refused: "A folder called "Book_of_Leviticus" is already in the
+-- profile, so the package could not be put in place" (Mike, 2026-12-08, the update to v4.7.640). An uninstall can leave
+-- that folder: Mudlet's uninstallPackage answers true even when it could not delete it. With the file named after the
+-- package, Mudlet knows the folder as the one in its way and moves the new files into it.
+function ataxia.updater.downloadPath()
+  return getMudletHomeDir() .. "/" .. NEW_NAME .. ".mpackage"
+end
+
+-- Files that our package puts in its folder (the build's .mpackage holds the XML and config.lua), and Mudlet's own marks.
+local OUR_FILES = {
+  ["config.lua"] = true, [NEW_NAME:lower() .. ".xml"] = true, [OLD_NAME:lower() .. ".xml"] = true,
+  [".mudlet-unpacking"] = true, [".mudlet-replaced"] = true,
+}
+
+local function readAll(path)
+  local f = io.open(path, "r")
+  if not f then return nil end
+  local text = f:read("*a")
+  f:close()
+  return text
+end
+
+-- Removes the folder of package `name` when the uninstall left it and it holds only our files. Returns:
+--   true                  the folder is not there (any more)
+--   false, why            it is still there and may go on a later try (a file that Windows holds open)
+--   false, why, "keep"    it is not ours to delete: something else is in it, or the package is still installed
+function ataxia.updater.removeLeftover(name)
+  if installed(name) then
+    return false, name .. " is still installed", "keep"
+  end
+  -- Mudlet has lfs; without it nothing can be checked, and the install goes on as it always did.
+  if not (lfs and lfs.attributes and lfs.dir and lfs.rmdir) then
+    return true, "LuaFileSystem (lfs) is missing: the folder was not checked"
+  end
+  local folder = getMudletHomeDir() .. "/" .. name
+  local mode = lfs.attributes(folder, "mode")
+  if mode == nil then
+    return true
+  end
+  if mode ~= "directory" then
+    return false, folder .. " is a " .. tostring(mode) .. ", not a folder", "keep"
+  end
+  local files = {}
+  for entry in lfs.dir(folder) do
+    if entry ~= "." and entry ~= ".." then
+      local path = folder .. "/" .. entry
+      if lfs.attributes(path, "mode") ~= "file" or not OUR_FILES[entry:lower()] then
+        return false, "it holds " .. entry .. ", which is not a file of our package", "keep"
+      end
+      files[#files + 1] = path
+    end
+  end
+  for _, path in ipairs(files) do
+    if path:sub(-#"/config.lua"):lower() == "/config.lua" then
+      local text = readAll(path)
+      if text and not text:find(name, 1, true) then
+        return false, "its config.lua names another package", "keep"
+      end
+    end
+  end
+  for _, path in ipairs(files) do
+    local ok, err = os.remove(path)
+    if not ok then
+      return false, "could not delete " .. path .. ": " .. tostring(err)
+    end
+  end
+  local ok, err = lfs.rmdir(folder)
+  if not ok and lfs.attributes(folder, "mode") ~= nil then
+    return false, "could not remove the empty folder " .. folder .. ": " .. tostring(err)
+  end
+  return true
+end
+
 function ataxia.updater.checkVersion()
   ataxia.updater.versionFile = getMudletHomeDir() .. "/levi_version_check.txt"
   downloadFile(ataxia.updater.versionFile, VERSION_URL)
@@ -106,7 +186,7 @@ function ataxia.updater.doUpdate()
     return
   end
   ataxia.updater._busyUntil = now() + BUSY_SECONDS
-  ataxia.updater.packageFile = getMudletHomeDir() .. "/Levi_update.mpackage"
+  ataxia.updater.packageFile = ataxia.updater.downloadPath()
   ataxia_Echo("Downloading the latest version of The Book of Leviticus...")
   ataxia_Echo("The update replaces every edit inside " .. ataxia.updater.packageName() .. ". Your own folders stay. A backup is saved first.")
   downloadFile(ataxia.updater.packageFile, UPDATE_URL)
@@ -141,7 +221,13 @@ function ataxia.updater.swapPackage(tries)
   for _, name in ipairs({ OLD_NAME, NEW_NAME }) do
     if name == OLD_NAME or installed(name) then
       local removed, err = uninstallPackage(name)
-      if not removed and savingRefusal(err) then busy = true end
+      if not removed and savingRefusal(err) then
+        busy = true
+      elseif not removed and installed(name) then
+        -- Mudlet 5.1.1 refuses an installed package only for a save (TLuaInterpreter::uninstallPackage); an older or
+        -- newer one may have another reason. The install then fails on "already installed", so the player sees why here.
+        ataxia_Echo("Mudlet did not uninstall " .. name .. ": " .. tostring(err or "no reason given"))
+      end
     end
   end
   if busy then
@@ -157,7 +243,44 @@ function ataxia.updater.swapPackage(tries)
   -- What was installed is gone now, also a copy that the player put in by hand while the uninstall waited for a save: an
   -- event from before this line must not end the update without an install (Opus review, v4.7.639).
   ataxia.updater._installOk = false
-  tempTimer(2, [[ if ataxia and ataxia.updater and ataxia.updater.installDownload then ataxia.updater.installDownload(1) end ]])
+  tempTimer(2, [[ if ataxia and ataxia.updater and ataxia.updater.clearLeftover then ataxia.updater.clearLeftover(1) end ]])
+end
+
+-- Between the uninstall and the install: a folder of our package that the uninstall left is removed when it holds only
+-- our files (Host::uninstallPackage, 5.1.1, ignores the answer of its removeDir() and returns true, and removeDir() stops
+-- at the first file that it cannot delete). A file that Windows holds open can be free a moment later, so it tries once a
+-- second, for up to LEFTOVER_MAX_TRIES seconds. Then it installs in any case: Mudlet moves the new files into a folder
+-- in its way when the download is named after the package (downloadPath), and finishInstall names the folder if not.
+function ataxia.updater.clearLeftover(tries)
+  tries = tries or 1
+  -- No update waits (it stopped, or ended with its own message): nothing to clear for.
+  if not ataxia.updater._pendingInstall then
+    return
+  end
+  -- An install by hand while this waited: that folder is the player's new package. installDownload ends the update.
+  if ataxia.updater._installOk then
+    ataxia.updater.installDownload(1)
+    return
+  end
+  local gone, why, keep = ataxia.updater.removeLeftover(NEW_NAME)
+  if gone then
+    if tries > 1 then
+      ataxia_Echo("The folder that the uninstall left is removed now. Installing.")
+    end
+  elseif keep then
+    ataxia_Echo("The folder " .. NEW_NAME .. " stayed in the profile after the uninstall, and stays: " .. why
+      .. ". Mudlet may still install over it.")
+  elseif tries < LEFTOVER_MAX_TRIES then
+    if tries == 1 then
+      ataxia_Echo("Mudlet's uninstall left the folder " .. NEW_NAME .. " (" .. why .. "). Trying again for up to "
+        .. LEFTOVER_MAX_TRIES .. " seconds.")
+    end
+    tempTimer(1, "ataxia.updater.clearLeftover(" .. (tries + 1) .. ")")
+    return
+  else
+    ataxia_Echo("The folder " .. NEW_NAME .. " is still in the profile: " .. why .. ". Installing over it.")
+  end
+  ataxia.updater.installDownload(1)
 end
 
 -- Mudlet gives the answer of installPackage only as its return value (TLuaInterpreter::installPackage, 5.1.1): nil and
@@ -274,6 +397,9 @@ function ataxia.updater.finishInstall(tries)
   ataxia.updater._installError, ataxia.updater._installNote = nil, nil
   if ataxia.updater._installOk then
     os.remove(path)
+    -- The download of an updater up to v4.7.640, which a failed update kept (Mike's profile has one, 2026-12-08).
+    local stale = getMudletHomeDir() .. "/" .. OLD_DOWNLOAD
+    if stale ~= path then os.remove(stale) end
     -- Mudlet accepts a package whose Lua failed in part, and says so in the note.
     if why then
       cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Mudlet said: " .. why .. "\n")
@@ -284,6 +410,12 @@ function ataxia.updater.finishInstall(tries)
       cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Mudlet said: " .. why .. "\n")
     end
     cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>The package file was kept at: " .. path .. "\n")
+    -- The folder that blocks an install by hand as well (Host::installPackage, 5.1.1: "A folder called ... is already in
+    -- the profile"): named, so the player knows what to remove first.
+    local folder = getMudletHomeDir() .. "/" .. NEW_NAME
+    if not installed(NEW_NAME) and lfs and lfs.attributes and lfs.attributes(folder, "mode") == "directory" then
+      cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>First delete or rename the folder " .. folder .. " (close Mudlet if Windows says a file in it is open).\n")
+    end
     -- Not "retry SYSUPDATE": that alias went with the package.
     cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Install that file by hand: Package Manager, then Install. SYSUPDATE comes back with it.\n\n")
   end
