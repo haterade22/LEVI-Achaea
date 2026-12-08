@@ -26,6 +26,9 @@ local BACKUP_KEEP = 3
 local UNINSTALL_MAX_TRIES = 30
 -- Seconds that a good install can take after the first look at it.
 local FINISH_MAX_TRIES = 30
+-- Mudlet refuses installPackage too while a profile save runs. A big profile with its 10 MB backup took longer than one
+-- refusal (Mike, 2026-12-08), so the install retries once a second, for one minute.
+local INSTALL_MAX_TRIES = 60
 
 local function installed(name)
   for _, p in ipairs(getPackages and getPackages() or {}) do
@@ -134,8 +137,32 @@ function ataxia.updater.swapPackage(tries)
     tempTimer(1, "ataxia.updater.swapPackage(" .. (tries + 1) .. ")")
     return
   end
-  tempTimer(2, [[ installPackage(ataxia.updater._pendingInstall) ]])
-  tempTimer(6, [[ if ataxia and ataxia.updater and ataxia.updater.finishInstall then ataxia.updater.finishInstall() end ]])
+  tempTimer(2, [[ if ataxia and ataxia.updater and ataxia.updater.installDownload then ataxia.updater.installDownload(1) end ]])
+end
+
+-- Mudlet gives the answer of installPackage only as its return value (TLuaInterpreter::installPackage, 5.1.1): nil and
+-- "a profile save is still in progress, try again later" while a save runs past its wait, or nil and another reason.
+-- Until v4.7.639 the updater dropped that answer: the package was uninstalled, nothing was installed, and the player saw
+-- only "did NOT complete" 30 s later, with no reason (Mike, 2026-12-08: "the sysupdate command unstills but doesnt install
+-- the latest package"). An older Mudlet returns nothing at all, so only a stated reason counts as a refusal.
+function ataxia.updater.installDownload(tries)
+  tries = tries or 1
+  local path = ataxia.updater._pendingInstall
+  if not path then
+    return
+  end
+  local called, ok, err = pcall(installPackage, path)
+  if called and (ok or err == nil) then
+    tempTimer(1, [[ if ataxia and ataxia.updater and ataxia.updater.finishInstall then ataxia.updater.finishInstall() end ]])
+    return
+  end
+  local why = tostring(called and err or ok)
+  if called and why:find("save") and tries < INSTALL_MAX_TRIES then
+    tempTimer(1, "ataxia.updater.installDownload(" .. (tries + 1) .. ")")
+    return
+  end
+  ataxia.updater._installError = why
+  ataxia.updater.finishInstall(FINISH_MAX_TRIES)
 end
 
 function ataxia.updater.onDownloadDone(_, filename)
@@ -188,7 +215,7 @@ function ataxia.updater.reportBackup()
   ataxia.updater._backupPath, ataxia.updater._backupError = nil, nil
 end
 
--- Runs 6s after uninstall (4s after installPackage). On success, delete the
+-- Runs 1s after installPackage gave no refusal. On success, delete the
 -- downloaded mpackage; on failure, keep it as evidence and tell the user --
 -- previously the file was deleted blindly and a failed install left the
 -- system uninstalled with no message at all.
@@ -207,10 +234,15 @@ function ataxia.updater.finishInstall(tries)
   end
   ataxia.updater._pendingInstall = nil
   ataxia.updater.reportBackup()
+  local why = ataxia.updater._installError
+  ataxia.updater._installError = nil
   if ataxia.updater._installOk then
     os.remove(path)
   else
     cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Update install did NOT complete!\n")
+    if why then
+      cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Mudlet said: " .. why .. "\n")
+    end
     cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>The package file was kept at: " .. path .. "\n")
     cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Retry SYSUPDATE, or install that file manually via the Package Manager.\n\n")
   end

@@ -199,6 +199,10 @@ def cases(new, olds):
                     want(NEW, version(new), "true")))
     # installPackage gives each Lua error of the load as its second value. tools/check_load.py is the fast form, in CI.
     out.append(("fresh install", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), look]], "installPackage true nil"))
+    # The usual update since v4.7.586: Book_of_Leviticus over Book_of_Leviticus (Mike, 2026-12-08: "the sysupdate command
+    # unstills but doesnt install the latest package").
+    out.append(("sysupdate with the same name", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (25, "DRV.update(%s)" % lua(new)), look]],
+                want(NEW, version(new))))
     last = olds[0]
     out.append(("back to the old name with sysupdate", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (20, "DRV.update(%s)" % lua(last)), look]],
                 want(OLD, version(last))))

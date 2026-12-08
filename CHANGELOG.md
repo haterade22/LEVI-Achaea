@@ -2,6 +2,26 @@
 
 ---
 
+## 2026-12-08 - v4.7.639: SYSUPDATE installs after a slow save, or says why not
+
+**What changed.**
+- SYSUPDATE (misc_scripts/021, `ataxia.updater.installDownload`) now reads the answer of Mudlet's `installPackage`. When Mudlet refuses
+  the install because a profile save still runs, the updater tries again once a second, for up to 60 tries. Any other refusal ends the
+  update at once with `Update install did NOT complete!` and `Mudlet said: <reason>`, and the downloaded file stays in the profile for an
+  install by hand. The 30 s wait for the install event starts only after Mudlet accepts the install.
+
+**Why.** Mike, 2026-12-08: "the sysupdate command unstills but doesnt install the latest package". His decision log
+(`decisions/2026-12-08_151353_Runewarden.log`) shows `Download complete` at 15:14:02, then no install, and `Update install did NOT
+complete!` at 15:14:48 with no reason; he imported the package by hand in between. Mudlet (5.1.1, `TLuaInterpreter::installPackage`)
+refuses a script's install while a save runs and gives the reason only as a return value. The updater called `installPackage` from a
+string timer and dropped that answer. His profile is 10 MB and the update writes a 10 MB backup just before, so the save was still
+running when the install came.
+
+**How it was checked.** `test_auto_update.lua`: three new cases (three save refusals then an install; another reason; 60 refusals). With
+the old 021 they fail (26 of 29 pass). `tools/mudlet_install_test.py` has a new real-client case, "sysupdate with the same name"
+(Book_of_Leviticus over Book_of_Leviticus). A small test profile saves too fast to show the refusal, so the slow save is proven only by
+the unit cases and Mike's next SYSUPDATE.
+
 ## 2026-12-08 - v4.7.638: legendary and immunity boons weigh more
 
 **What changed.**

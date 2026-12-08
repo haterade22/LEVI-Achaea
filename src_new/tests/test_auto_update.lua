@@ -164,6 +164,63 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     expect(calls[#calls]).toBe("install " .. PACKAGE)
   end)
 
+  -- Mike, 2026-12-08: "the sysupdate command unstills but doesnt install the latest package". His decision log
+  -- (decisions/2026-12-08_151353_Runewarden.log) has "Download complete" at 15:14:02 and no install until his own import
+  -- at 15:14:39. Mudlet's installPackage answers only with its return value (TLuaInterpreter::installPackage, 5.1.1).
+  local SAVING = "a profile save is still in progress, try again later"
+  local function installs()
+    local n = 0
+    for _, c in ipairs(calls) do if c:find("^install") then n = n + 1 end end
+    return n
+  end
+
+  it("retries the install while Mudlet refuses it for a running save, and then installs", function()
+    reset()
+    local refusals = 3
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      if refusals > 0 then refusals = refusals - 1; return nil, SAVING end
+      ataxia.updater.onInstalled("sysInstallPackage", "Book_of_Leviticus")
+      return true
+    end
+    downloaded()
+    runTimers()
+    expect(installs()).toBe(4)
+    expect(echoed("did NOT complete")).toBe(false)
+    expect(read(PACKAGE)).toBe(nil)
+    expect(ataxia.updater._pendingInstall).toBe(nil)
+  end)
+
+  it("names Mudlet's reason when it refuses the install for another reason, and keeps the file", function()
+    reset()
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      return nil, "could not unzip the package"
+    end
+    downloaded()
+    runTimers()
+    expect(installs()).toBe(1)
+    expect(echoed("did NOT complete")).toBe(true)
+    expect(echoed("Mudlet said: could not unzip the package")).toBe(true)
+    expect(read(PACKAGE)).toBe("package")
+    expect(ataxia.updater._pendingInstall).toBe(nil)
+    expect(ataxia.updater._installError).toBe(nil)
+  end)
+
+  it("gives up after a minute of save refusals, and says why", function()
+    reset()
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      return nil, SAVING
+    end
+    downloaded()
+    runTimers()
+    expect(installs()).toBe(60)
+    expect(echoed("Mudlet said: " .. SAVING)).toBe(true)
+    expect(read(PACKAGE)).toBe("package")
+    expect(ataxia.updater._pendingInstall).toBe(nil)
+  end)
+
   it("still updates if the backup fails, and says so", function()
     reset()
     saveResult = function() return nil, "the disk is full" end
