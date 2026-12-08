@@ -7,7 +7,8 @@
 **What changed.**
 - `sr` on a Two Handed Runewarden runs the group round of `rw2h` (`rw_2h/001`, `rw2h.decideGroup`). Before, `sr` had a
   Runewarden branch for Dual Blunt only and did nothing for Two Handed. `zz` stays the solo route (`rw2h.dispatch("solo")`);
-  a replay (the perceive answer, the rebound hold) keeps the press that started the round. The solo mode is not touched.
+  a replay (the perceive answer, the rebound hold) keeps the press that started the round. Two changes reach `zz` too:
+  the BISECT freshness rule and the target switch during a perceive (both below).
 - The group round, after DISEMBOWEL, BISECT and the raze: prone (by anyone) -> IMPALE; 6 torn tendons -> DEVASTATE LEGS +
   UPSET; a broken leg -> UPSET and a head hit (torso when the head is parried); else 1 skull fracture, 1 cracked rib, then
   the unparried leg with SPEED until it breaks. SPEED always: no PRECISION on a sip, because in a group the target sips
@@ -17,7 +18,15 @@
   `rw2h.config.groupHeadMin`, `groupRibsMin`, `groupFalcon`.
 - The party hears our UPSET ("pt Bob: prone", trigger 602) and our IMPALE ("pt Bob: impaled", trigger 552), with party
   relay on and for our target only. Trigger 602 now marks prone only when the line names our target, and has one
-  pattern (the second took the same lines, so the call could go out twice).
+  pattern (the second took the same lines, so the call could go out twice). The impale call goes out for every class whose
+  impale shows that line (Runewarden, Paladin, Infernal, Blademaster), not only for `sr`: kept, because an impaled target
+  helps every group.
+- Trigger 602 moved from "Affs Post Queue - Gated" (off until a "[System]: Running queued" line, off again at the next
+  prompt) to the always-on "Classes Other" beside 552. `sr` queues only the first command of its `;` chain, so UPSET goes
+  raw and its line can come after a prompt, when the gated folder is off: no prone mark and no party call. The line is ours
+  alone and needs no gate.
+- A group round with no FALCON SLAY writes a decision-log skip with the reason: the game's line already came (trigger
+  301), our slay waits for its answer (with its age), or `groupFalcon` is off.
 - A press of the other key during a perceive wait or the rebound hold no longer turns that round into its own kind, and
   the q/a manual keys never take the group raze. The decision log's BISECT skip names the reading's age.
 - BISECT (solo and group) needs a health reading of THIS target, at most 8 s old (`rw2h.healthKnown`, `bisectMaxAge`).
@@ -33,11 +42,13 @@ gives best: the raze for everybody, slower sips and weaker elixirs, a prone of i
 Gemini did the first design (docs/outside-models.md); the checked parts and the rejected ones are in
 `.claude/classes/runewarden.md`, "Two Handed group round".
 
-**How checked.** `test_rw2h_group.lua` (40): the real `sr`/`zz` alias bodies, the order, the focus, the falcon, the stale
+**How checked.** `test_rw2h_group.lua` (43): the real `sr`/`zz` alias bodies, the order, the focus, the falcon, the stale
 BISECT, the switch during a perceive, and the real patterns and bodies of triggers 602 and 552. `test_rw2h_offense.lua` and
 `test_decision_log_stage4a.lua` (a new `sr` case). Break-back: each of 18 changes reverted fails at least one test. Gemini then reviewed the commit: 4 MEDIUM and 1
 LOW confirmed and fixed (each fix reverted alone fails its own test); its LOW on cutting the 602 pattern was not
-taken (the trap sheet).
+taken (the trap sheet). A deep review (Opus) found no CRITICAL or HIGH; its 2 MEDIUM and 3 LOW are fixed: 602's folder
+(a test reads `_groups.yaml` and fails when 602 or 552 sits under a switched-off folder), the live-check rows, the falcon
+skip row, and this text. Each code fix reverted alone fails its own test.
 Not seen live: see `docs/live-checks.md`.
 
 ---

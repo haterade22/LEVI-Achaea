@@ -483,6 +483,91 @@ describe("rw2h group: review fixes", function()
   end)
 end)
 
+describe("rw2h group: deep review fixes", function()
+  local function logged(setup)
+    local skips = {}
+    ataxiaWhy = { on = function() return true end, live = function() return true end, open = function() end,
+      state = function() return { stack = { "pvp" }, frames = { pvp = {} } } end,
+      skip = function(name, why, ...) skips[name] = string.format(why, ...) end,
+      pick = function() end, hold = function() end }
+    local ok, err = pcall(function() if setup then setup() end; group() end)
+    ataxiaWhy = nil
+    if not ok then error(err) end
+    return skips
+  end
+
+  it("a group round with no FALCON SLAY writes its reason: the game's line, a pending slay, or the switch", function()
+    reset(); falconattack = true
+    expect(has(logged()["falcon slay"], "trigger 301")).toBeTrue()
+    reset(); falconattack = nil
+    rw2h.state.falconSent, rw2h.state.lastTarget = { who = "Bob", at = now - 3 }, "Bob"
+    expect(has(logged()["falcon slay"], "sent 3.0s ago")).toBeTrue()
+    reset(); rw2h.config.groupFalcon = false
+    expect(has(logged()["falcon slay"], "groupFalcon is off")).toBeTrue()
+    reset()
+    expect(logged()["falcon slay"]).toBeNil()   -- the slay goes out: no skip row
+  end)
+
+  -- Our UPSET and IMPALE lines must reach their triggers in any fight. `sr` queues only the first command of its `;`
+  -- chain (Mudlet splits it), so these lines can arrive after a prompt, when "Affs Post Queue - Gated" is off. The
+  -- folder tree is read from _groups.yaml as the converter builds it (tools/convert_to_muddler.py drops the
+  -- trigger names in DISSOLVED; tools/check_load.py:117: a node is live only if every node above it is).
+  local DISSOLVED = { ["For Levi"] = true, ["LEVI"] = true, ["Levitax"] = true, ["Levi_062424"] = true,
+    ["Levi Ataxia"] = true, ["leviticus"] = true }
+  local function folders()
+    local live, stack = {}, {}
+    for raw in read("src_new/triggers/_groups.yaml"):gmatch("[^\n]+") do
+      local l = raw:gsub("\r$", "")
+      local ind, name = l:match("^(%s*)%- name: (.-)%s*$")
+      if name then
+        name = name:gsub("^'(.*)'$", "%1"):gsub('^"(.*)"$', "%1")
+        while #stack > 0 and stack[#stack].ind >= #ind do table.remove(stack) end
+        local up = stack[#stack]
+        local node = { ind = #ind, path = (up and up.path .. "/" or "") .. name, on = true, up = up }
+        stack[#stack + 1] = node
+        live[node.path] = node
+      else
+        local ind2, val = l:match("^(%s*)isActive: (.-)%s*$")
+        if val then
+          while #stack > 0 and stack[#stack].ind >= #ind2 do table.remove(stack) end
+          if stack[#stack] then stack[#stack].on = (val == "yes" or val == "'yes'" or val == "true") end
+        end
+      end
+    end
+    return function(path)
+      local n = live[path]
+      if not n then return nil end
+      while n do if not n.on then return false end n = n.up end
+      return true
+    end
+  end
+  local function fileFolder(p)
+    local head = read(p):match("^%-%-%[%[mudlet(.-)%]%]%-%-")
+    local parts = {}
+    for name in head:match("hierarchy:\r?\n(.-)\r?\n%a"):gmatch("%- ([^\r\n]+)") do
+      if not DISSOLVED[name] then parts[#parts + 1] = name end
+    end
+    return table.concat(parts, "/"), head:match("\n%s*isActive: '(%a+)'")
+  end
+
+  it("the folder reader sees the gated folder as off and Classes Other as on", function()
+    local isLive = folders()
+    expect(isLive("Levi_Ataxia/Ataxia/Combat/Aff Tracking/Add Afflictions/Affs Post Queue - Gated")).toBeFalse()
+    expect(isLive("Levi_Ataxia/Ataxia/Combat/Aff Tracking/Add Afflictions/Affs Post Queue - Gated/Classes K-S/Knight/Two-hander")).toBeFalse()
+    expect(isLive("Levi_Ataxia/Ataxia/Combat/Aff Tracking/Add Afflictions/Classes Other")).toBeTrue()
+  end)
+
+  it("602 (UPSET) and 552 (IMPALE) sit in a folder whose every ancestor is on, and are on themselves", function()
+    local isLive = folders()
+    for _, p in ipairs({ UPSET, "src_new/triggers/levi_ataxia/for_levi/leviticus/552_Impaled_1.lua" }) do
+      local folder, active = fileFolder(p)
+      if isLive(folder) ~= true or active ~= "yes" then
+        error(p .. ": folder " .. folder .. " live=" .. tostring(isLive(folder)) .. ", isActive " .. tostring(active))
+      end
+    end
+  end)
+end)
+
 -- Restore every global this file changed or made.
 for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end

@@ -927,8 +927,8 @@ Dual Cutting venom lock that no alias has ever called.
 **How it is played.** `sr` runs `rw2h.dispatch("group")`; `zz` runs `rw2h.dispatch("solo")`. A replay (the perceive
 answer, the rebound hold) keeps the press that started the round; a press is written only past the holds that drop it,
 so a refused `zz` during `sr`'s perceive wait does not turn that round solo (or the reverse). The q/a manual keys never
-take the group raze. The solo mode (`rw2h impale|overwhelm`) is not
-touched. Same PERCEIVE -> decide -> attack round, same delivery, same runeblade and venoms as solo. The target is
+take the group raze. The solo mode (`rw2h impale|overwhelm`) keeps its order; two rules reach `zz` too: the BISECT
+freshness (`rw2h.healthKnown`) and the switch during a perceive. Same PERCEIVE -> decide -> attack round, same delivery, same runeblade and venoms as solo. The target is
 the group's: a leader's call runs `t NAME` (`party_targetting/002`), which resets `engaged`, the falcon
 (`order falcon passive`, `016_Targeting_Functions`) and the queued round. A switch while the perceive waits drops the
 wait and perceives the new target at once.
@@ -942,8 +942,8 @@ order:                       # rw2h.decideGroup, after decideShared (disembowel,
   5: "cracked ribs < 1        -> UNDERHAND <t> SPEED  (elixirs heal less)"
   6: "else                    -> HEW the unparried leg until it breaks, SPEED (PRECISION only if a recorded precision hit still breaks it)"
 focus: "SPEED; no PRECISION on a sip: in a group the target sips all the time"
-falcon: "FALCON SLAY <t>, LAST in the round and after ENGAGE; stamped on the game's answer (trigger 301 -> falconattack); unanswered, again after 10 s; a new target clears the wait"
-party_calls: "our UPSET -> 'pt <t>: prone' (trigger 602); our IMPALE -> 'pt <t>: impaled' (trigger 552); both need partyrelay"
+falcon: "FALCON SLAY <t>, LAST in the round and after ENGAGE; stamped on the game's answer (trigger 301 -> falconattack); unanswered, again after 10 s; a new target clears the wait; a round without it writes a decision-log skip with the reason"
+party_calls: "our UPSET -> 'pt <t>: prone' (trigger 602); our IMPALE -> 'pt <t>: impaled' (trigger 552, for any class whose impale shows the line); both need partyrelay"
 config: "rw2h.config.groupHeadMin (1), groupRibsMin (1), groupFalcon (true), bisectMaxAge (8)"
 not_built:
   overwhelm_in_group: "warhammer, 5 skull fractures: too slow for a target that the leader switches; no BISECT/IMPALE/venoms"
@@ -973,6 +973,13 @@ next group round sends a new SLAY (at most every 10 s while the game does not an
 runs a trigger's script for each pattern that matches (our reading of its source; not seen in a log), so the prone call
 could go out twice. Gemini also asked to cut the pattern before "sending": not done, the trap sheet keeps a working
 whole-line pattern (the game sends whole lines since `CONFIG SCREENWIDTH 0`, v4.7.441).
+
+**Trigger 602 is always on** (2026-12-08, deep review). It sat in "Affs Post Queue - Gated", which is off until
+"[System]: Running queued ... command" (`misc_scripts/001_Queue_Scanning.lua` turns it on) and off at the next prompt.
+`sr` sends `queue addclearfull free <combatQueue>...;battlefury upset`: Mudlet splits the `;` chain, so only the first
+command is queued and UPSET goes raw; its line can come after a prompt, with that folder off. The line ("you expertly
+tangle") is ours alone, so 602 now sits in "Classes Other" (Add Afflictions), beside the impale (552), whose every
+ancestor is on. `test_rw2h_group.lua` reads `_groups.yaml` and fails when 602 or 552 sits under a switched-off folder.
 
 **Not seen live:** none of the group round has run in a fight. What a fight must show goes to `docs/live-checks.md`.
 

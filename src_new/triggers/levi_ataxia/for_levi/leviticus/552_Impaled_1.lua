@@ -54,6 +54,8 @@ disableTimer("Battlefury Perceive")
 
 -- The party hears our impale (2026-12-08, the Two Handed group round `sr`, rw_2h/001): the target cannot walk
 -- away. Only the plunge row names somebody (the second pattern is our refusal), only our target, party relay on.
+-- The call goes out for EVERY class whose impale shows this line (Runewarden, Paladin, Infernal, Blademaster), not
+-- only for `sr`: kept on purpose, because an impaled target helps every group (deep review, 2026-12-08).
 if matches[2] and isTargeted(matches[2]) and partyrelay and ataxia_partyCallAllowed(matches[2]) then
   send("pt " .. matches[2] .. ": impaled")
 end

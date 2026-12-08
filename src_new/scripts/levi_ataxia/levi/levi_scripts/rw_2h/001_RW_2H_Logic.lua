@@ -685,6 +685,14 @@ function rw2h.dispatch(press)
         type(at) == "number" and string.format("%.1fs ago", getEpoch() - at) or "no time")
     end
     if not reason:find("^raze") then wSkip("raze", "needs a shield or rebounding up (shield %s, rebounding %s)", tostring(rw2h.hasAff("shield")), tostring(rw2h.hasAff("rebounding"))) end
+    -- The group round without its FALCON SLAY says why (the trap sheet: silence is not an answer).
+    if s.group and not r.falcon then
+      local f = s.falconSent
+      wSkip("falcon slay", "%s", not rw2h.config.groupFalcon and "groupFalcon is off (rw2h.config.groupFalcon)"
+        or falconattack and "the falcon already attacks (falconattack set by the game's line, trigger 301)"
+        or string.format("our FALCON SLAY at %s waits for the game's answer (sent %.1fs ago, resend after %ss)",
+          tostring(f and f.who), f and (getEpoch() - f.at) or 0, tostring(FALCON_RETRY)))
+    end
     wPick(reason, "mode %s | skull fractures %s, cracked ribs %s, wrist fractures %s, torn tendons %s | parried %s, prone %s, leg broken %s%s",
       rw2h.modeName(), rw2h.frac("skullfractures"), rw2h.frac("crackedribs"), rw2h.frac("wristfractures"), rw2h.frac("torntendons"),
       tostring(ataxiaTemp.parriedLimb or "none"), tostring(rw2h.hasAff("prone")), tostring(rw2h.legBroken()), r.focus and (" | focus " .. tostring(r.focus)) or "")
