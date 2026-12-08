@@ -49,7 +49,7 @@ def load(path):
     db.row_factory = sqlite3.Row
     out = {t: [dict(r) for r in db.execute("select * from " + t)] for t in (
         "wades", "ripples", "offers", "boons", "affixes", "kills", "hits", "tactics", "deaths", "limbs", "affs", "library", "visits")}
-    for t in ("decisions", "skips", "echoes", "offence", "picks"):       # a database from before the decision log / our hits has no such table
+    for t in ("decisions", "skips", "echoes", "offence", "picks", "band_screens"):       # a database from before the decision log / our hits has no such table
         try:
             out[t] = [dict(r) for r in db.execute("select * from " + t)]
         except sqlite3.OperationalError:
@@ -1002,6 +1002,77 @@ def season_data(data, season):
     return out
 
 
+# --------------------------------------------------------------------------- the boon bands trial (014, docs/plans/boon-bands.md)
+TRIAL_CHECKS = (40, 80)    # the plan's looks: at 40 and 80 trial wades, at least TRIAL_SIDE a side
+TRIAL_SIDE = 15
+TRIAL_DRAWS = 2000
+
+
+def _boot(on, off, stat, draws=TRIAL_DRAWS, seed=7):
+    """95% interval of stat(on) - stat(off), resampling the wades of each arm (deterministic seed)."""
+    import random
+    rnd = random.Random(seed)
+    out = []
+    for _ in range(draws):
+        a = [rnd.choice(on) for _ in on]
+        b = [rnd.choice(off) for _ in off]
+        x, y = stat(a), stat(b)
+        if x is not None and y is not None:
+            out.append(x - y)
+    if not out:
+        return None
+    out.sort()
+    return out[int(0.025 * len(out))], out[min(len(out) - 1, int(0.975 * len(out)))]
+
+
+def band_trial(data):
+    """The live trial of the boon bands: the wades whose arm the advisor drew (band_how = trial), closed ones only.
+    Per arm: wades, ripples faced, ends (lost, or a marked quit: end_reason "left"), ends per 100 ripples, quit share; the override
+    rate on screens whose two RECOMMENDs differ (the pick is not the arm's own RECOMMEND). on - off with a bootstrap over wades.
+    `stop`: True when a look (40 or 80 wades, TRIAL_SIDE a side) finds an interval wholly above 0 (the plan: later draws go off)."""
+    wades = [w for w in data["wades"] if w.get("band_how") == "trial" and w.get("band_arm") is not None and closed(w)]
+    taken = {(o["wade"], o["screen"]): o["boon"] for o in data["offers"] if o["taken"]}
+    rows = {}
+    for w in wades:
+        faced = sum(1 for r in range(w["first_ripple"] or 1, (w["last_ripple"] or 0) + 1) if stood(w, r))
+        end = int(lost(w, w["last_ripple"]) or w["end_reason"] == "left")
+        rows[w["id"]] = {"arm": w["band_arm"], "faced": faced, "end": end, "quit": int(w["end_reason"] == "left"), "diff": 0, "over": 0}
+    for s in data.get("band_screens") or []:
+        x = rows.get(s["wade"])
+        if not x or s["band_top"] == s["today_top"]:
+            continue
+        pick = taken.get((s["wade"], s["screen"]))
+        if pick is None:
+            continue
+        mine = s["band_top"] if s["arm"] else s["today_top"]
+        x["diff"] += 1
+        x["over"] += int(pick != mine)
+    on = [x for x in rows.values() if x["arm"] == 1]
+    off = [x for x in rows.values() if x["arm"] == 0]
+
+    def per100(xs):
+        f = sum(x["faced"] for x in xs)
+        return 100.0 * sum(x["end"] for x in xs) / f if f else None
+
+    def over(xs):
+        d = sum(x["diff"] for x in xs)
+        return sum(x["over"] for x in xs) / d if d else None
+
+    def side(xs):
+        return {"wades": len(xs), "ripples": sum(x["faced"] for x in xs), "ends": sum(x["end"] for x in xs),
+                "quits": sum(x["quit"] for x in xs), "per100": per100(xs), "diff_screens": sum(x["diff"] for x in xs), "override": over(xs)}
+    out = {"on": side(on), "off": side(off), "n": len(rows)}
+    both = on and off
+    out["per100_diff"] = (per100(on) - per100(off)) if both and per100(on) is not None and per100(off) is not None else None
+    out["per100_ci"] = _boot(on, off, per100) if both else None
+    out["override_diff"] = (over(on) - over(off)) if both and over(on) is not None and over(off) is not None else None
+    out["override_ci"] = _boot(on, off, over) if both else None
+    look = max([c for c in TRIAL_CHECKS if len(rows) >= c] or [0])
+    out["look"] = look if look and min(len(on), len(off)) >= TRIAL_SIDE else 0
+    out["stop"] = bool(out["look"]) and any(ci is not None and ci[0] > 0 for ci in (out["per100_ci"], out["override_ci"]))
+    return out
+
+
 def analyse(path):
     data = load(path)
     classes, fit = class_table(data["wades"])
@@ -1019,4 +1090,5 @@ def analyse(path):
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "armour": armour_swap(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
-            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data)}
+            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data),
+            "band_trial": band_trial(data)}

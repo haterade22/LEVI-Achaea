@@ -117,6 +117,7 @@ function M.help()
     { "mnem goals", "Combos this climb has started: the final boon, what it does, and the boons still to get" },
     { "mnem combos [filter]", "Boon COMBO recipes: which boons unlock which, and how far along this run is" },
     { "mnem boonweights", "Show the advisor's weights for your class" },
+    { "mnem bands [on|off|trial]", "Boon advisor order: kind bands (on), today's score (off), or the trial (each wade draws one); bare = status" },
     { "mnem boonfill [gaps|all|<n>|unknown|retry <name>|recheck]", "Keep the boon catalogue current via BOON CONTEMPLATE: text, combo status, quote, category (offered boons are contemplated automatically); `unknown` lists names the game refused; `recheck` restarts the cycle" },
     { "mnem quiet [on|off]", "Silence auto boon/affix echoes (still records)" },
     { "mnem start | end", "Manually start / end a run" },
@@ -222,6 +223,20 @@ function M.command(rest)
     -- The death cape's pick at the boon screen (021).
     if ataxiaCape and ataxiaCape.command then ataxiaCape.command(arg)
     else M.echo("The death cape module (mnemosyne/021) is not loaded.") end
+  elseif cmd == "bands" or cmd == "band" then
+    -- The boon advisor's kind bands (014 M.bandRankOn): a saved true / false, or nil = the live trial.
+    ataxia.settings = ataxia.settings or {}
+    if arg == "on" then ataxia.settings.mnemBandRank = true
+    elseif arg == "off" then ataxia.settings.mnemBandRank = false
+    elseif arg == "trial" then ataxia.settings.mnemBandRank = nil
+    elseif arg ~= "" then return M.echo("Usage: <white>mnem bands [on|off|trial]") end
+    if arg ~= "" and ataxia_saveSettings then pcall(ataxia_saveSettings) end
+    local set = ataxia.settings.mnemBandRank
+    local run = M.run or {}
+    M.echo("Boon advisor order: <white>" .. (set == true and "kind bands (on)" or set == false and "today's score (off)"
+      or "the trial: each wade draws kind bands or today's score at its first boon screen") .. "<reset>"
+      .. ((set == nil and run.bandRank ~= nil) and (" <grey>(this wade: " .. (run.bandRank and "on" or "off") .. ")") or "")
+      .. ". <grey>Bands: health 5 > legendary 4 > defence 3 > immunity 2 > other 1; costly 0.5, dead 0 (docs: mnemosyne README).")
   elseif cmd == "boonweights" or cmd == "weights" then
     local W, class = M.boonWeights()
     local keys = {}

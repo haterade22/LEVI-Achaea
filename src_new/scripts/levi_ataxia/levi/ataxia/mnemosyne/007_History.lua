@@ -627,6 +627,10 @@ function M._climbMark(ripple, paused)
   if not h or (tonumber(h.run) or 0) < 1 then return nil end
   local c = M._climbOpen() or { run = h.run, ripple = 0 }
   c.ripple = math.max(tonumber(c.ripple) or 0, tonumber(ripple) or 0)
+  -- The boon bands trial's arm (014 M.bandRankOn) is drawn at the first boon screen, before the climb has a record: the record
+  -- takes it at its first mark, so a restart of a paused climb keeps it.
+  local run = M.run
+  if c.bandRank == nil and type(run) == "table" and run.bandRank ~= nil and run.bandRankRun == h.run then c.bandRank = run.bandRank end
   if paused ~= nil then c.paused = paused and true or nil end
   h.climb = c
   return c

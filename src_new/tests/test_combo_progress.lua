@@ -648,6 +648,30 @@ describe("a paused climb keeps its run number over a restart", function()
     expect(M.history.climb.paused).toBeNil()    -- used up
   end)
 
+  it("the boon bands trial's arm (014) goes on the climb at its first mark and is the same after the restart", function()
+    local savedTrial, savedSet = M.bandTrial, ataxia.settings.mnemBandRank
+    reset({ "Ogre's Speed" })
+    ataxia.settings.mnemBandRank = nil
+    M.bandTrial = { ["magi|" .. tostring((M.season()))] = 1 }   -- the next draw of this cell is off
+    gmcp = gmcp or {}
+    local savedGmcp = gmcp.Char
+    gmcp.Char = { Status = { class = "Magi" } }
+    local ok, err = pcall(function()
+      expect((M.bandRankOn(true))).toBe(false)     -- the first screen, before the climb has a record
+      M.onRipple("36")
+      expect(M.history.climb.bandRank).toBe(false)
+      M.onRunPause()
+      fireTimers()
+      restart()
+      M.onRunStart()
+      expect(M.run.bandRank).toBeNil()             -- the load cleared the run (002 _resetRun)
+      expect((M.bandRankOn(true))).toBe(false)     -- the climb gives it back: no new draw
+      expect(M.bandTrial["magi|" .. tostring((M.season()))]).toBe(2)
+    end)
+    gmcp.Char, M.bandTrial, ataxia.settings.mnemBandRank = savedGmcp, savedTrial, savedSet
+    assert(ok, err)
+  end)
+
   it("a tracker that no longer has the run gets a new one; our number stays", function()
     pausedAndRestarted()
     serverHas = false

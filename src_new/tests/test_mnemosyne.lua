@@ -9963,8 +9963,13 @@ describe("the boon advisor", function()
   local function advising(opts, fn)
     local saved = { claims = M.history.claims, run = M.history.run, active = M.run and M.run.active,
                     gmcp = gmcp, rerolls = M._rerollsLeft, classW = M.BOON_CLASS_WEIGHTS,
-                    echo = M.echo, cecho = cecho, advice = M._lastAdvice }
+                    echo = M.echo, cecho = cecho, advice = M._lastAdvice,
+                    bands = ataxia.settings and ataxia.settings.mnemBandRank }
     local said = {}
+    -- These tests pin today's sort (the score). In a wade an unset mnemBandRank is the boon bands trial (014 M.bandRankOn),
+    -- which would draw an arm: the bands have their own file, test_boon_bands.lua.
+    ataxia.settings = ataxia.settings or {}
+    ataxia.settings.mnemBandRank = false
     M.history.claims = opts.claims or {}
     M.history.run = 9
     M.run = M.run or {}
@@ -9984,6 +9989,7 @@ describe("the boon advisor", function()
     M.history.claims, M.history.run, M.run.active = saved.claims, saved.run, saved.active
     gmcp, M._rerollsLeft, M.BOON_CLASS_WEIGHTS = saved.gmcp, saved.rerolls, saved.classW
     M.echo, cecho, M._lastAdvice = saved.echo, saved.cecho, saved.advice
+    ataxia.settings.mnemBandRank = saved.bands
     if not ok then error(res, 0) end
     return res, table.concat(said, "\n")
   end

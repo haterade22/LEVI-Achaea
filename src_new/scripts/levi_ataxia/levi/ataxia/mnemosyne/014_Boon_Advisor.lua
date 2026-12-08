@@ -763,8 +763,9 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     r.effects[#r.effects + 1] = p.chance .. "% " .. p.aff .. " on hit"
   end
 
-  -- No healing from moss or potash (v4.7.368): the user's "not worth it".
-  if desc:lower():find("gain no health", 1, true) then
+  -- No healing from moss or potash (v4.7.368): the user's "not worth it". Not when we hold it (vNEXT, the boon bands plan): an
+  -- echo of a held boon must not charge again, the healing is already gone (as the shield cost below).
+  if desc:lower():find("gain no health", 1, true) and not ctx.held[name] then
     add(r, -W.herbHealingLost, "costs healing from moss and potash")
     r.effects[#r.effects + 1] = "no healing from moss/potash"
   end
@@ -1256,8 +1257,212 @@ function M.recommendOf(ranked)
   return best, second, allBlocked
 end
 
--- Every offered boon, best first (ties by name, so the order never flickers).
-function M.rankOffer(list, ctx, W)
+-- ============================================================================
+-- KIND BANDS (vNEXT; the boon debate's "v6", decided 2026-12-08: docs/plans/boon-bands.md)
+-- ============================================================================
+-- The maintainer's order, "Death's Demise/Gravedigger > legendary > defence > immunity > the rest", as BANDS: the kind of a
+-- boon sets its band, and the score above (minus the parts that only say the kind) orders the boons inside one band. Behind
+-- `ataxia.settings.mnemBandRank`: true = bands, false = today's sort, nil (unset) = the live trial (below). The band of an
+-- option is read from the PARTS of its score: their `why` texts are the interface, the same texts that the debate's replay
+-- (Python, `_common.v2`) classified, so the two rank a screen the same way (test_boon_bands.lua, "parity").
+--
+-- FILE LOCALS, NOT FIELDS OF M: ataxia.mnemosyne is saved with the settings and merged back over the code at login (001), so
+-- a table on M would stay as the first release wrote it (as OFFENCE_LEAST above).
+local BAND_NAME = { [0] = "dead", [0.5] = "costly", [0.75] = "restoration", [1] = "other", [2] = "immunity", [3] = "defence",
+                    [4] = "legendary", [4.5] = "restoration, hurt", [5] = "health" }
+local BAND_LADDER = { 1, 2, 3, 4, 5 }       -- a move is one step here; 0, 0.5, 0.75, 4.5 and 5 never move
+local BAND_VERDICT_WADES = 10               -- a verdict moves a band only from this many wades held (wade_stats: sure >= 0.90)
+local BAND_BAD_INNER = -30                  -- a bad verdict on band 1 (it cannot go lower): this much off the inner points
+local BAND_CAP_INNER = 30                   -- band 4 never enters band 5: a +1 there is this much inner instead
+local BAND_HEALTH = { ["Death's Demise"] = "Gravedigger", ["Gravedigger"] = "Death's Demise" }
+local BAND_CATEGORY = { Defence = true, Offence = true, Utility = true, ["category unknown"] = true }
+local BAND_RARITY = { common = true, uncommon = true, rare = true, epic = true, legendary = true, mythical = true }
+local BAND_STAT = { constitution = true, strength = true, intelligence = true, dexterity = true }
+local BAND_COST = { drawbackKeep = true, herbHealingLost = true, shieldsLost = true, classSynergyBad = true }
+
+-- The kind of one part of a score, by the text that M.scoreBoon gave it (nil: a plain part, it stays in the inner points).
+local function bandTag(pts, why)
+  if type(why) ~= "string" then return nil end
+  if BAND_CATEGORY[why] then return "category" end
+  if BAND_RARITY[why] then return "rarity" end
+  if why == "rarity counts for nothing here" or why == "rarity does not buy a cost you are not immune to" then return "rarityCancel" end
+  if why:find("^top tier:") then return "topTier" end
+  if why:find("^immune to ") then return "immunityNew" end
+  if why:find("^ends the permanent ") then return "endsPermanent" end
+  if why:find("^conflicts with ") or why:find("^inert without ") then return "dead" end
+  if why:find("^food from corpses") then return "ownFood" end
+  if why:find("^a defence for us: our icewall") then return "escapeWall" end
+  if why:find("^worse for [%w_]+: ") then return "classSynergyBad" end
+  if why:find("^costs .* and you are not immune$") then return "drawbackKeep" end
+  if why:find("^no shields: ") then return "shieldsLost" end
+  if why == "costs healing from moss and potash" then return "herbHealingLost" end
+  if why == "nothing new" then return "immunityAllRedundant" end
+  local stat = why:match("^%+%d+ (%a+)")
+  if stat and BAND_STAT[stat] then return "stat" end
+  if why:find("^[%+%-]%d+%% ") then return "pct" end
+  if why:find("^%d+%% [%w_]+ on hit$") then return "proc" end
+  return nil
+end
+
+-- What our wades say about a boon (the wade log's analysis, 020 R.boonStat): { verdict = "good" | "bad" | nil, wades, offered,
+-- taken }, or nil with no analysis.
+function M.boonStatOf(name)
+  local R = ataxiaWades
+  if not (R and R.boonStat) then return nil end
+  local ok, row = pcall(R.boonStat, name)
+  return ok and type(row) == "table" and row or nil
+end
+
+-- The band of one scored option. Pure: it changes nothing on `r`. Returns band, inner, info = { kind, moves = {..}, dead =
+-- why, verdict, wades }. `stat` is M.boonStatOf's row (or nil).
+function M.bandOf(r, ctx, W, stat)
+  W = W or M.BOON_WEIGHTS
+  ctx = ctx or {}
+  local held = ctx.held or {}
+  local info = { moves = {} }
+  if r.restore or r.name == "Restoration" then
+    -- It restores once: worth most when we are hurt, and wasted at full health.
+    local hurt = ctx.hp and ctx.hp < (W.restorationLowAt or 50)
+    return hurt and 4.5 or 0.75, r.score, info
+  end
+  local has, word, legendaryWord = {}, {}, false
+  for i, p in ipairs(r.parts or {}) do
+    local t = bandTag(p.pts, p.why)
+    word[i] = t
+    if t then has[t] = true end
+    if t == "rarity" and (p.why == "legendary" or p.why == "mythical") then legendaryWord = true end
+    if t == "rarity" and p.why == "legendary" then has.legendary = true end
+  end
+  local stat0 = stat or {}
+  info.verdict, info.wades = stat0.verdict, tonumber(stat0.wades) or 0
+  -- BAND 0, DEAD: a conflict with a boon we hold, inert, Death's Demise or Gravedigger beside the other one, or an immunity we
+  -- already have that brings nothing else (not Defence, no resistance, damage, stat or proc).
+  local pair = BAND_HEALTH[r.name]
+  local otherBenefit = has.pct or has.stat or has.proc
+  for _, p in ipairs(r.parts or {}) do if p.why == "Defence" then otherBenefit = true end end
+  if has.dead or r.blocked then info.dead = r.blocked or "conflicts or inert"
+  elseif pair and held[pair] then info.dead = "pointless beside " .. pair .. " (you have it)"
+  elseif has.immunityAllRedundant and not otherBenefit then info.dead = "an immunity that you already have, and nothing else" end
+  if info.dead then return 0, r.score, info end
+  -- The kind.
+  local rar = r.rec and type(r.rec.rarity) == "string" and r.rec.rarity:lower() or nil
+  local defence = false
+  for _, p in ipairs(r.parts or {}) do if p.why == "Defence" then defence = true end end
+  local kind
+  if pair then kind = 5
+  elseif rar == "legendary" or has.legendary then kind = 4
+  elseif defence or (r.name == "Maklak's Promise" and has.escapeWall) then kind = 3
+  elseif has.immunityNew or has.endsPermanent then kind = 2
+  else kind = 1 end
+  info.kind = kind
+  -- INNER: the score without the parts that only say the kind (the category, the top tier; in band 4 also a legendary or
+  -- mythical rarity and its "rarity does not buy a cost" cancel). No clamp.
+  local inner = 0
+  for i, p in ipairs(r.parts or {}) do
+    local t = word[i]
+    local skip = t == "category" or (t == "topTier" and pair ~= nil)
+      or (kind == 4 and t == "rarity" and (p.why == "legendary" or p.why == "mythical"))
+      or (kind == 4 and t == "rarityCancel" and legendaryWord)
+    if not skip then inner = inner + p.pts end
+  end
+  if kind == 5 then return 5, inner, info end            -- Health never moves
+  -- BAND 0.5, COSTLY: a permanent affliction we are not immune to, no healing from moss or potash, no shields, a bad class fit.
+  for t in pairs(BAND_COST) do
+    if has[t] then info.costly = t; return 0.5, inner, info end
+  end
+  -- THE MOVES, clipped to -1..+1, and any -1 wins.
+  local up, down = {}, {}
+  local enough = info.wades >= BAND_VERDICT_WADES
+  if info.verdict == "good" and enough and not has.classSynergyBad then up[#up + 1] = "our wades: good" end
+  if info.verdict == "bad" and enough and not has.endsPermanent then
+    if kind == 1 then
+      inner = inner + BAND_BAD_INNER
+      info.moves[#info.moves + 1] = "our wades: bad, " .. BAND_BAD_INNER .. " inner"
+    else
+      down[#down + 1] = "our wades: bad"
+    end
+  end
+  if r.name == "Obligate Carnivore" and has.ownFood then up[#up + 1] = "food from corpses" end
+  if has.endsPermanent then up[#up + 1] = "ends a permanent affliction" end
+  local net = (#down > 0) and -1 or ((#up > 0) and 1 or 0)
+  if kind == 4 and net > 0 then
+    net = 0
+    inner = inner + BAND_CAP_INNER
+    info.moves[#info.moves + 1] = up[1] .. ", +" .. BAND_CAP_INNER .. " inner (band 4 stays)"
+  end
+  if kind == 1 and net < 0 then net = 0 end
+  local idx = 1
+  for i, b in ipairs(BAND_LADDER) do if b == kind then idx = i end end
+  local band = BAND_LADDER[math.max(1, math.min(#BAND_LADDER, idx + net))]
+  if band ~= kind then info.moves[#info.moves + 1] = (net > 0 and up[1] or down[1]) .. (net > 0 and ", up" or ", down") end
+  return band, inner, info
+end
+
+-- The name of a band, for the screen.
+function M.bandName(b) return BAND_NAME[b] or tostring(b) end
+
+-- Is the band ranking on for this screen? true / false, and how we know it: "setting" (a saved true or false), "trial" (the
+-- arm of this wade) or "no wade". `draw`: draw the arm of the wade now when it has none (the offer screen does; others read).
+--
+-- THE LIVE TRIAL (approved 2026-12-08): only while ataxia.settings.mnemBandRank is nil. Each wade draws its arm at its first
+-- offer screen, in pairs inside (class, season): on, off; then off, on (the draws 0, 3, 4, 7 ... are on). The counters are
+-- M.bandTrial (saved: the pairs run on across sessions). The arm is on the run (M.run.bandRank, with the run number it belongs
+-- to) and on the climb (history.climb, which outlives a restart of a paused climb). The trial never writes the setting.
+M.bandTrial = M.bandTrial or {}
+function M.bandRankOn(draw)
+  local set = ataxia and ataxia.settings and ataxia.settings.mnemBandRank
+  if set == true or set == false then return set, "setting" end
+  local run = M.run
+  if not (type(run) == "table" and run.active) then return false, "no wade" end
+  local key = M.history and tonumber(M.history.run) or 0
+  local climb = M._climbOpen and M._climbOpen() or nil
+  if run.bandRank ~= nil and run.bandRankRun ~= key then run.bandRank, run.bandRankSaid = nil, nil end
+  if run.bandRank == nil and climb and climb.bandRank ~= nil then run.bandRank, run.bandRankRun = climb.bandRank, key end
+  if run.bandRank == nil then
+    if not draw then return false, "trial" end
+    local class = (M.offenceClass and M.offenceClass()) or "unknown"
+    local season = M.season and (M.season()) or 0
+    local cell = class .. "|" .. tostring(season)
+    if type(M.bandTrial) ~= "table" then M.bandTrial = {} end
+    local i = tonumber(M.bandTrial[cell]) or 0
+    M.bandTrial[cell] = i + 1
+    run.bandRank, run.bandRankRun = (i % 4 == 0 or i % 4 == 3), key
+  end
+  if climb and climb.bandRank == nil then climb.bandRank = run.bandRank end
+  return run.bandRank, "trial"
+end
+
+-- Sort by (band, inner), highest first; ties by name.
+local function bandSort(out)
+  table.sort(out, function(a, b)
+    if a.band ~= b.band then return a.band > b.band end
+    if a.inner ~= b.inner then return a.inner > b.inner end
+    return a.name < b.name
+  end)
+end
+
+local function scoreSort(out)
+  table.sort(out, function(a, b)
+    if a.score ~= b.score then return a.score > b.score end
+    return a.name < b.name
+  end)
+end
+
+-- Put the bands on scored options and sort them. Band 0 blocks: a dead option never takes the RECOMMEND.
+function M.applyBands(out, ctx, W)
+  for _, r in ipairs(out) do
+    local stat = M.boonStatOf(r.name)
+    r.band, r.inner, r.bandInfo = M.bandOf(r, ctx, W, stat)
+    r.boonStat = stat
+    if r.band == 0 and not r.blocked then r.blocked, r.bandBlocked = r.bandInfo.dead, true end
+  end
+  bandSort(out)
+  return out
+end
+
+-- Every offered boon, best first (ties by name, so the order never flickers). `bands`: true sorts by kind bands, false by the
+-- score; nil asks M.bandRankOn (without a draw: the cape pick, 021, follows the arm the screen drew).
+function M.rankOffer(list, ctx, W, bands)
   W = W or M.boonWeights()
   ctx = ctx or M._advisorContext()
   local out, seen = {}, {}
@@ -1268,11 +1473,49 @@ function M.rankOffer(list, ctx, W)
       out[#out + 1] = M.scoreBoon(n, ctx, W, type(b) == "table" and b.description or nil)
     end
   end
-  table.sort(out, function(a, b)
-    if a.score ~= b.score then return a.score > b.score end
-    return a.name < b.name
-  end)
+  if bands == nil then bands = M.bandRankOn(false) end
+  if bands then M.applyBands(out, ctx, W) else scoreSort(out) end
   return out
+end
+
+-- The other order's RECOMMEND, for the trial's record: the name that the band ranking (or today's sort) would recommend on the
+-- same options. It works on copies: the options of the screen keep their own order and their own blocks.
+function M.otherRecommend(ranked, ctx, W, bands)
+  local copy = {}
+  for i, r in ipairs(ranked or {}) do
+    local c = {}
+    for k, v in pairs(r) do c[k] = v end
+    -- A block that the bands set is no block of today's sort: the copy starts from scoreBoon's own block.
+    if c.bandBlocked then c.blocked, c.bandBlocked = nil, nil end
+    copy[i] = c
+  end
+  if bands then M.applyBands(copy, ctx, W) else scoreSort(copy) end
+  local best, _, allBlocked = M.recommendOf(copy)
+  return best and not allBlocked and best.name or nil
+end
+
+-- THE REROLL HINT with bands: every option dead, or the best is Costly or Restoration at full health, or it is band 1 with an
+-- old score under rerollBelow or a bad verdict from our wades.
+function M.bandRerollHint(ranked, W)
+  W = W or M.BOON_WEIGHTS
+  if type(ranked) ~= "table" or #ranked == 0 then return false end
+  local allDead = true
+  for _, r in ipairs(ranked) do if r.band ~= 0 then allDead = false end end
+  if allDead then return true end
+  local best = M.recommendOf(ranked)
+  if not best then return false end
+  if best.band == 0.5 or best.band == 0.75 then return true end
+  local bad = best.bandInfo and best.bandInfo.verdict == "bad" and (best.bandInfo.wades or 0) >= BAND_VERDICT_WADES
+  return best.band == 1 and (best.score < W.rerollBelow or bad) or false
+end
+
+-- The RECOMMEND margin with bands: "band 3 vs band 2", or the inner gap inside one band.
+function M.bandMargin(best, second)
+  if not (best and second and best.band and second.band) then return nil end
+  if best.band ~= second.band then
+    return "band " .. best.band .. " vs band " .. second.band
+  end
+  return "by " .. (best.inner - second.inner) .. " inside band " .. best.band
 end
 
 -- `BOON REROLL to discard these options and see new ones (1 remaining).` (trigger mnemosyne/094)
@@ -1347,11 +1590,21 @@ end
 offerSummaryBody = function(list)
   local W, class = M.boonWeights()
   local ctx = M._advisorContext()
-  local ranked = M.rankOffer(list, ctx, W)
+  -- The band ranking or today's sort (M.bandRankOn): a saved setting, or this wade's arm of the trial, drawn here.
+  local okArm, bands, armHow = pcall(M.bandRankOn, true)
+  if not okArm then bands, armHow = false, "fault" end
+  local ranked = M.rankOffer(list, ctx, W, bands)
   if #ranked == 0 then return nil end
   local offered = {}
   for _, r in ipairs(ranked) do offered[r.name] = true end
-  M.echo("<gold>Boon options<reset> <grey>-- defence first" .. (class and (", " .. class) or "")
+  -- The trial's arm, once a wade: the player sees which order this wade uses.
+  local run = M.run
+  if armHow == "trial" and type(run) == "table" and run.bandRankSaid ~= run.bandRankRun then
+    run.bandRankSaid = run.bandRankRun
+    M.echo("<cadet_blue>Boon bands trial: this wade ranks by " .. (bands and "kind bands (on)" or "today's score (off)")
+      .. ". <white>mnem bands<cadet_blue> says more.<reset>")
+  end
+  M.echo("<gold>Boon options<reset> <grey>-- " .. (bands and "kind bands" or "defence first") .. (class and (", " .. class) or "")
     .. (class and M.BOON_CLASS_WEIGHTS[class] and " weights" or "") .. ":")
   for i, r in ipairs(ranked) do
     local tags = {}
@@ -1364,8 +1617,16 @@ offerSummaryBody = function(list)
     if r.echo then tags[#tags + 1] = "<cyan>(ECHO)" end
     -- The rarity is a badge in front of the name (007 M.rarityBadge): the maintainer once picked a rare over a legendary.
     local badge = r.rec.rarity and (M.rarityBadge(r.rec.rarity) .. " ") or ""
+    -- With bands: the band, its kind and its moves, and how often we took it (shown, never scored).
+    local bandText = ""
+    if bands and r.band then
+      local st, info = r.boonStat, r.bandInfo or {}
+      bandText = "  <grey>band <white>" .. r.band .. "<grey> " .. M.bandName(r.band)
+        .. (#(info.moves or {}) > 0 and (" (" .. table.concat(info.moves, "; ") .. ")") or "")
+        .. ((st and (tonumber(st.offered) or 0) > 0) and string.format(", taken %d of %d", tonumber(st.taken) or 0, st.offered) or "")
+    end
     cecho("\n  <grey>" .. i .. ". " .. badge .. "<gold>" .. r.name .. "<reset>  " .. table.concat(tags, " ")
-      .. "  <grey>score <white>" .. r.score .. "<reset>")
+      .. "  <grey>score <white>" .. r.score .. "<reset>" .. bandText .. "<reset>")
     local effects = table.concat(r.effects, ", ")
     if #effects > 160 then effects = effects:sub(1, 157) .. "..." end
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end
@@ -1394,15 +1655,29 @@ offerSummaryBody = function(list)
   end
   local best, second, allBlocked = M.recommendOf(ranked) -- a blocked boon never takes it (above)
   local margin = second and (best.score - second.score) or best.score
+  -- With bands the score gap can be negative (a lower score in a higher band): the margin says the bands, or the inner gap.
+  local ahead = second and (bands and M.bandMargin(best, second) or ("by " .. margin))
   M.echo("<green>RECOMMEND<reset> <gold>" .. best.name .. "<reset> -- " .. reasons(best, 3)
     .. (best.blocked and ("<grey>, but <indian_red>" .. best.blocked) or "")
     .. ((#best.conflicts > 0 and not best.blocked) and ("<grey>; locks out <reset>"
       .. M._fmtConflicts(best.conflicts, ctx.held, offered)) or "")
-    .. (second and ("<grey> (ahead of " .. second.name .. " by " .. margin .. ")") or "") .. "<reset>.")
+    .. (second and ("<grey> (ahead of " .. second.name .. " " .. tostring(ahead) .. ")") or "") .. "<reset>.")
   if allBlocked then
     M.echo("<yellow>Every option has a problem<reset> -- there is no clean pick on this screen.")
   end
-  if best.score < W.rerollBelow and (M._rerollsLeft or 0) > 0 then
+  -- The trial's record of this screen (the wade log, 020 `band` row): the arm, the band RECOMMEND and today's. The pick is the
+  -- claim row of the same screen. Every screen in a wade, also with a saved setting (then `how` says so). A fault costs the row.
+  if armHow == "trial" or armHow == "setting" then
+    pcall(function()
+      if not (ataxiaWades and ataxiaWades.onBand and type(run) == "table" and run.active) then return end
+      local mine = (not allBlocked) and best.name or nil
+      local other = M.otherRecommend(ranked, ctx, W, not bands)
+      ataxiaWades.onBand(bands, bands and mine or other, bands and other or mine, armHow)
+    end)
+  end
+  local weak
+  if bands then weak = M.bandRerollHint(ranked, W) else weak = best.score < W.rerollBelow end
+  if weak and (M._rerollsLeft or 0) > 0 then
     M.echo("<yellow>Every option is weak<reset> -- consider <white>BOON REROLL<reset> ("
       .. M._rerollsLeft .. " left).")
   end

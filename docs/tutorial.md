@@ -407,7 +407,7 @@ A reroll throws the offer away for a new one. You have a few for the whole run: 
 
 **Do this now**
 
-1. `mnem advise` - the score of the last offer again, with the reasons
+1. `mnem advise` - the score of the last offer again, with the reasons (`mnem bands`: its order)
 2. `boon claim [boon name]` - take one; the beginning of the name is enough. The package notes it and changes its rounds where the boon asks for it
 
 | Command | What it does |

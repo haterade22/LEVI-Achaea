@@ -34,6 +34,8 @@ packageName: ''
                                   start): WADE STATUS moves n on while the screen, a reroll or a second pick is still up
       claim   n, at, b, ok, how   a claim; ok = the game's own line confirmed it; how = "combo"
       held    n, b                the BOONS list: { name, echoes, rarity } rows
+      band    n, at, arm, band,   a screen that the boon advisor judged (014, the boon bands trial): arm = bands on;
+              today, how          the RECOMMEND of the bands and of today's sort; how = trial | setting
       stat    str, dex, con, int  the STAT box
       rip     n, sec, done, ...   one ripple's totals, from GO! to the next boon screen. `limb` = per limb: parry (we
                                   parried), aim (a hit with limb damage), broke, and through (aim or broke on the
@@ -493,6 +495,14 @@ entry("onClaimed", function(s)
   if not inTower() then return end
   write(s, "claim", { n = s.n, at = s.beat, b = s.pending or "?", ok = true })
   s.pending = nil
+end)
+
+-- The boon bands trial (014): one row a screen that the advisor judged. arm = the band ranking was on; band / today = the name
+-- that the band ranking and today's sort recommend (nil: no clean pick); how = "trial" (the wade's drawn arm) or "setting".
+-- The pick is the claim row of the same screen (tools/wade_db.py joins them).
+entry("onBand", function(s, arm, band, today, how)
+  -- No inTower() check, as onOffer: the first screen can come before the basher's tower flag. 014 sends it only in a wade.
+  write(s, "band", { n = s.n, at = s.beat, arm = arm and true or false, band = band, today = today, how = how })
 end)
 
 entry("onGranted", function(s, name)
@@ -1054,6 +1064,19 @@ function R.boonLine(name)
   local b = R.insights().boons
   local row = type(b) == "table" and b[base]
   return type(row) == "string" and row or nil
+end
+
+-- What our wades say about one boon (tools/wade_report.py `bstat`: [verdict or "", wades held, offered, taken]), for the boon
+-- bands (014): { verdict = "good" | "bad" | nil, wades, offered, taken }, or nil. The verdict is wade_stats' (sure >= 0.90).
+function R.boonStat(name)
+  local M = ataxia and ataxia.mnemosyne
+  local base = (M and M._baseBoonName and M._baseBoonName(name)) or name
+  local t = R.insights().bstat
+  local row = type(t) == "table" and t[base]
+  if type(row) ~= "table" then return nil end
+  local v = row[1]
+  return { verdict = (v == "good" or v == "bad") and v or nil, wades = tonumber(row[2]) or 0,
+           offered = tonumber(row[3]) or 0, taken = tonumber(row[4]) or 0 }
 end
 
 -- How often the tower gives us this affliction: a text, the rate that scores (the share of the recorded ripples in which it came,

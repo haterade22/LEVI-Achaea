@@ -1,9 +1,10 @@
-# Plan: kind bands for the boon advisor (decided by debate, waits for the maintainer)
+# Plan: kind bands for the boon advisor (decided by debate; BUILT in vNEXT, live trial running)
 
-Status (2026-12-08): the debate folder (rounds.md, sim/sim.md, the replay code in sim/, v1-v6) is kept outside git at
-`C:/Users/mikew/source/repos/Achaea/boon-review/debate/`; the paths below are relative to it. Decided by the boon debate (`docs/reviews/boon-debate-2026-12-08.md`); NOT built. The maintainer
-reads `boon-review/boon-weights.html` (outside git) and pastes his comments; nothing is built before they come.
-Then it is built in `mnemosyne/014_Boon_Advisor.lua` behind `ataxia.settings.mnemBandRank`.
+Status (2026-12-08): the maintainer approved it (every band "Agreed"; "Proceed with your recommendations" on the result
+and the live trial). BUILT in vNEXT, branch `boon-bands`: see "What was built" at the end. The debate folder (rounds.md,
+sim/sim.md, the replay code in sim/, v1-v6) is kept outside git at `C:/Users/mikew/source/repos/Achaea/boon-review/debate/`;
+the paths below are relative to it. Decided by the boon debate (`docs/reviews/boon-debate-2026-12-08.md`). Built in
+`mnemosyne/014_Boon_Advisor.lua` behind `ataxia.settings.mnemBandRank`.
 
 The decided version (v6 of the debate), verbatim:
 
@@ -87,3 +88,41 @@ maintainer decides from the page; 80 wades see only a large harm (about +-2.4 pe
 - A legendary immunity (Unhurried): band 4. A costly legendary: band 0.5 (more than one band down: the maintainer's
   rule of v4.7.331 on an uncurable cost, against his "one band": his choice on the page).
 - Season 3 (2026-12-18): a boon whose text changes loses its verdict move until it has new wades.
+
+## Decided after the plan
+
+- **No stat band** (the maintainer, 2026-12-09 01:18 UTC: "stat band no"). The replay's `v6_stat` (a band 3.5 for a net
+  stat gain, after Legendary) was mixed, and it is not built: a stat boon moves up one band only through a good verdict
+  of our wades, as Strength of Lessers does, which move 1 already does.
+
+## What was built (vNEXT)
+
+| Plan item | Where | State |
+|---|---|---|
+| The bands, tested in order (Dead, Health, Restoration hurt / full, Costly, Legendary, Defence with Maklak's escape wall, Immunity, Other) | `014` `M.bandOf`; the kind of each score part by its `why` text (`bandTag`) | built |
+| Inner = score less the category, the DD/GD top tier, and in band 4 a legendary/mythical rarity and its cancel; no clamp | `014` `M.bandOf` | built |
+| Moves 1-4, clipped, any -1 wins; 0, 0.5, 0.75, 4.5, 5 never move; band 4 + 1 = +30 inner | `014` `M.bandOf` | built |
+| Verdict and pick count | `tools/wade_report.py` writes `bstat` (`[verdict or "", wades held, offered, taken]`) into `insights.json`; `020` `R.boonStat` reads it; `014` `M.boonStatOf` | built; a verdict moves from 10 wades held |
+| Pick count on each row | `014` offer summary: `taken N of M` after the band | built (bands on only) |
+| Sort `(band, inner)`, ties by name | `014` `M.applyBands`, `M.rankOffer(list, ctx, W, bands)` | built; `bands = false` is today's sort |
+| Reroll hint | `014` `M.bandRerollHint` | built |
+| Band 0 sets `r.blocked` (also a voided DD/GD and a redundant immunity with no other benefit) | `014` `M.applyBands` | built |
+| Each row shows its band; the margin reads "band X vs band Y" or "by N inside band X" | `014` offer summary, `M.bandMargin` | built |
+| The herb-healing cost skips a held boon's echo | `014` `M.scoreBoon` | built (both arms: a scoring fix) |
+| Band tables are file locals | `014` (`BAND_*` locals) | built |
+| The live trial: arm drawn at the first screen, in pairs (on, off; off, on) inside (class, season); on the run and on the climb; never writes the setting; printed once a wade | `014` `M.bandRankOn`; counters `M.bandTrial` (saved); `002` `_resetRun` clears the run's arm; `history.climb.bandRank` (007's climb record) brings it back after a restart | built |
+| Record a screen: arm, band RECOMMEND, today's RECOMMEND, the pick | `020` `band` row; `tools/wade_db.py` `wades.band_arm`, `band_how`, table `band_screens` (pick = `offers.taken`) | built |
+| The trial's analysis and stop rules (40 and 80 wades, 15 a side) | `tools/wade_stats.py` `band_trial`; `tools/wade_report.py` section "Boon bands trial" | built: ends per 100 ripples (death or a WADE LEAVE end), quits, override rates, bootstrap 95% over wades, the look and its verdict |
+| `mnem bands [on/off/trial]` | `003` | built |
+| Stat band (point 7 of the brief) | - | NOT built: the maintainer's "stat band no" above |
+
+Parity with the Python reference: all 5,442 replayed screens of `sim/screens.json` give the same top in the Lua
+(`_common.v2` with v6's options plus the band-4 cap, which changes no screen); 20 of them are a fixture in
+`src_new/tests/test_boon_bands.lua`.
+
+Two choices where the text and the reference differ, both with no replayed screen affected: Health is tested before
+Costly (the table's order; the reference tests Costly for every band), and band 5 never moves (the reference moves a bad
+verdict from 5 to 4). The Season 3 edge case needs nothing new: `wade_stats` judges boons on the current season's wades
+only, so a verdict starts again with the season.
+
+Open (only the live game proves it): `docs/live-checks.md`, the rows of vNEXT "boon bands".

@@ -46,3 +46,51 @@ Script paths relative to `src_new/scripts/levi_ataxia/levi/ataxia/`. Triggers li
 ## Persistence
 
 Config lives in `ataxia.settings.reporting` (`enabled`, `contemplate`, `token`, `url`, `debug`, `mapEnabled`, `quiet`) — saved inside the main `ataxia` settings file via `ataxia_saveSettings()`, no new disk file. **Run state is in-memory only** (`ataxia.mnemosyne.run`); on load it re-syncs via `/run_exists` (the server is the source of truth). That was aspirational until v4.7.299 — the table sits under `ataxia`, which is saved wholesale, so it really did come back from disk; `M._clearStaleRun()` (called from `ataxia_loadSettings`) is what makes the sentence true. The **local history** (`ataxia.mnemosyne.history`) is persisted to its own file, `<profile>/mnemosyne_history.lua`, which since v4.7.599 holds only the open climb: the closed climbs go to `<profile>/mnemosyne_archive_s<season>.jsonl`, one file for each season (see [06-history.md](06-history.md), "The archive"). The boon catalogue has its own file too, `mnemosyne_boons.lua`.
+
+## The boon advisor's kind bands (vNEXT)
+
+`014_Boon_Advisor.lua` ranks an offer screen in one of two orders. **Today's sort**: the score of `M.scoreBoon`, highest
+first, ties by name. **Kind bands** (decided by the boon debate and approved by the maintainer, 2026-12-08; the plan,
+its replay and what was built: [docs/plans/boon-bands.md](../../../docs/plans/boon-bands.md)): the KIND of a boon sets its
+band, and the score orders the boons inside one band.
+
+| band | kind | who |
+|---|---|---|
+| 0 | Dead | conflicts with a held boon, inert, Death's Demise / Gravedigger beside the other, an immunity we already have with no other parsed benefit. Sets `r.blocked`, so it never takes the RECOMMEND |
+| 5 | Health | Death's Demise, Gravedigger, their echoes |
+| 4.5 | Restoration, hurt | under `restorationLowAt` (50%) health |
+| 0.75 | Restoration | not hurt: it restores once |
+| 0.5 | Costly | a permanent affliction we are not immune to, no moss/potash healing, lost shields, a bad class fit |
+| 4 | Legendary | rarity legendary |
+| 3 | Defence | category Defence; Maklak's Promise with its escape-wall part |
+| 2 | Immunity | an immunity that we do not have (or one that ends a permanent affliction of this run) |
+| 1 | Other | the rest |
+
+The tests run in this order (first match). **Inner** = the score less the category part and the Death's Demise /
+Gravedigger top tier; in band 4 also less a legendary/mythical rarity and its cancel. **Moves** (clipped -1..+1, any -1
+wins; 0, 0.5, 0.75, 4.5 and 5 never move): our wades' verdict (wade_stats, sure >= 0.90, held in >= 10 wades) good +1,
+bad -1 (on band 1: -30 inner instead; not when the boon ends a permanent affliction); Obligate Carnivore not held +1; an
+immunity that ends a permanent affliction we carry +1; band 4 never enters band 5 (+30 inner instead). No stat band (the
+maintainer, 2026-12-09: a stat boon moves up only through a good verdict).
+
+**How the band is read.** From the `why` texts of the score's parts (`bandTag` in 014): the same texts that the debate's
+replay classified, so the Lua and the Python reference agree on every one of 5,442 replayed screens. A new score part
+whose text a band depends on needs a row in `bandTag` and a test in `src_new/tests/test_boon_bands.lua`.
+
+**The verdicts and pick counts** come from the analysis: `tools/wade_report.py` writes `bstat` into
+`<profile>/wades/insights.json`, `020 R.boonStat` reads it. No analysis file: no moves, and no `taken N of M` on the rows.
+
+**The setting.** `ataxia.settings.mnemBandRank`: `true` = bands, `false` = today's sort, unset = **the live trial**
+(`mnem bands on|off|trial`). Unset is the shipped state, so existing saves join the trial with no migration. In the
+trial each wade draws its arm at its first offer screen, in pairs inside (class, season): on, off; then off, on (draws
+0, 3, 4, 7, ... are on; the counters are `M.bandTrial`, saved). The arm is on the run (`M.run.bandRank`, with the run
+number it belongs to; `_resetRun` clears it) and on the climb (`history.climb.bandRank`), so a paused climb keeps its arm
+over a restart. The trial never writes the setting. The screen says the arm once a wade (`Boon bands trial: ...`).
+
+**The record.** Each judged screen in a wade writes a `band` row to the wade log (arm, the band RECOMMEND, today's
+RECOMMEND, trial or setting); `tools/wade_db.py` keeps the wade's arm (`wades.band_arm`) and `band_screens`, and
+`tools/wade_stats.py band_trial` with the report's "Boon bands trial" section compare the arms: wade ends per 100
+ripples (a death, or a WADE LEAVE end), quits, override rates where the two RECOMMENDs differ, a bootstrap over wades,
+and the looks at 40 and 80 wades. The maintainer decides from that page; the client changes nothing by itself.
+
+**The cape pick** (021) calls `M.rankOffer` with no order: it follows the arm that the screen drew.

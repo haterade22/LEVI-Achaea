@@ -66,7 +66,9 @@ SCHEMA = """
 create table wades(id integer primary key, source text, class text, class_src text, race text, started real,
   ended real, first_ripple int, last_ripple int, end_reason text, threads int, deaths int, pieces int,
   level real, maxhp int, str int, dex int, con int, int_ int, gold int, xp real, coin text, version text, runs text,
-  last_end text, season int);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
+  last_end text, season int, band_arm int, band_how text);    -- what became of last_ripple: lost, beaten, or null (we left in it, or we do not know)
+-- band_arm: the boon bands trial (014): 1 = the advisor ranked by kind bands in this wade, 0 = by today's score, null = no `band` row
+-- (a client before the trial, or no screen judged); band_how: trial (the wade's drawn arm) or setting (ataxia.settings.mnemBandRank).
 create table ripples(wade int, ripple int, started real, sec real, done int, partial int, waves int, spawn text,
   boss text, kills int, din int, dout int, combat real, minhp int, deaths int, lives int, dlevel int, dspeed int,
   auto int, hidden int, dodge int, focus int, focusx int, primary key(wade, ripple));   -- hidden: venoms with no name; null = afflictions were not counted yet
@@ -76,6 +78,9 @@ create table ripples(wade int, ripple int, started real, sec real, done int, par
 -- boons.ripple: the first ripple faced with the boon.
 create table offers(wade int, ripple int, screen int, boon text, taken int);
 create table boons(wade int, ripple int, boon text, how text);
+-- band_screens: one row a boon screen that the advisor judged (020 `band`): the arm, and the RECOMMEND of the kind bands and of
+-- today's sort (null: no clean pick). The pick is offers.taken of the same wade and screen.
+create table band_screens(wade int, ripple int, screen int, arm int, band_top text, today_top text, how text);
 create table affixes(wade int, ripple int, affix text);
 create table kills(wade int, ripple int, mob text, n int);
 create table hits(wade int, ripple int, mob text, kind text, n int, total int, biggest int);
@@ -312,7 +317,8 @@ def new_wade(source):
             "stat": {}, "coin": None, "version": None, "runs": [], "ripples": {}, "offers": [], "boons": [],
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
             "affs": {}, "out": {}, "picks": {},
-            "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON}
+            "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON,
+            "band": None, "band_how": None, "bands": {}}
 
 
 def touch(w, n):
@@ -443,6 +449,11 @@ def apply_row(w, r):
                 w["offers"][i] = o[:3] + (1,)
                 break
         w["boons"].append((r.get("at", n - 1) + 1, name, "combo" if r.get("how") else "claim"))
+    elif e == "band":
+        arm = int(bool(r.get("arm")))
+        if w["band"] is None:
+            w["band"], w["band_how"] = arm, r.get("how")       # the arm of a wade is the arm of its first judged screen
+        w["bands"][w["screen"]] = (max(1, r.get("at", n - 1)), w["screen"], arm, r.get("band"), r.get("today"), r.get("how"))
     elif e == "held":
         w["held"] = (n, [(base_boon(b[0]), int(b[1] or 1)) for b in r.get("b") or []])
         have = collections.Counter(b[1] for b in w["boons"])
@@ -537,8 +548,8 @@ def journal_wades(rows):
             cur["deaths"].append(r)
             continue
         held = e == "held" and cur and not cur["closed"]           # after a stop of the recorder: the number comes with the next status
-        if not n and (start or not cur or cur["closed"] or e in ("offer", "claim") or held):
-            if start or e in ("offer", "claim") or held:
+        if not n and (start or not cur or cur["closed"] or e in ("offer", "claim", "band") or held):
+            if start or e in ("offer", "claim", "band") or held:
                 wait.append(r)
             continue
         fresh = start is not None
@@ -733,11 +744,12 @@ def write_db(path, wades, library, visit_rows, meta, decision_rows=None):
         a, b, s = w["who0"], w["who"], w["stat"]
         xp = b["lvl"] - a["lvl"] if a.get("lvl") and b.get("lvl") else None
         gold = b["gold"] - a["gold"] if a.get("gold") is not None and b.get("gold") is not None else None
-        db.execute("insert into wades values(%s)" % ",".join("?" * 26), (
+        db.execute("insert into wades values(%s)" % ",".join("?" * 28), (
             i, w["source"], w["class"], w["class_src"], w["race"], w["started"], w["ended"], w["first"], w["last"],
             w["reason"], w["threads"], len(w["deaths"]) if w["source"] == "log" else None, w["pieces"], b.get("lvl"),
             b.get("mhp"), s.get("str"), s.get("dex"), s.get("con"), s.get("int"), gold, xp, w["coin"], w["version"],
-            ",".join(str(int(x)) for x in w["runs"]), last_end(w), w.get("season", DEFAULT_SEASON)))
+            ",".join(str(int(x)) for x in w["runs"]), last_end(w), w.get("season", DEFAULT_SEASON), w.get("band"), w.get("band_how")))
+        db.executemany("insert into band_screens values(?,?,?,?,?,?,?)", [(i,) + x for _, x in sorted(w.get("bands", {}).items())])
         for n, r in sorted(w["ripples"].items()):
             db.execute("insert into ripples values(%s)" % ",".join("?" * 23), (
                 i, n, r.get("started"), r.get("sec"), r.get("done", 0), r.get("partial"), r.get("waves"), r.get("spawn"),

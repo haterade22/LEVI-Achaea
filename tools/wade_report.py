@@ -177,6 +177,10 @@ def insights(a, adv, review_top, made):
             good = b["verdict"] == "good" if b["verdict"] else b["rr"] <= 1
             how = "%d%% %s" % (more, "fewer" if good else "MORE") if more else "about the same"
             boons[b["boon"]] = plain("wade ends: %s while held (%d wades%s)" % (how, b["wades"], "" if b["verdict"] else ", not sure"))
+    # THE BOON BANDS (014, the boon bands plan): each boon's verdict and pick count, as data. [verdict or "", wades held, offered,
+    # taken]; "" for no verdict (no JSON null: no_null below). The verdict is wade_stats' (sure >= SURE); the advisor moves a band
+    # only from 10 wades held.
+    bstat = {b["boon"]: [b["verdict"] or "", b["wades"], b["offered"], b["taken"]] for b in a["boons"] if b["wades"] or b["offered"]}
     total = {k: sum(r[k] for r in a["parries"]) for k in ("ripples", "hits", "aim", "parry")}
     if total["ripples"] >= 10:
         seen = total["hits"] + total["parry"]
@@ -207,7 +211,7 @@ def insights(a, adv, review_top, made):
     count.update({"dmg": dmg} if dmg else {})
     count.update(hits_export(a))
     return no_null({"made": int(made), "head": "analysis of %d wades, %s" % (n, time.strftime("%Y-%m-%d %H:%M", time.localtime(made))),
-                    "top": top, "boons": boons, "waves": waves, **count})
+                    "top": top, "boons": boons, "bstat": bstat, "waves": waves, **count})
 
 
 def no_null(v):
@@ -603,6 +607,29 @@ def armour_section(a):
                 "".join(tables)))
 
 
+def band_trial_section(a):
+    """The boon bands trial (014, docs/plans/boon-bands.md): on against off. The maintainer decides from this table."""
+    t = a.get("band_trial") or {}
+    if not t.get("n"):
+        return ('<section><h2>Boon bands trial</h2><p class="sub">No trial wade yet: each wade draws its arm at its first boon screen while '
+                "ataxia.settings.mnemBandRank is unset.</p></section>")
+    f = lambda x: "" if x is None else "%.2f" % x
+    p = lambda x: "" if x is None else pct(x)
+    ci = lambda c, g=f: "" if not c else "[%s, %s]" % (g(c[0]), g(c[1]))
+    rows = [(arm, s["wades"], s["ripples"], s["ends"], f(s["per100"]), p(s["quits"] / s["wades"]) if s["wades"] else "", s["diff_screens"], p(s["override"]))
+            for arm, s in (("on (kind bands)", t["on"]), ("off (today)", t["off"]))]
+    rows.append(("on - off", "", "", "", "%s %s" % (f(t["per100_diff"]), ci(t["per100_ci"])), "", "",
+                 "%s %s" % (p(t["override_diff"]), ci(t["override_ci"], p))))
+    verdict = ("No look yet: the plan looks at %s trial wades with %d a side." % (" and ".join(str(c) for c in wade_stats.TRIAL_CHECKS), wade_stats.TRIAL_SIDE)
+               if not t["look"] else
+               "Look at %d wades: %s" % (t["look"], "an interval is wholly above 0 -- the plan says later draws go off (set mnem bands off)."
+                                          if t["stop"] else "no interval wholly above 0: the trial goes on."))
+    return ('<section><h2>Boon bands trial</h2><p class="sub">Wade ends per 100 ripples faced (a death or a marked quit), and how often the '
+            "pick was not the arm's own RECOMMEND on screens where the two RECOMMENDs differ. 95%% bootstrap over wades. Not blind: the "
+            "player sees the bands. %s</p>%s</section>" % (esc(verdict), table(["arm", "wades", "ripples", "ends", "per 100 ripples", "quits",
+                                                                                  "screens that differ", "override"], rows)))
+
+
 def page(a, adv, review, made, explained=None):
     wades, fit, rec = a["data"]["wades"], a["fit"], a["fights"]["recorded"]
     done = [w for w in wades if w["end_reason"] != "open"]
@@ -662,6 +689,7 @@ def page(a, adv, review, made, explained=None):
                "behind it than one boon. Of %d boons, %d have a verdict of their own at %s; expect a few of these to be wrong.</p>%s<br>%s<details><summary>All boons held in 5 or more wades</summary>%s</details></section>" % (
                    len(a["boons"]), len(flagged), pct(wade_stats.SURE), kinds, table(heads, rows(flagged), "No boon stands out yet."),
                    table(heads, rows([b for b in a["boons"] if b["wades"] >= 5]))))
+    out.append(band_trial_section(a))
     out.append("<section><h2>Afflictions: which immunity is worth a pick</h2>%s</section>" % aff_table(a["affs"]))
     out.append(decision_section(a))
     out.append(hits_section(a))

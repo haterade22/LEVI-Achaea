@@ -154,6 +154,23 @@ class Journal(unittest.TestCase):
         self.assertEqual(w["boons"], [(6, "B", "claim"), (6, "C", "claim")])
         self.assertEqual(w["offers"], [(5, 1, "A", 0), (5, 2, "B", 1), (5, 2, "C", 1)])
 
+    def test_the_boon_bands_trial_rows(self):
+        # 020 `band`: one row a judged screen; the first screen of a wade comes before its ripple number, like its offer.
+        w = self.one([{"t": 1, "e": "start"}, {"t": 2, "e": "offer", "at": 0, "b": ["A", "B"]},
+                      {"t": 3, "e": "band", "at": 0, "arm": True, "band": "A", "today": "B", "how": "trial"},
+                      {"t": 4, "e": "claim", "at": 0, "b": "B", "ok": True}, status(5, 1, go=False), rip(100, 1),
+                      {"t": 101, "e": "offer", "n": 1, "at": 1, "b": ["C", "D"]},
+                      {"t": 102, "e": "band", "n": 1, "at": 1, "arm": True, "band": "C", "today": "C", "how": "trial"},
+                      {"t": 103, "e": "band", "n": 1, "at": 1, "arm": True, "band": "D", "today": "C", "how": "trial"},
+                      {"t": 104, "e": "end", "n": 2}])
+        self.assertEqual((w["band"], w["band_how"]), (1, "trial"))
+        self.assertEqual(sorted(w["bands"].values()), [(1, 1, 1, "A", "B", "trial"), (1, 2, 1, "D", "C", "trial")], "a screen judged twice: the last row")
+        self.assertIsNone(self.one([status(1, 3), rip(9, 3)])["band"], "no band row: no arm")
+        # a reimport at a boon screen (no start line, no number yet): the band row waits for the next status, as its offer does
+        w = self.one([{"t": 1, "e": "open", "ver": "9.9"}, {"t": 2, "e": "offer", "b": ["A", "B"]},
+                      {"t": 3, "e": "band", "arm": False, "band": "A", "today": "B", "how": "trial"}, status(4, 6), rip(9, 6)])
+        self.assertEqual((w["band"], list(w["bands"].values())), (0, [(5, 1, 0, "A", "B", "trial")]))
+
     def test_a_death_that_is_written_after_the_end_belongs_to_it(self):
         w = self.one([status(1, 6), rip(99, 6, done=False), {"t": 100, "e": "end", "n": 6}, {"t": 101, "e": "death", "n": 6, "killer": "a cat"}])
         self.assertEqual((w["reason"], len(w["deaths"]), db.last_end(w)), ("died", 1, "lost"))
@@ -357,7 +374,11 @@ class Analysis(unittest.TestCase):
 
     def test_the_insights_are_what_the_client_reads(self):
         out = report.insights(self.a, self.adv, ["use <red>fire\x07 more"], 1000)
-        self.assertEqual(set(out), {"made", "head", "top", "boons", "waves", "dmg", "off"}, "`off` always: none recorded is an answer too")
+        self.assertEqual(set(out), {"made", "head", "top", "boons", "bstat", "waves", "dmg", "off"}, "`off` always: none recorded is an answer too")
+        # the boon bands (014) read each boon's verdict and pick count as data: [verdict or "", wades held, offered, taken]
+        self.assertEqual(out["bstat"]["Bad"][0], "bad")
+        self.assertEqual(out["bstat"]["Dull"][0], "")
+        self.assertGreater(out["bstat"]["Dull"][2], 100)
         self.assertEqual(out["off"], {})
         self.assertEqual(out["waves"], {"Wyrms!": "this wave killed you 120 times in 120 meetings"})
         self.assertRegex(out["boons"]["Bad"], r"^wade ends: \d+% MORE while held \(\d+ wades\)$")
@@ -520,6 +541,35 @@ class Analysis(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             adv = report.advice(stats.analyse(make_db(d, rows)))
         self.assertIn('The swarm code refused "tumble"', " | ".join(x["head"] for x in adv))
+
+    def test_the_boon_bands_trial(self):
+        # 40 trial wades, on and off in turn: the on arm ends every wade at ripple 2, the off arm leaves at ripple 10.
+        rows, t = [], 0
+        for i in range(40):
+            on, t = i % 2 == 0, t + 1000
+            rows += [{"t": t, "e": "start"}, {"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B"]},
+                     {"t": t + 2, "e": "band", "at": 0, "arm": on, "band": "A", "today": "B", "how": "trial"},
+                     {"t": t + 3, "e": "claim", "at": 0, "b": "B", "ok": True}]
+            last = 2 if on else 10
+            for n in range(1, last + 1):
+                rows += [status(t + 10 * n, n), rip(t + 10 * n + 5, n, done=n < last or not on, deaths=int(on and n == last))]
+            if on:
+                rows.append({"t": t + 10 * last + 6, "e": "death", "n": last, "killer": "a cat", "lives": 1})
+            rows.append({"t": t + 10 * last + 8, "e": "end", "n": last})
+        with tempfile.TemporaryDirectory() as tmp:
+            a = stats.analyse(make_db(tmp, rows))
+            page = report.page(a, report.advice(a), None, 1000)
+        tr = a["band_trial"]
+        self.assertEqual((tr["n"], tr["on"]["wades"], tr["off"]["wades"]), (40, 20, 20))
+        self.assertEqual((tr["on"]["ends"], tr["on"]["ripples"]), (20, 40))
+        self.assertEqual(tr["off"]["quits"], 20, "a marked quit (WADE LEAVE) counts as an end")
+        self.assertAlmostEqual(tr["on"]["per100"], 50.0)
+        self.assertAlmostEqual(tr["off"]["per100"], 10.0)
+        self.assertEqual((tr["on"]["override"], tr["off"]["override"]), (1.0, 0.0), "on picked B against A; off picked its own B")
+        self.assertGreater(tr["per100_ci"][0], 0)
+        self.assertEqual((tr["look"], tr["stop"]), (40, True))
+        self.assertIn("Boon bands trial", page)
+        self.assertIn("later draws go off", page)
 
     def test_an_empty_database_gives_a_page(self):
         with tempfile.TemporaryDirectory() as d:

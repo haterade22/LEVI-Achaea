@@ -2,6 +2,39 @@
 
 ---
 
+## 2026-12-08 - vNEXT: the boon advisor ranks by kind bands (with a live trial)
+
+**What changed.**
+- The boon advisor (`mnemosyne/014`) can rank an offer by KIND BANDS, the maintainer's order decided by the boon debate and
+  approved on 2026-12-08: Dead 0 (a conflict, inert, Death's Demise beside Gravedigger, an immunity we have with nothing
+  else) < Costly 0.5 (a permanent affliction we are not immune to, no moss/potash healing, no shields, a bad class fit) <
+  Restoration at full health 0.75 < Other 1 < Immunity 2 < Defence 3 (and Maklak's Promise with its icewall) < Legendary 4 <
+  Restoration under 50% health 4.5 < Health 5 (Death's Demise, Gravedigger). Inside a band, the old score less the parts that
+  only say the kind; ties by name. A boon moves one band with our wades' verdict (from 10 wades held), Obligate Carnivore not
+  held, or an immunity that ends a permanent affliction we carry; band 4 never enters band 5 (+30 instead). A dead option is
+  blocked and never takes the RECOMMEND.
+- Each row shows its band, its moves and how often we took the boon; the RECOMMEND says "band 4 vs band 3" (or the gap inside
+  one band) instead of a score gap that could be negative; the reroll hint reads the bands.
+- `ataxia.settings.mnemBandRank`: true = bands, false = the old sort, unset = THE LIVE TRIAL (`mnem bands on|off|trial`). In
+  the trial each wade draws its arm at its first boon screen, in pairs inside (class, season): on, off; then off, on. The arm is
+  kept for the wade (also over a restart of a paused climb), said once a wade, and never written to the setting.
+- The wade log writes a `band` row a judged screen (arm, the band RECOMMEND, today's); `tools/wade_db.py` keeps
+  `wades.band_arm` / `band_how` and `band_screens`; the report has a "Boon bands trial" section: wade ends per 100 ripples
+  (a death or WADE LEAVE), quits, override rates, a bootstrap over wades, and the looks at 40 and 80 wades.
+- The analysis now hands the client each boon's verdict and pick count as data (`bstat` in `insights.json`, read by
+  `ataxiaWades.boonStat`).
+- Fix: an echo of a boon we hold no longer pays the "no healing from moss or potash" cost again (Elixir Addict), as the shield
+  cost already did. This changes the old sort too.
+
+**Why.** The maintainer's order ("analysis > Death's Demise/Gravedigger > legendary > immunity > defence > the rest") as bands
+instead of weights that one big part could outvote; the debate's replay put Defence above Immunity and found fewer wade ends
+than today's sort on both halves of the data, but its intervals are no validation (both halves shaped the design), so the
+trial checks it live. No stat band (the maintainer, 2026-12-09: "stat band no").
+
+**How.** `M.bandOf` reads the kind of each score part from its `why` text, the same texts the debate's Python replay classified:
+the Lua gives the same top on all 5,442 replayed screens (20 are a fixture in `src_new/tests/test_boon_bands.lua`). Plan and
+what was built: `docs/plans/boon-bands.md`; design: `.claude/projects/mnemosyne/README.md`, "The boon advisor's kind bands".
+
 ## 2026-12-08 - v4.7.643: group rounds on sr for Blademaster and Tekura
 
 **What changed.**
