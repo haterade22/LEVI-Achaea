@@ -160,7 +160,7 @@ Each function guards on `M._hasToken()` and enqueues. Payload shapes:
   the real parser over all 294 descriptions at once found everything remaining in ONE pass --
   one under-read grant (`Careless Whisperer`, a comma list running on into prose) and three
   missing cost afflictions (timeflux, fulmination, hamstrung). *When a corpus exists, audit
-  against it instead of waiting for the next live example.*
+  against it instead of waiting for the next live example.* That audit checked that a cost word was READ, not that it was the game's affliction name: `fulmination` stayed under that name, and `phlogistication`, `vitrification` and `indifference` were missed until v4.7.637 (`COST_NOUNS` in 004 maps a noun to the affliction; the game's names are in `kb/afflictions/afflictions.json`).
 
 - **`/boons_offered` carries `class` and `race` (v4.7.220).** Both are **top-level optional
   strings on `BoonsOfferedRequest`** — not members of `BoonInfo`, which is where the field
