@@ -268,7 +268,8 @@ local function attackRound()
   -- Under BRAVADO a shield does nothing (v4.7.206), so spending the action on one is strictly
   -- worse than swinging: it costs a round AND leaves us believing we are covered. Fall
   -- through to the attack -- clearing the room is the only mitigation the affix leaves us.
-  if danger == "shield" and not ataxiaBasher_bravado() and not ataxiaBasher_tattoosDead() then
+  if danger == "shield" and not ataxiaBasher_bravado() and not ataxiaBasher_tattoosDead()
+      and not ataxiaBasher_recklessRage() then
     -- v4.7.490: a last stand first clears the queue, so a bite or a swing the server already holds
     -- cannot run before the shield and drop it (never in lava: onLava's queued escape lives there).
     -- v4.7.521: one helper sends it, and when prone it queues the stand after the `cq all`.
@@ -283,7 +284,9 @@ local function attackRound()
     ataxiaBasher_shieldRefusedSay(whyShield)
   elseif danger == "shield" and whyLive() then
     whySkip("shield", "the danger level says shield (%s), but %s", tostring(dangerWhy),
-      ataxiaBasher_bravado() and "Bravado: a shield does nothing" or "Rimewrought: the tattoos do nothing")
+      ataxiaBasher_bravado() and "Bravado: a shield does nothing"
+        or ataxiaBasher_tattoosDead() and "Rimewrought: the tattoos do nothing"
+        or "Reckless Rage: a shield does nothing")
   end
 
   -- v4.7.524: a prone shield waits in the queue behind a stand (ataxiaBasher_queueShield). The send
@@ -407,6 +410,22 @@ end
 -- doing nothing, because it costs the action AND leaves us believing we are covered.
 function ataxiaBasher_tattoosDead()
   return affixInTower(mnemRimewrought)
+end
+
+-- RECKLESS RAGE (Mnemosyne boon, the seed text in mnemosyne/010): "you can no longer benefit from
+-- shields, prismatic barriers, or blood barriers". The same reading as Bravado: a shield stand or a
+-- bloodshield under it only spends the action. True when this run's claims hold it, in the tower
+-- (the 2026-12-07 ripple 40 death: a 6.8 s shield-safe stand, no shield, left at 26% and died).
+function ataxiaBasher_recklessRage()
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne == true) then return false end
+  local M = ataxia and ataxia.mnemosyne
+  if not (M and type(M._claimedBoons) == "function") then return false end
+  local ok, list = pcall(M._claimedBoons)
+  if not ok or type(list) ~= "table" then return false end
+  for _, b in ipairs(list) do
+    if b.name == "Reckless Rage" then return true end
+  end
+  return false
 end
 
 -- ============================================================================
@@ -1054,7 +1073,7 @@ end
 function ataxiaBasher_lastStandWanted(hpp)
   if ataxiaBasher.lastStand == false then return false end
   if not ataxiaBasher_isNoFleeArea() then return false end
-  if ataxiaBasher_bravado() or ataxiaBasher_tattoosDead() then return false end
+  if ataxiaBasher_bravado() or ataxiaBasher_tattoosDead() or ataxiaBasher_recklessRage() then return false end
   if ataxia.defences and ataxia.defences.shield then return false end
   if not ataxiaBasher_lastStandCritical(hpp) then return false end
   local breaker = ataxiaBasher_shieldBreakerHere()
@@ -1995,6 +2014,7 @@ function ataxiaBasher_safeStandBegin(hpp, cause)
   if ataxiaBasher.lastStand == false then return false, "the last stand is off (bash laststand on)" end
   if ataxiaBasher_bravado() then return false, "Bravado: a shield does nothing" end
   if ataxiaBasher_tattoosDead() then return false, "Rimewrought: the tattoos do nothing" end
+  if ataxiaBasher_recklessRage() then return false, "Reckless Rage: a shield does nothing" end
   local legs = ataxiaBasher_proneNoShield() -- v4.7.521
   if legs then return false, legs end
   local aff = ataxia.afflictions or {}
@@ -2685,6 +2705,7 @@ function ataxiaBasher_bloodshieldReady()
     return false, "sent for " .. BLOODSHIELD_CONFIRM .. " s with no raise line: the charge is given up"
   end
   if ataxiaBasher_bravado and ataxiaBasher_bravado() then return false, "Bravado: a blood barrier does nothing" end
+  if ataxiaBasher_recklessRage and ataxiaBasher_recklessRage() then return false, "Reckless Rage: a blood barrier does nothing" end
   if ataxia and ataxia.afflictions and ataxia.afflictions.prone then
     return false, "prone (the cloak can refuse, or eat the charge, prone)"
   end

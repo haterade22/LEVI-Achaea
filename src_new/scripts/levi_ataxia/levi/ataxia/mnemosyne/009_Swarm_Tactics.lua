@@ -1138,6 +1138,7 @@ function S._escapeFloorWhyNot()
   if not ataxiaBasher_lastStandCritical then return "no last stand loaded" end
   if ataxiaBasher_bravado and ataxiaBasher_bravado() then return "Bravado: no shield" end
   if ataxiaBasher_tattoosDead and ataxiaBasher_tattoosDead() then return "Rimewrought: no tattoos, no shield" end
+  if ataxiaBasher_recklessRage and ataxiaBasher_recklessRage() then return "Reckless Rage: no shield" end
   local breaker = ataxiaBasher_shieldBreakerHere and ataxiaBasher_shieldBreakerHere()
   if breaker then return tostring(breaker) .. " breaks shields" end
   if ataxiaBasher_shieldPassHere and ataxiaBasher_shieldPassHere() then return "hits passed our shield in this room" end

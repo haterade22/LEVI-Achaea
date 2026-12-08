@@ -275,6 +275,51 @@ describe("v4.7.519 -- a room of shield-safe denizens gets the shield instead of 
   end)
 end)
 
+-- The 2026-12-07 ripple 40 death: a fire wyrm and a wyrm whelp, both shield-safe, 55% and dying fast,
+-- and the run held Reckless Rage ("you can no longer benefit from shields, prismatic barriers, or
+-- blood barriers"). The stand held us 6.8 s with no shield; we left at 26% and died.
+describe("Reckless Rage -- a shield-safe room does not hold us when a shield does nothing", function()
+  local function wyrmRoom(boons)
+    ataxia.denizensHere = { [341469] = "a wyrm whelp", [341470] = "a fire wyrm" }
+    ataxia.defences.shield = true
+    for _ = 1, 2 do
+      ataxiaBasher_onShieldBlocked("A fire wyrm")
+      ataxiaBasher_onShieldBlocked("A wyrm whelp")
+    end
+    ataxia.defences.shield = nil
+    local calls = {}
+    openSwarm(calls)
+    ataxia.mnemosyne._claimedBoons = function() return boons end
+    return calls
+  end
+
+  it("without the boon the room still gets the shield (the v4.7.519 rule)", function()
+    run(function()
+      wyrmRoom({ { name = "Oracle", echoes = 1, count = 1 } })
+      local ok = ataxiaBasher_safeStandBegin(55, "DYING FAST at 55%")
+      expect(ok).toBeTrue()
+      expect(sentHas("queue addclear freestand touch shield")).toBeTrue()
+    end)
+  end)
+
+  it("with Reckless Rage the stand is refused and the escape ladder leaves", function()
+    run(function()
+      local calls = wyrmRoom({ { name = "Oracle", echoes = 1, count = 1 },
+        { name = "Reckless Rage", echoes = 1, count = 1 } })
+      local ok, why = ataxiaBasher_safeStandBegin(55, "DYING FAST at 55%")
+      expect(ok).toBeFalse()
+      expect(why).toBe("Reckless Rage: a shield does nothing")
+      expect(ataxiaTemp.lastStandAt).toBeNil()
+      expect(sentHas("queue addclear freestand touch shield")).toBeFalse()
+      expect((ataxiaBasher_lastStandWanted(10))).toBeFalse()
+      ataxia.vitals.hpp = 23
+      expect(ataxiaBasher_dangerLevel()).toBe("wait")      -- the disengage took the round
+      expect(#calls).toBe(1)
+      expect(sentHas("queue addclear freestand touch shield")).toBeFalse()
+    end)
+  end)
+end)
+
 describe("v4.7.519 -- in a shield-safe room the stand holds to the recovery gate", function()
   it("replays the log: the stand does not end at 72%, but at 85% and cured", function()
     run(function()
