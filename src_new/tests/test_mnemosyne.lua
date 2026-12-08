@@ -10472,15 +10472,15 @@ describe("boon combos", function()
         expect(says(mk, "icewall escape")).toBeTrue()
         wallOn = false                                   -- mnem swarm leap off (or icewall off): no wall
         local off = score()
-        expect(off.score).toBe(plain.score)
+        expect(off.score).toBe(plain.score - 12)          -- v4.7.638: no wall, so its rare 12 counts for nothing
         expect(says(off, "icewall or leap is off")).toBeTrue()
         wallOn, shed = true, true                        -- Roll Hide or Terror of the Skies held
         local hidden = score()
-        expect(hidden.score).toBe(plain.score)
+        expect(hidden.score).toBe(plain.score - 12)
         expect(says(hidden, "already sheds the followers")).toBeTrue()
         shed, bracers = false, nil                       -- no Bracers of Frost
         local bare = score()
-        expect(bare.score).toBe(plain.score)
+        expect(bare.score).toBe(plain.score - 12)
         expect(says(bare, "no Bracers of Frost")).toBeTrue()
         bracers = "bracers417868"
         expect(says(score({ "Maklak's Promise" }), "icewall escape")).toBeFalse()
@@ -10489,7 +10489,7 @@ describe("boon combos", function()
         ataxia_bracers = function(kind) return kind == "frost" and "bracers417868" or nil end
         expect(score().score - plain.score).toBe(50)
         ataxia_bracers = function() return nil end
-        expect(score().score).toBe(plain.score)
+        expect(score().score).toBe(plain.score - 12)
       end)
     end)
     ataxia_bracers, M.swarm = savedBracers, savedSwarm

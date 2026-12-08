@@ -598,6 +598,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
       nothing()
     elseif shed then
       r.effects[#r.effects + 1] = "Roll Hide or Terror of the Skies already sheds the followers"
+      nothing()
     else
       add(r, W.escapeWall, "a defence for us: our icewall stops the followers when we escape")
       r.effects[#r.effects + 1] = "icewall escape: non-boss denizens cannot follow"
