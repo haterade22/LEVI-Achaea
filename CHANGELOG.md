@@ -26,8 +26,10 @@ open in the folder: with the old file name the update fails with Mike's message,
   straight into that folder.
 - Between the uninstall and the install, `ataxia.updater.clearLeftover` looks for a `Book_of_Leviticus` folder. It
   deletes it only when it holds nothing but our package's files (the XML, Mudlet's unpacking marks, and a readable
-  `config.lua` that names our package) and no package of that name is installed (case aside, as Windows ignores it).
-  It never deletes through a link (a symlink or a junction, `lfs.symlinkattributes`), and it deletes `config.lua` last,
+  `config.lua` that names our package) and no package or module of that name is installed (case aside, as Windows
+  ignores it; `getPackages()` lists no modules, so `getModules()` is asked too). A folder or file that
+  `lfs.symlinkattributes` reports as a link is left alone. On Windows a junction may not be reported as a link
+  (UNVERIFIED); then it is followed, as Mudlet's own uninstall follows it. It deletes `config.lua` last,
   so a delete that stops half way leaves the proof for the next try. A file that Windows still holds, a `config.lua`
   that cannot be read now, or a folder that `lfs.dir` cannot open (it raises an error, so the scan runs in `pcall`) is
   tried again once a second, for up to 10 seconds, with one line to the player. After that, or for a folder with any
@@ -51,7 +53,8 @@ on, the updater handles it.
 folder that the uninstall left" (12 cases; each part, and each fix of the Gemini review, was reverted and a test failed).
 `tools/mudlet_install_test.py`, in a real Mudlet 5.1.1: "sysupdate over a folder left in the way" (a file of the player's
 held open: `Levi_update` fails with Mike's message, `Book_of_Leviticus` installs), and "sysupdate while our own XML is
-held open for 6 s" (this tree's updater installs; the installed copy's updater fails). `DRV.update` takes the download
+held open for 6 s" (this tree's updater installs; with `--old-updater-package` a package from before v4.7.642 fails,
+and without it that case is skipped). `DRV.update` takes the download
 name from the installed copy.
 
 ## 2026-12-08 - v4.7.641: an Alchemist group round on sr

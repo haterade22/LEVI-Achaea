@@ -932,6 +932,45 @@ describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", fu
     end)
   end)
 
+  -- Opus review: getPackages() lists no modules (TLuaInterpreter::getPackages, 5.1.1), and Mudlet refuses a package whose
+  -- name a module has ("A module called ... is already installed", Host::installPackage :3967) after our delete anyway.
+  it("keeps the folder of our package loaded as a module, in any case of its name", function()
+    for _, moduleName in ipairs({ "Book_of_Leviticus", "BOOK_OF_LEVITICUS" }) do
+      withFolder(OURS, function()
+        local realModules = getModules
+        getModules = function() return { "mudlet-mapper", moduleName } end
+        installPackage = mudletInstall
+        local ok, err = pcall(function()
+          downloaded()
+          runTimers()
+        end)
+        getModules = realModules
+        if not ok then error(err, 0) end
+        expect(read(XML)).toBe("<MudletPackage/>")
+        expect(read(CONFIG)).toBe(OURS["config.lua"])
+        expect(echoed("is still installed (as a package or a module)")).toBe(true)
+      end)
+    end
+  end)
+
+  it("still clears the folder when getModules is missing or throws", function()
+    for _, modules in ipairs({ false, function() error("no modules here") end }) do
+      withFolder(OURS, function()
+        local realModules = getModules
+        getModules = modules or nil
+        installPackage = mudletInstall
+        local ok, err = pcall(function()
+          downloaded()
+          runTimers()
+        end)
+        getModules = realModules
+        if not ok then error(err, 0) end
+        expect(gone).toBe(true)
+        expect(echoed("did NOT complete")).toBe(false)
+      end)
+    end
+  end)
+
   it("deletes the Levi_update.mpackage that an older updater kept, after a good install", function()
     withFolder({}, function()
       gone = true

@@ -10,6 +10,10 @@
     --work DIR      where the copy of Mudlet and the profiles go (default: a new folder in TEMP, deleted at the end)
     --keep          keep that folder
     --only TEXT     only the cases whose name has this text
+    --old-updater-package FILE
+                    a Book_of_Leviticus package from v4.7.586 to v4.7.641 (its updater has no clearLeftover). Only for the
+                    case "... the installed copy's updater", which shows that such an updater fails where v4.7.642 gets
+                    through; without it that case is skipped, with the reason printed
 
 Why. An installed copy updates itself: it uninstalls the package that its own code came from, and installs a file. Our Lua
 tests use a mock, so they cannot show the order of Mudlet's events, what it refuses, or what is left in the profile.
@@ -185,7 +189,7 @@ def version(path):
     return re.search(r"version = \[\[(.*?)\]\]", zipfile.ZipFile(path).read("config.lua").decode()).group(1)
 
 
-def cases(new, olds):
+def cases(new, olds, old_updater=None):
     """[(name, [steps of each start], the last `look` must have this)]"""
     out = []
     mark = "ataxia.settings = ataxia.settings or {}; ataxia.settings.testMarker = 'mine'; ataxia_saveSettings(false); DRV.look('start')"
@@ -225,9 +229,11 @@ def cases(new, olds):
     out.append(("sysupdate while our own XML is held open for 6 s, this tree's updater",
                 [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (2, "dofile(%s)" % updater), held,
                   (30, "DRV.update(%s); %s" % (lua(new), free)), look]], want(NEW, version(new))))
-    out.append(("sysupdate while our own XML is held open for 6 s, the installed copy's updater",
-                [[(8, "DRV.install(%s)" % lua(new)), (3, mark), held,
-                  (30, "DRV.update(%s, '%s.mpackage'); %s" % (lua(new), NEW, free)), look]], "Update install did NOT complete"))
+    # The contrast needs an updater from before v4.7.642: --new is built from this tree, and its updater gets through.
+    if old_updater:
+        out.append(("sysupdate while our own XML is held open for 6 s, an updater before v4.7.642",
+                    [[(8, "DRV.install(%s)" % lua(old_updater)), (3, mark), held,
+                      (30, "DRV.update(%s, '%s.mpackage'); %s" % (lua(new), NEW, free)), look]], "Update install did NOT complete"))
     last = olds[0]
     out.append(("back to the old name with sysupdate", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (20, "DRV.update(%s)" % lua(last)), look]],
                 want(OLD, version(last))))
@@ -250,6 +256,7 @@ def main():
     ap.add_argument("--work")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--old-updater-package")
     a = ap.parse_args()
     if os.name != "nt":
         not_run("this is for Windows")
@@ -264,7 +271,9 @@ def main():
     bad = 0
     mudlet = Mudlet(source, work)
     try:
-        for i, (name, starts, want) in enumerate(cases(a.new, a.old)):
+        if not a.old_updater_package:
+            print("SKIP  sysupdate while our own XML is held open for 6 s, an updater before v4.7.642: no --old-updater-package")
+        for i, (name, starts, want) in enumerate(cases(a.new, a.old, a.old_updater_package)):
             if a.only not in name:
                 continue
             at = time.time()

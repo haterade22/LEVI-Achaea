@@ -113,10 +113,17 @@ local OUR_FILES = {
 
 -- Is a package of this name installed, case aside? Windows does not tell Book_of_Leviticus from book_of_leviticus, so
 -- such a package owns the same folder. Only for the folder; uninstallPackage needs the exact name (installed() above).
+-- A MODULE owns its folder too, and getPackages() lists no modules (TLuaInterpreter::getPackages reads mInstalledPackages,
+-- getModules mInstalledModules, 5.1.1): a player who loaded our .mpackage as a module keeps its files (Opus review).
 local function installedAnyCase(name)
   local wanted = name:lower()
-  for _, p in ipairs(getPackages and getPackages() or {}) do
-    if tostring(p):lower() == wanted then return true end
+  -- By name, not ipairs({ getPackages, getModules }): a missing first one would end that loop before the second.
+  for _, which in ipairs({ "getPackages", "getModules" }) do
+    local list = _G[which]
+    local ok, names = pcall(list or function() return {} end)
+    for _, p in ipairs(ok and type(names) == "table" and names or {}) do
+      if tostring(p):lower() == wanted then return true end
+    end
   end
   return false
 end
@@ -140,7 +147,7 @@ local function isConfig(path) return path:sub(-#"/config.lua"):lower() == "/conf
 -- lfs.dir raises an error for a folder that it cannot open; clearLeftover calls this through pcall.
 function ataxia.updater.removeLeftover(name)
   if installedAnyCase(name) then
-    return false, name .. " is still installed", "keep"
+    return false, name .. " is still installed (as a package or a module)", "keep"
   end
   -- Mudlet has lfs; without it nothing can be checked, and the install goes on as it always did.
   if not (lfs and lfs.attributes and lfs.dir and lfs.rmdir) then
