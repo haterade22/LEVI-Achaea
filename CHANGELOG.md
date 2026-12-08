@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: SYSUPDATE installs over a folder that the uninstall left
+## 2026-12-08 - v4.7.642: SYSUPDATE installs over a folder that the uninstall left
 
 **Why.** The update from v4.7.639 to v4.7.640 on Mike's Mudlet 5.1.1 ended with:
 
