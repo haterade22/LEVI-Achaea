@@ -3125,7 +3125,10 @@ function ataxiaBasher_assembleAttack()
       if riderOk then
         local went = ataxiaBasher_riderRound("card", ldeckCmd, "a card draw costs balance, 2.6 s ANOTHER PLAYER",
           "the legend deck's pick")
-        if went then return end
+        if went then
+          if ataxiaBasher_mnemLdeckSent then ataxiaBasher_mnemLdeckSent() end
+          return
+        end
       elseif whyLive() then
         whySkip("card", "the pick waits: %s", tostring(riderNo))
       end

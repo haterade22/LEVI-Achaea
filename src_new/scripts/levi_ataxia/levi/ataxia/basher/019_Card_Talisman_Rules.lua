@@ -81,7 +81,7 @@ local MAINTAINER_DEFAULT = { diamond = true, horn = true, mapecho = true }
 -- The rules and what each is, for `bash cards`.
 ataxiaBasher_CARD_RULES = {
   { key = "diamond",    what = "black diamond: CRACK DIAMOND in a clear room of an area hunt (outside the tower)" },
-  { key = "horn",       what = "horn of the Hunt: BLOW HORN AT <type> on a boss or a dangerous mob while we lead" },
+  { key = "horn",       what = "horn of the Hunt: BLOW HORN AT <type> on a boss or a dangerous mob while we lead (type GROUP to arm it)" },
   { key = "jokers",     what = "jokers: Boulder refills Icosse, Alcibiades refills Matic, when that card is at 0" },
   { key = "deathscall", what = "Death's Call: at the end of an area path, BLOW BUGLE and run the path again" },
   { key = "telar",      what = "Telar: draw once at the start of an area hunt (outside the tower)" },
@@ -377,6 +377,11 @@ function ataxiaBasher_diamondPreyTarget()
   if roomNum() ~= p.room or now() - p.at > PREY_HOLD then ataxiaTemp.diamondPrey = nil; return nil end
   local name = (ataxia and ataxia.denizensHere or {})[p.id]
   if not name or not isElemental(name) then ataxiaTemp.diamondPrey = nil; return nil end
+  -- Another player here: the elemental may be his (second review of 2026-12-07). Not taken while he stays.
+  if count((ataxia and ataxia.playersHere) or {}) > 0 then
+    skip("diamond", "a player is in the room: the elemental may be his", "player here")
+    return nil
+  end
   return tonumber(p.id) or p.id, name
 end
 
@@ -483,7 +488,8 @@ function ataxiaBasher_clearRoomHold()
     if try.name == "diamond" then
       local here = (ataxia and ataxia.denizensHere) or {}
       for id, nm in pairs(here) do
-        if not try.seen[id] and isElemental(nm) and not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(nm)) then
+        if not try.seen[id] and isElemental(nm) and not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(nm))
+          and count((ataxia and ataxia.playersHere) or {}) == 0 then
           try.preyName = nm
           ataxiaTemp.diamondPrey = { id = id, name = nm, room = try.room, at = now() }
           finish(try, "answered")
@@ -598,6 +604,12 @@ function ataxiaBasher_hornPick()
   -- ONE send, only with balance and equilibrium up, so it runs at once and no queued round can delete it
   -- (review of 2026-12-07, M3: the replay in the attack round could spend boss rounds). The hour is stamped at
   -- the send: a lost horn costs little. No cooldown or refusal line of the horn is captured to stamp on instead.
+  -- The round's rider gate asks only the ACTIVE escape (ataxia_escapeOwnsEq(true)). The horn also waits while we are
+  -- dying fast or the player's escape waits to leave (the full question, mnemosyne/009; second review of 2026-12-07).
+  if ataxia_escapeOwnsEq then
+    local okE, owns, ownWhy = pcall(ataxia_escapeOwnsEq)
+    if okE and owns then return hornSkip("the escape goes first: " .. tostring(ownWhy), "escape") end
+  end
   local bal, eq = bodyState()
   if bal ~= true or eq == false then return hornSkip("waits for balance and equilibrium to send it once", "waiting") end
   stamps().horn = t
@@ -674,7 +686,8 @@ function ataxiaBasher_cardRulesStatus()
     .. " cracks used; health <white>" .. num("diamondHp") .. "%<reset>, mana <white>" .. num("diamondMp")
     .. "%<reset>, <white>" .. num("diamondPerSession") .. "<reset> per session")
   local lead, who = ataxiaBasher_weLead()
-  out("  horn: " .. (lead and ("<green>we lead<reset> (" .. tostring(who) .. " is here)") or ("<grey>" .. tostring(who) .. "<reset>")))
+  out("  horn: " .. (lead and ("<green>we lead<reset> (" .. tostring(who) .. " is here)") or ("<grey>" .. tostring(who) .. "<reset>"))
+    .. " <grey>(type GROUP to arm the horn: its \"You are leading a group\" line counts for 30 min)<reset>")
   local types = {}
   for k, v in pairs(rules().hornTypes or {}) do types[#types + 1] = k .. " = " .. v end
   table.sort(types)

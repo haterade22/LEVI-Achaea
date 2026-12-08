@@ -10,11 +10,12 @@ rule with its own switch (`bash cards`, which shows every rule, ON or OFF, and i
   in a room with no denizen and no player, with health at 85% and mana at 70% or more, `CRACK DIAMOND` once; the walk
   waits, and the first new denizen whose name holds "elemental" becomes the basher's target until it dies. No elemental in
   10 s: no target, the walk goes on, one echo. One crack per session at first, ten in all; a crack counts only when its
-  elemental is seen.
+  elemental is seen. While another player is in the room no elemental is taken: it may be his.
 - **horn of the Hunt** (ON for the maintainer's character only): `BLOW HORN AT <type>` on a mob of the danger list or the
   boss list (in the tower: the ripple's boss), only while we lead a group, once an hour. Sent ONCE with balance and
-  equilibrium up, the hour stamped at the send; the swing goes on in the same round. The type is set per denizen:
-  `bash cards horntype <type>`.
+  equilibrium up and no escape waiting (dying fast included), the hour stamped at the send; the swing goes on in the
+  same round. The type is set per denizen: `bash cards horntype <type>`. Type GROUP to arm the horn: "we lead" comes only
+  from its "You are leading a group" line, which counts for 30 min.
 - **jokers** (ON): when Icosse or Matic is at 0 charges and its joker (Boulder, Alcibiades) holds one and LDECK LIST showed
   it this session, the joker is drawn on it: outside the tower in a clear room, inside the tower in the tower card round
   that wanted the empty card. A joker draw with no answer line stops that joker for the session.
@@ -34,7 +35,9 @@ player without those cards. The review of this branch (2026-12-07) found: the di
 (H1), a follower alone counted as leading and a dead `following` check (H2), the horn's replay was a rider round that the
 round's `addclearfull` could wipe and resend (M3), a clear-room joker in the tower ran in the next room in manual mode
 (M4), a joker was drawn on the deck manager's seeded count alone (M5), and a skip echo repeated on each new health number
-(M6). Each is fixed here.
+(M6). Each is fixed here. A second review found: a tower joker that waited behind a shut rider gate lapsed and was
+stopped for the session although it never went out (now only a SENT draw counts), the horn did not wait while we were
+dying fast, and the diamond could take another player's elemental.
 
 **How.** A new script, `basher/019_Card_Talisman_Rules.lua`. No use line of the diamond, the horn, the bugle or the map is
 captured, so no rule waits for one: a try ends on its answer (a card's draw, charge or refusal line; for the diamond, a new
@@ -51,7 +54,7 @@ by `ldm.deckLine`. The tower jokers are part of the tower layer's one pick (`bas
 of that pick too (`ataxiaBasher_mnemLdeckOutside`), not a copy. Cooldowns that outlive a session are saved epoch stamps
 (`ataxiaBasher.cardRuleAt`); the hunt's end clears a Death's Call rerun. The danger model is not changed: the horn reads
 the danger list (`ataxiaBasher.dangerList`) and the boss list, the map echo reads `ataxia_lockStage()`. Tests:
-`test_card_talisman_rules_2026_12_07.lua` (39, the real round, tryAttack, search_targets, the tower card layer, the deck
+`test_card_talisman_rules_2026_12_07.lua` (43, the real round, tryAttack, search_targets, the tower card layer, the deck
 manager and the triggers); each rule and each review fix was broken back and a test failed. Not seen live:
 `docs/live-checks.md` rows 18 to 26.
 

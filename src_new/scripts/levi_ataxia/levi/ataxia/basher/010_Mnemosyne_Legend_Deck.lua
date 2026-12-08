@@ -391,7 +391,16 @@ function ataxiaBasher_mnemLdeckFree()
   local p = ataxiaTemp.mnemLdeckPending
   if not p or p.freeSent then return nil end
   p.freeSent = true
+  p.sent = true
   return p.cmd
+end
+
+-- The pick WENT OUT (basher/001 calls this when the card's rider round was sent; the free queue above marks
+-- itself). A tower joker's lapse means "no answer" only after a send: while the rider gate is shut the draw
+-- waits unsent, and that wait must not stop the joker for the session (second review of 2026-12-07).
+function ataxiaBasher_mnemLdeckSent()
+  local p = ataxiaTemp and ataxiaTemp.mnemLdeckPending
+  if p then p.sent = true end
 end
 
 -- CONFIRMATION. Fed by both draw-success lines: `ldm.onDraw` (legenddeck_cards/006, "You
@@ -437,7 +446,12 @@ function ataxiaBasher_mnemLdeckLapse(key)
   local p = ataxiaTemp.mnemLdeckPending
   if p and p.key == key then
     ataxiaTemp.mnemLdeckPending = nil
-    if p.refills and ataxiaBasher_towerJokerDone then pcall(ataxiaBasher_towerJokerDone, key, p.refills, "lapsed") end
+    if p.refills then
+      -- A tower joker that never went out (the rider gate stayed shut): drop it, stamp nothing, so the next
+      -- round can pick it again. Only a SENT draw with no answer stops the joker.
+      if not p.sent then return end
+      if ataxiaBasher_towerJokerDone then pcall(ataxiaBasher_towerJokerDone, key, p.refills, "lapsed") end
+    end
   end
   ataxiaTemp.mnemLdeckAt[key] = now()
 end

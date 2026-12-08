@@ -109,21 +109,24 @@ diamond, horn and map echo ON only for the maintainer's character, `ataxia_isMai
   the queue; nothing is attacked here, so no `addclearfull` follows), and the walk waits. Order: joker, Telar, diamond; the rider gate is asked only when one of them wants to go. A joker
   goes only after LDECK LIST showed it this session (`ataxiaTemp.ldeckListed`, set by `ldm.deckLine`); a joker draw with
   no answer line stops it for the session. In
-  manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey`;
+  manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey` (never while another player is in the room);
   `search_targets` (genrunning/002) takes it before the target list.
 - **The Death's Call** is asked at the end of the path (`ataxiaBasher_nextRoom`, path empty): "hold" while its try runs,
   then "rerun" (`ataxiaBasher_generatePath` and on), else the hunt ends as before. `ataxiaBasher_areaoff` clears the
   rerun and any clear-room try.
 - **The horn** (table above, row 2a). "We lead" = the 811 line ("You are leading a group consisting of: ...") seen in
-  the last 30 min (`ataxiaTemp.leadingAt`) AND a player from 810/811 in our room; a follower alone is not leading. The
-  type is `cardRules.hornTypes[<name lower>]`.
+  the last 30 min (`ataxiaTemp.leadingAt`; the player types GROUP) AND a player from 810/811 in our room; a follower
+  alone is not leading. Besides the round's rider gate, the horn asks the full `ataxia_escapeOwnsEq()` (dying fast, the
+  player's escape waiting). The type is `cardRules.hornTypes[<name lower>]`.
 - **The map** is never sent by a rule. `ataxia_mapEscapeEcho` rides `ataxia_lockBreakHeartbeat` (can(x)/003).
 - **The tower layer outside the tower** (`basher/010`): `mnemLdeck.outside.<card>` switches Matic, Seasone, Xylthus and
   Covenant on outside Mnemosyne, in the same pick; outside, Matic counts only denizens of the area's target list and
   Xylthus's boss check reads `ataxiaBasher.bloodMaidenBosses`. Icosse is a tower row behind `mnemLdeck.icosse`.
 - **The jokers in the tower** (the maintainer, 2026-12-07: "Turn the jokers on in the tower too"): when a tower row wants
   Matic or Icosse and that card is at 0, the pick asks `ataxiaBasher_towerJoker` (basher/019) and draws the joker in the
-  same round (the row's pending replay; the joker keeps the row's gap on its own stamp). Confirm, Lapse and Rejected of
+  same round (the row's pending replay; the joker keeps the row's gap on its own stamp). A joker draw counts as sent only
+  when its rider round or free-queue send went (`ataxiaBasher_mnemLdeckSent`); a lapse before that drops it unstamped, so
+  a shut rider gate does not stop the joker. Confirm, Lapse and Rejected of
   basher/010 report the end to `ataxiaBasher_towerJokerDone`. The clear-room joker rule stays out of the tower: manual
   mode ignores its hold.
 - Test: `src_new/tests/test_card_talisman_rules_2026_12_07.lua`. Live checks: `docs/live-checks.md` rows 18-26.

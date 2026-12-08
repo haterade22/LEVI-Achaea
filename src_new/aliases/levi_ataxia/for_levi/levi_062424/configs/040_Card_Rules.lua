@@ -16,7 +16,8 @@ packageName: ''
 
 -- The card and talisman rules (basher/019, 2026-12-07; kb/items/cards.json):
 --   bash cards                        the rules, ON or OFF, and their state
---   bash cards <rule> on|off          diamond, horn, jokers (ON at install), deathscall, telar, mapecho
+--   bash cards <rule> on|off          jokers (ON at install); diamond, horn, mapecho (ON for the maintainer only);
+--                                     deathscall, telar (OFF). The horn needs GROUP typed in the last 30 min.
 --   bash cards matic|seasone|xylthus|covenant on|off   that card of the tower layer also outside the tower (OFF)
 --   bash cards icosse on|off          Icosse in the tower when a big blow comes and no bloodshield is ready (OFF)
 --   bash cards horntype <type>        the denizen type of the current target, for BLOW HORN AT <type>

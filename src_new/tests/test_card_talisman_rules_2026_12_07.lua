@@ -197,6 +197,22 @@ describe("the black diamond (the maintainer, 2026-12-01: auto CRACK in a clear r
     expect(walked).toBe(0)
   end)
 
+  it("LOW 2: an elemental that comes while another player is here is not taken; one in the room when he comes is dropped", function()
+    reset()
+    tick()
+    sent()
+    clock = clock + 2
+    ataxia.playersHere = { "Valkael" }
+    ataxia.denizensHere = { [9911] = "a towering earth elemental" }
+    tick()
+    expect(ataxiaTemp.diamondPrey).toBe(nil)
+    ataxia.playersHere = {}
+    tick() -- he left: ours
+    expect(ataxiaTemp.diamondPrey.id).toBe(9911)
+    ataxia.playersHere = { "Valkael" }
+    expect(ataxiaBasher_diamondPreyTarget()).toBe(nil)
+  end)
+
   it("the elemental that comes is the target; the walk waits while it lives", function()
     reset()
     tick()
@@ -329,6 +345,21 @@ describe("the horn of the Hunt (the maintainer, 2026-12-01: a boss or a dangerou
     expect(round()).toBe(SWING) -- the line is too old
     row("811_Group_Leading.lua", LEADING)
     expect(round()).toBe("blow horn at undead | " .. SWING)
+  end)
+
+  it("LOW 1: not while we are dying fast (the full escape question, not only the active escape)", function()
+    fight()
+    row("811_Group_Leading.lua", LEADING)
+    ataxia.playersHere = { "Valkael" }
+    local saved = ataxia_escapeOwnsEq
+    ataxia_escapeOwnsEq = function(activeOnly)
+      if activeOnly then return false end
+      return true, "DYING FAST 1.0s ago: the escape goes first", "dying"
+    end
+    local r = round()
+    ataxia_escapeOwnsEq = saved
+    expect(r).toBe(SWING)
+    expect(ataxiaBasher.cardRuleAt.horn).toBe(nil)
   end)
 
   it("H2: OFF at install for another player", function()
@@ -589,11 +620,44 @@ describe("the jokers (ON outside the tower: the maintainer, 2026-12-07)", functi
     towerMatic()
     listed()
     expect(ataxiaBasher_mnemLdeck("|")).toBe("ldeck draw alcibiades matic|")
+    ataxiaBasher_mnemLdeckSent() -- the round sent it (basher/001)
     clock = clock + 5
     expect(ataxiaBasher_mnemLdeck("|")).toBe("")
     expect(has(echoes, "no answer line")).toBeTrue()
     clock = clock + 100
     expect(ataxiaBasher_mnemLdeck("|")).toBe("")
+  end)
+
+  it("tower, the real round: a shut rider gate for over 4 s does not stop the joker; it goes when the gate opens", function()
+    towerMatic()
+    listed()
+    found_target, secondTarget = true, "a ghoul"
+    local function round() mock.sent_commands = {}; ataxiaBasher_assembleAttack(); return sent() end
+    ataxia.afflictions.prone = true -- the rider gate is shut: the draw waits unsent
+    expect(round():find("alcibiades", 1, true)).toBe(nil)
+    clock = clock + 5
+    expect(round():find("alcibiades", 1, true)).toBe(nil)
+    expect(has(echoes, "no answer line")).toBeFalse()
+    ataxia.afflictions.prone = nil
+    clock = clock + 0.5
+    expect(round()).toBe("queue addclearfull freestand ldeck draw alcibiades matic")
+    expect(ataxiaTemp.mnemLdeckPending.sent).toBeTrue()
+    clock = clock + 5
+    round() -- now a SENT draw lapsed with no answer: that stops it
+    expect(has(echoes, "no answer line")).toBeTrue()
+  end)
+
+  it("tower: a refused joker draw (trigger 008) zeroes the joker; the next pick skips with no charge", function()
+    towerMatic()
+    listed()
+    expect(ataxiaBasher_mnemLdeck("|")).toBe("ldeck draw alcibiades matic|")
+    expect(row("legenddeck_cards/008_LDeck_No_Charges.lua",
+      "A card depicting Alcibiades currently lacks the power to invoke its stored potential.")).toBeTrue()
+    expect(ldm.deck.Alcibiades.charges).toBe(0)
+    expect(ataxiaTemp.mnemLdeckPending).toBe(nil)
+    clock = clock + 60
+    expect(ataxiaBasher_mnemLdeck("|")).toBe("")
+    expect(has(echoes, "Alcibiades has no charge either")).toBeTrue()
   end)
 
   it("tower: jokers off, nothing", function()
