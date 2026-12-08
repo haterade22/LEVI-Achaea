@@ -292,7 +292,7 @@ psychic. In the hardest quarter of the ripples fire was 20% and cold 14%; in the
 From ripple 21 on, psychic is 12% to 14%, poison 7% to 10%, and fire and cold 4% to 6% (13 to 23 ripples: not yet scored).
 
 **The Corrupted boons** (+66% to one type, and a permanent affliction; texts in `010_Boon_Seed.lua`). Only three of their costs have an immunity
-boon: guilt (Outlaw), nausea (Plaguewalker, Mhun only) and dehydration (Fluid Form). Itching, tenderskin, manaleech and fulmination have none.
+boon: guilt (Outlaw), nausea (Plaguewalker, Mhun only) and dehydration (Fluid Form). Itching, tenderskin, manaleech, indifference and fulmination (the affliction `fulminated`) have none.
 SSC seems not to cure a permanent affliction ([class-cures.md](../../../kb/afflictions/class-cures.md), INFERRED), so the price is the effect:
 itching takes balance at random, guilt makes FOCUS give a mental affliction, tenderskin makes each salve cost mana, manaleech drains mana
 ([database.md](../../../kb/afflictions/database.md)). With the shares above, +66% fire is worth 33 points (not 66), psychic 17, cold 20, the others

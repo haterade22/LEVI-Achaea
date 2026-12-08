@@ -2130,8 +2130,26 @@ local DRAWBACK_AFFS = {
   -- v4.7.240. Found by auditing this parser against all 294 boons in the community catalogue
   -- rather than waiting for each to turn up on an offer screen -- which is how the previous
   -- five gaps were found, one release at a time.
-  "fulmination", "hamstrung", "timeflux",
+  "hamstrung", "timeflux",
+  -- 2026-12-08 (the maintainer, on Fired Up: "Has a negative on it, so its weight should drop if we are not immune to it"):
+  -- "Corrupted Cold: ...but you suffer permanent indifference" (the game's library, season 2) was in no list. The three below
+  -- are the game's affliction names (kb/afflictions/afflictions.json) of the costs that a boon names by a noun (COST_NOUNS).
+  "indifference", "phlogisticated", "vitrified", "fulminated",
 }
+
+-- A COST NAMED BY A NOUN (2026-12-08). "Fired Up: You deal 25% bonus damage but suffer from permanent phlogistication.",
+-- "Glass Cannon: ...suffer from permanent vitrification", "Corrupted Current: ...suffer permanent fulmination": the game's
+-- affliction is phlogisticated, vitrified, fulminated (AFFLICTION SHOW; ataxia.afflictions). The noun matched no name, so these
+-- boons were charged nothing for the cost and their affliction was never permanent (wade 198 died vitrified, wade 199
+-- phlogisticated). `fulmination` was in the list, so the cost was charged, under a name that no immunity or cure reads.
+-- An ordered list (a pairs() order would change the order of the costs).
+local COST_NOUNS = {
+  { "fulmination", "fulminated" },
+  { "phlogistication", "phlogisticated" },
+  { "vitrification", "vitrified" },
+}
+local NOUN_AFF = {}
+for _, p in ipairs(COST_NOUNS) do NOUN_AFF[p[1]] = p[2] end
 
 -- Clause markers that introduce a COST. The drawback scan runs only on the text after one of
 -- these, which is what keeps the ordinary-English risk down to nothing worth worrying about:
@@ -2177,6 +2195,12 @@ function M._boonDrawbacks(desc)
       out[#out + 1] = aff
     end
   end
+  for _, p in ipairs(COST_NOUNS) do
+    if tail:find(p[1], 1, true) and not seen[p[2]] then
+      seen[p[2]] = true
+      out[#out + 1] = p[2]
+    end
+  end
   return out
 end
 
@@ -2215,7 +2239,7 @@ function M._permanentAffsFrom(desc)
   for clause in low:gmatch("perpetual%a*%s+([^%.,;:]+)") do clauses[#clauses + 1] = clause end
   for _, clause in ipairs(clauses) do
     for word in clause:gmatch("%a+") do
-      word = PERM_ADJ[word] or word
+      word = PERM_ADJ[word] or NOUN_AFF[word] or word
       if PERM_KNOWN[word] then
         if not seen[word] then seen[word] = true; out[#out + 1] = word end
       -- "permanent tenderskin and permanent sensitivity" (the Tenderised Flesh affix, v4.7.511):

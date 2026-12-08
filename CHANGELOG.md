@@ -2,6 +2,27 @@
 
 ---
 
+## 2026-12-08 - v4.7.637: four boon costs the advisor did not see (Fired Up, Glass Cannon, Corrupted Cold, Corrupted Current)
+
+**What changed.** The boon parser (mnemosyne/004) now reads four permanent costs that it missed:
+- **Fired Up** ("...suffer from permanent phlogistication") and **Glass Cannon** ("...permanent vitrification"): the text names the
+  cost by a noun, and the game's affliction is `phlogisticated` / `vitrified`. Neither was read, so the advisor charged nothing for
+  the cost, and the affliction did not count as permanent (the class cure, the blackout tree and the recovery wait could wait for it).
+- **Corrupted Cold** ("...permanent indifference", the game's library this season): `indifference` was in no list.
+- **Corrupted Current** ("...permanent fulmination"): it was read, but as `fulmination`, a name that no immunity or cure uses; now
+  `fulminated`, the game's name.
+
+A new `COST_NOUNS` list maps a noun to the game's affliction; `_boonDrawbacks` and `_permanentAffsFrom` both read it.
+
+**Why.** The maintainer, on the Fired Up offer screen: "Has a negative on it, so its weight should drop if we are not immune to it."
+Wade 198 died `vitrified` and wade 199 `phlogisticated`: we held both boons, and the advisor had charged neither. With the fix, an
+un-immune cost takes the usual charge: half of the boon's own score and 35 a cost.
+
+**How it was checked.** Tests in `test_permanent_boon_affs.lua` with the game's texts; a break-back (both fail without the change);
+a test that every "permanent" cost in the seed library is read; the full Lua suite.
+
+---
+
 ## 2026-12-08 - v4.7.636: the boon advisor charges Reckless Rage for our shields
 
 **What changed.** A boon whose text says "you can no longer benefit from shields" (Reckless Rage) now costs points in the

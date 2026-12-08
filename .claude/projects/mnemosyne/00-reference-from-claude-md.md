@@ -203,7 +203,7 @@ scored 48 on 2026-12-04 with its physical loss charged as a flat 10) and subtrac
 with NO haircut, and listed as an effect rather than a red flag. A cost with no number in it
 ("all mana costs now cost health") is still unpriced. **A COST IS WEIGHED AGAINST OUR IMMUNITIES** (v4.7.331, user: a boon costing an affliction we cannot
 block "should be scored significantly lower as the cost isn't worth it for the benefit"): each
-affliction `_boonDrawbacks` finds is checked against `ctx.immune`; an un-immune one takes
+affliction `_boonDrawbacks` finds (by the game's name; a cost named by a noun, "permanent phlogistication", is mapped by `COST_NOUNS` in 004 since v4.7.637) is checked against `ctx.immune`; an un-immune one takes
 `drawbackKeep` (half the boon's own score) plus `drawbackAffFlat` (35) per affliction, charged AFTER
 the rest of the scoring and never as a gain on a negative score; an immune one is `drawbackImmune`
 (-2) and is listed as an effect, not a flag. The advisor scores a component's combo credit even with

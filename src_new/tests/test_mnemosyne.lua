@@ -1259,7 +1259,7 @@ describe("boon-granted affliction immunity", function()
       .toBe("timeflux")
     expect(M._boonDrawbacks(
       "Your electric resistance is increased by 66% but you suffer permanent fulmination.")[1])
-      .toBe("fulmination")
+      .toBe("fulminated")
     expect(M._boonDrawbacks("Your movement is faster but you suffer permanent hamstrung.")[1])
       .toBe("hamstrung")
   end)

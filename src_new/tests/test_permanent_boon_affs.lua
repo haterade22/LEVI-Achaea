@@ -148,6 +148,39 @@ describe("M._permanentAffsFrom -- what a boon makes permanent", function()
     expect(parse(DESC.Poindexter)).toBe("dizziness")
   end)
 
+  -- 2026-12-08: the game's library texts that named a cost by a noun, or by a name that no list held.
+  it("reads a cost named by a noun as the game's affliction (Fired Up, Glass Cannon, Corrupted Current)", function()
+    expect(parse("You deal 25% bonus damage but suffer from permanent phlogistication.")).toBe("phlogisticated")
+    expect(parse("Your damage is increased but you suffer from permanent vitrification.")).toBe("vitrified")
+    expect(parse("Your electric resistance is increased by 66% but you suffer permanent fulmination.")).toBe("fulminated")
+    expect(parse("Your cold resistance is increased by 66% but you suffer permanent indifference.")).toBe("indifference")
+  end)
+
+  it("charges the same costs: _boonDrawbacks names them by the game's affliction", function()
+    expect(table.concat(M._boonDrawbacks("You deal 25% bonus damage but suffer from permanent phlogistication."), ","))
+      .toBe("phlogisticated")
+    expect(table.concat(M._boonDrawbacks("Your damage is increased but you suffer from permanent vitrification."), ","))
+      .toBe("vitrified")
+    expect(table.concat(M._boonDrawbacks("Your cold resistance is increased by 66% but you suffer permanent indifference."), ","))
+      .toBe("indifference")
+  end)
+
+  -- A gate on the seed: each "permanent <word>" in a seed description is read as an affliction, unless it is one of the
+  -- known non-affliction uses ("a permanent balancing defense", "now permanent and grants", "permanent and will always").
+  it("reads an affliction from every 'permanent' cost in the seed library", function()
+    local missed = {}
+    for name, rec in pairs(M.BOON_SEED or {}) do
+      local d = type(rec) == "table" and rec.description
+      if type(d) == "string" and d:lower():find("permanent%s+%a") then
+        local low = d:lower()
+        local benign = low:find("permanent balancing", 1, true) or low:find("permanent and ", 1, true)
+        if not benign and #M._permanentAffsFrom(d) == 0 then missed[#missed + 1] = name end
+      end
+    end
+    table.sort(missed)
+    expect(table.concat(missed, ", ")).toBe("")
+  end)
+
   it("reads a list joined by 'and'", function()
     expect(parse(DESC["Corrupted Cold"])).toBe("dehydration,tenderskin")
   end)
