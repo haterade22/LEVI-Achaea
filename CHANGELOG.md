@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: legendary and immunity boons weigh more
+## 2026-12-08 - v4.7.638: legendary and immunity boons weigh more
 
 **What changed.**
 - Boon advisor (mnemosyne/014 `M.BOON_WEIGHTS`): `rarity` is now common 0, uncommon 5, rare 12, epic 20, legendary 40, mythical 50 (was
