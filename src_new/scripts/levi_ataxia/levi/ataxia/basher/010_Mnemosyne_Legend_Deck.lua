@@ -306,6 +306,14 @@ function ataxiaBasher_mnemLdeckPick(t, stamps)
       if ready then
         return card.key, (card.cmd:gsub("<t>", tostring(target))), card
       end
+    elseif want and inside and ataxiaBasher_towerJoker then
+      -- The row wants Matic or Icosse and the card is at 0: its joker refills it in this round (basher/019,
+      -- the maintainer 2026-12-07: "Turn the jokers on in the tower too"). The joker keeps the row's gap on its
+      -- own stamp, so a joker draw is not repeated inside it. Outside the tower the clear-room rule does this.
+      local jk, jcmd = ataxiaBasher_towerJoker(card.key)
+      if jk and (t - (tonumber(stamps[jk]) or -math.huge)) >= card.gap then
+        return jk, jcmd, { key = jk, cmd = jcmd, refills = card.key }
+      end
     end
   end
 
@@ -356,6 +364,7 @@ function ataxiaBasher_mnemLdeck(sp)
   ataxiaTemp.mnemLdeckPending = {
     key = key, cmd = cmd, at = t,
     stampAff = card and card.stampAff,
+    refills = card and card.refills, -- a tower joker: the card it refills (basher/019)
     target = (type(target) == "number") and target or nil,
     -- Did the card TEMPLATE bake the denizen id into the command? Only then does a
     -- retarget invalidate the cached replay string (see the guard at the top).
@@ -408,6 +417,7 @@ function ataxiaBasher_mnemLdeckConfirm(key)
       ataxiaBasher_dsSetAff(p.target, p.stampAff)
     end
     ataxiaTemp.mnemLdeckPending = nil
+    if p.refills and ataxiaBasher_towerJokerDone then pcall(ataxiaBasher_towerJokerDone, key, p.refills, "answered") end
   end
   ataxiaTemp.mnemLdeckAt[key] = now()
   -- A Maran barrier stands, whoever drew it (this layer, the area card rules, a hand draw): the
@@ -425,7 +435,10 @@ function ataxiaBasher_mnemLdeckLapse(key)
   if type(key) ~= "string" then return end
   ataxiaTemp.mnemLdeckAt = ataxiaTemp.mnemLdeckAt or {}
   local p = ataxiaTemp.mnemLdeckPending
-  if p and p.key == key then ataxiaTemp.mnemLdeckPending = nil end
+  if p and p.key == key then
+    ataxiaTemp.mnemLdeckPending = nil
+    if p.refills and ataxiaBasher_towerJokerDone then pcall(ataxiaBasher_towerJokerDone, key, p.refills, "lapsed") end
+  end
   ataxiaTemp.mnemLdeckAt[key] = now()
 end
 
@@ -446,7 +459,10 @@ function ataxiaBasher_mnemLdeckRejected(key)
     if ldm.save then pcall(ldm.save) end
   end
   local p = ataxiaTemp.mnemLdeckPending
-  if p and p.key == key then ataxiaTemp.mnemLdeckPending = nil end
+  if p and p.key == key then
+    ataxiaTemp.mnemLdeckPending = nil
+    if p.refills and ataxiaBasher_towerJokerDone then pcall(ataxiaBasher_towerJokerDone, key, p.refills, "rejected") end
+  end
   ataxiaTemp.mnemLdeckAt = ataxiaTemp.mnemLdeckAt or {}
   ataxiaTemp.mnemLdeckAt[key] = now()
   if ataxiaBasher_dsAlert then

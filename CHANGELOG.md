@@ -6,13 +6,18 @@
 
 **What changed.** The hunt now uses the cards and talismans of the card census (`kb/items/cards.json`) by itself, each
 rule with its own switch (`bash cards`, which shows every rule, ON or OFF, and its state):
-- **black diamond** (ON): in an area hunt outside the tower, in a room with no denizen and no player, with health at 85%
-  and mana at 70% or more, `CRACK DIAMOND` once; the walk waits, and the first new denizen in the room becomes the
-  basher's target until it dies. One crack per session at first, ten in all.
-- **horn of the Hunt** (ON): `BLOW HORN AT <type>` on a mob of the danger list or the boss list (in the tower: the
-  ripple's boss), only while we lead a group, once an hour. The type is set per denizen: `bash cards horntype <type>`.
-- **jokers** (ON): when Icosse or Matic is at 0 charges and its joker (Boulder, Alcibiades) holds one, the joker is drawn
-  on it in a clear room, never in a fight round.
+- **black diamond** (ON for the maintainer's character only, OFF for other players): in an area hunt outside the tower,
+  in a room with no denizen and no player, with health at 85% and mana at 70% or more, `CRACK DIAMOND` once; the walk
+  waits, and the first new denizen whose name holds "elemental" becomes the basher's target until it dies. No elemental in
+  10 s: no target, the walk goes on, one echo. One crack per session at first, ten in all; a crack counts only when its
+  elemental is seen.
+- **horn of the Hunt** (ON for the maintainer's character only): `BLOW HORN AT <type>` on a mob of the danger list or the
+  boss list (in the tower: the ripple's boss), only while we lead a group, once an hour. Sent ONCE with balance and
+  equilibrium up, the hour stamped at the send; the swing goes on in the same round. The type is set per denizen:
+  `bash cards horntype <type>`.
+- **jokers** (ON): when Icosse or Matic is at 0 charges and its joker (Boulder, Alcibiades) holds one and LDECK LIST showed
+  it this session, the joker is drawn on it: outside the tower in a clear room, inside the tower in the tower card round
+  that wanted the empty card. A joker draw with no answer line stops that joker for the session.
 - **crumpled map**: never by itself. `lvmap <place>` unfurls it and touches the place 4 s later; for Leviticus an echo
   says `MAP READY` when we are softlocked or worse and the map is off its hour (`bash cards mapecho`).
 - OFF at install: the **Death's Call** (at the end of an area path, `BLOW BUGLE` once in 2 h and run the path again),
@@ -20,26 +25,35 @@ rule with its own switch (`bash cards`, which shows every rule, ON or OFF, and i
   bloodshield is ready), and **Matic, Seasone, Xylthus and Covenant outside the tower** (the tower's own rules, card by
   card: `bash cards matic on` ...).
 
-**Why.** The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census", and "Turn
-the joker rules on by default too". His rules of 2026-12-01 decide the diamond, the horn and the map (the map only by hand),
-and of 2026-12-04 the refusals: a refusal whose cause the game names is skipped, with a reason. The diamond and the horn are
-his own rules, so they are ON; the rules that only the census proposed ship OFF, because other players install the package.
-A joker draws only when its card is empty, so it stays inert for a player without those cards.
+**Why.** The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census", "Turn
+the joker rules on by default too", and "Turn the jokers on in the tower too". His rules of 2026-12-01 decide the diamond,
+the horn and the map (the map only by hand), and of 2026-12-04 the refusals: a refusal whose cause the game names is
+skipped, with a reason. The diamond and the horn are his own items, so they are ON for his character only; other players
+install the package. A joker draws only when its card is empty and LDECK LIST showed the joker, so it stays inert for a
+player without those cards. The review of this branch (2026-12-07) found: the diamond took any denizen that walked in
+(H1), a follower alone counted as leading and a dead `following` check (H2), the horn's replay was a rider round that the
+round's `addclearfull` could wipe and resend (M3), a clear-room joker in the tower ran in the next room in manual mode
+(M4), a joker was drawn on the deck manager's seeded count alone (M5), and a skip echo repeated on each new health number
+(M6). Each is fixed here.
 
 **How.** A new script, `basher/019_Card_Talisman_Rules.lua`. No use line of the diamond, the horn, the bugle or the map is
 captured, so no rule waits for one: a try ends on its answer (a card's draw, charge or refusal line; for the diamond, a new
-denizen), on our balance or equilibrium falling after we saw it up (it ran), or on a bound of 4 s (10 s for the diamond);
-a try that ends at its bound with our balance up stops that rule for the session, said once. In a clear room
-(`genrunning/004` tryAttack, where no target is left) a try is sent ONCE as `queue add freestand <cmd>`, which deletes
-nothing in the queue, and the walk waits for it. The horn is a rider round of the attack (`basher/001`, after the Nicator
-card), replayed until it ran. "We lead" comes from two new triggers on the lines "<Name> begins to follow you." (810) and
-"You are leading a group consisting of: ..." (811), both captured from another player's log; a follower counts while he is
-in our room and we follow nobody. The outside-the-tower cards and Icosse are rows of the tower layer's one pick
-(`basher/010` `ataxiaBasher_mnemLdeckPick`, `ataxiaBasher_mnemLdeckOutside`), not a copy. Cooldowns that outlive a
-session are saved epoch stamps (`ataxiaBasher.cardRuleAt`). The danger model is not changed: the horn reads the danger
-list (`ataxiaBasher.dangerList`) and the boss list, the map echo reads `ataxia_lockStage()`. Tests:
-`test_card_talisman_rules_2026_12_07.lua` (25, the real round, tryAttack, search_targets, card layer, deck manager and
-triggers); each rule was broken back and a test failed. Not seen live: `docs/live-checks.md` rows 18 to 25.
+denizen named "elemental"), on our balance or equilibrium falling after we saw it up (it ran), or on a bound of 4 s (10 s
+for the diamond); a try that ends at its bound with our balance up stops that rule for the session, said once. In a clear
+room (`genrunning/004` tryAttack, where no target is left) a try is sent ONCE as `queue add freestand <cmd>`, which
+deletes nothing in the queue, and the walk waits for it; the rider gate is asked only when a rule wants to go. The horn is
+one direct send in the attack round (`basher/001`, after the Nicator card). "We lead" needs the line "You are leading a
+group consisting of: ..." (trigger 811, which GROUP shows) in the last 30 min AND a player of the group in our room;
+"<Name> begins to follow you." (810) adds a follower. Both lines are captured from another player's log. Default ON for
+the maintainer: `ataxia_isMaintainer` (misc_scripts/038). The joker's LDECK LIST mark is `ataxiaTemp.ldeckListed`, set
+by `ldm.deckLine`. The tower jokers are part of the tower layer's one pick (`basher/010` `ataxiaBasher_mnemLdeckPick` asks
+`ataxiaBasher_towerJoker`); its Confirm, Lapse and Rejected report the end. The outside-the-tower cards and Icosse are rows
+of that pick too (`ataxiaBasher_mnemLdeckOutside`), not a copy. Cooldowns that outlive a session are saved epoch stamps
+(`ataxiaBasher.cardRuleAt`); the hunt's end clears a Death's Call rerun. The danger model is not changed: the horn reads
+the danger list (`ataxiaBasher.dangerList`) and the boss list, the map echo reads `ataxia_lockStage()`. Tests:
+`test_card_talisman_rules_2026_12_07.lua` (39, the real round, tryAttack, search_targets, the tower card layer, the deck
+manager and the triggers); each rule and each review fix was broken back and a test failed. Not seen live:
+`docs/live-checks.md` rows 18 to 26.
 
 ---
 

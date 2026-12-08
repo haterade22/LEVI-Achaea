@@ -227,7 +227,7 @@
    "uses": {
     "bash": {
      "verdict": "auto",
-     "when": "While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen in the room is the basher's target until it dies. Ten cracks in all.",
+     "when": "While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen whose name holds 'elemental' (the talisman summons an elemental) is the basher's target until it dies, and none in 10 s ends the try with no target. Ten cracks in all. ON at install only for the maintainer's character ('bash cards diamond on' for anyone else).",
      "why": "100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill.",
      "status": "built",
      "hook": {
@@ -1929,7 +1929,7 @@
    "uses": {
     "bash": {
      "verdict": "auto",
-     "when": "While we lead a group, on a mob of the danger list or the boss list, off the horn's hour: BLOW HORN AT <its type>, the type set once per denizen with 'bash cards horntype <type>'.",
+     "when": "While we lead a group, on a mob of the danger list or the boss list, off the horn's hour: BLOW HORN AT <its type>, the type set once per denizen with 'bash cards horntype <type>'. We lead only when the GROUP line \"You are leading a group consisting of: ...\" was seen in the last 30 min and one of the group is in our room. Sent ONCE (no replay) with balance and equilibrium up; the hour is stamped at the send. ON at install only for the maintainer's character.",
      "why": "+5% group damage for 30 min, for one command per hour. Worthless solo, so the gate on leading is the whole rule.",
      "status": "built",
      "hook": {
@@ -1972,7 +1972,7 @@
     },
     "wade": {
      "verdict": "auto",
-     "when": "On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>.",
+     "when": "On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>. We lead only when the GROUP line \"You are leading a group consisting of: ...\" was seen in the last 30 min and one of the group is in our room. Sent ONCE (no replay) with balance and equilibrium up; the hour is stamped at the send. ON at install only for the maintainer's character.",
      "why": "A boss fight is where 5% more damage shortens the riskiest stretch; our wades are mostly solo, so it rarely applies.",
      "status": "built",
      "hook": {
@@ -10636,7 +10636,7 @@
    "uses": {
     "bash": {
      "verdict": "auto",
-     "when": "When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager.",
+     "when": "When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST), this joker was seen in LDECK LIST this session and holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager; a draw with no answer line stops the joker for the session. ON at install.",
      "status": "built",
      "why": "A joker regenerates one charge in 12 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.",
      "hook": {
@@ -10666,12 +10666,12 @@
     },
     "wade": {
      "verdict": "auto",
-     "when": "When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager.",
+     "when": "Inside the tower (the maintainer, 2026-12-07: \"Turn the jokers on in the tower too\"): when the tower card layer's row wants Icosse (every gate of that row passed) and Icosse is at 0, and this joker was seen in LDECK LIST and holds its charge, the joker is drawn on it in that same tower round. Its answer gives Icosse one charge; no answer stops it for the session.",
      "status": "built",
      "hook": {
       "file": "src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua",
-      "anchor": "local function jokerPick()",
-      "what": "asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)"
+      "anchor": "function ataxiaBasher_towerJoker(cardKey)",
+      "what": "asked by the tower layer's pick (basher/010 ataxiaBasher_mnemLdeckPick)"
      },
      "settings": [
       {
@@ -14937,7 +14937,7 @@
    "uses": {
     "bash": {
      "verdict": "auto",
-     "when": "When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager.",
+     "when": "When Matic is at 0 charges (its refusal, its charge line or LDECK LIST), this joker was seen in LDECK LIST this session and holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager; a draw with no answer line stops the joker for the session. ON at install.",
      "status": "built",
      "why": "A joker regenerates one charge in 24 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.",
      "hook": {
@@ -14967,12 +14967,12 @@
     },
     "wade": {
      "verdict": "auto",
-     "when": "When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager.",
+     "when": "Inside the tower (the maintainer, 2026-12-07: \"Turn the jokers on in the tower too\"): when the tower card layer's row wants Matic (every gate of that row passed) and Matic is at 0, and this joker was seen in LDECK LIST and holds its charge, the joker is drawn on it in that same tower round. Its answer gives Matic one charge; no answer stops it for the session.",
      "status": "built",
      "hook": {
       "file": "src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua",
-      "anchor": "local function jokerPick()",
-      "what": "asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)"
+      "anchor": "function ataxiaBasher_towerJoker(cardKey)",
+      "what": "asked by the tower layer's pick (basher/010 ataxiaBasher_mnemLdeckPick)"
      },
      "settings": [
       {

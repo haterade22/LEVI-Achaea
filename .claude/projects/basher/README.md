@@ -46,7 +46,7 @@ on every 0.3 s rebuild until its own line lands or its bound passes; then the sw
 |---|---|---|---|---|---|
 | 1 | Legend deck card (basher/010) | BALANCE, 2.6 s ANOTHER PLAYER | every pick is a user rule (Maran 20%, Seasone 35% unless `aconfig seasone` is off, Morimbuul bound, Matic crowd, Covenant/Xylthus) | the draw line (`legenddeck_cards/006`, `ldm.onDraw`) or the charge line (`/001`) | `PENDING_WINDOW` |
 | 2 | Nicator card (`nicator` toggle) | BALANCE, as above | the user's toggle | the `nicatorlegend` defence | 4 s, then 30 s rest |
-| 2a | Horn of the Hunt (basher/019, ON) | not captured | a boss or a mob of the danger list while we lead a group: +5% group damage to its type, once an hour | our balance or equilibrium falls after the send (no line is captured) | 4 s; no sign = 10 min |
+| 2a | Horn of the Hunt (basher/019; ON for the maintainer only) | not captured | a boss or a mob of the danger list while we lead a group: +5% group damage to its type, once an hour | none: sent ONCE as a direct `send` with balance and equilibrium up, the hour stamped at the send; the swing goes on in the same round | no replay (a queued entry would be wiped by the round's `addclearfull`) |
 | -- | Class cure (3 afflictions) | the cure's | unchanged; the card no longer rides it | its use line | -- |
 | 2b | Area card (`ataxiaBasher.ldeckRules`, genrunning/002, since 2026-12-07) | BALANCE, as above | the area rule's card for this room (Maran, Matic among mhun keepers), one at a time; a default of every install, so after the class cure, never at 0 charges, given up for the session after one silent hold (`docs/legend-deck.md`) | the card's draw line, charge line or refusal (`ataxiaTemp.mnemLdeckAt`), or our balance falls after the draw | 4 s; a silent hold ends the room's list; a new room drops it |
 | 3 | Death Stare (`consider <t>`) | 3.00 s eq BASE, 2.55 s OURS | one non-boss denizen dies outright, once per ripple | the kill line (mnemosyne/086) | 4 s on that target |
@@ -97,27 +97,36 @@ Tests: `src_new/tests/test_class_riders_2026_12_01.lua`.
 ## Card and talisman rules (basher/019, 2026-12-07)
 
 The facts of each item, and which rule uses it, are in `kb/items/cards.json`; this is how the code runs them.
-`bash cards` (aliases `configs/040`) lists the rules; `ataxiaBasher.cardRules` holds the switches (nil = default: diamond,
-horn and jokers ON, the rest OFF), `ataxiaBasher.cardRuleAt` the saved stamps (horn, bugle, map, cracks used).
+`bash cards` (aliases `configs/040`) lists the rules; `ataxiaBasher.cardRules` holds the switches (nil = default: jokers ON;
+diamond, horn and map echo ON only for the maintainer's character, `ataxia_isMaintainer`; the rest OFF), `ataxiaBasher.cardRuleAt` the saved stamps (horn, bugle, map, cracks used).
 
 - **A try has no line to wait for.** No use line of the diamond, horn, bugle or map is captured. A try ends on its answer
   (a card's draw, charge or refusal line via basher/010 Confirm/Rejected, which stamps `ataxiaTemp.cardRejectedAt`; a new
-  denizen for the diamond), on our balance or equilibrium falling after we saw it up, or on its bound (4 s; diamond 10 s).
+  denizen whose name holds "elemental" for the diamond), on our balance or equilibrium falling after we saw it up, or on its bound (4 s; diamond 10 s).
   At the bound with our balance up nothing ran: that rule stops for the session, said once.
 - **The clear room** (`ataxiaBasher_clearRoomHold`, called by `genrunning/004` tryAttack where no target is left, before
   `nextRoom`): one try at a time on `ataxiaTemp.cardIdle`, sent ONCE as `queue add freestand <cmd>` (it deletes nothing in
-  the queue; nothing is attacked here, so no `addclearfull` follows), and the walk waits. Order: joker, Telar, diamond. In
+  the queue; nothing is attacked here, so no `addclearfull` follows), and the walk waits. Order: joker, Telar, diamond; the rider gate is asked only when one of them wants to go. A joker
+  goes only after LDECK LIST showed it this session (`ataxiaTemp.ldeckListed`, set by `ldm.deckLine`); a joker draw with
+  no answer line stops it for the session. In
   manual mode a try is sent but nothing waits (there is no walk). The diamond's elemental is `ataxiaTemp.diamondPrey`;
   `search_targets` (genrunning/002) takes it before the target list.
 - **The Death's Call** is asked at the end of the path (`ataxiaBasher_nextRoom`, path empty): "hold" while its try runs,
-  then "rerun" (`ataxiaBasher_generatePath` and on), else the hunt ends as before.
-- **The horn** is a rider round (table above). "We lead" = a player from triggers 810/811 is in our room and
-  `ataxiaTemp.following` is not set; the type is `cardRules.hornTypes[<name lower>]`.
+  then "rerun" (`ataxiaBasher_generatePath` and on), else the hunt ends as before. `ataxiaBasher_areaoff` clears the
+  rerun and any clear-room try.
+- **The horn** (table above, row 2a). "We lead" = the 811 line ("You are leading a group consisting of: ...") seen in
+  the last 30 min (`ataxiaTemp.leadingAt`) AND a player from 810/811 in our room; a follower alone is not leading. The
+  type is `cardRules.hornTypes[<name lower>]`.
 - **The map** is never sent by a rule. `ataxia_mapEscapeEcho` rides `ataxia_lockBreakHeartbeat` (can(x)/003).
 - **The tower layer outside the tower** (`basher/010`): `mnemLdeck.outside.<card>` switches Matic, Seasone, Xylthus and
   Covenant on outside Mnemosyne, in the same pick; outside, Matic counts only denizens of the area's target list and
   Xylthus's boss check reads `ataxiaBasher.bloodMaidenBosses`. Icosse is a tower row behind `mnemLdeck.icosse`.
-- Test: `src_new/tests/test_card_talisman_rules_2026_12_07.lua`. Live checks: `docs/live-checks.md` rows 18-25.
+- **The jokers in the tower** (the maintainer, 2026-12-07: "Turn the jokers on in the tower too"): when a tower row wants
+  Matic or Icosse and that card is at 0, the pick asks `ataxiaBasher_towerJoker` (basher/019) and draws the joker in the
+  same round (the row's pending replay; the joker keeps the row's gap on its own stamp). Confirm, Lapse and Rejected of
+  basher/010 report the end to `ataxiaBasher_towerJokerDone`. The clear-room joker rule stays out of the tower: manual
+  mode ignores its hold.
+- Test: `src_new/tests/test_card_talisman_rules_2026_12_07.lua`. Live checks: `docs/live-checks.md` rows 18-26.
 
 ## Documentation
 

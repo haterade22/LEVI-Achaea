@@ -490,6 +490,8 @@ end
 
 function ataxiaBasher_areaoff()
 	mmp.pause("off")
+	-- A Death's Call rerun or a clear-room try must not outlive the hunt (basher/019; review of 2026-12-07, LOW).
+	ataxiaTemp.deathsCallRerun, ataxiaTemp.cardIdle = nil, nil
 	ataxiaBasher.enabled = false
 	ataxiaBasher.paused = false
 	ataxiaBasher.manual = false

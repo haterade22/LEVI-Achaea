@@ -24,7 +24,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
 | 6 | a faceless coin | talisman | Heads +10% XP or tails +2% crit for an hour costs 2.0 s of balance and a walk to a tavern; it stacks with other bonuses. | bal 2.0 s (OURS), cd 24 h (BASE) | Before a long hunt outside the tower, flip it by hand in a tavern when it is off cooldown; our triggers read a hand flip and remind 10 minutes before the hour ends. | built |
 | 7 | Matic Ridley | legend_card | A guaranteed high-end crit is the largest single hit we can buy; 3 charges, 1 per hour; it costs the swing it then multiplies. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Built by name: ldeckRules (3 elite mhun keepers, or 4 mhun knights). With 'bash cards matic on': the tower rule outside the tower (3+ denizens of the area's target list, mob above 25%, once per room, 45 s). | built |
 | 8 | the Black Boar | legend_card | Level 3 health regeneration for 3-5 min to us (and followers) for one swing: refills between pulls without sips. Another player drew it with no group visible and got the defence. | bal 2.6 s (ANOTHER PLAYER), 2 charges / 2 h | Proposed: when the Blackboarlegend defence is down and health <= 60%, outside a fight round (no target, or between rooms); 300 s gap. | proposed |
-| 9 | a black diamond | talisman | 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill. | bal unknown, cd unknown, 10 uses | While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen in the room is the basher's target until it dies. Ten cracks in all. | built |
+| 9 | a black diamond | talisman | 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill. | bal unknown, cd unknown, 10 uses | While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen whose name holds 'elemental' (the talisman summons an elemental) is the basher's target until it dies, and none in 10 s ends the try with no target. Ten cracks in all. ON at install only for the maintainer's character ('bash cards diamond on' for anyone else). | built |
 | 10 | Morimbuul | legend_card | A binding stops every swing; one card frees 5 min of a webbing area. | bal 2.6 s (ANOTHER PLAYER), 3 charges / 1 h | Toggle 'aconfig morim': on 'You begin to struggle free of your entanglement.' while the basher runs, 'cq all;queue addclear free ldeck draw morimbuul'. In Annwyn (Urban) it is drawn again when it fades. | built |
 
 ## What we own
@@ -206,7 +206,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, built. When: While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen in the room is the basher's target until it dies. Ten cracks in all. Why: 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill.
+  - **bash**: auto, built. When: While the basher hunts an area (F1, not manual) outside the Mnemosyne, in a room with no denizen and no player, with health and mana high: CRACK DIAMOND once, then hold the walk; the first new denizen whose name holds 'elemental' (the talisman summons an elemental) is the basher's target until it dies, and none in 10 s ends the try with no target. Ten cracks in all. ON at install only for the maintainer's character ('bash cards diamond on' for anyone else). Why: 100 renown and much more XP per crack, for a fight we start at full strength in a cleared room. Ten cracks only, so spend them where the basher can finish the kill.
     - bashing rank: 9
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function diamondPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold); genrunning/002 search_targets takes the elemental (ataxiaBasher_diamondPreyTarget)
     - setting bash cards diamond = on: ON at install: the maintainer's rule
@@ -707,7 +707,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, built. When: While we lead a group, on a mob of the danger list or the boss list, off the horn's hour: BLOW HORN AT <its type>, the type set once per denizen with 'bash cards horntype <type>'. Why: +5% group damage for 30 min, for one command per hour. Worthless solo, so the gate on leading is the whole rule.
+  - **bash**: auto, built. When: While we lead a group, on a mob of the danger list or the boss list, off the horn's hour: BLOW HORN AT <its type>, the type set once per denizen with 'bash cards horntype <type>'. We lead only when the GROUP line "You are leading a group consisting of: ..." was seen in the last 30 min and one of the group is in our room. Sent ONCE (no replay) with balance and equilibrium up; the hour is stamped at the send. ON at install only for the maintainer's character. Why: +5% group damage for 30 min, for one command per hour. Worthless solo, so the gate on leading is the whole rule.
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_hornPick()` - a rider round of basher/001 after the Nicator card; replayed until our balance or equilibrium falls, or 4 s
     - setting bash cards horn = on: ON at install: the maintainer's rule
     - setting we lead = a player who began to follow us (or the GROUP line names him) is in our room, and we follow nobody (first setting): triggers 810/811; no end-of-follow line is captured
@@ -715,7 +715,7 @@ The database of talismans and legend deck cards: what each one does, what it cos
     - setting type = per denizen: bash cards horntype <type>: the valid type names are not captured
     - setting cooldown = 3600: stamped when our balance or equilibrium falls after the send; no sign = retry in 600 s
     - user rule: Horn (the maintainer, 2026-12-01): auto BLOW HORN AT <type> on Mnemosyne bosses and basher high-danger mobs, only while we LEAD a group, when off its 1 h cooldown. The maintainer, 2026-12-07: "proceed with your recommendations here - Legend deck and talisman census".
-  - **wade**: auto, built. When: On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>. Why: A boss fight is where 5% more damage shortens the riskiest stretch; our wades are mostly solo, so it rarely applies.
+  - **wade**: auto, built. When: On a Mnemosyne boss, while we lead a group and the horn is ready: BLOW HORN AT <boss type>. We lead only when the GROUP line "You are leading a group consisting of: ..." was seen in the last 30 min and one of the group is in our room. Sent ONCE (no replay) with balance and equilibrium up; the hour is stamped at the send. ON at install only for the maintainer's character. Why: A boss fight is where 5% more damage shortens the riskiest stretch; our wades are mostly solo, so it rarely applies.
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_hornPick()` - a rider round of basher/001 after the Nicator card; replayed until our balance or equilibrium falls, or 4 s
     - setting bash cards horn = on: ON at install: the maintainer's rule
     - setting we lead = a player who began to follow us (or the GROUP line names him) is in our room, and we follow nobody (first setting): triggers 810/811; no end-of-follow line is captured
@@ -2788,13 +2788,13 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, built. When: When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager. Why: A joker regenerates one charge in 12 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
+  - **bash**: auto, built. When: When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST), this joker was seen in LDECK LIST this session and holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager; a draw with no answer line stops the joker for the session. ON at install. Why: A joker regenerates one charge in 12 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
     - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
     - setting target card = Icosse
     - setting try = 4 (first setting): s
-  - **wade**: auto, built. When: When Icosse is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Icosse in a clear room (no target left), never in a fight round. The confirmed draw gives Icosse one charge in the deck manager.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+  - **wade**: auto, built. When: Inside the tower (the maintainer, 2026-12-07: "Turn the jokers on in the tower too"): when the tower card layer's row wants Icosse (every gate of that row passed) and Icosse is at 0, and this joker was seen in LDECK LIST and holds its charge, the joker is drawn on it in that same tower round. Its answer gives Icosse one charge; no answer stops it for the session.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_towerJoker(cardKey)` - asked by the tower layer's pick (basher/010 ataxiaBasher_mnemLdeckPick)
     - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
     - setting target card = Icosse
     - setting try = 4 (first setting): s
@@ -3751,13 +3751,13 @@ The database of talismans and legend deck cards: what each one does, what it cos
   - cooldown: UNCAPTURED
   - expire: UNCAPTURED
 - Uses:
-  - **bash**: auto, built. When: When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager. Why: A joker regenerates one charge in 24 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
+  - **bash**: auto, built. When: When Matic is at 0 charges (its refusal, its charge line or LDECK LIST), this joker was seen in LDECK LIST this session and holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager; a draw with no answer line stops the joker for the session. ON at install. Why: A joker regenerates one charge in 24 h; held at full it wastes its regeneration, so spend it on the suit's best bashing card.
     - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
     - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
     - setting target card = Matic
     - setting try = 4 (first setting): s
-  - **wade**: auto, built. When: When Matic is at 0 charges (its refusal, its charge line or LDECK LIST) and this joker holds its charge: draw it on Matic in a clear room (no target left), never in a fight round. The confirmed draw gives Matic one charge in the deck manager.
-    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `local function jokerPick()` - asked by genrunning/004 tryAttack where no target is left (ataxiaBasher_clearRoomHold)
+  - **wade**: auto, built. When: Inside the tower (the maintainer, 2026-12-07: "Turn the jokers on in the tower too"): when the tower card layer's row wants Matic (every gate of that row passed) and Matic is at 0, and this joker was seen in LDECK LIST and holds its charge, the joker is drawn on it in that same tower round. Its answer gives Matic one charge; no answer stops it for the session.
+    - hook: `src_new/scripts/levi_ataxia/levi/ataxia/basher/019_Card_Talisman_Rules.lua` `function ataxiaBasher_towerJoker(cardKey)` - asked by the tower layer's pick (basher/010 ataxiaBasher_mnemLdeckPick)
     - setting bash cards jokers = on: ON at install: the maintainer, 2026-12-07, "Turn the joker rules on by default too"; inert without the cards (an unseen card is seeded at its max)
     - setting target card = Matic
     - setting try = 4 (first setting): s

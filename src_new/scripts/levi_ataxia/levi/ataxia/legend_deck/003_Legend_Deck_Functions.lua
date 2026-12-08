@@ -222,6 +222,11 @@ function ldm.deckStart()
 end
 
 function ldm.deckLine(card, nCharges, nMax, nTimer)
+    -- Seen in LDECK LIST this session: the card is in our deck (basher/019 draws a joker only then; review of
+    -- 2026-12-07, M5). Session state, so it is not saved.
+    ataxiaTemp = ataxiaTemp or {}
+    ataxiaTemp.ldeckListed = ataxiaTemp.ldeckListed or {}
+    ataxiaTemp.ldeckListed[card] = true
     ldm.state.parsedCards[card] = {
         charges      = tonumber(nCharges) or 0,
         max_charges  = tonumber(nMax) or 0,

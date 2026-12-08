@@ -112,11 +112,12 @@ ataxiaTutorial.addChapter({
       title = "Cards and talismans",
       text = {
         "The hunt can use some legend cards and talismans by itself. {bash cards} shows each rule, ON or OFF, and why one "
-          .. "did not go. Three are ON at the start: the black diamond (it is cracked in an empty room of an area hunt, "
-          .. "and the hunt kills what comes), the horn of the Hunt (on a boss or a mob of your danger list, only while you "
-          .. "lead a group) and the jokers (a joker refills its card when that card is empty).",
-        "A rule for an item you do not own does nothing for long: the jokers wait for an empty card, and the diamond "
-          .. "stops for the session when nothing comes. The others start OFF.",
+          .. "did not go. The jokers are ON at the start: a joker refills Icosse or Matic when that card is empty, in a "
+          .. "clear room outside the tower and in the tower's own card round. A joker is drawn only after the game's LDECK LIST "
+          .. "has shown it this session.",
+        "The black diamond (cracked in an empty room of an area hunt; the hunt kills the elemental that comes) and the "
+          .. "horn of the Hunt (on a boss or a mob of your danger list, only while GROUP says you lead) start OFF: turn "
+          .. "them on with {bash cards diamond on} and {bash cards horn on} if you own them. The others start OFF too.",
         "The crumpled map is never used by itself: {lvmap newthera} unfurls it and touches the place.",
       },
       cmds = {

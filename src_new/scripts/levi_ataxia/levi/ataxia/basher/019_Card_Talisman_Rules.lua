@@ -74,9 +74,10 @@ end
 rules(); stamps()
 
 local DEFAULTS = {
-  diamond = true, horn = true, jokers = true, deathscall = false, telar = false,
+  diamond = false, horn = false, jokers = true, deathscall = false, telar = false,
   diamondHp = 85, diamondMp = 70, diamondPerSession = 1,
 }
+local MAINTAINER_DEFAULT = { diamond = true, horn = true, mapecho = true }
 -- The rules and what each is, for `bash cards`.
 ataxiaBasher_CARD_RULES = {
   { key = "diamond",    what = "black diamond: CRACK DIAMOND in a clear room of an area hunt (outside the tower)" },
@@ -92,13 +93,12 @@ local DIAMOND_WAIT = 10      -- s for the elemental to show after the crack (the
 local PREY_HOLD = 60         -- s the walk waits for the basher to take the elemental as its target
 local CARD_WAIT = 4          -- s of a card draw's try (the area card rules: genrunning/002 PRECOMBAT_HOLD)
 local BUGLE_WAIT = 4
-local HORN_WAIT = 4
 local HORN_CD = 3600         -- TALISMAN INFO LUPUS: 1 h (:64)
-local HORN_RETRY = 600       -- a try with no sign that it ran: the next one waits this long
 local BUGLE_CD = 7200        -- HELP 19.24.2: "may only be used every 2 hours"
 local MAP_CD = 3600          -- TALISMAN INFO KHALAS: 1 h (:54)
 local MAP_TOUCH_DELAY = 4    -- the universe tarot route of our mapper waits 4 s before TOUCH
 local MAP_ECHO_GAP = 30
+local LEAD_FRESH = 1800      -- s a "You are leading a group" line counts (review of 2026-12-07, H2)
 
 -- The jokers we own (kb/raw/legenddeck/2026-12-07_ldeck_list.txt) and the card each refills. Syntax:
 -- "LDECK DRAW BOULDER <card>" and "LDECK DRAW ALCIBIADES <card>" (HELP LEGENDDECK,
@@ -119,7 +119,9 @@ end
 function ataxiaBasher_cardRuleOn(key)
   local v = rules() and rules()[key]
   if v ~= nil then return v == true end
-  if key == "mapecho" then return (ataxia_isMaintainer and ataxia_isMaintainer()) and true or false end
+  -- The diamond, the horn and the map echo are the maintainer's own rules for his own items: ON for Leviticus
+  -- only (the question of misc_scripts/038), OFF for every other player (review of 2026-12-07, H1a and H2).
+  if MAINTAINER_DEFAULT[key] then return (ataxia_isMaintainer and ataxia_isMaintainer()) and true or false end
   return DEFAULTS[key] == true
 end
 
@@ -192,8 +194,9 @@ end
 -- The game says it in two lines, both ANOTHER PLAYER (Tabethys,
 -- kb/raw/logs/2026-10-19_tabethys_magi-group_kalys_o6UKnyyy.txt): "Valkael begins to follow you." (:166) and
 -- "You are leading a group consisting of: Agathon, Ryzant, and Valkael." (:200). Triggers 810 and 811 feed
--- this. No line that ENDS a follow is captured, so a follower counts while that player is in our room and
--- we follow nobody (ataxiaTemp.following, update_stuff/001).
+-- this. No line that ENDS a follow or a lead is captured, so "we lead" needs BOTH: the 811 line seen within
+-- LEAD_FRESH s, and a follower (from 810 or 811) in our room (review of 2026-12-07, H2: a follower alone stayed
+-- "leading" for the session; `ataxiaTemp.following`, read here before, is never set true by any line).
 -------------------------------------------------------------------------------
 function ataxiaBasher_noteFollower(name)
   if type(name) ~= "string" or name == "" then return end
@@ -203,6 +206,7 @@ end
 
 function ataxiaBasher_noteLeading(list)
   if type(list) ~= "string" then return end
+  ataxiaTemp.leadingAt = now()
   local s = list:gsub("%.$", ""):gsub(",? and ", ", ")
   for name in s:gmatch("[^,]+") do
     name = name:gsub("^%s+", ""):gsub("%s+$", "")
@@ -212,7 +216,10 @@ end
 
 -- True and the follower here, or false and why not.
 function ataxiaBasher_weLead()
-  if ataxiaTemp.following then return false, "we follow someone" end
+  local at = tonumber(ataxiaTemp.leadingAt)
+  if not at or now() - at > LEAD_FRESH then
+    return false, "no \"You are leading a group\" line in the last " .. math.floor(LEAD_FRESH / 60) .. " min (GROUP shows it)"
+  end
   local here = {}
   for _, p in pairs((ataxia and ataxia.playersHere) or {}) do here[p] = true end
   for name in pairs(ataxiaTemp.followers or {}) do
@@ -248,13 +255,13 @@ end
 -- A reason that a rule does not go. The checks run on every prompt, so the echo is said once per rule and
 -- reason in a session (`bash cards verbose on`: every change of reason); the decision log gets it every
 -- time. Zero is an answer; silence is not (.claude/AGENTS.md).
-local function skip(name, why)
+local function skip(name, why, kind)
   why = tostring(why)
   local W = ataxiaWhy
   if W and W.skip then W.skip(name, "%s", why) end
   ataxiaTemp.cardRuleWhy = ataxiaTemp.cardRuleWhy or {}
   ataxiaTemp.cardRuleSaid = ataxiaTemp.cardRuleSaid or {}
-  local said = name .. "|" .. why
+  local said = name .. "|" .. tostring(kind or why) -- the kind, not the live number (review M6)
   local changed = ataxiaTemp.cardRuleWhy[name] ~= why
   ataxiaTemp.cardRuleWhy[name] = why
   if not ataxiaTemp.cardRuleSaid[said] or (changed and rules().verbose) then
@@ -284,9 +291,17 @@ end
 -- max), so the rule stays inert for him.
 local function jokerPick()
   if not ataxiaBasher_cardRuleOn("jokers") then return nil end
+  -- Not in the tower for now (review of 2026-12-07, M4): the tower's draws are the MNEM card layer's, and a joker
+  -- has no place there yet (docs/live-checks.md).
+  if ataxiaBasher.inMnemosyne then return scope("jokers", "inside the tower: the MNEM card layer draws them (basher/010)") end
   for _, r in ipairs(JOKER_RULES) do
     local tag = "joker " .. r.joker
-    if not gaveUp(tag) and ldm and ldm.deck and ldm.deck[r.card] and ldm.deck[r.joker] then
+    -- Only a joker that LDECK LIST showed us this session (review M5: ldm.initDeck seeds every card at its max,
+    -- so a count alone does not say that we own it). ldm.deckLine marks it.
+    local listed = ataxiaTemp.ldeckListed and ataxiaTemp.ldeckListed[r.joker]
+    if not listed then
+      scope(tag, r.joker .. " not seen in LDECK LIST this session")
+    elseif not gaveUp(tag) and ldm and ldm.deck and ldm.deck[r.card] and ldm.deck[r.joker] then
       if charges(r.card) <= 0 then
         if charges(r.joker) > 0 then
           return tag, "ldeck draw " .. r.joker:lower() .. " " .. r.card:lower(), { joker = r.joker, card = r.card }
@@ -339,11 +354,19 @@ local function diamondPick()
   if count(denizens()) > 0 then return skip("diamond", "a denizen is in the room") end
   if count((ataxia and ataxia.playersHere) or {}) > 0 then return skip("diamond", "a player is in the room") end
   local h, m = hpp(), mpp()
-  if h < num("diamondHp") then return skip("diamond", "health " .. h .. "% under " .. num("diamondHp") .. "%") end
-  if m < num("diamondMp") then return skip("diamond", "mana " .. m .. "% under " .. num("diamondMp") .. "%") end
+  if h < num("diamondHp") then return skip("diamond", "health " .. h .. "% under " .. num("diamondHp") .. "%", "health low") end
+  if m < num("diamondMp") then return skip("diamond", "mana " .. m .. "% under " .. num("diamondMp") .. "%", "mana low") end
   local seen = {}
   for id in pairs((ataxia and ataxia.denizensHere) or {}) do seen[id] = true end
   return "diamond", "crack diamond", { seen = seen }
+end
+
+-- The diamond summons "a random elemental" (TALISMAN INFO AGATHEIS,
+-- kb/raw/talismans/fallenelders_talisman_info_2026-12-01.txt:26-27). UNVERIFIED: that its short name contains the
+-- word "elemental"; no crack is captured (docs/live-checks.md). Another denizen that walks in is never taken
+-- (review of 2026-12-07, H1b).
+local function isElemental(name)
+  return type(name) == "string" and name:lower():find("elemental", 1, true) ~= nil
 end
 
 -- The elemental of our crack, while it lives here: id and name, or nil. genrunning/002 search_targets asks
@@ -353,11 +376,62 @@ function ataxiaBasher_diamondPreyTarget()
   if not p then return nil end
   if roomNum() ~= p.room or now() - p.at > PREY_HOLD then ataxiaTemp.diamondPrey = nil; return nil end
   local name = (ataxia and ataxia.denizensHere or {})[p.id]
-  if not name then ataxiaTemp.diamondPrey = nil; return nil end
+  if not name or not isElemental(name) then ataxiaTemp.diamondPrey = nil; return nil end
   return tonumber(p.id) or p.id, name
 end
 
 -- The end of a try: what each rule does with "answered", "ran" and "lapsed".
+-- The end of a joker's draw, outside (finish below) and in the tower (ataxiaBasher_towerJokerDone): an answer
+-- gives its card one charge, a refusal waits for the recharge, no answer line stops the joker for the session.
+local function jokerResult(tag, joker, card, how)
+  if how == "answered" and card and ldm and ldm.deck and ldm.deck[card] then
+    -- The joker's draw is confirmed: it restores one charge to its card (HELP LEGENDDECK). No line of the
+    -- refilled card is captured, so the deck manager is told here.
+    ldm.deck[card].charges = math.max(1, tonumber(ldm.deck[card].charges) or 0)
+    if ldm.save then pcall(ldm.save) end
+    say("JOKER -- " .. joker .. " gave " .. card .. " one charge.")
+  elseif how == "rejected" then
+    say("JOKER -- " .. joker .. " has no charge (the game says so); skipped until it recharges.")
+  else
+    -- No answer line, whatever our balance did (review M5): this joker stops for the session.
+    sessionOff(tag, "no answer line to the draw in " .. CARD_WAIT .. " s")
+  end
+end
+
+-- THE JOKERS IN THE TOWER (the maintainer, 2026-12-07: "Turn the jokers on in the tower too"). The clear-room
+-- try above cannot serve the tower: manual mode ignores its hold, so the draw would go out in the next room or
+-- a round's addclearfull would wipe it (review M4). So the MNEM card layer (basher/010) asks here when one of
+-- its rows WANTS Matic or Icosse (every gate of that row passed) and the card is at 0, and draws the joker in
+-- its own round instead. Returns the joker's key and its command, or nil (the reason is echoed once).
+function ataxiaBasher_towerJoker(cardKey)
+  for _, r in ipairs(JOKER_RULES) do
+    if r.card == cardKey then
+      local tag = "joker " .. r.joker
+      if not ataxiaBasher_cardRuleOn("jokers") then return scope(tag, "off (bash cards jokers on)") end
+      if gaveUp(tag) then return scope(tag, "stopped this session: " .. tostring(gaveUp(tag))) end
+      if not (ataxiaTemp.ldeckListed and ataxiaTemp.ldeckListed[r.joker]) then
+        skip(tag, r.card .. " is at 0; " .. r.joker .. " not seen in LDECK LIST this session (LDECK LIST shows it)",
+          "not listed")
+        return nil
+      end
+      if charges(r.joker) <= 0 then
+        skip(tag, r.card .. " is at 0, and " .. r.joker .. " has no charge either", "no charge")
+        return nil
+      end
+      if ataxiaWhy and ataxiaWhy.pick then
+        pcall(ataxiaWhy.pick, tag, "%s is at 0: draw %s on it (tower round)", r.card, r.joker)
+      end
+      return r.joker, "ldeck draw " .. r.joker:lower() .. " " .. r.card:lower()
+    end
+  end
+  return nil
+end
+
+-- basher/010 calls this when a tower joker's draw ends: "answered" (Confirm), "rejected" or "lapsed".
+function ataxiaBasher_towerJokerDone(joker, card, how)
+  jokerResult("joker " .. tostring(joker), joker, card, how)
+end
+
 local function finish(try, how, balUp)
   ataxiaTemp.cardIdle = nil
   local name = try.name
@@ -370,7 +444,7 @@ local function finish(try, how, balUp)
         .. stamps().diamondCracks .. " of " .. DIAMOND_CRACKS .. ").")
     else
       ataxiaTemp.diamondSession = (tonumber(ataxiaTemp.diamondSession) or 0) + 1
-      sessionOff("diamond", "no elemental came in " .. DIAMOND_WAIT .. " s after CRACK DIAMOND")
+      sessionOff("diamond", "no elemental came in " .. DIAMOND_WAIT .. " s after CRACK DIAMOND; no target, the walk goes on")
     end
   elseif name == "telar" then
     ataxiaTemp.telarDone = ataxiaTemp.telarDone or {}
@@ -382,17 +456,7 @@ local function finish(try, how, balUp)
       sessionOff("telar", "no answer to the draw in " .. CARD_WAIT .. " s with our balance up")
     end
   elseif name:find("^joker ") then
-    if how == "answered" and try.card and ldm and ldm.deck and ldm.deck[try.card] then
-      -- The joker's draw is confirmed: it restores one charge to its card (HELP LEGENDDECK). No line of the
-      -- refilled card is captured, so the deck manager is told here.
-      ldm.deck[try.card].charges = math.max(1, tonumber(ldm.deck[try.card].charges) or 0)
-      if ldm.save then pcall(ldm.save) end
-      say("JOKER -- " .. try.joker .. " gave " .. try.card .. " one charge.")
-    elseif how == "rejected" then
-      say("JOKER -- " .. try.joker .. " has no charge (the game says so); skipped until it recharges.")
-    elseif how == "lapsed" and balUp then
-      sessionOff(name, "no answer to the draw in " .. CARD_WAIT .. " s with our balance up")
-    end
+    jokerResult(name, try.joker, try.card, how)
   elseif name == "deathscall" then
     stamps().deathscall = now()
     if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
@@ -419,7 +483,7 @@ function ataxiaBasher_clearRoomHold()
     if try.name == "diamond" then
       local here = (ataxia and ataxia.denizensHere) or {}
       for id, nm in pairs(here) do
-        if not try.seen[id] and not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(nm)) then
+        if not try.seen[id] and isElemental(nm) and not (ataxiaBasher_isOwnDenizen and ataxiaBasher_isOwnDenizen(nm)) then
           try.preyName = nm
           ataxiaTemp.diamondPrey = { id = id, name = nm, room = try.room, at = now() }
           finish(try, "answered")
@@ -445,13 +509,14 @@ function ataxiaBasher_clearRoomHold()
   local preyId, preyName = ataxiaBasher_diamondPreyTarget()
   if preyId then return "the diamond's elemental is here: " .. tostring(preyName) end
 
-  if ataxiaBasher_riderGate then
-    local ok, no = ataxiaBasher_riderGate()
-    if not ok then return skip("clear room", tostring(no)) end
-  end
   for _, pick in ipairs({ jokerPick, telarPick, diamondPick }) do
     local name, cmd, fields = pick()
     if name then
+      -- The gate is asked only when a rule wants to fire (review LOW).
+      if ataxiaBasher_riderGate then
+        local ok, no = ataxiaBasher_riderGate()
+        if not ok then return skip(name, tostring(no)) end
+      end
       if name == "telar" then fields.area = areaName() end
       startTry(name, cmd, fields)
       local W = ataxiaWhy
@@ -491,7 +556,7 @@ end
 -------------------------------------------------------------------------------
 -- THE HORN, a rider round in the fight (basher/001, after the Nicator card). The command, or nil.
 -------------------------------------------------------------------------------
-local function hornSkip(why) return skip("horn", why) end
+local function hornSkip(why, kind) return skip("horn", why, kind) end
 
 -- Is the target a boss or a dangerous mob? In the tower: this ripple's boss (ataxiaBasher_targetIsBoss).
 -- Outside: the player's danger list (`bash danger`, ataxiaBasher.dangerList) or the boss list
@@ -515,29 +580,12 @@ end
 function ataxiaBasher_hornPick()
   if not ataxiaBasher_cardRuleOn("horn") then return nil end
   local t = now()
-  local try = ataxiaTemp.hornTry
-  if try then
-    local how = tryStep(try, HORN_WAIT)
-    if how == "wait" then return try.cmd end
-    ataxiaTemp.hornTry = nil
-    if how == "ran" then
-      stamps().horn = t
-      if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
-      say("HORN -- blown at " .. tostring(try.type) .. "; the next in 1 h.")
-    else
-      ataxiaTemp.hornRetryAt = t + HORN_RETRY
-      say("HORN -- no sign it ran in " .. HORN_WAIT .. " s (its lines are not captured); tried again in "
-        .. math.floor(HORN_RETRY / 60) .. " min.")
-    end
-    return nil
-  end
   local last = tonumber(stamps().horn)
-  if last and t - last < HORN_CD then return hornSkip("on its 1 h cooldown") end
-  if t < (tonumber(ataxiaTemp.hornRetryAt) or 0) then return hornSkip("the last try showed no sign it ran") end
+  if last and t - last < HORN_CD then return hornSkip("on its 1 h cooldown", "cooldown") end
   local name = secondTarget
-  if not hornWorthy(name) then return hornSkip("the target is no boss and not on the danger list") end
+  if not hornWorthy(name) then return hornSkip("the target is no boss and not on the danger list", "not worthy") end
   local lead, who = ataxiaBasher_weLead()
-  if not lead then return hornSkip(who) end
+  if not lead then return hornSkip(who, "not leading") end
   local kind = ataxiaBasher_hornType(name)
   if not kind then
     ataxiaTemp.hornAsked = ataxiaTemp.hornAsked or {}
@@ -545,12 +593,18 @@ function ataxiaBasher_hornPick()
       ataxiaTemp.hornAsked[name] = true
       say("HORN -- no denizen type known for " .. tostring(name) .. ": bash cards horntype <type> (e.g. undead).")
     end
-    return hornSkip("no denizen type known for " .. tostring(name))
+    return hornSkip("no denizen type known for " .. tostring(name), "no type")
   end
-  local cmd = "blow horn at " .. kind
-  ataxiaTemp.hornTry = { cmd = cmd, at = t, type = kind }
+  -- ONE send, only with balance and equilibrium up, so it runs at once and no queued round can delete it
+  -- (review of 2026-12-07, M3: the replay in the attack round could spend boss rounds). The hour is stamped at
+  -- the send: a lost horn costs little. No cooldown or refusal line of the horn is captured to stamp on instead.
   local bal, eq = bodyState()
-  if bal == true and eq ~= false then ataxiaTemp.hornTry.upSeen = true end
+  if bal ~= true or eq == false then return hornSkip("waits for balance and equilibrium to send it once", "waiting") end
+  stamps().horn = t
+  if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
+  local cmd = "blow horn at " .. kind
+  send(cmd)
+  say("HORN -- " .. cmd .. " (once; the next in 1 h).")
   return cmd
 end
 
