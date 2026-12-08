@@ -24,7 +24,7 @@ Filled in at install. A slot that still reads `FILL` means the install is not fi
 | Full test command | `/c/Python314/python -B tools/ci_local.py`: every step of CI's `validate` job. While you work: `--quick`. One Lua test file: `/c/Python314/python tools/run_lua_tests.py <file>`. NOT RUN is never a pass |
 | Review gate before a commit | The full test command before a push: push only on `Ready to push: YES`. Its row `Review: ...` names the `/deep-review` that the branch owes. For a diff that an outside model wrote, also read the whole diff and break back each fix (revert it alone and see a test fail) |
 | Issue or ticket rule before a build | No issue. Claim the outcome first (`CLAUDE.md`, "Parallel Sessions", Rule A). A change to shipped Lua is a version with a `CHANGELOG.md` entry (`/version-bump`) |
-| Standing permission to spend | None. The user asks for the outside models job by job |
+| Standing permission to spend | Yes, since 2026-12-08 (the maintainer: "Sure!" to "should Achaea reviews and analyses go to the outside models first, from now on?"). The outside models do the first share of each review, census or design step; Claude checks each claim at its line, and the review that `ci_local` names still runs. Name the outside share in each report |
 | Material that never leaves the machine | "What stays on this machine", below |
 | How Claude settles a claim about code the models may not see | "How a claim is settled", below |
 | Where design choices are recorded | The review page: `docs/reviews/<job>-<date>.md`. A decision that binds later work: an ADR in `docs/adrs/` (`/new-adr`). How a system works and why: `.claude/projects/<system>/`. What a release changed: `CHANGELOG.md` |

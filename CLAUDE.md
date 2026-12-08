@@ -262,7 +262,7 @@ Read the document of a system before you change that system. The left column kee
 | Development Guidelines; Testing Approach; Important Considerations; Technical Context; Key Concepts; GMCP Data Reference; Resources & References; Questions to Ask When Developing | `docs/reference/development-notes.md`; test rules in `CONTRIBUTING.md` and `.claude/rules/tests.md` |
 | Agent Teams; porting foreign combat scripts | `docs/ai-includes/agent-teams.md`; the brief every subagent reads first: `docs/ai-includes/agent-brief.md` |
 | The deep review, its checklists, and the scheduled program that keeps them up to date from our own defects | `.claude/skills/deep-review/SKILL.md`, `docs/ai-includes/review-refresh.md` |
-| Outside models (Gemini, Kimi, Codex, Grok): `/outside-team`, only when the user asks for them | `docs/outside-models.md` |
+| Outside models (Gemini, Kimi, Codex, Grok): `/outside-team`, the first share of each review, census or design step (standing since 2026-12-08) | `docs/outside-models.md` |
 | What loads in a session, hooks, this machine | `docs/reference/harness-facts.md` |
 | Decisions | `docs/adrs/` |
 | Templates for new offence, limb and lock code | `.claude/templates/README.md` |

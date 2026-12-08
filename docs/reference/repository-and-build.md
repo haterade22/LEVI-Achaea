@@ -258,7 +258,7 @@ Open the `LEVI-Achaea/` folder in VS Code. Recommended extensions are in `.vscod
 | `/deep-review [system]` | The review that a change owes before its push: `tools/review_scope.py` picks the checklists and the reviewers (`docs/ai-includes/review-refresh.md`) |
 | `/codex-verify [system]` | Dispatch independent Codex verification in background |
 | `/review-codex` | Auto-detect changes, write Codex prompt, dispatch, verify results |
-| `/outside-team [job]` | Hand a whole job (analysis, design, simulation, build) to Gemini, Kimi, Codex and Grok, and check each claim. Only when the user asks: a run costs money (`docs/outside-models.md`) |
+| `/outside-team [job]` | Hand a whole job (analysis, design, simulation, build) to Gemini, Kimi, Codex and Grok, and check each claim. Standing since 2026-12-08: the first share of each review, census or design step; a run costs money (`docs/outside-models.md`) |
 | `/deslop [path]` | Regression-safe Lua bloat cleanup: deletion-first, tests-first |
 | `/scope-check [change]` | Assess whether a proposed change fits current work context |
 | `/commit-split` | Group changed files by concern and commit each group atomically |
