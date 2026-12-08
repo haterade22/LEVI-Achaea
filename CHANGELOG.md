@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: the Two Handed Runewarden gets a group round on `sr`
+## 2026-12-08 - v4.7.640: the Two Handed Runewarden gets a group round on `sr`
 
 **What changed.**
 - `sr` on a Two Handed Runewarden runs the group round of `rw2h` (`rw_2h/001`, `rw2h.decideGroup`). Before, `sr` had a
