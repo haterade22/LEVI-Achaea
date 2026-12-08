@@ -334,6 +334,21 @@ class Analysis(unittest.TestCase):
         self.assertRegex(out["Few"], r'^wade ends: \d+% MORE per "immunity to an affliction" boon held', "under 3 wades: the kind line")
         self.assertNotIn("Plain", out, "a boon that is no immunity and has no verdict says nothing")
 
+    def test_the_immunity_kind_means_an_affliction_immunity(self):
+        pat = re.compile(dict(stats.KINDS)["immunity to an affliction"])
+        for text in ("You are immune to the impatience affliction.", "Your sireni heritage grants you immunity to transfixion.",
+                     "Your Tsol'aa heritage grants immunity to entanglement and webbing.",
+                     "Your Tsol'aa heritage grants you immunity to the voyria affliction and 10% resistance to poison damage."):
+            self.assertTrue(pat.search(text.lower()), text)
+        for text in ("You are immune to your Elemental form's associated damage type (Fire Lords: fire), but take 30% increased damage.",
+                     "Gain immunity to fire damage for 60 seconds at the start of each new ripple."):
+            self.assertFalse(pat.search(text.lower()), text)
+
+    def test_an_immunity_that_changes_nothing_says_about_the_same(self):
+        a = dict(self.a, boon_kinds=[], boons=[{"boon": "Flat", "text": "You are immune to the aeon affliction.", "wades": 4, "rr": 1.004,
+                                                "verdict": None, "offered": 5, "taken": 4}])
+        self.assertEqual(report.insights(a, [], [], 1)["boons"]["Flat"], "wade ends: about the same while held (4 wades, not sure)")
+
     def test_the_killer_and_the_refused_escape(self):
         self.assertEqual((self.a["killers"][0]["killer"], self.a["killers"][0]["n"]), ("a wyrm", 120))
         heads = " | ".join(x["head"] for x in self.adv)

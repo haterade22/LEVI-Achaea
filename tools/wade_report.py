@@ -172,8 +172,11 @@ def insights(a, adv, review_top, made):
     for b in a["boons"]:
         own = bool(immune.search(b["text"] or "")) and b["wades"] >= IMMUNITY_WADES
         if b["verdict"] or own:
-            boons[b["boon"]] = plain("wade ends: %s %s while held (%d wades%s)" % (
-                pct(abs(1 - b["rr"])), "fewer" if (b["verdict"] == "good" if b["verdict"] else b["rr"] <= 1) else "MORE", b["wades"], "" if b["verdict"] else ", not sure"))
+            # b["wades"] counts the wades in which the boon was held at any time (the table's own count, the same for a verdict line).
+            more = round(100 * abs(b["rr"] - 1))
+            good = b["verdict"] == "good" if b["verdict"] else b["rr"] <= 1
+            how = "%d%% %s" % (more, "fewer" if good else "MORE") if more else "about the same"
+            boons[b["boon"]] = plain("wade ends: %s while held (%d wades%s)" % (how, b["wades"], "" if b["verdict"] else ", not sure"))
     total = {k: sum(r[k] for r in a["parries"]) for k in ("ripples", "hits", "aim", "parry")}
     if total["ripples"] >= 10:
         seen = total["hits"] + total["parry"]

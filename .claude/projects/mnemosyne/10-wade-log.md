@@ -268,7 +268,7 @@ that is a death or WADE LEAVE.
 
 **Legacy of the Scrula has no effect that we can see.** 1,083 ripples were faced with it and 64 wades ended there, where the same class and
 ripple predict 64.4. At ripple 40 and above: 26 ends in 116 ripples, 25.3 predicted. In the window of one Magi wade (2026-12-03,
-ripples 36 to 41) were about 320 hits: 6 had limb damage, and none was parried. The advisor (014) still ranks it as a rare defence boon (46 points): one log
+ripples 36 to 41) were about 320 hits: 6 had limb damage, and none was parried. The advisor (014) still ranks it as a rare defence boon (52 points since v4.7.638; 46 before, with the rare weight 6 instead of 12): one log
 of one class is not enough to change a weight, and the new counter will say more.
 
 **Boons that make us immune to one affliction go with worse wades:** 24% more wade ends for each one held (32 boons, z = 4.8).

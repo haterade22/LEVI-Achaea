@@ -145,8 +145,8 @@ M.BOON_WEIGHTS = {
   synergyHeld = 40,
   -- A BOON THAT FITS THE CLASS THAT WE PLAY (2026-12-07, the maintainer: "There are some boons like Sharp mind that really go well
   -- in Achaea with classes like Monk (transmute opportunities), Magi with boon that takes 5 percent of their mana and turns it into
-  -- damage"). See M.BOON_CLASS_SYNERGY. FIRST SETTINGS: no wade has measured them. strong = the class's core loop (about a rare
-  -- defence boon's category and rarity), some = it helps, bad = it hurts this class more than the others.
+  -- damage"). See M.BOON_CLASS_SYNERGY. FIRST SETTINGS: no wade has measured them. strong = the class's core loop (about a
+  -- defence boon's category and an epic's rarity: 30 + 20), some = it helps, bad = it hurts this class more than the others.
   classSynergy = { strong = 30, some = 12, bad = -20 },
   -- A COST IS ONLY CHEAP IF WE CAN TAKE IT (v4.7.331, user: "if a boon gives us something but
   -- costs an affliction or something we dont have immunity for, it should be scored significantly
@@ -173,9 +173,13 @@ M.BOON_WEIGHTS = {
   comboStep = 12,           -- carries a COMBO recipe forward (v4.7.328)
   comboCompletes = 35,      -- ...and this one finishes it: the reward is free
   restoration = 8,          -- "Restore your resources instead."
-  restorationLowHealth = 40, -- ...worth more than a permanent boon when we are hurt
+  -- ...worth more than a permanent boon when we are hurt. 40 until 2026-12-08; the legendary weight rose by 30 (10 to 40), so 70: hurt
+  -- Restoration is 78, above a plain legendary Defence (30 + 40 = 70) and Unhurried (60); at 40 every legendary beat it at 30% health.
+  restorationLowHealth = 70,
   restorationLowAt = 50,    -- health percent
-  rerollBelow = 20,         -- suggest a reroll when the best option scores under this
+  -- suggest a reroll when the best option scores under this. 25 since 2026-12-08: with the new sizes an uncommon Offence (20) or a
+  -- rare Utility (24) is a weak best option, and 20 would have hidden the hint for them.
+  rerollBelow = 25,
 }
 
 -- Per class, only what DIFFERS from the default (merged over it). Empty until play says otherwise;
@@ -551,6 +555,7 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   if top then
     if top.voidedBy and ctx.held[top.voidedBy] then
       r.flags[#r.flags + 1] = "pointless beside " .. top.voidedBy .. " (you have it)"
+      if rar and W.rarity[rar] and W.rarity[rar] ~= 0 then add(r, -W.rarity[rar], "rarity counts for nothing here") end
     else
       local why, v = top.why, top.value and type(topDesc) == "string" and tonumber(topDesc:match(top.value))
       if v and top.fmt then why = string.format(top.fmt, v) end
@@ -702,7 +707,10 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     end
     if #dup > 0 then
       r.flags[#r.flags + 1] = "already immune to " .. table.concat(dup, ", ")
-      if #fresh == 0 then add(r, W.immunityAllRedundant, "nothing new") end
+      if #fresh == 0 then
+        add(r, W.immunityAllRedundant, "nothing new")
+        if rar and W.rarity[rar] and W.rarity[rar] ~= 0 then add(r, -W.rarity[rar], "rarity counts for nothing here") end
+      end
     end
   end
 

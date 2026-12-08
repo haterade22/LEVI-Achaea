@@ -227,7 +227,9 @@ def picks(data):
 
 # What a boon is for, by its own text (a boon can be of two kinds). One boon has few wades; its kind has many.
 KINDS = [
-    ("immunity to an affliction", r"\bimmune to\b"),
+    # "immune to X" and "immunity to X", but not to a damage type ("immune to your Elemental form's associated damage type",
+    # "immunity to fire damage"): those are no affliction immunity. Aloofness, Grace and Sapwise say "immunity to".
+    ("immunity to an affliction", r"\bimmun(?:e|ity) to\b(?! (?:[\w']+ ){0,4}damage)"),
     ("resistance", r"\bresistance\b"),
     ("constitution and health", r"constitution|maximum health|health is increased"),
     ("more damage", r"you deal [^.]*\d+%|\d+% (bonus|more) damage|damage (dealt )?is increased|critical strike chance"),

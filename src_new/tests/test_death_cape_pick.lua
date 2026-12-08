@@ -5,7 +5,7 @@
 --- Automatically pick boons based on your recommendations just to not lose the cape." The facts:
 --- kb/items/talisman-deathcape.md (conflict #87).
 ---
---- Real code here: mnemosyne/001-004, 007, 010, 014, 015 and 021; the real kill trigger 343 on the row the
+--- Real code here: mnemosyne/001-004, 007, 010, 011, 014, 015 and 021; the real kill trigger 343 on the row the
 --- server sends (tests/trigger_lib.lua wraps the line); the real BOON CLAIM alias (002) and the real answer
 --- triggers 077, 126 and 130 (a second pick); the real offer screen capture; the real death path (trigger 407
 --- and genrunning/001 ataxiaBasher_onDeath); the real pause trigger (mnemosyne/016); the cape window
@@ -82,7 +82,7 @@ local realSave, realLoad = table.save, table.load
 table.save, table.load = nil, nil
 
 for _, f in ipairs({ "001_HTTP_Client.lua", "002_Reporter_API.lua", "003_Commands.lua", "004_Parsers.lua", "007_History.lua",
-                     "010_Boon_Seed.lua", "014_Boon_Advisor.lua", "015_Boon_Combos.lua", "021_Death_Cape.lua" }) do
+                     "010_Boon_Seed.lua", "011_Bonuses.lua", "014_Boon_Advisor.lua", "015_Boon_Combos.lua", "021_Death_Cape.lua" }) do
   dofile(DIR .. f)
 end
 dofile("src_new/scripts/levi_ataxia/levi/levi_scripts/update_windows/007_showCape.lua")
@@ -334,17 +334,19 @@ describe("the pick claims the RECOMMEND 60 s before the reset", function()
     expect(t.delay).toBe(110)        -- 180 - 60 - 10
     expect(rowWith("pick armed") ~= nil).toBeTrue()
     M.offerSummary(M.run.lastOffered) -- the advisor's block, as its timer prints it
-    expect(printed():find("RECOMMEND Adroit", 1, true) ~= nil).toBeTrue()   -- Adroit (immune to clumsiness, 20) now outranks Argent Scales (25% electric resistance); 2026-12-08
+    expect(printed():find("RECOMMEND Argent Scales", 1, true) ~= nil).toBeTrue()
+    local rk = M.rankOffer(OFFER)   -- with 011 loaded Argent Scales scores for its resistance
+    expect(rk[1].name .. " " .. rk[1].score .. " " .. rk[2].name .. " " .. rk[2].score).toBe("Argent Scales 47 Adroit 30")
     expect(printed():find("cape: +38% health, 170 s left", 1, true) ~= nil).toBeTrue()
     expect(#claimsSent()).toBe(0)
     clock = last + 120
     fireCapeTimer()
     expect(#claimsSent()).toBe(1)
-    expect(claimsSent()[1]).toBe("boon claim Adroit")
-    expect(rowWith("boon claim Adroit") ~= nil).toBeTrue()
-    expect(printed():find("CAPE PICK: claims Adroit (the RECOMMEND) -- +38% health, 60 s left (reset 180 s, told, margin 60 s).", 1, true) ~= nil).toBeTrue()
+    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
+    expect(rowWith("boon claim Argent Scales") ~= nil).toBeTrue()
+    expect(printed():find("CAPE PICK: claims Argent Scales (the RECOMMEND) -- +38% health, 60 s left (reset 180 s, told, margin 60 s).", 1, true) ~= nil).toBeTrue()
     game(YES)                         -- the claim counts as a claim by hand would
-    expect(M.history.claims[1].name).toBe("Adroit")
+    expect(M.history.claims[1].name).toBe("Argent Scales")
     expect(ataxiaTemp.cape.screen.open).toBeFalse()
   end)
 
@@ -749,12 +751,12 @@ describe("a second pick (Claim another boon.) keeps the stack too", function()
     M.offerSummary(M.run.lastOffered)
     clock = last + 120
     fireCapeTimer()
-    expect(claimsSent()[1]).toBe("boon claim Adroit")
+    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
     game(YES)
     another()                         -- the real trigger 130 on the game's row
     expect(ataxiaTemp.cape.screen.open).toBeTrue()
     expect(#ataxiaTemp.cape.screen.names).toBe(3)
-    local rest = M.recommendOf(M.rankOffer({ "Argent Scales", "Acrobat", "Restoration" }))
+    local rest = M.recommendOf(M.rankOffer({ "Adroit", "Acrobat", "Restoration" }))
     fireCapeTimer()                   -- the settle second
     expect(#claimsSent()).toBe(2)
     expect(claimsSent()[2]).toBe("boon claim " .. rest.name)

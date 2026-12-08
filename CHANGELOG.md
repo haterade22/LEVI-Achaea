@@ -9,7 +9,12 @@
   0/3/6/8/10/12), so a legendary outweighs every category weight (defence 30). `immunityNew` is 20 (was 8): still times how often the
   affliction comes (rate / 20%, 0.25 to 1.5). `focusCure` stays 8 (it was set to the old `immunityNew`; the comment says so).
 - The wade analysis (`tools/wade_report.py insights`): an immunity boon held in 3 or more wades gets its own wade-end line,
-  `wade ends: 12% fewer while held (5 wades, not sure)` (no ", not sure" when it has a verdict). Under 3 wades the kind line stays.
+  `wade ends: 12% fewer while held (5 wades, not sure)` (no ", not sure" when it has a verdict; "about the same" when the number rounds to 0%).
+  Under 3 wades the kind line stays. The "wades" are those in which the boon was held at any time. The kind "immunity to an affliction"
+  (`wade_stats.KINDS`) now reads "immunity to" too (Aloofness, Grace, Sapwise) and no longer a damage-type immunity (Primordial Will).
+- After an outside review: hurt Restoration is `restorationLowHealth` 70 (was 40; 78 at under 50% health), so it still beats a plain
+  legendary Defence (70) and Unhurried (60). A boon that gives nothing (an immunity we already have, Gravedigger beside Death's Demise)
+  takes its rarity points back. `rerollBelow` is 25 (was 20), so a weak uncommon Offence (20) or rare Utility (24) still hints a reroll.
 
 **Why.** The maintainer, on boon screens in a live wade: "immunity boons should be weighted higher, they are very important"; he chose
 "Raise the base from 8 to 20 points, still scaled by how often the affliction comes ... I also add, for each immunity, its own wade-end
@@ -18,7 +23,7 @@ scored 28 under Blood Pact (UNCOMMON, Offence, +25% damage) at 48: "Here Unhurri
 higher by default (maybe highest weight) and immunity". Now Unhurried scores 60 and Blood Pact 40 (serpent).
 
 **How checked.** `test_wade_log.lua`: the two scores above; `immunityNew` x rate; the old expected immunity scores scaled by 2.5.
-`test_death_cape_pick.lua`: Adroit (immune to clumsiness) now outranks Argent Scales as the RECOMMEND. Break-back: the old weights fail
+`test_death_cape_pick.lua` now loads 011 (without it Argent Scales scored 0 for its resistance): Argent Scales 47 stays above Adroit 30. Break-back: the old weights fail
 five tests, among them Unhurried 25 under Blood Pact 40. `tools/test_wade_analysis.py`: the own line, "not sure", the kind line below 3 wades.
 
 ---

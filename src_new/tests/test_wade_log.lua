@@ -1021,7 +1021,7 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
 end)
 
 describe("boon advisor: legendary and immunity boons weigh more (the maintainer, 2026-12-08)", function()
-  local function rank(rows, insights)
+  local function rank(rows, insights, mod)
     local M = world()
     dofile(SCR .. "mnemosyne/011_Bonuses.lua")
     dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
@@ -1033,7 +1033,9 @@ describe("boon advisor: legendary and immunity boons weigh more (the maintainer,
     cecho = function(t) out[#out + 1] = tostring(t) end
     local names = {}
     for name in pairs(rows) do names[#names + 1] = name end
-    local ok, r = pcall(M.rankOffer, names)
+    local ctx = M._advisorContext()
+    if mod then mod(ctx) end
+    local ok, r = pcall(M.rankOffer, names, ctx)
     cecho = keep
     if not ok then error(r, 0) end
     for _, o in ipairs(r) do
@@ -1060,6 +1062,24 @@ describe("boon advisor: legendary and immunity boons weigh more (the maintainer,
     expect(M.BOON_WEIGHTS.immunityNew).toBe(20)
     expect(M.BOON_WEIGHTS.focusCure).toBe(8)
     expect(by.Calm).toBe(12 + 20 * 0.4)   -- utility + immunityNew x rate
+  end)
+
+  it("Restoration at 30% health outranks a plain legendary Defence boon and Unhurried", function()
+    local by = rank({ Restoration = {}, ["Plain Legend"] = { description = "d", rarity = "legendary", category = "Defence" },
+                      Unhurried = rows.Unhurried }, tower, function(ctx) ctx.hp = 30 end)
+    expect(by.Restoration).toBe(78)        -- 8 + restorationLowHealth 70
+    expect(by["Plain Legend"]).toBe(70)    -- defence 30 + legendary 40
+    expect(by.Unhurried).toBe(60)
+  end)
+
+  it("a boon that gives us nothing keeps no rarity points", function()
+    local by = rank({ Unhurried = rows.Unhurried }, tower, function(ctx) ctx.immune.impatience = true end)
+    expect(by.Unhurried).toBe(12 + 40 - 20 - 40)   -- utility, legendary, nothing new, rarity taken back
+    local fresh = rank({ Gravedigger = { description = "Your death cape can now stack up to 200% of your health.", rarity = "legendary", category = "Defence" } }, tower)
+    local beside = rank({ Gravedigger = { description = "Your death cape can now stack up to 200% of your health.", rarity = "legendary", category = "Defence" } },
+      tower, function(ctx) ctx.held["Death's Demise"] = true end)
+    expect(beside.Gravedigger).toBe(30)            -- defence 30; the legendary 40 is taken back
+    expect(fresh.Gravedigger - beside.Gravedigger).toBe(150 + 40)   -- topTier and the rarity
   end)
 end)
 
