@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: group rounds on sr for Blademaster and Tekura
+## 2026-12-08 - v4.7.643: group rounds on sr for Blademaster and Tekura
 
 **What changed.**
 - Blademaster `sr` runs a group round (`bmsr`, mode `groupdmg`, `blademaster/005` STRATEGY 5). Before, `sr` ran the solo
