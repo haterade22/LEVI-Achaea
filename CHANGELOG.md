@@ -25,17 +25,21 @@ open in the folder: with the old file name the update fails with Mike's message,
   When a folder is in the way, Mudlet now moves the new files into it. A Mudlet without that path unpacks the archive
   straight into that folder.
 - Between the uninstall and the install, `ataxia.updater.clearLeftover` looks for a `Book_of_Leviticus` folder. It
-  deletes it only when it holds nothing but our package's files (`config.lua` that names our package, the XML, Mudlet's
-  unpacking marks) and the package is not installed. A file that Windows still holds is tried again once a second, for up
-  to 10 seconds, with one line to the player. After that, or for a folder with any other file in it, it installs
-  anyway and says why the folder stayed. It never deletes a player's file.
+  deletes it only when it holds nothing but our package's files (the XML, Mudlet's unpacking marks, and a readable
+  `config.lua` that names our package) and no package of that name is installed (case aside, as Windows ignores it).
+  It never deletes through a link (a symlink or a junction, `lfs.symlinkattributes`), and it deletes `config.lua` last,
+  so a delete that stops half way leaves the proof for the next try. A file that Windows still holds, a `config.lua`
+  that cannot be read now, or a folder that `lfs.dir` cannot open (it raises an error, so the scan runs in `pcall`) is
+  tried again once a second, for up to 10 seconds, with one line to the player. After that, or for a folder with any
+  other file in it, it installs anyway and says why the folder stayed. Each way through ends in the install or in a
+  message that ends the update. It never deletes a player's file.
 - When the install still fails, the message names the folder to delete or rename before the install by hand.
 - An uninstall that Mudlet refuses for a reason other than a save is now shown (`Mudlet did not uninstall ...: <reason>`).
   Before, the updater dropped it. Mudlet 5.1.1 refuses an installed package only during a save, so this is for other
   Mudlet versions.
 - After a good install the old `Levi_update.mpackage` is deleted too, if a failed update left it.
 
-**The update TO this version still runs the installed v4.7.640 updater.** It downloads `Levi_update.mpackage` and has
+**The update TO this version still runs the installed updater (v4.7.640 or v4.7.641, the same code).** It downloads `Levi_update.mpackage` and has
 none of the above. If the uninstall leaves the folder again, the player sees the same message. Then: delete or rename
 `<profile>/Book_of_Leviticus` (close Mudlet first if Windows says that a file in it is open), and install
 `<profile>/Levi_update.mpackage` with the Package Manager. Nothing in the published package can change this: Mudlet
@@ -44,8 +48,12 @@ on, the updater handles it.
 
 **How.** `021_Auto_Update.lua`: `downloadPath`, `removeLeftover`, `clearLeftover` (between `swapPackage` and
 `installDownload`), and the lines in `swapPackage` and `finishInstall`. Tests: `test_auto_update.lua`, "SYSUPDATE and a
-folder that the uninstall left" (7 cases; each part was reverted and a test failed). `tools/mudlet_install_test.py`: the
-two new cases "sysupdate over a folder left in the way". `DRV.update` takes the download name from the installed copy.
+folder that the uninstall left" (12 cases; each part, and each fix of the Gemini review, was reverted and a test failed).
+`tools/mudlet_install_test.py`, in a real Mudlet 5.1.1: "sysupdate over a folder left in the way" (a file of the player's
+held open: `Levi_update` fails with Mike's message, `Book_of_Leviticus` installs), and "sysupdate while our own XML is
+held open for 6 s" (this tree's updater installs; the installed copy's updater fails). `DRV.update` takes the download
+name from the installed copy.
+
 ## 2026-12-08 - v4.7.641: an Alchemist group round on sr
 
 **What changed.**

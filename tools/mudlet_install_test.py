@@ -215,6 +215,19 @@ def cases(new, olds):
     out.append(("sysupdate over a folder left in the way, download named after the package",
                 [[(8, "DRV.install(%s)" % lua(new)), (3, mark), hold, (30, "DRV.update(%s, '%s.mpackage')" % (lua(new), NEW)), look]],
                 want(NEW, version(new))))
+    # Only our files are left, and the XML is held open for 6 s: Mudlet can neither delete it nor move it aside, so only the
+    # updater's clearLeftover (retries for 10 s) gets the install through. "this tree's updater" loads 021_Auto_Update.lua
+    # from this tree over the installed copy's, so no build is needed; the other case is the installed copy's own updater.
+    updater = lua(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts", "levi_ataxia", "levi",
+                               "ataxia", "misc_scripts", "021_Auto_Update.lua"))
+    held = (2, "DRV.held = assert(io.open(getMudletHomeDir() .. '/%s/%s.xml', 'r'))" % (NEW, NEW))
+    free = "tempTimer(6, function() DRV.held:close() end)"
+    out.append(("sysupdate while our own XML is held open for 6 s, this tree's updater",
+                [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (2, "dofile(%s)" % updater), held,
+                  (30, "DRV.update(%s); %s" % (lua(new), free)), look]], want(NEW, version(new))))
+    out.append(("sysupdate while our own XML is held open for 6 s, the installed copy's updater",
+                [[(8, "DRV.install(%s)" % lua(new)), (3, mark), held,
+                  (30, "DRV.update(%s, '%s.mpackage'); %s" % (lua(new), NEW, free)), look]], "Update install did NOT complete"))
     last = olds[0]
     out.append(("back to the old name with sysupdate", [[(8, "DRV.install(%s)" % lua(new)), (3, mark), (20, "DRV.update(%s)" % lua(last)), look]],
                 want(OLD, version(last))))

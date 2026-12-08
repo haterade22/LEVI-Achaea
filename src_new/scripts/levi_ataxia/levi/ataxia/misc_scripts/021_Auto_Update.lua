@@ -111,20 +111,35 @@ local OUR_FILES = {
   [".mudlet-unpacking"] = true, [".mudlet-replaced"] = true,
 }
 
-local function readAll(path)
-  local f = io.open(path, "r")
-  if not f then return nil end
-  local text = f:read("*a")
-  f:close()
-  return text
+-- Is a package of this name installed, case aside? Windows does not tell Book_of_Leviticus from book_of_leviticus, so
+-- such a package owns the same folder. Only for the folder; uninstallPackage needs the exact name (installed() above).
+local function installedAnyCase(name)
+  local wanted = name:lower()
+  for _, p in ipairs(getPackages and getPackages() or {}) do
+    if tostring(p):lower() == wanted then return true end
+  end
+  return false
 end
+
+-- What a path is, without following a link: a link (a symlink or, on Windows, a junction) to a folder elsewhere must never
+-- lead the deletes below into that folder (Gemini review). lfs.attributes follows links; lfs.symlinkattributes does not.
+local function ownMode(path)
+  if lfs.symlinkattributes then
+    local mode = lfs.symlinkattributes(path, "mode")
+    if mode ~= nil then return mode end
+  end
+  return lfs.attributes(path, "mode")
+end
+
+local function isConfig(path) return path:sub(-#"/config.lua"):lower() == "/config.lua" end
 
 -- Removes the folder of package `name` when the uninstall left it and it holds only our files. Returns:
 --   true                  the folder is not there (any more)
 --   false, why            it is still there and may go on a later try (a file that Windows holds open)
---   false, why, "keep"    it is not ours to delete: something else is in it, or the package is still installed
+--   false, why, "keep"    it is not ours to delete: something else is in it, it is a link, or the package is still installed
+-- lfs.dir raises an error for a folder that it cannot open; clearLeftover calls this through pcall.
 function ataxia.updater.removeLeftover(name)
-  if installed(name) then
+  if installedAnyCase(name) then
     return false, name .. " is still installed", "keep"
   end
   -- Mudlet has lfs; without it nothing can be checked, and the install goes on as it always did.
@@ -132,30 +147,46 @@ function ataxia.updater.removeLeftover(name)
     return true, "LuaFileSystem (lfs) is missing: the folder was not checked"
   end
   local folder = getMudletHomeDir() .. "/" .. name
-  local mode = lfs.attributes(folder, "mode")
+  local mode = ownMode(folder)
   if mode == nil then
     return true
   end
   if mode ~= "directory" then
     return false, folder .. " is a " .. tostring(mode) .. ", not a folder", "keep"
   end
-  local files = {}
+  local files, config = {}, nil
   for entry in lfs.dir(folder) do
     if entry ~= "." and entry ~= ".." then
       local path = folder .. "/" .. entry
-      if lfs.attributes(path, "mode") ~= "file" or not OUR_FILES[entry:lower()] then
+      if ownMode(path) ~= "file" or not OUR_FILES[entry:lower()] then
         return false, "it holds " .. entry .. ", which is not a file of our package", "keep"
       end
-      files[#files + 1] = path
+      if isConfig(path) then config = path else files[#files + 1] = path end
     end
   end
+  -- Our files with no config.lua that names our package: nothing proves the folder is ours. Mudlet's removeDir() takes the
+  -- files in name order, so Book_of_Leviticus.xml goes before config.lua, and this updater deletes config.lua last.
+  local hasPackageFiles = false
   for _, path in ipairs(files) do
-    if path:sub(-#"/config.lua"):lower() == "/config.lua" then
-      local text = readAll(path)
-      if text and not text:find(name, 1, true) then
-        return false, "its config.lua names another package", "keep"
-      end
+    if not path:lower():find("/.mudlet-", 1, true) then hasPackageFiles = true end
+  end
+  if config then
+    local text = (function()
+      local f = io.open(config, "r")
+      if not f then return nil end
+      local t = f:read("*a")
+      f:close()
+      return t
+    end)()
+    if not text then
+      return false, "its config.lua cannot be read now"
     end
+    if not text:find(name, 1, true) then
+      return false, "its config.lua names another package", "keep"
+    end
+    files[#files + 1] = config
+  elseif hasPackageFiles then
+    return false, "it has no config.lua that names " .. name, "keep"
   end
   for _, path in ipairs(files) do
     local ok, err = os.remove(path)
@@ -164,7 +195,7 @@ function ataxia.updater.removeLeftover(name)
     end
   end
   local ok, err = lfs.rmdir(folder)
-  if not ok and lfs.attributes(folder, "mode") ~= nil then
+  if not ok and ownMode(folder) ~= nil then
     return false, "could not remove the empty folder " .. folder .. ": " .. tostring(err)
   end
   return true
@@ -262,7 +293,12 @@ function ataxia.updater.clearLeftover(tries)
     ataxia.updater.installDownload(1)
     return
   end
-  local gone, why, keep = ataxia.updater.removeLeftover(NEW_NAME)
+  -- Through pcall: lfs.dir raises an error for a folder that it cannot open (delete pending, access denied), and an error
+  -- here would end the chain with the package uninstalled and no message (Gemini review). It counts as one more try.
+  local called, gone, why, keep = pcall(ataxia.updater.removeLeftover, NEW_NAME)
+  if not called then
+    gone, why, keep = false, "the folder could not be read: " .. tostring(gone), nil
+  end
   if gone then
     if tries > 1 then
       ataxia_Echo("The folder that the uninstall left is removed now. Installing.")
@@ -275,7 +311,8 @@ function ataxia.updater.clearLeftover(tries)
       ataxia_Echo("Mudlet's uninstall left the folder " .. NEW_NAME .. " (" .. why .. "). Trying again for up to "
         .. LEFTOVER_MAX_TRIES .. " seconds.")
     end
-    tempTimer(1, "ataxia.updater.clearLeftover(" .. (tries + 1) .. ")")
+    tempTimer(1, "if ataxia and ataxia.updater and ataxia.updater.clearLeftover then ataxia.updater.clearLeftover("
+      .. (tries + 1) .. ") end")
     return
   else
     ataxia_Echo("The folder " .. NEW_NAME .. " is still in the profile: " .. why .. ". Installing over it.")

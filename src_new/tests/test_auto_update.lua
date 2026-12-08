@@ -664,15 +664,18 @@ end)
 describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", function()
   local FOLDER = TMP .. "/Book_of_Leviticus"
   local XML, CONFIG = FOLDER .. "/Book_of_Leviticus.xml", FOLDER .. "/config.lua"
-  local names, gone, rmdirRefusals, locked
+  local names, gone, rmdirRefusals, locked, links, dirErrors, unreadable
+  local rawOpen = io.open
 
-  local function exists(path) local f = io.open(path, "r"); if f then f:close() return true end return false end
+  local function exists(path) local f = rawOpen(path, "r"); if f then f:close() return true end return false end
   local fakeLfs = {
     attributes = function(path, what)
       if path == FOLDER then return (not gone) and "directory" or nil end
       return exists(path) and "file" or nil
     end,
     dir = function(path)
+      -- LuaFileSystem raises "cannot open <path>: <reason>" for a folder that it cannot open.
+      if dirErrors > 0 then dirErrors = dirErrors - 1; error("cannot open " .. path .. ": Permission denied") end
       local list = { ".", ".." }
       for _, n in ipairs(names) do if exists(path .. "/" .. n) then list[#list + 1] = n end end
       local i = 0
@@ -685,6 +688,11 @@ describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", fu
       return true
     end,
   }
+  -- Does not follow a link: a path in `links` is one.
+  fakeLfs.symlinkattributes = function(path, what)
+    if links[path] then return "link" end
+    return fakeLfs.attributes(path, what)
+  end
 
   -- `files`: name -> text. Runs `body` with the fake lfs, a capturing ataxia_Echo and an os.remove that refuses a locked
   -- file; puts each back also when an expect fails.
@@ -692,10 +700,17 @@ describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", fu
     reset()
     if package.config:sub(1, 1) == "\\" then os.execute('mkdir "' .. FOLDER:gsub("/", "\\") .. '" 2>NUL')
     else os.execute('mkdir -p "' .. FOLDER .. '"') end
-    names, gone, rmdirRefusals, locked = {}, false, 0, {}
+    names, gone, rmdirRefusals, locked, links, dirErrors, unreadable = {}, false, 0, {}, {}, 0, {}
     for name, text in pairs(files) do names[#names + 1] = name; write(FOLDER .. "/" .. name, text) end
     local realLfs, realEcho, realRemove = lfs, ataxia_Echo, os.remove
     lfs = fakeLfs
+    io.open = function(path, how)
+      if unreadable[path] and unreadable[path] > 0 then
+        unreadable[path] = unreadable[path] - 1
+        return nil, path .. ": Permission denied"
+      end
+      return rawOpen(path, how)
+    end
     ataxia_Echo = function(s) echoes[#echoes + 1] = s end
     os.remove = function(path)
       if locked[path] and locked[path] > 0 then
@@ -705,7 +720,7 @@ describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", fu
       return realRemove(path)
     end
     local ok, err = pcall(body)
-    lfs, ataxia_Echo, os.remove = realLfs, realEcho, realRemove
+    lfs, ataxia_Echo, os.remove, io.open = realLfs, realEcho, realRemove, rawOpen
     for _, n in ipairs(names) do os.remove(FOLDER .. "/" .. n) end
     os.execute('rmdir "' .. (package.config:sub(1, 1) == "\\" and FOLDER:gsub("/", "\\") or FOLDER) .. '"')
     os.remove(TMP .. "/Levi_update.mpackage")
@@ -817,6 +832,103 @@ describe("SYSUPDATE and a folder that the uninstall left (Mike, 2026-12-08)", fu
       expect(echoed("Mudlet did not uninstall Levi_Ataxia")).toBe(false)
       expect(gone).toBe(false)
       expect(read(XML)).toBe("<MudletPackage/>")
+    end)
+  end)
+
+  -- Gemini review of the fix: five more ways to delete what is not ours, or to end with no message.
+  it("never deletes through a link: a linked folder, or a linked file in it", function()
+    for _, linked in ipairs({ FOLDER, XML }) do
+      withFolder(OURS, function()
+        links[linked] = true
+        installPackage = mudletInstall
+        downloaded()
+        runTimers()
+        expect(read(XML)).toBe("<MudletPackage/>")
+        expect(read(CONFIG)).toBe(OURS["config.lua"])
+        expect(echoed("and stays")).toBe(true)
+        expect(count("install ")).toBe(1)
+      end)
+    end
+  end)
+
+  it("a folder that cannot be opened is tried again, and the update always ends with an install or a message", function()
+    for _, case in ipairs({ { errors = 2, gone = true }, { errors = 1000, gone = false } }) do
+      withFolder(OURS, function()
+        dirErrors = case.errors
+        installPackage = mudletInstall
+        downloaded()
+        runTimers()
+        expect(gone).toBe(case.gone)
+        expect(count("install ")).toBe(1)
+        expect(echoed("the folder could not be read: ")).toBe(true)
+        expect(echoed("did NOT complete")).toBe(not case.gone)
+        expect(ataxia.updater._pendingInstall).toBe(nil)
+        expect(ataxia.updater._busyUntil).toBe(nil)
+      end)
+    end
+  end)
+
+  it("deletes nothing without a readable config.lua that names our package, and deletes config.lua last", function()
+    withFolder(OURS, function()            -- config.lua cannot be read, for every try
+      unreadable[CONFIG] = 1000
+      installPackage = mudletInstall
+      downloaded()
+      runTimers()
+      expect(read(XML)).toBe("<MudletPackage/>")
+      expect(echoed("its config.lua cannot be read now")).toBe(true)
+      expect(count("install ")).toBe(1)
+    end)
+    withFolder({ ["Book_of_Leviticus.xml"] = "<MudletPackage/>" }, function()   -- no config.lua at all
+      installPackage = mudletInstall
+      downloaded()
+      runTimers()
+      expect(read(XML)).toBe("<MudletPackage/>")
+      expect(echoed("it has no config.lua that names Book_of_Leviticus")).toBe(true)
+    end)
+    withFolder(OURS, function()            -- the XML stays held: config.lua stays for the next try's check
+      locked[XML] = 1000
+      installPackage = mudletInstall
+      downloaded()
+      runTimers()
+      expect(read(CONFIG)).toBe(OURS["config.lua"])
+    end)
+  end)
+
+  it("its retry timer does nothing when the updater is gone", function()
+    withFolder(OURS, function()
+      locked[XML] = 1
+      installPackage = mudletInstall
+      downloaded()
+      local retry
+      for _ = 1, 10 do
+        for _, code in ipairs(timers) do if code:find("clearLeftover(2)", 1, true) then retry = code end end
+        if retry then break end
+        local pending = timers
+        timers = {}
+        for _, code in ipairs(pending) do assert(loadstring(code))() end
+      end
+      expect(retry ~= nil).toBe(true)
+      local real = ataxia.updater.clearLeftover
+      ataxia.updater.clearLeftover = nil
+      local ran = pcall(assert(loadstring(retry)))
+      ataxia.updater.clearLeftover = real
+      ataxia.updater._pendingInstall, ataxia.updater._busyUntil = nil, nil
+      expect(ran).toBe(true)
+    end)
+  end)
+
+  it("knows the folder of an installed package whose name differs only in case", function()
+    withFolder(OURS, function()
+      getPackages = function() return { "book_of_leviticus" } end
+      installPackage = mudletInstall
+      local ok, err = pcall(function()
+        downloaded()
+        runTimers()
+      end)
+      getPackages = nil
+      if not ok then error(err, 0) end
+      expect(read(XML)).toBe("<MudletPackage/>")
+      expect(echoed("Book_of_Leviticus is still installed")).toBe(true)
     end)
   end)
 
