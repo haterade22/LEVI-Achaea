@@ -115,6 +115,17 @@ M.BOON_WEIGHTS = {
   -- estimate is used: focusShareGuess, UNMEASURED (the share of FOCUS with 2+ mental afflictions on us is not recorded), kept low.
   focusHeldLeast = 20,
   focusShareGuess = 0.5,
+  -- A BOON THAT TAKES OUR SHIELDS (the maintainer's rule for boon scores, 2026-12-07: first COUNT how often the thing the boon touches
+  -- happens in our wades, then weigh the score by that usage, and show count, rate and sample). Reckless Rage ("Deal 10% more damage
+  -- but you can no longer benefit from shields, prismatic barriers, or blood barriers.") was recommended at ripple 4 for its +10% and
+  -- charged nothing for the shields; wade 198 died at ripple 40 without them. The wade log counts the ripples in which we used a
+  -- shield (020 R.shieldRate). Charge = shieldsLostBase + share * shieldsLostPerShare, at most shieldsLostMost.
+  -- FIRST SETTINGS, UNVERIFIED size: nothing measures what a lost shield costs; these only make a boon we lean on pay.
+  shieldsLostBase = 20,
+  shieldsLostPerShare = 200,   -- at 15% of ripples: 20 + 30 = 50
+  shieldsLostMost = 90,
+  shieldsLostLeast = 20,       -- fewer recorded ripples than this for the class: use shieldsLostGuess
+  shieldsLostGuess = 50,       -- our all-class measurement of 2026-12-08: 28 of 184 ripples (15%)
   focusStupidity = 15,      -- the stupidity cost at a rate of immunityShare (it scales like an immunity, immunityLeast to immunityMost)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
@@ -733,6 +744,20 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   if desc:lower():find("gain no health", 1, true) then
     add(r, -W.herbHealingLost, "costs healing from moss and potash")
     r.effects[#r.effects + 1] = "no healing from moss/potash"
+  end
+
+  -- No shields, prismatic barriers or blood barriers (Reckless Rage): charged by how often we use a shield (W.shieldsLostBase).
+  if desc:lower():find("no longer benefit from shields", 1, true) then
+    local srate, sn, sw, su = nil, 0, 0, 0
+    if ataxiaWades and ataxiaWades.shieldRate then srate, sn, sw, su = ataxiaWades.shieldRate(ctx.class) end
+    if srate and sn >= W.shieldsLostLeast then
+      local charge = math.min(W.shieldsLostMost, W.shieldsLostBase + srate * W.shieldsLostPerShare)
+      add(r, -charge, string.format("no shields: we used one in %d%% of ripples (%d of %d, %d wades)",
+        math.floor(srate * 100 + 0.5), su, sn, sw))
+    else
+      add(r, -W.shieldsLostGuess, "no shields: our measured 15% of ripples (all classes, 2026-12-08)")
+    end
+    r.effects[#r.effects + 1] = "no shields/barriers"
   end
 
   -- WHAT IT TAKES BACK IN NUMBERS: charged like a gain, not like an affliction (v4.7.332).

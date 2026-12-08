@@ -446,6 +446,12 @@ before v4.7.610 trigger 350 read no two-word damage type, so an older ripple's `
   The base of Legacy, Necrotic Aura and the cleave is `atk - nb` (`FOLDER_GATED`, above).
 - `focus_rates`: per class the FOCUS cures a ripple, and for each `FOCUS_COUNTED` boon (= `R.FOCUS_BOONS`, a test keeps them equal) the
   ripples that held it, their FOCUS and the extra cures.
+- `shield_rates`: per class the ripples with a decision row, the wades, and the ripples with a shield pick (`SHIELD_PICKS`: basher
+  shield and bloodshield, danger last stand and shield-safe stand), and the rate. The Maran card has no decision row, so it is not
+  counted. Export key `shields` (`n`, `w`, `u`, `rate`), read by `R.shieldRate`. It scores a boon that takes shields away
+  (014, `W.shieldsLostBase` 20 + rate x `W.shieldsLostPerShare` 200, at most 90; under 20 ripples the guess 50 = our all-class
+  15%, 28 of 184 ripples, 6 wades, 2026-12-08). UNVERIFIED size. Why: the advisor recommended Reckless Rage at ripple 4 of wade
+  198 for its +10% damage and charged nothing for the shields; the wade died at ripple 40 (2026-12-07).
 - `dodges`: per class and dodge boon (`DODGE_COUNTED` = `R.DODGE_LINES`, a test keeps them equal): dodges, landed hits, attacks against us, rate.
 - **The export** (`wade_report.hits_export`, `insights.json`) always has `off` (empty when nothing is recorded: the screen then tells "none
   recorded" from "an analysis older than our hits") and **no JSON null anywhere** (`no_null`): Mudlet's yajl reads a null as a userdata,

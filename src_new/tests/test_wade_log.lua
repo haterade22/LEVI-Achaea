@@ -1653,6 +1653,47 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
     expect(parts2["Sohtanate's Suffering"]["costs stupidity and you are not immune"] ~= nil).toBeTrue()
   end)
 
+  -- RECKLESS RAGE (the maintainer's rule for boon scores: count first, then weigh by usage). Wade 198 died at ripple 40 after the advisor
+  -- recommended it at ripple 4 and charged nothing for the lost shields. The charge is 20 + rate x 200, at most 90; below 20 recorded
+  -- ripples of the class it is the guess 50 (our all-class 15%: 28 of 184 ripples, 6 wades).
+  local RAGE = { ["Reckless Rage"] = "Deal 10% more damage but you can no longer benefit from shields, prismatic barriers, or blood barriers." }
+  local PLAIN = { ["Reckless Rage"] = "Deal 10% more damage." }
+  local function shieldIns(rate, n)
+    local ins = file(45)
+    ins.shields = rate and { Magi = { rate = rate, n = n, w = 6, u = 28 } } or nil
+    return ins
+  end
+
+  it("Reckless Rage: the charge is 20 + our shield rate x 200, and it names the count", function()
+    local _, withScore, parts = offer(shieldIns(0.15, 184), RAGE)
+    local _, plainScore = offer(shieldIns(0.15, 184), PLAIN)
+    expect(parts["Reckless Rage"]["no shields: we used one in 15% of ripples (28 of 184, 6 wades)"]).toBe(-50)
+    expect(plainScore["Reckless Rage"] - withScore["Reckless Rage"]).toBe(50)
+  end)
+
+  it("Reckless Rage: the charge is capped at 90, and too few ripples use the guess of 50", function()
+    local _, _, parts = offer(shieldIns(0.5, 184), RAGE)
+    expect(parts["Reckless Rage"]["no shields: we used one in 50% of ripples (28 of 184, 6 wades)"]).toBe(-90)
+    local _, thinScore, thinParts = offer(shieldIns(0.5, 5), RAGE)
+    local _, plainScore = offer(shieldIns(0.5, 5), PLAIN)
+    expect(thinParts["Reckless Rage"]["no shields: our measured 15% of ripples (all classes, 2026-12-08)"]).toBe(-50)
+    expect(plainScore["Reckless Rage"] - thinScore["Reckless Rage"]).toBe(50)
+    local _, noScore, noParts = offer(shieldIns(nil), RAGE)                  -- no row at all: the guess as well
+    expect(noParts["Reckless Rage"]["no shields: our measured 15% of ripples (all classes, 2026-12-08)"]).toBe(-50)
+  end)
+
+  it("R.shieldRate reads the exported row (rate, ripples, wades, used) and is nil without one", function()
+    offer(shieldIns(0.15, 184), RAGE)
+    local rate, n, w, u = ataxiaWades.shieldRate("Magi")
+    expect(rate).toBe(0.15)
+    expect(n).toBe(184)
+    expect(w).toBe(6)
+    expect(u).toBe(28)
+    expect(ataxiaWades.shieldRate("Bard")).toBeNil()
+    offer(file(45), RAGE)
+    expect(ataxiaWades.shieldRate("Magi")).toBeNil()
+  end)
+
   it("a crit chance, a speed and an ability boon: our numbers, the gain, and what it assumes", function()
     local shown = offer(file(45))
     -- One short line a fact (the maintainer, 2026-12-04): the name, the one number, its base in brackets.

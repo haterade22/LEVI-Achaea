@@ -1690,6 +1690,21 @@ class CritAndProcs(unittest.TestCase):
         self.assertEqual(e["procs"]["Magi"]["Sohtanate's Suffering"], line)
         self.assertEqual(e["focus"], {"Magi": {"rate": 3.0, "n": 3, "w": 1, "x": {"Sohtanate's Suffering": {"focus": 2, "extra": 2}}}})
 
+    def test_shield_rates_count_ripples_with_a_shield_pick_once_each(self):
+        d = lambda w, rip, kind, sys="basher", what="shield": {"wade": w, "ripple": rip, "kind": kind, "sys": sys, "what": what}
+        data = {"wades": [{"id": 1, "class": "Magi"}, {"id": 2, "class": "Magi"}, {"id": 3, "class": "Bard"}],
+                "decisions": [d(1, 1, "pick"), d(1, 1, "pick", "basher", "bloodshield"),   # two picks, one cell
+                              d(1, 2, "hold"),                                              # a non-pick: in the denominator only
+                              d(1, 3, "pick", "basher", "attack"),                          # a pick that is not a shield
+                              d(2, 1, "pick", "danger", "last stand"),
+                              d(3, 1, "hold")]}
+        s = stats.shield_rates(data)
+        self.assertEqual(s["Magi"], {"ripples": 4, "wades": 2, "used": 2, "rate": 0.5})
+        self.assertEqual(s["Bard"], {"ripples": 1, "wades": 1, "used": 0, "rate": 0.0})
+        e = report.hits_export({"shields": s})
+        self.assertEqual(e["shields"]["Magi"], {"rate": 0.5, "n": 4, "w": 2, "u": 2})
+        self.assertNotIn("shields", report.hits_export({}))
+
     def test_focus_line_when_the_boon_was_never_held(self):
         d = self.focus_data()
         d["boons"] = []

@@ -935,6 +935,32 @@ def focus_rates(data):
     return out
 
 
+# What a shield pick is in the decision log (sys, what). The Maran card has no decision row, so it is not counted here.
+SHIELD_PICKS = {("basher", "shield"), ("basher", "bloodshield"), ("danger", "last stand"), ("danger", "shield-safe stand")}
+
+
+def shield_rates(data):
+    """Per class: how often we use a shield. A cell is a (wade, ripple) with at least one decision row; `ripples` counts the cells,
+    `wades` the distinct wades, `used` the cells with a pick in SHIELD_PICKS (once per cell, however many picks), `rate` = used /
+    ripples. The Maran card has no decision row, so it is not counted. A boon that takes shields away (Reckless Rage) is charged by
+    this rate (014 W.shieldsLostPerShare)."""
+    cls = {w["id"]: w["class"] for w in data["wades"]}
+    cells, used = set(), set()
+    for d in data.get("decisions") or []:
+        if not cls.get(d["wade"]):
+            continue
+        cell = (d["wade"], d["ripple"])
+        cells.add(cell)
+        if d["kind"] == "pick" and (d["sys"], d["what"]) in SHIELD_PICKS:
+            used.add(cell)
+    out = {}
+    for c in sorted({cls[k[0]] for k in cells}):
+        keys = [k for k in cells if cls[k[0]] == c]
+        u = sum(1 for k in keys if k in used)
+        out[c] = {"ripples": len(keys), "wades": len({k[0] for k in keys}), "used": u, "rate": u / len(keys)}
+    return out
+
+
 MIN_SEASON_WADES = 20  # closed wades of the current season that a boon statistic needs
 
 
@@ -970,4 +996,4 @@ def analyse(path):
             "boon_kinds": kind_table(sd, rows, cells) if enough else [], "parries": parries(sd), "affs": afflictions(data), "fights": fights(data), "killers": killers(data),
             "damage": dmg, "kinds": kinds, "dmg_types": damage_types(data), "armour": armour_swap(data), "speed": speed(data),
             "decisions": decisions(data), "offence": offence(data), "crit_check": crit_check(data), "abilities": abilities(data),
-            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data)}
+            "procs": procs(data), "dodges": dodges(data), "focus": focus_rates(data), "shields": shield_rates(data)}

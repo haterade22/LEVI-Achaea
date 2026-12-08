@@ -301,6 +301,9 @@ def hits_export(a):
     out.update({"focus": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"],
                                   "x": {b: {"focus": x["focus"], "extra": x["extra"]} for b, x in v["boons"].items()}}
                           for c, v in foc.items()}} if foc else {})
+    sh = a.get("shields") or {}
+    out.update({"shields": {c: {"rate": r(v["rate"]), "n": v["ripples"], "w": v["wades"], "u": v["used"]}
+                            for c, v in sh.items()}} if sh else {})
     return out
 
 

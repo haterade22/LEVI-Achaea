@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-12-08 - vNEXT: the boon advisor charges Reckless Rage for our shields
+
+**What changed.** A boon whose text says "you can no longer benefit from shields" (Reckless Rage) now costs points in the
+advisor: 20 + our shield rate x 200, at most 90 (50 at the measured 15%). The reason line shows the count, for example
+`no shields: we used one in 15% of ripples (28 of 184, 6 wades)`. With fewer than 20 recorded ripples of the class the charge is
+the guess 50 and the line says so. New: `wade_stats.shield_rates`, the `shields` key of the export (`wade_report.hits_export`),
+`R.shieldRate` (020), `W.shieldsLost*` (014). The sizes are first settings, UNVERIFIED.
+
+**Why.** The advisor recommended Reckless Rage at ripple 4 of wade 198 for its +10% damage and charged nothing for the lost
+shields; the wade died at ripple 40 (2026-12-07). The maintainer's rule for boon scores: count first how often the thing the
+boon touches happens in our wades, then weigh the score by that usage, and show count, rate and sample.
+
+**How checked.** `test_wade_log.lua` (101 passed, 0 failed; breaking the trigger phrase failed 2 of the new tests),
+`tools/test_wade_analysis.py` (shield_rates and the export). On the live database: Magi 18 of 117 ripples, Runewarden 10 of 67.
+The numbers reach the game after the next wade analysis and a reimport.
+
+---
+
 ## 2026-12-08 - v4.7.635: three wade death fixes: Reckless Rage, a mended leg, Bulwark under the rage floor
 
 **What changed.** Three fixes from the deaths of 2026-12-07, each written by the wade analysis (`tools/wade_death.py`) and

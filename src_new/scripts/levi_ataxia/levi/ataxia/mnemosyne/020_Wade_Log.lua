@@ -1132,6 +1132,14 @@ function R.focusRate(class)
   return tonumber(row.rate), tonumber(row.n) or 0, tonumber(row.w) or 0
 end
 
+-- How often we use a shield in a ripple, for one class (wade_stats.shield_rates through wade_report.hits_export, key `shields`):
+-- rate, the ripples with a decision row, the wades, and the ripples with a shield pick. nil when the analysis has no row of the class.
+function R.shieldRate(class)
+  local row = ofClass(R.insights().shields, class)
+  if type(row) ~= "table" or not tonumber(row.rate) then return nil end
+  return tonumber(row.rate), tonumber(row.n) or 0, tonumber(row.w) or 0, tonumber(row.u) or 0
+end
+
 -- What a FOCUS boon gave while we held it, for one class: the FOCUS in those ripples and the extra cures (0, 0 when none). The analysis's `x`.
 function R.focusHeld(class, boon)
   local row = ofClass(R.insights().focus, class)
