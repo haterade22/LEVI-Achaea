@@ -99,6 +99,20 @@ local function settle()
   if type(tAffs) == "table" and isTarget(i.who) and alchemistGroup.ledger().who == i.who then tAffs[i.humour] = nil end
 end
 
+alchemistGroup.settle = settle
+
+-- The humour of an INUNDATE of our target that ran and waits for its line, or nil (settled first). curing/001_Herbs
+-- taTempers skips it: the target's ginger cannot take a tempering from a humour that is already drained.
+function alchemistGroup.pendingHumour()
+  settle()
+  local i = alchemistGroup.ledger().inundate
+  if i and isTarget(i.who) and not (i.confirmed or i.refused or i.applied) then return i.humour end
+  return nil
+end
+
+-- Is `name` (a line's capture, any case) our target? The triggers 447 and 448 act on our target only.
+function alchemistGroup.isTargetName(name) return isTarget(low(name)) end
+
 -- The tempers of `h` on the target, as the game's lines left them; 0 when they are another person's, and 0 for an
 -- INUNDATE that ran and waits for its line.
 function alchemistGroup.tempers(h)
@@ -139,13 +153,19 @@ end
 function alchemistGroup.onInundateRan(cmd)
   local who, humour = tostring(cmd):lower():match("^%s*inundate%s+(%w+)%s+(%a+)")
   if not humour or not isTarget(who) then return end
+  settle() -- a first pending drain that nobody has answered yet is settled before it is overwritten
   alchemistGroup.ledger().inundate = { humour = humour, at = now(), confirmed = false, who = who }
 end
 
 -- 450: "You are unable to manipulate another's humours at this time." (Elmer's log :270, after a TEMPER; that an
 -- INUNDATE gets the same line is UNVERIFIED). A pending INUNDATE was refused: its humour keeps its count.
+-- The refusal belongs to the LAST humour command we sent (dispatch records it): a later TEMPER's refusal says
+-- nothing about an INUNDATE that ran before it.
 function alchemistGroup.onHumourRefused()
-  local i = alchemistGroup.ledger().inundate
+  local g = alchemistGroup.ledger()
+  local i = g.inundate
+  local last = g.lastHumour
+  if last and last.kind ~= "inundate" then return end
   if i and not (i.confirmed or i.applied) and now() - i.at < 3 then i.refused = true end
 end
 
@@ -227,12 +247,12 @@ function alchemistGroup.humourAction(t)
   local c = alchemistGroup.config
   local ih = c.inundateHumour
   local n = alchemistGroup.tempers(ih)
-  if n >= c.inundateAt then return "inundate " .. t .. " " .. ih, "INUNDATE " .. ih .. " at " .. n end
+  if n >= c.inundateAt then return "inundate " .. t .. " " .. ih, "INUNDATE " .. ih .. " at " .. n, "inundate" end
   local s = alchemistGroup.tempers("sanguine")
   if ih ~= "sanguine" and s < c.sanguineMin then
-    return "temper " .. t .. " sanguine", "temper sanguine (" .. s .. " of " .. c.sanguineMin .. " for paralysis)"
+    return "temper " .. t .. " sanguine", "temper sanguine (" .. s .. " of " .. c.sanguineMin .. " for paralysis)", "temper"
   end
-  return "temper " .. t .. " " .. ih, "temper " .. ih .. " (" .. n .. " of " .. c.inundateAt .. ")"
+  return "temper " .. t .. " " .. ih, "temper " .. ih .. " (" .. n .. " of " .. c.inundateAt .. ")", "temper"
 end
 
 -- The wrack of the round: TRUEWRACK the first two afflictions of wrackOrder the target lacks; one -> WRACK;
@@ -300,7 +320,8 @@ function alchemistGroup.decide()
     end
   end
 
-  local hum, humWhy = alchemistGroup.humourAction(t)
+  local hum, humWhy, humKind = alchemistGroup.humourAction(t)
+  r.humourKind = humKind
   r.parts[#r.parts + 1] = hum
   if shield then r.parts[#r.parts + 1] = "educe copper " .. t end
   local wr, wrWhy, wrNotes = alchemistGroup.wrackAction(t)
@@ -314,7 +335,7 @@ end
 --------------------------------------------------------------------------------
 -- The decision log (misc_scripts/034; the same helpers as rw_2h/001). A record never changes a send.
 --------------------------------------------------------------------------------
-local wHead, wMine, wRoute = nil, nil, nil
+local wHead, wMine, wRoute, wCq = nil, nil, nil, nil
 
 local function wTop()
   local W = ataxiaWhy
@@ -325,7 +346,7 @@ local function wTop()
 end
 
 local function wOpen(route)
-  wHead, wMine, wRoute = route, nil, nil
+  wHead, wMine, wRoute, wCq = route, nil, nil, nil
   local W = ataxiaWhy
   if not (W and W.on and W.live and W.open) then return end
   pcall(function()
@@ -363,6 +384,28 @@ local function wHold(why, ...)
   W.hold(why, unpack(args, 1, n))
 end
 
+-- combatQueue() now runs BEFORE the round's pick. A choice it takes (parry, chase) becomes the frame's pick when the
+-- frame has none (ataxia/003 queueWhy); the round must stay the pick, and that choice a `TAKEN:` skip. wMark reads the
+-- frame's pick before the call, wNoteCq afterwards: a pick that is new or changed is combatQueue's.
+local function wMark()
+  local W = wTop()
+  if not W then return nil end
+  local ok, f = pcall(function() return W.state().frames.pvp end)
+  if ok and type(f) == "table" then return { pick = f.pick, why = f.pickWhy } end
+  return nil
+end
+
+local function wNoteCq(mark)
+  local W = wTop()
+  if not (W and mark) then return end
+  pcall(function()
+    local f = W.state().frames.pvp
+    if f and f.pick and (f.pick ~= mark.pick or f.pickWhy ~= mark.why) then
+      wCq = { name = f.pick, why = f.pickWhy }
+    end
+  end)
+end
+
 local function wPick(name, why, ...)
   local W = wTop()
   if not W then return end
@@ -370,7 +413,13 @@ local function wPick(name, why, ...)
   pcall(function()
     local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
     local f = W.state().frames.pvp
-    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+    if wCq then
+      -- combatQueue's choice of this call: the round takes the pick back, the choice is a TAKEN skip.
+      wMine = name
+      W.pick(name, "%s", text)
+      W.skip(wCq.name, "TAKEN: %s", tostring(wCq.why))
+      wCq = nil
+    elseif f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
       W.skip(name, "TAKEN: %s", text)
     else
       wMine = name
@@ -420,10 +469,21 @@ function alchemistGroup.dispatch()
     return
   end
 
+  -- A prone-shield hold (ataxia/003) drops only the first `queue addclearfull` line; the `queue add` lines after it
+  -- would still go, and the round would stamp its evaluate and aurify. So the whole round waits.
+  if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
+    if ataxia_proneShieldHeldSay then ataxia_proneShieldHeldSay("the alchemist group round") end
+    wHold("alchemistGroup.dispatch: prone-shield hold (a stand and a shield wait in the queue); nothing sent, nothing stamped")
+    alchemistGroup.echo("<grey>prone-shield hold: the round waits")
+    return
+  end
+
   -- combatQueue() BEFORE the decision (as Shaman and Psion): on Deliverance it calls the party off, sends `cq all`
   -- and `nt`, so a round built before it would go out at the old target.
   local before = target
+  local mark = wMark()
   local pre = combatQueue and combatQueue() or ""
+  wNoteCq(mark)
   if tdeliverance == true or target ~= before then
     wHold("alchemistGroup.dispatch: Deliverance on %s (combatQueue called a new target: %s); no round this press",
       tostring(before), tostring(target))
@@ -451,6 +511,7 @@ function alchemistGroup.dispatch()
   if pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
   if pre ~= "" then send(pre) end
   for i = 1, #lines do send(lines[i]) end
+  if r.humourKind then g.lastHumour = { kind = r.humourKind, at = now() } end
   if r.evaluate then g.evalSentAt, g.evalSentFor = now(), low(target) end
   if r.aurifyKey then g.aurifyOn = r.aurifyKey end
   alchemistGroup.echo("<white>" .. r.reason .. "<grey> | sanguine " .. alchemistGroup.tempers("sanguine")

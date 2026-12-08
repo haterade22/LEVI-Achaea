@@ -37,4 +37,6 @@ patterns:
   type: 1
 ]]--
 
+-- Another person's refusal (a second Alchemist's wrack of someone else) is not our target's count.
+if alchemistGroup and alchemistGroup.isTargetName and not alchemistGroup.isTargetName(matches[2]) then return end
 tAffs.sanguine = nil

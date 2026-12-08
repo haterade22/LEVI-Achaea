@@ -37,9 +37,14 @@ function taTempers()
 	local highest = ""
 	local highest_value = 0
 	local tied = {}
+	-- An INUNDATE of ours that ran and waits for its line has drained its humour already (class_things/006): the
+	-- ginger cannot take a tempering from it.
+	local pending = alchemistGroup and alchemistGroup.pendingHumour and alchemistGroup.pendingHumour()
 
 	for i=1, #temper do
-		if tAffs[temper[i]] and tAffs[temper[i]] > highest_value then
+		if temper[i] == pending then
+			-- drained: not a candidate
+		elseif tAffs[temper[i]] and tAffs[temper[i]] > highest_value then
 			highest = temper[i]
 			highest_value = tAffs[temper[i]]
 			tied = { temper[i] }

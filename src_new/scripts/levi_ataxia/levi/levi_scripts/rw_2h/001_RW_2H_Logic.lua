@@ -519,7 +519,7 @@ end
 -- opened (a round no key started: a prompt, a timer: opens its own here, as combatQueue does) gets this
 -- dispatcher's choice and the options it refused. All of it is a no-op with the log off or no pvp frame on
 -- top. THE INVARIANT: a record call never changes a return value, a send or a state.
-local wHead, wMine, wRoute = nil, nil, nil
+local wHead, wMine, wRoute, wCq = nil, nil, nil, nil
 
 local function wTop()
   local W = ataxiaWhy
@@ -530,7 +530,7 @@ local function wTop()
 end
 
 local function wOpen(route)
-  wHead, wMine, wRoute = type(route) == "table" and route[1] or route, nil, nil
+  wHead, wMine, wRoute, wCq = type(route) == "table" and route[1] or route, nil, nil, nil
   local W = ataxiaWhy
   if not (W and W.on and W.live and W.open) then return end
   pcall(function()
@@ -569,8 +569,30 @@ local function wHold(why, ...)
   W.hold(why, unpack(args, 1, n))
 end
 
--- The pick. A pick another system already made in this frame (combatQueue's) stays; ours then becomes a
--- TAKEN skip, as combatQueue does it.
+-- combatQueue() runs BEFORE the round's pick. A choice it takes (parry, chase) becomes the frame's pick when the frame
+-- has none (ataxia/003 queueWhy); the round must stay the pick, and that choice a `TAKEN:` skip. wMark reads the
+-- frame's pick before the call, wNoteCq afterwards: a pick that is new or changed is combatQueue's.
+local function wMark()
+  local W = wTop()
+  if not W then return nil end
+  local ok, f = pcall(function() return W.state().frames.pvp end)
+  if ok and type(f) == "table" then return { pick = f.pick, why = f.pickWhy } end
+  return nil
+end
+
+local function wNoteCq(mark)
+  local W = wTop()
+  if not (W and mark) then return end
+  pcall(function()
+    local f = W.state().frames.pvp
+    if f and f.pick and (f.pick ~= mark.pick or f.pickWhy ~= mark.why) then
+      wCq = { name = f.pick, why = f.pickWhy }
+    end
+  end)
+end
+
+-- The pick. A pick another system made before this dispatch (the alias's) stays; ours then becomes a TAKEN skip.
+-- combatQueue's pick of this call is replaced by ours (see wMark).
 local function wPick(name, why, ...)
   local W = wTop()
   if not W then return end
@@ -580,7 +602,12 @@ local function wPick(name, why, ...)
   pcall(function()
     local text = tostring(wHead) .. " | " .. string.format(why, unpack(args, 1, n))
     local f = W.state().frames.pvp
-    if f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
+    if wCq then
+      wMine = name
+      W.pick(name, "%s", text)
+      W.skip(wCq.name, "TAKEN: %s", tostring(wCq.why))
+      wCq = nil
+    elseif f and f.pick and f.pick ~= wRoute and f.pick ~= wMine then
       W.skip(name, "TAKEN: %s", text)
     else
       wMine = name
@@ -675,7 +702,9 @@ function rw2h.dispatch(press)
   -- combatQueue() BEFORE the decision (as Shaman and Psion, 2026-12-08 review): on Deliverance it calls the party
   -- off, sends `cq all` and `nt`, and a round built before it went out at the old target.
   local before = target
+  local mark = wMark()
   local pre = combatQueue()
+  wNoteCq(mark)
   if tdeliverance == true or target ~= before then
     wHold("rw2h.dispatch: Deliverance on %s (combatQueue called a new target: %s); no round this press",
       tostring(before), tostring(target))

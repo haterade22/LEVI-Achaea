@@ -604,6 +604,36 @@ describe("rw2h group: Deliverance (combatQueue before the decision)", function()
   end)
 end)
 
+-- combatQueue() runs before the round's pick (2026-12-08, second review): a choice it takes (parry, chase) must not
+-- become the frame's pick. The round is the pick; the choice is a TAKEN skip (as before the move).
+describe("rw2h group: the decision log pick with combatQueue first", function()
+  it("combatQueue takes parry: the round is the frame's pick, parry a TAKEN skip", function()
+    reset()
+    local frame, skips = {}, {}
+    ataxiaWhy = { on = function() return true end, live = function() return true end, open = function() end,
+      state = function() return { stack = { "pvp" }, frames = { pvp = frame } } end,
+      skip = function(name, why, ...) skips[name] = string.format(why, ...) end,
+      pick = function(name, why, ...) frame.pick, frame.pickWhy = name, string.format(why, ...) end,
+      hold = function() end }
+    local ok, e = pcall(function()
+      sr()
+      rw2h.onPerceiveHeader(target)
+      frame.pick, frame.pickWhy = nil, nil        -- a fresh frame: no key alias pick
+      combatQueue = function()
+        if not frame.pick then ataxiaWhy.pick("parry", "parry left leg") end
+        return ""
+      end
+      rw2h.onPerceiveDone()
+    end)
+    combatQueue = function() return "" end
+    ataxiaWhy = nil
+    if not ok then error(e) end
+    expect(frame.pick == "parry").toBeFalse()
+    expect(has(frame.pickWhy, "mode ")).toBeTrue()
+    expect(has(skips.parry, "TAKEN: parry left leg")).toBeTrue()
+  end)
+end)
+
 -- Restore every global this file changed or made.
 for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end

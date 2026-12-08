@@ -22,7 +22,7 @@
 - The style guide's class tag list has `[alch]`. The tutorial's "With another class" lesson names the Alchemist.
 - Review fixes (Gemini share, then an Opus deep review):
   - The run line of our INUNDATE only marks it pending; trigger 447 still reads the count (a phlegmatic inundate gave no
-    afflictions, because the count was gone before 447 ran). No 447 line within 1 s: the count is cleared as a GUESS. New
+    afflictions, because the count was gone before 447 ran). No 447 line: the count is cleared as a GUESS once 1 s has passed, and that settle is LAZY (at the next press, the next count read or the target's next ginger), not on a timer. New
     trigger 450 reads "You are unable to manipulate another's humours at this time.": a refused inundate keeps its count.
   - `combatQueue()` runs before the decision, in the Alchemist round AND in the released Two Handed round
     (`rw_2h/001`, dispatch and the manual limb keys): on Deliverance it sends `cq all` and `nt`, and the round built
@@ -31,14 +31,25 @@
     the shield stamp reset read the start of a line).
   - One AURIFY per reading: a new EVALUATE or ASSESS allows the next.
   - A TEMPER (454 no longer counts it), INUNDATE or "all at normal levels" of another person leaves our target's counts.
+    Triggers 447 (INUNDATE, now with the name captured) and 448 (the sanguine refusal) act only when the name is our target
+    (case-insensitive); before, 447 cleared the count and confirmed the ledger for anyone.
+  - A prone-shield hold holds the whole Alchemist round: the send filter drops only the first `queue addclearfull` line, so the
+    `queue add free` lines after it went out and the round stamped its EVALUATE and AURIFY. Nothing is sent or stamped now.
+  - A humour refusal (450) marks the INUNDATE refused only when the last humour command we sent was that INUNDATE (a later
+    TEMPER's refusal is not its).
+  - A second INUNDATE run line settles the first pending one before it overwrites it, and the target's ginger (`taTempers`)
+    skips a humour that a pending INUNDATE drained.
+  - The decision log: `combatQueue()` runs before the round's pick, so a choice it takes (parry, chase) had become the
+    frame's pick and the round a `TAKEN:` skip. The round is the pick again and combatQueue's choice the skip, in the Alchemist
+    and the Two Handed dispatch (sends unchanged).
   - combatQueue's Psion fly chase `weave launch <t>` ends with the separator too.
 
 **Why.** The maintainer plays Alchemist (6 decision logs, 2026-12-05 to 12-08) and asked for a group offence; the class had only
 the basher, robes and extispicy. Our group deaths were burst damage and no group log shows a lock kill
 (`kb/mechanics/foundations.md`, "Limits"), so the round deals damage and gives the group paralysis and asthma.
 
-**How it was checked.** `test_alchemist_group.lua`, 31 cases with the real script, alias, trigger patterns and bodies, all inside
-one pcall so the globals are restored after an early failure; `test_rw2h_group.lua` 2 more (Deliverance in dispatch and manual).
+**How it was checked.** `test_alchemist_group.lua`, 37 cases (6 more for the second review: each break-back fails its case) with the real script, alias, trigger patterns and bodies, all inside
+one pcall so the globals are restored after an early failure; `test_rw2h_group.lua` 3 more (Deliverance in dispatch and manual, the decision-log pick).
 Each of 8 first break-backs (the 454 name hook, the queue_Scan inundate hook, the chase separator, the paralysis gate, the 3 s
 evaluate window, the name check of the counts, the `sr` branch, the AURIFY mana gate) and each of 14 review-fix break-backs fails
 at least one case. Not live: the queue order, the inundate

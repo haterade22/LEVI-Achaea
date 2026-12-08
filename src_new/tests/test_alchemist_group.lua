@@ -472,6 +472,108 @@ describe("alchemist group: the decision log", function()
   end)
 end)
 
+describe("alchemist group: the review fixes (2026-12-08, second pass)", function()
+  local function logFrame()
+    local log = { skip = {}, pick = nil, hold = nil }
+    local frame = {}
+    ataxiaWhy = { on = function() return true end, live = function() return true end, open = function() end,
+      state = function() return { stack = { "pvp" }, frames = { pvp = frame } } end,
+      skip = function(name, why, ...) log.skip[name] = string.format(why, ...) end,
+      pick = function(name, why, ...) frame.pick, frame.pickWhy = name, string.format(why, ...); log.pick = name end,
+      hold = function(why, ...) log.hold = string.format(why, ...) end }
+    return log, frame
+  end
+
+  it("1. a prone-shield hold sends nothing and stamps nothing (no `queue add free` lines past the dropped first)", function()
+    reset()
+    evaluate(50, 50)
+    ataxia_proneShieldHolding = function() return true end
+    local ok, e = pcall(sr)
+    ataxia_proneShieldHolding = nil
+    if not ok then error(e) end
+    expect(#sent).toBe(0)
+    expect(alchemistGroup.ledger().evalSentAt).toBeNil()
+    expect(alchemistGroup.ledger().aurifyOn).toBeNil()
+  end)
+
+  it("2. the refusal of a TEMPER sent after an INUNDATE does not mark the INUNDATE refused", function()
+    reset()
+    temper("choleric", 3)
+    sr()                                   -- the round: INUNDATE choleric
+    ran("inundate bob choleric")
+    now = now + 0.2
+    alchemistGroup.ledger().lastHumour = { kind = "temper", at = now }  -- the next round sent a TEMPER
+    fire("450_Humour_Balance_Refused.lua", "You are unable to manipulate another's humours at this time.")
+    expect(alchemistGroup.ledger().inundate.refused).toBeNil()
+    -- and the refusal of the INUNDATE itself still counts
+    reset()
+    temper("choleric", 3)
+    sr()
+    expect(alchemistGroup.ledger().lastHumour.kind).toBe("inundate")
+    ran("inundate bob choleric")
+    fire("450_Humour_Balance_Refused.lua", "You are unable to manipulate another's humours at this time.")
+    expect(alchemistGroup.ledger().inundate.refused).toBeTrue()
+  end)
+
+  it("3. 447 and 448 of another person's line change nothing; our target's still do (any case)", function()
+    reset()
+    temper("choleric", 3); temper("sanguine", 2)
+    fire("447_Inundate.lua", "You inundate Ada's choleric humour, and she screams.")
+    expect(tAffs.choleric).toBe(3)
+    expect(alchemistGroup.ledger().inundate).toBeNil()
+    fire("448_Sanguine_faked.lua", "Ada has not had their sanguine fluid levels sufficiently elevated to permit for wracking of that affliction.")
+    expect(tAffs.sanguine).toBe(2)
+    fire("448_Sanguine_faked.lua", "BOB has not had their sanguine fluid levels sufficiently elevated to permit for wracking of that affliction.")
+    expect(tAffs.sanguine).toBeNil()
+    inundateLine("choleric")
+    expect(tAffs.choleric).toBeNil()
+    expect(alchemistGroup.ledger().inundate.confirmed).toBeTrue()
+  end)
+
+  it("4a. a second INUNDATE run line settles the first pending drain before it overwrites it", function()
+    reset()
+    temper("choleric", 3); temper("sanguine", 2)
+    ran("inundate bob choleric")
+    now = now + 2
+    ran("inundate bob sanguine")
+    expect(tAffs.choleric).toBeNil()
+  end)
+
+  it("4b. the target's ginger does not take from a humour that a pending INUNDATE drained", function()
+    reset()
+    dofile("src_new/scripts/levi_ataxia/levi/ataxia/curing/001_Herbs.lua")
+    predictBal, erAff = function() end, function() end
+    temper("choleric", 3); temper("sanguine", 2)
+    ran("inundate bob choleric")
+    taTempers()
+    expect(tAffs.sanguine).toBe(1)
+    expect(alchemistGroup.tempers("choleric")).toBe(0)
+    now = now + 2
+    expect(alchemistGroup.tempers("choleric")).toBe(0)
+    expect(tAffs.choleric).toBeNil()
+  end)
+
+  it("5. combatQueue takes parry before the round: the round is the frame's pick, parry a TAKEN skip", function()
+    reset()
+    local log, frame = logFrame()
+    -- a round no key started (a prompt, a timer): the alias has made no pick, so combatQueue's is the first
+    local realPick = ataxiaWhy.pick
+    ataxiaWhy.pick = function(name, ...) if tostring(name):find("dispatch", 1, true) then return end return realPick(name, ...) end
+    combatQueue = function()
+      if not frame.pick then ataxiaWhy.pick("parry", "parry left leg") else ataxiaWhy.skip("parry", "TAKEN: x") end
+      return ""
+    end
+    local ok, e = pcall(sr)
+    ataxiaWhy = nil
+    if not ok then error(e) end
+    expect(log.pick == "parry").toBeFalse()
+    expect(frame.pick == "parry").toBeFalse()
+    expect(frame.pickWhy:find("sends", 1, true) ~= nil).toBeTrue()
+    expect(log.skip.parry:find("TAKEN: parry left leg", 1, true) ~= nil).toBeTrue()
+    expect(#sent).toBe(3)
+  end)
+end)
+
 end)
 
 -- Restore every global this file changed or made, also after an early failure.

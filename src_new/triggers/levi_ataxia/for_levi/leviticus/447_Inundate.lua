@@ -33,11 +33,13 @@ mSoundFile: ''
 colorTriggerFgColor: '#000000'
 colorTriggerBgColor: '#000000'
 patterns:
-- pattern: ^You inundate \w+'s (melancholic|sanguine|choleric|phlegmatic) humour(.+).$
+- pattern: ^You inundate (\w+)'s (melancholic|sanguine|choleric|phlegmatic) humour(.+).$
   type: 1
 ]]--
 
-local humour = matches[2]
+local humour = matches[3]
+-- Our INUNDATE of another person says nothing about our target's counts (class_things/006).
+if alchemistGroup and alchemistGroup.isTargetName and not alchemistGroup.isTargetName(matches[2]) then return end
 -- The game confirmed our inundate (class_things/006 counted it from the queue's run line until now).
 if alchemistGroup and alchemistGroup.onInundateLine then alchemistGroup.onInundateLine(humour) end
 if humour == "phlegmatic" then
