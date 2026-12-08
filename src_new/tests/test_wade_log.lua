@@ -1064,6 +1064,27 @@ describe("boon advisor: legendary and immunity boons weigh more (the maintainer,
     expect(by.Calm).toBe(12 + 20 * 0.4)   -- utility + immunityNew x rate
   end)
 
+  -- v4.7.638 review: the cost cut kept half of the legendary 40, so Trainwreck scored +12 (above Restoration's 8).
+  it("a legendary with a cost we are not immune to keeps no rarity: Trainwreck scores below Restoration", function()
+    local by = rank({ Restoration = {}, Trainwreck = { description = "You gain 2% bonus damage for each point of strength, "
+      .. "intelligence and dexterity you have, but you suffer from permanent stuttering.", rarity = "legendary", category = "Offence" } }, tower)
+    expect(by.Trainwreck).toBe(-8)   -- offence 15 + legendary 40 + stat damage 40 = 95; rarity back: 55; cut 28; flat 35
+    expect(by.Restoration).toBe(8)
+  end)
+
+  it("Maklak's Promise with no Bracers of Frost keeps no rarity", function()
+    local S = ataxia.mnemosyne.swarm
+    local savedS, savedG = S and S._bracers, ataxia_bracers
+    if S then S._bracers = function() return nil end end
+    ataxia_bracers = function() return nil end
+    local ok, by = pcall(rank, { ["Maklak's Promise"] = { description = "Non-boss denizens can now be impeded by icewalls.",
+      rarity = "rare", category = "Utility" } }, tower)
+    if S then S._bracers = savedS end
+    ataxia_bracers = savedG
+    expect(ok).toBeTrue()
+    expect(by["Maklak's Promise"]).toBe(12)   -- utility 12 + rare 12, rarity taken back: no bracers, no wall
+  end)
+
   it("Restoration at 30% health outranks a plain legendary Defence boon and Unhurried", function()
     local by = rank({ Restoration = {}, ["Plain Legend"] = { description = "d", rarity = "legendary", category = "Defence" },
                       Unhurried = rows.Unhurried }, tower, function(ctx) ctx.hp = 30 end)

@@ -15,6 +15,9 @@
 - After an outside review: hurt Restoration is `restorationLowHealth` 70 (was 40; 78 at under 50% health), so it still beats a plain
   legendary Defence (70) and Unhurried (60). A boon that gives nothing (an immunity we already have, Gravedigger beside Death's Demise)
   takes its rarity points back. `rerollBelow` is 25 (was 20), so a weak uncommon Offence (20) or rare Utility (24) still hints a reroll.
+- After the Opus review: a boon with a cost we are not immune to takes its rarity back before the cost cut (the cut kept half of the
+  legendary 40: Trainwreck, permanent stuttering, scored +12, above Restoration; now -8, the rule of v4.7.331). Maklak's Promise with no
+  Bracers of Frost, or with the icewall off, takes its rarity back too.
 
 **Why.** The maintainer, on boon screens in a live wade: "immunity boons should be weighted higher, they are very important"; he chose
 "Raise the base from 8 to 20 points, still scaled by how often the affliction comes ... I also add, for each immunity, its own wade-end

@@ -586,10 +586,16 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     elseif ataxia_bracers then frost = ataxia_bracers("frost") end
     if S and S._icewallOn then wallOn = S._icewallOn() else wallOn = frost ~= nil end
     shed = S and S._shedsPursuers and S._shedsPursuers() or false
+    -- It does nothing for us: its rarity counts for nothing either (v4.7.638, as a redundant immunity).
+    local nothing = function()
+      if rar and W.rarity[rar] and W.rarity[rar] ~= 0 then add(r, -W.rarity[rar], "rarity counts for nothing here") end
+    end
     if frost == nil then
       r.effects[#r.effects + 1] = "no Bracers of Frost: no icewall, so it does nothing for us"
+      nothing()
     elseif not wallOn then
       r.effects[#r.effects + 1] = "icewall or leap is off (mnem swarm): no wall, so it does nothing for us"
+      nothing()
     elseif shed then
       r.effects[#r.effects + 1] = "Roll Hide or Terror of the Skies already sheds the followers"
     else
@@ -861,6 +867,10 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     if (r.topExtra or 0) > 0 then
       add(r, -math.floor(r.topExtra + 0.5), "no x3 for our top types: a cost you are not immune to")
     end
+    -- The rarity does not buy a cost either (v4.7.638 review): with legendary at 40 the half that the cut keeps left Trainwreck
+    -- (legendary, permanent stuttering) at +12, above Restoration; the maintainer's rule of v4.7.331 says such a boon scores
+    -- "significantly lower". Taken back BEFORE the cut, so the cut is computed on what is left (Trainwreck: -8).
+    if rar and W.rarity[rar] and W.rarity[rar] ~= 0 then add(r, -W.rarity[rar], "rarity does not buy a cost you are not immune to") end
     local cut = (r.score > 0) and math.floor(r.score * (1 - W.drawbackKeep) + 0.5) or 0
     add(r, -(cut + W.drawbackAffFlat * #costsOpen),
       "costs " .. table.concat(costsOpen, ", ") .. " and you are not immune")
