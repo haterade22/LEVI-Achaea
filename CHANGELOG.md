@@ -29,6 +29,7 @@
   name), a bleed reading under 700 clears BROKENSTAR's readiness, and our target's death (trigger 401) resets the finisher.
   The bleed reading comes from the DISCERN band triggers (`discern_levels/001-008` now pass their band's value too). The
   temp trigger on "You observe .+ [N]" is deleted: the `[N]` is our own cecho, so it never fired.
+- The finisher's WITHDRAW sends `withdraw blade` (ABADMIN: `WITHDRAW BLADE`, `kb/raw/abadmin/twoarts_impale_239.txt`); it sent `withdraw <target>`. The DISCERN band triggers `discern_levels/001-011` call `onBleedingUpdate` only for `isTargeted(matches[2])`, so a DISCERN of a bystander no longer clears our target's bleeding readiness.
 
 **Why.** The maintainer asked for a group offence on `sr` for every class that has none, "using logic to damage them out or
 lock them". Our recorded group deaths were burst damage, and no lock kill is in our group logs (`kb/mechanics/foundations.md`,

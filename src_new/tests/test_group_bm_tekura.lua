@@ -146,7 +146,7 @@ describe("Blademaster sr: the group round (bmsr, mode groupdmg)", function()
     blademaster.state.bladetwistCount = 2
     expect(press(sr)).toBe(Q .. "bladetwist;discern Bob")
     blademaster.onBleedingReady()
-    expect(press(sr)).toBe(Q .. "withdraw Bob;assess Bob")
+    expect(press(sr)).toBe(Q .. "withdraw blade;assess Bob")
     blademaster.onWithdrawSuccess()
     expect(press(sr)).toBe(Q .. "brokenstar Bob;assess Bob")
   end)
@@ -314,6 +314,30 @@ describe("Blademaster: the party hears our knees and our impale", function()
     expect(blademaster.state.bleedingReady).toBeFalse()
     expect(blademaster.state.targetBleeding).toBe(0)
   end)
+  it("discern of a bystander (any of 001-011) leaves our target's bleedingReady and reading alone", function()
+    trigWorld()
+    local D = TRIG .. "discern_levels/"
+    local lines = {
+      ["001_0_Bleeding.lua"] = "You observe that Ada is not bleeding at all.",
+      ["002_1-99_Bleeding.lua"] = "You observe a small amount of blood trickling from minor wounds on Ada's body.",
+      ["007_500-599_Bleeding.lua"] = "You observe great gouts of blood spurting from Ada's many wounds.",
+      ["008_600-699_Bleeding.lua"] = "You observe that the wounds of Ada are bleeding most severely.",
+      ["009_700-799_Bleeding.lua"] = "You observe heavy torrents of lifeblood spilling from Ada's near-fatal wounds.",
+      ["010_800-899_Bleeding.lua"] = "You observe great rivers of blood running from the open wounds of Ada.",
+      ["011_900+_Bleeding.lua"] = "You observe that Ada will shortly bleed to death.",
+    }
+    for f, text in pairs(lines) do
+      blademaster.state.bleedingReady, blademaster.state.targetBleeding = true, 800
+      tAffs.bleed = 800
+      fire(D .. f, text)
+      expect(blademaster.state.bleedingReady).toBeTrue()
+      expect(blademaster.state.targetBleeding).toBe(800)
+    end
+    -- and our target's own reading still updates it
+    fire(D .. "007_500-599_Bleeding.lua", "You observe great gouts of blood spurting from Bob's many wounds.")
+    expect(blademaster.state.bleedingReady).toBeFalse()
+  end)
+
 
   it("005 makes no temp trigger on our own [N] cecho (it never fired)", function()
     trigWorld()

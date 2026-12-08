@@ -45,4 +45,5 @@ ataxiaTemp.coagulateAff = nil
 
 -- BM Brokenstar phase engine callback (900+ bleed = ready for brokenstar)
 if blademaster and blademaster.onBleedingReady then blademaster.onBleedingReady() end
-if blademaster and blademaster.onBleedingUpdate then blademaster.onBleedingUpdate(tAffs.bleed) end
+-- Only our target's reading counts: a DISCERN of a bystander must not clear our target's bleedingReady.
+if blademaster and blademaster.onBleedingUpdate and isTargeted and isTargeted(matches[2]) then blademaster.onBleedingUpdate(tAffs.bleed) end

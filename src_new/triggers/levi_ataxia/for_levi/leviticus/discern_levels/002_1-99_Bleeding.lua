@@ -51,4 +51,5 @@ end
 ataxiaTemp.coagulateAff = nil
 -- The Blademaster finisher reads this band (005 onBleedingUpdate): under 700 BROKENSTAR is not ready. The band's
 -- middle, not tAffs.bleed (which only ever rises here). Second review, 2026-12-08.
-if blademaster and blademaster.onBleedingUpdate then blademaster.onBleedingUpdate(50) end
+-- Only our target's reading counts: a DISCERN of a bystander must not clear our target's bleedingReady.
+if blademaster and blademaster.onBleedingUpdate and isTargeted and isTargeted(matches[2]) then blademaster.onBleedingUpdate(50) end

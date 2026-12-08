@@ -1750,7 +1750,7 @@ function blademaster.buildFinisherCombo(phase)
 
   elseif phase == "withdraw" then
     -- Withdraw blade before brokenstar
-    combo = "withdraw " .. target
+    combo = "withdraw blade"   -- ABADMIN: WITHDRAW BLADE (kb/raw/abadmin/twoarts_impale_239.txt), no target
 
   elseif phase == "brokenstar" then
     -- Execute the kill!
