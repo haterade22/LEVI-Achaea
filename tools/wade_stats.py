@@ -948,13 +948,14 @@ def shield_rates(data):
     `wades` the distinct wades, `used` the cells with a pick in SHIELD_PICKS (once per cell, however many picks), `rate` = used /
     ripples. The Maran card has no decision row, so it is not counted. A boon that takes shields away (Reckless Rage) is charged by
     this rate (014 W.shieldsLostPerShare).
-    Left out: a cell with no ripple row; a whole wade whose recorded ripples have a gap between its first and last decision ripple
+    Left out: a cell with no started ripple row; a whole wade whose started ripples have a gap between its first and last decision ripple
     (wade_db.join_decisions folds the decisions of an unrecorded ripple into the latest recorded one); and the cells in which the
     basher refuses a shield by design (Reckless Rage held, an affix of NO_SHIELD_AFFIXES), since there no shield could be used."""
     cls = {w["id"]: w["class"] for w in data["wades"]}
     recorded = collections.defaultdict(set)
     for r in data.get("ripples") or []:
-        recorded[r["wade"]].add(r["ripple"])
+        if r.get("started"):     # a row with no start gets no decisions: join_decisions folds them into the ripple before it
+            recorded[r["wade"]].add(r["ripple"])
     span = collections.defaultdict(list)
     for d in data.get("decisions") or []:
         span[d["wade"]].append(d["ripple"])

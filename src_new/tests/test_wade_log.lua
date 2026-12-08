@@ -1655,7 +1655,7 @@ describe("boon advisor: what an offence boon does to our hits (shown, never scor
 
   -- RECKLESS RAGE (the maintainer's rule for boon scores: count first, then weigh by usage). Wade 198 died at ripple 40 after the advisor
   -- recommended it at ripple 4 and charged nothing for the lost shields. The charge is 20 + rate x 200, at most 90; below 20 recorded
-  -- ripples of the class it is the guess 50 (Magi and Runewarden together, 15%: 22 of 147 ripples, 6 wades).
+  -- ripples of the class it is the guess 50 (Magi and Runewarden together, 15%: 17 of 116 ripples, 4 wades).
   local RAGE = { ["Reckless Rage"] = "Deal 10% more damage but you can no longer benefit from shields, prismatic barriers, or blood barriers." }
   local PLAIN = { ["Reckless Rage"] = "Deal 10% more damage." }
   local function shieldIns(rate, n)

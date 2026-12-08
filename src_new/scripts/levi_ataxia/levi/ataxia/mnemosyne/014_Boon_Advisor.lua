@@ -128,7 +128,7 @@ M.BOON_WEIGHTS = {
   shieldsLostMost = 90,
   shieldsLostLeast = 20,       -- fewer recorded ripples than this for the class: use shieldsLostGuess
   shieldsLostWades = 3,        -- ...or fewer wades than this
-  shieldsLostGuess = 50,       -- Magi and Runewarden together, 2026-12-08: 22 of 147 ripples (15%), 6 wades: 20 + 200 x 0.15
+  shieldsLostGuess = 50,       -- Magi and Runewarden together, 2026-12-08: 17 of 116 ripples (15%), 4 wades: 20 + 200 x 0.15
   focusStupidity = 15,      -- the stupidity cost at a rate of immunityShare (it scales like an immunity, immunityLeast to immunityMost)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more

@@ -1694,7 +1694,8 @@ class CritAndProcs(unittest.TestCase):
         d = lambda w, rip, kind, sys="basher", what="shield": {"wade": w, "ripple": rip, "kind": kind, "sys": sys, "what": what}
         data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 3}, {"id": 2, "class": "Magi", "last_ripple": 1},
                           {"id": 3, "class": "Bard", "last_ripple": 1}],
-                "ripples": [{"wade": 1, "ripple": n} for n in (1, 2, 3)] + [{"wade": 2, "ripple": 1}, {"wade": 3, "ripple": 1}],
+                "ripples": [{"wade": 1, "ripple": n, "started": 10.0 * n} for n in (1, 2, 3)]
+                + [{"wade": 2, "ripple": 1, "started": 50.0}, {"wade": 3, "ripple": 1, "started": 60.0}],
                 "boons": [], "affixes": [],
                 "decisions": [d(1, 1, "pick"), d(1, 1, "pick", "basher", "bloodshield"),   # two picks, one cell
                               d(1, 2, "hold"),                                              # a non-pick: in the denominator only
@@ -1711,7 +1712,8 @@ class CritAndProcs(unittest.TestCase):
     def shield_data(self):
         d = lambda w, rip, kind="pick": {"wade": w, "ripple": rip, "kind": kind, "sys": "basher", "what": "shield"}
         return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 4}, {"id": 2, "class": "Magi", "last_ripple": 3}],
-                "ripples": [{"wade": 1, "ripple": n} for n in (1, 2, 3, 4)] + [{"wade": 2, "ripple": n} for n in (1, 2, 3)],
+                "ripples": [{"wade": 1, "ripple": n, "started": 100.0 * n} for n in (1, 2, 3, 4)]
+                + [{"wade": 2, "ripple": n, "started": 1000.0 + n} for n in (1, 2, 3)],
                 "boons": [], "affixes": [],
                 "decisions": [d(1, 1), d(1, 2, "hold"), d(1, 3), d(1, 4), d(2, 1, "hold")]}
 
@@ -1723,6 +1725,9 @@ class CritAndProcs(unittest.TestCase):
         data = self.shield_data()
         data["ripples"] = [r for r in data["ripples"] if (r["wade"], r["ripple"]) != (1, 4)]    # the last decision ripple has no row: also a gap
         self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 1, "wades": 1, "used": 0, "rate": 0.0})
+        data = self.shield_data()      # wade 194 of 2026-12-05: the row is there, but with no start (its decisions fold into the ripple before)
+        data["ripples"][2]["started"] = None
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 1, "wades": 1, "used": 0, "rate": 0.0}, "a row with no start is a gap")
 
     def test_shield_rates_leave_out_the_cells_where_a_shield_is_refused_by_design(self):
         data = self.shield_data()
