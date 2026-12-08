@@ -207,7 +207,7 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     expect(ataxia.updater._installError).toBe(nil)
   end)
 
-  it("gives up after a minute of save refusals, and says why", function()
+  it("gives up after 15 save refusals, and says why", function()
     reset()
     installPackage = function(path)
       calls[#calls + 1] = "install " .. path
@@ -215,10 +215,76 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     end
     downloaded()
     runTimers()
-    expect(installs()).toBe(60)
+    expect(installs()).toBe(15)
     expect(echoed("Mudlet said: " .. SAVING)).toBe(true)
+    expect(echoed("Retry SYSUPDATE")).toBe(false) -- the alias went with the package
     expect(read(PACKAGE)).toBe("package")
     expect(ataxia.updater._pendingInstall).toBe(nil)
+  end)
+
+  it("stops trying when the player installs by hand while it waits, so no second copy comes", function()
+    reset()
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      if installs() == 2 then ataxia.updater.onInstalled("sysInstallPackage", "Book_of_Leviticus") end -- by hand
+      return nil, SAVING
+    end
+    downloaded()
+    runTimers()
+    expect(installs()).toBe(2)
+    expect(echoed("did NOT complete")).toBe(false)
+    expect(ataxia.updater._pendingInstall).toBe(nil)
+  end)
+
+  it("tries once for a reason that is not a save, also one with 'save' in its path, a throw or a bare false", function()
+    for _, case in ipairs({
+      { answer = function() return nil, "cannot read C:/saves/Levi_update.mpackage" end, said = "cannot read C:/saves/Levi_update.mpackage" },
+      { answer = function() error("boom") end, said = "boom" },
+      { answer = function() return false end, said = "installPackage returned false" },
+    }) do
+      reset()
+      installPackage = function(path)
+        calls[#calls + 1] = "install " .. path
+        return case.answer()
+      end
+      downloaded()
+      runTimers()
+      expect(installs()).toBe(1)
+      expect(echoed("Mudlet said: ")).toBe(true)
+      expect(echoed(case.said)).toBe(true)
+      expect(read(PACKAGE)).toBe("package")
+    end
+  end)
+
+  it("shows the note of an accepted install when its event never comes", function()
+    reset()
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      return true, "deferred until the save is done"
+    end
+    downloaded()
+    runTimers()
+    expect(echoed("did NOT complete")).toBe(true)
+    expect(echoed("Mudlet said: deferred until the save is done")).toBe(true)
+  end)
+
+  it("runs one update at a time, and a mark from a dead session does not block", function()
+    reset()
+    local realDownload, realEpoch, realEcho = downloadFile, getEpoch, ataxia_Echo
+    local downloads, said, clock = 0, {}, 1000
+    downloadFile = function() downloads = downloads + 1 end
+    getEpoch = function() return clock end
+    ataxia_Echo = function(s) said[#said + 1] = s end
+    ataxia.updater._busyUntil = nil
+    ataxia.updater.doUpdate()
+    ataxia.updater.doUpdate()
+    expect(downloads).toBe(1)
+    expect(table.concat(said, "\n"):find("An update runs already", 1, true) ~= nil).toBe(true)
+    clock = 1000 + 181 -- the first one died: the mark is old
+    ataxia.updater.doUpdate()
+    expect(downloads).toBe(2)
+    ataxia.updater._busyUntil = nil
+    downloadFile, getEpoch, ataxia_Echo = realDownload, realEpoch, realEcho
   end)
 
   it("still updates if the backup fails, and says so", function()

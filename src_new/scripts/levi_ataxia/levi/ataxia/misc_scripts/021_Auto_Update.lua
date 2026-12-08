@@ -26,9 +26,16 @@ local BACKUP_KEEP = 3
 local UNINSTALL_MAX_TRIES = 30
 -- Seconds that a good install can take after the first look at it.
 local FINISH_MAX_TRIES = 30
--- Mudlet refuses installPackage too while a profile save runs. A big profile with its 10 MB backup took longer than one
--- refusal (Mike, 2026-12-08), so the install retries once a second, for one minute.
-local INSTALL_MAX_TRIES = 60
+-- Mudlet refuses installPackage too while a profile save runs (see installDownload): 15 tries, 2 s apart.
+local INSTALL_MAX_TRIES = 15
+local INSTALL_RETRY_SECONDS = 2
+
+-- Mudlet's two refusals for a running save (TLuaInterpreter, 5.1.1): "a profile save is still in progress, try again
+-- later" (install) and "a profile save is in progress, try again once it has finished" (uninstall). Not just "save":
+-- another reason can hold a path with that word in it.
+local function savingRefusal(text)
+  return type(text) == "string" and text:lower():find("profile save", 1, true) ~= nil
+end
 
 local function installed(name)
   for _, p in ipairs(getPackages and getPackages() or {}) do
@@ -88,7 +95,17 @@ function ataxia.updater.checkVersion()
   downloadFile(ataxia.updater.versionFile, VERSION_URL)
 end
 
+-- One update at a time: a second run would uninstall what the first one installed. By the time, because `ataxia` is
+-- saved to disk and a mark from a session that died must not block the next update.
+local BUSY_SECONDS = 180
+local function now() return (getEpoch and getEpoch()) or os.time() end
+
 function ataxia.updater.doUpdate()
+  if ataxia.updater._busyUntil and now() < ataxia.updater._busyUntil then
+    ataxia_Echo("An update runs already. Wait for its result.")
+    return
+  end
+  ataxia.updater._busyUntil = now() + BUSY_SECONDS
   ataxia.updater.packageFile = getMudletHomeDir() .. "/Levi_update.mpackage"
   ataxia_Echo("Downloading the latest version of The Book of Leviticus...")
   ataxia_Echo("The update replaces every edit inside " .. ataxia.updater.packageName() .. ". Your own folders stay. A backup is saved first.")
@@ -124,12 +141,12 @@ function ataxia.updater.swapPackage(tries)
   for _, name in ipairs({ OLD_NAME, NEW_NAME }) do
     if name == OLD_NAME or installed(name) then
       local removed, err = uninstallPackage(name)
-      if not removed and type(err) == "string" and err:find("save") then busy = true end
+      if not removed and savingRefusal(err) then busy = true end
     end
   end
   if busy then
     if tries >= UNINSTALL_MAX_TRIES then
-      ataxia.updater._pendingInstall = nil
+      ataxia.updater._pendingInstall, ataxia.updater._busyUntil = nil, nil
       cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Update stopped: a profile save did not finish.\n")
       cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>The old version is still installed. Try SYSUPDATE again.\n\n")
       return
@@ -141,24 +158,37 @@ function ataxia.updater.swapPackage(tries)
 end
 
 -- Mudlet gives the answer of installPackage only as its return value (TLuaInterpreter::installPackage, 5.1.1): nil and
--- "a profile save is still in progress, try again later" while a save runs past its wait, or nil and another reason.
--- Until v4.7.639 the updater dropped that answer: the package was uninstalled, nothing was installed, and the player saw
--- only "did NOT complete" 30 s later, with no reason (Mike, 2026-12-08: "the sysupdate command unstills but doesnt install
--- the latest package"). An older Mudlet returns nothing at all, so only a stated reason counts as a refusal.
+-- "a profile save is still in progress, try again later" when a save has not reported its end 1 s after its writes, or nil
+-- and another reason. Until v4.7.639 the updater dropped that answer: the package was uninstalled, nothing was installed,
+-- and the player saw only "did NOT complete" 30 s later, with no reason (Mike, 2026-12-08: "the sysupdate command unstills
+-- but doesnt install the latest package"). Which refusal he got is not known: the next one is shown. An older Mudlet
+-- returns nothing at all, so `nil` without a reason is no refusal; `false` is one.
+-- Each refused try can hold Mudlet's screen for up to 1 s (Host::waitForProfileSave), so the tries are 2 s apart and few.
 function ataxia.updater.installDownload(tries)
   tries = tries or 1
   local path = ataxia.updater._pendingInstall
   if not path then
     return
   end
+  -- An install by hand while this waited (Mike did one, 37 s after the uninstall): installing the download too would
+  -- make a second copy.
+  if ataxia.updater._installOk then
+    ataxia.updater.finishInstall(FINISH_MAX_TRIES)
+    return
+  end
   local called, ok, err = pcall(installPackage, path)
-  if called and (ok or err == nil) then
+  if called and (ok or (ok == nil and err == nil)) then
+    if type(err) == "string" and err ~= "" then ataxia.updater._installNote = err end
     tempTimer(1, [[ if ataxia and ataxia.updater and ataxia.updater.finishInstall then ataxia.updater.finishInstall() end ]])
     return
   end
-  local why = tostring(called and err or ok)
-  if called and why:find("save") and tries < INSTALL_MAX_TRIES then
-    tempTimer(1, "ataxia.updater.installDownload(" .. (tries + 1) .. ")")
+  local why = called and tostring(err or ("installPackage returned " .. tostring(ok))) or tostring(ok)
+  if called and savingRefusal(why) and tries < INSTALL_MAX_TRIES then
+    if tries == 1 then
+      ataxia_Echo("Mudlet is still saving the profile. The install waits for it, up to "
+        .. (INSTALL_MAX_TRIES * INSTALL_RETRY_SECONDS) .. " seconds.")
+    end
+    tempTimer(INSTALL_RETRY_SECONDS, "ataxia.updater.installDownload(" .. (tries + 1) .. ")")
     return
   end
   ataxia.updater._installError = why
@@ -188,6 +218,7 @@ function ataxia.updater.onDownloadDone(_, filename)
     -- Function closures get destroyed with uninstallPackage; string lambdas survive.
     ataxia.updater._pendingInstall = ataxia.updater.packageFile
     ataxia.updater._installOk = false
+    ataxia.updater._installError, ataxia.updater._installNote = nil, nil
     if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
     local backup, why = ataxia.updater.backupProfile()
     ataxia.updater._backupPath = backup
@@ -232,10 +263,10 @@ function ataxia.updater.finishInstall(tries)
     tempTimer(1, "ataxia.updater.finishInstall(" .. (tries + 1) .. ")")
     return
   end
-  ataxia.updater._pendingInstall = nil
+  ataxia.updater._pendingInstall, ataxia.updater._busyUntil = nil, nil
   ataxia.updater.reportBackup()
-  local why = ataxia.updater._installError
-  ataxia.updater._installError = nil
+  local why = ataxia.updater._installError or ataxia.updater._installNote
+  ataxia.updater._installError, ataxia.updater._installNote = nil, nil
   if ataxia.updater._installOk then
     os.remove(path)
   else
@@ -244,7 +275,8 @@ function ataxia.updater.finishInstall(tries)
       cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Mudlet said: " .. why .. "\n")
     end
     cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>The package file was kept at: " .. path .. "\n")
-    cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Retry SYSUPDATE, or install that file manually via the Package Manager.\n\n")
+    -- Not "retry SYSUPDATE": that alias went with the package.
+    cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Install that file by hand: Package Manager, then Install. SYSUPDATE comes back with it.\n\n")
   end
 end
 
