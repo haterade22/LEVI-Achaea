@@ -10,7 +10,8 @@ checked against its death log and the wade database before the release:
   shields, prismatic barriers, or blood barriers". Wade 198 claimed it at ripple 4, and at ripple 40 the shield-safe stand
   held us for 6.8 s with no shield; we left at 26% and died. New `ataxiaBasher_recklessRage()` (basher/001): in the tower,
   with the boon in this run's claims, the shield-safe stand, the ordinary last stand, the round's danger-level shield and
-  the bloodshield all refuse with a reason, as under Bravado, so the escape ladder leaves instead.
+  the bloodshield and the Maran card (a prismatic barrier) all refuse with a reason, as under Bravado, so the escape
+  ladder leaves instead.
 - **A leg tumble is sent again as a leap when the leg mends** (death 16:44, ripple 26). The escape queued a 4 s tumble for
   a broken leg; the leg healed while we were off balance, and the tumble still went out and kept us in the room for two
   rounds (14,828 damage). `S._checkMoveWatch` (mnemosyne/009) now asks again while the move cannot fire, once.

@@ -2963,7 +2963,8 @@ function ataxiaBasher_assembleAttack()
   local maranReady = ((getEpoch and getEpoch() or 0) - (tonumber(ataxiaTemp.maranAt) or -math.huge)) >= 65
   -- BRAVADO kills prismatic barriers (v4.7.206), and Maran charges regenerate ONE PER HOUR --
   -- so drawing one under the affix spends an hour of regeneration on nothing at all.
-  if ataxiaBasher_bravado() then maranReady = false end
+  -- The Reckless Rage boon names prismatic barriers too (v4.7.635).
+  if ataxiaBasher_bravado() or ataxiaBasher_recklessRage() then maranReady = false end
   -- NO CHARGE COUNT HERE. The old count table said 3 at every login and nothing wrote to it, so this never
   -- asked one. The count of the deck manager (ldm) does not grow back by the hour, so an old 0 would keep the
   -- emergency barrier off. An empty card costs one round in 65 s.

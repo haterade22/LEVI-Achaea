@@ -275,7 +275,9 @@ function ataxiaBasher_mnemLdeckPick(t, stamps)
       -- BRAVADO ("unable to benefit from ... prismatic barriers", v4.7.206) makes Maran's
       -- 5000hp barrier do nothing. These charges regenerate ONE PER HOUR, so this is the
       -- single most wasteful draw the layer could make under that affix.
-      want = not mnemBravado and hp ~= nil and hp <= (tonumber(cfg.maranAt) or 20)
+      -- The Reckless Rage boon names prismatic barriers too (v4.7.635, basher/001 ataxiaBasher_recklessRage).
+      local reckless = ataxiaBasher_recklessRage and ataxiaBasher_recklessRage()
+      want = not mnemBravado and not reckless and hp ~= nil and hp <= (tonumber(cfg.maranAt) or 20)
     elseif card.key == "Seasone" then
       -- `aconfig seasone` (configs/011) is the player's switch for this draw. It was stored and
       -- never read until 2026-12-07; nil (never set) counts as on, the install default.

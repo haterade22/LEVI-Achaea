@@ -420,6 +420,19 @@ describe("Bravado kills the Maran draw", function()
   end)
 end)
 
+-- RECKLESS RAGE (v4.7.635): the boon's text names "prismatic barriers", as Bravado does.
+describe("Reckless Rage kills the Maran draw", function()
+  it("refuses Maran while the boon is held, and takes the elixir instead", function()
+    local saved = ataxiaBasher_recklessRage
+    reset(); mnemBravado = false; ataxia.vitals.hpp = 15
+    ataxiaBasher_recklessRage = function() return true end
+    local ok, got = pcall(pick)
+    ataxiaBasher_recklessRage = saved
+    expect(ok).toBeTrue()
+    expect(got).toBe("Seasone")
+  end)
+end)
+
 -- Restore shared state for whoever runs after us (files share one Lua state).
 getEpoch = _epoch
 target, secondTarget = nil, nil

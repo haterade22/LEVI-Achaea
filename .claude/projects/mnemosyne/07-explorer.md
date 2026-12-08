@@ -665,7 +665,7 @@ Bounded by `S.PULL_RETRIES`, hold re-armed on each retry.
 `legTumble` when it chose a tumble because a leg was out (`S.moveVerb`, "one leg out: tumble").
 While the move cannot fire (off balance, stunned, bound), `S._checkMoveWatch` asks `S.moveVerb`
 again; when no leg is out and the answer is no longer "tumble", it sends the move once more through
-the same sender (`cq all`, then the leap or the mountjump). That re-send spends none of the
+the same sender (`cq all`, then the leap or the mountjump; in Maklak's Promise wall mode it points the wall first, about 2.45 s of equilibrium, still faster than the 4 s tumble). That re-send spends none of the
 `MOVE_RESENDS` and happens once. A tumble chosen for ice, Roll Hide under Prey or `leap = false`
 stays a tumble. Why: the death of 2026-12-07 16:44, ripple 26: the leg healed at 23.1 while we were
 off balance, the queued 4 s tumble still went out at 24.0, and two rounds in the room took 14,828 hp.

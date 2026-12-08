@@ -990,7 +990,7 @@ helper, or is inside a helper.
   reason is in `.claude/projects/mnemosyne/07-explorer.md`, "One reader").
 - **Shields and barriers under Bravado** were already refused before this change
   (`ataxiaBasher_bravado()` in the last stand, the safe stand, bloodshield, Maran and the Legend
-  Deck).
+  Deck). The Reckless Rage boon gets the same refusals since v4.7.635 (`ataxiaBasher_recklessRage()`).
 - **Recklessness counts as permanent under Bravado.** `M._permanentAffsFrom` reads "perpetual(ly)",
   so recoveries no longer wait for it to clear, and `ataxia_prioRecklessness` does not put it first.
 - **Echoes.** "HEALTH HIDDEN (why): ... Using an estimate: hp/max (pct%; source; sip line N% (src))."
