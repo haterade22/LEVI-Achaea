@@ -1,0 +1,89 @@
+# Plan: kind bands for the boon advisor (decided by debate, waits for the maintainer)
+
+Status (2026-12-08): the debate folder (rounds.md, sim/sim.md, the replay code in sim/, v1-v6) is kept outside git at
+`C:/Users/mikew/source/repos/Achaea/boon-review/debate/`; the paths below are relative to it. Decided by the boon debate (`docs/reviews/boon-debate-2026-12-08.md`); NOT built. The maintainer
+reads `boon-review/boon-weights.html` (outside git) and pastes his comments; nothing is built before they come.
+Then it is built in `mnemosyne/014_Boon_Advisor.lua` behind `ataxia.settings.mnemBandRank`.
+
+The decided version (v6 of the debate), verbatim:
+
+## Version 6 (final, round 5): kind bands, Defence above Immunity, Dead first, a Costly band
+
+Rulings: rounds.md. Replay and tests: sim/sim.md (round 3; baseline ties by name; replay key `v4`).
+
+## The rule
+
+Sort by `(band, inner)`, highest first; ties by name. Test in this order; the first match sets the band:
+
+| band | kind | who |
+|---|---|---|
+| 0 | Dead | conflicts with a held boon, inert, an immunity we already have with no other parsed benefit, Death's Demise or Gravedigger voided by the other |
+| 5 | Health | Death's Demise, Gravedigger, and their echoes |
+| 4.5 | Restoration, hurt | under 50% health (untested: the replay has no health) |
+| 0.75 | Restoration | not hurt (it restores once: wasted at full health) |
+| 0.5 | Costly | a permanent affliction we are not immune to, no moss/potash healing, lost shields, or a bad class synergy; stat trades stay inner; no move |
+| 4 | Legendary | library rarity `legendary` |
+| 3 | Defence | library category `Defence`; Maklak's Promise when its escape-wall rule applies |
+| 2 | Immunity | grants an immunity to an affliction that we do not have now |
+| 1 | Other | Offence, Utility, AOE, unknown, not in the library |
+
+Inner = today's `M.scoreBoon` score minus the category part and the Death's Demise/Gravedigger top tier; in band 4
+also minus a legendary or mythical rarity and its "rarity does not buy a cost" cancel. Every other part stays.
+
+Moves (clipped to -1..+1; any -1 wins; bands 0, 0.5, 0.75, 4.5 and 5 never move):
+1. Verdict (`tools/wade_stats.py`, sure >= 0.90, held in >= 10 wades): good +1 (not with a bad class synergy), bad -1
+   (not when move 3 applies). A bad verdict on band 1: -30 inner.
+2. Obligate Carnivore not held: +1.
+3. An immunity that ends a permanent affliction we carry: +1 (rare; not replayable).
+4. Band 4 never enters band 5: a +1 there is +30 inner.
+
+Pick count: shown on each row, never scored.
+
+Reroll hint: every option Dead, or the best is band 0.5 or 0.75, or it is band 1 with an old score under
+`rerollBelow` or a bad verdict.
+
+Live (main 014): band 0 sets `r.blocked` (also a voided DD/GD, 014:555, and a redundant immunity, 014:716); each row
+shows its band; the margin reads "band X vs band Y", or the inner gap in one band (today's 014:1395 prints a negative
+gap); the herb-healing cost skips a held boon's echo (014:766); the band tables are file locals (a table on `M` is
+saved and merged back at login, 014:912). Off: `ataxia.settings.mnemBandRank = false`.
+
+## The measured result (sim/sim.md, out of sample, post-selection)
+
+Paired diff: on screens where the top differs from today's, the new top minus today's top. Matched = held minus
+ripple-matched wade ends; per 100 = wade ends per 100 ripples held. Negative = fewer ends. 95% = bootstrap over wades.
+Both splits shaped the design for five rounds, so the intervals are not a validation. The replay's static top
+matches the live advisor on 102 of 140 logged screens (72.9%).
+
+| version (sim key) | split | changed | agrees | matched [95%] | per 100 [95%] | costly / dead tops |
+|---|---|---|---|---|---|---|
+| today, ties by name (`current`) | both | 0 | 59-60% | 0 | 0 | 6 / 4, 0 |
+| maintainer's order as bands (`plan_1`) | A / B | 764 / 707 | 58% / 59% | +0.62 [+0.34,+0.89] / +0.30 [+0.05,+0.56] | +0.18 / +0.39 | 15 / 18, 6 / 1 |
+| v6 with Immunity above Defence (`v4_swap`) | A / B | 621 / 587 | 58% / 58% | +0.55 [+0.26,+0.87] / +0.35 [+0.07,+0.68] | +0.14 [-0.04,+0.32] / +0.59 [+0.38,+0.83] | 0 / 0 |
+| **v6** (`v6`, sim.md "Final v6") | A / B | 618 / 622 | 57% / 56% | **-0.36 [-0.69,-0.04] / -0.55 [-0.76,-0.34]** | -0.28 [-0.47,-0.09] / -0.16 [-0.33,+0.03] | 0 / 0 |
+
+Over all screens, per 100: 5.55 against today's 5.61 (-0.06). The band-4 cap, the rarity cancel, the Gravedigger
+rarity, the Outlaw case and the redundant-immunity rule change no replayed screen or are untested (rare). Selection
+is not ruled out: after a DECLINED immunity screen, wade ends are 0.78 of expected [0.51, 1.16]; late minus early
+after the first immunity +0.52 [-0.55, +1.61]; test (b) is invalid (no wade can end before its pick). Defence
+above Immunity is the replay's answer, not proof.
+
+Not in the replay: health, the wade log's shares (020), armour (Forgeweaver), the combo catalogue, clear time, a
+pick's effect on later screens and on how deep the wade goes, rerolls, multi-take screens, quits (stored as losses),
+downsides the advisor does not parse (Catastrophic Mixture, Pain Procrastinator, Stone Stomach). Class is inferred
+for 189 of 201 wades. The player sees each band, so a live test is not blind and he can copy it on off wades.
+
+## The live trial (a guardrail, not proof)
+
+Only while `mnemBandRank` is unset: each wade draws its arm at its first screen, in pairs (on, off; then off, on)
+inside (class, season), stored on the run (`M.run.bandRank`); the trial never writes the setting. Primary: on minus
+off, wade ends per 100 ripples, a marked quit counted as an end, bootstrap over wades; quit share printed by arm.
+At 40 and 80 wades (at least 15 a side): later draws go off if that interval is wholly above 0, or if the on-arm
+override rate on screens where the two tops differ minus the off-arm rate on such screens is wholly above 0. The
+maintainer decides from the page; 80 wades see only a large harm (about +-2.4 per 100).
+
+## Edge cases
+
+- Death's Demise and Gravedigger on one screen: both band 5; once one is held, the other is Dead.
+- A legendary immunity (Unhurried): band 4. A costly legendary: band 0.5 (more than one band down: the maintainer's
+  rule of v4.7.331 on an uncurable cost, against his "one band": his choice on the page).
+- Season 3 (2026-12-18): a boon whose text changes loses its verdict move until it has new wades.
