@@ -672,6 +672,16 @@ function rw2h.dispatch(press)
   if getLockingAffliction then getLockingAffliction() end
   if checkTargetLocks then checkTargetLocks() end
 
+  -- combatQueue() BEFORE the decision (as Shaman and Psion, 2026-12-08 review): on Deliverance it calls the party
+  -- off, sends `cq all` and `nt`, and a round built before it went out at the old target.
+  local before = target
+  local pre = combatQueue()
+  if tdeliverance == true or target ~= before then
+    wHold("rw2h.dispatch: Deliverance on %s (combatQueue called a new target: %s); no round this press",
+      tostring(before), tostring(target))
+    return
+  end
+
   local r = rw2h.decide()
   local sp = ataxia.settings.separator or ";"
   if wTop() then
@@ -697,7 +707,7 @@ function rw2h.dispatch(press)
       rw2h.modeName(), rw2h.frac("skullfractures"), rw2h.frac("crackedribs"), rw2h.frac("wristfractures"), rw2h.frac("torntendons"),
       tostring(ataxiaTemp.parriedLimb or "none"), tostring(rw2h.hasAff("prone")), tostring(rw2h.legBroken()), r.focus and (" | focus " .. tostring(r.focus)) or "")
   end
-  rw2h.sendAttack(combatQueue() .. table.concat(r.parts, sp), r.falcon)
+  rw2h.sendAttack(pre .. table.concat(r.parts, sp), r.falcon)
   s.lastWeapon = r.weapon
   if r.empoweredFor then s.empoweredFor = r.empoweredFor end
   if r.overwhelm then s.overwhelmPrimed = true end
@@ -714,13 +724,16 @@ function rw2h.manual(code, weapon)
   local map = { ll = "left leg", rl = "right leg", la = "left arm", ra = "right arm", hh = "head", tt = "torso" }
   local limb = map[code]
   if not limb or not target then return end
+  local before = target
+  local pre = combatQueue()
+  if tdeliverance == true or target ~= before then return rw2h.echo("Deliverance: no hit on " .. tostring(before)) end
   local r = newRound()
   if not decideShared(r) then
     use(r, weapon)
     hitLimb(r, limb, rw2h.stackFocus())
   end
   add(r, "assess " .. target)
-  rw2h.sendAttack(combatQueue() .. table.concat(r.parts, ataxia.settings.separator or ";"))
+  rw2h.sendAttack(pre .. table.concat(r.parts, ataxia.settings.separator or ";"))
   rw2h.state.lastWeapon = r.weapon
   if r.empoweredFor then rw2h.state.empoweredFor = r.empoweredFor end
 end

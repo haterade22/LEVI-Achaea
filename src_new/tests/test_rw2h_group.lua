@@ -568,6 +568,42 @@ describe("rw2h group: deep review fixes", function()
   end)
 end)
 
+-- combatQueue() runs before the decision (2026-12-08 review of the Alchemist round, the same order here): on
+-- Deliverance it sends `cq all` and `nt`, and the round built before it went out at the old target.
+describe("rw2h group: Deliverance (combatQueue before the decision)", function()
+  local function deliverance()
+    combatQueue = function() sent[#sent + 1] = "cq all"; target = "Ada"; return "" end
+  end
+  local function noAttack()
+    for _, s in ipairs(sent) do
+      if has(s, "queue addclearfull") then error("an attack went out: " .. s) end
+    end
+  end
+
+  it("sr: combatQueue's new target holds the round; no attack at Bob", function()
+    reset()
+    sr()
+    expect(sent[#sent]).toBe("battlefury perceive Bob")
+    rw2h.onPerceiveHeader("Bob")
+    deliverance()
+    local ok, e = pcall(rw2h.onPerceiveDone)
+    combatQueue = function() return "" end
+    if not ok then error(e) end
+    expect(sent[#sent]).toBe("cq all")
+    noAttack()
+  end)
+
+  it("the manual limb keys too", function()
+    reset()
+    deliverance()
+    local ok, e = pcall(rw2h.manual, "ll", "bastard")
+    combatQueue = function() return "" end
+    if not ok then error(e) end
+    expect(sent[#sent]).toBe("cq all")
+    noAttack()
+  end)
+end)
+
 -- Restore every global this file changed or made.
 for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end

@@ -20,14 +20,28 @@
   Triggers 449-453 ("Get Humour Levels") held these patterns under a parent that was switched off, so they never ran: deleted.
 - `combatQueue()`: the Alchemist's fly chase `educe lead <t>` now ends with the separator (the next command was glued to it).
 - The style guide's class tag list has `[alch]`. The tutorial's "With another class" lesson names the Alchemist.
+- Review fixes (Gemini share, then an Opus deep review):
+  - The run line of our INUNDATE only marks it pending; trigger 447 still reads the count (a phlegmatic inundate gave no
+    afflictions, because the count was gone before 447 ran). No 447 line within 1 s: the count is cleared as a GUESS. New
+    trigger 450 reads "You are unable to manipulate another's humours at this time.": a refused inundate keeps its count.
+  - `combatQueue()` runs before the decision, in the Alchemist round AND in the released Two Handed round
+    (`rw_2h/001`, dispatch and the manual limb keys): on Deliverance it sends `cq all` and `nt`, and the round built
+    before it went out at the old target. Now that press holds.
+  - combatQueue's raw commands go as their own send, so the queue line starts with `queue` (the prone-shield filter and
+    the shield stamp reset read the start of a line).
+  - One AURIFY per reading: a new EVALUATE or ASSESS allows the next.
+  - A TEMPER (454 no longer counts it), INUNDATE or "all at normal levels" of another person leaves our target's counts.
+  - combatQueue's Psion fly chase `weave launch <t>` ends with the separator too.
 
 **Why.** The maintainer plays Alchemist (6 decision logs, 2026-12-05 to 12-08) and asked for a group offence; the class had only
 the basher, robes and extispicy. Our group deaths were burst damage and no group log shows a lock kill
 (`kb/mechanics/foundations.md`, "Limits"), so the round deals damage and gives the group paralysis and asthma.
 
-**How it was checked.** `test_alchemist_group.lua`, 21 cases with the real script, alias, trigger patterns and bodies. Each of 8
-break-backs (the 454 name hook, the queue_Scan inundate hook, the chase separator, the paralysis gate, the 3 s evaluate window, the
-name check of the counts, the `sr` branch, the AURIFY mana gate) fails at least one case. Not live: the queue order, the inundate
+**How it was checked.** `test_alchemist_group.lua`, 31 cases with the real script, alias, trigger patterns and bodies, all inside
+one pcall so the globals are restored after an early failure; `test_rw2h_group.lua` 2 more (Deliverance in dispatch and manual).
+Each of 8 first break-backs (the 454 name hook, the queue_Scan inundate hook, the chase separator, the paralysis gate, the 3 s
+evaluate window, the name check of the counts, the `sr` branch, the AURIFY mana gate) and each of 14 review-fix break-backs fails
+at least one case. Not live: the queue order, the inundate
 line, EVALUATE's cost on our seat (`docs/live-checks.md`).
 
 ---

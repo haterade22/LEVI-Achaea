@@ -34,8 +34,11 @@ packageName: ''
 -- TEMPER line, +1), 447 (our INUNDATE line, 0), 448 (the sanguine refusal, 0), herbs/014 (the target eats
 -- ginger or antimony, the highest -1), 449 (our EVALUATE: "humours are all at normal levels", 0). They hold no
 -- name, so ataxiaTemp.alchGroup.who says whose they are: a count of another person is 0 here.
--- The INUNDATE line has no capture: the queue's run line of our INUNDATE also sets that humour to 0, and the
--- decision log marks the count as a guess until the game line is seen.
+-- Counts only of the target: a TEMPER or an EVALUATE of another person changes nothing here.
+-- The INUNDATE line has no capture. The queue's run line of our INUNDATE marks it PENDING: the round reads that
+-- humour as 0 at once, but tAffs keeps the count, because trigger 447 reads it (the phlegmatic afflictions) and
+-- clears it. With no 447 line and no humour balance refusal (trigger 450) within PENDING_SETTLE seconds, the count
+-- is cleared here, and the decision log calls it a GUESS.
 
 ataxiaTemp = ataxiaTemp or {}
 
@@ -81,10 +84,29 @@ local function clearHumours()
   for _, h in ipairs(HUMOURS) do tAffs[h] = nil end
 end
 
--- The tempers of `h` on the target, as the game's lines left them; 0 when they are another person's.
+local function isTarget(who) return who ~= nil and who == low(target) end
+
+-- An INUNDATE that ran (queue_Scan) waits this long for its game line (447) or a refusal (450).
+local PENDING_SETTLE = 1
+
+-- An unanswered INUNDATE past PENDING_SETTLE: its humour is drained (the run line proves it ran; a refusal would
+-- have come with it). `applied` marks the count a guess.
+local function settle()
+  local i = alchemistGroup.ledger().inundate
+  if not i or i.confirmed or i.refused or i.applied then return end
+  if now() - i.at < PENDING_SETTLE then return end
+  i.applied = true
+  if type(tAffs) == "table" and isTarget(i.who) and alchemistGroup.ledger().who == i.who then tAffs[i.humour] = nil end
+end
+
+-- The tempers of `h` on the target, as the game's lines left them; 0 when they are another person's, and 0 for an
+-- INUNDATE that ran and waits for its line.
 function alchemistGroup.tempers(h)
   local g = alchemistGroup.ledger()
   if type(target) ~= "string" or g.who ~= target:lower() or type(tAffs) ~= "table" then return 0 end
+  settle()
+  local i = g.inundate
+  if i and i.humour == h and isTarget(i.who) and not (i.confirmed or i.refused or i.applied) then return 0 end
   return tonumber(tAffs[h]) or 0
 end
 
@@ -93,30 +115,38 @@ end
 --------------------------------------------------------------------------------
 
 -- 454, before its +1: "You redirect <name>'s internal fluids, tempering his <humour> humour."
+-- Returns false for a person who is not the target: 454 then does not count it (tAffs is the target's).
 function alchemistGroup.onTemper(name, humour)
   local g = alchemistGroup.ledger()
   local who = low(name)
-  if not who then return end
+  if not isTarget(who) then return false end
+  settle()
   if g.who ~= who then clearHumours() end
   g.who = who
+  return true
 end
 
--- 447: "You inundate <name>'s <humour> humour..." (no capture of this line yet).
+-- 447: "You inundate <name>'s <humour> humour..." (no capture of this line yet). 447 clears the count itself.
 function alchemistGroup.onInundateLine(humour)
   local g = alchemistGroup.ledger()
   local i = g.inundate
   if i and i.humour == humour and now() - i.at < 3 then i.confirmed = true
-  else g.inundate = { humour = humour, at = now(), confirmed = true } end
+  else g.inundate = { humour = humour, at = now(), confirmed = true, who = low(target) } end
 end
 
--- queue_Scan: "[System]: Running queued free command: INUNDATE BOB CHOLERIC". Inundate drains the humour, and a
--- refused inundate means the humour was not tempered: 0 is right in both cases, except a humour balance
--- refusal, which only makes us temper once more.
+-- queue_Scan: "[System]: Running queued free command: INUNDATE BOB CHOLERIC". Only our target's; the count stays
+-- in tAffs for 447 (see settle()).
 function alchemistGroup.onInundateRan(cmd)
   local who, humour = tostring(cmd):lower():match("^%s*inundate%s+(%w+)%s+(%a+)")
-  if not humour then return end
-  if type(tAffs) == "table" then tAffs[humour] = nil end
+  if not humour or not isTarget(who) then return end
   alchemistGroup.ledger().inundate = { humour = humour, at = now(), confirmed = false, who = who }
+end
+
+-- 450: "You are unable to manipulate another's humours at this time." (Elmer's log :270, after a TEMPER; that an
+-- INUNDATE gets the same line is UNVERIFIED). A pending INUNDATE was refused: its humour keeps its count.
+function alchemistGroup.onHumourRefused()
+  local i = alchemistGroup.ledger().inundate
+  if i and not (i.confirmed or i.applied) and now() - i.at < 3 then i.refused = true end
 end
 
 -- 449, our EVALUATE. `kind`: "header" (name), "health" / "mana" (current, max), "normal".
@@ -131,8 +161,10 @@ function alchemistGroup.onEvaluate(kind, a, b)
   local h = g.header
   if not h or not h.who or t - h.at > 3 then return end
   if kind == "normal" then
+    if not isTarget(h.who) then return end
     clearHumours()
     g.who = h.who
+    g.inundate = nil
     return
   end
   local cur, max = tonumber(a), tonumber(b)
@@ -162,8 +194,8 @@ function alchemistGroup.health()
     and (not at or x.lastAssessAt > at) then
     best, at, src = x.lastAssess, x.lastAssessAt, "assess"
   end
-  if best and t - at <= c.readingMaxAge then return best, t - at, src end
-  return nil, at and (t - at) or nil, src
+  if best and t - at <= c.readingMaxAge then return best, t - at, src, at end
+  return nil, at and (t - at) or nil, src, nil
 end
 
 -- The target's mana %, from our EVALUATE only.
@@ -171,7 +203,7 @@ function alchemistGroup.mana()
   local e = alchemistGroup.ledger().eval
   if e and e.who == low(target) and e.mana and e.manaAt then
     local age = now() - e.manaAt
-    if age <= alchemistGroup.config.readingMaxAge then return e.mana, age end
+    if age <= alchemistGroup.config.readingMaxAge then return e.mana, age, e.manaAt end
     return nil, age
   end
   return nil, nil
@@ -231,17 +263,25 @@ function alchemistGroup.decide()
   local c = alchemistGroup.config
   local t = target
   local r = { parts = {}, notes = {} }
-  local hp, hpAge, hpSrc = alchemistGroup.health()
-  local mp = alchemistGroup.mana()
+  local hp, hpAge, hpSrc, hpAt = alchemistGroup.health()
+  local mp, mpAge, mpAt = alchemistGroup.mana()
   local shield = shielded()
+  local g = alchemistGroup.ledger()
+  -- One AURIFY per reading: the pair of reading times it was sent on. A new EVALUATE (or ASSESS) allows another.
+  local readingKey = hp and mp and (low(t) .. "@" .. tostring(hpAt) .. "/" .. tostring(mpAt)) or nil
+  local spent = readingKey ~= nil and g.aurifyOn == readingKey
 
-  if not shield and hp and mp and hp <= c.aurifyAt and mp <= c.aurifyAt then
+  if not shield and hp and mp and hp <= c.aurifyAt and mp <= c.aurifyAt and not spent then
+    r.aurifyKey = readingKey
     r.parts[1] = "aurify " .. t
     r.reason = string.format("AURIFY (health %d%% by %s, mana %d%%)", hp, tostring(hpSrc), mp)
     r.kind = "aurify"
     return r
   end
-  if shield then
+  if spent then
+    r.notes[#r.notes + 1] = string.format("aurify went on this reading (%.1fs and %.1fs old): it waits for a new one",
+      hpAge or 0, mpAge or 0)
+  elseif shield then
     r.notes[#r.notes + 1] = "aurify waits: the target is shielded"
   elseif not (hp and mp) then
     r.notes[#r.notes + 1] = string.format("aurify needs health and mana of %s in the last %ds (health %s, mana %s)",
@@ -250,7 +290,6 @@ function alchemistGroup.decide()
     r.notes[#r.notes + 1] = string.format("aurify needs health and mana at %d%% or under (health %d%%, mana %d%%)", c.aurifyAt, hp, mp)
   end
 
-  local g = alchemistGroup.ledger()
   if not shield then
     local e = g.eval
     local fresh = e and e.who == low(t) and e.manaAt and now() - e.manaAt < c.evalEvery
@@ -348,7 +387,8 @@ function alchemistGroup.echo(text)
   if leviEcho then leviEcho("alch", text) elseif ataxiaEcho then ataxiaEcho(text) end
 end
 
--- The round as sends: combatQueue's raw commands, then the first part with ADDCLEARFULL, the rest with ADD.
+-- The round's queue lines: the first part with ADDCLEARFULL, the rest with ADD (dispatch sends combatQueue's raw
+-- commands before them, as their own send).
 function alchemistGroup.sends(parts)
   local out = {}
   for i, p in ipairs(parts) do
@@ -380,12 +420,22 @@ function alchemistGroup.dispatch()
     return
   end
 
+  -- combatQueue() BEFORE the decision (as Shaman and Psion): on Deliverance it calls the party off, sends `cq all`
+  -- and `nt`, so a round built before it would go out at the old target.
+  local before = target
+  local pre = combatQueue and combatQueue() or ""
+  if tdeliverance == true or target ~= before then
+    wHold("alchemistGroup.dispatch: Deliverance on %s (combatQueue called a new target: %s); no round this press",
+      tostring(before), tostring(target))
+    return
+  end
+
   local r = alchemistGroup.decide()
   local g = alchemistGroup.ledger()
   if wTop() then
     local i = g.inundate
-    if i and not i.confirmed then
-      wSkip("inundate line", "GUESS: the INUNDATE %s of %.1fs ago is counted from the queue's run line; the game's line is not captured",
+    if i and i.applied then
+      wSkip("inundate line", "GUESS: the INUNDATE %s of %.1fs ago is counted from the queue's run line only; the game's line is not captured",
         i.humour, now() - i.at)
     end
     if r.kind ~= "aurify" then for _, n in ipairs(r.notes) do wSkip(n:match("^(%a+)") or "note", "%s", n) end end
@@ -395,10 +445,14 @@ function alchemistGroup.dispatch()
   end
   local lines = alchemistGroup.sends(r.parts)
   if #lines == 0 then wHold("alchemistGroup.dispatch: the round is empty") return end
-  local pre = combatQueue and combatQueue() or ""
-  send(pre .. lines[1])
-  for i = 2, #lines do send(lines[i]) end
+  -- combatQueue's raw commands go as their own send, so every queue line STARTS with `queue`: the prone-shield
+  -- filter (ataxia/003) and the shield stamp reset (misc_scripts/031) read the start of a line.
+  local sep = ataxia.settings and ataxia.settings.separator or ";"
+  if pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
+  if pre ~= "" then send(pre) end
+  for i = 1, #lines do send(lines[i]) end
   if r.evaluate then g.evalSentAt, g.evalSentFor = now(), low(target) end
+  if r.aurifyKey then g.aurifyOn = r.aurifyKey end
   alchemistGroup.echo("<white>" .. r.reason .. "<grey> | sanguine " .. alchemistGroup.tempers("sanguine")
     .. ", choleric " .. alchemistGroup.tempers("choleric"))
 end

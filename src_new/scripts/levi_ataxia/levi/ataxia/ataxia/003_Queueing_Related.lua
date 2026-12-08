@@ -217,7 +217,7 @@ function combatQueue()
 				-- The separator: the Alchemist group round (class_things/006) appends its queue line after this.
 				t = t.."educe lead "..target..sp
 			elseif ataxia_isClass("Psion") then
-				t = t.."weave prepare disruption"..sp.."weave launch "..target
+				t = t.."weave prepare disruption"..sp.."weave launch "..target..sp
        
 			else
 				t = t.."touch tentacle "..target..sp

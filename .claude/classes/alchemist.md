@@ -215,13 +215,16 @@ methods:
 (`kb/classleads/class-notes.md`, Alchemist, #62), so a slow temper ramp does not suit a group target.
 
 **What one press sends.** It holds, with a decision-log reason, unless the class is Alchemist, a target is set and
-in the room, balance and equilibrium are both 1, and the rebound hold is not holding. Then the raw commands of
-`combatQueue()` (`stand`, the body and gold, parry, a chase step), and one `free` queue in this order: the first entry
-with `queue addclearfull free`, each next one with `queue add free`, each its own send (Mudlet splits `;`).
+in the room, balance and equilibrium are both 1, and the rebound hold is not holding. Then `combatQueue()` runs
+BEFORE the decision: on Deliverance it calls the party off, sends `cq all` and `nt`, and the round holds (no round at
+the old target). Its raw commands (`stand`, the body and gold, parry, a chase step) go as their own send, then one
+`free` queue in this order: the first entry with `queue addclearfull free`, each next one with `queue add free`, each
+its own send (Mudlet splits `;`). So every queue line starts with `queue`, which the prone-shield filter
+(`ataxia/003`) and the shield stamp reset (`misc_scripts/031`) read.
 
 | Case | The queue, in order |
 |---|---|
-| Health AND mana of this target at or below 60% (a reading younger than 8 s) and no shield | `aurify <t>` alone |
+| Health AND mana of this target at or below 60% (a reading younger than 8 s), no shield, and no AURIFY sent on this reading yet | `aurify <t>` alone |
 | The target is shielded | humour action, `educe copper <t>`, the wrack |
 | Otherwise | [`evaluate <t>`], humour action, the wrack |
 
@@ -229,7 +232,8 @@ with `queue addclearfull free`, each next one with `queue add free`, each its ow
   is under 2; else `temper <t> choleric`. Sanguine first, because TRUEWRACK can give paralysis only after two
   sanguine tempers (ABADMIN 38). Choleric inundate is health loss that grows with the tempers (ABADMIN 40); a
   Sublimation Alchemist does half (Residual, ABADMIN 2780). Config: `alchemistGroup.config.inundateHumour`,
-  `inundateAt`, `sanguineMin`.
+  `inundateAt`, `sanguineMin`. The config table lasts one session: it is not saved, and a start of Mudlet puts the
+  defaults back.
 - **The wrack:** `truewrack <t> a b`, the first two of `wrackOrder` (paralysis, asthma, sensitivity, slickness,
   anorexia, clumsiness) that the target lacks (`haveAff`, which also holds what the party calls). Paralysis only at
   2 sanguine tempers. One lacking: `wrack <t> a`. None lacking: the first two again.
@@ -243,8 +247,9 @@ with `queue addclearfull free`, each next one with `queue add free`, each its ow
   equilibrium to come back after the copper (about 1.96 s of ours). Humour balance is back before balance, so the
   humour action never waits.
 
-**The humour tracker.** `tAffs.<humour>` from the game's lines, made the target's by `ataxiaTemp.alchGroup.who`
-(a count of another person reads 0):
+**The humour tracker.** `tAffs.<humour>` from the game's lines, the target's only: `ataxiaTemp.alchGroup.who` names
+whose they are (a target switch reads 0 until its first temper), and a TEMPER, INUNDATE or "all at normal levels" of
+another person changes nothing:
 
 | Line | Trigger | Effect | Source |
 |---|---|---|---|
@@ -253,7 +258,8 @@ with `queue addclearfull free`, each next one with `queue add free`, each its ow
 | `Bob has not had their sanguine fluid levels sufficiently elevated to permit for wracking of that affliction.` | 448 | sanguine 0 | Elmer's log |
 | `Bob eats a ginger root.` / `an antimony flake.` | herbs/014 | the highest humour -1 | Elmer's log (antimony) |
 | `Looking over Bob, you see that:`, `His health is at N out of M.`, `His mana is at N out of M.`, `His humours are all at normal levels.` | 449 (new) | the reading; normal = every humour 0 | Elmer's log (his client adds a percent to the health and mana lines) |
-| `You inundate Bob's choleric humour...` | 447 | the humour 0 | **UNVERIFIED** (no capture). The queue's run line `Running queued free command: INUNDATE ...` (queue_Scan) also sets it 0, and the decision log calls that count a GUESS until 447 fires |
+| `You inundate Bob's choleric humour...` | 447 | the humour 0 (after the phlegmatic afflictions) | **UNVERIFIED** (no capture). The queue's run line `Running queued free command: INUNDATE ...` (queue_Scan) marks it PENDING: the round reads that humour as 0, but `tAffs` keeps the count for 447. With no 447 line and no refusal within 1 s, the count is cleared, and the decision log calls it a GUESS |
+| `You are unable to manipulate another's humours at this time.` | 450 (new) | a pending INUNDATE keeps its count | Elmer's log :270, after a TEMPER; for an INUNDATE **UNVERIFIED** |
 
 Not modelled: the fading of tempers (no attacker-side line captured; the victim sees "Your choleric humour drains
 back to normal levels."). A stale count costs one humour action (a refused inundate) or one refused truewrack (448

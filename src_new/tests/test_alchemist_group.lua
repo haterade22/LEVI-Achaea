@@ -2,10 +2,12 @@
 --
 -- The maintainer plays Alchemist and had no PvP offence. `sr` now runs alchemistGroup.dispatch(): a damage
 -- round on the called target. One press queues, in one `free` queue: [EVALUATE] [humour action] [EDUCE COPPER
--- when shielded] [TRUEWRACK the two afflictions the target lacks]; AURIFY alone at health and mana <= 60%.
--- The humour counts are the game's lines (454 temper, 447 inundate, 448 refusal, 449 evaluate) plus the run
--- line of our INUNDATE. The REAL script, alias, trigger patterns and trigger bodies run here. Every global this
--- file changes is restored at the end.
+-- when shielded] [TRUEWRACK the two afflictions the target lacks]; AURIFY alone at health and mana <= 60%, once per
+-- reading. combatQueue() runs before the decision (Deliverance holds the round) and its raw commands go as their own
+-- send. The humour counts are the game's lines (454 temper, 447 inundate, 448 and 450 refusals, 449 evaluate),
+-- the target's only, plus the run line of our INUNDATE as a pending drain.
+-- The REAL script, alias, trigger patterns and trigger bodies run here. Every global this file changes is restored
+-- at the end, also when the file fails early (all of it runs inside one pcall).
 
 require("mock_mudlet")
 local TL = dofile("src_new/tests/trigger_lib.lua")
@@ -13,6 +15,8 @@ local TL = dofile("src_new/tests/trigger_lib.lua")
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
 local tableContains = table.contains
+
+local fileOk, fileErr = pcall(function()
 
 local now = 1000
 getEpoch = function() return now end
@@ -31,8 +35,7 @@ tarAffed = function(...) for _, a in ipairs({ ... }) do TAFFS[a] = true end end
 checkTargetLocks = function() end
 reboundHold = nil
 
-local ok, err = pcall(dofile, "src_new/scripts/levi_ataxia/levi/ataxia/class_things/006_Alchemist_Group.lua")
-if not ok then error("failed to load 006: " .. tostring(err)) end
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/class_things/006_Alchemist_Group.lua")
 
 local A = "src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua"
 local T = "src_new/triggers/levi_ataxia/for_levi/leviticus/"
@@ -47,6 +50,8 @@ local function fire(file, text)
   body(T .. file)()
 end
 
+local Q1, QN = "queue addclearfull free ", "queue add free "
+
 local function reset()
   sent, echoed = {}, {}
   now = now + 100
@@ -54,9 +59,10 @@ local function reset()
   TAFFS = {}
   tAffs = {}
   ataxiaTemp = {}
-  ataxia = { settings = { separator = ";" }, playersHere = { "Bob", "Ada" }, vitals = {} }
+  tdeliverance = nil
+  ataxia = { settings = { separator = ";" }, playersHere = { "Bob", "Ada" }, vitals = {}, afflictions = {} }
   gmcp = { Char = { Vitals = { bal = "1", eq = "1" }, Status = { class = "Alchemist" } } }
-  combatQueue = function() return "stand;" end
+  combatQueue = function() return "" end
   ataxiaWhy = nil
 end
 
@@ -67,26 +73,53 @@ local function evaluate(hp, mp, who)
   fire("449_Evaluate_Readings.lua", "His health is at " .. hp .. " out of 100.")
   fire("449_Evaluate_Readings.lua", "His mana is at " .. mp .. " out of 100.")
 end
+-- The queue's run line through the REAL queue_Scan (misc_scripts/001).
+local function ran(cmd)
+  if not queue_Scan then dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/001_Queue_Scanning.lua") end
+  deleteFull, enableTrigger = function() end, function() end
+  ataxia_isClass = function() return false end
+  ataxiaBasher = { enabled = false }
+  queue_Scan(cmd)
+end
+-- INVENTED: our INUNDATE line has never been captured. This text only fits trigger 447's pattern.
+local function inundateLine(h) fire("447_Inundate.lua", "You inundate Bob's " .. h .. " humour, and he screams.") end
+-- The real combatQueue (ataxia/003), for the cases that need its sends.
+local function realCombatQueue()
+  combatQueue = nil
+  dofile("src_new/scripts/levi_ataxia/levi/ataxia/ataxia/003_Queueing_Related.lua")
+end
 
 describe("alchemist group: the key", function()
   it("sr on an Alchemist sends the round: evaluate, temper sanguine, truewrack asthma sensitivity", function()
     reset()
     sr()
-    expect(sent[1]).toBe("stand;queue addclearfull free evaluate Bob")
-    expect(sent[2]).toBe("queue add free temper Bob sanguine")
-    expect(sent[3]).toBe("queue add free truewrack Bob asthma sensitivity")
+    expect(sent[1]).toBe(Q1 .. "evaluate Bob")
+    expect(sent[2]).toBe(QN .. "temper Bob sanguine")
+    expect(sent[3]).toBe(QN .. "truewrack Bob asthma sensitivity")
     expect(#sent).toBe(3)
   end)
 
-  it("sr on another class does not run the Alchemist round", function()
+  it("combatQueue's raw commands go first as their own send; every queue line starts with `queue`", function()
+    reset()
+    combatQueue = function() return "g body;g gold;stand;" end
+    sr()
+    expect(sent[1]).toBe("g body;g gold;stand")
+    expect(sent[2]).toBe(Q1 .. "evaluate Bob")
+    expect(sent[3]).toBe(QN .. "temper Bob sanguine")
+  end)
+
+  it("sr on another class never calls the Alchemist dispatch", function()
     reset()
     gmcp.Char.Status.class = "Magi"
-    local ran = false
-    magi = { offense = { setMode = function() end, dispatch = function() ran = true end } }
-    sr()
-    expect(ran).toBeTrue()
-    expect(#sent).toBe(0)
-    magi = nil
+    local ran2, called = false, false
+    magi = { offense = { setMode = function() end, dispatch = function() ran2 = true end } }
+    local real = alchemistGroup.dispatch
+    alchemistGroup.dispatch = function() called = true end
+    local ok, e = pcall(sr)
+    alchemistGroup.dispatch, magi = real, nil
+    if not ok then error(e) end
+    expect(ran2).toBeTrue()
+    expect(called).toBeFalse()
   end)
 
   it("holds with a reason: no target, off balance, target not here", function()
@@ -99,66 +132,87 @@ describe("alchemist group: the key", function()
   end)
 end)
 
+describe("alchemist group: Deliverance (combatQueue before the decision)", function()
+  it("combatQueue's `nt` picks a new target: cq all goes, no round at the old target", function()
+    reset()
+    realCombatQueue()
+    tdeliverance = true
+    expandAlias = function(a) if a == "nt" then target = "Ada"; tdeliverance = false end end
+    local ok, e = pcall(sr)
+    expandAlias = nil
+    if not ok then error(e) end
+    expect(sent).toContain("cq all")
+    for _, s in ipairs(sent) do expect(s:find("^queue")).toBeNil() end
+  end)
+
+  it("no new target found: Deliverance still set, no round", function()
+    reset()
+    realCombatQueue()
+    tdeliverance = true
+    expandAlias = function() end
+    local ok, e = pcall(sr)
+    expandAlias = nil
+    if not ok then error(e) end
+    expect(sent).toContain("cq all")
+    for _, s in ipairs(sent) do expect(s:find("^queue")).toBeNil() end
+  end)
+end)
+
 describe("alchemist group: the order of the humours", function()
   it("sanguine to 2 (paralysis), then choleric to 3, then INUNDATE choleric", function()
     reset()
     temper("sanguine", 1)
-    sr(); expect(sent[2]).toBe("queue add free temper Bob sanguine")
+    sr(); expect(sent[2]).toBe(QN .. "temper Bob sanguine")
     temper("sanguine", 1)
-    sr(); expect(sent[1]).toBe("stand;queue addclearfull free temper Bob choleric")  -- evaluate sent 0 s ago
+    sr(); expect(sent[1]).toBe(Q1 .. "temper Bob choleric")  -- the evaluate went 0 s ago
     temper("choleric", 2)
-    sr(); expect(sent[1]).toBe("stand;queue addclearfull free temper Bob choleric")
+    sr(); expect(sent[1]).toBe(Q1 .. "temper Bob choleric")
     temper("choleric", 1)
-    sr(); expect(sent[1]).toBe("stand;queue addclearfull free inundate Bob choleric")
+    sr(); expect(sent[1]).toBe(Q1 .. "inundate Bob choleric")
   end)
 
   it("TRUEWRACK paralysis only at 2 sanguine tempers (the game's lines), then the next one the target lacks", function()
     reset()
     temper("sanguine", 1)
-    sr(); expect(sent[3]).toBe("queue add free truewrack Bob asthma sensitivity")
+    sr(); expect(sent[3]).toBe(QN .. "truewrack Bob asthma sensitivity")
     temper("sanguine", 1)
-    sr(); expect(sent[2]).toBe("queue add free truewrack Bob paralysis asthma")
+    sr(); expect(sent[2]).toBe(QN .. "truewrack Bob paralysis asthma")
     TAFFS.paralysis = true
-    sr(); expect(sent[2]).toBe("queue add free truewrack Bob asthma sensitivity")
+    sr(); expect(sent[2]).toBe(QN .. "truewrack Bob asthma sensitivity")
     TAFFS.asthma, TAFFS.sensitivity, TAFFS.slickness, TAFFS.anorexia = true, true, true, true
-    sr(); expect(sent[2]).toBe("queue add free wrack Bob clumsiness")
+    sr(); expect(sent[2]).toBe(QN .. "wrack Bob clumsiness")
   end)
 
-  it("the counts of another person are 0 for this target: a temper on Ada starts Bob again", function()
+  it("a temper of another person is not counted and leaves our target's counts alone", function()
     reset()
     temper("sanguine", 2)
     temper("sanguine", 1, "Ada")
-    expect(tAffs.sanguine).toBe(1)
-    expect(alchemistGroup.tempers("sanguine")).toBe(0)   -- the counts are Ada's, target is Bob
-    sr(); expect(sent[2]).toBe("queue add free temper Bob sanguine")
+    expect(alchemistGroup.tempers("sanguine")).toBe(2)
+    expect(tAffs.sanguine).toBe(2)
+  end)
+
+  it("a new target: its first temper starts the counts again", function()
+    reset()
+    temper("sanguine", 2)
+    target = "Ada"
+    expect(alchemistGroup.tempers("sanguine")).toBe(0)   -- the counts are Bob's
+    temper("sanguine", 1, "Ada")
+    expect(alchemistGroup.tempers("sanguine")).toBe(1)
   end)
 
   it("the sanguine refusal (448) takes paralysis back out", function()
     reset()
     temper("sanguine", 2)
     fire("448_Sanguine_faked.lua", "Bob has not had their sanguine fluid levels sufficiently elevated to permit for wracking of that affliction.")
-    sr(); expect(sent[3]).toBe("queue add free truewrack Bob asthma sensitivity")
+    sr(); expect(sent[3]).toBe(QN .. "truewrack Bob asthma sensitivity")
   end)
 
-  it("our INUNDATE's run line drains the humour; the decision log marks it a GUESS until 447's line", function()
-    reset()
-    temper("sanguine", 2); temper("choleric", 3)
-    queue_Scan = nil
-    dofile("src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/001_Queue_Scanning.lua")
-    deleteFull, enableTrigger, ataxia_isClass = function() end, function() end, function() return false end
-    ataxiaBasher = { enabled = false }
-    queue_Scan("inundate bob choleric")
-    expect(tAffs.choleric).toBeNil()
-    expect(alchemistGroup.ledger().inundate.confirmed).toBeFalse()
-    fire("447_Inundate.lua", "You inundate Bob's choleric humour, and he screams.")
-    expect(alchemistGroup.ledger().inundate.confirmed).toBeTrue()
-    sr(); expect(sent[2]).toBe("queue add free temper Bob choleric")   -- after the first EVALUATE
-    ataxiaBasher, ataxia_isClass, deleteFull, enableTrigger = nil, nil, nil, nil
-  end)
-
-  it("EVALUATE 'all at normal levels' sets every humour of the target to 0", function()
+  it("EVALUATE 'all at normal levels' of the target sets every humour to 0; of another person, nothing", function()
     reset()
     temper("sanguine", 2); temper("choleric", 2)
+    fire("449_Evaluate_Readings.lua", "Looking over Ada, you see that:")
+    fire("449_Evaluate_Readings.lua", "His humours are all at normal levels.")
+    expect(alchemistGroup.tempers("sanguine")).toBe(2)
     fire("449_Evaluate_Readings.lua", "Looking over Bob, you see that:")
     fire("449_Evaluate_Readings.lua", "His humours are all at normal levels.")
     expect(alchemistGroup.tempers("sanguine")).toBe(0)
@@ -166,27 +220,94 @@ describe("alchemist group: the order of the humours", function()
   end)
 end)
 
-describe("alchemist group: shield and aurify", function()
+describe("alchemist group: the INUNDATE run line and its game line", function()
+  it("the run line makes the humour read 0 at once, but 447 still finds the count (phlegmatic afflictions)", function()
+    reset()
+    temper("phlegmatic", 4)
+    ran("inundate bob phlegmatic")
+    expect(alchemistGroup.tempers("phlegmatic")).toBe(0)
+    expect(tAffs.phlegmatic).toBe(4)
+    inundateLine("phlegmatic")
+    expect(TAFFS.lethargy).toBeTrue()
+    expect(TAFFS.anorexia).toBeTrue()
+    expect(tAffs.phlegmatic).toBeNil()
+    expect(alchemistGroup.ledger().inundate.confirmed).toBeTrue()
+  end)
+
+  it("no 447 line within 1 s: the count is drained, and the decision log calls it a GUESS", function()
+    reset()
+    temper("sanguine", 2); temper("choleric", 3)
+    ran("inundate bob choleric")
+    now = now + 2
+    expect(alchemistGroup.tempers("choleric")).toBe(0)
+    expect(tAffs.choleric).toBeNil()
+    local skips = {}
+    ataxiaWhy = { on = function() return true end, live = function() return true end, open = function() end,
+      state = function() return { stack = { "pvp" }, frames = { pvp = {} } } end,
+      skip = function(name, why, ...) skips[name] = string.format(why, ...) end,
+      pick = function() end, hold = function() end }
+    local ok, e = pcall(sr)
+    ataxiaWhy = nil
+    if not ok then error(e) end
+    expect(skips["inundate line"]:find("GUESS", 1, true) ~= nil).toBeTrue()
+    expect(sent[2]).toBe(QN .. "temper Bob choleric")
+  end)
+
+  it("the humour balance refusal (450) keeps the count", function()
+    reset()
+    temper("sanguine", 2); temper("choleric", 3)
+    ran("inundate bob choleric")
+    fire("450_Humour_Balance_Refused.lua", "You are unable to manipulate another's humours at this time.")
+    now = now + 2
+    expect(alchemistGroup.tempers("choleric")).toBe(3)
+  end)
+
+  it("an INUNDATE of another person changes nothing", function()
+    reset()
+    temper("choleric", 3)
+    ran("inundate ada choleric")
+    expect(alchemistGroup.tempers("choleric")).toBe(3)
+    now = now + 2
+    expect(alchemistGroup.tempers("choleric")).toBe(3)
+    -- and it does not replace our target's pending inundate
+    ran("inundate bob choleric")
+    ran("inundate ada choleric")
+    expect(alchemistGroup.tempers("choleric")).toBe(0)
+  end)
+end)
+
+describe("alchemist group: shield, evaluate and aurify", function()
   it("a shielded target: the humour action, EDUCE COPPER, then the truewrack (no evaluate)", function()
     reset()
     TAFFS.shield = true
     sr()
-    expect(sent[1]).toBe("stand;queue addclearfull free temper Bob sanguine")
-    expect(sent[2]).toBe("queue add free educe copper Bob")
-    expect(sent[3]).toBe("queue add free truewrack Bob asthma sensitivity")
+    expect(sent[1]).toBe(Q1 .. "temper Bob sanguine")
+    expect(sent[2]).toBe(QN .. "educe copper Bob")
+    expect(sent[3]).toBe(QN .. "truewrack Bob asthma sensitivity")
   end)
 
   it("AURIFY alone when our EVALUATE says health and mana both at 60% or under", function()
     reset()
     evaluate(55, 60)
     sr()
-    expect(sent[1]).toBe("stand;queue addclearfull free aurify Bob")
+    expect(sent[1]).toBe(Q1 .. "aurify Bob")
     expect(#sent).toBe(1)
+  end)
+
+  it("one AURIFY per reading: the same reading sends a damage round, a new one AURIFY again", function()
+    reset()
+    evaluate(55, 60)
+    sr(); expect(sent[1]).toBe(Q1 .. "aurify Bob")
+    now = now + 1
+    sr(); expect(sent[1]).toBe(Q1 .. "temper Bob sanguine")
+    now = now + 1
+    evaluate(50, 50)
+    sr(); expect(sent[1]).toBe(Q1 .. "aurify Bob")
   end)
 
   it("no AURIFY at mana 61%, nor on a shield, nor on an old reading, nor on another person's reading", function()
     reset(); evaluate(40, 61); sr(); expect(sent[1]:find("aurify")).toBeNil()
-    reset(); evaluate(40, 40); TAFFS.shield = true; sr(); expect(sent[2]).toBe("queue add free educe copper Bob")
+    reset(); evaluate(40, 40); TAFFS.shield = true; sr(); expect(sent[2]).toBe(QN .. "educe copper Bob")
     reset(); evaluate(40, 40); now = now + 9; sr(); expect(sent[1]:find("aurify")).toBeNil()
     reset(); evaluate(40, 40, "Ada"); sr(); expect(sent[1]:find("aurify")).toBeNil()
   end)
@@ -197,26 +318,46 @@ describe("alchemist group: shield and aurify", function()
     ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 58, "Bob", now + 1
     now = now + 1
     sr()
-    expect(sent[1]).toBe("stand;queue addclearfull free aurify Bob")
+    expect(sent[1]).toBe(Q1 .. "aurify Bob")
+  end)
+
+  it("a fresh reading sends no EVALUATE", function()
+    reset()
+    evaluate(90, 90)
+    now = now + 1
+    sr()
+    expect(sent[1]).toBe(Q1 .. "temper Bob sanguine")
   end)
 
   it("EVALUATE goes again only after evalEvery seconds", function()
     reset()
-    sr(); expect(sent[1]).toBe("stand;queue addclearfull free evaluate Bob")
+    sr(); expect(sent[1]).toBe(Q1 .. "evaluate Bob")
     now = now + 3; sr(); expect(sent[1]:find("evaluate")).toBeNil()
-    now = now + 4; sr(); expect(sent[1]).toBe("stand;queue addclearfull free evaluate Bob")
+    now = now + 4; sr(); expect(sent[1]).toBe(Q1 .. "evaluate Bob")
+  end)
+end)
+
+describe("alchemist group: combatQueue's fly chase", function()
+  local function chase(class)
+    reset()
+    realCombatQueue()
+    tChaseTimer, targetIshere, dir_left = 1, false, "fly"
+    ataxia_isClass = function(c) return c == class end
+    ataxia.parrying = {}
+    local ok, q = pcall(combatQueue)
+    tChaseTimer, targetIshere, dir_left, ataxia_isClass = nil, nil, nil, nil
+    if not ok then error(q) end
+    return q
+  end
+
+  it("the Alchemist's educe lead ends with the separator", function()
+    local q = chase("Alchemist")
+    expect(q:sub(-#("educe lead Bob;"))).toBe("educe lead Bob;")
   end)
 
-  it("combatQueue's fly chase ends with the separator, so the queue line stays its own command", function()
-    reset()
-    combatQueue = nil
-    dofile("src_new/scripts/levi_ataxia/levi/ataxia/ataxia/003_Queueing_Related.lua")
-    tChaseTimer, targetIshere, dir_left = 1, false, "fly"
-    ataxia_isClass = function(c) return c == "Alchemist" end
-    ataxia.parrying = {}
-    local q = combatQueue()
-    expect(q:sub(-#("educe lead Bob;"))).toBe("educe lead Bob;")
-    tChaseTimer, targetIshere, dir_left, ataxia_isClass = nil, nil, nil, nil
+  it("the Psion's weave launch ends with the separator", function()
+    local q = chase("Psion")
+    expect(q:sub(-#("weave launch Bob;"))).toBe("weave launch Bob;")
   end)
 end)
 
@@ -259,9 +400,10 @@ describe("alchemist group: the triggers run", function()
     return table.concat(parts, "/"), head:match("\n%s*isActive: '(%a+)'")
   end
 
-  it("447, 448, 449 and 454 sit in a folder whose every ancestor is on, and are on themselves", function()
+  it("447, 448, 449, 450 and 454 sit in a folder whose every ancestor is on, and are on themselves", function()
     local isLive = folders()
-    for _, f in ipairs({ "447_Inundate.lua", "448_Sanguine_faked.lua", "449_Evaluate_Readings.lua", "454_Temper.lua" }) do
+    for _, f in ipairs({ "447_Inundate.lua", "448_Sanguine_faked.lua", "449_Evaluate_Readings.lua",
+      "450_Humour_Balance_Refused.lua", "454_Temper.lua" }) do
       local folder, active = fileFolder(T .. f)
       if isLive(folder) ~= true or active ~= "yes" then
         error(f .. ": folder " .. folder .. " live=" .. tostring(isLive(folder)) .. ", isActive " .. tostring(active))
@@ -312,10 +454,12 @@ describe("alchemist group: the decision log", function()
     expect(has(log.skip.aurify, "aurify needs health and mana of Bob")).toBeTrue()
   end)
 
-  it("an inundate counted from the run line only is a GUESS row", function()
+  it("an AURIFY already sent on this reading says so", function()
     reset()
-    alchemistGroup.onInundateRan("inundate bob choleric")
-    expect(has(logged().skip["inundate line"], "GUESS")).toBeTrue()
+    evaluate(50, 50)
+    sr()
+    now = now + 1
+    expect(has(logged().skip.aurify, "aurify went on this reading")).toBeTrue()
   end)
 
   it("each hold gives its reason", function()
@@ -323,10 +467,14 @@ describe("alchemist group: the decision log", function()
     expect(has(logged().hold, "balance 0, equilibrium 1")).toBeTrue()
     reset(); target = "Cid"
     expect(has(logged().hold, "Cid is not in ataxia.playersHere")).toBeTrue()
+    reset(); combatQueue = function() target = "Ada"; return "" end
+    expect(has(logged().hold, "Deliverance on Bob")).toBeTrue()
   end)
 end)
 
--- Restore every global this file changed or made.
+end)
+
+-- Restore every global this file changed or made, also after an early failure.
 for k in pairs(_G) do
   if before[k] == nil then _G[k] = nil end
 end
@@ -334,3 +482,4 @@ for k, v in pairs(before) do
   if _G[k] ~= v then _G[k] = v end
 end
 table.contains = tableContains
+if not fileOk then error("test_alchemist_group.lua stopped early: " .. tostring(fileErr)) end
