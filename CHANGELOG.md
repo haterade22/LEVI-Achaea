@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: the boon advisor charges Reckless Rage for our shields
+## 2026-12-08 - v4.7.636: the boon advisor charges Reckless Rage for our shields
 
 **What changed.** A boon whose text says "you can no longer benefit from shields" (Reckless Rage) now costs points in the
 advisor: 20 + our shield rate x 200, at most 90 (50 at the measured 15%). The reason line shows the count, for example
