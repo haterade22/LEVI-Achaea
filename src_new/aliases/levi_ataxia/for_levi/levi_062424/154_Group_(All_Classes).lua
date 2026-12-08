@@ -22,9 +22,28 @@ end
 if gmcp.Char.Status.class == "Monk" then
   -- `sr` names the owner of the lock (shikudo/007). Until v4.7.591 an old script replaced the global
   -- `shikudolock()` in the live client. A Form charstat is Shikudo's (Tekura has none), so a Tekura monk no longer fires a staff lock.
-  if not (ataxia.vitals and ataxia.vitals.form) then
-    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: no Shikudo form read (Tekura has no group route)") end
-    ataxiaEcho("sr: no Shikudo form read -- the Shikudo lock needs Shikudo (Tekura has no group route).")
+  -- A Stance charstat: the Tekura group round (2026-12-08, tekura/002 tekura6.dispatch.runGroup): KAI ENFEEBLE on
+  -- a prone target, KAI CRIPPLE, else the zz combo round (kai surge). `srd` runs it too (shikudo/013). The test is
+  -- zz's (152): the vitals tick resets `stance` (004_ataxia_Vitals_Update), while `form` is saved and never cleared,
+  -- so a Tekura monk who was once Shikudo still has a form.
+  if ataxia.vitals and ataxia.vitals.stance then
+    if tekura6 and tekura6.dispatch and tekura6.dispatch.runGroup then
+      if ataxia_pvpRoute then ataxia_pvpRoute("tekura6.dispatch.runGroup", "Tekura stance: the Tekura group round, kai surge") end
+      tekura6.dispatch.runGroup()
+    else
+      if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: Tekura stance read, and the Tekura script (tekura/002) is not loaded") end
+      ataxiaEcho("sr: Tekura stance read, and the Tekura script (tekura/002) is not loaded.")
+    end
+  elseif not (ataxia.vitals and ataxia.vitals.form) then
+    -- Charstats read this session (the vitals tick stamps ataxiaTemp.kaiAt, and it set stance false first): the
+    -- monk is in no stance and no form. Before that, the saved `stance = false` says nothing.
+    if ataxia.vitals and ataxia.vitals.stance == false and ataxiaTemp and ataxiaTemp.kaiAt then
+      if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: no Tekura stance and no Shikudo form in the charstats") end
+      ataxiaEcho("sr: no Tekura stance and no Shikudo form in the charstats -- take a Tekura stance (or a Shikudo form).")
+    else
+      if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: no Tekura stance and no Shikudo form read yet") end
+      ataxiaEcho("sr: no Tekura stance and no Shikudo form read yet (the charstats come with the next prompt).")
+    end
   elseif shikudoLock and shikudoLock.dispatch then
     -- `sr` is the lock; the group damage route is `srd` (shikudo/013, v4.7.456).
     if ataxia_pvpRoute then ataxia_pvpRoute("shikudoLock.dispatch", nil) end
@@ -43,17 +62,16 @@ if gmcp.Char.Status.class == "Serpent" then
 end
 
 if gmcp.Char.Status.class == "Blademaster" then
-  -- v4.7.275: route through bmd() rather than setting the mode inline, so this entry point picks
-  -- up markManual() (which drives blademaster.retryTick) and warnModeFlap(). `sr` is a manual
-  -- press like any other, and it silently forcing mode="double" mid-fight is one of the ways the
-  -- 2026-08-19 log ended up flapping double -> quad -> double and abandoning its prep.
-  if bmd then
-    if ataxia_pvpRoute then ataxia_pvpRoute("bmd", nil) end
-    bmd()
-  elseif blademaster and blademaster.run then
-    if ataxia_pvpRoute then ataxia_pvpRoute("blademaster.run", "mode double") end
-    blademaster.state.mode = "double"
-    blademaster.run()
+  -- The group round (2026-12-08; blademaster/005, STRATEGY 5): hamstring and paralysis on the leg prep, the
+  -- leg break to prone, then impale and the bmbs finisher on the called target. Until then `sr` ran the solo
+  -- double prep (bmd). bmsr is an entry like bmd (v4.7.275): markManual() drives blademaster.retryTick, and
+  -- warnModeFlap() says when prep on the board is left behind.
+  if bmsr then
+    if ataxia_pvpRoute then ataxia_pvpRoute("bmsr", "mode groupdmg") end
+    bmsr()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Blademaster script (blademaster/005) is not loaded") end
+    ataxiaEcho("sr: the Blademaster script (blademaster/005) is not loaded.")
   end
 end
 

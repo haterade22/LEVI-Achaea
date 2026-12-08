@@ -46,3 +46,6 @@ cecho(" <white>[<red>"..tAffs.bleed.."<white>]")
 
 tarAffed("haemophilia")
 ataxiaTemp.coagulateAff = nil
+-- The Blademaster finisher reads this band (005 onBleedingUpdate): under 700 BROKENSTAR is not ready. The band's
+-- middle, not tAffs.bleed (which only ever rises here). Second review, 2026-12-08.
+if blademaster and blademaster.onBleedingUpdate then blademaster.onBleedingUpdate(450) end

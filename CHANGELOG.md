@@ -2,6 +2,49 @@
 
 ---
 
+## 2026-12-08 - vNEXT: group rounds on sr for Blademaster and Tekura
+
+**What changed.**
+- Blademaster `sr` runs a group round (`bmsr`, mode `groupdmg`, `blademaster/005` STRATEGY 5). Before, `sr` ran the solo
+  double prep (`bmd`). The round: a shield -> RAZE; the bmbs finisher (BROKENSTAR, WITHDRAW, BLADETWIST, IMPALESLASH) while
+  our blade is in, and IMPALE when the target is prone (by anyone) or both legs are broken; prepped legs -> `infuse ice`,
+  LEGSLASH and KNEES (the bmd leg break, to prone); else the bmd leg prep with the strike HAMSTRING, then NECK (paralysis),
+  NECK again while it holds. No mangle, no lock afflictions. `zz` (bmd), `vv` (bmbs) and `bmgroup` are unchanged; the
+  finisher of `bmbs` is now one function both use (`getFinisherPhase`, `buildFinisherCombo`), with the same rounds.
+- Tekura `sr` and `srd` run a group round (`tekura6.dispatch.runGroup`, `tekura/002`) when the `Stance` charstat is read
+  (the test of `zz`; the saved `form` is never cleared, so a Tekura monk who was once Shikudo still has one). Before, both
+  refused a Tekura monk. No stance and no form (a Shikudo monk before the charstats): a reason, nothing sent.
+  One spender per press: a shield -> the combo round (it razes); prone and 61 kai -> `kai enfeeble <t>`; 41 kai ->
+  `kai cripple <t>`; else the `zz` combo round (kaiMode surge). Each kai ability goes to one target at most once in
+  `tekura6.config.groupKaiGap` (8 s), counted from the game's answer: the enfeeble line (trigger `mnemosyne/080`), else
+  our kai falling by the ability's cost from its highest reading since the send (cripple), else 5 s with no answer
+  (`groupKaiAnswer`). Until then a press sends the same ability again; another send of ours that replaces the queue,
+  or our target's death, ends the wait. No stance and no form after the charstats: "take a Tekura stance".
+  A target not in the room: an echo, nothing sent. `groupCripple = false` keeps the kai for the enfeebles. These
+  `tekura6.config` switches last one session (the table is rebuilt at load). `zz` and `vv` are unchanged.
+- The party hears our KNEES (trigger 429: `pt <t>: prone`) and our IMPALE (trigger 552: `pt <t>: impaled`), with party
+  relay on, not in aeon, for our target only. Knees: not when the mount flag is up for this target (an owner recorded by
+  trigger 265 for another target no longer stops it, nor Kai's mount Kaiden's call); 429 and 552 echo why they held it.
+- The Blademaster finisher follows the game: only our target writhing free clears our impale (005's writhe trigger had no
+  name), a bleed reading under 700 clears BROKENSTAR's readiness, and our target's death (trigger 401) resets the finisher.
+  The bleed reading comes from the DISCERN band triggers (`discern_levels/001-008` now pass their band's value too). The
+  temp trigger on "You observe .+ [N]" is deleted: the `[N]` is our own cecho, so it never fired.
+
+**Why.** The maintainer asked for a group offence on `sr` for every class that has none, "using logic to damage them out or
+lock them". Our recorded group deaths were burst damage, and no lock kill is in our group logs (`kb/mechanics/foundations.md`,
+"Limits"), so the default group round is damage on the called target plus what helps the group: a target that cannot leave
+(hamstring, impale), on the ground (knees, cripple), and hit for half its health (enfeeble on the ground). The Blademaster's
+pommelstrike lock (`bmgroup`) is not the `sr` round for that reason. A Tekura combo spends balance and a kai ability
+equilibrium, and the two cannot share a flush (`kb/mechanics/balance-and-queueing.md`), so the Tekura round sends one.
+
+**How checked.** `test_group_bm_tekura.lua` (54): the real `sr`, `zz` and `srd` alias bodies, the real scripts, the real
+patterns and bodies of triggers 080, 401, 429, 552 and the DISCERN bands 001, 007 and 009, and 005's writhe pattern; `zz` on Tekura pinned to the bytes main sent. `test_decision_log_stage4b_rest.lua` (the picks and skips of both rounds; log on,
+off and not loaded send the same), `test_decision_log_stage4a.lua` (the `sr` routes and refusals), `test_shikudo_group_damage.lua`.
+Break-back: each of 21 changes, and each of the 33 review fixes, reverted fails at least one test. A Gemini and an Opus deep
+review, and a second Gemini review, found the review fixes. Not seen live: `docs/live-checks.md` rows 45-53.
+
+---
+
 ## 2026-12-08 - v4.7.642: SYSUPDATE installs over a folder that the uninstall left
 
 **Why.** The update from v4.7.639 to v4.7.640 on Mike's Mudlet 5.1.1 ended with:

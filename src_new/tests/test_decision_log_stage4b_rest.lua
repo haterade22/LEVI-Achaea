@@ -93,6 +93,7 @@ end
 load(SCR .. "self_limb_tracking/002_Track_The_Damage.lua")
 magi = nil
 load(LS .. "mage/004_Magi_Offense.lua")
+load(SCR .. "monk/004_Kai_And_Kata.lua")
 load(LS .. "tekura/001_Tekura_Offense.lua")
 load(LS .. "tekura/002_Tekura_6Limb_Offense.lua")
 load(LS .. "blademaster/005_CC_BM_Ice.lua")
@@ -348,6 +349,56 @@ describe("stage 4b: Tekura", function()
       keyRound("tekura6.dispatch.run", "kai surge", tekura6.dispatch.run)
     end)
   end)
+
+  -- The group round (`sr`, `srd`; 2026-12-08). Prone with the kai: KAI ENFEEBLE is the pick.
+  local function kaiWorld(kai)
+    tk6World()
+    tekura6.state.groupKai, tekura6.state.groupKaiSent = {}, nil
+    HELD.prone, tAffs.prone = true, true
+    ataxia.vitals.kai = kai
+    ataxiaTemp.kaiAt = kai and clock or nil
+  end
+
+  it("group round, prone, 80 kai: the pick is KAI ENFEEBLE with its reason", function()
+    fresh("Monk")
+    kaiWorld(80)
+    keyRound("tekura6.dispatch.runGroup", "Tekura stance: the Tekura group round, kai surge", tekura6.dispatch.runGroup)
+    local r = rec()
+    expect(r.pick).toBe("kai enfeeble")
+    expect(has(r.pickWhy, "the target is prone: KAI ENFEEBLE halves health and mana")).toBeTrue()
+    expect(has(r.pickWhy, "kai 80")).toBeTrue()
+    expect(has(r.sent, "kai enfeeble Bob")).toBeTrue()
+    print("TAB LINE Tekura group: " .. W._liveBody(r))
+  end)
+
+  it("group round, no kai read: the combo phase is the pick, each kai ability a skip with its reason", function()
+    fresh("Monk")
+    kaiWorld(nil)
+    keyRound("tekura6.dispatch.runGroup", nil, tekura6.dispatch.runGroup)
+    local r = rec()
+    expect(r.pick).toBe("PREP (6-Limb)")
+    expect(has(skipNamed(r, "kai enfeeble") or "", "needs 61 kai, and our kai is not read this session")).toBeTrue()
+    expect(has(skipNamed(r, "kai cripple") or "", "needs 41 kai")).toBeTrue()
+    expect(has(r.sent, "combo Bob")).toBeTrue()
+  end)
+
+  it("group round: the aeon guard is a hold", function()
+    fresh("Monk")
+    kaiWorld(80)
+    ataxia.afflictions.aeon = true
+    keyRound("tekura6.dispatch.runGroup", nil, tekura6.dispatch.runGroup)
+    expect(has(rec().hold, "tekura6.dispatch.runGroup: in aeon")).toBeTrue()
+    expect(#raw).toBe(0)
+  end)
+
+  it("group round: log on, off and not loaded send the same kai round and the same combo round", function()
+    triple({ class = "Monk", fn = function() kaiWorld(80) end }, function()
+      keyRound("tekura6.dispatch.runGroup", nil, tekura6.dispatch.runGroup)
+    end)
+    triple({ class = "Monk", fn = function() kaiWorld(nil) end }, function()
+      keyRound("tekura6.dispatch.runGroup", nil, tekura6.dispatch.runGroup)
+    end)
+  end)
 end)
 
 -- ===================================================================================================
@@ -416,6 +467,35 @@ describe("stage 4b: Blademaster", function()
   it("log on, off and not loaded send the same round", function()
     triple({ class = "Blademaster", fn = function() bmWorld("quad") end }, function()
       keyRound("bmdq", nil, bmdq)
+    end)
+  end)
+
+  it("the group round (sr, bmsr): leg prep is the pick, the finisher phases are skips with their needs", function()
+    fresh("Blademaster")
+    bmWorld("double")
+    keyRound("bmsr", "mode groupdmg", bmsr)
+    local r = rec()
+    expect(r.pick).toBe("leg_prep")
+    expect(has(r.pickWhy, "groupdmg mode: the group round preps the legs: hamstring")).toBeTrue()
+    expect(has(r.pickWhy, "hamstring false, paralysis false")).toBeTrue()
+    expect(has(skipNamed(r, "impale") or "", "the target prone (by anyone) or both legs broken")).toBeTrue()
+    expect(skipNamed(r, "brokenstar") ~= nil).toBeTrue()
+    expect(skipNamed(r, "leg_break") ~= nil).toBeTrue()
+    print("TAB LINE Blademaster group: " .. W._liveBody(r))
+  end)
+
+  it("the group round, prone: impale", function()
+    fresh("Blademaster")
+    bmWorld("double")
+    HELD.prone = true
+    keyRound("bmsr", "mode groupdmg", bmsr)
+    expect(rec().pick).toBe("impale")
+    expect(has(rec().sent, "impale Bob")).toBeTrue()
+  end)
+
+  it("the group round: log on, off and not loaded send the same round", function()
+    triple({ class = "Blademaster", fn = function() bmWorld("double"); HELD.prone = true end }, function()
+      keyRound("bmsr", "mode groupdmg", bmsr)
     end)
   end)
 end)

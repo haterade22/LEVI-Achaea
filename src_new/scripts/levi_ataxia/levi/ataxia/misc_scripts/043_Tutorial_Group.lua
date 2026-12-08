@@ -162,10 +162,13 @@ ataxiaTutorial.addChapter({
           .. "Shaman and Magi. A Serpent and a Monk (Shikudo) have two: {sr} goes for the lock, {srd} for damage. A class or a "
           .. "specialisation without a route does nothing on the key, and {why} says it.",
         "A Serpent has EVADE to leave a room without a follower: the package stands you up first.",
+        "A Monk (Tekura) has one group round, on {sr} and {srd} both: KAI ENFEEBLE on a target that lies on the ground, "
+          .. "KAI CRIPPLE to keep it there, else the combo of {zz}. A Blademaster's {sr} hamstrings and paralyses, "
+          .. "breaks the legs to put the target down, then impales it and bleeds it for BROKENSTAR.",
       },
       cmds = {
         { "evade <direction>", "Serpent: out of the room, alone" },
-        { "srd", "Serpent and Monk (Shikudo): the damage route" },
+        { "srd", "Serpent and Monk: the damage route (Tekura: the same round as sr)" },
       },
     },
   },

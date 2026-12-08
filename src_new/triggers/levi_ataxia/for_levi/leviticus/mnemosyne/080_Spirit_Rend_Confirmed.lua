@@ -72,3 +72,8 @@ resetFormat()
 if ataxiaBasher_spiritRendConfirm then
   ataxiaBasher_spiritRendConfirm()
 end
+
+-- The Tekura group round's KAI ENFEEBLE (tekura/002, `sr`): its gap starts at this answer, not at our send.
+-- The name is read from the whole line (CONFIG SCREENWIDTH 0); a wrapped half names nobody and confirms nothing.
+local enfeebled = line:match("^You violently propel your kai energy at (.-), enfeebling")
+if enfeebled and tekura6 and tekura6.groupKaiAnswered then tekura6.groupKaiAnswered("enfeeble", enfeebled) end

@@ -52,6 +52,8 @@ tekura6.state = {
   kaiShortfall = nil,         -- kaiMode (+"?" if sweeping anyway) last echoed short (kaiDismount)
   learned = nil,              -- { who, kick = {limb = %}, punch = {limb = %} }: our hits on each limb of this target
   mount = nil,                -- { who, carried }: an ownerless mount flag's view (tekura6.mountConfirmed)
+  groupKai = {},              -- [ability] = { who, at }: when our last KAI ENFEEBLE / CRIPPLE of the group round was answered
+  groupKaiSent = nil,         -- { ability, who, at, kai }: our kai ability sent and not yet answered (runGroup)
 }
 
 tekura6.config = {
@@ -60,6 +62,16 @@ tekura6.config = {
   -- "surge" (31 kai, 3.2s eq) or "cripple" (41 kai, 4s eq, L1 breaks all). Costs from
   -- ataxia_KAI_COST (monk/004); the wiki's 45 for the surge is old (kb/CONFLICTS.md, was #9).
   kaiMode = "surge",
+  -- The group round (`sr`, `srd`; runGroup below). POLICY, not game numbers: a KAI ENFEEBLE or KAI CRIPPLE
+  -- of ours goes to the same target at most once in groupKaiGap seconds (both leave an aura that blocks the
+  -- next of their kind for a time nobody has measured, classlead #170).
+  groupEnfeeble = true,
+  groupCripple = true,
+  groupKaiGap = 8,
+  -- How long a sent kai ability of the group round waits for its answer (the enfeeble line, or our kai falling)
+  -- before it counts as eaten or refused. POLICY: the queue waits for balance and equilibrium (a combo about 3 s)
+  -- and the ability then takes 3-4 s of equilibrium.
+  groupKaiAnswer = 5,
 }
 
 tekura6.PHASES = {
@@ -220,6 +232,10 @@ function tekura6.sendAttack(cmd)
 
   tekura6.state.attackInFlight = true
   send("queue addclear free " .. cmd)
+  -- This send replaced the queue entry, so a kai ability of the group round that waited there is gone: it is no
+  -- longer "sent and unanswered" (runGroup keeps its own resend; second review, 2026-12-08).
+  tekura6.state.groupKaiSent = nil
+  return true
 end
 
 --------------------------------------------------------------------------------
@@ -829,8 +845,24 @@ end
 -- MAIN DISPATCH FUNCTION
 --------------------------------------------------------------------------------
 
+-- What every round looks at first (run and runGroup): a new target resets the parry tracking, and the
+-- mount flag is looked at every round, so the first look at a new target is its first round, before
+-- any line about them: tekura6.mountConfirmed trusts a later true for this target only.
+function tekura6.newRoundLook()
+  -- Target-change detection: auto-reset on new target (DWB pattern)
+  if tekura6.state.lastTarget ~= target then
+    if tekura and tekura.parry and tekura.parry.clear then
+      tekura.parry.clear()
+    end
+    tekura6.state.attackInFlight = false
+    tekura6.state.lastTarget = target
+  end
+  tekura6.mountConfirmed()
+end
+
 function tekura6.dispatch.run()
-  wOpen("tekura6.dispatch.run")
+  -- The group round (runGroup) hands its combo rounds to this one: its pick is this round's.
+  wOpen({ "tekura6.dispatch.run", "tekura6.dispatch.runGroup" })
   wNote = nil
   -- Initialize globals
   ataxia = ataxia or {}
@@ -853,18 +885,7 @@ function tekura6.dispatch.run()
     return
   end
 
-  -- Target-change detection: auto-reset on new target (DWB pattern)
-  if tekura6.state.lastTarget ~= target then
-    if tekura and tekura.parry and tekura.parry.clear then
-      tekura.parry.clear()
-    end
-    tekura6.state.attackInFlight = false
-    tekura6.state.lastTarget = target
-  end
-
-  -- Look at the mount flag every round, so the first look at a new target is its first round,
-  -- before any line about them: tekura6.mountConfirmed trusts a later true for this target only.
-  tekura6.mountConfirmed()
+  tekura6.newRoundLook()
 
   -- Get current phase
   local phase = tekura6.dispatch.getPhase()
@@ -978,6 +999,190 @@ function tekura6.dispatch.run()
 
   -- Update state
   tekura6.state.lastAttackTime = os.time()
+end
+
+--------------------------------------------------------------------------------
+-- GROUP ROUND (`sr` and `srd` on a Tekura monk, 2026-12-08)
+--
+-- Until 2026-12-08 `sr` and `srd` refused a Tekura monk ("Tekura has no group route"). The maintainer asked
+-- for a group offence on `sr` for every class, "using logic to damage them out or lock them". Our recorded
+-- group deaths were burst damage, no lock kill is in our group logs (kb/mechanics/foundations.md, "Limits"),
+-- and Tekura has no lock kit. So this round is damage and control, ONE spender per press: a combo spends
+-- balance, a kai ability equilibrium, and the two cannot share a flush (kb/mechanics/balance-and-queueing.md,
+-- the live test of 2026-11-02 with a Shikudo combo and MIND CRUSH; the user: KAI CHOKE does the same). The
+-- first that applies:
+--   1. a shield or rebounding up: the combo round, which razes it (rhk)
+--   2. the target prone (by anyone) and 61 kai: KAI ENFEEBLE. It halves the current health and mana of a
+--      prone target, a quarter standing (kb/classes/monk.md, Enfeeble; WIKI). Tekura's biggest hit.
+--   3. 41 kai: KAI CRIPPLE, to keep the target down and slowed. Mystor's client showed all four limbs at
+--      level 1 after one (.claude/classes/monk.md, kai cripple: the client's model, not game text), and a
+--      broken leg refuses the stand (kb/afflictions/limb-damage.md). On a prone target short of 61 kai it keeps
+--      them down for the enfeeble. Its cost: kai the next enfeeble would have used (groupCripple = false
+--      keeps the kai for the enfeebles).
+--   4. else the zz round: tekura6.dispatch.run(), kaiMode surge (its dismount in the parry bypass).
+-- Each kai ability goes to the same target at most once in config.groupKaiGap seconds: an aura blocks a
+-- second of its kind for a time nobody measured (classlead #170). That gap is a send throttle, not a belief
+-- about the target: nothing here marks the target crippled or enfeebled. An unknown kai is not enough
+-- (ataxia_kaiAfford): the combo goes.
+-- The gap starts at the ANSWER, not at our send (deep review 2026-12-08): the enfeeble line (trigger
+-- mnemosyne/080, tekura6.groupKaiAnswered), else our kai reading falling below its value at the send (the
+-- only answer for CRIPPLE: its line is not captured). Until then a press sends the SAME ability again: the
+-- queue keeps one entry, and kai that still reads full must not buy the other ability, which would replace
+-- the queued one. No answer in groupKaiAnswer seconds: the send was eaten or refused, and the gap starts then.
+--------------------------------------------------------------------------------
+
+local function groupWho()
+  return type(target) == "string" and target:lower() or tostring(target)
+end
+
+-- One player in two spellings of ours? A target can hold part of a name ("tab" after `t tab`) until 016 completes
+-- it, so a prefix either way, as isTargeted and the mount owner (ownsMount) match names.
+local function sameWho(a, b)
+  if a == nil or b == nil then return false end
+  a, b = tostring(a):lower(), tostring(b):lower()
+  if a == "" or b == "" then return false end
+  return a:sub(1, #b) == b or b:sub(1, #a) == a
+end
+
+-- Did our last `ability` of the group round reach this target less than groupKaiGap seconds ago?
+function tekura6.groupKaiLately(ability)
+  local s = tekura6.state.groupKai and tekura6.state.groupKai[ability]
+  if not s or not sameWho(s.who, groupWho()) then return false end
+  return getEpoch() - s.at < (tekura6.config.groupKaiGap or 8)
+end
+
+-- The game answered our kai `ability` on `who` (nil: whoever our sent one named): the gap starts now.
+function tekura6.groupKaiAnswered(ability, who)
+  local p = tekura6.state.groupKaiSent
+  if not p or p.ability ~= ability then return false end
+  if who and not sameWho(who, p.who) then return false end
+  tekura6.state.groupKai = tekura6.state.groupKai or {}
+  tekura6.state.groupKai[ability] = { who = p.who, at = getEpoch() }
+  tekura6.state.groupKaiSent = nil
+  return true
+end
+
+-- Our sent kai ability, still waiting for its answer on this target; nil when there is none. Answers: our kai
+-- falling by about the ability's cost from the highest reading since the send (KAI_DROP_MARGIN; a smaller drop
+-- is another spend such as kai heal 21 or kai boost 11, and the peak keeps kai gained before the ability fired
+-- from hiding the drop), or the end of groupKaiAnswer seconds (eaten or refused). The drop is read BEFORE a
+-- target switch drops the wait, so a cripple that landed keeps its gap on the old target.
+local KAI_DROP_MARGIN = 5
+function tekura6.groupKaiPending()
+  local p = tekura6.state.groupKaiSent
+  if not p then return nil end
+  local kai = ataxia_kai and ataxia_kai()
+  if kai then p.peak = math.max(p.peak or p.kai or kai, kai) end
+  local cost = ataxia_kaiCost and ataxia_kaiCost(p.ability, target) or 0
+  if kai and p.peak and cost > KAI_DROP_MARGIN and p.peak - kai >= cost - KAI_DROP_MARGIN then
+    tekura6.groupKaiAnswered(p.ability)
+    return nil
+  end
+  if not sameWho(p.who, groupWho()) then tekura6.state.groupKaiSent = nil; return nil end
+  if getEpoch() - p.at >= (tekura6.config.groupKaiAnswer or 5) then
+    tekura6.groupKaiAnswered(p.ability)
+    return nil
+  end
+  return p
+end
+
+-- The kai ability for this group round ("enfeeble", "cripple") or nil, and why each was not taken.
+function tekura6.groupKaiPick()
+  local c = tekura6.config
+  local why = {}
+  local p = tekura6.groupKaiPending()
+  if p then
+    local other = p.ability == "enfeeble" and "cripple" or "enfeeble"
+    why[other] = string.format("our KAI %s went %.1fs ago and is not answered yet: the queue keeps it",
+      p.ability:upper(), getEpoch() - p.at)
+    return p.ability, why
+  end
+  local function can(ability, on)
+    if on == false then
+      why[ability] = "switched off (tekura6.config.group" .. ability:sub(1, 1):upper() .. ability:sub(2) .. ")"
+      return false
+    end
+    if tekura6.groupKaiLately(ability) then
+      why[ability] = string.format("ours went to %s %.1fs ago (groupKaiGap %ss)", tostring(target),
+        getEpoch() - tekura6.state.groupKai[ability].at, tostring(c.groupKaiGap))
+      return false
+    end
+    if not ataxia_kaiAfford then
+      why[ability] = "no kai reader (ataxia_kaiAfford, monk/004, is not loaded)"
+      return false
+    end
+    local ok, have, need = ataxia_kaiAfford(ability, nil, target)
+    if not ok then
+      why[ability] = have and string.format("needs %s kai, have %s", tostring(need), tostring(have))
+        or string.format("needs %s kai, and our kai is not read this session", tostring(need))
+      return false
+    end
+    return true
+  end
+  if not tekura6.hasAff("prone") then
+    why.enfeeble = "the target is not prone (standing it takes a quarter, not half)"
+  elseif can("enfeeble", c.groupEnfeeble) then
+    return "enfeeble", why
+  end
+  if can("cripple", c.groupCripple) then return "cripple", why end
+  return nil, why
+end
+
+function tekura6.dispatch.runGroup()
+  wOpen({ "tekura6.dispatch.runGroup", "tekura6.dispatch.run" })
+  tekura6.config.kaiMode = "surge"
+  ataxia = ataxia or {}
+  ataxia.vitals = ataxia.vitals or {}
+  ataxiaTemp = ataxiaTemp or {}
+  tAffs = tAffs or {}
+
+  if not target or target == "" then
+    wHold("tekura6.dispatch.runGroup: no target set")
+    cecho("\n<red>[TK6] No target set! Use: tar NAME")
+    return
+  end
+  if ataxia.afflictions and ataxia.afflictions.aeon then
+    wHold("tekura6.dispatch.runGroup: in aeon")
+    cecho("\n<yellow>[TK6] <red>AEON - skipping dispatch")
+    return
+  end
+  if ataxia.playersHere and not table.contains(ataxia.playersHere, target) then
+    wHold("tekura6.dispatch.runGroup: %s is not in ataxia.playersHere, nothing sent", tostring(target))
+    tekura6.echo("group: " .. tostring(target) .. " is not here, nothing sent")
+    return
+  end
+  tekura6.newRoundLook()
+
+  if tekura6.checkShield() then
+    wSkip("kai enfeeble", "a shield or rebounding is up: the combo round razes it first")
+    wSkip("kai cripple", "a shield or rebounding is up: the combo round razes it first")
+    return tekura6.dispatch.run()
+  end
+
+  local ability, why = tekura6.groupKaiPick()
+  if not ability then
+    wSkip("kai enfeeble", "%s", tostring(why.enfeeble))
+    wSkip("kai cripple", "%s", tostring(why.cripple))
+    return tekura6.dispatch.run()
+  end
+  if ability == "cripple" then wSkip("kai enfeeble", "%s", tostring(why.enfeeble)) end
+
+  local prone = tekura6.hasAff("prone")
+  local cmd = (combatQueue and combatQueue() or "") .. "kai " .. ability .. " " .. target
+  wPick("kai " .. ability, "group round: %s | prone %s, kai %s | the combo waits for the next press (a combo spends balance, kai equilibrium)",
+    ability == "enfeeble" and "the target is prone: KAI ENFEEBLE halves health and mana"
+      or "KAI CRIPPLE keeps the target down and slowed", tostring(prone), tostring(ataxia_kai and ataxia_kai()))
+  local p = tekura6.state.groupKaiSent   -- sendAttack clears it: the resend of the same ability keeps its clock
+  if tekura6.sendAttack(cmd) then
+    if p and p.ability == ability then
+      tekura6.state.groupKaiSent = p
+    else
+      local kai = ataxia_kai and ataxia_kai()
+      tekura6.state.groupKaiSent = { ability = ability, who = groupWho(), at = getEpoch(), kai = kai, peak = kai }
+    end
+    tekura6.state.lastKickLimb = nil  -- no kick in this round: the parry trigger must not read the last one
+    tekura6.echo("group: <white>KAI " .. ability:upper() .. "<reset> " .. target .. (prone and " (prone)" or ""))
+  end
 end
 
 --------------------------------------------------------------------------------

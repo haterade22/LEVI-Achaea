@@ -58,10 +58,11 @@ It stands on earlier works:
 |-------|---------|------------|
 | Serpent | `zz`/`vv`/`xx`, `sr` in a group | Ekanelia lock, darkshade, scytherus, hypnosis. No recklessness before the target is locked; EXECUTE only on a prone, truelocked target, with the whip; the death adder is ordered only when it is out; `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
 | Shaman | `zz` | Tzantza, affliction locks, bleed, relapse jinx |
-| Blademaster | `bmd`/`bmbs` | Limb prep, brokenstar, lightning/ice |
+| Blademaster | `bmd`/`bmbs`, `sr` in a group | Limb prep, brokenstar, lightning/ice; in a group hamstring, paralysis, knees, impale |
 | Infernal DWC | `zz` | Vivisect (4-limb / 2-limb), damage kill, riftlock |
 | Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect, sleep |
 | Monk (Shikudo) | `zz`/`xx`/`vv`, `sr`/`srd` in a group | Limb prep, spinkick, telepathy lock |
+| Monk (Tekura) | `zz`/`vv`/`xx`, `sr` or `srd` in a group | 6-limb backbreaker; in a group kai enfeeble on the ground, kai cripple |
 | Psion | `zz`/`psmind`/`psflurry` | Mana kill (Psi Excise), unweave execute (Deconstruct), damage burst (Flurry) |
 | Magi | `zz`/`xx`/`vv`/`cc`/`sr`/`ww`, `mm` | Elementalism: salve push, Pharaus's fire (`xx`), glaciate (`vv`) and lock (`cc`) routes, group stormhammer, Tabethys's water route (`ww`); `mm echo` for compact echoes |
 | Snipe | `snt` | Class-agnostic snipe with auto-scan |

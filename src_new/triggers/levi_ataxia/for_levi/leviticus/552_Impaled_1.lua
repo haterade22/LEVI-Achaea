@@ -56,6 +56,11 @@ disableTimer("Battlefury Perceive")
 -- away. Only the plunge row names somebody (the second pattern is our refusal), only our target, party relay on.
 -- The call goes out for EVERY class whose impale shows this line (Runewarden, Paladin, Infernal, Blademaster), not
 -- only for `sr`: kept on purpose, because an impaled target helps every group (deep review, 2026-12-08).
-if matches[2] and isTargeted(matches[2]) and partyrelay and ataxia_partyCallAllowed(matches[2]) then
-  send("pt " .. matches[2] .. ": impaled")
+-- Not in aeon, as combatQueue (003), and then it says why (as 429).
+if matches[2] and isTargeted(matches[2]) and partyrelay then
+  if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then
+    ataxiaEcho("pt " .. matches[2] .. ": impaled not called -- we are in aeon.")
+  elseif ataxia_partyCallAllowed(matches[2]) then
+    send("pt " .. matches[2] .. ": impaled")
+  end
 end

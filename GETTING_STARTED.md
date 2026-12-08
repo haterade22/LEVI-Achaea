@@ -147,10 +147,11 @@ Automated combat for 18+ classes. Each class has its own subdirectory under `src
 |-------|---------|------------|
 | Serpent | `zz`/`vv`/`xx`, `sr` in a group | Ekanelia lock, darkshade, scytherus. `aconfig serpent attackfirst on\|off` sends the attack as each round's first command (off by default) |
 | Shaman | `zz` | Tzantza, affliction locks, bleed |
-| Blademaster | `bmd`/`bmbs` | Limb prep, brokenstar |
+| Blademaster | `bmd`/`bmbs`, `sr` in a group | Limb prep, brokenstar |
 | Infernal DWC | `zz` | Vivisect, damage kill |
 | Apostate | `zz`/`xx`, `vv` or `sr` in a group | Lock, corrupt, vivisect |
 | Monk (Shikudo) | `zz`/`xx`, `sr`/`srd` in a group | Limb prep, spinkick |
+| Monk (Tekura) | `zz`/`vv`, `sr` or `srd` in a group | Backbreaker; kai enfeeble and cripple in a group |
 | Magi | `xx`/`vv`/`ww`/`zz`/`cc`, `sr` in a group | Fire burns, glaciate, water freeze, salve push, lock. The tutorial teaches this class: `atut duel`, `atut group` |
 
 ### Automated Basher

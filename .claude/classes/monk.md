@@ -107,7 +107,7 @@ notes: "Set via tekura.state.preferScythe; a Telepathy-based kill, not a kick fi
 first_attack:  "152 zz - Tekura: tekura6.dispatch.run(), kaiMode surge (TK6 Backbreaker). Shikudo: shikudo.dispatch() (006)"
 fourth_attack: "153 vv - Tekura: tekura6.dispatch.run(), kaiMode cripple. Shikudo: shikudo.dispatchMind() (011, v4.7.420: the dispatch offense with Telepathy rounds between its combos), else shikudo.dispatch() (006) if 011 is not loaded. Until v4.7.419 it called a function of the old script 008 and threw"
 second_attack: "155 xx - Tekura: tekura.dispatch.run() (legacy TKD 3-limb). Shikudo: shikudo.dispatch() (006)"
-group:         "154 sr - Shikudo only: shikudoLock.dispatch() (007) when a Form charstat is read; with none (Tekura) it echoes and does nothing"
+group:         "154 sr - Shikudo: shikudoLock.dispatch() (007) when a Form charstat is read. With none (Tekura): tekura6.dispatch.runGroup() (tekura/002, 2026-12-08; `srd` runs it too), see 'Tekura group round' below"
 shikudo:       "sk (aliases/.../shikudo/004_Dispatch.lua) -> shikudo.dispatch(); skata (shikudo/006_Kata.lua, v4.7.419) shows or overrides the kata caps; skstaff (shikudo/007_Staff.lua, v4.7.420) shows or sets the staff 006 and trigger 168 wield (007 still sends the bare 'wield staff')"
 kai: |  # aliases/.../kaido/ (alias group Kaido, active)
   ks 'kai surge <t>', kcr 'kai cripple <t>', ke 'kai enfeeble <t>', kh 'kai heal', kc 'kai choke <t>', nu 'numb'.
@@ -1934,11 +1934,47 @@ BOONS row or an `(ECHO)` row. **Tower-gated as well as boon-gated** because the 
 flags on a confirmed run END but not at run START (a known registry gap), and outside the tower
 there are no crits refilling anything. `ataxia.settings.sipping.sharpmindat` tunes the threshold.
 
-## `sr` routing (v4.7.382, v4.7.456)
+## `sr` routing (v4.7.382, v4.7.456, 2026-12-08)
 `sr` as a Monk calls `shikudoLock.dispatch()` (007_CC_Shikudo_Lock) by name. The group damage
 route (013, v4.7.456) is the separate alias `srd` (user: "sr should be lock, srd should be
 damage"). `shikudolock()` (007) only wraps it.
-It requires a Shikudo `Form` charstat. With none (Tekura) it echoes and does nothing.
+A Tekura `Stance` charstat sends `sr` and `srd` to the Tekura group round (below); until 2026-12-08 they echoed
+and did nothing. The test is `zz`'s (alias 152, and the basher, `002_Class_Bashing`): the vitals tick resets
+`ataxia.vitals.stance` (`update_stuff/004_ataxia_Vitals_Update`), while `ataxia.vitals.form` is saved and never
+cleared, so a Tekura monk who was once Shikudo still has a form. No stance and no form: both send nothing and
+say why: "take a Tekura stance (or a Shikudo form)" once the charstats were read this session (`ataxiaTemp.kaiAt`;
+the saved `stance = false` says nothing before that), else "read yet". Else the Shikudo routes need the `Form` charstat.
+
+## Tekura group round (`sr` and `srd`, 2026-12-08)
+`tekura6.dispatch.runGroup()` (`tekura/002`). The maintainer asked for a group offence on `sr` for every class,
+"using logic to damage them out or lock them". Our group deaths were burst damage, no lock kill is in our
+group logs (`kb/mechanics/foundations.md`, "Limits"), and Tekura has no lock kit. One spender per press: a combo
+spends balance, a kai ability equilibrium, and the two cannot share a flush (`kb/mechanics/balance-and-queueing.md`,
+the live test of 2026-11-02). The first that applies:
+1. a shield or rebounding up: the zz combo round, which razes it (`rhk`)
+2. the target prone (by anyone) and 61 kai: `kai enfeeble <t>`, half the current health and mana (a quarter
+   standing; Enfeeble, `kb/classes/monk.md`, WIKI)
+3. 41 kai: `kai cripple <t>`, to keep the target down and slowed (the L1 breaks are Mystor's client's model; a
+   broken leg refuses the stand, `kb/afflictions/limb-damage.md`). Standing too. `tekura6.config.groupCripple =
+   false` keeps the kai for the enfeebles
+4. else the zz round: `tekura6.dispatch.run()`, kaiMode `surge`.
+Each kai ability goes to the same target at most once in `tekura6.config.groupKaiGap` (8 s, POLICY): an aura
+blocks a second of its kind for an unmeasured time (classlead #170). The gap is a send throttle, never a belief
+about the target, and it starts at the game's ANSWER, not at our send (deep review 2026-12-08): the enfeeble line
+(trigger `mnemosyne/080`, "You violently propel your kai energy at <t>, enfeebling ...", `tekura6.groupKaiAnswered`),
+else our kai falling by the ability's cost (less 5) from the highest reading since the send (the only answer for
+CRIPPLE, whose line is not captured; a smaller drop is another spend, kai heal 21 or kai boost 11; the drop is read
+before a target switch ends the wait, so the old target keeps its gap). A part of a name as target matches the
+line's whole name. Until the answer a press sends the SAME ability again (`state.groupKaiSent`): kai that still
+reads full must not buy the other ability, which would replace the queued one. Any other send of ours that
+replaces the queue (`tekura6.sendAttack`: the raze, `zz`, `vv`) and our target's death (trigger 401, `cq all`) end
+the wait. No answer in `groupKaiAnswer` (5 s, POLICY): eaten or refused, and the gap starts then. A target that is not in the room: a hold and an echo, nothing sent.
+`groupEnfeeble`, `groupCripple`, `groupKaiGap` and `groupKaiAnswer` last one session: `tekura6.config` is rebuilt
+at each load, so a change is gone after a restart. Unknown kai (no charstat this session) is not enough. The
+decision log picks `kai enfeeble` / `kai cripple` or the combo's phase, with each kai ability as a skip and its
+reason. Not seen live: whether ENFEEBLE or CRIPPLE pass a shield (the round razes first), the cripple and
+enfeeble refusal lines, the aura length, and whether a second monk's enfeeble blocks ours.
+Tests: `src_new/tests/test_group_bm_tekura.lua`, `test_decision_log_stage4b_rest.lua`.
 
 ## Timings and our artefacts (v4.7.494)
 

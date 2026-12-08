@@ -63,12 +63,16 @@ packageName: ''
 --   1. Hamstring > 2. Paralysis > 3. Asthma > 4. Slickness (if asthma)
 --   5. Anorexia (if impatience+slickness) > 6. Class lock aff > 7. Hypochondria
 --   8. Sternum (damage) when locked
+--
+-- STRATEGY 5: GROUP DAMAGE - bmsr, the `sr` key (2026-12-08)
+--   Leg prep with hamstring then paralysis, the bmd leg break + KNEES to prone, then the bmbs finisher:
+--   impale, impaleslash, bladetwist, withdraw, brokenstar. See STRATEGY 5 below.
 
 blademaster = blademaster or {}
 blademaster.dispatch = blademaster.dispatch or {}
 blademaster.state = {
   -- Mode & dispatch state
-  mode = "double",            -- "double", "quad", "brokenstar"
+  mode = "double",            -- "double", "quad", "brokenstar", "group" (bmgroup), "groupdmg" (`sr`, bmsr)
   attackInFlight = false,     -- Anti-desync: true while off-balance (DWC pattern)
   lastTarget = nil,           -- Target-change detection (DWB pattern)
   lastEchoTime = nil,         -- Debounced echo timestamp (DWB pattern)
@@ -211,6 +215,11 @@ local BM_ORDER = {
     { "leg_break", "the upper body broken and the legs prepped or about to double-break" },
     { "upper_break", "the legs prepped and the upper body prepped or about to break" },
     { "leg_prep", "the upper body prepped and the legs not" } },
+  groupdmg = { { "brokenstar", "bleeding ready and the blade withdrawn or the target not impaled" },
+    { "withdraw", "bleeding ready and the target impaled" }, { "bladetwist", "impaleslash done and the target impaled" },
+    { "impaleslash", "the target impaled and impaleslash not done" },
+    { "impale", "the target prone (by anyone) or both legs broken, and the target not impaled" },
+    { "leg_break", "both legs prepped or the next hit double-breaking them" } },
 }
 local BM_WHY = {
   double = {
@@ -237,6 +246,15 @@ local BM_WHY = {
     withdraw = "the bleeding is ready and the blade is still in",
     brokenstar = "the bleeding is ready and the blade is out: the instant kill",
   },
+  groupdmg = {
+    leg_prep = "the group round preps the legs: hamstring so the target cannot leave, then paralysis",
+    leg_break = "the legs are prepped or the next hit double-breaks them: ice infuse and knees to prone",
+    impale = "the target is prone or both legs are broken: impale, so the target cannot walk away from the group",
+    impaleslash = "the target is impaled, the arteries are not slashed",
+    bladetwist = "impaleslash is done: twist until the bleeding is high enough",
+    withdraw = "the bleeding is ready and the blade is still in",
+    brokenstar = "the bleeding is ready and the blade is out: the instant kill",
+  },
 }
 local function bmWhy(mode, phase, cmd)
   local B = blademaster
@@ -249,6 +267,9 @@ local function bmWhy(mode, phase, cmd)
     limbs = string.format("legs LL %.1f%% RL %.1f%%", B.getLL(), B.getRL())
   elseif mode == "quad" then
     limbs = string.format("arms LA %.1f%% RA %.1f%%, legs LL %.1f%% RL %.1f%%", B.getLA(), B.getRA(), B.getLL(), B.getRL())
+  elseif mode == "groupdmg" then
+    limbs = string.format("legs LL %.1f%% RL %.1f%%, hamstring %s, paralysis %s, impaled %s, bleeding %s", B.getLL(), B.getRL(),
+      tostring(B.hasAff("hamstring")), tostring(B.hasAff("paralysis")), tostring(B.state.isImpaled), tostring(B.state.targetBleeding))
   else
     limbs = string.format("torso %.1f%% head %.1f%%, legs LL %.1f%% RL %.1f%%, impaled %s, bleeding %s", B.getTorso(), B.getHead(),
       B.getLL(), B.getRL(), tostring(B.state.isImpaled), tostring(B.state.targetBleeding))
@@ -877,8 +898,11 @@ end
 -- back to 0 -- the two productive arm swings (30.2%/30.2%) were abandoned and the legs
 -- (18.1%/12.1%) never advanced past the opening swing. Advisory only: the user may well mean
 -- it, and refusing a keypress mid-fight would be worse than a line of text.
+-- The double prep (bmd) and the group round (bmsr) prep the same legs, so a switch between them loses nothing.
+local LEG_MODES = { double = true, groupdmg = true }
 function blademaster.warnModeFlap(newMode)
   if blademaster.state.mode == newMode then return end
+  if LEG_MODES[blademaster.state.mode] and LEG_MODES[newMode] then return end
   local LL, RL = blademaster.getLL(), blademaster.getRL()
   local LA, RA = blademaster.getLA(), blademaster.getRA()
   if (LL + RL + LA + RA) <= 0 then return end
@@ -910,7 +934,7 @@ function blademaster.retryTick()
 end
 
 function blademaster.run()
-  wOpen({ "bmd", "bmdq", "bmbs", "blademaster.run" })
+  wOpen({ "bmd", "bmdq", "bmbs", "bmsr", "blademaster.run" })
   -- Anti-desync: block re-dispatch while previous attack hasn't resolved (DWC pattern)
   if blademaster.state.attackInFlight then
     wHold("blademaster.run: the last attack has not resolved yet (attackInFlight), nothing sent")
@@ -954,7 +978,7 @@ function blademaster.run()
 
   -- Mode routing
   local mode = blademaster.state.mode
-  if mode ~= "double" and mode ~= "quad" and mode ~= "brokenstar" and mode ~= "group" then
+  if mode ~= "double" and mode ~= "quad" and mode ~= "brokenstar" and mode ~= "group" and mode ~= "groupdmg" then
     wHold("blademaster.run: the mode is %s, which no strategy runs", tostring(mode))
   end
   if mode == "double" then
@@ -965,6 +989,8 @@ function blademaster.run()
     blademaster.dispatch.runBrokenstar()
   elseif mode == "group" then
     blademaster.dispatch.runGroup()
+  elseif mode == "groupdmg" then
+    blademaster.dispatch.runGroupDamage()
   end
 end
 
@@ -1496,9 +1522,35 @@ function blademaster.getPhaseBrokenstar()
   -- 8. withdraw: Withdraw blade (if still impaled)
   -- 9. brokenstar: Execute instant kill
 
+  local finisher = blademaster.getFinisherPhase()
+  if finisher then return finisher end
+
   local upperPrepped = blademaster.checkUpperPrepped()
   local upperBroken = blademaster.checkUpperBroken()
   local legsPrepped = blademaster.checkBothLegsPrepped()
+
+  -- Phase 4: LEG BREAK (upper must be broken first!)
+  if upperBroken and (legsPrepped or blademaster.checkWillDoubleBreakLegs()) then
+    return "leg_break"
+  end
+
+  -- Phase 3: UPPER BREAK (legs must be prepped first!)
+  if legsPrepped and (upperPrepped or blademaster.checkWillBreakUpper()) then
+    return "upper_break"
+  end
+
+  -- Phase 2: LEG PREP (upper must be prepped first!)
+  if upperPrepped and not legsPrepped then
+    return "leg_prep"
+  end
+
+  -- Phase 1: UPPER PREP (default - prep torso/head first)
+  return "upper_prep"
+end
+
+-- THE FINISHER (phases 9 to 5 of bmbs), shared by bmbs and the group round (`sr`, bmsr, 2026-12-08):
+-- "brokenstar", "withdraw", "bladetwist", "impaleslash" or "impale", or nil when none of them is open.
+function blademaster.getFinisherPhase()
   local legsBroken = blademaster.checkBothLegsBroken()
 
   -- Phase 9: BROKENSTAR (execute kill)
@@ -1530,23 +1582,7 @@ function blademaster.getPhaseBrokenstar()
     return "impale"
   end
 
-  -- Phase 4: LEG BREAK (upper must be broken first!)
-  if upperBroken and (legsPrepped or blademaster.checkWillDoubleBreakLegs()) then
-    return "leg_break"
-  end
-
-  -- Phase 3: UPPER BREAK (legs must be prepped first!)
-  if legsPrepped and (upperPrepped or blademaster.checkWillBreakUpper()) then
-    return "upper_break"
-  end
-
-  -- Phase 2: LEG PREP (upper must be prepped first!)
-  if upperPrepped and not legsPrepped then
-    return "leg_prep"
-  end
-
-  -- Phase 1: UPPER PREP (default - prep torso/head first)
-  return "upper_prep"
+  return nil
 end
 
 function blademaster.getPhaseLabelBrokenstar()
@@ -1681,7 +1717,19 @@ function blademaster.buildComboBrokenstar()
       combo = combo .. " " .. strike
     end
 
-  elseif phase == "impale" then
+  elseif blademaster.FINISHER_PHASES[phase] then
+    return blademaster.buildFinisherCombo(phase)
+  end
+
+  return combo .. ";assess " .. target
+end
+
+-- The finisher phases (getFinisherPhase) and their round, shared by bmbs and the group round (bmsr).
+blademaster.FINISHER_PHASES = { impale = true, impaleslash = true, bladetwist = true, withdraw = true, brokenstar = true }
+
+function blademaster.buildFinisherCombo(phase)
+  local combo = ""
+  if phase == "impale" then
     -- Impale the prone target
     combo = "impale " .. target
 
@@ -1709,12 +1757,7 @@ function blademaster.buildComboBrokenstar()
     combo = "brokenstar " .. target
   end
 
-  -- Add assess for most phases (except bladetwist which has it built in)
-  if phase ~= "bladetwist" then
-    combo = combo .. ";assess " .. target
-  end
-
-  return combo
+  return combo .. ";assess " .. target
 end
 
 function blademaster.dispatch.runBrokenstar()
@@ -1956,6 +1999,115 @@ function bmgroup()
 end
 
 --------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+--
+--  STRATEGY 5: GROUP DAMAGE (`sr`, bmsr, mode "groupdmg", 2026-12-08)
+--
+--  The maintainer asked for a group offence on `sr` for every class, "using logic to damage them out or lock
+--  them". Our recorded group deaths were burst damage, and no lock kill is in our group logs
+--  (kb/mechanics/foundations.md, "Limits"). So `sr` runs neither the solo double prep (bmd, which it ran until
+--  2026-12-08) nor the pommelstrike lock (bmgroup, STRATEGY 4). The round, the first that applies:
+--    1. shield or rebounding up: RAZE (with the strike of the leg phase), as every mode does
+--    2. the bmbs finisher (getFinisherPhase): BROKENSTAR at 700 bleeding, WITHDRAW, BLADETWIST, IMPALESLASH,
+--       and IMPALE when the target is prone (by anyone in the group) or both legs are broken. The impaled
+--       target cannot walk away from the group; trigger 552 tells the party ("pt <t>: impaled")
+--    3. both legs prepped, or the next hit double-breaks them: ICE + LEGSLASH + KNEES, the bmd leg break, to
+--       prone (trigger 429 tells the party "pt <t>: prone" on our knee strike)
+--    4. leg prep, the bmd way (the lower leg, lightning; ice on the final prep; AIRFIST through a leg parry),
+--       with the strikes of STRATEGY 4's head only: HAMSTRING (the target cannot leave the group's room),
+--       then NECK for paralysis, and NECK again while it holds ("neck, neck, neck" beats the herb balance,
+--       .claude/classes/blademaster.md, paralysis_stacking). No hypochondria, no lock afflictions.
+--  No mangle phase: a prone target is impaled at once.
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+
+-- The strike of a leg round in the group: hamstring until it holds (the selectPrepStrike timer is the
+-- backstop: our own hamstring lasts lastHamstringSeconds), then paralysis.
+function blademaster.selectStrikeGroupDamage()
+  local st = blademaster.state
+  local hamstringFor = st.lastHamstringSeconds or blademaster.config.hamstringDuration
+  local hamstringExpired = (os.time() - (st.lastHamstringTime or 0)) >= hamstringFor
+  if not blademaster.hasAff("hamstring") or hamstringExpired then
+    return "hamstring"
+  end
+  return "neck"
+end
+
+function blademaster.getPhaseGroupDamage()
+  local finisher = blademaster.getFinisherPhase()
+  if finisher then return finisher end
+  if blademaster.checkBothLegsPrepped() or blademaster.checkWillDoubleBreakLegs() then
+    return "leg_break"
+  end
+  return "leg_prep"
+end
+
+-- The strike for the phase, or nil (the finisher phases strike nothing).
+function blademaster.selectStrikeGroupDamagePhase(phase)
+  if phase == "leg_break" then return "knees" end
+  if phase == "leg_prep" then
+    -- As bmd: a mounted, hamstrung target is pulled off on the final prep, so KNEES on the break prones.
+    if tmounted and blademaster.hasAff("hamstring") and blademaster.checkWillPrepBothLegs() then
+      return "knees"
+    end
+    return blademaster.selectStrikeGroupDamage()
+  end
+  return nil
+end
+
+-- The round without the queue prefix: the combo and its ASSESS (or DISCERN), and the attack's name.
+function blademaster.buildComboGroupDamage()
+  local phase = blademaster.getPhaseGroupDamage()
+  local strike = blademaster.selectStrikeGroupDamagePhase(phase)
+
+  -- V1 fallback for rebounding/shield (GMCP timing gap), as every mode
+  if blademaster.hasAff("shield") or blademaster.hasAff("rebounding") or (tAffs and (tAffs.shield or tAffs.rebounding)) then
+    return "raze " .. target .. (strike and (" " .. strike) or "") .. ";assess " .. target, "raze", phase
+  end
+
+  if blademaster.FINISHER_PHASES[phase] then
+    return blademaster.buildFinisherCombo(phase), phase, phase
+  end
+
+  if phase == "leg_prep" and blademaster.needsAirfist("leg") then
+    return "airfist " .. target .. ";assess " .. target, "airfist", phase
+  end
+
+  local infuse = "lightning"
+  if phase == "leg_break" or blademaster.checkWillPrepBothLegs() then infuse = "ice" end
+  return blademaster.infuseCmd(infuse) .. "legslash " .. target .. " " .. blademaster.getFocusLeg() .. " " .. strike
+    .. ";assess " .. target, "legslash", phase
+end
+
+local GROUP_LABEL = {
+  leg_prep = "<yellow>Leg Prep", leg_break = "<blue>Leg Break", impale = "<cyan>Impale",
+  impaleslash = "<magenta>Impaleslash", bladetwist = "<red>Bladetwist", withdraw = "<yellow>Withdraw",
+  brokenstar = "<green>BROKENSTAR",
+}
+
+function blademaster.dispatch.runGroupDamage()
+  -- Guards handled by blademaster.run()
+  local combo, attack, phase = blademaster.buildComboGroupDamage()
+  local cmd = (combatQueue and combatQueue() or "") .. combo
+  if wTop() then bmWhy("groupdmg", phase, cmd) end
+  if blademaster.shouldEcho() then
+    local st = blademaster.state
+    cecho(string.format("\n<cyan>[BM Group %s<cyan>] %s | %s | LL %.1f%% RL %.1f%% | impaled %s, bleed %s",
+      GROUP_LABEL[phase] or "<grey>?", tostring(target), attack, blademaster.getLL(), blademaster.getRL(),
+      st.isImpaled and "yes" or "no", tostring(st.targetBleeding)))
+  end
+  blademaster.sendAttack(cmd)
+end
+
+-- `sr` (154): the group round. The bmd entry: the mode-flap note, the manual stamp for the retry, the run.
+function bmsr()
+  blademaster.warnModeFlap("groupdmg")
+  blademaster.state.mode = "groupdmg"
+  blademaster.markManual()
+  blademaster.run()
+end
+
+--------------------------------------------------------------------------------
 -- STATUS DISPLAYS
 --------------------------------------------------------------------------------
 
@@ -2171,10 +2323,9 @@ end
 function blademaster.onBleedingUpdate(bleedValue)
   bleedValue = tonumber(bleedValue) or 0
   blademaster.state.targetBleeding = bleedValue
-  -- Also set bleedingReady if we hit 700+
-  if bleedValue >= 700 then
-    blademaster.state.bleedingReady = true
-  end
+  -- bleedingReady follows the reading: 700+ sets it, a reading under 700 (the bleed clotted) clears it, so the
+  -- finisher does not BROKENSTAR on a bleed that has fallen (deep review 2026-12-08).
+  blademaster.state.bleedingReady = bleedValue >= 700
 end
 
 function blademaster.onTargetUnimpaled()
@@ -2256,9 +2407,6 @@ function blademaster.registerDamageTriggers()
     if blademaster.writheTriggerID then
       killTrigger(blademaster.writheTriggerID)
     end
-    if blademaster.bleedingUpdateTriggerID then
-      killTrigger(blademaster.bleedingUpdateTriggerID)
-    end
     if blademaster.standUpTriggerID then
       killTrigger(blademaster.standUpTriggerID)
     end
@@ -2333,22 +2481,20 @@ function blademaster.registerDamageTriggers()
       end
     )
 
-    -- Writhe escape: "manages to writhe faenself free of the weapon which impaled faen"
+    -- Writhe escape: "manages to writhe faenself free of the weapon which impaled faen". Only our target's
+    -- (deep review 2026-12-08): a groupmate's impaled victim writhing free must not clear our impale. Captured:
+    -- "With a look of agony on her face, Tabethys manages to writhe herself free of the weapon which impaled her."
+    -- (kb/raw/logs/ours/2026-11-03_081532_Tabethys.log:1668).
     blademaster.writheTriggerID = tempRegexTrigger(
-      "manages to writhe \\w+self free of the weapon which impaled",
+      "([\\w'\\-]+) manages to writhe \\w+self free of the weapon which impaled",
       function()
-        blademaster.onTargetUnimpaled()
+        if isTargeted and isTargeted(matches[2]) then blademaster.onTargetUnimpaled() end
       end
     )
 
-    -- Bleeding update: "You observe ... [280]" - captures actual bleeding value
-    -- Patterns: "sluggish bleeding" [<400], "rivers of blood" [400-699], "heavy torrents" [700-899], "shortly bleed to death" [900+]
-    blademaster.bleedingUpdateTriggerID = tempRegexTrigger(
-      "You observe .+ \\[(\\d+)\\]",
-      function()
-        blademaster.onBleedingUpdate(matches[2])
-      end
-    )
+    -- The bleed reading: the DISCERN band triggers (discern_levels/001-011) call blademaster.onBleedingUpdate with
+    -- their band's value. A temp trigger on "You observe .+ [N]" stood here until 2026-12-08: the [N] is our own
+    -- cecho after the game line, not game text, so it never fired (second review, 2026-12-08).
 
     -- Target stands up: "Mystor stands up." - discern to check bleeding
     blademaster.standUpTriggerID = tempRegexTrigger(

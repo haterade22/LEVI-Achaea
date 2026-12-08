@@ -90,5 +90,33 @@ if isTargeted(matches[2]) then
   tarAffed("prone")
   confirmAffV2("prone")
   tarAffed("prone")
+  -- Our Blademaster KNEES strike (2026-12-08, the group round `sr`, blademaster/005 STRATEGY 5): with party
+  -- relay on, the party hears it in the shape of the Monk's call (calls/001). Our target only (above), our line
+  -- only (the third person is "Sweeping out with a blade hand, <name> strikes at the back of ..."). Not while the
+  -- mount flag is up: KNEES pulls a rider off the mount instead, and what it prints then is not captured
+  -- (kb/CONFLICTS.md #59), so it may be this line without a prone. tmounted is one global that no target change
+  -- resets: it counts only when trigger 265 recorded no owner, or this target as the owner (ataxiaTemp.mountedWho).
+  -- The game line names the whole name; the owner is our target as typed, so it may be part of a name (`t bo`)
+  -- until 016 completes it: a prefix then, but an owner who is a player in the room is a whole name, and only
+  -- the exact name matches (a mount of Kai is not Kaiden's). Aeon: no party call, as combatQueue (003).
+  if line:find("^Sweeping out with a blade hand, you strike at the back of ") and partyrelay then
+    local owner, who = ataxiaTemp and ataxiaTemp.mountedWho, matches[2]:lower()
+    owner = type(owner) == "string" and owner:lower() or owner
+    local whole = false
+    if type(owner) == "string" then
+      for _, p in ipairs(ataxia and ataxia.playersHere or {}) do
+        if type(p) == "string" and p:lower() == owner then whole = true end
+      end
+    end
+    local rider = tmounted and (owner == nil or (type(owner) == "string" and owner ~= ""
+      and (owner == who or (not whole and who:sub(1, #owner) == owner))))
+    if rider then
+      ataxiaEcho("pt " .. matches[2] .. ": prone not called -- the mount flag is up for them (KNEES dismounts a rider).")
+    elseif ataxia and ataxia.afflictions and ataxia.afflictions.aeon then
+      ataxiaEcho("pt " .. matches[2] .. ": prone not called -- we are in aeon.")
+    elseif ataxia_partyCallAllowed(matches[2]) then
+      send("pt " .. matches[2] .. ": prone")
+    end
+  end
 end
 

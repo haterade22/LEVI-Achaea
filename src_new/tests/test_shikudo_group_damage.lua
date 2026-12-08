@@ -445,11 +445,15 @@ describe("the group damage route (shikudo/013)", function()
     expect(src:find('send("pt: ', 1, true)).toBeNil()
   end)
 
-  it("srd with no Shikudo form sends nothing", function()
+  -- A Tekura stance runs the Tekura group round (2026-12-08, test_group_bm_tekura.lua). No stance and no form
+  -- (a Shikudo monk before the charstats): `srd` says so and sends nothing.
+  it("srd with no Tekura stance and no Shikudo form sends nothing and says why", function()
     setup("Oak", {}, { kata = 3 })
     ataxia.vitals.form = nil
+    ataxia.vitals.stance = nil
     body(ALIAS .. "shikudo/009_Group_Damage.lua")()
     expect(#sent).toBe(0)
+    expect(tostring(echoed[#echoed]):find("no Tekura stance and no Shikudo form read yet", 1, true) ~= nil).toBeTrue()
   end)
 end)
 

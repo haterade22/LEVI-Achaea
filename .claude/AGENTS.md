@@ -1428,20 +1428,13 @@ Two rules generalise:
 
 ### Mudlet Trigger Patterns
 
-**Problem**: Strict regex anchors (`^` and `$`) can fail in Mudlet due to line processing quirks.
-
-```lua
--- BAD: May not match due to anchors
-"^You observe .+ \\[(\\d+)\\]$"
-
--- GOOD: More flexible, still specific
-"You observe .+ \\[(\\d+)\\]"
-```
-
-**Best Practices**:
-- Avoid `^` and `$` unless absolutely necessary
-- Use `.+` (one or more) instead of `.*` (zero or more) when content is expected
-- Test patterns against actual game output before deploying
+**A trigger never sees our own cecho text (second review, 2026-12-08).** `blademaster/005` had a temp trigger on
+`"You observe .+ \\[(\\d+)\\]"` to read the bleed for the BROKENSTAR finisher. The `[N]` on that row is the
+`cecho(" [N]")` the DISCERN band triggers (`discern_levels/001-011`) print after the game's line: not game text,
+so the trigger never fired, and `bleedingReady` never cleared on a falling bleed. An earlier fix here dropped the
+`^` and `$` anchors and called it captured; the anchors were never the cause. The bleed now comes from the band
+triggers, which call `blademaster.onBleedingUpdate` with their band's value. Match the game's own words, and test
+the real pattern against a captured game line (`src_new/tests/trigger_lib.lua`), never against our display.
 
 ### Counter Incrementing (Button Spam Issue)
 

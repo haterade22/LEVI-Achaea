@@ -74,6 +74,11 @@ if type(target) == "string" then
     -- a rematch with the same name gets no "changed target" event (016 switchTarget returns at "Same target"), so
     -- without this it started cc on the glaciate route and vv on the fire route (the second review, item A).
     if magi and magi.offense and magi.offense.reset then magi.offense.reset() end
+    -- The Blademaster finisher (005: impaled, bleeding ready, bladetwists): a rematch with the same name must not
+    -- start at BROKENSTAR (deep review 2026-12-08). The target-change reset in blademaster.run never sees it.
+    if blademaster and blademaster.resetBrokenstarState then blademaster.resetBrokenstarState() end
+    -- The Tekura group round's kai ability waiting for its answer (tekura/002): `cq all` above emptied the queue.
+    if tekura6 and tekura6.state then tekura6.state.groupKaiSent = nil end
     expandAlias("res")
 	end
 end

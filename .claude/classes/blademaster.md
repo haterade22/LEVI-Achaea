@@ -713,7 +713,10 @@ bmstatusq: Display quad-prep status (blademaster.dispatch.statusQuadPrep())
 bmbs: Brokenstar dispatch - upper + legs + impale route (blademaster.dispatch.runBrokenstar())
 
 # Strategy 4: Group (Pommelstrike Lock)
-bmgroup: Pommelstrike affliction-lock dispatch (blademaster.dispatch.runGroup())
+bmgroup: Pommelstrike affliction-lock dispatch (blademaster.dispatch.runGroup()); no key runs it
+
+# Strategy 5: Group Damage (the `sr` key, 2026-12-08)
+sr / bmsr(): legs, knees, impale, brokenstar (blademaster.dispatch.runGroupDamage(), mode "groupdmg")
 
 # Reset
 bmreset: Full state reset - mode->double, flamefist, prone timer, brokenstar state (blademaster.fullReset())
@@ -732,7 +735,40 @@ Each mode also exposes an equivalent global-function wrapper alias: `bmdispatch`
   leg first, so the right stays broken longer. Mangle also adds STERNUM.
 - Like double-prep, `mangle` is entered on PRONE alone.
 
+### Strategy 5: Group Damage (`sr`, 2026-12-08)
+The group key `sr` (alias 154) calls `bmsr()` (mode `groupdmg`, `blademaster.dispatch.runGroupDamage()`).
+Until 2026-12-08 `sr` ran the solo double prep (`bmd`). The maintainer asked for a group offence on `sr`
+"using logic to damage them out or lock them"; our group deaths were burst damage and no lock kill is in our
+group logs (`kb/mechanics/foundations.md`, "Limits"), so the round is damage and holding the target, not the
+pommelstrike lock of Strategy 4. The round, the first that applies (`getPhaseGroupDamage`):
+1. shield or rebounding up: `raze <t> <strike>` (as every mode)
+2. the bmbs finisher (`getFinisherPhase`, shared with `bmbs` since 2026-12-08): BROKENSTAR (bleeding ready, blade
+   out), WITHDRAW, BLADETWIST (`;discern` from the third), IMPALESLASH, and IMPALE when the target is prone (by
+   anyone in the group) or both legs are broken. No mangle phase: a prone target is impaled at once
+3. both legs prepped, or the next hit double-breaks them: `infuse ice;legslash <t> <leg> knees` (the bmd break)
+4. leg prep, the bmd way (the lower leg; lightning, ice on the final prep; AIRFIST through a leg parry at 25 shin;
+   KNEES to pull a hamstrung rider off on the final prep), with the strike HAMSTRING until it holds (the target
+   cannot leave the room; our own hamstring's timer is the backstop), then NECK (paralysis), and NECK again while
+   it holds (paralysis stacking, above). No hypochondria, no other lock affliction.
+
+Party calls with party relay on, not in aeon, for our target only: our KNEES line (trigger 429, "Sweeping out
+with a blade hand, you strike at the back of <t>'s knee.") sends `pt <t>: prone`; our IMPALE line (trigger 552)
+sends `pt <t>: impaled`. 429 echoes why it held the call: the mount flag up for this target (`tmounted`, counted
+only when trigger 265 recorded no owner or this target in `ataxiaTemp.mountedWho`: the exact name when the owner is
+a player in the room, else a prefix of a typed part of a name), or aeon; 552 echoes aeon too.
+The finisher state (deep review 2026-12-08) follows the game: only OUR target writhing free clears our impale
+(005's writhe temp trigger checks `isTargeted`; captured line `kb/raw/logs/ours/2026-11-03_081532_Tabethys.log:1668`),
+a bleed reading under 700 clears `bleedingReady` (the DISCERN band triggers `discern_levels/001-008` pass their
+band's value to `onBleedingUpdate`, 009-011 theirs), and our target's death (trigger 401) resets the finisher
+(`resetBrokenstarState`), so a rematch with the same name does not start at BROKENSTAR. `bmsr` is an entry like `bmd`: `markManual()` (the retry window) and `warnModeFlap()`, which
+says nothing between `bmd` and `bmsr` (both prep the legs). The decision log picks the phase (`bmWhy`, mode
+`groupdmg`): the legs, hamstring, paralysis, impaled and bleeding, and each higher phase as a skip with its need.
+Not seen live: our first-person KNEES line (only the third person is in our logs), and whether IMPALE also lands
+on a paralysed target that stands (this round impales only prone or with both legs broken).
+Tests: `src_new/tests/test_group_bm_tekura.lua`, `test_decision_log_stage4b_rest.lua`.
+
 ### Strategy 4: Group (Pommelstrike Lock)
+No key runs it since 2026-12-08 (`sr` is Strategy 5); `bmgroup` still does.
 Affliction-lock mode driven entirely by POMMELSTRIKE + `infuse ice`. `selectStrikeGroup()` picks the
 strike by fixed priority (fill the first missing lock aff):
 1. hamstring
@@ -1000,11 +1036,11 @@ The hamstring trigger (002_Hamstring.lua) calls `blademaster.onHamstringApplied(
    - Added trigger: `BLADETWIST [|] BLADETWIST [|] BLADETWIST`
    - Count now only increments when the triple-bladetwist actually executes
 
-4. **Bleeding Trigger Not Capturing** - Fixed bleeding value not updating
-   - Changed pattern from `^You observe .+ \\[(\\d+)\\]$` to `You observe .+ \\[(\\d+)\\]`
-   - Removed strict anchors that could fail in Mudlet
-   - Now correctly captures bleeding values: [370], [850], [900], etc.
-   - Enables brokenstar to trigger when bleeding >= 700
+4. **Bleeding Trigger Not Capturing** - CORRECTED 2026-12-08: this fix never worked
+   - The pattern `You observe .+ \\[(\\d+)\\]` matched our own `cecho` of `[N]` after the game's DISCERN line,
+     which no trigger sees, so it never fired. The temp trigger is deleted; the DISCERN band triggers
+     (`discern_levels/001-011`) call `blademaster.onBleedingUpdate` with their band's value, and a band under
+     700 clears `bleedingReady` (`.claude/AGENTS.md`, "A trigger never sees our own cecho text")
 
 5. **Brokenstar at 900 Bleeding** - System should now properly go to brokenstar phase
    - When target writhes free at 900 bleeding: `isImpaled = false`, `bleedingReady = true`
@@ -1341,7 +1377,8 @@ could not close until the command had made the round trip -- six DEAF in 0.15s f
 
 ## Blademaster Combat System
 
-3 modes: double-prep (`bmd`), quad-prep (`bmdq`), brokenstar (`bmbs`), plus group (`bmgroup`). Lightning/Ice phase system for damage kills.
+3 modes: double-prep (`bmd`), quad-prep (`bmdq`), brokenstar (`bmbs`), plus group (`bmgroup`, the pommelstrike lock) and the
+group damage round on `sr` (`bmsr`, 2026-12-08: Strategy 5 above). Lightning/Ice phase system for damage kills.
 
 **PvP offense is keypress-driven.** `ataxia_promptCommands` re-dispatches every prompt only when
 `ataxiaBasher.enabled` (the PvE basher). `blademaster.retryTick` (v4.7.275) keeps swinging for

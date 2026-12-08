@@ -92,7 +92,8 @@ local function silent(name) return function() sentBy[#sentBy + 1] = name end end
 local function stubs(overrides)
   sentBy = {}
   local m = overrides or {}
-  tekura6 = { config = {}, dispatch = { run = m.tekura6 or spy("tekura6.dispatch.run") } }
+  tekura6 = { config = {}, dispatch = { run = m.tekura6 or spy("tekura6.dispatch.run"),
+    runGroup = m.tekura6group or spy("tekura6.dispatch.runGroup") } }
   tekura = { dispatch = { run = spy("tekura.dispatch.run") } }
   shikudo = { dispatch = spy("shikudo.dispatch") }
   shikudoLock = { dispatch = spy("shikudoLock.dispatch") }
@@ -102,7 +103,7 @@ local function stubs(overrides)
   infernalDWC2LVivisect = spy("infernalDWC2LVivisect")
   infernalGroupLockAttack = spy("infernalGroupLockAttack")
   depthswalker = { dispatch = spy("depthswalker.dispatch") }
-  bmd, bmdq, bmbs = spy("bmd"), spy("bmdq"), spy("bmbs")
+  bmd, bmdq, bmbs, bmsr = spy("bmd"), spy("bmdq"), spy("bmbs"), spy("bmsr")
   apostate = { setMode = function() end, dispatch = spy("apostate.dispatch") }
   serp_setmode_lock, serp_setmode_darkshade, serp_setmode_group = function() end, function() end, function() end
   -- The real hypnolock setter ends with the round itself (serpent/002).
@@ -114,12 +115,12 @@ local function stubs(overrides)
   psion = { setMode = function() end, dispatch = spy("psion.dispatch") }
 end
 
-local function fresh(class, knight, form)
+local function fresh(class, knight, form, stance)
   clock = 1764345600.25
   timers, echoes, raw = {}, {}, {}
   ataxiaTemp = {}
   ataxia.settings = { separator = ";", use = {} }
-  ataxia.vitals = { hpp = 90, mp = 4000, maxmp = 5000, knight = knight, form = form }
+  ataxia.vitals = { hpp = 90, mp = 4000, maxmp = 5000, knight = knight, form = form, stance = stance }
   ataxia.afflictions = {}
   ataxia.parrying = {}
   ataxiagui = nil
@@ -166,13 +167,15 @@ describe("stage 4a: each alias opens a pvp frame and names its dispatcher", func
     { "sr", "Infernal", "Dual Cutting", nil, "infernalGroupLockAttack" },
     { "sr", "Runewarden", "Two Handed", nil, "rw2h.dispatch", "mode group" },
     { "sr", "Monk", nil, "Tiger", "shikudoLock.dispatch" },
+    { "sr", "Monk", nil, nil, "tekura6.dispatch.runGroup", "Tekura stance: the Tekura group round", "Scorpion" },
+    { "sr", "Blademaster", nil, nil, "bmsr", "mode groupdmg" },
     { "srr", "Serpent", nil, nil, "serp_ekanelia_offense", "mode scytherus" },
     { "srr", "Magi", nil, nil, "magi.storm.fire", "storm" },
   }
   for _, c in ipairs(CASES) do
-    local key, class, knight, form, disp, mode = c[1], c[2], c[3], c[4], c[5], c[6]
+    local key, class, knight, form, disp, mode, stance = c[1], c[2], c[3], c[4], c[5], c[6], c[7]
     it(key .. " on a " .. class .. ": pick " .. disp .. ", the round it sent", function()
-      local w = fresh(class, knight, form)
+      local w = fresh(class, knight, form, stance)
       press(key)
       expect(w.records).toBe(1)
       local r = rec()
@@ -212,10 +215,27 @@ describe("stage 4a: each alias opens a pvp frame and names its dispatcher", func
     expect(has(rec().hold, "cc has no route for class Runewarden (knight Two Handed)")).toBeTrue()
   end)
 
-  it("an alias refusal gives its own reason: sr on a Monk with no Shikudo form", function()
+  it("an alias refusal gives its own reason: sr on a Monk with a Tekura stance and no Tekura script", function()
+    fresh("Monk", nil, nil, "Scorpion")
+    tekura6.dispatch.runGroup = nil
+    press("sr")
+    expect(has(rec().hold, "Tekura stance read, and the Tekura script (tekura/002) is not loaded")).toBeTrue()
+    expect(#sentBy).toBe(0)
+  end)
+
+  it("an alias refusal gives its own reason: sr on a Monk with no stance and no form read yet", function()
     fresh("Monk")
     press("sr")
-    expect(has(rec().hold, "no Shikudo form read")).toBeTrue()
+    expect(has(rec().hold, "no Tekura stance and no Shikudo form read yet")).toBeTrue()
+    expect(#sentBy).toBe(0)
+  end)
+
+  it("an alias refusal gives its own reason: sr on a Blademaster with no Blademaster script", function()
+    fresh("Blademaster")
+    bmsr = nil
+    press("sr")
+    expect(has(rec().hold, "the Blademaster script (blademaster/005) is not loaded")).toBeTrue()
+    expect(#sentBy).toBe(0)
   end)
 
   it("a wrapper drop inside the pvp frame is recorded (Stage 1 deviation 10 is closed for PvP)", function()

@@ -262,10 +262,22 @@ function shikudoDmg.dispatch()
   say("\n<cyan>[SKD] " .. note)
 end
 
--- The `srd` alias. Like `sr`, it needs a Shikudo Form charstat: a Tekura monk has none.
+-- The `srd` alias. A Tekura Stance charstat (zz's test, 152: the vitals tick resets `stance`, while the saved
+-- `form` is never cleared) runs the one Tekura group round, a damage round, as `sr` does (2026-12-08, tekura/002
+-- tekura6.dispatch.runGroup). Else this route needs a Shikudo Form charstat.
 function shikudoDmg.group()
+  if ataxia and ataxia.vitals and ataxia.vitals.stance then
+    if tekura6 and tekura6.dispatch and tekura6.dispatch.runGroup then return tekura6.dispatch.runGroup() end
+    if ataxiaEcho then ataxiaEcho("srd: Tekura stance read, and the Tekura script (tekura/002) is not loaded.") end
+    return
+  end
   if not (ataxia and ataxia.vitals and ataxia.vitals.form) then
-    if ataxiaEcho then ataxiaEcho("srd: no Shikudo form read -- the group damage route needs Shikudo.") end
+    -- As `sr` (154): charstats read this session (ataxiaTemp.kaiAt) and stance false = in no stance and no form.
+    if ataxiaEcho and ataxia and ataxia.vitals and ataxia.vitals.stance == false and ataxiaTemp and ataxiaTemp.kaiAt then
+      ataxiaEcho("srd: no Tekura stance and no Shikudo form in the charstats -- take a Tekura stance (or a Shikudo form).")
+    elseif ataxiaEcho then
+      ataxiaEcho("srd: no Tekura stance and no Shikudo form read yet -- the group damage route needs Shikudo.")
+    end
     return
   end
   return shikudoDmg.dispatch()
