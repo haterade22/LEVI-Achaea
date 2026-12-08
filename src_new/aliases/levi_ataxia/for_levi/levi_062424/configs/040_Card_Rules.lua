@@ -22,6 +22,7 @@ packageName: ''
 --   bash cards icosse on|off          Icosse in the tower when a big blow comes and no bloodshield is ready (OFF)
 --   bash cards horntype <type>        the denizen type of the current target, for BLOW HORN AT <type>
 --   bash cards diamondhp|diamondmp|diamondsession <n>
+--   bash cards diamondreset           a new diamond: the count of cracks (10 in all) back to 0
 --   bash cards verbose on|off         say every change of a rule's reason, not only the first of each
 -- The jokers only draw when their card is at 0 charges and the joker holds one, so a player without those
 -- cards never sees them draw.

@@ -743,6 +743,15 @@ function ataxiaBasher_cardRulesCommand(word, rest)
     return true
   end
   if word == "verbose" then return set(rules(), "verbose", "verbose") end
+  -- A new diamond: the saved crack count belongs to the profile, not to the item, so a second diamond needs it back at 0
+  -- (saved-data review, 2026-12-07).
+  if word == "diamondreset" then
+    local was = tonumber(stamps().diamondCracks) or 0
+    stamps().diamondCracks = 0
+    if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
+    say("diamondreset -- the crack count was " .. was .. ", now 0 of " .. DIAMOND_CRACKS .. ".")
+    return true
+  end
   say("bash cards: unknown word " .. word .. ". bash cards shows the rules.")
   return false
 end

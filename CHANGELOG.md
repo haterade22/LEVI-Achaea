@@ -58,6 +58,8 @@ the danger list (`ataxiaBasher.dangerList`) and the boss list, the map echo read
 manager and the triggers); each rule and each review fix was broken back and a test failed. Not seen live:
 `docs/live-checks.md` rows 18 to 26.
 
+**Saved-data review (2026-12-07).** The count of diamond cracks (10 in all) is saved per profile, not per item, so a new diamond needs `bash cards diamondreset` to put it back at 0. Test: `test_card_talisman_rules_2026_12_07.lua`, "bash cards diamondreset".
+
 ---
 
 ## 2026-12-07 - v4.7.633: the rarity badge on the combo lines and the BOONS list

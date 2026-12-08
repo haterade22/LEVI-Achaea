@@ -297,6 +297,20 @@ describe("the black diamond (the maintainer, 2026-12-01: auto CRACK in a clear r
     expect(sent()).toBe("")
     expect(walked).toBe(1)
   end)
+
+  -- Saved-data review, 2026-12-07: the crack count is saved per profile; a new diamond needs it back at 0.
+  it("bash cards diamondreset: after ten cracks a new diamond cracks again", function()
+    reset()
+    ataxiaBasher.cardRuleAt = { diamondCracks = 10 }
+    tick()
+    expect(sent()).toBe("")
+    reset()
+    ataxiaBasher.cardRuleAt = { diamondCracks = 10 }
+    cmd("bash cards diamondreset")
+    expect(ataxiaBasher.cardRuleAt.diamondCracks).toBe(0)
+    tick()
+    expect(sent():find("crack diamond", 1, true) ~= nil).toBeTrue()
+  end)
 end)
 
 describe("the horn of the Hunt (the maintainer, 2026-12-01: a boss or a dangerous mob, while we LEAD)", function()
