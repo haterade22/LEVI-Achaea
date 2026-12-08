@@ -581,9 +581,10 @@ whatever depends on the order or the duration of Mudlet's own work: an install, 
 
 ### Read the answer of a client call: a dropped return value is a silent failure (v4.7.639)
 `sysupdate` called `installPackage` from a string timer and dropped its answer. Mudlet gives a script's install failure only as `nil, reason` (no console
-line), and refuses an install while a profile save runs. On Mike's 10 MB profile the update uninstalled the package, installed nothing and named no reason
-(2026-12-08). The real-client test passed, because its small profile saves at once. Keep each answer of `installPackage`, `uninstallPackage` and `saveProfile`,
-retry a refusal that names a save, and show any other reason to the player.
+line), and refuses an install while a profile save has not ended. On Mike's 10 MB profile the update uninstalled the package, installed nothing and named
+no reason (2026-12-08); which refusal it was is not known, because the answer was gone. The real-client test passed, because its small profile saves at once.
+Keep each answer of `installPackage`, `uninstallPackage` and `saveProfile`, retry a refusal that names a "profile save" (a few tries: each one can hold the
+screen for 1 s), and show any other reason to the player.
 
 ### When a corpus exists, audit against it (v4.7.240)
 

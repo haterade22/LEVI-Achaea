@@ -2,25 +2,34 @@
 
 ---
 
-## 2026-12-08 - v4.7.639: SYSUPDATE installs after a slow save, or says why not
+## 2026-12-08 - v4.7.639: SYSUPDATE reads Mudlet's answer to its install
 
 **What changed.**
 - SYSUPDATE (misc_scripts/021, `ataxia.updater.installDownload`) now reads the answer of Mudlet's `installPackage`. When Mudlet refuses
-  the install because a profile save still runs, the updater tries again once a second, for up to 60 tries. Any other refusal ends the
-  update at once with `Update install did NOT complete!` and `Mudlet said: <reason>`, and the downloaded file stays in the profile for an
-  install by hand. The 30 s wait for the install event starts only after Mudlet accepts the install.
+  the install because a profile save has not ended, the updater says so once and tries again every 2 s, up to 15 tries. Any other
+  refusal (also `false`, or an error) ends the update at once with `Update install did NOT complete!` and `Mudlet said: <reason>`, and
+  the downloaded file stays in the profile. The 30 s wait for the install event starts only after Mudlet accepts the install; if the
+  event never comes, a note that came with the acceptance is shown.
+- An install by hand while the updater waits stops its tries, so no second copy is installed.
+- One update at a time: a second SYSUPDATE within 3 minutes of the first says `An update runs already` (the mark expires, because
+  `ataxia` is saved to disk).
+- The failure text no longer says "Retry SYSUPDATE": that alias went with the package. It says to install the kept file by hand.
+- A save refusal is matched by "profile save" (both of Mudlet's texts), not by "save", for the uninstall too: a path can hold that word.
 
 **Why.** Mike, 2026-12-08: "the sysupdate command unstills but doesnt install the latest package". His decision log
 (`decisions/2026-12-08_151353_Runewarden.log`) shows `Download complete` at 15:14:02, then no install, and `Update install did NOT
-complete!` at 15:14:48 with no reason; he imported the package by hand in between. Mudlet (5.1.1, `TLuaInterpreter::installPackage`)
-refuses a script's install while a save runs and gives the reason only as a return value. The updater called `installPackage` from a
-string timer and dropped that answer. His profile is 10 MB and the update writes a 10 MB backup just before, so the save was still
-running when the install came.
+complete!` at 15:14:48 with no reason; he imported the package by hand at 15:14:39. Mudlet (5.1.1, `TLuaInterpreter::installPackage`)
+gives a script's install failure only as a return value: `nil, "a profile save is still in progress, try again later"` when a save has
+not reported its end 1 s after its writes, or `nil` and another reason. The updater called `installPackage` from a string timer and
+dropped that answer. Which refusal Mike got is not known; his profile is 10 MB and the update saves a 10 MB backup just before. The
+next failure names its reason.
 
-**How it was checked.** `test_auto_update.lua`: three new cases (three save refusals then an install; another reason; 60 refusals). With
-the old 021 they fail (26 of 29 pass). `tools/mudlet_install_test.py` has a new real-client case, "sysupdate with the same name"
-(Book_of_Leviticus over Book_of_Leviticus). A small test profile saves too fast to show the refusal, so the slow save is proven only by
-the unit cases and Mike's next SYSUPDATE.
+**How it was checked.** `test_auto_update.lua`: 33 pass. The new cases: three save refusals then an install; another reason, one with
+"save" in its path, a throw and a bare `false`; 15 refusals; an install by hand during the tries; a note without an event; one update
+at a time. With the first fix reverted, 3 fail; each later guard reverted fails its own case. `tools/mudlet_install_test.py`: all 7
+real-client cases pass, with a new one, "sysupdate with the same name". A small test profile saves too fast to show a refusal, so that
+path is proven only by the unit cases and Mike's next SYSUPDATE. Review: Gemini did the first share (3 HIGH, 4 MEDIUM, 2 LOW; all
+taken except escaping `<` in the shown reason), then one Opus reviewer.
 
 ## 2026-12-08 - v4.7.638: legendary and immunity boons weigh more
 
