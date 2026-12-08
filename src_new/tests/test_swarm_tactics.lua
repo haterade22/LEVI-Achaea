@@ -5851,6 +5851,43 @@ describe("v4.7.515 -- an escape move is one queue entry, found lost in a second,
     gmcp.Char = nil
   end)
 
+  -- The 2026-12-07 death (ripple 26): `tumble nw` queued on a broken right leg at 22.675, the leg
+  -- healed at 23.101 off balance, and the tumble still went at 23.985: 4 s more in the room.
+  it("replays the 2026-12-07 death: a leg tumble whose leg mended goes out as a leap", function()
+    fixture(3)
+    vitals("0", "1")                                   -- 22.675: off balance, right leg broken
+    ataxia.afflictions.brokenrightleg = true
+    local rows = wire(function() S._tacticalGo("nw", "DYING FAST (68%) -- retreating to recover") end)
+    expect(rows[2]).toBe("setalias lvmove stand/tumble nw")
+    clock = clock + 0.25
+    expect((S._checkMoveWatch())).toBe("waiting")      -- the leg is still out: the tumble stays
+    clock = clock + 0.2; ataxia.afflictions.brokenrightleg = nil -- 23.101: the leg healed
+    local st
+    rows = wire(function() st = S._checkMoveWatch() end)
+    expect(st).toBe("resent")
+    expect(rows[1]).toBe("cq all")
+    expect(rows[2]).toBe("setalias lvmove stand/leap nw")
+    expect(moves(rows)).toBe(1)
+    expect(S._moveWatch.resends).toBe(0)               -- not a lost move: no re-send spent
+    clock = clock + 0.25
+    expect(moves(wire(function() S._checkMoveWatch() end))).toBe(0) -- once only
+    -- An icy room's tumble is not the leg's: it stays when the leg mends.
+    fixture(3)
+    vitals("0", "1")
+    local realIcy = S.icyRooms
+    S.icyRooms = { [MAP.current] = true }
+    ataxia.afflictions.brokenrightleg = true
+    local ok, err = pcall(function()
+      S._tacticalGo("nw", nil)
+      ataxia.afflictions.brokenrightleg = nil
+      clock = clock + 0.25
+      expect(moves(wire(function() expect((S._checkMoveWatch())).toBe("waiting") end))).toBe(0)
+    end)
+    S.icyRooms = realIcy
+    if not ok then error(err, 0) end
+    gmcp.Char = nil
+  end)
+
   it("arrival ends the watch: nothing is re-sent after we left", function()
     fixture(3)
     vitals("1", "1")

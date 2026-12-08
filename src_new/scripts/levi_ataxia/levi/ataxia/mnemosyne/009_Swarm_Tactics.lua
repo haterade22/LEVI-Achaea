@@ -2551,6 +2551,8 @@ function S._tacticalGo(dirShort, why)
   S._queueMove({ "stand", unpack(cmds or { verb .. " " .. dirShort }) })
   S._noteTumbleSent(verb .. " " .. dirShort)
   S._watchMove(dirShort, function() S._tacticalGo(dirShort) end)
+  -- A tumble queued only for a broken leg: the watch drops it if the leg mends first (2026-12-07).
+  if verb == "tumble" and S._oneLegOut() and S._moveWatch then S._moveWatch.legTumble = true end
   -- Record it so "You cannot do that while mounted." can re-issue this exact move as a mountjump
   -- (basher/013). A tactical move that is silently refused is the ladder stalling at crash HP.
   -- Not a tumble: it goes through from the saddle, and it is not a jump to recover.
@@ -2749,6 +2751,25 @@ function S._checkMoveWatch()
   local able, why = S._moveAble()
   if not able then
     w.ableAt = nil
+    -- THE LEG MENDED BEFORE THE TUMBLE WENT (the 2026-12-07 death, ripple 26). The escape was queued as
+    -- `tumble nw` at 22.675 because the right leg was broken (S.moveVerb, v4.7.448). The leg was healed
+    -- at 23.101, while we were still off balance; at 23.985 the balance came back and the queued tumble
+    -- went out: 4.0 s in the room, 14,828 damage, out at 4,507 hp and dead on the followers' first round.
+    -- While the queue still holds the move (we cannot move, so it has not fired), ask S.moveVerb again:
+    -- when it no longer answers "tumble", re-send through the same sender, which replaces the queued
+    -- entry with the leap or mountjump. A tumble for ice, Roll Hide or `leap = false` stays a tumble.
+    -- Not a lost move: the re-send count carries over unchanged.
+    if w.legTumble and not S._oneLegOut() and type(w.resend) == "function" and S.moveVerb(w.dir) ~= "tumble" then
+      w.legTumble = nil
+      S._decide("resend move", "<cyan>the leg mended<reset> before the tumble went -- <cyan>" .. tostring(w.dir)
+        .. "<reset> again, without the 4 s tumble.", "move")
+      S._moveResendCarry = w.resends
+      local ok, err = pcall(w.resend)
+      S._moveResendCarry = nil
+      if not ok then S._echo("<grey>re-send failed: " .. tostring(err)) end
+      if S._moveWatch == w then w.sentAt = t end -- the re-send did not start its own watch
+      return "resent", "the leg mended: the tumble is no longer needed"
+    end
     -- SAY WHAT HOLDS IT (2026-12-01, user: "we might get paralysed, entangled, etc. So we may have to
     -- keep trying to go out"). Once per watch and reason; the re-send comes when we can move.
     if not MOVE_WAIT_QUIET[why] and w.saidWait ~= why then
