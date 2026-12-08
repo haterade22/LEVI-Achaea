@@ -48,6 +48,7 @@ local function reset()
   target = "Bob"
   engaged = true
   partyrelay = nil
+  falconattack = nil
   gmcp = { Char = { Vitals = { bal = "1", eq = "1" }, Status = { class = "Runewarden" } } }
   tAffs, lb, ataxiaTemp = {}, {}, {}
   affConfigV3 = nil
@@ -317,6 +318,167 @@ describe("rw2h group: our IMPALE tells the party", function()
     prep()
     partyrelay = true
     fire("You cannot do that while your weapon remains deep in your victim's gut.")
+    expect(has(table.concat(sent, "|"), "pt ")).toBeFalse()
+  end)
+end)
+
+-- The review of 0c0c52ad (Gemini, 2026-12-08): one test for each confirmed finding.
+describe("rw2h group: review fixes", function()
+  local allow = ataxia_partyCallAllowed
+
+  it("round 1 on a new target (not engaged): ENGAGE goes before FALCON SLAY", function()
+    reset(); falconattack = nil
+    engaged = false
+    local atk = group()
+    expect(has(atk, ";assess Bob;engage Bob;falcon slay Bob")).toBeTrue()
+  end)
+
+  it("no answer to the SLAY: it goes again after 10 s; with the game's answer it does not", function()
+    reset(); falconattack = nil
+    expect(has(group(), "falcon slay Bob")).toBeTrue()
+    now = now + 5
+    expect(has(group(), "falcon slay")).toBeFalse()
+    now = now + 6
+    expect(has(group(), "falcon slay Bob")).toBeTrue()
+    falconattack = true                               -- trigger 301: the falcon attacks
+    now = now + 11
+    expect(has(group(), "falcon slay")).toBeFalse()
+    falconattack = nil
+  end)
+
+  it("the same name typed twice (switchTarget: falcon passive, falconattack cleared) gets a new SLAY", function()
+    reset(); falconattack = nil
+    group()
+    falconattack = true
+    now = now + 2
+    falconattack = false                              -- switchTarget on the same name, typed twice
+    now = now + 9
+    expect(has(group(), "falcon slay Bob")).toBeTrue()
+    falconattack = nil
+  end)
+
+  it("sr on Bob, zz on Ada, sr on Bob: Bob gets a new SLAY at once", function()
+    reset(); falconattack = nil
+    group()
+    target = "Ada"; round(zz)
+    target = "Bob"
+    expect(has(group(), "falcon slay Bob")).toBeTrue()
+  end)
+
+  it("zz pressed while sr's perceive waits: the answer is still the group round", function()
+    reset(); falconattack = nil
+    rw2h.dispatch("group")
+    zz()                                              -- held: the answer is awaited
+    expect(rw2h.state.group).toBeTrue()
+    rw2h.onPerceiveHeader("Bob")
+    F(1, 1, 0, 0)
+    rw2h.onPerceiveDone()
+    expect(has(sent[#sent], "hew Bob left leg")).toBeTrue()   -- solo would hit the head (headMin 2)
+    expect(has(sent[#sent], "falcon slay Bob")).toBeTrue()
+  end)
+
+  it("sr pressed while zz's perceive waits: the answer is still the solo round", function()
+    reset(); falconattack = nil
+    rw2h.dispatch("solo")
+    sr()
+    expect(rw2h.state.group).toBeFalse()
+    rw2h.onPerceiveHeader("Bob")
+    F(1, 1, 0, 0)
+    rw2h.onPerceiveDone()
+    expect(has(sent[#sent], "overhand Bob")).toBeTrue()
+    expect(has(sent[#sent], "falcon slay")).toBeFalse()
+  end)
+
+  it("the rebound hold replays the press it held", function()
+    reset(); falconattack = nil
+    rw2h.state.group = false
+    local held
+    reboundHold = { gate = function(fn) if held == nil then held = fn; return true end return false end }
+    sr()
+    expect(rw2h.state.group).toBeTrue()
+    expect(#sent).toBe(0)
+    held()
+    expect(sent[#sent]).toBe("battlefury perceive Bob")
+    rw2h.onPerceiveHeader("Bob"); F(1, 1, 0, 0); rw2h.onPerceiveDone()
+    expect(has(sent[#sent], "hew Bob left leg")).toBeTrue()
+    reboundHold = nil
+  end)
+
+  it("a manual warhammer key after sr, in overwhelm mode, razes with SPLINTER", function()
+    reset(); falconattack = nil
+    group()
+    rw2h.state.mode = "overwhelm"
+    tAffs.shield = true
+    rw2h.manual("hh", "warhammer")
+    expect(has(sent[#sent], "wield warhammer109410")).toBeTrue()
+    expect(has(sent[#sent], "splinter Bob speed")).toBeTrue()
+  end)
+
+  it("BISECT: a reading exactly 8 s old counts, 8.1 s does not", function()
+    reset(); falconattack = nil
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 18, "Bob", now - 8
+    expect(has(group(), "bisect Bob")).toBeTrue()
+    ataxiaTemp.lastAssessAt = now - 8.1
+    expect(has(group(), "bisect")).toBeFalse()
+  end)
+
+  it("the decision log's BISECT skip names the reading's age", function()
+    reset(); falconattack = nil
+    local skips = {}
+    ataxiaWhy = { on = function() return true end, live = function() return true end, open = function() end,
+      state = function() return { stack = { "pvp" }, frames = { pvp = {} } } end,
+      skip = function(name, why, ...) skips[name] = string.format(why, ...) end,
+      pick = function() end, hold = function() end }
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 18, "Bob", now - 12
+    group()
+    ataxiaWhy = nil
+    expect(has(skips.bisect, "12.0s ago")).toBeTrue()
+  end)
+
+  it("602: one pattern takes the upset line, so one party call even if every matching pattern runs", function()
+    reset(); partyrelay = true
+    local text = "Dropping into a low crouch, you expertly tangle a bastard sword with the legs of Bob, sending him sprawling."
+    local n = 0
+    for _, p in ipairs(TL.patterns(UPSET)) do
+      if TL.matches(p.pat, p.type, text) then
+        n = n + 1
+        line, matches = text, TL.captures({ p }, text)
+        body(UPSET)()
+      end
+    end
+    expect(n).toBe(1)
+    expect(#sent).toBe(1)
+    expect(sent[1]).toBe("pt Bob: prone")
+  end)
+
+  it("602: a weapon with no article is taken; a line about somebody else is not", function()
+    reset(); partyrelay = true
+    local m = TL.captures(TL.patterns(UPSET), "Dropping into a low crouch, you expertly tangle Soulreaver with the legs of Bob, sending him sprawling.")
+    expect(m ~= nil and m[3] == "Bob").toBeTrue()
+    -- A made-up third-person row (no capture of a groupmate's UPSET exists): it must not match.
+    expect(TL.anyMatches(TL.patterns(UPSET), "Dropping into a low crouch, Ada expertly tangles a bastard sword with the legs of Bob, sending him sprawling.")).toBeFalse()
+  end)
+
+  it("602 and 552: no party line when party calls are not allowed (PvE)", function()
+    reset(); partyrelay = true
+    ataxia_partyCallAllowed = function() return false, "pve party calls are off (pvecalls)" end
+    local text = "Dropping into a low crouch, you expertly tangle a bastard sword with the legs of Bob, sending him sprawling."
+    line, matches = text, TL.captures(TL.patterns(UPSET), text)
+    body(UPSET)()
+    ataxia_partyCallAllowed = allow
+    expect(marked[1]).toBe("prone")
+    expect(#sent).toBe(0)
+  end)
+
+  it("552: our impale of somebody who is not our target: no party line", function()
+    reset(); partyrelay = true
+    target = "Ada"
+    selectString, fg, bg, disableTimer = function() end, function() end, function() end, function() end
+    ataxia_isClass = function() return false end
+    local IMPALE = "src_new/triggers/levi_ataxia/for_levi/leviticus/552_Impaled_1.lua"
+    local text = "You draw your blade back and plunge it deep into the body of Bob impaling him to the hilt."
+    line, matches = text, TL.captures(TL.patterns(IMPALE), text)
+    body(IMPALE)()
     expect(has(table.concat(sent, "|"), "pt ")).toBeFalse()
   end)
 end)

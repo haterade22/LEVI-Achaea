@@ -925,7 +925,9 @@ combat set up?" The group key `sr` (`154_Group_(All_Classes).lua`) got its Runew
 Dual Cutting venom lock that no alias has ever called.
 
 **How it is played.** `sr` runs `rw2h.dispatch("group")`; `zz` runs `rw2h.dispatch("solo")`. A replay (the perceive
-answer, the rebound hold) keeps the press that started the round. The solo mode (`rw2h impale|overwhelm`) is not
+answer, the rebound hold) keeps the press that started the round; a press is written only past the holds that drop it,
+so a refused `zz` during `sr`'s perceive wait does not turn that round solo (or the reverse). The q/a manual keys never
+take the group raze. The solo mode (`rw2h impale|overwhelm`) is not
 touched. Same PERCEIVE -> decide -> attack round, same delivery, same runeblade and venoms as solo. The target is
 the group's: a leader's call runs `t NAME` (`party_targetting/002`), which resets `engaged`, the falcon
 (`order falcon passive`, `016_Targeting_Functions`) and the queued round. A switch while the perceive waits drops the
@@ -940,7 +942,7 @@ order:                       # rw2h.decideGroup, after decideShared (disembowel,
   5: "cracked ribs < 1        -> UNDERHAND <t> SPEED  (elixirs heal less)"
   6: "else                    -> HEW the unparried leg until it breaks, SPEED (PRECISION only if a recorded precision hit still breaks it)"
 focus: "SPEED; no PRECISION on a sip: in a group the target sips all the time"
-falcon: "FALCON SLAY <t> once per target, LAST in the round; not when trigger 301 already read the game's answer (falconattack)"
+falcon: "FALCON SLAY <t>, LAST in the round and after ENGAGE; stamped on the game's answer (trigger 301 -> falconattack); unanswered, again after 10 s; a new target clears the wait"
 party_calls: "our UPSET -> 'pt <t>: prone' (trigger 602); our IMPALE -> 'pt <t>: impaled' (trigger 552); both need partyrelay"
 config: "rw2h.config.groupHeadMin (1), groupRibsMin (1), groupFalcon (true), bisectMaxAge (8)"
 not_built:
@@ -962,8 +964,15 @@ resetting `engaged` and the queued round on a switch (`t NAME` and `switchTarget
 
 **Falcon.** FALCON SLAY sets the bird on the target and it keeps attacking (an enemy falcon "dives at Tabethys" three
 times in `kb/raw/logs/2026-10-27_shikudo-group-mhaldor.txt`). The game's answer: "Through the bond with your falcon, you
-ask it to attack X." (trigger 301 -> `falconattack`). Its cost is not captured, so it goes last: nothing in a 2H round
-spends equilibrium.
+ask it to attack X." (trigger 301 -> `falconattack`; that this row answers FALCON SLAY is our reading of the trigger, not
+a capture). Its cost is not captured, so it goes last, after ENGAGE (2.50 s of equilibrium, `kb/classes/abadmin.json`).
+`switchTarget` clears `falconattack` and sends ORDER FALCON PASSIVE on every switch, also the same name typed twice, so the
+next group round sends a new SLAY (at most every 10 s while the game does not answer).
+
+**Trigger 602 has one pattern** (2026-12-08). A second one, "tangle a (.+) with", took every line the first takes. Mudlet
+runs a trigger's script for each pattern that matches (our reading of its source; not seen in a log), so the prone call
+could go out twice. Gemini also asked to cut the pattern before "sending": not done, the trap sheet keeps a working
+whole-line pattern (the game sends whole lines since `CONFIG SCREENWIDTH 0`, v4.7.441).
 
 **Not seen live:** none of the group round has run in a fight. What a fight must show goes to `docs/live-checks.md`.
 

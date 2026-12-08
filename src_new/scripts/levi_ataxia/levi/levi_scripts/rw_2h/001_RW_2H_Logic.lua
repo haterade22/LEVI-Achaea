@@ -59,7 +59,7 @@ change). Isaz attunes on ENGAGE, which the first attack sends.
 
 GROUP (`sr`, 2026-12-08; `zz` is the solo route): rw2h.decideGroup below. After disembowel, bisect and the
 raze (always CARVE: the group round stays on the bastard): prone -> IMPALE; a broken leg -> UPSET; else 1 skull
-fracture, 1 cracked rib, then one leg with SPEED until it breaks. FALCON SLAY once per target, last in the round.
+fracture, 1 cracked rib, then one leg with SPEED until it breaks. FALCON SLAY last, until the game answers it.
 ===============================================================================
 ]]--
 
@@ -78,7 +78,7 @@ rw2h.config = rw2h.config or {
   bisectMaxAge       = 8,     -- seconds: BISECT reads a health stamp of THIS target, no older (ASSESS or a party call)
   groupHeadMin       = 1,     -- `sr`: skull fractures before the leg break (slower sips under the group's damage)
   groupRibsMin       = 1,     -- `sr`: cracked ribs before the leg break (elixirs heal less)
-  groupFalcon        = true,  -- `sr`: FALCON SLAY once per target, last in the round
+  groupFalcon        = true,  -- `sr`: FALCON SLAY, last in the round, until the game answers it
   -- Bastard venoms, first one the target lacks. The Infernal 2H list without curare: the user,
   -- 2026-10-28, "there is no way to stick curare" for 2H.
   venoms = {
@@ -294,7 +294,8 @@ function rw2h.healthKnown()
   return type(t.lastAssessAt) == "number" and getEpoch() - t.lastAssessAt <= (rw2h.config.bisectMaxAge or 8)
 end
 
-local function decideShared(r)
+-- `group`: the round is `sr`'s. Only rw2h.decide passes it; rw2h.manual (the q/a keys) never does.
+local function decideShared(r, group)
   local t = target
   if rw2h.hasAff("impaled") then
     use(r, "bastard"); add(r, "disembowel " .. t); r.reason = "DISEMBOWEL"
@@ -307,7 +308,7 @@ local function decideShared(r)
     return true
   end
   if shield or reb then
-    if rw2h.state.mode == "overwhelm" and not rw2h.state.group then
+    if rw2h.state.mode == "overwhelm" and not group then
       use(r, "warhammer"); focus(r, "speed"); attack(r, "splinter " .. t)
     else
       use(r, "bastard"); focus(r, "speed"); attack(r, "carve " .. t)
@@ -440,7 +441,7 @@ end
 function rw2h.decide()
   local r = newRound()
   local s = rw2h.state
-  if not decideShared(r) then
+  if not decideShared(r, s.group) then
     if s.group then rw2h.decideGroup(r)
     elseif s.mode == "overwhelm" then rw2h.decideOverwhelm(r)
     else rw2h.decideImpale(r) end
@@ -448,13 +449,14 @@ function rw2h.decide()
   add(r, "assess " .. target)
   -- FALCON SLAY sets the falcon on the target; it keeps attacking (an enemy falcon "dives at" its victim again
   -- and again in kb/raw/logs/2026-10-27_shikudo-group-mhaldor.txt). Its cost is not captured, so it goes LAST
-  -- (.claude/AGENTS.md, "A cost nobody captured is not a free cost"): nothing in a 2H round spends equilibrium,
-  -- and a balance refusal after the attack costs nothing. Once per target: the next target gets it again.
-  -- Trigger 301 reads the game's answer ("Through the bond with your falcon, you ask it to attack X.") into
-  -- `falconattack`, and switchTarget (ataxia/016) sends ORDER FALCON PASSIVE and clears it: a new target needs
-  -- a new SLAY. falconFor stops a resend every round when no answer comes (no falcon with us).
-  if s.group and rw2h.config.groupFalcon and not falconattack and s.falconFor ~= target then
-    add(r, "falcon slay " .. target); r.falconFor = target
+  -- (.claude/AGENTS.md, "A cost nobody captured is not a free cost"), after ENGAGE too (rw2h.sendAttack), which
+  -- spends 2.50 s of equilibrium (kb/classes/abadmin.json, Engage).
+  -- THE STAMP IS THE GAME'S LINE: trigger 301 reads "Through the bond with your falcon, you ask it to attack X."
+  -- into `falconattack`, and switchTarget (ataxia/016) sends ORDER FALCON PASSIVE and clears it, also for the
+  -- same name typed twice. With no answer (refused, held, no falcon with us) the SLAY goes again after
+  -- FALCON_RETRY seconds; s.falconSent only stops a resend in every round. A new target clears it (dispatch).
+  if s.group and rw2h.config.groupFalcon and not falconattack and not rw2h.falconPending() then
+    r.falcon = "falcon slay " .. target
   end
   return r
 end
@@ -609,20 +611,28 @@ function rw2h.setMode(mode)
   rw2h.echo("Mode: <white>" .. mode)
 end
 
-function rw2h.sendAttack(atk)
+-- `tail` (the group round's FALCON SLAY) goes after ENGAGE.
+function rw2h.sendAttack(atk, tail)
+  local line = "queue addclearfull free " .. atk
   if not engaged then
-    send("queue addclearfull free " .. atk .. ";engage " .. target)
+    line = line .. ";engage " .. target
     engaged = true
-  else
-    send("queue addclearfull free " .. atk)
   end
+  if tail then line = line .. ";" .. tail end
+  send(line)
+end
+
+-- A FALCON SLAY of ours for this target that the game has not answered yet, younger than FALCON_RETRY.
+local FALCON_RETRY = 10
+function rw2h.falconPending()
+  local f = rw2h.state.falconSent
+  return f ~= nil and f.who == target and getEpoch() - f.at < FALCON_RETRY
 end
 
 -- `press`: "solo" from `zz` (152), "group" from `sr` (154). nil is a replay of the same round (the perceive
 -- answer, the rebound hold), which keeps the press that started it.
 function rw2h.dispatch(press)
   local s = rw2h.state
-  if press == "group" then s.group = true elseif press == "solo" then s.group = false end
   wOpen("rw2h.dispatch")
   if not target or target == "" then wHold("rw2h.dispatch: no target set") return ataxiaEcho("No target set!") end
   if gmcp.Char.Vitals.bal ~= "1" then wHold("rw2h.dispatch: balance is %s, not 1", gmcp.Char.Vitals.bal) return end
@@ -634,13 +644,16 @@ function rw2h.dispatch(press)
   -- (and its 1 s timeout) and perceive the new one now.
   if s.awaiting and s.perceiveTarget and s.perceiveTarget ~= target then disarmPerceive() end
   if s.awaiting then wHold("rw2h.dispatch: the perceive answer is still awaited, no decision yet") return end
+  -- The press is written only here, past the holds that drop it: a refused press of the other key must not turn a
+  -- pending replay (the perceive answer) into its own kind. The rebound hold replays THIS press.
+  if press == "group" then s.group = true elseif press == "solo" then s.group = false end
   if reboundHold and reboundHold.gate(rw2h.dispatch) then
     wHold("rw2h.dispatch: rebound hold (waiting for our rebounding to drop)")
     return
   end
 
   if s.lastTarget ~= target then
-    s.lastTarget, s.overwhelmPrimed, s.perceivedFor, s.stackFocus = target, false, nil, nil
+    s.lastTarget, s.overwhelmPrimed, s.perceivedFor, s.stackFocus, s.falconSent = target, false, nil, nil, nil
   end
   if not lb[target] then lb[target] = { hits = {} } end
   lb[target].hits = lb[target].hits or {}
@@ -665,21 +678,23 @@ function rw2h.dispatch(press)
     local reason = tostring(r.reason)
     if not reason:find("^DISEMBOWEL") then wSkip("disembowel", "needs the target impaled (impaled is %s)", tostring(rw2h.hasAff("impaled"))) end
     if not reason:find("^BISECT") then
-      wSkip("bisect", "needs no shield (%s) and a reading of this target in the last %ss at %s%% or under (it is %s, of %s)",
+      local at = ataxiaTemp.lastAssessAt
+      wSkip("bisect", "needs no shield (%s) and a reading of this target in the last %ss at %s%% or under (it is %s, of %s, %s)",
         tostring(rw2h.hasAff("shield") or (tAffs and tAffs.shield)), tostring(rw2h.config.bisectMaxAge),
-        tostring(rw2h.config.bisectAt), tostring(ataxiaTemp.lastAssess), tostring(ataxiaTemp.lastAssessWho))
+        tostring(rw2h.config.bisectAt), tostring(ataxiaTemp.lastAssess), tostring(ataxiaTemp.lastAssessWho),
+        type(at) == "number" and string.format("%.1fs ago", getEpoch() - at) or "no time")
     end
     if not reason:find("^raze") then wSkip("raze", "needs a shield or rebounding up (shield %s, rebounding %s)", tostring(rw2h.hasAff("shield")), tostring(rw2h.hasAff("rebounding"))) end
     wPick(reason, "mode %s | skull fractures %s, cracked ribs %s, wrist fractures %s, torn tendons %s | parried %s, prone %s, leg broken %s%s",
       rw2h.modeName(), rw2h.frac("skullfractures"), rw2h.frac("crackedribs"), rw2h.frac("wristfractures"), rw2h.frac("torntendons"),
       tostring(ataxiaTemp.parriedLimb or "none"), tostring(rw2h.hasAff("prone")), tostring(rw2h.legBroken()), r.focus and (" | focus " .. tostring(r.focus)) or "")
   end
-  rw2h.sendAttack(combatQueue() .. table.concat(r.parts, sp))
+  rw2h.sendAttack(combatQueue() .. table.concat(r.parts, sp), r.falcon)
   s.lastWeapon = r.weapon
   if r.empoweredFor then s.empoweredFor = r.empoweredFor end
   if r.overwhelm then s.overwhelmPrimed = true end
   if r.brain then s.overwhelmPrimed = false end
-  if r.falconFor then s.falconFor = r.falconFor end
+  if r.falcon then s.falconSent = { who = target, at = getEpoch() } end
   rw2h.echo(string.format("<white>%s%s<dim_grey> | SF %d CR %d WF %d TT %d | parry %s%s",
     s.group and "group: " or "", r.reason, rw2h.frac("skullfractures"), rw2h.frac("crackedribs"), rw2h.frac("wristfractures"),
     rw2h.frac("torntendons"), ataxiaTemp.parriedLimb or "none", r.focus and (" | " .. r.focus) or ""))

@@ -11,11 +11,15 @@
 - The group round, after DISEMBOWEL, BISECT and the raze: prone (by anyone) -> IMPALE; 6 torn tendons -> DEVASTATE LEGS +
   UPSET; a broken leg -> UPSET and a head hit (torso when the head is parried); else 1 skull fracture, 1 cracked rib, then
   the unparried leg with SPEED until it breaks. SPEED always: no PRECISION on a sip, because in a group the target sips
-  all the time. FALCON SLAY once per target, last in the round (not when trigger 301 already read the game's answer).
+  all the time. FALCON SLAY last in the round, after ENGAGE; the game's answer (trigger 301) is the stamp, and an
+  unanswered SLAY goes again after 10 s or on a new target.
   The raze is CARVE with the bastard also when the solo mode is overwhelm (no weapon swap). Config:
   `rw2h.config.groupHeadMin`, `groupRibsMin`, `groupFalcon`.
 - The party hears our UPSET ("pt Bob: prone", trigger 602) and our IMPALE ("pt Bob: impaled", trigger 552), with party
-  relay on and for our target only. Trigger 602 now marks prone only when the line names our target.
+  relay on and for our target only. Trigger 602 now marks prone only when the line names our target, and has one
+  pattern (the second took the same lines, so the call could go out twice).
+- A press of the other key during a perceive wait or the rebound hold no longer turns that round into its own kind, and
+  the q/a manual keys never take the group raze. The decision log's BISECT skip names the reading's age.
 - BISECT (solo and group) needs a health reading of THIS target, at most 8 s old (`rw2h.healthKnown`, `bisectMaxAge`).
   A target switch keeps `ataxiaTemp.lastAssess`, so the old target's 18% could BISECT a new target at full health.
 - A leader's switch while the perceive waits drops the wait and perceives the new target at once (was: up to 1 s of
@@ -29,9 +33,11 @@ gives best: the raze for everybody, slower sips and weaker elixirs, a prone of i
 Gemini did the first design (docs/outside-models.md); the checked parts and the rejected ones are in
 `.claude/classes/runewarden.md`, "Two Handed group round".
 
-**How checked.** `test_rw2h_group.lua` (26): the real `sr`/`zz` alias bodies, the order, the focus, the falcon, the stale
+**How checked.** `test_rw2h_group.lua` (40): the real `sr`/`zz` alias bodies, the order, the focus, the falcon, the stale
 BISECT, the switch during a perceive, and the real patterns and bodies of triggers 602 and 552. `test_rw2h_offense.lua` and
-`test_decision_log_stage4a.lua` (a new `sr` case). Break-back: each of 18 changes reverted fails at least one test.
+`test_decision_log_stage4a.lua` (a new `sr` case). Break-back: each of 18 changes reverted fails at least one test. Gemini then reviewed the commit: 4 MEDIUM and 1
+LOW confirmed and fixed (each fix reverted alone fails its own test); its LOW on cutting the 602 pattern was not
+taken (the trap sheet).
 Not seen live: see `docs/live-checks.md`.
 
 ---
