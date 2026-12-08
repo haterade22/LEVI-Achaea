@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: an Alchemist group round on sr
+## 2026-12-08 - v4.7.641: an Alchemist group round on sr
 
 **What changed.**
 - `sr` on an Alchemist runs `alchemistGroup.dispatch()` (new `class_things/006_Alchemist_Group.lua`): a damage round on the
