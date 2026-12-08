@@ -334,17 +334,17 @@ describe("the pick claims the RECOMMEND 60 s before the reset", function()
     expect(t.delay).toBe(110)        -- 180 - 60 - 10
     expect(rowWith("pick armed") ~= nil).toBeTrue()
     M.offerSummary(M.run.lastOffered) -- the advisor's block, as its timer prints it
-    expect(printed():find("RECOMMEND Argent Scales", 1, true) ~= nil).toBeTrue()
+    expect(printed():find("RECOMMEND Adroit", 1, true) ~= nil).toBeTrue()   -- Adroit (immune to clumsiness, 20) now outranks Argent Scales (25% electric resistance); 2026-12-08
     expect(printed():find("cape: +38% health, 170 s left", 1, true) ~= nil).toBeTrue()
     expect(#claimsSent()).toBe(0)
     clock = last + 120
     fireCapeTimer()
     expect(#claimsSent()).toBe(1)
-    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
-    expect(rowWith("boon claim Argent Scales") ~= nil).toBeTrue()
-    expect(printed():find("CAPE PICK: claims Argent Scales (the RECOMMEND) -- +38% health, 60 s left (reset 180 s, told, margin 60 s).", 1, true) ~= nil).toBeTrue()
+    expect(claimsSent()[1]).toBe("boon claim Adroit")
+    expect(rowWith("boon claim Adroit") ~= nil).toBeTrue()
+    expect(printed():find("CAPE PICK: claims Adroit (the RECOMMEND) -- +38% health, 60 s left (reset 180 s, told, margin 60 s).", 1, true) ~= nil).toBeTrue()
     game(YES)                         -- the claim counts as a claim by hand would
-    expect(M.history.claims[1].name).toBe("Argent Scales")
+    expect(M.history.claims[1].name).toBe("Adroit")
     expect(ataxiaTemp.cape.screen.open).toBeFalse()
   end)
 
@@ -749,12 +749,12 @@ describe("a second pick (Claim another boon.) keeps the stack too", function()
     M.offerSummary(M.run.lastOffered)
     clock = last + 120
     fireCapeTimer()
-    expect(claimsSent()[1]).toBe("boon claim Argent Scales")
+    expect(claimsSent()[1]).toBe("boon claim Adroit")
     game(YES)
     another()                         -- the real trigger 130 on the game's row
     expect(ataxiaTemp.cape.screen.open).toBeTrue()
     expect(#ataxiaTemp.cape.screen.names).toBe(3)
-    local rest = M.recommendOf(M.rankOffer({ "Adroit", "Acrobat", "Restoration" }))
+    local rest = M.recommendOf(M.rankOffer({ "Argent Scales", "Acrobat", "Restoration" }))
     fireCapeTimer()                   -- the settle second
     expect(#claimsSent()).toBe(2)
     expect(claimsSent()[2]).toBe("boon claim " .. rest.name)

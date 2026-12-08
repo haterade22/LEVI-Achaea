@@ -153,6 +153,9 @@ def advice(a):
     return out
 
 
+IMMUNITY_WADES = 3     # an immunity boon held in this many wades gets its own wade-end line
+
+
 def insights(a, adv, review_top, made):
     # THE BOON SCREEN IS SHORT (the maintainer, 2026-12-04: "We can be short and concise"): one line a fact, the name, the one
     # number and its base in brackets. The details (how many times, past ripple 30, a health bar, the aimed hits) stay in the
@@ -163,10 +166,14 @@ def insights(a, adv, review_top, made):
             for b in k["boons"]:
                 boons[b] = plain("wade ends: %d%% %s per \"%s\" boon held (%d wades)" % (
                     round(100 * abs(k["rr"] - 1)), "fewer" if k["verdict"] == "good" else "MORE", k["kind"], len(a["data"]["wades"])))
+    # AN IMMUNITY HAS ITS OWN LINE (the maintainer, 2026-12-08: "for each immunity, its own wade-end number, so we can check it after
+    # more wades"): held in IMMUNITY_WADES wades or more, it says its own number even with no verdict ("not sure"). Fewer, and the kind line stays.
+    immune = re.compile(dict(wade_stats.KINDS)["immunity to an affliction"], re.I)
     for b in a["boons"]:
-        if b["verdict"]:
-            boons[b["boon"]] = plain("wade ends: %s %s while held (%d wades)" % (
-                pct(abs(1 - b["rr"])), "fewer" if b["verdict"] == "good" else "MORE", b["wades"]))
+        own = bool(immune.search(b["text"] or "")) and b["wades"] >= IMMUNITY_WADES
+        if b["verdict"] or own:
+            boons[b["boon"]] = plain("wade ends: %s %s while held (%d wades%s)" % (
+                pct(abs(1 - b["rr"])), "fewer" if (b["verdict"] == "good" if b["verdict"] else b["rr"] <= 1) else "MORE", b["wades"], "" if b["verdict"] else ", not sure"))
     total = {k: sum(r[k] for r in a["parries"]) for k in ("ripples", "hits", "aim", "parry")}
     if total["ripples"] >= 10:
         seen = total["hits"] + total["parry"]

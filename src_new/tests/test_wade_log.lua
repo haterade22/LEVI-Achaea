@@ -838,12 +838,12 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
 
   it("rare counts less, common counts more, and the reason is on the screen", function()
     local by, out = score(tower(40))
-    expect(by.Hyperfixate).toBe(2)     -- 8 x 0.25
-    expect(by.Alacritous).toBe(2)
-    expect(by.Plasmatic).toBe(8)
-    expect(by.Lithe).toBe(12)          -- 8 x 1.5, and no more
-    expect(by["Mind Palace"]).toBe(8)  -- "mental" is no affliction that the analysis can count
-    expect(by.Plaguewalker).toBe(8)
+    expect(by.Hyperfixate).toBe(5)     -- 20 x 0.25
+    expect(by.Alacritous).toBe(5)
+    expect(by.Plasmatic).toBe(20)
+    expect(by.Lithe).toBe(30)          -- 20 x 1.5, and no more
+    expect(by["Mind Palace"]).toBe(20)  -- "mental" is no affliction that the analysis can count
+    expect(by.Plaguewalker).toBe(20)
     -- One short line a fact (the maintainer, 2026-12-04): the name, the share of ripples (never the rate), the ripples.
     expect(has(out, "\n      <cadet_blue>confusion: 5% of ripples (40)<reset>")).toBeTrue()
     expect(has(out, "\n      <cadet_blue>paralysis: 60% of ripples (40)<reset>")).toBeTrue()
@@ -855,23 +855,23 @@ describe("boon advisor: an immunity counts as often as its affliction comes", fu
 
   it("with few ripples the count is shown and the score waits; with none nothing changes", function()
     local by, out = score(tower(29))
-    expect(by.Hyperfixate).toBe(8)
+    expect(by.Hyperfixate).toBe(20)
     expect(has(out, "confusion: 5% of ripples (29)")).toBeTrue()
     local two = tower(40)
     two.affw = 2                                             -- the ripples of two wades
     by, out = score(two)
-    expect(by.Hyperfixate).toBe(8)
+    expect(by.Hyperfixate).toBe(20)
     expect(has(out, "confusion: 5% of ripples (40)")).toBeTrue()
     two.affw = nil                                           -- a file older than v4.7.600
     two.affs.confusion = { "came in 2 of 40 recorded ripples (5%), 9 times", 0.05 }   -- and older than the share: read from the text
     by, out = score(two)
-    expect(by.Hyperfixate).toBe(8)
+    expect(by.Hyperfixate).toBe(20)
     expect(has(out, "confusion: 5% of ripples (40)")).toBeTrue()
     by, out = score(nil)
-    expect(by.Hyperfixate).toBe(8)
+    expect(by.Hyperfixate).toBe(20)
     expect(has(out, "of ripples")).toBeFalse()
     by, out = score({ affn = "x", affs = "y" })
-    expect(by.Hyperfixate).toBe(8)
+    expect(by.Hyperfixate).toBe(20)
     expect(has(out, "of ripples")).toBeFalse()
   end)
 end)
@@ -1012,11 +1012,54 @@ describe("boon advisor: a resistance counts as much as its type hurts us", funct
       M.onAffixesSeen({ { name = "Outcast", description = "You suffer from permanent disloyalty." } })   -- kb/raw/live/2026-11-23_mnemosyne-affix-library.txt
     end)
     expect(by.Outlaw["ends the permanent guilt of Corrupted Mind"]).toBe(35)
-    expect(by.Outlaw["immune to justice"]).toBe(8)
-    expect(by.Demagogue["immune to disloyalty"]).toBe(8)
+    expect(by.Outlaw["immune to justice"]).toBe(20)
+    expect(by.Demagogue["immune to disloyalty"]).toBe(20)
     expect(by.Demagogue["ends the permanent disloyalty of Outcast"]).toBe(nil)
     by = score(nil, 25)
-    expect(by.Outlaw["immune to justice, guilt"]).toBe(16)
+    expect(by.Outlaw["immune to justice, guilt"]).toBe(40)
+  end)
+end)
+
+describe("boon advisor: legendary and immunity boons weigh more (the maintainer, 2026-12-08)", function()
+  local function rank(rows, insights)
+    local M = world()
+    dofile(SCR .. "mnemosyne/011_Bonuses.lua")
+    dofile(SCR .. "mnemosyne/014_Boon_Advisor.lua")
+    files["/home/levi/wades/insights.json"], json = "{}", insights
+    M.boonInfo = function(name) return rows[name] end
+    M.boonClass = function() return "serpent" end   -- Blood Pact is a penalty for a magi (014 BOON_CLASS_SYNERGY)
+    M.offenceClass = function() return "serpent" end
+    local out, keep, by = {}, cecho, {}
+    cecho = function(t) out[#out + 1] = tostring(t) end
+    local names = {}
+    for name in pairs(rows) do names[#names + 1] = name end
+    local ok, r = pcall(M.rankOffer, names)
+    cecho = keep
+    if not ok then error(r, 0) end
+    for _, o in ipairs(r) do
+      by[o.name] = o.score
+    end
+    return by, M
+  end
+  -- the screen of the live wade: impatience came in 8% of 186 recorded ripples, over 3 wades
+  local tower = { affn = 186, affw = 3, affs = { impatience = { "came in 15 of 186 recorded ripples (8%)", 0.08, 0.08 } } }
+  local rows = {
+    Unhurried = { description = "You are immune to the impatience affliction.", rarity = "legendary", category = "Utility" },
+    ["Blood Pact"] = { description = "You deal 25% more damage but all mana costs now cost health.", rarity = "uncommon", category = "Offence" },
+  }
+
+  it("Unhurried (legendary, immune to impatience at 8%) outscores Blood Pact (uncommon, +25% damage)", function()
+    local by = rank(rows, tower)
+    expect(by.Unhurried).toBe(60)         -- utility 12 + legendary 40 + immunity 20 x 0.4 (8% / 20%)
+    expect(by["Blood Pact"]).toBe(40)     -- offence 15 + uncommon 5 + 25% x 0.8
+    expect(by.Unhurried > by["Blood Pact"]).toBeTrue()
+  end)
+
+  it("an immunity is W.immunityNew times how often its affliction comes", function()
+    local by, M = rank({ Calm = { description = "You are immune to the impatience affliction.", rarity = "common", category = "Utility" } }, tower)
+    expect(M.BOON_WEIGHTS.immunityNew).toBe(20)
+    expect(M.BOON_WEIGHTS.focusCure).toBe(8)
+    expect(by.Calm).toBe(12 + 20 * 0.4)   -- utility + immunityNew x rate
   end)
 end)
 

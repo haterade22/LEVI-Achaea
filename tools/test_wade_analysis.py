@@ -315,7 +315,24 @@ class Analysis(unittest.TestCase):
         self.assertTrue(1.1 < k["rr"] < 1.6, k["rr"])
         self.assertIn('Boons of the kind "immunity to an affliction" go with more wade ends', [x["head"] for x in report.advice(a)])
         line = report.insights(a, [], [], 1)["boons"]["Im7"]
-        self.assertRegex(line, r'^wade ends: \d+%% MORE per "immunity to an affliction" boon held \(%d wades\)$' % len(a["data"]["wades"]))
+        # Im7 is held in 15 wades: since 2026-12-08 an immunity says its own number from 3 wades on (the kind line is for fewer)
+        self.assertRegex(line, r'^wade ends: \d+% (MORE|fewer) while held \(\d+ wades(, not sure)?\)$')
+
+    def test_an_immunity_boon_has_its_own_wade_end_line(self):
+        # the maintainer, 2026-12-08: "for each immunity, its own wade-end number, so we can check it after more wades"
+        def boon(name, text, wades, rr, verdict=None):
+            return {"boon": name, "text": text, "wades": wades, "rr": rr, "verdict": verdict, "offered": 5, "taken": 5}
+        kind = {"kind": "immunity to an affliction", "boons": ["Few", "Unsure", "Sure"], "rr": 1.24, "z": 3.0, "recent": None, "verdict": "bad"}
+        a = dict(self.a, boon_kinds=[kind], boons=[
+            boon("Few", "You are immune to the impatience affliction.", 2, 0.9),
+            boon("Unsure", "You are immune to the confusion affliction.", 5, 0.88),
+            boon("Sure", "You are immune to the aeon affliction.", 7, 1.3, "bad"),
+            boon("Plain", "Your dances are free.", 9, 0.7)])
+        out = report.insights(a, [], [], 1)["boons"]
+        self.assertEqual(out["Unsure"], "wade ends: 12% fewer while held (5 wades, not sure)")
+        self.assertEqual(out["Sure"], "wade ends: 30% MORE while held (7 wades)")
+        self.assertRegex(out["Few"], r'^wade ends: \d+% MORE per "immunity to an affliction" boon held', "under 3 wades: the kind line")
+        self.assertNotIn("Plain", out, "a boon that is no immunity and has no verdict says nothing")
 
     def test_the_killer_and_the_refused_escape(self):
         self.assertEqual((self.a["killers"][0]["killer"], self.a["killers"][0]["n"]), ("a wyrm", 120))

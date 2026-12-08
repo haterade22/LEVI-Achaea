@@ -46,7 +46,10 @@ local M = ataxia.mnemosyne
 M.BOON_WEIGHTS = {
   category = { defence = 30, offence = 15, utility = 12 }, -- the user's "defensive boons are a priority"
   categoryUnknown = 10,     -- never contemplated: we cannot tell
-  rarity = { common = 0, uncommon = 3, rare = 6, epic = 8, legendary = 10, mythical = 12 },
+  -- RARITY (the maintainer, 2026-12-08, on a screen where Unhurried, LEGENDARY, scored 28 under Blood Pact, UNCOMMON, at 48: "Here
+  -- Unhurried should be the top choice, it is a legendary, weighted higher by default (maybe highest weight) and immunity").
+  -- A legendary now outweighs every category weight (defence 30); a mythical stays above it.
+  rarity = { common = 0, uncommon = 5, rare = 12, epic = 20, legendary = 40, mythical = 50 },
   resistPerPct = 1.0,       -- +10% fire resistance = 10 points...
   resistSaturated = 0.4,    -- ...but only 40% of that where we already resist the type
   resistSaturatedAt = 30,   -- "already resist" means this much or more
@@ -68,7 +71,9 @@ M.BOON_WEIGHTS = {
   resistTopN = 4,
   resistTop = 3.0,
   resistTopLeast = 0.10,    -- ...and only a type that is this share of our damage or more (a 1% type can rank 4th of 4)
-  immunityNew = 8,          -- per affliction we are not already immune to, times how often it comes (next four)
+  -- IMMUNITY (the maintainer, 2026-12-08: "immunity boons should be weighted higher, they are very important"; he chose "Raise the
+  -- base from 8 to 20 points, still scaled by how often the affliction comes"). Was 8.
+  immunityNew = 20,         -- per affliction we are not already immune to, times how often it comes (next four)
   immunityRipples = 30,     -- the wade log (020) must have this many ripples before its count changes a score...
   immunityWades = 3,        -- ...from this many wades: the ripples of one wade are one tower, not a sample of it (review, v4.7.600)
   immunityShare = 0.2,      -- an affliction that comes in this share of the ripples counts once
@@ -106,7 +111,7 @@ M.BOON_WEIGHTS = {
   -- stupidity -- NOT immune": "How many times have we focused overall and cured two afflictions? Whats the usuage of this boon?
   -- Does that impact the weight, I think it should"). The wade log counts our FOCUS a ripple (020 R.focusRate); the boon cures one more
   -- mental affliction in each. The gain is that rate times focusCure. UNVERIFIED size: one extra cure is taken as worth one affliction
-  -- that we do not have to eat a herb for, so focusCure is immunityNew. Its cost, "all stupidity ... muddled further", hurts only while
+  -- that we do not have to eat a herb for, so focusCure was set to the old immunityNew (8); it is NOT raised with immunityNew (2026-12-08). Its cost, "all stupidity ... muddled further", hurts only while
   -- we are stupid: the flat charge for a permanent affliction does not fit, so with data the cost is focusStupidity times how often
   -- stupidity comes (the immunity rule). Without data both are skipped and the cost is as for any boon.
   focusCure = 8,            -- per extra cure a ripple

@@ -55,8 +55,9 @@ last one is two days old AND the log has three more finished wades. What a run d
     third value of `affs[aff]`, read from the long text in a file older than it). The score uses the rate, the second value: the higher of all
     ripples and the ripples past 30, so the number on the screen can be lower than the one that scores. It is shown
     from 10 recorded ripples on, and **from 30 ripples of 3 wades on it is scored** (the wades since v4.7.600: the ripples of one wade are one tower,
-    not a sample of it): the +8 for a new immunity is multiplied by the rate / 20%, at least 0.25 and at most 1.5 (`immunityShare` and its neighbours
-    in `M.BOON_WEIGHTS`, 014). An immunity to an affliction that a BOON of this run gives us for good (`M.runPermanentAffs`, 004: Outlaw after
+    not a sample of it): the +20 for a new immunity (`immunityNew`; 8 until 2026-12-08, the maintainer: "immunity boons should be weighted higher, they are very important") is multiplied by the rate / 20%, at least 0.25 and at most 1.5 (`immunityShare` and its neighbours
+    in `M.BOON_WEIGHTS`, 014). Rarity weighs 0/5/12/20/40/50 (common to mythical) since 2026-12-08: a legendary outweighs every category (defence 30). `focusCure` stays 8.
+    Each immunity boon held in 3+ wades also has its own wade-end line on the screen (`wade_report.insights`, "not sure" without a verdict). An immunity to an affliction that a BOON of this run gives us for good (`M.runPermanentAffs`, 004: Outlaw after
     Corrupted Mind) does not use the rate: it gets `immunityEndsPermanent`, 35, the same as the charge for taking that cost (v4.7.600). An affix's
     permanent affliction (Outcast, Tenderised Flesh) is left out: the affix ends with its ripple. NOT SEEN LIVE: that an immunity claimed later ends
     a permanent affliction that we already carry. The class cure assumes it too (v4.7.495). To settle it: hold Corrupted Mind, claim Outlaw, and
