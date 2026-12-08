@@ -154,6 +154,9 @@ function ataxia.updater.swapPackage(tries)
     tempTimer(1, "ataxia.updater.swapPackage(" .. (tries + 1) .. ")")
     return
   end
+  -- What was installed is gone now, also a copy that the player put in by hand while the uninstall waited for a save: an
+  -- event from before this line must not end the update without an install (Opus review, v4.7.639).
+  ataxia.updater._installOk = false
   tempTimer(2, [[ if ataxia and ataxia.updater and ataxia.updater.installDownload then ataxia.updater.installDownload(1) end ]])
 end
 
@@ -219,6 +222,8 @@ function ataxia.updater.onDownloadDone(_, filename)
     ataxia.updater._pendingInstall = ataxia.updater.packageFile
     ataxia.updater._installOk = false
     ataxia.updater._installError, ataxia.updater._installNote = nil, nil
+    -- The mark counts from here as well: the chain after the download can take two minutes.
+    ataxia.updater._busyUntil = now() + BUSY_SECONDS
     if ataxia_saveSettings then pcall(ataxia_saveSettings, false) end
     local backup, why = ataxia.updater.backupProfile()
     ataxia.updater._backupPath = backup
@@ -269,6 +274,10 @@ function ataxia.updater.finishInstall(tries)
   ataxia.updater._installError, ataxia.updater._installNote = nil, nil
   if ataxia.updater._installOk then
     os.remove(path)
+    -- Mudlet accepts a package whose Lua failed in part, and says so in the note.
+    if why then
+      cecho("<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <yellow>Mudlet said: " .. why .. "\n")
+    end
   else
     cecho("\n<a_darkcyan>(<a_darkmagenta>LEVI<a_darkcyan>): <red>Update install did NOT complete!\n")
     if why then
@@ -303,9 +312,21 @@ function ataxia.updater.onInstalled(_, name)
   end
 end
 
-function ataxia.updater.onDownloadError(_, errMsg, url)
-  if url and (url:find("haterade22/LEVI%-Achaea") or url:find("version%.txt")) then
+-- Mudlet's arguments after the message are not the same in every version (a URL, or the local file), so any of them
+-- that names our download counts.
+function ataxia.updater.onDownloadError(_, errMsg, ...)
+  local ours, package = false, false
+  for _, v in ipairs({ errMsg, ... }) do
+    v = tostring(v or "")
+    if v:find("haterade22/LEVI%-Achaea") or v:find("version%.txt") or v:find("levi_version_check", 1, true) then ours = true end
+    if v:find("Levi_update.mpackage", 1, true) or v:find("Book_of_Leviticus.mpackage", 1, true) then ours, package = true, true end
+  end
+  if ours then
     ataxia_Echo("Update check failed: " .. tostring(errMsg))
+  end
+  -- A failed download ends the update: the next SYSUPDATE must not wait 3 minutes for a result that never comes.
+  if package then
+    ataxia.updater._busyUntil = nil
   end
 end
 
@@ -328,6 +349,8 @@ on("sysInstallPackage", ataxia.updater.onInstalled)
 
 -- Check for updates on load
 registerAnonymousEventHandler("sysLoadEvent", function()
+  -- `ataxia` is saved to disk during an update: no update of an earlier session runs now.
+  ataxia.updater._busyUntil, ataxia.updater._pendingInstall, ataxia.updater._installOk = nil, nil, nil
   tempTimer(5, function() ataxia.updater.checkVersion() end)
   -- Both there from an earlier session: the new name stays.
   tempTimer(2, string.format("ataxia.updater.removeOther(%q)", NEW_NAME))

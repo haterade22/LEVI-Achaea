@@ -15,6 +15,14 @@
   `ataxia` is saved to disk).
 - The failure text no longer says "Retry SYSUPDATE": that alias went with the package. It says to install the kept file by hand.
 - A save refusal is matched by "profile save" (both of Mudlet's texts), not by "save", for the uninstall too: a path can hold that word.
+- After the uninstall, an install event from before it no longer counts: a copy that the player installed by hand while the uninstall
+  waited for a save is removed by that uninstall, so the download is installed (Opus review: it ended as "success" with no package).
+- A failed download and the end of an update clear the one-update mark at once; the mark counts again from the download, and it is
+  cleared at each start of Mudlet (it was saved to disk with `ataxia`). `onDownloadError` reads every argument for our file names,
+  because Mudlet's argument after the message is not always the URL.
+- A note that Mudlet gives with a good install (part of the package's Lua failed) is shown too.
+- **The update TO v4.7.639 still runs the updater that is installed** (v4.7.638 or older), which drops Mudlet's answer: one more silent
+  failure is possible on that update. If it comes, install `<profile>/Levi_update.mpackage` with the Package Manager.
 
 **Why.** Mike, 2026-12-08: "the sysupdate command unstills but doesnt install the latest package". His decision log
 (`decisions/2026-12-08_151353_Runewarden.log`) shows `Download complete` at 15:14:02, then no install, and `Update install did NOT
@@ -24,12 +32,13 @@ not reported its end 1 s after its writes, or `nil` and another reason. The upda
 dropped that answer. Which refusal Mike got is not known; his profile is 10 MB and the update saves a 10 MB backup just before. The
 next failure names its reason.
 
-**How it was checked.** `test_auto_update.lua`: 33 pass. The new cases: three save refusals then an install; another reason, one with
+**How it was checked.** `test_auto_update.lua`: 33 pass. 38 pass in the end. The new cases: three save refusals then an install; another reason, one with
 "save" in its path, a throw and a bare `false`; 15 refusals; an install by hand during the tries; a note without an event; one update
 at a time. With the first fix reverted, 3 fail; each later guard reverted fails its own case. `tools/mudlet_install_test.py`: all 7
 real-client cases pass, with a new one, "sysupdate with the same name". A small test profile saves too fast to show a refusal, so that
 path is proven only by the unit cases and Mike's next SYSUPDATE. Review: Gemini did the first share (3 HIGH, 4 MEDIUM, 2 LOW; all
-taken except escaping `<` in the shown reason), then one Opus reviewer.
+taken except escaping `<` in the shown reason), then one Opus reviewer (1 HIGH, 1 MEDIUM, 5 LOW; all
+taken; each fix reverted fails its own case).
 
 ## 2026-12-08 - v4.7.638: legendary and immunity boons weigh more
 

@@ -268,23 +268,77 @@ describe("SYSUPDATE keeps a copy of what it removes", function()
     expect(echoed("Mudlet said: deferred until the save is done")).toBe(true)
   end)
 
-  it("runs one update at a time, and a mark from a dead session does not block", function()
+  -- A fake clock, downloadFile and ataxia_Echo, put back also when an expect fails (Opus review, v4.7.639).
+  local function withClock(body)
     reset()
     local realDownload, realEpoch, realEcho = downloadFile, getEpoch, ataxia_Echo
-    local downloads, said, clock = 0, {}, 1000
-    downloadFile = function() downloads = downloads + 1 end
-    getEpoch = function() return clock end
-    ataxia_Echo = function(s) said[#said + 1] = s end
+    local w = { downloads = 0, said = {}, clock = 1000 }
+    downloadFile = function() w.downloads = w.downloads + 1 end
+    getEpoch = function() return w.clock end
+    ataxia_Echo = function(s) w.said[#w.said + 1] = s end
     ataxia.updater._busyUntil = nil
-    ataxia.updater.doUpdate()
-    ataxia.updater.doUpdate()
-    expect(downloads).toBe(1)
-    expect(table.concat(said, "\n"):find("An update runs already", 1, true) ~= nil).toBe(true)
-    clock = 1000 + 181 -- the first one died: the mark is old
-    ataxia.updater.doUpdate()
-    expect(downloads).toBe(2)
+    local ok, err = pcall(body, w)
     ataxia.updater._busyUntil = nil
     downloadFile, getEpoch, ataxia_Echo = realDownload, realEpoch, realEcho
+    if not ok then error(err, 0) end
+  end
+
+  it("runs one update at a time, and a mark from a dead session does not block", function()
+    withClock(function(w)
+      ataxia.updater.doUpdate()
+      ataxia.updater.doUpdate()
+      expect(w.downloads).toBe(1)
+      expect(table.concat(w.said, "\n"):find("An update runs already", 1, true) ~= nil).toBe(true)
+      w.clock = 1000 + 181 -- the first one died: the mark is old
+      ataxia.updater.doUpdate()
+      expect(w.downloads).toBe(2)
+    end)
+  end)
+
+  it("lets the next SYSUPDATE run at once after a failed download, and after a finished update", function()
+    withClock(function(w)
+      ataxia.updater.doUpdate()
+      ataxia.updater.onDownloadError(nil, "404 Not Found", PACKAGE) -- Mudlet names the local file
+      ataxia.updater.doUpdate()
+      expect(w.downloads).toBe(2)
+      downloaded()
+      runTimers()                                                  -- a whole update, to its end
+      ataxia.updater.doUpdate()
+      expect(w.downloads).toBe(3)
+    end)
+  end)
+
+  it("a failed version check does not clear the mark of a running update", function()
+    withClock(function(w)
+      ataxia.updater.doUpdate()
+      ataxia.updater.onDownloadError(nil, "404 Not Found", TMP .. "/levi_version_check.txt")
+      ataxia.updater.doUpdate()
+      expect(w.downloads).toBe(1)
+    end)
+  end)
+
+  it("shows Mudlet's note after a good install too (a package whose Lua failed in part)", function()
+    reset()
+    installPackage = function(path)
+      calls[#calls + 1] = "install " .. path
+      ataxia.updater.onInstalled("sysInstallPackage", "Book_of_Leviticus")
+      return true, "part of the package failed to load"
+    end
+    downloaded()
+    runTimers()
+    expect(echoed("did NOT complete")).toBe(false)
+    expect(echoed("Mudlet said: part of the package failed to load")).toBe(true)
+  end)
+
+  it("does not wait for a save when an uninstall fails for a reason with 'save' in its path", function()
+    reset()
+    uninstallResults = { "cannot remove C:/saves/Levi_Ataxia" }
+    downloaded()
+    runTimers()
+    local uninstalls = 0
+    for _, c in ipairs(calls) do if c:find("^uninstall") then uninstalls = uninstalls + 1 end end
+    expect(uninstalls).toBe(1)
+    expect(calls[#calls]).toBe("install " .. PACKAGE)
   end)
 
   it("still updates if the backup fails, and says so", function()
@@ -441,6 +495,31 @@ describe("SYSUPDATE with both names of the package", function()
         expect(read(PACKAGE)).toBe(nil) -- the download is deleted only after a good install
       end
     end
+  end)
+
+  -- Opus review of v4.7.639: the player installs a copy by hand while our uninstall waits for a save; our next try removes it.
+  -- Without the reset after the uninstall, its event ended the update with no package left and "success" on screen.
+  it("installs the download when the uninstall removed a copy that the player put in by hand while it waited", function()
+    mudlet({ NEW }, NEW)
+    refuse = 1
+    local mudletUninstall = uninstallPackage
+    local byHand = false
+    uninstallPackage = function(name)
+      local removed, err = mudletUninstall(name)
+      if not removed and err and err:find("profile save") and not byHand then
+        byHand = true
+        there[#there + 1] = OLD                          -- the hand install of the old-named file
+        ataxia.updater.onInstalled("sysInstallPackage", OLD)
+      end
+      return removed, err
+    end
+    downloaded()
+    runTimers()
+    expect(names()).toBe(NEW)
+    local installs = 0
+    for _, c in ipairs(calls) do if c:find("^install") then installs = installs + 1 end end
+    expect(installs).toBe(1)
+    expect(read(PACKAGE)).toBe(nil)
   end)
 
   it("updates when both are installed", function()
