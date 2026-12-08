@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-07 - vNEXT: the card and talisman rules of the census
+## 2026-12-07 - v4.7.634: the card and talisman rules of the census
 
 **What changed.** The hunt now uses the cards and talismans of the card census (`kb/items/cards.json`) by itself, each
 rule with its own switch (`bash cards`, which shows every rule, ON or OFF, and its state):
