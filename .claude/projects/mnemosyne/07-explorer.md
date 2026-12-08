@@ -661,6 +661,16 @@ constant *and* `S._lastEmergencyAt`.
 The tick is EVENT-driven, and in a stationary slugfest the gap measured **fourteen seconds**.
 Bounded by `S.PULL_RETRIES`, hold re-armed on each retry.
 
+**A leg tumble whose leg mends is sent again as a leap (v4.7.635)**: `S._tacticalGo` marks its watch
+`legTumble` when it chose a tumble because a leg was out (`S.moveVerb`, "one leg out: tumble").
+While the move cannot fire (off balance, stunned, bound), `S._checkMoveWatch` asks `S.moveVerb`
+again; when no leg is out and the answer is no longer "tumble", it sends the move once more through
+the same sender (`cq all`, then the leap or the mountjump). That re-send spends none of the
+`MOVE_RESENDS` and happens once. A tumble chosen for ice, Roll Hide under Prey or `leap = false`
+stays a tumble. Why: the death of 2026-12-07 16:44, ripple 26: the leg healed at 23.1 while we were
+off balance, the queued 4 s tumble still went out at 24.0, and two rounds in the room took 14,828 hp.
+Test: `test_swarm_tactics.lua`, "a leg tumble whose leg mended goes out as a leap".
+
 **Tumble confirmation (v4.7.233/234)**: `"You begin to tumble agilely to the <dir>."` is the
 START of a two-stage action -- paralysis, prone or a stun between the halves cancels it, which
 killed us once. `"You tumble out of the room."` is the completion line (trigger

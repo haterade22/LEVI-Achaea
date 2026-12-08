@@ -2,6 +2,30 @@
 
 ---
 
+## 2026-12-08 - v4.7.635: three wade death fixes: Reckless Rage, a mended leg, Bulwark under the rage floor
+
+**What changed.** Three fixes from the deaths of 2026-12-07, each written by the wade analysis (`tools/wade_death.py`) and
+checked against its death log and the wade database before the release:
+- **No shield under Reckless Rage** (death 14:09, ripple 40, fire wyrms). The boon says "you can no longer benefit from
+  shields, prismatic barriers, or blood barriers". Wade 198 claimed it at ripple 4, and at ripple 40 the shield-safe stand
+  held us for 6.8 s with no shield; we left at 26% and died. New `ataxiaBasher_recklessRage()` (basher/001): in the tower,
+  with the boon in this run's claims, the shield-safe stand, the ordinary last stand, the round's danger-level shield and
+  the bloodshield all refuse with a reason, as under Bravado, so the escape ladder leaves instead.
+- **A leg tumble is sent again as a leap when the leg mends** (death 16:44, ripple 26). The escape queued a 4 s tumble for
+  a broken leg; the leg healed while we were off balance, and the tumble still went out and kept us in the room for two
+  rounds (14,828 damage). `S._checkMoveWatch` (mnemosyne/009) now asks again while the move cannot fire, once.
+- **Bulwark skips the rage floor while we are dying** (death 16:48, ripple 26, Runewarden). At 33 rage with the gear floor
+  at 40, Bulwark (28) was refused and the 5,145 damage after it was exactly our health. Bulwark alone now needs only its
+  own cost while DYING FAST or at the swarm's escape line (basher/002).
+
+**Why.** Each death had a tool that would have saved it, and a gate that kept the tool from being used (a shield that
+cannot work, a verb chosen for a leg that had mended, a floor meant for damage, not survival).
+
+**How it was checked.** The full Lua suite; a break-back of the Reckless Rage fix (its test fails without it). The other
+two fixes carry their own break-back tests from the analysis. Live checks: `docs/live-checks.md`.
+
+---
+
 ## 2026-12-07 - v4.7.634: the card and talisman rules of the census
 
 **What changed.** The hunt now uses the cards and talismans of the card census (`kb/items/cards.json`) by itself, each

@@ -82,7 +82,7 @@ false, so from 28% to 15% health the only action was another attack. Sips and po
 1,030 HP/s against about 2,000 in; the last round was 4,592 into 4,592 health. A shield stops the
 2,000. A new stand starts when all of these hold:
 
-- a no-flee area, `ataxiaBasher.lastStand ~= false` (`bash laststand on|off`), no Bravado, no Rimewrought;
+- a no-flee area, `ataxiaBasher.lastStand ~= false` (`bash laststand on|off`), no Bravado, no Rimewrought, no Reckless Rage (v4.7.635);
 - no shield up yet, and no cooldown (`ataxiaTemp.lastStandCoolUntil`, 10 s after a stand that gave up or whose shield broke);
 - critical health: HP% at or below the swarm's `escapeAt` (35), or raw HP at or below its `panicHp`
   (3000) -- the two lines the escape ladder uses (`ataxiaBasher_lastStandCritical`, 001:733);
@@ -368,7 +368,7 @@ stand that REPLACES a retreat (`ataxiaTemp.lastStandSafe = true`): it sends `cq 
 `queue addclear freestand touch shield` itself (nothing if the shield is already up), and prints
 `SHIELD-SAFE ROOM: <cause> -- <names> never got through the shield; shielding instead of leaving,
 attacks held until <gate>.`. It refuses, with a reason, when: the basher is off; `bash laststand off`;
-Bravado or Rimewrought; paralysis or aeon; the stand cooldown runs; the swarm is recovering, a tumble
+Bravado, Rimewrought or the Reckless Rage boon (v4.7.635); paralysis or aeon; the stand cooldown runs; the swarm is recovering, a tumble
 is in flight or its escape owns the moment; or the room is not shield-safe. Two callers:
 
 - the swarm's low-HP ladder, `S.onVitals` (`mnemosyne/009`:3099), before the bound wait, the Roll Hide
@@ -741,7 +741,7 @@ paralysis, aeon, peace, transfixation, webbed, impaled, constricted, deepsleep, 
     1.56 + 2.34 s OURS, the mystic struck every 2.5-3 s OURS). The user, 2026-12-01: "Try reflections
     and stand, but if we are taking too much damage (they attack faster than our reflections) you can
     also try activate bloodshield". The stand stays the first answer for a Magi alone (v4.7.543).
-- Never while `prone`, under Bravado, or while a bloodshield is up (`ataxiaTemp.bloodshieldUp`, set by
+- Never while `prone`, under Bravado or Reckless Rage (v4.7.635), or while a bloodshield is up (`ataxiaTemp.bloodshieldUp`, set by
   trigger `highlighting/038`, "A crimson shield springs into existence around you, ..."; cleared by
   039's "winks out" line): a second shield would wait behind the first.
 - Charge: `ataxiaTemp.bloodshieldReady`, one charge, set by `A cloak of the Blood Maiden

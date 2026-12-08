@@ -435,6 +435,13 @@ the gear TOTAL BONUSES summary, so swapping the chest moves the floor with it --
 the command producing that block is unconfirmed, and guessing commands is how bare `BOONS` and
 `PERFORMANCE` shipped broken.
 
+**Bulwark alone skips the floor while we are dying (v4.7.635).** In `ataxiaBasher_rwBattlerage`
+(Runewarden, `basher/002`), BULWARK needs only its own 28 rage while
+`ataxia.mnemosyne.swarm._dyingFast()` is true, or while health is at or under the swarm's
+`escapeLine()`. Every other ability keeps the floor. Why: the death of 2026-12-07 16:48, ripple 26:
+33 rage, Bulwark ready, floor 40, so the rotation swung instead; the 5,145 damage after that was
+exactly our health. The cost: rage drops under the gear's bonus line until it builds again.
+
 **Culling was exempt from the floor**, every gate reading `rage >= 36 or brFree()` instead of
 `rageAfford`. Right for Golden Dragon's `reap` (an EXECUTE -- a kill beats a multiplier on swings
 that never happen); wrong for the artifact culling blade on e.g. Bard, where firing at 36 drops
