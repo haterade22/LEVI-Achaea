@@ -32,7 +32,7 @@ end
 
 if gmcp.Char.Status.class == "Runewarden" and ataxia.vitals.knight == "Two Handed" then
   if ataxia_pvpRoute then ataxia_pvpRoute("rw2h.dispatch", nil) end
-  rw2h.dispatch()
+  rw2h.dispatch("solo")
 end
 
 if gmcp.Char.Status.class == "Infernal" and ataxia.vitals.knight == "Dual Cutting" then

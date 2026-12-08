@@ -63,6 +63,12 @@ if gmcp.Char.Status.class == "Runewarden" and ataxia.vitals.knight == "Dual Blun
   dwbRunie.dispatch()
 end
 
+-- Two Handed (2026-12-08): the group round of rw2h (rw_2h/001, rw2h.decideGroup). `zz` stays the solo route.
+if gmcp.Char.Status.class == "Runewarden" and ataxia.vitals.knight == "Two Handed" then
+  if ataxia_pvpRoute then ataxia_pvpRoute("rw2h.dispatch", "mode group") end
+  rw2h.dispatch("group")
+end
+
 if gmcp.Char.Status.class == "Infernal" and ataxia.vitals.knight == "Dual Cutting" then
   if ataxia_pvpRoute then ataxia_pvpRoute("infernalGroupLockAttack", nil) end
   infernalGroupLockAttack()

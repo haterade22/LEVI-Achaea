@@ -186,7 +186,7 @@ describe("rw2h: impale kill path", function()
     local atk = round(function() tAffs.shield = true end)
     expect(has(atk, "carve Bob speed")).toBeTrue()
     tAffs.shield = nil
-    ataxiaTemp.lastAssess = 18
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 18, "Bob", now
     expect(has(round(), "bisect Bob")).toBeTrue()
   end)
 end)
@@ -259,7 +259,7 @@ describe("rw2h: manual aliases and wiring", function()
     expect(has(src(A .. "2h/006_Warhammer_Pulvervise.lua"), "rw2h.manual(matches[2], \"warhammer\")")).toBeTrue()
   end)
   it("the attack alias dispatches Two Handed Runewardens", function()
-    expect(has(src(A .. "152_First_Attack_(All_Classes).lua"), "rw2h.dispatch()")).toBeTrue()
+    expect(has(src(A .. "152_First_Attack_(All_Classes).lua"), "rw2h.dispatch(\"solo\")")).toBeTrue()
   end)
   it("limb/004 records the hit damage", function()
     expect(has(src("src_new/triggers/levi_ataxia/for_levi/leviticus/limb/004_dealt_limb_damage.lua"), "rw2h.recordHit(matches.amount)")).toBeTrue()

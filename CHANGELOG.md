@@ -2,6 +2,40 @@
 
 ---
 
+## 2026-12-08 - vNEXT: the Two Handed Runewarden gets a group round on `sr`
+
+**What changed.**
+- `sr` on a Two Handed Runewarden runs the group round of `rw2h` (`rw_2h/001`, `rw2h.decideGroup`). Before, `sr` had a
+  Runewarden branch for Dual Blunt only and did nothing for Two Handed. `zz` stays the solo route (`rw2h.dispatch("solo")`);
+  a replay (the perceive answer, the rebound hold) keeps the press that started the round. The solo mode is not touched.
+- The group round, after DISEMBOWEL, BISECT and the raze: prone (by anyone) -> IMPALE; 6 torn tendons -> DEVASTATE LEGS +
+  UPSET; a broken leg -> UPSET and a head hit (torso when the head is parried); else 1 skull fracture, 1 cracked rib, then
+  the unparried leg with SPEED until it breaks. SPEED always: no PRECISION on a sip, because in a group the target sips
+  all the time. FALCON SLAY once per target, last in the round (not when trigger 301 already read the game's answer).
+  The raze is CARVE with the bastard also when the solo mode is overwhelm (no weapon swap). Config:
+  `rw2h.config.groupHeadMin`, `groupRibsMin`, `groupFalcon`.
+- The party hears our UPSET ("pt Bob: prone", trigger 602) and our IMPALE ("pt Bob: impaled", trigger 552), with party
+  relay on and for our target only. Trigger 602 now marks prone only when the line names our target.
+- BISECT (solo and group) needs a health reading of THIS target, at most 8 s old (`rw2h.healthKnown`, `bisectMaxAge`).
+  A target switch keeps `ataxiaTemp.lastAssess`, so the old target's 18% could BISECT a new target at full health.
+- A leader's switch while the perceive waits drops the wait and perceives the new target at once (was: up to 1 s of
+  holds until the perceive timeout).
+
+**Why.** The maintainer, 2026-12-08: "Why dont we have a runewarden two handed group combat set up?" The `sr` branch for
+Runewarden was written for Dual Blunt on 2026-03-02 (commit 2755945d). The 2H offence came on 2026-10-28 (v4.7.465) on `zz`
+only, and nobody added it to `sr`. The one Runewarden group script, `dwc/003_Runewarden_Group_Lock.lua` (2026-02-12), is a
+Dual Cutting venom lock that no alias calls. In a group the target dies to the group's damage, so the round gives what 2H
+gives best: the raze for everybody, slower sips and weaker elixirs, a prone of its own, the impale that pins the target.
+Gemini did the first design (docs/outside-models.md); the checked parts and the rejected ones are in
+`.claude/classes/runewarden.md`, "Two Handed group round".
+
+**How checked.** `test_rw2h_group.lua` (26): the real `sr`/`zz` alias bodies, the order, the focus, the falcon, the stale
+BISECT, the switch during a perceive, and the real patterns and bodies of triggers 602 and 552. `test_rw2h_offense.lua` and
+`test_decision_log_stage4a.lua` (a new `sr` case). Break-back: each of 18 changes reverted fails at least one test.
+Not seen live: see `docs/live-checks.md`.
+
+---
+
 ## 2026-12-08 - v4.7.639: SYSUPDATE reads Mudlet's answer to its install
 
 **What changed.**

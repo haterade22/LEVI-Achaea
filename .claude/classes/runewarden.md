@@ -50,7 +50,9 @@ SnB (Sword and Board):
 > the old positional `gmcp.Char.Vitals.charstats[3] == "Spec: Dual Blunt"` was replaced in v4.7.102
 > because charstats order isn't guaranteed (RW Spec at `[3]`, Infernal at `[4]`). **Two Handed**
 > has its own offence since v4.7.465 (`rw2h`, `rw_2h/001_RW_2H_Logic.lua`, see "Two Handed offence"
-> below). SnB has no RW-specific offense. DWC has only old scripts (`dwc_runie/`), with no dispatcher: alias `xxx` runs
+> below), on `zz`, and a group round on `sr` since 2026-12-08 ("Two Handed group round" below). SnB has no
+> RW-specific offense. `dwc/003_Runewarden_Group_Lock.lua` (`runeGroupLockAttack`, 2026-02-12) is a DWC venom
+> lock that no alias calls: its header names an alias `rwgl` that was never written. DWC has only old scripts (`dwc_runie/`), with no dispatcher: alias `xxx` runs
 > `dwcpriosheadprep()` (`dwc_runie/004_Head_Prep.lua`), see "DWC: the head route" below.
 
 ## Kill Routes (DWB — `dwbRunie`)
@@ -868,7 +870,8 @@ parry, because a type with no stacks prints no line; triggers 145 (fractures, ch
 INFERNAL header 144) and 148 (parry) fill them in; the prompt after it decides. No answer in 1 s ->
 decide on the last known state, with an echo.
 
-Decision order: DISEMBOWEL while impaled -> BISECT at <= 20% (no shield) -> raze (CARVE with the
+Decision order: DISEMBOWEL while impaled -> BISECT at <= 20% (no shield; the reading must be of THIS target
+and at most `bisectMaxAge` 8 s old, `rw2h.healthKnown`, since 2026-12-08) -> raze (CARVE with the
 bastard, SPLINTER in overwhelm mode, both with SPEED inline: `carve <t> speed`) -> the mode.
 
 - impale (all bastard): prone -> IMPALE; 6 tendons -> `devastate <t> legs;battlefury upset <t>`; a
@@ -912,6 +915,57 @@ their own BATTLEFURY commands (they are not a focus). Source: the game, 2026-12-
 **Open:** battlefury balance is not tracked. Classlead #209 says a focus off battlefury balance is
 ignored and the hit still goes; not yet seen live. Trigger 695 still learns the focus from the game's
 focus line; whether the inline form prints that line is not captured.
+
+## Two Handed group round -- `sr` (2026-12-08)
+
+**Why it did not exist.** The maintainer asked on 2026-12-08: "Why dont we have a runewarden two handed group
+combat set up?" The group key `sr` (`154_Group_(All_Classes).lua`) got its Runewarden branch for Dual Blunt only
+(`dwbRunie` group mode, commit 2755945d, 2026-03-02). The 2H offence came eight months later (v4.7.465,
+2026-10-28, commit 9f685953) and was put on `zz` only; nobody added it to `sr`. The one Runewarden group script, `dwc/003_Runewarden_Group_Lock.lua` (2026-02-12), is a
+Dual Cutting venom lock that no alias has ever called.
+
+**How it is played.** `sr` runs `rw2h.dispatch("group")`; `zz` runs `rw2h.dispatch("solo")`. A replay (the perceive
+answer, the rebound hold) keeps the press that started the round. The solo mode (`rw2h impale|overwhelm`) is not
+touched. Same PERCEIVE -> decide -> attack round, same delivery, same runeblade and venoms as solo. The target is
+the group's: a leader's call runs `t NAME` (`party_targetting/002`), which resets `engaged`, the falcon
+(`order falcon passive`, `016_Targeting_Functions`) and the queued round. A switch while the perceive waits drops the
+wait and perceives the new target at once.
+
+```yaml
+order:                       # rw2h.decideGroup, after decideShared (disembowel, bisect, raze: CARVE, the bastard also in overwhelm mode)
+  1: "prone (by anyone)        -> IMPALE (pins the target; DISEMBOWEL next round)"
+  2: "6 torn tendons          -> DEVASTATE LEGS + BATTLEFURY UPSET (a stack the solo round left)"
+  3: "a broken leg            -> BATTLEFURY UPSET + a hit with no focus: head, else torso, else the other leg"
+  4: "skull fractures < 1     -> OVERHAND <t> SPEED   (sips recover slower under everybody's damage)"
+  5: "cracked ribs < 1        -> UNDERHAND <t> SPEED  (elixirs heal less)"
+  6: "else                    -> HEW the unparried leg until it breaks, SPEED (PRECISION only if a recorded precision hit still breaks it)"
+focus: "SPEED; no PRECISION on a sip: in a group the target sips all the time"
+falcon: "FALCON SLAY <t> once per target, LAST in the round; not when trigger 301 already read the game's answer (falconattack)"
+party_calls: "our UPSET -> 'pt <t>: prone' (trigger 602); our IMPALE -> 'pt <t>: impaled' (trigger 552); both need partyrelay"
+config: "rw2h.config.groupHeadMin (1), groupRibsMin (1), groupFalcon (true), bisectMaxAge (8)"
+not_built:
+  overwhelm_in_group: "warhammer, 5 skull fractures: too slow for a target that the leader switches; no BISECT/IMPALE/venoms"
+  venom_lock: "2H hits once per round and cannot stick curare (PLAYER, 2026-10-28)"
+  safeguard_retaliate: "SAFEGUARD <ally> (35 rage) and DEFEND <ally> need the player to pick the ally; their lines are not captured"
+  ground_runes: "a sketch costs seconds of balance"
+  paralysis_impale: "classlead #327 keeps IMPALE on a paralysed target; not tested by us"
+```
+
+**Design (2026-12-08).** Gemini made the first design (`docs/outside-models.md`); each claim was read at its source.
+Taken from it: the cracked rib (elixirs heal less), SPEED with no sip toggle, the stale BISECT (the stamp survives a target
+change, as `mage/004` `targetHPKnown` says), the switch during a perceive, the impale party call, and the list of what not
+to build. Not taken: no PERCEIVE before the round (the maintainer's model is PERCEIVE every round, and the fracture counts
+and the parry come from its answer); legs only when head and torso are parried (a prone of our own is what turns the
+group's damage into IMPALE and DISEMBOWEL); the round as one server alias (`ataxia_roundDeliver` is Monk only and off by
+default; the solo 2H round has the same `;` delivery); a 0.4 s press debounce (`queue addclearfull` replaces the round);
+resetting `engaged` and the queued round on a switch (`t NAME` and `switchTarget` already do).
+
+**Falcon.** FALCON SLAY sets the bird on the target and it keeps attacking (an enemy falcon "dives at Tabethys" three
+times in `kb/raw/logs/2026-10-27_shikudo-group-mhaldor.txt`). The game's answer: "Through the bond with your falcon, you
+ask it to attack X." (trigger 301 -> `falconattack`). Its cost is not captured, so it goes last: nothing in a 2H round
+spends equilibrium.
+
+**Not seen live:** none of the group round has run in a fight. What a fight must show goes to `docs/live-checks.md`.
 
 ---
 

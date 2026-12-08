@@ -164,6 +164,7 @@ describe("stage 4a: each alias opens a pvp frame and names its dispatcher", func
     { "sr", "Shaman", nil, nil, "shamanOffense.dispatch", "mode group" },
     { "sr", "Serpent", nil, nil, "serp_ekanelia_offense", "mode group, group press" },
     { "sr", "Infernal", "Dual Cutting", nil, "infernalGroupLockAttack" },
+    { "sr", "Runewarden", "Two Handed", nil, "rw2h.dispatch", "mode group" },
     { "sr", "Monk", nil, "Tiger", "shikudoLock.dispatch" },
     { "srr", "Serpent", nil, nil, "serp_ekanelia_offense", "mode scytherus" },
     { "srr", "Magi", nil, nil, "magi.storm.fire", "storm" },

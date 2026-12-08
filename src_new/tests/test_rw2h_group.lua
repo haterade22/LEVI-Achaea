@@ -1,0 +1,331 @@
+--- test_rw2h_group.lua -- the Two Handed Runewarden's group round (`sr`, 2026-12-08)
+--
+-- The maintainer: "Why dont we have a runewarden two handed group combat set up?" `sr` had a Runewarden
+-- branch for Dual Blunt only. Now `sr` runs rw2h.dispatch("group") and `zz` rw2h.dispatch("solo"). The group
+-- round: disembowel / bisect / raze first (as solo), then prone -> IMPALE, 6 tendons -> DEVASTATE + UPSET,
+-- a broken leg -> UPSET + a head hit, else 1 skull fracture, then one leg with SPEED until it breaks.
+-- FALCON SLAY once per target, last. Our UPSET line calls "pt <name>: prone" to the party.
+-- The REAL script, aliases, trigger pattern and trigger body run here. Every global this file changes is
+-- restored at the end.
+
+require("mock_mudlet")
+local TL = dofile("src_new/tests/trigger_lib.lua")
+
+local before = {}
+for k, v in pairs(_G) do before[k] = v end
+local tableContains = table.contains
+
+local now = 1000
+getEpoch = function() return now end
+local sent, prompts, marked = {}, {}, {}
+send = function(cmd) sent[#sent + 1] = cmd end
+tempTimer = function() return 1 end
+tempRegexTrigger = function() return 1 end
+killTrigger, killTimer = function() end, function() end
+tempPromptTrigger = function(fn) prompts[#prompts + 1] = fn; return 1 end
+tarAffed = function(aff) marked[#marked + 1] = aff end
+isTargeted = function(who) return type(who) == "string" and type(target) == "string" and who:lower() == target:lower() end
+ataxia_partyCallAllowed = function() return true, "pvp" end
+
+ataxia = { settings = { separator = ";" }, playersHere = { "Bob", "Ada" }, vitals = { knight = "Two Handed" } }
+ataxia.getWeapon = function(slot) return ({ bastard = "bastard405364", warhammer = "warhammer109410" })[slot] end
+function combatQueue() return "" end
+function ataxiaEcho() end
+table.contains = table.contains or function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+
+local ok, err = pcall(dofile, "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua")
+if not ok then error("failed to load rw2h: " .. tostring(err)) end
+rw2h.echo = function() end
+
+local A = "src_new/aliases/levi_ataxia/for_levi/levi_062424/"
+local UPSET = "src_new/triggers/levi_ataxia/for_levi/leviticus/602_Battlefury_Upset.lua"
+local function read(p) local f = assert(io.open(p, "r"), p); local s = f:read("*a"); f:close(); return s end
+local function body(p) return assert((loadstring or load)(read(p):match("%]%]%-%-\r?\n(.*)$"), "=" .. p)) end
+local function has(s, part) return s ~= nil and s:find(part, 1, true) ~= nil end
+
+local function reset()
+  sent, prompts, marked = {}, {}, {}
+  target = "Bob"
+  engaged = true
+  partyrelay = nil
+  gmcp = { Char = { Vitals = { bal = "1", eq = "1" }, Status = { class = "Runewarden" } } }
+  tAffs, lb, ataxiaTemp = {}, {}, {}
+  affConfigV3 = nil
+  rw2h.state = { mode = "impale", dmg = {} }
+  rw2h.config.groupHeadMin, rw2h.config.groupFalcon = 1, true
+end
+
+local function F(sf, cr, wf, tt)
+  ataxiaTemp.fractures = { skullfractures = sf, crackedribs = cr, wristfractures = wf, torntendons = tt }
+end
+
+-- One full round started by a press: the press -> perceive -> header (clears) -> setup -> the answer is done.
+local function round(press, setup)
+  press()
+  expect(sent[#sent]).toBe("battlefury perceive " .. target)
+  rw2h.onPerceiveHeader(target)
+  if setup then setup() end
+  rw2h.onPerceiveDone()
+  return sent[#sent]
+end
+local function sr() body(A .. "154_Group_(All_Classes).lua")() end
+local function zz() body(A .. "152_First_Attack_(All_Classes).lua")() end
+local function group(setup) return round(sr, setup) end
+
+local Q = "queue addclearfull free "
+
+describe("rw2h group: the keys", function()
+  it("sr on a Two Handed Runewarden runs the group round", function()
+    reset()
+    local atk = group()
+    expect(rw2h.state.group).toBeTrue()
+    expect(atk).toBe(Q .. "wield bastard405364;empower priority set sowulu isaz sleizak;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;overhand Bob speed;assess Bob;falcon slay Bob")
+  end)
+
+  it("zz after sr is the solo round again", function()
+    reset()
+    group(function() F(1, 0, 0, 0) end)
+    local atk = round(zz, function() F(2, 0, 0, 0) end)
+    expect(rw2h.state.group).toBeFalse()
+    expect(has(atk, "underhand Bob")).toBeTrue()          -- solo: one cracked rib next
+    expect(has(atk, "falcon slay")).toBeFalse()
+  end)
+
+  it("sr on a Dual Blunt Runewarden does not run rw2h", function()
+    reset()
+    ataxia.vitals.knight = "Dual Blunt"
+    dwbRunie = { setMode = function() end, dispatch = function() sent[#sent + 1] = "dwb" end }
+    sr()
+    expect(sent[1]).toBe("dwb")
+    expect(#sent).toBe(1)
+    ataxia.vitals.knight, dwbRunie = "Two Handed", nil
+  end)
+
+  it("a leader's switch while the perceive waits: the new target is perceived at once", function()
+    reset()
+    rw2h.dispatch("group")
+    expect(sent[#sent]).toBe("battlefury perceive Bob")
+    target = "Ada"
+    rw2h.dispatch()
+    expect(sent[#sent]).toBe("battlefury perceive Ada")
+    rw2h.onPerceiveHeader("Ada")
+    rw2h.onPerceiveDone()
+    expect(has(sent[#sent], "overhand Ada speed")).toBeTrue()
+  end)
+
+  it("a replay (the perceive answer, the rebound hold) keeps the group press", function()
+    reset()
+    rw2h.dispatch("group")
+    rw2h.state.awaiting = false
+    rw2h.dispatch()                                    -- what reboundHold.fire calls
+    expect(rw2h.state.group).toBeTrue()
+    expect(rw2h.modeName()).toBe("group")
+  end)
+end)
+
+describe("rw2h group: the order of the round", function()
+  it("one skull fracture, one cracked rib, then one leg with SPEED to break it (no wrist, no tendon stack)", function()
+    reset()
+    group()
+    expect(group(function() F(1, 0, 0, 0) end)).toBe(Q .. "wield bastard405364;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;underhand Bob speed;assess Bob")
+    expect(group(function() F(1, 1, 0, 0) end)).toBe(Q .. "wield bastard405364;battlefury focus speed;wipe bastard405364;"
+      .. "envenom bastard405364 with euphorbia;hew Bob left leg;assess Bob")
+    expect(has(group(function() F(1, 1, 0, 3) end), "hew Bob left leg")).toBeTrue()
+  end)
+
+  it("a parried left leg: the right leg", function()
+    reset()
+    expect(has(group(function() F(1, 1, 0, 0); ataxiaTemp.parriedLimb = "left leg" end), "hew Bob right leg")).toBeTrue()
+  end)
+
+  it("a parried head: the rib, then the leg", function()
+    reset()
+    expect(has(group(function() ataxiaTemp.parriedLimb = "head" end), "underhand Bob speed")).toBeTrue()
+    expect(has(group(function() F(0, 1, 0, 0); ataxiaTemp.parriedLimb = "head" end), "hew Bob left leg")).toBeTrue()
+  end)
+
+  it("a sip does not switch the group round to PRECISION", function()
+    reset()
+    group()
+    rw2h.onTargetSipped()
+    expect(rw2h.stackFocus()).toBe("precision")
+    expect(has(group(), "overhand Bob speed")).toBeTrue()
+    expect(has(group(function() F(1, 0, 0, 0) end), "underhand Bob speed")).toBeTrue()
+  end)
+
+  it("the leg break takes PRECISION when a recorded precision hit still breaks it", function()
+    reset()
+    rw2h.state.dmg["bastard:precision"] = 30
+    lb.Bob = { hits = { ["left leg"] = 75 } }
+    expect(has(group(function() F(1, 1, 0, 0) end), "battlefury focus precision;")).toBeTrue()
+  end)
+
+  it("a broken leg: UPSET, and the hit goes to the head with no focus", function()
+    reset()
+    local atk = group(function() F(1, 0, 0, 0); tAffs.damagedleftleg = true end)
+    expect(has(atk, "battlefury upset Bob;wipe bastard405364;envenom bastard405364 with euphorbia;overhand Bob;assess Bob")).toBeTrue()
+    expect(has(atk, "battlefury focus")).toBeFalse()
+  end)
+
+  it("a broken leg and a parried head: the hit after UPSET goes to the torso", function()
+    reset()
+    local atk = group(function() tAffs.damagedleftleg = true; ataxiaTemp.parriedLimb = "head" end)
+    expect(has(atk, "battlefury upset Bob")).toBeTrue()
+    expect(has(atk, "underhand Bob;")).toBeTrue()
+  end)
+
+  it("prone (by anyone) -> IMPALE; impaled -> DISEMBOWEL", function()
+    reset()
+    expect(has(group(function() tAffs.prone = true end), "impale Bob")).toBeTrue()
+    expect(has(group(function() tAffs.prone = true; tAffs.impaled = true end), "disembowel Bob")).toBeTrue()
+  end)
+
+  it("6 torn tendons from a solo stack -> DEVASTATE LEGS + UPSET", function()
+    reset()
+    expect(has(group(function() F(2, 1, 1, 6) end), "devastate Bob legs;battlefury upset Bob")).toBeTrue()
+  end)
+
+  it("a shield: CARVE first; 18% from a party health call: BISECT", function()
+    reset()
+    expect(has(group(function() tAffs.shield = true end), "carve Bob speed")).toBeTrue()
+    tAffs.shield = nil
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 18, "Bob", now
+    expect(has(group(), "bisect Bob")).toBeTrue()
+  end)
+
+  it("the solo mode is overwhelm: the group raze is still CARVE with the bastard (no weapon swap)", function()
+    reset()
+    rw2h.state.mode = "overwhelm"
+    local atk = group(function() tAffs.shield = true end)
+    expect(has(atk, "wield bastard405364")).toBeTrue()
+    expect(has(atk, "carve Bob speed")).toBeTrue()
+    expect(rw2h.state.mode).toBe("overwhelm")
+  end)
+
+  it("the old target's 18% does not BISECT the new target; a stale reading does not either", function()
+    reset()
+    ataxiaTemp.lastAssess, ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = 18, "Ada", now
+    expect(has(group(), "bisect")).toBeFalse()
+    ataxiaTemp.lastAssessWho, ataxiaTemp.lastAssessAt = "bob", now - 9
+    expect(has(group(), "bisect")).toBeFalse()
+    ataxiaTemp.lastAssessAt = now - 2
+    expect(has(group(), "bisect Bob")).toBeTrue()
+  end)
+end)
+
+describe("rw2h group: the falcon", function()
+  it("FALCON SLAY once per target, last; the next target gets it again", function()
+    reset()
+    expect(has(group(), ";assess Bob;falcon slay Bob")).toBeTrue()
+    expect(has(group(), "falcon slay")).toBeFalse()
+    target = "Ada"
+    expect(has(group(), ";assess Ada;falcon slay Ada")).toBeTrue()
+  end)
+
+  it("the game's answer to an earlier SLAY (falconattack, trigger 301) needs no second one", function()
+    reset()
+    falconattack = true
+    expect(has(group(), "falcon slay")).toBeFalse()
+    falconattack = nil
+  end)
+
+  it("off with groupFalcon = false, and never in the solo round", function()
+    reset()
+    rw2h.config.groupFalcon = false
+    expect(has(group(), "falcon slay")).toBeFalse()
+    reset()
+    expect(has(round(zz), "falcon slay")).toBeFalse()
+  end)
+
+  it("a reinstall keeps the old config table: the group keys get their defaults", function()
+    local old = rw2h.config
+    rw2h.config = { empower = "sowulu isaz sleizak" }
+    local ok2, err2 = pcall(dofile, "src_new/scripts/levi_ataxia/levi/levi_scripts/rw_2h/001_RW_2H_Logic.lua")
+    expect(ok2).toBeTrue()
+    expect(rw2h.config.groupHeadMin).toBe(1)
+    expect(rw2h.config.groupRibsMin).toBe(1)
+    expect(rw2h.config.bisectMaxAge).toBe(8)
+    expect(rw2h.config.groupFalcon).toBeTrue()
+    rw2h.config = old
+    rw2h.echo = function() end
+    if not ok2 then error(err2) end
+  end)
+end)
+
+describe("rw2h group: our UPSET tells the party", function()
+  local LINE = "Dropping into a low crouch, you expertly tangle a bastard sword with the legs of Bob, sending him sprawling."
+  local function fire(text)
+    local m = TL.captures(TL.patterns(UPSET), text)
+    assert(m, "the trigger no longer takes its line")
+    line, matches = text, m
+    body(UPSET)()
+  end
+
+  it("our target: prone, and 'pt Bob: prone' with party relay on", function()
+    reset()
+    partyrelay = true
+    fire(LINE)
+    expect(marked[1]).toBe("prone")
+    expect(sent[1]).toBe("pt Bob: prone")
+  end)
+
+  it("party relay off: prone, no party line", function()
+    reset()
+    fire(LINE)
+    expect(marked[1]).toBe("prone")
+    expect(#sent).toBe(0)
+  end)
+
+  it("somebody who is not our target: nothing", function()
+    reset()
+    partyrelay = true
+    target = "Ada"
+    fire(LINE)
+    expect(#marked).toBe(0)
+    expect(#sent).toBe(0)
+  end)
+end)
+
+describe("rw2h group: our IMPALE tells the party", function()
+  local IMPALE = "src_new/triggers/levi_ataxia/for_levi/leviticus/552_Impaled_1.lua"
+  local function fire(text)
+    local m = TL.captures(TL.patterns(IMPALE), text)
+    assert(m, "the trigger no longer takes its line")
+    line, matches = text, m
+    body(IMPALE)()
+  end
+  local function prep()
+    reset()
+    selectString, fg, bg, disableTimer = function() end, function() end, function() end, function() end
+    ataxia_isClass = function(c) return c == "runewarden" end
+  end
+
+  it("our target, party relay on: 'pt Bob: impaled'", function()
+    prep()
+    partyrelay = true
+    fire("You draw your blade back and plunge it deep into the body of Bob impaling him to the hilt.")
+    expect(marked[1]).toBe("impaled")
+    expect(has(table.concat(sent, "|"), "pt Bob: impaled")).toBeTrue()
+  end)
+
+  it("party relay off, or the refusal row: no party line", function()
+    prep()
+    fire("You draw your blade back and plunge it deep into the body of Bob impaling him to the hilt.")
+    expect(has(table.concat(sent, "|"), "pt ")).toBeFalse()
+    prep()
+    partyrelay = true
+    fire("You cannot do that while your weapon remains deep in your victim's gut.")
+    expect(has(table.concat(sent, "|"), "pt ")).toBeFalse()
+  end)
+end)
+
+-- Restore every global this file changed or made.
+for k in pairs(_G) do
+  if before[k] == nil then _G[k] = nil end
+end
+for k, v in pairs(before) do
+  if _G[k] ~= v then _G[k] = v end
+end
+table.contains = tableContains

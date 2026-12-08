@@ -41,4 +41,10 @@ patterns:
   type: 1
 ]]--
 
-tarAffed("prone")
+-- Our BATTLEFURY UPSET. matches[3] is the one it put down (matches[4] is the pronoun). Only our target is
+-- marked prone, and with party relay on the party hears it in the shape of the Monk's call (calls/001):
+-- "pt <name>: prone" (2026-12-08, the Two Handed group round `sr`, rw_2h/001).
+if isTargeted(matches[3]) then
+  tarAffed("prone")
+  if partyrelay and ataxia_partyCallAllowed(matches[3]) then send("pt " .. matches[3] .. ": prone") end
+end

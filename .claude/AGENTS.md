@@ -1960,3 +1960,16 @@ runs before it: read the reference before anything changes the value.
 - **Rule.** Make a worktree branch with `--no-track` (`git worktree add --no-track -b <name> ../lv-<name> origin/main`),
   or run `git branch --unset-upstream <name>` at once. Then nothing but `git push origin HEAD:main` sends it to main.
 - **Check.** `git config branch.<name>.merge` prints nothing for a branch that tracks no upstream.
+
+### A spec wired on one key only: `zz` had Two Handed, `sr` never did (2026-12-08)
+
+- **Incident.** The maintainer: "Why dont we have a runewarden two handed group combat set up?" The 2H offence (v4.7.465)
+  went onto `zz` (152) only. `sr` (154) kept its one Runewarden branch, Dual Blunt, so a Two Handed press of `sr` did
+  nothing for six weeks (the `why` record: "sr has no route"). A group script for Runewarden (`dwc/003`) existed since 2026-02-12
+  with no alias at all.
+- **Rule.** A new class or spec route names which of the keys (`zz xx cc vv sr srr`) it takes and which it does not, in its
+  class page. Grep the six aliases for the class before you close.
+- **The same release found the stale health read.** A target switch resets `php` but not `ataxiaTemp.lastAssess`
+  (`016_Targeting_Functions`, switchTarget), so a finisher that reads `lastAssess` alone can fire on the old target's
+  number. `rw2h.healthKnown` and `magi.offense.targetHPKnown` check the name and the age. Not yet: `dwbRunie` bisect
+  (`dwb_runie/001`), Infernal QUASH + ARC (`dwc/001`, `002_..._2L`), Apostate corrupt (`apostate/015`).
