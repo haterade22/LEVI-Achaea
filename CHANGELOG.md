@@ -6,16 +6,19 @@
 
 **What changed.** A boon whose text says "you can no longer benefit from shields" (Reckless Rage) now costs points in the
 advisor: 20 + our shield rate x 200, at most 90 (50 at the measured 15%). The reason line shows the count, for example
-`no shields: we used one in 15% of ripples (28 of 184, 6 wades)`. With fewer than 20 recorded ripples of the class the charge is
-the guess 50 and the line says so. New: `wade_stats.shield_rates`, the `shields` key of the export (`wade_report.hits_export`),
+`no shields: we used one in 15% of ripples (22 of 147, 6 wades)`. With fewer than 20 recorded ripples or 3 wades of the class the
+charge is the guess 50 (Magi and Runewarden together, 2026-12-08) and the line says so. An echo of a Reckless Rage we hold is not
+charged. The rate leaves out the cells where the basher refuses a shield by design (Reckless Rage held, Bravado, Rimewrought) and a
+wade whose recorded ripples have a gap (`join_decisions` folds the decisions of an unrecorded ripple into an earlier one). New: `wade_stats.shield_rates`, the `shields` key of the export (`wade_report.hits_export`),
 `R.shieldRate` (020), `W.shieldsLost*` (014). The sizes are first settings, UNVERIFIED.
 
 **Why.** The advisor recommended Reckless Rage at ripple 4 of wade 198 for its +10% damage and charged nothing for the lost
 shields; the wade died at ripple 40 (2026-12-07). The maintainer's rule for boon scores: count first how often the thing the
 boon touches happens in our wades, then weigh the score by that usage, and show count, rate and sample.
 
-**How checked.** `test_wade_log.lua` (101 passed, 0 failed; breaking the trigger phrase failed 2 of the new tests),
-`tools/test_wade_analysis.py` (shield_rates and the export). On the live database: Magi 18 of 117 ripples, Runewarden 10 of 67.
+**How checked.** `test_wade_log.lua` (102 passed, 0 failed; breaking the trigger phrase, or the held check, failed the new tests),
+`tools/test_wade_analysis.py` (shield_rates, its gap and by-design rules, the export, and that the Lua writes each pick). On the
+live database: Magi 18 of 116 ripples (4 wades), Runewarden 4 of 31 (2 wades): 22 of 147, 15%.
 The numbers reach the game after the next wade analysis and a reimport.
 
 ---

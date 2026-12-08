@@ -121,11 +121,14 @@ M.BOON_WEIGHTS = {
   -- charged nothing for the shields; wade 198 died at ripple 40 without them. The wade log counts the ripples in which we used a
   -- shield (020 R.shieldRate). Charge = shieldsLostBase + share * shieldsLostPerShare, at most shieldsLostMost.
   -- FIRST SETTINGS, UNVERIFIED size: nothing measures what a lost shield costs; these only make a boon we lean on pay.
+  -- The rate leaves out the cells where the basher refuses a shield by design (Reckless Rage held, Bravado, Rimewrought) and the
+  -- wades with a gap in their recorded ripples (wade_stats.shield_rates).
   shieldsLostBase = 20,
   shieldsLostPerShare = 200,   -- at 15% of ripples: 20 + 30 = 50
   shieldsLostMost = 90,
   shieldsLostLeast = 20,       -- fewer recorded ripples than this for the class: use shieldsLostGuess
-  shieldsLostGuess = 50,       -- our all-class measurement of 2026-12-08: 28 of 184 ripples (15%)
+  shieldsLostWades = 3,        -- ...or fewer wades than this
+  shieldsLostGuess = 50,       -- Magi and Runewarden together, 2026-12-08: 22 of 147 ripples (15%), 6 wades: 20 + 200 x 0.15
   focusStupidity = 15,      -- the stupidity cost at a rate of immunityShare (it scales like an immunity, immunityLeast to immunityMost)
   -- NO HEALING FROM MOSS OR POTASH (v4.7.368, user: "I would lower Elixir Addict as the downsides
   -- of not using potash is not worth it"). Elixir Addict: "Your health and mana elixirs are 20% more
@@ -747,15 +750,16 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
   end
 
   -- No shields, prismatic barriers or blood barriers (Reckless Rage): charged by how often we use a shield (W.shieldsLostBase).
-  if desc:lower():find("no longer benefit from shields", 1, true) then
+  -- Not when we hold it: an echo of a held boon must not charge again, the shields are already gone (as the FOCUS boon below).
+  if desc:lower():find("no longer benefit from shields", 1, true) and not ctx.held[name] then
     local srate, sn, sw, su = nil, 0, 0, 0
     if ataxiaWades and ataxiaWades.shieldRate then srate, sn, sw, su = ataxiaWades.shieldRate(ctx.class) end
-    if srate and sn >= W.shieldsLostLeast then
+    if srate and sn >= W.shieldsLostLeast and sw >= W.shieldsLostWades then
       local charge = math.min(W.shieldsLostMost, W.shieldsLostBase + srate * W.shieldsLostPerShare)
       add(r, -charge, string.format("no shields: we used one in %d%% of ripples (%d of %d, %d wades)",
         math.floor(srate * 100 + 0.5), su, sn, sw))
     else
-      add(r, -W.shieldsLostGuess, "no shields: our measured 15% of ripples (all classes, 2026-12-08)")
+      add(r, -W.shieldsLostGuess, "no shields: our measured 15% of ripples (Magi and Runewarden, 2026-12-08)")
     end
     r.effects[#r.effects + 1] = "no shields/barriers"
   end

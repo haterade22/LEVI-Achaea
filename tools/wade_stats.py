@@ -939,17 +939,37 @@ def focus_rates(data):
 SHIELD_PICKS = {("basher", "shield"), ("basher", "bloodshield"), ("danger", "last stand"), ("danger", "shield-safe stand")}
 
 
+# Affixes under which the basher refuses a shield by design (basher/001 ataxiaBasher_bravado, ataxiaBasher_tattoosDead).
+NO_SHIELD_AFFIXES = ("bravado", "rimewrought")
+
+
 def shield_rates(data):
     """Per class: how often we use a shield. A cell is a (wade, ripple) with at least one decision row; `ripples` counts the cells,
     `wades` the distinct wades, `used` the cells with a pick in SHIELD_PICKS (once per cell, however many picks), `rate` = used /
     ripples. The Maran card has no decision row, so it is not counted. A boon that takes shields away (Reckless Rage) is charged by
-    this rate (014 W.shieldsLostPerShare)."""
+    this rate (014 W.shieldsLostPerShare).
+    Left out: a cell with no ripple row; a whole wade whose recorded ripples have a gap between its first and last decision ripple
+    (wade_db.join_decisions folds the decisions of an unrecorded ripple into the latest recorded one); and the cells in which the
+    basher refuses a shield by design (Reckless Rage held, an affix of NO_SHIELD_AFFIXES), since there no shield could be used."""
     cls = {w["id"]: w["class"] for w in data["wades"]}
+    recorded = collections.defaultdict(set)
+    for r in data.get("ripples") or []:
+        recorded[r["wade"]].add(r["ripple"])
+    span = collections.defaultdict(list)
+    for d in data.get("decisions") or []:
+        span[d["wade"]].append(d["ripple"])
+    gappy = {w for w, rs in span.items() if any(n not in recorded[w] for n in range(min(rs), max(rs) + 1))}
+    refused = set(boon_cells(data).get("Reckless Rage", ()))
+    for a in data.get("affixes") or []:
+        if (a["affix"] or "").lower() in NO_SHIELD_AFFIXES:
+            refused.add((a["wade"], a["ripple"]))
     cells, used = set(), set()
     for d in data.get("decisions") or []:
-        if not cls.get(d["wade"]):
+        if not cls.get(d["wade"]) or d["wade"] in gappy:
             continue
         cell = (d["wade"], d["ripple"])
+        if cell in refused or d["ripple"] not in recorded[d["wade"]]:
+            continue
         cells.add(cell)
         if d["kind"] == "pick" and (d["sys"], d["what"]) in SHIELD_PICKS:
             used.add(cell)

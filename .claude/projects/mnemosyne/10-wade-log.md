@@ -449,8 +449,10 @@ before v4.7.610 trigger 350 read no two-word damage type, so an older ripple's `
 - `shield_rates`: per class the ripples with a decision row, the wades, and the ripples with a shield pick (`SHIELD_PICKS`: basher
   shield and bloodshield, danger last stand and shield-safe stand), and the rate. The Maran card has no decision row, so it is not
   counted. Export key `shields` (`n`, `w`, `u`, `rate`), read by `R.shieldRate`. It scores a boon that takes shields away
-  (014, `W.shieldsLostBase` 20 + rate x `W.shieldsLostPerShare` 200, at most 90; under 20 ripples the guess 50 = our all-class
-  15%, 28 of 184 ripples, 6 wades, 2026-12-08). UNVERIFIED size. Why: the advisor recommended Reckless Rage at ripple 4 of wade
+  (014, `W.shieldsLostBase` 20 + rate x `W.shieldsLostPerShare` 200, at most 90; under 20 ripples or 3 wades of the class the guess 50 =
+  Magi and Runewarden together, 22 of 147 ripples (15%), 6 wades, 2026-12-08; not charged for an echo of a boon we hold). The rate
+  leaves out the cells where the basher refuses a shield by design (Reckless Rage held, Bravado, Rimewrought) and a wade whose recorded
+  ripples have a gap (`join_decisions` folds the decisions of an unrecorded ripple into the latest recorded one). UNVERIFIED size. Why: the advisor recommended Reckless Rage at ripple 4 of wade
   198 for its +10% damage and charged nothing for the shields; the wade died at ripple 40 (2026-12-07).
 - `dodges`: per class and dodge boon (`DODGE_COUNTED` = `R.DODGE_LINES`, a test keeps them equal): dodges, landed hits, attacks against us, rate.
 - **The export** (`wade_report.hits_export`, `insights.json`) always has `off` (empty when nothing is recorded: the screen then tells "none

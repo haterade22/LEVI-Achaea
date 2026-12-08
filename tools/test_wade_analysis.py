@@ -1692,7 +1692,10 @@ class CritAndProcs(unittest.TestCase):
 
     def test_shield_rates_count_ripples_with_a_shield_pick_once_each(self):
         d = lambda w, rip, kind, sys="basher", what="shield": {"wade": w, "ripple": rip, "kind": kind, "sys": sys, "what": what}
-        data = {"wades": [{"id": 1, "class": "Magi"}, {"id": 2, "class": "Magi"}, {"id": 3, "class": "Bard"}],
+        data = {"wades": [{"id": 1, "class": "Magi", "last_ripple": 3}, {"id": 2, "class": "Magi", "last_ripple": 1},
+                          {"id": 3, "class": "Bard", "last_ripple": 1}],
+                "ripples": [{"wade": 1, "ripple": n} for n in (1, 2, 3)] + [{"wade": 2, "ripple": 1}, {"wade": 3, "ripple": 1}],
+                "boons": [], "affixes": [],
                 "decisions": [d(1, 1, "pick"), d(1, 1, "pick", "basher", "bloodshield"),   # two picks, one cell
                               d(1, 2, "hold"),                                              # a non-pick: in the denominator only
                               d(1, 3, "pick", "basher", "attack"),                          # a pick that is not a shield
@@ -1704,6 +1707,43 @@ class CritAndProcs(unittest.TestCase):
         e = report.hits_export({"shields": s})
         self.assertEqual(e["shields"]["Magi"], {"rate": 0.5, "n": 4, "w": 2, "u": 2})
         self.assertNotIn("shields", report.hits_export({}))
+
+    def shield_data(self):
+        d = lambda w, rip, kind="pick": {"wade": w, "ripple": rip, "kind": kind, "sys": "basher", "what": "shield"}
+        return {"wades": [{"id": 1, "class": "Magi", "last_ripple": 4}, {"id": 2, "class": "Magi", "last_ripple": 3}],
+                "ripples": [{"wade": 1, "ripple": n} for n in (1, 2, 3, 4)] + [{"wade": 2, "ripple": n} for n in (1, 2, 3)],
+                "boons": [], "affixes": [],
+                "decisions": [d(1, 1), d(1, 2, "hold"), d(1, 3), d(1, 4), d(2, 1, "hold")]}
+
+    def test_shield_rates_drop_a_wade_with_a_gap_and_cells_without_a_ripple_row(self):
+        data = self.shield_data()
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 5, "wades": 2, "used": 3, "rate": 0.6})
+        data["ripples"] = [r for r in data["ripples"] if (r["wade"], r["ripple"]) != (1, 3)]    # wade 1: ripple 3 unrecorded, 4 after it
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 1, "wades": 1, "used": 0, "rate": 0.0}, "wade 1 is dropped whole")
+        data = self.shield_data()
+        data["ripples"] = [r for r in data["ripples"] if (r["wade"], r["ripple"]) != (1, 4)]    # the last decision ripple has no row: also a gap
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 1, "wades": 1, "used": 0, "rate": 0.0})
+
+    def test_shield_rates_leave_out_the_cells_where_a_shield_is_refused_by_design(self):
+        data = self.shield_data()
+        data["boons"] = [{"wade": 1, "ripple": 3, "boon": "Reckless Rage"}]        # held from ripple 3 to the last ripple (4)
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 3, "wades": 2, "used": 1, "rate": 1 / 3})
+        data = self.shield_data()
+        data["affixes"] = [{"wade": 1, "ripple": 1, "affix": "Bravado"}, {"wade": 1, "ripple": 4, "affix": "Rimewrought"},
+                           {"wade": 1, "ripple": 3, "affix": "Prey"}]
+        self.assertEqual(stats.shield_rates(data)["Magi"], {"ripples": 3, "wades": 2, "used": 1, "rate": 1 / 3})
+
+    def test_the_shield_picks_are_written_by_the_client(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src_new", "scripts")
+        text = ""
+        for base, _, files in os.walk(root):
+            for fn in files:
+                if fn.endswith(".lua"):
+                    with open(os.path.join(base, fn), encoding="utf-8", errors="replace") as f:
+                        text += f.read()
+        for sys_, what in sorted(stats.SHIELD_PICKS):
+            writer = {"basher": r'why(?:Pick|Decide)\(\s*"%s"', "danger": r'whyDecide\(\s*"danger",\s*"%s"'}[sys_] % re.escape(what)
+            self.assertTrue(re.search(writer, text), "no Lua writes the decision %s/%s" % (sys_, what))
 
     def test_focus_line_when_the_boon_was_never_held(self):
         d = self.focus_data()
