@@ -44,5 +44,7 @@ selectString(matches[3], 1)
 fg(colours[humour])
 resetFormat()
 
+-- Whose counts these are (class_things/006): a temper of another person starts the four humours at 0.
+if alchemistGroup and alchemistGroup.onTemper then alchemistGroup.onTemper(matches[2], humour) end
 tAffs[humour] = tAffs[humour] or 0
 tAffs[humour] = tAffs[humour] + 1

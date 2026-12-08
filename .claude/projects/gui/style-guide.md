@@ -149,7 +149,7 @@ In echo text the same limit applies to `cyan` (a command, section 5) and `dark_t
   |---|---|
   | Tower | `[mnem]`, `[explore]`, `[swarm]`, `[kite]`, `[cape]`, `[wade]` |
   | Hunting and fighting | `[bash]`, `[cure]`, `[def]`, `[slc]`, `[lock]`, `[raid]`, `[why]`, `[fight]`, `[caravan]` |
-  | A class offense | the class name in lower case: `[magi]`, `[serpent]`, `[shaman]`, `[bard]`, `[psion]`, `[tekura]`, `[bm]`, `[dwc]`, `[shikudo]`, `[apostate]`, `[depths]`, `[pariah]`, `[runie]`, `[snipe]`, `[totem]`, `[limb]` |
+  | A class offense | the class name in lower case: `[alch]`, `[magi]`, `[serpent]`, `[shaman]`, `[bard]`, `[psion]`, `[tekura]`, `[bm]`, `[dwc]`, `[shikudo]`, `[apostate]`, `[depths]`, `[pariah]`, `[runie]`, `[snipe]`, `[totem]`, `[limb]` |
   | Things we own | `[gear]`, `[armour]`, `[rune]`, `[vials]`, `[catalog]`, `[stock]`, `[sceptre]`, `[art]`, `[ldm]` |
   | The system | `[setup]`, `[tut]`, `[update]`, `[ndb]`, `[kb]`, `[class]`, `[locate]` |
 

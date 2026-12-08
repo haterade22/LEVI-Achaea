@@ -80,6 +80,12 @@ if gmcp.Char.Status.class == "Shaman" then
   shamanOffense.dispatch()
 end
 
+-- Alchemist (2026-12-08): a damage round on the called target (class_things/006, alchemistGroup.decide).
+if gmcp.Char.Status.class == "Alchemist" and alchemistGroup and alchemistGroup.dispatch then
+  if ataxia_pvpRoute then ataxia_pvpRoute("alchemistGroup.dispatch", nil) end
+  alchemistGroup.dispatch()
+end
+
 if gmcp.Char.Status.class == "Magi" then
   magi.offense.setMode("group")
   if ataxia_pvpRoute then ataxia_pvpRoute("magi.offense.dispatch", "mode group") end

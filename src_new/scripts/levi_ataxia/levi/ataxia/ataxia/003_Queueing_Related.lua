@@ -214,7 +214,8 @@ function combatQueue()
 			t = t.."land"..sp
 		elseif dir_left == "fly" then
 			if ataxia_isClass("Alchemist") then
-				t = t.."educe lead "..target
+				-- The separator: the Alchemist group round (class_things/006) appends its queue line after this.
+				t = t.."educe lead "..target..sp
 			elseif ataxia_isClass("Psion") then
 				t = t.."weave prepare disruption"..sp.."weave launch "..target
        

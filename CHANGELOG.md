@@ -2,6 +2,36 @@
 
 ---
 
+## 2026-12-08 - vNEXT: an Alchemist group round on sr
+
+**What changed.**
+- `sr` on an Alchemist runs `alchemistGroup.dispatch()` (new `class_things/006_Alchemist_Group.lua`): a damage round on the
+  called target. One press, with balance and equilibrium up, queues in ONE `free` queue (each entry its own send):
+  [`evaluate <t>`], the humour action, [`educe copper <t>` on a shield], then `truewrack <t> a b`; or `aurify <t>` alone when a
+  reading of this target younger than 8 s puts health and mana both at 60% or under. The humour action: `inundate <t> choleric`
+  at 3 tempers, else `temper <t> sanguine` up to 2 (paralysis needs two), else `temper <t> choleric`. The wrack: the first two of
+  paralysis (at 2 sanguine), asthma, sensitivity, slickness, anorexia, clumsiness that the target lacks. Every hold gives its
+  reason in the decision log; the pick names the counts, the shield and the sends. The table: `.claude/classes/alchemist.md`,
+  "Group round".
+- The humour counts (`tAffs.<humour>`, kept by triggers 454, 447, 448 and herbs/014) are now the target's: 454 names the person
+  (`ataxiaTemp.alchGroup.who`), and a count of another person reads 0. The run line of our queued INUNDATE (queue_Scan) drains the
+  humour too, because the game's inundate line (447) was never captured; the decision log marks that count a GUESS.
+- New trigger 449 "Evaluate Readings" reads our EVALUATE: health and mana for AURIFY, and "humours are all at normal levels".
+  Triggers 449-453 ("Get Humour Levels") held these patterns under a parent that was switched off, so they never ran: deleted.
+- `combatQueue()`: the Alchemist's fly chase `educe lead <t>` now ends with the separator (the next command was glued to it).
+- The style guide's class tag list has `[alch]`. The tutorial's "With another class" lesson names the Alchemist.
+
+**Why.** The maintainer plays Alchemist (6 decision logs, 2026-12-05 to 12-08) and asked for a group offence; the class had only
+the basher, robes and extispicy. Our group deaths were burst damage and no group log shows a lock kill
+(`kb/mechanics/foundations.md`, "Limits"), so the round deals damage and gives the group paralysis and asthma.
+
+**How it was checked.** `test_alchemist_group.lua`, 21 cases with the real script, alias, trigger patterns and bodies. Each of 8
+break-backs (the 454 name hook, the queue_Scan inundate hook, the chase separator, the paralysis gate, the 3 s evaluate window, the
+name check of the counts, the `sr` branch, the AURIFY mana gate) fails at least one case. Not live: the queue order, the inundate
+line, EVALUATE's cost on our seat (`docs/live-checks.md`).
+
+---
+
 ## 2026-12-08 - v4.7.640: the Two Handed Runewarden gets a group round on `sr`
 
 **What changed.**

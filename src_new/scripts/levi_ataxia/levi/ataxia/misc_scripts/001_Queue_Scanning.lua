@@ -113,6 +113,11 @@ function queue_Scan(stuff)
     ataxiaTemp.imbibeAff = venom_to_aff(imb)
   end
 	
+	-- Our queued INUNDATE ran: the humour is drained (class_things/006; the game's own line is not captured yet).
+	if smallStuff:find("^%s*inundate ") and alchemistGroup and alchemistGroup.onInundateRan then
+		alchemistGroup.onInundateRan(smallStuff)
+	end
+
 	if smallStuff:find("truewrack") then
 		local tar, t1, t2 = smallStuff:match("truewrack (%w+) (%w+) (%w+)")
 		ataxiaTemp.truewrackOne = t1

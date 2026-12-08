@@ -205,19 +205,84 @@ methods:
       4: "AURIFY (clotting drained mana)"
 ```
 
+## Group round (`sr`, 2026-12-08)
+
+`class_things/006_Alchemist_Group.lua`, `alchemistGroup.dispatch()`, called by the group key `sr`
+(`aliases/.../154_Group_(All_Classes).lua`). Tests: `src_new/tests/test_alchemist_group.lua`.
+
+**Why a damage round.** Our recorded group deaths were burst damage, and no lock kill is in our group logs
+(`kb/mechanics/foundations.md`, "Limits"). Tempers also fade twice as fast when the Alchemist leaves the room
+(`kb/classleads/class-notes.md`, Alchemist, #62), so a slow temper ramp does not suit a group target.
+
+**What one press sends.** It holds, with a decision-log reason, unless the class is Alchemist, a target is set and
+in the room, balance and equilibrium are both 1, and the rebound hold is not holding. Then the raw commands of
+`combatQueue()` (`stand`, the body and gold, parry, a chase step), and one `free` queue in this order: the first entry
+with `queue addclearfull free`, each next one with `queue add free`, each its own send (Mudlet splits `;`).
+
+| Case | The queue, in order |
+|---|---|
+| Health AND mana of this target at or below 60% (a reading younger than 8 s) and no shield | `aurify <t>` alone |
+| The target is shielded | humour action, `educe copper <t>`, the wrack |
+| Otherwise | [`evaluate <t>`], humour action, the wrack |
+
+- **Humour action:** `inundate <t> choleric` at 3 or more choleric tempers; else `temper <t> sanguine` while sanguine
+  is under 2; else `temper <t> choleric`. Sanguine first, because TRUEWRACK can give paralysis only after two
+  sanguine tempers (ABADMIN 38). Choleric inundate is health loss that grows with the tempers (ABADMIN 40); a
+  Sublimation Alchemist does half (Residual, ABADMIN 2780). Config: `alchemistGroup.config.inundateHumour`,
+  `inundateAt`, `sanguineMin`.
+- **The wrack:** `truewrack <t> a b`, the first two of `wrackOrder` (paralysis, asthma, sensitivity, slickness,
+  anorexia, clumsiness) that the target lacks (`haveAff`, which also holds what the party calls). Paralysis only at
+  2 sanguine tempers. One lacking: `wrack <t> a`. None lacking: the first two again.
+- **EVALUATE** (health and mana for AURIFY) goes first when no reading of this target is younger than 6 s and none
+  was sent in the last 6 s; never in a shield round. The health may also come from our ASSESS or a party call
+  (`ataxiaTemp.lastAssess*`); the mana comes only from EVALUATE.
+- **Order and resources (all BASE; ours = BASE x `ataxia_eqFactor`).** TEMPER and INUNDATE: 1.70 s of humour
+  balance, they spend neither balance nor equilibrium (ABADMIN 24, 40), so the next entry fires at once. EDUCE
+  COPPER: 2.30 s of equilibrium (ABADMIN 7). TRUEWRACK: 2.80 s of balance (ABADMIN 38); WRACK 2.00 s (ABADMIN 28).
+  AURIFY: 4.00 s of equilibrium (ABADMIN 23). In a shield round the truewrack entry waits in the `free` queue for
+  equilibrium to come back after the copper (about 1.96 s of ours). Humour balance is back before balance, so the
+  humour action never waits.
+
+**The humour tracker.** `tAffs.<humour>` from the game's lines, made the target's by `ataxiaTemp.alchGroup.who`
+(a count of another person reads 0):
+
+| Line | Trigger | Effect | Source |
+|---|---|---|---|
+| `You redirect Bob's internal fluids, tempering his sanguine humour.` | 454 | +1, and the name | Elmer's log (another player), 41 times |
+| `You send ripples throughout Bob's body, wracking his melancholic and phlegmatic humours.` | 445 | the two queued afflictions | Elmer's log |
+| `Bob has not had their sanguine fluid levels sufficiently elevated to permit for wracking of that affliction.` | 448 | sanguine 0 | Elmer's log |
+| `Bob eats a ginger root.` / `an antimony flake.` | herbs/014 | the highest humour -1 | Elmer's log (antimony) |
+| `Looking over Bob, you see that:`, `His health is at N out of M.`, `His mana is at N out of M.`, `His humours are all at normal levels.` | 449 (new) | the reading; normal = every humour 0 | Elmer's log (his client adds a percent to the health and mana lines) |
+| `You inundate Bob's choleric humour...` | 447 | the humour 0 | **UNVERIFIED** (no capture). The queue's run line `Running queued free command: INUNDATE ...` (queue_Scan) also sets it 0, and the decision log calls that count a GUESS until 447 fires |
+
+Not modelled: the fading of tempers (no attacker-side line captured; the victim sees "Your choleric humour drains
+back to normal levels."). A stale count costs one humour action (a refused inundate) or one refused truewrack (448
+resets sanguine). Until 2026-12-08 triggers 449-453 ("Get Humour Levels") read EVALUATE under a parent that was
+switched off, so they never ran; they are deleted.
+
+Elmer's log (`kb/raw/logs/2026-11-01_elmer_alchemist-vs-serpent_loss_Z5cyffxx.txt`) also shows: "You may
+manipulate another's humours once more." (humour balance back), "You are unable to manipulate another's humours at
+this time." (refused off humour balance), and EVALUATE on its own recovery: "You have not recovered enough to study
+the physiological composition of your subjects." / "You may study the physiological composition of your subjects
+once again.", with no "Equilibrium used" row, although ABADMIN 30 says 1.00 s of equilibrium. Captured behaviour
+outranks AB, but it is another player's seat: a live check.
+
+**Not in the round** (by choice): HOMUNCULUS SHRIEK and CORRUPT (12 s homunculus balance; disloyalty takes the
+homunculus), the formulation or sublimation burst, REAVE, PHLEGMATIC inundate (a lock tool), the bleed route.
+
 ## Offensive Abilities
 ```yaml
 # Core Alchemy
 temper:
   skill: Alchemy
-  balance: eq
+  balance: humour  # 1.70 s of humour balance, BASE (ABADMIN 24); spends neither balance nor equilibrium
   effect: "Add temper to a humour (max 8)"
   syntax: "TEMPER <humour>"
   notes: "Can combo with wrack"
 
 inundate:
   skill: Alchemy
-  balance: eq
+  balance: humour  # 1.70 s of humour balance, BASE (ABADMIN 40)
   effect: "Trigger tempered humour effect"
   syntax: "INUNDATE <humour>"
   notes: "Can combo with wrack/truewrack"

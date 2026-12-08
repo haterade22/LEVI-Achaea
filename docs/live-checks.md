@@ -52,6 +52,12 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 35 | Our IMPALE (trigger 552) sends `pt <t>: impaled` with party relay on, for our target only (any class whose impale shows that line) | the `pt <t>: impaled` line | vNEXT (Two Handed `sr`) | rw2h-group subagent |
 | 36 | A leader's target call during a PERCEIVE: the next `sr` drops the old wait and perceives the new target at once | `battlefury perceive <new>` right after the call | vNEXT (Two Handed `sr`) | rw2h-group subagent |
 | 37 | BISECT never fires on a new target after the old one was assessed at 20% or under (the reading must name this target and be at most 8 s old) | the decision log's `bisect` skip row (names the reading's target and age) | vNEXT (Two Handed `sr`, also `zz`) | rw2h-group subagent |
+| 38 | Alchemist `sr`: the queued entries fire in order on one tick (temper, then truewrack, with no wait), and in a shield round the truewrack waits for equilibrium after EDUCE COPPER | `Running queued free command:` rows after one `sr`; the temper and ripple lines; `Balance used` | vNEXT (Alchemist group round) | group-alch subagent |
+| 39 | Alchemist: capture our INUNDATE line (trigger 447's pattern `^You inundate \w+'s <humour> humour(.+).$` is not captured); until then the run line counts it (decision log GUESS) | the line after `Running queued free command: INUNDATE` | vNEXT (Alchemist group round) | group-alch subagent |
+| 40 | Alchemist: does `evaluate <target>` cost equilibrium on our seat (ABADMIN 30 says 1.00 s; another player's log shows its own recovery line and no `Equilibrium used`)? Also capture the per-humour line of EVALUATE | `Equilibrium used` after EVALUATE; the lines after "Looking over <t>, you see that:" | vNEXT (Alchemist group round) | group-alch subagent |
+| 41 | Alchemist: the size of the balance penalty for wracking an untempered humour (asthma on phlegmatic 0) in a TRUEWRACK | `Balance used` after `truewrack <t> asthma sensitivity` with no phlegmatic temper | vNEXT (Alchemist group round) | group-alch subagent |
+| 42 | Alchemist: how long a temper lasts on a target, and whether the attacker sees a line when it fades (the tracker does not model fading) | EVALUATE after 30 s with no temper | vNEXT (Alchemist group round) | group-alch subagent |
+| 43 | Alchemist: AURIFY on a target at 60% or under health and mana: the success line and the refusal line | the AURIFY answer | vNEXT (Alchemist group round) | group-alch subagent |
 
 ## Done
 

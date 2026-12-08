@@ -158,7 +158,7 @@ ataxiaTutorial.addChapter({
       id = "group.other",
       title = "With another class",
       text = {
-        "The keys stay. {sr} is the group route of Apostate, Blademaster, Runewarden (dual blunt, two handed), Infernal (dual cutting), "
+        "The keys stay. {sr} is the group route of Alchemist, Apostate, Blademaster, Runewarden (dual blunt, two handed), Infernal (dual cutting), "
           .. "Shaman and Magi. A Serpent and a Monk (Shikudo) have two: {sr} goes for the lock, {srd} for damage. A class or a "
           .. "specialisation without a route does nothing on the key, and {why} says it.",
         "A Serpent has EVADE to leave a room without a follower: the package stands you up first.",

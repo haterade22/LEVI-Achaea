@@ -38,6 +38,8 @@ patterns:
 ]]--
 
 local humour = matches[2]
+-- The game confirmed our inundate (class_things/006 counted it from the queue's run line until now).
+if alchemistGroup and alchemistGroup.onInundateLine then alchemistGroup.onInundateLine(humour) end
 if humour == "phlegmatic" then
 	if not tAffs.phlegmatic then
 		return
