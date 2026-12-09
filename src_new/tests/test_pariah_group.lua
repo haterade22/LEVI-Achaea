@@ -67,20 +67,18 @@ describe("pariah group: rungs", function()
     expect(frame.pick).toBe("rung 1 fissure")
     expect(#sent).toBe(3)
   end)
-  -- Break-back: never trace with a clean knife (the game refuses it), and never
-  -- stamp preparation on submission; let blood instead.
-  it("shield and an unprepared blade let blood, then trace once preparation is confirmed", function()
+  -- Break-back: a stale bladePrepared=false (a reload resets it while the knife
+  -- can hold blood) must not gate the shield rung: trace, and let the game's
+  -- refusal (trigger 767) let blood. Gating on the flag looped on crux let.
+  it("shield with bladePrepared false still traces fissure, and never stamps the flag", function()
     reset(); ready(); aff("shield")
     combatQueue = function() return "parry head;" end
     run()
     expect(sent[1]).toBe("parry head")
-    expect(last()).toBe(QN .. "crux let me")
-    expect(frame.pick).toBe("rung 1 let blood")
-    for _, s in ipairs(sent) do expect(s:find("trace", 1, true)).toBeNil() end
-    expect(pariah.state.bladePrepared).toBeFalse()
-    frame = {}
-    pariah.state.bladePrepared = true; sent = {}; run()
     expect(last()).toBe(QN .. "trace fissure Bob")
+    expect(frame.pick).toBe("rung 1 fissure")
+    for _, s in ipairs(sent) do expect(s:find("crux let", 1, true)).toBeNil() end
+    expect(pariah.state.bladePrepared).toBeFalse()
   end)
   -- Break-back: do not copy solo's exposure gate or miss an available conversion.
   it("ready virulence uses the existing plague helper and no exposure requirement", function()

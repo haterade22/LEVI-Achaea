@@ -11,8 +11,8 @@ aliases are unchanged.
 - **Bard** (`levi_scripts/bard/002_Bard_Group.lua`, `bard_groupDispatch`): `blade punctuate` a shield, then a rebounding
   target; `blade flick` until earworm is tracked; else `blade jab <t> torso`. Every attack carries the refrain from
   `bard.selectRefrain()`. Holds with a reason when both arms are out (each blade attack needs one arm).
-- **Pariah** (`levi_scripts/pariah/002_Pariah_Group.lua`, `pariah_groupDispatch`): on a shield, `crux let me` with a clean
-  knife (the game refuses a trace with a clean knife), else `trace fissure`; `virulence` at the plague threshold of
+- **Pariah** (`levi_scripts/pariah/002_Pariah_Group.lua`, `pariah_groupDispatch`): on a shield, `trace fissure`, as solo
+  does: with a clean knife the game refuses the trace and trigger `767_Pariah_Let.lua` lets blood; `virulence` at the plague threshold of
   `pariah.canVirulence()` when its delay is clear; below the threshold `swarm sting` with the plague `pariah.doVirulence()`
   names; else `blood wrack`. Balance and rebound holds go to the decision log only, without an echo on each press.
 - **Runewarden Dual Cutting** (`levi_scripts/dwc_runie/007_Runewarden_Dual_Cutting_Group.lua`, `rwdwcGroup_dispatch`):
@@ -26,7 +26,8 @@ fixed with a test that fails without the fix:
 
 - Paralysis and the other holds after `combatQueue()` send its prefix first, so a parry or defence it built is not lost
   (Bard, Pariah); Runewarden Dual Cutting had no paralysis hold.
-- The Pariah shield rung let blood instead of a trace that the game refuses (trigger `767_Pariah_Let.lua`).
+- The Pariah shield rung does not gate on `pariah.state.bladePrepared`: a reload resets it to false while the knife can
+  hold blood, so a gate on it could send `crux let me` on every press (the Gemini review of the fixes).
 - The Bard prone-shield hold uses `ataxia_proneShieldHeldSay`, as the other rounds do.
 - The alias tests load the real `sr` alias file instead of a pasted copy.
 

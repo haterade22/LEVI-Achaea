@@ -265,7 +265,7 @@ These records support the design, but do not prove that it wins group fights.
 
 | Rung | Decision and command | Code |
 |---|---|---|
-| Shield | Hold if both arms are out. With a clean knife, send `crux let me` (rung 1 let blood); with a bloodied knife, send `trace fissure <target>` before damage or conversion. | `pariah/002:113-124` |
+| Shield | Hold if both arms are out. Otherwise send `trace fissure <target>` before damage or conversion, whatever `bladePrepared` says. | `pariah/002:113-120` |
 | Virulence | When `pariah.canVirulence()` allows it and `virulenceTimer` is clear, send `virulence <target>` alone. This branch also works with both arms out in the code. | `pariah/002:123-132` |
 | Sting | Below the helper threshold, send `swarm sting <plague> <target>` using `pariah.doVirulence()`. | `pariah/002:133-136` |
 | Wrack | With the threshold met and Virulence on its existing delay, send `blood wrack <target>`. | `pariah/002:138-139` |
@@ -273,11 +273,12 @@ These records support the design, but do not prove that it wins group fights.
 The solo round uses `crux ensorcell <target>` when `bladePrepared` is false, but
 only AFTER its shield branch. It supplies no preparation action for the shielded,
 clean-blade case (`src_new/scripts/levi_ataxia/levi/levi_scripts/pariah/001_Pariah_Logic.lua:313-327`).
-The group round therefore lets blood itself (`crux let me`, 3 s of equilibrium, one arm:
-`kb/raw/abadmin/memorium_let_2855.txt`) and traces on a later press, when the blade-prepared
-triggers (`misc/001_Blade_Prepared.lua`, `misc/003_Ensorcelled.lua`) set the flag. This is the
-same action that trigger `767_Pariah_Let.lua` sends after a refused trace. It does not claim
-an attack prepared the knife. The refusal trigger matches "A bone and willow handled knife must have been bloodied
+The group round therefore traces as solo does and lets the game decide: with a clean knife the
+game refuses the trace, and trigger `767_Pariah_Let.lua` lets blood (`crux let me`, 3 s of
+equilibrium: `kb/raw/abadmin/memorium_let_2855.txt`). The round does not gate on `bladePrepared`:
+a reload resets it to false while the knife can still hold blood, and the line that sets it
+(`misc/001_Blade_Prepared.lua`) has no capture, so a gate on it could send `crux let me` on every
+press (Gemini fix review, 2026-12-09). The refusal trigger matches "A bone and willow handled knife must have been bloodied
 if you wish to trace a logograph."
 (`src_new/triggers/levi_ataxia/for_levi/leviticus/767_Pariah_Let.lua:32`). The captured
 Trace record describes tracing in adventurer blood (`kb/raw/abadmin/memorium_trace_2860.txt:7-10`).
@@ -333,7 +334,7 @@ They do not show this group dispatcher executing or establish its swarm setup.
 
 | ID | Remaining UNVERIFIED fact and evidence limit | Live check |
 |---|---|---|
-| P1 | Fissure with this knife setup and no epitaph. Shield removal is captured at `kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_WKuEakBZ.txt:1116-1119`; that passage does not establish initial blade or epitaph state. The code lets blood first with a clean knife (`pariah/002:117-120`). | Capture `crux let me` on a clean knife and the blade-prepared line, then the Fissure execution and shield removal. |
+| P1 | Fissure with this knife setup and no epitaph. Shield removal is captured at `kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_WKuEakBZ.txt:1116-1119`; that passage does not establish initial blade or epitaph state. The code always traces; trigger 767 lets blood after a refusal. | Capture a trace with a clean knife: the refusal line, 767's `crux let me`, the blade-prepared line, then the next Fissure and the shield removal. |
 | P2 | The required swarms exist, have the plague names used by the picker, contain suitable insects and carry the matching plague. The Sting hit at `kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_4c_SeyaA.txt:120-122` does not establish our swarm names. Syntax takes a swarm, not a plague name (`kb/raw/abadmin/pestilence_sting_2887.txt:5-10`). | Inspect SWARMS and SWARM SHOW for the picker names. Capture each queued Sting, damage, target plague and V3 update. |
 | P3 | Virulence converts pairs without exposure or blade preparation. The record lists conversions (`kb/raw/abadmin/pestilence_virulence_2883.txt:12-18`), but its cooldown field is empty (`:20`). The trigger uses ten seconds (`plague_swarm_related/009_Virulence_Used.lua:46`). | Capture conversion without preparation, confirmation, recovery and repeat refusal/success. Verify the trigger starts and clears its timer. |
 | P4 | Wrack damage scaling and use without prior ensorcell in this round. The record states scaling and Sanguinehand (`kb/raw/abadmin/memorium_wrack_2856.txt:8-12`); it is not an execution capture. | Compare Wrack with and without plagues under the same conditions. Capture a clean-knife attempt without ensorcell. |
@@ -357,7 +358,7 @@ The tests were changed before the
 production script; their break-back comments identify the failures they target.
 
 The repair keeps the requested guard order and uses the existing preparation
-state. Its cost is one `crux let me` (3 s of equilibrium) for a shielded target with a
-clean knife (`pariah/002:117-120`). Undo by reverting this repair's changes to the group
+state. Its cost is one refused trace, then 767's `crux let me` (3 s of equilibrium), for a
+shielded target with a clean knife (`pariah/002:113-120`). Undo by reverting this repair's changes to the group
 script, test and this section. No saved-state migration is introduced
 (`pariah/002:109-144`, `:147-193`).

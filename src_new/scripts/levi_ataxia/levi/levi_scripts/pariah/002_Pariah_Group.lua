@@ -112,17 +112,13 @@ local function decide(t)
   local command
   if haveAff("shield") then
     if arms then return nil, "both arms out: the shield breaker needs an arm" end
-    -- A trace needs a bloodied knife: the game refuses it with the line that
-    -- 767_Pariah_Let.lua matches, and 767 then sends CRUX LET ME. Let blood first
-    -- (CRUX LET, 3 s of equilibrium, record 2855) instead of a refused trace.
-    -- The blade-prepared triggers (misc/001, misc/003) set the flag.
-    if not pariah.state.bladePrepared then
-      r.rung, r.reason = "rung 1 let blood", "target shielded and the knife is clean: let blood before tracing fissure"
-      command = "crux let me"
-    else
-      r.rung, r.reason = "rung 1 fissure", "target shielded: break its shield first"
-      command = "trace fissure " .. t
-    end
+    -- Always trace, as solo does (001:313-323): the game is the authority on the
+    -- knife. A clean knife gets the refusal line that 767_Pariah_Let.lua matches,
+    -- and 767 lets blood (crux let me). bladePrepared is not gated on: a reload
+    -- resets it to false while the knife can still hold blood, and the line that
+    -- sets it (misc/001) has no capture yet.
+    r.rung, r.reason = "rung 1 fissure", "target shielded: break its shield first"
+    command = "trace fissure " .. t
   else
     local plagues = pariah.canVirulence()
     local ready = plagues and not pariah.state.virulenceTimer
