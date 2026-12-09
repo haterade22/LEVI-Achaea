@@ -31,6 +31,10 @@
   screen as followed when any pick is the RECOMMEND, and skips an all-dead side and a screen judged under a setting.
 - Fix: an echo of a boon we hold no longer pays the "no healing from moss or potash" cost again (Elixir Addict), as the shield
   cost already did. This changes the old sort too.
+- Review fixes C-F: a costly legendary keeps its legendary points in the inner (only band 4 strips them); `bandRankOn` counts
+  a boon screen inside the tower as a wade while `run.active` is still false after a reload; `mnem advise` re-runs the
+  summary with `noRecord`, so it writes no stale band row; `tools/wade_db.py` keeps the first band row of a screen and drops
+  one written after that screen's claim.
 
 **Why.** The maintainer's order ("analysis > Death's Demise/Gravedigger > legendary > immunity > defence > the rest") as bands
 instead of weights that one big part could outvote; the debate's replay put Defence above Immunity and found fewer wade ends

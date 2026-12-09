@@ -216,7 +216,7 @@ function M.command(rest)
     local list = (M._lastAdvice and M._lastAdvice.list) or (M.run and M.run.lastOffered)
     if type(list) ~= "table" or #list == 0 then
       M.echo("No boon offer to judge yet.")
-    elseif not M.offerSummary(list) then
+    elseif not M.offerSummary(list, { noRecord = true }) then
       M.echo("Nothing to score in the last offer.")
     end
   elseif cmd == "capepick" then

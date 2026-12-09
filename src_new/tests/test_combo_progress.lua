@@ -722,6 +722,38 @@ describe("a paused climb keeps its run number over a restart", function()
     end)
   end)
 
+  -- The same two cases with NO restart (review of vNEXT): the old climb's screen set run.bandRankRun in this session, and
+  -- without the clear at the resume (004 onRunStart) `bandArmCarry` took it as a screen of the new wade.
+  it("same session: a resume whose pause ran out, with no screen before the shallower ripple, draws", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.onRipple("36")
+      M.onRunPause()
+      fireTimers()
+      M.onRunStart()
+      expect(M.run.bandRankRun).toBeNil()          -- the resume forgets the screen of the old climb
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(true)      -- draw 3, as after a restart
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
+  it("same session: a resume whose pause ran out, screen before the shallower ripple: one arm", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.onRipple("36")
+      M.onRunPause()
+      fireTimers()
+      M.onRunStart()
+      expect((M.bandRankOn(true))).toBe(false)     -- screen 1 of the new wade, before WADE STATUS
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(false)     -- screen 2: the same arm
+      expect(M.history.bandTrial[cell]).toBe(3)
+    end)
+  end)
+
   it("a start line never carries the arm: the next wade draws", function()
     bandCase(function(cell)
       expect((M.bandRankOn(true))).toBe(false)     -- a wade that ended at its first screen, before any ripple

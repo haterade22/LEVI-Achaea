@@ -93,9 +93,10 @@ trial each wade draws its arm at its first offer screen, in pairs inside (class,
 the first screen finds the same arm and counter. The arm belongs to the local run number. When that number changes with
 no start line (004 `onRipple`: a resume whose pause ran out, a missed start line), 007 `_historyNewRun` asks
 `M.bandArmCarry`, which moves the arm to the new number if this session's screen used it or if no ripple was seen under
-the old number (`rippled`, set by `_climbMark`); a start line (002 `_startLocal`) never carries it. `M.run.bandRank` is
-the screen's copy (`_resetRun` clears it). The trial never writes the setting. The screen says the arm once a wade
-(`Boon bands trial: ...`). A resume whose pause ran out, with a screen before the shallower ripple, keeps the old climb's
+the old number (`rippled`, set by `_climbMark`); a start line (002 `_startLocal`) never carries it. A resume (004
+`onRunStart`) clears `M.run.bandRankRun`, so a screen of the paused climb does not count as `used`. `M.run.bandRank` is
+the screen's copy (`_resetRun` clears it). The trial never writes the setting. The screen says the arm once a wade, and again after a reload
+(`Boon bands trial: ...`). A cape claim (021) that runs before the summary draws the arm itself. A screen inside the tower with `run.active` still false (after a reload) is a wade too. `mnem advise` writes no band row, and the wade database keeps a screen's first row and none after its claim. A resume whose pause ran out, with a screen before the shallower ripple, keeps the old climb's
 arm for the new wade and draws nothing (no counter moves): one arm still, one pair slightly uneven.
 
 **The record.** Each judged screen in a wade writes a `band` row to the wade log (arm, the band RECOMMEND, today's

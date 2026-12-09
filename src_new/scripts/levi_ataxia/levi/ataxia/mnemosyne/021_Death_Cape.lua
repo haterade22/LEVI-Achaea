@@ -616,7 +616,14 @@ function C.recommendation()
     if not adv.recommend then return nil, "no clean RECOMMEND: " .. tostring(adv.blockedWhy or "every option has a problem") end
     name = adv.recommend
   else
-    local ok, ranked = pcall(M.rankOffer, list)
+    -- The boon bands trial (014): the offer screen is open, so draw the wade's arm here if the summary has not yet done it
+    -- (a cape claim can run before the summary). The summary then reads the same arm; a wade has one arm either way.
+    local bands = nil
+    if M.bandRankOn then
+      local okB, on = pcall(M.bandRankOn, true)
+      if okB then bands = on end
+    end
+    local ok, ranked = pcall(M.rankOffer, list, nil, nil, bands)
     if not ok then return nil, "the advisor failed (" .. tostring(ranked) .. ")" end
     if type(ranked) ~= "table" or #ranked == 0 then return nil, "nothing on the screen to score" end
     local best, _, allBlocked = M.recommendOf(ranked)

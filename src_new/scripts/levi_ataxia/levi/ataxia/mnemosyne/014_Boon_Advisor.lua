@@ -1358,19 +1358,22 @@ function M.bandOf(r, ctx, W, stat)
   info.kind = kind
   -- INNER: the score without the parts that only say the kind (the category, the top tier; in band 4 also a legendary or
   -- mythical rarity and its "rarity does not buy a cost" cancel). No clamp.
+  -- Only band 4 strips them (docs/plans/boon-bands.md v6): a costly legendary goes to band 0.5 with its rarity points in the inner.
+  local costlyT
+  for t in pairs(BAND_COST) do
+    if has[t] then costlyT = t; break end
+  end
   local inner = 0
   for i, p in ipairs(r.parts or {}) do
     local t = word[i]
     local skip = t == "category" or (t == "topTier" and pair ~= nil)
-      or (kind == 4 and t == "rarity" and (p.why == "legendary" or p.why == "mythical"))
-      or (kind == 4 and t == "rarityCancel" and legendaryWord)
+      or (kind == 4 and not costlyT and t == "rarity" and (p.why == "legendary" or p.why == "mythical"))
+      or (kind == 4 and not costlyT and t == "rarityCancel" and legendaryWord)
     if not skip then inner = inner + p.pts end
   end
   if kind == 5 then return 5, inner, info end            -- Health never moves
   -- BAND 0.5, COSTLY: a permanent affliction we are not immune to, no healing from moss or potash, no shields, a bad class fit.
-  for t in pairs(BAND_COST) do
-    if has[t] then info.costly = t; return 0.5, inner, info end
-  end
+  if costlyT then info.costly = costlyT; return 0.5, inner, info end
   -- THE MOVES, clipped to -1..+1, and any -1 wins.
   local up, down = {}, {}
   local enough = info.wades >= BAND_VERDICT_WADES
@@ -1421,7 +1424,10 @@ function M.bandRankOn(draw)
   local set = ataxia and ataxia.settings and ataxia.settings.mnemBandRank
   if set == true or set == false then return set, "setting" end
   local run, h = M.run, M.history
-  if not (type(run) == "table" and run.active and type(h) == "table") then return false, "no wade" end
+  -- After a reload run.active is false until a ripple or runExists, but a boon screen in that gap is inside the tower (004 onOffer
+  -- returns early unless ataxiaBasher.inMnemosyne): that is a wade too.
+  local inWade = type(run) == "table" and (run.active or (ataxiaBasher and ataxiaBasher.inMnemosyne))
+  if not (inWade and type(h) == "table") then return false, "no wade" end
   local key = tonumber(h.run) or 0
   local a = type(h.bandArm) == "table" and h.bandArm or nil
   if not (a and a.run == key) then
@@ -1609,15 +1615,16 @@ end
 
 -- The block printed once the offer's boons are contemplated (or at once, when no contemplate ran).
 local offerSummaryBody
-function M.offerSummary(list)
+-- `opts.noRecord`: no band row for the trial (`mnem advise` re-runs the summary after a claim: that screen is gone).
+function M.offerSummary(list, opts)
   -- The food banner prints also when the block above it fails (review 2026-12-07): it is the alarm.
-  local ok, ranked = pcall(offerSummaryBody, list)
+  local ok, ranked = pcall(offerSummaryBody, list, opts)
   pcall(M.foodBanner)
   if not ok then error(ranked, 0) end
   return ranked
 end
 
-offerSummaryBody = function(list)
+offerSummaryBody = function(list, opts)
   local W, class = M.boonWeights()
   local ctx = M._advisorContext()
   -- The band ranking or today's sort (M.bandRankOn): a saved setting, or this wade's arm of the trial, drawn here.
@@ -1697,12 +1704,15 @@ offerSummaryBody = function(list)
   end
   -- The trial's record of this screen (the wade log, 020 `band` row): the arm, the band RECOMMEND and today's. The pick is the
   -- claim row of the same screen. Every screen in a wade, also with a saved setting (then `how` says so). A fault costs the row.
-  if armHow == "trial" or armHow == "setting" then
+  if (armHow == "trial" or armHow == "setting") and not (opts and opts.noRecord) then
     pcall(function()
       if not (ataxiaWades and ataxiaWades.onBand and type(run) == "table" and run.active) then return end
       local mine = (not allBlocked) and best.name or nil
       local other = M.otherRecommend(ranked, ctx, W, not bands)
-      ataxiaWades.onBand(bands, bands and mine or other, bands and other or mine, armHow)
+      -- Not `bands and mine or other`: with no clean band pick (`mine` nil) that gave today's pick as the band pick.
+      local bandPick, todayPick = other, mine
+      if bands then bandPick, todayPick = mine, other end
+      ataxiaWades.onBand(bands, bandPick, todayPick, armHow)
     end)
   end
   local weak

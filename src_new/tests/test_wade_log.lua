@@ -82,7 +82,8 @@ for _, name in ipairs({ "ataxiaGoWade_onWadeStart", "ataxiaGoWade_onEntered", "a
 
 local function world()
   clock, timers, temps, echoes, sent, files, buffer, handlers, opened, json = 1000, {}, {}, {}, {}, {}, {}, {}, {}, nil
-  ataxia = { settings = {}, defences = {}, afflictions = {}, denizensHere = {}, vitals = {} }
+  -- mnemBandRank = false: a boon screen inside the tower (inMnemosyne) now draws the trial arm even with run.active unset (014); these tests pin today's sort.
+  ataxia = { settings = { mnemBandRank = false }, defences = {}, afflictions = {}, denizensHere = {}, vitals = {} }
   ataxiaTemp = {}
   ataxiaBasher = { inMnemosyne = true, enabled = false, targetList = {} }
   bashStats = { totalDamage = 5000, combatTime = 10 }

@@ -164,12 +164,27 @@ class Journal(unittest.TestCase):
                       {"t": 103, "e": "band", "n": 1, "at": 1, "arm": True, "band": "D", "today": "C", "how": "trial"},
                       {"t": 104, "e": "end", "n": 2}])
         self.assertEqual((w["band"], w["band_how"]), (1, "trial"))
-        self.assertEqual(sorted(w["bands"].values()), [(1, 1, 1, "A", "B", "trial"), (1, 2, 1, "D", "C", "trial")], "a screen judged twice: the last row")
+        self.assertEqual(sorted(w["bands"].values()), [(1, 1, 1, "A", "B", "trial"), (1, 2, 1, "C", "C", "trial")], "a screen judged twice: the first row")
         self.assertIsNone(self.one([status(1, 3), rip(9, 3)])["band"], "no band row: no arm")
         # a reimport at a boon screen (no start line, no number yet): the band row waits for the next status, as its offer does
         w = self.one([{"t": 1, "e": "open", "ver": "9.9"}, {"t": 2, "e": "offer", "b": ["A", "B"]},
                       {"t": 3, "e": "band", "arm": False, "band": "A", "today": "B", "how": "trial"}, status(4, 6), rip(9, 6)])
         self.assertEqual((w["band"], list(w["bands"].values())), (0, [(5, 1, 0, "A", "B", "trial")]))
+
+    def test_a_band_row_after_the_claim_of_its_screen_is_a_stale_row(self):
+        # `mnem advise`, or a summary that ran after a fast claim, writes a later row for a screen already judged or claimed.
+        w = self.one([{"t": 1, "e": "start"}, {"t": 2, "e": "offer", "at": 0, "b": ["A", "B"]},
+                      {"t": 3, "e": "band", "at": 0, "arm": True, "band": "X", "today": "Y", "how": "trial"},
+                      {"t": 4, "e": "claim", "at": 0, "b": "A", "ok": True},
+                      {"t": 5, "e": "band", "at": 0, "arm": True, "band": "Z", "today": "Z", "how": "trial"},
+                      status(6, 1, go=False), rip(100, 1), {"t": 104, "e": "end", "n": 2}])
+        self.assertEqual(list(w["bands"].values()), [(1, 1, 1, "X", "Y", "trial")], "the first row of the screen stays")
+        w = self.one([{"t": 1, "e": "start"}, {"t": 2, "e": "offer", "at": 0, "b": ["A", "B"]},
+                      {"t": 3, "e": "claim", "at": 0, "b": "A", "ok": True},
+                      {"t": 4, "e": "band", "at": 0, "arm": True, "band": "Z", "today": "Z", "how": "trial"},
+                      status(5, 1, go=False), rip(100, 1), {"t": 104, "e": "end", "n": 2}])
+        self.assertEqual(list(w["bands"].values()), [], "a row written after the claim of its screen is not kept")
+        self.assertEqual((w["band"], w["band_how"]), (1, "trial"), "the arm line still reads it")
 
     def test_a_death_that_is_written_after_the_end_belongs_to_it(self):
         w = self.one([status(1, 6), rip(99, 6, done=False), {"t": 100, "e": "end", "n": 6}, {"t": 101, "e": "death", "n": 6, "killer": "a cat"}])

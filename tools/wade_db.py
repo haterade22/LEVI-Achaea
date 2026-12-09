@@ -318,7 +318,7 @@ def new_wade(source):
             "affixes": set(), "kills": collections.Counter(), "hits": {}, "tactics": collections.Counter(), "limbs": collections.Counter(),
             "affs": {}, "out": {}, "picks": {},
             "deaths": [], "held": None, "screen": 0, "closed": False, "season": DEFAULT_SEASON,
-            "band": None, "band_how": None, "bands": {}}
+            "band": None, "band_how": None, "bands": {}, "claimed": 0}
 
 
 def touch(w, n):
@@ -449,11 +449,14 @@ def apply_row(w, r):
                 w["offers"][i] = o[:3] + (1,)
                 break
         w["boons"].append((r.get("at", n - 1) + 1, name, "combo" if r.get("how") else "claim"))
+        w["claimed"] = w["screen"]          # a band row after this is a stale one (`mnem advise`, a summary after a fast claim)
     elif e == "band":
         arm = int(bool(r.get("arm")))
         if w["band"] is None:
             w["band"], w["band_how"] = arm, r.get("how")       # the arm of a wade is the arm of its first judged screen
-        w["bands"][w["screen"]] = (max(1, r.get("at", n - 1)), w["screen"], arm, r.get("band"), r.get("today"), r.get("how"))
+        # The first row of a screen, written before its claim: a later one (`mnem advise`, a summary after a fast claim) is stale.
+        if w["screen"] > 0 and w["screen"] not in w["bands"] and w.get("claimed") != w["screen"]:
+            w["bands"][w["screen"]] = (max(1, r.get("at", n - 1)), w["screen"], arm, r.get("band"), r.get("today"), r.get("how"))
     elif e == "held":
         w["held"] = (n, [(base_boon(b[0]), int(b[1] or 1)) for b in r.get("b") or []])
         have = collections.Counter(b[1] for b in w["boons"])

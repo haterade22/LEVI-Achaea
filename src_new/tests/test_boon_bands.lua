@@ -77,6 +77,14 @@ describe("the bands, tested in order", function()
     expect((band(opt("A", { { 12, "Utility" }, { -2, "costs 2% critical strike chance" } })))).toBe(1)
   end)
 
+  it("a costly legendary keeps its legendary points in the inner (only band 4 strips them)", function()
+    local b, inner, info = band(opt("A", { { 15, "Offence" }, { 40, "legendary" }, { -20, "worse for magi: Staffcast is the Magi bash swing" } },
+      { rec = { rarity = "legendary" } }))
+    expect(b).toBe(0.5)
+    expect(info.costly).toBe("classSynergyBad")
+    expect(inner).toBe(20)                 -- 40 legendary - 20 worse; the category's 15 is the only part skipped
+  end)
+
   it("band 4 legendary, 3 defence (and Maklak's Promise with its escape wall), 2 immunity, 1 other", function()
     expect((band(opt("Unhurried", { { 12, "Utility" }, { 40, "legendary" }, { 20, "immune to impatience" } }, { rec = { rarity = "legendary" } })))).toBe(4)
     expect((band(opt("A", { { 30, "Defence" } })))).toBe(3)
@@ -479,6 +487,26 @@ describe("the live trial", function()
     end)
   end)
 
+  -- After a reload run.active is false until a ripple or runExists, but a boon screen in that gap is inside the tower (004
+  -- onOffer returns early unless ataxiaBasher.inMnemosyne): the history's arm is read, never "no wade".
+  it("a reload gap: run not yet active but inside the tower reads the history's arm, with no draw; outside, no wade", function()
+    local realB = ataxiaBasher
+    trial(function()
+      fresh("Magi")
+      expect((M.bandRankOn(true))).toBe(true)          -- draw 0, on
+      M.run = { active = false }
+      ataxiaBasher = { inMnemosyne = true }
+      local a, h = M.bandRankOn(true)
+      expect(a).toBe(true); expect(h).toBe("trial")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)    -- no new draw
+      ataxiaBasher = { inMnemosyne = nil }
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("no wade")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+    end)
+    ataxiaBasher = realB
+  end)
+
   it("the boon screen says the arm once a wade and writes one band row a screen", function()
     local rows, said = {}, {}
     trial(function()
@@ -505,6 +533,48 @@ describe("the live trial", function()
     local rec
     for _, t in ipairs(said) do if t:find("RECOMMEND", 1, true) then rec = t end end
     expect(rec).toContain("band 4 vs band 3")
+  end)
+
+  -- `mnem advise` re-runs the summary after a claim (003): its band row would be of a screen that is gone.
+  it("offerSummary with noRecord writes no band row; without it, one", function()
+    local rows = {}
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end,
+                      onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
+      M.echo = function() end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      M.offerSummary({ "Def" }, { noRecord = true })
+      expect(#rows).toBe(0)
+      M.offerSummary({ "Def" })
+      expect(#rows).toBe(1)
+    end)
+  end)
+
+  -- Review of vNEXT: the trial row's band pick. With the bands on and every option blocked in the band order, there is no
+  -- band pick; the row must not carry today's pick in its place (the old `bands and mine or other` did: mine nil -> other).
+  -- Stubbed at the narrowest point: M.scoreBoon gives one boon whose parts sum to 32 with a "nothing new" part, which the
+  -- band order blocks ("already have", as `Dead` in the rankOffer test above) and today's sort does not.
+  it("the trial row: bands on and every option blocked, the band pick is nil and today's pick is named", function()
+    local rows = {}
+    trial(function()
+      fresh("Magi")
+      ataxia.settings.mnemBandRank = true
+      ataxiaWades = { boonStat = function() return nil end,
+                      onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
+      M.echo = function() end
+      M.scoreBoon = function(n)
+        return opt(n, { { 12, "Utility" }, { -20, "nothing new" }, { 40, "x" } })
+      end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      M.offerSummary({ "Dead" })
+    end)
+    expect(#rows).toBe(1)
+    expect(rows[1][1]).toBe(true)          -- the saved setting is on
+    expect(rows[1][2]).toBeNil()           -- no clean band pick
+    expect(rows[1][3]).toBe("Dead")        -- today's sort still names one
+    expect(rows[1][4]).toBe("setting")
   end)
 end)
 

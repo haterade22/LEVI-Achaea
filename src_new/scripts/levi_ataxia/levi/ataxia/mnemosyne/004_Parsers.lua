@@ -210,6 +210,10 @@ function M.onRunStart()
     -- ("You cease wading...") and the second attempt is the same resume.
     M.run.paused = nil
     M.run.active = true
+    -- The boon bands trial (014): a screen of the paused climb is not a screen of the wade that starts now. Without this, a
+    -- pause that ran out in the same session carried the old climb's arm to the new wade (M.bandArmCarry `used`; review of
+    -- vNEXT). The history still holds the arm, so a resume of the same climb reads it back at its next screen, with no draw.
+    M.run.bandRankRun = nil
     ataxiaTemp.mnemResumedAt = climb and climb.ripple or nil
     if M._auto() then M.runExists(M._reportLocalRun) end
   elseif M._auto() then

@@ -958,6 +958,50 @@ describe("mnem capepick", function()
   end)
 end)
 
+-- The boon bands trial (014, review of vNEXT): a cape claim that runs before the offer summary draws the wade's arm itself,
+-- and ranks by it. Before, C.recommendation called M.rankOffer(list) with no arm: false while none was drawn, so in an "on"
+-- wade the cape claimed today's top instead of the band order's. M.scoreBoon is stubbed (the real scorer's boons do not give
+-- two tops that differ): Leg is a legendary (band 4) with score 55, Def a Defence boon (band 3) with score 60.
+describe("the cape's own ranking draws the trial's arm (a claim before the summary)", function()
+  it("an 'on' draw: the arm is drawn at the cape's pick, and the RECOMMEND follows the band order", function()
+    reset()
+    local real = { score = M.scoreBoon, set = ataxia.settings.mnemBandRank, class = gmcp.Char.Status.class,
+                   season = M.season, save = M._historySave, lastOffered = M.run.lastOffered }
+    local function opt(name, parts, rec)
+      local r = { name = name, parts = {}, score = 0, rec = rec or {}, conflicts = {}, effects = {}, flags = {}, rates = {} }
+      for _, p in ipairs(parts) do
+        r.parts[#r.parts + 1] = { pts = p[1], why = p[2] }
+        r.score = r.score + p[1]
+      end
+      return r
+    end
+    local got = {}
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = nil
+      gmcp.Char.Status.class = "Magi"
+      M.season = function() return 3, "from the date" end
+      M._historySave = function() end
+      M.scoreBoon = function(n)
+        if n == "Leg" then return opt("Leg", { { 15, "Offence" }, { 40, "legendary" } }, { rarity = "legendary" }) end
+        return opt(n, { { 30, "Defence" }, { 30, "y" } })
+      end
+      M.run.lastOffered = { "Leg", "Def" }
+      M._lastAdvice = nil                              -- the summary has not run: the cape ranks for itself
+      M.history.bandTrial = { ["magi|3"] = 3 }         -- the next draw (index 3) is ON
+      got.before = M.history.bandArm
+      got.name, got.why = C.recommendation()
+    end)
+    M.scoreBoon, ataxia.settings.mnemBandRank, gmcp.Char.Status.class = real.score, real.set, real.class
+    M.season, M._historySave, M.run.lastOffered = real.season, real.save, real.lastOffered
+    assert(ok, err)
+    expect(got.before).toBeNil()
+    expect(got.name).toBe("Leg")                       -- today's order would say Def (60 against 55)
+    expect(M.history.bandArm.run).toBe(260)
+    expect(M.history.bandArm.arm).toBe(true)
+    expect(M.history.bandTrial["magi|3"]).toBe(4)
+  end)
+end)
+
 -- Teardown: every replaced global back, whatever failed above.
 pcall(function()
   table.save, table.load = realSave, realLoad
