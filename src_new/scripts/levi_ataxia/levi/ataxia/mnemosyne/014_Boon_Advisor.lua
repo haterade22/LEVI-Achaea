@@ -1784,30 +1784,21 @@ function M.otherRecommend(ranked, ctx, W, bands)
   return best and not allBlocked and best.name or nil, copy.pair
 end
 
--- Keep these hooks here so the parser remains the sole owner of claim resolution and recording.
--- 004 removes the confirmed claim from mnemClaims; read its resolved name before that happens.
-local onBoonClaimConfirmed = M.onBoonClaimConfirmed
-if onBoonClaimConfirmed then
-  function M.onBoonClaimConfirmed(...)
-    local pending = ataxiaTemp and ataxiaTemp.mnemClaims and ataxiaTemp.mnemClaims[1]
-    local taken = pending and pending.name
-    local offered = M.run and M.run.lastOffered
-    onBoonClaimConfirmed(...)
-    if taken and offered == (M.run and M.run.lastOffered) then
-      local s = pairState(true)
-      if s then s.confirmed = taken end
-    end
-  end
+-- Hooks that 004 calls (one function, one owner: check_load). 004 stays the sole owner of claim
+-- resolution and recording; it passes the resolved name and the screen it was claimed from.
+function M.pairOnClaimConfirmed(taken, offeredBefore)
+  if not taken then return false, "no resolved claim name" end
+  if offeredBefore ~= (M.run and M.run.lastOffered) then return false, "a new screen came before the claim was confirmed" end
+  local s = pairState(true)
+  if s then s.confirmed = taken end
+  return true, "claim noted for the pair"
 end
 
 -- Clear at the new screen's header, before contemplation or its summary can run.
-local onBoonsOffered = M.onBoonsOffered
-if onBoonsOffered then
-  function M.onBoonsOffered(...)
-    ataxiaTemp = ataxiaTemp or {}
-    ataxiaTemp.mnemBoonPair = nil
-    return onBoonsOffered(...)
-  end
+function M.pairOnNewScreen()
+  ataxiaTemp = ataxiaTemp or {}
+  ataxiaTemp.mnemBoonPair = nil
+  return true, "pair state cleared for a new screen"
 end
 
 function M.onAnotherPick()

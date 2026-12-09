@@ -2634,6 +2634,7 @@ function M._rerollBump(list)
 end
 
 function M.onBoonsOffered()
+  if M.pairOnNewScreen then pcall(M.pairOnNewScreen) end -- the advisor's two-pick pair (014)
   if ataxiaWades then ataxiaWades.onScreen() end -- the wade log (020): the wave is over
   M._rerollsLeft = nil -- this screen's footer says it again (trigger 094)
   M._offerGoneAt, M._offerGoneWhy = nil, nil -- a new screen: its boons can be contemplated again
@@ -2837,8 +2838,10 @@ function M.onBoonClaimConfirmed()
   if ataxiaWades then ataxiaWades.onClaimed() end -- the wade log (020): the game line makes it a claim
   if ataxiaCape and ataxiaCape.onClaimed then pcall(ataxiaCape.onClaimed) end -- the screen is gone (021)
   local p = table.remove(claimQueue(), 1)
+  local offered = M.run and M.run.lastOffered
   -- Nothing waits: a claim that did not go through our alias.
   if p then claimCounts(p) end
+  if p and M.pairOnClaimConfirmed then pcall(M.pairOnClaimConfirmed, p.name, offered) end -- (014)
 end
 
 -- `No such echo of power lingers for you to claim.` (trigger 126). The screen is still open, so the
