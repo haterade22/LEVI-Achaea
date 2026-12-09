@@ -502,3 +502,141 @@ Flag `mnemDeadlyFlourish`: BOONS row (`mnemosyne/084`), claim intercept, run-sta
 confirmed run-end reset (+ the three `ataxiaTemp.bardFlourish*` stamps). Seeded in
 `010_Boon_Seed.lua` with the description above, no rarity (not shown on the capture).
 
+## Group round (`sr`)
+
+### Design
+
+Entry: `bard_groupDispatch()` in `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:141`.
+The alias branch is supplied for integration, not installed by this packet. The released
+`src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua:14` starts its class branches
+without a Bard branch. No claim that `sr` already runs this code.
+
+Choose **damage with group support**. This is a design inference from the following evidence.
+Flick lands with damage, crescendo and earworm in
+`kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:178`.
+Torso Jab lands damage in `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1337`.
+The shared refrain list supplies pressure, but does not contain anorexia or impatience
+(`src_new/scripts/levi_ataxia/levi/levi_scripts/bard/001_LeviBard.lua:88`).
+Those are cure blockers in `kb/afflictions/README.md:72` and `:76`. This round therefore does not claim a
+complete lock. It uses the called target without waiting for the solo limb preparation plan.
+
+The earlier "Finale burst kill" description in this dossier is not a reliable design premise.
+The game record says Finale ends the current performance and lists effects that depend on its song
+(`kb/raw/abadmin/composition_finale_3189.txt:7`, `:13`). The group round does not consume
+`bladefinale`, `bardsunset` or `bardsunrise`; its decision is at
+`src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:111`.
+Both Bard variants share the selected skills according to `kb/classes/bard.md:9` and `:77`.
+The implementation requires Bard but no invented specialization field.
+
+### Rungs, first match wins
+
+`<refrain>` is always the existing `bard.selectRefrain()` result. Its definition is
+`src_new/scripts/levi_ataxia/levi/levi_scripts/bard/001_LeviBard.lua:172`.
+The order is paean, ode, ghazal, elegy, prosodion, bhajan, gusheh, then paean as fallback
+(`001_LeviBard.lua:88`, `:97`). The helper reads `haveAff`, which delegates to V3 in
+`src_new/scripts/levi_ataxia/levi/ataxia/017_Affliction_Management.lua:255`.
+
+| Rung | Pick and reason | Implementation |
+|---|---|---|
+| Shield | `blade punctuate <target> <refrain>`. Clear the defence before a damage attack. If rebounding is also up, do not assume this press removes both. | `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:114` |
+| Rebounding | `blade punctuate <target> <refrain>`. Remove the aura to help the group. | `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:119` |
+| Earworm missing | `blade flick <target> <refrain>`. Damage while seeking Earworm as the dance advances. Do not mark Earworm on a send. | `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:124` |
+| Earworm tracked | `blade jab <target> torso <refrain>`. Damage with positional affliction support. | `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:130` |
+
+The defence helpers retain solo's V1 fallback for the text/GMCP gap; ordinary afflictions use V3
+(`src_new/scripts/levi_ataxia/levi/levi_scripts/bard/001_LeviBard.lua:111`, `:118`, `:123`).
+There is no new venom picker, limb counter, crescendo counter, timer or hit predictor.
+Equipment uses the solo keywords, lyre and rapier (`001_LeviBard.lua:605`).
+
+### Guards, queue and records
+
+The checks are class, target, aeon, balance and equilibrium, target present, rebound hold, then prone-shield
+hold (`src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:144`).
+`combatQueue()` runs next. Deliverance or a changed target stops the round. Paralysis also holds after
+that call, so shared escape handling can run (`002_Bard_Group.lua:163`). Missing dependencies give a
+reason (`002_Bard_Group.lua:161`, `:172`). Holds return the reason, echo it and log it when logging is on
+(`002_Bard_Group.lua:104`).
+
+The combatQueue prefix is sent separately. The queue is `wield left lyre`, `wield right rapier`, then
+the selected blade attack. The first entry uses `queue addclearfull free`; each following entry uses
+`queue add free`, with its own send (`002_Bard_Group.lua:137`, `:178`). The old venom metadata is
+cleared only for a round that proceeds (`002_Bard_Group.lua:183`). The last proposed round is diagnostic
+session state in `ataxiaTemp.bardGroup`, not proof of a landed hit (`002_Bard_Group.lua:187`).
+
+Each pick records its rung, reason, refrain and commands. A combatQueue choice remains as a `TAKEN`
+skip, and rejected higher rungs have reasons (`002_Bard_Group.lua:70`, `:82`, `:118`). The log calls
+are protected so a log fault cannot cancel the attack. This follows the released Psion and Depthswalker
+rounds. The packet's Alchemist path was absent; the checked model is
+`src_new/scripts/levi_ataxia/levi/ataxia/class_things/006_Alchemist_Group.lua:1`.
+
+### Game evidence and live checks owed
+
+Captured effects are narrow evidence, not proof of the whole rotation:
+
+- Paean precedes a blade hit and applies paralysis:
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:125`.
+- Flick applies crescendo and Earworm and deals damage:
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:178`.
+- Ghazal applies slickness:
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:3509`.
+- Prosodion applies sensitivity without deafness in the shown state:
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:3143`.
+  It strips deafness in another state: `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:431`.
+- Torso Jab deals damage and can be parried:
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:1344` and
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:290`.
+- Earworm is cured by smoking elm or cinnabar: `kb/raw/live/affliction_show/earworm.txt:6`.
+  A smoke followed by its cure is captured in
+  `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_L8LSw7xD.txt:200`.
+
+The following operational facts remain **UNVERIFIED**. ABADMIN is the game's stated rule, not a landed
+attack. Searches covered the relevant records in `kb/raw/abadmin/`, `kb/raw/logs/`, `kb/raw/live/`,
+`kb/raw/ab/`, this dossier and `docs/live-checks.md`. The victim logs above do not prove our outbound
+commands or our existing triggers. Each row below is also a proposed live-check row. Release: pending.
+Filed by: Bard packet. No live session was used.
+
+| ID | UNVERIFIED fact and source | Check | Where it shows |
+|---|---|---|---|
+| B1 | Punctuate strips rebounding before shield. `kb/raw/abadmin/bladedance_punctuate_3158.txt:11`; existing tracker `src_new/triggers/levi_ataxia/for_levi/leviticus/blade_dance/003_Raze_Two.lua:41`. | Use the shield rung with shield alone, aura alone, then both. Confirm each remaining defence and refrain delivery. | Our punctuate hit, defence loss and target state after each press. |
+| B2 | Flick's full position matrix: crescendo at front, Earworm at side, both at back. `kb/raw/abadmin/bladedance_flick_3211.txt:12`. | Capture our Flick at each position and compare the existing tracker. | Our hit, position and target affliction lines. |
+| B3 | Earworm increases blade damage as it persists. `kb/raw/abadmin/bladedance_flick_3211.txt:23`. | Compare the same blade attack before Earworm, while it persists, and after its cure with other conditions held fixed. | Victim health-loss lines and Earworm gain/cure. |
+| B4 | Torso Jab's full position matrix is nausea, asthma, anorexia. `kb/raw/abadmin/bladedance_jab_3150.txt:13`. | Capture each position on a target without the expected affliction, including back-position anorexia. | Our Jab and victim affliction lines. Front nausea is already seen at `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:2152`. |
+| B5 | Ode refrain applies asthma. `kb/raw/abadmin/composition_refrain_3172.txt:19`. | Select ode with paralysis present and asthma absent. | Our refrain and victim asthma gain. |
+| B6 | Elegy refrain applies lethargy. `kb/raw/abadmin/composition_refrain_3172.txt:21`. | Reach elegy in the shared picker and capture its effect. | Our refrain and victim lethargy gain. |
+| B7 | Bhajan refrain applies dizziness. `kb/raw/abadmin/composition_refrain_3172.txt:15`. | Reach bhajan and distinguish its refrain from its passive song. | Our refrain and victim dizziness gain. The passive fear line at `kb/raw/logs/2026-11-01_nikita_depthswalker-vs-bard_win_kAQnlFAW.txt:3140` is not proof. |
+| B8 | Gusheh refrain applies addiction. `kb/raw/abadmin/composition_refrain_3172.txt:18`. | Reach gusheh and capture the effect on an unaffected target. | Our refrain and victim addiction gain. |
+| B9 | Blade attacks require the songblessed rapier, and our bare equipment keywords resolve correctly. Requirement: `kb/raw/abadmin/bladedance_harmonise_1444.txt:12`; keywords: `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:137`. | Confirm the wielded items and successful attack on our profile. | Wield lines and the blade hit or refusal. |
+| B10 | The listed balance/equilibrium checks and paralysis refusal apply to these attacks. `kb/raw/abadmin/bladedance_flick_3211.txt:30`, `:36`; `bladedance_jab_3150.txt:29`, `:35`; `bladedance_punctuate_3158.txt:13`, `:19`. | Capture actual refusals/recoveries. Check that the round holds and resumes on the corresponding state. | Game refusal, GMCP vitals and the decision-log hold. |
+| B11 | Our separate free-queue entries execute as intended and feed the existing Bard triggers. Implementation: `src_new/scripts/levi_ataxia/levi/levi_scripts/bard/002_Bard_Group.lua:184`. | After alias integration, run each rung and switch the called target between rounds. | Queued-command run lines, our hit/refrain lines, V3 state and the next decision. |
+
+### Validation and limits
+
+Tests are in `src_new/tests/test_bard_group.lua:53` (rungs), `:144` (guards), `:204` (queue/log) and
+`:270` (proposed alias branch only). Each case has a break-back note. The real solo helpers and the
+real `haveAff` adapter are loaded; V3's answer is stubbed so a cache disagreement can be tested
+(`src_new/tests/test_bard_group.lua:30`). Global values and `table.contains` are restored at the end
+(`src_new/tests/test_bard_group.lua:295`).
+
+Tests were written before the implementation. The attempted pre-change run could not reach an
+assertion. Focused and full-suite attempts after the change produced the same row:
+
+```text
+C:/Python314/python.exe -B tools/run_lua_tests.py src_new/tests/test_bard_group.lua
+NOT RUN: run_lua_tests needs lupa with Lua 5.1, and C:\Python314\python.exe has none (python -m pip install lupa, or use the interpreter that has it)
+C:/Python314/python.exe -B tools/run_lua_tests.py
+NOT RUN: run_lua_tests needs lupa with Lua 5.1, and C:\Python314\python.exe has none (python -m pip install lupa, or use the interpreter that has it)
+```
+
+**PARTIAL validation.** No failing-before/passing-after assertion or full-suite pass is established.
+The runner's dependency gate is `tools/run_lua_tests.py:42`. Restore a Lua 5.1 test environment, prove
+the missing-entry test fails without the implementation, then run the focused file and whole suite.
+The packet's write scope did not permit installing dependencies. The alias, changelog and live-check
+file remain integration work outside the permitted edits.
+
+Read-through review covered guard order, queue boundaries, shared helpers, logging faults and global
+restoration. No additional implementation defect was found in those paths. This is not a runtime
+pass. A known tactical limit is the fixed torso choice when Earworm is tracked: the parry case cited
+above can defeat that hit. Whether an alternate limb or another Flick is better is not measured here.
+A possible follow-up is a target-scoped parry response. Its cost is a new decision rung and captured
+hit/miss tests; undo it by returning to the current Jab fallback. Do not add it from an unscoped
+last-parried-limb value.

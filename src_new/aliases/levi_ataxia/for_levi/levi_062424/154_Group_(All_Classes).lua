@@ -128,6 +128,39 @@ if gmcp.Char.Status.class == "Depthswalker" then
   end
 end
 
+-- Bard (2026-12-09): damage and support on the called target, one `free` queue (bard/002).
+if gmcp.Char.Status.class == "Bard" then
+  if bard_groupDispatch then
+    if ataxia_pvpRoute then ataxia_pvpRoute("bard_groupDispatch", "damage and support") end
+    bard_groupDispatch()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Bard group script (bard/002) is not loaded") end
+    ataxiaEcho("sr: the Bard group script (bard/002) is not loaded.")
+  end
+end
+
+-- Pariah (2026-12-09): damage and plague support on the called target, one `free` queue (pariah/002).
+if gmcp.Char.Status.class == "Pariah" then
+  if pariah_groupDispatch then
+    if ataxia_pvpRoute then ataxia_pvpRoute("pariah_groupDispatch", "damage and plague support") end
+    pariah_groupDispatch()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Pariah group script (pariah/002) is not loaded") end
+    ataxiaEcho("sr: the Pariah group script (pariah/002) is not loaded.")
+  end
+end
+
+-- Runewarden Dual Cutting (2026-12-09): damage with group-support venoms, one `free` queue (dwc_runie/007).
+if gmcp.Char.Status.class == "Runewarden" and ataxia.vitals.knight == "Dual Cutting" then
+  if rwdwcGroup_dispatch then
+    if ataxia_pvpRoute then ataxia_pvpRoute("rwdwcGroup_dispatch", "damage with group-support venoms") end
+    rwdwcGroup_dispatch()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Runewarden Dual Cutting group script (dwc_runie/007) is not loaded") end
+    ataxiaEcho("sr: the Runewarden Dual Cutting group script (dwc_runie/007) is not loaded.")
+  end
+end
+
 if gmcp.Char.Status.class == "Magi" then
   magi.offense.setMode("group")
   if ataxia_pvpRoute then ataxia_pvpRoute("magi.offense.dispatch", "mode group") end
