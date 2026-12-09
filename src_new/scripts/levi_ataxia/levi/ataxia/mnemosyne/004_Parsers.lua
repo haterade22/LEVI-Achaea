@@ -139,7 +139,11 @@ function M.onRunPause()
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run paused", 0) end
   -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). With reporting
   -- off only on a climb that we saw start: else the mark would sit on an old one.
-  if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()))
+  -- ...or the wade has a trial arm (014): a pause before the first GO! left no climb, so the restart and the WADE after it
+  -- made a new run number and drew a second arm for the same climb.
+  local h = M.history
+  local armHere = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm.run == h.run and not h.bandArm.ended
+  if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()) or armHere)
     and M._climbMark(M.run.ripple, true) then M._historySave() end
   -- Nobody but us tracks this run, and we are about to stand outside of the tower: `MAP.inMnem` and the
   -- boons we "hold" read `active`. onRunStart sets it again when the climb goes on.
@@ -210,9 +214,11 @@ function M.onRunStart()
     -- ("You cease wading...") and the second attempt is the same resume.
     M.run.paused = nil
     M.run.active = true
-    -- The boon bands trial (014): a screen of the paused climb is not a screen of the wade that starts now. Without this, a
-    -- pause that ran out in the same session carried the old climb's arm to the new wade (M.bandArmCarry `used`; review of
-    -- vNEXT). The history still holds the arm, so a resume of the same climb reads it back at its next screen, with no draw.
+    -- The boon bands trial (014): a screen of the paused climb is not a screen of the wade that starts now. This clear applies
+    -- when the ripple line is handled BEFORE the summary (reporting on): there a pause that ran out in the same session no
+    -- longer carries the old climb's arm (M.bandArmCarry `used`). With reporting off the screen comes before the ripple line
+    -- and sets `bandRankRun` again, so the old arm is still carried there: the documented choice (mnemosyne README, the trial
+    -- paragraph). The history holds the arm, so a resume of the same climb reads it back at its next screen, with no draw.
     M.run.bandRankRun = nil
     ataxiaTemp.mnemResumedAt = climb and climb.ripple or nil
     if M._auto() then M.runExists(M._reportLocalRun) end

@@ -966,7 +966,7 @@ describe("the cape's own ranking draws the trial's arm (a claim before the summa
   it("an 'on' draw: the arm is drawn at the cape's pick, and the RECOMMEND follows the band order", function()
     reset()
     local real = { score = M.scoreBoon, set = ataxia.settings.mnemBandRank, class = gmcp.Char.Status.class,
-                   season = M.season, save = M._historySave, lastOffered = M.run.lastOffered }
+                   season = M.season, save = M._historySave, lastOffered = M.run.lastOffered, wades = ataxiaWades }
     local function opt(name, parts, rec)
       local r = { name = name, parts = {}, score = 0, rec = rec or {}, conflicts = {}, effects = {}, flags = {}, rates = {} }
       for _, p in ipairs(parts) do
@@ -978,6 +978,7 @@ describe("the cape's own ranking draws the trial's arm (a claim before the summa
     local got = {}
     local ok, err = pcall(function()
       ataxia.settings.mnemBandRank = nil
+      ataxiaWades = { insights = function() return { bstat = {} } end }   -- the wade analysis is here (014 M.bandRankOn)
       gmcp.Char.Status.class = "Magi"
       M.season = function() return 3, "from the date" end
       M._historySave = function() end
@@ -992,13 +993,99 @@ describe("the cape's own ranking draws the trial's arm (a claim before the summa
       got.name, got.why = C.recommendation()
     end)
     M.scoreBoon, ataxia.settings.mnemBandRank, gmcp.Char.Status.class = real.score, real.set, real.class
-    M.season, M._historySave, M.run.lastOffered = real.season, real.save, real.lastOffered
+    M.season, M._historySave, M.run.lastOffered, ataxiaWades = real.season, real.save, real.lastOffered, real.wades
     assert(ok, err)
     expect(got.before).toBeNil()
     expect(got.name).toBe("Leg")                       -- today's order would say Def (60 against 55)
     expect(M.history.bandArm.run).toBe(260)
     expect(M.history.bandArm.arm).toBe(true)
     expect(M.history.bandTrial["magi|3"]).toBe(4)
+  end)
+end)
+
+
+-- Review of the v4.7.644 checklist (A): with bands on, every option in band 0 gave no RECOMMEND, so the cape claimed nothing
+-- and its stack was lost (v4.7.643 claimed the best redundant option). A band block ("nothing new") may be claimed; a block
+-- from scoreBoon (a conflict with a boon we hold) never.
+describe("the cape's claim when every option is band 0", function()
+  local function opt(name, pts, why, blocked)
+    return { name = name, parts = { { pts = pts, why = "Utility" }, { pts = -20, why = why } }, score = pts - 20, rec = {},
+             conflicts = {}, effects = {}, flags = {}, rates = {}, blocked = blocked }
+  end
+  -- The claim of the cape with bands on over three stubbed options; `summaryFirst`: the summary ran (path 1) or not (path 2).
+  local function claim(summaryFirst, scorer)
+    reset()
+    local real = { score = M.scoreBoon, set = ataxia.settings.mnemBandRank, echo = M.echo, lastOffered = M.run.lastOffered,
+                   wades = ataxiaWades }
+    local name, why
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = true
+      ataxiaWades = nil
+      M.echo = function() end
+      M.scoreBoon = scorer
+      M.run.lastOffered = { "Alpha", "Beta", "Gamma" }
+      M._lastAdvice = nil
+      if summaryFirst then M.offerSummary(M.run.lastOffered) end
+      name, why = C.recommendation()
+    end)
+    M.scoreBoon, ataxia.settings.mnemBandRank, M.echo, M.run.lastOffered = real.score, real.set, real.echo, real.lastOffered
+    ataxiaWades = real.wades
+    assert(ok, err)
+    return name, why
+  end
+  local redundant = function(n)
+    if n == "Beta" then return opt(n, 14, "nothing new") end   -- the best inner of the three
+    if n == "Alpha" then return opt(n, 12, "nothing new") end
+    return opt(n, 10, "nothing new")
+  end
+  local conflicts = function(n) return opt(n, 14, "conflicts with Zed", "conflicts with Zed") end
+
+  it("path 1, the summary has run: claims the first of the band order, and says why", function()
+    local name, why = claim(true, redundant)
+    expect(name).toBe("Beta")
+    expect(why).toBe("every option is band 0; Beta keeps the cape stack")
+  end)
+
+  it("path 2, the cape ranks for itself: the same claim", function()
+    local name, why = claim(false, redundant)
+    expect(name).toBe("Beta")
+    expect(why).toBe("every option is band 0; Beta keeps the cape stack")
+  end)
+
+  it("every option blocked by a real conflict: no claim, with today's reason (both paths)", function()
+    for _, first in ipairs({ true, false }) do
+      local name, why = claim(first, conflicts)
+      expect(name).toBeNil()
+      expect(why).toBe("no clean RECOMMEND: conflicts with Zed")
+    end
+  end)
+end)
+
+
+-- Review of v4.7.644 (I), through the real offer screen (004): a BOON REROLL before the summary of the first screen prints.
+-- The summary is a timer: screen 1's wrote its band row under screen 2 (tools/wade_db.py keeps a screen's first row).
+describe("a summary of a screen that a reroll replaced writes no band row", function()
+  it("screen 1's summary after screen 2 opened: no row; screen 2's: one", function()
+    reset()
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades, echo = M.echo }
+    local rows = {}
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = true
+      ataxiaWades = { onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end,
+                      onScreen = function() end, onOffer = function() end }   -- the wade log (020), as 004 calls it
+      M.echo = function() end
+      screen({ "Ogre's Speed", "Restoration" })
+      local list1 = { M.run.lastOffered[1], M.run.lastOffered[2] }
+      screen({ "Cavalry", "Hyperfixate" })
+      expect(M.run.lastOffered[1]).toBe("Cavalry")
+      M.offerSummary(list1)                  -- the timer of screen 1
+      expect(#rows).toBe(0)
+      M.offerSummary({ "Cavalry", "Hyperfixate" })
+      expect(#rows).toBe(1)
+      expect(rows[1][4]).toBe("setting")
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades, M.echo = real.set, real.wades, real.echo
+    assert(ok, err)
   end)
 end)
 

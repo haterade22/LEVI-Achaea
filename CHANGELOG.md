@@ -2,6 +2,42 @@
 
 ---
 
+## 2026-12-09 - vNEXT: boon bands, fixes from the checklist reviews
+
+The five checklist lenses ran on `git diff v4.7.643 v4.7.644` after the release. None found a CRITICAL or HIGH fault. Their
+MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `test_boon_bands.lua`,
+`test_combo_progress.lua`, `tools/test_wade_analysis.py`):
+- **A. The cape keeps its stack.** With bands on and every option in band 0 there is no RECOMMEND, and the cape claimed
+  nothing. `021` `C.recommendation` now claims the first option whose block is a band block only (`r.bandBlocked`), on both
+  paths (after the summary, and when the cape ranks for itself); a block from `scoreBoon` (a conflict) is never taken.
+- **B.** `mnem advise` (noRecord) could draw the trial arm off a screen: `014` `offerSummary` draws only without noRecord.
+- **C. The look is one fixed sample.** `wade_stats.band_trial` took the intervals of ALL wades at each look, so each run of the
+  15-minute task peeked again at a growing sample. The stop now comes from the first 40 (or 80) trial wades by their start.
+- **D.** The tests of `band_trial` now fail without each of its guards (equal tops, an unclaimed screen, 15 a side, `stop`,
+  an empty arm, no look below 40). Two guards are equivalent code (`both`, `look` before the interval) and say so.
+- **E.** `bandCase` (test) gives `gmcp` itself back, not only `gmcp.Char`.
+- **F. Other players.** An unset `mnemBandRank` ran the live trial for everyone, but only the maintainer's machine analyses it.
+  It is now the trial only when `insights.json` holds `bstat`; else `bandRankOn` answers `false, "default"` (today's sort, no
+  draw, no counter, no band row, no trial line). `mnem bands`, its help and the tutorial lesson say so.
+- **G.** The band row is written also after a reload with the screen inside the tower (`run.active` false), as the arm is read.
+- **H.** `mnem bands` reads this wade's arm from the history when the run has none (after a reload).
+- **I. A stale summary.** After a BOON REROLL the first screen's summary timer wrote its band row under the second screen. The
+  row is written only when the summary's list is the open screen (`run.lastOffered`).
+- **J.** Two wades shared one arm when a start line was missed after a seen end: `007` `_climbEnd` marks the arm `ended`, and
+  `bandRankOn` and `bandArmCarry` treat an ended arm as absent. A WADE STILL is no end.
+- **K.** With reporting off, a WADE STILL before the first GO! wrote no climb, so the restart and WADE made a second run number
+  and a second arm for one climb (older than v4.7.644). `004` `onRunPause` now also writes the climb record when the wade has
+  an arm.
+- **L.** The Restoration band (4.5 hurt, 0.75 full) read raw GMCP health, which the game falsifies. It reads
+  `ataxiaBasher_safeHpp()` first, the raw value when that gives no number.
+- **M.** The comment at `004` `onRunStart` said more than the code does: the clear of `bandRankRun` works when the ripple line
+  comes before the summary (reporting on); with reporting off the old arm is still carried (the README's documented choice).
+
+How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
+`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-60).
+
+---
+
 ## 2026-12-08 - v4.7.644: the boon advisor ranks by kind bands (with a live trial)
 
 **What changed.**

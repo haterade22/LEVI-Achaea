@@ -1031,8 +1031,10 @@ def band_trial(data):
     rate on screens whose two RECOMMENDs differ (no pick of the screen is the arm's own RECOMMEND; a screen with no clean pick on
     either side, or one judged under a setting, is left out). on - off with a bootstrap over wades. The last ripple of a quit
     counts as faced: a WADE LEAVE in ripple 1 is one end in one ripple, not one end in none (review of vNEXT).
-    `stop`: True when a look (40 or 80 wades, TRIAL_SIDE a side) finds an interval wholly above 0 (the plan: later draws go off)."""
+    `stop`: True when a look finds an interval wholly above 0 (the plan: later draws go off). A look is the FIRST 40 (or 80) trial
+    wades by their start, TRIAL_SIDE a side, with its own intervals (`look_*_ci`); the other intervals are the running numbers."""
     wades = [w for w in data["wades"] if w.get("band_how") == "trial" and w.get("band_arm") is not None and closed(w)]
+    wades.sort(key=lambda w: (w["started"] if w.get("started") is not None else 0, w["id"]))   # the look takes the FIRST wades
     taken = collections.defaultdict(set)       # a screen with "Claim another boon." has more than one pick
     for o in data["offers"]:
         if o["taken"]:
@@ -1073,9 +1075,17 @@ def band_trial(data):
     out["per100_ci"] = _boot(on, off, per100) if both else None
     out["override_diff"] = (over(on) - over(off)) if both and over(on) is not None and over(off) is not None else None
     out["override_ci"] = _boot(on, off, over) if both else None
+    # THE LOOK IS ONE FIXED SAMPLE (review of v4.7.644): the first 40 (or 80) trial wades by their start, never all of them. With
+    # all wades each run of the 15-minute task peeked again at a growing sample, and a stop at 55 could vanish at 56. The
+    # intervals above are the running numbers (shown); `stop` comes only from the first `look` wades.
     look = max([c for c in TRIAL_CHECKS if len(rows) >= c] or [0])
-    out["look"] = look if look and min(len(on), len(off)) >= TRIAL_SIDE else 0
-    out["stop"] = bool(out["look"]) and any(ci is not None and ci[0] > 0 for ci in (out["per100_ci"], out["override_ci"]))
+    first = list(rows.values())[:look]         # `rows` was filled in the order of the wades' start
+    on1 = [x for x in first if x["arm"] == 1]
+    off1 = [x for x in first if x["arm"] == 0]
+    out["look"] = look if look and min(len(on1), len(off1)) >= TRIAL_SIDE else 0
+    out["look_per100_ci"] = _boot(on1, off1, per100) if out["look"] else None
+    out["look_override_ci"] = _boot(on1, off1, over) if out["look"] else None
+    out["stop"] = bool(out["look"]) and any(ci is not None and ci[0] > 0 for ci in (out["look_per100_ci"], out["look_override_ci"]))
     return out
 
 

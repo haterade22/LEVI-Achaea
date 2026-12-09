@@ -115,7 +115,7 @@ ataxiaTutorial.addChapter({
           .. "keeps you alive.",
       },
       steps = {
-        { "mnem advise", "the score of the last offer again, with the reasons ({mnem bands}: its order)" },
+        { "mnem advise", "the score of the last offer again, with the reasons ({mnem bands}: its order, a trial with the analysis only)" },
         { "boon claim <boon name>", "take one; the beginning of the name is enough. The package notes it and changes its rounds where the boon asks for it" },
       },
       cmds = {

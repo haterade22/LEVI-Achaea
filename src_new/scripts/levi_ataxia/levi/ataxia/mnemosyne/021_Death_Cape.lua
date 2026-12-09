@@ -602,19 +602,36 @@ function C.onClaimRefused(text)
   C.plan("a refused claim")
 end
 
+-- With no clean RECOMMEND: the first ranked option that only the bands block (014 applyBands: band 0, `bandBlocked`), or nil. The
+-- cape stack (a third of max health) is lost with no claim, and a redundant option costs less. A block from scoreBoon (a
+-- conflict with a boon we hold) is never taken. Returns the name and the reason.
+local function bandZeroPick(ranked)
+  for _, r in ipairs(type(ranked) == "table" and ranked or {}) do
+    if r.bandBlocked and type(r.name) == "string" then
+      return r.name, "every option is band 0; " .. r.name .. " keeps the cape stack"
+    end
+  end
+  return nil
+end
+
 -- The option the advisor marks RECOMMEND among the options of the open screen, or nil and the reason. A
 -- second pick has fewer options than the advice printed for the screen: the advisor ranks those left.
+-- With every option blocked by the bands alone: the first of the band order, and the reason as the second value.
 function C.recommendation()
   local M = MN()
   if not (M and M.rankOffer and M.recommendOf) then return nil, "the boon advisor is not loaded" end
   local sc = C.st().screen
   local list = (sc and sc.open and sc.names) or (M.run and M.run.lastOffered)
   if type(list) ~= "table" or #list == 0 then return nil, "no offer on record" end
-  local name
+  local name, because
   local adv = M._lastAdvice
   if type(adv) == "table" and adv.list and adv.recommend ~= nil and M._sameOffer and M._sameOffer(list, adv.list) then
-    if not adv.recommend then return nil, "no clean RECOMMEND: " .. tostring(adv.blockedWhy or "every option has a problem") end
-    name = adv.recommend
+    if not adv.recommend then
+      name, because = bandZeroPick(adv.ranked)
+      if not name then return nil, "no clean RECOMMEND: " .. tostring(adv.blockedWhy or "every option has a problem") end
+    else
+      name = adv.recommend
+    end
   else
     -- The boon bands trial (014): the offer screen is open, so draw the wade's arm here if the summary has not yet done it
     -- (a cape claim can run before the summary). The summary then reads the same arm; a wade has one arm either way.
@@ -628,12 +645,16 @@ function C.recommendation()
     if type(ranked) ~= "table" or #ranked == 0 then return nil, "nothing on the screen to score" end
     local best, _, allBlocked = M.recommendOf(ranked)
     if not best then return nil, "nothing on the screen to score" end
-    if allBlocked then return nil, "no clean RECOMMEND: " .. tostring(best.blocked or "every option has a problem") end
-    name = best.name
+    if allBlocked then
+      name, because = bandZeroPick(ranked)
+      if not name then return nil, "no clean RECOMMEND: " .. tostring(best.blocked or "every option has a problem") end
+    else
+      name = best.name
+    end
   end
   -- What is claimed must be an option still offered (the advisor names a boon without its "(ECHO)").
   for _, n in ipairs(list) do
-    if baseName(n) == baseName(name) then return name end
+    if baseName(n) == baseName(name) then return name, because end
   end
   return nil, "the RECOMMEND " .. tostring(name) .. " is not an option left on the screen"
 end
@@ -698,6 +719,8 @@ function C.plan(why, settle)
   end
   sc.claimed, sc.auto, sc.said = name, name, nil
   local because = stackText() .. ", " .. leftText .. " (" .. C.resetText() .. ", margin " .. round(margin) .. " s)"
+  -- `noWhy` is the reason of a claim with no clean RECOMMEND (every option band 0), nil otherwise.
+  if noWhy then recName = noWhy end
   row("boon claim " .. name, recName .. ", to keep the cape: " .. because, { stack = p and round(p * 100) })
   say("<gold>CAPE PICK<reset>: claims <white>" .. name .. "<reset> (" .. recName .. ") -- " .. because .. ".")
   expandAlias("boon claim " .. name, false)

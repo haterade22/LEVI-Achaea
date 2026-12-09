@@ -651,17 +651,31 @@ describe("a paused climb keeps its run number over a restart", function()
   -- The boon bands trial (014): ONE WADE, ONE ARM, in every order of a restart, a resume and a new run number (review of
   -- vNEXT). Each case starts the cell at draw 2 (off), so a second draw in the same wade (draw 3: on) shows.
   local function bandCase(f)
-    local savedSet, savedGmcp = ataxia.settings.mnemBandRank, gmcp and gmcp.Char
+    local savedSet, savedWades, savedGmcp = ataxia.settings.mnemBandRank, ataxiaWades, gmcp
+    local savedChar = gmcp and gmcp.Char
     reset({ "Ogre's Speed" })
     ataxia.settings.mnemBandRank = nil
+    ataxiaWades = { insights = function() return { bstat = {} } end }   -- the wade analysis is here (014 M.bandRankOn)
     gmcp = gmcp or {}
     gmcp.Char = { Status = { class = "Magi" } }
     local cell = "magi|" .. tostring((M.season()))
     M.history.bandTrial = { [cell] = 2 }
     local ok, err = pcall(f, cell)
-    gmcp.Char, ataxia.settings.mnemBandRank = savedGmcp, savedSet
+    if savedGmcp then savedGmcp.Char = savedChar end
+    gmcp, ataxia.settings.mnemBandRank, ataxiaWades = savedGmcp, savedSet, savedWades
     assert(ok, err)
   end
+
+  -- Review of v4.7.644 (E): bandCase set `gmcp = gmcp or {}` and gave back only gmcp.Char: with no gmcp the empty table leaked.
+  it("bandCase gives gmcp itself back: nil stays nil", function()
+    local saved = gmcp
+    gmcp = nil
+    local ok, err = pcall(bandCase, function() end)
+    local leaked = gmcp
+    gmcp = saved
+    assert(ok, err)
+    expect(leaked).toBeNil()
+  end)
 
   it("the trial's arm (014) is the same after a restart of a paused climb", function()
     bandCase(function(cell)
@@ -761,6 +775,77 @@ describe("a paused climb keeps its run number over a restart", function()
       expect(M.history.run).toBe(261)
       expect((M.bandRankOn(true))).toBe(true)
       expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
+  -- Review of v4.7.644 (H): after a reload `run.bandRank` is nil while the history knows the wade's arm.
+  it("mnem bands says this wade's arm from the history when the run has none", function()
+    bandCase(function(cell)
+      M.history.bandTrial[cell] = 3                -- the next draw is on
+      expect((M.bandRankOn(true))).toBe(true)
+      M.run.bandRank = nil                         -- the load cleared the run (002 _resetRun)
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "(this wade: on)")).toBeTrue()
+      M.history.bandArm.ended = true               -- an ended wade's arm is no arm of this wade
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "this wade")).toBeFalse()
+    end)
+  end)
+
+  -- Review of v4.7.644 (J): a start line missed after a seen end: the next wade's first screen read the ended wade's arm (no
+  -- draw), and the ripple's new number carried it. Two wades shared one arm.
+  it("an ended wade's arm is not the next wade's: its first screen draws, and the ripple carries the new arm", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)     -- wade 260: draw 2
+      expect(M.history.bandTrial[cell]).toBe(3)
+      M.onRipple("5")
+      ataxiaWades.onEnd = function() end           -- the wade log (020), as 004 calls it
+      M.onRunEnd()                                 -- its end line, confirmed
+      expect(M.history.bandArm.ended).toBeTrue()
+      M.run.active = false
+      ataxiaBasher.inMnemosyne = true
+      expect((M.bandRankOn(true))).toBe(true)      -- the next wade, no start line seen: draw 3
+      expect(M.history.bandTrial[cell]).toBe(4)
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect(M.history.bandTrial[cell]).toBe(4)    -- the ripple's new number moved the new arm; no second draw
+      expect(M.history.bandArm.run).toBe(261)
+      expect(M.history.bandArm.arm).toBe(true)
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
+  it("a pause (WADE STILL) does not end the wade's arm", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.onRipple("5")
+      M.onRunPause()
+      expect(M.history.bandArm.ended).toBeNil()
+      expect(M.history.bandArm.run).toBe(M.history.run)
+    end)
+  end)
+
+  -- Review of v4.7.644 (K, older): with reporting off a WADE STILL before the first GO! wrote no climb, so the restart and the
+  -- WADE after it made a new run number and drew a second arm for the same climb.
+  it("reporting off: a pause at the first screen keeps the climb, so the resume reads the same arm", function()
+    bandCase(function(cell)
+      ataxia.settings.reporting = { enabled = false }
+      M.run.active = false
+      M.history.climb = nil
+      M.onRunStart()                               -- reporting off: the local run 261
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(false)     -- the first screen draws (draw 2)
+      expect(M.history.bandTrial[cell]).toBe(3)
+      M.onRunPause()                               -- WADE STILL before any ripple
+      fireTimers()
+      restart()
+      M.onRunStart()                               -- WADE
+      expect(M.history.run).toBe(261)              -- the same climb, the same number
+      expect((M.bandRankOn(true))).toBe(false)     -- the same arm
+      expect(M.history.bandTrial[cell]).toBe(3)
     end)
   end)
 

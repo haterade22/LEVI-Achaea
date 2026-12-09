@@ -117,7 +117,7 @@ function M.help()
     { "mnem goals", "Combos this climb has started: the final boon, what it does, and the boons still to get" },
     { "mnem combos [filter]", "Boon COMBO recipes: which boons unlock which, and how far along this run is" },
     { "mnem boonweights", "Show the advisor's weights for your class" },
-    { "mnem bands [on|off|trial]", "Boon advisor order: kind bands (on), today's score (off), or the trial (each wade draws one); bare = status" },
+    { "mnem bands [on|off|trial]", "Boon advisor order: kind bands (on), today's score (off), or trial (each wade draws one, only with the wade analysis; else today's order); bare = status" },
     { "mnem boonfill [gaps|all|<n>|unknown|retry <name>|recheck]", "Keep the boon catalogue current via BOON CONTEMPLATE: text, combo status, quote, category (offered boons are contemplated automatically); `unknown` lists names the game refused; `recheck` restarts the cycle" },
     { "mnem quiet [on|off]", "Silence auto boon/affix echoes (still records)" },
     { "mnem start | end", "Manually start / end a run" },
@@ -233,9 +233,22 @@ function M.command(rest)
     if arg ~= "" and ataxia_saveSettings then pcall(ataxia_saveSettings) end
     local set = ataxia.settings.mnemBandRank
     local run = M.run or {}
+    -- This wade's arm: the run's copy, or after a reload the history's (007: the arm of the wade that is on, not ended).
+    local arm = run.bandRank
+    local h = M.history
+    local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
+    if arm == nil and a and a.run == h.run and not a.ended and type(a.arm) == "boolean" then arm = a.arm end
+    local trialOn = false
+    if set == nil then
+      local R = ataxiaWades
+      local okI, ins = false, nil
+      if R and R.insights then okI, ins = pcall(R.insights) end
+      trialOn = okI and type(ins) == "table" and type(ins.bstat) == "table"
+    end
     M.echo("Boon advisor order: <white>" .. (set == true and "kind bands (on)" or set == false and "today's score (off)"
-      or "the trial: each wade draws kind bands or today's score at its first boon screen") .. "<reset>"
-      .. ((set == nil and run.bandRank ~= nil) and (" <grey>(this wade: " .. (run.bandRank and "on" or "off") .. ")") or "")
+      or (trialOn and "the trial: each wade draws kind bands or today's score at its first boon screen"
+        or "today's score (the trial runs only with the wade analysis; <white>mnem bands on<reset> turns the bands on)")) .. "<reset>"
+      .. ((set == nil and trialOn and arm ~= nil) and (" <grey>(this wade: " .. (arm and "on" or "off") .. ")") or "")
       .. ". <grey>Bands: health 5 > legendary 4 > defence 3 > immunity 2 > other 1; costly 0.5, dead 0 (docs: mnemosyne README).")
   elseif cmd == "boonweights" or cmd == "weights" then
     local W, class = M.boonWeights()

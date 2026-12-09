@@ -75,11 +75,14 @@ for 189 of 201 wades. The player sees each band, so a live test is not blind and
 
 ## The live trial (a guardrail, not proof)
 
-Only while `mnemBandRank` is unset: each wade draws its arm at its first screen, in pairs (on, off; then off, on)
+Only while `mnemBandRank` is unset AND the wade analysis runs on this machine (`insights.json` holds `bstat`; the maintainer's
+decision of 2026-12-08, vNEXT: another player has no analysis, so for him unset is today's sort, with no draw and no row):
+each wade draws its arm at its first screen, in pairs (on, off; then off, on)
 inside (class, season), stored in the run history (`history.bandArm`, written at the draw); the trial never writes
 the setting. Primary: on minus
 off, wade ends per 100 ripples, a marked quit counted as an end, bootstrap over wades; quit share printed by arm.
-At 40 and 80 wades (at least 15 a side): later draws go off if that interval is wholly above 0, or if the on-arm
+At 40 and 80 wades (the FIRST 40 or 80 trial wades by their start, at least 15 a side, one fixed sample; vNEXT: the look used
+all wades before, so each run of the task peeked at a growing sample): later draws go off if that interval is wholly above 0, or if the on-arm
 override rate on screens where the two tops differ minus the off-arm rate on such screens is wholly above 0. The
 maintainer decides from the page; 80 wades see only a large harm (about +-2.4 per 100).
 
@@ -107,13 +110,13 @@ maintainer decides from the page; 80 wades see only a large harm (about +-2.4 pe
 | Pick count on each row | `014` offer summary: `taken N of M` after the band | built (bands on only) |
 | Sort `(band, inner)`, ties by name | `014` `M.applyBands`, `M.rankOffer(list, ctx, W, bands)` | built; `bands = false` is today's sort |
 | Reroll hint | `014` `M.bandRerollHint` | built |
-| Band 0 sets `r.blocked` (also a voided DD/GD and a redundant immunity with no other benefit) | `014` `M.applyBands` | built |
+| Band 0 sets `r.blocked` (also a voided DD/GD and a redundant immunity with no other benefit) | `014` `M.applyBands` | built; a block that the bands set carries `r.bandBlocked`. With every option band 0 there is no RECOMMEND, but the cape pick (021 `bandZeroPick`) claims the first option with a band block only (never a conflict from `scoreBoon`), so the cape stack is not lost (vNEXT) |
 | Each row shows its band; the margin reads "band X vs band Y" or "by N inside band X" | `014` offer summary, `M.bandMargin` | built |
 | The herb-healing cost skips a held boon's echo | `014` `M.scoreBoon` | built (both arms: a scoring fix) |
 | Band tables are file locals | `014` (`BAND_*` locals) | built |
-| The live trial: arm drawn at the first screen, in pairs (on, off; off, on) inside (class, season); one arm a wade over a restart, a reimport at the first screen, a resume and a new run number; never writes the setting; printed once a wade, and again after a reload (`_clearStaleRun` clears `bandRankSaid`) | `014` `M.bandRankOn` (counters `history.bandTrial`, the arm `history.bandArm`, the history file written at the draw), `M.bandArmCarry` (called by `007` `_historyNewRun` when no start line changed the number; `_climbMark` sets `rippled`); `002` `_resetRun` clears the run's copy | built; the first version kept the counter on M and the arm on the climb (review of v4.7.644) |
-| Record a screen: arm, band RECOMMEND, today's RECOMMEND, the pick; `mnem advise` records none (`offerSummary(list, { noRecord = true })`), and `wade_db.py` keeps a screen's first row, none after its claim; a screen in the reload gap (`ataxiaBasher.inMnemosyne`, run not yet active) reads the history's arm | `020` `band` row; `tools/wade_db.py` `wades.band_arm`, `band_how`, table `band_screens` (pick = `offers.taken`) | built |
-| The trial's analysis and stop rules (40 and 80 wades, 15 a side) | `tools/wade_stats.py` `band_trial`; `tools/wade_report.py` section "Boon bands trial" | built: ends per 100 ripples (death or a WADE LEAVE end; the ripple of a quit is faced), quits, override rates (trial screens only, any pick of a multi-pick screen counts, an all-dead side is skipped), bootstrap 95% over wades, the look and its verdict |
+| The live trial: arm drawn at the first screen, in pairs (on, off; off, on) inside (class, season); one arm a wade over a restart, a reimport at the first screen, a resume and a new run number; never writes the setting; printed once a wade, and again after a reload (`_clearStaleRun` clears `bandRankSaid`) | `014` `M.bandRankOn` (counters `history.bandTrial`, the arm `history.bandArm`, the history file written at the draw), `M.bandArmCarry` (called by `007` `_historyNewRun` when no start line changed the number; `_climbMark` sets `rippled`); `002` `_resetRun` clears the run's copy | built; the first version kept the counter on M and the arm on the climb (review of v4.7.644). vNEXT: with no analysis (`insights.bstat`) `bandRankOn` says `false, "default"` (no draw, no counter, no row, no line); `mnem advise` draws nothing; an arm of an ended wade (`ended`, set by 007 `_climbEnd`) is absent; a pause with reporting off keeps a climb record when the wade has an arm (004 `onRunPause`), so the resume reads the same arm; the Restoration band reads `ataxiaBasher_safeHpp()` |
+| Record a screen: arm, band RECOMMEND, today's RECOMMEND, the pick; `mnem advise` records none (`offerSummary(list, { noRecord = true })`), and `wade_db.py` keeps a screen's first row, none after its claim; a screen in the reload gap (`ataxiaBasher.inMnemosyne`, run not yet active) reads the history's arm and writes its row too (vNEXT; the gate is `bandRankOn`'s); the row is written only when the summary's list is the open screen (`run.lastOffered`: a summary that a BOON REROLL outlived writes none, vNEXT) | `020` `band` row; `tools/wade_db.py` `wades.band_arm`, `band_how`, table `band_screens` (pick = `offers.taken`) | built |
+| The trial's analysis and stop rules (the first 40 and the first 80 wades by start, 15 a side; `stop` comes from that fixed sample's intervals `look_*_ci`, the other intervals are the running numbers) | `tools/wade_stats.py` `band_trial`; `tools/wade_report.py` section "Boon bands trial" | built: ends per 100 ripples (death or a WADE LEAVE end; the ripple of a quit is faced), quits, override rates (trial screens only, any pick of a multi-pick screen counts, an all-dead side is skipped), bootstrap 95% over wades, the look and its verdict |
 | `mnem bands [on/off/trial]` | `003` | built |
 | Stat band (point 7 of the brief) | - | NOT built: the maintainer's "stat band no" above |
 

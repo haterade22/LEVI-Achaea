@@ -85,8 +85,11 @@ in `src_new/tests/test_boon_bands.lua`; the tests there also run the real scorer
 **The verdicts and pick counts** come from the analysis: `tools/wade_report.py` writes `bstat` into
 `<profile>/wades/insights.json`, `020 R.boonStat` reads it. No analysis file: no moves, and no `taken N of M` on the rows.
 
-**The setting.** `ataxia.settings.mnemBandRank`: `true` = bands, `false` = today's sort, unset = **the live trial**
-(`mnem bands on|off|trial`). Unset is the shipped state, so existing saves join the trial with no migration. In the
+**The setting.** `ataxia.settings.mnemBandRank`: `true` = bands, `false` = today's sort, unset = **the live trial**,
+but only where the wade analysis runs: `M.bandRankOn` returns `false, "default"` (today's sort; no draw, no counter, no
+`band` row, no "Boon bands trial" line) unless `insights.json` holds `bstat` (the maintainer's decision, 2026-12-08; only
+his machine writes it, and another player who installs the package from GitHub has none). `mnem bands on|off|trial`;
+`mnem bands` says which. Unset is the shipped state, so existing saves join the trial with no migration. In the
 trial each wade draws its arm at its first offer screen, in pairs inside (class, season): on, off; then off, on (draws
 0, 3, 4, 7, ... are on). ONE WADE, ONE ARM: the counters (`history.bandTrial`) and the wade's arm (`history.bandArm =
 { run, arm, rippled }`) are in the run history, and a draw writes the history file at once, so a crash or a reimport at
@@ -96,14 +99,21 @@ no start line (004 `onRipple`: a resume whose pause ran out, a missed start line
 the old number (`rippled`, set by `_climbMark`); a start line (002 `_startLocal`) never carries it. A resume (004
 `onRunStart`) clears `M.run.bandRankRun`, so a screen of the paused climb does not count as `used`. `M.run.bandRank` is
 the screen's copy (`_resetRun` clears it). The trial never writes the setting. The screen says the arm once a wade, and again after a reload
-(`Boon bands trial: ...`). A cape claim (021) that runs before the summary draws the arm itself. A screen inside the tower with `run.active` still false (after a reload) is a wade too. `mnem advise` writes no band row, and the wade database keeps a screen's first row and none after its claim. A resume whose pause ran out, with a screen before the shallower ripple, keeps the old climb's
-arm for the new wade and draws nothing (no counter moves): one arm still, one pair slightly uneven.
+(`Boon bands trial: ...`). A cape claim (021) that runs before the summary draws the arm itself. A screen inside the tower with `run.active` still false (after a reload) is a wade too, and writes its row. `mnem advise` draws no arm and writes no band row, and the wade database keeps a screen's first row and none after its claim. A summary writes its row only when its list is the open screen (`run.lastOffered`), so a summary that a BOON REROLL outlived writes none. The end of a wade (007 `_climbEnd`, from `onRunEnd` and `_endLocal`; a WADE STILL is no end) marks its arm `ended`: it is then absent, and the next screen with the same number (a start line missed) draws a new one. With reporting off, a WADE STILL before the first GO! also writes the climb record when the wade has an arm (004 `onRunPause`), so the restart and WADE read the same arm; without the record the resume was a new run number and a second arm. A resume whose pause ran out, with a screen before the shallower ripple, keeps the old climb's
+arm for the new wade and draws nothing (no counter moves): one arm still, one pair slightly uneven. This holds with reporting OFF, where the screen comes before the ripple line and sets `bandRankRun` again; with reporting on the clear at the resume (above) draws a new arm.
 
 **The record.** Each judged screen in a wade writes a `band` row to the wade log (arm, the band RECOMMEND, today's
 RECOMMEND, trial or setting); `tools/wade_db.py` keeps the wade's arm (`wades.band_arm`) and `band_screens`, and
 `tools/wade_stats.py band_trial` with the report's "Boon bands trial" section compare the arms: wade ends per 100
 ripples (a death, or a WADE LEAVE end, whose ripple counts as faced), quits, override rates on trial screens where the
 two RECOMMENDs differ (followed when ANY pick of the screen is the arm's RECOMMEND; an all-dead side is skipped), a bootstrap over wades,
-and the looks at 40 and 80 wades. The maintainer decides from that page; the client changes nothing by itself.
+and the looks at 40 and 80 wades. A look is the FIRST 40 (or 80) trial wades by their start, a fixed sample with its own
+intervals (`look_per100_ci`, `look_override_ci`); `stop` comes only from it, and the table's other intervals are the running
+numbers of all wades (shown, they decide nothing). The maintainer decides from that page; the client changes nothing by itself.
 
-**The cape pick** (021) calls `M.rankOffer` with no order: it follows the arm that the screen drew.
+**The cape pick** (021) calls `M.rankOffer` with no order: it follows the arm that the screen drew. With bands on and every option band 0 there is
+no RECOMMEND, but the cape does not give up its stack: it claims the first option in band order whose block is a band block
+only (`r.bandBlocked`; 021 `bandZeroPick`), never one that `scoreBoon` blocked (a conflict with a boon we hold), and says "every
+option is band 0; <name> keeps the cape stack". With only conflicts it claims nothing, as before. The Restoration band reads
+`ataxiaBasher_safeHpp()` (the health the safeties read, without recklessness and the numbness debt) and the raw GMCP health only
+when that gives no number.

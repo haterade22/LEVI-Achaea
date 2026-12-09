@@ -376,6 +376,7 @@ describe("the live trial", function()
     M.season = function() return 3, "from the date" end
     ataxia.settings.mnemBandRank = nil
     M.history = { run = 0 }
+    ataxiaWades = { boonStat = real.wades.boonStat, insights = function() return { bstat = {} } end }   -- the wade analysis is here (014 M.bandRankOn)
     local ok, err = pcall(f)
     M.season, M._historySave, ataxia.settings.mnemBandRank, M.history = real.season, real.save, real.set, real.history
     M.run, gmcp.Char.Status.class, ataxiaWades, M.scoreBoon, M.echo = real.run, real.class, real.wades, real.score, real.echo
@@ -511,7 +512,7 @@ describe("the live trial", function()
     local rows, said = {}, {}
     trial(function()
       fresh("Magi")
-      ataxiaWades = { boonStat = function() return nil end,
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
                       onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
       M.echo = function(t) said[#said + 1] = t end
       M.scoreBoon = function(n)
@@ -519,7 +520,9 @@ describe("the live trial", function()
         return opt(n, { { 30, "Defence" }, { 30, "y" } })
       end
       M.rarityBadge = M.rarityBadge or function() return "" end
+      M.run.lastOffered = { "Leg", "Def" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Leg", "Def" })
+      M.run.lastOffered = { "Leg", "Def" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Leg", "Def" })
     end)
     local trialSaid = 0
@@ -540,13 +543,15 @@ describe("the live trial", function()
     local rows = {}
     trial(function()
       fresh("Magi")
-      ataxiaWades = { boonStat = function() return nil end,
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
                       onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
       M.echo = function() end
       M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
       M.rarityBadge = M.rarityBadge or function() return "" end
+      M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Def" }, { noRecord = true })
       expect(#rows).toBe(0)
+      M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Def" })
       expect(#rows).toBe(1)
     end)
@@ -561,13 +566,14 @@ describe("the live trial", function()
     trial(function()
       fresh("Magi")
       ataxia.settings.mnemBandRank = true
-      ataxiaWades = { boonStat = function() return nil end,
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
                       onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
       M.echo = function() end
       M.scoreBoon = function(n)
         return opt(n, { { 12, "Utility" }, { -20, "nothing new" }, { 40, "x" } })
       end
       M.rarityBadge = M.rarityBadge or function() return "" end
+      M.run.lastOffered = { "Dead" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Dead" })
     end)
     expect(#rows).toBe(1)
@@ -575,6 +581,120 @@ describe("the live trial", function()
     expect(rows[1][2]).toBeNil()           -- no clean band pick
     expect(rows[1][3]).toBe("Dead")        -- today's sort still names one
     expect(rows[1][4]).toBe("setting")
+  end)
+
+  -- Review of v4.7.644 (B): `mnem advise` re-runs the summary after a claim; that must not draw the trial arm of a wade that
+  -- has none (offerSummary drew with `pcall(M.bandRankOn, true)` also under noRecord).
+  it("offerSummary with noRecord draws no arm and moves no counter", function()
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
+                      onBand = function() end }
+      M.echo = function() end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      M.history.bandTrial = { ["magi|3"] = 5 }
+      M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
+      M.offerSummary({ "Def" }, { noRecord = true })
+      expect(M.history.bandArm).toBeNil()
+      expect(M.history.bandTrial["magi|3"]).toBe(5)
+      M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
+      M.offerSummary({ "Def" })
+      expect(M.history.bandArm.run).toBe(M.history.run)   -- the screen itself still draws
+      expect(M.history.bandTrial["magi|3"]).toBe(6)
+    end)
+  end)
+
+  -- Review of v4.7.644 (F): other players have no wade analysis (insights.json is written on the maintainer's machine by
+  -- tools/wade_report.py). With the setting nil the trial runs only when the insights hold `bstat`; else today's sort.
+  it("no insights with bstat: the nil setting is today's sort, no draw, no counter, no band row, no trial line", function()
+    local rows, said = {}, {}
+    trial(function()
+      fresh("Magi")
+      M.echo = function(t) said[#said + 1] = t end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      for _, ins in ipairs({ "none", "empty", "no bstat" }) do
+        ataxiaWades = { boonStat = function() return nil end, onBand = function(...) rows[#rows + 1] = { ... } end }
+        if ins == "empty" then ataxiaWades.insights = function() return {} end end
+        if ins == "no bstat" then ataxiaWades.insights = function() return { boons = {} } end end
+        local arm, how = M.bandRankOn(true)
+        expect(arm).toBe(false)
+        expect(how).toBe("default")
+        M.offerSummary({ "Def" })
+      end
+      expect(M.history.bandTrial).toBeNil()
+      expect(M.history.bandArm).toBeNil()
+      expect(M.run.bandRank).toBeNil()
+    end)
+    expect(#rows).toBe(0)
+    for _, t in ipairs(said) do expect(t:find("Boon bands trial", 1, true)).toBeNil() end
+  end)
+
+  -- Review of v4.7.644 (G): after a reload with reporting on, run.active is false while the screen is in the tower; the arm
+  -- is read (bandRankOn), so the band row must be written too.
+  it("the band row is written in a reload gap too: run not active, inside the tower", function()
+    local rows = {}
+    local realB = ataxiaBasher
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
+                      onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
+      M.echo = function() end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      M.bandRankOn(true)                               -- the arm is in the history
+      M.run = { active = false }                       -- the reload cleared the run
+      ataxiaBasher = { inMnemosyne = true }
+      M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
+      M.offerSummary({ "Def" })
+    end)
+    ataxiaBasher = realB
+    expect(#rows).toBe(1)
+    expect(rows[1][4]).toBe("trial")
+  end)
+
+  -- Review of v4.7.644 (L): the Restoration band (4.5 hurt, 0.75 full) read raw GMCP health, which the game falsifies
+  -- (recklessness, the numbness debt). ataxiaBasher_safeHpp (basher/001) is the health the safeties read.
+  it("Restoration's band reads the safe health: raw 100% but safe 30% is hurt (4.5); no safe reading: the raw one", function()
+    local realV, realF = gmcp.Char.Vitals, ataxiaBasher_safeHpp
+    local got = {}
+    trial(function()
+      fresh("Magi")
+      M.scoreBoon = function(n) return opt(n, { { 8, "restores resources" } }, { restore = true }) end
+      gmcp.Char.Vitals = { hp = "10000", maxhp = "10000" }
+      ataxiaBasher_safeHpp = function() return 30 end
+      got.safe = M.rankOffer({ "Restoration" }, nil, nil, true)[1].band
+      ataxiaBasher_safeHpp = function() return nil end
+      got.nilSafe = M.rankOffer({ "Restoration" }, nil, nil, true)[1].band
+      ataxiaBasher_safeHpp = nil
+      gmcp.Char.Vitals = { hp = "3000", maxhp = "10000" }
+      got.raw = M.rankOffer({ "Restoration" }, nil, nil, true)[1].band
+    end)
+    gmcp.Char.Vitals, ataxiaBasher_safeHpp = realV, realF
+    expect(got.safe).toBe(4.5)
+    expect(got.nilSafe).toBe(0.75)
+    expect(got.raw).toBe(4.5)
+  end)
+
+  -- Review of v4.7.644 (I): the summary prints after a delay; a BOON REROLL before it gives a second screen, and the first
+  -- screen's summary then wrote its band row under the second (tools/wade_db.py keeps the first row of a screen).
+  it("a summary of a screen that is no longer open writes no band row; the open one writes its own", function()
+    local rows = {}
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
+                      onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
+      M.echo = function() end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      M.run.lastOffered = { "Cavalry", "Hyperfixate" }   -- screen 2 (a reroll) is open
+      M.offerSummary({ "Ogre's Speed", "Restoration" })  -- the timer of screen 1
+      expect(#rows).toBe(0)
+      M.run.lastOffered = { "Cavalry", "Hyperfixate" }   -- the open screen (014 records only that one)
+      M.offerSummary({ "Cavalry", "Hyperfixate" })
+      expect(#rows).toBe(1)
+    end)
   end)
 end)
 

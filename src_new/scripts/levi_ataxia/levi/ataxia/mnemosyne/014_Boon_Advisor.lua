@@ -398,6 +398,13 @@ local function descFor(name, isEcho)
 end
 
 local function healthPct()
+  -- The health the safeties read (basher/001, a percentage 0-100): the game falsifies the raw health (recklessness, the
+  -- numbness debt), and with bands this number picks Restoration's band. nil or 0 mean "unknown" there: the raw reading.
+  if ataxiaBasher_safeHpp then
+    local ok, p = pcall(ataxiaBasher_safeHpp)
+    p = ok and tonumber(p) or nil
+    if p and p > 0 then return p end
+  end
   local v = gmcp and gmcp.Char and gmcp.Char.Vitals
   local hp, max = tonumber(v and v.hp), tonumber(v and v.maxhp)
   if hp and max and max > 0 then return hp / max * 100 end
@@ -1407,7 +1414,7 @@ end
 function M.bandName(b) return BAND_NAME[b] or tostring(b) end
 
 -- Is the band ranking on for this screen? true / false, and how we know it: "setting" (a saved true or false), "trial" (the
--- arm of this wade) or "no wade". `draw`: draw the arm of the wade now when it has none (the offer screen does; others read).
+-- arm of this wade), "no wade", or "default" (a nil setting without the wade analysis: today's sort). `draw`: draw the arm of the wade now when it has none (the offer screen does; others read).
 --
 -- THE LIVE TRIAL (approved 2026-12-08): only while ataxia.settings.mnemBandRank is nil. Each wade draws its arm at its first
 -- offer screen, in pairs inside (class, season): on, off; then off, on (the draws 0, 3, 4, 7 ... are on). The trial never
@@ -1423,6 +1430,12 @@ function M.bandName(b) return BAND_NAME[b] or tostring(b) end
 function M.bandRankOn(draw)
   local set = ataxia and ataxia.settings and ataxia.settings.mnemBandRank
   if set == true or set == false then return set, "setting" end
+  -- A nil setting is the trial only where the wade analysis runs (maintainer's decision, 2026-12-08): the trial's verdict is
+  -- read from insights.json, which tools/wade_report.py writes on one machine. Without `bstat`: today's sort, no draw.
+  local R = ataxiaWades
+  local okI, ins = false, nil
+  if R and R.insights then okI, ins = pcall(R.insights) end
+  if not (okI and type(ins) == "table" and type(ins.bstat) == "table") then return false, "default" end
   local run, h = M.run, M.history
   -- After a reload run.active is false until a ripple or runExists, but a boon screen in that gap is inside the tower (004 onOffer
   -- returns early unless ataxiaBasher.inMnemosyne): that is a wade too.
@@ -1430,7 +1443,8 @@ function M.bandRankOn(draw)
   if not (inWade and type(h) == "table") then return false, "no wade" end
   local key = tonumber(h.run) or 0
   local a = type(h.bandArm) == "table" and h.bandArm or nil
-  if not (a and a.run == key) then
+  -- An arm whose wade has ended (007 _climbEnd) is absent: a start line missed after the end leaves the next wade with the same number.
+  if not (a and a.run == key and not a.ended) then
     if not draw then
       run.bandRank, run.bandRankRun = nil, nil
       return false, "trial"
@@ -1458,7 +1472,7 @@ end
 function M.bandArmCarry(old, new)
   local h, run = M.history, M.run
   local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
-  if not (a and a.run == old) then return end
+  if not (a and a.run == old and not a.ended) then return end
   local used = type(run) == "table" and run.bandRankRun == old
   if not (used or not a.rippled) then return end
   a.run = new
@@ -1628,7 +1642,8 @@ offerSummaryBody = function(list, opts)
   local W, class = M.boonWeights()
   local ctx = M._advisorContext()
   -- The band ranking or today's sort (M.bandRankOn): a saved setting, or this wade's arm of the trial, drawn here.
-  local okArm, bands, armHow = pcall(M.bandRankOn, true)
+  -- `mnem advise` (noRecord) only reads: its screen is gone, and a draw there would take the arm off a screen of the player's.
+  local okArm, bands, armHow = pcall(M.bandRankOn, not (opts and opts.noRecord))
   if not okArm then bands, armHow = false, "fault" end
   local ranked = M.rankOffer(list, ctx, W, bands)
   if #ranked == 0 then return nil end
@@ -1706,7 +1721,12 @@ offerSummaryBody = function(list, opts)
   -- claim row of the same screen. Every screen in a wade, also with a saved setting (then `how` says so). A fault costs the row.
   if (armHow == "trial" or armHow == "setting") and not (opts and opts.noRecord) then
     pcall(function()
-      if not (ataxiaWades and ataxiaWades.onBand and type(run) == "table" and run.active) then return end
+      -- The same test as M.bandRankOn: after a reload run.active is false while the screen is inside the tower.
+      if not (ataxiaWades and ataxiaWades.onBand and type(run) == "table"
+              and (run.active or (ataxiaBasher and ataxiaBasher.inMnemosyne))) then return end
+      -- Only the screen that is open (004 sets run.lastOffered at each screen, with reporting on and off). The summary is a
+      -- timer: after a BOON REROLL the first screen's summary came late, and its row was filed under the second screen.
+      if not (M._sameOffer and M._sameOffer(run.lastOffered, list)) then return end
       local mine = (not allBlocked) and best.name or nil
       local other = M.otherRecommend(ranked, ctx, W, not bands)
       -- Not `bands and mine or other`: with no clean band pick (`mine` nil) that gave today's pick as the band pick.

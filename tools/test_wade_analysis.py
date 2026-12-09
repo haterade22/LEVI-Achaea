@@ -259,6 +259,34 @@ class Journal(unittest.TestCase):
         self.assertEqual(self.one(rows)["boons"], [])
 
 
+# A trial wade needs a band row to be a trial wade: one screen whose two tops are the same (no override screen).
+SAME = [("A", "A", "trial", ["A"])]
+
+
+class TrialRows:
+    """The rows of trial wades for the boon bands trial (014): wade(on, last ripple, dies, [(band pick, today's pick, how, [picks])])."""
+
+    def __init__(self):
+        self.rows, self.t = [], 0
+
+    def wade(self, on, last, die, screens):
+        self.t += 1000
+        t, rows = self.t, self.rows
+        rows.append({"t": t, "e": "start"})
+        for i, (band, today, how, picks) in enumerate(screens):
+            rows.append({"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B", "C"]} if i == 0 else
+                        {"t": t + 1, "e": "offer", "n": 1, "at": 0, "b": ["A", "B", "C"]})
+            rows.append({"t": t + 1, "e": "band", "at": 0, "arm": on, "band": band, "today": today, "how": how})
+            rows += [{"t": t + 2, "e": "claim", "at": 0, "b": p, "ok": True} for p in picks]
+        for n in range(1, last + 1):
+            rows.append(status(t + 10 * n, n))
+            if n < last:
+                rows.append(rip(t + 10 * n + 5, n))
+        if die:
+            rows += [rip(t + 10 * last + 5, last, done=False, deaths=1), {"t": t + 10 * last + 6, "e": "death", "n": last, "killer": "a cat", "lives": 1}]
+        rows.append({"t": t + 10 * last + 8, "e": "end", "n": last})
+
+
 def make_db(folder, rows, history=None):
     """Through the real writer."""
     with contextlib.redirect_stdout(io.StringIO()):
@@ -560,29 +588,12 @@ class Analysis(unittest.TestCase):
     def test_the_boon_bands_trial(self):
         # 40 trial wades, on and off in turn: the on arm dies in ripple 2; the off arm quits (WADE LEAVE) IN ripple 10, which it
         # never beat (last_end None). Each screen's two RECOMMENDs differ: on picks B against its A, off picks its own B.
-        rows, t = [], 0
-
-        def wade(on, last, die, screens):
-            nonlocal t, rows
-            t += 1000
-            rows.append({"t": t, "e": "start"})
-            for i, (band, today, how, picks) in enumerate(screens):
-                rows.append({"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B", "C"]} if i == 0 else
-                            {"t": t + 1, "e": "offer", "n": 1, "at": 0, "b": ["A", "B", "C"]})
-                rows.append({"t": t + 1, "e": "band", "at": 0, "arm": on, "band": band, "today": today, "how": how})
-                rows += [{"t": t + 2, "e": "claim", "at": 0, "b": p, "ok": True} for p in picks]
-            for n in range(1, last + 1):
-                rows.append(status(t + 10 * n, n))
-                if n < last:
-                    rows.append(rip(t + 10 * n + 5, n))
-            if die:
-                rows += [rip(t + 10 * last + 5, last, done=False, deaths=1), {"t": t + 10 * last + 6, "e": "death", "n": last, "killer": "a cat", "lives": 1}]
-            rows.append({"t": t + 10 * last + 8, "e": "end", "n": last})
+        b = TrialRows()
         for i in range(40):
             on = i % 2 == 0
-            wade(on, 2 if on else 10, on, [("A", "B", "trial", ["B"])])
+            b.wade(on, 2 if on else 10, on, [("A", "B", "trial", ["B"])])
         with tempfile.TemporaryDirectory() as tmp:
-            a = stats.analyse(make_db(tmp, rows))
+            a = stats.analyse(make_db(tmp, b.rows))
             page = report.page(a, report.advice(a), None, 1000)
         tr = a["band_trial"]
         self.assertEqual((tr["n"], tr["on"]["wades"], tr["off"]["wades"]), (40, 20, 20))
@@ -599,14 +610,82 @@ class Analysis(unittest.TestCase):
 
         # A quit in ripple 1 is one end in one ripple; a second pick that follows the RECOMMEND is no override; a screen with no
         # clean band pick (all Dead) or judged under a setting (`mnem bands` mid-wade) is no override screen at all.
-        rows, t = [], 0
-        wade(True, 1, False, [("A", "B", "trial", ["B", "A"]), (None, "B", "trial", ["B"]), ("A", "B", "setting", ["B"])])
-        wade(False, 3, True, [("A", "B", "trial", ["A"])])
+        b = TrialRows()
+        b.wade(True, 1, False, [("A", "B", "trial", ["B", "A"]), (None, "B", "trial", ["B"]), ("A", "B", "setting", ["B"])])
+        b.wade(False, 3, True, [("A", "B", "trial", ["A"])])
         with tempfile.TemporaryDirectory() as tmp:
-            tr = stats.analyse(make_db(tmp, rows))["band_trial"]
+            tr = stats.analyse(make_db(tmp, b.rows))["band_trial"]
         self.assertEqual((tr["on"]["ripples"], tr["on"]["ends"]), (1, 1))
         self.assertEqual((tr["on"]["diff_screens"], tr["on"]["override"]), (1, 0.0))
         self.assertEqual((tr["off"]["diff_screens"], tr["off"]["override"]), (1, 1.0))
+
+    def trial_of(self, b):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = stats.analyse(make_db(tmp, b.rows))
+            return a["band_trial"], report.page(a, report.advice(a), None, 1000)
+
+    def test_the_trial_looks_at_the_first_40_wades_only(self):
+        # Review of v4.7.644: the look used ALL wades, so each run of the 15-minute task peeked again at a growing sample (a stop at
+        # 55 could vanish at 56). The plan's look at 40 is the FIRST 40 wades. Here the first 40 are alike (both arms quit in ripple
+        # 10: 10 ends per 100 ripples), and the 15 that come after make the on arm die in ripple 2: all 55 would stop the trial.
+        b = TrialRows()
+        for i in range(40):
+            b.wade(i % 2 == 0, 10, False, SAME)
+        for i in range(15):
+            on = i % 2 == 0
+            b.wade(on, 2 if on else 10, on, SAME)
+        tr, page = self.trial_of(b)
+        self.assertEqual(tr["n"], 55)
+        self.assertGreater(tr["per100_ci"][0], 0, "the running interval of all 55 wades is above 0 (it is shown, it does not decide)")
+        self.assertEqual((tr["look"], tr["stop"]), (40, False))
+        self.assertIn("no interval wholly above 0: the trial goes on.", page)
+        # The same 55 wades handed in another order of the file: the order is the wades' start, not the file's.
+        rows = b.rows
+        starts = [i for i, r in enumerate(rows) if r.get("e") == "start"]
+        blocks = [rows[s:e] for s, e in zip(starts, starts[1:] + [len(rows)])]
+        again = TrialRows()
+        again.rows = [r for blk in reversed(blocks) for r in blk]
+        tr2, _ = self.trial_of(again)
+        self.assertEqual((tr2["look"], tr2["stop"]), (40, False))
+
+    def test_the_trial_guards(self):
+        # Each guard of band_trial has a case that fails without it (the maintainer removes each guard once to see it).
+        # A screen whose two tops are the same is no override screen, whoever's pick it was.
+        b = TrialRows()
+        b.wade(True, 5, False, [("A", "A", "trial", ["B"])])
+        tr, _ = self.trial_of(b)
+        self.assertEqual((tr["on"]["diff_screens"], tr["on"]["override"]), (0, None))
+        # A screen that nobody claimed on is no override screen (and needs no claim row to be read).
+        b = TrialRows()
+        b.wade(True, 5, False, [("A", "B", "trial", [])])
+        tr, _ = self.trial_of(b)
+        self.assertEqual((tr["on"]["diff_screens"], tr["on"]["override"]), (0, None))
+        # One arm only: no difference, no interval, and its own numbers are None.
+        b = TrialRows()
+        b.wade(True, 5, True, [("A", "B", "trial", ["B"])])
+        tr, _ = self.trial_of(b)
+        self.assertEqual((tr["off"]["wades"], tr["off"]["per100"], tr["off"]["override"]), (0, None, None))
+        self.assertEqual((tr["per100_diff"], tr["per100_ci"], tr["override_diff"], tr["override_ci"]), (None, None, None, None))
+        # Below 40 wades there is no look; 40 wades with 10 on one side are no look either (TRIAL_SIDE is 15).
+        b = TrialRows()
+        for i in range(39):
+            b.wade(i % 2 == 0, 2 if i % 2 == 0 else 10, i % 2 == 0, SAME)
+        tr, page = self.trial_of(b)
+        self.assertEqual((tr["n"], tr["look"], tr["stop"]), (39, 0, False))
+        self.assertIn("No look yet", page)
+        b = TrialRows()
+        for i in range(40):
+            on = i < 30
+            b.wade(on, 2 if on else 10, on, SAME)
+        tr, _ = self.trial_of(b)
+        self.assertEqual((tr["on"]["wades"], tr["off"]["wades"], tr["look"], tr["stop"]), (30, 10, 0, False))
+        # A look where nothing differs: the trial goes on (stop False, with its text).
+        b = TrialRows()
+        for i in range(40):
+            b.wade(i % 2 == 0, 10, False, SAME)
+        tr, page = self.trial_of(b)
+        self.assertEqual((tr["look"], tr["stop"]), (40, False))
+        self.assertIn("Look at 40 wades: no interval wholly above 0: the trial goes on.", page)
 
     def test_an_empty_database_gives_a_page(self):
         with tempfile.TemporaryDirectory() as d:
