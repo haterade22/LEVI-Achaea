@@ -137,7 +137,9 @@ behind, and if the analysis file appears in that wade the next screen draws a tr
 reporting on, in the same session (the trial paragraph above). (4) The held boons in the reload gap (`M._heldRunOn`): a climb whose
 end line was missed (a disconnect at the final death) stays open, so a new wade whose start line is ALSO missed sees the old boons
 until its first ripple; and a reload outside the tower with the saved `inMnemosyne` lists the climb's boons until SURVEY answers
-(no boon screen is open then, so only `mnem combos`/`mnem goals` show it). The cost of each: one wade with the other arm's order, or one wade
+(no boon screen is open then, so only `mnem combos`/`mnem goals` show it). Older gaps of the run state (write paths that read `run.active`,
+`climb.paused` after a resume and a reload, a ripple-0 claim with no climb record, `run.active` true outside while paused with
+reporting on) are issue #180, not yet verified. The cost of each: one wade with the other arm's order, or one wade
 counted in the wrong arm; the trial's verdict uses 40 or more wades a side.
 The Restoration band reads `ataxiaBasher_safeHpp()` (the health the safeties read, without recklessness and the numbness debt)
 and the raw GMCP health only when that gives no number (0 is "unknown" there too).
