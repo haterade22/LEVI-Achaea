@@ -1967,7 +1967,7 @@ runs before it: read the reference before anything changes the value.
   number. `rw2h.healthKnown` and `magi.offense.targetHPKnown` check the name and the age. Not yet: `dwbRunie` bisect
   (`dwb_runie/001`), Infernal QUASH + ARC (`dwc/001`, `002_..._2L`), Apostate corrupt (`apostate/015`).
 
-### Parity with a reference port inherits the reference's bugs (2026-12-09, vNEXT boon bands)
+### Parity with a reference port inherits the reference's bugs (2026-12-08, v4.7.644 boon bands)
 
 - **Incident.** The boon bands (014) matched the debate's Python reference on all 5,442 replayed screens, and a review
   still found two real faults that the Python had too: a bad verdict on band 1 gave no -1 (Obligate Carnivore's +1 won),

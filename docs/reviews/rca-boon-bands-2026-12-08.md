@@ -1,0 +1,35 @@
+# Root causes: the boon bands trial and the band moves, in the first cut of v4.7.644, 2026-12-08
+
+For the next refresh of the checklists. The change was the first cut of v4.7.644 (`07c7fc4d`, not pushed): the kind bands of
+the boon advisor (debate v6, `docs/plans/boon-bands.md`) behind `mnemBandRank`, with a live trial that draws an arm for each
+wade. Gemini did the first review of that cut; each finding was read at its line before the fix (`e8c7059c`). An Opus
+reviewer and a second Gemini run then read the fixed branch; their findings were fixed before the push. No fault reached a
+player.
+
+| # | Severity | What was wrong | Why it was missed | What prevents it now |
+|---|---|---|---|---|
+| 1 | HIGH | A bad verdict from our wades on a band-1 boon gave -30 inner but no -1. So a +1 (food from corpses) still moved the boon up a band, against the v6 rule "any -1 wins" | The Lua was checked by parity with the Python reference port of the debate (5,442 screens, 0 differences). The port had the same fault (`_common.py`), so parity proved that the two agree, not that either follows the rule. No test held a bad verdict and a +1 together | The -1 is added in every band, and band 1 turns it into -30 inner with no move (`014_Boon_Advisor.lua`, `M.bandOf`). Test: `test_boon_bands.lua` runs the real `M.scoreBoon("Obligate Carnivore")` with a bad verdict from 12 wades. Lesson: `.claude/AGENTS.md`, "Parity with a reference port inherits the reference's bugs" |
+| 2 | HIGH | The trial's counter lived on `M` and the wade's arm on the climb record. A crash or a reimport at the first boon screen, before the climb had a record and before any save, lost both: the same wade drew a second arm, and the pairs (on, off; off, on) went out of step | The tests drew the arm and read it back in one Lua state. None stopped the client between the draw and the next save, and none changed the run number under a wade with no start line | The counter (`history.bandTrial`) and the arm (`history.bandArm`) live in the run history, and a draw writes that file at once. `M.bandArmCarry` moves the arm when the number changes with no start line. Tests in `test_combo_progress.lua` run the real 002/004/007 over a restart, a crash at screen 1, an expired pause and a start line |
+| 3 | HIGH | A WADE LEAVE did not count its last ripple as faced, so a quit in ripple 1 was an end in zero ripples, and the trial's end rate was wrong for quits | The test of the trial's numbers quit at a ripple boundary, where the fault gives the right count | `tools/wade_stats.py` counts the ripple of a quit once. The test quits inside ripple 10 and, in a separate case, in ripple 1 |
+| 4 | MEDIUM (the fix of 2) | The carry of fault 2 took "this session's screen used the arm" (`run.bandRankRun`) as proof that the arm belongs to the wade that is on. A pause that ran out in the same session left `bandRankRun` of the old climb, so the new climb took the old arm with no draw | Every carry test restarted Mudlet between the pause and the resume, and a restart clears `M.run`. The same game lines with no restart were not tested | A resume (`004_Parsers.lua`, `onRunStart`) clears `run.bandRankRun`. Tests: `test_combo_progress.lua`, the two "same session" cases; the first fails with the clear taken out |
+
+The second review also found five MEDIUM and LOW faults that were fixed before the push (the CHANGELOG entry of v4.7.644 names
+them): a nil band pick recorded as today's pick, a cape claim before the summary that ranked with no arm, a costly
+legendary that lost its legendary inner points, a boon screen in the reload gap ranked with no arm, and a band row from
+`mnem advise` or from a summary after a fast claim that replaced the first row of its screen.
+
+## Why each checklist missed this
+
+The lenses were not run on the first cut: Gemini's first share read the diff with a free prompt. The second review (Opus
+and Gemini) used the same free prompt. So this records which lens would have asked the question.
+
+- Fault 1: no lens reads a rule against a written specification. `tests-and-tools.md` asks whether a test can fail; a
+  parity test can fail, but only where the two ports differ. The check could ask: when the proof is agreement with a
+  reference, who checked the reference against the rule?
+- Fault 2: `saved-data.md` (check 4, a damaged, empty or missing file) and `state.md` (who sets and who reads a value)
+  ask the right question: what happens to a value that is written only to session state when the client stops before
+  the next save? The arm and the counter are trial state that must outlive a crash.
+- Fault 3: `tests-and-tools.md` asks for real input; the quit at a ripple boundary was real but the one value where the
+  fault does not show.
+- Fault 4: `state.md` asks who clears a value. `run.bandRankRun` was cleared by a load (`_resetRun`) but not by a resume,
+  and the tests made only the load.

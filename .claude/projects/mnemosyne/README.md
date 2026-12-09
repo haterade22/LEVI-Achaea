@@ -47,7 +47,7 @@ Script paths relative to `src_new/scripts/levi_ataxia/levi/ataxia/`. Triggers li
 
 Config lives in `ataxia.settings.reporting` (`enabled`, `contemplate`, `token`, `url`, `debug`, `mapEnabled`, `quiet`) — saved inside the main `ataxia` settings file via `ataxia_saveSettings()`, no new disk file. **Run state is in-memory only** (`ataxia.mnemosyne.run`); on load it re-syncs via `/run_exists` (the server is the source of truth). That was aspirational until v4.7.299 — the table sits under `ataxia`, which is saved wholesale, so it really did come back from disk; `M._clearStaleRun()` (called from `ataxia_loadSettings`) is what makes the sentence true. The **local history** (`ataxia.mnemosyne.history`) is persisted to its own file, `<profile>/mnemosyne_history.lua`, which since v4.7.599 holds only the open climb: the closed climbs go to `<profile>/mnemosyne_archive_s<season>.jsonl`, one file for each season (see [06-history.md](06-history.md), "The archive"). The boon catalogue has its own file too, `mnemosyne_boons.lua`.
 
-## The boon advisor's kind bands (vNEXT)
+## The boon advisor's kind bands (v4.7.644)
 
 `014_Boon_Advisor.lua` ranks an offer screen in one of two orders. **Today's sort**: the score of `M.scoreBoon`, highest
 first, ties by name. **Kind bands** (decided by the boon debate and approved by the maintainer, 2026-12-08; the plan,
@@ -78,7 +78,7 @@ maintainer, 2026-12-09: a stat boon moves up only through a good verdict).
 replay classified. The category part is any of Defence, Offence, Utility, AOE, the empty category `""`, "category
 unknown", or the text of the boon's own record category. Only a GAIN (`+N% ...`) is an other benefit; a weakness
 (`-N% X weakness`) is not. The Lua and the Python reference agree on 5,426 of 5,442 replayed screens; the 16 others are
-the category fix of the review of vNEXT (the reference keeps the 10 points of an empty or AOE category inside the band):
+the category fix of the review of v4.7.644 (the reference keeps the 10 points of an empty or AOE category inside the band):
 `docs/plans/boon-bands.md`, "Parity". A new score part whose text a band depends on needs a row in `bandTag` and a test
 in `src_new/tests/test_boon_bands.lua`; the tests there also run the real scorer on real boon texts, one per band.
 

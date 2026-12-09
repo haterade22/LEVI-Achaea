@@ -190,7 +190,7 @@ The list of rows and fields is in the header of `020`. The points that are not v
   afflictions in the row are the snapshot of the last hit. The row has the last 30 s: hits with their lines, health, and
   each choice and refusal of the swarm ladder (`S._why`, also with `why off`), with the first and the last time of it.
 - **A claim counts when the game confirms it** ("A fulgent eddy falls still."). The sent command alone is `ok: false`.
-- **The boon bands trial** (vNEXT): a `band` row for each screen that the advisor judged (arm, the band RECOMMEND, today's RECOMMEND, `how`
+- **The boon bands trial** (v4.7.644): a `band` row for each screen that the advisor judged (arm, the band RECOMMEND, today's RECOMMEND, `how`
   trial or setting). Like an offer, the first screen's row waits for the wade's first number. The wade's arm is its first row's
   (`wades.band_arm`, `band_how`); `band_screens` keeps one row a screen (the last, when a screen is judged twice); the pick is
   `offers.taken`. The report's "Boon bands trial" section compares the arms: [README.md](README.md), "The boon advisor's kind bands".
