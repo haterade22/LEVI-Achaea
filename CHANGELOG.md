@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-09 - vNEXT: group rounds on sr for Psion and Depthswalker
+## 2026-12-09 - v4.7.646: group rounds on sr for Psion and Depthswalker
 
 **What changed.** `sr` on a Psion runs a new group round (`levi_scripts/psion/002_Psion_Group.lua`, `psionGroup`): one `free`
 queue on the called target, each command its own send. Main action by rung: cleave a shield, `psi excise` at a fresh mana reading
