@@ -2,6 +2,36 @@
 
 ---
 
+## 2026-12-09 - vNEXT: group rounds on sr for Bard, Pariah and Runewarden Dual Cutting
+
+**What changed.** `sr` now runs a group round for three more classes. Each round is one `free` queue on the called target, each
+command its own send, with the same guards as the released group rounds and a decision-log record for every pick. The solo
+aliases are unchanged.
+
+- **Bard** (`levi_scripts/bard/002_Bard_Group.lua`, `bard_groupDispatch`): `blade punctuate` a shield, then a rebounding
+  target; `blade flick` until earworm is tracked; else `blade jab <t> torso`. Every attack carries the refrain from
+  `bard.selectRefrain()`. Holds with a reason when both arms are out (each blade attack needs one arm).
+- **Pariah** (`levi_scripts/pariah/002_Pariah_Group.lua`, `pariah_groupDispatch`): on a shield, `crux let me` with a clean
+  knife (the game refuses a trace with a clean knife), else `trace fissure`; `virulence` at the plague threshold of
+  `pariah.canVirulence()` when its delay is clear; below the threshold `swarm sting` with the plague `pariah.doVirulence()`
+  names; else `blood wrack`. Balance and rebound holds go to the decision log only, without an echo on each press.
+- **Runewarden Dual Cutting** (`levi_scripts/dwc_runie/007_Runewarden_Dual_Cutting_Group.lua`, `rwdwcGroup_dispatch`):
+  `rsl <t> <venom>` (razeslash) on a shield or rebounding, else `dsl <t> <v1> <v2>` (doubleslash) with the core venom pair from the existing group-lock selectors.
+
+**Why.** The maintainer's order (2026-12-08): every class without a group offence gets one. Damage plus group-support
+afflictions is the default; none of the three has a lock that the group round can finish (the class docs, "Group round").
+
+**How.** Codex wrote the three rounds and their tests from packets; Gemini reviewed each one; the confirmed findings were
+fixed with a test that fails without the fix:
+
+- Paralysis and the other holds after `combatQueue()` send its prefix first, so a parry or defence it built is not lost
+  (Bard, Pariah); Runewarden Dual Cutting had no paralysis hold.
+- The Pariah shield rung let blood instead of a trace that the game refuses (trigger `767_Pariah_Let.lua`).
+- The Bard prone-shield hold uses `ataxia_proneShieldHeldSay`, as the other rounds do.
+- The alias tests load the real `sr` alias file instead of a pasted copy.
+
+Tests: `test_bard_group.lua`, `test_pariah_group.lua`, `test_rwdwc_group.lua`. Live checks: rows 74-79 in `docs/live-checks.md`.
+
 ## 2026-12-09 - v4.7.646: group rounds on sr for Psion and Depthswalker
 
 **What changed.** `sr` on a Psion runs a new group round (`levi_scripts/psion/002_Psion_Group.lua`, `psionGroup`): one `free`

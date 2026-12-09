@@ -54,7 +54,8 @@ SnB (Sword and Board):
 > RW-specific offense. `dwc/003_Runewarden_Group_Lock.lua` (`runeGroupLockAttack`, 2026-02-12) is a DWC venom
 > lock that no alias calls: its header names an alias `rwgl` that was never written. DWC's solo alias `xxx` runs
 > `dwcpriosheadprep()` (`dwc_runie/004_Head_Prep.lua`), see "DWC: the head route" below. The new
-> `rwdwcGroup_dispatch()` is staged for `sr`; its alias branch is not installed. See "Group round (`sr`)".
+> `rwdwcGroup_dispatch()` runs on `sr` through the installed Runewarden Dual Cutting branch in
+> `src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua:154`. See "Group round (`sr`)".
 
 ## Kill Routes (DWB — `dwbRunie`)
 
@@ -1007,19 +1008,21 @@ Runeblades are empowered by `remweap` (`gear_system/003`, WEAPONLIST -> probe ->
 
 ## Group round (`sr`)
 
-**Status: PARTIAL, staged for integration.** Entry: `rwdwcGroup_dispatch()` in
+**Status: installed on `sr`.** Entry: `rwdwcGroup_dispatch()` in
 `src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/007_Runewarden_Dual_Cutting_Group.lua:135`.
-The task forbids changing the alias. The proposed branch is below. Runtime tests could not run;
-the required Python has no `lupa` module. This section does not claim a released or live-tested round.
+The Runewarden Dual Cutting branch is in
+`src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua:154-162`.
+It records the route `rwdwcGroup_dispatch`, calls the dispatcher when loaded, and otherwise reports
+the missing script through `ataxia_pvpRefuse` and `ataxiaEcho` (`:155-161`).
 
 **Design: damage with group-support afflictions.** Use untargeted DSL and strip defences with RSL.
 DSL's optional limb and inline venoms are in `kb/raw/abadmin/weaponmastery_duality_523.txt:5` and
 `kb/classes/runewarden.md:27`; the machine copy is `kb/classes/abilities.json` under Weaponmastery,
-Duality. Our queued DSL, slash and kill are captured in
-`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:145`, `:150` and `:154`.
-That sequence also has an inventory failure at `:146`, so it does not verify both weapon hits.
-Another Runewarden's shield strip, slash and damage are captured in
-`kb/raw/logs/2026-11-01_elmer_shikudo-vs-runewarden_win_2N1HTSWZ.txt:1297`.
+Duality. Our queued DSL with inline kalmia and curare is captured in
+`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:2043`. Both weapon coatings and hits appear at
+`:2044-2052`; the game reports resistance to paralysis at `:2053`.
+Our shield RSL is captured at `:9386`, with the shield raze at
+`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:9391`, the jab at `:9395`, and paralysis at `:9398`.
 These support a damage route; they do not prove an optimal damage rotation.
 
 The core venom pairs help group curing pressure. They do not justify promising a finished lock:
@@ -1034,14 +1037,14 @@ This is a deliberate small damage route, not a claim that support venoms alone k
 
 | Order | Choice and reason | Source |
 |---|---|---|
-| 1 | Shield: `rsl <target> <venom>`. Remove the defence before ordinary damage. Shield wins when both defence flags are set. | `007_Runewarden_Dual_Cutting_Group.lua:114`, `:118`, `:120` |
+| 1 | Shield: `rsl <target> <venom>`. The shield flag wins the code's rung label when both flags are set. The command does not choose which defence the game strips. | `007_Runewarden_Dual_Cutting_Group.lua:114`, `:118`, `:120` |
 | 2 | Rebounding: `rsl <target> <venom>`. Strip the aura instead of sending DSL into it. | `007_Runewarden_Dual_Cutting_Group.lua:115`, `:118`, `:120` |
 | 3 | Otherwise: `dsl <target> <v1> <v2>`. Damage with the existing core-support pairs. | `007_Runewarden_Dual_Cutting_Group.lua:125` |
 
 Each round wields the configured weapon pair and wipes each weapon before its attack (`:103`).
 The weapon lookup is the existing `ataxia.getWeapon`, defined in
 `src_new/scripts/levi_ataxia/levi/ataxia/misc_scripts/022_User_Config.lua:64`.
-Every queued command is a separate send: first `queue addclearfull free`, then `queue add free` (`:184`).
+Every queued command is a separate send: first `queue addclearfull free`, then `queue add free` (`:193-195`).
 There are no assessment, engage, falcon or rune riders in this route (`:104`, `:120`, `:129`).
 
 **Reuse and support order.** `runeGroupLock.hasAff` delegates to `haveAffV3` when V3 is enabled
@@ -1054,47 +1057,61 @@ Once the core is covered it reinforces curare/kalmia, or kalmia for RSL (`007:10
 
 **Guard contract.** Class and Dual Cutting spec, target, aeon, balance and equilibrium, target presence,
 rebound hold, prone-shield hold, then `combatQueue()` (`007:135`). Deliverance or a target change after
-that call holds the round (`007:159`). Each hold logs and echoes its reason (`007:57`). Missing helpers
-and a separator in a generated command also hold before sends (`007:165`, `:172`). The decision record
-keeps combatQueue's choice as a TAKEN note (`007:83`). Its raw prefix goes before the queue (`007:181`).
+that call holds the round (`007:162`). Paralysis then sends any raw combatQueue prefix, with its trailing
+separator removed, and holds before venom selection, tracking changes or queue entries (`007:167-172`).
+Duality, Razeslash and Envenom each state `Useable paralysed: No`
+(`kb/raw/abadmin/weaponmastery_duality_523.txt:19`, `weaponmastery_razeslash_534.txt:15`,
+`weaponmastery_envenom_539.txt:15`, all in that directory).
+Each hold logs and echoes its reason (`007:57`). Missing helpers and a separator in a generated command
+also hold before sends (`007:173`, `:180`). The decision record keeps combatQueue's choice as a TAKEN
+note (`007:83`). Its raw prefix goes before the queue (`007:189-191`).
 No new saved combat state, cooldown or timing estimate is introduced.
 
-**Hit tracking.** The round replaces `envenomList` and `envenomListTwo` at dispatch (`007:184`).
+**Hit tracking.** The round replaces `envenomList` and `envenomListTwo` after the holds (`007:192`).
 DSL supplies both lists; RSL supplies the first only (`007:123`, `:130`). The existing slash trigger
 increments the hit count before reading the first list
 (`src_new/triggers/levi_ataxia/for_levi/leviticus/double_slash/008_Slash_nolimb.lua:47`, `:57`).
 The existing shield and rebound strip triggers do not increment it (`228_Shield_Down_1.lua:42`,
 `227_Reb_Down.lua:42`, in that same `leviticus` directory). This establishes the code contract.
-The full first-person RSL sequence remains UNVERIFIED, as listed below.
+The first-person shield RSL sequence is captured (`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:9386-9398`).
+This round's live list consumption remains UNVERIFIED; the capture predates this dispatcher.
 
 **Game evidence and live checks.** The AB records are captured game text, not proof that the stated
-behaviour occurs under this round. Each row below is an UNVERIFIED operational assumption to check.
+behaviour occurs under this round. The rows separate captured behaviour from UNVERIFIED checks of this round.
 Search scope: `kb/classes/runewarden.md`, Weaponmastery in `kb/classes/abilities.json`, the cited raw
 AB records, and DSL/RSL/raze/slash matches in `kb/raw/logs/`. The defender's log confirms shield and
-rebounding removal separately (`2026-11-01_elmer_shikudo-vs-runewarden_win_2N1HTSWZ.txt:1297`, `:893`);
-it does not capture our queue or a stack of both defences.
+rebounding removal separately (`2026-11-01_elmer_shikudo-vs-runewarden_win_2N1HTSWZ.txt:1297`, `:893`).
+Our log also captures a stacked defence: rebounding is razed at
+`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:8856`, then the follow-up attack rebounds off the shield at
+`kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:8863`. RSL does not remove both defences in that capture.
 
-| ID | UNVERIFIED fact | Evidence and live check |
+| ID | Captured fact and remaining check | Evidence and live check |
 |---|---|---|
-| U1 | The configured pair wields correctly and DSL delivers both inline venoms in the tracked order. | `kb/raw/abadmin/weaponmastery_duality_523.txt:5`; our log at `2026-10-27_135412_Tabethys.log:145` has an inventory failure. Capture weapon IDs, queue-run lines, both slashes and resulting afflictions on an undefended target. |
-| U2 | Our shield RSL produces a strip followed by the slash that consumes the first venom list. | `kb/raw/abadmin/weaponmastery_razeslash_534.txt:5`, `:7`; defender evidence at `2026-11-01_elmer_shikudo-vs-runewarden_win_2N1HTSWZ.txt:1297`. Capture our RSL run, strip, slash and tracker update. |
-| U3 | RSL against shield plus rebounding safely strips a defence and leaves accurate flags for the next press. | Existing solo choice: `src_new/scripts/levi_ataxia/levi/levi_scripts/dwc_runie/006_Attack_DWC.lua:19`. No stacked-defence sequence located. Capture each strip, any reflected or blocked slash, both defence flags and the next press. Do not presume both defences fall. |
-| U4 | Curare delivered by this DSL/RSL applies paralysis. | `kb/raw/abadmin/venom_curare_1285.txt:8`; capture the command, successful hit and defender's paralysis gain. |
-| U5 | Kalmia delivered by this DSL/RSL applies asthma. | `kb/raw/abadmin/venom_kalmia_1282.txt:8`; capture the command, successful hit and defender's asthma gain. |
-| U6 | Slike delivered by this DSL/RSL applies anorexia. | `kb/raw/abadmin/venom_slike_1296.txt:8`; capture the command, successful hit and defender's anorexia gain. |
-| U7 | Gecko delivered by this DSL/RSL applies slickness. | `kb/raw/abadmin/venom_gecko_1305.txt:8`; code mapping at `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:212`. Capture the command, successful hit and defender's slickness gain. |
+| U1 | DSL with inline venoms and both weapon hits is captured. This round's configured wield and tracker order remain UNVERIFIED. | `kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:2043-2053` shows coatings, swing and jab; `:2656-2668` shows gecko/curare and paralysis. Capture this dispatcher with configured weapon IDs and compare list consumption with the game lines. |
+| U2 | First-person shield RSL, raze, jab and paralysis are captured. This round's first-list consumption remains UNVERIFIED live. | `kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:9386-9398`. Replay this dispatcher live and inspect its tracker update. |
+| U3 | Stacked rebounding plus shield is captured: the raze removes rebounding and the follow-up attack hits the shield. Accurate flags on this round's next press remain UNVERIFIED. | `kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:8856-8863`. Inspect both flags and the next press; do not presume both defences fall. |
+| U4 | Curare causing paralysis is captured for DSL and RSL. Delivery by this dispatcher remains UNVERIFIED live. | `kb/raw/abadmin/venom_curare_1285.txt:8`; game paralysis lines in `kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:2668` and `:9398`. Capture this round's command and successful hit. |
+| U5 | Kalmia delivered by this DSL/RSL applies asthma: UNVERIFIED live. | `kb/raw/abadmin/venom_kalmia_1282.txt:8`; `2026-10-27_135412_Tabethys.log:2044` captures the coating, but `:2050` is a client tracker annotation, not a game affliction line. Capture the command, successful hit and defender's asthma gain. |
+| U6 | Slike delivered by this DSL/RSL applies anorexia: UNVERIFIED live. | `kb/raw/abadmin/venom_slike_1296.txt:8`; capture the command, successful hit and defender's anorexia gain. |
+| U7 | Gecko delivered by this DSL/RSL applies slickness: UNVERIFIED live. | `kb/raw/abadmin/venom_gecko_1305.txt:8`; `2026-10-27_135412_Tabethys.log:2657` captures the coating, but `:2663` is a client tracker annotation. Code mapping: `src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:212`. Capture the command, successful hit and defender's slickness gain. |
 
-**Tests and limits.** `src_new/tests/test_rwdwc_group.lua:62` covers holds and guard order; `:111`
-covers the rungs, V3 and selector reuse; `:159` covers queue entries, decision records and slash tracking.
-Each test gives its break-back case. Globals are restored at `:223`.
-The test file was written before the implementation. The baseline command could not execute Lua,
-so no failing-test baseline is claimed. Both required commands were also attempted after implementation:
+**Tests and limits.** The integration record for commit `8217b175` says the tests ran;
+the confirmed review also records that correction (`.tmp/w3/gem_rwdwc.md:14`).
+`src_new/tests/test_rwdwc_group.lua:68` loads the real alias, checks its route and missing-script refusal,
+and uses the `read` helper at `:12`. Guards and paralysis are covered at `:99` and `:146`;
+`:177` covers the rungs, V3 and selector reuse; `:225` covers queue entries, decision records and slash tracking.
+The dossier regression at `:289` checks integration wording, capture citations and the send-loop citation.
+Globals are restored at `:310-312`, including the optional alias hooks and dispatcher.
+The paralysis and dossier tests were added before these fixes. They would fail against the old code and
+documentation. The alias tests protect an already installed branch; this checkout had no pasted alias test
+to replace. Removing its route or refusal would fail those checks.
+This revision's baseline and final Lua checks could not execute because `C:/Python314/python.exe` lacks
+`lupa.lua51` (`tools/run_lua_tests.py:23-26`, `:42-47`). No runtime pass or observed failing baseline is claimed
+for this revision. Commands attempted:
 
 ```text
 C:/Python314/python.exe -B tools/run_lua_tests.py src_new/tests/test_rwdwc_group.lua
-NOT RUN: run_lua_tests needs lupa with Lua 5.1, and C:\Python314\python.exe has none (python -m pip install lupa, or use the interpreter that has it)
 C:/Python314/python.exe -B tools/run_lua_tests.py
-NOT RUN: run_lua_tests needs lupa with Lua 5.1, and C:\Python314\python.exe has none (python -m pip install lupa, or use the interpreter that has it)
 ```
 
 **Review.** MEDIUM, inherited and avoided: `dwc/003_Runewarden_Group_Lock.lua:153` returns a curse
@@ -1104,27 +1121,8 @@ The definition in `src_new/scripts/_groups.yaml:322` establishes that input. `ve
 and `stupidity`, but no `stupid` (`ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:212`), so
 the slash trigger skips the affliction gain (`double_slash/008_Slash_nolimb.lua:129`). The new round avoids
 this tail (`007:126`). No additional defect found in the static check of the new guard, queue and selector paths.
-That review does not replace the unavailable Lua run or the pending live captures.
+That static review does not establish the remaining live checks in U1-U7.
 
 **Better follow-up.** Repair the shared selector's curse-to-venom conversion and its lock claims,
 then test every class-specific tail. Cost: edits outside this packet's file list and a broader selector
 test matrix. Undo: revert that separate helper change; this damage round's core-only selection remains usable.
-
-**Alias branch to add** inside `src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua`,
-before its final `ataxia_pvpEnd` call:
-
-```lua
-if gmcp.Char.Status.class == "Runewarden" and ataxia.vitals.knight == "Dual Cutting" then
-  if ataxia_pvpRoute then ataxia_pvpRoute("rwdwcGroup_dispatch", "damage with group-support venoms") end
-  rwdwcGroup_dispatch()
-end
-```
-
-**Proposed CHANGELOG paragraph.** Add a Runewarden Dual Cutting group round for `sr`: strip shield
-or rebounding with razeslash, otherwise doubleslash the called target with the existing core-support
-venom pairs. Preserve guard order, log each choice, and send each command as its own free-queue entry.
-The alias branch awaits integration. Lua verification is blocked by missing lupa; live checks U1-U7 remain open.
-
-**Open questions.** Supply the required Lua 5.1 test runtime, establish the failing baseline and run
-the focused and full suites. Complete U1-U7 before treating this as live-verified. Alias integration,
-CHANGELOG and live-check insertion are handoff items because the packet excludes those files.

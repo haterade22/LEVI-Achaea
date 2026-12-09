@@ -245,126 +245,119 @@ Edge cases:
 
 ## Group round (`sr`)
 
-### Design
+### Design and installed route
 
-Choose damage with plague support on the called target. WRACK's game record says
-"The suffering is increased for each of the plagues" and "Does damage"
-(`kb/raw/abadmin/memorium_wrack_2856.txt:8`, `:11`). STING's record describes pain
-and delivery of the swarm's plague (`kb/raw/abadmin/pestilence_sting_2887.txt:7`).
-VIRULENCE lists healthleech, slickness, darkshade and anorexia conversions
-(`kb/raw/abadmin/pestilence_virulence_2883.txt:12`). These support a damage round
-without building the solo latency or scourge setup. This is a design choice, not
-evidence that this round wins group fights. The operational facts remain UNVERIFIED
-below. Use these records rather than the older generic ability examples above.
+The installed `sr` Pariah branch calls `pariah_groupDispatch` and records the
+route as "damage and plague support". If the function is absent, it reports
+"sr: the Pariah group script (pariah/002) is not loaded"
+(`src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua:143-151`).
 
-The implementation is
+In this section, `pariah/002` means
 `src_new/scripts/levi_ataxia/levi/levi_scripts/pariah/002_Pariah_Group.lua`.
-In this section, `pariah/002` means that file. Its public entry is
-`pariah_groupDispatch` (`pariah/002:138`). The alias branch is supplied for the
-maintainer; the existing `sr` alias was not edited. Add the branch before
-`ataxia_pvpEnd("sr")` in
-`src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua`.
+The public entry is `pariah_groupDispatch` (`pariah/002:147`). The round chooses
+damage and plague support. WRACK's record describes damage that increases with
+plagues (`kb/raw/abadmin/memorium_wrack_2856.txt:8-12`). STING's record describes
+pain and delivery of the swarm's plague (`kb/raw/abadmin/pestilence_sting_2887.txt:7-10`).
+VIRULENCE lists plague-pair conversions (`kb/raw/abadmin/pestilence_virulence_2883.txt:12-18`).
+These records support the design, but do not prove that it wins group fights.
 
 ### Rungs, first match wins
 
-| Rung | Why and command | Code |
+| Rung | Decision and command | Code |
 |---|---|---|
-| Shield | `trace fissure <target>` clears the shield before damage or conversion. With both arms out, hold with a reason. No epitaph or prepared-blade gate. | `pariah/002:109` |
-| Virulence | When `pariah.canVirulence()` allows it and the existing `virulenceTimer` is clear, send `virulence <target>` alone. Convert accumulated plagues into support afflictions. This is also the available attack with both arms out and no shield. | `pariah/002:114`, `pariah/002:119` |
-| Sting | Below the existing helper threshold, `swarm sting <plague> <target>` adds damage and a missing plague. Get the plague from `pariah.doVirulence()`. | `pariah/002:124` |
-| Wrack | With the threshold met and Virulence on delay, `blood wrack <target>` uses the accumulated plagues for damage. | `pariah/002:128` |
+| Shield | Hold if both arms are out. With a clean knife, send `crux let me` (rung 1 let blood); with a bloodied knife, send `trace fissure <target>` before damage or conversion. | `pariah/002:113-124` |
+| Virulence | When `pariah.canVirulence()` allows it and `virulenceTimer` is clear, send `virulence <target>` alone. This branch also works with both arms out in the code. | `pariah/002:123-132` |
+| Sting | Below the helper threshold, send `swarm sting <plague> <target>` using `pariah.doVirulence()`. | `pariah/002:133-136` |
+| Wrack | With the threshold met and Virulence on its existing delay, send `blood wrack <target>`. | `pariah/002:138-139` |
+
+The solo round uses `crux ensorcell <target>` when `bladePrepared` is false, but
+only AFTER its shield branch. It supplies no preparation action for the shielded,
+clean-blade case (`src_new/scripts/levi_ataxia/levi/levi_scripts/pariah/001_Pariah_Logic.lua:313-327`).
+The group round therefore lets blood itself (`crux let me`, 3 s of equilibrium, one arm:
+`kb/raw/abadmin/memorium_let_2855.txt`) and traces on a later press, when the blade-prepared
+triggers (`misc/001_Blade_Prepared.lua`, `misc/003_Ensorcelled.lua`) set the flag. This is the
+same action that trigger `767_Pariah_Let.lua` sends after a refused trace. It does not claim
+an attack prepared the knife. The refusal trigger matches "A bone and willow handled knife must have been bloodied
+if you wish to trace a logograph."
+(`src_new/triggers/levi_ataxia/for_levi/leviticus/767_Pariah_Let.lua:32`). The captured
+Trace record describes tracing in adventurer blood (`kb/raw/abadmin/memorium_trace_2860.txt:7-10`).
 
 The existing helper requires three of rebbies, sandfever, flushings and pyramides
-(`src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:153`). This is
-a conservative code threshold, not a claim that the game requires three plagues.
-The game's record describes pair conversions (`kb/raw/abadmin/pestilence_virulence_2883.txt:12`).
-The picker uses `pairs` over its missing-plague list; the group round does not
-promise a fixed order (`007_Pariah_things.lua:161`). The solo selectors are local
-(`src_new/scripts/levi_ataxia/levi/levi_scripts/pariah/001_Pariah_Logic.lua:43`,
-`:136`). They are neither exposed nor copied here.
-
-`haveAff` delegates to V3 (`src_new/scripts/levi_ataxia/levi/ataxia/017_Affliction_Management.lua:255`).
-`checkAffList` also reads through `haveAff`
+(`src_new/scripts/levi_ataxia/levi/ataxia/ataxia/007_Pariah_things.lua:153-158`). This is
+a code threshold, not a claim that the game requires three plagues. The picker
+uses `pairs` over its missing-plague list, so no fixed order is promised
+(`007_Pariah_things.lua:161-172`). `haveAff` delegates to V3
+(`src_new/scripts/levi_ataxia/levi/ataxia/017_Affliction_Management.lua:255`).
+`checkAffList` reads through `haveAff`
 (`src_new/scripts/levi_ataxia/levi/ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua:130`).
-The arm check is the existing `ataxia_selfArmsOut`
+The arm check uses `ataxia_selfArmsOut`
 (`src_new/scripts/levi_ataxia/levi/ataxia/self_limb_tracking/002_Track_The_Damage.lua:183`).
-There are no new venom picks or limb counters in `pariah/002:105`.
 
 ### Guards, queue and state
 
 The guard order is class, target, aeon, balance and equilibrium, target presence,
-rebound hold, prone-shield hold, then `combatQueue()` (`pariah/002:138`).
-The class gate compares directly with Pariah. After `combatQueue`, Deliverance or
-a changed target holds the whole round. Paralysis, missing helpers and unusable
-arms also hold with a reason (`pariah/002:164`, `:167`, `:110`, `:116`).
-Every hold echoes even when recording is off (`pariah/002:58`).
+rebound hold, prone-shield hold, then `combatQueue()` (`pariah/002:147-171`).
+Deliverance and changed-target holds discard its prefix (`pariah/002:173-174`).
+Otherwise the prefix is stripped of its trailing separator and sent before the
+paralysis, missing-helper, arm or blade hold. The helper guard includes
+`checkAffList` (`pariah/002:177-187`). Balance, equilibrium and rebound holds only
+record through `wHold`; holds requiring player action still echo
+(`pariah/002:58-66`, `:154-165`, `:180-187`).
 
-Every pick records its rung, reason and commands. A choice made by `combatQueue`
-is retained as a TAKEN skip (`pariah/002:83`). Each queued command has its own
-send. The first uses `queue addclearfull free`; the rest use `queue add free`
-(`pariah/002:179`). The raw `combatQueue` prefix is sent separately
-(`pariah/002:175`). The knife setup follows solo's `wield left knife` and
-`unwield right` (`001_Pariah_Logic.lua:391`), except Virulence needs no wield
-entries (`pariah/002:121`).
+Each pick records the rung, reason and commands, preserving a `combatQueue`
+choice as a TAKEN skip (`pariah/002:87-104`). Each queue entry has its own send:
+`queue addclearfull free` first, then `queue add free` (`pariah/002:189-190`).
+The knife setup follows solo's `wield left knife` and `unwield right`
+(`001_Pariah_Logic.lua:391`, `pariah/002:143`). Virulence has no wield entries
+(`pariah/002:131-132`).
 
-One attack per round avoids treating an equilibrium attack as a free rider:
-the captured HELP says Free waits for Eqbal, unbound, not paralysed and not
-stunned (`kb/raw/help/4.6.1_queueing.txt:78`). ADDCLEARFULL removes all queued
-commands (`kb/raw/help/4.6.1_queueing.txt:65`). The cost of this smaller design
-is no solo logograph chain or latency/scourge finisher. Undo integration by
-removing the proposed alias branch; no saved settings or session ledger need
-migration (`pariah/002:105`, `:138`).
+The round submits one attack per press (`pariah/002:113-144`). Captured HELP says
+Free waits for Eqbal, unbound, not paralysed and not stunned
+(`kb/raw/help/4.6.1_queueing.txt:78`). ADDCLEARFULL removes all queued commands
+(`kb/raw/help/4.6.1_queueing.txt:65`). The round reads existing state without
+marking an attack as landed (`pariah/002:109-144`, `:186-192`). The existing
+Virulence confirmation trigger owns its ten-second timer
+(`src_new/triggers/levi_ataxia/for_levi/leviticus/plague_swarm_related/009_Virulence_Used.lua:45-46`).
+That duration is existing code, not an observed game cooldown.
 
-The round reads existing state and does not mark an attack as landed. The existing
-Virulence confirmation trigger owns its timer, currently ten seconds
-(`src_new/triggers/levi_ataxia/for_levi/leviticus/plague_swarm_related/009_Virulence_Used.lua:45`).
-That duration is existing code, not an observed game cooldown. No new clock or
-session state is introduced (`pariah/002:105`, `:172`).
+### Captured game facts and remaining live checks
 
-### Game facts and live checks
+The logs contain third-person shield removal: "Crimson fire trails the knife"
+through "shield explodes into translucent shards."
+(`kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_WKuEakBZ.txt:1116-1119`).
+They also contain a Sting hit: "A great black cloud of buzzing humming bodies"
+through "plunge stingers into your flesh", followed by a Pyramides tracker line
+(`kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_4c_SeyaA.txt:120-122`).
+These captures correct the former claim that no combat execution lines exist.
+They do not show this group dispatcher executing or establish its swarm setup.
 
-ABADMIN captures document the rules but do not prove execution. A search of
-`kb/raw/logs/` and `kb/raw/live/` for `blood wrack`, `trace fissure`, `swarm sting`,
-and the Virulence trigger's `You send an arcane pulse` found ability-record text
-in `kb/raw/live/captures/kb_capture_2026-11-13_172842.txt:50105`, `:50279`, `:50897`;
-it found no matching combat execution lines. Each operational assumption below
-is therefore UNVERIFIED. These rows are supplied for `docs/live-checks.md`, which
-this task does not edit. Release: pending. Filed by: Pariah group packet.
-
-| ID | UNVERIFIED operational fact and source | Live check and required evidence |
+| ID | Remaining UNVERIFIED fact and evidence limit | Live check |
 |---|---|---|
-| P1 | Fissure breaks a shield with this knife setup and without a prepared blade or epitaph. Shield removal is stated at `kb/raw/abadmin/memorium_fissure_2863.txt:8`; setup is inherited from `001_Pariah_Logic.lua:391`. | On a shielded spar target with no preparation, run the round. Capture the Fissure execution and shield removal or refusal. It must precede any damaging attack. |
-| P2 | Sting damages and applies the selected plague. The required swarms exist, have matching names, contain stinging/flying insects and carry the matching plague. The ability takes a swarm, not a plague name (`kb/raw/abadmin/pestilence_sting_2887.txt:5`, `:7`); the naming convention is inherited from solo's `001_Pariah_Logic.lua:136`. | Inspect SWARMS and SWARM SHOW for rebbies, sandfever, flushings and pyramides. Capture a queued Sting, damage, the target plague and V3 update for each selected swarm. A missing swarm is an unmet setup requirement, not proof of a successful attack. |
-| P3 | Virulence converts plague pairs without exposure or blade preparation. The record lists the pairs and an equilibrium cost (`kb/raw/abadmin/pestilence_virulence_2883.txt:12`, `:32`). The exact repeat delay is not given there (`:20`); the trigger uses ten seconds (`plague_swarm_related/009_Virulence_Used.lua:46`). | Capture Virulence with no exposure or prepared blood, the conversion afflictions, its confirmation line, recovery, and repeat refusal/success. Verify the trigger starts and clears its delay. |
-| P4 | Wrack damages more with plagues and works without prior ensorcell. Damage scaling and Sanguinehand are stated at `kb/raw/abadmin/memorium_wrack_2856.txt:8`, `:11`, `:12`. | Compare Wrack on the same target with and without tracked plagues; hold other conditions fixed. Capture damage, balance recovery, and a clean-knife attempt without ensorcell. |
-| P5 | Both arms out prevent Fissure, Sting and Wrack, but permit Virulence; paralysis blocks these attacks. Arm/paralysis fields: `kb/raw/abadmin/memorium_fissure_2863.txt:17`, `pestilence_sting_2887.txt:18`, `memorium_wrack_2856.txt:18`, `pestilence_virulence_2883.txt:28`. | In a spar capture each arm restriction/refusal and Virulence success with both arms disabled, then each paralysis refusal. Verify the group hold reason and absence of knife commands in the Virulence case. |
+| P1 | Fissure with this knife setup and no epitaph. Shield removal is captured at `kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_WKuEakBZ.txt:1116-1119`; that passage does not establish initial blade or epitaph state. The code lets blood first with a clean knife (`pariah/002:117-120`). | Capture `crux let me` on a clean knife and the blade-prepared line, then the Fissure execution and shield removal. |
+| P2 | The required swarms exist, have the plague names used by the picker, contain suitable insects and carry the matching plague. The Sting hit at `kb/raw/logs/2026-11-01_claes_runewarden-vs-pariah_loss_4c_SeyaA.txt:120-122` does not establish our swarm names. Syntax takes a swarm, not a plague name (`kb/raw/abadmin/pestilence_sting_2887.txt:5-10`). | Inspect SWARMS and SWARM SHOW for the picker names. Capture each queued Sting, damage, target plague and V3 update. |
+| P3 | Virulence converts pairs without exposure or blade preparation. The record lists conversions (`kb/raw/abadmin/pestilence_virulence_2883.txt:12-18`), but its cooldown field is empty (`:20`). The trigger uses ten seconds (`plague_swarm_related/009_Virulence_Used.lua:46`). | Capture conversion without preparation, confirmation, recovery and repeat refusal/success. Verify the trigger starts and clears its timer. |
+| P4 | Wrack damage scaling and use without prior ensorcell in this round. The record states scaling and Sanguinehand (`kb/raw/abadmin/memorium_wrack_2856.txt:8-12`); it is not an execution capture. | Compare Wrack with and without plagues under the same conditions. Capture a clean-knife attempt without ensorcell. |
+| P5 | Live arm and paralysis restrictions for these attacks. The ability records give the fields, not execution proof (`kb/raw/abadmin/memorium_fissure_2863.txt:17-20`, `pestilence_sting_2887.txt:18-21`, `memorium_wrack_2856.txt:18-21`, `pestilence_virulence_2883.txt:28-31`). | Capture the arm refusals, Virulence with both arms disabled, and paralysis refusals. Verify hold reasons and no knife commands for Virulence. |
 
 ### Verification and review
 
-Tests were written before the new script. The baseline attempt did not execute:
-the required Python has no `lupa` module. The requested focused run and whole
-suite were attempted after implementation with the same result. No failing
-baseline or passing test result is claimed. This work is PARTIAL until those
-checks can run. No dependency was installed outside the allowed files.
+The regression tests are in `src_new/tests/test_pariah_group.lua`. They cover the
+prepared-blade gate, retained defensive prefix, quiet recovery/rebound holds,
+missing `checkAffList`, real alias route/refusal, and these documentation claims.
+The alias test reads the actual Mudlet file, strips its header and executes it
+with `loadstring`. The file restores replaced globals and `table.contains`.
 
-Commands:
-`C:/Python314/python.exe -B tools/run_lua_tests.py src_new/tests/test_pariah_group.lua`
-and `C:/Python314/python.exe -B tools/run_lua_tests.py`.
-Each printed:
+Run the focused tests with
+`python -B tools/run_lua_tests.py src_new/tests/test_pariah_group.lua` and the suite
+with `python -B tools/run_lua_tests.py`. The runner uses Lua 5.1 through Lupa
+(`tools/run_lua_tests.py:1-9`, `:43-49`). This checkout's current Python lacks that
+module, so the baseline, focused run after the repair, and full suite could not
+execute. No observed failing or passing result is claimed for this repair.
+The tests were changed before the
+production script; their break-back comments identify the failures they target.
 
-```text
-NOT RUN: run_lua_tests needs lupa with Lua 5.1, and C:\Python314\python.exe has none (python -m pip install lupa, or use the interpreter that has it)
-```
-
-The new tests specify the rungs, guards, shield priority, V3 wrapper/helper use,
-target switches, separate queue sends, decision logs, real Virulence timer body,
-reload state and the proposed alias branch (`src_new/tests/test_pariah_group.lua:1`).
-Each case has a break-back note. The test restores globals and `table.contains`
-on exit. The alias test executes the proposed branch, not the unchanged alias.
-
-Source review found no further defect in the new round's guard order, queue
-construction, helper calls or logging (`pariah/002:103`, `:138`, `:179`, `:83`).
-This is a source review only. Runtime behavior and live combat remain unverified.
-Open work: supply Lupa with Lua 5.1, demonstrate the failing baseline, run the
-focused tests and suite, then perform P1-P5. Alias wiring, changelog text and live
-check registration remain a maintainer handoff under this packet's file limits.
+The repair keeps the requested guard order and uses the existing preparation
+state. Its cost is one `crux let me` (3 s of equilibrium) for a shielded target with a
+clean knife (`pariah/002:117-120`). Undo by reverting this repair's changes to the group
+script, test and this section. No saved-state migration is introduced
+(`pariah/002:109-144`, `:147-193`).

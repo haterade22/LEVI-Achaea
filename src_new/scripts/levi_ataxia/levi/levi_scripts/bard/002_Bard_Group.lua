@@ -156,6 +156,7 @@ function bard_groupDispatch()
     return hold("rebound hold: waiting for our rebounding to drop")
   end
   if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
+    if ataxia_proneShieldHeldSay then ataxia_proneShieldHeldSay("the bard group round") end
     return hold("prone-shield hold: the queued stand and shield must finish")
   end
   if not combatQueue then return hold("combatQueue is not loaded") end
@@ -166,18 +167,20 @@ function bard_groupDispatch()
   wNoteCq(mark)
   if tdeliverance == true then return hold("Deliverance on the called target") end
   if target ~= before then return hold("target changed in combatQueue; wait for the next press") end
+  local sep = ataxia.settings and ataxia.settings.separator or ";"
+  if sep ~= "" and pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
+  if pre ~= "" then send(pre) end
   -- ABADMIN says these blade attacks cannot be used paralysed. Keep this after
-  -- combatQueue so its escape handling runs before we decline the attack queue.
+  -- combatQueue and its prefix send so its commands survive an attack hold.
   if ataxia.afflictions and ataxia.afflictions.paralysis then return hold("we are paralysed") end
+  -- kb/raw/abadmin/bladedance_jab_3150.txt:32: Requires arms: 1.
+  if ataxia_selfArmsOut and ataxia_selfArmsOut() then return hold("both arms are unusable: blade attacks require an arm") end
   if not (bard and bard.selectRefrain and bard.hasAff and bard.hasShield and bard.hasRebounding) then
     return hold("the solo helpers (bard/001) are not loaded")
   end
 
   local r = decide(target)
   wPick(r)
-  local sep = ataxia.settings and ataxia.settings.separator or ";"
-  if sep ~= "" and pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
-  if pre ~= "" then send(pre) end
   -- Existing attack tracking owns the afflictions; a send is never proof of a hit.
   -- Like solo preDispatch, clear the prior venom metadata for an unenvenomed round.
   envenomList = {}

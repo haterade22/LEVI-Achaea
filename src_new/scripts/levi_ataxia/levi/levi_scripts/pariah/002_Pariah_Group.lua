@@ -55,9 +55,13 @@ local function wOpen()
   end
 end
 
-local function hold(reason)
+local function wHold(reason)
   local W = wTop()
   if W then W.hold("pariah_groupDispatch: %s", reason) end
+end
+
+local function hold(reason)
+  wHold(reason)
   echo(reason)
 end
 
@@ -108,8 +112,17 @@ local function decide(t)
   local command
   if haveAff("shield") then
     if arms then return nil, "both arms out: the shield breaker needs an arm" end
-    r.rung, r.reason = "rung 1 fissure", "target shielded: break its shield first"
-    command = "trace fissure " .. t
+    -- A trace needs a bloodied knife: the game refuses it with the line that
+    -- 767_Pariah_Let.lua matches, and 767 then sends CRUX LET ME. Let blood first
+    -- (CRUX LET, 3 s of equilibrium, record 2855) instead of a refused trace.
+    -- The blade-prepared triggers (misc/001, misc/003) set the flag.
+    if not pariah.state.bladePrepared then
+      r.rung, r.reason = "rung 1 let blood", "target shielded and the knife is clean: let blood before tracing fissure"
+      command = "crux let me"
+    else
+      r.rung, r.reason = "rung 1 fissure", "target shielded: break its shield first"
+      command = "trace fissure " .. t
+    end
   else
     local plagues = pariah.canVirulence()
     local ready = plagues and not pariah.state.virulenceTimer
@@ -143,14 +156,14 @@ function pariah_groupDispatch()
   if ataxia and ataxia.afflictions and ataxia.afflictions.aeon then hold("in aeon") return end
   local v = gmcp.Char.Vitals or {}
   if v.bal ~= "1" or v.eq ~= "1" then
-    hold("balance " .. tostring(v.bal) .. ", equilibrium " .. tostring(v.eq) .. " (both must be 1)")
+    wHold("balance " .. tostring(v.bal) .. ", equilibrium " .. tostring(v.eq) .. " (both must be 1)")
     return
   end
   if not (ataxia and ataxia.playersHere and table.contains(ataxia.playersHere, target)) then
     hold(tostring(target) .. " is not in ataxia.playersHere")
     return
   end
-  if reboundHold and reboundHold.gate(pariah_groupDispatch) then hold("rebound hold") return end
+  if reboundHold and reboundHold.gate(pariah_groupDispatch) then wHold("rebound hold") return end
   if ataxia_proneShieldHolding and ataxia_proneShieldHolding() then
     if ataxia_proneShieldHeldSay then ataxia_proneShieldHeldSay("the pariah group round") end
     hold("prone-shield hold: the whole round waits")
@@ -163,8 +176,13 @@ function pariah_groupDispatch()
   wNoteCq(mark)
   if tdeliverance == true then hold("Deliverance on " .. tostring(before) .. ": no round this press") return end
   if target ~= before then hold("combatQueue target changed: no round this press") return end
+  -- Preserve combatQueue's defensive commands even when an attack must hold.
+  -- Deliverance and changed-target holds above still discard the whole prefix.
+  local sep = ataxia.settings and ataxia.settings.separator or ";"
+  if pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
+  if pre ~= "" then send(pre) end
   if ataxia.afflictions and ataxia.afflictions.paralysis then hold("we are paralysed: no attack") return end
-  if not (pariah.state and pariah.canVirulence and pariah.doVirulence and haveAff) then
+  if not (pariah.state and pariah.canVirulence and pariah.doVirulence and haveAff and checkAffList) then
     hold("Pariah helpers (ataxia/ataxia/007) or affliction tracker are not loaded")
     return
   end
@@ -172,10 +190,6 @@ function pariah_groupDispatch()
   local r, reason = decide(target)
   if not r then hold(reason) return end
   wPick(r)
-  -- Raw combatQueue prefix stays outside the free queue, as in the released rounds.
-  local sep = ataxia.settings and ataxia.settings.separator or ";"
-  if pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
-  if pre ~= "" then send(pre) end
   for i, command in ipairs(r.parts) do
     send((i == 1 and "queue addclearfull free " or "queue add free ") .. command)
   end

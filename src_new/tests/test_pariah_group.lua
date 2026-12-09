@@ -1,11 +1,22 @@
 -- Pariah group contract. Break-back notes name the regression each case prevents.
--- The sr branch is a proposed integration: the packet forbids editing the alias.
+-- The sr tests load the real alias, including its route and refusal messages.
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
 local tableContains = table.contains
 local fileOk, fileErr = pcall(function()
 local LEVI = "src_new/scripts/levi_ataxia/levi/"
 local GROUP = LEVI .. "levi_scripts/pariah/002_Pariah_Group.lua"
+local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua"
+local function read(path)
+  local f = assert(io.open(path, "r"), path)
+  local source = f:read("*a")
+  f:close()
+  return source
+end
+local function sr()
+  local source = assert(read(ALIAS):match("%]%]%-%-\r?\n(.*)$"), "missing Mudlet header")
+  assert(loadstring(source, "=" .. ALIAS))()
+end
 local sent, echoed, affs, calls, frame, skips, holds
 local armsOut = false
 local function reset()
@@ -17,6 +28,7 @@ local function reset()
   ataxiaTemp, tAffs = {}, {}
   pariah = nil
   tdeliverance, reboundHold, ataxia_proneShieldHolding, ataxia_proneShieldHeldSay = nil, nil, nil, nil
+  ataxia_pvpPress, ataxia_pvpEnd, ataxia_pvpRoute, ataxia_pvpRefuse = nil, nil, nil, nil
   armsOut = false
   send = function(s) sent[#sent + 1] = s end
   leviEcho = function(_, s) echoed[#echoed + 1] = s end
@@ -48,12 +60,27 @@ local Q1, QN = "queue addclearfull free ", "queue add free "
 
 describe("pariah group: rungs", function()
   -- Break-back: shield handling must beat every damage/support branch and needs no epitaph.
-  it("shield wins over ready virulence and an unprepared blade", function()
-    reset(); ready(); aff("shield")
+  it("shield wins over ready virulence when the blade is prepared", function()
+    reset(); ready(); aff("shield"); pariah.state.bladePrepared = true
     run()
     expect(last()).toBe(QN .. "trace fissure Bob")
     expect(frame.pick).toBe("rung 1 fissure")
     expect(#sent).toBe(3)
+  end)
+  -- Break-back: never trace with a clean knife (the game refuses it), and never
+  -- stamp preparation on submission; let blood instead.
+  it("shield and an unprepared blade let blood, then trace once preparation is confirmed", function()
+    reset(); ready(); aff("shield")
+    combatQueue = function() return "parry head;" end
+    run()
+    expect(sent[1]).toBe("parry head")
+    expect(last()).toBe(QN .. "crux let me")
+    expect(frame.pick).toBe("rung 1 let blood")
+    for _, s in ipairs(sent) do expect(s:find("trace", 1, true)).toBeNil() end
+    expect(pariah.state.bladePrepared).toBeFalse()
+    frame = {}
+    pariah.state.bladePrepared = true; sent = {}; run()
+    expect(last()).toBe(QN .. "trace fissure Bob")
   end)
   -- Break-back: do not copy solo's exposure gate or miss an available conversion.
   it("ready virulence uses the existing plague helper and no exposure requirement", function()
@@ -123,9 +150,24 @@ describe("pariah group: holds and guard order", function()
       reset(); row[2](); run()
       expect(#sent).toBe(0); expect(#calls).toBe(0); expect(#holds).toBe(1)
       expect(holds[1]:find(row[3], 1, true) ~= nil).toBeTrue()
-      expect(#echoed > 0).toBeTrue()
+      local quiet = row[1] == "balance" or row[1] == "equilibrium" or row[1] == "rebound"
+      expect(#echoed > 0).toBe(not quiet)
     end)
   end
+  -- Break-back: repeated recovery/rebound presses must log without main-window spam.
+  it("balance, equilibrium and rebound holds stay quiet with the recorder on or off", function()
+    local setups = {
+      function() gmcp.Char.Vitals.bal = "0" end,
+      function() gmcp.Char.Vitals.eq = "0" end,
+      function() reboundHold = { gate = function() return true end } end,
+    }
+    for _, setup in ipairs(setups) do
+      reset(); setup(); run(); run()
+      expect(#holds).toBe(2); expect(#echoed).toBe(0)
+      ataxiaWhy = nil; run(); run()
+      expect(#echoed).toBe(0); expect(#sent).toBe(0); expect(#calls).toBe(0)
+    end
+  end)
   -- Break-back: later guards must never hide the first cause or run side effects early.
   it("ordered guards report the earliest failing guard", function()
     for i = 1, #cases do
@@ -147,11 +189,38 @@ describe("pariah group: holds and guard order", function()
     { "arms and timer", function() armsOut = true; ready(); pariah.state.virulenceTimer = 99 end, "both arms" },
   }
   for _, row in ipairs(late) do
-    -- Break-back for EACH late hold: discard the prefix and all offensive queue entries.
+    -- Break-back: only Deliverance and target changes discard the defensive prefix.
     it(row[1] .. " holds after combatQueue with a reason", function()
-      reset(); row[2](); run()
-      expect(#sent).toBe(0); expect(#holds).toBe(1)
+      reset()
+      combatQueue = function() return "parry head;" end
+      local discard = row[1] == "Deliverance" or row[1] == "target change"
+      ataxiaWhy.hold = function(_, reason)
+        expect(#sent).toBe(discard and 0 or 1)
+        if not discard then expect(sent[1]).toBe("parry head") end
+        holds[#holds + 1] = reason
+      end
+      row[2](); run()
+      expect(#sent).toBe(discard and 0 or 1); expect(#holds).toBe(1)
+      if not discard then expect(sent[1]).toBe("parry head") end
       expect(holds[1]:find(row[3], 1, true) ~= nil).toBeTrue()
+      expect(#echoed > 0).toBeTrue()
+    end)
+  end
+  -- Break-back: every helper guard must preserve pre; canVirulence needs checkAffList.
+  local missing = { "state", "canVirulence", "doVirulence", "haveAff", "checkAffList" }
+  for _, name in ipairs(missing) do
+    it("missing " .. name .. " sends the prefix before holding", function()
+      reset(); ataxia.settings.separator = "::"
+      combatQueue = function() return "parry head::" end
+      if name == "haveAff" or name == "checkAffList" then _G[name] = nil else pariah[name] = nil end
+      ataxiaWhy.hold = function(_, reason)
+        expect(#sent).toBe(1); expect(sent[1]).toBe("parry head")
+        holds[#holds + 1] = reason
+      end
+      run()
+      expect(#sent).toBe(1)
+      expect(holds[1]:find("not loaded", 1, true) ~= nil).toBeTrue()
+      expect(#echoed > 0).toBeTrue()
     end)
   end
 end)
@@ -190,7 +259,7 @@ describe("pariah group: queue and decision log", function()
   -- Break-back: combatQueue's pick must not hide the selected group rung.
   it("every rung logs a reason and retains combatQueue's choice as TAKEN", function()
     local setups = {
-      function() aff("shield") end, function() ready() end,
+      function() aff("shield"); pariah.state.bladePrepared = true end, function() ready() end,
       function() end, function() ready(); pariah.state.virulenceTimer = 99 end,
     }
     for i, setup in ipairs(setups) do
@@ -241,37 +310,37 @@ describe("pariah group: queue and decision log", function()
   end)
 end)
 
-describe("pariah group: proposed sr integration (alias file unchanged)", function()
-  local branch = [[
-if gmcp.Char.Status.class == "Pariah" then
-  if pariah_groupDispatch then
-    if ataxia_pvpRoute then ataxia_pvpRoute("pariah_groupDispatch", "group damage and plague support") end
-    pariah_groupDispatch()
-  else
-    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: Pariah group script (pariah/002) is not loaded") end
-    ataxiaEcho("sr: Pariah group script (pariah/002) is not loaded.")
-  end
-end
-]]
+describe("pariah group: real sr integration", function()
   -- Break-back: this branch must route only Pariah and expose its route to the decision log.
-  it("proposed branch routes Pariah and leaves another class alone", function()
+  it("real alias routes Pariah and leaves an unsupported class alone", function()
     reset()
-    local route
-    ataxia_pvpRoute = function(name) route = name end
-    local fn = assert(loadstring(branch))
-    fn(); expect(route).toBe("pariah_groupDispatch"); expect(#sent > 0).toBeTrue()
-    gmcp.Char.Status.class, sent, route = "Magi", {}, nil
-    fn(); expect(#sent).toBe(0); expect(route).toBeNil()
+    local route, detail
+    ataxia_pvpRoute = function(name, why) route, detail = name, why end
+    sr(); expect(route).toBe("pariah_groupDispatch"); expect(#sent > 0).toBeTrue()
+    expect(detail).toBe("damage and plague support")
+    gmcp.Char.Status.class, sent, route = "Unknown", {}, nil
+    sr(); expect(#sent).toBe(0); expect(route).toBeNil()
   end)
   -- Break-back: an unloaded script cannot silently swallow sr.
-  it("proposed branch says when the group script is absent", function()
+  it("real alias says when the group script is absent", function()
     reset(); pariah_groupDispatch = nil
     local reason
     ataxia_pvpRefuse = function(text) reason = text end
-    assert(loadstring(branch))()
+    sr()
     expect(#sent).toBe(0)
-    expect(reason:find("pariah/002", 1, true) ~= nil).toBeTrue()
-    expect(echoed[1]:find("not loaded", 1, true) ~= nil).toBeTrue()
+    expect(reason).toBe("sr: the Pariah group script (pariah/002) is not loaded")
+    expect(echoed[1]).toBe(reason .. ".")
+  end)
+end)
+describe("pariah group: dossier", function()
+  -- Break-back: do not send readers to install an existing alias or deny captured hits.
+  it("documents the installed alias and captured Fissure and Sting lines", function()
+    local section = assert(read(".claude/classes/pariah.md"):match("## Group round %(`sr`%)%s*(.*)"))
+    for _, stale in ipairs({ "PARTIAL", "not installed", "NOT RUN", "handoff", "proposed alias", "alias was not edited", "no matching combat execution lines" }) do
+      expect(section:find(stale, 1, true)).toBeNil()
+    end
+    expect(section:find("2026-11-01_claes_runewarden-vs-pariah_loss_WKuEakBZ.txt:1116", 1, true) ~= nil).toBeTrue()
+    expect(section:find("2026-11-01_claes_runewarden-vs-pariah_loss_4c_SeyaA.txt:120", 1, true) ~= nil).toBeTrue()
   end)
 end)
 end)

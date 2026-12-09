@@ -12,6 +12,11 @@ local ok, err = pcall(function()
   local function read(path)
     local f = assert(io.open(path, "r")); local s = f:read("*a"); f:close(); return s
   end
+  local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua"
+  local function sr()
+    local body = assert(read(ALIAS):match("%]%]%-%-\r?\n(.*)$"), "missing Mudlet alias header")
+    assert(loadstring(body, "=" .. ALIAS))()
+  end
   local function reset()
     sent, holds, picks, skips, affs, calls = {}, {}, {}, {}, {}, {}
     frame = {}
@@ -30,6 +35,7 @@ local ok, err = pcall(function()
     dofile(ROOT .. "ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua")
     send = function(s) sent[#sent + 1] = s end
     ataxiaEcho, leviEcho = function() end, function() end
+    ataxia_pvpPress, ataxia_pvpEnd, ataxia_pvpRoute, ataxia_pvpRefuse = nil, nil, nil, nil
     combatQueue = function() calls[#calls + 1] = "combatQueue"; return "" end
     reboundHold = { gate = function(fn)
       expect(fn).toBe(rwdwcGroup_dispatch); calls[#calls + 1] = "rebound"; return false
@@ -58,6 +64,37 @@ local ok, err = pcall(function()
   local function contains(s, part) expect(s:find(part, 1, true) ~= nil).toBeTrue() end
   local function core() affs.asthma, affs.slickness, affs.anorexia, affs.paralysis = true, true, true, true end
   local function main() return sent[#sent] end
+
+  describe("rwdwc group: real sr alias", function()
+    it("routes to the installed round; break-back: missing or misspelled alias branch", function()
+      reset()
+      local routes, presses, endings = {}, {}, {}
+      ataxia_pvpPress = function(key) presses[#presses + 1] = key end
+      ataxia_pvpEnd = function(key) endings[#endings + 1] = key end
+      ataxia_pvpRoute = function(name, why) routes[#routes + 1] = { name, why } end
+      sr()
+      expect(#routes).toBe(1); expect(routes[1][1]).toBe("rwdwcGroup_dispatch")
+      expect(routes[1][2]).toBe("damage with group-support venoms")
+      expect(presses[1]).toBe("sr"); expect(endings[1]).toBe("sr")
+      expect(main()).toBe("queue add free dsl Bob curare kalmia")
+    end)
+    it("refuses a missing dispatcher; break-back: alias errors or silently does nothing", function()
+      reset()
+      local dispatch = rwdwcGroup_dispatch
+      local refused, echoed, routes = {}, {}, {}
+      ataxia_pvpRefuse = function(text) refused[#refused + 1] = text end
+      ataxiaEcho = function(text) echoed[#echoed + 1] = text end
+      ataxia_pvpRoute = function(name) routes[#routes + 1] = name end
+      rwdwcGroup_dispatch = nil
+      local aliasOk, aliasErr = pcall(sr)
+      rwdwcGroup_dispatch = dispatch
+      assert(aliasOk, aliasErr)
+      local reason = "sr: the Runewarden Dual Cutting group script (dwc_runie/007) is not loaded"
+      expect(#refused).toBe(1); expect(refused[1]).toBe(reason)
+      expect(#echoed).toBe(1); expect(echoed[1]).toBe(reason .. ".")
+      expect(#routes).toBe(0); expect(#sent).toBe(0)
+    end)
+  end)
 
   describe("rwdwc group: guards", function()
     local cases = {
@@ -105,6 +142,35 @@ local ok, err = pcall(function()
     end
     it("missing helper holds; break-back: partial queue before a nil helper error", function()
       reset(); runeGroupLock = nil; run(); expect(#sent).toBe(0); contains(holds[1], "helper")
+    end)
+    for _, sep in ipairs({ ";", "::", "" }) do
+      it("paralysis preserves combatQueue prefix with separator '" .. sep .. "'; break-back: attack clears a defensive queue", function()
+        reset(); ataxia.afflictions.paralysis = true; ataxia.settings.separator = sep
+        combatQueue = function() calls[#calls + 1] = "combatQueue"; return "stand" .. sep end
+        -- The paralysis hold must precede helpers and venom selection.
+        runeGroupLock = nil
+        local echoed = {}
+        leviEcho = function(_, text) echoed[#echoed + 1] = text end
+        local result, reason = run()
+        expect(result).toBeFalse(); contains(reason, "paralysed")
+        expect(calls[3]).toBe("combatQueue")
+        expect(#sent).toBe(1); expect(sent[1]).toBe("stand")
+        expect(#holds).toBe(1); contains(holds[1], "paralysed")
+        expect(#echoed).toBe(1); contains(echoed[1], "paralysed")
+        expect(envenomList[1]).toBe("old1"); expect(envenomListTwo[1]).toBe("old2")
+      end)
+    end
+    it("paralysis with no prefix holds; break-back: empty send or queued attack", function()
+      reset(); ataxia.afflictions.paralysis = true
+      run(); expect(table.contains(calls, "combatQueue")).toBeTrue()
+      expect(#sent).toBe(0); contains(holds[1], "paralysed")
+      expect(envenomList[1]).toBe("old1"); expect(envenomListTwo[1]).toBe("old2")
+    end)
+    it("reads paralysis after combatQueue; break-back: stale pre-call check allows an attack", function()
+      reset()
+      combatQueue = function() ataxia.afflictions.paralysis = true; return "stand;" end
+      run(); expect(#sent).toBe(1); expect(sent[1]).toBe("stand"); contains(holds[1], "paralysed")
+      expect(envenomList[1]).toBe("old1"); expect(envenomListTwo[1]).toBe("old2")
     end)
   end)
 
@@ -213,10 +279,31 @@ local ok, err = pcall(function()
       erAff = function(a) affs[a] = nil end
       tarAffed = function(a) affs[a] = true end
       selectString, setBold, fg, deselect, resetFormat = function() end, function() end, function() end, function() end, function() end
-      -- Synthetic RSL sequence: the live RSL sequence still needs capture.
+      -- Synthetic slash landing only; shield RSL jab: kb/raw/logs/ours/2026-10-27_135412_Tabethys.log:9395.
       line, matches = "You slash into Bob with a scimitar.", { "You slash into Bob with a scimitar.", "Bob" }
       dofile("src_new/triggers/levi_ataxia/for_levi/leviticus/double_slash/008_Slash_nolimb.lua")
       expect(affs.asthma).toBeTrue(); expect(#envenomList).toBe(0)
+    end)
+  end)
+
+  describe("rwdwc group: dossier regression", function()
+    it("records installed alias and captured game evidence; break-back: stale integration handoff", function()
+      local doc = read(".claude/classes/runewarden.md")
+      local group = assert(doc:match("## Group round %(`sr`%)\r?\n(.*)"))
+      for _, stale in ipairs({ "PARTIAL", "not installed", "NOT RUN", "Alias branch to add", "handoff" }) do
+        expect(group:find(stale, 1, true)).toBeNil()
+      end
+      expect(doc:find("its alias branch is not installed", 1, true)).toBeNil()
+      contains(group, "154_Group_(All_Classes).lua:154")
+      for _, lineNo in ipairs({ 2043, 9391, 8863 }) do
+        contains(group, "2026-10-27_135412_Tabethys.log:" .. lineNo)
+      end
+      local loopLine = 0
+      for sourceLine in read(FILE):gmatch("[^\n]*\n") do
+        loopLine = loopLine + 1
+        if sourceLine:find("for i, part in ipairs(r.parts) do", 1, true) then break end
+      end
+      contains(group, "then `queue add free` (`:" .. loopLine .. "-" .. (loopLine + 2) .. "`)")
     end)
   end)
 end)

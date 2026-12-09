@@ -162,6 +162,14 @@ function rwdwcGroup_dispatch()
   if tdeliverance == true or target ~= before then
     return hold("Deliverance or target change after combatQueue: " .. tostring(before) .. " -> " .. tostring(target))
   end
+  -- Preserve combatQueue's commands before holding, as in psion/002:400-407.
+  -- Duality, Razeslash and Envenom say Useable paralysed: No (ABADMIN 523:19, 534:15, 539:15).
+  if ataxia.afflictions and ataxia.afflictions.paralysis then
+    local sep = ataxia.settings and ataxia.settings.separator or ";"
+    if sep ~= "" and pre:sub(-#sep) == sep then pre = pre:sub(1, -#sep - 1) end
+    if pre ~= "" then send(pre) end
+    return hold("we are paralysed; combatQueue commands sent: " .. (pre ~= "" and pre or "none"))
+  end
   local d = runeGroupLock
   if not (d and d.hasAff and d.hasLocked and d.selectVenoms and d.selectRSLVenom and ataxia.getWeapon)
       or (affConfigV3 and affConfigV3.enabled and not haveAffV3) then

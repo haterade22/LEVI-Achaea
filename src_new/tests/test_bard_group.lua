@@ -1,6 +1,6 @@
 -- Bard group round. The real Bard helpers and haveAff -> haveAffV3 adapter run here.
 -- Each case names its break-back: the regression that must make it fail.
--- The proposed sr branch is exercised in memory; the released alias is not edited.
+-- The real sr alias is loaded, including its route and missing-script refusal.
 require("mock_mudlet")
 local before = {}
 for k, v in pairs(_G) do before[k] = v end
@@ -9,6 +9,12 @@ local tableContains = table.contains
 local fileOk, fileErr = pcall(function()
 local LEVI = "src_new/scripts/levi_ataxia/levi/"
 local GROUP = LEVI .. "levi_scripts/bard/002_Bard_Group.lua"
+local ALIAS = "src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua"
+local function aliasBody()
+  local f = assert(io.open(ALIAS, "r"), ALIAS)
+  local source = f:read("*a"); f:close()
+  return assert(loadstring(assert(source:match("%]%]%-%-\r?\n(.*)$")), "=" .. ALIAS))
+end
 local sent, echoed, affs, reads, cqCalls, log, frame
 local function reset()
   sent, echoed, affs, reads, cqCalls = {}, {}, {}, {}, 0
@@ -16,6 +22,8 @@ local function reset()
   ataxia = { settings = { separator = ";" }, playersHere = { "Bob", "Ada" }, afflictions = {} }
   gmcp = { Char = { Status = { class = "Bard" }, Vitals = { bal = "1", eq = "1" } } }
   reboundHold, ataxia_proneShieldHolding, ataxia_proneShieldHeldSay = nil, nil, nil
+  ataxia_selfArmsOut = function() return false end
+  ataxia_pvpPress, ataxia_pvpEnd, ataxia_pvpRoute, ataxia_pvpRefuse = nil, nil, nil, nil
   tdeliverance, bard, bard_groupDispatch = nil, nil, nil
   bladefinale, bardsunset, bardsunrise, bardtempo = false, false, false, "front"
   bardtemposequence, bardtempostance = 0, "none"
@@ -164,6 +172,7 @@ describe("bard group: ordered guards", function()
         combatQueue = function() cqCalls = cqCalls + 1; target = "Ada"; return "stand;" end
       end, "target changed", 1 },
     { "paralysis after combatQueue", function() ataxia.afflictions.paralysis = true end, "paralysed", 1 },
+    { "both arms out", function() ataxia_selfArmsOut = function() return true end end, "both arms", 1 },
   }
   for _, row in ipairs(guards) do
     local c = row
@@ -179,6 +188,58 @@ describe("bard group: ordered guards", function()
       expect(bard.state.lastRefrain).toBeNil()
     end)
   end
+  -- Break-back: dropping pre on paralysis loses combatQueue's pending defence.
+  it("sends the combatQueue prefix before holding for paralysis", function()
+    reset(); logging(); ataxia.afflictions.paralysis = true
+    ataxia.settings.separator = "::"
+    combatQueue = function()
+      cqCalls = cqCalls + 1
+      ataxiaWhy.pick("parry", "parry left leg")
+      return "parry left leg::"
+    end
+    ataxiaWhy.hold = function(fmt, ...)
+      expect(sent[1]).toBe("parry left leg")
+      log.holds[#log.holds + 1] = string.format(fmt, ...)
+    end
+    local ok, why = bard_groupDispatch()
+    expect(ok).toBeNil(); expect(why).toContain("paralysed")
+    expect(cqCalls).toBe(1); expect(#sent).toBe(1)
+    expect(sent[1]).toBe("parry left leg")
+    expect(#log.holds).toBe(1)
+    expect(ataxiaTemp.bardGroup).toBeNil()
+    expect(bard.state.lastRefrain).toBeNil()
+    expect(envenomList[1]).toBe("old-venom")
+  end)
+  -- Break-back: no arm guard queues attacks; an early arm guard drops pre.
+  it("checks both arms after combatQueue and its prefix send, then holds", function()
+    reset(); logging()
+    combatQueue = function() cqCalls = cqCalls + 1; return "parry right leg;" end
+    local checked = false
+    ataxia_selfArmsOut = function()
+      expect(cqCalls).toBe(1); expect(sent[1]).toBe("parry right leg")
+      checked = true
+      return true
+    end
+    local ok, why = bard_groupDispatch()
+    expect(checked).toBeTrue()
+    expect(ok).toBeNil(); expect(why).toContain("both arms")
+    expect(#sent).toBe(1); expect(#log.holds).toBe(1)
+    expect(ataxiaTemp.bardGroup).toBeNil()
+    expect(bard.state.lastRefrain).toBeNil()
+    expect(envenomList[1]).toBe("old-venom")
+  end)
+  -- Break-back: omitting the shared reporter loses its remaining-time message.
+  it("reports a prone-shield hold through the shared helper before returning", function()
+    reset(); logging()
+    ataxia_proneShieldHolding = function() return true end
+    local said = {}
+    ataxia_proneShieldHeldSay = function(what) said[#said + 1] = what end
+    local ok, why = bard_groupDispatch()
+    expect(ok).toBeNil(); expect(why).toContain("prone-shield")
+    expect(#said).toBe(1); expect(said[1]).toBe("the bard group round")
+    expect(#sent).toBe(0); expect(cqCalls).toBe(0)
+    expect(#log.holds).toBe(1)
+  end)
   -- Break-back: a missing helper silently returns or throws instead of explaining the missing script.
   it("missing solo helpers hold with a reason", function()
     reset(); bard = nil
@@ -267,27 +328,38 @@ describe("bard group: queue and decision log", function()
   end)
 end)
 
-describe("bard group: proposed alias branch (not installed)", function()
-  local proposed = [[
-if gmcp.Char.Status.class == "Bard" then
-  if bard_groupDispatch then
-    if ataxia_pvpRoute then ataxia_pvpRoute("bard_groupDispatch", "damage and support") end
-    bard_groupDispatch()
-  else
-    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Bard group script (bard/002) is not loaded") end
-    ataxiaEcho("sr: the Bard group script (bard/002) is not loaded.")
-  end
-end
-]]
-  -- Break-back: the wrong class condition or entry name makes the prospective alias fail.
-  it("routes Bard, reports missing script, ignores other classes", function()
-    reset(); ataxia_pvpRoute, ataxia_pvpRefuse = nil, nil
-    local branch = assert(loadstring(proposed))
-    branch(); expect(last()).toBe(QN .. "blade flick Bob paean")
-    sent = {}; bard_groupDispatch = nil; branch()
-    expect(#sent).toBe(0); expect(echoed[#echoed]).toContain("bard/002")
-    gmcp.Char.Status.class = "Psion"; local n = #echoed; branch()
-    expect(#echoed).toBe(n); expect(#sent).toBe(0)
+describe("bard group: real sr alias", function()
+  -- Break-back: deleting the real Bard branch or changing its route fails this case.
+  it("routes Bard through the installed alias and names the route", function()
+    reset()
+    local route, detail, pressed, ended, refused
+    ataxia_pvpRoute = function(name, why) route, detail = name, why end
+    ataxia_pvpPress = function(name) pressed = name end
+    ataxia_pvpEnd = function(name) ended = name end
+    ataxia_pvpRefuse = function(why) refused = why end
+    aliasBody()()
+    expect(route).toBe("bard_groupDispatch"); expect(detail).toBe("damage and support")
+    expect(pressed).toBe("sr"); expect(ended).toBe("sr"); expect(refused).toBeNil()
+    expect(last()).toBe(QN .. "blade flick Bob paean")
+  end)
+  -- Break-back: losing either the refusal log or echo fails with the dispatcher absent.
+  it("reports the exact refusal when the Bard dispatch function is nil", function()
+    reset(); bard_groupDispatch = nil
+    local route, refused
+    ataxia_pvpRoute = function(name) route = name end
+    ataxia_pvpRefuse = function(why) refused = why end
+    aliasBody()()
+    expect(route).toBeNil(); expect(#sent).toBe(0)
+    expect(refused).toBe("sr: the Bard group script (bard/002) is not loaded")
+    expect(echoed[#echoed]).toBe("sr: the Bard group script (bard/002) is not loaded.")
+  end)
+  -- Break-back: an unconditional Bard branch also dispatches an unrelated class.
+  it("does not route an unrelated class to Bard", function()
+    reset(); gmcp.Char.Status.class = "Unknown"
+    local called = false
+    bard_groupDispatch = function() called = true end
+    aliasBody()()
+    expect(called).toBeFalse(); expect(#sent).toBe(0); expect(#echoed).toBe(0)
   end)
 end)
 end)
