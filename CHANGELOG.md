@@ -46,9 +46,23 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
   true if any stops, `stop_look` says which, so a stop at 40 does not vanish at 80.
 - **7.** Tests that could not fail: `TrialRows` screens have their own stamps and options (a guard on `today_top` was untested);
   the "no insights" test sets `lastOffered`; the Restoration test covers a safe health of 0; globals are restored in `trial()`.
+- **Third round (review of 6da8eeb1).**
+  - **Cape without bands (HIGH).** The cape's guards read band fields, which exist only when the bands ran. With the band ranking off
+    (the trial's off arm, `mnem bands off`, a player with no analysis) the cape claimed Death's Demise beside Gravedigger and Corrupted
+    Blood beside Hyperfixate; this was wrong before v4.7.644 too. `021` now reads what `scoreBoon` writes (a flag "pointless beside",
+    a part "costs ... and you are not immune") plus the Costly tag, in both orders and on both paths: the RECOMMEND if it is neither
+    blocked nor harmful, else the first row that is neither, else (bands on) a harmless band-0 option, else NO claim (strict: a
+    permanent affliction lasts the climb, the stack builds again).
+  - The armed notice says "no claim -- <reason>" with the time left when there is no pick.
+  - `_lastAdvice` is stamped with `getEpoch` and used by the cape only when it is not older than the open screen.
+  - `mnem end` (`002` `_endLocal`) keeps `bandRankRun` through its reset: the next ripple carries the arm, no second draw.
+  - `mnem bands` shows "(this wade: ...)" only inside a wade (the test of `bandRankOn`).
+  - A wade whose first screen was "default" stays default (`history.bandNoTrial`); the next wade draws.
+  - Comment of the end of the arm corrected (004 `onRunEnd` -> `M.bandArmEnd`); README: the open case of a pause at ripple 0 also with
+    reporting on and in the same session.
 
 How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
-`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-61).
+`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-62).
 
 ---
 

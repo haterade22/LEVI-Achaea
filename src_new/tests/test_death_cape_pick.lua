@@ -1163,7 +1163,126 @@ describe("the cape's claim never takes a harm when a harmless option is there", 
     ataxia.settings.mnemBandRank, ataxiaWades = real.set, real.wades
     assert(ok, err)
     local out = printed()
-    expect(out:find("claims Hyperfixate (the RECOMMEND Inflammable is costly", 1, true) ~= nil).toBeTrue()
+    expect(out:find("claims Hyperfixate (the RECOMMEND Inflammable is not claimed", 1, true) ~= nil).toBeTrue()
+  end)
+end)
+
+
+-- Review of 6da8eeb1 (1): the guards read band fields, which exist only when the bands ran. With the band ranking off (the trial's
+-- off arm, `mnem bands off`, a player with no analysis) the cape claimed Death's Demise beside Gravedigger and Corrupted Blood
+-- beside Hyperfixate (also before v4.7.644). Same rules in BOTH orders, REAL scorer and seed; entries named "Test ..." are
+-- modelled on the seed's texts. The screen of the last case is the fixture "w6 r17 s0" of test_boon_bands.lua.
+describe("the cape's claim in both orders (bands on and off)", function()
+  local function claimOf(bands, claims, lib, offer, summaryFirst)
+    reset(claims)
+    for n, rec in pairs(lib or {}) do M.history.boonLibrary[n] = rec end
+    local real = { set = ataxia.settings.mnemBandRank, echo = M.echo, lastOffered = M.run.lastOffered, wades = ataxiaWades }
+    local name, why
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = bands
+      ataxiaWades = nil
+      M.echo = function() end
+      M.run.lastOffered = offer
+      M._lastAdvice = nil
+      if summaryFirst then M.offerSummary(offer) end
+      name, why = C.recommendation()
+    end)
+    ataxia.settings.mnemBandRank, M.echo, M.run.lastOffered, ataxiaWades = real.set, real.echo, real.lastOffered, real.wades
+    assert(ok, err)
+    return name, why
+  end
+  local function eachOrder(f)
+    for _, bands in ipairs({ false, true }) do
+      for _, first in ipairs({ true, false }) do f(bands, first, "bands " .. tostring(bands) .. ", summary first " .. tostring(first)) end
+    end
+  end
+  local CONFUSION = { ["Test Clarity"] = { description = "You are immune to the confusion affliction." } }
+
+  it("Gravedigger held, {Death's Demise, Hyperfixate} with confusion immunity: Hyperfixate", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger", "Test Clarity" }, CONFUSION, { "Death's Demise", "Hyperfixate" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("Hyperfixate (" .. tag .. ")")
+    end)
+  end)
+
+  it("Gravedigger held, {Death's Demise}: no claim", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+    end)
+  end)
+
+  it("Gravedigger held, {Death's Demise, Inflammable}: no claim (the permanent shivering is strict: no other option, no claim)", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise", "Inflammable" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+    end)
+  end)
+
+  it("Hyperfixate held, {Corrupted Blood, Hyperfixate}: Hyperfixate, not the permanent nausea", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Hyperfixate" }, nil, { "Corrupted Blood", "Hyperfixate" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("Hyperfixate (" .. tag .. ")")
+    end)
+  end)
+
+  it("{Corrupted Cold, Corrupted Current, Snowflake, Restoration} (w6 r17 s0): Restoration, no Corrupted boon", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Acrobat", "Cleave" }, nil, { "Corrupted Cold", "Corrupted Current", "Snowflake", "Restoration" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("Restoration (" .. tag .. ")")
+    end)
+  end)
+end)
+
+
+-- Review of 6da8eeb1 (2): the armed notice with no pick said "claims the RECOMMEND"; (3): `_lastAdvice` is saved with `ataxia` and
+-- comes back at load, so a later screen with the same options could use an old advice.
+describe("the cape's armed notice and the age of the advice", function()
+  it("2: with no pick the armed notice says 'no claim' and why, with the time left", function()
+    reset({ "Gravedigger" })
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades }
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = false
+      ataxiaWades = nil
+      vitals(10000)
+      kills(38, 10000)
+      mock.echoed_lines = {}
+      screen({ "Death's Demise" })
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades = real.set, real.wades
+    assert(ok, err)
+    local out = printed()
+    expect(out:find("cape pick: no claim -- no clean RECOMMEND", 1, true) ~= nil).toBeTrue()
+    expect(out:find("s left", 1, true) ~= nil).toBeTrue()
+    expect(out:find("claims the RECOMMEND", 1, true) == nil).toBeTrue()
+  end)
+
+  it("3: an advice that is older than the open screen is not used; a fresh one is", function()
+    reset()
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades, lastOffered = M.run.lastOffered }
+    local got = {}
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = false
+      ataxiaWades = nil
+      local offer = { "Argent Scales", "Adroit" }
+      vitals(10000)
+      kills(38, 10000)
+      screen(offer)                                       -- the screen opens now (sc.at = clock)
+      local rk = M.rankOffer(offer)
+      got.top, got.other = rk[1].name, rk[2].name
+      local function advice(at)
+        return { list = offer, ranked = { rk[2], rk[1] }, at = at, recommend = rk[2].name }
+      end
+      M._lastAdvice = advice(clock - 500)                 -- from an earlier session or screen
+      got.stale = C.recommendation()
+      M._lastAdvice = advice(clock + 1)                   -- the summary of this screen
+      got.fresh = C.recommendation()
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades, M.run.lastOffered = real.set, real.wades, real.lastOffered
+    assert(ok, err)
+    expect(got.stale).toBe(got.top)
+    expect(got.fresh).toBe(got.other)
+    expect(got.top ~= got.other).toBeTrue()
   end)
 end)
 

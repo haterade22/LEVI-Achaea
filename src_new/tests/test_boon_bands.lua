@@ -743,6 +743,27 @@ describe("the live trial", function()
       assert(ok, err)
     end)
   end)
+
+  -- Review of 6da8eeb1 (6): a wade whose first screen got "default" (a failed read of insights.json is cached as {} for 300 s, or
+  -- there is no file yet) could draw an arm at a later screen of the same wade.
+  it("a wade whose first screen was 'default' stays default; the next wade draws", function()
+    trial(function()
+      fresh("Magi")
+      local ins = {}
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return ins end }
+      local a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("default")
+      ins = { bstat = {} }                             -- the analysis is there now
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("default") -- the same wade: no draw
+      expect(M.history.bandTrial).toBeNil()
+      expect(M.history.bandArm).toBeNil()
+      fresh("Magi")                                    -- the next wade (a start line)
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(true); expect(h).toBe("trial")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+    end)
+  end)
 end)
 
 -- PARITY: generated from the debate's screens.json (lv-boon-debate/.tmp/debate/boons/sim) by a one-off script that ranks each

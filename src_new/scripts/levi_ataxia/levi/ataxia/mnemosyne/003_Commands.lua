@@ -238,6 +238,8 @@ function M.command(rest)
     local h = M.history
     local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
     if arm == nil and a and a.run == h.run and not a.ended and type(a.arm) == "boolean" then arm = a.arm end
+    -- The same in-wade test as 014 M.bandRankOn: outside a wade the next wade may get today's sort.
+    if not (run.active or (ataxiaBasher and ataxiaBasher.inMnemosyne)) then arm = nil end
     local trialOn = false
     if set == nil then
       local R = ataxiaWades

@@ -833,6 +833,38 @@ describe("a paused climb keeps its run number over a restart", function()
   end)
 
 
+  -- Review of 6da8eeb1 (4): `mnem end` inside the tower (002 _endLocal -> _resetRun) cleared `run.bandRankRun`; the next ripple made
+  -- a new number, bandArmCarry saw no "used" and a rippled arm and left it, and the next screen drew a second arm in the same wade.
+  it("mnem end inside the tower keeps the wade's arm: the next ripple carries it, no second draw", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)     -- draw 2: counter 3
+      M.onRipple("5")
+      M._endLocal()
+      M.onRipple("6")
+      expect((M.bandRankOn(true))).toBe(false)     -- the same arm
+      expect(M.history.bandTrial[cell]).toBe(3)
+    end)
+  end)
+
+
+  -- Review of 6da8eeb1 (5): `mnem bands` showed "(this wade: ...)" from the history's arm with no in-wade test.
+  it("mnem bands says nothing of this wade's arm outside a wade", function()
+    bandCase(function(cell)
+      M.history.bandTrial[cell] = 3
+      expect((M.bandRankOn(true))).toBe(true)
+      M.run.bandRank, M.run.active = nil, false
+      ataxiaBasher.inMnemosyne = false
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "this wade")).toBeFalse()
+      ataxiaBasher.inMnemosyne = true                -- in the tower again (a reload gap): the arm is this wade's
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "(this wade: on)")).toBeTrue()
+    end)
+  end)
+
+
   it("a pause (WADE STILL) does not end the wade's arm", function()
     bandCase(function(cell)
       expect((M.bandRankOn(true))).toBe(false)

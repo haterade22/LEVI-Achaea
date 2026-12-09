@@ -154,8 +154,12 @@ function M._startLocal()
 end
 
 function M._endLocal()
+  -- `mnem end` (this) is no end of the wade that the game shows: its trial arm and the number it was drawn under go through the
+  -- reset, or the next ripple's new number finds no "used" arm (014 M.bandArmCarry) and the next screen draws a second one.
+  local arm, armRun, armSaid = M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid
   M.run.active = false
   M._resetRun()
+  M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid = arm, armRun, armSaid
   if M._climbEnd then M._climbEnd() end
 end
 

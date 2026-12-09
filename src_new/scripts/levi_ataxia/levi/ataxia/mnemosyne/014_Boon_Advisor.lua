@@ -1447,9 +1447,18 @@ function M.bandRankOn(draw)
   if not (inWade and type(h) == "table") then return false, "no wade" end
   local key = tonumber(h.run) or 0
   local a = type(h.bandArm) == "table" and h.bandArm or nil
-  -- An arm whose wade has ended (007 _climbEnd) is absent: a start line missed after the end leaves the next wade with the same number.
+  -- An arm whose wade has ended (004 onRunEnd -> M.bandArmEnd) is absent: a start line missed after the end leaves the next wade with the same number.
   if not (a and a.run == key and not a.ended) then
-    if not analysisHere() then return false, "default" end
+    -- A wade whose first screen had no analysis stays without the trial: a failed read of insights.json caches {} for 300 s, and the
+    -- file can come later. One decision a wade (`history.bandNoTrial` = its number); a stored arm above always wins.
+    if h.bandNoTrial == key then return false, "default" end
+    if not analysisHere() then
+      if draw then
+        h.bandNoTrial = key
+        if M._historySave then pcall(M._historySave) end
+      end
+      return false, "default"
+    end
     if not draw then
       run.bandRank, run.bandRankRun = nil, nil
       return false, "trial"
@@ -1761,7 +1770,7 @@ offerSummaryBody = function(list, opts)
   -- `recommend` is the name the cape pick (021) claims; false when every option has a problem. `mnem advise` (noRecord) ranks with no
   -- draw, in today's order: it must not become the cape's advice (review of e183acac).
   if not (opts and opts.noRecord) then
-    M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
+    M._lastAdvice = { list = list, ranked = ranked, at = (getEpoch and getEpoch()) or os.time(),
                       recommend = (not allBlocked) and best.name or false,
                       blockedWhy = allBlocked and best.blocked or nil }
   end

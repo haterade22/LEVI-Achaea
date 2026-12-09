@@ -603,58 +603,83 @@ function C.onClaimRefused(text)
 end
 
 -- The cape's AUTOMATIC claim never takes a permanent harm, or ends the cape's life-steal, when a harmless option is there (the
--- release session, 2026-12-09; the RECOMMEND that the screen shows stays as the advisor ranks it). An option is NOT harmless when
---   * its band-0 reason is "pointless beside ...": Death's Demise beside Gravedigger or the reverse (Death's Demise ends the
---     cape's life-steal, 010), or
---   * it carries an affliction cost that we are not immune to (a scoreBoon part "costs ... and you are not immune", or the Costly
---     tag): Inflammable with burning immunity held is band 0 by "nothing new" and still gives permanent shivering.
-local function harmful(r)
-  local dead = r.bandInfo and r.bandInfo.dead
-  if type(dead) == "string" and dead:find("^pointless beside") then return true end
-  if r.bandInfo and r.bandInfo.costly then return true end
-  for _, p in ipairs(type(r.parts) == "table" and r.parts or {}) do
-    if type(p.why) == "string" and p.why:find("^costs .* and you are not immune$") then return true end
+-- release session, 2026-12-09; the RECOMMEND that the screen shows stays as the advisor ranks it). It reads what `scoreBoon`
+-- writes, so it holds with the band ranking on AND off (the guards read band fields only, and with the bands off the cape claimed
+-- Death's Demise beside Gravedigger and Corrupted Blood beside Hyperfixate; also before v4.7.644). An option is HARMFUL when
+--   * a flag says "pointless beside ...": Death's Demise beside Gravedigger or the reverse (Death's Demise ends the cape's
+--     life-steal, 010), or
+--   * a score part says "costs ... and you are not immune": a permanent affliction (Inflammable with burning immunity held gives
+--     permanent shivering; Corrupted Blood permanent nausea), or
+--   * the band Costly tag is set (bands on).
+-- The rule is strict (the maintainer, 2026-12-09): with no harmless option there is NO claim; the stack builds again with kills,
+-- a permanent affliction lasts the climb.
+local function harmReason(r)
+  for _, f in ipairs(type(r.flags) == "table" and r.flags or {}) do
+    if type(f) == "string" and f:find("^pointless beside") then return "it ends the cape's life-steal (" .. f .. ")" end
   end
-  return false
+  for _, p in ipairs(type(r.parts) == "table" and r.parts or {}) do
+    if type(p.why) == "string" and p.why:find("^costs .* and you are not immune$") then
+      return "it " .. p.why
+    end
+  end
+  local dead = r.bandInfo and r.bandInfo.dead
+  if type(dead) == "string" and dead:find("^pointless beside") then return "it ends the cape's life-steal (" .. dead .. ")" end
+  if r.bandInfo and r.bandInfo.costly then return "it is costly (" .. tostring(r.bandInfo.costly) .. ")" end
+  return nil
 end
 
--- With no clean RECOMMEND, or a costly one: the first ranked option that only the bands block (014 applyBands: band 0,
--- `bandBlocked`) and that is not `harmful`, or nil. The cape stack (a third of max health) is lost with no claim, and a
--- redundant option costs less. A block from scoreBoon (a conflict with a boon we hold) is never taken.
+-- With the bands on and no usable row: the first ranked option that only the bands block (014 applyBands: band 0, `bandBlocked`)
+-- and that is not harmful, or nil. A block from scoreBoon (a conflict with a boon we hold) is never taken.
 local function bandZeroPick(ranked)
   for _, r in ipairs(type(ranked) == "table" and ranked or {}) do
-    if r.bandBlocked and type(r.name) == "string" and not harmful(r) then return r.name end
+    if r.bandBlocked and type(r.name) == "string" and not harmReason(r) then return r.name end
   end
   return nil
 end
 
-local function rowOf(ranked, name)
-  for _, r in ipairs(type(ranked) == "table" and ranked or {}) do
-    if type(r.name) == "string" and baseName(r.name) == baseName(name) then return r end
+-- The pick of a ranked offer, in either order: the RECOMMEND (the best row nothing blocks) when it is not harmful; else the
+-- first row that is neither blocked nor harmful; else, with the bands on, a harmless band-0 option. Returns name and reason, or
+-- nil and the reason of the refusal.
+local function capePick(M, ranked)
+  local best, _, allBlocked = M.recommendOf(ranked)
+  if not best then return nil, "nothing on the screen to score" end
+  local why
+  if not allBlocked then
+    why = harmReason(best)
+    if not why then return best.name end
   end
-  return nil
+  for _, r in ipairs(ranked) do
+    if not r.blocked and not harmReason(r) and type(r.name) == "string" and r ~= best then
+      return r.name, "the RECOMMEND " .. best.name .. " is not claimed (" .. tostring(why) .. "); " .. r.name
+        .. " is harmless and keeps the cape stack"
+    end
+  end
+  local zero = bandZeroPick(ranked)
+  if zero then
+    if allBlocked then return zero, "every option is band 0; " .. zero .. " keeps the cape stack" end
+    return zero, "the RECOMMEND " .. best.name .. " is not claimed (" .. tostring(why) .. "); " .. zero
+      .. " costs nothing and keeps the cape stack"
+  end
+  if allBlocked then return nil, "no clean RECOMMEND: " .. tostring(best.blocked or "every option has a problem") end
+  return nil, "no clean RECOMMEND: " .. best.name .. " is not claimed (" .. tostring(why) .. ") and nothing harmless is left"
 end
 
 -- The option the advisor marks RECOMMEND among the options of the open screen, or nil and the reason. A
 -- second pick has fewer options than the advice printed for the screen: the advisor ranks those left.
--- With every option blocked by the bands alone: the first of the band order, and the reason as the second value.
+-- A pick that is not the plain RECOMMEND comes with its reason as the second value (see capePick).
 function C.recommendation()
   local M = MN()
   if not (M and M.rankOffer and M.recommendOf) then return nil, "the boon advisor is not loaded" end
   local sc = C.st().screen
   local list = (sc and sc.open and sc.names) or (M.run and M.run.lastOffered)
   if type(list) ~= "table" or #list == 0 then return nil, "no offer on record" end
-  local name, because, ranked
+  local ranked
   local adv = M._lastAdvice
-  if type(adv) == "table" and adv.list and adv.recommend ~= nil and M._sameOffer and M._sameOffer(list, adv.list) then
+  -- The summary's advice is used when it belongs to the open screen: `_lastAdvice` is saved with `ataxia` and comes back at load,
+  -- so an advice that is older than the screen (014 stamps it with getEpoch) is another screen's, whatever its options.
+  local fresh = type(adv) == "table" and (not (sc and sc.open) or (tonumber(adv.at) or 0) >= (tonumber(sc.at) or 0))
+  if fresh and adv.list and type(adv.ranked) == "table" and #adv.ranked > 0 and M._sameOffer and M._sameOffer(list, adv.list) then
     ranked = adv.ranked
-    if not adv.recommend then
-      name = bandZeroPick(ranked)
-      if not name then return nil, "no clean RECOMMEND: " .. tostring(adv.blockedWhy or "every option has a problem") end
-      because = "every option is band 0; " .. name .. " keeps the cape stack"
-    else
-      name = adv.recommend
-    end
   else
     -- The boon bands trial (014): the offer screen is open, so draw the wade's arm here if the summary has not yet done it
     -- (a cape claim can run before the summary). The summary then reads the same arm; a wade has one arm either way.
@@ -667,26 +692,9 @@ function C.recommendation()
     ok, ranked = pcall(M.rankOffer, list, nil, nil, bands)
     if not ok then return nil, "the advisor failed (" .. tostring(ranked) .. ")" end
     if type(ranked) ~= "table" or #ranked == 0 then return nil, "nothing on the screen to score" end
-    local best, _, allBlocked = M.recommendOf(ranked)
-    if not best then return nil, "nothing on the screen to score" end
-    if allBlocked then
-      name = bandZeroPick(ranked)
-      if not name then return nil, "no clean RECOMMEND: " .. tostring(best.blocked or "every option has a problem") end
-      because = "every option is band 0; " .. name .. " keeps the cape stack"
-    else
-      name = best.name
-    end
   end
-  -- A costly RECOMMEND (band 0.5: a permanent affliction we are not immune to, no healing from moss and potash, no shields) is
-  -- not taken by the automatic claim while a harmless option that only the bands block is on the screen.
-  local chosen = rowOf(ranked, name)
-  if not because and chosen and chosen.band == 0.5 then
-    local alt = bandZeroPick(ranked)
-    if alt then
-      because = "the RECOMMEND " .. name .. " is costly (band 0.5); " .. alt .. " costs nothing and keeps the cape stack"
-      name = alt
-    end
-  end
+  local name, because = capePick(M, ranked)
+  if not name then return nil, because end
   -- What is claimed must be an option still offered (the advisor names a boon without its "(ECHO)").
   for _, n in ipairs(list) do
     if baseName(n) == baseName(name) then return name, because end
@@ -740,8 +748,15 @@ function C.plan(why, settle)
     -- a costly RECOMMEND): the player sees the real pick before the claim. The claim reads the screen again when the timer fires.
     local okR, pickName, pickWhy = pcall(C.recommendation)
     local named = (okR and pickName and pickWhy) and (pickName .. " (" .. pickWhy .. ")") or recName
-    local text = "claims " .. named .. " in ".. round(wait) .. " s, " .. round(margin) .. " s before the reset ("
-      .. stackText() .. "; " .. C.resetText() .. ")"
+    local text
+    if okR and not pickName and pickWhy then
+      -- No pick: say so now, with the time left (the timer still runs, and the claim reads the screen again when it fires).
+      text = "no claim -- " .. pickWhy .. " (" .. stackText() .. ", " .. (left and (round(left) .. " s left") or "the time left is not known")
+        .. "; " .. C.resetText() .. ")"
+    else
+      text = "claims " .. named .. " in " .. round(wait) .. " s, " .. round(margin) .. " s before the reset ("
+        .. stackText() .. "; " .. C.resetText() .. ")"
+    end
     row("hold", "pick armed (" .. why .. "): " .. text, { stack = p and round(p * 100), wait = round(wait) })
     say("<cadet_blue>cape pick<reset>: " .. text .. ".")
     return "armed", wait
