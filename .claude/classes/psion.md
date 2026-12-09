@@ -218,9 +218,9 @@ no target, aeon, balance or equilibrium down, target not in `ataxia.playersHere`
 
 | Rung | Main action | Source |
 |---|---|---|
-| 0 | both arms out: solo Priority 0 word for word (`psi transcend <type>`, plus `psi excise` at `pm` <= 30), no shield wield, no riders a and b | `001` `buildAttack` |
+| 0 | both arms out: ONE psionic, no shield wield, no riders a and b. At transcendence 100 `psi transcend <x> <t>`; below 100 the direct `psi <x> <t>` (record 2723: the argument works at full transcendence only). x = excise (fresh reading strictly under 30), blast, muddle, shatter; no excise without a fresh reading. Solo (`001` Priority 0): the same test on `pm` (excise at 30 or under), one psionic, never two excises | `001` `buildAttack`; records 2720, 2715, 2750, 2725 |
 | 1 | target shield: `weave cleave` | record 2360 (strips shield and rebounding, knocks prone) |
-| 2 | fresh mana reading of THIS target <= 30%: `psi excise` | solo's 30 |
+| 2 | fresh mana reading of THIS target strictly BELOW 30% (the reading is not floored): `psi excise`; skipped when the transcend rider already excises | record 2725 ("Requires below 30% of mana") |
 | 3 | `psion.canDeconstruct()`: `weave deconstruct` | `001` |
 | 4 | rebounding, no shield, `config.cleaveRebounding` (default true): `weave cleave` | record 2360 |
 | 4b | `config.lightbind` (default false) and not lightbound: `enact lightbind` | `001` suffix |
@@ -229,16 +229,21 @@ no target, aeon, balance or equilibrium down, target not in `ataxia.playersHere`
 | 7 | default: `weave deathblow` | record 2371 (asthma, bleeding, more when prone) |
 
 Riders, in queue order: (a) `psi transcend excise|blast|shatter <t>` only at `ataxiaTemp.transcendence` 100 (excise at a fresh reading
-<= 30, blast when `psion.canPsiBlast()` and not mind ravaged, else shatter); (b) `weave prepare <x>` only when x differs from the one
-we sent last (record 2365: a preparation lasts until changed; the belief is stamped at the SEND, the game has no line for it, kept in
-`ataxiaTemp.psionGroup.prepared`): `insubstantial` while the target reflects, else the first the target lacks of
-paralysis/disruption, asthma/vapours (skipped when the main action is deathblow), haemophilia/laceration, clumsiness/dazzle,
-epilepsy/rattle; (c) `assess` and `contemplate`, each at most once per 4 s per target, and only with the trait that makes it free
-(`ataxia_assessFree`, `ataxia_contemplateFree`, `031_Traits`; solo's `send` filter removes them from its chain otherwise, and
-a `queue add free assess <t>` line would escape that filter). No flurry, no exsanguinate in v1.
+strictly under 30, blast when `psion.canPsiBlast()` and not mind ravaged, else shatter); (b) `weave prepare <x>` only when x differs
+from the game's last "You prepare to alter future creations to possess the <x> modification." line (global `tprepare`, trigger
+`prepare/001_Prepare_Capture.lua`; record 2365: a preparation lasts until changed; no send-time stamp, so a refused prepare goes again):
+`insubstantial` while the target reflects, or has rebounding when the main action is not a cleave (it bypasses both and strips
+neither, record 2365: NEVER under a cleave), else the first the target lacks of paralysis/disruption, asthma/vapours (skipped when the
+main action is deathblow), haemophilia/laceration, clumsiness/dazzle, epilepsy/rattle; (c) `assess` and `contemplate`, each at most
+once per 4 s per target, only with the trait that makes it free (`ataxia_assessFree`, `ataxia_contemplateFree`, `031_Traits`), and
+BEFORE the main action (queued after it they wait in `free` for balance/eq and the next press wipes them). No contemplate rider
+before `weave overhand` or `weave deathblow`: triggers `517_Overhand.lua` and `522_Deathblow.lua` send `contemplate <t>` on the hit
+(517 sends nothing else, 522 nothing else). A paralysed Psion holds the round (every weave and psionics record: "Useable paralysed:
+No"). No flurry, no exsanguinate in v1.
 
 The mana reading is `ataxiaTemp.manaReading = { who, pct, at }`, written by trigger `645_Contemplate.lua` for the person on the
-line; fresh = same person as `target` and at most 8 s old. It is NOT `ataxiaTemp.contemplate`: `apostate/002_Deadeyes` reads
+line (unfloored percent, `cm / mm * 100`); fresh = same person as `target` and at most 8 s old. The triggers that reset `pm` for a
+person (401, 405, 485, apostate 006, the enemy crystal tattoo) clear it for that person. It is NOT `ataxiaTemp.contemplate`: `apostate/002_Deadeyes` reads
 `not ataxiaTemp.contemplate` as "no reading", and 645 clears that key on each line. The global `pm` (solo) is unchanged.
 
 ## Hindering Psions

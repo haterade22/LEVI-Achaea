@@ -84,6 +84,8 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 67 | Depthswalker group round: do `SHADOW CULL` and `SHADOW DICTATE` go through a target with rebounding (REAP does, per the design draft); the game's line for each | the cull or dictate line, and whether the rebounding dropped | vNEXT (dw group) | group-w2 builder |
 | 68 | Depthswalker group round: the refusal line of `SHADOW DICTATE` at a target above the threshold (the round dictates once per fresh reading, so a refusal costs one round) | the refusal line in the game | vNEXT (dw group) | group-w2 builder |
 | 69 | Depthswalker group round: the cull line when the blade holds another instill than degeneration, and the order of the queued wields (`wield left`, `wield right`, `wipe`) inside a `free` queue: do they run before the attack | the game's lines in order after one `sr` | vNEXT (dw group) | group-w2 builder |
+| 70 | Psion group round, arms out: a direct `PSI SHATTER <t>` and `PSI BLAST <t>` below full transcendence (the round sends the direct form below 100): the equilibrium cost and the game's line | the cost and the line after one `sr` with both arms broken at transcendence under 100 | vNEXT (psion group, review fixes) | group-w2 builder |
+| 71 | Psion group round: a weave on a rebounding target WITHOUT insubstantial (the round uses insubstantial for rebounding unless the main action is a cleave): does the hit rebound, and does insubstantial pass it | the weave line and the rebound line, with and without `weave prepare insubstantial` | vNEXT (psion group, review fixes) | group-w2 builder |
 
 ## Done
 

@@ -41,3 +41,7 @@ patterns:
 if isTargeted(matches[2]) then
 pm = 100
 end
+-- The reading belongs to the person the line names: a reset of this person's mana drops it (group rounds read it).
+if type(ataxiaTemp) == "table" and type(ataxiaTemp.manaReading) == "table" and ataxiaTemp.manaReading.who == string.lower(matches[2]) then
+  ataxiaTemp.manaReading = nil
+end

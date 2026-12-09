@@ -1,9 +1,11 @@
 --- test_dw_group.lua -- the Depthswalker group round on `sr` (levi_scripts/depthswalker/016, 2026-12-09)
 --
 -- `sr` on a Depthswalker runs depthswalkerGroup.dispatch(): one `free` queue, each command its own send (no `;` and no
--- `::` inside an entry), the first with ADDCLEARFULL. Rungs: 1 shield -> dagger + shadow strike, 2 fresh mana at or under
--- the dictate threshold -> shadow dictate (once per reading), 3 fresh health at or under the cull number -> degeneration
--- + assert + shadow cull, 4 the damage instill + chrono + shadow reap. `intone tooros` is never sent.
+-- `::` inside an entry), the first with ADDCLEARFULL. Rungs: 1 shield -> dagger + shadow strike, 2 fresh mana strictly
+-- BELOW the dictate threshold -> shadow dictate (no stamp: the refusal line, trigger 485, clears the reading), 3 fresh
+-- health at or under the cull number -> degeneration + assert + shadow cull (no riders: 486 sends them), 4 the damage
+-- instill + chrono + shadow reap. Riders (assess, contemplate) go BEFORE the main action, by trait.
+-- `intone tooros` is never sent.
 -- The REAL scripts (015, 016), alias and trigger 645 run here. Every global this file changes is restored at the end.
 
 require("mock_mudlet")
@@ -36,8 +38,11 @@ haveWord = function(w) return BOOST and w == "boost" end
 ataxia_scythe = function() return "scythe9" end
 depthswalkerQueue = function() return "" end
 isTargeted = function(w) return type(w) == "string" and type(target) == "string" and w:lower() == target:lower() end
-ataxia_assessFree, ataxia_contemplateFree = nil, nil
+local ASSESS_FREE, CONTEMPLATE_FREE = true, true
+ataxia_assessFree = function() return ASSESS_FREE end
+ataxia_contemplateFree = function() return CONTEMPLATE_FREE end
 calculateDictate = function() end
+ataxia_boxEcho = function() end
 
 local LEVI = "src_new/scripts/levi_ataxia/levi/"
 local A = "src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua"
@@ -53,6 +58,9 @@ local function reset()
   tAffs = {}
   pm, php, haveshadow = 100, 100, false
   BOOST = false
+  ASSESS_FREE, CONTEMPLATE_FREE = true, true
+  reboundHold, ataxia_proneShieldHolding, ataxia_proneShieldHeldSay = nil, nil, nil
+  combatQueue, expandAlias = function() return "" end, expandAlias
   envenomList = {}
   ataxiaTemp = {}
   tdeliverance = nil
@@ -94,6 +102,14 @@ local function mainEntries()
   return out
 end
 local function joined() return table.concat(mainEntries(), " | ") end
+-- Position of the queue entry `cmd` in `sent` (nil when absent); how many times it is there.
+local function at(cmd) for i, c in ipairs(sent) do if c == QN .. cmd or c == Q1 .. cmd then return i end end return nil end
+local function count(word) local n = 0 for _, c in ipairs(sent) do if c:find(word, 1, true) then n = n + 1 end end return n end
+-- A trigger body with the captures it would have (the person is matches[2]).
+local function fire(file, who, text)
+  line, matches = text or "", { text or "", who }
+  body(T .. file)()
+end
 
 describe("dw group: routing and guards", function()
   it("sr on a Depthswalker sends through depthswalkerGroup; first entry is ADDCLEARFULL", function()
@@ -125,7 +141,7 @@ describe("dw group: routing and guards", function()
     expect(echoed[#echoed]:find("depthswalker/016", 1, true) ~= nil).toBeTrue()
   end)
 
-  local function held(name, mutate)
+  local function held(name, mutate, reason)
     it("guard: " .. name .. " holds with a reason and sends nothing", function()
       reset()
       local log = {}
@@ -140,19 +156,20 @@ describe("dw group: routing and guards", function()
       depthswalkerGroup.dispatch()
       expect(#sent).toBe(0)
       expect(#log).toBe(1)
+      expect(log[1]:find(reason, 1, true) ~= nil).toBeTrue()
     end)
   end
-  held("not a Depthswalker", function() gmcp.Char.Status.class = "Magi" end)
-  held("no target", function() target = "" end)
-  held("aeon", function() ataxia.afflictions.aeon = true end)
-  held("we are paralysed", function() ataxia.afflictions.paralysis = true end)
-  held("balance down", function() gmcp.Char.Vitals.bal = "0" end)
-  held("equilibrium down", function() gmcp.Char.Vitals.eq = "0" end)
-  held("target not here (no nt)", function() ataxia.playersHere = { "Ada" } end)
-  held("rebound hold", function() reboundHold = { gate = function() return true end } end)
-  held("prone-shield hold", function() ataxia_proneShieldHolding = function() return true end end)
-  held("Deliverance", function() combatQueue = function() tdeliverance = true; return "cq all;" end end)
-  held("combatQueue changed the target", function() combatQueue = function() target = "Ada"; return "nt;" end end)
+  held("not a Depthswalker", function() gmcp.Char.Status.class = "Magi" end, "not Depthswalker")
+  held("no target", function() target = "" end, "no target set")
+  held("aeon", function() ataxia.afflictions.aeon = true end, "in aeon")
+  held("we are paralysed", function() ataxia.afflictions.paralysis = true end, "we are paralysed")
+  held("balance down", function() gmcp.Char.Vitals.bal = "0" end, "balance 0, equilibrium 1")
+  held("equilibrium down", function() gmcp.Char.Vitals.eq = "0" end, "balance 1, equilibrium 0")
+  held("target not here (no nt)", function() ataxia.playersHere = { "Ada" } end, "is not in ataxia.playersHere")
+  held("rebound hold", function() reboundHold = { gate = function() return true end } end, "rebound hold")
+  held("prone-shield hold", function() ataxia_proneShieldHolding = function() return true end end, "prone-shield hold")
+  held("Deliverance", function() combatQueue = function() tdeliverance = true; return "cq all;" end end, "Deliverance on")
+  held("combatQueue changed the target", function() combatQueue = function() target = "Ada"; return "nt;" end end, "Deliverance on")
 
   it("an absent target never expands the nt alias", function()
     reset()
@@ -166,9 +183,6 @@ describe("dw group: routing and guards", function()
     expect(#sent).toBe(0)
   end)
 
-  it("after the guard tests: restore", function()
-    reboundHold, ataxia_proneShieldHolding = nil, nil
-  end)
 end)
 
 describe("dw group: queue shape", function()
@@ -183,8 +197,9 @@ describe("dw group: queue shape", function()
       expect(sent[i]:find(";", 1, true)).toBeNil()
       expect(sent[i]:find("::", 1, true)).toBeNil()
     end
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
-    expect(sent[#sent - 1]).toBe(QN .. "assess Bob")
+    expect(sent[5]).toBe(QN .. "assess Bob")
+    expect(sent[6]).toBe(QN .. "contemplate Bob")
+    expect(sent[#sent]).toBe(QN .. "shadow reap Bob curare")
   end)
 
   it("exactly one addclearfull per round, and it is the first queue line", function()
@@ -218,13 +233,25 @@ describe("dw group: the rungs", function()
     expect(#envenomList).toBe(0)
   end)
 
-  it("2. fresh mana at or under the dictate threshold: shadow dictate", function()
+  it("2. fresh mana strictly BELOW the dictate threshold: shadow dictate (record 2402: below 40%)", function()
     reset()
-    contemplate("Bob", 40, 100)
+    contemplate("Bob", 39, 100)
     sr()
     expect(joined()).toBe("shadow dictate Bob")
     reset()
-    contemplate("Bob", 41, 100)
+    contemplate("Bob", 40, 100)
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(joined():find("dictate", 1, true)).toBeNil()
+  end)
+
+  it("2. the reading is not floored: 39.6 percent dictates, 40.4 does not (pm would say 39 and 40)", function()
+    reset()
+    contemplate("Bob", 396, 1000)
+    sr()
+    expect(joined()).toBe("shadow dictate Bob")
+    reset()
+    contemplate("Bob", 404, 1000)
     sr()
     expect(joined():find("dictate", 1, true)).toBeNil()
   end)
@@ -232,18 +259,37 @@ describe("dw group: the rungs", function()
   it("2. the threshold is solo's: 5 more for each amplifier at 70 percent", function()
     reset()
     aff("depression", "shadowmadness")
-    contemplate("Bob", 50, 100)
+    contemplate("Bob", 49, 100)
     sr()
     expect(joined()).toBe("shadow dictate Bob")
+    reset()
+    aff("depression", "shadowmadness")
+    contemplate("Bob", 50, 100)
+    sr()
+    expect(joined():find("dictate", 1, true)).toBeNil()
   end)
 
-  it("2. dictate once per reading; a new reading dictates again", function()
+  it("2. no send-time stamp: an unexecuted dictate goes again on the same reading", function()
     reset()
     contemplate("Bob", 30, 100)
     sr()
     expect(joined()).toBe("shadow dictate Bob")
+    expect(ataxiaTemp.dwGroup.dictated).toBeNil()
     now = now + 1
     sr()
+    expect(joined()).toBe("shadow dictate Bob")
+  end)
+
+  it("2. the game's refusal line (trigger 485) clears the reading: no dictate until a new CONTEMPLATE", function()
+    reset()
+    contemplate("Bob", 30, 100)
+    sr()
+    expect(joined()).toBe("shadow dictate Bob")
+    fire("485_Dictate_Mana_Thres.lua", "Bob", "You prepare to carry out your sentence upon Bob, but your power cannot take hold.")
+    expect(ataxiaTemp.manaReading).toBeNil()
+    now = now + 1
+    sr()
+    expect(#sent > 0).toBeTrue()
     expect(joined():find("dictate", 1, true)).toBeNil()
     now = now + 1
     contemplate("Bob", 28, 100)
@@ -307,6 +353,29 @@ describe("dw group: the rungs", function()
     assessed("Bob", 20)
     sr()
     expect(joined():find("shadow cull Bob", 1, true) ~= nil).toBeTrue()
+  end)
+
+  it("3. the cull rung adds no assess or contemplate rider (trigger 486 sends both on the hit)", function()
+    reset()
+    assessed("Bob", 20)
+    sr()
+    expect(joined():find("shadow cull Bob", 1, true) ~= nil).toBeTrue()
+    expect(#sent > 0).toBeTrue()
+    expect(count("assess")).toBe(0)
+    expect(count("contemplate")).toBe(0)
+    expect(ataxiaTemp.dwGroup.assessAt.bob).toBeNil()
+    expect(ataxiaTemp.dwGroup.contemplateAt.bob).toBeNil()
+  end)
+
+  it("3. trigger 486 records the venom's AFFLICTION, not the venom name (D5)", function()
+    reset()
+    assert(pcall(dofile, LEVI .. "ataxia/ataxia/001_Miscellaneous_Aff_Tracking_Methods.lua"))
+    local got = {}
+    tarAffed = function(a) got[#got + 1] = a end
+    envenomList = { "curare" }
+    fire("486_Cull.lua", "Bob", "You lay into Bob with a vicious blow from Agith'maal's ire.")
+    expect(got[1]).toBe("paralysis")
+    expect(#got).toBe(1)
   end)
 
   it("dictate comes before cull; a shield before both", function()
@@ -428,38 +497,70 @@ describe("dw group: assess and contemplate riders", function()
   it("contemplate once per 4 s per target, and not while the reading of this target is fresh", function()
     reset()
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
+    expect(count("contemplate Bob")).toBe(1)
     now = now + 2
     sr()
-    expect(sent[#sent]:find("contemplate", 1, true)).toBeNil()
+    expect(#sent > 0).toBeTrue()
+    expect(count("contemplate")).toBe(0)
     now = now + 3
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
+    expect(count("contemplate Bob")).toBe(1)
     -- a reading younger than 4 s: no contemplate even when the throttle is open
     reset()
     contemplate("Bob", 90, 100)
     now = now + 1
     sr()
-    for _, c in ipairs(sent) do expect(c:find("contemplate", 1, true)).toBeNil() end
+    expect(#sent > 0).toBeTrue()
+    expect(count("contemplate")).toBe(0)
     now = now + 4
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
+    expect(count("contemplate Bob")).toBe(1)
   end)
 
   it("assess once per 4 s per target, and only with config.assess (solo's dwassess)", function()
     reset()
     sr()
-    expect(sent[#sent - 1]).toBe(QN .. "assess Bob")
+    expect(count("assess Bob")).toBe(1)
     now = now + 2
     sr()
-    for _, c in ipairs(sent) do expect(c:find("assess", 1, true)).toBeNil() end
+    expect(#sent > 0).toBeTrue()
+    expect(count("assess")).toBe(0)
     now = now + 3
     sr()
-    expect(sent[#sent - 1]).toBe(QN .. "assess Bob")
+    expect(count("assess Bob")).toBe(1)
     reset()
     depthswalker.config.assess = false
     sr()
-    for _, c in ipairs(sent) do expect(c:find("assess", 1, true)).toBeNil() end
+    expect(#sent > 0).toBeTrue()
+    expect(count("assess")).toBe(0)
+  end)
+
+  it("the riders go BEFORE the main action, after the wields", function()
+    reset()
+    sr()
+    expect(at("wipe scythe9") < at("assess Bob")).toBeTrue()
+    expect(at("assess Bob") < at("contemplate Bob")).toBeTrue()
+    expect(at("contemplate Bob") < at("shadow instill scythe with degeneration")).toBeTrue()
+    reset()
+    aff("shield")
+    sr()
+    expect(at("contemplate Bob") < at("shadow strike Bob")).toBeTrue()
+  end)
+
+  it("without the trait (D3) the rider is not sent, and nothing is stamped for it", function()
+    reset()
+    ASSESS_FREE, CONTEMPLATE_FREE = false, false
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(count("assess")).toBe(0)
+    expect(count("contemplate")).toBe(0)
+    expect(ataxiaTemp.dwGroup.assessAt.bob).toBeNil()
+    expect(ataxiaTemp.dwGroup.contemplateAt.bob).toBeNil()
+    reset()
+    ASSESS_FREE = false
+    sr()
+    expect(count("assess")).toBe(0)
+    expect(count("contemplate Bob")).toBe(1)
   end)
 
   it("the target switch resets the throttles by name (Ada is her own)", function()
@@ -467,7 +568,43 @@ describe("dw group: assess and contemplate riders", function()
     sr()
     target = "Ada"
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Ada")
+    expect(count("contemplate Ada")).toBe(1)
+  end)
+end)
+
+describe("dw group: the solo packet and the readings", function()
+  it("D4: the round's addclearfull clears a pending solo attune", function()
+    reset()
+    depthswalker.state.attunePending = "damage"
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(depthswalker.state.attunePending).toBeNil()
+  end)
+
+  it("D4: a held round leaves the pending attune alone (nothing was sent)", function()
+    reset()
+    depthswalker.state.attunePending = "damage"
+    gmcp.Char.Vitals.bal = "0"
+    sr()
+    expect(#sent).toBe(0)
+    expect(depthswalker.state.attunePending).toBe("damage")
+  end)
+
+  it("M1: each trigger that resets pm for a person clears that person's reading, and only theirs", function()
+    local cases = {
+      { "485_Dictate_Mana_Thres.lua" },
+      { "target_health/001_Enemy_Crystal_Tattoo.lua" },
+      { "apostate/006_NO_CATH.lua" },
+    }
+    for _, cse in ipairs(cases) do
+      reset()
+      contemplate("Bob", 20, 100)
+      expect(ataxiaTemp.manaReading ~= nil).toBeTrue()
+      fire(cse[1], "Ada", "x")
+      expect(ataxiaTemp.manaReading ~= nil).toBeTrue()
+      fire(cse[1], "Bob", "x")
+      expect(ataxiaTemp.manaReading).toBeNil()
+    end
   end)
 end)
 
@@ -507,6 +644,15 @@ describe("dw group: trigger 645", function()
     contemplate("Ada", 40, 80)
     expect(ataxiaTemp.manaReading.who).toBe("ada")
     expect(ataxiaTemp.manaReading.pct).toBe(50)
+  end)
+
+  it("keeps the reading unfloored; the solo pm stays floored", function()
+    reset()
+    local text = "Ada's mana stands at 1/3."
+    line, matches = text, TL.captures(TL.patterns(T .. "645_Contemplate.lua"), text)
+    body(T .. "645_Contemplate.lua")()
+    expect(math.abs(ataxiaTemp.manaReading.pct - 100 / 3) < 1e-9).toBeTrue()
+    expect(pm).toBe(33)
   end)
 end)
 

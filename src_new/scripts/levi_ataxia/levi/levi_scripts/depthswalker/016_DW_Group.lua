@@ -21,12 +21,16 @@ packageName: ''
 --
 -- The round, in queue order (the first entry has ADDCLEARFULL, the rest ADD):
 --   wields   `wield left <scythe>`, `wield right shield` (a dagger for the strip), `wipe <scythe>`  (solo's three)
+--   riders   `assess <t>` (config.assess, as solo) and `contemplate <t>` (mana reading over 4 s old), each once per 4 s,
+--            each only with the trait that makes it free (ataxia_assessFree / ataxia_contemplateFree, misc_scripts/031),
+--            BEFORE the main action (after it they wait in `free` for balance/eq and the next press wipes them); none
+--            on the cull rung (trigger 486 sends both on the hit)
 --   main     the first rung that matches (decide), in 1 to 3 entries
---   riders   `assess <t>` (config.assess, as solo) and `contemplate <t>` (mana reading over 4 s old), each once per 4 s
 --
 -- THE RUNGS (first match wins):
 --   1 strike    the target has a shield: dagger wield, `shadow strike <t>`
---   2 dictate   a fresh mana reading of THIS target at or under depthswalker.getDictateThreshold(), once per reading
+--   2 dictate   a fresh mana reading of THIS target strictly BELOW depthswalker.getDictateThreshold() (record 2402: "below
+--               40%"). No send-time stamp: the game's refusal line (trigger 485) clears the reading
 --   3 cull      a fresh health reading of THIS target at or under depthswalker.config.cullHealthThreshold (solo's
 --               needCull number): instill degeneration, chrono assert, `shadow cull <t> <venom>`
 --   4 reap      depthswalker.selectInstillDamage() (selects only), chrono assert (or loop boost, see wantLoop),
@@ -61,11 +65,11 @@ depthswalkerGroup.VENOMS = {
 local function now() return getEpoch() end
 local function low(s) return type(s) == "string" and s:lower() or nil end
 
--- The session ledger (never saved): the reading we dictated on, the times of our ASSESS and CONTEMPLATE by target.
+-- The session ledger (never saved): the times of our ASSESS and CONTEMPLATE by target.
 function depthswalkerGroup.ledger()
   local g = ataxiaTemp.dwGroup
   if type(g) ~= "table" then
-    g = { dictated = nil, assessAt = {}, contemplateAt = {} }
+    g = { assessAt = {}, contemplateAt = {} }
     ataxiaTemp.dwGroup = g
   end
   return g
@@ -126,7 +130,7 @@ end
 -- The decision (no sends; dispatch sends)
 --------------------------------------------------------------------------------
 
--- The whole round: r.parts (queue order), r.rung, r.reason, r.notes, and what dispatch stamps at the send: r.dictateAt,
+-- The whole round: r.parts (queue order), r.rung, r.reason, r.notes, and what dispatch stamps at the send:
 -- r.assess, r.contemplate, r.envenom (the envenomList for triggers 481/486), r.instill, r.venom, r.loop.
 function depthswalkerGroup.decide()
   local c = depthswalkerGroup.config
@@ -151,30 +155,28 @@ function depthswalkerGroup.decide()
     r.parts[#r.parts + 1] = "wipe " .. scythe
   end
 
+  local main = {}   -- the main action goes here; the riders are put in front of it at the end
+
   local threshold = d.getDictateThreshold()
   local cullAt = d.config.cullHealthThreshold
-  local dictatedHere = mana and g.dictated and g.dictated.who == tl and g.dictated.at == manaAt
 
   if d.hasAff("shield") then
     r.rung, r.reason = "rung 1 strike", "the target has a shield: SHADOW STRIKE strips it (dagger wielded, as solo's strip)"
-    r.parts[#r.parts + 1] = "shadow strike " .. t
-  elseif mana and mana <= threshold and not dictatedHere then
+    main[#main + 1] = "shadow strike " .. t
+  elseif mana and mana < threshold then
     r.rung = "rung 2 dictate"
-    r.reason = string.format("a mana reading of %d%% (%.1fs old) is at or under the dictate threshold %d%%", mana, now() - manaAt, threshold)
-    r.parts[#r.parts + 1] = "shadow dictate " .. t
-    r.dictateAt = manaAt
+    r.reason = string.format("a mana reading of %.1f%% (%.1fs old) is under the dictate threshold %d%%", mana, now() - manaAt, threshold)
+    main[#main + 1] = "shadow dictate " .. t
   elseif health and health <= cullAt then
     local venom, vwhy = depthswalkerGroup.pickVenom("degeneration")
     r.rung = "rung 3 cull"
     r.reason = string.format("a health reading of %d%% (%.1fs old) is at or under the cull number %d; venom %s (%s)", health, healthAge, cullAt, venom, vwhy)
-    r.parts[#r.parts + 1] = "shadow instill scythe with degeneration"
-    r.parts[#r.parts + 1] = "chrono assert"
-    r.parts[#r.parts + 1] = "shadow cull " .. t .. " " .. venom
+    main[#main + 1] = "shadow instill scythe with degeneration"
+    main[#main + 1] = "chrono assert"
+    main[#main + 1] = "shadow cull " .. t .. " " .. venom
     r.instill, r.venom, r.envenom = "degeneration", venom, { venom }
   else
-    if mana and mana <= threshold and dictatedHere then
-      note("dictate: already sent on this mana reading; a new CONTEMPLATE is needed")
-    elseif not mana then
+    if not mana then
       local m = ataxiaTemp.manaReading
       note((type(m) == "table" and m.who == tl)
         and string.format("mana reading of %s is %.1fs old (over %ds): dictate waits for a new one", tostring(t), now() - (m.at or 0), c.readingMaxAge)
@@ -196,23 +198,29 @@ function depthswalkerGroup.decide()
     r.reason = string.format("phase %s: instill %s (%s %d/%d); %s; %s", tostring(phase), instill, instill,
       d.instillStage(instill), #d.INSTILL_STACKS[instill], loopWhy,
       venom and ("venom " .. venom .. " (" .. vwhy .. ")") or "no venom: the loop doubles the instill")
-    r.parts[#r.parts + 1] = "shadow instill scythe with " .. instill
-    r.parts[#r.parts + 1] = loop and "chrono loop boost" or "chrono assert"
-    r.parts[#r.parts + 1] = "shadow reap " .. t .. (venom and (" " .. venom) or "")
+    main[#main + 1] = "shadow instill scythe with " .. instill
+    main[#main + 1] = loop and "chrono loop boost" or "chrono assert"
+    main[#main + 1] = "shadow reap " .. t .. (venom and (" " .. venom) or "")
     r.instill, r.venom, r.loop = instill, venom, loop
     r.envenom = venom and { venom } or {}
   end
 
-  -- riders: each once per askEvery seconds per target
+  -- riders, BEFORE the main action: each once per askEvery seconds per target, only when free by trait. The cull
+  -- rung has none: trigger 486 sends ASSESS and CONTEMPLATE on the hit.
   local function due(map) return not map[tl] or now() - map[tl] >= c.askEvery end
-  if d.config.assess and due(g.assessAt) then
-    r.parts[#r.parts + 1] = "assess " .. t
-    r.assess = true
+  if r.rung == "rung 3 cull" then
+    note("no assess or contemplate rider: trigger 486 sends both on the cull hit")
+  else
+    if d.config.assess and ataxia_assessFree and ataxia_assessFree() and due(g.assessAt) then
+      r.parts[#r.parts + 1] = "assess " .. t
+      r.assess = true
+    end
+    if ataxia_contemplateFree and ataxia_contemplateFree() and (not manaAge or manaAge > c.askEvery) and due(g.contemplateAt) then
+      r.parts[#r.parts + 1] = "contemplate " .. t
+      r.contemplate = true
+    end
   end
-  if (not manaAge or manaAge > c.askEvery) and due(g.contemplateAt) then
-    r.parts[#r.parts + 1] = "contemplate " .. t
-    r.contemplate = true
-  end
+  for _, p in ipairs(main) do r.parts[#r.parts + 1] = p end
   return r
 end
 
@@ -405,12 +413,15 @@ function depthswalkerGroup.dispatch()
 
   -- Triggers 481/486 read the venom of this round from envenomList; 468-474 read its first entry too.
   envenomList = r.envenom or {}
+  -- The round's `queue addclearfull` replaces any solo packet; its pending attune is never sent (015:1095-1114 commits
+  -- it on the next reap confirmation, which would credit an attune this round does not carry).
+  d.state.attunePending = nil
   if r.instill then d.selections.instill, d.selections.venom, d.selections.useTimeloop = r.instill, r.venom, r.loop == true end
   for i = 1, #lines do send(lines[i]) end
 
-  -- Stamped at the send: ASSESS/CONTEMPLATE are a rate limit; a dictate is once per reading.
+  -- Stamped at the send: ASSESS/CONTEMPLATE are a rate limit. A dictate is not stamped: the game's refusal line
+  -- (trigger 485) clears the mana reading, and an unexecuted dictate may go again.
   local g, tl = depthswalkerGroup.ledger(), low(target)
-  if r.dictateAt then g.dictated = { who = tl, at = r.dictateAt } end
   if r.assess then g.assessAt[tl] = now() end
   if r.contemplate then g.contemplateAt[tl] = now() end
   depthswalkerGroup.echo("<white>" .. r.rung .. "<grey> | " .. r.reason)

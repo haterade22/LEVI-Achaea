@@ -1,9 +1,10 @@
 --- test_psion_group.lua -- the Psion group round on `sr` (levi_scripts/psion/002, 2026-12-09)
 --
 -- `sr` on a Psion runs psionGroup.dispatch(): one `free` queue, each command its own send (no `;` and no `::` inside an
--- entry), the first with ADDCLEARFULL. Main action by rung (0 arms out, 1 shield, 2 fresh mana <= 30, 3 deconstruct,
+-- entry), the first with ADDCLEARFULL. Main action by rung (0 arms out, 1 shield, 2 fresh mana BELOW 30, 3 deconstruct,
 -- 4 rebounding, 5 stand, 6 prone and no impatience, 7 deathblow); riders: transcend at 100 only, the prepare only when it
--- changes, ASSESS/CONTEMPLATE by trait. The mana reading is trigger 645's ataxiaTemp.manaReading (real pattern and body).
+-- differs from the game's last "You prepare" line (tprepare), ASSESS/CONTEMPLATE by trait, BEFORE the main action and
+-- no contemplate before overhand or deathblow (triggers 517/522 send it on the hit). The mana reading is trigger 645's ataxiaTemp.manaReading (real pattern and body).
 -- The REAL scripts, alias and trigger run here. Every global this file changes is restored at the end.
 
 require("mock_mudlet")
@@ -35,6 +36,10 @@ ataxia_assessFree = function() return ASSESS_FREE end
 ataxia_contemplateFree = function() return CONTEMPLATE_FREE end
 ataxia_isClass = function(c) return c == "psion" end
 ataxia_boxEcho = function() end
+deleteLine, cecho = function() end, function() end
+ataxia_paused = function() return false end
+ataxia_resetTargetBals, twohanded_resetFractures = function() end, function() end
+ataxiaToggle, expandAlias, resetStatesV3 = function() end, function() end, nil
 isTargeted = function(w) return type(w) == "string" and type(target) == "string" and w:lower() == target:lower() end
 
 local LEVI = "src_new/scripts/levi_ataxia/levi/"
@@ -51,6 +56,8 @@ local function reset()
   tAffs = {}
   pm, lightbind = 100, false
   ARMS, ASSESS_FREE, CONTEMPLATE_FREE = false, false, false
+  reboundHold, ataxia_proneShieldHolding, ataxia_proneShieldHeldSay = nil, nil, nil
+  tprepare = nil
   ataxiaTemp = {}
   tdeliverance = nil
   ataxia = { settings = { separator = ";" }, playersHere = { "Bob", "Ada" }, vitals = {}, afflictions = {} }
@@ -64,6 +71,20 @@ local function reset()
 end
 
 local function sr() sent = {}; body(A)() end
+local function count(word) local n = 0 for _, c in ipairs(sent) do if c:find(word, 1, true) then n = n + 1 end end return n end
+local function at(cmd) for i, c in ipairs(sent) do if c == "queue add free " .. cmd or c == "queue addclearfull free " .. cmd then return i end end return nil end
+-- The game's "You prepare ..." line through the REAL trigger (it sets tprepare).
+local function youPrepare(x)
+  local text = "You prepare to alter future creations to possess the " .. x .. " modification."
+  local m = TL.captures(TL.patterns(T .. "prepare/001_Prepare_Capture.lua"), text)
+  assert(m, "prepare trigger does not take: " .. text)
+  line, matches = text, m
+  body(T .. "prepare/001_Prepare_Capture.lua")()
+end
+local function fire(file, who, text)
+  line, matches = text or "", { text or "", who }
+  body(T .. file)()
+end
 local function aff(...) for _, a in ipairs({ ... }) do TAFFS[a] = true end end
 -- Our CONTEMPLATE line through the REAL trigger 645.
 local function contemplate(who, cur, max)
@@ -109,7 +130,7 @@ describe("psion group: routing and guards", function()
     expect(echoed[#echoed]:find("psion/002", 1, true) ~= nil).toBeTrue()
   end)
 
-  local function held(name, mutate)
+  local function held(name, mutate, reason)
     it("guard: " .. name .. " holds with a reason and sends nothing", function()
       reset()
       local log = {}
@@ -124,77 +145,150 @@ describe("psion group: routing and guards", function()
       psionGroup.dispatch()
       expect(#sent).toBe(0)
       expect(#log).toBe(1)
+      expect(log[1]:find(reason, 1, true) ~= nil).toBeTrue()
     end)
   end
-  held("not a Psion", function() gmcp.Char.Status.class = "Magi"; magi = nil; ataxiaWhy.hold = ataxiaWhy.hold
-    -- the alias would not route a Magi here: call the dispatcher directly
-    sr = function() sent = {}; psionGroup.dispatch() end end)
-  held("no target", function() target = "" end)
-  held("aeon", function() ataxia.afflictions.aeon = true end)
-  held("balance down", function() gmcp.Char.Vitals.bal = "0" end)
-  held("equilibrium down", function() gmcp.Char.Vitals.eq = "0" end)
-  held("target not here", function() ataxia.playersHere = { "Ada" } end)
-  held("rebound hold", function() reboundHold = { gate = function() return true end } end)
-  held("prone-shield hold", function() ataxia_proneShieldHolding = function() return true end end)
-  held("Deliverance", function() combatQueue = function() tdeliverance = true; return "cq all;" end end)
-  held("combatQueue changed the target", function() combatQueue = function() target = "Ada"; return "nt;" end end)
-
-  it("after the guard tests: restore", function()
-    reboundHold, ataxia_proneShieldHolding = nil, nil
-  end)
+  -- the alias would not route a Magi here: the guard tests call the dispatcher directly
+  held("not a Psion", function() gmcp.Char.Status.class = "Magi" end, "not Psion")
+  held("no target", function() target = "" end, "no target set")
+  held("aeon", function() ataxia.afflictions.aeon = true end, "in aeon")
+  held("we are paralysed (P5)", function() ataxia.afflictions.paralysis = true end, "we are paralysed")
+  held("balance down", function() gmcp.Char.Vitals.bal = "0" end, "balance 0, equilibrium 1")
+  held("equilibrium down", function() gmcp.Char.Vitals.eq = "0" end, "balance 1, equilibrium 0")
+  held("target not here", function() ataxia.playersHere = { "Ada" } end, "is not in ataxia.playersHere")
+  held("rebound hold", function() reboundHold = { gate = function() return true end } end, "rebound hold")
+  held("prone-shield hold", function() ataxia_proneShieldHolding = function() return true end end, "prone-shield hold")
+  held("Deliverance", function() combatQueue = function() tdeliverance = true; return "cq all;" end end, "Deliverance on")
+  held("combatQueue changed the target", function() combatQueue = function() target = "Ada"; return "nt;" end end, "Deliverance on")
 end)
 
 describe("psion group: queue shape", function()
   it("combatQueue's raw commands go first as their own send; no separator inside a queue entry", function()
     reset()
     combatQueue = function() return "g body;g gold;stand;" end
-    aff("paralysis", "asthma", "haemophilia", "clumsiness", "epilepsy")
+    aff("paralysis", "asthma", "haemophilia", "clumsiness", "epilepsy", "criticalmind", "criticalbody")
     ASSESS_FREE, CONTEMPLATE_FREE = true, true
     sr()
     expect(sent[1]).toBe("g body;g gold;stand")
     expect(sent[2]).toBe(Q1 .. "wield right shield")
+    expect(#sent > 2).toBeTrue()
     for i = 3, #sent do
       expect(sent[i]:sub(1, #QN)).toBe(QN)
       expect(sent[i]:find(";", 1, true)).toBeNil()
       expect(sent[i]:find("::", 1, true)).toBeNil()
     end
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
-    expect(sent[#sent - 1]).toBe(QN .. "assess Bob")
+    expect(sent[3]).toBe(QN .. "assess Bob")
+    expect(sent[4]).toBe(QN .. "contemplate Bob")
+    expect(sent[#sent]).toBe(QN .. "weave deconstruct Bob")
   end)
 
   it("assess and contemplate once per 4 s per target, and only with the trait", function()
     reset()
+    aff("criticalmind", "criticalbody")
     ASSESS_FREE, CONTEMPLATE_FREE = true, true
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
+    expect(count("contemplate Bob")).toBe(1)
+    expect(count("assess Bob")).toBe(1)
     now = now + 2
     sr()
-    expect(last():find("contemplate", 1, true)).toBeNil()
+    expect(#sent > 0).toBeTrue()
+    expect(count("contemplate")).toBe(0)
+    expect(count("assess")).toBe(0)
     now = now + 3
     sr()
-    expect(sent[#sent]).toBe(QN .. "contemplate Bob")
+    expect(count("contemplate Bob")).toBe(1)
     reset()
+    aff("criticalmind", "criticalbody")
     sr()
-    for _, c in ipairs(sent) do expect(c:find("assess", 1, true) or c:find("contemplate", 1, true)).toBeNil() end
+    expect(#sent > 0).toBeTrue()
+    expect(count("assess") + count("contemplate")).toBe(0)
+    expect(ataxiaTemp.psionGroup.assessAt.bob).toBeNil()
+    expect(ataxiaTemp.psionGroup.contemplateAt.bob).toBeNil()
+  end)
+
+  it("P7: the riders go BEFORE the main action", function()
+    reset()
+    aff("criticalmind", "criticalbody")
+    ASSESS_FREE, CONTEMPLATE_FREE = true, true
+    sr()
+    expect(at("wield right shield") < at("assess Bob")).toBeTrue()
+    expect(at("assess Bob") < at("contemplate Bob")).toBeTrue()
+    expect(at("contemplate Bob") < at("weave deconstruct Bob")).toBeTrue()
+  end)
+
+  it("P7: no contemplate rider before overhand or deathblow (517/522 send it on the hit); assess stays", function()
+    reset()
+    ASSESS_FREE, CONTEMPLATE_FREE = true, true
+    sr()
+    expect(at("weave overhand Bob") ~= nil).toBeTrue()
+    expect(count("contemplate")).toBe(0)
+    expect(at("assess Bob") < at("weave overhand Bob")).toBeTrue()
+    reset()
+    aff("prone", "impatience")
+    ASSESS_FREE, CONTEMPLATE_FREE = true, true
+    sr()
+    expect(at("weave deathblow Bob") ~= nil).toBeTrue()
+    expect(count("contemplate")).toBe(0)
+    expect(ataxiaTemp.psionGroup.contemplateAt.bob).toBeNil()
   end)
 end)
 
 describe("psion group: the rungs", function()
   local function main() return last() end
-  it("0. both arms out: psionics only, solo's rule (no shield wield, excise at pm 30)", function()
+  it("0. both arms out, under full transcendence: the direct `psi <x>`; no shield wield", function()
     reset()
     ARMS = true
     aff("shield")
-    pm = 50
+    ataxiaTemp.transcendence = 50
     sr()
     expect(#sent).toBe(1)
-    expect(sent[1]).toBe(Q1 .. "psi transcend " .. psion.selectTranscend() .. " Bob")
+    expect(sent[1]).toBe(Q1 .. "psi muddle Bob")
     reset()
     ARMS = true
-    pm = 20
+    ataxiaTemp.transcendence = 99
+    aff("muddled")
     sr()
-    expect(#sent).toBe(2)
-    expect(sent[2]).toBe(QN .. "psi excise Bob")
+    expect(sent[1]).toBe(Q1 .. "psi shatter Bob")
+  end)
+
+  it("0. both arms out at transcendence 100: `psi transcend <x>`, one psionic, never two excises", function()
+    reset()
+    ARMS = true
+    ataxiaTemp.transcendence = 100
+    sr()
+    expect(#sent).toBe(1)
+    expect(sent[1]).toBe(Q1 .. "psi transcend muddle Bob")
+    reset()
+    ARMS = true
+    ataxiaTemp.transcendence = 100
+    contemplate("Bob", 20, 100)
+    sr()
+    expect(#sent).toBe(1)
+    expect(sent[1]).toBe(Q1 .. "psi transcend excise Bob")
+  end)
+
+  it("0. both arms out, the excise follows the FRESH reading of this target, not pm", function()
+    reset()
+    ARMS = true
+    pm = 10
+    sr()
+    expect(sent[1]).toBe(Q1 .. "psi muddle Bob")
+    reset()
+    ARMS = true
+    contemplate("Bob", 20, 100)
+    sr()
+    expect(sent[1]).toBe(Q1 .. "psi excise Bob")
+    reset()
+    ARMS = true
+    contemplate("Bob", 30, 100)
+    sr()
+    expect(sent[1]).toBe(Q1 .. "psi muddle Bob")
+    reset()
+    ARMS = true
+    contemplate("Bob", 20, 100)
+    now = now + 9
+    sr()
+    expect(sent[1]).toBe(Q1 .. "psi muddle Bob")
   end)
 
   it("1. shield: cleave, before excise and deconstruct", function()
@@ -205,11 +299,23 @@ describe("psion group: the rungs", function()
     expect(main()).toBe(QN .. "weave cleave Bob")
   end)
 
-  it("2. fresh mana at 30 or under: psi excise", function()
+  it("2. fresh mana strictly BELOW 30 (not floored): psi excise", function()
     reset()
     contemplate("Bob", 25, 100)
     sr()
     expect(main()).toBe(QN .. "psi excise Bob")
+    reset()
+    contemplate("Bob", 299, 1000)
+    sr()
+    expect(main()).toBe(QN .. "psi excise Bob")
+    reset()
+    contemplate("Bob", 30, 100)
+    sr()
+    expect(main()).toBe(QN .. "weave overhand Bob")
+    reset()
+    contemplate("Bob", 301, 1000)
+    sr()
+    expect(main()).toBe(QN .. "weave overhand Bob")
   end)
 
   it("2. a stale (over 8 s) or another person's reading does not excise", function()
@@ -274,11 +380,12 @@ describe("psion group: the rungs", function()
 end)
 
 describe("psion group: the riders", function()
-  it("transcend only at 100: excise when fresh mana <= 30, blast with the affs, else shatter", function()
+  it("transcend only at 100: excise when fresh mana is under 30, blast with the affs, else shatter", function()
     reset()
     ataxiaTemp.transcendence = 99
     sr()
-    for _, c in ipairs(sent) do expect(c:find("transcend", 1, true)).toBeNil() end
+    expect(#sent > 0).toBeTrue()
+    expect(count("transcend")).toBe(0)
     reset()
     ataxiaTemp.transcendence = 100
     sr()
@@ -293,20 +400,44 @@ describe("psion group: the riders", function()
     contemplate("Bob", 20, 100)
     sr()
     expect(sent[2]).toBe(QN .. "psi transcend excise Bob")
+  end)
+
+  it("P3: the excise rider means no excise rung in the same round", function()
+    reset()
+    ataxiaTemp.transcendence = 100
+    contemplate("Bob", 20, 100)
+    sr()
+    expect(count("psi transcend excise Bob")).toBe(1)
+    expect(count("psi excise")).toBe(0)
+    expect(last()).toBe(QN .. "weave overhand Bob")
+    -- without full transcendence the excise rung is the main action
+    reset()
+    ataxiaTemp.transcendence = 99
+    contemplate("Bob", 20, 100)
+    sr()
+    expect(count("psi excise Bob")).toBe(1)
     expect(last()).toBe(QN .. "psi excise Bob")
   end)
 
-  it("prepare: the first aff the target lacks, sent once, not again while unchanged", function()
+  it("P4: the prepare compares with the game's line (tprepare), not with a send-time stamp", function()
     reset()
     sr()
     expect(sent[2]).toBe(QN .. "weave prepare disruption")
+    -- nothing confirmed: the next round sends it again (refused or unexecuted)
     sr()
-    for _, c in ipairs(sent) do expect(c:find("prepare", 1, true)).toBeNil() end
+    expect(sent[2]).toBe(QN .. "weave prepare disruption")
+    expect(ataxiaTemp.psionGroup.prepared).toBeNil()
+    youPrepare("disruption")
+    expect(tprepare).toBe("disruption")
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(count("prepare")).toBe(0)
     aff("paralysis")
     sr()
     expect(sent[2]).toBe(QN .. "weave prepare vapours")
+    youPrepare("vapours")
     sr()
-    for _, c in ipairs(sent) do expect(c:find("prepare", 1, true)).toBeNil() end
+    expect(count("prepare")).toBe(0)
   end)
 
   it("prepare: vapours is skipped when the main action is deathblow", function()
@@ -317,19 +448,56 @@ describe("psion group: the riders", function()
     expect(sent[2]).toBe(QN .. "weave prepare laceration")
   end)
 
-  it("prepare: insubstantial while the target reflects; none when every aff is on; none with arms out", function()
+  it("prepare: none when every aff is on, none with arms out", function()
+    reset()
+    aff("paralysis", "asthma", "haemophilia", "clumsiness", "epilepsy")
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(count("prepare")).toBe(0)
+    reset()
+    ARMS = true
+    sr()
+    expect(#sent > 0).toBeTrue()
+    expect(count("prepare")).toBe(0)
+  end)
+
+  it("P6: insubstantial while the target reflects (main is not a cleave)", function()
     reset()
     psion.onReflection("Bob")
     sr()
     expect(sent[2]).toBe(QN .. "weave prepare insubstantial")
+    expect(last()).toBe(QN .. "weave overhand Bob")
+  end)
+
+  it("P6: insubstantial on rebounding when the main action is not a cleave (cleaveRebounding off, or an excise)", function()
     reset()
-    aff("paralysis", "asthma", "haemophilia", "clumsiness", "epilepsy")
+    aff("rebounding")
+    psionGroup.config.cleaveRebounding = false
     sr()
-    for _, c in ipairs(sent) do expect(c:find("prepare", 1, true)).toBeNil() end
+    psionGroup.config.cleaveRebounding = true
+    expect(sent[2]).toBe(QN .. "weave prepare insubstantial")
+    expect(last()).toBe(QN .. "weave overhand Bob")
     reset()
-    ARMS = true
+    aff("rebounding")
+    contemplate("Bob", 20, 100)
     sr()
-    for _, c in ipairs(sent) do expect(c:find("prepare", 1, true)).toBeNil() end
+    expect(last()).toBe(QN .. "psi excise Bob")
+    expect(sent[2]).toBe(QN .. "weave prepare insubstantial")
+  end)
+
+  it("P6: never insubstantial under a cleave (it bypasses rebounding and does not strip it)", function()
+    reset()
+    aff("rebounding")
+    sr()
+    expect(last()).toBe(QN .. "weave cleave Bob")
+    expect(count("insubstantial")).toBe(0)
+    expect(sent[2]).toBe(QN .. "weave prepare disruption")
+    reset()
+    aff("shield", "rebounding")
+    psion.onReflection("Bob")
+    sr()
+    expect(last()).toBe(QN .. "weave cleave Bob")
+    expect(count("insubstantial")).toBe(0)
   end)
 end)
 
@@ -342,6 +510,29 @@ describe("psion group: trigger 645 (our CONTEMPLATE line)", function()
     expect(ataxiaTemp.manaReading.at).toBe(now)
     expect(pm).toBe(50)
     expect(ataxiaTemp.contemplate).toBeNil()
+  end)
+
+  it("P2: pct is not floored; pm stays floored", function()
+    reset()
+    contemplate("Ada", 1, 3)
+    expect(math.abs(ataxiaTemp.manaReading.pct - 100 / 3) < 1e-9).toBeTrue()
+    expect(pm).toBe(33)
+  end)
+
+  it("M1: every trigger that resets pm for a person clears that person's reading, and only theirs", function()
+    local files = {
+      "485_Dictate_Mana_Thres.lua", "target_health/001_Enemy_Crystal_Tattoo.lua", "apostate/006_NO_CATH.lua",
+      "401_Target_Has_Died.lua", "405_Starburst!.lua",
+    }
+    for _, f in ipairs(files) do
+      reset()
+      contemplate("Bob", 20, 100)
+      expect(ataxiaTemp.manaReading ~= nil).toBeTrue()
+      fire(f, "Ada", "x")
+      expect(ataxiaTemp.manaReading ~= nil).toBeTrue()
+      fire(f, "Bob", "x")
+      if ataxiaTemp.manaReading ~= nil then error(f .. " left Bob's reading") end
+    end
   end)
 end)
 

@@ -38,6 +38,9 @@ patterns:
 if target == matches[2] then
 php = 100
 pm = 100
+if type(ataxiaTemp) == "table" and type(ataxiaTemp.manaReading) == "table" and ataxiaTemp.manaReading.who == string.lower(matches[2]) then
+  ataxiaTemp.manaReading = nil
+end
 end
 
 

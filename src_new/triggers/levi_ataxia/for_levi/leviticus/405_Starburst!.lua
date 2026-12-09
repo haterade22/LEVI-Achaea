@@ -72,6 +72,9 @@ tAffs.bleed = 0
 php = 100
 targetHealth = 100
 pm = 100
+if type(ataxiaTemp) == "table" and type(ataxiaTemp.manaReading) == "table" and ataxiaTemp.manaReading.who == string.lower(name) then
+  ataxiaTemp.manaReading = nil
+end
 tAffs.rebounding = false
 
 if ataxia_isClass("depthswalker") then

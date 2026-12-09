@@ -407,12 +407,17 @@ function psion.buildAttack()
   -- no log yet), so the round is the same with a shield up.
   if psion.armsOut() then
     psion.state.lastPrepare, psion.state.lastWeave = nil, nil
+    -- PSI TRANSCEND <skill> works only at full transcendence (record 2723: "[skill to use if full transcendence
+    -- only]"; there the psionics action is free and off equilibrium). Below 100 the direct `psi <skill>` is the
+    -- action. selectTranscend picks the skill (excise at pm 30 or under), so one psionic goes out, never two excises.
+    local full = ((ataxiaTemp and tonumber(ataxiaTemp.transcendence)) or 0) >= 100
+    local cmd = (full and ("psi transcend " .. transcend) or ("psi " .. transcend)) .. " " .. target
     if (pm or 100) <= 30 then
-      if rec then wPick("transcend + excise", "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is 30 or under so excise | %s", mana, ctx) end
-      return atk .. "psi transcend " .. transcend .. " " .. target .. sp .. "psi excise " .. target
+      if rec then wPick(full and "transcend excise" or "psi excise", "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is 30 or under so excise (transcendence %s) | %s", mana, tostring(ataxiaTemp and ataxiaTemp.transcendence), ctx) end
+      return atk .. cmd
     end
-    if rec then wPick("transcend", "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is over 30 | %s", mana, ctx) end
-    return atk .. "psi transcend " .. transcend .. " " .. target
+    if rec then wPick(full and "transcend" or ("psi " .. transcend), "priority 0, both arms out (weaves and lightbind need an arm): psionics only, target mana %s%% is over 30 (transcendence %s) | %s", mana, tostring(ataxiaTemp and ataxiaTemp.transcendence), ctx) end
+    return atk .. cmd
   end
   if rec then wSkip("psionics only", "priority 0 needs both arms out (psion.armsOut is false)") end
 

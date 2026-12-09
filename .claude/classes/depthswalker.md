@@ -397,7 +397,7 @@ holds the round; its raw commands go as their own send).
 | Rung | Main action | Source |
 |---|---|---|
 | 1 | target shield: `shadow strike <t>` | solo's strip |
-| 2 | fresh mana reading of THIS target <= `depthswalker.getDictateThreshold()`, once per reading: `shadow dictate <t>` | record 2402 (40% + 5% per depression, madness, retribution, parasite) |
+| 2 | fresh mana reading of THIS target strictly BELOW `depthswalker.getDictateThreshold()` (the reading is not floored): `shadow dictate <t>`. No send-time stamp: the game's refusal line (trigger `485_Dictate_Mana_Thres.lua`) clears the reading, so a refused dictate is not sent again on it; an unexecuted one is | record 2402 ("below 40%", + 5% per depression, madness, retribution, parasite) |
 | 3 | fresh health reading of THIS target <= `depthswalker.config.cullHealthThreshold` (35): `shadow instill scythe with degeneration`, `chrono assert`, `shadow cull <t> <venom>` | solo's `needCull` number |
 | 4 | `depthswalker.selectInstillDamage()` instill, `chrono assert` (`chrono loop boost` only on the leach conversion: leach, healthleech at 70%+, no manaleech, no timeloop, `canBoostedLoop()`; then no venom), `shadow reap <t> <venom>` | solo's damage/group mode |
 
@@ -405,8 +405,11 @@ Venom, first the target lacks: curare (paralysis), kalmia (asthma), prefarar (se
 vernalius (weariness); all held: kalmia (solo's fallback). Curare is skipped with a depression or madness instill (record 2384;
 `BLADE_VENOMS` in `015`); this round's instills (degeneration, leach) are neither. The venom goes into `envenomList` (triggers 481 and
 486 read it). `intone tooros` is NEVER sent (record 2455: it strikes everyone in the room). No mutilate, attune, bahar or kneel in v1.
-Riders: `assess <t>` when `depthswalker.config.assess` (`dwassess`), `contemplate <t>` when the mana reading of the target is over 4 s
-old; each at most once per 4 s per target.
+Riders, BEFORE the main action (after it they wait in `free` for balance/eq and the next press wipes them), each only with its trait
+(`ataxia_assessFree`, `ataxia_contemplateFree`): `assess <t>` when `depthswalker.config.assess` (`dwassess`), `contemplate <t>` when the
+mana reading of the target is over 4 s old; each at most once per 4 s per target. None on the cull rung: trigger `486_Cull.lua` sends both
+on the hit (and it records the venom's affliction through `venom_to_aff`, as `481_Reap.lua` does). The round's `addclearfull` replaces
+any solo packet, so it clears `depthswalker.state.attunePending` (015 commits it on the next reap confirmation).
 
 The readings are ours, for THIS target, at most 8 s old: mana = `ataxiaTemp.manaReading` (trigger 645), health = `ataxiaTemp.lastAssess`
 with `lastAssessWho` and `lastAssessAt` (ASSESS or a party call, `ataxia/016`). The solo globals `pm` and `php` are any person's

@@ -1,16 +1,18 @@
 --- test_psion_arms.lua -- the Psion offence with both of OUR arms out (2026-11-13).
 -- Every Weaving record but PREPARE, and every Emulation record, says `Requires arms: 1`: the attacker needs at
--- least one unbroken arm (the user). No Psionics record states an arm, so the round is the transcend alone.
+-- least one unbroken arm (the user). No Psionics record states an arm, so the round is one psionic. PSI TRANSCEND <skill>
+-- works only at full transcendence (record 2723): at 100 the round is `psi transcend <x>`, below 100 the direct `psi <x>`.
 -- Loads the real psion/001_Levi_Psion_Logic.lua.
 
 require("mock_mudlet")
 
 local file = "src_new/scripts/levi_ataxia/levi/levi_scripts/psion/001_Levi_Psion_Logic.lua"
 
-local saved = { target = target, pm = pm, ataxia = ataxia, haveAff = haveAff, tAffs = tAffs,
+local saved = { ataxiaTemp = ataxiaTemp, target = target, pm = pm, ataxia = ataxia, haveAff = haveAff, tAffs = tAffs,
                 combatQueue = combatQueue, lightbind = lightbind, send = send }
 
 local held, sent = {}, {}
+ataxiaTemp = {}
 target = "Saibel"
 pm = 100
 tAffs = {}
@@ -32,6 +34,7 @@ local function has(cmd, needle) return cmd:find(needle, 1, true) ~= nil end
 local function reset(affs)
   held, sent = {}, {}
   pm = 100
+  ataxiaTemp.transcendence = 0
   ataxia.afflictions = affs or {}
   psion.state.mode = "mind"
 end
@@ -51,11 +54,18 @@ describe("psion.armsOut", function()
 end)
 
 describe("psion.buildAttack with both arms out", function()
-  it("sends the transcend alone, with no weave", function()
+  it("below full transcendence: the direct psionic, no transcend form, no weave", function()
     reset({ brokenleftarm = true, brokenrightarm = true })
+    ataxiaTemp.transcendence = 99
     local cmd = psion.buildAttack()
-    expect(has(cmd, "psi transcend ")).toBeTrue()
+    expect(cmd).toBe("psi muddle Saibel")
     expect(has(cmd, "weave")).toBeFalse()
+  end)
+
+  it("at transcendence 100: `psi transcend <x>`", function()
+    reset({ brokenleftarm = true, brokenrightarm = true })
+    ataxiaTemp.transcendence = 100
+    expect(psion.buildAttack()).toBe("psi transcend muddle Saibel")
   end)
 
   it("sends no cleave into a shield", function()
@@ -63,15 +73,17 @@ describe("psion.buildAttack with both arms out", function()
     held.shield = true
     local cmd = psion.buildAttack()
     expect(has(cmd, "weave cleave")).toBeFalse()
-    expect(has(cmd, "psi transcend ")).toBeTrue()
+    expect(cmd).toBe("psi muddle Saibel")
   end)
 
-  it("still excises at 30% mana or less", function()
+  it("still excises at 30% mana or less: ONE excise, direct below 100, transcend form at 100", function()
     reset({ brokenleftarm = true, brokenrightarm = true })
     pm = 25
+    expect(psion.buildAttack()).toBe("psi excise Saibel")
+    ataxiaTemp.transcendence = 100
     local cmd = psion.buildAttack()
-    expect(has(cmd, "psi transcend excise Saibel")).toBeTrue()
-    expect(has(cmd, "psi excise Saibel")).toBeTrue()
+    expect(cmd).toBe("psi transcend excise Saibel")
+    expect(has(cmd, ";")).toBeFalse()
   end)
 
   it("leaves out the shield wield and lightbind", function()
@@ -108,4 +120,4 @@ end)
 
 -- Test files share one Lua state.
 target, pm, ataxia, haveAff, tAffs = saved.target, saved.pm, saved.ataxia, saved.haveAff, saved.tAffs
-combatQueue, lightbind, send = saved.combatQueue, saved.lightbind, saved.send
+combatQueue, lightbind, send, ataxiaTemp = saved.combatQueue, saved.lightbind, saved.send, saved.ataxiaTemp

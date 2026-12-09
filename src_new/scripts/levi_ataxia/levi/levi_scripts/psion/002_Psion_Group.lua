@@ -22,24 +22,30 @@ packageName: ''
 -- The round, in queue order (each part its own send; the first has ADDCLEARFULL, the rest ADD):
 --   [wield right shield]  (left out when both arms are out, as solo does)
 --   rider a  PSI TRANSCEND <excise|blast|shatter> <t>     only at transcendence 100
---   rider b  WEAVE PREPARE <x>                            only when x differs from the one we sent last
---   main     the first rung that matches (decide)
+--   rider b  WEAVE PREPARE <x>                            only when x differs from the game's last "You prepare" line (tprepare)
 --   rider c  ASSESS / CONTEMPLATE <t>                     each once per 4 s per target, only with the trait that
---                                                         makes it free (misc_scripts/031: solo's gate removes them
---                                                         from its chain otherwise; our queue lines would escape it)
+--                                                         makes it free (misc_scripts/031). BEFORE the main action: after
+--                                                         it they wait in `free` for balance/eq and the next press wipes
+--                                                         them. No contemplate when the main action is overhand or
+--                                                         deathblow: triggers 517/522 send it on the hit.
+--   main     the first rung that matches (decide)
+--
+-- ARMS OUT (rung 0): PSI TRANSCEND works only at full transcendence (record 2723: "[skill to use if full transcendence
+-- only]"). At 100 the round is `psi transcend <x> <t>`; below 100 it is the direct `psi <x> <t>` (records 2720, 2715,
+-- 2750, 2725). x is chosen from the FRESH reading of this target, never from the global `pm`.
 --
 -- THE MANA READING is ataxiaTemp.manaReading (trigger 645, our CONTEMPLATE line): { who, pct, at }. It is NOT
 -- ataxiaTemp.contemplate: apostate/002_Deadeyes reads `not ataxiaTemp.contemplate` as "no reading came", and 645
 -- clears that key on every line, so a table there would silence its contemplate for good. A reading counts for THIS
--- target only, at most readingMaxAge seconds old. The global `pm` (solo) is any person's last reading: not used here,
--- except in the arms-out branch, which is solo's rule word for word.
+-- target only, at most readingMaxAge seconds old. `pct` is NOT floored (excise needs strictly below 30, record 2725).
+-- The global `pm` (solo) is any person's last reading: not used here.
 
 ataxiaTemp = ataxiaTemp or {}
 
 psionGroup = psionGroup or {}
 psionGroup.config = psionGroup.config or {}
 local DEFAULTS = {
-  exciseAt        = 30,    -- psi excise: target mana at or under this (solo uses 30)
+  exciseAt        = 30,    -- psi excise: target mana strictly BELOW this (record 2725: "Requires below 30% of mana")
   readingMaxAge   = 8,     -- seconds a CONTEMPLATE reading of THIS target is trusted
   cleaveRebounding = true, -- cleave a rebounding target with no shield (it strips the aura for every groupmate)
   lightbind       = false, -- enact lightbind as a rung after the rebounding cleave
@@ -52,11 +58,12 @@ end
 local function now() return getEpoch() end
 local function low(s) return type(s) == "string" and s:lower() or nil end
 
--- The session ledger (never saved): the prepare we sent last, the times of our ASSESS and CONTEMPLATE by target.
+-- The session ledger (never saved): the times of our ASSESS and CONTEMPLATE by target. (The prepare we hold is the
+-- game's own line, global tprepare, trigger prepare/001.)
 function psionGroup.ledger()
   local g = ataxiaTemp.psionGroup
   if type(g) ~= "table" then
-    g = { prepared = nil, assessAt = {}, contemplateAt = {} }
+    g = { assessAt = {}, contemplateAt = {} }
     ataxiaTemp.psionGroup = g
   end
   return g
@@ -82,14 +89,15 @@ end
 -- The decision (no sends; dispatch sends)
 --------------------------------------------------------------------------------
 
--- The main action: first match wins. Returns the command, the rung name, the reason.
-function psionGroup.mainAction(t, mana)
+-- The main action: first match wins. Returns the command, the rung name, the reason. `noExcise`: the full-transcendence
+-- rider is already an excise this round, so rung 2 is skipped (no double excise).
+function psionGroup.mainAction(t, mana, noExcise)
   local c = psionGroup.config
   if psion.hasShield() then
     return "weave cleave " .. t, "rung 1 cleave (shield)", "the target has a shield: cleave strips it and knocks it prone (record 2360)"
   end
-  if mana and mana <= c.exciseAt then
-    return "psi excise " .. t, "rung 2 excise", string.format("a mana reading of %d%% (fresh) is %d or under", mana, c.exciseAt)
+  if mana and mana < c.exciseAt and not noExcise then
+    return "psi excise " .. t, "rung 2 excise", string.format("a mana reading of %.1f%% (fresh) is under %d", mana, c.exciseAt)
   end
   if psion.canDeconstruct() then
     return "weave deconstruct " .. t, "rung 3 deconstruct", "two critical unweaves: the unweave kill"
@@ -111,7 +119,13 @@ end
 
 -- The prepare we want, or nil (keep what we have). `main` is the main command: with deathblow asthma comes from it.
 function psionGroup.wantPrepare(main)
-  if psion.targetReflects() then return "insubstantial", "the target has reflections: only insubstantial passes them" end
+  -- Insubstantial bypasses rebounding and reflections and does NOT strip them (record 2365): never under a cleave,
+  -- whose job is to strip the aura.
+  local cleave = main and main:find("^weave cleave") ~= nil
+  if not cleave then
+    if psion.targetReflects() then return "insubstantial", "the target has reflections: only insubstantial passes them" end
+    if has("rebounding") then return "insubstantial", "the target has rebounding and the main action is not a cleave: insubstantial bypasses it (record 2365)" end
+  end
   local deathblow = main and main:find("^weave deathblow") ~= nil
   local order = {
     { "paralysis", "disruption" }, { "asthma", "vapours" }, { "haemophilia", "laceration" },
@@ -125,8 +139,17 @@ function psionGroup.wantPrepare(main)
   return nil, "the target has every affliction of the list"
 end
 
+-- The psionics skill to use: excise under the fresh reading's 30%, blast with its affs, muddle, else shatter. `mana` is
+-- the FRESH reading of THIS target (psionGroup.mana), nil when there is none: no excise then.
+function psionGroup.pickPsionic(mana)
+  if mana and mana < psionGroup.config.exciseAt then return "excise" end
+  if psion.canPsiBlast() and not has("mindravaged") then return "blast" end
+  if not has("muddled") then return "muddle" end
+  return "shatter"
+end
+
 -- The whole round: r.parts (queue order), r.rung, r.reason, r.notes, r.prepare (the one sent, if any),
--- r.assess, r.contemplate (sent in this round).
+-- r.assess, r.contemplate (sent in this round), r.transcend (the psionic of rider a or of rung 0).
 function psionGroup.decide()
   local c = psionGroup.config
   local g = psionGroup.ledger()
@@ -135,45 +158,53 @@ function psionGroup.decide()
   local r = { parts = {}, notes = {} }
   local armsOut = psion.armsOut()
   local mana, manaAge = psionGroup.mana()
+  local full = fullTranscendence()
+  local main, mainParts
 
   if not armsOut then r.parts[#r.parts + 1] = "wield right shield" end
 
-  if armsOut then
-    -- Priority 0 of solo's psion.buildAttack, word for word: psionics only (it reads the global pm, as solo does).
-    local transcend = psion.selectTranscend()
-    r.parts[#r.parts + 1] = "psi transcend " .. transcend .. " " .. t
-    if (pm or 100) <= 30 then
-      r.parts[#r.parts + 1] = "psi excise " .. t
-      r.rung, r.reason = "rung 0 psionics + excise", string.format("both arms out: psionics only; target mana %s%% is 30 or under (solo rule)", tostring(pm or 100))
-    else
-      r.rung, r.reason = "rung 0 psionics", string.format("both arms out: psionics only; target mana %s%% is over 30 (solo rule)", tostring(pm or 100))
-    end
-    r.notes[#r.notes + 1] = "no riders a and b: the transcend is the main action"
-  else
-    local main, rung, why = psionGroup.mainAction(t, mana)
-    r.rung, r.reason = rung, why
-    if not mana then
-      local m = ataxiaTemp.manaReading
-      r.notes[#r.notes + 1] = (type(m) == "table" and m.who == tl)
-        and string.format("mana reading of %s is %.1fs old (over %ds): excise waits for a new one", tostring(t), now() - (m.at or 0), c.readingMaxAge)
-        or ("no mana reading of " .. tostring(t) .. ": excise waits for a CONTEMPLATE")
-    end
+  if not mana then
+    local m = ataxiaTemp.manaReading
+    r.notes[#r.notes + 1] = (type(m) == "table" and m.who == tl)
+      and string.format("mana reading of %s is %.1fs old (over %ds): excise waits for a new one", tostring(t), now() - (m.at or 0), c.readingMaxAge)
+      or ("no mana reading of " .. tostring(t) .. ": excise waits for a CONTEMPLATE")
+  end
 
+  if armsOut then
+    -- Priority 0: psionics only. At full transcendence `psi transcend <x>` (a free action); below 100 the direct
+    -- `psi <x>` (record 2723: the argument works at full transcendence only). One psionic, never an excise twice.
+    local x = psionGroup.pickPsionic(mana)
+    r.transcend = x
+    if full then
+      mainParts = { "psi transcend " .. x .. " " .. t }
+    else
+      mainParts = { "psi " .. x .. " " .. t }
+    end
+    r.rung = "rung 0 psionics " .. x
+    r.reason = string.format("both arms out: psionics only, %s (transcendence %d, %s)", mainParts[1],
+      tonumber(ataxiaTemp.transcendence) or 0, full and "full: the transcend form is free" or "under 100: the direct command")
+    r.notes[#r.notes + 1] = "no riders a and b: the psionic is the main action"
+  else
     -- rider a: only at full transcendence
-    if fullTranscendence() then
-      local what
-      if mana and mana <= c.exciseAt then what = "excise"
-      elseif psion.canPsiBlast() and not has("mindravaged") then what = "blast"
-      else what = "shatter" end
+    local riderExcise = false
+    if full then
+      local what = psionGroup.pickPsionic(mana)
+      if what == "muddle" then what = "shatter" end   -- the rider is the old rule: excise, blast or shatter
       r.parts[#r.parts + 1] = "psi transcend " .. what .. " " .. t
       r.transcend = what
+      riderExcise = what == "excise"
     else
       r.notes[#r.notes + 1] = "no transcend: transcendence " .. tostring(tonumber(ataxiaTemp.transcendence) or 0) .. " is under 100"
     end
 
-    -- rider b: the prepare, only when it changes
+    local rung, why
+    main, rung, why = psionGroup.mainAction(t, mana, riderExcise)
+    r.rung, r.reason = rung, why
+    if riderExcise then r.notes[#r.notes + 1] = "no excise rung: the transcend rider already excises" end
+
+    -- rider b: the prepare, only when it differs from the game's last "You prepare" line
     local want, wantWhy = psionGroup.wantPrepare(main)
-    if want and want ~= g.prepared then
+    if want and want ~= low(tprepare) then
       r.parts[#r.parts + 1] = "weave prepare " .. want
       r.prepare = want
       r.notes[#r.notes + 1] = "prepare " .. want .. ": " .. wantWhy
@@ -182,22 +213,29 @@ function psionGroup.decide()
     else
       r.notes[#r.notes + 1] = "no prepare: " .. wantWhy
     end
-
-    r.parts[#r.parts + 1] = main
+    mainParts = { main }
   end
 
-  -- rider c: assess and contemplate, each once per askEvery seconds per target, only when free by trait
+  -- rider c, BEFORE the main action: assess and contemplate, each once per askEvery seconds per target, only when
+  -- free by trait. Triggers 517 (overhand) and 522 (deathblow) send CONTEMPLATE on their own hit.
   local function due(map) return not map[tl] or now() - map[tl] >= c.askEvery end
+  local hitContemplates = main and (main:find("^weave overhand") ~= nil or main:find("^weave deathblow") ~= nil)
   if ataxia_assessFree and ataxia_assessFree() and due(g.assessAt) then
     r.parts[#r.parts + 1] = "assess " .. t
     r.assess = true
   end
-  if ataxia_contemplateFree and ataxia_contemplateFree() and due(g.contemplateAt) then
-    r.parts[#r.parts + 1] = "contemplate " .. t
-    r.contemplate = true
-  elseif not (ataxia_contemplateFree and ataxia_contemplateFree()) then
+  if ataxia_contemplateFree and ataxia_contemplateFree() then
+    if hitContemplates then
+      r.notes[#r.notes + 1] = "no contemplate rider: the hit trigger (517/522) sends it"
+    elseif due(g.contemplateAt) then
+      r.parts[#r.parts + 1] = "contemplate " .. t
+      r.contemplate = true
+    end
+  else
     r.notes[#r.notes + 1] = "no contemplate: the trait Mind Warden is not ours (it would cost balance), so no mana reading comes"
   end
+
+  for _, p in ipairs(mainParts) do r.parts[#r.parts + 1] = p end
   return r
 end
 
@@ -325,6 +363,12 @@ function psionGroup.dispatch()
     wHold("psionGroup.dispatch: in aeon")
     return
   end
+  -- Every weave and psionics record says "Useable paralysed: No" (kb/raw/abadmin/weaving_*, psionics_*): a queue of
+  -- them would fail, and the clearfull would wipe a good queue.
+  if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then
+    wHold("psionGroup.dispatch: we are paralysed: no weave or psionics (Useable paralysed: No)")
+    return
+  end
   local v = gmcp.Char.Vitals or {}
   if v.bal ~= "1" or v.eq ~= "1" then
     wHold("psionGroup.dispatch: balance %s, equilibrium %s (both must be 1: weaves check both)", v.bal, v.eq)
@@ -373,9 +417,9 @@ function psionGroup.dispatch()
   if pre ~= "" then send(pre) end
   for i = 1, #lines do send(lines[i]) end
 
-  -- Stamped at the send: the game has no line for a prepare we could read; ASSESS/CONTEMPLATE are a rate limit.
+  -- Stamped at the send: ASSESS/CONTEMPLATE are a rate limit. The prepare is NOT stamped: the game's "You prepare"
+  -- line sets tprepare (trigger prepare/001), and the next round compares with that.
   local g, tl = psionGroup.ledger(), low(target)
-  if r.prepare then g.prepared = r.prepare end
   if r.assess then g.assessAt[tl] = now() end
   if r.contemplate then g.contemplateAt[tl] = now() end
   psionGroup.echo("<white>" .. r.rung .. "<grey> | " .. r.reason)

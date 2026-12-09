@@ -38,7 +38,9 @@ patterns:
 ]]--
 
 if type(target) ~= "number" and isTargeted(matches[2]) and #envenomList > 0 then
-	tarAffed(envenomList[1])
+	-- envenomList holds venom NAMES; tarAffed takes an affliction (481_Reap does the same through venom_to_aff).
+	local aff = venom_to_aff(envenomList[1])
+	if aff then tarAffed(aff) end
 	table.remove(envenomList, 1)
 	targetIshere = true
 	disableTimer("TargetOutOfRoom")

@@ -39,8 +39,10 @@ patterns:
 local cm, mm = tonumber(matches[3]), tonumber(matches[4])
  pm = math.floor((cm/mm)*100)
 ataxiaTemp.contemplate = nil
--- The mana reading of whoever the line names, for the Psion group round (psion/002): never read for another person.
-ataxiaTemp.manaReading = { who = matches[2]:lower(), pct = pm, at = getEpoch() }
+-- The mana reading of whoever the line names, for the group rounds (psion/002, depthswalker/016): never read for
+-- another person. `pct` is NOT floored: excise needs strictly below 30% (record 2725), dictate strictly below its
+-- threshold (record 2402). The global `pm` above stays the floored solo value.
+ataxiaTemp.manaReading = { who = matches[2]:lower(), pct = (cm / mm) * 100, at = getEpoch() }
 if isTargeted(matches[2]) then
 	if gmcp.Char.Status.class == "Depthswalker" then
 		calculateDictate(pm)
