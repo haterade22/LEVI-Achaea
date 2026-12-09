@@ -1841,17 +1841,24 @@ function M._allKnownBoons(s, known)
   return true
 end
 
+-- Do we know what this run holds? The run is on, or it is the reload gap: after a reload `run.active` is false until a ripple
+-- or `/run_exists` answers, but a boon screen in that gap is inside the tower with the climb open and not paused (007
+-- `_climbOpen`; the same test the screen uses to set `run.active` again, below in onBoonsOffered). Review of eec4b138: with
+-- none held, the cape claimed Death's Demise beside Gravedigger. A closed climb (confirmed end, `mnem end`) and a paused
+-- one (a WADE STILL, or a pause that ran out before a new wade whose start line was missed) are no run: their claims stay out.
+function M._heldRunOn()
+  if M.run and M.run.active then return true end
+  if not (ataxiaBasher and ataxiaBasher.inMnemosyne) then return false end
+  local c = M._climbOpen and M._climbOpen()
+  return c ~= nil and not c.paused
+end
+
 -- The boons we hold THIS run: the run's claims. (`ataxiaTemp.boonsOwned` is never cleared, so it
--- can still list the last run's boons.) Empty outside a run.
--- After a reload `run.active` is false until a ripple or `/run_exists` answers, but a boon screen in that gap is inside the
--- tower with the climb still open (007 `_climbOpen`): those are this run's boons too (review of eec4b138: with none held, the
--- cape claimed Death's Demise beside Gravedigger). The open climb keeps an ended wade's claims out after a missed start line.
+-- can still list the last run's boons.) Empty outside a run (M._heldRunOn).
 function M._heldBoons()
   local held = {}
   local h = M.history
-  local inRun = (M.run and M.run.active)
-    or (ataxiaBasher and ataxiaBasher.inMnemosyne and M._climbOpen and M._climbOpen() ~= nil)
-  if not inRun or not h or type(h.claims) ~= "table" then return held end
+  if not M._heldRunOn() or not h or type(h.claims) ~= "table" then return held end
   for _, c in ipairs(h.claims) do
     if c.run == h.run then
       local b = M._baseBoonName(c.name)

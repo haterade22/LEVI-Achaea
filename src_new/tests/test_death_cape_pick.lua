@@ -1296,8 +1296,25 @@ describe("the cape's claim in both orders (bands on and off)", function()
     expect(M._heldBoons()["Gravedigger"]).toBeNil()
     M.history.climb = { run = M.history.run - 1, ripple = 9 }     -- an older number's mark is no open climb
     expect(M._heldBoons()["Gravedigger"]).toBeNil()
+    M.history.climb = { run = M.history.run, ripple = 9, paused = true }   -- a paused climb (review of 6c0d48bd)
+    expect(M._heldBoons()["Gravedigger"]).toBeNil()
     M.history.climb = { run = M.history.run, ripple = 9 }
     expect(M._heldBoons()["Gravedigger"]).toBe(true)
+    ataxiaBasher.inMnemosyne = false                                 -- outside the tower: no reload gap
+    expect(M._heldBoons()["Gravedigger"]).toBeNil()
+    ataxiaBasher.inMnemosyne = true
+  end)
+
+  -- Review of 6c0d48bd (4): 015 read `run.active` for "tracked" while `_heldBoons` read the reload gap, so the combo line said
+  -- "what you hold is not known" beside a held list.
+  it("in the reload gap the combo line knows what we hold (015 uses the same test)", function()
+    reset({ "Ogre's Defence", "Ogre's Speed" })
+    M.run.active = false
+    M.history.climb = { run = M.history.run, ripple = 5 }
+    local rows = M.comboOfferLines("Ogre's Strike", M._heldBoons(), {})
+    local text = table.concat(rows or {}, "\n")
+    expect(text:find("THIS ONE COMPLETES IT", 1, true) ~= nil).toBeTrue()
+    expect(text:find("not known", 1, true)).toBeNil()
   end)
 
   -- Review of 38886b46 (HIGH): "incurable dementia" and "uncurable stupidity" have no "permanent" word; the cost does not cure.

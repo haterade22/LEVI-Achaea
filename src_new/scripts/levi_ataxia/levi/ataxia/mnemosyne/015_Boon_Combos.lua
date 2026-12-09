@@ -138,7 +138,7 @@ end
 function M.comboOfferLines(name, held, offered)
   local base = (M._baseBoonName and M._baseBoonName(name)) or name
   held, offered = held or {}, offered or {}
-  local tracked = (M.run and M.run.active) == true
+  local tracked = (M._heldRunOn and M._heldRunOn()) == true   -- the same test as 004 _heldBoons
   local with = { [base or ""] = true }
   for n in pairs(held) do with[n] = true end
 
@@ -279,7 +279,7 @@ end
 -- `mnem goals`
 function M.reportGoals()
   local more = " <cyan>mnem combos<grey> lists every final boon, what it does and its parts."
-  if not (M.run and M.run.active) then
+  if not (M._heldRunOn and M._heldRunOn()) then
     M.echo("<grey>No climb is tracked now, so nothing counts as held." .. more)
   elseif M.echoComboGoals() == 0 then
     M.echo("<grey>You hold no part of an unfinished combo in this climb." .. more)
@@ -327,7 +327,7 @@ function M.reportCombos(filter)
     if a.have ~= b.have then return a.have > b.have end
     return a.reward < b.reward
   end)
-  local inRun = (M.run and M.run.active) == true
+  local inRun = (M._heldRunOn and M._heldRunOn()) == true     -- the same test as 004 _heldBoons
   local gaps = M.comboGaps()
   M.echo("<gold>Boon combos<reset> -- <white>" .. #rows .. "<grey> recipe(s) known"
     .. (f and (" (filter: " .. filter .. ")") or "")

@@ -82,7 +82,9 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
 - **Sixth batch (review of eec4b138).**
   - After a reload in a wade `run.active` is false until a ripple or `/run_exists`, and `_heldBoons` (004) returned nothing: Death's
     Demise lost its "pointless beside Gravedigger" flag and the cape claimed it (and the armed notice named it). The held boons now
-    count also inside the tower with the climb open (007 `_climbOpen`); an ended climb's claims stay out.
+    count also inside the tower with the climb open and not paused (004 `M._heldRunOn`, the test the screen uses to set
+    `run.active` again); an ended or paused climb's claims stay out. 015 (`comboOfferLines`, `reportCombos`, `mnem goals`) reads
+    the same test, so the combo line does not say "what you hold is not known" beside a held list (review of 6c0d48bd).
   - A cost cures only on a positive sign ("muddled further"); any other wording is harm, so a new description such as "constant
     confusion" is not claimed (it passed the rule that looked only for bad words).
 
