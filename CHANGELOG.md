@@ -2,6 +2,23 @@
 
 ---
 
+## 2026-12-09 - vNEXT: a Psion group round on sr
+
+**What changed.** `sr` on a Psion runs a new group round (`levi_scripts/psion/002_Psion_Group.lua`, `psionGroup`): one `free`
+queue on the called target, each command its own send. Main action by rung: cleave a shield, `psi excise` at a fresh mana reading
+of 30% or under, deconstruct, cleave a rebounding target, overhand on a standing target or on a prone one with no impatience,
+else deathblow. Riders: a transcend only at transcendence 100, `weave prepare` only when it changes, ASSESS and CONTEMPLATE every
+4 s when the trait makes them free. With both arms out it is solo's psionics-only round. `zz`, `xx` and `vv` are unchanged.
+Trigger `645_Contemplate.lua` also writes `ataxiaTemp.manaReading` (person, percent, time).
+
+**Why.** `sr` on a Psion did nothing before (no branch in `154_Group_(All_Classes)`). A group round must not be one `::` chain
+(Mudlet splits it: only the first command is queued) and must not excise on another person's or an old reading.
+
+**How.** The shape is `class_things/006_Alchemist_Group.lua`. The reading is its own key because `apostate/002_Deadeyes` tests
+`ataxiaTemp.contemplate`. Tests: `src_new/tests/test_psion_group.lua`. Live checks: `docs/live-checks.md` rows 64 to 66.
+
+---
+
 ## 2026-12-09 - v4.7.645: boon bands, fixes from the checklist reviews
 
 The five checklist lenses ran on `git diff v4.7.643 v4.7.644` after the release. None found a CRITICAL or HIGH fault. Their

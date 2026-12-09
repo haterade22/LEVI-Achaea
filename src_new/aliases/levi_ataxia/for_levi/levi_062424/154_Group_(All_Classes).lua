@@ -104,6 +104,18 @@ if gmcp.Char.Status.class == "Alchemist" and alchemistGroup and alchemistGroup.d
   alchemistGroup.dispatch()
 end
 
+-- Psion (2026-12-09): a damage and control round on the called target, one `free` queue (psion/002, psionGroup.decide).
+-- `zz`, `xx` and `vv` stay the solo round (psion/001).
+if gmcp.Char.Status.class == "Psion" then
+  if psionGroup and psionGroup.dispatch then
+    if ataxia_pvpRoute then ataxia_pvpRoute("psionGroup.dispatch", nil) end
+    psionGroup.dispatch()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Psion group script (psion/002) is not loaded") end
+    ataxiaEcho("sr: the Psion group script (psion/002) is not loaded.")
+  end
+end
+
 if gmcp.Char.Status.class == "Magi" then
   magi.offense.setMode("group")
   if ataxia_pvpRoute then ataxia_pvpRoute("magi.offense.dispatch", "mode group") end

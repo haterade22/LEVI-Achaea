@@ -208,6 +208,39 @@ primary_tactics:
 notes: "Very fast class that can pressure multiple kill routes"
 ```
 
+## Group round (`sr`)
+`sr` on a Psion runs `psionGroup.dispatch` (`src_new/scripts/levi_ataxia/levi/levi_scripts/psion/002_Psion_Group.lua`; the
+branch is in `src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua`; test `src_new/tests/test_psion_group.lua`).
+`zz`, `xx` and `vv` stay the solo round (`001`). One `free` queue, each command its own send (the first `queue addclearfull free`,
+the rest `queue add free`; never a `;` or `::` inside an entry). Guards (each a held round with a decision-log reason): not Psion,
+no target, aeon, balance or equilibrium down, target not in `ataxia.playersHere`, rebound hold, prone-shield hold, and
+`combatQueue()` (run first; a new target or Deliverance holds the round; its raw commands go as their own send).
+
+| Rung | Main action | Source |
+|---|---|---|
+| 0 | both arms out: solo Priority 0 word for word (`psi transcend <type>`, plus `psi excise` at `pm` <= 30), no shield wield, no riders a and b | `001` `buildAttack` |
+| 1 | target shield: `weave cleave` | record 2360 (strips shield and rebounding, knocks prone) |
+| 2 | fresh mana reading of THIS target <= 30%: `psi excise` | solo's 30 |
+| 3 | `psion.canDeconstruct()`: `weave deconstruct` | `001` |
+| 4 | rebounding, no shield, `config.cleaveRebounding` (default true): `weave cleave` | record 2360 |
+| 4b | `config.lightbind` (default false) and not lightbound: `enact lightbind` | `001` suffix |
+| 5 | target standing: `weave overhand` | record 2361 (knocks down, stupidity) |
+| 6 | prone, no impatience: `weave overhand` | record 2361 ("already knocked to the ground ... impatient") |
+| 7 | default: `weave deathblow` | record 2371 (asthma, bleeding, more when prone) |
+
+Riders, in queue order: (a) `psi transcend excise|blast|shatter <t>` only at `ataxiaTemp.transcendence` 100 (excise at a fresh reading
+<= 30, blast when `psion.canPsiBlast()` and not mind ravaged, else shatter); (b) `weave prepare <x>` only when x differs from the one
+we sent last (record 2365: a preparation lasts until changed; the belief is stamped at the SEND, the game has no line for it, kept in
+`ataxiaTemp.psionGroup.prepared`): `insubstantial` while the target reflects, else the first the target lacks of
+paralysis/disruption, asthma/vapours (skipped when the main action is deathblow), haemophilia/laceration, clumsiness/dazzle,
+epilepsy/rattle; (c) `assess` and `contemplate`, each at most once per 4 s per target, and only with the trait that makes it free
+(`ataxia_assessFree`, `ataxia_contemplateFree`, `031_Traits`; solo's `send` filter removes them from its chain otherwise, and
+a `queue add free assess <t>` line would escape that filter). No flurry, no exsanguinate in v1.
+
+The mana reading is `ataxiaTemp.manaReading = { who, pct, at }`, written by trigger `645_Contemplate.lua` for the person on the
+line; fresh = same person as `target` and at most 8 s old. It is NOT `ataxiaTemp.contemplate`: `apostate/002_Deadeyes` reads
+`not ataxiaTemp.contemplate` as "no reading", and 645 clears that key on each line. The global `pm` (solo) is unchanged.
+
 ## Hindering Psions
 ```yaml
 most_effective:

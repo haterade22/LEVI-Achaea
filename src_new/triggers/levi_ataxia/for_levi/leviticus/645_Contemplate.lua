@@ -39,6 +39,8 @@ patterns:
 local cm, mm = tonumber(matches[3]), tonumber(matches[4])
  pm = math.floor((cm/mm)*100)
 ataxiaTemp.contemplate = nil
+-- The mana reading of whoever the line names, for the Psion group round (psion/002): never read for another person.
+ataxiaTemp.manaReading = { who = matches[2]:lower(), pct = pm, at = getEpoch() }
 if isTargeted(matches[2]) then
 	if gmcp.Char.Status.class == "Depthswalker" then
 		calculateDictate(pm)
