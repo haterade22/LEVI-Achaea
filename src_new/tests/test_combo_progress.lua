@@ -866,7 +866,13 @@ describe("a paused climb keeps its run number over a restart", function()
 
   it("after onRunEnd the next wade's screen (no start line) draws and says the trial line again", function()
     bandCase(function(cell)
-      expect((M.bandRankOn(true))).toBe(false)
+      local realEcho = M.echo
+      M.echo = function() end
+      local okS, errS = pcall(M.offerSummary, { "Arcane Will", "Restoration" })   -- says the trial line once: sets bandRankSaid
+      M.echo = realEcho
+      assert(okS, errS)
+      expect(M.run.bandRank).toBe(false)
+      expect(M.run.bandRankSaid).toBe(M.history.run)   -- review of 38886b46: it was nil before the end, so the check below proved nothing
       ataxiaWades.onEnd = function() end
       M.onRunEnd()                                 -- real end: mnemLeft clears inMnemosyne, then _endLocal
       expect(M.run.bandRankSaid).toBeNil()
@@ -910,6 +916,25 @@ describe("a paused climb keeps its run number over a restart", function()
       mock.echoed_lines = {}
       M.command("bands")
       expect(has(table.concat(mock.echoed_lines, "\n"), "(this wade: on)")).toBeTrue()
+      M.run.bandRank = false                         -- review of 38886b46: `cond and false or nil` read an off arm as nil
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "(this wade: off)")).toBeTrue()
+    end)
+  end)
+
+  -- Review of 38886b46: an old save holds `bandNoTrial` as the bare number; M.bandArmEnd ended only a table, and the next
+  -- wade with the same number (a missed start line) stayed without the trial.
+  it("an old save's bare-number bandNoTrial ends with the wade", function()
+    bandCase(function(cell)
+      M.history.bandArm = nil
+      M.history.bandNoTrial = M.history.run
+      expect(select(2, M.bandRankOn(true))).toBe("default")
+      M.bandArmEnd()
+      expect(type(M.history.bandNoTrial)).toBe("table")
+      expect(M.history.bandNoTrial.ended).toBe(true)
+      expect(select(2, M.bandRankOn(true))).toBe("trial")
+      expect(M.history.bandTrial[cell]).toBe(3)
     end)
   end)
 

@@ -68,6 +68,17 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
   cures (Tainted Grail: no "permanent" word in the description; `r.costCurable`) NOT counted as harm; `_lastAdvice.bands` records the order
   that made it and 021 uses it only when it is the order now; `mnem bands` takes `run.bandRank` only under its own number; the 021
   comment says Death's Demise without Gravedigger is claimed on purpose.
+- **Fifth batch (reviews of 38886b46; three reviewers found the same HIGH).**
+  - **The cape claimed an incurable cost (HIGH, made by the fourth batch).** `r.costCurable` was set when the description had no
+    "permanent"/"perpetual" word, but Creville's Legacy says "incurable dementia" and Matter Over Mind "uncurable stupidity". The cape
+    took them beside Death's Demise with Gravedigger held, or alone. A cost now cures only when the description also has no
+    "incurable"/"uncurable" word; tests in both orders and on both paths.
+  - `_lastAdvice.how` records who set the order ("setting", "trial", "default"), and 021 uses the advice only when that is the same now:
+    `mnem bands off` then `mnem bands trial` before a draw reads false both times, and the trial's draw can be on. An advice saved
+    without `how` is ranked again.
+  - `M.bandArmEnd` also ends an old save's bare-number `bandNoTrial`.
+  - `mnem bands` read an off arm (`false`) as no arm (`cond and false or nil`).
+  - The test "after onRunEnd ... says the trial line again" now runs the summary, so its check of `bandRankSaid` can fail.
 
 How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
 `.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-63).

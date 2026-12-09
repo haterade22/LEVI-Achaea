@@ -236,7 +236,8 @@ function M.command(rest)
     -- This wade's arm: the run's copy, or after a reload the history's (007: the arm of the wade that is on, not ended).
     -- The run's copy counts only under the number of this wade (a kept copy of an older wade is no arm: 014 sets both together).
     local h = M.history
-    local arm = (type(h) == "table" and run.bandRankRun == h.run) and run.bandRank or nil
+    local arm = nil
+    if type(h) == "table" and run.bandRankRun == h.run then arm = run.bandRank end   -- not `and ... or nil`: the arm can be false
     local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
     if arm == nil and a and a.run == h.run and not a.ended and type(a.arm) == "boolean" then arm = a.arm end
     -- The same in-wade test as 014 M.bandRankOn: outside a wade the next wade may get today's sort.

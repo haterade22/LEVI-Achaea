@@ -667,8 +667,11 @@ function C.recommendation()
   local fresh = type(adv) == "table" and (not (sc and sc.open) or (tonumber(adv.at) or 0) >= (tonumber(sc.at) or 0))
   -- ... and when it was made in the order that is on now: `mnem bands on` after the summary changes the ranking (014 stamps `bands`).
   if fresh and M.bandRankOn then
-    local okO, nowOn = pcall(M.bandRankOn, false)
+    local okO, nowOn, nowHow = pcall(M.bandRankOn, false)
     if okO and (nowOn and true or false) ~= (adv.bands and true or false) then fresh = false end
+    -- The same order by another source is another order: `bands off` then `bands trial` before a draw reads false, "trial"
+    -- (no arm yet), and the trial's draw can be on. An advice with no `how` (made before vNEXT) is ranked again.
+    if okO and nowHow ~= adv.how then fresh = false end
   end
   if fresh and adv.list and type(adv.ranked) == "table" and #adv.ranked > 0 and M._sameOffer and M._sameOffer(list, adv.list) then
     ranked = adv.ranked

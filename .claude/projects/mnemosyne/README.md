@@ -127,6 +127,14 @@ left. The rules read what `scoreBoon` writes (a flag "pointless beside", a part 
 with the band ranking OFF too (the cape claimed Death's Demise beside Gravedigger in that order, also before v4.7.644). The pick is
 the RECOMMEND if it is neither blocked nor harmful, else the first row that is neither, else (bands on) a harmless band-0 option,
 else no claim. The summary's advice (`_lastAdvice`, stamped with `getEpoch`) is used only when it is not older than the open
-screen (it is saved with `ataxia` and comes back at load), and only when it was made in the order that is on now (`_lastAdvice.bands`; `mnem bands on` after the summary). The harm test is ONE function, 014 `M.harmOf` (part texts as `bandTag` reads them; a bad class fit and a cost that still cures, `r.costCurable`, are no harm); `bandNoTrial` is `{ run, ended, rippled }` and follows the arm's rules; `_endLocal` keeps the arm only inside the tower.
+screen (it is saved with `ataxia` and comes back at load), and only when it was made in the order that is on now, by the same source (`_lastAdvice.bands` and `.how`; `mnem bands on` after the summary, or `off` then `trial` before a draw). A cost cures (`r.costCurable`) only when the description has none of "permanent", "perpetual", "incurable", "uncurable" (Creville's Legacy and Matter Over Mind are harm). The harm test is ONE function, 014 `M.harmOf` (part texts as `bandTag` reads them; a bad class fit and a cost that still cures, `r.costCurable`, are no harm); `bandNoTrial` is `{ run, ended, rippled }` and follows the arm's rules; `_endLocal` keeps the arm only inside the tower.
+
+**Known rare cases of the trial arm (not coded; each needs two or more rare events; reviews of 38886b46).** (1) `mnem end` OUTSIDE the
+tower does not end the history's arm or `bandNoTrial` (only the confirmed end line does): if the next wade's start line is also missed,
+its number is the same, and the ended wade's arm carries into it. (2) A "default" wade (no analysis at its first screen) that has
+ripples, then `mnem end` inside the tower or a pause that runs out, then a new number: `bandNoTrial` has no "used" flag, so it stays
+behind, and if the analysis file appears in that wade the next screen draws a trial arm mid-wade. (3) A pause at ripple 0 also with
+reporting on, in the same session (the trial paragraph above). The cost of each: one wade with the other arm's order, or one wade
+counted in the wrong arm; the trial's verdict uses 40 or more wades a side.
 The Restoration band reads `ataxiaBasher_safeHpp()` (the health the safeties read, without recklessness and the numbness debt)
 and the raw GMCP health only when that gives no number (0 is "unknown" there too).

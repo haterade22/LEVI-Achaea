@@ -884,9 +884,13 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     add(r, -(cut + W.drawbackAffFlat * #costsOpen),
       "costs " .. table.concat(costsOpen, ", ") .. " and you are not immune")
     -- A cost that still cures (Tainted Grail: stupidity "muddled further") is no permanent affliction: the cape's harm test (M.harmOf)
-    -- passes it. The scorer cannot tell them apart by the cost's name; the description can: no "permanent"/"perpetual" word in it.
+    -- passes it. The scorer cannot tell them apart by the cost's name; the description can: no "permanent"/"perpetual" word in it,
+    -- and no "incurable"/"uncurable" (Creville's Legacy, Matter Over Mind: _permanentAffsFrom does not read those words; review of 38886b46).
     local perm = M._permanentAffsFrom and M._permanentAffsFrom(desc)
-    if type(perm) == "table" and #perm == 0 then r.costCurable = true end
+    local dl = desc:lower()
+    if type(perm) == "table" and #perm == 0 and not dl:find("incurabl", 1, true) and not dl:find("uncurabl", 1, true) then
+      r.costCurable = true
+    end
   end
 
   -- Nothing parsed: say what it does in the game's own words, shortened.
@@ -1516,6 +1520,8 @@ function M.bandArmEnd()
     a.ended = true
     if M._historySave then M._historySave() end
   end
+  -- An old save holds the bare number (M.bandRankOn reads it as this wade's): end it as a table.
+  if type(h) == "table" and h.bandNoTrial ~= nil and h.bandNoTrial == h.run then h.bandNoTrial = { run = h.run } end
   local nt = type(h) == "table" and type(h.bandNoTrial) == "table" and h.bandNoTrial or nil
   if nt and nt.run == h.run and not nt.ended then
     nt.ended = true
@@ -1809,6 +1815,7 @@ offerSummaryBody = function(list, opts)
   if not (opts and opts.noRecord) then
     M._lastAdvice = { list = list, ranked = ranked, at = (getEpoch and getEpoch()) or os.time(),
                       bands = bands and true or false,   -- the order that made it: the cape (021) uses it only in that order
+                      how = armHow,                      -- ... and who set it: `bands off` then `bands trial` reads false both times
                       recommend = (not allBlocked) and best.name or false,
                       blockedWhy = allBlocked and best.blocked or nil }
   end

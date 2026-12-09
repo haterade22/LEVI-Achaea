@@ -1260,6 +1260,22 @@ describe("the cape's claim in both orders (bands on and off)", function()
     end)
   end)
 
+  -- Review of 38886b46 (HIGH): "incurable dementia" and "uncurable stupidity" have no "permanent" word; the cost does not cure.
+  for _, boon in ipairs({ "Matter Over Mind", "Creville's Legacy" }) do
+    it("Gravedigger held, {Death's Demise, " .. boon .. "}: no claim (the cost is incurable)", function()
+      eachOrder(function(bands, first, tag)
+        local name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise", boon }, first)
+        expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+      end)
+    end)
+    it("{" .. boon .. "} alone: no claim", function()
+      eachOrder(function(bands, first, tag)
+        local name = claimOf(bands, { "Hyperfixate" }, nil, { boon }, first)
+        expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+      end)
+    end)
+  end
+
   it("{Corrupted Cold, Corrupted Current, Snowflake, Restoration} (w6 r17 s0): Restoration, no Corrupted boon", function()
     eachOrder(function(bands, first, tag)
       local name = claimOf(bands, { "Acrobat", "Cleave" }, nil, { "Corrupted Cold", "Corrupted Current", "Snowflake", "Restoration" }, first)
@@ -1305,7 +1321,7 @@ describe("the cape's armed notice and the age of the advice", function()
       local rk = M.rankOffer(offer)
       got.top, got.other = rk[1].name, rk[2].name
       local function advice(at)
-        return { list = offer, ranked = { rk[2], rk[1] }, at = at, recommend = rk[2].name }
+        return { list = offer, ranked = { rk[2], rk[1] }, at = at, recommend = rk[2].name, bands = false, how = "setting" }
       end
       M._lastAdvice = advice(clock - 500)                 -- from an earlier session or screen
       got.stale = C.recommendation()
@@ -1336,17 +1352,55 @@ describe("the cape does not use an advice that another order made", function()
       local rkOn = M.rankOffer(offer, nil, nil, true)
       got.honest = rkOn[1].name
       got.other = rkOn[2].name                            -- what a reversed advice would name
-      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = false }
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = false,
+                        how = "setting" }
       ataxia.settings.mnemBandRank = true                 -- `mnem bands on` after the summary
       got.old = C.recommendation()
-      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = true }
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = true,
+                        how = "setting" }
       got.same = C.recommendation()
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = true }
+      got.noHow = C.recommendation()                      -- an advice saved before vNEXT has no `how`: ranked again
     end)
     ataxia.settings.mnemBandRank, ataxiaWades, M.run.lastOffered = real.set, real.wades, real.lastOffered
     assert(ok, err)
     expect(got.honest ~= got.other).toBeTrue()
     expect(got.old).toBe(got.honest)
     expect(got.same).toBe(got.other)
+    expect(got.noHow).toBe(got.honest)
+  end)
+
+  -- Review of 38886b46: `bands off` at the summary, then `bands trial` before an arm is drawn. M.bandRankOn(false) reads false
+  -- both times (no arm yet: false, "trial"), so the bands test alone kept the off advice; the trial's first draw is on.
+  it("bands off at the summary, then `mnem bands trial` with no arm yet: the advice is ranked again, and the arm drawn", function()
+    reset()
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades, lastOffered = M.run.lastOffered, active = M.run.active,
+                   arm = M.history.bandArm, trial = M.history.bandTrial, nt = M.history.bandNoTrial }
+    local got = {}
+    local ok, err = pcall(function()
+      ataxiaWades = nil
+      local offer = { "Argent Scales", "Adroit" }
+      vitals(10000)
+      kills(38, 10000)
+      M.run.active = true
+      M.history.bandArm, M.history.bandTrial, M.history.bandNoTrial = nil, nil, nil
+      ataxia.settings.mnemBandRank = false
+      screen(offer)
+      ataxiaWades = { insights = function() return { bstat = {} } end }   -- the analysis runs here (after the screen's wade log call)
+      local rkOn = M.rankOffer(offer, nil, nil, true)
+      got.honest, got.other = rkOn[1].name, rkOn[2].name
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = false,
+                        how = "setting" }
+      ataxia.settings.mnemBandRank = nil                  -- `mnem bands trial`
+      got.pick = C.recommendation()
+      got.arm = M.history.bandArm and M.history.bandArm.arm
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades, M.run.lastOffered, M.run.active = real.set, real.wades, real.lastOffered, real.active
+    M.history.bandArm, M.history.bandTrial, M.history.bandNoTrial = real.arm, real.trial, real.nt
+    assert(ok, err)
+    expect(got.honest ~= got.other).toBeTrue()
+    expect(got.arm).toBe(true)                            -- the first draw of a cell is on
+    expect(got.pick).toBe(got.honest)
   end)
 end)
 
