@@ -51,7 +51,7 @@ local function wOpen()
 end
 
 local function echo(text)
-  if leviEcho then leviEcho("rwdwc", text) elseif ataxiaEcho then ataxiaEcho(text) end
+  if leviEcho then leviEcho("runie", text) elseif ataxiaEcho then ataxiaEcho(text) end
 end
 
 local function hold(why)
