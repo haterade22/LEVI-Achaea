@@ -217,17 +217,16 @@ function psionGroup.decide()
   end
 
   -- rider c, BEFORE the main action: assess and contemplate, each once per askEvery seconds per target, only when
-  -- free by trait. Triggers 517 (overhand) and 522 (deathblow) send CONTEMPLATE on their own hit.
+  -- free by trait. The round does not leave CONTEMPLATE to the hit triggers (review of 76cec12d): 517's pattern says
+  -- "into the face of", the only captured overhand row says "into the head of" (a live check), and 522's line is not
+  -- captured. A duplicate contemplate when they do fire costs nothing with the trait.
   local function due(map) return not map[tl] or now() - map[tl] >= c.askEvery end
-  local hitContemplates = main and (main:find("^weave overhand") ~= nil or main:find("^weave deathblow") ~= nil)
   if ataxia_assessFree and ataxia_assessFree() and due(g.assessAt) then
     r.parts[#r.parts + 1] = "assess " .. t
     r.assess = true
   end
   if ataxia_contemplateFree and ataxia_contemplateFree() then
-    if hitContemplates then
-      r.notes[#r.notes + 1] = "no contemplate rider: the hit trigger (517/522) sends it"
-    elseif due(g.contemplateAt) then
+    if due(g.contemplateAt) then
       r.parts[#r.parts + 1] = "contemplate " .. t
       r.contemplate = true
     end
@@ -363,12 +362,6 @@ function psionGroup.dispatch()
     wHold("psionGroup.dispatch: in aeon")
     return
   end
-  -- Every weave and psionics record says "Useable paralysed: No" (kb/raw/abadmin/weaving_*, psionics_*): a queue of
-  -- them would fail, and the clearfull would wipe a good queue.
-  if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then
-    wHold("psionGroup.dispatch: we are paralysed: no weave or psionics (Useable paralysed: No)")
-    return
-  end
   local v = gmcp.Char.Vitals or {}
   if v.bal ~= "1" or v.eq ~= "1" then
     wHold("psionGroup.dispatch: balance %s, equilibrium %s (both must be 1: weaves check both)", v.bal, v.eq)
@@ -398,6 +391,18 @@ function psionGroup.dispatch()
   if tdeliverance == true or target ~= before then
     wHold("psionGroup.dispatch: Deliverance on %s (combatQueue called a new target: %s); no round this press",
       tostring(before), tostring(target))
+    return
+  end
+  -- Every weave and psionics record says "Useable paralysed: No" (kb/raw/abadmin/weaving_*, psionics_*): a queue of them
+  -- would fail, and the clearfull would wipe a good queue. The hold comes AFTER combatQueue (review of 76cec12d): in the
+  -- Psion lock combatQueue sends the escape `psi manipulate touch tree` (record 2717: Useable paralysed: Yes), and it is
+  -- the only sender of it; solo `zz` sends it too.
+  if ataxia and ataxia.afflictions and ataxia.afflictions.paralysis then
+    local psep = ataxia.settings and ataxia.settings.separator or ";"
+    if pre:sub(-#psep) == psep then pre = pre:sub(1, -#psep - 1) end
+    if pre ~= "" then send(pre) end
+    wHold("psionGroup.dispatch: we are paralysed: no weave or psionics (Useable paralysed: No); combatQueue's commands sent: %s",
+      pre ~= "" and pre or "none")
     return
   end
 

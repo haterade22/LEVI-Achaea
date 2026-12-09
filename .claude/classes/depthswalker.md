@@ -407,8 +407,9 @@ vernalius (weariness); all held: kalmia (solo's fallback). Curare is skipped wit
 486 read it). `intone tooros` is NEVER sent (record 2455: it strikes everyone in the room). No mutilate, attune, bahar or kneel in v1.
 Riders, BEFORE the main action (after it they wait in `free` for balance/eq and the next press wipes them), each only with its trait
 (`ataxia_assessFree`, `ataxia_contemplateFree`): `assess <t>` when `depthswalker.config.assess` (`dwassess`), `contemplate <t>` when the
-mana reading of the target is over 4 s old; each at most once per 4 s per target. None on the cull rung: trigger `486_Cull.lua` sends both
-on the hit (and it records the venom's affliction through `venom_to_aff`, as `481_Reap.lua` does). The round's `addclearfull` replaces
+mana reading of the target is over 4 s old; each at most once per 4 s per target. The cull rung has them too: trigger `486_Cull.lua`
+says "a vicious blow", the captured rows say "a terrible blow" (live-check row 73). 486 records the venom's affliction through
+`venom_to_aff`, as `481_Reap.lua` does. The round's `addclearfull` replaces
 any solo packet, so it clears `depthswalker.state.attunePending` (015 commits it on the next reap confirmation).
 
 The readings are ours, for THIS target, at most 8 s old: mana = `ataxiaTemp.manaReading` (trigger 645), health = `ataxiaTemp.lastAssess`

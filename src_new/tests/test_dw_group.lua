@@ -355,16 +355,18 @@ describe("dw group: the rungs", function()
     expect(joined():find("shadow cull Bob", 1, true) ~= nil).toBeTrue()
   end)
 
-  it("3. the cull rung adds no assess or contemplate rider (trigger 486 sends both on the hit)", function()
+  -- Review of 76cec12d: 486's pattern ("vicious blow") may not match our cull line ("terrible blow" in the captured rows):
+  -- the cull rung asks itself, before the cull.
+  it("3. the cull rung has its own assess and contemplate riders (not left to trigger 486)", function()
     reset()
     assessed("Bob", 20)
     sr()
     expect(joined():find("shadow cull Bob", 1, true) ~= nil).toBeTrue()
     expect(#sent > 0).toBeTrue()
-    expect(count("assess")).toBe(0)
-    expect(count("contemplate")).toBe(0)
-    expect(ataxiaTemp.dwGroup.assessAt.bob).toBeNil()
-    expect(ataxiaTemp.dwGroup.contemplateAt.bob).toBeNil()
+    expect(count("assess")).toBe(1)
+    expect(count("contemplate")).toBe(1)
+    expect(ataxiaTemp.dwGroup.assessAt.bob ~= nil).toBeTrue()
+    expect(ataxiaTemp.dwGroup.contemplateAt.bob ~= nil).toBeTrue()
   end)
 
   it("3. trigger 486 records the venom's AFFLICTION, not the venom name (D5)", function()

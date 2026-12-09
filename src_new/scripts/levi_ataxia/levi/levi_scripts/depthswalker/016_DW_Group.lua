@@ -205,20 +205,17 @@ function depthswalkerGroup.decide()
     r.envenom = venom and { venom } or {}
   end
 
-  -- riders, BEFORE the main action: each once per askEvery seconds per target, only when free by trait. The cull
-  -- rung has none: trigger 486 sends ASSESS and CONTEMPLATE on the hit.
+  -- riders, BEFORE the main action: each once per askEvery seconds per target, only when free by trait. The cull rung
+  -- has them too (review of 76cec12d): trigger 486's pattern says "a vicious blow", the captured third-person rows say
+  -- "a terrible blow" (a live check), so the round does not leave them to 486. A duplicate costs nothing with the trait.
   local function due(map) return not map[tl] or now() - map[tl] >= c.askEvery end
-  if r.rung == "rung 3 cull" then
-    note("no assess or contemplate rider: trigger 486 sends both on the cull hit")
-  else
-    if d.config.assess and ataxia_assessFree and ataxia_assessFree() and due(g.assessAt) then
-      r.parts[#r.parts + 1] = "assess " .. t
-      r.assess = true
-    end
-    if ataxia_contemplateFree and ataxia_contemplateFree() and (not manaAge or manaAge > c.askEvery) and due(g.contemplateAt) then
-      r.parts[#r.parts + 1] = "contemplate " .. t
-      r.contemplate = true
-    end
+  if d.config.assess and ataxia_assessFree and ataxia_assessFree() and due(g.assessAt) then
+    r.parts[#r.parts + 1] = "assess " .. t
+    r.assess = true
+  end
+  if ataxia_contemplateFree and ataxia_contemplateFree() and (not manaAge or manaAge > c.askEvery) and due(g.contemplateAt) then
+    r.parts[#r.parts + 1] = "contemplate " .. t
+    r.contemplate = true
   end
   for _, p in ipairs(main) do r.parts[#r.parts + 1] = p end
   return r

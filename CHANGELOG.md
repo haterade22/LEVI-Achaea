@@ -27,15 +27,22 @@ round (no `nt`); a paralysed Depthswalker holds it too. `zz`, `xx`, `cc` and `dw
 which the group round calls before the selectors. Why: `sr` on a Depthswalker did nothing before, and a group round must not be one
 chain nor act on another person's reading. Tests: `src_new/tests/test_dw_group.lua`. Live checks: `docs/live-checks.md` rows 67 to 69.
 
+**Lens fixes (the five checklist reviews of 76cec12d; two HIGH).** A paralysed Psion's round held BEFORE `combatQueue()`, the only
+sender of the Psion lock escape `psi manipulate touch tree` (record 2717: usable paralysed): `sr` sent nothing where `zz` escapes.
+The hold now comes after `combatQueue()`, whose commands go out. And the rounds no longer leave CONTEMPLATE (Psion overhand and
+deathblow) or ASSESS and CONTEMPLATE (Depthswalker cull) to the hit triggers: 517's pattern says "into the face of" while the only
+captured overhand row says "into the head of", 486 says "a vicious blow" while the captured cull rows say "a terrible blow", and 522's
+line is not captured. Live-check rows 72 and 73 ask for our own lines. RCA: `docs/reviews/rca-group-w2-2026-12-09.md`.
+
 **Review fixes (Codex and Gemini review of the two rounds).** Psion: with both arms out the round is ONE psionic, `psi transcend <x>`
 at transcendence 100 and the direct `psi <x>` below it (record 2723: the argument works at full transcendence only; solo's Priority 0
 has the same test and no longer sends two excises); the excise needs the fresh reading strictly below 30 (record 2725), and trigger
 645 now stores the unfloored percent; when the full-transcendence rider is excise the main action skips the excise rung; the
 prepare is compared with the game's "You prepare" line (`tprepare`), not stamped at the send; a paralysed Psion holds the round;
 insubstantial is used for a reflecting or rebounding target but never under a cleave (record 2365: it strips nothing); assess and
-contemplate go before the main action, and no contemplate before overhand or deathblow (517 and 522 send it on the hit).
+contemplate go before the main action (also before overhand and deathblow: see the lens fixes below).
 Depthswalker: dictate strictly below its threshold, no send-time stamp (the refusal line of trigger 485 clears the reading); no
-riders on the cull rung (486 sends both); riders before the main action and only with their trait; the round clears a pending solo
+riders before the main action and only with their trait; the round clears a pending solo
 attune; trigger 486 records the venom's affliction. Every trigger that resets `pm` for a person (401, 405, 485, apostate 006, the
 enemy crystal tattoo) also clears that person's mana reading. Tests: the two group files and `test_psion_arms.lua` (each guard test
 asserts its own reason). Live checks: rows 70 and 71.

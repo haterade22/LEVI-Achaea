@@ -236,10 +236,10 @@ from the game's last "You prepare to alter future creations to possess the <x> m
 neither, record 2365: NEVER under a cleave), else the first the target lacks of paralysis/disruption, asthma/vapours (skipped when the
 main action is deathblow), haemophilia/laceration, clumsiness/dazzle, epilepsy/rattle; (c) `assess` and `contemplate`, each at most
 once per 4 s per target, only with the trait that makes it free (`ataxia_assessFree`, `ataxia_contemplateFree`, `031_Traits`), and
-BEFORE the main action (queued after it they wait in `free` for balance/eq and the next press wipes them). No contemplate rider
-before `weave overhand` or `weave deathblow`: triggers `517_Overhand.lua` and `522_Deathblow.lua` send `contemplate <t>` on the hit
-(517 sends nothing else, 522 nothing else). A paralysed Psion holds the round (every weave and psionics record: "Useable paralysed:
-No"). No flurry, no exsanguinate in v1.
+BEFORE the main action (queued after it they wait in `free` for balance/eq and the next press wipes them). The rider goes before
+overhand and deathblow too: 517's pattern ("into the face of") may not match our line (the captured row says "into the head of"),
+and 522's line is not captured (live-check rows 72-73). A paralysed Psion holds the round (every weave and psionics record:
+"Useable paralysed: No"), but only AFTER `combatQueue()`, whose commands go out: it sends the lock escape `psi manipulate touch tree`. No flurry, no exsanguinate in v1.
 
 The mana reading is `ataxiaTemp.manaReading = { who, pct, at }`, written by trigger `645_Contemplate.lua` for the person on the
 line (unfloored percent, `cm / mm * 100`); fresh = same person as `target` and at most 8 s old. The triggers that reset `pm` for a

@@ -216,20 +216,32 @@ describe("psion group: queue shape", function()
     expect(at("contemplate Bob") < at("weave deconstruct Bob")).toBeTrue()
   end)
 
-  it("P7: no contemplate rider before overhand or deathblow (517/522 send it on the hit); assess stays", function()
+  -- Review of 76cec12d: 517's pattern may never match our overhand line ("head of", not "face of"), and 522's line is not
+  -- captured: the round asks itself before overhand and deathblow too.
+  it("the contemplate rider also goes before overhand and deathblow (not left to 517/522)", function()
     reset()
     ASSESS_FREE, CONTEMPLATE_FREE = true, true
     sr()
     expect(at("weave overhand Bob") ~= nil).toBeTrue()
-    expect(count("contemplate")).toBe(0)
+    expect(at("contemplate Bob") < at("weave overhand Bob")).toBeTrue()
     expect(at("assess Bob") < at("weave overhand Bob")).toBeTrue()
     reset()
     aff("prone", "impatience")
     ASSESS_FREE, CONTEMPLATE_FREE = true, true
     sr()
     expect(at("weave deathblow Bob") ~= nil).toBeTrue()
-    expect(count("contemplate")).toBe(0)
-    expect(ataxiaTemp.psionGroup.contemplateAt.bob).toBeNil()
+    expect(at("contemplate Bob") < at("weave deathblow Bob")).toBeTrue()
+    expect(ataxiaTemp.psionGroup.contemplateAt.bob ~= nil).toBeTrue()
+  end)
+
+  -- Review of 76cec12d (HIGH): the paralysis hold came before combatQueue, the only sender of the Psion lock escape.
+  it("paralysed: combatQueue's commands (the tree escape) still go out; no queue round", function()
+    reset()
+    ataxia.afflictions.paralysis = true
+    combatQueue = function() return "cq all;psi manipulate touch tree;" end
+    sr()
+    expect(#sent).toBe(1)
+    expect(sent[1]).toBe("cq all;psi manipulate touch tree")
   end)
 end)
 
