@@ -60,9 +60,17 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
   - A wade whose first screen was "default" stays default (`history.bandNoTrial`); the next wade draws.
   - Comment of the end of the arm corrected (004 `onRunEnd` -> `M.bandArmEnd`); README: the open case of a pause at ripple 0 also with
     reporting on and in the same session.
+- **Fourth batch (reviews of 3cd86e16).** `mnem end` outside the tower (002 `_endLocal`) keeps the arm only when `ataxiaBasher.inMnemosyne`
+  (004 `onRunEnd` clears the flag first), so a missed start line no longer carries the ended wade's arm into the next one;
+  `history.bandNoTrial` is `{ run, ended, rippled }` and moves with the wade's number, ends with the confirmed end line (an old save holds
+  the bare number); the cape's harm test is one function, 014 `M.harmOf` (a permanent cost we are not immune to, no moss/potash
+  healing, no shields, "pointless beside"), the same in both orders, with a bad class fit ("worse for <class>") and a cost that still
+  cures (Tainted Grail: no "permanent" word in the description; `r.costCurable`) NOT counted as harm; `_lastAdvice.bands` records the order
+  that made it and 021 uses it only when it is the order now; `mnem bands` takes `run.bandRank` only under its own number; the 021
+  comment says Death's Demise without Gravedigger is claimed on purpose.
 
 How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
-`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-62).
+`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-63).
 
 ---
 

@@ -127,6 +127,6 @@ left. The rules read what `scoreBoon` writes (a flag "pointless beside", a part 
 with the band ranking OFF too (the cape claimed Death's Demise beside Gravedigger in that order, also before v4.7.644). The pick is
 the RECOMMEND if it is neither blocked nor harmful, else the first row that is neither, else (bands on) a harmless band-0 option,
 else no claim. The summary's advice (`_lastAdvice`, stamped with `getEpoch`) is used only when it is not older than the open
-screen (it is saved with `ataxia` and comes back at load).
+screen (it is saved with `ataxia` and comes back at load), and only when it was made in the order that is on now (`_lastAdvice.bands`; `mnem bands on` after the summary). The harm test is ONE function, 014 `M.harmOf` (part texts as `bandTag` reads them; a bad class fit and a cost that still cures, `r.costCurable`, are no harm); `bandNoTrial` is `{ run, ended, rippled }` and follows the arm's rules; `_endLocal` keeps the arm only inside the tower.
 The Restoration band reads `ataxiaBasher_safeHpp()` (the health the safeties read, without recklessness and the numbness debt)
 and the raw GMCP health only when that gives no number (0 is "unknown" there too).

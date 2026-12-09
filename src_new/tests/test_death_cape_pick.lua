@@ -1173,14 +1173,17 @@ end)
 -- beside Hyperfixate (also before v4.7.644). Same rules in BOTH orders, REAL scorer and seed; entries named "Test ..." are
 -- modelled on the seed's texts. The screen of the last case is the fixture "w6 r17 s0" of test_boon_bands.lua.
 describe("the cape's claim in both orders (bands on and off)", function()
+  local class                                          -- a test's class (gmcp Char.Status); nil leaves it as it is
   local function claimOf(bands, claims, lib, offer, summaryFirst)
     reset(claims)
     for n, rec in pairs(lib or {}) do M.history.boonLibrary[n] = rec end
-    local real = { set = ataxia.settings.mnemBandRank, echo = M.echo, lastOffered = M.run.lastOffered, wades = ataxiaWades }
+    local real = { set = ataxia.settings.mnemBandRank, echo = M.echo, lastOffered = M.run.lastOffered, wades = ataxiaWades,
+                   class = gmcp.Char.Status.class }
     local name, why
     local ok, err = pcall(function()
       ataxia.settings.mnemBandRank = bands
       ataxiaWades = nil
+      if class then gmcp.Char.Status.class = class end
       M.echo = function() end
       M.run.lastOffered = offer
       M._lastAdvice = nil
@@ -1188,6 +1191,7 @@ describe("the cape's claim in both orders (bands on and off)", function()
       name, why = C.recommendation()
     end)
     ataxia.settings.mnemBandRank, M.echo, M.run.lastOffered, ataxiaWades = real.set, real.echo, real.lastOffered, real.wades
+    gmcp.Char.Status.class = real.class
     assert(ok, err)
     return name, why
   end
@@ -1223,6 +1227,36 @@ describe("the cape's claim in both orders (bands on and off)", function()
     eachOrder(function(bands, first, tag)
       local name = claimOf(bands, { "Hyperfixate" }, nil, { "Corrupted Blood", "Hyperfixate" }, first)
       expect(tostring(name) .. " (" .. tag .. ")").toBe("Hyperfixate (" .. tag .. ")")
+    end)
+  end)
+
+  -- Review of 3cd86e16 (3): one harm test (014 M.harmOf) in both orders. Reckless Rage's "no shields" is a cost with bands on (Costly)
+  -- and was no harm with bands off.
+  it("Gravedigger held, {Death's Demise, Reckless Rage}: no claim (no shields is a harm in both orders)", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise", "Reckless Rage" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+    end)
+  end)
+
+  -- "worse for <class>" is a fit judgment (Costly with bands on), no harm to the cape's stack: with bands on it blocked the claim.
+  it("a Dragon, {Strength of Lessers, Corrupted Blood}: Strength of Lessers (worse for dragon is no harm)", function()
+    class = "Dragon"
+    local ok, err = pcall(function()
+      eachOrder(function(bands, first, tag)
+        local name = claimOf(bands, { "Hyperfixate" }, nil, { "Strength of Lessers", "Corrupted Blood" }, first)
+        expect(tostring(name) .. " (" .. tag .. ")").toBe("Strength of Lessers (" .. tag .. ")")
+      end)
+    end)
+    class = nil
+    assert(ok, err)
+  end)
+
+  -- Review of 3cd86e16 (4): a cost that still cures (stupidity muddled further) is no permanent affliction.
+  it("Gravedigger held, {Death's Demise, Tainted Grail}: Tainted Grail (its cost is curable)", function()
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise", "Tainted Grail" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("Tainted Grail (" .. tag .. ")")
     end)
   end)
 
@@ -1283,6 +1317,36 @@ describe("the cape's armed notice and the age of the advice", function()
     expect(got.stale).toBe(got.top)
     expect(got.fresh).toBe(got.other)
     expect(got.top ~= got.other).toBeTrue()
+  end)
+end)
+
+-- Review of 3cd86e16 (5): the advice records the order that made it; the cape uses it only in that order.
+describe("the cape does not use an advice that another order made", function()
+  it("bands off at the summary, then `mnem bands on`: the old advice is not used; the same order's is", function()
+    reset()
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades, lastOffered = M.run.lastOffered }
+    local got = {}
+    local ok, err = pcall(function()
+      ataxiaWades = nil
+      local offer = { "Argent Scales", "Adroit" }
+      vitals(10000)
+      kills(38, 10000)
+      ataxia.settings.mnemBandRank = false
+      screen(offer)
+      local rkOn = M.rankOffer(offer, nil, nil, true)
+      got.honest = rkOn[1].name
+      got.other = rkOn[2].name                            -- what a reversed advice would name
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = false }
+      ataxia.settings.mnemBandRank = true                 -- `mnem bands on` after the summary
+      got.old = C.recommendation()
+      M._lastAdvice = { list = offer, ranked = { rkOn[2], rkOn[1] }, at = clock + 1, recommend = rkOn[2].name, bands = true }
+      got.same = C.recommendation()
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades, M.run.lastOffered = real.set, real.wades, real.lastOffered
+    assert(ok, err)
+    expect(got.honest ~= got.other).toBeTrue()
+    expect(got.old).toBe(got.honest)
+    expect(got.same).toBe(got.other)
   end)
 end)
 

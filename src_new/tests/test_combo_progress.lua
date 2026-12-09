@@ -847,6 +847,37 @@ describe("a paused climb keeps its run number over a restart", function()
   end)
 
 
+  -- Review of 3cd86e16 (1): `_endLocal` kept the arm on EVERY call. `mnem end` OUTSIDE the tower (after a missed end line) kept
+  -- the old wade's arm into the next wade, whose missed start line and first ripple then carried it: no draw for the new wade.
+  it("mnem end outside the tower drops the arm: the next wade (missed start line) draws its own", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)     -- wade 260: draw 2, counter 3
+      M.onRipple("5")                              -- the wade had ripples: its arm is not "not rippled"
+      ataxiaBasher.inMnemosyne = false             -- the end line was missed; mnemLeft cleared the flag
+      M._endLocal()
+      expect(M.run.bandRank).toBeNil()
+      ataxiaBasher.inMnemosyne = true              -- the next wade: no start line seen
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(true)      -- draw 3 of the pair: on
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
+  it("after onRunEnd the next wade's screen (no start line) draws and says the trial line again", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      ataxiaWades.onEnd = function() end
+      M.onRunEnd()                                 -- real end: mnemLeft clears inMnemosyne, then _endLocal
+      expect(M.run.bandRankSaid).toBeNil()
+      expect(M.run.bandRank).toBeNil()
+      ataxiaBasher.inMnemosyne = true
+      M.run.active = false
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
   -- Review of 6da8eeb1 (5): `mnem bands` showed "(this wade: ...)" from the history's arm with no in-wade test.
   it("mnem bands says nothing of this wade's arm outside a wade", function()
     bandCase(function(cell)
@@ -864,6 +895,23 @@ describe("a paused climb keeps its run number over a restart", function()
     end)
   end)
 
+
+  -- Review of 3cd86e16 (6): `mnem bands` read `run.bandRank` whatever number it was drawn under.
+  it("mnem bands: a kept run.bandRank of another run's number is no arm of this wade", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.history.bandArm = nil                        -- nothing of this wade in the history
+      M.run.bandRank, M.run.bandRankRun = true, M.history.run - 1
+      ataxiaBasher.inMnemosyne = true
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "this wade")).toBeFalse()
+      M.run.bandRankRun = M.history.run              -- its own number: the run's copy is the arm
+      mock.echoed_lines = {}
+      M.command("bands")
+      expect(has(table.concat(mock.echoed_lines, "\n"), "(this wade: on)")).toBeTrue()
+    end)
+  end)
 
   it("a pause (WADE STILL) does not end the wade's arm", function()
     bandCase(function(cell)

@@ -603,29 +603,16 @@ function C.onClaimRefused(text)
 end
 
 -- The cape's AUTOMATIC claim never takes a permanent harm, or ends the cape's life-steal, when a harmless option is there (the
--- release session, 2026-12-09; the RECOMMEND that the screen shows stays as the advisor ranks it). It reads what `scoreBoon`
--- writes, so it holds with the band ranking on AND off (the guards read band fields only, and with the bands off the cape claimed
--- Death's Demise beside Gravedigger and Corrupted Blood beside Hyperfixate; also before v4.7.644). An option is HARMFUL when
---   * a flag says "pointless beside ...": Death's Demise beside Gravedigger or the reverse (Death's Demise ends the cape's
---     life-steal, 010), or
---   * a score part says "costs ... and you are not immune": a permanent affliction (Inflammable with burning immunity held gives
---     permanent shivering; Corrupted Blood permanent nausea), or
---   * the band Costly tag is set (bands on).
--- The rule is strict (the maintainer, 2026-12-09): with no harmless option there is NO claim; the stack builds again with kills,
--- a permanent affliction lasts the climb.
+-- release session, 2026-12-09; the RECOMMEND that the screen shows stays as the advisor ranks it). The test is ONE function in the
+-- advisor (014 M.harmOf), built from the score's part texts, so it holds with the band ranking on AND off and in both orders: a
+-- permanent affliction we are not immune to, no moss/potash healing, no shields, and Death's Demise beside Gravedigger or the
+-- reverse. A bad class fit and a cost that still cures are no harm. Death's Demise WITHOUT Gravedigger is claimed on
+-- purpose: it does end the cape's life-steal (C.plan then skips the picks), but it is the health anchor at the top of the
+-- maintainer's order (2026-12-08). The rule is strict (the maintainer, 2026-12-09): with no harmless option there is NO claim;
+-- the stack builds again with kills, a permanent affliction lasts the climb.
 local function harmReason(r)
-  for _, f in ipairs(type(r.flags) == "table" and r.flags or {}) do
-    if type(f) == "string" and f:find("^pointless beside") then return "it ends the cape's life-steal (" .. f .. ")" end
-  end
-  for _, p in ipairs(type(r.parts) == "table" and r.parts or {}) do
-    if type(p.why) == "string" and p.why:find("^costs .* and you are not immune$") then
-      return "it " .. p.why
-    end
-  end
-  local dead = r.bandInfo and r.bandInfo.dead
-  if type(dead) == "string" and dead:find("^pointless beside") then return "it ends the cape's life-steal (" .. dead .. ")" end
-  if r.bandInfo and r.bandInfo.costly then return "it is costly (" .. tostring(r.bandInfo.costly) .. ")" end
-  return nil
+  local M = MN()
+  return M and M.harmOf and M.harmOf(r) or nil
 end
 
 -- With the bands on and no usable row: the first ranked option that only the bands block (014 applyBands: band 0, `bandBlocked`)
@@ -678,6 +665,11 @@ function C.recommendation()
   -- The summary's advice is used when it belongs to the open screen: `_lastAdvice` is saved with `ataxia` and comes back at load,
   -- so an advice that is older than the screen (014 stamps it with getEpoch) is another screen's, whatever its options.
   local fresh = type(adv) == "table" and (not (sc and sc.open) or (tonumber(adv.at) or 0) >= (tonumber(sc.at) or 0))
+  -- ... and when it was made in the order that is on now: `mnem bands on` after the summary changes the ranking (014 stamps `bands`).
+  if fresh and M.bandRankOn then
+    local okO, nowOn = pcall(M.bandRankOn, false)
+    if okO and (nowOn and true or false) ~= (adv.bands and true or false) then fresh = false end
+  end
   if fresh and adv.list and type(adv.ranked) == "table" and #adv.ranked > 0 and M._sameOffer and M._sameOffer(list, adv.list) then
     ranked = adv.ranked
   else

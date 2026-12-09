@@ -637,6 +637,8 @@ function M._climbMark(ripple, paused)
   -- The boon bands trial (014 M.bandArmCarry): the arm of this number has seen a ripple of its wade.
   local a = h.bandArm
   if type(a) == "table" and a.run == h.run then a.rippled = true end
+  local nt = h.bandNoTrial
+  if type(nt) == "table" and nt.run == h.run then nt.rippled = true end
   return c
 end
 

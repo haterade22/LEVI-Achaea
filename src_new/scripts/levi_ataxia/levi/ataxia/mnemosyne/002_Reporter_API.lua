@@ -157,9 +157,12 @@ function M._endLocal()
   -- `mnem end` (this) is no end of the wade that the game shows: its trial arm and the number it was drawn under go through the
   -- reset, or the next ripple's new number finds no "used" arm (014 M.bandArmCarry) and the next screen draws a second one.
   local arm, armRun, armSaid = M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid
+  -- Only a `mnem end` typed INSIDE the tower keeps them. Outside (004 onRunEnd and mnemLeft cleared the flag first) the wade is
+  -- over, and its arm must not reach the next wade through a missed start line (review of 3cd86e16, 1).
+  local inside = ataxiaBasher and ataxiaBasher.inMnemosyne
   M.run.active = false
   M._resetRun()
-  M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid = arm, armRun, armSaid
+  if inside then M.run.bandRank, M.run.bandRankRun, M.run.bandRankSaid = arm, armRun, armSaid end
   if M._climbEnd then M._climbEnd() end
 end
 

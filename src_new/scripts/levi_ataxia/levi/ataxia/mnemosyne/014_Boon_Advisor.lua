@@ -883,6 +883,10 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     local cut = (r.score > 0) and math.floor(r.score * (1 - W.drawbackKeep) + 0.5) or 0
     add(r, -(cut + W.drawbackAffFlat * #costsOpen),
       "costs " .. table.concat(costsOpen, ", ") .. " and you are not immune")
+    -- A cost that still cures (Tainted Grail: stupidity "muddled further") is no permanent affliction: the cape's harm test (M.harmOf)
+    -- passes it. The scorer cannot tell them apart by the cost's name; the description can: no "permanent"/"perpetual" word in it.
+    local perm = M._permanentAffsFrom and M._permanentAffsFrom(desc)
+    if type(perm) == "table" and #perm == 0 then r.costCurable = true end
   end
 
   -- Nothing parsed: say what it does in the game's own words, shortened.
@@ -1287,7 +1291,10 @@ local BAND_HEALTH = { ["Death's Demise"] = "Gravedigger", ["Gravedigger"] = "Dea
 local BAND_CATEGORY = { Defence = true, Offence = true, Utility = true, AOE = true, [""] = true, ["category unknown"] = true }
 local BAND_RARITY = { common = true, uncommon = true, rare = true, epic = true, legendary = true, mythical = true }
 local BAND_STAT = { constitution = true, strength = true, intelligence = true, dexterity = true }
-local BAND_COST = { drawbackKeep = true, herbHealingLost = true, shieldsLost = true, classSynergyBad = true }
+-- What the death cape (021) will not take: M.harmOf reads these tags. A bad class fit is a Costly tag below, but no harm to the stack.
+local HARM_TAG = { drawbackKeep = true, herbHealingLost = true, shieldsLost = true }
+local BAND_COST = { classSynergyBad = true }
+for t in pairs(HARM_TAG) do BAND_COST[t] = true end
 
 -- The kind of one part of a score, by the text that M.scoreBoon gave it (nil: a plain part, it stays in the inner points).
 local function bandTag(pts, why, category)
@@ -1310,6 +1317,26 @@ local function bandTag(pts, why, category)
   if stat and BAND_STAT[stat] then return "stat" end
   if why:find("^%+%d+%% ") then return "pct" end   -- a gain only: "-10% Fire weakness" is no benefit (review of vNEXT)
   if why:find("^%d+%% [%w_]+ on hit$") then return "proc" end
+  return nil
+end
+
+-- Why the cape's AUTOMATIC claim (021) must not take this option, or nil: one test for both orders, from the same part texts that
+-- bandTag reads (so bands on and off agree), and the flag that scoreBoon writes.
+--   * Death's Demise beside Gravedigger or the reverse ("pointless beside": it ends the cape's life-steal, 010),
+--   * a cost: a permanent affliction we are not immune to ("costs X and you are not immune"; not when every cost still cures, see
+--     `costCurable` in scoreBoon), no healing from moss and potash, no shields.
+-- A bad class fit ("worse for <class>") is no harm to the stack: it stays a Costly tag only.
+function M.harmOf(r)
+  if type(r) ~= "table" then return nil end
+  for _, f in ipairs(type(r.flags) == "table" and r.flags or {}) do
+    if type(f) == "string" and f:find("^pointless beside") then return "it ends the cape's life-steal (" .. f .. ")" end
+  end
+  local dead = r.bandInfo and r.bandInfo.dead
+  if type(dead) == "string" and dead:find("^pointless beside") then return "it ends the cape's life-steal (" .. dead .. ")" end
+  for _, p in ipairs(type(r.parts) == "table" and r.parts or {}) do
+    local t = bandTag(p.pts, p.why, r.rec and r.rec.category)
+    if t and HARM_TAG[t] and not (t == "drawbackKeep" and r.costCurable) then return "it " .. p.why end
+  end
   return nil
 end
 
@@ -1450,11 +1477,13 @@ function M.bandRankOn(draw)
   -- An arm whose wade has ended (004 onRunEnd -> M.bandArmEnd) is absent: a start line missed after the end leaves the next wade with the same number.
   if not (a and a.run == key and not a.ended) then
     -- A wade whose first screen had no analysis stays without the trial: a failed read of insights.json caches {} for 300 s, and the
-    -- file can come later. One decision a wade (`history.bandNoTrial` = its number); a stored arm above always wins.
-    if h.bandNoTrial == key then return false, "default" end
+    -- file can come later. One decision a wade (`history.bandNoTrial = { run = its number, ended }`, which M.bandArmEnd and
+    -- M.bandArmCarry move like the arm; an old save holds the bare number); a stored arm above always wins.
+    local nt = h.bandNoTrial
+    if nt == key or (type(nt) == "table" and nt.run == key and not nt.ended) then return false, "default" end
     if not analysisHere() then
       if draw then
-        h.bandNoTrial = key
+        h.bandNoTrial = { run = key }
         if M._historySave then pcall(M._historySave) end
       end
       return false, "default"
@@ -1487,6 +1516,11 @@ function M.bandArmEnd()
     a.ended = true
     if M._historySave then M._historySave() end
   end
+  local nt = type(h) == "table" and type(h.bandNoTrial) == "table" and h.bandNoTrial or nil
+  if nt and nt.run == h.run and not nt.ended then
+    nt.ended = true
+    if M._historySave then M._historySave() end
+  end
 end
 
 -- 007 `_historyNewRun` asks this when the number changes with no start line (004 onRipple: a resume whose pause ran out, a
@@ -1497,6 +1531,9 @@ end
 -- An arm whose wade had ripples, and that this session did not use, stays behind: the next screen draws.
 function M.bandArmCarry(old, new)
   local h, run = M.history, M.run
+  -- A wade that had no trial (its first screen read "default") is carried by the arm's second rule: no ripple was seen under the old number.
+  local nt = type(h) == "table" and type(h.bandNoTrial) == "table" and h.bandNoTrial or nil
+  if nt and nt.run == old and not nt.ended and not nt.rippled then nt.run = new end
   local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
   if not (a and a.run == old and not a.ended) then return end
   local used = type(run) == "table" and run.bandRankRun == old
@@ -1771,6 +1808,7 @@ offerSummaryBody = function(list, opts)
   -- draw, in today's order: it must not become the cape's advice (review of e183acac).
   if not (opts and opts.noRecord) then
     M._lastAdvice = { list = list, ranked = ranked, at = (getEpoch and getEpoch()) or os.time(),
+                      bands = bands and true or false,   -- the order that made it: the cape (021) uses it only in that order
                       recommend = (not allBlocked) and best.name or false,
                       blockedWhy = allBlocked and best.blocked or nil }
   end

@@ -365,7 +365,7 @@ describe("the live trial", function()
     gmcp.Char.Status.class = class
     M.run = { active = true }
     local h = M.history
-    M.history = { run = (tonumber(h.run) or 0) + 1, bandTrial = h.bandTrial, bandArm = h.bandArm }
+    M.history = { run = (tonumber(h.run) or 0) + 1, bandTrial = h.bandTrial, bandArm = h.bandArm, bandNoTrial = h.bandNoTrial }
   end
   -- Each test's globals, restored also when it fails (all test files share one Lua state).
   local function trial(f)
@@ -761,6 +761,43 @@ describe("the live trial", function()
       fresh("Magi")                                    -- the next wade (a start line)
       a, h = M.bandRankOn(true)
       expect(a).toBe(true); expect(h).toBe("trial")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+    end)
+  end)
+
+  -- Review of 3cd86e16 (2): the mark is the wade's, so it moves with the wade's number (a missed start line: the first ripple makes
+  -- a new number) and ends with the wade (the confirmed end line).
+  it("a 'default' wade's mark goes with its number to the first ripple's new number", function()
+    trial(function()
+      fresh("Magi")
+      local ins = {}
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return ins end }
+      local a, h = M.bandRankOn(true)
+      expect(h).toBe("default")
+      local old = M.history.run
+      M.history.run = old + 1                          -- 007 _historyNewRun, as 004 onRipple calls it for a missed start line
+      M.bandArmCarry(old, M.history.run)
+      expect(M.history.run == old).toBeFalse()
+      ins = { bstat = {} }
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("default") -- the same wade
+      expect(M.history.bandArm).toBeNil()
+    end)
+  end)
+
+  it("an ended 'default' wade's mark does not block a new draw under the same number", function()
+    trial(function()
+      fresh("Magi")
+      local ins = {}
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return ins end }
+      local _, h = M.bandRankOn(true)
+      expect(h).toBe("default")
+      M.bandArmEnd()                                   -- the confirmed end line (004 onRunEnd)
+      expect(M.history.bandNoTrial.ended).toBeTrue()
+      ins = { bstat = {} }
+      local a
+      a, h = M.bandRankOn(true)                        -- the next wade, start line missed, the same number
+      expect(h).toBe("trial")
       expect(M.history.bandTrial["magi|3"]).toBe(1)
     end)
   end)
