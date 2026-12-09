@@ -384,6 +384,34 @@ php             -- target health %
 pm              -- target mana %
 ```
 
+## Group round (`sr`)
+`sr` on a Depthswalker runs `depthswalkerGroup.dispatch` (`src_new/scripts/levi_ataxia/levi/levi_scripts/depthswalker/016_DW_Group.lua`;
+the branch is in `src_new/aliases/levi_ataxia/for_levi/levi_062424/154_Group_(All_Classes).lua`; test `src_new/tests/test_dw_group.lua`).
+`zz`, `xx`, `cc` and `dw` stay the solo round (`015`). One `free` queue, each command its own send (the first `queue addclearfull free`,
+the rest `queue add free`; never a `;` or `::` inside an entry). The first three entries are solo's wields: `wield left <scythe>`,
+`wield right shield` (`dagger` on the strip), `wipe <scythe>`. Guards (each a held round with a decision-log reason): not Depthswalker,
+no target, aeon, paralysed (REAP, CULL, DICTATE and STRIKE are "Useable paralysed: No"), balance or equilibrium down, target not in
+`ataxia.playersHere` (no automatic `nt`), rebound hold, prone-shield hold, and `combatQueue()` (run first; a new target or Deliverance
+holds the round; its raw commands go as their own send).
+
+| Rung | Main action | Source |
+|---|---|---|
+| 1 | target shield: `shadow strike <t>` | solo's strip |
+| 2 | fresh mana reading of THIS target <= `depthswalker.getDictateThreshold()`, once per reading: `shadow dictate <t>` | record 2402 (40% + 5% per depression, madness, retribution, parasite) |
+| 3 | fresh health reading of THIS target <= `depthswalker.config.cullHealthThreshold` (35): `shadow instill scythe with degeneration`, `chrono assert`, `shadow cull <t> <venom>` | solo's `needCull` number |
+| 4 | `depthswalker.selectInstillDamage()` instill, `chrono assert` (`chrono loop boost` only on the leach conversion: leach, healthleech at 70%+, no manaleech, no timeloop, `canBoostedLoop()`; then no venom), `shadow reap <t> <venom>` | solo's damage/group mode |
+
+Venom, first the target lacks: curare (paralysis), kalmia (asthma), prefarar (sensitivity), gecko (slickness), slike (anorexia),
+vernalius (weariness); all held: kalmia (solo's fallback). Curare is skipped with a depression or madness instill (record 2384;
+`BLADE_VENOMS` in `015`); this round's instills (degeneration, leach) are neither. The venom goes into `envenomList` (triggers 481 and
+486 read it). `intone tooros` is NEVER sent (record 2455: it strikes everyone in the room). No mutilate, attune, bahar or kneel in v1.
+Riders: `assess <t>` when `depthswalker.config.assess` (`dwassess`), `contemplate <t>` when the mana reading of the target is over 4 s
+old; each at most once per 4 s per target.
+
+The readings are ours, for THIS target, at most 8 s old: mana = `ataxiaTemp.manaReading` (trigger 645), health = `ataxiaTemp.lastAssess`
+with `lastAssessWho` and `lastAssessAt` (ASSESS or a party call, `ataxia/016`). The solo globals `pm` and `php` are any person's
+last reading and are not used for a rung. Live questions: `docs/live-checks.md` rows 67 to 69.
+
 ## Trigger Integration
 
 ### envenomList Pattern

@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-09 - vNEXT: a Psion group round on sr
+## 2026-12-09 - vNEXT: group rounds on sr for Psion and Depthswalker
 
 **What changed.** `sr` on a Psion runs a new group round (`levi_scripts/psion/002_Psion_Group.lua`, `psionGroup`): one `free`
 queue on the called target, each command its own send. Main action by rung: cleave a shield, `psi excise` at a fresh mana reading
@@ -16,6 +16,16 @@ Trigger `645_Contemplate.lua` also writes `ataxiaTemp.manaReading` (person, perc
 
 **How.** The shape is `class_things/006_Alchemist_Group.lua`. The reading is its own key because `apostate/002_Deadeyes` tests
 `ataxiaTemp.contemplate`. Tests: `src_new/tests/test_psion_group.lua`. Live checks: `docs/live-checks.md` rows 64 to 66.
+
+**Depthswalker.** `sr` on a Depthswalker also runs a group round (`levi_scripts/depthswalker/016_DW_Group.lua`, `depthswalkerGroup`):
+one `free` queue on the called target, each command its own send, starting with solo's three wields. Rungs: `shadow strike` on a
+shield (dagger wielded); `shadow dictate` at a fresh mana reading of the target at or under the dictate threshold, once per reading;
+`shadow cull` (degeneration instill, chrono assert) at a fresh health reading at or under the cull number (35); else the damage
+instill, chrono assert (loop boost only on the leach conversion) and `shadow reap` with the first venom the target lacks (curare,
+kalmia, prefarar, gecko, slike, vernalius). `intone tooros` is never sent (it strikes everyone in the room). An absent target holds the
+round (no `nt`); a paralysed Depthswalker holds it too. `zz`, `xx`, `cc` and `dw` are unchanged; `015` gained `depthswalker.whyReset`,
+which the group round calls before the selectors. Why: `sr` on a Depthswalker did nothing before, and a group round must not be one
+chain nor act on another person's reading. Tests: `src_new/tests/test_dw_group.lua`. Live checks: `docs/live-checks.md` rows 67 to 69.
 
 ---
 

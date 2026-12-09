@@ -236,6 +236,8 @@ local function iWhy(fmt, ...)
 end
 -- Why chrono loop or chrono assert (shouldTimeloop's own return).
 local function tWhy(text) if whyLive() then why.loop = text end end
+-- The group round (016) calls the selectors without `dispatch`: it clears this round's notes first, as dispatch does.
+function depthswalker.whyReset() why.n, why.inst, why.loop, why.act = 0, nil, nil, nil end
 
 -- The venoms: what each one gives (the reason is read from that affliction).
 local VENOM_AFF = { curare = "paralysis", kalmia = "asthma", gecko = "slickness", slike = "anorexia",

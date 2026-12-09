@@ -116,6 +116,18 @@ if gmcp.Char.Status.class == "Psion" then
   end
 end
 
+-- Depthswalker (2026-12-09): a damage round on the called target, one `free` queue (depthswalker/016, depthswalkerGroup.decide).
+-- `zz`, `xx`, `cc` and `dw` stay the solo round (depthswalker/015).
+if gmcp.Char.Status.class == "Depthswalker" then
+  if depthswalkerGroup and depthswalkerGroup.dispatch then
+    if ataxia_pvpRoute then ataxia_pvpRoute("depthswalkerGroup.dispatch", nil) end
+    depthswalkerGroup.dispatch()
+  else
+    if ataxia_pvpRefuse then ataxia_pvpRefuse("sr: the Depthswalker group script (depthswalker/016) is not loaded") end
+    ataxiaEcho("sr: the Depthswalker group script (depthswalker/016) is not loaded.")
+  end
+end
+
 if gmcp.Char.Status.class == "Magi" then
   magi.offense.setMode("group")
   if ataxia_pvpRoute then ataxia_pvpRoute("magi.offense.dispatch", "mode group") end

@@ -81,6 +81,9 @@ Evidence for a done row is a quoted game line or log path, never "it looked fine
 | 64 | Psion group round: does `PSI TRANSCEND <type>` below transcendence 100 cost equilibrium or give a refusal line (the group round sends it only at 100; solo sends it on every round) | the game's answer to a transcend at 99 or less | vNEXT (psion group) | group-w2 builder |
 | 65 | Psion group round: the line the game gives for `WEAVE CLEAVE` at a target with rebounding and no shield (the round cleaves it by default; `psionGroup.config.cleaveRebounding`) | the cleave line, and the target's rebounding gone | vNEXT (psion group) | group-w2 builder |
 | 66 | Psion group round: the refusal line of `PSI EXCISE` at a target above 30% mana | the refusal line in the game | vNEXT (psion group) | group-w2 builder |
+| 67 | Depthswalker group round: do `SHADOW CULL` and `SHADOW DICTATE` go through a target with rebounding (REAP does, per the design draft); the game's line for each | the cull or dictate line, and whether the rebounding dropped | vNEXT (dw group) | group-w2 builder |
+| 68 | Depthswalker group round: the refusal line of `SHADOW DICTATE` at a target above the threshold (the round dictates once per fresh reading, so a refusal costs one round) | the refusal line in the game | vNEXT (dw group) | group-w2 builder |
+| 69 | Depthswalker group round: the cull line when the blade holds another instill than degeneration, and the order of the queued wields (`wield left`, `wield right`, `wipe`) inside a `free` queue: do they run before the attack | the game's lines in order after one `sr` | vNEXT (dw group) | group-w2 builder |
 
 ## Done
 
