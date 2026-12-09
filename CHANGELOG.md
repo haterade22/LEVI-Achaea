@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-08 - vNEXT: the boon advisor ranks by kind bands (with a live trial)
+## 2026-12-08 - v4.7.644: the boon advisor ranks by kind bands (with a live trial)
 
 **What changed.**
 - The boon advisor (`mnemosyne/014`) can rank an offer by KIND BANDS, the maintainer's order decided by the boon debate and
@@ -25,7 +25,7 @@
   (a death or WADE LEAVE), quits, override rates, a bootstrap over wades, and the looks at 40 and 80 wades.
 - The analysis now hands the client each boon's verdict and pick count as data (`bstat` in `insights.json`, read by
   `ataxiaWades.boonStat`).
-- Fixes from the review of vNEXT (Gemini's first share, each checked at its line): a bad verdict on a band-1 boon also
+- Fixes from the review of v4.7.644 (Gemini's first share, each checked at its line): a bad verdict on a band-1 boon also
   blocks every +1 (Obligate Carnivore stayed band 2); the category part of an AOE or empty-category boon leaves the inner
   points; a weakness is no "other benefit"; the trial analysis counts the ripple of a quit as faced, counts a multi-pick
   screen as followed when any pick is the RECOMMEND, and skips an all-dead side and a screen judged under a setting.
