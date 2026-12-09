@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-09 - vNEXT: boon bands, fixes from the checklist reviews
+## 2026-12-09 - v4.7.645: boon bands, fixes from the checklist reviews
 
 The five checklist lenses ran on `git diff v4.7.643 v4.7.644` after the release. None found a CRITICAL or HIGH fault. Their
 MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `test_boon_bands.lua`,
