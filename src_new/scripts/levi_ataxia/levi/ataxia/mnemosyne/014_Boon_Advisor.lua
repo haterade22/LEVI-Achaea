@@ -1790,7 +1790,8 @@ function M.pairOnClaimConfirmed(taken, offeredBefore)
   if not taken then return false, "no resolved claim name" end
   if offeredBefore ~= (M.run and M.run.lastOffered) then return false, "a new screen came before the claim was confirmed" end
   local s = pairState(true)
-  if s then s.confirmed = taken end
+  if not s then return false, "no pair state for this screen" end
+  s.confirmed = taken
   return true, "claim noted for the pair"
 end
 

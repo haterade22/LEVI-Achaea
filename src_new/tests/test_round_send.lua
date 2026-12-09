@@ -1069,6 +1069,67 @@ describe("group fight: a target switch clears what still names the old target", 
     same(sent(), { "clearqueue all" })
   end)
 
+  -- Gemini review of v4.7.648. Trigger 114 records the game's answer to our own alias, "[System]: Added
+  -- LVFREE to your free queue.", as a queue entry; it counts by the alias text (finding 1).
+  local ADDED = ROOT .. "triggers/levi_ataxia/for_levi/leviticus/mnemosyne/114_Escape_Move_Answer.lua"
+  local function addedLine(text)
+    assert(TL.anyMatches(TL.patterns(ADDED), text), "trigger 114 no longer takes its line")
+    matches = { text, text:match("^%[System%]: %a+ (.+) to your "), text:match(" to your ([%w! ]+) queue%.$") }
+    line = text
+    body(ADDED)()
+  end
+
+  it("finding 1: our own LVFREE entry with a held defence: our round is cleared, the shield stays", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    addedLine("[System]: Added LVFREE to your free queue.")
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    same(sent(), { "clearqueue free" })
+  end)
+
+  it("finding 2: an escape in the balance queue keeps a round queued as bal", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    ataxiaTemp.roundSend.queued.bal = true
+    ataxiaTemp.roundSend.aliases.lvbal = { text = "combo Sadey a" }
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    addedLine("[System]: Prepended TUMBLE SW to your balance queue.")
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    same(sent(), { "clearqueue free" })
+  end)
+
+  it("finding 3: an old shield stamp (past the hold, or the shield is up) no longer blocks the clear", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    ataxiaTemp.shieldQueuedAt = now - 60
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    same(sent(), { "clearqueue free" })
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    ataxiaTemp.shieldQueuedAt = now
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    expect(#sent()).toBe(0)
+  end)
+
+  it("finding 4: with nothing cleared, the round's hold times stay", function()
+    fresh("alias")
+    send("queue addclear free g body;combo Sadey a")
+    addedLine("[System]: Added TUMBLE SW to your free queue.")
+    heldLine(HELD_EQ, "touch shield", "equilibrium")
+    ataxiaTemp.roundSend.slowAt = now
+    mock.reset()
+    ataxia_roundTargetChanged("Sadey", "Dunn")
+    expect(#sent()).toBe(0)
+    expect(ataxiaTemp.roundSend.slowAt).toBe(now)
+  end)
+
   it("a held attack that has had its recovery no longer costs a full clear", function()
     fresh("alias")
     send("queue addclear free g body;combo Sadey a")
