@@ -1843,10 +1843,15 @@ end
 
 -- The boons we hold THIS run: the run's claims. (`ataxiaTemp.boonsOwned` is never cleared, so it
 -- can still list the last run's boons.) Empty outside a run.
+-- After a reload `run.active` is false until a ripple or `/run_exists` answers, but a boon screen in that gap is inside the
+-- tower with the climb still open (007 `_climbOpen`): those are this run's boons too (review of eec4b138: with none held, the
+-- cape claimed Death's Demise beside Gravedigger). The open climb keeps an ended wade's claims out after a missed start line.
 function M._heldBoons()
   local held = {}
   local h = M.history
-  if not (M.run and M.run.active) or not h or type(h.claims) ~= "table" then return held end
+  local inRun = (M.run and M.run.active)
+    or (ataxiaBasher and ataxiaBasher.inMnemosyne and M._climbOpen and M._climbOpen() ~= nil)
+  if not inRun or not h or type(h.claims) ~= "table" then return held end
   for _, c in ipairs(h.claims) do
     if c.run == h.run then
       local b = M._baseBoonName(c.name)

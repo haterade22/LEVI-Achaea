@@ -884,11 +884,14 @@ function M.scoreBoon(offerName, ctx, W, screenDesc)
     add(r, -(cut + W.drawbackAffFlat * #costsOpen),
       "costs " .. table.concat(costsOpen, ", ") .. " and you are not immune")
     -- A cost that still cures (Tainted Grail: stupidity "muddled further") is no permanent affliction: the cape's harm test (M.harmOf)
-    -- passes it. The scorer cannot tell them apart by the cost's name; the description can: no "permanent"/"perpetual" word in it,
-    -- and no "incurable"/"uncurable" (Creville's Legacy, Matter Over Mind: _permanentAffsFrom does not read those words; review of 38886b46).
+    -- passes it. The scorer cannot tell them apart by the cost's name; the description can. A cost cures only on a POSITIVE sign,
+    -- "muddled further" (Tainted Grail, Sohtanate's Suffering), with no "permanent"/"perpetual"/"incurable"/"uncurable" word: any
+    -- other wording is harm (fails closed; review of eec4b138: "constant confusion" passed a rule that only looked for bad words,
+    -- and Season 3 brings new descriptions, which the game screen's text replaces the seed's with).
     local perm = M._permanentAffsFrom and M._permanentAffsFrom(desc)
     local dl = desc:lower()
-    if type(perm) == "table" and #perm == 0 and not dl:find("incurabl", 1, true) and not dl:find("uncurabl", 1, true) then
+    if type(perm) == "table" and #perm == 0 and dl:find("muddled further", 1, true)
+       and not dl:find("incurabl", 1, true) and not dl:find("uncurabl", 1, true) then
       r.costCurable = true
     end
   end

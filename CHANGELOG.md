@@ -79,6 +79,12 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
   - `M.bandArmEnd` also ends an old save's bare-number `bandNoTrial`.
   - `mnem bands` read an off arm (`false`) as no arm (`cond and false or nil`).
   - The test "after onRunEnd ... says the trial line again" now runs the summary, so its check of `bandRankSaid` can fail.
+- **Sixth batch (review of eec4b138).**
+  - After a reload in a wade `run.active` is false until a ripple or `/run_exists`, and `_heldBoons` (004) returned nothing: Death's
+    Demise lost its "pointless beside Gravedigger" flag and the cape claimed it (and the armed notice named it). The held boons now
+    count also inside the tower with the climb open (007 `_climbOpen`); an ended climb's claims stay out.
+  - A cost cures only on a positive sign ("muddled further"); any other wording is harm, so a new description such as "constant
+    confusion" is not claimed (it passed the rule that looked only for bad words).
 
 How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
 `.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-63).

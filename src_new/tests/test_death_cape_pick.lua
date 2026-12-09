@@ -1260,6 +1260,46 @@ describe("the cape's claim in both orders (bands on and off)", function()
     end)
   end)
 
+  -- Review of eec4b138 (B): a cost cures only on a positive sign; a wording with no bad word ("constant confusion") is harm.
+  it("Gravedigger held, {Death's Demise, a boon with 'constant confusion'}: no claim (an unknown wording is no cure)", function()
+    local LIBC = { ["Test Constant"] = { description = "You attack 10% faster but you suffer constant confusion.", rarity = "common" } }
+    eachOrder(function(bands, first, tag)
+      local name = claimOf(bands, { "Gravedigger" }, LIBC, { "Death's Demise", "Test Constant" }, first)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+    end)
+  end)
+
+  -- Review of eec4b138 (A): after a reload `run.active` is false inside the tower; the held boons came back empty, so Death's
+  -- Demise lost its "pointless beside Gravedigger" flag and the cape claimed it.
+  it("after a reload (run not active, inside the tower, climb open): Gravedigger is still held, no claim of Death's Demise", function()
+    eachOrder(function(bands, first, tag)
+      local realReset = reset
+      local name
+      local ok, err = pcall(function()
+        reset = function(claims)
+          realReset(claims)
+          M.run.active = false
+          M.history.climb = { run = M.history.run, ripple = 5 }
+        end
+        name = claimOf(bands, { "Gravedigger" }, nil, { "Death's Demise", "Corrupted Blood" }, first)
+      end)
+      reset = realReset
+      assert(ok, err)
+      expect(tostring(name) .. " (" .. tag .. ")").toBe("nil (" .. tag .. ")")
+    end)
+  end)
+
+  it("an ended climb (no open climb) inside the tower: its claims are not held", function()
+    reset({ "Gravedigger" })
+    M.run.active = false
+    M.history.climb = nil
+    expect(M._heldBoons()["Gravedigger"]).toBeNil()
+    M.history.climb = { run = M.history.run - 1, ripple = 9 }     -- an older number's mark is no open climb
+    expect(M._heldBoons()["Gravedigger"]).toBeNil()
+    M.history.climb = { run = M.history.run, ripple = 9 }
+    expect(M._heldBoons()["Gravedigger"]).toBe(true)
+  end)
+
   -- Review of 38886b46 (HIGH): "incurable dementia" and "uncurable stupidity" have no "permanent" word; the cost does not cure.
   for _, boon in ipairs({ "Matter Over Mind", "Creville's Legacy" }) do
     it("Gravedigger held, {Death's Demise, " .. boon .. "}: no claim (the cost is incurable)", function()
