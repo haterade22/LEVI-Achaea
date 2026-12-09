@@ -243,7 +243,7 @@ function M.command(rest)
       local R = ataxiaWades
       local okI, ins = false, nil
       if R and R.insights then okI, ins = pcall(R.insights) end
-      trialOn = okI and type(ins) == "table" and type(ins.bstat) == "table"
+      trialOn = arm ~= nil or (okI and type(ins) == "table" and type(ins.bstat) == "table")   -- 014: a stored arm is read first
     end
     M.echo("Boon advisor order: <white>" .. (set == true and "kind bands (on)" or set == false and "today's score (off)"
       or (trialOn and "the trial: each wade draws kind bands or today's score at its first boon screen"

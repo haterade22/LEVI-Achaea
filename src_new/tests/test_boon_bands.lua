@@ -370,7 +370,8 @@ describe("the live trial", function()
   -- Each test's globals, restored also when it fails (all test files share one Lua state).
   local function trial(f)
     local real = { season = M.season, save = M._historySave, set = ataxia.settings.mnemBandRank, history = M.history,
-                   run = M.run, class = gmcp.Char.Status.class, wades = ataxiaWades, score = M.scoreBoon, echo = M.echo }
+                   run = M.run, class = gmcp.Char.Status.class, wades = ataxiaWades, score = M.scoreBoon, echo = M.echo,
+                   basher = ataxiaBasher, safeHpp = ataxiaBasher_safeHpp, vitals = gmcp.Char.Vitals, lastAdvice = M._lastAdvice }
     saves, disk = 0, nil
     M._historySave = function() saves = saves + 1; disk = copy(M.history) end
     M.season = function() return 3, "from the date" end
@@ -380,6 +381,7 @@ describe("the live trial", function()
     local ok, err = pcall(f)
     M.season, M._historySave, ataxia.settings.mnemBandRank, M.history = real.season, real.save, real.set, real.history
     M.run, gmcp.Char.Status.class, ataxiaWades, M.scoreBoon, M.echo = real.run, real.class, real.wades, real.score, real.echo
+    ataxiaBasher, ataxiaBasher_safeHpp, gmcp.Char.Vitals, M._lastAdvice = real.basher, real.safeHpp, real.vitals, real.lastAdvice   -- also when the body failed
     assert(ok, err)
   end
 
@@ -491,7 +493,6 @@ describe("the live trial", function()
   -- After a reload run.active is false until a ripple or runExists, but a boon screen in that gap is inside the tower (004
   -- onOffer returns early unless ataxiaBasher.inMnemosyne): the history's arm is read, never "no wade".
   it("a reload gap: run not yet active but inside the tower reads the history's arm, with no draw; outside, no wade", function()
-    local realB = ataxiaBasher
     trial(function()
       fresh("Magi")
       expect((M.bandRankOn(true))).toBe(true)          -- draw 0, on
@@ -505,7 +506,6 @@ describe("the live trial", function()
       expect(a).toBe(false); expect(h).toBe("no wade")
       expect(M.history.bandTrial["magi|3"]).toBe(1)
     end)
-    ataxiaBasher = realB
   end)
 
   it("the boon screen says the arm once a wade and writes one band row a screen", function()
@@ -618,6 +618,7 @@ describe("the live trial", function()
         ataxiaWades = { boonStat = function() return nil end, onBand = function(...) rows[#rows + 1] = { ... } end }
         if ins == "empty" then ataxiaWades.insights = function() return {} end end
         if ins == "no bstat" then ataxiaWades.insights = function() return { boons = {} } end end
+        M.run.lastOffered = { "Def" }   -- the open screen: only the armHow gate may keep the row out
         local arm, how = M.bandRankOn(true)
         expect(arm).toBe(false)
         expect(how).toBe("default")
@@ -635,7 +636,6 @@ describe("the live trial", function()
   -- is read (bandRankOn), so the band row must be written too.
   it("the band row is written in a reload gap too: run not active, inside the tower", function()
     local rows = {}
-    local realB = ataxiaBasher
     trial(function()
       fresh("Magi")
       ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end,
@@ -649,7 +649,6 @@ describe("the live trial", function()
       M.run.lastOffered = { "Def" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Def" })
     end)
-    ataxiaBasher = realB
     expect(#rows).toBe(1)
     expect(rows[1][4]).toBe("trial")
   end)
@@ -657,7 +656,6 @@ describe("the live trial", function()
   -- Review of v4.7.644 (L): the Restoration band (4.5 hurt, 0.75 full) read raw GMCP health, which the game falsifies
   -- (recklessness, the numbness debt). ataxiaBasher_safeHpp (basher/001) is the health the safeties read.
   it("Restoration's band reads the safe health: raw 100% but safe 30% is hurt (4.5); no safe reading: the raw one", function()
-    local realV, realF = gmcp.Char.Vitals, ataxiaBasher_safeHpp
     local got = {}
     trial(function()
       fresh("Magi")
@@ -670,11 +668,14 @@ describe("the live trial", function()
       ataxiaBasher_safeHpp = nil
       gmcp.Char.Vitals = { hp = "3000", maxhp = "10000" }
       got.raw = M.rankOffer({ "Restoration" }, nil, nil, true)[1].band
+      gmcp.Char.Vitals = { hp = "10000", maxhp = "10000" }
+      ataxiaBasher_safeHpp = function() return 0 end   -- 0 is "unknown" there: the raw reading (full health) decides
+      got.zero = M.rankOffer({ "Restoration" }, nil, nil, true)[1].band
     end)
-    gmcp.Char.Vitals, ataxiaBasher_safeHpp = realV, realF
     expect(got.safe).toBe(4.5)
     expect(got.nilSafe).toBe(0.75)
     expect(got.raw).toBe(4.5)
+    expect(got.zero).toBe(0.75)
   end)
 
   -- Review of v4.7.644 (I): the summary prints after a delay; a BOON REROLL before it gives a second screen, and the first
@@ -694,6 +695,52 @@ describe("the live trial", function()
       M.run.lastOffered = { "Cavalry", "Hyperfixate" }   -- the open screen (014 records only that one)
       M.offerSummary({ "Cavalry", "Hyperfixate" })
       expect(#rows).toBe(1)
+    end)
+  end)
+
+  -- Review of e183acac (3): the stored arm of this wade is read first. A failed read of insights.json caches {} for 300 s (and the
+  -- first wade can come before the file exists): `bstat` decides only a NEW draw.
+  it("a wade's drawn arm is still its arm when the insights have no bstat now; a new wade then draws nothing", function()
+    trial(function()
+      fresh("Magi")
+      local ins = { bstat = {} }
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return ins end }
+      expect((M.bandRankOn(true))).toBe(true)
+      ins = {}                                         -- the cached failed read
+      local a, h = M.bandRankOn(false)
+      expect(a).toBe(true); expect(h).toBe("trial")
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(true); expect(h).toBe("trial")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+      fresh("Magi")                                    -- the next wade has no arm: default, no draw
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("default")
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+    end)
+  end)
+
+  -- Review of e183acac (5): `mnem advise` ranks without a draw (today's order); it cached that as `_lastAdvice`, and the cape's
+  -- path 1 then claimed by it in an "on" wade.
+  it("offerSummary with noRecord leaves M._lastAdvice as it was", function()
+    local mark = { list = { "Keep" }, recommend = "Keep" }
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end, insights = function() return { bstat = {} } end, onBand = function() end }
+      M.echo = function() end
+      M.scoreBoon = function(n) return opt(n, { { 30, "Defence" }, { 30, "y" } }) end
+      M.rarityBadge = M.rarityBadge or function() return "" end
+      local real = M._lastAdvice
+      M._lastAdvice = mark
+      local ok, err = pcall(function()
+        M.offerSummary({ "Def" }, { noRecord = true })
+        expect(M._lastAdvice).toBe(mark)
+        M.run.lastOffered = { "Def" }
+        M.offerSummary({ "Def" })
+        expect(M._lastAdvice == mark).toBeFalse()
+        expect(M._lastAdvice.recommend).toBe("Def")
+      end)
+      M._lastAdvice = real
+      assert(ok, err)
     end)
   end)
 end)

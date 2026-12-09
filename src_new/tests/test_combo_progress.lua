@@ -818,6 +818,21 @@ describe("a paused climb keeps its run number over a restart", function()
     end)
   end)
 
+  -- Review of e183acac (J narrower): only the CONFIRMED end line ends the arm. `mnem end` (002 _endLocal) typed inside the tower
+  -- ended the local run but not the wade: its next screen redrew the arm in the same wade.
+  it("mnem end (_endLocal) leaves the arm alone; the confirmed end line marks it ended", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M._endLocal()
+      expect(M.history.bandArm.ended).toBeNil()
+      expect(M.history.bandArm.arm).toBe(false)
+      ataxiaWades.onEnd = function() end
+      M.onRunEnd()
+      expect(M.history.bandArm.ended).toBeTrue()
+    end)
+  end)
+
+
   it("a pause (WADE STILL) does not end the wade's arm", function()
     bandCase(function(cell)
       expect((M.bandRankOn(true))).toBe(false)
@@ -828,24 +843,24 @@ describe("a paused climb keeps its run number over a restart", function()
     end)
   end)
 
-  -- Review of v4.7.644 (K, older): with reporting off a WADE STILL before the first GO! wrote no climb, so the restart and the
-  -- WADE after it made a new run number and drew a second arm for the same climb.
-  it("reporting off: a pause at the first screen keeps the climb, so the resume reads the same arm", function()
+  -- K was tried and reverted (review of e183acac): a WADE STILL at ripple 0 wrote `climb { ripple = 0, paused }`; the WADE after it
+  -- resumed with mnemResumedAt = 0, `deep < 0` is never true, and a new climb was filed under the old (even an ended) run number.
+  it("reporting off: an ended wade, a screen with no start line, WADE STILL, restart, WADE: the next ripple 1 is a new run", function()
     bandCase(function(cell)
       ataxia.settings.reporting = { enabled = false }
-      M.run.active = false
-      M.history.climb = nil
-      M.onRunStart()                               -- reporting off: the local run 261
-      expect(M.history.run).toBe(261)
-      expect((M.bandRankOn(true))).toBe(false)     -- the first screen draws (draw 2)
-      expect(M.history.bandTrial[cell]).toBe(3)
-      M.onRunPause()                               -- WADE STILL before any ripple
+      expect((M.bandRankOn(true))).toBe(false)     -- wade 260, its arm
+      M.onRipple("5")
+      ataxiaWades.onEnd = function() end           -- the wade log (020), as 004 calls it
+      M.onRunEnd()                                 -- its end line
+      M.run.active, M.run.ripple = false, 0
+      ataxiaBasher.inMnemosyne = true
+      expect((M.bandRankOn(true))).toBe(true)      -- no start line seen: a screen of the next wade draws
+      M.onRunPause()                               -- WADE STILL before any ripple of it
       fireTimers()
       restart()
       M.onRunStart()                               -- WADE
-      expect(M.history.run).toBe(261)              -- the same climb, the same number
-      expect((M.bandRankOn(true))).toBe(false)     -- the same arm
-      expect(M.history.bandTrial[cell]).toBe(3)
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)              -- not the ended climb's number 260
     end)
   end)
 

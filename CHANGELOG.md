@@ -23,18 +23,32 @@ MEDIUM and LOW faults, one bullet each (the tests: `test_death_cape_pick.lua`, `
 - **H.** `mnem bands` reads this wade's arm from the history when the run has none (after a reload).
 - **I. A stale summary.** After a BOON REROLL the first screen's summary timer wrote its band row under the second screen. The
   row is written only when the summary's list is the open screen (`run.lastOffered`).
-- **J.** Two wades shared one arm when a start line was missed after a seen end: `007` `_climbEnd` marks the arm `ended`, and
-  `bandRankOn` and `bandArmCarry` treat an ended arm as absent. A WADE STILL is no end.
-- **K.** With reporting off, a WADE STILL before the first GO! wrote no climb, so the restart and WADE made a second run number
-  and a second arm for one climb (older than v4.7.644). `004` `onRunPause` now also writes the climb record when the wade has
-  an arm.
+- **J.** Two wades shared one arm when a start line was missed after a seen end: the CONFIRMED end line (`004` `onRunEnd`, through
+  `014` `M.bandArmEnd`) marks the arm `ended`, and `bandRankOn` and `bandArmCarry` treat an ended arm as absent. A WADE STILL and
+  `mnem end` (`002` `_endLocal`) are no end of the wade (the first version marked it in `_climbEnd`, so `mnem end` redrew the arm).
+- **K. REVERTED.** The attempt to write the climb record at a WADE STILL before the first GO! (reporting off) merged wades: a pause at
+  ripple 0 wrote `climb { ripple = 0, paused }`, the next WADE resumed with `mnemResumedAt = 0`, `deep < 0` is never true, and a
+  new climb was filed under the old (even an ended) run number with its held boons. The old case stays (README, trial paragraph):
+  a WADE STILL before the first GO!, then a restart, gives the same climb a second arm. A test pins the revert.
 - **L.** The Restoration band (4.5 hurt, 0.75 full) read raw GMCP health, which the game falsifies. It reads
   `ataxiaBasher_safeHpp()` first, the raw value when that gives no number.
 - **M.** The comment at `004` `onRunStart` said more than the code does: the clear of `bandRankRun` works when the ripple line
   comes before the summary (reporting on); with reporting off the old arm is still carried (the README's documented choice).
+- **F (again).** `bandRankOn` reads a wade's stored arm first; the `bstat` test decides only a NEW draw (a failed read of
+  `insights.json` caches `{}` for 300 s, and the first wade can come before the file exists).
+- **The cape's automatic claim (4; review of e183acac; the release session's rules of 2026-12-09; the RECOMMEND shown stays v6).**
+  (4a) `bandZeroPick` never takes a band-0 option whose reason is "pointless beside ..." (Death's Demise beside Gravedigger ends
+  the cape's life-steal). (4b) Nor one that carries a cost we are not immune to (Inflammable with burning immunity held gives
+  permanent shivering). (4c) A costly (band 0.5) RECOMMEND gives way to a harmless band-0 option, with a reason. (4d) The armed
+  notice shows that pick and its reason.
+- **5.** `mnem advise` (noRecord) no longer writes `M._lastAdvice`: it ranks without a draw, and the cape's path 1 claimed by it.
+- **6.** `band_trial` evaluates EVERY look that the count has reached (40, then 80), each on its own first-N sample: `stop` is
+  true if any stops, `stop_look` says which, so a stop at 40 does not vanish at 80.
+- **7.** Tests that could not fail: `TrialRows` screens have their own stamps and options (a guard on `today_top` was untested);
+  the "no insights" test sets `lastOffered`; the Restoration test covers a safe health of 0; globals are restored in `trial()`.
 
 How: each fix has a test that failed before it. Docs: `docs/plans/boon-bands.md` ("What was built"),
-`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-60).
+`.claude/projects/mnemosyne/README.md` ("The boon advisor's kind bands"), `docs/live-checks.md` (rows 58-61).
 
 ---
 

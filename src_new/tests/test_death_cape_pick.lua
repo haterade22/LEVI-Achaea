@@ -1089,6 +1089,84 @@ describe("a summary of a screen that a reroll replaced writes no band row", func
   end)
 end)
 
+
+-- Review of e183acac (4): the cape's AUTOMATIC claim never takes a permanent harm, or ends the cape's life-steal, when a harmless
+-- option is on the screen (the release session, 2026-12-09). The shown RECOMMEND stays v6. The REAL scorer and seed run here; the
+-- library entries added below ("Test ...") are modelled on the seed's own texts (010: Hyperfixate, Inflammable, Death's Demise).
+describe("the cape's claim never takes a harm when a harmless option is there", function()
+  local function claimOf(claims, lib, offer, summaryFirst)
+    reset(claims)
+    for n, rec in pairs(lib or {}) do M.history.boonLibrary[n] = rec end
+    local real = { set = ataxia.settings.mnemBandRank, echo = M.echo, lastOffered = M.run.lastOffered, wades = ataxiaWades }
+    local name, why
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = true
+      ataxiaWades = nil
+      M.echo = function() end
+      M.run.lastOffered = offer
+      M._lastAdvice = nil
+      if summaryFirst then M.offerSummary(offer) end
+      name, why = C.recommendation()
+    end)
+    ataxia.settings.mnemBandRank, M.echo, M.run.lastOffered, ataxiaWades = real.set, real.echo, real.lastOffered, real.wades
+    assert(ok, err)
+    return name, why
+  end
+  local CONFUSION = { ["Test Clarity"] = { description = "You are immune to the confusion affliction." } }
+  local FIRE = { ["Test Fireward"] = { description = "You are immune to the burning affliction." } }
+
+  it("4a: Death's Demise beside Gravedigger is never claimed (it ends the cape's life-steal): Hyperfixate is", function()
+    for _, first in ipairs({ true, false }) do
+      local name = claimOf({ "Gravedigger", "Test Clarity" }, CONFUSION, { "Death's Demise", "Hyperfixate" }, first)
+      expect(name).toBe("Hyperfixate")
+    end
+  end)
+
+  it("4a: with Death's Demise the only band-0 option there is no claim", function()
+    for _, first in ipairs({ true, false }) do
+      local name, why = claimOf({ "Gravedigger" }, nil, { "Death's Demise" }, first)
+      expect(name).toBeNil()
+      expect(why:find("no clean RECOMMEND", 1, true) ~= nil).toBeTrue()
+    end
+  end)
+
+  it("4b/4c: Inflammable (permanent shivering) is the costly RECOMMEND; the cape claims the harmless Hyperfixate", function()
+    for _, first in ipairs({ true, false }) do
+      local name, why = claimOf({ "Hyperfixate" }, nil, { "Inflammable", "Hyperfixate" }, first)
+      expect(name).toBe("Hyperfixate")
+      expect(why:find("Inflammable", 1, true) ~= nil).toBeTrue()
+    end
+  end)
+
+  it("4b: Inflammable with burning immunity held is band 0 by 'nothing new' but still costs shivering: never claimed", function()
+    local clash = { ["Test Held"] = { description = "A held boon." },
+                    ["Clash One"] = { description = "A boon.", conflictsWith = { "Test Held" } },
+                    ["Clash Two"] = { description = "A boon.", conflictsWith = { "Test Held" } } }
+    for n, rec in pairs(FIRE) do clash[n] = rec end
+    for _, first in ipairs({ true, false }) do
+      local name = claimOf({ "Test Fireward", "Test Held" }, clash, { "Inflammable", "Clash One", "Clash Two" }, first)
+      expect(name).toBeNil()
+    end
+  end)
+
+  it("4d: the armed notice names the pick and its reason before the claim", function()
+    reset({ "Hyperfixate" })
+    local real = { set = ataxia.settings.mnemBandRank, wades = ataxiaWades }
+    local ok, err = pcall(function()
+      ataxia.settings.mnemBandRank = true
+      ataxiaWades = nil
+      vitals(10000)
+      kills(38, 10000)
+      mock.echoed_lines = {}
+      screen({ "Inflammable", "Hyperfixate" })      -- the real capture arms the timer (004 onBoonsOffered, 021 onScreen)
+    end)
+    ataxia.settings.mnemBandRank, ataxiaWades = real.set, real.wades
+    assert(ok, err)
+    local out = printed()
+    expect(out:find("claims Hyperfixate (the RECOMMEND Inflammable is costly", 1, true) ~= nil).toBeTrue()
+  end)
+end)
+
 -- Teardown: every replaced global back, whatever failed above.
 pcall(function()
   table.save, table.load = realSave, realLoad

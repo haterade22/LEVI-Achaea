@@ -622,7 +622,7 @@ def band_trial_section(a):
                  "%s %s" % (p(t["override_diff"]), ci(t["override_ci"], p))))
     verdict = ("No look yet: the plan looks at %s trial wades with %d a side." % (" and ".join(str(c) for c in wade_stats.TRIAL_CHECKS), wade_stats.TRIAL_SIDE)
                if not t["look"] else
-               "Look at %d wades: %s" % (t["look"], "an interval is wholly above 0 -- the plan says later draws go off (set mnem bands off)."
+               "Look at %d wades: %s" % (t.get("stop_look") or t["look"], "an interval is wholly above 0 -- the plan says later draws go off (set mnem bands off)."
                                           if t["stop"] else "no interval wholly above 0: the trial goes on."))
     return ('<section><h2>Boon bands trial</h2><p class="sub">Wade ends per 100 ripples faced (a death or a marked quit), and how often the '
             "pick was not the arm's own RECOMMEND on screens where the two RECOMMENDs differ. 95%% bootstrap over wades. Not blind: the "

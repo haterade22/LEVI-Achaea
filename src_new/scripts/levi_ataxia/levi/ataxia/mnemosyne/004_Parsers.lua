@@ -139,11 +139,7 @@ function M.onRunPause()
   if ataxiaCape and ataxiaCape.onRunEdge then pcall(ataxiaCape.onRunEdge, "the run paused", 0) end
   -- ...and on disk, because `M.run` does not outlive a restart (v4.7.564, `_climbMark`). With reporting
   -- off only on a climb that we saw start: else the mark would sit on an old one.
-  -- ...or the wade has a trial arm (014): a pause before the first GO! left no climb, so the restart and the WADE after it
-  -- made a new run number and drew a second arm for the same climb.
-  local h = M.history
-  local armHere = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm.run == h.run and not h.bandArm.ended
-  if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()) or armHere)
+  if M._climbMark and (M._auto() or (M._climbOpen and M._climbOpen()))
     and M._climbMark(M.run.ripple, true) then M._historySave() end
   -- Nobody but us tracks this run, and we are about to stand outside of the tower: `MAP.inMnem` and the
   -- boons we "hold" read `active`. onRunStart sets it again when the climb goes on.
@@ -389,6 +385,8 @@ function M.onRunEnd()
   -- wade into a resume (runExists) that never /run_start's the new run. onRunEnd fires only on the
   -- confirmed end, never between a pause and its same-wade re-wade, so this can't break a resume.
   M.run.paused = nil
+  -- The boon bands trial (014): the CONFIRMED end line ends the wade's arm (not `mnem end`, 002 _endLocal, typed inside the tower).
+  if M.bandArmEnd then pcall(M.bandArmEnd) end
   if M._climbEnd then M._climbEnd() end -- ...and its copy on disk
   -- The wade lifecycle brackets our presence in the tower, so the confirmed end is the
   -- authoritative "we are out" -- never gmcp's area, which Creville's Legacy (incurable

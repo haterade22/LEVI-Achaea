@@ -1431,11 +1431,15 @@ function M.bandRankOn(draw)
   local set = ataxia and ataxia.settings and ataxia.settings.mnemBandRank
   if set == true or set == false then return set, "setting" end
   -- A nil setting is the trial only where the wade analysis runs (maintainer's decision, 2026-12-08): the trial's verdict is
-  -- read from insights.json, which tools/wade_report.py writes on one machine. Without `bstat`: today's sort, no draw.
-  local R = ataxiaWades
-  local okI, ins = false, nil
-  if R and R.insights then okI, ins = pcall(R.insights) end
-  if not (okI and type(ins) == "table" and type(ins.bstat) == "table") then return false, "default" end
+  -- read from insights.json, which tools/wade_report.py writes on one machine. Without `bstat`: today's sort, no draw. That test
+  -- decides only a NEW draw: a wade's stored arm below is read first (a failed read caches {} for 300 s, and the first wade can
+  -- come before the file exists).
+  local function analysisHere()
+    local R = ataxiaWades
+    local okI, ins = false, nil
+    if R and R.insights then okI, ins = pcall(R.insights) end
+    return okI and type(ins) == "table" and type(ins.bstat) == "table"
+  end
   local run, h = M.run, M.history
   -- After a reload run.active is false until a ripple or runExists, but a boon screen in that gap is inside the tower (004 onOffer
   -- returns early unless ataxiaBasher.inMnemosyne): that is a wade too.
@@ -1445,6 +1449,7 @@ function M.bandRankOn(draw)
   local a = type(h.bandArm) == "table" and h.bandArm or nil
   -- An arm whose wade has ended (007 _climbEnd) is absent: a start line missed after the end leaves the next wade with the same number.
   if not (a and a.run == key and not a.ended) then
+    if not analysisHere() then return false, "default" end
     if not draw then
       run.bandRank, run.bandRankRun = nil, nil
       return false, "trial"
@@ -1461,6 +1466,18 @@ function M.bandRankOn(draw)
   end
   run.bandRank, run.bandRankRun = a.arm, key
   return a.arm, "trial"
+end
+
+-- The wade of this number is over (004 onRunEnd, the CONFIRMED end line only): its arm is no arm of the next wade. With a start
+-- line missed the next wade's first screen has the same number, and M.bandRankOn draws again for an ended arm. A pause
+-- (WADE STILL) and `mnem end` (002 _endLocal) are no end of the wade.
+function M.bandArmEnd()
+  local h = M.history
+  local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
+  if a and a.run == h.run and not a.ended then
+    a.ended = true
+    if M._historySave then M._historySave() end
+  end
 end
 
 -- 007 `_historyNewRun` asks this when the number changes with no start line (004 onRipple: a resume whose pause ran out, a
@@ -1741,9 +1758,12 @@ offerSummaryBody = function(list, opts)
     M.echo("<yellow>Every option is weak<reset> -- consider <white>BOON REROLL<reset> ("
       .. M._rerollsLeft .. " left).")
   end
-  -- `recommend` is the name the cape pick (021) claims; false when every option has a problem.
-  M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
-                    recommend = (not allBlocked) and best.name or false,
-                    blockedWhy = allBlocked and best.blocked or nil }
+  -- `recommend` is the name the cape pick (021) claims; false when every option has a problem. `mnem advise` (noRecord) ranks with no
+  -- draw, in today's order: it must not become the cape's advice (review of e183acac).
+  if not (opts and opts.noRecord) then
+    M._lastAdvice = { list = list, ranked = ranked, at = os.time(),
+                      recommend = (not allBlocked) and best.name or false,
+                      blockedWhy = allBlocked and best.blocked or nil }
+  end
   return ranked
 end

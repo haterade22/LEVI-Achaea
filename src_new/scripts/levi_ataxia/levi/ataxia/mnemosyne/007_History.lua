@@ -642,14 +642,6 @@ end
 
 -- The game ended the climb (the confirmed end line, or `mnem end`).
 function M._climbEnd()
-  -- The boon bands trial (014): the wade of this number is over, so its arm is no arm of the next one. With a start line missed
-  -- the next wade's first screen has the same number (M.bandRankOn draws again for an ended arm). A pause (WADE STILL) is no end.
-  local h = M.history
-  local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
-  if a and a.run == h.run and not a.ended then
-    a.ended = true
-    if not h.climb and M._historySave then M._historySave() end   -- with a climb, the save below writes it
-  end
   if not (M.history and M.history.climb) then return end
   M.history.climb = nil
   M._historySave()

@@ -274,10 +274,14 @@ class TrialRows:
         t, rows = self.t, self.rows
         rows.append({"t": t, "e": "start"})
         for i, (band, today, how, picks) in enumerate(screens):
-            rows.append({"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B", "C"]} if i == 0 else
-                        {"t": t + 1, "e": "offer", "n": 1, "at": 0, "b": ["A", "B", "C"]})
-            rows.append({"t": t + 1, "e": "band", "at": 0, "arm": on, "band": band, "today": today, "how": how})
-            rows += [{"t": t + 2, "e": "claim", "at": 0, "b": p, "ok": True} for p in picks]
+            # Each screen has its own time stamps (read_journal sorts by time: with shared stamps all offers sort before all
+            # claims, and screens 2 and 3 vanish) and its own options: the names get the screen's number.
+            at = t + 1 + 0.01 * 3 * i
+            nm = lambda x: None if x is None else "%s%d" % (x, i)
+            rows.append({"t": at, "e": "offer", "at": 0, "b": ["A%d" % i, "B%d" % i, "C%d" % i]} if i == 0 else
+                        {"t": at, "e": "offer", "n": 1, "at": 0, "b": ["A%d" % i, "B%d" % i, "C%d" % i]})
+            rows.append({"t": at + 0.01, "e": "band", "at": 0, "arm": on, "band": nm(band), "today": nm(today), "how": how})
+            rows += [{"t": at + 0.02, "e": "claim", "at": 0, "b": nm(p), "ok": True} for p in picks]
         for n in range(1, last + 1):
             rows.append(status(t + 10 * n, n))
             if n < last:
@@ -611,7 +615,7 @@ class Analysis(unittest.TestCase):
         # A quit in ripple 1 is one end in one ripple; a second pick that follows the RECOMMEND is no override; a screen with no
         # clean band pick (all Dead) or judged under a setting (`mnem bands` mid-wade) is no override screen at all.
         b = TrialRows()
-        b.wade(True, 1, False, [("A", "B", "trial", ["B", "A"]), (None, "B", "trial", ["B"]), ("A", "B", "setting", ["B"])])
+        b.wade(True, 1, False, [("A", "B", "trial", ["B", "A"]), (None, "B", "trial", ["B"]), ("A", "B", "setting", ["B"]), ("A", None, "trial", ["B"])])
         b.wade(False, 3, True, [("A", "B", "trial", ["A"])])
         with tempfile.TemporaryDirectory() as tmp:
             tr = stats.analyse(make_db(tmp, b.rows))["band_trial"]
@@ -647,6 +651,41 @@ class Analysis(unittest.TestCase):
         again.rows = [r for blk in reversed(blocks) for r in blk]
         tr2, _ = self.trial_of(again)
         self.assertEqual((tr2["look"], tr2["stop"]), (40, False))
+
+    def test_every_look_that_the_count_has_reached_is_evaluated(self):
+        # Review of e183acac: the look was the LARGEST reached, so a stop at 40 vanished when the 80th wade came. Every look has its own
+        # first-N sample; `stop` is true if any reached look stops, and `stop_look` says which.
+        # (1) The first 40 stop the trial (on dies in ripple 2, off quits in ripple 10); 40 more wades make the on arm far better:
+        # the 80-sample has no interval above 0, the 40-look still stands.
+        b = TrialRows()
+        for i in range(40):
+            on = i % 2 == 0
+            b.wade(on, 2 if on else 10, on, SAME)
+        for i in range(40):
+            on = i % 2 == 0
+            b.wade(on, 50 if on else 10, False, SAME)
+        tr, page = self.trial_of(b)
+        self.assertEqual(tr["n"], 80)
+        self.assertEqual((tr["look"], tr["stop"], tr["stop_look"]), (80, True, 40))
+        self.assertEqual([(x["look"], x["stop"]) for x in tr["looks"]], [(40, True), (80, False)])
+        self.assertIn("Look at 40 wades: an interval is wholly above 0", page)
+        # (2) The first 40 are alike; the next 40 make the on arm die: only the 80-look stops.
+        b = TrialRows()
+        for i in range(40):
+            b.wade(i % 2 == 0, 10, False, SAME)
+        for i in range(40):
+            on = i % 2 == 0
+            b.wade(on, 2 if on else 10, on, SAME)
+        tr, page = self.trial_of(b)
+        self.assertEqual((tr["n"], tr["look"], tr["stop"], tr["stop_look"]), (80, 80, True, 80))
+        self.assertEqual([(x["look"], x["stop"]) for x in tr["looks"]], [(40, False), (80, True)])
+        self.assertIn("Look at 80 wades: an interval is wholly above 0", page)
+        # (3) No look stops: stop_look is None.
+        b = TrialRows()
+        for i in range(40):
+            b.wade(i % 2 == 0, 10, False, SAME)
+        tr, _ = self.trial_of(b)
+        self.assertEqual((tr["look"], tr["stop"], tr["stop_look"]), (40, False, None))
 
     def test_the_trial_guards(self):
         # Each guard of band_trial has a case that fails without it (the maintainer removes each guard once to see it).
