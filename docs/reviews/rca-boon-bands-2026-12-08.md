@@ -33,3 +33,21 @@ and Gemini) used the same free prompt. So this records which lens would have ask
   fault does not show.
 - Fault 4: `state.md` asks who clears a value. `run.bandRankRun` was cleared by a load (`_resetRun`) but not by a resume,
   and the tests made only the load.
+
+## The checklist lenses ran AFTER the release
+
+`tools/ci_local.py` named a tier-1 review for v4.7.644: one Opus reviewer for each of `state.md`, `commands.md`, `triggers.md`
+and `saved-data.md`, and Sonnet for `tests-and-tools.md`. Before the push only the free-prompt reviews ran (Gemini twice, one
+Opus reviewer). The release went out without the lenses. The PM session found the gap, and the five lenses then ran on
+`git diff v4.7.643 v4.7.644`, after the tag. None found a CRITICAL or HIGH fault. Their MEDIUM and LOW faults are fixed in the
+next version (its CHANGELOG entry lists them). Two lenses (`state.md` and `triggers.md`) found the same fault on their own: a
+summary that prints after a BOON REROLL wrote its band row under the next screen.
+
+What prevents it now: a free-prompt reviewer does not count as the review that `ci_local` names. The release session runs
+the named lenses (`review_scope.py`) before the push, and says in its report which lenses ran.
+
+What the free-prompt reviews missed that the lenses found: other players got the maintainer's live trial by default
+(`saved-data.md`, "another player"); the cape claimed nothing on a screen where every option was band 0 (`commands.md`, "a
+limit that refuses the rescue"); the trial's look rule peeked at every count from 40 on (`tests-and-tools.md`, "can this gate
+pass a broken state"); the Restoration band read raw health that the game falsifies (`state.md`, "which line says this is
+true").
