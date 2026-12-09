@@ -4,7 +4,7 @@
 --- your recommendations" on the result and the live trial): docs/plans/boon-bands.md. Band, inner points, moves, the margin,
 --- the reroll hint, the trial's arm, and PARITY: 20 real screens of the debate's replay (screens.json), whose top the Python
 --- reference (`_common.v2` with the v6 options, and the band-4 cap) computed, must have the same top here.
---- Real code: mnemosyne/010 (the seed) and 014 (the advisor); the wade log's analysis is a stub (ataxiaWades.boonStat).
+--- Real code: mnemosyne/010 (the seed), 004 and 011 (the scorer's readers) and 014 (the advisor); the wade log's analysis is a stub (ataxiaWades.boonStat).
 
 require("mock_mudlet")
 
@@ -19,6 +19,8 @@ setGlobal("ataxia", { settings = {}, mnemosyne = {} })
 setGlobal("gmcp", { Char = { Status = { class = "Magi" } } })
 setGlobal("ataxiaWades", { boonStat = function(n) return STATS[n] end })
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/010_Boon_Seed.lua")
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/004_Parsers.lua")    -- the scorer's immunity reader
+dofile("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/011_Bonuses.lua")    -- its resistance, stat, damage and proc readers
 dofile("src_new/scripts/levi_ataxia/levi/ataxia/mnemosyne/014_Boon_Advisor.lua")
 local M = ataxia.mnemosyne
 local W = M.BOON_WEIGHTS
@@ -105,6 +107,24 @@ describe("the inner points", function()
     local _, inner = band(opt("A", { { 12, "Utility" }, { -9, "costs 9% critical strike chance" } }))
     expect(inner).toBe(-9)
   end)
+
+  -- Review of vNEXT: the category part of an AOE boon, of one whose category is empty (""), or of any category the boon's
+  -- record names, kept its 10 points in the inner points (Stout beat Divine Thunder Cataclysm 50 to 42 on w3 r1 s0).
+  it("an AOE, an empty or any other named category is the category part too", function()
+    local _, aoe = band(opt("A", { { 10, "AOE" }, { 12, "rare" } }))
+    expect(aoe).toBe(12)
+    local _, empty = band(opt("A", { { 10, "" }, { 10, "+10% Fire resistance" } }))
+    expect(empty).toBe(10)
+    local _, named = band(opt("A", { { 10, "Arcane" }, { 4, "+5% damage" } }, { rec = { category = "Arcane" } }))
+    expect(named).toBe(4)
+    local _, plain = band(opt("A", { { 10, "Arcane" }, { 4, "+5% damage" } }))
+    expect(plain).toBe(14)                     -- the same text, but not the record's category: a plain part
+  end)
+
+  it("a weakness is no benefit: a redundant immunity with only a weakness is dead", function()
+    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { -15, "-10% Magical weakness" } })))).toBe(0)
+    expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" }, { 15, "+10% Magical resistance" } })))).toBe(1)
+  end)
 end)
 
 describe("the moves", function()
@@ -127,14 +147,11 @@ describe("the moves", function()
     expect((band(r(), nil, { verdict = "bad", wades = 20 }))).toBe(3)
   end)
 
-  it("Obligate Carnivore not held: +1; any -1 wins over a +1", function()
+  it("Obligate Carnivore not held: +1; an ended permanent affliction blocks a bad move", function()
     local oc = function() return opt("Obligate Carnivore", { { 12, "Utility" }, { 60, "food from corpses: no outside food in deep wades" } }) end
     expect((band(oc()))).toBe(2)
     local def = opt("A", { { 30, "Defence" }, { 35, "ends the permanent asthma of X" } })
     expect((band(def, nil, { verdict = "bad", wades = 20 }))).toBe(4) -- the ended permanent affliction blocks the bad move
-    local oc2 = oc()
-    oc2.parts[1] = { pts = 30, why = "Defence" }
-    expect((band(oc2, nil, { verdict = "bad", wades = 20 }))).toBe(2) -- +1 food, -1 verdict: the -1 wins
   end)
 
   it("band 4 never enters band 5: a +1 there is +30 inner (the cap)", function()
@@ -151,6 +168,81 @@ describe("the moves", function()
     expect((band(opt("A", { { 12, "Utility" }, { -30, "costs healing from moss and potash" } }), nil, good))).toBe(0.5)
     expect((band(opt("Restoration", { { 8, "restores resources" } }, { restore = true }), nil, good))).toBe(0.75)
     expect((band(opt("A", { { 12, "Utility" }, { -20, "nothing new" } }), nil, good))).toBe(0)
+  end)
+end)
+
+-- Review of vNEXT: the band reads the `why` texts that M.scoreBoon writes, so these run the REAL scorer (mnemosyne 004, 011 and
+-- 014) on the REAL boon texts (010's seed), with the game's category for each: a reworded text breaks one of them.
+describe("the real scorer on real boons gives each band", function()
+  local CATEGORY = { ["Death's Demise"] = "Defence", Unhurried = "Utility", Hardened = "Utility", Acrobat = "Defence",
+    ["Earthen Will"] = "Defence", Adroit = "Utility", Outlaw = "Utility", ["Power Up"] = "Offence", Stout = "", Timequake = "AOE",
+    ["Elixir Addict"] = "Defence", ["Obligate Carnivore"] = "Utility" }
+  local realInfo = M.boonInfo
+  local function scored(name, immune, held)
+    return M.scoreBoon(name, { held = held or {}, cats = {}, resists = {}, immune = immune or {} }, M.boonWeights())
+  end
+  local function check(f)
+    M.boonInfo = function(n)
+      local s = M.BOON_SEED[n]
+      return s and { description = s.description, rarity = s.rarity, category = CATEGORY[n] } or nil
+    end
+    local ok, err = pcall(f)
+    M.boonInfo = realInfo
+    assert(ok, err)
+  end
+
+  it("5 Death's Demise, 4 Unhurried, 3 Acrobat and Earthen Will, 2 Adroit and Outlaw", function()
+    check(function()
+      expect((band(scored("Death's Demise")))).toBe(5)
+      local b, inner = band(scored("Unhurried"))
+      expect(b).toBe(4); expect(inner).toBe(20)          -- immune to impatience; the category and "legendary" are not inner
+      expect((band(scored("Acrobat")))).toBe(3)
+      b, inner = band(scored("Earthen Will"))
+      expect(b).toBe(3); expect(inner).toBe(5 - 15 + 15) -- uncommon, the magical weakness, the physical resistance
+      b, inner = band(scored("Adroit"))
+      expect(b).toBe(2); expect(inner).toBe(20)
+      expect((band(scored("Outlaw")))).toBe(2)
+    end)
+  end)
+
+  it("1 Power Up, Stout (category \"\") and Timequake (AOE), with no category points inside", function()
+    check(function()
+      local b, inner = band(scored("Power Up"))
+      expect(b).toBe(1); expect(inner).toBe(8)
+      b, inner = band(scored("Stout"))
+      expect(b).toBe(1); expect(inner).toBe(40)
+      b, inner = band(scored("Timequake"))
+      expect(b).toBe(1); expect(inner).toBe(12)
+    end)
+  end)
+
+  it("0.75 Restoration, 0.5 Elixir Addict, 0 Adroit and Hardened when we are immune already", function()
+    check(function()
+      expect((band(scored("Restoration")))).toBe(0.75)
+      expect((band(scored("Elixir Addict")))).toBe(0.5)
+      expect((band(scored("Adroit", { clumsiness = true })))).toBe(0)
+      expect((band(scored("Hardened", { sensitivity = true })))).toBe(0)
+      -- the text of a weakness, as the test of the inner points writes it
+      local weak
+      for _, p in ipairs(scored("Earthen Will").parts) do if p.why:find("weakness") then weak = p.why end end
+      expect(weak).toBe("-10% Magical weakness")
+    end)
+  end)
+
+  -- Review of vNEXT (HIGH): on band 1 a bad verdict was only -30 inner and added no -1, so the +1 of food from corpses still
+  -- lifted Obligate Carnivore (a Utility boon: band 1) to band 2. Any -1 wins in every band.
+  it("any -1 wins: a bad verdict keeps Obligate Carnivore (Utility, band 1) in band 1, with -30 inner", function()
+    check(function()
+      local r = scored("Obligate Carnivore")
+      expect(r.parts[1].why).toBe("Utility")
+      local b0, inner0 = band(r)
+      expect(b0).toBe(2)                                   -- the +1 of food from corpses, with no verdict
+      local b, inner, info = band(r, nil, { verdict = "bad", wades = 12 })
+      expect(b).toBe(1)
+      expect(inner).toBe(inner0 - 30)
+      expect(table.concat(info.moves, "; ")).toContain("our wades: bad, -30 inner")
+      expect((band(r, nil, { verdict = "bad", wades = 9 }))).toBe(2)   -- 9 wades: no verdict move, the +1 stays
+    end)
   end)
 end)
 
@@ -193,8 +285,11 @@ describe("the order, the margin and the RECOMMEND", function()
     expect(M.bandRerollHint(ranked({ opt("A", { { 15, "Offence" }, { 4, "+5% damage" } }) }), W)).toBe(true)   -- 19 < 25
     expect(M.bandRerollHint(ranked({ opt("A", { { 15, "Offence" }, { 40, "+50% damage" } }) }), W)).toBe(false)
     STATS["A"] = { verdict = "bad", wades = 12 }
-    expect(M.bandRerollHint(ranked({ opt("A", { { 15, "Offence" }, { 40, "+50% damage" } }) }), W)).toBe(true)
+    local ok, err = pcall(function()
+      expect(M.bandRerollHint(ranked({ opt("A", { { 15, "Offence" }, { 40, "+50% damage" } }) }), W)).toBe(true)
+    end)
     STATS["A"] = nil
+    assert(ok, err)
     expect(M.bandRerollHint(ranked({ opt("A", { { 12, "Utility" }, { 20, "immune to dementia" } }) }), W)).toBe(false)
   end)
 end)
@@ -233,10 +328,13 @@ describe("rankOffer: off is today's sort, exactly", function()
     -- 004's name rule (not loaded here): "(ECHO) X" is the boon X
     local realBase = M._baseBoonName
     M._baseBoonName = function(n) return (n:gsub("^%(ECHO%)%s*", "")) end
-    local fresh = M.scoreBoon("Elixir Addict", base, M.boonWeights())
-    local echo = M.scoreBoon("(ECHO) Elixir Addict", { held = { ["Elixir Addict"] = true }, cats = {}, resists = {}, immune = {} }, M.boonWeights())
-    local unheld = M.scoreBoon("(ECHO) Elixir Addict", base, M.boonWeights())
+    local ok, fresh, echo, unheld = pcall(function()
+      return M.scoreBoon("Elixir Addict", base, M.boonWeights()),
+        M.scoreBoon("(ECHO) Elixir Addict", { held = { ["Elixir Addict"] = true }, cats = {}, resists = {}, immune = {} }, M.boonWeights()),
+        M.scoreBoon("(ECHO) Elixir Addict", base, M.boonWeights())
+    end)
     M._baseBoonName = realBase
+    assert(ok, fresh)
     expect(echo.name).toBe("Elixir Addict")
     local function has(r) for _, p in ipairs(r.parts) do if p.why == "costs healing from moss and potash" then return true end end return false end
     expect(has(fresh)).toBe(true)
@@ -247,101 +345,158 @@ describe("rankOffer: off is today's sort, exactly", function()
 end)
 
 describe("the live trial", function()
+  local saves, disk = 0, nil
+  local function copy(v)
+    if type(v) ~= "table" then return v end
+    local o = {}
+    for k, x in pairs(v) do o[k] = copy(x) end
+    return o
+  end
+  -- A new wade: a new run number, the counters and the arm of the history kept.
   local function fresh(class)
     gmcp.Char.Status.class = class
     M.run = { active = true }
-    M.history = { run = (M.history and M.history.run or 0) + 1 }
+    local h = M.history
+    M.history = { run = (tonumber(h.run) or 0) + 1, bandTrial = h.bandTrial, bandArm = h.bandArm }
   end
-  local realClimb, realSeason = M._climbOpen, M.season
+  -- Each test's globals, restored also when it fails (all test files share one Lua state).
+  local function trial(f)
+    local real = { season = M.season, save = M._historySave, set = ataxia.settings.mnemBandRank, history = M.history,
+                   run = M.run, class = gmcp.Char.Status.class, wades = ataxiaWades, score = M.scoreBoon, echo = M.echo }
+    saves, disk = 0, nil
+    M._historySave = function() saves = saves + 1; disk = copy(M.history) end
+    M.season = function() return 3, "from the date" end
+    ataxia.settings.mnemBandRank = nil
+    M.history = { run = 0 }
+    local ok, err = pcall(f)
+    M.season, M._historySave, ataxia.settings.mnemBandRank, M.history = real.season, real.save, real.set, real.history
+    M.run, gmcp.Char.Status.class, ataxiaWades, M.scoreBoon, M.echo = real.run, real.class, real.wades, real.score, real.echo
+    assert(ok, err)
+  end
 
   it("draws in pairs inside (class, season): on, off, off, on, on, off; another class has its own pairs", function()
-    M.bandTrial = {}
-    M._climbOpen = function() return nil end
-    M.season = function() return 3, "from the date" end
-    local arms = {}
-    for _ = 1, 6 do
+    trial(function()
+      local arms = {}
+      for _ = 1, 6 do
+        fresh("Magi")
+        arms[#arms + 1] = tostring((M.bandRankOn(true)))
+      end
+      expect(table.concat(arms, ",")).toBe("true,false,false,true,true,false")
+      fresh("Monk")
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(M.history.bandTrial["magi|3"]).toBe(6)
+      expect(M.history.bandTrial["monk|3"]).toBe(1)
+      M.season = function() return 4, "from the date" end
       fresh("Magi")
-      arms[#arms + 1] = tostring((M.bandRankOn(true)))
-    end
-    expect(table.concat(arms, ",")).toBe("true,false,false,true,true,false")
-    fresh("Monk")
-    expect((M.bandRankOn(true))).toBe(true)
-    expect(M.bandTrial["magi|3"]).toBe(6)
-    expect(M.bandTrial["monk|3"]).toBe(1)
-    M.season = function() return 4, "from the date" end
-    fresh("Magi")
-    expect((M.bandRankOn(true))).toBe(true)  -- a new season starts its own pairs
-    M._climbOpen, M.season = realClimb, realSeason
+      expect((M.bandRankOn(true))).toBe(true)  -- a new season starts its own pairs
+    end)
   end)
 
-  it("keeps the arm for the wade, stores it on the run and the climb, and never writes the setting", function()
-    M.bandTrial = {}
-    local climb = { run = 0 }
-    M._climbOpen = function() return climb end
-    M.season = function() return 3 end
-    fresh("Magi")
-    climb.run = M.history.run
-    local arm, how = M.bandRankOn(true)
-    expect(arm).toBe(true)
-    expect(how).toBe("trial")
-    expect(M.run.bandRank).toBe(true)
-    expect(climb.bandRank).toBe(true)
-    expect(ataxia.settings.mnemBandRank).toBeNil()
-    expect((M.bandRankOn(true))).toBe(true)          -- the second screen: the same arm, no new draw
-    expect(M.bandTrial["magi|3"]).toBe(1)
-    -- a reload clears the run (002 _resetRun); the paused climb gives the arm back
-    M.run = { active = true }
-    expect((M.bandRankOn(false))).toBe(true)
-    expect(M.bandTrial["magi|3"]).toBe(1)
-    -- a run that the arm does not belong to (a new climb number) draws again
-    M._climbOpen = function() return nil end
-    M.history.run = M.history.run + 1
-    expect((M.bandRankOn(true))).toBe(false)
-    M._climbOpen, M.season = realClimb, realSeason
+  it("keeps the arm for the wade in the history, and never writes the setting", function()
+    trial(function()
+      fresh("Magi")
+      local arm, how = M.bandRankOn(true)
+      expect(arm).toBe(true)
+      expect(how).toBe("trial")
+      expect(M.run.bandRank).toBe(true)
+      expect(M.history.bandArm.run).toBe(M.history.run)
+      expect(M.history.bandArm.arm).toBe(true)
+      expect(ataxia.settings.mnemBandRank).toBeNil()
+      expect((M.bandRankOn(true))).toBe(true)          -- the second screen: the same arm, no new draw
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+      -- a reload clears the run (002 _resetRun); the history gives the arm back
+      M.run = { active = true }
+      expect((M.bandRankOn(false))).toBe(true)
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+      -- a new run number draws again
+      fresh("Magi")
+      expect((M.bandRankOn(false))).toBe(false)        -- a screen that only reads draws nothing
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+      expect((M.bandRankOn(true))).toBe(false)
+      expect(M.history.bandTrial["magi|3"]).toBe(2)
+    end)
+  end)
+
+  -- Review of vNEXT (HIGH): the counter lived on M (saved only with the settings, later) and the arm on the climb (which the
+  -- first screen has not got yet): a crash or a reimport right after the first screen's draw repeated the draw.
+  it("a draw writes the history file at once: after a crash at the first screen the arm and the counter are on disk", function()
+    trial(function()
+      fresh("Magi")
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(saves).toBe(1)
+      expect(disk.bandTrial["magi|3"]).toBe(1)
+      expect(disk.bandArm.arm).toBe(true)
+      expect(disk.bandArm.run).toBe(M.history.run)
+      -- the crash: only the disk is left; the same wade's next screen
+      M.history, M.run = copy(disk), { active = true }
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(M.history.bandTrial["magi|3"]).toBe(1)
+      expect(saves).toBe(1)                            -- no draw, no write
+      fresh("Magi")
+      expect((M.bandRankOn(true))).toBe(false)         -- the next wade: draw 1 of the pairs, not draw 0 again
+    end)
+  end)
+
+  -- The arm moves with the wade when the number changes under it with no start line (007 _historyNewRun, 004 onRipple).
+  it("bandArmCarry: a used arm, or one whose number saw no ripple, goes with the wade; another stays", function()
+    trial(function()
+      fresh("Magi")
+      local old = M.history.run
+      M.bandRankOn(true)
+      M.run.bandRankSaid = old
+      M.bandArmCarry(old, old + 1)                     -- this session's screen used it
+      expect(M.history.bandArm.run).toBe(old + 1)
+      expect(M.run.bandRankRun).toBe(old + 1)
+      expect(M.run.bandRankSaid).toBe(old + 1)
+      M.history.bandArm.run = old
+      M.run = { active = true }                        -- a reload since the screen: only `rippled` tells
+      M.bandArmCarry(old, old + 1)
+      expect(M.history.bandArm.run).toBe(old + 1)
+      M.history.bandArm.run, M.history.bandArm.rippled = old, true
+      M.bandArmCarry(old, old + 1)                     -- a wade with ripples that this session did not use: stays
+      expect(M.history.bandArm.run).toBe(old)
+      M.bandArmCarry(old - 1, old)                     -- another number: nothing
+      expect(M.history.bandArm.run).toBe(old)
+    end)
   end)
 
   it("a saved true or false is obeyed, with no draw; outside a wade, off", function()
-    M.bandTrial = {}
-    fresh("Magi")
-    ataxia.settings.mnemBandRank = true
-    local a, h = M.bandRankOn(true)
-    expect(a).toBe(true); expect(h).toBe("setting")
-    ataxia.settings.mnemBandRank = false
-    a, h = M.bandRankOn(true)
-    expect(a).toBe(false); expect(h).toBe("setting")
-    expect(next(M.bandTrial)).toBeNil()
-    ataxia.settings.mnemBandRank = nil
-    M.run = { active = false }
-    a, h = M.bandRankOn(true)
-    expect(a).toBe(false); expect(h).toBe("no wade")
-    expect(next(M.bandTrial)).toBeNil()
+    trial(function()
+      fresh("Magi")
+      ataxia.settings.mnemBandRank = true
+      local a, h = M.bandRankOn(true)
+      expect(a).toBe(true); expect(h).toBe("setting")
+      ataxia.settings.mnemBandRank = false
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("setting")
+      expect(M.history.bandTrial).toBeNil()
+      ataxia.settings.mnemBandRank = nil
+      M.run = { active = false }
+      a, h = M.bandRankOn(true)
+      expect(a).toBe(false); expect(h).toBe("no wade")
+      expect(M.history.bandTrial).toBeNil()
+      expect(saves).toBe(0)
+    end)
   end)
 
   it("the boon screen says the arm once a wade and writes one band row a screen", function()
-    M.bandTrial = {}
-    M._climbOpen = function() return nil end
-    M.season = function() return 3 end
-    fresh("Magi")
     local rows, said = {}, {}
-    local realW, realScore, realEcho = ataxiaWades, M.scoreBoon, M.echo
-    ataxiaWades = { boonStat = function() return nil end,
-                    onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
-    M.echo = function(t) said[#said + 1] = t end
-    M.scoreBoon = function(n)
-      if n == "Leg" then return opt("Leg", { { 15, "Offence" }, { 40, "legendary" } }) end
-      return opt(n, { { 30, "Defence" }, { 30, "y" } })
-    end
-    M.rarityBadge = M.rarityBadge or function() return "" end
-    local ok, err = pcall(function()
+    trial(function()
+      fresh("Magi")
+      ataxiaWades = { boonStat = function() return nil end,
+                      onBand = function(arm, b, t, how) rows[#rows + 1] = { arm, b, t, how } end }
+      M.echo = function(t) said[#said + 1] = t end
+      M.scoreBoon = function(n)
+        if n == "Leg" then return opt("Leg", { { 15, "Offence" }, { 40, "legendary" } }) end
+        return opt(n, { { 30, "Defence" }, { 30, "y" } })
+      end
+      M.rarityBadge = M.rarityBadge or function() return "" end
       M.offerSummary({ "Leg", "Def" })
       M.offerSummary({ "Leg", "Def" })
     end)
-    ataxiaWades, M.scoreBoon, M.echo = realW, realScore, realEcho
-    M._climbOpen, M.season = realClimb, realSeason
-    assert(ok, err)
-    local trial = 0
-    for _, t in ipairs(said) do if t:find("Boon bands trial", 1, true) then trial = trial + 1 end end
-    expect(trial).toBe(1)
+    local trialSaid = 0
+    for _, t in ipairs(said) do if t:find("Boon bands trial", 1, true) then trialSaid = trialSaid + 1 end end
+    expect(trialSaid).toBe(1)
     expect(#rows).toBe(2)
     expect(rows[1][1]).toBe(true)          -- the first draw of a cell is on
     expect(rows[1][2]).toBe("Leg")         -- the band RECOMMEND: a legendary (band 4) over a Defence boon (band 3)...
@@ -440,7 +595,9 @@ local PARITY = {
     { name = "Restoration", score = 8, rarity = "common", verdict = nil, wades = 22, parts = { { 8, "restores resources" } } },
     { name = "Power Up", score = 33, rarity = "common", verdict = nil, wades = 12, parts = { { 15, "Offence" }, { 10, "you hold fewer Offence boons" }, { 8, "+10% damage" } } },
   } },
-  { id = "w3 r1 s0", top = "Stout", today = "Divine Thunder Cataclysm", held = { "Stout" }, options = {
+  -- The one screen where this code and the Python reference differ on purpose (review of vNEXT): Stout's category is empty,
+  -- and the reference (like the first release) kept its 10 category points in the inner points, 50 against 42.
+  { id = "w3 r1 s0", top = "Divine Thunder Cataclysm", python = "Stout", today = "Divine Thunder Cataclysm", held = { "Stout" }, options = {
     { name = "Divine Thunder Cataclysm", score = 57, rarity = "rare", verdict = nil, wades = 4, parts = { { 15, "Offence" }, { 12, "rare" }, { 30, "fits blademaster: Shin thunderstorm becomes a room electric hit; basher casts it in crowds" } } },
     { name = "Stout", score = 50, rarity = "common", verdict = nil, wades = 21, parts = { { 10, "" }, { 10, "+10% Poison resistance" }, { 10, "+10% Fire resistance" }, { 10, "+10% Cold resistance" }, { 10, "+10% Magical resistance" } } },
     { name = "Legacy of the Warrior-Poet", score = 15, rarity = "uncommon", verdict = nil, wades = 3, parts = { { 10, "" }, { 5, "uncommon" } } },
@@ -510,8 +667,9 @@ describe("parity with the Python reference (v6) on real screens", function()
         stats[o.name] = { verdict = o.verdict, wades = o.wades }
       end
       ataxiaWades = { boonStat = function(n) return stats[n] end }
-      M.applyBands(list, { held = held }, W)
-      if list[1].name ~= s.top then bad[#bad + 1] = s.id .. ": " .. list[1].name .. " (Python: " .. s.top .. ")" end
+      local ok, err = pcall(M.applyBands, list, { held = held }, W)
+      if not ok then ataxiaWades = realStats; error(err, 0) end
+      if list[1].name ~= s.top then bad[#bad + 1] = s.id .. ": " .. list[1].name .. " (expected: " .. s.top .. ")" end
     end
     ataxiaWades = realStats
     expect(table.concat(bad, "; ")).toBe("")
@@ -524,5 +682,5 @@ describe("parity with the Python reference (v6) on real screens", function()
   end)
 end)
 
-M.bandTrial, M.run, M.history = nil, nil, nil
+M.run, M.history = nil, nil
 for name, s in pairs(SAVED) do _G[name] = s.v end

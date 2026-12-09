@@ -1275,15 +1275,17 @@ local BAND_VERDICT_WADES = 10               -- a verdict moves a band only from 
 local BAND_BAD_INNER = -30                  -- a bad verdict on band 1 (it cannot go lower): this much off the inner points
 local BAND_CAP_INNER = 30                   -- band 4 never enters band 5: a +1 there is this much inner instead
 local BAND_HEALTH = { ["Death's Demise"] = "Gravedigger", ["Gravedigger"] = "Death's Demise" }
-local BAND_CATEGORY = { Defence = true, Offence = true, Utility = true, ["category unknown"] = true }
+-- The category part's text is the catalogue's category as written (014 scoreBoon: `add(r, ..., rec.category)`), "" for an empty
+-- one, or "category unknown" (review of vNEXT: an AOE or "" boon kept its 10 category points in the inner points).
+local BAND_CATEGORY = { Defence = true, Offence = true, Utility = true, AOE = true, [""] = true, ["category unknown"] = true }
 local BAND_RARITY = { common = true, uncommon = true, rare = true, epic = true, legendary = true, mythical = true }
 local BAND_STAT = { constitution = true, strength = true, intelligence = true, dexterity = true }
 local BAND_COST = { drawbackKeep = true, herbHealingLost = true, shieldsLost = true, classSynergyBad = true }
 
 -- The kind of one part of a score, by the text that M.scoreBoon gave it (nil: a plain part, it stays in the inner points).
-local function bandTag(pts, why)
+local function bandTag(pts, why, category)
   if type(why) ~= "string" then return nil end
-  if BAND_CATEGORY[why] then return "category" end
+  if BAND_CATEGORY[why] or (type(category) == "string" and why == category) then return "category" end
   if BAND_RARITY[why] then return "rarity" end
   if why == "rarity counts for nothing here" or why == "rarity does not buy a cost you are not immune to" then return "rarityCancel" end
   if why:find("^top tier:") then return "topTier" end
@@ -1299,7 +1301,7 @@ local function bandTag(pts, why)
   if why == "nothing new" then return "immunityAllRedundant" end
   local stat = why:match("^%+%d+ (%a+)")
   if stat and BAND_STAT[stat] then return "stat" end
-  if why:find("^[%+%-]%d+%% ") then return "pct" end
+  if why:find("^%+%d+%% ") then return "pct" end   -- a gain only: "-10% Fire weakness" is no benefit (review of vNEXT)
   if why:find("^%d+%% [%w_]+ on hit$") then return "proc" end
   return nil
 end
@@ -1327,9 +1329,10 @@ function M.bandOf(r, ctx, W, stat)
   end
   local has, word, legendaryWord = {}, {}, false
   for i, p in ipairs(r.parts or {}) do
-    local t = bandTag(p.pts, p.why)
+    local t = bandTag(p.pts, p.why, r.rec and r.rec.category)
     word[i] = t
     if t then has[t] = true end
+    if t == "category" and p.why:lower() == "defence" then has.defence = true end
     if t == "rarity" and (p.why == "legendary" or p.why == "mythical") then legendaryWord = true end
     if t == "rarity" and p.why == "legendary" then has.legendary = true end
   end
@@ -1338,16 +1341,14 @@ function M.bandOf(r, ctx, W, stat)
   -- BAND 0, DEAD: a conflict with a boon we hold, inert, Death's Demise or Gravedigger beside the other one, or an immunity we
   -- already have that brings nothing else (not Defence, no resistance, damage, stat or proc).
   local pair = BAND_HEALTH[r.name]
-  local otherBenefit = has.pct or has.stat or has.proc
-  for _, p in ipairs(r.parts or {}) do if p.why == "Defence" then otherBenefit = true end end
+  local otherBenefit = has.pct or has.stat or has.proc or has.defence
   if has.dead or r.blocked then info.dead = r.blocked or "conflicts or inert"
   elseif pair and held[pair] then info.dead = "pointless beside " .. pair .. " (you have it)"
   elseif has.immunityAllRedundant and not otherBenefit then info.dead = "an immunity that you already have, and nothing else" end
   if info.dead then return 0, r.score, info end
   -- The kind.
   local rar = r.rec and type(r.rec.rarity) == "string" and r.rec.rarity:lower() or nil
-  local defence = false
-  for _, p in ipairs(r.parts or {}) do if p.why == "Defence" then defence = true end end
+  local defence = has.defence
   local kind
   if pair then kind = 5
   elseif rar == "legendary" or has.legendary then kind = 4
@@ -1375,11 +1376,12 @@ function M.bandOf(r, ctx, W, stat)
   local enough = info.wades >= BAND_VERDICT_WADES
   if info.verdict == "good" and enough and not has.classSynergyBad then up[#up + 1] = "our wades: good" end
   if info.verdict == "bad" and enough and not has.endsPermanent then
+    -- Any -1 wins in EVERY band (review of vNEXT): in band 1 too it blocks each +1 (food from corpses); there it is -30 inner
+    -- and no move, because band 1 has no band below it.
+    down[#down + 1] = "our wades: bad"
     if kind == 1 then
       inner = inner + BAND_BAD_INNER
       info.moves[#info.moves + 1] = "our wades: bad, " .. BAND_BAD_INNER .. " inner"
-    else
-      down[#down + 1] = "our wades: bad"
     end
   end
   if r.name == "Obligate Carnivore" and has.ownFood then up[#up + 1] = "food from corpses" end
@@ -1405,31 +1407,59 @@ function M.bandName(b) return BAND_NAME[b] or tostring(b) end
 -- arm of this wade) or "no wade". `draw`: draw the arm of the wade now when it has none (the offer screen does; others read).
 --
 -- THE LIVE TRIAL (approved 2026-12-08): only while ataxia.settings.mnemBandRank is nil. Each wade draws its arm at its first
--- offer screen, in pairs inside (class, season): on, off; then off, on (the draws 0, 3, 4, 7 ... are on). The counters are
--- M.bandTrial (saved: the pairs run on across sessions). The arm is on the run (M.run.bandRank, with the run number it belongs
--- to) and on the climb (history.climb, which outlives a restart of a paused climb). The trial never writes the setting.
-M.bandTrial = M.bandTrial or {}
+-- offer screen, in pairs inside (class, season): on, off; then off, on (the draws 0, 3, 4, 7 ... are on). The trial never
+-- writes the setting.
+--
+-- ONE WADE, ONE ARM (review of vNEXT). The counters (`history.bandTrial`) and the wade's arm (`history.bandArm = { run, arm }`)
+-- live in the run history, which has its own file, and a draw writes that file AT ONCE: a crash or a reimport at the first
+-- screen (before the climb has a record, and before any other save) finds the same arm and the same counter. The arm belongs
+-- to the local run number; when that number changes with no start line under the wade that is on (a resumed pause that had
+-- run out, a missed start line: 004 onRipple calls _historyNewRun after the first screen), 007 `_historyNewRun` moves the
+-- arm to the new number (M.bandArmCarry, below, says when). M.run.bandRank is the run's copy for the screen (002 `_resetRun`
+-- clears it).
 function M.bandRankOn(draw)
   local set = ataxia and ataxia.settings and ataxia.settings.mnemBandRank
   if set == true or set == false then return set, "setting" end
-  local run = M.run
-  if not (type(run) == "table" and run.active) then return false, "no wade" end
-  local key = M.history and tonumber(M.history.run) or 0
-  local climb = M._climbOpen and M._climbOpen() or nil
-  if run.bandRank ~= nil and run.bandRankRun ~= key then run.bandRank, run.bandRankSaid = nil, nil end
-  if run.bandRank == nil and climb and climb.bandRank ~= nil then run.bandRank, run.bandRankRun = climb.bandRank, key end
-  if run.bandRank == nil then
-    if not draw then return false, "trial" end
+  local run, h = M.run, M.history
+  if not (type(run) == "table" and run.active and type(h) == "table") then return false, "no wade" end
+  local key = tonumber(h.run) or 0
+  local a = type(h.bandArm) == "table" and h.bandArm or nil
+  if not (a and a.run == key) then
+    if not draw then
+      run.bandRank, run.bandRankRun = nil, nil
+      return false, "trial"
+    end
     local class = (M.offenceClass and M.offenceClass()) or "unknown"
     local season = M.season and (M.season()) or 0
     local cell = class .. "|" .. tostring(season)
-    if type(M.bandTrial) ~= "table" then M.bandTrial = {} end
-    local i = tonumber(M.bandTrial[cell]) or 0
-    M.bandTrial[cell] = i + 1
-    run.bandRank, run.bandRankRun = (i % 4 == 0 or i % 4 == 3), key
+    if type(h.bandTrial) ~= "table" then h.bandTrial = {} end
+    local i = tonumber(h.bandTrial[cell]) or 0
+    h.bandTrial[cell] = i + 1
+    a = { run = key, arm = (i % 4 == 0 or i % 4 == 3) }
+    h.bandArm = a
+    if M._historySave then pcall(M._historySave) end
   end
-  if climb and climb.bandRank == nil then climb.bandRank = run.bandRank end
-  return run.bandRank, "trial"
+  run.bandRank, run.bandRankRun = a.arm, key
+  return a.arm, "trial"
+end
+
+-- 007 `_historyNewRun` asks this when the number changes with no start line (004 onRipple: a resume whose pause ran out, a
+-- missed start line; a start line never carries). The arm of `old` goes on with the wade that is on now when
+--   * this session's screen used it (run.bandRankRun: the screen ran under the old number since the last start or load), or
+--   * no ripple was seen under the old number (`rippled`, 007 _climbMark): its screen was the first one of this wade, and a
+--     reload since then cleared the run (002 _resetRun), so only the history knows.
+-- An arm whose wade had ripples, and that this session did not use, stays behind: the next screen draws.
+function M.bandArmCarry(old, new)
+  local h, run = M.history, M.run
+  local a = type(h) == "table" and type(h.bandArm) == "table" and h.bandArm or nil
+  if not (a and a.run == old) then return end
+  local used = type(run) == "table" and run.bandRankRun == old
+  if not (used or not a.rippled) then return end
+  a.run = new
+  if type(run) == "table" then
+    if used then run.bandRankRun = new end
+    if run.bandRankSaid == old then run.bandRankSaid = new end   -- said once a wade, not once a number
+  end
 end
 
 -- Sort by (band, inner), highest first; ties by name.
@@ -1626,7 +1656,7 @@ offerSummaryBody = function(list)
         .. ((st and (tonumber(st.offered) or 0) > 0) and string.format(", taken %d of %d", tonumber(st.taken) or 0, st.offered) or "")
     end
     cecho("\n  <grey>" .. i .. ". " .. badge .. "<gold>" .. r.name .. "<reset>  " .. table.concat(tags, " ")
-      .. "  <grey>score <white>" .. r.score .. "<reset>" .. bandText .. "<reset>")
+      .. "  <grey>score <white>" .. r.score .. "<reset>" .. (bandText ~= "" and (bandText .. "<reset>") or ""))
     local effects = table.concat(r.effects, ", ")
     if #effects > 160 then effects = effects:sub(1, 157) .. "..." end
     if effects ~= "" then cecho("\n      <grey>" .. effects .. "<reset>") end

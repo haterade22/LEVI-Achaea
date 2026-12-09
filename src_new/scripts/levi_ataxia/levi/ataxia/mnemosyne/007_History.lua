@@ -575,11 +575,16 @@ end
 -- Recording (called from the parsers)
 -- ---------------------------------------------------------------------------
 
--- Start a new local run (called synchronously from startRun).
-function M._historyNewRun()
+-- Start a new local run (called synchronously from startRun). `fresh`: a start line began it (002 _startLocal), so it is a
+-- new wade for certain; without it (004 onRipple: a resume whose pause ran out, a missed start line) it may be the wade that
+-- is on now.
+function M._historyNewRun(fresh)
   local h = M.history
+  local old = tonumber(h.run) or 0 -- the number before the floor too: the trial's arm (below) belongs to it
   M._archiveFloor() -- never a number that a closed climb in the archive has
   h.run = (tonumber(h.run) or 0) + 1
+  -- The boon bands trial (014): a wade whose first screen used the arm of the old number keeps it under the new one.
+  if not fresh and M.bandArmCarry then pcall(M.bandArmCarry, old, h.run) end
   -- v4.7.599 kept the season starts on M, which is saved; the code reads file locals now. Without this
   -- the old copies would be saved for good (`deepMerge` puts them back at each login).
   M.SEASON_STARTS, M.SEASON_BEFORE = nil, nil
@@ -627,12 +632,11 @@ function M._climbMark(ripple, paused)
   if not h or (tonumber(h.run) or 0) < 1 then return nil end
   local c = M._climbOpen() or { run = h.run, ripple = 0 }
   c.ripple = math.max(tonumber(c.ripple) or 0, tonumber(ripple) or 0)
-  -- The boon bands trial's arm (014 M.bandRankOn) is drawn at the first boon screen, before the climb has a record: the record
-  -- takes it at its first mark, so a restart of a paused climb keeps it.
-  local run = M.run
-  if c.bandRank == nil and type(run) == "table" and run.bandRank ~= nil and run.bandRankRun == h.run then c.bandRank = run.bandRank end
   if paused ~= nil then c.paused = paused and true or nil end
   h.climb = c
+  -- The boon bands trial (014 M.bandArmCarry): the arm of this number has seen a ripple of its wade.
+  local a = h.bandArm
+  if type(a) == "table" and a.run == h.run then a.rippled = true end
   return c
 end
 

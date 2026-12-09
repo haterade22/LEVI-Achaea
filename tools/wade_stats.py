@@ -1028,25 +1028,31 @@ def _boot(on, off, stat, draws=TRIAL_DRAWS, seed=7):
 def band_trial(data):
     """The live trial of the boon bands: the wades whose arm the advisor drew (band_how = trial), closed ones only.
     Per arm: wades, ripples faced, ends (lost, or a marked quit: end_reason "left"), ends per 100 ripples, quit share; the override
-    rate on screens whose two RECOMMENDs differ (the pick is not the arm's own RECOMMEND). on - off with a bootstrap over wades.
+    rate on screens whose two RECOMMENDs differ (no pick of the screen is the arm's own RECOMMEND; a screen with no clean pick on
+    either side, or one judged under a setting, is left out). on - off with a bootstrap over wades. The last ripple of a quit
+    counts as faced: a WADE LEAVE in ripple 1 is one end in one ripple, not one end in none (review of vNEXT).
     `stop`: True when a look (40 or 80 wades, TRIAL_SIDE a side) finds an interval wholly above 0 (the plan: later draws go off)."""
     wades = [w for w in data["wades"] if w.get("band_how") == "trial" and w.get("band_arm") is not None and closed(w)]
-    taken = {(o["wade"], o["screen"]): o["boon"] for o in data["offers"] if o["taken"]}
+    taken = collections.defaultdict(set)       # a screen with "Claim another boon." has more than one pick
+    for o in data["offers"]:
+        if o["taken"]:
+            taken[(o["wade"], o["screen"])].add(o["boon"])
     rows = {}
     for w in wades:
-        faced = sum(1 for r in range(w["first_ripple"] or 1, (w["last_ripple"] or 0) + 1) if stood(w, r))
-        end = int(lost(w, w["last_ripple"]) or w["end_reason"] == "left")
-        rows[w["id"]] = {"arm": w["band_arm"], "faced": faced, "end": end, "quit": int(w["end_reason"] == "left"), "diff": 0, "over": 0}
+        quit = w["end_reason"] == "left"
+        faced = sum(1 for r in range(w["first_ripple"] or 1, (w["last_ripple"] or 0) + 1) if stood(w, r) or (quit and r == w["last_ripple"]))
+        end = int(lost(w, w["last_ripple"]) or quit)
+        rows[w["id"]] = {"arm": w["band_arm"], "faced": faced, "end": end, "quit": int(quit), "diff": 0, "over": 0}
     for s in data.get("band_screens") or []:
         x = rows.get(s["wade"])
-        if not x or s["band_top"] == s["today_top"]:
+        if not x or s.get("how") != "trial" or s["band_top"] is None or s["today_top"] is None or s["band_top"] == s["today_top"]:
             continue
-        pick = taken.get((s["wade"], s["screen"]))
-        if pick is None:
+        picks = taken.get((s["wade"], s["screen"]))
+        if not picks:
             continue
         mine = s["band_top"] if s["arm"] else s["today_top"]
         x["diff"] += 1
-        x["over"] += int(pick != mine)
+        x["over"] += int(mine not in picks)
     on = [x for x in rows.values() if x["arm"] == 1]
     off = [x for x in rows.values() if x["arm"] == 0]
 

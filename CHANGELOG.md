@@ -17,12 +17,18 @@
   one band) instead of a score gap that could be negative; the reroll hint reads the bands.
 - `ataxia.settings.mnemBandRank`: true = bands, false = the old sort, unset = THE LIVE TRIAL (`mnem bands on|off|trial`). In
   the trial each wade draws its arm at its first boon screen, in pairs inside (class, season): on, off; then off, on. The arm is
-  kept for the wade (also over a restart of a paused climb), said once a wade, and never written to the setting.
+  kept for the wade, said once a wade, and never written to the setting. The counters and the arm are in the run history,
+  which the draw writes at once: a crash or reimport at the first screen, a resume whose pause ran out, or a new run
+  number with no start line keeps one arm a wade (`M.bandArmCarry`).
 - The wade log writes a `band` row a judged screen (arm, the band RECOMMEND, today's); `tools/wade_db.py` keeps
   `wades.band_arm` / `band_how` and `band_screens`; the report has a "Boon bands trial" section: wade ends per 100 ripples
   (a death or WADE LEAVE), quits, override rates, a bootstrap over wades, and the looks at 40 and 80 wades.
 - The analysis now hands the client each boon's verdict and pick count as data (`bstat` in `insights.json`, read by
   `ataxiaWades.boonStat`).
+- Fixes from the review of vNEXT (Gemini's first share, each checked at its line): a bad verdict on a band-1 boon also
+  blocks every +1 (Obligate Carnivore stayed band 2); the category part of an AOE or empty-category boon leaves the inner
+  points; a weakness is no "other benefit"; the trial analysis counts the ripple of a quit as faced, counts a multi-pick
+  screen as followed when any pick is the RECOMMEND, and skips an all-dead side and a screen judged under a setting.
 - Fix: an echo of a boon we hold no longer pays the "no healing from moss or potash" cost again (Elixir Addict), as the shield
   cost already did. This changes the old sort too.
 
@@ -32,8 +38,10 @@ than today's sort on both halves of the data, but its intervals are no validatio
 trial checks it live. No stat band (the maintainer, 2026-12-09: "stat band no").
 
 **How.** `M.bandOf` reads the kind of each score part from its `why` text, the same texts the debate's Python replay classified:
-the Lua gives the same top on all 5,442 replayed screens (20 are a fixture in `src_new/tests/test_boon_bands.lua`). Plan and
-what was built: `docs/plans/boon-bands.md`; design: `.claude/projects/mnemosyne/README.md`, "The boon advisor's kind bands".
+the Lua gives the reference's top on 5,426 of 5,442 replayed screens; the 16 others are the category fix, which the
+reference does not have (the list: `docs/plans/boon-bands.md`, "Parity"). 20 screens are a fixture in
+`src_new/tests/test_boon_bands.lua`, beside tests that run the real scorer on real boon texts. Plan and
+what was built: `docs/plans/boon-bands.md`; design: `.claude/projects/mnemosyne/README.md`, "The boon advisor's kind bands". Not seen live: `docs/live-checks.md` rows 54-57.
 
 ## 2026-12-08 - v4.7.643: group rounds on sr for Blademaster and Tekura
 

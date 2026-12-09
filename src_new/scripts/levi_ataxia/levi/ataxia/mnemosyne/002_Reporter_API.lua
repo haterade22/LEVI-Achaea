@@ -150,7 +150,7 @@ end
 function M._startLocal()
   M.run.active = true
   M._resetRun()
-  if M._historyNewRun then M._historyNewRun() end -- bump the local run counter for history
+  if M._historyNewRun then M._historyNewRun(true) end -- bump the local run counter for history (true: a start line, a new wade)
 end
 
 function M._endLocal()

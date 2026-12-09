@@ -69,13 +69,18 @@ band, and the score orders the boons inside one band.
 The tests run in this order (first match). **Inner** = the score less the category part and the Death's Demise /
 Gravedigger top tier; in band 4 also less a legendary/mythical rarity and its cancel. **Moves** (clipped -1..+1, any -1
 wins; 0, 0.5, 0.75, 4.5 and 5 never move): our wades' verdict (wade_stats, sure >= 0.90, held in >= 10 wades) good +1,
-bad -1 (on band 1: -30 inner instead; not when the boon ends a permanent affliction); Obligate Carnivore not held +1; an
+bad -1 (on band 1, which has no band below: -30 inner and no move, and its -1 still blocks every +1; not when the boon
+ends a permanent affliction); Obligate Carnivore not held +1; an
 immunity that ends a permanent affliction we carry +1; band 4 never enters band 5 (+30 inner instead). No stat band (the
 maintainer, 2026-12-09: a stat boon moves up only through a good verdict).
 
 **How the band is read.** From the `why` texts of the score's parts (`bandTag` in 014): the same texts that the debate's
-replay classified, so the Lua and the Python reference agree on every one of 5,442 replayed screens. A new score part
-whose text a band depends on needs a row in `bandTag` and a test in `src_new/tests/test_boon_bands.lua`.
+replay classified. The category part is any of Defence, Offence, Utility, AOE, the empty category `""`, "category
+unknown", or the text of the boon's own record category. Only a GAIN (`+N% ...`) is an other benefit; a weakness
+(`-N% X weakness`) is not. The Lua and the Python reference agree on 5,426 of 5,442 replayed screens; the 16 others are
+the category fix of the review of vNEXT (the reference keeps the 10 points of an empty or AOE category inside the band):
+`docs/plans/boon-bands.md`, "Parity". A new score part whose text a band depends on needs a row in `bandTag` and a test
+in `src_new/tests/test_boon_bands.lua`; the tests there also run the real scorer on real boon texts, one per band.
 
 **The verdicts and pick counts** come from the analysis: `tools/wade_report.py` writes `bstat` into
 `<profile>/wades/insights.json`, `020 R.boonStat` reads it. No analysis file: no moves, and no `taken N of M` on the rows.
@@ -83,14 +88,21 @@ whose text a band depends on needs a row in `bandTag` and a test in `src_new/tes
 **The setting.** `ataxia.settings.mnemBandRank`: `true` = bands, `false` = today's sort, unset = **the live trial**
 (`mnem bands on|off|trial`). Unset is the shipped state, so existing saves join the trial with no migration. In the
 trial each wade draws its arm at its first offer screen, in pairs inside (class, season): on, off; then off, on (draws
-0, 3, 4, 7, ... are on; the counters are `M.bandTrial`, saved). The arm is on the run (`M.run.bandRank`, with the run
-number it belongs to; `_resetRun` clears it) and on the climb (`history.climb.bandRank`), so a paused climb keeps its arm
-over a restart. The trial never writes the setting. The screen says the arm once a wade (`Boon bands trial: ...`).
+0, 3, 4, 7, ... are on). ONE WADE, ONE ARM: the counters (`history.bandTrial`) and the wade's arm (`history.bandArm =
+{ run, arm, rippled }`) are in the run history, and a draw writes the history file at once, so a crash or a reimport at
+the first screen finds the same arm and counter. The arm belongs to the local run number. When that number changes with
+no start line (004 `onRipple`: a resume whose pause ran out, a missed start line), 007 `_historyNewRun` asks
+`M.bandArmCarry`, which moves the arm to the new number if this session's screen used it or if no ripple was seen under
+the old number (`rippled`, set by `_climbMark`); a start line (002 `_startLocal`) never carries it. `M.run.bandRank` is
+the screen's copy (`_resetRun` clears it). The trial never writes the setting. The screen says the arm once a wade
+(`Boon bands trial: ...`). A resume whose pause ran out, with a screen before the shallower ripple, keeps the old climb's
+arm for the new wade and draws nothing (no counter moves): one arm still, one pair slightly uneven.
 
 **The record.** Each judged screen in a wade writes a `band` row to the wade log (arm, the band RECOMMEND, today's
 RECOMMEND, trial or setting); `tools/wade_db.py` keeps the wade's arm (`wades.band_arm`) and `band_screens`, and
 `tools/wade_stats.py band_trial` with the report's "Boon bands trial" section compare the arms: wade ends per 100
-ripples (a death, or a WADE LEAVE end), quits, override rates where the two RECOMMENDs differ, a bootstrap over wades,
+ripples (a death, or a WADE LEAVE end, whose ripple counts as faced), quits, override rates on trial screens where the
+two RECOMMENDs differ (followed when ANY pick of the screen is the arm's RECOMMEND; an all-dead side is skipped), a bootstrap over wades,
 and the looks at 40 and 80 wades. The maintainer decides from that page; the client changes nothing by itself.
 
 **The cape pick** (021) calls `M.rankOffer` with no order: it follows the arm that the screen drew.

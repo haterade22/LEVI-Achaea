@@ -194,6 +194,8 @@ The list of rows and fields is in the header of `020`. The points that are not v
   trial or setting). Like an offer, the first screen's row waits for the wade's first number. The wade's arm is its first row's
   (`wades.band_arm`, `band_how`); `band_screens` keeps one row a screen (the last, when a screen is judged twice); the pick is
   `offers.taken`. The report's "Boon bands trial" section compares the arms: [README.md](README.md), "The boon advisor's kind bands".
+  `band_trial` counts the ripple of a WADE LEAVE as faced (a quit in ripple 1 is one end in one ripple), and an override
+  only on a trial screen whose two tops differ, are both alive, and where no pick is the arm's own RECOMMEND.
 - **The number of WADE STATUS moves on at the boon screen.** A reroll or a second pick after that has the next number and still belongs to the
   ripple that was beaten. `at` on a screen and on a claim is that ripple (0 at the start of a wade). With no tracker token nobody asks for
   the status there, so `GO!` counts up by itself and the next status corrects it.

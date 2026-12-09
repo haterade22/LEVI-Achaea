@@ -648,28 +648,88 @@ describe("a paused climb keeps its run number over a restart", function()
     expect(M.history.climb.paused).toBeNil()    -- used up
   end)
 
-  it("the boon bands trial's arm (014) goes on the climb at its first mark and is the same after the restart", function()
-    local savedTrial, savedSet = M.bandTrial, ataxia.settings.mnemBandRank
+  -- The boon bands trial (014): ONE WADE, ONE ARM, in every order of a restart, a resume and a new run number (review of
+  -- vNEXT). Each case starts the cell at draw 2 (off), so a second draw in the same wade (draw 3: on) shows.
+  local function bandCase(f)
+    local savedSet, savedGmcp = ataxia.settings.mnemBandRank, gmcp and gmcp.Char
     reset({ "Ogre's Speed" })
     ataxia.settings.mnemBandRank = nil
-    M.bandTrial = { ["magi|" .. tostring((M.season()))] = 1 }   -- the next draw of this cell is off
     gmcp = gmcp or {}
-    local savedGmcp = gmcp.Char
     gmcp.Char = { Status = { class = "Magi" } }
-    local ok, err = pcall(function()
+    local cell = "magi|" .. tostring((M.season()))
+    M.history.bandTrial = { [cell] = 2 }
+    local ok, err = pcall(f, cell)
+    gmcp.Char, ataxia.settings.mnemBandRank = savedGmcp, savedSet
+    assert(ok, err)
+  end
+
+  it("the trial's arm (014) is the same after a restart of a paused climb", function()
+    bandCase(function(cell)
       expect((M.bandRankOn(true))).toBe(false)     -- the first screen, before the climb has a record
       M.onRipple("36")
-      expect(M.history.climb.bandRank).toBe(false)
       M.onRunPause()
       fireTimers()
       restart()
       M.onRunStart()
       expect(M.run.bandRank).toBeNil()             -- the load cleared the run (002 _resetRun)
-      expect((M.bandRankOn(true))).toBe(false)     -- the climb gives it back: no new draw
-      expect(M.bandTrial["magi|" .. tostring((M.season()))]).toBe(2)
+      expect((M.bandRankOn(true))).toBe(false)     -- the history gives it back: no new draw
+      expect(M.history.bandTrial[cell]).toBe(3)
     end)
-    gmcp.Char, M.bandTrial, ataxia.settings.mnemBandRank = savedGmcp, savedTrial, savedSet
-    assert(ok, err)
+  end)
+
+  it("the trial's arm survives a crash at the first screen, before any ripple and any other save", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      expect(disk.bandArm.arm).toBe(false)         -- the draw wrote the history file
+      expect(disk.bandTrial[cell]).toBe(3)
+      restart()                                    -- no climb record yet: the next ripple is a new run number (004)
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(false)     -- the arm went with the wade (M.bandArmCarry): no second draw
+      expect(M.history.bandTrial[cell]).toBe(3)
+      expect(M.history.bandArm.run).toBe(261)
+    end)
+  end)
+
+  it("a resume whose pause ran out: the screen before the shallower ripple and the one after it have one arm", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.onRipple("36")
+      M.onRunPause()
+      fireTimers()
+      restart()
+      M.onRunStart()
+      expect((M.bandRankOn(true))).toBe(false)     -- screen 1 of the new wade, before WADE STATUS: the old number's arm
+      M.onRipple("1")                              -- the game shows ripple 1: the old climb ended unseen (004)
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(false)     -- screen 2: the same arm
+      expect(M.history.bandTrial[cell]).toBe(3)
+    end)
+  end)
+
+  it("a resume whose pause ran out, with no screen before the shallower ripple, draws for the new wade", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)
+      M.onRipple("36")
+      M.onRunPause()
+      fireTimers()
+      restart()
+      M.onRunStart()
+      M.onRipple("1")
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(true)      -- the old wade's arm stayed behind: draw 3
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
+  end)
+
+  it("a start line never carries the arm: the next wade draws", function()
+    bandCase(function(cell)
+      expect((M.bandRankOn(true))).toBe(false)     -- a wade that ended at its first screen, before any ripple
+      M._startLocal()
+      expect(M.history.run).toBe(261)
+      expect((M.bandRankOn(true))).toBe(true)
+      expect(M.history.bandTrial[cell]).toBe(4)
+    end)
   end)
 
   it("a tracker that no longer has the run gets a new one; our number stays", function()

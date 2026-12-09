@@ -1966,3 +1966,14 @@ runs before it: read the reference before anything changes the value.
   (`016_Targeting_Functions`, switchTarget), so a finisher that reads `lastAssess` alone can fire on the old target's
   number. `rw2h.healthKnown` and `magi.offense.targetHPKnown` check the name and the age. Not yet: `dwbRunie` bisect
   (`dwb_runie/001`), Infernal QUASH + ARC (`dwc/001`, `002_..._2L`), Apostate corrupt (`apostate/015`).
+
+### Parity with a reference port inherits the reference's bugs (2026-12-09, vNEXT boon bands)
+
+- **Incident.** The boon bands (014) matched the debate's Python reference on all 5,442 replayed screens, and a review
+  still found two real faults that the Python had too: a bad verdict on band 1 gave no -1 (Obligate Carnivore's +1 won),
+  and an AOE or empty category stayed in the inner points. A third (a weakness counted as a benefit) touched no screen.
+  The trial's "one wade, one arm" also broke on orders of events that no single test walked (a reimport at the first
+  screen, then a new run number).
+- **Rule.** Parity proves the port, not the rule. Beside a parity fixture, test each rule of the spec in words on the
+  real code path (the real scorer on a real boon text), and for state that must outlive a restart, walk each order of
+  start, reload, resume and number change through the real 002/004/007 (`test_combo_progress.lua`, "one arm").

@@ -543,26 +543,37 @@ class Analysis(unittest.TestCase):
         self.assertIn('The swarm code refused "tumble"', " | ".join(x["head"] for x in adv))
 
     def test_the_boon_bands_trial(self):
-        # 40 trial wades, on and off in turn: the on arm ends every wade at ripple 2, the off arm leaves at ripple 10.
+        # 40 trial wades, on and off in turn: the on arm dies in ripple 2; the off arm quits (WADE LEAVE) IN ripple 10, which it
+        # never beat (last_end None). Each screen's two RECOMMENDs differ: on picks B against its A, off picks its own B.
         rows, t = [], 0
-        for i in range(40):
-            on, t = i % 2 == 0, t + 1000
-            rows += [{"t": t, "e": "start"}, {"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B"]},
-                     {"t": t + 2, "e": "band", "at": 0, "arm": on, "band": "A", "today": "B", "how": "trial"},
-                     {"t": t + 3, "e": "claim", "at": 0, "b": "B", "ok": True}]
-            last = 2 if on else 10
+
+        def wade(on, last, die, screens):
+            nonlocal t, rows
+            t += 1000
+            rows.append({"t": t, "e": "start"})
+            for i, (band, today, how, picks) in enumerate(screens):
+                rows.append({"t": t + 1, "e": "offer", "at": 0, "b": ["A", "B", "C"]} if i == 0 else
+                            {"t": t + 1, "e": "offer", "n": 1, "at": 0, "b": ["A", "B", "C"]})
+                rows.append({"t": t + 1, "e": "band", "at": 0, "arm": on, "band": band, "today": today, "how": how})
+                rows += [{"t": t + 2, "e": "claim", "at": 0, "b": p, "ok": True} for p in picks]
             for n in range(1, last + 1):
-                rows += [status(t + 10 * n, n), rip(t + 10 * n + 5, n, done=n < last or not on, deaths=int(on and n == last))]
-            if on:
-                rows.append({"t": t + 10 * last + 6, "e": "death", "n": last, "killer": "a cat", "lives": 1})
+                rows.append(status(t + 10 * n, n))
+                if n < last:
+                    rows.append(rip(t + 10 * n + 5, n))
+            if die:
+                rows += [rip(t + 10 * last + 5, last, done=False, deaths=1), {"t": t + 10 * last + 6, "e": "death", "n": last, "killer": "a cat", "lives": 1}]
             rows.append({"t": t + 10 * last + 8, "e": "end", "n": last})
+        for i in range(40):
+            on = i % 2 == 0
+            wade(on, 2 if on else 10, on, [("A", "B", "trial", ["B"])])
         with tempfile.TemporaryDirectory() as tmp:
             a = stats.analyse(make_db(tmp, rows))
             page = report.page(a, report.advice(a), None, 1000)
         tr = a["band_trial"]
         self.assertEqual((tr["n"], tr["on"]["wades"], tr["off"]["wades"]), (40, 20, 20))
         self.assertEqual((tr["on"]["ends"], tr["on"]["ripples"]), (20, 40))
-        self.assertEqual(tr["off"]["quits"], 20, "a marked quit (WADE LEAVE) counts as an end")
+        self.assertEqual((tr["off"]["quits"], tr["off"]["ends"], tr["off"]["ripples"]), (20, 20, 200),
+                         "a WADE LEAVE is an end, and the ripple that we quit in was faced")
         self.assertAlmostEqual(tr["on"]["per100"], 50.0)
         self.assertAlmostEqual(tr["off"]["per100"], 10.0)
         self.assertEqual((tr["on"]["override"], tr["off"]["override"]), (1.0, 0.0), "on picked B against A; off picked its own B")
@@ -570,6 +581,17 @@ class Analysis(unittest.TestCase):
         self.assertEqual((tr["look"], tr["stop"]), (40, True))
         self.assertIn("Boon bands trial", page)
         self.assertIn("later draws go off", page)
+
+        # A quit in ripple 1 is one end in one ripple; a second pick that follows the RECOMMEND is no override; a screen with no
+        # clean band pick (all Dead) or judged under a setting (`mnem bands` mid-wade) is no override screen at all.
+        rows, t = [], 0
+        wade(True, 1, False, [("A", "B", "trial", ["B", "A"]), (None, "B", "trial", ["B"]), ("A", "B", "setting", ["B"])])
+        wade(False, 3, True, [("A", "B", "trial", ["A"])])
+        with tempfile.TemporaryDirectory() as tmp:
+            tr = stats.analyse(make_db(tmp, rows))["band_trial"]
+        self.assertEqual((tr["on"]["ripples"], tr["on"]["ends"]), (1, 1))
+        self.assertEqual((tr["on"]["diff_screens"], tr["on"]["override"]), (1, 0.0))
+        self.assertEqual((tr["off"]["diff_screens"], tr["off"]["override"]), (1, 1.0))
 
     def test_an_empty_database_gives_a_page(self):
         with tempfile.TemporaryDirectory() as d:

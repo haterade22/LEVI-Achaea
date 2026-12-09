@@ -76,7 +76,8 @@ for 189 of 201 wades. The player sees each band, so a live test is not blind and
 ## The live trial (a guardrail, not proof)
 
 Only while `mnemBandRank` is unset: each wade draws its arm at its first screen, in pairs (on, off; then off, on)
-inside (class, season), stored on the run (`M.run.bandRank`); the trial never writes the setting. Primary: on minus
+inside (class, season), stored in the run history (`history.bandArm`, written at the draw); the trial never writes
+the setting. Primary: on minus
 off, wade ends per 100 ripples, a marked quit counted as an end, bootstrap over wades; quit share printed by arm.
 At 40 and 80 wades (at least 15 a side): later draws go off if that interval is wholly above 0, or if the on-arm
 override rate on screens where the two tops differ minus the off-arm rate on such screens is wholly above 0. The
@@ -110,19 +111,27 @@ maintainer decides from the page; 80 wades see only a large harm (about +-2.4 pe
 | Each row shows its band; the margin reads "band X vs band Y" or "by N inside band X" | `014` offer summary, `M.bandMargin` | built |
 | The herb-healing cost skips a held boon's echo | `014` `M.scoreBoon` | built (both arms: a scoring fix) |
 | Band tables are file locals | `014` (`BAND_*` locals) | built |
-| The live trial: arm drawn at the first screen, in pairs (on, off; off, on) inside (class, season); on the run and on the climb; never writes the setting; printed once a wade | `014` `M.bandRankOn`; counters `M.bandTrial` (saved); `002` `_resetRun` clears the run's arm; `history.climb.bandRank` (007's climb record) brings it back after a restart | built |
+| The live trial: arm drawn at the first screen, in pairs (on, off; off, on) inside (class, season); one arm a wade over a restart, a reimport at the first screen, a resume and a new run number; never writes the setting; printed once a wade | `014` `M.bandRankOn` (counters `history.bandTrial`, the arm `history.bandArm`, the history file written at the draw), `M.bandArmCarry` (called by `007` `_historyNewRun` when no start line changed the number; `_climbMark` sets `rippled`); `002` `_resetRun` clears the run's copy | built; the first version kept the counter on M and the arm on the climb (review of vNEXT) |
 | Record a screen: arm, band RECOMMEND, today's RECOMMEND, the pick | `020` `band` row; `tools/wade_db.py` `wades.band_arm`, `band_how`, table `band_screens` (pick = `offers.taken`) | built |
-| The trial's analysis and stop rules (40 and 80 wades, 15 a side) | `tools/wade_stats.py` `band_trial`; `tools/wade_report.py` section "Boon bands trial" | built: ends per 100 ripples (death or a WADE LEAVE end), quits, override rates, bootstrap 95% over wades, the look and its verdict |
+| The trial's analysis and stop rules (40 and 80 wades, 15 a side) | `tools/wade_stats.py` `band_trial`; `tools/wade_report.py` section "Boon bands trial" | built: ends per 100 ripples (death or a WADE LEAVE end; the ripple of a quit is faced), quits, override rates (trial screens only, any pick of a multi-pick screen counts, an all-dead side is skipped), bootstrap 95% over wades, the look and its verdict |
 | `mnem bands [on/off/trial]` | `003` | built |
 | Stat band (point 7 of the brief) | - | NOT built: the maintainer's "stat band no" above |
 
-Parity with the Python reference: all 5,442 replayed screens of `sim/screens.json` give the same top in the Lua
-(`_common.v2` with v6's options plus the band-4 cap, which changes no screen); 20 of them are a fixture in
-`src_new/tests/test_boon_bands.lua`.
+**Parity.** With the Python reference (`_common.v2` with v6's options plus the band-4 cap, which changes no screen) the
+first commit gave the same top on all 5,442 replayed screens of `sim/screens.json`. The review of vNEXT found two faults
+that the reference shares, so parity hid them: a bad verdict on band 1 gave no -1 (so Obligate Carnivore's +1 still
+lifted it), and the category part of an AOE or empty-category boon stayed in the inner points. With both fixed (and a
+weakness no longer counted as a benefit) the Lua gives the reference's top on 5,426 screens. The 16 others are all the
+category fix (reverting it alone gives 5,442 again; the other two fixes change no replayed top): w3 r1 s0, w15 r9 s0,
+w31 r1 s0, w36 r11 s0, w40 r1 s0, w41 r4 s0, w41 r16 s0, w41 r30 s0, w62 r1 s0, w76 r26 s0, w80 r18 s0, w93 r4 s0, w93
+r12 s0, w106 r19 s0, w153 r4 s0, w154 r26 s0. On each an empty-category boon (Stout, Halfthought, Frostbite, Kevadrin's
+Patience, Stone Stomach ...) loses its 10 points inside its band. 20 screens are a fixture in
+`src_new/tests/test_boon_bands.lua`; there w3 r1 s0 now expects Divine Thunder Cataclysm (the reference: Stout, 50
+against 42).
 
 Two choices where the text and the reference differ, both with no replayed screen affected: Health is tested before
 Costly (the table's order; the reference tests Costly for every band), and band 5 never moves (the reference moves a bad
 verdict from 5 to 4). The Season 3 edge case needs nothing new: `wade_stats` judges boons on the current season's wades
 only, so a verdict starts again with the season.
 
-Open (only the live game proves it): `docs/live-checks.md`, the rows of vNEXT "boon bands".
+Open (only the live game proves it): `docs/live-checks.md`, rows 54-57 (vNEXT "boon bands"; the release renumbers them if rows land before it).
