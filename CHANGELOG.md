@@ -2,7 +2,7 @@
 
 ---
 
-## 2026-12-09 - vNEXT: group rounds on sr for Bard, Pariah and Runewarden Dual Cutting
+## 2026-12-09 - v4.7.647: group rounds on sr for Bard, Pariah and Runewarden Dual Cutting
 
 **What changed.** `sr` now runs a group round for three more classes. Each round is one `free` queue on the called target, each
 command its own send, with the same guards as the released group rounds and a decision-log record for every pick. The solo
